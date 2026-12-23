@@ -59,9 +59,8 @@ void MagicUpdateAttack(void) {
             }
             BattlePlaySoundAtActor(0x98, effect->caster, 0);
         }
-        i = effect->frame;
-        if (i >= 15 && i < 27 && effect->frame % 4 == 0) {
-            step = (i - 15) >> 2; // a turn has three
+        if (effect->frame >= 15 && effect->frame < 27 && effect->frame % 4 == 0) {
+            step = (effect->frame - 15) >> 2; // a turn has three
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
             child->pos.vx = effect->velocity.vx + ((rsin(step * 0x555) * 1200) >> 12);
             child->pos.vy = 0;
@@ -83,7 +82,7 @@ void MagicUpdateAttack(void) {
                 child->velocity.vx = (rsin(angle) * 60) >> 12;
                 child->velocity.vz = (rcos(angle) * 60) >> 12;
                 child->velocity.vy = -rand() % 40 - 120;
-                child->kind = 5;
+                child->kind = BURST_FLYING;
             }
         }
         if (effect->frame >= 33 && effect->frame < 44) {

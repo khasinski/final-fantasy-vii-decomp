@@ -2,7 +2,6 @@
 
 #include "riva.h"
 
-
 extern u_long g_MagicTexture[];
 extern MATRIX g_MagicScene; // where the scene plays: five steps behind the targets
 extern SVECTOR g_MagicSceneRotation;

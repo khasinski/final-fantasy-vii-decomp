@@ -1,4 +1,9 @@
+#ifndef MAGIC_DRAIN_H
+#define MAGIC_DRAIN_H
+
 #include "effect.h"
+
+// An orb flies from the caster to the target and draws light in. Three souls leave it and come back to the caster.
 
 // A sprite, the orb or the controller of the drain effects.
 typedef struct {
@@ -18,3 +23,5 @@ extern MagicDrainEffect g_BattleEffectSlots[];
 
 void MagicDrawDrop(void);
 void MagicDrawSwirl(void);
+
+#endif

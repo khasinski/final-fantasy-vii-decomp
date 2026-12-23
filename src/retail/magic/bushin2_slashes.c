@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+#define SLASH_FRAMES 8
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -14,6 +16,7 @@ typedef struct {
 
 extern Bushin2SlashEffect g_BattleEffectSlots[];
 
+// A ray of the orb on the sword, flat to the screen. Widens and gets narrow again.
 void MagicDrawBushinSlashA(void) {
     Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
@@ -32,12 +35,13 @@ void MagicDrawBushinSlashA(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSlashModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 8) {
+        if (++effect->frame == SLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// A ray of the burst below the caster. It also turns.
 void MagicDrawBushinSlashB(void) {
     Bushin2SlashEffect* effect = CURRENT_EFFECT;
     MATRIX mat;
@@ -59,7 +63,7 @@ void MagicDrawBushinSlashB(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSlashModelB, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x60;
-        if (++effect->frame == 8) {
+        if (++effect->frame == SLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

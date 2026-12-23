@@ -3,7 +3,7 @@
 #include "shot.h"
 
 #ifndef SHOT_FLIGHT_TIME
-#define SHOT_FLIGHT_TIME 20
+#define SHOT_FLIGHT_TIME SHOT_FLIGHT
 #endif
 
 extern SpriteRenderDesc g_MagicShot;

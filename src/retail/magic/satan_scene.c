@@ -2,30 +2,32 @@
 #include "satan.h"
 #include "satan_grid.h"
 
-
+#define SINK_FRAMES 16
+#define BEND_FRAMES 16
+#define SINK_SPEED 219
+#define SUNK_HEIGHT 3510  // about SINK_FRAMES * SINK_SPEED
+#define GROUND_FRONT 3416 // from the middle, like GRID_LEFT and GRID_BACK
 
 // What the ground does, one after the other.
 enum { GROUND_SINK, GROUND_GLOW, GROUND_BEND, GROUND_SPIRITS, GROUND_RISE, GROUND_BREAK, GROUND_END };
 
 extern SatanEffect g_BattleEffectSlots[];
 extern SatanEffect g_BattleDetachedSlots[];
-extern s16 g_BattleSennkokuCandidateMask;
-extern s16 g_BattleSennkokuTargetMask;
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
-extern SVECTOR g_MagicTerrainRest[309];
-extern SVECTOR g_MagicTerrainBent[309];
-extern SVECTOR g_MagicTerrainDiff[309];
+extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];
+extern SVECTOR g_MagicTerrainBent[TERRAIN_VERTICES];
+extern SVECTOR g_MagicTerrainDiff[TERRAIN_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
-extern s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal);
-extern void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-extern void MagicCopyTerrainVerts(SVECTOR* src);
-extern void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
-extern void MagicInitSatanSpirits(void);
-extern void MagicInitSatanQueues(void);
-extern void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
+s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal);
+void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
+void MagicCopyTerrainVerts(SVECTOR* src);
+void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
+void MagicInitSatanSpirits(void);
+void MagicInitSatanQueues(void);
+void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
 
 // Stands the models on the ground, which is scaled in its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {
@@ -41,15 +43,15 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     work->model = (s32*)g_MagicTerrainModel;
     work->flags = g_MagicSceneFlipped;
     if (g_MagicSceneFlipped) {
-        left = g_MagicGroundMatrix.t[0] - 2184;
-        right = g_MagicGroundMatrix.t[0] + 2184;
-        back = g_MagicGroundMatrix.t[2] - 3416;
-        front = g_MagicGroundMatrix.t[2] + 3696;
+        left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
+        right = g_MagicGroundMatrix.t[0] + GRID_LEFT;
+        back = g_MagicGroundMatrix.t[2] - GROUND_FRONT;
+        front = g_MagicGroundMatrix.t[2] + GRID_BACK;
     } else {
-        left = g_MagicGroundMatrix.t[0] - 2184;
-        right = g_MagicGroundMatrix.t[0] + 2184;
-        back = g_MagicGroundMatrix.t[2] - 3696;
-        front = g_MagicGroundMatrix.t[2] + 3416;
+        left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
+        right = g_MagicGroundMatrix.t[0] + GRID_LEFT;
+        back = g_MagicGroundMatrix.t[2] - GRID_BACK;
+        front = g_MagicGroundMatrix.t[2] + GROUND_FRONT;
     }
     g_BattleSennkokuCandidateMask = g_BattleSennkokuTargetMask = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -88,14 +90,14 @@ void MagicUpdateGround(void) {
 
     switch (effect->phase) {
     case GROUND_SINK:
-        height = effect->timer * 219;
-        modelHeight = (effect->timer + 1) * 219;
+        height = effect->timer * SINK_SPEED;
+        modelHeight = (effect->timer + 1) * SINK_SPEED;
         depth = effect->timer << 8;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
                 PLAY_SOUND(332);
             }
-            if (effect->timer < 16) {
+            if (effect->timer < SINK_FRAMES) {
                 break;
             }
             effect->phase = GROUND_GLOW;
@@ -105,7 +107,7 @@ void MagicUpdateGround(void) {
         }
         // fallthrough
     case GROUND_GLOW:
-        height = modelHeight = 3510;
+        height = modelHeight = SUNK_HEIGHT;
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 4) {
@@ -129,7 +131,7 @@ void MagicUpdateGround(void) {
         }
         break;
     case GROUND_BEND:
-        height = modelHeight = 3510;
+        height = modelHeight = SUNK_HEIGHT;
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 1) {
@@ -137,8 +139,8 @@ void MagicUpdateGround(void) {
             }
             weight = effect->timer << 8;
             MagicCopyTerrainVerts(g_MagicTerrainRest);
-            gteMIMefunc(g_MagicTerrainVerts, g_MagicTerrainDiff, 309, weight);
-            if (effect->timer < 16) {
+            gteMIMefunc(g_MagicTerrainVerts, g_MagicTerrainDiff, TERRAIN_VERTICES, weight);
+            if (effect->timer < BEND_FRAMES) {
                 break;
             }
             effect->phase = GROUND_SPIRITS;
@@ -148,7 +150,7 @@ void MagicUpdateGround(void) {
         }
         // fallthrough
     case GROUND_SPIRITS:
-        height = modelHeight = 3510;
+        height = modelHeight = SUNK_HEIGHT;
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
@@ -164,7 +166,7 @@ void MagicUpdateGround(void) {
         }
         break;
     case GROUND_RISE:
-        height = 3510;
+        height = SUNK_HEIGHT;
         modelHeight = height - (effect->timer + 1) * 109;
         if (modelHeight < 0) {
             modelHeight = 0;
@@ -192,7 +194,7 @@ void MagicUpdateGround(void) {
         // fallthrough
     case GROUND_END:
         height = modelHeight = depth = 0;
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
         g_MagicFlags |= SCENE_ENDING;
         break;
     }
@@ -293,7 +295,7 @@ void MagicUpdateSatan(void) {
             }
         }
         fade = 0;
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
         g_BattleMenuLocked = 0;
         g_MagicFlags |= SCENE_DONE | SCENE_SECOND_PART | SCENE_FIRST_PART;
     }
@@ -308,7 +310,7 @@ void MagicInitSatanScene(void) {
     s32 angle;
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].state = -1;
+    g_BattleEffectSlots[g_BattleEffectCursor].state = EFFECT_DONE;
     effect = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateSatan)];
     BattleEntityGetCenter(g_MagicTargetMask, &effect->center);
     effect->center.vy = 0;

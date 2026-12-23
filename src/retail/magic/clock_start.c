@@ -2,6 +2,12 @@
 
 #include "clock.h"
 
+#define MAX_DISTANCE 1900
+#define MAX_RADIUS 1266
+#define FACE_MODEL_RADIUS 1000
+#define RIM_MODEL_RADIUS 1120
+#define SHRINK_FRAMES (CLOCK_FRAMES - CLOCK_STRIKE_FRAME)
+
 void MagicDrawClockFace(void);
 void MagicDrawClockRim(void);
 void MagicDrawClockHand(void);
@@ -22,18 +28,18 @@ void MagicAttachTarget(s32 target, s32 caster) {
     face->angle = 0;
     face->heading = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 256;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_DISTANCE) {
+        radius = MAX_DISTANCE;
     }
     face->distance = radius;
-    if (radius > 1266) {
-        radius = 1266;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
-    size = radius * 4096 / 1000;
+    size = radius * 4096 / FACE_MODEL_RADIUS;
     face->scale = 0;
     face->growth = face->shrink = size;
     face->growth /= 4;
-    face->shrink /= 10;
+    face->shrink /= SHRINK_FRAMES;
     face->target = target;
 
     part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClockRim)];
@@ -43,12 +49,12 @@ void MagicAttachTarget(s32 target, s32 caster) {
     rimOffset = radius / 5;
     part->approach = rimOffset;
     part->distance = face->distance + rimOffset;
-    part->approach /= 10;
+    part->approach /= SHRINK_FRAMES;
     part->scale = 0;
-    rimSize = radius * 4096 / 1120;
+    rimSize = radius * 4096 / RIM_MODEL_RADIUS;
     part->growth = part->shrink = rimSize;
     part->growth /= 8;
-    part->shrink /= 10;
+    part->shrink /= SHRINK_FRAMES;
 
     part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClockHand)];
     part->pos = face->pos;
@@ -57,12 +63,12 @@ void MagicAttachTarget(s32 target, s32 caster) {
     handOffset = radius * 264 / 1000;
     part->approach = handOffset;
     part->distance = face->distance + handOffset;
-    part->approach /= 10;
+    part->approach /= SHRINK_FRAMES;
     part->scale = part->shrink = size;
     part->growth = size / 8;
     part->scale <<= 1;
     part->maxScale = part->scale;
-    part->shrink /= 10;
+    part->shrink /= SHRINK_FRAMES;
 
     part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClockRim)];
     part->pos = face->pos;
@@ -70,11 +76,11 @@ void MagicAttachTarget(s32 target, s32 caster) {
     part->heading = face->heading;
     part->approach = rimOffset;
     part->distance = face->distance - rimOffset;
-    part->approach /= 10;
+    part->approach /= SHRINK_FRAMES;
     part->scale = 0;
     part->growth = part->shrink = rimSize;
     part->growth /= 8;
-    part->shrink /= 10;
+    part->shrink /= SHRINK_FRAMES;
 
     part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClockHand)];
     part->pos = face->pos;
@@ -82,10 +88,10 @@ void MagicAttachTarget(s32 target, s32 caster) {
     part->heading = face->heading;
     part->approach = handOffset;
     part->distance = face->distance - handOffset;
-    part->approach /= 10;
+    part->approach /= SHRINK_FRAMES;
     part->scale = part->shrink = size;
     part->growth = size / 8;
     part->scale <<= 1;
     part->maxScale = part->scale;
-    part->shrink /= 10;
+    part->shrink /= SHRINK_FRAMES;
 }

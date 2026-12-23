@@ -1,22 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[4];
-    s16 tilt;
-    s16 pad0E[2];
-    s16 phase;
-    s16 sideA;
-    s16 sideB;
-    s16 variant;
-    s16 angle;
-    s16 index;
-    s16 pad1E;
-} HadesPotEffect;
-
-extern HadesPotEffect g_BattleEffectSlots[];
 extern s32 g_MagicPotModel[];
 extern s32 g_MagicBrewModel[];
 
@@ -30,7 +14,7 @@ void MagicDrawPot(void) {
     HadesPotEffect* slot;
     ModelRenderDesc* desc;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    slot = &CURRENT_EFFECT->pot;
     rot.vx = 0;
     rot.vy = 612;
     rot.vz = 0;
@@ -68,7 +52,7 @@ void MagicDrawPot(void) {
     desc->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
     g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
     if (g_MagicFinished < 0) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->tilt = (rcos(slot->phase) * 200) >> 12;
@@ -77,26 +61,27 @@ void MagicDrawPot(void) {
     }
 }
 
+// The cauldron and the four fires over it.
 void MagicSpawnPot(void) {
     HadesPotEffect* slot;
-    HadesPotEffect* child;
+    HadesEffect* child;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->pot;
         if (slot->frame == 2) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPot)];
-            child->tilt = 200;
-            child->phase = 64;
+            child->pot.tilt = 200;
+            child->pot.phase = 64;
             for (i = 0; i < 4; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateIngredient)];
-                child->sideA = rand() % 2;
-                child->sideB = child->sideA ^ 1;
-                child->variant = rand() % 8;
-                child->angle = (rand() % 4) << 10;
-                child->index = i;
+                child->fire.sideA = rand() % 2;
+                child->fire.sideB = child->fire.sideA ^ 1;
+                child->fire.variant = rand() % 8;
+                child->fire.pulse = (rand() % 4) << 10;
+                child->fire.index = i;
             }
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

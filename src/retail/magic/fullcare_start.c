@@ -5,8 +5,6 @@ extern u8 g_MagicPages[2][0x10000];
 extern u16 g_MagicColors[COLORS];
 extern u_long g_MagicTexture[];
 
-void MagicClearSparks(void);
-void MagicUpdateSparks(void);
 void MagicAttachTarget(s32 target, s32 caster);
 
 // The effect flips the pages itself: its frame is the page in use.

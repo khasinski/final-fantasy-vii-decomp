@@ -2,18 +2,24 @@
 #include "phoenix.h"
 #include "phoenix_work.h"
 
-#define SPARKS 100
 #define SEAT_BONE 10 // of the bird that carries the camera
 
+// The parts of the summon, in frames. MagicUpdateSequence walks through them.
+#define PICTURE_FRAMES 10 // the ground is drawn into its texture
+#define FLAME_FRAMES 45
+#define PILLAR_FRAMES 20
+#define RISE_FRAMES 20
+#define RIDE_FRAMES 25
+#define BURST_FRAMES 10
+#define GLOW_FRAMES 20
+#define PASS_FRAMES 20
+#define LEAVE_FRAMES 45
+
 extern SVECTOR g_BattleCameraPos;
-extern u8 g_BattleStageHideFlags;
-extern MATRIX g_MagicLocal;
-extern SVECTOR g_MagicAngles;
 extern SVECTOR g_MagicGroundCenter; // vy: how far above it the picture is taken
 extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicSeat[2];
 extern MagicWork* g_MagicWork;
-extern s32 g_MagicTargets;
 
 void MagicRenderGround(SVECTOR* pos, RECT* rect);
 void MagicBuildGround(void);
@@ -41,13 +47,13 @@ void MagicUpdateSequence(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicLocal, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 10) {
+        if (frame < PICTURE_FRAMES) {
             if (frame == 0) {
                 g_MagicGroundCenter.vy = ReadGeomScreen() * 24;
                 MagicRenderGround(&g_MagicGroundCenter, &g_MagicGroundRect);
                 MagicBuildGround();
             }
-        } else if ((frame -= 10) < 45) {
+        } else if ((frame -= PICTURE_FRAMES) < FLAME_FRAMES) {
             if (frame == 0) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
                 added->pos.vx = 0;
@@ -58,11 +64,11 @@ void MagicUpdateSequence(void) {
                 added->velocity.vz = 0;
                 added->scale = 0x1000;
                 BattleEffectRegister(MagicDrawGround);
-                BattleAkaoCommand(0x22, 0x40, 0x1F1, 0x1F2, 0x1F3);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F1, 0x1F2, 0x1F3);
             }
-        } else if ((frame -= 45) < 20) {
+        } else if ((frame -= FLAME_FRAMES) < PILLAR_FRAMES) {
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x1F4, 0x1F5, 0x1F6);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F4, 0x1F5, 0x1F6);
             }
             if (frame == 0) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
@@ -70,24 +76,25 @@ void MagicUpdateSequence(void) {
                 added->pos.vy = 0;
                 added->pos.vz = 0;
             }
-            if (frame == 19) {
-                event = BattleEventQueuePush(1);
+            if (frame == PILLAR_FRAMES - 1) {
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 event->pos.vx = g_MagicLocal.t[0];
                 event->pos.vy = -1000;
                 event->pos.vz = g_MagicLocal.t[2];
                 event->u.rotY = g_MagicAngles.vy ^ 0x800;
             }
-        } else if ((frame -= 20) < 20) {
+        } else if ((frame -= PILLAR_FRAMES) < RISE_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicAddEmbers);
                 BattleEffectRegister(MagicAddFeathers);
                 BattleEffectRegister(MagicRaiseModel);
                 BattleEffectRegister(MagicDrawHalo);
             }
-        } else if ((frame -= 20) < 25) {
+        } else if ((frame -= RISE_FRAMES) < RIDE_FRAMES) {
             if (frame < 15) {
                 // The camera rides on the bird.
-                BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[3].boneTransforms[SEAT_BONE].m,
+                BattleComputeRelativeMatrix(&g_BattleWorldView.m,
+                                            &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[SEAT_BONE].m,
                                             &g_MagicWork->matrix);
                 SetRotMatrix(&g_MagicLocal);
                 SetTransMatrix(&g_MagicWork->matrix);
@@ -100,10 +107,10 @@ void MagicUpdateSequence(void) {
                 g_BattleCameraPos.vy = g_MagicWork->world.vy;
                 g_BattleCameraPos.vz = g_MagicWork->world.vz;
             }
-        } else if ((frame -= 25) < 10) {
+        } else if ((frame -= RIDE_FRAMES) < BURST_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawBurst);
-                for (i = 0; i < SPARKS; i++) {
+                for (i = 0; i < BURST_SPARKS; i++) {
                     g_MagicBurst[i].pos.vx = 0;
                     g_MagicBurst[i].pos.vy = -2000;
                     g_MagicBurst[i].pos.vz = 0;
@@ -118,16 +125,16 @@ void MagicUpdateSequence(void) {
                     ApplyMatrixSV(&g_MagicWork->matrix, &g_MagicWork->point, &g_MagicBurst[i].velocity);
                 }
             }
-        } else if ((frame -= 10) < 20) {
+        } else if ((frame -= BURST_FRAMES) < GLOW_FRAMES) {
             if (frame == 0) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
                 added->pos.vz = 0;
             }
-        } else if ((frame -= 20) < 20) {
+        } else if ((frame -= GLOW_FRAMES) < PASS_FRAMES) {
             if (frame == 0) {
-                BattleAkaoCommand(0x22, 0x40, 0x1F7, 0x1F8, 0x1F9);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F7, 0x1F8, 0x1F9);
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicAddRays)];
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
@@ -141,12 +148,12 @@ void MagicUpdateSequence(void) {
                 added->velocity.vz = -7000;
                 BattleEffectRegister(MagicAddWaves);
             }
-        } else if ((frame -= 20) < 45) {
+        } else if ((frame -= PASS_FRAMES) < LEAVE_FRAMES) {
             if (frame == 43) {
-                BattleEventQueuePush(2);
+                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             }
         } else {
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
                 }

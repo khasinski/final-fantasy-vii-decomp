@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 
+// An icicle on the ground can still be hit for a moment, then it blinks and goes.
 void SnowPropFadeOut(SnowProp* prop) {
     if (prop->timer) {
         prop->timer--;
@@ -11,7 +12,7 @@ void SnowPropFadeOut(SnowProp* prop) {
         }
     } else {
         prop->init.hitRadius = 0;
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }

@@ -1,4 +1,6 @@
 //! PSYQ=4.0 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0 g=false gcoff=false
 
 #include "chocobo_retail.h"
 #include <libetc.h>
@@ -12,9 +14,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
     register u32 id;
 
     if (course) {
-        g_ChocoboNextPacket = (u8*)0x801AE000;
+        g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_B_MODELS_SIZE);
     } else {
-        g_ChocoboNextPacket = (u8*)0x801AE800;
+        g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_A_MODELS_SIZE);
     }
     *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
     *(u32*)getScratchAddr(0x80) = 1;
@@ -95,7 +97,8 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
             continue;
         }
         model = &data->models[g_ChocoboTrack->props[i].model];
-        parts = (FieldModelPart*)(model->modelData + model->partsOffset); // never used
+        // Not used, but the builds without optimization compute it.
+        parts = (FieldModelPart*)(model->modelData + model->partsOffset);
         *(u8*)getScratchAddr(0x80) = 0xFF;
         ChocoboSetSemiTrans(model, (u8*)getScratchAddr(0x80));
     }

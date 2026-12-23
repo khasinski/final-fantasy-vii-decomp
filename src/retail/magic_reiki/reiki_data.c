@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect reiki.
 #include "../magic/effect_data.h"
+#include "../magic/debris_anim.h"
 
 #define PAGE(blend) TPAGE(0, blend, 960, 0)
 #define PALETTE(row) getClut(128, 483 + (row))
@@ -21,30 +22,7 @@ extern s32 g_ReikiSwirlModel3[];
 extern s32 g_ReikiSwirlModel4[];
 extern s32 g_ReikiWaveModel[];
 
-static SPRITE_ANIM(20) s_SparkAnim = {
-    SPRITE_ANIM_MARK, 20, {
-        SPRITE_FRAME(0, -16, -16, 128, 0, PAGE(1), PALETTE(1), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 160, 0, PAGE(1), PALETTE(1), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 192, 0, PAGE(1), PALETTE(1), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 224, 0, PAGE(1), PALETTE(1), 32, 31, 32, 32),
-        SPRITE_FRAME(0, -8, -8, 128, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 144, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 160, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 176, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 192, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 208, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 224, 32, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 240, 32, PAGE(1), PALETTE(1), 16, 15, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 128, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 144, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 160, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 176, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 192, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 208, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 224, 48, PAGE(1), PALETTE(1), 16, 16, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 240, 48, PAGE(1), PALETTE(1), 16, 15, 16, 16),
-    },
-};
+static SPRITE_ANIM(20) s_SparkAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1), PALETTE(1));
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactAnim = {
@@ -53,7 +31,7 @@ static SPRITE_ANIM(8) s_ImpactAnim = {
 
 static SPRITE_ANIM(1) s_OrbGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1), PALETTE(2), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 2, PAGE(1), PALETTE(2)),
     },
 };
 

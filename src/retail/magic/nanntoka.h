@@ -21,6 +21,12 @@ typedef struct {
     u32 textureRight; // and of the upper right one, with the page
 } MagicPiece;
 
+// The two ends of a line of the picture
+typedef struct {
+    u32 left; // u and v with the palette
+    u32 right; // with the page
+} MagicBandTexture;
+
 typedef struct {
     s16 x;
     s16 y;
@@ -115,6 +121,7 @@ extern MagicPiece g_MagicPieces[PIECE_ROWS][PIECE_COLUMNS];
 extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
 extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];
 extern MagicStar g_MagicStars[STAR_ROOM];
+extern MagicBandTexture g_MagicBandTextures[];
 extern u16 g_BattleSennkokuTargetMask;    // also counts the stars in flight
 extern u16 g_BattleSennkokuCandidateMask; // and those that were drawn
 

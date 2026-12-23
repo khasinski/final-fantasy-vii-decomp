@@ -65,10 +65,7 @@ void MagicDrawCastRing(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCastRing, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        // The original adds a spin of 0.
-        effect->rot.vx += 0;
-        effect->rot.vy += 0;
-        effect->rot.vz += 0;
+        applyVector(&effect->rot, 0, 0, 0, +=); // no spin
         effect->frame++;
     }
 }

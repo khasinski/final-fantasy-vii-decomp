@@ -1,10 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect hmoon between its pictures and models.
+// Animations of the effect hmoon.
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 480 + (row))
 
+// not used
 SPRITE_ANIM(1) g_HmoonUnusedAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -128, -128, 0, 0, PAGE(1, 768, 0), PALETTE(0), 255, 255, 255, 255),

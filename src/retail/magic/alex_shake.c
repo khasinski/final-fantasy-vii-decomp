@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
+#define UP_DOWN_FRAMES 40
+#define TO_FRO_FRAMES 30
+#define FADE_FRAMES 10
+#define SHAKE_SIZE 50
+
 extern s32 g_MagicShakeY;
 extern s32 g_MagicShakeZ;
 
@@ -15,16 +20,16 @@ void MagicShakeCamera(void) {
     frame = effect->frame;
     g_MagicShakeZ = 0;
     g_MagicShakeY = 0;
-    if (frame < 40) {
-        g_MagicShakeY = 50;
+    if (frame < UP_DOWN_FRAMES) {
+        g_MagicShakeY = SHAKE_SIZE;
     } else {
-        frame -= 40;
-        if (frame < 30) {
-            g_MagicShakeZ = 50;
+        frame -= UP_DOWN_FRAMES;
+        if (frame < TO_FRO_FRAMES) {
+            g_MagicShakeZ = SHAKE_SIZE;
         } else {
-            frame -= 30;
-            if (frame < 10) {
-                g_MagicShakeY = ((0x1000 - (frame << 12) / 10) * 50) >> 12;
+            frame -= TO_FRO_FRAMES;
+            if (frame < FADE_FRAMES) {
+                g_MagicShakeY = ((0x1000 - (frame << 12) / FADE_FRAMES) * SHAKE_SIZE) >> 12;
             } else {
                 effect->state = EFFECT_DONE;
                 return;

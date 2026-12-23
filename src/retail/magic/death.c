@@ -1,8 +1,30 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
 
-// The reaper: skulls gather around the floor, the scythe comes down on one target or sweeps
-// over a group, and the skulls leave upwards.
+// The reaper: skulls gather in front of the target, the scythe comes down on it or sweeps over a group (the trail of
+// the blade is in death_trail.c), and the skulls fly apart.
+#define REAPER_FRAME 30
+#define SKULLS_END 96
+#define DEATH_FRAMES 103
+#define BRIGHTEN_FRAME 95
+#define DARK_FRAMES 10
+#define DARK_LEVEL 0x800
+#define SKULL_FRAMES 11 // of the animations
+#define SKULL_SCALE 0x12AA
+#define MAX_RADIUS 1900
+
+// Frames of the reaper himself.
+#define SWING_FRAME 24
+#define SWING_END 31
+#define HIT_FRAME 40
+#define LEAVE_FRAME 55
+#define REAPER_FRAMES 65
+
+#define SOUND_SWING 0x1A3
+#define SOUND_REAPER 0x1A4
+#define SOUND_SKULLS 0x1A5
+#define SOUND_HIT 0x1A8
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -34,6 +56,7 @@ extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 
+// The reaper stands before a single target.
 void MagicUpdateDeathOne(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -45,12 +68,12 @@ void MagicUpdateDeathOne(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->pos = effect->pos;
         event->u.rotY = (effect->angle + 0x800) & 0xFFF;
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A4);
-    } else if (effect->frame == 55) {
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_REAPER);
+    } else if (effect->frame == LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame >= 24 && effect->frame < 40) {
-        if (effect->frame < 31) {
+    if (effect->frame >= SWING_FRAME && effect->frame < HIT_FRAME) {
+        if (effect->frame < SWING_END) {
             MagicUpdateDeathTrail(1);
         } else {
             MagicUpdateDeathTrail(0);
@@ -63,10 +86,10 @@ void MagicUpdateDeathOne(void) {
             g_MagicDeathBlades[i].tip.pad = 0;
         }
     }
-    if (effect->frame == 24) {
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A3);
+    if (effect->frame == SWING_FRAME) {
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         for (hits = 0, i = 0; i < 10; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
@@ -76,15 +99,16 @@ void MagicUpdateDeathOne(void) {
             }
         }
         if (hits != 0) {
-            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A8);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_HIT);
         }
     }
-    if (effect->frame >= 65) {
+    if (effect->frame >= REAPER_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
+// He stands before the caster and faces the group.
 void MagicUpdateDeathGroup(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -95,12 +119,12 @@ void MagicUpdateDeathGroup(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->pos = effect->pos;
         event->u.rotY = effect->angle;
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A4);
-    } else if (effect->frame == 55) {
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_REAPER);
+    } else if (effect->frame == LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame >= 25 && effect->frame < 44) {
-        if (effect->frame < 31) {
+    if (effect->frame >= SWING_FRAME + 1 && effect->frame < HIT_FRAME + 4) {
+        if (effect->frame < SWING_END) {
             MagicUpdateDeathFan(1);
         } else {
             MagicUpdateDeathFan(0);
@@ -113,18 +137,18 @@ void MagicUpdateDeathGroup(void) {
             g_MagicDeathBlades[i].tip.pad = 0;
         }
     }
-    if (effect->frame == 24) {
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A3);
+    if (effect->frame == SWING_FRAME) {
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < 10; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x1A8);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_HIT);
     }
-    if (effect->frame >= 65) {
+    if (effect->frame >= REAPER_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -133,16 +157,17 @@ void MagicUpdateDeathGroup(void) {
 #define ADD_SKULL(desc)                                                                                                \
     if (matrix->t[2] > 0) {                                                                                            \
         mode = g_MagicPrimBuffer;                                                                                      \
-        SetDrawMode(mode, 0, 1, 0x20, NULL);                                                                           \
+        SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);                                                                      \
         addPrim(&g_cDb->ot[matrix->t[2] >> 4], mode);                                                                  \
         mode++;                                                                                                        \
         g_MagicPrimBuffer = mode;                                                                                      \
     }                                                                                                                  \
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_MagicPrimBuffer)
 
+// Four skulls of one frame, which fly from or to a point, slower the closer they are.
 #define DRAW_SKULLS(function, desc, from, to, shift)                                                                   \
     void function(void) {                                                                                              \
-        MagicDeathEffect* effect = CURRENT_EFFECT;                                         \
+        MagicDeathEffect* effect = CURRENT_EFFECT;                                                                     \
         VECTOR delta;                                                                                                  \
         MATRIX* matrix;                                                                                                \
         DR_MODE* mode;                                                                                                 \
@@ -168,7 +193,7 @@ void MagicUpdateDeathGroup(void) {
                 skull = 0;                                                                                             \
             }                                                                                                          \
         }                                                                                                              \
-        if (effect->frame >= 11) {                                                                                     \
+        if (effect->frame >= SKULL_FRAMES) {                                                                           \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
         if (!g_BattlePaused) {                                                                                         \
@@ -202,7 +227,7 @@ void MagicDrawSkullRing(void) {
     pos.vz += effect->pos.vz;
     matrix = BattleSetBillboardMatrix(&pos, effect->size, 0);
     ADD_SKULL(g_MagicSkullRing);
-    if (effect->frame >= 11) {
+    if (effect->frame >= SKULL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -231,7 +256,7 @@ void MagicUpdateDeath(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 30) {
+    if (effect->frame == REAPER_FRAME) {
         if (effect->index) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeathGroup)];
         } else {
@@ -243,7 +268,7 @@ void MagicUpdateDeath(void) {
     if (effect->frame >= 1 && effect->frame < 17) {
         skull = g_MagicSkullCursor;
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkullsIn)].index = skull;
-        scale = 0x12AA;
+        scale = SKULL_SCALE;
         for (i = 0; i < 4; i++) {
             size = rand() % 0x1000 + 0x800;
             g_MagicSkulls[skull].vx = effect->pos.vx + rand() % 1800 - 900;
@@ -257,7 +282,7 @@ void MagicUpdateDeath(void) {
         g_MagicSkullCursor = skull;
     }
     if (effect->frame >= 6 && effect->frame < 27) {
-        scale = 0x12AA;
+        scale = SKULL_SCALE;
         for (i = 0; i < 5; i++) {
             size = rand() % 0x800 + 0x700;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkullRing)];
@@ -272,10 +297,10 @@ void MagicUpdateDeath(void) {
             child->speed = rand() % 15 + 20;
         }
     }
-    if (effect->frame >= 21 && effect->frame < 96) {
+    if (effect->frame >= 21 && effect->frame < SKULLS_END) {
         skull = g_MagicSkullCursor;
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkullsOut)].index = skull;
-        scale = 0x12AA;
+        scale = SKULL_SCALE;
         if (++effect->distance >= 5) {
             effect->distance = 5;
         }
@@ -292,18 +317,18 @@ void MagicUpdateDeath(void) {
         g_MagicSkullCursor = skull;
     }
     frame = effect->frame;
-    if (frame < 10) {
+    if (frame < DARK_FRAMES) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        level = effect->frame * 204;
-    } else if (frame >= 95) {
-        level = 0x800 - ((frame - 95) << 8);
+        level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
+    } else if (frame >= BRIGHTEN_FRAME) {
+        level = DARK_LEVEL - ((frame - BRIGHTEN_FRAME) << 8);
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0x800;
+        level = DARK_LEVEL;
     }
-    if (effect->frame >= 103) {
+    if (effect->frame >= DEATH_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -335,8 +360,8 @@ void MagicStartDeath(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 224;
-        if (radius > 1900) {
-            radius = 1900;
+        if (radius > MAX_RADIUS) {
+            radius = MAX_RADIUS;
         }
         effect->angle = g_BattleModels[target].rootRot.vy;
         effect->size = radius;
@@ -346,8 +371,8 @@ void MagicStartDeath(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[10], &effect->pos);
         radius = g_BattleModels[g_MagicCaster].collisionRadius + 448;
-        if (radius > 1900) {
-            radius = 1900;
+        if (radius > MAX_RADIUS) {
+            radius = MAX_RADIUS;
         }
         effect->size = radius;
         effect->distance = 0;
@@ -377,7 +402,7 @@ void MagicStartDeath(void) {
         effect->pos.vy = 0;
     }
     g_MagicDeathPos = effect->pos;
-    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1A5);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), SOUND_SKULLS);
 }
 
 void MagicStart(s32 targets, s32 caster) {

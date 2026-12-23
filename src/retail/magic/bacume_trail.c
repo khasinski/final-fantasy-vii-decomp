@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bacume.h"
+#include "effect_prims.h"
 
 #define TRAIL_FRAMES 8
 
@@ -11,7 +12,7 @@ void MagicDrawTrail(MagicTrail* trail) {
     POLY_G4* prim;
     s32 fromHeight = (trail->frame + 1) * 30 + 30;
     s32 toHeight = trail->frame * 30 + 30;
-    s32 color = 0x3A000000; // POLY_G4, semi-transparent
+    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
     s32 otz;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -33,7 +34,7 @@ void MagicDrawTrail(MagicTrail* trail) {
                       (s32*)&prim->x3, &p, &flag);
     if (otz > 0) {
         color += (TRAIL_FRAMES - trail->frame) * 0x101010;
-        prim->tag = 0x08000000;
+        prim->tag = PRIM_LENGTH(8);
         *(u32*)&prim->r0 = *(u32*)&prim->r2 = color - 0x101010;
         *(u32*)&prim->r1 = *(u32*)&prim->r3 = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
@@ -60,6 +61,7 @@ s32 MagicDrawTrails(void) {
     return count;
 }
 
+// A free trail, or NULL when all are in use.
 MagicTrail* MagicAddTrail(void) {
     s32 i;
 

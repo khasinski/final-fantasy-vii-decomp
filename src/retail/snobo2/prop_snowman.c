@@ -2,6 +2,14 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
+// What the snowman hides, by the kind of its spot. Any other kind is empty.
+enum {
+    SNOWMAN_AMBUSHER = 1,
+    SNOWMAN_THROWN_RACER,
+    SNOWMAN_RUNNER_LEFT,
+    SNOWMAN_RUNNER_RIGHT
+};
+
 void SnowSpawnAmbusher(SnowProp* prop);
 void SnowSpawnThrownRacer(SnowProp* prop);
 void SnowSpawnHiddenRacer(SnowProp* prop, s32 right);

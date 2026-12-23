@@ -52,6 +52,9 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 //   as an argument that is never set) and the tag as bit fields all show their register or make the code longer.
 //   A variable fixed to $12 shows it too, or frees nothing when it is unused or its value is dead.
 // - A register that reload takes and skips, as in SubFireTorpedo: here only LO is taken, for the two divisions.
+// - Types: the place of the mine as s16, as a local SVECTOR or VECTOR, or read through a pointer to the mine; a pointer
+//   to the map or to the corner; the variables of a face declared further outside; the faces as an inline function.
+//   The registers stay the same, or the code gets another length.
 // - $12 kept free in the whole file: this function matches, but SubDrawTrails and SubDrawModel, its neighbours, do not.
 // An asm in the loop that names $12 as changed gives all bytes, but that is a guess and not used here. No macro of
 // include/psxsdk explains it: those of inline_c.h that change $12 also have it in their instructions (alone only in

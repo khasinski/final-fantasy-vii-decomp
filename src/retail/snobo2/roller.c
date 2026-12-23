@@ -76,7 +76,7 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
 
     runner = SNOW_PART(prop, ROLLER_RUNNER);
     if (prop->timer) {
-        if (prop->phase++ > 60) {
+        if (prop->phase++ > SNOW_FADE_DELAY) {
             prop->fade++;
             runner->fade++;
             if (prop->fade > 30) {
@@ -125,15 +125,15 @@ void SnowRoller(SnowProp* prop, SnowPropWork* work) {
 }
 
 void SnowRollerThrown(SnowProp* prop) {
-    if (prop->timer++ > 60) {
-        if (prop->fade++ > 30) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
     prop->section = g_SnowCurSec;
     prop->init.pos.x += prop->velX;
-    prop->velY += 0x1000;
+    prop->velY += SNOW_GRAVITY;
     prop->init.pos.y = prop->velY + prop->init.pos.y;
     prop->init.pos.z += prop->velZ;
     prop->init.rot.pad = 0;

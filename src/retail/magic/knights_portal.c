@@ -152,7 +152,7 @@ void MagicUpdatePortal(void) {
                     (s32*)&quad->polys[g_MagicPortalPage].x2, (s32*)&quad->polys[g_MagicPortalPage].x3,
                     &g_MagicPortalWork->depth,
                     &g_MagicPortalWork->flag);
-                if (!(g_MagicPortalWork->flag & CLIP_FLAGS)) {
+                if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                     *(u32*)&quad->polys[g_MagicPortalPage].r0 = *(u32*)&quad->polys[g_MagicPortalPage].r1 =
                         g_MagicPortalMesh->colors[i];
                     *(u32*)&quad->polys[g_MagicPortalPage].r2 = *(u32*)&quad->polys[g_MagicPortalPage].r3 =
@@ -177,7 +177,7 @@ void MagicUpdatePortal(void) {
                 &g_MagicPortalWork->center, &g_MagicPortalWork->edge[0], &g_MagicPortalWork->edge[1],
                 (s32*)&fill->x0, (s32*)&fill->x1, (s32*)&fill->x2, &g_MagicPortalWork->depth,
                 &g_MagicPortalWork->flag);
-            if (!(g_MagicPortalWork->flag & CLIP_FLAGS)) {
+            if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                 fill->tag = 0x04000000;
                 *(u32*)&fill->r0 = 0x20000000;
                 AddPrim(&g_cDb->otShadow, fill);

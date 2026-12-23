@@ -2,7 +2,6 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-
 typedef struct {
     s16 state;
     s16 frame;
@@ -28,12 +27,10 @@ typedef struct {
 } SatanView;
 
 extern SatanView g_MagicView;
+extern SatanViewEffect g_BattleEffectSlots[];
 extern SatanViewEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraPos;
-extern SVECTOR g_BattleCameraTarget;
 
-void MagicSatanWaitFlag(void);
 void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
 
 #define NEXT_STEP()                                                                                                    \
@@ -56,6 +53,19 @@ void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
         }                                                                                                              \
     }
 
+// Lives until the camera has come to its end.
+void MagicWaitCameraEnd(void) {
+    SatanViewEffect* slot;
+
+    if (g_BattlePaused == 0) {
+        slot = CURRENT_EFFECT;
+        if (g_MagicFlags & SCENE_LEAVE) {
+            slot->state = EFFECT_DONE;
+        }
+        slot->frame++;
+    }
+}
+
 // The camera of the scene, which it has to itself.
 void MagicUpdateSatanView(void) {
     SatanViewEffect* effect;
@@ -75,7 +85,7 @@ void MagicUpdateSatanView(void) {
     effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
     if (g_MagicFlags & SCENE_SECOND_PART) {
         g_BattleMenuLocked = 0;
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
         return;
     }
     switch (effect->step) {
@@ -132,7 +142,7 @@ void MagicUpdateSatanView(void) {
             g_MagicView.pos.value.vx = 3000;
             g_MagicView.pos.value.vy = -2800;
             g_MagicView.pos.value.vz = -10000;
-            BattleEffectRegister(MagicSatanWaitFlag);
+            BattleEffectRegister(MagicWaitCameraEnd);
         }
         if (!(g_MagicFlags & SCENE_SECOND_PART)) {
             break;
@@ -141,7 +151,7 @@ void MagicUpdateSatanView(void) {
     case 6:
         if (effect->stepFrame >= 4) {
             g_BattleMenuLocked = 0;
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             g_MagicFlags |= SCENE_LEAVE;
         }
         break;
@@ -158,7 +168,7 @@ void MagicUpdateSatanView(void) {
             g_MagicView.pos.way.pad = -40;
             g_MagicView.turn.step.vy = 16;
             g_MagicView.turn.way.pad = 80;
-            BattleEffectRegister(MagicSatanWaitFlag);
+            BattleEffectRegister(MagicWaitCameraEnd);
         }
         if (g_MagicFlags & SCENE_SECOND_PART) {
             effect->step = 6;

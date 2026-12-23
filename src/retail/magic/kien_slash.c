@@ -6,6 +6,7 @@ extern SpriteRenderDesc g_MagicSlash;
 extern MATRIX g_MagicSlashMatrix;
 extern MATRIX g_MagicSlashTurn;
 
+// Like a billboard, but turned in the world.
 MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
     VECTOR unused; // the original reserves this space
     s32 flag;

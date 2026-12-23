@@ -6,7 +6,6 @@
 
 extern s16 g_SnowTechScore;
 extern s16 g_SnowTimeScore;
-extern s16 g_SnowBalloonScore;
 extern s16 g_SnowTotalScore;
 
 void SnowCalcRunScore(void);

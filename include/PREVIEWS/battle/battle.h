@@ -23,8 +23,8 @@
 typedef enum {
     SETUP_NO_INTRO_ANIMS = 0x2,
     SETUP_CAN_ESCAPE = 0x4,
-    SETUP_NO_VICTORY_POSE = 0x8,
-    SETUP_NO_PREEMPTIVE_STRIKE = 0x10,
+    SETUP_VICTORY_POSE = 0x8,
+    SETUP_CAN_PREEMPT = 0x10,
 } BattleSetupFlags;
 
 // attackEffectId of a summon (currentActionId 3), named after its MAGIC/*.BIN.
@@ -70,6 +70,7 @@ typedef enum {
     BATTLE_MODE_KEEP_ENEMY_HP = 0x4, // the party takes turns fighting; see BattleSavedEnemyHP
     BATTLE_MODE_LIMIT_ONLY = 0x8,    // no commands but Limit, whose gauge fills over time
     BATTLE_MODE_LEARN_LIMITS = 0x10, // Cloud knows every Limit after the battle
+    BATTLE_MODE_NO_REWARDS = 0x20,   // no result screen either
 } BattleModeFlags;
 
 // BattleState.cycleFlags: why the battle is over
@@ -90,6 +91,8 @@ typedef enum {
     EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
     EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
     EVENT_BATTLE_SQUARE = 0x40,
+    EVENT_BATTLE_NO_REWARDS = 0x80,
+    EVENT_BATTLE_NO_VICTORY_POSE = 0x100,
 } BattleEventType;
 
 // Battle message IDs, the entries of KERNEL_TEXT_BATTLE_MESSAGES.
@@ -491,8 +494,6 @@ typedef struct {
 #define CMD_INDEX_MASK 0x3F
 #define CMD_FLAG_MIMED 0x40 // queued by Mime (BattleActionMime)
 
-#define BATTTLE_SCENE 7
-
 typedef struct {
     MATRIX m;
     SVECTOR rot;
@@ -743,7 +744,7 @@ typedef struct {
     u32 limitBreakHPDivisor;
     u32 accessoryStatusMask; // status mask granted by the equipped accessory
     u32 enemySkillMateriaData;
-    u32 enemySkillMateriaData2;
+    u32 enemySkillsAtStart; // enemySkillMateriaData before the battle
     u16 pad0;
     u16 pad1;
     u16 pad2;
@@ -918,7 +919,6 @@ extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 extern s32 g_BattleStartMessage;
 extern BattleData g_BattleData;
 extern u8 g_BattlePartyIDs[]; // copy of Savemap.partyID taken when the battle starts
-// pending battle-start status flags, one bit per entry of battle_start_statuses in batini (bit 4 = full heal)
 extern BattleItemEntry g_BattleItemList[];
 
 // Scratch copy of a party member's save record, taken when g_BattleData.flags bit EVENT_BATTLE_SQUARE is set.

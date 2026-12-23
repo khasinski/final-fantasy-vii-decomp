@@ -22,7 +22,6 @@ extern MATRIX g_MagicStreakTurn;
 extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void BattleMatrixOrthonormalize(MATRIX* matrix);
 
 void MagicClearParticles(void) {
@@ -75,7 +74,7 @@ void MagicDrawSpark(MagicParticle* spark) {
     if (frame < 2) {
         g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = frame << 6;
     } else if ((frame -= 2) < 3) {
-        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = -(frame << 7) / 2 - 0x80;
+        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = -(frame << 7) / 2 + 0x80;
     } else {
         spark->startFrame = EFFECT_DONE;
         return;
@@ -98,7 +97,7 @@ void MagicDrawStreak(MagicParticle* streak) {
     if (frame < 2) {
         g_MagicStreak.color.r = g_MagicStreak.color.g = g_MagicStreak.color.b = frame << 6;
     } else if ((frame -= 2) < 3) {
-        g_MagicStreak.color.r = g_MagicStreak.color.g = g_MagicStreak.color.b = -(frame << 7) / 3 - 0x80;
+        g_MagicStreak.color.r = g_MagicStreak.color.g = g_MagicStreak.color.b = -(frame << 7) / 3 + 0x80;
     } else {
         streak->startFrame = EFFECT_DONE;
         return;

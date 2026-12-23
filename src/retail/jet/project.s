@@ -30,8 +30,8 @@
 .equ TRACK_GREY, 0x808080
 
 # void JetProjectBox(SVECTOR* points, u_long* screen)
-# Screen positions of the six face centres of a hit box. Three RTPTs project nine points and store eight of them, so
-# the last two overwrite what follows the six words of the caller (padding in JetObject).
+# Screen positions of the eight points of a hit box. Three RTPTs project nine points; the position of the last one is
+# not stored. JetObject only sets the first six points.
 #
 # In:       $a0 = points, $a1 = screen
 # Clobbers: $a0, $a1, $t0, $t1, GTE data registers
@@ -74,19 +74,19 @@ endlabel JetProject3Points
     StoreFirstColor
 .endm
 
-# POLY_G3* JetDrawModelTris(JetModelDrawArgs* args)
+# POLY_G3* JetDrawModelTris(RideModelDrawArgs* args)
 # Models of the scene and the cart. Registers: see DrawModelTris.
 glabel JetDrawModelTris
     DrawModelTris JetDrawModelTris, CueColorsInterleaved
 endlabel JetDrawModelTris
 
-# POLY_G3* JetDrawModelTrisUI(JetModelDrawArgs* args)
+# POLY_G3* JetDrawModelTrisUI(RideModelDrawArgs* args)
 # Models of the display. They use the small hudOt and divide the average depth by 16.
 glabel JetDrawModelTrisUI
     DrawModelTris JetDrawModelTrisUI, CueColorsInterleaved, 4
 endlabel JetDrawModelTrisUI
 
-# POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* sameTriangle)
+# POLY_G3* JetDrawTriangle(RideTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, RideTriangle* sameTriangle)
 # One triangle of the background with depth-cued colours, visible up to a depth of TRACK_MAX_OTZ.
 #
 # In:       $a0 = triangle, $a1 = prim, $a2 = ot. $a3 is not used.

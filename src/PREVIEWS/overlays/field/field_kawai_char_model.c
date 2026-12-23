@@ -3363,11 +3363,6 @@ typedef struct {
     __asm__ volatile("lw $14, 8(%0)" : : "r"(v) : "$14")
 #define gte_LoadOneVertex(v)                                                                                           \
     __asm__ volatile("lw $12, 0(%0);lw $13, 4(%0);ctc2 $12, $0;ctc2 $13, $1" : : "r"(v) : "$12", "$13")
-#define gte_SetFarColor(r, g, b)                                                                                       \
-    __asm__ volatile("sll $12, %0, 4;sll $13, %1, 4;sll $14, %2, 4;ctc2 $12, $21;ctc2 $13, $22;ctc2 $14, $23"          \
-                     :                                                                                                 \
-                     : "r"(r), "r"(g), "r"(b)                                                                          \
-                     : "$12", "$13", "$14")
 
 // One asm statement each, where gte.h has one per register.
 #define gte_ldIR3x(r, g, b) __asm__ volatile("mtc2 %0, $9;mtc2 %1, $10;mtc2 %2, $11" : : "r"(r), "r"(g), "r"(b))

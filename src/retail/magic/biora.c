@@ -1,16 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "biora.h"
 
-#define BLOB_COUNT 4
-
-typedef struct {
-    s32 vertexSize; // bytes
-    SVECTOR vertices[1];
-} MagicBlobModel;
-
 extern ModelRenderDesc g_MagicBlob;
-extern MagicBlobModel* g_MagicBlobModels[BLOB_COUNT];
-extern MagicBlobModel* g_MagicBlobShapes[BLOB_COUNT];
 extern MATRIX g_MagicBlobMatrix;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteRenderDesc g_MagicBubble;

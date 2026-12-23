@@ -7,6 +7,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
     s32 len;
     s32 barR;
     s32 barG;
+    u8 barB;
     u8 r;
     u8 g;
     u8 b;
@@ -15,11 +16,9 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
         (len = (g_HighwayGauges[index].hp * 64) / g_HighwayGauges[index].maxHp - 1) < 0) {
         len = 0;
     }
-    // The original computes both colours of the bar before it loads the HP, which GCC does only with this block.
-    do {
-        barR = flash * 2;
-        barG = 0x80 - flash;
-    } while (0);
+    barR = flash * 2;
+    barG = 0x80 - flash;
+    barB = 0;
     if (!g_HighwayGauges[index].hp) {
         r = 0x30;
         g = 0x30;
@@ -34,7 +33,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
            g_HighwayGaugeLayout[index].barX + len, g_HighwayGaugeLayout[index].barY, g_HighwayGaugeLayout[index].barX,
            g_HighwayGaugeLayout[index].barY + 4, g_HighwayGaugeLayout[index].barX + len,
            g_HighwayGaugeLayout[index].barY + 4);
-    setRGB0(poly, barR, barG, 0);
+    setRGB0(poly, barR, barG, barB);
     setUV4(poly, 0, 0x38, 0, 0x38, 0, 0x3D, 0, 0x3D);
     poly->tpage = g_HighwayGaugeTPage;
     poly->clut = g_HighwayGaugeClut;
@@ -195,8 +194,8 @@ void HighwayKawaiModelsInit(void) {
     g_HighwayModelInitCounter0 = 0;
     g_HighwayModelInitCounter1 = 0;
     g_HighwayModelInitCounter2 = 0;
-    g_HighwayKawaiPktCursor = (u8*)0x801C0000;
-    g_HighwayKawai = (HighwayKawaiHeader*)0x801A0000;
+    g_HighwayKawaiPktCursor = (u8*)HIGHWAY_KAWAI_PACKET_ADDR;
+    g_HighwayKawai = (HighwayKawaiHeader*)HIGHWAY_KAWAI_ADDR;
     g_HighwayKawaiModels = g_HighwayKawai->models;
     for (i = 0; i < g_HighwayKawai->count; i++) {
         g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);

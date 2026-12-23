@@ -1,3 +1,6 @@
+#ifndef MAGIC_KAEN2_H
+#define MAGIC_KAEN2_H
+
 #include "effect.h"
 
 typedef struct {
@@ -6,11 +9,19 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of the whole effect: where the target is
     s16 pad14;
-    s16 picture;
+    s16 picture; // of a blast: enum MagicBlastKind; of the rubble: its model
     s16 pad18[2];
     s16 target;
     s16 caster;
 } MagicFlameEffect;
+
+#define BALL_FRAMES 8 // to the target
+
+enum MagicBlastKind {
+    BLAST_HIT,   // where a ball lands
+    BLAST_FLAME, // flies away from the target and slows down
+    BLAST_MOUTH, // where a ball leaves the caster
+};
 
 extern MagicFlameEffect g_BattleEffectSlots[];
 extern MagicFlameEffect g_BattleDetachedSlots[];
@@ -30,3 +41,5 @@ void MagicDrawDebris(void);
 void MagicUpdateFlames(void);
 
 void MagicDrawBlast(void);
+
+#endif

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-extern void* g_BattlePrim;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim g_MagicSplashFrames;
 extern s16 g_MagicFlashFrames[]; // when to flash, up to -1
@@ -105,4 +104,3 @@ void MagicUpdateFade(void) {
         effect->frame++;
     }
 }
-

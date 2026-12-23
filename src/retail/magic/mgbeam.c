@@ -5,6 +5,8 @@ extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingAngles;
 extern u8 g_BattleHitActor;
+extern u_long g_MagicRingTexture[];
+extern u_long g_MagicTexture[];
 
 void MagicDrawRing(void) {
     MATRIX matrix;
@@ -97,4 +99,25 @@ void MagicUpdatePath(void) {
     if (++effect->frame == 40) {
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicAttachTarget(s32 target, s32 caster) {
+    SVECTOR direction;
+    MagicBeamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[6], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+    direction.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+    direction.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+    direction.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+    BattleMatrixFromDirection(&direction, &g_MagicHeading);
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicRingTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
+    BattlePlaySoundAtActor(0x65, caster, 0);
 }

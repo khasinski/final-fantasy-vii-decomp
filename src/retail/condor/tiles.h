@@ -3,8 +3,7 @@
 
 #include "condor.h"
 
-// Gives all the tiles of the map one line of colors and one light. Line 0x1F8 has the colors of the map for the
-// time in which 0x1F0 changes.
+// Gives all the tiles of the map one line of colors and one light.
 static inline void CondorSetMapTiles(u16 clutY, u8 light) {
     CondorBuffer* buf;
     SPRT_16* tile;

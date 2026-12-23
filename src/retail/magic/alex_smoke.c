@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
+#define SWIRL_FRAMES 140
+#define DEBRIS_FRAMES 10
+#define DEBRIS_FADE_FRAMES 5
+#define DEBRIS_SPAWN_FRAMES 50
+#define FALLING_SPAWN_FRAMES 45
+
 void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, 0);
     g_MagicSmokeDesc.frameIndex = frame;
@@ -75,41 +81,30 @@ void MagicSpawnSwirlSmoke(void) {
         smoke->vel.vx = -(rand() % 64);
         smoke->scale = rand() % 0x3800 + 0x1800;
     }
-    if (++effect->frame >= 140) {
+    if (++effect->frame >= SWIRL_FRAMES) {
         effect->state = EFFECT_DONE;
     }
 }
 
-// A piece of the ground: tumbles, and fades out before it is gone.
+// A piece of the ground that fell off Alexander: tumbles, and fades out before it is gone.
 void MagicUpdateDebris(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
-    if (frame < 10) {
+    if (frame < DEBRIS_FRAMES) {
         g_MagicDebrisModelDesc.flags = MODEL_DEPTH_CUE;
         g_MagicDebrisModelDesc.color = 0;
     } else {
-        frame -= 10;
-        if (frame < 5) {
+        frame -= DEBRIS_FRAMES;
+        if (frame < DEBRIS_FADE_FRAMES) {
             g_MagicDebrisModelDesc.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-            g_MagicDebrisModelDesc.color = (frame << 12) / 5;
+            g_MagicDebrisModelDesc.color = (frame << 12) / DEBRIS_FADE_FRAMES;
         } else {
             effect->state = EFFECT_DONE;
             return;
         }
     }
-    g_MagicDebrisWork->rotation.vx = effect->spin.axis[0] * 16;
-    g_MagicDebrisWork->rotation.vy = effect->spin.axis[1] * 16;
-    g_MagicDebrisWork->rotation.vz = effect->spin.axis[2] * 16;
-    RotMatrix(&g_MagicDebrisWork->rotation, &g_MagicDebrisWork->matrix);
-    g_MagicDebrisWork->matrix.t[0] = effect->pos.vx;
-    g_MagicDebrisWork->matrix.t[1] = effect->pos.vy;
-    g_MagicDebrisWork->matrix.t[2] = effect->pos.vz;
-    g_MagicDebrisWork->scale.vx = g_MagicDebrisWork->scale.vy = g_MagicDebrisWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicDebrisWork->matrix, &g_MagicDebrisWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicDebrisWork->matrix, &g_MagicDebrisWork->matrix);
-    SetRotMatrix(&g_MagicDebrisWork->matrix);
-    SetTransMatrix(&g_MagicDebrisWork->matrix);
+    PLACE_PIECE(g_MagicDebrisWork);
     g_MagicDebrisModelDesc.model = g_MagicDebrisModels[effect->state];
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDebrisModelDesc, g_cDb->ot, 12, g_BattlePrim);
@@ -132,6 +127,7 @@ void MagicUpdateDebris(void) {
     effect->spin.axis[2] += 32;
 }
 
+// Around the upper part of Alexander, on the side of the targets.
 void MagicSpawnDebris(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* debris;
@@ -155,7 +151,7 @@ void MagicSpawnDebris(void) {
         debris->vel.vz = speed * rsin(angle) >> 12;
         debris->scale = rand() % 256 + 80;
     }
-    if (++effect->frame >= 50) {
+    if (++effect->frame >= DEBRIS_SPAWN_FRAMES) {
         effect->state = EFFECT_DONE;
     }
 }
@@ -172,6 +168,7 @@ void MagicUpdateFallingSmoke(AlexSubSlot* slot) {
     }
 }
 
+// Declared with a result that it never sets.
 s32 MagicSpawnFallingSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexSubSlot* smoke;
@@ -189,7 +186,7 @@ s32 MagicSpawnFallingSmoke(void) {
         smoke->pos.vz = (rsin(angle) * 1500 >> 12) - 500;
         smoke->scale = rand() % 0x3000 + 0x1000;
     }
-    if (++effect->frame >= 45) {
+    if (++effect->frame >= FALLING_SPAWN_FRAMES) {
         effect->state = EFFECT_DONE;
     }
 }

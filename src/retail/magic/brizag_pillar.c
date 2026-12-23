@@ -1,25 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "brizag_pillar.h"
 #include "gte_far_color.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 height; // of the middle
-    s16 angle;
-    s16 turn;
-    s16 segments; // that are drawn
-    s16 growth;
-    s16 maxSegments;
-    s16 segmentAngle;
-    s16 duration;
-    s16 fadeStart;
-    s16 fadeFrames;
-    s16 radius;
-    s16 halfHeight;
-    s16 taper; // how much smaller the radius of each edge is than that of the one before
-    s16 palette;
-} MagicPillarEffect;
 
 // An edge of the ring, from the last corner to the next one.
 typedef struct {
@@ -48,7 +30,6 @@ typedef struct {
 #define COLOR_WORD(color) (*(s32*)&(color))
 
 extern MagicPillarEffect g_BattleEffectSlots[];
-extern s32 g_MagicPillarColors[];
 
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : (value) > (high) ? (high) : (value))
 #define SET_CORNER(to, from)                                                                                           \

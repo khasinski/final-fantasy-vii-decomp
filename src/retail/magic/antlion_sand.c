@@ -1,6 +1,9 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
+
+#define GRAIN_FRAMES 10
+#define GRAIN_FADE_FRAMES 5
+#define GRAIN_RATE 0x300 // 0x100 for each grain in a frame
 
 typedef struct {
     s16 startFrame;
@@ -20,12 +23,12 @@ void MagicDrawSandParticle(void) {
     u16 x;
     u16 y;
 
-    if (frame < 10) {
+    if (frame < GRAIN_FRAMES) {
         *(s32*)&poly->r0 = *(s32*)&g_MagicSandColor;
     } else {
-        frame -= 10;
-        if (frame < 5) {
-            DpqColor(&g_MagicSandColor, (frame << 12) / 5, (CVECTOR*)&poly->r0);
+        frame -= GRAIN_FRAMES;
+        if (frame < GRAIN_FADE_FRAMES) {
+            DpqColor(&g_MagicSandColor, (frame << 12) / GRAIN_FADE_FRAMES, (CVECTOR*)&poly->r0);
             poly->code = 0x2A;
         } else {
             effect->startFrame = EFFECT_DONE;
@@ -74,18 +77,18 @@ void MagicSpawnSandParticles(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < 30) {
-        time = (frame << 12) / 30;
-        rate = (time * 0x300) >> 12;
+    if (frame < PIT_OPEN_FRAMES) {
+        time = (frame << 12) / PIT_OPEN_FRAMES;
+        rate = (time * GRAIN_RATE) >> 12;
     } else {
-        frame -= 30;
-        if (frame < 60) {
-            rate = 0x300;
+        frame -= PIT_OPEN_FRAMES;
+        if (frame < PIT_STAY_FRAMES) {
+            rate = GRAIN_RATE;
         } else {
-            frame -= 60;
-            if (frame < 30) {
-                time = (frame << 12) / 30;
-                rate = ((0x1000 - time) * 0x300) >> 12;
+            frame -= PIT_STAY_FRAMES;
+            if (frame < PIT_CLOSE_FRAMES) {
+                time = (frame << 12) / PIT_CLOSE_FRAMES;
+                rate = ((0x1000 - time) * GRAIN_RATE) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

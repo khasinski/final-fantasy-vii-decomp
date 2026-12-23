@@ -70,6 +70,7 @@ void MagicUpdateSpark(void) {
     }
 }
 
+// The missile with its flame and a trail of smoke that flickers.
 void MagicDrawMissile(void) {
     MATRIX world;
     MATRIX view;
@@ -112,7 +113,7 @@ void MagicDrawMissile(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->frame++;
-        if (effect->frame == 10) {
+        if (effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

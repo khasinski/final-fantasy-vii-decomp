@@ -2,6 +2,8 @@
 #include "props.h"
 
 // The second moogle sways. The first course knows it by its model only.
+// On the first course every kind of prop has its own copy of the routine that blinks and removes it after a hit. On the
+// second one all of them use SnowPropFallen.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_MOOGLE_KIND(prop) ((prop)->init.param[0])
 #define SNOW_MOOGLE_AFTER_HIT SnowPropFallen
@@ -31,7 +33,7 @@ void SnowPropWobble(SnowProp* prop) {
     prop->init.rot.vx = -rsin(rsin(prop->timer << 5) >> 4) >> 3;
     prop->init.rot.pad = 0;
     if (prop->timer++ > 120) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }
@@ -39,8 +41,8 @@ void SnowPropWobble(SnowProp* prop) {
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropMoogleFade(SnowProp* prop) {
-    if (prop->timer++ >= 0x3D) {
-        if (prop->fade++ >= 0x1F) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }
@@ -58,8 +60,8 @@ void SnowPropSway(SnowProp* prop) {
 #ifndef SNOW_SECOND_COURSE
 void SnowPropSignHit(SnowProp* prop) {
     if (prop->timer) {
-        if (prop->timer++ >= 0x3D) {
-            if (prop->fade++ >= 0x1F) {
+        if (prop->timer++ > SNOW_FADE_DELAY) {
+            if (prop->fade++ > SNOW_FADE_FRAMES) {
                 prop->active = 0;
             }
         }

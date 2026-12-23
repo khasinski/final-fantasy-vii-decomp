@@ -36,8 +36,6 @@ typedef struct {
 #define SNOW_FOR_BONES(work, i) for (i = (work)->boneCount; --i != -1;)
 #define SNOW_FOR_PARTS(part, i) while ((part)->model >= 0)
 #else
-extern SnowBone g_SnowBones[SNOW_BONE_COUNT];
-
 // The models of the rider and the board, from the first one that is drawn.
 SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT] = {
     {14, SNOW_DRAW_FT3, 2, 1},
@@ -286,7 +284,7 @@ void SnowDrawRiderModel(MATRIX* rider, MATRIX* camera) {
     // Not used: only the size of the stack frame shows this room, the types are a guess.
     MATRIX unusedMatrix;
     VECTOR unusedVector;
-    SnowModelWork* work = (SnowModelWork*)0x1F800000;
+    SnowModelWork* work = (SnowModelWork*)SNOW_SCRATCH;
 
 #ifdef SNOW_VARIABLE_POSE
     work->boneCount = g_SnowBoneCounts[g_SnowRiderKind];

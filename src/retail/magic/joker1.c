@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#include <magic/magic_private.h>
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -24,7 +22,7 @@ void MagicUpdateJoker(void) {
         event->pos = effect->pos;
         event->u.rotY = effect->facing;
     } else if (effect->frame == 17) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x1A4);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A4);
     } else if (effect->frame == 32) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }

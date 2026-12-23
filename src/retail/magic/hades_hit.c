@@ -5,22 +5,6 @@
 
 #define MAX_TARGET_RADIUS 1900
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 angle;
-    s16 pad10;
-    s16 spin;
-    s16 scale; // or the radius of the target
-    s16 scaleStep;
-    s16 color;
-    s16 colorFrames; // from one colour to the next
-    s16 unused1C; // set, but nothing reads it
-    s16 pad1E;
-} HadesHitEffect;
-
 // The colours of the glow are set as words.
 typedef union {
     GlowWork glow;
@@ -31,7 +15,6 @@ typedef union {
     } words;
 } HadesGlowWork;
 
-extern HadesHitEffect g_BattleEffectSlots[];
 extern u8 g_MagicHitModel[];
 extern s32 g_MagicHitColors[4];
 
@@ -46,7 +29,7 @@ void MagicDrawHitGlow(void) {
     s32 next;
     s32 fade;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    slot = &CURRENT_EFFECT->hit;
     rot.vx = 0;
     rot.vy = slot->angle;
     rot.vz = 0;
@@ -98,7 +81,7 @@ void MagicDrawHitGlow(void) {
     }
     g_BattlePrim = MagicAddGlowModel(&work->glow, fade);
     if (slot->frame >= 28) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->angle += slot->spin;
@@ -123,7 +106,7 @@ void MagicSpawnHitGlow(s32 target) {
     }
     scale = (radius << 12) / 1250;
     for (i = 0; i < 1; i++) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)].hit;
         child->pos = pos;
         child->pos.pad = rand() % 8 + 1; // nothing reads it
         height = radius * (i + 1);
@@ -143,9 +126,9 @@ void MagicUpdateHitGlows(void) {
     HadesHitEffect* child;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->hit;
         if ((s16)(slot->frame % 11) == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)].hit;
             child->pos = slot->pos;
             child->pos.vy += rand() % slot->scale - (slot->scale >> 1);
             child->angle = rand() % 4096;
@@ -156,14 +139,14 @@ void MagicUpdateHitGlows(void) {
             child->colorFrames = 5;
         }
         if (slot->frame >= 44) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }
 }
 
 void MagicHitTarget(s32 target, s32 caster) {
-    HadesHitEffect* slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHitGlows)];
+    HadesHitEffect* slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHitGlows)].hit;
     s32 radius;
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &slot->pos);
@@ -179,14 +162,14 @@ void MagicStartHits(void) {
     HadesHitEffect* slot;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->hit;
         if (slot->frame == 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             g_MagicFinished |= 0x80000000;
         }
         if (slot->frame == 2) {
             MagicAnimationRegister(g_MagicTargets, g_MagicCaster, 2, MagicHitTarget);
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }
@@ -197,14 +180,14 @@ void MagicQueueImpacts(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->hit;
         if (slot->frame == 42) {
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);
                 }
             }
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

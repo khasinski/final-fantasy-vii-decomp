@@ -3,6 +3,11 @@
 
 #include "effect.h"
 
+#define TRAIL_COUNT 500 // pieces of all trails
+#define TRAIL_FRAMES 8  // that a piece is seen
+#define BEAM_COUNT 10
+#define FLIGHT_FRAMES 10
+
 typedef struct {
     s16 active;
     s16 frame;
@@ -11,10 +16,10 @@ typedef struct {
 } Laser2Trail;
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR vel;
+    SVECTOR velocity; // of the attack: where the target is; of the muzzle flash: its rotation
     s16 angle;
     s16 angleSpeed;
     s16 radius;
@@ -24,12 +29,9 @@ typedef struct {
 } Laser2BeamEffect;
 
 extern s16 g_MagicLaserDir;
-extern Laser2Trail g_MagicTrails[500];
+extern Laser2Trail g_MagicTrails[TRAIL_COUNT];
 extern u8 g_MagicTimData[];
 
-extern void MagicDrawMuzzle(void);
-extern void MagicUpdateLaserBeam(void);
-extern void MagicUpdateLaserMain(void);
-extern void MagicUpdateLaserTrails(void);
+void MagicDrawMuzzle(void);
 
 #endif

@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jaki.h"
 
+#define MAX_PARTICLES 14 // of each kind in a frame
+
 extern u8 g_MagicPages[2][0x10000];
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
@@ -16,16 +18,16 @@ void MagicUpdateStage(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x241);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x241);
     }
     if (effect->frame == 25) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(0x20, 0x40, 0x189);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x189);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(5);
     } else if (effect->frame == 30) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(0x20, 0x40, 0x189);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x189);
     } else if (effect->frame == 31) {
         BattleFixedPointRampReconfigure(10);
     }
@@ -49,7 +51,7 @@ void MagicFlipPage(void) {
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
-    g_MagicSparkCount = g_MagicStreakCount = 14 / BattleCountSetBits(targets);
+    g_MagicSparkCount = g_MagicStreakCount = MAX_PARTICLES / BattleCountSetBits(targets);
     MagicClearParticles();
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 0, MagicAttachTarget);

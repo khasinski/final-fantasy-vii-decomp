@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_QUAKE_H
+#define RETAIL_MAGIC_QUAKE_H
+
 #include "effect.h"
 
 // The crack that runs along the ground, its dust, or the controller that starts it.
@@ -21,3 +24,5 @@ void MagicDrawDebris(void);
 void MagicDrawSequence(void);
 void MagicDrawSpike(void);
 void MagicUpdateCrack(void);
+
+#endif

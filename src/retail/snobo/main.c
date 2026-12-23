@@ -42,7 +42,7 @@ void MINI_Snobo(void) {
         SnowReadPad();
         SnowSwapDrawBuffers();
         g_SnowMainState();
-        g_SnowSavedSp = SetSp(0x1F8003FC);
+        g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
         g_SnowPrim = SnowDrawTmdQueue((SnowTmdHeader*)SNOW_MODEL_BUFFER, g_SnowOt, g_SnowPrim);
         SetSp(g_SnowSavedSp);
         SnowSwapBuffers();

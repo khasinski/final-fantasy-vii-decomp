@@ -2,13 +2,15 @@
 
 #include "fist.h"
 
+#define FLIGHT_FRAMES 6
+
 void MagicStartBoth(s32 targetMask, s32 caster) {
-    g_MagicFlightTime = 6;
+    g_MagicFlightTime = FLIGHT_FRAMES;
     g_MagicBothFists = 1;
     MagicLaunch(targetMask, caster);
 }
 
 void MagicStart(s32 targetMask, s32 caster) {
-    g_MagicFlightTime = 6;
+    g_MagicFlightTime = FLIGHT_FRAMES;
     MagicLaunch(targetMask, caster);
 }

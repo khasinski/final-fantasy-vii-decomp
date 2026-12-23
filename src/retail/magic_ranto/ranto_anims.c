@@ -5,14 +5,13 @@
 #define PAGE TPAGE(0, 1, 768, 0)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicDustFrames of the code
 struct {
     s32 mark;
     s32 frameCount;
     SPRITE_FRAME_OF(4) frame0to9[10];
     SPRITE_FRAME_OF(3) frame10;
     SPRITE_FRAME_OF(2) frame11;
-} g_RantoDustAnim = {
+} g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 12,
     {
         {0, 4, {

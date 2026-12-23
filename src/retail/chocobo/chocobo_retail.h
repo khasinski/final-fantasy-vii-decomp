@@ -1,6 +1,8 @@
 #ifndef CHOCOBO_RETAIL_H
 #define CHOCOBO_RETAIL_H
 
+#include <main/sysmenu.h>
+#include <menu/menu.h>
 #include "../kawai_model.h"
 
 // Shared by the original Japanese build and the later retail releases.
@@ -34,7 +36,7 @@ enum ChocoboFieldVars {
     CHOCOBO_VAR_PRIZE = 28 // Result: the number of the prize that was won.
 };
 
-enum ChocoboColor { CHOCOBO_YELLOW, CHOCOBO_GREEN, CHOCOBO_BLUE, CHOCOBO_BLACK, CHOCOBO_GOLD };
+enum ChocoboColor { CHOCOBO_YELLOW, CHOCOBO_GREEN, CHOCOBO_BLUE, CHOCOBO_BLACK, CHOCOBO_GOLD, NUM_CHOCOBO_COLORS };
 
 enum ChocoboRaceClass { CHOCOBO_CLASS_C, CHOCOBO_CLASS_B, CHOCOBO_CLASS_A, CHOCOBO_CLASS_S };
 
@@ -143,8 +145,37 @@ typedef struct {
     /* 0x17 */ u8 flags; // enum ChocoboSegmentFlags
 } ChocoboTrackSegment;
 
+// Index of g_ChocoboPrizeNames. CHOCOBO_VAR_PRIZE gets the number of the won prize.
+enum ChocoboPrizeId {
+    PRIZE_SPRINT_SHOES,
+    PRIZE_COUNTER,
+    PRIZE_MAGIC_COUNTER,
+    PRIZE_PRECIOUS_WATCH,
+    PRIZE_CATS_BELL,
+    PRIZE_ENEMY_AWAY,
+    PRIZE_SNEAK_ATTACK,
+    PRIZE_CHOCOBRACELET,
+    PRIZE_ETHER,
+    PRIZE_ELIXIR,
+    PRIZE_HERO_DRINK,
+    PRIZE_BOLT_PLUME,
+    PRIZE_FIRE_FANG,
+    PRIZE_ANTARCTIC_WIND,
+    PRIZE_SWIFT_BOLT,
+    PRIZE_FIRE_VEIL,
+    PRIZE_ICE_CRYSTAL,
+    PRIZE_MEGALIXIR,
+    PRIZE_TURBO_ETHER,
+    PRIZE_POTION,
+    PRIZE_PHOENIX_DOWN,
+    PRIZE_HYPER,
+    PRIZE_TRANQUILIZER,
+    PRIZE_HI_POTION,
+    NUM_CHOCOBO_PRIZES
+};
+
 typedef struct {
-    /* 0x0 */ u8 id;        // Index of g_ChocoboPrizeNames.
+    /* 0x0 */ u8 id;        // enum ChocoboPrizeId
     /* 0x1 */ u8 bonusOnly; // Needs g_ChocoboBonusFlag.
     /* 0x2 */ u8 value;     // No code reads it.
     /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
@@ -159,6 +190,10 @@ typedef struct {
 #define CHOCOBO_TRACK_ADDRESS 0x80110000
 #define CHOCOBO_MODEL_ADDRESS 0x80190000
 
+// The packets of the models follow the model file of the course.
+#define COURSE_A_MODELS_SIZE 0x1E800
+#define COURSE_B_MODELS_SIZE 0x1E000
+
 // One pool holds every kind of primitive of the frame.
 typedef union {
     POLY_FT4 ft4;
@@ -172,6 +207,8 @@ typedef union {
 
 #define CHOCOBO_BET_COLUMNS 5
 #define CHOCOBO_BET_ROWS 3
+#define CHOCOBO_BET_PANELS 10 // In each class
+#define CHOCOBO_RESULT_PANELS 9
 #define CHOCOBO_PRIMS 2500
 #define CHOCOBO_BACKDROP_PRIMS 250
 
@@ -329,14 +366,19 @@ enum ChocoboTicketPhase {
     TICKET_OPEN_BACK
 };
 
-enum ChocoboTicketRequest { CHOCOBO_TICKET_SELECT = 1, CHOCOBO_TICKET_CLEAR };
+enum ChocoboTicketRequest {
+    CHOCOBO_TICKET_NONE,
+    CHOCOBO_TICKET_SELECT,
+    CHOCOBO_TICKET_CLEAR,
+    CHOCOBO_TICKET_DONE = 0xFF
+};
 
 typedef struct {
-    /* 0x0 */ s16 phase;
+    /* 0x0 */ s16 phase; // enum ChocoboTicketPhase
     /* 0x2 */ u8 width; // 0 to 16
     /* 0x3 */ u8 prizeVisible;
     /* 0x4 */ u8 back; // The unselected side is up.
-    /* 0x5 */ u8 request;
+    /* 0x5 */ u8 request; // enum ChocoboTicketRequest
     /* 0x6 */ u8 prizeId;
     /* 0x7 */ u8 prizeGroup;
 } ChocoboBetSlot;
@@ -359,8 +401,8 @@ extern s32 g_ChocoboPreviewFrame;
 extern POLY_FT3 g_ChocoboDigitPage;
 extern u8* g_ChocoboLightParams;
 extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
-extern ChocoboLight g_ChocoboPlayerLight[5];
-extern ChocoboLight g_ChocoboPlayerLightAlt[5];
+extern ChocoboLight g_ChocoboPlayerLight[NUM_CHOCOBO_COLORS];
+extern ChocoboLight g_ChocoboPlayerLightAlt[NUM_CHOCOBO_COLORS];
 extern u8* g_ChocoboNextPacket;
 extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
 extern FieldModelData* g_ChocoboModelData;
@@ -372,7 +414,7 @@ extern ChocoboTrackSegment* g_ChocoboSegments;
 #define CHOCOBO_FADE_STEP 0x10
 extern s32 g_ChocoboFadeAlpha;
 extern MATRIX g_ChocoboWorldMatrix;
-extern s32 g_ChocoboRacerVisible[6];
+extern s32 g_ChocoboRacerVisible[NUM_CHOCOBO];
 extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1]; // The last one only carries the camera.
 extern ChocoboDrawState g_ChocoboDrawState;
@@ -491,8 +533,8 @@ extern s32 g_ChocoboResultRows[NUM_CHOCOBO];
 extern s32 g_ChocoboBetCost[4][4]; // For no to three tickets in each class.
 extern SPRT g_ChocoboBetBackground;
 extern SPRT g_ChocoboBetBackgroundRight;
-extern POLY_FT4 g_ChocoboBetPanels[4 * 10];
-extern POLY_FT4 g_ChocoboResultPanels[4 * 9];
+extern POLY_FT4 g_ChocoboBetPanels[4 * CHOCOBO_BET_PANELS];
+extern POLY_FT4 g_ChocoboResultPanels[4 * CHOCOBO_RESULT_PANELS];
 extern u32* g_ChocoboGilPtr;
 
 #if defined(RETAIL_JP_INT) || defined(RETAIL_JP)
@@ -545,7 +587,7 @@ void ChocoboApplyNameEffect(s32 id, s32 effect);
 extern u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
 extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
 extern CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerColors[5];
+extern CVECTOR g_ChocoboPlayerColors[NUM_CHOCOBO_COLORS];
 
 void ChocoboLoadRacerPalettes(void);
 void ChocoboEditFieldVariables(void);
@@ -570,6 +612,10 @@ void ChocoboUpdateRacer(s16 id);
 void ChocoboMoveRacer(s16 id);
 void ChocoboUpdateCameraAnchor(s32 followSpeed);
 void ChocoboStartProp(s16 prop);
+void ChocoboQueueEvent(s16 id, s16 racer);
+void ChocoboUpdateCamera(void);
+void ChocoboDealPrizes(void);
+void ChocoboDrawPrizes(void);
 
 // The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
 // their notes make GCC keep the constants of the loop in registers.
@@ -588,6 +634,91 @@ void ChocoboStartProp(s16 prop);
 // that of p1; together they are 256.
 #define LANE(segment, axis, otherLane)                                                                                 \
     ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * (otherLane)) / 256)
+
+// Sets a point to the place of racer c on its lane at the edge of a segment.
+#define SET_LANE_POINT(point, segment, otherLane)                                                                      \
+    {                                                                                                                  \
+        (point).vx = LANE(segment, vx, otherLane);                                                                     \
+        (point).vy = LANE(segment, vy, otherLane);                                                                     \
+        (point).vz = LANE(segment, vz, otherLane);                                                                     \
+    }
+
+// These steps are the same for the racers and for the anchor of the camera. The original has no calls for them.
+
+// The unit vector on the ground from racer c to a point.
+#define SET_DIRECTION(dir, point, c)                                                                                   \
+    {                                                                                                                  \
+        dir.vx = (point).vx - c->pos.vx;                                                                               \
+        dir.vy = 0;                                                                                                    \
+        dir.vz = (point).vz - c->pos.vz;                                                                               \
+        VectorNormal(&dir, &dir);                                                                                      \
+    }
+
+// edge.vy becomes negative when racer c has not yet reached the edge of the segment.
+#define TEST_SEGMENT_EDGE(edge, rel, seg, c)                                                                           \
+    {                                                                                                                  \
+        edge.vx = seg->p1.vx - seg->p0.vx;                                                                             \
+        edge.vy = 0;                                                                                                   \
+        edge.vz = seg->p1.vz - seg->p0.vz;                                                                             \
+        rel.vx = c->pos.vx - seg->p0.vx;                                                                               \
+        rel.vy = 0;                                                                                                    \
+        rel.vz = c->pos.vz - seg->p0.vz;                                                                               \
+        OuterProduct12(&edge, &rel, &edge);                                                                            \
+    }
+
+// Turns racer c by the given part of the way to targetHeading.
+#define TURN_RACER(c, part)                                                                                            \
+    {                                                                                                                  \
+        if (c->heading.vy - c->targetHeading.vy > 3000) {                                                              \
+            c->heading.vy -= 0x1000;                                                                                   \
+        }                                                                                                              \
+        if (c->heading.vy - c->targetHeading.vy < -3000) {                                                             \
+            c->heading.vy += 0x1000;                                                                                   \
+        }                                                                                                              \
+        c->heading.vy = (c->heading.vy * ((part) - 1) + c->targetHeading.vy) / (part);                                 \
+    }
+
+#define MOVE_RACER(c, speed)                                                                                           \
+    {                                                                                                                  \
+        c->fraction.vx += rsin(c->heading.vy) * (speed) / 64;                                                          \
+        c->fraction.vz += -rcos(c->heading.vy) * (speed) / 64;                                                         \
+        c->pos.vx += c->fraction.vx / 4096;                                                                            \
+        c->pos.vz += c->fraction.vz / 4096;                                                                            \
+        c->fraction.vx &= 0x80000FFF;                                                                                  \
+        c->fraction.vz &= 0x80000FFF;                                                                                  \
+    }
+
+// The normal of the plane of the segment under racer c.
+#define GET_SEGMENT_NORMAL(normal, edge, rel, c)                                                                       \
+    {                                                                                                                  \
+        edge.vx = g_ChocoboSegments[c->nextSegment].p1.vx - g_ChocoboSegments[c->nextSegment].p0.vx;                   \
+        edge.vy = g_ChocoboSegments[c->nextSegment].p1.vy - g_ChocoboSegments[c->nextSegment].p0.vy;                   \
+        edge.vz = g_ChocoboSegments[c->nextSegment].p1.vz - g_ChocoboSegments[c->nextSegment].p0.vz;                   \
+        rel.vx = g_ChocoboSegments[c->nextSegment].p0.vx - g_ChocoboSegments[c->segment].p0.vx;                        \
+        rel.vy = g_ChocoboSegments[c->nextSegment].p0.vy - g_ChocoboSegments[c->segment].p0.vy;                        \
+        rel.vz = g_ChocoboSegments[c->nextSegment].p0.vz - g_ChocoboSegments[c->segment].p0.vz;                        \
+        OuterProduct12(&rel, &edge, &normal);                                                                          \
+    }
+
+// The next free primitive of the frame, and the step that adds it to a layer of the ordering table.
+#define PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]
+#define ADD_PRIM(layer)                                                                                                \
+    addPrim(&g_ChocoboCurBuf->ot[layer], &PRIM);                                                                       \
+    g_ChocoboPrimCount++
+
+// The primitive codes of the packets that the race and the bet screens fill themselves.
+enum ChocoboPrimCode {
+    PRIM_FT3 = 0x24,
+    PRIM_F4_SEMI = 0x2A,
+    PRIM_FT4 = 0x2C,
+    PRIM_FT4_SEMI = 0x2E,
+    PRIM_SPRT = 0x64,
+    PRIM_SPRT_SEMI = 0x66,
+    PRIM_SPRT_16 = 0x7C
+};
+
+// Initializer of a SPRT in its own colours. It has no texture page: a POLY_FT3 before it sets that.
+#define CHOCOBO_SPRITE(code, x, y, u, v, clut, w, h) {4 << 24, 0x80, 0x80, 0x80, code, x, y, u, v, clut, w, h}
 
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];

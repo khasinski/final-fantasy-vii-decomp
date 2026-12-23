@@ -15,6 +15,8 @@ typedef struct {
     s16 pad1E;
 } MagicNapalmEffect;
 
+#define FLIGHT_FRAMES 10 // of the missile
+
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
 extern MagicNapalmEffect g_BattleEffectSlots[];

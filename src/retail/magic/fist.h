@@ -1,3 +1,6 @@
+#ifndef MAGIC_FIST_H
+#define MAGIC_FIST_H
+
 #include "effect.h"
 
 // Fists fly from the caster to the target (punch, shield).
@@ -22,3 +25,5 @@ void MagicFlashScreen(void);
 void MagicMoveFist(void);
 void MagicUpdateFists(void);
 void MagicLaunch(s32 targetMask, s32 caster);
+
+#endif

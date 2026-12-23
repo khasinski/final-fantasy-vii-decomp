@@ -2,12 +2,16 @@
 
 #include "cometeo.h"
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
+#define BURST_FRAMES 15
+#define ROCKS 5
 
-void MagicDrawComet(void);
-void MagicDrawCrater(void);
-void MagicDrawRock(void);
-void MagicDrawBurst(void);
+#define DARKEN_FRAMES 8
+#define SHOWER_FRAMES 60
+#define COMET_INTERVAL 10
+#define FIRST_HIT_FRAME 20 // then a hit every eight frames
+#define NO_TARGET 255
+
+extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
 
 // One comet of the shower, from the sky behind the caster down to its own spot.
 void MagicUpdateComet(void) {
@@ -26,18 +30,18 @@ void MagicUpdateComet(void) {
         child->pos.vy = -6000;
         child->pos.vz = g_BattleModels[g_MagicCaster].rootTrans.vz +
                         ((rcos(g_BattleModels[g_MagicCaster].rootRot.vy) * 3000) >> 12);
-        back.vx = child->velocity.vx = (effect->pos.vx - child->pos.vx) / 10;
-        back.vy = child->velocity.vy = (effect->pos.vy - child->pos.vy) / 10;
-        back.vz = child->velocity.vz = (effect->pos.vz - child->pos.vz) / 10;
+        back.vx = child->velocity.vx = (effect->pos.vx - child->pos.vx) / COMET_FRAMES;
+        back.vy = child->velocity.vy = (effect->pos.vy - child->pos.vy) / COMET_FRAMES;
+        back.vz = child->velocity.vz = (effect->pos.vz - child->pos.vz) / COMET_FRAMES;
         VectorNormal(&back, &back);
         child->pos.vx -= (back.vx * 500) >> 12;
         child->pos.vy -= (back.vy * 500) >> 12;
         child->pos.vz -= (back.vz * 500) >> 12;
     }
-    if (effect->frame == 9) {
+    if (effect->frame == COMET_FRAMES - 1) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrater)];
         child->pos = effect->pos;
-        for (i = 0; i < 5; i++) {
+        for (i = 0; i < ROCKS; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
             child->pos = effect->pos;
             child->pos.vy = 0;
@@ -52,7 +56,7 @@ void MagicUpdateComet(void) {
             child->shape = rand() & 1;
         }
     }
-    if (effect->frame >= 10 && effect->frame < 25) {
+    if (effect->frame >= COMET_FRAMES && effect->frame < COMET_FRAMES + BURST_FRAMES) {
         for (i = 0; i < 1; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->pos.vx = (s16)(effect->pos.vx - 1280) + rand() % 2560;
@@ -60,7 +64,7 @@ void MagicUpdateComet(void) {
             child->pos.vz = (s16)(effect->pos.vz - 1280) + rand() % 2560;
         }
     }
-    if (effect->frame == 25) {
+    if (effect->frame == COMET_FRAMES + BURST_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -79,22 +83,22 @@ void MagicUpdateShower(void) {
     }
     frame = effect->frame;
     if (frame == 0) {
-        BattleFixedPointRampUpdateInit(2048, 8);
+        BattleFixedPointRampUpdateInit(2048, DARKEN_FRAMES);
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     } else {
-        frame -= 8;
+        frame -= DARKEN_FRAMES;
         if (frame >= 0) {
-            if (frame - 20 >= 0 && ((frame - 20) & 7) == 0) {
+            if (frame - FIRST_HIT_FRAME >= 0 && ((frame - FIRST_HIT_FRAME) & 7) == 0) {
                 target = g_BattleTargetSlots[effect->startFrame];
-                if (target != 255) {
+                if (target != NO_TARGET) {
                     event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = target;
                     event->u.hit = effect->startFrame;
                     effect->startFrame++;
                 }
             }
-            if (frame < 60) {
-                if (frame % 10 == 0) {
+            if (frame < SHOWER_FRAMES) {
+                if (frame % COMET_INTERVAL == 0) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateComet)];
                     child->pos.vx = g_MagicCenter.vx + rand() % 6000 - 3000;
                     child->pos.vy = 0;

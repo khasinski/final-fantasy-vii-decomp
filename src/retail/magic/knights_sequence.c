@@ -39,10 +39,10 @@ void MagicPlayDelayedSounds(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == effect->startFrame) {
-            BattleAkaoCommand(0x28, 0x40, effect->sounds[0]);
-            BattleAkaoCommand(0x29, 0x40, effect->sounds[1]);
+            BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, effect->sounds[0]);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, effect->sounds[1]);
             if (effect->sounds[2] != 0) {
-                BattleAkaoCommand(0x2A, 0x40, effect->sounds[2]);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, effect->sounds[2]);
             }
             effect->startFrame = EFFECT_DONE;
         }
@@ -93,9 +93,9 @@ void MagicUpdateKnights(void) {
                     MagicAnimationRegister(others, 0, 0, MagicSpawnFallingTarget);
                 }
                 MagicSpawnShake(50, 0, 10, 30);
-                BattleAkaoCommand(0x28, 0x40, 0x2B1);
-                BattleAkaoCommand(0x29, 0x40, 0x2B2);
-                BattleAkaoCommand(0x2A, 0x40, 0x2B3);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2B1);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2B2);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2B3);
             }
         } else if ((frame -= 20) < 30) {
             if (frame == 0) {
@@ -107,10 +107,10 @@ void MagicUpdateKnights(void) {
                 BattleFixedPointRampUpdateInit(0x1000, 30);
             }
             if (frame == 29) {
-                g_BattleStageHideFlags |= 7;
-                for (i = 4; i < 10; i++) {
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     if (!((g_MagicHiddenUnits >> i) & 1)) {
-                        g_BattleModels[i].specialFlags |= 4;
+                        g_BattleModels[i].specialFlags |= BATTLE_MODEL_HIDDEN;
                     }
                 }
             }
@@ -259,9 +259,9 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 11) < 60) {
         } else if ((frame -= 60) < 15) {
             if (frame == 0) {
-                BattleAkaoCommand(0x28, 0x40, 0x2CC);
-                BattleAkaoCommand(0x29, 0x40, 0x2CD);
-                BattleAkaoCommand(0x2A, 0x40, 0x2CE);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2CC);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2CD);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2CE);
             }
         } else if ((frame -= 15) < 15) {
         } else if ((frame -= 15) < 15) {
@@ -282,11 +282,12 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
                 g_BattleStageFade = 0;
-                g_BattleStageHideFlags &= ~7;
-                for (i = 4; i < 10; i++) {
+                g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
+                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     if (!((g_MagicHiddenUnits >> i) & 1)) {
                         g_BattleModels[i].specialFlags =
-                            (g_BattleModels[i].specialFlags & ~4) | (g_MagicSavedFlags[i] & 4);
+                            (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
+                            (g_MagicSavedFlags[i] & BATTLE_MODEL_HIDDEN);
                     }
                 }
                 BattleEffectRegister(MagicDrawShatter);
@@ -295,7 +296,7 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 10) < 10) {
         } else if ((frame -= 10) < 45) {
             if (frame == 10) {
-                BattleAkaoCommand(0x28, 0x40, 0x2D8);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2D8);
             }
         } else if ((frame -= 45) < 15) {
             if (frame == 1) {
@@ -336,10 +337,10 @@ void MagicStart(s16 targets, s32 caster) {
     g_MagicPlace.t[2] = center.vz;
     g_MagicHiddenUnits = g_MagicTargets;
     g_MagicFollowers = 0;
-    for (i = 4; i < 10; i++) {
+    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
         if (((g_MagicTargets >> i) & 1) && !((g_MagicFollowers >> i) & 1)) {
-            for (j = 4; j < 10; j++) {
+            for (j = FIRST_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
                 if (i != j && g_BattleModels[i].rootTrans.vx == g_BattleModels[j].rootTrans.vx &&
                     g_BattleModels[i].rootTrans.vz == g_BattleModels[j].rootTrans.vz) {
                     g_MagicLeaders[j] = i;
@@ -351,7 +352,7 @@ void MagicStart(s16 targets, s32 caster) {
     }
     BattleEffectRegister(MagicUpdateKnights);
     MagicSpawnCamera(g_MagicKnightsCamera, &g_MagicPlace, caster);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
     // Left from a debugging print.
     ((void (*)())SysNop)(&g_BattleModels[4].rootTrans, &g_BattleModels[5].rootTrans);
 }

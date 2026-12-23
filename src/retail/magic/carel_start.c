@@ -1,6 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "carel.h"
 
+// Frames between two targets: a large group is not hit at once.
+#define GROUP_DELAY(targets) (BattleCountSetBits(targets) >= 5 ? 10 : 0)
+
+// The entry of one effect. All of them put sparks on each target and play a sound.
+#define START_SPARKS(name, attach, delay, sound)                                                                       \
+    void name(s32 targets, s32 caster) {                                                                               \
+        BattleEffectRegister(MagicFlipPage);                                                                           \
+        MagicAnimationRegister(targets, caster, delay, attach);                                                        \
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), sound);                                  \
+    }
+
 void MagicAttach0(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
 
@@ -10,11 +21,7 @@ void MagicAttach0(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart0(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach0);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x6);
-}
+START_SPARKS(MagicStart0, MagicAttach0, GROUP_DELAY(targets), 0x6)
 
 void MagicAttach1(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -26,11 +33,7 @@ void MagicAttach1(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart1(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach1);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8);
-}
+START_SPARKS(MagicStart1, MagicAttach1, GROUP_DELAY(targets), 0x8)
 
 void MagicAttach2(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMixedSparks)];
@@ -40,11 +43,7 @@ void MagicAttach2(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart2(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach2);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x45);
-}
+START_SPARKS(MagicStart2, MagicAttach2, GROUP_DELAY(targets), 0x45)
 
 void MagicAttach3(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTwoSparks)];
@@ -54,11 +53,7 @@ void MagicAttach3(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart3(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach3);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x5C);
-}
+START_SPARKS(MagicStart3, MagicAttach3, GROUP_DELAY(targets), 0x5C)
 
 void MagicAttach4(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -70,11 +65,7 @@ void MagicAttach4(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart4(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach4);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x5B);
-}
+START_SPARKS(MagicStart4, MagicAttach4, GROUP_DELAY(targets), 0x5B)
 
 void MagicAttach5(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -85,11 +76,7 @@ void MagicAttach5(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart5(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach5);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1F);
-}
+START_SPARKS(MagicStart5, MagicAttach5, GROUP_DELAY(targets), 0x1F)
 
 void MagicAttach6(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -101,11 +88,7 @@ void MagicAttach6(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart6(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach6);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1F);
-}
+START_SPARKS(MagicStart6, MagicAttach6, GROUP_DELAY(targets), 0x1F)
 
 void MagicAttach7(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -117,11 +100,7 @@ void MagicAttach7(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart7(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach7);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x17E);
-}
+START_SPARKS(MagicStart7, MagicAttach7, GROUP_DELAY(targets), 0x17E)
 
 void MagicAttach8(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -132,11 +111,7 @@ void MagicAttach8(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart8(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, 0, MagicAttach8);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x166);
-}
+START_SPARKS(MagicStart8, MagicAttach8, 0, 0x166)
 
 void MagicAttach9(s32 target) {
     MagicSparkEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
@@ -148,8 +123,4 @@ void MagicAttach9(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-void MagicStart9(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicAttach9);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x7);
-}
+START_SPARKS(MagicStart9, MagicAttach9, GROUP_DELAY(targets), 0x7)

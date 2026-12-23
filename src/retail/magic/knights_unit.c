@@ -16,14 +16,14 @@ void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
     MATRIX* matrix;
     s32 i;
 
-    if (model->specialFlags & 0x80) {
+    if (model->specialFlags & BATTLE_MODEL_LOADED) {
         for (i = 0; i < model->numBones; i++) {
             if (model->boneModels[i] != NULL) {
                 matrix = &model->boneTransforms[i].m;
                 SetRotMatrix(matrix);
                 SetTransMatrix(matrix);
                 desc.model = model->boneModels[i];
-                desc.flags = model->boneFlags[i] | 0x90;
+                desc.flags = model->boneFlags[i] | MODEL_DEPTH_CUE | MODEL_NO_DEPTH_CUE;
                 desc.uvOffset = g_BattleActorStates[actor].textureOffset;
                 desc.color = 0;
                 desc.tpage = 0x20;

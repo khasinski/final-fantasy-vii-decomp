@@ -1,7 +1,12 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
 #include "weapon_model.h"
+
+// Of a target
+#define SWALLOW_FRAMES 90 // when the pit starts to close
+#define SLIDE_DELAY 15
+#define SLIDE_FRAMES 60
+#define FADE_FRAMES 15
 
 extern AntlionEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicShadow;
@@ -49,9 +54,9 @@ void MagicSinkBystander(void) {
             effect->pos = model->rootTrans;
             effect->specialFlags = model->specialFlags;
             model->specialFlags |= BATTLE_MODEL_NO_SHADOW;
-        } else if (frame < 120) {
+        } else if (frame < PIT_FRAMES) {
             MagicUpdateSinkingModel(model, effect);
-            if (frame == 119) {
+            if (frame == PIT_FRAMES - 1) {
                 model->rootTrans.vy = effect->pos.vy;
                 model->specialFlags =
                     (model->specialFlags & ~(BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_HIDDEN)) |
@@ -86,15 +91,15 @@ void MagicSwallowTarget(void) {
         model->specialFlags |= BATTLE_MODEL_NO_SHADOW;
     } else {
         time = frame;
-        if (time < 90) {
+        if (time < SWALLOW_FRAMES) {
             MagicUpdateSinkingModel(model, effect);
-            if (time >= 15) {
-                time -= 15;
-                if (time < 60) {
+            if (time >= SLIDE_DELAY) {
+                time -= SLIDE_DELAY;
+                if (time < SLIDE_FRAMES) {
                     if (time == 0) {
                         BattleQueueTargetImpact(effect->startFrame);
                     }
-                    time = (time << 12) / 60;
+                    time = (time << 12) / SLIDE_FRAMES;
                     ease = MagicEaseCamera(time, -767);
                     g_MagicSinkRot.vy += (time * 256) >> 12;
                     RotMatrix(&g_MagicSinkRot, &g_MagicSinkWork->mat);
@@ -106,10 +111,10 @@ void MagicSwallowTarget(void) {
                     model->rootTrans.vz = g_MagicSinkWork->turned.vz + g_MagicPlace.t[2];
                     model->rootRot.vy += 256;
                 } else {
-                    time -= 60;
-                    if (time < 15) {
+                    time -= SLIDE_FRAMES;
+                    if (time < FADE_FRAMES) {
                         model->colorR = model->colorG = model->colorB = 0;
-                        time = (time << 12) / 15;
+                        time = (time << 12) / FADE_FRAMES;
                         model->blendAlpha = time;
                         for (i = 0; i < model->numBones; i++) {
                             model->boneFlags[i] |= MODEL_SEMI_TRANS;

@@ -5,7 +5,6 @@
 extern SatanEffect g_BattleEffectSlots[];
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];
-extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern VECTOR g_MagicSpiritFront;
 extern SpriteRenderDesc g_MagicTrailSprite;
 extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];
@@ -75,7 +74,7 @@ void MagicDrawSpirit(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    desc = (ModelRenderDesc*)0x1F800000;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicSpiritModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
@@ -104,7 +103,7 @@ void MagicDrawSpirit(void) {
         g_MagicPrim = BattleSpriteAnimAdd(&g_MagicTrailSprite, g_cDb->ot, 12, g_MagicPrim);
     }
     if (effect->frame >= 55) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         effect->frame++;
@@ -157,7 +156,7 @@ void MagicThrowSpirits(void) {
         g_MagicSpiritCount = spirit;
     }
     if (effect->frame >= 12) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -213,7 +212,7 @@ void MagicDrawGlows(void) {
     PULL_CLOSER(left);
     PULL_CLOSER(right);
     SetRotMatrix(&m);
-    desc = (ModelRenderDesc*)0x1F800000;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicGlowModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
@@ -229,7 +228,7 @@ void MagicDrawGlows(void) {
     SetTransMatrix(&m);
     g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
     if (effect->frame >= 12) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (effect->frame < 4) {

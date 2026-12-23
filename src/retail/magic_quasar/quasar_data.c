@@ -71,13 +71,13 @@ static struct {
 
 static SPRITE_ANIM(1) s_FlareAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 64, PAGE, PALETTE(5), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 1, PAGE, PALETTE(5)),
     },
 };
 
 static SPRITE_ANIM(1) s_DustAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 0, PAGE, PALETTE(2), 64, 64, 64, 64),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE, PALETTE(2)),
     },
 };
 

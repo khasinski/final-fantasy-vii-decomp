@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicUpdatePillar(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
     s32 width;
@@ -18,7 +18,7 @@ void MagicUpdatePillar(void) {
         } else {
             frame -= 5;
             if (frame >= 5) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
             t = (frame << 12) / 5;
@@ -58,7 +58,7 @@ void MagicUpdatePillar(void) {
 }
 
 void MagicSpawnPillars(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 angle;
     s32 radius;
@@ -75,7 +75,7 @@ void MagicSpawnPillars(void) {
         }
         slot->frame++;
         if (slot->frame >= 30) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             slot->rot.vy += 0x40;
         }
     }

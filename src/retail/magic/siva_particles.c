@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 
 #define FIELD_SIZE 20000 // how far from the middle a particle may get

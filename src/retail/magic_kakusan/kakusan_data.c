@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kakusan, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has kakusan_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -133,4 +132,3 @@ SVECTOR g_MagicMuzzleAngles = {0, 0, 0};
 VECTOR g_MagicMuzzleScale = {0x800, 0x800, 0x800};
 SpriteRenderDesc g_MagicWave = {(SpriteAnim*)&s_WaveAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicWaveAngles = {0, -0x400, 0};
-#endif

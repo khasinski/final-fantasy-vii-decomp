@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicSpark;
 extern ModelRenderDesc g_MagicPillar;
 extern MATRIX g_MagicPillarMatrix;

@@ -3,12 +3,15 @@
 
 #include "effect.h"
 
+// Four beams swing from the caster to the target and leave smoke there, then a cloud and hits cover its change.
+#define SKY_FADE_FRAMES 10
+
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 height; // of a tongue: its length in the scale of the model
+    s16 height; // of a beam: its length in the scale of the model
     s16 pad16;
     s16 distance;
     s16 kind;
@@ -23,6 +26,7 @@ typedef struct {
 extern MagicFrogEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicHeading;
 
+void MagicDrawSmoke(void);
 void MagicUpdatePath(void);
 
 #endif

@@ -5,6 +5,8 @@
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;
 
+#define GLOW_FRAMES 10
+
 typedef struct {
     MATRIX matrix;
     VECTOR scale;
@@ -15,6 +17,7 @@ extern ModelRenderDesc g_MagicGlow;
 extern MATRIX g_MagicGlowPlace;
 extern MagicGlowWork* g_MagicGlowWork;
 
+// Bursts where the beam meets the ground.
 void MagicDrawFlash(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
 
@@ -52,12 +55,12 @@ void MagicDrawSmoke(void) {
     }
 }
 
-// Grows and fades on the caster.
+// Grows and fades on the weapon while the beam charges.
 void MagicDrawGlow(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     s32 amount;
 
-    amount = effect->frame * 0x1000 / 10;
+    amount = effect->frame * 0x1000 / GLOW_FRAMES;
     g_MagicGlowWork->scale.vx = g_MagicGlowWork->scale.vy = g_MagicGlowWork->scale.vz = amount * 0x3000 >> 12;
     g_MagicGlow.color = amount;
     CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicGlowPlace, &g_MagicGlowWork->matrix);
@@ -68,7 +71,7 @@ void MagicDrawGlow(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= 10) {
+        if (effect->frame >= GLOW_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

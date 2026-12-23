@@ -17,16 +17,16 @@ void MagicDrawMist(void) {
     matrix.t[2] = effect->pos.vz;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicMist.color.r = g_MagicMist.color.g = g_MagicMist.color.b = effect->kind * 12;
+    g_MagicMist.color.r = g_MagicMist.color.g = g_MagicMist.color.b = effect->level * 12;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMist, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->angle;
         effect->pos.vy += effect->angle;
         if (effect->frame < 8) {
-            effect->kind++;
+            effect->level++;
         }
         if (effect->frame >= 38) {
-            effect->kind--;
+            effect->level--;
         }
         if (++effect->frame == 45) {
             effect->startFrame = EFFECT_DONE;
@@ -37,7 +37,7 @@ void MagicDrawMist(void) {
 MagicPollen* MagicAddPollen(void) {
     s16 i;
 
-    for (i = 0; i < 200; i++) {
+    for (i = 0; i < POLLEN_COUNT; i++) {
         if (!g_MagicPollen[i].active) {
             g_MagicPollen[i].active = 1;
             g_MagicPollen[i].frame = 0;

@@ -3,20 +3,22 @@
 #include "weapon_model.h"
 
 #define PAGE_SIZE 0x8000
-#define TARGETS 10
 #define HIT_FRAMES 90
+#define HIT_INTERVAL 9 // for each of the ten hits
+#define TRAIL_FRAME 30
+#define BEAM_DELAY 15 // while the beam grows out of the weapon
 
 typedef struct {
     s16 target;
-    s16 index;
+    s16 hit; // number of the hit, as in g_BattleTargetSlots
 } MagicTargetEntry;
 
 extern MATRIX* g_MagicWeaponMatrix;
 extern SVECTOR g_MagicWeaponEnd;
 extern MagicSpriteEffect* g_MagicRippleEffect;
 extern s32 g_MagicHitCount;
-extern MagicTargetEntry g_MagicTargetOrder[TARGETS];
-extern u8 g_BattleTargetSlots[TARGETS];
+extern MagicTargetEntry g_MagicTargetOrder[NUM_BATTLE_ACTOR];
+extern u8 g_BattleTargetSlots[NUM_BATTLE_ACTOR];
 extern u8 g_MagicPages[2][PAGE_SIZE];
 extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicSceneAngles;
@@ -34,6 +36,7 @@ void MagicFadeStage(void);
 void MagicMoveCaster(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
+// Runs the phases beside MagicMoveCaster, and keeps the start of the beam at the end of the weapon.
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* flare;
@@ -55,7 +58,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageFarColor.b = 0;
                 BattleFixedPointRampUpdateInit(0x500, 10);
             }
-            if (frame == 30) {
+            if (frame == TRAIL_FRAME) {
                 BattleEffectRegister(MagicAddTrail);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans),
                                   0x18C);
@@ -72,15 +75,15 @@ void MagicUpdateSequence(void) {
                 flare->pos = g_MagicBeamStart;
                 BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicBeamStart), 0x182);
             }
-            if (frame == 15) {
+            if (frame == BEAM_DELAY) {
                 BattleEffectRegister(MagicFadeScreen);
             }
-            if (frame >= 15) {
-                frame -= 15;
-                if (frame % 9 == 4 && g_MagicHitCount < TARGETS) {
+            if (frame >= BEAM_DELAY) {
+                frame -= BEAM_DELAY;
+                if (frame % HIT_INTERVAL == HIT_INTERVAL / 2 && g_MagicHitCount < NUM_BATTLE_ACTOR) {
                     event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = g_MagicTargetOrder[g_MagicHitCount].target;
-                    event->u.hit = g_MagicTargetOrder[g_MagicHitCount].index;
+                    event->u.hit = g_MagicTargetOrder[g_MagicHitCount].hit;
                     g_MagicHitCount++;
                 }
             }
@@ -120,11 +123,11 @@ void MagicSortTargets(void) {
     s32 i;
 
     count = 0;
-    for (target = 0; target < TARGETS; target++) {
-        for (i = 0; i < TARGETS; i++) {
+    for (target = 0; target < NUM_BATTLE_ACTOR; target++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (g_BattleTargetSlots[i] == target) {
                 g_MagicTargetOrder[count].target = target;
-                g_MagicTargetOrder[count].index = i;
+                g_MagicTargetOrder[count].hit = i;
                 count++;
             }
         }

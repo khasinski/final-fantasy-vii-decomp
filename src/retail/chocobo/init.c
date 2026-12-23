@@ -1,8 +1,11 @@
 //! PSYQ=4.0 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0
 
 #include <libetc.h>
 #include "chocobo_retail.h"
 
+// Called twice: only the second call finds the course in memory and the class for the animation divisor.
 void ChocoboRaceInit(void) {
     u32 pad;
 
@@ -12,10 +15,12 @@ void ChocoboRaceInit(void) {
     g_ChocoboCanSkip = 0;
     g_ChocoboFadeAlpha = CHOCOBO_FADE_BLACK - 1;
     g_ChocoboFadeSpeed = -CHOCOBO_FADE_STEP;
+    // The progress of the story, which opens the better prizes.
     g_ChocoboBonusFlag = ((Savemap.memory_bank_1[0] + (Savemap.memory_bank_1[1] * 256)) >= 1000) ? -1 : 0;
 #ifndef RETAIL_JP
     g_ChocoboSnapCamera = -1;
 #endif
+    // Debug keys: the second pad with all four symbol buttons chooses Tifa or Cid as the rider.
     pad = InputReadPadsRaw() >> 16;
     if ((pad & (PAD_TRIANGLE | PAD_CROSS | PAD_SQUARE | PAD_CIRCLE)) ==
         (PAD_TRIANGLE | PAD_CROSS | PAD_SQUARE | PAD_CIRCLE)) {

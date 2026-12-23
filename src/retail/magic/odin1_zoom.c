@@ -23,3 +23,11 @@ void MagicUpdateZoom(void) {
         effect->startFrame = EFFECT_DONE;
     }
 }
+
+void MagicStartZoom(s32 from, s32 to, s32 frames) {
+    MagicZoomEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateZoom)];
+
+    effect->from = from;
+    effect->to = to;
+    effect->frames = frames;
+}

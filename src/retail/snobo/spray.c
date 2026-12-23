@@ -58,7 +58,6 @@ typedef struct {
 } SnowWakeWork;
 
 #define SNOW_UV(u, v) ((u16)(((v) << 8) | (u)))
-#define SNOW_SURFACE_NO_SPRAY 4
 
 extern SnowSpray g_SnowSprays[SNOW_SPRAY_COUNT];
 extern s16 g_SnowNextSpray;

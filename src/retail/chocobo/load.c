@@ -1,17 +1,17 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true
+//! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0 g=false gcoff=false
 
 #include "chocobo_retail.h"
-
-#include "retail_files.h"
+#include "../mini_files.h"
 
 // The first Japanese disc stores raw sectors in FIELD. Later builds compress each resource.
 #ifdef RETAIL_JP
 #define LoadRaceFile SystemLoadFileBySector
-#define RACE_DATA LBA_FIELD_CHOCOBO_DAT
 #else
 #define LoadRaceFile SysCdromStartLoadLzs
-#define RACE_DATA LBA_MINI_CHOCOBO_DAT
 #endif
+#define RACE_DATA MINI_LBA(CHOCOBO_DAT)
 
 enum ChocoboLba {
 #ifdef RETAIL_JP
@@ -84,9 +84,9 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     DrawSync(0);
 
     if (course != 0) {
-        LoadRaceFile(LBA_COURSE_B_MODELS, 0x1E000, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_B_MODELS, COURSE_B_MODELS_SIZE, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
     } else {
-        LoadRaceFile(LBA_COURSE_A_MODELS, 0x1E800, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_A_MODELS, COURSE_A_MODELS_SIZE, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
     }
 
     while (SystemCdromReadChain()) {

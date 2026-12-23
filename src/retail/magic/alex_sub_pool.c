@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
+// A second list of effects beside that of the battle, for the many pieces of smoke.
 void MagicClearSubEffects(void) {
     s32 i;
 

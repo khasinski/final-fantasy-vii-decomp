@@ -11,8 +11,7 @@ SPRITE_ANIM(1) g_PhoenixFlameAnim = {
     },
 };
 
-// g_MagicSparkleFrames of the code
-SPRITE_ANIM(8) g_PhoenixSparkleAnim = {
+SPRITE_ANIM(8) g_MagicSparkleFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(0, -16, -16, 0, 64, PAGE, PALETTE(1), 32, 32, 32, 31),
         SPRITE_FRAME(0, -16, -16, 32, 64, PAGE, PALETTE(1), 32, 32, 32, 31),

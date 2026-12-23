@@ -56,3 +56,23 @@ void MagicSpawnTargetBeam(s32 index, s32 arg) {
         child->target = -1;
     }
 }
+
+// The whole attack: the sight first, then a beam on every target and smaller ones around them.
+void MagicUpdateSBeam(void) {
+    SBeamSpawnEffect* effect = CURRENT_EFFECT;
+    SBeamSpawnEffect* child;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 18) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicLockOnTargets)];
+            child->startFrame = 0;
+            BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x246);
+        }
+        if (effect->frame == 90) {
+            MagicAnimationRegister(0x3F0, 0, 5, MagicSpawnTargetBeam);
+            BattleEffectRegister(MagicSpawnSubBeams);
+            effect->startFrame = EFFECT_DONE;
+        }
+        effect->frame++;
+    }
+}

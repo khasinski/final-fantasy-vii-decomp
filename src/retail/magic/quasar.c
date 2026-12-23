@@ -13,8 +13,6 @@ extern VECTOR g_MagicRockScale;
 extern ModelRenderDesc g_MagicRock;
 extern u_long* g_MagicRockModels[6];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // Repeats its last four pictures until it has faded out.
 void MagicDrawBolt(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;

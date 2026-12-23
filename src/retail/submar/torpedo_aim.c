@@ -6,7 +6,6 @@
 void SubAimTorpedoes(void) {
     SubTorpedo* torpedo;
     AimWork* work;
-    VECTOR* axis;
     s32 x;
     s32 yz;
 
@@ -25,19 +24,16 @@ void SubAimTorpedoes(void) {
         gte_ctc2(yz, 2);
         yz = work->dir.vz;
         gte_ctc2(yz, 4);
-        axis = &g_SubUp;
-        gte_ldlvl3(axis);
-        gte_op0();
+        gte_ldlvl3(&g_SubUp);
+        gte_op12();
         gte_stmac(&work->side);
         if (SubNormalize(&work->side) == 0) {
-            axis = &g_SubAxisZ;
-            gte_ldlvl3(axis);
-            gte_op0();
+            gte_ldlvl3(&g_SubAxisZ);
+            gte_op12();
             gte_stmac(&work->side);
             if (SubNormalize(&work->side) == 0) {
-                axis = &g_SubAxisX;
-                gte_ldlvl3(axis);
-                gte_op0();
+                gte_ldlvl3(&g_SubAxisX);
+                gte_op12();
                 gte_stmac(&work->side);
                 SubNormalize(&work->side);
             }
@@ -171,38 +167,23 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     goal = (torpedo->targetRot.vx + 0x1000) & 0xFFF;
     angle = (torpedo->rot.vx + 0x1000) & 0xFFF;
     turn = goal - angle;
-    if (turn > 0x800) {
-        turn -= 0x1000;
-    }
-    if (turn < -0x800) {
-        turn += 0x1000;
-    }
+    SUB_WRAP_ANGLE(turn);
     TURN_STEP(step, turn);
     angle += step;
-    if (angle > 0x800) {
-        angle -= 0x1000;
-    }
-    if (angle < -0x800) {
-        angle += 0x1000;
-    }
+    SUB_WRAP_ANGLE(angle);
     torpedo->rot.vx = angle;
 
     goal = (torpedo->targetRot.vy + 0x1000) & 0xFFF;
     angle = (torpedo->rot.vy + 0x1000) & 0xFFF;
     turn = goal - angle;
-    if (turn > 0x800) {
-        turn -= 0x1000;
-    } else if (turn < -0x800) {
-        turn += 0x1000;
+    if (turn > SUB_HALF_CIRCLE) {
+        turn -= SUB_CIRCLE;
+    } else if (turn < -SUB_HALF_CIRCLE) {
+        turn += SUB_CIRCLE;
     }
     TURN_STEP(step, turn);
     angle += step;
-    if (angle > 0x800) {
-        angle -= 0x1000;
-    }
-    if (angle < -0x800) {
-        angle += 0x1000;
-    }
+    SUB_WRAP_ANGLE(angle);
     torpedo->rot.vy = angle;
 
     torpedo->rot.vz = (torpedo->rot.vz + 0x100) & 0xFFF;
@@ -272,14 +253,14 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     gte_mfc2(zz, 27);
     xx += yy;
     xx += zz;
-    gte_mtc2(xx, 30);
+    gte_ldlzc(xx);
     gte_ldir(x, y, z);
     gte_readzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;
     SUB_ROOT_PLACE(xx, zeros);
     factor = g_SubInvSqrt[xx - 64];
-    gte_mtc2(factor, 8);
+    gte_lddp(factor);
     xx = g_SubSqrt[xx - 64];
     gte_gpf0_b();
     xx = (xx << shift) >> 12;

@@ -5,8 +5,7 @@
 #define PAGE TPAGE(0, 1, 896, 0)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicBurstFrames of the code
-SPRITE_ANIM(8) g_GospelBurstAnim = {
+SPRITE_ANIM(8) g_MagicBurstFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(0, -8, -8, 0, 48, PAGE, PALETTE(0), 16, 16, 16, 15),
         SPRITE_FRAME(0, -24, -24, 0, 0, PAGE, PALETTE(0), 48, 48, 48, 48),
@@ -19,8 +18,7 @@ SPRITE_ANIM(8) g_GospelBurstAnim = {
     },
 };
 
-// g_MagicSplashFrames of the code
-SPRITE_ANIM(6) g_GospelSplashAnim = {
+SPRITE_ANIM(6) g_MagicSplashFrames = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_FRAME(0, -16, -16, 0, 64, PAGE, PALETTE(1), 32, 32, 32, 31),
         SPRITE_FRAME(0, -16, -16, 32, 64, PAGE, PALETTE(1), 32, 32, 32, 31),

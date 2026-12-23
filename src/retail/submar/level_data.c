@@ -8,18 +8,18 @@
      (SubModel*)(model), (SubWaypoint*)(waypoint)}
 
 SubEnemy g_SubEnemies[SUB_ENEMIES] = {
-    ENEMY(-8, 0, 4096, SUB_ENEMY_ALIVE, 2, 0),
-    ENEMY(-6, 0, 4608, SUB_ENEMY_ALIVE, 0, 5),
-    ENEMY(-4, 0, 2048, SUB_ENEMY_ALIVE, 0, 10),
-    ENEMY(-2, 0, 6144, SUB_ENEMY_ALIVE, 0, 14),
-    ENEMY(0, 0, 3072, SUB_ENEMY_ALIVE, 0, 0),
-    ENEMY(2, 0, 4096, SUB_ENEMY_ALIVE, 0, 5),
-    ENEMY(4, 0, 8192, SUB_ENEMY_ALIVE, 0, 10),
-    ENEMY(6, 4096, 4096, SUB_ENEMY_ALIVE, 0, 15),
-    ENEMY(6, 4096, 4096, 0, 0, 15),
-    ENEMY(6, 4096, 4096, 0, 0, 15),
-    ENEMY(6, 4096, 4096, 0, 0, 15),
-    ENEMY(6, 4096, 4096, 0, 0, 15),
+    ENEMY(-8, 0, 4096, SUB_ENEMY_ALIVE, SUB_MODEL_LARGE, 0),
+    ENEMY(-6, 0, 4608, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 5),
+    ENEMY(-4, 0, 2048, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 10),
+    ENEMY(-2, 0, 6144, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 14),
+    ENEMY(0, 0, 3072, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 0),
+    ENEMY(2, 0, 4096, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 5),
+    ENEMY(4, 0, 8192, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 10),
+    ENEMY(6, 4096, 4096, SUB_ENEMY_ALIVE, SUB_MODEL_YELLOW, 15),
+    ENEMY(6, 4096, 4096, 0, SUB_MODEL_YELLOW, 15),
+    ENEMY(6, 4096, 4096, 0, SUB_MODEL_YELLOW, 15),
+    ENEMY(6, 4096, 4096, 0, SUB_MODEL_YELLOW, 15),
+    ENEMY(6, 4096, 4096, 0, SUB_MODEL_YELLOW, 15),
 };
 
 // From here on the layout is that of the files of the levels, INITDAT0 to INITDAT5, which are read over it.
@@ -46,33 +46,40 @@ s32 g_SubMineCount = 350;
 s32 g_SubSonarAuto = 1;
 SubTorpedoSpec g_SubPlayerSpec = {1024, 0xC000, 0};
 SubTorpedoSpec g_SubEnemySpec = {512, 0x4000, 0};
-SubPlayerStart g_SubPlayerStart = {0, 8, 0, 0, SUB_PLAYER_HP, 0, 0, 0, 0, 0x3000, 1, 1};
+SubPlayerStart g_SubPlayerStart = {
+    {0, 8, 0},      // pos, in squares
+    SUB_PLAYER_HP,  // hp
+    {0, 0, 0},      // rot
+    0x3000,         // speed
+    1,              // camera
+    SUB_MODEL_BLUE, // model
+};
 
 #define ENEMY_START(x, y, z, hp, angle, speed, targetSpeed, model, waypoint)                                           \
-    {x, y, z, 0, hp, 0, angle, 0, 0, speed, targetSpeed, SUB_ENEMY_ALIVE, model, waypoint}
+    {{x, y, z}, hp, {0, angle, 0}, speed, targetSpeed, SUB_ENEMY_ALIVE, model, waypoint}
 
 SubEnemyStart g_SubEnemyStarts[SUB_ENEMIES] = {
-    ENEMY_START(20, 13, -25, 4096, -512, 0, 8192, 0, 0),
-    ENEMY_START(-8, 13, -15, 4096, 1024, 0, 8192, 0, 2),
-    ENEMY_START(-22, 13, -26, 4096, 1024, 0, 8192, 0, 4),
-    ENEMY_START(0, 10, -14, 4096, -1024, 0, 8192, 0, 6),
-    ENEMY_START(19, 12, -4, 4096, -1024, 0, 9830, 0, 8),
-    ENEMY_START(0, 8, 8, 4096, -1024, 0, 12288, 0, 12),
-    ENEMY_START(30, 13, 7, 4096, 0, 0, 6144, 0, 21),
-    ENEMY_START(6, 12, 31, 6000, 1024, 0, 8192, 2, 26),
-    ENEMY_START(-3, 11, 27, 5000, 512, 0, 9830, 3, 40),
-    ENEMY_START(29, 12, 24, 4096, -1024, 0, 8192, 0, 41),
-    ENEMY_START(-20, 10, 10, 4096, 0, 4096, 8192, 0, 45),
-    ENEMY_START(0, 9, 20, 4096, 1024, 4096, 12288, 0, 16),
+    ENEMY_START(20, 13, -25, 4096, -512, 0, 8192, SUB_MODEL_YELLOW, 0),
+    ENEMY_START(-8, 13, -15, 4096, 1024, 0, 8192, SUB_MODEL_YELLOW, 2),
+    ENEMY_START(-22, 13, -26, 4096, 1024, 0, 8192, SUB_MODEL_YELLOW, 4),
+    ENEMY_START(0, 10, -14, 4096, -1024, 0, 8192, SUB_MODEL_YELLOW, 6),
+    ENEMY_START(19, 12, -4, 4096, -1024, 0, 9830, SUB_MODEL_YELLOW, 8),
+    ENEMY_START(0, 8, 8, 4096, -1024, 0, 12288, SUB_MODEL_YELLOW, 12),
+    ENEMY_START(30, 13, 7, 4096, 0, 0, 6144, SUB_MODEL_YELLOW, 21),
+    ENEMY_START(6, 12, 31, 6000, 1024, 0, 8192, SUB_MODEL_LARGE, 26),
+    ENEMY_START(-3, 11, 27, 5000, 512, 0, 9830, SUB_MODEL_RED, 40),
+    ENEMY_START(29, 12, 24, 4096, -1024, 0, 8192, SUB_MODEL_YELLOW, 41),
+    ENEMY_START(-20, 10, 10, 4096, 0, 4096, 8192, SUB_MODEL_YELLOW, 45),
+    ENEMY_START(0, 9, 20, 4096, 1024, 4096, 12288, SUB_MODEL_YELLOW, 16),
 };
 
 // The routes begin at 0x1800 in the file; the room before them is empty.
 u8 g_SubLevelFree[1388] = {0};
 
 // The points of the routes. Each block is a round trip: its last point leads back to the first one.
-#define WAYPOINT(x, y, z, radius, speed, next) {x, y, z, 0, radius, speed, {next}, 0}
+#define WAYPOINT(x, y, z, radius, speed, next) {{x, y, z}, radius, speed, {next}, 0}
 
-SubWaypoint g_SubWaypoints[128] = {
+SubWaypoint g_SubWaypoints[SUB_WAYPOINTS] = {
     // 0
     WAYPOINT(-6, 15, -22, 128, 9830, 1),
     WAYPOINT(-6, 12, -16, 128, 6144, 2),

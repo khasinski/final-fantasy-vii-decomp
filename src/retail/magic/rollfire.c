@@ -31,8 +31,6 @@ extern SVECTOR g_MagicNozzles[4];
 extern MagicRollScratch* g_MagicScratch;
 extern MagicFlameParticle g_MagicParticles[PARTICLE_COUNT];
 
-void BattleComputeRelativeMatrix(MATRIX* parent, MATRIX* child, MATRIX* out);
-
 void MagicDrawParticle(MagicFlameParticle* particle) {
     s32 distance = rsin(particle->swing * particle->frame / 20);
 

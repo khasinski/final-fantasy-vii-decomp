@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicUpdateIceShard(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame;
     s32 t;
 
@@ -19,7 +19,7 @@ void MagicUpdateIceShard(void) {
             t = (frame << 12) / 3;
             g_MagicIceShardModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -40,7 +40,7 @@ void MagicUpdateIceShard(void) {
 }
 
 void MagicSpawnIceShards(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 i;
 
@@ -56,7 +56,7 @@ void MagicSpawnIceShards(void) {
         }
         slot->frame++;
         if (slot->frame >= 5) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

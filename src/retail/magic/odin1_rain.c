@@ -1,10 +1,50 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-extern s32 g_MagicRainNext;
-extern MagicParticle g_MagicRain[360];
+#define RAIN_COUNT 360
 
-void MagicDrawRainDrop(MagicParticle* drop);
+typedef struct {
+    SVECTOR end;
+    s32 pad8[8];
+    s32 depth;
+    long p;
+    long flag;
+} MagicRainWork;
+
+extern MagicRainWork* g_MagicRainWork; // in the scratchpad
+extern s32 g_MagicRainNext;
+extern MagicParticle g_MagicRain[RAIN_COUNT];
+
+// A line from where the drop is to where it will be.
+void MagicDrawRainDrop(MagicParticle* drop) {
+    LINE_G2* line;
+
+    g_MagicRainWork->end.vx = drop->pos.vx + drop->velocity.vx;
+    g_MagicRainWork->end.vy = drop->pos.vy + drop->velocity.vy;
+    g_MagicRainWork->end.vz = drop->pos.vz + drop->velocity.vz;
+    if (g_MagicRainWork->end.vy > 0) {
+        drop->startFrame = EFFECT_DONE;
+        return;
+    }
+    SetRotMatrix(&g_MagicView);
+    SetTransMatrix(&g_MagicView);
+    line = g_BattlePrim;
+    g_MagicRainWork->depth = RotTransPers3(
+        &drop->pos, &g_MagicRainWork->end, &g_MagicRainWork->end, (long*)&line->x0, (long*)&line->x1, (long*)&line->x1,
+        &g_MagicRainWork->p, &g_MagicRainWork->flag);
+    if (!(g_MagicRainWork->flag & GTE_CLIP_FLAGS)) {
+        line->tag = 0x04000000;
+        *(u32*)&line->r0 = 0x52000000;
+        *(u32*)&line->r1 = 0x808080;
+        AddPrim(&g_cDb->ot[g_MagicRainWork->depth >> 2], line);
+        g_BattlePrim = line + 1;
+    }
+    if (!g_BattlePaused) {
+        drop->pos.vy = g_MagicRainWork->end.vy;
+        drop->pos.vx = g_MagicRainWork->end.vx;
+        drop->pos.vz = g_MagicRainWork->end.vz;
+    }
+}
 
 // Starts slowly and pours for the last 120 frames.
 void MagicUpdateRain(void) {
@@ -17,7 +57,7 @@ void MagicUpdateRain(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            for (j = 0; j < 360; j++) {
+            for (j = 0; j < RAIN_COUNT; j++) {
                 g_MagicRain[j].startFrame = EFFECT_DONE;
             }
         }
@@ -42,7 +82,7 @@ void MagicUpdateRain(void) {
             drop = &g_MagicRain[g_MagicRainNext];
             drop->startFrame = 0;
             drop->frame = 0;
-            g_MagicRainNext = (g_MagicRainNext + 1) % 360;
+            g_MagicRainNext = (g_MagicRainNext + 1) % RAIN_COUNT;
             count -= 256;
             drop->pos.vx = rand() % 9000 - 4500;
             drop->pos.vy = rand() % 500 - 5000;
@@ -53,7 +93,7 @@ void MagicUpdateRain(void) {
         }
         effect->frame++;
     }
-    for (i = 0; i < 360; i++) {
+    for (i = 0; i < RAIN_COUNT; i++) {
         if (g_MagicRain[i].startFrame != EFFECT_DONE) {
             MagicDrawRainDrop(&g_MagicRain[i]);
         }

@@ -1,5 +1,47 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "goblinp.h"
+#include "effect.h"
+
+// Stars flicker over the target, then it is hit in three bursts of sparks.
+#define SPARK_COUNT 222
+#define SPARKS_PER_BURST 18
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 size;
+    s16 spread;
+    s16 lift;
+    s16 height;
+    s16 speed;
+    s16 acceleration;
+    s16 kind; // of a star; of a burst: its first spark
+    s16 pad1A[3];
+} MagicPunchEffect;
+
+typedef struct {
+    SVECTOR pos;
+    SVECTOR tail; // the other end of the line, from pos
+    SVECTOR velocity;
+} MagicSpark;
+
+extern MagicPunchEffect g_BattleEffectSlots[];
+extern s32 g_MagicTarget;
+extern s32 g_MagicSparkCount; // the next free spark
+extern MagicSpark g_MagicSparks[SPARK_COUNT];
+
+void MagicSelectPage(void);
+
+// Frames of the attack
+#define STARS_START 1
+#define STARS_END 8
+#define BURSTS_START 8
+#define HIT_FRAME 9
+#define BURSTS_END 11
+#define ATTACK_FRAMES 24
+#define SPARK_FRAMES 8
+#define HIT_FRAMES 11
+#define MAX_RADIUS 1266
 
 extern SpriteRenderDesc g_MagicStar;
 
@@ -22,6 +64,10 @@ extern SpriteRenderDesc g_MagicHit;
 
 extern u_long g_MagicTexture[];
 extern MagicPunchEffect* g_MagicPageTask;
+
+// Of a spark, blue, green and red
+#define HEAD_COLOR 0x1C1450
+#define TAIL_COLOR 0x6050F0
 
 // Seen for two frames, the second time at half the size.
 void MagicDrawStar(void) {
@@ -66,8 +112,8 @@ void MagicDrawSparks(void) {
     prim = g_MagicPrimBuffer;
     fade = effect->frame << 9;
     SetFarColor(0, 0, 0);
-    *(s32*)&work->head = 0x1C1450;
-    *(s32*)&work->tail = 0x6050F0;
+    *(s32*)&work->head = HEAD_COLOR;
+    *(s32*)&work->tail = TAIL_COLOR;
     DpqColor(&work->head, fade, &work->fadedHead);
     DpqColor(&work->tail, fade, &work->fadedTail);
     work->fadedHead.cd = 0x52;
@@ -93,7 +139,7 @@ void MagicDrawSparks(void) {
         prim++;
     }
     g_MagicPrimBuffer = prim;
-    if (effect->frame >= 8) {
+    if (effect->frame >= SPARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -107,7 +153,7 @@ void MagicDrawHit(void) {
     g_MagicHit.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 11) {
+    if (effect->frame >= HIT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -115,7 +161,6 @@ void MagicDrawHit(void) {
     }
 }
 
-// Stars for seven frames, then three bursts of sparks and the hit.
 void MagicUpdatePunch(void) {
     VECTOR direction;
     VECTOR base;
@@ -130,7 +175,7 @@ void MagicUpdatePunch(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame >= 1 && effect->frame < 8) {
+    if (effect->frame >= STARS_START && effect->frame < STARS_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
         child->pos.vx = effect->pos.vx + rand() % effect->spread - effect->size;
         child->pos.vy = effect->pos.vy - rand() % effect->height + effect->lift;
@@ -140,11 +185,11 @@ void MagicUpdatePunch(void) {
         child->size = (i * index) >> 12;
         child->kind = effect->frame;
     }
-    if (effect->frame >= 8 && effect->frame < 11) {
-        if (effect->frame == 9) {
+    if (effect->frame >= BURSTS_START && effect->frame < BURSTS_END) {
+        if (effect->frame == HIT_FRAME) {
             BattleFixedPointRampInit(1);
         }
-        if (effect->frame == 10) {
+        if (effect->frame == HIT_FRAME + 1) {
             BattleFixedPointRampReconfigure(4);
         }
         index = g_MagicSparkCount;
@@ -178,15 +223,15 @@ void MagicUpdatePunch(void) {
         }
         g_MagicSparkCount = index;
     }
-    if (effect->frame == 9) {
+    if (effect->frame == HIT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
         child->pos = effect->pos;
         child->size = (effect->size << 12) / 350;
     }
-    if (effect->frame == 9) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicTarget);
     }
-    if (effect->frame >= 24) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -203,8 +248,8 @@ void MagicSpawnPunch(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePunch)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > 1266) {
-        radius = 1266;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     size = radius;
     effect->size = size;

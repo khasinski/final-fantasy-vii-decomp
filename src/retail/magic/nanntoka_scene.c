@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-#define ACTORS 10
-#define ACTOR_HIDDEN 2
-#define STAGE_HIDDEN 7
-
 // In the scratchpad.
 #define DESC ((ModelRenderDesc*)0x1F800000)
 
@@ -12,9 +8,8 @@ extern s32 g_MagicPlanetModel[];
 extern s32* g_MagicRockModels[];
 extern s32 g_MagicCloudModel[];
 extern s32 g_MagicStarModel[];
-extern u8 g_BattleStageHideFlags;
 
-void MagicDrawFlash(void);
+void MagicDrawBreak(void);
 void MagicCopyScreen(s32 otz);
 
 void MagicDrawPlanet(void) {
@@ -35,7 +30,7 @@ void MagicDrawPlanet(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     DESC->model = g_MagicPlanetModel;
-    DESC->flags = 0x80;
+    DESC->flags = MODEL_DEPTH_CUE;
     DESC->uvOffset = 0;
     DESC->color = 0;
     DESC->tpage = 0;
@@ -112,7 +107,7 @@ void MagicDrawCloud(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     DESC->model = g_MagicCloudModel;
-    DESC->flags = 8;
+    DESC->flags = MODEL_SEMI_TRANS;
     DESC->uvOffset = 0;
     DESC->color = 0x30;
     DESC->tpage = 0x20;
@@ -121,7 +116,7 @@ void MagicDrawCloud(void) {
     if (effect->frame >= 201) {
         effect->startFrame = EFFECT_DONE;
         if (g_MagicCloudsLeft != 0) {
-            BattleEffectRegister(MagicDrawFlash);
+            BattleEffectRegister(MagicDrawBreak);
             g_MagicCloudsLeft = 0;
             MagicCopyScreen(6);
         }
@@ -152,7 +147,7 @@ void MagicDrawStar(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     DESC->model = g_MagicStarModel;
-    DESC->flags = 0x88;
+    DESC->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     DESC->uvOffset = 0;
     DESC->color = 0;
     DESC->tpage = 0;
@@ -175,6 +170,7 @@ void MagicDrawStar(void) {
     }
 }
 
+// The course of the attack: the light, then space with its clouds, rocks and the planet, and back to the battle.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicPart* part;
@@ -190,9 +186,9 @@ void MagicUpdateScene(void) {
             break;
         case 1:
             if (effect->frame == 23) {
-                g_BattleStageHideFlags |= STAGE_HIDDEN;
-                for (i = 0; i < ACTORS; i++) {
-                    g_BattleModels[i].specialFlags |= ACTOR_HIDDEN;
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
             }
             if (effect->frame == 24) {
@@ -279,9 +275,9 @@ void MagicUpdateScene(void) {
             break;
         case 4:
             if (effect->frame == 225) {
-                g_BattleStageHideFlags &= (u8)~STAGE_HIDDEN;
-                for (i = 0; i < ACTORS; i++) {
-                    g_BattleModels[i].specialFlags &= ~ACTOR_HIDDEN;
+                g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                 }
                 effect->step++;
             }
@@ -290,7 +286,7 @@ void MagicUpdateScene(void) {
             break;
         }
         if (effect->frame == 250) {
-            for (i = 0; i < ACTORS; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicHitTargets) {
                     BattleQueueTargetImpact(i);
                 }

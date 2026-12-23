@@ -9,8 +9,6 @@
 #include "matra.h"
 
 extern s32 g_MagicTarget;
-extern s16 g_MagicHitCount;
-extern s16 g_MagicHeldCount;
 
 void MagicUpdateBolt(void);
 

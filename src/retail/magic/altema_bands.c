@@ -1,8 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "altema.h"
+#include "effect_prims.h"
 
 #define SCREEN_POINT(x, y) (((y) << 16) | (x))
 #define WHITE 0xFFFFFF
+#define HORIZON 90 // on the screen
 
 // The whole screen in one color. The caller passes `frame`, but nothing here uses it.
 POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
@@ -23,7 +25,7 @@ POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
         *(s32*)&prim->x1 = right;
         *(s32*)&prim->r0 = *(s32*)&prim->r1 = *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
         setlen(prim, 8);
-        setcode(prim, 0x3A);
+        setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
         addPrim(&work->ot[4], prim);
         prim++;
     }
@@ -32,8 +34,8 @@ POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
 
 // Light grows up and down from the horizon.
 POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
-    s32 left = SCREEN_POINT(0, 90);
-    s32 right = SCREEN_POINT(319, 90);
+    s32 left = SCREEN_POINT(0, HORIZON);
+    s32 right = SCREEN_POINT(319, HORIZON);
     s32 color = 0;
     POLY_G4* prim = work->prim;
     s32 step = work->color;
@@ -59,13 +61,13 @@ POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
             }
             *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
             setlen(prim, 8);
-            setcode(prim, 0x3A);
+            setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
             addPrim(&work->ot[4], prim);
             prim++;
         }
     }
-    left = SCREEN_POINT(0, 90);
-    right = SCREEN_POINT(319, 90);
+    left = SCREEN_POINT(0, HORIZON);
+    right = SCREEN_POINT(319, HORIZON);
     color = 0;
     step = work->color;
     for (i = 0; i < count; i++) {
@@ -86,7 +88,7 @@ POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
             }
             *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
             setlen(prim, 8);
-            setcode(prim, 0x3A);
+            setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
             addPrim(&work->ot[4], prim);
             prim++;
         }

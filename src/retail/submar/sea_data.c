@@ -6,23 +6,27 @@
 SVECTOR g_SubDrawPos = {0, 0, 0};
 SVECTOR g_SubDrawRot = {0, 0, 0};
 
-// Two submarines: the small one in three colours, and the large one. The points, the faces and the colours lie
-// behind the counters of the sea in the module; they are models and stay there.
-extern SVECTOR g_SubSmallPoints[52];
-extern u32 g_SubSmallFaces[104];
-extern SubFaceColors g_SubSmallColors0[104];
-extern SubFaceColors g_SubSmallColors1[104];
-extern SubFaceColors g_SubSmallColors3[104];
-extern SVECTOR g_SubLargePoints[79];
-extern u32 g_SubLargeFaces[150];
-extern SubFaceColors g_SubLargeColors[150];
+// Two submarines: the small one in three colours, and the large one. See SUB_MODEL_YELLOW for
+// who has which. Their points, faces and colours are at the end of this file.
+#define SMALL_POINTS 52
+#define SMALL_FACES 104
+#define LARGE_POINTS 79
+#define LARGE_FACES 150
+extern SVECTOR g_SubLargePoints[LARGE_POINTS];
+extern u32 g_SubLargeFaces[LARGE_FACES];
+extern SubFaceColors g_SubLargeColors[LARGE_FACES];
+extern SVECTOR g_SubSmallPoints[SMALL_POINTS];
+extern u32 g_SubSmallFaces[SMALL_FACES];
+extern SubFaceColors g_SubSmallColors3[SMALL_FACES];
+extern SubFaceColors g_SubSmallColors1[SMALL_FACES];
+extern SubFaceColors g_SubSmallColors0[SMALL_FACES];
 
 // The counts are one higher than the numbers of faces.
 SubModel g_SubModels[4] = {
-    {g_SubSmallPoints, g_SubSmallFaces, g_SubSmallColors0, 104 + 1},
-    {g_SubSmallPoints, g_SubSmallFaces, g_SubSmallColors1, 104 + 1},
-    {g_SubLargePoints, g_SubLargeFaces, g_SubLargeColors, 150 + 1},
-    {g_SubSmallPoints, g_SubSmallFaces, g_SubSmallColors3, 104 + 1},
+    {g_SubSmallPoints, g_SubSmallFaces, g_SubSmallColors0, SMALL_FACES + 1},
+    {g_SubSmallPoints, g_SubSmallFaces, g_SubSmallColors1, SMALL_FACES + 1},
+    {g_SubLargePoints, g_SubLargeFaces, g_SubLargeColors, LARGE_FACES + 1},
+    {g_SubSmallPoints, g_SubSmallFaces, g_SubSmallColors3, SMALL_FACES + 1},
 };
 
 #ifdef RETAIL_JP
@@ -41,3 +45,29 @@ u32 g_SubSeaColors[17] = {
 s32 g_SubSeaPolyCount = 0;
 s32 g_SubSeaLineBytes = 0;
 s32 g_SubSeaBlend = 0;
+
+// The models, which come from the disc.
+SVECTOR g_SubLargePoints[LARGE_POINTS] = {
+#include "submar/g_SubLargePoints.inc"
+};
+u32 g_SubLargeFaces[LARGE_FACES] = {
+#include "submar/g_SubLargeFaces.inc"
+};
+SubFaceColors g_SubLargeColors[LARGE_FACES] = {
+#include "submar/g_SubLargeColors.inc"
+};
+SVECTOR g_SubSmallPoints[SMALL_POINTS] = {
+#include "submar/g_SubSmallPoints.inc"
+};
+u32 g_SubSmallFaces[SMALL_FACES] = {
+#include "submar/g_SubSmallFaces.inc"
+};
+SubFaceColors g_SubSmallColors3[SMALL_FACES] = {
+#include "submar/g_SubSmallColors3.inc"
+};
+SubFaceColors g_SubSmallColors1[SMALL_FACES] = {
+#include "submar/g_SubSmallColors1.inc"
+};
+SubFaceColors g_SubSmallColors0[SMALL_FACES] = {
+#include "submar/g_SubSmallColors0.inc"
+};

@@ -1,6 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "break.h"
 
+// A whirl turns around the target, a pillar stands up in it, and a ring runs away over the ground.
+#define PILLAR_FRAME 15
+#define HIT_FRAME 20
+
+#define WHIRL_FRAMES 15
+#define WHIRL_FADE_FRAMES 10
+#define WHIRL_LENGTH (WHIRL_FRAMES + WHIRL_FADE_FRAMES)
+#define PILLAR_FADE_IN 5
+#define PILLAR_HOLD_FRAMES 15
+#define PILLAR_FADE_OUT 10
+#define RING_FRAMES 20
+
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 #define SCRATCH_SCALE ((VECTOR*)0x1F800020)
 
@@ -26,21 +38,21 @@ void MagicDrawWhirl(void) {
     VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
 
-    scale->vx = scale->vz = ((effect->frame * 0x350 / 25 + 0x100) * effect->radius) >> 12;
-    scale->vy = ((effect->frame * 0x380 / 25) * effect->radius) >> 12;
+    scale->vx = scale->vz = ((effect->frame * 0x350 / WHIRL_LENGTH + 0x100) * effect->radius) >> 12;
+    scale->vy = ((effect->frame * 0x380 / WHIRL_LENGTH) * effect->radius) >> 12;
     if (scale->vx > 0x7FFF) {
-        scale->vz = 0x7FFF;
+        scale->vz = 0x7FFF; // the original leaves vx as it is
     }
     if (scale->vy > 0x7FFF) {
         scale->vy = 0x7FFF;
     }
     frame = effect->frame;
-    if (frame < 15) {
+    if (frame < WHIRL_FRAMES) {
         g_MagicWhirl.color = 0x80;
     } else {
-        frame -= 15;
-        if (frame < 10) {
-            g_MagicWhirl.color = -(frame << 7) / 10 + 0x80;
+        frame -= WHIRL_FRAMES;
+        if (frame < WHIRL_FADE_FRAMES) {
+            g_MagicWhirl.color = -(frame << 7) / WHIRL_FADE_FRAMES + 0x80;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -69,19 +81,19 @@ void MagicDrawPillar(void) {
     s32 size;
 
     frame = effect->frame;
-    if (frame < 5) {
+    if (frame < PILLAR_FADE_IN) {
         g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        g_MagicPillar.color = -(frame << 12) / 5 + 0x1000;
+        g_MagicPillar.color = -(frame << 12) / PILLAR_FADE_IN + 0x1000;
     } else {
-        frame -= 5;
-        if (frame < 15) {
+        frame -= PILLAR_FADE_IN;
+        if (frame < PILLAR_HOLD_FRAMES) {
             g_MagicPillar.flags = MODEL_DEPTH_CUE;
             g_MagicPillar.color = 0;
         } else {
-            frame -= 15;
-            if (frame < 10) {
+            frame -= PILLAR_HOLD_FRAMES;
+            if (frame < PILLAR_FADE_OUT) {
                 g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-                g_MagicPillar.color = (frame << 12) / 10;
+                g_MagicPillar.color = (frame << 12) / PILLAR_FADE_OUT;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -111,7 +123,7 @@ void MagicDrawRing(void) {
     s32 frame;
     s32 size;
 
-    size = ((effect->frame * 0x1100 / 20 + 0x400) * effect->radius) >> 12;
+    size = ((effect->frame * 0x1100 / RING_FRAMES + 0x400) * effect->radius) >> 12;
     if (size > 0x7FFF) {
         size = 0x7FFF;
     }
@@ -121,8 +133,8 @@ void MagicDrawRing(void) {
     frame = effect->frame;
     if (frame < 0) {
         g_MagicRing.color = 0;
-    } else if (frame < 20) {
-        g_MagicRing.color = (frame << 12) / 20;
+    } else if (frame < RING_FRAMES) {
+        g_MagicRing.color = (frame << 12) / RING_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -151,24 +163,24 @@ void MagicUpdatePillar(void) {
         child->pos.vz = effect->pos.vz;
         child->radius = effect->radius;
     }
-    if (effect->frame == 15) {
+    if (effect->frame == PILLAR_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->pos.vz;
         child->radius = effect->radius;
     }
-    if (effect->frame == 20) {
+    if (effect->frame == HIT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->pos.vz;
         child->radius = effect->radius;
     }
-    if (effect->frame == 20) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
     }
-    if (effect->frame == 20) {
+    if (effect->frame == HIT_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

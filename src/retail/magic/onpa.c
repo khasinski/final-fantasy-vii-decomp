@@ -7,6 +7,8 @@
 #define STAR_END 25
 #endif
 
+#define RING_FRAMES 20 // to the target
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -24,7 +26,6 @@ extern SpriteRenderDesc g_MagicStar;
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 void MagicDrawStar(void) {
@@ -68,7 +69,7 @@ void MagicDrawRing(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->scale += 400;
-        if (++effect->frame == 20) {
+        if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -86,9 +87,9 @@ void MagicUpdateWaves(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 20;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / RING_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / RING_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / RING_FRAMES;
         child->scale = 0x800;
     }
     if (effect->frame >= 16 && effect->frame < STAR_END) {
