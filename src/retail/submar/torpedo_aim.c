@@ -27,17 +27,17 @@ void SubAimTorpedoes(void) {
         gte_ctc2(yz, 4);
         axis = &g_SubUp;
         gte_ldlvl3(axis);
-        gte_op0();
+        gte_op12();
         gte_stmac(&work->side);
         if (SubNormalize(&work->side) == 0) {
             axis = &g_SubAxisZ;
             gte_ldlvl3(axis);
-            gte_op0();
+            gte_op12();
             gte_stmac(&work->side);
             if (SubNormalize(&work->side) == 0) {
                 axis = &g_SubAxisX;
                 gte_ldlvl3(axis);
-                gte_op0();
+                gte_op12();
                 gte_stmac(&work->side);
                 SubNormalize(&work->side);
             }
@@ -272,14 +272,14 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     gte_mfc2(zz, 27);
     xx += yy;
     xx += zz;
-    gte_mtc2(xx, 30);
+    gte_ldlzc(xx);
     gte_ldir(x, y, z);
     gte_readzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;
     SUB_ROOT_PLACE(xx, zeros);
     factor = g_SubInvSqrt[xx - 64];
-    gte_mtc2(factor, 8);
+    gte_lddp(factor);
     xx = g_SubSqrt[xx - 64];
     gte_gpf0_b();
     xx = (xx << shift) >> 12;

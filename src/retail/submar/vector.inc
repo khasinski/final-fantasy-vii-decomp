@@ -65,7 +65,7 @@ static s32 SubNormalize(VECTOR* v) {
     gte_readmac(xx, yy, zz);
     xx += yy;
     xx += zz;
-    gte_mtc2(xx, 30);
+    gte_ldlzc(xx);
     gte_ldir(x, y, z);
     gte_readzeros(zeros);
     zeros = (zeros >> 1) << 1;
@@ -79,7 +79,7 @@ static s32 SubNormalize(VECTOR* v) {
         xx <<= zeros - 24;
     }
     factor = g_SubInvSqrt[xx - 64];
-    gte_mtc2(factor, 8);
+    gte_lddp(factor);
     xx = g_SubSqrt[xx - 64];
     gte_gpf0_b();
     xx = (xx << shift) >> 12;

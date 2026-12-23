@@ -26,15 +26,15 @@ void SubAimEnemies(void) {
             yz = work->dir.vz;
             gte_ctc2(yz, 4);
             gte_ldlvl3(&g_SubUp);
-            gte_op0();
+            gte_op12();
             gte_stmac(&work->side);
             if (SubNormalize(&work->side) == 0) {
                 gte_ldlvl3(&g_SubAxisZ);
-                gte_op0();
+                gte_op12();
                 gte_stmac(&work->side);
                 if (SubNormalize(&work->side) == 0) {
                     gte_ldlvl3(&g_SubAxisX);
-                    gte_op0();
+                    gte_op12();
                     gte_stmac(&work->side);
                     SubNormalize(&work->side);
                 }
@@ -211,7 +211,7 @@ void SubUpdateEnemies(void) {
             gte_readmac(value, yy, zz);
             value += yy;
             value += zz;
-            gte_mtc2(value, 30);
+            gte_ldlzc(value);
             gte_waitzeros(zeros);
             zeros = (zeros >> 1) << 1;
             shift = (31 - (zeros)) / 2;
@@ -249,14 +249,14 @@ void SubUpdateEnemies(void) {
             gte_readmac(xx, yy, zz);
             xx += yy;
             xx += zz;
-            gte_mtc2(xx, 30);
+            gte_ldlzc(xx);
             gte_ldir(x, y, z);
             gte_readzeros(zeros);
             zeros = (zeros >> 1) << 1;
             shift = (31 - zeros) / 2;
             SUB_ROOT_PLACE(xx, zeros);
             factor = g_SubInvSqrt[xx - 64];
-            gte_mtc2(factor, 8);
+            gte_lddp(factor);
             xx = g_SubSqrt[xx - 64];
             gte_gpf0_b();
             enemy->dist = (xx << shift) >> 12;
@@ -277,7 +277,8 @@ void SubUpdateEnemies(void) {
             gte_ldv1(&g_SubPlayer.right);
             gte_ldv2(&enemy->dir);
             gte_mfc2(dot, 25);
-            gte_llv1_n();
+            gte_nop();
+            gte_llv1_b();
             if (dot < g_SubAheadCos) {
                 enemy->flags &= ~SUB_ENEMY_AHEAD;
             } else {
@@ -285,7 +286,8 @@ void SubUpdateEnemies(void) {
             }
             enemy->fwdDot = dot;
             gte_mfc2(dot, 25);
-            gte_llv2_n();
+            gte_nop();
+            gte_llv2_b();
             enemy->sideDot = dot;
             gte_mfc2(dot, 26);
             if (dot < g_SubAimCos) {
