@@ -45,7 +45,7 @@ src/retail/brom/brom.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
 src/PREVIEWS/overlays/dschange/dschange.c
-src/PREVIEWS/overlays/ending/ending.c
+src/retail/ending/ending_logo.c
 src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
 src/retail/field/field_dialog.c
 src/retail/field/field_arrow.c
@@ -57,7 +57,7 @@ src/retail/field/field_main.c
 src/retail/field/field_opcodes.c
 src/PREVIEWS/overlays/field/field_battle.c
 src/PREVIEWS/overlays/field/field_bg.c
-src/PREVIEWS/overlays/field/field_camera.c
+src/retail/field/field_camera.c
 src/PREVIEWS/overlays/field/field_debug.c
 src/PREVIEWS/overlays/field/field_dialog.c
 src/PREVIEWS/overlays/field/field_entity.c
