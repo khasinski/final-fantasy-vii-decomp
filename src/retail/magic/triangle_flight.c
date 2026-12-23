@@ -28,7 +28,7 @@ extern s16 g_MagicBoltDirections[12];
 void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawPulse(void);
 
-// The triangle flies to the target, spins and shrinks onto it.
+// The triangle flickers up, flies to the target, spins and shrinks onto it.
 void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;

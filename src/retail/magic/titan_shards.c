@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan_shards.h"
+#include "effect_prims.h"
 
 extern VECTOR g_MagicShardScale;
 
@@ -59,7 +60,7 @@ extern VECTOR g_MagicShardScale;
             gte_lddp(shard->fade);                                                                                     \
             gte_dpcs();                                                                                                \
             gte_strgb(&prim->r0);                                                                                      \
-            setcode(prim, MODEL_FT3_CODE | 2);                                                                         \
+            setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);                                                                \
         }                                                                                                              \
         prim++;                                                                                                        \
     }
@@ -175,7 +176,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer,
                 gte_lddp(shard->fade);
                 gte_dpcs();
                 gte_strgb(&quad->r0);
-                setcode(quad, MODEL_FT4_CODE | 2);
+                setcode(quad, MODEL_FT4_CODE | PRIM_TRANS);
             }
             quad++;
         }

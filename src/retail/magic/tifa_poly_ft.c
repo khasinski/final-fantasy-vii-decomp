@@ -44,7 +44,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
     TifaFT3Face* face = list->faces;
     s32 count = list->count;
     s32 shift = 14 - ctx->otShift;
-    s32 flags = ctx->flags;
+    s32 flags = ctx->flags; // 1: both sides, 2: fades to the grey of the face
     u32 grey;
     s32 i;
 
@@ -73,7 +73,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
                 gte_lddp(depthCue);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, 0x24);
+                setcode(prim, MODEL_FT3_CODE);
                 addPrim(&ctx->ot[ctx->otz >> shift], prim);
                 prim++;
             }
@@ -88,7 +88,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
     TifaFT4Face* face = list->faces;
     s32 count = list->count;
     s32 shift = 14 - ctx->otShift;
-    s32 flags = ctx->flags;
+    s32 flags = ctx->flags; // 1: both sides, 2: fades to the grey of the face
     u32 grey;
     s32 i;
 
@@ -122,7 +122,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
                 gte_lddp(depthCue);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, 0x2C);
+                setcode(prim, MODEL_FT4_CODE);
                 addPrim(&ctx->ot[ctx->otz >> shift], prim);
                 prim++;
             }

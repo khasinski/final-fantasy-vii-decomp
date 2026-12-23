@@ -32,13 +32,14 @@ void MagicDrawClockRing(void) {
     s32 i;
 
     if (frame < CLOCK_OPEN_FRAMES) {
-        g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = (frame << 7) / 10;
+        g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = (frame << 7) / CLOCK_OPEN_FRAMES;
         radius = frame * (RING_RADIUS / CLOCK_OPEN_FRAMES);
     } else if ((frame -= CLOCK_OPEN_FRAMES) < CLOCK_RUN_FRAMES) {
         g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = 0x80;
         radius = RING_RADIUS;
     } else if ((frame -= CLOCK_RUN_FRAMES) < CLOCK_CLOSE_FRAMES) {
-        g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b = -(frame << 7) / 10 + 0x80;
+        g_MagicRingDesc.color.r = g_MagicRingDesc.color.g = g_MagicRingDesc.color.b =
+            -(frame << 7) / CLOCK_CLOSE_FRAMES + 0x80;
         radius = frame * 400 + RING_RADIUS;
     } else {
         effect->startFrame = EFFECT_DONE;

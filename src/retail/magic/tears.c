@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
 
 typedef struct {
     s16 startFrame; // of the attack: the target; of a drop: its first picture
@@ -19,7 +20,7 @@ void MagicDrawDrop(void) {
     if (effect->frame < 5) {
         g_MagicDrop.r = g_MagicDrop.g = g_MagicDrop.b = effect->frame * 128 / 5;
     } else {
-        *(u32*)&g_MagicDrop.r = 0x2E808080;
+        *(u32*)&g_MagicDrop.r = FT4_GREY_TRANS;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicDrop.u = ((effect->frame + effect->startFrame) & 7) * 32;

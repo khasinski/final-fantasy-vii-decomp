@@ -43,7 +43,7 @@ void MagicTifaFlashOrb(void) {
     }
 }
 
-// A ring of air on the ground, growing at the same speed.
+// A ring of air on the ground, growing at a constant speed.
 void MagicDrawShockwave(void) {
     SVECTOR rot;
     MATRIX mat;

@@ -2,6 +2,7 @@
 #include "tifa.h"
 #include "model_prims.h"
 #include "spad_stack.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 typedef struct {
@@ -41,9 +42,9 @@ void* MagicAddG3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaG3List* list, s32
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
             setlen(prim, 6);
             if (depthCue != 0) {
-                setcode(prim, 0x32);
+                setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
             } else {
-                setcode(prim, 0x30);
+                setcode(prim, MODEL_G3_CODE);
             }
             addPrim(&ctx->ot[ctx->otz >> shift], prim);
             prim++;
