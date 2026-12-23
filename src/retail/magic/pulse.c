@@ -6,14 +6,7 @@
 #define MAGIC_LIFETIME 15
 #endif
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicPulseEffect;
-
-extern MagicPulseEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
 extern ModelRenderDesc g_MagicPulseModel;
 
@@ -24,7 +17,7 @@ void MagicDrawPulse(void) {
     MATRIX rotation;
     s32 flag;
     s16 i;
-    MagicPulseEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     for (i = 0; i < 3; i++) {
         transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;
