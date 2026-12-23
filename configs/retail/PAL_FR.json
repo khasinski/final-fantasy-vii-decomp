@@ -44732,6 +44732,19 @@
           ]
         ],
         "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x801d065c",
+        "objects": [
+          [
+            0,
+            56
+          ]
+        ],
+        "symbols": {
+          ".rodata": "0x801d0000"
+        }
       }
     ],
     "src/retail/itemmenu/itemmenu.c": [
