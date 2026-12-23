@@ -31,8 +31,11 @@ typedef struct {
     /* 0x044 */ POLY_G3* poly;
     /* 0x048 */ LINE_F3* line;
     /* 0x04C */ s32 otz;
-    /* 0x050 */ s32 pad50[4];
-    /* 0x060 */ s32 maxLevel; // this one, level, corner and corners are for SubSeaSplit of JP
+    /* 0x050 */ s32 maxX; // from here to corners, without near, all is for SubSeaSplit of JP
+    /* 0x054 */ s32 minX;
+    /* 0x058 */ s32 maxY;
+    /* 0x05C */ s32 minY;
+    /* 0x060 */ s32 maxLevel;
     /* 0x064 */ s32 level;
     /* 0x068 */ s32 near;
     /* 0x06C */ SeaPoint* corner; // the first of the triangle that is split next
