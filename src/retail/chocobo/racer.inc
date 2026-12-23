@@ -59,7 +59,7 @@ void ChocoboApplyItemEffect(s32 id, s32 effect) {
 
 void ChocoboUpdateRanking(void) {
     s32 keys[NUM_CHOCOBO];
-    s32 ids[16];
+    s32 ids[NUM_CHOCOBO];
     s32 i;
     s32 j;
     s32 tmp;
@@ -101,8 +101,8 @@ void ChocoboSelectRacer(s32 id) {
     Chocobo* c;
     s32 w;
 
-    if (g_ChocoboTrackHolder.selectedRacer != id) {
-        g_ChocoboTrackHolder.selectedRacer = id;
+    if (g_ChocoboSelectedRacer != id) {
+        g_ChocoboSelectedRacer = id;
         c = &g_ChocoboRacers[6];
         *c = g_ChocoboRacers[id];
         c->laneWeight = 0x7F;
@@ -127,7 +127,7 @@ void ChocoboSelectRacerAtSegment(s32 chocoboId, s32 speed, s32 seg) {
     s32 next;
     s32 w;
 
-    g_ChocoboTrackHolder.selectedRacer = chocoboId;
+    g_ChocoboSelectedRacer = chocoboId;
     c = &g_ChocoboRacers[NUM_CHOCOBO];
     *c = g_ChocoboRacers[chocoboId];
     next = (seg + 1 + g_ChocoboSegCount) % g_ChocoboSegCount;

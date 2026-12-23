@@ -2,7 +2,6 @@
 #define CHOCOBO_RETAIL_H
 
 #include "../kawai_model.h"
-#include "race_mode.h"
 
 // Shared by the original Japanese build and the later retail releases.
 // Race, camera and betting logic based on the US routines in Xeeynamo/ff7-decomp.
@@ -124,10 +123,6 @@ typedef struct {
     /* 0xC4 */ DISPENV disp[2];
 } ChocoboGpuBufferPtr;
 
-typedef struct {
-    /* 0x0 */ s32 unk0;
-    /* 0x4 */ u32 pressed;
-} ChocoboPadState;
 
 typedef struct {
     /* 0x00 */ s8 type;
@@ -144,17 +139,6 @@ typedef struct {
     /* 0x4 */ s16 distanceShift;
 } ChocoboChaseCamera;
 
-typedef struct {
-    /* 0x00 */ s32 startFrame;
-    /* 0x04 */ s32 finalSpurt; // Set when a racer spurts. No code reads it.
-    /* 0x08 */ s32 finishFrames;
-    /* 0x0C */ s32 eventIndex;
-    /* 0x10 */ u8 unk10[0x4]; // g_ChocoboClassDelay
-    /* 0x14 */ ChocoboTrackEvent event;
-    /* 0x28 */ s16 vblank;
-    /* 0x2A */ s16 unk2A;
-    /* 0x2C */ s32 unk2C;
-} ChocoboEventState;
 
 typedef struct {
     /* 0x0 */ s16 x;
@@ -233,20 +217,6 @@ typedef struct {
     /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
 
-typedef struct {
-    /* 0x00 */ s32 count;
-    /* 0x04 */ s32 endSegment;
-    /* 0x08 */ u32 previousButtons;
-    /* 0x0C */ u8 unkC[0x4]; // g_ChocoboTrack
-    /* 0x10 */ s32 selectedRacer;
-    /* 0x14 */ s32 eventRacer;
-    /* 0x18 */ s16 drawStart;
-    /* 0x1A */ s16 unk1A;
-    /* 0x1C */ s16 drawEnd;
-    /* 0x1E */ s16 unk1E;
-    /* 0x20 */ s32 raceClass;
-    /* 0x24 */ s16 queuedEvent;
-} ChocoboTrackHolder;
 
 typedef struct {
     ChocoboPrize* entries;
@@ -321,15 +291,29 @@ extern s32 g_ChocoboRacerVisible[6];
 extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
 extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1];
 extern ChocoboGpuBufferPtr g_ChocoboGpuPtr;
-extern ChocoboPadState g_ChocoboPadState;
+extern u32 g_ChocoboButtons; // The first pad in the low half, the second in the high half.
+extern u32 g_ChocoboPreviousButtons;
 extern s32 g_ChocoboFrame;
 extern s32 g_ChocoboFocusRacer; // The camera follows this racer; the bet menu shows it.
 extern s32 g_ChocoboPlayerRacing;
 extern s32 g_ChocoboFadeSpeed;
-extern ChocoboEventState g_ChocoboEventState;
+extern s32 g_ChocoboRaceTime;   // In frames.
+extern s32 g_ChocoboFinalSpurt; // Set when a racer spurts. No code reads it.
+extern s32 g_ChocoboFinishTime; // Grows by the number of racers that stand still after the finish.
+extern s32 g_ChocoboEventIndex;
+extern ChocoboTrackEvent g_ChocoboEvent;
+extern s16 g_ChocoboVblank;
 extern ChocoboGpuBuffer* g_ChocoboCurBuf;
 extern ChocoboGpuBuffer g_ChocoboBuffers[2];
-extern ChocoboTrackHolder g_ChocoboTrackHolder;
+extern s32 g_ChocoboDrawCount; // Models in g_ChocoboDrawQueue.
+extern s32 g_ChocoboLastVisibleSegment;
+extern s32 g_ChocoboSelectedRacer;
+extern s32 g_ChocoboEventRacer;
+extern s16 g_ChocoboDrawStart;
+extern s16 g_ChocoboDrawEnd;
+extern s32 g_ChocoboRaceClass; // C to S
+extern s16 g_ChocoboQueuedEvent;
+extern s32 g_ChocoboRaceStarted; // Set on frame 60.
 extern ChocoboTrack* g_ChocoboTrack;
 extern s32 g_ChocoboClassDelay;
 extern FieldModel* g_ChocoboDrawQueue[];

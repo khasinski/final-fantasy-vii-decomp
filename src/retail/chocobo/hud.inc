@@ -140,7 +140,7 @@ void ChocoboDrawHud(void) {
             }
             ADD_PRIM(3);
         }
-        if (g_ChocoboModeFlags.raceStarted) {
+        if (g_ChocoboRaceStarted) {
             PRIM.sprt = g_ChocoboMountSprites[k];
             ADD_PRIM(3);
             PRIM.sprt = g_ChocoboPlaceSprites[k];

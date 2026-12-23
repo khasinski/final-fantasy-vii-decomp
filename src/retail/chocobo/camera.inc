@@ -5,16 +5,16 @@
 
 void ChocoboQueueEvent(s16 id, s16 racer) {
     if (g_ChocoboPlayerRacing == -1) {
-        g_ChocoboEventState.event.type = -1;
+        g_ChocoboEvent.type = -1;
         g_ChocoboQueuedRacer = racer;
-        g_ChocoboTrackHolder.queuedEvent = id;
+        g_ChocoboQueuedEvent = id;
         return;
     }
     g_ChocoboEventPending = -1;
     if (id != -1) {
         g_ChocoboFocusRacer = racer;
-        g_ChocoboTrackHolder.eventRacer = racer;
-        g_ChocoboEventState.event = g_ChocoboTrack->events[id - 1];
+        g_ChocoboEventRacer = racer;
+        g_ChocoboEvent = g_ChocoboTrack->events[id - 1];
     }
 }
 
@@ -53,8 +53,8 @@ void ChocoboUpdateEventSpeed(void) {
     s32 speed;
     s32* pending;
 
-    if (g_ChocoboEventState.event.type == 2) {
-        switch (g_ChocoboEventState.event.speedMode) {
+    if (g_ChocoboEvent.type == 2) {
+        switch (g_ChocoboEvent.speedMode) {
         case 0:
             speed = 0;
             break;
@@ -70,14 +70,14 @@ void ChocoboUpdateEventSpeed(void) {
         }
         pending = &g_ChocoboEventPending;
         if (*pending) {
-            ChocoboSelectRacerAtSegment(g_ChocoboFocusRacer, speed, g_ChocoboEventState.event.eye.pad);
+            ChocoboSelectRacerAtSegment(g_ChocoboFocusRacer, speed, g_ChocoboEvent.eye.pad);
             *pending = 0;
         }
     } else {
         ChocoboSelectRacer(g_ChocoboFocusRacer);
     }
-    if ((g_ChocoboEventState.finishFrames && !g_ChocoboPlayerRacing) || (g_ChocoboPlayerRacing && g_ChocoboRacers[0].finished)) {
-        g_ChocoboEventState.event.type = 10;
+    if ((g_ChocoboFinishTime && !g_ChocoboPlayerRacing) || (g_ChocoboPlayerRacing && g_ChocoboRacers[0].finished)) {
+        g_ChocoboEvent.type = 10;
 #ifndef RETAIL_JP
         g_ChocoboSnapCamera = -1;
 #endif

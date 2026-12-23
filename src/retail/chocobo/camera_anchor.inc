@@ -120,7 +120,7 @@ void ChocoboUpdateRacerAi(s32 mode) {
     }
     c->pos.vy = (c->smoothPos.vy + i) / 2;
     c->smoothPos.vy = c->pos.vy;
-    if (mode && g_ChocoboModeFlags.raceStarted) {
+    if (mode && g_ChocoboRaceStarted) {
         focus = &g_ChocoboRacers[g_ChocoboFocusRacer];
         id = focus->segment - c->segment;
         c->speed = focus->speed;

@@ -122,30 +122,30 @@ void ChocoboBetMenu(void) {
         ChocoboDrawBetTickets(1);
         if (g_ChocoboFadeAlpha >= 0x100 && g_ChocoboFadeSpeed > 0) {
             g_ChocoboFadeSpeed = 0;
-            *g_ChocoboGilPtr -= g_ChocoboBetCost[g_ChocoboTrackHolder.raceClass][count];
+            *g_ChocoboGilPtr -= g_ChocoboBetCost[g_ChocoboRaceClass][count];
             break;
         }
         g_ChocoboFrame++;
         g_ChocoboBetBlink++;
-        g_ChocoboPadState.pressed = InputReadPadsRaw();
-        if (g_ChocoboPadState.pressed != g_ChocoboTrackHolder.previousButtons) {
-            if (g_ChocoboPadState.pressed & PAD_START) {
+        g_ChocoboButtons = InputReadPadsRaw();
+        if (g_ChocoboButtons != g_ChocoboPreviousButtons) {
+            if (g_ChocoboButtons & PAD_START) {
                 g_ChocoboFadeSpeed = 0x10;
             }
             g_ChocoboBetBlink = 0;
-            if (g_ChocoboPadState.pressed & PAD_L1) {
+            if (g_ChocoboButtons & PAD_L1) {
                 if (--g_ChocoboFocusRacer < 0) {
                     g_ChocoboFocusRacer = NUM_CHOCOBO - 1;
                 }
                 playSound = -1;
             }
-            if (g_ChocoboPadState.pressed & (PAD_R1 | PAD_L2)) {
+            if (g_ChocoboButtons & (PAD_R1 | PAD_L2)) {
                 if (++g_ChocoboFocusRacer >= NUM_CHOCOBO) {
                     g_ChocoboFocusRacer = 0;
                 }
                 playSound = -1;
             }
-            if ((g_ChocoboPadState.pressed & (PAD_SELECT | PAD_CIRCLE)) && !g_ChocoboPlayerRacing) {
+            if ((g_ChocoboButtons & (PAD_SELECT | PAD_CIRCLE)) && !g_ChocoboPlayerRacing) {
                 playSound = -1;
                 // A chosen ticket is given back.
                 for (k = 0; k < LEN(bets); k++) {
@@ -185,40 +185,40 @@ void ChocoboBetMenu(void) {
                         count++;
                     }
                 }
-                if (*g_ChocoboGilPtr < *g_ChocoboGilPtr - g_ChocoboBetCost[g_ChocoboTrackHolder.raceClass][count]) {
+                if (*g_ChocoboGilPtr < *g_ChocoboGilPtr - g_ChocoboBetCost[g_ChocoboRaceClass][count]) {
                     count--;
                     g_ChocoboBetSlots[g_ChocoboBetColumn][g_ChocoboBetRow].request = CHOCOBO_TICKET_CLEAR;
                     bets[slot] = -1;
                 }
             }
         }
-        if (!g_ChocoboPlayerRacing && g_ChocoboTrackHolder.previousButtons != g_ChocoboPadState.pressed) {
-            if (g_ChocoboPadState.pressed & PAD_LEFT) {
+        if (!g_ChocoboPlayerRacing && g_ChocoboPreviousButtons != g_ChocoboButtons) {
+            if (g_ChocoboButtons & PAD_LEFT) {
                 if (--g_ChocoboBetColumn < 0) {
                     g_ChocoboBetColumn = 4;
                 }
                 playSound = -1;
             }
-            if (g_ChocoboPadState.pressed & PAD_RIGHT) {
+            if (g_ChocoboButtons & PAD_RIGHT) {
                 if (++g_ChocoboBetColumn >= 5) {
                     g_ChocoboBetColumn = 0;
                 }
                 playSound = -1;
             }
-            if (g_ChocoboPadState.pressed & PAD_UP) {
+            if (g_ChocoboButtons & PAD_UP) {
                 if (--g_ChocoboBetRow < 0) {
                     g_ChocoboBetRow = 2;
                 }
                 playSound = -1;
             }
-            if (g_ChocoboPadState.pressed & PAD_DOWN) {
+            if (g_ChocoboButtons & PAD_DOWN) {
                 if (++g_ChocoboBetRow >= 3) {
                     g_ChocoboBetRow = 0;
                 }
                 playSound = -1;
             }
         }
-        g_ChocoboTrackHolder.previousButtons = g_ChocoboPadState.pressed;
+        g_ChocoboPreviousButtons = g_ChocoboButtons;
         VSync(1);
         DrawSync(0);
         VSync(1);
@@ -231,7 +231,7 @@ void ChocoboBetMenu(void) {
         BET_DRAW_BACKGROUND();
         ChocoboDrawBetPreview(g_ChocoboFocusRacer);
         for (i = 0; i < 10; i++) {
-            NEXT_PRIM.ft4 = g_ChocoboBetPanels[g_ChocoboTrackHolder.raceClass * 10 + i];
+            NEXT_PRIM.ft4 = g_ChocoboBetPanels[g_ChocoboRaceClass * 10 + i];
             addPrim(&g_ChocoboCurBuf->ot[4000], &NEXT_PRIM);
             g_ChocoboPrimCount++;
         }
@@ -248,7 +248,7 @@ void ChocoboBetMenu(void) {
         NEXT_PRIM.sprt.u0 = g_ChocoboFocusRacer * 32;
         addPrim(&g_ChocoboCurBuf->ot[130], &NEXT_PRIM);
         g_ChocoboPrimCount++;
-        ChocoboDrawBetNumber(*g_ChocoboGilPtr - g_ChocoboBetCost[g_ChocoboTrackHolder.raceClass][count], 276, 214);
+        ChocoboDrawBetNumber(*g_ChocoboGilPtr - g_ChocoboBetCost[g_ChocoboRaceClass][count], 276, 214);
         ChocoboDrawBetNumber((s16)(g_ChocoboRacers[g_ChocoboFocusRacer].topSpeed / 34), 284, 43);
         ChocoboDrawBetNumber(g_ChocoboRacers[g_ChocoboFocusRacer].stamina / 10, 284, 66);
         ChocoboDrawPrizes();
@@ -328,8 +328,8 @@ void ChocoboDrawBetPreview(s32 racerId) {
     mount = &g_ChocoboModelData->models[racer->mountModel];
     animations = (FieldModelAnimation*)(mount->modelData + mount->animationOffset);
     // Holding R2 on the first pad hands manual preview controls to the second.
-    if (g_ChocoboPadState.pressed & PAD_R2) {
-        pad = g_ChocoboPadState.pressed >> 16;
+    if (g_ChocoboButtons & PAD_R2) {
+        pad = g_ChocoboButtons >> 16;
         if (pad & PAD_LEFT) {
             g_ChocoboPreviewYaw++;
         }
@@ -426,7 +426,7 @@ void ChocoboSetPrizeTable(void) {
     s32 swap;
     ChocoboPrize* e;
 
-    switch (g_ChocoboTrackHolder.raceClass) {
+    switch (g_ChocoboRaceClass) {
     case 0:
         g_ChocoboPrizePtr->entries = (ChocoboPrize*)&g_ChocoboPrizeTableC;
         break;
@@ -821,9 +821,9 @@ void ChocoboBetResult(void) {
         timer++;
         g_ChocoboFrame++;
         g_ChocoboBetBlink += 2;
-        g_ChocoboPadState.pressed = InputReadPadsRaw();
-        if (g_ChocoboPadState.pressed != g_ChocoboTrackHolder.previousButtons &&
-            (g_ChocoboPadState.pressed & (PAD_START | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) &&
+        g_ChocoboButtons = InputReadPadsRaw();
+        if (g_ChocoboButtons != g_ChocoboPreviousButtons &&
+            (g_ChocoboButtons & (PAD_START | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) &&
             timer >= 160) {
             g_ChocoboFadeSpeed = 0x10;
         }
@@ -840,7 +840,7 @@ void ChocoboBetResult(void) {
         VSync(1);
         BET_DRAW_BACKGROUND();
         for (i = 0; i < 9; i++) {
-            NEXT_PRIM.ft4 = g_ChocoboResultPanels[g_ChocoboTrackHolder.raceClass * 9 + i];
+            NEXT_PRIM.ft4 = g_ChocoboResultPanels[g_ChocoboRaceClass * 9 + i];
             addPrim(&g_ChocoboCurBuf->ot[4000], &NEXT_PRIM);
             g_ChocoboPrimCount++;
         }

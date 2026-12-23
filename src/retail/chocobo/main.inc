@@ -81,14 +81,14 @@ void MINI_Chocobo(void) {
     g_ChocoboFrame = 0;
     VSync(2);
     while (1) {
-        if (g_ChocoboEventState.finishFrames > 3000) {
+        if (g_ChocoboFinishTime > 3000) {
             g_ChocoboFadeSpeed = 0x10;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
             g_AkaoCmd.params[0] = 0x3C;
             g_AkaoCmd.params[1] = 0;
             AkaoExec();
         }
-        g_ChocoboTrackHolder.count = 0;
+        g_ChocoboDrawCount = 0;
         g_ChocoboGpuPtr.index ^= 1;
         gfx = &g_ChocoboBuffers[0];
         if (g_ChocoboCurBuf == &g_ChocoboBuffers[0]) {
@@ -136,18 +136,18 @@ void MINI_Chocobo(void) {
                 continue;
             }
             model = &chocobos[i];
-            count = g_ChocoboTrackHolder.count;
+            count = g_ChocoboDrawCount;
             next = count + 1;
-            g_ChocoboTrackHolder.count = next;
+            g_ChocoboDrawCount = next;
             g_ChocoboDrawQueue[count] = &(models = g_ChocoboModelData)->models[model->riderModel];
-            g_ChocoboTrackHolder.count = count + 2;
+            g_ChocoboDrawCount = count + 2;
             g_ChocoboDrawQueue[next] = &models->models[model->mountModel];
         }
-        for (i = 0; i < g_ChocoboTrackHolder.count; i++) {
+        for (i = 0; i < g_ChocoboDrawCount; i++) {
             KawaiDrawModel(g_ChocoboDrawQueue[i]);
         }
-        if (++g_ChocoboEventState.startFrame == 60) {
-            g_ChocoboModeFlags.raceStarted = -1;
+        if (++g_ChocoboRaceTime == 60) {
+            g_ChocoboRaceStarted = -1;
             for (k = 0; k < NUM_CHOCOBO; k++) {
                 if (chocobos[k].fastStart) {
                     chocobos[k].dashTime = 60;
@@ -156,34 +156,34 @@ void MINI_Chocobo(void) {
                 }
             }
         }
-        g_ChocoboTrackHolder.previousButtons = g_ChocoboPadState.pressed;
-        if ((g_ChocoboPadState.pressed & 0x800) && g_ChocoboCanSkip) {
+        g_ChocoboPreviousButtons = g_ChocoboButtons;
+        if ((g_ChocoboButtons & 0x800) && g_ChocoboCanSkip) {
             g_ChocoboFadeSpeed = 0x10;
             g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
             g_AkaoCmd.params[0] = 0x3C;
             g_AkaoCmd.params[1] = 0;
             AkaoExec();
         }
-        g_ChocoboPadState.pressed = InputReadPadsRaw();
-        if (g_ChocoboTrackHolder.previousButtons != g_ChocoboPadState.pressed && g_ChocoboPlayerRacing &&
-            (g_ChocoboPadState.pressed & PAD_SELECT)) {
+        g_ChocoboButtons = InputReadPadsRaw();
+        if (g_ChocoboPreviousButtons != g_ChocoboButtons && g_ChocoboPlayerRacing &&
+            (g_ChocoboButtons & PAD_SELECT)) {
             chocobos->manualControl = !chocobos->manualControl;
         }
-        *&g_ChocoboTrackHolder.drawStart = VSync(1);
+        g_ChocoboDrawStart = VSync(1);
         DrawSync(0);
-        g_ChocoboTrackHolder.drawEnd = VSync(1);
-        if (maxVSync1 < g_ChocoboTrackHolder.drawStart) {
-            maxVSync1 = g_ChocoboTrackHolder.drawStart;
+        g_ChocoboDrawEnd = VSync(1);
+        if (maxVSync1 < g_ChocoboDrawStart) {
+            maxVSync1 = g_ChocoboDrawStart;
         }
-        if (maxVSync2 < g_ChocoboTrackHolder.drawEnd) {
-            maxVSync2 = g_ChocoboTrackHolder.drawEnd;
+        if (maxVSync2 < g_ChocoboDrawEnd) {
+            maxVSync2 = g_ChocoboDrawEnd;
         }
         if (paused) {
-            if (g_ChocoboPadState.pressed & PAD_R1) {
+            if (g_ChocoboButtons & PAD_R1) {
                 paused = !paused;
                 frames++;
             }
-        } else if (g_ChocoboPadState.pressed & PAD_R2) {
+        } else if (g_ChocoboButtons & PAD_R2) {
             paused = !paused;
             frames++;
         }
@@ -202,7 +202,7 @@ void MINI_Chocobo(void) {
         chocobos->cryDelay--;
         VSync(2);
         g_ChocoboFrame++;
-        g_ChocoboEventState.vblank = VSync(1);
+        g_ChocoboVblank = VSync(1);
         PutDrawEnv(&g_ChocoboCurBuf->draw);
         PutDispEnv(&g_ChocoboCurBuf->disp);
         ClearImage(&g_ChocoboCurBuf->draw.clip, segment->r, segment->g, segment->b);
@@ -262,7 +262,7 @@ void ChocoboDrawTrackProps(void) {
 
     count = g_ChocoboTrack->count;
     start = (g_ChocoboFirstVisibleSegment + count) % count;
-    end = (g_ChocoboTrackHolder.endSegment + count) % count;
+    end = (g_ChocoboLastVisibleSegment + count) % count;
     PushMatrix();
     if (end < start) {
         ChocoboDrawTrackPropRange(0, end);
@@ -309,7 +309,7 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
         PushMatrix();
         *(u_long*)getScratchAddr(0) = 3;
         KawaiBuildBoneMatrices(&(*table)->models[id], &g_ChocoboWorldMatrix, 0, prop->frame);
-        g_ChocoboDrawQueue[g_ChocoboTrackHolder.count++] = &(*table)->models[id];
+        g_ChocoboDrawQueue[g_ChocoboDrawCount++] = &(*table)->models[id];
         PopMatrix();
         prop->frame += prop->step;
         if (prop->frame >= *anim) {

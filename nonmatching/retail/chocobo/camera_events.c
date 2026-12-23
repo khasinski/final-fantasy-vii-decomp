@@ -29,7 +29,7 @@ void ChocoboUpdateCameraAndEvents(void) {
     SVECTOR unusedRotation;
 
     ChocoboUpdateEventSpeed();
-    switch ((s8)(g_ChocoboEventState.event.type + 1)) {
+    switch ((s8)(g_ChocoboEvent.type + 1)) {
     case 0:
     case 1:
     default: {
@@ -47,7 +47,7 @@ void ChocoboUpdateCameraAndEvents(void) {
         g_ChocoboFirstVisibleSegment = first;
         last = (first + g_ChocoboSegments[c->segment].visibleCount) % g_ChocoboSegCount;
         eye->vy = g_ChocoboChaseCameras[g_xAct.v].eyeHeight + g_ChocoboCameraHeight.ground;
-        g_ChocoboTrackHolder.endSegment = last;
+        g_ChocoboLastVisibleSegment = last;
         eye->vx = (eye->vx + c->pos.vx -
                    (rsin(c->targetRot.vy) >> g_ChocoboChaseCameras[g_xAct.v].distanceShift)) /
                   2;
@@ -61,19 +61,19 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case 2:
-        g_ChocoboEyeGoal = g_ChocoboEventState.event.eye;
-        if (g_ChocoboEventState.event.speedMode) {
+        g_ChocoboEyeGoal = g_ChocoboEvent.eye;
+        if (g_ChocoboEvent.speedMode) {
             s32 n = g_ChocoboSegCount - 60;
             s32 first = (FOCUS.segment + n) % g_ChocoboSegCount;
             s32 last = (first + 120) % g_ChocoboSegCount;
 
             COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
             g_ChocoboFirstVisibleSegment = first;
-            g_ChocoboTrackHolder.endSegment = last;
+            g_ChocoboLastVisibleSegment = last;
         } else {
-            g_ChocoboTargetGoal = g_ChocoboEventState.event.target;
-            g_ChocoboFirstVisibleSegment = g_ChocoboEventState.event.eye.pad;
-            g_ChocoboTrackHolder.endSegment = g_ChocoboEventState.event.target.pad;
+            g_ChocoboTargetGoal = g_ChocoboEvent.target;
+            g_ChocoboFirstVisibleSegment = g_ChocoboEvent.eye.pad;
+            g_ChocoboLastVisibleSegment = g_ChocoboEvent.target.pad;
         }
         break;
     case 3: {
@@ -84,13 +84,13 @@ void ChocoboUpdateCameraAndEvents(void) {
         if (focus->segment < c->segment) {
             s32 n = g_ChocoboSegCount - 100;
             g_ChocoboFirstVisibleSegment = (focus->segment + n) % g_ChocoboSegCount;
-            g_ChocoboTrackHolder.endSegment = c->segment + 10;
+            g_ChocoboLastVisibleSegment = c->segment + 10;
         } else {
             s32 n = g_ChocoboSegCount + 100;
             g_ChocoboFirstVisibleSegment = c->segment - 15;
-            g_ChocoboTrackHolder.endSegment = (focus->segment + n) % g_ChocoboSegCount;
+            g_ChocoboLastVisibleSegment = (focus->segment + n) % g_ChocoboSegCount;
         }
-        g_ChocoboEyeGoal.vy = ANCHOR.pos.vy + g_ChocoboEventState.event.height;
+        g_ChocoboEyeGoal.vy = ANCHOR.pos.vy + g_ChocoboEvent.height;
         g_ChocoboEyeGoal.vx =
             ANCHOR.pos.vx - (rsin(ANCHOR.targetRot.vy) >> g_ChocoboChaseCameras[g_xAct.v].distanceShift);
         g_ChocoboEyeGoal.vz =
@@ -108,19 +108,19 @@ void ChocoboUpdateCameraAndEvents(void) {
 
         { SVECTOR* d = &g_ChocoboEyeGoal;SVECTOR* s = &FOCUS.pos; d->vx = s->vx; d->vy = s->vy; d->vz = s->vz; }
         g_ChocoboFirstVisibleSegment = first;
-        g_ChocoboTrackHolder.endSegment = last;
+        g_ChocoboLastVisibleSegment = last;
         // The eye of the event holds the divisors of the circle here.
-        eye->vy += g_ChocoboEventState.event.eye.vy +
-                   rcos(g_xFrame.v * 16) / g_ChocoboEventState.event.eye.vx;
-        eye->vx -= rcos(g_xFrame.v * 16) / g_ChocoboEventState.event.eye.vz;
-        eye->vz -= rsin(g_xFrame.v * 16) / g_ChocoboEventState.event.eye.pad;
+        eye->vy += g_ChocoboEvent.eye.vy +
+                   rcos(g_xFrame.v * 16) / g_ChocoboEvent.eye.vx;
+        eye->vx -= rcos(g_xFrame.v * 16) / g_ChocoboEvent.eye.vz;
+        eye->vz -= rsin(g_xFrame.v * 16) / g_ChocoboEvent.eye.pad;
         COPY_POSITION(g_ChocoboTargetGoal, FOCUS.pos);
         break;
     }
     case 11: {
         SVECTOR* eye = &g_ChocoboEyeGoal;
 
-        g_ChocoboTrackHolder.endSegment = 70;
+        g_ChocoboLastVisibleSegment = 70;
         { SVECTOR* d = &g_ChocoboEyeGoal;SVECTOR* s = &FOCUS.pos; d->vx = s->vx; d->vy = s->vy; d->vz = s->vz; }
         g_ChocoboFirstVisibleSegment = g_ChocoboSegCount - 20;
         eye->vy += 800;
