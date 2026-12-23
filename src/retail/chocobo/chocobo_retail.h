@@ -325,7 +325,7 @@ extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
 extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
-// Six kana without a terminator. The first Japanese version joins the start of one name and the end of another one;
+// Six kana without a terminator. The game joins the start of one name and the end of another one;
 // each half also gives the racer an effect of ChocoboApplyItemEffect.
 typedef struct {
     /* 0x0 */ u8 name[6];
