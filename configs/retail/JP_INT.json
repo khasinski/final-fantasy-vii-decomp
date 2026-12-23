@@ -24443,6 +24443,58 @@
           "g_MagicPages": "0x801d4f6c",
           "g_MagicPrimBuffer": "0x801ecf6c"
         }
+      },
+      "wep4": {
+        "size": 5592,
+        "addresses": {
+          ".text": "0x801b0074",
+          "g_MagicPrimBuffer": "0x801ecf6c",
+          "g_MagicRingModel": "0x801d3d68",
+          "g_MagicRockModels": "0x801d4f18",
+          "g_MagicSavedFlags": "0x801ef5d8",
+          "g_MagicSavedRot": "0x801ef588",
+          "g_MagicSavedTrans": "0x801ef538"
+        }
+      },
+      "wep4_spray": {
+        "size": 5120,
+        "addresses": {
+          ".text": "0x801b164c",
+          "g_MagicCaster": "0x801ecf78",
+          "g_MagicCasterPos": "0x801ecf84",
+          "g_MagicGroundDust": "0x801d4f3c",
+          "g_MagicLeftDust": "0x801d4f24",
+          "g_MagicPrimBuffer": "0x801ecf6c",
+          "g_MagicRightDust": "0x801d4f30",
+          "g_MagicSpark": "0x801d4f48",
+          "g_MagicSpray": "0x801ecf8c"
+        }
+      },
+      "wep4_update": {
+        "size": 4172,
+        "addresses": {
+          ".text": "0x801b2a4c",
+          "MagicDrawBluePillar": "0x801b1044",
+          "MagicDrawGreenPillar": "0x801b0d1c",
+          "MagicDrawRing": "0x801b0b0c",
+          "MagicDrawRock": "0x801b08d0",
+          "MagicDrawWhitePillar": "0x801b1348",
+          "MagicSelectPage": "0x801b0000",
+          "MagicSprayGround": "0x801b2320",
+          "MagicSprayLeft": "0x801b164c",
+          "MagicSprayRight": "0x801b1ce0",
+          "MagicThrowTarget": "0x801b0178",
+          "g_MagicCaster": "0x801ecf78",
+          "g_MagicCasterPos": "0x801ecf84",
+          "g_MagicImpactTargets": "0x801ecf74",
+          "g_MagicPageTask": "0x801ecf70",
+          "g_MagicRockScales": "0x801d4f60",
+          "g_MagicRockSizes": "0x801d4f54",
+          "g_MagicTargetCount": "0x801ef534",
+          "g_MagicTargetPos": "0x801ecf7c",
+          "g_MagicTargets": "0x801ef50c",
+          "g_MagicTexture": "0x801b3a98"
+        }
       }
     },
     "magic_whirl": {

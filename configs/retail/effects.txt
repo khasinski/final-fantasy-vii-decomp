@@ -263,7 +263,7 @@ veget flip_large launch_0
 w_wind flip_large
 wall dispatch flip_large
 wep3 dispatch select geometry_272 wep3 wep3_start
-wep4 dispatch select
+wep4 dispatch select wep4 wep4_spray wep4_update
 whirl dispatch launch_90 tornado_funnel
 wlaser dispatch flip sequence_geki
 wpba geometry select weapon_ba weapon_start
