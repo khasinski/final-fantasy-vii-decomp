@@ -19,6 +19,8 @@ extern s32 g_PhoenixBirdHeadModel[];
 extern SpriteAnim g_PhoenixWaveAnim;
 extern s32 g_PhoenixHaloModel[];
 
+MATRIX g_MagicLocal = {0};
+SVECTOR g_MagicAngles = {0, 0, 0};
 SVECTOR g_MagicEggPos = {0, -1000, 0};
 MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_PhoenixTextures;
 s16 g_MagicCameraScriptA[] = {

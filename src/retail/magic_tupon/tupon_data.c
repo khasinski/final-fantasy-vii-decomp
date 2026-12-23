@@ -38,6 +38,8 @@ extern s32 g_TuponDebrisModel3[];
 extern s32 g_TuponGlobeModel[];
 extern SpriteAnim g_TuponSmokeAnim;
 
+MATRIX g_MagicLocal = {0};
+SVECTOR g_MagicAngles = {0, 0, 0};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LEN(3), 0, 0, 0, PRIM_TILE};
 POLY_FT4 g_MagicBgPoly = {

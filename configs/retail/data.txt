@@ -105,7 +105,7 @@ src/PREVIEWS/overlays/statmenu/statmenu.c
 
 # Data of the MAGIC effects.
 src/retail/magic_phoenix/phoenix_anims.c 0x801D9F7C
-src/retail/magic_phoenix/phoenix_data.c 0x801EC550
+src/retail/magic_phoenix/phoenix_data.c 0x801EC528
 src/retail/magic_pink/pink_data.c 0x801C99C4
 src/retail/magic_punch/punch_data.c 0x801B176C
 src/retail/magic_q_ketsu/q_ketsu_data.c 0x801BD848
@@ -222,8 +222,16 @@ src/retail/magic_tsurara/tsurara_anims.c 0x801D18C0
 src/retail/magic_tsurara/tsurara_data.c 0x801D1ADC
 src/retail/magic_tsurara/tsurara_vars.c 0x801D1AAC
 src/retail/magic_tupon/tupon_anims.c 0x801D81EC
-src/retail/magic_tupon/tupon_data.c 0x801ED8E0
+src/retail/magic_tupon/tupon_data.c 0x801ED8B8
 src/retail/magic_utagoe/utagoe_data.c 0x801B47D4
+src/retail/magic_vahamut/vahamut_anims1.c 0x801D3FF8
+src/retail/magic_vahamut/vahamut_anims2.c 0x801DAB60
+src/retail/magic_vahamut/vahamut_data.c 0x801EEE78
+src/retail/magic_vahamut/vahamut_vars.c 0x801DB950
+src/retail/magic_vahamut0/vahamut0_anims.c 0x801F05CC
+src/retail/magic_vahamut0/vahamut0_data.c 0x801FC8B8
+src/retail/magic_vahamut2/vahamut2_anims.c 0x801D8C28
+src/retail/magic_vahamut2/vahamut2_data.c 0x801EEDD0
 src/retail/magic_veget/veget_data.c 0x801C45D0
 src/retail/magic_w_wind/w_wind_data.c 0x801B483C
 src/retail/magic_wall/wall_data.c 0x801B16EC
