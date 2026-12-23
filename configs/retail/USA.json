@@ -15912,6 +15912,36 @@
           "g_MagicPages": "0x801b2b18",
           "g_MagicPrimBuffer": "0x801cab18"
         }
+      },
+      "debaria_model": {
+        "size": 3320,
+        "addresses": {
+          ".text": "0x801b0054",
+          "g_MagicShardFade": "0x801b2af0",
+          "g_MagicShards": "0x801cab24",
+          "g_MagicSineTable": "0x801b22ec"
+        }
+      },
+      "dispatch": {
+        "size": 32,
+        "addresses": {
+          ".text": "0x801b0d4c",
+          "MagicStart": "0x801b12f8"
+        }
+      },
+      "debaria": {
+        "size": 1536,
+        "addresses": {
+          ".text": "0x801b0d6c",
+          "MagicAddBarrier": "0x801b0cd4",
+          "MagicBreakBarrier": "0x801b0314",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicBarrierCount": "0x801cab20",
+          "g_MagicBarrierModel": "0x801b136c",
+          "g_MagicFlashModel": "0x801b19c8",
+          "g_MagicPageTask": "0x801cab1c",
+          "g_MagicPrimBuffer": "0x801cab18"
+        }
       }
     },
     "magic_debucho": {
@@ -24258,6 +24288,42 @@
         "size": 1048,
         "addresses": {
           ".text": "0x801b0074"
+        }
+      },
+      "wep3": {
+        "size": 4572,
+        "addresses": {
+          ".text": "0x801b0510",
+          "MagicGetRotationAxis": "0x801b0074",
+          "MagicRotateAboutAxis": "0x801b0150",
+          "MagicTrailPush": "0x801b048c",
+          "g_MagicDirection": "0x801eb6d8",
+          "g_MagicFlash": "0x801d3680",
+          "g_MagicForward": "0x801d3660",
+          "g_MagicGlowModel": "0x801d266c",
+          "g_MagicOrb": "0x801d368c",
+          "g_MagicPrimBuffer": "0x801eb6b0",
+          "g_MagicRay": "0x801d3698",
+          "g_MagicRingModel": "0x801d2ffc",
+          "g_MagicSpark": "0x801d36a4",
+          "g_MagicTargetPos": "0x801eb6c8",
+          "g_MagicTrailPoints": "0x801eb8e8",
+          "g_MagicTrails": "0x801eb6e8",
+          "g_MagicUp": "0x801d3670",
+          "g_MagicWaveModel": "0x801d2c28"
+        }
+      },
+      "wep3_start": {
+        "size": 256,
+        "addresses": {
+          ".text": "0x801b21f8",
+          "MagicSelectPage": "0x801b0000",
+          "MagicUpdate": "0x801b16ec",
+          "g_MagicPageTask": "0x801eb6b4",
+          "g_MagicSourcePos": "0x801eb6c0",
+          "g_MagicTarget": "0x801eb6bc",
+          "g_MagicTargets": "0x801eb6b8",
+          "g_MagicTexture": "0x801b22f8"
         }
       }
     },

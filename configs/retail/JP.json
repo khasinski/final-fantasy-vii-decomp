@@ -12787,6 +12787,36 @@
           "g_MagicPages": "0x801b2b18",
           "g_MagicPrimBuffer": "0x801cab18"
         }
+      },
+      "debaria_model": {
+        "size": 3320,
+        "addresses": {
+          ".text": "0x801b0054",
+          "g_MagicShardFade": "0x801b2af0",
+          "g_MagicShards": "0x801cab24",
+          "g_MagicSineTable": "0x801b22ec"
+        }
+      },
+      "dispatch": {
+        "size": 32,
+        "addresses": {
+          ".text": "0x801b0d4c",
+          "MagicStart": "0x801b12f8"
+        }
+      },
+      "debaria": {
+        "size": 1536,
+        "addresses": {
+          ".text": "0x801b0d6c",
+          "MagicAddBarrier": "0x801b0cd4",
+          "MagicBreakBarrier": "0x801b0314",
+          "MagicSelectPage": "0x801b0000",
+          "g_MagicBarrierCount": "0x801cab20",
+          "g_MagicBarrierModel": "0x801b136c",
+          "g_MagicFlashModel": "0x801b19c8",
+          "g_MagicPageTask": "0x801cab1c",
+          "g_MagicPrimBuffer": "0x801cab18"
+        }
       }
     },
     "magic_debucho": {
