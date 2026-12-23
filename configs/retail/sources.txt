@@ -282,6 +282,7 @@ src/retail/snobo2/record.c
 src/retail/snobo2/interpolate.c
 src/retail/snobo2/tmd.c
 src/retail/snobo2/moogle.c
+src/retail/snobo2/panel.c
 src/retail/snobo2/sound.c
 src/retail/snobo2/rider.c
 src/retail/snobo2/post.c
