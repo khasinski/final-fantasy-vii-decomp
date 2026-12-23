@@ -259,7 +259,7 @@ void MagicStartFire(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
-    s32 target; // not used
+    s32 target; // left over from the start of faiga, which has a special case for a single target
     s32 count;
     s32 i;
 

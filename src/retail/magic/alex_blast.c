@@ -37,7 +37,7 @@ void MagicDrawBlastBall(void) {
     } else {
         frame -= BALL_GROW_FRAMES;
         if (frame < BALL_FADE_FRAMES) {
-            t = (frame << 12) / BALL_FADE_FRAMES;
+            t = (frame << 12) / BALL_FADE_FRAMES; // never reached, but the original has the division by zero
             g_MagicBallModel.color = t;
         } else {
             effect->state = EFFECT_DONE;

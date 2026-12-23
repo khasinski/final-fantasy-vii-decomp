@@ -3,7 +3,8 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-// A face that comes too close is not drawn any more.
+// A face that comes too close is not drawn any more. MagicAddShards passes `depth` to its four functions like
+// MagicAddIce, but only the functions of brizag2_faces.c use it.
 void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
     s32 count = list->count;
     s32 shift = 14 - work->otLen;
