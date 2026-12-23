@@ -1,0 +1,291 @@
+//! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "tmd.h"
+#include <inline_o.h>
+
+typedef struct {
+    /* 0x00 */ u32 pad00;
+    /* 0x04 */ u32 rgb0;
+    /* 0x08 */ u32 rgb1;
+    /* 0x0C */ u32 rgb2;
+    /* 0x10 */ u16 v0;
+    /* 0x12 */ u16 v1;
+    /* 0x14 */ u16 v2;
+    /* 0x16 */ u16 pad16;
+} SnoboTmdG3;
+
+typedef struct {
+    /* 0x00 */ u32 pad00;
+    /* 0x04 */ u16 uv0;
+    /* 0x06 */ u16 clut;
+    /* 0x08 */ u32 uv1Tpage;
+    /* 0x0C */ u32 uv2Pad;
+    /* 0x10 */ u32 pad10;
+    /* 0x14 */ u16 v0;
+    /* 0x16 */ u16 v1;
+    /* 0x18 */ u16 v2;
+    /* 0x1A */ u16 pad1A;
+} SnoboTmdFt3;
+
+extern void (*g_SnoboTmdDrawFuncs[])(SnoboTmdCtx*, void*, s32);
+
+void SnoboDrawTmdObject(SnoboTmdCtx* ctx);
+
+// Offsets in this TMD variant are relative to the object table.
+// Bit 31 marks a table whose pointers have already been fixed up.
+void SnowRelocateTmd(SnoboTmdHeader* model) {
+    SnoboTmdObj* obj;
+    s32 count;
+    u32 baseWord;
+
+    if (!(model->flags & 0x80000000)) {
+        obj = model->objs;
+        baseWord = (u32)obj >> 2;
+        for (count = model->count; --count != -1; ++obj) {
+            *(u32*)&obj->verts += baseWord << 2;
+            *(u32*)&obj->norms += baseWord << 2;
+            *(u32*)&obj->prims += baseWord << 2;
+        }
+        model->flags |= 0x80000000;
+    }
+}
+
+void* SnoboDrawTmdQueue(SnoboTmdHeader* tmdData, u_long* ot, void* primBuf) {
+    SnoboTmdCtx* ctx;
+    SnoboTmdQueueItem* item;
+    s32 count;
+
+    ctx = (SnoboTmdCtx*)0x1F800000;
+    gte_SetFarColor(0xFF, 0xFF, 0xFF);
+    item = g_SnoboTmdQueue;
+    count = g_SnoboTmdQueueCount;
+    ctx->tmdData = tmdData;
+    ctx->ot = ot;
+    ctx->prim = primBuf;
+
+    while (--count != -1) {
+        ctx->objIdx = item->objIdx;
+        ctx->drawMode = item->drawMode;
+        ctx->flags = item->flags;
+        switch (item->xformMode) {
+        case 0:
+            gte_SetRotMatrix(&item->mat);
+        case 1:
+            gte_SetTransMatrix(&item->mat);
+            break;
+        }
+        SnoboDrawTmdObject(ctx);
+        item++;
+    }
+
+    g_SnoboTmdQueueCount = 0;
+    return ctx->prim;
+}
+
+void SnoboDrawTmdObject(SnoboTmdCtx* ctx) {
+    SnoboTmdHeader* hdr;
+    SnoboTmdObj* obj;
+    SVECTOR* v;
+    s32 nVerts;
+    u32* xyDst;
+    u32* zDst;
+
+    xyDst = ctx->xy;
+    zDst = ctx->z;
+    hdr = (SnoboTmdHeader*)((u8*)ctx->tmdData + ctx->objIdx * sizeof(SnoboTmdObj));
+    obj = &hdr->objs[0];
+    nVerts = hdr->objs[0].nVerts;
+    v = hdr->objs[0].verts;
+    if (nVerts >= 85) {
+        return;
+    }
+    gte_ldv3(&v[0], &v[1], &v[2]);
+    gte_rtpt();
+    gte_stsxy3(&xyDst[0], &xyDst[1], &xyDst[2]);
+    xyDst += 3;
+    gte_stsz3c(zDst);
+    while ((nVerts -= 3) > 0) {
+        v += 3;
+        zDst += 3;
+        gte_ldv3(&v[0], &v[1], &v[2]);
+        gte_rtpt();
+        gte_stsxy3(&xyDst[0], &xyDst[1], &xyDst[2]);
+        xyDst += 3;
+        gte_stsz3c(zDst);
+    }
+    g_SnoboTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims, obj->nPrims);
+}
+
+void SnoboDrawTmdG3(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
+    u32* xyBuf;
+    u32* zBuf;
+    POLY_G3* prim;
+
+    xyBuf = ctx->xy;
+    zBuf = ctx->z;
+    prim = ctx->prim;
+
+    while (--count != -1) {
+        u32 v0 = tmd->v0;
+        u32 v2 = tmd->v2;
+        u32 v1 = tmd->v1;
+
+        gte_ldsxy3(xyBuf[v0], xyBuf[v1], xyBuf[v2]);
+        gte_nclip();
+        gte_stopz(&ctx->otz);
+        if (ctx->otz > 0) {
+            gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
+            gte_avsz3();
+            gte_stotz(&ctx->otz);
+            if ((u32)(ctx->otz - 1) < 4095) {
+                prim->tag = 0x06000000;
+                *(u32*)&prim->x0 = xyBuf[v0];
+                *(u32*)&prim->x1 = xyBuf[v1];
+                *(u32*)&prim->x2 = xyBuf[v2];
+                *(u32*)&prim->r0 = tmd->rgb0;
+                *(u32*)&prim->r1 = tmd->rgb1;
+                *(u32*)&prim->r2 = tmd->rgb2;
+                addPrim(&ctx->ot[ctx->otz], prim);
+                prim++;
+            }
+        }
+        tmd++;
+    }
+    ctx->prim = prim;
+}
+
+void SnoboDrawTmdG3Fog(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
+    u32* xyBuf;
+    u32* zBuf;
+    POLY_G3* prim;
+    u32 dpq;
+
+    xyBuf = ctx->xy;
+    zBuf = ctx->z;
+    prim = ctx->prim;
+    dpq = ctx->flags;
+
+    while (--count != -1) {
+        u32 v0 = tmd->v0;
+        u32 v2 = tmd->v2;
+        u32 v1 = tmd->v1;
+
+        gte_ldsxy3(xyBuf[v0], xyBuf[v1], xyBuf[v2]);
+        gte_nclip();
+        gte_stopz(&ctx->otz);
+        if (ctx->otz > 0) {
+            gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
+            gte_avsz3();
+            gte_stotz(&ctx->otz);
+            if ((u32)(ctx->otz - 1) < 4095) {
+                prim->tag = 0x06000000;
+                *(u32*)&prim->x0 = xyBuf[v0];
+                *(u32*)&prim->x1 = xyBuf[v1];
+                *(u32*)&prim->x2 = xyBuf[v2];
+                gte_ldrgb3(&tmd->rgb2, &tmd->rgb1, &tmd->rgb0);
+                gte_lddp(dpq);
+                gte_dpct();
+                gte_strgb3(&prim->r2, &prim->r1, &prim->r0);
+                addPrim(&ctx->ot[ctx->otz], prim);
+                prim++;
+            }
+        }
+        tmd++;
+    }
+    ctx->prim = prim;
+}
+
+void SnoboDrawTmdFt3(SnoboTmdCtx* ctx, SnoboTmdFt3* tmd, s32 count) {
+    u32* xyBuf;
+    u32* zBuf;
+    u32 clut;
+    u32 rgbCode;
+    POLY_FT3* prim;
+
+    xyBuf = ctx->xy;
+    zBuf = ctx->z;
+    clut = ctx->flags << 16;
+    rgbCode = (ctx->flags & 0xFFFF0000) | 0x25000000;
+    if (clut == 0) {
+        clut = tmd->clut << 16;
+    }
+    prim = ctx->prim;
+
+    while (--count != -1) {
+        u32 v0 = tmd->v0;
+        u32 v2 = tmd->v2;
+        u32 v1 = tmd->v1;
+        s32 opz;
+        s32 otz;
+
+        gte_ldsxy3(xyBuf[v0], xyBuf[v1], xyBuf[v2]);
+        gte_nclip();
+        gte_stopz(&ctx->otz);
+        if (ctx->otz > 0) {
+            gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
+            gte_avsz3();
+            gte_stotz(&ctx->otz);
+            if ((u32)(ctx->otz - 1) < 4095) {
+                prim->tag = 0x07000000;
+                *(u32*)&prim->r0 = rgbCode;
+                *(u32*)&prim->x0 = xyBuf[v0];
+                *(u32*)&prim->x1 = xyBuf[v1];
+                *(u32*)&prim->x2 = xyBuf[v2];
+                *(u32*)&prim->u0 = tmd->uv0 | clut;
+                *(u32*)&prim->u1 = tmd->uv1Tpage;
+                *(u32*)&prim->u2 = tmd->uv2Pad;
+                addPrim(&ctx->ot[ctx->otz], prim);
+                prim++;
+            }
+        }
+        tmd++;
+    }
+    ctx->prim = prim;
+}
+
+void SnoboDrawTmdG3SemiTrans(SnoboTmdCtx* ctx, SnoboTmdG3* tmd, s32 count) {
+    u32* xyBuf;
+    u32* zBuf;
+    u32 tpageCode;
+    POLY_G3* prim;
+
+    xyBuf = ctx->xy;
+    zBuf = ctx->z;
+    prim = ctx->prim;
+    tpageCode = 0xE1000200 | ((ctx->flags & 3) << 5);
+
+    while (--count != -1) {
+        u32 v0 = tmd->v0;
+        u32 v2 = tmd->v2;
+        u32 v1 = tmd->v1;
+
+        gte_ldsxy3(xyBuf[v0], xyBuf[v1], xyBuf[v2]);
+        gte_nclip();
+        gte_stopz(&ctx->otz);
+        if (ctx->otz > 0) {
+            gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
+            gte_avsz3();
+            gte_stotz(&ctx->otz);
+            if ((u32)(ctx->otz - 1) < 4095) {
+                DR_TPAGE* tp;
+
+                prim->tag = 0x06000000;
+                *(u32*)&prim->x0 = xyBuf[v0];
+                *(u32*)&prim->x1 = xyBuf[v1];
+                *(u32*)&prim->x2 = xyBuf[v2];
+                *(u32*)&prim->r0 = tmd->rgb0 | 0x02000000;
+                *(u32*)&prim->r1 = tmd->rgb1;
+                *(u32*)&prim->r2 = tmd->rgb2;
+                addPrim(&ctx->ot[ctx->otz], prim);
+                prim++;
+
+                tp = (DR_TPAGE*)prim;
+                tp->tag = 0x01000000;
+                tp->code[0] = tpageCode;
+                addPrim(&ctx->ot[ctx->otz], tp);
+                prim = (POLY_G3*)(tp + 1);
+            }
+        }
+        tmd++;
+    }
+    ctx->prim = prim;
+}
