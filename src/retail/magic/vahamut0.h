@@ -9,8 +9,51 @@ typedef struct {
     s16 pad04[14];
 } Vahamut0SubSlot;
 
+// Scratchpad of the effects that place a model themselves.
 typedef struct {
-    s32 xy;
+    VECTOR scale;
+    MATRIX mat;
+} Vahamut0ModelWork;
+
+// A quad of a sprite frame, in units of 32.
+typedef struct {
+    u32 flags;
+    u16 x;
+    u16 y;
+    u16 u;
+    u16 v;
+    u16 tpage;
+    u16 clut;
+    u16 width;  // texels in the high byte
+    u16 height; // texels in the high byte
+} Vahamut0SpriteQuad;
+
+typedef struct {
+    s16 pad;
+    s16 quadCount;
+    Vahamut0SpriteQuad quads[1];
+} Vahamut0SpriteFrame;
+
+typedef union {
+    Vahamut0SpriteFrame* frame;
+    Vahamut0SpriteQuad* quad;
+} Vahamut0SpritePtr;
+
+typedef struct {
+    SVECTOR corners[4];
+    s32 depthCue;
+    s32 flag;
+} Vahamut0SpriteWork;
+
+typedef struct {
+    s32 unused00[2];
+    VECTOR heading; // the view direction on the ground
+    MATRIX roll;
+} Vahamut0StarWork;
+
+typedef struct {
+    s16 x;
+    s16 y;
     u8 u;
     u8 pad05;
     u8 v;
@@ -21,10 +64,26 @@ typedef struct {
     u16 clut;
 } MagicTileDesc;
 
+typedef struct {
+    s16 anim;     // from 1
+    s16 distance; // along the axis of the flare
+} Vahamut0LensFlare;
+
 extern Vahamut0SubSlot* g_MagicSubSlots;
 extern void (*g_MagicSubFuncs[500])(void*);
 extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
+extern Vahamut0SpriteWork* g_MagicSpriteWork;
 extern MATRIX g_MagicView;
+extern ModelRenderDesc g_MagicCloudAModel;
+extern ModelRenderDesc g_MagicCloudBModel;
+extern VECTOR g_MagicCloudAScale;
+extern VECTOR g_MagicCloudBScale;
+extern Vahamut0ModelWork* g_MagicCloudWork;
+extern MagicTileDesc g_MagicStarTile;
+extern MagicTileDesc g_MagicNebulaTiles[3];
+extern DVECTOR g_MagicNebulaPos[3];
+extern Vahamut0StarWork* g_MagicStarWork;
+extern s32 g_MagicHeadingLength; // squared
 extern MATRIX g_MagicSkyMat;
 extern MATRIX* g_MagicSkyWork;
 extern VECTOR g_MagicSkyScale;
@@ -34,8 +93,19 @@ extern ModelRenderDesc g_MagicPlanetAModel;
 extern SVECTOR g_MagicPlanetBPos;
 extern ModelRenderDesc g_MagicPlanetBModel;
 extern s32 g_MagicPlanetStage;
+extern Vahamut0LensFlare g_MagicLensFlares[5];
+extern SpriteRenderDesc g_MagicLensFlareSprite;
+extern CVECTOR g_MagicLensFlareColor;
+extern SpriteAnim* g_MagicLensFlareAnims[4];
+extern SVECTOR g_MagicLensFlarePos;
+extern MATRIX* g_MagicLensFlareWork;
+extern ModelRenderDesc g_MagicBeamModel;
+extern Vahamut0ModelWork* g_MagicBeamWork;
 extern SVECTOR g_MagicFlarePos;
 extern ModelRenderDesc g_MagicFlareModel;
+extern ModelRenderDesc g_MagicRingModel;
+extern MATRIX g_MagicRingMat;
+extern MATRIX* g_MagicRingWork;
 extern s32 g_MagicRingAccum;
 extern SVECTOR g_MagicTriVerts[3];
 extern s32 g_MagicSparkAngle;
@@ -46,6 +116,8 @@ extern void* g_BattlePrim;
 
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
 MATRIX* MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
+void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim);
+POLY_G3* MagicProjectTriG3(void);
 s32 MagicEaseZero(s32 t, s32 weight);
 void MagicDrawPlanetA(void);
 void MagicDrawPlanetB(void);
