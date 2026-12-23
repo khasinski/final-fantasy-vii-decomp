@@ -862,131 +862,219 @@ extern s32 g_CondorUnusedFrame;
 extern s32 g_CondorUnusedStep;
 extern s16 g_CondorUnusedLight;
 
-void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u16 pageX, u16 pageY, u16 clutX,
-                     u16 clutY, s16* offset);
-void CondorDrawUnitPanel(s16 x, s16 y);
-s32 CondorDrawCommands(void);
-void CondorDrawBanner(s16 y);
-void CondorDrawPointer(s32 y);
-void CondorPlaceArrows(void);
-void CondorDrawHud(void);
-void CondorUpdatePopups(void);
-void CondorDrawDeployLine(void);
+// Elsewhere
 s32 CondorDrawMap(u_long* ot);
-void CondorDrawNavDebug(u_long* ot, s32 bufIdx);
-void CondorLoadStageAssets(s32 x, s32 y, s32 one); // the last one is not used
-void CondorInitStageUnits(void);
-void CondorInitBattle(void);
-void CondorRunFrame(s16 input);
-void CondorUpdateFrame(void);
+u32 InputReadPadsRaw(void);
+
+// draw.c
 void CondorDrawChoiceBox(u_long* ot, s32 bufIdx);
 void CondorDrawUnits(u_long* ot, s32 bufIdx);
 void CondorDrawRing(u_long* ot, s32 bufIdx);
-void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion);
-void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion);
+void CondorDrawDeployLine(void);
+void CondorDrawNavDebug(u_long* ot, s32 bufIdx);
+
+// target_search.c
 s16 CondorFindUnitsAt(CondorPoint* point);
 s16 CondorFindOverlaps(CondorUnit* self, s16 start, s16 end);
 s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end);
 void CondorCountOverlaps(CondorUnit* self, s16 start, s16 end);
 s16 CondorOverlapAt(CondorUnit* self, s16 index);
+
+// text.c
+void CondorUpdatePopups(void);
+void CondorInitPopupDigits(s32 slot, s32 value);
+void CondorUpdateUnitCounts(void);
+void CondorUploadName(s16 type, s16 index);
+u8 CondorNextDigit(u32 unit);
+void CondorDrawUnitHpText(void);
+void CondorDrawFunds(CondorUnitKind* kind);
+void CondorDrawKindInfo(s16 type);
+
+// panel.c
+void CondorInitPanel(u16 id, u16 w, u16 h, u16 u, u16 v, u16 mode, u16 blend, u16 pageX, u16 pageY, u16 clutX,
+                     u16 clutY, s16* offset);
 void CondorDrawPanel(u16 id, u16 x, u16 y);
 void CondorSetPanelClut(u16 id, u16 color);
-void CondorInitPopupDigits(s32 slot, s32 value);
-void CondorDrawUnitHpText(void);
+
+// fade.c
+void CondorStartDarkFade(void);
+void CondorStepDarkFade(void);
+void CondorUpdateColorQueue(void);
 void CondorPlaySound(s16 sound, s16 channel);
-s16 CondorDirToAngle(SVECTOR* vel);
-void CondorAngleToVectorScaled(s32 angle, s16 length);
-void CondorAngleToVector(s32 angle);
-void CondorShowUnitFrame(CondorUnit* unit);
-void CondorBuildUnitMesh(CondorUnit* unit, s16 slot);
-void CondorAdvancePath(CondorUnit* unit);
-s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* point);
-void CondorApplyDamage(CondorUnit* target);
-s16 CondorHitEnemies(CondorUnit* weapon);
-s16 CondorHitAllies(CondorUnit* weapon);
-s32 CondorAddExplosion(CondorUnit* unit);
-s16 CondorSpawnProjectile(CondorUnit* unit, s16 type);
-s16 CondorSpawnMark(CondorUnit* owner, s16 type);
-s32 CondorOpenCommands(void);
-void CondorSwapFrame(void);
-s32 CondorPollInput(MATRIX* view, MATRIX* map);
-u32 InputReadPadsRaw(void);
+
+// choose_unit.c
+s16 CondorUpdateChoice(void);
+
+// sub_modes.c
+s32 CondorUpdatePicture(void);
+s16 CondorUpdatePause(void);
+void CondorUpdateConfirmMenu(void);
+s16 CondorMoveCursorToUnit(void);
+s16 CondorMoveCursorFromGoal(void);
+s16 CondorUpdateStageIntro(void);
 void CondorUpdateSubMode(void);
-void CondorMoveCursor(s32 pad);
+
+// duel.c
+void CondorPlayAttackSound(CondorUnit* unit);
+s16 CondorDuel(s32 index, s32 other);
+void CondorEndMeleeDuel(s32 index, s32 other);
+
+// direction.c
+void CondorStepAutoCursor(void);
+void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1);
+s16 CondorDirToAngle(SVECTOR* vel);
+void CondorAngleToVector(s32 angle);
+s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
+
+// nav.c
+s16 CondorPointInTri(CondorNavTri* tri, s16 x, s16 y);
+s16 CondorFindNav(CondorUnit* unit);
+s16 CondorFindNeighborNav(CondorUnit* unit);
+s16 CondorSlideAlongEdge(CondorUnit* unit);
+
+// collision.c
+s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir);
+s16 CondorResolveUnitCollision(CondorUnit* unit);
+
+// input.c
+void CondorChooseUnit(void);
+s32 CondorOpenCommands(void);
+s32 CondorCheckCursorPlace(void);
+void CondorClearSelection(void);
+void CondorShowPicture(void);
+s32 CondorPollInput(MATRIX* view, MATRIX* map);
+
+// commands.c
 void CondorSetupCommands(void);
 void CondorExecMenuSelection(void);
 void CondorConfirmGoal(void);
-s32 CondorCheckCursorPlace(void);
+void CondorStartPath(CondorUnit* unit);
+void CondorGiveOrder(s32 index);
+
+// cursor.c
+void CondorMoveCursor(s32 pad);
+void CondorMovePoint(u32 pad, CondorPoint* point);
+void CondorScroll(u32 pad);
+
+// unit_mesh.c
+void CondorBuildUnitMesh(CondorUnit* unit, s16 slot);
+void CondorShowUnitFrame(CondorUnit* unit);
+
+// init_unit.c
+void CondorAdvancePath(CondorUnit* unit);
+s32 CondorResetUnitAnim(CondorUnit* unit);
+s16 CondorCheckPlace(s16 type, CondorPoint* point);
 s16 CondorCheckNoGround(s16 type, CondorPoint* point);
-void CondorChooseUnit(void);
-void CondorShowPicture(void);
-s32 CondorUpdateAllUnits(void);
-void CondorUpdateUnitAnims(void);
-void CondorDrawScene(void);
-s16 CondorUpdateChoice(void);
-void CondorInitLineStep(s32 x0, s32 y0, s32 x1, s32 y1);
-void CondorDrawKindInfo(s16 type);
-s32 CondorSpawnAllyUnit(u8 type);
-void CondorUploadName(s16 type, s16 index);
-void CondorLoadFile(s32 index, s32 size, u_long* dst);
-void CondorLoadFileLzs(s32 index, s32 size, u_long* dst);
-void CondorStepUnitAnim(CondorUnit* unit);
-void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx);
+s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* point);
+
+// spawn_units.c
 void CondorSpawnInitialAllies(void);
-void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit);
-s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY);
-s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY);
-void CondorFileLoaded(void);
-s16 CondorFindNeighborNav(CondorUnit* unit);
-void CondorStepAutoCursor(void);
-void CondorEndMeleeDuel(s32 index, s32 other);
-void CondorUpdateRing(void);
+void CondorSpawnNextEnemy(void);
+
+// place.c
+s16 CondorOpenRing(void);
+s32 CondorSpawnAllyUnit(u8 type);
 void CondorUpdatePlaceAim(void);
 void CondorUpdateRotateAim(void);
-void CondorUpdateMachineUnit(CondorUnit* unit);
-s32 CondorUpdateEnemyUnit(CondorUnit* unit);
-s16 CondorSlideAlongEdge(CondorUnit* unit);
-void CondorChooseUnitAction(CondorUnit* unit, s32 index);
-void CondorApplyVelocity(CondorUnit* unit);
-s16 CondorDuel(s32 index, s32 other);
+void CondorRemoveSelectedUnit(void);
+
+// ring.c
+void CondorUpdateRing(void);
+
+// combat.c
+void CondorApplyDamage(CondorUnit* target);
+s16 CondorHitEnemies(CondorUnit* weapon);
+s16 CondorHitAllies(CondorUnit* weapon);
+
+// explosion.c
+void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion);
+void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion);
+s32 CondorAddExplosion(CondorUnit* unit);
+
+// projectile.c
+s16 CondorMoveProjectile(CondorUnit* unit);
+s16 CondorUpdateProjectiles(void);
+void CondorAngleToVectorScaled(s32 angle, s16 length);
+void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit);
+s16 CondorSpawnProjectile(CondorUnit* unit, s16 type);
+
+// markers.c
+void CondorPlaceArrows(void);
+void CondorInitMarkers(void);
+s16 CondorSpawnMark(CondorUnit* owner, s16 type);
+
+// init_buf_prims.c
+void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx);
+
+// stage_load.c
+void CondorSetNavBounds(CondorNavTri* tri);
+void CondorLoadNav(CondorNavFile* file, CondorNav* nav);
+void CondorLoadStageAssets(s32 x, s32 y, s32 one); // the last one is not used
+void CondorInitStageUnits(void);
+s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY);
+s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY);
+void CondorLoadFile(s32 index, s32 size, u_long* dst);
+void CondorLoadFileLzs(s32 index, s32 size, u_long* dst);
+
+// unit_update.c
+s16 CondorCanFight(CondorUnit* unit);
+void CondorUpdateDeathDissolve(CondorUnit* unit);
+void CondorUpdateUnitAnims(void);
+s32 CondorUpdateAllUnits(void);
+void CondorUpdateHurtTimer(CondorUnit* unit);
 void CondorHealUnit(CondorUnit* unit);
+void CondorUpdateUnitAction(CondorUnit* unit, s32 index);
+void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index);
+void CondorStepUnitAnim(CondorUnit* unit);
+
+// unit_move.c
+void CondorResumeMove(CondorUnit* unit);
+void CondorChooseUnitAction(CondorUnit* unit, s32 index);
+s16 CondorTurnAside(CondorUnit* unit);
 void CondorGoAround(CondorUnit* unit);
 void CondorStepUnitMove(CondorUnit* unit);
 void CondorUpdateUnitMove(CondorUnit* unit);
-void CondorStopBattleSfx(void);
-s16 CondorPointInTri(CondorNavTri* tri, s16 x, s16 y);
-s16 CondorFindNav(CondorUnit* unit);
-s32 CondorResetUnitAnim(CondorUnit* unit);
-void CondorUpdateUnitCounts(void);
-s16 CondorCheckPlace(s16 type, CondorPoint* point);
-s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
-s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir);
-s16 CondorCanFight(CondorUnit* unit);
-s16 CondorUpdateShooting(CondorUnit* unit);
-s16 CondorShootNearby(CondorUnit* unit);
-s16 CondorShootAgain(CondorUnit* unit);
-s16 CondorShootAt(CondorUnit* unit, s32 target);
+void CondorApplyVelocity(CondorUnit* unit);
+
+// unit_ai.c
+void CondorCheckMeleeStart(CondorUnit* unit, s32 index);
 s16 CondorFindTarget(CondorUnit* unit);
-s16 CondorOpenRing(void);
-void CondorScroll(u32 pad);
-void CondorMovePoint(u32 pad, CondorPoint* point);
-void CondorClearSelection(void);
-void CondorUpdateMeleeDuel(CondorUnit* unit, s32 index);
-void CondorUpdateUnitAction(CondorUnit* unit, s32 index);
-void CondorUpdateDeathDissolve(CondorUnit* unit);
-void CondorUpdateHurtTimer(CondorUnit* unit);
+s32 CondorUpdateEnemyUnit(CondorUnit* unit);
+void CondorUpdateMachineUnit(CondorUnit* unit);
+void CondorUpdateUnitState(CondorUnit* unit);
+void CondorUpdateFighterUnit(CondorUnit* unit);
+s16 CondorShootAt(CondorUnit* unit, s32 target);
+s16 CondorShootAgain(CondorUnit* unit);
+s16 CondorShootNearby(CondorUnit* unit);
+s16 CondorUpdateShooting(CondorUnit* unit);
+void CondorUpdateShooterUnit(CondorUnit* unit);
+void CondorHealTarget(CondorUnit* unit);
+void CondorUpdateRepairerUnit(CondorUnit* unit);
+void CondorUpdateWorkerUnit(CondorUnit* unit);
+
+// main_loop.c
+void CondorMainLoop(void);
+void CondorRunFrame(s16 input);
+void CondorInitBattle(void);
+
+// frame.c
+void CondorFileLoaded(void);
+void CondorStopBattleSfx(void);
 void CondorStartDefeat(void);
-s16 CondorUpdateProjectiles(void);
-void CondorSpawnNextEnemy(void);
-void CondorResumeMove(CondorUnit* unit);
-void CondorStartPath(CondorUnit* unit);
-void CondorGiveOrder(s32 index);
-void CondorRemoveSelectedUnit(void);
-void CondorUpdateDebugTri(void);
+void CondorSwapFrame(void);
+void CondorUpdateFrame(void);
+
+// screen.c
+void CondorDrawUnitPanel(s16 x, s16 y);
+s32 CondorDrawCommands(void);
 void CondorDrawScene(void);
-void CondorUpdateColorQueue(void);
-void CondorStepDarkFade(void);
-void CondorStartDarkFade(void);
+void CondorDrawBanner(s16 y);
+void CondorDrawScreenPanelY(s16 id, s16 y);
+void CondorDrawScreenPanel(s16 id, s16 x, s16 y);
+void CondorDrawPointer(s32 y);
+void CondorDrawHud(void);
+void CondorInitPanels(void);
+void CondorUpdateDebugTri(void);
 
 // The sounds of the menus.
 enum CondorMenuSound { CONDOR_SOUND_OK = 1, CONDOR_SOUND_REFUSED = 3, CONDOR_SOUND_BACK = 4 };
@@ -1123,7 +1211,5 @@ typedef u32 CondorPicture[32];
 
 extern s16 g_CondorDigitCount; // digits written before this one
 extern u32 g_CondorNumber;     // what is left of the number
-
-u8 CondorNextDigit(u32 unit);
 
 #endif

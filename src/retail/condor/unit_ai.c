@@ -504,6 +504,19 @@ s16 CondorShootAt(CondorUnit* unit, s32 index) {
     return 0;
 }
 
+// Lists the units of the other side that this one can throw at.
+static inline void CondorFindInRange(CondorUnit* unit) {
+    CondorUnit reach;
+
+    setVector(&reach.pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
+    reach.width = reach.height = unit->range;
+    if (unit - g_CondorUnits < CONDOR_ALLIES) {
+        CondorFindInReach(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
+    } else {
+        CondorFindInReach(&reach, 0, CONDOR_ALLIES);
+    }
+}
+
 static inline void CondorShowThrow(CondorUnit* unit) {
     unit->anim = CONDOR_ANIM_ATTACK;
     unit->animFlags |= CONDOR_HAS_THROWN;
@@ -513,16 +526,9 @@ static inline void CondorShowThrow(CondorUnit* unit) {
 
 // Hits the target again if it can still be reached. The result is 1 if it did.
 s16 CondorShootAgain(CondorUnit* unit) {
-    CondorUnit reach;
     s16 i;
 
-    setVector(&reach.pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
-    reach.width = reach.height = unit->range;
-    if (unit - g_CondorUnits < CONDOR_ALLIES) {
-        CondorFindInReach(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
-    } else {
-        CondorFindInReach(&reach, 0, CONDOR_ALLIES);
-    }
+    CondorFindInRange(unit);
     if (g_CondorHitCount != 0) {
         for (i = 0; i < g_CondorHitCount; i++) {
             if (g_CondorHits[i].unit == &g_CondorUnits[unit->target]) {
@@ -539,17 +545,10 @@ s16 CondorShootAgain(CondorUnit* unit) {
 
 // Looks for somebody to hit from where the unit stands. The result is 1 if it hits.
 s16 CondorShootNearby(CondorUnit* unit) {
-    CondorUnit reach;
     CondorUnit* target;
     s16 i;
 
-    setVector(&reach.pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
-    reach.width = reach.height = unit->range;
-    if (unit - g_CondorUnits < CONDOR_ALLIES) {
-        CondorFindInReach(&reach, CONDOR_ALLIES, CONDOR_FIGHTERS);
-    } else {
-        CondorFindInReach(&reach, 0, CONDOR_ALLIES);
-    }
+    CondorFindInRange(unit);
     if (g_CondorHitCount != 0) {
         for (i = 0; i < g_CondorHitCount; i++) {
             target = g_CondorHits[i].unit;

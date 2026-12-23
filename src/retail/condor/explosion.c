@@ -104,7 +104,7 @@ void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     }
 }
 
-// Starts an explosion where a bomb is. The result is 0 when there is no place for one.
+// Starts an explosion where a bomb or a shell is. The result is 0 when there is no place for one.
 s32 CondorAddExplosion(CondorUnit* unit) {
     s16 i;
     u16 x;

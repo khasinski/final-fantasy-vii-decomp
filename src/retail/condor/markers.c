@@ -5,11 +5,6 @@
 
 // The things that are shown beside the units.
 
-static inline void CondorMoveArrow(CondorUnit* arrow, CondorUnit* unit) {
-    setVector(&arrow->pos, unit->pos.vx, unit->pos.vy, unit->pos.vz);
-    setVector(&arrow->view, unit->view.vx, unit->view.vy, unit->view.vz);
-}
-
 // Puts the arrow over the current unit, and the arrow for its aim or its range beside it.
 void CondorPlaceArrows(void) {
     CondorUnit* arrow;
@@ -19,7 +14,7 @@ void CondorPlaceArrows(void) {
     if (g_CondorCurUnit != -1) {
         arrow = &g_CondorUnits[CONDOR_ARROW];
         unit = &g_CondorUnits[g_CondorCurUnit];
-        CondorMoveArrow(arrow, unit);
+        CondorCopyPlace(arrow, unit);
         dir = unit->dir;
         arrow->pos.vz -= 10;
         arrow->view.vz -= 10;
@@ -63,7 +58,7 @@ void CondorPlaceArrows(void) {
             CondorBuildUnitMesh(arrow, 2);
             break;
         }
-        CondorMoveArrow(arrow, unit);
+        CondorCopyPlace(arrow, unit);
         arrow->dir = unit->dir;
         arrow->pos.vz -= 10;
         arrow->view.vz -= 10;
@@ -128,8 +123,7 @@ s16 CondorSpawnMark(CondorUnit* owner, s16 type) {
         CondorClearSpawn(&point);
         unit = &g_CondorUnits[slot];
         CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
-        setVector(&unit->pos, owner->pos.vx, owner->pos.vy, owner->pos.vz);
-        setVector(&unit->view, owner->view.vx, owner->view.vy, owner->view.vz);
+        CondorCopyPlace(unit, owner);
         unit->dir = owner->dir;
         return slot;
     }

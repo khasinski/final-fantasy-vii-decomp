@@ -197,6 +197,8 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     PopMatrix();
 }
 
+enum CondorMatchup { CONDOR_BEATS = 1, CONDOR_LOSES_TO = 2 }; // 0 for an enemy that is not shown
+
 // Draws the ring of the kinds of units, and the units that go with the explanation of the kind in
 // front.
 void CondorDrawRing(u_long* ot, s32 bufIdx) {
@@ -205,10 +207,12 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
     SVECTOR angle;
     SVECTOR offset;
     SVECTOR center;
+    // For the attacker, the defender and the shooter: how it does against the barbarian, the beast and the wyvern, and
+    // the place where that enemy is shown.
     s16 spots[] = {
-        2, 34, 21, 1, 12, 21, 0, 0, 0,
-        1, 12, 21, 0, 0, 0, 2, 34, 24,
-        0, 0, 0, 2, 34, 21, 1, 12, 24,
+        CONDOR_LOSES_TO, 34, 21, CONDOR_BEATS,    12, 21, 0,               0,  0,
+        CONDOR_BEATS,    12, 21, 0,               0,  0,  CONDOR_LOSES_TO, 34, 24,
+        0,               0,  0,  CONDOR_LOSES_TO, 34, 21, CONDOR_BEATS,    12, 24,
     };
     s32 flag;
     MATRIX* bodyMatrix;

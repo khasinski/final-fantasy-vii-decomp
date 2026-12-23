@@ -227,8 +227,7 @@ s16 CondorSpawnProjectile(CondorUnit* owner, s16 type) {
         CondorClearSpawn(&point);
         unit = &g_CondorUnits[slot];
         CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point);
-        setVector(&unit->pos, owner->pos.vx, owner->pos.vy, owner->pos.vz);
-        setVector(&unit->view, owner->view.vx, owner->view.vy, owner->view.vz);
+        CondorCopyPlace(unit, owner);
         unit->dir = owner->dir;
         unit->pos.vz -= 20;
         unit->view.vz -= 20;

@@ -78,6 +78,7 @@ void CondorDrawScene(void) {
         g_CondorScreenY = 8;
     }
 
+    // Finds a place for the menu beside the cursor, and then puts it in the upper right corner all the same.
     g_CondorMenuPlace.x = g_CondorCursor.x;
     g_CondorMenuPlace.y = g_CondorCursor.y;
     if (g_CondorCursor.x - g_CondorCamX < 40) {
@@ -367,6 +368,7 @@ void CondorDrawHud(void) {
         CondorDrawSpeed();
     }
 
+    // The notice about a unit, which goes away by itself after 8 seconds.
     if (g_CondorNotice != 0) {
         if (g_CondorPauseFlag == 0) {
             g_CondorPauseFlag++;
@@ -391,6 +393,7 @@ void CondorDrawHud(void) {
         }
     }
 
+    // The money with the panels of the banner, and what the kind in front of the ring is like.
     if (g_CondorSubMode == CONDOR_MODE_RING) {
         g_CondorPanels[CONDOR_PANEL_BANNER_FRAME].x = g_CondorCamX + 104;
         g_CondorPanels[CONDOR_PANEL_BANNER_FRAME].y = g_CondorCamY + 16;
@@ -424,6 +427,7 @@ void CondorDrawHud(void) {
         return;
     }
 
+    // The hint while the player places soldiers, or the question at the end of it.
     if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
         if (g_CondorSubMode == CONDOR_MODE_CONFIRM) {
             g_CondorPanels[CONDOR_PANEL_FINGER].offset = NULL;
