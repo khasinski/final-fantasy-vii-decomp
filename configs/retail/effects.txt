@@ -117,7 +117,7 @@ ifleet camera dispatch_data duration ease script script_ifleet sprite ifleet_pil
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi iyashi_start
 jaki dispatch_data follow jaki jaki_start
-jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update jammer
+jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_attach jammer_update
 jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff jammer2_start jammer2
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray jibaku2_start
