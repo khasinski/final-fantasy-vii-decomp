@@ -7,19 +7,19 @@ typedef struct {
     s16 pad04[4];
     s16 angle;
     s16 pad0E[9];
-} KnightOrbEffect;
+} KnightTargetEffect;
 
-extern KnightOrbEffect g_BattleEffectSlots[];
-extern KnightOrbEffect* g_MagicKnightOrbs[];
+extern KnightTargetEffect g_BattleEffectSlots[];
+extern KnightTargetEffect* g_MagicFallingTargets[];
 
-void MagicUpdateKnightOrb(void);
+void MagicUpdateFallingTarget(void);
 
-void MagicSpawnKnightOrb(s32 index) {
-    KnightOrbEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateKnightOrb)];
+void MagicSpawnFallingTarget(s32 index) {
+    KnightTargetEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFallingTarget)];
 
     effect->index = index;
     effect->angle = rand() & 0xFFF;
-    g_MagicKnightOrbs[index] = effect;
+    g_MagicFallingTargets[index] = effect;
 }
 
 void MagicRelativeMatrix(MATRIX* base, MATRIX* target, MATRIX* out) {

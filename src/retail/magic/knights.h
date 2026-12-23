@@ -3,31 +3,77 @@
 
 #include "effect.h"
 
+#define PORTAL_RINGS 16
+#define PORTAL_SECTORS 32
+#define CLIP_FLAGS 0x60000
+
+// One quad of the portal, with a primitive for each of the two pages.
 typedef struct {
-    SVECTOR verts[16][32];
-    u8 pad1000[0x100];
-    u32 colors[16];
+    SVECTOR* corners[4];
+    POLY_GT4 polys[2];
+} KnightPortalQuad;
+
+// The ground around the knights: rings of vertices that sink and drag the picture of the stage with them.
+typedef struct {
+    SVECTOR verts[PORTAL_RINGS + 1][PORTAL_SECTORS];
+    KnightPortalQuad quads[PORTAL_RINGS][PORTAL_SECTORS];
+    u32 colors[PORTAL_RINGS + 1];
 } KnightPortalMesh;
 
+#define KNIGHT_BONES 50
+
 typedef struct {
-    u8 pad00[0x40];
-    struct {
-        u8 pad00[0x28];
-        s16 rotX;
-        s16 rotY;
-        s16 parentLen;
-        s16 pad2E;
-        void* parent;
-    } bones[50];
-    s32 padA68[2];
-    s16 boneLens[50];
-    void* boneModels[50];
-    s32 animData;
+    MATRIX m;
+    SVECTOR rot;
+    SVECTOR offset; // from the end of the parent
+    MATRIX* parent;
+} KnightBone;
+
+typedef struct {
+    s16 parent;
+    s16 length;
+    u32 model; // offset from the skeleton
+} KnightBoneInit;
+
+typedef struct {
+    s16 boneCount;
+    s16 pad02;
+    KnightBoneInit bones[1];
+} KnightSkeletonInit;
+
+#define KNIGHT_IN_VIEW 1 // the matrices of the bones do not include the camera
+
+enum { KNIGHT_AIM_ROTATION, KNIGHT_AIM_POINT, KNIGHT_AIM_DIRECTION };
+
+typedef struct {
+    s16 flags;
+    s16 pad02;
+    u8 pad04[0x20];
+    SVECTOR rot; // or the point to look at, see aim
+    SVECTOR pos;
+    u8 pad34[4];
+    SVECTOR scenePos;
+    KnightBone bones[KNIGHT_BONES];
+    SVECTOR tilt;
+    s16 boneLens[KNIGHT_BONES];
+    s32* boneModels[KNIGHT_BONES];
+    s32* animData;
     s32 animCursor;
     s16 boneCount;
-    s16 padBA6[5];
-    s16 impactBone;
-} KnightSkeleton;
+    s16 scale;
+    s16 aim;
+    s16 fade;
+    s32 param;
+    s16 swordBone;
+    s16 padBB2;
+    MATRIX place;
+} KnightModel;
+
+// The trail between two points of a sword.
+typedef struct {
+    SVECTOR ends[2];
+    CVECTOR color;
+} KnightTrailDesc;
 
 typedef struct {
     s32* model;
@@ -49,7 +95,6 @@ typedef struct {
     MATRIX baseMat;
 } KnightRingWork;
 
-extern MATRIX g_MagicPlace;
 extern KnightPortalMesh* g_MagicPortalMesh;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[];
@@ -58,7 +103,15 @@ extern ModelRenderDesc g_MagicRingRender;
 extern MATRIX g_MagicView;
 extern void* g_BattlePrim;
 
+s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
 s32 MagicEaseZero(s32 t, s32 weight);
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
+s32 MagicGetGroundHeight(s32 distance);
+void MagicDrawKnight(KnightModel* knight);
+void MagicStepKnightSkeleton(KnightModel* knight);
+void MagicStartKnight(s32* file, KnightModel* knight, void (*update)(void));
+void MagicSpawnSwordTrail(KnightModel* knight, s32 duration, KnightTrailDesc* desc);
+void MagicQueueKnightDamage(void);
+void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade);
 
 #endif

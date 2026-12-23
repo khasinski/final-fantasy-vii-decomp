@@ -32,6 +32,8 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   `breath_cloud_dark.c`, `wrap_cylinder.c` and `confu_stars.c` (night, conf; registers only),
   `night_soul.c` (night), `matra_missile.c` (matra), `lamu_discharge.c` (lamu), `spark_thread.c` (spark; the order of a
   few stores) and `club2_club.c` (club2; one load comes too late).
+- `retail/magic/knights_start.c` (knights 0x5c5c) gives the original bytes, but `g_BattleCameraUp` (0x800E7D10 in USA) is
+  named by no verified unit, so it cannot be listed yet.
 - `retail/magic/`, functions that are written but do not give the original bytes yet. None of them is in `effects.txt`.
   Most differ in the registers or the order of a few instructions:
   `aeroga_wind`, `atomic_light`, `awa_stream`, `bioga1_dome`, `brizag2_flare`,

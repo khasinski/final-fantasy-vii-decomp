@@ -134,7 +134,7 @@ kama dispatch endpoints flip sequence_kama kama_puff kama kama_start kama_sickle
 kama2 endpoints_6 flip sequence_kama kama_puff kama2 kama_start kama2_sickle
 kien flip sequence_kama kien_slash kien_blade kien_start kien
 kinzan dispatch flip path kinzan kinzan_start
-knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_orb knights_spawn_model knights_step_skeleton knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile knights_ground_height knights_draw_tinted knights_ring_tick
+knights anchor_knights camera_knights dispatch duration ease_zero knight_part model_prims script_knights shake sprite knights_unit knights_sparkle knights_ember knights_bone_pos knights_target knights_impact_sparks knights_ramp knights_slash_ring kujata_ground_wave sprite_tile knights_draw_tinted knights_ring_tick render_target knights_portal knights_debris knights_spark knights_trail knights_model knights_damage
 kona dispatch endpoints_9 flip kona kona_orb kona_path kona_start kona_ring kona_thread
 konoha dispatch flip konoha
 korosi dispatch geometry select korosi
