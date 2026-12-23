@@ -26,7 +26,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
-- `retail/magic/`: the four functions of the battle effects that have no matching C yet. The comment at the head of a
-  file says what still differs: `escape_init`, `hmoon_lines`, `knights_star_circle`, `satan_seek`.
+- `retail/magic/`: the two functions of the battle effects that have no matching C yet, `escape_init` and `hmoon_lines`.
+  The comment at the head of a file says what still differs.
 - `retail/condor/`, `retail/snobo/`, `retail/submar/`, `retail/world/`: the same for the minigames and the world map.
   The files are complete C of functions that differ in a few registers or in the order of some instructions.
