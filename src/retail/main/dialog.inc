@@ -7,7 +7,7 @@ u8* str;
 {
     RECT rect;
     u8 c;
-    s32 clutX;
+    s16 clutX;
     s16 ch;
     s16 clutY;
     s16 i;
@@ -179,8 +179,7 @@ u8* str;
             g_PolyPtr.sprt->v0 = v;
             g_PolyPtr.sprt->w = FONT_GLYPH_SIZE;
             g_PolyPtr.sprt->h = FONT_GLYPH_SIZE;
-            // A cast alone lets GCC fold away the signed halfword extension.
-            g_PolyPtr.sprt->clut = GetClut((clutX << 16 >> 16) | MENU_CLUT_X, clutY);
+            g_PolyPtr.sprt->clut = GetClut(clutX + MENU_CLUT_X, clutY);
             AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
 
             if (s_DialogFixedPitch == 0) {
