@@ -10,7 +10,7 @@ typedef struct {
     s32 capacity;
     s32 lastHead;
     s32 prevHead;
-    s32 entries[1];
+    s32 entries[48];
 } TifaRingBuf;
 
 typedef struct {
@@ -58,5 +58,15 @@ typedef struct {
 extern SVECTOR g_MagicCircleVerts[];
 extern SVECTOR g_MagicOuterRing[];
 extern SVECTOR g_MagicInnerRing[];
+
+extern s32 g_MagicCaster;
+
+void MagicTransformPoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
+void MagicSpawnHandSparkles(s32 rightHand);
+void MagicDrawHitBurstA(void);
+void MagicDrawHitBurstB(void);
+void MagicTifaFlashOrb(void);
+void MagicTifaKickSparks(void);
+void MagicTifaDrawKickTrail(void);
 
 #endif
