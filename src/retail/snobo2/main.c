@@ -3,25 +3,18 @@
 #include <game.h>
 #include <akao.h>
 #include "../snobo/region.h"
-#include "../snobo/camera.h"
+#include "../snobo/run.h"
 #include "../snobo/run_time.h"
 #include "../snobo/tmd.h"
 #include "finish.h"
 #include "ghost.h"
 #include "records.h"
 
-#define SNOW_SCRATCH ((void*)0x1F800000)
-#define SNOW_BGM_BASE 0x801F8000
-
-#define SNOW_PAD_START 0x800
-#define SNOW_PAD_UP 0x1000
-#define SNOW_PAD_DOWN 0x4000
 #ifdef RETAIL_JP
 #define SNOW_PAD_CHOOSE 0x860
 #else
 #define SNOW_PAD_CHOOSE 0x820
 #endif
-#define SNOW_SEGMENT_GOAL 0x80
 #define SNOW_STATE_START 0x10
 #define SNOW_STATE_GOAL 0x1C
 #define SNOW_INTRO_FRAMES 256
@@ -55,7 +48,6 @@ enum {
 };
 
 extern RECT g_SnowScreens; // both frame buffers
-extern u16 g_SnowFrameCounter;
 extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
 extern s16 g_SnowPauseMenu;
@@ -66,18 +58,6 @@ extern u32 g_SnowBestTimes[];
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
 void SnowPullTrigger(s32 trigger);
-void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf);
-void SnowDrawFade(s32 level, u_long* ot);
-void SnowCalcCameraFixed(SnowCamWork* work);
-#ifdef RETAIL_JP
-#define SNOW_DRAW_COURSE(behind, count) SnowDrawCourse(g_SnowTimeTrial, behind, count)
-void SnowDrawCourse(s32 flat, s32 behind, s32 count);
-#else
-#define SNOW_DRAW_COURSE SnowDrawCourse
-void SnowDrawCourse(s32 behind, s32 count);
-#endif
-void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
 void SnowUpdateWindPitch(void);
 #ifdef RETAIL_JP
 void SnowDrawRunMenu(s16 choice);
@@ -85,7 +65,7 @@ void SnowDrawTrialMenu(s16 choice);
 void SnowDrawGhostMenu(s16 choice);
 #else
 #endif
-void SnowDrawBannerB(s32 frame);
+void SnowDrawFinishBanner(s32 frame);
 void SnowCalcScore(void);
 void SnowFinishRunTime(void);
 void SnowUpdateFinishWait(void);
@@ -469,7 +449,7 @@ void SnowStateGoal(void) {
         break;
     }
     if (g_SnowFinish.newRecord) {
-        SnowDrawBannerB(g_SnowFinish.bannerFrame++);
+        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
     }
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;

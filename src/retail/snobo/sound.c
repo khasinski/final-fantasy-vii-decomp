@@ -3,17 +3,6 @@
 #include <akao.h>
 #include "snow.h"
 
-#ifdef SNOW_SECOND_COURSE
-#define SNOW_BGM_BASE 0x801F8000
-#else
-#define SNOW_BGM_BASE 0x801FC000
-#endif
-#define SNOW_SEGMENT_QUIET 4 // the music fades away
-
-#ifdef SNOW_SECOND_COURSE
-#else
-#endif
-
 void SnowPlaySfx(s32 channel, s32 sound, s32 volume) {
     if (volume) {
         g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT2 - 1 + channel;

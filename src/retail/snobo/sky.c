@@ -29,7 +29,6 @@ typedef struct {
 #define SNOW_SKY_OT 0xFFF
 #define SNOW_LEFT -160
 #define SNOW_RIGHT 160
-#define SNOW_SEGMENT_FOG 2
 #define SNOW_CLOUD_SIZE 64
 #define SNOW_CLOUD_HEIGHT 96
 
