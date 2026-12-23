@@ -1,0 +1,101 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 angle;
+    s16 facing;
+    s16 distance;
+    s16 step;
+    s16 scale;
+    s16 growth;
+    s16 target;
+    s16 pad1A[3];
+} MagicGemEffect;
+
+extern MagicGemEffect g_BattleEffectSlots[];
+extern s32 g_MagicGem[];
+
+// Spins up in front of the target and goes through them.
+void MagicDrawGem(void) {
+    MagicGemEffect* effect = CURRENT_EFFECT;
+    SVECTOR rotation;
+    SVECTOR facing;
+    SVECTOR offset;
+    MATRIX matrix;
+    MATRIX turn;
+    VECTOR scale;
+
+    rotation.vx = 0;
+    rotation.vy = effect->facing;
+    rotation.vz = effect->angle;
+    RotMatrix(&rotation, &matrix);
+    facing.vx = 0;
+    facing.vy = effect->facing;
+    facing.vz = 0;
+    RotMatrix(&facing, &turn);
+    offset.vx = 0;
+    offset.vy = 0;
+    offset.vz = -effect->distance;
+    ApplyMatrix(&turn, &offset, (VECTOR*)matrix.t);
+    matrix.t[0] += effect->pos.vx;
+    matrix.t[1] += effect->pos.vy;
+    matrix.t[2] += effect->pos.vz;
+    scale.vx = scale.vy = scale.vz = effect->scale;
+    ScaleMatrix(&matrix, &scale);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    SCRATCH_MODEL->model = g_MagicGem;
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame >= 12) {
+        SCRATCH_MODEL->flags = 8;
+        SCRATCH_MODEL->color -= (effect->frame - 12) * 8;
+    }
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= 28) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        if (effect->frame == 20) {
+            BattleQueueTargetImpact(effect->target);
+        }
+        if (effect->frame < 8) {
+            effect->angle += 0x200;
+            effect->scale += effect->growth;
+        } else if (effect->frame >= 12) {
+            effect->distance -= effect->step;
+        }
+        effect->frame++;
+    }
+}
+
+void MagicSpawnGem(s32 target, s32 caster) {
+    MagicGemEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGem)];
+    s32 radius;
+
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    effect->angle = 0;
+    effect->facing = g_BattleModels[target].rootRot.vy;
+    radius = g_BattleModels[target].collisionRadius + 224;
+    if (radius > 1900) {
+        radius = 1900;
+    }
+    effect->distance = radius;
+    effect->step = radius / 16;
+    effect->scale = 0;
+    if (radius > 1266) {
+        radius = 1266;
+    }
+    effect->growth = (radius << 12) / 2000;
+    effect->target = target;
+}

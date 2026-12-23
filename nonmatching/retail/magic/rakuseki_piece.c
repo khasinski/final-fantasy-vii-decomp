@@ -1,0 +1,61 @@
+//! PSYQ=3.3 CC1=2.6.3
+// rakuseki 0x520: one register copy of the frame is missing.
+#include "rakuseki.h"
+
+#define PIECE_FRAMES 20
+
+extern VECTOR g_MagicPieceScale;
+extern ModelRenderDesc g_MagicPiece;
+extern s32* g_MagicPieceModels[4];
+extern SpriteRenderDesc g_MagicShadow;
+
+void MagicDrawPiece(void) {
+    MagicRockEffect* effect = CURRENT_EFFECT;
+    MATRIX matrix;
+    MATRIX unused;
+    SVECTOR rotation;
+    SVECTOR ground;
+    SVECTOR unused2;
+    s16 level = 8;
+    s32 height;
+    s32 depth;
+
+    if (effect->frame >= 12) {
+        level = PIECE_FRAMES - effect->frame;
+    }
+    rotation.vx = rotation.vy = 0;
+    rotation.vz = effect->angle;
+    SET_MODEL_TRANSFORM(g_MagicPieceScale);
+    g_MagicPiece.flags = level != 8 ? 8 : 0;
+    g_MagicPiece.color = level << 4;
+    g_MagicPiece.model = g_MagicPieceModels[effect->kind];
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPiece, g_cDb->ot, 12, g_MagicPrimBuffer);
+    height = 0x80 - (-effect->pos.vy >> 4);
+    if (height > 0) {
+        rotation.vx = 0x400;
+        rotation.vy = rotation.vz = 0;
+        ground.vx = effect->pos.vx;
+        ground.vz = effect->pos.vz;
+        ground.vy = 0;
+        depth = MagicSetView(&ground, &rotation, 0x2000)->t[2];
+        if (depth > 0) {
+            BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+            g_MagicShadow.color.r = g_MagicShadow.color.g = g_MagicShadow.color.b = (u32)(height * level) >> 3;
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShadow, g_cDb->ot, 12, g_MagicPrimBuffer);
+        }
+    }
+    if (!g_BattlePaused) {
+        effect->velocity.vy += 80;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        if (effect->pos.vy > -100) {
+            effect->pos.vy = -100;
+            effect->velocity.vy = -effect->velocity.vy;
+        }
+        effect->angle += effect->spin;
+        if (++effect->frame == PIECE_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}

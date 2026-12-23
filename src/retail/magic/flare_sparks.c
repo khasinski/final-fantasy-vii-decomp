@@ -1,0 +1,98 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "flare_spell.h"
+
+#ifndef FLARE_FADE_FRAME
+#define FLARE_FADE_FRAME 16
+#endif
+
+extern s16 g_MagicGlintFrames[];
+extern SpriteRenderDesc g_MagicFlareRing;
+extern SpriteRenderDesc g_MagicGlint;
+extern SpriteRenderDesc g_MagicSpark;
+
+void MagicDrawFlareRing(void) {
+    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SVECTOR rotation;
+    VECTOR scale;
+    MATRIX matrix;
+    u8 level;
+
+    rotation.vx = 0x400;
+    rotation.vy = 0;
+    rotation.vz = 0;
+    RotMatrix(&rotation, &matrix);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    scale.vx = scale.vy = scale.vz = effect->size;
+    ScaleMatrix(&matrix, &scale);
+    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    level = 128;
+    if (effect->frame >= FLARE_FADE_FRAME) {
+        level -= (effect->frame - FLARE_FADE_FRAME) * 16;
+    }
+    g_MagicFlareRing.color.r = g_MagicFlareRing.color.g = g_MagicFlareRing.color.b = level;
+    g_MagicFlareRing.frameIndex = 0;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlareRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= FLARE_FADE_FRAME + 8) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->size += effect->growth;
+        if (effect->size < 0) {
+            effect->size = 0x7000;
+        }
+        effect->frame++;
+    }
+}
+
+void MagicDrawFlareGlint(void) {
+    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+
+    BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
+    g_MagicGlint.frameIndex = g_MagicGlintFrames[effect->frame];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= 11) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
+}
+
+void MagicDrawFlareSpark(void) {
+    MagicFlareSpark* effect = (MagicFlareSpark*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 duration = 14;
+    s32 level;
+    s16 size;
+    s32 time;
+    SVECTOR unused;
+
+    if (effect->outward) {
+        size = effect->size;
+        g_MagicSpark.frameIndex = 7 - (effect->frame >> 1);
+        level = 128;
+        if (effect->frame >= 8) {
+            level = 128 - (effect->frame - 8) * 21;
+        }
+        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level;
+    } else {
+        duration = 7;
+        time = effect->frame;
+        size = 0x2000 - (time << 9);
+        g_MagicSpark.frameIndex = time;
+    }
+    BattleSetBillboardMatrix(&effect->pos, size, effect->roll);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= duration) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->frame++;
+    }
+}

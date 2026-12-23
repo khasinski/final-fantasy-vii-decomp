@@ -1,0 +1,209 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "mizufuki.h"
+
+extern VECTOR g_MagicFountainScale;
+extern ModelRenderDesc g_MagicFountain;
+extern s16 g_MagicFountainLevel;
+extern SpriteRenderDesc g_MagicJet;
+extern s16 g_MagicFlightFrames;
+extern s16 g_MagicTarget;
+extern u_long g_MagicTexture[];
+
+void MagicDrawFountain(void) {
+    SVECTOR angles;
+    MATRIX view;
+    MATRIX world;
+    MagicWaterEffect* child;
+    s16 angle;
+    s16 i;
+    MagicWaterEffect* effect = CURRENT_EFFECT;
+
+    angles.vx = angles.vz = 0;
+    angles.vy = effect->frame << 6;
+    RotMatrixYXZ(&angles, &world);
+    ScaleMatrix(&world, &g_MagicFountainScale);
+    world.t[0] = effect->pos.vx;
+    world.t[1] = effect->pos.vy + 400;
+    world.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &world, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicFountain.color = g_MagicFountainLevel << 3;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFountain, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (effect->frame < 37) {
+            for (i = 0; i < 2; i++) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStream)];
+                child->pos.vx = effect->pos.vx;
+                child->pos.vy = effect->pos.vy;
+                child->pos.vz = effect->pos.vz;
+                child->velocity.vx = (rsin(effect->frame * 0xC0 + i * 0x800) * 70) >> 12;
+                child->velocity.vz = (rcos(effect->frame * 0xC0 + i * 0x800) * 70) >> 12;
+                child->velocity.vy = -180;
+            }
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFoam)];
+            child->pos.vx = effect->pos.vx;
+            child->pos.vy = effect->pos.vy;
+            child->pos.vz = effect->pos.vz;
+            child->angle = rand() % 0x1000;
+            child->radius = 0;
+            child->type = rand() % 2;
+            for (i = 0; i < 2; i++) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
+                child->pos.vx = effect->pos.vx;
+                child->pos.vy = effect->pos.vy;
+                child->pos.vz = effect->pos.vz;
+                angle = rand() % 0x1000;
+                child->velocity.vx = (rsin(angle) * 120) >> 12;
+                child->velocity.vz = (rcos(angle) * 120) >> 12;
+                child->velocity.vy = -100 - rand() % 100;
+            }
+        }
+        if (effect->frame < 16) {
+            g_MagicFountainLevel++;
+        }
+        if (effect->frame >= 30) {
+            g_MagicFountainLevel--;
+        }
+        effect->frame++;
+        if (effect->frame == FOUNTAIN_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+// One sprite of the jet; the last one breaks on the target.
+void MagicDrawJet(void) {
+    SVECTOR angles;
+    SVECTOR velocity;
+    MATRIX rotation;
+    MagicWaterEffect* child;
+    s16 i;
+    MagicWaterEffect* effect = CURRENT_EFFECT;
+
+    BattleSetBillboardMatrix(&effect->pos, (s16)(effect->type * 200 + 0x1000), 0);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicJet, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->angle += 0x80;
+        if (effect->frame == g_MagicFlightFrames) {
+            if (effect->target == 0) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
+                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                child->pos.vx += rand() % 800 - 400;
+                child->pos.vy += rand() % 800 - 400;
+                child->pos.vz += rand() % 800 - 400;
+                child->type = 0;
+                for (i = 0; i < 10; i++) {
+                    child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpray)];
+                    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                    velocity.vx = 0;
+                    velocity.vy = 0;
+                    velocity.vz = rand() % 100 + 250;
+                    angles.vx = rand();
+                    angles.vy = rand();
+                    angles.vz = 0;
+                    RotMatrix(&angles, &rotation);
+                    ApplyMatrixSV(&rotation, &velocity, &child->velocity);
+                }
+            }
+            effect->startFrame = EFFECT_DONE;
+        }
+        effect->frame++;
+        if (effect->frame == DROP_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdateJet(void) {
+    MagicWaterEffect* effect = CURRENT_EFFECT;
+    MagicWaterEffect* child;
+    s16 angle;
+    s16 i;
+    VECTOR unused;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+    }
+    if (effect->frame < 5) {
+        for (i = 0; i < JET_DROPS; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawJet)];
+            child->pos.vx = effect->pos.vx;
+            child->pos.vy = effect->pos.vy;
+            child->pos.vz = effect->pos.vz;
+            child->pos.vx += effect->velocity.vx * (7 - i) / JET_DROPS;
+            child->pos.vy += effect->velocity.vy * (7 - i) / JET_DROPS;
+            child->pos.vz += effect->velocity.vz * (7 - i) / JET_DROPS;
+            child->velocity.vx = effect->velocity.vx;
+            child->velocity.vy = effect->velocity.vy;
+            child->velocity.vz = effect->velocity.vz;
+            child->type = (5 - effect->frame) * 8 - i;
+            child->angle = rand() % 0x1000;
+            child->unused = rand() % 2;
+            child->radius = child->type * 20 + rand() % 200;
+            child->target = i;
+        }
+    }
+    if (effect->frame == 55) {
+        BattleQueueTargetImpact(effect->target);
+    }
+    if (effect->frame >= 10 && effect->frame < 19) {
+        angle = effect->frame * 0x200 - 0x1800;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        child->pos.vx += (rcos(angle) * 600) >> 12;
+        child->pos.vy += (rsin(angle) * 600) >> 12;
+        child->type = 1;
+    }
+    if (effect->frame == 15) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFountain)];
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        child->pos.vy = 0;
+        BattlePlaySoundAtActor(0x1BE, effect->target, 0);
+    }
+    effect->frame++;
+    if (effect->frame == JET_FRAMES) {
+        BattleFixedPointRampUpdateInit(0, 10);
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicLaunch(s32 target, s32 caster) {
+    VECTOR direction;
+    VECTOR distance;
+    SVECTOR pos;
+    MagicWaterEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateJet)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
+    distance.vx = pos.vx - effect->pos.vx;
+    distance.vy = pos.vy - effect->pos.vy;
+    distance.vz = pos.vz - effect->pos.vz;
+    VectorNormal(&distance, &direction);
+    effect->velocity.vx = (direction.vx * 1000) >> 12;
+    effect->velocity.vy = (direction.vy * 1000) >> 12;
+    effect->velocity.vz = (direction.vz * 1000) >> 12;
+    if (effect->velocity.vz != 0) {
+        g_MagicFlightFrames = distance.vz / effect->velocity.vz;
+    } else {
+        g_MagicFlightFrames = 1;
+    }
+    effect->target = g_MagicTarget = target;
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicLaunch);
+    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    BattleFixedPointRampUpdateInit(0xC00, 10);
+}

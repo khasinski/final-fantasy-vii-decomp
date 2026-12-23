@@ -1,0 +1,159 @@
+//! PSYQ=3.3 CC1=2.6.3
+
+#include "weapon_model.h"
+
+// Braver.
+
+#define TRAIL_LENGTH 16
+#define TRAIL_LIFETIME 20
+
+typedef struct {
+    s16 startFrame;
+    s16 frame; // the sprites count in 1/256 frames
+    s16 target;
+    s16 caster;
+    SVECTOR pos;
+    s16 depthBias;
+    s16 pad12[7];
+} MagicBraverEffect;
+
+// The two ends of the blade on one frame.
+typedef struct {
+    SVECTOR hilt;
+    SVECTOR tip;
+} MagicBladeEdge;
+
+extern MagicBraverEffect g_BattleEffectSlots[];
+extern s32 g_MagicTrailIndex;
+extern MagicBladeEdge g_MagicTrail[TRAIL_LENGTH];
+extern SVECTOR g_MagicTipOffset;
+extern SVECTOR g_MagicFlashOffset;
+extern MATRIX g_MagicFlashMatrix;
+extern SpriteRenderDesc g_MagicFlash;
+extern s32 g_MagicFlashFrames; // the count at the head of the sprite's data
+extern SpriteRenderDesc g_MagicHit;
+extern s32 g_MagicHitFrames;
+
+// A flash on the raised blade.
+void MagicDrawFlash(void) {
+    s32 flag;
+    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 frame = effect->frame >> 8;
+
+    g_MagicFlash.frameIndex = frame;
+    if ((u16)frame >= g_MagicFlashFrames) {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    SetRotMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m);
+    SetTransMatrix(&g_BattleWeaponModels[effect->caster].bones[0].m);
+    RotTrans(&g_MagicFlashOffset, (VECTOR*)g_MagicFlashMatrix.t, &flag);
+    SetRotMatrix(&g_MagicFlashMatrix);
+    SetTransMatrix(&g_MagicFlashMatrix);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->frame += 0x100;
+    }
+}
+
+// The trail of the blade: a quad between this frame's edge and the last one's.
+void MagicDrawTrail(void) {
+    MATRIX matrix;
+    VECTOR tip;
+    s32 flag;
+    s32 p;
+    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    POLY_FT4* prim;
+    s32 cur;
+    s32 prev;
+    s32 otz;
+
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m, &matrix);
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    g_MagicTrail[g_MagicTrailIndex].hilt.vx = matrix.t[0];
+    g_MagicTrail[g_MagicTrailIndex].hilt.vy = matrix.t[1];
+    g_MagicTrail[g_MagicTrailIndex].hilt.vz = matrix.t[2];
+    RotTrans(&g_MagicTipOffset, &tip, &flag);
+    g_MagicTrail[g_MagicTrailIndex].tip.vx = tip.vx;
+    g_MagicTrail[g_MagicTrailIndex].tip.vy = tip.vy;
+    g_MagicTrail[g_MagicTrailIndex].tip.vz = tip.vz;
+    if (effect->frame < TRAIL_LIFETIME) {
+        if (effect->frame > 0) {
+            cur = g_MagicTrailIndex & (TRAIL_LENGTH - 1);
+            prev = (g_MagicTrailIndex - 1) & (TRAIL_LENGTH - 1);
+            prim = g_MagicPrimBuffer;
+            SetRotMatrix(&g_BattleWorldView.m);
+            SetTransMatrix(&g_BattleWorldView.m);
+            otz = RotAverage4(&g_MagicTrail[cur].hilt, &g_MagicTrail[cur].tip, &g_MagicTrail[prev].hilt,
+                              &g_MagicTrail[prev].tip, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
+                              (long*)&prim->x3, (long*)&p, (long*)&flag);
+            if (!(flag & 0x60000)) {
+                prim->tag = 0x09000000;
+                *(u16*)&prim->u0 = 0x5080; // (128, 80)
+                *(u16*)&prim->u1 = 0x50C0;
+                *(u16*)&prim->u2 = 0x0080;
+                *(u16*)&prim->u3 = 0x00C0;
+                prim->clut = 0x7888;
+                *(u32*)&prim->r0 = 0x2E808080; // POLY_FT4, semi-transparent
+                prim->tpage = 0x2D;
+                AddPrim(&g_cDb->ot[otz >> 2], prim);
+                g_MagicPrimBuffer = prim + 1;
+            }
+        }
+    } else {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        g_MagicTrailIndex = (g_MagicTrailIndex + 1) & (TRAIL_LENGTH - 1);
+        effect->frame++;
+    }
+}
+
+void MagicDrawHit(void) {
+    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    s32 frame = effect->frame >> 8;
+
+    if (frame < g_MagicHitFrames) {
+        g_MagicHit.frameIndex = frame;
+    } else {
+        effect->startFrame = EFFECT_DONE;
+        return;
+    }
+    BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depthBias);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        effect->frame += 0x100;
+    }
+}
+
+void MagicUpdatePair(void) {
+    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* child;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 10) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
+            child->caster = effect->caster;
+        }
+        if (effect->frame == 17) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTrail)];
+            child->caster = effect->caster;
+        }
+        if (effect->frame == 26) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            child->depthBias = -g_BattleModels[effect->target].collisionRadius;
+            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x1B);
+            BattleQueueTargetImpact(effect->target);
+            BattleFixedPointRampInit(1);
+        }
+        if (effect->frame == 27) {
+            BattleFixedPointRampReconfigure(1);
+        }
+        if (effect->frame == 27) {
+            effect->startFrame = EFFECT_DONE;
+        }
+        effect->frame++;
+    }
+}

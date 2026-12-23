@@ -1,0 +1,45 @@
+#ifndef MAGIC_AEROGA_H
+#define MAGIC_AEROGA_H
+
+#include "effect.h"
+
+#define STRIP_COUNT 200
+#define STRIP_COLORS 7
+#define STRIP_LIFETIME 16
+#define SPIRAL_COUNT 8
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR target;
+    s16 angle;
+    s16 radius;
+    s16 growth;
+    s16 pad1A;
+    s16 targetIndex;
+    s16 pad1E;
+} MagicWindEffect;
+
+// One piece of a spiral: a ribbon between two points.
+typedef struct {
+    s16 active;
+    s16 frame;
+    SVECTOR from;
+    SVECTOR to;
+} MagicStrip;
+
+typedef struct {
+    s16 r;
+    s16 g;
+    s16 b;
+} MagicStripColor;
+
+extern MagicWindEffect g_BattleEffectSlots[];
+
+void MagicDrawStrips(void);
+void MagicUpdateSpiral(void);
+void MagicUpdateWind(void);
+
+#endif

@@ -1,0 +1,120 @@
+#ifndef RETAIL_MAGIC_MATRA_H
+#define RETAIL_MAGIC_MATRA_H
+
+#include "effect.h"
+#include <psxsdk/inline_c.h>
+
+// Matra Magic: a swarm of missiles that leave one after another, spread out and home in.
+#define MISSILE_COUNT 28
+#define MISSILE_TRAIL 6
+#define MISSILES_PER_TARGET 8
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos; // of a missile: its index, then whether it is heard
+    s16 size;
+    s16 pad0E[3];
+    s16 next; // missile to launch
+    s16 pad16[5];
+} MagicMatraEffect;
+
+typedef enum {
+    MISSILE_FREE = -1,
+    MISSILE_LAUNCH,
+    MISSILE_RISE,
+    MISSILE_AIM,
+    MISSILE_HOME,
+    MISSILE_HIT,
+    MISSILE_FADE,
+    MISSILE_END,
+    MISSILE_PAUSED = 99
+} MagicMissileState;
+
+typedef struct {
+    s32 state;
+    s32 speed;
+    s32 swing;
+    s32 acceleration;
+    s32 swingGrowth;
+    s32 distance;
+    s32 unk18;
+    s32 pad1C[2];
+    SVECTOR pos;
+    SVECTOR goal; // pad holds the radius of the target
+    SVECTOR hit;
+    VECTOR direction; // pad holds the phase of the swing
+    VECTOR side;      // pad holds the speed of the phase
+    VECTOR aim;       // pad holds how fast that slows down
+    s32 reach;
+    s32 write;
+    s32 read;
+    SVECTOR trail[MISSILE_TRAIL]; // pad marks the points in use
+    SVECTOR padA8[6];
+} MagicMissile;
+
+typedef struct {
+    s32 target;
+    SVECTOR pos; // pad holds the radius
+    s32 launched;
+    s32 pad10;
+} MagicMatraTarget;
+
+// Work area in the scratchpad: a four-sided tube drawn piece by piece.
+typedef struct {
+    s32 unk0;
+    s32 p;
+    s32 otz;
+    s32 flag;
+    SVECTOR corners[4];
+    SVECTOR from;
+    SVECTOR to;
+    s32 screen[4];
+    s32 lastScreen[4];
+    s32 lastOtz;
+    s32 base;
+    s32 color;
+    s32 lastColor;
+    s32 pad70[4];
+    MATRIX matrix;
+    MATRIX view;
+    VECTOR direction;
+    s32 padD0[3];
+    s32 length;
+    VECTOR axis;
+} MagicTubeWork;
+
+#define MATRA_MODEL ((ModelRenderDesc*)0x1F800000)
+
+extern MagicMatraEffect g_BattleEffectSlots[];
+extern s32 g_MagicMissileModel[];
+extern VECTOR g_MagicForward;
+extern VECTOR g_MagicCasterForward;
+extern SpriteRenderDesc g_MagicBlast;
+extern s32 g_MagicTargetCount;
+extern s32 g_MagicCaster;
+extern s32 g_MagicEndFrame;
+extern SVECTOR g_MagicOrigin;
+extern s16 g_MagicOriginSize;
+extern s16 g_MagicMissileSize;
+extern s16 g_MagicUnusedB4;
+extern s16 g_MagicUnusedB8;
+extern MagicMissile g_MagicMissiles[MISSILE_COUNT];
+extern MagicMatraTarget g_MagicMatraTargets[6];
+extern s32 g_MagicOrder[6];
+extern s32 g_MagicOrderIndex;
+extern s32 g_MagicPhase;
+extern s16* g_MagicPageTask;
+extern u_long g_MagicTexture[];
+
+s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
+void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
+void MagicSelectPage(void);
+void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance);
+void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse);
+void MagicDrawMissile(MagicTubeWork* work);
+
+void MagicDrawBlast(void);
+void MagicUpdateMissile(void);
+
+#endif

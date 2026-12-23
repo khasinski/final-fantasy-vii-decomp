@@ -1,0 +1,265 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "effect.h"
+
+// A blizzard: snow streams over the screen, a white cone blows at the target and clouds of
+// snow roll past it.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity; // of the blizzard: where the target is
+    s16 pad14[2];
+    s16 length;
+    s16 pad1A;
+    s16 target;
+    s16 pad1E;
+} MagicSnowEffect;
+
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 pad4[2];
+} MagicFlake;
+
+#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define FLAKE_COUNT 400
+#define SCREEN_WIDTH 320
+#define SCREEN_HEIGHT 160
+#define FOG_FRAMES 45
+#define SNOW_FRAMES 50
+#define CONE_FRAMES 30
+#define CLOUD_FRAMES 20
+#define BLIZZARD_FRAMES 65
+
+extern MagicSnowEffect g_BattleEffectSlots[];
+extern MagicSnowEffect g_BattleDetachedSlots[];
+extern void* g_BattlePrim;
+extern u8 g_BattleStageHideFlags;
+extern MATRIX g_MagicUnitMatrix;
+extern SpriteRenderDesc g_MagicFog;
+extern s16 g_MagicFogLevel;
+extern s16 g_MagicSnowLevel;
+extern VECTOR g_MagicConeScale;
+extern ModelRenderDesc g_MagicCone;
+extern SVECTOR g_MagicConeAngles;
+extern ModelRenderDesc g_MagicCloud;
+extern s16 g_MagicWindAngle;
+extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
+extern u_long g_MagicTexture[];
+extern MATRIX g_MagicWindMatrix;
+
+void MagicDrawBattleImpact(void);
+void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
+
+void MagicDrawFog(void) {
+    MagicSnowEffect* effect = CURRENT_EFFECT;
+    VECTOR scale;
+    MATRIX matrix = g_MagicUnitMatrix;
+
+    scale.vx = scale.vy = scale.vz = 0xC00;
+    ScaleMatrix(&matrix, &scale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    SetRotMatrix(&matrix);
+    SetTransMatrix(&matrix);
+    g_MagicFog.color.r = g_MagicFog.color.g = g_MagicFog.color.b = g_MagicFogLevel * 16;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, (u_long*)g_cDb->otStage, 1, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->pos.vx += 4;
+        effect->pos.vy += 4;
+        if (effect->frame < 8) {
+            g_MagicFogLevel++;
+        }
+        if (effect->frame >= 38) {
+            g_MagicFogLevel--;
+        }
+        if (++effect->frame == FOG_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicAddFlakes(s16 level) {
+    TILE_1* tile;
+    s32 depth = 16;
+    s32 grey = level;
+    s16 i;
+
+    for (i = 0; i < FLAKE_COUNT; i++) {
+        tile = g_BattlePrim;
+        tile->code = 0x6A;
+        *(s32*)tile = 0x02000000;
+        tile->x0 = g_MagicFlakes[i].x;
+        tile->y0 = g_MagicFlakes[i].y;
+        tile->r0 = grey * 16;
+        tile->g0 = grey * 16;
+        tile->b0 = grey * 16;
+        addPrim(&g_cDb->ot[depth], tile);
+        g_BattlePrim = tile + 1;
+    }
+}
+
+void MagicDrawSnow(void) {
+    MagicSnowEffect* effect = CURRENT_EFFECT;
+    s16 speed;
+    s16 i;
+
+    MagicAddFlakes(g_MagicSnowLevel);
+    if (!g_BattlePaused) {
+        for (i = 0; i < FLAKE_COUNT; i++) {
+            speed = (s16)(i % 2) * 2 + 2;
+            g_MagicFlakes[i].x = (g_MagicFlakes[i].x + speed) % SCREEN_WIDTH;
+            g_MagicFlakes[i].y = (g_MagicFlakes[i].y + speed) % SCREEN_HEIGHT;
+        }
+        if (effect->frame < 8) {
+            g_MagicSnowLevel++;
+        }
+        if (effect->frame >= 43) {
+            g_MagicSnowLevel--;
+        }
+        if (++effect->frame == SNOW_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawCone(void) {
+    MagicSnowEffect* effect = CURRENT_EFFECT;
+    MATRIX matrix;
+    MATRIX view;
+
+    g_MagicConeAngles.vy = effect->frame * 128;
+    RotMatrix(&g_MagicConeAngles, &matrix);
+    MulMatrix0(&g_MagicWindMatrix, &matrix, &matrix);
+    g_MagicConeScale.vy = effect->length;
+    g_MagicConeScale.vx = g_MagicConeScale.vz = 24000 - effect->frame * 800;
+    ScaleMatrix(&matrix, &g_MagicConeScale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicCone.color = effect->frame * 6;
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        if (++effect->frame == CONE_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawCloud(void) {
+    MagicSnowEffect* effect = CURRENT_EFFECT;
+    MATRIX view;
+    VECTOR scale;
+    MATRIX matrix = g_MagicUnitMatrix;
+    s16 level;
+
+    if (effect->frame >= 12) {
+        level = CLOUD_FRAMES - effect->frame;
+    } else {
+        level = 8;
+    }
+    scale.vx = scale.vy = scale.vz = effect->frame * 480;
+    ScaleMatrix(&matrix, &scale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    SetFarColor(0, 0, 0);
+    g_MagicCloud.color = 0x1000 - level * 0x200;
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCloud, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->pos.vy += 40;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vz += effect->velocity.vz;
+        if (++effect->frame == CLOUD_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdateBlizzard(void) {
+    MagicSnowEffect* effect = CURRENT_EFFECT;
+    MagicSnowEffect* child;
+    SVECTOR direction;
+    s16 length;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == 0) {
+        BattleEffectRegister(MagicDrawSnow);
+        g_MagicWindAngle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCone)];
+        child->pos.vx = effect->pos.vx;
+        child->pos.vy = effect->pos.vy;
+        child->pos.vz = effect->pos.vz;
+        direction.vx = effect->velocity.vx - effect->pos.vx;
+        direction.vy = effect->velocity.vy - effect->pos.vy;
+        direction.vz = effect->velocity.vz - effect->pos.vz;
+        BattleMatrixFromDirection(&direction, &g_MagicWindMatrix);
+        length = SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
+        child->length = length * 0x1500 / 2800;
+    }
+    if (effect->frame == 8) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFog)];
+        child->pos.vx = -100;
+        child->pos.vy = -100;
+        child->pos.vz = 2000;
+        BattlePlaySoundAtActor(0xB0, -1, 0x40);
+        g_BattleStageHideFlags |= 7;
+    }
+    if (effect->frame >= 15 && effect->frame < 30 && (s16)(effect->frame % 5) == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        child->velocity.vx = (u32)(rsin(g_MagicWindAngle + 0x800) * 15) >> 10;
+        child->velocity.vz = (u32)(rcos(g_MagicWindAngle + 0x800) * 15) >> 10;
+        child->pos.vx = effect->velocity.vx - child->velocity.vx * 10;
+        child->pos.vy = effect->velocity.vy + 400;
+        child->pos.vz = effect->velocity.vz - child->velocity.vz * 10;
+    }
+    if (effect->frame == 45) {
+        BattleQueueTargetImpact(effect->target);
+        BattlePlaySoundAtActor(0x95, effect->target, 0x40);
+    }
+    if (effect->frame >= 42 && effect->frame < 49) {
+        for (i = 0; i < 2; i++) {
+            child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            child->pos.vx += rand() % 1000 - 500;
+            child->pos.vy += rand() % 1000 - 500;
+            child->pos.vz += rand() % 1000 - 500;
+        }
+    }
+    if (++effect->frame == BLIZZARD_FRAMES) {
+        g_BattleStageHideFlags &= ~7;
+        BattleFixedPointRampUpdateInit(0, 10);
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicSpawnBlizzard(s32 target, s32 caster) {
+    MagicSnowEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlizzard)];
+    s16 i;
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+    for (i = 0; i < FLAKE_COUNT; i++) {
+        g_MagicFlakes[i].x = rand() % SCREEN_WIDTH;
+        g_MagicFlakes[i].y = rand() % SCREEN_HEIGHT;
+    }
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
+    MagicAnimationRegister(targets, caster, 4, MagicSpawnBlizzard);
+    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    BattleFixedPointRampUpdateInit(0x1000, 5);
+}
