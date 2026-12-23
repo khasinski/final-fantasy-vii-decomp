@@ -4,8 +4,12 @@
 #include "gte.h"
 
 #ifdef RETAIL_JP
+#define MINE_DAMAGE 0x1000
+
 void SubDirection(SVECTOR* rot, SVECTOR* dir);
-s32 SubProbe(s32 dx, s32 dy, s32 dz);
+s32 SubProbe(s32 x, s32 y, s32 z);
+#else
+#define MINE_DAMAGE 0x800
 #endif
 
 // Moves the submarine, keeps it between the surface and the floor, finds the place of the floor it
@@ -14,10 +18,12 @@ void SubMovePlayer(void) {
     s32 x, y, z;
     s32 floor;
     s32 minDepth;
+    SVECTOR* rot = &g_SubPlayer.rot;
+    SubPlayer* player = &g_SubPlayer;
 
-    SubRotPlayer(&g_SubPlayer.rot, (MATRIX*)&g_SubPlayer.right);
+    SubRotPlayer(rot, (MATRIX*)&player->right);
 #ifdef RETAIL_JP
-    SubDirection(&g_SubPlayer.moveRot, &g_SubPlayer.moveDir);
+    SubDirection(&player->moveRot, &player->moveDir);
 #else
     {
         u32 entry;
@@ -33,9 +39,9 @@ void SubMovePlayer(void) {
         g_SubPlayer.moveDir.vz = cosine * ((s32)entry >> 16) >> 12;
     }
 #endif
-    x = g_SubPlayer.dir.vx;
-    y = g_SubPlayer.dir.vy;
-    z = g_SubPlayer.dir.vz;
+    x = player->dir.vx;
+    y = player->dir.vy;
+    z = player->dir.vz;
     x = (x * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vx;
     y = (y * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vy;
     z = (z * g_SubPlayer.speed >> 12) + g_SubPlayer.pos.vz;
@@ -140,7 +146,7 @@ void SubMovePlayer(void) {
             if (!(cell->flags & SUB_CELL_EXPLODING)) {
                 if ((u32)((g_SubPlayer.pos.vy >> 12) - cell->mineY + 63) < 63) {
                     cell->flags |= SUB_CELL_EXPLODING | 0x80;
-                    g_SubPlayer.hp = g_SubPlayer.hp - 0x800;
+                    g_SubPlayer.hp = g_SubPlayer.hp - MINE_DAMAGE;
                     g_SubShake.size = g_SubShake.size + g_SubShake.startSize * 6;
                     g_AkaoCmd.opcode = 0x2B;
                     g_AkaoCmd.params[0] = 0x40;
