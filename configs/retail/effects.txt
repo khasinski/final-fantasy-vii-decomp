@@ -76,7 +76,7 @@ fubuki dispatch flip impact_battle_1000
 fullcare dispatch follow
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view
 gaishu dispatch_data flip
-garyu dispatch_pair_data
+garyu dispatch_pair_data garyu_tornado garyu garyu_start
 gas debris_mixed dispatch explosion fireball fireball_attach fireball_flight flip launch targets view
 gattai gattai
 geki1 debris_short dispatch flip impact_exact path_root quake quake_crack quake_start sequence_geki
