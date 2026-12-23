@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
-void MagicDrawKujataBolt(void) {
+void MagicDrawBolt(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
     s32 t;
@@ -41,7 +39,7 @@ void MagicDrawKujataBolt(void) {
     }
 }
 
-void MagicSpawnKujataBolts(void) {
+void MagicSpawnBolts(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     KujataEffect* child;
     s32 i;
@@ -49,7 +47,7 @@ void MagicSpawnKujataBolts(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 1; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawKujataBolt)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
             angle = rand() & 0xFFF;
             child->pos.vx = (rsin(angle) * 4380) >> 12;
             child->pos.vz = (rcos(angle) * 4380) >> 12;

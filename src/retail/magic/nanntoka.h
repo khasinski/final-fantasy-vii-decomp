@@ -33,6 +33,70 @@ typedef struct {
     CVECTOR color;
 } MagicStar;
 
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 padC[8];
+    s16 step;
+    s16 pad1E;
+} MagicSceneEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 padC[4];
+    s16 angle;
+    s16 turn;
+    s16 pad18[2];
+    s16 scale;
+    s16 pad1E;
+} MagicPlanetEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 pitch;
+    s16 pitchTurn;
+    s16 yaw;
+    s16 yawTurn;
+    s16 scale;
+    s16 model;
+} MagicRockEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 roll;
+    s16 rollTurn;
+    s16 yaw;
+    s16 yawTurn;
+    s16 scale;
+    s16 pad16[5];
+} MagicCloudEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    s16 pad4[8];
+    s16 scale;
+    s16 growth;
+    s16 pad18[4];
+} MagicStarEffect;
+
+// The slot of an effect, by what it does.
+typedef union {
+    MagicSceneEffect scene;
+    MagicPlanetEffect planet;
+    MagicRockEffect rock;
+    MagicCloudEffect cloud;
+    MagicStarEffect star;
+} MagicPart;
+
 // The renderer's variables, in the scratchpad.
 typedef struct {
     s32 pad0[3];
@@ -44,6 +108,9 @@ typedef struct {
     VECTOR distance;
 } MagicSceneWork;
 
+extern MagicPart g_BattleEffectSlots[];
+extern s32 g_MagicHitTargets;
+extern s32 g_MagicCloudsLeft;
 extern MagicPiece g_MagicPieces[PIECE_ROWS][PIECE_COLUMNS];
 extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
 extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];

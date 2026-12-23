@@ -1,19 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "pink.h"
 
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
-extern MagicDrop g_MagicDrops[DROP_COUNT];
-extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicFlashLevel;
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
-extern void* g_BattlePrim;
-
-void MagicDrawDrop(void);
-void MagicDrawRing(void);
-void MagicUpdateSparks(void);
-void MagicDrawBeam(void);
 
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;

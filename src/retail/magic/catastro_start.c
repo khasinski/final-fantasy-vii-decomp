@@ -25,12 +25,8 @@ extern MagicTargetEntry g_MagicTargetOrder[TARGETS];
 extern u8 g_BattleTargetSlots[TARGETS];
 extern u8 g_MagicPages[2][PAGE_SIZE];
 extern u_long g_MagicTexture[];
-extern s32 g_MagicHitTargets;
 extern SVECTOR g_MagicSceneAngles;
 extern MATRIX g_MagicScene;
-extern s32 g_MagicMoveTime;
-extern s32 g_MagicTurnTime;
-extern s32 g_MagicStayTime;
 extern s16 g_MagicCameraScript[];
 extern u8 g_BattleMenuLocked;
 extern u8 g_BattleStageHideFlags;
@@ -112,7 +108,7 @@ void MagicUpdateSequence(void) {
 }
 
 // The effect flips the pages itself: its frame is the page in use.
-void MagicSwapPages(void) {
+void MagicFlipPage(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
@@ -145,7 +141,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 time;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicSwapPages);
+    BattleEffectRegister(MagicFlipPage);
     g_MagicHitTargets = targets;
     g_MagicCaster = caster;
     BattleEntityGetCenter(targets, &g_MagicBeamTarget);

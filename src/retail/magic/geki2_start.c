@@ -1,16 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
 
-extern MagicQuakeEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
-extern SpriteRenderDesc g_MagicStone;
 extern VECTOR g_MagicShockScale;
 extern SVECTOR g_MagicShockRotation;
 extern ModelRenderDesc g_MagicShock;
 extern s16 g_MagicRingScales[8];
 extern s16 g_MagicRingHeights[8];
-extern s16 g_MagicTargets;
-extern void* g_BattlePrim;
 
 // Stays on when the attack is over: it has a slot of the other list.
 void MagicDrawStone(void) {

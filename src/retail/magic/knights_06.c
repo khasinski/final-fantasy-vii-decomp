@@ -14,7 +14,6 @@ void MagicSpawnSlashRing6(s32 actor) {
     MagicSpawnSlashRing(&g_MagicRingDesc6B, &pos);
 }
 
-// The result is never set, but the type is visible in the code.
 s32 MagicUpdateKnight6(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;
@@ -44,14 +43,14 @@ s32 MagicUpdateKnight6(void) {
                 knight->fade = 0;
             }
         } else if ((frame -= 27) < 14) {
-            ease = MagicEaseZero((frame << 12) / 14, -0x1FF);
+            ease = MagicEaseCamera((frame << 12) / 14, -0x1FF);
             knight->scale = LERP(0x1000, 0x10, ease);
             knight->fade = ease;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        ease = MagicEaseZero((effect->frame << 12) / 48, 0x1C0);
+        ease = MagicEaseCamera((effect->frame << 12) / 48, 0x1C0);
         g_MagicKnight6Work->v.vx = 0x100;
         g_MagicKnight6Work->v.vy = 0x100;
         g_MagicKnight6Work->v.vz = 0;

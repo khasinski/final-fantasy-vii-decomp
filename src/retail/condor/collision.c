@@ -53,8 +53,8 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
     }
     i = 1;
     switch (open) {
-    case CONDOR_LEFT:
-    case CONDOR_RIGHT:
+    case CONDOR_UP:
+    case CONDOR_DOWN:
         if (unit->vel.vy < 0) {
             unit->pos.vy--;
             unit->view.vy--;
@@ -64,8 +64,8 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
             unit->view.vy++;
         }
         break;
-    case CONDOR_UP:
-    case CONDOR_DOWN:
+    case CONDOR_LEFT:
+    case CONDOR_RIGHT:
         if (unit->vel.vx < 0) {
             unit->pos.vx--;
             unit->view.vx--;

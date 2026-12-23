@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 #define GLOW_FRAMES 40
 
@@ -14,7 +12,6 @@ typedef struct {
 } MagicGlowEffect;
 
 extern MagicGlowEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 extern SpriteRenderDesc g_MagicGlow;
 
 // A flickering ball of light that swells and shrinks over half a sine.

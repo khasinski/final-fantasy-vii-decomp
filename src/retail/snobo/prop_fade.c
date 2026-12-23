@@ -4,8 +4,8 @@
 void SnowPropFadeOut(SnowProp* prop) {
     if (prop->timer) {
         prop->timer--;
-        if (prop->hitFlags & 2) {
-            SnowPlaySfx(2, 0xF0, 0);
+        if (prop->hitFlags & SNOW_HIT_FAST) {
+            SnowPlaySfx(2, SNOW_SFX_PROP_HIT, 0);
             prop->hitFlags = 0;
             prop->init.hitRadius = 0;
         }

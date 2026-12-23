@@ -34,6 +34,45 @@ typedef struct {
 
 #define ICE_WORK ((MagicIceWork*)0x1F800000)
 
+// A face that comes loose, turns and falls.
+typedef struct {
+    SVECTOR center; // pad: the frame it comes loose in
+    s16 angles[3];
+    s16 age;
+    s16 spinX;
+    s16 height;
+    s16 spinZ;
+    s16 gravity;
+} MagicFallingShard;
+
+// A face that flies off along its normal.
+typedef struct {
+    s16 offset[3];
+    s16 pad6;
+    s16 velocity[3];
+    s16 padE;
+    s16 drag[3];
+    s16 pad16;
+} MagicBurstShard;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 angles[2];
+    s16 scale;
+    s16 pad12;
+    s16 length;
+    s16 speed;
+    s16 burst; // or a duration
+    s16 step;
+    s16 pad1C[2];
+} MagicIceEffect;
+
+extern s32 g_MagicIce[];
+extern s32 g_MagicTargets;
+extern SVECTOR g_MagicCenter;
+
 void MagicInitFalling(MagicIceWork* work);
 void MagicInitBurst(MagicIceWork* work);
 void* MagicAddFalling(MagicIceWork* work, s32 frame);

@@ -17,8 +17,6 @@ typedef struct {
     s16 caster;
 } MagicJammerEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicJammerEffect g_BattleEffectSlots[];
 
 #define CHIP_KINDS 7

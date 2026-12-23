@@ -8,7 +8,7 @@ extern u_long g_MagicTexture[];
 
 void MagicAttachTarget(s32 target, s32 caster);
 
-void MagicSelectPage(void) {
+void MagicFlipPage(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPrims[effect->frame];
@@ -23,7 +23,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     s32 i;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicSelectPage);
+    BattleEffectRegister(MagicFlipPage);
     for (i = 0; i < STREAK_COUNT; i++) {
         g_MagicStreaks[i].startFrame = EFFECT_DONE;
     }

@@ -393,6 +393,11 @@ static void GiveSharedExp(s32 mask) {
             hp = c->hp_base;
             mp = c->mp_base;
             GivePartyMemberExp(c, g_BattleRewards.exp / 2, -1);
+#ifdef BATTLE_INTERNATIONAL
+            if (c->curHP == 0) {
+                continue; // the dead stay dead
+            }
+#endif
             if (hp < c->hp_base) {
                 c->curHP += c->hp_base - hp;
             }

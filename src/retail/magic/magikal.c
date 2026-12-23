@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -27,7 +25,6 @@ typedef struct {
 } MagicBreathEffect;
 
 extern MagicStarEffect g_BattleEffectSlots[];
-extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleStageFade;
 extern SpriteRenderDesc g_MagicStar;
 extern s32 g_MagicTargets;

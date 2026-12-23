@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gaisei.h"
 
-extern s16 g_MagicGroundModel[];
-extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
-extern s16 g_MagicNearestVertices[ACTOR_COUNT];
-
 // Finds the vertex of the ground under each actor.
 void MagicFindVertices(void) {
     VECTOR actor;

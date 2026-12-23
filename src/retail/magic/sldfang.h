@@ -5,8 +5,6 @@
 
 #define SPARKS 222
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -29,5 +27,8 @@ extern MagicFangEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARKS];
 extern s32 g_MagicNextSpark;
 extern s32 g_MagicTarget;
+
+void MagicDrawDust(void);
+void MagicDrawSparks(void);
 
 #endif

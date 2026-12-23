@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-
 #include "matra.h"
-
-#define gte_SetFarColor(r, g, b)                                                                                       \
-    __asm__ volatile("sll $12,%0,4;"                                                                                   \
-                     "sll $13,%1,4;"                                                                                   \
-                     "sll $14,%2,4;"                                                                                   \
-                     "ctc2 $12,$21;"                                                                                   \
-                     "ctc2 $13,$22;"                                                                                   \
-                     "ctc2 $14,$23" : : "r"(r), "r"(g), "r"(b) : "$12", "$13", "$14")
+#include "gte_far_color.h"
 
 // Adds the four sides between the last two rings of corners.
 void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {

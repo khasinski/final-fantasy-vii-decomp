@@ -2,8 +2,6 @@
 #include "kujata.h"
 #include "model_prims_scatter.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 #define SHARD_BURST_LENGTH 2000
 // too large for VectorNormal
 #define IS_LARGE(x) ((u32)((x) + 0x4000) > 0x8000)

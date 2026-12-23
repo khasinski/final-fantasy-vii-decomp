@@ -17,8 +17,6 @@ typedef struct {
     s16 caster;
 } MagicMissileEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicMissileEffect g_BattleEffectSlots[];
 
 void MagicUpdateAttack(void);

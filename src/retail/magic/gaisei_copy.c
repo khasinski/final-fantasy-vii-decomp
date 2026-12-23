@@ -1,17 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gaisei.h"
 
-extern VECTOR g_MagicPagePos;
 extern ModelRenderDesc g_MagicStageModel;
 extern SVECTOR g_MagicStageAngles;
 extern VECTOR g_MagicStageScale;
-extern DR_MODE g_MagicStageMode;
+extern POLY_FT4 g_MagicStageCover;
 extern TILE g_MagicStageTile;
 extern DR_ENV g_MagicStageEnv;
 extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
 extern u16 g_MagicOffset[2];
-extern void* g_BattlePrim;
 extern s32* g_BattleStageFirstPart;
 extern s32 g_dbIndex;
 extern DB g_db[2];
@@ -31,7 +29,7 @@ void MagicCopyGround(RECT* source, RECT* area) {
     matrix.t[2] = source->y;
     SetDrawEnv(&g_MagicStageEnv, &g_db[g_dbIndex ^ 1].draw);
     AddPrim(&g_cDb->otFront[1], &g_MagicStageEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageMode);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageCover);
     ReadGeomOffset(&x, &y);
     SetGeomOffset(area->w / 2, area->h / 2);
     SetRotMatrix(&matrix);

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "flare_spell.h"
+#include "flare_super.h"
 
 // Covers the stage behind the fighters with one color.
 void MagicDrawVeil(u8 r, u8 g, u8 b) {

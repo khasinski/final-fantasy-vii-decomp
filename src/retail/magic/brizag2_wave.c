@@ -1,17 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[2];
-    s16 scale;
-    s16 growth;
-    s16 pad14[6];
-} MagicIceEffect;
+#include "brizag2.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
 #define WAVE_MODEL ((ModelRenderDesc*)0x1F800000)

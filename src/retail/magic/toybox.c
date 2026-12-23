@@ -17,7 +17,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicToyEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define TOY_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicToyEffect g_BattleEffectSlots[];
@@ -120,7 +119,7 @@ void MagicDrawToy(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     TOY_MODEL->model = g_MagicToyModel;
-    TOY_MODEL->flags = 0x180;
+    TOY_MODEL->flags = MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS;
     TOY_MODEL->uvOffset = 0;
     TOY_MODEL->color = 0;
     TOY_MODEL->tpage = 0;

@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define TRAIL_COUNT 200
 
 // Two points of a path one frame apart.

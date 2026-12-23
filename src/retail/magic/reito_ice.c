@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reito.h"
 
-extern s32 g_MagicIceSize;            // of the vertex pool
-extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
-extern s16 g_MagicShardOrder[SHARD_COUNT];
-extern s16 g_MagicShardFalls[SHARD_COUNT];
-extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern s16 g_MagicNextShard;
 extern SVECTOR g_MagicIceAngles;
 extern VECTOR g_MagicIceScale;
@@ -72,7 +67,7 @@ void MagicDrawIce(void) {
 // Two layers of wind turning against each other come down on the target.
 void MagicDrawWind(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR angles;
     VECTOR scale;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
@@ -123,7 +118,7 @@ void MagicDrawWind(void) {
 
 void MagicDrawBeam(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     MagicFreezeEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicBeamAngles, &matrix);

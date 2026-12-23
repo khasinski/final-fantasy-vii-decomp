@@ -3,11 +3,19 @@
 
 #include "effect.h"
 
+// The slot of every part of the effect. Some parts have a view of their own.
 typedef struct {
-    s16 state;
+    s16 state; // EFFECT_DONE ends the part
     s16 frame;
-    s16 pad04[14];
-} Vahamut0SubSlot;
+    SVECTOR pos;
+    SVECTOR rot;
+    s16 pad14[4];
+    s16 scale;
+    s16 spin;
+} Vahamut0Effect;
+
+#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
+#define CLIP_FLAGS 0x60000
 
 // Scratchpad of the effects that place a model themselves.
 typedef struct {
@@ -117,8 +125,9 @@ extern u_long g_MagicFile[];
 extern u_long g_MagicFaceFile[];
 #define FILE_PART(file, index) (&(file)[(file)[index]])
 
-extern Vahamut0SubSlot* g_MagicSubSlots;
-extern void (*g_MagicSubFuncs[500])(void*);
+extern Vahamut0Effect g_BattleEffectSlots[];
+extern Vahamut0Effect* g_MagicSubSlots;
+extern void (*g_MagicSubFuncs[MAX_SUB_EFFECTS])(void*);
 extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
 extern Vahamut0SpriteWork* g_MagicSpriteWork;
 extern MATRIX g_MagicView;
@@ -203,15 +212,13 @@ extern ModelRenderDesc g_MagicColumnCoreModel;
 extern MATRIX g_MagicColumnMat;
 extern MATRIX g_MagicColumnCoreMat;
 extern Vahamut0ColumnWork* g_MagicColumnWork;
-extern s16 g_BattleEffectCount;
-extern void* g_BattlePrim;
 
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
-MATRIX* MagicSetBillboardAt(SVECTOR* pos, s32 scale, s32 zOffset);
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 zOffset);
 void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim);
 POLY_G3* MagicProjectTriG3(void);
-s32 MagicEaseZero(s32 t, s32 weight);
-Vahamut0SubSlot* MagicSubEffectAlloc(void (*fn)(void*));
+s32 MagicEaseCamera(s32 t, s32 weight);
+Vahamut0Effect* MagicSubEffectAlloc(void (*fn)(void*));
 void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POLY_FT4* prim);
 void MagicDrawPlanetA(void);
 void MagicDrawPlanetB(void);
@@ -219,5 +226,32 @@ void MagicDrawPlanetC(void);
 void MagicUpdateBeam(void);
 void MagicUpdateRing(void);
 void MagicUpdateSpark(void);
+
+// Parts that the sequence starts
+void MagicClearSubEffects(void);
+void MagicUpdateSubEffects(void);
+void MagicDrawClouds(void);
+void MagicDrawSkyModel(void);
+void MagicDrawStars(void);
+void MagicSpawnPlanets(void);
+void MagicSpawnBeams(void);
+void MagicDrawFlareCore(void);
+void MagicSpawnRings(void);
+void MagicDrawMouthGlow(void);
+void MagicSpawnSparks(void);
+void MagicDrawBeamShaft(void);
+void MagicDrawShock(void);
+void MagicDrawShockGlow(void);
+void MagicDrawFace(void);
+void MagicDrawBgFlash(void);
+void MagicDrawGleam(void);
+void MagicDrawGlobe(void);
+void MagicDrawColumn(void);
+void MagicSpawnSmoke(void);
+void MagicDrawHitFlash(void);
+void MagicDrawDome(void);
+void MagicDrawWave(void);
+void MagicSpawnWaveRings(void);
+void MagicSpawnRays(void);
 
 #endif

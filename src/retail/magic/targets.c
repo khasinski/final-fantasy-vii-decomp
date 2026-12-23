@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
+#include "effect.h"
 #include <libc.h>
 
 // The caller supplies a non-empty target mask. Use the root bone of each actor.

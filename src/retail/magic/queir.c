@@ -17,7 +17,6 @@ typedef struct {
     s32 pad1C;
 } MagicQuakeEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define GROUND_DESC ((ModelRenderDesc*)0x1F800000)
 #define ACTOR_COUNT 10
 #define BREAK_FRAME 32

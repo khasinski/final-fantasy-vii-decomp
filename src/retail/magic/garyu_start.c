@@ -11,15 +11,12 @@
 #endif
 #define FLAG_LOADED_ALTERNATE 0x80
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-#define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
 
-extern u8* g_MagicPages;
-extern s32* g_MagicPageTask;
 extern u16 g_BattleKilledTargetMask;
 extern s32 g_dbIndex;
 extern u_long g_MagicTexture[];
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicTornadoEffect* effect;
     MagicTornadoEffect* child;
     MagicTornadoEffect* tornado;
@@ -140,13 +137,13 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAttack(void) {
     s32 i;
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius;
-    BattleEntityGetCenter(g_MagicTargets, &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdate)].pos);
+    BattleEntityGetCenter(g_MagicTargets, &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateAttack)].pos);
     for (i = 0; i < TARGET_COUNT; i++) {
         g_MagicSavedTrans[i] = g_BattleModels[i].rootTrans;
         g_MagicSavedRot[i] = g_BattleModels[i].rootRot;
@@ -179,7 +176,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_LOADED;
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicTornadoFlags = 0;

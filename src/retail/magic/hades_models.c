@@ -14,7 +14,7 @@ typedef struct {
 
 extern HadesModelEffect g_BattleEffectSlots[];
 
-void MagicDrawHadesFog(void) {
+void MagicDrawFog(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
@@ -42,7 +42,7 @@ void MagicDrawHadesFog(void) {
     }
 }
 
-void MagicDrawHadesPillar(void) {
+void MagicDrawPillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;

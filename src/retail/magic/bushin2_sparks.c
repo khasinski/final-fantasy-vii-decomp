@@ -2,7 +2,7 @@
 #include "bushin2.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 pad0C[4];
@@ -18,20 +18,20 @@ extern Bushin2HitSpriteEffect g_BattleEffectSlots[];
 extern void MagicDrawHitSprite(void);
 
 void MagicSpawnHitSprites(void) {
-    Bushin2HitSpriteEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Bushin2HitSpriteEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     Bushin2HitSpriteEffect* child;
     s16 radius;
 
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSprite)];
-        BattleGetPartPosition(slot->target, g_BattleModels[slot->target].boneIndices[0], &child->pos);
-        radius = g_BattleModels[slot->target].collisionRadius;
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        radius = g_BattleModels[effect->target].collisionRadius;
         child->pos.vx += (rand() % radius) * 2 - radius;
         child->pos.vy += (rand() % radius) * 2 - radius;
         child->pos.vz += (rand() % radius) * 2 - radius;
-        child->scale = slot->scale;
-        if (++slot->frame == slot->duration) {
-            slot->state = -1;
+        child->scale = effect->scale;
+        if (++effect->frame == effect->duration) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

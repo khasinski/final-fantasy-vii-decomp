@@ -13,15 +13,11 @@ extern VECTOR g_MagicBoulderScale;
 extern ModelRenderDesc g_MagicBoulder;
 extern u_long g_MagicTexture[];
 
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
-void MagicDrawPiece(void);
-void MagicSpawnPebbles(MagicRockEffect* rock, s16 speed);
-
 void MagicDrawHalf(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* piece;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     s16 i;
 
@@ -59,7 +55,7 @@ void MagicDrawBoulder(void) {
     MagicRockEffect* effect = CURRENT_EFFECT;
     MagicRockEffect* half;
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     s16 i;
 

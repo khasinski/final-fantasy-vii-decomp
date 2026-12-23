@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "biora.h"
+#include "bioga2.h"
 
 #define SMOKE_VERTICES 746
 #define SMOKE_SHAPES 15
@@ -11,11 +11,6 @@ extern ModelRenderDesc g_MagicSmoke;
 extern MATRIX g_MagicSmokeMatrix;
 extern SpriteRenderDesc g_MagicBubble;
 extern SpriteRenderDesc g_MagicSplash;
-extern SVECTOR g_MagicCenter;
-extern s32 g_MagicTargets;
-extern u8 g_BattleEffectOnlyAction;
-extern u_long g_MagicTexture[];
-extern u_long g_MagicSplashTexture[];
 
 // A cloud that spreads over all targets, stepping through its shapes.
 void MagicDrawSmoke(void) {

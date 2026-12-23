@@ -1,15 +1,9 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
-#include "snow.h"
-
-extern SnowCurve g_SnowCurves[];
+#include "script.h"
+#include "cloud_poses.h"
 
 #ifndef SNOW_VARIABLE_POSE
-#ifdef RETAIL_JP
-#define SNOW_POSE_COUNT 209
-#else
-#define SNOW_POSE_COUNT 117
-#endif
 extern s32 g_SnowPoses[SNOW_POSE_COUNT][29];
 extern s16 g_SnowOffsets[SNOW_POSE_COUNT][3];
 #endif

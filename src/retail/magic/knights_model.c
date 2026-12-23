@@ -22,7 +22,6 @@ extern ModelRenderDesc g_MagicKnightRender;
 extern KnightModelWork* g_MagicKnightWork;
 
 s32 BattleModelReadAnimStream(void* bones, s32 cursor, s32 count, s32* animData);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicDrawKnightSpark(void);
 
 void MagicDrawKnight(KnightModel* knight) {

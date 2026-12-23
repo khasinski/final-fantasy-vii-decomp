@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "aeroga.h"
 
-extern MagicStrip g_MagicStrips[STRIP_COUNT];
-
 void MagicSpawnWind(s32 target, s32 caster) {
     MagicWindEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWind)];
 

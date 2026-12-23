@@ -1,15 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "daisenp.h"
 
-extern s32 g_MagicWandering;
-extern s32 g_MagicTargets;
-extern s32 g_MagicNextDust;
-extern SVECTOR g_MagicDust[DUST_COUNT];
-extern SVECTOR g_MagicWindPos;
-extern SVECTOR g_MagicPathPos;
-extern VECTOR g_MagicPathSide;
-extern VECTOR g_MagicPathStep;
-
 // Whirls up dust and puffs, darkens the stage and sways along the path when it has several targets.
 void MagicUpdateWind(void) {
     MagicWindEffect* effect;

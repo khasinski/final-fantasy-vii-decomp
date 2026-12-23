@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
 
-#define DEATH_BLADE_BONE 6
-
-extern SVECTOR g_MagicDeathGrip;
 extern SVECTOR g_MagicDeathTip;
 
 void MagicProjectDeathBlade(MagicDeathTrail* trail, SVECTOR* grip, SVECTOR* tip) {

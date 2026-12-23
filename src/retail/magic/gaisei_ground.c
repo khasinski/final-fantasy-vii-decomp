@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "gaisei.h"
 
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
-extern s16 g_MagicNearestVertices[ACTOR_COUNT];
 #ifndef RETAIL_JP
 extern VECTOR g_MagicSplashScale;
 extern SVECTOR g_MagicSplashAngles;
@@ -15,18 +13,14 @@ extern SVECTOR g_MagicPuffOffset;
 extern VECTOR g_MagicGroundScale;
 extern SVECTOR g_MagicGroundAngles;
 extern ModelRenderDesc g_MagicGround;
-extern s16 g_MagicGroundModel[]; // the shape between the two below
 extern SVECTOR g_MagicGroundVertices[];
 extern SVECTOR g_MagicGroundFrom[];
 extern SVECTOR g_MagicGroundTo[];
 extern s16 g_MagicFlashLevel;
-extern void* g_BattlePrim;
-extern SVECTOR g_BattleCameraTarget;
-extern s32 g_MagicPageArea[];
+extern RECT g_MagicPageArea;
 extern RECT g_MagicPageSource;
 extern RECT g_MagicPicture;
-extern s32 g_MagicPictureArea[];
-extern VECTOR g_MagicPagePos;
+extern u16 g_MagicPicturePixels[2];
 extern u_long g_MagicTexture[];
 
 #ifdef RETAIL_JP
@@ -241,7 +235,7 @@ void MagicShakeCamera(void) {
     }
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MATRIX unused;
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* child;
@@ -273,7 +267,7 @@ void MagicUpdate(void) {
         BattlePlaySoundAtActor(0xFA, -1, 0x40);
     }
     if (effect->frame == 56) {
-        MagicCopyGround(&g_MagicPageSource, g_MagicPageArea);
+        MagicCopyGround(&g_MagicPageSource, &g_MagicPageArea);
     }
     if (effect->frame == 57) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGround)];
@@ -294,8 +288,8 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPictureArea);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
+    BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPicturePixels);
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
     BattleEntityGetCenter(targets, &g_MagicCenter);

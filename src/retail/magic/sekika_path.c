@@ -5,9 +5,6 @@ extern SVECTOR g_MagicDirection;
 
 s32 MagicDrawSight(void);
 void MagicDrawPulse(void);
-void MagicDrawPuff(void);
-void MagicDrawStatue(void);
-void MagicUpdateSparks(void);
 
 // The beams reach for the target, a pulse and puffs of smoke cover it and the statue appears.
 void MagicUpdatePath(void) {

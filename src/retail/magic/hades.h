@@ -135,7 +135,7 @@ typedef struct {
     HadesBlastParticle blast[300];
 } HadesParticles;
 
-extern SVECTOR g_MagicCircleVerts[];
+extern SVECTOR g_MagicCircleVerts[]; // pad: the depth on the screen
 extern s32 g_MagicCircleSxy[];
 extern s32 g_MagicPrevCircleSxy[];
 extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];

@@ -21,8 +21,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicDragonEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 extern MagicDragonEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;
 

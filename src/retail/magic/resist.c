@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#include "resist.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,9 +16,6 @@ typedef struct {
 
 extern MagicSparkleEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicDirection;
-extern s32 g_MagicSparkleCount;
-extern s32 g_MagicTargetCount;
-extern void* g_BattlePrim;
 
 // It turns upwards as it slows down.
 void MagicDrawSparkle(void) {

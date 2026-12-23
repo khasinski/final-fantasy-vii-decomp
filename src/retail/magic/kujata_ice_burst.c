@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-extern KujataEffect g_BattleEffectSlots[];
-
 // The flash of light in the middle of the ice.
 void MagicDrawIceBurst(void) {
     KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
@@ -29,7 +27,7 @@ void MagicDrawIceBurst(void) {
 
     SetFarColor(0, 0, 0);
     g_MagicIceBurstModel.color = fade;
-    MagicSetBillboardAt(&slot->pos, scale, 0);
+    MagicSetSpriteMatrix(&slot->pos, scale, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicIceBurstModel, &g_cDb->otFront[1], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {

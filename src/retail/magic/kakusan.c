@@ -14,7 +14,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicBeamEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define BEAM_FRAMES 40
 #define FADE_START 33
 #define RAY_COUNT 20
@@ -183,12 +182,10 @@ void MagicDrawWave(void) {
 void MagicUpdateBeam(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
+    MATRIX matrix; // the first release does not use it yet
 #ifndef RETAIL_JP
-    MATRIX matrix;
     SVECTOR offset;
     SVECTOR rotation;
-#else
-    SVECTOR unused[4];
 #endif
     s16 i;
 

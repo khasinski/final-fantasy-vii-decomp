@@ -1,11 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
-extern u_long g_MagicTexture[];
-
-void MagicUpdateRoll(void);
+#include "rollfire.h"
 
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

@@ -89,7 +89,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
         order = 2;
         drawMode = 0;
         switch (obj->type) {
-        case 1:
+        case HIGHWAY_OBJECT_SMOKE:
             state = &g_HighwayRiders[obj->riderIndex].state;
             if (!obj->initialized) {
                 obj->initialized = 1;
@@ -107,47 +107,47 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
                 HighwayObjectFree(obj);
             }
             break;
-        case 2:
+        case HIGHWAY_OBJECT_CRASH_FLASH:
             if (!obj->initialized) {
                 obj->initialized = 1;
                 obj->age = 0;
                 obj->forwardOffset = 0;
                 obj->verticalOffset = 0;
-                obj->variant = 0;
+                obj->frame = 0;
             }
-            obj->variant = (obj->variant + 1) % 3;
-            obj->currentModel = obj->variant + 170;
+            obj->frame = (obj->frame + 1) % 3;
+            obj->currentModel = obj->frame + 170;
             obj->node->model = g_HighwayModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 3) {
                 HighwayObjectFree(obj);
             }
             break;
-        case 3:
+        case HIGHWAY_OBJECT_FLASH:
             if (!obj->initialized) {
                 obj->initialized = 1;
                 obj->age = 0;
                 obj->forwardOffset = 0;
                 obj->verticalOffset = 0;
-                obj->variant = 0;
+                obj->frame = 0;
             }
-            obj->variant = (obj->variant + 1) % 3;
-            obj->currentModel = obj->variant + 178;
+            obj->frame = (obj->frame + 1) % 3;
+            obj->currentModel = obj->frame + 178;
             obj->node->model = g_HighwayModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 2) {
                 HighwayObjectFree(obj);
             }
             break;
-        case 4:
+        case HIGHWAY_OBJECT_TUMBLE:
             if (!obj->initialized) {
                 obj->initialized = 1;
                 obj->age = 0;
                 obj->forwardOffset = 0;
                 obj->verticalOffset = -30;
-                obj->variant = 0;
+                obj->frame = 0;
             }
-            obj->variant++;
+            obj->frame++;
             obj->rotation.vy += 0x100;
             obj->position.vy += obj->verticalOffset;
             obj->verticalOffset++;

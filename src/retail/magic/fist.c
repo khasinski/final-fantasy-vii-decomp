@@ -9,7 +9,6 @@
 extern SVECTOR g_MagicFistRotation;
 extern ModelRenderDesc g_MagicFist;
 extern s32* g_MagicFistModels[2];
-extern void* g_BattlePrim;
 
 // The screen flashes and shakes for four frames.
 void MagicFlashScreen(void) {

@@ -2,7 +2,6 @@
 // meikyo
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define PARTICLE_COUNT 300
 
 enum { PARTICLE_FREE, PARTICLE_RAY, PARTICLE_GLINT };

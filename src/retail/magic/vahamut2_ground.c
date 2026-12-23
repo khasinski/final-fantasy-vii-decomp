@@ -105,7 +105,7 @@ void MagicMoveGroundPieces(MATRIX* view) {
 
 // The ground on which Neo Bahamut flies: it passes by, shakes, tilts and breaks into its faces.
 void MagicDrawGround(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
@@ -171,7 +171,7 @@ void MagicDrawGround(void) {
             g_BattlePrim =
                 MagicAddGroundFaces(&g_MagicGroundDesc, g_cDb->ot, 12, g_BattlePrim, g_MagicGroundPieceMatrices);
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }

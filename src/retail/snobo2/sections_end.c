@@ -1,53 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
-#include "sections.h"
-
-extern SnowSpot g_SnowPillars221[], g_SnowPillars222[], g_SnowPillars224[], g_SnowPillars225[];
-extern SnowSpot g_SnowPillars226[], g_SnowPillars227[], g_SnowPillars228[], g_SnowPillars229[], g_SnowPosts237[];
-extern SnowSpot g_SnowPosts238[], g_SnowPosts239[], g_SnowPosts240[], g_SnowPosts241[], g_SnowPosts242[];
-extern SnowSpot g_SnowPosts243[], g_SnowPosts244[], g_SnowPosts245[], g_SnowPosts252[], g_SnowPosts253[];
-extern SnowSpot g_SnowPosts255[], g_SnowPosts256[], g_SnowPosts257[], g_SnowPosts258[], g_SnowPosts259[];
-extern SnowSpot g_SnowPosts260[], g_SnowPosts261[], g_SnowPosts262[], g_SnowPosts269[], g_SnowPosts272[];
-extern SnowSpot g_SnowPosts275[];
-extern SnowKindSpot g_SnowBalloons221[], g_SnowBalloons226[], g_SnowBalloons233[], g_SnowBalloons242[];
-extern SnowKindSpot g_SnowBalloons248[], g_SnowBalloons254[], g_SnowBalloons260[], g_SnowBalloons265[];
-extern SnowKindSpot g_SnowBalloons271[], g_SnowBalloons274[], g_SnowBalloons281[], g_SnowBalloons286[];
-extern SnowKindSpot g_SnowBalloons295[], g_SnowBalloons301[], g_SnowCirclers301[], g_SnowBalloons309[];
-extern SnowKindSpot g_SnowHoppers309[], g_SnowLooses309[], g_SnowMoogles314[], g_SnowLooses317[];
-extern SnowKindSpot g_SnowBalloons318[], g_SnowLooses319[], g_SnowBalloons323[], g_SnowLooses323[];
-extern SnowKindSpot g_SnowLooses326[], g_SnowBalloons328[], g_SnowLooses328[], g_SnowRightSigns332[];
-extern SnowKindSpot g_SnowRightSigns333[], g_SnowRightSigns334[], g_SnowRightSigns335[], g_SnowRightSigns336[];
-extern SnowKindSpot g_SnowRightSigns337[], g_SnowRightSigns338[], g_SnowRightSigns339[], g_SnowBalloons340[];
-extern SnowKindSpot g_SnowRightSigns340[], g_SnowRightSigns341[], g_SnowRightSigns342[], g_SnowRightSigns343[];
-extern SnowKindSpot g_SnowRightSigns344[], g_SnowRightSigns345[], g_SnowRightSigns346[], g_SnowRightSigns347[];
-extern SnowKindSpot g_SnowRightSigns348[], g_SnowRightSigns349[], g_SnowBalloons350[], g_SnowMoogles350[];
-extern SnowKindSpot g_SnowBalloons355[], g_SnowHoppers356[], g_SnowBalloons360[], g_SnowHoppers361[];
-extern SnowKindSpot g_SnowMoogles364[], g_SnowHoppers366[], g_SnowBalloons371[], g_SnowHoppers373[];
-extern SnowKindSpot g_SnowMoogles378[], g_SnowHoppers380[], g_SnowBalloons384[], g_SnowHoppers385[];
-extern SnowKindSpot g_SnowBalloons390[], g_SnowBalloons393[], g_SnowBalloons396[], g_SnowBalloons402[];
-extern SnowKindSpot g_SnowHoppers407[], g_SnowLooses410[], g_SnowMoogles416[], g_SnowBalloons418[];
-extern SnowKindSpot g_SnowBalloons425[], g_SnowBalloons431[], g_SnowBalloons432[], g_SnowBalloons433[];
-extern SnowKindSpot g_SnowBalloons434[], g_SnowBalloons437[], g_SnowBalloons454[], g_SnowBalloons459[];
-extern SnowKindSpot g_SnowBalloons463[], g_SnowBalloons467[], g_SnowLooses473[], g_SnowBalloons488[];
-extern SnowKindSpot g_SnowBalloons513[], g_SnowBalloons519[], g_SnowBalloons532[], g_SnowRocks537[];
-extern SnowKindSpot g_SnowBalloons540[], g_SnowRocks540[], g_SnowRocks543[], g_SnowRocks544[], g_SnowRocks545[];
-extern SnowKindSpot g_SnowBalloons546[], g_SnowRocks549[], g_SnowRocks552[], g_SnowBalloons553[];
-extern SnowKindSpot g_SnowRocks553[], g_SnowRocks560[], g_SnowBalloons561[], g_SnowRocks561[], g_SnowRocks563[];
-extern SnowKindSpot g_SnowLooses574[], g_SnowBalloons575[], g_SnowLooses576[], g_SnowLooses577[];
-extern SnowKindSpot g_SnowBalloons578[], g_SnowLooses579[], g_SnowLooses580[], g_SnowBalloons581[];
-extern SnowKindSpot g_SnowLooses582[], g_SnowBalloons589[], g_SnowBalloons603[], g_SnowBalloons611[];
-extern SnowKindSpot g_SnowBalloons620[], g_SnowBalloons627[], g_SnowBalloons634[];
-extern SnowHovererSpot g_SnowHoverers302[], g_SnowHoverers303[], g_SnowHoverers304[], g_SnowHoverers305[];
-extern SnowHovererSpot g_SnowHoverers306[], g_SnowHoverers307[];
-extern SnowModelSpot g_SnowModels420[], g_SnowModels421[], g_SnowModels425[], g_SnowModels635[];
-extern SnowIcicleSpot g_SnowIcicles493[], g_SnowIcicles494[], g_SnowIcicles495[], g_SnowIcicles496[];
-extern SnowIcicleSpot g_SnowIcicles497[], g_SnowIcicles498[], g_SnowIcicles499[], g_SnowIcicles500[];
-extern SnowIcicleSpot g_SnowIcicles501[], g_SnowIcicles502[], g_SnowIcicles503[], g_SnowIcicles504[];
-extern SnowIcicleSpot g_SnowIcicles505[], g_SnowIcicles506[], g_SnowIcicles507[], g_SnowIcicles508[];
-extern SnowIcicleSpot g_SnowIcicles509[], g_SnowIcicles510[], g_SnowIcicles513[], g_SnowIcicles514[];
-extern SnowIcicleSpot g_SnowIcicles515[], g_SnowIcicles516[], g_SnowIcicles519[];
-extern SnowRollerSpot g_SnowRollers603[], g_SnowRollers607[], g_SnowRollers611[], g_SnowRollers616[];
-extern SnowRollerSpot g_SnowRollers620[], g_SnowRollers627[], g_SnowRollers631[];
-extern u32 g_SnowBestTime3;
+#include "records.h"
+#include "sections_data.h"
+#include "../snobo/tile.h"
 
 void SnowSection221(s32 section, s32 enter) {
     if (enter) {
@@ -682,7 +636,7 @@ void SnowSection420(s32 section, s32 enter) {
 }
 
 void SnowSection421(s32 section, s32 enter) {
-    if (enter && g_SnowShortcutOpen421) {
+    if (enter && g_SnowCourses[4].closed) {
         SnowSpawnModel(section, g_SnowModels421);
     }
 }
@@ -690,13 +644,13 @@ void SnowSection421(s32 section, s32 enter) {
 void SnowSection425(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnModel(section, g_SnowModels425);
-        if (g_SnowTimeTrial && g_SnowBestTime3 != 0 && g_SnowBestTime3 < SNOW_TRIAL_TIME3) {
+        if (g_SnowTimeTrial && g_SnowRecords[2][0].value != 0 && g_SnowRecords[2][0].value < SNOW_TRIAL_TIME3) {
             SnowSpawnBalloon(section, g_SnowBalloons425);
         }
     }
-    if (!g_SnowBranchSet && g_SnowCurSec == section) {
+    if (!g_SnowTimerRunning && g_SnowCurSec == section) {
         g_SnowCourseIdx = 3;
-        g_SnowBranchSet = 1;
+        g_SnowTimerRunning = 1;
     }
 }
 

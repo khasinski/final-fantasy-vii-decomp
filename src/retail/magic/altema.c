@@ -92,7 +92,7 @@ void MagicUpdateBands(void) {
     effect->frame++;
 }
 
-void MagicUpdate(void) {
+void MagicUpdateAttack(void) {
     MagicAltemaEffect* effect;
     MagicAltemaEffect* child;
     MagicAltemaEffect* bands;
@@ -143,15 +143,15 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAttack(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    BattleEffectRegister(MagicUpdate);
+    BattleEffectRegister(MagicUpdateAttack);
 }
 
 void MagicStart(s32 targets) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;
     BattleAkaoCommand(0x21, 0x40, 0x136, 0x137);
 }

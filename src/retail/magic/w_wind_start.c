@@ -1,23 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "w_wind.h"
 
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 target;
-    s16 pad06;
-    SVECTOR pos;
-    s16 pad10[8];
-} MagicSparkleEffect;
-
-extern MagicSparkleEffect g_BattleEffectSlots[];
-extern s32 g_MagicSparkleCount;
-extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
 s32 BattleCountSetBits(s32 mask);
-void MagicUpdateSparkles(void);
 
 // Around the caster if they are one of the targets, else around the middle one.
 void MagicStart(s32 targets, s32 caster) {

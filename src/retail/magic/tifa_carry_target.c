@@ -2,10 +2,6 @@
 #include "tifa_target.h"
 #include "weapon_model.h"
 
-extern SVECTOR g_MagicCasterPos;
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
-
 void MagicGetModelExtent(); // called without a prototype
 
 // Meteor Strike: Tifa grabs the target, jumps with it out of the picture and throws it down head first.
@@ -40,7 +36,7 @@ void MagicTifaCarryTarget(void) {
         point.vx = 0;
         point.vy = 0;
         point.vz = -100;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[32].m, &point, &g_MagicTifaChargePos);
+        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &point, &g_MagicTifaChargePos);
         if (effect->frame >= 31) {
             if (effect->frame < 36) {
                 g_BattleModels[g_MagicCaster].rootTrans.vy -= effect->riseSpeed;

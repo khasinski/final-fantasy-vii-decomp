@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    CVECTOR startColor;
-    CVECTOR endColor;
-    s16 t;
-    s16 step;
-    s16 pad10[8];
-} KujataColorLerpEffect;
-
-extern KujataColorLerpEffect g_BattleEffectSlots[];
-
 // Moves the far colour of the stage to another one: see MagicStartColorLerp.
 void MagicUpdateColorLerp(void) {
-    KujataColorLerpEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataColorLerpEffect* slot = (KujataColorLerpEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
     CVECTOR color;
 
     if (g_BattlePaused) {

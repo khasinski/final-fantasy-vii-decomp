@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-#include <magic/magic_private.h>
+#include "effect.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,7 +16,6 @@ extern MagicShardEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicShardScale;
 extern ModelRenderDesc g_MagicShardModel;
 extern s32* g_MagicShardModels[];
-extern void* g_MagicPrimBuffer;
 
 // One of four pieces of rubble, spinning as it is carried up and darkens.
 void MagicDrawShard(void) {

@@ -16,24 +16,19 @@ static inline void CondorEndFade(void) {
     }
 }
 
-void CondorInitStagePhase(void) {
-    if (g_CondorBuffers[g_CondorBufIdx].tiles[0].r0 < 81) {
-        g_CondorPhase = 3;
-    } else {
-        g_CondorPhase = 1;
-    }
-    CondorStartPhase(2);
+void CondorStartDarkFade(void) {
+    CondorDarkenMap();
 }
 
 // Goes to the darkness behind a menu, from the full light or from the deeper darkness.
-void CondorUpdateStageFade(void) {
+void CondorStepDarkFade(void) {
     SPRT_16* tile;
     s32 i;
 
     tile = g_CondorBuffers[g_CondorBufIdx].tiles;
-    if (g_CondorPhase == 1) {
+    if (g_CondorPhase == CONDOR_LIGHT_FULL) {
         if (tile->r0 >= 81) {
-            for (i = 0; i < 294; i++) {
+            for (i = 0; i < CONDOR_TILES; i++) {
                 tile->r0 -= 16;
                 tile->g0 -= 16;
                 tile->b0 -= 16;
@@ -43,9 +38,9 @@ void CondorUpdateStageFade(void) {
             CondorEndFade();
         }
     }
-    if (g_CondorPhase == 3) {
+    if (g_CondorPhase == CONDOR_LIGHT_PAUSE) {
         if (tile->r0 < 80) {
-            for (i = 0; i < 294; i++, tile++) {
+            for (i = 0; i < CONDOR_TILES; i++, tile++) {
                 tile->r0 += 16;
                 tile->g0 += 16;
                 tile->b0 += 16;
@@ -54,7 +49,7 @@ void CondorUpdateStageFade(void) {
             CondorEndFade();
         }
     }
-    if (g_CondorPhase == 2) {
+    if (g_CondorPhase == CONDOR_LIGHT_MENU) {
         CondorEndFade();
     }
 }
@@ -108,11 +103,11 @@ void CondorUpdateColorQueue(void) {
     }
 
     switch (g_CondorNextPhase) {
-    case 1:
+    case CONDOR_LIGHT_FULL:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
         old = tile->r0;
         if (old < 128) {
-            for (k = 0; k < 294; k++, tile++) {
+            for (k = 0; k < CONDOR_TILES; k++, tile++) {
                 tile->r0 += 16;
                 tile->g0 += 16;
                 tile->b0 += 16;
@@ -121,13 +116,13 @@ void CondorUpdateColorQueue(void) {
             CondorEndFade();
         }
         break;
-    case 2:
-        CondorUpdateStageFade();
+    case CONDOR_LIGHT_MENU:
+        CondorStepDarkFade();
         break;
-    case 3:
+    case CONDOR_LIGHT_PAUSE:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
         if (tile->r0 > 48) {
-            for (k = 0; k < 294; k++, tile++) {
+            for (k = 0; k < CONDOR_TILES; k++, tile++) {
                 tile->r0 -= 16;
                 tile->g0 -= 16;
                 tile->b0 -= 16;

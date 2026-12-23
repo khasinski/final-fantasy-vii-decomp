@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-#define MAGIC_CAMERA_RECHECK_PAUSE // g_BattlePaused is volatile here too
 #include "napalm.h"
 
 extern s16 g_MagicWaveLevel;
@@ -9,7 +8,6 @@ extern s32 g_MagicWaveInnerModel[];
 extern s16 g_MagicWaveModel[];
 extern SVECTOR g_MagicWaveFrom[];
 extern SVECTOR g_MagicWaveTo[];
-extern SVECTOR g_BattleCameraTarget;
 
 // The wave of fire on the ground: it grows from one shape to another and turns.
 void MagicDrawWave(void) {

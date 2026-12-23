@@ -13,13 +13,13 @@ typedef struct {
     s16 caster;
 } MagicStoneEffect;
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define SHARD_COUNT 20
 #define FLIGHT_FRAMES 20
 #define STONE_FRAMES 28
 #define PATH_FRAMES 30
 
 extern MagicStoneEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 
 void MagicInitShards(void);
 void MagicMoveShards(void);

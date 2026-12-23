@@ -1,17 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} Vahamut0FaceEffect;
-
-extern Vahamut0FaceEffect g_BattleEffectSlots[];
-
 // The face of Bahamut from near: two models that come up, open and grow.
 void MagicDrawFace(void) {
-    Vahamut0FaceEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    Vahamut0Effect* slot = CURRENT_EFFECT;
     u_long* file;
     s32 frame;
     s32 t;
@@ -51,13 +43,13 @@ void MagicDrawFace(void) {
             }
             t = (frame << 12) / 15;
             scale = ((t * 0x600) >> 12) + 0x1000;
-            weight = MagicEaseZero(t, -0x2F0);
+            weight = MagicEaseCamera(t, -0x2F0);
             g_MagicFaceRotA.vx = ((weight * 0x800) >> 12) + 0x400;
-            weight = MagicEaseZero(t, -0x2F0);
+            weight = MagicEaseCamera(t, -0x2F0);
             g_MagicFaceRotB.vx = ((weight * 0x600) >> 12) + 0x400;
-            weight = MagicEaseZero(t, 0x3FF);
+            weight = MagicEaseCamera(t, 0x3FF);
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }

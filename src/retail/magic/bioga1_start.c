@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-#define SHADE_COUNT 15
+#include "bioga1.h"
 
 extern u8 g_BattleEffectOnlyAction;
 extern u16 g_MagicShades[SHADE_COUNT][16];

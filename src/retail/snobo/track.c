@@ -16,9 +16,41 @@ enum {
 #endif
 };
 
-extern s16 g_SnowLocalX;
-extern s16 g_SnowLocalZ;
-extern u8 g_SnowTileZones[];
+// What the rider does in the zones of a tile: four rows of four, two of them outside the course.
+enum {
+    STAY,
+    NEXT,
+    BACK, // to the previous tile
+    STAY_OR_NEXT,
+    LEFT, // the course that branches off
+    RIGHT,
+    STAY_OR_LEFT,
+    STAY_OR_RIGHT,
+    LEAVE
+};
+
+// By the kind of the tile.
+u8 g_SnowTileZones[4 * 16] = {
+    BACK, BACK, BACK, BACK,
+    LEAVE, STAY, STAY, LEAVE,
+    LEAVE, STAY, STAY, LEAVE,
+    NEXT, NEXT, NEXT, NEXT,
+
+    LEAVE, BACK, BACK, BACK,
+    LEAVE, STAY, STAY, LEAVE,
+    NEXT, STAY_OR_NEXT, STAY, LEAVE,
+    NEXT, NEXT, LEAVE, LEAVE,
+
+    BACK, BACK, BACK, LEAVE,
+    LEAVE, STAY, STAY, LEAVE,
+    LEAVE, STAY, STAY_OR_NEXT, NEXT,
+    LEAVE, LEAVE, NEXT, NEXT,
+
+    LEAVE, BACK, BACK, LEAVE,
+    LEAVE, STAY, STAY, LEAVE,
+    LEFT, STAY_OR_LEFT, STAY_OR_RIGHT, RIGHT,
+    LEFT, LEFT, RIGHT, RIGHT,
+};
 extern s32 (*g_SnowZoneHandlers[])(SnowTrackWork* work);
 
 void SnowHandleCollision(SnowRider* rider, s32 impact);
@@ -64,8 +96,8 @@ void SnowFollowTrack(VECTOR* position, VECTOR* previous) {
         *position = *previous;
         SnowHitTrackSide(work, position, previous);
     } else {
-        g_SnowLocalX = work->local.vx;
-        g_SnowLocalZ = work->local.vz;
+        g_SnowLocal.vx = work->local.vx;
+        g_SnowLocal.vz = work->local.vz;
     }
 }
 
@@ -286,7 +318,7 @@ s32 SnowLeaveTrack(SnowTrackWork* work) {
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     s32 impact;
 
-    if (g_SnowRider.state.bytes[0] == 2 || g_SnowRider.speed < 0x80) {
+    if (g_SnowRider.state.bytes[0] == SNOW_STATE_PUSH || g_SnowRider.speed < 0x80) {
         g_SnowRider.velocityX = 0;
         g_SnowRider.velocityZ = 0;
     } else {
@@ -305,7 +337,7 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
         SnowTurnFromSide(work);
         return;
     }
-    if (g_SnowRider.state.bytes[0] != 2) {
+    if (g_SnowRider.state.bytes[0] != SNOW_STATE_PUSH) {
         if (work->result >= SNOW_TRACK_LEFT_WALL) {
             if (g_SnowRider.speed > 0x80) {
                 impact = (g_SnowTrackYaw + (work->result == SNOW_TRACK_LEFT_WALL ? 0x200 : -0x200)) & 0x7FF;
@@ -330,9 +362,6 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
 s32 SnowTurnFromSide(SnowTrackWork* work) {
     s32 angle;
     s32 turn;
-    s32 sinVal;
-    s32 cosVal;
-    u16* sc;
 
     work->course = g_SnowCourse;
     work->segment = g_SnowSegment;
@@ -355,19 +384,19 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
            0x7FF;
     turn = (0x800 - (angle - turn)) * 2 & 0xFFF;
 #endif
-    sc = g_SnowSinCos[turn];
-    sinVal = sc[SNOW_SIN];
-    cosVal = sc[SNOW_COS];
-    work->mat.m[0][1] = 0;
-    work->mat.m[1][0] = 0;
-    work->mat.m[1][1] = 0x1000;
-    work->mat.m[1][2] = 0;
-    work->mat.m[2][1] = 0;
-    work->mat.m[0][2] = sinVal;
-    sinVal = -sinVal;
-    work->mat.m[0][0] = cosVal;
-    work->mat.m[2][0] = sinVal;
-    work->mat.m[2][2] = cosVal;
+    SnowYawMatrix(turn, &work->mat);
     ApplyMatrixLV(&work->mat, (VECTOR*)&g_SnowRider.velocityX, (VECTOR*)&g_SnowRider.velocityX);
     return turn;
 }
+
+s32 (*g_SnowZoneHandlers[9])(SnowTrackWork* work) = {
+    SnowStayOnTile,
+    SnowEnterNextTile,
+    SnowEnterPreviousTile,
+    SnowStayOrEnterNextTile,
+    SnowEnterLeftCourse,
+    SnowEnterRightCourse,
+    SnowStayOrEnterLeftCourse,
+    SnowStayOrEnterRightCourse,
+    SnowLeaveTrack,
+};

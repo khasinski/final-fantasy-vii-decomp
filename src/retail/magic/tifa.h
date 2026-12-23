@@ -71,28 +71,88 @@ typedef struct {
     VECTOR direction;
 } TifaDrawCtx;
 
-// Standard PsyQ inline_c.h GTE far-color macro (RFC/GFC/BFC), not yet in include/psxsdk/inline_c.h.
-#define gte_SetFarColor(r0, r1, r2)                                                                                    \
-    __asm__ volatile("sll $12, %0, 4;"                                                                                 \
-                     "sll $13, %1, 4;"                                                                                 \
-                     "sll $14, %2, 4;"                                                                                 \
-                     "ctc2 $12, $21;"                                                                                  \
-                     "ctc2 $13, $22;"                                                                                  \
-                     "ctc2 $14, $23"                                                                                   \
-                     :                                                                                                 \
-                     : "r"(r0), "r"(r1), "r"(r2)                                                                       \
-                     : "$12", "$13", "$14")
-
-// Reads the textures again.
-typedef struct {
-    u8 pad00[0xC];
-    void* data;
-    s16 mode;
-} TifaVramEvent;
-
 #define TIFA_CTX ((TifaDrawCtx*)0x1F800000)
 
+// Bones of Tifa
+#define TIFA_BODY 1
+#define TIFA_HIP 16
+#define TIFA_FOOT 23
+#define TIFA_HAND 32
+
+// What the updates of the attacks and the pictures that they start keep in a slot.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 scale;
+    s16 pad0E[3];
+    s16 target;
+    s16 pad16;
+    s16 palette;
+    s16 duration;
+    s16 pad1C[2];
+} TifaHitEffect;
+
+// A model or a picture that grows and fades.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 scale;
+    s16 scaleVel;
+    s16 rotY;
+    s16 rotYVel; // of a shockwave: how slowly it stops
+    s16 target;
+    s16 clut;
+    s16 duration;
+    s16 fadeStart;
+    s16 pad1C[2];
+} TifaBlastEffect;
+
+// A rock that is thrown up and falls.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos; // pad: the angle of the shadow
+    s16 rotX;
+    s16 velY;
+    s16 rotZ;
+    s16 accelY;
+    s16 scale;
+    s16 rotXVel;
+    s16 model;
+    s16 rotZVel;
+    s16 duration;
+    s16 fadeStart;
+} TifaDebrisEffect;
+
+// How far an effect with a fadeStart has faded, up to full.
+#define FADE_PROGRESS(effect, full)                                                                                    \
+    ((full) / ((effect)->duration - (effect)->fadeStart) * ((effect)->frame - (effect)->fadeStart))
+
+#define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
+#define SET_MODEL_DESC(prims, renderFlags, depth, page, palette)                                                       \
+    MODEL_DESC->model = prims;                                                                                         \
+    MODEL_DESC->flags = renderFlags;                                                                                   \
+    MODEL_DESC->uvOffset = 0;                                                                                          \
+    MODEL_DESC->color = depth;                                                                                         \
+    MODEL_DESC->tpage = page;                                                                                          \
+    MODEL_DESC->clut = palette
+
 extern s32 g_MagicCaster;
+extern s32 g_MagicTargetMask;
+extern SVECTOR g_MagicCasterPos;
+extern SVECTOR g_MagicTifaChargePos; // the fist
+extern SVECTOR g_MagicTargetHome;
+extern SVECTOR g_MagicTargetHead;
+extern SVECTOR g_MagicTargetFeet;
+extern u_long g_MagicTexture[];
+extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
+extern s32* g_MagicFlipSlot;
+extern s32 g_MagicFlashModel[];
+extern u8 g_BattleMenuLocked;
+extern u16 g_BattleSennkokuTargetMask;
+extern u16 g_BattleSennkokuCandidateMask;
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 extern s32 g_MagicNextTrail;
@@ -105,6 +165,8 @@ extern SVECTOR g_MagicInnerRing[];
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicTransformPoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
+void MagicBuildCircle(s32 count, s32 radius);
+void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
 void MagicProjectTri(TifaDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);

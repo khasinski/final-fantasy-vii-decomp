@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 #include "spad_stack.h"
-#include <psxsdk/inline_c.h>
+#include "gte_far_color.h"
 
 typedef struct {
     u16 v0;

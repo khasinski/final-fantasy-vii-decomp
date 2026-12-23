@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -14,8 +12,6 @@ typedef struct {
 
 extern MagicBlastEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
-
-void MagicDrawImpact(void);
 
 // Ten bursts around the attacker, who blows up.
 void MagicUpdateBlast(void) {

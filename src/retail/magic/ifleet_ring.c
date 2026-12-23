@@ -1,19 +1,8 @@
 //! PSYQ=3.5
 #include "ifleet.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 scale;
-    s16 pad16[5];
-} IfleetRingEffect;
-
-extern IfleetRingEffect g_BattleEffectSlots[];
-
-void MagicDrawIfleetRing(void) {
-    IfleetRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+void MagicDrawRing(void) {
+    IfleetEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = slot->frame;
     s32 angle;
     s32 s;
@@ -34,7 +23,7 @@ void MagicDrawIfleetRing(void) {
     s = (slot->scale * (((rsin(angle / 4) * 0x3000) >> 12) + 0x1000)) >> 12;
     g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vz = s;
     g_MagicRingWork->scale.vy = slot->scale;
-    RotMatrixYXZ(&slot->rot, &g_MagicRingWork->mat);
+    RotMatrixYXZ(&slot->velocity, &g_MagicRingWork->mat);
     g_MagicRingWork->mat.t[0] = slot->pos.vx;
     g_MagicRingWork->mat.t[1] = slot->pos.vy;
     g_MagicRingWork->mat.t[2] = slot->pos.vz;
@@ -46,6 +35,6 @@ void MagicDrawIfleetRing(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
-        slot->rot.vy += 0x80;
+        slot->velocity.vy += 0x80;
     }
 }

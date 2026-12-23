@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
-#define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -42,14 +39,9 @@ void MagicDrawRingExpand(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    MODEL_DESC->model = g_MagicRingModelA;
-    MODEL_DESC->flags = MODEL_SEMI_TRANS;
-    MODEL_DESC->uvOffset = 0;
-    MODEL_DESC->color = 0x80;
-    MODEL_DESC->tpage = 0x20;
-    MODEL_DESC->clut = 0;
+    SET_MODEL_DESC(g_MagicRingModelA, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
     if (effect->frame >= effect->fadeStart) {
-        MODEL_DESC->color = 0x80 - (0x80 / (effect->duration - effect->fadeStart)) * (effect->frame - effect->fadeStart);
+        MODEL_DESC->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
     g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
@@ -81,14 +73,9 @@ void MagicDrawDomeExpand(void) {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    MODEL_DESC->model = g_MagicRingModelB;
-    MODEL_DESC->flags = MODEL_SEMI_TRANS;
-    MODEL_DESC->uvOffset = 0;
-    MODEL_DESC->color = 0x80;
-    MODEL_DESC->tpage = 0x20;
-    MODEL_DESC->clut = 0;
+    SET_MODEL_DESC(g_MagicRingModelB, MODEL_SEMI_TRANS, 0x80, 0x20, 0);
     if (effect->frame >= effect->fadeStart) {
-        MODEL_DESC->color = 0x80 - (0x80 / (effect->duration - effect->fadeStart)) * (effect->frame - effect->fadeStart);
+        MODEL_DESC->color = 0x80 - FADE_PROGRESS(effect, 0x80);
     }
     g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {

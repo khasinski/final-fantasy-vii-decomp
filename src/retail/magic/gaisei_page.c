@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-
-extern void* g_BattlePrim;
+#include "gaisei.h"
 
 // Covers the left part of the screen with the picture of the ground.
 void MagicDrawPage(void) {

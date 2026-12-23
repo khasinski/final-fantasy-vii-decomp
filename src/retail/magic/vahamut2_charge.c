@@ -7,7 +7,7 @@ extern Vahamut2GroundWork* g_MagicOrbWork;
 extern ModelRenderDesc g_MagicBallDesc;
 
 void MagicDrawEnergyOrb(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 p;
 
@@ -20,7 +20,7 @@ void MagicDrawEnergyOrb(void) {
         if (frame < 10) {
             *(u32*)&g_MagicOrbDesc.color = 0x2E808080;
         } else {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
             return;
         }
     }
@@ -37,7 +37,7 @@ void MagicDrawEnergyOrb(void) {
 
 // The orbs come from all sides and meet in front of the mouth of the dragon.
 void MagicSpawnEnergyOrbs(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 i;
 
@@ -62,14 +62,14 @@ void MagicSpawnEnergyOrbs(void) {
             child->scale = rand() % 0x300 + 0x300;
         }
         if (++effect->frame >= 22) {
-            effect->state = -1;
+            effect->state = EFFECT_DONE;
         }
     }
 }
 
 // The ball in which the energy gathers
 void MagicDrawChargeBall(void) {
-    Vahamut2Effect* effect = SELF;
+    Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
     s32 scale;
@@ -88,7 +88,7 @@ void MagicDrawChargeBall(void) {
                 t = (frame << 12) / 15;
                 scale = (-(t * 0x1800) >> 12) + 0x2000;
             } else {
-                effect->state = -1;
+                effect->state = EFFECT_DONE;
                 return;
             }
         }

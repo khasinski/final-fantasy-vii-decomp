@@ -144,8 +144,21 @@ typedef struct {
     s16 data[1];
 } FieldTilemap;
 
+#ifdef FIELD_EXIT_ARROWS
+#define NUM_EXIT_ARROWS 12
+
+typedef struct {
+    // First the arrows in the middle of the gateways, then those at the places listed in the triggers of the map.
+    SPRT_16 sprites[NUM_EXIT_ARROWS * 2];
+    DR_MODE drawMode;
+} FieldArrowPrims;
+#endif
+
 typedef struct {
     OT_TYPE ot[4096];     // 0x00000: Main scene ordering table
+#ifdef FIELD_EXIT_ARROWS
+    FieldArrowPrims arrows; // moves everything below
+#endif
     OT_TYPE otFadeDrenv;  // 0x0418c: Fade draw environment OT entry
     OT_TYPE otSceneDrenv; // 0x04190: Scene draw environment OT entry
 
@@ -489,6 +502,12 @@ void FieldModelAddToRender(FieldModelPart* part);
 
 // field_model_scale.c
 void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force);
+
+#ifdef FIELD_EXIT_ARROWS
+// field_arrow.c of the retail game
+void FieldArrowsInit(SPRT_16* sprite, DR_MODE* drawMode);
+void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGateway* gateways);
+#endif
 
 #if defined(RETAIL_JP_INT) && !defined(WORLD_DIALOG)
 // The field of the International version was compiled without the event debugger

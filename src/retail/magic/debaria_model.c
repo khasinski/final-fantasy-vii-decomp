@@ -5,7 +5,7 @@
 
 #define SHARD g_MagicShards[barrier][faces]
 
-extern s16 g_MagicSineTable[1025]; // the first quarter
+extern s16 g_MagicSines[1025]; // the first quarter
 extern s16 g_MagicShardFade[SHARD_FRAMES];
 
 // Shards near the middle of the barrier break off last, and fly faster.
@@ -153,15 +153,15 @@ static s32 GetSine(s16 angle) {
     angle &= 0xFFF;
     if (angle < 0x800) {
         if (angle < 0x400) {
-            sine = g_MagicSineTable[angle];
+            sine = g_MagicSines[angle];
         } else {
-            sine = g_MagicSineTable[0x800 - angle];
+            sine = g_MagicSines[0x800 - angle];
         }
     } else {
         if (angle < 0xC00) {
-            sine = -g_MagicSineTable[angle - 0x800];
+            sine = -g_MagicSines[angle - 0x800];
         } else {
-            sine = -g_MagicSineTable[0x1000 - angle];
+            sine = -g_MagicSines[0x1000 - angle];
         }
     }
     return sine;
@@ -173,15 +173,15 @@ static s32 GetCosine(s16 angle) {
     angle &= 0xFFF;
     if (angle < 0x800) {
         if (angle < 0x400) {
-            cosine = g_MagicSineTable[0x400 - angle];
+            cosine = g_MagicSines[0x400 - angle];
         } else {
-            cosine = -g_MagicSineTable[angle - 0x400];
+            cosine = -g_MagicSines[angle - 0x400];
         }
     } else {
         if (angle < 0xC00) {
-            cosine = -g_MagicSineTable[0xC00 - angle];
+            cosine = -g_MagicSines[0xC00 - angle];
         } else {
-            cosine = g_MagicSineTable[angle - 0xC00];
+            cosine = g_MagicSines[angle - 0xC00];
         }
     }
     return cosine;

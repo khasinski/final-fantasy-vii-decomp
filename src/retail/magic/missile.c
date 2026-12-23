@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define FLIGHT_FRAMES 20
 #define SMOKE_COUNT 12
 #define SPARK_COUNT 10

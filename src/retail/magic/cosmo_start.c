@@ -3,7 +3,6 @@
 
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern CVECTOR g_BattleStageFarColor;
 extern u8 g_BattleMenuLocked;
 extern u_long g_MagicTexture[];
 

@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include <common.h>
-#include <battle/battle.h>
-
-s32 BattleEffectRegister(void (*callback)(void));
+#include "effect.h"
 
 #ifndef MAGIC_SOURCE_BONE
 #define MAGIC_SOURCE_BONE 0

@@ -45,15 +45,10 @@ extern RotationWork* g_MagicHandWork;
 extern SVECTOR g_MagicSummonOffset;
 extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
-extern SVECTOR g_MagicHandPos;
 extern MATRIX g_MagicShardMatrices[];
 extern MagicShard g_MagicShards[];
 extern u8 g_BattleStageHideFlags;
 
-void MagicDrawVeil(void);
-void MagicUpdateSnow(void);
-void MagicUpdateGather(void);
-void MagicUpdateRelease(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Sets up a shard for every triangle of a model; returns the next free one.

@@ -176,7 +176,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
 
 void MagicUpdateRibbon(MagicRibbon* ribbon) {
     MATRIX matrix;
-    s32 unused[2];
+    SVECTOR unused;
 
     if (!g_BattlePaused) {
         g_MagicRibbonRotation.vy = ribbon->angle;
@@ -226,7 +226,7 @@ MagicRibbon* MagicNewRibbon(void) {
 }
 
 void MagicUpdateHeal(void) {
-    s32 unused[16];
+    MATRIX unused[2];
     MagicHealEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicHealEffect* child;
     MagicRibbon* ribbon;

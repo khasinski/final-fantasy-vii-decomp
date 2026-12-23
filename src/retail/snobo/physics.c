@@ -33,7 +33,7 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
             if ((push ^ rider->velocityZ) >= 0) {
                 pushZ = push - push * rider->speed / 2048;
             }
-            if (g_SnowSpecialFlag) {
+            if (g_SnowDoublePush) {
                 pushX *= 2;
                 pushZ *= 2;
             }
@@ -57,7 +57,7 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowRiderWork* work) {
             }
             rider->velocityZ = velocityZ;
 #endif
-            if (!(rider->state.bytes[0] >= 3 && rider->state.bytes[0] <= 6) &&
+            if (!(rider->state.bytes[0] >= SNOW_STATE_JUMP && rider->state.bytes[0] <= SNOW_STATE_TRICK) &&
                 (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
                 rider->gravity = 0;
                 rider->velocity = rider->speed;

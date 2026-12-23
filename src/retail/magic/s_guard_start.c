@@ -1,12 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "s_guard.h"
 
-extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
-void MagicClearParticles(void);
-void MagicDrawParticles(void);
-void MagicUpdateSound(void);
 void MagicAttachTarget(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {
