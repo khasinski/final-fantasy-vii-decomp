@@ -28,10 +28,13 @@ typedef struct {
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
 extern AlexEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
+extern s32 g_MagicTargets;
+extern u_long g_MagicTexture[];
+extern u8 g_BattleStageHideFlags;
 extern MATRIX g_MagicScene; // turned to the targets, behind or before them
 extern SVECTOR g_MagicSceneRotation;
 
-void MagicShakeCamera(void);
+void MagicJoltCamera(void);
 void MagicUpdateDampedSmoke(void);
 s32 MagicSpawnMouthSmoke(void);
 void MagicSweepBeam(void);
@@ -39,7 +42,9 @@ void MagicDrawBlastBall(void);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
 void MagicDrawWhiteout(void);
-void MagicUpdateDebris(void);
+void MagicUpdateRubble(void);
 void MagicDrawCracks(void);
+void MagicRaiseAlexander(void);
+void MagicUpdateAlexander(void);
 
 #endif

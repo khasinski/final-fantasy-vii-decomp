@@ -17,7 +17,7 @@ extern SVECTOR g_MagicMouthPos;
 extern AlexJetWork* g_MagicJetWork;
 
 // Shakes the camera up and down, less and less.
-void MagicShakeCamera(void) {
+void MagicJoltCamera(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 offset;
 
