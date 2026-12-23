@@ -3,7 +3,7 @@
 
 #include <common.h>
 
-// Sine and cosine from a table of the overlay: the stack is in the scratchpad where they are used.
+// Sine and cosine from a table of the overlay, not from the library.
 extern s16 g_MagicSineTable[]; // a quarter of the circle
 
 static s32 Sine(s32 angle) {
