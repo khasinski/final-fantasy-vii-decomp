@@ -94,7 +94,7 @@ typedef union {
         /* 0x0C */ s32 reservedC[7];
         /* 0x28 */ enum JetObjectAwardMode awardMode;
         /* 0x2C */ s32 awardTilt;
-        /* 0x30 */ s32 reserved30;
+        /* 0x30 */ s32 unused30; // only cleared
         /* 0x34 */ s32 health;
         /* 0x38 */ s32 reserved38[3];
         /* 0x44 */ s32 spawnSfx;

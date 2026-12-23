@@ -144,10 +144,10 @@ s32 CondorAddExplosion(CondorUnit* unit) {
             x = unit->pos.vx;
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
             g_CondorSoundParam1 = 0x40;
-            g_CondorSoundParam2 = 0;
+            g_CondorSoundId = 0;
             AkaoExec();
             g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
-            g_CondorSoundParam2 = 0xF;
+            g_CondorSoundId = 0xF;
             g_CondorSoundParam1 = (x & 0x1FF) >> 2;
             AkaoExec();
             g_CondorExplosions[i].step = 0;

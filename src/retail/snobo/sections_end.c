@@ -25,7 +25,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
                         speed = 0x40000;
                     }
                     g_SnowRider.velocity = speed;
-                    SnowPlaySfx(2, SNOW_SFX_10C, 0);
+                    SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
                 }
             } while (0);
         }

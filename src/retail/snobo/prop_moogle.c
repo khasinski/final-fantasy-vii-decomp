@@ -66,7 +66,7 @@ void SnowPropSignHit(SnowProp* prop) {
     } else if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(2, SNOW_SFX_10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
         }
         prop->timer = 1;
     }
