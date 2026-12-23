@@ -18,7 +18,7 @@ void MagicSpawnLaserTarget(s32 target, s32 caster) {
 void MagicStartLaser2(s32 targetMask, s32 caster) {
     s16 i;
 
-    BattleEffectRegister(MagicFlipLaserPage);
+    BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, MagicSpawnLaserTarget);
     BattlePlaySoundAtActor(0x6C, caster, 0x40);

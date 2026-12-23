@@ -13,7 +13,7 @@ typedef struct {
     s16 spin;
     s16 roll;
     s16 radius;
-    s16 size;
+    s16 size; // of the shape: how far it has changed to the next one
     s16 growth;
     s16 route; // to the camera, 0 while it circles
     s16 pad1E;
