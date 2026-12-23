@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
 
-
 void MagicDrawFlareOverlay(void) {
     Vahamut2Effect* effect = SELF;
     s32 frame = effect->frame;
