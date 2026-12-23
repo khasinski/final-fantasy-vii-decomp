@@ -106,7 +106,7 @@ typedef struct {
     /* 0x96 */ s16 spurtLane; // The lane at the start, taken again in the final spurt.
     /* 0x98 */ s16 spurtSegment; // The final spurt starts here.
     /* 0x9A */ s16 canSpurt;
-    /* 0x9C */ s16 unusedEffect; // Set by an item effect.
+    /* 0x9C */ s16 unusedEffect; // Set by a name effect.
     /* 0x9E */ s16 unusedFlag;
     /* 0xA0 */ s16 fastStart; // A long and very fast dash after the start.
     /* 0xA2 */ s16 steadySpeed; // Always runs at runSpeed when it does not dash.
@@ -400,10 +400,11 @@ extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
 extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
 
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
-// The six kana are stored without a terminator. The final two bytes vary with the name.
+// Six kana without a terminator. The first Japanese version joins the start of one name and the end of another one;
+// each half also gives the racer an effect of ChocoboApplyNameEffect.
 typedef struct {
-    u8 name[6];
-    u8 suffix[2];
+    /* 0x0 */ u8 name[6];
+    /* 0x6 */ u8 effects[2];
 } ChocoboName;
 #endif
 
@@ -510,7 +511,7 @@ void ChocoboInitModels(FieldModelData* data, s32 course);
 
 s32 ChocoboCalcAngle(s16 x, s16 y);
 s32 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to);
-void ChocoboApplyItemEffect(s32 id, s32 effect);
+void ChocoboApplyNameEffect(s32 id, s32 effect);
 // Sixteen BGR555 entries per rider, transferred as 32-bit words.
 #define CHOCOBO_CLUT_WORDS 8
 
@@ -540,8 +541,21 @@ void ChocoboDrawHud(void);
 void ChocoboDrawFade(void);
 void ChocoboUpdateRacer(s16 id);
 void ChocoboMoveRacer(s16 id);
-void ChocoboUpdateCameraAnchor(s32 mode);
-void ChocoboStartProp(s16 node);
+void ChocoboUpdateCameraAnchor(s32 followSpeed);
+void ChocoboStartProp(s16 prop);
+
+// The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
+// their notes make GCC keep the constants of the loop in registers.
+#define SET_LIGHT_CHANNEL(channel, value)                \
+    {                                                    \
+        g_ChocoboLightParams[(channel) * 2] = (value);   \
+        g_ChocoboLightParams[(channel) * 2 + 1] = (value) >> 8; \
+    }
+#define SET_MOUNT_LIGHT(red, green, blue)                \
+    SET_LIGHT_CHANNEL(0, red)                            \
+    SET_LIGHT_CHANNEL(1, green)                          \
+    SET_LIGHT_CHANNEL(2, blue)                           \
+    g_ChocoboLightParams[6] = 1
 
 // Display of the race.
 extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
