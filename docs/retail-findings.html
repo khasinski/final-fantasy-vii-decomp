@@ -33,6 +33,7 @@ td,th{text-align:left;padding:7px 4px;border-bottom:1px solid var(--line)}.quote
 select{width:100%;font:inherit;line-height:1.6;border:1px solid var(--sub);padding:10px;background:#fffefa;color:inherit}
 #prizePicker{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:16px 0}
 #verdict{display:block;color:var(--ink);font-weight:bold}
+.mask{font:clamp(15px,3.8vw,25px)/2.4 var(--mono);white-space:nowrap;margin:6px 0 16px}.mask b{background:var(--teal);color:white;padding:5px 2px}.quote:last-child .mask b{background:var(--orange)}
 </style>
 <main>
 <header><a href="index.html">← Reaktor nr 1</a><span>FFVII / PSX · 8 wydań</span></header>
@@ -173,6 +174,50 @@ select{width:100%;font:inherit;line-height:1.6;border:1px solid var(--sub);paddi
 <tr><td>PAL DE i obie ES</td><td>0x800A8F4C</td><td>676 B</td></tr>
 </tbody></table>
 <p>W pierwszym JP plik CHOCOBO.DAT jest w katalogu FIELD i zawiera surowe zasoby. Pozostałe wydania korzystają z katalogu MINI i kompresji LZS. Porównanie dotyczy samych tabel segmentów. Tekstury w lokalizacjach PAL różnią się między sobą.</p>
+</details>
+</section>
+<section id="earth-harp">
+<span class="tag">08 / ITEMMENU · Earth Harp</span>
+<h2>Co zrobiłaby harfa, gdyby menu pozwoliło jej użyć?</h2>
+<p class="lead">W USA i wszystkich pięciu wydaniach PAL po wybraniu Earth Harp gra mogłaby ustawić Cait Sithowi i Vincentowi poziom 1 oraz 16 777 215 punktów doświadczenia. Wcześniejszy test blokuje tę ścieżkę. W obu japońskich wydaniach samego fragmentu kodu brak.</p>
+<div class="two">
+<div class="quote">
+<span class="tag">Potion · 0x00</span>
+<div class="mask">1111 1111 1111 1<b>0</b>00</div>
+<h3>0xFFF8 &amp; 4 = 0</h3>
+<p>Menu przepuszcza przedmiot do dalszych testów. Nadal trzeba wskazać odpowiedni cel.</p>
+</div>
+<div class="quote">
+<span class="tag">Earth Harp · 0x67</span>
+<div class="mask">1111 1111 1111 1<b>1</b>11</div>
+<h3>0xFFFF &amp; 4 = 4</h3>
+<p>Gra odrzuca wybór, zanim porówna numer przedmiotu z 0x67. W JP maska ma wartość 0xFFFE, ale zaznaczony bit jest taki sam.</p>
+</div>
+</div>
+<p>Wyróżniony bit zakazuje użycia z menu poza walką. Obie maski pochodzą z danych na płycie USA.</p>
+<details>
+<summary>Jak odtworzyć wynik i sprawdzić zapisy do pamięci</summary>
+<p>W piątym rozpakowanym bloku KERNEL.BIN każdy rekord zajmuje 28 bajtów. Maska leży 10 bajtów od początku rekordu, więc dla Earth Harp jej adres w bloku to <code>103 × 28 + 10 = 0xB4E</code>. Funkcja pod <code>0x801D0DCC</code> dodaje ograniczenia tylko dla identyfikatorów 0x46 i 0x62.</p>
+<table>
+<thead><tr><th>ITEMMENU</th><th>Test bitu</th><th>Stała 0x67</th></tr></thead>
+<tbody>
+<tr><td>USA, PAL EN/DE/FR</td><td>801D1B0C</td><td>801D1B1C</td></tr>
+<tr><td>PAL ES, obie rewizje</td><td>801D1ADC</td><td>801D1AEC</td></tr>
+<tr><td>JP, JP International</td><td colspan="2">Brak obsługi harfy</td></tr>
+</tbody>
+</table>
+<p>Za porównaniem jest wywołanie dźwięku 0x107 oraz dziesięć zapisów do dwóch rekordów postaci. Offsety liczymy od początku każdego rekordu w pamięci gry.</p>
+<table>
+<thead><tr><th>Pole</th><th>Cait Sith</th><th>Vincent</th></tr></thead>
+<tbody>
+<tr><td>+0 · ID</td><td>6</td><td>7</td></tr>
+<tr><td>+1 · poziom</td><td>1</td><td>1</td></tr>
+<tr><td>+14 · poziom Limit</td><td>1</td><td>1</td></tr>
+<tr><td>+15 · pasek Limit</td><td>255</td><td>255</td></tr>
+<tr><td>+60 · EXP</td><td>0xFFFFFF</td><td>0xFFFFFF</td></tr>
+</tbody>
+</table>
+<p>To wynik analizy kodu i domyślnych tabel z ośmiu płyt. Nie ustaliliśmy, do czego twórcy używali tej ścieżki ani jak gra zareagowałaby na taką kombinację poziomu i doświadczenia.</p>
 </details>
 </section>
 <footer><span>Analiza kodu i danych płyt PSX</span><a href="regions.html">Mapa zgodności wersji →</a></footer>
