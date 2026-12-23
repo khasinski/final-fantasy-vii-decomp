@@ -64,7 +64,7 @@ typedef struct {
     /* 0x10 */ u8 reserved10;
     /* 0x11 */ u8 prop;
     /* 0x12 */ u8 reserved12;
-    /* 0x13 */ u8 drawFlags;
+    /* 0x13 */ s8 drawFlags;
     /* 0x14 */ u8 r;
     /* 0x15 */ u8 g;
     /* 0x16 */ u8 b;
@@ -171,7 +171,7 @@ typedef struct {
 
 typedef struct {
     SVECTOR vertex[4];
-    u32 color2;
+    u32 color3;
     u32 color0;
 } ChocoboCourseQuad;
 
