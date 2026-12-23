@@ -89,9 +89,9 @@ inline void HighwayRiderReset(s32 index) {
     s32 i;
 
     state = &g_HighwayRiders[index].state;
-    g_HighwayRiders[index].reserved0 = 0;
-    g_HighwayRiders[index].reserved4 = 0;
-    g_HighwayRiders[index].reserved8 = 0;
+    g_HighwayRiders[index].unused0[0] = 0;
+    g_HighwayRiders[index].unused0[1] = 0;
+    g_HighwayRiders[index].unused0[2] = 0;
     g_HighwayRiders[index].rotation.vx = 0;
     g_HighwayRiders[index].rotation.vy = 0;
     g_HighwayRiders[index].rotation.vz = 0;

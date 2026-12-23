@@ -61,7 +61,7 @@ void SnowLeftSign(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowLeftSignFall;
-            SnowPlaySfx(1, SNOW_SFX_10C, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
         }
@@ -89,7 +89,7 @@ void SnowRightSign(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowRightSignFall;
-            SnowPlaySfx(1, SNOW_SFX_10C, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
         }

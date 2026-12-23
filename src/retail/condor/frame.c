@@ -126,7 +126,7 @@ void CondorUpdateFrame(void) {
                     if (g_CondorAllyCount <= CONDOR_ALLIES) {
                         g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
                         g_CondorSoundParam1 = 0x40;
-                        g_CondorSoundParam2 = 0;
+                        g_CondorSoundId = 0;
                         AkaoExec();
                         if (CondorOpenRing() == 1) {
                             CondorStartPhase(CONDOR_LIGHT_FULL);

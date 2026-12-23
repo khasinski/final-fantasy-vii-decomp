@@ -28,7 +28,7 @@ void SnowPropObstacle(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(2, SNOW_SFX_10C, 0);
+            SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
         }
         prop->init.update = SNOW_PROP_AFTER_HIT;
     }
@@ -114,7 +114,7 @@ void SnowPropHitToSink(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropSink;
-            SnowPlaySfx(1, SNOW_SFX_10C, 0x7F);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 0x7F);
         } else {
             prop->init.update = SnowPropIdle;
         }

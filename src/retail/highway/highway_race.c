@@ -7,7 +7,7 @@ const MATRIX g_HighwayIdentityMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 
 void HighwayScratchpadInit(void) {
     g_HighwayCameraMatrices = &g_HighwayCameraStorage;
     g_HighwayScratchpad = HIGHWAY_SCRATCHPAD;
-    g_HighwayScratchA8 = HIGHWAY_SCRATCHPAD->padA8;
+    g_HighwayUnusedScratch = HIGHWAY_SCRATCHPAD->unusedA8;
     g_HighwayWorldMatrix = &HIGHWAY_SCRATCHPAD->worldMatrix;
     g_HighwayScratchBase = HIGHWAY_SCRATCHPAD;
     g_HighwaySubdivVerts[0] = &HIGHWAY_SCRATCHPAD->vertices[0];
@@ -99,7 +99,7 @@ void HighwayRaceInit(void) {
     g_HighwayGauges[3].maxHp = 0xFFFF;
     for (i = 0; i < LEN(g_HighwayGauges); i++) {
         g_HighwayGauges[i].damage = 0;
-        g_HighwayGauges[i].reserved = 0;
+        g_HighwayGauges[i].unused6 = 0;
         g_HighwayGauges[i].flash = 0;
         g_HighwayGauges[i].iconState = 1;
         g_HighwayGauges[i].hp = g_HighwayGauges[i].maxHp;
