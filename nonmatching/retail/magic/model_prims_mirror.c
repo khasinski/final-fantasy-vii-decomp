@@ -8,6 +8,8 @@
 // Mirrors the texture of the flat faces upside down.
 // sting+0xb40, 2844 bytes: the original keeps "14 - shift" of the first two loops in a register and
 // the shift on the stack, we get it the other way round. All other instructions are the same.
+// A dead assignment in the first two loops moves the allocation to the right registers, so the original
+// probably had a few more statements there that the compiler dropped.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
     s32 opz;
