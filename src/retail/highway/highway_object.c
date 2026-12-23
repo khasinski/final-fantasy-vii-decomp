@@ -2,7 +2,6 @@
 
 #include "highway_private.h"
 
-
 // Mark every object free and rebuild the object index free list.
 void HighwayObjectsInit(void) {
     s32 i;
@@ -116,7 +115,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
                 obj->frame = 0;
             }
             obj->frame = (obj->frame + 1) % 3;
-            obj->currentModel = obj->frame + 170;
+            obj->currentModel = obj->frame + HIGHWAY_MODEL_CRASH_FLASH;
             obj->node->model = g_HighwayModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 3) {
@@ -132,7 +131,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
                 obj->frame = 0;
             }
             obj->frame = (obj->frame + 1) % 3;
-            obj->currentModel = obj->frame + 178;
+            obj->currentModel = obj->frame + HIGHWAY_MODEL_FLASH;
             obj->node->model = g_HighwayModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 2) {

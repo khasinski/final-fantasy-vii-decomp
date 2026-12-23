@@ -1,12 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
 #include "script.h"
-#include "cloud_poses.h"
-
-#ifndef SNOW_VARIABLE_POSE
-extern s32 g_SnowPoses[SNOW_POSE_COUNT][29];
-extern s16 g_SnowOffsets[SNOW_POSE_COUNT][3];
-#endif
+#include "poses.h"
 
 #ifdef SNOW_VARIABLE_POSE
 void SnowBeginPose(s32 frames, s32 curve) {

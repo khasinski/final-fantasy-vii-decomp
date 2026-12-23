@@ -1,0 +1,38 @@
+# Textures, models, animations and courses that the build extracts from the discs, for the sources that include
+# them. tools/scripts/extract_assets.py describes the columns. The bytes are reported apart from written data.
+# module versions place type count name
+
+# The tiles of a course (SnowTile), and what every segment of it is
+snobo * @ s16*200,u32*49,u8*288 76 g_SnowTiles
+snobo * + u8 601 g_SnowSectionTiles
+snobo * + s32 601 g_SnowSectionModels
+snobo * + s32*3 601 g_SnowSectionOrigins
+snobo * + s16 601 g_SnowSectionHeadings
+snobo * + u8 601 g_SnowSectionFlags
+snobo * + u8 601 g_SnowSectionZones
+snobo2 * @ s16*200,u32*49,u8*288 58 g_SnowTiles
+snobo2 * + u8 636 g_SnowSectionTiles
+snobo2 * + s32 636 g_SnowSectionModels
+snobo2 * + s32*3 636 g_SnowSectionOrigins
+snobo2 * + s16 636 g_SnowSectionHeadings
+snobo2 * + u8 636 g_SnowSectionFlags
+snobo2 * + u8 636 g_SnowSectionZones
+
+# The poses of the riders and where they move the body, and the skeletons
+snobo JP @ s32*29 209 g_SnowPoses
+snobo JP @ s16*3 209 g_SnowOffsets
+snobo !JP @ s32*29 117 g_SnowPoses
+snobo !JP @ s16*3 117 g_SnowOffsets
+snobo * @ s16*32 19 g_SnowBones
+snobo2 JP @ s32*29 209 g_SnowPoses
+snobo2 JP @ s16*3 209 g_SnowOffsets
+snobo2 JP @ s16*32 19 g_SnowBones
+snobo2 !JP *g_SnowRiderScripts+0x4 s32*29 117 g_SnowCloudPoses
+snobo2 !JP *g_SnowRiderScripts+0x8 s16*3 117 g_SnowCloudOffsets
+snobo2 !JP *g_SnowRiderScripts+0x3C s32*32 97 g_SnowTifaPoses
+snobo2 !JP *g_SnowRiderScripts+0x40 s16*3 97 g_SnowTifaOffsets
+snobo2 !JP *g_SnowRiderScripts+0x74 s32*29 99 g_SnowCidPoses
+snobo2 !JP *g_SnowRiderScripts+0x78 s16*3 99 g_SnowCidOffsets
+snobo2 !JP **g_SnowSkeletons+0x0 s16*30 19 g_SnowCloudJoints
+snobo2 !JP **g_SnowSkeletons+0x4 s16*30 21 g_SnowTifaJoints
+snobo2 !JP **g_SnowSkeletons+0x8 s16*30 19 g_SnowCidJoints

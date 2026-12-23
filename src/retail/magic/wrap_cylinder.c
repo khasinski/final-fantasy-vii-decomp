@@ -15,10 +15,9 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     s32 upper;
     s32 lower;
     s32 n; // angle of a quad, then quads in a row
-    s32 x, y, z;
+    s32 x, y, z; // in the last loop, x and y are the indices of the quads
     s32 i;
-    s32 j; // in the last loop, the right edge of the next quad
-    u8 right;
+    s32 j; // in the last loop, the right edge of the quad
     s32 value; // a word on the move, then the left edge of a quad
     s32 rest;
 
@@ -97,16 +96,15 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
                 value = 0;
             }
         }
-        right = j;
-        j = value;
-        face[x].u0 = face[x].u2 = j;
-        face[x].u1 = face[x].u3 = right;
+        face[x].u0 = face[x].u2 = value;
+        face[x].u1 = face[x].u3 = j;
         face[x].v0 = face[x].v1 = 0xC0;
         face[x].v2 = face[x].v3 = 0x80;
-        face[y].u0 = face[y].u2 = right;
-        face[y].u1 = face[y].u3 = j;
+        face[y].u0 = face[y].u2 = j;
+        face[y].u1 = face[y].u3 = value;
         face[y].v0 = face[y].v1 = 0xC0;
         face[y].v2 = face[y].v3 = 0xFF;
+        j = value;
     }
     return face;
 }

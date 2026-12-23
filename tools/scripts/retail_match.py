@@ -18,14 +18,15 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from elftools.elf.elffile import ELFFile
-from extract_assets import write_assets
+from extract_assets import place_assets, write_assets
 
-from retail import address_map, effect_units, layout
-from retail_data import match_extra
+from retail import BOOT, address_map, effect_units, layout
+from retail_data import contradictions, cross, listed, match_extra
 
 CONFIG = Path("configs/retail")
 REFERENCE = Path("reference/ff7-decomp")
 JR_RA = struct.pack("<I", 0x03E00008)
+MIN_FIXED = 24  # bytes besides the addresses that a search needs
 
 
 def module_for(src):
@@ -118,6 +119,53 @@ def object_code(obj, *, named_calls=False):
     return text, relocs, functions
 
 
+def jump_tables(obj):
+    """Yield the words of .rodata that lead into a function: (offset in .rodata, offset in .text).
+
+    A word that leads to the start of one is a pointer to it, which is data."""
+    with obj.open("rb") as f:
+        elf = ELFFile(f)
+        rel = elf.get_section_by_name(".rel.rodata")
+        if not rel:
+            return []
+        data = elf.get_section_by_name(".rodata").data()
+        sym = elf.get_section_by_name(".symtab")
+        text = elf.get_section_index(".text")
+        starts = {s["st_value"] for s in sym.iter_symbols()
+                  if s["st_shndx"] == text and s["st_info"]["type"] == "STT_FUNC"}
+        words = []
+        for r in rel.iter_relocations():
+            symbol = sym.get_symbol(r["r_info_sym"])
+            if symbol["st_shndx"] == text:
+                at = r["r_offset"]
+                words.append((at, struct.unpack_from("<I", data, at)[0] + symbol["st_value"]))
+    return [(at, dest) for at, dest in words if dest not in starts]
+
+
+def check_jump_tables(tables, spans, addresses, target, origin):
+    """The instructions of a switch do not show which case goes where, only its table does."""
+    for at, dest in tables:
+        if not any(a <= dest < b for a, b in spans):
+            continue
+        if ".rodata" not in addresses:
+            raise ValueError("no address for the jump table")
+        place = int(addresses[".rodata"], 16) - origin + at
+        word = struct.pack("<I", int(addresses[".text"], 16) + dest)
+        if place < 0 or target[place : place + 4] != word:
+            raise ValueError(f"jump table differs at {place:#x}")
+
+
+def fixed_bytes(size, relocs):
+    """Bytes that a search compares. Those of the addresses match anything."""
+    return size - sum(4 if kind == 4 else 2 for _, kind, *_ in relocs)
+
+
+def infer_whole(text, relocs, target, origin, gp):
+    if fixed_bytes(len(text), relocs) < MIN_FIXED:
+        raise ValueError("too few bytes for a search")
+    return infer(text, relocs, target, origin, gp)
+
+
 def infer(text, relocs, target, origin, gp, offset_in_object=0):
     start = locate(text, relocs, target)
     names = {".text": origin + start - offset_in_object}
@@ -150,7 +198,9 @@ def infer(text, relocs, target, origin, gp, offset_in_object=0):
 
 
 def link(obj, entry, output_path=None, *, check_rodata=False):
-    # Ignore data contents. Referenced sections still need virtual addresses.
+    """Link the code of an object at the addresses of a map entry and return it.
+
+    Its data is left out, but the sections that the code refers to need their addresses."""
     lines = ["SECTIONS {"]
     for name, value in entry["addresses"].items():
         if name.startswith("."):
@@ -170,7 +220,7 @@ def link(obj, entry, output_path=None, *, check_rodata=False):
     output = output_path.with_suffix(".elf")
     subprocess.run(
         [
-            os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "ld",
+            cross() + "ld",
             "-EL",
             "-T",
             ld,
@@ -220,8 +270,7 @@ def tools_key():
     files += [f for f in Path("include").rglob("*") if f.suffix in (".inc", ".s")]
     for file in sorted(files):
         digest.update(f"{file}\0".encode() + file.read_bytes())
-    assembler = os.environ.get("FF7D_CROSS", "mipsel-linux-gnu-") + "as"
-    digest.update(subprocess.check_output([assembler, "--version"]))
+    digest.update(subprocess.check_output([cross() + "as", "--version"]))
     return digest.hexdigest()
 
 
@@ -253,6 +302,12 @@ def input_state(paths, version):
     return [[p, file_digest(p), names.get(os.path.basename(p), [])] for p in paths]
 
 
+def object_inputs(obj):
+    """The files an object was compiled from, as the preprocessor listed them."""
+    words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
+    return [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+
+
 class DirectCache:
     """Finds the object of an unchanged source without starting a preprocessor.
 
@@ -266,6 +321,7 @@ class DirectCache:
         self.version = version
         key = hashlib.sha256(text.encode()).hexdigest()
         self.folder = Path(store) / "direct" / key[:2] / key
+        self.inputs = []  # of the object that find returned
 
     def find(self):
         for entry in self.folder.glob("*.json"):
@@ -274,14 +330,14 @@ class DirectCache:
                 if saved["inputs"] == input_state(
                     [p for p, *_ in saved["inputs"]], self.version
                 ):
+                    self.inputs = [p for p, *_ in saved["inputs"]]
                     return (entry.with_suffix(".o")).read_bytes()
             except (OSError, ValueError):
                 continue
         return None
 
     def add(self, obj, started):
-        words = Path(f"{obj}.d").read_text().replace("\\\n", " ").split("\n", 1)[0]
-        paths = [os.path.relpath(p) for p in words.split(":", 1)[1].split()]
+        paths = object_inputs(obj)
         # An input that changed during the compilation says nothing about the object.
         if any(os.stat(p).st_mtime_ns >= started for p in paths):
             return
@@ -294,7 +350,74 @@ class DirectCache:
             temporary.replace(self.folder / (name + suffix))
 
 
-def compile_unit(src, version, folder, info, target):
+def map_symbols(plan, module):
+    """Addresses of the names in the matched code of a module, if the code agrees on them."""
+    values = {}
+    units = [u for source, u in plan["units"].items() if module_for(Path(source)) == module]
+    units += plan.get("effects", {}).get(module, {}).values()
+    for unit in units:
+        for group in unit.get("groups", [unit]):
+            for name, value in group["addresses"].items():
+                if name[0] != ".":
+                    values.setdefault(name, set()).add(int(value, 16))
+    return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
+
+
+@cache
+def reviewed_plan(version):
+    path = address_map(version)
+    return json.loads(path.read_text()) if path.exists() else {"units": {}}
+
+
+@cache
+def asset_list():
+    path = CONFIG / "assets.txt"
+    return tuple(path.read_text().splitlines()) if path.exists() else ()
+
+
+def retail_assets(version, module, info, target, plan):
+    """The rows of configs/retail/assets.txt for a module with their addresses, and the names without one."""
+    lines = [line for line in asset_list() if line.startswith(module + " ")]
+    if not lines:
+        return [], []
+    symbols = map_symbols(plan or reviewed_plan(version), module)
+    return place_assets(lines, version, module, symbols, target, info["origin"])
+
+
+WRITTEN = {}
+
+
+def prepare_retail_assets(version, module, info, target, plan):
+    """Extract the content of a module that its sources include."""
+    rows, missing = retail_assets(version, module, info, target, plan)
+    if WRITTEN.get((version, module)) == (rows, missing):
+        return
+    folder = Path("assets") / version / module
+    if rows:
+        write_assets(rows, target, info["origin"], folder)
+    for name in missing:  # one of an earlier run may come from another place
+        (folder / f"{name}.inc").unlink(missing_ok=True)
+    WRITTEN[version, module] = rows, missing
+
+
+def missing_assets(version, module):
+    """Names in the list whose place the matched code does not tell, for a message."""
+    return WRITTEN.get((version, module), ([], []))[1]
+
+
+def effect_assets(listing, module, version):
+    """Rows of the demo's asset list with the addresses of a retail version."""
+    rows = [line.split() for line in listing if line.startswith(module + " ")]
+    # The code of choco0 is 32 bytes longer in the demo and in the Japanese original than in the
+    # later releases, so everything behind it moved. No other shared effect changed its size.
+    if module == "magic_choco0" and version != "JP":
+        for row in rows:
+            row[1] = hex(int(row[1], 16) - 32)
+    return rows
+
+
+def compile_unit(src, version, folder, info, target, plan=None):
+    """Compile a source. The plan tells where its assets are, without one the reviewed map does."""
     cpp = f"-Iassets/{version}"
     if src.is_relative_to(REFERENCE):
         # Skip the upstream assembly stubs. Only locally compiled C is eligible.
@@ -310,16 +433,10 @@ def compile_unit(src, version, folder, info, target):
     module = module_for(src)
     obj = folder / module / (src.name + ".o")
     if module.startswith("magic_"):
-        rows = [
-            l.split()
-            for l in Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
-            if l.startswith(module + " ")
-        ]
-        # Original Japanese Choco/Mog has 32 extra bytes before both arrays.
-        if version == "JP" and module == "magic_choco0":
-            for row in rows:
-                row[1] = hex(int(row[1], 16) + 32)
+        listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
+        rows = effect_assets(listing, module, version)
         write_assets(rows, target, info["origin"], Path("assets") / version / module)
+    prepare_retail_assets(version, module, info, target, plan)
     env = dict(
         os.environ,
         FF7D_VERSION="PREVIEWS",
@@ -335,6 +452,7 @@ def compile_unit(src, version, folder, info, target):
         direct = DirectCache(env["FF7D_OBJ_CACHE"], src, version, env)
         if (data := direct.find()) is not None:
             obj.write_bytes(data)
+            Path(f"{obj}.d").write_text(f"{obj}: {' '.join(direct.inputs)}\n")
             return obj
     started = time.time_ns()
     with obj.with_suffix(".log").open("wb") as log:
@@ -342,7 +460,9 @@ def compile_unit(src, version, folder, info, target):
             ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
         )
         if proc.returncode:
-            raise RuntimeError(f"compiler failed for {src}, see {log.name}")
+            unknown = missing_assets(version, module)
+            hint = f" ({module}: no matched code leads to {', '.join(unknown)})" if unknown else ""
+            raise RuntimeError(f"compiler failed for {src}, see {log.name}{hint}")
     if direct:
         direct.add(obj, started)
     return obj
@@ -362,7 +482,7 @@ def check_range(module, start, size, limit, ranges):
         raise ValueError(f"overlapping {module} code at {start:#x}")
 
 
-def find_groups(code, target, info, gp, module, occupied):
+def find_groups(code, target, info, gp, module, occupied, tables=()):
     """Use unique, aligned functions. Group only compatible placements of a .o."""
     text, relocs, functions = code
     groups = []
@@ -371,7 +491,7 @@ def find_groups(code, target, info, gp, module, occupied):
         if size < 32 or off % 4 or off + size > len(text):
             continue
         local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
-        if size - sum(4 if r[1] == 4 else 2 for r in local) < 24:
+        if fixed_bytes(size, local) < MIN_FIXED:
             continue
         try:
             entry = infer(
@@ -380,6 +500,9 @@ def find_groups(code, target, info, gp, module, occupied):
             addrs = entry["addresses"]
             start = int(addrs[".text"], 16) + off - info["origin"]
             check_range(module, start, size, len(target), claimed)
+            check_jump_tables(
+                tables, [(off, off + size)], addrs, target, info["origin"]
+            )
         except ValueError:
             continue
         if not all(0x80000000 <= int(v, 16) < 0x80200000 for v in addrs.values()):
@@ -393,11 +516,11 @@ def find_groups(code, target, info, gp, module, occupied):
         group["addresses"].update(addrs)
         group["functions"][name] = [off, size]
         claimed.append((start, start + size))
-    add_enclosed(groups, code, target, info, gp, module, claimed)
+    add_enclosed(groups, code, target, info, gp, module, claimed, tables)
     return groups
 
 
-def add_enclosed(groups, code, target, info, gp, module, claimed):
+def add_enclosed(groups, code, target, info, gp, module, claimed, tables):
     """Add functions too short or too similar for a search of their own. Matched neighbours
     on both sides, with the same placement as in the object, leave only one position."""
     text, relocs, functions = code
@@ -415,11 +538,11 @@ def add_enclosed(groups, code, target, info, gp, module, claimed):
                     run.append((off, size, name))
                 continue
             for item in run or ():
-                add_function(group, item, code, target, info, gp, module, claimed)
+                add_function(group, item, code, target, info, gp, module, claimed, tables)
             run = []
 
 
-def add_function(group, item, code, target, info, gp, module, claimed):
+def add_function(group, item, code, target, info, gp, module, claimed, tables):
     text, relocs, _ = code
     off, size, name = item
     local = [(p - off, *r) for p, *r in relocs if off <= p < off + size]
@@ -434,6 +557,9 @@ def add_function(group, item, code, target, info, gp, module, claimed):
             gp,
             off,
         )["addresses"]
+        check_jump_tables(
+            tables, [(off, off + size)], addrs, target, info["origin"]
+        )
     except ValueError:
         return
     if all(group["addresses"].get(k, v) == v for k, v in addrs.items()):
@@ -509,6 +635,9 @@ def check_group(obj, code, group, module, target, info, occupied):
             kind == 7 and "_gp" not in group["addresses"]
         ):
             raise ValueError(f"missing relocation target {symbol}")
+    check_jump_tables(
+        jump_tables(obj), spans, group["addresses"], target, info["origin"]
+    )
     with TemporaryDirectory(dir=obj.parent) as tmp:
         partial = Path(tmp) / obj.name
         partial.write_bytes(select_relocations(obj.read_bytes(), spans))
@@ -636,7 +765,7 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
             obj, (text, relocs, functions) = objects[name]
             if discover:
                 try:
-                    candidate = infer(
+                    candidate = infer_whole(
                         text, relocs, target, info["origin"], manifest["gp"]
                     )
                 except ValueError:
@@ -701,6 +830,35 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
             )
 
 
+def listed_files():
+    """Everything that the lists name, by the part of a map that holds it."""
+    return {
+        "units": [str(src) for src in listed("sources.txt")],
+        "assembly": [str(src) for src in listed("assembly.txt")],
+        "data": [str(src) for src in listed("data.txt")],
+        "effects": [f"{m}/{unit}" for m, units in effect_units().items() for unit in units],
+    }
+
+
+def saved_plans():
+    maps = {address_map(version) for version in BOOT}
+    return [json.loads(path.read_text()) for path in sorted(maps) if path.exists()]
+
+
+def not_in_maps(files, plans):
+    """Listed files that no release has in its map. verify would pass over them without a word."""
+    known = {part: set() for part in files}
+    for plan in plans:
+        for part in files:
+            known[part].update(
+                (f"{m}/{unit}" for m, units in plan.get(part, {}).items() for unit in units)
+                if part == "effects"
+                else plan.get(part, {})
+            )
+    missing = {part: [n for n in names if n not in known[part]] for part, names in files.items()}
+    return {part: names for part, names in missing.items() if names}
+
+
 def run(version, manifest, action):
     folder = Path("build") / version
     reviewed = address_map(version)
@@ -710,11 +868,7 @@ def run(version, manifest, action):
     output.unlink(missing_ok=True)
     if discover_mode:
         plan = {"exe": manifest["sha1"], "modules": {}, "units": {}}
-        sources = [
-            line.strip()
-            for line in (CONFIG / "sources.txt").read_text().splitlines()
-            if line.strip() and not line.startswith("#")
-        ]
+        sources = [str(src) for src in listed("sources.txt")]
     else:
         path = reviewed
         if not path.exists():
@@ -726,6 +880,12 @@ def run(version, manifest, action):
             raise ValueError(f"{path}: wrong executable revision")
         print(f"Address map: {path}")
         sources = plan["units"]
+        for part, names in not_in_maps(listed_files(), saved_plans()).items():
+            more = f" and {len(names) - 20} more" if len(names) > 20 else ""
+            print(
+                f"Not checked, {len(names)} files of {part} are in no map:"
+                f" {', '.join(names[:20])}{more}. Run discover if they are new."
+            )
     prepare_demo_assets(sources, version)
     totals = Counter()
     occupied = {}
@@ -745,12 +905,14 @@ def run(version, manifest, action):
             not discover_mode and plan["modules"][module] != sha
         ):
             raise ValueError(f"{module}: module SHA-1 mismatch")
-        obj = compile_unit(src, version, folder / "units", info, target)
+        obj = compile_unit(src, version, folder / "units", info, target, plan)
         ranges = occupied.setdefault(module, [])
         try:
             if discover_mode:
                 code = object_code(obj)
-                entry = infer(*code[:2], target, info["origin"], manifest["gp"])
+                entry = infer_whole(
+                    *code[:2], target, info["origin"], manifest["gp"]
+                )
             else:
                 entry = plan["units"][source]
             if "groups" in entry:
@@ -762,6 +924,13 @@ def run(version, manifest, action):
             actual = link(obj, entry)
             if actual != target[start : start + size]:
                 raise ValueError(f"{source}: linked .text differs at offset {start:#x}")
+            check_jump_tables(
+                jump_tables(obj),
+                [(0, size)],
+                entry["addresses"],
+                target,
+                info["origin"],
+            )
         except ValueError as exc:
             if not discover_mode:
                 raise
@@ -800,7 +969,10 @@ def run(version, manifest, action):
         ranges = occupied[module]
         code = object_code(obj, named_calls=True)
         if discover_mode:
-            groups = find_groups(code, target, info, manifest["gp"], module, ranges)
+            tables = jump_tables(obj)
+            groups = find_groups(
+                code, target, info, manifest["gp"], module, ranges, tables
+            )
         else:
             groups = entry["groups"]
             if not groups:
@@ -845,6 +1017,9 @@ def run(version, manifest, action):
     extra = match_extra(
         version, manifest, plan, discover_mode, folder, occupied, results
     )
+    named = [*results, *extra["assembly"]]
+    for line in contradictions(plan, named, manifest["modules"], module_for):
+        print(f"Contradiction in the names: {line}")
     if discover_mode:
         candidate.write_text(json.dumps(plan, indent=2) + "\n")
         print(f"Review {candidate} before adopting it as {reviewed}")

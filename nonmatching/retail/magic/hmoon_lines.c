@@ -17,6 +17,17 @@
 // other do while (0) blocks, an inner loop over the two rows and row += 0x100 are worse.
 // Worse: clut += 0x100, all other orders of the six stores, all loop forms, coordinates in another
 // order.
+// Second look, from the dumps of sched, lreg and sched2:
+// - sched1 puts a variable that is set once directly before its first use, wherever its statement stands. So row, clut
+//   and tpage can not be moved by the order of the statements, also not between the two "vy += 8".
+// - A variable that is set twice (clut += 0x100, row += tpageBase, row used for another value too) is not treated like
+//   that: its insns go up to the loads after RotAverage4 (25 differences). If row lives in another block too, it
+//   gets a3.
+//   The original therefore sets row, clut and tpage once each, at least after the first loop and cse passes.
+// - The stores 0, 1, 2, length, 3 only get the right registers as the length then takes v0 while the row group lives;
+//   sched2 can not move it behind u3 again.
+// - No difference: the type of the stores (cast or struct member), four variables for the words. CC1=2.7.2 is worse.
+// Still open: a form with the order 0, 1, 2, 3 in which the row group has fewer uses, or clut more.
 #include "../../../src/retail/magic/hmoon.h"
 
 // The picture goes on screen line by line, every line a little to the side of the last.

@@ -3,6 +3,20 @@
 
 #include <game.h>
 
+#define COPY_MATRIX(to, from)                                                                                          \
+    (to)->m[0][0] = (from)->m[0][0];                                                                                   \
+    (to)->m[0][1] = (from)->m[0][1];                                                                                   \
+    (to)->m[0][2] = (from)->m[0][2];                                                                                   \
+    (to)->m[1][0] = (from)->m[1][0];                                                                                   \
+    (to)->m[1][1] = (from)->m[1][1];                                                                                   \
+    (to)->m[1][2] = (from)->m[1][2];                                                                                   \
+    (to)->m[2][0] = (from)->m[2][0];                                                                                   \
+    (to)->m[2][1] = (from)->m[2][1];                                                                                   \
+    (to)->m[2][2] = (from)->m[2][2];                                                                                   \
+    (to)->t[0] = (from)->t[0];                                                                                         \
+    (to)->t[1] = (from)->t[1];                                                                                         \
+    (to)->t[2] = (from)->t[2]
+
 typedef struct {
     /* 0x00 */ SVECTOR v0;
     /* 0x08 */ SVECTOR v1;
@@ -48,7 +62,8 @@ typedef struct {
     /* 0xC */ JetModel* model;
 } JetModelDrawArgs; // size: 0x10
 
-// Doubly linked list node, chained by JetNodesInit with a 0x38 stride.
+// A model with its place in the scene. The nodes of every depth below the root node form a list, between a head and a
+// tail that JetNodesInit links.
 typedef struct JetNode {
     /* 0x00 */ JetModel* model;
     /* 0x04 */ MATRIX m;

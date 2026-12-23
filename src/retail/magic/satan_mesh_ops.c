@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
+#include "satan_ground.h"
 
 void MagicCopyTerrainVerts(SVECTOR* src) {
     s32 i;
@@ -31,11 +32,11 @@ void MagicDrawSatanTerrain(void) {
     g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
 }
 
-void MagicDrawSatanTerrainCustom(SatanTerrainDrawDesc* desc) {
-    desc->model = g_MagicTerrainModel;
-    desc->shift = 12;
-    desc->flag = 0;
-    desc->ot = g_cDb->ot;
-    desc->prim = g_MagicPrim;
-    g_MagicPrim = MagicDrawTerrainCustom(desc);
+void MagicDrawSatanTerrainCustom(GroundWork* work, s32 depth) {
+    work->model = (s32*)g_MagicTerrainModel;
+    work->otLen = 12;
+    work->flags = 0;
+    work->ot = g_cDb->ot;
+    work->prim = g_MagicPrim;
+    g_MagicPrim = MagicAddGround(work, depth);
 }

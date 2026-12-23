@@ -21,7 +21,7 @@ static inline s32 SubLengthXZ(void) {
 
     gte_readmac13(square, shift);
     square += shift;
-    gte_mtc2(square, 30);
+    gte_ldlzc(square);
     gte_waitzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;

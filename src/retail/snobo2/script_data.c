@@ -3,12 +3,6 @@
 #include "../snobo/script_data.c"
 
 #ifdef SNOW_VARIABLE_POSE
-extern s32 g_SnowCloudPoses[][29];
-extern s16 g_SnowCloudOffsets[][3];
-extern s32 g_SnowTifaPoses[][32];
-extern s16 g_SnowTifaOffsets[][3];
-extern s32 g_SnowCidPoses[][29];
-extern s16 g_SnowCidOffsets[][3];
 extern SnowCommand g_SnowTifaScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH];
 extern SnowCommand g_SnowCidScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH];
 

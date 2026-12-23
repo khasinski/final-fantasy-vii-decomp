@@ -20,13 +20,9 @@ static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
     c->nextSegment = nextId;
     segment = c->nextSegment;
     otherLane = 256 - c->laneWeight;
-    c->next.vx = LANE(segment, vx, otherLane);
-    c->next.vy = LANE(segment, vy, otherLane);
-    c->next.vz = LANE(segment, vz, otherLane);
+    SET_LANE_POINT(c->next, segment, otherLane);
     segment = (c->nextSegment + 1) % g_ChocoboSegCount;
-    next->vx = LANE(segment, vx, otherLane);
-    next->vy = LANE(segment, vy, otherLane);
-    next->vz = LANE(segment, vz, otherLane);
+    SET_LANE_POINT(*next, segment, otherLane);
 }
 
 // Moves the camera anchor, the seventh racer, along the course behind the focused chocobo. It starts the
@@ -45,35 +41,20 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     s32 trigger;
 
     seg = &g_ChocoboSegments[c->nextSegment];
-    side.vx = seg->p1.vx - seg->p0.vx;
-    side.vy = 0;
-    side.vz = seg->p1.vz - seg->p0.vz;
-    toRacer.vx = c->pos.vx - seg->p0.vx;
-    toRacer.vy = 0;
-    toRacer.vz = c->pos.vz - seg->p0.vz;
-    OuterProduct12(&side, &toRacer, &side);
+    TEST_SEGMENT_EDGE(side, toRacer, seg, c);
     if (side.vy >= 0) {
         c->stuckTime = 0;
         last = c->segment + 60;
         for (i = c->segment; i < last; i++) {
             id = (i + g_ChocoboSegCount) % g_ChocoboSegCount;
             seg = &g_ChocoboSegments[id];
-            side.vx = seg->p1.vx - seg->p0.vx;
-            side.vy = 0;
-            side.vz = seg->p1.vz - seg->p0.vz;
-            toRacer.vx = c->pos.vx - seg->p0.vx;
-            toRacer.vy = 0;
-            toRacer.vz = c->pos.vz - seg->p0.vz;
-            OuterProduct12(&side, &toRacer, &side);
+            TEST_SEGMENT_EDGE(side, toRacer, seg, c);
             if (side.vy < 0) {
                 break;
             }
         }
         AdvanceLane(c, id, g_ChocoboSegCount, &next);
-        dir.vx = next.vx - c->pos.vx;
-        dir.vy = 0;
-        dir.vz = next.vz - c->pos.vz;
-        VectorNormal(&dir, &dir);
+        SET_DIRECTION(dir, next, c);
         c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
         trigger = g_ChocoboSegments[c->segment].p1.pad;
         if (trigger) {
@@ -91,26 +72,9 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
             AkaoExec();
         }
     }
-    if (c->heading.vy - c->targetHeading.vy > 3000) {
-        c->heading.vy -= 4096;
-    }
-    if (c->heading.vy - c->targetHeading.vy < -3000) {
-        c->heading.vy += 4096;
-    }
-    c->heading.vy = (c->heading.vy * 7 + c->targetHeading.vy) / 8;
-    c->fraction.vx += rsin(c->heading.vy) * c->speed / 64;
-    c->fraction.vz += -rcos(c->heading.vy) * c->speed / 64;
-    c->pos.vx += c->fraction.vx / 4096;
-    c->pos.vz += c->fraction.vz / 4096;
-    c->fraction.vx &= 0x80000FFF;
-    c->fraction.vz &= 0x80000FFF;
-    side.vx = g_ChocoboSegments[c->nextSegment].p1.vx - g_ChocoboSegments[c->nextSegment].p0.vx;
-    side.vy = g_ChocoboSegments[c->nextSegment].p1.vy - g_ChocoboSegments[c->nextSegment].p0.vy;
-    side.vz = g_ChocoboSegments[c->nextSegment].p1.vz - g_ChocoboSegments[c->nextSegment].p0.vz;
-    toRacer.vx = g_ChocoboSegments[c->nextSegment].p0.vx - g_ChocoboSegments[c->segment].p0.vx;
-    toRacer.vy = g_ChocoboSegments[c->nextSegment].p0.vy - g_ChocoboSegments[c->segment].p0.vy;
-    toRacer.vz = g_ChocoboSegments[c->nextSegment].p0.vz - g_ChocoboSegments[c->segment].p0.vz;
-    OuterProduct12(&toRacer, &side, &normal);
+    TURN_RACER(c, 8);
+    MOVE_RACER(c, c->speed);
+    GET_SEGMENT_NORMAL(normal, side, toRacer, c);
     if (normal.vy) {
 #define PLANE_HEIGHT(n) \
     (((g_ChocoboSegments[n].p0.vx - c->pos.vx) * normal.vx + (g_ChocoboSegments[n].p0.vz - c->pos.vz) * normal.vz + \
@@ -220,8 +184,6 @@ void ChocoboUpdateEvent(void) {
     }
 }
 
-void ChocoboUpdateCamera(void);
-
 // The seventh racer carries the camera.
 #define ANCHOR g_ChocoboRacers[NUM_CHOCOBO]
 #define FOCUS g_ChocoboRacers[g_ChocoboFocusRacer]
@@ -235,7 +197,6 @@ void ChocoboUpdateCamera(void);
         d->vy = s->vy;                                                                                                 \
         d->vz = s->vz;                                                                                                 \
     }
-
 
 // Chooses the eye and the target of the camera, and the part of the course to draw.
 void ChocoboUpdateCameraAndEvents(void) {

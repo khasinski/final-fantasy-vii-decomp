@@ -1,6 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "script_commands.h"
-#include "cloud_poses.h"
+#include "poses.h"
 
 // The scripts that move the rider, with what their commands use.
 

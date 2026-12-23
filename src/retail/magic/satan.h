@@ -65,14 +65,6 @@ typedef struct {
     s16 pad18[4];
 } SatanEffect;
 
-typedef struct {
-    void* model;
-    u_long* ot;
-    s32 shift;
-    void* prim;
-    s32 flag;
-} SatanTerrainDrawDesc;
-
 extern s32 g_dbIndex;
 extern u8 g_BattleMenuLocked;
 extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
@@ -104,7 +96,6 @@ void MagicPushQueue(SatanQueue* queue, SVECTOR* item);
 void MagicThrowSpirits(void);
 void MagicDrawGlows(void);
 void MagicRenderGround(RECT* rect);
-void* MagicDrawTerrainCustom(SatanTerrainDrawDesc* desc);
 void MagicInitSatanScene(void);
 void MagicWaitScenePart(void);
 void MagicFlipSatanPage(void);

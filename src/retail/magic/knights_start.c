@@ -10,7 +10,6 @@ typedef struct {
 } KnightStartEffect;
 
 extern KnightStartEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicCasterPlace;
 extern s16 g_MagicKnightSwordBones[];
 extern s32 g_MagicKnightParams[];
 extern KnightView g_MagicKnightViews[KNIGHTS];
@@ -41,15 +40,15 @@ void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     knight->flags = 0;
     effect->knight = knight;
 
-    ApplyMatrixSV(&g_MagicCasterPlace, &g_MagicKnightViews[g_MagicKnightCount].target, &target);
-    target.vx += g_MagicCasterPlace.t[0];
-    target.vy += g_MagicCasterPlace.t[1];
-    target.vz += g_MagicCasterPlace.t[2];
-    ApplyMatrixSV(&g_MagicCasterPlace, &g_MagicKnightViews[g_MagicKnightCount].eye, &eye);
-    eye.vx += g_MagicCasterPlace.t[0];
-    eye.vy += g_MagicCasterPlace.t[1];
-    eye.vz += g_MagicCasterPlace.t[2];
+    ApplyMatrixSV(&g_MagicPlace, &g_MagicKnightViews[g_MagicKnightCount].target, &target);
+    target.vx += g_MagicPlace.t[0];
+    target.vy += g_MagicPlace.t[1];
+    target.vz += g_MagicPlace.t[2];
+    ApplyMatrixSV(&g_MagicPlace, &g_MagicKnightViews[g_MagicKnightCount].eye, &eye);
+    eye.vx += g_MagicPlace.t[0];
+    eye.vy += g_MagicPlace.t[1];
+    eye.vz += g_MagicPlace.t[2];
     BattleLookAt(&look, &eye, &target, &g_BattleCameraUp);
-    CompMatrix(&look, &g_MagicCasterPlace, &knight->place);
+    CompMatrix(&look, &g_MagicPlace, &knight->place);
     g_MagicKnightCount++;
 }
