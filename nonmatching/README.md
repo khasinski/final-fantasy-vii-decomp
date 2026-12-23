@@ -26,6 +26,9 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
+- `src/retail/field/field_opcodes.c`, JP_INT only: `OpcodeFuncMenu` (0x800CBC9C, 396 bytes) has all instructions, but
+  the pointers to the field state and to the script are in `a2` and `a3` instead of `a3` and `a2`. In the compiler both
+  have the same allocation priority. The other versions, with the event debugger, match.
 - `retail/magic/`: functions of the battle effects that are written but do not give the original bytes yet, or whose
   symbols no verified unit confirms. None of them is in `effects.txt`. The comment at the head of a file says what
   still differs: `alex_beam_color`, `alex_damped_smoke`, `alex_morph`, `alex_rising_smoke`, `alex_smoke_spin`,
