@@ -28,15 +28,6 @@ typedef struct {
     s16 pad16[5];
 } MagicRaiseEffect;
 
-typedef struct {
-    s16 blendAlpha;
-    s16 pulsePhase;
-    u8 colorR;
-    u8 colorG;
-    u8 colorB;
-    u8 pad;
-} MagicSavedLook;
-
 // The raising, in frames. The battle grows dark, the target comes into sight, and the others come back at the end.
 #define RAISE_FRAMES 75
 #define FADE_OUT_FRAMES 10

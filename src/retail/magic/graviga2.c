@@ -34,15 +34,9 @@ typedef struct {
     MATRIX matrix;
 } MagicSparkWork;
 
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicShellWork;
-
 #define TUNNEL_WORK ((MagicTunnelWork*)0x1F800000)
 #define RING_WORK ((MagicRingWork*)0x1F800000)
 #define SPARK_WORK ((MagicSparkWork*)0x1F800000)
-#define SHELL_WORK ((MagicShellWork*)0x1F800000)
 
 // Frames of the attack
 #define SPHERE_FRAME 4
@@ -330,8 +324,8 @@ void MagicDrawSphere(void) {
 
 void MagicDrawShell(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = &SHELL_WORK->matrix;
-    VECTOR* scale = &SHELL_WORK->scale;
+    MATRIX* matrix = SCRATCH_MATRIX;
+    VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
 
     frame = effect->frame;

@@ -3,17 +3,11 @@
 #include "effect_prims.h"
 
 typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicDomeWork;
-
-typedef struct {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR scale;
 } MagicSplinterWork;
 
-#define DOME_WORK ((MagicDomeWork*)0x1F800000)
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SMOKE_POS ((SVECTOR*)0x1F800000)
 #define DOME_FRAMES 20
@@ -45,8 +39,8 @@ extern s32 g_MagicDomeScale;
 
 void MagicDrawDome(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = &DOME_WORK->matrix;
-    VECTOR* scale = &DOME_WORK->scale;
+    MATRIX* matrix = SCRATCH_MATRIX;
+    VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
 
     frame = effect->frame;
@@ -83,7 +77,7 @@ void MagicDrawDome(void) {
 
 void MagicDrawScorch(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = &DOME_WORK->matrix;
+    MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame;
 
     frame = effect->frame;
@@ -238,9 +232,9 @@ void MagicDrawFlash(void) {
     g_MagicFlashMatrix.t[0] = effect->pos.vx;
     g_MagicFlashMatrix.t[1] = effect->pos.vy;
     g_MagicFlashMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicFlashMatrix, &DOME_WORK->matrix);
-    SetRotMatrix(&DOME_WORK->matrix);
-    SetTransMatrix(&DOME_WORK->matrix);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicFlashMatrix, SCRATCH_MATRIX);
+    SetRotMatrix(SCRATCH_MATRIX);
+    SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
