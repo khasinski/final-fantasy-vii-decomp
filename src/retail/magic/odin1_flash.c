@@ -9,12 +9,20 @@ extern ModelRenderDesc g_MagicSky;
 extern MATRIX g_MagicSkyMatrix;
 extern MATRIX* g_MagicSkyView;
 
-void* MagicAddSkyPrims(ModelRenderDesc* model, u_long** ot, s32 shift, void* prim);
+void* MagicAddSkyPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
+
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    VECTOR scale;
+} MagicSparkWork;
+
+#define SPARK_WORK ((MagicSparkWork*)0x1F800000)
 
 // Grows, rises and turns; dark at both ends.
 void MagicDrawSpark(void) {
-    VECTOR* scale = (VECTOR*)0x1F800020;
-    MATRIX* matrix = SCRATCH_MATRIX;
+    VECTOR* scale = &SPARK_WORK->scale;
+    MATRIX* matrix = &SPARK_WORK->matrix;
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
@@ -134,7 +142,7 @@ void MagicDrawSky(void) {
     SetRotMatrix(g_MagicSkyView);
     SetTransMatrix(g_MagicSkyView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = MagicAddSkyPrims(&g_MagicSky, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddSkyPrims(&g_MagicSky, (u_long*)g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

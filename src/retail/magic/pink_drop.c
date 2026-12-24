@@ -32,7 +32,7 @@ void MagicDrawRing(void) {
     MATRIX turn;
     s32 flag;
     s16 i;
-    MagicDrop* effect = (MagicDrop*)CURRENT_EFFECT;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicDrop* child;
     s16 angle;
 

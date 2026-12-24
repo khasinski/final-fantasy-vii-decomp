@@ -37,7 +37,7 @@ extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
-void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
+void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
 
@@ -170,7 +170,7 @@ void MagicUpdateRide(void) {
         SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
         SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, (u_long*)g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused) {
         return;

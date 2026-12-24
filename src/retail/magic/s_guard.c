@@ -31,6 +31,23 @@ typedef struct {
     s16 pad1E;
 } MagicGuardEffect;
 
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    long flag;
+    SVECTOR rotation;
+    VECTOR scale;
+} MagicParticleWork;
+
+typedef struct {
+    SVECTOR vector;
+    MATRIX matrix;
+    VECTOR scale;
+} MagicShardWork;
+
+#define PARTICLE_WORK ((MagicParticleWork*)0x1F800000)
+#define SHARD_WORK ((MagicShardWork*)0x1F800000)
+
 extern MagicGuardEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
@@ -38,10 +55,10 @@ extern SpriteRenderDesc g_MagicShard;
 
 void MagicDrawParticles(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = SCRATCH_MATRIX;
-    long* flag = (long*)0x1F800020;
-    SVECTOR* rotation = (SVECTOR*)0x1F800024;
-    VECTOR* scale = (VECTOR*)0x1F80002C;
+    MATRIX* matrix = &PARTICLE_WORK->matrix;
+    long* flag = &PARTICLE_WORK->flag;
+    SVECTOR* rotation = &PARTICLE_WORK->rotation;
+    VECTOR* scale = &PARTICLE_WORK->scale;
     MagicParticle* particle;
     s32 count;
     s32 i;
@@ -130,9 +147,9 @@ void MagicUpdateTrail(void) {
 
 void MagicDrawShard(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    SVECTOR* vector = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
-    VECTOR* scale = (VECTOR*)0x1F800028;
+    SVECTOR* vector = &SHARD_WORK->vector;
+    MATRIX* matrix = &SHARD_WORK->matrix;
+    VECTOR* scale = &SHARD_WORK->scale;
     s32 frame;
 
     frame = effect->frame;
@@ -176,8 +193,8 @@ void MagicUpdateTarget(void) {
     if (g_BattlePaused) {
         return;
     }
-    vector = (SVECTOR*)0x1F800000;
-    matrix = (MATRIX*)0x1F800008;
+    vector = &SHARD_WORK->vector;
+    matrix = &SHARD_WORK->matrix;
     if (effect->frame == 0) {
         g_BattleStageTint.color.r = 0x80;
         g_BattleStageTint.color.g = 0x60;
