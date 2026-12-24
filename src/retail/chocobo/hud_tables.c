@@ -13,8 +13,9 @@ s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS] = {5, 2, 3, 0, 0, 1};
 // ... and by the place of one that has finished.
 s32 g_ChocoboFinishFrames[NUM_CHOCOBO] = {3, 4, 0, 0, 0, 1};
 
-// The two halves of the sign that the race can be left now.
-SPRT g_ChocoboSkipSprites[2] = {
+// The signs that blink over the icons of the first two racers when the second one has finished. From then on Start
+// ends the race.
+SPRT g_ChocoboTopTwoSprites[2] = {
     CHOCOBO_SPRITE(PRIM_SPRT, 15, 26, 0, 199, getClut(624, 243), 24, 24),
     CHOCOBO_SPRITE(PRIM_SPRT, 53, 34, 24, 199, getClut(624, 244), 24, 24),
 };

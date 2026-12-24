@@ -73,7 +73,7 @@ void ChocoboApplyNameEffect(s32 id, s32 effect) {
 #define TEIOH_LENGTH 8
 #else
 #define TEIOH_LENGTH 7
-// The number of names that the rivals draw from. Each one occurs once in a race.
+// The number of names that the racers draw from. No entry is drawn twice in a race.
 #if defined(RETAIL_PAL_FR)
 #define NUM_NAMES 40 // One more than the table has.
 #elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)

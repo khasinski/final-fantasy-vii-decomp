@@ -35,7 +35,7 @@ const SPRT g_ChocoboBetSprites[] = {
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 295, 48, 216, 48, getClut(576, 486), 24, 12), // Behind the speed
 #endif
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 290, 218, 216, 32, getClut(576, 486), 32, 12), // Behind the money
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 256, 192, 184, 240, getClut(576, 487), 26, 16), // Above the money
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 256, 192, 184, 240, getClut(576, 487), 26, 16), // Before the racer's number
 #ifdef CHOCOBO_TRANSLATED
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 30, 32), // Upper right corner
 #else
@@ -177,7 +177,7 @@ void ChocoboBetMenu(void) {
                             break;
                         }
                     }
-                    // The fourth ticket replaces the oldest one.
+                    // The fourth ticket replaces the one of the next slot: the oldest, unless one was given back.
                     if (k == LEN(bets)) {
                         if (++slot >= LEN(bets)) {
                             slot = 0;
@@ -429,50 +429,50 @@ void ChocoboDealPrizes(void) {
 
     switch (g_ChocoboRaceClass) {
     case CHOCOBO_CLASS_C:
-        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableC;
+        g_ChocoboPrizePtr = g_ChocoboPrizeTableC;
         break;
     case CHOCOBO_CLASS_B:
-        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableB;
+        g_ChocoboPrizePtr = g_ChocoboPrizeTableB;
         break;
     case CHOCOBO_CLASS_A:
-        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableA;
+        g_ChocoboPrizePtr = g_ChocoboPrizeTableA;
         break;
     case CHOCOBO_CLASS_S:
-        g_ChocoboPrizePtr = (ChocoboPrize*)&g_ChocoboPrizeTableS;
+        g_ChocoboPrizePtr = g_ChocoboPrizeTableS;
         break;
     }
     i = 0;
     hasExclusive = 0;
-    // The first word of the pool is its size.
-    poolSize = *(s32*)g_ChocoboPrizePtr;
+    poolSize = g_ChocoboPrizePtr->count;
     g_ChocoboPrizePtr++;
     g_ChocoboPrizeIds[0] = g_ChocoboPrizeIds[1] = g_ChocoboPrizeIds[2] = -1;
     exclusiveId = -1;
     // Both tests for the third prize are in the code, at the top and at the end of the loop.
     while (i != CHOCOBO_BET_PRIZES) {
         prizeIndex = rand() % poolSize;
-        id = g_ChocoboPrizePtr[prizeIndex].id;
+        id = g_ChocoboPrizePtr[prizeIndex].prize.id;
         if (id == g_ChocoboPrizeIds[0] || id == g_ChocoboPrizeIds[1] || id == g_ChocoboPrizeIds[2]) {
             continue;
         }
-        if (g_ChocoboPrizePtr[prizeIndex].bonusOnly) {
-            if (hasExclusive && g_ChocoboPrizePtr[prizeIndex].exclusive) {
+        if (g_ChocoboPrizePtr[prizeIndex].prize.bonusOnly) {
+            if (hasExclusive && g_ChocoboPrizePtr[prizeIndex].prize.exclusive) {
                 continue;
             }
             if (g_ChocoboBonusFlag) {
                 g_ChocoboPrizeIds[i++] = id;
             }
-            if (g_ChocoboPrizePtr[prizeIndex].exclusive) {
-                exclusiveId = g_ChocoboPrizePtr[prizeIndex].id;
+            // An error of the game: an exclusive prize that was refused here still keeps out the other ones.
+            if (g_ChocoboPrizePtr[prizeIndex].prize.exclusive) {
+                exclusiveId = g_ChocoboPrizePtr[prizeIndex].prize.id;
                 hasExclusive = -1;
             }
         } else {
-            if (hasExclusive && g_ChocoboPrizePtr[prizeIndex].exclusive) {
+            if (hasExclusive && g_ChocoboPrizePtr[prizeIndex].prize.exclusive) {
                 continue;
             }
             g_ChocoboPrizeIds[i++] = id;
-            if (g_ChocoboPrizePtr[prizeIndex].exclusive) {
-                exclusiveId = g_ChocoboPrizePtr[prizeIndex].id;
+            if (g_ChocoboPrizePtr[prizeIndex].prize.exclusive) {
+                exclusiveId = g_ChocoboPrizePtr[prizeIndex].prize.id;
                 hasExclusive = -1;
             }
         }
@@ -537,7 +537,7 @@ void ChocoboDealPrizes(void) {
             setlen(&g_ChocoboBuffers[1].ticketCards[i][k], 9);
         }
     }
-    g_ChocoboGilPtr = (u32*)&Savemap.gil;
+    g_ChocoboGilPtr = &Savemap.gil;
     g_ChocoboFocusRacer = 0;
 }
 
