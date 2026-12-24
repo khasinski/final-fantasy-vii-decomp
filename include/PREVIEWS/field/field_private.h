@@ -485,7 +485,7 @@ void FieldWindowReset(s16 window);
 s32 FieldWindowSetStateToClose(s16 window);
 void FieldDialogSetStyleAndFlags(s16 window, u8 style, s16 flags);
 void FieldWindowResetTextAll(void);
-void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height);
+void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
 void FieldDialogMove(s16 window, s16 dx, s16 dy);
 void FieldDialogSetWindowHeight(s16 window, s16 height);
 s32 FieldDialogMessageUpdateStates(u8 window, u8 message);

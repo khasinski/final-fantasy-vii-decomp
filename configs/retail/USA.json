@@ -1221,7 +1221,7 @@
         "FieldDialogAskUpdateStates": "0x800d5228",
         "FieldDialogMessageUpdateStates": "0x800d4eb4",
         "FieldDialogMove": "0x800d4e24",
-        "FieldDialogSetSize": "0x800d4c68",
+        "FieldDialogSetPosAndSize": "0x800d4c68",
         "FieldDialogSetStyleAndFlags": "0x800d4bc0",
         "FieldDialogSetWindowHeight": "0x800d4e88",
         "FieldEntityDirByVec": "0x800a8640",

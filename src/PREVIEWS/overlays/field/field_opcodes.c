@@ -117,8 +117,8 @@ static void PartyReplace(u8* newParty);
 static void PartyFromBank2ToSave(s32 changed);
 static void PartyRemove(u8* party, u8* toRemove);
 static void PartyAdd(u8* party, u8* toAdd);
-static s32 FieldEventJoinSet(s16 entityId, s16 speed);
-static s32 FieldEventSplitSet(s16 entityId, s16 x, s16 y, u8 direction, s16 speed);
+static s32 FieldEventJoinUpdate(s16 entityId, s16 speed);
+static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 speed);
 static s32 FieldEventSplitJoinEndMove(s16 entityId);
 static void FieldEventSplitJoinSetTurn(s16 entityId, u8 startDirection, u8 endDirection);
 static s32 FieldEventSplitJoinEndTurn(s16 entityId);
@@ -3599,7 +3599,7 @@ s32 OpcodeFuncPxyzi(void) {
 }
 
 /*
- * Field-script opcode VISI (0xA4): show the model of the entity, or hide it with 0
+ * Field-script opcode VISI (0xA4): 1 shows the model of the entity, anything else (usually 0) hides it
  */
 s32 OpcodeFuncVisi(void) {
     u8 modelId;
@@ -3758,7 +3758,7 @@ s32 OpcodeFuncWsize(void) {
     y = PARAM_16(4);
     width = PARAM_16(6);
     height = PARAM_16(8);
-    FieldDialogSetSize(GET_PARAM_U8(1), x, y, width, height);
+    FieldDialogSetPosAndSize(GET_PARAM_U8(1), x, y, width, height);
     PC_INC(10);
     return 0;
 }
@@ -5239,13 +5239,13 @@ s32 OpcodeFuncJoin(void) {
     g_EntityForSplitJoin = g_CurrentEntity;
     partyChar2 = FIELD_PARTY(1);
     if (partyChar2 != CHAR_EMPTY) {
-        done2 = FieldEventJoinSet(g_CharIdToEntity[partyChar2], GET_PARAM_U8(1));
+        done2 = FieldEventJoinUpdate(g_CharIdToEntity[partyChar2], GET_PARAM_U8(1));
     } else {
         done2 = 1;
     }
     partyChar3 = FIELD_PARTY(2);
     if (partyChar3 != CHAR_EMPTY) {
-        done3 = FieldEventJoinSet(g_CharIdToEntity[partyChar3], GET_PARAM_U8(1));
+        done3 = FieldEventJoinUpdate(g_CharIdToEntity[partyChar3], GET_PARAM_U8(1));
     } else {
         done3 = 1;
     }
@@ -5294,7 +5294,7 @@ s32 OpcodeFuncSplit(void) {
     if (partyChar2 == CHAR_EMPTY) {
         partyChar2 = 1;
     } else {
-        partyChar2 = FieldEventSplitSet(g_CharIdToEntity[partyChar2], FieldEventReadMemoryS16(1, 4),
+        partyChar2 = FieldEventSplitUpdate(g_CharIdToEntity[partyChar2], FieldEventReadMemoryS16(1, 4),
                                         FieldEventReadMemoryS16(2, 6), FieldEventReadMemoryU8(3, 8), GET_PARAM_U8(14));
     }
     partyChar3 = FIELD_PARTY(2);
@@ -5302,7 +5302,7 @@ s32 OpcodeFuncSplit(void) {
         partyChar3 = 1;
     } else {
         partyChar3 =
-            FieldEventSplitSet(g_CharIdToEntity[partyChar3], FieldEventReadMemoryS16(4, 9),
+            FieldEventSplitUpdate(g_CharIdToEntity[partyChar3], FieldEventReadMemoryS16(4, 9),
                                FieldEventReadMemoryS16(5, 11), FieldEventReadMemoryU8(6, 13), GET_PARAM_U8(14));
     }
 
@@ -5337,7 +5337,7 @@ s32 OpcodeFuncSplit(void) {
     return 1;
 }
 
-static s32 FieldEventJoinSet(s16 entityId, s16 speed) {
+static s32 FieldEventJoinUpdate(s16 entityId, s16 speed) {
     VECTOR start, target;
     s32 distance;
     s16 pcEntity;
@@ -5393,7 +5393,7 @@ static s32 FieldEventJoinSet(s16 entityId, s16 speed) {
     return 0;
 }
 
-static s32 FieldEventSplitSet(s16 entityId, s16 x, s16 y, u8 direction, s16 speed) {
+static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 speed) {
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugPrintValue("split p1=", entityId, 2);
     }
@@ -6066,10 +6066,10 @@ s32 OpcodeFuncMpra2(void) {
 }
 
 /*
- * Field-script opcode SIN (0xD4): Dest = (sin(angle) * factor + addend) / 4096
+ * Field-script opcode SIN (0xD4): Dest = (rsin(angle) * factor + addend) >> 12
  *
  * Two bytes with the banks of the angle, the factor, the addend and Dest, then the three operands with 16 bits each
- * and the address of Dest. The full turn is 4096.
+ * and the address of Dest. The full turn is 4096 (rsin returns 4096 * sin).
  */
 s32 OpcodeFuncSin(void) {
     s32 result;
@@ -6089,7 +6089,7 @@ s32 OpcodeFuncSin(void) {
 }
 
 /*
- * Field-script opcode COS (0xD5): Dest = (cos(angle) * factor + addend) / 4096
+ * Field-script opcode COS (0xD5): Dest = (rcos(angle) * factor + addend) >> 12
  *
  * The parameters are those of SIN.
  */

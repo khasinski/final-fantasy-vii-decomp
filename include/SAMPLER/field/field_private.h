@@ -471,7 +471,7 @@ void FieldWindowSetStateToClose(s16 window);
 // Returns nothing, but its opcode does not match with void; so too FieldDialogSetWindowHeight
 s32 FieldDialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose);
 void FieldDialogSetValue(s16 window, s16 index, void* value);
-void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height);
+void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
 void FieldDialogMove(s16 window, s16 dx, s16 dy);
 s32 FieldDialogSetWindowHeight(s16 window, s16 height);
 s32 FieldDialogMessageUpdateStates(s16 window, s16 message);
