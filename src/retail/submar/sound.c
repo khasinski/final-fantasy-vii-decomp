@@ -73,7 +73,7 @@ void SubUpdateTorpedoSound(void) {
     if (count != 0) {
         GET_MEANS(panSum, volSum, count);
         if (volSum >= 128) {
-            volSum = 127;
+            volSum = AKAO_VOL_MAX;
         }
         if (volSum == 0) {
             volSum = 1;
@@ -142,7 +142,7 @@ void SubUpdateEnemySound(void) {
     volSum += 24;
     panSum += AKAO_PAN_CENTER;
     if (volSum >= 128) {
-        volSum = 127;
+        volSum = AKAO_VOL_MAX;
     }
 
     g_AkaoCmd.opcode = AKAO_SLIDE_VOL_BALANCE_SLOT1;

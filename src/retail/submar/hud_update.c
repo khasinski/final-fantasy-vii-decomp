@@ -261,8 +261,8 @@ void SubUpdateHud(void) {
                 color = SUB_SPRITE_BLEND(0xFFFFFF);
                 n = 0x10;
             }
-            SPRITE_COLOR(g_SubTubeLamps[i + 4]) = color;
-            g_SubTubeLamps[i + 4].v0 = n;
+            SPRITE_COLOR(g_SubTubeLamps[i + SUB_TUBES]) = color;
+            g_SubTubeLamps[i + SUB_TUBES].v0 = n;
         }
     }
     {

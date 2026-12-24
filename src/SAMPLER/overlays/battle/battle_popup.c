@@ -362,11 +362,14 @@ static void BattleOpeningBandsStep(s16 slot) {
         g_BattleDetachedSlots[slot].base.id = -1;
         return;
     }
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY, 320, 47, g_BattleBandSolid);
     g_BattlePrim =
-        BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY + 47, 320, 32, g_BattleBandFadeOut);
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, 320, 32, g_BattleBandFadeIn);
-    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY + 32, 320, 47, g_BattleBandSolid);
+        BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY, BATTLE_SCREEN_WIDTH, 47, g_BattleBandSolid);
+    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.upperY + 47, BATTLE_SCREEN_WIDTH, 32,
+                                         g_BattleBandFadeOut);
+    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY, BATTLE_SCREEN_WIDTH, 32,
+                                         g_BattleBandFadeIn);
+    g_BattlePrim = BattleAddGradientBand(0, g_BattleDetachedSlots[slot].bands.lowerY + 32, BATTLE_SCREEN_WIDTH, 47,
+                                         g_BattleBandSolid);
     g_BattleDetachedSlots[slot].bands.lowerY += 4;
     g_BattleDetachedSlots[slot].bands.upperY -= 4;
     g_BattleDetachedSlots[slot].bands.framesLeft--;
@@ -431,12 +434,12 @@ static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot) {
     poly->b0 = b;
     poly->x0 = 0;
     poly->y0 = 8;
-    poly->x1 = 320;
+    poly->x1 = BATTLE_SCREEN_WIDTH;
     poly->y1 = 8;
     poly->x2 = 0;
-    poly->y2 = 166;
-    poly->x3 = 320;
-    poly->y3 = 166;
+    poly->y2 = BATTLE_VIEW_HEIGHT;
+    poly->x3 = BATTLE_SCREEN_WIDTH;
+    poly->y3 = BATTLE_VIEW_HEIGHT;
     addPrim(ot, poly);
     addPrim(ot, drMode);
     return (u_long*)(poly + 1);

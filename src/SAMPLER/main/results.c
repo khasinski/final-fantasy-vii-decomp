@@ -3,7 +3,6 @@
 #include "main/main_private.h"
 
 #define ITEM_ID_MASK 0x1FF
-#define ITEM_EMPTY 0xFFFF
 
 // exp each member needs for the next level
 
@@ -60,13 +59,13 @@ void SysAddBattleEarnedItems(void) {
         for (j = 0; j < MAX_INVENTORY_COUNT; j++) {
             if ((Savemap.inventory[j] & ITEM_ID_MASK) == id) {
                 quantity += Savemap.inventory[j] >> 9;
-                if (quantity > 99) {
-                    quantity = 99;
+                if (quantity > MAX_INVENTORY_STACK) {
+                    quantity = MAX_INVENTORY_STACK;
                 }
                 Savemap.inventory[j] = id | (quantity << 9);
                 break;
             }
-            if (Savemap.inventory[j] == ITEM_EMPTY && freeSlot == -1) {
+            if (Savemap.inventory[j] == ITEM_NONE && freeSlot == -1) {
                 freeSlot = j;
             }
         }

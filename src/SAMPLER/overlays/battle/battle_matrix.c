@@ -3,7 +3,7 @@
 #undef BOX
 
 BattleModelSub g_BattleWorldView;
-BattleSpriteDesc g_BattleSparkleSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, 31239};
+BattleSpriteDesc g_BattleSparkleSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, EFFECT_CLUT(8)};
 MATRIX g_BattleSparkleMatrix = {
     {
         {0},
@@ -12,7 +12,7 @@ MATRIX g_BattleSparkleMatrix = {
     },
     {0},
 };
-BattleSpriteDesc g_BattleDustSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, 31239};
+BattleSpriteDesc g_BattleDustSprite = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, EFFECT_CLUT(8)};
 MATRIX g_BattleBillboardMatrix = {
     {
         {0},

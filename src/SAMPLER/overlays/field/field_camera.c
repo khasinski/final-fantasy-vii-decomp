@@ -3,6 +3,7 @@
 #include <game.h>
 #include <libetc.h>
 #include "field/field_private.h"
+#include "main/cd.h"
 
 #define MAX_MODEL_DEPTH 3840 // models farther away are not drawn
 
@@ -94,7 +95,7 @@ void FieldCameraAssign(void) {
 
 void FieldUpdateMovieStream(void) {
     switch (SystemCdromReadChain()) {
-    case 0:
+    case CDOP_IDLE:
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
             SysMoviePlay(g_FieldMovieBuffer, g_FieldState.eventCmdParam);
             g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
@@ -104,7 +105,7 @@ void FieldUpdateMovieStream(void) {
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         break;
-    case 10: // the stream is ready
+    case CDOP_MOVIE_READY: // the stream is ready
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }

@@ -36,7 +36,6 @@
     gte_mfc2(z2, 18);                                                                              \
     gte_mfc2(z3, 19)
 #define gte_readrgb(value) gte_mfc2_n(value, 22)
-#define gte_readside(value) gte_readopz(value)
 #define gte_readzeros(value) gte_mfc2_n(value, 31)
 #define gte_waitzeros(value)                                                                       \
     gte_nop();                                                                                     \

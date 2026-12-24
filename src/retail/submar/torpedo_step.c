@@ -100,13 +100,13 @@ void SubUpdateTorpedoes(void) {
                             if (torpedo->target == &g_SubPlayer) {
                                 g_SubShake.size += g_SubShake.startSize;
                             }
-                            ((SubEnemy*)torpedo->target)->hp -= SUB_TORPEDO_DAMAGE;
+                            ((SubTarget*)torpedo->target)->hp -= SUB_TORPEDO_DAMAGE;
                             torpedo->target = NULL;
                         }
                         torpedo->flags = SUB_TORPEDO_HIT;
                         torpedo->life = SUB_BURST_TIME;
                     } else if (torpedo->aim < SUB_MIN_AIM ||
-                               (torpedo->target != NULL && ((SubEnemy*)torpedo->target)->hp <= 0)) {
+                               (torpedo->target != NULL && ((SubTarget*)torpedo->target)->hp <= 0)) {
                         torpedo->flags = SUB_TORPEDO_STRAIGHT;
                         torpedo->target = NULL;
                         if (torpedo->life >= SUB_STRAIGHT_TIME) {
@@ -116,9 +116,9 @@ void SubUpdateTorpedoes(void) {
                             g_SubMisses++;
                         }
                     } else {
-                        torpedo->targetPos.vx = ((SubEnemy*)torpedo->target)->pos.vx;
-                        torpedo->targetPos.vy = ((SubEnemy*)torpedo->target)->pos.vy;
-                        torpedo->targetPos.vz = ((SubEnemy*)torpedo->target)->pos.vz;
+                        torpedo->targetPos.vx = ((SubTarget*)torpedo->target)->pos.vx;
+                        torpedo->targetPos.vy = ((SubTarget*)torpedo->target)->pos.vy;
+                        torpedo->targetPos.vz = ((SubTarget*)torpedo->target)->pos.vz;
                     }
                     torpedo->life--;
                 } else {

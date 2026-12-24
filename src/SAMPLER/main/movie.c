@@ -6,6 +6,7 @@
 #include <libpress.h>
 
 #include "main/cd.h"
+#include "disc_files.h"
 
 typedef struct {
     s32 sector;
@@ -66,12 +67,12 @@ static void MovieStreamSliceCallback(void);
 static void MovieWaitFrameDrawn(void);
 
 MovieInfo g_MovieInfo[6] = {
-    {10411, 1790, 1, 0, 0},
-    {28874, 133, 0, 0, 0},
-    {33423, 1185, 1, 0, 0},
-    {42433, 1497, 1, 0, 0},
-    {57450, 1275, 1, 0, 0},
-    {30224, 250, 0, 0, 0},
+    {LBA_MORIYA_OPENING_MOV, 1790, 1, 0, 0},
+    {LBA_MORIYA_MD1_ANIM_STR, 133, 0, 0, 0},
+    {LBA_MORIYA_FFT_DEMO_MOV, 1185, 1, 0, 0},
+    {LBA_MORIYA_BUSIDO_MOV, 1497, 1, 0, 0},
+    {LBA_MORIYA_SAGADEMO_MOV, 1275, 1, 0, 0},
+    {LBA_MORIYA_DEMO_END_MOV, 250, 0, 0, 0},
 };
 
 static CdlATV s_CdVolume;

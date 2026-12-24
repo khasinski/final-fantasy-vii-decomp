@@ -230,7 +230,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
             gte_mtc2(z2, 5);
         }
         if (flag >= 0) {
-            gte_readside(side);
+            gte_readopz(side);
             if (side > 0) {
                 SubFaceColors* colors;
                 u32 color0;

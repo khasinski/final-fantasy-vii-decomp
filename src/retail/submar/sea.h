@@ -31,7 +31,7 @@ typedef struct {
     /* 0x044 */ POLY_G3* poly;
     /* 0x048 */ LINE_F3* line;
     /* 0x04C */ s32 otz;
-    /* 0x050 */ s32 maxX; // from here to corners, without near, all is for SubSeaSplit of JP
+    /* 0x050 */ s32 maxX; // maxX..level, corner, and corners are only for SubSeaSplit of JP (colors and points are all versions)
     /* 0x054 */ s32 minX;
     /* 0x058 */ s32 maxY;
     /* 0x05C */ s32 minY;
@@ -42,7 +42,7 @@ typedef struct {
     /* 0x070 */ u32 colors[SUB_DEPTH_STEPS + 1]; // by the depth
     /* 0x0B4 */ SeaPoint points[4];
     /* 0x0E4 */ SeaPoint corners[12];
-    /* 0x174 */ s16 depths[64]; // of the row before
+    /* 0x174 */ s16 depths[SUB_MAP_SIDE]; // of the row before
     /* 0x1F4 */ u32 cut;        // a bit for each point that is too near
     /* 0x1F8 */ s32 depth[3];   // of the points in the order of the cutting
     /* 0x204 */ s32 part;
@@ -60,7 +60,7 @@ extern u32 g_SubSeaLineColor;
 #define SUB_SEA_POLYS 1740
 #endif
 extern POLY_G3 g_SubSeaPolys[2][SUB_SEA_POLYS];
-extern u8 g_SubSeaLines[2][0x18000];
+extern LINE_F3 g_SubSeaLines[2][SUB_MAP_CELLS];
 extern s32 g_SubSeaPolyCount;
 extern u32 g_SubSeaColors[SUB_DEPTH_STEPS + 1]; // by the depth
 extern s32 g_SubSeaLineBytes;

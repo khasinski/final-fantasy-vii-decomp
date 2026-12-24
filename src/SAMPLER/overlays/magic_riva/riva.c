@@ -8,7 +8,6 @@
 // Leviathan (リヴァイアサン / Riva): a sphere of water bursts and the summon
 // appears, it rises on a wave, and a tidal wave rolls over the targets.
 
-#define SUMMON_ACTOR 9 // the slot of the summon's own model
 #define SUMMON_HEAD_BONE 8
 
 // Phases of the summon, in frames. RivaAnimationUpdate and RivaCameraUpdate
@@ -4111,8 +4110,8 @@ void MAGIC_Riva(s32 targetMask, s16 caster) {
     riva_target_mask = targetMask;
     riva_caster = caster;
     riva_caster_model = &g_BattleModels[caster];
-    riva_summon = SUMMON_ACTOR;
-    riva_summon_model = &g_BattleModels[SUMMON_ACTOR];
+    riva_summon = EFFECT_MODEL_SLOT;
+    riva_summon_model = &g_BattleModels[EFFECT_MODEL_SLOT];
     effect = &g_BattleEffectSlots[BattleEffectRegister(RivaAnimationUpdate)];
     effect->Pos.vx = 0;
     effect->Pos.vy = -2000;

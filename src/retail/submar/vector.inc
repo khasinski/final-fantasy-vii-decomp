@@ -40,7 +40,7 @@ static s32 SubAtan2(s32 y, s32 x) {
         }
     }
     if (x < 0) {
-        angle = 0x800 - angle;
+        angle = SUB_HALF_CIRCLE - angle;
     }
     if (y < 0) {
         angle = -angle;

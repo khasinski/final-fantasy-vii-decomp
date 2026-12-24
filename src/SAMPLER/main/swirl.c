@@ -37,7 +37,7 @@
 #define SWIRL_SCALE_ONE 4096
 #define SWIRL_INITIAL_INTENSITY 128
 
-RECT g_SwirlRect = {0, 240, 320, 224};
+RECT g_SwirlRect = {0, SWIRL_DRAW_Y, SCREEN_WIDTH, DRAW_HEIGHT};
 
 static SVECTOR g_SwirlRotation;
 static s32 g_SwirlFrame;
@@ -182,7 +182,7 @@ void SysBattleSwirlInit(void) {
             setRGB0(&g_SwirlQuads[i][j], g_SwirlColor, g_SwirlColor, g_SwirlColor);
             setUVWH(&g_SwirlQuads[i][j], (i * SWIRL_CELL_SIZE) & SWIRL_TPAGE_X_MASK,
                     j * SWIRL_CELL_SIZE + SWIRL_TEXTURE_Y, SWIRL_CELL_SIZE, SWIRL_CELL_SIZE);
-            g_SwirlQuads[i][j].tpage = GetTPage(2, 0, (i * SWIRL_CELL_SIZE) & ~SWIRL_TPAGE_X_MASK, 0);
+            g_SwirlQuads[i][j].tpage = GetTPage(2, BLEND_AVERAGE, (i * SWIRL_CELL_SIZE) & ~SWIRL_TPAGE_X_MASK, 0);
         }
     }
 

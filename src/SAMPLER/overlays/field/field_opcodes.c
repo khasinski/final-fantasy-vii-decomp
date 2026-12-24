@@ -525,7 +525,7 @@ s32 OpcodeFuncBad(void) {
  * then sets it to how many frames to wait before returning 1, which halts
  * execution of the script until next frame.
  *
- * If parameter == 0, the opcode behaves the same way as NOP.
+ * If parameter == 0, the opcode advances PC and yields for the current frame (returns 1).
  *
  * The opcode is then called once per frame, decrementing the counter until it
  * reaches 1, at which point it's set to 0 and 0 is returned, which
@@ -2132,7 +2132,7 @@ s32 OpcodeFuncMinus(void) {
  *
  * Memory layout:
  *
- * | 0x98 | D/S | Dest | Oper |
+ * | 0x88 | D/S | Dest | Oper |
  *
  * - const Bit[4] D: Destination bank
  * - const Bit[4] S: Source bank
@@ -2169,7 +2169,8 @@ s32 OpcodeFuncMins2(void) {
  * - const UByte Oper: The operand, which is multiplied with the destination.
  * @details
  * Multiplies two numbers together and stores the result back into "Dest". The
- * result of the Multiplication is capped at 255. If the Source Bank is 0 then
+ * result of the Multiplication wraps around into the 8-bit (0-255) range. If
+ * the Source Bank is 0 then
  * the the value "Oper" is multiplied with the destination value. If the Source
  * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
  * operand is.
@@ -2197,7 +2198,8 @@ s32 OpcodeFuncMul(void) {
  * - const SWord Oper: The operand, which is multiplied with the destination.
  * @details
  * Multiplies two numbers together and stores the result back into "Dest". The
- * result of the Multiplication is capped at 32767. If the Source Bank is 0 then
+ * result of the Multiplication wraps around into the 16-bit range. If the
+ * Source Bank is 0 then
  * the the value "Oper" is multiplied with the destination value. If the Source
  * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
  * operand is.
@@ -2253,8 +2255,8 @@ s32 OpcodeFuncDiv(void) {
  * @details
  * Divides "Dest" by "Den" and stores the result back into "Dest". The
  * result of the division is rounded towards zero to the nearest integer. If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is an
- * 8 bit bank, then the "Den" is the address in that bank where the denominator
+ * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is a
+ * 16 bit bank, then the "Den" is the address in that bank where the denominator
  * is.
  */
 s32 OpcodeFuncDiv2(void) {
@@ -2280,8 +2282,8 @@ s32 OpcodeFuncDiv2(void) {
  * - const UByte Den: The denominator of the division.
  * @details
  * Divides "Dest" by "Den" and stores the remainder back into "Dest". If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is an
- * 8 bit bank, then the "Den" is the address in that bank where the denominator
+ * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is a
+ * 16 bit bank, then the "Den" is the address in that bank where the denominator
  * is.
  */
 s32 OpcodeFuncRemai(void) {

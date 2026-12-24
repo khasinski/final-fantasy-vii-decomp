@@ -33,11 +33,6 @@
                      "lwc2 $3,%2+4(%0); lwc2 $4,%3(%0); lwc2 $5,%3+4(%0)"                          \
                      : : "r"(work), "i"(OFFSET_OF(SeaWork, points[p0])),                           \
                          "i"(OFFSET_OF(SeaWork, points[p1])), "i"(OFFSET_OF(SeaWork, points[p2])))
-// The depths one by one, like gte_readsxy_b.
-#define gte_readsz_s(z0, z1, z2)                                                                   \
-    gte_mfc2(z0, 17);                                                                              \
-    gte_mfc2(z1, 18);                                                                              \
-    gte_mfc2(z2, 19)
 
 // Keeps the number of a square in the map.
 #define CLAMP_SQUARE(square, last)                                                                 \
@@ -129,7 +124,7 @@ static inline void DrawSecondTriangle(SeaWork* work, SeaPoint* corners) {
     gte_rtpt();
     SetCorners(work, &work->points[1], &work->points[3], &work->points[2]);
     gte_readflag_b(value);
-    gte_readsz_s(far, z1, z2);
+    gte_readsz_b(far, z1, z2);
     gte_readsxy_b(xy0, xy1, xy2);
     gte_nclip_b();
     work->flag = value;
@@ -182,7 +177,7 @@ static inline void DrawSquare(SeaWork* work, SeaPoint* corners) {
     SET_COLORS(0, 1);
     SET_COLORS(2, 3);
     gte_readflag_b(flag);
-    gte_readsz_s(far, z1, z2);
+    gte_readsz_b(far, z1, z2);
     gte_readsxy_b(xy0, xy1, xy2);
     gte_nclip_b();
     line = work->line;
@@ -192,7 +187,7 @@ static inline void DrawSquare(SeaWork* work, SeaPoint* corners) {
     WORD(line->x1) = xy0;
     WORD(line->x2) = xy1;
     work->xy[0] = xy0;
-    gte_readside(side);
+    gte_readopz(side);
     if (side > 0) {
         MAX_DEPTH(far, z1, z2);
         far >>= 2;
@@ -268,7 +263,7 @@ static inline void DrawLine(SeaWork* work) {
         return;
     }
     gte_readsxy_b(xy0, xy1, xy2);
-    gte_readsz_s(far, value, z2);
+    gte_readsz_b(far, value, z2);
     gte_nclip_b();
     color = work->lineColor;
     WORD(line->x0) = xy2;
@@ -313,7 +308,7 @@ void SubDrawSeaFloor(void) {
     s16 z;
 
     work->poly = g_SubSeaPolys[g_SubBuffer];
-    work->line = (LINE_F3*)g_SubSeaLines[g_SubBuffer];
+    work->line = g_SubSeaLines[g_SubBuffer];
     work->ot = g_SubOt[g_SubBuffer];
     work->lineColor = g_SubSeaLineColor | SUB_CODE_LINE_F3;
     work->code = g_SubSeaBlend ? SUB_CODE_POLY_G3 | SEA_BLEND : SUB_CODE_POLY_G3;
@@ -330,7 +325,7 @@ void SubDrawSeaFloor(void) {
     work->x1 = x + g_SubWindowX[1];
     CLAMP_SQUARE(work->x1, SUB_MAP_SIDE);
 
-    for (i = 0; i < 17; i++) {
+    for (i = 0; i < SUB_DEPTH_STEPS + 1; i++) {
         work->colors[i] = g_SubSeaColors[i];
     }
     for (j = 0; j < SUB_MAP_SIDE; j++) {

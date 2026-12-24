@@ -485,7 +485,7 @@ void BattleBuildPositionGrid(void) {
     maxX = maxX - minX + 1;
     maxZ /= 9;
     maxX /= 9;
-    for (i = 0; i < 9; i++) {
+    for (i = 0; i < NUM_BATTLE_UNIT; i++) {
         if ((g_BattleTargetMask >> i) & 1) {
             z = g_BattleHomePositions[i].vz;
             x = g_BattleHomePositions[i].vx;

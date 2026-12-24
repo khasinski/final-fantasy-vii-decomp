@@ -97,7 +97,7 @@ static void ScenePickerMain(void) {
     do {
         repeat = 0;
         prev = 0;
-        SysLoadYamadaFile(5, (void*)FILE_BUFFER, LoadBackground);
+        SysLoadYamadaFile(BATTLE_TITLE, (void*)FILE_BUFFER, LoadBackground);
         SystemCdWait();
         while (1) {
             pad = PadRead(0);

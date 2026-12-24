@@ -960,8 +960,6 @@ enum BattleStageType {
 
 #define BATTLE_END_HANDLED 100
 
-#define LBA_SEFFECT 5366 // BATDAT/SEFFECT.LZS, 37205 bytes
-
 // Drawing primitives of the two frame buffers
 #define BATTLE_PRIMS_0 0x80160000
 #define BATTLE_PRIMS_1 0x80180000
@@ -1280,7 +1278,7 @@ typedef struct {
 
 // battle.c
 void BattleTurnOrderRemove(s32 unitSlot);
-void BattleEnableLimitToPlayerWithoutSpeed();
+void BattleDisableLimitForPlayer();
 void BattleUpdateUnits(void);
 
 // battle_damage.c

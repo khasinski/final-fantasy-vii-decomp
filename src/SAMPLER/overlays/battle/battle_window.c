@@ -19,7 +19,7 @@ u8 g_BattleLimitBarColors[8][3] = {
     {0, 128},
     {0, 128, 128},
 };
-u8 g_BattleTimesText[4] = {175, 255, 0, 0};
+u8 g_BattleTimesText[4] = {175, CHAR_END, 0, 0};
 u8 g_BattleLimitTintHeights[4] = {24, 40, 56, 32};
 s16 g_BattleStatusBlinkTimers[3];
 u8 g_BattleHpBarModes[12];
@@ -270,12 +270,12 @@ void BattleMenuDrawItems(OT_TYPE* ot) {
         rows = 4;
     }
     for (i = 0; i < rows; i++) {
-        if (items[i * 2 + first].id != 0xFFFF) {
+        if (items[i * 2 + first].id != ITEM_NONE) {
             BattleDraw8widthFont(ot, 128, scrollY + (s16)(i * 16 + 8), g_BattleTimesText, 7);
             BattleDrawDigitsWithoutLeadingZeroes(ot, 134, scrollY + (s16)(i * 16 + 8), items[i * 2 + first].count, 2,
                                                  7);
         }
-        if (items[i * 2 + first + 1].id != 0xFFFF) {
+        if (items[i * 2 + first + 1].id != ITEM_NONE) {
             BattleDraw8widthFont(ot, 282, scrollY + (s16)(i * 16 + 8), g_BattleTimesText, 7);
             BattleDrawDigitsWithoutLeadingZeroes(ot, 288, scrollY + (s16)(i * 16 + 8), items[i * 2 + first + 1].count,
                                                  2, 7);
@@ -284,11 +284,11 @@ void BattleMenuDrawItems(OT_TYPE* ot) {
     BattleSetDrawMode(ot, 0, 1, 0x3F, NULL);
     BattleSetTextLength(10);
     for (i = 0; i < rows; i++) {
-        if (items[i * 2 + first + 1].id != 0xFFFF) {
+        if (items[i * 2 + first + 1].id != ITEM_NONE) {
             BattleDrawString(ot, 178, scrollY + (s16)(i * 16 + 6),
                              SysKernGetString(STRING_ITEM, items[i * 2 + first + 1].id), 7);
         }
-        if (items[i * 2 + first].id != 0xFFFF) {
+        if (items[i * 2 + first].id != ITEM_NONE) {
             BattleDrawString(ot, 24, scrollY + (s16)(i * 16 + 6),
                              SysKernGetString(STRING_ITEM, items[i * 2 + first].id), 7);
         }
