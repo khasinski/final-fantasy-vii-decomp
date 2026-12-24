@@ -271,6 +271,7 @@ src/retail/submar/main.c
 src/retail/submar/map.c
 src/retail/submar/sea_cut.c
 src/retail/submar/sea_split.c
+src/retail/submar/sea_draw.c
 src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
 src/retail/submar/enemies_init.c

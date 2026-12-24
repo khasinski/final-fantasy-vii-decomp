@@ -7620,6 +7620,27 @@
         ".text": "0x800aca54"
       }
     },
+    "src/retail/submar/sea_draw.c": {
+      "size": 1860,
+      "addresses": {
+        ".text": "0x800ac310",
+        "SubSeaTriangle": "0x800aca54",
+        "g_SubBuffer": "0x800ad3cc",
+        "g_SubFov": "0x800ad420",
+        "g_SubMapCells": "0x800b6000",
+        "g_SubOt": "0x801b73c0",
+        "g_SubPlayer": "0x800ae984",
+        "g_SubSeaBlend": "0x800aebe4",
+        "g_SubSeaColors": "0x800aeb98",
+        "g_SubSeaLineBytes": "0x800aebe0",
+        "g_SubSeaLineColor": "0x800aeb94",
+        "g_SubSeaLines": "0x800c6000",
+        "g_SubSeaPolyCount": "0x800aebdc",
+        "g_SubSeaPolys": "0x8011ea20",
+        "g_SubWindowX": "0x800ad47c",
+        "g_SubWindowZ": "0x800ad480"
+      }
+    },
     "src/retail/submar/torpedo_sound.c": {
       "size": 692,
       "addresses": {

@@ -13087,6 +13087,28 @@
         ".text": "0x800a7e94",
         "g_SubSinCos": "0x8004ba60"
       }
+    },
+    "src/retail/submar/sea_draw.c": {
+      "size": 2316,
+      "addresses": {
+        ".text": "0x800abb28",
+        "SubSeaSplit": "0x800ac434",
+        "g_SubBuffer": "0x800acb0c",
+        "g_SubFov": "0x800acb60",
+        "g_SubMapCells": "0x800b665c",
+        "g_SubOt": "0x801d331c",
+        "g_SubPlayer": "0x800ae014",
+        "g_SubSeaBlend": "0x800ae270",
+        "g_SubSeaColors": "0x800ae224",
+        "g_SubSeaLineBytes": "0x800ae26c",
+        "g_SubSeaLineColor": "0x800ae220",
+        "g_SubSeaLines": "0x800c665c",
+        "g_SubSeaMaxLevel": "0x800ae21c",
+        "g_SubSeaPolyCount": "0x800ae268",
+        "g_SubSeaPolys": "0x8011f07c",
+        "g_SubWindowX": "0x800acbbc",
+        "g_SubWindowZ": "0x800acbc0"
+      }
     }
   },
   "effects": {
