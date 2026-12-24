@@ -118,10 +118,10 @@ void MagicUpdateBreath(void) {
     }
     if (effect->frame < FADE_FRAMES) {
 #ifdef BREATH_RED
-        g_BattleStageFarColor.r = BREATH_RED;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = BREATH_RED;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
 #else
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
 #endif
         level = effect->frame * (FADE_LEVEL / FADE_FRAMES);
     } else if (effect->frame >= BRIGHTEN_FRAME) {
@@ -143,11 +143,11 @@ void MagicUpdateBreath(void) {
         level = 0;
 #ifdef BREATH_END_SOUND
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), BREATH_END_SOUND);
-        g_BattleStageFarColor.r = 0;
+        g_BattleStageTint.color.r = 0;
 #endif
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

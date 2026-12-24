@@ -3,13 +3,6 @@
 
 extern CVECTOR g_MagicStageFarColor;
 
-// The original has the level in a structure: the compiler does not move loads from the slots before a store to it.
-typedef struct {
-    s16 level;
-} HadesStageFade;
-
-#define STAGE_FADE (((HadesStageFade*)&g_BattleStageFade)->level)
-
 #define FADE_FRAMES 7
 #define FADE_STEP 0x180
 
@@ -31,10 +24,10 @@ void MagicFadeStageOut(void) {
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;
         if (slot->frame == 0) {
-            g_BattleStageFarColor = g_MagicStageFarColor;
+            g_BattleStageTint.color = g_MagicStageFarColor;
         }
         fade = slot->frame * FADE_STEP;
-        STAGE_FADE = fade;
+        g_BattleStageTint.level = fade;
         g_BattleTrianglesDrawn = fade;
         if (slot->frame >= FADE_FRAMES) {
             slot->startFrame = EFFECT_DONE;
@@ -51,11 +44,11 @@ void MagicFadeStageIn(void) {
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;
-        STAGE_FADE = (FADE_FRAMES + 1) * FADE_STEP - slot->frame * FADE_STEP;
+        g_BattleStageTint.level = (FADE_FRAMES + 1) * FADE_STEP - slot->frame * FADE_STEP;
         if (slot->frame >= FADE_FRAMES) {
-            g_BattleStageFarColor.b = 0;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.r = 0;
+            g_BattleStageTint.color.b = 0;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.r = 0;
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;

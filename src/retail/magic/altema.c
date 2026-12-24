@@ -52,7 +52,7 @@ void MagicUpdateBands(void) {
         ring->u.ring.x = 0;
         ring->u.ring.spacing = 315;
         ring->u.ring.last = 1;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         g_MagicStageFade = 0x1000;
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
@@ -69,7 +69,7 @@ void MagicUpdateBands(void) {
         g_MagicStageFade = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = g_MagicStageFade;
+    g_BattleStageTint.level = g_MagicStageFade;
     if (g_BattlePaused) {
         return;
     }

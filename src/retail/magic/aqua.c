@@ -114,8 +114,8 @@ void MagicUpdateRain(void) {
         g_MagicNextDrop = drop;
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 48;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 48;
         level = effect->frame * STAGE_LEVEL_STEP;
     } else if (effect->frame >= HIT_FRAME) {
         level = STAGE_LEVEL - (effect->frame - HIT_FRAME) * STAGE_LEVEL_STEP;
@@ -134,10 +134,10 @@ void MagicUpdateRain(void) {
     }
     if (effect->frame >= RAIN_FRAMES) {
         level = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.b = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

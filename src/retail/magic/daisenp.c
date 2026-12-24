@@ -176,7 +176,7 @@ void MagicUpdateWind(void) {
         }
     }
     if (effect->frame < DARK_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
     } else if (effect->frame < BRIGHTEN_FRAME) {
         level = DARK_LEVEL;
@@ -194,7 +194,7 @@ void MagicUpdateWind(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = level;
+    g_BattleStageTint.level = level;
     if (g_MagicWandering) {
         g_MagicPathPos.vx += g_MagicPathStep.vx;
         g_MagicPathPos.vy = 0;

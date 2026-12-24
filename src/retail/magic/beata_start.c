@@ -36,7 +36,7 @@ void MagicUpdateWind(void) {
         child->size = (effect->size << 12) / 2400;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
         child->sparkCount = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     }
     if (effect->frame >= WIND_FRAME && effect->frame < WIND_FRAME + DARKEN_FRAMES) {
         g_MagicFade = (effect->frame - WIND_FRAME) * 204;
@@ -61,7 +61,7 @@ void MagicUpdateWind(void) {
         g_MagicFade = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(g_MagicFade);
+    g_BattleStageTint.level = g_MagicFade;
     effect->frame++;
 }
 

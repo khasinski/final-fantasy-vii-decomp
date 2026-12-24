@@ -46,7 +46,7 @@ void MagicFadeStage(void) {
             BattleFixedPointRampInit(4);
         }
         if (effect->frame == 4) {
-            g_BattleStageFade = 0;
+            g_BattleStageTint.level = 0;
         }
         if (effect->frame == 5) {
             BattleFixedPointRampReconfigure(5);

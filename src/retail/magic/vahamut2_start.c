@@ -99,7 +99,7 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < 5) {
             if (frame == 0) {
-                g_BattleStageFade = 0;
+                g_BattleStageTint.level = 0;
             }
             if (frame == 4) {
                 MagicCopyGround();
@@ -113,9 +113,9 @@ void MagicUpdateSequence(void) {
                 MagicSpawnShake(50, 0, 20, 0);
             }
             if (frame == 5) {
-                g_BattleStageFarColor.r = 0;
-                g_BattleStageFarColor.g = 0;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0;
+                g_BattleStageTint.color.g = 0;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x800, 25);
             }
             if (frame == 0) {
@@ -162,7 +162,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampInit(10);
             }
             if (frame == 90) {
-                g_BattleStageFade = 0;
+                g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
             if (frame == 98) {

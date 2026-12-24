@@ -77,7 +77,7 @@ void MagicUpdateSong(void) {
         }
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 128;
     } else if (effect->frame >= 52) {
         level = 0x400 - (effect->frame - 52) * 128;
@@ -98,7 +98,7 @@ void MagicUpdateSong(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

@@ -127,8 +127,8 @@ void MagicUpdateFire(void) {
         child->growth = size / 19200;
     }
     if (effect->frame < DARK_FRAMES) {
-        g_BattleStageFarColor.r = 0x20;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0x20;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
     } else if (effect->frame >= BRIGHTEN_FRAME) {
         level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * 597;
@@ -147,10 +147,10 @@ void MagicUpdateFire(void) {
     }
     if (effect->frame >= FIRE_FRAMES) {
         level = 0;
-        g_BattleStageFarColor.r = 0;
+        g_BattleStageTint.color.r = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

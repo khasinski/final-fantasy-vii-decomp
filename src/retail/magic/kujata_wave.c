@@ -112,8 +112,8 @@ void MagicUpdateWave(void) {
                 }
             }
         }
-        SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
-        DpqColor(&g_MagicWaveColor, g_BattleStageFade, &color);
+        SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
+        DpqColor(&g_MagicWaveColor, g_BattleStageTint.level, &color);
         *(u32*)&color = (*(u32*)&color & 0xFFFFFF) | PRIM_POLY_FT4 << 24;
         SetRotMatrix(&g_MagicView);
         SetTransMatrix(&g_MagicView);

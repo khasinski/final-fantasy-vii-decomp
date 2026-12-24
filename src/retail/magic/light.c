@@ -57,15 +57,15 @@ void MagicUpdateLight(void) {
             child->pos.vz = effect->pos.vz + offset.vz;
         }
         if (effect->frame == DARKEN_FRAME) {
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-            g_BattleStageFade = 4096;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+            g_BattleStageTint.level = 4096;
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 g_MagicSavedModelFlags[i] = g_BattleModels[i].specialFlags;
                 g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
             }
         }
         if (effect->frame == FADE_IN_FRAME) {
-            g_BattleStageFade = 0;
+            g_BattleStageTint.level = 0;
             LIGHT_FADE_IN(15);
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 g_BattleModels[i].specialFlags = g_MagicSavedModelFlags[i];

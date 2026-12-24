@@ -822,7 +822,7 @@ void MagicUpdateSandstorm(void) {
         child->speed = ((target * size) >> 12) / 6;
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = effect->frame << 9;
     } else if (effect->frame >= 72) {
         g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
@@ -845,11 +845,11 @@ void MagicUpdateSandstorm(void) {
     }
     if (effect->frame >= 80) {
         fade = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         effect->startFrame = EFFECT_DONE;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 

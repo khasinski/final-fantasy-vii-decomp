@@ -90,7 +90,7 @@ void MagicDrawFallingIce(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = level;
+    g_BattleStageTint.level = level;
     if (!g_BattlePaused) {
         if (effect->frame == FALL_HIT_FRAME) {
             HIT_TARGETS();
@@ -142,7 +142,7 @@ void MagicDrawBurstingIce(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = level;
+    g_BattleStageTint.level = level;
     if (!g_BattlePaused) {
         if (effect->frame == BURST_HIT_FRAME) {
             HIT_TARGETS();

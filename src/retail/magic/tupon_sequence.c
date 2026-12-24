@@ -127,7 +127,7 @@ void MagicUpdateSequence(void) {
                         g_BattleModels[i].rootTrans.vy = g_MagicSavedHeights[i];
                     }
                 }
-                g_BattleStageFade = 0;
+                g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= ~STAGE_HIDE_GROUND;
             }
         } else {

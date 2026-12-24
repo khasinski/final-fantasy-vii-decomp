@@ -181,8 +181,8 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 70) < 10) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-                g_BattleStageFade = 0;
+                g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+                g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
                 BattleFixedPointRampUpdateInit(0x1000, 10);
                 for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
@@ -219,7 +219,7 @@ void MagicUpdateSequence(void) {
             }
         } else {
             BattleFixedPointRampReconfigure(15);
-            g_BattleStageFade = 0;
+            g_BattleStageTint.level = 0;
             g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {

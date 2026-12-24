@@ -23,11 +23,11 @@ void MagicUpdateVeil(void) {
     s32 frame; // or the level of the fade
     s16 level;
 
-    if (g_MagicVeilColor.cd) {
-        SetFarColor(g_MagicVeilColor.r, g_MagicVeilColor.g, g_MagicVeilColor.b);
+    if (g_MagicVeil.color.cd) {
+        SetFarColor(g_MagicVeil.color.r, g_MagicVeil.color.g, g_MagicVeil.color.b);
         color.r = color.g = color.b = 0;
-        DpqColor(&color, g_MagicVeilLevel, &color);
-        g_MagicVeilColor.cd = 1;
+        DpqColor(&color, g_MagicVeil.level, &color);
+        g_MagicVeil.color.cd = 1;
         MagicDrawVeil(color.r, color.g, color.b);
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     } else {
@@ -93,6 +93,6 @@ void MagicUpdateVeil(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }

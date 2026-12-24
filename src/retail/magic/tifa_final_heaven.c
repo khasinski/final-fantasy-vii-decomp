@@ -213,7 +213,7 @@ void MagicTifaFinalHeaven(void) {
         MagicNewTrail(16);
     }
     if (effect->frame < 16) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame << 7;
     } else if (effect->frame >= 117) {
         level = 0x800 - ((effect->frame - 117) << 8);
@@ -226,6 +226,6 @@ void MagicTifaFinalHeaven(void) {
         effect->startFrame = EFFECT_DONE;
         g_BattleMenuLocked = 0;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }

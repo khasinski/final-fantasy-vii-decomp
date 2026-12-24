@@ -266,9 +266,9 @@ void MagicBeginAnimation(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x182);
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = 0x48;
-        g_BattleStageFarColor.g = 0x40;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0x48;
+        g_BattleStageTint.color.g = 0x40;
+        g_BattleStageTint.color.b = 0;
         fade = effect->frame << 8;
     } else if (effect->frame < 32) {
         fade = 0x800;
@@ -284,10 +284,10 @@ void MagicBeginAnimation(void) {
     }
     if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         effect->startFrame = EFFECT_DONE;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0);
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }

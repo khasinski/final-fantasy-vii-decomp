@@ -198,7 +198,7 @@ void MagicUpdateDeath(void) {
     }
     MagicDrawWave(amplitude, 0x20, angle, grey);
     if (effect->frame < 12) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = effect->frame << 8;
     } else if (effect->frame >= 62) {
         fade = 0xC00 - (effect->frame - 62) * 0x180;
@@ -209,7 +209,7 @@ void MagicUpdateDeath(void) {
         fade = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = fade;
+    g_BattleStageTint.level = fade;
     if (!g_BattlePaused) {
         if (effect->frame == 55) {
             BattleQueueTargetImpact(g_MagicTarget);

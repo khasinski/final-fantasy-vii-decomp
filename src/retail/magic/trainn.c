@@ -78,8 +78,8 @@ void MagicDrawOuterPyramid(void) {
 
     DRAW_PYRAMID();
     if (effect->frame < STAGE_FADE_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 48;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 48;
+        g_BattleStageTint.color.b = 0;
         level = effect->frame * (STAGE_FADE / STAGE_FADE_FRAMES);
     } else if (effect->frame >= END_FRAME - STAGE_FADE_FRAMES) {
         level = STAGE_FADE - (effect->frame - (END_FRAME - STAGE_FADE_FRAMES)) * (STAGE_FADE / STAGE_FADE_FRAMES);
@@ -91,10 +91,10 @@ void MagicDrawOuterPyramid(void) {
     }
     if (effect->frame >= END_FRAME) {
         level = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = level;
+    g_BattleStageTint.level = level;
     if (!g_BattlePaused) {
         if (effect->frame == HIT_FRAME) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
