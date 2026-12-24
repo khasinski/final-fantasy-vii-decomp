@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "weapon_model.h"
+#include "effect.h"
 #include "effect_prims.h"
 
 // Braver: the blade flashes, leaves a trail on its way down, and hits one target.

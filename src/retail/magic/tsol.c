@@ -29,8 +29,6 @@ extern MATRIX g_MagicMatrix;
 extern MATRIX g_MagicView;
 extern MagicSoldierEffect* g_MagicPageTask;
 
-void BattleSpawnFloatingIcon(s32 target, s32 icon);
-
 // The sparks at the gun: each begins by chance and shows one picture for two frames.
 void MagicDrawSparks(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;

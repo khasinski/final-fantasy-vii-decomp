@@ -67,7 +67,6 @@ extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
 extern s16* g_MagicPageTask;
-extern u16 g_BattleTrianglesDrawn;
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 

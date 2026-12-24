@@ -25,7 +25,6 @@ extern SpriteRenderDesc g_MagicPlanet;
 extern SVECTOR g_MagicPlanetRotation;
 extern SpriteAnim* g_MagicCloudFrames[2];
 extern SpriteAnim* g_MagicGlowFrames[2];
-extern void* g_BattlePrim;
 
 #ifdef RETAIL_JP
 #define STAR_TOP 2500

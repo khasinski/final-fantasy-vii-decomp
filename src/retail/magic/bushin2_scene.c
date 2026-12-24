@@ -13,8 +13,6 @@ extern SpriteRenderDesc g_MagicTunnel;
 extern ModelRenderDesc g_MagicOrb;
 extern s32 g_MagicOrbStep; // only counted
 
-void ReadGeomOffset(s32* x, s32* y);
-
 // The first release lets the drops come down from above instead of moving the centre of the projection
 #ifdef RETAIL_JP
 #define DROP_Y -1000

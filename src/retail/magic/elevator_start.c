@@ -5,7 +5,6 @@
 #define LIFT_RADIUS 3000
 #define MUZZLES g_BattleModels[4].boneTransforms
 
-void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void MagicUpdateSplinters(void);
 void MagicUpdateVolley(void);
 

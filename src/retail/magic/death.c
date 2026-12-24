@@ -40,7 +40,6 @@ typedef struct {
 } MagicDeathEffect;
 
 extern MagicDeathEffect g_BattleEffectSlots[];
-extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern s32 g_MagicSkullCursor;

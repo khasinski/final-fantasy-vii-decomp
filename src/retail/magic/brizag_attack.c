@@ -12,7 +12,6 @@ extern MagicIceEffect g_BattleEffectSlots[];
 extern u8 g_MagicTim[];
 extern MagicIceEffect* g_MagicPageTask;
 
-s32 BattleEntityGetStereoPan(s32 targets);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
 

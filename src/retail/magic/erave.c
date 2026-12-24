@@ -11,13 +11,6 @@
 #define RED_FADE_FRAMES 16
 #define RED_END 119
 
-// BattleTargetEffectSettings, with a signed damage
-typedef struct {
-    s16 damage;
-    s16 pad2[5];
-} MagicTargetResult;
-
-extern MagicTargetResult g_BattleTargetEffects[];
 extern MagicEraveEffect* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;

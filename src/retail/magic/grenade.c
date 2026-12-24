@@ -12,14 +12,6 @@ typedef struct {
     VECTOR scale;
 } MagicSplinterWork;
 
-// Part of the engine's display state of a unit; battle_private.h cannot be included here.
-typedef struct {
-    u8 pad0[0x33];
-    u8 animSpeed;
-    u8 pad34[0x40];
-} MagicActorState;
-
-#define ANIM_SPEED_STOPPED 3
 #define DOME_WORK ((MagicDomeWork*)0x1F800000)
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SMOKE_POS ((SVECTOR*)0x1F800000)
@@ -41,7 +33,6 @@ typedef struct {
 #define FT4_CODE 0x2C
 #define FT4_SEMI_CODE 0x2E
 
-extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicFire;
 extern ModelRenderDesc g_MagicFireShade;
 extern ModelRenderDesc g_MagicCore;
@@ -54,8 +45,6 @@ extern u8 g_MagicSmokeFrames[];
 extern ModelRenderDesc g_MagicFlash;
 extern MATRIX g_MagicFlashMatrix;
 extern s32 g_MagicDomeScale;
-
-s32 BattlePositionToStereoPan(SVECTOR* pos);
 
 void MagicDrawDome(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;

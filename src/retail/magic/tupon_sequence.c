@@ -2,7 +2,6 @@
 #include "tupon.h"
 
 extern TuponEffect g_BattleEffectSlots[];
-extern s16 g_BattleHitTargetMask;
 extern SVECTOR g_MagicFlarePosA;
 extern SVECTOR g_MagicFlarePosB;
 extern s32 g_MagicTargets;

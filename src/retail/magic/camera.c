@@ -4,9 +4,6 @@
 
 #ifdef CAM_DETACHED
 extern MagicCameraEffect g_BattleDetachedSlots[];
-s32 BattleDetachedRegister(void (*callback)(void));
-#else
-s32 BattleEffectRegister(void (*callback)(void));
 #endif
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor) {

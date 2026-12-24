@@ -4,7 +4,6 @@
 #define ODIN_IMPACT_FILE 2
 
 extern MATRIX g_MagicStageMatrix;
-extern s16 g_BattleProjection;
 extern s32 g_MagicVictim;
 extern u8 g_MagicTim[];
 extern s32 g_MagicMorphLevel;

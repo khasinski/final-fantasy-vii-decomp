@@ -11,7 +11,6 @@ extern s32 g_MagicLeavingDust;
 extern s32 g_MagicFirstDust;
 extern s32 g_MagicSecondDust;
 extern s16 g_MagicCameraScript[];
-extern u8 g_BattleCameraPlacement;
 
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);

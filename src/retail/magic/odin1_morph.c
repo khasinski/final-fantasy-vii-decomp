@@ -4,7 +4,6 @@
 #define WORK_MATRIX ((MATRIX*)0x1F800000)
 
 extern EffectSlot g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicShell;
 extern ModelRenderDesc g_MagicCore;

@@ -134,8 +134,6 @@ extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
 extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];
 extern MagicStar g_MagicStars[STAR_ROOM];
 extern MagicBandTexture g_MagicBandTextures[];
-extern u16 g_BattleTrianglesTested; // also counts the stars in flight
-extern u16 g_BattleTrianglesDrawn;  // and those that were drawn
 
 void MagicInitPieces(void);
 void MagicAddPieces(MagicSceneWork* work);

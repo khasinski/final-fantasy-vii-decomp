@@ -23,7 +23,6 @@ typedef struct {
 
 #ifdef SEQUENCE_DETACHED
 extern MagicSequenceEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 #else
 extern MagicSequenceEffect g_BattleEffectSlots[];
 #endif

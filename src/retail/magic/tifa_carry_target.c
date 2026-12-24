@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_target.h"
-#include "weapon_model.h"
 
 // Without the prototype of model_extent.h: the original passes the whole word of g_MagicLinkedModels.
 void MagicGetModelExtent();

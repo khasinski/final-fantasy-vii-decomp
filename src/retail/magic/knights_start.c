@@ -6,9 +6,6 @@ extern s16 g_MagicKnightSwordBones[];
 extern s32 g_MagicKnightParams[];
 extern KnightView g_MagicKnightViews[KNIGHTS];
 extern s32 g_MagicKnightCount;
-extern VECTOR g_BattleCameraUp;
-
-void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
 
 // Sets the next knight up. The file starts with the offsets of its parts, in words.
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {

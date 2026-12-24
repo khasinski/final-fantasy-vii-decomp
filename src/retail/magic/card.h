@@ -30,7 +30,6 @@ extern VECTOR g_MagicCardAxis;
 extern VECTOR g_MagicCardWorldForward;
 extern VECTOR g_MagicCardWorldAxis;
 extern s32 g_MagicCardModel[];
-void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
 void MagicCardDraw(void);
 void MagicCardTurn(void);
 void MagicCardStrike(void);

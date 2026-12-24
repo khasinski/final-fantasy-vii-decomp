@@ -33,7 +33,6 @@ extern SVECTOR g_MagicTargetCenter;
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicBeamPitch;
 
-void BattleMatrixOrthonormalize(MATRIX* m);
 void MagicLockOnTargets(void);
 void MagicDrawMainImpact(void);
 void MagicDrawBeamFlash(void);

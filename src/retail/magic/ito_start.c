@@ -11,8 +11,6 @@ extern s16 g_MagicTurn;
 extern MagicThreadLine g_MagicLines[LINE_COUNT];
 extern u_long g_MagicTexture2[];
 
-void BattleSpawnFloatingIcon(s16 actor, s32 icon);
-
 void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {
     pos->vx = thread->pos.vx + ((rcos(thread->angle) * thread->radius) >> 12);
     pos->vy = thread->pos.vy;

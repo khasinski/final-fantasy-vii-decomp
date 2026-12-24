@@ -22,7 +22,6 @@ extern u8 g_MagicTunnelPrims[2][0x5A00];
 extern s32 g_MagicTunnelPage;
 extern s16 g_MagicKnightsCamera[];
 
-void BattleFadeInAfterSummon(void);
 void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

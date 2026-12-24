@@ -102,10 +102,10 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
                             best = height;
                             work->corner = work->vertices[0];
                             work->found++;
-                            g_BattleTrianglesDrawn++;
+                            g_BattleTrianglesDrawn++; // those found under the point
                         }
                     }
-                    g_BattleTrianglesTested++;
+                    g_BattleTrianglesTested++; // the engine's counter takes these faces too
                     if (node->next == GRID_END) {
                         break;
                     }

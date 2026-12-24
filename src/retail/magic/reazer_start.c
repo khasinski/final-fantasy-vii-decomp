@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
 
-extern u16 g_BattleTrianglesTested;
-extern u16 g_BattleTrianglesDrawn;
-extern void (*g_BattleEffectCallbacks[100])(void);
 extern u8 g_MagicPages[2][0xC000];
 
 // Sends the bolts off one by one, each to a random point about the target.

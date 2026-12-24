@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
-#include "weapon_model.h"
 
 #define BURST_COUNT 48
 #define FLASH_FRAMES 4

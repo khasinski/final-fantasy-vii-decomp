@@ -2,7 +2,6 @@
 #include "hakou.h"
 
 extern SVECTOR g_MagicHitPos;
-extern u8 g_BattleLimitSideTarget; // the small waves of Blade Beam, which go on to the other enemies
 
 // Scratchpad work area
 typedef struct {

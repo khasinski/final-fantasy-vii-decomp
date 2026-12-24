@@ -51,9 +51,6 @@ typedef struct {
 #endif
 } MagicCameraPath;
 
-extern SVECTOR g_BattleCameraTarget;
-extern SVECTOR g_BattleCameraPos;
-extern s16 g_BattleProjection;
 extern MagicCameraPath g_MagicEye;
 extern MagicCameraPath g_MagicTarget;
 extern MagicCameraPath* g_MagicPath;
@@ -76,7 +73,6 @@ extern MagicCameraPath* g_MagicOther;
 
 #ifdef CAM_DETACHED
 extern MagicCameraEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern s32 g_MagicCameraFlags;
 #endif
 

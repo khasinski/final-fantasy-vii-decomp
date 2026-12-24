@@ -12,8 +12,6 @@
 #define DYING_FRAME 20
 #define SPARKLE_RANGE 5000
 
-extern s16 g_BattleHitTargetMask;
-
 #include "dejon_dying.c"
 
 void MagicUpdateAttack(void) {

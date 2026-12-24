@@ -1615,7 +1615,7 @@ s16 g_BattleDetachedCursor;
 u8 g_BattleKeepTargetFacing;
 BattleMovementSlot g_BattleMovementSlots[10];
 BattleDetachedSlot g_BattleDetachedSlots[60];
-s8 g_BattleLimitSideTarget;
+u8 g_BattleLimitSideTarget;
 s8 g_BattleMoveDelay;
 u8 g_BattleEffectToggles[8];
 s32 g_BattleSavedWeaponAnims[NUM_PARTY][NUM_EFFECT_ANIMS];

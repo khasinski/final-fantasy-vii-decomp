@@ -2,15 +2,6 @@
 #include "catastro.h"
 
 #define JUMP_HEIGHT 10000
-#define ACTOR_HIDDEN 2
-
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 
 void MagicAddSparkles(void);
 
@@ -30,9 +21,9 @@ void MagicMoveCaster(void) {
         } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
         } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
             if (frame == 49) {
-                g_BattleActorStates[g_MagicCaster].flags |= ACTOR_HIDDEN;
+                g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
             } else if (frame == PHASE_BEAM - 1) {
-                g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_HIDDEN;
+                g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_FROZEN;
             }
         } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
             g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - JUMP_HEIGHT;

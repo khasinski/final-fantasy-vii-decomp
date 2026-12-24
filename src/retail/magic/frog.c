@@ -15,8 +15,6 @@ extern u_long g_MagicBeamInner[];
 extern u_long g_MagicBeamOuter[];
 extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicDirection;
-extern s16 g_BattleHitTargetMask;
-extern s16 g_BattleReflectTargetMask;
 
 void MagicDrawSmoke(void);
 void MagicDrawPulse(void);

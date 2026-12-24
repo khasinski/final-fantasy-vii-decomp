@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-extern s16 g_BattleTrianglesTested;
 extern CVECTOR g_MagicStageFarColor;
-extern s16 g_BattleTrianglesDrawn;
 
 // The original has the level in a structure: the compiler does not move loads from the slots before a store to it.
 typedef struct {

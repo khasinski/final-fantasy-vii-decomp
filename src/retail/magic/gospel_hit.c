@@ -6,8 +6,6 @@ extern SpriteRenderDesc g_MagicBurst;
 extern CVECTOR g_MagicBurstColor;
 extern CVECTOR g_MagicBurstFarColors[3];
 
-void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
-
 #define BURST_RANGE 800
 #define HIT_FRAMES 15
 

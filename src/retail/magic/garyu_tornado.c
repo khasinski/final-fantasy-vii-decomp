@@ -34,7 +34,6 @@ extern SVECTOR g_MagicSwaySpeed;
 extern MATRIX g_MagicTornadoMatrix;
 extern MagicTornadoLayer g_MagicTornadoLayers[LAYERS];
 extern POLY_FT4 g_MagicTornadoPrims[LAYERS - 1][SEGMENTS][2];
-extern s16 g_BattleDetachedCount;
 
 void MagicDrawRock(void) {
     MagicRockEffect* effect = (MagicRockEffect*)CURRENT_DETACHED;

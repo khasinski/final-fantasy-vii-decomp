@@ -69,7 +69,6 @@ extern SVECTOR g_MagicSwing; // how the hit throws the doll back
 extern s32 g_MagicHopSpeed;
 extern VECTOR g_MagicHopDirection;
 extern s16* g_MagicPageTask;
-extern s16 g_BattleTrianglesTested; // also takes the height of the target
 
 void MagicUpdateGroup(void);
 void MagicUpdateDoll(void);

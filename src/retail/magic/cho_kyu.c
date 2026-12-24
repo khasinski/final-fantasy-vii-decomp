@@ -35,7 +35,6 @@ extern s32 g_MagicShotModel1[];
 extern s32 g_MagicShotModel2[];
 extern s32 g_MagicShotModel3[];
 
-void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 icon, s32 depthBias);
 void MagicDrawDebris(void);
 void MagicDrawShard(void);
 void MagicDrawBurst(void);

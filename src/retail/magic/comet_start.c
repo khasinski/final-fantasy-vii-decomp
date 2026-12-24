@@ -2,7 +2,6 @@
 
 #include "comet.h"
 
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*attach)(s32, s32));
 void MagicAttachTarget(s32 target, s32 caster);
 
 void MagicStart(s32 targetMask, s32 caster) {

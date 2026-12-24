@@ -52,7 +52,6 @@ extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
 extern MATRIX g_MagicWindMatrix;
 
 void MagicDrawBattleImpact(void);
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
 
 void MagicDrawFog(void) {
     MagicSnowEffect* effect = CURRENT_EFFECT;

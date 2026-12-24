@@ -1,15 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-#define ACTOR_FROZEN 2 // the animation stands still
-
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
 
@@ -142,7 +133,7 @@ void MagicTifaFinalHeaven(void) {
     }
     if (effect->frame == 82) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleActorStates[i].flags &= ~ACTOR_FROZEN;
+            g_BattleActorStates[i].flags &= ~(u32)ACTOR_FROZEN; // unsigned: the original masks with 0xFFFD, not with -3
         }
     }
     if (effect->frame == 85) {

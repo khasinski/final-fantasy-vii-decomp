@@ -18,8 +18,6 @@ extern TILE g_MagicSkyTiles[2];
 extern CVECTOR g_MagicSkyColor;
 extern s32 g_MagicSkyFlip;
 
-s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim);
-
 // Puts the summon into the sky, black and faded out, and fades it in over 10 frames.
 void MagicShowSummon(void) {
     TuponEffect* effect = CURRENT_EFFECT;

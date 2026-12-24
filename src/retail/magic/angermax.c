@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "angermax.h"
-#include "weapon_model.h"
 #include "effect_prims.h"
 
 #define SPARK_FRAMES 5

@@ -31,11 +31,8 @@ typedef struct {
 } MagicVertexList;
 
 extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern MATRIX g_MagicView; // of the scene
 
-SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-int RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, long* sxy0, long* sxy1, long* sxy2, long* p, long* flag);
 void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas);
 void MagicStartZoom(s32 from, s32 to, s32 frames);
 
