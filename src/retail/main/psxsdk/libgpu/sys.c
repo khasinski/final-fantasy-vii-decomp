@@ -133,6 +133,27 @@ u_long get_dx(DISPENV* env);
 #define STATUS_READY_TO_SEND_VRAM_TO_CPU (1 << 27)
 
 
+int ResetGraph(int mode) {
+    if ((mode & 7) == 0) {
+        u_char* graphState = &info.version;
+        printf("ResetGraph:jtb=%08x,env=%08x\n", &_gpucb, graphState);
+        gpu_memset(graphState, 0, sizeof(info));
+        ResetCallback();
+        GPU_cw(GPU_PSX_PTR(gpu));
+        *(volatile u_char*)graphState = _reset(mode);
+        info.que_enable = 1;
+        info.w = g_GpuMaxW[*(volatile u_char*)graphState];
+        info.h = g_GpuMaxH[*(volatile u_char*)graphState];
+        gpu_memset((u_char*)&info.draw, -1, sizeof(DRAWENV));
+        gpu_memset((u_char*)&info.disp, -1, sizeof(DISPENV));
+        return *(volatile u_char*)graphState;
+    }
+    if (info.level >= 2) {
+        GPU_printf("ResetGraph(%d)...\n", mode);
+    }
+    return gpu->reset(1);
+}
+
 int SetGraphReverse(int mode) {
     u_char prev = info.reverse;
     if (info.level >= 2) {

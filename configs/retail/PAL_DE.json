@@ -13789,12 +13789,19 @@
         {
           "addresses": {
             ".data": "0x80062b74",
-            ".rodata": "0x80010d00",
-            ".text": "0x8004397c",
+            ".rodata": "0x80010ccc",
+            ".text": "0x80043820",
+            "GPU_cw": "0x80046444",
             "GPU_printf": "0x80062b70",
+            "ResetCallback": "0x8003cfa8",
+            "_gpucb": "0x80062b2c",
+            "_reset": "0x80045f14",
+            "g_GpuMaxH": "0x80062c08",
+            "g_GpuMaxW": "0x80062bf4",
             "gpu": "0x80062b6c",
-            "DMACallback": "0x8003d008",
             "gpu_memset": "0x80046418",
+            "printf": "0x80042cd8",
+            "DMACallback": "0x8003d008",
             "checkRECT": "0x80043d2c",
             "move_image": "0x80062c1c",
             "g_GpuOtTerm": "0x80062c30",
@@ -13802,80 +13809,84 @@
             "memcpy": "0x80042ca8"
           },
           "functions": {
-            "SetGraphReverse": [
+            "ResetGraph": [
               0,
+              348
+            ],
+            "SetGraphReverse": [
+              348,
               276
             ],
             "SetGraphDebug": [
-              276,
+              624,
               108
             ],
             "SetGraphQueue": [
-              384,
+              732,
               172
             ],
             "DrawSyncCallback": [
-              588,
+              936,
               92
             ],
             "SetDispMask": [
-              680,
+              1028,
               156
             ],
             "DrawSync": [
-              836,
+              1184,
               108
             ],
             "checkRECT": [
-              944,
+              1292,
               296
             ],
             "ClearImage": [
-              1240,
+              1588,
               148
             ],
             "LoadImage": [
-              1388,
+              1736,
               100
             ],
             "StoreImage": [
-              1488,
+              1836,
               100
             ],
             "MoveImage": [
-              1588,
+              1936,
               196
             ],
             "ClearOTag": [
-              1784,
+              2132,
               184
             ],
             "ClearOTagR": [
-              1968,
+              2316,
               152
             ],
             "DrawPrim": [
-              2120,
+              2468,
               96
             ],
             "DrawOTag": [
-              2216,
+              2564,
               116
             ],
             "PutDrawEnv": [
-              2332,
+              2680,
               196
             ],
             "GetDrawEnv": [
-              2528,
+              2876,
               56
             ],
             "GetGraphType": [
-              556,
+              904,
               16
             ],
             "GetGraphDebug": [
-              572,
+              920,
               16
             ]
           }
@@ -13883,7 +13894,7 @@
         {
           "addresses": {
             ".data": "0x80062b74",
-            ".text": "0x80043da0",
+            ".text": "0x80043c44",
             "memcpy": "0x80042ca8",
             "gpu": "0x80062b6c",
             "get_tw": "0x80044e88",
@@ -13894,31 +13905,31 @@
           },
           "functions": {
             "GetDispEnv": [
-              2584,
+              2932,
               56
             ],
             "GetODE": [
-              2640,
+              2988,
               52
             ],
             "SetTexWindow": [
-              2692,
+              3040,
               60
             ],
             "SetDrawArea": [
-              2752,
+              3100,
               132
             ],
             "SetDrawOffset": [
-              2884,
+              3232,
               68
             ],
             "SetPriority": [
-              2952,
+              3300,
               40
             ],
             "SetDrawMode": [
-              2992,
+              3340,
               88
             ]
           }
@@ -13926,11 +13937,11 @@
         {
           "addresses": {
             ".data": "0x80062b74",
-            ".text": "0x80044044"
+            ".text": "0x80043ee8"
           },
           "functions": {
             "get_mode": [
-              3080,
+              3428,
               92
             ]
           }
@@ -13938,7 +13949,7 @@
         {
           "addresses": {
             ".data": "0x80062b74",
-            ".text": "0x800441dc",
+            ".text": "0x80044080",
             "DMA6_BCR": "0x80062c5c",
             "DMA6_CHCR": "0x80062c60",
             "DMA6_MADR": "0x80062c58",
@@ -13949,23 +13960,23 @@
           },
           "functions": {
             "get_ofs": [
-              3172,
+              3520,
               72
             ],
             "get_tw": [
-              3244,
+              3592,
               132
             ],
             "get_dx": [
-              3376,
+              3724,
               188
             ],
             "_otc": [
-              3588,
+              3936,
               232
             ],
             "_status": [
-              3564,
+              3912,
               24
             ]
           }
@@ -13973,7 +13984,7 @@
         {
           "addresses": {
             ".data": "0x80062b74",
-            ".text": "0x800443fc",
+            ".text": "0x800442a0",
             "DMA2_BCR": "0x80062c50",
             "DMA2_CHCR": "0x80062c54",
             "DMA2_MADR": "0x80062c4c",
@@ -13986,42 +13997,42 @@
           },
           "functions": {
             "_dws": [
-              3820,
+              4168,
               596
             ],
             "_drs": [
-              4416,
+              4764,
               668
             ],
             "_ctl": [
-              5084,
+              5432,
               44
             ],
             "_cwb": [
-              5152,
+              5500,
               80
             ],
             "_cwc": [
-              5232,
+              5580,
               76
             ],
             "_param": [
-              5308,
+              5656,
               48
             ],
             "_addque": [
-              5356,
+              5704,
               36
             ],
             "_getctl": [
-              5128,
+              5476,
               24
             ]
           }
         },
         {
           "addresses": {
-            ".text": "0x80044a04",
+            ".text": "0x800448a8",
             "DMA2_CHCR": "0x80062c54",
             "DPCR": "0x80062c64",
             "GPU_STATUS": "0x80062c48",
@@ -14042,32 +14053,32 @@
           },
           "functions": {
             "_reset": [
-              5392,
+              5740,
               316
             ],
             "_sync": [
-              5708,
+              6056,
               328
             ],
             "set_alarm": [
-              6036,
+              6384,
               52
             ]
           }
         },
         {
           "addresses": {
-            ".text": "0x80044b70",
+            ".text": "0x80044a14",
             "GPU_DATA": "0x80062c44",
             "GPU_STATUS": "0x80062c48"
           },
           "functions": {
             "_version": [
-              6088,
+              6436,
               224
             ],
             "gpu_memset": [
-              6312,
+              6660,
               44
             ]
           }
@@ -14075,56 +14086,22 @@
       ]
     },
     "src/retail/main/psxsdk/libgpu/tmd.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80046be4",
-            "get_tim_addr": "0x80046f48",
-            "tim": "0x8007077c",
-            "get_tmd_addr": "0x80047068",
-            "n_ofs": "0x80070784",
-            "n_prim": "0x8007078c",
-            "t_prim": "0x80070788",
-            "v_ofs": "0x80070780",
-            "unpack_packet": "0x80047200",
-            ".rodata": "0x80010f80",
-            "GetGraphDebug": "0x80043bb8",
-            "printf": "0x80042cd8"
-          },
-          "functions": {
-            "ReadTIM": [
-              16,
-              104
-            ],
-            "OpenTMD": [
-              120,
-              64
-            ],
-            "ReadTMD": [
-              184,
-              684
-            ],
-            "get_tim_addr": [
-              868,
-              288
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".rodata": "0x80010f84",
-            ".text": "0x80046be4",
-            "GetGraphDebug": "0x80043bb8",
-            "printf": "0x80042cd8"
-          },
-          "functions": {
-            "get_tmd_addr": [
-              1156,
-              408
-            ]
-          }
-        }
-      ]
+      "size": 6044,
+      "addresses": {
+        ".rodata": "0x80010f80",
+        ".text": "0x80046be4",
+        "GetGraphDebug": "0x80043bb8",
+        "get_tim_addr": "0x80046f48",
+        "get_tmd_addr": "0x80047068",
+        "memset": "0x80048380",
+        "n_ofs": "0x80070784",
+        "n_prim": "0x8007078c",
+        "printf": "0x80042cd8",
+        "t_prim": "0x80070788",
+        "tim": "0x8007077c",
+        "unpack_packet": "0x80047200",
+        "v_ofs": "0x80070780"
+      }
     }
   },
   "effects": {
