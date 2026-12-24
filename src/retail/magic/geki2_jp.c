@@ -7,9 +7,9 @@ extern SpriteRenderDesc g_MagicImpactExact;
 extern s32 g_MagicImpactExactFrameCount;
 extern VECTOR g_MagicFocusScale;
 extern ModelRenderDesc g_MagicFocus;
-extern VECTOR g_MagicSwirlScale;
-extern ModelRenderDesc g_MagicSwirl;
-extern s32* g_MagicSwirlModels[4];
+extern VECTOR g_MagicRockScale;
+extern ModelRenderDesc g_MagicRock;
+extern s32* g_MagicRockModels[4];
 
 // Two layers of the same dome, one picture apart, and a glow.
 void MagicDrawDome(void) {
@@ -121,7 +121,7 @@ void MagicDrawFocus(void) {
 #include "geki2_crack.c"
 
 // A rock that turns while it rises.
-void MagicDrawSwirl(void) {
+void MagicDrawRock(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
@@ -130,17 +130,17 @@ void MagicDrawSwirl(void) {
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->angle;
     RotMatrix(&rotation, &matrix);
-    g_MagicSwirlScale.vx = g_MagicSwirlScale.vy = g_MagicSwirlScale.vz = 0x1000;
-    ScaleMatrix(&matrix, &g_MagicSwirlScale);
+    g_MagicRockScale.vx = g_MagicRockScale.vy = g_MagicRockScale.vz = 0x1000;
+    ScaleMatrix(&matrix, &g_MagicRockScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicSwirl.color = 0x80 - effect->frame * 8;
-    g_MagicSwirl.model = g_MagicSwirlModels[effect->kind];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSwirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicRock.color = 0x80 - effect->frame * 8;
+    g_MagicRock.model = g_MagicRockModels[effect->kind];
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 100;
         effect->angle += 0x100;

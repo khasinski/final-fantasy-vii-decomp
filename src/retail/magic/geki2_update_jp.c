@@ -18,7 +18,7 @@
 #define IS_TARGET(slot) ((g_MagicTargets >> (slot)) & 1)
 
 void MagicDrawFocus(void);
-void MagicDrawSwirl(void);
+void MagicDrawRock(void);
 void MagicDrawStone(void);
 
 void MagicUpdateQuake(void) {
@@ -61,7 +61,7 @@ void MagicUpdateQuake(void) {
     if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END) {
         stoneRadius = effect->frame * 360;
         radius = effect->frame * 360;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSwirl)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
         angle = rand() % 4096;
         child->pos.vx = (rcos(angle) * stoneRadius) >> 12;
         child->pos.vz = (rsin(angle) * stoneRadius) >> 12;

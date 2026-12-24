@@ -19171,9 +19171,9 @@
           "g_MagicRing": "0x801d4044",
           "g_MagicRingScale": "0x801d4034",
           "g_MagicStone": "0x801d40cc",
-          "g_MagicSwirl": "0x801d40ac",
-          "g_MagicSwirlModels": "0x801d40bc",
-          "g_MagicSwirlScale": "0x801d4104"
+          "g_MagicRock": "0x801d40ac",
+          "g_MagicRockModels": "0x801d40bc",
+          "g_MagicRockScale": "0x801d4104"
         }
       },
       "debris_short_detached": {
@@ -19205,7 +19205,7 @@
           "MagicDrawRing": "0x801b0748",
           "MagicDrawShockwave": "0x801b0fe0",
           "MagicDrawStone": "0x801b0cc8",
-          "MagicDrawSwirl": "0x801b0b58",
+          "MagicDrawRock": "0x801b0b58",
           "MagicRandomOffset": "0x801b01cc",
           "g_MagicTargets": "0x801ec128"
         }
