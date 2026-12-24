@@ -2,8 +2,6 @@
 
 #include "camera.h"
 
-extern void (*g_BattleEffectCallbacks[100])(void);
-
 // KNIGHTS assigns the last slot directly instead of searching for a free one.
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor) {
     g_BattleEffectCallbacks[99] = MagicUpdateCamera;

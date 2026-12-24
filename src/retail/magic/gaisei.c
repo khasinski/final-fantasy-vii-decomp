@@ -279,9 +279,6 @@ extern u16 g_MagicPicturePixels[2];
 #define PUFF_SPEED -200
 #endif
 
-MATRIX* RotMatrixX(long r, MATRIX* m);
-MATRIX* RotMatrixZ(long r, MATRIX* m);
-
 void MagicInitShards(void) {
     s16 i;
 

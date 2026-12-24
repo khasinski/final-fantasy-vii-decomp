@@ -396,8 +396,8 @@ s32 BattleSquareSelectNextScene(void) {
         }
     }
 
-    g_BattleData.isMultiBattle++;
-    if (g_BattleData.isMultiBattle < 8) {
+    g_BattleData.squareRoundsWon++;
+    if (g_BattleData.squareRoundsWon < 8) {
         if (BattleAskNextSquareRound()) {
             result = g_BattleData.activeEncounter.setup.battleSquareSceneIDs[next];
         } else {
@@ -5425,7 +5425,7 @@ void BattlePostAddDeath(s32 unitSlot, s32 statusBit, s32 gained) {
     BattlePostChangeSpeed(unitSlot, statusBit, gained);
 
     g_BattleWork.turn[unitSlot].hpChangeRate = 0;
-    g_BattleWork.subActionSlots[unitSlot].priority = 0xFF;
+    g_BattleWork.delayedActions[unitSlot].priority = 0xFF;
     BattleReleaseUnitReservedItems(unitSlot);
 
     for (i = 0; i < NUM_STATUS_TIMERS; i++) {
@@ -5492,9 +5492,9 @@ void BattleRestoreBattleActionIfCan(s32 unitSlot, s32 statusBit, s32 gained) {
     if (!(g_BattleState.combatant[unitSlot].status &
           (STATUS_SLEEP | STATUS_STOP | STATUS_PETRIFY | STATUS_PARALYSIS))) {
         if ((g_BattleWork.turnReadyUnitMask >> unitSlot) & 1) {
-            if (g_BattleWork.subActionSlots[unitSlot].priority != 0xFF) {
-                BattleScheduleAction(&g_BattleWork.subActionSlots[unitSlot]);
-                g_BattleWork.subActionSlots[unitSlot].priority = 0xFF;
+            if (g_BattleWork.delayedActions[unitSlot].priority != 0xFF) {
+                BattleScheduleAction(&g_BattleWork.delayedActions[unitSlot]);
+                g_BattleWork.delayedActions[unitSlot].priority = 0xFF;
             }
         }
     }
@@ -6333,7 +6333,7 @@ static s32 BattleUnitIsOnPartyTeam(s32 unitSlot) {
 
 // Rolls for each of the enemy's four items whose rate has the given kind (ITEM_RATE_STEAL or ITEM_RATE_DROP)
 // until one is successful. Returns 0xFFFF if none is
-u16 BattleGetRndItemIdForSteal(SceneEnemy* enemyArg, s32 rateKind, s32 guaranteed, s32 rateScale) {
+u16 BattlePickEnemyItem(SceneEnemy* enemyArg, s32 rateKind, s32 guaranteed, s32 rateScale) {
     SceneEnemy* enemy = enemyArg; // the original has this copy too, it orders the first moves
     u16 itemId = 0xFFFF;
     s32 i;

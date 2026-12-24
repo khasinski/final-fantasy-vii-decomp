@@ -1340,7 +1340,7 @@ s32 BattleCountSetBits(s32 mask);
 // battle_matrix.c
 void BattleEffectSingleDustCloud(void);
 void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
-void BattleSpawnPartFlickerEffect(s32 actor);
+void BattleSpawnFootDust(s32 actor);
 void BattleSpawnDustCloud(SVECTOR* pos, s16 scaleX, s16 scaleY);
 
 // battle_view.c

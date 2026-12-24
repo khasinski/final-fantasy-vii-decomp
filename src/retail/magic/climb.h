@@ -1,7 +1,7 @@
 #ifndef RETAIL_MAGIC_CLIMB_H
 #define RETAIL_MAGIC_CLIMB_H
 
-#include "weapon_model.h"
+#include "effect.h"
 
 // The two ends of the blade at one moment.
 typedef struct {

@@ -15,7 +15,6 @@ extern s32 g_Odin2HorizonModel[];
 extern SpriteAnim g_Odin2FogAnim;
 extern SpriteAnim g_MagicGlintFrames;
 extern s32 g_Odin2GhostModel[];
-extern BattleModel g_BattleModels[];
 
 s16 g_MagicCameraRight[] = {
 #include "../magic/odin2_camera.h"

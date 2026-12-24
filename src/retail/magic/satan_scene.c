@@ -25,7 +25,6 @@ void MagicCopyTerrainVerts(SVECTOR* src);
 void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
 void MagicInitSatanSpirits(void);
 void MagicInitSatanQueues(void);
-void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
 
 // Stands the models on the face that rises out of the ground; "scale" is the scale of its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {

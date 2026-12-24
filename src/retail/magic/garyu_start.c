@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
-#include "weapon_model.h"
 
 #define PAGE_SIZE 0xE000
 #define FLAG_HIT 0x40
@@ -25,9 +24,6 @@
 #define SECOND_HIT_FRAME 110
 #define ATTACK_FRAMES 120
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-
-extern u16 g_BattleKilledTargetMask;
-extern s32 g_dbIndex;
 
 void MagicUpdateAttack(void) {
     MagicTornadoEffect* effect;

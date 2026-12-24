@@ -19,8 +19,6 @@ typedef struct {
 
 extern SatanView g_MagicView;
 
-void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
-
 #define NEXT_PHASE()                                                                                                   \
     effect->phase++;                                                                                                   \
     effect->timer = 0

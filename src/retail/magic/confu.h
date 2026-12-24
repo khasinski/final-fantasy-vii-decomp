@@ -69,7 +69,6 @@ extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicSwing; // how the hit makes the doll tumble, for each frame
 extern s32 g_MagicHopSpeed;
 extern VECTOR g_MagicHopDirection;
-extern s16 g_BattleSennkokuTargetMask; // also takes the height of the target
 
 void MagicUpdateGroup(void);
 void MagicUpdateDoll(void);

@@ -49,7 +49,7 @@ void MagicTifaMeteodrive(void) {
         }
     }
     if (effect->frame == 34) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
         MagicSpawnFootSparkles(1);
     }
     if (effect->frame >= 43 && effect->frame < 47) {

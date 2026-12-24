@@ -25,8 +25,6 @@ extern KnightTargetEffect* g_MagicFallingTargets[];
 extern ModelRenderDesc g_MagicShadow;
 extern KnightSpinWork* g_MagicShadowWork; // rot is also the position of the root bone
 
-void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
-
 // A target sinks with the ground, falls and floats until the last knight is gone.
 void MagicUpdateFallingTarget(void) {
     KnightTargetEffect* effect = CURRENT_EFFECT;

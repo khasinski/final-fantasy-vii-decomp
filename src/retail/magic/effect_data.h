@@ -8,9 +8,6 @@
 // getTPage() asks for the graphics chip at run time, so it cannot stand in data.
 #define TPAGE(depth, blend, x, y) ((depth) << 7 | (blend) << 5 | (y) >> 4 | (x) >> 6)
 
-// The round shadow of the battle module, which many effects draw too
-extern s32 g_BattleShadowModel[];
-
 #define SPRITE_ANIM_MARK 0x2023 // in front of every animation, not read
 
 // Colour codes of a SpriteRenderDesc, POLY_FT4

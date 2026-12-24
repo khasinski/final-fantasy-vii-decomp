@@ -18,7 +18,6 @@ typedef struct {
 #define SPARK_FRAMES 10 // from where it starts to the charge
 
 extern MagicLasbossEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern s16 g_MagicTunnelScale;
 extern s16 g_MagicTargets;
 extern s16 g_MagicCameraScript[];

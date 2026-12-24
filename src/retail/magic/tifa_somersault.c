@@ -152,7 +152,7 @@ void MagicUpdateSomersault(void) {
         MagicNewTrail(10);
     }
     if (effect->frame == 14) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
     }
     if (effect->frame == 13) {
         BattleQueueTargetImpact(effect->target);

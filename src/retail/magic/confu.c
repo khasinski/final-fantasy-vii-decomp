@@ -352,7 +352,7 @@ void MagicUpdateDoll(void) {
         child->radius = effect->radius;
         child->scale = STAR_SCALE;
     }
-    g_BattleTrianglesTested = g_MagicTargetHead.vy;
+    g_BattleTrianglesTested = g_MagicTargetHead.vy; // the counter takes the height of the target
     effect->frame++;
 }
 

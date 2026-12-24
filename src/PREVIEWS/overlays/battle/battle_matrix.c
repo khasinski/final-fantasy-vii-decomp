@@ -106,7 +106,7 @@ static void BattleEffectDustClouds(void) {
     }
 }
 
-void BattleSpawnPartFlickerEffect(s32 actor) {
+void BattleSpawnFootDust(s32 actor) {
     BattleSparkleSlot* slot;
 
     slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleEffectDustClouds)].sparkle;
