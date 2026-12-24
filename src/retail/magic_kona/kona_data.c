@@ -21,13 +21,13 @@ static SPRITE_ANIM(8) s_MoonAnim = {
     },
 };
 
-static SPRITE_ANIM(8) s_PuffAnim0 = {
+static SPRITE_ANIM(8) s_SparkleAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 482)),
     },
 };
 
-static SPRITE_ANIM(12) s_PuffAnim1 = {
+static SPRITE_ANIM(12) s_SplashAnim = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 481)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 481)),
@@ -37,8 +37,8 @@ static SPRITE_ANIM(12) s_PuffAnim1 = {
 
 s16 g_MagicFlashDone = 0;
 s16 g_MagicFlashLevel = 0;
-SpriteRenderDesc g_MagicPuff = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicPuffFrames[2] = {(SpriteAnim*)&s_PuffAnim0, (SpriteAnim*)&s_PuffAnim1};
+SpriteRenderDesc g_MagicSparkle = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteAnim* g_MagicSparkleFrames[2] = {(SpriteAnim*)&s_SparkleAnim, (SpriteAnim*)&s_SplashAnim};
 ModelRenderDesc g_MagicRing = {
     g_KonaRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

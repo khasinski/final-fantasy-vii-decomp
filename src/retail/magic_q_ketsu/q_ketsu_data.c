@@ -34,7 +34,7 @@ SPRITE_ANIM(8) g_MagicSwirlAnimation = {
     },
 };
 
-SPRITE_ANIM(1) g_MagicSoulAnimation = {
+SPRITE_ANIM(1) g_MagicBallAnimation = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE(1, 960, 0), PALETTE(0)),
     },
@@ -52,6 +52,6 @@ SpriteRenderDesc g_MagicDrop = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicDropAnimations[2] = {(SpriteAnim*)&s_DropAnim0, (SpriteAnim*)&g_MagicSwirlAnimation};
 SpriteRenderDesc g_MagicSwirl = {(SpriteAnim*)&g_MagicSwirlAnimation, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_DropAnim0, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSoul = {(SpriteAnim*)&g_MagicSoulAnimation, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBall = {(SpriteAnim*)&g_MagicBallAnimation, {128, 128, 128, SPRITE_POLY}};
 s16 g_MagicOrbColor = 0;
 VECTOR g_MagicOrbScale = {0x3000, 0x3000, 0x3000};

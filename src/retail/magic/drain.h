@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// An orb flies from the caster to the target and draws light in. Three souls leave it and come back to the caster.
+// An orb flies from the caster to the target and draws light in. Three balls leave it and come back to the caster.
 
 // A sprite, the orb or the controller of the drain effects.
 typedef struct {

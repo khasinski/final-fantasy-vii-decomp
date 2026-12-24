@@ -4,7 +4,7 @@
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteAnim g_MagicSparkleFrames;
 
-// One of the sparks that the falling flame leaves behind.
+// One of the sparks that the falling ball leaves behind.
 void MagicDrawSparkle(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
 

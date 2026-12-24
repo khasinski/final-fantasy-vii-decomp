@@ -20,7 +20,7 @@ extern s16 g_MagicTargets;
 
 void MagicDrawOrb(void);
 void MagicDrawSwirl(void);
-void MagicDrawSpark(void);
+void MagicDrawStone(void);
 void MagicDrawWave(void);
 void MagicUpdateHeat(void);
 

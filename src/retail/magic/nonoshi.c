@@ -10,8 +10,8 @@
 #define SHARDS_FRAMES 20
 #define FRAMES_PER_LETTER 3
 
-extern SpriteRenderDesc g_MagicSmoke;
-extern s32 g_MagicSmokeFrames;
+extern SpriteRenderDesc g_MagicExplosion;
+extern s32 g_MagicExplosionFrames;
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 extern SVECTOR g_MagicShardVelocities[SHARD_COUNT];
 extern ModelRenderDesc g_MagicBlast;
@@ -22,16 +22,16 @@ extern SVECTOR g_MagicShardsAngles;
 extern s16 g_MagicLettersDone;
 extern ModelRenderDesc g_MagicLetter;
 
-void MagicDrawSmoke(void) {
+void MagicDrawExplosion(void) {
     MagicCurseEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
-    g_MagicSmoke.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicExplosion.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicExplosion, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy -= 20;
         effect->frame++;
-        if (effect->frame >= g_MagicSmokeFrames) {
+        if (effect->frame >= g_MagicExplosionFrames) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -181,7 +181,7 @@ void MagicUpdatePath(void) {
         child->scale = 0x400;
         child->pitch = 0;
         child->letter = effect->frame / FRAMES_PER_LETTER;
-        child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSmoke)];
+        child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawExplosion)];
         child->pos.vx = effect->pos.vx + rand() % 400 - 200;
         child->pos.vy = effect->pos.vy + rand() % 400 - 200;
         child->pos.vz = effect->pos.vz + rand() % 400 - 200;

@@ -6,7 +6,7 @@
 
 // The parts of the summon, in frames. MagicUpdateSequence walks through them.
 #define PICTURE_FRAMES 10 // the ground is drawn into its texture
-#define FLAME_FRAMES 45
+#define BALL_FRAMES 45
 #define PILLAR_FRAMES 20
 #define RISE_FRAMES 20
 #define RIDE_FRAMES 25
@@ -23,7 +23,7 @@ extern MagicWork* g_MagicWork;
 void MagicRenderGround(SVECTOR* pos, RECT* rect);
 void MagicBuildGround(void);
 void MagicDrawGround(void);
-void MagicDrawFlame(void);
+void MagicDrawBall(void);
 void MagicDrawPillar(void);
 void MagicAddEmbers(void);
 void MagicAddFeathers(void);
@@ -33,7 +33,7 @@ void MagicDrawBurst(void);
 void MagicDrawGlow(void);
 void MagicAddRays(void);
 void MagicDrawBird(void);
-void MagicAddWaves(void);
+void MagicAddLights(void);
 
 // Runs the summon: each part starts what belongs to it in its first frame.
 void MagicUpdateSequence(void) {
@@ -52,9 +52,9 @@ void MagicUpdateSequence(void) {
                 MagicRenderGround(&g_MagicGroundCenter, &g_MagicGroundRect);
                 MagicBuildGround();
             }
-        } else if ((frame -= PICTURE_FRAMES) < FLAME_FRAMES) {
+        } else if ((frame -= PICTURE_FRAMES) < BALL_FRAMES) {
             if (frame == 0) {
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
                 added->pos.vx = 0;
                 added->pos.vy = -3125;
                 added->pos.vz = 0;
@@ -65,7 +65,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawGround);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F1, 0x1F2, 0x1F3);
             }
-        } else if ((frame -= FLAME_FRAMES) < PILLAR_FRAMES) {
+        } else if ((frame -= BALL_FRAMES) < PILLAR_FRAMES) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1F4, 0x1F5, 0x1F6);
             }
@@ -145,7 +145,7 @@ void MagicUpdateSequence(void) {
                 added->velocity.vx = 0;
                 added->velocity.vy = -3000;
                 added->velocity.vz = -7000;
-                BattleEffectRegister(MagicAddWaves);
+                BattleEffectRegister(MagicAddLights);
             }
         } else if ((frame -= PASS_FRAMES) < LEAVE_FRAMES) {
             if (frame == 43) {

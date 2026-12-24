@@ -15,7 +15,7 @@ typedef struct {
     s16 angle;
     s16 radius;
     s16 speed;
-    s16 kind; // of a puff: its picture. Only kind 0 is started
+    s16 kind; // of a sparkle: its picture. Only kind 0 is started, never the splash
     s16 target;
     s16 caster;
 } MagicPowderEffect;
@@ -39,7 +39,7 @@ extern s16 g_MagicOrbIndex;
 extern s16 g_MagicFlashDone;
 
 void MagicDrawFlash(void);
-void MagicDrawPuff(void);
+void MagicDrawSparkle(void);
 void MagicDrawRing(void);
 void MagicDrawOrb(void);
 void MagicUpdateThread(void);
