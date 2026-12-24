@@ -26,8 +26,8 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
-- `retail/submar/`: the four functions of the submarine game that are still open. `SubDrawColumns` (`floor.c`),
-  `SubDrawMines` (`mines_draw.c`) and `SubDrawSeaFloor` (`sea_draw.c`) are open in all versions, `SubSeaSplit`
-  (`sea_split.c`) only in the first Japanese one. Two of the drafts load through `asm` (`loads.h`): nothing shows
-  that the original did, so they do not count as matched. `sea_split.c` gives the original bytes only with five variables
-  tied to registers; its draft is without them, and its head says what speaks for them.
+- `retail/submar/`: earlier forms of four functions of the submarine game, `SubDrawColumns` (`floor.c`),
+  `SubDrawMines` (`mines_draw.c`), `SubDrawSeaFloor` (`sea_draw.c`) and `SubSeaSplit` (`sea_split.c`, only in the first
+  Japanese release). The files of the same names in `src/retail/submar/` give the original bytes, but `floor.c` and
+  `sea_draw.c` there load through `asm` (`loads.h`), and `sea_split.c` ties five variables to registers. Nothing proves
+  that the original did. The drafts of `sea_draw.c` and `sea_split.c` do without and say what differs.
