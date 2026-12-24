@@ -12,8 +12,8 @@ void MagicDrawFeather(void);
 
 // One a frame, every time in another direction until all are taken.
 void MagicAddFeathers(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* feather;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* feather;
     s32 i;
 
     if (!g_BattlePaused) {

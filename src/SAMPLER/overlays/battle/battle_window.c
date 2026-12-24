@@ -43,7 +43,7 @@ static void BattleMenuDrawPartyHpMpBars(OT_TYPE* ot, s16 slot) {
     bar.barValue = g_BattleHpBarValue[slot] >> 8;
     bar.fillValue = g_BattleHpBarFill[slot] >> 8;
     unit = &g_ActiveCharacters[slot];
-    bar.max = unit->baseHp;
+    bar.max = unit->maxHp;
     bar.barMode = g_BattleHpBarModes[slot];
     bar.r = 0;
     bar.g = 128;
@@ -55,7 +55,7 @@ static void BattleMenuDrawPartyHpMpBars(OT_TYPE* ot, s16 slot) {
     bar.h = 1;
     bar.barValue = g_BattleMpBarValue[slot] >> 8;
     bar.fillValue = g_BattleMpBarFill[slot] >> 8;
-    bar.max = unit->baseMp;
+    bar.max = unit->maxMp;
     bar.barMode = g_BattleMpBarModes[slot];
     bar.r = 0;
     bar.g = 255;
@@ -92,7 +92,7 @@ void BattleMenuUpdateHpMpBars(void) {
         if (Savemap.party[i].char_id != CHAR_EMPTY) {
             hp = units[i].hp << 8;
             if (g_BattleShownHp[i] > hp) {
-                g_BattleShownHp[i] -= (units[i].baseHp << 8) / 240;
+                g_BattleShownHp[i] -= (units[i].maxHp << 8) / 240;
                 if (g_BattleShownHp[i] < hp) {
                     g_BattleShownHp[i] = units[i].hp << 8;
                 }
@@ -100,7 +100,7 @@ void BattleMenuUpdateHpMpBars(void) {
                 g_BattleHpBarFill[i] = g_BattleShownHp[i];
                 g_BattleHpBarModes[i] = 2;
             } else if (g_BattleShownHp[i] < hp) {
-                g_BattleShownHp[i] += (units[i].baseHp << 8) / 240;
+                g_BattleShownHp[i] += (units[i].maxHp << 8) / 240;
                 if (g_BattleShownHp[i] > hp) {
                     g_BattleShownHp[i] = units[i].hp << 8;
                 }
@@ -115,7 +115,7 @@ void BattleMenuUpdateHpMpBars(void) {
 
             mp = units[i].mp << 8;
             if (g_BattleShownMp[i] > mp) {
-                g_BattleShownMp[i] -= (units[i].baseMp << 8) / 240;
+                g_BattleShownMp[i] -= (units[i].maxMp << 8) / 240;
                 if (g_BattleShownMp[i] < mp) {
                     g_BattleShownMp[i] = units[i].mp << 8;
                 }
@@ -123,7 +123,7 @@ void BattleMenuUpdateHpMpBars(void) {
                 g_BattleMpBarFill[i] = g_BattleShownMp[i];
                 g_BattleMpBarModes[i] = 2;
             } else if (g_BattleShownMp[i] < mp) {
-                g_BattleShownMp[i] += (units[i].baseMp << 8) / 240;
+                g_BattleShownMp[i] += (units[i].maxMp << 8) / 240;
                 if (g_BattleShownMp[i] > mp) {
                     g_BattleShownMp[i] = units[i].mp << 8;
                 }
@@ -203,15 +203,15 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
         BattleDrawTexturedRect(ot, 95, i * 16 + 8, 160, 16, 38, 12, 1);
         if (targetable) {
             BattleDrawDigitsWithoutLeadingZeroes(ot, 144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4,
-                                                 g_BattleShownHp[i] >> 8 > units[i].baseHp / 4 ? 7 : 6);
+                                                 g_BattleShownHp[i] >> 8 > units[i].maxHp / 4 ? 7 : 6);
         } else {
             BattleDrawDigitsWithoutLeadingZeroes(ot, 144, i * 16 + 8, g_BattleShownHp[i] >> 8, 4, 2);
         }
         BattleDrawTexturedRect(ot, 172, i * 16 + 8, 216, 0, 4, 8, 1);
-        BattleDrawDigitsWithoutLeadingZeroes(ot, 176, i * 16 + 8, units[i].baseHp, 4, targetable ? 7 : 2);
+        BattleDrawDigitsWithoutLeadingZeroes(ot, 176, i * 16 + 8, units[i].maxHp, 4, targetable ? 7 : 2);
         if (targetable) {
             BattleDrawDigitsWithoutLeadingZeroes(ot, 210, i * 16 + 8, g_BattleShownMp[i] >> 8, 3,
-                                                 g_BattleShownMp[i] >> 8 > units[i].baseMp / 4 ? 7 : 6);
+                                                 g_BattleShownMp[i] >> 8 > units[i].maxMp / 4 ? 7 : 6);
         } else {
             BattleDrawDigitsWithoutLeadingZeroes(ot, 210, i * 16 + 8, g_BattleShownMp[i] >> 8, 3, 2);
         }
@@ -514,19 +514,19 @@ void BattleMenuDrawTargetStatus(OT_TYPE* ot) {
             case TARGET_STATUS_HP:
                 if (targetable) {
                     BattleDrawDigitsWithoutLeadingZeroes(ot, 91, i * 16 + 10, g_BattleShownHp[i] >> 8, 4,
-                                                         g_BattleShownHp[i] >> 8 > units[i].baseHp / 4 ? 7 : 6);
+                                                         g_BattleShownHp[i] >> 8 > units[i].maxHp / 4 ? 7 : 6);
                 } else {
                     BattleDrawDigitsWithoutLeadingZeroes(ot, 91, i * 16 + 10, g_BattleShownHp[i] >> 8, 4, 2);
                 }
                 BattleDrawTexturedRect(ot, 119, i * 16 + 10, 216, 0, 4, 8, 1);
-                BattleDrawDigitsWithoutLeadingZeroes(ot, 123, i * 16 + 10, units[i].baseHp, 4, targetable ? 7 : 2);
+                BattleDrawDigitsWithoutLeadingZeroes(ot, 123, i * 16 + 10, units[i].maxHp, 4, targetable ? 7 : 2);
                 bar.x = 91;
                 bar.y = i * 16 + 18;
                 bar.w = 60;
                 bar.h = 1;
                 bar.barValue = g_BattleHpBarValue[i] >> 8;
                 bar.fillValue = g_BattleHpBarFill[i] >> 8;
-                bar.max = units[i].baseHp;
+                bar.max = units[i].maxHp;
                 bar.barMode = g_BattleHpBarModes[i];
                 bar.r = 0;
                 bar.g = 128;
@@ -536,19 +536,19 @@ void BattleMenuDrawTargetStatus(OT_TYPE* ot) {
             case TARGET_STATUS_MP:
                 if (targetable) {
                     BattleDrawDigitsWithoutLeadingZeroes(ot, 105, i * 16 + 10, g_BattleShownMp[i] >> 8, 3,
-                                                         g_BattleShownMp[i] >> 8 > units[i].baseMp / 4 ? 7 : 6);
+                                                         g_BattleShownMp[i] >> 8 > units[i].maxMp / 4 ? 7 : 6);
                 } else {
                     BattleDrawDigitsWithoutLeadingZeroes(ot, 105, i * 16 + 10, g_BattleShownMp[i] >> 8, 3, 2);
                 }
                 BattleDrawTexturedRect(ot, 126, i * 16 + 10, 216, 0, 4, 8, 1);
-                BattleDrawDigitsWithoutLeadingZeroes(ot, 123, i * 16 + 10, units[i].baseMp, 4, targetable ? 7 : 2);
+                BattleDrawDigitsWithoutLeadingZeroes(ot, 123, i * 16 + 10, units[i].maxMp, 4, targetable ? 7 : 2);
                 bar.x = 105;
                 bar.y = i * 16 + 18;
                 bar.w = 46;
                 bar.h = 1;
                 bar.barValue = g_BattleMpBarValue[i] >> 8;
                 bar.fillValue = g_BattleMpBarFill[i] >> 8;
-                bar.max = units[i].baseMp;
+                bar.max = units[i].maxMp;
                 bar.barMode = g_BattleMpBarModes[i];
                 bar.r = 0;
                 bar.g = 255;

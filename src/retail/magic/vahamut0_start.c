@@ -9,14 +9,6 @@
 #define VAHAMUT0_FILE_FLASH 9
 #define VAHAMUT0_FILE_BLAST 10
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR rotA;
-    SVECTOR rotB;
-    s16 pad14[6];
-} Vahamut0Sequence;
-
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
@@ -28,7 +20,7 @@ extern s16 g_MagicCameraPath[];
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
-// Turns the space scene around the camera while Bahamut flies up.
+// Turns the space scene once around the camera before Bahamut appears.
 void MagicTurnSpace(s32 frame) {
     s32 t;
 
@@ -63,8 +55,8 @@ void MagicTurnSpace(s32 frame) {
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
 void MagicUpdateSequence(void) {
-    Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
-    Vahamut0Sequence* child;
+    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
+    Vahamut0Clouds* child;
     BattleEvent* event;
     s32 frame;
     s32 i;
@@ -104,7 +96,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampReconfigure(15);
             }
             if (frame == 0) {
-                child = (Vahamut0Sequence*)NEW_PART(MagicDrawClouds);
+                child = (Vahamut0Clouds*)NEW_PART(MagicDrawClouds);
                 child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
                 child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
                 BattleEffectRegister(MagicDrawSkyModel);
@@ -248,7 +240,7 @@ void MagicUpdateSequence(void) {
 
 // Bahamut flies away in a curve, waits above the clouds for the shot and is seen once more.
 void MagicMoveSummon(void) {
-    Vahamut0Sequence* effect = (Vahamut0Sequence*)CURRENT_EFFECT;
+    Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
     BattleEvent* event;
     s32 frame;
@@ -352,7 +344,7 @@ void MagicMoveSummon(void) {
     }
 }
 
-// Looks from the side of the caster at the middle of the targets.
+// Places the scene in the middle of the targets.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
 

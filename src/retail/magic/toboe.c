@@ -61,7 +61,14 @@ void MagicUpdateWaves(void) {
     }
 }
 
-#include "toboe_waves.c"
+void MagicSpawnWaves(s32 target, s32 caster) {
+    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam.c turns its beam to the target by it
+    MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+}
 
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);

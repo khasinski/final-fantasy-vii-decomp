@@ -90,7 +90,7 @@ void MagicDrawFace(void) {
     }
 }
 
-// A turning gleam behind the face that flashes up after ten frames.
+// A turning gleam over the face that flashes up after ten frames.
 void MagicDrawGleam(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -140,7 +140,7 @@ void MagicDrawGleam(void) {
     }
 }
 
-// The globe behind the scene grows out of nothing.
+// A globe over the face grows out of nothing until it covers the picture.
 void MagicDrawGlobe(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

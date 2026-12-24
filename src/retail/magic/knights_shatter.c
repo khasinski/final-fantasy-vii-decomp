@@ -16,10 +16,10 @@ typedef struct {
     SVECTOR vel;
     SVECTOR rot;
     SVECTOR spin;
-} KnightShard;
+} KnightPiece;
 
 typedef struct {
-    KnightShard shards[SHARD_COUNT];
+    KnightPiece shards[SHARD_COUNT];
     MATRIX mats[SHARD_COUNT];
     u32 colors[SHARD_COUNT];
     u_long ot[2][0x1000];
@@ -30,30 +30,19 @@ typedef struct {
     u8 data[1]; // vertices, then the number of faces and the faces
 } KnightShardModel;
 
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightShardWork;
-
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} KnightShatterWork;
-
 extern EffectSlot g_BattleEffectSlots[];
 extern KnightShardModel g_MagicShardModel;
 extern KnightShardBuffer g_MagicShardBuffer;
-extern KnightShard* g_MagicShards;
+extern KnightPiece* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
 extern u32* g_MagicShardColors;
 extern u_long (*g_MagicShardOt)[0x1000];
-extern KnightShardWork* g_MagicShardWaveWork;
-extern KnightShardWork* g_MagicShardFlyWork;
+extern KnightScaleWork* g_MagicShardWaveWork;
+extern KnightScaleWork* g_MagicShardFlyWork;
 extern ModelRenderDesc g_MagicShardRender;
 extern s32 g_MagicShardPage;
 extern TILE g_MagicShardTiles[2];
-extern KnightShatterWork* g_MagicShatterWork;
+extern KnightSpinWork* g_MagicShatterWork;
 
 void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim);
 void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);
@@ -64,7 +53,7 @@ void MagicInitShards(void) {
     VECTOR normal;
     u8* data;
     s16* face; // starts with the offsets of the three corners
-    KnightShard* shard;
+    KnightPiece* shard;
     SVECTOR* a;
     SVECTOR* b;
     SVECTOR* c;
@@ -122,7 +111,7 @@ void MagicInitShards(void) {
 
 // The rows of the wall tilt one after the other.
 void MagicShakeShards(MATRIX* view, s32 frame) {
-    KnightShard* shard = g_MagicShards;
+    KnightPiece* shard = g_MagicShards;
     MATRIX* mat = g_MagicShardMats;
     s32 i;
 
@@ -147,7 +136,7 @@ void MagicShakeShards(MATRIX* view, s32 frame) {
 }
 
 void MagicFlyShards(MATRIX* view, s32 frame, s32 scale) {
-    KnightShard* shard = g_MagicShards;
+    KnightPiece* shard = g_MagicShards;
     MATRIX* mat = g_MagicShardMats;
     s32 i;
     s32 age;

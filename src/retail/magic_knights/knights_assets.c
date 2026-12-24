@@ -71,6 +71,6 @@ s32 g_KnightsShardModel[] = {
 #include "magic_knights/g_KnightsShardModel.inc"
 };
 
-u_long g_MagicKnightFileA[] = {
+u_long g_MagicKnightFileA[0x8200] = {
 #include "magic_knights/g_MagicKnightFileA.inc"
 };

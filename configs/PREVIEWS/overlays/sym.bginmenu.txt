@@ -1,6 +1,6 @@
 BGINMENU_Init = 0x801D0000; // type:func
 BGINMENU_Main = 0x801D00C4; // type:func
-BGINMENU_Noop = 0x801D01BC; // type:func
+BGINMENU_Exit = 0x801D01BC; // type:func
 CountEquippedMateria = 0x801D01C4; // type:func
 BankRead16 = 0x801D0258; // type:func
 BankWrite16 = 0x801D026C; // type:func

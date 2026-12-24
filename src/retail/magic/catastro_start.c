@@ -15,7 +15,7 @@ typedef struct {
 
 extern MATRIX* g_MagicWeaponMatrix;
 extern SVECTOR g_MagicWeaponEnd;
-extern MagicSpriteEffect* g_MagicRippleEffect;
+extern MagicCatastroEffect* g_MagicRippleEffect;
 extern s32 g_MagicHitCount;
 extern MagicTargetEntry g_MagicTargetOrder[NUM_BATTLE_ACTOR];
 extern u8 g_MagicPages[2][PAGE_SIZE];
@@ -34,8 +34,8 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Runs the phases beside MagicMoveCaster, and keeps the start of the beam at the end of the weapon.
 void MagicUpdateSequence(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* flare;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* flare;
     BattleEvent* event;
     s32 frame;
 
@@ -102,7 +102,7 @@ void MagicUpdateSequence(void) {
 
 // The effect flips the pages itself: its frame is the page in use.
 void MagicFlipPage(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
     effect->frame ^= 1;

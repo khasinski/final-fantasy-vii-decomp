@@ -192,6 +192,7 @@ src/PREVIEWS/overlays/magic_barrier/barrier.c
 src/PREVIEWS/overlays/magic_brizad/brizad.c
 src/PREVIEWS/overlays/magic_brizara/brizara.c
 src/PREVIEWS/overlays/magic_choco0/choco0.c
+src/retail/magic_choco0/choco0.c
 src/PREVIEWS/overlays/magic_faira/faira.c
 src/PREVIEWS/overlays/magic_fire/fire.c
 src/PREVIEWS/overlays/magic_lv5deth/lv5deth.c

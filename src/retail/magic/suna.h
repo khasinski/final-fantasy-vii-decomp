@@ -3,5 +3,4 @@
 
 #include "spark_beam.h"
 
-
 #endif

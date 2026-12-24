@@ -1,19 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[4];
-    s16 length;
-    s16 pad0E[3];
-    s16 target;
-    s16 pad16;
-    s16 duration;
-    s16 pad1A[3];
-} TifaFallShellEffect;
-
-extern TifaFallShellEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicFallShellAxis; // of the model
 extern s32 g_MagicFallShellModel[];
 
@@ -26,7 +13,7 @@ void MagicDrawFallShell(void) {
     VECTOR dir;
     VECTOR axis;
     SVECTOR pos;
-    TifaFallShellEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
     s32 half;
 
     pos = g_BattleModels[effect->target].rootTrans;
@@ -36,7 +23,7 @@ void MagicDrawFallShell(void) {
     VectorNormal(&dir, &dir);
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicFallShellAxis, &dir, &axis), &alignMat, &axis);
 
-    half = (s16)(effect->length / 3) * 2;
+    half = (s16)(effect->scale / 3) * 2;
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
@@ -45,12 +32,12 @@ void MagicDrawFallShell(void) {
     mat.t[1] = pos.vy + ((half * dir.vy) >> 12) - g_MagicTargetHead.vy + g_MagicTargetFeet.vy;
     mat.t[2] = pos.vz + ((half * dir.vz) >> 12);
     MulMatrix2(&alignMat, &mat);
-    scale.vx = scale.vy = scale.vz = (effect->length << 12) / 840;
+    scale.vx = scale.vy = scale.vz = (effect->scale << 12) / 840;
     ScaleMatrix(&mat, &scale);
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, 0x20, (effect->frame & 1) << 6);
+    SET_MODEL_DESC(g_MagicFallShellModel, MODEL_SEMI_TRANS, 0x80, BLEND_ADD, (effect->frame & 1) << 6);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;

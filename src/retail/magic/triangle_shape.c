@@ -7,7 +7,7 @@ extern ModelRenderDesc g_MagicTriangleShade;
 extern s32* g_MagicTriangleModels[6];
 extern ModelRenderDesc g_MagicCorner;
 
-// The triangle flies to the target, spins and shrinks onto it.
+// The triangle flickers up, flies to the target, spins and shrinks onto it.
 void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;

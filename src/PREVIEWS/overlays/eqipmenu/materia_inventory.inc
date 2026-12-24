@@ -54,7 +54,7 @@ static void MateriaDrawInventory(s32 state) {
     g_MateriaScrollbar.track.h = INVENTORY_HEIGHT;
     SysMenuDrawScrollbar(&g_MateriaScrollbar);
     for (i = 0; i < rows; i++) {
-        color = SysMenuGetMateriaColorByType(MATERIA_ID(Savemap.materia[i + INVENTORY_CURSOR.rowOffset]));
+        color = SysMenuGetMateriaColor(MATERIA_ID(Savemap.materia[i + INVENTORY_CURSOR.rowOffset]));
         if (Savemap.materia[i + INVENTORY_CURSOR.rowOffset] != MATERIA_EMPTY) {
 #ifdef EX_INV
             SysMenuDrawTexturedRect(x - 16, ExchangePosition(y, i * 16 - 1) + INVENTORY_CURSOR.scrollAnimY * INVENTORY_STEP,

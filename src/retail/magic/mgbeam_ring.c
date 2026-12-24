@@ -1,13 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mgbeam.h"
 
+extern SVECTOR g_MagicRingAngles;
 extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
-extern SVECTOR g_MagicRingAngles;
 
+// One ring of the beam, on its way from the caster to the target (mgbeam, reito).
 void MagicDrawRing(void) {
     MATRIX matrix;
-    MATRIX view; // unused: left over, MagicDrawRing in onpa_ring.c puts the view of its ring there
+    MATRIX view; // unused: the view replaces the matrix in place
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicRingAngles, &matrix);
@@ -25,7 +26,8 @@ void MagicDrawRing(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 7) {
+        effect->frame++;
+        if (effect->frame == 7) {
             effect->startFrame = EFFECT_DONE;
         }
     }

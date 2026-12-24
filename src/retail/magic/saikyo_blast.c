@@ -8,7 +8,7 @@ extern u_long* g_MagicBlastModels[8];
 extern SpriteRenderDesc g_MagicBlastGlow;
 extern s16 g_MagicBlastLevel;
 
-// The blast swells, throws chips up and shakes the camera, then its light fades.
+// The blast swells, throws chips in all directions and shakes the camera, then its light fades.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;

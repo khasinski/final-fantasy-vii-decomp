@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "sparkle.h"
-
-extern s32 g_MagicTargetCount;
+#include "rising_sparkle.h"
 
 void MagicSpawnSparkles(s32 target, s32 caster) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];

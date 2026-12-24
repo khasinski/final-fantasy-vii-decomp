@@ -2,7 +2,6 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-extern SatanEffect g_BattleEffectSlots[];
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];
 extern VECTOR g_MagicSpiritFront;
@@ -165,7 +164,7 @@ void MagicThrowSpirits(void) {
     (pos).vy += (closer * normal.vy) >> 12;                                                                            \
     (pos).vz += (closer * normal.vz) >> 12
 
-// Two glows beside each other, always turned to the camera and a little before what they belong to.
+// The eyes of the face flash: two glows, always turned to the camera and a little before the face.
 void MagicDrawGlows(void) {
     SVECTOR rotation;
     MATRIX m;

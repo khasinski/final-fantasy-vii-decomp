@@ -54,7 +54,7 @@ static void BattleTriggerSoundCommand(u16 command) {
 
 void BattlePlaySavemapDoneSound(void) {
     if (g_SavemapBusy) {
-        BattleTriggerSoundCommand(AKAO_FLUSH_ALL_PENDING_UPDATES);
+        BattleTriggerSoundCommand(AKAO_RESUME_ALL);
     }
     g_SavemapBusy = 0;
 }
@@ -131,7 +131,7 @@ s32 BattleMenuVsyncUpdate(void) {
     // Start pauses the fight, once it is running
     if ((g_Pad0KeysPressed & PAD_START) && g_BattlePhase == 4) {
         g_SavemapBusy ^= 1;
-        BattleTriggerSoundCommand(g_SavemapBusy ? AKAO_APPLY_ALL_PENDING_UPDATES : AKAO_FLUSH_ALL_PENDING_UPDATES);
+        BattleTriggerSoundCommand(g_SavemapBusy ? AKAO_PAUSE_ALL : AKAO_RESUME_ALL);
     }
     if (!g_SavemapBusy) {
         BattleVSyncUpdate();

@@ -3,8 +3,6 @@
 
 extern s32 g_MagicTargets;
 
-void MagicDrawWave(void);
-
 #define ATTACK_GREEN 0x20 // of the stage's far color
 #define ATTACK_BLUE 0
 #define ATTACK_PUFF_KINDS 10

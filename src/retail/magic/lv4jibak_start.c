@@ -1,11 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lv4jibak.h"
+
+#define TARGET_MAX_RADIUS 1266
+#define ARC_MAX_PIECES 32
 #include <psxsdk/inline_c.h>
 
 extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
-extern s32* g_MagicPageTask;
+extern MagicArcEffect* g_MagicPageTask;
 
 // The arc swings around the straight way to the target as a sine wave, first to a random side.
 void MagicStartArc(s32 target, s32 caster) {
@@ -20,8 +23,8 @@ void MagicStartArc(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 0xE0;
-    if (radius > 0x4F2) {
-        radius = 0x4F2;
+    if (radius > TARGET_MAX_RADIUS) {
+        radius = TARGET_MAX_RADIUS;
     }
     effect->radius = radius;
     effect->size = (radius << 12) / 300;
@@ -61,8 +64,8 @@ void MagicStartArc(s32 target, s32 caster) {
     work->vectors[1].vz = (arc->direction.vz * work->lastOtz) >> 12;
     work->vectors[2] = arc->side;
     count = i / work->lastOtz + 1;
-    if (count > 32) {
-        count = 32;
+    if (count > ARC_MAX_PIECES) {
+        count = ARC_MAX_PIECES;
     }
     arc->count = count;
     count++;
@@ -88,7 +91,7 @@ void MagicStartArc(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicStartArc);
     g_MagicCasterPos.pad = false;

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "sparkle.h"
+#include "rising_sparkle.h"
 
 #define SPARKLE_FRAMES 17
 

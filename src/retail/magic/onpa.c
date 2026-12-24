@@ -19,9 +19,9 @@ void MagicUpdateWaves(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 20;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / RING_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / RING_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / RING_FRAMES;
         child->scale = 0x800;
     }
     if (effect->frame >= 16 && effect->frame < STAR_END) {
@@ -36,4 +36,19 @@ void MagicUpdateWaves(void) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }
+}
+
+void MagicSpawnWaves(s32 target, s32 caster) {
+    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam.c turns its beam to the target by it
+    MagicWaveEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaves)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    effect->target = target;
+}
+
+void MagicStart(s32 targets, s32 caster) {
+    BattleEffectRegister(MagicFlipPage);
+    MagicAnimationRegister(targets, caster, 4, MagicSpawnWaves);
+    BattlePlaySoundAtActor(0x118, caster, AKAO_PAN_CENTER);
 }

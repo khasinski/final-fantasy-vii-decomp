@@ -119,7 +119,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)].startFrame;
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

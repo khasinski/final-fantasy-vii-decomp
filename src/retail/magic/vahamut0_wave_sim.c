@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
+#include "effect_prims.h"
 
 #define WAVE_RINGS 32
 #define WAVE_SIDES 16
@@ -68,7 +69,7 @@ void MagicBuildWave(void) {
             u0 = u0 * 255 / 8;
             u1 = u1 * 255 / 8;
             for (k = 0; k < 2; k++) {
-                *(u32*)&cell->prims[k].tag = 0x0C000000;
+                *(u32*)&cell->prims[k].tag = PRIM_LENGTH(12);
                 *(u32*)&cell->prims[k].r0 = 0x3C808080;
                 *(u32*)&cell->prims[k].r1 = 0x3C808080;
                 *(u32*)&cell->prims[k].r2 = 0x3C808080;

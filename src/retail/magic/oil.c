@@ -2,40 +2,14 @@
 #include "jet.h"
 
 #define PUDDLE_FRAMES 20
+#define PUDDLE_FRAME 15
+#define HIT_FRAME 40
+#define PATH_FRAMES 50
 
 extern MagicJetEffect g_BattleDetachedSlots[];
-extern SpriteRenderDesc g_MagicSplash;
-extern SpriteAnim* g_MagicSplashFrames[2];
 extern s16 g_MagicPuddleShade;
 extern ModelRenderDesc g_MagicPuddle;
 extern s32* g_MagicPuddleModels[8];
-
-void MagicDrawSplash(void) {
-    MagicJetEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
-    MATRIX* view;
-    u8 level;
-
-    view = BattleSetBillboardMatrix(&effect->pos, effect->picture == 0 ? 0x1800 : 0x2000, 0);
-    g_MagicSplash.frameIndex = effect->frame;
-    level = 0x60;
-    if (effect->picture == 4) {
-        level = 0x40;
-    }
-    g_MagicSplash.color.r = g_MagicSplash.color.g = g_MagicSplash.color.b = level;
-    g_MagicSplash.frames = g_MagicSplashFrames[effect->picture];
-    if (view->t[2] > 0) {
-        // The author passes what the entry holds, not its address: the mode follows the last prim of the entry.
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[view->t[2] >> 4], BLEND_ADD);
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_BattlePrim);
-    }
-    if (!g_BattlePaused) {
-        if (++effect->frame == g_MagicSplashFrames[effect->picture]->frameCount) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-#include "jet.c"
 
 // The oil on the ground.
 void MagicDrawPuddle(void) {
@@ -97,14 +71,14 @@ void MagicUpdatePath(void) {
         length = SquareRoot0(path.vx * path.vx + path.vy * path.vy + path.vz * path.vz);
         child->length = (length << 12) / 2800;
     }
-    if (effect->frame == 15) {
+    if (effect->frame == PUDDLE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuddle)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz;
         BattlePlaySoundAtActor(10, effect->target, 0);
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= 5 && effect->frame < 9) {
@@ -123,7 +97,7 @@ void MagicUpdatePath(void) {
         child->pos.vz += rand() % 600 - 300;
         child->picture = 1;
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == PATH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

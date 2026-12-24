@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// Chips fly from the caster to the target, which a pulse and puffs of smoke surround (jammer, jammer2).
+// Chips fly from the caster to the target, which a pulse and puffs of smoke surround (jammer, jammer2, daionpa).
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -28,6 +28,7 @@ extern MagicJammerEffect g_BattleEffectSlots[];
 
 void MagicDrawPuff(void);
 void MagicDrawPulse(void);
+void MagicDrawScreenWave(void);
 void MagicDrawChip(void);
 void MagicUpdateAttack(void);
 

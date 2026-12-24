@@ -2,7 +2,7 @@
 
 #include "matra.h"
 
-// Not used.
+// Draws a line between two points of the battle scene. Nothing calls it.
 void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* line;
 

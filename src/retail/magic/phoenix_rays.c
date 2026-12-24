@@ -14,7 +14,7 @@ void MagicDrawRay(void) {
     DVECTOR* screen = (DVECTOR*)0x1F80002C;
     s32* offsetX = (s32*)0x1F800030;
     s32* offsetY = (s32*)0x1F800034;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_G3* poly;
     s32 frame;
     s32 width;
@@ -65,8 +65,8 @@ void MagicDrawRay(void) {
 
 // One ray a frame, at least a quarter of the circle from the last.
 void MagicAddRays(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* ray;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* ray;
     s32 count;
     s32 turn;
 

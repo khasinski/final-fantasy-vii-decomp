@@ -8,10 +8,8 @@
 #define RAY_FRAMES 10 // before it gets thinner
 #endif
 
-extern SBeamRayEffect g_BattleEffectSlots[];
-
 void RAY_DRAW(void) {
-    SBeamRayEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
     s32 frame = effect->frame;

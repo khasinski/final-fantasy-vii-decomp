@@ -24,7 +24,7 @@ u16 g_Pad1BattleKeysPrev = 0;
 u16 g_Pad1BattleKeysPressed = 0;
 u16 g_Pad1BattleKeysRepeat = 0;
 
-u8 g_BattlePaused = 0;
+volatile u8 g_BattlePaused = 0;
 volatile u8 g_SavemapBusy = 0;
 s32 g_EquipMenuOpen = 0;
 s32 g_MemcardInitialized = 0;

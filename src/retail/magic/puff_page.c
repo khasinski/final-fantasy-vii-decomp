@@ -7,8 +7,8 @@ void MagicDrawPuffs(void) {
     s32 i;
 
     g_MagicPuff.frameIndex = effect->frame;
-    puff = effect->target;
-    for (i = 0; i < PUFFS_PER_PAGE; i++) {
+    puff = effect->u.firstPuff;
+    for (i = 0; i < PUFFS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[puff], g_MagicPuffs[puff].pad, -(g_MagicPuffs[puff].pad >> 2));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (++puff >= PUFF_COUNT) {

@@ -53,7 +53,7 @@ MateriaData g_MateriaData[100];
 WeaponRecord g_WeaponTable[128];
 FieldEntity g_FieldEntity[16];
 u8 g_FieldModelAnimStatus[16];
-s32 g_PartyPortraitClut[384];
+u_long g_PartyPortraitClut[384];
 MovieFrameHeader* g_MovieFrameHeader;
 ResultsExp g_ResultsExp;
 u32 g_ResultsLevelExp[4][12];

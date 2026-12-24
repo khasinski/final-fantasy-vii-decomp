@@ -6,7 +6,7 @@ extern SpriteRenderDesc g_MagicEmber;
 
 // Rises slower and slower and then fades.
 void MagicDrawEmber(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
@@ -29,8 +29,8 @@ void MagicDrawEmber(void) {
 
 // Three embers a frame, in a ring under the bird.
 void MagicAddEmbers(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* ember;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* ember;
     s32 radius;
     s32 angle;
     s32 i;

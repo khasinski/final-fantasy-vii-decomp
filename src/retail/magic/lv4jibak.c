@@ -4,6 +4,15 @@
 
 extern SpriteRenderDesc g_MagicSpark;
 
+// The life of an arc, in frames
+#define ARC_BRIGHT_FRAME 7
+#define ARC_SHRINK_FRAME 11 // from here it loses one piece a frame
+#define ARC_SPARK_FRAMES 4
+#define ARC_WAIT_FRAMES 5
+#define ARC_END_FRAMES 8
+
+#define SPIKE_COUNT 40
+
 void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color);
 void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width);
 
@@ -35,23 +44,23 @@ void MagicUpdateArc(void) {
     case ARC_FADE_IN:
         arc->first = 0;
         color = effect->frame * 0x60606;
-        if (effect->frame >= 7) {
+        if (effect->frame >= ARC_BRIGHT_FRAME) {
             effect->state = ARC_HOLD;
         }
         break;
     case ARC_HOLD:
         color = 0x303030;
         arc->first = 0;
-        if (effect->frame >= 11) {
+        if (effect->frame >= ARC_SHRINK_FRAME) {
             effect->state = ARC_SHRINK;
         }
         break;
     case ARC_SHRINK:
         color = 0x303030;
-        arc->first = effect->frame - 11;
+        arc->first = effect->frame - ARC_SHRINK_FRAME;
         if (arc->count == arc->first) {
             effect->state = ARC_SPARK;
-            effect->timer = effect->frame + 4;
+            effect->timer = effect->frame + ARC_SPARK_FRAMES;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
         }
         break;
@@ -70,7 +79,7 @@ void MagicUpdateArc(void) {
         }
         if (effect->frame >= effect->timer) {
             effect->state = ARC_WAIT;
-            effect->timer += 5;
+            effect->timer += ARC_WAIT_FRAMES;
         }
         break;
     case ARC_WAIT:
@@ -82,7 +91,7 @@ void MagicUpdateArc(void) {
         if (!g_BattlePaused) {
             BattleQueueTargetImpact(effect->target);
             effect->state = ARC_END;
-            effect->timer += 8;
+            effect->timer += ARC_END_FRAMES;
         }
         break;
     case ARC_END:
@@ -113,7 +122,7 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
     SetTransMatrix(&g_BattleWorldView.m);
     prim = g_MagicPrimBuffer;
     first = arc->first;
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < SPIKE_COUNT; i++) {
         work->vectors[0].vx = rand() % 0x1000 - 0x800;
         work->vectors[0].vy = -(rand() % 0x800);
         work->vectors[0].vz = rand() % 0x1000 - 0x800;

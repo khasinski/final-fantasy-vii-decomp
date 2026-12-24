@@ -59,7 +59,7 @@ typedef struct {
     s16 startFrame; // a target that sinks: its number
     s16 frame;
     SVECTOR pos;      // of a target: where it stood
-    SVECTOR rot;      // of a target: how it stood
+    SVECTOR rot;      // of a target: how it stood; of a grain of sand: its speed
     s16 specialFlags; // of a target before the attack
     s16 pad16[5];
 } AntlionEffect;

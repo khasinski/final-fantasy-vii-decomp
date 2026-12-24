@@ -1,9 +1,9 @@
-#ifndef RETAIL_MAGIC_SPARKLE_H
-#define RETAIL_MAGIC_SPARKLE_H
+#ifndef RETAIL_MAGIC_RISING_SPARKLE_H
+#define RETAIL_MAGIC_RISING_SPARKLE_H
 
 #include "effect.h"
 
-// Sparkles that fly out around a target (resist, esna, almighty, w_wind).
+// Rings of sparkles that fly outwards and turn upwards as they slow down (almighty, esna, resist, w_wind).
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -19,7 +19,8 @@ typedef struct {
 
 extern MagicSparkleEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicDirection;
-extern s32 g_MagicSparkleCount;
+extern s32 g_MagicSparkleCount; // in a ring
+extern s32 g_MagicTargetCount;
 
 void MagicDrawSparkle(void);
 void MagicUpdateSparkles(void);

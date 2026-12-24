@@ -84,7 +84,7 @@ void MagicUpdateAttack(void) {
             }
         }
         BattleEffectRegister(MagicDropShards);
-        BattlePlaySoundAtActor(0x189, -1, 0x40);
+        BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 90) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -116,7 +116,7 @@ void MagicStart(s32 targets, s32 caster) {
     }
     g_MagicTargets = targets;
     MagicSortShards();
-    BattlePlaySoundAtActor(0x18B, caster, 0x40);
+    BattlePlaySoundAtActor(0x18B, caster, AKAO_PAN_CENTER);
 #ifndef RETAIL_JP
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
     g_BattleStageFarColor.b = 0x40;

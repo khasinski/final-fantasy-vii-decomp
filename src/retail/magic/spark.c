@@ -261,7 +261,7 @@ void MagicUpdate(void) {
         direction.vz = child->pos.vx + child->pos.vy;
         VectorNormal(&direction, &direction);
         value = rand() % 0x1000;
-        MagicRotateAboutAxis(value, &matrix, &axis);
+        MagicRotateAboutAxis(value, &matrix, &axis); // the original never sets the axis
         ApplyMatrixLV(&matrix, &direction, &direction);
         child->velocity.vx = direction.vx;
         child->velocity.vy = direction.vy;

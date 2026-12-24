@@ -115,10 +115,10 @@ void AkaoMusicChannelsInit(void) {
     g_AkaoConfig->reverbDepthSlideStep = 0;
     g_AkaoConfig->reverbPanSlideSteps = 0;
     g_AkaoConfig->updateFlags = 0;
-    g_AkaoConfig->timerLower = 0;
-    g_AkaoConfig->timerLowerCur = 0;
-    g_AkaoConfig->timerUpperCur = 0;
-    g_AkaoConfig->timerTopCur = 0;
+    g_AkaoConfig->ticksPerBeat = 0;
+    g_AkaoConfig->tickCur = 0;
+    g_AkaoConfig->beatCur = 0;
+    g_AkaoConfig->measureNumber = 0;
     g_AkaoConfig->noiseMask = 0;
     g_AkaoConfig->reverbMask = 0;
     g_AkaoConfig->pitchLfoMask = 0;
@@ -190,7 +190,7 @@ void AkaoSoundChannelsInit(u16 volPan, u16 channelId, u8* seq1, u8* seq2) {
     g_AkaoConfig->sfxReverbMask &= mask;
     g_AkaoConfig->sfxPitchLfoMask &= mask;
     g_AkaoCmd.params[7] = g_AkaoConfig->sfxActiveMask;
-    if (g_AkaoConfig->controlFlags & AKAO_CONTROL_PAUSE_UPDATE) {
+    if (g_AkaoConfig->controlFlags & AKAO_CONTROL_PAUSE_SFX) {
         mask = g_AkaoConfig->sfxActiveMask;
         if (g_Channels[AKAO_FIRST_SFX_CHANNEL].playingType == AKAO_MENU ||
             g_Channels[AKAO_FIRST_SFX_CHANNEL + 1].playingType == AKAO_MENU) {
@@ -443,11 +443,11 @@ void AkaoMusicRestoreChannelsAndConfig(void) {
     g_AkaoConfig->pitchLfoMask = g_AkaoSavedConfigs->pitchLfoMask;
     g_AkaoConfig->muteMusic = g_AkaoSavedConfigs->muteMusic;
     g_AkaoConfig->updateFlags = g_AkaoSavedConfigs->updateFlags;
-    g_AkaoConfig->timerUpper = g_AkaoSavedConfigs->timerUpper;
-    g_AkaoConfig->timerUpperCur = g_AkaoSavedConfigs->timerUpperCur;
-    g_AkaoConfig->timerLower = g_AkaoSavedConfigs->timerLower;
-    g_AkaoConfig->timerLowerCur = g_AkaoSavedConfigs->timerLowerCur + 2;
-    g_AkaoConfig->timerTopCur = g_AkaoSavedConfigs->timerTopCur;
+    g_AkaoConfig->beatsPerMeasure = g_AkaoSavedConfigs->beatsPerMeasure;
+    g_AkaoConfig->beatCur = g_AkaoSavedConfigs->beatCur;
+    g_AkaoConfig->ticksPerBeat = g_AkaoSavedConfigs->ticksPerBeat;
+    g_AkaoConfig->tickCur = g_AkaoSavedConfigs->tickCur + 2;
+    g_AkaoConfig->measureNumber = g_AkaoSavedConfigs->measureNumber;
     g_AkaoConfig->updateFlags |= AKAO_UPDATE_REVERB;
 
     active = g_AkaoSavedConfigs->activeMask;
@@ -689,9 +689,9 @@ s32 AkaoExec(void) {
         command->params[1] = g_AkaoCmd.params[1];
         command->opcode = AKAO_PLAY_DIRECT;
         break;
-    case AKAO_RESET_VOLUME:
+    case AKAO_SET_STEREO_CHANNELS:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_RESET_VOLUME;
+        command->opcode = AKAO_SET_STEREO_CHANNELS;
         break;
     case AKAO_SET_STEREO_MODE:
         command = AkaoGetCommandQueue();
@@ -750,27 +750,27 @@ s32 AkaoExec(void) {
         command->params[0] = g_AkaoCmd.params[0];
         command->opcode = AKAO_SET_MUTE_MUSIC_MASK;
         break;
-    case AKAO_APPLY_PENDING_MUSIC_UPDATES:
+    case AKAO_PAUSE_MUSIC:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_APPLY_PENDING_MUSIC_UPDATES;
+        command->opcode = AKAO_PAUSE_MUSIC;
         break;
-    case AKAO_FLUSH_PENDING_MUSIC_UPDATES:
+    case AKAO_RESUME_MUSIC:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_FLUSH_PENDING_MUSIC_UPDATES;
+        command->opcode = AKAO_RESUME_MUSIC;
         break;
-    case AKAO_APPLY_ALL_PENDING_UPDATES:
+    case AKAO_PAUSE_ALL:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_APPLY_PENDING_MUSIC_UPDATES;
-    case AKAO_APPLY_PENDING_SFX_UPDATES:
+        command->opcode = AKAO_PAUSE_MUSIC;
+    case AKAO_PAUSE_SFX:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_APPLY_PENDING_SFX_UPDATES;
+        command->opcode = AKAO_PAUSE_SFX;
         break;
-    case AKAO_FLUSH_ALL_PENDING_UPDATES:
+    case AKAO_RESUME_ALL:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_FLUSH_PENDING_MUSIC_UPDATES;
-    case AKAO_FLUSH_PENDING_SFX_UPDATES:
+        command->opcode = AKAO_RESUME_MUSIC;
+    case AKAO_RESUME_SFX:
         command = AkaoGetCommandQueue();
-        command->opcode = AKAO_FLUSH_PENDING_SFX_UPDATES;
+        command->opcode = AKAO_RESUME_SFX;
         break;
     }
     g_AkaoMutex = 0;
@@ -968,7 +968,7 @@ void AkaoExecuteCommandsQueue(void) {
         case AKAO_SET_STEREO_MODE:
             AkaoCmd_80_SetStereoMode();
             break;
-        case AKAO_RESET_VOLUME:
+        case AKAO_SET_STEREO_CHANNELS:
             g_AkaoConfig->stereoMono = AKAO_STEREO_CHANNELS;
             AkaoResetVolume();
             break;
@@ -986,7 +986,7 @@ void AkaoExecuteCommandsQueue(void) {
                 }
             }
             break;
-        case AKAO_APPLY_PENDING_MUSIC_UPDATES:
+        case AKAO_PAUSE_MUSIC:
             // Silences the music voices and holds the music.
             if (g_AkaoConfig->activeMask) {
                 active = ((g_AkaoConfig->sfxActiveMask & AKAO_VOICES_SFX) ^ AKAO_VOICES_ALL) & g_AkaoConfig->activeMask;
@@ -1009,7 +1009,7 @@ void AkaoExecuteCommandsQueue(void) {
             }
             g_AkaoConfig->controlFlags |= AKAO_CONTROL_PAUSE_MUSIC_UPDATE;
             break;
-        case AKAO_FLUSH_PENDING_MUSIC_UPDATES:
+        case AKAO_RESUME_MUSIC:
             // Lets the held music go on.
             active = g_AkaoConfig->activeMaskStored;
             if (active) {
@@ -1031,7 +1031,7 @@ void AkaoExecuteCommandsQueue(void) {
             AkaoUpdatePitchLfoVoices();
             g_AkaoConfig->controlFlags &= ~AKAO_CONTROL_PAUSE_MUSIC_UPDATE;
             break;
-        case AKAO_APPLY_PENDING_SFX_UPDATES:
+        case AKAO_PAUSE_SFX:
             // Silences and holds all sound effects but the menu ones.
             active = g_AkaoConfig->sfxActiveMask;
             if (active) {
@@ -1055,9 +1055,9 @@ void AkaoExecuteCommandsQueue(void) {
                     mask <<= 1;
                 } while (active);
             }
-            g_AkaoConfig->controlFlags |= AKAO_CONTROL_PAUSE_UPDATE;
+            g_AkaoConfig->controlFlags |= AKAO_CONTROL_PAUSE_SFX;
             break;
-        case AKAO_FLUSH_PENDING_SFX_UPDATES:
+        case AKAO_RESUME_SFX:
             active = g_AkaoConfig->sfxActiveMaskStored;
             if (active) {
                 mask = 1;
@@ -1076,7 +1076,7 @@ void AkaoExecuteCommandsQueue(void) {
             AkaoUpdateNoiseVoices();
             AkaoUpdateReverbVoices();
             AkaoUpdatePitchLfoVoices();
-            g_AkaoConfig->controlFlags &= ~AKAO_CONTROL_PAUSE_UPDATE;
+            g_AkaoConfig->controlFlags &= ~AKAO_CONTROL_PAUSE_SFX;
             break;
         }
         cmd++;

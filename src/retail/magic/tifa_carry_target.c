@@ -16,7 +16,7 @@ void MagicTifaCarryTarget(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = CURRENT_EFFECT;
+    effect = &CURRENT_EFFECT->target;
     if (effect->frame == 0) {
         MagicGetModelExtent(effect->target, &g_MagicTargetHead.vy, &g_MagicTargetFeet.vy);
         g_MagicCasterPos = g_BattleModels[g_MagicCaster].rootTrans;

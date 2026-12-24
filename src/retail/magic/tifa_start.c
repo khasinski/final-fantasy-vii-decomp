@@ -1,17 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[8];
-    s16 target;
-    s16 variant;
-    s16 trail;
-    s16 pad1A[3];
-} TifaStartEffect;
-
-extern TifaStartEffect g_BattleEffectSlots[];
 extern RECT g_MagicClutRect;
 extern u_long g_MagicClutData[];
 
@@ -26,7 +15,7 @@ void MagicTifaFinalHeaven(void);
 
 // Reads the textures of the effect again, some frames after the start. Nothing starts it.
 void MagicQueueVramReload(void) {
-    TifaStartEffect* effect = CURRENT_EFFECT;
+    TifaStartEffect* effect = &CURRENT_EFFECT->start;
     BattleEvent* event;
 
     if (effect->frame >= 5) {
@@ -77,25 +66,25 @@ void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
     case 0:
         break;
     case 1:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeatRush)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeatRush)].start;
         break;
     case 2:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSomersault)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSomersault)].start;
         break;
     case 3:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaWaterkick)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaWaterkick)].start;
         break;
     case 4:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteodrive)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteodrive)].start;
         break;
     case 5:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaDolphinBlow)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaDolphinBlow)].start;
         break;
     case 6:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteorStrike)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaMeteorStrike)].start;
         break;
     case 7:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaFinalHeaven)];
+        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaFinalHeaven)].start;
         g_BattleMenuLocked = 1;
         break;
     }

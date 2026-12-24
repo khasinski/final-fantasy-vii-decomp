@@ -14,7 +14,7 @@ extern SVECTOR* g_MagicSparklePos;
 
 // Thrown up; slows down and falls.
 void MagicDrawSplash(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicSplash.frameIndex = effect->frame;
@@ -36,8 +36,8 @@ void MagicDrawSplash(void) {
 
 // The puffs of one frame fill the way since the last one.
 void MagicAddTrail(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* puff;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* puff;
     s32 amount;
     s32 angle;
     s32 speed;
@@ -80,7 +80,7 @@ void MagicAddTrail(void) {
 
 // Sparkles at the feet of the caster, at the jump and at the landing.
 void MagicAddSparkles(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     s16 scale;
     s32 i;
 

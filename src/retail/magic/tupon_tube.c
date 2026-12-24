@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
+#include "effect_prims.h"
 
 #define TUBE_NODES 16
 #define TUBE_SIDES 16
@@ -79,8 +80,8 @@ void MagicInitTuponTube(void) {
             for (k = 0; k < 2; k++) {
                 POLY_FT4* prim = &g_MagicTubePrims[i][j][k];
 
-                *(u32*)&prim->tag = 0x09000000;
-                *(u32*)&prim->r0 = 0x2E808080;
+                *(u32*)&prim->tag = PRIM_LENGTH(9);
+                *(u32*)&prim->r0 = FT4_GREY_TRANS;
                 prim->u0 = prim->u2 = u0;
                 prim->u1 = prim->u3 = u1;
                 prim->v0 = prim->v1 = vTop;
@@ -124,7 +125,7 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
 
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
-    color = level | (level << 8) | (level << 16) | 0x2E000000;
+    color = level | (level << 8) | (level << 16) | FT4_CODE_TRANS;
     cur = 0;
     TUBE_RING(0, cur, i, a0, angle);
     for (i = 1; i < TUBE_NODES; i++) {
@@ -156,7 +157,7 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
         dest = low + step % range;                                                                                     \
     }
 
-// Passes the sway on from node to node and moves the end of the whirlwind at random.
+// Passes the sway on from node to node and moves the foot of the whirlwind at random.
 void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
     s32 i;
 
@@ -201,7 +202,7 @@ void MagicMoveTuponTube(s32 height, s32 radius, s32 sway, s32 phase) {
 #define TUBE_RADIUS 4000
 #define TUBE_SWAY 1000
 
-// The whirlwind under the targets grows, stays and fades out.
+// The whirlwind around the targets grows, stays and fades out.
 void MagicUpdateTuponTube(void) {
     EffectSlot* effect = CURRENT_EFFECT;
     s32 height;

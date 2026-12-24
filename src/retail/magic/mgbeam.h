@@ -24,6 +24,7 @@ extern MATRIX g_MagicHeading; // from the caster to the target
 
 void MagicDrawMuzzle(void);
 void MagicDrawPuff(void);
+void MagicDrawRing(void);
 void MagicUpdatePath(void);
 void MagicAttachTarget(s32 target, s32 caster);
 

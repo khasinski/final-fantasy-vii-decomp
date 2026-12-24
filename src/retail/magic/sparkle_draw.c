@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "sparkle.h"
+#include "rising_sparkle.h"
+#include "effect_prims.h"
 
 // It turns upwards as it slows down.
 void MagicDrawSparkle(void) {
     BattleSpriteDesc sprite = {
         -SPARKLE_SIZE / 2, -SPARKLE_SIZE / 2, 0, 0, SPARKLE_SIZE - 1, SPARKLE_SIZE - 1,
-        0x80, 0x80, 0x80, 0x2E, 0xAC, 0x3FF0,
+        0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS, 0xAC, 0x3FF0,
     };
     SVECTOR* step = (SVECTOR*)0x1F800000;
     MATRIX* matrix = (MATRIX*)0x1F800008;

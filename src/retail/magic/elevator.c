@@ -110,7 +110,7 @@ void MagicUpdateSplinters(void) {
     }
 }
 
-// All splinters in use: the last one is taken over.
+// The next free splinter. When there is none the result is not set: 0 in practice, and the caller writes to address 0.
 MagicSplinter* MagicAddSplinter(void) {
     s32 i;
 

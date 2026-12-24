@@ -9,7 +9,7 @@ extern ModelRenderDesc g_MagicFlare;
 
 // Moves the view up and down while the beam burns.
 void MagicShakeScreen(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
 
     if (g_BattlePaused) {
         return;
@@ -30,7 +30,7 @@ void MagicShakeScreen(void) {
 
 // Flashes at the end of the weapon when the beam starts, in front of everything.
 void MagicDrawFlare(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s16 scale;
 

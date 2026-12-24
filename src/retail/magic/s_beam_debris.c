@@ -1,31 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
+#include "effect_prims.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR vel;
-    s16 pad14;
-    s16 rotSpeedX;
-    s16 rotSpeedY;
-    s16 pad1A[3];
-} SBeamDebrisEffect;
-
-extern SBeamDebrisEffect g_BattleEffectSlots[];
-
+// A piece that flies away from the impact. Its slot holds the speed in rot and the turn in one frame in scale (X) and
+// depthBias (Y).
 void MagicDrawBeamDebris(void) {
-    SBeamDebrisEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
     s32 frame = effect->frame;
 
     if (frame < 10) {
-        *(u32*)&g_MagicDebrisDesc.color = 0x2C808080;
+        *(u32*)&g_MagicDebrisDesc.color = FT4_GREY;
     } else {
         frame -= 10;
         if (frame < 5) {
-            g_MagicDebrisDesc.color.cd = 0x2E;
+            g_MagicDebrisDesc.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
             g_MagicDebrisDesc.color.r = g_MagicDebrisDesc.color.g = g_MagicDebrisDesc.color.b =
                 (-(frame << 7)) / 5 + 0x80;
         } else {
@@ -34,8 +24,8 @@ void MagicDrawBeamDebris(void) {
         }
     }
 
-    rot->vx = effect->frame * effect->rotSpeedX;
-    rot->vy = effect->frame * effect->rotSpeedY;
+    rot->vx = effect->frame * effect->scale;
+    rot->vy = effect->frame * effect->depthBias;
     rot->vz = 0;
     RotMatrixYXZ(rot, mat);
     mat->t[0] = effect->pos.vx;
@@ -47,11 +37,11 @@ void MagicDrawBeamDebris(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDebrisDesc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        effect->pos.vx += effect->vel.vx;
-        effect->pos.vy += effect->vel.vy;
-        effect->pos.vz += effect->vel.vz;
-        effect->vel.vx = (effect->vel.vx * 15) >> 4;
-        effect->vel.vy = ((effect->vel.vy * 15) >> 4) + 60;
-        effect->vel.vz = (effect->vel.vz * 15) >> 4;
+        effect->pos.vx += effect->rot.vx;
+        effect->pos.vy += effect->rot.vy;
+        effect->pos.vz += effect->rot.vz;
+        effect->rot.vx = (effect->rot.vx * 15) >> 4;
+        effect->rot.vy = ((effect->rot.vy * 15) >> 4) + 60;
+        effect->rot.vz = (effect->rot.vz * 15) >> 4;
     }
 }

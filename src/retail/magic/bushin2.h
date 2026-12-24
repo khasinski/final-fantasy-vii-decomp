@@ -34,8 +34,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicDrop;
 
-#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
-
 typedef struct {
     s16 r;
     s16 g;

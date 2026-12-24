@@ -10,7 +10,7 @@ void MagicUpdateShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in shot_update_triple.c has them
-    SVECTOR unused; // not explained: MagicUpdatePath does not use it either
+    SVECTOR unused; // the original reserves this space, MagicUpdatePath has it too
     SVECTOR direction;
     MATRIX matrix;
     s16 i;

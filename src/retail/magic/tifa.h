@@ -1,7 +1,7 @@
 #ifndef RETAIL_MAGIC_TIFA_H
 #define RETAIL_MAGIC_TIFA_H
 
-#include "effect.h"
+#include "tifa_effect.h"
 
 // A trail keeps 48 points here. One attack uses up to three trails in a row, one for each edge.
 #define TRAIL_CAPACITY 48
@@ -90,20 +90,6 @@ typedef struct {
 #define TIFA_KICKING_FOOT 23
 #define TIFA_HAND 32
 
-// What the updates of the attacks and the pictures that they start keep in a slot.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 pad0E[3];
-    s16 target;
-    s16 pad16;
-    s16 palette;
-    s16 duration;
-    s16 pad1C[2];
-} TifaHitEffect;
-
 // Sets the turn, the place and the size of a model.
 #define PLACE_MODEL(rot, mat, scale, place, size)                                                                      \
     RotMatrix(&rot, &mat);                                                                                             \
@@ -115,39 +101,6 @@ typedef struct {
     CompMatrix(&g_BattleWorldView.m, &mat, &mat);                                                                      \
     SetRotMatrix(&mat);                                                                                                \
     SetTransMatrix(&mat)
-
-// A model or a picture that grows and fades.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 scaleVel;
-    s16 rotY;
-    s16 rotYVel; // of a shockwave: how slowly it stops
-    s16 target;
-    s16 clut;
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaBlastEffect;
-
-// A rock that is thrown up and falls.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos; // pad: the angle of the shadow
-    s16 rotX;
-    s16 velY;
-    s16 rotZ;
-    s16 accelY;
-    s16 scale;
-    s16 rotXVel;
-    s16 model;
-    s16 rotZVel;
-    s16 duration;
-    s16 fadeStart;
-} TifaDebrisEffect;
 
 // How far an effect with a fadeStart has faded, up to full.
 #define FADE_PROGRESS(effect, full)                                                                                    \

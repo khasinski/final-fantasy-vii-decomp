@@ -55,7 +55,7 @@ void MagicRenderGround(SVECTOR* pos, RECT* area) {
 // Shows a page of the video memory in the upper left corner of the screen. No part of the effect starts it.
 void MagicDrawPage(void) {
     POLY_FT4* prim = g_BattlePrim;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
 
     SetPolyFT4(prim);
     setRGB0(prim, 0x80, 0x80, 0x80);

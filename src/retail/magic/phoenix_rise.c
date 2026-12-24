@@ -13,7 +13,7 @@ extern MagicModelWork* g_MagicModelWork;
 
 // The bird's model rises from 1000 to 2500 above the ground (up is negative).
 void MagicRaiseModel(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (!g_BattlePaused) {

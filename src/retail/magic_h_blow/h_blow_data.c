@@ -4,7 +4,7 @@
 
 typedef struct MagicWork MagicWork; // of h_blow.c
 typedef struct MagicSmokeWork MagicSmokeWork; // of h_blow.c
-typedef struct MagicThrownWork MagicThrownWork; // of h_blow_smoke.c
+typedef struct MagicThrownWork MagicThrownWork; // of h_blow.c
 
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];

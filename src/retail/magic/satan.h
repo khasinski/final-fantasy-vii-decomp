@@ -52,7 +52,7 @@ typedef struct {
     MATRIX rotation;
 } SatanSpirit;
 
-// The entry of g_BattleEffectSlots and g_BattleDetachedSlots as the functions of the scene use it.
+// The entry of g_BattleEffectSlots and g_BattleDetachedSlots, for all tasks of the effect.
 typedef struct {
     s16 state;
     s16 frame;
@@ -60,11 +60,13 @@ typedef struct {
     s16 scale;
     s16 path; // of the spirit; for the glow the growth of its scale
     s16 pad10[2];
-    s16 phase;
+    s16 phase; // of the scene or the camera; for MagicWaitScenePart the flag of the scene that it waits for
     s16 timer; // in the phase; for a spirit its number
     s16 pad18[4];
 } SatanEffect;
 
+extern SatanEffect g_BattleEffectSlots[];
+extern SatanEffect g_BattleDetachedSlots[];
 extern s32 g_dbIndex;
 extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
 extern s32 g_MagicSpiritCount;
@@ -81,7 +83,7 @@ extern s32 g_MagicCasterIndex;
 #define SCENE_FIRST_PART 0x40       // the first part is over, the battle may start the second
 #define SCENE_SECOND_PART 0x80      // everything is over
 #define SCENE_ENDING 0x10000000     // the ground has broken up
-#define SCENE_ON_CASTER 0x20000000  // the ground stays as it is
+#define SCENE_ON_CASTER 0x20000000  // the caster is the only target: no spirits, the ground breaks up at once
 #define SCENE_FLASHED 0x40000000    // the light of the glows covers everything
 #define SCENE_DONE 0x80000000       // no more pages to flip
 extern s32 g_MagicFlags;

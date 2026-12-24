@@ -14,11 +14,7 @@ void MagicDrawThrow(void) {
     rotation.vy = 0;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicThrowDirection, &axis), &facing, &axis);
-    MulMatrix2(&facing, &matrix);
+    PLACE_THROW(matrix, effect, facing, axis);
     SET_THROW_MODEL(matrix, direction, 380);
     DRAW_THROW_MODEL(effect, 22, 512);
     if (!g_BattlePaused) {
@@ -57,5 +53,5 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
         break;
     }
-    effect->trail = 0;
+    effect->u.trail = 0;
 }

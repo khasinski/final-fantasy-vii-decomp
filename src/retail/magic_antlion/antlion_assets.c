@@ -3,6 +3,6 @@
 #include <libgte.h>
 #include "common.h"
 
-u_long g_MagicTimData[] = {
+u_long g_MagicTimData[0xc048] = {
 #include "magic_antlion/g_MagicTimData.inc"
 };

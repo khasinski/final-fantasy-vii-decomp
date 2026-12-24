@@ -2,8 +2,6 @@
 #include "bushin2.h"
 #include "weapon_model.h"
 
-#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
-
 #define ROUNDS_START 42
 #define WEAPON_HAND 11 // of boneIndices
 

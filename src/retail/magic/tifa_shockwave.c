@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaBlastEffect g_BattleEffectSlots[];
 extern s32 g_MagicShockwaveModel[];
 
 // A ring of light that faces the camera, grows and fades.
 void MagicTifaFlashOrb(void) {
-    TifaBlastEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
     MATRIX* m;
     s32 p;
     u32 base0;
@@ -43,12 +42,12 @@ void MagicTifaFlashOrb(void) {
     }
 }
 
-// A ring of air on the ground, growing at the same speed.
+// A ring of air on the ground, growing at a constant speed.
 void MagicDrawShockwave(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaBlastEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
 
     rot.vx = 0;
     rot.vy = 0;
@@ -74,7 +73,7 @@ void MagicDrawShockwaveDamped(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    TifaBlastEffect* effect = CURRENT_EFFECT;
+    TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
 
     rot.vx = 0;
     rot.vy = 0;

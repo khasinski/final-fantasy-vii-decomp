@@ -22,8 +22,8 @@
 #define EQUIP_GROWTH_LABEL g_EquipText[18]
 #define EQUIP_ACCESSORY_X 182
 // The localized kernel uses two command text entries to label the cast counts.
-#define COMMAND_TEXT_QUADRA 14
-#define COMMAND_TEXT_ALL 15
+#define COMMAND_TEXT_ALL 14
+#define COMMAND_TEXT_QUADRA 15
 #define SPELL_NAME_SHIFT (-3)
 #define SPELL_ALL_SHIFT 5
 #if defined(RETAIL_PAL_ES)

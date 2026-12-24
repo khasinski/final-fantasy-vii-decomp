@@ -16,7 +16,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of the attack: where the target is; of the beam: its rotation
     s16 angle;
-    s16 look; // of a puff: its picture; of the mist: its brightness
+    s16 look; // of a puff: its picture; of the mist: its brightness; of the stream of awa: its phase
     s16 length;
     s16 growth; // how much wider it has become, in 1/256
     s16 target;

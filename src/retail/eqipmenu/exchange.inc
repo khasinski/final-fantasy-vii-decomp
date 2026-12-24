@@ -59,7 +59,7 @@ static s32 MateriaExchangeDrawName(s32 x, s32 y, s32 materia) {
     s32 i;
 
     SysMenuDrawString(x + 16, y, SysGetMateriaName(id), TEXT_WHITE);
-    color = SysMenuGetMateriaColorByType(id);
+    color = SysMenuGetMateriaColor(id);
     SysMenuDrawTexturedRect(x, y - 1, 128, 32, 16, 16, color, 0);
     SysMenuSetDrawMode(0, 1, 0x3F, NULL);
     SysParseMateriaEquip(materia);
@@ -246,7 +246,7 @@ static s32 MateriaExchangeUpdate(void) {
                 if (destSlots[EX_SLOTS.column] != SLOT_NONE && *source != MATERIA_EMPTY) {
                     i = SysMenuAddMateria(*source);
                     if (i == -1) {
-                        MateriaPlaySfx(SFX_1BF);
+                        MateriaPlaySfx(SFX_MENU_EQUIP);
                         *source = i;
                         return;
                     }
@@ -261,7 +261,7 @@ static s32 MateriaExchangeUpdate(void) {
                     *source != MATERIA_EMPTY) {
                     i = SysMenuAddMateria(*source);
                     if (i == -1) {
-                        MateriaPlaySfx(SFX_1BF);
+                        MateriaPlaySfx(SFX_MENU_EQUIP);
                         *source = i;
                         return;
                     }

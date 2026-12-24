@@ -1,8 +1,9 @@
-#ifndef MAGIC_JET_H
-#define MAGIC_JET_H
+#ifndef RETAIL_MAGIC_JET_H
+#define RETAIL_MAGIC_JET_H
 
 #include "effect.h"
 
+// A jet of water or oil that hits the target.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -17,5 +18,11 @@ typedef struct {
 } MagicJetEffect;
 
 extern MagicJetEffect g_BattleEffectSlots[];
+extern SpriteRenderDesc g_MagicSplash;
+extern SpriteAnim* g_MagicSplashFrames[];
+
+void MagicDrawSplash(void);
+void MagicDrawDrop(void);
+void MagicDrawJet(void);
 
 #endif

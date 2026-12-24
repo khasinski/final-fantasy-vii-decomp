@@ -15,7 +15,8 @@ extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicFlameFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicExhaust;
 
-// A missile flies up from the caster, slowly while it unfolds its four fins, then fast and with its exhaust behind it.
+// A missile leaves the caster slowly and sinks a little while it unfolds its four fins, then it flies fast at the
+// target with its exhaust behind it.
 void MagicDrawMissile(void) {
     MATRIX matrix;
     MATRIX view;
@@ -117,7 +118,7 @@ void MagicDrawMissile(void) {
     }
 }
 
-// Launches the missile; where it ends it explodes into dark puffs that fly in all directions.
+// Launches the missile; where it ends it explodes into puffs that fly in all directions.
 void MagicUpdatePath(void) {
     MagicDarkEffect* effect = CURRENT_EFFECT;
     MagicDarkEffect* child;

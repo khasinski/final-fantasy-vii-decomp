@@ -19,7 +19,7 @@ extern MagicGlowWork* g_MagicGlowWork;
 
 // Bursts where the beam meets the ground.
 void MagicDrawFlash(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x5000, 0);
     g_MagicFlash.frameIndex = effect->frame;
@@ -34,7 +34,7 @@ void MagicDrawFlash(void) {
 
 // Dark smoke that rises from the ground.
 void MagicDrawSmoke(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix;
     s32 depth;
 
@@ -57,7 +57,7 @@ void MagicDrawSmoke(void) {
 
 // Grows and fades on the weapon while the beam charges.
 void MagicDrawGlow(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 amount;
 
     amount = effect->frame * 0x1000 / GLOW_FRAMES;

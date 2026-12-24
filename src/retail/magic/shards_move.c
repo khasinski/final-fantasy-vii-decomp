@@ -1,6 +1,6 @@
 // Included by the effects whose models fall apart: they define SHARD_COUNT and the arrays.
 
-// The shards fall and bounce off the ground.
+// The shards fly up, fall and bounce at the height they started from.
 void MagicMoveShards(void) {
     s16 i;
 

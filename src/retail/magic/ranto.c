@@ -2,8 +2,6 @@
 #include "effect.h"
 
 #define ROUND_COUNT 8
-#define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
-#define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
 
 typedef struct {
     s16 startFrame;

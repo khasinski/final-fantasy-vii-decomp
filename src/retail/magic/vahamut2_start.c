@@ -38,7 +38,7 @@ void MagicToggleTargetFlags(void) {
     g_MagicTargetsHidden ^= 1;
 }
 
-// The dragon rises in front of the planet, and later stands behind the beam.
+// The dragon comes down in front of the planet, and later stands behind the beam.
 void MagicMoveSummon(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -179,7 +179,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28B, 0x28C, 0x28D);
             }
         } else if ((frame -= 55) < 163) {
-            // the dragon rises
+            // the dragon comes down
         } else if ((frame -= 163) < 42) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnEnergyOrbs);

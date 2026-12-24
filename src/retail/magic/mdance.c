@@ -3,8 +3,6 @@
 
 #include <magic/magic_private.h>
 
-enum { EFFECT_MODEL = 3 };
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -16,6 +14,10 @@ typedef struct {
     s16 tpage;
     s16 pad18[4];
 } MagicDanceEffect;
+
+#define APPEAR_FRAME 6
+#define TURN_FRAME 36
+#define LEAVE_FRAME 50
 
 extern MagicDanceEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
@@ -46,23 +48,24 @@ void MagicUpdateDancer(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 6) {
+    if (effect->frame == APPEAR_FRAME) {
         event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->pos = effect->pos;
         event->u.rotY = effect->angle + 0x800;
     }
+    // its steps
     if (effect->frame == 21 || effect->frame == 29 || effect->frame == 37 || effect->frame == 44 ||
         effect->frame == 50) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x263);
     }
-    if (effect->frame == 36) {
-        g_BattleModels[EFFECT_MODEL].rootRot.vy += 0x800;
+    if (effect->frame == TURN_FRAME) {
+        g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy += 0x800;
     }
-    if (effect->frame == 50) {
+    if (effect->frame == LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame == 48) {
+    if (effect->frame == LEAVE_FRAME - 2) {
         MagicStartSparkles(g_MagicTargets, g_MagicCaster);
     }
     effect->frame++;

@@ -27,7 +27,6 @@ typedef struct {
     s16 wait;
 } MagicNightEffect;
 
-#define NIGHT_MODEL ((ModelRenderDesc*)0x1F800000)
 #define NIGHT_GLOW ((GlowWork*)0x1F800000)
 
 extern MagicNightEffect g_BattleEffectSlots[];

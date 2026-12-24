@@ -14,7 +14,7 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     s32 x, y, z; // in the last loop, y is the index of the quad
     s32 i;
     s32 j; // in the last loop, the right edge of the quad
-    s32 swap; // a word on the move, then the left edge of the quad
+    s32 value; // a word on the move, then the left edge of the quad
     s32 rest;
 
     work->forward.vx = 0;
@@ -60,9 +60,9 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     for (i = 0; i < n - 1; i++) {
         for (j = i + 1; j < n; j++) {
             if (g_MagicWrapFaces[i].angle > g_MagicWrapFaces[j].angle) {
-                swap = ENTRY_WORD(g_MagicWrapFaces[i]);
+                value = ENTRY_WORD(g_MagicWrapFaces[i]);
                 ENTRY_WORD(g_MagicWrapFaces[i]) = ENTRY_WORD(g_MagicWrapFaces[j]);
-                ENTRY_WORD(g_MagicWrapFaces[j]) = swap;
+                ENTRY_WORD(g_MagicWrapFaces[j]) = value;
             }
         }
     }
@@ -72,18 +72,18 @@ void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list) {
     for (i = 0; i < n; i++) {
         y = g_MagicWrapFaces[i].face;
         if (i < n - rest) {
-            swap = j - 256 / n;
+            value = j - 256 / n;
         } else {
-            swap = j - 256 / n - 1;
-            if (swap < 0) {
-                swap = 0;
+            value = j - 256 / n - 1;
+            if (value < 0) {
+                value = 0;
             }
         }
         face[y].u0 = face[y].u1 = j;
-        face[y].u2 = face[y].u3 = swap;
+        face[y].u2 = face[y].u3 = value;
         face[y].v0 = face[y].v2 = 0xFF;
         face[y].v1 = face[y].v3 = 0x80;
-        j = swap;
+        j = value;
     }
     return face;
 }

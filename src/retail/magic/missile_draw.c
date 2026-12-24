@@ -1,5 +1,6 @@
 // Included by missile.c and rmissile_missile.c.
 #define MISSILE_FRAMES 20
+#define LAUNCH_FRAMES 6 // it drops at first, then the engine starts
 #define SMOKE_COUNT 12
 #define SPARK_COUNT 10
 
@@ -56,7 +57,7 @@ void MagicDrawMissile(void) {
     BattleSetBillboardMatrix(&tail, 0x2000, 0);
     g_MagicFlame.frameIndex = effect->frame % g_MagicFlameFrames.frameCount;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 6) {
+    if (effect->frame >= LAUNCH_FRAMES) {
         puff.vx = tail.vx;
         puff.vy = tail.vy;
         puff.vz = tail.vz;
@@ -79,7 +80,7 @@ void MagicDrawMissile(void) {
             puff.vz = tail.vz + rand() % 400 - 200;
             spark = g_MagicPrimBuffer;
             SetTile1(spark);
-            spark->code = 0x6A; // translucent
+            spark->code = 0x6A; // TILE_1, semi-transparent
             z = RotTransPers(&puff, (s32*)&spark->x0, &p, &flag);
             if (z > 0) {
                 spark->r0 = 128;
@@ -89,13 +90,13 @@ void MagicDrawMissile(void) {
                 g_MagicPrimBuffer = spark + 1;
             }
         }
-        if (effect->frame < 6) {
+        if (effect->frame < LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx >> 2;
             effect->pos.vy += (effect->velocity.vy >> 2) + effect->lift;
             effect->pos.vz += effect->velocity.vz >> 2;
             effect->lift -= 5;
         }
-        if (effect->frame >= 6) {
+        if (effect->frame >= LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy - 10;
             effect->pos.vz += effect->velocity.vz;

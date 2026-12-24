@@ -27,7 +27,7 @@ void MagicDropShards(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == FALL_FRAME) {
-            BattlePlaySoundAtActor(0x18A, -1, 0x40);
+            BattlePlaySoundAtActor(0x18A, -1, AKAO_PAN_CENTER);
         }
         if (effect->frame >= FALL_FRAME) {
             if (g_MagicNextShard != SHARD_COUNT) {

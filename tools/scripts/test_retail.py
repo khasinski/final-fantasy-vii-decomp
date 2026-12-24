@@ -1131,12 +1131,15 @@ class RetailAssetTest(unittest.TestCase):
             pages_size(struct.pack("<3I", *words) + tim + image, 0)
 
     def test_unit_size(self):
-        """Only the picture at the end tells the size. An animation there does not."""
-        head = struct.pack("<3I", 2, 12, 16)
-        data = head + bytes(4) + self.tim() + bytes(4)
-        self.assertEqual(unit_size(data, 0), len(data) - 4)
-        with self.assertRaisesRegex(ValueError, "no TIM"):
-            unit_size(head + bytes(40), 0)
+        """The last part tells the size: a picture, one with only a palette, or an animation."""
+        head = struct.pack("<3I", 2, 12, 16) + bytes(4)
+        palette = struct.pack("<3I4H", 0x10, 8, 12 + 32, 0, 0, 16, 1) + bytes(32)
+        empty = palette + struct.pack("<I4H", 12, 320, 0, 0, 1)
+        animation = struct.pack("<2H", 3, 6) + b"\1" * 8
+        for last in (self.tim(), empty, animation, bytes(4)):
+            self.assertEqual(unit_size(head + last + b"\1" * 4, 0), len(head + last))
+        with self.assertRaisesRegex(ValueError, "no TIM"):  # a picture needs pixels if it has no palette
+            tim_size(struct.pack("<3I4H", 0x10, 2, 12, 320, 0, 0, 1), 0)
 
     def test_listed_place_must_agree_with_the_code(self):
         info = {"origin": self.BASE}
@@ -1211,6 +1214,20 @@ class RetailAssetTest(unittest.TestCase):
             check("magic_test", version, overlay, versions[version], rows)
         with self.assertRaisesRegex(ValueError, "lead elsewhere"):
             check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
+
+    def test_buffer_behind_a_picture(self):
+        """The source gives the size of the buffer, and only zeros that nothing covers may follow the picture."""
+        overlay, assets = self.effect()
+        rows, _ = describe("magic_test", {"USA": assets})
+        last = assets[-1]
+        with patch.dict("magic_assets.BUFFERS", {("magic_test", last.name): last.size + 64}):
+            _, source = describe("magic_test", {"USA": assets})
+            self.assertIn(f"s32 {last.name}[{(last.size + 64) // 4:#x}] = {{", source)
+            check("magic_test", "USA", overlay, assets, rows)
+        for name, size in ((last.name, last.size + 68), (assets[0].name, assets[0].size + 4)):
+            with patch.dict("magic_assets.BUFFERS", {("magic_test", name): size}):
+                with self.assertRaisesRegex(ValueError, "not a buffer"):
+                    check("magic_test", "USA", overlay, assets, rows)
 
     def test_places_have_a_name_of_the_code(self):
         """A variable that gets another name must get it in the list too, or its content has no place."""
@@ -1480,7 +1497,7 @@ class DirectCacheTest(unittest.TestCase):
             folder = Path(os.path.relpath(name, root))
             header, obj = folder / "a.h", folder / "a.o"
             header.write_text("one")
-            obj.write_bytes(b"object")
+            obj.write_bytes(b"object of a.c")
             Path(f"{obj}.d").write_text(f"{obj}: {header}\n\n{header}:\n")
             env = {"FF7D_TOOLS_KEY": "t", "FF7D_VERSION": "v", "FF7D_CPP_FLAGS": ""}
             direct = rm.DirectCache(folder / "cache", "a.c", "USA", env)
@@ -1488,13 +1505,16 @@ class DirectCacheTest(unittest.TestCase):
             direct.add(obj, 0)
             self.assertIsNone(direct.find(), "an input newer than the compilation was stored")
             direct.add(obj, header.stat().st_mtime_ns + 1)
-            self.assertEqual(direct.find(), b"object")
+            self.assertEqual(direct.find(), b"object of a.c")
             self.assertEqual(direct.inputs, [str(header)])
             rm.headers_by_name("USA")["a.h"] = ["include/a.h"]
             self.assertIsNone(direct.find(), "a shadowing header was missed")
             del rm.headers_by_name("USA")["a.h"]
             header.write_text("other")
             self.assertIsNone(direct.find(), "a changed header was missed")
+            obj.write_bytes(b"object of b.c")
+            direct.add(obj, header.stat().st_mtime_ns + 1)
+            self.assertIsNone(direct.find(), "the object of another source was used")
 
 
 

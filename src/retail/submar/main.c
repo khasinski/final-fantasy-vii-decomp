@@ -141,11 +141,11 @@ u16 SubMain(u8 mission) {
                 s32 paused;
 
                 message = SUB_MESSAGE_PAUSE;
-                sound = AKAO_APPLY_ALL_PENDING_UPDATES; // everything is silent in the pause
+                sound = AKAO_PAUSE_ALL; // everything is silent in the pause
                 g_SubPause ^= SUB_PAUSED;
                 paused = g_SubPause & SUB_PAUSED;
                 if (!paused) {
-                    sound = AKAO_FLUSH_ALL_PENDING_UPDATES;
+                    sound = AKAO_RESUME_ALL;
                     message = SUB_MESSAGE_NONE;
                 }
                 SubSetHudLayer(SUB_LAYER_HELP, paused);
@@ -438,7 +438,7 @@ u16 SubMain(u8 mission) {
         g_AkaoCmd.opcode = AKAO_VOLUME_SET;
         g_AkaoCmd.params[0] = 0;
         AkaoExec();
-        g_AkaoCmd.opcode = AKAO_FLUSH_ALL_PENDING_UPDATES;
+        g_AkaoCmd.opcode = AKAO_RESUME_ALL;
         AkaoExec();
         VSync(30);
     }

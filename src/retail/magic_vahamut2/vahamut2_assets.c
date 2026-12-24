@@ -3,7 +3,7 @@
 #include <libgte.h>
 #include "common.h"
 
-u_long g_MagicTextures[] = {
+u_long g_MagicTextures[0x4100] = {
 #include "magic_vahamut2/g_MagicTextures.inc"
 };
 

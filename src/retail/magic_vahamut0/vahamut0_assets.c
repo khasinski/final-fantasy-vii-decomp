@@ -3,7 +3,7 @@
 #include <libgte.h>
 #include "common.h"
 
-u_long g_MagicFile[] = {
+u_long g_MagicFile[0x8200] = {
 #include "magic_vahamut0/g_MagicFile.inc"
 };
 

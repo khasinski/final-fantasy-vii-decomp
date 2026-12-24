@@ -28,7 +28,7 @@ extern ModelRenderDesc g_MagicHole;
 
 // A cloud of dust; it leans the way it goes.
 void MagicDrawDust(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
 
     BattleMatrixFromDirection(&effect->velocity, DUST_MATRIX);
     g_MagicDustRotation.vx = effect->roll;
@@ -55,10 +55,10 @@ void MagicDrawDust(void) {
 
 // Ten clouds a frame along the crack in the ground.
 void MagicRaiseDust(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
     VECTOR* world;
     SVECTOR* pos;
-    MagicSpriteEffect* dust;
+    MagicTitanEffect* dust;
     SVECTOR* points;
     SVECTOR* point;
     s32 dx;
@@ -113,7 +113,7 @@ void MagicRaiseDust(void) {
 
 // A small rock that falls from the plate: tumbles, bounces off the ground and fades.
 void MagicDrawRock(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
     SVECTOR* angles = ROCK_ANGLES;
     MATRIX* matrix = ROCK_MATRIX;
     VECTOR* scale = ROCK_SCALE;
@@ -161,8 +161,8 @@ void MagicDrawRock(void) {
     }
 }
 
-// Turns what stands on the plate of ground along with it. What slides past the edge of
-// the plate stays behind, the later the more.
+// Turns what stands on the plate of ground along with it. While the plate turns over, everything on it slides towards
+// the edge on which it turns, and stops there.
 void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
     MATRIX* inverse = PLATE_INVERSE;
     MATRIX* matrix = PLATE_MATRIX;
@@ -195,8 +195,8 @@ void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
 void MagicBurst(void) {
     VECTOR* world = (VECTOR*)0x1F800020;
     long* flag = (long*)0x1F800030;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* spark;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* spark;
     s32* rim = &g_MagicRim.count;
     s32 count = *rim / 8;
     SVECTOR* points = (SVECTOR*)(rim + 1);
@@ -233,8 +233,8 @@ void MagicTurnGround(void) {
     MATRIX* matrix = (MATRIX*)0x1F800020;
     VECTOR* world = (VECTOR*)0x1F800040;
     long* flag = (long*)0x1F800050;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* added;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* added;
     SVECTOR* points;
     s32 frame;
     s32 i;

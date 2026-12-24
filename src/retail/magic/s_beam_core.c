@@ -1,18 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[6];
-} SBeamCoreEffect;
-
-extern SBeamCoreEffect g_BattleEffectSlots[];
-
 void MagicDrawBeamCore(void) {
-    SBeamCoreEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
     MATRIX* out = (MATRIX*)0x1F800030;

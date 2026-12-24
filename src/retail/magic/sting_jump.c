@@ -1,8 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
 
-#define JUMPERS 0x60 // the two that attack together
-#define JUMP_START 5000
+#define UNITS 0x60        // the two that attack together
+#define HIDDEN_DEPTH 5000 // where they start below the ground
 
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
@@ -16,7 +16,7 @@ extern u8 g_BattleCameraPlacement;
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
-// The shadow of a unit: all its bones pressed on the ground.
+// A unit that stands in the ground: everything below the ground is pressed flat on it.
 void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {
     BattleModel* model = &g_BattleModels[actor];
     ModelRenderDesc desc;
@@ -57,17 +57,18 @@ s32 MagicAddDust(SVECTOR* pos, s32 count) {
     return count;
 }
 
+// The unit comes up out of the ground in a cloud of dust.
 void MagicDrawLanding(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            g_BattleModels[effect->startFrame].rootTrans.vy = JUMP_START;
+            g_BattleModels[effect->startFrame].rootTrans.vy = HIDDEN_DEPTH;
             effect->frame++;
             return;
         }
         if (effect->frame < 15) {
-            g_BattleModels[effect->startFrame].rootTrans.vy -= JUMP_START / 15;
+            g_BattleModels[effect->startFrame].rootTrans.vy -= HIDDEN_DEPTH / 15;
             if (effect->frame == 14) {
                 g_BattleModels[effect->startFrame].specialFlags &= ~BATTLE_MODEL_HIDDEN;
                 g_BattleModels[effect->startFrame].rootTrans.vy = 0;
@@ -82,6 +83,7 @@ void MagicDrawLanding(void) {
     g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
+// The unit sinks into the ground again.
 void MagicDrawLeaving(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
@@ -92,7 +94,7 @@ void MagicDrawLeaving(void) {
             return;
         }
         if (effect->frame < 30) {
-            g_BattleModels[effect->startFrame].rootTrans.vy += JUMP_START / 30;
+            g_BattleModels[effect->startFrame].rootTrans.vy += HIDDEN_DEPTH / 30;
             g_MagicLeavingDust += 256;
             g_MagicLeavingDust = MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLeavingDust);
         } else {
@@ -103,11 +105,11 @@ void MagicDrawLeaving(void) {
     g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
-void MagicStartLanding(s32 target, s32 arg) {
+void MagicStartLanding(s32 target, s32 caster) {
     g_BattleEffectSlots[BattleEffectRegister(MagicDrawLanding)].startFrame = target;
 }
 
-void MagicStartLeaving(s32 target, s32 arg) {
+void MagicStartLeaving(s32 target, s32 caster) {
     g_BattleEffectSlots[BattleEffectRegister(MagicDrawLeaving)].startFrame = target;
 }
 
@@ -191,7 +193,7 @@ void MagicUpdateArrival(void) {
             }
         } else if ((frame -= 28) < 15) {
             if (frame == 0) {
-                MagicAnimationRegister(JUMPERS, 0, 0, MagicStartLanding);
+                MagicAnimationRegister(UNITS, 0, 0, MagicStartLanding);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x152);
             }
         } else if ((frame -= 15) >= 30) {
@@ -218,7 +220,7 @@ void MagicUpdateDeparture(void) {
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSecondDust)];
             dust->pos.vx = -2500;
             dust->pos.vz = -3500;
-            MagicAnimationRegister(JUMPERS, 0, 0, MagicStartLeaving);
+            MagicAnimationRegister(UNITS, 0, 0, MagicStartLeaving);
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x278);
         }
         if (effect->frame >= 46) {

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
+#include "effect_prims.h"
 
 extern CVECTOR g_MagicOrbBaseColor;
 extern SpriteRenderDesc g_MagicOrbDesc;
@@ -19,7 +20,7 @@ void MagicDrawEnergyOrb(void) {
     } else {
         frame -= 10;
         if (frame < 10) {
-            *(u32*)&g_MagicOrbDesc.color = 0x2E808080;
+            *(u32*)&g_MagicOrbDesc.color = FT4_GREY_TRANS;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;

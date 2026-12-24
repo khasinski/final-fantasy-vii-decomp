@@ -13,7 +13,7 @@ void MagicResetSubFuncs300(void) {
 }
 
 // Gives a free particle to "fn", or NULL.
-MagicSubSlot28* MagicSubAlloc300(void (*fn)(void*)) {
+TuponParticle* MagicSubAlloc300(void (*fn)(void*)) {
     s32 i;
 
     for (i = 0; i < PARTICLE_COUNT; i++) {

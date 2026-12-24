@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+#define PATH_FRAMES 40
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -50,7 +52,7 @@ void MagicUpdatePath(void) {
             child->pos.vz += rand() % 1000 - 500;
         }
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == PATH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

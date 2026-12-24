@@ -20,7 +20,7 @@ void LoadAverageShort12(SVECTOR* v0, SVECTOR* v1, long p0, long p1, SVECTOR* out
 
 // One flash of dirt
 void MagicDrawSpark(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -128);
     g_MagicSpark.frameIndex = effect->frame;
@@ -38,7 +38,7 @@ void MagicAddSparks(void) {
     VECTOR* world = (VECTOR*)0x1F800300;
     long* flag = (long*)0x1F800310;
     SVECTOR* pos = (SVECTOR*)0x1F800314;
-    MagicSpriteEffect* spark;
+    MagicTitanEffect* spark;
     s32 radius;
     s32 angle;
     s32 i;
@@ -60,10 +60,11 @@ void MagicAddSparks(void) {
     }
 }
 
-// The ground swells, then breaks from the middle, and the stones fall back into the pit.
+// The ground swells, then a quarter of its stones comes loose in each of four frames; they fall back to the ground,
+// stay there and fade.
 void MagicBreakGround(void) {
     MATRIX* matrix = GROUND_MATRIX;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
     SVECTOR* vertices;
     s32 frame;
     s32 i;
