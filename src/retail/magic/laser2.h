@@ -31,6 +31,7 @@ typedef struct {
     s16 pad1E;
 } Laser2BeamEffect;
 
+extern Laser2BeamEffect g_BattleEffectSlots[];
 extern s16 g_MagicLaserDir; // -1 when the target is on the side of the smaller z
 extern Laser2Trail g_MagicTrails[TRAIL_COUNT];
 extern u_long g_MagicTimData[];

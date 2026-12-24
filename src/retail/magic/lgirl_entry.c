@@ -2,7 +2,7 @@
 
 #include <common.h>
 
-s32 MagicStart(s32 targets, s32 caster);
+void MagicStart(s32 targets, s32 caster);
 
 s32 MagicDispatch(s32 targets, s32 caster) {
     MagicStart(targets, caster);

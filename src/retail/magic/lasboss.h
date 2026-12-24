@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of a burst: its rotation
+    SVECTOR velocity; // of a burst: its rotation; of the attack: target center (set, unused)
     s16 angle;
     s16 pad16;
     s16 scale; // of the smoke: how far it is from the axis
@@ -24,14 +24,5 @@ extern s16 g_MagicCameraScript[];
 
 void MagicDrawFlash(void);
 void MagicDrawSpark(void);
-void MagicDrawBurst(void);
-void MagicDrawCharge(void);
-void MagicDrawSmoke(void);
-void MagicDrawDust(void);
-void MagicDrawBall(void);
-void MagicDrawBeam(void);
-void MagicDrawTunnel(void);
-void MagicUpdateShake(void);
-void MagicUpdateAttack(void);
 
 #endif

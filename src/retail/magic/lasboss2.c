@@ -59,7 +59,7 @@ extern SpriteAnim* g_MagicGlowFrames[2];
 extern MATRIX g_MagicStarView;
 extern s16 g_MagicBurstIndex;
 extern s16 g_MagicBurstX[];
-extern s16 g_MagicSavedFlags[10];
+extern s16 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s32 g_MagicTargets;
 
 void MagicDrawBackdrop(void) {

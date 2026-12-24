@@ -89,7 +89,7 @@ extern MATRIX g_MagicFlashMatrix;
 extern SVECTOR g_MagicStaffTip;
 extern MagicLamuEffect* g_MagicTargetShake;
 extern s32 g_MagicTargets;
-extern SVECTOR g_MagicTargetPos[10];
+extern SVECTOR g_MagicTargetPos[NUM_BATTLE_ACTOR];
 
 void MagicShakeCamera(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
@@ -356,8 +356,8 @@ void MagicAddDisc(s32 color) {
     for (i = 0; i < DISC_SEGMENTS; i++, poly++) {
         angle += 0x1000 / DISC_SEGMENTS;
         poly->tag = PRIM_LENGTH(6);
-        *(s32*)&poly->r0 = color;
-        *(s32*)&poly->r1 = *(s32*)&poly->r2 = 0;
+        PRIM_WORD(poly->r0) = color;
+        PRIM_WORD(poly->r1) = PRIM_WORD(poly->r2) = 0;
         *(s32*)&poly->x0 = *middle;
         *(s32*)&poly->x1 = *edge;
         pos->vx = (rsin(angle) * DISC_RADIUS) >> 12;
@@ -492,6 +492,7 @@ void MagicDrawHit(void) {
     s32 frame = effect->frame;
 
     if (frame < 0) {
+        // dead branch in the original: frame starts at 0 and only increments
         g_MagicHit.color.r = g_MagicHit.color.g = g_MagicHit.color.b = 128;
     } else if (frame < HIT_FADE_FRAMES) {
         g_MagicHit.color.r = g_MagicHit.color.g = g_MagicHit.color.b = frame * -128 / HIT_FADE_FRAMES + 128;
@@ -553,7 +554,7 @@ void MagicFollowStaff(void) {
     MATRIX matrix;
     s32 flag;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_BONE].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);

@@ -11,15 +11,6 @@ typedef struct {
     s16 pad16[5];
 } MagicMoonEffect;
 
-typedef struct {
-    s16 used;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 size;
-} MagicSwirl;
-
 #define SWIRL_COUNT 100
 #define SWIRL_FRAMES 15
 #define FOUNTAIN_FRAMES 19 // new swirls come up to here
@@ -34,11 +25,11 @@ extern s32 g_MagicOuterRing[];
 extern SpriteRenderDesc g_MagicSwirlSprite;
 extern SpriteRenderDesc g_MagicMote;
 extern s32 g_MagicTargetMask;
-extern MagicSwirl g_MagicSwirls[10][SWIRL_COUNT];
+extern MagicSprayParticle g_MagicSwirls[NUM_BATTLE_ACTOR][SWIRL_COUNT];
 
 void MagicUpdateSwirls(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
-    MagicSwirl* swirls = g_MagicSwirls[effect->target];
+    MagicSprayParticle* swirls = g_MagicSwirls[effect->target];
     s32 angle;
     s32 distance;
     s32 size;
@@ -46,7 +37,7 @@ void MagicUpdateSwirls(void) {
     s32 j;
 
     for (i = 0; i < SWIRL_COUNT; i++) {
-        if (swirls[i].used) {
+        if (swirls[i].active) {
             g_MagicSwirlSprite.frameIndex = swirls[i].frame;
             BattleSetBillboardMatrix(&swirls[i].pos, swirls[i].size, -(swirls[i].size >> 3));
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirlSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -57,7 +48,7 @@ void MagicUpdateSwirls(void) {
                 swirls[i].velocity.vx -= swirls[i].velocity.vx >> 3;
                 swirls[i].velocity.vz -= swirls[i].velocity.vz >> 3;
                 if (swirls[i].frame >= SWIRL_FRAMES) {
-                    swirls[i].used = 0;
+                    swirls[i].active = 0;
                 }
                 swirls[i].frame++;
             }
@@ -66,21 +57,21 @@ void MagicUpdateSwirls(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 35) {
+    if (effect->frame >= HIT_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < FOUNTAIN_FRAMES) {
         size = 0xDC0;
         for (i = 0; i < 5; i++) {
             for (j = 0; j < SWIRL_COUNT; j++) {
-                if (!swirls[j].used) {
+                if (!swirls[j].active) {
                     break;
                 }
             }
             if (j >= SWIRL_COUNT) {
                 break;
             }
-            swirls[j].used = 1;
+            swirls[j].active = 1;
             swirls[j].frame = 0;
             angle = rand() % 4096;
             distance = effect->velocity.vx / 3 * 2 + rand() % 100;
@@ -112,7 +103,7 @@ void MagicDrawMote(void) {
     g_MagicMote.color.r = g_MagicMote.color.g = g_MagicMote.color.b = grey;
     BattleSetBillboardMatrix(&effect->pos, effect->target, -(effect->target >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMote, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 15) {
+    if (effect->frame >= SWIRL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -234,7 +225,7 @@ void MagicUpdateMoonlight(void) {
         child->velocity.vx = effect->velocity.vx;
         child->target = effect->target;
         for (i = 0; i < SWIRL_COUNT; i++) {
-            g_MagicSwirls[effect->target][i].used = 0;
+            g_MagicSwirls[effect->target][i].active = 0;
         }
     }
     if (effect->frame >= ATTACK_FRAMES) {

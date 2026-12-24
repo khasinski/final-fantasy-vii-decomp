@@ -12,7 +12,10 @@ extern SpriteRenderDesc g_MagicSpark;
 #define ARC_END_FRAMES 8
 
 #define SPIKE_COUNT 40
+#define SPARK_LAST_FRAME 11
 
+void MagicDrawArc(ArcWork* work, MagicArc* arc, s32 color);
+void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc);
 void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color);
 void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width);
 
@@ -22,7 +25,7 @@ void MagicDrawSpark(void) {
     g_MagicSpark.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->radius, -(effect->radius >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 11) {
+    if (effect->frame >= SPARK_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -61,7 +64,7 @@ void MagicUpdateArc(void) {
         if (arc->count == arc->first) {
             effect->state = ARC_SPARK;
             effect->timer = effect->frame + ARC_SPARK_FRAMES;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_RAGE_BOMBER);
         }
         break;
     case ARC_SPARK:
@@ -143,9 +146,9 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
         work->points[1].vz += (length * work->vectors[1].vz) >> 12;
         work->otz = RotTransPers3(&work->points[0], &work->points[1], &arc->nodes[first].pos, (long*)&prim->x0,
                                   (long*)&prim->x1, (long*)&prim->x2, (long*)&work->p, (long*)&work->flag);
-        *(s32*)&prim->r0 = 0x02030A;
-        *(s32*)&prim->r1 = work->vectors[0].vx & 0x1F1F3F;
-        *(s32*)&prim->r2 = 0x0E0E24;
+        PRIM_WORD(prim->r0) = 0x02030A;
+        PRIM_WORD(prim->r1) = work->vectors[0].vx & 0x1F1F3F;
+        PRIM_WORD(prim->r2) = 0x0E0E24;
         setPolyG3(prim);
         setSemiTrans(prim, 1);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
@@ -194,7 +197,7 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
         *(long*)&prim->x1 = work->corners[next & 3];
         *(long*)&prim->x2 = work->lastCorners[i];
         *(long*)&prim->x3 = work->lastCorners[next & 3];
-        *(s32*)&prim->r0 = color;
+        PRIM_WORD(prim->r0) = color;
         setPolyF4(prim);
         setSemiTrans(prim, 1);
         addPrim(&g_cDb->ot[otz], prim);

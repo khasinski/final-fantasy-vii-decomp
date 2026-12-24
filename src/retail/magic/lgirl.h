@@ -36,7 +36,4 @@ extern MagicTrail g_MagicTrails[]; // of a kiss: the copies behind it
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicSourcePos;
 
-void MagicDrawGirl(void);
-void MagicDrawKiss(void);
-
 #endif

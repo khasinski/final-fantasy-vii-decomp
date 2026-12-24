@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "laser2.h"
 
-extern Laser2BeamEffect g_BattleEffectSlots[];
+#define MUZZLE_FRAMES 8
+
 extern SpriteRenderDesc g_MagicMuzzle;
 extern SpriteAnim g_MagicMuzzleFrames;
 
@@ -22,7 +23,7 @@ void MagicDrawMuzzle(void) {
     g_MagicMuzzle.frameIndex = effect->frame % g_MagicMuzzleFrames.frameCount;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 8) {
+        if (++effect->frame == MUZZLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

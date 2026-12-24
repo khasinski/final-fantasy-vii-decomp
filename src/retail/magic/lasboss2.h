@@ -8,7 +8,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
+    SVECTOR pos;       // of the scene: set, but nothing reads it
     SVECTOR targetPos; // of the scene: set, but nothing reads it
     s16 kind; // of a backdrop and a glow: the picture; of a swirl: how fast it turns
     s16 pad16;
@@ -29,7 +29,5 @@ typedef struct {
 } MagicStar;
 
 extern MagicStar g_MagicStars[STAR_COUNT];
-
-void MagicAddStar(void);
 
 #endif

@@ -169,7 +169,7 @@ static SPRITE_ANIM_OF(1, 14) s_PlanetAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicBackdrop = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBackdrop = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicBackdropRotation = {0, 0, 0};
 SpriteAnim* g_MagicBackdropFrames[2] = {(SpriteAnim*)&s_BackdropAnim0, (SpriteAnim*)&s_BackdropAnim1};
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
@@ -180,7 +180,7 @@ SVECTOR g_MagicCoreRotation = {0, 0, 0};
 ModelRenderDesc g_MagicCore = {
     g_Lasboss2CoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicGlow = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicGlow = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicGlowRotation = {0, 0, 0};
 SpriteAnim* g_MagicGlowFrames[2] = {(SpriteAnim*)&s_GlowAnim0, (SpriteAnim*)&s_GlowAnim1};
 SVECTOR g_MagicBubbleRotation = {0, 0, 0};

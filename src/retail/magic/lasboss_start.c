@@ -385,7 +385,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0); // silence
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, SFX_NULL); // silence
         g_BattleMenuLocked = 0;
         effect->startFrame = EFFECT_DONE;
     }

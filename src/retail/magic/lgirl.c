@@ -88,6 +88,7 @@ void MagicDrawKiss(void) {
         level = 0x80;
     }
     g_MagicKiss.color.r = g_MagicKiss.color.g = g_MagicKiss.color.b = level;
+    // original quirk: toggles translucency on g_MagicPicture (the girl), not g_MagicKiss
     count = g_MagicPicture.quadCount;
     for (i = 0; i < count; i++) {
         g_MagicPicture.quads[i].translucent = (g_MagicPicture.quads[i].translucent & ~1) | n;
@@ -217,11 +218,7 @@ void MagicUpdateKiss(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x11C);
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

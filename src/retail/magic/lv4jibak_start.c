@@ -3,7 +3,6 @@
 #include "geometry.h"
 
 #define ARC_MAX_PIECES 32
-#include <psxsdk/inline_c.h>
 
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
@@ -57,9 +56,9 @@ void MagicStartArc(s32 target, s32 caster) {
     work->phase = work->phaseStep = 0x1000 / (random % 12 + 16);
     work->points[0] = g_MagicCasterPos;
     work->points[1] = effect->pos;
-    work->vectors[1].vx = (arc->direction.vx * work->lastOtz) >> 12;
+    work->vectors[1].vx = FIXED_MUL(arc->direction.vx, work->lastOtz);
     work->vectors[1].vy = 0;
-    work->vectors[1].vz = (arc->direction.vz * work->lastOtz) >> 12;
+    work->vectors[1].vz = FIXED_MUL(arc->direction.vz, work->lastOtz);
     work->vectors[2] = arc->side;
     count = i / work->lastOtz + 1;
     if (count > ARC_MAX_PIECES) {
@@ -71,10 +70,10 @@ void MagicStartArc(s32 target, s32 caster) {
     for (i = 1; i < count; i++) {
         work->points[0].vx += work->vectors[1].vx;
         work->points[0].vz += work->vectors[1].vz;
-        value = (rsin(work->phase) * work->amplitude) >> 12;
-        work->points[2].vx = work->points[0].vx + ((value * work->vectors[2].vx) >> 12);
+        value = FIXED_MUL(rsin(work->phase), work->amplitude);
+        work->points[2].vx = work->points[0].vx + FIXED_MUL(value, work->vectors[2].vx);
         work->points[2].vy = 0;
-        work->points[2].vz = work->points[0].vz + ((value * work->vectors[2].vz) >> 12);
+        work->points[2].vz = work->points[0].vz + FIXED_MUL(value, work->vectors[2].vz);
         arc->nodes[i].pos = work->points[2];
         work->vectors[0].vx = work->points[2].vx - arc->nodes[i - 1].pos.vx;
         work->vectors[0].vy = 0;

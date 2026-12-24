@@ -6,10 +6,10 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR rotation; // of a flash. The controller never sets it, so its flash faces the middle of the battlefield
-    s16 pad[3];
+    SVECTOR rotation; // scratch for RotMatrixYXZ when offsetting the flash (MagicDrawImpactExact does not read it)
+    s16 pad14[3];
     s16 target;
-    s16 pad2[2];
+    s16 pad1C[2];
 } MagicLightEffect;
 
 extern MagicLightEffect g_BattleEffectSlots[];
@@ -58,7 +58,7 @@ void MagicUpdateLight(void) {
         }
         if (effect->frame == DARKEN_FRAME) {
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-            g_BattleStageTint.level = 4096;
+            g_BattleStageTint.level = 0x1000;
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 g_MagicSavedModelFlags[i] = g_BattleModels[i].specialFlags;
                 g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;

@@ -4,26 +4,26 @@
 
 SPRITE_ANIM(8) g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 484)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), getClut(128, 484)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(4)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), PALETTE(4)),
     },
 };
 
 SPRITE_ANIM(4) g_MagicCoronaA = {
     SPRITE_ANIM_MARK, 4, {
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 192, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 63, 255, 255),
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 128, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 255, 255),
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 64, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 255, 255),
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 0, 0, PAGE(1, 896, 0), getClut(128, 483), 64, 64, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 192, 0, PAGE(1, 896, 0), PALETTE(3), 64, 63, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 128, 0, PAGE(1, 896, 0), PALETTE(3), 64, 64, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 64, 0, PAGE(1, 896, 0), PALETTE(3), 64, 64, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 0, 0, PAGE(1, 896, 0), PALETTE(3), 64, 64, 255, 255),
     },
 };
 
 SPRITE_ANIM(4) g_MagicCoronaB = {
     SPRITE_ANIM_MARK, 4, {
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 192, 0, PAGE(1, 960, 0), getClut(128, 485), 64, 63, 255, 255),
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 128, 0, PAGE(1, 960, 0), getClut(128, 485), 64, 64, 255, 255),
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 64, 0, PAGE(1, 960, 0), getClut(128, 485), 64, 64, 255, 255),
-        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 0, 0, PAGE(1, 960, 0), getClut(128, 485), 64, 64, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 192, 0, PAGE(1, 960, 0), PALETTE(5), 64, 63, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 128, 0, PAGE(1, 960, 0), PALETTE(5), 64, 64, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 64, 0, PAGE(1, 960, 0), PALETTE(5), 64, 64, 255, 255),
+        SPRITE_FRAME(SPRITE_TRANS, -56, -248, 0, 0, PAGE(1, 960, 0), PALETTE(5), 64, 64, 255, 255),
     },
 };
 
@@ -39,99 +39,92 @@ struct {
     SPRITE_FRAME_OF(1) frame10;
 } g_MagicOrbFrames = {
     SPRITE_ANIM_MARK, 11,
-    SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 0, 128, PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64,
+    SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 0, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64,
         64),
     {0, 2, {
-        SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 64, 128, PAGE(1, 768, 0), getClut(128, 481), 64, 64,
+        SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 64, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64,
             64, 64),
         SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 0, 128,
-            PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 64),
+            PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
     }},
     {0, 3, {
-        SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 128, 128, PAGE(1, 768, 0), getClut(128, 481), 64, 64,
+        SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 128, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64,
             64, 64),
         SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 64, 128,
-            PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS, -12, -52, 0, 128, PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 64),
+            PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
+        SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS, -12, -52, 0, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
     }},
     {
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 192, 128, PAGE(1, 768, 0), getClut(128, 481), 64,
+            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 192, 128, PAGE(1, 768, 0), PALETTE(1), 64,
                 63, 64, 64),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 128, 128,
-                PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 64),
+                PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 64),
             SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 64, 128, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 64),
-            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS, -48, -12, 0, 128, PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64,
+                PALETTE(1), 64, 64, 64, 64),
+            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS, -48, -12, 0, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64,
                 64),
         }},
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 0, 192, PAGE(1, 768, 0), getClut(128, 481), 64, 64,
+            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 0, 192, PAGE(1, 768, 0), PALETTE(1), 64, 64,
                 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 192, 128,
-                PAGE(1, 768, 0), getClut(128, 481), 64, 63, 64, 64),
+                PAGE(1, 768, 0), PALETTE(1), 64, 63, 64, 64),
             SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 128, 128, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 64),
+                PALETTE(1), 64, 64, 64, 64),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 64, 128, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 64),
+                PALETTE(1), 64, 64, 64, 64),
         }},
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 64, 192, PAGE(1, 768, 0), getClut(128, 481), 64,
+            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 64, 192, PAGE(1, 768, 0), PALETTE(1), 64,
                 64, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 0, 192,
-                PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 63),
+                PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 192, 128, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 63, 64, 64),
+                PALETTE(1), 64, 63, 64, 64),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 128, 128, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 64),
+                PALETTE(1), 64, 64, 64, 64),
         }},
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 128, 192, PAGE(1, 768, 0), getClut(128, 481), 64,
+            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 128, 192, PAGE(1, 768, 0), PALETTE(1), 64,
                 64, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 64, 192,
-                PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 63),
+                PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 0, 192, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 63),
+                PALETTE(1), 64, 64, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 192, 128, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 63, 64, 64),
+                PALETTE(1), 64, 63, 64, 64),
         }},
         {0, 4, {
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 128, 192,
-                PAGE(1, 768, 0), getClut(128, 481), 64, 64, 64, 63),
+                PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 64, 192, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 63),
-            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 192, 192, PAGE(1, 768, 0), getClut(128, 481), 64,
+                PALETTE(1), 64, 64, 64, 63),
+            SPRITE_QUAD(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 192, 192, PAGE(1, 768, 0), PALETTE(1), 64,
                 63, 64, 63),
             SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 0, 192, PAGE(1, 768, 0),
-                getClut(128, 481), 64, 64, 64, 63),
+                PALETTE(1), 64, 64, 64, 63),
         }},
     },
     {0, 3, {
         SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 128, 192, PAGE(1, 768, 0),
-            getClut(128, 481), 64, 64, 64, 63),
+            PALETTE(1), 64, 64, 64, 63),
         SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -56, -48, 192, 192,
-            PAGE(1, 768, 0), getClut(128, 481), 64, 63, 64, 63),
+            PAGE(1, 768, 0), PALETTE(1), 64, 63, 64, 63),
         SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 64, 192, PAGE(1, 768, 0),
-            getClut(128, 481), 64, 64, 64, 63),
+            PALETTE(1), 64, 64, 64, 63),
     }},
     {0, 2, {
         SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS | SPRITE_PALETTE(32), -12, -52, 192, 192, PAGE(1, 768, 0),
-            getClut(128, 481), 64, 63, 64, 63),
+            PALETTE(1), 64, 63, 64, 63),
         SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 128, 192, PAGE(1, 768, 0),
-            getClut(128, 481), 64, 64, 64, 63),
+            PALETTE(1), 64, 64, 64, 63),
     }},
     SPRITE_FRAME(SPRITE_FLIP_U | SPRITE_TRANS | SPRITE_PALETTE(32), -48, -12, 192, 192, PAGE(1, 768, 0),
-        getClut(128, 481), 64, 63, 64, 63),
+        PALETTE(1), 64, 63, 64, 63),
 };
 
-struct {
-    s32 mark;
-    s32 frameCount;
-    SPRITE_FRAME_OF(1) frame0;
-    SPRITE_FRAME_OF(4) frame1to3[3];
-    SPRITE_FRAME_OF(6) frame4;
-    SPRITE_FRAME_OF(10) frame5;
-} g_MagicFlashFrames = {
+SparkAnim6 g_MagicFlashFrames = {
     SPRITE_ANIM_MARK, 6,
     SPRITE_FRAME(SPRITE_TRANS, -8, -8, 184, 136, PAGE(1, 768, 256), getClut(112, 504), 16, 16, 16, 16),
     {

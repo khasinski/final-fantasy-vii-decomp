@@ -5,7 +5,7 @@
 
 // Ramuh (Lamu): lightning opens the ground, the summon rises from it and discharges his staff
 // over the targets.
-#define STAFF_PART 45
+#define STAFF_BONE 45
 #define GROUND_STEP_COUNT 8 // moves and rests in turn
 
 typedef struct {

@@ -1,8 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "laser2.h"
-#include "effect_prims.h"
-
-extern Laser2BeamEffect g_BattleEffectSlots[];
 
 Laser2Trail* MagicAddLaserTrail(void) {
     s16 i;
@@ -175,6 +172,7 @@ void MagicUpdateLaserMain(void) {
     }
     if (effect->frame > FLIGHT_FRAMES && effect->frame < 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
+        // original uses g_BattleHitActor instead of effect->target for the bone lookup
         BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;

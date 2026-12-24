@@ -15,7 +15,6 @@ extern SVECTOR g_LamuGroundShape1[];
 extern SVECTOR g_LamuGroundShape2[];
 extern SVECTOR g_LamuGroundShape3[];
 extern SVECTOR g_LamuGroundShape4[];
-extern SpriteAnim g_MagicOrbFrames;
 extern SpriteAnim g_MagicFlashFrames;
 
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
@@ -90,9 +89,9 @@ s16 g_MagicCameraScript2[] = {
     CAM_HOLD(CAM_TARGET, 20),
     CAM_END,
 };
-MagicLamuEffect* g_MagicShake = 0;
+MagicLamuEffect* g_MagicShake = NULL;
 BattleSpriteDesc g_MagicGlint = {
-    -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 256), getClut(112, 500),
+    -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 768, 256), getClut(112, 500),
 };
 SpriteRenderDesc g_MagicArc = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicArcScale = {0x4000, 0x4000, 0x4000};
@@ -110,7 +109,7 @@ s16 g_MagicGroundTimes[GROUND_STEP_COUNT] = {15, 5, 0, 0, 15, 5, 15, 119};
 SpriteRenderDesc g_MagicOrb = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicCorona = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicHalo = {
-    -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 256), getClut(112, 500),
+    -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 768, 256), getClut(112, 500),
 };
 MATRIX g_MagicHaloMatrix = {{{0x6000, 0, 0}, {0, 0x6000, 0}, {0, 0, 0x6000}}, {0, 0, 0}};
 SpriteRenderDesc g_MagicHit = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};

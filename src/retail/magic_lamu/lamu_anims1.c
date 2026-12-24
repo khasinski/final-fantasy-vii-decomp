@@ -2,7 +2,7 @@
 // The animations of the effect lamu, between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 SPRITE_ANIM_OF(4, 2) g_LamuArcAnim = {
     SPRITE_ANIM_MARK, 4, {

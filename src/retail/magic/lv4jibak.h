@@ -64,7 +64,5 @@ extern MagicArcEffect g_BattleEffectSlots[];
 extern MagicArc g_MagicArcs[];
 
 void MagicUpdateArc(void);
-void MagicDrawArc(ArcWork* work, MagicArc* arc, s32 color);
-void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc);
 
 #endif
