@@ -923,7 +923,7 @@ static void BattleProcessEffectEvents(void) {
             break;
         case BATTLE_EVENT_TARGET_IMPACT:
             target = event[0];
-            slot = BattleEffectRegister(BattleFixedPointRampSpawnChildEffectsWithFade);
+            slot = BattleEffectRegister(BattleImpactTick);
             g_BattleEffectSlots[slot].impact.framesLeft = 1;
             g_BattleEffectSlots[slot].impact.target = target;
             g_BattleEffectSlots[slot].impact.damage = g_BattleTargetEffects[target].damage;

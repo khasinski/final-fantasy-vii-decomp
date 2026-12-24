@@ -119,7 +119,7 @@ void BattleBackdropNop2(void) {}
 void BattleBackdropNop3(void) {}
 
 // Copies a matrix a member at a time, the rotation by columns.
-static void BattleCopyEffectState(MATRIX* dst, MATRIX* src) {
+static void BattleCopyMatrix(MATRIX* dst, MATRIX* src) {
     dst->m[0][0] = src->m[0][0];
     dst->m[1][0] = src->m[1][0];
     dst->m[2][0] = src->m[2][0];

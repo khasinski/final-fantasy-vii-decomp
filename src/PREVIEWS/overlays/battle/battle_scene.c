@@ -1768,7 +1768,7 @@ s16 BattleFindTargetIndex(s32 actor) {
 }
 
 static void BattleSpawnTargetImpact(s32 actor) {
-    s32 slot = BattleEffectRegister(BattleFixedPointRampSpawnChildEffectsWithFade);
+    s32 slot = BattleEffectRegister(BattleImpactTick);
 
     g_BattleEffectSlots[slot].impact.framesLeft = 0;
     g_BattleEffectSlots[slot].impact.target = actor;
@@ -1776,7 +1776,7 @@ static void BattleSpawnTargetImpact(s32 actor) {
 }
 
 static void BattleSpawnIndexedImpact(s32 actor, s32 target) {
-    s32 slot = BattleEffectRegister(BattleFixedPointRampSpawnChildEffectsWithFade);
+    s32 slot = BattleEffectRegister(BattleImpactTick);
 
     g_BattleEffectSlots[slot].impact.framesLeft = 0;
     g_BattleEffectSlots[slot].impact.target = actor;
