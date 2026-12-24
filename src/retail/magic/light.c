@@ -6,7 +6,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR origin; // turned to face the target. In a flash: its rotation
+    SVECTOR rotation; // of a flash. The controller never sets it, so its flash faces the middle of the battlefield
     s16 pad[3];
     s16 target;
     s16 pad2[2];
@@ -17,8 +17,8 @@ extern s16 g_MagicSavedModelFlags[NUM_BATTLE_ACTOR];
 extern u_long g_MagicFlashTexture[];
 
 #define DARKEN_FRAME 2
-#define FADE_FRAME 4
-#define LIGHTEN_FRAME 20
+#define FADE_IN_FRAME 4
+#define FADE_OUT_FRAME 20
 #define HIT_FRAME 30
 #define LIGHT_FRAMES 40
 
@@ -30,7 +30,8 @@ extern u_long g_MagicFlashTexture[];
 void LIGHT_FADE_IN(s32 frames);
 void LIGHT_FADE_OUT(s32 frames);
 
-// Black out the stage around a flash, then hit the target.
+// A flash at the caster on a stage that is black for two frames. Then light covers the screen, and as it goes out, the
+// target is hit.
 void MagicUpdateLight(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* child;
@@ -42,11 +43,11 @@ void MagicUpdateLight(void) {
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
-            child->origin.vx = 0;
-            child->origin.vy = ratan2(effect->origin.vx - effect->pos.vx, effect->origin.vz - effect->pos.vz);
+            child->rotation.vx = 0;
+            child->rotation.vy = ratan2(effect->rotation.vx - effect->pos.vx, effect->rotation.vz - effect->pos.vz);
             offset.vx = offset.vy = 0;
             offset.vz = 100;
-            RotMatrixYXZ(&child->origin, &facing);
+            RotMatrixYXZ(&child->rotation, &facing);
             facing.t[0] = facing.t[1] = facing.t[2] = 0;
             SetRotMatrix(&facing);
             SetTransMatrix(&facing);
@@ -63,14 +64,14 @@ void MagicUpdateLight(void) {
                 g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
             }
         }
-        if (effect->frame == FADE_FRAME) {
+        if (effect->frame == FADE_IN_FRAME) {
             g_BattleStageFade = 0;
             LIGHT_FADE_IN(15);
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 g_BattleModels[i].specialFlags = g_MagicSavedModelFlags[i];
             }
         }
-        if (effect->frame == LIGHTEN_FRAME) {
+        if (effect->frame == FADE_OUT_FRAME) {
             LIGHT_FADE_OUT(15);
         }
         if (effect->frame == HIT_FRAME) {
@@ -92,6 +93,7 @@ void MagicUpdateLight(void) {
     }
 }
 
+// Starts the attack on one target.
 void MagicAttachLight(s32 target, s32 caster) {
     MagicLightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLight)];
 
