@@ -102,10 +102,10 @@ void MagicFindGround(GroundWork* work, SVECTOR* pos) {
                             best = height;
                             work->corner = work->vertices[0];
                             work->found++;
-                            g_BattleSennkokuCandidateMask++;
+                            g_BattleTrianglesDrawn++;
                         }
                     }
-                    g_BattleSennkokuTargetMask++;
+                    g_BattleTrianglesTested++;
                     if (node->next == GRID_END) {
                         break;
                     }

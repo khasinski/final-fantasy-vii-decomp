@@ -49,8 +49,8 @@ void MagicTifaCarryTarget(void) {
             }
         }
         // Left from debugging: the masks of the battle are overwritten with coordinates.
-        g_BattleSennkokuTargetMask = g_MagicTargetHome.vy;
-        g_BattleSennkokuCandidateMask = g_MagicTargetFeet.vy;
+        g_BattleTrianglesTested = g_MagicTargetHome.vy;
+        g_BattleTrianglesDrawn = g_MagicTargetFeet.vy;
         if (effect->frame >= 8) {
             if (effect->frame < 19) {
                 g_BattleModels[effect->target].rootTrans = g_MagicTifaChargePos;

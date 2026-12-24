@@ -25,8 +25,6 @@ typedef struct {
 } MagicPillarWork;
 
 extern MagicPillarEffect g_BattleEffectSlots[];
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
 
 #define FADE_COLORS(level)                                                                                             \
     SetFarColor(0, 0, 0);                                                                                              \
@@ -139,8 +137,8 @@ void MagicDrawPillar(void) {
         *(s32*)&back->r1 = *(s32*)&work->shaded[1];
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
         addPrim(&g_cDb->ot[work->otz >> 2], back);
-        g_BattleSennkokuTargetMask += 2;
-        g_BattleSennkokuCandidateMask += 2;
+        g_BattleTrianglesTested += 2;
+        g_BattleTrianglesDrawn += 2;
         prim += 2;
     }
     g_MagicPrimBuffer = prim;

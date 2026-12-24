@@ -126,8 +126,6 @@ extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
 extern s32* g_MagicFlipSlot;
 extern s32 g_MagicFlashModel[];
 extern u8 g_BattleMenuLocked;
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 extern s32 g_MagicNextTrail;
