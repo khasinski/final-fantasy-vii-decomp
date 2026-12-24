@@ -33,7 +33,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
 void SnowDrawFinishMenu(s16 choice);
 #endif
-void SnowDrawCoursePicture(s32 rank);
+void SnowDrawRankPicture(s32 rank);
 void SnowDrawFadeToBlack(s32 level, u_long* ot);
 void SnowRunFrameReplay(void);
 void SnowStartFadeOut(void);
@@ -49,7 +49,7 @@ void SnowMainMenu(void);
 
 void SnowMainFinish(void) {
     if (g_SnowFinish.newRecord != 0) {
-        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
+        SnowDrawCourseRecordBanner(g_SnowFinish.bannerFrame++);
     }
 
     g_SnowPressedButtons = 0;
@@ -136,7 +136,7 @@ void SnowMainMenu(void) {
         g_SnowFinish.choice = 1;
     }
     SnowDrawFinishMenu(g_SnowFinish.choice);
-    SnowDrawCoursePicture(g_SnowFinish.rank);
+    SnowDrawRankPicture(g_SnowFinish.rank);
     if (g_SnowTimeTrial) {
         SnowDrawRecords(g_SnowCourseChoice - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     } else {

@@ -2,12 +2,12 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
-extern SnowPropInit g_SnowSparkleInit;
+extern SnowPropInit g_SnowBannerInit;
 
-void SnowDrawBonusRing(s32 frame);
-void SnowDrawBonusStars(s32 frame);
-void SnowBonusRing(SnowProp* prop);
-void SnowBonusStars(SnowProp* prop);
+void SnowDrawTimeAttackBanner(s32 frame);
+void SnowDrawSpeedUpBanner(s32 frame);
+void SnowTimeAttackBanner(SnowProp* prop);
+void SnowSpeedUpBanner(SnowProp* prop);
 void SnowLeftSignFall(SnowProp* prop);
 void SnowRightSignFall(SnowProp* prop);
 void SnowLeftSign(SnowProp* prop);
@@ -23,25 +23,25 @@ SnowPropInit g_SnowPillarInit = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3,
 SnowPropInit g_SnowRockInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0x200, 0x1E0,
                                         SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 
-void SnowSpawnBonusRing(s16 section) {
-    g_SnowSparkleInit.update = SnowBonusRing;
-    SnowSpawnPropAs(section, &g_SnowSparkleInit, SNOW_PROP_KEPT);
+void SnowSpawnTimeAttackBanner(s16 section) {
+    g_SnowBannerInit.update = SnowTimeAttackBanner;
+    SnowSpawnPropAs(section, &g_SnowBannerInit, SNOW_PROP_KEPT);
 }
 
-void SnowBonusRing(SnowProp* prop) {
-    SnowDrawBonusRing(prop->timer);
+void SnowTimeAttackBanner(SnowProp* prop) {
+    SnowDrawTimeAttackBanner(prop->timer);
     if (prop->timer++ > SNOW_FADE_DELAY) {
         prop->active = 0;
     }
 }
 
-void SnowSpawnBonusStars(s16 section) {
-    g_SnowSparkleInit.update = SnowBonusStars;
-    SnowSpawnPropAs(section, &g_SnowSparkleInit, SNOW_PROP_KEPT);
+void SnowSpawnSpeedUpBanner(s16 section) {
+    g_SnowBannerInit.update = SnowSpeedUpBanner;
+    SnowSpawnPropAs(section, &g_SnowBannerInit, SNOW_PROP_KEPT);
 }
 
-void SnowBonusStars(SnowProp* prop) {
-    SnowDrawBonusStars(prop->timer);
+void SnowSpeedUpBanner(SnowProp* prop) {
+    SnowDrawSpeedUpBanner(prop->timer);
     if (prop->timer++ > SNOW_FADE_DELAY) {
         prop->active = 0;
     }

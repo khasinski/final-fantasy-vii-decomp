@@ -393,7 +393,7 @@ void SnowMainGoal(void) {
         break;
     }
     if (g_SnowFinish.newRecord) {
-        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
+        SnowDrawCourseRecordBanner(g_SnowFinish.bannerFrame++);
     }
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
