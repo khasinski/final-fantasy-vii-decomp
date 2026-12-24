@@ -696,7 +696,8 @@ static void JetLoadAssets(void) {
         ;
 }
 
-// Upload the nine loaded TIMs and build the sprite tpage/clut tables. The game never draws sprites 2, 3, 4 and 6.
+// Upload the nine loaded TIMs and build the sprite tpage/clut tables. The game never draws sprites 2, 3, 4 and 6; 6 is
+// the texture of the track, whose numbers JetDrawTrackQuad has itself.
 static void JetSpriteTablesInit(void) {
     TIM_IMAGE timimg;
     u_long** tims;
