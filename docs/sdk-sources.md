@@ -23,3 +23,8 @@ rewritten as C.
 |---|---|---|
 | `src/retail/main/sprintf.c` | `libc2` / `SPRINTF.OBJ` | Reuses `src/PREVIEWS/main/psxsdk/libc2/sprintf.c` (existing in repository) |
 | `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Adapted from `rage-racer-decomp` (`src/main/PAL/lib/libc/memmove.c`) |
+| `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
+| `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |
+| `src/retail/main/psxsdk/libgte/ratan.c` | `libgte` / `RATAN.OBJ` | `psyz` (`decomp/src/libgte/ratan.c`) |
+| `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | `parasite-eve-decomp` (`src/main/psyq/libgte/fog_02.c`) |
+| `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (`csqrt`) | `ridge-racer-type-4-decomp` (`src/main/PAL/psyq/libgte/gtecord.c`) |

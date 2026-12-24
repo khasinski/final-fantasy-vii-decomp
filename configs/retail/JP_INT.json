@@ -13752,6 +13752,44 @@
       "addresses": {
         ".text": "0x8004348c"
       }
+    },
+    "src/retail/main/psxsdk/libgte/geo_00.c": {
+      "size": 204,
+      "addresses": {
+        ".text": "0x800398ac",
+        "rsin_tbl": "0x8004aca4",
+        "sin_1": "0x800398e8"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/geo_01.c": {
+      "size": 160,
+      "addresses": {
+        ".text": "0x80039978",
+        "rsin_tbl": "0x8004aca4"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/ratan.c": {
+      "size": 384,
+      "addresses": {
+        ".text": "0x8003ca54",
+        "ratan_tbl": "0x8004fae8"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/fog_02.c": {
+      "size": 268,
+      "addresses": {
+        ".text": "0x80039a18",
+        "SetDQA": "0x8003b46c",
+        "SetDQB": "0x8003b478"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/cor_05.c": {
+      "size": 156,
+      "addresses": {
+        ".text": "0x80039c78",
+        "Lzc": "0x8003b8f8",
+        "csqrt_1": "0x80039b24"
+      }
     }
   },
   "effects": {
