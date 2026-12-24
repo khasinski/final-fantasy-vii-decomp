@@ -84,7 +84,7 @@ void MagicDrawWave(void) {
                 dust->type = PUFF_DUST;
             }
         }
-        g_BattleCameraTarget.vy += (s16)(effect->frame % 2) * 16 - 8;
+        g_BattleCameraTarget.vy += effect->frame % 2 * 16 - 8;
         if (effect->frame >= WAVE_FRAMES - 7) {
             g_MagicWaveLevel--;
         }
