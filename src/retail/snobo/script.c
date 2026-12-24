@@ -22,22 +22,22 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
-    // the block there, and the flag leaves instructions that the original does not have.
-    goto search;
-trigger:
-    g_SnowScriptIndex = g_SnowTriggerTarget[i];
-    g_SnowTriggerPending[i] = 0;
-    g_SnowTriggerEnabled[i] = 0;
-    g_SnowPoseFramesLeft = 0;
-    goto interpret;
-search:
-    for (i = 0; i < LEN(g_SnowTriggerEnabled); i++) {
-        if (g_SnowTriggerEnabled[i] && g_SnowTriggerPending[i]) {
-            goto trigger;
+    // Stands for code that never runs, probably switched off for debugging. What it did is unknown, but it had a loop:
+    // GCC drops a dead loop only after it has moved the block of the trigger out of the scan, behind the jump over the
+    // dead code. The original has the block there; without a dead loop it stays inside the scan.
+    if (0) {
+        while (1) {
         }
     }
-interpret:
+    for (i = 0; i < LEN(g_SnowTriggerEnabled); i++) {
+        if (g_SnowTriggerEnabled[i] && g_SnowTriggerPending[i]) {
+            g_SnowScriptIndex = g_SnowTriggerTarget[i];
+            g_SnowTriggerPending[i] = 0;
+            g_SnowTriggerEnabled[i] = 0;
+            g_SnowPoseFramesLeft = 0;
+            break;
+        }
+    }
     if (!g_SnowPoseFramesLeft) {
         while (1) {
 #ifdef SNOW_VARIABLE_POSE
