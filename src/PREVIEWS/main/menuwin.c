@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
 
+// Note: also compiled by retail wrappers (includes src/retail/main/dialog.inc).
 #include "main/main_private.h"
 #include "main/sysmenu.h"
 
@@ -668,6 +669,7 @@ s32 len;
 }
 
 // Draws the open field windows: text first, then the frame behind it, each in its own draw environment.
+// Declared s32 (not void) to match original codegen.
 s32 SystemMenuDrawDialog(windows, count, ot, buffer)
 WindowData* windows;
 s16 count;

@@ -104,10 +104,10 @@ void AkaoInitData(void) {
     g_AkaoConfig->reverbDepthSlideSteps = 0;
     g_AkaoConfig->reverbDepth = 0;
     g_AkaoConfig->reverbMode = 0;
-    g_AkaoConfig->timerLower = 0;
-    g_AkaoConfig->timerUpperCur = 0;
-    g_AkaoConfig->timerUpper = 0;
-    g_AkaoConfig->timerTopCur = 0;
+    g_AkaoConfig->ticksPerBeat = 0;
+    g_AkaoConfig->beatCur = 0;
+    g_AkaoConfig->beatsPerMeasure = 0;
+    g_AkaoConfig->measureNumber = 0;
 
     g_SpuCommonAttr->mask = SPU_COMMON_MVOLL | SPU_COMMON_MVOLR | SPU_COMMON_MVOLMODEL | SPU_COMMON_MVOLMODER |
                             SPU_COMMON_CDVOLL | SPU_COMMON_CDVOLR | SPU_COMMON_CDREV | SPU_COMMON_CDMIX |

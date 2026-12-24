@@ -1,6 +1,7 @@
 //! PSYQ=3.3 G=0 COMM=true
 
 #include "main/main_private.h"
+#include "main/cd.h"
 #include "unzip.h"
 #include <kernel.h>
 #include <libapi.h>
@@ -76,7 +77,7 @@ static void LoadInstr2(void) {
     SystemLoadFileBySector(yama_sound_instr2_dat.loc, yama_sound_instr2_dat.len, (u_long*)0x800E0000, NULL);
 
     while (1) {
-        if (SystemCdromReadChain() == 0) {
+        if (SystemCdromReadChain() == CDOP_IDLE) {
             break;
         }
     }
@@ -84,7 +85,7 @@ static void LoadInstr2(void) {
     SystemLoadFileBySector(yama_sound_instr2_all.loc, yama_sound_instr2_all.len, MODULE_ADDR, NULL);
 
     while (1) {
-        if (SystemCdromReadChain() == 0) {
+        if (SystemCdromReadChain() == CDOP_IDLE) {
             break;
         }
     }
@@ -121,6 +122,7 @@ void HandleWorld(void) {
     if (g_FieldCurrentMap != g_FieldPreloadedMapId || g_FieldCurrentMap == 0) {
         g_RenderBufferIndex = WORLD_Main(&g_WorldMapExitAction, &g_WorldFieldId, &g_WorldBattleParams, 0);
     } else {
+        // Pass the preloaded world module address when the map was already streamed to 0x801B0000.
         g_RenderBufferIndex = WORLD_Main(&g_WorldMapExitAction, &g_WorldFieldId, &g_WorldBattleParams, 0x801B0000);
         g_FieldPreloadedMapId = 0;
         g_IsFieldLoading = 0;
@@ -217,18 +219,18 @@ static void SysInitDispenvDrawenv(void) {
 }
 
 static void HandleField(void) {
-    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         if (g_PrevGameState != GAMESTATE_BATTLE) {
             SystemLoadFileBySector(yama_field_field.loc, yama_field_field.len, MODULE_PACKED_ADDR, NULL);
             while (1) {
-                if (SystemCdromReadChain() == 0) {
+                if (SystemCdromReadChain() == CDOP_IDLE) {
                     break;
                 }
             }
             SysGzipBinDecompress((GzHeader*)MODULE_PACKED_ADDR, (u8*)MODULE_ADDR);
         } else {
             while (1) {
-                if (SystemCdromReadChain() == 0) {
+                if (SystemCdromReadChain() == CDOP_IDLE) {
                     break;
                 }
             }
@@ -258,7 +260,7 @@ static void AkaoInit(void) {
     AkaoLoadEffect((u32*)0x801B0000);
 }
 
-static void InitWorldFromSavemap(void) {
+static void SavePositionToSavemap(void) {
     s32 modelId;
     s32 state;
 
@@ -433,13 +435,13 @@ void main(void) {
                         g_PrevGameState = GAMESTATE_BATTLE;
                         g_GameState = GAMESTATE_FIELD;
                     } else {
-                        if (g_WorldBattleParams & 0x80000000) { // Pre-emptive battle
+                        if (g_WorldBattleParams & WORLD_BATTLE_PREEMPTIVE) { // Pre-emptive battle
                             g_BattleModeFlags = 4;
                         } else {
                             g_BattleModeFlags = 0;
                         }
-#ifdef WORLD_BATTLE_TIMER
-                        if (g_WorldBattleParams & WORLD_BATTLE_TIMER) {
+#ifdef WORLD_BATTLE_HAS_TIMER
+                        if (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG) {
                             g_BattleModeFlags |= 2;
                         }
 #endif
@@ -453,15 +455,15 @@ void main(void) {
                             if (!Savemap.memory_bank_1[26]) {
                                 Savemap.memory_bank_1[27] += 1;
                             }
-#ifdef WORLD_BATTLE_TIMER
+#ifdef WORLD_BATTLE_HAS_TIMER
                         } else if (g_BattleParams.mode & 1 ||
-                                   (!Savemap.countdown_timer_seconds && (g_WorldBattleParams & WORLD_BATTLE_TIMER))) {
+                                   (!Savemap.countdown_timer_seconds && (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG))) {
 #else
                         } else if (g_BattleParams.mode & 1) {
 #endif
                             g_BattleParams.mode = 0;
                             g_FieldState.eventCmd = EVTCMD_GAME_OVER;
-                        } else if (g_WorldBattleParams & 0x40000000) { // Yuffie battle
+                        } else if (g_WorldBattleParams & WORLD_BATTLE_YUFFIE) { // Yuffie battle
                             while (g_VSyncRenderMode != VSYNC_RENDER_NONE) {
                             }
                             g_PrevGameState = GAMESTATE_FIELD;
@@ -474,7 +476,7 @@ void main(void) {
                     break;
 #ifdef RETAIL_GAME
                 case GAMESTATE_WORLD:
-                    InitWorldFromSavemap();
+                    SavePositionToSavemap();
                     HandleWorld();
                     switch (g_WorldMapExitAction) {
                     case 0:
@@ -502,7 +504,7 @@ void main(void) {
                     }
                     while (DrawSync(1)) {
                     }
-                    InitWorldFromSavemap();
+                    SavePositionToSavemap();
                     if (g_PartyUpdatedByFieldScript == 1) {
                         SysMenuLoadParty();
                         SysMenuLoadPartyLimits();
@@ -543,8 +545,8 @@ void main(void) {
                     g_PrevGameState = GAMESTATE_MENU;
                     g_GameState = GAMESTATE_FIELD;
                     break;
-                case GAMESTATE_MENU_COMMANND:
-                    InitWorldFromSavemap();
+                case GAMESTATE_MENU_COMMAND:
+                    SavePositionToSavemap();
                     switch (g_FieldState.eventCmd) {
                     case EVTCMD_YUFFIE_STEALS_MATERIA:
                         HandleStealAllMateria();
@@ -572,7 +574,7 @@ void main(void) {
                         FIELD_Init();
                     }
                     g_FieldState.movieCommandState = MOVCMD_DONE;
-                    g_PrevGameState = GAMESTATE_MENU_COMMANND;
+                    g_PrevGameState = GAMESTATE_MENU_COMMAND;
                     g_GameState = GAMESTATE_FIELD;
                     break;
                 case GAMESTATE_CHANGE_DISK:
@@ -650,7 +652,7 @@ void main(void) {
                     g_GameState = GAMESTATE_FIELD;
                     g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
                     break;
-                case GAMESTATE_SUBMARIME:
+                case GAMESTATE_SUBMARINE:
                     SystemLoadFileBySector(yama_mini_submar.loc, yama_mini_submar.len, MODULE_PACKED_ADDR, NULL);
                     while (SystemCdromReadChain()) {
                     }
@@ -658,7 +660,7 @@ void main(void) {
                     minigameResult = MINI_Submar(Savemap.memory_bank_4[93]);
                     Savemap.memory_bank_4[94] = minigameResult;
                     Savemap.memory_bank_4[95] = minigameResult >> 8;
-                    g_PrevGameState = GAMESTATE_SUBMARIME;
+                    g_PrevGameState = GAMESTATE_SUBMARINE;
                     g_GameState = GAMESTATE_FIELD;
                     g_FieldState.eventCmd = EVTCMD_FIELD_MAP_CHANGE;
                     break;

@@ -191,12 +191,12 @@ void WmDrawZolomSegments(void) {
             origin = camera.vx - MAP_X;
             distance = point->x - origin;
             if (distance >= -DRAW_DISTANCE && distance <= DRAW_DISTANCE) {
-                prim->pad1 = distance;
+                GROUND_X(prim) = distance;
                 origin = camera.vz - MAP_Z;
                 distance = point->z - origin;
                 if (distance >= -DRAW_DISTANCE && distance <= DRAW_DISTANCE) {
-                    prim->pad2 = distance;
-                    WmDrawGroundQuad(300, 300, point->height - WmGetHorizonCurveDrop(prim->pad1, prim->pad2) * 4,
+                    GROUND_Z(prim) = distance;
+                    WmDrawGroundQuad(300, 300, point->height - WmGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
                                      point->angle + HALF_TURN, prim, 0);
                 }
             }

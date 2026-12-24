@@ -44,18 +44,18 @@ void BGINMENU_Main(void) {
     if (g_BginMenuState == 0) {
         SysMenuDrawCursor(0, g_BginWindows[1].y + g_BginMenuTables[0].row * 64 + 32);
     }
-    SysMenuDrawString(16, 11, g_BginUnderConstruction, 7);
+    SysMenuDrawString(16, 11, g_BginUnderConstruction, TEXT_WHITE);
     for (i = 0; i < LEN(g_BginWindows); i++) {
         SysMenuDrawWindow(&g_BginWindows[i]);
     }
     SysMenuHandleButtons(&g_BginMenuTables[g_BginMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(5, 0);
+        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
         SysMenuLoadMenuFileById(0);
     }
 }
 
-void BGINMENU_Noop(void) {}
+void BGINMENU_Exit(void) {}
 
 static s32 CountEquippedMateria(s32 partyIndex) {
     s32 i;

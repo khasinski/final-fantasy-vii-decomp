@@ -449,7 +449,7 @@ typedef enum {
     SFX_1BC = 0x1BC,
     SFX_1BD = 0x1BD,
     SFX_1BE = 0x1BE,
-    SFX_1BF = 0x1BF,
+    SFX_MENU_EQUIP = 0x1BF,
     SFX_1C0 = 0x1C0,
     SFX_1C1 = 0x1C1,
     SFX_1C2 = 0x1C2,
