@@ -1,19 +1,9 @@
 #include <game.h>
 #include "unzip.h"
 
-// Where the packed files and the modules go
-#define PACK_ADDR ((u8*)0x80160000)
-#define IMAGE_ADDR ((u8*)0x80180000)
+#define PACK_ADDR ((u8*)0x80160000)  // packed files of the BATTLE directory
+#define IMAGE_ADDR ((u8*)0x80180000) // unpacked images of WINDOW.BIN and TITLE.BIN
 #define MODULE_ADDR ((u8*)0x800A0000)
-
-// font widths, from WINDOW.BIN
-
-typedef struct {
-    u16 keys;
-    u16 prev;
-    u16 pressed;
-    u16 repeat;
-} BattlePad;
 
 extern u16 g_Pad0KeysPrev;
 extern volatile u16 g_Pad1Keys;
@@ -21,7 +11,8 @@ extern u16 g_Pad1KeysPrev;
 extern u16 g_Pad1KeysPressed;
 extern u16 g_Pad1KeysRepeat;
 extern BattlePad g_Pad0BattleKeys;
-extern BattlePad g_Pad1BattleKeys;
+
+void ClearFieldMemory(void);
 
 // Entry points of the modules loaded over each other
 void FIELD_Main(void);
@@ -33,6 +24,7 @@ void FieldVSyncDraw(void);
 void BattleVSyncDraw(void);
 
 // swirl.c
+void SysBattleSwirlInit(void);
 void SysBattleSwirlRender(void);
 
 // yamada.c
@@ -67,14 +59,14 @@ u16 SysGzipGetSize(void);
 
 // debugtext.c
 void DebugSetTextPos(s16 x, s16 y);
-void DebugDrawString(void);
+void DebugDrawString(); // BROM passes a text and a 0
 
 // menu.c
 void SysMenuRunBattleResult(void);
 void SysMenuDrawBattleResult(void);
 void SysMenuInitBattleResult(void);
 
-// The texts of KERNEL.BIN
+// The battle messages of KERNEL.BIN
 typedef struct {
     u16 offsets[128];
     u8 text[1];

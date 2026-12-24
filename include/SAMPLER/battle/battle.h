@@ -234,6 +234,8 @@ typedef struct {
 
 #define OFFSET_OF(type, field) ((s32)&((type*)0)->field)
 
+#define BATTLE_TEXT_STOPPED 42 // battle message that starts with the name of a unit
+
 // A kernel table is read as bytes: the value at an offset into record i, and field of record i
 #define KERNEL_AT(type, table, i, offset)                                                                              \
     (*(type*)&((u8*)(g_KernelData.table))[(i) * sizeof(g_KernelData.table[0]) + (offset)])

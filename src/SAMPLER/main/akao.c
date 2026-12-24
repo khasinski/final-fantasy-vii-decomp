@@ -180,8 +180,9 @@ void (*g_AkaoOpcodeHandler[96])() = {
     AkaoOp_BE_PanLfoOff, AkaoOp_BF_ReleaseMode, AkaoOp_C0_TransposeAbsolute, AkaoOp_C1_TransposeRelative,
     AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
     AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
-    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed, AkaoOp_D0_FullLengthOn,
-    AkaoOp_D1_FullLengthOff, AkaoOp_D2_FrequencyModulationSwitch, AkaoOp_D3_FrequencyModulationToggleDelayed,
+    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed,
+    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_FrequencyModulationSwitch,
+    AkaoOp_D3_FrequencyModulationToggleDelayed,
     AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
     AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
     AkaoOp_DA_NextNoteLengthRelative, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
@@ -192,16 +193,16 @@ void (*g_AkaoOpcodeHandler[96])() = {
     AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
     AkaoOp_FD_TimeSignature, AkaoOp_FE_MeasureNumber, AkaoOp_Null,
 };
-u16 g_AkaoSlideTick = 0;
-u16 g_AkaoPrevTick = 0;
+u16 g_AkaoSlideTick = 0; // the CD and music volumes slide on every fourth tick
+u16 g_AkaoPrevTick = 0;  // unused
 u16 g_AkaoLastHcount = 0;
-u16 g_AkaoHcountRest = 0;
-u8 g_AkaoSlideWork[4] = {0, 0, 0, 0};
+u16 g_AkaoHcountRest = 0;             // unused
+u8 g_AkaoSlideWork[4] = {0, 0, 0, 0}; // unused
 
 inline void AkaoUpdateCdVolume(void) {
     g_SpuCommonAttr->mask = SPU_COMMON_CDVOLL | SPU_COMMON_CDVOLR | SPU_COMMON_CDREV;
     g_SpuCommonAttr->cd.volume.left = g_SpuCommonAttr->cd.volume.right = FIXED_HI(g_AkaoConfig->cdVol);
-    g_SpuCommonAttr->cd.reverb = 0;
+    g_SpuCommonAttr->cd.reverb = SPU_OFF;
     SpuSetCommonAttr(g_SpuCommonAttr);
 }
 
@@ -356,7 +357,7 @@ void AkaoUpdatePitchAndVol(void) {
         if (g_AkaoConfig->volMulMusicSlideSteps) {
             g_AkaoConfig->volMulMusicSlideSteps--;
             value = g_AkaoConfig->volMulMusic + g_AkaoConfig->volMulMusicSlideStep;
-            if ((value & 0x7F0000) != (g_AkaoConfig->volMulMusic & 0x7F0000)) {
+            if ((value & (AKAO_VOL_MAX << 16)) != (g_AkaoConfig->volMulMusic & (AKAO_VOL_MAX << 16))) {
                 AkaoMusicVolReset();
             }
             g_AkaoConfig->volMulMusic = value;
@@ -425,7 +426,7 @@ void AkaoUpdatePitchAndVol(void) {
                         break;
                     default:
                         channel->voiceAttr.volume.left = channel->voiceAttr.volume.right =
-                            (u32)(volume * g_AkaoVolumeTable[AKAO_PAN_CENTER]) >> 15;
+                            (volume * g_AkaoVolumeTable[AKAO_PAN_CENTER]) >> 15;
                         break;
                     }
                 }
@@ -509,7 +510,7 @@ void AkaoUpdatePitchAndVol(void) {
                         break;
                     default:
                         channel->voiceAttr.volume.left = channel->voiceAttr.volume.right =
-                            (u32)(volume * g_AkaoVolumeTable[AKAO_PAN_CENTER]) >> 15;
+                            (volume * g_AkaoVolumeTable[AKAO_PAN_CENTER]) >> 15;
                         break;
                     }
                 }
@@ -688,7 +689,8 @@ void AkaoMain(void) {
     g_AkaoConfig->updateTime = VSync(1) - hcount;
 }
 
-// One sequencer tick: advances the music channels and the sound effect channels, then flushes queued commands and keys.
+// One sequencer tick: sends the keys on of the previous tick, advances the music and the sound effect channels, runs
+// the queued commands, then sends the keys off and works out the new pitches and volumes.
 void AkaoMainUpdate(void) {
     AkaoChannel* channel;
     u32 active;
@@ -816,15 +818,15 @@ void AkaoExecuteSequence(AkaoChannel* channel) {
     channel->lengthStored = channel->length & 0xFF;
 
     if (key >= AKAO_OP_REST) {
-        channel->sfxMask &= (u16)~AKAO_SFX_LEGATO_PREV;
+        channel->sfxMask &= ~AKAO_SFX_LEGATO_PREV;
         return;
     }
     if (key < AKAO_OP_TIE) {
         key /= 11;
         if (channel->updateFlags & AKAO_UPDATE_DRUM_MODE) {
             channel->keyOn = 1;
-            drum = (AkaoDrumKey*)channel->drumOffset;
-            drum += (u8)(key % 12);
+            drum = channel->drumKeys;
+            drum += key % 12;
             if (drum->instrument != channel->currentInstrument) {
                 channel->currentInstrument = drum->instrument;
                 channel->voiceAttr.addr = g_AkaoInstrument[drum->instrument].addr;
@@ -838,8 +840,8 @@ void AkaoExecuteSequence(AkaoChannel* channel) {
                 channel->voiceAttr.r_mode = g_AkaoInstrument[drum->instrument].rMode;
                 channel->voiceAttr.mask |= AKAO_UPDATE_SPU_BASE;
             }
-            value = g_AkaoInstrument[drum->instrument].pitch[(u8)(drum->key % 12)];
-            octave = (u8)(drum->key / 12);
+            value = g_AkaoInstrument[drum->instrument].pitch[drum->key % 12];
+            octave = drum->key / 12;
             if (octave >= 7) {
                 value <<= octave - 6;
             } else if (octave < 6) {
@@ -901,11 +903,11 @@ void AkaoExecuteSequence(AkaoChannel* channel) {
         channel->pitchSlide = 0;
     }
 
-    channel->sfxMask = (channel->sfxMask & (u16)~AKAO_SFX_LEGATO_PREV) | ((channel->sfxMask & AKAO_SFX_LEGATO) << 1);
+    channel->sfxMask = (channel->sfxMask & ~AKAO_SFX_LEGATO_PREV) | ((channel->sfxMask & AKAO_SFX_LEGATO) << 1);
     if (channel->keyAdd) {
         channel->key += channel->keyAdd;
         key = channel->key + channel->transpose;
-        value = g_AkaoInstrument[channel->currentInstrument].pitch[(u8)(key % 12)] << 16;
+        value = g_AkaoInstrument[channel->currentInstrument].pitch[key % 12] << 16;
         key /= 12;
         if (key >= 7) {
             value <<= key - 6;
@@ -930,7 +932,7 @@ u8 AkaoGetNextNote(AkaoChannel* channel) {
     while (1) {
         if (*sequence < AKAO_OP_FIRST_UNUSED) {
             if (*sequence >= AKAO_OP_REST) {
-                channel->sfxMask &= (u16)~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
+                channel->sfxMask &= ~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
             }
             return *sequence;
         }
@@ -969,10 +971,10 @@ u8 AkaoGetNextNote(AkaoChannel* channel) {
         case AKAO_OP_LOOP_POINT:
         case AKAO_OP_LEGATO_ON:
         case AKAO_OP_FULL_LENGTH_ON:
-        case AKAO_OP_SIDE_CHAIN_PLAYBACK_ON:
-        case AKAO_OP_SIDE_CHAIN_PLAYBACK_OFF:
-        case AKAO_OP_SIDE_CHAIN_PITCH_VOL_ON:
-        case AKAO_OP_SIDE_CHAIN_PITCH_VOL_OFF:
+        case AKAO_OP_SIDE_CHAIN_PITCH_ON:
+        case AKAO_OP_SIDE_CHAIN_PITCH_OFF:
+        case AKAO_OP_SIDE_CHAIN_VOL_ON:
+        case AKAO_OP_SIDE_CHAIN_VOL_OFF:
         case AKAO_OP_DRUM_MODE_OFF:
         case AKAO_OP_MUTE_MUSIC:
             sequence++;
@@ -981,11 +983,11 @@ u8 AkaoGetNextNote(AkaoChannel* channel) {
         case AKAO_OP_LEGATO_OFF:
         case AKAO_OP_FULL_LENGTH_OFF:
             sequence++;
-            channel->sfxMask &= (u16)~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
+            channel->sfxMask &= ~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
             break;
         case AKAO_OP_JUMP_OR_FINISH:
             if (g_AkaoConfig->finishAtJump) {
-                channel->sfxMask &= (u16)~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
+                channel->sfxMask &= ~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
                 return AKAO_OP_FINISH_CHANNEL;
             }
             // fallthrough
@@ -1026,10 +1028,10 @@ u8 AkaoGetNextNote(AkaoChannel* channel) {
         case AKAO_OP_RELEASE_MODE:
         case AKAO_OP_TRANSPOSE_ABSOLUTE:
         case AKAO_OP_TRANSPOSE_RELATIVE:
-        case AKAO_OP_NOISE_ON_DELAYED:
         case AKAO_OP_NOISE_SWITCH:
-        case AKAO_OP_PITCH_LFO_ON_DELAYED:
+        case AKAO_OP_NOISE_TOGGLE_DELAYED:
         case AKAO_OP_PITCH_LFO_SWITCH:
+        case AKAO_OP_PITCH_LFO_TOGGLE_DELAYED:
         case AKAO_OP_FINE_TUNING_ABSOLUTE:
         case AKAO_OP_FINE_TUNING_RELATIVE:
         case AKAO_OP_NEXT_NOTE_LENGTH_RELATIVE:
@@ -1062,7 +1064,7 @@ u8 AkaoGetNextNote(AkaoChannel* channel) {
             break;
         case AKAO_OP_FINISH_CHANNEL:
         default:
-            channel->sfxMask &= (u16)~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
+            channel->sfxMask &= ~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
             return AKAO_OP_FINISH_CHANNEL;
         }
     }
@@ -1534,7 +1536,7 @@ void AkaoOp_A2_NextNoteLength(AkaoChannel* track) {
     u16 length;
 
     length = AkaoReadSequenceByte(track);
-    track->length = length | (length << 8);
+    track->length = AKAO_LENGTH(length, length);
 }
 
 void AkaoOp_DA_NextNoteLengthRelative(AkaoChannel* track) {
@@ -1546,7 +1548,7 @@ void AkaoOp_DA_NextNoteLengthRelative(AkaoChannel* track) {
     } else if (length > 255) {
         length = 255;
     }
-    track->length = length | (length << 8);
+    track->length = AKAO_LENGTH(length, length);
 }
 
 void AkaoOp_F2_DrumModeOn(AkaoChannel* track) {
@@ -1554,7 +1556,7 @@ void AkaoOp_F2_DrumModeOn(AkaoChannel* track) {
 
     offset = AkaoReadSequenceByte(track);
     offset |= AkaoReadSequenceByte(track) << 8;
-    track->drumOffset = track->akaoSequencePointer + (s16)offset;
+    track->drumKeys = (AkaoDrumKey*)(track->akaoSequencePointer + (s16)offset);
     track->updateFlags |= AKAO_UPDATE_DRUM_MODE;
 }
 

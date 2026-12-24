@@ -39,13 +39,22 @@ typedef union {
     FieldCamera camera;
 } MovieCameraData;
 
+// Index in g_MovieInfo, by the file
+typedef enum {
+    MOVIE_OPENING,
+    MOVIE_MD1_ANIM,
+    MOVIE_FFT_DEMO,
+    MOVIE_BUSIDO,
+    MOVIE_SAGADEMO,
+    MOVIE_DEMO_END,
+    NUM_MOVIES,
+} MovieId;
+
 #define VLC_SIZE 0x1B300
 #define SLICE_SIZE (24 * 240 * 2)
 #define RING_SECTORS 30
 #define MOVIE_TIMEOUT 0x800000 // polls before giving up on the decoder or the disc
 #define MOVIE_READ_MODE (CdlModeStream | CdlModeSpeed | CdlModeRT)
-
-// depth of the frame on screen
 
 MovieFrameHeader* g_MovieFrameHeader;
 FieldCamera* g_MovieCamera;
@@ -66,7 +75,7 @@ static void MovieDecodeNextFrame(void);
 static void MovieStreamSliceCallback(void);
 static void MovieWaitFrameDrawn(void);
 
-MovieInfo g_MovieInfo[6] = {
+MovieInfo g_MovieInfo[NUM_MOVIES] = {
     {LBA_MORIYA_OPENING_MOV, 1790, 1, 0, 0},
     {LBA_MORIYA_MD1_ANIM_STR, 133, 0, 0, 0},
     {LBA_MORIYA_FFT_DEMO_MOV, 1185, 1, 0, 0},
@@ -76,9 +85,10 @@ MovieInfo g_MovieInfo[6] = {
 };
 
 static CdlATV s_CdVolume;
-static s32 s_MovieRgb24;
-static s32 s_MovieRgb24Changed;
-static s32 s_MovieRgb24Switched;
+static s32 s_MovieRgb24;         // depth of the frame on screen
+static s32 s_MovieRgb24Changed;  // the next frame decoded has the other depth
+static s32 s_MovieRgb24Switched; // the change at depthFrame is done
+// not used
 static s32 s_MovieWork0;
 static s32 s_MovieWork1;
 static s32 s_MovieWork2;
@@ -122,33 +132,33 @@ s32 SysMoviePlay(u8* buffer, s32 movie) {
     StSetStream(1, 0, -1, NULL, NULL);
     SysCdromStartSeek(info->sector, MovieStartStream);
     g_MovieCamera = &g_MovieCameraData.camera;
-    g_MovieFrameHeader->frameCount = 0;
+    g_MovieFrameHeader->frameCount = 0; // @bug still a null pointer at the first movie
     g_AkaoCmd.opcode = AKAO_SET_CD_VOL;
     switch (movie) {
-    case 1:
-    case 3:
+    case MOVIE_MD1_ANIM:
+    case MOVIE_BUSIDO:
         g_AkaoCmd.params[0] = 0x4FFF;
         s_CdVolume.val2 = 190;
         s_CdVolume.val0 = 190;
         s_CdVolume.val3 = 0;
         s_CdVolume.val1 = 0;
         break;
-    case 0:
-    case 4:
+    case MOVIE_OPENING:
+    case MOVIE_SAGADEMO:
         g_AkaoCmd.params[0] = 0x5FFF;
         s_CdVolume.val2 = 190;
         s_CdVolume.val0 = 190;
         s_CdVolume.val3 = 0;
         s_CdVolume.val1 = 0;
         break;
-    case 2:
+    case MOVIE_FFT_DEMO:
         g_AkaoCmd.params[0] = 0x3FFF;
         s_CdVolume.val2 = 190;
         s_CdVolume.val0 = 190;
         s_CdVolume.val3 = 0;
         s_CdVolume.val1 = 0;
         break;
-    case 5:
+    case MOVIE_DEMO_END:
         g_AkaoCmd.params[0] = 0x7FFF;
         s_CdVolume.val2 = 255;
         s_CdVolume.val0 = 255;
@@ -181,7 +191,7 @@ void CdOpMovieBuffer(void) {
             return;
         }
     }
-    for (i = 0, camera = g_MovieCameraData.words; i < 10; i++) {
+    for (i = 0, camera = g_MovieCameraData.words; i < LEN(g_MovieCameraData.words); i++) {
         *camera++ = *data++;
     }
     g_CdRequest.op = CDOP_MOVIE_READY;
@@ -282,7 +292,7 @@ static void MovieDecodeNextFrame(void) {
             return;
         }
     }
-    for (i = 0, camera = g_MovieCameraData.words; i < 10; i++) {
+    for (i = 0, camera = g_MovieCameraData.words; i < LEN(g_MovieCameraData.words); i++) {
         *camera++ = *data++;
     }
     if (s_MovieRgb24Changed) {

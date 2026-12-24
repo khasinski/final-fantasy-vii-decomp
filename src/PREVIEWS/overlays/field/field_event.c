@@ -544,13 +544,13 @@ static void FieldUpdateAnimationState(void) {
                     ENTITY_MODEL(i).animCurrentFrame = 0;
                     modelEntryId = g_FieldModelLoaderData[g_EntityToModel[i]].modelEntryIndex;
                     model = &g_FieldModelData->models[modelEntryId];
-                    anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+                    anims = GET_ANIMATIONS(model);
                     ENTITY_MODEL(i).animLastFrame =
                         anims[g_FieldEntity[g_EntityToModel[i]].activeAnimId].frameCount - 1;
                 } else {
                     modelEntryId = g_FieldModelLoaderData[g_EntityToModel[i]].modelEntryIndex;
                     model = &g_FieldModelData->models[modelEntryId];
-                    anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+                    anims = GET_ANIMATIONS(model);
                     ENTITY_MODEL(i).animLastFrame =
                         anims[g_FieldEntity[g_EntityToModel[i]].activeAnimId].frameCount - 1;
                     if ((ENTITY_MODEL(i).animCurrentFrame >> ANIM_FRAME_SHIFT) >= ENTITY_MODEL(i).animLastFrame) {

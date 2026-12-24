@@ -4,6 +4,12 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
+// The text starts with the number of strings, then the offsets of all of them.
+#define FIND_STRING(str, id)                                                                                           \
+    str = g_FieldText;                                                                                                 \
+    str += g_FieldText[(id) * 2 + 2];                                                                                  \
+    str += g_FieldText[(id) * 2 + 3] << 8
+
 static s32 FieldDialogIsMidRow(s16 window);
 
 void FieldWindowResetAll(void) {
@@ -88,9 +94,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         }
         g_WindowData[window].textScrolling = 0;
         g_WindowData[window].stringLength = 0;
-        g_WindowData[window].text = g_FieldText;
-        g_WindowData[window].text += g_FieldText[message * 2 + 2];
-        g_WindowData[window].text += g_FieldText[message * 2 + 3] << 8;
+        FIND_STRING(g_WindowData[window].text, message);
         g_WindowCount++;
         g_WindowData[window].state = WSTATE_SHOW;
         break;
@@ -132,9 +136,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
         break;
     case WSTATE_TXT:
         if (g_WindowData[window].preventClose) {
-            g_WindowData[window].text = g_FieldText;
-            g_WindowData[window].text += g_FieldText[message * 2 + 2];
-            g_WindowData[window].text += g_FieldText[message * 2 + 3] << 8;
+            FIND_STRING(g_WindowData[window].text, message);
             g_WindowData[window].stringLength = 0;
             while (g_WindowData[window].text[g_WindowData[window].stringLength] != TEXT_END) {
                 g_WindowData[window].stringLength++;
@@ -155,9 +157,7 @@ s32 FieldDialogMessageUpdateStates(s16 window, s16 message) {
     case WSTATE_PAUSE_TXT:
     case WSTATE_WAIT_ROW:
         if (g_WindowData[window].preventClose) {
-            g_WindowData[window].text = g_FieldText;
-            g_WindowData[window].text += g_FieldText[message * 2 + 2];
-            g_WindowData[window].text += g_FieldText[message * 2 + 3] << 8;
+            FIND_STRING(g_WindowData[window].text, message);
             g_WindowData[window].stringLength = 0;
             while (g_WindowData[window].text[g_WindowData[window].stringLength] != TEXT_END) {
                 g_WindowData[window].stringLength++;

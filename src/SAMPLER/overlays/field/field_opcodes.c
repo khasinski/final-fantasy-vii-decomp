@@ -3,11 +3,14 @@
 #include <game.h>
 #include <libetc.h>
 #include "field/field_private.h"
+#include "field/field_opcodes.h"
 
 #define GET_PARAM_U8(offset) (*((u8*)g_FieldScripts + g_FieldScriptPC[g_CurrentEntity] + (offset)))
-#define GET_PARAM_S16(value, offset)                                                                                   \
+// Two statements, so only between braces. The value may be signed or not.
+#define GET_PARAM_16(value, offset)                                                                                    \
     value = GET_PARAM_U8(offset);                                                                                      \
     value |= (GET_PARAM_U8((offset) + 1) << 8)
+#define PARAM_16(offset) (GET_PARAM_U8(offset) | (GET_PARAM_U8((offset) + 1) << 8))
 
 #define PC_INC(x) (g_FieldScriptPC[g_CurrentEntity] += (x))
 #define PC_DEC(x) (g_FieldScriptPC[g_CurrentEntity] -= (x))
@@ -15,8 +18,37 @@
 #define GET_PRIORITY(x) (((x) >> 5) & 0x7)
 #define GET_SCRIPTID(x) ((x) & 0x1F)
 
-// Frame number past the end of every animation: play it whole.
+// Banks of the script variables, two to a parameter byte. Each has a number for 8 and one for 16 bits. The variables of
+// the map are lost when it is left. Only WVSET knows the last bank.
+enum {
+    BANK_CONST, // the parameter is the value
+    BANK1_8,
+    BANK1_16,
+    BANK2_8,
+    BANK2_16,
+    BANK_MAP_8,
+    BANK_MAP_16,
+    BANK_TEMP_16
+};
+
+// The first scripts of an entity, named as the debugger prints them.
+enum { SCRIPT_MAIN, SCRIPT_TALK, SCRIPT_PUSH };
+
+// Kinds of LADER. A vertical one goes down to its end, a flipped one up: the keys are exchanged.
+enum { LADDER_VERTICAL, LADDER_VERTICAL_FLIPPED, LADDER_HORIZONTAL, LADDER_HORIZONTAL_FLIPPED };
+
+// animLastFrame of an animation that starts, so that it does not count as finished before FieldEntityAnimationUpdate
+// has set the real number.
 #define ANIM_FRAME_MAX 254
+
+// ActionArg of SMODE_WALK: the walk ends when the target is nearer than this.
+#define WALK_END_RANGE 64
+
+// Text windows, in pixels
+#define ROW_HEIGHT 16
+#define WINDOW_BORDER 9
+
+#define COLOR_STP 0x8000
 
 // clang-format off
 typedef enum {
@@ -96,13 +128,13 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
     FieldDebugStringConcat(g_DebugText, " Tg=");
 
     switch (g_FieldSavedScriptIds[entityId][g_FieldScriptPriority[entityId]]) {
-    case 0:
+    case SCRIPT_MAIN:
         FieldDebugStringConcat(g_DebugText, "dft");
         break;
-    case 1:
+    case SCRIPT_TALK:
         FieldDebugStringConcat(g_DebugText, "tlk");
         break;
-    case 2:
+    case SCRIPT_PUSH:
         FieldDebugStringConcat(g_DebugText, "psh");
         break;
     default:
@@ -207,7 +239,7 @@ static void DebugPrintOpcode(const char* name, s32 numParams) {
             FieldDebugStringHex2(GET_PARAM_U8(param), g_DebugMessageBuffer);
             FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
             if (g_DebugLevel & DEBUG_PAGE) {
-                SetStrToDebugRow(DEBUG_PAGE_WORD, (s16)param, g_DebugText);
+                SetStrToDebugRow(DEBUG_PAGE_WORD, param, g_DebugText);
             }
             if (g_DebugLevel & DEBUG_WINDOW) {
                 DebugPrintToFieldWindow(g_DebugText);
@@ -243,12 +275,16 @@ inline void FieldDebugPrintValue(const char* str, s32 val, s32 digits) {
     }
 }
 
-static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
+// The four functions below reach the operands of an opcode.
+// bankNibble: 1 to 6, the half byte of the bytes 1 to 3 of the opcode that holds the bank.
+// param: place of the constant, or of the address in the bank.
+// Bank 2 is reached through g_FieldMemoryBank1, which it follows in memory.
+static u8 FieldEventReadMemoryU8(s16 bankNibble, s16 param) {
     s32 indx;
     u8 value;
     u8 bankId;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -270,33 +306,33 @@ static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
     }
 
     switch (bankId) {
-    case 0:
-        value = GET_PARAM_U8(offset);
+    case BANK_CONST:
+        value = GET_PARAM_U8(param);
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("G cons=", value, 2);
         }
         return value;
-    case 1:
-    case 2:
-        indx = GET_PARAM_U8(offset);
+    case BANK1_8:
+    case BANK1_16:
+        indx = GET_PARAM_U8(param);
         value = g_FieldMemoryBank1[indx];
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("G indx=", indx, 4);
             FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
-    case 3:
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK2_8:
+    case BANK2_16:
+        indx = GET_PARAM_U8(param) | 0x100;
         value = g_FieldMemoryBank1[indx];
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("G indx=", indx, 4);
             FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
-    case 5:
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    case BANK_MAP_8:
+    case BANK_MAP_16:
+        indx = GET_PARAM_U8(param);
         value = g_FieldMapVars[indx];
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("G indx=", indx, 4);
@@ -311,11 +347,11 @@ static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
     return 0;
 }
 
-static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
+static void FieldEventWriteMemoryU8(s16 bankNibble, s16 param, u8 value) {
     u8 bankId;
     s32 indx;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -337,27 +373,27 @@ static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
     }
 
     switch (bankId) {
-    case 1:
-    case 2:
-        indx = GET_PARAM_U8(offset);
+    case BANK1_8:
+    case BANK1_16:
+        indx = GET_PARAM_U8(param);
         g_FieldMemoryBank1[indx] = value;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
-    case 3:
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK2_8:
+    case BANK2_16:
+        indx = GET_PARAM_U8(param) | 0x100;
         g_FieldMemoryBank1[indx] = value;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
-    case 5:
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    case BANK_MAP_8:
+    case BANK_MAP_16:
+        indx = GET_PARAM_U8(param);
         g_FieldMapVars[indx] = value;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -371,12 +407,12 @@ static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
     FieldEventDebugError(s_BadEventArg);
 }
 
-static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
+static s16 FieldEventReadMemoryS16(s16 bankNibble, s16 param) {
     u8 bankId;
     s32 indx;
     s16 value;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -398,14 +434,14 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
     }
 
     switch (bankId) {
-    case 0:
-        GET_PARAM_S16(value, offset);
+    case BANK_CONST:
+        GET_PARAM_16(value, param);
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("G cons=", value, 4);
         }
         return value;
-    case 2:
-        indx = GET_PARAM_U8(offset);
+    case BANK1_16:
+        indx = GET_PARAM_U8(param);
         value = g_FieldMemoryBank1[indx];
         value |= g_FieldMemoryBank1[indx + 1] << 8;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
@@ -413,8 +449,8 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK2_16:
+        indx = GET_PARAM_U8(param) | 0x100;
         value = g_FieldMemoryBank1[indx];
         value = g_FieldMemoryBank1[indx + 1] << 8; //! @bug drops the low byte
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
@@ -422,8 +458,8 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
             FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
-    case 6:
-        indx = GET_PARAM_U8(offset);
+    case BANK_MAP_16:
+        indx = GET_PARAM_U8(param);
         value = g_FieldMapVars[indx];
         value |= g_FieldMapVars[indx + 1] << 8;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
@@ -439,11 +475,11 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
     return 0;
 }
 
-static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
+static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     u8 bankId;
     s32 indx;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -465,27 +501,27 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
     }
 
     switch (bankId) {
-    case 2:
-        indx = GET_PARAM_U8(offset);
-        g_FieldMemoryBank1[indx] = (u8)value;
+    case BANK1_16:
+        indx = GET_PARAM_U8(param);
+        g_FieldMemoryBank1[indx] = value;
         g_FieldMemoryBank1[indx + 1] = value >> 8;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 4);
         }
         return;
-    case 4:
-        indx = GET_PARAM_U8(offset) | 0x100;
-        g_FieldMemoryBank1[indx] = (u8)value;
+    case BANK2_16:
+        indx = GET_PARAM_U8(param) | 0x100;
+        g_FieldMemoryBank1[indx] = value;
         g_FieldMemoryBank1[indx + 1] = value >> 8;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
             FieldDebugPrintValue("S glov=", value, 4);
         }
         return;
-    case 6:
-        indx = GET_PARAM_U8(offset);
-        g_FieldMapVars[indx] = (u8)value;
+    case BANK_MAP_16:
+        indx = GET_PARAM_U8(param);
+        g_FieldMapVars[indx] = value;
         g_FieldMapVars[indx + 1] = value >> 8;
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("S indx=", indx, 4);
@@ -512,24 +548,12 @@ s32 OpcodeFuncBad(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x24 - **WAIT** - Wait
+/*
+ * Field-script opcode WAIT (0x24): wait a number of frames
  *
- * Memory layout:
- *
- * | 0x24 | A |
- *
- * - const UShort A: Amount (number of frames) to wait.
- * @details
- * The counter of the current entity and priority is 0 by default. The opcode
- * then sets it to how many frames to wait before returning 1, which halts
- * execution of the script until next frame.
- *
- * If parameter == 0, the opcode advances PC and yields for the current frame (returns 1).
- *
- * The opcode is then called once per frame, decrementing the counter until it
- * reaches 1, at which point it's set to 0 and 0 is returned, which
- * tells the script parser to continue executing next opcode.
+ * The counter of the entity and its priority is 0 at first. The opcode sets it and returns 1, which stops the script
+ * until the next frame; then it counts down once per frame, and at 1 the script goes on. With 0 frames the script
+ * still stops until the next frame.
  */
 s32 OpcodeFuncWait(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -537,7 +561,7 @@ s32 OpcodeFuncWait(void) {
     }
 
     if (WAIT_COUNTER == 0) {
-        GET_PARAM_S16(WAIT_COUNTER, 1);
+        GET_PARAM_16(WAIT_COUNTER, 1);
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("wait=", WAIT_COUNTER, 4);
         }
@@ -673,13 +697,14 @@ s32 OpcodeFuncIf(void) {
         if (g_FieldDebugValueFlags & DEBUG_ANY) {
             FieldDebugPrintValue("if=X", 0, 0);
         }
-        // If comparison is false, jump number of bytes give in last parameter
+        // If comparison is false, jump number of bytes given in last parameter
         // from last parameter.
         PC_INC(GET_PARAM_U8(5) + 5);
     }
     return 0;
 }
 
+//! @bug only the low byte of the result counts: &, ^, | and the bit tests miss the bits above 7
 static inline u32 If2CheckSigned(void) {
     u8 ope;
     u8 result;
@@ -755,8 +780,8 @@ s32 OpcodeFuncIf2(void) {
 /*
  * Field-script opcodes KEY!, KEYON and KEYOF: Key check
  *
- * Jumps ahead given number of bytes if given key(s) are not held, were not
- * pressed or were not released this frame.
+ * Jumps ahead given number of bytes if none of the given keys is held (KEY!),
+ * was pressed (KEYON) or was released (KEYOF) this frame.
  * All key opcodes only check the lower half word which contains the keys
  * for controller 1.
  */
@@ -785,7 +810,7 @@ s32 OpcodeFuncKey(void) {
         break;
     }
 
-    GET_PARAM_S16(param, 1);
+    GET_PARAM_16(param, 1);
     if (g_FieldDebugValueFlags & DEBUG_ANY) {
         FieldDebugPrintValue(s_KeyNow, keys, 4);
         FieldDebugPrintValue(s_KeyCheck, param, 4);
@@ -861,14 +886,17 @@ s32 OpcodeFuncReq(void) {
         break;
     }
 
+    //! @bug a request of lower importance takes over at once too. RET only looks for scripts of still lower importance,
+    //! so the interrupted one never goes on.
     if (g_FieldScriptPriority[target] < priority) {
         g_FieldSavedScriptIds[target][priority] = scriptId;
         g_SavedFieldScriptPC[target][g_FieldScriptPriority[target]] = g_FieldScriptPC[target];
 
         extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
         scriptOffset = scriptId * 2;
-        entityDataSize = target * 32;
+        entityDataSize = target * ENTITY_SCRIPTS_SIZE;
 
+        // The names of the entities take 8 bytes each; a product does not match
         GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[target], scriptOffset,
                                 entityDataSize + (g_FieldScripts->numEntities << 3), extrasHeaderSize);
 
@@ -912,8 +940,9 @@ s32 OpcodeFuncReq(void) {
 
         extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
         scriptOffset = scriptId * 2;
-        entityDataSize = target * 32;
+        entityDataSize = target * ENTITY_SCRIPTS_SIZE;
 
+        // The names of the entities take 8 bytes each; a product does not match
         GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[target], scriptOffset,
                                 entityDataSize + (g_FieldScripts->numEntities << 3), extrasHeaderSize);
 
@@ -938,7 +967,7 @@ s32 OpcodeFuncReq(void) {
 
 s32 OpcodeFuncRet(void) {
     u16* fieldScriptPC;
-    u16 (*savedPC)[8];
+    u16 (*savedPC)[NUM_PRIORITIES];
     u16* savedRow;
     u16 scriptPc;
     u32 entity;
@@ -972,6 +1001,7 @@ s32 OpcodeFuncRet(void) {
         g_FieldScriptPriority[g_CurrentEntity]++;
         entity = g_CurrentEntity;
 
+        // The addresses spelled out: indexes into the arrays do not match
         activePcSlot = (u16*)((entity * sizeof(*fieldScriptPC)) + (u_long)fieldScriptPC);
         loopSavedRow = (u16*)((entity * sizeof(*savedPC)) + (u_long)savedPC);
         nextPc = loopSavedRow[g_FieldScriptPriority[entity]];
@@ -1001,7 +1031,7 @@ s32 OpcodeFuncLback(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("lback", 2);
     }
-    GET_PARAM_S16(param, 1);
+    GET_PARAM_16(param, 1);
     PC_DEC(param);
     return 1;
 }
@@ -1020,7 +1050,7 @@ s32 OpcodeFuncLskip(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("lskip", 2);
     }
-    GET_PARAM_S16(param, 1);
+    GET_PARAM_16(param, 1);
     PC_INC(param + 1);
     return 0;
 }
@@ -1034,10 +1064,10 @@ s32 OpcodeFuncMjump(void) {
     case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_FIELD_MAP_CHANGE;
         g_pFieldState->eventCmdState = EVTCMDST_IDLE;
-        GET_PARAM_S16(g_pFieldState->eventCmdParam, 1);
-        GET_PARAM_S16(g_pFieldState->pcPosX, 3);
-        GET_PARAM_S16(g_pFieldState->pcPosY, 5);
-        GET_PARAM_S16(g_pFieldState->pcPosI, 7);
+        GET_PARAM_16(g_pFieldState->eventCmdParam, 1);
+        GET_PARAM_16(g_pFieldState->pcPosX, 3);
+        GET_PARAM_16(g_pFieldState->pcPosY, 5);
+        GET_PARAM_16(g_pFieldState->pcPosI, 7);
         g_pFieldState->pcDirection = GET_PARAM_U8(9);
         return 1;
     case EVTCMD_FIELD_MAP_CHANGE:
@@ -1086,7 +1116,7 @@ inline void FieldEventClearAkaoStruct(void) {
 }
 
 s32 OpcodeFuncAkao(void) {
-    s32 opcode;
+    s32 opcode; // the assignment without it does not match
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("akao", 3);
@@ -1098,6 +1128,7 @@ s32 OpcodeFuncAkao(void) {
     g_AkaoCmd.params[1] = FieldEventReadMemoryS16(2, 6);
     g_AkaoCmd.params[2] = FieldEventReadMemoryS16(3, 8);
     g_AkaoCmd.params[3] = FieldEventReadMemoryS16(4, 10);
+    // The bank is in the last half byte, the one before is not used
     g_AkaoCmd.params[4] = FieldEventReadMemoryS16(6, 12);
     AkaoExec();
     PC_INC(14);
@@ -1144,22 +1175,22 @@ s32 OpcodeFuncMusvm(void) {
     return SetAndApplyAkao();
 }
 
-static inline u32 GetExtraBlockOffset(s16 akaoId) {
-    u_long akaoData;
-    u32 akaoOffset;
+// Offset of a block with music or a tutorial.
+static inline u32 GetExtraBlockOffset(s16 extraId) {
+    u8* entry;
+    u32 offset;
 
-    akaoData = akaoId * 4 + g_FieldScripts->numEntities * 8 + (u_long)g_FieldScripts;
-    akaoOffset = ((u8*)akaoData)[sizeof(FieldScriptHeader)];
-    akaoOffset |= ((u8*)akaoData)[sizeof(FieldScriptHeader) + 1] << 8;
-    akaoOffset |= ((u8*)akaoData)[sizeof(FieldScriptHeader) + 2] << 16;
-    akaoOffset |= ((u8*)akaoData)[sizeof(FieldScriptHeader) + 3] << 24;
-    return akaoOffset;
+    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + (u8*)g_FieldScripts;
+    offset = entry[sizeof(FieldScriptHeader)];
+    offset |= entry[sizeof(FieldScriptHeader) + 1] << 8;
+    offset |= entry[sizeof(FieldScriptHeader) + 2] << 16;
+    offset |= entry[sizeof(FieldScriptHeader) + 3] << 24;
+    return offset;
 }
 
-// The parameter is an index into the AKAO block of the field file, which contains
-// the list of music tracks available for current field.
+// The parameter is the number of one of the extra blocks of the field file, which has to be music.
 static s32 SetAndApplyAkao(void) {
-    g_AkaoCmd.params[0] = (u_long)((u8*)g_FieldScripts + GetExtraBlockOffset(GET_PARAM_U8(1)));
+    g_AkaoCmd.params[0] = (u_long)g_FieldScripts + GetExtraBlockOffset(GET_PARAM_U8(1));
     AkaoExec();
     PC_INC(2);
     return 0;
@@ -1177,7 +1208,7 @@ s32 OpcodeFuncScrlo(void) {
 /*
  * Field-script opcode UC: lock or unlock player control.
  *
- * A nonzero operand freezes the player character.
+ * 1 freezes the player character, 0 gives the control back.
  */
 s32 OpcodeFuncUc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1222,14 +1253,14 @@ s32 OpcodeFuncGmovr(void) {
  * assigned (g_EntityToModel entry != NO_MODEL) it becomes the new player model.
  */
 s32 OpcodeFuncCc(void) {
-    u8 charId;
+    u8 entityId;
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("cc", 1);
     }
-    charId = GET_PARAM_U8(1);
-    if (g_EntityToModel[charId] != NO_MODEL) {
-        g_pFieldState->pcModelId = g_EntityToModel[charId];
+    entityId = GET_PARAM_U8(1);
+    if (g_EntityToModel[entityId] != NO_MODEL) {
+        g_pFieldState->pcModelId = g_EntityToModel[entityId];
     }
     PC_INC(2);
     return 0;
@@ -1239,8 +1270,8 @@ s32 OpcodeFuncCc(void) {
  * Field-script opcode CHAR: attach a field model to the current entity.
  *
  * Allocates the next model slot (g_FieldModelCount) for the executing entity,
- * records the mapping in g_EntityToModel and initializes the model with the
- * model id from the opcode operand and the owning entity id.
+ * records the mapping in g_EntityToModel and initializes the model. The operand
+ * goes to charId, which nothing reads.
  */
 s32 OpcodeFuncChar(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1415,7 +1446,7 @@ s32 OpcodeFuncMove(void) {
     }
 
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 64;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = WALK_END_RANGE;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
@@ -1450,7 +1481,7 @@ s32 OpcodeFuncFmove(void) {
     }
 
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 64;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = WALK_END_RANGE;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
@@ -1480,7 +1511,7 @@ s32 OpcodeFuncJump(void) {
     }
 
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_JUMP;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 64;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 64; // not used by a jump
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 3) << 12;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 5) << 12;
@@ -1517,19 +1548,20 @@ s32 OpcodeFuncLader(void) {
     }
 
     switch (GET_PARAM_U8(11)) {
-    case 0:
+    case LADDER_VERTICAL:
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
         break;
-    case 1:
+    case LADDER_VERTICAL_FLIPPED:
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 1;
         break;
-    case 2:
+    //! @bug nothing handles SMODE_LADDER_H, neither above nor in FieldEntityMovementUpdate: the opcode never ends
+    case LADDER_HORIZONTAL:
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
         break;
-    case 3:
+    case LADDER_HORIZONTAL_FLIPPED:
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
         g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 1;
         break;
@@ -1573,7 +1605,7 @@ s32 OpcodeFuncMova(void) {
     }
 
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = 64;
+    g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionArg = WALK_END_RANGE;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndX = g_pFieldEntity[g_EntityToModel[entityId]].PosX;
     g_pFieldEntity[g_EntityToModel[g_CurrentEntity]].MoveEndY = g_pFieldEntity[g_EntityToModel[entityId]].PosY;
@@ -1585,7 +1617,7 @@ s32 OpcodeFuncMova(void) {
     return 1;
 }
 
-// Turns the model by walking towards the other one with no speed.
+// Turns the model by walking towards the other one with no speed. A speed set by MSPED is lost.
 s32 OpcodeFuncTura(void) {
     u8 entityId;
 
@@ -1674,8 +1706,8 @@ s32 OpcodeFuncGetaxy(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("getaxy", 4);
         }
-        FieldEventWriteMemoryS16(1, 3, (g_pFieldEntity[g_EntityToModel[entityId]].PosX << 4) >> 16);
-        FieldEventWriteMemoryS16(2, 4, (g_pFieldEntity[g_EntityToModel[entityId]].PosY << 4) >> 16);
+        FieldEventWriteMemoryS16(1, 3, g_pFieldEntity[g_EntityToModel[entityId]].PosX >> 12);
+        FieldEventWriteMemoryS16(2, 4, g_pFieldEntity[g_EntityToModel[entityId]].PosY >> 12);
     }
     PC_INC(5);
     return 0;
@@ -1688,26 +1720,17 @@ s32 OpcodeFuncAxyzi(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("axyzi", 7);
         }
-        FieldEventWriteMemoryS16(1, 4, (g_pFieldEntity[g_EntityToModel[entityId]].PosX << 4) >> 16);
-        FieldEventWriteMemoryS16(2, 5, (g_pFieldEntity[g_EntityToModel[entityId]].PosY << 4) >> 16);
-        FieldEventWriteMemoryS16(3, 6, (g_pFieldEntity[g_EntityToModel[entityId]].PosZ << 4) >> 16);
+        FieldEventWriteMemoryS16(1, 4, g_pFieldEntity[g_EntityToModel[entityId]].PosX >> 12);
+        FieldEventWriteMemoryS16(2, 5, g_pFieldEntity[g_EntityToModel[entityId]].PosY >> 12);
+        FieldEventWriteMemoryS16(3, 6, g_pFieldEntity[g_EntityToModel[entityId]].PosZ >> 12);
         FieldEventWriteMemoryS16(4, 7, g_pFieldEntity[g_EntityToModel[entityId]].PosI);
     }
     PC_INC(8);
     return 0;
 }
 
-/**
- * @brief Opcode 0xA4 - **VISI** - Set model visibility
- *
- * Memory layout:
- *
- * | 0xA4 | S |
- *
- * - const UByte S: Visibility switch. 0 hides the model, non-zero shows it.
- * @details
- * Sets the visibility of the model bound to the entity currently running the
- * script. Does nothing if the entity has no model attached.
+/*
+ * Field-script opcode VISI (0xA4): show the model of the entity with 1, hide it with any other value
  */
 s32 OpcodeFuncVisi(void) {
     if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
@@ -1780,10 +1803,10 @@ s32 OpcodeFuncWsize(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wsize", 8);
     }
-    x = GET_PARAM_U8(2) | (GET_PARAM_U8(3) << 8);
-    y = GET_PARAM_U8(4) | (GET_PARAM_U8(5) << 8);
-    width = GET_PARAM_U8(6) | (GET_PARAM_U8(7) << 8);
-    height = GET_PARAM_U8(8) | (GET_PARAM_U8(9) << 8);
+    x = PARAM_16(2);
+    y = PARAM_16(4);
+    width = PARAM_16(6);
+    height = PARAM_16(8);
     FieldDialogSetSize(GET_PARAM_U8(1), x, y, width, height);
     PC_INC(10);
     return 0;
@@ -1793,7 +1816,7 @@ s32 OpcodeFuncWrow(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrow", 2);
     }
-    FieldDialogSetWindowHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) << 4) | 9);
+    FieldDialogSetWindowHeight(GET_PARAM_U8(1), GET_PARAM_U8(2) * ROW_HEIGHT + WINDOW_BORDER);
     PC_INC(3);
     return 0;
 }
@@ -1802,8 +1825,7 @@ s32 OpcodeFuncWmove(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmove", 8);
     }
-    FieldDialogMove(GET_PARAM_U8(1), (s16)(GET_PARAM_U8(2) | (GET_PARAM_U8(3) << 8)),
-                    (s16)(GET_PARAM_U8(4) | (GET_PARAM_U8(5) << 8)));
+    FieldDialogMove(GET_PARAM_U8(1), PARAM_16(2), PARAM_16(4));
     PC_INC(6);
     return 0;
 }
@@ -1853,16 +1875,16 @@ s32 OpcodeFuncWvset(void) {
     index = GET_PARAM_U8(2);
     offset = GET_PARAM_U8(4);
     switch (bank) {
-    case 2:
+    case BANK1_16:
         FieldDialogSetValue(window, index, &g_FieldMemoryBank1[offset]);
         break;
-    case 4:
+    case BANK2_16:
         FieldDialogSetValue(window, index, &g_FieldMemoryBank2[offset]);
         break;
-    case 6:
+    case BANK_MAP_16:
         FieldDialogSetValue(window, index, &g_FieldMapVars[offset]);
         break;
-    case 7:
+    case BANK_TEMP_16:
         FieldDialogSetValue(window, index, &g_FieldTempVars[offset]);
         break;
     default:
@@ -1876,23 +1898,14 @@ s32 OpcodeFuncWvset(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8F - **AND** - Bitwise AND (8-bit)
- *
- * Memory layout:
- *
- * | 0x8F | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains an operand of the bitwise AND and receives the
- * result.
- * - const UByte Oper: The second operand of the bitwise AND.
- * @details
- * Performs a bitwise AND operation between "Dest" and "Oper" and stores the
- * result back into "Dest". If the Source Bank is 0 then the "Oper" is the
- * operand to AND with. If the Source Bank is an 8 bit bank, then the "Oper" is
- * the address in that bank where the operand is.
+/*
+ * Arithmetic. The parameters of AND to REMA2 are one byte with the banks of Dest (high half) and Oper (low half), the
+ * address of Dest, and Oper. With bank 0 Oper is the value itself, 16 bits long in the opcodes for 16 bits; with any
+ * other bank it is an address there. INC to RANDM have the bank of Dest in the low half and no Oper.
+ */
+
+/*
+ * Field-script opcode AND (0x8F): Dest &= Oper, 8 bits
  */
 s32 OpcodeFuncAnd(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1903,25 +1916,8 @@ s32 OpcodeFuncAnd(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x90 - **AND2** - Bitwise AND (16-bit)
- *
- * Memory layout:
- *
- * | 0x90 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank, or zero if "Oper" is specified as a literal
- * value.
- * - const UByte Dest: Address containing an operand of the bitwise AND, and
- * that which receives the result.
- * - const UShort Oper: 16-bit operand of the bitwise AND, or address of the
- * second operand, if S is non-zero.
- * @details
- * Performs a bitwise AND operation between  "Dest"  and "Oper" and stores the
- * result back into  "Dest" . If the Source Bank is 0 then the "Oper" is the
- * operand to AND with. If the Source Bank is a 16-bit bank, then the "Oper" is
- * the address in that bank where the operand is.
+/*
+ * Field-script opcode AND2 (0x90): Dest &= Oper, 16 bits
  */
 s32 OpcodeFuncAnd2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1932,24 +1928,8 @@ s32 OpcodeFuncAnd2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x91 - **OR** - Bitwise OR (8-bit)
- *
- * Memory layout:
- *
- * | 0x91 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: S: Source bank
- * - const UByte Dest: Contains an operand of the bitwise OR and receives the
- * result.
- * - const UByte Oper: The second operand of the bitwise OR.
- * @details
- * Performs a bitwise OR operation between "Dest" and "Oper" and stores the
- * result back into "Dest". If the Source Bank is 0 then the "Oper" is the
- * operand to OR with. If the Source Bank
- * is an 8 bit bank, then the "Oper" is the address in that bank where
- * the operand is.
+/*
+ * Field-script opcode OR (0x91): Dest |= Oper, 8 bits
  */
 s32 OpcodeFuncOr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1960,25 +1940,8 @@ s32 OpcodeFuncOr(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x92 - **OR2** - Bitwise OR (16-bit)
- *
- * Memory layout:
- *
- * | 0x92 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank, or zero if "Oper" is specified as a literal
- * value.
- * - const UByte Dest: Address containing an operand of the bitwise OR, and that
- * which receives the result.
- * - const UShort Oper: 16-bit operand of the bitwise OR, or address of the
- * second operand, if S is non-zero
- * @details
- * Performs a bitwise OR operation between  "Dest"  and "Oper" and stores the
- * result back into  "Dest" . If the Source Bank is 0 then "Oper" is the operand
- * to OR with. If the Source Bank is a 16-bit bank, then the "Oper" is the
- * address in that bank where the operand is.
+/*
+ * Field-script opcode OR2 (0x92): Dest |= Oper, 16 bits
  */
 s32 OpcodeFuncOr2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1989,23 +1952,8 @@ s32 OpcodeFuncOr2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x93 - **XOR** - Bitwise XOR (8-bit)
- *
- * Memory layout:
- *
- * | 0x93 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains an operand of the bitwise XOR and receives the
- * result.
- * - const UByte Oper: The second operand of the bitwise XOR.
- * @details
- * Performs a bitwise XOR operation between "Dest" and "Oper" and stores the
- * result back into "Dest". If the Source Bank is 0 then the Operis the operand
- * to XOR with. If the Source Bank is an 8 bit bank, then the "Oper" is the
- * address in that bank where the operand is.
+/*
+ * Field-script opcode XOR (0x93): Dest ^= Oper, 8 bits
  */
 s32 OpcodeFuncXor(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2016,25 +1964,8 @@ s32 OpcodeFuncXor(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x94 - **XOR2** - Bitwise XOR (16-bit)
- *
- * Memory layout:
- *
- * | 0x94 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank, or zero if "Oper" is specified as a literal
- * value.
- * - const UByte Dest: Address containing an operand of the bitwise XOR, and
- * that which receives the result.
- * - const UShort Oper: 16-bit operand of the bitwise XOR, or address of the
- * second operand, if S is non-zero.
- * @details
- * Performs a bitwise XOR operation between  "Dest"  and "Oper" and stores the
- * result back into  "Dest" . If the Source Bank is 0 then the "Oper" is the
- * operand to XOR with. If the Source Bank is a 16-bit bank, then the "Oper" is
- * the address in that bank where the operand is.
+/*
+ * Field-script opcode XOR2 (0x94): Dest ^= Oper, 16 bits
  */
 s32 OpcodeFuncXor2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2045,23 +1976,8 @@ s32 OpcodeFuncXor2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x85 - **PLUS** - Addition (8-bit)
- *
- * Memory layout:
- *
- * | 0x85 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is added.
- * - const UByte Oper: The operand, added to the destination.
- * @details
- * Adds two numbers together and stores the result back into  "Dest" . The
- * result of the addition wraps around into the range of 0-255. If the Source
- * Bank is 0 then the "Oper" is added to the destination value. If the Source
- * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode PLUS (0x85): Dest += Oper, 8 bits, wraps around
  */
 s32 OpcodeFuncPlus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2072,23 +1988,8 @@ s32 OpcodeFuncPlus(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x86 - **PLUS2** - Addition (16-bit)
- *
- * Memory layout:
- *
- * | 0x86 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is added.
- * - const SWord Oper: The operand, added to the destination.
- * @details
- * Adds two numbers together and stores the result back into  "Dest" . The
- * result of the addition wraps around into the 16-bit range. If the Source Bank
- * is 0 then the "Oper" is added to the destination value. If the
- * Source Bank is an 16 bit bank, then the "Oper" is the address in that bank
- * where the operand is.
+/*
+ * Field-script opcode PLUS2 (0x86): Dest += Oper, 16 bits, wraps around
  */
 s32 OpcodeFuncPlus2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2099,24 +2000,8 @@ s32 OpcodeFuncPlus2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x87 - **MINUS** - Subtraction (8-bit)
- *
- * Memory layout:
- *
- * | 0x87 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * subtracted.
- * - const UByte Oper: The operand to be subtracted from the destination.
- * @details
- * Subtracts two numbers and stores the result back into  "Dest" . The result of
- * the subtraction wraps around into the range of 0-255. If the Source Bank is 0
- * then the "Oper" is subtracted from the destination value. If the Source Bank
- * is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MINUS (0x87): Dest -= Oper, 8 bits, wraps around
  */
 s32 OpcodeFuncMinus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2127,24 +2012,8 @@ s32 OpcodeFuncMinus(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x88 - **MINS2** - Subtraction (16-bit)
- *
- * Memory layout:
- *
- * | 0x88 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * subtracted.
- * - const SWord Oper: The operand to be subtracted from the destination.
- * @details
- * Subtracts two numbers and stores the result back into "Dest". The result of
- * the subtraction wraps around into the 16-bit range. If the Source Bank is 0
- * then the "Oper" is subtracted from the destination value. If the Source Bank
- * is an 16 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MINS2 (0x88): Dest -= Oper, 16 bits, wraps around
  */
 s32 OpcodeFuncMins2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2155,25 +2024,8 @@ s32 OpcodeFuncMins2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x89 - **MUL** - Multiplication (8-bit)
- *
- * Memory layout:
- *
- * | 0x89 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * multiplied.
- * - const UByte Oper: The operand, which is multiplied with the destination.
- * @details
- * Multiplies two numbers together and stores the result back into "Dest". The
- * result of the Multiplication wraps around into the 8-bit (0-255) range. If
- * the Source Bank is 0 then
- * the the value "Oper" is multiplied with the destination value. If the Source
- * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MUL (0x89): Dest *= Oper, 8 bits, wraps around
  */
 s32 OpcodeFuncMul(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2184,25 +2036,8 @@ s32 OpcodeFuncMul(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8A - **MUL2** - Multiplication (16-bit)
- *
- * Memory layout:
- *
- * | 0x8A | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * multiplied.
- * - const SWord Oper: The operand, which is multiplied with the destination.
- * @details
- * Multiplies two numbers together and stores the result back into "Dest". The
- * result of the Multiplication wraps around into the 16-bit range. If the
- * Source Bank is 0 then
- * the the value "Oper" is multiplied with the destination value. If the Source
- * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MUL2 (0x8A): Dest *= Oper, 16 bits, wraps around
  */
 s32 OpcodeFuncMul2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2213,23 +2048,8 @@ s32 OpcodeFuncMul2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8B - **DIV** - Division (8-bit)
- *
- * Memory layout:
- *
- * | 0x8B | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * quotient.
- * - const UByte Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the result back into "Dest". The result of
- * the division is rounded towards zero to the nearest integer. If the Source
- * Bank is 0 then the "Den" is the denominator. If the Source Bank is an 8 bit
- * bank, then the "Den" is the address in that bank where the denominator is.
+/*
+ * Field-script opcode DIV (0x8B): Dest /= Oper, 8 bits, rounded towards 0
  */
 s32 OpcodeFuncDiv(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2240,24 +2060,8 @@ s32 OpcodeFuncDiv(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8C - **DIV2** - Division (16-bit)
- *
- * Memory layout:
- *
- * | 0x8C | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * quotient.
- * - const UByte Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the result back into "Dest". The
- * result of the division is rounded towards zero to the nearest integer. If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is a
- * 16 bit bank, then the "Den" is the address in that bank where the denominator
- * is.
+/*
+ * Field-script opcode DIV2 (0x8C): Dest /= Oper, 16 bits, signed, rounded towards 0
  */
 s32 OpcodeFuncDiv2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2268,23 +2072,8 @@ s32 OpcodeFuncDiv2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8D - **REMAI** - Modulus (8-bit)
- *
- * Memory layout:
- *
- * | 0x8D | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * remainder.
- * - const UByte Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the remainder back into "Dest". If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is a
- * 16 bit bank, then the "Den" is the address in that bank where the denominator
- * is.
+/*
+ * Field-script opcode REMAI (0x8D): Dest %= Oper, 8 bits
  */
 s32 OpcodeFuncRemai(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2295,23 +2084,8 @@ s32 OpcodeFuncRemai(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8E - **REMA2** - Modulus (16-bit)
- *
- * Memory layout:
- *
- * | 0x8E | D/S | Dest | Den
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * remainder.
- * - const SWord Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the remainder back into "Dest". If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is an
- * 16 bit bank, then the "Den" is the address in that bank where the denominator
- * is.
+/*
+ * Field-script opcode REMA2 (0x8E): Dest %= Oper, 16 bits, signed
  */
 s32 OpcodeFuncRema2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2322,20 +2096,10 @@ s32 OpcodeFuncRema2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x95 - **INC** - Increment (8-bit)
+/*
+ * Field-script opcode INC (0x95): Dest++, 8 bits, wraps around
  *
- * Memory layout:
- *
- * | 0x95 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Increments the 8-bit value found at bank B, address A. If the value is 0xFF,
- * it will roll over to 0x00. If you specify a 16-bit bank, only the lower byte
- * will be incremented, and if the lower byte is 0xFF, the higher byte will be
- * unaffected whilst the lower byte will return to 0x00.
+ * In a bank for 16 bits only the low byte changes.
  */
 s32 OpcodeFuncInc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2346,18 +2110,8 @@ s32 OpcodeFuncInc(void) {
     return 0;
 }
 
-/**
- * @brief Opcode  0x96 - **INC2** - Increment (16-bit)
- *
- * Memory layout:
- *
- * | 0x96 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Increments the 16-bit value found at bank B, address A. If the value is
- * 0xFFFF, it will roll over to 0x0000.
+/*
+ * Field-script opcode INC2 (0x96): Dest++, 16 bits, wraps around
  */
 s32 OpcodeFuncInc2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2368,20 +2122,10 @@ s32 OpcodeFuncInc2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x97 - **DEC** - Decrement (8-bit)
+/*
+ * Field-script opcode DEC (0x97): Dest--, 8 bits, wraps around
  *
- * Memory layout:
- *
- * | 0x97 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Decrements the 8-bit value found at bank B, address A. If the value is
- * 0x00, it will roll over to 0xFF. If you specify a 16-bit bank, only the
- * lower byte will be decremented, and if the lower byte is 0x00, the higher
- * byte will be unaffected whilst the lower byte will return to 0xFF.
+ * In a bank for 16 bits only the low byte changes.
  */
 s32 OpcodeFuncDec(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2392,18 +2136,8 @@ s32 OpcodeFuncDec(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x98 - **DEC2** - Decrement (16-bit)
- *
- * Memory layout:
- *
- * | 0x98 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Decrements the 16-bit value found at bank B, address A. If the value is
- * 0x0000, it will roll over to 0xFFFF.
+/*
+ * Field-script opcode DEC2 (0x98): Dest--, 16 bits, wraps around
  */
 s32 OpcodeFuncDec2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2414,18 +2148,10 @@ s32 OpcodeFuncDec2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x99 - **RANDM** - Random
+/*
+ * Field-script opcode RANDM (0x99): a random byte into Dest
  *
- * Memory layout:
- *
- * | 0x99 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Destination address.
- * @details
- * Places a random 8-bit value into the destination bank and address specified.
- * If you specify a 16-bit bank, only the lower byte is randomised.
+ * In a bank for 16 bits only the low byte changes.
  */
 s32 OpcodeFuncRandm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2606,7 +2332,7 @@ s32 OpcodeFuncStpal(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("stpal", 4);
     }
-    rect.y = FieldEventReadMemoryU8(1, 2) + 480;
+    rect.y = FieldEventReadMemoryU8(1, 2) + PALETTE_VRAM_Y;
     rect.x = 0;
     rect.w = GET_PARAM_U8(4) + 1;
     rect.h = 1;
@@ -2621,7 +2347,7 @@ s32 OpcodeFuncLdpal(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("ldpal", 4);
     }
-    rect.y = FieldEventReadMemoryU8(2, 3) + 480;
+    rect.y = FieldEventReadMemoryU8(2, 3) + PALETTE_VRAM_Y;
     rect.x = 0;
     rect.w = GET_PARAM_U8(4) + 1;
     rect.h = 1;
@@ -2717,12 +2443,13 @@ s32 OpcodeFuncAdpal(void) {
         if (blue < 0) {
             blue = 0;
         }
-        g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & 0x8000);
+        g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
     }
     PC_INC(10);
     return 1;
 }
 
+// Multiplies the colours of a palette, 64 leaves them as they are. Colour 0 is transparent and stays out.
 s32 OpcodeFuncMppal(void) {
     s16 i, count;
     u16 red, green, blue;
@@ -2744,6 +2471,7 @@ s32 OpcodeFuncMppal(void) {
         if (color) {
             red = (color << 1) & 0x3E;
             red = (redScale * red) >> 7;
+            //! @bug 0x3F lets in the top bit of the colour below, for green and for blue; the mask should be 0x3E
             green = (color >> 4) & 0x3F;
             green = (greenScale * green) >> 7;
             blue = (color >> 9) & 0x3F;
@@ -2757,7 +2485,7 @@ s32 OpcodeFuncMppal(void) {
             if (red >= 32) {
                 red = 31;
             }
-            g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & 0x8000);
+            g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
         }
     }
     PC_INC(10);

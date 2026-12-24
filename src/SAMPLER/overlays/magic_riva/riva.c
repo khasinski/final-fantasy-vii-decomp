@@ -43,13 +43,13 @@ typedef struct {
     SVECTOR Pos;
     SVECTOR Velocity;
     char pad[8];
-    s16 ActingUnit;
+    s16 TargetIndex; // nothing uses it
     s16 CasterIndex;
 } RivaData;
 
 typedef struct {
-    s16 StartFrame; // EFFECT_DONE when the entry is free
-    s16 AnimationFrame;
+    s16 StartFrame;     // EFFECT_DONE when the entry is free
+    s16 AnimationFrame; // never set: what the texture left here gives the drop its shape
     SVECTOR Pos;
     SVECTOR Velocity;
 } RivaSplash;
@@ -61,9 +61,7 @@ typedef struct {
 } RivaCamera;
 
 extern RivaData g_BattleEffectSlots[];
-extern u8 g_BattleCameraFocusSlot; // acting unit
-
-// Both buffers reuse the memory of the texture.
+extern u8 g_BattleCameraFocusSlot; // the target of the action if it has only one
 
 static RivaData* riva_pulse_effect;
 static RivaCamera riva_camera;
@@ -86,19 +84,19 @@ u_long riva_monster_model[] = {
 u_long riva_texture[] = {
 #include "magic_riva/riva_texture.inc"
 };
-u_long riva_sphere_model[] = {
+s32 riva_sphere_model[] = {
 #include "magic_riva/riva_sphere_model.inc"
 };
-u_long riva_backdrop_model[] = {
-#include "magic_riva/riva_backdrop_model.inc"
+s32 riva_wave_roll_model[] = {
+#include "magic_riva/riva_wave_roll_model.inc"
 };
-u_long riva_wave_model[] = {
+s32 riva_wave_model[] = {
 #include "magic_riva/riva_wave_model.inc"
 };
-u_long riva_pulse_model[] = {
+s32 riva_pulse_model[] = {
 #include "magic_riva/riva_pulse_model.inc"
 };
-u_long riva_tidal_model[] = {
+s32 riva_tidal_model[] = {
 #include "magic_riva/riva_tidal_model.inc"
 };
 SVECTOR riva_tidal_shape0[TIDAL_VERTEX_COUNT] = {
@@ -3476,7 +3474,10 @@ SVECTOR riva_tidal_shape6[TIDAL_VERTEX_COUNT] = {
     {-11171, -788, 9857, 0},
 };
 // the vertices at every fourth frame
-SVECTOR* riva_tidal_shapes[7] = {riva_tidal_shape0, riva_tidal_shape1, riva_tidal_shape2, riva_tidal_shape3, riva_tidal_shape4, riva_tidal_shape5, riva_tidal_shape6};
+SVECTOR* riva_tidal_shapes[7] = {
+    riva_tidal_shape0, riva_tidal_shape1, riva_tidal_shape2, riva_tidal_shape3, riva_tidal_shape4, riva_tidal_shape5,
+    riva_tidal_shape6,
+};
 u_long riva_spray_frames[50] = {
     8227, 8, 0x10000, 256, 0xFFF0FFF0, 0xE00000, 0x7908002E, 0x1F0020, 0x10000, 256, 0xFFEEFFF0, 0xE00020,
     0x7908002E, 0x1F0020, 0x10000, 256, 0xFFECFFF0, 0xE00040, 0x7908002E, 0x1F0020, 0x10000, 256, 0xFFEAFFF0,
@@ -3491,14 +3492,14 @@ SVECTOR riva_sphere_rot1 = {0, 0, 0, 0};
 SVECTOR riva_sphere_rot2 = {0, 0, 0, 0};
 ModelRenderDesc riva_sphere_desc = {riva_sphere_model, MODEL_SEMI_TRANS, 0, 128, 32, 0};
 MovedModelRenderDesc riva_burst_desc = {{riva_sphere_model, MODEL_SEMI_TRANS, 0, 255, 32, 0}, riva_face_offset};
-BattleSpriteDesc riva_droplet_desc = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, 30920};
+BattleSpriteDesc riva_droplet_desc = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, MAGIC_CLUT(3)};
 MATRIX riva_droplet_matrix = {
     {
         {0},
     },
     {0},
 };
-BattleSpriteDesc riva_splash_desc = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, 30920};
+BattleSpriteDesc riva_splash_desc = {-24, -24, 128, 0, 48, 48, 128, 128, 128, 46, 46, MAGIC_CLUT(3)};
 MATRIX riva_splash_matrix = {
     {
         {0},
@@ -3514,7 +3515,7 @@ MATRIX riva_pulse_matrix = {
     },
     {0},
 };
-ModelRenderDesc riva_wave_desc = {riva_backdrop_model, 0, 0, 128, 32, 0};
+ModelRenderDesc riva_wave_desc = {riva_wave_roll_model, 0, 0, 128, 32, 0};
 SVECTOR riva_wave_rot1 = {0, 0, 0, 0};
 SVECTOR riva_wave_rot2 = {0, 2048, 0, 0};
 ModelRenderDesc riva_tidal_desc = {riva_tidal_model, MODEL_DEPTH_CUE | MODEL_PRIM_TPAGE, 0, 0, 32, 0};
@@ -3524,7 +3525,7 @@ SpriteRenderDesc riva_spray_desc = {riva_spray_frames, {128, 128, 128, 46}, 0, 0
 SVECTOR riva_droplet_rot = {0, 0, 0, 0};
 SVECTOR riva_droplet_offset = {3000, 0, 0, 0};
 
-// Every face of the sphere flies off in the direction of its centre.
+// Every face of the sphere flies off in the direction of the face's centre.
 static void RivaSetupBurst(void) {
     SVECTOR* verts;
     s16* face;
@@ -3536,8 +3537,8 @@ static void RivaSetupBurst(void) {
     s32 i;
     s32 n;
 
-    verts = (SVECTOR*)(riva_sphere_model + 1);
-    face = (s16*)&verts[VERTEX_INDEX(*(s32*)riva_sphere_model)];
+    verts = MODEL_VERTICES(riva_sphere_model);
+    face = (s16*)&verts[VERTEX_INDEX(riva_sphere_model[0])];
     count = *face;
     face += 2;
     n = 0;
@@ -3708,6 +3709,7 @@ static void RivaUpdateSplash(RivaSplash* splash) {
             return;
         }
     }
+    // Bug: the speed goes on changing while the battle is paused.
     splash->Velocity.vy += 12;
     splash->Velocity.vx -= splash->Velocity.vx >> 3;
     splash->Velocity.vz -= splash->Velocity.vz >> 3;
@@ -3735,7 +3737,7 @@ static void RivaUpdateSplashes(void) {
     }
 }
 
-// A model at the centre of the field whose size pulses. From
+// A flat sheet over the whole ground whose size pulses a little. From
 // PULSE_FRONT_FRAMES on it is drawn behind everything else.
 static void RivaRenderPulse(void) {
     MATRIX matrix;
@@ -3765,7 +3767,8 @@ static void RivaRenderPulse(void) {
     }
 }
 
-// The wave that rises under the summon and moves towards the camera.
+// The wave that rises under the summon and moves towards the camera: a textured
+// barrel that rolls, and a translucent shell over a quarter of it.
 static void RivaRenderWave(void) {
     MATRIX local;
     MATRIX world;
@@ -3836,11 +3839,11 @@ static void RivaRenderTidalWave(void) {
 
     if (g_BattlePaused == 0 && effect->AnimationFrame < TIDAL_LENGTH) {
         if (effect->AnimationFrame % TIDAL_MORPH_FRAMES == 0) {
-            RivaMorphStart((SVECTOR*)&riva_tidal_model[1],
+            RivaMorphStart(MODEL_VERTICES(riva_tidal_model),
                            riva_tidal_shapes[effect->AnimationFrame / TIDAL_MORPH_FRAMES], riva_tidal_steps,
                            TIDAL_MORPH_FRAMES, TIDAL_VERTEX_COUNT);
         }
-        RivaMorphStep((SVECTOR*)&riva_tidal_model[1], riva_tidal_steps, TIDAL_VERTEX_COUNT);
+        RivaMorphStep(MODEL_VERTICES(riva_tidal_model), riva_tidal_steps, TIDAL_VERTEX_COUNT);
     }
     riva_tidal_rot.vy = riva_caster_model->rootRot.vy;
     RotMatrixYXZ(&riva_tidal_rot, &local);
@@ -3975,7 +3978,7 @@ static void RivaAnimationUpdate(void) {
                 child->Pos.vz = rcos(caster->rootRot.vy);
                 child->Velocity.vx = 0;
                 child->Velocity.vz = -rcos(caster->rootRot.vy) / RISE_LENGTH;
-                child->ActingUnit = effect->ActingUnit;
+                child->TargetIndex = effect->TargetIndex;
                 child->CasterIndex = effect->CasterIndex;
             }
         } else if ((frame -= 30) < RISE_LENGTH - 30) {
@@ -4117,7 +4120,7 @@ void MAGIC_Riva(s32 targetMask, s16 caster) {
     effect->Pos.vy = -2000;
     effect->Pos.vz = rcos(riva_caster_model->rootRot.vy);
     effect->CasterIndex = caster;
-    effect->ActingUnit = g_BattleCameraFocusSlot;
+    effect->TargetIndex = g_BattleCameraFocusSlot;
     effect = &g_BattleEffectSlots[BattleEffectRegister(RivaCameraUpdate)];
     effect->Pos.vx = 0;
     effect->Pos.vy = -2000;

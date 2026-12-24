@@ -7,12 +7,6 @@
 #include <libapi.h>
 #include <romio.h>
 
-// -1 when closed
-
-// text of one format argument
-
-// "sio:"
-
 void AddSIO(void);
 void DelSIO(void);
 s32 printf(char* fmt, ...);
@@ -20,6 +14,7 @@ s32 printf(char* fmt, ...);
 s32 g_DebugConsoleReady = 0;
 u8* g_HexDigits = "0123456789abcdef";
 
+// -1 when closed; the input is never opened
 static s32 g_DebugInputFd;
 static s32 g_DebugOutputFd;
 static s32 g_DebugInputEvent;
@@ -27,7 +22,7 @@ static s32 g_DebugOutputEvent;
 static s32 g_DebugLineLength;
 static s32 g_DebugFieldLength;
 static u8 g_DebugLine[0x100];
-static u8 g_DebugField[0x20];
+static u8 g_DebugField[0x20]; // text of one format argument
 
 static void DebugWrite(u8* text, s32 length) {
     if (g_DebugOutputFd != -1) {
@@ -145,7 +140,7 @@ static void DebugFormat(char** args) {
                 break;
             case 'c':
                 i++;
-                g_DebugLine[g_DebugLineLength++] = *(u8*)arg++;
+                g_DebugLine[g_DebugLineLength++] = *arg++;
                 break;
             default:
                 g_DebugLine[g_DebugLineLength++] = fmt[i];
@@ -206,6 +201,7 @@ void DebugConsoleOpen(void) {
     if (g_DebugOutputEvent != -1 && EnableEvent(g_DebugOutputEvent) == 1) {
         g_DebugOutputFd = open("sio:", O_WRONLY);
         if (g_DebugOutputFd != -1) {
+            // @bug prints nothing, g_DebugConsoleReady is still 0
             DebugPrintf("\nFinal Fantasy VII Debug Console.\n");
         }
     }

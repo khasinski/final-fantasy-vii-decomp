@@ -57,7 +57,7 @@ void SysFadeUpdate(void) {
         break;
     case FFT_INV4_TO_FIELD_SUB:
         g_FadeLevel -= 8;
-        if (g_FadeLevel == 0 || g_FieldMovieJustStarted == 1) {
+        if (g_FadeLevel == 0 || g_FieldMoviePlaying == 1) {
             g_FadeType = FFT_INSTANT;
         } else if (g_FadeLevel < 0) {
             g_FadeLevel = 128;

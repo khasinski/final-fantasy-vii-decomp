@@ -12,9 +12,9 @@
 static s32 ReadDiskNo(void);
 
 static s32 s_LzsSector;
-static s32 s_LzsSize;
+static s32 s_LzsSize; // not used
 static u8 s_CdBuffer[LZS_CHUNK_SECTORS * 2048];
-static u8 s_CdWork[212];
+static u8 s_CdWork[212]; // not used
 
 void SysCdromInit(void) {
     while (!CdInit()) {
@@ -35,12 +35,12 @@ void SysCdromSetFrameVSyncs(s32 vsyncs) {
 }
 
 // Returns 1 when another request is in progress
-inline s32 SysCdromStartRequest(s32 op, s32 sector, s32 size, void* dst, void (*cb)(void)) {
+inline s32 SysCdromStartRequest(s32 op, s32 sector, size_t size, void* dst, void (*cb)(void)) {
     if (g_CdRequest.op) {
         return 1;
     }
     CdIntToPos(sector, &g_CdRequest.loc);
-    g_CdRequest.sectors = (u32)(size + 2047) / 2048;
+    g_CdRequest.sectors = (size + 2047) / 2048;
     g_CdRequest.dst = dst;
     g_CdRequest.callback = cb;
     g_CdRequest.op = op;
@@ -62,6 +62,7 @@ s32 SysCdromStartLoadLzs(s32 sector, s32 size, void* dst, void (*cb)(void)) {
     return 0;
 }
 
+// @bug here and in the next two: CdControlB returns 1 for success, so the command repeats until it fails
 void SysCdromPause(void) {
     if (g_CdRequest.op) {
         while (CdControlB(CdlPause, NULL, NULL)) {
@@ -87,11 +88,13 @@ void SysCdromRecover(void) {
     }
 }
 
-// The buffer holds DISKINFO.CNF: DISK0001, where [7] is '1'
+// For DISKINFO.CNF (DISK0001, where [7] is '1').
+// @bug nothing reads that file here: the buffer has the last chunk of an LZS file
 static s32 ReadDiskNo(void) { return s_CdBuffer[7] - '0'; }
 
 s32 SYS_GetDiskNo(void) { return g_CdRequest.disc; }
 
+// Not called: SystemCdromReadChain ends with its own copy, which does not compile the same as an inline call
 static s32 CdRunCallback(void) {
     CdRequest* request = &g_CdRequest;
 
@@ -104,7 +107,8 @@ static s32 CdRunCallback(void) {
     return g_CdRequest.op;
 }
 
-// Goes one step further with the request; call it every frame until it returns CDOP_IDLE
+// Goes one step further with the request; call it until it returns CDOP_IDLE.
+// @bug polls is local, so it is not kept between the calls and has no value in the wait steps
 s32 SystemCdromReadChain(void) {
     s32 polls;
     s32 status;
@@ -237,7 +241,7 @@ void SystemLzsDecompress(u8* src, u8* dst) {
 
     flagCount = 0;
     dstStart = dst;
-    srcEnd = src + *(u32*)src + 3;
+    srcEnd = src + *(u32*)src + 3; // @bug one too low: a literal in the last byte is lost
     src += 4;
     for (;;) {
         if (!flagCount) {

@@ -311,7 +311,7 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
         sinCosX = SIN_COS(model->rotationX);
         cosX = COS(sinCosX);
         sinY = SIN(SIN_COS(model->rotationY));
-        sinX = (s16)sinCosX;
+        sinX = SIN(sinCosX);
         cosY = COS(SIN_COS(model->rotationY));
         sinXsinY = ((sinX * sinY << 4) & ~0xFFFF) >> 16;
         sinXcosY = ((sinX * cosY << 4) & ~0xFFFF) >> 16;
@@ -331,7 +331,7 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
             gte_SetTransMatrix(camera);
             gte_ldlv0(matrices->t);
             gte_rt();
-            gte_stlvnl(matrices->t);
+            gte_stlvl(matrices->t);
             gte_ldclmv(matrices);
             gte_rtir();
             gte_stclmv(matrices);
@@ -349,13 +349,13 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
             u32 rotationY = 0;
             u32 rotationZ = 0;
             FieldModelTrack* track = &animation->tracks[i];
-            u8* rotations = frame + animation->rotations;
+            u8* rotations = &animation->rotations[frame];
             FieldModelBone* bone = &model->bones[i];
             MATRIX* matrix = &matrices[i + 1];
             MATRIX* parent;
             MATRIX* partMatrix;
             s32 translationTracks = *(s32*)&track->translationX;
-            s32 rotationTracks = *(s32*)track;
+            s32 rotationTracks = *(s32*)track; // the highest byte is translationZ
             s8 trackX = rotationTracks;
             s8 trackY = track->rotationY;
             s8 trackZ = track->rotationZ;
@@ -395,12 +395,12 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
             }
             gte_ldlv0(matrix->t);
             gte_rt();
-            gte_stlvnl(matrix->t);
+            gte_stlvl(matrix->t);
             sinCosX = SIN_COS(rotationX);
             {
                 s32 cosX = COS(sinCosX);
                 s32 sinY = SIN(SIN_COS(rotationY));
-                s32 sinX = (s16)sinCosX;
+                s32 sinX = SIN(sinCosX);
                 s32 cosY = COS(SIN_COS(rotationY));
                 s32 sinZ = SIN(SIN_COS(rotationZ));
                 s32 cosZ = COS(SIN_COS(rotationZ));
@@ -443,6 +443,8 @@ void FieldModelAnimCalcMtrxs(FieldModel* model, MATRIX* camera, s32 animationId,
                 gte_stclmv(&matrix->m[0][2]);
             }
         }
+        // The matrices are without the camera then, so it goes into matrix 0; FieldModelPrepareRender applies it.
+        // Word by word: assigning the MATRIX gives other code.
         if (model->parentId != -1) {
             s32* dst = (s32*)model->partMatrices;
             s32* src = (s32*)camera;

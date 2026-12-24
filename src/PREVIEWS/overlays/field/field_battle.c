@@ -58,7 +58,7 @@ void FieldBattleCheck(void) {
     if (!Savemap.memory_bank_4[STEP_COUNTER] && Savemap.memory_bank_4[STEP_COUNTER + 1] != 255) {
         Savemap.memory_bank_4[STEP_COUNTER + 1]++;
     }
-    if (!ENCOUNTERS_ENABLED(encTable->rate) || g_FieldMovieJustStarted || g_FieldState.battlesDisabled) {
+    if (!ENCOUNTERS_ENABLED(encTable->rate) || g_FieldMoviePlaying || g_FieldState.battlesDisabled) {
         return;
     }
 

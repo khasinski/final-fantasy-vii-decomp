@@ -102,8 +102,6 @@ enum {
 };
 
 // Character codes, the others are in main/sysmenu.h
-#define CHAR_FIRST_HALF_VOICED 0x29 // kana with a voicing mark come first, then those with the round mark
-#define CHAR_FIRST_UNVOICED 0x33
 
 typedef struct {
     s16 left;
@@ -278,9 +276,6 @@ extern s32 g_BattleDebugDumpFrames;
 // Debug log, never read
 extern s32 g_BattleEventVectorCount;
 extern BattleEventVector g_BattleEventVectors[];
-
-extern u16 g_Pad1BattleKeysPressed;
-extern u16 g_Pad1BattleKeysRepeat;
 
 void BattleQueuePendingAction(s16 unit, s16 command, s16 action, u16 targets, u16 allTargets, s16 listIndex);
 

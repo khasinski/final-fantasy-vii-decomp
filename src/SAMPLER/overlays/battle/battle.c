@@ -11,7 +11,6 @@ extern s16 g_BattleSelectableMask;
 #define SPELL_NONE 0xFF
 // Messages of BattleBannerSetMessage
 #define BATTLE_TEXT_DEFEAT 8
-#define BATTLE_TEXT_STOPPED 42
 // g_BattleImpactSfxId and g_BattleImpactEffectId, both -1 if none
 typedef struct {
     s32 sfxId;
@@ -449,9 +448,9 @@ static void BattleResultsMain(void) {
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         BattleItemEntry* item = &g_BattleItemList[i];
 
-        Savemap.inventory[i] = ITEM_NONE;
+        Savemap.inventory[i] = INV_EMPTY;
         if (item->id != ITEM_NONE) {
-            Savemap.inventory[i] = (item->id & 0x1FF) | ((item->count << 9) & ~0x1FF);
+            Savemap.inventory[i] = INV_ID(item->id) | (INV_STACK(item->count) & ~0x1FF);
         }
     }
 
@@ -494,7 +493,7 @@ static void BattleResultsMain(void) {
 
         level->xp = exp;
         level->xpNextLevel = g_LevelUpExp[i] - exp;
-        level->levelProgressBar = level->xp * 61 / g_LevelUpExp[i];
+        level->levelProgressBar = level->xp * LEVEL_BAR_WIDTH / g_LevelUpExp[i];
         if (!(g_BattleState.units[i].status & UNIT_DEAD)) {
             g_ResultsExpGained[i] = g_BattleRewards.exp;
         } else {
@@ -779,9 +778,9 @@ static void BattleInitMain(void) {
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         u16 entry = Savemap.inventory[i];
 
-        if (entry != ITEM_NONE) {
-            u16 itemId = entry & 0x1FF;
-            u16 count = entry >> 9;
+        if (entry != INV_EMPTY) {
+            u16 itemId = INV_ID(entry);
+            u16 count = INV_COUNT(entry);
             BattleItemEntry* item = &g_BattleItemList[numItems];
 
             numItems++;

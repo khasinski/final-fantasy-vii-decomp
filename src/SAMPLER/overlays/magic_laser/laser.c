@@ -26,6 +26,7 @@ extern LaserData g_BattleEffectSlots[];
 u_long laser_texture[] = {
 #include "magic_laser/laser_texture.inc"
 };
+// the frames of both sprites lie behind the picture
 SpriteRenderDesc laser_muzzle_desc = {&laser_texture[24600], {128, 128, 128, 46}, 0, 0};
 SpriteRenderDesc laser_impact_desc = {&laser_texture[24620], {128, 128, 128, 44}, 0, 0};
 
@@ -76,8 +77,9 @@ static void LaserRenderBeam(void) {
         prim->v0 = prim->v2 = v;
         v = (effect->AnimationFrame * 32) | 31;
         prim->tpage = 0x2E;
-        prim->clut = 0x7808;
+        prim->clut = MAGIC_CLUT(0);
         prim->v1 = prim->v3 = v;
+        // Bug: this passes what the entry holds, not its address, so the beam follows the last prim of the entry.
         AddPrim(g_cDb->ot[otz >> 2], prim);
     }
     if (g_BattlePaused == 0) {

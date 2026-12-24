@@ -124,7 +124,7 @@ s32 BattleMenuVsyncUpdate(void) {
         InputUpdateBattleKeyStates();
         // Circle on the second pad steps a paused battle
         if (g_BattlePaused && g_SavemapBusy &&
-            ((g_Pad1BattleKeysPressed & PAD_CIRCLE) || (g_Pad1BattleKeysRepeat & PAD_CIRCLE))) {
+            ((g_Pad1BattleKeys.pressed & PAD_CIRCLE) || (g_Pad1BattleKeys.repeat & PAD_CIRCLE))) {
             g_BattlePaused = 0;
         } else {
             g_BattlePaused = g_SavemapBusy;

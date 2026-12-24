@@ -1,7 +1,7 @@
 HvshotRenderCharge = 0x801A0000; // type:func
 HvshotRenderSpark = 0x801A0230; // type:func
 HvshotRenderDebris = 0x801A0398; // type:func
-HvshotRenderDust = 0x801A0658; // type:func
+HvshotRenderHitSpark = 0x801A0658; // type:func
 HvshotAnimationUpdate = 0x801A07D0; // type:func
 HvshotAttachToTarget = 0x801A0F30; // type:func
 MAGIC_Hvshot = 0x801A0F84; // type:func
@@ -13,5 +13,5 @@ hvshot_charge_rot2 = 0x801A48B8;
 hvshot_charge_scale2 = 0x801A48C4;
 hvshot_spark_desc = 0x801A48D4;
 hvshot_debris_desc = 0x801A4904;
-hvshot_dust_desc = 0x801A4934;
+hvshot_hit_spark_desc = 0x801A4934;
 hvshot_debris_tumble = 0x801A4984;

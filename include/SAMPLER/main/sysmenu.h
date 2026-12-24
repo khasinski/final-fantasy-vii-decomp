@@ -33,7 +33,7 @@ enum {
 
 #define FONT_GLYPH_SIZE 12
 #define FONT_GLYPHS_PER_ROW 21
-#define FONT_PAGE_V 132 // odd pages start at this texture row
+#define FONT_PAGE_V 132 // lower half of a texture page: font pages 1, 3, 4 and 5 start here
 #define FONT_TPAGE_X 896
 #define FONT_TPAGE2_DX (-64) // pages 4 and 5 live in the texture page to the left
 #define FONT_CLUT_Y 496      // 8 text colours, one per row
@@ -42,8 +42,14 @@ enum {
 #define MENU_TPAGE_X 960
 #define MENU_TPAGE_Y 256
 #define MENU_TPAGE 0x1F // the same, 4bpp
+#define MENU_TPAGE_ABR(abr) (MENU_TPAGE | (abr) << 5) // with a semi-transparency rate
 #define MENU_CLUT_X 256
 #define MENU_CLUT_Y 480
+
+#define CHAR_FIRST_HALF_VOICED 0x29 // kana with a voicing mark come first, then those with the round mark
+#define CHAR_FIRST_UNVOICED 0x33
+
+#define LEVEL_BAR_WIDTH 61 // full bar of the way to the next level
 
 extern Gpu g_PolyPtr; // next free primitive
 

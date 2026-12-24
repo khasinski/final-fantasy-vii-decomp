@@ -1292,6 +1292,8 @@ typedef struct {
     void* reserved2;    // (initialized to NULL)
 } FieldModelData;
 
+#define GET_ANIMATIONS(model) ((FieldModelAnimation*)((model)->modelData + (model)->animationOffset))
+
 // The start of a file with models of this engine
 typedef struct {
     u8 count;
@@ -1809,7 +1811,7 @@ extern u8 g_BattleModeFlags;
 extern u16 g_EncounterDanger;
 extern u8 g_EncounterTriggered;
 extern u8 g_EncounterCheckTimer;
-extern volatile s16 g_FieldMovieJustStarted;
+extern volatile s16 g_FieldMoviePlaying;
 void SystemMenuAddHpByPartyId(s32 partySlot, s32 amount);
 void SystemMenuAddMpByPartyId(s32 partySlot, s32 amount);
 u16 SaveCalcChecksum(u16 len, u8* data);

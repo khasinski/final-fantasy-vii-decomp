@@ -19,7 +19,7 @@
 #define PARTICLE_HOLD_FRAMES 14
 #define PARTICLE_FADE_FRAMES 8
 #define DEBRIS_COUNT 50
-#define DUST_COUNT 30
+#define HIT_SPARK_COUNT 30
 
 typedef struct {
     s16 StartFrame; // the particles keep their sprite index (0-2) here
@@ -42,7 +42,7 @@ extern HvshotData g_BattleEffectSlots[];
 u_long hvshot_texture[] = {
 #include "magic_hvshot/hvshot_texture.inc"
 };
-u_long hvshot_charge_model[] = {
+s32 hvshot_charge_model[] = {
 #include "magic_hvshot/hvshot_charge_model.inc"
 };
 MATRIX hvshot_charge_matrix = {
@@ -56,28 +56,28 @@ MATRIX hvshot_charge_matrix = {
 ModelRenderDesc hvshot_charge_desc = {hvshot_charge_model, 0, 0, 128, 0, 0};
 SVECTOR hvshot_charge_rot1 = {0, 0, 0, 0};
 SVECTOR hvshot_charge_rot2 = {0, 0, 0, 0};
-CVECTOR hvshot_unused_color = {104, 64, 26, 128};
+s32* hvshot_unused_model = &hvshot_charge_model[1];
 VECTOR hvshot_charge_scale2 = {4608, 4608, 4608, 0};
 BattleSpriteDesc hvshot_spark_desc[3] = {
-    {-16, -16, 128, 0, 32, 32, 128, 128, 128, 46, 44, 30728},
-    {-12, -12, 128, 32, 24, 24, 128, 128, 128, 46, 44, 30728},
-    {-8, -8, 128, 56, 16, 16, 128, 128, 128, 46, 44, 30728},
+    {-16, -16, 128, 0, 32, 32, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
+    {-12, -12, 128, 32, 24, 24, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
+    {-8, -8, 128, 56, 16, 16, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
 };
 BattleSpriteDesc hvshot_debris_desc[3] = {
-    {-16, -16, 160, 0, 32, 32, 128, 128, 128, 44, 44, 30792},
-    {-12, -12, 152, 32, 24, 24, 128, 128, 128, 44, 44, 30792},
-    {-8, -8, 144, 56, 16, 16, 128, 128, 128, 44, 44, 30792},
+    {-16, -16, 160, 0, 32, 32, 128, 128, 128, 44, 44, MAGIC_CLUT(1)},
+    {-12, -12, 152, 32, 24, 24, 128, 128, 128, 44, 44, MAGIC_CLUT(1)},
+    {-8, -8, 144, 56, 16, 16, 128, 128, 128, 44, 44, MAGIC_CLUT(1)},
 };
-BattleSpriteDesc hvshot_dust_desc[3] = {
-    {-16, -16, 128, 0, 32, 32, 128, 128, 128, 46, 44, 30728},
-    {-12, -12, 128, 32, 24, 24, 128, 128, 128, 46, 44, 30728},
-    {-8, -8, 128, 56, 16, 16, 128, 128, 128, 46, 44, 30728},
+BattleSpriteDesc hvshot_hit_spark_desc[3] = {
+    {-16, -16, 128, 0, 32, 32, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
+    {-12, -12, 128, 32, 24, 24, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
+    {-8, -8, 128, 56, 16, 16, 128, 128, 128, 46, 44, MAGIC_CLUT(0)},
 };
 MATRIX hvshot_unused_matrix;
 HvshotTumble hvshot_debris_tumble[100]; // one per effect slot
 
 // Two copies of the charge model on the gun, growing and turning against each
-// other.
+// other. The screen turns white at the end.
 static void HvshotRenderCharge(void) {
     VECTOR scale;
     MATRIX matrix;
@@ -193,25 +193,27 @@ static void HvshotRenderDebris(void) {
     }
 }
 
-static void HvshotRenderDust(void) {
+// A spark that flies off the target in a straight line.
+static void HvshotRenderHitSpark(void) {
     HvshotData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame;
 
     frame = effect->AnimationFrame;
     if (frame < PARTICLE_HOLD_FRAMES) {
-        hvshot_dust_desc[effect->StartFrame].r = hvshot_dust_desc[effect->StartFrame].g =
-            hvshot_dust_desc[effect->StartFrame].b = 128;
+        hvshot_hit_spark_desc[effect->StartFrame].r = hvshot_hit_spark_desc[effect->StartFrame].g =
+            hvshot_hit_spark_desc[effect->StartFrame].b = 128;
     } else {
         frame -= PARTICLE_HOLD_FRAMES;
         if (frame >= PARTICLE_FADE_FRAMES) {
             effect->StartFrame = EFFECT_DONE;
             return;
         }
-        hvshot_dust_desc[effect->StartFrame].r = hvshot_dust_desc[effect->StartFrame].g =
-            hvshot_dust_desc[effect->StartFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES - 128;
+        // - 128 is + 128 in a byte
+        hvshot_hit_spark_desc[effect->StartFrame].r = hvshot_hit_spark_desc[effect->StartFrame].g =
+            hvshot_hit_spark_desc[effect->StartFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES - 128;
     }
     BattleSetBillboardMatrix(&effect->Pos, effect->Scale, 0);
-    g_BattlePrim = BattleEffectSpriteAdd(&hvshot_dust_desc[effect->StartFrame], g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleEffectSpriteAdd(&hvshot_hit_spark_desc[effect->StartFrame], g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->AnimationFrame++;
         effect->Pos.vx += effect->Velocity.vx;
@@ -259,6 +261,7 @@ static void HvshotAnimationUpdate(void) {
                         rot.vy = (rand() & 0x3FF) - 0x200;
                         rot.vz = 0;
                         RotMatrixYXZ(&rot, &matrix);
+                        // Bug: the charge is at (0, 0, -180), so the sparks meet beside it.
                         matrix.t[0] = matrix.t[1] = matrix.t[2] = -180;
                         CompMatrix(&gun, &matrix, &matrix);
                         SetRotMatrix(&matrix);
@@ -302,8 +305,8 @@ static void HvshotAnimationUpdate(void) {
                             hvshot_debris_tumble[slot].spin.vy = rand() % 150 + 50;
                             hvshot_debris_tumble[slot].spin.vz = rand() % 150 + 50;
                         }
-                        for (i = 0; i < DUST_COUNT; i++) {
-                            child = &g_BattleEffectSlots[BattleEffectRegister(HvshotRenderDust)];
+                        for (i = 0; i < HIT_SPARK_COUNT; i++) {
+                            child = &g_BattleEffectSlots[BattleEffectRegister(HvshotRenderHitSpark)];
                             BattleGetPartPosition(effect->TargetIndex,
                                                   g_BattleModels[effect->TargetIndex].boneIndices[0], &child->Pos);
                             offset.vx = offset.vy = 0;
@@ -314,7 +317,7 @@ static void HvshotAnimationUpdate(void) {
                             RotMatrixYXZ(&rot, &matrix);
                             ApplyMatrixSV(&matrix, &offset, &child->Velocity);
                             child->Scale = rand() % 0x1800 + 0x800;
-                            child->StartFrame = rand() % LEN(hvshot_dust_desc);
+                            child->StartFrame = rand() % LEN(hvshot_hit_spark_desc);
                         }
                     }
                 } else {

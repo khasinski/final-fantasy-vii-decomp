@@ -180,7 +180,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
 void DebugRunEveryLoop(void) {}
 
 void FieldCameraAssign(void) {
-    if (g_FieldMovieJustStarted == 0 || g_FieldState.movieCamDisabled == 1) {
+    if (g_FieldMoviePlaying == 0 || g_FieldState.movieCamDisabled == 1) {
         g_FieldCamera = *g_FieldCameraP;
     } else {
         g_FieldCamera = g_MovieCamera;
@@ -196,7 +196,7 @@ void FieldUpdateMovieStream(void) {
     }
     if (g_FieldState.eventCmd == EVTCMD_ABORT_MOVIE) {
         SysMovieAbortPlay();
-        g_FieldMovieJustStarted = 0;
+        g_FieldMoviePlaying = 0;
         g_FieldMoviePlayed = 0;
         g_FieldState.eventCmdState = EVTCMDST_DONE;
         return;
@@ -212,9 +212,9 @@ void FieldUpdateMovieStream(void) {
             g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
             g_FieldMoviePlayed = 1;
         }
-        if (g_FieldMovieJustStarted == 1) {
+        if (g_FieldMoviePlaying == 1) {
             g_FieldMovieJustEnded = 1;
-            g_FieldMovieJustStarted = 0;
+            g_FieldMoviePlaying = 0;
             g_FieldMoviePlayed = 0;
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
@@ -226,7 +226,7 @@ void FieldUpdateMovieStream(void) {
         if (g_FieldState.eventCmd == EVTCMD_PLAY_MOVIE) {
             g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
             SysMovieStartPlay();
-            g_FieldMovieJustStarted = 1;
+            g_FieldMoviePlaying = 1;
         }
         break;
     }

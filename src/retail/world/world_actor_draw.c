@@ -19,8 +19,6 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving);
 
 void WorldActorDrawShadow(WorldActor* actor);
 
-#define GET_ANIMATIONS(model) ((FieldModelAnimation*)((model)->modelData + (model)->animationOffset))
-
 void WmMoveActiveEntity(s32 dx, s32 dz) {
     if ((g_WorldActiveActor != NULL) && ((dx != 0) || (dz != 0))) {
         g_WorldActiveActor->pos.vx += dx;

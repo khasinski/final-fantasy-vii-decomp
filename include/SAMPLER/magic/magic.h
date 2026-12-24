@@ -6,11 +6,6 @@
 // Public interface of the MAGIC/*.BIN effect overlays, consumed by battle.
 // Every overlay is loaded to 0x801A0000, so at most one is ever resident.
 
-// An overlay entrypoint, as stored in battle's dispatch tables. The result
-// form is for the limit break table, whose caller keeps the returned v0.
-typedef void (*MagicEntry)(s32 targetMask, s32 callbackArg);
-typedef s32 (*MagicEntryResult)(s32 targetMask, s32 callbackArg);
-
 typedef struct {
     s32 numOffsets;
     s32 offsets[1]; // numOffsets byte offsets from the start of the file
@@ -40,7 +35,5 @@ void MAGIC_Iyashi(s32 targetMask, s32 caster);
 void MAGIC_Kyogiri(s32 targetMask, s32 caster);
 void MAGIC_Laser(s32 targetMask, s32 caster);
 void MAGIC_Threat(s32 targetMask, s32 caster);
-
-// Called by the battle code, but not on the disc
 
 #endif

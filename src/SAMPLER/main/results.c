@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3 G=8 COMM=true
 
 #include "main/main_private.h"
+#include "main/sysmenu.h"
 
-#define ITEM_ID_MASK 0x1FF
-
-// exp each member needs for the next level
-
+// Total exp at which each member reaches the next level
 s32 g_LevelUpExp[NUM_PARTY] = {8000, 6000, 8000};
 
 // Counts the exp up towards its new total. Returns 0 when every member is done
@@ -31,7 +29,8 @@ s32 SysResultsExpUpdate(void) {
                 g_BattleRewards.levels[i].xp = g_LevelUpExp[i];
             }
             g_BattleRewards.levels[i].xpNextLevel = g_LevelUpExp[i] - g_BattleRewards.levels[i].xp;
-            g_BattleRewards.levels[i].levelProgressBar = g_BattleRewards.levels[i].xp * 61 / g_LevelUpExp[i];
+            g_BattleRewards.levels[i].levelProgressBar =
+                g_BattleRewards.levels[i].xp * LEVEL_BAR_WIDTH / g_LevelUpExp[i];
             counting = 1;
         }
     }
@@ -57,20 +56,20 @@ void SysAddBattleEarnedItems(void) {
         freeSlot = -1;
         quantity = g_BattleRewards.items[i].quantity;
         for (j = 0; j < MAX_INVENTORY_COUNT; j++) {
-            if ((Savemap.inventory[j] & ITEM_ID_MASK) == id) {
-                quantity += Savemap.inventory[j] >> 9;
+            if (INV_ID(Savemap.inventory[j]) == id) {
+                quantity += INV_COUNT(Savemap.inventory[j]);
                 if (quantity > MAX_INVENTORY_STACK) {
                     quantity = MAX_INVENTORY_STACK;
                 }
-                Savemap.inventory[j] = id | (quantity << 9);
+                Savemap.inventory[j] = id | INV_STACK(quantity);
                 break;
             }
-            if (Savemap.inventory[j] == ITEM_NONE && freeSlot == -1) {
+            if (Savemap.inventory[j] == INV_EMPTY && freeSlot == -1) {
                 freeSlot = j;
             }
         }
         if (j == MAX_INVENTORY_COUNT && freeSlot != -1) {
-            Savemap.inventory[freeSlot] = id | (quantity << 9);
+            Savemap.inventory[freeSlot] = id | INV_STACK(quantity);
         }
     }
 }

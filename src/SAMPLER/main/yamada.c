@@ -5,9 +5,9 @@
 #include "main/cd.h"
 #include "disc_files.h"
 
-// sectors of the BATTLE files
-
-Yamada g_YamadaTable[7] = {
+// Files of the BATTLE directory, by YamadaFile. The sizes of KERNEL.BIN and BROM.BIN are not those of this disc
+// (4065 and 901)
+Yamada g_YamadaTable[YAMADA_FILE_NUM + 1] = {
     {DISC_FILE(BATTLE_BATTLE_BIN)},
     {LBA_BATTLE_KERNEL_BIN, 4060},
     {DISC_FILE(BATTLE_WINDOW_BIN)},
@@ -23,12 +23,12 @@ void SysYamadaNop(void) {}
 
 void SysYamadaNop2(void) {}
 
-// Keeps a file path for the debug console, with the slashes turned around
+// Keeps a file path with the slashes turned around. Nothing calls it or reads the paths
 void DebugSetPath(s32 slot, u8* path) {
     s32 i;
     u8 c;
 
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < LEN(g_DebugPaths[0]); i++) {
         c = path[i];
         if (c == '/') {
             c = '\\';

@@ -16,23 +16,8 @@
 // g_MenuStates; only the open menus are updated and drawn
 enum { MENU_CLOSED, MENU_STATE_1, MENU_OPEN, MENU_STATE_3, MENU_STATE_4 };
 
-// MenuTable.scrolling
-enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
-
-// MenuTable.wrapModeX and wrapModeY
-enum {
-    WRAP_NONE, // stop at the edge; vertically, scroll the list
-    WRAP_SAME, // back to the other end of the same row or column
-    WRAP_NEXT, // horizontally, go on in the row above or below
-};
-
 Gpu g_PolyPtr;
 OT_TYPE* g_CurrentOT;
-// cleared on every update, never read
-
-// animates blinking and rainbow text
-// characters still to draw while the text is typed out
-// never read
 
 MenuTable s_MainMenuTable;
 
@@ -231,22 +216,24 @@ u8 s_SummonNames[64][20] = {
     _S("バッツ"),
     _S("レッド\xA5サーティーン"),
 };
-s16 s_MenuCounter = 0;
+s16 s_MenuCounter = 0; // cleared on every update, never read
 s16 g_MenuMaxStringLength = 128;
 s16 s_MainMenuCursorX = 160;
 s16 s_MainMenuCursorY = 120;
+// Unused
 DVECTOR g_MenuGridSize = {2, 1};
 DVECTOR g_MenuGridMargin = {6, 6};
 DVECTOR g_MenuGridStep = {1, 1};
 s32 g_MenuGridSelected = 0;
+
 MenuRect s_MainMenuWindow = {200, 16, 80, 90};
 s16 s_DialogColor = 7;
 s16 s_DialogBlink = 0;
 s16 s_DialogRainbow = 0;
-s16 s_DialogFrame = 0;
-s16 s_DialogCharsLeft = 0;
+s16 s_DialogFrame = 0;     // animates blinking and rainbow text
+s16 s_DialogCharsLeft = 0; // characters still to draw while the text is typed out
 
-static void* s_MenuBuffer;
+static void* s_MenuBuffer; // never read
 static u8 g_MenuStates[NUM_MENU];
 
 void SysMenuLoadTim(u_long* addr) {
@@ -270,7 +257,7 @@ void SysMenuInit(void) {
     for (i = 0; i < NUM_MENU; i++) {
         g_MenuStates[i] = MENU_CLOSED;
     }
-    s_MenuBuffer = buffer;
+    s_MenuBuffer = buffer; // original bug: a local array
 }
 
 void SysMenuSetPoly(void* prim) { g_PolyPtr.poly = prim; }
@@ -652,7 +639,7 @@ s16 h;
     rect->h = h;
 }
 
-// Frame first, then the shaded background; one wider than 224 takes two polygons
+// The frame, then the shaded background behind it. A background wider than 224 takes two polygons
 void SysMenuDrawWindow(MenuRect* window) {
     RECT rect;
     s32 w;
@@ -682,6 +669,7 @@ void SysMenuDrawWindow(MenuRect* window) {
         SetPolyFT4(g_PolyPtr.ft4);
         SetShadeTex(g_PolyPtr.ft4, 1);
         setXYWH(g_PolyPtr.ft4, window->x + 4, window->y + window->h - 4, window->w - 8, 4);
+        // original bug: the first w - 16 should be w - 8
         setUV4(g_PolyPtr.ft4, 0, 12, window->w - 16, 12, 0, 16, window->w - 8, 16);
         g_PolyPtr.ft4->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y);
         g_PolyPtr.ft4->tpage = GetTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
@@ -840,7 +828,7 @@ u8 color;
         if (c == TEXT_END) {
             break;
         }
-        if (c < 0x29) {
+        if (c < CHAR_FIRST_HALF_VOICED) {
             setSprt8(g_PolyPtr.sprt8);
             SetShadeTex(g_PolyPtr.sprt8, 1);
             setXY0(g_PolyPtr.sprt8, x, y - 8);
@@ -856,7 +844,7 @@ u8 color;
         } else if (*str >= 0xB4 && *str < 0xCE) {
             u = ((*str & 0xF) * 8) | 0x80;
             v = ((c >> 4) * 8) | 0x80;
-        } else if (*str >= 0x29 && *str < 0x33) {
+        } else if (*str >= CHAR_FIRST_HALF_VOICED && *str < CHAR_FIRST_UNVOICED) {
             setSprt8(g_PolyPtr.sprt8);
             SetShadeTex(g_PolyPtr.sprt8, 1);
             setXY0(g_PolyPtr.sprt8, x, y - 8);
@@ -1011,7 +999,7 @@ s16 buffer;
     s16 i;
     s32 x;
     s32 y;
-    s32 textBottom;
+    s32 lastLineY;
     s16 left;
     s16 half;
     s32 top;
@@ -1027,9 +1015,9 @@ s16 buffer;
             s_DialogRainbow = 0;
             s_DialogBlink = 0;
             s_DialogCharsLeft = windows[i].stringLength;
-            textBottom = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrolling + 6,
-                                                 windows[i].currentWidth - 3, windows[i].text);
-            if (windows[i].currentHeight - 3 < textBottom + DIALOG_LINE_HEIGHT) {
+            lastLineY = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrolling + 6,
+                                                windows[i].currentWidth - 3, windows[i].text);
+            if (windows[i].currentHeight - 3 < lastLineY + DIALOG_LINE_HEIGHT) {
                 windows[i].isFull = 1;
             } else {
                 windows[i].isFull = 0;
@@ -1059,7 +1047,7 @@ s16 buffer;
             env.clip.y = clipY;
             env.clip.w = windows[i].currentWidth - 6;
             env.clip.h = windows[i].currentHeight - 6;
-            env.tpage = 0x5F;
+            env.tpage = MENU_TPAGE_ABR(2);
             SetDrawEnv(g_PolyPtr.dr_env, &env);
             AddPrim(ot, g_PolyPtr.dr_env);
             g_PolyPtr.dr_env++;
@@ -1082,7 +1070,7 @@ s16 buffer;
             SetDefDrawEnv(&env, x, y, windows[i].width, windows[i].height);
             env.isbg = 0;
             env.dfe = 1;
-            env.tpage = 0x5F;
+            env.tpage = MENU_TPAGE_ABR(2);
             SetDrawEnv(g_PolyPtr.dr_env, &env);
             AddPrim(ot, g_PolyPtr.dr_env);
             g_PolyPtr.dr_env++;

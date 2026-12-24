@@ -7,6 +7,7 @@
 
 // Braver (ブレイバー / Blaver).
 
+#define HIT_FRAME 41 // of BlaverAnimationUpdate
 #define TRAIL_LENGTH 16
 #define TRAIL_LIFETIME 20
 
@@ -71,7 +72,7 @@ static void BlaverRenderFlash(void) {
     s32 frame = effect->AnimationFrame >> 8;
 
     desc.frameIndex = frame;
-    if (frame >= ((SpriteAnim*)blaver_flash_frames)->frameCount) {
+    if (frame >= FRAME_COUNT(blaver_flash_frames)) {
         effect->StartFrame = EFFECT_DONE;
         return;
     }
@@ -91,7 +92,7 @@ static void BlaverRenderTrail(void) {
     MATRIX matrix;
     VECTOR tip;
     s32 flag;
-    s32 p;
+    long p;
     BlaverData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     POLY_FT4* prim;
     s32 cur;
@@ -117,16 +118,16 @@ static void BlaverRenderTrail(void) {
             SetTransMatrix(&g_BattleWorldView.m);
             otz = RotAverage4(&blaver_trail[cur].hilt, &blaver_trail[cur].tip, &blaver_trail[prev].hilt,
                               &blaver_trail[prev].tip, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
-                              (long*)&prim->x3, (long*)&p, (long*)&flag);
-            if (!(flag & 0x60000)) {
+                              (long*)&prim->x3, &p, (long*)&flag);
+            if (!(flag & 0x60000)) { // no depth or divide overflow
                 prim->tag = 0x09000000;
                 *(u16*)&prim->u0 = 0x5080; // (128, 80)
                 *(u16*)&prim->u1 = 0x50C0;
                 *(u16*)&prim->u2 = 0x0080;
                 *(u16*)&prim->u3 = 0x00C0;
-                prim->clut = 0x7888;
+                prim->clut = getClut(128, 482);
                 *(u32*)&prim->r0 = 0x2E808080; // POLY_FT4, semi-transparent
-                prim->tpage = 0x2D;
+                prim->tpage = 0x2D; // 4 bit texture at (832, 0), additive
                 AddPrim(&g_cDb->ot[otz >> 2], prim);
                 g_BattlePrim = prim + 1;
             }
@@ -145,7 +146,7 @@ static void BlaverRenderImpact(void) {
     BlaverData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     s32 frame = effect->AnimationFrame >> 8;
 
-    if (frame < ((SpriteAnim*)blaver_impact_frames)->frameCount) {
+    if (frame < FRAME_COUNT(blaver_impact_frames)) {
         desc.frameIndex = frame;
     } else {
         effect->StartFrame = EFFECT_DONE;
@@ -171,7 +172,7 @@ static void BlaverAnimationUpdate(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BlaverRenderTrail)];
             child->CasterIndex = effect->CasterIndex;
         }
-        if (effect->AnimationFrame == 41) {
+        if (effect->AnimationFrame == HIT_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(BlaverRenderImpact)];
             BattleGetPartPosition(effect->TargetIndex, g_BattleModels[effect->TargetIndex].boneIndices[0], &child->Pos);
             child->DepthBias = -g_BattleModels[effect->TargetIndex].collisionRadius;
@@ -179,10 +180,10 @@ static void BlaverAnimationUpdate(void) {
             *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
             BattleFixedPointRampInit(1);
         }
-        if (effect->AnimationFrame == 42) {
+        if (effect->AnimationFrame == HIT_FRAME + 1) {
             BattleFixedPointRampReconfigure(1);
         }
-        if (effect->AnimationFrame == 42) {
+        if (effect->AnimationFrame == HIT_FRAME + 1) {
             effect->StartFrame = EFFECT_DONE;
         }
         effect->AnimationFrame++;

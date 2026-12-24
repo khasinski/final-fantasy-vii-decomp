@@ -1,14 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 
-#include <game.h>
+#include "main/main_private.h"
 #include <libetc.h>
-#include "unzip.h"
 
 // The battle ROM: a debug screen that picks a battle scene by number.
 
-#define FILE_BUFFER 0x80160000
-#define UNZIP_BUFFER 0x80180000
-#define UNZIP_BLOCK_SIZE 0x2000
+#define PACK_IMAGE_SIZE 0x2000 // room for each image of a pack
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 240
 #define SCREEN_Y 232 // of the displayed page in VRAM
@@ -25,7 +22,6 @@ typedef struct {
     u16 pixels[1];
 } RawImage;
 
-void SysBattleSwirlInit(void);
 static void ScenePickerMain(void);
 static void RawImageConvert(RawImage* img);
 static u16 RawImageLoad(RawImage* img, s32 x, s32 y);
@@ -62,22 +58,22 @@ void BROM_Main(void) {
     g_GameState = GAMESTATE_BATTLE;
 }
 
-// Called once the file is in FILE_BUFFER.
+// Called once the file is at PACK_ADDR.
 static void LoadBackground(void) {
-    if (Unzip((u8*)FILE_BUFFER, (u8*)UNZIP_BUFFER) > 0) {
-        RawImageConvert((RawImage*)UNZIP_BUFFER);
-        RawImageLoad((RawImage*)UNZIP_BUFFER, -1, -1);
+    if (Unzip(PACK_ADDR, IMAGE_ADDR) > 0) {
+        RawImageConvert((RawImage*)IMAGE_ADDR);
+        RawImageLoad((RawImage*)IMAGE_ADDR, -1, -1);
     }
 }
 
-// The same for a pack of several images. Nothing calls it.
+// Unpacks and converts a pack of several images, but shows none. Nothing calls it.
 static void LoadImagePack(void) {
     u16 type;
     RawImage* img;
 
-    SysGzipSetDataBlock((u8*)FILE_BUFFER);
+    SysGzipSetDataBlock(PACK_ADDR);
     while ((type = SysGzipGetType()) != 0xFFFF) {
-        img = (RawImage*)(UNZIP_BUFFER + type * UNZIP_BLOCK_SIZE);
+        img = (RawImage*)(IMAGE_ADDR + type * PACK_IMAGE_SIZE);
         SysGzipPackDecompressNextBlock((u8*)img);
         RawImageConvert(img);
     }
@@ -97,7 +93,7 @@ static void ScenePickerMain(void) {
     do {
         repeat = 0;
         prev = 0;
-        SysLoadYamadaFile(BATTLE_TITLE, (void*)FILE_BUFFER, LoadBackground);
+        SysLoadYamadaFile(BATTLE_TITLE, PACK_ADDR, LoadBackground);
         SystemCdWait();
         while (1) {
             pad = PadRead(0);
