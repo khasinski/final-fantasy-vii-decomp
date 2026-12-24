@@ -23,7 +23,7 @@ void CondorAdvancePath(CondorUnit* unit) {
         unit->dir = CondorDirToAngle(&unit->vel);
     } else {
         data = (u8*)CONDOR_DATA;
-        place = (u16*)(data + CONDOR_DATA_HEADER[CONDOR_DATA_PATHS]);
+        place = (u16*)CONDOR_PART(CONDOR_DATA_PATHS);
         place += unit->pathPos >> 8;
         place = (u16*)(data + *place);
         place += unit->pathPos & 0xFF;

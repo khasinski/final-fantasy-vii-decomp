@@ -454,98 +454,102 @@ void CondorDrawHud(void) {
     }
 }
 
+// Page and palette of the pictures with the panels and with their frames, for CondorInitPanel
+#define PANELS_TEXTURE(clut) CONDOR_PANELS_VRAM_X, 0, CONDOR_PANELS_VRAM_X, CONDOR_UI_CLUT_Y + (clut)
+#define FRAMES_TEXTURE(clut) CONDOR_FRAMES_VRAM_X, 0, CONDOR_FRAMES_VRAM_X, CONDOR_UI_CLUT_Y + (clut)
+
 // Sets up all the pictures of the screen. The ones with a pointer move along with that place.
 void CondorInitPanels(void) {
     s32 i;
 
     g_CondorCursor.x = g_CondorCamX + 0x98;
     g_CondorCursor.y = g_CondorCamY + 0x60;
-    CondorInitPanel(CONDOR_PANEL_CURSOR, 2, 2, 0, 0x30, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorCursor.x);
-    CondorInitPanel(CONDOR_PANEL_UNIT_NAME, 6, 1, 0xA0, 0, 0, 0, 0x380, 0, 0x380, 0xF7, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_UNIT_HP, 6, 1, 0, 0xD0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_UNIT_FRAME, 6, 3, 0, 0, 0, 1, 0x380, 0, 0x380, 0xF2, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_FORBIDDEN, 2, 2, 0x40, 0x30, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorCursor.x);
-    CondorInitPanel(CONDOR_PANEL_FINGER, 1, 1, 0xD0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(7, 1, 1, 0, 0x30, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorGoal.x);
+    CondorInitPanel(CONDOR_PANEL_CURSOR, 2, 2, 0, 0x30, 0, 0, PANELS_TEXTURE(6), &g_CondorCursor.x);
+    CondorInitPanel(CONDOR_PANEL_UNIT_NAME, 6, 1, 0xA0, 0, 0, 0, FRAMES_TEXTURE(7), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_UNIT_HP, 6, 1, 0, 0xD0, 0, 0, PANELS_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_UNIT_FRAME, 6, 3, 0, 0, 0, 1, FRAMES_TEXTURE(2), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_FORBIDDEN, 2, 2, 0x40, 0x30, 0, 0, PANELS_TEXTURE(6), &g_CondorCursor.x);
+    CondorInitPanel(CONDOR_PANEL_FINGER, 1, 1, 0xD0, 0x78, 0, 0, FRAMES_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(7, 1, 1, 0, 0x30, 0, 0, PANELS_TEXTURE(6), &g_CondorGoal.x);
 #ifdef CONDOR_WIDE_TEXT
-    CondorInitPanel(CONDOR_PANEL_ORDER, 3, 1, 0xA0, 8, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, &g_CondorGoal.x);
+    CondorInitPanel(CONDOR_PANEL_ORDER, 3, 1, 0xA0, 8, 0, 0, PANELS_TEXTURE(0), &g_CondorGoal.x);
 #else
-    CondorInitPanel(CONDOR_PANEL_ORDER, 2, 1, 0xA0, 8, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, &g_CondorGoal.x);
+    CondorInitPanel(CONDOR_PANEL_ORDER, 2, 1, 0xA0, 8, 0, 0, PANELS_TEXTURE(0), &g_CondorGoal.x);
 #endif
-    CondorInitPanel(CONDOR_PANEL_ORDER_SENT, 1, 2, 0x20, 0x50, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorGoal.x);
-    CondorInitPanel(CONDOR_PANEL_COMMAND0, 3, 1, 0, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_COMMAND1, 3, 1, 0, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_COMMAND2, 3, 1, 0, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_COMMAND0_FRAME, 4, 1, 0x60, 0, 0, 1, 0x380, 0, 0x380, 0xF2, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_COMMAND1_FRAME, 4, 1, 0x60, 0, 0, 1, 0x380, 0, 0x380, 0xF2, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_COMMAND2_FRAME, 4, 1, 0x60, 0, 0, 1, 0x380, 0, 0x380, 0xF2, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_BANNER_FRAME, 16, 2, 0, 0x88, 0, 1, 0x380, 0, 0x380, 0xF2, NULL);
-    CondorInitPanel(CONDOR_PANEL_BANNER_TEXT, 16, 1, 0, 0xE0, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, NULL);
-    CondorInitPanel(CONDOR_PANEL_NOTICE_FRAME, 8, 2, 0, 0x70, 0, 1, 0x380, 0, 0x380, 0xF2, NULL);
-    CondorInitPanel(CONDOR_PANEL_NAME, 6, 1, 0xA0, 0, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
-    CondorInitPanel(CONDOR_PANEL_POINTER_LEFT, 1, 1, 0xF0, 0x70, 0, 0, 0x380, 0, 0x380, 0xF5, NULL);
-    CondorInitPanel(CONDOR_PANEL_LIGHT_MOVES, 1, 1, 0x80, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_LIGHT_FIGHTS, 1, 1, 0x90, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_LIGHT_HEALS, 1, 1, 0xA0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(25, 1, 1, 0xB0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(26, 1, 1, 0xC0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, &g_CondorMenuPlace.x);
-    CondorInitPanel(CONDOR_PANEL_GAUGE, 1, 7, 0, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_ALLY_COUNT, 2, 1, 0x20, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_ENEMY_COUNT, 2, 1, 0x20, 0x20, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_ORDER_SENT, 1, 2, 0x20, 0x50, 0, 0, PANELS_TEXTURE(6), &g_CondorGoal.x);
+    CondorInitPanel(CONDOR_PANEL_COMMAND0, 3, 1, 0, 0, 0, 0, PANELS_TEXTURE(7), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_COMMAND1, 3, 1, 0, 0, 0, 0, PANELS_TEXTURE(7), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_COMMAND2, 3, 1, 0, 0, 0, 0, PANELS_TEXTURE(7), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_COMMAND0_FRAME, 4, 1, 0x60, 0, 0, 1, FRAMES_TEXTURE(2), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_COMMAND1_FRAME, 4, 1, 0x60, 0, 0, 1, FRAMES_TEXTURE(2), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_COMMAND2_FRAME, 4, 1, 0x60, 0, 0, 1, FRAMES_TEXTURE(2), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_BANNER_FRAME, 16, 2, 0, 0x88, 0, 1, FRAMES_TEXTURE(2), NULL);
+    CondorInitPanel(CONDOR_PANEL_BANNER_TEXT, 16, 1, 0, 0xE0, 0, 0, PANELS_TEXTURE(7), NULL);
+    CondorInitPanel(CONDOR_PANEL_NOTICE_FRAME, 8, 2, 0, 0x70, 0, 1, FRAMES_TEXTURE(2), NULL);
+    CondorInitPanel(CONDOR_PANEL_NAME, 6, 1, 0xA0, 0, 0, 0, FRAMES_TEXTURE(7), NULL);
+    CondorInitPanel(CONDOR_PANEL_POINTER_LEFT, 1, 1, 0xF0, 0x70, 0, 0, FRAMES_TEXTURE(5), NULL);
+    CondorInitPanel(CONDOR_PANEL_LIGHT_MOVES, 1, 1, 0x80, 0x78, 0, 0, FRAMES_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_LIGHT_FIGHTS, 1, 1, 0x90, 0x78, 0, 0, FRAMES_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_LIGHT_HEALS, 1, 1, 0xA0, 0x78, 0, 0, FRAMES_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(25, 1, 1, 0xB0, 0x78, 0, 0, FRAMES_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(26, 1, 1, 0xC0, 0x78, 0, 0, FRAMES_TEXTURE(0), &g_CondorMenuPlace.x);
+    CondorInitPanel(CONDOR_PANEL_GAUGE, 1, 7, 0, 0x10, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_ALLY_COUNT, 2, 1, 0x20, 0x10, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_ENEMY_COUNT, 2, 1, 0x20, 0x20, 0, 0, PANELS_TEXTURE(0), NULL);
 #ifdef CONDOR_WIDE_TEXT
-    CondorInitPanel(CONDOR_PANEL_WARNING, 4, 1, 0x20, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_WARNING, 4, 1, 0x20, 0, 0, 0, PANELS_TEXTURE(0), NULL);
 #else
-    CondorInitPanel(CONDOR_PANEL_WARNING, 3, 1, 0x20, 0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_WARNING, 3, 1, 0x20, 0, 0, 0, PANELS_TEXTURE(0), NULL);
 #endif
-    CondorInitPanel(CONDOR_PANEL_GAUGE_FOOT, 1, 1, 0x10, 0x20, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_GAUGE_PART0, 1, 1, 0x10, 0x18, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_GAUGE_PART1, 1, 1, 0x10, 0x18, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_GAUGE_PART2, 1, 1, 0x10, 0x18, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_GAUGE_PART3, 1, 1, 0x10, 0x18, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_GAUGE_TOP, 1, 1, 0x10, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_INFO_FRAME0, 6, 2, 0, 0xA8, 0, 1, 0x380, 0, 0x380, 0xF2, NULL);
-    CondorInitPanel(CONDOR_PANEL_INFO_FRAME1, 6, 2, 0x60, 0xA8, 0, 1, 0x380, 0, 0x380, 0xF2, NULL);
-    CondorInitPanel(CONDOR_PANEL_INFO_HP, 2, 1, 0x60, 0xC0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_INFO_ATTACK, 2, 1, 0x60, 0xD0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_INFO_RANGE, 2, 1, 0x60, 0xE0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_GAUGE_FOOT, 1, 1, 0x10, 0x20, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_GAUGE_PART0, 1, 1, 0x10, 0x18, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_GAUGE_PART1, 1, 1, 0x10, 0x18, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_GAUGE_PART2, 1, 1, 0x10, 0x18, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_GAUGE_PART3, 1, 1, 0x10, 0x18, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_GAUGE_TOP, 1, 1, 0x10, 0x10, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_INFO_FRAME0, 6, 2, 0, 0xA8, 0, 1, FRAMES_TEXTURE(2), NULL);
+    CondorInitPanel(CONDOR_PANEL_INFO_FRAME1, 6, 2, 0x60, 0xA8, 0, 1, FRAMES_TEXTURE(2), NULL);
+    CondorInitPanel(CONDOR_PANEL_INFO_HP, 2, 1, 0x60, 0xC0, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_INFO_ATTACK, 2, 1, 0x60, 0xD0, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_INFO_RANGE, 2, 1, 0x60, 0xE0, 0, 0, PANELS_TEXTURE(0), NULL);
 #ifdef CONDOR_WIDE_TEXT
-    CondorInitPanel(CONDOR_PANEL_CONFIRM_YES, 3, 1, 0xA0, 0x10, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
-    CondorInitPanel(CONDOR_PANEL_CONFIRM_NO, 3, 1, 0xD0, 0x10, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
+    CondorInitPanel(CONDOR_PANEL_CONFIRM_YES, 3, 1, 0xA0, 0x10, 0, 0, FRAMES_TEXTURE(7), NULL);
+    CondorInitPanel(CONDOR_PANEL_CONFIRM_NO, 3, 1, 0xD0, 0x10, 0, 0, FRAMES_TEXTURE(7), NULL);
 #else
-    CondorInitPanel(CONDOR_PANEL_CONFIRM_YES, 3, 1, 0xA0, 0, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
-    CondorInitPanel(CONDOR_PANEL_CONFIRM_NO, 3, 1, 0xD0, 0, 0, 0, 0x380, 0, 0x380, 0xF7, NULL);
+    CondorInitPanel(CONDOR_PANEL_CONFIRM_YES, 3, 1, 0xA0, 0, 0, 0, FRAMES_TEXTURE(7), NULL);
+    CondorInitPanel(CONDOR_PANEL_CONFIRM_NO, 3, 1, 0xD0, 0, 0, 0, FRAMES_TEXTURE(7), NULL);
 #endif
-    CondorInitPanel(CONDOR_PANEL_PAUSE, 3, 1, 0, 0x80, 0, 0, 0x3C0, 0, 0x3C0, 0xF7, NULL);
-    CondorInitPanel(45, 4, 2, 0, 0x90, 0, 1, 0x3C0, 0, 0x3C0, 0x1F2, NULL);
-    CondorInitPanel(CONDOR_PANEL_GOAL, 2, 2, 0x20, 0x50, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, &g_CondorGoal.x);
-    CondorInitPanel(47, 6, 4, 0, 0x30, 0, 1, 0x380, 0, 0x380, 0xF2, NULL);
-    CondorInitPanel(CONDOR_PANEL_PORTRAIT, 5, 2, 0, 0xC0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_CONFIRM_FRAME, 6, 3, 0x60, 0x40, 0, 1, 0x380, 0, 0x380, 0xF2, NULL);
-    CondorInitPanel(50, 1, 1, 0, 0xE0, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_POINTER_RIGHT, 1, 1, 0xE0, 0x70, 0, 0, 0x380, 0, 0x380, 0xF5, NULL);
-    CondorInitPanel(CONDOR_PANEL_SPEED1, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_SPEED2, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_SPEED3, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
-    CondorInitPanel(CONDOR_PANEL_SPEED4, 1, 1, 0xF0, 0x78, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_PAUSE, 3, 1, 0, 0x80, 0, 0, PANELS_TEXTURE(7), NULL);
+    CondorInitPanel(45, 4, 2, 0, 0x90, 0, 1, CONDOR_PANELS_VRAM_X, 0, CONDOR_PANELS_VRAM_X, 0x1F2, NULL);
+    CondorInitPanel(CONDOR_PANEL_GOAL, 2, 2, 0x20, 0x50, 0, 0, PANELS_TEXTURE(6), &g_CondorGoal.x);
+    CondorInitPanel(47, 6, 4, 0, 0x30, 0, 1, FRAMES_TEXTURE(2), NULL);
+    CondorInitPanel(CONDOR_PANEL_PORTRAIT, 5, 2, 0, 0xC0, 0, 0, PANELS_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_CONFIRM_FRAME, 6, 3, 0x60, 0x40, 0, 1, FRAMES_TEXTURE(2), NULL);
+    CondorInitPanel(50, 1, 1, 0, 0xE0, 0, 0, FRAMES_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_POINTER_RIGHT, 1, 1, 0xE0, 0x70, 0, 0, FRAMES_TEXTURE(5), NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED1, 1, 1, 0xF0, 0x78, 0, 0, FRAMES_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED2, 1, 1, 0xF0, 0x78, 0, 0, FRAMES_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED3, 1, 1, 0xF0, 0x78, 0, 0, FRAMES_TEXTURE(0), NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED4, 1, 1, 0xF0, 0x78, 0, 0, FRAMES_TEXTURE(0), NULL);
 #ifdef CONDOR_WIDE_TEXT
-    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_UP, 3, 1, 0xD0, 0x50, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_UP, 3, 1, 0xD0, 0x50, 0, 0, FRAMES_TEXTURE(0), NULL);
 #else
-    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_UP, 2, 1, 0xE0, 0x50, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_UP, 2, 1, 0xE0, 0x50, 0, 0, FRAMES_TEXTURE(0), NULL);
 #endif
 #ifdef RETAIL_PAL_DE
-    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 3, 1, 0xD0, 0x60, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 3, 1, 0xD0, 0x60, 0, 0, FRAMES_TEXTURE(0), NULL);
 #else
-    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 2, 1, 0xE0, 0x60, 0, 0, 0x380, 0, 0x380, 0xF0, NULL);
+    CondorInitPanel(CONDOR_PANEL_SPEED_WORD_DOWN, 2, 1, 0xE0, 0x60, 0, 0, FRAMES_TEXTURE(0), NULL);
 #endif
-    CondorInitPanel(CONDOR_PANEL_RING_HINT, 2, 2, 0x60, 0x10, 0, 0, 0x3C0, 0, 0x3C0, 0xF6, NULL);
+    CondorInitPanel(CONDOR_PANEL_RING_HINT, 2, 2, 0x60, 0x10, 0, 0, PANELS_TEXTURE(6), NULL);
     for (i = 0; i < CONDOR_POPUPS; i++) {
-        CondorInitPanel(i + CONDOR_PANEL_POPUPS, 1, 1, i * 16, 0xB0, 0, 0, 0x3C0, 0, 0x3C0, 0xF0, NULL);
+        CondorInitPanel(i + CONDOR_PANEL_POPUPS, 1, 1, i * 16, 0xB0, 0, 0, PANELS_TEXTURE(0), NULL);
     }
 }
 
 // The triangle under the current unit is shown to the programmers.
 void CondorUpdateDebugTri(void) {
-    if (g_CondorUiState > 0 && g_CondorCurUnit != -1) {
+    if (g_CondorUiState > CONDOR_UI_NONE && g_CondorCurUnit != -1) {
         g_CondorDebugTriIdx = g_CondorUnits[g_CondorCurUnit].navTri;
     } else {
         g_CondorDebugTriIdx = -1;

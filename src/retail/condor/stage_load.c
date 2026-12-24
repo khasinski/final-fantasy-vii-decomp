@@ -194,9 +194,12 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 one) {
     CondorLoadMapVram(CONDOR_MAP_VRAM_X, 0, 0, CONDOR_MAP_CLUT_Y);
     CondorLoadFileLzs(CONDOR_FILE_SCREEN, 0x40000, (u_long*)CONDOR_FILE);
     bcopy((u8*)CONDOR_FILE, (u8*)CONDOR_SOUNDS, 0x8000);
-    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_FRAMES], 896, 0, 896, 240);
-    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_PANELS], 960, 0, 960, 240);
-    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_EXPLOSIONS], 832, 0, 832, 240);
+    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_FRAMES], CONDOR_FRAMES_VRAM_X, 0, CONDOR_FRAMES_VRAM_X,
+                       CONDOR_UI_CLUT_Y);
+    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_PANELS], CONDOR_PANELS_VRAM_X, 0, CONDOR_PANELS_VRAM_X,
+                       CONDOR_UI_CLUT_Y);
+    CondorLoadTimImage(g_CondorFileOffsets[CONDOR_SCREEN_EXPLOSIONS], CONDOR_FX_VRAM_X, 0, CONDOR_FX_VRAM_X,
+                       CONDOR_UI_CLUT_Y);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_TEXTS]), (u8*)CONDOR_TEXT_FILE, 0x8000);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_DIGITS]), (u8*)CONDOR_DIGIT_FILE, 0x8000);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_MORE_TEXTS]), (u8*)CONDOR_MORE_TEXT_FILE, 0x8000);
@@ -218,7 +221,7 @@ static inline void CondorUploadNoName(void) {
             g_CondorImage[out++] = CONDOR_TEXTS[text][row][col];
         }
     }
-    setRECT(&g_CondorNameRect, 0x3AA, 19, 22, 16);
+    setRECT(&g_CondorNameRect, CONDOR_FRAMES_VRAM_X + 0x2A, 19, 22, 16);
     LoadImage(&g_CondorNameRect, g_CondorImage);
     DrawSync(0);
 }
@@ -245,7 +248,7 @@ void CondorInitStageUnits(void) {
     };
     u32 i;
 
-    for (i = 0; i < 24; i++) {
+    for (i = 0; i < LEN(g_CondorUnitTops); i++) {
         g_CondorUnitTops[i] = tops[i];
     }
     CondorLoadFile(CONDOR_FILE_DATA, 0x10000, (u_long*)CONDOR_DATA);

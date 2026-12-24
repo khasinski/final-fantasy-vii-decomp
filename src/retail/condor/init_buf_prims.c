@@ -26,7 +26,7 @@ static inline void CondorInitChoiceBox(CondorBuffer* buf, s16 bufIdx) {
     buf->choiceBox.verts[2].vz = g_CondorScreenDist;
     buf->choiceBox.verts[3].vz = g_CondorScreenDist;
 
-    tp = GetTPage(0, 2, 0x350, 0x10);
+    tp = GetTPage(0, 2, CONDOR_FX_VRAM_X + 0x10, 0x10);
     SetDrawMode(&box->drMode, 0, 0, tp, 0);
 }
 
@@ -105,8 +105,8 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
             p->v2 = 0x10;
             p->v1 = 0x10;
             p->v0 = 0x10;
-            p->tpage = GetTPage(0, 1, 0x340, 0);
-            p->clut = GetClut(0x340, 0xF1);
+            p->tpage = GetTPage(0, 1, CONDOR_FX_VRAM_X, 0);
+            p->clut = GetClut(CONDOR_FX_VRAM_X, CONDOR_UI_CLUT_Y + 1);
         }
     }
 
@@ -132,8 +132,8 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
             p->r0 = 0x80;
             p->g0 = 0x80;
             p->b0 = 0x80;
-            p->tpage = GetTPage(0, 0, 0x340, 0);
-            p->clut = GetClut(0x340, 0xF1);
+            p->tpage = GetTPage(0, 0, CONDOR_FX_VRAM_X, 0);
+            p->clut = GetClut(CONDOR_FX_VRAM_X, CONDOR_UI_CLUT_Y + 1);
             p->u0 = 0;
             p->v0 = 0;
             p->u1 = 0x3F;
@@ -152,8 +152,8 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         buf->ringPoly.r0 = 0x80;
         buf->ringPoly.g0 = 0x80;
         buf->ringPoly.b0 = 0x80;
-        buf->ringPoly.tpage = GetTPage(0, 0, 0x380, 0);
-        buf->ringPoly.clut = GetClut(0x380, 0xF2);
+        buf->ringPoly.tpage = GetTPage(0, 0, CONDOR_FRAMES_VRAM_X, 0);
+        buf->ringPoly.clut = GetClut(CONDOR_FRAMES_VRAM_X, CONDOR_UI_CLUT_Y + 2);
         buf->ringPoly.u0 = 0;
         buf->ringPoly.v0 = 0x30;
         buf->ringPoly.u1 = 0x5F;
@@ -177,7 +177,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     buf->deployLine.g0 = 0;
     buf->deployLine.b0 = 0;
     buf->deployLine.x0 = 0;
-    buf->deployLine.x1 = 0x200;
+    buf->deployLine.x1 = CONDOR_MAP_WIDTH;
     buf->deployLine.y1 = 0x200;
     buf->deployLine.y0 = 0x200;
 

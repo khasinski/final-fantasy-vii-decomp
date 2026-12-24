@@ -240,7 +240,6 @@ typedef struct {
     /* 0x11C */ u_long boxScreenXY[8];
 } JetObject; // size: 0x13C
 
-// One scheduled object spawn, read from xbin stream 0xE.
 typedef struct {
     /* 0x00 */ u32 pad0[4];
     /* 0x10 */ MATRIX worldMatrix;
@@ -253,6 +252,7 @@ typedef struct {
 
 #define JET_SCRATCHPAD ((JetScratchpad*)getScratchAddr(0))
 
+// One scheduled object spawn, read from xbin stream 0xE.
 typedef struct {
     /* 0x00 */ s16 type;
     /* 0x02 */ s16 : 16;

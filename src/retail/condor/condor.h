@@ -1190,6 +1190,8 @@ static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.params[1] = 0;                                                                       \
     AkaoExec()
 
+// The same through the separate variables instead of the members of g_AkaoCmd. The code differs, and the original has
+// both.
 #define CONDOR_STOP_SOUND_CHANNEL(command)                                                         \
     g_CondorSoundCmd = command;                                                                    \
     g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;                                                       \
