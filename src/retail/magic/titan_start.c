@@ -8,7 +8,6 @@ extern SVECTOR g_MagicSecondGround;
 extern u_long g_MagicTextures[];
 extern RECT g_MagicImageRect;
 extern u_long g_MagicImage[];
-extern s16 g_BattleHitTargetMask;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 

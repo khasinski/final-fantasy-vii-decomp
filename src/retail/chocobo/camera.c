@@ -261,8 +261,8 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case CAMERA_FINISH: {
-        // The registers show a pointer variable, and the offsets show that it points to the position of the first
-        // racer. FOCUS.pos gives other registers, and a pointer to the first racer itself gives other offsets.
+        // The original loads the address of the first position before that of g_ChocoboFocusRacer. FOCUS.pos has the
+        // same instructions with the two registers exchanged, in every order of the statements and with inline helpers.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
         g_ChocoboLastVisibleSegment = 70;

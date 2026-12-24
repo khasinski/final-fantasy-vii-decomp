@@ -209,7 +209,8 @@ static u16 TutorialFrameUpdate(void) {
 
     if (s_TutorialDelay != 0) {
         s_TutorialDelay -= 1;
-    } else if ((SysMenuGetMenuListState() == 0 || SysMenuGetMenuListState() == 1) && SystemCdromReadChain() == CDOP_IDLE) {
+    } else if ((SysMenuGetMenuListState() == MENU_LIST_CLOSED || SysMenuGetMenuListState() == MENU_LIST_OPEN) &&
+               SystemCdromReadChain() == CDOP_IDLE) {
         input = TutorialDoNextEvent();
     }
     return input;

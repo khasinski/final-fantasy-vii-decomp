@@ -373,7 +373,7 @@ void BattleGunFireTick(void) {
     }
 }
 
-void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags) {
+void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags) {
     BattleGunFireSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleGunFireTick)].gunFire;
 
     slot->attacker = attacker;
@@ -385,22 +385,22 @@ void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 
 }
 
 void BattleSpawnGunFireAtMuzzle1(s32 attacker, s32 actor, s32 delay, s32 flags) {
-    BattleSpawnSpriteEffect(attacker, actor,
+    BattleSpawnGunFire(attacker, actor,
                             &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, flags);
 }
 
 void BattleSpawnGunFireAtMuzzle2(s32 attacker, s32 actor, s32 delay, s32 flags) {
-    BattleSpawnSpriteEffect(attacker, actor,
+    BattleSpawnGunFire(attacker, actor,
                             &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }
 
 void BattleSpawnGunFireAtBothMuzzles(s32 attacker, s32 actor, s32 delay, s32 flags) {
-    BattleSpawnSpriteEffect(attacker, actor,
+    BattleSpawnGunFire(attacker, actor,
                             &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, flags);
-    BattleSpawnSpriteEffect(attacker, actor,
+    BattleSpawnGunFire(attacker, actor,
                             &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, flags);
 }

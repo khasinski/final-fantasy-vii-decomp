@@ -92,7 +92,6 @@ extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
-extern s16 g_BattleEffectCount;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicCopyGround(void);

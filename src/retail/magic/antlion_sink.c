@@ -1,6 +1,5 @@
 //! PSYQ=3.5
 #include "antlion.h"
-#include "weapon_model.h"
 
 // Of a target
 #define SWALLOW_FRAMES 90 // when the pit starts to close

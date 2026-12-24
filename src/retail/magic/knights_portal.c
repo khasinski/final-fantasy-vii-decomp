@@ -175,7 +175,7 @@ void MagicUpdatePortal(void) {
             g_MagicPortalWork->edge[1].vz = (rcos((i + 1) * SECTOR_ANGLE) * PORTAL_EDGE) >> 12;
             RotTransPers3(
                 &g_MagicPortalWork->center, &g_MagicPortalWork->edge[0], &g_MagicPortalWork->edge[1],
-                (s32*)&fill->x0, (s32*)&fill->x1, (s32*)&fill->x2, &g_MagicPortalWork->depth,
+                (long*)&fill->x0, (long*)&fill->x1, (long*)&fill->x2, &g_MagicPortalWork->depth,
                 &g_MagicPortalWork->flag);
             if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                 fill->tag = PRIM_LENGTH(4);

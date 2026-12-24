@@ -37,7 +37,9 @@ static inline void CondorRestorePlace(CondorUnit* unit) {
 }
 
 void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
-    s32 unused[4]; // the frame of the original has room for them
+    // Not used, but the frame of the original has room for two vectors. CondorSavePlace has global ones for the place.
+    SVECTOR pos;
+    SVECTOR view;
 
     CondorSavePlace(unit);
     if (unit->owner == CONDOR_NO_UNIT) {

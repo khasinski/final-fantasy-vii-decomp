@@ -57,6 +57,7 @@ s32 WmRandom(void) {
     return g_WorldRandom[g_WorldRandomIndex];
 }
 
+// The world has no edges, so the distance is the shorter way around
 s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b) {
     s32 dx;
     s32 dy;

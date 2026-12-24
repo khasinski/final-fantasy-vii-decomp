@@ -50,8 +50,6 @@ extern SVECTOR g_MagicShot;
 extern s32 g_MagicMissed;
 extern s32 g_MagicShotSlope;
 
-s32 BattlePositionToStereoPan(SVECTOR* pos);
-
 void MagicDrawSplinter(MagicSplinter* splinter) {
     long* otz = &SPLINTER_WORK->otz;
     long* flag = &SPLINTER_WORK->flag;

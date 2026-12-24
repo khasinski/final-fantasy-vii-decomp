@@ -40,16 +40,16 @@ enum {
     SCRIPT_SHOW_QUESTION = 0x326,
     SCRIPT_WAIT_ANSWER = 0x327,
     SCRIPT_SET_FACING = 0x328,
-    SCRIPT_SET_CAMERA_ZOOM_SPEED = 0x329,
-    SCRIPT_SET_CAMERA_TILT_SPEED = 0x32A,
+    SCRIPT_SET_CAMERA_TILT_SPEED = 0x329,
+    SCRIPT_SET_CAMERA_ZOOM_SPEED = 0x32A,
     SCRIPT_SET_ENCOUNTERS = 0x32B,
     SCRIPT_SET_WINDOW_MODE = 0x32C,
-    SCRIPT_WAIT_WINDOW_READY = 0x32D,
+    SCRIPT_CLOSE_WINDOW = 0x32D,
     SCRIPT_WAIT_WINDOW_CLOSED = 0x32E,
     SCRIPT_SET_CAMERA_ANGLE = 0x32F,
     SCRIPT_SELECT_ACTOR = 0x330,
-    SCRIPT_ENTER_VEHICLE = 0x331,
-    SCRIPT_START_BRIDGE = 0x332,
+    SCRIPT_GET_OFF = 0x331,
+    SCRIPT_START_TRACK_EVENT = 0x332,
     SCRIPT_FACE_ACTOR = 0x333,
     SCRIPT_WAIT_CALLED = 0x334,
     SCRIPT_LEAVE_VEHICLE = 0x335,
@@ -62,7 +62,7 @@ enum {
     SCRIPT_LEAVE_UNDERWATER = 0x33C,
     SCRIPT_REQUEST_FIELD = 0x33D,
     SCRIPT_PLAY_MUSIC = 0x33E,
-    SCRIPT_RELOAD_CHUNKS = 0x33F,
+    SCRIPT_FIND_TRACK = 0x33F,
     SCRIPT_START_TRACK = 0x340,
     SCRIPT_WAIT_TRACK = 0x341,
     SCRIPT_WAIT_TRACK_MOVES = 0x342,
@@ -88,35 +88,29 @@ enum {
 };
 
 void WmScriptPushToStoreStack(u8 value);
-void WmUnlinkEntityFromAll(WorldActor* actor);
-void WmUnlinkActiveEntityFromAll(void);
-s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
-s32 WmIsActiveEntitySeparateFromPcEntity(void);
-void WmSetFadeIn(s32 speed, s32 kind);
 void WmSetActivePointMeshCoords(u32 x, u32 z);
 void WmSetActivePointCoordsInMesh(s32 x, s32 z);
+// The definitions of these take u8 or s16. The calls match only if the arguments are not converted.
 void WmSetActivePointColour(s32 r, s32 g, s32 b);
-void WorldLightSetNear(s32 distance);
-void WorldLightSetFar(s32 distance);
+void WorldLightSetRange(s32 distance);
+void WorldLightSetRadius(s32 distance);
 void WmSetActivePointSkyColour(s32 r, s32 g, s32 b);
 void WorldLightSetSkyBottom(s32 r, s32 g, s32 b);
 void WmSetDesiredCamRot(s32 angle);
 void WorldSetCameraTurnSpeed(s32 speed);
-void WorldSetCameraZoomSpeed(s32 speed);
 void WorldSetCameraTiltSpeed(s32 speed);
+void WorldSetCameraZoomSpeed(s32 speed);
 void WmSetShaking(s32 on);
 void WorldPlaySound(u32 sound);
 void WorldZolomStart(void);
-void WorldStartBattle(s32 scene);
 void WorldStartCountdown(s32 seconds);
 void WorldEnterField(s32 field);
 void WmRequestFieldLoad(s32 field);
 void WmSetCamViewAndMode(s32 view);
 void WorldPlayerLeaveVehicle(void);
-void WorldBridgeSetState(s32 state);
+void WorldTrackSetEvent(s32 state);
 void WorldSetBroncoFlies(s32 mode);
 void WorldSetChocoboKind(s32 kind);
-void WmApplyModelLightingById(s16 model, s16 light);
 void WmSetWorldProgress(s32 progress);
 void WorldEffectStart(WorldActor* actor, s32 kind);
 void WorldSmokeStart(s32 slot, s32 model, s32 kind, s32 interval);
@@ -126,13 +120,10 @@ void WmDialogSetPosAndSizeForId0(RECT* window);
 void WmDialogSetModeAndPermanencyForId0(s32 mode, s32 permanent);
 void WmDialogSetMessageToShowForId0(s16 message);
 void WmDialogSetAskToShowForId0(s16 message, s16 first, s16 last);
-s16 WmDialogGetAskResult(void);
 s32 WmDialogSetWindowWithId0ToClose(void);
 s32 WmDialogIsWindowWithId0Showing(void);
 s32 WorldTrackGetState(void);
-s32 WorldTrackIsMoving(void);
 void WorldTrackStart(s32 track);
-void WmMoveActiveEntity(s32 x, s32 z);
 
 // Runs one of the commands 0x300 to 0x355 of the scripts; returns 1 when the script has to wait
 s32 WmScriptOpcode300Handle(u16 opcode) {
@@ -181,7 +172,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->model = WmScriptPopStack();
         break;
     case SCRIPT_SET_CONTROL:
-        WmFadeOut(WmScriptPopStack(), 3);
+        WorldSetInputOn(WmScriptPopStack(), INPUT_OFF_SCRIPT);
         break;
     case SCRIPT_SET_FAST_SPEED:
         g_WorldActiveActor->walkSpeed = WmScriptPopStack();
@@ -275,11 +266,11 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         break;
     case SCRIPT_SET_FALL_SPEED:
         g_WorldActiveActor->fallSpeed = WmScriptPopStack();
-        g_WorldActiveActor->flags |= ACTOR_DISABLED;
+        g_WorldActiveActor->flags |= ACTOR_FLIES;
         break;
     case SCRIPT_SET_HEIGHT:
         g_WorldActiveActor->pos.vy = WmScriptPopStack();
-        g_WorldActiveActor->flags |= ACTOR_DISABLED;
+        g_WorldActiveActor->flags |= ACTOR_FLIES;
         break;
     case SCRIPT_STEP_BACK:
         WorldActorStepBack();
@@ -324,8 +315,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         WmSetActivePointColour(WmScriptPopStack(), second, third);
         break;
     case SCRIPT_SET_LIGHT_RANGE:
-        WorldLightSetFar(WmScriptPopStack());
-        WorldLightSetNear(WmScriptPopStack());
+        WorldLightSetRadius(WmScriptPopStack());
+        WorldLightSetRange(WmScriptPopStack());
         break;
     case SCRIPT_SET_SKY_TOP:
         third = WmScriptPopStack();
@@ -349,11 +340,11 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_SET_CAMERA_TURN_SPEED:
         WorldSetCameraTurnSpeed(WmScriptPopStack());
         break;
-    case SCRIPT_SET_CAMERA_ZOOM_SPEED:
-        WorldSetCameraZoomSpeed(WmScriptPopStack());
-        break;
     case SCRIPT_SET_CAMERA_TILT_SPEED:
         WorldSetCameraTiltSpeed(WmScriptPopStack());
+        break;
+    case SCRIPT_SET_CAMERA_ZOOM_SPEED:
+        WorldSetCameraZoomSpeed(WmScriptPopStack());
         break;
     case SCRIPT_SET_SHAKING:
         WmSetShaking(WmScriptPopStack());
@@ -390,7 +381,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_SET_WAIT:
         g_WorldScriptActor->waitFrames = WmScriptPopStack();
         break;
-    case SCRIPT_ENTER_VEHICLE:
+    case SCRIPT_GET_OFF:
         WorldPlayerGetOff();
         break;
     case SCRIPT_LEAVE_UNDERWATER:
@@ -406,9 +397,9 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             g_WorldActiveActor->flags |= ACTOR_IGNORED;
         }
         break;
-    case SCRIPT_START_BRIDGE:
+    case SCRIPT_START_TRACK_EVENT:
         g_WorldActiveActor->flags |= ACTOR_IGNORED;
-        WorldBridgeSetState(3);
+        WorldTrackSetEvent(TRACK_EVENT_CHOCOBO);
         break;
     case SCRIPT_SET_BRONCO_FLIES:
         WorldSetBroncoFlies(WmScriptPopStack());
@@ -486,7 +477,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             return 1;
         }
         break;
-    case SCRIPT_WAIT_WINDOW_READY:
+    case SCRIPT_CLOSE_WINDOW:
         if (!g_WorldScriptSkipsWaits) {
             value = WmDialogSetWindowWithId0ToClose();
             g_WorldActiveActor->script -= value;
@@ -510,7 +501,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             return value;
         }
         break;
-    case SCRIPT_RELOAD_CHUNKS:
+    case SCRIPT_FIND_TRACK:
         WorldTrackRequestRestart();
         break;
     case SCRIPT_WAIT_TRACK:

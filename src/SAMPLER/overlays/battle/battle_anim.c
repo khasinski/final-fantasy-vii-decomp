@@ -16,7 +16,7 @@ static void BattleDelayedMagicTick(void);
 static void BattleActionNameTick(void);
 void BattleSpawnBurstTrail(s32 actor);
 void BattleSpawnPillarTrail(s32 actor);
-void BattleSpawnSpriteEffect(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
+void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
 void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count);
 void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count);
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
@@ -404,11 +404,11 @@ u8* data;
                 work->arg3 = READ_S16();
                 work->arg1 = READ_U8();
                 work->arg2 = READ_U8();
-                BattleSpawnSpriteEffect(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->arg3,
+                BattleSpawnGunFire(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->arg3,
                                         work->arg1, work->arg2);
                 break;
             case ANIM_OP_FOOT_DUST:
-                BattleSpawnPartFlickerEffect(actor);
+                BattleSpawnFootDust(actor);
                 break;
             case ANIM_OP_PILLAR_GROW:
                 BattlePlaySoundCentered(SFX_CAST_MAGIC);

@@ -11,8 +11,6 @@ extern ModelRenderDesc g_MagicShell;
 extern ModelRenderDesc g_MagicHand;
 extern SVECTOR g_MagicVertexSpeeds[VERTEX_COUNT];
 
-void OuterProduct12(VECTOR* a, VECTOR* b, VECTOR* out);
-
 void MagicBeginMorph(SVECTOR* from, SVECTOR* to, s32 frames) {
     s32 i;
 

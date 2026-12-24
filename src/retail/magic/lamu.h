@@ -29,6 +29,5 @@ extern s16 g_MagicGroundTimes[GROUND_STEP_COUNT];
 
 void* MagicAddArc(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 void* MagicAddOrb(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
-void BattleMatrixOrthonormalize(MATRIX* m);
 
 #endif

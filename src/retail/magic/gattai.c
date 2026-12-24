@@ -3,8 +3,6 @@
 #include <battle/battle_private.h>
 #include <magic/magic_private.h>
 
-void BattleModelScaleTick(void);
-
 void MagicWaitForMerge(void) {
     if (g_BattleEffectSlots[g_BattleEffectCursor].fade.framesLeft == 0) {
         g_BattleEffectSlots[g_BattleEffectCursor].base.id = EFFECT_DONE;

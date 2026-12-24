@@ -4,9 +4,6 @@
 
 #ifdef CAM_DETACHED
 extern MagicCameraEffect g_BattleDetachedSlots[];
-s32 BattleDetachedRegister(void (*callback)(void));
-#else
-s32 BattleEffectRegister(void (*callback)(void));
 #endif
 
 // Starts a camera script. Its places are in the space of `scene`, or of the battle when that is NULL; `actor` is the

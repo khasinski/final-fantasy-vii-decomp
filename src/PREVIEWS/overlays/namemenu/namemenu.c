@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
+#include "menu/levelup.h"
 
 #ifdef NAME_MENU_LATIN
 #define NAME_LEN 9
@@ -17,7 +18,7 @@
 
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
-#define BAR_WIDTH 61
+#define BAR_WIDTH LEVEL_BAR_WIDTH
 
 typedef enum {
     KEYBOARD_HIRAGANA,
@@ -43,32 +44,6 @@ typedef enum {
     NAME_COMMAND_DEFAULT,
     NUM_NAME_COMMANDS,
 } NameCommand;
-
-typedef enum {
-    FADE_DONE = -1,
-    FADE_IN,
-    FADE_NONE,
-    FADE_OUT,
-} FadeState;
-
-// A character being levelled up. Stats 0..5 are the primary stats, 6 is HP
-// and 7 is MP, in SavePartyMember order.
-typedef struct {
-    s32 tier; // level bracket, 0..7, indexes the growth curve
-    u8 charId;
-    u8 level;
-    u8 pad[2];
-    u16 baseStat[8];
-    u16 stat[8];
-    u8* curve;
-    u32 expStart;
-    u32 exp;
-    s32 expGain;
-    s32 startLevelExp;
-    s32 nextLevelExp[16];
-    u32 expLevelStart;
-    u32 expLevelEnd;
-} LevelUpRow;
 
 void JoinParty(SavePartyMember* member);
 
@@ -477,7 +452,7 @@ SavePartyMember g_InitialCharacters[12] = {
         0xFFFFFFFF,
     },
 };
-u8 g_NameEmptyText[4] = {255, 0, 0, 0};
+u8 g_NameEmptyText[4] = {255, 0, 0, 0}; // unused in the original
 s32 g_CheatMagicMateria[21] = {
     49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 68, 69, 70, 71, 72,
 };
@@ -493,7 +468,7 @@ u8 g_NameBuffer[16];
 u8 g_NameLength;
 DRAWENV g_NameDrawEnvs[2];
 DISPENV g_NameDispEnvs[2];
-u8 g_NameFontBackup[10240];
+u8 g_NameFontBackup[FONT_BACKUP_WORDS * sizeof(u_long)];
 s32 g_NameBufferIndex;
 s32 g_NameFadeState;
 
@@ -670,6 +645,17 @@ static void EraseLetter(void) {
     }
 }
 
+typedef enum {
+    NAME_CHEAT_ITEMS = 0,
+    NAME_CHEAT_MAGIC = 1,
+    NAME_CHEAT_SUMMON = 2,
+    NAME_CHEAT_COMMAND = 3,
+    NAME_CHEAT_BAHAMUT = 4,
+} NameCheatId;
+
+// Subtracting 0x100 sets the upper 24 bits to 0xFFFFFF (MATERIA_AP_MASTER).
+#define MATERIA_MASTERED(id) ((id) - 0x100)
+
 // Gives items or materia when the character has been given a cheat name (unused in the original; s32 return matches codegen).
 s32 CheckCheatName(s32 cheat) {
     s32 i;
@@ -681,27 +667,27 @@ s32 CheckCheatName(s32 cheat) {
         }
         if (i == NAME_LEN - 1) {
             switch (cheat) {
-            case 0:
+            case NAME_CHEAT_ITEMS:
                 FillInventory();
                 break;
-            case 1:
+            case NAME_CHEAT_MAGIC:
                 for (j = 0; j < LEN(g_CheatMagicMateria); j++) {
-                    SysMenuAddMateria(g_CheatMagicMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatMagicMateria[j]));
                 }
                 break;
-            case 2:
+            case NAME_CHEAT_SUMMON:
                 for (j = 0; j < LEN(g_CheatSummonMateria); j++) {
-                    SysMenuAddMateria(g_CheatSummonMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatSummonMateria[j]));
                 }
                 break;
-            case 3:
+            case NAME_CHEAT_COMMAND:
                 for (j = 0; j < LEN(g_CheatCommandMateria); j++) {
-                    SysMenuAddMateria(g_CheatCommandMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatCommandMateria[j]));
                 }
                 break;
-            case 4:
+            case NAME_CHEAT_BAHAMUT:
                 for (j = 0; j < LEN(g_CheatBahamutMateria); j++) {
-                    SysMenuAddMateria(g_CheatBahamutMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatBahamutMateria[j]));
                 }
                 break;
             }
@@ -730,16 +716,16 @@ static void NameMenuUpdate(s32 frame) {
     s32 color;
 #endif
 
-    if (g_NameFadeState == FADE_IN) {
+    if (g_NameFadeState == MENU_FADE_IN) {
         if (NameMenuDoFade(-10) == 0) {
-            g_NameFadeState = FADE_NONE;
+            g_NameFadeState = MENU_FADE_ACTIVE;
         }
-    } else if (g_NameFadeState == FADE_OUT) {
+    } else if (g_NameFadeState == MENU_FADE_OUT) {
         if (NameMenuDoFade(10) == 255) {
-            g_NameFadeState = FADE_DONE;
+            g_NameFadeState = MENU_FADE_DONE;
         }
     }
-    if (g_NameFadeState == FADE_NONE) {
+    if (g_NameFadeState == MENU_FADE_ACTIVE) {
         i = g_NameMenuTables[g_NameMenuTable].column;
         SysMenuHandleButtons(&g_NameMenuTables[g_NameMenuTable]);
         if (g_Pad0KeysRepeat & PAD_L1) {
@@ -833,11 +819,11 @@ static void NameMenuUpdate(s32 frame) {
                             Savemap.party[g_NameCharacter].name[i] = NAME_END;
                         } else {
                             for (; i < CHOCOBO_NAME_LEN; i++) {
-                                Savemap.memory_bank_3[i] = g_NameBuffer[i];
+                                Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = g_NameBuffer[i];
                             }
-                            Savemap.memory_bank_3[i] = NAME_END;
+                            Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = NAME_END;
                         }
-                        g_NameFadeState = FADE_OUT;
+                        g_NameFadeState = MENU_FADE_OUT;
                     }
                     break;
                 case NAME_COMMAND_DEFAULT:
@@ -940,7 +926,7 @@ static void NameMenuUpdate(s32 frame) {
         }
         SysMenuDrawSingleLetter(x, 52, 7, g_NameBuffer[i]);
     }
-    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, 10, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ENTER_NAME, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawAvatar2(22, 36, 48, 48, 0, 0, 48, 48, 0, 0);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
@@ -969,7 +955,7 @@ void NAMEMENU_Main(s32 character) {
 
     SysMenuCreateDrawenvDispenv(g_NameDrawEnvs, g_NameDispEnvs);
     g_NameCharacter = character;
-    g_NameFadeState = FADE_IN;
+    g_NameFadeState = MENU_FADE_IN;
     frame = 0;
     NameMenuInit();
     g_NameBufferIndex = 0;
@@ -980,7 +966,7 @@ void NAMEMENU_Main(s32 character) {
         ClearOTag(g_NameOT, 1);
         SysMenuSetOtag(g_NameOT);
         NameMenuUpdate(frame);
-        if (g_NameFadeState == FADE_DONE) {
+        if (g_NameFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);
@@ -1046,7 +1032,7 @@ void JoinParty(SavePartyMember* member) {
     }
     level /= n;
     if (bias & 1) {
-        level = Savemap.memory_bank_1[2];
+        level = Savemap.memory_bank_1[BANK1_JOIN_LEVEL];
     } else {
         level += (s8)bias / 2;
     }

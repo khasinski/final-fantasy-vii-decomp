@@ -3,8 +3,6 @@
 
 #define DYING_FRAMES 30
 
-void BattleModelDeactivate(u8 actor);
-
 // The target shrinks into the centre and disappears.
 void MagicUpdateDying(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;

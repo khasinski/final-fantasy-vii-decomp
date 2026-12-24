@@ -17,8 +17,6 @@
 #define GROW_FRAMES 12
 #define LAST_FRAME (BREAK_FRAME + 19)
 
-void gteMIMefunc(SVECTOR* vertices, SVECTOR* change, long count, long amount);
-
 // The rock rises in a cloud of dust, changes its shape and bursts at BREAK_FRAME.
 void DRAW_ROCK(void) {
     MagicBreakEffect* effect = CURRENT_EFFECT;

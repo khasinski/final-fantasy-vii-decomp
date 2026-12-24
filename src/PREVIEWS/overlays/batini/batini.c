@@ -79,8 +79,8 @@ void BattleInitMain(s32 sceneID) {
     for (i = 0; i < LEN(g_BattleWork.actionQueue); i++) {
         g_BattleWork.actionQueue[i].priority = 0xFF;
     }
-    for (i = 0; i < LEN(g_BattleWork.subActionSlots); i++) {
-        g_BattleWork.subActionSlots[i].priority = 0xFF;
+    for (i = 0; i < LEN(g_BattleWork.delayedActions); i++) {
+        g_BattleWork.delayedActions[i].priority = 0xFF;
     }
     for (i = 0; i < LEN(g_BattleWork.postExecAction); i++) {
         g_BattleWork.postExecAction[i].unitSlot = -1;
@@ -168,7 +168,7 @@ void BattleInitSetup(s32 sceneID) {
     s32 firstCleared;
 
     firstCleared = START_ENEMY;
-    if (g_BattleData.isMultiBattle) {
+    if (g_BattleData.squareRoundsWon) {
         firstCleared = 0;
         BattleQueueEvent(EVENT_QUEUE_VSYNC, 0, VSYNC_EVENT_RESUME_PARTY_TURNS, 0);
         BattleQueueEvent(EVENT_QUEUE_VSYNC, 0, VSYNC_EVENT_FLUSH_ENEMY_TURNS, 0);
@@ -181,7 +181,7 @@ void BattleInitSetup(s32 sceneID) {
     for (i = 0; i < NUM_PARTY; i++) {
         g_BattleWork.party[i].manipulatedSlot = 0;
     }
-    if (g_BattleData.isMultiBattle) {
+    if (g_BattleData.squareRoundsWon) {
         BattleInitPartyFromSavemap();
     }
     BattleInitLoadSceneData(sceneID, BattleRunFrame);
@@ -930,7 +930,7 @@ void BattleInitEnemyUnits(void) {
         unit->stateFlags = 0;
         unit->status = 0;
         unit->rootBoneIndex = 0xFF;
-        g_BattleWork.subActionSlots[i + START_ENEMY].priority = 0xFF;
+        g_BattleWork.delayedActions[i + START_ENEMY].priority = 0xFF;
 
         for (j = 0; j < NUM_STATUS_TIMERS; ++j) {
             turn->statusTimers[j] = 0;

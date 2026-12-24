@@ -25,6 +25,13 @@
 // - One pointer for whole and part, 212; SEA_WORK in place of work, 258; u32, 167 but 1568 bytes; s16, 274.
 // - cc1 2.6.3, 196; without -fforce-addr, 177; with -fforce-mem, 178.
 // - Before that 90 forms of the first block (sums, halves and colours in other orders and steps): at best 171.
+//
+// Untested ideas for cleanup (removing the temporary pins in src/retail/submar/sea_split.c):
+// - Different compiler version or flags (e.g. PSYQ 3.5/3.6, -O1/-O3, -fno-schedule-insns, -freg-struct-return).
+// - Placing SubSeaSplit in the same translation unit as SubDrawSeaFloor or sea_data.c (in case static helpers or
+//   inlining/file-level register allocation differs).
+// - Checking whether a different SeaPoint layout (e.g. SVECTOR + CVECTOR) or passing work/part as parameters
+//   changes register preference without adding a stack frame.
 #include "../../../src/retail/submar/sea.h"
 
 #define WORD(value) (*(u32*)&(value))

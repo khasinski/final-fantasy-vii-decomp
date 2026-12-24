@@ -2,8 +2,6 @@
 // Tables of the world map: cameras, colors, sprites, models and regions.
 #include "world_sprite.h"
 
-#define NUM_MODELS 32
-#define NUM_COLLIDING_MODELS 26
 #define NOT_LOADED -1
 #define NOT_SAVED 9
 
@@ -19,9 +17,9 @@ WorldDebugText g_WorldDebugText = {{0, 0}, 12, 34, {"SCR-H", "FROM ", "JUMP ", "
 // A bit for each terrain on which a chocobo of the kind can walk
 s32 g_WorldChocoboTerrains[] = {0x321B6F83, 0x321B6F87, 0x321B6FF3, 0x325B7FF7, 0x375B7FFF};
 // For each view of the camera
-s32 g_WorldCameraHeights[] = {1500, 1800, 1800, 1800};
+s32 g_WorldCameraPitches[] = {1500, 1800, 1800, 1800};
 s32 g_WorldCameraDistances[] = {10000, 7000, 7000, 4000};
-SPRT g_WorldFadeSprites[] = {
+SPRT g_WorldWaitSprites[] = {
     {0, 0x80, 0x80, 0x80, 0x00, 148, 112, 0, 0, 0x7CC0, 24, 16},
     {0, 0x80, 0x80, 0x80, 0x00, 148, 112, 0, 0, 0x7CC0, 24, 16},
 };
@@ -44,7 +42,7 @@ u8 g_WorldModelShapes[NUM_COLLIDING_MODELS][8] = {
     {0x00, 0x00, 0x00, 0x18, 0x18, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x18, 0x3C, 0x3C, 0x18, 0x00, 0x00},
 };
 // Place of each model in the saved game
-u8 g_WorldSavedSlots[NUM_MODELS] = {
+u8 g_WorldSavedSlots[NUM_VEHICLE_MODELS] = {
     0,         0,         0,         3,         1,         2,         3,         NOT_SAVED, NOT_SAVED, NOT_SAVED,
     5,         5,         NOT_SAVED, 4,         NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, 2,
     NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED,
@@ -237,8 +235,8 @@ SVECTOR g_WorldModelLights[] = {
     {50, 50, -30, 0},  {-30, 50, -30, 0},  {-30, 50, 50, 0},  {-80, -80, -80, 0},
     {69, 17, -147, 0}, {0, -255, -255, 0}, {-17, -15, 10, 0},
 };
-// Number of each model among those in the memory, -1 is not there. A line for each file of the map
-s8 g_WorldModelNumbers[][NUM_MODELS] = {
+// Number of each model among those in the memory, -1 is not there. A line for each set (g_WorldModelSet)
+s8 g_WorldModelNumbers[][NUM_VEHICLE_MODELS] = {
     {0, 0,  0,  -1, 1,  2,  3,  9,  -1, -1, -1, -1, 5,  -1, 8,  6,
      7, -1, -1, -1, -1, -1, -1, -1, 4,  10, -1, -1, -1, -1, -1, -1},
     {0, 0,  0,  3, 1,  -1, -1, 9,  -1, 10, 12, -1, 5,  4,  8,  6,

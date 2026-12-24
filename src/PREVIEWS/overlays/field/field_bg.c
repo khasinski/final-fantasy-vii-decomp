@@ -17,6 +17,21 @@ typedef struct {
 #define BG_RECORD_END 0x7FFF       // instead of y, ends the layer
 #define BG_RECORD_DRAW_MODE 0x7FFE // instead of y, the record is a draw mode change
 
+#define SCREEN_W 320
+#define SCREEN_H 240
+#define HALF_W (SCREEN_W / 2)
+#define HALF_H (SCREEN_H / 2)
+#define BUFFER_1_Y 232 // where the second frame buffer starts, below the 232 lines of the first
+
+// Moves the drawing offset of one layer, with the shaking of the screen, for one of the two frame buffers.
+#define MOVE_LAYER(envs, buffer, data, packet, x, y)                                                                   \
+    envs[buffer].ofs[0] = (x) + g_FieldState.shakeX.currentOffset;                                                     \
+    envs[buffer].ofs[1] = (y) + g_FieldState.shakeY.currentOffset + (buffer) * BUFFER_1_Y;                             \
+    SetDrawEnv(&(data)->packet, &envs[buffer])
+
+// The colour of a sprite without shading is not used: on layer 1 it holds the place in the ordering table.
+#define SPRITE_DEPTH(sprite) ((sprite).r0 + ((sprite).g0 << 8))
+
 // Tile parameter
 #define BG_GROUP 0x3F // index into FieldState.backgroundLayerVisibility, 0 is always visible
 #define BG_SEMI_TRANS 0x80
@@ -24,16 +39,13 @@ typedef struct {
 // field_entity.c returns s16; the result is used as s32 here.
 s32 FieldEntityGetDirVectorY(u8 angle);
 
-#ifdef RETAIL
-extern DVECTOR g_FieldPlayerScreenPos;
-#endif
 u8 g_RandomTable[256];
 s32 g_PlayerScreenDepth;
 DRAWENV g_SceneDrawEnvs[2];
+DRAWENV g_BgLayer2StartEnvs[2];
 DRAWENV g_BgLayer3StartEnvs[2];
-DRAWENV g_BgLayer4StartEnvs[2];
+DRAWENV g_BgLayer2EndEnvs[2];
 DRAWENV g_BgLayer3EndEnvs[2];
-DRAWENV g_BgLayer4EndEnvs[2];
 s16 g_FieldBgSpriteToDrawModeOffset;
 s16 g_FieldBg16SpriteCount;
 s16 g_FieldBgAnimatedDrawModeCount;
@@ -94,6 +106,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
             } else {
                 SetSemiTrans(sprite16, 1);
             }
+            // The texture is drawn unshaded, so the color can keep the depth.
             setRGB0(sprite16, layer2->depth, layer2->depth >> 8, 128);
             setXY0(sprite16, layer2->tile.x, layer2->tile.y);
             setUV0(sprite16, layer2->tile.u, layer2->tile.v);
@@ -103,7 +116,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
         }
     }
     g_FieldBg16SpriteCount = spriteCount;
-    g_FieldBgLayer3 = (FieldBgTile*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer3Offset);
+    g_FieldBgBigTiles = (FieldBgTile*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer3Offset);
 
     for (;; record += 3) {
         s32 type = record[0];
@@ -117,21 +130,21 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
             mode++;
         } else {
             record[1] = largeSpriteCount;
-            for (count = record[2]; count; sprite++, --count, g_FieldBgLayer3++, anim++, largeSpriteCount++) {
+            for (count = record[2]; count; sprite++, --count, g_FieldBgBigTiles++, anim++, largeSpriteCount++) {
                 SetSprt(sprite);
                 SetShadeTex(sprite, 1);
-                if (!(g_FieldBgLayer3->parameter & BG_SEMI_TRANS)) {
+                if (!(g_FieldBgBigTiles->parameter & BG_SEMI_TRANS)) {
                     SetSemiTrans(sprite, 0);
                 } else {
                     SetSemiTrans(sprite, 1);
                 }
                 setRGB0(sprite, 128, 128, 128);
-                setXY0(sprite, g_FieldBgLayer3->tile.x, g_FieldBgLayer3->tile.y);
-                setUV0(sprite, g_FieldBgLayer3->tile.u, g_FieldBgLayer3->tile.v);
+                setXY0(sprite, g_FieldBgBigTiles->tile.x, g_FieldBgBigTiles->tile.y);
+                setUV0(sprite, g_FieldBgBigTiles->tile.u, g_FieldBgBigTiles->tile.v);
                 setWH(sprite, 32, 32);
-                sprite->clut = g_FieldBgLayer3->tile.clut;
-                anim->parameter = g_FieldBgLayer3->parameter;
-                anim->state = g_FieldBgLayer3->state;
+                sprite->clut = g_FieldBgBigTiles->tile.clut;
+                anim->parameter = g_FieldBgBigTiles->parameter;
+                anim->state = g_FieldBgBigTiles->state;
             }
         }
     }
@@ -147,21 +160,21 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
             mode++;
         } else {
             record[1] = largeSpriteCount;
-            for (count = record[2]; count; sprite++, --count, g_FieldBgLayer3++, anim++, largeSpriteCount++) {
+            for (count = record[2]; count; sprite++, --count, g_FieldBgBigTiles++, anim++, largeSpriteCount++) {
                 SetSprt(sprite);
                 SetShadeTex(sprite, 1);
-                if (!(g_FieldBgLayer3->parameter & BG_SEMI_TRANS)) {
+                if (!(g_FieldBgBigTiles->parameter & BG_SEMI_TRANS)) {
                     SetSemiTrans(sprite, 0);
                 } else {
                     SetSemiTrans(sprite, 1);
                 }
                 setRGB0(sprite, 128, 128, 128);
-                setXY0(sprite, g_FieldBgLayer3->tile.x, g_FieldBgLayer3->tile.y);
-                setUV0(sprite, g_FieldBgLayer3->tile.u, g_FieldBgLayer3->tile.v);
+                setXY0(sprite, g_FieldBgBigTiles->tile.x, g_FieldBgBigTiles->tile.y);
+                setUV0(sprite, g_FieldBgBigTiles->tile.u, g_FieldBgBigTiles->tile.v);
                 setWH(sprite, 32, 32);
-                sprite->clut = g_FieldBgLayer3->tile.clut;
-                anim->parameter = g_FieldBgLayer3->parameter;
-                anim->state = g_FieldBgLayer3->state;
+                sprite->clut = g_FieldBgBigTiles->tile.clut;
+                anim->parameter = g_FieldBgBigTiles->parameter;
+                anim->state = g_FieldBgBigTiles->state;
             }
         }
     }
@@ -183,12 +196,12 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
             break;
         }
         if (type == BG_RECORD_DRAW_MODE) {
-            addPrim(&renderData->ot[4095], &renderData->bgDm[data[1]]);
+            addPrim(&renderData->ot[LEN(renderData->ot) - 1], &renderData->bgDm[data[1]]);
         } else if (g_FieldBgSourceOffsets.layer01.vy - 256 < type && type < g_FieldBgSourceOffsets.layer01.vy) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (g_FieldBgSourceOffsets.layer01.vx - 336 < renderData->bg1[index].x0 &&
+                if (g_FieldBgSourceOffsets.layer01.vx - (SCREEN_W + 16) < renderData->bg1[index].x0 &&
                     renderData->bg1[index].x0 < g_FieldBgSourceOffsets.layer01.vx) {
-                    addPrim(&renderData->ot[4095], &renderData->bg1[index]);
+                    addPrim(&renderData->ot[LEN(renderData->ot) - 1], &renderData->bg1[index]);
                 }
             }
         }
@@ -203,17 +216,17 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
         }
         if (g_FieldBgSourceOffsets.layer01.vy - 256 < type && type < g_FieldBgSourceOffsets.layer01.vy) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (g_FieldBgSourceOffsets.layer01.vx - 336 < renderData->bg1[index].x0 &&
+                if (g_FieldBgSourceOffsets.layer01.vx - (SCREEN_W + 16) < renderData->bg1[index].x0 &&
                     renderData->bg1[index].x0 < g_FieldBgSourceOffsets.layer01.vx) {
                     group = renderData->bgAnim[index].parameter & BG_GROUP;
                     if (!group) {
-                        depth = renderData->bg1[index].r0 + (renderData->bg1[index].g0 << 8);
+                        depth = SPRITE_DEPTH(renderData->bg1[index]);
                         addPrim(&renderData->ot[depth], &renderData->bg1[index]);
                         addPrim(&renderData->ot[depth], &renderData->bgDm[index - g_FieldBgSpriteToDrawModeOffset]);
                     } else {
                         s32 state = renderData->bgAnim[index].state;
                         if (g_FieldState.backgroundLayerVisibility[group] & state) {
-                            depth = renderData->bg1[index].r0 + (renderData->bg1[index].g0 << 8);
+                            depth = SPRITE_DEPTH(renderData->bg1[index]);
                             addPrim(&renderData->ot[depth], &renderData->bg1[index]);
                             addPrim(&renderData->ot[depth], &renderData->bgDm[index - g_FieldBgSpriteToDrawModeOffset]);
                         }
@@ -224,11 +237,11 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
         data += 3;
     }
 
-    addPrim(&renderData->ot[g_FieldState.layer2Depth], &renderData->bgDrenv3E);
+    addPrim(&renderData->ot[g_FieldState.layer2Depth], &renderData->bgDrenv2E);
     while (1) {
         s32 type = data[0];
         if (type == BG_RECORD_END) {
-            addPrim(&renderData->ot[g_FieldState.layer2Depth], &renderData->bgDrenv3S);
+            addPrim(&renderData->ot[g_FieldState.layer2Depth], &renderData->bgDrenv2S);
             data++;
             break;
         }
@@ -237,9 +250,9 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                     &renderData->bgDm[data[1] + g_FieldBgAnimatedDrawModeCount]);
         } else {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (renderData->bg2[index].x0 <= g_FieldBgSourceOffsets.layer2.vx - 352 ||
+                if (renderData->bg2[index].x0 <= g_FieldBgSourceOffsets.layer2.vx - (SCREEN_W + 32) ||
                     renderData->bg2[index].x0 >= g_FieldBgSourceOffsets.layer2.vx) {
-                    if (renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer2.vx - 160) {
+                    if (renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer2.vx - HALF_W) {
                         renderData->bg2[index].x0 += g_FieldTriggers->layer2AnimWidth;
                     } else {
                         renderData->bg2[index].x0 -= g_FieldTriggers->layer2AnimWidth;
@@ -267,11 +280,11 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
         data += 3;
     }
 
-    addPrim(&renderData->ot[g_FieldState.layer3Depth], &renderData->bgDrenv4E);
+    addPrim(&renderData->ot[g_FieldState.layer3Depth], &renderData->bgDrenv3E);
     while (1) {
         s32 type = data[0];
         if (type == BG_RECORD_END) {
-            addPrim(&renderData->ot[g_FieldState.layer3Depth], &renderData->bgDrenv4S);
+            addPrim(&renderData->ot[g_FieldState.layer3Depth], &renderData->bgDrenv3S);
             break;
         }
         if (type == BG_RECORD_DRAW_MODE) {
@@ -279,9 +292,9 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                     &renderData->bgDm[data[1] + g_FieldBgAnimatedDrawModeCount]);
         } else {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (renderData->bg2[index].x0 <= g_FieldBgSourceOffsets.layer3.vx - 352 ||
+                if (renderData->bg2[index].x0 <= g_FieldBgSourceOffsets.layer3.vx - (SCREEN_W + 32) ||
                     renderData->bg2[index].x0 >= g_FieldBgSourceOffsets.layer3.vx) {
-                    if (renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer3.vx - 160) {
+                    if (renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer3.vx - HALF_W) {
                         renderData->bg2[index].x0 += g_FieldTriggers->layer3AnimWidth;
                     } else {
                         renderData->bg2[index].x0 -= g_FieldTriggers->layer3AnimWidth;
@@ -295,7 +308,7 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                         renderData->bg2[index].y0 -= g_FieldTriggers->layer3AnimHeight;
                     }
                 }
-                if (g_FieldBgSourceOffsets.layer3.vx - 352 < renderData->bg2[index].x0 &&
+                if (g_FieldBgSourceOffsets.layer3.vx - (SCREEN_W + 32) < renderData->bg2[index].x0 &&
                     renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer3.vx) {
                     group = renderData->bgAnim[index + g_FieldBg16SpriteCount].parameter & BG_GROUP;
                     if (!group) {
@@ -335,15 +348,15 @@ s32 FieldCalcEaseInOut(s32 start, s32 target, s32 duration, s32 step) {
 }
 
 s32 FieldCalcWorldToScreenPos(SVECTOR* worldPos, SVECTOR* screenPos) {
+    int p;
     int flag;
-    int depth;
     s32 ret;
 
     PushMatrix();
     SetRotMatrix(&g_FieldCamera->lookAt);
     SetTransMatrix(&g_FieldCamera->lookAt);
     SetGeomOffset(0, 0);
-    ret = RotTransPers(worldPos, (int*)screenPos, &flag, &depth);
+    ret = RotTransPers(worldPos, (int*)screenPos, &p, &flag);
     PopMatrix();
     return ret;
 }
@@ -446,7 +459,7 @@ void FieldBGScrollInit(void) {
             g_CameraScrollTargetY = g_FieldState.cameraScrollTargetY;
             g_FieldState.cameraScrollState = SCRLST_ACTIVE;
             break;
-        case 7:
+        case 7: // no such types; the empty cases only lengthen the jump table
         case 8:
         case 9:
             break;
@@ -461,58 +474,59 @@ static void FieldCalcPointOnLine(FieldTriggers* trigs, SVECTOR* pos) {
     s32 dy;
 
     if (trigs->cameraRailMode == CAMRAIL_TL_BR) {
-        projection = -((trigs->cameraRange.left + 160 - pos->vx) *
-                           (trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160)) +
-                       (trigs->cameraRange.top + 120 - pos->vy) *
-                           (trigs->cameraRange.bottom - 120 - (trigs->cameraRange.top + 120)));
-        denominator = ((trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160)) *
-                           (trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160)) +
-                       (trigs->cameraRange.bottom - 120 - (trigs->cameraRange.top + 120)) *
-                           (trigs->cameraRange.bottom - 120 - (trigs->cameraRange.top + 120))) >>
+        projection = -((trigs->cameraRange.left + HALF_W - pos->vx) *
+                           (trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W)) +
+                       (trigs->cameraRange.top + HALF_H - pos->vy) *
+                           (trigs->cameraRange.bottom - HALF_H - (trigs->cameraRange.top + HALF_H)));
+        denominator = ((trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W)) *
+                           (trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W)) +
+                       (trigs->cameraRange.bottom - HALF_H - (trigs->cameraRange.top + HALF_H)) *
+                           (trigs->cameraRange.bottom - HALF_H - (trigs->cameraRange.top + HALF_H))) >>
                       8;
-        dx = trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160);
-        dy = trigs->cameraRange.bottom - 120 - (trigs->cameraRange.top + 120);
-        pos->vx = ((projection * dx / denominator) >> 8) + (trigs->cameraRange.left + 160);
-        pos->vy = ((projection * dy / denominator) >> 8) + (trigs->cameraRange.top + 120);
+        dx = trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W);
+        dy = trigs->cameraRange.bottom - HALF_H - (trigs->cameraRange.top + HALF_H);
+        pos->vx = ((projection * dx / denominator) >> 8) + (trigs->cameraRange.left + HALF_W);
+        pos->vy = ((projection * dy / denominator) >> 8) + (trigs->cameraRange.top + HALF_H);
     }
     if (trigs->cameraRailMode == CAMRAIL_BL_TR) {
-        projection = -((trigs->cameraRange.left + 160 - pos->vx) *
-                           (trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160)) +
-                       (trigs->cameraRange.bottom - 120 - pos->vy) *
-                           (trigs->cameraRange.top + 120 - (trigs->cameraRange.bottom - 120)));
-        denominator = ((trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160)) *
-                           (trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160)) +
-                       (trigs->cameraRange.top - 120 - (trigs->cameraRange.bottom - 120)) *
-                           (trigs->cameraRange.top + 120 - (trigs->cameraRange.bottom - 120))) >>
+        projection = -((trigs->cameraRange.left + HALF_W - pos->vx) *
+                           (trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W)) +
+                       (trigs->cameraRange.bottom - HALF_H - pos->vy) *
+                           (trigs->cameraRange.top + HALF_H - (trigs->cameraRange.bottom - HALF_H)));
+        denominator = ((trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W)) *
+                           (trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W)) +
+                       // top - HALF_H is a mistake, all other places have top + HALF_H
+                       (trigs->cameraRange.top - HALF_H - (trigs->cameraRange.bottom - HALF_H)) *
+                           (trigs->cameraRange.top + HALF_H - (trigs->cameraRange.bottom - HALF_H))) >>
                       8;
-        dx = trigs->cameraRange.right - 160 - (trigs->cameraRange.left + 160);
-        dy = trigs->cameraRange.top + 120 - (trigs->cameraRange.bottom - 120);
-        pos->vx = ((projection * dx / denominator) >> 8) + (trigs->cameraRange.left + 160);
-        pos->vy = ((projection * dy / denominator) >> 8) + (trigs->cameraRange.bottom - 120);
+        dx = trigs->cameraRange.right - HALF_W - (trigs->cameraRange.left + HALF_W);
+        dy = trigs->cameraRange.top + HALF_H - (trigs->cameraRange.bottom - HALF_H);
+        pos->vx = ((projection * dx / denominator) >> 8) + (trigs->cameraRange.left + HALF_W);
+        pos->vy = ((projection * dy / denominator) >> 8) + (trigs->cameraRange.bottom - HALF_H);
     }
 }
 
 static void FieldBGClampPos(SVECTOR* pos) {
-    if (pos->vx > g_FieldTriggers->cameraRange.right - 160) {
-        pos->vx = g_FieldTriggers->cameraRange.right - 160;
+    if (pos->vx > g_FieldTriggers->cameraRange.right - HALF_W) {
+        pos->vx = g_FieldTriggers->cameraRange.right - HALF_W;
     }
-    if (pos->vx < g_FieldTriggers->cameraRange.left + 160) {
-        pos->vx = g_FieldTriggers->cameraRange.left + 160;
+    if (pos->vx < g_FieldTriggers->cameraRange.left + HALF_W) {
+        pos->vx = g_FieldTriggers->cameraRange.left + HALF_W;
     }
-    if (pos->vy > g_FieldTriggers->cameraRange.bottom - 120) {
-        pos->vy = g_FieldTriggers->cameraRange.bottom - 120;
+    if (pos->vy > g_FieldTriggers->cameraRange.bottom - HALF_H) {
+        pos->vy = g_FieldTriggers->cameraRange.bottom - HALF_H;
     }
-    if (pos->vy < g_FieldTriggers->cameraRange.top + 120) {
-        pos->vy = g_FieldTriggers->cameraRange.top + 120;
+    if (pos->vy < g_FieldTriggers->cameraRange.top + HALF_H) {
+        pos->vy = g_FieldTriggers->cameraRange.top + HALF_H;
     }
 }
 
 static void FieldBGGetEntityScreenPos(SVECTOR* screenPos) {
     SVECTOR pos;
 
-    pos.vx = g_FieldEntity[g_FieldState.cameraScrollTargetId].PosX >> 12;
-    pos.vy = g_FieldEntity[g_FieldState.cameraScrollTargetId].PosY >> 12;
-    pos.vz = (g_FieldEntity[g_FieldState.cameraScrollTargetId].PosZ >> 12) + g_FieldState.viewOffset;
+    pos.vx = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].PosX);
+    pos.vy = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].PosY);
+    pos.vz = FROM_FIXED(g_FieldEntity[g_FieldState.cameraScrollTargetId].PosZ) + g_FieldState.viewOffset;
     FieldCalcWorldToScreenPos(&pos, screenPos);
 }
 
@@ -628,16 +642,16 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
                 }
                 break;
             }
-            pos.vx = (g_FieldEntity[g_PlayerModelId].PosX >> 12) + g_FieldEntity[g_PlayerModelId].OffsetX;
-            pos.vy = (g_FieldEntity[g_PlayerModelId].PosY >> 12) + g_FieldEntity[g_PlayerModelId].OffsetY;
-            pos.vz = (g_FieldEntity[g_PlayerModelId].PosZ >> 12) + g_FieldEntity[g_PlayerModelId].OffsetZ +
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX) + g_FieldEntity[g_PlayerModelId].OffsetX;
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY) + g_FieldEntity[g_PlayerModelId].OffsetY;
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + g_FieldEntity[g_PlayerModelId].OffsetZ +
                      ((g_FieldState.currentFieldScale * 128) >> 9);
             FieldCalcWorldToScreenPos(&pos, &screenPos);
             g_PosCursorX = screenPos.vx + g_CameraCenterX;
             g_PosCursorY = screenPos.vy + g_CameraCenterY;
-            pos.vx = g_FieldEntity[g_PlayerModelId].PosX >> 12;
-            pos.vy = g_FieldEntity[g_PlayerModelId].PosY >> 12;
-            pos.vz = (g_FieldEntity[g_PlayerModelId].PosZ >> 12) + g_FieldState.viewOffset;
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX);
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY);
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + g_FieldState.viewOffset;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
 #ifdef RETAIL
             g_FieldPlayerScreenPos.vx = screenPos.vx;
@@ -660,60 +674,42 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             layer3ParallaxScrollX %= g_FieldTriggers->layer3AnimWidth;
             layer3ParallaxScrollY %= g_FieldTriggers->layer3AnimHeight;
             if (renderData == g_FieldRenderData) {
-                g_SceneDrawEnvs[0].ofs[0] = g_CameraCenterX - screenPos.vx + g_FieldState.shakeX.currentOffset;
-                g_SceneDrawEnvs[0].ofs[1] = g_CameraCenterY - screenPos.vy + g_FieldState.shakeY.currentOffset;
-                SetDrawEnv(&renderData->sceneDrenv, &g_SceneDrawEnvs[0]);
-                g_BgLayer3EndEnvs[0].ofs[0] = g_CameraCenterX - screenPos.vx + g_FieldState.shakeX.currentOffset;
-                g_BgLayer3EndEnvs[0].ofs[1] = g_CameraCenterY - screenPos.vy + g_FieldState.shakeY.currentOffset;
-                SetDrawEnv(&renderData->bgDrenv3E, &g_BgLayer3EndEnvs[0]);
-                g_BgLayer4EndEnvs[0].ofs[0] = g_CameraCenterX - screenPos.vx + g_FieldState.shakeX.currentOffset;
-                g_BgLayer4EndEnvs[0].ofs[1] = g_CameraCenterY - screenPos.vy + g_FieldState.shakeY.currentOffset;
-                SetDrawEnv(&renderData->bgDrenv4E, &g_BgLayer4EndEnvs[0]);
-                g_BgLayer3StartEnvs[0].ofs[0] =
-                    g_CameraCenterX - layer2ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-                g_BgLayer3StartEnvs[0].ofs[1] =
-                    g_CameraCenterY - layer2ParallaxScrollY + g_FieldState.shakeY.currentOffset;
-                SetDrawEnv(&renderData->bgDrenv3S, &g_BgLayer3StartEnvs[0]);
-                g_BgLayer4StartEnvs[0].ofs[0] =
-                    g_CameraCenterX - layer3ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-                g_BgLayer4StartEnvs[0].ofs[1] =
-                    g_CameraCenterY - layer3ParallaxScrollY + g_FieldState.shakeY.currentOffset;
-                SetDrawEnv(&renderData->bgDrenv4S, &g_BgLayer4StartEnvs[0]);
+                MOVE_LAYER(g_SceneDrawEnvs, 0, renderData, sceneDrenv, g_CameraCenterX - screenPos.vx,
+                           g_CameraCenterY - screenPos.vy);
+                MOVE_LAYER(g_BgLayer2EndEnvs, 0, renderData, bgDrenv2E, g_CameraCenterX - screenPos.vx,
+                           g_CameraCenterY - screenPos.vy);
+                MOVE_LAYER(g_BgLayer3EndEnvs, 0, renderData, bgDrenv3E, g_CameraCenterX - screenPos.vx,
+                           g_CameraCenterY - screenPos.vy);
+                MOVE_LAYER(g_BgLayer2StartEnvs, 0, renderData, bgDrenv2S, g_CameraCenterX - layer2ParallaxScrollX,
+                           g_CameraCenterY - layer2ParallaxScrollY);
+                MOVE_LAYER(g_BgLayer3StartEnvs, 0, renderData, bgDrenv3S, g_CameraCenterX - layer3ParallaxScrollX,
+                           g_CameraCenterY - layer3ParallaxScrollY);
             } else {
-                g_SceneDrawEnvs[1].ofs[0] = g_CameraCenterX - screenPos.vx + g_FieldState.shakeX.currentOffset;
-                g_SceneDrawEnvs[1].ofs[1] = g_CameraCenterY - screenPos.vy + g_FieldState.shakeY.currentOffset + 232;
-                SetDrawEnv(&g_FieldRenderData[1].sceneDrenv, &g_SceneDrawEnvs[1]);
-                g_BgLayer3EndEnvs[1].ofs[0] = g_CameraCenterX - screenPos.vx + g_FieldState.shakeX.currentOffset;
-                g_BgLayer3EndEnvs[1].ofs[1] = g_CameraCenterY - screenPos.vy + g_FieldState.shakeY.currentOffset + 232;
-                SetDrawEnv(&g_FieldRenderData[1].bgDrenv3E, &g_BgLayer3EndEnvs[1]);
-                g_BgLayer4EndEnvs[1].ofs[0] = g_CameraCenterX - screenPos.vx + g_FieldState.shakeX.currentOffset;
-                g_BgLayer4EndEnvs[1].ofs[1] = g_CameraCenterY - screenPos.vy + g_FieldState.shakeY.currentOffset + 232;
-                SetDrawEnv(&g_FieldRenderData[1].bgDrenv4E, &g_BgLayer4EndEnvs[1]);
-                g_BgLayer3StartEnvs[1].ofs[0] =
-                    g_CameraCenterX - layer2ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-                g_BgLayer3StartEnvs[1].ofs[1] =
-                    g_CameraCenterY - layer2ParallaxScrollY + g_FieldState.shakeY.currentOffset + 232;
-                SetDrawEnv(&g_FieldRenderData[1].bgDrenv3S, &g_BgLayer3StartEnvs[1]);
-                g_BgLayer4StartEnvs[1].ofs[0] =
-                    g_CameraCenterX - layer3ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-                g_BgLayer4StartEnvs[1].ofs[1] =
-                    g_CameraCenterY - layer3ParallaxScrollY + g_FieldState.shakeY.currentOffset + 232;
-                SetDrawEnv(&g_FieldRenderData[1].bgDrenv4S, &g_BgLayer4StartEnvs[1]);
+                MOVE_LAYER(g_SceneDrawEnvs, 1, &g_FieldRenderData[1], sceneDrenv, g_CameraCenterX - screenPos.vx,
+                           g_CameraCenterY - screenPos.vy);
+                MOVE_LAYER(g_BgLayer2EndEnvs, 1, &g_FieldRenderData[1], bgDrenv2E, g_CameraCenterX - screenPos.vx,
+                           g_CameraCenterY - screenPos.vy);
+                MOVE_LAYER(g_BgLayer3EndEnvs, 1, &g_FieldRenderData[1], bgDrenv3E, g_CameraCenterX - screenPos.vx,
+                           g_CameraCenterY - screenPos.vy);
+                MOVE_LAYER(g_BgLayer2StartEnvs, 1, &g_FieldRenderData[1], bgDrenv2S,
+                           g_CameraCenterX - layer2ParallaxScrollX, g_CameraCenterY - layer2ParallaxScrollY);
+                MOVE_LAYER(g_BgLayer3StartEnvs, 1, &g_FieldRenderData[1], bgDrenv3S,
+                           g_CameraCenterX - layer3ParallaxScrollX, g_CameraCenterY - layer3ParallaxScrollY);
             }
             g_CameraScrollX = -screenPos.vx;
             g_CameraScrollY = -screenPos.vy;
             g_FieldBgSourceOffsets.layer01.vx =
-                screenPos.vx + 320 - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+                screenPos.vx + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
             g_FieldBgSourceOffsets.layer01.vy =
-                screenPos.vy + 232 - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+                screenPos.vy + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             g_FieldBgSourceOffsets.layer2.vx =
-                layer2ParallaxScrollX + 320 - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+                layer2ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
             g_FieldBgSourceOffsets.layer2.vy =
-                layer2ParallaxScrollY + 232 - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+                layer2ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             g_FieldBgSourceOffsets.layer3.vx =
-                layer3ParallaxScrollX + 320 - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+                layer3ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
             g_FieldBgSourceOffsets.layer3.vy =
-                layer3ParallaxScrollY + 232 - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+                layer3ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             return;
         }
         layer2ParallaxScrollX = ((-g_CameraScrollX * g_FieldTriggers->layer2ParallaxFactorX) >> 8) +
@@ -729,68 +725,50 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
         layer3ParallaxScrollX %= g_FieldTriggers->layer3AnimWidth;
         layer3ParallaxScrollY %= g_FieldTriggers->layer3AnimHeight;
         if (renderData == g_FieldRenderData) {
-            g_SceneDrawEnvs[0].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX + g_FieldState.shakeX.currentOffset;
-            g_SceneDrawEnvs[0].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + g_FieldState.shakeY.currentOffset;
-            SetDrawEnv(&renderData->sceneDrenv, &g_SceneDrawEnvs[0]);
-            g_BgLayer3EndEnvs[0].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer3EndEnvs[0].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + g_FieldState.shakeY.currentOffset;
-            SetDrawEnv(&renderData->bgDrenv3E, &g_BgLayer3EndEnvs[0]);
-            g_BgLayer4EndEnvs[0].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer4EndEnvs[0].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + g_FieldState.shakeY.currentOffset;
-            SetDrawEnv(&renderData->bgDrenv4E, &g_BgLayer4EndEnvs[0]);
-            g_BgLayer3StartEnvs[0].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx - layer2ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer3StartEnvs[0].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy - layer2ParallaxScrollY + g_FieldState.shakeY.currentOffset;
-            SetDrawEnv(&renderData->bgDrenv3S, &g_BgLayer3StartEnvs[0]);
-            g_BgLayer4StartEnvs[0].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx - layer3ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer4StartEnvs[0].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy - layer3ParallaxScrollY + g_FieldState.shakeY.currentOffset;
-            SetDrawEnv(&renderData->bgDrenv4S, &g_BgLayer4StartEnvs[0]);
+            MOVE_LAYER(g_SceneDrawEnvs, 0, renderData, sceneDrenv,
+                       g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY);
+            MOVE_LAYER(g_BgLayer2EndEnvs, 0, renderData, bgDrenv2E,
+                       g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY);
+            MOVE_LAYER(g_BgLayer3EndEnvs, 0, renderData, bgDrenv3E,
+                       g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY);
+            MOVE_LAYER(g_BgLayer2StartEnvs, 0, renderData, bgDrenv2S,
+                       g_CameraCenterX - g_FieldCamera->offset.vx - layer2ParallaxScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy - layer2ParallaxScrollY);
+            MOVE_LAYER(g_BgLayer3StartEnvs, 0, renderData, bgDrenv3S,
+                       g_CameraCenterX - g_FieldCamera->offset.vx - layer3ParallaxScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy - layer3ParallaxScrollY);
         } else {
-            g_SceneDrawEnvs[1].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX + g_FieldState.shakeX.currentOffset;
-            g_SceneDrawEnvs[1].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + g_FieldState.shakeY.currentOffset + 232;
-            SetDrawEnv(&g_FieldRenderData[1].sceneDrenv, &g_SceneDrawEnvs[1]);
-            g_BgLayer3EndEnvs[1].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer3EndEnvs[1].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + g_FieldState.shakeY.currentOffset + 232;
-            SetDrawEnv(&g_FieldRenderData[1].bgDrenv3E, &g_BgLayer3EndEnvs[1]);
-            g_BgLayer4EndEnvs[1].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer4EndEnvs[1].ofs[1] =
-                g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + g_FieldState.shakeY.currentOffset + 232;
-            SetDrawEnv(&g_FieldRenderData[1].bgDrenv4E, &g_BgLayer4EndEnvs[1]);
-            g_BgLayer3StartEnvs[1].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx - layer2ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer3StartEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy - layer2ParallaxScrollY +
-                                            g_FieldState.shakeY.currentOffset + 232;
-            SetDrawEnv(&g_FieldRenderData[1].bgDrenv3S, &g_BgLayer3StartEnvs[1]);
-            g_BgLayer4StartEnvs[1].ofs[0] =
-                g_CameraCenterX - g_FieldCamera->offset.vx - layer3ParallaxScrollX + g_FieldState.shakeX.currentOffset;
-            g_BgLayer4StartEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy - layer3ParallaxScrollY +
-                                            g_FieldState.shakeY.currentOffset + 232;
-            SetDrawEnv(&g_FieldRenderData[1].bgDrenv4S, &g_BgLayer4StartEnvs[1]);
+            MOVE_LAYER(g_SceneDrawEnvs, 1, &g_FieldRenderData[1], sceneDrenv,
+                       g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY);
+            MOVE_LAYER(g_BgLayer2EndEnvs, 1, &g_FieldRenderData[1], bgDrenv2E,
+                       g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY);
+            MOVE_LAYER(g_BgLayer3EndEnvs, 1, &g_FieldRenderData[1], bgDrenv3E,
+                       g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY);
+            MOVE_LAYER(g_BgLayer2StartEnvs, 1, &g_FieldRenderData[1], bgDrenv2S,
+                       g_CameraCenterX - g_FieldCamera->offset.vx - layer2ParallaxScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy - layer2ParallaxScrollY);
+            MOVE_LAYER(g_BgLayer3StartEnvs, 1, &g_FieldRenderData[1], bgDrenv3S,
+                       g_CameraCenterX - g_FieldCamera->offset.vx - layer3ParallaxScrollX,
+                       g_CameraCenterY + g_FieldCamera->offset.vy - layer3ParallaxScrollY);
         }
-        g_FieldBgSourceOffsets.layer01.vx = 320 - g_CameraScrollX - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-        g_FieldBgSourceOffsets.layer01.vy = 232 - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+        g_FieldBgSourceOffsets.layer01.vx =
+            SCREEN_W - g_CameraScrollX - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+        g_FieldBgSourceOffsets.layer01.vy =
+            BUFFER_1_Y - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         g_FieldBgSourceOffsets.layer2.vx =
-            layer2ParallaxScrollX + 320 - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+            layer2ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
         g_FieldBgSourceOffsets.layer2.vy =
-            layer2ParallaxScrollY + 232 - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            layer2ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         g_FieldBgSourceOffsets.layer3.vx =
-            layer3ParallaxScrollX + 320 - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
+            layer3ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
         g_FieldBgSourceOffsets.layer3.vy =
-            layer3ParallaxScrollY + 232 - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            layer3ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         return;
     }
     if (g_FieldState.movieCamDisabled == 1) {
@@ -800,7 +778,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             SetDrawEnv(&renderData->sceneDrenv, &g_SceneDrawEnvs[0]);
         } else {
             g_SceneDrawEnvs[1].ofs[0] = g_CameraCenterX + g_CameraScrollX;
-            g_SceneDrawEnvs[1].ofs[1] = g_CameraCenterY + g_CameraScrollY + 232;
+            g_SceneDrawEnvs[1].ofs[1] = g_CameraCenterY + g_CameraScrollY + BUFFER_1_Y;
             SetDrawEnv(&g_FieldRenderData[1].sceneDrenv, &g_SceneDrawEnvs[1]);
         }
     } else {
@@ -810,7 +788,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             SetDrawEnv(&renderData->sceneDrenv, &g_SceneDrawEnvs[0]);
         } else {
             g_SceneDrawEnvs[1].ofs[0] = g_CameraCenterX - g_FieldCamera->offset.vx;
-            g_SceneDrawEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + 232;
+            g_SceneDrawEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + BUFFER_1_Y;
             SetDrawEnv(&g_FieldRenderData[1].sceneDrenv, &g_SceneDrawEnvs[1]);
         }
     }

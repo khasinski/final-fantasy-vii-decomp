@@ -66,7 +66,6 @@ extern MagicSandParticle g_MagicStones[STONE_COUNT];
 extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
-extern u16 g_BattleSennkokuCandidateMask;
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
@@ -307,7 +306,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
         *(s32*)&line->r1 = 0;
         setlen(line, 4);
         addPrim(&g_cDb->ot[work->otz], line);
-        g_BattleSennkokuCandidateMask++; // left from debugging: counts the lines in a mask of the battle
+        g_BattleTrianglesDrawn++; // left from debugging: counts the lines with the triangles
         line++;
     }
     g_MagicPrimBuffer = line;

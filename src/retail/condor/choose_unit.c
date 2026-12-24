@@ -103,7 +103,8 @@ s16 CondorUpdateChoice(void) {
             }
             g_CondorPauseFlag = CONDOR_CHOICE_CLOSES;
         } else {
-            // The original counts through the units here with nothing left in the loop.
+            // The original counts through the units here and does nothing with them. A loop like the one above that
+            // only reads choice->unit gives the same bytes.
             for (i = 0; i < g_CondorChoiceCount; i++) {
             }
         }

@@ -50,7 +50,7 @@ void FieldWindowSetStateToClose(s16 window) {
     }
 }
 
-s32 FieldDialogSetWindowStyleCbc(s16 window, s16 style, s16 preventClose) {
+s32 FieldDialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose) {
     g_WindowData[window].style = style;
     g_WindowData[window].preventClose = preventClose;
 }

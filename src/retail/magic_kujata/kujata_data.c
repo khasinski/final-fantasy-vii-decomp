@@ -23,7 +23,6 @@ extern SpriteAnim g_KujataSmokeAnim12;
 extern SpriteAnim g_KujataSmokeAnim13;
 extern SpriteAnim g_KujataSmokeAnim14;
 extern SpriteAnim g_KujataSmokeAnim15;
-extern s32 g_BattleShadowModel[];
 extern s32 g_KujataFlashModel[];
 extern s32 g_KujataIceShardModel[];
 extern s32 g_KujataWhirlModel[];

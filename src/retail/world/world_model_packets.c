@@ -4,20 +4,7 @@
 #define KawaiCreatePartPackets WmCreatePacketForModelPart
 #define KawaiScaleModel WmScaleModelAll
 #include "../kawai_packets.inc"
-
-typedef struct {
-    u16 width;
-    u16 height;
-    u16 x;
-    u16 y;
-    s32 offset;
-} WorldTexture;
-
-typedef struct {
-    s32 size;
-    u8 count;
-    WorldTexture textures[1];
-} WorldTextures;
+#include "world_private.h"
 
 #define SET_TRANSPARENCY(number, type)                                                                                 \
     count = number;                                                                                                    \

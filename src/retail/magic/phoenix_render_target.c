@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-extern s32 g_dbIndex;
-
 extern s16 g_MagicStageDir;
 extern VECTOR g_MagicStageOrigin;
 extern ModelRenderDesc g_MagicStageModel;

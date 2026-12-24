@@ -12,7 +12,6 @@ extern s16 g_MagicCaster;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
 void MagicDrawBattleImpact(void);
 
 // The caster is put beside a target, anywhere around it, before every hit.

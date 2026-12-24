@@ -4,7 +4,6 @@
 
 void MagicDrawPuff(void);
 void MagicDrawSpark(void);
-void RotTransSV(SVECTOR* in, SVECTOR* out, long* flag);
 
 // Three balls in a row, then the ring and a shower of sparks and smoke from the target.
 void MagicUpdatePath(void) {

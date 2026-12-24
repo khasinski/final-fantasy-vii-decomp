@@ -45,7 +45,6 @@ extern s32 g_MagicItem6[];
 extern s32 g_MagicItem7[];
 
 void MagicStart();
-void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 
 #define START_ITEM(index)                                                                                              \
     void MagicStartItem##index(void) {                                                                                 \

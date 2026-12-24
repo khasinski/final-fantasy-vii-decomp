@@ -179,9 +179,6 @@ void AkaoOp_F9_AltVoiceOff(AkaoChannel* track, AkaoChannelConfig* config, u32 ma
 static void AkaoOp_FD_TimeSignature(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
 static void AkaoOp_FE_MeasureNumber(AkaoChannel* track, AkaoChannelConfig* config, u32 mask);
 
-extern s32 g_AkaoFrameTimeTotal;
-extern u16 g_AkaoSlideTick;
-
 s32 g_AkaoFrameTimeHistory[4] = {0, 0, 0, 0};
 AkaoCommandHandler g_AkaoCommandHandler[0x100] = {
     AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
@@ -230,6 +227,7 @@ AkaoCommandHandler g_AkaoCommandHandler[0x100] = {
     AkaoCmd_F8_StreamReverbMaskClear, AkaoCmd_F9_StreamReverbMaskRestore, AkaoCmd_FA_StopStream, AkaoCmd_Null,
     AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null, AkaoCmd_Null,
 };
+// Total bytes per opcode (including the opcode itself) for 0xA0..0xFF; differs from g_AkaoOpcodeSize at track-end ops.
 u8 g_AkaoOpcodeParamLength[0x60] = {
     0, 2, 2, 2, 3, 2, 1, 1, 2, 3, 2, 3, 2, 2, 2, 2, 3, 2, 2, 1, 4, 2, 1, 2, 4, 2, 1, 2, 3, 2, 1, 2, 2, 2, 1, 1, 1, 1,
     1, 1, 1, 0, 0, 0, 1, 0, 2, 2, 1, 0, 2, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 3, 4,
@@ -268,7 +266,7 @@ void (*g_AkaoOpcodeHandler[96])() = {
     AkaoOp_Null, AkaoOp_FD_TimeSignature, AkaoOp_FE_MeasureNumber, AkaoOp_Null,
 };
 u16 g_AkaoLengthTable[11] = {49344, 24672, 12336, 6168, 3084, 1542, 771, 8224, 4112, 2056, 1028};
-u8 g_AkaoDummyStopSequence[] = {160, 0, 0, 0};
+u8 g_AkaoDummyStopSequence[] = {AKAO_OP_FINISH_CHANNEL, 0, 0, 0};
 s16 g_AkaoLeftVolumeTable[0x100] = {
     32640, 32384, 32128, 31872, 31616, 31360, 31104, 30848, 30592, 30336, 30080, 29824, 29568, 29312, 29056, 28800,
     28544, 28288, 28032, 27776, 27520, 27264, 27008, 26752, 26496, 26240, 25984, 25728, 25472, 25216, 24960, 24704,
@@ -404,7 +402,7 @@ s16* g_AkaoWaveTableKey[0x10] = {
 u8 g_AkaoDefaultSound[0x20] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
-u32 g_AkaoStreamWork[] = {0x80138250, 1};
+u32 g_AkaoStreamWork[] = {0x80138250, 1}; // unused in the original
 
 static void AkaoStreamStop(void) {
     SpuSetTransferCallback(0);
@@ -501,7 +499,7 @@ void AkaoMusicChannelsInit(void) {
             AkaoInstrInit(channel, 0x14);
             channel->volumeLevel = 0x3FFF0000;
             channel->volBalance = 0x4000;
-            channel->volPan = 0x4000;
+            channel->volPan = AKAO_PAN_CENTER << 8;
             channel->drumOffset = (u8*)g_AkaoMusicBuffer;
             channel->fineTuning = 0;
             channel->transpose = 0;
@@ -514,7 +512,7 @@ void AkaoMusicChannelsInit(void) {
             channel->volBalanceSlideSteps = 0;
             channel->volSlideSteps = 0;
             channel->volPanSlideSteps = 0;
-            channel->portamentoSteps = 0;
+            channel->portamentoSteps = 0; // original redundant store kept for matching codegen
             channel->updateFlags = 0;
             channel->loopId = 0;
             channel->sfxMask = 0;
@@ -788,9 +786,9 @@ void AkaoSoundChannelsClear(u16 voice, s32 slots) {
     i = slots * 2;
     switch (slots & 0xFFFF) {
     case 1:
-        g_AkaoSfxLanes->onMask &= ~(3 << (voice + 16));
-        g_AkaoSfxLanes->keyedMask &= ~(3 << (voice + 16));
-        g_AkaoSfxLanes->offMask |= (3 << (voice + 16));
+        g_AkaoSfxLanes->onMask &= ~(3 << (voice + AKAO_FIRST_SFX_VOICE));
+        g_AkaoSfxLanes->keyedMask &= ~(3 << (voice + AKAO_FIRST_SFX_VOICE));
+        g_AkaoSfxLanes->offMask |= (3 << (voice + AKAO_FIRST_SFX_VOICE));
         break;
     case 2:
         g_AkaoSfxLanes->onMask &= ~(AKAO_VOICES_SLOT_1 | AKAO_VOICES_SLOT_2);
@@ -1797,7 +1795,7 @@ void AkaoCmd_F4_SaveState(AkaoCmd* cmd) {
     AkaoSoundSyncKeyStatus();
     src = (u32*)&g_Channels[AKAO_SFX_SLOT_0];
     dst = (u32*)((AkaoChannel*)src - AKAO_NUM_VOICES);
-    i = sizeof(AkaoChannel) * 8 / sizeof(u32);
+    i = sizeof(AkaoChannel) * AKAO_NUM_SFX_VOICES / sizeof(u32);
     do {
         i--;
         *dst++ = *src++;
@@ -1830,7 +1828,7 @@ void AkaoCmd_F5_RestoreState(AkaoCmd* cmd) {
     if (g_AkaoControlFlags & AKAO_CONTROL_STATE_SAVED) {
         src = (u32*)&g_Channels[AKAO_NUM_VOICES];
         dst = (u32*)((AkaoChannel*)src + AKAO_NUM_VOICES);
-        i = sizeof(AkaoChannel) * 8 / sizeof(u32);
+        i = sizeof(AkaoChannel) * AKAO_NUM_SFX_VOICES / sizeof(u32);
         do {
             i--;
             *dst++ = *src++;
@@ -2714,7 +2712,7 @@ void AkaoMusicUpdatePitchAndVol(AkaoChannel* channel, u32 mask, u16 voice) {
             channel->voiceAttr.vol_l = ((s32)baseVolume * g_AkaoLeftVolumeTable[modulation]) >> 15;
             rightVolume = ((s32)baseVolume * g_AkaoRightVolumeTable[modulation]) >> 15;
             channel->voiceAttr.vol_r = rightVolume;
-            if (mask & 0xAAAAAA) {
+            if (mask & AKAO_VOICES_ODD) {
                 channel->voiceAttr.vol_r = ~rightVolume;
             } else {
                 channel->voiceAttr.vol_l = ~(u16)channel->voiceAttr.vol_l;
@@ -2826,7 +2824,7 @@ void AkaoSoundUpdatePitchAndVol(AkaoChannel* channel, u32 mask) {
             channel->voiceAttr.vol_l = ((s32)baseVolume * g_AkaoLeftVolumeTable[pan]) >> 15;
             rightVolume = ((s32)baseVolume * g_AkaoRightVolumeTable[pan]) >> 15;
             channel->voiceAttr.vol_r = rightVolume;
-            if (mask & 0xAAAAAA) {
+            if (mask & AKAO_VOICES_ODD) {
                 channel->voiceAttr.vol_r = ~rightVolume;
             } else {
                 channel->voiceAttr.vol_l = ~(u16)channel->voiceAttr.vol_l;
@@ -3213,8 +3211,8 @@ void AkaoUpdateGlobalSlides(void) {
     AkaoChannel* channel;
     AkaoChannel* sound;
     u32* config;
-    AkaoVoiceAttr* musicMask;
-    AkaoVoiceAttr* soundMask;
+    AkaoVoiceAttr* newMask;
+    AkaoVoiceAttr* oldMask;
     AkaoCrossfade* state;
     u16* current;
 
@@ -3306,15 +3304,16 @@ void AkaoUpdateGlobalSlides(void) {
         sound = &g_Channels[AKAO_NUM_VOICES];
         state = g_AkaoCrossfade;
         mask = 1;
+        // config points at g_AkaoBgmLanes[1].activeMask (offset 4) so (config - 1) recovers &g_AkaoBgmLanes[1] for matching codegen.
         config = &g_AkaoBgmLanes[1].activeMask;
-        musicMask = &sound[-AKAO_NUM_VOICES].voiceAttr;
-        soundMask = &sound->voiceAttr;
+        newMask = &sound[-AKAO_NUM_VOICES].voiceAttr;
+        oldMask = &sound->voiceAttr;
         do {
             if (state->steps) {
                 state->steps--;
                 state->volume += state->volumeStep;
-                soundMask->mask |= AKAO_UPDATE_SPU_VOICE;
-                musicMask->mask |= AKAO_UPDATE_SPU_VOICE;
+                oldMask->mask |= AKAO_UPDATE_SPU_VOICE;
+                newMask->mask |= AKAO_UPDATE_SPU_VOICE;
                 if (!state->steps && (mask & g_Channel2VoiceMask)) {
                     g_Channel2VoiceMask ^= mask;
                     if (mask & ((AkaoChannelConfig*)(config - 1))->activeMask) {
@@ -3324,7 +3323,7 @@ void AkaoUpdateGlobalSlides(void) {
                         ((AkaoChannelConfig*)(config - 1))->offMask |= mask;
                     }
                     if (mask & g_AkaoBgmLanes[0].activeMask) {
-                        musicMask->mask |= (AKAO_UPDATE_SPU_BASE | SPU_VOICE_PITCH);
+                        newMask->mask |= (AKAO_UPDATE_SPU_BASE | SPU_VOICE_PITCH);
                         ((AkaoChannelConfig*)(config - 1))[-1].onMask |=
                             mask & ((AkaoChannelConfig*)(config - 1))[-1].keyedMask;
                     }
@@ -3333,9 +3332,9 @@ void AkaoUpdateGlobalSlides(void) {
                     state->steps = remaining;
                 }
                 mask <<= 1;
-                soundMask = (AkaoVoiceAttr*)((u8*)soundMask + sizeof(AkaoChannel));
+                oldMask = (AkaoVoiceAttr*)((u8*)oldMask + sizeof(AkaoChannel));
                 sound++;
-                musicMask = (AkaoVoiceAttr*)((u8*)musicMask + sizeof(AkaoChannel));
+                newMask = (AkaoVoiceAttr*)((u8*)newMask + sizeof(AkaoChannel));
                 state++;
             } else {
                 break;
@@ -3890,7 +3889,7 @@ void AkaoOp_F4_OverlayVoiceOn(AkaoChannel* track, AkaoChannelConfig* config, u32
 
     if (!(track->updateFlags & AKAO_UPDATE_OVERLAY)) {
         used = config->activeMask | config->overMask | config->altMask;
-        voice = g_AkaoMusicSlot ? 24 : 0;
+        voice = g_AkaoMusicSlot ? AKAO_NUM_VOICES : 0;
         index = 1;
 
         while (1) {
@@ -3908,8 +3907,8 @@ void AkaoOp_F4_OverlayVoiceOn(AkaoChannel* track, AkaoChannelConfig* config, u32
     } else {
         voice = track->overlayChannelId;
 
-        if (track->overlayChannelId >= 24) {
-            index = 1 << (track->overlayChannelId - 24);
+        if (track->overlayChannelId >= AKAO_NUM_VOICES) {
+            index = 1 << (track->overlayChannelId - AKAO_NUM_VOICES);
         } else {
             index = 1 << track->overlayChannelId;
         }
@@ -4237,7 +4236,7 @@ static void AkaoOp_DE_TremoloDepthSlideFromCurr(AkaoChannel* track) {
         rate = 256;
     }
     track->akaoSequencePointer = addr + 2;
-    delta = ((addr[1] << 8) - *(u16*)&track->tremoloDepth) / rate;
+    delta = ((addr[1] << 8) - track->tremoloDepth) / rate;
     track->tremoloDepthSlideSteps = rate;
     track->tremoloDepthSlideStep = delta;
 }
@@ -4264,7 +4263,7 @@ static void AkaoOp_BC_SetPanLfo(AkaoChannel* track) {
     addr2 = track->akaoSequencePointer;
     track->akaoSequencePointer = addr2 + 1;
     track->panLfoType = *addr2;
-    track->panLfoWave = g_AkaoWaveTableKey[*(u16*)&track->panLfoType];
+    track->panLfoWave = g_AkaoWaveTableKey[track->panLfoType];
     track->panLfoRateCur = 1;
 }
 
@@ -4282,7 +4281,7 @@ static void AkaoOp_DF_PanLfoDepthSlideFromCurr(AkaoChannel* track) {
         rate = 256;
     }
     track->akaoSequencePointer = addr + 2;
-    delta = ((addr[1] << 7) - *(u16*)&track->panLfoDepth) / rate;
+    delta = ((addr[1] << 7) - track->panLfoDepth) / rate;
     track->panLfoDepthSlideSteps = rate;
     track->panLfoDepthSlideStep = delta;
 }
@@ -4317,7 +4316,7 @@ static void AkaoOp_C5_NoiseOff(AkaoChannel* track, AkaoChannelConfig* config, u3
 static void AkaoOp_C6_PitchLfoOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     if (track->playingType == AKAO_MUSIC) {
         config->pitchLfoMask = mask | config->pitchLfoMask;
-    } else if (!(mask & 0x555555)) {
+    } else if (!(mask & AKAO_VOICES_EVEN)) {
         g_AkaoSfxLanes->pitchLfoMask |= mask;
     }
     AkaoUpdatePitchLfoVoices();
