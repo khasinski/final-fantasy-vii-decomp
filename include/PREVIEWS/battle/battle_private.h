@@ -1835,9 +1835,27 @@ typedef struct {
     u8 op;
     u8* script;
     s16 angle;
-    s16 arg1; // also a slot or the distance between two models
-    s16 arg2;
-    s16 arg3;
+    union {
+        s16 slot;        // detached effect slot
+        s16 spacing;     // combined distance between two models
+        s16 delay;       // frames before gunfire / sparkle / magic
+        s16 muzzleIndex; // index into muzzleDepths
+        s16 fileIndex;   // index into g_BattleTransformFiles
+    } a1;
+    union {
+        s16 targetY;    // vertical offset / target Y
+        s16 flags;      // gunfire flags
+        s16 scaleX;     // sparkle X scale
+        s16 weaponKind; // Vincent transform weapon class
+        s16 slot;       // delayed magic detached slot
+    } a2;
+    union {
+        s16 targetActor; // linked script actor index
+        s16 depth;       // gunfire Z depth
+        s16 scaleY;      // sparkle Y scale
+        s16 fileIndex;   // Vincent weapon-kind transform file index
+        s16 animId;      // idle/current anim after transform
+    } a3;
     s16 frames;
     s16 distance;
     u8 slot;
