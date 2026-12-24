@@ -3,9 +3,9 @@
 
 // How far every vertex of a model is from that of another one.
 void MagicGetVertexDeltas(s32* from, SVECTOR* to, SVECTOR* deltas) {
-    s32 count = from[0] / 8;
+    s32 count = MODEL_VERTEX_COUNT(from);
     s32 i;
-    SVECTOR* vertex = (SVECTOR*)(from + 1);
+    SVECTOR* vertex = MODEL_VERTICES(from);
 
     for (i = 0; i < count; i++) {
         deltas->vx = vertex->vx - to->vx;
@@ -19,9 +19,9 @@ void MagicGetVertexDeltas(s32* from, SVECTOR* to, SVECTOR* deltas) {
 
 // 0 is the model itself, 0x1000 the other one.
 void MagicMorphVertices(s32* model, SVECTOR* to, SVECTOR* deltas, s32 progress) {
-    s32 count = model[0] / 8;
+    s32 count = MODEL_VERTEX_COUNT(model);
     s32 i;
-    SVECTOR* vertex = (SVECTOR*)(model + 1);
+    SVECTOR* vertex = MODEL_VERTICES(model);
 
     progress = 0x1000 - progress;
     for (i = 0; i < count; i++) {

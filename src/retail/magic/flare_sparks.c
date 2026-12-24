@@ -6,11 +6,12 @@
 #endif
 
 extern s16 g_MagicGlintFrames[];
-extern SpriteRenderDesc g_MagicFlareRing;
+extern SpriteRenderDesc g_MagicFlareGlow;
 extern SpriteRenderDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicSpark;
 
-void MagicDrawFlareRing(void) {
+// A disc of red light on the ground.
+void MagicDrawFlareGlow(void) {
     MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     VECTOR scale;
@@ -33,9 +34,9 @@ void MagicDrawFlareRing(void) {
     if (effect->frame >= FLARE_FADE_FRAME) {
         level -= (effect->frame - FLARE_FADE_FRAME) * 16;
     }
-    g_MagicFlareRing.color.r = g_MagicFlareRing.color.g = g_MagicFlareRing.color.b = level;
-    g_MagicFlareRing.frameIndex = 0;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlareRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicFlareGlow.color.r = g_MagicFlareGlow.color.g = g_MagicFlareGlow.color.b = level;
+    g_MagicFlareGlow.frameIndex = 0;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlareGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLARE_FADE_FRAME + 8) {
         effect->startFrame = EFFECT_DONE;
     }

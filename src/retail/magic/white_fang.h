@@ -20,7 +20,7 @@ typedef struct {
 
 extern MagicFangEffect g_BattleEffectSlots[];
 
-void MagicDrawGlint(void);
+void MagicDrawBlast(void);
 void MagicDrawShard(void);
 void MagicDrawRing(void);
 void MagicDrawBurst(void);

@@ -1,13 +1,6 @@
 //! PSYQ=3.3
 #include "music.h"
-
-// What the field scripts and this program tell each other, in the first bank of the save.
-#define BANK1_CONDOR_STAGE 0xA9
-#define BANK1_CONDOR_ALLIES 0xAA
-#define BANK1_CONDOR_DEFEATED 0xAB
-#define BANK1_CONDOR_LOST 0xAC
-#define BANK1_CONDOR_ENEMIES 0xAF
-#define BANK1_CONDOR_KIND_SET 0xB3
+#include <savevars.h>
 
 static inline void CondorPlayMusic(s32 index) {
     u32 offset;

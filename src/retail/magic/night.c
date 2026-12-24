@@ -173,7 +173,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     work = NIGHT_GLOW;
-    work->model = (u8*)g_MagicRingModel;
+    work->model = g_MagicRingModel;
     work->ot = (u_long*)g_cDb->ot;
     work->shift = 12;
     work->prim = g_MagicPrimBuffer;
@@ -242,7 +242,7 @@ void MagicDrawPillar(void) {
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= PILLAR_FADE_FRAME) {
         SCRATCH_MODEL->color -= (effect->frame - PILLAR_FADE_FRAME) * 10;

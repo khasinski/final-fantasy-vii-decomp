@@ -25,7 +25,7 @@ extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
 extern SVECTOR g_MagicMouth;
 
 // Parts that the scene starts
-void MagicSpawnSparks(void);
+void MagicSpawnClouds(void);
 void MagicDrawSky(void);
 void MagicDrawPillar(void);
 void MagicDrawCharge(void);

@@ -32,7 +32,7 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 10) < 45) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnSparks);
+                BattleEffectRegister(MagicSpawnClouds);
                 BattleEffectRegister(MagicDrawSky);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x27C, 0x27D, 0x27E);
             }

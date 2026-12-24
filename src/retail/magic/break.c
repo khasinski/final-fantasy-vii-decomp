@@ -13,8 +13,6 @@
 #define PILLAR_FADE_OUT 10
 #define RING_FRAMES 20
 
-#define SCRATCH_SCALE ((VECTOR*)0x1F800020)
-
 typedef struct {
     s16 startFrame; // of the whole effect: its target
     s16 frame;

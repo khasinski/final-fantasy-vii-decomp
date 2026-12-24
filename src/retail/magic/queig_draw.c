@@ -102,7 +102,7 @@ void DRAW_ROCK(void) {
         }
     } else if (effect->frame >= 15 && effect->frame < 20) {
         MagicSetRockShape(g_MagicRockStart);
-        gteMIMefunc((SVECTOR*)(g_MagicRockModel + 1), g_MagicRockChange, ROCK_VERTICES, effect->height);
+        gteMIMefunc(MODEL_VERTICES(g_MagicRockModel), g_MagicRockChange, ROCK_VERTICES, effect->height);
         effect->height += effect->rise;
         if (effect->height > 0x1000) {
             effect->height = 0x1000;

@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "white_fang.h"
 
-extern SpriteRenderDesc g_MagicGlint;
-extern s32 g_MagicGlintFrames; // the count at the head of the sprite's data
+extern SpriteRenderDesc g_MagicBlast;
+extern s32 g_MagicBlastFrames; // the count at the head of the sprite's data
 extern SpriteRenderDesc g_MagicShard;
 extern SpriteAnim* g_MagicShardAnimations[3];
 extern ModelRenderDesc g_MagicRing;
@@ -12,8 +12,8 @@ extern s32 g_MagicBurstInnerModel[];
 extern s32 g_MagicBurstOuterGlowModel[];
 extern s32 g_MagicBurstInnerGlowModel[];
 
-// A flash on a claw, lying in the plane of the attack.
-void MagicDrawGlint(void) {
+// A ball of fire that turns into smoke, on a claw, lying in the plane of the attack.
+void MagicDrawBlast(void) {
     MATRIX view;
     MATRIX rotation;
     s32 flag;
@@ -32,16 +32,16 @@ void MagicDrawGlint(void) {
     MulMatrix(&view, &rotation);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicGlint.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBlast.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == g_MagicGlintFrames) {
+        if (++effect->frame == g_MagicBlastFrames) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// A splinter, thrown up, that turns in its flight. The last eight frames fade it.
+// A spark or a splinter, thrown up, that turns in its flight. The last eight frames fade it.
 void MagicDrawShard(void) {
     MATRIX rotation;
     MATRIX view;

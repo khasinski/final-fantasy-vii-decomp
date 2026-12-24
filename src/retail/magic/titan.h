@@ -29,7 +29,7 @@ extern s32 g_MagicHitTargets; // those who are hit
 extern SVECTOR g_MagicTargetPos[];
 extern s32 g_MagicRim[]; // the model of the hole's rim
 
-void MagicDrawSpark(void);
+void MagicDrawPuff(void);
 void MagicLiftTargets(SVECTOR* rotation, s32 frame);
 void MagicRenderGround(SVECTOR* pos, RECT* area);
 

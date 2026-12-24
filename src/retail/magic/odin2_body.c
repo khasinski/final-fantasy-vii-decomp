@@ -28,7 +28,7 @@ void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
             desc.flags = model->boneFlags[i] | MODEL_DEPTH_CUE | MODEL_NO_DEPTH_CUE;
             desc.uvOffset = g_BattleActorStates[actor].textureOffset;
             desc.color = 0;
-            desc.tpage = 0x20;
+            desc.tpage = BLEND_ADD;
             desc.clut = model->clutOffset;
             prim = MagicAddModelPrims(&desc, ot, shift, prim);
         }

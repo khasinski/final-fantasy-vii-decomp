@@ -31,13 +31,13 @@ void MagicSpawnSpikes(void) {
         for (i = 0; i < SPIKES_PER_ROUND; i++) {
             if (step < 3) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFadingSpike)];
-                child->length = rand() % 2000 + 4000;
-                child->duration = g_MagicRoundLengths[step] + (child->length & 3);
-                child->speed = child->length / child->duration;
+                child->offset = rand() % 2000 + 4000;
+                child->duration = g_MagicRoundLengths[step] + (child->offset & 3);
+                child->speed = child->offset / child->duration;
             } else {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpike)];
-                child->length = rand() % 2000 + 4000;
-                child->speed = child->length / (g_MagicRoundLengths[step] + (child->length & 3));
+                child->offset = rand() % 2000 + 4000;
+                child->speed = child->offset / (g_MagicRoundLengths[step] + (child->offset & 3));
                 child->duration = 24 - g_MagicRoundFrames[step];
             }
             child->pos = effect->pos;

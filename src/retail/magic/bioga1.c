@@ -40,9 +40,9 @@ void MagicDrawLayer(void) {
     g_MagicLayerMatrix.m[1][1] = size > 0x7FFF ? 0x7FFF : size;
     model = g_MagicLayerModels[effect->startFrame];
     source = g_MagicLayerShapes[effect->startFrame];
-    vertex = (SVECTOR*)(model + 1);
-    shape = (SVECTOR*)(source + 1);
-    count = model[0] / 8;
+    vertex = MODEL_VERTICES(model);
+    shape = MODEL_VERTICES(source);
+    count = MODEL_VERTEX_COUNT(model);
     for (i = 0; i < count; i++) {
         vertex[i].vx = shape[i].vx + ((rsin(i * 500 + effect->frame * 300) * 50) >> 12);
         vertex[i].vy = shape[i].vy + ((rcos(0) * 0) >> 12);
@@ -60,7 +60,7 @@ void MagicDrawLayer(void) {
 void MagicDrawDome(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
-    VECTOR* scale = (VECTOR*)0x1F800020;
+    VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
     s32 size;
     s32 level;
@@ -110,26 +110,26 @@ void MagicDrawDome(void) {
     }
 }
 
-#include "bio_bubble.c"
+#include "bio_slime.c"
 
-void MagicSpawnBubbles(void) {
+void MagicSpawnSlime(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MagicBioEffect* bubble;
+    MagicBioEffect* slime;
     s32 size;
 
     if (g_BattlePaused) {
         return;
     }
-    bubble = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
-    bubble->pos.vx = effect->pos.vx + (((rand() % 2000 - 1000) * effect->size) >> 12);
-    bubble->pos.vy = 0;
-    bubble->pos.vz = effect->pos.vz + (((rand() % 2000 - 1000) * effect->size) >> 12);
+    slime = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSlime)];
+    slime->pos.vx = effect->pos.vx + (((rand() % 2000 - 1000) * effect->size) >> 12);
+    slime->pos.vy = 0;
+    slime->pos.vz = effect->pos.vz + (((rand() % 2000 - 1000) * effect->size) >> 12);
     size = ((rand() % 2560 + 0x1000) * effect->size) >> 12;
     if (size > 0x7FFF) {
         size = 0x7FFF;
     }
-    bubble->size = size;
-    bubble->speed = rand() % 140 + 10;
+    slime->size = size;
+    slime->speed = rand() % 140 + 10;
     if (++effect->frame >= 30) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -156,7 +156,7 @@ void MagicUpdatePoison(void) {
         child->size = effect->size;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnBubbles)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSlime)];
         child->pos = effect->pos;
         child->size = effect->size;
     }

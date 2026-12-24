@@ -17,7 +17,7 @@ extern SpriteAnim g_Vahamut0LensFlareAnim0;
 extern SpriteAnim g_Vahamut0LensFlareAnim1;
 extern SpriteAnim g_Vahamut0LensFlareAnim2;
 extern SpriteAnim g_Vahamut0LensFlareAnim3;
-extern s32 g_Vahamut0BeamModel[];
+extern s32 g_Vahamut0StreakModel[];
 extern s32 g_Vahamut0FlareModel[];
 extern s32 g_Vahamut0RingModel[];
 extern s32 g_Vahamut0GlowModel[];
@@ -199,7 +199,7 @@ SVECTOR g_MagicLensFlarePos = {0, 0, 0};
 MATRIX* g_MagicLensFlareWork = (MATRIX*)getScratchAddr(0);
 s32 g_MagicPlanetStage = 0;
 ModelRenderDesc g_MagicStreakModel = {
-    g_Vahamut0BeamModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_Vahamut0StreakModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ScaleWork* g_MagicStreakWork = (ScaleWork*)getScratchAddr(0);
 // not used

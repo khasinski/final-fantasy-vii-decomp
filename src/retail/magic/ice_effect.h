@@ -12,7 +12,7 @@ typedef struct {
     s16 angles[2];
     s16 scale;
     s16 growth;
-    s16 length;   // from a spike to its target; of the rock that falls: its height, above the ground negative
+    s16 offset;   // from a spike to its target; of the rock that falls: its height, above the ground negative
     s16 speed;    // at which a spike comes closer or the rock falls
     s16 duration; // of a spike; of the attack of brizag: not 0 when the ice bursts instead of falling apart
     s16 step;     // round of spikes; of the snow: its first flake

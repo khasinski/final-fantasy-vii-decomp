@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tail.h"
+#include "play_sound.h"
 
 #ifdef RETAIL_JP
 #define RING_RADIUS 600
@@ -265,10 +266,7 @@ void MagicUpdate(void) {
         sweep->pos.vz = effect->pos.vz;
         sweep->velocity.vx = -(2 * SWEEP_START / SWEEP_FRAMES);
         sweep->velocity.vy = sweep->velocity.vz = 0;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-        g_AkaoCmd.params[1] = 0x173;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x173);
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0xC00, 10);
     }

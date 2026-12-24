@@ -2,7 +2,7 @@
 // The animations, descriptors and settings of the effect gravide, after its pictures and models.
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
-#include "../magic/halo_anim.h"
+#include "../magic/lightning_anim.h"
 
 static SPRITE_ANIM(5) s_OrbAnim = {
     SPRITE_ANIM_MARK, 5, {
@@ -21,7 +21,7 @@ static SPRITE_ANIM(2) s_DomeAnim = {
     },
 };
 
-static SPRITE_ANIM(12) s_FlashAnim = HALO_ANIM(SPRITE_PLAIN_CELL);
+static SPRITE_ANIM(12) s_FlashAnim = LIGHTNING_ANIM(SPRITE_PLAIN_CELL);
 
 SpriteRenderDesc g_MagicOrb = {(SpriteAnim*)&s_OrbAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDome = {(SpriteAnim*)&s_DomeAnim, {128, 128, 128, SPRITE_POLY}, 1, 0};

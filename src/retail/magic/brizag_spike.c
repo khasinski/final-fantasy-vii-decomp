@@ -6,14 +6,14 @@
 
 extern s32 g_MagicSpikeModel[];
 
-// The spike points at the target and is still `length` away from it.
+// The spike points at the target and is still `offset` away from it.
 #define PLACE_SPIKE()                                                                                                  \
     angles.vx = effect->angles[0];                                                                                     \
     angles.vy = effect->angles[1];                                                                                     \
     angles.vz = 0;                                                                                                     \
     RotMatrixYXZ(&angles, &matrix);                                                                                    \
     back.vx = 0;                                                                                                       \
-    back.vy = -effect->length;                                                                                         \
+    back.vy = -effect->offset;                                                                                         \
     back.vz = 0;                                                                                                       \
     ApplyMatrix(&matrix, &back, (VECTOR*)matrix.t);                                                                    \
     matrix.t[0] += effect->pos.vx;                                                                                     \
@@ -27,9 +27,9 @@ extern s32 g_MagicSpikeModel[];
 
 // Brings it closer until it touches.
 #define PUSH_SPIKE()                                                                                                   \
-    effect->length -= effect->speed;                                                                                   \
-    if (effect->length < 0) {                                                                                          \
-        effect->length = 0;                                                                                            \
+    effect->offset -= effect->speed;                                                                                   \
+    if (effect->offset < 0) {                                                                                          \
+        effect->offset = 0;                                                                                            \
     }
 
 // Pushed in from outside, and gone at once at its end.

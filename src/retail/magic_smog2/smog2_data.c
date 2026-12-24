@@ -91,15 +91,15 @@ static SPRITE_ANIM(12) s_SmokeAnim2 = {
 };
 
 static SPRITE_ANIM(12) s_SmokeAnim3 = {
-#include "../magic/anim_smoke_12.h"
+#include "../magic/anim_sprite_12_flip_u.h"
 };
 
 static SPRITE_ANIM(12) s_SmokeAnim4 = {
-#include "../magic/anim_smoke_12_2.h"
+#include "../magic/anim_sprite_12_flip_v.h"
 };
 
 static SPRITE_ANIM(12) s_SmokeAnim5 = {
-#include "../magic/anim_smoke_12_3.h"
+#include "../magic/anim_sprite_12_flip_uv.h"
 };
 
 static SPRITE_ANIM(8) s_SmokeAnim6 = {

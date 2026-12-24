@@ -34,58 +34,58 @@ static SPRITE_ANIM(16) s_ImpactExactAnim = {
 #include "../magic/anim_impact_exact_16_2.h"
 };
 
-// The "chips" are rings here, whole ones of seven sizes and shapes.
-static SPRITE_ANIM(1) s_ChipAnim0 = {
+// Rings of seven sizes and shapes
+static SPRITE_ANIM(1) s_RingAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -64, 0, 0, PAGE(1, 896, 0), PALETTE(0), 64, 64, 128, 128),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim1 = {
+static SPRITE_ANIM(1) s_RingAnim1 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -24, 0, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 48, 48),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim2 = {
+static SPRITE_ANIM(1) s_RingAnim2 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -56, -32, 0, 192, PAGE(1, 896, 0), PALETTE(0), 112, 112, 64, 63),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim3 = {
+static SPRITE_ANIM(1) s_RingAnim3 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -48, -24, 56, 0, PAGE(1, 896, 0), PALETTE(0), 96, 96, 48, 48),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim4 = {
+static SPRITE_ANIM(1) s_RingAnim4 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -32, 32, 128, PAGE(1, 896, 0), PALETTE(0), 32, 32, 64, 64),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim5 = {
+static SPRITE_ANIM(1) s_RingAnim5 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -24, -40, 64, 48, PAGE(1, 896, 0), PALETTE(0), 48, 48, 80, 80),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim6 = {
+static SPRITE_ANIM(1) s_RingAnim6 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -32, 112, 48, PAGE(1, 896, 0), PALETTE(0), 32, 32, 64, 64),
     },
 };
 
-SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicChipFrames[7] = {
-    (SpriteAnim*)&s_ChipAnim0,
-    (SpriteAnim*)&s_ChipAnim1,
-    (SpriteAnim*)&s_ChipAnim2,
-    (SpriteAnim*)&s_ChipAnim3,
-    (SpriteAnim*)&s_ChipAnim4,
-    (SpriteAnim*)&s_ChipAnim5,
-    (SpriteAnim*)&s_ChipAnim6,
+SpriteRenderDesc g_MagicRing = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteAnim* g_MagicRingFrames[7] = {
+    (SpriteAnim*)&s_RingAnim0,
+    (SpriteAnim*)&s_RingAnim1,
+    (SpriteAnim*)&s_RingAnim2,
+    (SpriteAnim*)&s_RingAnim3,
+    (SpriteAnim*)&s_RingAnim4,
+    (SpriteAnim*)&s_RingAnim5,
+    (SpriteAnim*)&s_RingAnim6,
 };
 s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicBlast = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};

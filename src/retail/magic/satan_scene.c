@@ -337,7 +337,7 @@ void MagicInitSatanScene(void) {
     work = (GroundWork*)0x1F800000;
     work->model = g_MagicTerrainModel;
     MagicSortGround(work);
-    MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 1), g_MagicTerrainOpen, g_MagicTerrainDiff);
+    MagicDiffTerrainVerts(MODEL_VERTICES(g_MagicTerrainModel), g_MagicTerrainOpen, g_MagicTerrainDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
     work->ot = (u_long*)g_MagicTerrainOpen;

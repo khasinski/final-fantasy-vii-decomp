@@ -103,8 +103,8 @@ void MagicRaiseDust(void) {
     if (!g_BattlePaused) {
         world = &RAISE_WORK->world;
         pos = &RAISE_WORK->pos;
-        points = (SVECTOR*)(g_MagicRim + 1);
-        count = g_MagicRim[0] / 8;
+        points = MODEL_VERTICES(g_MagicRim);
+        count = MODEL_VERTEX_COUNT(g_MagicRim);
         RotMatrixYXZ(&g_MagicDustTilt, &RAISE_WORK->matrix);
         RAISE_WORK->matrix.t[0] = effect->pos.vx;
         RAISE_WORK->matrix.t[1] = effect->pos.vy;
@@ -229,10 +229,10 @@ void MagicBurst(void) {
     VECTOR* world = &BURST_WORK->world;
     long* flag = &BURST_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
-    MagicTitanEffect* spark;
+    MagicTitanEffect* puff;
     s32* rim = g_MagicRim;
-    s32 count = *rim / 8;
-    SVECTOR* points = (SVECTOR*)(rim + 1);
+    s32 count = MODEL_VERTEX_COUNT(rim);
+    SVECTOR* points = MODEL_VERTICES(rim);
     s32 i;
 
     g_MagicRimMatrix.t[0] = effect->pos.vx;
@@ -242,12 +242,12 @@ void MagicBurst(void) {
     SetRotMatrix(&BURST_WORK->matrix);
     SetTransMatrix(&BURST_WORK->matrix);
     for (i = 0; i < 30; i++) {
-        spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
         RotTrans(&points[rand() % count], world, flag);
-        spark->pos.vx = world->vx;
-        spark->pos.vy = world->vy;
-        spark->pos.vz = world->vz;
-        spark->scale = rand() % 4096 + 8192;
+        puff->pos.vx = world->vx;
+        puff->pos.vy = world->vy;
+        puff->pos.vz = world->vz;
+        puff->scale = rand() % 4096 + 8192;
     }
     effect->startFrame = EFFECT_DONE;
 }

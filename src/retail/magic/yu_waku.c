@@ -1,14 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "yu_waku.h"
 
-// A heart floats over to the target, trailing smaller ones, and sinks into it.
+// A heart floats over to the target, trailing stars, and sinks into it. Bubbles with a heart fly off.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: where the target is
     s16 heading; // set, but never read
-    s16 angle; // of the small ones: the kind
+    s16 angle; // of a star: its kind
     s16 scale;
     s16 swing;
     s16 target;
@@ -18,25 +18,25 @@ typedef struct {
 #define FLIGHT_FRAMES 20
 #define HEART_FRAMES 40
 #define PATH_FRAMES 60
-#define SPARK_COUNT 16
+#define BUBBLE_COUNT 16
 
 extern MagicCharmEffect g_BattleEffectSlots[];
 extern s32 g_MagicHeartOutline[];
-extern s32 g_MagicSparkFrameCount;
-extern SpriteRenderDesc g_MagicSpark;
+extern s32 g_MagicBubbleFrameCount;
 extern SpriteRenderDesc g_MagicBubble;
-extern SpriteRenderDesc g_MagicDrop;
+extern SpriteRenderDesc g_MagicStar;
+extern SpriteRenderDesc g_MagicFallingStar;
 extern ModelRenderDesc g_MagicHeart;
 extern s32* g_MagicHeartModels[7];
 extern s16 g_MagicFlashLevel;
-extern s16 g_MagicDropAngle;
+extern s16 g_MagicFallingStarAngle;
 
-void MagicDrawSpark(void) {
+void MagicDrawBubble(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
-    g_MagicSpark.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBubble.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
@@ -44,38 +44,38 @@ void MagicDrawSpark(void) {
         effect->velocity.vx -= effect->velocity.vx / 8;
         effect->velocity.vy -= effect->velocity.vy / 8;
         effect->velocity.vz -= effect->velocity.vz / 8;
-        if (++effect->frame == g_MagicSparkFrameCount) {
+        if (++effect->frame == g_MagicBubbleFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicDrawBubble(void) {
+void MagicDrawStar(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicBubble.frameIndex = effect->frame % g_MagicBubbleFrames[effect->angle]->frameCount;
-    g_MagicBubble.frames = g_MagicBubbleFrames[effect->angle];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBubble, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicStar.frameIndex = effect->frame % g_MagicStarFrames[effect->angle]->frameCount;
+    g_MagicStar.frames = g_MagicStarFrames[effect->angle];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->swing++;
         effect->pos.vy += (rsin(effect->swing << 9) * 50) >> 12;
-        if (++effect->frame == g_MagicBubbleFrames[effect->angle]->frameCount * 2) {
+        if (++effect->frame == g_MagicStarFrames[effect->angle]->frameCount * 2) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicDrawDrop(void) {
+void MagicDrawFallingStar(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicDrop.frameIndex = effect->frame;
-    g_MagicDrop.frames = g_MagicDropFrames[effect->angle];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicFallingStar.frameIndex = effect->frame;
+    g_MagicFallingStar.frames = g_MagicFallingStarFrames[effect->angle];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFallingStar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 180;
-        if (++effect->frame == g_MagicDropFrames[effect->angle]->frameCount) {
+        if (++effect->frame == g_MagicFallingStarFrames[effect->angle]->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -123,7 +123,7 @@ void MagicDrawHeart(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vz += effect->velocity.vz;
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             child->pos.vx = effect->pos.vx + rand() % 400 - 200;
             child->pos.vy = effect->pos.vy + rand() % 400 - 200;
             child->pos.vz = effect->pos.vz + rand() % 400 - 200;
@@ -136,10 +136,10 @@ void MagicDrawHeart(void) {
         effect->pos.vy += 40;
         effect->scale -= 200;
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
-            g_MagicDropAngle = rand() % 4096;
-            child->pos.vx = effect->pos.vx + ((rsin(g_MagicDropAngle) * effect->scale / 12) >> 12);
-            child->pos.vz = effect->pos.vz + ((rcos(g_MagicDropAngle) * effect->scale / 12) >> 12);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallingStar)];
+            g_MagicFallingStarAngle = rand() % 4096;
+            child->pos.vx = effect->pos.vx + ((rsin(g_MagicFallingStarAngle) * effect->scale / 12) >> 12);
+            child->pos.vz = effect->pos.vz + ((rcos(g_MagicFallingStarAngle) * effect->scale / 12) >> 12);
             child->pos.vy = effect->pos.vy + rand() % 200 - 100;
             child->angle = rand() % KIND_COUNT;
         }
@@ -176,8 +176,8 @@ void MagicUpdatePath(void) {
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
     }
     if (effect->frame == 40) {
-        for (i = 0; i < SPARK_COUNT; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        for (i = 0; i < BUBBLE_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             offset.vx = 0;
             offset.vy = 0;

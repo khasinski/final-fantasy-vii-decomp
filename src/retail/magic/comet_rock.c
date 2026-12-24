@@ -28,9 +28,9 @@ void MagicDrawRock(void) {
         g_MagicRock.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
         g_MagicRock.color = effect->frame * 512;
     }
-    rotation.vx = effect->rotation.r << 4;
-    rotation.vy = effect->rotation.g << 4;
-    rotation.vz = effect->rotation.b << 4;
+    rotation.vx = effect->angle[0] << 4;
+    rotation.vy = effect->angle[1] << 4;
+    rotation.vz = effect->angle[2] << 4;
     RotMatrixYXZ(&rotation, &m);
     m.t[0] = effect->pos.vx;
     m.t[1] = effect->pos.vy;
@@ -66,12 +66,12 @@ void MagicDrawRock(void) {
             effect->velocity.vx >>= 1;
             effect->velocity.vz >>= 1;
             effect->startFrame++;
-            effect->spin.r >>= 1;
-            effect->spin.g >>= 1;
-            effect->spin.b >>= 1;
+            effect->spin[0] >>= 1;
+            effect->spin[1] >>= 1;
+            effect->spin[2] >>= 1;
         }
-        effect->rotation.r += effect->spin.r;
-        effect->rotation.g += effect->spin.g;
-        effect->rotation.b += effect->spin.b;
+        effect->angle[0] += effect->spin[0];
+        effect->angle[1] += effect->spin[1];
+        effect->angle[2] += effect->spin[2];
     }
 }

@@ -64,7 +64,7 @@ void MagicDrawRock(void) {
     angles.vz = 0;
     RotMatrix(&angles, &matrix);
     matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy + effect->length;
+    matrix.t[1] = effect->pos.vy + effect->offset;
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->scale;
     ScaleMatrix(&matrix, &scale);
@@ -89,7 +89,7 @@ void MagicDrawRock(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame < ROCK_FALL_FRAMES) {
-            effect->length += effect->speed;
+            effect->offset += effect->speed;
         }
         effect->frame++;
     }

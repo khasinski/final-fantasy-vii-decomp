@@ -7,7 +7,7 @@ extern s32 g_MagicTarget;
 
 void MagicStartExplosion(void) {
     MagicFlareEffect* effect;
-    MagicFlareEffect* ring;
+    MagicFlareEffect* glow;
     MagicFlareEffect* child;
 
     if (g_BattlePaused) {
@@ -15,27 +15,27 @@ void MagicStartExplosion(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 44) {
-        ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareRing)];
-        ring->pos = effect->pos;
-        ring->pos.vy = 0;
-        ring->size = 0;
-        ring->growth = (effect->size << 12) / 6912;
+        glow = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareGlow)];
+        glow->pos = effect->pos;
+        glow->pos.vy = 0;
+        glow->size = 0;
+        glow->growth = (effect->size << 12) / 6912;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareShell)];
-        child->pos = ring->pos;
+        child->pos = glow->pos;
         child->angle = 0;
         child->phase = 0;
         child->spin = -0x80;
         child->size = 0;
         child->growth = (effect->size << 12) / 17200;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareOuterShell)];
-        child->pos = ring->pos;
+        child->pos = glow->pos;
         child->angle = 0;
         child->phase = 0;
         child->spin = -0x40;
         child->size = 0;
         child->growth = (effect->size << 12) / 23600;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareRays)];
-        child->pos = ring->pos;
+        child->pos = glow->pos;
         child->pos.vy = -(effect->size >> 1);
         child->angle = 0;
         child->phase = 0;
@@ -43,15 +43,15 @@ void MagicStartExplosion(void) {
         child->size = 0;
         child->growth = (effect->size << 12) / 18000;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareRays)];
-        child->pos = ring->pos;
+        child->pos = glow->pos;
         child->pos.vy = -(effect->size >> 1);
         child->angle = 0;
         child->phase = 0x200;
         child->spin = -0x40;
         child->size = 0;
         child->growth = (effect->size << 12) / 19200;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareLens)];
-        child->pos = ring->pos;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareBurst)];
+        child->pos = glow->pos;
         child->pos.vy = -(effect->size >> 1);
         child->frameIndex = 0;
         child->spin = effect->size >> 3;

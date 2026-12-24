@@ -46,9 +46,9 @@ void MagicUpdateComet(void) {
             child->velocity.vx = rand() % 500 - 250;
             child->velocity.vy = -(rand() % 200 + 300);
             child->velocity.vz = rand() % 500 - 250;
-            child->spin.r = (rand() & 63) - 32;
-            child->spin.g = (rand() & 63) - 32;
-            child->spin.b = (rand() & 63) - 32;
+            child->spin[0] = (rand() & 63) - 32;
+            child->spin[1] = (rand() & 63) - 32;
+            child->spin[2] = (rand() & 63) - 32;
             child->scale = rand() % 3584 + 512;
             child->startFrame = 0;
             child->shape = rand() & 1;

@@ -47,7 +47,7 @@ void MagicDrawPicture(void) {
 
 // Where the swirl still moves up it takes dust along, on both sides in turn.
 void MagicAddSwirlDust(void) {
-    SVECTOR* vertices = (SVECTOR*)(g_MagicSwirlModel + 1);
+    SVECTOR* vertices = MODEL_VERTICES(g_MagicSwirlModel);
     MATRIX matrix;
     VECTOR pos;
     long flag;

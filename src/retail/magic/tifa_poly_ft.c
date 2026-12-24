@@ -2,7 +2,7 @@
 #include "tifa.h"
 #include "model_prims.h"
 #include "spad_stack.h"
-#include "gte_far_color.h"
+#include <psxsdk/inline_c.h>
 
 typedef struct {
     u16 v0;

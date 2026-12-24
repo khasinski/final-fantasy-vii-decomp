@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dia.h"
+#include "play_sound.h"
 #include "view.h"
 
 // Ice gathers around the caster, shoots over the targets and is blown apart.
@@ -357,10 +358,7 @@ void MagicUpdateDia(void) {
         child->pos.vx = g_MagicSource.vx;
         child->pos.vy = g_MagicSource.vy;
         child->pos.vz = g_MagicSource.vz;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans);
-        g_AkaoCmd.params[1] = 0x2A8;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x2A8);
     }
     if (effect->frame >= 0 && effect->frame < 20) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
@@ -398,10 +396,7 @@ void MagicUpdateDia(void) {
         child->pos.vz = g_MagicSource.vz;
     }
     if (effect->frame == 30) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans);
-        g_AkaoCmd.params[1] = 0x12E;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x12E);
     }
     if (effect->frame >= 30 && effect->frame < 60) {
         for (i = 0; i < 4; i++) {
@@ -489,16 +484,10 @@ void MagicUpdateDia(void) {
     }
     if (effect->frame == 70) {
         BattleEffectRegister(MagicFlashScreen);
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans);
-        g_AkaoCmd.params[1] = 0x176;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x176);
     }
     if (effect->frame == 80) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = 0; // stops the slot
-        g_AkaoCmd.params[1] = 0;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT1, 0, 0); // stops the slot
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);

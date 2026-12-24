@@ -247,7 +247,7 @@ void MagicDrawRays(void) {
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = bright = 0x80;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     if (effect->frame > effect->step) {
         level = (effect->frame - effect->step) * 16;

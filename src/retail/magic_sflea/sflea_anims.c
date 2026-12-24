@@ -62,7 +62,7 @@ struct {
     SPRITE_FRAME_OF(4) frame0to13[14];
     SPRITE_FRAME_OF(3) frame14;
     SPRITE_FRAME_OF(2) frame15;
-} g_SfleaLensAnim = {
+} g_SfleaBurstAnim = {
     SPRITE_ANIM_MARK, 16,
     {
         {0, 4, {
@@ -161,7 +161,7 @@ struct {
     }},
 };
 
-SPRITE_ANIM_OF(1, 16) g_SfleaFlareRingAnim = {
+SPRITE_ANIM_OF(1, 16) g_SfleaFlareGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 16, {
             SPRITE_PLAIN_QUAD(SPRITE_TRANS, -64, -64, 0, 128, PAGE(2, 960, 0), PALETTE(2), 32, 32),

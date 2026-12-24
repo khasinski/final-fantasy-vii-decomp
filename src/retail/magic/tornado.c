@@ -227,7 +227,7 @@ void MagicDrawRibbons(void) {
 // The funnel, a lower and an upper half: it widens for 15 frames, then keeps growing while it fades.
 void MagicDrawFunnel(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
-    VECTOR* scale = (VECTOR*)0x1F800020;
+    VECTOR* scale = SCRATCH_SCALE;
     MagicTornadoEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 

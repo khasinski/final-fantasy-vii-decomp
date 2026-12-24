@@ -84,7 +84,7 @@ void MagicUpdateBlasts(void) {
     }
 }
 
-void MagicDrawRing(void) {
+static inline void DrawRing(s32* model) {
     MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -102,7 +102,7 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->model = model;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 128;
     SCRATCH_MODEL->uvOffset = 0;
@@ -124,44 +124,12 @@ void MagicDrawRing(void) {
     }
 }
 
-void MagicDrawBackRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-    VECTOR scale;
+void MagicDrawRing(void) {
+    DrawRing(g_MagicRingModel);
+}
 
-    rotation.vx = 0;
-    rotation.vy = effect->yaw;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicBackRingModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = BLEND_ADD;
-    SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 8) {
-        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 16) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->yaw += effect->spin;
-        effect->spin -= effect->spin / 5;
-        effect->size += effect->growth;
-        effect->growth -= effect->growth >> 2;
-        effect->frame++;
-    }
+void MagicDrawBackRing(void) {
+    DrawRing(g_MagicBackRingModel);
 }
 
 void MagicDrawShock(void) {

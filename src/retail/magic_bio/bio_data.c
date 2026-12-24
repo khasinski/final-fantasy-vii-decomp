@@ -4,7 +4,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-static SPRITE_ANIM(7) s_BubbleAnim = {
+static SPRITE_ANIM(7) s_SlimeAnim = {
     SPRITE_ANIM_MARK, 7, {
         SPRITE_PLAIN_CELL(32, 0, 0, 0, TEXTURE_PAGE, PALETTE(1)),
         SPRITE_PLAIN_FRAME(0, -16, -16, 48, 16, TEXTURE_PAGE, PALETTE(1), 32, 32),
@@ -16,7 +16,7 @@ static SPRITE_ANIM(7) s_BubbleAnim = {
     },
 };
 
-static SPRITE_ANIM(6) s_SplashAnim = {
+static SPRITE_ANIM(6) s_BubblesAnim = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_PLAIN_CELL(32, SPRITE_TRANS, 0, 4, TEXTURE_PAGE, PALETTE(0)),
         SPRITE_PLAIN_FRAME(SPRITE_TRANS, -24, -24, 32, 128, TEXTURE_PAGE, PALETTE(0), 48, 48),
@@ -27,5 +27,5 @@ static SPRITE_ANIM(6) s_SplashAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicBubble = {(SpriteAnim*)&s_BubbleAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSplash = {(SpriteAnim*)&s_SplashAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSlime = {(SpriteAnim*)&s_SlimeAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBubbles = {(SpriteAnim*)&s_BubblesAnim, {128, 128, 128, SPRITE_POLY}};

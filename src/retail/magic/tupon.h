@@ -37,7 +37,7 @@ typedef struct {
                     // all end together
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // for a rock its whole way, for a ring its rotation, for the flares the place of the second one
+    SVECTOR velocity; // for a cloud its whole way, for a ring its rotation, for the flares the place of the second one
     u8 rotX;
     u8 rotY;
     u8 rotZ;
@@ -99,9 +99,9 @@ extern ModelRenderDesc g_MagicDustModel;
 extern ModelWork* g_MagicDustWork;
 extern ModelRenderDesc g_MagicWhirlModel;
 extern ScaleWork* g_MagicWhirlWork;
-extern SpriteAnim* g_MagicRockFrames[16];
-extern SpriteRenderDesc g_MagicRockSprite;
-extern SVECTOR* g_MagicRockPos;
+extern SpriteAnim* g_MagicCloudFrames[16];
+extern SpriteRenderDesc g_MagicCloudSprite;
+extern SVECTOR* g_MagicCloudPos;
 extern SpriteRenderDesc g_MagicSmokeDescA;
 extern SpriteRenderDesc g_MagicSmokeDescB;
 extern SpriteAnim g_MagicSmokeAnim;
@@ -119,7 +119,7 @@ void MagicCycleFarColor(void);
 void MagicSpawnTuponDust(void);
 void MagicSpawnTuponWhirl(void);
 void MagicDrawTwinFlare(void);
-void MagicSpawnTuponRocks(void);
+void MagicSpawnClouds(void);
 void MagicUpdateTuponTube(void);
 void MagicSpawnDebrisRocks(void);
 void MagicDrawSpinGlobe(void);

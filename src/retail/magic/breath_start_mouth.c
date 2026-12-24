@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "breath.h"
+#include "play_sound.h"
 
 extern s16 g_MagicMouthBone;
 
@@ -17,10 +18,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, MagicSpawnPath);
     BattlePlaySoundAtActor(0x6B, caster, 0);
-    g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-    g_AkaoCmd.params[1] = 0xB2;
-    AkaoExec();
+    PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xB2);
 }
 
 // The same breath from another part of the caster.
@@ -30,8 +28,5 @@ void MagicStartFromBone(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, MagicSpawnPath);
     BattlePlaySoundAtActor(0x6B, caster, 0);
-    g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-    g_AkaoCmd.params[1] = 0xB2;
-    AkaoExec();
+    PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xB2);
 }

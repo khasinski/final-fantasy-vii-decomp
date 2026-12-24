@@ -7,43 +7,43 @@
 #define JAMMER_PAGE(x) TPAGE(0, 1, x, 0)
 #define JAMMER_PALETTE(row) getClut(128, 480 + (row))
 
-static SPRITE_ANIM(1) s_ChipAnim0 = {
+static SPRITE_ANIM(1) s_RingAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -32, -64, 0, 0, JAMMER_PAGE(768), JAMMER_PALETTE(0), 64, 64, 128, 128),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim1 = {
+static SPRITE_ANIM(1) s_RingAnim1 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -16, -24, 64, 0, JAMMER_PAGE(768), JAMMER_PALETTE(1), 32, 32, 48, 48),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim2 = {
+static SPRITE_ANIM(1) s_RingAnim2 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -56, -32, 0, 128, JAMMER_PAGE(768), JAMMER_PALETTE(2), 112, 112, 64, 64),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim3 = {
+static SPRITE_ANIM(1) s_RingAnim3 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -40, -16, 96, 8, JAMMER_PAGE(768), JAMMER_PALETTE(3), 80, 80, 32, 32),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim4 = {
+static SPRITE_ANIM(1) s_RingAnim4 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -16, -32, 176, 0, JAMMER_PAGE(768), JAMMER_PALETTE(4), 32, 32, 64, 64),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim5 = {
+static SPRITE_ANIM(1) s_RingAnim5 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -24, -40, 64, 48, JAMMER_PAGE(768), JAMMER_PALETTE(5), 48, 48, 80, 80),
     },
 };
 
-static SPRITE_ANIM(1) s_ChipAnim6 = {
+static SPRITE_ANIM(1) s_RingAnim6 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -16, -24, 208, 8, JAMMER_PAGE(768), JAMMER_PALETTE(6), 32, 32, 48, 48),
     },

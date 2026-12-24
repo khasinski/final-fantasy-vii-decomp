@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "attack_target.h"
 
-// The flames of heatbu; magikal.c makes the stars of magikal out of the same code.
+// The flames of heatbu; magikal.c makes the coloured balls of magikal out of the same code.
 #ifndef BREATH_SOUND
 #define BREATH_SOUND 0x165
 #define BREATH_RED 32 // the glow of the stage; without it the stage darkens

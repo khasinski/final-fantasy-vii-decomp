@@ -16,7 +16,7 @@ typedef struct {
     s16 pad1E;
 } MagicTriangleEffect;
 
-#define SMOKE_PLAIN 4
+#define BURST_SPARKS 4
 #define FLIGHT_FRAMES 5
 #define TRIANGLE_FRAMES 40
 #define FLASH_FRAMES 20
@@ -25,6 +25,6 @@ typedef struct {
 extern MagicTriangleEffect g_BattleEffectSlots[];
 extern MagicTriangleEffect g_BattleDetachedSlots[];
 
-void MagicDrawSmoke(void);
+void MagicDrawBurst(void);
 
 #endif

@@ -130,8 +130,7 @@ typedef struct {
     MATRIX baseMat;
 } KnightRingWork;
 
-#define MODEL_FLIP_V 0x200 // of the flags of a KnightShiftDesc: the texture is upside down
-#define FLIP_V_OFFSET 0x200 // of its texture offset then: adds 2 to v, as FLIP_V in knights_model_prims.c does
+#define FLIP_V_OFFSET 0x200 // of the texture offset of a KnightShiftDesc with MODEL_FLIP_V: adds 2 to v, as FLIP_V in knights_model_prims.c does
 
 // Everything in the tunnel is drawn around this point in front of the camera.
 #define TUNNEL_CENTER_Y -37

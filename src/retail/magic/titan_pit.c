@@ -4,8 +4,8 @@
 
 #define GROUND_VERTICES 101
 
-extern SpriteRenderDesc g_MagicSpark;
-extern SpriteAnim g_MagicSparkFrames;
+extern SpriteRenderDesc g_MagicPuff;
+extern SpriteAnim g_MagicPuffFrames;
 extern SVECTOR g_MagicFlatVertices[GROUND_VERTICES];
 extern MATRIX g_MagicGroundMatrix;
 extern ModelRenderDesc g_MagicGround;
@@ -16,26 +16,26 @@ extern ModelRenderDesc g_MagicPit;
 #define FADE_STEP 99
 
 // One flash of dirt
-void MagicDrawSpark(void) {
+void MagicDrawPuff(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -128);
-    g_MagicSpark.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicPuff.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= (u8)g_MagicSparkFrames.frameCount) {
+        if (effect->frame >= (u8)g_MagicPuffFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Five sparks in a ring around the middle of the pit.
-void MagicAddSparks(void) {
+void MagicAddPuffs(void) {
     VECTOR* world = (VECTOR*)0x1F800300;
     long* flag = (long*)0x1F800310;
     SVECTOR* pos = (SVECTOR*)0x1F800314;
-    MagicTitanEffect* spark;
+    MagicTitanEffect* puff;
     s32 radius;
     s32 angle;
     s32 i;
@@ -44,16 +44,16 @@ void MagicAddSparks(void) {
     SetTransMatrix(&g_MagicView);
     pos->vy = 0;
     for (i = 0; i < 5; i++) {
-        spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
         radius = rand() % 1500 + 500;
         angle = rand() & 0xFFF;
         pos->vx = radius * rsin(angle) >> 12;
         pos->vz = radius * rcos(angle) >> 12;
         RotTrans(pos, world, flag);
-        spark->pos.vx = world->vx;
-        spark->pos.vy = world->vy;
-        spark->pos.vz = world->vz;
-        spark->scale = rand() % 20480 + 12288;
+        puff->pos.vx = world->vx;
+        puff->pos.vy = world->vy;
+        puff->pos.vz = world->vz;
+        puff->scale = rand() % 20480 + 12288;
     }
 }
 
@@ -68,7 +68,7 @@ void MagicBreakGround(void) {
     s32 i;
 
     if (effect->frame == 0) {
-        vertices = (SVECTOR*)(g_MagicStoneModel + 1);
+        vertices = MODEL_VERTICES(g_MagicStoneModel);
         for (i = 0; i < GROUND_VERTICES; i++) {
             g_MagicFlatVertices[i] = vertices[i];
         }
@@ -98,7 +98,7 @@ void MagicBreakGround(void) {
         if (frame < RISE_FRAMES) {
             effect->velocity.vx -= effect->velocity.vy;
             effect->velocity.vy -= 0x94;
-            vertices = (SVECTOR*)(g_MagicStoneModel + 1);
+            vertices = MODEL_VERTICES(g_MagicStoneModel);
             for (i = 0; i < GROUND_VERTICES; i++) {
                 LoadAverageShort12(&g_MagicFlatVertices[i], &g_MagicStoneVertices[i], effect->velocity.vx,
                                    0x1000 - effect->velocity.vx, &vertices[i]);
@@ -108,7 +108,7 @@ void MagicBreakGround(void) {
         } else {
             frame -= 5;
             if (frame < 41) {
-                MagicAddSparks();
+                MagicAddPuffs();
             }
             if (frame < 4) {
                 for (i = frame; i < STONES; i += 4) {

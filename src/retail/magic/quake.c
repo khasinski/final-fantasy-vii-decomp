@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "quake.h"
+#include "play_sound.h"
 
 #ifdef QUAKE_SHOCKWAVE
 #define QUAKE_FRAMES 30
@@ -42,10 +43,7 @@ void MagicUpdatePath(void) {
             child->velocity.vz = (effect->velocity.vz - g_MagicPathStart.vz) / 10;
             child->velocity.vy = 0;
 #ifdef QUAKE_SHOCKWAVE
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x173;
-            AkaoExec();
+            PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x173);
 #endif
         }
         if (effect->frame == 10) {
@@ -66,10 +64,7 @@ void MagicUpdatePath(void) {
             child->pos.vy = 0;
             child->pos.vz = effect->velocity.vz;
 #endif
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = QUAKE_SOUND;
-            AkaoExec();
+            PLAY_SOUND(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, QUAKE_SOUND);
         }
         if (effect->frame >= 7 && effect->frame < 14) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];

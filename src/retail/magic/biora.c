@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "biora.h"
 
-#define BUBBLE_LEVEL (-0x80)
+#define SLIME_LEVEL (-0x80)
 
 extern ModelRenderDesc g_MagicBlob;
 extern MATRIX g_MagicBlobMatrix;
@@ -29,9 +29,9 @@ void MagicDrawBlob(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    vertices = (SVECTOR*)(g_MagicBlobModels[effect->startFrame] + 1);
-    shape = (SVECTOR*)(g_MagicBlobShapes[effect->startFrame] + 1);
-    count = g_MagicBlobModels[effect->startFrame][0] / 8;
+    vertices = MODEL_VERTICES(g_MagicBlobModels[effect->startFrame]);
+    shape = MODEL_VERTICES(g_MagicBlobShapes[effect->startFrame]);
+    count = MODEL_VERTEX_COUNT(g_MagicBlobModels[effect->startFrame]);
     for (i = 0; i < count; i++) {
         vertices[i].vx = shape[i].vx + ((rsin(i * 500 + effect->frame * 300) * 50) >> 12);
         vertices[i].vy = shape[i].vy + ((rcos(0) * 0) >> 12);
@@ -46,24 +46,24 @@ void MagicDrawBlob(void) {
     }
 }
 
-#include "bio_splash.c"
+#include "bio_bubbles.c"
 
-#include "bio_bubble.c"
+#include "bio_slime.c"
 
-void MagicUpdateBubbles(void) {
+void MagicUpdateSlime(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MagicBioEffect* bubble;
+    MagicBioEffect* slime;
 
     if (g_BattlePaused) {
         return;
     }
     if (effect->frame % 4 == 0) {
-        bubble = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
-        bubble->pos.vx = effect->pos.vx + rand() % 2000 - 1000;
-        bubble->pos.vy = 0;
-        bubble->pos.vz = effect->pos.vz + rand() % 2000 - 1000;
-        bubble->size = rand() % 1280 + 0x1000;
-        bubble->speed = rand() % 50 + 50;
+        slime = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSlime)];
+        slime->pos.vx = effect->pos.vx + rand() % 2000 - 1000;
+        slime->pos.vy = 0;
+        slime->pos.vz = effect->pos.vz + rand() % 2000 - 1000;
+        slime->size = rand() % 1280 + 0x1000;
+        slime->speed = rand() % 50 + 50;
     }
     if (++effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
@@ -86,14 +86,14 @@ void MagicUpdateBiora(void) {
         child->pos.vz = effect->pos.vz + rand() % 1600 - 800;
     }
     if (effect->frame >= 0 && effect->frame < 20 && effect->frame % 2 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubbles)];
         child->pos.vx = effect->pos.vx + rand() % 1200 - 600;
         child->pos.vy = effect->pos.vy + rand() % 1200 - 600;
         child->pos.vz = effect->pos.vz + rand() % 1200 - 600;
         child->size = rand() % 4096 + 0x1000;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBubbles)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSlime)];
         child->pos = effect->pos;
     }
     if (effect->frame == 20) {

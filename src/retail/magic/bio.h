@@ -17,10 +17,10 @@ typedef struct {
 } MagicBioEffect;
 
 extern MagicBioEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicBubble;
-extern SpriteRenderDesc g_MagicSplash;
+extern SpriteRenderDesc g_MagicSlime;
+extern SpriteRenderDesc g_MagicBubbles;
 
-void MagicDrawBubble(void);
-void MagicDrawSplash(void);
+void MagicDrawSlime(void);
+void MagicDrawBubbles(void);
 
 #endif

@@ -35,8 +35,8 @@ s32 g_Vahamut0PlanetBModel[] = {
 #include "magic_vahamut0/g_Vahamut0PlanetBModel.inc"
 };
 
-s32 g_Vahamut0BeamModel[] = {
-#include "magic_vahamut0/g_Vahamut0BeamModel.inc"
+s32 g_Vahamut0StreakModel[] = {
+#include "magic_vahamut0/g_Vahamut0StreakModel.inc"
 };
 
 s32 g_Vahamut0FlareModel[] = {

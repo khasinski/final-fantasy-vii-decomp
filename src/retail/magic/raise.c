@@ -348,7 +348,7 @@ void MagicDrawRing(void) {
     model->model = g_MagicRingModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 2) {
         SCRATCH_MODEL->color = 128 - (effect->frame - 2) * 16;

@@ -41,7 +41,7 @@ cometeo comet_body_short comet_burst_small comet_crater_short comet_page comet_r
 conf geometry select variants_data confu confu_start confu_stars
 cosmo burst_30 dispatch_data flip impact_battle_4000 cosmo cosmo_rock cosmo_ray cosmo_start cosmo_charge
 daichi dispatch_data flip_large daichi daichi_start
-daionpa dispatch flip pulse jammer_chip jammer_puff daionpa daionpa_wave
+daionpa dispatch flip pulse jammer_ring jammer_puff daionpa daionpa_wave
 daisenp select daisenp
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_sequence deadsef_prims deadsef_shards deadsef_lights
 death dispatch_data geometry select death death_trail tube_line bone_point death_swing
@@ -117,8 +117,8 @@ ifleet camera dispatch_data duration ease script_ifleet sprite ifleet
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi
 jaki dispatch_data follow jaki jaki_stage flip_large_2 jaki_start
-jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_update
-jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff jammer2_start jammer2
+jammer dispatch flip launch pulse jammer_ring jammer_puff jammer_update
+jammer2 dispatch flip pulse jammer_ring jammer2_puff jammer_puff jammer2_start jammer2
 jibaku1 flip impact jibaku1
 jibaku2 debris_large dispatch flip shockwave targets view jibaku2 dust_fading thunder2_spike jibaku2_start
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
@@ -205,7 +205,7 @@ rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_
 rollfire dispatch flip_large rollfire rollfire_start
 s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_impact s_beam_lock s_beam_spawners s_beam_start
 s_guard dispatch_data flip_large follow s_guard s_guard_start
-saikyo dispatch flip impact_exact_3000 saikyo_chip flare_short_orange shard_fast saikyo_wave saikyo_start saikyo_blast
+saikyo dispatch flip impact_exact_3000 saikyo_ring flare_short_orange shard_fast saikyo_wave saikyo_start saikyo_blast
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_start satan_dispatch satan_find_ground satan_grid satan_scene satan_spirits satan_view satan_seek duration satan_terrain satan_queues
 scope flip targets view scaled_view scope scope_sight
@@ -246,7 +246,7 @@ tifa dispatch_data geometry variants_combo world_line tifa_poly_g3 tifa_poly_ft 
 timedmg dispatch timedmg_clock timedmg_start timedmg_mesh timedmg_ring timedmg_ripple
 titan camera dispatch_data duration ease script model_prims_plain_o titan_shards titan_shake titan_start titan_plate titan_render_ground titan_pit
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
-toboe dispatch flip pulse onpa_ring toboe_star toboe
+toboe dispatch flip pulse onpa_ring toboe_circle toboe
 todo dispatch select todo
 tornado dispatch launch_90 tornado flip_fade_4
 toybox geometry select variants toybox
@@ -254,7 +254,7 @@ trainn dispatch select trainn
 triangle dispatch endpoints flip pulse_16 triangle triangle_shape flash_bolt triangle_flight triangle_start
 tsol dispatch_data select tsol
 tsurara dispatch drift_small flip_fade tsurara tsurara_attack
-tupon camera dispatch_data duration model_prims script_gospel sprite tupon_particles tupon_fade kujata_ground_wave render_target tupon_dust tupon_far_color tupon_spawn_rocks tupon_tube tupon_twin_flare tupon_whirl tupon_debris tupon_fall tupon_flip tupon_sequence tupon_summon
+tupon camera dispatch_data duration model_prims script_gospel sprite tupon_particles tupon_fade kujata_ground_wave render_target tupon_dust tupon_far_color tupon_spawn_clouds tupon_tube tupon_twin_flare tupon_whirl tupon_debris tupon_fall tupon_flip tupon_sequence tupon_summon
 utagoe dispatch select utagoe_song
 vahamut camera dispatch_data duration ease script shake sprite vahamut_beam vahamut_charge vahamut_sky vahamut_start
 vahamut0 anchor camera dispatch_data duration ease_zero script_vahamut0 sprite vahamut0_sub_pool sprite_tile vahamut0_planets tri_pers3 vahamut0_wave_sim vahamut0_face vahamut0_morph_prims vahamut0_shaft vahamut0_shock vahamut0_sparks vahamut0_sprite vahamut0_stars vahamut0_start vahamut0_sky vahamut0_burst vahamut0_blast vahamut0_mouth

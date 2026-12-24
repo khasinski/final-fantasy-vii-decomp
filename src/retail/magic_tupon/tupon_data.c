@@ -14,22 +14,22 @@ typedef struct TuponTubeSwayWork TuponTubeSwayWork;
 extern s32 g_TuponDustModel[];
 extern s32 g_TuponWhirlModel[];
 extern s32 g_TuponFlareModel[];
-extern SpriteAnim g_TuponRockAnim0;
-extern SpriteAnim g_TuponRockAnim1;
-extern SpriteAnim g_TuponRockAnim2;
-extern SpriteAnim g_TuponRockAnim3;
-extern SpriteAnim g_TuponRockAnim4;
-extern SpriteAnim g_TuponRockAnim5;
-extern SpriteAnim g_TuponRockAnim6;
-extern SpriteAnim g_TuponRockAnim7;
-extern SpriteAnim g_TuponRockAnim8;
-extern SpriteAnim g_TuponRockAnim9;
-extern SpriteAnim g_TuponRockAnim10;
-extern SpriteAnim g_TuponRockAnim11;
-extern SpriteAnim g_TuponRockAnim12;
-extern SpriteAnim g_TuponRockAnim13;
-extern SpriteAnim g_TuponRockAnim14;
-extern SpriteAnim g_TuponRockAnim15;
+extern SpriteAnim g_TuponCloudAnim0;
+extern SpriteAnim g_TuponCloudAnim1;
+extern SpriteAnim g_TuponCloudAnim2;
+extern SpriteAnim g_TuponCloudAnim3;
+extern SpriteAnim g_TuponCloudAnim4;
+extern SpriteAnim g_TuponCloudAnim5;
+extern SpriteAnim g_TuponCloudAnim6;
+extern SpriteAnim g_TuponCloudAnim7;
+extern SpriteAnim g_TuponCloudAnim8;
+extern SpriteAnim g_TuponCloudAnim9;
+extern SpriteAnim g_TuponCloudAnim10;
+extern SpriteAnim g_TuponCloudAnim11;
+extern SpriteAnim g_TuponCloudAnim12;
+extern SpriteAnim g_TuponCloudAnim13;
+extern SpriteAnim g_TuponCloudAnim14;
+extern SpriteAnim g_TuponCloudAnim15;
 extern s32 g_TuponDebrisModel[];
 extern s32 g_TuponDebrisModel2[];
 extern s32 g_TuponDebrisModel3[];
@@ -90,8 +90,8 @@ s16 g_MagicCameraScript[] = {
     CAM_MOVE_TO(CAM_EYE, 50, -10000, 0, 2000),
     CAM_SET_POS(CAM_TARGET, 0, 0, 7000),
     CAM_SET_POS(CAM_EYE, -10000, -5000, 2000),
-    CAM_HOLD(CAM_TARGET, -1),
-    CAM_HOLD(CAM_EYE, -1),
+    CAM_HOLD(CAM_TARGET, CAM_VAR(0)),
+    CAM_HOLD(CAM_EYE, CAM_VAR(0)),
     CAM_END,
 };
 MATRIX g_MagicSpriteMatrix = {0};
@@ -120,29 +120,29 @@ ScaleWork* g_MagicWhirlWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlareModel = {
     g_TuponFlareModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteAnim* g_MagicRockFrames[16] = {
-    &g_TuponRockAnim0,
-    &g_TuponRockAnim1,
-    &g_TuponRockAnim2,
-    &g_TuponRockAnim3,
-    &g_TuponRockAnim4,
-    &g_TuponRockAnim5,
-    &g_TuponRockAnim6,
-    &g_TuponRockAnim7,
-    &g_TuponRockAnim8,
-    &g_TuponRockAnim9,
-    &g_TuponRockAnim10,
-    &g_TuponRockAnim11,
-    &g_TuponRockAnim12,
-    &g_TuponRockAnim13,
-    &g_TuponRockAnim14,
-    &g_TuponRockAnim15,
+SpriteAnim* g_MagicCloudFrames[16] = {
+    &g_TuponCloudAnim0,
+    &g_TuponCloudAnim1,
+    &g_TuponCloudAnim2,
+    &g_TuponCloudAnim3,
+    &g_TuponCloudAnim4,
+    &g_TuponCloudAnim5,
+    &g_TuponCloudAnim6,
+    &g_TuponCloudAnim7,
+    &g_TuponCloudAnim8,
+    &g_TuponCloudAnim9,
+    &g_TuponCloudAnim10,
+    &g_TuponCloudAnim11,
+    &g_TuponCloudAnim12,
+    &g_TuponCloudAnim13,
+    &g_TuponCloudAnim14,
+    &g_TuponCloudAnim15,
 };
-SpriteRenderDesc g_MagicRockSprite = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR* g_MagicRockPos = (SVECTOR*)getScratchAddr(0);
+SpriteRenderDesc g_MagicCloudSprite = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SVECTOR* g_MagicCloudPos = (SVECTOR*)getScratchAddr(0);
 SVECTOR g_MagicOriginPos = {0, -3300, 2000};
 // not used
-void* g_MagicUnusedRockWork = (void*)getScratchAddr(0);
+void* g_MagicUnusedCloudWork = (void*)getScratchAddr(0);
 s32 g_MagicTubeFlip = 0;
 TuponTubeDrawWork* g_MagicTubeDrawWork = (TuponTubeDrawWork*)getScratchAddr(0);
 SVECTOR g_MagicTubeSway = {0, 0, 0};

@@ -7,13 +7,13 @@
 extern s32 g_ToboeRingModel[];
 extern s32 g_ToboePulseModel[];
 
-static SPRITE_ANIM(1) s_StarAnim = {
+static SPRITE_ANIM(1) s_CircleAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 0, 0, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 
-SpriteRenderDesc g_MagicStar = {(SpriteAnim*)&s_StarAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicCircle = {(SpriteAnim*)&s_CircleAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicRing = {
     g_ToboeRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

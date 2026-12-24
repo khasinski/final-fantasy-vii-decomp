@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bio.h"
 
-#include "bio_bubble.c"
+#include "bio_slime.c"
 
-#include "bio_splash.c"
+#include "bio_bubbles.c"
 
-void MagicUpdateBubbles(void) {
+void MagicUpdateSlime(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
     MagicBioEffect* child;
     s32 spread;
@@ -14,7 +14,7 @@ void MagicUpdateBubbles(void) {
         return;
     }
     if (effect->frame >= 0 && effect->frame < 15 && effect->frame % 4 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSlime)];
         spread = 500;
         child->pos.vx = effect->pos.vx - spread + rand() % 1000;
         child->pos.vy = 0;
@@ -23,7 +23,7 @@ void MagicUpdateBubbles(void) {
         child->speed = rand() % 90 + 60;
     }
     if (effect->frame >= 0 && effect->frame < 15 && effect->frame % 2 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubbles)];
         child->pos.vx = effect->pos.vx + rand() % 800 - 400;
         child->pos.vy = effect->pos.vy + rand() % 800 - 400;
         child->pos.vz = effect->pos.vz + rand() % 800 - 400;

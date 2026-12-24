@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "breath.h"
+#include "play_sound.h"
 
 #define BREATH_FRAMES 32
 #define FLIGHT_FRAMES 24 // of a puff to the target
@@ -70,10 +71,7 @@ void MagicUpdatePath(void) {
         }
         if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);
-            g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-            g_AkaoCmd.params[1] = 0x95;
-            AkaoExec();
+            PLAY_SOUND(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x95);
         }
         if (effect->frame >= CLOUDS_FRAME && effect->frame < CLOUDS_END) {
             angle = effect->frame * 512 - (CLOUDS_FRAME + 1) * 512;

@@ -56,7 +56,7 @@ void MagicStartSuperExplosion(void) {
         disc->pos.vy = 0;
         disc->size = 0;
         disc->growth = (effect->size << 12) / 6912;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareLens)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareBurst)];
         child->pos = disc->pos;
         child->pos.vy = -(effect->size >> 1);
         child->frameIndex = 0;

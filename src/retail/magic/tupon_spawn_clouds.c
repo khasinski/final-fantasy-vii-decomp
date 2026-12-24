@@ -5,8 +5,8 @@ extern TuponEffect g_BattleEffectSlots[];
 
 #define ROCK_FRAMES 16
 
-// A rock sprite that flies to its target, bent by a sine. Its velocity is the whole way.
-void MagicDrawTuponRock(void) {
+// A green cloud that flies to its target, bent by a sine. Its velocity is the whole way.
+void MagicDrawCloud(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
@@ -14,26 +14,26 @@ void MagicDrawTuponRock(void) {
 
     if (frame < ROCK_FRAMES) {
         t = (frame << 12) / ROCK_FRAMES;
-        g_MagicRockPos->vx = effect->pos.vx + ((effect->velocity.vx * t) >> 12);
-        g_MagicRockPos->vy = effect->pos.vy + ((effect->velocity.vy * t) >> 12);
-        g_MagicRockPos->vz = effect->pos.vz + ((effect->velocity.vz * t) >> 12);
-        g_MagicRockPos->vy += (((effect->velocity.vz * rsin(t / 2)) >> 12) * 5) >> 5;
-        g_MagicRockPos->vz -= (((effect->velocity.vy * rsin(t / 2)) >> 12) * 5) >> 5;
+        g_MagicCloudPos->vx = effect->pos.vx + ((effect->velocity.vx * t) >> 12);
+        g_MagicCloudPos->vy = effect->pos.vy + ((effect->velocity.vy * t) >> 12);
+        g_MagicCloudPos->vz = effect->pos.vz + ((effect->velocity.vz * t) >> 12);
+        g_MagicCloudPos->vy += (((effect->velocity.vz * rsin(t / 2)) >> 12) * 5) >> 5;
+        g_MagicCloudPos->vz -= (((effect->velocity.vy * rsin(t / 2)) >> 12) * 5) >> 5;
         index = (t * 16) >> 12;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    MagicSetSpriteMatrix(g_MagicRockPos, effect->scale, 0);
-    g_MagicRockSprite.frames = g_MagicRockFrames[index];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRockSprite, g_cDb->ot, 12, g_BattlePrim);
+    MagicSetSpriteMatrix(g_MagicCloudPos, effect->scale, 0);
+    g_MagicCloudSprite.frames = g_MagicCloudFrames[index];
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicCloudSprite, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-// Throws two rocks per frame into a circle of radius 2000 for 40 frames.
-void MagicSpawnTuponRocks(void) {
+// Throws two clouds per frame into a circle of radius 2000 for 40 frames.
+void MagicSpawnClouds(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;
     s32 i;
@@ -42,7 +42,7 @@ void MagicSpawnTuponRocks(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTuponRock)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
             child->pos = g_MagicOriginPos;
             angle = rand() & 0xFFF;
             radius = rand() % 2000;

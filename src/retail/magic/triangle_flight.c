@@ -96,7 +96,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-// The triangle, then rings and flash at the target, and at last a pulse with smoke.
+// The triangle, then rings and flash at the target, and at last a pulse with webs of light and sparks.
 void MagicUpdatePath(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
     SVECTOR angles; // the original reserves this space
@@ -149,7 +149,7 @@ void MagicUpdatePath(void) {
         BattlePlaySoundAtActor(0x95, effect->target, 0);
     }
     if (effect->frame >= 59 && effect->frame < 63) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
@@ -158,14 +158,14 @@ void MagicUpdatePath(void) {
         child->pos.vz += rand() % 600 - 300;
         child->type = rand() % 4;
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = effect->velocity.vy;
             child->pos.vz = effect->velocity.vz;
             child->pos.vx += rand() % 1600 - 800;
             child->pos.vy += rand() % 1600 - 800;
             child->pos.vz += rand() % 1600 - 800;
-            child->type = SMOKE_PLAIN;
+            child->type = BURST_SPARKS;
         }
     }
     effect->frame++;

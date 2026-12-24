@@ -7,8 +7,8 @@ extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicFirstGround;
 extern SVECTOR g_MagicSecondGround;
 extern u_long g_MagicTextures[];
-extern RECT g_MagicImageRect;
-extern u_long g_MagicImage[];
+extern RECT g_MagicMaskRect;
+extern u_long g_MagicMaskTexel[];
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
@@ -214,7 +214,7 @@ void MagicInit(s32 targets, s32 caster) {
     s32 j;
 
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
-    BattleEnqueueLoadImage(&g_MagicImageRect, g_MagicImage);
+    BattleEnqueueLoadImage(&g_MagicMaskRect, g_MagicMaskTexel);
     g_MagicPos.vx = g_MagicPos.vy = 0;
     g_MagicHitTargets = targets;
     BattleEntityGetCenter(targets, &center);

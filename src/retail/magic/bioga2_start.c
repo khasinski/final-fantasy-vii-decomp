@@ -6,7 +6,7 @@ void MagicUpdateBioga(void);
 void MagicStart(s32 targets, s32 caster) {
     if (!g_BattleEffectOnlyAction) {
         BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-        BattleSetLoadTimToVram(g_MagicSplashTexture, 0, 0, 0);
+        BattleSetLoadTimToVram(g_MagicBubblesTexture, 0, 0, 0);
     }
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;

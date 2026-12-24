@@ -62,7 +62,7 @@ void MagicDrawWave(void) {
     if (!g_BattlePaused) {
         from = g_MagicWaveFrom;
         to = g_MagicWaveTo;
-        vertices = (SVECTOR*)(g_MagicWaveModel + 1);
+        vertices = MODEL_VERTICES(g_MagicWaveModel);
         count = g_MagicWaveModel[0];
         count /= 8;
         for (i = 0; i < count; i++) {

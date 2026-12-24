@@ -116,8 +116,8 @@ VECTOR g_MagicWaveScale = {0x1800, 0x1800, 0x1800};
 ModelRenderDesc g_MagicWave = {
     g_DaionpaWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicChipFrames[7] = {
+SpriteRenderDesc g_MagicRing = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteAnim* g_MagicRingFrames[7] = {
     (SpriteAnim*)&s_RingAnim0,
     (SpriteAnim*)&s_RingAnim1,
     (SpriteAnim*)&s_RingAnim2,
