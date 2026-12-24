@@ -11,7 +11,7 @@ extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
 extern VECTOR g_MagicRockScale;
 extern ModelRenderDesc g_MagicRock;
-extern u_long* g_MagicRockModels[6];
+extern s32* g_MagicRockModels[6];
 
 // Repeats its last four pictures until it has faded out.
 void MagicDrawBolt(void) {

@@ -12,7 +12,7 @@
 
 extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
-extern u_long* g_MagicSparkModels[SPARK_MODELS];
+extern s32* g_MagicSparkModels[SPARK_MODELS];
 
 void MagicDrawSpark(void) {
     MATRIX matrix;

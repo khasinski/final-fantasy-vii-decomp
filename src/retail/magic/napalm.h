@@ -31,7 +31,7 @@ enum {
 
 extern MagicNapalmEffect g_BattleEffectSlots[];
 extern MagicNapalmEffect g_BattleDetachedSlots[];
-extern s16 g_MagicWaveModel[]; // of the wave of fire: the size of the vertices, then from [2] on the vertices
+extern s32 g_MagicWaveModel[]; // of the wave of fire
 
 void MagicDrawPuff(void);
 void MagicDrawDust(void);

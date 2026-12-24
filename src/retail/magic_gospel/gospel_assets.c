@@ -3,8 +3,8 @@
 #include <libgte.h>
 #include "common.h"
 
-u_long g_MagicPages[] = {
-#include "magic_gospel/g_MagicPages.inc"
+u_long g_MagicTexture[] = {
+#include "magic_gospel/g_MagicTexture.inc"
 };
 
 s32 g_GospelChunkModel[] = {

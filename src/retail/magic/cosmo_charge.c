@@ -13,8 +13,8 @@
 #define RINGS 3
 
 extern ModelRenderDesc g_MagicOrb;
-extern u_long g_MagicOrbModel[];
-extern u_long g_MagicOrbGlowModel[];
+extern s32 g_MagicOrbModel[];
+extern s32 g_MagicOrbGlowModel[];
 extern SpriteRenderDesc g_MagicOrbHalo;
 extern SVECTOR g_MagicOrbRotation;
 extern s16 g_MagicOrbScale;

@@ -48,7 +48,7 @@ void MagicDrawPicture(void) {
 
 // Where the swirl still moves up it takes dust along, on both sides in turn.
 void MagicAddSwirlDust(void) {
-    SVECTOR* vertices = g_MagicSwirlModel.vertices;
+    SVECTOR* vertices = (SVECTOR*)(g_MagicSwirlModel + 1);
     MATRIX matrix;
     VECTOR pos;
     long flag;
@@ -102,9 +102,9 @@ void MagicDrawSwirl(void) {
             amount = frame * 0x1000 / ((SWIRL_SHAPES - 1) * SHAPE_FRAMES);
             step = frame % SHAPE_FRAMES;
             if (step == 0) {
-                MagicGetVertexDeltas(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas);
+                MagicGetVertexDeltas(g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas);
             }
-            MagicMorphVertices(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas,
+            MagicMorphVertices(g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas,
                             ((step + 1) << 12) / SHAPE_FRAMES);
             g_MagicSwirl.color = 0x1000 - amount;
             MagicAddSwirlDust();

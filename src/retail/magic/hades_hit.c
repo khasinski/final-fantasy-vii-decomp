@@ -21,7 +21,7 @@ typedef union {
     } words;
 } HadesGlowWork;
 
-extern u8 g_MagicHitModel[];
+extern s32 g_MagicHitModel[];
 
 // A glowing shell that turns and grows around a target. Its colour changes and then fades.
 void MagicDrawHitGlow(void) {

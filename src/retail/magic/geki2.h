@@ -20,14 +20,14 @@ extern MagicQuakeEffect g_BattleEffectSlots[];
 extern s32 g_MagicDustFrameCount; // of its animation
 extern VECTOR g_MagicDomeScale;
 extern ModelRenderDesc g_MagicDome;
-extern u_long* g_MagicDomeModels[4];
+extern s32* g_MagicDomeModels[4];
 extern SpriteRenderDesc g_MagicDust;
 extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
 extern VECTOR g_MagicCrackScale;
 extern SVECTOR g_MagicCrackRotation;
 extern ModelRenderDesc g_MagicCrack;
-extern u_long* g_MagicCrackModels[4];
+extern s32* g_MagicCrackModels[4];
 extern MagicQuakeEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicStone;
 extern s16 g_MagicTargets;

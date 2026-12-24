@@ -18,11 +18,6 @@ typedef struct {
 } KujataCrystalWork;
 
 typedef struct {
-    s32 vertexBytes;
-    u8 vertices[1]; // then the number of faces and the faces
-} KujataModelData;
-
-typedef struct {
     VECTOR edgeA;
     VECTOR edgeB;
     VECTOR normal;
@@ -175,7 +170,7 @@ extern MATRIX g_MagicView;
 extern MATRIX g_MagicIceRingBase;
 extern KujataRingWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicIceRingModel;
-extern KujataModelData g_MagicCrystalData;
+extern s32 g_MagicCrystalData[]; // the model of the crystal
 extern KujataCrystalWork* g_MagicGatherWork;
 extern KujataCrystalWork* g_MagicCrystalWork;
 extern KujataNormalWork* g_MagicNormalWork;
@@ -228,7 +223,7 @@ extern MATRIX g_MagicSphereMatA;
 extern MATRIX g_MagicSphereMatB;
 extern MATRIX g_MagicSphereCoreMat;
 extern KujataShardWork* g_MagicSphereWork;
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 extern s32 g_MagicTargetMask;
 extern s16 g_MagicCamScriptA[];
 extern s16 g_MagicCamScriptB[];

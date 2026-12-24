@@ -15,12 +15,6 @@ typedef struct {
     s16 pad14[6];
 } MagicBioEffect;
 
-// The head of a model whose vertices the code moves.
-typedef struct {
-    s32 vertexSize; // bytes
-    SVECTOR vertices[1];
-} MagicBlobModel;
-
 extern MagicBioEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBubble;
 extern SpriteRenderDesc g_MagicSplash;

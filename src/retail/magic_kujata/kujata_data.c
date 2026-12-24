@@ -53,7 +53,7 @@ SpriteAnim* g_MagicSmokeFrames[16] = {
 };
 MATRIX g_MagicPlace = {0};
 SVECTOR g_MagicPlaceAngle = {0, 0, 0};
-ModelRenderDesc g_MagicIceRingModel = {(s32*)&g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicIceRingModel = {g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicIceRingBase = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 MATRIX g_MagicSpriteMatrix = {0};
 SpriteRenderDesc g_MagicShardGlint = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};

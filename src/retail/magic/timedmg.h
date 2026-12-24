@@ -59,7 +59,7 @@ extern s32 g_MagicGridDepths[RINGS + 1][SEGMENTS];
 extern DVECTOR g_MagicScreenPos;
 extern u8 g_MagicPages[2][0x10000];
 extern s32 g_MagicTargetMask;
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 
 // Only the code is wanted: the game passes no rectangle and fills in the coordinates itself.
 #define INIT_SCREEN_COPY(copy) ((void (*)())SetDrawMove)(copy)

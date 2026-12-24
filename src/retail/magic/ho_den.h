@@ -3,7 +3,7 @@
 
 #include "energy.h"
 
-extern u_long* g_MagicBoltModels[10]; // the last three are not used
+extern s32* g_MagicBoltModels[10]; // the last three are not used
 
 void MagicDrawBall(void);
 void MagicDrawBolt(void);

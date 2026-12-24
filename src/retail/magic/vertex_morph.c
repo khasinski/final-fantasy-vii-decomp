@@ -2,10 +2,10 @@
 #include "vertex_morph.h"
 
 // How far every vertex of a model is from that of another one.
-void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas) {
-    s32 count = from->size / 8;
+void MagicGetVertexDeltas(s32* from, SVECTOR* to, SVECTOR* deltas) {
+    s32 count = from[0] / 8;
     s32 i;
-    SVECTOR* vertex = from->vertices;
+    SVECTOR* vertex = (SVECTOR*)(from + 1);
 
     for (i = 0; i < count; i++) {
         deltas->vx = vertex->vx - to->vx;
@@ -18,10 +18,10 @@ void MagicGetVertexDeltas(MagicVertexList* from, SVECTOR* to, SVECTOR* deltas) {
 }
 
 // 0 is the model itself, 0x1000 the other one.
-void MagicMorphVertices(MagicVertexList* model, SVECTOR* to, SVECTOR* deltas, s32 progress) {
-    s32 count = model->size / 8;
+void MagicMorphVertices(s32* model, SVECTOR* to, SVECTOR* deltas, s32 progress) {
+    s32 count = model[0] / 8;
     s32 i;
-    SVECTOR* vertex = model->vertices;
+    SVECTOR* vertex = (SVECTOR*)(model + 1);
 
     progress = 0x1000 - progress;
     for (i = 0; i < count; i++) {

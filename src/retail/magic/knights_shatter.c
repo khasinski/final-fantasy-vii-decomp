@@ -26,13 +26,8 @@ typedef struct {
     u_long ot[2][0x1000];
 } KnightShardBuffer;
 
-typedef struct {
-    s32 vertSize;
-    u8 data[1]; // vertices, then the number of faces and the faces
-} KnightShardModel;
-
 extern EffectSlot g_BattleEffectSlots[];
-extern KnightShardModel g_MagicShardModel;
+extern s32 g_MagicShardModel[];
 extern KnightShardBuffer g_MagicShardBuffer;
 extern KnightPiece* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
@@ -66,8 +61,8 @@ void MagicInitShards(void) {
     g_MagicShardMats = g_MagicShardBuffer.mats;
     g_MagicShardColors = g_MagicShardBuffer.colors;
     g_MagicShardOt = g_MagicShardBuffer.ot;
-    data = g_MagicShardModel.data;
-    face = (s16*)(data + g_MagicShardModel.vertSize);
+    data = MODEL_POOL(g_MagicShardModel);
+    face = (s16*)(data + g_MagicShardModel[0]);
     count = *face;
     face += 2;
     shard = g_MagicShards;

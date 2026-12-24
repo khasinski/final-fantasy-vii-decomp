@@ -33,7 +33,7 @@ void MagicDrawSatanTerrain(void) {
 }
 
 void MagicDrawSatanTerrainCustom(GroundWork* work, s32 depth) {
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     work->otLen = 12;
     work->flags = 0;
     work->ot = g_cDb->ot;

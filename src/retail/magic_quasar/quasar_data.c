@@ -6,12 +6,12 @@
 #define PALETTE(row) getClut(128, 482 + (row))
 
 extern s32 g_QuasarRingModel[];
-extern u_long g_QuasarRockModel[];
-extern u_long g_QuasarRockModel2[];
-extern u_long g_QuasarRockModel3[];
-extern u_long g_QuasarRockModel4[];
-extern u_long g_QuasarRockModel5[];
-extern u_long g_QuasarRockModel6[];
+extern s32 g_QuasarRockModel[];
+extern s32 g_QuasarRockModel2[];
+extern s32 g_QuasarRockModel3[];
+extern s32 g_QuasarRockModel4[];
+extern s32 g_QuasarRockModel5[];
+extern s32 g_QuasarRockModel6[];
 extern s32 g_QuasarStormModel[];
 extern s32 g_QuasarStormModel2[];
 extern s32 g_QuasarStormModel3[];
@@ -129,7 +129,7 @@ u16* g_MagicBoltOrder[2] = {s_BoltOrder0, s_BoltOrder1};
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicRing = {g_QuasarRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicRock = {0, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicRockModels[6] = {
+s32* g_MagicRockModels[6] = {
     g_QuasarRockModel, g_QuasarRockModel2, g_QuasarRockModel3, g_QuasarRockModel4, g_QuasarRockModel5,
     g_QuasarRockModel6,
 };

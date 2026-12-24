@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "matra.h"
+#include "effect.h"
+#include "tube.h"
 
 // Draws a translucent line between two points of the battlefield. Nothing calls it.
 void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {

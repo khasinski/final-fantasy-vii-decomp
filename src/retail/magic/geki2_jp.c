@@ -9,7 +9,7 @@ extern VECTOR g_MagicFocusScale;
 extern ModelRenderDesc g_MagicFocus;
 extern VECTOR g_MagicSwirlScale;
 extern ModelRenderDesc g_MagicSwirl;
-extern u_long* g_MagicSwirlModels[4];
+extern s32* g_MagicSwirlModels[4];
 
 // Two layers of the same dome, one picture apart, and a glow.
 void MagicDrawDome(void) {

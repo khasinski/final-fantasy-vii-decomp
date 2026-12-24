@@ -24,7 +24,7 @@ typedef struct {
 extern s32 g_MagicStoneModel[];        // the size of the vertex pool, then the pool
 extern SVECTOR g_MagicStoneVertices[]; // the ground when it is raised
 extern MagicShard g_MagicStones[STONES];
-extern s32 g_MagicPlateSize;
+extern s32 g_MagicPlateSize[];
 extern SVECTOR g_MagicPlateVertices[]; // the first ones are its rim
 extern MagicShard g_MagicPieces[PLATE_PIECES];
 

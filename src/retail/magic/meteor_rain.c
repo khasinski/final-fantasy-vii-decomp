@@ -25,11 +25,11 @@ typedef struct {
 
 #define WRAP ((WrapWork*)0x1F800000)
 
-extern u8 g_MagicRingModel[];
-extern u8 g_MagicBackRingModel[];
-extern u8 g_MagicShockModel[];
-extern u8 g_MagicGatherModel[];
-extern u8 g_MagicPillarModel[];
+extern s32 g_MagicRingModel[];
+extern s32 g_MagicBackRingModel[];
+extern s32 g_MagicShockModel[];
+extern s32 g_MagicGatherModel[];
+extern s32 g_MagicPillarModel[];
 extern SpriteRenderDesc g_MagicBlastSprite;
 extern BattleSpriteDesc g_MagicGlint;
 extern s32 g_MagicTargets;

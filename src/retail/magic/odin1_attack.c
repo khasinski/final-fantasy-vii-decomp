@@ -6,7 +6,7 @@
 extern MATRIX g_MagicStageMatrix;
 extern s16 g_BattleProjection;
 extern s32 g_MagicVictim;
-extern u8 g_MagicTim[];
+extern u_long g_MagicTim[];
 extern s32 g_MagicMorphLevel;
 extern s32 g_MagicBladeTilt;
 extern s32 g_MagicBeamAngle;
@@ -215,8 +215,8 @@ void MagicStart(s32 targets, s32 caster) {
     }
     g_MagicStageMatrix.t[0] = pos.vx;
     RotMatrixYXZ(&g_MagicStageRotation, &g_MagicStageMatrix);
-    MagicGetVertexDeltas(&g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas);
-    MagicGetVertexDeltas(&g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas);
+    MagicGetVertexDeltas(g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas);
+    MagicGetVertexDeltas(g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas);
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].pos = pos;
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraNear, &g_MagicStageMatrix, caster);

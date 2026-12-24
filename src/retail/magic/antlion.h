@@ -86,7 +86,7 @@ extern MATRIX g_MagicView;
 extern s16 g_MagicTargetMask;
 extern s32 g_MagicPitScale;
 extern s16 g_MagicCameraScript[];
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 extern s32 MagicEaseCamera(s32 t, s32 mode);

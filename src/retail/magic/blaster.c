@@ -14,11 +14,11 @@ extern ModelRenderDesc g_MagicShell;
 extern s16 g_MagicCoreLevel;
 extern ModelRenderDesc g_MagicCore;
 extern VECTOR g_MagicCoreScale;
-extern u_long g_MagicCoreModel[];
-extern u_long g_MagicCoreGlowModel[];
+extern s32 g_MagicCoreModel[];
+extern s32 g_MagicCoreGlowModel[];
 extern SpriteRenderDesc g_MagicCoreLight;
 extern ModelRenderDesc g_MagicHit;
-extern u_long g_MagicHitModel[];
+extern s32 g_MagicHitModel[];
 extern SVECTOR g_MagicSmokeRotation;
 extern ModelRenderDesc g_MagicSmoke;
 

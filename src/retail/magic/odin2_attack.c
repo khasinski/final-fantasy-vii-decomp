@@ -6,7 +6,7 @@ extern MagicMovePrim g_MagicPaletteMove;
 extern RECT g_MagicPictureFrom;
 extern RECT g_MagicPictureTo;
 extern s16 g_MagicCameraVars[];
-extern u8 g_MagicTim[];
+extern u_long g_MagicTim[];
 extern s16 g_MagicCameraLeft[];
 extern s16 g_MagicCameraRight[];
 

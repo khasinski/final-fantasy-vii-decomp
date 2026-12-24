@@ -72,7 +72,7 @@ extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
 extern s32 g_MagicSpiritCount;
 extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
 extern SatanPath g_MagicPaths[SATAN_SPIRITS];
-extern u8 g_MagicTerrainModel[];
+extern s32 g_MagicTerrainModel[];
 extern SVECTOR g_MagicTerrainVerts[TERRAIN_VERTICES];
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCasterIndex;
@@ -86,7 +86,7 @@ extern s32 g_MagicCasterIndex;
 #define SCENE_DONE 0x80000000       // no more pages to flip
 extern s32 g_MagicFlags;
 extern u8 g_MagicPages[2][0xC000];
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 
 extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
 

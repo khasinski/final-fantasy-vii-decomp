@@ -38,7 +38,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     BattleModelSub* root;
     SVECTOR* pos;
 
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     work->flags = g_MagicSceneFlipped;
     if (g_MagicSceneFlipped) {
         left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
@@ -202,7 +202,7 @@ void MagicUpdateGround(void) {
     scale.vx = scale.vz = 0x1000;
     scale.vy = height;
     ScaleMatrix(&m, &scale);
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     work->otLen = 12;
     work->ot = (u_long*)g_cDb->ot;
     work->prim = g_MagicPrimBuffer;
@@ -336,9 +336,9 @@ void MagicInitSatanScene(void) {
         g_MagicModelFlags[i] = g_BattleModels[i].specialFlags;
     }
     work = (GroundWork*)0x1F800000;
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     MagicSortGround(work);
-    MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 4), g_MagicTerrainBent, g_MagicTerrainDiff);
+    MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 1), g_MagicTerrainBent, g_MagicTerrainDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
     work->ot = (u_long*)g_MagicTerrainBent;

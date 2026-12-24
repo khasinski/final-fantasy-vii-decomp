@@ -5,7 +5,7 @@
 extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicFirstGround;
 extern SVECTOR g_MagicSecondGround;
-extern u8 g_MagicTextures[];
+extern u_long g_MagicTextures[];
 extern RECT g_MagicImageRect;
 extern u_long g_MagicImage[];
 extern s16 g_BattleHitTargetMask;
@@ -164,7 +164,7 @@ void MagicAimStones(void) {
 
 // The pieces of the plate fly away from its middle.
 void MagicAimPieces(void) {
-    s32 size = g_MagicPlateSize;
+    s32 size = g_MagicPlateSize[0];
     MagicShard* piece = g_MagicPieces;
     ModelFacePtr face;
     SVECTOR* corner;
