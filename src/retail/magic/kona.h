@@ -15,7 +15,7 @@ typedef struct {
     s16 angle;
     s16 radius;
     s16 speed;
-    s16 kind;
+    s16 kind; // of a puff: its picture. Only kind 0 is started
     s16 target;
     s16 caster;
 } MagicPowderEffect;

@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
-
-// Laser.
+#include "effect_data.h"
 
 #define LASER_LIFETIME 8
 #define MUZZLE_FRAME_COUNT 3
@@ -50,7 +49,7 @@ void MagicDrawBeam(void) {
         screen = ReadGeomScreen();
         dir.vx = (screen * dir.vx) / otz >> 6;
         dir.vy = (screen * dir.vy) / otz >> 6;
-        prim->tag = 9 << 24;
+        prim->tag = PRIM_LENGTH(9);
         *(u32*)&prim->r0 = FT4_GREY_TRANS;
         prim->x0 = start.vx + dir.vy;
         prim->y0 = start.vy - dir.vx;
@@ -67,8 +66,8 @@ void MagicDrawBeam(void) {
         v = effect->frame * 32;
         prim->v0 = prim->v2 = v;
         v = (effect->frame * 32) | 31;
-        prim->tpage = 0x2E; // 16 colours, added to the picture, at 896, 0
-        prim->clut = 0x7808; // at 128, 480
+        prim->tpage = TPAGE(0, 1, 896, 0);
+        prim->clut = getClut(128, 480);
         prim->v1 = prim->v3 = v;
         // The author passes what the entry holds, not its address: the beam follows the last prim of the entry.
         AddPrim(g_cDb->ot[otz >> 2], prim);
