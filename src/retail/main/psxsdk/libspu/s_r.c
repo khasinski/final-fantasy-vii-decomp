@@ -1,9 +1,10 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 
 u_long SpuRead(u_char* addr, u_long size) {
-    if (size > 0x7EFF0) {
-        size = 0x7EFF0;
+    if (size > SPU_MAX_TRANSFER) {
+        size = SPU_MAX_TRANSFER;
     }
     _spu_read(addr, size);
     if (_spu_transferCallback == NULL) {

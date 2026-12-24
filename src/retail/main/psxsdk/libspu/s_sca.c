@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 
 void SpuSetCommonAttr(SpuCommonAttr* attr) {
@@ -10,8 +11,10 @@ void SpuSetCommonAttr(SpuCommonAttr* attr) {
     s32 bSetAll;
     u16 cnt;
 
+#ifndef VERSION_SAMPLER
     vol_total_left = 0;
     vol_total_right = 0;
+#endif
     mask = attr->mask;
     bSetAll = attr->mask == 0;
 
@@ -125,6 +128,7 @@ void SpuSetCommonAttr(SpuCommonAttr* attr) {
         SPUW(cd_vol.right, attr->cd.volume.right);
     }
 
+#ifndef VERSION_SAMPLER // the older library sets this volume after the reverb and the mixing of the CD
     if (bSetAll || (mask & SPU_COMMON_EXTVOLL)) {
         SPUW(ex_vol.left, attr->ext.volume.left);
     }
@@ -132,6 +136,7 @@ void SpuSetCommonAttr(SpuCommonAttr* attr) {
     if (bSetAll || (mask & SPU_COMMON_EXTVOLR)) {
         SPUW(ex_vol.right, attr->ext.volume.right);
     }
+#endif
 
     if (bSetAll || (mask & SPU_COMMON_CDREV)) {
         if (attr->cd.reverb == 0) {
@@ -156,6 +161,16 @@ void SpuSetCommonAttr(SpuCommonAttr* attr) {
             SPUW(spucnt, cnt);
         }
     }
+
+#ifdef VERSION_SAMPLER
+    if (bSetAll || (mask & SPU_COMMON_EXTVOLL)) {
+        SPUW(ex_vol.left, attr->ext.volume.left);
+    }
+
+    if (bSetAll || (mask & SPU_COMMON_EXTVOLR)) {
+        SPUW(ex_vol.right, attr->ext.volume.right);
+    }
+#endif
 
     if (bSetAll || (mask & SPU_COMMON_EXTREV)) {
         if (attr->ext.reverb == 0) {

@@ -1,6 +1,27 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3 CC1=2.7.2
 #include "libspu_private.h"
 
+#ifdef VERSION_SAMPLER // the older library has no queue for the time that the SPU is off
+// Sets (on_off = 1) or clears (on_off = 0) voice bits in a pair of registers and returns the bits.
+u_long _SpuSetAnyVoice(long on_off, u_long voice_bit, int lo_reg, int hi_reg) {
+    u_long voices = ((SPUR_RAW(hi_reg) & 0xFF) << 16) | SPUR_RAW(lo_reg);
+
+    switch (on_off) {
+    case 1:
+        voices |= voice_bit & 0xFFFFFF;
+        SPUR_RAW(lo_reg) |= voice_bit;
+        SPUR_RAW(hi_reg) |= (voice_bit >> 16) & 0xFF;
+        break;
+    case 0:
+        voices &= ~(voice_bit & 0xFFFFFF);
+        SPUR_RAW(lo_reg) &= ~voice_bit;
+        SPUR_RAW(hi_reg) &= ~((voice_bit >> 16) & 0xFF);
+        break;
+    }
+    return voices & 0xFFFFFF;
+}
+#else
 u_long _SpuSetAnyVoice(long on_off, u_long voice_bit, int lo_reg, int hi_reg) {
     u_long ret;
 
@@ -36,3 +57,4 @@ u_long _SpuSetAnyVoice(long on_off, u_long voice_bit, int lo_reg, int hi_reg) {
     }
     return ret & 0xFFFFFF;
 }
+#endif
