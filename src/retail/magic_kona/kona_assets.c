@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_kona/g_MagicTexture.inc"
 };
 
-s32 g_KonaRingModel[] = {
-#include "magic_kona/g_KonaRingModel.inc"
+s32 g_KonaGlowDiscModel[] = {
+#include "magic_kona/g_KonaGlowDiscModel.inc"
 };

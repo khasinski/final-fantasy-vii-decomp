@@ -737,7 +737,7 @@ magic_knights * *g_MagicCastBurst+0x0 s32 model g_KnightsCastBurstModel
 magic_knights * *g_MagicRock+0x0 s32 model g_KnightsRockModel
 magic_knights * @ u_long pages g_MagicKnightFileA
 magic_kona * @ u_long tim g_MagicTexture
-magic_kona * *g_MagicRing+0x0 s32 model g_KonaRingModel
+magic_kona * *g_MagicGlowDisc+0x0 s32 model g_KonaGlowDiscModel
 magic_konoha * @ u_long tim g_MagicTexture
 magic_konoha * *g_MagicLeafModels+0x0 s32 model g_KonohaLeafModel1
 magic_konoha * *g_MagicLeafModels+0x4 s32 model g_KonohaLeafModel2

@@ -32,7 +32,7 @@ void MagicInitOrbs(void) {
     BattleEffectRegister(MagicUpdateOrbs);
 }
 
-// Returns the index of a free orb. If there is none left it only beeps, and the result is not set.
+// Returns the index of a free orb. If there is none left it only plays a sound, and the result is not set.
 s16 MagicAddOrb(void) {
     MagicOrb* orb = g_MagicOrbs;
     s16 i;
