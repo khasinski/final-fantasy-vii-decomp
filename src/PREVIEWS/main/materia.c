@@ -74,8 +74,8 @@ static void SysAddPairMasterMagicWithQuadraMagic(u8 quadCount);
 static void SysAddPairSummonWithQuadraMagic(u8 quadCount, u8 materiaId);
 static void SysAddPairMasterSummonWithQuadraMagic(u8 quadCount);
 static void SysAddPairWithAll(s32 supportId, s32 stars, u32 materia);
-static void SysAddPairMasterMagicWithAll(u8 quadCount, u8 materiaId, s32 ap);
-static void SysAddPairMagicWithAll(u8 quadCount, u8 materiaId, s32 ap);
+static void SysAddPairMasterMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
+static void SysAddPairMagicWithAll(u8 allCount, u8 materiaId, s32 ap);
 static s32 SysSearchExistedCommand(u8 commandId);
 static s32 SysSearchExistedMagic(u8 magicId);
 static void SysParseMegaallMateria(u32 materia);
@@ -96,7 +96,7 @@ static void SysAddMateriaStat(u8 subType, u8 materiaId, s32 ap);
 static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap);
 static void SysAddMateriaStatPlus(u8 id, s32 ap);
 static void SysAddMateriaStatValue(u8 materiaId, s32 ap);
-static void SysAddMateriaField(u8 materiaSubType, u8 materiaId, s32 ap);
+static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap);
 static void SysAddMateriaFieldBonus(u8 materiaId, s32 ap);
 static void SysAddMateriaEncounter(u8 materiaId, s32 ap);
 static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap);
@@ -522,30 +522,30 @@ static void SysAddPairMateriaOrdered(u32 supportMateria, u32 pairedMateria, u8 u
     case MATERIA_SUPPORT_ALL:
         SysAddPairWithAll(id, stars, pairedMateria);
         break;
-    case MATERIA_SUPPORT_FLAG_01:
-        materia_effect_flag = 1;
+    case MATERIA_SUPPORT_MP_ABSORB:
+        materia_effect_flag = MATERIA_EFFECT_MP_ABSORB;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
-    case MATERIA_SUPPORT_FLAG_02:
-        materia_effect_flag = 2;
+    case MATERIA_SUPPORT_HP_ABSORB:
+        materia_effect_flag = MATERIA_EFFECT_HP_ABSORB;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
     case MATERIA_SUPPORT_MP_TURBO:
         SysAddPairWithMpTurbo(stars, pairedMateria);
         break;
-    case MATERIA_SUPPORT_FLAG_08:
-        materia_effect_flag = 8;
+    case MATERIA_SUPPORT_STEAL:
+        materia_effect_flag = MATERIA_EFFECT_STEAL;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
-    case MATERIA_SUPPORT_FLAG_10:
-        materia_effect_flag = 0x10;
+    case MATERIA_SUPPORT_ADDED_CUT:
+        materia_effect_flag = MATERIA_EFFECT_ADDED_CUT;
         SysAddPairFlagToCommandMagicSummon(pairedMateria);
         break;
-    case MATERIA_SUPPORT_SNEAK_ATTACK:
+    case MATERIA_SUPPORT_FINAL_ATTACK:
         counter_type_base = 1;
         SysAddPairWithSneakFinalAttack(id, stars, pairedMateria);
         break;
-    case MATERIA_SUPPORT_FINAL_ATTACK:
+    case MATERIA_SUPPORT_SNEAK_ATTACK:
         counter_type_base = 4;
         SysAddPairWithSneakFinalAttack(id, stars, pairedMateria);
         break;
@@ -1233,14 +1233,11 @@ static void SysAddMateriaAbility(u8 stars, u8 materiaId) {
 }
 
 static void SysAddMateriaCounterAttack(s32 stars, s32 materiaId) {
-    s32 counterIdx;
     if (!g_MateriaInfoMode) {
         if (enabled_counter_count != LEN(party_char->enabledCounters)) {
             party_char->enabledCounters[enabled_counter_count].counterType = COUNTER_ATTACK;
             party_char->enabledCounters[enabled_counter_count].battleCommand = COUNTER_ATTACK;
-            counterIdx = enabled_counter_count;
-            enabled_counter_count++;
-            party_char->enabledCounters[counterIdx].materiaAttribute =
+            party_char->enabledCounters[enabled_counter_count++].materiaAttribute =
                 g_MateriaData[materiaId & 0xFF].materiaAttributes[stars & 0xFF];
         }
     } else {
@@ -1354,7 +1351,7 @@ static void SysAddMateriaSupportCount(u8 materiaId, s32 ap) {
     info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
     info->attributes[0].selected = stars;
     switch (g_MateriaData[materiaId].materiaAttributes[0]) {
-    case MATERIA_SUPPORT_SNEAK_ATTACK:
+    case MATERIA_SUPPORT_FINAL_ATTACK:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
     case MATERIA_SUPPORT_ALL:
@@ -1382,19 +1379,19 @@ static void SysAddMateriaSupportPercent(u8 materiaId, s32 ap) {
     case MATERIA_SUPPORT_MP_TURBO:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
-    case MATERIA_SUPPORT_FLAG_01:
+    case MATERIA_SUPPORT_MP_ABSORB:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
-    case MATERIA_SUPPORT_FLAG_02:
+    case MATERIA_SUPPORT_HP_ABSORB:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
-    case MATERIA_SUPPORT_FINAL_ATTACK:
+    case MATERIA_SUPPORT_SNEAK_ATTACK:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
-    case MATERIA_SUPPORT_FLAG_10:
+    case MATERIA_SUPPORT_ADDED_CUT:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
-    case MATERIA_SUPPORT_FLAG_08:
+    case MATERIA_SUPPORT_STEAL:
         g_MateriaInfoType = MATERIA_INFO_SUPPORT;
         break;
     case MATERIA_SUPPORT_ELEMENTAL:
@@ -1516,7 +1513,7 @@ static void SysAddMateriaStat(u8 subType, u8 materiaId, s32 ap) {
     }
 }
 
-// HP<->MP
+// HP<->MP and Underwater
 static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap) {
     SysGetMateriaActivatedStars(materiaId, ap);
     if (!g_MateriaInfoMode) {
@@ -1584,10 +1581,7 @@ static void SysAddMateriaStatValue(u8 materiaId, s32 ap) {
     }
 }
 
-static void SysAddMateriaField(u8 materiaSubType, u8 materiaId, s32 ap) {
-    s32 subType;
-
-    subType = materiaSubType & 0xFF;
+static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap) {
     switch (subType) {
     case 4:
         SysAddMateriaEncounter(materiaId, ap);
@@ -1598,7 +1592,7 @@ static void SysAddMateriaField(u8 materiaSubType, u8 materiaId, s32 ap) {
     }
 }
 
-// Gil Plus, Encounter Up, Chocobo Lure and Pre-Emptive
+// Pre-Emptive
 static void SysAddMateriaFieldBonus(u8 materiaId, s32 ap) {
     s32 stars = SysGetMateriaActivatedStars(materiaId, ap);
     s32 star;
@@ -1629,6 +1623,7 @@ static void SysAddMateriaFieldBonus(u8 materiaId, s32 ap) {
     }
 }
 
+// Gil Plus, Enemy Away, Enemy Lure and Chocobo Lure
 static void SysAddMateriaEncounter(u8 materiaId, s32 ap) {
     s32 stars = SysGetMateriaActivatedStars(materiaId, ap);
     s32 star;
@@ -1697,7 +1692,7 @@ static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap) {
         }
         info = g_MateriaInfo;
         info->stars = stars;
-        info->maxStars = *(u8*)&g_MateriaMaxStars;
+        info->maxStars = g_MateriaMaxStars;
         info->apToNextStar = g_MateriaApToNextStar;
     }
     return stars;

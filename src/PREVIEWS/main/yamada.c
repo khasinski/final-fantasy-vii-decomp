@@ -31,7 +31,7 @@ void* g_KernelDataDst[9] = {
 
 static u8 g_FontWidthTable[1304];
 
-// obtain file sector from a YamadaFile
+// Sector of a YamadaFile
 s32 SystemGetFileLBA(s32 fileNo) { return g_YamadaTable[fileNo].loc; }
 
 static void SeekSector(s32 sectorNo) { SysCdromStartSeek(sectorNo, NULL); }
@@ -149,7 +149,7 @@ int SysLoadKernel(void) {
     g_BattleLoadFlags = 0;
 #else
     SysBattleModeReset();
-    g_CurrentAction = (struct BattleCurrentAction*)SCRATCHPAD_ADDR; // scratchpad
+    g_CurrentAction = (struct BattleCurrentAction*)SCRATCHPAD_ADDR;
 #endif
     g_FontWidths = g_FontWidthTable;
     SysLoadYamadaTable();

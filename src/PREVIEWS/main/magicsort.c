@@ -5,7 +5,9 @@
 #define SORT_GROUPS 4 // healing, attack, indirect and other magic
 #define SORT_GROUP_SIZE 24
 
-#define MAGIC_ORDER(config) (((config) >> 10) & 7)
+#define MAGIC_ESCAPE 25
+#define MAGIC_KNIGHTS (SUMMON_END - 1) // Knights of the Round
+
 #define SORT_GROUP(place) ((place) >> 5)
 #define SORT_POSITION(place) ((place) & 0x1F)
 
@@ -31,7 +33,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
     u8* row;
 
     magic = g_ActiveCharacters[partyId].enabledMagic;
-    order = MAGIC_ORDER(Savemap.config);
+    order = CONFIG_MAGIC_ORDER(Savemap.config);
     for (i = 0; i < NUM_MAGICS; i++) {
         copy[i] = magic[i];
         if (magic[i].id != 0xFF) {
@@ -47,7 +49,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
 #ifdef RETAIL_JP
     for (i = 0; i < NUM_MAGICS; i++) {
 #else
-    for (i = 0; i < 54; i++) {
+    for (i = 0; i < NUM_MAGICS - 2; i++) { // the last two are empty
 #endif
         grid[g_MagicGroupOrders[order][SORT_GROUP(g_MagicSortPlaces[i])]][SORT_POSITION(g_MagicSortPlaces[i])] = i;
     }
@@ -81,13 +83,13 @@ void SysSortMagicInUnitStructure(s32 partyId) {
             }
         }
     }
-    for (i = 0; i < NUM_MAGICS + NUM_SUMMONS; i++) {
+    for (i = 0; i < SUMMON_END; i++) {
         n = magic[i].id;
         if (n != 0xFF) {
             if (i >= NUM_MAGICS) {
                 n += SUMMON_START;
             }
-            if (n == 25 || n == 71) {
+            if (n == MAGIC_ESCAPE || n == MAGIC_KNIGHTS) {
                 magic[i].quadraAttacksLeft = 0;
             }
         }

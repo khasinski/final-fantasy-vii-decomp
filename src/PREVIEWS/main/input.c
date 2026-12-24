@@ -247,7 +247,7 @@ u32 InputReadPads(void) {
 
     inputs = InputReadPadsRaw();
     inputB = inputs & 0xFFFF0000;
-    if (((Savemap.config >> 2) & 3) && !g_TutorialActive) {
+    if (CONFIG_CONTROLLER(Savemap.config) && !g_TutorialActive) {
         inputA = 0;
         for (i = 0; i < 16; i++) {
             if (inputs & (1 << i)) {
@@ -330,15 +330,13 @@ void InputUpdateKeyStates(void) {
 
     inputs = InputReadPadsRaw();
     g_Pad1Keys = inputs >> 16;
-    if (((Savemap.config >> 2) & 3) && !g_TutorialActive) {
+    if (CONFIG_CONTROLLER(Savemap.config) && !g_TutorialActive) {
         g_Pad0Keys = 0;
-        i = 0;
-        do {
+        for (i = 0; i < 16; i++) {
             if (inputs & (1 << i)) {
                 g_Pad0Keys |= 1 << Savemap.button_config[i];
             }
-            i++;
-        } while (i < 16);
+        }
     } else {
         g_Pad0Keys = inputs;
     }

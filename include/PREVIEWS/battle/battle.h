@@ -128,6 +128,7 @@ typedef enum {
     BATTLE_TEXT_SUMMON_DEPLETED = 0x79,
     BATTLE_TEXT_CAUGHT_BY_SURPRISE = 0x7A,
     BATTLE_TEXT_OFFSET_ENTRY = 0x7E,
+    BATTLE_TEXT_SPACES = 0x7F,
 } BattleTextId;
 
 typedef enum {

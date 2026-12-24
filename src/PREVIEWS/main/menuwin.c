@@ -382,7 +382,7 @@ u8* str;
         rect.w = 256;
         rect.h = 256;
         s_DialogCharsLeft--;
-        SysMenuSetDrawMode(0, 1, GetTPage(0, 1, tpageX + FONT_TPAGE_X, 256), &rect);
+        SysMenuSetDrawMode(0, 1, GetTPage(0, 1, tpageX + FONT_TPAGE_X, MENU_TPAGE_Y), &rect);
         str++;
         s_DialogBytesRead++;
     }

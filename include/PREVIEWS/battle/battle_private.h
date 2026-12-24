@@ -663,15 +663,6 @@ typedef enum {
     ACTION_TARGET_DEPARTED = 0x1000000, // can target units that left the battle
 } BattleActionFlags;
 
-// ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.costModifier
-typedef enum {
-    MATERIA_EFFECT_MP_ABSORB = 0x1,
-    MATERIA_EFFECT_HP_ABSORB = 0x2,
-    MATERIA_EFFECT_STEAL = 0x8,
-    MATERIA_EFFECT_ADDED_CUT = 0x10,
-    MATERIA_EFFECT_POWER = 0xE0, // +10% per step
-} BattleMateriaEffects;
-
 typedef enum {
     DAMAGE_HEAL = 0x1,
     DAMAGE_CRITICAL = 0x2,

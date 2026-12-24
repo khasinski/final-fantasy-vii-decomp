@@ -161,7 +161,7 @@ void* SysMoviePlay(void* buffer, s32 movie) {
     s_MoviePrevFrame = 0;
     s_MoviePackIndex = 1;
 #ifdef RETAIL_JP
-    // Original Japanese release clears the previous header before requesting a frame.
+    // Clears the count of the previous movie before the first frame is requested.
     g_MovieFrameHeader->frameCount = 0;
 #endif
 #endif
@@ -396,7 +396,7 @@ static void MovieStartStream(void) {
     mode[0] = CdlModeSpeed;
 #endif
     g_CdRequest.op = CDOP_MOVIE_BUFFER;
-    if (g_Movie.mode) {
+    if (g_Movie.mode != MOVIE_STREAM) {
         return;
     }
     while (!CdRead2(MOVIE_READ_MODE)) {

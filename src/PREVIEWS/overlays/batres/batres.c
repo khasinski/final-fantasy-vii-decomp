@@ -15,10 +15,6 @@ typedef LevelUpRow BatresRow;
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
 
-// g_BattleParams.mode after the battle, for the field scripts and the world map
-#define BATTLE_RESULT_LOST 0x1
-#define BATTLE_RESULT_NOT_WON 0x8 // ran away, or no enemy was beaten
-
 // BattleUnit.idleActionOverride
 #define IDLE_VICTORY 12
 #define IDLE_ESCAPED 14
@@ -191,9 +187,9 @@ void BattleResultsMain(void) {
         BattleActionQueueAdd(0, QUEUE_ENTRY_FADE_OUT, 0, 0);
     }
     if (flags & BATTLE_END_DEFEAT) {
-        g_BattleParams.mode |= BATTLE_RESULT_LOST;
+        g_BattleParams.mode |= BATTLE_RESULT_DEFEAT;
     } else if (flags & (BATTLE_END_ESCAPED | BATTLE_END_ESCAPE_EFFECT)) {
-        g_BattleParams.mode |= BATTLE_RESULT_NOT_WON;
+        g_BattleParams.mode |= BATTLE_RESULT_ESCAPED;
     }
     // no enemy was left to beat
     for (i = 0; i < NUM_ENEMY; i++) {
@@ -203,7 +199,7 @@ void BattleResultsMain(void) {
         }
     }
     if (i == NUM_ENEMY) {
-        g_BattleParams.mode |= BATTLE_RESULT_NOT_WON;
+        g_BattleParams.mode |= BATTLE_RESULT_ESCAPED;
     }
     for (i = 0; i < 16; i++) {
         BattleRunFrame();

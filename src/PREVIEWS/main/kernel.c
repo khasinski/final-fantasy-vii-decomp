@@ -3,6 +3,8 @@
 #include "main/main_private.h"
 #include "battle/battle.h"
 
+#define MATERIA_ID_START 0x180 // rewards from here on are materia
+
 typedef struct {
     s32 dataOffsets[3];
     u16 itemOffsets[6];
@@ -17,7 +19,8 @@ static const KernelTextMaps kernel_maps = {
     // dataOffsets: first AttackData of each kind
     {MAGIC_START, SUMMON_START, ENEMY_SKILL_START},
     // itemOffsets: first item id of each kind, items, weapons, armor, accessories and materia
-    {0, 128, 256, 288, 384, 65535},
+    {INV_TYPE_ITEM_START, INV_TYPE_WEAPON_START, INV_TYPE_ARMOR_START, INV_TYPE_ACCESSORY_START, MATERIA_ID_START,
+     0xFFFF},
     // itemToType: the string type of each kind of item
     {STRING_ITEM, STRING_WEAPON, STRING_ARMOR, STRING_ACCESSORY, STRING_MATERIA},
     {0, 0, 0},
@@ -31,11 +34,9 @@ static const KernelTextMaps kernel_maps = {
     {0, 0, 0, 0},
 };
 
-#define END_OF_TEXT 0xFF
 #ifdef KERNEL_RETAIL_TEXT
 #define TEXT_LETTER_A g_FFTextLetterOffset
 #define TEXT_DIGIT_0 g_FFTextNumberOffset
-#define BATTLE_TEXT_SPACES 0x7F
 #elif defined(KERNEL_JAPANESE)
 #define TEXT_LETTER_A 0xB4
 #define TEXT_DIGIT_0 0x33
@@ -43,8 +44,6 @@ static const KernelTextMaps kernel_maps = {
 #define TEXT_LETTER_A 0x21
 #define TEXT_DIGIT_0 0x10
 #endif
-#define ITEM_ID_MASK 0x1FF
-#define MATERIA_ID_START 0x180 // rewards from here on are materia
 #define MAX_LEVEL 99
 #define EXP_LEVELS 11 // levels the results screen can count through
 #define ALL_COUNTED ((1 << NUM_PARTY) - 1)
@@ -101,7 +100,7 @@ s32 SysKernGetConditionSubmenu(s32 type, s32 id) {
         submenu = g_AttackTable[kernel_maps.dataOffsets[type] + id].conditionSubmenu;
         break;
     case STRING_ITEM:
-        if (id < 128) {
+        if (id < NUM_ITEMS) {
             submenu = g_ItemTable[id].conditionSubmenu;
         }
     }
@@ -114,7 +113,7 @@ s32 SysKernGetConditionSubmenu(s32 type, s32 id) {
 // Copies src to dst up to (but not including) the 0xFF terminator, stopping
 // after limit + 1 bytes (-1 = no limit). Returns the new end of dst
 static u8* SysAppendString(u8* dst, const u8* src, s32 limit) {
-    while (*src != END_OF_TEXT) {
+    while (*src != TEXT_END) {
         *dst++ = *src++;
         if (--limit == -1) {
             break;
@@ -125,7 +124,7 @@ static u8* SysAppendString(u8* dst, const u8* src, s32 limit) {
 
 static u8* SysGetKernTextPtr(s32 blockId, s32 entryId, s32 blockOffset) {
     u8* sectionBase = g_KernelTextBuffer + g_KernelTextBlockOffsets[blockId + blockOffset];
-    return (u8*)&sectionBase[*(u16*)&sectionBase[entryId * 2]];
+    return &sectionBase[*(u16*)&sectionBase[entryId * 2]];
 }
 
 static u8* SysKernAppendText(s32 blockId, s32 entryId, u8* dst) {
@@ -154,7 +153,7 @@ static u8* SysExpandBattleString(u8* dst, const u8* src) {
     s32 pos = 0;
     s32 i;
 
-    while (value != END_OF_TEXT) {
+    while (value != TEXT_END) {
         value = src[pos++];
         if (value >= BATTLE_MSG_ARG_START && value <= BATTLE_MSG_ARG_END) {
             u16 arg = src[pos++] << 8;
@@ -267,7 +266,7 @@ static u8* SysDecompKernStringWithF9(u8* src, u8* dst) {
         } else {
             unpacked[i++] = value;
         }
-    } while (value != END_OF_TEXT && i < LEN(unpacked));
+    } while (value != TEXT_END && i < LEN(unpacked));
     return unpacked;
 }
 
@@ -376,7 +375,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                     str = SysAppendString(str, buffer, -1);
 #else
                     u8 hpText[0x100];
-                    u16 strArgs[2]; // left over, unused
+                    u16 strArgs[2]; // not used; the stack frame has room for it
                     u16 hp = g_BattleWork.turn[slot].prevHP;
 
                     *(u16*)&g_EnemyHpText[6] = (hp << 8) | (hp >> 8);
@@ -385,7 +384,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                     str = SysAppendString(str, SysExpandBattleString(hpText, g_EnemyHpText), -1);
 #endif
                 }
-                *str = END_OF_TEXT;
+                *str = TEXT_END;
                 result = enemyName;
                 break;
 
@@ -410,16 +409,17 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
 // Reports an error that stops the battle, see SysShowEngineError
 void SysSetEngineErrorCode(s32 errorCode) { g_EngineErrorCode = errorCode; }
 
-// Shows the error on the battle screen, once a battle, until L1+R1+SELECT are held
+// Shows the error in the battle banner until L1+R1+SELECT are held, then ends the battle like an escape
 void SysShowEngineError(void) {
-    if (g_EngineErrorCode >= 0 && !(g_BattleState.cycleFlags & 8)) {
+    if (g_EngineErrorCode >= 0 && !(g_BattleState.cycleFlags & BATTLE_END_ESCAPE_EFFECT)) {
         g_EngineErrorCode |= 0x100;
         g_EngineErrorTimer = 0;
+        // the VSync callback of the battle updates the keys
         while (*(volatile u16*)&g_Pad0BattleKeys != (PAD_L1 | PAD_R1 | PAD_SELECT)) {
             BattleActionQueueReset();
             BattleQueue1Execute();
         }
-        g_BattleState.cycleFlags |= 8;
+        g_BattleState.cycleFlags |= BATTLE_END_ESCAPE_EFFECT;
     }
 }
 
@@ -499,7 +499,8 @@ s32 SysResultsExpUpdate(s32 finishAll) {
                     g_BattleRewards.levels[i].xpNextLevel = next - g_ResultsExp.exp[i];
                     g_BattleRewards.levels[i].levelProgressBar = 0;
                     if (next != prev) {
-                        g_BattleRewards.levels[i].levelProgressBar = (g_ResultsExp.exp[i] - prev) * 61 / (next - prev);
+                        g_BattleRewards.levels[i].levelProgressBar =
+                            (g_ResultsExp.exp[i] - prev) * LEVEL_BAR_WIDTH / (next - prev);
                     }
                 }
                 break;
@@ -535,20 +536,20 @@ void SysAddBattleEarnedItems(void) {
         if (id < MATERIA_ID_START) {
             for (j = 0; j < MAX_INVENTORY_COUNT; j++) {
                 entry = Savemap.inventory[j];
-                if ((entry & ITEM_ID_MASK) == id) {
-                    quantity += entry >> 9;
+                if (ITEM_ID(entry) == id) {
+                    quantity += ITEM_COUNT(entry);
                     if (quantity > MAX_INVENTORY_STACK) {
                         quantity = MAX_INVENTORY_STACK;
                     }
-                    Savemap.inventory[j] = id | (quantity << 9);
+                    Savemap.inventory[j] = ITEM_ENTRY(quantity, id);
                     break;
                 }
-                if (entry == 0xFFFF && freeSlot == -1) {
+                if (entry == ITEM_EMPTY && freeSlot == -1) {
                     freeSlot = j;
                 }
             }
             if (j == MAX_INVENTORY_COUNT && freeSlot != -1) {
-                Savemap.inventory[freeSlot] = id | (quantity << 9);
+                Savemap.inventory[freeSlot] = ITEM_ENTRY(quantity, id);
             }
         } else {
             // scans 0x100 slots, past MAX_MATERIA_COUNT (200)
@@ -567,7 +568,7 @@ void SysAddBattleEarnedItems(void) {
 }
 
 s32 SysGetLimitCmdId(s32 charId, s32 limitIndex) {
-    s32 unused[12]; // unknown locals
+    s32 unused[12]; // not used; the stack frame has room for it
     s32 cmdId;
 
     cmdId = LIMIT_CMD_NONE;

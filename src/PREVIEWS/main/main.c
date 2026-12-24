@@ -2,6 +2,7 @@
 
 #include "main/main_private.h"
 #include "main/cd.h"
+#include "battle/battle.h"
 #include <savevars.h>
 #include "unzip.h"
 #include <kernel.h>
@@ -108,8 +109,7 @@ static void LoadInstr2(void) {
 #ifdef RETAIL_GAME
 extern s32 g_WorldFieldId;
 
-// Returning from a battle reuses the already loaded module. Otherwise the field
-// can pass a saved world state when the player returns to the same map.
+// Runs the world map. After a battle its packed module is in memory already, see SysLoadNextModule.
 void HandleWorld(void) {
     if (g_PrevGameState == GAMESTATE_BATTLE) {
         while (SystemCdromReadChain()) {
@@ -134,7 +134,7 @@ void HandleWorld(void) {
     if (g_FieldCurrentMap != g_FieldPreloadedMapId || g_FieldCurrentMap == 0) {
         g_RenderBufferIndex = WORLD_Main(&g_WorldMapExitAction, &g_WorldFieldId, &g_WorldBattleParams, 0);
     } else {
-        // Pass the preloaded world module address when the map was already streamed.
+        // The field has already read the packed textures of the map.
         g_RenderBufferIndex =
             WORLD_Main(&g_WorldMapExitAction, &g_WorldFieldId, &g_WorldBattleParams, WORLD_PRELOAD_ADDR);
         g_FieldPreloadedMapId = 0;
@@ -301,7 +301,7 @@ static void InitFieldFromSavemap(void) {
     exitAction = Savemap.worldmap_exit_action;
     g_GameState = Savemap.current_module;
     g_WorldMapExitAction = exitAction;
-    if (g_GameState == 0) {
+    if (g_GameState == GAMESTATE_NONE) {
         g_GameState = GAMESTATE_FIELD;
     }
     g_FieldCurrentMap = Savemap.current_location_id;
@@ -316,7 +316,7 @@ static void InitFieldFromSavemap(void) {
 
 void SysInitNewGame(void) {
     Savemap.memory_bank_4[BANK4_DISC_NUMBER] = 1;
-    Savemap.worldmap_exit_action = 0;
+    Savemap.worldmap_exit_action = WORLD_EXIT_FIELD;
     Savemap.current_module = GAMESTATE_FIELD;
 #ifdef RETAIL_GAME
     Savemap.current_location_id = 0x74;
@@ -403,7 +403,7 @@ void main(void) {
             g_EncounterCheckTimer = 0;
             g_EncounterDanger = 0;
             InitFieldFromSavemap();
-            g_PrevGameState = 0;
+            g_PrevGameState = GAMESTATE_NONE;
             do {
                 switch (g_GameState) {
                 case GAMESTATE_FIELD:
@@ -432,14 +432,14 @@ void main(void) {
                             g_NextModuleLoc = yama_field_field.loc;
                             g_NextModuleLen = yama_field_field.len;
                             RunBattle();
-                            if (g_BattleParams.mode & 8) {
+                            if (g_BattleParams.mode & BATTLE_RESULT_ESCAPED) {
                                 Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] += 1;
                                 if (!Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO]) {
                                     Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] += 1;
                                 }
                             }
                         }
-                        if (g_BattleParams.mode & 1) {
+                        if (g_BattleParams.mode & BATTLE_RESULT_DEFEAT) {
                             if (!g_FieldState.defeatAllowed) {
                                 g_FieldState.eventCmd = EVTCMD_GAME_OVER;
                                 g_BattleParams.mode = 0;
@@ -448,14 +448,14 @@ void main(void) {
                         g_PrevGameState = GAMESTATE_BATTLE;
                         g_GameState = GAMESTATE_FIELD;
                     } else {
-                        if (g_WorldBattleParams & WORLD_BATTLE_PREEMPTIVE) { // Pre-emptive battle
-                            g_BattleModeFlags = 4;
+                        if (g_WorldBattleParams & WORLD_BATTLE_PREEMPTIVE) {
+                            g_BattleModeFlags = EVENT_BATTLE_PREEMPTIVE;
                         } else {
                             g_BattleModeFlags = 0;
                         }
 #ifdef WORLD_BATTLE_HAS_TIMER
                         if (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG) {
-                            g_BattleModeFlags |= 2;
+                            g_BattleModeFlags |= EVENT_BATTLE_COUNTDOWN;
                         }
 #endif
                         g_NextModuleDst = NEXT_MODULE_PACKED_ADDR;
@@ -463,20 +463,20 @@ void main(void) {
                         g_NextModuleLoc = yama_world_world.loc;
                         g_NextModuleLen = yama_world_world.len;
                         RunBattle();
-                        if (g_BattleParams.mode & 8) {
+                        if (g_BattleParams.mode & BATTLE_RESULT_ESCAPED) {
                             Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] += 1;
                             if (!Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO]) {
                                 Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] += 1;
                             }
 #ifdef WORLD_BATTLE_HAS_TIMER
-                        } else if (g_BattleParams.mode & 1 ||
+                        } else if ((g_BattleParams.mode & BATTLE_RESULT_DEFEAT) ||
                                    (!Savemap.countdown_timer_seconds && (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG))) {
 #else
-                        } else if (g_BattleParams.mode & 1) {
+                        } else if (g_BattleParams.mode & BATTLE_RESULT_DEFEAT) {
 #endif
                             g_BattleParams.mode = 0;
                             g_FieldState.eventCmd = EVTCMD_GAME_OVER;
-                        } else if (g_WorldBattleParams & WORLD_BATTLE_YUFFIE) { // Yuffie battle
+                        } else if (g_WorldBattleParams & WORLD_BATTLE_YUFFIE) {
                             while (g_VSyncRenderMode != VSYNC_RENDER_NONE) {
                             }
                             g_PrevGameState = GAMESTATE_FIELD;

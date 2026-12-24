@@ -107,9 +107,9 @@ static void SysFadeSetPolyRgbInterpolate(void) {
     SysFadeSetPolyRgbDirect(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
 }
 
-// Runs from the VSync callback. Mode 3 takes 34 frames, the others 18.
+// Runs from the VSync callback. The fade of a field change takes 34 frames, the others 18.
 void SysFadeBgUpdate(void) {
-    if (g_BgFadeMode == 3) {
+    if (g_BgFadeMode == FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE) {
         g_FieldState.fadeAdjust++;
         if (g_FieldState.fadeAdjust == 34) {
             g_FieldState.fadeType = FFT_INSTANT;
