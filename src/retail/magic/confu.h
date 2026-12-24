@@ -49,7 +49,6 @@ typedef struct {
 
 enum { HOP_APPEAR, HOP_DESCEND, HOP_APPROACH, HOP_ATTACK, HOP_BOUNCE, HOP_LEAVE, HOP_GONE };
 
-#define HEAD_BONE 10 // of boneIndices
 #define STAR_SCALE 0xAAA
 #define STAR_FALL_FRAME 17 // the doll has come down by then
 #define DESCENT_FRAMES 16

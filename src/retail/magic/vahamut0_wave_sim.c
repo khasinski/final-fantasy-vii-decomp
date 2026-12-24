@@ -66,10 +66,10 @@ void MagicBuildWave(void) {
             u1 = u1 * 255 / 8;
             for (k = 0; k < 2; k++) {
                 cell->prims[k].tag = PRIM_LENGTH(12);
-                PRIM_WORD(cell->prims[k].r0) = PRIM_POLY_GT4 << 24 | 0x808080;
-                PRIM_WORD(cell->prims[k].r1) = PRIM_POLY_GT4 << 24 | 0x808080;
-                PRIM_WORD(cell->prims[k].r2) = PRIM_POLY_GT4 << 24 | 0x808080;
-                PRIM_WORD(cell->prims[k].r3) = PRIM_POLY_GT4 << 24 | 0x808080;
+                PRIM_WORD(cell->prims[k].r0) = GT4_GREY;
+                PRIM_WORD(cell->prims[k].r1) = GT4_GREY;
+                PRIM_WORD(cell->prims[k].r2) = GT4_GREY;
+                PRIM_WORD(cell->prims[k].r3) = GT4_GREY;
                 cell->prims[k].u0 = u0;
                 cell->prims[k].v0 = i * 8;
                 cell->prims[k].u1 = u1;

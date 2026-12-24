@@ -35,7 +35,7 @@ void* MagicAddTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList*
             gte_lddp(depth);
             gte_dpcs();
             gte_strgb(&prim->r0);
-            setcode(prim, (face->shade >> 8) | MODEL_FT3_CODE);
+            setcode(prim, (face->shade >> 8) | PRIM_POLY_FT3);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }
@@ -79,7 +79,7 @@ void* MagicAddTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* lis
             gte_lddp(depth);
             gte_dpcs();
             gte_strgb(&prim->r0);
-            setcode(prim, (face->shade >> 8) | MODEL_FT4_CODE);
+            setcode(prim, (face->shade >> 8) | PRIM_POLY_FT4);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }
@@ -112,7 +112,7 @@ void* MagicAddShadedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* l
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
             setlen(prim, 6);
-            setcode(prim, (face->colors[0] >> 24) | MODEL_G3_CODE);
+            setcode(prim, (face->colors[0] >> 24) | PRIM_POLY_G3);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }
@@ -153,7 +153,7 @@ void* MagicAddShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list,
             gte_dpcs();
             gte_strgb(&prim->r3);
             setlen(prim, 8);
-            setcode(prim, (face->colors[0] >> 24) | MODEL_G4_CODE);
+            setcode(prim, (face->colors[0] >> 24) | PRIM_POLY_G4);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }

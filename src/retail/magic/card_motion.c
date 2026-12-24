@@ -239,7 +239,7 @@ void MagicCardSetOrigin(void) {
     SVECTOR angles;
     MATRIX rotation;
 
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[10], &g_MagicCardOrigin);
+    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HEAD_BONE], &g_MagicCardOrigin);
     g_MagicCardOrigin.vy -= 224;
     g_MagicCardOrigin.pad = g_BattleModels[g_MagicCaster].rootRot.vy;
     angles.vx = 0;

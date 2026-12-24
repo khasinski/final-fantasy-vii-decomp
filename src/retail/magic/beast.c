@@ -110,10 +110,10 @@ static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
                     gte_lddp(work->dark);
                     gte_dpcs();
                     gte_strgb(&prim->r0);
-                    setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);
+                    setcode(prim, PRIM_POLY_FT3 | PRIM_TRANS);
                 } else {
                     PRIM_WORD(prim->r0) = PRIM_WORD(work->tinted);
-                    setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);
+                    setcode(prim, PRIM_POLY_FT3 | PRIM_TRANS);
                 }
                 addPrim(&work->ot[work->otz >> shift], prim);
                 prim++;

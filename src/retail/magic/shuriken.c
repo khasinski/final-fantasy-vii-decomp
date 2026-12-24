@@ -199,7 +199,7 @@ void MagicUpdateThrow(void) {
         child->angle = 0;
         child->spin = 700;
     }
-    UPDATE_THROW_HIT(effect, 7, 0x159);
+    UPDATE_THROW_HIT(effect, 7, SFX_SHURIKEN_HIT);
 }
 
 void MagicUpdateReturn(void) {
@@ -217,7 +217,7 @@ void MagicUpdateReturn(void) {
         child->angle = 0;
         child->spin = 700;
     }
-    UPDATE_THROW_HIT(effect, 20, 0x159);
+    UPDATE_THROW_HIT(effect, 20, SFX_SHURIKEN_HIT);
 }
 
 void MagicUpdateShower(void) {
@@ -260,7 +260,7 @@ void MagicUpdateShower(void) {
         child->spin = rand() % 300 + 400;
         child->u.lifetime = 29 - effect->frame;
     }
-    UPDATE_THROW_HIT(effect, 26, 0x155);
+    UPDATE_THROW_HIT(effect, 26, SFX_SHURIKEN_CRIT);
 }
 
 // Two blades a frame, each round of them over the targets in another order.

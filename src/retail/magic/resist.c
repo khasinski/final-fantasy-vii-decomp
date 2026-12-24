@@ -10,5 +10,5 @@
 #define SPARKLE_SCALE_RANGE 768
 #include "sparkle_update.c"
 
-#define SPARKLE_SOUND 0x80
+#define SPARKLE_SOUND SFX_RESIST
 #include "sparkle_spawn.c"

@@ -349,7 +349,7 @@ void MagicStartClub(s32 target, s32 caster) {
         radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[10], &g_MagicCardOrigin);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[HEAD_BONE], &g_MagicCardOrigin);
     g_MagicCardOrigin.vy -= 504;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1D9);
 }

@@ -54,13 +54,13 @@ extern VECTOR g_MagicShardScale;
         rgb = *(s16*)&face.ft3->grey; /* read together with attr, which must be 0 for it */                            \
         rgb = MODEL_GREY(0, rgb);                                                                                      \
         if (shard->fade < SHARD_FADE_START) {                                                                          \
-            PRIM_WORD(prim->r0) = rgb | (MODEL_FT3_CODE << 24);                                                        \
+            PRIM_WORD(prim->r0) = rgb | (PRIM_POLY_FT3 << 24);                                                         \
         } else {                                                                                                       \
             gte_ldrgb(&rgb);                                                                                           \
             gte_lddp(shard->fade);                                                                                     \
             gte_dpcs();                                                                                                \
             gte_strgb(&prim->r0);                                                                                      \
-            setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);                                                                \
+            setcode(prim, PRIM_POLY_FT3 | PRIM_TRANS);                                                                 \
         }                                                                                                              \
         prim++;                                                                                                        \
     }
@@ -170,13 +170,13 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer,
             rgb = face.ft4->grey;
             rgb = MODEL_GREY(0, rgb);
             if (shard->fade < SHARD_FADE_START) {
-                PRIM_WORD(quad->r0) = rgb | (MODEL_FT4_CODE << 24);
+                PRIM_WORD(quad->r0) = rgb | (PRIM_POLY_FT4 << 24);
             } else {
                 gte_ldrgb(&rgb);
                 gte_lddp(shard->fade);
                 gte_dpcs();
                 gte_strgb(&quad->r0);
-                setcode(quad, MODEL_FT4_CODE | PRIM_TRANS);
+                setcode(quad, PRIM_POLY_FT4 | PRIM_TRANS);
             }
             quad++;
         }

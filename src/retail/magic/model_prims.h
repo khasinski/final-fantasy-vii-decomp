@@ -56,10 +56,6 @@ typedef union {
     POLY_G4* g4;
 } ModelPrimPtr;
 
-#define MODEL_FT3_CODE 0x24
-#define MODEL_FT4_CODE 0x2C
-#define MODEL_G3_CODE 0x30
-#define MODEL_G4_CODE 0x38
 #define MODEL_TPAGE_MASK 0x19F
 
 // The casts are the format of the data: the pool follows its size, and the offsets in the faces count bytes.

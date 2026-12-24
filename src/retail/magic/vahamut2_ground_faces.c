@@ -60,7 +60,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
             prim.ft3->tpage = tpage;
             grey = face.ft3->grey;
             grey = grey | (grey << 8) | (grey << 16);
-            PRIM_WORD(prim.ft3->r0) = grey | (MODEL_FT3_CODE << 24);
+            PRIM_WORD(prim.ft3->r0) = grey | (PRIM_POLY_FT3 << 24);
             PRIM_WORD(prim.ft3->u0) = face.ft3->uv0;
             PRIM_HALF(prim.ft3->u1) = face.ft3->uv1;
             PRIM_HALF(prim.ft3->u2) = face.ft3->uv2;
@@ -101,7 +101,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
             prim.ft4->tpage = tpage;
             grey = face.ft4->grey;
             grey = grey | (grey << 8) | (grey << 16);
-            PRIM_WORD(prim.ft4->r0) = grey | (MODEL_FT4_CODE << 24);
+            PRIM_WORD(prim.ft4->r0) = grey | (PRIM_POLY_FT4 << 24);
             PRIM_WORD(prim.ft4->u0) = face.ft4->uv0;
             PRIM_HALF(prim.ft4->u1) = face.ft4->uv1;
             PRIM_HALF(prim.ft4->u2) = face.ft4->uv2;

@@ -42,9 +42,9 @@ void* MagicAddG3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaG3List* list, s32
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
             setlen(prim, 6);
             if (depthCue != 0) {
-                setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
+                setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
             } else {
-                setcode(prim, MODEL_G3_CODE);
+                setcode(prim, PRIM_POLY_G3);
             }
             addPrim(&ctx->ot[ctx->otz >> shift], prim);
             prim++;

@@ -124,7 +124,7 @@ void MagicUpdateAttack(void) {
         event->target = effect->u.attack.target;
         event->u.hit = effect->u.attack.hit;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHit)];
-        BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &child->pos);
+        BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[HEAD_BONE], &child->pos);
         child->u.attack.target = effect->u.attack.hit;
         child->u.attack.hit = g_BattleTargetEffects[effect->u.attack.hit].damage;
         effect->u.attack.hit++;
@@ -134,7 +134,7 @@ void MagicUpdateAttack(void) {
         effect->u.attack.footDust++;
     }
     if (effect->frame == g_MagicSoundFrames[effect->u.attack.sound]) {
-        BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &effect->pos);
+        BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[HEAD_BONE], &effect->pos);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos),
                           g_MagicSounds[effect->u.attack.sound]);
         effect->u.attack.sound++;

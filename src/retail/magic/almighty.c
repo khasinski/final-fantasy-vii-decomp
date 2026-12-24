@@ -2,14 +2,15 @@
 #include "rising_sparkle.h"
 
 #define SPARKLE_FRAMES 17
+#define STEP_WORK ((VectorWork*)0x1F800000)
 
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;
 
 // It turns upwards as it slows down.
 void MagicDrawSparkle(void) {
-    SVECTOR* step = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
+    SVECTOR* step = &STEP_WORK->vector;
+    MATRIX* matrix = &STEP_WORK->matrix;
     MagicSparkleEffect* effect = CURRENT_EFFECT;
 
     g_MagicSparkle.u = g_MagicSparkleColumns[effect->frame];

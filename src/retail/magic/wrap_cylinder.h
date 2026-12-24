@@ -31,7 +31,7 @@ typedef struct {
     u_long* ot;
     s32 shift;
     void* prim;
-    s32 header; // upper half of the word before the faces
+    s32 tpage; // the texture page of the model, in the upper half
     u8 pad14[0x9C - 0x14];
     VECTOR forward;
     VECTOR direction;
@@ -41,7 +41,6 @@ typedef struct {
 #define ENTRY_WORD(entry) (*(s32*)&(entry))
 #define WRAP_FACES 24
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void* MagicWrapFaces(WrapWork* work, u8* vertices, WrapFaceList* list);
 void* MagicWrapPillar(WrapWork* work);
 

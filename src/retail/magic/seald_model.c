@@ -76,9 +76,9 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
 
     if (frame < FADE_FRAMES) {
         rgb = frame * 0x0F0F0F;
-        rgb |= (MODEL_FT3_CODE | PRIM_TRANS) << 24;
+        rgb |= (PRIM_POLY_FT3 | PRIM_TRANS) << 24;
     } else {
-        rgb = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x80);
+        rgb = MODEL_GREY(PRIM_POLY_FT3 | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT3*)(list + 2);
     prim = work->prim;

@@ -73,7 +73,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
                 gte_lddp(depthCue);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, MODEL_FT3_CODE);
+                setcode(prim, PRIM_POLY_FT3);
                 addPrim(&ctx->ot[ctx->otz >> shift], prim);
                 prim++;
             }
@@ -122,7 +122,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
                 gte_lddp(depthCue);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, MODEL_FT4_CODE);
+                setcode(prim, PRIM_POLY_FT4);
                 addPrim(&ctx->ot[ctx->otz >> shift], prim);
                 prim++;
             }

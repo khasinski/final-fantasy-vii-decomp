@@ -36,7 +36,7 @@ static ModelFaceFT4* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 de
             gte_lddp(depth);
             gte_dpcs();
             gte_strgb(&prim->r0);
-            setcode(prim, MODEL_FT3_CODE | 2);
+            setcode(prim, PRIM_POLY_FT3 | 2);
             CUE_ADD(prim);
             prim++;
         }
@@ -78,7 +78,7 @@ static ModelFaceG3* AddFacesFT4(ModelCueWork* work, u8* pool, u16* list, s32 dep
             gte_lddp(depth);
             gte_dpcs();
             gte_strgb(&prim->r0);
-            setcode(prim, MODEL_FT4_CODE | 2);
+            setcode(prim, PRIM_POLY_FT4 | 2);
             CUE_ADD(prim);
             prim++;
         }
@@ -114,7 +114,7 @@ static ModelFaceG4* AddFacesG3(ModelCueWork* work, u8* pool, s32* list, s32 dept
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
             setlen(prim, 6);
-            setcode(prim, MODEL_G3_CODE | 2);
+            setcode(prim, PRIM_POLY_G3 | 2);
             CUE_ADD(prim);
             prim++;
         }
@@ -159,7 +159,7 @@ static void* AddFacesG4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
             gte_dpcs();
             gte_strgb(&prim->r3);
             setlen(prim, 8);
-            setcode(prim, MODEL_G4_CODE | 2);
+            setcode(prim, PRIM_POLY_G4 | 2);
             CUE_ADD(prim);
             prim++;
         }

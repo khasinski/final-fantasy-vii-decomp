@@ -30,7 +30,7 @@ typedef struct {
     u_long* ot;
     s32 shift;
     POLY_G4* prim;
-    s32 header; // the texture page of the model, in the upper half. Only written.
+    s32 tpage; // the texture page of the model, in the upper half. Only written.
     s32 area;
     s32 pad18;
     s32 otz;

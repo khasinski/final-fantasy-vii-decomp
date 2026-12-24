@@ -233,7 +233,7 @@ void MagicBeginDeath(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateReaper)];
     if (count == 1) {
         BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
+        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[HEAD_BONE], &head);
         effect->pos.vy = head.vy - 0x1C0;
         radius = g_BattleModels[target].collisionRadius + 0xE0;
         if (radius > 0x3B6) {

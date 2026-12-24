@@ -89,19 +89,19 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
                 prim.ft4->tpage = tpage;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
-                    grey = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    grey = MODEL_GREY(PRIM_POLY_FT4, grey);
                     if (desc->color != 0) {
                         gte_ldrgb(&grey);
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&prim.ft4->r0);
-                        prim.ft4->code = MODEL_FT4_CODE;
+                        prim.ft4->code = PRIM_POLY_FT4;
                     } else {
                         PRIM_WORD(prim.ft4->r0) = grey;
                     }
                 } else {
                     grey = (u8)desc->color;
-                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     prim.ft4->code |= PRIM_TRANS;
@@ -297,19 +297,19 @@ static inline void* AddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 
                 prim.ft4->tpage = TUNNEL_TPAGE;
                 if (desc->base.flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
-                    grey = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    grey = MODEL_GREY(PRIM_POLY_FT4, grey);
                     if (desc->base.color != 0) {
                         gte_ldrgb(&grey);
                         gte_lddp(desc->base.color);
                         gte_dpcs();
                         gte_strgb(&prim.ft4->r0);
-                        prim.ft4->code = MODEL_FT4_CODE;
+                        prim.ft4->code = PRIM_POLY_FT4;
                     } else {
                         PRIM_WORD(prim.ft4->r0) = grey;
                     }
                 } else {
                     grey = (u8)desc->base.color;
-                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, grey);
                 }
                 if (desc->base.flags & MODEL_SEMI_TRANS) {
                     prim.ft4->code |= PRIM_TRANS;

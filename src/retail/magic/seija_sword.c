@@ -73,7 +73,7 @@ void MagicUpdateSword(void) {
         g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
         // Not a place: g_MagicPoint still holds the speed of the last spark.
         g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_MagicPoint);
-        g_AkaoCmd.params[1] = 0x155;
+        g_AkaoCmd.params[1] = SFX_SHURIKEN_CRIT;
         g_AkaoCmd.params[2] = 0x142;
         AkaoExec();
         g_BattlePrim = BattleAddScreenFlash(0x80, 0x80, 0x80);

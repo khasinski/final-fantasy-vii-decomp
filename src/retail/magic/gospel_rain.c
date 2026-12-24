@@ -11,7 +11,6 @@ extern SpriteAnim g_MagicSplashFrames;
 #define GROW_FRAMES 22
 #define RAIN_FRAMES 18
 #define STOP_FRAMES 20
-#define G2_CODE_TRANS ((PRIM_LINE_G2 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR next;

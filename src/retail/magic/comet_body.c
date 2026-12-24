@@ -2,14 +2,6 @@
 
 #include "comet.h"
 
-typedef struct {
-    MATRIX world;
-    MATRIX view;
-    MATRIX core;
-    SVECTOR offset; // of a spark from the comet
-    VECTOR pos;
-} CometWork;
-
 #define COMET_SPARKS 3 // a frame
 
 #define WORK ((CometWork*)0x1F800000)
@@ -45,9 +37,9 @@ void MagicDrawComet(void) {
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometTail, g_cDb->ot, 12, g_MagicPrimBuffer);
-    RotMatrixYXZ(&g_MagicCometRotation, &WORK->core);
-    CompMatrix(&WORK->view, &WORK->core, &WORK->core);
-    SetRotMatrix(&WORK->core);
+    RotMatrixYXZ(&g_MagicCometRotation, &WORK->rock);
+    CompMatrix(&WORK->view, &WORK->rock, &WORK->rock);
+    SetRotMatrix(&WORK->rock);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometCore, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCometShadowMatrix.t[0] = effect->pos.vx;
     g_MagicCometShadowMatrix.t[2] = effect->pos.vz;

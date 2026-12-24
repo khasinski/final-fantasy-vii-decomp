@@ -40,7 +40,7 @@ static void* AddFacesFT3(GroundWork* work, u8* pool, u16* list, s32 depth) {
                 gte_lddp(depth);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, MODEL_FT3_CODE);
+                setcode(prim, PRIM_POLY_FT3);
                 addPrim(&work->ot[work->otz >> shift], prim);
                 prim++;
             }
@@ -93,7 +93,7 @@ static void* AddFacesFT4(GroundWork* work, u8* pool, u16* list, s32 depth) {
                     gte_lddp(depth);
                     gte_dpcs();
                     gte_strgb(&prim->r0);
-                    setcode(prim, MODEL_FT4_CODE);
+                    setcode(prim, PRIM_POLY_FT4);
                     addPrim(&work->ot[work->otz >> shift], prim);
                     prim++;
                 }

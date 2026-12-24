@@ -6,7 +6,6 @@
 #define TEXTURE_CENTER 0x60 // also the radius of the picture
 #define TEXTURE_RING 6      // the width of a ring in the picture
 #define RING_WIDTH 288
-#define MESH_COLOR (PRIM_POLY_GT4 << 24 | 0x808080)
 #define EDGE_COLOR (PRIM_POLY_GT4 << 24 | 0x202020)
 #define SECTOR_ANGLE 0x80
 #define PORTAL_EDGE 4560
@@ -61,10 +60,10 @@ void MagicInitPortalMesh(void) {
                 quad->polys[k].v3 = ((outer * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].tpage = TPAGE(2, 2, 832, 0);
                 if (i < PORTAL_RINGS - 1) {
-                    PRIM_WORD(quad->polys[k].r0) = MESH_COLOR;
-                    PRIM_WORD(quad->polys[k].r1) = MESH_COLOR;
-                    PRIM_WORD(quad->polys[k].r2) = MESH_COLOR;
-                    PRIM_WORD(quad->polys[k].r3) = MESH_COLOR;
+                    PRIM_WORD(quad->polys[k].r0) = GT4_GREY;
+                    PRIM_WORD(quad->polys[k].r1) = GT4_GREY;
+                    PRIM_WORD(quad->polys[k].r2) = GT4_GREY;
+                    PRIM_WORD(quad->polys[k].r3) = GT4_GREY;
                 } else {
                     PRIM_WORD(quad->polys[k].r0) = EDGE_COLOR;
                     PRIM_WORD(quad->polys[k].r1) = EDGE_COLOR;
@@ -83,7 +82,7 @@ void MagicInitPortalMesh(void) {
             g_MagicPortalMesh->verts[i][j].vy = 0;
             g_MagicPortalMesh->verts[i][j].vz = (-radius * rcos(angle)) >> 12;
         }
-        g_MagicPortalMesh->colors[i] = MESH_COLOR;
+        g_MagicPortalMesh->colors[i] = GT4_GREY;
     }
 }
 

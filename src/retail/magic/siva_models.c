@@ -151,7 +151,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
             gte_lddp(desc->color);
             gte_dpcs();
             gte_strgb(&poly->r0);
-            poly->code = MODEL_FT3_CODE | PRIM_TRANS;
+            poly->code = PRIM_POLY_FT3 | PRIM_TRANS;
             PRIM_WORD(poly->u0) = face.triangle->uv0;
             PRIM_HALF(poly->u1) = face.triangle->uv1;
             PRIM_HALF(poly->u2) = face.triangle->uv2;

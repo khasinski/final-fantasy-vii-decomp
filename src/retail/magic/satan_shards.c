@@ -46,10 +46,10 @@ static void* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
             PRIM_WORD(prim->u0) = face->uv0;
             if (SHARD.rotation.pad <= SHARD_FADE_START) {
                 depth = 0;
-                code = MODEL_FT3_CODE;
+                code = PRIM_POLY_FT3;
             } else {
                 depth = (SHARD.rotation.pad - SHARD_FADE_START) << 9;
-                code = MODEL_FT3_CODE | PRIM_TRANS;
+                code = PRIM_POLY_FT3 | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
@@ -110,10 +110,10 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
             PRIM_WORD(prim->u0) = face->uv0;
             if (SHARD.rotation.pad <= SHARD_FADE_START) {
                 depth = 0;
-                code = MODEL_FT4_CODE;
+                code = PRIM_POLY_FT4;
             } else {
                 depth = (SHARD.rotation.pad - SHARD_FADE_START) << 9;
-                code = MODEL_FT4_CODE | PRIM_TRANS;
+                code = PRIM_POLY_FT4 | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {

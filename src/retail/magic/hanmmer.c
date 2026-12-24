@@ -101,7 +101,7 @@ void MagicSpawnHammer(s32 target, s32 caster) {
     s32 radius;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHammer)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[HEAD_BONE], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 288;
     if (radius > MAX_UNIT_RADIUS) {
         radius = MAX_UNIT_RADIUS;

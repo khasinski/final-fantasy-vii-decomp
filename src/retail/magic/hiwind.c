@@ -248,7 +248,7 @@ void MagicUpdateRaid(void) {
         child->pos.vz = g_MagicTargetPos.vz;
         BattleEffectRegister(MagicDrawFlash);
         BattleEffectRegister(MagicSpawnFlames);
-        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x7C);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, SFX_EXPLOSION);
     }
     if (effect->frame == LAST_CHARGE) {
         HIT_TARGETS();

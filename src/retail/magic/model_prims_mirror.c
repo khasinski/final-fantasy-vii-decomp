@@ -63,18 +63,18 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                 ft3->v2 = 0xFE - ft3->v2;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft3->grey;
-                    grey = MODEL_GREY(MODEL_FT3_CODE, grey);
+                    grey = MODEL_GREY(PRIM_POLY_FT3, grey);
                     if (desc->color) {
                         gte_ldrgb(&grey);
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&ft3->r0);
-                        ft3->code = MODEL_FT3_CODE;
+                        ft3->code = PRIM_POLY_FT3;
                     } else {
                         PRIM_WORD(ft3->r0) = grey;
                     }
                 } else {
-                    PRIM_WORD(ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
+                    PRIM_WORD(ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     ft3->code |= 2;
@@ -125,19 +125,19 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                 ft4->v3 = 0xFE - ft4->v3;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
-                    grey = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    grey = MODEL_GREY(PRIM_POLY_FT4, grey);
                     if (desc->color) {
                         gte_ldrgb(&grey);
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&ft4->r0);
-                        ft4->code = MODEL_FT4_CODE;
+                        ft4->code = PRIM_POLY_FT4;
                     } else {
                         PRIM_WORD(ft4->r0) = grey;
                     }
                 } else {
                     grey = (u8)desc->color;
-                    PRIM_WORD(ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    PRIM_WORD(ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     ft4->code |= 2;
