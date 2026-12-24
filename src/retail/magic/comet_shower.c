@@ -15,7 +15,7 @@
 void MagicUpdateComet(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
-    VECTOR back;
+    VECTOR direction;
     s32 i;
 
     if (g_BattlePaused) {
@@ -28,13 +28,13 @@ void MagicUpdateComet(void) {
         child->pos.vy = -6000;
         child->pos.vz = g_BattleModels[g_MagicCaster].rootTrans.vz +
                         ((rcos(g_BattleModels[g_MagicCaster].rootRot.vy) * 3000) >> 12);
-        back.vx = child->velocity.vx = (effect->pos.vx - child->pos.vx) / COMET_FRAMES;
-        back.vy = child->velocity.vy = (effect->pos.vy - child->pos.vy) / COMET_FRAMES;
-        back.vz = child->velocity.vz = (effect->pos.vz - child->pos.vz) / COMET_FRAMES;
-        VectorNormal(&back, &back);
-        child->pos.vx -= (back.vx * 500) >> 12;
-        child->pos.vy -= (back.vy * 500) >> 12;
-        child->pos.vz -= (back.vz * 500) >> 12;
+        direction.vx = child->velocity.vx = (effect->pos.vx - child->pos.vx) / COMET_FRAMES;
+        direction.vy = child->velocity.vy = (effect->pos.vy - child->pos.vy) / COMET_FRAMES;
+        direction.vz = child->velocity.vz = (effect->pos.vz - child->pos.vz) / COMET_FRAMES;
+        VectorNormal(&direction, &direction);
+        child->pos.vx -= (direction.vx * 500) >> 12;
+        child->pos.vy -= (direction.vy * 500) >> 12;
+        child->pos.vz -= (direction.vz * 500) >> 12;
     }
     if (effect->frame == COMET_FRAMES - 1) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrater)];

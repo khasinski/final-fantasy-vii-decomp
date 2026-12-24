@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 #define LAYERS 16
 #define SEGMENTS 16
@@ -57,7 +59,7 @@ void MagicDrawRock(void) {
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 14) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
@@ -87,7 +89,7 @@ void MagicInitTornado(void) {
     u8 bottom;
     s32 column;
     s32 height;
-    u16 clut = 0x3FF0;
+    u16 clut = getClut(768, 255);
     POLY_FT4* prim;
 
     for (layer = 0; layer < LAYERS - 1; layer++) {
@@ -107,14 +109,14 @@ void MagicInitTornado(void) {
             }
             for (page = 0; page < 2; page++) {
                 prim = &g_MagicTornadoPrims[layer][segment][page];
-                prim->tag = 9 << 24;
-                *(u32*)&prim->r0 = 0x2E808080;
+                prim->tag = PRIM_LENGTH(9);
+                *(u32*)&prim->r0 = FT4_GREY_TRANS;
                 prim->u0 = prim->u2 = left;
                 prim->u1 = prim->u3 = right;
                 prim->v0 = prim->v1 = top;
                 prim->v2 = prim->v3 = bottom;
                 prim->clut = clut;
-                prim->tpage = 0xAC;
+                prim->tpage = TPAGE(1, 1, 768, 0);
             }
         }
     }
@@ -127,7 +129,7 @@ void MagicInitTornado(void) {
 }
 
 void MagicDrawTornado(s32 angle, s32 level) {
-    s32 color = level | (level << 8) | (level << 16) | 0x2E000000;
+    s32 color = level | (level << 8) | (level << 16) | FT4_CODE_TRANS;
     s32 ring = 0;
     s32 radius;
     s32 layer;

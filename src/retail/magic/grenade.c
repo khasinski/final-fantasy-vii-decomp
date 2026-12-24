@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "grenade.h"
+#include "effect_prims.h"
 
 typedef struct {
     MATRIX matrix;
@@ -28,10 +29,6 @@ typedef struct {
 #define BANG_FRAME 40
 #define FIRE_FRAME 43
 #define HIT_FRAME 65
-
-// Primitive codes of a splinter, solid and half transparent
-#define FT4_CODE 0x2C
-#define FT4_SEMI_CODE 0x2E
 
 extern ModelRenderDesc g_MagicFire;
 extern ModelRenderDesc g_MagicFireShade;
@@ -121,9 +118,9 @@ void MagicDrawSplinter(void) {
 
     frame = effect->frame;
     if (frame < SPLINTER_FRAMES) {
-        *(s32*)&g_MagicSplinter.color = FT4_CODE << 24 | 0x808080;
+        *(s32*)&g_MagicSplinter.color = FT4_GREY;
     } else if ((frame -= SPLINTER_FRAMES) < SPLINTER_FADE_FRAMES) {
-        g_MagicSplinter.color.cd = FT4_SEMI_CODE;
+        g_MagicSplinter.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         g_MagicSplinter.color.r = g_MagicSplinter.color.g = g_MagicSplinter.color.b =
             -(frame << 7) / SPLINTER_FADE_FRAMES - 0x80;
     } else {
@@ -291,7 +288,7 @@ void MagicUpdateAttack(void) {
         child->pos = effect->pos;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
                 g_BattleActorStates[i].animSpeed = ANIM_SPEED_STOPPED;

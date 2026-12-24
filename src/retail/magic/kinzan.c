@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
 
 #define COIN_FRAMES 30
 #define COINS_PER_FRAME 3
@@ -65,7 +66,7 @@ void MagicDrawCoin(void) {
     SetTransMatrix(&matrix);
     g_MagicCoin.frameIndex = effect->picture;
     g_MagicCoin.color.r = g_MagicCoin.color.g = g_MagicCoin.color.b = level << 4;
-    g_MagicCoin.color.cd = level == 8 ? 0x2C : 0x2E; // POLY_FT4, semi-transparent while it fades
+    g_MagicCoin.color.cd = level == 8 ? PRIM_POLY_FT4 : PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoin, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;

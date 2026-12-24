@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wpsi.h"
 
-// Not used.
+// A line between two points of the scene. Not used.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* prim;
     long depthCue;

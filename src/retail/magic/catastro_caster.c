@@ -5,7 +5,7 @@
 
 void MagicAddSparkles(void);
 
-// The caster jumps out of the picture, hides there and falls back at the end.
+// The caster jumps out of the picture, waits there and falls back at the end.
 void MagicMoveCaster(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame;

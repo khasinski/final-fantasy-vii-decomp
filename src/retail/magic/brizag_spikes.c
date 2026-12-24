@@ -5,7 +5,7 @@
 void MagicDrawFallingIce(void);
 void MagicDrawBurstingIce(void);
 
-// Six rounds of six spikes. Those of the last three stay until the ice breaks.
+// Six rounds of six spikes. Those of the last three stay until the flash.
 void MagicSpawnSpikes(void) {
     MagicIceEffect* effect;
     MagicIceEffect* child;

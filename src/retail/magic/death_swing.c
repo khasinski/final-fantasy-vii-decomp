@@ -17,7 +17,7 @@
 
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
-enum { TRAIL_COLOR, TRAIL_FADED, TRAIL_LAST_FADED };
+enum { TRAIL_DARK, TRAIL_COLOR, TRAIL_LAST_COLOR };
 
 // Works out the trail between two blades, in the scratchpad.
 typedef struct {
@@ -34,7 +34,7 @@ typedef struct {
     s32 lastPoints[10];
     s32 lastDepths[10];
     s32 lastDepth;
-    s32 colors[3]; // full, now and before
+    s32 colors[3]; // of the oldest blade, of this one and of the one before
     s32 gripRadius;
     s32 tipRadius;
     s32 gripStep;
@@ -121,8 +121,8 @@ void MagicUpdateDeathTrail(s32 swinging) {
     SetFarColor(0x68, 0x28, 0x28);
     count = g_MagicDeathBladeRead;
     total = g_MagicDeathBladeCount;
-    trail->colors[TRAIL_FADED] = 16;
     trail->colors[TRAIL_COLOR] = 16;
+    trail->colors[TRAIL_DARK] = 16;
     MagicProjectDeathBlade(trail, &g_MagicDeathBlades[count].grip, &g_MagicDeathBlades[count].tip);
     for (step = 1, write = count;; step++, write++) {
         if (write >= DEATH_SLASHES) {
@@ -138,7 +138,7 @@ void MagicUpdateDeathTrail(s32 swinging) {
         trail->lastPoints[0] = trail->points[0];
         trail->lastPoints[1] = trail->points[1];
         trail->lastDepth = trail->depth;
-        trail->colors[TRAIL_LAST_FADED] = trail->colors[TRAIL_FADED];
+        trail->colors[TRAIL_LAST_COLOR] = trail->colors[TRAIL_COLOR];
         MagicProjectDeathBlade(trail, &g_MagicDeathBlades[read].grip, &g_MagicDeathBlades[read].tip);
         MagicDrawDeathTrail(trail, step, total);
     }
@@ -186,8 +186,8 @@ void MagicUpdateDeathFan(s32 swinging) {
     } else {
         DROP_BLADE();
     }
-    trail->colors[TRAIL_FADED] = 16;
     trail->colors[TRAIL_COLOR] = 16;
+    trail->colors[TRAIL_DARK] = 16;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     MagicProjectDeathPoints(trail, &g_MagicDeathBlades[g_MagicDeathBladeRead].grip,
@@ -274,14 +274,14 @@ void MagicUpdateDeathFan(s32 swinging) {
         g_MagicDeathBlades[write].grip.vz += FIXED_MUL(trail->direction.vz, FAN_INNER_SPEED);
         g_MagicDeathBlades[write].tip.vx += FIXED_MUL(trail->direction.vx, FAN_OUTER_SPEED);
         g_MagicDeathBlades[write].tip.vz += FIXED_MUL(trail->direction.vz, FAN_OUTER_SPEED);
-        trail->colors[TRAIL_LAST_FADED] = trail->colors[TRAIL_FADED];
+        trail->colors[TRAIL_LAST_COLOR] = trail->colors[TRAIL_COLOR];
         j = 0x1000 / total * step;
         SetFarColor(0x78, 0x1A, 0x1A);
-        DpqColor((CVECTOR*)&trail->colors[TRAIL_COLOR], j, (CVECTOR*)&trail->colors[TRAIL_FADED]);
+        DpqColor((CVECTOR*)&trail->colors[TRAIL_DARK], j, (CVECTOR*)&trail->colors[TRAIL_COLOR]);
         SetRotMatrix(&g_BattleWorldView.m);
         SetTransMatrix(&g_BattleWorldView.m);
         arcs = 0x1000 / steps;
-        color = trail->colors[TRAIL_LAST_FADED];
+        color = trail->colors[TRAIL_LAST_COLOR];
         for (i = 1; i < steps; i++) {
             for (j = 0; j < DEATH_POINTS; j++) {
                 trail->lastPoints[j] = trail->points[j];
@@ -290,9 +290,9 @@ void MagicUpdateDeathFan(s32 swinging) {
             MagicProjectDeathPoints(trail, &g_MagicDeathArcs[i].grip, &g_MagicDeathArcs[i].tip);
             j = arcs * i;
             count = color;
-            SetFarColor(((CVECTOR*)&trail->colors[TRAIL_FADED])->r, ((CVECTOR*)&trail->colors[TRAIL_FADED])->g,
-                        ((CVECTOR*)&trail->colors[TRAIL_FADED])->b);
-            DpqColor((CVECTOR*)&trail->colors[TRAIL_LAST_FADED], j, (CVECTOR*)&color);
+            SetFarColor(((CVECTOR*)&trail->colors[TRAIL_COLOR])->r, ((CVECTOR*)&trail->colors[TRAIL_COLOR])->g,
+                        ((CVECTOR*)&trail->colors[TRAIL_COLOR])->b);
+            DpqColor((CVECTOR*)&trail->colors[TRAIL_LAST_COLOR], j, (CVECTOR*)&color);
             MagicAddDeathRibbon(trail, color, count);
         }
     }

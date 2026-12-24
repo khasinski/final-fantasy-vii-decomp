@@ -122,7 +122,7 @@ void MagicAddShafts(void) {
 extern ModelRenderDesc g_MagicFlare;
 extern MATRIX g_MagicFlareMatrix;
 
-// Flies the way of its angles and fades there.
+// Flies as far as its angles say and fades there.
 void MagicDrawFlare(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;

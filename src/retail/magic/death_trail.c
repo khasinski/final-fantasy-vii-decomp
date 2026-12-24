@@ -17,7 +17,7 @@
 
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
-enum { TRAIL_COLOR, TRAIL_FADED, TRAIL_LAST_FADED };
+enum { TRAIL_DARK, TRAIL_COLOR, TRAIL_LAST_COLOR };
 
 // Works out the trail between two blades, in the scratchpad.
 typedef struct {
@@ -34,7 +34,7 @@ typedef struct {
     s32 lastPoints[10];
     s32 lastDepths[10];
     s32 lastDepth;
-    s32 colors[3]; // full, now and before
+    s32 colors[3]; // of the oldest blade, of this one and of the one before
     s32 gripRadius;
     s32 tipRadius;
     s32 gripStep;
@@ -167,17 +167,17 @@ void MagicAddDeathQuad(MagicDeathTrail* trail, s32 color, s32 lastColor) {
     g_MagicPrimBuffer = prim;
 }
 
-// The same quad for a blade of the swing: the step sets how far its color has faded.
+// The same quad for a blade of the swing: the step sets how far its color is on the way from dark to red.
 void MagicDrawDeathTrail(MagicDeathTrail* trail, s32 step, s32 count) {
     POLY_G4* prim;
     s32 depth;
     s32 color;
     s32 lastColor;
 
-    DpqColor((CVECTOR*)&trail->colors[TRAIL_COLOR], 0x1000 / count * step, (CVECTOR*)&trail->colors[TRAIL_FADED]);
+    DpqColor((CVECTOR*)&trail->colors[TRAIL_DARK], 0x1000 / count * step, (CVECTOR*)&trail->colors[TRAIL_COLOR]);
     prim = g_MagicPrimBuffer;
-    color = trail->colors[TRAIL_FADED];
-    lastColor = trail->colors[TRAIL_LAST_FADED];
+    color = trail->colors[TRAIL_COLOR];
+    lastColor = trail->colors[TRAIL_LAST_COLOR];
     depth = (trail->lastDepth + trail->depth) >> 3;
     *(s32*)&prim->x0 = trail->points[0];
     *(s32*)&prim->x1 = trail->points[1];

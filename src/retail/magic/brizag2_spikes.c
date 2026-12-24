@@ -7,7 +7,7 @@ extern MagicSpikeEffect g_BattleEffectSlots[];
 void MagicDrawSpike(void);
 void MagicDrawFadingSpike(void);
 
-// Six rounds of six spikes. Those of the last three stay until the ice breaks.
+// Six rounds of six spikes. Those of the last three stay until the flash.
 void MagicSpawnSpikes(void) {
     MagicSpikeEffect* effect;
     MagicSpikeEffect* child;

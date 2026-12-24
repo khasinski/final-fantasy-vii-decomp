@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 #include "model_prims.h"
+#include "effect_prims.h"
 
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
@@ -207,7 +208,7 @@ void MagicDrawShatter(void) {
     frame = effect->frame;
     if (frame < 30) {
         MagicShakeShards(&g_MagicShatterWork->mat, frame);
-        *(u32*)&g_MagicShardTiles[g_MagicShardPage].r0 = 0x62808080;
+        *(u32*)&g_MagicShardTiles[g_MagicShardPage].r0 = (PRIM_TILE | PRIM_TRANS) << 24 | 0x808080;
     } else if ((frame -= 30) < 45) {
         if (frame == 0) {
             for (i = 0; i < SHARD_COUNT; i++) {

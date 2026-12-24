@@ -6,16 +6,16 @@
 // Streams of fire, red, blue or both, from the hands or from two muzzles of the caster.
 // flame_start.c aims them.
 
-// One flame of the stream. It sways aside, falls and dies.
+// One flame of the stream. It flies ahead slower and slower, sinks a little, then rises and dies.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR reach;
+    SVECTOR reach; // how far it flies
     s16 height;
     s16 speed;
-    s16 gravity;
-    s16 turn;
+    s16 lift; // negative, upwards
+    s16 turn; // of the flight, in twenty frames: at a quarter of a circle it is at its farthest
     s16 clut;
     s16 lifetime;
 } MagicFlame;
@@ -37,6 +37,7 @@ typedef struct {
     MATRIX matrix;
 } MagicStreamWork;
 
+// The same for a stream from two muzzles.
 typedef struct {
     SVECTOR direction; // or the angles
     SVECTOR pos;

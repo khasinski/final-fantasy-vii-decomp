@@ -3,7 +3,6 @@
 #include "garyu.h"
 
 #define BURST_COUNT 48
-#define FLASH_FRAMES 4
 #define LIFT_FRAMES 35
 #define DROP_FRAMES 10
 #define MAX_BURST_SIZE 1266
@@ -170,11 +169,11 @@ void MagicLiftTarget(void) {
         }
         return;
     }
-    if (g_MagicTornadoFlags & TORNADO_ALTERNATE) {
+    if (g_MagicTornadoFlags & TORNADO_CANCELLED) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    if (g_MagicTornadoFlags & TORNADO_IMPACT) {
+    if (g_MagicTornadoFlags & TORNADO_WAITING) {
         return;
     }
     if (g_MagicLiftGroups[slot].delay > 0) {
@@ -328,7 +327,7 @@ void MagicDrawCharge(void) {
     ScaleMatrix(&matrix, &scale);
     tip.vx = 0;
     tip.vy = 0;
-    tip.vz = -555;
+    tip.vz = -WEAPON_LENGTH;
     MagicGetBonePoint(WEAPON_MATRIX(g_MagicCaster), &tip, &effect->pos);
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 3), &matrix);
     SetRotMatrix(&matrix);

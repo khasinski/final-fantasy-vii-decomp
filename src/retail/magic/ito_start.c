@@ -55,7 +55,7 @@ void MagicUpdateSpit(void) {
     MagicThreadEffect* child;
     SVECTOR rotation; // unused: left over, MagicUpdatePath in seed.c turns its matrix by it
     SVECTOR offset;
-    SVECTOR mouth;
+    SVECTOR head;
     MATRIX matrix;
     s16 height;
     s16 i;
@@ -74,8 +74,8 @@ void MagicUpdateSpit(void) {
         child->pos.vx = effect->pos.vx += offset.vx;
         child->pos.vy = effect->pos.vy += offset.vy;
         child->pos.vz = effect->pos.vz += offset.vz;
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[10], &mouth);
-        height = mouth.vy - 200;
+        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[10], &head);
+        height = head.vy - 200;
         for (i = 0; i < THREAD_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThread)];
             child->pos.vx = effect->pos.vx;
@@ -131,7 +131,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture2, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnSpit);
-    BattlePlaySoundAtActor(0x6A, caster, 0x40);
+    BattlePlaySoundAtActor(0x6A, caster, AKAO_PAN_CENTER);
     for (i = 0; i < LINE_COUNT; i++) {
         g_MagicLines[i].used = 0;
     }

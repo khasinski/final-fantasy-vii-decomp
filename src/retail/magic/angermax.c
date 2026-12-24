@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "angermax.h"
+#include "effect_data.h"
 #include "effect_prims.h"
 
 #define SPARK_FRAMES 5
@@ -164,8 +165,8 @@ void MagicDrawGroundLight(void) {
         } else {
             *(u32*)&prim->r0 = FT4_CODE_TRANS | 0x202020;
         }
-        prim->clut = 0x78C7;
-        prim->tpage = 0x3A;
+        prim->clut = getClut(112, 483);
+        prim->tpage = TPAGE(0, 1, 640, 256);
         *(s16*)&prim->u0 = 0xC000; // (0, 192)
         *(s16*)&prim->u1 = 0xC03F;
         *(s16*)&prim->u2 = 0xFF00;

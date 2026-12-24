@@ -79,7 +79,7 @@ void MagicDrawEmblem(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->uvOffset = 0;
         SCRATCH_MODEL->color = level = 0x80;
-        SCRATCH_MODEL->tpage = 0x20;
+        SCRATCH_MODEL->tpage = BLEND_ADD;
         SCRATCH_MODEL->clut = 0;
         if (effect->frame < FADE_FRAMES) {
             SCRATCH_MODEL->color = level - (FADE_FRAMES - effect->frame) * 16;
@@ -201,7 +201,7 @@ void MagicDrawCorner(void) {
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = level = 0x80;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     if (effect->frame < FADE_FRAMES) {
         desc->color = level - (FADE_FRAMES - effect->frame) * 16;

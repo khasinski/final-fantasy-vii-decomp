@@ -18,7 +18,7 @@ extern SVECTOR g_MagicDirection;
 
 void MagicDrawBattleImpact(void);
 
-// A trail in the direction the caster's hand moves.
+// A trail at the caster's hand, in the direction his body moves.
 void MagicDrawTrail(void) {
     MATRIX world;
     MATRIX view;
