@@ -7,7 +7,9 @@ extern s16 g_MagicRingWidths[5];
 void MagicUpdateFang(void) {
     MagicFangEffect* effect = CURRENT_EFFECT;
     MagicFangEffect* child;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
     s32 angle;
     s16 i;
 

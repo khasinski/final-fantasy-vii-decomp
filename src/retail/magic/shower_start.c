@@ -6,9 +6,9 @@ void MagicDrawSequence(void);
 void MagicUpdateShower(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
     SVECTOR distance;
-    SVECTOR unused2[4]; // the original reserves this space
+    MATRIX matrix;
     s16 angle;
 
     if (g_BattlePaused) {

@@ -10,7 +10,7 @@ void MagicUpdatePath(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR offset; // unused: left over, MagicUpdatePath in seed.c turns the place of its seeds in it
     SVECTOR direction;
     MATRIX matrix;
     long flag;

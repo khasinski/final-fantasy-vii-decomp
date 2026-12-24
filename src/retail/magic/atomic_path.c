@@ -24,7 +24,8 @@ void MagicUpdatePath(void) {
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR unused[5]; // the original reserves this space
+    SVECTOR velocity; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns the velocity with them
+    MATRIX matrix;
     s32 flag;
     s16 i;
 

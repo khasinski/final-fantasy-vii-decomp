@@ -45,8 +45,8 @@ extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
 
 // The board lies on the slope of the ground, and level in the air.
-static inline void SnowUpdateTargetTilt(void) {
-    if (g_SnowRider.airborneTicks > 8) {
+static inline void SnowUpdateTargetTilt(s32 airborneTicks) {
+    if (airborneTicks > 8) {
         g_SnowRider.targetTilt.vz = 0;
         g_SnowRider.targetTilt.vx = 0;
     } else {

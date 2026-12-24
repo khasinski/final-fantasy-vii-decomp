@@ -66,7 +66,7 @@ void SnowMainRun(void) {
                               g_SnowCourse->points[g_SnowSegment].y)
                              << 12;
         SnowUpdateJump(&g_SnowRider);
-        SnowUpdateTargetTilt();
+        SnowUpdateTargetTilt(g_SnowRider.airborneTicks);
     }
     SNOW_PLACE_RIDER(g_SnowRunView);
     SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);

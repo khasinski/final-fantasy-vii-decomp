@@ -36,6 +36,6 @@ s32 MagicEaseCamera(s32 progress, s32 strength) {
     }
 
     count = (strength & 255) + 1;
-    i = linear; // the original keeps it in the register of the counter
-    return (progress * count + i * (256 - count)) >> 8;
+    progress = (progress * count + linear * (256 - count)) >> 8;
+    return progress;
 }

@@ -13,7 +13,7 @@ void MagicDrawFireball(void) {
     MATRIX direction;
     MATRIX world;
     MATRIX view;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR forward; // unused: left over, MagicDrawSpike in quake_crack.c gets `direction` from it
     VECTOR scale = g_MagicFireballScale;
     MagicFireballEffect* effect = CURRENT_EFFECT;
     MagicFireballEffect* child;

@@ -153,7 +153,7 @@ void MagicUpdatePath(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
     MagicCharmEffect* child;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR speed; // unused: left over, MagicUpdatePath in mizu.c turns the speed of its drops in it
     SVECTOR offset;
     MATRIX matrix;
     s16 i;

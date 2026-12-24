@@ -10,8 +10,10 @@ void MagicDrawDebris(void);
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
 
 void MagicUpdatePath(void) {
-    MATRIX unused; // the original reserves this space
-    SVECTOR unusedAngles[3]; // the original reserves this space
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR speed;
+    SVECTOR path;
+    MATRIX matrix;
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* child;
     s16 heading;

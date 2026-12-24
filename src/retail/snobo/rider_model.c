@@ -277,8 +277,8 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
 
 // Draws the rider: bends the skeleton into the current pose and queues the parts of the body.
 void SnowDrawRiderModel(MATRIX* rider, MATRIX* camera) {
-    // Not used: only the size of the stack frame shows these 48 bytes. The types are a guess, and the
-    // room can also belong to one of the inline functions above.
+    // Not used: the original reserves 48 bytes here. The types are a guess, and the room can also belong to one of the
+    // inline functions above; other widths of their numbers do not give it.
     MATRIX unusedMatrix;
     VECTOR unusedVector;
     SnowModelWork* work = (SnowModelWork*)SNOW_SCRATCH;

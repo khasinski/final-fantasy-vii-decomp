@@ -19,7 +19,9 @@ void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
-    SVECTOR unused[3]; // the original reserves this space
+    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its smoke
+    SVECTOR puff;
+    SVECTOR step;
     VECTOR scale;
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* dust;

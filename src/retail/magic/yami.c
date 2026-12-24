@@ -122,7 +122,7 @@ void MagicDrawMissile(void) {
 void MagicUpdatePath(void) {
     MagicDarkEffect* effect = CURRENT_EFFECT;
     MagicDarkEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR offset; // unused: left over, MagicUpdatePath in seed.c turns the place of its seeds in it
     SVECTOR velocity;
     SVECTOR rotation;
     MATRIX matrix;

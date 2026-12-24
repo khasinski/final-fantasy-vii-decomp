@@ -10,7 +10,10 @@ void MagicDrawDebris(void);
 void MagicUpdateAttack(void) {
     MagicMissileEffect* effect = CURRENT_EFFECT;
     MagicMissileEffect* child;
-    SVECTOR unused[7]; // the original reserves this space
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR speed;
+    SVECTOR path;
+    MATRIX matrix;
     s16 i;
 
     if (g_BattlePaused) {

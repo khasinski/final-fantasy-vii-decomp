@@ -16,6 +16,8 @@
 #endif
 
 #define FIRE_FADE 8 // frames
+#define FIRE_GLOW_X 0 // the glow is right above the sprites
+#define FIRE_GLOW_Y (-50)
 
 extern SpriteRenderDesc FIRE_SPRITE;
 extern MATRIX FIRE_MATRIX;
@@ -122,8 +124,8 @@ void FIRE_UPDATE(void) {
 #endif
     FIRE_MATRIX.m[0][0] = FIRE_MATRIX.m[1][1] = FIRE_MATRIX.m[2][2] = FIRE_GLOW_SCALE;
     SetRotMatrix(&FIRE_MATRIX);
-    view.t[0] += 0; // the original has this addition: only the height changes
-    view.t[1] -= 50;
+    view.t[0] += FIRE_GLOW_X;
+    view.t[1] += FIRE_GLOW_Y;
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_BattlePrim);

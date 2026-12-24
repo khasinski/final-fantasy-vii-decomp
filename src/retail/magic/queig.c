@@ -18,7 +18,7 @@ extern s16 g_MagicRingSizes[8];
 void MagicDrawFlash(void) {
     SVECTOR rotation;
     MATRIX matrix;
-    VECTOR unused; // the original reserves this space
+    VECTOR scale; // unused: left over, MagicDrawFlash in queir.c scales its flash by it
     SVECTOR corners[4];
     s32 p;
     s32 flag;
@@ -67,7 +67,7 @@ void MagicDrawFlash(void) {
 // A ring on the ground; it opens, turns and closes again.
 void MagicDrawRing(void) {
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;

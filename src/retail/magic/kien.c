@@ -63,7 +63,7 @@ void MagicUpdateBlade(void) {
     MagicBladeEffect* child;
     MATRIX matrix;
     SVECTOR offset;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR velocity; // unused: left over, MagicUpdateHit in tail_beam.c turns the speed of its sparks in it
     s32 flag;
     s16 i;
 

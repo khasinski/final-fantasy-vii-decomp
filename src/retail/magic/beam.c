@@ -169,8 +169,9 @@ void MagicDrawBeam(void) {
 // The light at the caster before and while the beam shines. It shrinks at first.
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
-    MATRIX unused[2]; // the original reserves this space
-    SVECTOR unusedToo; // the original reserves this space
+    MATRIX world; // unused, like the two below: left over, MagicDrawOrb in heat_orb.c has them for its model
+    MATRIX view;
+    SVECTOR rotation;
     ModelRenderDesc* desc = SCRATCH_MODEL;
     s32* model;
 
