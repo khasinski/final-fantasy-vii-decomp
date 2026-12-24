@@ -57,8 +57,19 @@
 #define SPU_COMMON_EXTREV (0x01 << 12)   // external digital input reverb on/off
 #define SPU_COMMON_EXTMIX (0x01 << 13)   // external digital input on/off
 
+#define SPU_VOICE_DIRECT 0     // constant volume
+#define SPU_VOICE_LINEARIncN 1 // linear increase
+#define SPU_VOICE_LINEARIncR 2 // linear increase, inverted phase
+#define SPU_VOICE_LINEARDecN 3 // linear decrease
+#define SPU_VOICE_LINEARDecR 4 // linear decrease, inverted phase
+#define SPU_VOICE_EXPIncN 5    // exponential increase
+#define SPU_VOICE_EXPIncR 6    // exponential increase, inverted phase
+#define SPU_VOICE_EXPDec 7     // exponential decrease
+
 #define SPU_OFF 0
 #define SPU_ON 1
+#define SPU_RESET 3
+#define SPU_ERROR (-1)
 
 #define SPU_TRANSFER_BY_DMA 0L
 #define SPU_TRANSFER_BY_IO 1L
