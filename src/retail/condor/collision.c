@@ -193,6 +193,7 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
             break;
         }
     } else {
+        // GCC merges this with the return above only when it stands in the else.
         return 0;
     }
     if (i != 0) {

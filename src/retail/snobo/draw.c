@@ -117,8 +117,8 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     work->point = &work->course->points[work->segment];
     SnowSetupSegMatrix(work);
     SnowTransformSegVerts(work);
-    // The original has a jump here too: in a loop of any form, even one that runs once, GCC gives the first test of the
-    // tiles left the registers of the later ones and merges the two.
+    // Most probably a goto in the original too. GCC weighs registers by loop depth, and the first test of tilesLeft has
+    // the registers of code outside of a loop. In an outer loop it gets those of the later test and merges with it.
 drawBranch:
     SnowDrawTile(work);
     SnowNoteDrawnTile(work);
