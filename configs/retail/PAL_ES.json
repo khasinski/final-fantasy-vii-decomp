@@ -60077,7 +60077,8 @@
           "g_KujataDomeModel": "0x801d8c20",
           "g_KujataWhirlModel": "0x801d990c",
           "g_MagicCrystalData": "0x801dbaf0",
-          "g_MagicSparkFrames": "0x801ddc54"
+          "g_MagicSparkFrames": "0x801ddc54",
+          "g_MagicTimData": "0x801b89e0"
         }
       }
     ],
