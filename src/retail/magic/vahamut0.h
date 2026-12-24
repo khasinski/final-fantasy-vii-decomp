@@ -5,7 +5,7 @@
 
 // The slot of every part of the effect. Some parts have a view of their own.
 typedef struct {
-    s16 state; // EFFECT_DONE ends the part
+    s16 startFrame; // EFFECT_DONE ends the part
     s16 frame;
     SVECTOR pos;
     SVECTOR rot;
@@ -14,8 +14,19 @@ typedef struct {
     s16 spin;
 } Vahamut0Effect;
 
+// The view of the clouds and of the sequence that starts them: the rotations of the two shells.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR rotA;
+    SVECTOR rotB;
+    s16 pad14[6];
+} Vahamut0Clouds;
+
+// How long the sky, the stars and the clouds of the scene in space are drawn
+#define SPACE_FRAMES 550
+
 #define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
-#define CLIP_FLAGS 0x60000
 
 // Scratchpad of the effects that place a model themselves.
 typedef struct {
@@ -44,7 +55,7 @@ typedef struct {
 
 // The bone of the summoned Bahamut that the beam comes out of.
 #define VAHAMUT0_MOUTH_BONE 6
-#define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[3].boneTransforms[VAHAMUT0_MOUTH_BONE].m)
+#define VAHAMUT0_MOUTH_MATRIX (g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[VAHAMUT0_MOUTH_BONE].m)
 
 // A quad of a sprite frame, in units of 32.
 typedef struct {

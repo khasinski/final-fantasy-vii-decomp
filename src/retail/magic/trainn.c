@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -16,19 +14,65 @@ typedef struct {
     s16 scale;
     s16 growth;
     s16 pad1C[2];
-} MagicShellEffect;
+} MagicPyramidEffect;
 
-extern MagicShellEffect g_BattleEffectSlots[];
-extern s32 g_MagicShell[];
+extern MagicPyramidEffect g_BattleEffectSlots[];
+extern s32 g_MagicPyramid[];
 extern s32 g_MagicTargets;
-extern MagicShellEffect* g_MagicPageTask;
+extern MagicPyramidEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 
-// The outer shell also darkens the stage.
-void MagicDrawOuterShell(void) {
-    MagicShellEffect* effect = CURRENT_EFFECT;
+// Two pyramids with three sides grow around the targets, one in the other, turn against each other and fade.
+#define GROW_FRAMES 18
+#define FADE_START 44
+#define HIT_FRAME 49
+#define END_FRAME 60
+
+#define STAGE_FADE 0xC00
+#define STAGE_FADE_FRAMES 8
+
+#define DRAW_PYRAMID()                                                                                                 \
+    rotation.vx = effect->angleX;                                                                                      \
+    rotation.vy = effect->angleY;                                                                                      \
+    rotation.vz = effect->angleZ;                                                                                      \
+    RotMatrix(&rotation, &matrix);                                                                                     \
+    matrix.t[0] = effect->pos.vx;                                                                                      \
+    matrix.t[1] = effect->pos.vy;                                                                                      \
+    matrix.t[2] = effect->pos.vz;                                                                                      \
+    scale.vx = scale.vy = scale.vz = effect->scale;                                                                    \
+    ScaleMatrix(&matrix, &scale);                                                                                      \
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
+    SetRotMatrix(&matrix);                                                                                             \
+    SetTransMatrix(&matrix);                                                                                           \
+    model = SCRATCH_MODEL;                                                                                             \
+    model->model = g_MagicPyramid;                                                                                     \
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                           \
+    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
+    SCRATCH_MODEL->color = 0x80;                                                                                       \
+    SCRATCH_MODEL->tpage = BLEND_ADD;                                                                                  \
+    SCRATCH_MODEL->clut = 0;                                                                                           \
+    if (effect->frame >= FADE_START) {                                                                                 \
+        SCRATCH_MODEL->color -= (effect->frame - FADE_START) * 10;                                                     \
+        if (SCRATCH_MODEL->color < 0) {                                                                                \
+            SCRATCH_MODEL->color = 0;                                                                                  \
+        }                                                                                                              \
+    }                                                                                                                  \
+    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer)
+
+#define TURN_PYRAMID()                                                                                                 \
+    effect->angleX += effect->spinX;                                                                                   \
+    effect->angleY += effect->spinY;                                                                                   \
+    effect->angleZ += effect->spinZ;                                                                                   \
+    if (effect->frame < GROW_FRAMES) {                                                                                 \
+        effect->scale += effect->growth;                                                                               \
+    }                                                                                                                  \
+    effect->frame++
+
+// The outer one also colours the stage and hits the targets.
+void MagicDrawOuterPyramid(void) {
+    MagicPyramidEffect* effect = CURRENT_EFFECT;
     ModelRenderDesc* model;
     SVECTOR rotation;
     MATRIX matrix;
@@ -36,121 +80,59 @@ void MagicDrawOuterShell(void) {
     s32 i;
     s16 level;
 
-    rotation.vx = effect->angleX;
-    rotation.vy = effect->angleY;
-    rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    model = SCRATCH_MODEL;
-    model->model = g_MagicShell;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
-    SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 44) {
-        SCRATCH_MODEL->color -= (effect->frame - 44) * 10;
-        if (SCRATCH_MODEL->color < 0) {
-            SCRATCH_MODEL->color = 0;
-        }
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame < 8) {
+    DRAW_PYRAMID();
+    if (effect->frame < STAGE_FADE_FRAMES) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 48;
         g_BattleStageFarColor.b = 0;
-        level = effect->frame * 384;
-    } else if (effect->frame >= 52) {
-        level = 0xC00 - (effect->frame - 52) * 384;
+        level = effect->frame * (STAGE_FADE / STAGE_FADE_FRAMES);
+    } else if (effect->frame >= END_FRAME - STAGE_FADE_FRAMES) {
+        level = STAGE_FADE - (effect->frame - (END_FRAME - STAGE_FADE_FRAMES)) * (STAGE_FADE / STAGE_FADE_FRAMES);
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0xC00;
+        level = STAGE_FADE;
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= END_FRAME) {
         level = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
         effect->startFrame = EFFECT_DONE;
     }
     g_BattleStageFade = level;
     if (!g_BattlePaused) {
-        if (effect->frame == 49) {
-            for (i = 0; i < 10; i++) {
+        if (effect->frame == HIT_FRAME) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);
                 }
             }
         }
-        effect->angleX += effect->spinX;
-        effect->angleY += effect->spinY;
-        effect->angleZ += effect->spinZ;
-        if (effect->frame < 18) {
-            effect->scale += effect->growth;
-        }
-        effect->frame++;
+        TURN_PYRAMID();
     }
 }
 
-void MagicDrawInnerShell(void) {
-    MagicShellEffect* effect = CURRENT_EFFECT;
+void MagicDrawInnerPyramid(void) {
+    MagicPyramidEffect* effect = CURRENT_EFFECT;
     ModelRenderDesc* model;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
 
-    rotation.vx = effect->angleX;
-    rotation.vy = effect->angleY;
-    rotation.vz = effect->angleZ;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    model = SCRATCH_MODEL;
-    model->model = g_MagicShell;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
-    SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 44) {
-        SCRATCH_MODEL->color -= (effect->frame - 44) * 10;
-        if (SCRATCH_MODEL->color < 0) {
-            SCRATCH_MODEL->color = 0;
-        }
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 60) {
+    DRAW_PYRAMID();
+    if (effect->frame >= END_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->angleX += effect->spinX;
-        effect->angleY += effect->spinY;
-        effect->angleZ += effect->spinZ;
-        if (effect->frame < 18) {
-            effect->scale += effect->growth;
-        }
-        effect->frame++;
+        TURN_PYRAMID();
     }
 }
 
-void MagicBeginShells(void) {
-    MagicShellEffect* effect = CURRENT_EFFECT;
-    MagicShellEffect* inner;
+void MagicBeginPyramids(void) {
+    MagicPyramidEffect* effect = CURRENT_EFFECT;
+    MagicPyramidEffect* inner;
 
     effect->startFrame = EFFECT_DONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOuterShell)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOuterPyramid)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -896;
     effect->angleX = 0;
@@ -161,7 +143,7 @@ void MagicBeginShells(void) {
     effect->spinZ = -40;
     effect->scale = 0;
     effect->growth = 524;
-    inner = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInnerShell)];
+    inner = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInnerPyramid)];
     inner->pos = effect->pos;
     inner->angleX = 0;
     inner->spinX = 40;
@@ -176,7 +158,7 @@ void MagicBeginShells(void) {
 void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginShells);
+    BattleEffectRegister(MagicBeginPyramids);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0xA0);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA0);
 }

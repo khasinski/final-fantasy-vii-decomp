@@ -1,6 +1,7 @@
 """Resolve configs/retail/*.json during a git merge, key by key. Run from the root after a conflicted merge.
 
-A key changed on both sides in different ways is an error: run discover for that version again.
+A key changed on both sides in different ways is an error, and its file stays unmerged with our side of the key:
+run discover for that version again.
 """
 
 import json
@@ -39,6 +40,11 @@ def drop_missing(plan, name):
             if source.startswith("src/") and not Path(source).exists():
                 print(f"{name}: dropped {source}, run discover to map its successor")
                 del plan[part][source]
+    for module, units in plan.get("effects", {}).items():
+        for unit in list(units):
+            if not Path(f"src/retail/magic/{unit}.c").exists():
+                print(f"{name}: dropped {module}/{unit}, run discover to map its successor")
+                del units[unit]
 
 
 def main():
@@ -51,12 +57,15 @@ def main():
                 ["git", "show", f"{revision}:{file}"], capture_output=True, text=True
             )
             sides.append(json.loads(shown.stdout) if shown.returncode == 0 else None)
-        merged = merge(*sides, [file.stem], conflicts)
+        found = []
+        merged = merge(*sides, [file.stem], found)
+        conflicts += found
         if merged is None:
             continue
         drop_missing(merged, file.stem)
         file.write_text(json.dumps(merged, indent=2) + "\n")
-        git("add", str(file))
+        if not found:
+            git("add", str(file))
     if conflicts:
         raise SystemExit("Changed on both sides:\n" + "\n".join(conflicts))
 

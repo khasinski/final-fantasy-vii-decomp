@@ -16,7 +16,21 @@ typedef struct {
     s16 pad18[4];
 } MagicFireEffect;
 
-#define FIRE_MODEL ((ModelRenderDesc*)0x1F800000)
+#define BALL_FRAMES 12
+#define FLAME_FRAMES 7
+#define FLAMES_START 3
+#define FLAMES_END 37
+#define FLAMES_FRAMES 46
+#define RINGS_FRAME 8
+#define RING_APPEAR_FRAMES 13
+#define DARK_FRAMES 8
+#define DARK_LEVEL 0xE00
+#define HIT_FRAME 29
+#define BRIGHTEN_FRAME 38
+#define FIRE_FRAMES 46
+#define MAX_RADIUS 1900
+#define GROUP_RADIUS 0x600
+
 
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerModel[];
@@ -29,146 +43,58 @@ extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 
-void MagicDrawInnerRing(void) {
-    MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-    VECTOR scale;
-    ModelRenderDesc* model;
-    s16 level;
+// Turns and widens. The rings differ in their model and in their time.
+#define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \
+    void function(void) {                                                                                              \
+        MagicFireEffect* effect = CURRENT_EFFECT;                                                                      \
+        SVECTOR rotation;                                                                                              \
+        MATRIX matrix;                                                                                                 \
+        VECTOR scale;                                                                                                  \
+        ModelRenderDesc* model;                                                                                        \
+        s16 level;                                                                                                     \
+                                                                                                                       \
+        rotation.vx = 0;                                                                                               \
+        rotation.vy = effect->angle + effect->phase;                                                                   \
+        rotation.vz = 0;                                                                                               \
+        RotMatrix(&rotation, &matrix);                                                                                 \
+        matrix.t[0] = effect->pos.vx;                                                                                  \
+        matrix.t[1] = effect->pos.vy;                                                                                  \
+        matrix.t[2] = effect->pos.vz;                                                                                  \
+        scale.vx = scale.vy = scale.vz = effect->size;                                                                 \
+        ScaleMatrix(&matrix, &scale);                                                                                  \
+        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
+        SetRotMatrix(&matrix);                                                                                         \
+        SetTransMatrix(&matrix);                                                                                       \
+        level = 0x80;                                                                                                  \
+        model = SCRATCH_MODEL;                                                                                         \
+        model->model = ringModel;                                                                                      \
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
+        SCRATCH_MODEL->uvOffset = 0;                                                                                   \
+        SCRATCH_MODEL->color = level;                                                                                  \
+        SCRATCH_MODEL->tpage = 0x20;                                                                                   \
+        SCRATCH_MODEL->clut = 0;                                                                                       \
+        if (effect->frame < RING_APPEAR_FRAMES) {                                                                      \
+            SCRATCH_MODEL->color = level - (RING_APPEAR_FRAMES - effect->frame) * 9;                                   \
+        } else if (effect->frame >= fadeFrame) {                                                                       \
+            SCRATCH_MODEL->color = level - (effect->frame - fadeFrame) * fadeStep;                                     \
+        }                                                                                                              \
+        g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);                              \
+        if (effect->frame >= frames) {                                                                                 \
+            effect->startFrame = EFFECT_DONE;                                                                          \
+        }                                                                                                              \
+        if (!g_BattlePaused) {                                                                                         \
+            effect->size += effect->growth;                                                                            \
+            if (effect->size < 0) {                                                                                    \
+                effect->size = 0x7000;                                                                                 \
+            }                                                                                                          \
+            effect->angle += effect->spin;                                                                             \
+            effect->frame++;                                                                                           \
+        }                                                                                                              \
+    }
 
-    rotation.vx = 0;
-    rotation.vy = effect->angle + effect->phase;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    level = 0x80;
-    model = FIRE_MODEL;
-    model->model = g_MagicInnerModel;
-    FIRE_MODEL->flags = 8;
-    FIRE_MODEL->uvOffset = 0;
-    FIRE_MODEL->color = level;
-    FIRE_MODEL->tpage = 0x20;
-    FIRE_MODEL->clut = 0;
-    if (effect->frame < 13) {
-        FIRE_MODEL->color = level - (13 - effect->frame) * 9;
-    } else if (effect->frame >= 20) {
-        FIRE_MODEL->color = level - (effect->frame - 20) * 14;
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 29) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->size += effect->growth;
-        if (effect->size < 0) {
-            effect->size = 0x7000;
-        }
-        effect->angle += effect->spin;
-        effect->frame++;
-    }
-}
-
-void MagicDrawMiddleRing(void) {
-    MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-    VECTOR scale;
-    ModelRenderDesc* model;
-    s16 level;
-
-    rotation.vx = 0;
-    rotation.vy = effect->angle + effect->phase;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    level = 0x80;
-    model = FIRE_MODEL;
-    model->model = g_MagicRingModel;
-    FIRE_MODEL->flags = 8;
-    FIRE_MODEL->uvOffset = 0;
-    FIRE_MODEL->color = level;
-    FIRE_MODEL->tpage = 0x20;
-    FIRE_MODEL->clut = 0;
-    if (effect->frame < 13) {
-        FIRE_MODEL->color = level - (13 - effect->frame) * 9;
-    } else if (effect->frame >= 22) {
-        FIRE_MODEL->color = level - (effect->frame - 22) * 9;
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 35) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->size += effect->growth;
-        if (effect->size < 0) {
-            effect->size = 0x7000;
-        }
-        effect->angle += effect->spin;
-        effect->frame++;
-    }
-}
-
-void MagicDrawOuterRing(void) {
-    MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-    VECTOR scale;
-    ModelRenderDesc* model;
-    s16 level;
-
-    rotation.vx = 0;
-    rotation.vy = effect->angle + effect->phase;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    level = 0x80;
-    model = FIRE_MODEL;
-    model->model = g_MagicRingModel;
-    FIRE_MODEL->flags = 8;
-    FIRE_MODEL->uvOffset = 0;
-    FIRE_MODEL->color = level;
-    FIRE_MODEL->tpage = 0x20;
-    FIRE_MODEL->clut = 0;
-    if (effect->frame < 13) {
-        FIRE_MODEL->color = level - (13 - effect->frame) * 9;
-    } else if (effect->frame >= 23) {
-        FIRE_MODEL->color = level - (effect->frame - 23) * 9;
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 36) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->size += effect->growth;
-        if (effect->size < 0) {
-            effect->size = 0x7000;
-        }
-        effect->angle += effect->spin;
-        effect->frame++;
-    }
-}
+DRAW_RING(MagicDrawInnerRing, g_MagicInnerModel, 20, 14, 29)
+DRAW_RING(MagicDrawMiddleRing, g_MagicRingModel, 22, 9, 35)
+DRAW_RING(MagicDrawOuterRing, g_MagicRingModel, 23, 9, 36)
 
 void MagicUpdateFire(void) {
     MagicFireEffect* effect;
@@ -181,7 +107,7 @@ void MagicUpdateFire(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 8) {
+    if (effect->frame == RINGS_FRAME) {
         size = effect->size << 12;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInnerRing)];
         child->angle = 0;
@@ -205,26 +131,26 @@ void MagicUpdateFire(void) {
         child->size = (size / 600) >> 1;
         child->growth = size / 19200;
     }
-    if (effect->frame < 8) {
+    if (effect->frame < DARK_FRAMES) {
         g_BattleStageFarColor.r = 0x20;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        level = effect->frame * 448;
-    } else if (effect->frame >= 38) {
-        level = 0xE00 - (effect->frame - 38) * 597;
+        level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
+    } else if (effect->frame >= BRIGHTEN_FRAME) {
+        level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * 597;
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0xE00;
+        level = DARK_LEVEL;
     }
-    if (effect->frame == 29) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < 10; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 46) {
+    if (effect->frame >= FIRE_FRAMES) {
         level = 0;
         g_BattleStageFarColor.r = 0;
         effect->startFrame = EFFECT_DONE;
@@ -238,7 +164,7 @@ void MagicDrawBall(void) {
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -effect->spin);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 12) {
+    if (effect->frame >= BALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -279,7 +205,7 @@ void MagicDrawFlame(void) {
     g_MagicFlame.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 7) {
+    if (effect->frame >= FLAME_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -290,7 +216,6 @@ void MagicDrawFlame(void) {
 void MagicUpdateFlames(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
     MagicFireEffect* child;
-    s32 random;
     s32 size;
     s32 radius;
     s32 scale;
@@ -299,7 +224,7 @@ void MagicUpdateFlames(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 3 && effect->frame < 37) {
+    if (effect->frame >= FLAMES_START && effect->frame < FLAMES_END) {
         radius = effect->size;
         scale = (radius << 12) / 650;
         radius += radius >> 1;
@@ -309,12 +234,12 @@ void MagicUpdateFlames(void) {
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy += rand() % (radius * 2) - radius;
             child->pos.vz += rand() % (radius * 2) - radius;
-            size = effect->growth + (random = rand() % 0x1000 + 0x800);
+            size = effect->growth + 0x800 + rand() % 0x1000;
             child->size = (size * scale) >> 12;
         }
         effect->growth += effect->step;
     }
-    if (effect->frame >= 46) {
+    if (effect->frame >= FLAMES_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -342,13 +267,13 @@ void MagicStartFire(void) {
     if (count == 1) {
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 0x100;
-        if (radius > 1900) {
-            radius = 1900;
+        if (radius > MAX_RADIUS) {
+            radius = MAX_RADIUS;
         }
     } else {
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);
         effect->pos.vy = -0x500;
-        radius = 0x600;
+        radius = GROUP_RADIUS;
     }
     effect->size = 0x5555;
     effect->growth = 0xAAA;
@@ -369,5 +294,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartFire);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x8E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8E);
 }

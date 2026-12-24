@@ -1,13 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jammer.h"
 
-#define ACTOR_COUNT 10
+#define PUFF2_KINDS 10
+#define WAVE_FRAME 30
+#define PULSE_FRAME 54
+#define PUFFS_START 57
+#define PUFFS_END 64
+#define HIT_FRAME 60
+#define ATTACK_FRAMES 70
 
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
-void MagicDrawWave(void);
+void MagicDrawScreenWave(void);
 
+// Chips fly to the middle of the targets, a wave runs through the picture, then puffs burst out of every target.
 void MagicUpdateAttack(void) {
     SVECTOR offset;
     SVECTOR rotation;
@@ -22,15 +29,15 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 20) {
+    if (effect->frame < CHIP_SPAWN_FRAMES) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawChip)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
-            child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-            child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-            child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
+            child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / CHIP_FLIGHT;
+            child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / CHIP_FLIGHT;
+            child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / CHIP_FLIGHT;
             angle = rand() % 4096;
             offset.vx = (rcos(angle) * 100) >> 12;
             offset.vy = (rsin(angle) * 100) >> 12;
@@ -48,8 +55,8 @@ void MagicUpdateAttack(void) {
             child->kind = rand() % CHIP_KINDS;
         }
     }
-    if (effect->frame == 30) {
-        BattleEffectRegister(MagicDrawWave);
+    if (effect->frame == WAVE_FRAME) {
+        BattleEffectRegister(MagicDrawScreenWave);
 #ifdef RETAIL_JP
         BattleFixedPointRampUpdateInit(0x1000, 10);
         g_BattleStageFarColor.r = 0;
@@ -57,8 +64,8 @@ void MagicUpdateAttack(void) {
         g_BattleStageFarColor.b = 0;
 #endif
     }
-    if (effect->frame == 54) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+    if (effect->frame == PULSE_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -66,8 +73,8 @@ void MagicUpdateAttack(void) {
         }
         BattlePlaySoundAtActor(0x189, -1, 0x40);
     }
-    if (effect->frame >= 57 && effect->frame < 64) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+    if (effect->frame >= PUFFS_START && effect->frame < PUFFS_END) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
@@ -75,7 +82,7 @@ void MagicUpdateAttack(void) {
                     child->pos.vx += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
                     child->pos.vy += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
                     child->pos.vz += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
-                    child->kind = rand() % 10;
+                    child->kind = rand() % PUFF2_KINDS;
                     child->scale = rand() % 3 * 0x800 + 0x1000;
                     angle = rand() % 4096;
                     offset.vx = (rcos(angle) * 60) >> 12;
@@ -92,14 +99,14 @@ void MagicUpdateAttack(void) {
             }
         }
     }
-    if (effect->frame == 60) {
-        for (i = 0; i < ACTOR_COUNT; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (++effect->frame == 70) {
+    if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }

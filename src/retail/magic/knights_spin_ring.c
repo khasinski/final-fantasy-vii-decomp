@@ -10,10 +10,10 @@ void MagicDrawSpinRing(void) {
     s32 frame = effect->frame;
 
     if (frame < 10) {
-        g_MagicSpinRing.flags = 0x80;
+        g_MagicSpinRing.flags = MODEL_DEPTH_CUE;
         g_MagicSpinRing.color = 0;
     } else if ((frame -= 10) < 10) {
-        g_MagicSpinRing.flags |= 8;
+        g_MagicSpinRing.flags |= MODEL_SEMI_TRANS;
         g_MagicSpinRing.color = (frame << 12) / 10;
     } else {
         effect->startFrame = EFFECT_DONE;

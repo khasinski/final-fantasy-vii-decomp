@@ -2,10 +2,7 @@
 #include "wep4.h"
 
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-#define ROCK_KINDS 3
 
-extern s32 g_MagicRockSizes[ROCK_KINDS];  // of the models
-extern s32 g_MagicRockScales[ROCK_KINDS]; // as they should look
 extern s32 g_MagicImpactTargets;
 extern MagicEruptionEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
@@ -101,7 +98,8 @@ void MagicUpdate(void) {
     if (effect->frame == 126) {
         total = 0x2A1A;
         for (i = 0; i < g_MagicTargetCount; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGeyser)];
+            // The original takes the number in the list for the slot here.
             BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
             value = g_BattleModels[i].collisionRadius * 3;
             child->pos.vx += rand() % (value * 2) - value;
@@ -123,7 +121,7 @@ void MagicUpdate(void) {
         }
         count = 6 - i;
         for (i = 0; i < count; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGeyser)];
             child->pos = g_MagicCasterPos;
             child->pos.vx += -2750 + rand() % 5500;
             child->pos.vy = 0;
@@ -179,13 +177,13 @@ void MagicUpdate(void) {
         BattleFixedPointRampReconfigure(4);
     }
     if (effect->frame == 1) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCasterPos), 0x18C);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x18C);
     }
     if (effect->frame == 92) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCasterPos), 0x130);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x130);
     }
     if (effect->frame == 126) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), 0x176);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x176);
     }
     if (effect->frame >= 160) {
         effect->startFrame = EFFECT_DONE;
@@ -195,7 +193,7 @@ void MagicUpdate(void) {
 }
 
 void MagicBegin(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].index = 0;
@@ -210,7 +208,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBegin);
     g_MagicImpactTargets = targets;
     g_MagicTargetCount = 0;
-    for (i = 0; i < TARGET_COUNT; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             g_MagicTargets[g_MagicTargetCount] = i;
             g_MagicTargetCount++;

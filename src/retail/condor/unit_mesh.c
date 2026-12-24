@@ -1,30 +1,35 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "colors.h"
 
-// Builds the triangles of a unit from its shape, which has an offset for each kind of unit, then
-// one for each of its frames.
+// The meshes are built from the shapes in the stage file.
 
-#define CONDOR_COPY_VERT(dst, src)                                                                 \
-    (dst)->vx = (src)->x;                                                                          \
-    (dst)->vy = (src)->y;                                                                          \
-    (dst)->vz = (src)->z
+static inline void CondorCopyVerts(SVECTOR* out, CondorFileVec* verts, CondorShapeTri* shape) {
+    CondorFileVec* vert;
 
-void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
+    vert = &verts[shape->v0];
+    CondorCopyFileVec(&out[0], vert);
+    vert = &verts[shape->v1];
+    CondorCopyFileVec(&out[1], vert);
+    vert = &verts[shape->v2];
+    CondorCopyFileVec(&out[2], vert);
+}
+
+// Builds one of the see-through meshes, by CondorFxMeshId.
+void CondorBuildFxMesh(CondorUnit* unit, s16 mesh) {
     CondorFxTri* tri;
     CondorShapeTri* shape;
     CondorFileVec* verts;
-    CondorFileVec* vert;
     POLY_GT3* poly;
     u16* data;
     s32 offset;
     u8* start;
-    u8* file;
+    CondorShapeFile* file;
     s32 count;
     s32 i;
 
-    tri = g_CondorFxMeshes[slot].tris;
-    file = (u8*)CONDOR_FILE;
-    data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
+    tri = g_CondorFxMeshes[mesh].tris;
+    file = (CondorShapeFile*)CONDOR_FILE;
+    data = &file->halves[(&file->frames[unit->frame])[file->kinds[unit->type] >> 2] >> 1];
     start = (u8*)data;
     count = *(u8*)data;
     data++;
@@ -33,11 +38,11 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
     shape = (CondorShapeTri*)data;
     offset += (s32)start;
     verts = (CondorFileVec*)offset;
-    g_CondorFxShapes[slot].tris = tri;
-    g_CondorFxMeshes[slot].triCount = count;
-    g_CondorFxShapes[slot].count = count;
+    g_CondorFxShapes[mesh].tris = tri;
+    g_CondorFxMeshes[mesh].triCount = count;
+    g_CondorFxShapes[mesh].count = count;
     for (i = 0; i < count; i++) {
-        if (slot == 0) {
+        if (mesh == CONDOR_FX_DYING) {
             poly = &tri->polys[g_CondorBufIdx];
             poly->r0 = poly->r1 = poly->r2 = unit->deadTimer;
             poly->g0 = poly->b0 = poly->g1 = poly->b1 = poly->g2 = poly->b2 = 0;
@@ -49,36 +54,29 @@ void CondorBuildUnitMesh(CondorUnit* unit, s16 slot) {
             tri->polys[1].g0 = tri->polys[1].b0 = tri->polys[1].g1 = tri->polys[1].b1 = tri->polys[1].g2 =
                 tri->polys[1].b2 = 0;
         }
-        vert = &verts[shape->v0];
-        CONDOR_COPY_VERT(&tri->verts[0], vert);
-        vert = &verts[shape->v1];
-        CONDOR_COPY_VERT(&tri->verts[1], vert);
-        vert = &verts[shape->v2];
-        CONDOR_COPY_VERT(&tri->verts[2], vert);
+        CondorCopyVerts(tri->verts, verts, shape);
         tri++;
         shape++;
     }
 }
 
+// Builds the mesh of a unit for its frame. The other buffer gets the colors from the queue.
 void CondorShowUnitFrame(CondorUnit* unit) {
     CondorUnitTri* tri;
     CondorShapeTri* shape;
     CondorFileVec* verts;
-    CondorFileVec* vert;
     POLY_G3* poly;
     u16* data;
     s32 offset;
     u8* start;
-    u8* file;
+    CondorShapeFile* file;
     s32 count;
     s32 i;
     s32 index;
-    u8 shade;
-    s32 old;
 
     index = unit->slot;
-    file = (u8*)CONDOR_FILE;
-    data = (u16*)file + (((s32*)file + unit->frame)[((u16*)file)[unit->type] >> 2] >> 1);
+    file = (CondorShapeFile*)CONDOR_FILE;
+    data = &file->halves[(&file->frames[unit->frame])[file->kinds[unit->type] >> 2] >> 1];
     tri = g_CondorUnitMeshes[index].tris;
     start = (u8*)data;
     count = *(u8*)data;
@@ -93,32 +91,17 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     g_CondorColorQueue[g_CondorColorQueueCount].shape = shape;
     g_CondorColorQueue[g_CondorColorQueueCount].count = count;
     if (g_CondorBlueTint != 0) {
-        g_CondorColorQueue[g_CondorColorQueueCount].count = count | 0x8000;
+        g_CondorColorQueue[g_CondorColorQueueCount].count = count | CONDOR_IS_BLUE;
     }
     g_CondorColorQueueCount++;
     for (i = 0; i < count; i++) {
         poly = &tri->polys[g_CondorBufIdx];
         if (g_CondorBlueTint == 0) {
-            poly->r0 = shape->r0;
-            poly->g0 = shape->g0;
-            poly->b0 = shape->b0;
-            poly->r1 = shape->r1;
-            poly->g1 = shape->g1;
-            poly->b1 = shape->b1;
-            poly->r2 = shape->r2;
-            poly->g2 = shape->g2;
-            poly->b2 = shape->b2;
+            CondorCopyColors(poly, shape);
         } else {
-            CONDOR_BLUE_SHADE(poly->r0, poly->g0, poly->b0, shape->r0, shape->g0, shape->b0);
-            CONDOR_BLUE_SHADE(poly->r1, poly->g1, poly->b1, shape->r1, shape->g1, shape->b1);
-            CONDOR_BLUE_SHADE(poly->r2, poly->g2, poly->b2, shape->r2, shape->g2, shape->b2);
+            CondorCopyBlueColors(poly, shape);
         }
-        vert = &verts[shape->v0];
-        CONDOR_COPY_VERT(&tri->verts[0], vert);
-        vert = &verts[shape->v1];
-        CONDOR_COPY_VERT(&tri->verts[1], vert);
-        vert = &verts[shape->v2];
-        CONDOR_COPY_VERT(&tri->verts[2], vert);
+        CondorCopyVerts(tri->verts, verts, shape);
         tri++;
         shape++;
     }

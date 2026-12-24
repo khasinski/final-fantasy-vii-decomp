@@ -4,23 +4,6 @@
 #include "battle/battle_private.h"
 #include "unzip.h"
 
-// g_BattleState.setupFlags
-#define STATE_SETUP_SAVED_ENEMY_HP 0x4 // the enemies keep their HP from one battle to the next
-#define STATE_SETUP_LIMITS 0x8         // the party goes first and has its Limit Breaks only
-
-// g_BattleData.flags
-#define EVENT_FORCE_PREEMPTIVE 0x4
-#define EVENT_CANNOT_ESCAPE 0x8
-
-// AccessoryRecord.specialEffect
-enum {
-    ACCESSORY_HASTE = 0,
-    ACCESSORY_BERSERK = 1,
-    ACCESSORY_CURSE = 2,
-    ACCESSORY_REFLECT = 3,
-    ACCESSORY_BARRIER = 6,
-};
-
 #define SCENE_PACK_BUFFER 0x801C0000
 #define SCENE_PACK_SECTORS 4
 #define CD_SECTOR_SIZE 2048
@@ -29,9 +12,6 @@ enum {
 extern s32 g_FFTextNumberOffset;
 extern s32 g_FFTextLetterOffset;
 #endif
-#define ERROR_BAD_INVENTORY 0x27
-
-#define NUM_LIMITS 12 // per character, 3 in each of the 4 levels
 
 // g_BattleStartFXFlags bits above the four statuses
 #define START_FX_HEAL 0x10
@@ -46,14 +26,14 @@ static void BattleInitPartyScripts(void);
 static void BattleInitSetSpeed(s32 speed);
 static void BattleInitResetExtraCmds(s32 unitSlot);
 static void BattleInitATBTimers(void);
-static s32 BattleGetScenePackId(s32 sceneID);
+static s32 BattleGetScenePackId(s32 sceneChunkID);
 static s32 BattleBoostVal25Percent(s32 value);
 static void BattleInitPlayer(void);
 static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory);
 static void BattleInitCharCmdMenu(s32 unitSlot);
 void BattleInitCharCmdState(s32 unitSlot);
 u16 BattleGetRndU16(void);
-void BattleQueueMessage(s32 cameraId);
+void BattleQueueMessage(s32 stringId);
 static s32 BattleInitApplyStartFX(s32 unitSlot);
 static void BattleInitLimits(s32 charId, s32 learnedLimits, BattleLimitData* data);
 static s32 BattleGetEquipEnemySkillMask(SavePartyMember* member);
@@ -130,7 +110,7 @@ void BattleInitMain(s32 sceneID) {
     for (i = 0; i < NUM_PARTY; i++) {
         BattleAddAutoBattleActionByChance(i, 1);
     }
-    if (g_BattleState.setupFlags & STATE_SETUP_LIMITS) {
+    if (g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY) {
         BattleInitSetSpeed(0x80);
         g_BattleWork.atbWaitMode = 0;
         for (i = 0; i < NUM_PARTY; i++) {
@@ -140,9 +120,9 @@ void BattleInitMain(s32 sceneID) {
         BattleCheckAllLucky7s();
     }
 
-    if (g_BattleState.setupFlags & STATE_SETUP_SAVED_ENEMY_HP) {
-        if (!(g_BattleLoadFlags & STATE_SETUP_SAVED_ENEMY_HP)) {
-            g_BattleLoadFlags |= STATE_SETUP_SAVED_ENEMY_HP;
+    if (g_BattleState.setupFlags & BATTLE_MODE_KEEP_ENEMY_HP) {
+        if (!(g_BattleLoadFlags & BATTLE_MODE_KEEP_ENEMY_HP)) {
+            g_BattleLoadFlags |= BATTLE_MODE_KEEP_ENEMY_HP;
             g_BatresShared.savedEnemyHP.restoreSkipMask = -1;
         }
 
@@ -176,8 +156,8 @@ void BattleInitSetup(s32 sceneID) {
     firstCleared = START_ENEMY;
     if (g_BattleData.isMultiBattle) {
         firstCleared = 0;
-        BattleQueueEvent(0, 0, 15, 0);
-        BattleQueueEvent(0, 0, 14, 0);
+        BattleQueueEvent(EVENT_QUEUE_VSYNC, 0, VSYNC_EVENT_RESUME_PARTY_TURNS, 0);
+        BattleQueueEvent(EVENT_QUEUE_VSYNC, 0, VSYNC_EVENT_FLUSH_ENEMY_TURNS, 0);
     }
     for (i = 0; i < LEN(g_BattleWork.actionQueue); i++) {
         if (g_BattleWork.actionQueue[i].unitSlot >= firstCleared) {
@@ -214,7 +194,7 @@ void BattleInitSetup(s32 sceneID) {
 
 // Rolls the initial ATB gauge of every present unit. The battle type then
 // biases it: back attacks and pincers empty the party's, every other type but
-// the default fills it. STATE_SETUP_LIMITS overrides both.
+// the default fills it. BATTLE_MODE_LIMIT_ONLY overrides both.
 static void BattleInitATBTimers(void) {
     s32 timer[NUM_BATTLE_ACTOR];
     s32 presentMask;
@@ -261,7 +241,7 @@ static void BattleInitATBTimers(void) {
                 }
                 break;
             }
-            if (g_BattleState.setupFlags & STATE_SETUP_LIMITS) {
+            if (g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY) {
                 if (i < NUM_PARTY) {
                     timer[i] = 0xFFFE;
                 } else {
@@ -399,10 +379,10 @@ static void BattleInitPlayer(void) {
                     character->limitLevel = member->limit_level;
                     BattleInitLimits(charId, member->limit_learn, &character->limits);
                     if (party->limitBreakHPDivisor == 0) {
-                        SysSetEngineErrorCode(0x26);
+                        SysSetEngineErrorCode(BATTLE_ERROR_LIMIT_DATA);
                     }
                 } else {
-                    SysSetEngineErrorCode(0x26);
+                    SysSetEngineErrorCode(BATTLE_ERROR_LIMIT_DATA);
                 }
             }
             unit->stateFlags |= UNIT_TARGETABLE;
@@ -420,7 +400,7 @@ static void BattleInitPlayer(void) {
             }
             enemySkillMateria = BattleGetEquipEnemySkillMask(member);
             party->enemySkillMateriaData = enemySkillMateria;
-            party->enemySkillMateriaData2 = enemySkillMateria;
+            party->enemySkillsAtStart = enemySkillMateria;
             memberCount += 1;
             dexTotal += member->dexterity;
             break;
@@ -431,9 +411,8 @@ static void BattleInitPlayer(void) {
     }
 }
 
-// Seeds the three live party slots from the save data: finds each slot's
-// party member record, copies HP/MP and the derived battle stats across, then
-// applies the equipped accessory, the command list and the row/limit setup.
+// Takes over the level, HP, MP, stats, accessory and commands of the party from the save data for the next battle of a
+// series, and applies the effects that the player drew in between.
 void BattleInitPartyFromSavemap(void) {
     BattlePartyWork* party;
     ActiveCharacterData* characterRecord;
@@ -493,7 +472,7 @@ static void BattleInitPartyScripts(void) {
 
     for (i = 0; i < NUM_PARTY; i++) {
         if ((g_BattleData.actors[i].charId != -1) && !(g_BattleState.combatant[i].status & STATUS_DEATH)) {
-            BattleRunUnitScript(i, 0, 0);
+            BattleRunUnitScript(i, AI_SCRIPT_START, PRIORITY_REACTION);
         }
     }
 }
@@ -525,9 +504,9 @@ static void BattleInitCharCmdMenu(s32 unitSlot) {
                     e->commandMenu[i].allCount = 0xFF;
                 }
             }
-            if (e->commandMenu[i].initialCursorAction == 7) {
+            if (e->commandMenu[i].initialCursorAction == CURSOR_ACTION_TARGET_IN_REACH) {
                 if (g_BattleWork.turn[unitSlot].miscFlags & BATTLE_MISC_LONG_RANGE) {
-                    e->commandMenu[i].initialCursorAction = 0;
+                    e->commandMenu[i].initialCursorAction = CURSOR_ACTION_TARGET;
                 }
                 if (e->commandMenu[i].allCount != 0) {
                     if (e->commandMenu[i].id != CMD_2X_CUT) {
@@ -538,7 +517,7 @@ static void BattleInitCharCmdMenu(s32 unitSlot) {
                 if (cmd == CMD_STEAL || cmd == CMD_MUG) {
                     flags |= TARGET_ONE_ROW_ONLY;
                     if (e->commandMenu[i].allCount != 0) {
-                        e->commandMenu[i].initialCursorAction = 0;
+                        e->commandMenu[i].initialCursorAction = CURSOR_ACTION_TARGET;
                     }
                 }
             }
@@ -571,7 +550,7 @@ static void BattleInitResetExtraCmds(s32 unitSlot) {
     data->commandColumns = 1;
     for (i = 1; i < 4; i++) {
         data->commandMenu[i].id = 0xFF;
-        data->commandMenu[i].initialCursorAction = 0;
+        data->commandMenu[i].initialCursorAction = CURSOR_ACTION_TARGET;
         data->commandMenu[i].targetFlags = 0;
         data->commandMenu[i].menuOptionFlags = MENU_OPTION_EMPTY | MENU_OPTION_DISABLED;
         data->commandMenu[i].allCount = 0;
@@ -589,13 +568,13 @@ static void BattleInitLimits(s32 charId, s32 learnedLimits, BattleLimitData* dat
     activeLimits = 0;
     for (i = 0; i < LEN(data->limitId); i++) {
         if (data->limitId[i] != 0xFF) {
-            for (j = 0; j < NUM_LIMITS; j++) {
+            for (j = 0; j < NUM_CHARACTER_LIMITS; j++) {
                 if (SysGetLimitCmdId(charId, j) == data->limitId[i]) {
                     break;
                 }
             }
-            if (j == NUM_LIMITS) {
-                SysSetEngineErrorCode(0x26);
+            if (j == NUM_CHARACTER_LIMITS) {
+                SysSetEngineErrorCode(BATTLE_ERROR_LIMIT_DATA);
             } else if ((learnedLimits >> j) & 1) {
                 activeLimits++;
                 data->targetFlags[i] = data->limitData[i].targetFlags;
@@ -628,9 +607,8 @@ static s32 BattleGetEquipEnemySkillMask(SavePartyMember* member) {
     return ret;
 }
 
-// Applies party member `unitSlot`'s equipped accessory: the status the previously
-// equipped one granted is cleared first, then the new accessory's permanent
-// status is ORed into the combatant, its turn state and the party record.
+// Gives a party member the permanent status of the equipped accessory, after the one of the accessory before it is
+// taken away.
 static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory) {
     BattleTurnWork* turn;
     BattlePartyWork* party;
@@ -648,28 +626,28 @@ static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory) {
         effect = g_AccessoryTable[accessory].specialEffect;
         turn->accessoryEffectId = effect;
         switch (effect) {
-        case ACCESSORY_HASTE:
+        case ACCESSORY_EFFECT_HASTE:
             battleUnit->status |= STATUS_HASTE;
             turn->statusProtectionMask |= STATUS_HASTE;
             party->accessoryStatusMask |= STATUS_HASTE;
             break;
-        case ACCESSORY_BERSERK:
+        case ACCESSORY_EFFECT_BERSERK:
             battleUnit->status |= STATUS_BERSERK;
             turn->statusProtectionMask |= STATUS_BERSERK;
             party->accessoryStatusMask |= STATUS_BERSERK;
             break;
-        case ACCESSORY_CURSE:
+        case ACCESSORY_EFFECT_CURSE:
             battleUnit->status |= STATUS_D_SENTENCE;
             turn->statusProtectionMask |= STATUS_D_SENTENCE;
             party->accessoryStatusMask |= STATUS_D_SENTENCE;
             turn->statusTimers[TIMER_D_SENTENCE] = 0xFF;
             break;
-        case ACCESSORY_REFLECT:
+        case ACCESSORY_EFFECT_REFLECT:
             battleUnit->status |= STATUS_REFLECT;
             turn->statusProtectionMask |= STATUS_REFLECT;
             party->accessoryStatusMask |= STATUS_REFLECT;
             break;
-        case ACCESSORY_BARRIER:
+        case ACCESSORY_EFFECT_BARRIER:
             battleUnit->status |= STATUS_BARRIER | STATUS_M_BARRIER;
             party->accessoryStatusMask |= STATUS_BARRIER | STATUS_M_BARRIER;
             break;
@@ -679,12 +657,12 @@ static void BattleInitApplyAccStatus(s32 unitSlot, s32 accessory) {
 
 // by bit of g_BattleStartFXFlags
 static const s32 battle_start_statuses[4] = {0, STATUS_SMALL, STATUS_POISON, STATUS_FROG};
-static const s32 battle_start_effects[4] = {0, 10, 39, 10}; // event 0x17 parameter
+static const s32 battle_start_effects[4] = {0, 10, 39, 10}; // for MAIN_EVENT_ATTACK_EFFECT
 
 // Applies the pending battle-start effects in g_BattleStartFXFlags to party member
 // `unitSlot`: START_FX_HEAL restores half its max HP, bits 0-3 inflict the matching status
-// from battle_start_statuses unless the member's turn state already carries it. Returns
-// nonzero if any status was inflicted.
+// from battle_start_statuses unless the member is protected against it. Returns nonzero if any
+// of these bits is set.
 static s32 BattleInitApplyStartFX(s32 unitSlot) {
     s32 mask;
     s32 ret;
@@ -701,12 +679,12 @@ static s32 BattleInitApplyStartFX(s32 unitSlot) {
         if (g_BattleState.combatant[unitSlot].curHP > g_BattleState.combatant[unitSlot].maxHP) {
             g_BattleState.combatant[unitSlot].curHP = g_BattleState.combatant[unitSlot].maxHP;
         }
-        BattleQueueEvent(2, unitSlot, 0x17, 0);
+        BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_ATTACK_EFFECT, 0);
     }
     for (i = 0; i < LEN(battle_start_statuses); i++) {
         if ((g_BattleStartFXFlags >> i) & 1) {
             g_BattleState.combatant[unitSlot].status |= battle_start_statuses[i] & ~mask;
-            BattleQueueEvent(2, unitSlot, 0x17, battle_start_effects[i]);
+            BattleQueueEvent(EVENT_QUEUE_MAIN, unitSlot, MAIN_EVENT_ATTACK_EFFECT, battle_start_effects[i]);
             ret = 1;
         }
     }
@@ -736,14 +714,14 @@ static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork*
     }
 }
 
-static const u8 battle_intro_cameras[8] = {0xFF, 50, 51, 52, 53, 0xFF, 13}; // by battle type, 0xFF = none
+static const u8 battle_intro_messages[8] = {
+    0xFF, BATTLE_TEXT_PREEMPTIVE_ATTACK, BATTLE_TEXT_BACK_ATTACK, BATTLE_TEXT_SIDE_ATTACK, BATTLE_TEXT_PINCER_ATTACK,
+    0xFF, 13, // the last two are not used: g_BattleTypeMap has no such type
+}; // by battle type, 0xFF = none
 
-// Lays out the two sides for the opening of the battle. battle_intro_cameras
-// picks the intro for the battle type, then the type decides which zones the
-// party and the enemies occupy (zone[0]/zone[1]/zone[2]) and which combatants
-// start with UNIT_FACING_REVERSED -- back attacks, side attacks and pincers each
-// split the party differently. Finally the front/back row bit is re-derived
-// for the three party slots.
+// Shows the message of the battle type, for example "Back attack!", and decides which zones the party and the enemies
+// stand in and which units start with UNIT_FACING_REVERSED. Back attacks, side attacks and pincers each split the
+// units differently. In the end the row of each party member is set again.
 static void BattleInitFormation(void) {
     u16 zone[NUM_ZONES];
     s32 enemyMask;
@@ -751,7 +729,7 @@ static void BattleInitFormation(void) {
     s32 sideMask;
     u16 mask;
     s32 back;
-    s32 intro;
+    s32 message;
     s32 i;
 
     enemyMask = g_BattleState.enemyUnitMask;
@@ -760,13 +738,13 @@ static void BattleInitFormation(void) {
     if (g_BattleData.activeEncounter.setup.type == SETUP_SIDE_ATTACK_3) {
         sideMask = ~5;
     }
-    intro = battle_intro_cameras[g_BattleWork.encounterType];
+    message = battle_intro_messages[g_BattleWork.encounterType];
 #ifdef RETAIL
-    if (intro != 0xFF && g_BattleState.sceneID != SCENE_RUBY_WEAPON) {
+    if (message != 0xFF && g_BattleState.sceneID != SCENE_RUBY_WEAPON) {
 #else
-    if (intro != 0xFF) {
+    if (message != 0xFF) {
 #endif
-        BattleQueueMessage(intro);
+        BattleQueueMessage(message);
     }
     mask = 0;
     zone[0] = 0;
@@ -870,7 +848,7 @@ static void BattleInitItemList(void) {
             id &= 0x1FF;
 #ifdef RETAIL_JP
             if (id >= INV_TYPE_ACCESSORY_END || count >= 100 || count == 0) {
-                SysSetEngineErrorCode(ERROR_BAD_INVENTORY);
+                SysSetEngineErrorCode(BATTLE_ERROR_INVENTORY);
                 Savemap.inventory[i] = 0xFFFF;
                 continue;
             }
@@ -1009,7 +987,7 @@ void BattleInitEnemyUnits(void) {
                 entry->attackIndex = -1;
                 entry->initialCursorAction = 0;
                 entry->targetFlags = 0;
-                entry->menuOptionFlags = 3;
+                entry->menuOptionFlags = MENU_OPTION_EMPTY | MENU_OPTION_DISABLED;
                 if (attack != 0xFFFF) {
                     for (k = 0; k < LEN(g_BattleWork.attackIDs); k++) {
                         if (g_BattleWork.attackIDs[k] == attack) {
@@ -1031,7 +1009,7 @@ void BattleInitEnemyUnits(void) {
                 entry->attackIndex = -1;
                 entry->initialCursorAction = 0;
                 entry->targetFlags = 0;
-                entry->menuOptionFlags = 3;
+                entry->menuOptionFlags = MENU_OPTION_EMPTY | MENU_OPTION_DISABLED;
             }
             turnWork->miscFlags = 0;
         }
@@ -1049,7 +1027,7 @@ static void BattleInitEnemyAI(void) {
 
     for (i = 0; i < NUM_ENEMY; i++) {
         if (g_BattleData.activeEncounter.formation[i].enemyTypeIndex != -1) {
-            BattleRunUnitScript(i + START_ENEMY, 0, 0);
+            BattleRunUnitScript(i + START_ENEMY, AI_SCRIPT_START, PRIORITY_REACTION);
         }
     }
     for (i = 0; i < NUM_ENEMY; i++) {
@@ -1059,10 +1037,21 @@ static void BattleInitEnemyAI(void) {
     }
 }
 
-const s8 g_BattleTypeMap[9] = {0, 1, 2, 3, 4, 3, 3, 3, 5};
+// The type that the battle uses for each type of the scene file. Four of them are all the same side attack to it.
+const s8 g_BattleTypeMap[NUM_SETUP] = {
+    SETUP_DEFAULT,
+    SETUP_PREEMPTIVE,
+    SETUP_BACK_ATTACK,
+    SETUP_SIDE_ATTACK,
+    SETUP_PINCER,
+    SETUP_SIDE_ATTACK, // SETUP_PINCER_2
+    SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_2
+    SETUP_SIDE_ATTACK, // SETUP_SIDE_ATTACK_3
+    SETUP_PINCER_2,    // SETUP_FRONT_ROW_ONLY, which is number 5 from here on
+};
 
 static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
-    u8 dummy[0x100];
+    u8 unused[0x100]; // only the stack frame shows it
     SceneContainer scene;
     s32 sceneChunkID;
     s32 scenePackID;
@@ -1074,15 +1063,11 @@ static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
 
     scenePackBuffer = (s32*)SCENE_PACK_BUFFER;
     sceneChunkID = sceneID / 4;
-    scenePackID = BattleGetScenePackId(sceneChunkID);                       // sector modified based on the Chunk ID
-    SystemLoadFileBySector(                                                 // load file from disk
-        SystemGetFileLBA(BATTLE_SCENE) + scenePackID * SCENE_PACK_SECTORS, // Disk sector where to load the file from
-        CD_SECTOR_SIZE * SCENE_PACK_SECTORS,                                // Size in bytes to copy
-        (u_long*)scenePackBuffer,                                           // Destination
-        NULL);
-    formationIndex = sceneChunkID - g_BattleScenePackStarts[scenePackID];
-    SystemCdWaitCallback(cb); // wait until all data is read, keep executing the vsync
-                              // callback until then
+    scenePackID = BattleGetScenePackId(sceneChunkID);
+    SystemLoadFileBySector(SystemGetFileLBA(BATTLE_SCENE) + scenePackID * SCENE_PACK_SECTORS,
+                           CD_SECTOR_SIZE * SCENE_PACK_SECTORS, (u_long*)scenePackBuffer, NULL);
+    formationIndex = sceneChunkID - g_BattleScenePackStarts[scenePackID]; // here the place in the pack
+    SystemCdWaitCallback(cb);
     i = scenePackBuffer[formationIndex];
     src = &scenePackBuffer[i];
     dst = (u_long*)&scene;
@@ -1098,8 +1083,8 @@ static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
     SysMemCopy32(&g_BattleWork.attackNames, &scene.attackNames, sizeof(scene.attackNames));
     SysMemCopy32(&g_BattleWork.formationAI, &scene.formationAI, sizeof(FormationAIScripts));
     SysMemCopy32(&g_BattleWork.aiScriptBuffer, &scene.script, sizeof(scene.script));
-    if ((g_BattleData.flags & EVENT_FORCE_PREEMPTIVE) &&
-        (g_BattleData.activeEncounter.setup.flags & SETUP_NO_PREEMPTIVE_STRIKE)) {
+    if ((g_BattleData.flags & EVENT_BATTLE_PREEMPTIVE) &&
+        (g_BattleData.activeEncounter.setup.flags & SETUP_CAN_PREEMPT)) {
         if (g_BattleData.activeEncounter.setup.type == SETUP_DEFAULT) {
             g_BattleData.activeEncounter.setup.type = SETUP_PREEMPTIVE;
         }
@@ -1110,17 +1095,17 @@ static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
         g_BattleData.activeEncounter.setup.flags |= SETUP_CAN_ESCAPE;
         g_BattleData.activeEncounter.setup.cameraID = (SysGetRandomByteFromTable() & 3) + 0x60;
         g_BattleData.activeEncounter.setup.escapeCounter = 1;
-        // enemy strength and magic is 25% higher at battle square
+        // The Battle Square doubles the HP of the enemies and gives them a quarter more strength and magic.
         for (i = 0; i < NUM_ENEMY_TYPES; i++) {
             g_BattleWork.enemy[i].hp *= 2;
             g_BattleWork.enemy[i].strength = BattleBoostVal25Percent(g_BattleWork.enemy[i].strength);
             g_BattleWork.enemy[i].magic = BattleBoostVal25Percent(g_BattleWork.enemy[i].magic);
         }
-    } else if (g_BattleData.flags & EVENT_CANNOT_ESCAPE) {
+    } else if (g_BattleData.flags & EVENT_BATTLE_NO_ESCAPE) {
         g_BattleData.activeEncounter.setup.flags &= ~SETUP_CAN_ESCAPE;
     }
     if (!(g_BattleData.activeEncounter.setup.flags & SETUP_CAN_ESCAPE)) {
-        g_BattleData.flags |= EVENT_CANNOT_ESCAPE;
+        g_BattleData.flags |= EVENT_BATTLE_NO_ESCAPE;
     }
     g_BattleWork.escapeCounter1 = g_BattleData.activeEncounter.setup.escapeCounter;
     if (g_BattleWork.encounterType == SETUP_PREEMPTIVE || g_BattleWork.encounterType == SETUP_SIDE_ATTACK) {
@@ -1129,12 +1114,12 @@ static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
     g_BattleWork.escapeCounter2 = g_BattleWork.escapeCounter1;
 }
 
-// The pack of SCENE.BIN a scene is in: g_BattleScenePackStarts holds the first scene of each pack
-static s32 BattleGetScenePackId(s32 sceneID) {
+// The pack of SCENE.BIN that holds a group of four scenes; g_BattleScenePackStarts has the first group of each pack.
+static s32 BattleGetScenePackId(s32 sceneChunkID) {
     u32 i;
 
     for (i = 1; i < LEN(g_BattleScenePackStarts); i++) {
-        if (sceneID < g_BattleScenePackStarts[i]) {
+        if (sceneChunkID < g_BattleScenePackStarts[i]) {
             break;
         }
     }

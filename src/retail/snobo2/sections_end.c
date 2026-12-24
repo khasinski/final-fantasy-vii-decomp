@@ -649,7 +649,7 @@ void SnowSection425(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 3;
+        g_SnowCourseChoice = 3;
         g_SnowTimerRunning = 1;
     }
 }

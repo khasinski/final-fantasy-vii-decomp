@@ -2,14 +2,13 @@
 // Descriptors and settings of the effect thundg1.
 #include "../magic/effect_data.h"
 
-extern u8 g_Thundg1Pages[]; // g_MagicPages of the code
+extern u8 g_MagicPages[];
 extern s32 g_Thundg1RockModel[];
-extern s32 g_BattleShadowModel[];
 extern SpriteAnim g_Thundg1BoltSparkAnim;
 extern s32 g_Thundg1BoltRingModel[];
 extern s32 g_Thundg1BoltGroundModel[];
 
-void* g_MagicPrimBuffer = g_Thundg1Pages;
+void* g_MagicPrimBuffer = g_MagicPages;
 MATRIX g_MagicBoltMatrix = {{{0x2500, 0, 0}, {0, 0x2500, 0}, {0, 0, 0x2500}}, {0, 0, 0}};
 ModelRenderDesc g_MagicRock = {g_Thundg1RockModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicRockShadow = {

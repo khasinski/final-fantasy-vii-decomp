@@ -19,14 +19,16 @@ typedef struct {
     /* 0x3C */ SnowTile* tile;
     /* 0x40 */ VECTOR world;
     /* 0x50 */ VECTOR previous;
-    /* 0x60 */ u8 vertices[3];
-    /* 0x63 */ u8 surface;
+    /* 0x60 */ union {
+        u8 vertices[4]; // and the surface, as in SnowTilePolys
+        u32 word;
+    } triangle; // below the rider
     /* 0x64 */ s32 before; // how far the rider was from the goal in the last frame, for the time of the run
     /* 0x68 */ s32 after;
     /* 0x6C */ s32 moved;
 } SnowTrackWork;
 
-#define SNOW_TRACK_WORK ((SnowTrackWork*)0x1F800000)
+#define SNOW_TRACK_WORK ((SnowTrackWork*)SNOW_SCRATCH)
 
 // Makes a segment the current one and takes the position into its space.
 static inline void SnowEnterSegment(SnowTrackWork* work, s16 segment) {

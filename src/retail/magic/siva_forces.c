@@ -1,4 +1,5 @@
 //! PSYQ=3.6 CC1=2.6.3
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 
 // Adds what every force does to a particle this frame to its velocity.
@@ -75,10 +76,10 @@ void MagicDrawDot(SVECTOR* pos) {
     POLY_F4* poly = g_BattlePrim;
     s32 otz = RotTransPers(pos, (s32*)&poly->x0, &p, &flag);
 
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         SetPolyF4(poly);
         setRGB0(poly, 255, 255, 255);
-        poly->code |= 2;
+        setSemiTrans(poly, 1);
         *(s32*)&poly->x1 = *(s32*)&poly->x0 + 2;
         *(s32*)&poly->x2 = *(s32*)&poly->x0 + 0x20000;
         *(s32*)&poly->x3 = *(s32*)&poly->x0 + 0x20002;

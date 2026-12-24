@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// Which of the soldiers is in front at an angle.
+// Which of the soldiers is in front at an angle. Without the copy of the parameter the code is another one.
 static inline s16 CondorRingPlace(s16 value) {
     s16 angle;
     s16 place;
@@ -99,8 +99,8 @@ void CondorUpdateRing(void) {
     if (place != g_CondorRingFront) {
         g_CondorRingFront = place;
         g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL1;
-        g_CondorSoundParam1 = 0x40;
-        g_CondorSoundParam2 = 1;
+        g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
+        g_CondorSoundId = CONDOR_SOUND_OK;
         AkaoExec();
         place += g_CondorListTop;
         if (place >= g_CondorRingCount) {
@@ -126,7 +126,7 @@ void CondorUpdateRing(void) {
     }
 
     if (g_CondorPadPressed & PADRright) {
-        if (g_CondorRingKinds[place] != 9 && (u32)g_CondorFunds >= g_CondorUnitCost) {
+        if (g_CondorRingKinds[place] != CONDOR_NOT_FOR_HIRE && (u32)g_CondorFunds >= g_CondorUnitCost) {
             CondorClearRing();
             if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
                 g_CondorUploadTextId = CONDOR_TEXT_PLACING;
@@ -143,7 +143,7 @@ void CondorUpdateRing(void) {
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorUploadTextId = CONDOR_TEXT_PLACING;
         }
-        CondorStartPhase(CONDOR_LIGHT_FULL);
+        CondorChangeLight(CONDOR_LIGHT_FULL);
         g_CondorPauseFlag = 0;
         g_CondorSubMode = CONDOR_MODE_BATTLE;
     }

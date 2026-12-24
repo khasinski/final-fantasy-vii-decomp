@@ -3,51 +3,40 @@
 
 #define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[5];
-    s16 scale;
-    s16 pad18[4];
-} SBeamRingEffect;
-
-extern SBeamRingEffect g_BattleEffectSlots[];
-
 void MagicDrawBeamRing(void) {
-    SBeamRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SBeamEffect* effect = CURRENT_EFFECT;
 
-    g_MagicRingModel.color = (slot->frame << 12) / 3;
-    g_MagicRingMat.m[0][0] = g_MagicRingMat.m[1][1] = g_MagicRingMat.m[2][2] = slot->scale;
-    g_MagicRingMat.t[0] = slot->pos.vx;
-    g_MagicRingMat.t[1] = slot->pos.vy;
-    g_MagicRingMat.t[2] = slot->pos.vz;
+    g_MagicRingModel.color = (effect->frame << 12) / 3;
+    g_MagicRingMat.m[0][0] = g_MagicRingMat.m[1][1] = g_MagicRingMat.m[2][2] = effect->scale;
+    g_MagicRingMat.t[0] = effect->pos.vx;
+    g_MagicRingMat.t[1] = effect->pos.vy;
+    g_MagicRingMat.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &g_MagicRingMat, SCRATCH_MAT);
     SetRotMatrix(SCRATCH_MAT);
     SetTransMatrix(SCRATCH_MAT);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++slot->frame >= 3) {
-            slot->state = -1;
+        if (++effect->frame >= 3) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicSpawnBeamRings(void) {
-    SBeamRingEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SBeamRingEffect* child;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
 
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamRing)];
-        child->pos = slot->pos;
-        child->scale = (slot->frame * 0xC00) / 13 + 0x400;
-        if (slot->frame >= 11) {
-            child->frame = slot->frame - 10;
+        child->pos = effect->pos;
+        child->scale = (effect->frame * 0xC00) / 13 + 0x400;
+        if (effect->frame >= 11) {
+            child->frame = effect->frame - 10;
         }
-        slot->pos.vy -= 100;
-        if (++slot->frame >= 13) {
-            slot->state = -1;
+        effect->pos.vy -= 100;
+        if (++effect->frame >= 13) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

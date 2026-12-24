@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "effect_prims.h"
 
 extern s32 g_MagicWaveModel[];
 extern BattleSpriteDesc g_MagicDust;
@@ -8,7 +9,7 @@ extern MATRIX g_MagicDustMatrix;
 // The wave around the rock; it spreads and sinks.
 void MagicDrawWave(void) {
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;
@@ -29,13 +30,13 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    EFFECT_DESC->model = g_MagicWaveModel;
-    EFFECT_DESC->flags = MODEL_SEMI_TRANS;
-    EFFECT_DESC->uvOffset = 0;
-    EFFECT_DESC->color = 0x80;
-    EFFECT_DESC->tpage = 0x20;
-    EFFECT_DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(EFFECT_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicWaveModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -55,7 +56,7 @@ void MagicDrawDust(void) {
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
     if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = 0x2E808080 - (effect->frame - 4) * 0x202020;
+        *(s32*)&g_MagicDust.r = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -68,10 +69,11 @@ void MagicDrawDust(void) {
 }
 
 void MagicSetRockShape(SVECTOR* shape) {
+    SVECTOR* vertices = (SVECTOR*)(g_MagicRockModel + 1);
     s32 i;
 
     for (i = 0; i < ROCK_VERTICES; i++) {
-        ((SVECTOR*)(g_MagicRockModel + 1))[i] = shape[i];
+        vertices[i] = shape[i];
     }
 }
 

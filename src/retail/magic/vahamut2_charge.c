@@ -1,11 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
+#include "effect_prims.h"
 
 extern CVECTOR g_MagicOrbBaseColor;
 extern SpriteRenderDesc g_MagicOrbDesc;
 extern Vahamut2GroundWork* g_MagicOrbWork;
 extern ModelRenderDesc g_MagicBallDesc;
 
+// An orb that lights up on its way to the mouth
 void MagicDrawEnergyOrb(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -18,9 +20,9 @@ void MagicDrawEnergyOrb(void) {
     } else {
         frame -= 10;
         if (frame < 10) {
-            *(u32*)&g_MagicOrbDesc.color = 0x2E808080;
+            *(u32*)&g_MagicOrbDesc.color = FT4_GREY_TRANS;
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -62,7 +64,7 @@ void MagicSpawnEnergyOrbs(void) {
             child->scale = rand() % 0x300 + 0x300;
         }
         if (++effect->frame >= 22) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -88,7 +90,7 @@ void MagicDrawChargeBall(void) {
                 t = (frame << 12) / 15;
                 scale = (-(t * 0x1800) >> 12) + 0x2000;
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }

@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-// The shell of the explosion: grows for a second and fades from the sixth frame.
+// The shell of the explosion: grows for 30 frames and fades from the sixth on.
 void MagicDrawShock(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
     s32 scale;
 
     if (frame < 5) {
@@ -15,12 +15,12 @@ void MagicDrawShock(void) {
             frame = (frame << 12) / 25;
             g_MagicShockModel.color = frame;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
 
-    frame = (slot->frame << 12) / 30;
+    frame = (effect->frame << 12) / 30;
     scale = (frame * 0x1800) >> 12;
     g_MagicShockWork->scale.vx = g_MagicShockWork->scale.vy = g_MagicShockWork->scale.vz = scale;
     RotMatrixYXZ(&g_MagicShockRot, &g_MagicShockWork->mat);
@@ -34,14 +34,14 @@ void MagicDrawShock(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShockModel, &g_cDb->ot[0xFF9], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }
 
 // The larger shell behind it, added to the picture instead of drawn over it.
 void MagicDrawShockGlow(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
-    s32 scale = (((slot->frame << 12) / 40) * 0x2000) >> 12;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    s32 scale = (((effect->frame << 12) / 40) * 0x2000) >> 12;
 
     g_MagicShockGlowWork->scale.vx = g_MagicShockGlowWork->scale.vy = g_MagicShockGlowWork->scale.vz = scale;
     RotMatrixYXZ(&g_MagicShockGlowRot, &g_MagicShockGlowWork->mat);
@@ -53,13 +53,13 @@ void MagicDrawShockGlow(void) {
     SetRotMatrix(&g_MagicShockGlowWork->mat);
     SetTransMatrix(&g_MagicShockGlowWork->mat);
     SetFarColor(0, 0, 0);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFA], 0x20);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_ADD);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShockGlowModel, &g_cDb->ot[0xFFA], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFA], 0x40);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
-        slot->frame++;
-        if (slot->frame >= 40) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= 40) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

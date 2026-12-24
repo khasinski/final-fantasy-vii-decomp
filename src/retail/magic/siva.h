@@ -15,7 +15,7 @@ typedef struct {
     s16 startFrame; // of a block of ice: which one it is
     s16 frame;
     SVECTOR pos;      // of a block of ice: its rotation
-    SVECTOR velocity; // of a flash: its rotation
+    SVECTOR velocity; // of a flash: its rotation, of a block of ice: its spin
     MATRIX* matrix;
     s16 size;
     s16 shard; // the first of a block of ice
@@ -80,6 +80,8 @@ extern MagicSivaEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene, not the battlefield
 extern MagicForce* g_MagicForces;
 extern SVECTOR g_MagicHandPos;
+extern s32* g_MagicIceModels[ICE_COUNT];
+extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicApplyForces(MagicParticle* particle);

@@ -2,7 +2,7 @@
 
 #include "spark.h"
 
-// A line that wanders about the axis from the source.
+// A thin triangle from the caster; its other end wanders about the axis.
 void MagicDrawThread(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     SVECTOR end;
@@ -22,7 +22,7 @@ void MagicDrawThread(void) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     prim = g_MagicPrimBuffer;
-    otz = RotAverage3(&g_MagicSourcePos, &end, &effect->pos, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, &p,
+    otz = RotAverage3(&g_MagicCasterPos, &end, &effect->pos, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, &p,
                       &flag);
     if (otz > 0) {
         *(u32*)&prim->r0 = 0xA0A0A0;
@@ -43,9 +43,9 @@ void MagicDrawThread(void) {
         } else {
             effect->size -= effect->growth;
         }
-        axis.vx = effect->pos.vx - g_MagicSourcePos.vx;
-        axis.vy = effect->pos.vy - g_MagicSourcePos.vy;
-        axis.vz = effect->pos.vz - g_MagicSourcePos.vz;
+        axis.vx = effect->pos.vx - g_MagicCasterPos.vx;
+        axis.vy = effect->pos.vy - g_MagicCasterPos.vy;
+        axis.vz = effect->pos.vz - g_MagicCasterPos.vz;
         VectorNormal(&axis, &axis);
         value = effect->pos.pad;
         effect->pos.vx += (value * effect->velocity.vx) >> 12;

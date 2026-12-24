@@ -1,23 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin1.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-typedef struct MagicParticle {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-} MagicParticle;
+#define JET_COUNT 15
+#define JETS_PER_FRAME 5
+#define SWIRL_FRAMES 80
 
 typedef struct {
     SVECTOR vector;
@@ -37,14 +23,12 @@ typedef struct {
     s16 framesLeft;
 } MagicJet;
 
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 extern SpriteAnim g_MagicSmokeFrames;
 extern SpriteRenderDesc g_MagicSwirl;
 extern MATRIX g_MagicSwirlMatrix;
 extern MagicSwirlWork* g_MagicSwirlWork;
 extern s32 g_MagicJetAngle;
-extern MagicJet g_MagicJets[15];
+extern MagicJet g_MagicJets[JET_COUNT];
 extern SpriteRenderDesc g_MagicMist;
 extern MATRIX g_MagicMistMatrix;
 extern MagicSmokeWork* g_MagicMistWork;
@@ -52,7 +36,6 @@ extern SpriteRenderDesc g_MagicDust;
 extern MATRIX g_MagicDustMatrix;
 extern MagicSmokeWork* g_MagicDustWork;
 
-SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
 void MagicInitParticles(void);
 MagicParticle* MagicAddParticle(void (*handler)(MagicParticle* particle));
 void MagicUpdateParticles(void);
@@ -66,13 +49,13 @@ void MagicDrawSwirl(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicSwirlMatrix.t, &flag);
     if (g_MagicSwirlMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicSwirlMatrix.t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicSwirlMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicSwirlMatrix);
     SetTransMatrix(&g_MagicSwirlMatrix);
     age = particle->frame + particle->startFrame;
-    if (age >= 80) {
-        age -= 80;
+    if (age >= SWIRL_FRAMES) {
+        age -= SWIRL_FRAMES;
         g_MagicSwirl.color.r = g_MagicSwirl.color.g = g_MagicSwirl.color.b = (((age << 12) / 15 * -32) >> 12) + 32;
     } else {
         *(u32*)&g_MagicSwirl.color = 0x2E202020;
@@ -80,7 +63,7 @@ void MagicDrawSwirl(MagicParticle* particle) {
     g_MagicSwirl.frameIndex = particle->frame * (u8)g_MagicSmokeFrames.frameCount / 45;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++particle->frame >= 45 || particle->frame + particle->startFrame >= 95) {
+        if (++particle->frame >= 45 || particle->frame + particle->startFrame >= SWIRL_FRAMES + 15) {
             particle->startFrame = EFFECT_DONE;
             return;
         }
@@ -105,15 +88,15 @@ void MagicUpdateSwirl(void) {
         return;
     }
     if (effect->frame == 0) {
-        for (j = 0; j < 15; j++) {
+        for (j = 0; j < JET_COUNT; j++) {
             g_MagicJets[j].framesLeft = 0;
         }
         MagicInitParticles();
         BattleEffectRegister(MagicUpdateParticles);
     }
-    if (effect->frame < 80) {
-        first = effect->frame % 3 * 5;
-        for (i = first; i < first + 5; i++) {
+    if (effect->frame < SWIRL_FRAMES) {
+        first = effect->frame % (JET_COUNT / JETS_PER_FRAME) * JETS_PER_FRAME;
+        for (i = first; i < first + JETS_PER_FRAME; i++) {
             particle = MagicAddParticle(MagicDrawSwirl);
             particle->startFrame = effect->frame;
             particle->pos.vx = rand() % 200 - 100;
@@ -149,7 +132,7 @@ void MagicDrawMist(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicMistMatrix.t, &flag);
     if (g_MagicMistMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicMistMatrix.t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicMistMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicMistMatrix);
     SetTransMatrix(&g_MagicMistMatrix);
@@ -160,13 +143,11 @@ void MagicDrawMist(MagicParticle* particle) {
             particle->startFrame = EFFECT_DONE;
             return;
         }
-        particle->pos.vx = particle->pos.vx;
-        particle->pos.vy -= 20;
-        particle->pos.vz -= 40;
+        applyVector(&particle->pos, 0, -20, -40, +=);
     }
 }
 
-// Rises from the bones of the caster's model, on the screen's side of them.
+// Appears beside random bones of Odin's model.
 void MagicUpdateMist(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
@@ -181,10 +162,10 @@ void MagicUpdateMist(void) {
     SetTransMatrix(&g_MagicMistWork->matrix);
     for (i = 0; i < 3; i++) {
         particle = MagicAddParticle(MagicDrawMist);
-        bone = rand() % g_BattleModels[3].numBones;
-        g_MagicMistWork->vector.vx = g_BattleModels[3].boneTransforms[bone].m.t[0] - g_MagicView.t[0];
-        g_MagicMistWork->vector.vy = g_BattleModels[3].boneTransforms[bone].m.t[1] - g_MagicView.t[1];
-        g_MagicMistWork->vector.vz = g_BattleModels[3].boneTransforms[bone].m.t[2] - g_MagicView.t[2];
+        bone = rand() % g_BattleModels[EFFECT_MODEL_SLOT].numBones;
+        g_MagicMistWork->vector.vx = g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[bone].m.t[0] - g_MagicView.t[0];
+        g_MagicMistWork->vector.vy = g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[bone].m.t[1] - g_MagicView.t[1];
+        g_MagicMistWork->vector.vz = g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[bone].m.t[2] - g_MagicView.t[2];
         ApplyRotMatrix(&g_MagicMistWork->vector, &g_MagicMistWork->out);
         particle->pos.vx = g_MagicMistWork->out.vx + rand() % 400 - 200 - 1000;
         particle->pos.vy = g_MagicMistWork->out.vy + (rand() % 400 - 200);
@@ -202,7 +183,7 @@ void MagicDrawDust(MagicParticle* particle) {
     SetTransMatrix(&g_MagicView);
     RotTrans(&particle->pos, (VECTOR*)g_MagicDustMatrix.t, &flag);
     if (g_MagicDustMatrix.t[2] > 0) {
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicDustMatrix.t[2] >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[g_MagicDustMatrix.t[2] >> 4], BLEND_ADD);
     }
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);

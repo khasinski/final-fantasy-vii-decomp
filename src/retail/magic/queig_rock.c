@@ -30,7 +30,7 @@ static ModelFaceFT4* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 count = *list;
     s32 speed = work->speed;
-    s32 step = 49000000 / work->opz;
+    s32 step = 7000 * 7000 / work->opz;
     s32 faces = work->faces;
     SVECTOR* vertex;
     s32 rnd;
@@ -65,7 +65,7 @@ static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 count = *list;
     s32 speed = work->speed;
-    s32 step = 10562500 / work->opz;
+    s32 step = 3250 * 3250 / work->opz;
     s32 faces = work->faces;
     SVECTOR* vertex;
     s32 rnd;
@@ -103,7 +103,7 @@ static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
 // The pieces start where the vertices of `ot`, the shape the rock ends up in, are.
 void MagicBreakRock(RockWork* work) {
     u8* pool = (u8*)work->ot;
-    void* list = (u8*)(work->model + 1) + *work->model;
+    void* list = MODEL_POOL(work->model) + *work->model;
 
     work->faces = 0;
     SetSpadStack(SPAD_STACK);
@@ -135,7 +135,7 @@ static void RotateShard(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
     }                                                                                                                  \
     RotateShard(&SHARD.rotation, &work->matrix, &work->scale)
 
-// matrix = view * matrix, moved to where the ground is
+// matrix = view * matrix
 #define SET_SHARD_MATRIX()                                                                                             \
     gte_SetRotMatrix(&work->view);                                                                                     \
     gte_ldclmv(&work->matrix.m[0][0]);                                                                                 \
@@ -315,7 +315,7 @@ static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame)
 }
 
 void* MagicAddRock(RockWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;

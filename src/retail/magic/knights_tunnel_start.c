@@ -77,8 +77,8 @@ void MagicDrawTunnelGlow(void) {
     g_MagicTunnelGlowWork->scale.vx = g_MagicTunnelGlowWork->scale.vy = g_MagicTunnelGlowWork->scale.vz = 0x300;
     ScaleMatrix(&g_MagicTunnelGlowWork->mat, &g_MagicTunnelGlowWork->scale);
     g_MagicTunnelGlowWork->mat.t[0] = 0;
-    g_MagicTunnelGlowWork->mat.t[1] = -37;
-    g_MagicTunnelGlowWork->mat.t[2] = 0x200;
+    g_MagicTunnelGlowWork->mat.t[1] = TUNNEL_CENTER_Y;
+    g_MagicTunnelGlowWork->mat.t[2] = TUNNEL_CENTER_Z;
     SetRotMatrix(&g_MagicTunnelGlowWork->mat);
     SetTransMatrix(&g_MagicTunnelGlowWork->mat);
     SetFarColor(0, 0, 0);
@@ -130,6 +130,12 @@ void MagicDrawTunnelCore(void) {
     }
 }
 
+// Of the pulse
+#define PULSE_FADE_IN 36
+#define PULSE_FRAMES 359
+#define PULSE_FADE_OUT 30 // the last of these
+#define PULSE_PERIOD 15
+
 // A ball with a halo whose pulse gets stronger.
 void MagicDrawTunnelPulse(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
@@ -138,19 +144,19 @@ void MagicDrawTunnelPulse(void) {
     s32 size;
     s32 pulse;
 
-    if (frame < 36) {
-        t = (frame << 12) / 36;
+    if (frame < PULSE_FADE_IN) {
+        t = (frame << 12) / PULSE_FADE_IN;
         g_MagicPulse.color = 0x1000 - t;
         size = 0x40;
-    } else if ((frame -= 36) < 359) {
-        t = (frame << 12) / 359;
+    } else if ((frame -= PULSE_FADE_IN) < PULSE_FRAMES) {
+        t = (frame << 12) / PULSE_FRAMES;
         size = 0x40 + ((0x10 * t) >> 12);
-        pulse = -0x800 + ((0x1800 * ((rsin(((frame % 15) << 12) / 15) + 0x1000) / 2)) >> 12);
+        pulse = -0x800 + ((0x1800 * ((rsin(((frame % PULSE_PERIOD) << 12) / PULSE_PERIOD) + 0x1000) / 2)) >> 12);
         size = (size * (0x1000 + ((pulse * t) >> 12))) >> 12;
-        if (frame < 329) {
+        if (frame < PULSE_FRAMES - PULSE_FADE_OUT) {
             g_MagicPulse.color = 0;
         } else {
-            t = ((frame - 329) << 12) / 30;
+            t = ((frame - (PULSE_FRAMES - PULSE_FADE_OUT)) << 12) / PULSE_FADE_OUT;
             g_MagicPulse.color = t;
         }
     } else {
@@ -162,8 +168,8 @@ void MagicDrawTunnelPulse(void) {
     g_MagicPulseWork->rot.vz = effect->frame * 0x20;
     RotMatrixYXZ(&g_MagicPulseWork->rot, &g_MagicPulseWork->mat);
     g_MagicPulseWork->mat.t[0] = 0;
-    g_MagicPulseWork->mat.t[1] = -37;
-    g_MagicPulseWork->mat.t[2] = 0x200;
+    g_MagicPulseWork->mat.t[1] = TUNNEL_CENTER_Y;
+    g_MagicPulseWork->mat.t[2] = TUNNEL_CENTER_Z;
     g_MagicPulseWork->scale.vx = g_MagicPulseWork->scale.vy = g_MagicPulseWork->scale.vz = size;
     ScaleMatrix(&g_MagicPulseWork->mat, &g_MagicPulseWork->scale);
     SetRotMatrix(&g_MagicPulseWork->mat);
@@ -206,6 +212,8 @@ void MagicStartTunnelRays(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
+#define MIST_FADE_IN 37
+
 void MagicStartTunnelMist(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     KnightTunnelEffect* mist;
@@ -213,10 +221,10 @@ void MagicStartTunnelMist(void) {
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
             mist = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnelMist)];
-            mist->u.time.fadeIn = 37;
+            mist->u.time.fadeIn = MIST_FADE_IN;
             mist->u.time.hold = 115;
             mist->u.time.fadeOut = 108;
-        } else if (effect->frame == 37) {
+        } else if (effect->frame == MIST_FADE_IN) {
             MagicSpawnTunnel(&g_MagicTunnelMist);
             effect->startFrame = EFFECT_DONE;
         }
@@ -224,17 +232,21 @@ void MagicStartTunnelMist(void) {
     }
 }
 
+#define SPAWN_CORE(desc)                                                                                               \
+    core = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnelCore)];                                            \
+    core->core = &desc;                                                                                                \
+    core->u.pos.vx = 0;                                                                                                \
+    core->u.pos.vy = TUNNEL_CENTER_Y;                                                                                  \
+    core->u.pos.vz = TUNNEL_CENTER_Z
+
+
 void MagicStartTunnelPulse(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     KnightTunnelEffect* core;
 
     BattleEffectRegister(MagicDrawTunnelPulse);
     MagicSpawnTunnel(&g_MagicTunnelPulse);
-    core = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnelCore)];
-    core->core = &g_MagicCorePulse;
-    core->u.pos.vx = 0;
-    core->u.pos.vy = -37;
-    core->u.pos.vz = 0x200;
+    SPAWN_CORE(g_MagicCorePulse);
     effect->startFrame = EFFECT_DONE;
 }
 
@@ -242,11 +254,7 @@ void MagicStartTunnelCore(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     KnightTunnelEffect* core;
 
-    core = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnelCore)];
-    core->core = &g_MagicCoreLast;
-    core->u.pos.vx = 0;
-    core->u.pos.vy = -37;
-    core->u.pos.vz = 0x200;
+    SPAWN_CORE(g_MagicCoreLast);
     effect->startFrame = EFFECT_DONE;
 }
 

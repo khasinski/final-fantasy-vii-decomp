@@ -1,22 +1,23 @@
 #ifndef RETAIL_MAGIC_LASBOSS_H
 #define RETAIL_MAGIC_LASBOSS_H
 
-#include "effect.h"
+#include "play_sound.h"
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of a burst: its rotation
     s16 angle;
-    s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 pad1E;
-} MagicRiseEffect;
+    s16 pad16;
+    s16 scale; // of the smoke: how far it is from the axis
+    s16 smokeSize;
+    s16 pad1C[2];
+} MagicLasbossEffect;
 
-extern MagicRiseEffect g_BattleEffectSlots[];
+#define SPARK_FRAMES 10 // from where it starts to the charge
+
+extern MagicLasbossEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern s16 g_MagicTunnelScale;
 extern s16 g_MagicTargets;

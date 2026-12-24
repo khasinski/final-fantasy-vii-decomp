@@ -31,7 +31,7 @@ void MagicSortShards(void);
 void MagicDrawOrbitSpark(void);
 void MagicUpdatePath(void);
 void MagicDrawMuzzle(void);
-void MagicDrawBeam(void);
+void MagicDrawRing(void);
 void MagicDrawIce(void);
 void MagicDrawWind(void);
 

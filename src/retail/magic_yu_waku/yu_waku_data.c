@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect yu_waku.
 #include "../magic/effect_data.h"
+#include "../magic/yu_waku.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 481 + (row))
@@ -15,45 +16,45 @@ extern s32 g_YuWakuHeartModel7[];
 
 static SPRITE_ANIM(6) s_BubbleAnim0 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 0, 16, PAGE(1, 960, 0), PALETTE(2), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 16, 16, PAGE(1, 960, 0), PALETTE(2), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 32, 16, PAGE(1, 960, 0), PALETTE(2), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 48, 16, PAGE(1, 960, 0), PALETTE(2), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 64, 16, PAGE(1, 960, 0), PALETTE(2), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 80, 16, PAGE(1, 960, 0), PALETTE(2), 16, 16, 16, 16),
+        SPRITE_CELL(16, SPRITE_TRANS, 0, 1, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_CELL(16, SPRITE_TRANS, 1, 1, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_CELL(16, SPRITE_TRANS, 2, 1, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_CELL(16, SPRITE_TRANS, 3, 1, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_CELL(16, SPRITE_TRANS, 4, 1, PAGE(1, 960, 0), PALETTE(2)),
+        SPRITE_CELL(16, SPRITE_TRANS, 5, 1, PAGE(1, 960, 0), PALETTE(2)),
     },
 };
 
 static SPRITE_ANIM(6) s_BubbleAnim1 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 0, 32, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 16, 32, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 32, 32, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 48, 32, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 64, 32, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 80, 32, PAGE(1, 960, 0), PALETTE(3), 16, 16, 16, 16),
+        SPRITE_CELL(16, SPRITE_TRANS, 0, 2, PAGE(1, 960, 0), PALETTE(3)),
+        SPRITE_CELL(16, SPRITE_TRANS, 1, 2, PAGE(1, 960, 0), PALETTE(3)),
+        SPRITE_CELL(16, SPRITE_TRANS, 2, 2, PAGE(1, 960, 0), PALETTE(3)),
+        SPRITE_CELL(16, SPRITE_TRANS, 3, 2, PAGE(1, 960, 0), PALETTE(3)),
+        SPRITE_CELL(16, SPRITE_TRANS, 4, 2, PAGE(1, 960, 0), PALETTE(3)),
+        SPRITE_CELL(16, SPRITE_TRANS, 5, 2, PAGE(1, 960, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(6) s_BubbleAnim2 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 0, 48, PAGE(1, 960, 0), PALETTE(4), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 16, 48, PAGE(1, 960, 0), PALETTE(4), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 32, 48, PAGE(1, 960, 0), PALETTE(4), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 48, 48, PAGE(1, 960, 0), PALETTE(4), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 64, 48, PAGE(1, 960, 0), PALETTE(4), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 80, 48, PAGE(1, 960, 0), PALETTE(4), 16, 16, 16, 16),
+        SPRITE_CELL(16, SPRITE_TRANS, 0, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_CELL(16, SPRITE_TRANS, 1, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_CELL(16, SPRITE_TRANS, 2, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_CELL(16, SPRITE_TRANS, 3, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_CELL(16, SPRITE_TRANS, 4, 3, PAGE(1, 960, 0), PALETTE(4)),
+        SPRITE_CELL(16, SPRITE_TRANS, 5, 3, PAGE(1, 960, 0), PALETTE(4)),
     },
 };
 
 static SPRITE_ANIM(6) s_BubbleAnim3 = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 0, 64, PAGE(1, 960, 0), PALETTE(5), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 16, 64, PAGE(1, 960, 0), PALETTE(5), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 32, 64, PAGE(1, 960, 0), PALETTE(5), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 48, 64, PAGE(1, 960, 0), PALETTE(5), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 64, 64, PAGE(1, 960, 0), PALETTE(5), 16, 16, 16, 16),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -8, 80, 64, PAGE(1, 960, 0), PALETTE(5), 16, 16, 16, 16),
+        SPRITE_CELL(16, SPRITE_TRANS, 0, 4, PAGE(1, 960, 0), PALETTE(5)),
+        SPRITE_CELL(16, SPRITE_TRANS, 1, 4, PAGE(1, 960, 0), PALETTE(5)),
+        SPRITE_CELL(16, SPRITE_TRANS, 2, 4, PAGE(1, 960, 0), PALETTE(5)),
+        SPRITE_CELL(16, SPRITE_TRANS, 3, 4, PAGE(1, 960, 0), PALETTE(5)),
+        SPRITE_CELL(16, SPRITE_TRANS, 4, 4, PAGE(1, 960, 0), PALETTE(5)),
+        SPRITE_CELL(16, SPRITE_TRANS, 5, 4, PAGE(1, 960, 0), PALETTE(5)),
     },
 };
 
@@ -81,14 +82,14 @@ static SPRITE_ANIM(16) s_SparkAnim = {
 
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {64, 64, 64, SPRITE_POLY}};
 SpriteRenderDesc g_MagicBubble = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicBubbleFrames[4] = {
+SpriteAnim* g_MagicBubbleFrames[KIND_COUNT] = {
     (SpriteAnim*)&s_BubbleAnim0,
     (SpriteAnim*)&s_BubbleAnim1,
     (SpriteAnim*)&s_BubbleAnim2,
     (SpriteAnim*)&s_BubbleAnim3,
 };
 SpriteRenderDesc g_MagicDrop = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicDropFrames[4] = {
+SpriteAnim* g_MagicDropFrames[KIND_COUNT] = {
     (SpriteAnim*)&s_BubbleAnim0,
     (SpriteAnim*)&s_BubbleAnim1,
     (SpriteAnim*)&s_BubbleAnim2,

@@ -1,16 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "altema.h"
 
+#define STAR_FRAMES 15
+#define RING_FRAMES 40
+#define RING_FADE_FRAME 28
+
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicGlowModel[];
 extern BattleSpriteDesc g_MagicStarSprite;
 extern MATRIX g_MagicStarMatrix;
 
+// A star that flies out of the horizon. Its four pictures get larger or smaller.
 void MagicDrawStar(void) {
     MagicAltemaEffect* effect = CURRENT_EFFECT;
 
     if (effect->u.star.fading) {
-        g_MagicStarSprite.u = ((15 - effect->frame) >> 2) << 5;
+        g_MagicStarSprite.u = ((STAR_FRAMES - effect->frame) >> 2) << 5;
     } else {
         g_MagicStarSprite.u = (effect->frame >> 2) << 5;
     }
@@ -22,7 +27,7 @@ void MagicDrawStar(void) {
     SetTransMatrix(&g_MagicStarMatrix);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicStarSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 15) {
+        if (++effect->frame >= STAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->u.star.pos.vx += effect->u.star.velocity.vx;
@@ -45,23 +50,23 @@ void MagicDrawRing(void) {
     rotation.vz = 0x400;
     RotMatrix(&rotation, &matrix);
     matrix.t[0] = effect->u.ring.x;
-    matrix.t[1] = -30;
+    matrix.t[1] = HORIZON_Y;
     matrix.t[2] = effect->u.ring.depth;
     scale.vx = scale.vy = scale.vz = effect->u.ring.size;
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    ALTEMA_MODEL->model = g_MagicRingModel;
-    ALTEMA_MODEL->flags = MODEL_SEMI_TRANS;
-    ALTEMA_MODEL->uvOffset = 0;
-    ALTEMA_MODEL->color = level = 0x80;
-    ALTEMA_MODEL->tpage = 0x20;
-    ALTEMA_MODEL->clut = 0;
-    if (effect->frame >= 28) {
-        ALTEMA_MODEL->color = level - (effect->frame - 28) * 10;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = level = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame >= RING_FADE_FRAME) {
+        SCRATCH_MODEL->color = level - (effect->frame - RING_FADE_FRAME) * 10;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(ALTEMA_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 40) {
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->u.ring.x >= effect->u.ring.spacing) {
@@ -84,6 +89,7 @@ void MagicDrawRing(void) {
     }
 }
 
+// The light on the horizon before the flash.
 void MagicDrawGlow(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -95,20 +101,20 @@ void MagicDrawGlow(void) {
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     matrix.t[0] = 0;
-    matrix.t[1] = -30;
+    matrix.t[1] = HORIZON_Y;
     matrix.t[2] = 0x200;
     scale.vx = scale.vy = scale.vz = effect->u.glow.size;
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    ALTEMA_MODEL->model = g_MagicGlowModel;
-    ALTEMA_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    ALTEMA_MODEL->uvOffset = 0;
-    ALTEMA_MODEL->color = 0;
-    ALTEMA_MODEL->tpage = 0;
-    ALTEMA_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(ALTEMA_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 32) {
+    SCRATCH_MODEL->model = g_MagicGlowModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= FLASH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

@@ -1,18 +1,30 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "atomic.h"
 
+#define BALL_FRAME 20
+#define BOLT_FRAME 30
+#define SPARKLE_FRAME 50
+#define SPARKLES 6
+#define HIT_FRAME 90
 #define ATOMIC_FRAMES 100
+
+// Puts a part somewhere near the body of the target.
+#define PLACE_ON_TARGET(child)                                                                                         \
+    BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &(child)->pos);               \
+    (child)->pos.vx += rand() % 1000 - 500;                                                                            \
+    (child)->pos.vy += rand() % 1000 - 500;                                                                            \
+    (child)->pos.vz += rand() % 1000 - 500
 
 extern MagicAtomicEffect* g_MagicBallEffect;
 
-// Three phases: a ball gathers energy at the caster, a bolt joins it with the target, the target bursts.
+// Three phases: a ball gathers energy over the middle of the scene, a bolt joins it with the target, the target bursts.
 void MagicUpdatePath(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     MagicAtomicEffect* child;
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 flag;
     s16 i;
 
@@ -27,7 +39,7 @@ void MagicUpdatePath(void) {
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
         BattleFixedPointRampUpdateInit(0x1000, 20);
     }
-    if (effect->frame == 20) {
+    if (effect->frame == BALL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
         g_MagicBallEffect = child;
         child->pos.vx = 0;
@@ -41,7 +53,7 @@ void MagicUpdatePath(void) {
         child->pos.vy = 0;
         child->pos.vz = 0;
     }
-    if (effect->frame >= 30 && effect->frame < 38) {
+    if (effect->frame >= BOLT_FRAME && effect->frame < BOLT_FRAME + 8) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
         child->pos.vx = rand() % 4000 - 2000;
         child->pos.vy = 0;
@@ -52,7 +64,7 @@ void MagicUpdatePath(void) {
         other->pos.vy = 0;
         other->pos.vz = child->pos.vz;
     }
-    if (effect->frame == 30) {
+    if (effect->frame == BOLT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLight)];
         offset.vx = effect->velocity.vx - g_MagicBallEffect->pos.vx;
         offset.vy = effect->velocity.vy - g_MagicBallEffect->pos.vy;
@@ -87,8 +99,8 @@ void MagicUpdatePath(void) {
         child->pos.vz = effect->velocity.vz;
         child->kind = 1;
     }
-    if (effect->frame == 50) {
-        for (i = 0; i < 6; i++) {
+    if (effect->frame == SPARKLE_FRAME) {
+        for (i = 0; i < SPARKLES; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = effect->velocity.vy;
@@ -99,23 +111,17 @@ void MagicUpdatePath(void) {
             child->scale = rand() % 4 * 512 + 0x1800;
         }
     }
-    if (effect->frame >= 51 && effect->frame < 80) {
+    if (effect->frame >= SPARKLE_FRAME + 1 && effect->frame < 80) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-        child->pos.vx += rand() % 1000 - 500;
-        child->pos.vy += rand() % 1000 - 500;
-        child->pos.vz += rand() % 1000 - 500;
+        PLACE_ON_TARGET(child);
         child->kind = rand() % 4;
     }
-    if (effect->frame >= 87 && effect->frame < 94) {
+    if (effect->frame >= HIT_FRAME - 3 && effect->frame < HIT_FRAME + 4) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-        child->pos.vx += rand() % 1000 - 500;
-        child->pos.vy += rand() % 1000 - 500;
-        child->pos.vz += rand() % 1000 - 500;
-        child->kind = 4;
+        PLACE_ON_TARGET(child);
+        child->kind = LARGE_PUFF;
     }
-    if (effect->frame == 90) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
         BattlePlaySoundAtActor(0xFA, effect->target, 0);
         BattleFixedPointRampUpdateInit(0, 20);

@@ -1,17 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "beam_spark.h"
 
-#define SPARK_COUNT 200
-
-typedef struct {
-    s16 active;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicSpark;
-
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
-
+// A free spark, or NULL when all are in use.
 MagicSpark* MagicNewSpark(void) {
     s16 i;
 

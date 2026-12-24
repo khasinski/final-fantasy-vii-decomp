@@ -4,13 +4,13 @@
 #include "effect.h"
 #include "model_prims.h"
 
-// The piece of ground that breaks up under the targets.
+// The piece of ground that rises under the targets as a face and breaks up.
 #define SHARD_FADE_START 4
 #define SHARD_LIFE 12
 
 // One face of the ground, thrown up on its own.
 typedef struct {
-    SVECTOR pos;      // pad: when it goes, the further from the edge the later
+    SVECTOR pos;      // pad: when it goes, the lower the later
     SVECTOR rotation; // pad: how long it has been flying
     s16 spinX;
     s16 height;

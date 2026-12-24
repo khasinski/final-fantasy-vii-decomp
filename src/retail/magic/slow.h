@@ -3,6 +3,11 @@
 
 #include "effect.h"
 
+// The parts of the effect, in frames.
+#define FLIGHT_FRAMES 30 // the clock flies to the targets and opens
+#define TURN_FRAMES 15   // it turns to the camera
+#define BLOWUP_FRAMES 15
+
 typedef struct {
     s16 startFrame;
     s16 frame;

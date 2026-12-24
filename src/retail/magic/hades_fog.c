@@ -1,23 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[4];
-    s16 radius;
-    s16 angle;
-    s16 spin;
-    s16 radiusStep;
-    s16 reach;
-    s16 reachStep;
-    s16 height;
-    s16 heightStep;
-    s16 pad1C[2];
-} HadesFogEffect;
-
-extern HadesFogEffect g_BattleEffectSlots[];
-
 #define SET_FOG_RADIUS(radius) g_MagicFogRadius = (s16)((radius) / 3) * 2 - 100
 
 // The disc of the scene: it spreads over the ground, then the ground shakes, and at last it turns and sinks in.
@@ -25,7 +8,7 @@ void MagicUpdateFog(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesFogEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesFogEffect* slot = &CURRENT_EFFECT->fog;
     HadesDrawCtx* ctx = SCRATCHPAD;
     s32 frame;
     s16 radius;
@@ -76,7 +59,44 @@ void MagicUpdateFog(void) {
         } else if ((frame -= 34) < 99) {
             g_BattleWorldView.u.trans.vy = 0;
         } else if (g_MagicFinished < 0) {
-            slot->state = -1;
+            slot->startFrame = EFFECT_DONE;
+        }
+        slot->frame++;
+    }
+}
+
+// The disc of the scene and the dust around it.
+void MagicSpawnMist(void) {
+    EffectSlot* slot;
+    HadesEffect* child;
+    s32 i;
+
+    if (!g_BattlePaused) {
+        slot = &CURRENT_EFFECT->base;
+        if (slot->frame == 6) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFog)];
+            child->fog.radiusStep = 250;
+            child->fog.spin = 76;
+            child->fog.reachStep = 120;
+            child->fog.radius = 0;
+            child->fog.angle = 0;
+            child->fog.height = 0;
+            child->fog.reach = 0;
+            child->fog.heightStep = 157;
+
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
+            child->puffs.pos.vy = -110;
+            child->puffs.speed = 190;
+            child->puffs.speedStep = -8;
+            child->puffs.pos.vz = 0;
+            child->puffs.pos.vx = 0;
+            child->puffs.spawnCount = 4;
+            child->puffs.pool = 0;
+
+            for (i = HADES_PUFF_COUNT - 1; i >= 0; i--) {
+                g_MagicParticles->u.puffs[0][i].active = 0;
+            }
+            slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
     }

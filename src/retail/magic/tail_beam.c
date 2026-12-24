@@ -22,6 +22,8 @@ extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
+#define SWEEP_START 0x1000 // from the middle of the targets; the beam ends as far on the other side
+
 #include "thunder2_spike.c"
 
 // The beam from the caster to the point it sweeps.
@@ -59,6 +61,7 @@ void MagicDrawBeam(void) {
     }
 }
 
+// A ring that spreads on the ground and fades.
 void MagicDrawRing(void) {
 #ifdef RETAIL_JP
     SVECTOR angles;
@@ -99,6 +102,7 @@ void MagicDrawRing(void) {
     }
 }
 
+// Spikes, rings, dust and explosions where the beam has met a target.
 void MagicUpdateHit(void) {
     MATRIX rotation;
     SVECTOR angles;
@@ -146,9 +150,9 @@ void MagicUpdateHit(void) {
         radius = g_BattleModels[effect->target].collisionRadius;
 #endif
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos.vx = effect->velocity.vx + ((rsin(i * 0x555) * RING_RADIUS) >> 12);
+        child->pos.vx = effect->velocity.vx + ((rsin(i * (0x1000 / 3)) * RING_RADIUS) >> 12);
         child->pos.vy = 0;
-        child->pos.vz = effect->velocity.vz + ((rcos(i * 0x555) * RING_RADIUS) >> 12);
+        child->pos.vz = effect->velocity.vz + ((rcos(i * (0x1000 / 3)) * RING_RADIUS) >> 12);
     }
     if (effect->frame < 6) {
         for (i = 0; i < 2; i++) {
@@ -179,6 +183,7 @@ void MagicUpdateHit(void) {
     }
 }
 
+// Moves the end of the beam along the X axis. Each target is hit when the beam comes near it.
 void MagicUpdateSweep(void) {
     SVECTOR pos;
     MagicTailEffect* child;
@@ -217,7 +222,7 @@ void MagicUpdateSweep(void) {
         child->pos.vz = effect->pos.vz + rand() % 200 - 100;
         child->pos.vy = 0;
         child->type = 5;
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &pos);
                 distance = pos.vx - effect->pos.vx;
@@ -229,8 +234,8 @@ void MagicUpdateSweep(void) {
                     BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->velocity);
                     child->target = i;
                     command = &g_AkaoCmd;
-                    command->opcode = 0x29;
-                    command->params[0] = 0x40;
+                    command->opcode = AKAO_PLAY_SLOT1;
+                    command->params[0] = AKAO_PAN_CENTER;
                     command->params[1] = 0x176;
                     g_MagicTargets ^= 1 << i;
                     AkaoExec();
@@ -246,8 +251,8 @@ void MagicUpdateSweep(void) {
 
 void MagicUpdate(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles;
-    SVECTOR velocity;
+    SVECTOR angles; // the original reserves this space
+    SVECTOR velocity; // the original reserves this space
     MagicTailEffect* effect = CURRENT_EFFECT;
     MagicTailEffect* sweep;
 
@@ -256,13 +261,13 @@ void MagicUpdate(void) {
     }
     if (effect->frame == 0) {
         sweep = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSweep)];
-        sweep->pos.vx = effect->pos.vx + 0x1000;
+        sweep->pos.vx = effect->pos.vx + SWEEP_START;
         sweep->pos.vy = 0;
         sweep->pos.vz = effect->pos.vz;
-        sweep->velocity.vx = -0x222;
+        sweep->velocity.vx = -(2 * SWEEP_START / SWEEP_FRAMES);
         sweep->velocity.vy = sweep->velocity.vz = 0;
-        g_AkaoCmd.opcode = 0x28;
-        g_AkaoCmd.params[0] = 0x40;
+        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
+        g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
         g_AkaoCmd.params[1] = 0x173;
         AkaoExec();
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;

@@ -1,9 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "weapon_model.h"
+#include "effect_prims.h"
 
-// Braver.
-
+// Braver: the blade flashes, leaves a trail on its way down, and hits one target.
+#define FLASH_FRAME 10
+#define TRAIL_FRAME 17
+#define HIT_FRAME 26
 #define TRAIL_LENGTH 16
 #define TRAIL_LIFETIME 20
 
@@ -37,7 +40,7 @@ extern s32 g_MagicHitFrames;
 // A flash on the raised blade.
 void MagicDrawFlash(void) {
     s32 flag;
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame >> 8;
 
     g_MagicFlash.frameIndex = frame;
@@ -62,7 +65,7 @@ void MagicDrawTrail(void) {
     VECTOR tip;
     s32 flag;
     s32 p;
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     POLY_FT4* prim;
     s32 cur;
     s32 prev;
@@ -88,14 +91,14 @@ void MagicDrawTrail(void) {
             otz = RotAverage4(&g_MagicTrail[cur].hilt, &g_MagicTrail[cur].tip, &g_MagicTrail[prev].hilt,
                               &g_MagicTrail[prev].tip, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
                               (long*)&prim->x3, (long*)&p, (long*)&flag);
-            if (!(flag & 0x60000)) {
-                prim->tag = 0x09000000;
+            if (!(flag & GTE_CLIP_FLAGS)) {
+                prim->tag = PRIM_LENGTH(9);
                 *(u16*)&prim->u0 = 0x5080; // (128, 80)
                 *(u16*)&prim->u1 = 0x50C0;
                 *(u16*)&prim->u2 = 0x0080;
                 *(u16*)&prim->u3 = 0x00C0;
                 prim->clut = 0x7888;
-                *(u32*)&prim->r0 = 0x2E808080; // POLY_FT4, semi-transparent
+                *(u32*)&prim->r0 = FT4_GREY_TRANS;
                 prim->tpage = 0x2D;
                 AddPrim(&g_cDb->ot[otz >> 2], prim);
                 g_MagicPrimBuffer = prim + 1;
@@ -110,8 +113,9 @@ void MagicDrawTrail(void) {
     }
 }
 
+// On the body of the target.
 void MagicDrawHit(void) {
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame >> 8;
 
     if (frame < g_MagicHitFrames) {
@@ -127,31 +131,32 @@ void MagicDrawHit(void) {
     }
 }
 
+// The attack of one caster on one target.
 void MagicUpdatePair(void) {
-    MagicBraverEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicBraverEffect* effect = CURRENT_EFFECT;
     MagicBraverEffect* child;
 
     if (!g_BattlePaused) {
-        if (effect->frame == 10) {
+        if (effect->frame == FLASH_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
             child->caster = effect->caster;
         }
-        if (effect->frame == 17) {
+        if (effect->frame == TRAIL_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTrail)];
             child->caster = effect->caster;
         }
-        if (effect->frame == 26) {
+        if (effect->frame == HIT_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             child->depthBias = -g_BattleModels[effect->target].collisionRadius;
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&child->pos), 0x1B);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x1B);
             BattleQueueTargetImpact(effect->target);
             BattleFixedPointRampInit(1);
         }
-        if (effect->frame == 27) {
+        if (effect->frame == HIT_FRAME + 1) {
             BattleFixedPointRampReconfigure(1);
         }
-        if (effect->frame == 27) {
+        if (effect->frame == HIT_FRAME + 1) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

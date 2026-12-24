@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jibaku2.h"
 
+#define RAY_FRAMES 8
+
 extern SpriteRenderDesc g_MagicRay;
-extern void* g_BattlePrim;
 
 void MagicDrawRay(void) {
     MATRIX turn;
@@ -13,9 +14,7 @@ void MagicDrawRay(void) {
     MagicBlastEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 
     for (i = 0; i < 3; i++) {
-        matrix.m[2][i] = 0;
-        matrix.m[1][i] = 0;
-        matrix.m[0][i] = 0;
+        matrix.m[0][i] = matrix.m[1][i] = matrix.m[2][i] = 0;
     }
     rotation.vz = effect->elevation + 0x400;
     rotation.vx = 0;
@@ -35,7 +34,7 @@ void MagicDrawRay(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 8) {
+        if (++effect->frame == RAY_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

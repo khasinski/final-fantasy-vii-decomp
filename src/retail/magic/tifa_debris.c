@@ -1,40 +1,39 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaDebrisEffect g_BattleEffectSlots[];
 extern s32* g_MagicDebrisModels[];
 
+#define SHADOW_SHRINK_FRAMES 4 // at the end
+
+// Where the primitives of the battle for both pictures begin. The shadows are left out when they are nearly full.
+#define BATTLE_PRIMS_0 0x168000
+#define BATTLE_PRIMS_1 0x184000
+#define BATTLE_PRIMS_SHADOW 0x1B000
+
+// A rock of Final Heaven, with its shadow: the same model again, flat and black.
 void MagicDrawDebrisRock(void) {
     SVECTOR rot;
     MATRIX mat;
     MATRIX shadowMat;
     VECTOR scale;
-    TifaDebrisEffect* effect = CURRENT_EFFECT;
+    TifaDebrisEffect* effect = &CURRENT_EFFECT->rock;
     u32 limit;
     s32 s;
 
     rot.vx = effect->rotX;
     rot.vy = 0;
     rot.vz = effect->rotZ;
-    RotMatrix(&rot, &mat);
-    mat.t[0] = effect->pos.vx;
-    mat.t[1] = effect->pos.vy;
-    mat.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&mat, &scale);
-    CompMatrix(&g_BattleWorldView.m, &mat, &mat);
-    SetRotMatrix(&mat);
-    SetTransMatrix(&mat);
-    SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0, 0x20, 0);
+    PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
+    SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0, BLEND_ADD, 0);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 
     if (g_dbIndex == 0) {
-        limit = 0x168000;
+        limit = BATTLE_PRIMS_0;
     } else {
-        limit = 0x184000;
+        limit = BATTLE_PRIMS_1;
     }
-    limit += 0x1B000;
+    limit += BATTLE_PRIMS_SHADOW;
     if (((s32)g_BattlePrim & 0x7FFFFFFF) < (s32)limit) {
         rot.vx = 0;
         rot.vy = effect->pos.pad;
@@ -43,10 +42,11 @@ void MagicDrawDebrisRock(void) {
         shadowMat.t[0] = effect->pos.vx;
         shadowMat.t[1] = 0;
         shadowMat.t[2] = effect->pos.vz;
-        if (effect->frame < effect->duration - 4) {
+        if (effect->frame < effect->duration - SHADOW_SHRINK_FRAMES) {
             s = effect->scale;
         } else {
-            s = effect->scale - (effect->scale / 4) * (effect->frame - (effect->duration - 4));
+            s = effect->scale -
+                (effect->scale / SHADOW_SHRINK_FRAMES) * (effect->frame - (effect->duration - SHADOW_SHRINK_FRAMES));
         }
         scale.vx = scale.vz = s;
         scale.vy = 0;
@@ -54,9 +54,9 @@ void MagicDrawDebrisRock(void) {
         CompMatrix(&g_BattleWorldView.m, &shadowMat, &shadowMat);
         SetRotMatrix(&shadowMat);
         SetTransMatrix(&shadowMat);
-        SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0x1000, 0x20, 0);
+        SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0x1000, BLEND_ADD, 0);
         SetFarColor(0, 0, 0);
-        g_BattlePrim = BattleModelAddPrims(MODEL_DESC, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_BattlePrim);
     }
     if (effect->pos.vy > 0) {
         effect->startFrame = EFFECT_DONE;

@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/debaria.h"
 
-s16 g_MagicSineTable[1025] = {
+s16 g_MagicSines[1025] = {
 #include "../magic/sine_quarter.h"
 };
 s16 g_MagicShardFade[SHARD_FRAMES] = {

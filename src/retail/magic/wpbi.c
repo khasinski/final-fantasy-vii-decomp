@@ -47,7 +47,7 @@ void MagicDrawThrow(void) {
 void MagicUpdateThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -75,5 +75,5 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
         break;
     }
-    effect->trail = 0;
+    effect->u.trail = 0;
 }

@@ -1,4 +1,6 @@
 //! PSYQ=4.0 CC1=2.7.2
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0 g=false gcoff=false
 
 #include "chocobo_retail.h"
 #include <libetc.h>
@@ -12,9 +14,9 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
     register u32 id;
 
     if (course) {
-        g_ChocoboNextPacket = (u8*)0x801AE000;
+        g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_B_MODELS_SIZE);
     } else {
-        g_ChocoboNextPacket = (u8*)0x801AE800;
+        g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_A_MODELS_SIZE);
     }
     *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
     *(u32*)getScratchAddr(0x80) = 1;
@@ -24,7 +26,7 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         model->scale = MODEL_SCALE;
         g_ChocoboNextPacket = KawaiInitModel(model, g_ChocoboNextPacket, i);
         if (Savemap.memory_bank_3[CHOCOBO_VAR_SPECIAL_RIVAL] && i == 1) {
-            SET_MOUNT_LIGHT(-100, -100, -100);
+            SET_MODEL_LIGHT(-100, -100, -100);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLightParams);
             g_KawaiBufferIndex[0] = 1;
@@ -33,20 +35,20 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         } else if (g_ChocoboPlayerRacing && i == 0) {
             s32 color = Savemap.memory_bank_3[CHOCOBO_VAR_COLOR];
             g_ChocoboLightColors[i] = g_ChocoboPlayerLight[color];
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g,
+            SET_MODEL_LIGHT(g_ChocoboPlayerLight[color].r, g_ChocoboPlayerLight[color].g,
                             g_ChocoboPlayerLight[color].b);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLightParams);
-            SET_MOUNT_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g,
+            SET_MODEL_LIGHT(g_ChocoboPlayerLightAlt[color].r, g_ChocoboPlayerLightAlt[color].g,
                             g_ChocoboPlayerLightAlt[color].b);
             g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLightParams);
         } else {
             g_ChocoboLightColors[i] = g_ChocoboMountLight[i];
-            SET_MOUNT_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
+            SET_MODEL_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
             g_KawaiBufferIndex[0] = 0;
             KawaiLightModel(model, g_ChocoboLightParams);
-            SET_MOUNT_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
+            SET_MODEL_LIGHT(g_ChocoboMountLight[i].r, g_ChocoboMountLight[i].g, g_ChocoboMountLight[i].b);
             g_KawaiBufferIndex[0] = 1;
             KawaiLightModel(model, g_ChocoboLightParams);
         }
@@ -95,7 +97,8 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
             continue;
         }
         model = &data->models[g_ChocoboTrack->props[i].model];
-        parts = (FieldModelPart*)(model->modelData + model->partsOffset); // never used
+        // Not used, like in the original: the builds without optimization compute it and store it in a local variable.
+        parts = (FieldModelPart*)(model->modelData + model->partsOffset);
         *(u8*)getScratchAddr(0x80) = 0xFF;
         ChocoboSetSemiTrans(model, (u8*)getScratchAddr(0x80));
     }

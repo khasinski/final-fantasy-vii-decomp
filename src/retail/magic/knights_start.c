@@ -1,16 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[8];
-    KnightModel* knight;
-    s16 pad18[4];
-} KnightStartEffect;
-
-extern KnightStartEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicCasterPlace;
+extern KnightEffect g_BattleEffectSlots[];
 extern s16 g_MagicKnightSwordBones[];
 extern s32 g_MagicKnightParams[];
 extern KnightView g_MagicKnightViews[KNIGHTS];
@@ -18,14 +9,13 @@ extern s32 g_MagicKnightCount;
 extern VECTOR g_BattleCameraUp;
 
 void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
-void BattleWaitCdrom(void);
 
 // Sets the next knight up. The file starts with the offsets of its parts, in words.
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     SVECTOR target;
     SVECTOR eye;
     MATRIX look;
-    KnightStartEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(update)];
+    KnightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(update)];
 
     BattleWaitCdrom();
     MagicInitKnightSkeleton((KnightSkeletonInit*)(file + file[1]), knight);
@@ -41,15 +31,15 @@ void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     knight->flags = 0;
     effect->knight = knight;
 
-    ApplyMatrixSV(&g_MagicCasterPlace, &g_MagicKnightViews[g_MagicKnightCount].target, &target);
-    target.vx += g_MagicCasterPlace.t[0];
-    target.vy += g_MagicCasterPlace.t[1];
-    target.vz += g_MagicCasterPlace.t[2];
-    ApplyMatrixSV(&g_MagicCasterPlace, &g_MagicKnightViews[g_MagicKnightCount].eye, &eye);
-    eye.vx += g_MagicCasterPlace.t[0];
-    eye.vy += g_MagicCasterPlace.t[1];
-    eye.vz += g_MagicCasterPlace.t[2];
+    ApplyMatrixSV(&g_MagicPlace, &g_MagicKnightViews[g_MagicKnightCount].target, &target);
+    target.vx += g_MagicPlace.t[0];
+    target.vy += g_MagicPlace.t[1];
+    target.vz += g_MagicPlace.t[2];
+    ApplyMatrixSV(&g_MagicPlace, &g_MagicKnightViews[g_MagicKnightCount].eye, &eye);
+    eye.vx += g_MagicPlace.t[0];
+    eye.vy += g_MagicPlace.t[1];
+    eye.vz += g_MagicPlace.t[2];
     BattleLookAt(&look, &eye, &target, &g_BattleCameraUp);
-    CompMatrix(&look, &g_MagicCasterPlace, &knight->place);
+    CompMatrix(&look, &g_MagicPlace, &knight->place);
     g_MagicKnightCount++;
 }

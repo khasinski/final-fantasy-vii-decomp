@@ -14,11 +14,7 @@ void MagicDrawStab(void) {
     rotation.vy = 0;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicThrowDirection, &axis), &facing, &axis);
-    MulMatrix2(&facing, &matrix);
+    PLACE_THROW(matrix, effect, facing, axis);
     SET_THROW_MODEL(matrix, offset, 380);
     DRAW_THROW_MODEL(effect, 22, 512);
     if (!g_BattlePaused) {
@@ -42,11 +38,7 @@ void MagicDrawSpinningThrow(void) {
     rotation.vy = effect->angle;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicThrowDirection, &axis), &facing, &axis);
-    MulMatrix2(&facing, &matrix);
+    PLACE_THROW(matrix, effect, facing, axis);
     SET_THROW_MODEL(matrix, offset, 0);
     DRAW_THROW_MODEL(effect, 6, 170);
     if (!g_BattlePaused) {
@@ -63,7 +55,7 @@ void MagicDrawSpinningThrow(void) {
 void MagicUpdateStab(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -79,7 +71,7 @@ void MagicUpdateStab(void) {
 void MagicUpdateSpinningThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     s32 speed;
 
     if (g_BattlePaused) {
@@ -110,5 +102,5 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpinningThrow)];
         break;
     }
-    effect->trail = 0;
+    effect->u.trail = 0;
 }

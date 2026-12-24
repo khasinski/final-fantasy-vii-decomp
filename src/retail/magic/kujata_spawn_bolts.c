@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicDrawBolt(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame;
     s32 t;
 
@@ -19,7 +19,7 @@ void MagicDrawBolt(void) {
             t = (frame << 12) / 5;
             g_MagicBoltModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -27,7 +27,7 @@ void MagicDrawBolt(void) {
     RotMatrixYXZ(&slot->rot, &g_MagicBoltWork->mat);
     g_MagicBoltWork->mat.t[0] = (slot->pos.vx * g_MagicBoltSpread) >> 12;
     g_MagicBoltWork->mat.t[1] = 0;
-    g_MagicBoltWork->mat.t[2] = ((slot->pos.vz * g_MagicBoltSpread) >> 12) - 5000;
+    g_MagicBoltWork->mat.t[2] = ((slot->pos.vz * g_MagicBoltSpread) >> 12) + KUJATA_SCENE_Z;
     CompMatrix(&g_MagicView, &g_MagicBoltWork->mat, &g_MagicBoltWork->mat);
     ScaleMatrix(&g_MagicBoltWork->mat, &g_MagicBoltWork->scale);
     SetRotMatrix(&g_MagicBoltWork->mat);
@@ -40,7 +40,7 @@ void MagicDrawBolt(void) {
 }
 
 void MagicSpawnBolts(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 i;
     s32 angle;
@@ -57,7 +57,7 @@ void MagicSpawnBolts(void) {
         }
         slot->frame++;
         if (slot->frame >= 20) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

@@ -1,19 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin1.h"
+#include "effect_prims.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rotation;
-    s16 scale;
-    s16 width;
-    s16 pad18[4];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 typedef struct {
     SVECTOR vector;
     VECTOR scale;
@@ -35,23 +23,13 @@ extern s32 g_MagicSpearTrailStep;
 extern s32 g_MagicSpearHasTrail;
 extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 s32 MagicEaseCamera(s32 progress, s32 strength);
-void MagicUpdateZoom(void);
-
-void MagicStartZoom(s32 from, s32 to, s32 frames) {
-    MagicOdinEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateZoom)];
-
-    effect->pos.vx = from;
-    effect->pos.vy = to;
-    effect->pos.vz = frames;
-}
 
 // In the hand, thrown up out of sight, coming down large and small again, and in the target.
 void MagicDrawSpear(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
-    MATRIX* hand = &g_BattleModels[3].boneTransforms[ODIN_SPEAR_BONE].m;
+    MATRIX* hand = &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SPEAR_BONE].m;
     MATRIX* matrix;
     POLY_G4* poly;
     s32 progress;
@@ -165,10 +143,10 @@ void MagicDrawSpear(void) {
             &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][0], &g_MagicSpearTrail[g_MagicSpearTrailStep ^ 1][1],
             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicSpearWork->p,
             &g_MagicSpearWork->flag);
-        if (!(g_MagicSpearWork->flag & 0x60000)) {
-            poly->tag = 0x08000000;
-            *(u32*)&poly->r0 = *(u32*)&poly->r1 = 0x3A000000;
-            *(u32*)&poly->r2 = *(u32*)&poly->r3 = 0x3A400080;
+        if (!(g_MagicSpearWork->flag & GTE_CLIP_FLAGS)) {
+            poly->tag = PRIM_LENGTH(8);
+            *(u32*)&poly->r0 = *(u32*)&poly->r1 = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+            *(u32*)&poly->r2 = *(u32*)&poly->r3 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0x400080;
             AddPrim(&g_cDb->ot[g_MagicSpearWork->depth >> 2], poly);
             g_BattlePrim = poly + 1;
         }

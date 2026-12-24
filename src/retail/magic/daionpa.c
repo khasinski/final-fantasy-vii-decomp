@@ -10,8 +10,8 @@ void MagicUpdateSonic(void) {
     SVECTOR rotation;
     MATRIX matrix;
     s32 flag;
-    MagicSonicEffect* effect = CURRENT_EFFECT;
-    MagicSonicEffect* child;
+    MagicJammerEffect* effect = CURRENT_EFFECT;
+    MagicJammerEffect* child;
     s16 angle;
     s16 i;
     s16 j;
@@ -33,7 +33,7 @@ void MagicUpdateSonic(void) {
             offset.vy = rsin(angle) * 100 >> 12;
             offset.vz = 0;
             rotation.vx = rotation.vz = 0;
-            rotation.vy = child->angle =
+            rotation.vy = child->yaw =
                 ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
             RotMatrixYXZ(&rotation, &matrix);
             matrix.t[0] = child->velocity.vx;
@@ -53,7 +53,7 @@ void MagicUpdateSonic(void) {
         g_BattleStageFarColor.g = 0;
         g_BattleStageFarColor.b = 0x20;
 #endif
-        BattlePlaySoundAtActor(0xF6, -1, 0x40);
+        BattlePlaySoundAtActor(0xF6, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 54) {
         for (i = 0; i < 10; i++) {
@@ -62,7 +62,7 @@ void MagicUpdateSonic(void) {
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
             }
         }
-        BattlePlaySoundAtActor(0x189, -1, 0x40);
+        BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 57 && effect->frame < 64) {
         for (i = 0; i < 10; i++) {
@@ -104,7 +104,7 @@ void MagicUpdateSonic(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    MagicSonicEffect* effect;
+    MagicJammerEffect* effect;
 
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;

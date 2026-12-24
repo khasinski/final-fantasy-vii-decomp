@@ -3,46 +3,21 @@
 #include "props.h"
 
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_BALLOON_MODEL 0xB8
 #define SNOW_BALLOON_TIME 60
-#define SNOW_PROP_AFTER_HIT SnowPropFallen
 #else
-#define SNOW_BALLOON_MODEL 0xF0
 #define SNOW_BALLOON_TIME 120
-#define SNOW_PROP_AFTER_HIT SnowPropHitState
 #endif
 
-#ifdef SNOW_SECOND_COURSE
-extern u16 g_SnowBalloonScore;
-#endif
 u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 
-void SnowSpawnBonusRing(void);
-void SnowSpawnBonusStars(void);
-void SNOW_PROP_AFTER_HIT(SnowProp* prop);
+#ifdef SNOW_SECOND_COURSE
+// Both take a section, which the original leaves out here. They stay in any section.
+void SnowSpawnBonusRing();
+void SnowSpawnBonusStars();
+#endif
 void SnowPropFloat(SnowProp* prop);
-void SnowPropSink(SnowProp* prop);
-void SnowPropIdle(SnowProp* prop);
-
-void SnowPropObstacle(SnowProp* prop) {
-    if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            SnowPlaySfx(2, SNOW_SFX_10C, 0);
-        }
-        prop->init.update = SNOW_PROP_AFTER_HIT;
-    }
-}
 
 #ifndef SNOW_SECOND_COURSE
-// Every kind of prop has its own copy of the routine that blinks and
-// removes it after a hit.
-void SnowPropHitState(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
-        prop->active = 0;
-    }
-}
-
 void SnowPropBalloonBob(SnowProp* prop) {
     if (prop->hitFlags) {
         prop->active = 0;
@@ -50,8 +25,8 @@ void SnowPropBalloonBob(SnowProp* prop) {
         g_SnowBalloonCount += g_SnowBalloonPoints[prop->init.param[0]];
     } else {
         s16 t = prop->timer++;
-        prop->init.model = ((t >> 3) & 3) + SNOW_BALLOON_MODEL;
-        prop->init.pos.y += rsin(t << 5) * 2;
+        prop->init.model = ((t >> 3) & 3) + SNOW_MODEL_BALLOON;
+        prop->init.pos.vy += rsin(t << 5) * 2;
         if (abs(g_SnowHitSection - prop->section) < 2) {
             prop->init.update = SnowPropFloat;
         }
@@ -66,11 +41,11 @@ void SnowPropBalloonCollect(SnowProp* prop) {
         prop->active = 0;
         SnowPlaySfx(3, SNOW_SFX_BALLOON, 0);
         switch (prop->init.param[0]) {
-            case 3:
+            case SNOW_BALLOON_RING:
                 SnowSpawnBonusRing();
                 g_SnowTimeTrial = 1;
                 break;
-            case 4:
+            case SNOW_BALLOON_STARS:
                 SnowSpawnBonusStars();
                 g_SnowDoublePush = 1;
                 break;
@@ -80,8 +55,8 @@ void SnowPropBalloonCollect(SnowProp* prop) {
         }
     } else {
         phase = prop->timer++;
-        prop->init.model = ((phase >> 3) & 3) + SNOW_BALLOON_MODEL;
-        prop->init.pos.y += rsin(phase << 5) << 1;
+        prop->init.model = ((phase >> 3) & 3) + SNOW_MODEL_BALLOON;
+        prop->init.pos.vy += rsin(phase << 5) << 1;
         if (g_SnowHitSection) {
             diff = g_SnowHitSection - prop->section;
             if (diff < 0) {
@@ -98,40 +73,12 @@ void SnowPropBalloonCollect(SnowProp* prop) {
 
 void SnowPropFloat(SnowProp* prop) {
     if (prop->bounces++ > SNOW_BALLOON_TIME) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
-    prop->init.model = (((u16)prop->timer++ >> 3) & 3) + SNOW_BALLOON_MODEL;
-    prop->init.pos.y += prop->velY;
-    prop->velY -= 2048;
+    prop->init.model = (((u16)prop->timer++ >> 3) & 3) + SNOW_MODEL_BALLOON;
+    prop->init.pos.vy += prop->velocity.vy;
+    prop->velocity.vy -= 2048;
 }
-
-#ifndef SNOW_SECOND_COURSE
-void SnowPropHitToSink(SnowProp* prop) {
-    if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            prop->init.update = SnowPropSink;
-            SnowPlaySfx(1, SNOW_SFX_10C, 0x7F);
-        } else {
-            prop->init.update = SnowPropIdle;
-        }
-    }
-}
-
-void SnowPropSink(SnowProp* prop) {
-    prop->init.rot.vx += rsin(prop->timer++ >> 1) >> 2;
-    prop->init.rot.pad = 0;
-    if (prop->init.rot.vx > 0x480) {
-        prop->init.update = SnowPropIdle;
-    }
-}
-
-void SnowPropIdle(SnowProp* prop) {
-    if (prop->phase++ > 60 && prop->fade++ > 30) {
-        prop->active = 0;
-    }
-}
-#endif

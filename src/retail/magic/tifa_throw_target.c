@@ -8,7 +8,7 @@ extern VECTOR g_MagicTargetBody;
 extern VECTOR g_MagicTargetBodyDir;
 extern VECTOR g_MagicThrowAxis;
 
-// The point between Tifa's arms where she holds the target.
+// Where Tifa holds the target: a quarter of the way from her hand to part 28.
 #define UPDATE_HOLD_POS(point)                                                                                         \
     (point).vx = 0;                                                                                                    \
     (point).vy = 0;                                                                                                    \
@@ -25,7 +25,7 @@ void MagicTifaThrowTarget(void) {
     SVECTOR rotated;
     SVECTOR pos;
     MATRIX mat;
-    MATRIX unused; // The original stack frame reserves a further 32 bytes.
+    MATRIX unused; // the original reserves this space
     TifaTargetEffect* effect;
     s32 i;  // also the angle: the original has both in one variable
     s32 id; // also the side Tifa stands on
@@ -33,7 +33,7 @@ void MagicTifaThrowTarget(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = CURRENT_EFFECT;
+    effect = &CURRENT_EFFECT->target;
     if (effect->frame == 0) {
         SAVE_TARGET(effect->target);
         g_BattleModels[effect->target].rootRot.vy = g_BattleModels[effect->target].defaultRotY;
@@ -69,6 +69,7 @@ void MagicTifaThrowTarget(void) {
             }
             effect->rotStep = i / 14;
         }
+        // Left from debugging: the masks of the battle are overwritten with coordinates.
         g_BattleSennkokuTargetMask = g_MagicTargetHead.vx;
         g_BattleSennkokuCandidateMask = g_BattleModels[effect->target].rootTrans.vx;
         UPDATE_HOLD_POS(point);

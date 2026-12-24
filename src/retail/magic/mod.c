@@ -1,15 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mod.h"
 
+// Of the attack
+#define SERPENT_FRAME 10
+// After the serpent has arrived
+#define HIT_FRAME 20
+#define FIRST_PUFFS_FRAME 40
+#define SECOND_PUFFS_FRAME 60
+#define END_FRAME 90
+
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffAnims[3];
 extern s16 g_MagicTrailCursor;
 extern ModelRenderDesc g_MagicSegment;
-extern s32* g_MagicSegmentModels[SEGMENT_COUNT];
 extern s32* g_MagicHeadModels[4];
 extern s32* g_MagicHeadLights[3];
 extern s16 g_MagicSegmentLevel;
-extern s16 g_MagicSegmentScales[SEGMENT_COUNT];
 extern ModelRenderDesc g_MagicShadow;
 extern SVECTOR g_MagicShadowAngles;
 extern SpriteRenderDesc g_MagicRing;
@@ -51,11 +57,11 @@ void MagicDrawSerpent(void) {
 
     if (effect->frame >= 15) {
         for (segment = 0; segment < SEGMENT_COUNT; segment++) {
-            point = &g_MagicTrail[(g_MagicTrailCursor + segment + 1) & 15];
+            point = &g_MagicTrail[(g_MagicTrailCursor + segment + 1) & (TRAIL_LENGTH - 1)];
             pos.vx = point->vx;
             pos.vy = point->vy;
             pos.vz = point->vz;
-            ahead = &g_MagicTrail[(g_MagicTrailCursor + segment + 2) & 15];
+            ahead = &g_MagicTrail[(g_MagicTrailCursor + segment + 2) & (TRAIL_LENGTH - 1)];
             next.vx = ahead->vx;
             next.vy = ahead->vy;
             next.vz = ahead->vz;
@@ -102,7 +108,7 @@ void MagicDrawSerpent(void) {
         if (effect->step + 5 < effect->frame) {
             segment = rand() % SEGMENT_COUNT + 1;
             puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-            near = &g_MagicTrail[(g_MagicTrailCursor + segment) & 15];
+            near = &g_MagicTrail[(g_MagicTrailCursor + segment) & (TRAIL_LENGTH - 1)];
             puff->pos.vx = near->vx;
             puff->pos.vy = near->vy;
             puff->pos.vz = near->vz;
@@ -114,7 +120,7 @@ void MagicDrawSerpent(void) {
         g_MagicTrail[g_MagicTrailCursor].vx = effect->pos.vx + ((rsin(effect->frame << 8) * effect->radius) >> 12);
         g_MagicTrail[g_MagicTrailCursor].vz = effect->pos.vz + ((rcos(effect->frame << 8) * effect->radius) >> 12);
         g_MagicTrail[g_MagicTrailCursor].vy = effect->pos.vy;
-        g_MagicTrailCursor = (g_MagicTrailCursor - 1) & 15;
+        g_MagicTrailCursor = (g_MagicTrailCursor - 1) & (TRAIL_LENGTH - 1);
         if (effect->frame >= 24 && effect->frame < 40) {
             g_MagicSegmentLevel++;
         }
@@ -131,7 +137,7 @@ void MagicDrawSerpent(void) {
 void MagicDrawShadow(void) {
     VECTOR scale;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MATRIX view;
     MagicSerpentEffect* effect = CURRENT_EFFECT;
 
@@ -151,7 +157,7 @@ void MagicDrawShadow(void) {
         if (effect->frame < 16) {
             effect->radius += 8;
         }
-        if (effect->frame >= 45) {
+        if (effect->frame >= SHADOW_FRAMES - 15) {
             effect->radius -= 8;
         }
         effect->frame++;
@@ -178,7 +184,7 @@ void MagicDrawRing(void) {
         if (effect->frame < 16) {
             effect->radius += 8;
         }
-        if (effect->frame >= 45) {
+        if (effect->frame >= SHADOW_FRAMES - 15) {
             effect->radius -= 8;
         }
         effect->frame++;
@@ -186,4 +192,120 @@ void MagicDrawRing(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
+}
+
+// Clouds of dust around the caster, lower and lower.
+void MagicUpdatePuffs(void) {
+    MagicSerpentEffect* effect = CURRENT_EFFECT;
+    MagicSerpentEffect* puff;
+    s16 angle;
+    s16 i;
+    s32 offset;
+    s32 height;
+
+    if (!g_BattlePaused) {
+        for (i = 0; i < 2; i++) {
+            angle = rand() % 0x1000;
+            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+            puff->pos.vx = effect->pos.vx + ((rsin(angle) * 400) >> 12);
+            offset = rand();
+            height = (u16)effect->pos.vy + effect->frame * 30;
+            puff->pos.vy = offset % 600 + height - 800;
+            puff->pos.vz = effect->pos.vz + ((rcos(angle) * 400) >> 12);
+            puff->type = effect->type;
+        }
+        effect->frame++;
+        if (effect->frame == PUFF_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdateAttack(void) {
+    SVECTOR offset;
+    MagicSerpentEffect* effect = CURRENT_EFFECT;
+    MagicSerpentEffect* child;
+    SVECTOR* point;
+    s16 angle;
+    s16 distance;
+    s16 i;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == SERPENT_FRAME) {
+        angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSerpent)];
+        child->pos.vx = effect->pos.vx - ((rsin(angle) * 4800) >> 12);
+        child->pos.vz = effect->pos.vz - ((rcos(angle) * 4800) >> 12);
+        child->pos.vy = -1200;
+        for (i = 0; i < TRAIL_LENGTH; i++) {
+            point = &g_MagicTrail[i];
+            point->vx = child->pos.vx;
+            point->vy = child->pos.vy;
+            point->vz = child->pos.vz;
+        }
+        offset.vx = effect->velocity.vx - child->pos.vx;
+        offset.vz = effect->velocity.vz - child->pos.vz;
+        distance = SquareRoot0(offset.vx * offset.vx + offset.vz * offset.vz);
+        child->radius = 0;
+        child->step = distance / 200;
+        child->velocity.vx = (rsin(angle) * 200) >> 12;
+        child->velocity.vz = (rcos(angle) * 200) >> 12;
+        child->velocity.vy = 1000 / distance;
+        effect->step = child->step + SERPENT_FRAME;
+    }
+    if (effect->frame == 34) {
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x69);
+    }
+    if (effect->frame == effect->step) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShadow)];
+        child->pos.vx = effect->velocity.vx;
+        child->pos.vy = effect->velocity.vy;
+        child->pos.vz = effect->velocity.vz;
+        child->radius = 0;
+        for (i = 0; i < RING_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child->pos.vx = effect->velocity.vx;
+            child->pos.vy = effect->velocity.vy;
+            child->pos.vz = effect->velocity.vz;
+            child->type = rand() % 2;
+            child->step = rand() % 4;
+            child->radius = 0;
+            child->angle = i * 0x80;
+        }
+        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x10;
+        BattleFixedPointRampUpdateInit(0x1000, 10);
+        PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->velocity), 0x241);
+    }
+    if (effect->frame == effect->step + HIT_FRAME) {
+        BattleQueueTargetImpact(effect->target);
+    }
+    if (effect->frame == effect->step + FIRST_PUFFS_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
+        child->type = 0;
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1F);
+    }
+    if (effect->frame == effect->step + SECOND_PUFFS_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
+        child->type = 1;
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 8);
+    }
+    effect->frame++;
+    if (effect->frame == effect->step + END_FRAME) {
+        BattleFixedPointRampUpdateInit(0, 10);
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+void MagicAttachTarget(s32 target, s32 caster) {
+    MagicSerpentEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    copyVector(&effect->velocity, &g_BattleModels[target].rootTrans);
+    effect->caster = caster;
+    effect->target = target;
+    effect->step = 300;
 }

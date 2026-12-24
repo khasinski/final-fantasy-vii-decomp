@@ -31,7 +31,7 @@ void DRAW_ROCK(void) {
     s32 picture;
 
     size = (effect->radius << 12) / ROCK_RADIUS;
-    if (effect->frame < 12) {
+    if (effect->frame < GROW_FRAMES) {
         height = 0x10;
     } else if (effect->frame < 16) {
         height = size - size / 4 * (16 - effect->frame);
@@ -51,13 +51,13 @@ void DRAW_ROCK(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
-        EFFECT_DESC->model = g_MagicRockModel;
-        EFFECT_DESC->flags = 0;
-        EFFECT_DESC->uvOffset = 0;
-        EFFECT_DESC->color = 0x80;
-        EFFECT_DESC->tpage = 0;
-        EFFECT_DESC->clut = 0;
-        g_MagicPrimBuffer = BattleModelAddPrims(EFFECT_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+        SCRATCH_MODEL->model = g_MagicRockModel;
+        SCRATCH_MODEL->flags = 0;
+        SCRATCH_MODEL->uvOffset = 0;
+        SCRATCH_MODEL->color = 0x80;
+        SCRATCH_MODEL->tpage = 0;
+        SCRATCH_MODEL->clut = 0;
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         ROCK_WORK->model = g_MagicRockModel;
         ROCK_WORK->otLen = 12;
@@ -76,7 +76,7 @@ void DRAW_ROCK(void) {
         return;
     }
     if (effect->frame == BREAK_FRAME) {
-        for (size = 0; size < ACTOR_COUNT; size++) {
+        for (size = 0; size < NUM_BATTLE_ACTOR; size++) {
             if ((1 << size) & g_MagicTargets) {
                 BattleQueueTargetImpact(size);
             }

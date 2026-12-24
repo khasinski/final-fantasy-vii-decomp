@@ -1,10 +1,16 @@
 //! PSYQ=3.5 CC1=2.6.3 COMM=true
 #include "tmd.h"
+#include "draw.h"
 #include "props.h"
 #include "snow.h"
 #include <libgpu.h>
 #include <inline_o.h>
 #include <gtemac.h>
+
+// A faster rider knocks the prop away, and tumbles instead of crashing above the second limit.
+#define SNOW_FAST_HIT_SPEED 0x100
+#define SNOW_TUMBLE_SPEED 0x280
+#define SNOW_ROW_POLYS 12 // in a row across the course
 
 void SnowRestorePosition(void);
 
@@ -20,11 +26,11 @@ void SnowRestorePosition(void);
 #define SNOW_UPDATE(prop, work) (prop)->init.update(prop)
 #endif
 
-void SnowUpdateProps(SnowPropWork* work) {
+void SnowUpdateProps(SnowDrawWork* work) {
     SnowProp* prop;
     SnowTmdQueueItem* item;
     SnowTmdQueueItem* sub;
-    SnowPos* rider;
+    SnowPoint* rider;
     s16* cell;
     s32 radius;
     s32 slot;
@@ -32,9 +38,9 @@ void SnowUpdateProps(SnowPropWork* work) {
     s32 delta;
     s32 i;
 
-    work->section = g_SnowCurSec;
-    work->running = g_SnowRunActive;
-    rider = &work->rider;
+    work->segment = g_SnowCurSec;
+    work->flag.running = g_SnowRunActive;
+    rider = &work->u.rider;
     rider->x = g_SnowRider.position.vx >> 12;
     rider->y = g_SnowRider.position.vy >> 12;
     rider->z = g_SnowRider.position.vz >> 12;
@@ -42,12 +48,12 @@ void SnowUpdateProps(SnowPropWork* work) {
         if (!prop->active) {
             continue;
         }
-        if (!SNOW_KEEPS(prop) && prop->section < work->section) {
+        if (!SNOW_KEEPS(prop) && prop->section < work->segment) {
             prop->active = 0;
             g_SnowPropSlot = i;
             continue;
         }
-        if (work->running && prop->init.update) {
+        if (work->flag.running && prop->init.update) {
             SNOW_UPDATE(prop, work);
             if (!prop->active) {
                 continue;
@@ -71,9 +77,9 @@ void SnowUpdateProps(SnowPropWork* work) {
         } else {
             work->mat = prop->matrix;
         }
-        work->mat.t[0] = (prop->init.pos.x >> 12) - work->origin.x;
-        work->mat.t[1] = (prop->init.pos.y >> 12) - work->origin.y;
-        work->mat.t[2] = (prop->init.pos.z >> 12) - work->origin.z;
+        work->mat.t[0] = (prop->init.pos.vx >> 12) - work->origin.x;
+        work->mat.t[1] = (prop->init.pos.vy >> 12) - work->origin.y;
+        work->mat.t[2] = (prop->init.pos.vz >> 12) - work->origin.z;
         gte_CompMatrix(&work->camera, &work->mat, &work->mat);
 
 #ifdef SNOW_SECOND_COURSE
@@ -95,7 +101,7 @@ void SnowUpdateProps(SnowPropWork* work) {
             }
         }
 
-        if (!prop->init.hitRadius || (!SNOW_KEEPS(prop) && prop->section != work->section)) {
+        if (!prop->init.hitRadius || (!SNOW_KEEPS(prop) && prop->section != work->segment)) {
             continue;
         }
         // A rider who is already falling is spared for the first frames.
@@ -107,7 +113,7 @@ void SnowUpdateProps(SnowPropWork* work) {
                 continue;
             }
         }
-        delta = prop->init.pos.y >> 12;
+        delta = prop->init.pos.vy >> 12;
         value = delta - prop->init.hitAbove;
         if (rider->y < value) {
             continue;
@@ -119,31 +125,31 @@ void SnowUpdateProps(SnowPropWork* work) {
         value = delta - prop->init.hitBelow;
         slot = rider->y < value;
         radius = prop->init.hitRadius;
-        delta = rider->x - (prop->init.pos.x >> 12);
+        delta = rider->x - (prop->init.pos.vx >> 12);
         value = abs(delta);
         if (value > radius) {
             continue;
         }
-        delta = rider->z - (prop->init.pos.z >> 12);
+        delta = rider->z - (prop->init.pos.vz >> 12);
         delta = abs(delta);
         if (delta > radius || SquareRoot0(value * value + delta * delta) > radius) {
             continue;
         }
 
         prop->hitFlags |= SNOW_HIT_TOUCHED;
-        if (prop->init.hitState[0] == SNOW_HIT_PASS) {
+        if (prop->init.hitState[0] == SNOW_EFFECT_PASS) {
             continue;
         }
         SnowRestorePosition();
-        if (g_SnowRider.speed > 0x100) {
+        if (g_SnowRider.speed > SNOW_FAST_HIT_SPEED) {
             prop->hitFlags |= SNOW_HIT_FAST;
-            prop->hitVx = g_SnowRider.velocityX;
-            prop->hitVz = g_SnowRider.velocityZ;
+            prop->hitVx = g_SnowRider.velocity.vx;
+            prop->hitVz = g_SnowRider.velocity.vz;
             slot += 2;
         }
         if (prop->init.hitState[slot]) {
             value = prop->init.hitState[slot];
-            if (value == SNOW_HIT_FALL) {
+            if (value == SNOW_EFFECT_FALL) {
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
                 if (g_SnowRider.state.bytes[0] >= SNOW_STATE_FALL &&
                     g_SnowRider.state.bytes[0] <= SNOW_STATE_DOWN_FAST) {
@@ -152,26 +158,33 @@ void SnowUpdateProps(SnowPropWork* work) {
 #endif
                     value = SNOW_STATE_CRASH_BACK;
                 } else {
-                    value = g_SnowRider.speed > 0x280 ? SNOW_STATE_TUMBLE_LEFT : SNOW_STATE_CRASH_BACK;
+                    value = g_SnowRider.speed > SNOW_TUMBLE_SPEED ? SNOW_STATE_TUMBLE_LEFT : SNOW_STATE_CRASH_BACK;
                 }
             }
 #ifdef SNOW_SECOND_COURSE
-            else if (value == SNOW_HIT_STOP) {
+            else if (value == SNOW_EFFECT_STOP) {
                 value = SNOW_STATE_CRASH_BACK;
-                g_SnowRider.velocityX >>= 2;
-                g_SnowRider.velocityZ >>= 2;
+                g_SnowRider.velocity.vx >>= 2;
+                g_SnowRider.velocity.vz >>= 2;
             }
 #endif
             if (value == SNOW_STATE_TUMBLE_LEFT) {
-                if ((s16)(g_SnowPolyIdx % 12) >= 6) {
+                if ((s16)(g_SnowPolyIdx % SNOW_ROW_POLYS) >= SNOW_ROW_POLYS / 2) {
                     value = SNOW_STATE_TUMBLE_RIGHT;
                 }
-                g_SnowRider.velocityX -= g_SnowRider.velocityX >> 1;
-                g_SnowRider.velocityZ -= g_SnowRider.velocityZ >> 1;
+                g_SnowRider.velocity.vx -= g_SnowRider.velocity.vx >> 1;
+                g_SnowRider.velocity.vz -= g_SnowRider.velocity.vz >> 1;
             }
             g_SnowRider.state.value = value;
         } else {
-            g_SnowRider.velocityX = g_SnowRider.velocityZ = 0;
+            g_SnowRider.velocity.vx = g_SnowRider.velocity.vz = 0;
         }
     }
 }
+
+#ifdef SNOW_SECOND_COURSE
+// What was hit lies there for a while and fades away.
+void SnowPropFallen(SnowProp* prop) {
+    SnowFadeAfterHit(prop);
+}
+#endif

@@ -6,23 +6,17 @@
 #define MAGIC_LIFETIME 20
 #endif
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicBurstEffect;
-
-extern MagicBurstEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicBurstRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicBurstModel;
 
+// A ball of light that grows and fades to black.
 void MagicDrawBurst(void) {
     MATRIX transform;
     MATRIX view;
     VECTOR scale;
-    MagicBurstEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicBurstRotation, &transform);
     MulMatrix0(&g_MagicBurstBasis, &transform, &transform);

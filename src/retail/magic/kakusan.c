@@ -18,10 +18,12 @@ typedef struct {
 #define FADE_START 33
 #define RAY_COUNT 20
 #define RAY_KINDS 2
-#define BEAM_END 50
+#define LONG_RAY_STEPS 20
+#define SHORT_RAY_STEPS 12
+#define REPEATED_STEPS 4 // at the end of the flicker
+#define ATTACK_FRAMES 50
 
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
 extern s32 g_MagicWaveFrameCount;
 extern SpriteAnim g_MagicLongRay;
 extern SpriteAnim g_MagicShortRay;
@@ -45,7 +47,7 @@ extern MATRIX g_MagicBeamMatrix;
 extern s16 g_MagicBeamLength;
 
 void MagicGetTargetCenter(s16 mask, SVECTOR* center);
-void BattleSpawnFloatingIconAtPart(s16 actor, s32 icon, s32 scale);
+void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
@@ -81,14 +83,14 @@ void MagicDrawGlow(void) {
 
 void MagicDrawRay(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     MATRIX matrix;
-    MATRIX unused2;
+    MATRIX unused2; // the original reserves this space
     MATRIX view;
     s16 level = 8;
     s32 steps;
 
-    if (effect->frame >= 32) {
+    if (effect->frame >= BEAM_FRAMES - 8) {
         level = BEAM_FRAMES - effect->frame;
     }
     RotMatrix(&effect->angles, &matrix);
@@ -104,12 +106,12 @@ void MagicDrawRay(void) {
     SetTransMatrix(&view);
     g_MagicRay.frames = effect->kind == 0 ? &g_MagicLongRay : &g_MagicShortRay;
     g_MagicRay.frameIndex = g_MagicRaySteps[effect->kind][effect->step];
-    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = (u32)(level << 16) >> 12;
+    g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        steps = effect->kind == 0 ? 20 : 12;
+        steps = effect->kind == 0 ? LONG_RAY_STEPS : SHORT_RAY_STEPS;
         if (++effect->step == steps) {
-            effect->step -= 4;
+            effect->step -= REPEATED_STEPS;
         }
         if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -222,7 +224,7 @@ void MagicUpdateBeam(void) {
 #else
     if (effect->frame < BEAM_FRAMES) {
 #endif
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -243,12 +245,12 @@ void MagicUpdateBeam(void) {
                 child->pos.vy += offset.vy;
                 child->pos.vz += offset.vz;
 #endif
-                child->kind = 1;
+                child->kind = 1; // the impact does not read it
             }
         }
     }
     if (effect->frame == BEAM_FRAMES) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleSpawnFloatingIconAtPart(i, 0x3A, 0x1000);
                 BattleQueueTargetImpact(i);
@@ -256,7 +258,7 @@ void MagicUpdateBeam(void) {
         }
         BattlePlaySoundAtActor(0x95, -1, 0x40);
     }
-    if (++effect->frame == BEAM_END) {
+    if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);
         effect->startFrame = EFFECT_DONE;
     }

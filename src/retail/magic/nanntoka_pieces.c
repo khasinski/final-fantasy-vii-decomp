@@ -1,5 +1,71 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
+#include "move_prim.h"
+
+#define GP0_CLEAR_CACHE 0x01 // in the upper byte of a command
+#define GP0_COPY 0x80000000
+
+// Keeps the picture of the screen beside the texture pages. Its right quarter does not fit there and goes below the
+// rest, in three parts.
+void MagicCopyScreen(s32 otz) {
+    MagicMovePrim* prim = g_MagicPrimBuffer;
+    s16 dispX;
+    s16 dispY;
+
+    setlen(&prim[0], 5);
+    ((u8*)prim[0].code)[3] = GP0_CLEAR_CACHE;
+    setlen(&prim[1], 5);
+    ((u8*)prim[1].code)[3] = GP0_CLEAR_CACHE;
+    setlen(&prim[2], 5);
+    ((u8*)prim[2].code)[3] = GP0_CLEAR_CACHE;
+    setlen(&prim[3], 5);
+    ((u8*)prim[3].code)[3] = GP0_CLEAR_CACHE;
+
+    prim[0].code[1] = GP0_COPY;
+    prim[1].code[1] = GP0_COPY;
+    prim[2].code[1] = GP0_COPY;
+    prim[3].code[1] = GP0_COPY;
+
+    dispX = g_cDb->disp.disp.x;
+    prim[0].fromX = dispX;
+    prim[1].fromX = prim[2].fromX = prim[3].fromX = dispX + 240;
+
+    dispY = g_cDb->disp.disp.y;
+    prim[0].to.w = 240;
+    prim[1].to.w = prim[2].to.w = prim[3].to.w = 80;
+    prim[1].fromY = dispY;
+    prim[0].to.h = 168;
+    prim[1].to.h = prim[2].to.h = prim[3].to.h = 56;
+    prim[0].fromY = dispY;
+    {
+        s16 baseY = prim[1].fromY;
+        prim[2].fromY = baseY + 56;
+        prim[3].fromY = baseY + 112;
+    }
+
+    prim[1].to.x = 0x300;
+    prim[0].to.x = 0x300;
+    prim[2].to.x = 0x350;
+    prim[3].to.x = 0x3A0;
+    prim[1].to.y = prim[2].to.y = prim[3].to.y = 168;
+    prim[0].to.y = 0;
+
+    addPrim(&g_cDb->ot[otz], &prim[0]);
+    addPrim(&g_cDb->ot[otz], &prim[1]);
+    addPrim(&g_cDb->ot[otz], &prim[2]);
+    addPrim(&g_cDb->ot[otz], &prim[3]);
+    g_MagicPrimBuffer = &prim[4];
+}
+
+// Seven rows of the right quarter take their texture from below the rest, from one column of it on.
+#define MOVE_TEXTURE(first, end, column)                                                                               \
+    for (i = (first), y = 21; i < (end); i++, y++) {                                                                   \
+        for (j = 30, x = (column); j < PIECE_COLUMNS; j++, x++) {                                                      \
+            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);                                                    \
+            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;                                                            \
+            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;                                   \
+        }                                                                                                              \
+    }
 
 // Lays the pieces out as the picture they come from, and lets the outer ones fly faster.
 void MagicInitPieces(void) {
@@ -32,27 +98,9 @@ void MagicInitPieces(void) {
         }
     }
     // The right quarter of the picture lies below the rest of it.
-    for (i = 0, y = 21; i < 7; i++, y++) {
-        for (j = 30, x = 0; j < PIECE_COLUMNS; j++, x++) {
-            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);
-            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;
-            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;
-        }
-    }
-    for (i = 7, y = 21; i < 14; i++, y++) {
-        for (j = 30, x = 10; j < PIECE_COLUMNS; j++, x++) {
-            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);
-            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;
-            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;
-        }
-    }
-    for (i = 14, y = 21; i < PIECE_ROWS; i++, y++) {
-        for (j = 30, x = 20; j < PIECE_COLUMNS; j++, x++) {
-            g_MagicPieces[i][j].textureLeft = (y << 11) | (x << 3);
-            g_MagicPieces[i][j].textureRight &= 0xFFFF0000;
-            g_MagicPieces[i][j].textureRight |= g_MagicPieces[i][j].textureLeft + 8;
-        }
-    }
+    MOVE_TEXTURE(0, 7, 0)
+    MOVE_TEXTURE(7, 14, 10)
+    MOVE_TEXTURE(14, PIECE_ROWS, 20)
     for (i = 0; i < PIECE_TURNS; i++) {
         g_MagicPieceAngles[i].vx = g_MagicPieceAngles[i].vy = g_MagicPieceAngles[i].vz = 0;
         n = i * 48 + 72;
@@ -66,7 +114,6 @@ void MagicInitPieces(void) {
 void MagicAddPieces(MagicSceneWork* work) {
     POLY_FT4* poly;
     s32 n;
-    SVECTOR* angle;
     s32 i;
     s32 j;
 
@@ -83,10 +130,7 @@ void MagicAddPieces(MagicSceneWork* work) {
     work->vertices[3].vy = 16;
     work->vertices[3].vz = 0;
     for (i = 0; i < PIECE_TURNS; i++) {
-        // In one step the compiler would keep the pointer for the updates below.
-        angle = g_MagicPieceAngles;
-        angle += i;
-        RotMatrix(angle, &work->turns[i]);
+        RotMatrix(&g_MagicPieceAngles[i], &work->turns[i]);
         if (!g_BattlePaused) {
             g_MagicPieceAngles[i].vx += g_MagicPieceTurns[i].vx;
             g_MagicPieceAngles[i].vy += g_MagicPieceTurns[i].vy;
@@ -113,7 +157,7 @@ void MagicAddPieces(MagicSceneWork* work) {
                 g_MagicPieces[i][j].speed.vz = n;
             }
             gte_stflg(&work->flag);
-            if (!(work->flag & 0x60000)) {
+            if (!(work->flag & GTE_CLIP_FLAGS)) {
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 gte_ldv0(&work->vertices[3]);
                 gte_rtps();
@@ -125,11 +169,24 @@ void MagicAddPieces(MagicSceneWork* work) {
                 *(u32*)&poly->u3 = n + 0x808;
                 gte_stsxy(&poly->x3);
                 setlen(poly, 9);
-                setcode(poly, 0x2C);
+                setcode(poly, 0x2C); // POLY_FT4
                 addPrim(&g_cDb->ot[4], poly);
                 poly++;
             }
         }
     }
     g_MagicPrimBuffer = poly;
+}
+
+// The picture of space breaks when the battle comes back.
+void MagicDrawBreak(void) {
+    MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
+
+    MagicAddPieces(SCENE_WORK);
+    if (effect->frame >= 30) {
+        effect->startFrame = EFFECT_DONE;
+    }
+    if (!g_BattlePaused) {
+        effect->frame++;
+    }
 }

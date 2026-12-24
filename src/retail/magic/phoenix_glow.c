@@ -3,9 +3,9 @@
 
 extern ModelRenderDesc g_MagicGlow;
 
-// The glow grows from the spot and fades away again.
+// The glow grows a little while it comes up and fades away again.
 void MagicDrawGlow(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;

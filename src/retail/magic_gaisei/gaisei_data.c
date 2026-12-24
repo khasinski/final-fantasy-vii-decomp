@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect gaisei, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has gaisei_data_jp.c
 #include "../magic/effect_data.h"
 
 extern SpriteAnim g_GaiseiDebrisAnim;
@@ -39,4 +38,3 @@ RECT g_MagicPageArea = {832, 0, 192, 256};
 RECT g_MagicPageSource = {0, 10400, 0, 0};
 u16 g_MagicPicturePixels[2] = {0x8000, 0x8000}; // black
 RECT g_MagicPicture = {830, 255, 2, 1};
-#endif

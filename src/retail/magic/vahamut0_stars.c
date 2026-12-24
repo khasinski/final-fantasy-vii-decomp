@@ -7,7 +7,7 @@
 // Scrolls the starry sky with the direction of the camera: six tiles of stars that repeat
 // every 256 pixels and three nebulae that come back after 768.
 void MagicDrawStars(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 scrollX;
     s32 scrollY;
     s32 x;
@@ -59,9 +59,9 @@ void MagicDrawStars(void) {
     }
 
     if (!g_BattlePaused) {
-        slot->frame++;
-        if (slot->frame >= 550) {
-            slot->state = EFFECT_DONE;
+        effect->frame++;
+        if (effect->frame >= SPACE_FRAMES) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

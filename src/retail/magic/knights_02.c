@@ -71,9 +71,7 @@ void MagicUpdateKnight2(void) {
         g_MagicKnight2Work->v.vz = 0x800;
         RotMatrixYXZ(&g_MagicKnight2Work->v, &g_MagicKnight2Work->mat);
         ApplyMatrixSV(&g_MagicKnight2Work->mat, &effect->pos, &knight->pos);
-        knight->pos.vx += 0;
-        knight->pos.vy += -500;
-        knight->pos.vz += 10000;
+        applyVector(&knight->pos, 0, -500, 10000, +=);
         MagicStepKnightSkeleton(knight);
         effect->frame++;
     }

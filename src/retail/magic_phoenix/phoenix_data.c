@@ -6,11 +6,11 @@
 
 typedef struct MagicBurstSpark MagicBurstSpark;
 typedef struct MagicHaloWork MagicHaloWork;
-typedef struct MagicLightWork MagicLightWork;
+typedef struct MagicModelWork MagicModelWork;
 typedef struct MagicWork MagicWork;
 
-extern u_long g_PhoenixTextures[]; // g_MagicTextures of the code
-extern SpriteAnim g_PhoenixSparkleAnim;
+extern u_long g_MagicTextures[];
+extern SpriteAnim g_MagicSparkleFrames;
 extern SpriteAnim g_PhoenixFlameAnim;
 extern s32 g_MagicPillarInside[];
 extern s32 g_PhoenixGlowModel[];
@@ -21,8 +21,8 @@ extern s32 g_PhoenixHaloModel[];
 
 MATRIX g_MagicLocal = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
-SVECTOR g_MagicEggPos = {0, -1000, 0};
-MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_PhoenixTextures;
+SVECTOR g_MagicModelPos = {0, -1000, 0};
+MagicBurstSpark* g_MagicBurst = (MagicBurstSpark*)g_MagicTextures;
 s16 g_MagicCameraScriptA[] = {
     CAM_SET_POS(CAM_TARGET, 0, -2500, 0),
     CAM_SET_POS(CAM_EYE, -1500, -2000, 1500),
@@ -78,14 +78,14 @@ s16 g_MagicCameraScriptB[] = {
     CAM_END,
 };
 MATRIX g_MagicSpriteMatrix = {0};
-SpriteRenderDesc g_MagicSparkle = {&g_PhoenixSparkleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicFlame = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicPillar = {g_MagicPillarInside, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicEmber = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicFeatherCorners[4] = {{-100, -1000, 0}, {100, -1000, 0}, {-100, 0, 0}, {100, 0, 0}};
 // not used
-CVECTOR g_MagicFeatherColor = {128, 128, 64, 42};
-s32 g_MagicFeather = 0;
+CVECTOR g_MagicFeatherColor = {128, 128, 64, PRIM_POLY_F4 | PRIM_TRANS};
+s32 g_MagicFeatherAngle = 0;
 ModelRenderDesc g_MagicGlow = {
     g_PhoenixGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -109,15 +109,15 @@ MATRIX g_MagicStageMat[2] = {
     {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}},
 };
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
-s32 g_MagicSkyBuffer = 0;
-MagicLightWork* g_MagicEggWork = (MagicLightWork*)getScratchAddr(0);
+s32 g_MagicGroundBuffer = 0;
+MagicModelWork* g_MagicModelWork = (MagicModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicHalo = {
     g_PhoenixHaloModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicHaloMatrix = {0};
 MagicHaloWork* g_MagicHaloWork = (MagicHaloWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicBurstSprite = {&g_PhoenixFlameAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR g_MagicScreen = {0, 0, 0};
-RECT g_MagicScreenArea = {768, 0, 192, 192};
+SVECTOR g_MagicGroundCenter = {0, 0, 0};
+RECT g_MagicGroundRect = {768, 0, 192, 192};
 SVECTOR g_MagicSeat[2] = {{0, 200, 0}, {0, -800, 1500}};
 MagicWork* g_MagicWork = (MagicWork*)getScratchAddr(0);

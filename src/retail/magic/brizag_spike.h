@@ -19,10 +19,6 @@ typedef struct {
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
-#define SPIKE_MODEL ((ModelRenderDesc*)0x1F800000)
-
-extern s32 g_MagicSpikeModel[];
-
 void MagicDrawSpike(void);
 void MagicDrawFadingSpike(void);
 

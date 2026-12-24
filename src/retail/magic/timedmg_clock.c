@@ -1,37 +1,32 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
+#include "effect_prims.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[14];
-} TimeDmgClockEffect;
-
-extern TimeDmgClockEffect g_BattleEffectSlots[];
-
+// The two hands in front of the target: the long one turns a sixteenth of a circle a frame, the short one twelve
+// times slower.
 void MagicDrawClockHands(void) {
-    TimeDmgClockEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    TimeDmgEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
     s32 ox;
     s32 oy;
 
-    if (frame < 10) {
-        g_MagicHandDesc.color.cd = 0x2E;
-        g_MagicHandDesc.color.r = g_MagicHandDesc.color.g = g_MagicHandDesc.color.b = (frame << 7) / 10;
+    if (frame < CLOCK_OPEN_FRAMES) {
+        g_MagicHandDesc.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+        g_MagicHandDesc.color.r = g_MagicHandDesc.color.g = g_MagicHandDesc.color.b = (frame << 7) / CLOCK_OPEN_FRAMES;
     } else {
-        frame -= 10;
-        if (frame < 25) {
-            *(u32*)&g_MagicHandDesc.color = 0x2C808080;
+        frame -= CLOCK_OPEN_FRAMES;
+        if (frame < CLOCK_RUN_FRAMES) {
+            *(u32*)&g_MagicHandDesc.color = FT4_GREY;
         } else {
-            frame -= 25;
-            if (frame < 10) {
-                g_MagicHandDesc.color.cd = 0x2E;
+            frame -= CLOCK_RUN_FRAMES;
+            if (frame < CLOCK_CLOSE_FRAMES) {
+                g_MagicHandDesc.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
                 g_MagicHandDesc.color.r = g_MagicHandDesc.color.g = g_MagicHandDesc.color.b =
-                    (-(frame << 7)) / 10 + 0x80;
+                    (-(frame << 7)) / CLOCK_CLOSE_FRAMES + 0x80;
             } else {
-                slot->state = -1;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -40,7 +35,7 @@ void MagicDrawClockHands(void) {
     ReadGeomOffset(&ox, &oy);
     rot->vx = 0;
     rot->vy = 0;
-    rot->vz = slot->frame * 0x100;
+    rot->vz = effect->frame * 0x100;
     RotMatrixYXZ(rot, mat);
     ScaleMatrix(mat, &g_MagicHandScale0);
     mat->t[0] = (g_MagicScreenPos.vx - ox) * 4;
@@ -57,6 +52,6 @@ void MagicDrawClockHands(void) {
     g_MagicPrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicHandDesc, &g_cDb->otFront[1], 0, g_MagicPrim);
 
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }

@@ -5,11 +5,13 @@
 #ifndef FIST_HIT_ICON
 #define FIST_HIT_ICON 0x3A
 #endif
+#define FIST_LAUNCH_ICON 0x27
+#define ATTACK_FRAMES 30
 
 void MagicUpdateFists(void) {
-    MagicFistEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFistEffect* effect = CURRENT_EFFECT;
     MagicFistEffect* fist;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -21,7 +23,7 @@ void MagicUpdateFists(void) {
         fist->velocity.vy = (effect->velocity.vy - fist->pos.vy) / g_MagicFlightTime;
         fist->velocity.vz = (effect->velocity.vz - fist->pos.vz) / g_MagicFlightTime;
         fist->hand = 0;
-        BattleSpawnFloatingIconAt(&fist->pos, 0x27, 0);
+        BattleSpawnFloatingIconAt(&fist->pos, FIST_LAUNCH_ICON, 0);
         if (g_MagicBothFists == 1) {
             fist = &g_BattleEffectSlots[BattleEffectRegister(MagicMoveFist)];
             BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[7], &fist->pos);
@@ -29,7 +31,7 @@ void MagicUpdateFists(void) {
             fist->velocity.vy = (effect->velocity.vy - fist->pos.vy) / g_MagicFlightTime;
             fist->velocity.vz = (effect->velocity.vz - fist->pos.vz) / g_MagicFlightTime;
             fist->hand = 1;
-            BattleSpawnFloatingIconAt(&fist->pos, 0x27, 0);
+            BattleSpawnFloatingIconAt(&fist->pos, FIST_LAUNCH_ICON, 0);
         }
     }
     if (effect->frame == g_MagicFlightTime) {
@@ -38,7 +40,7 @@ void MagicUpdateFists(void) {
         BattleQueueTargetImpact(effect->target);
         BattlePlaySoundAtActor(0x14, effect->target, 0);
     }
-    if (++effect->frame == 30) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

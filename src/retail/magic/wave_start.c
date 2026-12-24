@@ -33,5 +33,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     if (effect->origin.vz > effect->target.vz) {
         g_MagicWaveDirection *= -1;
     }
-    BattlePlaySoundAtActor(0x132, caster, 0x40);
+    BattlePlaySoundAtActor(0x132, caster, AKAO_PAN_CENTER);
 }

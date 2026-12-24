@@ -1,4 +1,4 @@
-// The original has a copy of these two functions behind each function that aims.
+// Included behind SubAimEnemies and SubAimTorpedoes: the module has a copy of both functions behind each of them.
 
 // The angle of a direction, from -2048 to 2048.
 static s32 SubAtan2(s32 y, s32 x) {
@@ -65,21 +65,14 @@ static s32 SubNormalize(VECTOR* v) {
     gte_readmac(xx, yy, zz);
     xx += yy;
     xx += zz;
-    gte_mtc2(xx, 30);
+    gte_ldlzc(xx);
     gte_ldir(x, y, z);
     gte_readzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;
-    if (zeros == 32) {
-        xx = 0;
-    }
-    if (zeros < 24) {
-        xx >>= 24 - zeros;
-    } else {
-        xx <<= zeros - 24;
-    }
+    SUB_ROOT_PLACE(xx, zeros);
     factor = g_SubInvSqrt[xx - 64];
-    gte_mtc2(factor, 8);
+    gte_lddp(factor);
     xx = g_SubSqrt[xx - 64];
     gte_gpf0_b();
     xx = (xx << shift) >> 12;

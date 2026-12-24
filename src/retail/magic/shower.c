@@ -26,7 +26,7 @@ void MagicDrawDrop(void) {
     }
 }
 
-// Widens on the ground while drops leap out of it.
+// A ring turned to the camera that widens around the target while drops leap out of the ground.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;
@@ -96,7 +96,7 @@ void MagicDrawOrb(void) {
     }
 }
 
-// Runs to the target in waves and leaves orbs behind.
+// Stays at the caster and sends an orb a frame towards the target; the direction swings from side to side.
 void MagicUpdateThread(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;

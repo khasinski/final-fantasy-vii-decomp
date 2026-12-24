@@ -6,6 +6,7 @@
 # Compiler settings are the ff7-decomp `//!` line in the first 10 lines:
 #   //! PSYQ=3.3|3.5|3.6|4.0 CC1=2.6.3|2.7.2 G=<n> COMM=true O=<n>
 #       FORCE_MEM=true FORCE_ADDR=true g=false gcoff=false UNROLL=true
+# A line `//! JP,JP_INT: PSYQ=...` replaces it for these retail releases (see -DRETAIL_<VERSION>).
 # Defaults: cc1 2.7.2, -O2 -G0 -g -gcoff, maspsx --expand-div --aspsx-version=2.34.
 # PSYQ=3.3 and 3.5 select cc1 2.6.3 (tools/old-gcc-2.6.3, setup_cc1_263.sh).
 #
@@ -30,7 +31,14 @@ AS="$(command -v "${FF7D_CROSS:-mipsel-linux-gnu-}as")"
 
 cc1=272 cc_opt=-O2 cc_gp=-G0 g_opt=-g gcoff_opt=-gcoff unroll=""
 as_flags="--expand-div --aspsx-version=2.34"
-params=$(head -10 "$IN" | sed -n 's|^//!||p' | head -1)
+release=$(sed -n 's/.*-DRETAIL_\([A-Z0-9_]*\).*/\1/p' <<<"${FF7D_CPP_FLAGS:-}")
+params=$(awk -v release="${release%_REV1}" '
+    NR > 10 { exit }
+    !sub(/^\/\/!/, "") { next }
+    $1 !~ /:$/ { if (common == "") common = $0; next }
+    { names = "," $1; sub(/:$/, ",", names); $1 = ""
+      if (release != "" && index(names, "," release ",")) own = $0 }
+    END { print (own != "" ? own : common) }' "$IN")
 for p in $params; do
     key=${p%%=*}; value=${p#*=}
     case "$key" in

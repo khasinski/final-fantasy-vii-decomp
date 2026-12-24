@@ -6,24 +6,28 @@
 // moves the hands and sets the digits.
 
 // Tags: a primitive that SubInitHud links to the next one, and one that ends a list.
-#define LINKED 0x04000000
-#define SINGLE 0x04FFFFFF
-#define LINKED_MODE 0x02000000
-#define SINGLE_MODE 0x02FFFFFF
+#define LINKED SUB_LENGTH(SPRT)
+#define LINKED_MODE SUB_LENGTH(DR_MODE)
+#define SINGLE SUB_LAST_TAG(SPRT)
+#define SINGLE_MODE SUB_LAST_TAG(DR_MODE)
 
-#define SPRITE_CODE 0x64
-#define SEMI_TRANS 2
-#define OPAQUE 0x80, 0x80, 0x80, SPRITE_CODE
-#define BRIGHT 0x80, 0x80, 0x80, SPRITE_CODE | SEMI_TRANS
-#define TITLE 0x70, 0x70, 0x70, SPRITE_CODE | SEMI_TRANS
-#define RED 0x80, 0x50, 0x50, SPRITE_CODE | SEMI_TRANS
-#define LIT 0x80, 0xFF, 0x80, SPRITE_CODE | SEMI_TRANS
-#define NEEDLE 0xA0, 0xC0, 0xC0, SPRITE_CODE | SEMI_TRANS
+// The commands of the shaded bar, of the two beams and of the rectangle that makes the picture red. All are half
+// transparent.
+#define BAR_CODE (SUB_CODE_POLY_G4 >> 24)
+#define BEAM_CODE (0x3C | SUB_SEMI_TRANS)
+#define TINT_CODE (0x60 | SUB_SEMI_TRANS)
+
+#define OPAQUE 0x80, 0x80, 0x80, SUB_SPRITE_CODE
+#define BRIGHT 0x80, 0x80, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define TITLE 0x70, 0x70, 0x70, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define RED 0x80, 0x50, 0x50, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define LIT 0x80, 0xFF, 0x80, SUB_SPRITE_CODE | SUB_SEMI_TRANS
+#define NEEDLE 0xA0, 0xC0, 0xC0, SUB_SPRITE_CODE | SUB_SEMI_TRANS
 
 #define MODE(tag) {tag, {0, 0}}
 #define SPRITE(tag, color, x, y, u, v, w, h) {tag, color, x, y, u, v, 0, w, h}
 
-// The warnings: the sea floor, mines, enemies that aim and torpedoes that come.
+// The warnings: the sea floor, mines, enemies that the sonar has found and torpedoes that come.
 SubModeSprite g_SubAlertSprites[4] = {
     {
         MODE(SINGLE_MODE),
@@ -31,7 +35,7 @@ SubModeSprite g_SubAlertSprites[4] = {
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 54, 13),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 65, 13),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 71, 13),
 #else
         SPRITE(LINKED, RED, -106, -115, 0x00, 0xD0, 62, 13),
@@ -47,7 +51,7 @@ SubModeSprite g_SubAlertSprites[4] = {
         SPRITE(LINKED, TITLE, -33, -113, 0x00, 0xE0, 63, 13),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, TITLE, -30, -113, 0x00, 0xE0, 60, 13),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, TITLE, -24, -113, 0x00, 0xE0, 47, 13),
 #else
         SPRITE(LINKED, TITLE, -31, -113, 0x00, 0xE0, 62, 13),
@@ -55,7 +59,7 @@ SubModeSprite g_SubAlertSprites[4] = {
     },
     {
         MODE(SINGLE_MODE),
-#if defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_FR) || defined(SUB_SPANISH)
         SPRITE(LINKED, BRIGHT, -28, -99, 0x40, 0xE0, 54, 13),
 #else
         SPRITE(LINKED, BRIGHT, -28, -99, 0x40, 0xE0, 55, 13),
@@ -69,7 +73,7 @@ SubGauge g_SubDepthGauge = {
     SPRITE(LINKED, TITLE, -149, -127, 0x80, 0xE0, 48, 9),
 #elif defined(RETAIL_PAL_DE)
     SPRITE(LINKED, TITLE, -118, -127, 0x80, 0xA8, 25, 9),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
     SPRITE(LINKED, TITLE, -150, -127, 0x80, 0xE0, 50, 9),
 #else
     SPRITE(LINKED, TITLE, -128, -127, 0xB0, 0x00, 27, 9),
@@ -92,7 +96,7 @@ SubGauge g_SubSpeedGauge = {
     SPRITE(LINKED, TITLE, 100, -127, 0xC0, 0xE0, 35, 9),
 #elif defined(RETAIL_PAL_DE)
     SPRITE(LINKED, TITLE, 92, -127, 0xC0, 0xE0, 64, 9),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
     SPRITE(LINKED, TITLE, 100, -127, 0xC0, 0xE0, 43, 9),
 #else
     SPRITE(LINKED, TITLE, 100, -127, 0xD0, 0x00, 27, 9),
@@ -103,7 +107,7 @@ SubGauge g_SubSpeedGauge = {
         SPRITE(LINKED, BRIGHT, 110, -112, 0xD0, 0x20, 29, 5),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, BRIGHT, 110, -114, 0xD0, 0x1E, 42, 7),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, BRIGHT, 110, -112, 0xD0, 0x20, 39, 5),
 #else
         SPRITE(LINKED, BRIGHT, 110, -112, 0xD0, 0x20, 36, 5),
@@ -117,7 +121,7 @@ SubGauge g_SubSpeedGauge = {
         SPRITE(LINKED, BRIGHT, 108, 14, 0xD0, 0x2E, 32, 7),
 #elif defined(RETAIL_PAL_DE)
         SPRITE(LINKED, BRIGHT, 108, 14, 0xD0, 0x2E, 44, 7),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
         SPRITE(LINKED, BRIGHT, 108, 14, 0xD0, 0x2E, 26, 7),
 #else
         SPRITE(LINKED, BRIGHT, 108, 16, 0xD0, 0x30, 42, 5),
@@ -131,7 +135,7 @@ SPRT g_SubPitchGauge[4] = {
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 36, 5),
 #elif defined(RETAIL_PAL_DE)
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 28, 5),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 37, 5),
 #else
     SPRITE(LINKED, BRIGHT, -104, -46, 0xD8, 0x10, 22, 5),
@@ -171,8 +175,8 @@ SPRT g_SubCompass[3] = {
 // Red at the left end and green at the right end of a whole hull.
 SubHullBar g_SubHullBar = {
     MODE(LINKED_MODE),
-    {0x08000000,
-     0xFF, 0x00, 0x00, 0x3A, -63, 67,
+    {SUB_LENGTH(POLY_G4),
+     0xFF, 0x00, 0x00, BAR_CODE, -63, 67,
      0x00, 0xFF, 0x00, 0, 64, 67,
      0xFF, 0x00, 0x00, 0, -63, 78,
      0x00, 0xFF, 0x00, 0, 64, 78},
@@ -180,16 +184,20 @@ SubHullBar g_SubHullBar = {
     SPRITE(SINGLE, BRIGHT, -65, 65, 0x00, 0x10, 131, 15),
 };
 
-// The row of the beam in the texture is u in the low byte and v in the high byte.
-u16 g_SubRadarTexture[6] = {0x6A00, 0x8400, 0x9E00, 0x6A30, 0x8430, 0x9E30};
+// The six pictures under the beam of the right dial, one after another.
+#define TEXEL(u, v) ((u) | (v) << 8)
+u16 g_SubRadarTexture[6] = {
+    TEXEL(0x00, 0x6A), TEXEL(0x00, 0x84), TEXEL(0x00, 0x9E), TEXEL(0x30, 0x6A), TEXEL(0x30, 0x84), TEXEL(0x30, 0x9E),
+};
 
+// The dials: two pictures, the beam, which goes from dark to bright, and the label.
 SubDial g_SubRightDial = {
     {
         SPRITE(SINGLE, BRIGHT, 84, 33, 0x60, 0x20, 43, 43),
         SPRITE(SINGLE, BRIGHT, 82, 31, 0x30, 0x20, 47, 49),
     },
-    {0x0CFFFFFF,
-     0x00, 0x40, 0x00, 0x3E, 82, 41, 0x00, 0x6A, 0,
+    {SUB_LAST_TAG(POLY_GT4),
+     0x00, 0x40, 0x00, BEAM_CODE, 82, 41, 0x00, 0x6A, 0,
      0x40, 0xFF, 0x00, 0, 90, 41, 0x08, 0x6A, 0,
      0x00, 0x40, 0x00, 0, 82, 67, 0x00, 0x84, 0,
      0x40, 0xFF, 0x00, 0, 90, 67, 0x08, 0x84, 0},
@@ -201,8 +209,8 @@ SubDial g_SubLeftDial = {
         SPRITE(SINGLE, BRIGHT, -125, 33, 0x60, 0x20, 43, 43),
         SPRITE(SINGLE, BRIGHT, -127, 31, 0x00, 0x20, 47, 48),
     },
-    {0x0CFFFFFF,
-     0x40, 0x40, 0x00, 0x3E, -127, 35, 0x70, 0x64, 0,
+    {SUB_LAST_TAG(POLY_GT4),
+     0x40, 0x40, 0x00, BEAM_CODE, -127, 35, 0x70, 0x64, 0,
      0xFF, 0xFF, 0x00, 0, -123, 35, 0x74, 0x64, 0,
      0x40, 0x40, 0x00, 0, -127, 60, 0x70, 0x7D, 0,
      0xFF, 0xFF, 0x00, 0, -123, 60, 0x74, 0x7D, 0},
@@ -241,14 +249,14 @@ SPRT g_SubHelp = SPRITE(SINGLE, BRIGHT, -64, -86, 0x00, 0x60, 128, 60);
 
 DR_MODE g_SubTextMode = MODE(SINGLE_MODE);
 
-// Darkens the whole picture when the battle is over.
-SubFade g_SubFade = {
+// SubMain raises the red while the last messages stand.
+SubTint g_SubRedTint = {
     MODE(LINKED_MODE),
-    {0x03FFFFFF, 0, 0, 0, 0x62, -160, -136, 320, 240},
+    {SUB_LAST_TAG(TILE), 0, 0, 0, TINT_CODE, -SUB_CENTER_X, -136, SUB_SCREEN_W, SUB_SCREEN_H},
 };
 
 // The first and the last primitive of every layer of the display, by the number of SubSetHudLayer.
-SubPrimSpan g_SubHudPrims[20] = {
+SubPrimSpan g_SubHudPrims[SUB_LAYERS] = {
     {&g_SubDepthGauge.titleMode, &g_SubDepthGauge.parts[6]},
     {&g_SubSpeedGauge.titleMode, &g_SubSpeedGauge.parts[6]},
     {&g_SubPitchGauge[0], &g_SubPitchGauge[3]},
@@ -265,14 +273,14 @@ SubPrimSpan g_SubHudPrims[20] = {
     {&g_SubClock[0], &g_SubClock[5]},
     {NULL, NULL},
     {&g_SubHelp, &g_SubHelp},
-    {NULL, NULL}, // SubSetHudOverlayA
-    {NULL, NULL}, // SubSetHudOverlayB
+    {NULL, NULL}, // SubShowMessage
+    {NULL, NULL}, // SubShowSecondMessage
     {NULL, NULL},
-    {&g_SubFade.mode, &g_SubFade.mode},
+    {&g_SubRedTint.mode, &g_SubRedTint.mode},
 };
 
-// The messages, by the number of SubSetHudOverlayA: first those of the ways to end, see SUB_END_WON.
-SubPrimSpan g_SubOverlayPrims[8] = {
+// The messages, by the number of SubShowMessage: first those of the ways to end, see SUB_END_WON.
+SubPrimSpan g_SubMessagePrims[SUB_MESSAGES] = {
     {NULL, NULL},
     {&g_SubTextComplete[0], &g_SubTextComplete[SUB_COMPLETE_LAST]},
     {&g_SubTextIncomplete[0], &g_SubTextIncomplete[SUB_INCOMPLETE_LAST]},

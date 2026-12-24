@@ -24,6 +24,9 @@ extern MagicAeroEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 
+#define FLOW_COUNT 16
+extern MagicFlow g_MagicFlows[FLOW_COUNT];
+
 void MagicDrawWall(void);
 void MagicDrawCore(void);
 void MagicUpdateSparks(void);

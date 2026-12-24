@@ -1,10 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hyper.h"
 
+#define THROW_FRAME 54
+#define BREAK_FRAME 60 // the bottle hits the ground
+#define RING_COUNT 3
+#define HIT_FRAME 80
+#define ATTACK_FRAMES 100
+
 extern SVECTOR g_MagicTrailAngles;
 extern VECTOR g_MagicTrailScale;
 extern ModelRenderDesc g_MagicTrail;
-extern s16 g_MagicRingHeights[3];
+extern s16 g_MagicRingHeights[RING_COUNT];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicLastPos;
@@ -19,10 +25,10 @@ void MagicDrawTrail(void) {
     MATRIX world;
     MATRIX view;
     MATRIX direction;
-    SVECTOR unused;
+    SVECTOR offset; // unused: left over, MagicDrawBeam in tail_beam.c gets `direction` from it
     MagicBottleEffect* effect = CURRENT_EFFECT;
 
-    BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[7], &effect->pos);
+    BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[7], &effect->pos);
     BattleMatrixFromDirection(&g_MagicDirection, &direction);
     RotMatrixYXZ(&g_MagicTrailAngles, &world);
     MulMatrix0(&direction, &world, &world);
@@ -44,9 +50,9 @@ void MagicDrawTrail(void) {
 }
 
 void MagicUpdateAttack(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR pos;
-    SVECTOR unused2;
+    SVECTOR unused2; // the original reserves this space
     MagicBottleEffect* effect = CURRENT_EFFECT;
     MagicBottleEffect* child;
     s16 angle;
@@ -55,7 +61,7 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &pos);
+    BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &pos);
     g_MagicDirection.vx = pos.vx - g_MagicLastPos.vx;
     g_MagicDirection.vy = pos.vy - g_MagicLastPos.vy;
     g_MagicDirection.vz = pos.vz - g_MagicLastPos.vz;
@@ -63,15 +69,15 @@ void MagicUpdateAttack(void) {
     g_MagicLastPos.vy = pos.vy;
     g_MagicLastPos.vz = pos.vz;
     if (effect->frame == 28) {
-        BattlePlaySoundAtActor(0x30, effect->target, 0);
+        BattlePlaySoundAtActor(0x30, effect->caster, 0);
     }
-    if (effect->frame == 54) {
+    if (effect->frame == THROW_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTrail)];
-        child->target = effect->target;
-        BattlePlaySoundAtActor(0xD4, effect->target, 0);
+        child->caster = effect->caster;
+        BattlePlaySoundAtActor(0xD4, effect->caster, 0);
     }
-    if (effect->frame == 60) {
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
+    if (effect->frame == BREAK_FRAME) {
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &effect->pos);
         effect->pos.vy = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;
@@ -97,17 +103,17 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        BattlePlaySoundAtActor(0x98, effect->target, 0);
+        BattlePlaySoundAtActor(0x98, effect->caster, 0);
     }
-    if (effect->frame >= 60 && effect->frame < 66 && !(effect->frame % 2)) {
+    if (effect->frame >= BREAK_FRAME && effect->frame < BREAK_FRAME + RING_COUNT * 2 && !(effect->frame % 2)) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->pos.vy += g_MagicRingHeights[(effect->frame - 60) / 2];
+        child->pos.vy += g_MagicRingHeights[(effect->frame - BREAK_FRAME) / 2];
         child->type = 1;
     }
-    if (effect->frame >= 60 && effect->frame < 80) {
+    if (effect->frame >= BREAK_FRAME && effect->frame < HIT_FRAME) {
         for (i = 0; i < 3; i++) {
             angle = rand() % 0x1000;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
@@ -119,16 +125,16 @@ void MagicUpdateAttack(void) {
             child->angles.vy = -rand() % 100;
         }
     }
-    if (effect->frame == 80) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0xFA, effect->target, 0);
+        BattlePlaySoundAtActor(0xFA, effect->caster, 0);
     }
     effect->frame++;
-    if (effect->frame == UPDATE_FRAMES) {
+    if (effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -138,6 +144,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicCenter);
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].target = caster;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].caster = caster;
     MagicInitShards();
 }

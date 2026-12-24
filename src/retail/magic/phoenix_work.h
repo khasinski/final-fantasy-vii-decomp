@@ -9,6 +9,8 @@ typedef struct {
     s32 flag;
 } MagicWork;
 
+#define BURST_SPARKS 100
+
 typedef struct {
     SVECTOR pos;
     SVECTOR velocity;

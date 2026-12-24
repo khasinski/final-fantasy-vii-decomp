@@ -2,10 +2,8 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-extern SatanEffect g_BattleEffectSlots[];
 extern s32 g_MagicSpiritModel[];
 extern s32 g_MagicGlowModel[];
-extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern VECTOR g_MagicSpiritFront;
 extern SpriteRenderDesc g_MagicTrailSprite;
 extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];
@@ -21,13 +19,13 @@ extern u16 g_MagicDrawOffsetPos[2];
 
 // Draws a spirit and its trail. When it gets near its first target it goes on to the second.
 void MagicDrawSpirit(void) {
-    SVECTOR unusedRotation; // like `unused`, only in the stack frame
+    SVECTOR unusedRotation; // the original reserves this space
     MATRIX m;
     VECTOR scale;
     VECTOR ahead;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     SVECTOR target;
-    SatanEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SatanEffect* effect = CURRENT_EFFECT;
     SatanSpirit* spirit = &g_MagicSpirits[effect->timer];
     SatanQueue* trail = &g_MagicQueues[effect->timer];
     ModelRenderDesc* desc;
@@ -75,7 +73,7 @@ void MagicDrawSpirit(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    desc = (ModelRenderDesc*)0x1F800000;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicSpiritModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
@@ -104,7 +102,7 @@ void MagicDrawSpirit(void) {
         g_MagicPrim = BattleSpriteAnimAdd(&g_MagicTrailSprite, g_cDb->ot, 12, g_MagicPrim);
     }
     if (effect->frame >= 55) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         effect->frame++;
@@ -123,7 +121,7 @@ void MagicThrowSpirits(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     if (effect->frame >= 0 && effect->frame < 10) {
         spirit = g_MagicSpiritCount;
         for (i = 0; i < SATAN_SPIRITS; i++) {
@@ -157,7 +155,7 @@ void MagicThrowSpirits(void) {
         g_MagicSpiritCount = spirit;
     }
     if (effect->frame >= 12) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -168,7 +166,7 @@ void MagicThrowSpirits(void) {
     (pos).vy += (closer * normal.vy) >> 12;                                                                            \
     (pos).vz += (closer * normal.vz) >> 12
 
-// Two glows beside each other, always turned to the camera and a little before what they belong to.
+// The eyes of the face flash: two glows, always turned to the camera and a little before the face.
 void MagicDrawGlows(void) {
     SVECTOR rotation;
     MATRIX m;
@@ -183,7 +181,7 @@ void MagicDrawGlows(void) {
     rotation.vx = 0;
     rotation.vy = 0;
     rotation.vz = 0;
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     RotMatrix(&rotation, &m);
     left.vx = -870;
     left.vy = -1370;
@@ -213,7 +211,7 @@ void MagicDrawGlows(void) {
     PULL_CLOSER(left);
     PULL_CLOSER(right);
     SetRotMatrix(&m);
-    desc = (ModelRenderDesc*)0x1F800000;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicGlowModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
@@ -229,7 +227,7 @@ void MagicDrawGlows(void) {
     SetTransMatrix(&m);
     g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
     if (effect->frame >= 12) {
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (effect->frame < 4) {

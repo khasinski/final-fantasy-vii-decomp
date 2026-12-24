@@ -3,16 +3,14 @@
 
 #include "effect.h"
 
-#define TARGET_COUNT 10
-
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;      // pad: speed
-    SVECTOR velocity; // vx: angle
+    SVECTOR velocity; // of a thread: its direction, of smoke, vx: its yaw
     s32 pad14;
     s16 size;
-    s16 growth;
+    s16 growth; // of smoke and mist: the grey; of the effect: half the height of the target, "size" is half the width
     s16 step;
     s16 pad1E;
 } MagicSparkEffect;
@@ -24,12 +22,10 @@ typedef struct {
     s16 count;
 } MagicShake;
 
-#define SPARK_MODEL ((ModelRenderDesc*)0x1F800000)
-
 extern MagicSparkEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicSource;
-extern SVECTOR g_MagicSourcePos; // pad: its radius
+extern s32 g_MagicCaster;
+extern SVECTOR g_MagicCasterPos; // pad: its radius
 extern SVECTOR g_BattleCameraPos;
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);

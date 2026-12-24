@@ -12,7 +12,7 @@ typedef struct {
     /* 0x084 */ s32 flag0;
     /* 0x088 */ s32 flag1;
     /* 0x08C */ u32 code;
-    /* 0x090 */ s32 pad90;
+    /* 0x090 */ s32 pad90; // not used
     /* 0x094 */ u8* prim;
     /* 0x098 */ u32* shades;
     /* 0x09C */ u32 heads[5][4];
@@ -22,10 +22,12 @@ typedef struct {
 
 #define TRAIL_WORK ((TrailWork*)0x1F800000)
 
-// The colours of the front by the state of the torpedo, then those of the trail.
-extern u32 g_SubTrailHeads[20];
-extern u32 g_SubTrailShades[6];
-extern u8 g_SubTrailPrims[2][5940];
+// The rows of g_SubTrailHeads.
+#define HEAD_RUNS 0
+#define HEAD_STRAIGHT 1
+#define HEAD_SPENT 2
+#define HEAD_HIT 3
+#define HEAD_GROUNDED 4
 
 // The points at both sides of a place of the trail.
 #define SET_EDGES(n, px, py, pz)                                                                   \
@@ -83,7 +85,7 @@ extern u8 g_SubTrailPrims[2][5940];
         prim[7] = color;                                                                           \
         prim[8] = xy1;                                                                             \
         entry = &work->ot[work->z];                                                                \
-        prim[0] = SUB_ADDR(*entry) | 0x08000000;                                                   \
+        prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G4);                                                   \
         *entry = SUB_ADDR(prim);                                                                   \
         prim += 9;                                                                                 \
         work->prim = (u8*)prim;                                                                    \
@@ -97,11 +99,11 @@ void SubDrawTrails(void) {
     u32* to;
     u32 i;
 
-    work->code = 0x3A000000;
-    work->prim = g_SubTrailPrims[g_SubBuffer];
+    work->code = SUB_CODE_POLY_G4;
+    work->prim = (u8*)g_SubTrailPrims[g_SubBuffer];
     work->ot = g_SubOt[g_SubBuffer];
     // Both loops copy one word more than the tables have.
-    from = g_SubTrailHeads;
+    from = g_SubTrailHeads[0];
     to = work->heads[0];
     i = 0;
     do {
@@ -127,15 +129,15 @@ void SubDrawTrails(void) {
             continue;
         }
         if (flags == SUB_TORPEDO_RUNS) {
-            work->shades[1] = work->shades[0] = work->heads[0][0];
+            work->shades[1] = work->shades[0] = work->heads[HEAD_RUNS][0];
         } else if (flags == SUB_TORPEDO_STRAIGHT) {
-            work->shades[1] = work->shades[0] = work->heads[1][0];
+            work->shades[1] = work->shades[0] = work->heads[HEAD_STRAIGHT][0];
         } else if (flags == SUB_TORPEDO_HIT) {
-            work->shades[1] = work->shades[0] = work->heads[3][0];
+            work->shades[1] = work->shades[0] = work->heads[HEAD_HIT][0];
         } else if (flags == SUB_TORPEDO_GROUNDED) {
-            work->shades[1] = work->shades[0] = work->heads[4][0];
+            work->shades[1] = work->shades[0] = work->heads[HEAD_GROUNDED][0];
         } else {
-            work->shades[1] = work->shades[0] = work->heads[2][0];
+            work->shades[1] = work->shades[0] = work->heads[HEAD_SPENT][0];
         }
         // Added as numbers, or the loop would step a pointer.
         torpedo = (SubTorpedo*)(i * sizeof(SubTorpedo) + (u32)g_SubTorpedoes);

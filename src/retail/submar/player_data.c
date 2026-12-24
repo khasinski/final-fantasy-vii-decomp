@@ -2,8 +2,8 @@
 
 #include "submar.h"
 
-// The speeds by the level, in units of the level's own speed; 9 is the stop.
-s32 g_SubSpeeds[19] = {-32, -16, -12, -9, -6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6, 9, 12, 16, 32};
+// The speeds of the player in sixteenths of the speed in the file of the level; SubStartPlayer multiplies them.
+s32 g_SubSpeeds[SUB_SPEEDS] = {-32, -16, -12, -9, -6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6, 9, 12, 16, 32};
 
 // How far the picture leans while the submarine turns, by the turn from -16 to 16.
 s16 g_SubTiltX[33] = {
@@ -23,18 +23,19 @@ s16 g_SubRoll[33] = {
     8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128,
 };
 
-// The rotation, the distance and the field of view of every camera, then how the tubes and the sonar work with it.
-SubCamPreset g_SubCamPresets[5] = {
-    {-341, 0, 0, 0, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
-    {-170, 0, 0, 0, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
-    {-910, 0, 0, 0, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
-    {-113, 0, 0, 0, 32, 144, 0, 0, 64, 48, 512, 512, 16, 0},
-    {-967, 0, 0, 0, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0}, // from afar
+// The cameras of the player; the last one is the view from afar. rot, dist, fov, mode, fixed, tubeSide, tubeUp,
+// sonarRange, sonarWidth, sonarSpeed, -
+SubCamPreset g_SubCamPresets[SUB_CAMERAS + 1] = {
+    {{-341, 0, 0}, 256, 128, 1, 0, 16, 4, 512, 512, 16, 0},
+    {{-170, 0, 0}, 128, 144, 1, 0, 16, 4, 512, 512, 16, 0},
+    {{-910, 0, 0}, 128, 80, 0, 1, 16, 4, 512, 512, 16, 0},
+    {{-113, 0, 0}, 32, 144, 0, 0, 64, 48, 512, 512, 16, 0},
+    {{-967, 0, 0}, 2048, 128, 0, 1, 16, 4, 4096, 512, 16, 0},
 };
 
 SubPlayer g_SubPlayer = {
     {0, 11, -28},             // pos, in squares
-    0x4000,                   // hp
+    SUB_PLAYER_HP,            // hp
     {0, 0, 0},                // rot
     {4096, 0, 0},             // right
     {0, 4096, 0},             // up
@@ -56,24 +57,28 @@ SubPlayer g_SubPlayer = {
     0,                        // camFixed
     0,                        // alerts
 #ifndef RETAIL_JP
-    0,                        // turnsBack
+    0,                        // turnsAway
     SUB_TURN_RIGHT,           // lastTurn
 #endif
-    9,                        // speedLevel
+    SUB_SPEED_STOP,           // speedLevel
     0,                        // speed
     (SubModel*)1,             // the number of the model; SubStartPlayer puts the address here
     {0, 0, 0, 0},             // tubes
 };
 
-// The colours of the four corners of a torpedo by its state, as BGR: from bright at the front to dark.
-#define HEAD(front, middle, back) front, middle, middle, back
-u32 g_SubTrailHeads[20] = {
-    HEAD(0xC0C0C0, 0x606060, 0x202020), HEAD(0x008080, 0x004040, 0x002020), HEAD(0xFF0000, 0x800000, 0x200000),
-    HEAD(0x0000FF, 0x000080, 0x000020), HEAD(0x00A000, 0x005000, 0x002800),
+// The colours of a torpedo by its state, as BGR. Only the first of each four is used, for the front of the trail.
+#define HEAD(front, middle, back) {front, middle, middle, back}
+u32 g_SubTrailHeads[5][4] = {
+    HEAD(0xC0C0C0, 0x606060, 0x202020), // running
+    HEAD(0x008080, 0x004040, 0x002020), // straight on
+    HEAD(0xFF0000, 0x800000, 0x200000), // spent
+    HEAD(0x0000FF, 0x000080, 0x000020), // hit
+    HEAD(0x00A000, 0x005000, 0x002800), // grounded
 };
-u32 g_SubTrailShades[6] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
+// The trail behind it from the front to the end.
+u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1] = {0xC0C0C0, 0x006060, 0x004040, 0x002020, 0x001010, 0x000000};
 
-s32 g_SubShots = 0;
+s32 g_SubMisses = 0;
 s32 g_SubTubeSide = 16;
 s32 g_SubTubeUp = 4;
 s32 g_SubTrailTime = 16;

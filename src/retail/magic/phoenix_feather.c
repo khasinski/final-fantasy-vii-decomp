@@ -1,18 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
+#include "effect_prims.h"
 
-#define RINGS 8
-#define RING_HEIGHT 1000
+#define SEGMENTS 8
+#define SEGMENT_HEIGHT 1000
 
 extern SVECTOR g_MagicFeatherCorners[4];
 
-// A tall strip that opens, sways and closes.
+// A tall strip that opens, then leans over and closes.
 void MagicDrawFeather(void) {
     MATRIX* matrix = (MATRIX*)0x1F800000;
     s32* otz = (s32*)0x1F800040;
     s32* p = (s32*)0x1F800044;
     s32* flag = (s32*)0x1F800048;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_F4* prim;
     s32 frame;
     s32 width;
@@ -46,23 +47,23 @@ void MagicDrawFeather(void) {
     CompMatrix(&g_MagicView, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicFeatherCorners[0].vy = g_MagicFeatherCorners[1].vy = -RING_HEIGHT;
+    g_MagicFeatherCorners[0].vy = g_MagicFeatherCorners[1].vy = -SEGMENT_HEIGHT;
     g_MagicFeatherCorners[2].vy = g_MagicFeatherCorners[3].vy = 0;
     prim = g_MagicPrimBuffer;
-    for (i = 0; i < RINGS; i++) {
+    for (i = 0; i < SEGMENTS; i++) {
         *otz = RotAverage4(&g_MagicFeatherCorners[0], &g_MagicFeatherCorners[1], &g_MagicFeatherCorners[2],
             &g_MagicFeatherCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
             (long*)p, (long*)flag);
-        if (!(*flag & 0x60000)) {
+        if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = 5 << 24;
-            *(u32*)&prim->r0 = 0x2A408080;
+            *(u32*)&prim->r0 = (PRIM_POLY_F4 | PRIM_TRANS) << 24 | 0x408080;
             AddPrim(&g_cDb->ot[*otz >> 2], prim);
             prim++;
         }
-        g_MagicFeatherCorners[0].vy -= RING_HEIGHT;
-        g_MagicFeatherCorners[1].vy -= RING_HEIGHT;
-        g_MagicFeatherCorners[2].vy -= RING_HEIGHT;
-        g_MagicFeatherCorners[3].vy -= RING_HEIGHT;
+        g_MagicFeatherCorners[0].vy -= SEGMENT_HEIGHT;
+        g_MagicFeatherCorners[1].vy -= SEGMENT_HEIGHT;
+        g_MagicFeatherCorners[2].vy -= SEGMENT_HEIGHT;
+        g_MagicFeatherCorners[3].vy -= SEGMENT_HEIGHT;
     }
     g_MagicPrimBuffer = prim;
     if (!g_BattlePaused) {

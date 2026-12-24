@@ -2,6 +2,8 @@
 #include "effect.h"
 
 #define FLIGHT_FRAMES 20
+#define LAUNCH_FRAMES 6 // it drops at first, then the engine starts
+#define PATH_FRAMES 40
 #define SMOKE_COUNT 12
 #define SPARK_COUNT 10
 
@@ -68,7 +70,7 @@ void MagicDrawMissile(void) {
     BattleSetBillboardMatrix(&tail, 0x2000, 0);
     g_MagicFlame.frameIndex = effect->frame % g_MagicFlameFrameCount;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 6) {
+    if (effect->frame >= LAUNCH_FRAMES) {
         pos.vx = tail.vx;
         pos.vy = tail.vy;
         pos.vz = tail.vz;
@@ -91,7 +93,7 @@ void MagicDrawMissile(void) {
             pos.vz = tail.vz + rand() % 400 - 200;
             prim = g_MagicPrimBuffer;
             SetTile1(prim);
-            prim->code = 0x6A; // translucent
+            prim->code = 0x6A; // TILE_1, semi-transparent
             otz = RotTransPers(&pos, (long*)&prim->x0, (long*)&p, (long*)&flag);
             if (otz > 0) {
                 prim->r0 = 0x80;
@@ -101,13 +103,13 @@ void MagicDrawMissile(void) {
                 g_MagicPrimBuffer = prim + 1;
             }
         }
-        if (effect->frame < 6) {
+        if (effect->frame < LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx >> 2;
             effect->pos.vy += (effect->velocity.vy >> 2) + effect->fall;
             effect->pos.vz += effect->velocity.vz >> 2;
             effect->fall -= 5;
         }
-        if (effect->frame >= 6) {
+        if (effect->frame >= LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy - 10;
             effect->pos.vz += effect->velocity.vz;
@@ -121,7 +123,7 @@ void MagicDrawMissile(void) {
 void MagicUpdatePath(void) {
     MagicMissileEffect* effect = CURRENT_EFFECT;
     MagicMissileEffect* child;
-    SVECTOR unused[7];
+    SVECTOR unused[7]; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {
@@ -150,7 +152,7 @@ void MagicUpdatePath(void) {
             child->pos.vz += rand() % 1000 - 500;
         }
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == PATH_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

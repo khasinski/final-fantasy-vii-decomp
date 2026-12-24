@@ -1,6 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cho_kyu.h"
 
+#define FIRE_FRAME 20
+#define HIT_FRAME 40
+#define BRIGHTEN_FRAME 54
+#define ATTACK_FRAMES 70
+
+#define SHOT_FRAMES 20
+#define SHOT_FADE_FRAME 13
+#define SPARK_FRAMES 10
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -105,10 +114,10 @@ void MagicDrawShot(void) {
                 child->kind = rand() % 4;
             }
         }
-        if (effect->frame >= 13) {
+        if (effect->frame >= SHOT_FADE_FRAME) {
             g_MagicShotLevel--;
         }
-        if (++effect->frame == 20) {
+        if (++effect->frame == SHOT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -133,13 +142,13 @@ void MagicDrawSpark(void) {
         effect->velocity.vx += -effect->velocity.vx / 4;
         effect->velocity.vy += -effect->velocity.vy / 4;
         effect->velocity.vz -= 200;
-        if (++effect->frame == 10) {
+        if (++effect->frame == SPARK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Gather the energy, fire on frame 20, hit the targets on frame 40 and shake the camera until the end.
+// Gathers the energy, fires, hits the targets and shakes the camera until the end.
 void MagicUpdateHado(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
@@ -166,7 +175,7 @@ void MagicUpdateHado(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        BattlePlaySoundAtActor(0x18B, effect->caster, 0x40);
+        BattlePlaySoundAtActor(0x18B, effect->caster, AKAO_PAN_CENTER);
     }
     if (effect->frame < 16) {
         for (i = 0; i < 4; i++) {
@@ -180,7 +189,7 @@ void MagicUpdateHado(void) {
             child->velocity.vz = 2000;
         }
     }
-    if (effect->frame == 20) {
+    if (effect->frame == FIRE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPlume)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -192,15 +201,15 @@ void MagicUpdateHado(void) {
         child->velocity.vx = effect->velocity.vx;
         child->velocity.vy = effect->velocity.vy;
         child->velocity.vz = effect->velocity.vz;
-        BattlePlaySoundAtActor(0x176, effect->caster, 0x40);
-        if (effect->frame == 20) {
-            BattleEffectRegister(MagicDrawFlare);
-        }
+        BattlePlaySoundAtActor(0x176, effect->caster, AKAO_PAN_CENTER);
     }
-    if (effect->frame == 54) {
+    if (effect->frame == FIRE_FRAME) {
+        BattleEffectRegister(MagicDrawFlare);
+    }
+    if (effect->frame == BRIGHTEN_FRAME) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
-    if (effect->frame >= 37 && effect->frame < 44) {
+    if (effect->frame >= HIT_FRAME - 3 && effect->frame < HIT_FRAME + 4) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawDrift)];
@@ -218,18 +227,18 @@ void MagicUpdateHado(void) {
             }
         }
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
-    if (effect->frame >= 21) {
+    if (effect->frame >= FIRE_FRAME + 1) {
         g_BattleCameraTarget.vy += 16 - effect->frame % 2 * 32;
     }
-    if (++effect->frame == 70) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

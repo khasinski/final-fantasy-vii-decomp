@@ -22,7 +22,7 @@ KujataSmoke* MagicSpawnSmoke(SVECTOR* pos) {
 
 // Draws all puffs of smoke and ends when none is left.
 void MagicDrawSmoke(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataSmoke* smoke;
     s32 i;
     s32 count;
@@ -45,7 +45,7 @@ void MagicDrawSmoke(void) {
             g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeWork->sprite, g_cDb->ot, 12, g_BattlePrim);
             if (!g_BattlePaused) {
                 smoke->frame++;
-                if (smoke->frame >= 16) {
+                if (smoke->frame >= KUJATA_SMOKE_FRAMES) {
                     smoke->active = 0;
                 }
                 smoke->pos.vy -= 50;
@@ -54,6 +54,6 @@ void MagicDrawSmoke(void) {
         }
     }
     if (count == 0) {
-        slot->state = -1;
+        slot->state = EFFECT_DONE;
     }
 }

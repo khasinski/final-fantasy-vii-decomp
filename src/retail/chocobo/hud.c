@@ -1,4 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
 
 #include <game.h>
 #include <libgte.h>
@@ -9,10 +10,21 @@ typedef struct {
     s32 place;
 } ChocoboOrder;
 
-#define PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]
-#define ADD_PRIM(layer)                                                                                                \
-    addPrim(&g_ChocoboCurBuf->ot[layer], &PRIM);                                                                       \
-    g_ChocoboPrimCount++
+// A blinking half of the sign; without a racing player it stands lower, and further right by the given distance.
+#define ADD_SKIP_SPRITE(index, left)                                                                                   \
+    {                                                                                                                  \
+        PRIM.sprt = g_ChocoboSkipSprites[index];                                                                       \
+        if (blink) {                                                                                                   \
+            PRIM.sprt.clut = getClut(624, 243);                                                                        \
+        } else {                                                                                                       \
+            PRIM.sprt.clut = getClut(624, 244);                                                                        \
+        }                                                                                                              \
+        if (!g_ChocoboPlayerRacing) {                                                                                  \
+            PRIM.sprt.y0 += 140;                                                                                       \
+            PRIM.sprt.x0 += (left);                                                                                    \
+        }                                                                                                              \
+        ADD_PRIM(3);                                                                                                   \
+    }
 
 // Draws the order of the racers, the sign of the control mode, the map of the course and the stamina gauge.
 void ChocoboDrawHud(void) {
@@ -21,9 +33,8 @@ void ChocoboDrawHud(void) {
     Chocobo* racer;
     u32 i;
     u32 j;
-    s32 k;
+    s32 k; // Also the top of the gauge: the registers show one variable.
     s16 pos;
-    s32 blink;
 
     // The order is only renewed on every 16th frame. Those who have finished come first.
     if (!(g_ChocoboFrame & 15)) {
@@ -77,8 +88,8 @@ void ChocoboDrawHud(void) {
             g_ChocoboPlaceSprites[i].clut = getClut(624, racer->mountModel + 250);
             g_ChocoboMountSprites[i].w = g_ChocoboMountSprites[i].h = 24;
             g_ChocoboPlaceSprites[i].w = g_ChocoboPlaceSprites[i].h = 32;
-            *(u32*)&g_ChocoboMountSprites[i].r0 = 0x64808080;
-            *(u32*)&g_ChocoboPlaceSprites[i].r0 = 0x64808080;
+            *(u32*)&g_ChocoboMountSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
+            *(u32*)&g_ChocoboPlaceSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
             setlen(&g_ChocoboMountSprites[i], 4);
             setlen(&g_ChocoboPlaceSprites[i], 4);
         }
@@ -94,29 +105,10 @@ void ChocoboDrawHud(void) {
     for (k = 0; k < NUM_CHOCOBO; k++) {
         // The original draws the sign of the button that ends the race once for every racer.
         if (g_ChocoboCanSkip) {
-            blink = g_ChocoboFrame & 8;
-            PRIM.sprt = g_ChocoboSkipSprites[0];
-            if (blink) {
-                PRIM.sprt.clut = getClut(624, 243);
-            } else {
-                PRIM.sprt.clut = getClut(624, 244);
-            }
-            if (!g_ChocoboPlayerRacing) {
-                PRIM.sprt.y0 += 140;
-                PRIM.sprt.x0 += 8;
-            }
-            ADD_PRIM(3);
-            PRIM.sprt = g_ChocoboSkipSprites[1];
-            if (blink) {
-                PRIM.sprt.clut = getClut(624, 243);
-            } else {
-                PRIM.sprt.clut = getClut(624, 244);
-            }
-            if (!g_ChocoboPlayerRacing) {
-                PRIM.sprt.y0 += 140;
-                PRIM.sprt.x0 += 18;
-            }
-            ADD_PRIM(3);
+            s32 blink = g_ChocoboFrame & 8;
+
+            ADD_SKIP_SPRITE(0, 8);
+            ADD_SKIP_SPRITE(1, 18);
         }
         if (g_ChocoboRaceStarted) {
             PRIM.sprt = g_ChocoboMountSprites[k];
@@ -134,10 +126,10 @@ void ChocoboDrawHud(void) {
             g_ChocoboCurBuf->racerMarkers[k].y2 = g_ChocoboCurBuf->racerMarkers[k].y3 = pos + 43;
             // The marker of the focus racer blinks.
             if (k == g_ChocoboFocusRacer && g_ChocoboFrame & 8) {
-                setRGB0(g_ChocoboCurBuf->racerMarkers + k, g_ChocoboIndicatorColors[k].r, g_ChocoboIndicatorColors[k].g,
+                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboIndicatorColors[k].r, g_ChocoboIndicatorColors[k].g,
                         g_ChocoboIndicatorColors[k].b);
             } else {
-                setRGB0(g_ChocoboCurBuf->racerMarkers + k, g_ChocoboIndicatorColors[k].r / 2,
+                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboIndicatorColors[k].r / 2,
                         g_ChocoboIndicatorColors[k].g / 2, g_ChocoboIndicatorColors[k].b / 2);
             }
             if (k == g_ChocoboFocusRacer) {

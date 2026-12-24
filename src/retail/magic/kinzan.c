@@ -2,6 +2,12 @@
 #include "effect.h"
 
 #define COIN_FRAMES 30
+#define COINS_PER_FRAME 3
+#define COINS_END 38
+#define FLASH_RISE 16
+#define FLASH_FALL 55
+#define HIT_FRAME 60
+#define ATTACK_FRAMES 70
 #ifdef RETAIL_JP
 #define COIN_SPIN 0x200
 #else
@@ -23,7 +29,6 @@ extern MagicCoinEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicCoin;
 extern s16 g_MagicFlashLevel;
 extern SVECTOR g_MagicPathStart;
-extern void* g_BattlePrim;
 
 // Turns about itself and bounces off the ground.
 void MagicDrawCoin(void) {
@@ -36,11 +41,9 @@ void MagicDrawCoin(void) {
     s16 i;
 
     for (i = 0; i < 3; i++) {
-        matrix.m[2][i] = 0;
-        matrix.m[1][i] = 0;
-        matrix.m[0][i] = 0;
+        matrix.m[0][i] = matrix.m[1][i] = matrix.m[2][i] = 0;
     }
-    if (effect->frame < 22) {
+    if (effect->frame < COIN_FRAMES - 8) {
         level = 8;
     } else {
         level = COIN_FRAMES - effect->frame;
@@ -62,7 +65,7 @@ void MagicDrawCoin(void) {
     SetTransMatrix(&matrix);
     g_MagicCoin.frameIndex = effect->picture;
     g_MagicCoin.color.r = g_MagicCoin.color.g = g_MagicCoin.color.b = level << 4;
-    g_MagicCoin.color.cd = level == 8 ? 0x2C : 0x2E;
+    g_MagicCoin.color.cd = level == 8 ? 0x2C : 0x2E; // POLY_FT4, semi-transparent while it fades
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCoin, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
@@ -80,6 +83,7 @@ void MagicDrawCoin(void) {
     }
 }
 
+// A golden light flickers while the coins pour out.
 void MagicUpdatePath(void) {
     MagicCoinEffect* effect = CURRENT_EFFECT;
     MagicCoinEffect* coin;
@@ -93,14 +97,14 @@ void MagicUpdatePath(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 16) {
+    if (effect->frame < FLASH_RISE) {
         g_MagicFlashLevel += 4;
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= FLASH_FALL) {
         g_MagicFlashLevel -= 4;
     }
-    if (effect->frame < 38) {
-        for (i = 0; i < 3; i++) {
+    if (effect->frame < COINS_END) {
+        for (i = 0; i < COINS_PER_FRAME; i++) {
             coin = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCoin)];
             coin->pos.vx = g_MagicPathStart.vx;
             coin->pos.vy = g_MagicPathStart.vy;
@@ -114,10 +118,10 @@ void MagicUpdatePath(void) {
             coin->angle = rand() % 4096;
         }
     }
-    if (effect->frame == 60) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (++effect->frame == 70) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

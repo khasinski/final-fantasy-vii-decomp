@@ -2,12 +2,14 @@
 #define RETAIL_SNOW2_SECTIONS_H
 
 #define SNOW_SECOND_COURSE
+#include "../snobo/fall.h"
 #include "../snobo/props.h"
 #include "../snobo/region.h"
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
 
-// Faster runs than these get the extra balloons of a course.
+// A course begins its trial with a balloon of stars once its best time is faster than this, with a decimal digit in
+// every four bits.
 #ifdef SNOW_PAL
 #define SNOW_TRIAL_TIME1 0x1180000
 #define SNOW_TRIAL_TIME2 0x1450000
@@ -19,32 +21,37 @@
 #endif
 
 // Where a section places its props, relative to the origin of the section.
-#define SNOW_SPOT                                                                                                      \
-    s16 angle;                                                                                                         \
-    s16 x, y, z
-
 typedef struct {
-    SNOW_SPOT;
+    s16 angle;
+    s16 x, y, z;
 } SnowSpot;
 
+// What the snowman hides, by the kind of its spot. Any other kind is empty.
+enum {
+    SNOW_SNOWMAN_AMBUSHER = 1,
+    SNOW_SNOWMAN_THROWN_RACER,
+    SNOW_SNOWMAN_RUNNER_LEFT,
+    SNOW_SNOWMAN_RUNNER_RIGHT
+};
+
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 kind;
 } SnowKindSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 model, subModel;
 } SnowModelSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 phase;
     s16 distance; // how far the racer keeps going
 } SnowRacerSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 height;
     s16 large;
     s16 fixed;
@@ -52,14 +59,14 @@ typedef struct {
 } SnowIcicleSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 height;
     s16 spin;
     s16 phase;
 } SnowHovererSpot;
 
 typedef struct {
-    SNOW_SPOT;
+    SnowSpot spot;
     s16 phase;
     s16 turnShift;
     s16 speedShift;
@@ -71,10 +78,7 @@ typedef struct {
 #define SNOW_SECTION_AT(z) ((((z) >> 12) - SNOW_SLOPE_START) / 1483 + 142)
 #define SNOW_SLOPE_Y(z) (((((z) >> 12) - SNOW_SLOPE_START) * 22629 / 84531 + 68150) << 12)
 
-extern SnowPos g_SnowSectionOrigins[]; // whole world units
-
 void SnowPropFallen(SnowProp* prop);
-void SnowStartFall(void);
 
 void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
@@ -98,21 +102,13 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot);
 
 // Turns and moves a template to a spot of the section.
 static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot) {
-    SnowPos* origin;
+    SnowPoint* origin;
 
     init->rot.vy = spot->angle;
     origin = &g_SnowSectionOrigins[section];
-    init->pos.x = (spot->x + origin->x) << 12;
-    init->pos.y = (spot->y + origin->y) << 12;
-    init->pos.z = (spot->z + origin->z) << 12;
-}
-
-// Falling behind a cliff starts a fall.
-static inline void SnowCheckFall(s32 section) {
-    if (g_SnowCurSec == section && g_SnowRider.state.bytes[0] != SNOW_STATE_FALL &&
-        (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > 0x240) {
-        SnowStartFall();
-    }
+    init->pos.vx = (spot->x + origin->x) << 12;
+    init->pos.vy = (spot->y + origin->y) << 12;
+    init->pos.vz = (spot->z + origin->z) << 12;
 }
 
 // The rider hits the arch when jumping at the wrong height.

@@ -14,9 +14,7 @@ void CondorAdvancePath(CondorUnit* unit) {
 
     unit->fracX = 0;
     unit->fracY = 0;
-    unit->vel.vx = 0;
-    unit->vel.vy = 0;
-    unit->vel.vz = 0;
+    setVector(&unit->vel, 0, 0, 0);
     if (unit->type < CONDOR_ENEMY) {
         unit->vel.vy = 0x100;
         unit->targetX = 0;
@@ -25,7 +23,7 @@ void CondorAdvancePath(CondorUnit* unit) {
         unit->dir = CondorDirToAngle(&unit->vel);
     } else {
         data = (u8*)CONDOR_DATA;
-        place = (u16*)(data + *(u16*)(CONDOR_DATA + CONDOR_DATA_PATHS));
+        place = (u16*)(data + CONDOR_DATA_HEADER[CONDOR_DATA_PATHS]);
         place += unit->pathPos >> 8;
         place = (u16*)(data + *place);
         place += unit->pathPos & 0xFF;
@@ -33,7 +31,7 @@ void CondorAdvancePath(CondorUnit* unit) {
         if ((point & 0xFF) != CONDOR_PATH_END) {
             unit->pathPos++;
             unit->targetX = (point & 0xFF) << 4;
-            unit->targetY = 0x400 - ((point >> 8) << 4);
+            unit->targetY = CONDOR_MAP_HEIGHT - ((point >> 8) << 4);
             CondorStartLine(unit->pos.vx, unit->pos.vy, unit->targetX, unit->targetY);
             unit->vel.vx = g_CondorLineStepX;
             unit->vel.vy = g_CondorLineStepY;
@@ -56,12 +54,13 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
 
     unit->frame = 0;
     unit->frameTimer = 0;
-    unit->duelStep = 0;
+    unit->duelStep = CONDOR_DUEL_NONE;
     unit->damage = 0;
     unit->unused2F = 0;
     unit->animPos = 0;
     data = (u8*)CONDOR_DATA;
-    place = *(u16*)(data + CONDOR_DATA_ANIMS) + unit->type * 16;
+    // As ((u16*)data)[CONDOR_DATA_ANIMS] this gives other code.
+    place = *(u16*)(data + CONDOR_DATA_ANIMS * 2) + unit->type * 16;
     place += unit->anim * 2;
     script = *(u16*)(data + place);
     unit->animScript = script;
@@ -72,16 +71,16 @@ s32 CondorResetUnitAnim(CondorUnit* unit) {
     return script;
 }
 
-// Puts a unit of a kind at a point, without a slot.
+// Puts a unit of a kind at a point, without a slot. An inline function gives other code.
 #define CONDOR_TRY_AT(unit, type, point)                                                           \
     (unit)->pos.vx = (point)->x;                                                                   \
-    z = g_CondorScreenDist;                                                                              \
-    (unit)->pos.vy = 0x400 - (point)->y;                                                           \
+    z = g_CondorScreenDist;                                                                        \
+    (unit)->pos.vy = CONDOR_MAP_HEIGHT - (point)->y;                                               \
     (unit)->pos.vz = z;                                                                            \
-    kind = CONDOR_KINDS;                                    \
+    kind = CONDOR_KINDS;                                                                           \
     kind += type;                                                                                  \
-    (unit)->view.vx = (point)->x - 0x100;                                                          \
-    (unit)->view.vy = 0x200 - (point)->y;                                                          \
+    (unit)->view.vx = (point)->x - CONDOR_MIDDLE_X;                                                \
+    (unit)->view.vy = CONDOR_MIDDLE_Y - (point)->y;                                                \
     (unit)->view.vz = z;                                                                           \
     (unit)->width = kind->width;                                                                   \
     (unit)->height = kind->height
@@ -114,8 +113,8 @@ s16 CondorCheckNoGround(s16 type, CondorPoint* point) {
     return CondorFindNav(&unit) == -1;
 }
 
-// Puts a unit in a slot. The result is 1 if there is no room for it on the map. With 0x80 in the
-// number of the slot the room matters for a unit behind the fighters too.
+// Puts a unit in a slot. The result is 1 if there is no room for it on the map. The room
+// matters for the fighters, and for the places behind them only with CONDOR_NEEDS_ROOM in the slot.
 s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* point) {
     CondorUnitKind* kind;
     CondorNavTri* tri;
@@ -125,19 +124,13 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     kind = CONDOR_KINDS;
     kind += spawn->type;
 
-    unit->pos.vx = point->x;
-    unit->pos.vy = 0x400 - point->y;
-    unit->pos.vz = g_CondorScreenDist;
-    unit->view.vx = point->x - 0x100;
-    unit->view.vy = 0x200 - point->y;
-    unit->view.vz = g_CondorScreenDist;
+    setVector(&unit->pos, point->x, CONDOR_MAP_HEIGHT - point->y, g_CondorScreenDist);
+    setVector(&unit->view, point->x - CONDOR_MIDDLE_X, CONDOR_MIDDLE_Y - point->y, g_CondorScreenDist);
     unit->width = kind->width;
     unit->height = kind->height;
-    unit->angle.vx = 0;
-    unit->angle.vy = 0;
-    unit->angle.vz = 0;
+    setVector(&unit->angle, 0, 0, 0);
     index = slot & 0x7F;
-    if ((slot & 0x7F) < CONDOR_FIGHTERS || (slot & 0x80)) {
+    if ((slot & 0x7F) < CONDOR_FIGHTERS || (slot & CONDOR_NEEDS_ROOM)) {
         CondorCountOverlaps(unit, 0, CONDOR_FIGHTERS - 1);
         if (g_CondorHitCount != 0) {
             return 1;
@@ -156,9 +149,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->deadTimer = 0;
     unit->slot = index;
     unit->flags = CONDOR_UNIT_USED;
-    unit->scale.vx = step;
-    unit->scale.vy = step;
-    unit->scale.vz = step;
+    setVector(&unit->scale, step, step, step);
     unit->type = spawn->type;
     unit->spawnTime = spawn->time;
     unit->fallSpeed = kind->cost;
@@ -175,7 +166,7 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->serial = g_CondorUnitSerials[unit->type];
     unit->hitTimer = 0;
     unit->stepReload = kind->stepReload;
-    unit->pathPos = spawn->path << 8;
+    unit->pathPos = CONDOR_PATH_PLACE(spawn->path, 0);
     unit->flash = rand() & 0x3FF;
     unit->anim = CONDOR_ANIM_STAND;
     CondorResetUnitAnim(unit);
@@ -183,8 +174,8 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->recoverTime = kind->recoverTime;
     unit->reloadTime = kind->reloadTime;
     unit->waitTimer = kind->reloadTime;
-    unit->target = 0xFF;
-    unit->owner = 0xFF;
+    unit->target = CONDOR_NO_UNIT;
+    unit->owner = CONDOR_NO_UNIT;
     unit->unitClass = unit->type;
     CondorAdvancePath(unit);
     if (unit->targetX == unit->pos.vx && unit->targetY == unit->pos.vy) {

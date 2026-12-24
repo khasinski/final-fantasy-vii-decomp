@@ -41,9 +41,9 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
     SetGeomOffset(rect->w / 2, rect->h / 2);
 
     if (g_MagicPlaceAngle.vy == 0) {
-        g_MagicPitMat.t[2] = g_MagicPlace.t[2] - 5000;
+        g_MagicPitMat.t[2] = g_MagicPlace.t[2] + KUJATA_SCENE_Z;
     } else {
-        g_MagicPitMat.t[2] = g_MagicPlace.t[2] + 5000;
+        g_MagicPitMat.t[2] = g_MagicPlace.t[2] - KUJATA_SCENE_Z;
     }
     CompMatrix(mat, &g_MagicPitMat, &pit);
     SetRotMatrix(&pit);
@@ -65,9 +65,9 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
         poly++;
     }
     g_BattlePrim = poly;
-    BattleAddDrawModePrim(&g_cDb->otFront[1], 0x20);
+    BattleAddDrawModePrim(&g_cDb->otFront[1], BLEND_ADD);
     g_BattlePrim = MagicAddModelPrims(&g_MagicPitModel, &g_cDb->otFront[1], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->otFront[1], 0x40);
+    BattleAddDrawModePrim(&g_cDb->otFront[1], BLEND_SUBTRACT);
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);

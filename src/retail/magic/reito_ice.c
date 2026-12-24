@@ -7,16 +7,13 @@ extern VECTOR g_MagicIceScale;
 extern ModelRenderDesc g_MagicIce;
 extern s32* g_MagicIceModels[9];
 extern ModelRenderDesc g_MagicWind;
-extern VECTOR g_MagicBeamScale;
-extern ModelRenderDesc g_MagicBeam;
-extern SVECTOR g_MagicBeamAngles;
 
 // The ice grows around the target, then falls apart from below.
 void MagicDrawIce(void) {
     MATRIX view;
     MATRIX spin;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
-    MagicShardFace* faces;
+    MagicShardPtr faces;
     s32 shard;
     s16 i;
 
@@ -46,13 +43,14 @@ void MagicDrawIce(void) {
                     g_MagicShardFalls[shard] = 1;
                 }
             }
-            faces = (MagicShardFace*)((s32*)g_MagicIceVertices + 1);
-            faces = (MagicShardFace*)((u8*)faces + g_MagicIceSize);
+            faces.bytes = (u8*)g_MagicIceVertices;
+            faces.count++;
+            faces.bytes += g_MagicIceSize;
             for (i = 0; i < SHARD_COUNT; i++) {
                 if (g_MagicShardFalls[i] == 1) {
                     g_MagicShardOffsets[i].vy += 20;
-                    if (faces[i].grey != 0) {
-                        faces[i].grey -= 0x10;
+                    if (faces.face[i].grey != 0) {
+                        faces.face[i].grey -= 0x10;
                     }
                 }
             }
@@ -111,33 +109,6 @@ void MagicDrawWind(void) {
         }
         effect->frame++;
         if (effect->frame == 15) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-void MagicDrawBeam(void) {
-    MATRIX matrix;
-    MATRIX view; // unused: the view replaces the matrix in place
-    MagicFreezeEffect* effect = CURRENT_EFFECT;
-
-    RotMatrix(&g_MagicBeamAngles, &matrix);
-    MulMatrix0(&g_MagicHeading, &matrix, &matrix);
-    ScaleMatrix(&matrix, &g_MagicBeamScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
-        effect->frame++;
-        if (effect->frame == 7) {
             effect->startFrame = EFFECT_DONE;
         }
     }

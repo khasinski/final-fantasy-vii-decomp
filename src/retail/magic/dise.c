@@ -1,9 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+// Cait Sith throws up to six dice. They bounce off the ground and off each other until each shows the number that the
+// engine has rolled for it.
 #define DICE_COUNT 6
 #define NO_DIE 0xF
 #define DIE_HEIGHT 100 // of its center over the ground
+#define DIE_WIDTH 150 // closer than this two dice hit each other
+#define DIE_FRAMES 50
+#define DIE_FADE_FRAME 42
+#define THROW_FRAME 9
+#define HIT_FRAME 55
+#define ATTACK_FRAMES 60
+#define FLIPPED 0x200 // at a greater angle to the right face the die turns over once more
 
 enum { DIE_THROWN, DIE_BOUNCING, DIE_SETTLING };
 
@@ -33,7 +42,6 @@ typedef struct {
     VECTOR direction;
 } MagicDie;
 
-#define DIE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicDiceEffect g_BattleEffectSlots[];
 extern s32 g_MagicFirstTarget;
@@ -65,6 +73,19 @@ s32 MagicCountFlightFrames(s32 height, s32 speed, s32 gravity, s32 ground) {
     return i;
 }
 
+// The die goes on in another direction...
+#define TURN_DIE(yaw)                                                                                                  \
+    rotation.vx = 0;                                                                                                   \
+    rotation.vy = yaw;                                                                                                 \
+    rotation.vz = 0;                                                                                                   \
+    RotMatrix(&rotation, &turn);                                                                                       \
+    ApplyMatrixSV(&turn, &die->velocity, &die->velocity)
+
+// ...and at two thirds of its speed.
+#define SLOW_DIE()                                                                                                     \
+    die->velocity.vx = (s16)(die->velocity.vx / 3) * 2;                                                                \
+    die->velocity.vz = (s16)(die->velocity.vz / 3) * 2
+
 void MagicDrawDie(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -90,7 +111,7 @@ void MagicDrawDie(void) {
                 direction.vx = g_MagicDicePos[i].vx - effect->pos.vx;
                 direction.vy = g_MagicDicePos[i].vy - effect->pos.vy;
                 direction.vz = g_MagicDicePos[i].vz - effect->pos.vz;
-                if (SquareRoot0(VectorNormal(&direction, &direction)) <= 150) {
+                if (SquareRoot0(VectorNormal(&direction, &direction)) <= DIE_WIDTH) {
                     direction.vy = 0;
                     VectorNormal(&direction, &direction);
                     MagicGetRotationAxis(&die->direction, &direction, &axis);
@@ -135,17 +156,12 @@ void MagicDrawDie(void) {
         } else {
             ApplyMatrixLV(&matrix, &g_MagicDieFaces[die->face], &direction);
             angle = MagicGetRotationAxis(&direction, &g_MagicUp, &die->axis);
-            if (angle > 0x200) {
+            if (angle > FLIPPED) {
                 effect->state = DIE_BOUNCING;
                 if (angle & 1) {
                     yaw = rand() % 0x1000;
-                    rotation.vx = 0;
-                    rotation.vy = yaw;
-                    rotation.vz = 0;
-                    RotMatrix(&rotation, &turn);
-                    ApplyMatrixSV(&turn, &die->velocity, &die->velocity);
-                    die->velocity.vx = (s16)(die->velocity.vx / 3) * 2;
-                    die->velocity.vz = (s16)(die->velocity.vz / 3) * 2;
+                    TURN_DIE(yaw);
+                    SLOW_DIE();
                     die->velocity.vy = -(rand() % 40 + 100);
                     die->velocity.pad = rand() % 16 + 32;
                     time = MagicCountFlightFrames(0, die->velocity.vy, die->velocity.pad, 0);
@@ -160,13 +176,8 @@ void MagicDrawDie(void) {
                     die->velocity.pad -= die->velocity.pad >> 4;
                 } else {
                     yaw = rand() % 600 - 300;
-                    rotation.vx = 0;
-                    rotation.vy = yaw;
-                    rotation.vz = 0;
-                    RotMatrix(&rotation, &turn);
-                    ApplyMatrixSV(&turn, &die->velocity, &die->velocity);
-                    die->velocity.vx = (s16)(die->velocity.vx / 3) * 2;
-                    die->velocity.vz = (s16)(die->velocity.vz / 3) * 2;
+                    TURN_DIE(yaw);
+                    SLOW_DIE();
                     effect->pos.vy = -DIE_HEIGHT - 1;
                     die->velocity.vy = die->velocity.pad = 0;
                     time = rand() % 4 + 6;
@@ -175,7 +186,7 @@ void MagicDrawDie(void) {
                     die->time = time;
                     effect->pos.vx += die->velocity.vx;
                     effect->pos.vz += die->velocity.vz;
-                    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x226);
+                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x226);
                 }
             } else {
                 effect->state = DIE_SETTLING;
@@ -209,16 +220,11 @@ void MagicDrawDie(void) {
         } else {
             ApplyMatrixLV(&matrix, &g_MagicDieFaces[die->face], &direction);
             angle = MagicGetRotationAxis(&direction, &g_MagicUp, &axis);
-            if (angle > 0x200) {
+            if (angle > FLIPPED) {
                 yaw = rand() % 0x1000;
-                rotation.vx = 0;
-                rotation.vy = yaw;
-                rotation.vz = 0;
-                RotMatrix(&rotation, &turn);
-                ApplyMatrixSV(&turn, &die->velocity, &die->velocity);
+                TURN_DIE(yaw);
                 effect->state = DIE_BOUNCING;
-                die->velocity.vx = (s16)(die->velocity.vx / 3) * 2;
-                die->velocity.vz = (s16)(die->velocity.vz / 3) * 2;
+                SLOW_DIE();
                 die->velocity.vy = -(rand() % 30 + 80);
                 die->velocity.pad = rand() % 10 + 26;
                 time = MagicCountFlightFrames(0, die->velocity.vy, die->velocity.pad, 0);
@@ -241,22 +247,22 @@ void MagicDrawDie(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DIE_MODEL->model = g_MagicDieModel;
-    DIE_MODEL->flags = 0;
-    DIE_MODEL->uvOffset = 0;
-    DIE_MODEL->color = level = 0x80;
-    DIE_MODEL->tpage = 0x20;
-    DIE_MODEL->clut = 0;
-    if (effect->frame >= 42) {
-        DIE_MODEL->flags = MODEL_SEMI_TRANS;
-        DIE_MODEL->color = level - (effect->frame - 42) * 16;
+    SCRATCH_MODEL->model = g_MagicDieModel;
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = level = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame >= DIE_FADE_FRAME) {
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->color = level - (effect->frame - DIE_FADE_FRAME) * 16;
     }
     if (die->face >= 7) {
-        DIE_MODEL->color = 0;
+        SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(DIE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 50) {
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= DIE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -282,7 +288,7 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 9) {
+    if (effect->frame == THROW_FRAME) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[6], &hand);
         yaw = g_BattleModels[g_MagicCaster].rootRot.vy - 350;
         rolls = *(s32*)g_BattleData.caitSithRolls;
@@ -316,22 +322,22 @@ void MagicUpdateAttack(void) {
                 index++;
             }
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&hand), 0x15);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&hand), 0x15);
     }
-    if (effect->frame == 55) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
     }
-    if (effect->frame >= 60) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
 void MagicBeginAnimation(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].state = 0;
     for (i = 0; i < DICE_COUNT; i++) {
         g_MagicDicePos[i].pad = 1;

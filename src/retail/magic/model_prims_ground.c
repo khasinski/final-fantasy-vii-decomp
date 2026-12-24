@@ -26,7 +26,7 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
     SVECTOR* v1;
     SVECTOR* v2;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     SetRotMatrix(world);
     SetTransMatrix(world);

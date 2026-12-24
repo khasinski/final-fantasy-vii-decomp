@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
+#include "model_prims.h"
 #include "spad_stack.h"
 #include "gte_far_color.h"
 
@@ -43,7 +44,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
     TifaFT3Face* face = list->faces;
     s32 count = list->count;
     s32 shift = 14 - ctx->otShift;
-    s32 flags = ctx->flags;
+    s32 flags = ctx->flags; // 1: both sides, 2: fades to the grey of the face
     u32 grey;
     s32 i;
 
@@ -54,7 +55,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
         *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
         *(u32*)&prim->u0 = face->uvClut;
         gte_stflg(&ctx->flag);
-        if (!(ctx->flag & 0x60000)) {
+        if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             *(u16*)&prim->u2 = face->uv2;
             gte_stopz(&ctx->opz);
@@ -72,7 +73,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
                 gte_lddp(depthCue);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, 0x24);
+                setcode(prim, MODEL_FT3_CODE);
                 addPrim(&ctx->ot[ctx->otz >> shift], prim);
                 prim++;
             }
@@ -87,19 +88,19 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
     TifaFT4Face* face = list->faces;
     s32 count = list->count;
     s32 shift = 14 - ctx->otShift;
-    s32 flags = ctx->flags;
+    s32 flags = ctx->flags; // 1: both sides, 2: fades to the grey of the face
     u32 grey;
     s32 i;
 
     for (i = 0; i < count; i++, face++) {
         gte_ldv3(vertices + face->v0, vertices + face->v1, vertices + face->v2);
         gte_rtpt();
-        ctx->origin = *(SVECTOR*)(vertices + face->v3);
+        ctx->origin = *MODEL_VERTEX(vertices, face->v3);
         setlen(prim, 9);
         *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
         *(u32*)&prim->u0 = face->uvClut;
         gte_stflg(&ctx->flag);
-        if (!(ctx->flag & 0x60000)) {
+        if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             *(u16*)&prim->u2 = face->uv2;
             *(u16*)&prim->u3 = face->uv3;
@@ -121,7 +122,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
                 gte_lddp(depthCue);
                 gte_dpcs();
                 gte_strgb(&prim->r0);
-                setcode(prim, 0x2C);
+                setcode(prim, MODEL_FT4_CODE);
                 addPrim(&ctx->ot[ctx->otz >> shift], prim);
                 prim++;
             }
@@ -132,7 +133,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
 }
 
 void* MagicDrawTexturedModel(TifaDrawCtx* ctx, s32 depthCue) {
-    u8* verts = (u8*)(ctx->model + 1);
+    u8* verts = MODEL_POOL(ctx->model);
     s32* list = (s32*)(verts + ctx->model[0]);
 
     ctx->tpageFlags = list[0] & 0xFFFF0000;

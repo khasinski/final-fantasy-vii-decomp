@@ -130,6 +130,8 @@ typedef enum {
     EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
     EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
     EVENT_BATTLE_SQUARE = 0x40,
+    EVENT_BATTLE_NO_REWARDS = 0x80,
+    EVENT_BATTLE_NO_VICTORY_POSE = 0x100,
 } BattleEventType;
 
 // g_FieldPreloadState: the background of the next map is read while the player nears its gateway

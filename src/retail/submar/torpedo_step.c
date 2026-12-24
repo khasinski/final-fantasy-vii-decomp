@@ -3,10 +3,8 @@
 #include "submar.h"
 #include "gte.h"
 
-#define SUB_BURST_TIME 12 // frames
-
-// The same as SubPushTrail.
-static inline void PushTrail(SubTorpedo* torpedo) {
+// Makes the oldest point of the trail the newest one, at the place of the torpedo. SubUpdateTorpedoes has a copy of it.
+inline void SubPushTrail(SubTorpedo* torpedo) {
     SVECTOR* last;
     s32 x, y, z;
 
@@ -25,6 +23,10 @@ static inline void PushTrail(SubTorpedo* torpedo) {
     torpedo->trail[0] = last;
 }
 
+#define SUB_BURST_TIME 12    // frames
+#define SUB_STRAIGHT_TIME 32 // that a torpedo without a target still goes on, at most
+#define SUB_MIN_AIM 0x800    // the cosine of 60 degrees: beyond that a torpedo loses its target
+
 // Moves the torpedoes and lets them hit their target, a mine or the sea floor.
 void SubUpdateTorpedoes(void) {
     SubTorpedo* torpedo;
@@ -42,12 +44,12 @@ void SubUpdateTorpedoes(void) {
         x = torpedo->pos.vx;
         y = torpedo->pos.vy;
         z = torpedo->pos.vz;
-        if (torpedo->flags & (SUB_TORPEDO_RUNS | SUB_TORPEDO_STRAIGHT)) {
+        if (torpedo->flags & SUB_TORPEDO_MOVES) {
             x += torpedo->dir.vx * torpedo->speed >> 12;
             y += torpedo->dir.vy * torpedo->speed >> 12;
             z += torpedo->dir.vz * torpedo->speed >> 12;
         }
-        if ((u32)(x + 0x800000) > 0x1000000 || (u32)(z + 0x800000) > 0x1000000 || (u32)y > 0x400000) {
+        if (SUB_IS_BEYOND(x) || SUB_IS_BEYOND(z) || (u32)y > SUB_SEA_DEPTH << 12) {
             torpedo->flags = SUB_TORPEDO_FREE;
             torpedo->life = 0;
             torpedo->target = NULL;
@@ -56,27 +58,27 @@ void SubUpdateTorpedoes(void) {
             torpedo->pos.vy = y;
             torpedo->pos.vz = z;
         }
-        if (torpedo->flags & (SUB_TORPEDO_RUNS | SUB_TORPEDO_STRAIGHT)) {
+        if (torpedo->flags & SUB_TORPEDO_MOVES) {
             torpedo->trailTimer--;
             if (torpedo->trailTimer <= 0) {
-                PushTrail(torpedo);
+                SubPushTrail(torpedo);
                 torpedo->trailTimer = g_SubTrailTime;
             }
         }
-        if (torpedo->flags & (SUB_TORPEDO_RUNS | SUB_TORPEDO_STRAIGHT)) {
+        if (torpedo->flags & SUB_TORPEDO_MOVES) {
             SubLocateTorpedo(torpedo);
         }
-        if (torpedo->flags & (SUB_TORPEDO_RUNS | SUB_TORPEDO_STRAIGHT)) {
+        if (torpedo->flags & SUB_TORPEDO_MOVES) {
             cell = &g_SubMapCells[torpedo->cell];
             if (cell->flags & SUB_CELL_MINE) {
-                if (!(cell->flags & SUB_CELL_EXPLODING) && (u32)((torpedo->pos.vy >> 12) - cell->mineY + 63) < 63) {
+                if (!(cell->flags & SUB_CELL_EXPLODING) && SUB_AT_MINE(torpedo->pos.vy >> 12, cell)) {
                     torpedo->flags = SUB_TORPEDO_GROUNDED;
                     torpedo->life = SUB_BURST_TIME;
                     torpedo->target = NULL;
-                    g_SubMapCells[torpedo->cell].flags |= SUB_CELL_EXPLODING | 0x80;
-                    g_AkaoCmd.opcode = 0x2B;
-                    g_AkaoCmd.params[0] = 0x40;
-                    g_AkaoCmd.params[1] = 0x229;
+                    g_SubMapCells[torpedo->cell].flags |= SUB_CELL_EXPLODING | SUB_CELL_BURST_TIME;
+                    g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
+                    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                    g_AkaoCmd.params[1] = SUB_SOUND_MINE;
                     AkaoExec();
                 }
             }
@@ -91,27 +93,27 @@ void SubUpdateTorpedoes(void) {
                 if (torpedo->life > 0) {
                     if (torpedo->targetDist < torpedo->hitDist) {
                         if (torpedo->target != NULL) {
-                            g_AkaoCmd.opcode = 0x2B;
-                            g_AkaoCmd.params[0] = 0x40;
-                            g_AkaoCmd.params[1] = 0x22A;
+                            g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
+                            g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                            g_AkaoCmd.params[1] = SUB_SOUND_HIT;
                             AkaoExec();
                             if (torpedo->target == &g_SubPlayer) {
                                 g_SubShake.size += g_SubShake.startSize;
                             }
-                            ((SubEnemy*)torpedo->target)->hp -= 0x100;
+                            ((SubEnemy*)torpedo->target)->hp -= SUB_TORPEDO_DAMAGE;
                             torpedo->target = NULL;
                         }
                         torpedo->flags = SUB_TORPEDO_HIT;
                         torpedo->life = SUB_BURST_TIME;
-                    } else if (torpedo->aim < 0x800 ||
+                    } else if (torpedo->aim < SUB_MIN_AIM ||
                                (torpedo->target != NULL && ((SubEnemy*)torpedo->target)->hp <= 0)) {
                         torpedo->flags = SUB_TORPEDO_STRAIGHT;
                         torpedo->target = NULL;
-                        if (torpedo->life >= 32) {
-                            torpedo->life = 32;
+                        if (torpedo->life >= SUB_STRAIGHT_TIME) {
+                            torpedo->life = SUB_STRAIGHT_TIME;
                         }
                         if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
-                            g_SubShots++;
+                            g_SubMisses++;
                         }
                     } else {
                         torpedo->targetPos.vx = ((SubEnemy*)torpedo->target)->pos.vx;
@@ -124,7 +126,7 @@ void SubUpdateTorpedoes(void) {
                     torpedo->target = NULL;
                     torpedo->life = SUB_BURST_TIME;
                     if (torpedo < &g_SubTorpedoes[SUB_PLAYER_TORPEDOES]) {
-                        g_SubShots++;
+                        g_SubMisses++;
                     }
                 }
                 break;

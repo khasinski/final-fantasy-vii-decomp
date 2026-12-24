@@ -15,16 +15,16 @@ void MagicAttachTarget(s32 target, s32 caster) {
     direction.vy = effect->velocity.vy - effect->pos.vy;
     direction.vz = effect->velocity.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicHeading);
-    BattlePlaySoundAtActor(0x62, caster, 0x40);
+    BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattleFixedPointRampUpdateInit(0x1000, 10);
+    BattleFixedPointRampUpdateInit(0x1000, SKY_FADE_FRAMES);
     g_BattleStageFarColor.r = 0x18;
     g_BattleStageFarColor.g = 0x10;
     g_BattleStageFarColor.b = 0;

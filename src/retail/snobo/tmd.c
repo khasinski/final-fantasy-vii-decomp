@@ -1,4 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include "snow.h"
+#include "prims.h"
 #include "tmd.h"
 #include <inline_o.h>
 
@@ -26,36 +28,40 @@ typedef struct {
     /* 0x1A */ u16 pad1A;
 } SnowTmdFt3;
 
-typedef void (*SnowTmdDrawFunc)(SnowTmdCtx* ctx, void* prims, s32 count);
+#define SNOW_SEMI_TRANS 0x02000000 // in the code of a primitive
+#define SNOW_TMD_RELOCATED 0x80000000
+
+// Takes the work area, the triangles in the format of the function and their number.
+typedef void (*SnowTmdDrawFunc)();
 extern SnowTmdDrawFunc g_SnowTmdDrawFuncs[];
 
 void SnowDrawTmdObject(SnowTmdCtx* ctx);
 
 // Offsets in this TMD variant are relative to the object table.
-// Bit 31 marks a table whose pointers have already been fixed up.
 void SnowRelocateTmd(SnowTmdHeader* model) {
     SnowTmdObj* obj;
     s32 count;
     u32 baseWord;
 
-    if (!(model->flags & 0x80000000)) {
+    if (!(model->flags & SNOW_TMD_RELOCATED)) {
         obj = model->objs;
         baseWord = (u32)obj >> 2;
         for (count = model->count; --count != -1; ++obj) {
-            *(u32*)&obj->verts += baseWord << 2;
-            *(u32*)&obj->norms += baseWord << 2;
-            *(u32*)&obj->prims += baseWord << 2;
+            obj->verts.offset += baseWord << 2;
+            obj->norms.offset += baseWord << 2;
+            obj->prims.offset += baseWord << 2;
         }
-        model->flags |= 0x80000000;
+        model->flags |= SNOW_TMD_RELOCATED;
     }
 }
 
+// Draws the models that wait in the queue and returns the next free place for primitives.
 void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf) {
     SnowTmdCtx* ctx;
     SnowTmdQueueItem* item;
     s32 count;
 
-    ctx = (SnowTmdCtx*)0x1F800000;
+    ctx = (SnowTmdCtx*)SNOW_SCRATCH;
     gte_SetFarColor(0xFF, 0xFF, 0xFF);
     item = g_SnowTmdQueue;
     count = g_SnowTmdQueueCount;
@@ -82,6 +88,7 @@ void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf) {
     return ctx->prim;
 }
 
+// Transforms the vertices of a model and draws its triangles, all in the same way.
 void SnowDrawTmdObject(SnowTmdCtx* ctx) {
     SnowTmdHeader* hdr;
     SnowTmdObj* obj;
@@ -92,10 +99,11 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
 
     xyDst = ctx->xy;
     zDst = ctx->z;
+    // Moves the header itself: with an index into the objects this gives other code.
     hdr = (SnowTmdHeader*)((u8*)ctx->tmdData + ctx->objIdx * sizeof(SnowTmdObj));
     obj = &hdr->objs[0];
     nVerts = hdr->objs[0].nVerts;
-    v = hdr->objs[0].verts;
+    v = hdr->objs[0].verts.vectors;
     if (nVerts > SNOW_TMD_VERTICES) {
         return;
     }
@@ -113,13 +121,13 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
         xyDst += 3;
         gte_stsz3c(zDst);
     }
-    g_SnowTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims, obj->nPrims);
+    g_SnowTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims.prims, obj->nPrims);
 }
 
 void SnowDrawTmdG3(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
-    POLY_G3* prim;
+    SnowShadedTriangle* prim;
 
     xyBuf = ctx->xy;
     zBuf = ctx->z;
@@ -137,14 +145,14 @@ void SnowDrawTmdG3(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
             gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
             gte_avsz3();
             gte_stotz(&ctx->otz);
-            if ((u32)(ctx->otz - 1) < 4095) {
-                prim->tag = 0x06000000;
-                *(u32*)&prim->x0 = xyBuf[v0];
-                *(u32*)&prim->x1 = xyBuf[v1];
-                *(u32*)&prim->x2 = xyBuf[v2];
-                *(u32*)&prim->r0 = tmd->rgb0;
-                *(u32*)&prim->r1 = tmd->rgb1;
-                *(u32*)&prim->r2 = tmd->rgb2;
+            if ((u32)(ctx->otz - 1) < SNOW_OT_SIZE - 1) {
+                SNOW_SET_TAG(prim, 6);
+                prim->points[0].xy = xyBuf[v0];
+                prim->points[1].xy = xyBuf[v1];
+                prim->points[2].xy = xyBuf[v2];
+                prim->points[0].colorCode = tmd->rgb0;
+                prim->points[1].colorCode = tmd->rgb1;
+                prim->points[2].colorCode = tmd->rgb2;
                 addPrim(&ctx->ot[ctx->otz], prim);
                 prim++;
             }
@@ -157,7 +165,7 @@ void SnowDrawTmdG3(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
 void SnowDrawTmdG3Fog(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
-    POLY_G3* prim;
+    SnowShadedTriangle* prim;
     u32 dpq;
 
     xyBuf = ctx->xy;
@@ -177,15 +185,15 @@ void SnowDrawTmdG3Fog(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
             gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
             gte_avsz3();
             gte_stotz(&ctx->otz);
-            if ((u32)(ctx->otz - 1) < 4095) {
-                prim->tag = 0x06000000;
-                *(u32*)&prim->x0 = xyBuf[v0];
-                *(u32*)&prim->x1 = xyBuf[v1];
-                *(u32*)&prim->x2 = xyBuf[v2];
+            if ((u32)(ctx->otz - 1) < SNOW_OT_SIZE - 1) {
+                SNOW_SET_TAG(prim, 6);
+                prim->points[0].xy = xyBuf[v0];
+                prim->points[1].xy = xyBuf[v1];
+                prim->points[2].xy = xyBuf[v2];
                 gte_ldrgb3(&tmd->rgb2, &tmd->rgb1, &tmd->rgb0);
                 gte_lddp(dpq);
                 gte_dpct();
-                gte_strgb3(&prim->r2, &prim->r1, &prim->r0);
+                gte_strgb3(&prim->points[2].colorCode, &prim->points[1].colorCode, &prim->points[0].colorCode);
                 addPrim(&ctx->ot[ctx->otz], prim);
                 prim++;
             }
@@ -200,7 +208,7 @@ void SnowDrawTmdFt3(SnowTmdCtx* ctx, SnowTmdFt3* tmd, s32 count) {
     u32* zBuf;
     u32 clut;
     u32 rgbCode;
-    POLY_FT3* prim;
+    SnowTexturedTriangle* prim;
 
     xyBuf = ctx->xy;
     zBuf = ctx->z;
@@ -223,15 +231,15 @@ void SnowDrawTmdFt3(SnowTmdCtx* ctx, SnowTmdFt3* tmd, s32 count) {
             gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
             gte_avsz3();
             gte_stotz(&ctx->otz);
-            if ((u32)(ctx->otz - 1) < 4095) {
-                prim->tag = 0x07000000;
-                *(u32*)&prim->r0 = rgbCode;
-                *(u32*)&prim->x0 = xyBuf[v0];
-                *(u32*)&prim->x1 = xyBuf[v1];
-                *(u32*)&prim->x2 = xyBuf[v2];
-                *(u32*)&prim->u0 = tmd->uv0 | clut;
-                *(u32*)&prim->u1 = tmd->uv1Tpage;
-                *(u32*)&prim->u2 = tmd->uv2Pad;
+            if ((u32)(ctx->otz - 1) < SNOW_OT_SIZE - 1) {
+                SNOW_SET_TAG(prim, 7);
+                prim->colorCode = rgbCode;
+                prim->points[0].xy = xyBuf[v0];
+                prim->points[1].xy = xyBuf[v1];
+                prim->points[2].xy = xyBuf[v2];
+                prim->points[0].uv = tmd->uv0 | clut;
+                prim->points[1].uv = tmd->uv1Tpage;
+                prim->points[2].uv = tmd->uv2Pad;
                 addPrim(&ctx->ot[ctx->otz], prim);
                 prim++;
             }
@@ -245,7 +253,7 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
     u32 tpageCode;
-    POLY_G3* prim;
+    SnowShadedTriangle* prim;
 
     xyBuf = ctx->xy;
     zBuf = ctx->z;
@@ -264,24 +272,24 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
             gte_ldsz3(zBuf[v0], zBuf[v1], zBuf[v2]);
             gte_avsz3();
             gte_stotz(&ctx->otz);
-            if ((u32)(ctx->otz - 1) < 4095) {
-                DR_TPAGE* tp;
+            if ((u32)(ctx->otz - 1) < SNOW_OT_SIZE - 1) {
+                SnowDrawMode* tp;
 
-                prim->tag = 0x06000000;
-                *(u32*)&prim->x0 = xyBuf[v0];
-                *(u32*)&prim->x1 = xyBuf[v1];
-                *(u32*)&prim->x2 = xyBuf[v2];
-                *(u32*)&prim->r0 = tmd->rgb0 | 0x02000000;
-                *(u32*)&prim->r1 = tmd->rgb1;
-                *(u32*)&prim->r2 = tmd->rgb2;
+                SNOW_SET_TAG(prim, 6);
+                prim->points[0].xy = xyBuf[v0];
+                prim->points[1].xy = xyBuf[v1];
+                prim->points[2].xy = xyBuf[v2];
+                prim->points[0].colorCode = tmd->rgb0 | SNOW_SEMI_TRANS;
+                prim->points[1].colorCode = tmd->rgb1;
+                prim->points[2].colorCode = tmd->rgb2;
                 addPrim(&ctx->ot[ctx->otz], prim);
                 prim++;
 
-                tp = (DR_TPAGE*)prim;
-                tp->tag = 0x01000000;
-                tp->code[0] = tpageCode;
+                tp = (SnowDrawMode*)prim;
+                SNOW_SET_TAG(tp, 1);
+                tp->mode = tpageCode;
                 addPrim(&ctx->ot[ctx->otz], tp);
-                prim = (POLY_G3*)(tp + 1);
+                prim = (SnowShadedTriangle*)(tp + 1);
             }
         }
         tmd++;
@@ -290,8 +298,8 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
 }
 
 SnowTmdDrawFunc g_SnowTmdDrawFuncs[4] = {
-    (SnowTmdDrawFunc)SnowDrawTmdG3,
-    (SnowTmdDrawFunc)SnowDrawTmdG3Fog,
-    (SnowTmdDrawFunc)SnowDrawTmdFt3,
-    (SnowTmdDrawFunc)SnowDrawTmdG3SemiTrans,
+    [SNOW_DRAW_G3] = SnowDrawTmdG3,
+    [SNOW_DRAW_G3_FOG] = SnowDrawTmdG3Fog,
+    [SNOW_DRAW_FT3] = SnowDrawTmdFt3,
+    [SNOW_DRAW_G3_SEMI_TRANS] = SnowDrawTmdG3SemiTrans,
 };

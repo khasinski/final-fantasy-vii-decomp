@@ -1,20 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "odin2.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C;
-    s16 speed;
-    SVECTOR rotation;
-    SVECTOR* edge;
-    s16 pad1C[2];
-} MagicOdinEffect;
-
-extern MagicOdinEffect g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 // The two ends of the sword; scratchpad work area
 typedef struct {
     SVECTOR last[2];
@@ -31,40 +17,27 @@ typedef struct {
     MATRIX matrix;
 } MagicRideWork;
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-#define ODIN_SWORD_BONE 18
 #define EDGES_PER_FRAME 4
-
 #define EDGE_FRAMES 36
+#define SWORD_PULSE_FRAMES 5
+
+#define LEAVE_JUMP_FRAME 8 // he takes off and fades
 
 extern CVECTOR g_MagicEdgeColor;
 extern SVECTOR g_MagicSwordEnds[2];
 extern MagicSwordWork* g_MagicSwordWork;
 extern SVECTOR g_MagicEdges[][2];
-extern MagicActorState g_BattleActorStates[];
-extern s32 g_MagicTargets;
-extern s16 g_MagicCutLength;
 extern s32 g_MagicSwordGlows;
 extern s32 g_MagicSwordPulse;
 extern ModelRenderDesc g_MagicSword;
 extern BattleModel* g_MagicRider;
 extern SVECTOR g_MagicRiderPos;
-extern SVECTOR g_MagicStageRotation;
-extern MATRIX g_MagicStageMatrix;
 extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
-SVECTOR* ApplyMatrixSV(MATRIX* matrix, SVECTOR* in, SVECTOR* out);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
 void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-void MagicDrawEdge(void);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
 
@@ -97,10 +70,10 @@ void MagicDrawEdge(void) {
     prim = g_BattlePrim;
     otz = RotAverage4(&effect->edge[-2], &effect->edge[-1], &effect->edge[0], &effect->edge[1], (long*)&prim->x0,
                       (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p, &flag);
-    if (!(flag & 0x60000)) {
-        prim->tag = 0x08000000;
+    if (!(flag & GTE_CLIP_FLAGS)) {
+        prim->tag = 8 << 24;
         DpqColor(&g_MagicEdgeColor, fadeFrom, (CVECTOR*)&color);
-        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | 0x3A000000;
+        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | 0x3A000000; // POLY_G4, semi-transparent
         DpqColor(&g_MagicEdgeColor, fadeTo, (CVECTOR*)&color);
         *(u32*)&prim->r2 = *(u32*)&prim->r3 = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
@@ -121,7 +94,7 @@ void MagicUpdateSword(void) {
     if (g_BattlePaused) {
         return;
     }
-    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[3].boneTransforms[ODIN_SWORD_BONE].m,
+    BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m,
                                 &g_MagicSwordWork->matrix);
     SetRotMatrix(&g_MagicSwordWork->matrix);
     SetTransMatrix(&g_MagicSwordWork->matrix);
@@ -175,27 +148,27 @@ void MagicUpdateSword(void) {
 void MagicToggleTargets(void) {
     s32 i;
 
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
-            g_BattleActorStates[i].flags ^= 2;
+            g_BattleActorStates[i].flags ^= ACTOR_HOLD;
         }
     }
 }
 
-// Odin on his horse: falls from the sky, runs and strikes twice, leaves.
+// Odin on his horse: falls from the sky, strikes once as he runs and twice more, leaves.
 void MagicUpdateRide(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     MagicOdinEffect* child;
     s32 frame;
     s32 i;
-    SVECTOR unused; // the stack frame of the original has room for one more vector
+    SVECTOR unused; // the original reserves this space
 
     if (g_MagicSwordGlows) {
-        frame = g_MagicSwordPulse % 5;
-        g_MagicSword.color = ((rsin((frame << 12) / 5) << 10) >> 12) + 0x400;
-        SetRotMatrix(&g_BattleModels[3].boneTransforms[ODIN_SWORD_BONE].m);
-        SetTransMatrix(&g_BattleModels[3].boneTransforms[ODIN_SWORD_BONE].m);
+        frame = g_MagicSwordPulse % SWORD_PULSE_FRAMES;
+        g_MagicSword.color = ((rsin((frame << 12) / SWORD_PULSE_FRAMES) << 10) >> 12) + 0x400;
+        SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
+        SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
         SetFarColor(0, 0, 0);
         g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, g_cDb->ot, 12, g_BattlePrim);
     }
@@ -203,15 +176,15 @@ void MagicUpdateRide(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < 84) {
-        // the clouds and the moon come first
-    } else if ((frame -= 84) < 60) {
+    if (frame < SKY_LENGTH) {
+        // nothing to do yet
+    } else if ((frame -= SKY_LENGTH) < LOAD_LENGTH) {
         if (frame == 0) {
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = 0;
-            event->Pos.vy = -30000;
-            event->Pos.vz = 0;
-            event->RotY = g_MagicStageRotation.vy + 0x800;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = 0;
+            event->pos.vy = -30000;
+            event->pos.vz = 0;
+            event->u.rotY = g_MagicStageRotation.vy + 0x800;
             g_MagicRider->colorR = 0;
             g_MagicRider->colorG = 0;
             g_MagicRider->colorB = 0;
@@ -219,7 +192,7 @@ void MagicUpdateRide(void) {
             g_MagicRider->blendAlpha = 0x1000;
             g_MagicRider->scale = 0x200;
         }
-    } else if ((frame -= 60) < 25) {
+    } else if ((frame -= LOAD_LENGTH) < WAIT_LENGTH) {
         if (frame == 0) {
             g_MagicRider->scale = 0x1000;
             g_MagicRider->blendAlpha = 0;
@@ -227,7 +200,7 @@ void MagicUpdateRide(void) {
             g_MagicRiderPos.vz = -4500;
         }
         g_MagicSwordPulse++;
-    } else if ((frame -= 25) < 35) {
+    } else if ((frame -= WAIT_LENGTH) < DESCENT_LENGTH) {
         if (frame == 0) {
             effect->speed = -150;
         }
@@ -238,7 +211,7 @@ void MagicUpdateRide(void) {
         g_MagicRiderPos.vz += 100;
         g_MagicSwordPulse++;
         effect->speed += 5;
-    } else if ((frame -= 35) < 25) {
+    } else if ((frame -= DESCENT_LENGTH) < RUN_LENGTH) {
         if (frame == 0) {
             g_MagicRiderPos.vy = -300;
             g_MagicRiderPos.vz = -3000;
@@ -255,7 +228,7 @@ void MagicUpdateRide(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
             child->startFrame = 0;
         }
-    } else if ((frame -= 25) < 15 || (frame -= 15) < 15) {
+    } else if ((frame -= RUN_LENGTH) < STROKE_LENGTH || (frame -= STROKE_LENGTH) < STROKE_LENGTH) {
         // the same stroke twice
         if (frame == 0) {
             g_MagicRiderPos.vy = -150;
@@ -273,31 +246,31 @@ void MagicUpdateRide(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
             child->startFrame = 0;
         }
-    } else if ((frame -= 15) < g_MagicCutLength) {
+    } else if ((frame -= STROKE_LENGTH) < g_MagicCutLength) {
         if (frame == 0) {
-            g_MagicRider->specialFlags |= 2;
+            g_MagicRider->specialFlags |= BATTLE_MODEL_INACTIVE;
             g_MagicSwordGlows = 0;
         }
         effect->frame++;
         return;
-    } else if ((frame -= g_MagicCutLength) < 15) {
+    } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
         if (frame == 0) {
-            g_MagicRider->specialFlags &= ~3;
+            g_MagicRider->specialFlags &= ~(BATTLE_MODEL_INACTIVE | BATTLE_MODEL_NO_CURSOR);
             g_MagicSwordGlows = 1;
             g_MagicRiderPos.vy = -1600;
             g_MagicRiderPos.vz = 0;
         }
-        if (frame < 8) {
+        if (frame < LEAVE_JUMP_FRAME) {
             g_MagicRiderPos.vy += 200;
-        } else if (frame == 8) {
+        } else if (frame == LEAVE_JUMP_FRAME) {
             effect->speed = -500;
             g_MagicRider->colorR = g_MagicRider->colorG = g_MagicRider->colorB = 0;
             g_MagicRider->blendAlpha = 0;
             for (i = 0; i < g_MagicRider->numBones; i++) {
-                g_MagicRider->boneFlags[i] = 8;
+                g_MagicRider->boneFlags[i] = MODEL_SEMI_TRANS;
             }
         } else {
-            g_MagicRider->blendAlpha = ((frame - 8) << 12) / 7;
+            g_MagicRider->blendAlpha = ((frame - LEAVE_JUMP_FRAME) << 12) / (LEAVE_LENGTH - LEAVE_JUMP_FRAME);
             g_MagicRiderPos.vy += effect->speed;
             effect->speed += 50;
         }
@@ -311,7 +284,7 @@ void MagicUpdateRide(void) {
             SetTransMatrix(&g_MagicRideWork->matrix);
             g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
         }
-        if (frame == 14) {
+        if (frame == LEAVE_LENGTH - 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
         }
         g_MagicSwordPulse++;

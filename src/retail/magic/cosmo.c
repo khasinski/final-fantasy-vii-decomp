@@ -5,6 +5,7 @@ extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashGreen;
 extern s16 g_MagicFlashBlue;
 
+// A flash over the whole screen. Green and blue go first, so it turns red.
 void MagicDrawFlash(void) {
     MagicCosmoEffect* effect = CURRENT_EFFECT;
 

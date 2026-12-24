@@ -3,6 +3,15 @@
 
 #include "effect.h"
 
+// The ground opens to a pit of whirling sand that swallows the targets, and closes again.
+#define PIT_OPEN_FRAMES 30
+#define PIT_STAY_FRAMES 60
+#define PIT_CLOSE_FRAMES 30
+#define PIT_FRAMES (PIT_OPEN_FRAMES + PIT_STAY_FRAMES + PIT_CLOSE_FRAMES)
+#define PIT_DEPTH 1000
+#define PIT_RINGS 16
+#define PIT_SEGMENTS 16
+
 typedef struct {
     SVECTOR* v[4];
     POLY_GT4 bgPrims[2];
@@ -10,9 +19,9 @@ typedef struct {
 } AntlionPitQuad;
 
 typedef struct {
-    SVECTOR verts[17][16];
-    AntlionPitQuad quads[16][16];
-    CVECTOR colors[17];
+    SVECTOR verts[PIT_RINGS + 1][PIT_SEGMENTS];
+    AntlionPitQuad quads[PIT_RINGS][PIT_SEGMENTS];
+    CVECTOR colors[PIT_RINGS + 1];
 } AntlionPitMesh;
 
 // Variables in the scratchpad.
@@ -50,7 +59,7 @@ typedef struct {
     s16 startFrame; // a target that sinks: its number
     s16 frame;
     SVECTOR pos;      // of a target: where it stood
-    SVECTOR rot;      // of a target: how it stood
+    SVECTOR rot;      // of a target: how it stood; of a grain of sand: its speed
     s16 specialFlags; // of a target before the attack
     s16 pad16[5];
 } AntlionEffect;
@@ -89,8 +98,8 @@ extern s32 MagicGetPitHeight(SVECTOR* pos);
 extern void MagicUpdatePit(void);
 extern void MagicDrawPitEffect(void);
 extern void MagicUpdateVortex(void);
-extern void MagicSinkTarget(void);
-extern void MagicSinkTargetAlt(void);
+extern void MagicSinkBystander(void);
+extern void MagicSwallowTarget(void);
 extern void MagicSpawnSandParticles(void);
 extern void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_attack.h"
 
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightScaleWork;
-
 extern ModelRenderDesc g_MagicCastFlash;
 extern SVECTOR g_MagicCastFlashPos;
 extern ModelRenderDesc g_MagicCastRing;
@@ -46,7 +41,7 @@ void MagicDrawCastRing(void) {
         frame -= 10;
         if (frame < 10) {
             if (frame == 0) {
-                g_MagicCastRing.flags |= 8;
+                g_MagicCastRing.flags |= MODEL_SEMI_TRANS;
             }
             g_MagicCastRing.color = (frame << 12) / 10;
         } else {
@@ -65,10 +60,7 @@ void MagicDrawCastRing(void) {
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCastRing, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        // The original adds a spin of 0.
-        effect->rot.vx += 0;
-        effect->rot.vy += 0;
-        effect->rot.vz += 0;
+        applyVector(&effect->rot, 0, 0, 0, +=); // no spin
         effect->frame++;
     }
 }

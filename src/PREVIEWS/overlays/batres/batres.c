@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2
 
 #include "battle/battle.h"
+#include "battle/battle_private.h"
+#include "main/main_private.h"
 #include "menu/levelup.h"
 
 typedef LevelUpRow BatresRow;
@@ -12,27 +14,18 @@ typedef LevelUpRow BatresRow;
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
 
-// g_BattleState.cycleFlags, how the battle ended
-#define CYCLE_DEFEAT 0x2
-#define CYCLE_ESCAPE 0x4 // the party ran away
-#define CYCLE_FLEE 0x8   // Escape, Smoke Bomb
-#define CYCLE_WIPED 0x20 // a side has nobody left
+// g_BattleParams.mode after the battle, for the field scripts and the world map
+#define BATTLE_RESULT_LOST 0x1
+#define BATTLE_RESULT_NOT_WON 0x8 // ran away, or no enemy was beaten
 
-// g_BattleData.flags
-#define EVENT_NO_REWARDS 0x80
-#define EVENT_NO_VICTORY_POSE 0x100
+// The last entries of BatresRow.stat and BatresRow.curve
+enum { ROW_HP = 6, ROW_MP, CURVE_EXP };
 
-extern u16 g_BattleVictoryMusicPending;
-extern u16 g_BattleGameOverMusicPending;
-
+void BattleQueueMessage(s32 stringId);
 s32 SysCountActiveBits(u32 mask);
 void SysLoadNextModule(void);
 void SysResetObtainedMateria(void);
 void SysMenuInitBattleResult(void);
-void BattleRunUnitScript(s32 unitSlot, s32 scriptType, s32 priority);
-void BattleActionQueueAdd(s32 unitSlot, s32 type, s32 animId, s32 param);
-void BattleReleaseUnitReservedItems(s16 unitSlot);
-u16 BattleGetRndItemIdForSteal(SceneEnemy* enemy, s32 rateKind, s32 guaranteed, s32 rateScale);
 void BattleGiveApToEquippedMateria(s32 slot, s32 ap);
 static void CommitBattleResults(s32 hpOverride, s32 mpOverride);
 static void LearnEnemySkills(SavePartyMember* c, u32 skills);
@@ -52,7 +45,7 @@ s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits);
 // Ends the battle: waits for the last effects, then hands exp, ap, gil and
 // items to the results screen.
 void BattleResultsMain(void) {
-    s32 gameState;
+    s32 renderMode;
     s32 absent;
     s32 hp;
     s32 mp;
@@ -78,15 +71,15 @@ void BattleResultsMain(void) {
     absent = Savemap.phs_visibility_mask;
     wait = 0;
     numItems = 0;
-    gameState = 0;
+    renderMode = VSYNC_RENDER_NONE;
     hp = 0;
     mp = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if (g_BattleState.combatant[i].actorId != -1) {
-            BattleRunUnitScript(i, 6, 6);
+            BattleRunUnitScript(i, AI_SCRIPT_BATTLE_END, PRIORITY_COMMAND);
         }
     }
-    if (g_BattleState.setupFlags & 4) {
+    if (g_BattleState.setupFlags & BATTLE_MODE_KEEP_ENEMY_HP) {
         table = g_BatresShared.savedEnemyHP.tableIndex;
         for (i = 0; i < NUM_ENEMY; i++) {
             g_BatresShared.savedEnemyHP.enemyHP[table][i] = g_BattleState.combatant[i + START_ENEMY].curHP;
@@ -112,47 +105,47 @@ void BattleResultsMain(void) {
     if (g_BattleData.flags & EVENT_BATTLE_SQUARE) {
         flags |= EVENT_BATTLE_SQUARE;
     }
-    if (g_BattleData.flags & EVENT_NO_REWARDS) {
-        flags |= EVENT_NO_REWARDS;
+    if (g_BattleData.flags & EVENT_BATTLE_NO_REWARDS) {
+        flags |= EVENT_BATTLE_NO_REWARDS;
     }
     if (flags & EVENT_BATTLE_SQUARE) {
-        flags &= ~CYCLE_WIPED;
+        flags &= ~BATTLE_END_SIDE_GONE;
     }
-    if (flags & CYCLE_WIPED) {
-        flags &= ~CYCLE_ESCAPE;
+    if (flags & BATTLE_END_SIDE_GONE) {
+        flags &= ~BATTLE_END_ESCAPED;
     }
-    if (flags & CYCLE_DEFEAT) {
-        flags &= ~CYCLE_FLEE;
+    if (flags & BATTLE_END_DEFEAT) {
+        flags &= ~BATTLE_END_ESCAPE_EFFECT;
         // someone was removed from the field instead of falling
         if (g_BattleWork.escapedUnitMask & ALLY_TEAM_MASK) {
-            flags &= ~CYCLE_DEFEAT;
-            flags |= CYCLE_FLEE;
+            flags &= ~BATTLE_END_DEFEAT;
+            flags |= BATTLE_END_ESCAPE_EFFECT;
         }
     }
     ResetBattleResults();
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        BattleQueueEvent(0, i, 4, 0);
+        BattleQueueEvent(EVENT_QUEUE_VSYNC, i, VSYNC_EVENT_CLOSE_MENU, 0);
     }
     for (i = 0; i < NUM_PARTY; i++) {
         g_BattleData.actors[i].status &= RESULT_STATUS_MASK;
         g_BattleData.actors[i].displayStatus = g_BattleData.actors[i].status;
     }
-    if (!(flags & CYCLE_FLEE)) {
-        if (flags & CYCLE_DEFEAT) {
+    if (!(flags & BATTLE_END_ESCAPE_EFFECT)) {
+        if (flags & BATTLE_END_DEFEAT) {
             if (!(flags & EVENT_BATTLE_SQUARE)) {
                 wait = 30;
                 BattleQueueMessage(8);
                 g_BattleGameOverMusicPending = 1;
             }
-        } else if (flags & CYCLE_ESCAPE) {
+        } else if (flags & BATTLE_END_ESCAPED) {
             if (!(flags & EVENT_BATTLE_SQUARE)) {
                 wait = 8;
                 for (i = 0; i < NUM_PARTY; i++) {
                     g_BattleState.combatant[i].idleActionOverride = 14;
                 }
             }
-        } else if ((g_BattleData.activeEncounter.setup.flags & SETUP_NO_VICTORY_POSE) &&
-                   !(g_BattleData.flags & EVENT_NO_VICTORY_POSE)) {
+        } else if ((g_BattleData.activeEncounter.setup.flags & SETUP_VICTORY_POSE) &&
+                   !(g_BattleData.flags & EVENT_BATTLE_NO_VICTORY_POSE)) {
             for (i = 0; i < NUM_PARTY; i++) {
                 g_BattleState.combatant[i].idleActionOverride = 12;
             }
@@ -173,13 +166,13 @@ void BattleResultsMain(void) {
     if (busy) {
         SysLoadNextModule();
     }
-    if (!(g_BattleState.setupFlags & 8)) {
-        BattleActionQueueAdd(0, 0, 0, 0);
+    if (!(g_BattleState.setupFlags & BATTLE_MODE_LIMIT_ONLY)) {
+        BattleActionQueueAdd(0, QUEUE_ENTRY_FADE_OUT, 0, 0);
     }
-    if (flags & CYCLE_DEFEAT) {
-        g_BattleParams.mode |= 1;
-    } else if (flags & (CYCLE_ESCAPE | CYCLE_FLEE)) {
-        g_BattleParams.mode |= 8;
+    if (flags & BATTLE_END_DEFEAT) {
+        g_BattleParams.mode |= BATTLE_RESULT_LOST;
+    } else if (flags & (BATTLE_END_ESCAPED | BATTLE_END_ESCAPE_EFFECT)) {
+        g_BattleParams.mode |= BATTLE_RESULT_NOT_WON;
     }
     // no enemy was left to beat
     for (i = 0; i < NUM_ENEMY; i++) {
@@ -189,11 +182,11 @@ void BattleResultsMain(void) {
         }
     }
     if (i == NUM_ENEMY) {
-        g_BattleParams.mode |= 8;
+        g_BattleParams.mode |= BATTLE_RESULT_NOT_WON;
     }
     for (i = 0; i < 16; i++) {
         BattleRunFrame();
-        BattleReleaseUnitReservedItems(10);
+        BattleReleaseUnitReservedItems(BATTLE_UNIT_NONE);
         for (j = 0; j < NUM_PARTY; j++) {
             BattleReleaseUnitReservedItems(j);
         }
@@ -206,9 +199,10 @@ void BattleResultsMain(void) {
             Savemap.inventory[i] = (item->id & 0x1FF) | ((item->count << 9) & ~0x1FF);
         }
     }
-    if (!(flags & (0x10 | CYCLE_DEFEAT | CYCLE_ESCAPE | CYCLE_FLEE | EVENT_BATTLE_SQUARE | EVENT_NO_REWARDS)) &&
-        !(g_BattleState.setupFlags & 0x20)) {
-        gameState = 4;
+    if (!(flags & (BATTLE_END_TIME_OUT | BATTLE_END_DEFEAT | BATTLE_END_ESCAPED | BATTLE_END_ESCAPE_EFFECT |
+                   EVENT_BATTLE_SQUARE | EVENT_BATTLE_NO_REWARDS)) &&
+        !(g_BattleState.setupFlags & BATTLE_MODE_NO_REWARDS)) {
+        renderMode = VSYNC_RENDER_BATTLE_RESULT;
         for (i = 0; i < NUM_ENEMY; i++) {
             type = g_BattleData.activeEncounter.formation[i].enemyTypeIndex;
             if (type == -1) {
@@ -259,7 +253,7 @@ void BattleResultsMain(void) {
                     GivePartyMemberExp(c, exp, i);
                     g_BattleRewards.levels[i].newLimitBreaks =
                         LearnLimitBreaks(c, g_BattleWork.party[i].killCount, g_BattleWork.party[i].limitCount);
-                    skills = g_BattleWork.party[i].enemySkillMateriaData ^ g_BattleWork.party[i].enemySkillMateriaData2;
+                    skills = g_BattleWork.party[i].enemySkillMateriaData ^ g_BattleWork.party[i].enemySkillsAtStart;
                     if (skills) {
                         LearnEnemySkills(c, skills);
                     }
@@ -270,8 +264,8 @@ void BattleResultsMain(void) {
     }
     CommitBattleResults(hp, mp);
     BattleStopAllSounds();
-    g_VSyncRenderMode = gameState;
-    if (g_VSyncRenderMode == 4) {
+    g_VSyncRenderMode = renderMode;
+    if (g_VSyncRenderMode == VSYNC_RENDER_BATTLE_RESULT) {
         SysMenuInitBattleResult();
     }
 }
@@ -305,7 +299,7 @@ static void CommitBattleResults(s32 hpOverride, s32 mpOverride) {
             hp = hpOverride;
             mp = mpOverride;
         }
-        if (hp == 7777) { // Lucky 7777 does not outlast the battle
+        if (hp == LUCKY_7777) { // All Lucky 7s do not outlast the battle
             hp = 1;
         }
         for (j = 0; j < NUM_CHAR_RECORDS; j++) {
@@ -315,9 +309,9 @@ static void CommitBattleResults(s32 hpOverride, s32 mpOverride) {
                 c->curMP = mp;
                 c->limit_charge = g_BattleWork.party[unitSlot].limitBar;
                 c->status_flags = g_BattleState.combatant[unitSlot].status & (STATUS_SADNESS | STATUS_FURY);
-                if (g_BattleState.setupFlags & 0x10) {
+                if (g_BattleState.setupFlags & BATTLE_MODE_LEARN_LIMITS) {
                     if (c->char_id == 0) {
-                        for (k = 0; k < 12; k++) {
+                        for (k = 0; k < NUM_CHARACTER_LIMITS; k++) {
                             if (SysGetLimitCmdId(id, k) != LIMIT_CMD_NONE) {
                                 c->limit_learn |= 1 << k;
                             }
@@ -447,8 +441,8 @@ static void LoadResultsRow(BatresRow* p, SavePartyMember* c) {
     p->baseStat[3] = c->spirit;
     p->baseStat[4] = c->dexterity;
     p->baseStat[5] = c->luck;
-    p->baseStat[6] = c->hp_base;
-    p->baseStat[7] = c->mp_base;
+    p->baseStat[ROW_HP] = c->hp_base;
+    p->baseStat[ROW_MP] = c->mp_base;
     p->expStart = c->exp;
 }
 
@@ -460,8 +454,8 @@ static void StoreResultsRow(BatresRow* p, SavePartyMember* c) {
     c->spirit = p->stat[3];
     c->dexterity = p->stat[4];
     c->luck = p->stat[5];
-    c->hp_base = p->stat[6];
-    c->mp_base = p->stat[7];
+    c->hp_base = p->stat[ROW_HP];
+    c->mp_base = p->stat[ROW_MP];
     c->exp = p->exp;
     c->exp_to_next_level = p->expLevelEnd - p->exp;
     c->level_progress_bar = 0;
@@ -513,7 +507,7 @@ static void GiveExp(BatresRow* p) {
         if (p->exp < next) {
             break;
         }
-        for (g = 0; g < 6; g++) {
+        for (g = 0; g < ROW_HP; g++) {
             GrowStat(p, g);
         }
         GrowMaxHp(p);
@@ -527,8 +521,6 @@ static void GiveExp(BatresRow* p) {
 static s32 CalcTotalExp(BatresRow* p, s32 level) {
     s32 total;
     s32 i;
-    s32 m;
-    s32 step;
 
     total = 0;
     p->tier = 0;
@@ -539,15 +531,8 @@ static s32 CalcTotalExp(BatresRow* p, s32 level) {
             p->tier = (level - 61) / 20 + 6;
         }
     }
-    i = 1;
-    if (i <= level) {
-        step = g_StatGrowthCurves[p->curve[8]][p->tier].mul;
-        m = step;
-        do {
-            total += (m * i) / 10;
-            i++;
-            m += step;
-        } while (i <= level);
+    for (i = 1; i <= level; i++) {
+        total += g_StatGrowthCurves[p->curve[CURVE_EXP]][p->tier].mul * i * i / 10;
     }
     return total;
 }
@@ -558,7 +543,7 @@ static s32 RollGrowthRank(s32 difference) {
     v = difference + (SysGetRandomByteFromTable() & 7) + 1;
     if (v < 0) {
         v = 0;
-    } else if (v >= sizeof(g_StatGrowthRolls[0]) / sizeof(g_StatGrowthRolls[0][0])) {
+    } else if (v >= sizeof(g_StatGrowthRolls[0]) / sizeof(g_StatGrowthRolls[0][0])) { // LEN would compare signed
         v = LEN(g_StatGrowthRolls[0]) - 1;
     }
     return v;
@@ -570,11 +555,13 @@ static s32 CalcStatGrowth(BatresRow* p, s32 level, s32 gauge) {
 }
 
 static s32 CalcHpGrowth(BatresRow* p, s32 level) {
-    return g_StatGrowthCurves[p->curve[6]][p->tier].mul * level + g_StatGrowthCurves[p->curve[6]][p->tier].add * 40;
+    return g_StatGrowthCurves[p->curve[ROW_HP]][p->tier].mul * level +
+           g_StatGrowthCurves[p->curve[ROW_HP]][p->tier].add * 40;
 }
 
 static s32 CalcMpGrowth(BatresRow* p, s32 level) {
-    return g_StatGrowthCurves[p->curve[7]][p->tier].mul * level / 10 + g_StatGrowthCurves[p->curve[7]][p->tier].add * 2;
+    return g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].mul * level / 10 +
+           g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].add * 2;
 }
 
 static void GrowStat(BatresRow* p, s32 gauge) {
@@ -594,11 +581,11 @@ static void GrowMaxHp(BatresRow* p) {
 
     cur = CalcHpGrowth(p, p->level);
     next = CalcHpGrowth(p, p->level + 1);
-    v = p->stat[6] + (next - cur) * g_StatGrowthRolls[1][RollGrowthRank(cur * 100 / p->stat[6] - 100)] / 100;
+    v = p->stat[ROW_HP] + (next - cur) * g_StatGrowthRolls[1][RollGrowthRank(cur * 100 / p->stat[ROW_HP] - 100)] / 100;
     if (v >= 10000) {
         v = 9999;
     }
-    p->stat[6] = v;
+    p->stat[ROW_HP] = v;
 }
 
 static void GrowMaxMp(BatresRow* p) {
@@ -608,11 +595,11 @@ static void GrowMaxMp(BatresRow* p) {
 
     cur = CalcMpGrowth(p, p->level);
     next = CalcMpGrowth(p, p->level + 1);
-    v = p->stat[7] + (next - cur) * g_StatGrowthRolls[2][RollGrowthRank(cur * 100 / p->stat[7] - 100)] / 100;
+    v = p->stat[ROW_MP] + (next - cur) * g_StatGrowthRolls[2][RollGrowthRank(cur * 100 / p->stat[ROW_MP] - 100)] / 100;
     if (v >= 1000) {
         v = 999;
     }
-    p->stat[7] = v;
+    p->stat[ROW_MP] = v;
 }
 
 // Counts kills and limit break uses and sets the limit breaks they teach. Returns the newly learned ones

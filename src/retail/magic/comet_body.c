@@ -2,18 +2,6 @@
 
 #include "comet.h"
 
-#ifndef COMET_FRAMES
-#define COMET_FRAMES 15
-#endif
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    u8 pad[12];
-} MagicCometEffect;
-
 // Scratchpad work area
 #define COMET_WORLD ((MATRIX*)0x1F800000)
 #define COMET_VIEW ((MATRIX*)0x1F800020)
@@ -21,7 +9,6 @@ typedef struct {
 #define COMET_LOCAL_POINT ((SVECTOR*)0x1F800060)
 #define COMET_WORLD_POINT ((VECTOR*)0x1F800068)
 
-extern MagicCometEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicCometCore;
 extern ModelRenderDesc g_MagicCometTail;
 extern SVECTOR g_MagicCometRotation;
@@ -29,12 +16,10 @@ extern VECTOR g_MagicCometScale;
 extern MATRIX g_MagicCometShadowMatrix;
 extern ModelRenderDesc g_MagicCometShadow;
 
-void MagicDrawSpark(void);
-
 // Draw the tail along the flight path, the tumbling core and the shadow, then shed
 // three sparks from a ring around the head.
 void MagicDrawComet(void) {
-    MagicCometEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* spark;
     SVECTOR* local = COMET_LOCAL_POINT;
     VECTOR* world = COMET_WORLD_POINT;

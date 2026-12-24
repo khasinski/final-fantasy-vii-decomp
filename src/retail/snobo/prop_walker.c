@@ -2,7 +2,10 @@
 #include "props.h"
 #include "snow.h"
 
-u16 g_SnowWalkFrames[6] = {0x106, 0x107, 0x108, 0x106, 0x109, 0x10A};
+u16 g_SnowWalkFrames[6] = {
+    SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 1, SNOW_MODEL_LEGS_STAND + 2,
+    SNOW_MODEL_LEGS_STAND, SNOW_MODEL_LEGS_STAND + 3, SNOW_MODEL_LEGS_STAND + 4,
+};
 
 void SnowPropHitSpinFly(SnowProp* prop);
 void SnowPropWalkerFade(SnowProp* prop);
@@ -26,21 +29,21 @@ static inline void SnowCheckWalkerHit(SnowProp* prop) {
 
 void SnowPropWalkBounce(SnowProp* prop) {
     SnowCheckWalkerHit(prop);
-    prop->init.pos.x += prop->velX;
-    prop->init.pos.z += prop->velZ;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->init.pos.vz += prop->velocity.vz;
     prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
-    if (abs(prop->init.param[prop->accel] - prop->init.pos.x) <= 0x7FFF) {
-        prop->accel ^= 1;
+    if (abs(prop->init.param[prop->velocity.pad] - prop->init.pos.vx) <= 0x7FFF) {
+        prop->velocity.pad ^= 1;
         prop->init.param[2] = 0x10;
         prop->init.update = SnowPropWalkTurnDir;
-        prop->velX = -prop->velX;
-        prop->velZ = -prop->velZ;
+        prop->velocity.vx = -prop->velocity.vx;
+        prop->velocity.vz = -prop->velocity.vz;
     }
 }
 
 void SnowPropWalkTurnDir(SnowProp* prop) {
     SnowCheckWalkerHit(prop);
-    prop->init.rot.vy += (prop->accel) ? -0x80 : 0x80;
+    prop->init.rot.vy += (prop->velocity.pad) ? -0x80 : 0x80;
     prop->init.rot.pad = 0;
     prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
     if (--prop->init.param[2] == 0) {
@@ -51,21 +54,21 @@ void SnowPropWalkTurnDir(SnowProp* prop) {
 void SnowPropHitSpinFly(SnowProp* prop) {
     if (prop->hitFlags & SNOW_HIT_FAST) {
         prop->hitFlags = 0;
-        prop->velY = -0x20000;
-        prop->velX = prop->hitVx;
-        prop->velZ = prop->hitVz;
+        prop->velocity.vy = -0x20000;
+        prop->velocity.vx = prop->hitVx;
+        prop->velocity.vz = prop->hitVz;
         SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
-        prop->init.model = 0x105;
-        prop->init.subModel = 0x10B;
+        prop->init.model = SNOW_MODEL_WALKER_TURNED;
+        prop->init.subModel = SNOW_MODEL_LEGS_JUMP;
         g_SnowHitSection = prop->section;
     }
-    prop->init.pos.y += prop->velY;
-    if (prop->init.pos.y > prop->init.ground) {
+    prop->init.pos.vy += prop->velocity.vy;
+    if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
         prop->active = 0;
     } else {
-        prop->velY += 0x1000;
-        prop->init.pos.x += prop->velX;
-        prop->init.pos.z += prop->velZ;
+        prop->velocity.vy += SNOW_GRAVITY;
+        prop->init.pos.vx += prop->velocity.vx;
+        prop->init.pos.vz += prop->velocity.vz;
         prop->init.rot.pad = 0;
         prop->init.rot.vy += 0x100;
         prop->section = g_SnowCurSec;
@@ -73,9 +76,7 @@ void SnowPropHitSpinFly(SnowProp* prop) {
 }
 
 void SnowPropWalkerFade(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
-        prop->active = 0;
-    }
+    SnowFadeAfterHit(prop);
 }
 
 // Starts once the rider has passed the turning point.
@@ -93,11 +94,11 @@ void SnowPropWalkPatrol(SnowProp* prop) {
     s32 dx;
 
     SnowCheckWalkerHit(prop);
-    prop->init.pos.x += prop->velX;
-    prop->init.pos.z += prop->velZ;
+    prop->init.pos.vx += prop->velocity.vx;
+    prop->init.pos.vz += prop->velocity.vz;
     prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
-    if (abs(prop->init.param[0] - prop->init.pos.x) <= 0xFFFF) {
-        prop->init.subModel = 0x106;
+    if (abs(prop->init.param[0] - prop->init.pos.vx) <= 0xFFFF) {
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
         prop->init.update = SnowPropWalkTurnHop;
         prop->init.param[2] = 8;
     }
@@ -105,13 +106,13 @@ void SnowPropWalkPatrol(SnowProp* prop) {
 
 void SnowPropWalkTurnHop(SnowProp* prop) {
     SnowCheckWalkerHit(prop);
-    prop->init.rot.vy += (prop->velX > 0) ? -0x80 : 0x80;
+    prop->init.rot.vy += (prop->velocity.vx > 0) ? -0x80 : 0x80;
     prop->init.rot.pad = 0;
     prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
     if (--prop->init.param[2] == 0) {
         prop->init.update = SnowPropHopWait;
         prop->init.param[3] = 8;
-        prop->init.param[2] = prop->init.pos.y;
+        prop->init.param[2] = prop->init.pos.vy;
     }
 }
 
@@ -123,17 +124,17 @@ void SnowPropHopWait(SnowProp* prop) {
     }
 
     if (prop->init.param[3] > 0) {
-        prop->init.subModel = 0x106;
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
         if (prop->hitFlags & SNOW_HIT_TOUCHED) {
             prop->init.update = SnowPropWalkerFade;
             return;
         }
     } else if (prop->init.param[3] < 0) {
-        prop->init.subModel = 0x10B;
-        prop->init.pos.y += prop->velY;
-        prop->velY += 0x1000;
-        if (prop->velY > 0 && prop->init.pos.y >= prop->init.param[2]) {
-            prop->init.pos.y = prop->init.param[2];
+        prop->init.subModel = SNOW_MODEL_LEGS_JUMP;
+        prop->init.pos.vy += prop->velocity.vy;
+        prop->velocity.vy += SNOW_GRAVITY;
+        if (prop->velocity.vy > 0 && prop->init.pos.vy >= prop->init.param[2]) {
+            prop->init.pos.vy = prop->init.param[2];
             prop->init.param[3] = 0x10;
         }
     } else {
@@ -143,7 +144,7 @@ void SnowPropHopWait(SnowProp* prop) {
             prop->init.param[3] = 0;
             g_SnowHitSection = 0;
         } else {
-            prop->velY = -0x8000;
+            prop->velocity.vy = -0x8000;
         }
     }
 
@@ -160,13 +161,13 @@ void SnowPropWalkTurnWait(SnowProp* prop) {
     SnowCheckWalkerHit(prop);
     t = prop->init.param[2]--;
     if (t > 0) {
-        prop->init.rot.vy += (prop->velX > 0) ? 0x80 : -0x80;
+        prop->init.rot.vy += (prop->velocity.vx > 0) ? 0x80 : -0x80;
         prop->init.rot.pad = 0;
         prop->init.subModel = g_SnowWalkFrames[(prop->init.param[3]++ >> 1) % 6];
     } else if (t >= -0xB3) {
-        prop->init.subModel = 0x106;
+        prop->init.subModel = SNOW_MODEL_LEGS_STAND;
     } else {
-        prop->init.model = 0x105;
+        prop->init.model = SNOW_MODEL_WALKER_TURNED;
         prop->init.param[2] = 0xC;
         prop->init.update = SnowPropWalkTurnHop;
     }

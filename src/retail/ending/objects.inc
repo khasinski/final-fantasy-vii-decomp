@@ -19,7 +19,7 @@ static void EndingObjInit(EndingObj* parent, EndingObj* child) {
 
 // Unused in the original.
 static void EndingSetViewMatrix(MATRIX* m, SVECTOR* pos, SVECTOR* rot) {
-    VECTOR unused;
+    VECTOR unused; // Only the size of the stack frame shows it.
 
     RotMatrix(rot, m);
     gte_SetRotMatrix(m);

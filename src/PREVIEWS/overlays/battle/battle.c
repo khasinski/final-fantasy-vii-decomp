@@ -198,7 +198,7 @@ void BATTLE_Main(void) {
             if ((g_BattleData.flags & EVENT_BATTLE_COUNTDOWN) && !Savemap.countdown_timer_seconds) {
                 g_BattleState.cycleFlags |= BATTLE_END_TIME_OUT | BATTLE_END_SIDE_GONE;
                 g_BattleParams.mode |= EVENT_BATTLE_COUNTDOWN;
-                g_BattleData.activeEncounter.setup.flags &= ~SETUP_NO_VICTORY_POSE;
+                g_BattleData.activeEncounter.setup.flags &= ~SETUP_VICTORY_POSE;
             }
 
             if ((g_BattleState.setupFlags & BATTLE_MODE_KEEP_ENEMY_HP) &&

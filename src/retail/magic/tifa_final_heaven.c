@@ -2,7 +2,6 @@
 #include "tifa_attack.h"
 
 #define ACTOR_FROZEN 2 // the animation stands still
-#define ROCK_MODELS 3
 
 typedef struct {
     u8 pad0[0xC];
@@ -13,16 +12,14 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
-extern s32 g_MagicRockSizes[ROCK_MODELS];
-extern s32 g_MagicRockScales[ROCK_MODELS];
 
 void MagicRenderGround(RECT* source, RECT* area);
 void MagicDrawChargeLine(void);
 void MagicDrawDebrisRock(void);
 void MagicDrawFinalHeavenTrail(void);
 void MagicDrawGlint(void);
-void MagicDrawHeavenHalo(void);
 void MagicDrawHeavenPillar(void);
+void MagicDrawHeavenRing(void);
 void MagicTifaChargeOrb(void);
 void MagicTifaHeavenTarget(void);
 
@@ -36,7 +33,7 @@ void MagicTifaFinalHeaven(void) {
     TifaBlastEffect* effect;
     TifaEffect* added;
     TifaEffect* burst;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s32 i;
     s32 value;
     s32 spread;
@@ -58,10 +55,10 @@ void MagicTifaFinalHeaven(void) {
         added->blast.scale = 0;
         added->blast.scaleVel = 150;
         added->blast.rotY = 0;
-        MagicBuildCircle(32, 0x400);
+        MagicBuildCircle(CIRCLE_POINTS, 0x400);
     }
     if (effect->frame == 12) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x241);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x241);
     }
     time = (u16)effect->frame;
     if (time >= 12 && time < 62) {
@@ -106,8 +103,8 @@ void MagicTifaFinalHeaven(void) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
         g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
         g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
-        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = 0x1A;
+        event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->u.file = TIFA_FILE;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame >= 68 && effect->frame < 71) {
@@ -154,7 +151,7 @@ void MagicTifaFinalHeaven(void) {
         added->blast.scale = (effect->scale * 0x3000) / 1000;
     }
     if (effect->frame == 89) {
-        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenHalo)];
+        added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenPillar)];
         added->blast.pos = effect->pos;
         added->blast.pos.vy = 0;
         added->blast.scale = added->blast.scaleVel = (effect->scale << 12) / 4290;
@@ -164,7 +161,7 @@ void MagicTifaFinalHeaven(void) {
         for (i = 0; i < 3; i++) {
             spread = rand() % 100;
             value = effect->scale + 100 + i * (spread + 100) + rand() % 200;
-            added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenPillar)];
+            added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenRing)];
             added->blast.pos = effect->pos;
             added->blast.pos.vy = -(i * (spread * 4 + 700) + 500 + rand() % 650);
             added->blast.pos.pad = 2293; // the height
@@ -174,7 +171,7 @@ void MagicTifaFinalHeaven(void) {
             added->blast.duration = 18;
             added->blast.fadeStart = 12;
         }
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x176);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame >= 89 && effect->frame < 95) {
         value = effect->scale + (effect->scale >> 1);

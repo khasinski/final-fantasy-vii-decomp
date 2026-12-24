@@ -122,7 +122,7 @@ s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     return way | side;
 }
 
-// Finds a way past the units that touch this one. The result is 0 when there is none, 1 when it
+// Nothing calls this. Finds a way past the units that touch this one. The result is 0 when there is none, 1 when it
 // has moved a pixel aside, and 0x80 when nothing is in the way.
 s16 CondorResolveUnitCollision(CondorUnit* unit) {
     s16 blocked;
@@ -164,7 +164,9 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         return 0;
     }
     if (dir == open) {
-        goto stuck; // the original jumps back to the first return, which a second return 0 does not give
+        // The original jumps back to the first return: one common test puts the return behind both conditions, and a
+        // second return 0 is a copy that GCC does not merge.
+        goto stuck;
     }
     i = 1;
     switch (open) {

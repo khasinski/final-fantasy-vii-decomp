@@ -8,7 +8,7 @@
 extern s16 g_MagicSines[1025]; // the first quarter
 extern s16 g_MagicShardFade[SHARD_FRAMES];
 
-// Shards near the middle of the barrier break off last, and fly faster.
+// Shards near the middle of the barrier break off last and fly slower.
 static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {
     ModelFaceG3* face = (ModelFaceG3*)(list + 1);
     s32 i = 0;
@@ -61,7 +61,7 @@ static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {
 }
 
 void MagicBreakBarrier(ShardWork* work) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     s32* list = (s32*)(pool + *work->model);
 
     work->faces = 0;
@@ -210,7 +210,7 @@ void MagicRotMatrix(SVECTOR* angle, MATRIX* matrix, VECTOR* scale) {
 }
 
 void* MagicAddBarrier(ShardWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     s32* list = (s32*)(pool + *work->model);
 
     work->tpage = *list & 0xFFFF0000;

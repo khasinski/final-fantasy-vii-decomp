@@ -5,8 +5,7 @@
 #define PAGE TPAGE(0, 1, 768, 0)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicSparkles of the code
-SPRITE_ANIM(10) g_DaichiSparklesAnim = {
+SPRITE_ANIM(10) g_MagicSparkles = {
     SPRITE_ANIM_MARK, 10, {
         SPRITE_FRAME(0, -8, -8, 24, 24, PAGE, PALETTE(0), 16, 16, 16, 16),
         SPRITE_FRAME(0, -16, -16, 80, 16, PAGE, PALETTE(0), 32, 32, 32, 32),

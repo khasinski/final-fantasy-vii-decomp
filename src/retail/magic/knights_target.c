@@ -1,6 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
+// Phases of the fall, in frames
+#define SINK_FRAMES 39
+#define FALL_FRAMES 30
+#define FLOAT_FRAMES 955
+#define HIDE_FRAMES 75
+#define FALL_DEPTH 25000
+
 typedef struct {
     s16 index;
     s16 frame;
@@ -13,16 +20,10 @@ typedef struct {
     s16 pad1E;
 } KnightTargetEffect;
 
-typedef struct {
-    SVECTOR rot; // also the position of the root bone
-    VECTOR scale;
-    MATRIX mat;
-} KnightShadowWork;
-
 extern KnightTargetEffect g_BattleEffectSlots[];
 extern KnightTargetEffect* g_MagicFallingTargets[];
 extern ModelRenderDesc g_MagicShadow;
-extern KnightShadowWork* g_MagicShadowWork;
+extern KnightSpinWork* g_MagicShadowWork; // rot is also the position of the root bone
 
 void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
 
@@ -56,7 +57,7 @@ void MagicUpdateFallingTarget(void) {
         height = leader->height;
     }
     frame = effect->frame;
-    if (frame < 39) {
+    if (frame < SINK_FRAMES) {
         dx = model->rootTrans.vx - g_MagicPlace.t[0];
         dz = model->rootTrans.vz - g_MagicPlace.t[2];
         model->rootTrans.vy = effect->pos.vy + MagicGetGroundHeight(SquareRoot0(dx * dx + dz * dz) / 48);
@@ -78,22 +79,22 @@ void MagicUpdateFallingTarget(void) {
             CompMatrix(&model->stageMatrix, &g_MagicShadowWork->mat, &g_MagicShadowWork->mat);
             SetRotMatrix(&g_MagicShadowWork->mat);
             SetTransMatrix(&g_MagicShadowWork->mat);
-            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], 0x20);
+            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_ADD);
             g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], 0x40);
+            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
         }
-    } else if ((frame -= 39) < 30) {
+    } else if ((frame -= SINK_FRAMES) < FALL_FRAMES) {
         if (frame == 0) {
             effect->speed = 0;
         }
         model->rootTrans.vy += effect->speed;
-        if (model->rootTrans.vy > 25000) {
-            model->rootTrans.vy = 25000;
+        if (model->rootTrans.vy > FALL_DEPTH) {
+            model->rootTrans.vy = FALL_DEPTH;
         }
         effect->speed += 50;
-    } else if ((frame -= 30) < 955) {
+    } else if ((frame -= FALL_FRAMES) < FLOAT_FRAMES) {
         model->rootTrans.vy = height + ((rsin(angle + frame * 128) * 50) >> 12);
-    } else if ((frame -= 955) < 75) {
+    } else if ((frame -= FLOAT_FRAMES) < HIDE_FRAMES) {
         if (frame == 0) {
             model->rootTrans.vy = height;
             model->specialFlags |= BATTLE_MODEL_HIDDEN;

@@ -1,17 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ho_den.h"
 
+#define SPARK_FRAMES 4
+#define SPARK_MODELS 4
+#define LAUNCH_FRAME 20
+#define SPARKS_END 28
+#define IMPACTS_START 28
+#define IMPACTS_END 43
+#define HIT_FRAME 35
+#define ATTACK_FRAMES 45
+
 extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
-extern u_long* g_MagicSparkModels[4];
-
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void MagicDrawBeamHead(void);
+extern u_long* g_MagicSparkModels[SPARK_MODELS];
 
 void MagicDrawSpark(void) {
     MATRIX matrix;
     MATRIX view;
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&effect->velocity, &matrix);
     MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
@@ -26,17 +32,17 @@ void MagicDrawSpark(void) {
     g_MagicSpark.model = g_MagicSparkModels[effect->picture];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 4) {
+        if (++effect->frame == SPARK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicUpdateAttack(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
-    MagicBoltEffect* child;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* child;
     SVECTOR distance;
-    SVECTOR unused[2];
+    SVECTOR unused[2]; // the original reserves this space
     s16 length;
     s16 i;
 
@@ -55,17 +61,17 @@ void MagicUpdateAttack(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
     }
-    if (effect->frame >= 20 && effect->frame < 28) {
+    if (effect->frame >= LAUNCH_FRAME && effect->frame < SPARKS_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->picture = rand() % 4;
+        child->picture = rand() % SPARK_MODELS;
         child->velocity.vx = -0x400;
         child->velocity.vz = 0;
         child->velocity.vy = rand() % 4096;
     }
-    if (effect->frame == 20) {
+    if (effect->frame == LAUNCH_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -83,7 +89,7 @@ void MagicUpdateAttack(void) {
         child->length = length;
         child->unused1A = 0;
     }
-    if (effect->frame >= 28 && effect->frame < 43) {
+    if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
@@ -91,18 +97,18 @@ void MagicUpdateAttack(void) {
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
         }
     }
-    if (effect->frame == 35) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
         BattlePlaySoundAtActor(0xFA, effect->target, 0x40);
     }
-    if (++effect->frame == 45) {
+    if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
 
 void MagicAttachTarget(s32 target, s32 caster) {
-    MagicBoltEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
+    MagicEnergyEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     SVECTOR direction;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);

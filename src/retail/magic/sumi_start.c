@@ -1,6 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sumi.h"
 
+enum { INK_SPRAY, INK_DROPS }; // of g_MagicVariant
+
+// Frames that the ink takes to the target.
+#define SPRAY_FLIGHT 12
+#define DROPS_FLIGHT 10
+#define INK_FRAMES 12 // how long the ink is seen, in both variants
+
 extern s16 g_MagicVariant;
 extern SpriteRenderDesc g_MagicInk;
 extern s16 g_MagicInkSizes[];
@@ -11,14 +18,14 @@ void MagicDrawInk(void) {
     s32 depth = BattleSetBillboardMatrix(&effect->pos, (s16)(g_MagicInkSizes[effect->size] * 0x180 >> 8), 0)->t[2];
 
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicInk, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 12) {
+        if (++effect->frame == INK_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -34,7 +41,7 @@ void MagicUpdateAttack(void) {
         return;
     }
     switch (g_MagicVariant) {
-    case 0:
+    case INK_SPRAY:
         if (effect->frame < 12 && effect->frame % 4 != 3) {
             for (i = 0; i < 2; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInk)];
@@ -47,10 +54,10 @@ void MagicUpdateAttack(void) {
                 child->size = effect->frame % 4 * 2 + i;
             }
         }
-        if (effect->frame == 12) {
+        if (effect->frame == SPRAY_FLIGHT) {
             BattleQueueTargetImpact(effect->target);
         }
-        if (effect->frame == 12) {
+        if (effect->frame == SPRAY_FLIGHT) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
             child->size = 0;
@@ -59,7 +66,7 @@ void MagicUpdateAttack(void) {
             effect->startFrame = EFFECT_DONE;
         }
         break;
-    case 1:
+    case INK_DROPS:
         if (effect->frame < 3) {
             for (i = 0; i < 2; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInk)];
@@ -72,7 +79,7 @@ void MagicUpdateAttack(void) {
                 child->size = effect->frame % 3 * 2 + i;
             }
         }
-        if (effect->frame == 10) {
+        if (effect->frame == DROPS_FLIGHT) {
             BattleQueueTargetImpact(effect->target);
         }
         if (effect->frame == 8) {
@@ -93,15 +100,15 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &center);
     switch (g_MagicVariant) {
-    case 0:
-        effect->velocity.vx = (center.vx - effect->pos.vx) / 12;
-        effect->velocity.vy = (center.vy - effect->pos.vy) / 12;
-        effect->velocity.vz = (center.vz - effect->pos.vz) / 12;
+    case INK_SPRAY:
+        effect->velocity.vx = (center.vx - effect->pos.vx) / SPRAY_FLIGHT;
+        effect->velocity.vy = (center.vy - effect->pos.vy) / SPRAY_FLIGHT;
+        effect->velocity.vz = (center.vz - effect->pos.vz) / SPRAY_FLIGHT;
         break;
-    case 1:
-        effect->velocity.vx = (center.vx - effect->pos.vx) / 10;
-        effect->velocity.vy = (center.vy - effect->pos.vy) / 10;
-        effect->velocity.vz = (center.vz - effect->pos.vz) / 10;
+    case INK_DROPS:
+        effect->velocity.vx = (center.vx - effect->pos.vx) / DROPS_FLIGHT;
+        effect->velocity.vy = (center.vy - effect->pos.vy) / DROPS_FLIGHT;
+        effect->velocity.vz = (center.vz - effect->pos.vz) / DROPS_FLIGHT;
         break;
     }
     effect->target = target;
@@ -111,13 +118,13 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattlePlaySoundAtActor(0x8A, caster, 0x40);
+    BattlePlaySoundAtActor(0x8A, caster, AKAO_PAN_CENTER);
 }
 
 void MagicStartAlternate(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattlePlaySoundAtActor(0x8A, caster, 0x40);
-    g_MagicVariant = 1;
+    BattlePlaySoundAtActor(0x8A, caster, AKAO_PAN_CENTER);
+    g_MagicVariant = INK_DROPS;
 }

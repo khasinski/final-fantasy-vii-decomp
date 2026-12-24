@@ -20,8 +20,15 @@ typedef struct {
     s16 pad1E;
 } MagicEmblemEffect;
 
-#define EFFECT_MODEL ((ModelRenderDesc*)0x1F800000)
 #define CORNER_COUNT 4
+#define EMBLEM_FRAMES 53
+#define BREAK_FRAME 33 // from here on the emblem is drawn as single faces
+#define HIT_FRAME 44
+#define LIGHT_FRAMES 51
+#define CORNERS_FRAMES 50 // until the last one is gone
+#define CORNER_CLIMB_FRAMES 17
+#define FADE_FRAMES 8
+#define MAX_RADIUS 1266
 
 extern MagicEmblemEffect g_BattleEffectSlots[];
 extern s32 g_MagicEmblemModel[];
@@ -30,7 +37,6 @@ extern s32 g_MagicCornerModel[];
 extern VECTOR g_MagicEmblemFront;
 extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
-extern s16 g_MagicCornerFrames[CORNER_COUNT];
 extern s32 g_MagicEmblemCount;
 extern s32* g_MagicPageTask;
 extern u_long g_MagicTexture[];
@@ -74,36 +80,36 @@ void MagicDrawEmblem(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    if (effect->frame <= 32) {
-        EFFECT_MODEL->model = g_MagicEmblemModel;
-        EFFECT_MODEL->flags = MODEL_SEMI_TRANS;
-        EFFECT_MODEL->uvOffset = 0;
-        EFFECT_MODEL->color = level = 0x80;
-        EFFECT_MODEL->tpage = 0x20;
-        EFFECT_MODEL->clut = 0;
-        if (effect->frame < 8) {
-            EFFECT_MODEL->color = level - (8 - effect->frame) * 16;
+    if (effect->frame <= BREAK_FRAME - 1) {
+        SCRATCH_MODEL->model = g_MagicEmblemModel;
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+        SCRATCH_MODEL->uvOffset = 0;
+        SCRATCH_MODEL->color = level = 0x80;
+        SCRATCH_MODEL->tpage = 0x20;
+        SCRATCH_MODEL->clut = 0;
+        if (effect->frame < FADE_FRAMES) {
+            SCRATCH_MODEL->color = level - (FADE_FRAMES - effect->frame) * 16;
         }
-        g_MagicPrimBuffer = BattleModelAddPrims(EFFECT_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         SHATTER_WORK->model = g_MagicEmblemModel;
         SHATTER_WORK->otLen = 12;
         SHATTER_WORK->ot = g_cDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
         SHATTER_WORK->emblem = effect->emblem;
-        g_MagicPrimBuffer = MagicAddBrokenModel(SHATTER_WORK, effect->frame - 33);
+        g_MagicPrimBuffer = MagicAddBrokenModel(SHATTER_WORK, effect->frame - BREAK_FRAME);
     }
-    if (effect->frame >= 53) {
+    if (effect->frame >= EMBLEM_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 44) {
+        if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->index);
         }
-        if (effect->frame == 31) {
+        if (effect->frame == BREAK_FRAME - 2) {
             BattleFixedPointRampInit(1);
         }
-        if (effect->frame == 32) {
+        if (effect->frame == BREAK_FRAME - 1) {
             BattleFixedPointRampReconfigure(4);
         }
         effect->angle += effect->spin;
@@ -114,10 +120,10 @@ void MagicDrawEmblem(void) {
 void MagicDrawLight(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;
     ModelRenderDesc* desc;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR pos;
     MATRIX facing;
-    VECTOR unusedToo;
+    VECTOR unusedToo; // the original reserves this space
     VECTOR direction;
     VECTOR normal;
     VECTOR axis;
@@ -135,24 +141,24 @@ void MagicDrawLight(void) {
     pos.vy += effect->pos.vy;
     pos.vz += effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->size, 0);
-    desc = EFFECT_MODEL;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicLightModel;
     desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = 0;
     desc->tpage = 0;
     desc->clut = 0;
-    if (effect->frame < 8) {
-        desc->color = (8 - effect->frame) * 512;
-    } else if (effect->frame >= 43) {
-        desc->color = (effect->frame - 43) * 512;
+    if (effect->frame < FADE_FRAMES) {
+        desc->color = (FADE_FRAMES - effect->frame) * 512;
+    } else if (effect->frame >= LIGHT_FRAMES - FADE_FRAMES) {
+        desc->color = (effect->frame - (LIGHT_FRAMES - FADE_FRAMES)) * 512;
     }
     if (desc->color > 0x1000) {
         desc->color = 0x1000;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 51) {
+    if (effect->frame >= LIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -196,24 +202,24 @@ void MagicDrawCorner(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    desc = EFFECT_MODEL;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicCornerModel;
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = level = 0x80;
     desc->tpage = 0x20;
     desc->clut = 0;
-    if (effect->frame < 8) {
-        desc->color = level - (8 - effect->frame) * 16;
-    } else if (effect->frame >= effect->frames - 8) {
-        desc->color = level - (effect->frame - (effect->frames - 8)) * 16;
+    if (effect->frame < FADE_FRAMES) {
+        desc->color = level - (FADE_FRAMES - effect->frame) * 16;
+    } else if (effect->frame >= effect->frames - FADE_FRAMES) {
+        desc->color = level - (effect->frame - (effect->frames - FADE_FRAMES)) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->frames) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame >= effect->frames - 17) {
+        if (effect->frame >= effect->frames - CORNER_CLIMB_FRAMES) {
             effect->angle += effect->spin;
             effect->height += effect->climb;
         }
@@ -221,6 +227,7 @@ void MagicDrawCorner(void) {
     }
 }
 
+// One corner after the other appears, and all go at the same time.
 void MagicAddCorners(void) {
     MagicEmblemEffect* effect;
     MagicEmblemEffect* corner;
@@ -239,7 +246,7 @@ void MagicAddCorners(void) {
             corner->height = (effect->height >> 1) + (effect->height >> 2);
             corner->size = effect->size;
             corner->climb = effect->height >> 3;
-            corner->frames = 50 - g_MagicCornerFrames[effect->index];
+            corner->frames = CORNERS_FRAMES - g_MagicCornerFrames[effect->index];
             corner->index = effect->index;
             effect->index++;
         }
@@ -257,9 +264,9 @@ void MagicStartEmblem(s32 target, s32 caster) {
 
     emblem = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmblem)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &emblem->pos);
-    radius = g_BattleModels[target].collisionRadius + 0xE0;
-    if (radius > 0x4F2) {
-        radius = 0x4F2;
+    radius = g_BattleModels[target].collisionRadius + 224;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     emblem->distance = radius;
     emblem->spin = 0x30;
@@ -281,7 +288,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
     SHATTER_WORK->model = g_MagicEmblemModel;
     SHATTER_WORK->emblem = emblem->emblem;
     MagicBreakModel(SHATTER_WORK);
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&emblem->pos), 0x86);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&emblem->pos), 0x86);
 }
 
 void MagicStart(s32 targets, s32 caster) {

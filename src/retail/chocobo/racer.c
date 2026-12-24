@@ -1,11 +1,12 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
 
 #include <game.h>
 #include <libgte.h>
 #include <psxsdk/inline_c.h>
 #include "chocobo_retail.h"
 
-#define MIDDLE_LANE 0x7F
+#define MIDDLE_LANE 127 // Of the camera anchor
 
 // Changes the abilities of a racer. In the Japanese versions the effect comes with the name of a rival; the
 // other ones always pass 0, which does nothing.
@@ -13,50 +14,50 @@ void ChocoboApplyNameEffect(s32 id, s32 effect) {
     Chocobo* c = &g_ChocoboRacers[id];
 
     switch (effect) {
-    case 1:
+    case NAME_EFFECT_LATE_SPURT:
         c->spurtSegment = g_ChocoboTrack->spurtSegment + 20;
         break;
-    case 2:
+    case NAME_EFFECT_STAMINA:
         c->maxStamina += c->maxStamina * 4 / 3;
         c->stamina = c->maxStamina;
         break;
-    case 3:
+    case NAME_EFFECT_EARLY_SPURT:
         c->spurtSegment = g_ChocoboTrack->spurtSegment - 20;
         break;
-    case 4:
+    case NAME_EFFECT_WILD:
         c->personality = PERSONALITY_WILD;
         break;
-    case 5:
+    case NAME_EFFECT_NO_SPURT:
         c->canSpurt = 0;
         break;
-    case 6:
+    case NAME_EFFECT_CLEVER:
         c->intelligence = 100;
         c->racingLine = 0;
         c->raceStyle = RACE_STYLE_SPURT;
         break;
-    case 7:
+    case NAME_EFFECT_UNUSED:
         c->unusedEffect = -1;
         break;
-    case 8:
+    case NAME_EFFECT_TIRED:
         c->maxStamina /= 2;
         c->stamina = c->maxStamina;
         break;
-    case 9:
+    case NAME_EFFECT_WATER:
         c->slowSurfaces &= SURFACE_ROUGH; // Not slowed by water any more.
         break;
-    case 10:
+    case NAME_EFFECT_ROUGH:
         c->slowSurfaces &= SURFACE_WATER; // Not slowed by rough ground any more.
         break;
-    case 11:
+    case NAME_EFFECT_FAST_START:
         c->fastStart = -1;
         if (rand() & 1) {
             c->maxStamina /= 2;
         }
         break;
-    case 12:
+    case NAME_EFFECT_STEADY:
         c->steadySpeed = -1;
         break;
-    case 13:
+    case NAME_EFFECT_WORST_LINE:
         c->racingLine = 3;
         break;
     }
@@ -82,6 +83,8 @@ void ChocoboApplyNameEffect(s32 id, s32 effect) {
 #endif
 #endif
 
+#define START_SEGMENT 10
+
 // The direction from the place of a racer to its next way point.
 static inline void FindDirection(Chocobo* c, VECTOR* dir) {
     dir->vx = c->next.vx - c->pos.vx;
@@ -97,7 +100,10 @@ void ChocoboSetupRacers(void) {
 #endif
     SVECTOR pos;
     SVECTOR next;
-    SVECTOR unused; // Only its place in the stack frame is left.
+    // The frame has 8 bytes behind next that no instruction uses. Fifteen other forms of the statements below (own or
+    // shared variables, copies, pointers, the helper written out) leave them out. A local of FindDirection would fill
+    // them too.
+    SVECTOR unused;
     Chocobo* c;
     FieldModel* model;
     u8* stats;
@@ -196,26 +202,23 @@ void ChocoboSetupRacers(void) {
         lane = c->laneWeight;
         c->spurtLane = lane;
         c->targetSpeed = c->runSpeed;
-        c->segment = 10;
-        c->nextSegment = 11;
+        c->segment = START_SEGMENT;
+        c->nextSegment = START_SEGMENT + 1;
         c->canSpurt = -1;
         otherLane = 256 - lane;
-        c->pos.vx = LANE(c->segment, vx, otherLane);
-        c->pos.vy = LANE(c->segment, vy, otherLane);
-        c->pos.vz = LANE(c->segment, vz, otherLane);
+        SET_LANE_POINT(c->pos, c->segment, otherLane);
         c->startPos.vx = c->pos.vx;
         c->startPos.vy = c->pos.vy;
         c->startPos.vz = c->pos.vz;
-        c->next.vx = LANE(c->nextSegment, vx, otherLane);
-        c->next.vy = LANE(c->nextSegment, vy, otherLane);
-        c->next.vz = LANE(c->nextSegment, vz, otherLane);
+        SET_LANE_POINT(c->next, c->nextSegment, otherLane);
         c->heading.vx = 0;
         c->heading.vy = 0;
         c->heading.vz = 0;
         c->targetHeading.vx = 0;
         c->targetHeading.vy = 0;
         c->targetHeading.vz = 0;
-        c->heading.vy = ChocoboCalcAngleToPoint(&g_ChocoboSegments[10].p0, &g_ChocoboSegments[11].p0);
+        c->heading.vy = ChocoboCalcAngleToPoint(&g_ChocoboSegments[START_SEGMENT].p0,
+                                                &g_ChocoboSegments[START_SEGMENT + 1].p0);
         c->finishPlace = 0;
         c->animationTime = 0;
         c->finished = 0;
@@ -239,7 +242,7 @@ void ChocoboSetupRacers(void) {
         g_ChocoboRacers[1].intelligence = 100;
         g_ChocoboRacers[1].runSpeed += g_ChocoboRacers[1].runSpeed / 10;
         g_ChocoboRacers[1].topSpeed += g_ChocoboRacers[1].topSpeed / 10;
-        g_ChocoboRacers[1].riderModel = 2;
+        g_ChocoboRacers[1].riderModel = 2; // Replaced by Joe below.
         g_ChocoboRacers[1].raceStyle = RACE_STYLE_SPURT;
         g_ChocoboRacers[1].slowSurfaces = 0;
         g_ChocoboRacers[1].riderModel = MODEL_JOE;
@@ -266,7 +269,8 @@ void ChocoboSetupRacers(void) {
             }
         } else {
 #ifdef TWO_PART_NAMES
-            // A name is the first part of one entry and the second part of another entry of the same kind.
+            // A name is the first part of one entry and the second part of another entry of the same kind. start and
+            // end are byte offsets: the registers hold them already multiplied by the size of an entry.
             u8* names;
             u8* name;
             s32 headLen;
@@ -301,7 +305,7 @@ void ChocoboSetupRacers(void) {
             for (j = 0; j < tailLen; j++) {
                 g_ChocoboRacers[i].name[j + headLen] = *name++;
             }
-            g_ChocoboRacers[i].name[j + headLen] = 0xFF;
+            g_ChocoboRacers[i].name[j + headLen] = TEXT_END;
             if (g_ChocoboPlayerRacing && i != 0) {
                 // The two effects of an entry follow its six letters.
                 s32 headEffect = names[start + 6];
@@ -316,21 +320,23 @@ void ChocoboSetupRacers(void) {
             for (j = 0; j < 6; j++) {
                 g_ChocoboRacers[i].name[j] = *name++;
             }
-            g_ChocoboRacers[i].name[6] = 0xFF;
+            g_ChocoboRacers[i].name[6] = TEXT_END;
             if (g_ChocoboPlayerRacing && i != 0) {
-                ChocoboApplyNameEffect(i, 0);
-                ChocoboApplyNameEffect(i, 0);
+                ChocoboApplyNameEffect(i, NAME_EFFECT_NONE);
+                ChocoboApplyNameEffect(i, NAME_EFFECT_NONE);
             }
 #endif
         }
     }
     if (g_ChocoboPlayerRacing) {
-        g_ChocoboRacers[0].name[6] = 0xFF;
-        *(s32*)&g_ChocoboRacers[0].name[0] = *(s32*)&Savemap.memory_bank_3[0];
-        *(s16*)&g_ChocoboRacers[0].name[4] = *(s16*)&Savemap.memory_bank_3[4];
+        g_ChocoboRacers[0].name[6] = TEXT_END;
+        // Six letters. One memcpy for all of them loads the last two with a sign, and loops or structures of bytes and
+        // halfwords give other code. <libc.h> would make calls of these, so the file leaves memcpy to the compiler.
+        memcpy(&g_ChocoboRacers[0].name[0], &Savemap.memory_bank_3[CHOCOBO_VAR_NAME], 4);
+        memcpy(&g_ChocoboRacers[0].name[4], &Savemap.memory_bank_3[CHOCOBO_VAR_NAME + 4], 2);
     }
 
-    // The colour of the rider shows the character of the bird.
+    // The colour of the rider shows the race style.
     for (i = 0; i < NUM_CHOCOBO; i++) {
         c = &g_ChocoboRacers[i];
         model = &g_ChocoboModelData->models[c->riderModel];
@@ -342,16 +348,16 @@ void ChocoboSetupRacers(void) {
         }
         switch (c->raceStyle) {
         case RACE_STYLE_FOLLOW:
-            SET_MOUNT_LIGHT(0, 0, 0);
+            SET_MODEL_LIGHT(0, 0, 0);
             break;
         case RACE_STYLE_LAST:
-            SET_MOUNT_LIGHT(64, 64, 0);
+            SET_MODEL_LIGHT(64, 64, 0);
             break;
         case RACE_STYLE_LEAD:
-            SET_MOUNT_LIGHT(64, 16, 0);
+            SET_MODEL_LIGHT(64, 16, 0);
             break;
         case RACE_STYLE_SPURT:
-            SET_MOUNT_LIGHT(0, 16, 64);
+            SET_MODEL_LIGHT(0, 16, 64);
             break;
         }
         g_KawaiBufferIndex[0] = 0;
@@ -401,9 +407,6 @@ void ChocoboUpdateRacers(void) {
     }
 }
 
-// The first of two sounds.
-#define SOUND_CHOCOBO_CRY 276
-
 #define MODEL(id) g_ChocoboModelData->models[id]
 
 // Moves one racer, lets it push the racers next to it, and places its two models.
@@ -416,7 +419,8 @@ void ChocoboUpdateRacer(s16 id) {
     Chocobo* other;
     FieldModel* model;
     FieldModelAnimation* animations;
-    s32 i, dz, dist, push, pushOther, angle;
+    s32 i, dz, push, pushOther, angle;
+    s32 dist; // First the difference in x: the registers show one variable.
 
     c = &g_ChocoboRacers[id];
     if (!g_ChocoboRaceStarted) {
@@ -491,15 +495,15 @@ void ChocoboUpdateRacer(s16 id) {
             push = 0x80000 / other->speed;
             VectorNormal(&dir, &dir);
             pushOther = 0x80000 / c->speed;
-            angle = (s16)ChocoboCalcAngle(dir.vx, dir.vz);
+            angle = ChocoboCalcAngle(dir.vx, dir.vz);
             if (c->mountModel == 0 && c->cryDelay < 0) {
                 c->cryDelay = 30;
-                g_AkaoCmd.params[0] = 127 - (g_ChocoboRacerDepth[id] >> 5);
+                g_AkaoCmd.params[0] = AKAO_VOL_MAX - (g_ChocoboRacerDepth[id] >> 5);
                 g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
                 AkaoExec();
                 g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
                 g_AkaoCmd.params[0] = c->laneWeight / 2; // The place between left and right.
-                g_AkaoCmd.params[1] = (rand() & 1) + SOUND_CHOCOBO_CRY;
+                g_AkaoCmd.params[1] = (rand() & 1) + SFX_CHOCOBO_KWEH; // One of two cries
                 AkaoExec();
             }
             if (push) {
@@ -541,28 +545,12 @@ void ChocoboUpdateRacer(s16 id) {
 
 #undef MODEL
 
-// The original expands this as an inline function; the usual macro gives other code.
+// The instructions copy the value first, as an inline function does with its parameter; a macro gives longer code.
 static inline s32 Abs(s32 x) {
     if (x < 0) {
         return -x;
     }
     return x;
-}
-
-// The point where the racer enters the next segment and the point one segment further, both on its lane.
-static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
-    s32 n;
-    s32 otherLane;
-
-    otherLane = 256 - c->laneWeight;
-    n = c->nextSegment;
-    c->next.vx = LANE(n, vx, otherLane);
-    c->next.vy = LANE(n, vy, otherLane);
-    c->next.vz = LANE(n, vz, otherLane);
-    n = (c->nextSegment + 1) % g_ChocoboSegCount;
-    ahead->vx = LANE(n, vx, otherLane);
-    ahead->vy = LANE(n, vy, otherLane);
-    ahead->vz = LANE(n, vz, otherLane);
 }
 
 // Drives one racer along the course: next segment, lane, speed, place at the finish and new position.
@@ -574,13 +562,15 @@ void ChocoboMoveRacer(s16 id) {
     VECTOR ahead;
     Chocobo* c;
     ChocoboTrackSegment* seg;
-    // The original reuses these three for unrelated values.
     s32 i;
+    // The registers show that j, k and value each serve several purposes.
     s32 j;
     s32 k;
+    s32 value;
+    s32 laneChange;
+    s32 place;
     s32 otherLane;
     s32 speed;
-    s32 height;
 
     c = &g_ChocoboRacers[id];
     if (c->finished) {
@@ -601,33 +591,22 @@ void ChocoboMoveRacer(s16 id) {
 
     // Did the racer cross the front edge of its segment?
     seg = &g_ChocoboSegments[c->nextSegment];
-    edge.vx = seg->p1.vx - seg->p0.vx;
-    edge.vy = 0;
-    edge.vz = seg->p1.vz - seg->p0.vz;
-    rel.vx = c->pos.vx - seg->p0.vx;
-    rel.vy = 0;
-    rel.vz = c->pos.vz - seg->p0.vz;
-    OuterProduct12(&edge, &rel, &edge);
+    TEST_SEGMENT_EDGE(edge, rel, seg, c);
     if (edge.vy >= 0) {
-        s32 next;
+        s16 next;
 
         c->stuckTime = 0;
         k = c->segment + 20;
         for (i = c->segment - 5; i < k; i++) {
             j = (i + g_ChocoboSegCount) % g_ChocoboSegCount;
             seg = &g_ChocoboSegments[j];
-            edge.vx = seg->p1.vx - seg->p0.vx;
-            edge.vy = 0;
-            edge.vz = seg->p1.vz - seg->p0.vz;
-            rel.vx = c->pos.vx - seg->p0.vx;
-            rel.vy = 0;
-            rel.vz = c->pos.vz - seg->p0.vz;
-            OuterProduct12(&edge, &rel, &edge);
+            TEST_SEGMENT_EDGE(edge, rel, seg, c);
             if (edge.vy < 0) {
                 break;
             }
         }
-        next = (s16)(j + g_ChocoboSegCount) % g_ChocoboSegCount;
+        next = j + g_ChocoboSegCount;
+        next %= g_ChocoboSegCount;
         c->segment = c->nextSegment;
         c->nextSegment = next;
 
@@ -716,9 +695,9 @@ void ChocoboMoveRacer(s16 id) {
         // The bird obeys more or less well.
         if ((rand() & 0x3F) < c->cooperation && !c->dashTime) {
             c->targetSpeed += c->targetSpeed * c->speedChange / 100;
-            i = c->runSpeed * 5 / 4;
-            if (i < c->targetSpeed) {
-                c->targetSpeed = i;
+            value = c->runSpeed * 5 / 4;
+            if (value < c->targetSpeed) {
+                c->targetSpeed = value;
             }
             if (c->stamina < 0) {
                 c->targetSpeed = c->runSpeed;
@@ -770,8 +749,8 @@ void ChocoboMoveRacer(s16 id) {
                 }
             }
             if ((u16)g_ChocoboButtons && c->cooperation < (rand() & 0x1F)) {
-                i = 25 - c->cooperation / 2;
-                c->laneWeight += ((rand() & 3) - 1) * i;
+                value = 25 - c->cooperation / 2;
+                c->laneWeight += ((rand() & 3) - 1) * value;
                 if (c->stamina > 0 && !(rand() & 7)) {
                     c->stamina -= c->maxStamina / 500;
                     if (c->personality == PERSONALITY_WILD) {
@@ -782,14 +761,14 @@ void ChocoboMoveRacer(s16 id) {
                 }
             }
         } else {
-            i = g_ChocoboTrack->racingLines[c->segment].lane[c->racingLine];
-            i -= c->laneWeight;
-            if (i < 0) {
-                if (-i > c->laneStep) {
-                    i = c->laneBias - c->laneStep;
+            laneChange = g_ChocoboTrack->racingLines[c->segment].lane[c->racingLine];
+            laneChange -= c->laneWeight;
+            if (laneChange < 0) {
+                if (-laneChange > c->laneStep) {
+                    laneChange = c->laneBias - c->laneStep;
                 }
-            } else if (i > c->laneStep) {
-                i = c->laneStep + c->laneBias;
+            } else if (laneChange > c->laneStep) {
+                laneChange = c->laneStep + c->laneBias;
             }
             for (k = 0; k < NUM_CHOCOBO; k++) {
                 Chocobo* other;
@@ -797,17 +776,16 @@ void ChocoboMoveRacer(s16 id) {
                 if (k == id) {
                     continue;
                 }
-                // An index would let the compiler keep the address of the table outside of the loop.
-                other = (Chocobo*)(k * sizeof(Chocobo) + (u32)g_ChocoboRacers);
-                j = c->segment - other->segment;
+                j = c->segment - g_ChocoboRacers[k].segment;
+                other = &g_ChocoboRacers[k];
                 if (Abs(j) < 20) {
                     j = c->laneWeight - other->laneWeight;
                     if ((Abs(j) < 16 && !(rand() & 0x1F)) || c->finished) {
-                        i += ((rand() & 7) - 3) * 16;
+                        laneChange += ((rand() & 7) - 3) * 16;
                     }
                 }
             }
-            c->laneWeight += i;
+            c->laneWeight += laneChange;
         }
 
         if (!c->finished) {
@@ -831,9 +809,9 @@ void ChocoboMoveRacer(s16 id) {
                 }
             }
         }
-        i = c->slowSurfaces & g_ChocoboSegments[c->segment].surface;
-        if (i) {
-            c->speed -= c->speed * i / 4;
+        value = c->slowSurfaces & g_ChocoboSegments[c->segment].surface;
+        if (value) {
+            c->speed -= c->speed * value / 4;
         }
         if (c->laneWeight > 216) {
             c->laneWeight = 216;
@@ -842,10 +820,7 @@ void ChocoboMoveRacer(s16 id) {
         }
 
         FindWayPoints(c, &ahead);
-        dir.vx = ahead.vx - c->pos.vx;
-        dir.vy = 0;
-        dir.vz = ahead.vz - c->pos.vz;
-        VectorNormal(&dir, &dir);
+        SET_DIRECTION(dir, ahead, c);
         c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
         if (g_ChocoboSegments[c->segment].event) {
             ChocoboQueueEvent(g_ChocoboSegments[c->segment].event, id);
@@ -862,18 +837,11 @@ void ChocoboMoveRacer(s16 id) {
         if (c->stuckTime >= 16 && g_ChocoboRaceStarted && !c->finished) {
             c->segment += 2;
             c->nextSegment += 2;
-            c->pos.vx = LANE(c->segment, vx, otherLane);
-            c->pos.vy = LANE(c->segment, vy, otherLane);
-            c->pos.vz = LANE(c->segment, vz, otherLane);
-            c->next.vx = LANE(c->nextSegment, vx, otherLane);
-            c->next.vy = LANE(c->nextSegment, vy, otherLane);
-            c->next.vz = LANE(c->nextSegment, vz, otherLane);
+            SET_LANE_POINT(c->pos, c->segment, otherLane);
+            SET_LANE_POINT(c->next, c->nextSegment, otherLane);
             c->stuckTime = 0;
             c->speed = c->paceSpeed = c->targetSpeed = c->runSpeed;
-            dir.vx = c->next.vx - c->pos.vx;
-            dir.vy = 0;
-            dir.vz = c->next.vz - c->pos.vz;
-            VectorNormal(&dir, &dir);
+            SET_DIRECTION(dir, c->next, c);
             c->heading.vy = c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
         }
     }
@@ -883,29 +851,29 @@ void ChocoboMoveRacer(s16 id) {
         c->next.vx = c->startPos.vx;
         c->next.vy = c->startPos.vy;
         c->next.vz = c->startPos.vz;
-        i = 1;
+        place = 1;
         for (j = 0; j < NUM_CHOCOBO; j++) {
-            if (g_ChocoboRacers[j].finishPlace >= i) {
-                i = g_ChocoboRacers[j].finishPlace + 1;
+            if (g_ChocoboRacers[j].finishPlace >= place) {
+                place = g_ChocoboRacers[j].finishPlace + 1;
             }
         }
-        c->finishPlace = i;
-        if (i == 1) {
+        c->finishPlace = place;
+        if (place == 1) {
             g_ChocoboFinishCameraRacer = id;
             if (!g_ChocoboPlayerRacing) {
                 g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
-                g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[0];
+                g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_WON;
                 AkaoExec();
             }
         }
-        if (i == 2) {
+        if (place == 2) {
             g_ChocoboCanSkip = -1;
         }
         if (g_ChocoboPlayerRacing && id == 0) {
             if (g_ChocoboRacers[0].finishPlace == 1) {
-                g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[0];
+                g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_WON;
             } else {
-                g_AkaoCmd.params[0] = (u_long)g_ChocoboFinishMusic[1];
+                g_AkaoCmd.params[0] = (u_long)CHOCOBO_MUSIC_LOST;
             }
             g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
             AkaoExec();
@@ -913,43 +881,25 @@ void ChocoboMoveRacer(s16 id) {
     }
 
     // Turn the racer a quarter of the way and move it in the new direction.
-    if (c->heading.vy - c->targetHeading.vy > 3000) {
-        c->heading.vy -= 0x1000;
-    }
-    if (c->heading.vy - c->targetHeading.vy < -3000) {
-        c->heading.vy += 0x1000;
-    }
-    c->heading.vy = (c->heading.vy * 3 + c->targetHeading.vy) / 4;
+    TURN_RACER(c, 4);
     if (speed) {
-        c->fraction.vx += rsin(c->heading.vy) * speed / 64;
-        c->fraction.vz += -rcos(c->heading.vy) * speed / 64;
-        c->pos.vx += c->fraction.vx / 4096;
-        c->pos.vz += c->fraction.vz / 4096;
-        c->fraction.vx &= 0x80000FFF;
-        c->fraction.vz &= 0x80000FFF;
+        MOVE_RACER(c, speed);
     }
 
     // The height of the plane of the segment under the racer.
-    edge.vx = g_ChocoboSegments[c->nextSegment].p1.vx - g_ChocoboSegments[c->nextSegment].p0.vx;
-    edge.vy = g_ChocoboSegments[c->nextSegment].p1.vy - g_ChocoboSegments[c->nextSegment].p0.vy;
-    edge.vz = g_ChocoboSegments[c->nextSegment].p1.vz - g_ChocoboSegments[c->nextSegment].p0.vz;
-    rel.vx = g_ChocoboSegments[c->nextSegment].p0.vx - g_ChocoboSegments[c->segment].p0.vx;
-    rel.vy = g_ChocoboSegments[c->nextSegment].p0.vy - g_ChocoboSegments[c->segment].p0.vy;
-    rel.vz = g_ChocoboSegments[c->nextSegment].p0.vz - g_ChocoboSegments[c->segment].p0.vz;
-    OuterProduct12(&rel, &edge, &normal);
+    GET_SEGMENT_NORMAL(normal, edge, rel, c);
     if (normal.vy) {
-        i = ((g_ChocoboSegments[c->segment].p0.vx - c->pos.vx) * normal.vx +
-             (g_ChocoboSegments[c->segment].p0.vz - c->pos.vz) * normal.vz +
-             normal.vy * g_ChocoboSegments[c->segment].p0.vy) / normal.vy;
+        value = ((g_ChocoboSegments[c->segment].p0.vx - c->pos.vx) * normal.vx +
+                 (g_ChocoboSegments[c->segment].p0.vz - c->pos.vz) * normal.vz +
+                 normal.vy * g_ChocoboSegments[c->segment].p0.vy) / normal.vy;
     } else {
-        i = c->pos.vy;
+        value = c->pos.vy;
     }
-    height = (c->smoothPos.vy + i) / 2;
-    c->pos.vy = height;
-    c->smoothPos.vy = height;
+    c->pos.vy = (c->smoothPos.vy + value) / 2;
+    c->smoothPos.vy = c->pos.vy;
 }
 
-
+// Puts the camera anchor next to a racer, unless it follows that one already.
 void ChocoboFollowRacer(s32 id) {
     VECTOR dir;
     Chocobo* c;
@@ -957,24 +907,18 @@ void ChocoboFollowRacer(s32 id) {
 
     if (g_ChocoboAnchorRacer != id) {
         g_ChocoboAnchorRacer = id;
-        c = &g_ChocoboRacers[6];
+        c = &g_ChocoboRacers[NUM_CHOCOBO];
         *c = g_ChocoboRacers[id];
         c->laneWeight = MIDDLE_LANE;
         w = 256 - MIDDLE_LANE;
-        c->pos.vx = LANE(c->segment, vx, w);
-        c->pos.vy = LANE(c->segment, vy, w);
-        c->pos.vz = LANE(c->segment, vz, w);
-        c->next.vx = LANE(c->nextSegment, vx, w);
-        c->next.vy = LANE(c->nextSegment, vy, w);
-        c->next.vz = LANE(c->nextSegment, vz, w);
-        dir.vx = c->next.vx - c->pos.vx;
-        dir.vy = 0;
-        dir.vz = c->next.vz - c->pos.vz;
-        VectorNormal(&dir, &dir);
+        SET_LANE_POINT(c->pos, c->segment, w);
+        SET_LANE_POINT(c->next, c->nextSegment, w);
+        SET_DIRECTION(dir, c->next, c);
         c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
     }
 }
 
+// Puts the camera anchor at the start of a segment; from there it follows the racer with the given speed.
 void ChocoboFollowRacerFrom(s32 chocoboId, s32 speed, s32 seg) {
     VECTOR dir;
     Chocobo* c;
@@ -990,16 +934,9 @@ void ChocoboFollowRacerFrom(s32 chocoboId, s32 speed, s32 seg) {
     c->segment = seg;
     c->speed = speed;
     c->nextSegment = next;
-    c->pos.vx = LANE(seg, vx, w);
-    c->pos.vy = LANE(seg, vy, w);
-    c->pos.vz = LANE(seg, vz, w);
-    c->next.vx = LANE(next, vx, w);
-    c->next.vy = LANE(next, vy, w);
-    c->next.vz = LANE(next, vz, w);
-    dir.vx = c->next.vx - c->pos.vx;
-    dir.vy = 0;
-    dir.vz = c->next.vz - c->pos.vz;
-    VectorNormal(&dir, &dir);
+    SET_LANE_POINT(c->pos, seg, w);
+    SET_LANE_POINT(c->next, next, w);
+    SET_DIRECTION(dir, c->next, c);
     c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
 }
 

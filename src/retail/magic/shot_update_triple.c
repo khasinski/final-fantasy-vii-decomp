@@ -11,7 +11,7 @@ void MagicUpdatePath(void) {
     MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     MagicShotEffect* child;
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR direction;
     MATRIX matrix;
     long flag;
@@ -30,9 +30,9 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / SHOT_FLIGHT_TRIPLE;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / SHOT_FLIGHT_TRIPLE;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / SHOT_FLIGHT_TRIPLE;
     }
     if (effect->frame == 20) {
         BattleQueueTargetImpact(effect->target);
@@ -40,7 +40,7 @@ void MagicUpdatePath(void) {
     if (effect->frame == 25) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-        BattlePlaySoundAtActor(0x189, effect->target, 0x40);
+        BattlePlaySoundAtActor(0x189, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 19 && effect->frame < 38) {
         for (i = 0; i < 3; i++) {

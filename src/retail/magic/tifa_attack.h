@@ -4,17 +4,8 @@
 #include "tifa.h"
 
 #define SPARK_COUNT 100
+#define ROCK_MODELS 3
 #define SPARKS ((TifaSpark*)g_MagicTexEnd)
-
-// Draws a trail of three lines of points: two edges and the middle. The effect ends when no points are left.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[10];
-    s16 trail; // the first of three
-    s16 duration;
-    s16 pad1C[2];
-} TifaTrailEffect;
 
 typedef struct {
     s16 active;
@@ -25,60 +16,8 @@ typedef struct {
     s16 size;
 } TifaSpark;
 
-// How many sparks to throw out, and how fast.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 size;
-    s16 speed;
-    s16 spawnFrames;
-    s16 spawnCount; // in one frame
-    s16 pad14[2];
-    s16 duration;
-    s16 sparkDuration;
-    s16 pad1C[2];
-} TifaSparkEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR direction; // pad: how far the ray turns when it follows its side
-    SVECTOR side;
-    s16 width;
-    s16 widthStep;
-    s16 length;
-    s16 lengthStep;
-    s16 duration;
-    s16 follow;
-} TifaRayEffect;
-
-// A streak that flies into the charging fist.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 len;
-    s16 lenStep;
-    s16 speed;
-    s16 green;
-    s16 pad14[2];
-    s16 prevDist;
-    s16 lastDist;
-    s16 pad1C[2];
-} TifaChargeLineEffect;
-
-typedef union {
-    TifaHitEffect hit;
-    TifaSparkEffect sparks;
-    TifaRayEffect ray;
-    TifaTrailEffect trail;
-    TifaBlastEffect blast;
-    TifaChargeLineEffect line;
-    TifaDebrisEffect rock;
-} TifaEffect;
-
-extern TifaEffect g_BattleEffectSlots[];
+extern s32 g_MagicRockSizes[ROCK_MODELS];
+extern s32 g_MagicRockScales[ROCK_MODELS];
 
 void MagicDrawHitSparks(void);
 void MagicDrawHitRay(void);

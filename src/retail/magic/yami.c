@@ -1,21 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "yami.h"
 
-#define OPEN_FRAMES 10
-#define BREATH_PUFFS 12
+#define FINS_START 10
+#define LAUNCH_FRAMES 20
+#define MISSILE_FRAMES 33
+#define EXHAUST_PUFFS 12
 #define DUST_COUNT 10
 #define BURST_PUFFS 16
 #define IMPACT_COUNT 3
 
-extern VECTOR g_MagicMouthScale;
-extern ModelRenderDesc g_MagicMouth;
-extern s32* g_MagicMouthModels[OPEN_FRAMES];
-extern SpriteRenderDesc g_MagicOrb;
-extern s32 g_MagicOrbFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicBreath;
+extern VECTOR g_MagicMissileScale;
+extern ModelRenderDesc g_MagicMissile;
+extern SpriteRenderDesc g_MagicFlame;
+extern s32 g_MagicFlameFrameCount; // of its animation
+extern SpriteRenderDesc g_MagicExhaust;
 
-// Flies slowly at first while it opens, then faster and with a trail behind it.
-void MagicDrawMouth(void) {
+// A missile leaves the caster slowly and sinks a little while it unfolds its four fins, then it flies fast at the
+// target with its exhaust behind it.
+void MagicDrawMissile(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
@@ -35,23 +37,23 @@ void MagicDrawMouth(void) {
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     RotMatrixY(effect->angle, &matrix);
-    ScaleMatrix(&matrix, &g_MagicMouthScale);
+    ScaleMatrix(&matrix, &g_MagicMissileScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    if (effect->frame < 10) {
+    if (effect->frame < FINS_START) {
         index = 0;
-    } else if (effect->frame < 19) {
-        index = effect->frame - 10;
+    } else if (effect->frame < FINS_START + FIN_FRAMES - 1) {
+        index = effect->frame - FINS_START;
     } else {
-        index = OPEN_FRAMES - 1;
+        index = FIN_FRAMES - 1;
     }
-    g_MagicMouth.model = g_MagicMouthModels[index];
+    g_MagicMissile.model = g_MagicMissileModels[index];
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMouth, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMissile, g_cDb->ot, 12, g_MagicPrimBuffer);
 
     rotation.vy = effect->angle;
     rotation.vx = rotation.vz = 0;
@@ -65,19 +67,19 @@ void MagicDrawMouth(void) {
     SetTransMatrix(&matrix);
     RotTransSV(&pos, &pos, &flag);
     BattleSetBillboardMatrix(&pos, 0x2000, 0);
-    g_MagicOrb.frameIndex = effect->frame % g_MagicOrbFrameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicFlame.frameIndex = effect->frame % g_MagicFlameFrameCount;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
 
-    if (effect->frame >= 20) {
+    if (effect->frame >= LAUNCH_FRAMES) {
         spot.vx = pos.vx;
         spot.vy = pos.vy;
         spot.vz = pos.vz;
         step.vx = -rsin(effect->angle) * (effect->frame % 2 * 100 + 100) >> 12;
         step.vz = -rcos(effect->angle) * (effect->frame % 2 * 100 + 100) >> 12;
-        for (i = 0; i < BREATH_PUFFS; i++) {
+        for (i = 0; i < EXHAUST_PUFFS; i++) {
             BattleSetBillboardMatrix(&spot, 0x2000, 0);
-            g_MagicBreath.frameIndex = i >> 1;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBreath, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicExhaust.frameIndex = i >> 1;
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicExhaust, g_cDb->ot, 12, g_MagicPrimBuffer);
             spot.vx += step.vx;
             spot.vz += step.vz;
         }
@@ -99,27 +101,28 @@ void MagicDrawMouth(void) {
                 g_MagicPrimBuffer = tile + 1;
             }
         }
-        if (effect->frame < 20) {
+        if (effect->frame < LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx >> 3;
             effect->pos.vy += (effect->velocity.vy >> 3) + effect->rise;
             effect->rise--;
             effect->pos.vz += effect->velocity.vz >> 3;
         }
-        if (effect->frame >= 20) {
+        if (effect->frame >= LAUNCH_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy - 10;
             effect->pos.vz += effect->velocity.vz;
         }
-        if (++effect->frame == 33) {
+        if (++effect->frame == MISSILE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Launches the missile; where it ends it explodes into puffs that fly in all directions.
 void MagicUpdatePath(void) {
     MagicDarkEffect* effect = CURRENT_EFFECT;
     MagicDarkEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR velocity;
     SVECTOR rotation;
     MATRIX matrix;
@@ -131,7 +134,7 @@ void MagicUpdatePath(void) {
         return;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMouth)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMissile)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -161,9 +164,9 @@ void MagicUpdatePath(void) {
             child->spin = rand() % 4096;
         }
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0xFA, effect->target, 0x40);
+        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
-    if (effect->frame == 33) {
+    if (effect->frame == MISSILE_FRAMES) {
         for (i = 0; i < IMPACT_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);

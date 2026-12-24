@@ -50,29 +50,33 @@ void MagicInitWaveGrid(void) {
             angle = j << 8;
             g_MagicWaveGrid->verts[i][j].vx = (radius * rsin(angle)) >> 12;
             g_MagicWaveGrid->verts[i][j].vy = 0;
-            g_MagicWaveGrid->verts[i][j].vz = ((-radius * rcos(angle)) >> 12) - 5000;
+            g_MagicWaveGrid->verts[i][j].vz = ((-radius * rcos(angle)) >> 12) + KUJATA_SCENE_Z;
         }
     }
 }
 
 // The heights move one ring outwards.
 void MagicShiftWaveGrid(s32 height) {
-    s32 row;
-    s32 col;
+    s32 i;
+    s32 j;
 
-    for (row = KUJATA_WAVE_RINGS; row > 0; row--) {
-        for (col = 0; col < KUJATA_WAVE_SECTORS; col++) {
-            g_MagicWaveGrid->verts[row][col].vy = g_MagicWaveGrid->verts[row - 1][col].vy;
+    for (i = KUJATA_WAVE_RINGS; i > 0; i--) {
+        for (j = 0; j < KUJATA_WAVE_SECTORS; j++) {
+            g_MagicWaveGrid->verts[i][j].vy = g_MagicWaveGrid->verts[i - 1][j].vy;
         }
     }
-    for (row = KUJATA_WAVE_SECTORS - 1; row >= 0; row--) {
-        g_MagicWaveGrid->verts[0][row].vy = height;
+    for (i = KUJATA_WAVE_SECTORS - 1; i >= 0; i--) {
+        g_MagicWaveGrid->verts[0][i].vy = height;
     }
 }
 
-// A wave runs through the ground for 30 frames and leaves it in 32 more.
+#define WAVE_DELAY 13
+#define WAVE_FRAMES 30
+#define FLOAT_FRAMES (WAVE_DELAY + WAVE_FRAMES + KUJATA_WAVE_RINGS)
+
+// A wave runs through the ground and then leaves it, ring by ring.
 void MagicUpdateWave(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 i;
     s32 j;
@@ -80,28 +84,28 @@ void MagicUpdateWave(void) {
     s32 amplitude;
     CVECTOR color;
 
-    if (frame < 13) {
+    if (frame < WAVE_DELAY) {
         if (frame == 0) {
             MagicDrawGroundWave();
             MagicInitWaveGrid();
         }
     } else {
         if (!g_BattlePaused) {
-            frame -= 13;
-            if (frame < 30) {
+            frame -= WAVE_DELAY;
+            if (frame < WAVE_FRAMES) {
                 for (i = 0; i < 1; i++) {
-                    t = ((frame + i) << 12) / 30;
+                    t = ((frame + i) << 12) / WAVE_FRAMES;
                     amplitude = 1000 + ((t * -1000) >> 12);
                     MagicShiftWaveGrid((-((rsin(t * 5) + 0x1000) / 2) * amplitude) >> 12);
                 }
             } else {
-                frame -= 30;
-                if (frame < 32) {
+                frame -= WAVE_FRAMES;
+                if (frame < KUJATA_WAVE_RINGS) {
                     for (i = 0; i < 1; i++) {
                         MagicShiftWaveGrid(0);
                     }
                 } else {
-                    slot->state = -1;
+                    slot->state = EFFECT_DONE;
                     return;
                 }
             }
@@ -120,7 +124,7 @@ void MagicUpdateWave(void) {
                     RotAverage4(quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
                                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
                                 &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
-                if (!(g_MagicWaveWork->flag & 0x60000)) {
+                if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
                     *(u32*)&quad->prims[g_MagicWaveQuadPage].r0 = *(u32*)&color;
                     AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
                 }
@@ -135,7 +139,7 @@ void MagicUpdateWave(void) {
 
 // Lifts a unit with the ground below it. state holds the unit, pos.vy its height and pos.vx its flags.
 void MagicFloatOnWave(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[slot->state];
     s32 distance;
     s32 ring;
@@ -147,7 +151,7 @@ void MagicFloatOnWave(void) {
             slot->pos.vx = model->specialFlags;
         }
         g_MagicFloatWork->center.vx = g_MagicFloatWork->center.vy = 0;
-        g_MagicFloatWork->center.vz = -5000;
+        g_MagicFloatWork->center.vz = KUJATA_SCENE_Z;
         ApplyMatrixSV(&g_MagicPlace, &g_MagicFloatWork->center, &g_MagicFloatWork->center);
         g_MagicFloatWork->offset.vx = model->rootTrans.vx - (g_MagicFloatWork->center.vx + g_MagicPlace.t[0]);
         g_MagicFloatWork->offset.vy = 0;
@@ -161,11 +165,11 @@ void MagicFloatOnWave(void) {
             model->specialFlags |= BATTLE_MODEL_NO_SHADOW;
         }
         slot->frame++;
-        if (slot->frame >= 75) {
+        if (slot->frame >= FLOAT_FRAMES) {
             model->rootTrans.vy = slot->pos.vy;
             model->specialFlags =
                 (model->specialFlags & ~BATTLE_MODEL_NO_SHADOW) | (slot->pos.vx & BATTLE_MODEL_NO_SHADOW);
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

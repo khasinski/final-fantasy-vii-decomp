@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "almighty.h"
+#include "rising_sparkle.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 target;
-    s16 pad06;
-    SVECTOR pos;
-    SVECTOR rotation; // the way it flies
-    s16 speed;
-    s16 scale;
-    s16 spin;
-    s16 pad1E;
-} MagicSparkleEffect;
+#define SPARKLE_FRAMES 17
+#define SPAWN_FRAMES 10 // a new ring of sparkles on each, then the target is hit
 
-extern MagicSparkleEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDirection;
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;
 
@@ -29,7 +17,7 @@ void MagicDrawSparkle(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 17) {
+        if (++effect->frame >= SPARKLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
@@ -55,7 +43,7 @@ void MagicUpdateSparkles(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 10) {
+    if (effect->frame < SPAWN_FRAMES) {
         g_MagicDirection.vy = rand() & 0xFFF;
         for (i = 0; i < g_MagicSparkleCount; i++) {
             sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
@@ -79,5 +67,5 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
     effect->target = target;
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x8B);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x8B);
 }

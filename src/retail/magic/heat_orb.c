@@ -14,19 +14,23 @@ extern VECTOR g_MagicOrbScale;
 #define HEAT_FLASH(level) level, 0, 0
 #endif
 
-// Tint the screen for 32 frames.
+#define FLASH_FRAMES 32
+#define ORB_FRAMES 30
+#define ORB_FADE 15
+
+// Tint the screen for a moment.
 void MagicUpdateFlash(void) {
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(HEAT_FLASH(g_MagicFlashLevel));
     if (!g_BattlePaused) {
-        if (effect->frame < 16) {
+        if (effect->frame < FLASH_FRAMES / 2) {
             g_MagicFlashLevel += 15;
         }
-        if (effect->frame >= 17) {
+        if (effect->frame >= FLASH_FRAMES / 2 + 1) {
             g_MagicFlashLevel -= 15;
         }
-        if (++effect->frame == 32) {
+        if (++effect->frame == FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -37,7 +41,7 @@ void MagicDrawOrb(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vz = 0;
     rotation.vy = 0;
@@ -51,11 +55,11 @@ void MagicDrawOrb(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicOrb.model = g_MagicOrbCoreModel;
-    g_MagicOrb.flags = 0xA8;
+    g_MagicOrb.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = 0x1000 - g_MagicOrbLevel * 128;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicOrb.model = g_MagicOrbModels[(s16)(effect->frame % 10)];
-    g_MagicOrb.flags = 0x28;
+    g_MagicOrb.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = g_MagicOrbLevel * 8;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
@@ -63,10 +67,10 @@ void MagicDrawOrb(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
-        if (effect->frame >= 15) {
+        if (effect->frame >= ORB_FADE) {
             g_MagicOrbLevel--;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == ORB_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

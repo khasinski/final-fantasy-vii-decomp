@@ -2,13 +2,13 @@
 #include "effect.h"
 
 // A toy falls on the targets: a hammer that swings from the caster's side, or one of three that
-// drop from above. Stars or dust fly off where it lands.
+// drop from above: a weight, a figure and a house. Stars or dust fly off where it lands.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle; // of a burst: the outer radius
-    s16 spin;  // of a burst: the inner radius
+    s16 angle; // of the dust: the outer radius of the ring it starts in, of the stars: the middle one
+    s16 spin;  // of the dust: the inner radius, of the stars: half the width of the ring
     s16 yaw;
     s16 size;
     s16 growth; // of a burst: its speed
@@ -16,8 +16,6 @@ typedef struct {
     s16 fall;
     s16 pad1A[3];
 } MagicToyEffect;
-
-#define TOY_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicToyEffect g_BattleEffectSlots[];
 extern s32 g_MagicHammerModel[];
@@ -37,8 +35,11 @@ extern u_long g_MagicTexture[];
 void MagicSelectPage(void);
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
+#define HIT_FRAME 16
+#define TOY_FRAMES 26
+
 #define HIT_TARGETS()                                                                                                  \
-    for (i = 0; i < 10; i++) {                                                                                         \
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
         if ((1 << i) & g_MagicTargets) {                                                                               \
             BattleQueueTargetImpact(i);                                                                                \
         }                                                                                                              \
@@ -75,18 +76,18 @@ void MagicDrawHammer(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TOY_MODEL->model = g_MagicHammerModel;
-    TOY_MODEL->flags = MODEL_DEPTH_CUE;
-    TOY_MODEL->uvOffset = 0;
-    TOY_MODEL->color = 0;
-    TOY_MODEL->tpage = 0;
-    TOY_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(TOY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 26) {
+    SCRATCH_MODEL->model = g_MagicHammerModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= TOY_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 16) {
+        if (effect->frame == HIT_FRAME) {
             HIT_TARGETS();
         }
         if (effect->frame >= 10 && effect->frame < 14) {
@@ -118,25 +119,25 @@ void MagicDrawToy(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    TOY_MODEL->model = g_MagicToyModel;
-    TOY_MODEL->flags = MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS;
-    TOY_MODEL->uvOffset = 0;
-    TOY_MODEL->color = 0;
-    TOY_MODEL->tpage = 0;
-    TOY_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(TOY_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 26) {
+    SCRATCH_MODEL->model = g_MagicToyModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= TOY_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 16) {
+        if (effect->frame == HIT_FRAME) {
             HIT_TARGETS();
         }
         if (effect->frame < 6) {
             effect->offset += effect->fall;
         }
         if (effect->frame == 6) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xA6);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xA6);
         }
         effect->frame++;
     }
@@ -204,7 +205,7 @@ void MagicDrawDust(void) {
                 child->fall = (speed * direction.vz) >> 12;                                                            \
             }                                                                                                          \
         }                                                                                                              \
-        if (effect->frame >= 26) {                                                                                     \
+        if (effect->frame >= TOY_FRAMES) {                                                                             \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
         effect->frame++;                                                                                               \
@@ -250,7 +251,7 @@ void MagicStartHammer(void) {
     effect->spin = 0x13C;
     effect->size = 0x39DF;
     effect->growth = 0x74;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0xA4);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0xA4);
 }
 
 #define START_TOY(function, toy, toySize, outer, inner, dustSize, speed)                                               \
@@ -263,20 +264,20 @@ void MagicStartHammer(void) {
         BattleEntityGetCenter(g_MagicTargets, &center);                                                                \
         center.vy = 0;                                                                                                 \
         slots = g_BattleEffectSlots;                                                                                   \
-        effect = &slots[BattleEffectRegister(MagicDrawToy)];                                             \
+        effect = &slots[BattleEffectRegister(MagicDrawToy)];                                                           \
         effect->pos = center;                                                                                          \
         effect->angle = rand() % 0x1000;                                                                               \
         effect->size = toySize;                                                                                        \
         effect->offset = -3500;                                                                                        \
         effect->fall = 583;                                                                                            \
         g_MagicToyModel = toy;                                                                                         \
-        effect = &slots[BattleEffectRegister(MagicUpdateDust)];                                          \
+        effect = &slots[BattleEffectRegister(MagicUpdateDust)];                                                        \
         effect->pos = center;                                                                                          \
         effect->angle = outer;                                                                                         \
         effect->spin = inner;                                                                                          \
         effect->size = dustSize;                                                                                       \
         effect->growth = speed;                                                                                        \
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x85);                                       \
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x85);                            \
     }
 
 START_TOY(MagicStartToy1, g_MagicToyModel1, 0x19E7, 2600, 1700, 0x39DF, 211)

@@ -11,11 +11,9 @@ typedef struct {
 
 #define AIM_WORK ((AimWork*)0x1F800000)
 
-static s32 SubAtan2(s32 y, s32 x);
-static s32 SubNormalize(VECTOR* v);
-
-// The root of the squares that the GTE has for X and Z. In all versions the original has its three values in t4 to t6
-// from the first instruction to the last, as if the author had fixed the registers by hand.
+// The root of the squares that the GTE has for X and Z.
+// The registers are fixed because the original has t4 to t6 here, while the compiler gives a variable the lowest
+// register that is free during its life and nothing in either caller holds a2 to t3.
 static inline s32 SubLengthXZ(void) {
     register s32 square __asm__("$12");
     register s32 shift __asm__("$13");
@@ -23,7 +21,7 @@ static inline s32 SubLengthXZ(void) {
 
     gte_readmac13(square, shift);
     square += shift;
-    gte_mtc2(square, 30);
+    gte_ldlzc(square);
     gte_waitzeros(zeros);
     zeros = (zeros >> 1) << 1;
     shift = (31 - zeros) / 2;

@@ -22,12 +22,11 @@ typedef struct {
     s16 height; // or the roll of a ring
     s16 heightGrowth;
     s16 size;
-    s16 growth;   // or the climb of a soul
+    s16 growth;   // or the climb of a soul, or the palette of the smoke
     s16 duration; // or the number of the soul
     s16 wait;
 } MagicNightEffect;
 
-#define NIGHT_MODEL ((ModelRenderDesc*)0x1F800000)
 #define NIGHT_GLOW ((GlowWork*)0x1F800000)
 
 extern MagicNightEffect g_BattleEffectSlots[];
@@ -44,7 +43,6 @@ extern s32 g_MagicFirstTarget;
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicWrapPillar(void* work);
-
 
 void MagicDrawSoul(void);
 void MagicUpdateAttack(void);

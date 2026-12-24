@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
 
 // Exhaust fumes: puffs shoot at the target and burst into a cloud and twelve curling wisps.
 typedef struct {
@@ -58,7 +59,7 @@ void MagicAddWisp(s16 width, s16 phase, s16 step, s16 grey) {
     s16 i;
 
     level = grey;
-    color = 0x2E000000 | (level << 16) | (level << 8) | level;
+    color = FT4_CODE_TRANS | (level << 16) | (level << 8) | level;
     tpage = GetTPage(0, 1, 960, 0);
     clut = GetClut(128, 483);
     poly = g_MagicPrimBuffer;
@@ -83,7 +84,7 @@ void MagicAddWisp(s16 width, s16 phase, s16 step, s16 grey) {
         otz = RotTransPers4(&from[0], &from[1], &to[0], &to[1], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                             (long*)&poly->x3, &p, &flag);
         if (otz > 0) {
-            *(s32*)poly = 0x09000000;
+            *(s32*)poly = PRIM_LENGTH(9);
             *(s32*)&poly->r0 = color;
             poly->u1 = poly->u3 = 128;
             poly->v0 = poly->v1 = i * 16;
@@ -219,5 +220,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnSmog);
-    BattlePlaySoundAtActor(0x8A, caster, 0x40);
+    BattlePlaySoundAtActor(0x8A, caster, AKAO_PAN_CENTER);
 }

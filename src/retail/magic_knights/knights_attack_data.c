@@ -18,8 +18,6 @@ typedef struct KnightModelSparkWork KnightModelSparkWork; // of knights_spark.c
 typedef struct KnightModelWork KnightModelWork; // of knights_model.c
 typedef struct KnightPillarWork KnightPillarWork; // of knights_pillar.c
 typedef struct KnightPortalWork KnightPortalWork; // of knights_portal.c
-typedef struct KnightScaleWork KnightScaleWork; // of knights_07.c
-typedef struct KnightShadowWork KnightShadowWork; // of knights_target.c
 typedef struct KnightShardWork KnightShardWork; // of knights_model_prims.c
 typedef struct KnightShiftWork KnightShiftWork; // of knights_model_prims.c
 typedef struct KnightSparkWork KnightSparkWork; // of knights_03.c
@@ -28,10 +26,9 @@ typedef struct KnightTrailWork KnightTrailWork; // of knights_trail.c
 extern u_long g_MagicKnightFileA[];
 extern u_long g_KnightsKnightFileB[];
 extern s32 g_KnightsPillarModel[];
-extern s32 g_BattleShadowModel[];
-extern SpriteAnim g_KnightsEmberFrames;
+extern SpriteAnim g_MagicEmberFrames;
 extern s32 g_KnightsRingDescAModel[];
-extern SpriteAnim g_KnightsSparkleFrames;
+extern SpriteAnim g_MagicSparkleFrames;
 extern s32 g_KnightsSpinRingModel[];
 extern s32 g_KnightsRingDesc4Model[];
 extern s32 g_KnightsRingDesc5Model[];
@@ -74,51 +71,137 @@ TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};
 POLY_FT4 g_MagicBgPoly = {PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 127, 243, 0, 0, 0, 127, 243,
     TPAGE(2, 1, 0, 256), 0, 0, 127, 243, 0, 0, 0, 127, 243, 0};
 s16 g_MagicKnightsCamera[] = {
-    KNIGHT_CAM_RELEASE(CAM_TARGET, 4), KNIGHT_CAM_RELEASE(CAM_EYE, 4), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -10000, -5000, -5000), CAM_HOLD(CAM_TARGET, 50), CAM_HOLD(CAM_EYE, 50),
-    KNIGHT_CAM_PROJECTION(0, 256), CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, 0, -20000, -1000),
-    CAM_EASE_TO(CAM_TARGET, 30, -0x1FF, 0, 5000, 0), CAM_EASE_TO(CAM_EYE, 30, -0x1FF, 0, 0, -250),
-    KNIGHT_CAM_PROJECTION(0, 512), CAM_SET_POS(CAM_TARGET, 0, 5000, 0), CAM_SET_POS(CAM_EYE, 0, 5000, 10000),
-    CAM_MOVE_TO(CAM_TARGET, 25, 0, 0, 0), CAM_DOLLY_TO(CAM_EYE, 25, -11000, -3000, -2000), CAM_HOLD(CAM_TARGET, 5),
-    CAM_HOLD(CAM_EYE, 5), CAM_HOLD(CAM_TARGET, 5), CAM_HOLD(CAM_EYE, 5), CAM_HOLD(CAM_TARGET, 49),
-    CAM_HOLD(CAM_EYE, 49), CAM_MOVE_TO(CAM_TARGET, 32, 0, 1000, 0), CAM_DOLLY_TO(CAM_EYE, 32, 6000, 8000, -6000),
-    CAM_HOLD(CAM_TARGET, 32), CAM_HOLD(CAM_EYE, 32), CAM_MOVE_TO(CAM_TARGET, 8, 1000, 0, 500),
-    CAM_DOLLY_TO(CAM_EYE, 8, 12000, -15000, -3000), CAM_HOLD(CAM_TARGET, 41), CAM_HOLD(CAM_EYE, 41),
-    CAM_MOVE_TO(CAM_TARGET, 14, 0, 1000, 1000), CAM_DOLLY_TO(CAM_EYE, 14, 12000, -5500, -1900),
-    CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, -10000, 4500, -2000), CAM_HOLD(CAM_TARGET, 40), CAM_HOLD(CAM_EYE, 40),
-    CAM_MOVE_TO(CAM_TARGET, 20, 0, 0, 0), CAM_DOLLY_TO(CAM_EYE, 20, -2000, 0, -10000), CAM_HOLD(CAM_TARGET, 6),
-    KNIGHT_CAM_ARC_TO(CAM_EYE, 6, 0, 1024, -4000, 0, 12000), CAM_HOLD(CAM_TARGET, 15), CAM_HOLD(CAM_EYE, 15),
-    CAM_MOVE_TO(CAM_TARGET, 5, 0, 0, 0), CAM_DOLLY_TO(CAM_EYE, 5, -5000, 5000, 10000), CAM_HOLD(CAM_TARGET, 27),
-    CAM_HOLD(CAM_EYE, 27), CAM_MOVE_TO(CAM_TARGET, 16, 0, 0, 1000), CAM_DOLLY_TO(CAM_EYE, 16, -4000, -15000, 10000),
-    CAM_HOLD(CAM_TARGET, 58), CAM_HOLD(CAM_EYE, 58), CAM_HOLD(CAM_TARGET, 7), CAM_HOLD(CAM_EYE, 7),
-    CAM_HOLD(CAM_TARGET, 36), CAM_HOLD(CAM_EYE, 36), CAM_MOVE_TO(CAM_TARGET, 8, 0, 0, 1000),
-    CAM_DOLLY_TO(CAM_EYE, 8, 3000, -20000, 5000), CAM_HOLD(CAM_TARGET, 38), CAM_HOLD(CAM_EYE, 38),
-    KNIGHT_CAM_ATTACH(CAM_TARGET, 0, 3), KNIGHT_CAM_ATTACH(CAM_EYE, 0, 3), CAM_SET_POS(CAM_TARGET, 0, 700, 0),
-    CAM_SET_POS(CAM_EYE, -5000, 700, 0), CAM_HOLD(CAM_TARGET, 30), CAM_HOLD(CAM_EYE, 30),
-    KNIGHT_CAM_DETACH(CAM_TARGET), KNIGHT_CAM_DETACH(CAM_EYE), CAM_SET_POS(CAM_TARGET, 0, 0, 1000),
-    CAM_SET_POS(CAM_EYE, 3000, -20000, 5000), CAM_HOLD(CAM_TARGET, 40), CAM_HOLD(CAM_EYE, 40),
-    CAM_MOVE_TO(CAM_TARGET, 29, 0, -1000, 1000), CAM_DOLLY_TO(CAM_EYE, 29, -7000, -10000, 12000),
-    KNIGHT_CAM_ATTACH(CAM_TARGET, 1, 3), KNIGHT_CAM_ATTACH(CAM_EYE, 1, 3), CAM_SET_POS(CAM_TARGET, 0, 0, 0),
-    CAM_SET_POS(CAM_EYE, 5000, 0, 0), CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10), KNIGHT_CAM_DETACH(CAM_TARGET),
-    KNIGHT_CAM_DETACH(CAM_EYE), CAM_EASE_TO(CAM_TARGET, 37, 0x2FF, 0, 0, 1000),
-    CAM_EASE_TO(CAM_EYE, 37, 0x2FF, 0, -15000, 3000), CAM_MOVE_TO(CAM_TARGET, 10, 0, -1000, 0),
-    CAM_DOLLY_TO(CAM_EYE, 10, 0, -1000, 5000), CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10),
-    CAM_MOVE_TO(CAM_TARGET, 41, 0, 0, 0), CAM_MOVE_TO(CAM_EYE, 41, 0, 2000, 10000),
-    CAM_MOVE_TO(CAM_TARGET, 11, -500, -2000, 2000), CAM_DOLLY_TO(CAM_EYE, 11, 0, -10000, 12000),
-    CAM_HOLD(CAM_TARGET, 15), CAM_HOLD(CAM_EYE, 15), KNIGHT_CAM_ATTACH(CAM_TARGET, 1, 3),
-    KNIGHT_CAM_ATTACH(CAM_EYE, 1, 3), CAM_SET_POS(CAM_TARGET, 0, 0, 0), CAM_SET_POS(CAM_EYE, 5000, 0, 0),
-    CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10), KNIGHT_CAM_DETACH(CAM_TARGET), KNIGHT_CAM_DETACH(CAM_EYE),
-    CAM_SET_POS(CAM_TARGET, 0, 1000, 0), CAM_SET_POS(CAM_EYE, 8000, 8000, -7000), CAM_HOLD(CAM_TARGET, 25),
-    CAM_HOLD(CAM_EYE, 25), CAM_MOVE_TO(CAM_TARGET, 45, 0, 0, 0), CAM_MOVE_TO(CAM_EYE, 45, 0, -20000, 5000),
-    CAM_HOLD(CAM_TARGET, 50), CAM_HOLD(CAM_EYE, 50), KNIGHT_CAM_ATTACH(CAM_TARGET, 0, -1),
-    KNIGHT_CAM_ATTACH(CAM_EYE, 0, -1), CAM_SET_POS(CAM_TARGET, 0, -2200, 0), CAM_SET_POS(CAM_EYE, 0, -2200, 1000),
-    CAM_HOLD(CAM_TARGET, 16), CAM_MOVE_TO(CAM_EYE, 16, 0, -2200, 5000), KNIGHT_CAM_DETACH(CAM_TARGET),
-    KNIGHT_CAM_DETACH(CAM_EYE), CAM_EASE_TO(CAM_TARGET, 54, 0x2FF, 0, -2500, -5000),
-    CAM_EASE_TO(CAM_EYE, 54, 0x2FF, 0, 4000, 15000), CAM_HOLD(CAM_TARGET, 10), CAM_HOLD(CAM_EYE, 10),
-    CAM_MOVE_TO(CAM_TARGET, 10, 0, 0, 0), CAM_MOVE_TO(CAM_EYE, 10, 0, -500, 8000), CAM_HOLD(CAM_TARGET, 5),
-    CAM_HOLD(CAM_EYE, 5), CAM_EASE_TO(CAM_TARGET, 30, 0x2E0, 0, -2500, 0), CAM_HOLD(CAM_EYE, 30),
-    CAM_HOLD(CAM_TARGET, 45), CAM_HOLD(CAM_EYE, 45), CAM_END,
+    KNIGHT_CAM_RELEASE(CAM_TARGET, 4),
+    KNIGHT_CAM_RELEASE(CAM_EYE, 4),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -10000, -5000, -5000),
+    CAM_HOLD(CAM_TARGET, 50),
+    CAM_HOLD(CAM_EYE, 50),
+    KNIGHT_CAM_PROJECTION(0, 256),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, 0, -20000, -1000),
+    CAM_EASE_TO(CAM_TARGET, 30, -0x1FF, 0, 5000, 0),
+    CAM_EASE_TO(CAM_EYE, 30, -0x1FF, 0, 0, -250),
+    KNIGHT_CAM_PROJECTION(0, 512),
+    CAM_SET_POS(CAM_TARGET, 0, 5000, 0),
+    CAM_SET_POS(CAM_EYE, 0, 5000, 10000),
+    CAM_MOVE_TO(CAM_TARGET, 25, 0, 0, 0),
+    CAM_DOLLY_TO(CAM_EYE, 25, -11000, -3000, -2000),
+    CAM_HOLD(CAM_TARGET, 5),
+    CAM_HOLD(CAM_EYE, 5),
+    CAM_HOLD(CAM_TARGET, 5),
+    CAM_HOLD(CAM_EYE, 5),
+    CAM_HOLD(CAM_TARGET, 49),
+    CAM_HOLD(CAM_EYE, 49),
+    CAM_MOVE_TO(CAM_TARGET, 32, 0, 1000, 0),
+    CAM_DOLLY_TO(CAM_EYE, 32, 6000, 8000, -6000),
+    CAM_HOLD(CAM_TARGET, 32),
+    CAM_HOLD(CAM_EYE, 32),
+    CAM_MOVE_TO(CAM_TARGET, 8, 1000, 0, 500),
+    CAM_DOLLY_TO(CAM_EYE, 8, 12000, -15000, -3000),
+    CAM_HOLD(CAM_TARGET, 41),
+    CAM_HOLD(CAM_EYE, 41),
+    CAM_MOVE_TO(CAM_TARGET, 14, 0, 1000, 1000),
+    CAM_DOLLY_TO(CAM_EYE, 14, 12000, -5500, -1900),
+    CAM_HOLD(CAM_TARGET, 10),
+    CAM_HOLD(CAM_EYE, 10),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -10000, 4500, -2000),
+    CAM_HOLD(CAM_TARGET, 40),
+    CAM_HOLD(CAM_EYE, 40),
+    CAM_MOVE_TO(CAM_TARGET, 20, 0, 0, 0),
+    CAM_DOLLY_TO(CAM_EYE, 20, -2000, 0, -10000),
+    CAM_HOLD(CAM_TARGET, 6),
+    KNIGHT_CAM_ARC_TO(CAM_EYE, 6, 0, 1024, -4000, 0, 12000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_MOVE_TO(CAM_TARGET, 5, 0, 0, 0),
+    CAM_DOLLY_TO(CAM_EYE, 5, -5000, 5000, 10000),
+    CAM_HOLD(CAM_TARGET, 27),
+    CAM_HOLD(CAM_EYE, 27),
+    CAM_MOVE_TO(CAM_TARGET, 16, 0, 0, 1000),
+    CAM_DOLLY_TO(CAM_EYE, 16, -4000, -15000, 10000),
+    CAM_HOLD(CAM_TARGET, 58),
+    CAM_HOLD(CAM_EYE, 58),
+    CAM_HOLD(CAM_TARGET, 7),
+    CAM_HOLD(CAM_EYE, 7),
+    CAM_HOLD(CAM_TARGET, 36),
+    CAM_HOLD(CAM_EYE, 36),
+    CAM_MOVE_TO(CAM_TARGET, 8, 0, 0, 1000),
+    CAM_DOLLY_TO(CAM_EYE, 8, 3000, -20000, 5000),
+    CAM_HOLD(CAM_TARGET, 38),
+    CAM_HOLD(CAM_EYE, 38),
+    KNIGHT_CAM_ATTACH(CAM_TARGET, 0, 3),
+    KNIGHT_CAM_ATTACH(CAM_EYE, 0, 3),
+    CAM_SET_POS(CAM_TARGET, 0, 700, 0),
+    CAM_SET_POS(CAM_EYE, -5000, 700, 0),
+    CAM_HOLD(CAM_TARGET, 30),
+    CAM_HOLD(CAM_EYE, 30),
+    KNIGHT_CAM_DETACH(CAM_TARGET),
+    KNIGHT_CAM_DETACH(CAM_EYE),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 1000),
+    CAM_SET_POS(CAM_EYE, 3000, -20000, 5000),
+    CAM_HOLD(CAM_TARGET, 40),
+    CAM_HOLD(CAM_EYE, 40),
+    CAM_MOVE_TO(CAM_TARGET, 29, 0, -1000, 1000),
+    CAM_DOLLY_TO(CAM_EYE, 29, -7000, -10000, 12000),
+    KNIGHT_CAM_ATTACH(CAM_TARGET, 1, 3),
+    KNIGHT_CAM_ATTACH(CAM_EYE, 1, 3),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, 5000, 0, 0),
+    CAM_HOLD(CAM_TARGET, 10),
+    CAM_HOLD(CAM_EYE, 10),
+    KNIGHT_CAM_DETACH(CAM_TARGET),
+    KNIGHT_CAM_DETACH(CAM_EYE),
+    CAM_EASE_TO(CAM_TARGET, 37, 0x2FF, 0, 0, 1000),
+    CAM_EASE_TO(CAM_EYE, 37, 0x2FF, 0, -15000, 3000),
+    CAM_MOVE_TO(CAM_TARGET, 10, 0, -1000, 0),
+    CAM_DOLLY_TO(CAM_EYE, 10, 0, -1000, 5000),
+    CAM_HOLD(CAM_TARGET, 10),
+    CAM_HOLD(CAM_EYE, 10),
+    CAM_MOVE_TO(CAM_TARGET, 41, 0, 0, 0),
+    CAM_MOVE_TO(CAM_EYE, 41, 0, 2000, 10000),
+    CAM_MOVE_TO(CAM_TARGET, 11, -500, -2000, 2000),
+    CAM_DOLLY_TO(CAM_EYE, 11, 0, -10000, 12000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    KNIGHT_CAM_ATTACH(CAM_TARGET, 1, 3),
+    KNIGHT_CAM_ATTACH(CAM_EYE, 1, 3),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, 5000, 0, 0),
+    CAM_HOLD(CAM_TARGET, 10),
+    CAM_HOLD(CAM_EYE, 10),
+    KNIGHT_CAM_DETACH(CAM_TARGET),
+    KNIGHT_CAM_DETACH(CAM_EYE),
+    CAM_SET_POS(CAM_TARGET, 0, 1000, 0),
+    CAM_SET_POS(CAM_EYE, 8000, 8000, -7000),
+    CAM_HOLD(CAM_TARGET, 25),
+    CAM_HOLD(CAM_EYE, 25),
+    CAM_MOVE_TO(CAM_TARGET, 45, 0, 0, 0),
+    CAM_MOVE_TO(CAM_EYE, 45, 0, -20000, 5000),
+    CAM_HOLD(CAM_TARGET, 50),
+    CAM_HOLD(CAM_EYE, 50),
+    KNIGHT_CAM_ATTACH(CAM_TARGET, 0, -1),
+    KNIGHT_CAM_ATTACH(CAM_EYE, 0, -1),
+    CAM_SET_POS(CAM_TARGET, 0, -2200, 0),
+    CAM_SET_POS(CAM_EYE, 0, -2200, 1000),
+    CAM_HOLD(CAM_TARGET, 16),
+    CAM_MOVE_TO(CAM_EYE, 16, 0, -2200, 5000),
+    KNIGHT_CAM_DETACH(CAM_TARGET),
+    KNIGHT_CAM_DETACH(CAM_EYE),
+    CAM_EASE_TO(CAM_TARGET, 54, 0x2FF, 0, -2500, -5000),
+    CAM_EASE_TO(CAM_EYE, 54, 0x2FF, 0, 4000, 15000),
+    CAM_HOLD(CAM_TARGET, 10),
+    CAM_HOLD(CAM_EYE, 10),
+    CAM_MOVE_TO(CAM_TARGET, 10, 0, 0, 0),
+    CAM_MOVE_TO(CAM_EYE, 10, 0, -500, 8000),
+    CAM_HOLD(CAM_TARGET, 5),
+    CAM_HOLD(CAM_EYE, 5),
+    CAM_EASE_TO(CAM_TARGET, 30, 0x2E0, 0, -2500, 0),
+    CAM_HOLD(CAM_EYE, 30),
+    CAM_HOLD(CAM_TARGET, 45),
+    CAM_HOLD(CAM_EYE, 45),
+    CAM_END,
 };
 KnightPortalMesh* g_MagicPortalMesh = (KnightPortalMesh*)g_MagicKnightFileA; // until the second file is loaded
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x400}, {0, 0x400, 0}}, {0, 0, 0x1800}};
@@ -134,7 +217,7 @@ KnightPillarWork* g_MagicPillarWork = (KnightPillarWork*)getScratchAddr(0);
 KnightDebrisWork* g_MagicDebrisWork = (KnightDebrisWork*)getScratchAddr(0);
 s32 g_MagicDebrisAmount = 0;
 ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
-KnightShadowWork* g_MagicShadowWork = (KnightShadowWork*)getScratchAddr(0);
+KnightSpinWork* g_MagicShadowWork = (KnightSpinWork*)getScratchAddr(0);
 SVECTOR g_MagicSparkLine[3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
 KnightModelSparkWork* g_MagicSparkWork = (KnightModelSparkWork*)getScratchAddr(0);
 MATRIX g_MagicIdentity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
@@ -143,7 +226,7 @@ ModelRenderDesc g_MagicKnightRender = {0, MODEL_DEPTH_CUE, 0, 0x800, TPAGE(0, 1,
 KnightModelWork* g_MagicKnightWork = (KnightModelWork*)getScratchAddr(0);
 s32 g_MagicKnightCount = 0;
 s32 g_MagicTargetCursor = 0;
-SpriteRenderDesc g_MagicEmber = {&g_KnightsEmberFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicEmber = {&g_MagicEmberFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicRingRender = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 KnightRingWork* g_MagicRingWork = (KnightRingWork*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDescA = {g_KnightsRingDescAModel, 10, 0, 4096, 672, 2048, 928, 8192, 767, {0, 0, 0}, -1};
@@ -153,10 +236,10 @@ KnightRingDesc g_MagicRingDescB = {g_KnightsRingDescAModel, 20, 0, 4096, 672, 20
 KnightTrailDesc g_MagicTrail2A = {{{0, 0, -2554}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
 KnightTrailDesc g_MagicTrail2B = {{{0, 0, 0}, {0, 0, 2180}}, {0x80, 0xC0, 0xFF, 0x00}};
 KnightTurnWork* g_MagicKnight2Work = (KnightTurnWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSparkle = {&g_KnightsSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicSpinRing = {g_KnightsSpinRingModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 KnightRingWork* g_MagicSpinRingWork = (KnightRingWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicStar = {&g_KnightsSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicStar = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 KnightOrbitWork* g_MagicStarWork = (KnightOrbitWork*)getScratchAddr(0);
 SVECTOR g_MagicSpinRingPos[4] = {{0, 0, 0}, {1000, 2000, 0}, {0, 2000, -500}, {0, -1000, 1000}};
 KnightSparkWork* g_MagicHandSparkWork = (KnightSparkWork*)getScratchAddr(0);

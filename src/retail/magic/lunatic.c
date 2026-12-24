@@ -20,9 +20,13 @@ typedef struct {
     s16 size;
 } MagicSparkle;
 
-#define RING_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SPARKLE_COUNT 100
 #define SPARKLE_FRAMES 15
+#define FOUNTAIN_FRAMES 19 // new sparkles come up to here
+#define RING_FADE_FRAME 22
+#define RING_FRAMES 30
+#define HIT_FRAME 35
+#define ATTACK_FRAMES 40
 
 extern MagicMoonEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerRing[];
@@ -35,7 +39,6 @@ extern MagicSparkle g_MagicSparkles[10][SPARKLE_COUNT];
 void MagicUpdateSparkles(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     MagicSparkle* sparkles = g_MagicSparkles[effect->target];
-    MagicSparkle* sparkle;
     s32 angle;
     s32 distance;
     s32 size;
@@ -66,7 +69,7 @@ void MagicUpdateSparkles(void) {
     if (effect->frame >= 35) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->frame < 19) {
+    if (effect->frame < FOUNTAIN_FRAMES) {
         size = 0xDC0;
         for (i = 0; i < 5; i++) {
             for (j = 0; j < SPARKLE_COUNT; j++) {
@@ -77,25 +80,25 @@ void MagicUpdateSparkles(void) {
             if (j >= SPARKLE_COUNT) {
                 break;
             }
-            sparkle = (MagicSparkle*)(j * sizeof(MagicSparkle) + (s32)sparkles);
-            sparkle->used = 1;
-            sparkle->frame = 0;
+            sparkles[j].used = 1;
+            sparkles[j].frame = 0;
             angle = rand() % 4096;
             distance = effect->velocity.vx / 3 * 2 + rand() % 100;
-            sparkle->pos.vx = effect->pos.vx + ((rcos(angle) * distance) >> 12);
-            sparkle->pos.vy = effect->pos.vy;
-            sparkle->pos.vz = effect->pos.vz + ((rsin(angle) * distance) >> 12);
+            sparkles[j].pos.vx = effect->pos.vx + ((rcos(angle) * distance) >> 12);
+            sparkles[j].pos.vy = effect->pos.vy;
+            sparkles[j].pos.vz = effect->pos.vz + ((rsin(angle) * distance) >> 12);
             distance = rand() % 90 + 90;
-            sparkle->velocity.vx = (rcos(angle) * distance) >> 12;
-            sparkle->velocity.vy = -(rand() % 10 + 20);
-            sparkle->velocity.vz = (rsin(angle) * distance) >> 12;
+            sparkles[j].velocity.vx = (rcos(angle) * distance) >> 12;
+            sparkles[j].velocity.vy = -(rand() % 10 + 20);
+            sparkles[j].velocity.vz = (rsin(angle) * distance) >> 12;
             angle = rand() % 2816 + 0xE00;
-            sparkle->size = (size * angle) >> 12;
+            sparkles[j].size = (size * angle) >> 12;
         }
     }
     effect->frame++;
 }
 
+// Nothing in this effect registers it.
 void MagicDrawMote(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     u8 grey;
@@ -142,22 +145,22 @@ void MagicDrawInnerRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = RING_MODEL;
+    model = SCRATCH_MODEL;
     picture = effect->frame;
     model->model = g_MagicInnerRing;
-    RING_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    RING_MODEL->color = 0x80;
-    RING_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->clut = 0;
     picture &= 3;
-    RING_MODEL->uvOffset = (picture & 1) << 7;
-    RING_MODEL->tpage = (picture >> 1) | 0x20;
+    SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
+    SCRATCH_MODEL->tpage = (picture >> 1) | 0x20;
     if (effect->frame < 8) {
-        RING_MODEL->color = effect->frame * 16;
-    } else if (effect->frame >= 22) {
-        RING_MODEL->color = 0x80 - (effect->frame - 22) * 16;
+        SCRATCH_MODEL->color = effect->frame * 16;
+    } else if (effect->frame >= RING_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - RING_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 30) {
+    if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -185,22 +188,22 @@ void MagicDrawOuterRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = RING_MODEL;
+    model = SCRATCH_MODEL;
     picture = effect->frame;
     model->model = g_MagicOuterRing;
-    RING_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    RING_MODEL->color = 0x80;
-    RING_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->clut = 0;
     picture += 2;
-    RING_MODEL->uvOffset = (picture & 1) << 7;
-    RING_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
+    SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
+    SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
     if (effect->frame < 8) {
-        RING_MODEL->color = effect->frame * 16;
-    } else if (effect->frame >= 22) {
-        RING_MODEL->color = 0x80 - (effect->frame - 22) * 16;
+        SCRATCH_MODEL->color = effect->frame * 16;
+    } else if (effect->frame >= RING_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - RING_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 30) {
+    if (effect->frame >= RING_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -234,7 +237,7 @@ void MagicUpdateMoonlight(void) {
             g_MagicSparkles[effect->target][i].used = 0;
         }
     }
-    if (effect->frame >= 40) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -251,7 +254,7 @@ void MagicBeginAnimation(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 0) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMoonlight)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -260,7 +263,7 @@ void MagicBeginAnimation(void) {
                 child->target = i;
             }
         }
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0x182);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x182);
     }
     if (effect->frame < 8) {
         g_BattleStageFarColor.r = 0x48;
@@ -272,18 +275,18 @@ void MagicBeginAnimation(void) {
     } else {
         fade = 0x800 - ((effect->frame - 32) << 8);
     }
-    if (effect->frame == 35) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 40) {
+    if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargetMask), 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0);
     }
     SET_STAGE_FADE(fade);
     effect->frame++;

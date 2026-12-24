@@ -11,7 +11,6 @@
 
 extern s32 MODEL(CometCoreModel)[];
 extern s32 MODEL(CometTailModel)[];
-extern s32 g_BattleShadowModel[];
 extern s32 MODEL(CraterModel)[]; // g_MagicCraterRingModel of the code
 extern s32 MODEL(RockModel)[]; // g_MagicRockModel of the code
 

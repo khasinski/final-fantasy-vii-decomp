@@ -55,7 +55,9 @@ typedef struct {
     s32 color;
 } MagicBandWork;
 
-#define ALTEMA_MODEL ((ModelRenderDesc*)0x1F800000)
+#define FLASH_FRAMES 32 // the light fills the screen, then draws back to the horizon
+#define HORIZON_Y -30 // of the stars, the rings and the glow
+
 #define BAND_WORK ((MagicBandWork*)0x1F800000)
 
 extern MagicAltemaEffect g_BattleEffectSlots[];

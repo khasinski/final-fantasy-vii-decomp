@@ -2,16 +2,17 @@
 
 #include "confu.h"
 
+// Puts the doll above the caster, on its way to the target.
 void MagicStartDoll(void) {
     MagicHopEffect* effect;
     SVECTOR head;
     SVECTOR rotation;
     MATRIX matrix;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             count++;
             if (count == 1) {
@@ -19,18 +20,18 @@ void MagicStartDoll(void) {
             }
         }
     }
-    effect = (MagicHopEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = (MagicHopEffect*)CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = (MagicHopEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDoll)];
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &effect->pos);
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[10], &head);
+    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HEAD_BONE], &head);
     effect->pos.vy = head.vy - 0x460;
     effect->angle = g_BattleModels[g_MagicCaster].rootRot.vy;
     effect->radius = 0x460;
-    effect->rise = 42;
+    effect->rise = RISE_SPEED;
     effect->state = HOP_APPEAR;
-    effect->timer = 99;
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[10], &g_MagicTargetHead);
+    effect->timer = 99; // not hit yet
+    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HEAD_BONE], &g_MagicTargetHead);
     if (g_MagicTargetHead.vy >= 0) {
         g_MagicTargetHead.vy = -100;
     }
@@ -54,6 +55,7 @@ void MagicStartDoll(void) {
     ApplyMatrixLV(&matrix, &g_MagicSide, &g_MagicSide);
 }
 
+// Variant 0 only shows the stars, any other sends the doll.
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

@@ -2,30 +2,19 @@
 #define RETAIL_MAGIC_LGIRL_H
 
 #include "effect.h"
+#define TRAIL_CAPACITY 8
+#include "trail.h"
 
-#define TARGET_COUNT 10
-
-// One picture of a sprite, whose parts can each be drawn translucent.
+// A SpriteFrame from its quadCount on, read by bytes.
 typedef struct {
-    u8 partCount;
+    u8 quadCount;
     u8 pad1;
     struct {
         u8 pad0;
-        u8 translucent; // bit 0
+        u8 translucent; // bit 0; bit 8 of SpriteQuad.flags
         u8 pad2[18];
-    } parts[1];
+    } quads[1];
 } MagicPicture;
-
-// The last points of a trail, in a ring.
-typedef struct {
-    s32 write;
-    s32 read;
-    s32 count;
-    s32 length;
-    s32 last;
-    s32 previous;
-    SVECTOR* points[8];
-} MagicTrail;
 
 typedef struct {
     s16 startFrame;
@@ -42,7 +31,7 @@ typedef struct {
 
 extern MagicGirlEffect g_BattleEffectSlots[];
 extern MagicPicture g_MagicPicture;
-extern MagicTrail g_MagicTrails[];
+extern MagicTrail g_MagicTrails[]; // of a kiss: the copies behind it
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSourcePos;

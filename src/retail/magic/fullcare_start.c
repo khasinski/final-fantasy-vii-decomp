@@ -5,8 +5,6 @@ extern u8 g_MagicPages[2][0x10000];
 extern u16 g_MagicColors[COLORS];
 extern u_long g_MagicTexture[];
 
-void MagicClearSparks(void);
-void MagicUpdateSparks(void);
 void MagicAttachTarget(s32 target, s32 caster);
 
 // The effect flips the pages itself: its frame is the page in use.
@@ -40,5 +38,5 @@ void MagicStart(s32 targets, s32 caster) {
     MagicClearSparks();
     BattleEffectRegister(MagicUpdateSparks);
     MagicAnimationRegister(targets, caster, 0, MagicAttachTarget);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x1FE);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x1FE);
 }

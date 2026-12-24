@@ -22,7 +22,24 @@ typedef struct {
 #define ANIM_SPEED_STOPPED 3
 #define DOME_WORK ((MagicDomeWork*)0x1F800000)
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
+#define SMOKE_POS ((SVECTOR*)0x1F800000)
 #define DOME_FRAMES 20
+#define SPLINTER_FRAMES 10
+#define SPLINTER_FADE_FRAMES 5
+#define SPLINTERS_PER_FRAME 7
+#define SPLINTERS_FRAMES 6
+#define SMOKE_PER_FRAME 4
+#define SMOKE_FRAMES 15
+#define FLASH_FRAMES 10
+
+// Frames of the attack
+#define BANG_FRAME 40
+#define FIRE_FRAME 43
+#define HIT_FRAME 65
+
+// Primitive codes of a splinter, solid and half transparent
+#define FT4_CODE 0x2C
+#define FT4_SEMI_CODE 0x2E
 
 extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicFire;
@@ -114,12 +131,12 @@ void MagicDrawSplinter(void) {
     s32 frame;
 
     frame = effect->frame;
-    if (frame < 10) {
-        *(s32*)&g_MagicSplinter.color = 0x2C808080;
-    } else if ((frame -= 10) < 5) {
-        g_MagicSplinter.color.cd = 0x2E;
+    if (frame < SPLINTER_FRAMES) {
+        *(s32*)&g_MagicSplinter.color = FT4_CODE << 24 | 0x808080;
+    } else if ((frame -= SPLINTER_FRAMES) < SPLINTER_FADE_FRAMES) {
+        g_MagicSplinter.color.cd = FT4_SEMI_CODE;
         g_MagicSplinter.color.r = g_MagicSplinter.color.g = g_MagicSplinter.color.b =
-            -(frame << 7) / 5 - 0x80;
+            -(frame << 7) / SPLINTER_FADE_FRAMES - 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -164,7 +181,7 @@ void MagicThrowSplinters(void) {
     }
     angles = &SPLINTER_WORK->angles;
     matrix = &SPLINTER_WORK->matrix;
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < SPLINTERS_PER_FRAME; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplinter)];
         child->pos = effect->pos;
         angles->vx = 0;
@@ -182,7 +199,7 @@ void MagicThrowSplinters(void) {
         child->scale = rand() % 0x1000 + 0x1000;
         child->startFrame = rand() % 3;
     }
-    if (++effect->frame >= 6) {
+    if (++effect->frame >= SPLINTERS_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -190,10 +207,10 @@ void MagicThrowSplinters(void) {
 void MagicDrawSmoke(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
 
-    SPLINTER_WORK->angles.vx = effect->pos.vx + ((effect->velocity.vx * g_MagicDomeScale) >> 12);
-    SPLINTER_WORK->angles.vy = effect->pos.vy;
-    SPLINTER_WORK->angles.vz = effect->pos.vz + ((effect->velocity.vz * g_MagicDomeScale) >> 12);
-    BattleSetBillboardMatrix(&SPLINTER_WORK->angles, effect->scale, 0);
+    SMOKE_POS->vx = effect->pos.vx + ((effect->velocity.vx * g_MagicDomeScale) >> 12);
+    SMOKE_POS->vy = effect->pos.vy;
+    SMOKE_POS->vz = effect->pos.vz + ((effect->velocity.vz * g_MagicDomeScale) >> 12);
+    BattleSetBillboardMatrix(SMOKE_POS, effect->scale, 0);
     g_MagicSmoke.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -212,7 +229,7 @@ void MagicBlowSmoke(void) {
     if (g_BattlePaused) {
         return;
     }
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < SMOKE_PER_FRAME; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
         child->pos = effect->pos;
         angle = rand() & 0xFFF;
@@ -221,7 +238,7 @@ void MagicBlowSmoke(void) {
         child->velocity.vz = (u32)(rcos(angle) * 0x465) >> 8;
         child->scale = rand() % 0x800 + 0x1000;
     }
-    if (++effect->frame >= 15) {
+    if (++effect->frame >= SMOKE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -229,8 +246,8 @@ void MagicBlowSmoke(void) {
 void MagicDrawFlash(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
 
-    g_MagicFlash.color = (effect->frame << 12) / 10;
-    g_MagicFlashMatrix.m[0][0] = g_MagicFlashMatrix.m[1][1] = g_MagicFlashMatrix.m[2][2] = (effect->frame << 13) / 10;
+    g_MagicFlash.color = (effect->frame << 12) / FLASH_FRAMES;
+    g_MagicFlashMatrix.m[0][0] = g_MagicFlashMatrix.m[1][1] = g_MagicFlashMatrix.m[2][2] = (effect->frame << 13) / FLASH_FRAMES;
     g_MagicFlashMatrix.t[0] = effect->pos.vx;
     g_MagicFlashMatrix.t[1] = effect->pos.vy;
     g_MagicFlashMatrix.t[2] = effect->pos.vz;
@@ -240,7 +257,7 @@ void MagicDrawFlash(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= 10) {
+        if (++effect->frame >= FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -254,37 +271,37 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == BANG_FRAME) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
     }
-    if (effect->frame == 41) {
+    if (effect->frame == BANG_FRAME + 1) {
         BattleFixedPointRampReconfigure(3);
     }
-    if (effect->frame == 40) {
+    if (effect->frame == BANG_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 43) {
+    if (effect->frame == FIRE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
         child->pos = effect->pos;
         child->velocity.vx = 0;
         child->velocity.vy = 0;
         child->velocity.vz = 0;
     }
-    if (effect->frame == 43) {
+    if (effect->frame == FIRE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawScorch)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 43) {
+    if (effect->frame == FIRE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicThrowSplinters)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 43) {
+    if (effect->frame == FIRE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicBlowSmoke)];
         child->pos = effect->pos;
     }
-    if (effect->frame == 65) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < 10; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
@@ -292,7 +309,7 @@ void MagicUpdateAttack(void) {
             }
         }
     }
-    if (effect->frame == 65) {
+    if (effect->frame == HIT_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect nadare, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has nadare_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -61,4 +60,3 @@ SpriteRenderDesc g_MagicSnow = {(SpriteAnim*)&s_SnowAnim, {128, 128, 128, SPRITE
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicWaveScale = {0x2000, 0, 0x5000};
 ModelRenderDesc g_MagicWave = {g_NadareWaveModel, MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
-#endif

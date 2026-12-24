@@ -106,13 +106,13 @@ EffectModel* MAGIC_Roulette(s32 targetMask, s32 callbackArg) {
 
 static void SennkokuHitTimeline(void) {
     SennkokuData* effect;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (effect->AnimationFrame == START_EVENT_FRAME) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->Pos;
-        event->RotY = effect->RotY;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->Pos;
+        event->u.rotY = effect->RotY;
     } else if (effect->AnimationFrame == SOUND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->Pos), SFX_1A4);
     } else if (effect->AnimationFrame == END_EVENT_FRAME) {

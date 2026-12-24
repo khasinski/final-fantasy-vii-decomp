@@ -1,7 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "carel.h"
+#include "effect_prims.h"
 
 #define SPARK ((BattleSpriteDesc*)0x1F800000)
+
+#define SPARK_FRAMES 30 // of a target
 
 extern u8 g_MagicSparkColumns[9];
 extern s16 g_MagicSparkCluts[5];
@@ -14,7 +17,7 @@ void MagicDrawSpark(void) {
     SPARK->u = g_MagicSparkColumns[effect->frame];
     SPARK->v = effect->v;
     SPARK->h = SPARK->w = 31;
-    *(u32*)&SPARK->r = 0x2E808080;
+    *(u32*)&SPARK->r = FT4_GREY_TRANS;
     SPARK->tpage = effect->tpage;
     SPARK->clut = effect->clut;
     g_MagicPrimBuffer = BattleEffectSpriteAdd(SPARK, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -25,6 +28,7 @@ void MagicDrawSpark(void) {
     }
 }
 
+// Two sparks a frame on random parts of the target, all alike.
 void MagicUpdateSparks(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     MagicSparkEffect* spark;
@@ -45,12 +49,13 @@ void MagicUpdateSparks(void) {
         spark->size = (rand() & 0xFFF) + 0x1000;
         spark->tpage = effect->tpage;
     }
-    if (++effect->frame >= 30) {
+    if (++effect->frame >= SPARK_FRAMES) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }
 }
 
+// The same in five colours and three shapes.
 void MagicUpdateMixedSparks(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     MagicSparkEffect* spark;
@@ -71,12 +76,13 @@ void MagicUpdateMixedSparks(void) {
         spark->size = (rand() & 0xFFF) + 0x1000;
         spark->tpage = effect->tpage;
     }
-    if (++effect->frame >= 30) {
+    if (++effect->frame >= SPARK_FRAMES) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }
 }
 
+// The same in one colour and two shapes, for half the time.
 void MagicUpdateTwoSparks(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     MagicSparkEffect* spark;
@@ -97,7 +103,7 @@ void MagicUpdateTwoSparks(void) {
         spark->size = (rand() & 0xFFF) + 0x1000;
         spark->tpage = effect->tpage;
     }
-    if (effect->frame++ >= 15) {
+    if (effect->frame++ >= SPARK_FRAMES / 2) {
         BattleQueueTargetImpact(effect->target);
         effect->startFrame = EFFECT_DONE;
     }

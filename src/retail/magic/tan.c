@@ -12,6 +12,8 @@ typedef struct {
     s16 pad1A[3];
 } MagicShotEffect;
 
+#define FLIGHT_FRAMES 12
+
 extern MagicShotEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicShot;
 extern s16 g_MagicShotScales[];
@@ -19,6 +21,7 @@ extern u8 g_BattleHitActor;
 extern u_long g_MagicShotTexture[];
 extern u_long g_MagicImpactTexture[];
 
+// One picture of a shot on its way to the target
 void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
 
@@ -28,12 +31,13 @@ void MagicDrawShot(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 12) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// Six pictures, each of its own size, make the shot; explosions cover the target when it arrives.
 void MagicUpdateShots(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
@@ -54,7 +58,7 @@ void MagicUpdateShots(void) {
             child->index = i + effect->frame * 2;
         }
     }
-    if (effect->frame == 12) {
+    if (effect->frame == FLIGHT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= 11 && effect->frame < 20) {
@@ -69,15 +73,16 @@ void MagicUpdateShots(void) {
     }
 }
 
+// One shot for each target, from the gun of the caster
 void MagicSpawnShots(s32 target, s32 caster) {
     MagicShotEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShots)];
     SVECTOR to;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &to);
-    effect->velocity.vx = (to.vx - effect->pos.vx) / 12;
-    effect->velocity.vy = (to.vy - effect->pos.vy) / 12;
-    effect->velocity.vz = (to.vz - effect->pos.vz) / 12;
+    effect->velocity.vx = (to.vx - effect->pos.vx) / FLIGHT_FRAMES;
+    effect->velocity.vy = (to.vy - effect->pos.vy) / FLIGHT_FRAMES;
+    effect->velocity.vz = (to.vz - effect->pos.vz) / FLIGHT_FRAMES;
     effect->target = target;
 }
 
@@ -86,5 +91,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicShotTexture, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicImpactTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnShots);
-    BattlePlaySoundAtActor(0x66, caster, 0x40);
+    BattlePlaySoundAtActor(0x66, caster, AKAO_PAN_CENTER);
 }

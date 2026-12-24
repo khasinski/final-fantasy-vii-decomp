@@ -1,10 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
+// Moves up to its place at the side of the picture and stays there.
 void MagicDrawPlanetA(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetAPos, 0x2800, 0);
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
     s32 t;
 
     if (frame < 30) {
@@ -17,7 +18,7 @@ void MagicDrawPlanetA(void) {
             mat->t[0] -= 900;
             mat->t[1] -= 1200;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -26,14 +27,15 @@ void MagicDrawPlanetA(void) {
     SetTransMatrix(mat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetAModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }
 
+// The same for the second, larger and slower planet
 void MagicDrawPlanetB(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
     MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetBPos, 0x3000, 0);
-    s32 frame = slot->frame;
+    s32 frame = effect->frame;
     s32 t;
 
     if (frame < 60) {
@@ -46,7 +48,7 @@ void MagicDrawPlanetB(void) {
             mat->t[0] -= 2450;
             mat->t[1] -= 4500;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -55,14 +57,14 @@ void MagicDrawPlanetB(void) {
     SetTransMatrix(mat);
     g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetBModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
     }
 }
 
 // The lens flares that spread from the third planet and fade.
 void MagicDrawPlanetC(void) {
-    Vahamut0Effect* slot = CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
     s32 fade;
     s32 spread;
     s32 dirX;
@@ -80,7 +82,7 @@ void MagicDrawPlanetC(void) {
             spread = 0x1000;
             fade = (frame << 12) / 22;
         } else {
-            slot->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -103,6 +105,30 @@ void MagicDrawPlanetC(void) {
         g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLensFlareSprite, &g_cDb->otFront[1], 0, g_BattlePrim);
     }
     if (!g_BattlePaused) {
-        slot->frame++;
+        effect->frame++;
+    }
+}
+
+// Starts the planets one after another.
+void MagicSpawnPlanets(void) {
+    Vahamut0Effect* effect = CURRENT_EFFECT;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 0) {
+            BattleEffectRegister(MagicDrawPlanetA);
+            g_MagicPlanetStage++;
+        }
+        if (effect->frame == 6) {
+            BattleEffectRegister(MagicDrawPlanetB);
+            g_MagicPlanetStage++;
+        }
+        if (effect->frame == 23) {
+            BattleEffectRegister(MagicDrawPlanetC);
+            g_MagicPlanetStage++;
+        }
+        if (g_MagicPlanetStage >= 3) {
+            effect->startFrame = EFFECT_DONE;
+        }
+        effect->frame++;
     }
 }

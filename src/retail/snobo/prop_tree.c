@@ -2,41 +2,41 @@
 #include "props.h"
 #include "yaw.h"
 
-typedef struct {
-    /* 0x00 */ u8 pad00[0x20];
-    /* 0x20 */ VECTOR velocity;
-    /* 0x30 */ u8 pad30[0x10];
-    /* 0x40 */ MATRIX turn;
-} SnowSplitWork;
+// A part of the tree and a work area behind it, in the scratchpad.
+#define SNOW_SPLIT_TREE ((SnowProp*)((u8*)SNOW_SCRATCH + 0x98))
 
 void SnowPropTreeFly(SnowProp* prop);
 void SnowPropTreeFade(SnowProp* prop);
-void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work);
+void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowWork* work);
 
-// A hit tree breaks into two halves that fly to both sides.
-void SnowPropTree(SnowProp* prop) {
-    SnowProp* half;
-    s32 phase;
+// Moves the color of the tree halfway to white and back in 32 frames.
+static inline void SnowPulseTree(SnowProp* prop) {
+    s32 phase = prop->phase++ & 0x1F;
 
-    phase = prop->phase++ & 0x1F;
     if (phase > 0x10) {
         phase = 0x20 - phase;
     }
     prop->init.drawFlags = phase << 7;
+}
+
+// A hit tree breaks into three parts. One flies the way of the rider and the others to both sides of it.
+void SnowPropTree(SnowProp* prop) {
+    SnowProp* half;
+    SnowPulseTree(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(3, SNOW_SFX_TREE, 0);
-            prop->velY = -0x20000;
+            prop->velocity.vy = -0x20000;
             prop->init.update = SnowPropTreeFly;
-            prop->velX = prop->hitVx >> 1;
-            prop->velZ = prop->hitVz >> 1;
+            prop->velocity.vx = prop->hitVx >> 1;
+            prop->velocity.vz = prop->hitVz >> 1;
             prop->init.model++;
-            half = (SnowProp*)0x1F800098;
+            half = SNOW_SPLIT_TREE;
             *half = *prop;
             half->init.model++;
-            SnowSplitTree(half, 0, -0x300, (SnowSplitWork*)(half + 1));
-            SnowSplitTree(half, 0x800, 0x300, (SnowSplitWork*)(half + 1));
+            SnowSplitTree(half, 0, -0x300, (SnowWork*)(half + 1));
+            SnowSplitTree(half, 0x800, 0x300, (SnowWork*)(half + 1));
         } else {
             prop->init.update = SnowPropTreeFade;
         }
@@ -44,74 +44,56 @@ void SnowPropTree(SnowProp* prop) {
 }
 
 void SnowPropTreeFly(SnowProp* prop) {
-    s32 phase;
-
-    phase = prop->phase++ & 0x1F;
-    if (phase > 0x10) {
-        phase = 0x20 - phase;
-    }
-    prop->init.drawFlags = phase << 7;
-    prop->init.pos.y += prop->velY;
-    if (prop->init.pos.y > prop->init.ground) {
+    SnowPulseTree(prop);
+    prop->init.pos.vy += prop->velocity.vy;
+    if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
         prop->active = 0;
     } else {
         prop->init.rot.pad = 0;
-        prop->velY += 0x1000;
-        prop->init.pos.x += prop->velX;
-        prop->init.pos.z += prop->velZ;
+        prop->velocity.vy += SNOW_GRAVITY;
+        prop->init.pos.vx += prop->velocity.vx;
+        prop->init.pos.vz += prop->velocity.vz;
         prop->init.rot.vx += 0x20;
-        if (prop->velY > 0x8000) {
+        if (prop->velocity.vy > 0x8000) {
             prop->fade++;
         }
     }
 }
 
 void SnowPropTreeFade(SnowProp* prop) {
-    s32 phase;
-
-    if (prop->timer++ >= 0x3D) {
-        if (prop->fade++ >= 0x1F) {
+    if (prop->timer++ > SNOW_FADE_DELAY) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
-    phase = prop->phase++ & 0x1F;
-    if (phase > 0x10) {
-        phase = 0x20 - phase;
-    }
-    prop->init.drawFlags = phase << 7;
+    SnowPulseTree(prop);
 }
 
-void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowSplitWork* work) {
+void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowWork* work) {
     SnowProp* half = SnowAllocProp();
 
     if (half) {
         *half = *tree;
         half->init.rot.pad = 0;
         half->init.rot.vy = turn + half->init.rot.vy;
-        SnowYawMatrix(angle, &work->turn);
-        ApplyMatrixLV(&work->turn, (VECTOR*)&tree->velX, &work->velocity);
-        half->velX = work->velocity.vx;
-        half->velZ = work->velocity.vz;
+        SnowYawMatrix(angle, &work->matrix);
+        ApplyMatrixLV(&work->matrix, &tree->velocity, &work->vector);
+        half->velocity.vx = work->vector.vx;
+        half->velocity.vz = work->vector.vz;
     }
 }
 
 void SnowPropTreeSway(SnowProp* prop) {
-    s32 phase;
-
-    phase = prop->phase++ & 0x1F;
-    if (phase > 0x10) {
-        phase = 0x20 - phase;
-    }
-    prop->init.drawFlags = phase << 7;
+    SnowPulseTree(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(3, SNOW_SFX_TREE, 0);
-            prop->velY = -0x20000;
+            prop->velocity.vy = -0x20000;
             prop->init.update = SnowPropTreeFly;
-            prop->velX = prop->hitVx >> 1;
-            prop->velZ = prop->hitVz >> 1;
+            prop->velocity.vx = prop->hitVx >> 1;
+            prop->velocity.vz = prop->hitVz >> 1;
         } else {
             prop->init.update = SnowPropTreeFade;
         }

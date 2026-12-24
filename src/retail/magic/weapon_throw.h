@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// Weapons that are thrown at one target (wpba, wpbi, wpcu, wpea, wpke, wpsi).
+// Weapons that are thrown at one target (wpba, wpbi, wpcu, wpea, wpke, wpsi, wpyu).
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -13,11 +13,13 @@ typedef struct {
     s16 spin;
     s16 angleZ;
     s16 spinZ;
-    s16 trail; // which one it draws, only in wpsi
+    union {
+        s16 trail; // which one it draws, only in wpsi
+        s16 lifetime; // in frames, only in shuriken.c
+    } u;
     s16 pad1E;
 } MagicThrowEffect;
 
-#define THROW_MODEL ((ModelRenderDesc*)0x1F800000)
 #define THROW_FRAMES 30
 
 extern MagicThrowEffect g_BattleEffectSlots[];
@@ -34,8 +36,16 @@ extern VECTOR g_MagicThrowDirection;
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
-// Places the weapon, "ahead" of its position along its own axis, and starts its description.
-#define SET_THROW_MODEL(matrix, offset, ahead)                                                                         \
+// Puts the weapon at its place in the world and turns it towards its flight. "matrix" already has its own rotation.
+#define PLACE_THROW(matrix, effect, facing, axis)                                                                      \
+    matrix.t[0] = effect->pos.vx;                                                                                      \
+    matrix.t[1] = effect->pos.vy;                                                                                      \
+    matrix.t[2] = effect->pos.vz;                                                                                      \
+    MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &g_MagicThrowDirection, &axis), &facing, &axis);        \
+    MulMatrix2(&facing, &matrix)
+
+// Moves the weapon "ahead" of its position along its own axis and sets the matrices of the GTE.
+#define SET_THROW_VIEW(matrix, offset, ahead)                                                                          \
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                                \
     SetRotMatrix(&matrix);                                                                                             \
     offset.vx = 0;                                                                                                     \
@@ -45,22 +55,36 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
     matrix.t[0] += offset.vx;                                                                                          \
     matrix.t[1] += offset.vy;                                                                                          \
     matrix.t[2] += offset.vz;                                                                                          \
-    SetTransMatrix(&matrix);                                                                                           \
-    THROW_MODEL->model = g_MagicWeaponResource;                                                                        \
-    THROW_MODEL->flags = MODEL_DEPTH_CUE;                                                                              \
-    THROW_MODEL->uvOffset = 0;                                                                                         \
-    THROW_MODEL->color = 0;                                                                                            \
-    THROW_MODEL->tpage = 0;                                                                                            \
-    THROW_MODEL->clut = 0
+    SetTransMatrix(&matrix)
+
+// Starts the description of the weapon. "desc" is SCRATCH_MODEL or a variable with the same address (MagicDrawRain).
+#define INIT_THROW_MODEL(desc)                                                                                         \
+    (desc)->model = g_MagicWeaponResource;                                                                             \
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;                                                                            \
+    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
+    SCRATCH_MODEL->color = 0;                                                                                          \
+    SCRATCH_MODEL->tpage = 0;                                                                                          \
+    SCRATCH_MODEL->clut = 0
+
+#define SET_THROW_MODEL(matrix, offset, ahead)                                                                         \
+    SET_THROW_VIEW(matrix, offset, ahead);                                                                             \
+    INIT_THROW_MODEL(SCRATCH_MODEL)
+
+// Lets the weapon fade from the frame "start" on.
+#define FADE_THROW_MODEL(effect, start, rate)                                                                          \
+    if (effect->frame >= start) {                                                                                      \
+        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                     \
+        SCRATCH_MODEL->color = (effect->frame - start) * rate;                                                         \
+    }
+
+#define ADD_THROW_MODEL(desc)                                                                                          \
+    SetFarColor(0, 0, 0);                                                                                              \
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer)
 
 // Draws the weapon, which fades from the frame "start" on.
 #define DRAW_THROW_MODEL(effect, start, rate)                                                                          \
-    if (effect->frame >= start) {                                                                                      \
-        THROW_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                       \
-        THROW_MODEL->color = (effect->frame - start) * rate;                                                           \
-    }                                                                                                                  \
-    SetFarColor(0, 0, 0);                                                                                              \
-    g_MagicPrimBuffer = BattleModelAddPrims(THROW_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                            \
+    FADE_THROW_MODEL(effect, start, rate)                                                                              \
+    ADD_THROW_MODEL(SCRATCH_MODEL);                                                                                    \
     if (effect->frame >= THROW_FRAMES) {                                                                               \
         effect->startFrame = EFFECT_DONE;                                                                              \
     }
@@ -70,14 +94,20 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
     effect->pos.vy += effect->velocity.vy;                                                                             \
     effect->pos.vz += effect->velocity.vz
 
-// Starts the weapon at the caster; it needs "frames" to the target.
-#define LAUNCH_THROW(weapon, speed, draw, frames)                                                                      \
-    g_MagicThrowDirection.vx = g_MagicTargetPos.vx - g_MagicCasterPos.vx;                                              \
-    g_MagicThrowDirection.vy = g_MagicTargetPos.vy - g_MagicCasterPos.vy;                                              \
-    g_MagicThrowDirection.vz = g_MagicTargetPos.vz - g_MagicCasterPos.vz;                                              \
+#define SET_THROW_DIRECTION(goal)                                                                                      \
+    g_MagicThrowDirection.vx = goal.vx - g_MagicCasterPos.vx;                                                          \
+    g_MagicThrowDirection.vy = goal.vy - g_MagicCasterPos.vy;                                                          \
+    g_MagicThrowDirection.vz = goal.vz - g_MagicCasterPos.vz
+
+// Starts the weapon at the caster; it needs "frames" to the goal.
+#define LAUNCH_THROW_TO(goal, weapon, speed, draw, frames)                                                             \
+    SET_THROW_DIRECTION(goal);                                                                                         \
     speed = SquareRoot0(VectorNormal(&g_MagicThrowDirection, &g_MagicThrowDirection)) / frames;                        \
     weapon = &g_BattleEffectSlots[BattleEffectRegister(draw)];                                                         \
     weapon->pos = g_MagicCasterPos
+
+#define LAUNCH_THROW(weapon, speed, draw, frames)                                                                      \
+    LAUNCH_THROW_TO(g_MagicTargetPos, weapon, speed, draw, frames)
 
 #define SET_THROW_VELOCITY(weapon, speed)                                                                              \
     weapon->velocity.vx = (speed * g_MagicThrowDirection.vx) >> 12;                                                    \
@@ -88,7 +118,7 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 #define UPDATE_THROW_HIT(effect, hit, sound)                                                                           \
     if (effect->frame == hit) {                                                                                        \
         BattleQueueTargetImpact(g_MagicFirstTarget);                                                                   \
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTargetPos), sound);                                  \
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), sound);                       \
     }                                                                                                                  \
     if (effect->frame >= THROW_FRAMES) {                                                                               \
         effect->startFrame = EFFECT_DONE;                                                                              \

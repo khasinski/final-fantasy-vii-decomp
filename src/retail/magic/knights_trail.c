@@ -31,8 +31,6 @@ extern KnightTrailEffect g_BattleEffectSlots[];
 extern KnightTrailWork* g_MagicTrailWork;
 extern MATRIX g_MagicIdentity;
 
-static inline s32 MagicLerp(s32 from, s32 to, s32 t) { return from + (((to - from) * t) >> 12); }
-
 // The band that a sword leaves behind since the last frame, in steps on an arc around the hand.
 void MagicDrawSwordTrail(void) {
     KnightTrailEffect* effect = CURRENT_EFFECT;
@@ -88,18 +86,12 @@ void MagicDrawSwordTrail(void) {
         poly = g_BattlePrim;
         for (i = 1; i <= TRAIL_STEPS; i++) {
             t = (i << 12) / TRAIL_STEPS;
-            g_MagicTrailWork->edge[0].vx =
-                effect->ends[0].vx + (((g_MagicTrailWork->ends[0].vx - effect->ends[0].vx) * t) >> 12);
-            g_MagicTrailWork->edge[0].vy =
-                effect->ends[0].vy + (((g_MagicTrailWork->ends[0].vy - effect->ends[0].vy) * t) >> 12);
-            g_MagicTrailWork->edge[0].vz =
-                effect->ends[0].vz + (((g_MagicTrailWork->ends[0].vz - effect->ends[0].vz) * t) >> 12);
-            g_MagicTrailWork->edge[1].vx =
-                effect->ends[1].vx + (((g_MagicTrailWork->ends[1].vx - effect->ends[1].vx) * t) >> 12);
-            g_MagicTrailWork->edge[1].vy =
-                effect->ends[1].vy + (((g_MagicTrailWork->ends[1].vy - effect->ends[1].vy) * t) >> 12);
-            g_MagicTrailWork->edge[1].vz =
-                effect->ends[1].vz + (((g_MagicTrailWork->ends[1].vz - effect->ends[1].vz) * t) >> 12);
+            g_MagicTrailWork->edge[0].vx = LERP(effect->ends[0].vx, g_MagicTrailWork->ends[0].vx, t);
+            g_MagicTrailWork->edge[0].vy = LERP(effect->ends[0].vy, g_MagicTrailWork->ends[0].vy, t);
+            g_MagicTrailWork->edge[0].vz = LERP(effect->ends[0].vz, g_MagicTrailWork->ends[0].vz, t);
+            g_MagicTrailWork->edge[1].vx = LERP(effect->ends[1].vx, g_MagicTrailWork->ends[1].vx, t);
+            g_MagicTrailWork->edge[1].vy = LERP(effect->ends[1].vy, g_MagicTrailWork->ends[1].vy, t);
+            g_MagicTrailWork->edge[1].vz = LERP(effect->ends[1].vz, g_MagicTrailWork->ends[1].vz, t);
             g_MagicTrailWork->pivot.vx =
                 (g_MagicTrailWork->edge[0].vx * farPart + g_MagicTrailWork->edge[1].vx * nearPart) >> 12;
             g_MagicTrailWork->pivot.vy =
@@ -127,7 +119,7 @@ void MagicDrawSwordTrail(void) {
                 &g_MagicTrailWork->lastEdge[0], &g_MagicTrailWork->lastEdge[1], &g_MagicTrailWork->edge[0],
                 &g_MagicTrailWork->edge[1], (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3,
                 &g_MagicTrailWork->depth, &g_MagicTrailWork->flag);
-            if (!(g_MagicTrailWork->flag & CLIP_FLAGS)) {
+            if (!(g_MagicTrailWork->flag & GTE_CLIP_FLAGS)) {
                 poly->tag = 0x08000000;
                 DpqColor(&desc->color, 0x1000 - lastT, &g_MagicTrailWork->color);
                 *(u32*)&poly->r0 = *(u32*)&poly->r1 = (*(u32*)&g_MagicTrailWork->color & 0xFFFFFF) | 0x3A000000;

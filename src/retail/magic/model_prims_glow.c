@@ -3,6 +3,9 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
+#define GLOW_ADVANCE 96 // in depth, towards the camera
+#define GLOW_NEAREST 64
+
 // Draws only the gouraud faces, a little in front of where they are.
 static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
@@ -16,7 +19,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
     SVECTOR* v1;
     SVECTOR* v2;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     face.list += 4; // the empty lists of the flat faces
     count = *face.list;
@@ -42,9 +45,9 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                 gte_avsz3();
                 prim.g3->tag = 6 << 24;
                 gte_stotz(&otz);
-                otz -= 96;
-                if (otz < 64) {
-                    otz = 64;
+                otz -= GLOW_ADVANCE;
+                if (otz < GLOW_NEAREST) {
+                    otz = GLOW_NEAREST;
                 }
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.g3->x0, &prim.g3->x1, &prim.g3->x2);
@@ -94,9 +97,9 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                 gte_stsxy(&prim.g4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                otz -= 96;
-                if (otz < 64) {
-                    otz = 64;
+                otz -= GLOW_ADVANCE;
+                if (otz < GLOW_NEAREST) {
+                    otz = GLOW_NEAREST;
                 }
                 prim.g4->tag = 8 << 24;
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
@@ -109,7 +112,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                     gte_lddp(desc->color);
                     gte_dpcs();
                     gte_strgb(&prim.g4->r3);
-                    prim.g4->code = 0x38;
+                    prim.g4->code = MODEL_G4_CODE;
                 } else {
                     PRIM_WORD(prim.g4->r0) = face.g4->rgb0;
                     PRIM_WORD(prim.g4->r1) = face.g4->rgb1;

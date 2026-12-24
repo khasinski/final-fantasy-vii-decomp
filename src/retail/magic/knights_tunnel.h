@@ -50,17 +50,6 @@ typedef struct {
 } KnightTunnelEffect;
 
 typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} KnightSpinWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightScaleWork;
-
-typedef struct {
     s16 x;
     s16 y;
     u8 u;

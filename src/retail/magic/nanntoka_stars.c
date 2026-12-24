@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-#define SCENE_WORK ((MagicSceneWork*)0x1F800000)
-
 // Draws every star as a line back towards the point it came from.
 void MagicAddStars(MagicSceneWork* work, s32 frame) {
     LINE_G2* line;
@@ -35,7 +33,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
             }
             continue;
         }
-        work->vertices[0] = *(SVECTOR*)&g_MagicStars[i];
+        work->vertices[0] = *(SVECTOR*)&g_MagicStars[i]; // x, y, z and the frame at once
         work->distance.vx = work->vertices[3].vx - work->vertices[0].vx;
         work->distance.vy = work->vertices[3].vy - work->vertices[0].vy;
         work->distance.vz = work->vertices[3].vz - work->vertices[0].vz;
@@ -48,7 +46,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         work->vertices[1].vz = work->vertices[0].vz + ((length * work->distance.vz) >> 12);
         gte_stsxy(&line->x0);
         gte_stflg(&work->flag);
-        if ((u16)(line->x0 + 40) > 400 || (u16)(line->y0 + 40) > 240 || (work->flag & 0x60000)) {
+        if ((u16)(line->x0 + 40) > 400 || (u16)(line->y0 + 40) > 240 || (work->flag & GTE_CLIP_FLAGS)) {
             g_MagicStars[i].frame = 0;
             continue;
         }
@@ -68,7 +66,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         g_MagicStars[i].length = length;
         gte_stsxy(&line->x1);
         setlen(line, 4);
-        setcode(line, 0x52);
+        setcode(line, 0x52); // LINE_G2, semi-transparent
         addPrim(&g_cDb->ot[4092], line);
         g_BattleSennkokuCandidateMask++;
         line++;
@@ -142,4 +140,13 @@ void MagicUpdateStars(void) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
+}
+
+// All entries are free.
+void MagicClearStars(void) {
+    s32 i;
+
+    for (i = 0; i < STAR_ROOM; i++) {
+        g_MagicStars[i].frame = 0;
+    }
 }

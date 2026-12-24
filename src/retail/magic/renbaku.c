@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define PUFF_COUNT 311
 #define PUFFS_PER_FRAME 4
 #define FLIGHT_SPEED 249
@@ -76,8 +75,9 @@ void MagicUpdateBlasts(void) {
     MagicBlastEffect* puffs;
     s32 index;
     s32 scale;
+    s32 sine;
     s32 i;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
 
     if (g_BattlePaused) {
         return;
@@ -100,11 +100,11 @@ void MagicUpdateBlasts(void) {
         }
         g_MagicNextPuff = index;
         if ((effect->frame & 3) == 0) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x7C);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x7C);
         }
     }
     if (effect->frame == 37) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -116,7 +116,9 @@ void MagicUpdateBlasts(void) {
     g_MagicPathPos.vx += g_MagicPathStep.vx;
     g_MagicPathPos.vy = 0;
     g_MagicPathPos.vz += g_MagicPathStep.vz;
-    scale = ((index = effect->firstPuff << 3) * rsin(effect->angle)) >> 12;
+    sine = rsin(effect->angle);
+    index = effect->firstPuff << 3; // how far it sways
+    scale = (index * sine) >> 12;
     effect->angle += effect->spin;
     effect->pos.vx = ((scale * g_MagicSideways.vx) >> 12) + g_MagicPathPos.vx;
     effect->pos.vz = ((scale * g_MagicSideways.vz) >> 12) + g_MagicPathPos.vz;
@@ -128,7 +130,7 @@ void MagicUpdateBlasts(void) {
 void MagicBeginAnimation(void) {
     MagicBlastEffect* effect;
     SVECTOR start;
-    SVECTOR unused[5];
+    SVECTOR unused[5]; // the original reserves this space
     s32 distance = 0xEA0;
     s32 speed;
 

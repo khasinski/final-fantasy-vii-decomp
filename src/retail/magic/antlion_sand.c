@@ -1,31 +1,26 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR speed;
-    s16 pad14[6];
-} AntlionSandEffect;
+#define GRAIN_FRAMES 10
+#define GRAIN_FADE_FRAMES 5
+#define GRAIN_RATE 0x300 // 0x100 for each grain in a frame
 
-extern AntlionSandEffect g_BattleEffectSlots[];
+extern AntlionEffect g_BattleEffectSlots[];
 
-// A grain of sand that jumps up and is carried around the middle of the pit.
+// A grain of sand that jumps up and is carried around the middle of the pit. Its rot is its speed.
 void MagicDrawSandParticle(void) {
-    AntlionSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
     POLY_F4* poly = (POLY_F4*)g_BattlePrim;
     s32 frame = effect->frame;
     u16 x;
     u16 y;
 
-    if (frame < 10) {
+    if (frame < GRAIN_FRAMES) {
         *(s32*)&poly->r0 = *(s32*)&g_MagicSandColor;
     } else {
-        frame -= 10;
-        if (frame < 5) {
-            DpqColor(&g_MagicSandColor, (frame << 12) / 5, (CVECTOR*)&poly->r0);
+        frame -= GRAIN_FRAMES;
+        if (frame < GRAIN_FADE_FRAMES) {
+            DpqColor(&g_MagicSandColor, (frame << 12) / GRAIN_FADE_FRAMES, (CVECTOR*)&poly->r0);
             poly->code = 0x2A;
         } else {
             effect->startFrame = EFFECT_DONE;
@@ -35,7 +30,7 @@ void MagicDrawSandParticle(void) {
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
     g_MagicSandWork->otz = RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicSandWork->p, &g_MagicSandWork->flag);
-    if (!(g_MagicSandWork->flag & 0x60000)) {
+    if (!(g_MagicSandWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = 0x05000000;
         x = poly->x0;
         y = poly->y0;
@@ -53,17 +48,17 @@ void MagicDrawSandParticle(void) {
         g_MagicSandWork->rot.vz = 0;
         RotMatrix(&g_MagicSandWork->rot, &g_MagicSandWork->mat);
         g_MagicSandWork->rot.vx = effect->pos.vx;
-        g_MagicSandWork->rot.vy = effect->pos.vy + effect->speed.vy;
+        g_MagicSandWork->rot.vy = effect->pos.vy + effect->rot.vy;
         g_MagicSandWork->rot.vz = effect->pos.vz;
         ApplyMatrixSV(&g_MagicSandWork->mat, &g_MagicSandWork->rot, &effect->pos);
-        effect->speed.vy = (effect->speed.vy * 7) >> 3;
+        effect->rot.vy = (effect->rot.vy * 7) >> 3;
     }
 }
 
 // Throws up to three grains in a frame, wherever the pit is already open.
 void MagicSpawnSandParticles(void) {
-    AntlionSandEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    AntlionSandEffect* sand;
+    AntlionEffect* effect = CURRENT_EFFECT;
+    AntlionEffect* sand;
     s32 frame;
     s32 time;
     s32 rate;
@@ -74,18 +69,18 @@ void MagicSpawnSandParticles(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < 30) {
-        time = (frame << 12) / 30;
-        rate = (time * 0x300) >> 12;
+    if (frame < PIT_OPEN_FRAMES) {
+        time = (frame << 12) / PIT_OPEN_FRAMES;
+        rate = (time * GRAIN_RATE) >> 12;
     } else {
-        frame -= 30;
-        if (frame < 60) {
-            rate = 0x300;
+        frame -= PIT_OPEN_FRAMES;
+        if (frame < PIT_STAY_FRAMES) {
+            rate = GRAIN_RATE;
         } else {
-            frame -= 60;
-            if (frame < 30) {
-                time = (frame << 12) / 30;
-                rate = ((0x1000 - time) * 0x300) >> 12;
+            frame -= PIT_STAY_FRAMES;
+            if (frame < PIT_CLOSE_FRAMES) {
+                time = (frame << 12) / PIT_CLOSE_FRAMES;
+                rate = ((0x1000 - time) * GRAIN_RATE) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -101,7 +96,7 @@ void MagicSpawnSandParticles(void) {
         sand->pos.vx = (rsin(angle) * distance) >> 12;
         sand->pos.vz = (rcos(angle) * distance) >> 12;
         sand->pos.vy = MagicGetPitHeight(&sand->pos);
-        sand->speed.vy = -(rand() % 100 + 200);
+        sand->rot.vy = -(rand() % 100 + 200);
     }
     effect->frame++;
 }

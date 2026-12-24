@@ -9,8 +9,8 @@ typedef struct MagicGlowWork MagicGlowWork; // of catastro_smoke.c
 typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
 
 extern s32 g_CatastroFlareModel[];
-extern SpriteAnim g_CatastroFlashAnim;
-extern SpriteAnim g_CatastroSplashAnim;
+extern SpriteAnim g_MagicFlashFrames;
+extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_CatastroGlowModel[];
 extern s32 g_CatastroBeamModel[];
 extern SpriteAnim g_CatastroSplashAnim2;
@@ -37,14 +37,14 @@ MATRIX g_MagicWavePlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0,
 MagicWaveWork* g_MagicWaveWork = (MagicWaveWork*)getScratchAddr(0);
 s32 g_MagicWaveBuffer = 0;
 SVECTOR g_MagicWavePos = {0, 0, 0};
-SpriteRenderDesc g_MagicFlash = {&g_CatastroFlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSmoke = {&g_CatastroSplashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSmoke = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGlow = {
     g_CatastroGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicGlowPlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -150}};
 MagicGlowWork* g_MagicGlowWork = (MagicGlowWork*)getScratchAddr(0);
-CatastroLineWork* g_MagicCatastroLineWork = (CatastroLineWork*)getScratchAddr(0);
+CatastroLineWork* g_MagicLineWork = (CatastroLineWork*)getScratchAddr(0);
 s32 g_MagicBeamStarted = 0;
 s32 g_MagicLastTarget = -1;
 s32 g_MagicNextTarget = 0;

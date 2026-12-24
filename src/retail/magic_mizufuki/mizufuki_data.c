@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect mizufuki, after its pictures and models.
-#if defined(RETAIL_JP) == defined(JP_PLACE) // the first release has mizufuki_data_jp.c
 #include "../magic/effect_data.h"
 
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
@@ -37,21 +36,12 @@ static struct {
         SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
     }},
     {
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 63, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 64, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 64, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 64, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 64, PAGE(1, 832, 0), getClut(128, 481), 64, 63, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 128, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 128, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 128, PAGE(1, 832, 0), getClut(128, 481), 64, 63, 64, 64),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 192, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 192, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 192, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 192, PAGE(1, 832, 0), getClut(128, 481), 64, 63, 64, 63),
+        SPRITE_CELL(64, SPRITE_TRANS, 1, 0, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), getClut(128, 481)),
     },
 };
 
@@ -65,14 +55,7 @@ static SPRITE_ANIM(12) s_SplashAnim0 = {
 
 static SPRITE_ANIM(8) s_SplashAnim1 = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 64, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 96, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 128, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 160, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 192, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 32, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -16, -16, 224, 160, PAGE(1, 768, 256), getClut(112, 499), 32, 31, 32, 31),
+        SPRITE_LOW_ROW_32(SPRITE_TRANS, 160, PAGE(1, 768, 256), getClut(112, 499)),
     },
 };
 
@@ -115,4 +98,3 @@ ModelRenderDesc g_MagicFountain = {
 };
 s16 g_MagicFountainLevel = 0;
 SpriteRenderDesc g_MagicJet = {(SpriteAnim*)&s_JetAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-#endif

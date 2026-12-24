@@ -1,8 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut.h"
+#include "effect_prims.h"
 
 #define SHAPE_POINTS 289
 #define SKY_HEIGHT -20000
+#define SHAPE_FRAMES 40 // the shape stops after 30 of them
 
 typedef struct {
     SVECTOR pad0;
@@ -25,6 +27,7 @@ extern MagicWaveWork* g_MagicWaveWork;
 extern SpriteAnim* g_MagicBlastFrames[];
 extern SpriteRenderDesc g_MagicBlast;
 
+// A spark in the sky lights up and fades.
 void MagicDrawSpark(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -39,7 +42,7 @@ void MagicDrawSpark(void) {
         return;
     }
     g_MagicSpark->frames = effect->startFrame == 0 ? g_MagicFirstSparkFrames : g_MagicSparkFrames;
-    g_MagicSpark->color.cd = 0x2E;
+    g_MagicSpark->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicSpark->frameIndex = 0;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
     g_BattlePrim = BattleSpriteAnimAdd(g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
@@ -48,6 +51,7 @@ void MagicDrawSpark(void) {
     }
 }
 
+// Two sparks a frame around the place where the sky opens
 void MagicSpawnSparks(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos;
@@ -79,15 +83,16 @@ void MagicSpawnSparks(void) {
     }
 }
 
+// Works out how far each point of the sky moves in one frame.
 void MagicPrepareShape(void) {
     SVECTOR* shape;
     s32 i;
 
     for (i = 0; i < SHAPE_POINTS; i++) {
         shape = &g_MagicShape[i];
-        g_MagicShapeStep[i].vx = (g_MagicShapeTarget[i].vx - shape->vx) / 40;
-        g_MagicShapeStep[i].vy = (g_MagicShapeTarget[i].vy - shape->vy) / 40;
-        g_MagicShapeStep[i].vz = (g_MagicShapeTarget[i].vz - shape->vz) / 40;
+        g_MagicShapeStep[i].vx = (g_MagicShapeTarget[i].vx - shape->vx) / SHAPE_FRAMES;
+        g_MagicShapeStep[i].vy = (g_MagicShapeTarget[i].vy - shape->vy) / SHAPE_FRAMES;
+        g_MagicShapeStep[i].vz = (g_MagicShapeTarget[i].vz - shape->vz) / SHAPE_FRAMES;
     }
 }
 
@@ -130,7 +135,7 @@ void MagicDrawSky(void) {
     CompMatrix(&g_BattleWorldView, view, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    g_MagicSky.flags = 0xA0;
+    g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
     g_BattlePrim = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_BattlePrim);
     model->t[1] = SKY_HEIGHT;
     angle = -(effect->frame * 16);
@@ -141,7 +146,7 @@ void MagicDrawSky(void) {
     CompMatrix(&g_MagicView, model, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    g_MagicSky.flags = 0xA8;
+    g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_BattlePrim = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         frame = effect->frame;

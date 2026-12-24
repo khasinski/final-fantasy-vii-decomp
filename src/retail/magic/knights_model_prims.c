@@ -3,6 +3,10 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
+#define VIEW_WIDTH 320
+#define VIEW_HEIGHT 166
+#define TUNNEL_TPAGE 0x2C
+
 #define FLIP_V(poly, field) (poly)->field = ~((poly)->field + 2)
 
 // Corners of the current face, in the scratchpad.
@@ -30,7 +34,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
     SVECTOR* v2;
     u_long* ot;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     face.list++; // no triangles
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
@@ -109,6 +113,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
     return prim.next;
 }
 
+// The original passes `unused` and `shift`, but the function does not use them.
 void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* unused, s32 shift, ModelPrimPtr prim, s32 offset, s32 flip) {
     return AddScrolledModel(desc, prim, offset, flip);
 }
@@ -141,7 +146,7 @@ static inline void* AddShards(
     SVECTOR* v1;
     SVECTOR* v2;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list;
     face.list += 2;
@@ -213,7 +218,7 @@ static inline void ShiftCorner(SVECTOR* out, SVECTOR* in, s16 offset) {
 
 // Adds the textured quads of a model that is moved along z. Quads next to the picture are left out.
 static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
-    SVECTOR unused[4];
+    SVECTOR unused[4]; // the original reserves this space
     s32 flag;
     s32 opz;
     s32 otz;
@@ -227,7 +232,7 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
     SVECTOR* v2;
     s16 offset;
 
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     face.list += 2; // no triangles
     count = *face.list;
@@ -261,8 +266,8 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
                 gte_ldv0(&g_MagicShiftWork->corners[3]);
                 gte_rtps();
                 gte_stsxy(&g_MagicShiftWork->screen[3]);
-                if (ALL_CORNERS(vx, < 0) || ALL_CORNERS(vx, > 320) || ALL_CORNERS(vy, < 0) ||
-                    ALL_CORNERS(vy, > 166)) {
+                if (ALL_CORNERS(vx, < 0) || ALL_CORNERS(vx, > VIEW_WIDTH) || ALL_CORNERS(vy, < 0) ||
+                    ALL_CORNERS(vy, > VIEW_HEIGHT)) {
                     face.ft4++;
                     continue;
                 }
@@ -288,7 +293,7 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
                     FLIP_V(prim.ft4, v2);
                     FLIP_V(prim.ft4, v3);
                 }
-                prim.ft4->tpage = 0x2C;
+                prim.ft4->tpage = TUNNEL_TPAGE;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
                     grey = MODEL_GREY(MODEL_FT4_CODE, grey);

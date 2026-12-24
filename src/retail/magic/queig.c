@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 extern s32* g_MagicRingModels[4];
 extern s16 g_MagicRingFramesAll[12];
@@ -20,7 +22,7 @@ void MagicSelectPage(void);
 void MagicDrawFlash(void) {
     SVECTOR rotation;
     MATRIX matrix;
-    VECTOR unused;
+    VECTOR unused; // the original reserves this space
     SVECTOR corners[4];
     s32 p;
     s32 flag;
@@ -54,9 +56,9 @@ void MagicDrawFlash(void) {
     otz = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (s32*)&poly->x0, (s32*)&poly->x1,
                       (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
     setPolyFT4(poly);
-    PRIM_WORD(poly->r0) = 0x2E808080;
-    poly->tpage = 0x2D;
-    poly->clut = 0x7A88;
+    PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
+    poly->tpage = TPAGE(0, 1, 832, 0);
+    poly->clut = getClut(128, 490);
     PRIM_HALF(poly->u0) = 0x8000;
     PRIM_HALF(poly->u1) = 0x8080;
     PRIM_HALF(poly->u2) = 0xFF00;
@@ -69,7 +71,7 @@ void MagicDrawFlash(void) {
 // A ring on the ground; it opens, turns and closes again.
 void MagicDrawRing(void) {
     SVECTOR rotation;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;
@@ -96,13 +98,13 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    EFFECT_DESC->model = g_MagicRingModels[effect->growth];
-    EFFECT_DESC->flags = MODEL_SEMI_TRANS;
-    EFFECT_DESC->uvOffset = 0;
-    EFFECT_DESC->color = 0x80;
-    EFFECT_DESC->tpage = 0x20;
-    EFFECT_DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(EFFECT_DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicRingModels[effect->growth];
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -233,7 +235,7 @@ void MagicStartBreak(void) {
     s32 target;
     s32 i;
 
-    for (count = i = 0; i < ACTOR_COUNT; i++) {
+    for (count = i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             count++;
             if (count == 1) {
@@ -257,7 +259,7 @@ void MagicStartBreak(void) {
         }
         ROCK_WORK->opz = 11;
         ROCK_WORK->speed = 8;
-        BattleAkaoCommand(0x20, BattleEntityGetStereoPan(g_MagicTargets), 0x58);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x58);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBreakAll)];
         effect->step = effect->flash = 0;
@@ -265,7 +267,7 @@ void MagicStartBreak(void) {
         effect->radius = 0x800;
         ROCK_WORK->opz = 11;
         ROCK_WORK->speed = 16;
-        BattleAkaoCommand(0x21, BattleEntityGetStereoPan(g_MagicTargets), 0x58, 0x59);
+        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattleEntityGetStereoPan(g_MagicTargets), 0x58, 0x59);
     }
     MagicBreakRock(work);
     MagicSetRockShape(g_MagicRockStart);

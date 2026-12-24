@@ -12,10 +12,24 @@ extern SVECTOR g_MagicInnerTo[VERTEX_COUNT];
 extern SVECTOR g_MagicOuterFrom[VERTEX_COUNT];
 extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
 
+// Moves the vertices of a model from one shape towards another.
+#define MORPH_MODEL(model, fromShape, toShape)                                                                         \
+    from = fromShape;                                                                                                  \
+    to = toShape;                                                                                                      \
+    vertices = (SVECTOR*)(model + 1);                                                                                  \
+    for (i = 0; i < VERTEX_COUNT; i++) {                                                                               \
+        a = &from[i];                                                                                                  \
+        b = &to[i];                                                                                                    \
+        vertex = &vertices[i];                                                                                         \
+        vertex->vx = a->vx + (b->vx - a->vx) * frame / SHELL_FRAMES;                                                   \
+        vertex->vy = a->vy + (b->vy - a->vy) * frame / SHELL_FRAMES;                                                   \
+        vertex->vz = a->vz + (b->vz - a->vz) * frame / SHELL_FRAMES;                                                   \
+    }
+
 // The shell swells out of shape and breaks.
 void MagicDrawShell(void) {
     MATRIX world;
-    MATRIX unused;
+    MATRIX spin; // unused: left over, MagicDrawShards in hyper_petal.c turns the shards by it
     MATRIX view;
     MagicBottleEffect* effect = CURRENT_EFFECT;
     MagicBottleEffect* shards;
@@ -46,35 +60,15 @@ void MagicDrawShell(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        from = g_MagicInnerFrom;
-        to = g_MagicInnerTo;
-        vertices = (SVECTOR*)(g_MagicShellInner + 1);
-        for (i = 0; i < VERTEX_COUNT; i++) {
-            a = &from[i];
-            b = &to[i];
-            vertex = &vertices[i];
-            vertex->vx = a->vx + (b->vx - a->vx) * frame / SHELL_FRAMES;
-            vertex->vy = a->vy + (b->vy - a->vy) * frame / SHELL_FRAMES;
-            vertex->vz = a->vz + (b->vz - a->vz) * frame / SHELL_FRAMES;
-        }
-        from = g_MagicOuterFrom;
-        to = g_MagicOuterTo;
-        vertices = (SVECTOR*)(g_MagicShellOuter + 1);
-        for (i = 0; i < VERTEX_COUNT; i++) {
-            a = &from[i];
-            b = &to[i];
-            vertex = &vertices[i];
-            vertex->vx = a->vx + (b->vx - a->vx) * frame / SHELL_FRAMES;
-            vertex->vy = a->vy + (b->vy - a->vy) * frame / SHELL_FRAMES;
-            vertex->vz = a->vz + (b->vz - a->vz) * frame / SHELL_FRAMES;
-        }
+        MORPH_MODEL(g_MagicShellInner, g_MagicInnerFrom, g_MagicInnerTo);
+        MORPH_MODEL(g_MagicShellOuter, g_MagicOuterFrom, g_MagicOuterTo);
         effect->frame++;
         if (effect->frame == SHELL_FRAMES) {
             shards = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShards)];
             shards->pos.vx = effect->pos.vx;
             shards->pos.vy = effect->pos.vy;
             shards->pos.vz = effect->pos.vz;
-            BattlePlaySoundAtActor(0x98, effect->target, 0);
+            BattlePlaySoundAtActor(0x98, effect->caster, 0);
             effect->startFrame = EFFECT_DONE;
         }
     }

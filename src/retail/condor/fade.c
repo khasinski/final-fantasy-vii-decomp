@@ -1,9 +1,129 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "colors.h"
 
-// The light of the map and the colors of the units.
+// The picture of the map, its light and the colors of the units.
 
-// The current buffer is done. When both are, the next phase becomes the current one.
+#define CONDOR_MAP_DEPTH (CONDOR_OT_SIZE - 1) // behind everything
+
+// The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
+// has 256 lines, of which the last ones are used for other things.
+s32 CondorDrawMap(u_long* ot) {
+    SPRT_16* tile;
+    s32 mode;
+    s32 bottom;
+    s32 rest;
+    s32 top;
+    s32 fineX;
+    s32 fineY;
+    u32 camX;
+    u32 camY;
+    s32 row;
+    s32 u;
+    s32 v;
+    s32 right;
+    s32 x;
+    s32 y;
+
+    tile = g_CondorDrawBuf->tiles;
+    camY = g_CondorDrawnCamY;
+    camX = g_CondorDrawnCamX;
+    mode = (camY >> 8) * 2;
+    bottom = 0x100 - (camY & 0xF0);
+    fineX = camX & 0xF;
+    top = camY & ~0xF;
+    // The first value of rest is not used: the second page computes it again. Certain: the original keeps ~0xF in a
+    // register and reads the camera again below, which a condition with a lost result explains. A guess: that it was
+    // the height of the second page, with the first one rounded up to tiles; other conditions give the same bytes.
+    if (((bottom + 0xF) & ~0xF) < 0xE0) {
+        rest = 0xE0 - bottom;
+    } else {
+        rest = 0;
+    }
+    fineY = g_CondorDrawnCamY & 0xF;
+    if (bottom >= 0xE0) {
+        bottom = 0xE0;
+    }
+    bottom += top;
+    for (row = top, y = -fineY; row < bottom; row += 16, y += 16) {
+        v = row;
+        if (row == 0x1F0) {
+            v = 0x1EF;
+        }
+        x = -fineX;
+        for (u = g_CondorDrawnCamX & 0xFF0; u < 0x100; u += 16) {
+            tile->x0 = x;
+            tile->u0 = u;
+            tile->v0 = v;
+            tile->y0 = y;
+            x += 16;
+            addPrim(&ot[CONDOR_MAP_DEPTH], tile);
+            tile++;
+        }
+    }
+    AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
+    for (row = top, y = -fineY; row < bottom; row += 16, y += 16) {
+        v = row;
+        if (row == 0x1F0) {
+            v = 0x1EF;
+        }
+        right = g_CondorDrawnCamX + 0x40;
+        x = 0x100 - g_CondorDrawnCamX;
+        for (u = 0; u < right; u += 16) {
+            tile->x0 = x;
+            tile->u0 = u;
+            tile->v0 = v;
+            tile->y0 = y;
+            x += 16;
+            addPrim(&ot[CONDOR_MAP_DEPTH], tile);
+            tile++;
+        }
+    }
+    AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
+    rest = (top & 0xF0) - 0x20;
+    if (rest > 0) {
+        if (rest >= 0xE0) {
+            rest = 0xE0;
+        }
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
+            v = row;
+            if (row == 0x1F0) {
+                v = 0x1EF;
+            }
+            x = -fineX;
+            for (u = g_CondorDrawnCamX & 0xFF0; u < 0x100; u += 16) {
+                tile->x0 = x;
+                tile->u0 = u;
+                tile->v0 = v;
+                tile->y0 = y;
+                x += 16;
+                addPrim(&ot[CONDOR_MAP_DEPTH], tile);
+                tile++;
+            }
+        }
+        AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode++]);
+        for (row = 0, y = 0x100 - (g_CondorDrawnCamY & 0xFF); row < rest; row += 16, y += 16) {
+            v = row;
+            if (row == 0x1F0) {
+                v = 0x1EF;
+            }
+            right = g_CondorDrawnCamX + 0x40;
+            x = 0x100 - g_CondorDrawnCamX;
+            for (u = 0; u < right; u += 16) {
+                tile->x0 = x;
+                tile->u0 = u;
+                tile->v0 = v;
+                tile->y0 = y;
+                x += 16;
+                addPrim(&ot[CONDOR_MAP_DEPTH], tile);
+                tile++;
+            }
+        }
+        AddPrim(&ot[CONDOR_MAP_DEPTH], &g_CondorDrawBuf->drModes[mode]);
+    }
+    return 1;
+}
+
+// The current buffer is done. When both are, the next light becomes the current one.
 static inline void CondorEndFade(void) {
     if (g_CondorBufIdx == 0) {
         g_CondorBufDirty0 = 0;
@@ -11,8 +131,8 @@ static inline void CondorEndFade(void) {
         g_CondorBufDirty1 = 0;
     }
     if ((g_CondorBufDirty0 | g_CondorBufDirty1) == 0) {
-        g_CondorPhase = g_CondorNextPhase;
-        g_CondorNextPhase = 0;
+        g_CondorLight = g_CondorNextLight;
+        g_CondorNextLight = 0;
     }
 }
 
@@ -26,30 +146,30 @@ void CondorStepDarkFade(void) {
     s32 i;
 
     tile = g_CondorBuffers[g_CondorBufIdx].tiles;
-    if (g_CondorPhase == CONDOR_LIGHT_FULL) {
-        if (tile->r0 >= 81) {
+    if (g_CondorLight == CONDOR_LIGHT_FULL) {
+        if (tile->r0 > CONDOR_MENU_LIGHT) {
             for (i = 0; i < CONDOR_TILES; i++) {
-                tile->r0 -= 16;
-                tile->g0 -= 16;
-                tile->b0 -= 16;
+                tile->r0 -= CONDOR_LIGHT_STEP;
+                tile->g0 -= CONDOR_LIGHT_STEP;
+                tile->b0 -= CONDOR_LIGHT_STEP;
                 tile++;
             }
         } else {
             CondorEndFade();
         }
     }
-    if (g_CondorPhase == CONDOR_LIGHT_PAUSE) {
-        if (tile->r0 < 80) {
+    if (g_CondorLight == CONDOR_LIGHT_PAUSE) {
+        if (tile->r0 < CONDOR_MENU_LIGHT) {
             for (i = 0; i < CONDOR_TILES; i++, tile++) {
-                tile->r0 += 16;
-                tile->g0 += 16;
-                tile->b0 += 16;
+                tile->r0 += CONDOR_LIGHT_STEP;
+                tile->g0 += CONDOR_LIGHT_STEP;
+                tile->b0 += CONDOR_LIGHT_STEP;
             }
         } else {
             CondorEndFade();
         }
     }
-    if (g_CondorPhase == CONDOR_LIGHT_MENU) {
+    if (g_CondorLight == CONDOR_LIGHT_MENU) {
         CondorEndFade();
     }
 }
@@ -64,7 +184,6 @@ void CondorUpdateColorQueue(void) {
     CondorUnitTri* tri;
     CondorShapeTri* shape;
     POLY_G3* poly;
-    u8 shade;
     s32 old;
     SPRT_16* tile;
 
@@ -73,27 +192,17 @@ void CondorUpdateColorQueue(void) {
             tri = g_CondorColorQueue[i].tris;
             count = g_CondorColorQueue[i].count;
             shape = g_CondorColorQueue[i].shape;
-            isBlue = count & 0x8000;
-            count &= 0x7FFF;
+            isBlue = count & CONDOR_IS_BLUE;
+            count &= 0xFFFF & ~CONDOR_IS_BLUE;
             if (!isBlue) {
                 for (j = 0; j < count; j++, tri++, shape++) {
                     poly = &tri->polys[g_CondorBufIdx];
-                    poly->r0 = shape->r0;
-                    poly->g0 = shape->g0;
-                    poly->b0 = shape->b0;
-                    poly->r1 = shape->r1;
-                    poly->g1 = shape->g1;
-                    poly->b1 = shape->b1;
-                    poly->r2 = shape->r2;
-                    poly->g2 = shape->g2;
-                    poly->b2 = shape->b2;
+                    CondorCopyColors(poly, shape);
                 }
             } else {
                 for (j = 0; j < count; j++) {
                     poly = &tri->polys[g_CondorBufIdx];
-                    CONDOR_BLUE_SHADE(poly->r0, poly->g0, poly->b0, shape->r0, shape->g0, shape->b0);
-                    CONDOR_BLUE_SHADE(poly->r1, poly->g1, poly->b1, shape->r1, shape->g1, shape->b1);
-                    CONDOR_BLUE_SHADE(poly->r2, poly->g2, poly->b2, shape->r2, shape->g2, shape->b2);
+                    CondorCopyBlueColors(poly, shape);
                     tri++;
                     shape++;
                 }
@@ -102,15 +211,15 @@ void CondorUpdateColorQueue(void) {
         g_CondorColorQueueCount = 0;
     }
 
-    switch (g_CondorNextPhase) {
+    switch (g_CondorNextLight) {
     case CONDOR_LIGHT_FULL:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
         old = tile->r0;
-        if (old < 128) {
+        if (old < CONDOR_FULL_LIGHT) {
             for (k = 0; k < CONDOR_TILES; k++, tile++) {
-                tile->r0 += 16;
-                tile->g0 += 16;
-                tile->b0 += 16;
+                tile->r0 += CONDOR_LIGHT_STEP;
+                tile->g0 += CONDOR_LIGHT_STEP;
+                tile->b0 += CONDOR_LIGHT_STEP;
             }
         } else {
             CondorEndFade();
@@ -121,11 +230,11 @@ void CondorUpdateColorQueue(void) {
         break;
     case CONDOR_LIGHT_PAUSE:
         tile = g_CondorBuffers[g_CondorBufIdx].tiles;
-        if (tile->r0 > 48) {
+        if (tile->r0 > CONDOR_PAUSE_LIGHT) {
             for (k = 0; k < CONDOR_TILES; k++, tile++) {
-                tile->r0 -= 16;
-                tile->g0 -= 16;
-                tile->b0 -= 16;
+                tile->r0 -= CONDOR_LIGHT_STEP;
+                tile->g0 -= CONDOR_LIGHT_STEP;
+                tile->b0 -= CONDOR_LIGHT_STEP;
             }
         } else {
             CondorEndFade();
@@ -134,9 +243,10 @@ void CondorUpdateColorQueue(void) {
     }
 }
 
+// Plays a sound of the battle in the middle, on a channel from 1 to 4; 0 stops the channel.
 void CondorPlaySound(s16 sound, s16 channel) {
-    g_AkaoCmd.opcode = channel + 0x27;
-    g_AkaoCmd.params[0] = 0x40;
+    g_AkaoCmd.opcode = channel + CONDOR_SOUND_CHANNEL1 - 1;
+    g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;
     g_AkaoCmd.params[1] = sound;
     AkaoExec();
 }

@@ -1,11 +1,17 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 
-#define SNOW_SWAYING_MOOGLE 0xEC
+// The moogle of kind 2 sways. The first course knows the kind only by the model.
+#ifdef SNOW_SECOND_COURSE
+#define SNOW_MOOGLE_KIND(prop) ((prop)->init.param[0])
+#define SNOW_MOOGLE_AFTER_HIT SnowPropFallen
+#else
+#define SNOW_MOOGLE_KIND(prop) ((prop)->init.model - SNOW_MODEL_MOOGLE)
+#define SNOW_MOOGLE_AFTER_HIT SnowPropMoogleFade
+#endif
 
-void SnowPropMoogleFade(SnowProp* prop);
+void SNOW_MOOGLE_AFTER_HIT(SnowProp* prop);
 
-#ifndef SNOW_SECOND_COURSE
 void SnowPropMoogleIdle(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
@@ -13,20 +19,19 @@ void SnowPropMoogleIdle(SnowProp* prop) {
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.update = SnowPropWobble;
         } else {
-            prop->init.update = SnowPropMoogleFade;
+            prop->init.update = SNOW_MOOGLE_AFTER_HIT;
         }
     }
-    if (prop->init.model - 0xEA == 2) {
+    if (SNOW_MOOGLE_KIND(prop) == 2) {
         SnowPropSway(prop);
     }
 }
-#endif
 
 void SnowPropWobble(SnowProp* prop) {
     prop->init.rot.vx = -rsin(rsin(prop->timer << 5) >> 4) >> 3;
     prop->init.rot.pad = 0;
     if (prop->timer++ > 120) {
-        if (prop->fade++ > 30) {
+        if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
         }
     }
@@ -34,12 +39,8 @@ void SnowPropWobble(SnowProp* prop) {
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropMoogleFade(SnowProp* prop) {
-    if (prop->timer++ >= 0x3D) {
-        if (prop->fade++ >= 0x1F) {
-            prop->active = 0;
-        }
-    }
-    if (prop->init.model - 0xEA == 2) {
+    SnowFadeAfterHit(prop);
+    if (SNOW_MOOGLE_KIND(prop) == 2) {
         SnowPropSway(prop);
     }
 }
@@ -49,21 +50,3 @@ void SnowPropSway(SnowProp* prop) {
     prop->init.rot.vz = rsin(rsin(prop->phase++ << 5) >> 4) >> 3;
     prop->init.rot.pad = 0;
 }
-
-#ifndef SNOW_SECOND_COURSE
-void SnowPropSignHit(SnowProp* prop) {
-    if (prop->timer) {
-        if (prop->timer++ >= 0x3D) {
-            if (prop->fade++ >= 0x1F) {
-                prop->active = 0;
-            }
-        }
-    } else if (prop->hitFlags) {
-        if (prop->hitFlags & SNOW_HIT_FAST) {
-            prop->init.hitRadius = 0;
-            SnowPlaySfx(2, SNOW_SFX_10C, 0);
-        }
-        prop->timer = 1;
-    }
-}
-#endif

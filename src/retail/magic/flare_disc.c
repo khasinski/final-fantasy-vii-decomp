@@ -5,7 +5,7 @@
 
 // The light the explosion throws on the ground.
 void MagicDrawFlareDisc(void) {
-    MagicFlareEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;

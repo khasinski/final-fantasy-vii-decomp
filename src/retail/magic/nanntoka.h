@@ -4,7 +4,7 @@
 #include "effect.h"
 #include <psxsdk/inline_c.h>
 
-// The picture of the battle breaks into pieces that fly away, and stars rush past.
+// Stars rush past in space, then the picture of space breaks into pieces that fly away, and the battle comes back.
 #define PIECE_COLUMNS 40
 #define PIECE_ROWS 21
 #define PIECE_TURNS 15
@@ -21,6 +21,12 @@ typedef struct {
     u32 textureRight; // and of the upper right one, with the page
 } MagicPiece;
 
+// The two ends of a line of the picture
+typedef struct {
+    u32 left; // u and v with the palette
+    u32 right; // with the page
+} MagicBandTexture;
+
 typedef struct {
     s16 x;
     s16 y;
@@ -33,12 +39,22 @@ typedef struct {
     CVECTOR color;
 } MagicStar;
 
+// What MagicUpdateScene does next
+typedef enum {
+    SCENE_STAR,
+    SCENE_LEAVE_BATTLE,
+    SCENE_ROCKS,
+    SCENE_PLANET,
+    SCENE_RETURN,
+    SCENE_END
+} MagicSceneStep;
+
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 padC[8];
-    s16 step;
+    s16 step; // MagicSceneStep
     s16 pad1E;
 } MagicSceneEffect;
 
@@ -108,6 +124,8 @@ typedef struct {
     VECTOR distance;
 } MagicSceneWork;
 
+#define SCENE_WORK ((MagicSceneWork*)0x1F800000)
+
 extern MagicPart g_BattleEffectSlots[];
 extern s32 g_MagicHitTargets;
 extern s32 g_MagicCloudsLeft;
@@ -115,6 +133,7 @@ extern MagicPiece g_MagicPieces[PIECE_ROWS][PIECE_COLUMNS];
 extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
 extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];
 extern MagicStar g_MagicStars[STAR_ROOM];
+extern MagicBandTexture g_MagicBandTextures[];
 extern u16 g_BattleSennkokuTargetMask;    // also counts the stars in flight
 extern u16 g_BattleSennkokuCandidateMask; // and those that were drawn
 

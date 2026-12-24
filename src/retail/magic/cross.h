@@ -1,3 +1,6 @@
+#ifndef RETAIL_MAGIC_CROSS_H
+#define RETAIL_MAGIC_CROSS_H
+
 #include "effect.h"
 
 // Northern Cross and Southern Cross.
@@ -14,3 +17,5 @@ typedef struct {
 
 extern MagicCrossEffect g_BattleEffectSlots[];
 extern MagicCrossEffect g_BattleDetachedSlots[];
+
+#endif

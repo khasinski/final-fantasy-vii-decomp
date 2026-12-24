@@ -15,7 +15,21 @@ typedef struct {
     s16 pad18[4];
 } MagicFireEffect;
 
-#define FIRE_MODEL ((ModelRenderDesc*)0x1F800000)
+#define BALL_FRAMES 12
+#define SPARK_FRAMES 5
+#define SPARKS_START 3
+#define SPARKS_END 35
+#define SPARKS_FRAMES 46
+#define BURST_FRAME 32
+#define BURST_FRAMES 24 // of the dome and the ring
+#define BURST_FADE_FRAME 12
+#define DARK_FRAMES 8
+#define DARK_LEVEL 0xE00
+#define HIT_FRAME 57
+#define BRIGHTEN_FRAME 58
+#define FIRE_FRAMES 66
+#define FIRE_RADIUS 0x600
+
 
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicDomeModel[];
@@ -29,15 +43,15 @@ void MagicSelectPage(void);
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
-    MATRIX unused2;
-    VECTOR unused3;
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    MATRIX matrix;
+    VECTOR scale;
     s32 depth;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
     depth = 0;
-    if (effect->frame >= 12) {
-        depth = (effect->frame - 12) * 0x155;
+    if (effect->frame >= BURST_FADE_FRAME) {
+        depth = (effect->frame - BURST_FADE_FRAME) * 0x155;
     }
     MODEL_CUE_WORK->model = g_MagicDomeModel;
     MODEL_CUE_WORK->otLen = 12;
@@ -45,7 +59,7 @@ void MagicDrawDome(void) {
     MODEL_CUE_WORK->prim = g_MagicPrimBuffer;
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = MagicAddCuedModel(MODEL_CUE_WORK, depth);
-    if (effect->frame >= 24) {
+    if (effect->frame >= BURST_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -74,22 +88,22 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = FIRE_MODEL;
+    model = SCRATCH_MODEL;
     model->model = g_MagicRingModel;
-    FIRE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    FIRE_MODEL->uvOffset = 0;
-    FIRE_MODEL->tpage = 0;
-    FIRE_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame < 6) {
-        FIRE_MODEL->color = 0x1000 - effect->frame * 597;
-    } else if (effect->frame >= 12) {
-        FIRE_MODEL->color = (effect->frame - 12) * 298;
+        SCRATCH_MODEL->color = 0x1000 - effect->frame * 597;
+    } else if (effect->frame >= BURST_FADE_FRAME) {
+        SCRATCH_MODEL->color = (effect->frame - BURST_FADE_FRAME) * 298;
     } else {
-        FIRE_MODEL->color = 0x200;
+        SCRATCH_MODEL->color = 0x200;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 24) {
+    if (effect->frame >= BURST_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -109,7 +123,7 @@ void MagicUpdateFire(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 32) {
+    if (effect->frame == BURST_FRAME) {
         size = effect->size << 12;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
         child->pos = effect->pos;
@@ -120,26 +134,26 @@ void MagicUpdateFire(void) {
         child->size = 0;
         child->growth = size / 2900;
     }
-    if (effect->frame < 8) {
+    if (effect->frame < DARK_FRAMES) {
         g_BattleStageFarColor.r = 0x20;
         g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        level = effect->frame * 448;
-    } else if (effect->frame >= 58) {
-        level = 0xE00 - (effect->frame - 58) * 597;
+        level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
+    } else if (effect->frame >= BRIGHTEN_FRAME) {
+        level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * 597;
         if (level < 0) {
             level = 0;
         }
     } else {
-        level = 0xE00;
+        level = DARK_LEVEL;
     }
-    if (effect->frame == 57) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < 10; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 66) {
+    if (effect->frame >= FIRE_FRAMES) {
         level = 0;
         g_BattleStageFarColor.r = 0;
         effect->startFrame = EFFECT_DONE;
@@ -150,19 +164,19 @@ void MagicUpdateFire(void) {
 
 void MagicDrawBall(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
-    MATRIX unused2;
-    VECTOR unused3;
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    MATRIX matrix;
+    VECTOR scale;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    FIRE_MODEL->model = g_MagicBallModel;
-    FIRE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    FIRE_MODEL->uvOffset = 0;
-    FIRE_MODEL->color = 0;
-    FIRE_MODEL->tpage = 0;
-    FIRE_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(FIRE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 12) {
+    SCRATCH_MODEL->model = g_MagicBallModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= BALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -199,21 +213,21 @@ void MagicDrawBall(void) {
 
 void MagicDrawSpark(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused;
-    MATRIX unused2;
-    VECTOR unused3;
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    MATRIX matrix;
+    VECTOR scale;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    FIRE_MODEL->model = g_MagicBallModel;
-    FIRE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    FIRE_MODEL->uvOffset = 0;
-    FIRE_MODEL->color = 0;
-    FIRE_MODEL->tpage = 0;
-    FIRE_MODEL->clut = 0;
-    FIRE_MODEL->color = effect->frame * 682;
+    SCRATCH_MODEL->model = g_MagicBallModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    SCRATCH_MODEL->color = effect->frame * 682;
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(FIRE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 5) {
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= SPARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -225,7 +239,6 @@ void MagicDrawSpark(void) {
 void MagicUpdateSparks(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
     MagicFireEffect* child;
-    s32 random;
     s32 size;
     s32 radius;
     s32 scale;
@@ -234,7 +247,7 @@ void MagicUpdateSparks(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 3 && effect->frame < 35) {
+    if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
         radius = effect->size;
         scale = (radius << 12) / 2000;
         radius += radius >> 1;
@@ -244,13 +257,13 @@ void MagicUpdateSparks(void) {
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy += rand() % (radius * 2) - radius;
             child->pos.vz += rand() % (radius * 2) - radius;
-            size = effect->growth + (random = rand() % 0x1000 + 0x800);
+            size = effect->growth + 0x800 + rand() % 0x1000;
             child->size = (size * scale) >> 12;
             child->growth = child->size / 6;
         }
         effect->growth += effect->step;
     }
-    if (effect->frame >= 46) {
+    if (effect->frame >= SPARKS_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -260,7 +273,7 @@ void MagicStartFire(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
-    s32 target; // not used
+    s32 target; // left over from the start of faiga, which has a special case for a single target
     s32 count;
     s32 i;
 
@@ -282,10 +295,10 @@ void MagicStartFire(void) {
     effect->step = effect->size;
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFire)];
     child->pos = effect->pos;
-    child->size = 0x600;
+    child->size = FIRE_RADIUS;
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
     child->pos = effect->pos;
-    child->size = 0x600;
+    child->size = FIRE_RADIUS;
     child->growth = 0;
     child->step = 0x80;
 }
@@ -295,5 +308,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartFire);
     g_MagicTargets = targets;
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0xA9);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA9);
 }

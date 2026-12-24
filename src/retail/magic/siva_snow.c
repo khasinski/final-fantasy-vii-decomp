@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
+#include "effect_prims.h"
 
 #define SPARKLE_STEP 0x100
 
@@ -18,11 +19,13 @@ extern IceWork* g_MagicSnowflakeWork;
 
 s32 MagicEaseCamera(s32 progress, s32 strength);
 
+// The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     MagicSetSpriteMatrix(pos, 0x1000, 0);
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSnow, g_cDb->ot, 12, g_BattlePrim);
 }
 
+// `lastPos` is not needed here.
 void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     s32 p;
     s32 flag;
@@ -33,11 +36,11 @@ void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
     otz = RotTransPers(pos, (s32*)&tile->x0, &p, &flag);
-    if (!(flag & 0x60000)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         level = (20 - life) * 8 + 20;
         level = level | (level << 8) | (level << 16);
-        tile->tag = 0x3000000;
-        *(s32*)&tile->r0 = level | 0x62000000;
+        tile->tag = PRIM_LENGTH(3);
+        *(s32*)&tile->r0 = level | ((PRIM_TILE | PRIM_TRANS) << 24);
         *(s32*)&tile->w = 0x20002;
         AddPrim(&g_cDb->ot[otz >> 2], tile);
         g_BattlePrim = tile + 1;
@@ -45,7 +48,7 @@ void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
 }
 
 void MagicUpdateSnow(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -74,7 +77,7 @@ void MagicUpdateSnow(void) {
 
 // The veil of cold the summon appears in.
 void MagicDrawVeil(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 30) {
@@ -99,7 +102,7 @@ void MagicDrawVeil(void) {
 
 // The light in the summon's hand; it swells and then bursts over the screen.
 void MagicDrawGlow(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 progress;
     s16 scale;
@@ -125,9 +128,9 @@ void MagicDrawGlow(void) {
     }
 }
 
-// A ring that closes in on the hand.
+// A flash that shrinks into the hand.
 void MagicDrawFlash(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 8) {
@@ -157,7 +160,7 @@ void MagicDrawFlash(void) {
 }
 
 void MagicUpdateGather(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
 
     if (!g_BattlePaused) {
@@ -193,9 +196,9 @@ void MagicDrawSparkle(MagicPuff* puff) {
     }
 }
 
-// A snowflake that flies away from the hand and leaves sparkles behind.
+// A snowflake that flies away from a place high in the scene and leaves sparkles behind.
 void MagicDrawSnowflake(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicPuff* puff;
 
     effect->matrix->t[0] = effect->pos.vx;

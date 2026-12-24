@@ -1,6 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cosmo.h"
 
+#define CHARGE_FRAMES 150
+#define SHRINK_FRAME 120
+#define STREAK_START 20
+#define STREAK_END 110
+#define STREAK_DISTANCE 4000
+#define SPARK_CIRCLES 3
+#define SPARKS 16 // in a circle
+#define RINGS 3
+
 extern ModelRenderDesc g_MagicOrb;
 extern u_long g_MagicOrbModel[];
 extern u_long g_MagicOrbGlowModel[];
@@ -43,11 +52,11 @@ void MagicDrawCharge(void) {
     g_MagicOrbHalo.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 20 && effect->frame < 110) {
+        if (effect->frame >= STREAK_START && effect->frame < STREAK_END) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStreak)];
             from.vx = 0;
             from.vy = 0;
-            from.vz = 4000;
+            from.vz = STREAK_DISTANCE;
             rotation.vx = rand() % 4096;
             rotation.vy = rand() % 4096;
             rotation.vz = 0;
@@ -63,12 +72,12 @@ void MagicDrawCharge(void) {
             child->velocity.vy = -from.vy / 10;
             child->velocity.vz = -from.vz / 10;
         }
-        if (effect->frame < 120) {
+        if (effect->frame < SHRINK_FRAME) {
             g_MagicOrbScale += 64;
         } else {
             g_MagicOrbScale -= 256;
         }
-        if (++effect->frame == 150) {
+        if (++effect->frame == CHARGE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -77,7 +86,7 @@ void MagicDrawCharge(void) {
 // Three tilted circles of sparks around the orb.
 void MagicDrawSparks(void) {
     MATRIX matrix;
-    MATRIX unused;
+    MATRIX view; // unused: left over, MagicDrawRock in cosmo_rock.c keeps the matrix with the camera in it
     VECTOR scale;
     SVECTOR pos;
     SVECTOR rotation;
@@ -89,8 +98,8 @@ void MagicDrawSparks(void) {
 
     scale.vx = scale.vy = scale.vz = g_MagicSparkScale;
     turn = effect->frame * 128;
-    for (i = 0; i < 3; i++) {
-        for (j = 0; j < 16; j++) {
+    for (i = 0; i < SPARK_CIRCLES; i++) {
+        for (j = 0; j < SPARKS; j++) {
             pos.vx = (rcos(j * 256 + turn) * 600) >> 12;
             pos.vy = (rsin(j * 256 + turn) * 600) >> 12;
             pos.vz = 0;
@@ -115,7 +124,7 @@ void MagicDrawSparks(void) {
         } else {
             g_MagicSparkScale -= 72;
         }
-        if (++effect->frame == 120) {
+        if (++effect->frame == SHRINK_FRAME) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -128,7 +137,7 @@ void MagicDrawRings(void) {
     MATRIX view;
     VECTOR scale;
     SVECTOR pos;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR rotation;
     long flag;
     MagicCosmoEffect* effect = CURRENT_EFFECT;
@@ -136,7 +145,7 @@ void MagicDrawRings(void) {
 
     SetFarColor(0, 0, 0);
     g_MagicRing.color = 0x1000 - g_MagicRingLevel * 256;
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < RINGS; i++) {
         scale.vx = scale.vy = scale.vz = 0x1000 - effect->frame * 40;
         pos.vx = 0;
         pos.vy = 0;
@@ -176,7 +185,7 @@ void MagicDrawRings(void) {
         if (effect->frame < 16) {
             g_MagicRingLevel++;
         }
-        if (++effect->frame == 120) {
+        if (++effect->frame == SHRINK_FRAME) {
             effect->startFrame = EFFECT_DONE;
         }
     }

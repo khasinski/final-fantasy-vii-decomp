@@ -1,15 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
+#include "model_prims.h"
 
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
 #define OUT_OF_RANGE(x) ((u32)((x) + 0x4000) > 0x8000)
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[14];
-} KnightShatterEffect;
 
 // One face of the wall that breaks.
 typedef struct {
@@ -21,10 +16,10 @@ typedef struct {
     SVECTOR vel;
     SVECTOR rot;
     SVECTOR spin;
-} KnightShard;
+} KnightPiece;
 
 typedef struct {
-    KnightShard shards[SHARD_COUNT];
+    KnightPiece shards[SHARD_COUNT];
     MATRIX mats[SHARD_COUNT];
     u32 colors[SHARD_COUNT];
     u_long ot[2][0x1000];
@@ -35,30 +30,19 @@ typedef struct {
     u8 data[1]; // vertices, then the number of faces and the faces
 } KnightShardModel;
 
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightShardWork;
-
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} KnightShatterWork;
-
-extern KnightShatterEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern KnightShardModel g_MagicShardModel;
 extern KnightShardBuffer g_MagicShardBuffer;
-extern KnightShard* g_MagicShards;
+extern KnightPiece* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
 extern u32* g_MagicShardColors;
 extern u_long (*g_MagicShardOt)[0x1000];
-extern KnightShardWork* g_MagicShardWaveWork;
-extern KnightShardWork* g_MagicShardFlyWork;
+extern KnightScaleWork* g_MagicShardWaveWork;
+extern KnightScaleWork* g_MagicShardFlyWork;
 extern ModelRenderDesc g_MagicShardRender;
 extern s32 g_MagicShardPage;
 extern TILE g_MagicShardTiles[2];
-extern KnightShatterWork* g_MagicShatterWork;
+extern KnightSpinWork* g_MagicShatterWork;
 
 void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim);
 void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);
@@ -69,7 +53,7 @@ void MagicInitShards(void) {
     VECTOR normal;
     u8* data;
     s16* face; // starts with the offsets of the three corners
-    KnightShard* shard;
+    KnightPiece* shard;
     SVECTOR* a;
     SVECTOR* b;
     SVECTOR* c;
@@ -87,9 +71,9 @@ void MagicInitShards(void) {
     face += 2;
     shard = g_MagicShards;
     for (i = 0; i < count; i++) {
-        a = (SVECTOR*)(data + face[0]);
-        b = (SVECTOR*)(data + face[1]);
-        c = (SVECTOR*)(data + face[2]);
+        a = MODEL_VERTEX(data, face[0]);
+        b = MODEL_VERTEX(data, face[1]);
+        c = MODEL_VERTEX(data, face[2]);
         shard->pos.vx = (a->vx + b->vx + c->vx) / 3;
         shard->pos.vy = (a->vy + b->vy + c->vy) / 3;
         shard->pos.vz = (a->vz + b->vz + c->vz) / 3;
@@ -127,12 +111,11 @@ void MagicInitShards(void) {
 
 // The rows of the wall tilt one after the other.
 void MagicShakeShards(MATRIX* view, s32 frame) {
-    KnightShard* shard = g_MagicShards;
+    KnightPiece* shard = g_MagicShards;
     MATRIX* mat = g_MagicShardMats;
     s32 i;
 
     for (i = 0; i < SHARD_COUNT; shard++, mat++, i++) {
-
         if (!g_BattlePaused) {
             if (shard->row >= frame && shard->row < frame + 5) {
                 shard->rot.vx += shard->spin.vx;
@@ -153,7 +136,7 @@ void MagicShakeShards(MATRIX* view, s32 frame) {
 }
 
 void MagicFlyShards(MATRIX* view, s32 frame, s32 scale) {
-    KnightShard* shard = g_MagicShards;
+    KnightPiece* shard = g_MagicShards;
     MATRIX* mat = g_MagicShardMats;
     s32 i;
     s32 age;
@@ -197,7 +180,7 @@ void MagicFlyShards(MATRIX* view, s32 frame, s32 scale) {
 
 // The dark space of the knights breaks and the units behind it can be seen. It has its own ordering tables.
 void MagicDrawShatter(void) {
-    KnightShatterEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     s32 i;
     s32 frame;
     s32 t;
@@ -206,9 +189,10 @@ void MagicDrawShatter(void) {
         MagicInitShards();
     }
     ClearOTagR(g_MagicShardOt[g_MagicShardPage], 0x1000);
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicHiddenUnits >> i) & 1) {
-            if ((g_BattleModels[i].specialFlags & 0x80) && !(g_MagicSavedFlags[i] & 0x46)) {
+            if ((g_BattleModels[i].specialFlags & BATTLE_MODEL_LOADED) &&
+                !(g_MagicSavedFlags[i] & (BATTLE_MODEL_INACTIVE | BATTLE_MODEL_HIDDEN | BATTLE_MODEL_REMOVED))) {
                 g_BattlePrim = MagicAddUnitPrims(i, g_MagicShardOt[g_MagicShardPage], 12, g_BattlePrim);
             }
         }
@@ -240,10 +224,10 @@ void MagicDrawShatter(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
-    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], 0x20);
+    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_ADD);
     g_BattlePrim = MagicAddShards(&g_MagicShardRender, &g_MagicShardOt[g_MagicShardPage][0xFFE], 0, g_BattlePrim,
                                       g_MagicShardMats, g_MagicShardColors);
-    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], 0x40);
+    BattleAddDrawModePrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], BLEND_SUBTRACT);
     AddPrim(&g_MagicShardOt[g_MagicShardPage][0xFFE], &g_MagicShardTiles[g_MagicShardPage]);
     AddPrims(&g_cDb->ot[1], &g_MagicShardOt[g_MagicShardPage][0xFFF], g_MagicShardOt[g_MagicShardPage]);
     g_MagicShardPage ^= 1;

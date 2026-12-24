@@ -9,16 +9,34 @@ typedef struct {
     SVECTOR pos;
     s16 size;
     s16 pad0E;
-    s16 height; // of the mark. Of dust: its speed along x
-    s16 speed;  // of the mark: what it falls in one frame. Of dust: its speed along z
+    s16 height;
+    s16 speed; // what it falls in one frame
     s16 pad14[6];
 } MagicMarkEffect;
+
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    s16 size;
+    s16 pad0E;
+    s16 velocityX;
+    s16 velocityZ;
+    s16 pad14[6];
+} MagicDustEffect;
+
+#define FALL_HEIGHT 3500
+#define FALL_FRAMES 6
+#define IMPACT_FRAME 18
+#define MARK_FRAMES 24
+#define DUST_SPAWN_FRAMES 4
+#define DUST_FRAMES 12
 
 extern MagicMarkEffect g_BattleEffectSlots[];
 extern s32 g_MagicMarkModel[];
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTarget;
-extern s32* g_MagicPageTask;
+extern MagicMarkEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
@@ -46,42 +64,42 @@ void MagicDrawMark(void) {
     MODEL_FLAT_WORK->ot = g_cDb->ot;
     MODEL_FLAT_WORK->prim = g_MagicPrimBuffer;
     g_MagicPrimBuffer = MagicAddFlatModel(MODEL_FLAT_WORK);
-    if (effect->frame >= 24) {
+    if (effect->frame >= MARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 18) {
+        if (effect->frame == IMPACT_FRAME) {
             BattleQueueTargetImpact(g_MagicTarget);
         }
-        if (effect->frame < 6) {
+        if (effect->frame < FALL_FRAMES) {
             effect->height += effect->speed;
         }
-        if (effect->frame == 6) {
-            BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0xA6);
+        if (effect->frame == FALL_FRAMES) {
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xA6);
         }
         effect->frame++;
     }
 }
 
 void MagicDrawDust(void) {
-    MagicMarkEffect* effect = CURRENT_EFFECT;
+    MagicDustEffect* effect = (MagicDustEffect*)CURRENT_EFFECT;
 
     g_MagicDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 11) {
+    if (effect->frame >= DUST_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->height;
-        effect->pos.vz += effect->speed;
+        effect->pos.vx += effect->velocityX;
+        effect->pos.vz += effect->velocityZ;
         effect->frame++;
     }
 }
 
 void MagicUpdateDust(void) {
-    MagicMarkEffect* effect = CURRENT_EFFECT;
-    MagicMarkEffect* child;
+    MagicDustEffect* effect = (MagicDustEffect*)CURRENT_EFFECT;
+    MagicDustEffect* child;
     VECTOR direction;
     s32 distance;
     s32 speed;
@@ -90,9 +108,9 @@ void MagicUpdateDust(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 6 && effect->frame < 10) {
+    if (effect->frame >= FALL_FRAMES && effect->frame < FALL_FRAMES + DUST_SPAWN_FRAMES) {
         for (i = 0; i < 20; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
+            child = (MagicDustEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             direction.vx = rand() % 1800 - 900;
             direction.vy = 0;
             direction.vz = rand() % 1800 - 900;
@@ -103,11 +121,11 @@ void MagicUpdateDust(void) {
             child->pos.vz = effect->pos.vz + ((distance * direction.vz) >> 12);
             child->size = effect->size;
             speed = rand() % 32 + 100;
-            child->height = (speed * direction.vx) >> 12;
-            child->speed = (speed * direction.vz) >> 12;
+            child->velocityX = (speed * direction.vx) >> 12;
+            child->velocityZ = (speed * direction.vz) >> 12;
         }
     }
-    if (effect->frame >= 24) {
+    if (effect->frame >= MARK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -116,7 +134,7 @@ void MagicUpdateDust(void) {
 void MagicStartMark(void) {
     MagicMarkEffect* slots;
     MagicMarkEffect* effect;
-    MagicMarkEffect* child;
+    MagicDustEffect* child;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
@@ -124,9 +142,9 @@ void MagicStartMark(void) {
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
     effect->size = 0xDB6;
-    effect->height = -3500;
-    effect->speed = 583;
-    child = &slots[BattleEffectRegister(MagicUpdateDust)];
+    effect->height = -FALL_HEIGHT;
+    effect->speed = FALL_HEIGHT / FALL_FRAMES;
+    child = (MagicDustEffect*)&slots[BattleEffectRegister(MagicUpdateDust)];
     child->pos = effect->pos;
     child->size = 0x1B6D;
 }
@@ -135,9 +153,9 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             if (++count == 1) {
                 g_MagicTarget = i;
@@ -145,5 +163,5 @@ void MagicStart(s32 targets, s32 caster) {
         }
     }
     BattleEffectRegister(MagicStartMark);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x85);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x85);
 }

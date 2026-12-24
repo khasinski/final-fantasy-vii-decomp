@@ -14,11 +14,13 @@ void MagicDrawShockwave(void);
 
 // Start the crack at the caster and shake the camera once it has reached the target.
 void MagicUpdatePath(void) {
-    MagicQuakeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
     s16 angle;
     s16 i;
-    SVECTOR unused[6];
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
 
 #ifdef QUAKE_SHOCKWAVE
     g_BattlePrim = BattleAddScreenFlash(g_MagicFlashLevel, 0, 0);

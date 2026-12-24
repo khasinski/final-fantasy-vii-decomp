@@ -5,11 +5,12 @@
 #define HADO_LATE_AIM
 #include "hado_update.c"
 
-// Unlike hado_start.c this aims at the middle of the targets only when the caster is ready.
+// Unlike hado_start.c this only looks for the middle of the targets. MagicUpdateHado finds the place of the caster and
+// the direction when the caster is ready.
 void MagicStart(s32 targetMask, s32 caster) {
     MagicHadoEffect* effect;
-    VECTOR unused;
-    SVECTOR unused2;
+    VECTOR forward; // unused, like `direction`: left over, MagicStart in hado_start.c aims its burst with them
+    SVECTOR direction;
 
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targetMask;

@@ -1,11 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ito.h"
 
+#define SPIT_FRAMES 10
+#define LINES_FADE 32 // the frame in which the lines begin to fade
+
 extern s32 g_MagicSpitFrameCount;
 extern SpriteRenderDesc g_MagicSpit;
 extern SpriteRenderDesc g_MagicWeb;
 extern SpriteAnim* g_MagicWebFrames[2];
-extern MagicThreadLine g_MagicLines[LINE_COUNT];
 
 void MagicDrawSpit(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
@@ -14,7 +16,7 @@ void MagicDrawSpit(void) {
     g_MagicSpit.frameIndex = effect->frame % g_MagicSpitFrameCount;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpit, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 10) {
+        if (++effect->frame == SPIT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -60,7 +62,7 @@ void MagicDrawLines(u32 level) {
         if (g_MagicLines[i].used != 0) {
             line = g_MagicPrimBuffer;
             SetLineF2(line);
-            line->code = 0x42;
+            line->code = 0x42; // LINE_F2, semi-transparent
             RotTransPers(&g_MagicLines[i].from, (long*)&line->x0, &p, &flag);
             otz = RotTransPers(&g_MagicLines[i].to, (long*)&line->x1, &p, &flag);
             if (otz > 0) {
@@ -78,7 +80,7 @@ void MagicUpdateLines(void) {
     s16 level;
     s16 i;
 
-    if (frame >= 32) {
+    if (frame >= LINES_FADE) {
         level = (THREAD_FRAMES - frame) << 4;
     } else {
         level = 0x80;

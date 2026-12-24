@@ -36,9 +36,6 @@ static inline void CondorShowCurUnit(void) {
     CondorDrawUnitHpText();
 }
 
-// The steps of a choice, in g_CondorPauseFlag.
-enum CondorChoiceStep { CONDOR_CHOICE_SPREADS = 1, CONDOR_CHOICE_OPEN = 2, CONDOR_CHOICE_CLOSES = 3 };
-
 // Moves the units apart, lets the player choose one and moves them back. It has a result in its
 // type but never sets one.
 s16 CondorUpdateChoice(void) {
@@ -146,7 +143,7 @@ s16 CondorUpdateChoice(void) {
                 if (g_CondorOrderStatus == CONDOR_ORDER_CHOSEN && g_CondorUnits[g_CondorCurUnit].type < CONDOR_ENEMY) {
                     CondorOpenCommands();
                 } else {
-                    CondorStartPhase(CONDOR_LIGHT_FULL);
+                    CondorChangeLight(CONDOR_LIGHT_FULL);
                 }
             }
             if (g_CondorUiState == CONDOR_UI_GOAL) {

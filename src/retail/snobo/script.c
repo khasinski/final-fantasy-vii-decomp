@@ -2,13 +2,12 @@
 
 #include <game.h>
 #include <akao.h>
+#include "rider.h"
 #include "script.h"
 
 extern u8 g_SnowLoopStart[4];
 extern u8 g_SnowLoopCount[4];
 extern u8 g_SnowTriggerTarget[4];
-extern u8 g_SnowBranch;
-extern u8 g_SnowScriptFlag;
 
 void SnowUpdatePose(void);
 #ifdef SNOW_VARIABLE_POSE
@@ -23,7 +22,8 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The trigger block precedes the scan in the original code.
+    // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
+    // the block there, and the flag leaves instructions that the original does not have.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];
@@ -118,13 +118,13 @@ s32 SnowScriptSetState(const u8* cmd) {
 s32 SnowScriptJump(const u8* cmd) {
     s32 strength = cmd[1];
 
-    g_SnowRider.gravity = 4096;
+    SNOW_RIDER_GRAVITY(&g_SnowRider) = 4096;
     g_SnowRider.airborneTicks = 1;
     // Only the original JP release keeps the same multiplier in both overlays.
 #ifdef SNOW_VARIABLE_POSE
-    g_SnowRider.velocity = -strength * 512;
+    g_SnowRider.velocity.vy = -strength * 512;
 #else
-    g_SnowRider.velocity = -strength * 256;
+    g_SnowRider.velocity.vy = -strength * 256;
 #endif
     g_SnowScriptIndex++;
     return 0;

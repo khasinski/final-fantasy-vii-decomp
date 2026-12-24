@@ -55,7 +55,7 @@ void MagicDrawStone(void) {
     }
 }
 
-// Spreads from the ground up and throws stones, rocks and hits around.
+// One shell spreads around the blast and another over the ground; stones, rocks and hits come with them.
 void MagicDrawWave(void) {
     MATRIX view;
     MATRIX matrix;
@@ -95,6 +95,7 @@ void MagicDrawWave(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 240;
+        // Only one stone: the loop places the same one twice.
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
         for (i = 0; i < 2; i++) {
             angle = rand() % 4096;

@@ -13,13 +13,10 @@
 
 // How long a frame lasts, with a decimal digit in every four bits.
 #ifdef SNOW_PAL
-#define SNOW_FRAME_TIME 0x200
+#define SNOW_FRAME_DIGITS 0x200
 #else
-#define SNOW_FRAME_TIME 0x167
+#define SNOW_FRAME_DIGITS 0x167
 #endif
-
-extern SnowTime g_SnowPreviousRunTime;
-extern u16 g_SnowSpeedDigits;
 
 SnowTime SnowTickTimer(SnowTime time, u16 step);
 void SnowDrawTimes(SnowTime time, s16 x, s16 y);
@@ -34,7 +31,7 @@ void SnowUpdateHud(void) {
     if (g_SnowRunActive) {
         if (g_SnowTimerRunning) {
             g_SnowPreviousRunTime = g_SnowRunTime;
-            g_SnowRunTime = SnowTickTimer(g_SnowRunTime, SNOW_FRAME_TIME);
+            g_SnowRunTime = SnowTickTimer(g_SnowRunTime, SNOW_FRAME_DIGITS);
         }
         if (g_SnowFrameCounter & 1) {
             g_SnowSpeedDigits = SnowToBcd(g_SnowRider.speed * 150 / 2048);
@@ -62,7 +59,6 @@ void SnowUpdateWindPitch(void) {
     }
 }
 
-extern s16 g_SnowBalloonScore;
 s16 g_SnowParTimes[SNOW_COURSES] = {90, 105, 120}; // seconds
 
 void SnowCalcRunScore(void) {
@@ -75,32 +71,32 @@ void SnowCalcRunScore(void) {
     if (score < 0) {
         score = 0;
     }
-    g_SnowScore.technique = score;
+    g_SnowScore[SNOW_SCORE_TECHNIQUE] = score;
 
     time = g_SnowRunTime.value;
-    seconds = ((time >> 16) & 0xF) + ((time >> 20) & 0xF) * 10 + ((time >> 24) & 0xF) * 60 + (time >> 28) * 3600;
-    score = (seconds - g_SnowParTimes[g_SnowCourseIdx - 1]) >> 1;
+    seconds = SNOW_SECONDS(time);
+    score = (seconds - g_SnowParTimes[g_SnowCourseChoice - 1]) >> 1;
     score = 30 - score;
     if (score > 30) {
         score = 30;
     } else if (score < 0) {
         score = 0;
     }
-    g_SnowScore.time = score;
+    g_SnowScore[SNOW_SCORE_TIME] = score;
 
     balloons = g_SnowBalloonScore;
     if (balloons > 40) {
         balloons = 40;
     }
-    g_SnowScore.balloons = balloons;
-    g_SnowScore.total = g_SnowScore.technique + score + balloons;
+    g_SnowScore[SNOW_SCORE_BALLOONS] = balloons;
+    g_SnowScore[SNOW_SCORE_TOTAL] = g_SnowScore[SNOW_SCORE_TECHNIQUE] + score + balloons;
 }
 
 // The Japanese versions have one more limit for each course, and a rank of its own for all the points
 // (in the first one on every course but one, in the international one only on the last course).
 #ifdef RETAIL_JP
 #define SNOW_RANK_LIMITS 9
-#define SNOW_RANK_PERFECT (g_SnowCourseIdx != 2 ? 9 : 0)
+#define SNOW_RANK_PERFECT (g_SnowCourseChoice != 2 ? 9 : 0)
 #define SNOW_RANK_GOOD 10
 #define SNOW_RANK_FAIR 11
 #define SNOW_RANK_POOR 8
@@ -149,10 +145,10 @@ s32 SnowGetRank(void) {
     u32(*rows)[SNOW_RANK_LIMITS];
 
     if (!g_SnowTimeTrial) {
-        value = g_SnowScore.total;
+        value = g_SnowScore[SNOW_SCORE_TOTAL];
         if (value >= 100) {
 #ifdef SNOW_RANK_PERFECT_LAST
-            if (g_SnowCourseIdx == 3) {
+            if (g_SnowCourseChoice == 3) {
                 return SNOW_RANK_PERFECT_LAST;
             }
 #endif
@@ -167,7 +163,7 @@ s32 SnowGetRank(void) {
         return SNOW_RANK_POOR;
     }
     rows = g_SnowRankLimits - 1; // the courses count from 1
-    limit = rows[g_SnowCourseIdx];
+    limit = rows[g_SnowCourseChoice];
     value = g_SnowRunTime.value;
     for (rank = 0; value >= *limit; rank++) {
         limit++;
@@ -177,9 +173,9 @@ s32 SnowGetRank(void) {
 
 // How long a frame lasts, in ten thousandths of a second.
 #ifdef SNOW_PAL
-#define SNOW_FRAME_STEP 200
+#define SNOW_FRAME_TIME 200
 #else
-#define SNOW_FRAME_STEP 167
+#define SNOW_FRAME_TIME 167
 #endif
 
 // The rider passes the goal between two frames. Adds only the part of the last frame before it to the time.
@@ -200,7 +196,7 @@ void SnowFinishRunTime(void) {
     work->after = work->local.vz;
     work->moved = abs(work->before - work->after);
     if (work->moved) {
-        work->before = SnowToBcd(work->before * SNOW_FRAME_STEP / work->moved);
+        work->before = SnowToBcd(work->before * SNOW_FRAME_TIME / work->moved);
         g_SnowRunTime = SnowTickTimer(g_SnowPreviousRunTime, work->before);
     }
     g_SnowRunTime.digits.tenThousandths = 0;

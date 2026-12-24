@@ -1,21 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_target.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[4];
-    s16 rotXVel;
-    s16 rotZVel;
-    s16 velY;
-    s16 accelY;
-    s16 target;
-    s16 pad16[5];
-} TifaThrownEffect;
+#include "model_extent.h"
 
 extern SVECTOR g_MagicTargetCenter;
-
-void MagicGetModelExtent(s16 id, s16* top, s16* bottom);
 
 // Throws the target up. It turns about its middle and falls down again; models at the same place, the other parts of
 // a large enemy, move with it.
@@ -31,7 +18,7 @@ void MagicTifaHeavenTarget(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = (TifaThrownEffect*)CURRENT_EFFECT;
+    effect = &CURRENT_EFFECT->thrown;
     if (effect->frame == 0) {
         SAVE_TARGET(effect->target);
         LIFT_TARGET(effect->target, i)
@@ -48,6 +35,7 @@ void MagicTifaHeavenTarget(void) {
         effect->accelY += effect->accelY >> 4;
         g_BattleModels[effect->target].rootRot.vx += effect->rotXVel;
         g_BattleModels[effect->target].rootRot.vz += effect->rotZVel;
+        // The root has the layout of a BattleModelSub. Reached as rootRot of the BattleModel, it gives other code.
         RotMatrixYXZ(&((BattleModelSub*)&g_BattleModels[effect->target].stageMatrix)->rot, &matrix);
         offset.vx = g_MagicTargetCenter.vx - g_MagicTargetHome.vx;
         offset.vy = g_MagicTargetCenter.vy - g_MagicTargetHome.vy;

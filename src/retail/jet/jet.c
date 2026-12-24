@@ -1,13 +1,17 @@
 //! PSYQ=3.3 FORCE_MEM=true FORCE_ADDR=true COMM=true
 
-#include <game.h>
 #include "jet_private.h"
+#include "../mini_files.h"
 #include <gtemac.h>
 #include <libc.h>
 
 #define JET_ASSET_ADDR ((u_long*)0x800F0000)
 
 #define JET_LIST_END 0xFFFF
+
+// A segment of the track has four points of its paths. Positions are 16.16 numbers of points.
+#define JET_SEGMENT_POINTS 4
+#define JET_TRACK_SEGMENT(position) ((position) / (JET_SEGMENT_POINTS << 16))
 
 // prev and next index the array the draw list orders.
 typedef struct {
@@ -34,7 +38,7 @@ u16 g_JetTriangleListHead;
 s32 g_JetPadDir; // 1..9 keypad layout, 0 = none
 s32 g_JetInputReset;
 s32 g_JetStartHeldFrames;
-JetNode* g_JetPopupNode[1];
+RideNode* g_JetPopupNode[1]; // The code reads it like an array.
 s32* g_JetTrackPathOffsets;
 u32 g_JetTrackListsPrevPos;
 u8 g_JetPaused;
@@ -77,7 +81,6 @@ u16 g_JetFadeTPage;
 s32 g_JetScore;
 s32 g_JetTrackSegment;
 u8 g_JetBeamScroll;
-JetModel* g_JetModelTable[100];
 JetXbinAdr g_JetXbinAdr;
 u8 g_JetFiring;
 s32 g_JetCameraPathPos;
@@ -85,17 +88,17 @@ s16 g_JetShotPower;
 u8 g_JetShotRepeatCounter;
 s16 g_JetCursorX;
 s16 g_JetCursorY;
-u8 g_JetScorePopupAlternate;
+u8 g_JetPopupVisible;
 u8 g_JetDrawEnabled;
 u8 g_JetExit;
 SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
-extern void* g_JetScratchpad;
-void* JetDrawModelTris(JetModelDrawArgs* args);
+void* g_JetScratchpad;
+void* JetDrawModelTris(RideModelDrawArgs* args);
 void JetProject3Points(SVECTOR* points, u_long* screen);
 void JetProjectBox(SVECTOR* points, u_long* screen);
-void* JetDrawModelTrisUI(JetModelDrawArgs* args);
-POLY_G3* JetDrawTriangle(JetTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, JetTriangle* unused);
+void* JetDrawModelTrisUI(RideModelDrawArgs* args);
+POLY_G3* JetDrawTriangle(RideTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, RideTriangle* sameTriangle);
 POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
 static void JetDrawEnergyGauge(void);
@@ -118,43 +121,25 @@ static void JetTrackPathLoad(s32 pathIndex, s32 unused);
 static void JetInputUpdate(void);
 static void JetDrawListsInit(void);
 static void JetTrackListsAdvance(s32 speed);
-static void JetTrackListsClean(s32 unusedArg);
+static void JetTrackListsClean(s32 speed);
 static void JetTriangleListAppend(u16 triangleId);
 static void JetTriangleListRemove(u16 triangleId);
 static void JetTrackListAppend(u16 trackId);
 static void JetTrackListRemove(u16 trackId);
 static void JetLoadAssets(void);
 
-static const RECT g_JetUnusedViewport = {0, 0, 320, 200};
-
-// File order is stable, but the original Japanese layout puts MINI much later.
-enum JetLba {
-#ifdef RETAIL_JP
-    LBA_MINI_TEXADR = 125450,
-    LBA_MINI_TEX = 125451,
-    LBA_MINI_XBINADR = 125461,
-    LBA_MINI_XBIN2 = 125462,
-    JET_XBIN_SIZE = 0xA7952,
-#else
-    LBA_MINI_TEXADR = 2520,  // MINI/TEXADR.BIN
-    LBA_MINI_TEX = 2521,     // MINI/TEX.BIN
-    LBA_MINI_XBINADR = 2531, // MINI/XBINADR.BIN
-    LBA_MINI_XBIN2 = 2532,   // MINI/XBIN2.BIN
-    JET_XBIN_SIZE = 0xA7958,
-#endif
-};
-
-// MINI/ files read by JetLoadAssets.
 static Yamada g_JetAssetFiles[4] = {
-    {LBA_MINI_TEXADR, 0x28},
-    {LBA_MINI_TEX, 0x4DE8},
-    {LBA_MINI_XBINADR, 0x44},
-    {LBA_MINI_XBIN2, JET_XBIN_SIZE},
+    MINI_DISC_FILE(TEXADR_BIN),
+    MINI_DISC_FILE(TEX_BIN),
+    MINI_DISC_FILE(XBINADR_BIN),
+    MINI_DISC_FILE(XBIN2_BIN),
 };
+// The first two are set again at the start of the game, but no code reads them.
 static s32 g_JetInitialVolume0 = 0x7F;
 static s32 g_JetInitialVolume1 = 0x7F;
-static s32 g_JetSlot0Volume = 0;
+static s32 g_JetTrackVolume = 0; // of the wheels on the track, silent below JET_START_SPEED
 static s32 g_JetLaserVolume = 0;
+// No code reads the first two.
 static MATRIX g_JetUnusedIdentity0 = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 static MATRIX g_JetUnusedIdentity1 = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
 static MATRIX g_JetCameraRollMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
@@ -163,10 +148,10 @@ static VECTOR g_JetCameraPos = {0, 0, 0, 0};
 VECTOR g_JetCameraPosCopy = {0, 0, 0, 0};
 static VECTOR g_JetInitialOffset = {0, 0, 0, 0};
 static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
-static s32 g_JetUnusedPair[2] = {0, 0};
+static s32 g_JetUnusedPair[2] = {0, 0}; // No code reads these eight bytes; the type is a guess.
 
 u16 MINI_Jet(void) {
-    s32 unused[2];
+    RECT unused; // Only the size of the stack frame shows these 8 bytes, so the type is a guess.
     JetBuffer* next;
     JetBuffer* current;
 
@@ -178,10 +163,10 @@ u16 MINI_Jet(void) {
     JetTrackPathLoad(1, 0);
     g_JetTrackRight = g_JetTrackPath;
     JetAudioInit();
-    SetFogNearFar(g_JetFogNear, g_JetFogFar, 256);
-    g_JetPopupNode[0] = JetNodeAlloc(JET_MODEL_BLUE_PLANE, 0, 0, 1, &g_JetRootNode, 1200, 50, 3000, 0, 1000, 0);
+    SetFogNearFar(g_JetFogNear, g_JetFogFar, RIDE_PROJECTION);
+    g_JetPopupNode[0] = RideNodeAlloc(JET_MODEL_BLUE_PLANE, 0, 0, 1, &g_RideRootNode, 1200, 50, 3000, 0, 1000, 0);
     while (1) {
-        if ((g_JetTrackSegment * 4) > (g_JetTrackPathLength - 0x10) || g_JetExit == 1) {
+        if (g_JetTrackSegment * JET_SEGMENT_POINTS > g_JetTrackPathLength - 16 || g_JetExit == 1) {
             break;
         }
         JetInputUpdate();
@@ -191,21 +176,21 @@ u16 MINI_Jet(void) {
             JetSetWorldMatrix();
             JetDrawTrack();
             JetDrawTriangleList();
-            JetDrawScorePopup(g_JetBufferPtr[0], g_JetPopupModelId, 5, 40, 0);
+            JetDrawScorePopup(g_JetBufferPtr, g_JetPopupModelId, 5, 40, 0);
             JetTrackListsClean(g_JetSpeed);
-            JetObjectsUpdate(g_JetBufferPtr[0]);
+            JetObjectsUpdate(g_JetBufferPtr);
             JetDrawNumber(g_JetScore, 244, 200, 0, 0);
             JetDrawSprite(JET_SPRITE_SCORE, 204, 200, 39, 17, 0, 0, 0x27, 0x11, 0);
             JetDrawSprite(JET_SPRITE_GAUGE_FRAME, 18, 86, 12, 140, 0, 0x70, 0xC, 0x8C, 0);
             JetDrawEnergyGauge();
-            if (g_JetSpeed < 16384) {
-                g_JetSlot0Volume = 0;
+            if (g_JetSpeed < JET_START_SPEED) {
+                g_JetTrackVolume = 0;
             } else {
-                g_JetSlot0Volume = AKAO_VOL_MAX;
+                g_JetTrackVolume = AKAO_VOL_MAX;
             }
         } else {
             JetDrawSprite(JET_SPRITE_PAUSE, 202, 192, 96, 32, 0, 0x50, 0x60, 0x20, 0);
-            g_JetSlot0Volume = 0;
+            g_JetTrackVolume = 0;
             g_JetLaserVolume = 0;
         }
         JetAudioUpdateVolumes();
@@ -214,23 +199,23 @@ u16 MINI_Jet(void) {
         DrawSync(0);
         VSync(0);
         ResetGraph(1);
-        PutDrawEnv(&g_JetBufferPtr[0]->draw);
-        PutDispEnv(&g_JetBufferPtr[0]->disp);
-        ClearImage(&g_JetBufferPtr[0]->draw.clip, 0, 0, 0);
+        PutDrawEnv(&g_JetBufferPtr->draw);
+        PutDispEnv(&g_JetBufferPtr->disp);
+        ClearImage(&g_JetBufferPtr->draw.clip, 0, 0, 0);
         if (g_JetDrawEnabled) {
-            DrawOTag(&g_JetBufferPtr[0]->ot[LEN(g_JetBufferPtr[0]->ot) - 1]);
-            DrawOTag(&g_JetBufferPtr[0]->hudOt[LEN(g_JetBufferPtr[0]->hudOt) - 1]);
+            DrawOTag(&g_JetBufferPtr->ot[LEN(g_JetBufferPtr->ot) - 1]);
+            DrawOTag(&g_JetBufferPtr->hudOt[LEN(g_JetBufferPtr->hudOt) - 1]);
         }
         next = g_JetBuffers;
-        current = g_JetBufferPtr[0];
+        current = g_JetBufferPtr;
         g_JetFrameReset = 0;
         if (current == next) {
             next++;
         }
-        g_JetBufferPtr[0] = next;
-        ClearOTagR(g_JetBufferPtr[0]->ot, LEN(g_JetBufferPtr[0]->ot));
-        ClearOTagR(g_JetBufferPtr[0]->hudOt, LEN(g_JetBufferPtr[0]->hudOt));
-        JetPrimCursorsReset(&g_JetBufferPtr[0]->prims);
+        g_JetBufferPtr = next;
+        ClearOTagR(g_JetBufferPtr->ot, LEN(g_JetBufferPtr->ot));
+        ClearOTagR(g_JetBufferPtr->hudOt, LEN(g_JetBufferPtr->hudOt));
+        RidePrimCursorsReset(&g_JetBufferPtr->prims);
     }
     g_AkaoCmd.opcode = AKAO_SET_ALL_VOL_BALANCE;
     g_AkaoCmd.params[0] = 0;
@@ -239,10 +224,10 @@ u16 MINI_Jet(void) {
 }
 
 // Draw one object's model, project its bounding box and flag a cursor hit.
-void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
-    JetModelDrawArgs args;
-    s16 xs[6];
-    s16 ys[6];
+void JetDrawObjectAndCheckHit(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object) {
+    RideModelDrawArgs args;
+    s16 xs[JET_BOX_FACES];
+    s16 ys[JET_BOX_FACES];
     MATRIX* m;
     s16 minX;
     s16 maxX;
@@ -251,19 +236,8 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     s16 i;
 
     m = g_JetWorldMatrix;
-    m->m[0][0] = node->m.m[0][0];
-    m->m[0][1] = node->m.m[0][1];
-    m->m[0][2] = node->m.m[0][2];
-    m->m[1][0] = node->m.m[1][0];
-    m->m[1][1] = node->m.m[1][1];
-    m->m[1][2] = node->m.m[1][2];
-    m->m[2][0] = node->m.m[2][0];
-    m->m[2][1] = node->m.m[2][1];
-    m->m[2][2] = node->m.m[2][2];
-    m->t[0] = node->m.t[0];
-    m->t[1] = node->m.t[1];
-    m->t[2] = node->m.t[2];
-    if (node->parent != &g_JetRootNode) {
+    COPY_MATRIX(m, &node->m);
+    if (node->parent != &g_RideRootNode) {
         CompMatrix(&node->parent->m, m, m);
     }
     g_JetWorldMatrix->t[0] -= g_JetCameraPos.vx;
@@ -277,16 +251,16 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     args.ot = &db->ot[otIndex];
     args.model = node->model;
     db->prims.g3Cursor = JetDrawModelTris(&args);
-    JetProjectBox(object->boxFaceCentres, object->boxFaceScreenXY);
-    ys[0] = object->boxFaceScreenXY[0] >> 16;
+    JetProjectBox(object->boxPoints, object->boxScreenXY);
+    ys[0] = object->boxScreenXY[0] >> 16;
     minY = ys[0];
     maxY = minY;
-    xs[0] = object->boxFaceScreenXY[0];
+    xs[0] = object->boxScreenXY[0];
     minX = xs[0];
     maxX = minX;
-    for (i = 1; i < LEN(object->boxFaceScreenXY); i++) {
-        ys[i] = (object->boxFaceScreenXY[i] & 0xFFFF0000) >> 16;
-        xs[i] = object->boxFaceScreenXY[i];
+    for (i = 1; i < JET_BOX_FACES; i++) {
+        ys[i] = (object->boxScreenXY[i] & 0xFFFF0000) >> 16;
+        xs[i] = object->boxScreenXY[i];
         if (minX > xs[i]) {
             minX = xs[i];
         }
@@ -300,7 +274,7 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
             maxY = ys[i];
         }
     }
-    if (JetVectorInsidePlanes((VECTOR*)g_JetWorldMatrix->t)) {
+    if (RideVectorInsidePlanes((VECTOR*)g_JetWorldMatrix->t)) {
         object->state.hit = 0;
         if (g_JetCursorX < maxX && minX < g_JetCursorX && g_JetCursorY < maxY && minY < g_JetCursorY &&
             g_JetFiring == 1) {
@@ -309,26 +283,17 @@ void JetDrawObjectAndCheckHit(JetBuffer* db, JetNode* node, s16 otIndex, s32 unu
     }
 }
 
-void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 unusedArg, JetObject* object) {
-    JetModelDrawArgs args;
-    MATRIX unused;
+void JetDrawCartAndProjectBeams(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object) {
+    RideModelDrawArgs args;
+    // Not used, but the frame has the room of these two locals of JetDrawObjectAndCheckHit.
+    s16 xs[JET_BOX_FACES];
+    s16 ys[JET_BOX_FACES];
     u_long screen[12];
     MATRIX* m;
 
     m = g_JetWorldMatrix;
-    m->m[0][0] = node->m.m[0][0];
-    m->m[0][1] = node->m.m[0][1];
-    m->m[0][2] = node->m.m[0][2];
-    m->m[1][0] = node->m.m[1][0];
-    m->m[1][1] = node->m.m[1][1];
-    m->m[1][2] = node->m.m[1][2];
-    m->m[2][0] = node->m.m[2][0];
-    m->m[2][1] = node->m.m[2][1];
-    m->m[2][2] = node->m.m[2][2];
-    m->t[0] = node->m.t[0];
-    m->t[1] = node->m.t[1];
-    m->t[2] = node->m.t[2];
-    if (node->parent != &g_JetRootNode) {
+    COPY_MATRIX(m, &node->m);
+    if (node->parent != &g_RideRootNode) {
         CompMatrix(&node->parent->m, m, m);
     }
     g_JetWorldMatrix->t[0] -= g_JetCameraPos.vx;
@@ -342,36 +307,26 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, JetNode* node, s16 otIndex, s32 u
     args.ot = &db->hudOt[otIndex];
     args.model = node->model;
     db->prims.g3Cursor = JetDrawModelTris(&args);
-    JetProject3Points(&g_JetModelTable[JET_MODEL_BEAM_ORIGINS]->tris[0].v0, screen);
+    JetProject3Points(&g_RideModelTable[JET_MODEL_BEAM_ORIGINS]->tris[0].v0, screen);
     g_JetBeam0OriginY = screen[1] >> 16;
     g_JetBeam0OriginX = screen[1];
     g_JetBeam0Vertex2Y = screen[2] >> 16;
     g_JetBeam0Vertex2X = screen[2];
-    JetProject3Points(&g_JetModelTable[JET_MODEL_BEAM_ORIGINS]->tris[1].v0, screen);
+    JetProject3Points(&g_RideModelTable[JET_MODEL_BEAM_ORIGINS]->tris[1].v0, screen);
     g_JetBeam1OriginY = screen[1] >> 16;
     g_JetBeam1OriginX = screen[1];
     g_JetBeam1Vertex2Y = screen[2] >> 16;
     g_JetBeam1Vertex2X = screen[2];
 }
 
-// Load a node's matrix into the GTE and draw its model's triangles.
-static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused1, s32 unused2) {
-    JetModelDrawArgs args;
+// Load a node's matrix into the GTE and draw its model's triangles. It has the parameters of
+// JetDrawObjectAndCheckHit but does not use the last two.
+static void JetDrawNodeUI(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object) {
+    RideModelDrawArgs args;
     MATRIX* m;
 
     m = g_JetWorldMatrix;
-    m->m[0][0] = node->m.m[0][0];
-    m->m[0][1] = node->m.m[0][1];
-    m->m[0][2] = node->m.m[0][2];
-    m->m[1][0] = node->m.m[1][0];
-    m->m[1][1] = node->m.m[1][1];
-    m->m[1][2] = node->m.m[1][2];
-    m->m[2][0] = node->m.m[2][0];
-    m->m[2][1] = node->m.m[2][1];
-    m->m[2][2] = node->m.m[2][2];
-    m->t[0] = node->m.t[0];
-    m->t[1] = node->m.t[1];
-    m->t[2] = node->m.t[2];
+    COPY_MATRIX(m, &node->m);
     gte_SetRotMatrix(g_JetWorldMatrix);
     gte_SetTransMatrix(g_JetWorldMatrix);
     args.tris = node->model->tris;
@@ -381,38 +336,38 @@ static void JetDrawNodeUI(JetBuffer* db, JetNode* node, s16 otIndex, s32 unused1
     db->prims.g3Cursor = JetDrawModelTrisUI(&args);
 }
 
-// Draw every background triangle on the draw list, front to back.
+// Draw every background triangle on the draw list.
 static void JetDrawTriangleList(void) {
     JetListLink* list;
-    JetTriangle* tris;
+    RideTriangle* tris;
     u16 triId;
     POLY_G3* prim;
 
-    prim = g_JetBufferPtr[0]->prims.g3Cursor;
+    prim = g_JetBufferPtr->prims.g3Cursor;
     tris = g_JetXbinAdr.triangles;
     if (g_JetTriangleListCount) {
         triId = g_JetTriangleListHead;
         list = g_JetTriangleLinks;
         do {
-            prim = JetDrawTriangle(&tris[triId], prim, g_JetBufferPtr[0]->ot, &tris[triId]);
+            prim = JetDrawTriangle(&tris[triId], prim, g_JetBufferPtr->ot, &tris[triId]);
             triId = list[triId].next;
         } while (triId != JET_LIST_END);
     }
-    g_JetBufferPtr[0]->prims.g3Cursor = prim;
+    g_JetBufferPtr->prims.g3Cursor = prim;
 }
 
-// Draw every track element on the draw list, front to back.
+// Draw every track element on the draw list.
 static void JetDrawTrack(void) {
     u16 trackId;
     POLY_FT4* prim;
 
     trackId = g_JetTrackListHead;
-    prim = g_JetBufferPtr[0]->prims.ft4Cursor;
+    prim = g_JetBufferPtr->prims.ft4Cursor;
     do {
-        prim = JetDrawTrackQuad(&g_JetTrackLeft[trackId], prim, g_JetBufferPtr[0]->ot, &g_JetTrackRight[trackId]);
+        prim = JetDrawTrackQuad(&g_JetTrackLeft[trackId], prim, g_JetBufferPtr->ot, &g_JetTrackRight[trackId]);
         trackId = g_JetTrackLinks[trackId].next;
     } while (trackId != JET_LIST_END);
-    g_JetBufferPtr[0]->prims.ft4Cursor = prim;
+    g_JetBufferPtr->prims.ft4Cursor = prim;
 }
 
 // Compose the camera rotation with the camera position and load the result into the GTE.
@@ -532,48 +487,48 @@ void JetTrackSample(u32 trackPosition, s32 heightOffset, VECTOR* position, SVECT
 }
 
 static void JetDrawEnergyGauge(void) {
-    JetBuffer** db;
     POLY_G4* poly;
     s16 power;
     s32 top;
 
-    db = g_JetBufferPtr;
-    poly = db[0]->prims.g4Cursor;
+    poly = g_JetBufferPtr->prims.g4Cursor;
     power = g_JetShotPower;
     top = 220 - power;
     setXY4(poly, 20, top, 28, top, 20, 220, 28, 220);
-    setRGB0(poly, -0x80 - power, power, 0);
-    setRGB1(poly, -0x80 - power, power, 0);
+    setRGB0(poly, 0x80 - power, power, 0);
+    setRGB1(poly, 0x80 - power, power, 0);
     setRGB2(poly, 0x80, 0, 0);
     setRGB3(poly, 0x80, 0, 0);
     SetSemiTrans(poly, 0);
-    addPrim(&db[0]->hudOt[1], poly);
+    addPrim(&g_JetBufferPtr->hudOt[1], poly);
     poly++;
-    db[0]->prims.g4Cursor = poly;
+    g_JetBufferPtr->prims.g4Cursor = poly;
 }
 
-// Spin and draw the score model, alternating it with the title every so often.
+// Show the turning model and the points of the object that was hit last. Both blink for the last 50 frames.
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ) {
-    s32 unused;
+    // Never set: the model has no object, and JetDrawNodeUI does not use it. The original passes a register that holds
+    // nothing; NULL or a call without this argument gives other code.
+    JetObject* object;
 
     if (modelId == 0 || modelId == JET_MODEL_UFO) {
         return;
     }
-    g_JetPopupNode[0]->model = g_JetModelTable[modelId];
+    g_JetPopupNode[0]->model = g_RideModelTable[modelId];
     g_JetPopupRot.vx += rotationX;
     g_JetPopupRot.vy += rotationY;
     g_JetPopupRot.vz += rotationZ;
-    if (g_JetScorePopupAlternate == 1) {
+    if (g_JetPopupVisible == 1) {
         RotMatrix(&g_JetPopupRot, &g_JetPopupNode[0]->m);
-        JetDrawNodeUI(db, g_JetPopupNode[0], 0, 0, unused);
+        JetDrawNodeUI(db, g_JetPopupNode[0], 0, 0, object);
         JetDrawNumber(g_JetPopupPoints, 220, 160, 0, 0x18);
     }
     g_JetPopupTimer--;
     if (g_JetPopupTimer < 50) {
-        if (g_JetScorePopupAlternate == 0) {
-            g_JetScorePopupAlternate = 1;
+        if (g_JetPopupVisible == 0) {
+            g_JetPopupVisible = 1;
         } else {
-            g_JetScorePopupAlternate = 0;
+            g_JetPopupVisible = 0;
         }
     }
     if (g_JetPopupTimer == 0) {
@@ -597,7 +552,7 @@ static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV) {
     power = 1000;
     leading = 1;
     remain = value + 1;
-    poly = g_JetBufferPtr[0]->prims.ft4Cursor;
+    poly = g_JetBufferPtr->prims.ft4Cursor;
     for (i = 0; i < 4; i++) {
         digit = 0;
         while (remain > power) {
@@ -619,47 +574,43 @@ static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV) {
             poly->tpage = g_JetSpriteTPage[JET_SPRITE_DIGITS];
             poly->clut = g_JetSpriteClut[JET_SPRITE_DIGITS];
             SetSemiTrans(poly, 1);
-            db = g_JetBufferPtr[0];
+            db = g_JetBufferPtr;
             addPrim(&db->hudOt[1], poly);
             poly++;
         }
         power /= 10;
     }
-    g_JetBufferPtr[0]->prims.ft4Cursor = poly;
+    g_JetBufferPtr->prims.ft4Cursor = poly;
 }
 
 // Draw one sprite from the HUD sprite table.
 static void JetDrawSprite(
     s16 spriteId, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth, u8 textureHeight, u8 semiTrans) {
-    JetBuffer** db;
     POLY_FT4* poly;
 
-    db = g_JetBufferPtr;
-    poly = db[0]->prims.ft4Cursor;
+    poly = g_JetBufferPtr->prims.ft4Cursor;
     setXYWH(poly, x, y, w, h);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUVWH(poly, u, v, textureWidth, textureHeight);
     poly->tpage = g_JetSpriteTPage[spriteId];
     poly->clut = g_JetSpriteClut[spriteId];
     SetSemiTrans(poly, semiTrans);
-    addPrim(&db[0]->hudOt[1], poly);
+    addPrim(&g_JetBufferPtr->hudOt[1], poly);
     poly++;
-    db[0]->prims.ft4Cursor = poly;
+    g_JetBufferPtr->prims.ft4Cursor = poly;
 }
 
 static void JetQueueTPageResets(void) {
-    JetBuffer** db;
     POLY_FT4* poly;
 
-    db = g_JetBufferPtr;
-    poly = db[0]->prims.ft4Cursor;
+    poly = g_JetBufferPtr->prims.ft4Cursor;
     setXY4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     setRGB0(poly, 0x80, 0x80, 0x80);
     setUV4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     poly->tpage = g_JetSpriteTPage[JET_SPRITE_TPAGE_RESET];
     poly->clut = g_JetSpriteClut[JET_SPRITE_TPAGE_RESET];
     SetSemiTrans(poly, 0);
-    addPrim(&db[0]->ot[LEN(db[0]->ot) - 1], poly);
+    addPrim(&g_JetBufferPtr->ot[LEN(g_JetBufferPtr->ot) - 1], poly);
     poly++;
     setXY4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     setRGB0(poly, 0x80, 0x80, 0x80);
@@ -667,25 +618,26 @@ static void JetQueueTPageResets(void) {
     poly->tpage = g_JetSpriteTPage[JET_SPRITE_TPAGE_RESET];
     poly->clut = g_JetSpriteClut[JET_SPRITE_TPAGE_RESET];
     SetSemiTrans(poly, 0);
-    addPrim(&db[0]->ot[2], poly);
+    addPrim(&g_JetBufferPtr->ot[2], poly);
     poly++;
-    db[0]->prims.ft4Cursor = poly;
+    g_JetBufferPtr->prims.ft4Cursor = poly;
 }
 
-// Point every matrix and vector at scratchpad, then build the world.
+// Put the two matrices into the scratchpad, load the files and build the world. Only the matrices of the scratchpad
+// are used: g_JetScratch50 to g_JetScratch64 are never read.
 static void JetInitialize(void) {
     s32 i;
 
     g_JetInitMarker = 0;
-    g_JetScratchpad = (void*)0x1F800000;
-    g_JetScratchBase = (void*)0x1F800000;
+    g_JetScratchpad = getScratchAddr(0);
+    g_JetScratchBase = getScratchAddr(0);
     g_JetPaused = 0;
-    g_JetWorldMatrix = (MATRIX*)0x1F800010;
-    g_JetViewMatrix = (MATRIX*)0x1F800030;
-    g_JetScratch50 = (void*)0x1F800050;
-    g_JetScratch58 = (void*)0x1F800058;
-    g_JetScratch60 = (void*)0x1F800060;
-    g_JetScratch64 = (void*)0x1F800064;
+    g_JetWorldMatrix = (MATRIX*)getScratchAddr(4);
+    g_JetViewMatrix = (MATRIX*)getScratchAddr(12);
+    g_JetScratch50 = getScratchAddr(20);
+    g_JetScratch58 = getScratchAddr(22);
+    g_JetScratch60 = getScratchAddr(24);
+    g_JetScratch64 = getScratchAddr(25);
     g_JetViewMatrix->m[0][0] = 0x1000;
     g_JetViewMatrix->m[0][1] = 0;
     g_JetViewMatrix->m[0][2] = 0;
@@ -699,13 +651,13 @@ static void JetInitialize(void) {
     JetLoadAssets();
     g_JetInitMarker = 0x99;
     JetDrawListsInit();
-    JetNodesInit();
-    JetModelsReset();
+    RideNodesInit();
+    RideModelsReset();
     JetTrackInit();
     JetObjectsInit();
-    JetFrustumInit();
-    for (i = 0; i < LEN(g_JetModelTable); i++) {
-        g_JetModelTable[i] = JetModelBuild(i);
+    RideFrustumInit();
+    for (i = 0; i < LEN(g_RideModelTable); i++) {
+        g_RideModelTable[i] = RideModelBuild(i);
     }
     g_JetSpeed = 10000;
     g_JetFogNear = 10410;
@@ -716,22 +668,20 @@ static void JetInitialize(void) {
     g_JetDrawEnabled = 0;
     g_JetExit = 0;
     g_JetPopupModelId = 0;
-    g_JetScorePopupAlternate = 0;
+    g_JetPopupVisible = 0;
     g_JetPopupRot.vx = 0;
     g_JetPopupRot.vy = 0;
     g_JetPopupRot.vz = 0;
     g_JetSfxChannel = 0;
     g_JetInitialVolume0 = 0x7F;
     g_JetInitialVolume1 = 0x7F;
-    g_JetSlot0Volume = 0;
+    g_JetTrackVolume = 0;
     g_JetLaserVolume = 0;
     g_JetPopupTimer = 0;
 }
 
 static void JetLoadAssets(void) {
-    RECT unused;
-
-    unused = g_JetUnusedViewport;
+    RECT viewport = {0, 0, 320, 200}; // No code reads it, but the function fills it.
 
     SystemLoadFileBySector(g_JetAssetFiles[0].loc, g_JetAssetFiles[0].len, (u_long*)g_JetTexAdr, NULL);
     while (SystemCdromReadChain())
@@ -750,7 +700,7 @@ static void JetLoadAssets(void) {
         ;
 }
 
-// Upload the nine loaded TIMs and build the sprite tpage/clut tables.
+// Upload the nine loaded TIMs and build the sprite tpage/clut tables. The game never draws sprites 2, 3, 4 and 6.
 static void JetSpriteTablesInit(void) {
     TIM_IMAGE timimg;
     u_long** tims;
@@ -765,30 +715,30 @@ static void JetSpriteTablesInit(void) {
     }
     g_JetFadeTPage = GetTPage(0, 2, 0x280, 0);
     g_JetFadeClut = GetClut(0, 0x1E0);
-    g_JetSpriteTPage[0] = GetTPage(0, 1, 0x280, 0);
-    g_JetSpriteClut[0] = GetClut(0, 0x1E0);
-    g_JetSpriteTPage[1] = GetTPage(1, 1, 0x2C0, 0);
-    g_JetSpriteClut[1] = GetClut(0, 0x1E1);
+    g_JetSpriteTPage[JET_SPRITE_CURSOR] = GetTPage(0, 1, 0x280, 0);
+    g_JetSpriteClut[JET_SPRITE_CURSOR] = GetClut(0, 0x1E0);
+    g_JetSpriteTPage[JET_SPRITE_BEAM] = GetTPage(1, 1, 0x2C0, 0);
+    g_JetSpriteClut[JET_SPRITE_BEAM] = GetClut(0, 0x1E1);
     g_JetSpriteTPage[2] = GetTPage(1, 1, 0x2D0, 0);
     g_JetSpriteClut[2] = GetClut(0, 0x1E1);
     g_JetSpriteTPage[3] = GetTPage(1, 1, 0x2E0, 0);
     g_JetSpriteClut[3] = GetClut(0, 0x1E1);
     g_JetSpriteTPage[4] = GetTPage(0, 1, 0x280, 0x100);
     g_JetSpriteClut[4] = GetClut(0, 0x1FF);
-    g_JetSpriteTPage[5] = GetTPage(0, 1, 0x280, 0x100);
-    g_JetSpriteClut[5] = GetClut(0, 0x1FE);
+    g_JetSpriteTPage[JET_SPRITE_TPAGE_RESET] = GetTPage(0, 1, 0x280, 0x100);
+    g_JetSpriteClut[JET_SPRITE_TPAGE_RESET] = GetClut(0, 0x1FE);
     g_JetSpriteTPage[6] = GetTPage(0, 1, 0x300, 0);
     g_JetSpriteClut[6] = GetClut(0x10, 0x1E0);
-    g_JetSpriteTPage[7] = GetTPage(0, 1, 0x240, 0);
-    g_JetSpriteClut[7] = GetClut(0x40, 0x1E0);
-    g_JetSpriteTPage[8] = GetTPage(0, 1, 0x240, 0x18);
-    g_JetSpriteClut[8] = GetClut(0x30, 0x1E0);
-    g_JetSpriteTPage[9] = GetTPage(0, 1, 0x240, 0x50);
-    g_JetSpriteClut[9] = GetClut(0x50, 0x1E0);
-    g_JetSpriteTPage[10] = GetTPage(0, 1, 0x240, 0x30);
-    g_JetSpriteClut[10] = GetClut(0x20, 0x1E0);
-    g_JetSpriteTPage[11] = GetTPage(0, 1, 0x240, 0);
-    g_JetSpriteClut[11] = GetClut(0x60, 0x1E0);
+    g_JetSpriteTPage[JET_SPRITE_SCORE] = GetTPage(0, 1, 0x240, 0);
+    g_JetSpriteClut[JET_SPRITE_SCORE] = GetClut(0x40, 0x1E0);
+    g_JetSpriteTPage[JET_SPRITE_DIGITS] = GetTPage(0, 1, 0x240, 0x18);
+    g_JetSpriteClut[JET_SPRITE_DIGITS] = GetClut(0x30, 0x1E0);
+    g_JetSpriteTPage[JET_SPRITE_PAUSE] = GetTPage(0, 1, 0x240, 0x50);
+    g_JetSpriteClut[JET_SPRITE_PAUSE] = GetClut(0x50, 0x1E0);
+    g_JetSpriteTPage[JET_SPRITE_SCORE_FRAME] = GetTPage(0, 1, 0x240, 0x30);
+    g_JetSpriteClut[JET_SPRITE_SCORE_FRAME] = GetClut(0x20, 0x1E0);
+    g_JetSpriteTPage[JET_SPRITE_GAUGE_FRAME] = GetTPage(0, 1, 0x240, 0);
+    g_JetSpriteClut[JET_SPRITE_GAUGE_FRAME] = GetClut(0x60, 0x1E0);
 }
 
 static void JetLoadTim(u_long* tim) {
@@ -839,7 +789,7 @@ void JetAudioFadeOut(void) {
     AkaoExec();
 }
 
-// Alternate the two laser channels on each shot.
+// Play a sound in slot 1 or 2, always in the one that was not used last.
 void JetPlaySfx(s16 soundId) {
     g_JetSfxChannel = (g_JetSfxChannel + 1) & 1;
     if (g_JetSfxChannel == 0) {
@@ -863,7 +813,7 @@ void JetPlaySfx(s16 soundId) {
 }
 
 static void JetUpdateLaserSfx(u8 power) {
-    if (g_JetLaserPitch == 0 && (power)) {
+    if (g_JetLaserPitch == 0 && power) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
         g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
         g_AkaoCmd.params[1] = SFX_JET_LASER;
@@ -886,7 +836,7 @@ static void JetUpdateLaserSfx(u8 power) {
 
 static void JetAudioUpdateVolumes(void) {
     g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT0;
-    g_AkaoCmd.params[0] = g_JetSlot0Volume;
+    g_AkaoCmd.params[0] = g_JetTrackVolume;
     AkaoExec();
     g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
     g_AkaoCmd.params[0] = g_JetLaserVolume;
@@ -902,6 +852,10 @@ static void JetTrackInit(void) {
     JetTrackPathLoad(0, 3);
     g_JetAimMode = 1;
 }
+
+// The slope of the track changes the speed only between these limits.
+#define JET_MIN_SPEED 43000
+#define JET_MAX_SPEED 120000
 
 // Advance the camera along its path and rebuild the view matrices.
 static void JetCameraUpdate(void) {
@@ -921,12 +875,12 @@ static void JetCameraUpdate(void) {
     g_JetCameraRoll.vz = -rot.vz;
     step = rsin(rot.vx) / 15;
     if (step > 0) {
-        if (g_JetSpeed > 43000) {
+        if (g_JetSpeed > JET_MIN_SPEED) {
             g_JetSpeed -= step;
         }
     }
     if (step < 0) {
-        if (g_JetSpeed < 120000) {
+        if (g_JetSpeed < JET_MAX_SPEED) {
             g_JetSpeed -= step;
         }
     }
@@ -941,6 +895,7 @@ static void JetCameraUpdate(void) {
     CompMatrix(&g_JetCameraRollMatrix, &g_JetCameraRot, &g_JetCameraRot);
 }
 
+// The callers pass 0 or 3 for the unused parameter.
 static void JetTrackPathLoad(s32 pathIndex, s32 unused) {
     s32 offset;
     u8* base;
@@ -951,9 +906,11 @@ static void JetTrackPathLoad(s32 pathIndex, s32 unused) {
     g_JetTrackPathLength = *g_JetTrackPathLengths;
 }
 
+// Empty in the game, and nothing calls it.
 static void JetUnusedHook(void) {}
 
-// Read the pad and drive the cursor, the camera tweaks and the pause toggle.
+// Read the pad: move the cursor, fire and pause. The debug mode, g_JetAimMode 0, changes the fog and the speed instead;
+// nothing in the game turns it on.
 static void JetInputUpdate(void) {
     u32 pad;
 
@@ -1090,7 +1047,7 @@ static void JetInputUpdate(void) {
     }
 }
 
-// Reset both draw lists and the object streams for a new run.
+// Empty both draw lists and go to the start of their changes along the track.
 static void JetDrawListsInit(void) {
     JetListLink* list;
     s32 i;
@@ -1126,8 +1083,8 @@ static void JetTrackListsAdvanceAndClean(s32 advance) {
 
     g_JetTrackListsPrevPos = g_JetTrackListsPos;
     g_JetTrackListsPos = g_JetTrackListsPrevPos + advance;
-    prev = g_JetTrackListsPrevPos >> 18;
-    next = g_JetTrackListsPos >> 18;
+    prev = JET_TRACK_SEGMENT(g_JetTrackListsPrevPos);
+    next = JET_TRACK_SEGMENT(g_JetTrackListsPos);
     steps = next - prev;
     g_JetTrackSegment = g_JetTrackSegment + steps;
     for (i = 0; i < steps + g_JetInitialTrackSegmentPending; i++) {
@@ -1175,8 +1132,8 @@ static void JetTrackListsAdvance(s32 speed) {
 
     g_JetTrackListsPrevPos = g_JetTrackListsPos;
     g_JetTrackListsPos = g_JetTrackListsPrevPos + speed;
-    prev = g_JetTrackListsPrevPos >> 18;
-    next = g_JetTrackListsPos >> 18;
+    prev = JET_TRACK_SEGMENT(g_JetTrackListsPrevPos);
+    next = JET_TRACK_SEGMENT(g_JetTrackListsPos);
     g_JetTrackSegmentsCrossed = next - prev;
     g_JetTrackSegment = g_JetTrackSegment + g_JetTrackSegmentsCrossed;
     for (i = 0; i < g_JetTrackSegmentsCrossed + g_JetInitialTrackSegmentPending; i++) {
@@ -1199,7 +1156,8 @@ static void JetTrackListsAdvance(s32 speed) {
     }
 }
 
-static void JetTrackListsClean(s32 unusedArg) {
+// The speed is not used: JetTrackListsAdvance has counted the segments.
+static void JetTrackListsClean(s32 speed) {
     u32 i;
     u32 id;
 
@@ -1230,7 +1188,7 @@ static void JetTriangleListAppend(u16 triangleId) {
     u16 prev;
     u16 next;
 
-    // Neither value is used; the original reserves their registers.
+    // Not used: JetTriangleListRemove begins with the same two lines.
     prev = g_JetTriangleLinks[triangleId].prev;
     next = g_JetTriangleLinks[triangleId].next;
     if (g_JetTriangleListCount == 0) {

@@ -1,6 +1,13 @@
+#ifndef MAGIC_ERUPTION_H
+#define MAGIC_ERUPTION_H
+
 #include "effect.h"
 
+// Steam, lava or fire shoots out of the ground and falls back. The variants of each part are the small files that set
+// macros and include it: _lava red, for one target, _all for all of them.
+
 #define ERUPTION_PARTICLES 300
+#define SPURT_FRAMES 60 // new particles come up, and the hit is at the end
 
 typedef struct {
     s16 startFrame;
@@ -29,4 +36,5 @@ extern u_long g_MagicTexture[];
 
 void MagicDrawEruption(void);
 void MagicUpdatePath(void);
-void MagicSpawnPath(s32 target, s32 caster);
+
+#endif

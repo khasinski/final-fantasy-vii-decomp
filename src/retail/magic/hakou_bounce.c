@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hakou.h"
 
+#define SWING_FRAMES 30 // the caster swings its sword before the wave leaves
+
 extern s32 g_MagicLastTarget;
 extern s32 g_MagicDone;
 extern MagicWaveEffect* g_MagicPageTask;
@@ -9,13 +11,10 @@ extern SVECTOR g_MagicBouncePos;
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 extern u8 g_MagicPrims[2][0x10000];
-extern s16 g_BattleEffectCount;
-
-void SysNop(void);
 
 // The wave goes on from the first target to another.
 void MagicUpdateBounce(void) {
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR direction;
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* wave;
@@ -39,7 +38,7 @@ void MagicUpdateBounce(void) {
     if (effect->frame == FLIGHT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == 20) {
+    if (effect->frame == HIT_END) {
         g_MagicDone = 1;
         effect->startFrame = EFFECT_DONE;
     }
@@ -53,12 +52,12 @@ void MagicWaitForCaster(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (++effect->frame == 30) {
+    if (++effect->frame == SWING_FRAMES) {
         hit = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateHit)];
         hit->target = effect->target;
         hit->caster = effect->caster;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x173);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x173);
     }
 }
 
@@ -87,7 +86,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = &g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
     g_MagicDone = 0;
     g_MagicFirst = 1;
-    for (target = 0; target < 10; target++) {
+    for (target = 0; target < NUM_BATTLE_ACTOR; target++) {
         if ((targets >> target) & 1) {
             break;
         }
@@ -109,6 +108,6 @@ void MagicStartAlternate(s32 targets, s32 lastTarget) {
     g_MagicNextMatrix = g_MagicMatrices;
     g_MagicTargets = targets;
     MagicAnimationRegister(targets, g_MagicLastTarget, 0, MagicBounceTo);
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[g_MagicLastTarget].rootTrans), 0x1A3);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicLastTarget].rootTrans), 0x1A3);
     SysNop();
 }

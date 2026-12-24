@@ -1,10 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
 
-#define SUBTRACT 0x20
-#define JUMPERS 0x60 // the two that attack together
-#define JUMP_START 5000
-#define ACTOR_AWAY 4
+#define UNITS 0x60        // the two that attack together
+#define HIDDEN_DEPTH 5000 // where they start below the ground
 
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
@@ -17,12 +15,11 @@ extern s16 g_MagicCameraScript[];
 extern u8 g_BattleMenuLocked;
 extern u8 g_BattleCameraPlacement;
 
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
-// The shadow of a unit: all its bones pressed on the ground.
-void* MagicAddActor(s32 actor, u_long* ot, s32 shift, void* prim) {
+// A unit that stands in the ground: everything below the ground is pressed flat on it.
+void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {
     BattleModel* model = &g_BattleModels[actor];
     ModelRenderDesc desc;
     MATRIX matrix;
@@ -32,10 +29,10 @@ void* MagicAddActor(s32 actor, u_long* ot, s32 shift, void* prim) {
         if (model->boneModels[i] != NULL) {
             BattleComputeRelativeMatrix(&g_BattleWorldView.m, &model->boneTransforms[i].m, &matrix);
             desc.model = model->boneModels[i];
-            desc.flags = 0x80;
+            desc.flags = MODEL_DEPTH_CUE;
             desc.uvOffset = 0;
             desc.color = 0;
-            desc.tpage = SUBTRACT;
+            desc.tpage = BLEND_ADD;
             desc.clut = model->clutOffset;
             prim = MagicAddGroundedPrims(&desc, ot, shift, prim, &matrix, &g_BattleWorldView.m);
         }
@@ -62,19 +59,20 @@ s32 MagicAddDust(SVECTOR* pos, s32 count) {
     return count;
 }
 
+// The unit comes up out of the ground in a cloud of dust.
 void MagicDrawLanding(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            g_BattleModels[effect->startFrame].rootTrans.vy = JUMP_START;
+            g_BattleModels[effect->startFrame].rootTrans.vy = HIDDEN_DEPTH;
             effect->frame++;
             return;
         }
         if (effect->frame < 15) {
-            g_BattleModels[effect->startFrame].rootTrans.vy -= JUMP_START / 15;
+            g_BattleModels[effect->startFrame].rootTrans.vy -= HIDDEN_DEPTH / 15;
             if (effect->frame == 14) {
-                g_BattleModels[effect->startFrame].specialFlags &= ~ACTOR_AWAY;
+                g_BattleModels[effect->startFrame].specialFlags &= ~BATTLE_MODEL_HIDDEN;
                 g_BattleModels[effect->startFrame].rootTrans.vy = 0;
             }
             g_MagicLandingDust += 256;
@@ -84,20 +82,21 @@ void MagicDrawLanding(void) {
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
+// The unit sinks into the ground again.
 void MagicDrawLeaving(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            g_BattleModels[effect->startFrame].specialFlags |= ACTOR_AWAY;
+            g_BattleModels[effect->startFrame].specialFlags |= BATTLE_MODEL_HIDDEN;
             effect->frame++;
             return;
         }
         if (effect->frame < 30) {
-            g_BattleModels[effect->startFrame].rootTrans.vy += JUMP_START / 30;
+            g_BattleModels[effect->startFrame].rootTrans.vy += HIDDEN_DEPTH / 30;
             g_MagicLeavingDust += 256;
             g_MagicLeavingDust = MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLeavingDust);
         } else {
@@ -105,14 +104,14 @@ void MagicDrawLeaving(void) {
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
-void MagicStartLanding(s32 target, s32 arg) {
+void MagicStartLanding(s32 target, s32 caster) {
     g_BattleEffectSlots[BattleEffectRegister(MagicDrawLanding)].startFrame = target;
 }
 
-void MagicStartLeaving(s32 target, s32 arg) {
+void MagicStartLeaving(s32 target, s32 caster) {
     g_BattleEffectSlots[BattleEffectRegister(MagicDrawLeaving)].startFrame = target;
 }
 
@@ -187,7 +186,7 @@ void MagicUpdateArrival(void) {
                 dust = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFirstDust)];
                 dust->pos.vx = -2500;
                 dust->pos.vz = -3500;
-                BattleAkaoCommand(0x20, 0x40, 0x14C);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x14C);
             }
         } else if ((frame -= 10) < 28) {
             if (frame == 0) {
@@ -196,11 +195,10 @@ void MagicUpdateArrival(void) {
             }
         } else if ((frame -= 28) < 15) {
             if (frame == 0) {
-                MagicAnimationRegister(JUMPERS, 0, 0, MagicStartLanding);
-                BattleAkaoCommand(0x20, 0x40, 0x152);
+                MagicAnimationRegister(UNITS, 0, 0, MagicStartLanding);
+                BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x152);
             }
-        } else if ((frame -= 15) < 30) {
-        } else {
+        } else if ((frame -= 15) >= 30) {
             effect->startFrame = EFFECT_DONE;
             g_BattleMenuLocked = 0;
             g_BattleCameraPlacement = 1;
@@ -224,8 +222,8 @@ void MagicUpdateDeparture(void) {
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSecondDust)];
             dust->pos.vx = -2500;
             dust->pos.vz = -3500;
-            MagicAnimationRegister(JUMPERS, 0, 0, MagicStartLeaving);
-            BattleAkaoCommand(0x20, 0x40, 0x278);
+            MagicAnimationRegister(UNITS, 0, 0, MagicStartLeaving);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x278);
         }
         if (effect->frame >= 46) {
             effect->startFrame = EFFECT_DONE;

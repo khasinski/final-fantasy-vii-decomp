@@ -13,7 +13,7 @@ typedef struct {
     s16 height;
     s16 type; // or the side a petal leans to
     s16 pad1C;
-    s16 target;
+    s16 caster; // who throws the bottle down
 } MagicBottleEffect;
 
 #define SHARD_COUNT 176
@@ -21,8 +21,8 @@ typedef struct {
 #define RING_FRAMES 20
 #define PETAL_FRAMES 40
 #define SHELL_FRAMES 20
+#define SHARD_FRAMES 20
 #define TRAIL_FRAMES 6
-#define UPDATE_FRAMES 100
 
 extern MagicBottleEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];

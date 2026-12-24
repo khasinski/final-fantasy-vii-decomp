@@ -9,6 +9,7 @@ extern SpriteRenderDesc g_MagicSpark;
 extern ModelRenderDesc g_MagicWave;
 extern SpriteRenderDesc g_MagicWaveGlow;
 
+// The blue version keeps the scale of the wave in a variable and draws the glow into the other buffer.
 #ifdef HEAT_GLOBAL_SCALE
 extern VECTOR g_MagicWaveScale;
 #define WAVE_SCALE g_MagicWaveScale
@@ -18,12 +19,16 @@ extern VECTOR g_MagicWaveScale;
 #define WAVE_GLOW_BUFFER g_MagicPrimBuffer
 #endif
 
+#define FLAME_FRAMES 15
+#define WAVE_FRAMES 20
+#define WAVE_SPEED 240
+
 // A twisted flame that turns while it rises.
 void MagicDrawSwirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->angle;
@@ -44,14 +49,14 @@ void MagicDrawSwirl(void) {
     if (!g_BattlePaused) {
         effect->pos.vy -= 100;
         effect->angle += 0x100;
-        if (++effect->frame == 15) {
+        if (++effect->frame == FLAME_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicDrawSpark(void) {
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSpark.frameIndex = effect->shape;
@@ -59,7 +64,7 @@ void MagicDrawSpark(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 300;
-        if (++effect->frame == 15) {
+        if (++effect->frame == FLAME_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -73,7 +78,7 @@ void MagicDrawWave(void) {
     SVECTOR rotation;
     MATRIX view;
     MATRIX world;
-    MagicHeatEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicHeatEffect* effect = CURRENT_EFFECT;
     MagicHeatEffect* child;
     s16 sparkRadius;
     s16 radius;
@@ -109,8 +114,8 @@ void MagicDrawWave(void) {
     g_MagicWaveGlow.color.r = g_MagicWaveGlow.color.g = g_MagicWaveGlow.color.b = 0x80 - effect->frame * 6;
     WAVE_GLOW_BUFFER = BattleSpriteAnimAdd(&g_MagicWaveGlow, g_cDb->ot, 12, WAVE_GLOW_BUFFER);
     if (!g_BattlePaused) {
-        sparkRadius = effect->frame * 240;
-        radius = effect->frame * 240;
+        sparkRadius = effect->frame * WAVE_SPEED;
+        radius = effect->frame * WAVE_SPEED;
 #ifdef HEAT_GLOBAL_SCALE
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
 #endif
@@ -138,7 +143,7 @@ void MagicDrawWave(void) {
             child->pos.vz = (rsin(angle) * radius) >> 12;
             child->pos.vy = 0;
         }
-        if (++effect->frame == 20) {
+        if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

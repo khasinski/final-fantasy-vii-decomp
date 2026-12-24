@@ -7,11 +7,46 @@
 #include <game.h>
 #include <libgte.h>
 #include <libgpu.h>
+#include <libetc.h>
 #include <akao.h>
+
+#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#define SUB_SPANISH
+#endif
+
+#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(SUB_SPANISH)
+#define SUB_TRANSLATED // the texts are neither English nor Japanese
+#endif
+
+#if defined(RETAIL_PAL) || defined(SUB_TRANSLATED)
+#define SUB_PAL
+#endif
+
+// The picture, and its middle in each of the two buffers.
+#define SUB_SCREEN_W 320
+#define SUB_SCREEN_H 240
+#define SUB_CENTER_X 160
+#define SUB_CENTER_Y 150
+
+#define SUB_CIRCLE 0x1000
+#define SUB_HALF_CIRCLE 0x800
+
+// Brings an angle that is less than a circle too far into the range of a half circle to both sides.
+#define SUB_WRAP_ANGLE(angle)                                                                      \
+    if ((angle) > SUB_HALF_CIRCLE) {                                                               \
+        (angle) -= SUB_CIRCLE;                                                                     \
+    }                                                                                              \
+    if ((angle) < -SUB_HALF_CIRCLE) {                                                              \
+        (angle) += SUB_CIRCLE;                                                                     \
+    }
+
+// The same angle from 0 to a whole circle.
+#define SUB_FULL_ANGLE(angle) (((angle) + SUB_CIRCLE) & (SUB_CIRCLE - 1))
 
 #define SUB_MAP_SIDE 64
 #define SUB_MAP_CELLS (SUB_MAP_SIDE * SUB_MAP_SIDE)
 #define SUB_CELL_SIZE 64
+#define SUB_MISSIONS 6 // the story and the five levels of the Gold Saucer
 #define SUB_ENEMIES 12
 #define SUB_TUBES 4
 #define SUB_WAYPOINTS 128
@@ -21,26 +56,88 @@
 #define SUB_TRAIL_POINTS 5
 #define SUB_OT_LENGTH 1536
 
-// Places of the files in memory.
+// X and Z go from -SUB_SEA_HALF to SUB_SEA_HALF, Y from the surface at 0 down to SUB_SEA_DEPTH.
+#define SUB_SEA_HALF 0x800
+#define SUB_SEA_DEPTH 1024
+#define SUB_DEPTH_STEPS 16 // from the surface to the ground
+// A number of squares as a coordinate with its fraction, and whether one is beyond the border.
+#define SUB_CELLS_TO_POS(cells) ((cells) << 18)
+#define SUB_IS_BEYOND(pos) ((u32)((pos) + (SUB_SEA_HALF << 12)) > SUB_SEA_HALF * 2 << 12)
+
+#define SUB_PLAYER_HP 0x4000
+#define SUB_TORPEDO_DAMAGE 0x100
+#ifdef RETAIL_JP
+#define SUB_MINE_DAMAGE 0x1000
+#else
+#define SUB_MINE_DAMAGE 0x800
+#endif
+
+// The levels of speed of the player. The first and the last one hold only as long as the button is held.
+#define SUB_SPEEDS 19
+#define SUB_SPEED_STOP 9
+
+// Where a TIM file is unpacked.
 #define SUB_TIM_BUFFER 0x80100000
 
-// How a level ends, and the message that is shown. In the first mission sinking the leader is enough.
+// How a level ends. In the first mission sinking the leader is enough.
 #define SUB_END_WON 1
 #define SUB_END_DEAD 2
 #define SUB_END_TIME 3
 #define SUB_END_QUIT 5
 
+// The command of a sprite, alone and in the word of its colour (BGR); BLEND is half transparent.
+#define SUB_SPRITE_CODE 0x64
+#define SUB_SEMI_TRANS 2
+#define SUB_SPRITE_COLOR(color) (SUB_SPRITE_CODE << 24 | (color))
+#define SUB_SPRITE_BLEND(color) ((SUB_SPRITE_CODE | SUB_SEMI_TRANS) << 24 | (color))
+
+// The palettes of the display, by their distance from the first one, which most instruments have.
+#define SUB_CLUT_ALARM 1 // and the beams of the dials
+#define SUB_CLUT_DIAL 2
+#define SUB_CLUT_LAMP 3 // and the warnings
+#define SUB_CLUT_HELP 4
+#define SUB_CLUT_TEXT 5
+#define SUB_CLUT_CLOCK 7
+
+// The messages of g_SubMessagePrims. For the first three ends the number is that of the message.
+#define SUB_MESSAGE_NONE 0
+#define SUB_MESSAGE_INCOMPLETE SUB_END_DEAD
+#define SUB_MESSAGE_PAUSE 4
+#define SUB_MESSAGE_QUIT 5
+#define SUB_MESSAGE_SCORE 6
+#define SUB_MESSAGE_TARGET 7
+#define SUB_MESSAGES 8
+
+// The layers of the display, see g_SubHudPrims. The instruments come first and appear one after another.
+#define SUB_LAYER_INSTRUMENTS 14 // their number
+#define SUB_LAYER_TEXT_MODE 14
+#define SUB_LAYER_HELP 15
+#define SUB_LAYER_MESSAGE 16
+#define SUB_LAYER_SECOND_MESSAGE 17
+#define SUB_LAYER_TINT 19
+#define SUB_LAYERS 20
+#define SUB_ALERT_LAYERS 8 // of g_SubAlertOt; three are used
+
+// The sounds. Each of the four slots has its use: the sonar, the engines, the torpedoes, and shots and bursts.
+#define SUB_SOUND_SONAR 0x195
+#define SUB_SOUND_FIRE 0x1D2
+#define SUB_SOUND_MINE 0x229
+#define SUB_SOUND_HIT 0x22A
+#define SUB_SOUND_TORPEDOES 0x230 // goes on all the time
+#define SUB_SOUND_ENGINES 0x238   // as well
+
 // A torpedo tube of either side: a state above the frames that are left.
 #define SUB_TUBE_LOADING 0x10000
 #define SUB_TUBE_READY 0x20000
 
-// What the player is warned of.
+// What the player is warned of. No code reads the "BEHIND" bits.
 #ifdef RETAIL_JP
 #define SUB_ALERT_FLOOR_MASK 0x0003
-#define SUB_ALERT_FLOOR_HIT 0x0002
+#define SUB_ALERT_FLOOR_NEAR 0x0001
+#define SUB_ALERT_FLOOR_HIT 0x0002 // or the border of the sea
 #define SUB_ALERT_MINE 0x0004
-#define SUB_ALERT_ENEMY_NEAR 0x0100
-#define SUB_ALERT_TORPEDO_NEAR 0x0200
+#define SUB_ALERT_ENEMY_BEHIND 0x0100
+#define SUB_ALERT_TORPEDO_BEHIND 0x0200
 #define SUB_ALERT_ENEMY 0x0400
 #define SUB_ALERT_TORPEDO 0x0800
 #else
@@ -50,10 +147,10 @@
 #define SUB_ALERT_RIGHT 0x0008
 #define SUB_ALERT_FLOOR_MASK 0x0300
 #define SUB_ALERT_FLOOR_NEAR 0x0100
-#define SUB_ALERT_FLOOR_HIT 0x0200
+#define SUB_ALERT_FLOOR_HIT 0x0200 // or the border of the sea
 #define SUB_ALERT_MINE 0x0400
-#define SUB_ALERT_ENEMY_NEAR 0x1000
-#define SUB_ALERT_TORPEDO_NEAR 0x2000
+#define SUB_ALERT_ENEMY_BEHIND 0x1000
+#define SUB_ALERT_TORPEDO_BEHIND 0x2000
 #define SUB_ALERT_ENEMY 0x4000
 #define SUB_ALERT_TORPEDO 0x8000
 #endif
@@ -62,11 +159,11 @@
 #ifdef RETAIL_JP
 #define SUB_SND_RANGE 320
 #define SUB_SND_VOL_DIV 4
-#define SUB_SND_PARAM1 2
+#define SUB_SND_STEPS 2 // of the slide to a new volume or side
 #else
 #define SUB_SND_RANGE 256
 #define SUB_SND_VOL_DIV 2
-#define SUB_SND_PARAM1 4
+#define SUB_SND_STEPS 4
 #endif
 
 typedef struct {
@@ -74,46 +171,44 @@ typedef struct {
     /* 0x4 */ s32 size;
 } SubFile;
 
-#define SUB_FILE_LBA 0
-#define SUB_FILE_SIZE 1
-
 typedef struct {
     /* 0x00 */ u32 mode;
-    /* 0x04 */ RECT crect;
-    /* 0x0C */ RECT prect;
+    /* 0x04 */ RECT pixelRect;
+    /* 0x0C */ RECT clutRect;
     /* 0x14 */ u16 tpage;
     /* 0x16 */ u16 clut;
 } SubTimInfo;
 
-// A square of the sea floor. The heights change step by step after a hit.
+// A square of the sea floor. Y grows downward. Where the sonar finds a mine, a column rises from the floor to the mine
+// and sinks again; SubUpdateColumns moves it and tells the neighbours.
 typedef struct {
-    /* 0x0 */ u16 height;
-    /* 0x2 */ u16 hDown; // of the neighbours
-    /* 0x4 */ u16 hLeft;
-    /* 0x6 */ u16 hRight;
-    /* 0x8 */ u16 hUp;
+    /* 0x0 */ u16 topY; // of the column; floorY without one
+    /* 0x2 */ u16 downY; // topY of the neighbours
+    /* 0x4 */ u16 leftY;
+    /* 0x6 */ u16 rightY;
+    /* 0x8 */ u16 upY;
     /* 0xA */ u16 flags;
-    /* 0xC */ u16 mineY; // without a mine the height of the start
+    /* 0xC */ u16 mineY; // without a mine floorY
     /* 0xE */ u16 floorY;
 } SubMapCell;
 
 #define SUB_CELL_SONAR 0x1000
 #define SUB_CELL_MINE 0x2000
 #define SUB_CELL_EXPLODING 0x8000 // the low byte counts the frames
+#define SUB_CELL_BURST_TIME 0x80
+// Whether something at this height touches the mine of a square.
+#define SUB_AT_MINE(y, cell) ((u32)((y) - (cell)->mineY + 63) < 63)
 
 typedef struct SubWaypoint SubWaypoint;
 struct SubWaypoint {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 pad0C;
+    /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 radius; // near enough to go on to the next one
     /* 0x14 */ s32 speed;
     /* 0x18 */ union {
         u32 idx; // in the file
         SubWaypoint* ptr;
     } next;
-    /* 0x1C */ s32 pad1C;
+    /* 0x1C */ s32 pad1C; // no code reads it
 };
 
 typedef struct {
@@ -124,15 +219,9 @@ typedef struct {
 
 // Start of the player in the file of a level.
 typedef struct {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 pad0C;
+    /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 hp;
-    /* 0x14 */ s16 rx;
-    /* 0x16 */ s16 ry;
-    /* 0x18 */ s16 rz;
-    /* 0x1A */ s16 pad1A;
+    /* 0x14 */ SVECTOR rot;
     /* 0x1C */ s32 speed; // sixteenths of the speeds of the table
     /* 0x20 */ s32 camera;
     /* 0x24 */ s32 model;
@@ -140,15 +229,9 @@ typedef struct {
 
 // Start of an enemy in the file of a level.
 typedef struct {
-    /* 0x00 */ s32 x;
-    /* 0x04 */ s32 y;
-    /* 0x08 */ s32 z;
-    /* 0x0C */ s32 pad0C;
+    /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 hp;
-    /* 0x14 */ s16 rx;
-    /* 0x16 */ s16 ry;
-    /* 0x18 */ s16 rz;
-    /* 0x1A */ s16 pad1A;
+    /* 0x14 */ SVECTOR rot;
     /* 0x1C */ s32 speed;
     /* 0x20 */ s32 targetSpeed;
     /* 0x24 */ s32 flags;
@@ -167,12 +250,23 @@ typedef struct {
     /* 0xC */ s32 count; // one more than there are faces
 } SubModel;
 
+#define SUB_MODEL_POLYS 200 // room for the faces of a model; the large one has 150
+
+// The models of g_SubModels.
+enum SubModelNumber {
+    SUB_MODEL_YELLOW = 0, // most enemies
+    SUB_MODEL_BLUE = 1,   // the player
+    SUB_MODEL_LARGE = 2,  // red
+    SUB_MODEL_RED = 3
+};
+
 // States of the lock on an enemy.
-#define SUB_LOCK_MASK 0xF00
+#define SUB_LOCK_MASK 0xF00 // any of them
 #define SUB_LOCK_FOUND 0x100
 #define SUB_LOCK_SEEN 0x200
 #define SUB_LOCK_READY 0x400
 #define SUB_LOCK_ON 0x800
+#define SUB_LOCK_TIME 45 // frames until the lock goes back one state
 
 #define SUB_ENEMY_ALIVE 0x01
 #define SUB_ENEMY_STOPPED 0x02 // it left the sea
@@ -256,29 +350,26 @@ typedef struct {
     /* 0x05C */ SVECTOR moveRot;
     /* 0x064 */ SVECTOR moveDir;
     /* 0x06C */ s32 camera;
-    /* 0x070 */ s32 farCamera; // the fifth preset is on
+    /* 0x070 */ s32 farCamera; // SUB_CAMERA_FAR is on
     /* 0x074 */ s32 camDist;
     /* 0x078 */ s32 pad78[4]; // no code reads or writes it
     /* 0x088 */ SVECTOR viewPos; // the point of the sea floor that it looks at
     /* 0x090 */ s32 cell;
     /* 0x094 */ s32 camMode;
-    /* 0x098 */ s32 camFixed; // the camera does not turn with the submarine
+    /* 0x098 */ s32 camFixed; // the camera does not pitch with the submarine
     /* 0x09C */ u32 alerts;
 #ifndef RETAIL_JP
-    /* 0x0A0 */ s32 turnsBack; // it turns without the pad
+    /* 0x0A0 */ s32 turnsAway; // it turns without the pad, because something is ahead
     /* 0x0A4 */ s32 lastTurn; // see SUB_TURN_RIGHT
 #endif
-    /* 0x0A8 */ s32 speedLevel;
+    /* 0x0A8 */ s32 speedLevel; // see g_SubSpeeds
     /* 0x0AC */ s32 speed;
     /* 0x0B0 */ SubModel* model;
     /* 0x0B4 */ s32 tubes[SUB_TUBES];
 } SubPlayer;
 
 typedef struct {
-    /* 0x00 */ s16 rx;
-    /* 0x02 */ s16 ry;
-    /* 0x04 */ s16 rz;
-    /* 0x06 */ s16 pad06;
+    /* 0x00 */ SVECTOR rot;
     /* 0x08 */ s32 dist;
     /* 0x0C */ s32 fov;
     /* 0x10 */ s32 mode;
@@ -288,8 +379,12 @@ typedef struct {
     /* 0x20 */ s32 sonarRange;
     /* 0x24 */ s32 sonarWidth;
     /* 0x28 */ s32 sonarSpeed;
-    /* 0x2C */ s32 pad2C;
+    /* 0x2C */ s32 pad2C; // no code reads it
 } SubCamPreset;
+
+// The cameras that a button goes through, and the one that another button switches on.
+#define SUB_CAMERAS 4
+#define SUB_CAMERA_FAR 4
 
 // Which way the player turned last.
 #define SUB_TURN_RIGHT 1
@@ -371,7 +466,7 @@ typedef struct {
 #define SUB_QUIT_LAST 10
 #define SUB_TARGET_LAST 8
 #define SUB_SCORE_LAST 10
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(SUB_SPANISH)
 #define SUB_COMPLETE_LAST 14
 #define SUB_INCOMPLETE_LAST 16
 #define SUB_TIME_LIMIT_LAST 14
@@ -423,13 +518,26 @@ typedef struct {
     /* 0x5C */ SPRT label;
 } SubDial;
 
+// The rectangle that makes the picture red when the battle is lost: its colour is added.
 typedef struct {
     /* 0x0 */ DR_MODE mode;
     /* 0xC */ TILE tile;
-} SubFade;
+} SubTint;
 
 // The part of an address that fits in the tag of a primitive.
 #define SUB_ADDR(p) (((u_long)(p) << 8) >> 8)
+// The length of a primitive in its tag.
+#define SUB_LENGTH(type) ((sizeof(type) / 4 - 1) << 24)
+// The address that ends a list, and the tag of a primitive that is the last one.
+#define SUB_LIST_END 0xFFFFFF
+#define SUB_LAST_TAG(type) (SUB_LENGTH(type) | SUB_LIST_END)
+
+// The commands of primitives in the word of their first colour. The lines and the quad are half transparent.
+#define SUB_CODE_LINE_F2 0x42000000
+#define SUB_CODE_LINE_F3 0x4A000000
+#define SUB_CODE_POLY_G3 0x30000000
+#define SUB_CODE_POLY_G4 0x3A000000
+#define SUB_LINE_END 0x55555555 // the end of a line of several points
 
 #define SUB_PAUSED 1
 #define SUB_FINISHED 2
@@ -437,7 +545,7 @@ typedef struct {
 #define SUB_QUIT_YES 8
 
 extern u32 g_SubSinCos[4096]; // the sine is in the low half
-#define SUB_SINCOS(angle) g_SubSinCos[((angle) + 0x1000) & 0xFFF]
+#define SUB_SINCOS(angle) g_SubSinCos[SUB_FULL_ANGLE(angle)]
 extern s16 g_SubAtan[1025];
 
 // The table by its halves.
@@ -446,15 +554,25 @@ typedef struct {
     s16 cosine;
 } SubSinCos;
 
-#define SUB_SINCOS_PAIR(angle) (((SubSinCos*)g_SubSinCos)[((angle) + 0x1000) & 0xFFF])
+#define SUB_SINCOS_PAIR(angle) (((SubSinCos*)g_SubSinCos)[SUB_FULL_ANGLE(angle)])
+
+// Neighbours below are often single variables on purpose. As members of one structure the compiler reaches several of
+// them through one register, and then a function that uses them differs: the sonar, the tubes, the counts of enemies,
+// g_SubDrawPos and g_SubDrawRot, the buttons, the tables of the tilt, the axes, and g_SubBuffer with g_SubOtFar. The
+// parts of the file of the level are single as well: with g_SubWaypoints in one structure, SubLoadLevel differs.
 
 // Files.
-extern SubFile g_SubSoundFiles[2];
+extern SubFile g_SubMusicFiles[2];
 extern SubFile g_SubTextTim;
 extern SubFile g_SubGaugeTim;
-extern s32 g_SubLevelFiles[6 * 2]; // see SUB_FILE_LBA
+// The place and the size of each level by turns. As SubFile, or as rows of two, SubLoadLevel differs.
+#define SUB_FILE_LBA 0
+#define SUB_FILE_SIZE 1
+extern s32 g_SubLevelFiles[SUB_MISSIONS * 2];
 
-// The buttons of the pads. In the last one the direction buttons of the first pad repeat.
+// The buttons of the pads. In the last word of the first pad those of g_SubRepeatButtons repeat.
+#define SUB_REPEAT_BUTTONS 5
+#define SUB_REPEAT_DELAY 10 // frames until the first repetition
 extern u16 g_SubPadHeld;
 extern u16 g_SubPadLast;
 extern u16 g_SubPadPressed;
@@ -463,8 +581,8 @@ extern u16 g_SubPad2Held;
 extern u16 g_SubPad2Last;
 extern u16 g_SubPad2Pressed;
 extern u16 g_SubPad2Repeated;
-extern u16 g_SubRepeatTimers[6]; // the last entry is not used
-extern u16 g_SubRepeatButtons[6];
+extern u16 g_SubRepeatTimers[SUB_REPEAT_BUTTONS + 1]; // the last entry of both is not used
+extern u16 g_SubRepeatButtons[SUB_REPEAT_BUTTONS + 1];
 
 extern u8 g_SubMission; // 0 in the story, then the levels of the Gold Saucer
 extern s16 g_SubResult;
@@ -491,13 +609,17 @@ extern s16 g_SubWindowX[2];
 extern s16 g_SubWindowZ[2];
 
 // The searchlight of the player: beyond the cone and the distance only the colour of the depth is left.
-extern SVECTOR g_SubLightPos;
-extern SVECTOR g_SubLightDir;
+typedef struct {
+    /* 0x0 */ SVECTOR pos;
+    /* 0x8 */ SVECTOR dir;
+} SubLight;
+
+extern SubLight g_SubLight; // SubMovePlayer moves it with the submarine
 extern CVECTOR g_SubLightColor;
 extern s32 g_SubLightFar;
 extern s32 g_SubLightMinCos;
 extern s16 g_SubLightFalloff[129]; // from the edge of the cone to its middle
-extern u32 g_SubDepthColors[17];
+extern u32 g_SubColumnColors[SUB_DEPTH_STEPS + 1];
 
 // Square roots of 1 to 4, and what a vector of such a length is multiplied with.
 extern u16 g_SubSqrt[192];
@@ -511,31 +633,32 @@ extern s32 g_SubEnemySunk;
 extern s32 g_SubEnemySinking;
 extern s32 g_SubTotalEnemyHp;
 extern s32 g_SubEnemiesFire;
-extern s32 g_SubSeaBlend; // the sea is drawn half transparent
+extern s32 g_SubSeaBlend; // the filled squares of the sea floor are half transparent
 extern SubTimInfo g_SubTextTimInfo;
 extern SubTimInfo g_SubGaugeTimInfo;
 extern s32 g_SubTubeTime;
 extern s32 g_SubAlertVolume;
 
-extern SubCamPreset g_SubCamPresets[];
+extern SubCamPreset g_SubCamPresets[SUB_CAMERAS + 1];
 
-// The line of sight of the player: its start and its direction.
-typedef struct {
-    SVECTOR pos;
-    SVECTOR dir;
-} SubSight;
-
-extern SubSight g_SubSight;
 extern SubCamInterp g_SubCamInterp;
 extern SubShake g_SubShake;
 extern SubModel g_SubModels[4];
 
 extern SubPlayer g_SubPlayer;
-extern s32 g_SubSpeeds[19];
-extern s32 g_SubShots; // all torpedoes that the player fired
+extern s32 g_SubSpeeds[SUB_SPEEDS];
+extern s32 g_SubMisses; // torpedoes of the player that lost their target or did not reach it
 extern s32 g_SubTubeSide;
 extern s32 g_SubTubeUp;
 extern s32 g_SubTrailTime;
+extern u32 g_SubTrailHeads[5][4]; // the colours of the front, four for each state of a torpedo
+extern u32 g_SubTrailShades[SUB_TRAIL_POINTS + 1]; // from the front to the end
+extern POLY_G4 g_SubTrailPrims[2][(SUB_TORPEDOES + 1) * SUB_TRAIL_POINTS];
+// How the tilt of the camera and the roll of the submarine follow the 33 steps of a turn.
+extern s16 g_SubTiltX[33];
+extern s16 g_SubTiltY[33];
+extern s16 g_SubTiltZ[33];
+extern s16 g_SubRoll[33];
 extern s32 g_SubSonarOn;
 extern s32 g_SubSonarRange;
 extern s32 g_SubSonarWidth;
@@ -547,7 +670,7 @@ extern SubMapCell g_SubMapCells[SUB_MAP_CELLS];
 extern SVECTOR g_SubMinePlaces[SUB_MINES]; // the last number is that of the square
 
 // The file of the level.
-extern u8 g_SubHeightData[SUB_MAP_CELLS];
+extern u8 g_SubFloorDepths[SUB_MAP_CELLS]; // a high number is deep
 extern s32 g_SubTimeLimit;
 extern s32 g_SubSeaLevel;
 extern s32 g_SubMinDepth;
@@ -559,29 +682,28 @@ extern SubPlayerStart g_SubPlayerStart;
 extern SubEnemyStart g_SubEnemyStarts[SUB_ENEMIES];
 extern SubWaypoint g_SubWaypoints[SUB_WAYPOINTS];
 
-extern u8 g_SubSoundBuffer0[];
-extern u8 g_SubSoundBuffer1[];
+extern u8 g_SubStoryMusic[];
+extern u8 g_SubAlertMusic[];
 
-// Drawing.
+// Drawing. The markers get smaller with the distance.
+#define SUB_MARKER_SIZES 8
 extern DRAWENV g_SubDrawEnvs[2];
 extern DISPENV g_SubDispEnvs[2];
 extern MATRIX g_SubViewMatrix;
 extern SVECTOR g_SubDrawPos;
 extern SVECTOR g_SubDrawRot;
-extern u8 g_SubModelPrims[2][67200];
-extern u8 g_SubFloorPrims[2][0x30000];
+extern POLY_G3 g_SubModelPrims[2][SUB_ENEMIES * SUB_MODEL_POLYS];
+extern u8 g_SubColumnPrims[2][0x30000];
 extern u_long g_SubOt[2][SUB_OT_LENGTH];
-extern u_long g_SubHudOt[20];
-extern u_long g_SubAlertOt[8];
-extern s16 g_SubMarkerSizes[8];
-extern u8 g_SubDepthPrims[2][5184];
-extern u8 g_SubPlayerDepthPrims[2][768];
+extern u_long g_SubHudOt[SUB_LAYERS];
+extern u_long g_SubAlertOt[SUB_ALERT_LAYERS];
+#ifndef RETAIL_JP
+extern s16 g_SubMarkerSizes[SUB_MARKER_SIZES];
+#endif
+extern LINE_F3 g_SubDepthPrims[2][SUB_ENEMIES * (SUB_SEA_DEPTH / 64 + 2)]; // a line every 64 units
+extern LINE_F3 g_SubPlayerDepthPrims[2][32];
 extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
-extern u8 g_SubPlayerPrims[2][5600];
-// The rectangle that darkens the picture when the battle is over.
-extern u8 g_SubFadeRed;
-extern s16 g_SubFadeX;
-extern s16 g_SubFadeY;
+extern POLY_G3 g_SubPlayerPrims[2][SUB_MODEL_POLYS];
 extern SubModeSprite g_SubAlertSprites[4];
 extern SubGauge g_SubDepthGauge;
 extern SubGauge g_SubSpeedGauge;
@@ -612,7 +734,7 @@ extern s32 g_SubLeftSignalFrame;
 extern SPRT g_SubClock[6];
 extern SPRT g_SubHelp;
 extern DR_MODE g_SubTextMode;
-extern SubFade g_SubFade;
+extern SubTint g_SubRedTint;
 extern SPRT g_SubTextComplete[SUB_COMPLETE_LAST + 1];
 extern SPRT g_SubTextIncomplete[SUB_INCOMPLETE_LAST + 1];
 extern SPRT g_SubTextTimeLimit[SUB_TIME_LIMIT_LAST + 1];
@@ -620,19 +742,19 @@ extern SPRT g_SubTextPause[SUB_PAUSE_LAST + 1];
 extern SPRT g_SubTextQuit[SUB_QUIT_LAST + 1];
 extern SPRT g_SubTextTarget[SUB_TARGET_LAST + 1]; // with the sunk and all enemies
 extern SPRT g_SubTextScore[SUB_SCORE_LAST + 1];
-extern SubPrimSpan g_SubHudPrims[];
-extern SubPrimSpan g_SubOverlayPrims[];
+extern SubPrimSpan g_SubHudPrims[SUB_LAYERS];
+extern SubPrimSpan g_SubMessagePrims[SUB_MESSAGES];
 
 // The number of the square at a place, or of the nearest one of the map.
 static inline s32 SubCellAt(s32 x, s32 z) {
-    x = (x + 0x800) / SUB_CELL_SIZE;
+    x = (x + SUB_SEA_HALF) / SUB_CELL_SIZE;
     if (x < 0) {
         x = 0;
     }
     if (x > SUB_MAP_SIDE - 1) {
         x = SUB_MAP_SIDE - 1;
     }
-    z = (0x800 - z) / SUB_CELL_SIZE;
+    z = (SUB_SEA_HALF - z) / SUB_CELL_SIZE;
     if (z < 0) {
         z = 0;
     }
@@ -644,7 +766,7 @@ static inline s32 SubCellAt(s32 x, s32 z) {
 
 u16 SubMain(u8 mission);
 void SubStartPlayer(SubPlayerStart* start);
-void SubInitMinePrims(s32 count);
+void SubListMines(s32 count);
 void SubControlPlayer(void);
 void SubMovePlayer(void);
 void SubProbePlayer(void);
@@ -652,7 +774,7 @@ void SubDrawPlayerDepth(void);
 void SubDrawMines(void);
 void SubUpdateTorpedoes(void);
 void SubDrawTrails(void);
-void SubDrawSea(void);
+void SubDrawSeaFloor(void);
 void SubUpdateHud(void);
 void SubUpdateShake(void);
 void SubLoadTextures(void);
@@ -667,8 +789,8 @@ void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
 void SubStartEndCamera(void);
 void SubStepCamera(void);
 void SubTrimOt(void);
-POLY_F4* SubDrawFloor(void);
-void SubUpdateFloor(void);
+POLY_F4* SubDrawColumns(void);
+void SubUpdateColumns(void);
 void SubAimEnemies(void);
 void SubUpdateEnemies(void);
 void SubUpdateLock(void);
@@ -680,7 +802,7 @@ void SubLocateTorpedo(SubTorpedo* torpedo);
 void SubDrawMarkers(void);
 void SubInitEnemies(SubEnemyStart* start);
 void SubInitHud(void);
-void SubLoadSoundBank(u8 mission);
+void SubLoadMusic(u8 mission); // the mission is not used
 void SubLoadTim(u8* buf, SubTimInfo* info);
 void SubInitMapCells(void);
 void SubPlaceMines(s16 count);

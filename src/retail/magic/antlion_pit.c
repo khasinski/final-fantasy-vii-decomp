@@ -1,5 +1,4 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
 
 extern AntlionEffect g_BattleEffectSlots[];
@@ -23,21 +22,21 @@ void MagicInitPitMesh(void) {
     s32 angle;
     s32 nextAngle;
 
-    for (ring = 0; ring < 16; ring++) {
+    for (ring = 0; ring < PIT_RINGS; ring++) {
         inner = ring * 4;
         outer = inner + 4;
         if (outer >= 64) {
             outer = 63;
         }
-        for (segment = 0; segment < 16; segment++) {
+        for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             next = segment + 1;
             quad = &g_MagicPitMesh->quads[ring][segment];
             quad->v[0] = &g_MagicPitMesh->verts[ring][segment];
-            quad->v[1] = &g_MagicPitMesh->verts[ring][next % 16];
+            quad->v[1] = &g_MagicPitMesh->verts[ring][next % PIT_SEGMENTS];
             quad->v[2] = &g_MagicPitMesh->verts[ring + 1][segment];
-            quad->v[3] = &g_MagicPitMesh->verts[ring + 1][next % 16];
-            angle = segment * 256;
-            nextAngle = next * 256;
+            quad->v[3] = &g_MagicPitMesh->verts[ring + 1][next % PIT_SEGMENTS];
+            angle = SEGMENT_ANGLE(segment);
+            nextAngle = SEGMENT_ANGLE(next);
             for (i = 0; i < 2; i++) {
                 quad->bgPrims[i].tag = POLY_GT4_TAG;
                 quad->bgPrims[i].tpage = 0x12E;
@@ -57,10 +56,10 @@ void MagicInitPitMesh(void) {
             }
         }
     }
-    for (ring = 0; ring < 17; ring++) {
-        radius = ring < 16 ? ring * 256 : 0xFC0;
-        for (segment = 0; segment < 16; segment++) {
-            angle = segment * 256;
+    for (ring = 0; ring < PIT_RINGS + 1; ring++) {
+        radius = ring < PIT_RINGS ? ring * 256 : 0xFC0;
+        for (segment = 0; segment < PIT_SEGMENTS; segment++) {
+            angle = SEGMENT_ANGLE(segment);
             g_MagicPitMesh->verts[ring][segment].vx = (radius * rsin(angle)) >> 12;
             g_MagicPitMesh->verts[ring][segment].vy = 0;
             g_MagicPitMesh->verts[ring][segment].vz = (-radius * rcos(angle)) >> 12;
@@ -77,18 +76,17 @@ void MagicDeformPitMesh(s32 depth, s32 innerGrey, s32 outerGrey) {
     s32 ease;
     s32 ratio;
     s32 grey;
-    u32 color;
 
-    ratio = (depth << 12) / 1000;
-    for (ring = 0; ring < 16; ring++) {
+    ratio = (depth << 12) / PIT_DEPTH;
+    for (ring = 0; ring < PIT_RINGS; ring++) {
         ease = (ring << 12) / 15;
         ease = MagicEaseCamera(ease, -1023);
-        for (i = 0; i < 16; i++) {
+        for (i = 0; i < PIT_SEGMENTS; i++) {
             g_MagicPitMesh->verts[ring][i].vy = (depth * (0x1000 - ease)) >> 12;
         }
         grey = innerGrey + (((outerGrey - innerGrey) * ((ratio * ease) >> 12)) >> 12);
         // the grey for all three channels, with the code of the primitive on top
-        *(u32*)&g_MagicPitMesh->colors[ring] = grey | (color = grey << 8 | 0x3C000000) | grey << 16;
+        *(u32*)&g_MagicPitMesh->colors[ring] = 0x3C000000 | grey | grey << 8 | grey << 16;
     }
 }
 
@@ -106,19 +104,19 @@ void MagicDrawPit(MATRIX* view) {
     ScaleMatrix(&g_MagicPitWork->mat, &g_MagicPitWork->scale);
     SetRotMatrix(&g_MagicPitWork->mat);
     SetTransMatrix(&g_MagicPitWork->mat);
-    for (ring = 0; ring < 16; ring++) {
+    for (ring = 0; ring < PIT_RINGS; ring++) {
         inner = ring * 4;
         outer = inner + 4;
         if (outer >= 64) {
             outer = 63;
         }
-        for (segment = 0; segment < 16; segment++) {
+        for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];
             prim = &quad->bgPrims[g_MagicPitBuffer];
             g_MagicPitWork->otz =
                 RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
                             (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicPitWork->p, &g_MagicPitWork->flag);
-            if (g_MagicPitWork->flag & 0x60000) {
+            if (g_MagicPitWork->flag & GTE_CLIP_FLAGS) {
                 continue;
             }
 #define PICTURE_U(radius, angle) ((((((radius) * rsin(angle)) >> 12) * g_MagicPitScale) >> 12) + 64)
@@ -141,9 +139,9 @@ void MagicDrawPit(MATRIX* view) {
     g_MagicPitBuffer ^= 1;
 }
 
-// Opens in 30 frames, stays for 60 and closes in 30.
+// Opens the pit, keeps it open and closes it.
 void MagicUpdatePit(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 time;
     s32 scale;
@@ -154,22 +152,22 @@ void MagicUpdatePit(void) {
         effect->frame++;
     } else {
         time = frame;
-        if (time < 30) {
-            scale = (time << 12) / 30;
+        if (time < PIT_OPEN_FRAMES) {
+            scale = (time << 12) / PIT_OPEN_FRAMES;
             g_MagicPitScale = scale;
             scale = MagicEaseCamera(scale, 0x3FF);
-            MagicDeformPitMesh((scale * 1000) >> 12, (-(scale * 80) >> 12) + 128, 128);
+            MagicDeformPitMesh((scale * PIT_DEPTH) >> 12, (-(scale * 80) >> 12) + 128, 128);
         } else {
-            time -= 30;
-            if (time < 60) {
+            time -= PIT_OPEN_FRAMES;
+            if (time < PIT_STAY_FRAMES) {
                 g_MagicPitScale = 0x1000;
             } else {
-                time -= 60;
-                if (time < 30) {
-                    scale = ((30 - time) << 12) / 30;
+                time -= PIT_STAY_FRAMES;
+                if (time < PIT_CLOSE_FRAMES) {
+                    scale = ((PIT_CLOSE_FRAMES - time) << 12) / PIT_CLOSE_FRAMES;
                     g_MagicPitScale = scale;
                     scale = MagicEaseCamera(scale, 0);
-                    MagicDeformPitMesh((scale * 1000) >> 12, (-(scale * 80) >> 12) + 128, 128);
+                    MagicDeformPitMesh((scale * PIT_DEPTH) >> 12, (-(scale * 80) >> 12) + 128, 128);
                 } else {
                     effect->startFrame = EFFECT_DONE;
                     return;
@@ -182,10 +180,11 @@ void MagicUpdatePit(void) {
     }
 }
 
+// Beside MagicUpdatePit, which only moves the ground.
 void MagicDrawPitEffect(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    AntlionEffect* effect = CURRENT_EFFECT;
 
-    if (effect->frame < 120) {
+    if (effect->frame < PIT_FRAMES) {
         MagicDrawPit(&g_MagicView);
     } else {
         effect->startFrame = EFFECT_DONE;

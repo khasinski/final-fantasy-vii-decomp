@@ -2,18 +2,6 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-#define SATAN_LEAVE 2
-#define SATAN_END 0x80
-
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 pad04[8];
-    s16 step;
-    s16 stepFrame;
-    s16 pad18[4];
-} SatanViewEffect;
-
 // Something that moves. The pad of the way counts the frames that are left; when it
 // is negative, the way has not been cut into steps yet.
 typedef struct {
@@ -30,18 +18,13 @@ typedef struct {
 } SatanView;
 
 extern SatanView g_MagicView;
-extern u32 g_MagicSatanFlags;
-extern SatanViewEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraPos;
-extern SVECTOR g_BattleCameraTarget;
 
-void MagicSatanWaitFlag(void);
 void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
 
-#define NEXT_STEP()                                                                                                    \
-    effect->step++;                                                                                                    \
-    effect->stepFrame = 0
+#define NEXT_PHASE()                                                                                                   \
+    effect->phase++;                                                                                                   \
+    effect->timer = 0
 
 #define MOVE(move)                                                                                                     \
     if ((move).way.pad != 0) {                                                                                         \
@@ -59,9 +42,22 @@ void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
         }                                                                                                              \
     }
 
-// The camera of the scene, which it has to itself.
+// Lives until the camera has come to its end.
+void MagicWaitCameraEnd(void) {
+    SatanEffect* slot;
+
+    if (g_BattlePaused == 0) {
+        slot = CURRENT_EFFECT;
+        if (g_MagicFlags & SCENE_LEAVE) {
+            slot->state = EFFECT_DONE;
+        }
+        slot->frame++;
+    }
+}
+
+// Not used, like MagicWaitCameraEnd: a camera of its own for the scene, which runs a camera script instead.
 void MagicUpdateSatanView(void) {
-    SatanViewEffect* effect;
+    SatanEffect* effect;
     SVECTOR angle;
     SVECTOR arm;
     MATRIX turn;
@@ -76,12 +72,12 @@ void MagicUpdateSatanView(void) {
         return;
     }
     effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
-    if (g_MagicSatanFlags & SATAN_END) {
+    if (g_MagicFlags & SCENE_SECOND_PART) {
         g_BattleMenuLocked = 0;
-        effect->state = -1;
+        effect->state = EFFECT_DONE;
         return;
     }
-    switch (effect->step) {
+    switch (effect->phase) {
     case 0:
         g_MagicView.pos.value.vx = -3000;
         g_MagicView.pos.value.vy = -500;
@@ -92,14 +88,14 @@ void MagicUpdateSatanView(void) {
         g_MagicView.turn.value = g_MagicView.target.value;
         g_MagicView.pos.way.pad = g_MagicView.target.way.pad = g_MagicView.turn.way.pad = 0;
         g_BattleMenuLocked = 1;
-        effect->step++;
+        effect->phase++;
     case 1:
-        if (effect->stepFrame < 10) {
+        if (effect->timer < 10) {
             break;
         }
-        NEXT_STEP();
+        NEXT_PHASE();
     case 2:
-        if (effect->stepFrame == 0) {
+        if (effect->timer == 0) {
             g_MagicView.pos.way.vx = 0;
             g_MagicView.pos.way.vy = -3500;
             g_MagicView.pos.way.vz = 0;
@@ -110,18 +106,18 @@ void MagicUpdateSatanView(void) {
         if (g_MagicView.pos.way.pad != 0) {
             break;
         }
-        NEXT_STEP();
+        NEXT_PHASE();
     case 3:
-        if (effect->stepFrame == 0) {
+        if (effect->timer == 0) {
             g_MagicView.turn.step.vy = 16;
             g_MagicView.turn.way.pad = 80;
         }
         if (g_MagicView.pos.way.pad != 0) {
             break;
         }
-        NEXT_STEP();
+        NEXT_PHASE();
     case 4:
-        if (effect->stepFrame == 0) {
+        if (effect->timer == 0) {
             g_MagicView.pos.way.vx = 0;
             g_MagicView.pos.way.vy = -3500;
             g_MagicView.pos.way.vz = 0;
@@ -131,21 +127,21 @@ void MagicUpdateSatanView(void) {
         }
         break;
     case 5:
-        if (effect->stepFrame == 0) {
+        if (effect->timer == 0) {
             g_MagicView.pos.value.vx = 3000;
             g_MagicView.pos.value.vy = -2800;
             g_MagicView.pos.value.vz = -10000;
-            BattleEffectRegister(MagicSatanWaitFlag);
+            BattleEffectRegister(MagicWaitCameraEnd);
         }
-        if (!(g_MagicSatanFlags & SATAN_END)) {
+        if (!(g_MagicFlags & SCENE_SECOND_PART)) {
             break;
         }
-        NEXT_STEP();
+        NEXT_PHASE();
     case 6:
-        if (effect->stepFrame >= 4) {
+        if (effect->timer >= 4) {
             g_BattleMenuLocked = 0;
-            effect->state = -1;
-            g_MagicSatanFlags |= SATAN_LEAVE;
+            effect->state = EFFECT_DONE;
+            g_MagicFlags |= SCENE_LEAVE;
         }
         break;
     case 7:
@@ -153,7 +149,7 @@ void MagicUpdateSatanView(void) {
     case 9:
         break;
     case 10:
-        if (effect->stepFrame == 0) {
+        if (effect->timer == 0) {
             amount = 1600;
             g_MagicView.pos.way.vx = (g_MagicView.direction.vx * amount) >> 12;
             g_MagicView.pos.way.vy = 2000;
@@ -161,11 +157,11 @@ void MagicUpdateSatanView(void) {
             g_MagicView.pos.way.pad = -40;
             g_MagicView.turn.step.vy = 16;
             g_MagicView.turn.way.pad = 80;
-            BattleEffectRegister(MagicSatanWaitFlag);
+            BattleEffectRegister(MagicWaitCameraEnd);
         }
-        if (g_MagicSatanFlags & SATAN_END) {
-            effect->step = 6;
-            effect->stepFrame = 0;
+        if (g_MagicFlags & SCENE_SECOND_PART) {
+            effect->phase = 6;
+            effect->timer = 0;
         }
         break;
     }
@@ -199,5 +195,5 @@ void MagicUpdateSatanView(void) {
     g_MagicView.direction.vz = g_MagicView.target.value.vz - g_MagicView.pos.value.vz;
     VectorNormal(&g_MagicView.direction, &g_MagicView.direction);
     effect->frame++;
-    effect->stepFrame++;
+    effect->timer++;
 }

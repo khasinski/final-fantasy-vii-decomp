@@ -28,12 +28,12 @@ extern s16 g_MagicBoltDirections[12];
 void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawPulse(void);
 
-// The triangle flies to the target, spins and shrinks onto it.
+// The triangle flickers up, flies to the target, spins and shrinks onto it.
 void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     VECTOR scale;
     SVECTOR angles;
     SVECTOR cornerAngles;
@@ -67,7 +67,7 @@ void MagicDrawTriangle(void) {
         RotMatrixYXZ(&angles, &rotation);
         for (i = 0; i < 3; i++) {
             cornerAngles.vx = 0x4D8;
-            cornerAngles.vy = i * 0x555;
+            cornerAngles.vy = i * (0x1000 / 3);
             cornerAngles.vz = 0;
             RotMatrixYXZ(&cornerAngles, &view);
             MulMatrix0(&rotation, &view, &world);
@@ -108,6 +108,7 @@ void MagicDrawTriangle(void) {
     }
 }
 
+// One bolt of the flash; it goes through its pictures once.
 void MagicDrawBolt(void) {
     MATRIX rotation;
     MATRIX transform;
@@ -187,6 +188,7 @@ void MagicDrawRings(void) {
     }
 }
 
+// The flash in the middle of the rings; it throws a bolt in every frame.
 void MagicDrawFlash(void) {
     MagicTriangleEffect* bolt;
     MagicTriangleEffect* effect = CURRENT_EFFECT;
@@ -211,10 +213,11 @@ void MagicDrawFlash(void) {
     }
 }
 
+// The triangle, then rings and flash at the target, and at last a pulse with smoke.
 void MagicUpdatePath(void) {
     MATRIX rotation; // unused, like the two below: for children that fly off in all directions
-    SVECTOR angles;
-    SVECTOR velocity;
+    SVECTOR angles; // the original reserves this space
+    SVECTOR velocity; // the original reserves this space
     MagicTriangleEffect* effect = CURRENT_EFFECT;
     MagicTriangleEffect* child;
     s16 i;

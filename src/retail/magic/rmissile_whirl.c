@@ -1,18 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[6];
-    s16 shape;
-    s16 pad1A[3];
-} MagicEnergyEffect;
-
-extern MagicEnergyEffect g_BattleEffectSlots[];
-extern MagicEnergyEffect g_BattleDetachedSlots[];
+#include "rmissile.h"
 
 void MagicDrawBattleImpact(void);
 
@@ -26,10 +14,10 @@ void MagicDrawWhirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
-    MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    MagicEnergyEffect* dust;
+    MagicMissileEffect* effect = CURRENT_EFFECT;
+    MagicMissileEffect* dust;
     s16 radius;
     s16 angle;
     s16 i;
@@ -45,11 +33,11 @@ void MagicDrawWhirl(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicWhirl.flags = 0x28;
+    g_MagicWhirl.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlModel;
     g_MagicWhirl.color = g_MagicWhirlLevel << 3;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicWhirl.flags = 0xA8;
+    g_MagicWhirl.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlGlowModel;
     g_MagicWhirl.color = 0x1000 - g_MagicWhirlLevel * 512;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -65,7 +53,7 @@ void MagicDrawWhirl(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicWhirl.flags = 0x28;
+    g_MagicWhirl.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlModel;
     g_MagicWhirl.color = g_MagicWhirlLevel << 3;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWhirl, g_cDb->ot, 12, g_MagicPrimBuffer);

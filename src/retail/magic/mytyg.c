@@ -1,14 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
-
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 angleX; // of the disc: the yaw it stands at
-    s16 spinX;
+    s16 spinX; // of a spark: how fast it rises
     s16 angleY; // of the disc: how far in front it stands
     s16 spinY;
     s16 angleZ;
@@ -18,6 +16,12 @@ typedef struct {
     s16 target;
     s16 pad1E;
 } MagicShellEffect;
+
+#define DISC_FRAME 26
+#define SPARKS_END_FRAME 45
+#define HIT_FRAME 48
+#define SHELL_FRAMES 55
+#define MAX_RADIUS 1900
 
 extern MagicShellEffect g_BattleEffectSlots[];
 extern s32 g_MagicDisc[];
@@ -54,7 +58,7 @@ void MagicDrawDisc(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicDisc;
-    SCRATCH_MODEL->flags = 8;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->tpage = 0x20;
@@ -94,7 +98,7 @@ void MagicDrawSphere(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicSphere;
-    SCRATCH_MODEL->flags = 0x88;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
@@ -144,7 +148,7 @@ void MagicUpdateShell(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame > 0 && effect->frame < 45 && (effect->frame & 1)) {
+    if (effect->frame > 0 && effect->frame < SPARKS_END_FRAME && (effect->frame & 1)) {
         radius = effect->size;
         width = radius * 2;
         scale = (radius << 12) / 350;
@@ -171,7 +175,7 @@ void MagicUpdateShell(void) {
         child->size = 0;
         child->growth = (effect->size << 12) / 2250;
     }
-    if (effect->frame == 26) {
+    if (effect->frame == DISC_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
         child->pos = effect->pos;
         child->angleX = effect->growth;
@@ -179,10 +183,10 @@ void MagicUpdateShell(void) {
         child->size = 0;
         child->growth = (effect->size << 12) / 7000;
     }
-    if (effect->frame == 48) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SHELL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -195,8 +199,8 @@ void MagicSpawnShell(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     effect->size = radius;
     effect->growth = g_BattleModels[target].rootRot.vy;
@@ -207,5 +211,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 3, MagicSpawnShell);
-    BattleAkaoCommand(0x20, BattleEntityGetStereoPan(targets), 0x170);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x170);
 }

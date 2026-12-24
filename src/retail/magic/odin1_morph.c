@@ -1,21 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define WORK_MATRIX ((MATRIX*)0x1F800000)
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad4[14];
-} MagicOdinEffect;
 
 typedef struct {
     s32 size; // of the vertices, in bytes
     SVECTOR vertices[1];
 } MagicVertexList;
 
-extern MagicOdinEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicShell;
@@ -38,7 +31,7 @@ void MagicMorphVertices(MagicVertexList* model, SVECTOR* to, SVECTOR* deltas, s3
 
 // The shell and the core grow dark and turn while they take their other shape.
 void MagicUpdateMorph(void) {
-    MagicOdinEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     MATRIX* matrix = WORK_MATRIX;
     s32 frame;
     s32 progress;
@@ -63,8 +56,8 @@ void MagicUpdateMorph(void) {
         g_MagicShell.color = g_MagicCore.color = 0xC00;
         g_MagicCoreMatrix.t[0] += 5;
     } else if ((frame -= 20) < 15) {
-        // Never read, but the original still executes a part of this division, the sign of the dividend, before the
-        // test of the frame, and without the statement the compiler computes it after the test.
+        // Never read, like the level that MagicUpdateAttack computes with the same division; the original still runs
+        // a part of it, the sign of the dividend, before the test of the frame.
         progress = (frame << 12) / 15;
         if (frame < 5) {
             g_MagicShell.color = g_MagicCore.color = 0xC00 + ((((frame << 12) / 5) * -0xC00) >> 12);

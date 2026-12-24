@@ -1,7 +1,7 @@
 #ifndef RETAIL_MAGIC_TIFA_H
 #define RETAIL_MAGIC_TIFA_H
 
-#include "effect.h"
+#include "tifa_effect.h"
 
 // A trail keeps 48 points here. One attack uses up to three trails in a row, one for each edge.
 #define TRAIL_CAPACITY 48
@@ -73,71 +73,46 @@ typedef struct {
 
 #define TIFA_CTX ((TifaDrawCtx*)0x1F800000)
 
+#define TIFA_FILE 0x1A // with the textures
+
+// The memory from g_MagicTexture on: textures, the sparks of a hit, a page of primitives for each picture.
+#define TEXTURE_SIZE 0x9000
+#define PRIM_PAGES 0x9960
+#define PRIM_PAGE_SIZE 0xB000
+
+// Parts of a full circle in the rings and discs of light, and in the discs of the sparks
+#define CIRCLE_POINTS 32
+#define SPARK_POINTS 8
+
 // Bones of Tifa
 #define TIFA_BODY 1
-#define TIFA_HIP 16
-#define TIFA_FOOT 23
+#define TIFA_STANDING_FOOT 16
+#define TIFA_KICKING_FOOT 23
 #define TIFA_HAND 32
 
-// What the updates of the attacks and the pictures that they start keep in a slot.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 pad0E[3];
-    s16 target;
-    s16 pad16;
-    s16 palette;
-    s16 duration;
-    s16 pad1C[2];
-} TifaHitEffect;
-
-// A model or a picture that grows and fades.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 scale;
-    s16 scaleVel;
-    s16 rotY;
-    s16 rotYVel; // of a shockwave: how slowly it stops
-    s16 target;
-    s16 clut;
-    s16 duration;
-    s16 fadeStart;
-    s16 pad1C[2];
-} TifaBlastEffect;
-
-// A rock that is thrown up and falls.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos; // pad: the angle of the shadow
-    s16 rotX;
-    s16 velY;
-    s16 rotZ;
-    s16 accelY;
-    s16 scale;
-    s16 rotXVel;
-    s16 model;
-    s16 rotZVel;
-    s16 duration;
-    s16 fadeStart;
-} TifaDebrisEffect;
+// Sets the turn, the place and the size of a model.
+#define PLACE_MODEL(rot, mat, scale, place, size)                                                                      \
+    RotMatrix(&rot, &mat);                                                                                             \
+    mat.t[0] = place.vx;                                                                                               \
+    mat.t[1] = place.vy;                                                                                               \
+    mat.t[2] = place.vz;                                                                                               \
+    scale.vx = scale.vy = scale.vz = size;                                                                             \
+    ScaleMatrix(&mat, &scale);                                                                                         \
+    CompMatrix(&g_BattleWorldView.m, &mat, &mat);                                                                      \
+    SetRotMatrix(&mat);                                                                                                \
+    SetTransMatrix(&mat)
 
 // How far an effect with a fadeStart has faded, up to full.
 #define FADE_PROGRESS(effect, full)                                                                                    \
     ((full) / ((effect)->duration - (effect)->fadeStart) * ((effect)->frame - (effect)->fadeStart))
 
-#define MODEL_DESC ((ModelRenderDesc*)0x1F800000)
 #define SET_MODEL_DESC(prims, renderFlags, depth, page, palette)                                                       \
-    MODEL_DESC->model = prims;                                                                                         \
-    MODEL_DESC->flags = renderFlags;                                                                                   \
-    MODEL_DESC->uvOffset = 0;                                                                                          \
-    MODEL_DESC->color = depth;                                                                                         \
-    MODEL_DESC->tpage = page;                                                                                          \
-    MODEL_DESC->clut = palette
+    SCRATCH_MODEL->model = prims;                                                                                      \
+    SCRATCH_MODEL->flags = renderFlags;                                                                                \
+    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
+    SCRATCH_MODEL->color = depth;                                                                                      \
+    SCRATCH_MODEL->tpage = page;                                                                                       \
+    SCRATCH_MODEL->clut = palette
 
 extern s32 g_MagicCaster;
 extern s32 g_MagicTargetMask;
@@ -164,7 +139,9 @@ extern SVECTOR g_MagicInnerRing[];
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
+// The point "in" of a bone, whose matrix leads to the screen, in the battle scene.
 void MagicTransformPoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
+// The first goes to g_MagicCircleVerts.
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
 void MagicProjectTri(TifaDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
@@ -173,7 +150,8 @@ void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void MagicPushArc2(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void BattleSpawnPartFlickerEffect(s32 actor);
-void MagicSpawnHandSparkles(s32 rightHand);
+void MagicSpawnFootSparkles(s32 kickingFoot);
+// Both draw with the matrix that is set, a disc from g_MagicCircleVerts, a ring between the outer and the inner circle.
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor);
 void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerColor);
 
@@ -183,10 +161,6 @@ void MagicDrawHitBurstB(void);
 void MagicDrawFlash(void);
 void MagicTifaFlashOrb(void);
 void MagicDrawShockwave(void);
-void MagicDrawMeteorRock(void);
-void MagicDrawDomeExpand(void);
-void MagicDrawRingExpand(void);
-void MagicDrawRiseSpark(void);
 void MagicTifaThrowTarget(void);
 
 #endif

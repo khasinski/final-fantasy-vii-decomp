@@ -7,11 +7,11 @@
 void MagicUpdatePath(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     MagicFreezeEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    MATRIX unusedMatrix;
+    MATRIX unusedMatrix; // the original reserves this space
     long flag;
     s16 i;
 
@@ -41,7 +41,7 @@ void MagicUpdatePath(void) {
             velocity.vy = (effect->velocity.vy - effect->pos.vy) / 8;
             velocity.vz = (effect->velocity.vz - effect->pos.vz) / 8;
             for (i = 0; i < BEAMS; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
                 offset.vx = (rcos(effect->frame * 0x200 + i * 0x555) * 80) >> 12;
                 offset.vy = (rsin(effect->frame * 0x200 + i * 0x555) * 80) >> 12;
                 offset.vz = rand() % 100 - 50;

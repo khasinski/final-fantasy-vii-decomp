@@ -1,6 +1,26 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
+// Draws the drops until the flash is over.
+void MagicUpdateDrops(void) {
+    Bushin2Effect* effect = CURRENT_EFFECT;
+    MagicDrop* drop = g_MagicDrops;
+
+    for (g_MagicDropIndex = 0; g_MagicDropIndex < DROP_COUNT; g_MagicDropIndex++, drop++) {
+        if (drop->startFrame == 1) {
+            MagicDrawDrop();
+            if (drop->startFrame == EFFECT_DONE) {
+                drop->frame = 0;
+                drop->startFrame = 0;
+            }
+        }
+    }
+    if (g_MagicDone == 1) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}
+
+// Marks all drops as free and starts their task.
 void MagicInitDrops(void) {
     MagicDrop* drop = g_MagicDrops;
     s16 i;
@@ -12,6 +32,7 @@ void MagicInitDrops(void) {
     BattleEffectRegister(MagicUpdateDrops);
 }
 
+// The index of a free drop. When there is none, a sound plays and the result is not set.
 s16 MagicAllocDrop(void) {
     MagicDrop* drop = g_MagicDrops;
     s16 i;
@@ -22,5 +43,5 @@ s16 MagicAllocDrop(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, 0x40);
+    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
 }

@@ -1,12 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
 #include "script.h"
-#include "cloud_poses.h"
-
-#ifndef SNOW_VARIABLE_POSE
-extern s32 g_SnowPoses[SNOW_POSE_COUNT][29];
-extern s16 g_SnowOffsets[SNOW_POSE_COUNT][3];
-#endif
+#include "poses.h"
 
 #ifdef SNOW_VARIABLE_POSE
 void SnowBeginPose(s32 frames, s32 curve) {
@@ -28,8 +23,8 @@ void SnowBeginPose(s32 step, s32 frames, s32 curve) {
         }
     }
 #endif
-    SnowCopyPose(g_SnowPoseFrom, g_SnowPose);
-    dst = g_SnowPoseTo;
+    SnowCopyPose(g_SnowPoseFrom.words, g_SnowPose.words);
+    dst = g_SnowPoseTo.words;
 #ifdef SNOW_VARIABLE_POSE
     src = &g_SnowScriptData->poses[g_SnowPoseId * g_SnowScriptData->poseWords];
     i = g_SnowScriptData->poseWords - 1;
@@ -56,4 +51,18 @@ void SnowBeginPose(s32 step, s32 frames, s32 curve) {
     g_SnowPoseFrames = frames;
     g_SnowPoseFramesLeft = frames;
     g_SnowPoseCurve = g_SnowCurves[curve];
+}
+
+// Only the later SNOBO2 builds read the pose length from the script data.
+void SnowCopyPose(s32* dst, const s32* src) {
+    s32 i;
+#ifdef SNOW_VARIABLE_POSE
+    s32 words = g_SnowScriptData->poseWords;
+#else
+    s32 words = SNOW_POSE_WORDS;
+#endif
+
+    for (i = words; --i != -1;) {
+        *dst++ = *src++;
+    }
 }

@@ -1,9 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
+#define POSE_FRAMES 4
+#define SINK_FRAMES (PIT_POSES * POSE_FRAMES)
+#define OPEN_FRAMES 60
+
+// The black cover, in two by two faces
+#define COVER_X -5433
+#define COVER_WIDTH 11357
+#define COVER_Z -5860
+#define COVER_LENGTH 11912
+
 #define ALONG(from, size, part) ((((part) * (size)) >> 12) + (from))
 
-// The ground sinks in: four frames for each pose of the model, and it stays for a second.
+// The ground sinks in from pose to pose, and stays open.
 void MagicDrawPit(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -19,15 +29,15 @@ void MagicDrawPit(void) {
         }
     } else {
         frame--;
-        if (frame < 40) {
-            if (frame % 4 == 0) {
-                MagicCalcMorphDeltas(&g_MagicPitModel, g_MagicPitPoses[frame / 4], g_MagicPitDeltas);
+        if (frame < SINK_FRAMES) {
+            if (frame % POSE_FRAMES == 0) {
+                MagicCalcMorphDeltas(&g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas);
             }
-            j = ((frame % 4 + 1) << 12) / 4;
-            MagicApplyMorph(&g_MagicPitModel, g_MagicPitPoses[frame / 4], g_MagicPitDeltas, j);
+            j = ((frame % POSE_FRAMES + 1) << 12) / POSE_FRAMES;
+            MagicApplyMorph(&g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas, j);
         } else {
-            frame -= 40;
-            if (frame >= 60) {
+            frame -= SINK_FRAMES;
+            if (frame >= OPEN_FRAMES) {
                 effect->state = EFFECT_DONE;
                 return;
             }
@@ -46,14 +56,14 @@ void MagicDrawPit(void) {
         cover = 0;
         for (i = 0; i < 2; i++) {
             down = (i << 12) / 2;
-            g_MagicPitWork->corners[0].vz = g_MagicPitWork->corners[1].vz = ALONG(-5860, 11912, down);
+            g_MagicPitWork->corners[0].vz = g_MagicPitWork->corners[1].vz = ALONG(COVER_Z, COVER_LENGTH, down);
             down = ((i + 1) << 12) / 2;
-            g_MagicPitWork->corners[2].vz = g_MagicPitWork->corners[3].vz = ALONG(-5860, 11912, down);
+            g_MagicPitWork->corners[2].vz = g_MagicPitWork->corners[3].vz = ALONG(COVER_Z, COVER_LENGTH, down);
             for (j = 0; j < 2; j++) {
                 across = (j << 12) / 2;
-                g_MagicPitWork->corners[0].vx = g_MagicPitWork->corners[2].vx = ALONG(-5433, 11357, across);
+                g_MagicPitWork->corners[0].vx = g_MagicPitWork->corners[2].vx = ALONG(COVER_X, COVER_WIDTH, across);
                 across = ((j + 1) << 12) / 2;
-                g_MagicPitWork->corners[1].vx = g_MagicPitWork->corners[3].vx = ALONG(-5433, 11357, across);
+                g_MagicPitWork->corners[1].vx = g_MagicPitWork->corners[3].vx = ALONG(COVER_X, COVER_WIDTH, across);
                 RotTransPers4(&g_MagicPitWork->corners[0], &g_MagicPitWork->corners[1], &g_MagicPitWork->corners[2],
                               &g_MagicPitWork->corners[3], (long*)&g_MagicPitCover[g_MagicPitPage][cover].x0,
                               (long*)&g_MagicPitCover[g_MagicPitPage][cover].x1,

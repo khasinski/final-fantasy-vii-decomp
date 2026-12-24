@@ -1,8 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#ifndef SIGHT_SEKIKA
+// scope_sight.c and sekika_sight.c define the differences and include this file.
+#ifndef BEAM_WIDTH
 #include "search.h"
 
 #define BEAM_WIDTH(index) (!((index) & 1) ? 0x1400 : 0x1E00)
+#define BEAM_YAW_SHIFT 5 // how little the beams swing to the side
 #define SPARK_START(spark) // the spark has no phases
 #endif
 
@@ -13,7 +15,8 @@ extern u_long g_MagicBeamWideModel[];
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
-// One beam: two of them end in a spark where they point. Declared to return a value, but never does.
+// One beam: two of them end in a spark where they point. Declared to return a value, but never
+// does; as a void function it does not match.
 s32 MagicDrawSight(void) {
     MATRIX matrix;
     MATRIX view; // unused: the view replaces the matrix in place
@@ -27,7 +30,7 @@ s32 MagicDrawSight(void) {
     s16 side = (effect->index >> 1) * 2 - 1;
 
     sparkRotation.vx = rotation.vx = rsin(effect->frame << 8) / 40 * side;
-    sparkRotation.vy = rotation.vy = (rsin(effect->frame << 7) >> 5) * side;
+    sparkRotation.vy = rotation.vy = (rsin(effect->frame << 7) >> BEAM_YAW_SHIFT) * side;
     sparkRotation.vz = rotation.vz = 0;
     rotation.vx -= 0x400;
     RotMatrixYXZ(&rotation, &matrix);

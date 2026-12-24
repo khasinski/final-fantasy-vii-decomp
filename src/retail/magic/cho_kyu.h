@@ -3,13 +3,6 @@
 
 #include "effect.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[10];
-} MagicFlashEffect;
-
 extern MATRIX g_MagicBurstBasis;
 
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);

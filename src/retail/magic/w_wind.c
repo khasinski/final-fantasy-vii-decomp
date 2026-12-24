@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "w_wind.h"
+#include "effect_prims.h"
 
-extern SVECTOR g_MagicDirection;
-
-// It turns upwards as it slows down.
+// A sparkle that flies outwards; it turns upwards as it slows down.
 void MagicDrawSparkle(void) {
-    BattleSpriteDesc sprite = {-64, -64, 0, 0, 0x7F, 0x7F, 0x80, 0x80, 0x80, 0x2E, 0xAC, 0x3FF0};
+    BattleSpriteDesc sprite = {-64, -64, 0, 0, 0x7F, 0x7F, 0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS, 0xAC, 0x3FF0};
     SVECTOR* step = (SVECTOR*)0x1F800000;
     MATRIX* matrix = (MATRIX*)0x1F800008;
     MagicSparkleEffect* effect = CURRENT_EFFECT;
@@ -41,6 +40,7 @@ void MagicDrawSparkle(void) {
     }
 }
 
+// Throws rings of sparkles for ten frames, then hits the targets.
 void MagicUpdateSparkles(void) {
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     MagicSparkleEffect* sparkle;
@@ -61,7 +61,7 @@ void MagicUpdateSparkles(void) {
             g_MagicDirection.vy += 0x1000 / g_MagicSparkleCount;
         }
     } else {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

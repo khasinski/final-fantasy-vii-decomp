@@ -11,7 +11,7 @@ void MagicDrawPillar(void) {
     SVECTOR* rotation = (SVECTOR*)0x1F800020;
     VECTOR* scale = (VECTOR*)0x1F800028;
     MATRIX* view = (MATRIX*)0x1F800038;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;
     s32 back;
@@ -20,7 +20,7 @@ void MagicDrawPillar(void) {
     if (frame < 20) {
         g_MagicPillar.color = 0;
         scale->vx = scale->vy = scale->vz = frame * 0x1000 / 20;
-    } else if ((frame -= 20) < 0) {
+    } else if ((frame -= 20) < 0) { // never: the part of full size has no frames
         scale->vx = scale->vy = scale->vz = 0x1000;
         g_MagicPillar.color = 0;
     } else if (frame < 45) {

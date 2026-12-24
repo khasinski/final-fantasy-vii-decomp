@@ -4,16 +4,20 @@
 #include "tile.h"
 #include <libgpu.h>
 
-// Work area in the scratchpad while the course is drawn.
+// Work area in the scratchpad while the course is drawn and then while the props move. The props find the origin, the
+// camera and the matrix there.
 typedef struct {
-    /* 0x000 */ u8 flat;     // draw without shading, for the map
+    /* 0x000 */ u8 checkered; // draw in squares of two colors instead of the shaded snow
     /* 0x001 */ u8 pad001;
-    /* 0x002 */ u8 newCourse; // the last tile was the end of a course
+    /* 0x002 */ union {
+        u8 newCourse; // the last tile was the end of a course
+        u8 running;   // the props move
+    } flag;
     /* 0x003 */ u8 branching;
-    /* 0x004 */ s16 column;
+    /* 0x004 */ s16 column; // of the checkered tile
     /* 0x006 */ u8 pad006[6];
-    /* 0x00C */ u32 flatColors[2];
-    /* 0x014 */ s32 facing;
+    /* 0x00C */ u32 checkerColors[2];
+    /* 0x014 */ s32 facing; // negative for a triangle that is seen from behind
     /* 0x018 */ SnowPoint origin;
     /* 0x024 */ s16 segment;
     /* 0x026 */ s16 courseId;
@@ -32,11 +36,12 @@ typedef struct {
     /* 0x084 */ MATRIX camera;
     /* 0x0A4 */ u32 colors[SNOW_TILE_VERTS];
     /* 0x168 */ u32 stitchColors[2 * SNOW_ROW - 1];
-    /* 0x19C */ u32 sxy[SNOW_TILE_VERTS];
-    /* 0x260 */ u8 pad260[8];
+    /* 0x19C */ u32 sxy[SNOW_TILE_VERTS + 2]; // the first tile is projected in whole triples
     /* 0x268 */ u32 stitchSxy[2 * SNOW_ROW - 1];
-    /* 0x29C */ u32 sz[SNOW_TILE_VERTS];
-    /* 0x360 */ u8 pad360[8];
+    /* 0x29C */ union {
+        u32 sz[SNOW_TILE_VERTS + 2];
+        SnowPoint rider; // for the props
+    } u;
     /* 0x368 */ u32 stitchSz[2 * SNOW_ROW - 1];
     /* 0x39C */ u_long* ot;
     /* 0x3A0 */ u_long* prim;
@@ -54,6 +59,6 @@ typedef struct {
 
 extern SnowDrawnTile g_SnowDrawnTiles[];
 
-#define SNOW_DRAW_WORK ((SnowDrawWork*)0x1F800000)
+#define SNOW_DRAW_WORK ((SnowDrawWork*)SNOW_SCRATCH)
 
 #endif

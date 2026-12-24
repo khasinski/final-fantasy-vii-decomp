@@ -3,23 +3,19 @@
 
 #include "effect.h"
 
-// The main ray and those from the sides.
+// The slot of the rays, their impacts and what starts them.
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[2];
-    s16 depthBias;
+    SVECTOR rot; // or the speed of a piece
+    s16 target;
+    s16 scale; // or the turn of a piece about X
+    s16 depthBias; // or its turn about Y
     s16 pad1A[3];
-} SBeamRayEffect;
+} SBeamEffect;
 
-typedef struct {
-    SpriteAnim* anim;
-    CVECTOR color;
-    u8 pad08[4];
-} SBeamSpriteDesc;
-
+extern SBeamEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicBeamModel;
 extern ModelRenderDesc g_MagicCoreModel;
 extern SVECTOR g_MagicCoreRot;
@@ -28,7 +24,7 @@ extern u8 g_MagicCoreMesh1[];
 extern u8 g_MagicCoreMesh2[];
 extern ModelRenderDesc g_MagicRingModel;
 extern MATRIX g_MagicRingMat;
-extern SBeamSpriteDesc g_MagicDebrisDesc;
+extern SpriteRenderDesc g_MagicDebrisDesc;
 extern ModelRenderDesc g_MagicFlashModel;
 extern MATRIX g_MagicFlashMat;
 extern MATRIX* g_MagicFlashWork;
@@ -38,7 +34,7 @@ extern s32 g_MagicTargetMask;
 extern s32 g_MagicBeamPitch;
 
 void BattleMatrixOrthonormalize(MATRIX* m);
-void MagicUpdateBeamHits(void);
+void MagicLockOnTargets(void);
 void MagicDrawMainImpact(void);
 void MagicDrawBeamFlash(void);
 void MagicDrawSubBeam(void);

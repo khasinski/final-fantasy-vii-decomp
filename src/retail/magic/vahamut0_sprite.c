@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
+#include "effect_prims.h"
 
 // Draws one frame of a sprite animation with the matrix that is set. It sorts into the buckets
 // of the current frame and does not look at ot.
@@ -39,8 +40,8 @@ void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POL
                           &g_MagicSpriteWork->corners[2], &g_MagicSpriteWork->corners[3], (long*)&prim->x0,
                           (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicSpriteWork->depthCue,
                           &g_MagicSpriteWork->flag);
-        if (!(g_MagicSpriteWork->flag & CLIP_FLAGS)) {
-            *(u32*)prim = 0x09000000;
+        if (!(g_MagicSpriteWork->flag & GTE_CLIP_FLAGS)) {
+            *(u32*)prim = PRIM_LENGTH(9);
             *(u32*)&prim->r0 = *(u32*)&desc->color;
             prim->clut = pos.quad->clut;
             prim->tpage = pos.quad->tpage;

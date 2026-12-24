@@ -12,17 +12,19 @@ typedef struct {
     s16 pad18[4];
 } KujataMeteorEffect;
 
-// A spark that stays where a flame passed.
+#define METEOR_FRAMES 14
+
+// A spark that stays where a meteor passed.
 void MagicDrawSpark(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
-    g_MagicSparkDesc.frameIndex = slot->frame | 0x8000;
+    g_MagicSparkDesc.frameIndex = slot->frame | SPRITE_CLUT_BIAS;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= (u8)g_MagicSparkFrames.frameCount) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }
@@ -60,7 +62,7 @@ void MagicDrawMeteorNodes(void) {
                 RotAverage4(&g_MagicMeteorQuad->v[0], &g_MagicMeteorQuad->v[1], &g_MagicMeteorQuad->v[2],
                             &g_MagicMeteorQuad->v[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                             (long*)&poly->x3, &g_MagicMeteorQuad->p, &g_MagicMeteorQuad->flag);
-            if (!(g_MagicMeteorQuad->flag & 0x60000)) {
+            if (!(g_MagicMeteorQuad->flag & GTE_CLIP_FLAGS)) {
                 frame = node->frame;
                 poly->tag = 9 << 24;
                 *(u32*)&poly->r0 = (0x2E << 24) | 0x808080;
@@ -122,7 +124,7 @@ void MagicMoveMeteorNodes(void) {
 
 // A falling meteor: adds two nodes to its trail per frame, and branches now and then.
 void MagicUpdateMeteor(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
     KujataMeteorNode* node;
     KujataMeteorSway* sway;
     s32 root;
@@ -170,8 +172,8 @@ void MagicUpdateMeteor(void) {
         g_MagicMeteorNodes[slot->state].frame &= 0xF;
         slot->state = g_MagicMeteorNodeCount++;
         slot->frame++;
-        if (slot->frame >= 14) {
-            slot->state = -1;
+        if (slot->frame >= METEOR_FRAMES) {
+            slot->state = EFFECT_DONE;
             return;
         }
         slot->life--;
@@ -180,7 +182,7 @@ void MagicUpdateMeteor(void) {
                 node->frame &= 0xF;
                 node->sparkle = 0x80;
             }
-            back = rand() % (14 - slot->frame) + 1;
+            back = rand() % (METEOR_FRAMES - slot->frame) + 1;
             for (i = 0; i < back + 1; i++) {
                 slot->state = g_MagicMeteorNodes[slot->state].parent;
             }
@@ -203,7 +205,7 @@ void MagicUpdateMeteor(void) {
 }
 
 void MagicSpawnMeteors(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
     KujataMeteorEffect* child;
     s32 i;
     s32 radius;
@@ -221,7 +223,7 @@ void MagicSpawnMeteors(void) {
             child->life = 10;
             slot->state--;
             if (slot->state == 0) {
-                slot->state = -1;
+                slot->state = EFFECT_DONE;
                 return;
             }
         }

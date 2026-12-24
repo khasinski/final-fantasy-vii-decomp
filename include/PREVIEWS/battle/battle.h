@@ -23,8 +23,8 @@
 typedef enum {
     SETUP_NO_INTRO_ANIMS = 0x2,
     SETUP_CAN_ESCAPE = 0x4,
-    SETUP_NO_VICTORY_POSE = 0x8,
-    SETUP_NO_PREEMPTIVE_STRIKE = 0x10,
+    SETUP_VICTORY_POSE = 0x8,
+    SETUP_CAN_PREEMPT = 0x10,
 } BattleSetupFlags;
 
 // attackEffectId of a summon (currentActionId 3), named after its MAGIC/*.BIN.
@@ -70,6 +70,7 @@ typedef enum {
     BATTLE_MODE_KEEP_ENEMY_HP = 0x4, // the party takes turns fighting; see BattleSavedEnemyHP
     BATTLE_MODE_LIMIT_ONLY = 0x8,    // no commands but Limit, whose gauge fills over time
     BATTLE_MODE_LEARN_LIMITS = 0x10, // Cloud knows every Limit after the battle
+    BATTLE_MODE_NO_REWARDS = 0x20,   // no result screen either
 } BattleModeFlags;
 
 // BattleState.cycleFlags: why the battle is over
@@ -777,7 +778,7 @@ typedef struct {
     u32 limitBreakHPDivisor;
     u32 accessoryStatusMask; // status mask granted by the equipped accessory
     u32 enemySkillMateriaData;
-    u32 enemySkillMateriaData2;
+    u32 enemySkillsAtStart; // enemySkillMateriaData before the battle
     u16 pad0;
     u16 pad1;
     u16 pad2;

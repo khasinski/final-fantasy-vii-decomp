@@ -3,6 +3,9 @@
 
 #include "effect.h"
 
+// The caster lights the fuse of a stick of dynamite and throws it at the group, where it goes off.
+#define THROW_FRAMES 20 // on its way
+
 typedef struct {
     s16 startFrame;
     s16 frame;

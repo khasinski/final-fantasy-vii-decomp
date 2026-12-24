@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "esna.h"
+#include "rising_sparkle.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 target;
-    s16 pad06;
-    SVECTOR pos;
-    SVECTOR rotation; // the way it flies
-    s16 speed;
-    s16 scale;
-    s16 spin;
-    s16 pad1E;
-} MagicSparkleEffect;
-
-extern MagicSparkleEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDirection;
 extern BattleSpriteDesc g_MagicSparkle;
 
 // It turns upwards as it slows down.
@@ -88,6 +73,6 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     effect->pos.vy = 0;
     if (g_MagicTargetCount >= 4) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&effect->pos), 0x8B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x8B);
     }
 }

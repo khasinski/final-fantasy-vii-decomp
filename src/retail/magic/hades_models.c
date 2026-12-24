@@ -1,24 +1,12 @@
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad0A[7];
-    s16 fade;
-    s16 speed;
-    s16 pad1C[2];
-} HadesModelEffect;
-
-extern HadesModelEffect g_BattleEffectSlots[];
-
+// First versions of MagicUpdateFog and MagicUpdatePillar that nothing starts any more. This one scales a matrix that it
+// never sets or uses.
 void MagicDrawFog(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesModelEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesModelEffect* slot = &CURRENT_EFFECT->model;
     HadesDrawCtx* ctx = SCRATCHPAD;
 
     rot.vx = 0;
@@ -35,7 +23,7 @@ void MagicDrawFog(void) {
     g_BattlePrim = MagicDrawFogModel(ctx, (slot->frame + 1) << 6);
 
     if (slot->frame >= 90) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         slot->frame++;
@@ -46,7 +34,7 @@ void MagicDrawPillar(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
-    HadesModelEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    HadesModelEffect* slot = &CURRENT_EFFECT->model;
     HadesDrawCtx* ctx = SCRATCHPAD;
 
     rot.vx = 0;
@@ -66,15 +54,15 @@ void MagicDrawPillar(void) {
     ctx->otShift = 12;
     ctx->ot = g_cDb->ot;
     ctx->prim = g_BattlePrim;
-    g_BattlePrim = MagicDrawPillarModel(ctx, slot->fade);
+    g_BattlePrim = MagicDrawPillarModel(ctx, slot->floor);
 
     if (slot->frame >= 40) {
-        slot->state = -1;
+        slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         if (slot->frame < 16) {
             slot->y += slot->speed;
-            slot->fade -= slot->speed;
+            slot->floor -= slot->speed;
         }
         slot->frame++;
     }

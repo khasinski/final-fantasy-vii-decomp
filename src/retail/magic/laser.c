@@ -34,7 +34,7 @@ void MagicDrawBeam(void) {
     s32 screen;
     s32 v;
 
-    effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = CURRENT_EFFECT;
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (s32*)&start, &p, &flag);
@@ -50,7 +50,7 @@ void MagicDrawBeam(void) {
         screen = ReadGeomScreen();
         dir.vx = (screen * dir.vx) / otz >> 6;
         dir.vy = (screen * dir.vy) / otz >> 6;
-        prim->tag = 0x09000000;
+        prim->tag = 9 << 24;
         *(u32*)&prim->r0 = 0x2E808080; // POLY_FT4, semi-transparent
         prim->x0 = start.vx + dir.vy;
         prim->y0 = start.vy - dir.vx;
@@ -67,9 +67,10 @@ void MagicDrawBeam(void) {
         v = effect->frame * 32;
         prim->v0 = prim->v2 = v;
         v = (effect->frame * 32) | 31;
-        prim->tpage = 0x2E;
-        prim->clut = 0x7808;
+        prim->tpage = 0x2E; // 16 colours, added to the picture, at 896, 0
+        prim->clut = 0x7808; // at 128, 480
         prim->v1 = prim->v3 = v;
+        // The author passes what the entry holds, not its address: the beam follows the last prim of the entry.
         AddPrim(g_cDb->ot[otz >> 2], prim);
     }
     if (!g_BattlePaused) {
@@ -80,7 +81,7 @@ void MagicDrawBeam(void) {
 }
 
 void MagicDrawMuzzle(void) {
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicMuzzle.frameIndex = effect->frame % MUZZLE_FRAME_COUNT;
@@ -93,7 +94,7 @@ void MagicDrawMuzzle(void) {
 }
 
 void MagicDrawHit(void) {
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicLaserEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
     g_MagicHit.frameIndex = effect->frame;
@@ -106,11 +107,10 @@ void MagicDrawHit(void) {
 }
 
 void MagicUpdateLaser(void) {
-    SVECTOR offset;
-    MATRIX matrix;
-    VECTOR muzzle; // no longer set: the flash appears at a random place
-    s32 flag;
-    MagicLaserEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    SVECTOR offset; // the original reserves this space
+    MATRIX matrix; // the original reserves this space
+    VECTOR muzzle; // a bug of the original: never set, the flash appears where the stack says
+    MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
 
     if (!g_BattlePaused) {
@@ -123,7 +123,7 @@ void MagicUpdateLaser(void) {
             child->pos.vx = muzzle.vx;
             child->pos.vy = muzzle.vy;
             child->pos.vz = muzzle.vz;
-            BattleAkaoCommand(0x20, (s32)&child->endPos, 0x3A); // meant to be a pan
+            BattleAkaoCommand(AKAO_PLAY_SOUND, (s32)&child->endPos, 0x3A); // meant to be a pan
         } else if (effect->frame == 7) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);

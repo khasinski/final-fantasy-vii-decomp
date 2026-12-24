@@ -1,9 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nonoshi.h"
 
-#define LETTER_COUNT 5
 #define FLIGHT_FRAMES 20
+#define CLOSE_FRAME 40 // the letters have closed up
+#define HIT_FRAME 50
 #define PATH_FRAMES 80
+#define BLAST_FRAMES 20
+#define SHARDS_FRAMES 20
+#define FRAMES_PER_LETTER 3
 
 extern void* g_BattlePrim;
 extern u8 g_BattleHitActor;
@@ -18,7 +22,6 @@ extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 extern s16 g_MagicLettersDone;
 extern ModelRenderDesc g_MagicLetter;
-extern s32* g_MagicLetterModels[LETTER_COUNT];
 
 void MagicDrawBattleImpact(void);
 
@@ -82,7 +85,7 @@ void MagicDrawBlast(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == 20) {
+        if (effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -111,20 +114,20 @@ void MagicDrawShards(void) {
     if (!g_BattlePaused) {
         MagicMoveShards();
         effect->frame++;
-        if (effect->frame == 20) {
+        if (effect->frame == SHARDS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// A letter flies to the target; the letters circle there and close up. The last one breaks.
+// A letter flies to the target; the letters circle there and close up. When the last one has done so, all break.
 void MagicDrawLetter(void) {
     MATRIX view;
     VECTOR scale;
     SVECTOR offset;
     SVECTOR angles;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* shards;
 
@@ -146,7 +149,7 @@ void MagicDrawLetter(void) {
     SetTransMatrix(&view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLetter, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -154,10 +157,10 @@ void MagicDrawLetter(void) {
             effect->radius = rsin(effect->frame * 60) * 1000 >> 12;
             effect->pitch += 190;
         }
-        if (effect->frame >= 20 && effect->frame < 41) {
+        if (effect->frame >= FLIGHT_FRAMES && effect->frame <= CLOSE_FRAME) {
             effect->radius -= 30;
         }
-        if (effect->frame == 40 && effect->letter == LETTER_COUNT - 1) {
+        if (effect->frame == CLOSE_FRAME && effect->letter == LETTER_COUNT - 1) {
             shards = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShards)];
             shards->pos.vx = effect->pos.vx;
             shards->pos.vy = effect->pos.vy;
@@ -174,7 +177,7 @@ void MagicDrawLetter(void) {
 }
 
 void MagicUpdatePath(void) {
-    SVECTOR unused;
+    SVECTOR distance; // unused: left over, MagicUpdateAttack in kafun_start.c measures the way to the target in it
     MagicCurseEffect* effect = CURRENT_EFFECT;
     MagicCurseEffect* child;
     s16 i;
@@ -182,7 +185,7 @@ void MagicUpdatePath(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < 15 && (s16)(effect->frame % 3) == 0) {
+    if (effect->frame < LETTER_COUNT * FRAMES_PER_LETTER && (s16)(effect->frame % FRAMES_PER_LETTER) == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLetter)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -194,22 +197,22 @@ void MagicUpdatePath(void) {
         child->radius = 0;
         child->scale = 0x400;
         child->pitch = 0;
-        child->letter = effect->frame / 3;
+        child->letter = effect->frame / FRAMES_PER_LETTER;
         child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSmoke)];
         child->pos.vx = effect->pos.vx + rand() % 400 - 200;
         child->pos.vy = effect->pos.vy + rand() % 400 - 200;
         child->pos.vz = effect->pos.vz + rand() % 400 - 200;
     }
-    if (effect->frame == 50) {
+    if (effect->frame == HIT_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
-        if (effect->frame == 50) {
-            BattleQueueTargetImpact(effect->pitch);
-        }
     }
-    if (effect->frame >= 41 && effect->frame < 48) {
+    if (effect->frame == HIT_FRAME) {
+        BattleQueueTargetImpact(effect->pitch);
+    }
+    if (effect->frame > CLOSE_FRAME && effect->frame < HIT_FRAME - 2) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
             BattleGetPartPosition(effect->pitch, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);

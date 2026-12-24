@@ -27,7 +27,7 @@ void MagicDrawWave(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     WAVE_MODEL->model = g_MagicWaveModel;
-    WAVE_MODEL->flags = 0x88;
+    WAVE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     WAVE_MODEL->uvOffset = 0;
     WAVE_MODEL->color = 0;
     WAVE_MODEL->tpage = 0;

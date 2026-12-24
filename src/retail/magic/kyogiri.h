@@ -3,7 +3,14 @@
 
 #include "effect.h"
 
-#define CUT_FRAMES 37
+// Frames of the attack
+#define FIRST_CUT 5
+#define SECOND_CUT 15
+#define THIRD_CUT 26
+#define CUT_SOUND_DELAY 4
+#define CUT_FRAMES 37 // until the cuts burst
+#define FLASH_COUNT 8 // in the burst of a cut, one a frame
+#define FLASH_FRAMES 8
 
 typedef struct {
     s16 startFrame; // of a cut: when it was made. Of a flash: its place in the burst
@@ -18,7 +25,6 @@ typedef struct {
 
 extern MagicSlashEffect g_BattleEffectSlots[];
 
-void MagicDrawFlash(void);
-void MagicDrawCut(void);
+void MagicSpawnCuts(s32 target, s32 caster);
 
 #endif

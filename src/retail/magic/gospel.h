@@ -29,7 +29,9 @@ extern MagicGospelEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene;
 extern s32 g_MagicHitTargets;
-extern u8 g_BattleStageHideFlags;
+
+#define CHUNK_SHAPES 10
+extern SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES];
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 

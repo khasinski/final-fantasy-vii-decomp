@@ -15,22 +15,25 @@ typedef struct {
     u32 tensOfMinutes : 4;
 } SnowTimeDigits;
 
+// The bytes in which the save map keeps a time.
+typedef struct {
+    u32 byte0 : 8;
+    u32 byte1 : 8;
+    u32 byte2 : 8;
+    u32 byte3 : 8;
+} SnowTimeBytes;
+
 typedef union {
     SnowTimeDigits digits;
+    SnowTimeBytes bytes;
     u32 value;
 } SnowTime;
 
 extern SnowTime g_SnowRunTime;
+extern SnowTime g_SnowPreviousRunTime;
 
-#ifdef SNOW_SECOND_COURSE
-typedef struct {
-    s16 technique;
-    s16 time;
-    s16 balloons;
-    s16 total;
-} SnowScore;
-
-extern SnowScore g_SnowScore;
-#endif
+// The whole seconds of a time that was read as a word. The original takes the tens of minutes for hours.
+#define SNOW_SECONDS(time)                                                                                             \
+    ((((time) >> 16) & 0xF) + (((time) >> 20) & 0xF) * 10 + (((time) >> 24) & 0xF) * 60 + ((time) >> 28) * 3600)
 
 #endif

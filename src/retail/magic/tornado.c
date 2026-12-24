@@ -14,8 +14,8 @@ MagicTrail* MagicNewSpark(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
-        if (g_MagicSparks[i].state == EFFECT_DONE) {
-            g_MagicSparks[i].state = 0;
+        if (g_MagicSparks[i].startFrame == EFFECT_DONE) {
+            g_MagicSparks[i].startFrame = 0;
             g_MagicSparks[i].frame = 0;
             g_MagicSparks[i].head = 0;
             return &g_MagicSparks[i];
@@ -24,7 +24,35 @@ MagicTrail* MagicNewSpark(void) {
     return NULL;
 }
 
-// Three steps along the spiral, then a sprite on each of the last positions.
+#define TRAIL_FRAMES 50
+
+// Three steps along the spiral, inwards and up; high above the ground it gets wider again.
+#define MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i)                                      \
+    if (!g_BattlePaused) {                                                                                             \
+        for (i = 0; i < 3; i++) {                                                                                      \
+            trail->angle += 0x25000 / trail->radius;                                                                   \
+            height = trail->height -= 15000 / (trail->radius - 300);                                                   \
+            old = trail->radius;                                                                                       \
+            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;                       \
+            if (radius < 400) {                                                                                        \
+                trail->radius = 400;                                                                                   \
+            }                                                                                                          \
+            point->vx = trail->radius;                                                                                 \
+            point->vy = trail->height;                                                                                 \
+            point->vz = 0;                                                                                             \
+            angles->vx = 0;                                                                                            \
+            angles->vz = 0;                                                                                            \
+            angles->vy = trail->angle;                                                                                 \
+            RotMatrixYXZ(angles, rotation);                                                                            \
+            ApplyMatrixSV(rotation, point, point);                                                                     \
+            trail->points[trail->head].vx = point->vx + g_MagicCenter.vx;                                              \
+            trail->points[trail->head].vy = point->vy;                                                                 \
+            trail->points[trail->head].vz = point->vz + g_MagicCenter.vz;                                              \
+            trail->head = (trail->head + 1) & (TRAIL_POINTS - 1);                                                      \
+        }                                                                                                              \
+    }
+
+// Moves the spark on, then draws a sprite on each of the last positions.
 void MagicDrawSpark(MagicTrail* trail) {
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
@@ -37,29 +65,7 @@ void MagicDrawSpark(MagicTrail* trail) {
     s32 index;
     s32 depth;
 
-    if (!g_BattlePaused) {
-        for (i = 0; i < 3; i++) {
-            trail->angle += 0x25000 / trail->radius;
-            height = trail->height -= 15000 / (trail->radius - 300);
-            old = trail->radius;
-            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;
-            if (radius < 400) {
-                trail->radius = 400;
-            }
-            point->vx = trail->radius;
-            point->vy = trail->height;
-            point->vz = 0;
-            angles->vx = 0;
-            angles->vz = 0;
-            angles->vy = trail->angle;
-            RotMatrixYXZ(angles, rotation);
-            ApplyMatrixSV(rotation, point, point);
-            trail->points[trail->head].vx = point->vx + g_MagicCenter.vx;
-            trail->points[trail->head].vy = point->vy;
-            trail->points[trail->head].vz = point->vz + g_MagicCenter.vz;
-            trail->head = (trail->head + 1) & (TRAIL_POINTS - 1);
-        }
-    }
+    MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i);
     count = trail->frame;
     if (count > 5) {
         count = 5;
@@ -80,8 +86,8 @@ void MagicDrawSpark(MagicTrail* trail) {
         index = (index + 1) & (TRAIL_POINTS - 1);
     }
     if (!g_BattlePaused) {
-        if (++trail->frame > 50) {
-            trail->state = EFFECT_DONE;
+        if (++trail->frame > TRAIL_FRAMES) {
+            trail->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -114,29 +120,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     s32 count;
     s32 index;
 
-    if (!g_BattlePaused) {
-        for (i = 0; i < 3; i++) {
-            trail->angle += 0x25000 / trail->radius;
-            height = trail->height -= 15000 / (trail->radius - 300);
-            old = trail->radius;
-            trail->radius = radius = height >> 3 >= -109 ? old - 100 - (height >> 4) : old + 10;
-            if (radius < 400) {
-                trail->radius = 400;
-            }
-            point->vx = trail->radius;
-            point->vy = trail->height;
-            point->vz = 0;
-            angles->vx = 0;
-            angles->vz = 0;
-            angles->vy = trail->angle;
-            RotMatrixYXZ(angles, rotation);
-            ApplyMatrixSV(rotation, point, point);
-            trail->points[trail->head].vx = point->vx + g_MagicCenter.vx;
-            trail->points[trail->head].vy = point->vy;
-            trail->points[trail->head].vz = point->vz + g_MagicCenter.vz;
-            trail->head = (trail->head + 1) & (TRAIL_POINTS - 1);
-        }
-    }
+    MOVE_ALONG_SPIRAL(trail, point, angles, rotation, height, radius, old, i);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     count = trail->frame;
@@ -157,7 +141,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
         prim = g_MagicPrimBuffer;
         otz = RotAverage4(v0, v1, v2, v3, (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p,
                           &flag);
-        if (!(flag & 0x60000)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             prim->tag = 8 << 24;
             *(u32*)&prim->r0 = *(u32*)&prim->r1 = color;
             if (i == count - 1) {
@@ -173,8 +157,8 @@ void MagicDrawRibbon(MagicTrail* trail) {
         index = next;
     }
     if (!g_BattlePaused) {
-        if (++trail->frame > 50) {
-            trail->state = EFFECT_DONE;
+        if (++trail->frame > TRAIL_FRAMES) {
+            trail->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -183,8 +167,8 @@ MagicTrail* MagicNewRibbon(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
-        if (g_MagicRibbons[i].state == EFFECT_DONE) {
-            g_MagicRibbons[i].state = 0;
+        if (g_MagicRibbons[i].startFrame == EFFECT_DONE) {
+            g_MagicRibbons[i].startFrame = 0;
             g_MagicRibbons[i].frame = 0;
             g_MagicRibbons[i].head = 0;
             return &g_MagicRibbons[i];
@@ -194,12 +178,12 @@ MagicTrail* MagicNewRibbon(void) {
 }
 
 void MagicDrawSparks(void) {
-    MagicTornadoEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicTornadoEffect* effect = CURRENT_EFFECT;
     s32 count = 0;
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
-        if (g_MagicSparks[i].state != EFFECT_DONE) {
+        if (g_MagicSparks[i].startFrame != EFFECT_DONE) {
             MagicDrawSpark(&g_MagicSparks[i]);
             count++;
         }
@@ -210,12 +194,12 @@ void MagicDrawSparks(void) {
 }
 
 void MagicDrawRibbons(void) {
-    MagicTornadoEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicTornadoEffect* effect = CURRENT_EFFECT;
     s32 count = 0;
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
-        if (g_MagicRibbons[i].state != EFFECT_DONE) {
+        if (g_MagicRibbons[i].startFrame != EFFECT_DONE) {
             MagicDrawRibbon(&g_MagicRibbons[i]);
             count++;
         }
@@ -228,11 +212,11 @@ void MagicDrawRibbons(void) {
     }
 }
 
-// The funnel widens for 15 frames, then keeps growing while it fades.
+// The funnel, a lower and an upper half: it widens for 15 frames, then keeps growing while it fades.
 void MagicDrawFunnel(void) {
     MATRIX* matrix = (MATRIX*)0x1F800000;
     VECTOR* scale = (VECTOR*)0x1F800020;
-    MagicTornadoEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicTornadoEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 15) {
@@ -260,9 +244,9 @@ void MagicDrawFunnel(void) {
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicFunnel.model = g_MagicFunnelModel;
+    g_MagicFunnel.model = g_MagicFunnelTopModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicFunnel.model = g_MagicFunnelGlowModel;
+    g_MagicFunnel.model = g_MagicFunnelBottomModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_MagicFunnelRotation.vy += 0x80;
@@ -272,7 +256,7 @@ void MagicDrawFunnel(void) {
 
 // Darken the stage, feed the spiral for thirty frames, then let it fade.
 void MagicUpdateTornado(void) {
-    MagicTornadoEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicTornadoEffect* effect = CURRENT_EFFECT;
     MagicTrail* trail;
     s32 frame;
 
@@ -312,7 +296,7 @@ void MagicUpdateTornado(void) {
                 trail->radius = rand() % 1000 + 5000;
                 trail->height = 0;
                 trail->angle = rand() & 0xFFF;
-                trail->state = 0;
+                trail->startFrame = 0;
             }
         } else {
             frame -= 30;
@@ -335,10 +319,10 @@ void MagicAttachTarget(s32 target, s32 caster) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
-        g_MagicSparks[i].state = EFFECT_DONE;
+        g_MagicSparks[i].startFrame = EFFECT_DONE;
     }
     for (i = 0; i < TRAIL_COUNT; i++) {
-        g_MagicRibbons[i].state = EFFECT_DONE;
+        g_MagicRibbons[i].startFrame = EFFECT_DONE;
     }
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicCenter);
     g_MagicCenter.vy = 0;
@@ -346,11 +330,11 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTornado)];
     effect->target = target;
     effect->caster = caster;
-    BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicCenter), 0x4E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCenter), 0x4E);
 }
 
 void MagicFlipPage(void) {
-    MagicTornadoEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicTornadoEffect* effect = CURRENT_EFFECT;
 
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
     effect->frame ^= 1;

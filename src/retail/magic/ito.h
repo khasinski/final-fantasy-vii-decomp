@@ -8,7 +8,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the spit: where the target is
+    SVECTOR velocity; // of the attack: where the target is; of the spit: its rotation
     s16 angle;
     s16 kind; // of a thread: how fast it turns
     s16 radius;
@@ -28,8 +28,10 @@ typedef struct {
 #define LINE_FRAMES 10
 #define THREAD_COUNT 20
 #define THREAD_FRAMES 40
+#define THREAD_FLIGHT 10 // frames until a thread reaches the target and begins to wind
 
 extern MagicThreadEffect g_BattleEffectSlots[];
+extern MagicThreadLine g_MagicLines[LINE_COUNT];
 
 void MagicDrawLines(u32 level);
 void MagicDrawSpit(void);

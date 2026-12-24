@@ -8,19 +8,6 @@
 
 #define MODEL_LIFTED (BATTLE_MODEL_NO_CURSOR | BATTLE_MODEL_NO_SHADOW)
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 rotStep;
-    s16 pad0E;
-    s16 riseSpeed;
-    s16 fallSpeed;
-    s16 target;
-    s16 pad16[5];
-} TifaTargetEffect;
-
-extern TifaTargetEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetHomeRot;
 extern u8 g_MagicTargetFlags;
 extern SVECTOR g_MagicTargetMove; // pad: the target falls over the other way; Final Heaven has its height in vy
@@ -37,7 +24,7 @@ extern u8 g_MagicLinkedFlags[10];
 #define LIFT_TARGET(target, i)                                                                                         \
     g_BattleModels[target].specialFlags |= MODEL_LIFTED;                                                               \
     g_MagicLinkedCount = 0;                                                                                            \
-    for (i = 0; i < 10; i++) {                                                                                         \
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
         if (i != target && g_BattleModels[i].rootTrans.vx == g_MagicTargetHome.vx &&                                   \
             g_BattleModels[i].rootTrans.vz == g_MagicTargetHome.vz) {                                                  \
             g_MagicLinkedFlags[i] = g_BattleModels[i].specialFlags;                                                    \

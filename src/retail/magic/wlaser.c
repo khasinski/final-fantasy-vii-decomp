@@ -15,7 +15,7 @@ typedef struct {
 
 extern MagicLaserEffect g_BattleEffectSlots[];
 extern MagicLaserEffect g_BattleDetachedSlots[];
-extern s32 g_MagicBeamLength; // number of pictures
+extern s32 g_MagicBeamFrameCount;
 extern SpriteRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicBeamRotation;
 extern u_long g_MagicTexture[];
@@ -23,6 +23,7 @@ extern u_long g_MagicTexture[];
 void MagicDrawSequence(void);
 void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
+// A flat beam from a gun to the target
 void MagicDrawBeam(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MATRIX facing;
@@ -52,7 +53,7 @@ void MagicDrawBeam(void) {
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame == g_MagicBeamLength) {
+        if (effect->frame == g_MagicBeamFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -63,8 +64,8 @@ void MagicUpdateLaser(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
     s16 i;
-    MATRIX unused;
-    VECTOR unused2;
+    MATRIX unused; // the original reserves this space
+    VECTOR unused2; // the original reserves this space
 
     if (g_BattlePaused) {
         return;

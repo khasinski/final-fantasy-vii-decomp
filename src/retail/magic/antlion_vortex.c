@@ -1,5 +1,4 @@
 //! PSYQ=3.5
-// antlion
 #include "antlion.h"
 
 extern AntlionEffect g_BattleEffectSlots[];
@@ -18,15 +17,15 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
     ScaleMatrix(&g_MagicVortexWork->mat, &g_MagicVortexWork->scale);
     SetRotMatrix(&g_MagicVortexWork->mat);
     SetTransMatrix(&g_MagicVortexWork->mat);
-    BattleAddDrawModePrim(&g_cDb->otShadow, 0x40);
-    for (ring = 0; ring < 16; ring++) {
-        for (segment = 0; segment < 16; segment++) {
+    BattleAddDrawModePrim(&g_cDb->otShadow, BLEND_SUBTRACT);
+    for (ring = 0; ring < PIT_RINGS; ring++) {
+        for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];
             prim = &quad->drawPrims[g_MagicVortexBuffer];
             g_MagicVortexWork->otz =
                 RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
                             (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicVortexWork->p, &g_MagicVortexWork->flag);
-            if (g_MagicVortexWork->flag & 0x60000) {
+            if (g_MagicVortexWork->flag & GTE_CLIP_FLAGS) {
                 continue;
             }
             SetFarColor(0, 0, 0);
@@ -45,23 +44,23 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
 
 // Two layers turn at different speeds.
 void MagicUpdateVortex(void) {
-    AntlionEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SVECTOR unused;
+    AntlionEffect* effect = CURRENT_EFFECT;
+    SVECTOR unused; // the original reserves this space
     MATRIX mat;
     s32 frame = effect->frame;
     s32 fade;
     s32 level;
 
-    if (frame < 30) {
-        fade = 0x1000 - (frame << 12) / 30;
+    if (frame < PIT_OPEN_FRAMES) {
+        fade = 0x1000 - (frame << 12) / PIT_OPEN_FRAMES;
     } else {
-        frame -= 30;
-        if (frame < 60) {
+        frame -= PIT_OPEN_FRAMES;
+        if (frame < PIT_STAY_FRAMES) {
             fade = 0;
         } else {
-            frame -= 60;
-            if (frame < 30) {
-                fade = (frame << 12) / 30;
+            frame -= PIT_STAY_FRAMES;
+            if (frame < PIT_CLOSE_FRAMES) {
+                fade = (frame << 12) / PIT_CLOSE_FRAMES;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -99,7 +98,7 @@ s32 MagicGetPitHeight(SVECTOR* pos) {
         radius = SquareRoot0(pos->vx * pos->vx + z * z) / 64;
         radius = (radius << 12) / g_MagicPitScale;
         ring = radius / 4;
-        if (ring < 16) {
+        if (ring < PIT_RINGS) {
             return Lerp(g_MagicPitMesh->verts[ring][0].vy, g_MagicPitMesh->verts[ring + 1][0].vy,
                         ((radius - ring * 4) << 12) / 4);
         }

@@ -5,8 +5,7 @@
 #define PAGE TPAGE(0, 1, 768, 0)
 #define PALETTE(row) getClut(128, 480 + (row))
 
-// g_MagicFlashFrames of the code
-SPRITE_ANIM(8) g_AngermaxFlashAnim = {
+SPRITE_ANIM(8) g_MagicFlashFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_CELL(64, 0, 0, 0, PAGE, PALETTE(0)),
         SPRITE_FRAME(0, -32, -32, 64, 0, PAGE, PALETTE(0), 64, 63, 64, 64),

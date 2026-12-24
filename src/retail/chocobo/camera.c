@@ -1,4 +1,5 @@
 //! PSYQ=4.0 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
+//! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
 
 #include <game.h>
 #include <libgte.h>
@@ -7,26 +8,6 @@
 
 static inline void SmoothGround(s32 y) {
     g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
-}
-
-// The next segment of the anchor, its way point there and the point one segment further.
-static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
-    s32 nextId;
-    s32 otherLane;
-    s32 segment;
-
-    nextId = (s16)(id + count) % count;
-    c->segment = c->nextSegment;
-    c->nextSegment = nextId;
-    segment = c->nextSegment;
-    otherLane = 256 - c->laneWeight;
-    c->next.vx = LANE(segment, vx, otherLane);
-    c->next.vy = LANE(segment, vy, otherLane);
-    c->next.vz = LANE(segment, vz, otherLane);
-    segment = (c->nextSegment + 1) % g_ChocoboSegCount;
-    next->vx = LANE(segment, vx, otherLane);
-    next->vy = LANE(segment, vy, otherLane);
-    next->vz = LANE(segment, vz, otherLane);
 }
 
 // Moves the camera anchor, the seventh racer, along the course behind the focused chocobo. It starts the
@@ -39,41 +20,32 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     VECTOR next;
     Chocobo* c = &g_ChocoboRacers[NUM_CHOCOBO];
     ChocoboTrackSegment* seg;
-    s32 i; // Also the height of the course.
+    // The registers show one variable each for the index and the height, and for the segment and the distance.
+    s32 i;
     s32 last;
-    s32 id; // Also the distance to the racer.
+    s32 id;
     s32 trigger;
+    s16 nextId;
 
     seg = &g_ChocoboSegments[c->nextSegment];
-    side.vx = seg->p1.vx - seg->p0.vx;
-    side.vy = 0;
-    side.vz = seg->p1.vz - seg->p0.vz;
-    toRacer.vx = c->pos.vx - seg->p0.vx;
-    toRacer.vy = 0;
-    toRacer.vz = c->pos.vz - seg->p0.vz;
-    OuterProduct12(&side, &toRacer, &side);
+    TEST_SEGMENT_EDGE(side, toRacer, seg, c);
     if (side.vy >= 0) {
         c->stuckTime = 0;
         last = c->segment + 60;
         for (i = c->segment; i < last; i++) {
             id = (i + g_ChocoboSegCount) % g_ChocoboSegCount;
             seg = &g_ChocoboSegments[id];
-            side.vx = seg->p1.vx - seg->p0.vx;
-            side.vy = 0;
-            side.vz = seg->p1.vz - seg->p0.vz;
-            toRacer.vx = c->pos.vx - seg->p0.vx;
-            toRacer.vy = 0;
-            toRacer.vz = c->pos.vz - seg->p0.vz;
-            OuterProduct12(&side, &toRacer, &side);
+            TEST_SEGMENT_EDGE(side, toRacer, seg, c);
             if (side.vy < 0) {
                 break;
             }
         }
-        AdvanceLane(c, id, g_ChocoboSegCount, &next);
-        dir.vx = next.vx - c->pos.vx;
-        dir.vy = 0;
-        dir.vz = next.vz - c->pos.vz;
-        VectorNormal(&dir, &dir);
+        nextId = id + g_ChocoboSegCount;
+        nextId %= g_ChocoboSegCount;
+        c->segment = c->nextSegment;
+        c->nextSegment = nextId;
+        FindWayPoints(c, &next);
+        SET_DIRECTION(dir, next, c);
         c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
         trigger = g_ChocoboSegments[c->segment].p1.pad;
         if (trigger) {
@@ -91,26 +63,9 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
             AkaoExec();
         }
     }
-    if (c->heading.vy - c->targetHeading.vy > 3000) {
-        c->heading.vy -= 4096;
-    }
-    if (c->heading.vy - c->targetHeading.vy < -3000) {
-        c->heading.vy += 4096;
-    }
-    c->heading.vy = (c->heading.vy * 7 + c->targetHeading.vy) / 8;
-    c->fraction.vx += rsin(c->heading.vy) * c->speed / 64;
-    c->fraction.vz += -rcos(c->heading.vy) * c->speed / 64;
-    c->pos.vx += c->fraction.vx / 4096;
-    c->pos.vz += c->fraction.vz / 4096;
-    c->fraction.vx &= 0x80000FFF;
-    c->fraction.vz &= 0x80000FFF;
-    side.vx = g_ChocoboSegments[c->nextSegment].p1.vx - g_ChocoboSegments[c->nextSegment].p0.vx;
-    side.vy = g_ChocoboSegments[c->nextSegment].p1.vy - g_ChocoboSegments[c->nextSegment].p0.vy;
-    side.vz = g_ChocoboSegments[c->nextSegment].p1.vz - g_ChocoboSegments[c->nextSegment].p0.vz;
-    toRacer.vx = g_ChocoboSegments[c->nextSegment].p0.vx - g_ChocoboSegments[c->segment].p0.vx;
-    toRacer.vy = g_ChocoboSegments[c->nextSegment].p0.vy - g_ChocoboSegments[c->segment].p0.vy;
-    toRacer.vz = g_ChocoboSegments[c->nextSegment].p0.vz - g_ChocoboSegments[c->segment].p0.vz;
-    OuterProduct12(&toRacer, &side, &normal);
+    TURN_RACER(c, 8);
+    MOVE_RACER(c, c->speed);
+    GET_SEGMENT_NORMAL(normal, side, toRacer, c);
     if (normal.vy) {
 #define PLANE_HEIGHT(n) \
     (((g_ChocoboSegments[n].p0.vx - c->pos.vx) * normal.vx + (g_ChocoboSegments[n].p0.vz - c->pos.vz) * normal.vz + \
@@ -220,8 +175,6 @@ void ChocoboUpdateEvent(void) {
     }
 }
 
-void ChocoboUpdateCamera(void);
-
 // The seventh racer carries the camera.
 #define ANCHOR g_ChocoboRacers[NUM_CHOCOBO]
 #define FOCUS g_ChocoboRacers[g_ChocoboFocusRacer]
@@ -235,7 +188,6 @@ void ChocoboUpdateCamera(void);
         d->vy = s->vy;                                                                                                 \
         d->vz = s->vz;                                                                                                 \
     }
-
 
 // Chooses the eye and the target of the camera, and the part of the course to draw.
 void ChocoboUpdateCameraAndEvents(void) {
@@ -309,7 +261,8 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case CAMERA_FINISH: {
-        // Based at the first position, so that every element starts with the position of its racer.
+        // The registers show a pointer variable, and the offsets show that it points to the position of the first racer.
+        // FOCUS.pos gives other registers, and a pointer to the first racer itself gives other offsets.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
         g_ChocoboLastVisibleSegment = 70;
@@ -372,8 +325,8 @@ void ChocoboStartProp(s16 prop) {
 }
 
 // The direction of a unit vector; x and y are in 4096ths.
-inline s32 ChocoboCalcAngle(s16 x, s16 y) {
-    s32 i;
+inline s16 ChocoboCalcAngle(s16 x, s16 y) {
+    u16 i;
 
     if (x >= 0x1000) {
         return 0x400;
@@ -381,14 +334,14 @@ inline s32 ChocoboCalcAngle(s16 x, s16 y) {
     if (x <= -0x1000) {
         return 0xC00;
     }
-    i = (u16)(x + 0x1000) & 0x1FFF;
+    i = (x + 0x1000) & 0x1FFF;
     if (y > 0) {
         return (g_ChocoboRacerData.acos[i] + 0x400) & 0xFFF;
     }
     return (g_ChocoboRacerData.acos[0x2000 - i] + 0xC00) & 0xFFF;
 }
 
-s32 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to) {
+s16 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to) {
     VECTOR dir;
 
     dir.vx = to->vx - from->vx;

@@ -18,7 +18,7 @@ void MagicDrawBlot(void) {
     }
 }
 
-// Grows on the target and throws blots about.
+// Grows on the target, throws blots about and shrinks again.
 void MagicDrawSplash(void) {
     MagicInkEffect* effect = CURRENT_EFFECT;
     MagicInkEffect* child;
@@ -33,7 +33,7 @@ void MagicDrawSplash(void) {
     effect->size = rsin(effect->frame * 68) * 40 >> 12;
     depth = BattleSetBillboardMatrix(&effect->pos, (s16)(effect->size * 400), 0)->t[2];
     if (depth > 0) {
-        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaBlastEffect g_BattleEffectSlots[];
 
 // Meteodrive: the target is lifted and thrown over Tifa's shoulder. Impact, dust and a shaking camera.
 void MagicTifaMeteodrive(void) {
@@ -15,23 +14,23 @@ void MagicTifaMeteodrive(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = CURRENT_EFFECT;
+    effect = &CURRENT_EFFECT->blast;
     if (effect->frame == 0) {
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaThrowTarget)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaThrowTarget)].blast;
         spawned->target = effect->target;
     }
     if (effect->frame == 36) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0xE7);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0xE7);
     }
     if (effect->frame == 42) {
         i = g_BattleModels[effect->target].collisionRadius + 320; // the size of the wave
-        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
+        spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)].blast;
         spawned->pos = g_MagicTifaChargePos;
         spawned->pos.vy = 0;
         spawned->scale = spawned->scaleVel = (i << 12) / 3600;
         spawned->duration = 10;
         spawned->fadeStart = 6;
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x14);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTifaChargePos), 0x14);
     }
     if (effect->frame >= 42 && effect->frame < 44) {
         radius = g_BattleModels[effect->target].collisionRadius + 320;
@@ -41,7 +40,7 @@ void MagicTifaMeteodrive(void) {
             size = 320;
         }
         for (i = 0; i < 6; i++) {
-            spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstB)];
+            spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstB)].blast;
             spawned->pos.vx = g_MagicTifaChargePos.vx + rand() % diameter - radius;
             spawned->pos.vy = -(rand() % radius);
             spawned->pos.vz = g_MagicTifaChargePos.vz + rand() % diameter - radius;
@@ -51,7 +50,7 @@ void MagicTifaMeteodrive(void) {
     }
     if (effect->frame == 34) {
         BattleSpawnPartFlickerEffect(g_MagicCaster);
-        MagicSpawnHandSparkles(1);
+        MagicSpawnFootSparkles(1);
     }
     if (effect->frame >= 43 && effect->frame < 47) {
         g_BattleWorldView.u.trans.vy = (effect->frame & 1) * 160;

@@ -1,26 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 target;
-    s16 scale;
-    s16 depthBias;
-    s16 pad1A[3];
-} SBeamSpawnEffect;
-
-extern SBeamSpawnEffect g_BattleEffectSlots[];
-
 void MagicSpawnSubBeams(void) {
-    SBeamSpawnEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    SBeamSpawnEffect* beam;
-    SBeamSpawnEffect* flash;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* beam;
+    SBeamEffect* flash;
 
     if (!g_BattlePaused) {
-        if ((s16)(slot->frame % 3) == 0) {
+        if ((s16)(effect->frame % 3) == 0) {
             beam = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSubBeam)];
             beam->pos.vx = g_MagicTargetCenter.vx + (rand() % 6000 - 3000);
             beam->pos.vy = 0;
@@ -34,14 +21,14 @@ void MagicSpawnSubBeams(void) {
             flash->pos = beam->pos;
             flash->scale = 0x800;
         }
-        if (++slot->frame >= 33) {
-            slot->state = -1;
+        if (++effect->frame >= 33) {
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 void MagicSpawnTargetBeam(s32 index, s32 arg) {
-    SBeamSpawnEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainImpact)];
+    SBeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainImpact)];
 
     if ((g_MagicTargetMask >> index) & 1) {
         BattleGetPartPosition(index, g_BattleModels[index].boneIndices[0], &child->pos);
@@ -54,5 +41,25 @@ void MagicSpawnTargetBeam(s32 index, s32 arg) {
         child->pos.vz = g_MagicTargetCenter.vz + (rand() % 6000 - 3000);
         child->depthBias = 1000;
         child->target = -1;
+    }
+}
+
+// The whole attack: the sight first, then a beam on every target and smaller ones around them.
+void MagicUpdateSBeam(void) {
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
+
+    if (!g_BattlePaused) {
+        if (effect->frame == 18) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicLockOnTargets)];
+            child->startFrame = 0;
+            BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x246);
+        }
+        if (effect->frame == 90) {
+            MagicAnimationRegister(0x3F0, 0, 5, MagicSpawnTargetBeam);
+            BattleEffectRegister(MagicSpawnSubBeams);
+            effect->startFrame = EFFECT_DONE;
+        }
+        effect->frame++;
     }
 }

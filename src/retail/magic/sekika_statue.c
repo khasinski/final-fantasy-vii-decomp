@@ -48,7 +48,7 @@ void MagicInitShards(void) {
     }
 }
 
-// The shards fall and bounce off the ground.
+// The shards fly up, fall and bounce at the height they started from.
 void MagicMoveShards(void) {
     s16 i;
 

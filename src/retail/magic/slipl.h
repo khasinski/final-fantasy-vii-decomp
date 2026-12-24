@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 typedef struct {
@@ -12,9 +11,9 @@ typedef struct {
     SVECTOR pos;
     s16 spin;
     s16 angle;
-    s16 radius; // of the sparks: half the width of the box they rise in
+    s16 radius; // of the sparks: half the width of the box they appear in
     s16 radiusStep;
-    s16 rise; // of a spark: its scale
+    s16 rise; // of a spark: its scale upwards
     s16 size;
     s16 growth;
     s16 target;

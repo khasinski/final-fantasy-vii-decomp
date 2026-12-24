@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nadare.h"
+#include "model_prims.h"
 
 extern s32 g_MagicIceSize;            // of the vertex pool
 extern SVECTOR g_MagicIceVertices[]; // the pool, the count of shards and the shards
@@ -15,9 +16,10 @@ extern ModelRenderDesc g_MagicIce;
 extern SpriteRenderDesc g_MagicSnow;
 extern s32 g_MagicSnowFrames;
 
-// Sorts the shards by height, the lowest first: they fall in this order. Declared with a result that is never set.
+// Sorts the shards by height, the lowest first: they fall in this order. Declared with a result
+// that is never set; as a void function it does not match.
 s32 MagicSortShards(void) {
-    MagicShardFace* faces;
+    MagicShardPtr faces;
     SVECTOR* vertex;
     u8* vertices;
     s16 lowest;
@@ -32,12 +34,12 @@ s32 MagicSortShards(void) {
     }
     for (i = 0; i < SHARD_COUNT; i++) {
         vertices = (u8*)g_MagicIceVertices;
-        faces = (MagicShardFace*)(vertices + g_MagicIceSize);
-        faces = (MagicShardFace*)((s32*)faces + 1);
+        faces.bytes = vertices + g_MagicIceSize;
+        faces.count++;
         lowest = -0x8000;
         for (j = 0; j < SHARD_COUNT; j++) {
             if (g_MagicShardFalls[j] == 0) {
-                vertex = (SVECTOR*)(vertices + faces[j].v0);
+                vertex = MODEL_VERTEX(vertices, faces.face[j].v0);
                 y = vertex->vy;
                 if (y > lowest) {
                     lowest = y;
@@ -55,13 +57,13 @@ s32 MagicSortShards(void) {
 
 void MagicDropShards(void) {
     MagicAvalancheEffect* effect = CURRENT_EFFECT;
-    MagicShardFace* faces;
+    MagicShardPtr faces;
     s32 shard;
     s16 i;
 
     if (!g_BattlePaused) {
         if (effect->frame == FALL_FRAME) {
-            BattlePlaySoundAtActor(0x18A, -1, 0x40);
+            BattlePlaySoundAtActor(0x18A, -1, AKAO_PAN_CENTER);
         }
         if (effect->frame >= FALL_FRAME) {
             if (g_MagicNextShard != SHARD_COUNT) {
@@ -71,13 +73,14 @@ void MagicDropShards(void) {
                     g_MagicShardFalls[shard] = 1;
                 }
             }
-            faces = (MagicShardFace*)((s32*)g_MagicIceVertices + 1);
-            faces = (MagicShardFace*)((u8*)faces + g_MagicIceSize);
+            faces.bytes = (u8*)g_MagicIceVertices;
+            faces.count++;
+            faces.bytes += g_MagicIceSize;
             for (i = 0; i < SHARD_COUNT; i++) {
                 if (g_MagicShardFalls[i] == 1) {
                     g_MagicShardOffsets[i].vy += 40;
-                    if (faces[i].grey != 0) {
-                        faces[i].grey -= 0x10;
+                    if (faces.face[i].grey != 0) {
+                        faces.face[i].grey -= 0x10;
                     }
                 }
             }
@@ -121,8 +124,8 @@ void MagicDrawIce(void) {
     CompMatrix(&g_BattleWorldView.m, &view, &view);
     RotMatrixYXZ(&g_MagicIceAngles, &spin);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer =
-        MagicAddScatteredPrims(&g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
+    g_MagicPrimBuffer = MagicAddScatteredPrims(
+        &g_MagicIce, (ScatterBucket*)g_cDb->ot, 12, g_MagicPrimBuffer, g_MagicShardOffsets, &view, &spin);
     if (!g_BattlePaused) {
         if (effect->frame >= FALL_FRAME && effect->frame < 48) {
             frame = effect->frame - FALL_FRAME;

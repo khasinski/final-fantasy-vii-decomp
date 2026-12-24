@@ -1,0 +1,177 @@
+//! PSYQ=3.3 CC1=2.6.3
+#include "geki2.h"
+
+// Frames of the attack
+#define BREAK_FRAME 5
+#define SPREAD_END 20 // until then stones and dust fly up, further and further away
+#define SHOCK_START 25
+#define SHOCK_END 29
+#define HIT_FRAME 26
+#define IMPACTS_END 30
+#define SPARKS_END 37
+#define BRIGHTEN_FRAME 39
+#define SHAKE_FRAMES 48
+#define ATTACK_FRAMES 55
+#define RING_COUNT 7
+
+extern VECTOR g_MagicShockScale;
+extern SVECTOR g_MagicShockRotation;
+extern ModelRenderDesc g_MagicShock;
+extern s16 g_MagicRingScales[8];
+extern s16 g_MagicRingHeights[8];
+
+// Stays on when the attack is over: it has a slot of the other list.
+void MagicDrawStone(void) {
+    MagicQuakeEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+
+    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
+    g_MagicStone.frameIndex = effect->kind;
+    g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = (rcos(effect->frame << 6) * 128) >> 12;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_BattlePrim);
+    if (!g_BattlePaused) {
+        effect->pos.vy -= 300;
+        if (++effect->frame == 16) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicDrawShock(void) {
+    MATRIX view;
+    MATRIX matrix;
+    MagicQuakeEffect* effect = CURRENT_EFFECT;
+
+    RotMatrixYXZ(&g_MagicShockRotation, &matrix);
+    g_MagicShockScale.vx = g_MagicShockScale.vz = effect->frame * 400 + 0x800;
+    g_MagicShockScale.vy = ((rcos(effect->frame * 68) * 0x400) >> 12) + 0x400;
+    ScaleMatrix(&matrix, &g_MagicShockScale);
+    matrix.t[0] = effect->pos.vx;
+    matrix.t[1] = effect->pos.vy;
+    matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
+    SetRotMatrix(&view);
+    SetTransMatrix(&view);
+    g_MagicShock.color = (rcos(effect->frame * 68) * 128) >> 12;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShock, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (!g_BattlePaused) {
+        if (++effect->frame == 15) {
+            effect->startFrame = EFFECT_DONE;
+        }
+    }
+}
+
+void MagicUpdateQuake(void) {
+    MagicQuakeEffect* effect = CURRENT_EFFECT;
+    MagicQuakeEffect* child;
+    SVECTOR unused[6]; // the original reserves this space
+    s16 radius;
+    s16 angle;
+    s16 i;
+    s16 j;
+
+    if (g_BattlePaused) {
+        return;
+    }
+    if (effect->frame == BREAK_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
+        child->pos.vx = 0;
+        child->pos.vy = 0;
+        child->pos.vz = 0;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrack)];
+        child->pos.vx = 0;
+        child->pos.vy = 0;
+        child->pos.vz = 0;
+        for (i = 0; i < RING_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child->pos.vx = 0;
+            child->pos.vy = g_MagicRingHeights[i];
+            child->pos.vz = 0;
+            child->scale = g_MagicRingScales[i];
+            child->speed = g_MagicRingScales[i] / 3;
+        }
+    }
+    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END && effect->frame % 3 == 0) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawColumn)];
+        child->pos.vx = 0;
+        child->pos.vy = 0;
+        child->pos.vz = 0;
+    }
+    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END) {
+        radius = effect->frame * 360;
+        for (i = 0; i < 2; i++) {
+            child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawStone)];
+            angle = rand() % 4096;
+            child->pos.vx = (rcos(angle) * radius) >> 12;
+            child->pos.vz = (rsin(angle) * radius) >> 12;
+            child->pos.vy = 0;
+            child->kind = rand() % 6;
+        }
+        for (i = 0; i < 8; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
+            angle = rand() % 4096;
+            child->pos.vx = (rcos(angle) * radius) >> 12;
+            child->pos.vz = (rsin(angle) * radius) >> 12;
+            child->pos.vy = 0;
+            child->velocity.vx = 0;
+            child->velocity.vy = -200;
+            child->velocity.vz = 0;
+        }
+    }
+    if (effect->frame == SHOCK_START) {
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
+    }
+    if (effect->frame >= SHOCK_START && effect->frame < SHOCK_END && effect->frame % 2 == 0) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
+                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                child->pos.vy = 0;
+            }
+        }
+    }
+    if (effect->frame >= HIT_FRAME && effect->frame < IMPACTS_END) {
+        for (i = 0; i < 10; i++) {
+            for (j = 0; j < 2; j++) {
+                if ((g_MagicTargets >> i) & 1) {
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
+                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    child->pos.vx += -600 + rand() % 1200;
+                    child->pos.vy += -600 + rand() % 1200;
+                    child->pos.vz += -600 + rand() % 1200;
+                }
+            }
+        }
+    }
+    if (effect->frame >= HIT_FRAME && effect->frame < SPARKS_END) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                for (j = 0; j < 2; j++) {
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    child->speed = rand() % 200 + 500;
+                    child->pos.vy = -child->speed - 200;
+                    child->angle = 320;
+                    child->velocity.vx = 0;
+                    child->velocity.vy = rand();
+                    child->velocity.vz = 0;
+                }
+            }
+        }
+    }
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < 10; i++) {
+            if ((g_MagicTargets >> i) & 1) {
+                BattleQueueTargetImpact(i);
+            }
+        }
+    }
+    if (effect->frame < SHAKE_FRAMES) {
+        g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
+    }
+    if (effect->frame == BRIGHTEN_FRAME) {
+        BattleFixedPointRampUpdateInit(0, 16);
+    }
+    if (++effect->frame == ATTACK_FRAMES) {
+        effect->startFrame = EFFECT_DONE;
+    }
+}

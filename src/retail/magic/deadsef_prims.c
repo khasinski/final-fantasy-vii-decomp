@@ -34,7 +34,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
     shard = *shards;
     pos = *places;
     fade = *fades;
-    pool = (u8*)(desc->model + 1);
+    pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
     tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
@@ -61,8 +61,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             PRIM_HALF(ft3->u2) = face.ft3->uv2;
             ft3->tpage = tpage;
             if (desc->flags & MODEL_DEPTH_CUE) {
-                // The cast keeps the colour code inside of the loop, as in the original.
-                rgb = (s16)face.ft3->grey;
+                rgb = PRIM_HALF(face.ft3->grey) & 0xFF; // read together with attr
                 rgb = MODEL_GREY(MODEL_FT3_CODE, rgb);
                 if (*fade != 0) {
                     gte_ldrgb(&rgb);

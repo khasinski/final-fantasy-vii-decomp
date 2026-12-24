@@ -1,6 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dynamite.h"
 
+#define HOLD_FRAME 17
+#define LIGHT_SOUND_FRAME 42
+#define THROW_FRAME 70
+#define BLAST_FRAME (THROW_FRAME + THROW_FRAMES)
+#define HIT_FRAME 110
+#define ATTACK_FRAMES 120
+#define BLAST_FRAMES 30
+#define DEBRIS_COUNT 20
+
 extern ModelRenderDesc g_MagicBlast;
 extern s16 g_MagicTargets;
 extern u_long g_MagicTexture[];
@@ -8,11 +17,12 @@ extern u_long g_MagicTexture[];
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 void MagicDrawDebris(void);
 
+// The explosion: it swells, turns and fades.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3];
+    SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
     MagicBombEffect* effect = CURRENT_EFFECT;
 
@@ -30,7 +40,7 @@ void MagicDrawBlast(void) {
     g_MagicBlast.color = effect->frame * 120;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 30) {
+        if (++effect->frame == BLAST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -44,34 +54,34 @@ void MagicUpdateBomb(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 17) {
+    if (effect->frame == HOLD_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeldStick)];
         child->caster = effect->caster;
     }
-    if (effect->frame == 42) {
-        BattlePlaySoundAtActor(0x116, effect->caster, 0x40);
+    if (effect->frame == LIGHT_SOUND_FRAME) {
+        BattlePlaySoundAtActor(0x116, effect->caster, AKAO_PAN_CENTER);
     }
-    if (effect->frame == 70) {
+    if (effect->frame == THROW_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStick)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[9], &child->pos);
         child->heading = ratan2(effect->velocity.vx - child->pos.vx, effect->velocity.vz - child->pos.vz);
-        child->velocity.vx = (effect->velocity.vx - child->pos.vx) / 20;
+        child->velocity.vx = (effect->velocity.vx - child->pos.vx) / THROW_FRAMES;
         child->velocity.vy = -200;
-        child->velocity.vz = (effect->velocity.vz - child->pos.vz) / 20;
+        child->velocity.vz = (effect->velocity.vz - child->pos.vz) / THROW_FRAMES;
     }
-    if (effect->frame == 110) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < 10; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame == 90) {
+    if (effect->frame == BLAST_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz;
-        for (i = 0; i < 20; i++) {
+        for (i = 0; i < DEBRIS_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vz = effect->velocity.vz;
@@ -79,9 +89,9 @@ void MagicUpdateBomb(void) {
             MagicRandomOffset(-300, 50, &child->velocity);
             child->picture = rand() % 3;
         }
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
-    if (++effect->frame == 120) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

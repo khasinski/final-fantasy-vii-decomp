@@ -1,10 +1,10 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "spawn.h"
 
 // The units that a stage starts with, and the enemies that come later.
 
 #define CONDOR_FIRST_ALLIES ((CondorSpawn*)CONDOR_PART(CONDOR_DATA_ALLIES))
-#define CONDOR_ENEMIES(stage) ((CondorSpawn*)(CONDOR_DATA + ((u16*)(CONDOR_DATA + CONDOR_DATA_ENEMIES))[stage]))
+#define CONDOR_ENEMIES(stage) ((CondorSpawn*)CONDOR_PART(CONDOR_DATA_ENEMIES + (stage)))
 
 static inline void CondorCopySpawn(CondorSpawn* spawn, CondorPoint* point) {
     g_CondorSpawnBuf->type = spawn->type;
@@ -30,7 +30,7 @@ void CondorSpawnInitialAllies(void) {
     if (g_CondorBattleState == CONDOR_BATTLE_GIVEN) {
         unit = g_CondorUnits;
         spawn = CONDOR_FIRST_ALLIES;
-        while (spawn->type != 0xFF) {
+        while (spawn->type != CONDOR_NO_MORE_SPAWNS) {
             slot = g_CondorAllyCount;
             CondorCopySpawn(spawn, &point);
             if (CondorInitUnit(unit, g_CondorSpawnBuf, slot, &point) == 0) {
@@ -82,7 +82,7 @@ void CondorSpawnNextEnemy(void) {
     }
     spawn = CONDOR_ENEMIES(g_CondorStageId);
     spawn += g_CondorEnemiesSent;
-    if (spawn->type == 0xFF) {
+    if (spawn->type == CONDOR_NO_MORE_SPAWNS) {
         return;
     }
     if (g_CondorEnemyCount >= CONDOR_FIGHTERS - CONDOR_ALLIES) {
@@ -99,7 +99,7 @@ void CondorSpawnNextEnemy(void) {
         return;
     }
     slot = CondorFindFreeUnit(CONDOR_ALLIES, CONDOR_FIGHTERS);
-    if (slot == 0xFFFF) {
+    if (slot == CONDOR_NO_SLOT) {
         return;
     }
     CondorCopySpawn(spawn, &point);

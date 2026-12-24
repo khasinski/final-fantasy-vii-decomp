@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "model_prims.h"
-#include "gte_stdp.h"
 #include "scaled_quad.h"
 #include <psxsdk/inline_o.h>
 
@@ -42,7 +41,7 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     s32 count;
     s32 i;
     u8 u, v;
-    VECTOR unused; // the frame has room for it
+    VECTOR unused; // the original reserves this space
     s32 x, y;
     s16 w, h;
 
@@ -59,7 +58,7 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     count = FRAME(quad)->quadCount;
     quad = FRAME(quad)->quads;
     for (i = 0; i < count; i++, quad++) {
-        *(s32*)poly = 0x9000000;
+        poly->tag = 9 << 24;
         *(s32*)&poly->r0 = *(s32*)&desc->color;
         poly->clut = quad->clut;
         poly->tpage = quad->tpage;
@@ -95,7 +94,7 @@ void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc
     s32 count;
     s32 i;
     u8 u, v;
-    VECTOR unused; // the frame has room for it
+    VECTOR unused; // the original reserves this space
     s16 y;
     s16 w, h;
 
@@ -116,7 +115,7 @@ void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc
     count = FRAME(quad)->quadCount;
     quad = FRAME(quad)->quads;
     for (i = 0; i < count; i++, quad++) {
-        *(s32*)poly = 0x9000000;
+        poly->tag = 9 << 24;
         *(s32*)&poly->r0 = *(s32*)&desc->color;
         poly->clut = quad->clut;
         poly->tpage = quad->tpage;

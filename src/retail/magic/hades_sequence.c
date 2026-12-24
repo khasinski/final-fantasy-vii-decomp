@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-typedef struct {
-    s16 state;
-    s16 frame;
-    SVECTOR center;
-    s16 pad0C[10];
-} HadesSequenceEffect;
-
-extern HadesSequenceEffect g_BattleEffectSlots[];
 extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript[];
 
@@ -32,7 +24,7 @@ void MagicStartHits(void);
 void MagicQueueImpacts(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
-// The course of the summon: starts every part at its time.
+// The course of the summon: starts every part at its time. An empty branch is a pause.
 void MagicUpdateSequence(void) {
     HadesSequenceEffect* slot;
     s32 frame;
@@ -40,7 +32,7 @@ void MagicUpdateSequence(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
-        slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+        slot = &CURRENT_EFFECT->sequence;
         frame = slot->frame;
         if (frame < 5) {
             if (frame == 0) {
@@ -50,7 +42,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnFires);
                 BattleEffectRegister(MagicSpawnWaves);
-                BattleAkaoCommand(0x22, 0x40, 0x294, 0x295, 0x296);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x294, 0x295, 0x296);
             }
         } else if ((frame -= 40) < 10) {
         } else if ((frame -= 10) < 60) {
@@ -66,7 +58,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnPot);
             }
             if (frame == 3) {
-                BattleAkaoCommand(0x22, 0x40, 0x297, 0x298, 0x299);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x297, 0x298, 0x299);
             }
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
@@ -77,7 +69,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 30) < 48) {
             if (frame == 41) {
-                BattleAkaoCommand(0x22, 0x40, 0x29A, 0x29B, 0x29C);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29A, 0x29B, 0x29C);
             }
         } else if ((frame -= 48) < 62) {
         } else if ((frame -= 62) < 30) {
@@ -86,7 +78,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicStartBlast);
             }
             if (frame == 3) {
-                BattleAkaoCommand(0x22, 0x40, 0x29D, 0x29E, 0x29F);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29D, 0x29E, 0x29F);
             }
         } else if ((frame -= 30) < 999) {
             if (frame == 0) {
@@ -96,7 +88,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 68) {
                 BattleEffectRegister(MagicFadeStageIn);
-                slot->state = EFFECT_DONE;
+                slot->startFrame = EFFECT_DONE;
             }
         }
         slot->frame++;
@@ -113,9 +105,9 @@ void MagicInitScene(void) {
     u16* clut;
     u16 color;
 
-    slot = &g_BattleEffectSlots[g_BattleEffectCursor];
-    slot->state = EFFECT_DONE;
-    slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)];
+    slot = &CURRENT_EFFECT->sequence;
+    slot->startFrame = EFFECT_DONE;
+    slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)].sequence;
     BattleEntityGetCenter(g_MagicTargets, &slot->center);
     RotMatrixYXZ(&g_MagicStageRot, &g_MagicCauldronMat);
     scale.vx = scale.vy = scale.vz = 0xE00;
@@ -135,11 +127,11 @@ void MagicInitScene(void) {
     rot.vz = 0;
     RotMatrixYXZ(&rot, &g_MagicFogMat);
     clut = &CLUT_ROW(SMOKE_CLUT)[1];
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < HADES_SMOKE_PALETTES; i++) {
         color = *clut++;
         g_MagicPalettes[i][0] = 0;
-        for (j = 0; j < 15; j++) {
-            g_MagicPalettes[j][(j + i) % 15 + 1] = color;
+        for (j = 0; j < HADES_SMOKE_PALETTES; j++) {
+            g_MagicPalettes[j][(j + i) % HADES_SMOKE_PALETTES + 1] = color;
         }
     }
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicStageMat, g_MagicCaster);

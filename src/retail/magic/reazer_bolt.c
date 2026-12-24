@@ -3,17 +3,17 @@
 
 // One bolt of light: it leaves in an arc, aims at the target and homes in with a swing, and drags a tube behind it.
 void MagicUpdateBolt(void) {
-    MagicMatraEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     s16 frame = effect->frame;
     MagicMatraEffect* child;
     SVECTOR step;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     SVECTOR head;
-    SVECTOR unused2;
+    SVECTOR unused2; // the original reserves this space
     VECTOR axis;
-    VECTOR unused3;
+    VECTOR unused3; // the original reserves this space
     MATRIX matrix;
     s16 state;
     s32 moved;
@@ -33,6 +33,7 @@ void MagicUpdateBolt(void) {
         missile->state = MISSILE_RISE;
         missile->speed = g_MagicOriginSize / 8;
         missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
+        // fall through
     case MISSILE_RISE:
         step.vx = (missile->speed * missile->side.vx) >> 12;
         step.vy = (missile->speed * missile->side.vy) >> 12;
@@ -66,6 +67,7 @@ void MagicUpdateBolt(void) {
         missile->side.pad = 0x1000 / (rand() % 8 + 10);
         missile->direction.pad = missile->side.pad;
         missile->aim.pad = rand() % 8 + 4;
+        // fall through
     case MISSILE_HOME:
         step.vx = (missile->speed * missile->aim.vx) >> 12;
         step.vy = (missile->speed * missile->aim.vy) >> 12;
@@ -122,9 +124,10 @@ void MagicUpdateBolt(void) {
             child->pos = missile->hit;
             child->size = (missile->goal.pad << 12) / 300;
             if (g_MagicHitCount % 3 == 1) {
-                BattleAkaoCommand(0x29, BattlePositionToStereoPan(&child->pos), 0xFA);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
             }
         }
+        // fall through
     case MISSILE_FADE:
         read = missile->read;
         missile->trail[read++].pad = 0;

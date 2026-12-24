@@ -1,19 +1,29 @@
 #ifndef HIGHWAY_PRIVATE_H
 #define HIGHWAY_PRIVATE_H
 
-// Based on the US HIGHWAY work in Xeeynamo/ff7-decomp. The Japanese and
-// Western overlays share these in-memory layouts.
+// The motorcycle chase on the highway and G-Bike in the Gold Saucer.
+// Based on the US HIGHWAY work in Xeeynamo/ff7-decomp.
 
 #include <game.h>
 #include <inline_o.h>
 #include <libetc.h>
-#include "../jet/jet_model.h"
+
+#define RIDE_HIGHWAY
+#define RIDE_NODES 400
+#define RIDE_MODELS 185
+#define RIDE_MODEL_IDS 181
+#define RIDE_TRIANGLES g_HighwayTrianglesAddr
+#define RIDE_TEXTURED_TRIS g_HighwayTexturedTrisAddr
+#define RIDE_MODEL_INFO g_HighwayModelInfoAddr
+#define RIDE_PROJECTION 300
+#define RIDE_PATH_X(x, dx) (-(x) - (dx))
+#include "../ride.h"
 #include "../kawai_model.h"
 
 typedef struct HighwayBuffer HighwayBuffer;
 
 // Primitive write cursors and backing pools.
-typedef struct {
+struct RidePrimBuffer {
     /* 0x00000 */ POLY_F3* f3Cursor;
     /* 0x00004 */ POLY_F4* f4Cursor;
     /* 0x00008 */ POLY_G3* g3Cursor;
@@ -28,23 +38,35 @@ typedef struct {
     /* 0x11190 */ POLY_G4 g4[2];
     /* 0x111D8 */ POLY_FT3 ft3[800];
     /* 0x175D8 */ POLY_FT4 ft4[800];
-} HighwayPrimBuffer; // size: 0x1F2D8
+    /* 0x1F2D8 */ POLY_GT3 gt3[0];
+    /* 0x1F2D8 */ POLY_GT4 gt4[0];
+}; // size: 0x1F2D8
 
 struct HighwayBuffer {
     /* 0x00000 */ DRAWENV draw;
     /* 0x0005C */ DISPENV disp;
     /* 0x00070 */ OT_TYPE hudOt[10];
     /* 0x00098 */ OT_TYPE ot[0x1000];
-    /* 0x04098 */ char pad4098[0xFA0];
+    /* 0x04098 */ OT_TYPE otOverflow[1000]; // far packets with an added bias land here and are not drawn
     /* 0x05038 */ OT_TYPE bgOt[0x14];
-    /* 0x05088 */ HighwayPrimBuffer prims;
+    /* 0x05088 */ RidePrimBuffer prims;
 }; // size: 0x24360
+
+// Index of g_HighwayGauges: the player and the four people on the truck
+enum HighwayGaugeIndex {
+    HIGHWAY_GAUGE_PLAYER, // at the bottom
+    HIGHWAY_GAUGE_LOWER_LEFT,
+    HIGHWAY_GAUGE_UPPER_RIGHT,
+    HIGHWAY_GAUGE_UPPER_LEFT,
+    HIGHWAY_GAUGE_LOWER_RIGHT,
+    NUM_HIGHWAY_GAUGES
+};
 
 typedef struct {
     /* 0x0 */ u16 maxHp;
     /* 0x2 */ u16 hp;
     /* 0x4 */ s16 damage;
-    /* 0x6 */ s16 reserved;
+    /* 0x6 */ s16 unused6; // only cleared
     /* 0x8 */ u8 flash;
     /* 0x9 */ u8 iconState;
 } HighwayGauge; // size: 0xA
@@ -60,7 +82,16 @@ typedef struct {
     /* 0xA8 */ SVECTOR roadEdge[4]; // cross section of the road: left and right edge, top of the left and right wall
 } HighwayCameraMatrices; // size: 0xC8
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
+// Index of g_HighwayRiders
+enum HighwayRiderIndex {
+    HIGHWAY_PLAYER,
+    HIGHWAY_TRUCK,
+    HIGHWAY_ENEMY0,
+    HIGHWAY_ENEMY1,
+    HIGHWAY_ENEMY2,
+    HIGHWAY_BOSS,
+    NUM_HIGHWAY_RIDERS
+};
 
 // HighwayRiderParams.status
 enum HighwayRiderStatus {
@@ -68,7 +99,7 @@ enum HighwayRiderStatus {
     HIGHWAY_RIDER_HIT = 1,      // staggers for a few frames
     HIGHWAY_RIDER_CRASHED = 2,  // falls behind, then is removed
     HIGHWAY_RIDER_INACTIVE = 5, // not on the road
-    HIGHWAY_RIDER_SCRIPTED = 6, // moved by the ending of the course
+    HIGHWAY_RIDER_SCRIPTED = 6, // steered by an event of the course
 };
 
 // HighwayRiderParams.type
@@ -86,13 +117,28 @@ enum HighwayEnemyAiMode {
     HIGHWAY_AI_ERRATIC = 12, // goes for the player now and then
 };
 
-#define HIGHWAY_NO_MODEL 19 // the unused last entry of g_HighwayKawaiStates
+// Models with bones of H_KAWAI.BIN, index of g_HighwayKawaiModels and g_HighwayKawaiStates. The names follow from the
+// riders that use them. The enemies have three models of each kind, one for each of HIGHWAY_ENEMY0 to HIGHWAY_ENEMY2;
+// the bike shows how an enemy behaves (enum HighwayEnemyAiMode). No code uses number 18.
+enum HighwayKawaiModel {
+    HIGHWAY_KAWAI_PLAYER = 0,
+    HIGHWAY_KAWAI_PLAYER_BIKE = 1,
+    HIGHWAY_KAWAI_STORY_TRUCK = 2,
+    HIGHWAY_KAWAI_EVASIVE_BIKE = 3,
+    HIGHWAY_KAWAI_ENEMY = 6, // rides all three kinds of bikes
+    HIGHWAY_KAWAI_DIRECT_BIKE = 9,
+    HIGHWAY_KAWAI_BOSS = 12,
+    HIGHWAY_KAWAI_TRUCK_RIDERS = 13, // only in the story
+    HIGHWAY_KAWAI_ERRATIC_BIKE = 14,
+    HIGHWAY_KAWAI_ARCADE_TRUCK = 17,
+    HIGHWAY_KAWAI_NONE = 19, // the unused last entry of g_HighwayKawaiStates
+};
 
 // The part of the state that all riders share.
 typedef struct {
     /* 0x00 */ s32 status;
     /* 0x04 */ s32 type;
-    /* 0x08 */ s32 vehicleModel; // bike, truck or boss; HIGHWAY_NO_MODEL for none
+    /* 0x08 */ s32 vehicleModel; // enum HighwayKawaiModel: bike, truck or boss
     /* 0x0C */ s32 riderModel;   // the people on it
     /* 0x10 */ s32 nodeCount;
     /* 0x14 */ s32 allocatedNodes;
@@ -145,10 +191,14 @@ typedef struct {
     /* 0xF8 */ s32 flickerFrame;
     /* 0xFC */ s32 reservedFC[2];
     /* 0x104 */ s32 attackTimer; // counts to 0, from above for the left and from below for the right side
-    /* 0x108 */ s32 crashTimer;
+    /* 0x108 */ s32 finishTimer; // counts the last animation down
     /* 0x10C */ s32 lean;
     /* 0x110 */ s32 tilt;
 } HighwayPlayerParams;
+
+// Start values of finishTimer
+#define HIGHWAY_PLAYER_FINISH_FRAMES 73
+#define HIGHWAY_TRUCK_FINISH_FRAMES 49
 
 typedef struct {
     /* 0x00 */ s32 reserved0[0x3D];
@@ -199,12 +249,10 @@ typedef union {
 } HighwayRiderState; // size: 0x140
 
 typedef struct {
-    /* 0x00 */ s32 reserved0;
-    /* 0x04 */ s32 reserved4;
-    /* 0x08 */ s32 reserved8;
+    /* 0x00 */ s32 unused0[3]; // only cleared: the state has the position
     /* 0x0C */ s32 : 32;
     /* 0x10 */ SVECTOR rotation;
-    /* 0x18 */ JetNode* nodes[10];
+    /* 0x18 */ RideNode* nodes[10];
     /* 0x40 */ HighwayRiderState state;
 } HighwayRider; // size: 0x180
 
@@ -234,21 +282,12 @@ typedef struct {
     /* 0x60 */ char pad60[0x18];
     /* 0x78 */ s32 riderIndex;
     /* 0x7C */ char pad7C[0x2C];
-    /* 0xA8 */ s32 reservedA8;
+    /* 0xA8 */ s32 unusedA8; // only cleared
     /* 0xAC */ char padAC[0x28];
-    /* 0xD4 */ JetNode* node;
+    /* 0xD4 */ RideNode* node;
     /* 0xD8 */ s16 index; // -1 when free
     /* 0xDA */ s16 active;
 } HighwayObject; // size: 0xDC
-
-typedef struct {
-    /* 0x00 */ s16 triCount;
-    /* 0x02 */ s16 texturedTriCount;
-    /* 0x04 */ SVECTOR boundsMin;
-    /* 0x0C */ SVECTOR boundsMax;
-    /* 0x14 */ s16 radius;
-    /* 0x16 */ s16 : 16;
-} HighwayModelInfo; // size: 0x18
 
 typedef struct {
     /* 0x00 */ u16 x;
@@ -288,7 +327,10 @@ enum HighwayRoadAttribute {
 
 #define HIGHWAY_ROAD_TEXTURE_LAST 4 // the segments after this texture are hidden
 
-// One track segment of the 80-entry ring buffer.
+#define HIGHWAY_ROAD_SEGMENTS 80
+#define HIGHWAY_SCENE_SEGMENT 35 // g_HighwayTrackPos, where the riders are, counted from the oldest segment
+
+// One track segment of the ring buffer g_HighwayRoad.
 typedef struct {
     /* 0x000 */ VECTOR pos;
     /* 0x010 */ SVECTOR rot;
@@ -301,7 +343,7 @@ typedef struct {
     /* 0x05A */ s16 : 16;
     /* 0x05C */ SVECTOR vertices[4];
     /* 0x07C */ char pad7C[0x74];
-    /* 0x0F0 */ JetNode* nodes[20];
+    /* 0x0F0 */ RideNode* nodes[20];
     /* 0x140 */ u8 nodeCount;
     /* 0x141 */ char pad141[3];
 } HighwayRoadSegment; // size: 0x144
@@ -320,7 +362,7 @@ typedef struct {
     /* 0x060 */ VECTOR currentPoint;
     /* 0x070 */ VECTOR nextPoint;
     /* 0x080 */ char pad80[0x28];
-    /* 0x0A8 */ char padA8[0x20];
+    /* 0x0A8 */ char unusedA8[0x20]; // only its address is kept
     /* 0x0C8 */ MATRIX worldMatrix;
     /* 0x0E8 */ char padE8[0x20];
     /* 0x108 */ SVECTOR vertices[11];
@@ -330,7 +372,7 @@ typedef struct {
     /* 0x1CC */ HighwayScratchpadProj currentEdge;
 } HighwayScratchpad; // size: 0x1EC
 
-#define HIGHWAY_SCRATCHPAD ((HighwayScratchpad*)0x1F800000)
+#define HIGHWAY_SCRATCHPAD ((HighwayScratchpad*)getScratchAddr(0))
 
 // HighwayPropScript.flags
 enum HighwayPropFlag {
@@ -372,7 +414,7 @@ enum HighwayEventCode {
 };
 
 typedef struct {
-    /* 0x0 */ s32 segment; // runs once g_HighwayTrackSegment is 45 segments past it
+    /* 0x0 */ s32 segment; // runs once the scene has passed it
     /* 0x4 */ s32 code;
 } HighwayEvent; // size: 0x8
 
@@ -401,28 +443,24 @@ typedef struct {
     /* 0x4 */ FieldModel* models;
 } HighwayKawaiHeader; // size: 0x8
 
-extern s32 g_HighwayLastVSync;
-extern VECTOR g_HighwayCameraPos; // subtracted from every drawn node
-extern s32 g_HighwayLeftWallOtBias;
-extern s32 g_HighwayRightWallOtBias;
-extern s32 g_HighwayLeftPlaneInsideRef;
-extern s32 g_HighwayRightPlaneInsideRef;
-extern s32 g_HighwayLeftPlaneDistance;
-extern s32 g_HighwayRightPlaneDistance;
-extern s32 g_HighwayActive;
-extern s32 g_HighwayModelInitCounter1;
-extern s32 g_HighwayLeftNormalLength;
-extern s32 g_HighwayRightNormalLength;
-extern HighwayBuffer g_HighwayBuffers[2];
-extern HighwayBuffer* g_HighwayBufferPtr;
-extern VECTOR g_HighwayLeftPlaneNormal;
-extern VECTOR g_HighwayRightPlaneNormal;
-extern u32 g_HighwayHighScore; // kept in Savemap bank 3 [0x6D..0x6E]
-extern DR_MODE g_HighwayTextureMode300;
-extern SVECTOR g_HighwayCameraBaseRotation;
-extern VECTOR g_HighwayCameraBaseOffset;
-extern Yamada g_HighwayAssetFiles[3];
-extern u_long g_HighwayMusicAddr;
+typedef struct {
+    /* 0x00 */ MATRIX m;
+    /* 0x20 */ s32 lastFrame[20]; // per animation
+    /* 0x70 */ char pad70[0x28];
+    /* 0x98 */ s32 unused98; // only cleared, like the next one
+    /* 0x9C */ s32 unused9C;
+    /* 0xA0 */ s32 animation;
+    /* 0xA4 */ s32 frame;
+    /* 0xA8 */ s32 unusedA8; // only cleared
+    /* 0xAC */ s16 flash; // extra light, set to HIGHWAY_FLASH_HIT
+    /* 0xAE */ s16 applyFlash;
+    /* 0xB0 */ s16 lastAnimation;
+    /* 0xB2 */ s16 : 16;
+} HighwayKawaiState; // size: 0xB4
+
+#define HIGHWAY_FLASH_HIT 0xFF
+#define HIGHWAY_FLASH_FADE 0x80 // per frame
+
 enum HighwayFadeMode {
     HIGHWAY_FADE_NONE = 0,
     HIGHWAY_FADE_START_IN = 1,
@@ -430,202 +468,8 @@ enum HighwayFadeMode {
     HIGHWAY_FADE_IN = 3,
     HIGHWAY_FADE_OUT = 4,
 };
-extern u8 g_HighwayFadeMode;
-extern u8 g_HighwayFadeLevel;
-extern s32 g_HighwayArcadeFinish;
-extern JetNode* g_HighwayBackdropNode0;
-extern JetNode* g_HighwayBackdropNode1;
-extern JetNode* g_HighwayBackdropNode2;
-extern JetNode* g_HighwayBackdropNode3;
-extern MATRIX g_HighwayCameraSpaceMatrix; // the identity, to project points that are already in camera space
-extern s32 g_HighwayInitialSpeed;
-extern s32 g_HighwayFogNear;
-extern s32 g_HighwayFarLimit0;
-extern s32 g_HighwayEventIndex;
-extern s32 g_HighwayEndingTimer; // frames since the course ended; fades out and sets g_HighwayExit
-extern s16 g_HighwayCrashSfxCooldown;
-extern s16 g_HighwayActionSfxCooldown;
-extern void* g_HighwayScratchBase;
-extern MATRIX* g_HighwayWorldMatrix;
-extern u8 g_HighwayCameraRolled;
-extern HighwayEvent* g_HighwayEvents;
-extern u8 g_HighwayRaceResetFlag;
-extern HighwayGauge g_HighwayGauges[5]; // HP bars along the screen edges
-extern u8 g_HighwayExit;
-extern s32 g_HighwayEngineReset;
-extern s32 g_HighwayEngineVolumeCopy;
-extern SVECTOR* g_HighwaySubdivVerts[11];
-extern s32* g_HighwaySubdivSxy[11];
+
 enum HighwayBanner { HIGHWAY_BANNER_NONE = 0, HIGHWAY_BANNER_1 = 1, HIGHWAY_BANNER_FINISH = 2, HIGHWAY_BANNER_3 = 3 };
-extern u8 g_HighwayBanner; // in the middle of the score display, set by race events
-extern s32 g_HighwaySegmentReset;
-extern u8 g_HighwayBackdropOn0;
-extern u8 g_HighwayBackdropOn1;
-extern u8 g_HighwayBackdropOn2;
-extern u8 g_HighwayBackdropOn3;
-extern HighwayCameraMatrices* g_HighwayCameraMatrices;
-extern s32 g_HighwayFogFar;
-extern s32 g_HighwayFarLimit1;
-extern void* g_HighwayScratchA8;
-extern s32 g_HighwayStoryEnding;
-extern HighwayCameraMatrices g_HighwayCameraStorage;
-
-extern HighwayModelInfo* g_HighwayModelInfoAddr;
-extern JetTriangle* g_HighwayTrianglesAddr;
-extern JetTexturedTriangle* g_HighwayTexturedTrisAddr;
-extern JetNode g_HighwayNodePool[400];
-extern HighwayModelInfo* g_HighwayModelInfo;
-extern JetModel* g_HighwayModelTable[181];
-extern s32 g_HighwayTriangleCursor;
-extern s16 g_HighwayNodeFreeList[400];
-extern u32 g_HighwayModelCount;
-extern JetNode g_HighwayNodeListHeads[10];
-extern JetTriangle* g_HighwayTriangles;
-extern JetModel g_HighwayModelPool[185];
-extern s16 g_HighwayNextFreeNode;
-extern JetNode g_HighwayRootNode;
-extern s32 g_HighwayTexturedTriCursor;
-extern JetTexturedTriangle* g_HighwayTexturedTris;
-extern s16 g_HighwayObjectFreeList[100];
-extern HighwayObject g_HighwayObjectTemplate;
-extern HighwayObject g_HighwayObjects[100];
-extern s16 g_HighwayNextFreeObject;
-extern JetNode g_HighwayNodeListTails[10];
-extern s16 g_HighwayObjectCount;
-
-extern HighwayCourse g_HighwayCourses[2]; // [0] story, [1] Gold Saucer G-Bike (g_HighwayArcadeMode)
-extern u_long* g_HighwayTimAddr[52];
-extern u8 g_HighwayArcadeMode; // Savemap bank 2 [0x73]: Gold Saucer G-Bike, shows score instead of HP bars
-extern s32 g_HighwaySegmentsCrossed;
-extern u16 g_HighwayRoadTPage[11];
-extern s32 g_HighwaySpeed;
-extern u16 g_HighwayWallTPage[8];
-extern u8 g_HighwayPropPatternCount;
-extern u8* g_HighwayPropData;
-extern s32 g_HighwayTrackRadius;
-extern u16 g_HighwayTexturePage208;
-extern VECTOR g_HighwayPropAnchors[10];
-extern s16 g_HighwayPropRepeat[10];
-extern u16 g_HighwaySpriteTPage[3];
-extern u8* g_HighwayPropPatterns[256];
-extern HighwayQuadUv g_HighwayWallUv[10];
-extern u16 g_HighwayTrackCommandIndex;
-extern HighwayRoadSegment g_HighwayRoad[80];
-extern u16 g_HighwayClut1E5;
-extern HighwayPropScript* g_HighwayPropCurrent;
-extern HighwayTrackCommand* g_HighwayTrackCommand;
-extern HighwayQuadUv g_HighwayNearUvLeft[8];
-extern s32 g_HighwayTrackRollAcc;
-extern HighwayQuadUv g_HighwayNearUvRight[8];
-extern s32 g_HighwayTrackSegment; // newest segment; g_HighwayRoad is indexed modulo 80
-extern s32 g_HighwayTrackRollStep;
-extern u8 g_HighwayRoadEnded;
-extern s32 g_HighwayTrackRollFrom;
-extern s16 g_HighwayTrackCmdLeft;
-extern u16 g_HighwayPropYaw[10];
-extern HighwayQuadUv g_HighwayRoadUv[11];
-extern u8 g_HighwayPropPatternLen[10];
-extern u8 g_HighwayTrackNextCommand;
-extern u8 g_HighwayPropNeedNext[10];
-extern HighwayPropScript* g_HighwayPropScripts[10];
-extern u16 g_HighwayTexturePage240;
-extern s16 g_HighwayPropRecord[10];
-extern u16 g_HighwayPropOffset[10];
-extern VECTOR g_HighwayTrackGenPos;
-extern s32 g_HighwaySegmentFrac; // 8.8 progress into the current segment
-extern s16 g_HighwayTrackPattern;
-extern HighwayQuadUv g_HighwayRoadUvHalves[40];
-extern HighwayQuadUv g_HighwayRoadUvEighths[161];
-extern u16 g_HighwayGaugeClut;
-extern s32 g_HighwayTrackRollTo;
-extern s32 g_HighwayTrackGenYaw;
-extern u16 g_HighwayPropFlags[10];
-extern s32 g_HighwayTrackPitchAcc;
-extern u8* g_HighwayRoadPatternPtr;
-extern HighwayScratchpad* g_HighwayScratchpad;
-extern s32 g_HighwayTrackPitchStep;
-extern u8* g_HighwayRoadPatternCopy;
-extern u8 g_HighwayRoadPatternPos;
-extern u8 g_HighwayRoadPatternLen;
-extern u8 g_HighwayPropPatternPos[10];
-extern s32 g_HighwayTrackPitchFrom;
-extern u8 g_HighwayRoadPatternPosCopy;
-extern u8 g_HighwayRoadPatternLenCopy;
-extern u8 g_HighwayTrackTurn;
-extern s32 g_HighwayDistance;
-extern HighwayGaugeLayout g_HighwayGaugeLayout[5];
-extern u16 g_HighwayGaugeTPage;
-extern s32 g_HighwayRoadHead;
-extern u16 g_HighwayRoadClut[11];
-extern u8* g_HighwayRoadPatterns;
-typedef struct {
-    /* 0x00 */ MATRIX m;
-    /* 0x20 */ s32 lastFrame[20]; // per animation
-    /* 0x70 */ char pad70[0x28];
-    /* 0x98 */ s32 reserved98;
-    /* 0x9C */ s32 reserved9C;
-    /* 0xA0 */ s32 animation;
-    /* 0xA4 */ s32 frame;
-    /* 0xA8 */ s32 reservedA8;
-    /* 0xAC */ s16 flash; // set to 0xFF when hit
-    /* 0xAE */ s16 applyFlash;
-    /* 0xB0 */ s16 lastAnimation;
-    /* 0xB2 */ s16 : 16;
-} HighwayKawaiState; // size: 0xB4
-
-extern s32 g_HighwaySegmentYaw;
-extern s32 g_HighwayTrackTurnStep;
-extern u16 g_HighwayWallClut[8];
-extern u16 g_HighwayPropPattern[10];
-extern u16 g_HighwayPropHeight[10];
-extern s32 g_HighwayTrackPitchTo;
-extern u16 g_HighwayClut1E2;
-extern u16 g_HighwayTrackWidth;
-extern s32 g_HighwayTrackPos; // g_HighwayDistance + 0x2300
-extern u16 g_HighwaySpriteClut[3];
-
-void HighwayNodesInit(void);
-void HighwayNodeInit(JetNode* node, s16 index);
-JetNode* HighwayNodeAlloc(
-    s16 modelId, s32 unused1, s32 unused2, s32 unused3, JetNode* parent, s32 x, s32 y, s32 z, s16 rotX, s16 rotY,
-    s16 rotZ);
-void HighwayNodeSetTransform(JetNode* node, SVECTOR* rot, VECTOR* pos);
-JetNode* HighwayNodeAllocYXZ(s16 modelId, JetNode* parent, VECTOR* pos, SVECTOR* rot);
-void HighwayNodeFree(JetNode* node);
-s16 HighwayNodeIndexAlloc(void);
-void HighwayNodeIndexFree(s16 index);
-void HighwayNodeLink(JetNode* node, JetNode* parent);
-void HighwayNodeUnlink(JetNode* node);
-void HighwayModelsReset(void);
-JetModel* HighwayModelBuild(s32 infoIndex);
-JetModel* HighwayModelAlloc(void);
-JetTriangle* HighwayTrianglesAlloc(s32 count);
-JetTexturedTriangle* HighwayTexturedTrisAlloc(s32 count);
-void HighwayObjectsInit(void);
-s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex);
-s16 HighwayObjectIndexAlloc(void);
-void HighwayObjectIndexFree(s16 index);
-HighwayObject* HighwayObjectSpawn(s16 x, s16 y, s16 z, s16 type, s16 modelId);
-
-long csqrt(long a);
-
-void HighwayTexturesInit(void);
-void HighwayLoadTim(u_long* tim);
-void HighwayRoadUvInit(void);
-void HighwayQuadUvSplitV(HighwayQuadUv* src, HighwayQuadUv* top, HighwayQuadUv* bottom);
-void HighwayQuadUvSplit8(HighwayQuadUv* src, s32 index);
-void HighwayQuadUvSplitH(HighwayQuadUv* src, s32 index);
-void HighwayTrackReset(void);
-void HighwayTrackGenerateSegment(void);
-void HighwayTrackFreeSegment(void);
-void HighwayTrackSamplePos(s32 pos, s32 offset, VECTOR* out);
-void HighwayTrackSample(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot);
-void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot);
-void HighwayTrackSpawnProps(void);
-void HighwayPropsInit(void);
-void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16* flags, u16* yaw);
-void HighwayPropPatternGet(u8 pattern, u8 index, u8* modelId, u8* second, u8* third);
-void HighwayTrackAdvance(void);
 
 enum HighwayCameraMode {
     HIGHWAY_CAMERA_OFFSET = 0, // at fixed offsets from the track; not used by the race
@@ -634,49 +478,334 @@ enum HighwayCameraMode {
     HIGHWAY_CAMERA_FIXED = 5,  // waits at a place of the track
 };
 
+enum HighwayPadAction { HIGHWAY_PAD_NONE, HIGHWAY_PAD_ATTACK_LEFT, HIGHWAY_PAD_ATTACK_RIGHT };
+
+// Sound slots of the game. They are not the AKAO slots of the same number.
+enum HighwaySfxSlot {
+    HIGHWAY_SFX_CRASH = 1,
+    HIGHWAY_SFX_ACTION = 2, // sword and collisions
+    HIGHWAY_SFX_ENEMY_ENGINE = 3,
+    HIGHWAY_SFX_PLAYER_ENGINE = 4,
+};
+
+// Models of g_RideModelTable. The effects of the riders count down to the given model, the others count up from it.
+enum HighwayModelId {
+    HIGHWAY_MODEL_NONE = 0x61,           // of nodes that are not drawn or get their model later
+    HIGHWAY_MODEL_RIDER_SIZE = 0x81,     // only its radius is used, to see if a rider is on the screen
+    HIGHWAY_MODEL_PLAYER_EFFECT = 0x8E,  // last of three
+    HIGHWAY_MODEL_ENEMY_EFFECT = 0x94,   // last of three
+    HIGHWAY_MODEL_PLAYER_FLICKER = 0x95, // first of three
+    HIGHWAY_MODEL_TRUCK0 = 0x99,         // drawn with the truck
+    HIGHWAY_MODEL_TRUCK1 = 0x9A,
+    HIGHWAY_MODEL_BIKE = 0x9B, // drawn with every bike
+    HIGHWAY_MODEL_BACKDROP2 = 0xA3,
+    HIGHWAY_MODEL_BACKDROP1 = 0xA5,
+    HIGHWAY_MODEL_BACKDROP3 = 0xA7,
+    HIGHWAY_MODEL_CRASH_FLASH = 0xAA, // first of three
+    HIGHWAY_MODEL_BACKDROP0 = 0xAE,
+    HIGHWAY_MODEL_BOSS_EFFECT = 0xB1, // last of three
+    HIGHWAY_MODEL_FLASH = 0xB2,       // first of three
+};
+
+// Paths of the data file, for HighwayCameraSetPath and HighwayRiderSetPath
+enum HighwayPathId {
+    HIGHWAY_PATH_CAMERA_ENDING = 2,
+    HIGHWAY_PATH_CAMERA_CRASH = 3, // first of two
+    HIGHWAY_PATH_CAMERA_FLIGHT = 5,
+    HIGHWAY_PATH_BOSS_ENDING = 6,
+    HIGHWAY_PATH_PLAYER_ENDING = 7,
+    HIGHWAY_PATH_TRUCK_ENDING = 8,
+    HIGHWAY_PATH_CAMERA_FINISH = 9,
+};
+
+#define HIGHWAY_FOG_NEAR 6500
+#define HIGHWAY_FOG_FAR 11500
+
+// H_TEX.BIN is loaded here, and after the upload of its pictures H_XBIN.BIN.
+#define HIGHWAY_FILE_ADDR 0x80120000
+#define HIGHWAY_KAWAI_ADDR 0x801A0000 // H_KAWAI.BIN: the models with bones
+#define HIGHWAY_KAWAI_PACKET_ADDR 0x801C0000
+
+// The files and the places in them
+extern Yamada g_HighwayAssetFiles[3];
+extern u_long g_HighwayMusicAddr;
+extern RideModelInfo* g_HighwayModelInfoAddr;
+extern RideTriangle* g_HighwayTrianglesAddr;
+extern RideTexturedTriangle* g_HighwayTexturedTrisAddr;
+extern HighwayCourse g_HighwayCourses[2]; // [0] story, [1] Gold Saucer G-Bike (g_HighwayArcadeMode)
+extern u_long* g_HighwayTimAddr[52];
+extern s32* g_HighwayPathLengths;
+extern s32* g_HighwayPathOffsets;
+extern u8* g_HighwayPathData;
+
+// Frame, drawing and memory
+extern s32 g_HighwayLeftWallOtBias;
+extern s32 g_HighwayRightWallOtBias;
+extern HighwayBuffer g_HighwayBuffers[2];
+extern HighwayBuffer* g_HighwayBufferPtr;
+extern s32 g_HighwayFogNear;
+extern MATRIX* g_HighwayWorldMatrix;
+extern SVECTOR* g_HighwaySubdivVerts[11];
+extern s32* g_HighwaySubdivSxy[11];
+extern s32 g_HighwayFogFar;
+extern HighwayScratchpad* g_HighwayScratchpad;
+extern s32 g_HighwayOtOffset;
+
+// Course of the game
+extern u32 g_HighwayHighScore; // kept in Savemap bank 3 [0x6D..0x6E]
+extern u8 g_HighwayFadeMode;
+extern u8 g_HighwayFadeLevel;
+extern s32 g_HighwayArcadeFinish;
+extern s32 g_HighwayEventIndex;
+extern s32 g_HighwayEndingTimer; // frames since the course ended; fades out and sets g_HighwayExit
+extern HighwayEvent* g_HighwayEvents;
+extern u8 g_HighwayExit;
+extern u8 g_HighwayBanner; // in the middle of the score display, set by race events
+extern s32 g_HighwayStoryEnding;
+extern u8 g_HighwayArcadeMode; // Savemap bank 2 [0x73]: Gold Saucer G-Bike, shows score instead of HP bars
+extern s32 g_HighwayInputDisabled;
+extern u32 g_HighwayScore;
+
+// Input
+extern s32 g_HighwayPadKeys;
+extern s32 g_HighwayPadDir; // 1..9 keypad layout, 0 = none
+extern s32 g_HighwayPadAction;
+
+// Sound
+extern s16 g_HighwayCrashSfxCooldown;
+extern s16 g_HighwayActionSfxCooldown;
+extern s32 g_HighwayEngineVolume;
+extern s32 g_HighwayEnemyEngineVolume;
+
+// Backdrops
+extern RideNode* g_HighwayBackdropNode0;
+extern RideNode* g_HighwayBackdropNode1;
+extern RideNode* g_HighwayBackdropNode2;
+extern RideNode* g_HighwayBackdropNode3;
+extern u8 g_HighwayBackdropOn0;
+extern u8 g_HighwayBackdropOn1;
+extern u8 g_HighwayBackdropOn2;
+extern u8 g_HighwayBackdropOn3;
+
+// Camera
+extern VECTOR g_HighwayCameraPos; // subtracted from every drawn node
+extern SVECTOR g_HighwayCameraBaseRotation;
+extern VECTOR g_HighwayCameraBaseOffset;
+extern MATRIX g_HighwayCameraSpaceMatrix; // the identity, to project points that are already in camera space
+extern u8 g_HighwayCameraRolled;
+extern HighwayCameraMatrices* g_HighwayCameraMatrices;
+extern HighwayCameraMatrices g_HighwayCameraStorage;
 extern VECTOR g_HighwayCameraEye;    // listener for engine volume/pan
 extern VECTOR g_HighwayCameraTarget; // on the player; the view rotates around it
 extern VECTOR g_HighwayCameraTargetOffset;
 extern VECTOR g_HighwayCameraEyeOffset;
-extern s32* g_HighwayPathLengths;
-extern s32* g_HighwayPathOffsets;
-extern u8* g_HighwayPathData;
-extern HighwayRider g_HighwayRiders[6]; // [0] is the player
-extern s32 g_HighwayInputDisabled;
-extern s32 g_HighwayEffectModels[4];
-extern SVECTOR* g_HighwayPath;
-extern HighwayKawaiState g_HighwayKawaiStates[20];
-extern s32 g_HighwayPathLen;
-extern s32 g_HighwayOtOffset;
-extern s32 g_HighwayPadKeys;
 extern s32 g_HighwayNearestEnemy;
 extern s32 g_HighwayNearestEnemyDist;
-extern u8 g_HighwayEnemiesDisabled;
-extern FieldModel* g_HighwayKawaiModels;
-extern s32 g_HighwayRidersTrackPos;
 extern SVECTOR* g_HighwayCameraPath;
-extern s32 g_HighwayPadDir; // 1..9 keypad layout, 0 = none
-extern u32 g_HighwayScore;
-extern u8 g_HighwayEnemyCount;
 extern s32 g_HighwayCameraPathEnd;
-enum HighwayPadAction { HIGHWAY_PAD_NONE, HIGHWAY_PAD_ATTACK_LEFT, HIGHWAY_PAD_ATTACK_RIGHT };
-extern s32 g_HighwayPadAction;
 extern s32 g_HighwayCameraPathStep;
-extern u8 g_HighwayEnemySpawnDelay;
-extern HighwayBuffer* g_HighwayRidersBuffer;
 extern SVECTOR g_HighwayCameraFixedOffset;
 extern u32 g_HighwayCameraPathPos;
 extern VECTOR g_HighwayCameraOffset;
-extern s32* g_HighwayPathOffsetsCopy;
 extern s32 g_HighwayCameraLift;
 extern s32 g_HighwayNearestRiderDist;
 extern s32 g_HighwayCameraYaw;
 extern u8 g_HighwayCameraMode;
-extern s32 g_HighwayPadReset;
-extern s32 g_HighwayEngineVolume;
-extern s32 g_HighwayEnemyEngineVolume;
 extern s32 g_HighwayCameraFixedPos;
+
+// Paths
+extern SVECTOR* g_HighwayPath;
+extern s32 g_HighwayPathLen;
+
+// Gauges and score
+extern HighwayGauge g_HighwayGauges[NUM_HIGHWAY_GAUGES];
+extern u16 g_HighwaySpriteTPage[3];
+extern u16 g_HighwayGaugeClut;
+extern HighwayGaugeLayout g_HighwayGaugeLayout[NUM_HIGHWAY_GAUGES];
+extern u16 g_HighwayGaugeTPage;
+extern u16 g_HighwaySpriteClut[3];
+
+// Road
+extern s32 g_HighwaySegmentsCrossed;
+extern u16 g_HighwayRoadTPage[11];
+extern s32 g_HighwaySpeed;
+extern u16 g_HighwayWallTPage[8];
+extern s32 g_HighwayTrackRadius;
+extern HighwayQuadUv g_HighwayWallUv[10];
+extern HighwayRoadSegment g_HighwayRoad[HIGHWAY_ROAD_SEGMENTS];
+extern HighwayTrackCommand* g_HighwayTrackCommand;
+extern HighwayQuadUv g_HighwayWallUvUpper[8];
+extern s32 g_HighwayTrackRollAcc;
+extern HighwayQuadUv g_HighwayWallUvLower[8];
+// One after the newest segment; modulo HIGHWAY_ROAD_SEGMENTS it is the oldest one in g_HighwayRoad.
+extern s32 g_HighwayTrackSegment;
+extern s32 g_HighwayTrackRollStep;
+extern u8 g_HighwayRoadEnded;
+extern s32 g_HighwayTrackRollFrom;
+extern s16 g_HighwayTrackCmdLeft;
+extern HighwayQuadUv g_HighwayRoadUv[11];
+extern u8 g_HighwayTrackNextCommand;
+extern VECTOR g_HighwayTrackGenPos;
+extern s32 g_HighwaySegmentFrac; // 8.8 progress into the current segment
+extern s16 g_HighwayTrackPattern;
+extern HighwayQuadUv g_HighwayRoadUvHalves[40];
+extern HighwayQuadUv g_HighwayRoadUvEighths[161];
+extern s32 g_HighwayTrackRollTo;
+extern s32 g_HighwayTrackGenYaw;
+extern s32 g_HighwayTrackPitchAcc;
+extern u8* g_HighwayRoadPatternPtr;
+extern s32 g_HighwayTrackPitchStep;
+extern u8 g_HighwayRoadPatternPos;
+extern u8 g_HighwayRoadPatternLen;
+extern s32 g_HighwayTrackPitchFrom;
+extern u8 g_HighwayTrackTurn;
+extern s32 g_HighwayDistance;
+extern s32 g_HighwayRoadHead;
+extern u16 g_HighwayRoadClut[11];
+extern u8* g_HighwayRoadPatterns;
+extern s32 g_HighwayTrackTurnStep;
+extern u16 g_HighwayWallClut[8];
+extern s32 g_HighwayTrackPitchTo;
+extern u16 g_HighwayTrackWidth;
+extern s32 g_HighwayTrackPos; // of the scene, in 256ths of a segment
+
+// Props beside the road
+extern u8 g_HighwayPropPatternCount;
+extern u8* g_HighwayPropData;
+extern VECTOR g_HighwayPropAnchors[10];
+extern s16 g_HighwayPropRepeat[10];
+extern u8* g_HighwayPropPatterns[256];
+extern u16 g_HighwayPropYaw[10];
+extern u8 g_HighwayPropPatternLen[10];
+extern u8 g_HighwayPropNeedNext[10];
+extern HighwayPropScript* g_HighwayPropScripts[10];
+extern s16 g_HighwayPropRecord[10];
+extern u16 g_HighwayPropOffset[10];
+extern u16 g_HighwayPropFlags[10];
+extern u8 g_HighwayPropPatternPos[10];
+extern u16 g_HighwayPropPattern[10];
+extern u16 g_HighwayPropHeight[10];
+
+// Riders
+extern HighwayRider g_HighwayRiders[NUM_HIGHWAY_RIDERS];
+extern s32 g_HighwayEffectModels[4]; // of the player, its flickering model, the enemies and the boss
+extern u8 g_HighwayEnemiesDisabled;
+extern s32 g_HighwayRidersTrackPos;
+extern u8 g_HighwayEnemyCount;
+extern u8 g_HighwayEnemySpawnDelay;
+
+// Objects
+extern s16 g_HighwayObjectFreeList[100];
+extern HighwayObject g_HighwayObjectTemplate;
+extern HighwayObject g_HighwayObjects[100];
+extern s16 g_HighwayNextFreeObject;
+extern s16 g_HighwayObjectCount;
+
+// Models with bones
+extern HighwayKawaiState g_HighwayKawaiStates[20];
+extern FieldModel* g_HighwayKawaiModels;
+extern u8 g_HighwayKawaiLight[100];
+extern FieldModelAnimation* g_HighwayKawaiAnim;
+extern u8* g_HighwayKawaiPktCursor;
+extern HighwayKawaiHeader* g_HighwayKawai;
+
+// Set by the game, but no code reads them.
+extern s32 g_HighwayLastVSync;
+extern s32 g_HighwayActive;
+extern s32 g_HighwayModelInitCounter1;
+extern DR_MODE g_HighwayTextureMode300;
+extern s32 g_HighwayInitialSpeed;
+extern s32 g_HighwayFarLimit0;
+extern void* g_HighwayScratchBase;
+extern u8 g_HighwayRaceResetFlag;
+extern s32 g_HighwayEngineReset;
+extern s32 g_HighwayEngineVolumeCopy;
+extern s32 g_HighwaySegmentReset;
+extern s32 g_HighwayFarLimit1;
+extern void* g_HighwayUnusedScratch;
+extern u16 g_HighwayTexturePage208;
+extern u16 g_HighwayTrackCommandIndex;
+extern u16 g_HighwayClut1E5;
+extern HighwayPropScript* g_HighwayPropCurrent;
+extern u16 g_HighwayTexturePage240;
+extern u8* g_HighwayRoadPatternCopy;
+extern u8 g_HighwayRoadPatternPosCopy;
+extern u8 g_HighwayRoadPatternLenCopy;
+extern s32 g_HighwaySegmentYaw;
+extern u16 g_HighwayClut1E2;
+extern HighwayBuffer* g_HighwayRidersBuffer;
+extern s32* g_HighwayPathOffsetsCopy;
+extern s32 g_HighwayPadReset;
 extern s32* g_HighwayPathLengthsCopy;
+extern s32 g_HighwayModelInitCounter0;
+extern s32 g_HighwayModelInitCounter2;
+
+// highway.c
+void MINI_Highway(void);
+void HighwayDrawRoad(HighwayBuffer* db);
+void HighwayDrawNode(HighwayBuffer* db, RideNode* node, s32 otIndex, s32 unused);
+void HighwayDrawTexturedBackdrop(HighwayBuffer* db, RideNode* node, s16 height);
+void HighwayDrawShadedBackdrop(HighwayBuffer* db, RideNode* node, s16 height);
+MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, RideNode* node, MATRIX* m);
+void HighwayDrawScore(HighwayBuffer* db);
+void HighwayInit(void);
+void HighwayBuffersInit(void);
+void HighwayBufferReset(void);
+
+// highway_camera.c
+void HighwayCameraInit(void);
+void HighwayCameraUpdate(s32 trackPos);
+void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step);
+void HighwayPathLoad(u8 pathIndex);
+
+// highway_draw.c
+void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
+void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
+void HighwayDrawSprite(HighwayBuffer* db, s16 sprite, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth,
+                       u8 textureHeight, u8 semiTrans);
+
+// highway_hud.c
+u8 HighwayDrawFade(HighwayBuffer* db, u8 mode);
+void HighwayGaugeDamage(u8 index, s16 damage);
+void HighwayDrawGauges(HighwayBuffer* db);
+
+// highway_input.c
+void HighwayInputReset(void);
+void HighwayInputUpdate(void);
+
+// highway_kawai.c
+void HighwayKawaiModelsInit(void);
+void HighwayKawaiModelsUpdate(void);
+
+// highway_object.c
+void HighwayObjectsInit(void);
+s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex);
+s16 HighwayObjectIndexAlloc(void);
+void HighwayObjectIndexFree(s16 index);
+void HighwayObjectsUpdate(HighwayBuffer* db);
+HighwayObject* HighwayObjectSpawn(s16 x, s16 y, s16 z, s16 type, s16 modelId);
+
+// highway_props.c
+void HighwayPropsInit(void);
+void HighwayPropScriptStep(u8 index, u8* modelId, s16* offset, s16* height, u16* flags, u16* yaw);
+void HighwayPropPatternGet(u8 pattern, u8 index, u8* modelId, u8* second, u8* third);
+
+// highway_race.c
+void HighwayScratchpadInit(void);
+void HighwayBackdropsInit(void);
+void HighwayBackdropsDraw(HighwayBuffer* db);
+void HighwayRaceInit(void);
+void HighwayLoadAssets(void);
+void HighwayAudioFadeOut(void);
+void HighwayAudioInit(void);
+void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown);
+void HighwaySetSlotPitch(s32 pitch, s32 slot);
+void HighwaySetSlotVolume(s32 volume, u8 slot);
+void HighwaySetSlotPan(s32 pan, u8 slot);
+void HighwayTrackAdvance(void);
+void HighwayEventsUpdate(void);
+
+// highway_rider.c
 void HighwayRidersInit(void);
 void HighwayRidersUpdate(s32 trackPos, HighwayBuffer* db);
 void HighwayRidersSetup(void);
@@ -691,7 +820,9 @@ void HighwayEnemyMove(s32 index);
 void HighwayRidersAction(void);
 void HighwayRiderAction(s32 index);
 void HighwayRidersDraw(void);
+void HighwayRiderDraw(s32 index);
 void HighwayRidersDrawEffects(void);
+void HighwayRiderDrawEffects(s32 index);
 void HighwayRiderEndpoints(s16 index, SVECTOR* front, SVECTOR* back, s16* outDiff);
 void HighwayRidersCollide(void);
 void HighwayRiderCollision(s16 a, s16 b, s32 angle);
@@ -699,75 +830,28 @@ void HighwayRiderDamage(s32 index, s32 damage);
 void HighwayTruckHit(s32 index, s32 angle);
 void HighwayRiderSetPath(s32 index, u8 pathIndex);
 void HighwayEnemyAi(s32 index);
-void HighwayCameraInit(void);
-void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step);
-void HighwayPathLoad(u8 pathIndex);
-void HighwayPathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ);
-void HighwayInputReset(void);
-// Sound slots of the game. They are not the AKAO slots of the same number.
-enum HighwaySfxSlot {
-    HIGHWAY_SFX_CRASH = 1,
-    HIGHWAY_SFX_ACTION = 2, // sword and collisions
-    HIGHWAY_SFX_ENEMY_ENGINE = 3,
-    HIGHWAY_SFX_PLAYER_ENGINE = 4,
-};
-void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown);
-void HighwaySetSlotPitch(s32 pitch, s32 slot);
-void HighwaySetSlotVolume(s32 volume, u8 slot);
-void HighwayGaugeDamage(u8 index, s16 damage);
-void HighwayKawaiModelsUpdate(void);
 
-void HighwayDrawNode(HighwayBuffer* db, JetNode* node, s32 otIndex, s32 unused);
-void HighwayDrawTexturedBackdrop(HighwayBuffer* db, JetNode* node, s16 height);
-void HighwayDrawShadedBackdrop(HighwayBuffer* db, JetNode* node, s16 height);
-void HighwayScratchpadInit(void);
-void HighwayBackdropsInit(void);
-void HighwayBackdropsDraw(HighwayBuffer* db);
-void HighwayRaceInit(void);
-void HighwayLoadAssets(void);
-void HighwayAudioFadeOut(void);
-void HighwayAudioInit(void);
-void HighwaySetSlotPan(s32 pan, u8 slot);
-void HighwayEventsUpdate(void);
-u8 HighwayDrawFade(HighwayBuffer* db, u8 mode);
-void HighwayDrawGauges(HighwayBuffer* db);
-void MINI_Highway(void);
-void HighwayDrawRoad(HighwayBuffer* db);
-MATRIX* HighwayNodeViewMatrix(HighwayBuffer* db, JetNode* node, MATRIX* m);
-void HighwayDrawScore(HighwayBuffer* db);
-void HighwayInit(void);
-void HighwayBuffersInit(void);
-void HighwayBufferReset(void);
-void HighwayPrimsInit(HighwayPrimBuffer* prims);
-void HighwayPrimCursorsReset(HighwayPrimBuffer* prims);
-void HighwayRiderDraw(s32 index);
-void HighwayRiderDrawEffects(s32 index);
-void HighwayCameraUpdate(s32 trackPos);
-void HighwayInputUpdate(void);
-void HighwayFrustumInit(void);
-s32 HighwayVectorInsidePlanes(VECTOR* point);
-s32 HighwaySVectorInsidePlanes(SVECTOR* point);
-s32 HighwayLeftPlaneHalfSpace(s32 x, s32 y, s32 z);
-s32 HighwayRightPlaneHalfSpace(s32 x, s32 y, s32 z);
-s32 HighwaySphereInsidePlanes(VECTOR* center, s16 radius);
-s32 HighwaySphereInsideLeftPlane(s32 x, s32 y, s32 z, s16 radius);
-s32 HighwaySphereInsideRightPlane(s32 x, s32 y, s32 z, s16 radius);
-void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
-void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad);
-void HighwayKawaiModelsInit(void);
-void HighwayObjectsUpdate(HighwayBuffer* db);
-POLY_FT3* HighwayDrawDepthFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
-POLY_FT3* HighwayDrawBackdropFT3(JetTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
-POLY_G3* HighwayDrawModelTris(JetModelDrawArgs* args);
-POLY_G3* HighwayDrawBackdropTris(JetModelDrawArgs* args);
-void HighwayDrawSprite(HighwayBuffer* db, s16 sprite, s16 x, s16 y, s16 w, s16 h, u8 u, u8 v, u8 textureWidth,
-                       u8 textureHeight, u8 semiTrans);
+// highway_track.c
+void HighwayTexturesInit(void);
+void HighwayLoadTim(u_long* tim);
+void HighwayRoadUvInit(void);
+void HighwayQuadUvSplitV(HighwayQuadUv* src, HighwayQuadUv* top, HighwayQuadUv* bottom);
+void HighwayQuadUvSplit8(HighwayQuadUv* src, s32 index);
+void HighwayQuadUvSplitH(HighwayQuadUv* src, s32 index);
+void HighwayTrackReset(void);
+void HighwayTrackGenerateSegment(void);
+void HighwayTrackFreeSegment(void);
+void HighwayTrackSamplePos(s32 pos, s32 offset, VECTOR* out);
+void HighwayTrackSample(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot);
+void HighwayTrackSampleNoRoll(s32 pos, s32 offset, VECTOR* out, SVECTOR* rot);
+void HighwayTrackSpawnProps(void);
 
-extern s32 g_HighwayModelInitCounter0;
-extern u8 g_HighwayKawaiLight[100];
-extern FieldModelAnimation* g_HighwayKawaiAnim;
-extern u8* g_HighwayKawaiPktCursor;
-extern s32 g_HighwayModelInitCounter2;
-extern HighwayKawaiHeader* g_HighwayKawai;
+// project.s
+POLY_G3* HighwayDrawModelTris(RideModelDrawArgs* args);
+POLY_G3* HighwayDrawBackdropTris(RideModelDrawArgs* args);
+POLY_FT3* HighwayDrawBackdropFT3(RideTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
+POLY_FT3* HighwayDrawDepthFT3(RideTexturedTriangle* triangle, POLY_FT3* prim, OT_TYPE* ot);
+
+long csqrt(long a);
 
 #endif

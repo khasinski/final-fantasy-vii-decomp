@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cho_kyu.h"
 
-extern MagicFlashEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicHalo;
 extern SVECTOR g_MagicHaloRotation;
 
@@ -10,7 +10,7 @@ void MagicDrawHalo(void) {
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
-    MagicFlashEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     if (effect->frame >= 3) {
         RotMatrixYXZ(&g_MagicHaloRotation, &matrix);

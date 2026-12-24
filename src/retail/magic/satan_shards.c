@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_ground.h"
 #include "spad_stack.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicShards[faces]
@@ -51,10 +52,10 @@ static void* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
             PRIM_WORD(prim->u0) = face->uv0;
             if (SHARD.rotation.pad <= SHARD_FADE_START) {
                 depth = 0;
-                code = 0x24;
+                code = MODEL_FT3_CODE;
             } else {
                 depth = (SHARD.rotation.pad - SHARD_FADE_START) << 9;
-                code = 0x24 | 2;
+                code = MODEL_FT3_CODE | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
             if (work->flag & MODEL_CLIP_FLAGS) {
@@ -115,10 +116,10 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
             PRIM_WORD(prim->u0) = face->uv0;
             if (SHARD.rotation.pad <= SHARD_FADE_START) {
                 depth = 0;
-                code = 0x2C;
+                code = MODEL_FT4_CODE;
             } else {
                 depth = (SHARD.rotation.pad - SHARD_FADE_START) << 9;
-                code = 0x2C | 2;
+                code = MODEL_FT4_CODE | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
             if (work->flag & MODEL_CLIP_FLAGS) {
@@ -154,7 +155,7 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
 }
 
 void* MagicAddShards(GroundWork* work, s32 frame) {
-    u8* pool = (u8*)(work->model + 1);
+    u8* pool = MODEL_POOL(work->model);
     void* list = pool + *work->model;
 
     work->tpage = *(u32*)list & 0xFFFF0000;

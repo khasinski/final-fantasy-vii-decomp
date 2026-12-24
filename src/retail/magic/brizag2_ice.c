@@ -3,6 +3,12 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
+#define CRYSTAL_GROW_FRAMES 18
+#define CRYSTAL_BREAK_FRAME 36
+#define CRYSTAL_FRAMES 50
+#define ROCK_FALL_FRAMES 2
+#define ROCK_FRAMES 16
+
 // Grows out of the ground, and breaks.
 void MagicDrawCrystal(void) {
     SVECTOR angles;
@@ -25,7 +31,7 @@ void MagicDrawCrystal(void) {
     ICE_WORK->prim = g_MagicPrimBuffer;
     ICE_WORK->depthCue = 0;
     SetFarColor(0, 0, 0);
-    if (effect->frame < 36) {
+    if (effect->frame < CRYSTAL_BREAK_FRAME) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
@@ -35,11 +41,11 @@ void MagicDrawCrystal(void) {
         ICE_WORK->shards = g_MagicCrystalShards;
         g_MagicPrimBuffer = MagicAddShards(ICE_WORK, 0);
     }
-    if (effect->frame >= 50) {
+    if (effect->frame >= CRYSTAL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 18) {
+        if (effect->frame < CRYSTAL_GROW_FRAMES) {
             effect->scale += effect->growth;
         }
         effect->frame++;
@@ -68,7 +74,7 @@ void MagicDrawRock(void) {
     ICE_WORK->prim = g_MagicPrimBuffer;
     ICE_WORK->depthCue = 0;
     SetFarColor(0, 0, 0);
-    if (effect->frame < 2) {
+    if (effect->frame < ROCK_FALL_FRAMES) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
         SetRotMatrix(&matrix);
         SetTransMatrix(&matrix);
@@ -78,11 +84,11 @@ void MagicDrawRock(void) {
         ICE_WORK->shards = g_MagicRockShards;
         g_MagicPrimBuffer = MagicAddShards(ICE_WORK, 0);
     }
-    if (effect->frame >= 16) {
+    if (effect->frame >= ROCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 2) {
+        if (effect->frame < ROCK_FALL_FRAMES) {
             effect->height += effect->fall;
         }
         effect->frame++;

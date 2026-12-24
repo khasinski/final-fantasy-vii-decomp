@@ -29,7 +29,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = 0;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
         child->angle = angle;
-        child->speed = 0;
+        child->width = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCone)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -40,17 +40,17 @@ void MagicUpdateAttack(void) {
         distance.vz = effect->velocity.vz - effect->pos.vz;
         child->scale =
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
-        child->speed = 0;
+        child->width = 0;
     }
     if (effect->frame == 35) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
     if (effect->frame >= 32 && effect->frame < 39) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
@@ -86,5 +86,5 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
-    BattlePlaySoundAtActor(0x69, caster, 0x40);
+    BattlePlaySoundAtActor(0x69, caster, AKAO_PAN_CENTER);
 }

@@ -2,7 +2,7 @@
 #include "kujata.h"
 
 void MagicDrawBoltFlash(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
     s32 t;
@@ -18,7 +18,7 @@ void MagicDrawBoltFlash(void) {
             scale = slot->scale;
             g_MagicBoltFlashModel.color = t;
         } else {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
             return;
         }
     }
@@ -32,7 +32,7 @@ void MagicDrawBoltFlash(void) {
 }
 
 void MagicSpawnBoltFlashes(void) {
-    KujataEffect* slot = &g_BattleEffectSlots[g_BattleEffectCursor];
+    KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 angle;
     s32 radius;
@@ -49,7 +49,7 @@ void MagicSpawnBoltFlashes(void) {
         }
         slot->frame++;
         if (slot->frame >= 30) {
-            slot->state = -1;
+            slot->state = EFFECT_DONE;
         }
     }
 }

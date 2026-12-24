@@ -1,20 +1,26 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-#define ACTORS 10
-#define ACTOR_HIDDEN 2
-#define STAGE_HIDDEN 7
+// Of the scene
+#define HIDE_BATTLE_FRAME 23
+#define PLANET_FRAME 90
+#define RETURN_FRAME 225
+#define HIT_FRAME 250
+#define SCENE_FRAMES 255
 
-// In the scratchpad.
-#define DESC ((ModelRenderDesc*)0x1F800000)
+#define PLANET_FRAMES 135
+#define ROCK_FRAMES 65
+#define CLOUD_FRAMES 201
+#define STAR_GROW_FRAMES 20
+#define STAR_SHRINK_FRAME 30
+#define STAR_FRAMES 50
 
 extern s32 g_MagicPlanetModel[];
 extern s32* g_MagicRockModels[];
 extern s32 g_MagicCloudModel[];
 extern s32 g_MagicStarModel[];
-extern u8 g_BattleStageHideFlags;
 
-void MagicDrawFlash(void);
+void MagicDrawBreak(void);
 void MagicCopyScreen(s32 otz);
 
 void MagicDrawPlanet(void) {
@@ -34,14 +40,14 @@ void MagicDrawPlanet(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicPlanetModel;
-    DESC->flags = 0x80;
-    DESC->uvOffset = 0;
-    DESC->color = 0;
-    DESC->tpage = 0;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 135) {
+    SCRATCH_MODEL->model = g_MagicPlanetModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= PLANET_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -74,14 +80,14 @@ void MagicDrawRock(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicRockModels[effect->model];
-    DESC->flags = 0;
-    DESC->uvOffset = 0;
-    DESC->color = 0x80;
-    DESC->tpage = 0;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 65) {
+    SCRATCH_MODEL->model = g_MagicRockModels[effect->model];
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= ROCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -111,17 +117,17 @@ void MagicDrawCloud(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicCloudModel;
-    DESC->flags = 8;
-    DESC->uvOffset = 0;
-    DESC->color = 0x30;
-    DESC->tpage = 0x20;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 201) {
+    SCRATCH_MODEL->model = g_MagicCloudModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0x30;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= CLOUD_FRAMES) {
         effect->startFrame = EFFECT_DONE;
         if (g_MagicCloudsLeft != 0) {
-            BattleEffectRegister(MagicDrawFlash);
+            BattleEffectRegister(MagicDrawBreak);
             g_MagicCloudsLeft = 0;
             MagicCopyScreen(6);
         }
@@ -133,7 +139,6 @@ void MagicDrawCloud(void) {
     }
 }
 
-// Grows for 20 frames and shrinks again after the 30th.
 void MagicDrawStar(void) {
     SVECTOR angles;
     MATRIX matrix;
@@ -151,30 +156,31 @@ void MagicDrawStar(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DESC->model = g_MagicStarModel;
-    DESC->flags = 0x88;
-    DESC->uvOffset = 0;
-    DESC->color = 0;
-    DESC->tpage = 0;
-    DESC->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(DESC, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 50) {
+    SCRATCH_MODEL->model = g_MagicStarModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= STAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 20) {
+        if (effect->frame < STAR_GROW_FRAMES) {
             effect->scale += effect->growth;
         }
-        if (effect->frame == 30) {
-            effect->growth = effect->scale / 20;
+        if (effect->frame == STAR_SHRINK_FRAME) {
+            effect->growth = effect->scale / STAR_GROW_FRAMES;
         }
-        if (effect->frame >= 31) {
+        if (effect->frame > STAR_SHRINK_FRAME) {
             effect->scale -= effect->growth;
         }
         effect->frame++;
     }
 }
 
+// The course of the attack: the light, then space with its clouds, rocks and the planet, and back to the battle.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicPart* part;
@@ -182,20 +188,20 @@ void MagicUpdateScene(void) {
 
     if (!g_BattlePaused) {
         switch (effect->step) {
-        case 0:
+        case SCENE_STAR:
             part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             part->star.scale = 0;
             part->star.growth = 163;
             effect->step++;
             break;
-        case 1:
-            if (effect->frame == 23) {
-                g_BattleStageHideFlags |= STAGE_HIDDEN;
-                for (i = 0; i < ACTORS; i++) {
-                    g_BattleModels[i].specialFlags |= ACTOR_HIDDEN;
+        case SCENE_LEAVE_BATTLE:
+            if (effect->frame == HIDE_BATTLE_FRAME) {
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
             }
-            if (effect->frame == 24) {
+            if (effect->frame == HIDE_BATTLE_FRAME + 1) {
                 part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
                 part->cloud.pos.vx = 0;
                 part->cloud.pos.vy = -1140;
@@ -217,7 +223,7 @@ void MagicUpdateScene(void) {
                 effect->step++;
             }
             break;
-        case 2:
+        case SCENE_ROCKS:
             if (effect->frame == 34) {
                 part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
                 part->rock.pos.vx = -1300;
@@ -265,8 +271,8 @@ void MagicUpdateScene(void) {
                 effect->step++;
             }
             break;
-        case 3:
-            if (effect->frame == 90) {
+        case SCENE_PLANET:
+            if (effect->frame == PLANET_FRAME) {
                 part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPlanet)];
                 part->planet.pos.vx = -200;
                 part->planet.pos.vy = -40;
@@ -277,26 +283,26 @@ void MagicUpdateScene(void) {
                 effect->step++;
             }
             break;
-        case 4:
-            if (effect->frame == 225) {
-                g_BattleStageHideFlags &= (u8)~STAGE_HIDDEN;
-                for (i = 0; i < ACTORS; i++) {
-                    g_BattleModels[i].specialFlags &= ~ACTOR_HIDDEN;
+        case SCENE_RETURN:
+            if (effect->frame == RETURN_FRAME) {
+                g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                 }
                 effect->step++;
             }
             break;
-        case 5:
+        case SCENE_END:
             break;
         }
-        if (effect->frame == 250) {
-            for (i = 0; i < ACTORS; i++) {
+        if (effect->frame == HIT_FRAME) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicHitTargets) {
                     BattleQueueTargetImpact(i);
                 }
             }
         }
-        if (effect->frame >= 255) {
+        if (effect->frame >= SCENE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

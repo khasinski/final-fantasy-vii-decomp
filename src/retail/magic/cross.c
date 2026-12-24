@@ -7,6 +7,17 @@
 #define CROSS_FLASH_INTERVAL 2
 #endif
 
+#define FALL_HEIGHT 4000
+#define FALL_FRAMES 30
+#define HIT_FRAME 70
+#define CROSS_FRAMES 80
+
+// Moves a place by up to the given distance on each axis.
+#define SCATTER(pos, range)                                                                                            \
+    (pos).vx += rand() % ((range) * 2) - (range);                                                                      \
+    (pos).vy += rand() % ((range) * 2) - (range);                                                                      \
+    (pos).vz += rand() % ((range) * 2) - (range)
+
 extern ModelRenderDesc g_MagicBurst;
 extern VECTOR g_MagicBurstScale;
 extern s32 g_MagicBurstModel[];
@@ -16,11 +27,12 @@ extern ModelRenderDesc g_MagicCrystal;
 extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicTargetCenter;
 extern s16 g_MagicTargets;
+
 void MagicDrawSequence(void);
 
 // Where a crystal hits the ground: two models that grow and fade for twenty frames.
 void MagicDrawBurst(void) {
-    MagicCrossEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCrossEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX view;
     MATRIX world;
@@ -52,13 +64,13 @@ void MagicDrawBurst(void) {
 
 // A light that spirals down and flickers in size.
 void MagicDrawFallingLight(void) {
-    MagicCrossEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCrossEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     s16 level;
 
     level = 8;
-    if (effect->frame >= 22) {
-        level = 30 - effect->frame;
+    if (effect->frame >= FALL_FRAMES - 8) {
+        level = FALL_FRAMES - effect->frame;
     }
     pos.vx = (rsin(effect->angle) * effect->radius) >> 12;
     pos.vz = (rcos(effect->angle) * effect->radius) >> 12;
@@ -69,9 +81,9 @@ void MagicDrawFallingLight(void) {
     g_MagicFallingLight.color.r = g_MagicFallingLight.color.g = g_MagicFallingLight.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFallingLight, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        effect->pos.vy += 133;
+        effect->pos.vy += FALL_HEIGHT / FALL_FRAMES;
         effect->angle += 64 - effect->kind * 128;
-        if (++effect->frame == 30) {
+        if (++effect->frame == FALL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -79,7 +91,7 @@ void MagicDrawFallingLight(void) {
 
 // A crystal on the same path, tumbling.
 void MagicDrawCrystal(void) {
-    MagicCrossEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCrossEffect* effect = CURRENT_EFFECT;
     MagicCrossEffect* burst;
     VECTOR scale;
     MATRIX view;
@@ -107,9 +119,9 @@ void MagicDrawCrystal(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrystal, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->pos.vy += 133;
+        effect->pos.vy += FALL_HEIGHT / FALL_FRAMES;
         effect->angle += 64 - effect->kind * 128;
-        if (++effect->frame == 30) {
+        if (++effect->frame == FALL_FRAMES) {
             burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             burst->pos.vx = pos.vx;
             burst->pos.vy = pos.vy;
@@ -119,11 +131,11 @@ void MagicDrawCrystal(void) {
     }
 }
 
-// Lights and crystals rain down between the targets, then flashes surround each of them.
+// Lights and crystals rain down around the middle of the targets, then flashes surround each of them.
 void MagicUpdateCross(void) {
-    MagicCrossEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCrossEffect* effect = CURRENT_EFFECT;
     MagicCrossEffect* child;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
     s16 i;
 
     if (g_BattlePaused) {
@@ -133,7 +145,7 @@ void MagicUpdateCross(void) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallingLight)];
             child->pos.vx = g_MagicTargetCenter.vx;
-            child->pos.vy = -4000;
+            child->pos.vy = -FALL_HEIGHT;
             child->pos.vz = g_MagicTargetCenter.vz;
             child->angle = rand() % 0x1000;
             child->radius = rand() % 4000;
@@ -143,51 +155,45 @@ void MagicUpdateCross(void) {
     if (effect->frame >= 15 && effect->frame < 30 && effect->frame % 2 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
         child->pos.vx = g_MagicTargetCenter.vx;
-        child->pos.vy = -4000;
+        child->pos.vy = -FALL_HEIGHT;
         child->pos.vz = g_MagicTargetCenter.vz;
         child->angle = rand() % 0x1000;
         child->radius = rand() % 4000;
         child->kind = rand() & 1;
     }
     if (effect->frame >= 21 && effect->frame < 60) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
-                child->pos.vx += rand() % 1000 - 500;
-                child->pos.vy += rand() % 1000 - 500;
-                child->pos.vz += rand() % 1000 - 500;
+                SCATTER(child->pos, 500);
                 child->kind = 0;
             }
         }
     }
-    if (effect->frame == 70) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == HIT_FRAME) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0xFA, -1, 0x40);
+        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 67 && effect->frame < 74 && effect->frame % CROSS_FLASH_INTERVAL == 0) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
-                child->pos.vx += rand() % 1400 - 700;
-                child->pos.vy += rand() % 1400 - 700;
-                child->pos.vz += rand() % 1400 - 700;
+                SCATTER(child->pos, 700);
                 child->kind = 5;
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
-                child->pos.vx += rand() % 600 - 300;
-                child->pos.vy += rand() % 600 - 300;
-                child->pos.vz += rand() % 600 - 300;
+                SCATTER(child->pos, 300);
                 child->kind = rand() % 4 + 1;
             }
         }
     }
-    if (++effect->frame == 80) {
+    if (++effect->frame == CROSS_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);
         effect->startFrame = EFFECT_DONE;
     }
@@ -201,7 +207,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateCross)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
-    BattlePlaySoundAtActor(0x123, caster, 0x40);
+    BattlePlaySoundAtActor(0x123, caster, AKAO_PAN_CENTER);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 20);
     BattleEffectRegister(MagicFlipPage);

@@ -2,6 +2,8 @@
 #include "knights.h"
 
 #define DEBRIS_TPAGE 0x12D
+#define GROUND_RADIUS 0x1200
+#define GROUND_TEXTURE_SIZE 189
 
 typedef struct {
     s16 size;
@@ -29,7 +31,7 @@ s32 MagicGetGroundHeight(s32 distance) {
     s32 inner;
     s32 outer;
 
-    distance /= 48;
+    distance /= 48; // a ring is six of these units wide
     ring = distance / 6;
     if (ring < PORTAL_RINGS) {
         inner = g_MagicPortalMesh->verts[ring][0].vy;
@@ -45,7 +47,6 @@ void MagicDrawDebris(void) {
     POLY_FT4* poly = g_BattlePrim;
     s32 frame = effect->frame;
     s32 grey;
-    s32 color;
     s32 size;
     u16 x;
     u16 y;
@@ -56,7 +57,7 @@ void MagicDrawDebris(void) {
         *(u32*)&poly->r0 = 0x2C808080;
     } else if ((frame -= 5) < 5) {
         grey = ((0x1000 - (frame << 12) / 5) * 0x80) >> 12;
-        *(u32*)&poly->r0 = grey | (color = grey << 8 | 0x2E000000) | grey << 16;
+        *(u32*)&poly->r0 = 0x2E000000 | grey | grey << 8 | grey << 16;
     } else {
         effect->size = EFFECT_DONE;
         return;
@@ -66,7 +67,7 @@ void MagicDrawDebris(void) {
     SetTransMatrix(&g_MagicView);
     g_MagicDebrisWork->otz =
         RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicDebrisWork->depth, &g_MagicDebrisWork->flag);
-    if (!(g_MagicDebrisWork->flag & CLIP_FLAGS)) {
+    if (!(g_MagicDebrisWork->flag & GTE_CLIP_FLAGS)) {
         size = effect->size;
         poly->tag = 0x09000000;
         poly->x2 = x = poly->x0;
@@ -119,7 +120,7 @@ void MagicSpawnDebris(void) {
             debris->size = (rand() & 1) + 1;
             angle = rand() & 0x7FF;
             radius = ((MagicEaseCamera(rand() & 0xFFF, 0x1FF) * 0x800) >> 12) + 0x800;
-            radius = (radius * 0x1200) >> 12;
+            radius = (radius * GROUND_RADIUS) >> 12;
             debris->pos.vx = (rsin(angle) * radius) >> 12;
             debris->pos.vy = MagicGetGroundHeight(radius);
             x = (rcos(angle) * radius) >> 12;
@@ -127,8 +128,8 @@ void MagicSpawnDebris(void) {
             debris->pos.vz = x;
             debris->vel.vy = -(rand() % 100 + 200);
             debris->vel.vz = (debris->pos.vz * 0x40) >> 12;
-            debris->u = ((effect->pos.vx + 0x1200) * 189) / 0x2400;
-            debris->v = ((effect->pos.vz + 0x1200) * 189) / 0x2400;
+            debris->u = ((effect->pos.vx + GROUND_RADIUS) * GROUND_TEXTURE_SIZE) / (GROUND_RADIUS * 2);
+            debris->v = ((effect->pos.vz + GROUND_RADIUS) * GROUND_TEXTURE_SIZE) / (GROUND_RADIUS * 2);
         }
         effect->frame++;
     }

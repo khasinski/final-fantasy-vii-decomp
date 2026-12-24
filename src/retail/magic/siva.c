@@ -1,8 +1,19 @@
 //! PSYQ=3.6 CC1=2.6.3
+//! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
+#include "model_prims.h"
 
-#define ACTOR_COUNT 10
 #define HAND_PART 47 // of the summon; the next part is the tip of the hand
+
+// A block of ice, in frames.
+#define ICE_GROW_LENGTH 5
+#define ICE_STAND_LENGTH 25 // with the growing
+#define ICE_BREAK_LENGTH 30
+
+// What MagicUpdateSummon does with the summon, in frames.
+#define SUMMON_WAIT_LENGTH 34
+#define SUMMON_SINK_LENGTH 75
+#define SUMMON_STAY_LENGTH 90
 
 // Phases of the summon, in frames. MagicUpdateSiva walks through them.
 #define DARKEN_LENGTH 5
@@ -18,15 +29,13 @@
 #define SHATTER_LENGTH 20
 
 extern u_long g_MagicTexture[];
-extern s32* g_MagicIceModels[ICE_COUNT];
 extern SVECTOR g_MagicSceneRotation;
-extern MATRIX g_MagicScene; // where the scene plays: five steps before the targets
+extern MATRIX g_MagicScene; // where the scene plays: 5000 before the targets, on the side of the caster
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
 extern MagicForce g_MagicSnowForces[];
 extern MagicForce g_MagicHandForces[];
 extern MagicForce g_MagicReleaseForces[];
-extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 extern FaceWork* g_MagicFaceWork;
 extern ModelRenderDesc g_MagicIce;
 extern IceWork* g_MagicIceWork;
@@ -47,13 +56,12 @@ extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
 extern MATRIX g_MagicShardMatrices[];
 extern MagicShard g_MagicShards[];
-extern u8 g_BattleStageHideFlags;
 
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Sets up a shard for every triangle of a model; returns the next free one.
 s32 MagicSetupShards(s32* model, s32 shard) {
-    u8* pool = (u8*)(model + 1);
+    u8* pool = MODEL_POOL(model);
     s16* face = (s16*)(pool + *model);
     SVECTOR *v0, *v1, *v2;
     s32 count = *face;
@@ -61,9 +69,9 @@ s32 MagicSetupShards(s32* model, s32 shard) {
 
     face += 2;
     for (i = 0; i < count; i++, face += 10) {
-        v0 = (SVECTOR*)(pool + face[0]);
-        v1 = (SVECTOR*)(pool + face[1]);
-        v2 = (SVECTOR*)(pool + face[2]);
+        v0 = MODEL_VERTEX(pool, face[0]);
+        v1 = MODEL_VERTEX(pool, face[1]);
+        v2 = MODEL_VERTEX(pool, face[2]);
         g_MagicShards[shard].pos.vx = (v0->vx + v1->vx + v2->vx) / 3;
         g_MagicShards[shard].pos.vy = (v0->vy + v1->vy + v2->vy) / 3;
         g_MagicShards[shard].pos.vz = (v0->vz + v1->vz + v2->vz) / 3;
@@ -88,7 +96,9 @@ s32 MagicSetupShards(s32* model, s32 shard) {
 
 // Moves the shards of a block of ice apart and works out their matrices.
 void MagicMoveShards(s32* model, s32 shard, MATRIX* matrix, MATRIX* parent) {
-    s32 count = *(s16*)((u8*)model + *model + 4);
+    u8* pool = MODEL_POOL(model);
+    s16* face = (s16*)(pool + *model);
+    s32 count = *face;
     s32 i;
 
     for (i = shard; i < shard + count; i++) {
@@ -109,15 +119,15 @@ void MagicMoveShards(s32* model, s32 shard, MATRIX* matrix, MATRIX* parent) {
 
 // A block of ice that grows out of the ground and then breaks up.
 void MagicDrawIce(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 progress;
 
     g_MagicIce.model = g_MagicIceModels[effect->startFrame];
     frame = effect->frame;
-    if (frame < 25) {
-        if (frame < 5) {
-            progress = (frame << 12) / 5;
+    if (frame < ICE_STAND_LENGTH) {
+        if (frame < ICE_GROW_LENGTH) {
+            progress = (frame << 12) / ICE_GROW_LENGTH;
             g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz =
                 (progress * 0x1200) >> 12;
         } else {
@@ -128,8 +138,8 @@ void MagicDrawIce(void) {
         SetRotMatrix(&g_MagicIceWork->matrix);
         SetTransMatrix(&g_MagicIceWork->matrix);
         g_BattlePrim = MagicAddIce(&g_MagicIce, (u_long**)g_cDb->ot, 12, g_BattlePrim);
-    } else if ((frame -= 25) < 30) {
-        progress = (frame << 12) / 30;
+    } else if ((frame -= ICE_STAND_LENGTH) < ICE_BREAK_LENGTH) {
+        progress = (frame << 12) / ICE_BREAK_LENGTH;
         if (frame == 0) {
             g_MagicIceWork->scale.vx = g_MagicIceWork->scale.vy = g_MagicIceWork->scale.vz = 0x1200;
             ScaleMatrix(effect->matrix, &g_MagicIceWork->scale);
@@ -157,7 +167,7 @@ void MagicDrawIce(void) {
 }
 
 void MagicStartIce(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
     s32 shard;
     s32 i;
@@ -184,7 +194,7 @@ void MagicStartIce(void) {
 }
 
 void MagicDrawBurst(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
 
     CompMatrix(&g_MagicView, effect->matrix, &g_MagicBurstWork->matrix);
     BattleMatrixOrthonormalize(&g_MagicBurstWork->matrix);
@@ -203,7 +213,7 @@ void MagicDrawBurst(void) {
 
 // Bursts of cold around the blocks of ice.
 void MagicUpdateBursts(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
     s32 i;
 
@@ -231,7 +241,7 @@ void MagicUpdateBursts(void) {
 
 // Keeps the forces that pull the snow at the summon's hand.
 void MagicUpdateHandForces(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
 
     BattleComputeRelativeMatrix(&g_MagicView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[HAND_PART + 1].m,
                                 g_MagicFingerWork);
@@ -247,8 +257,8 @@ void MagicUpdateHandForces(void) {
 }
 
 void MagicUpdateSiva(void) {
-    MATRIX unused;
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MATRIX unused; // the original reserves this space
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicSivaEffect* child;
     s32 frame;
     s32 i;
@@ -273,13 +283,13 @@ void MagicUpdateSiva(void) {
                 child->pos.vx = 0;
                 child->pos.vy = 0;
                 child->pos.vz = 0;
-                BattleAkaoCommand(0x22, 0x40, 0x264, 0x265, 0x266);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x264, 0x265, 0x266);
             }
         } else if ((frame -= SNOW_LENGTH) < APPEAR_LENGTH) {
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
         } else if ((frame -= TURN_LENGTH) < CHANT_LENGTH) {
             if (frame == 0) {
-                BattleAkaoCommand(0x21, 0x40, 0x267, 0x268);
+                BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x267, 0x268);
             }
         } else if ((frame -= CHANT_LENGTH) < REACH_LENGTH) {
             if (frame == 0) {
@@ -295,17 +305,17 @@ void MagicUpdateSiva(void) {
             if (frame == 0) {
                 MagicSetForces(g_MagicReleaseForces);
                 BattleEffectRegister(MagicUpdateRelease);
-                BattleAkaoCommand(0x22, 0x40, 0x269, 0x26A, 0x26B);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x269, 0x26A, 0x26B);
             }
         } else if ((frame -= RELEASE_LENGTH) < FREEZE_LENGTH) {
             if (frame == 0) {
                 BattleEffectRegister(MagicStartIce);
                 BattleEffectRegister(MagicUpdateBursts);
-                BattleAkaoCommand(0x22, 0x40, 0x26C, 0x26D, 0x26E);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x26C, 0x26D, 0x26E);
             }
         } else if ((frame -= FREEZE_LENGTH) < SHATTER_LENGTH) {
             if (frame == 0) {
-                for (i = 0; i < ACTOR_COUNT; i++) {
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                     if ((g_MagicTargets >> i) & 1) {
                         BattleQueueTargetImpact(i);
                     }
@@ -322,27 +332,27 @@ void MagicUpdateSiva(void) {
 
 // Lowers the summon into the scene, and sends it away in the end.
 void MagicUpdateSummon(void) {
-    MagicSivaEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicSivaEffect* effect = CURRENT_EFFECT;
     BattleModel* summon = &g_BattleModels[EFFECT_MODEL_SLOT];
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < 34) {
-        } else if ((frame -= 34) < 75) {
+        if (frame < SUMMON_WAIT_LENGTH) {
+        } else if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);
-                event->Pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
-                event->Pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
-                event->Pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
-                event->RotY = g_MagicSceneRotation.vy + 0x800;
+                event->pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
+                event->pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
+                event->pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy + 0x800;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1800;
             }
-            g_MagicSummonOffset.vy = (((frame << 12) / 75 * 2000) >> 12) - 3000;
-        } else if ((frame -= 75) < 90) {
-            if (frame == 89) {
+            g_MagicSummonOffset.vy = (((frame << 12) / SUMMON_SINK_LENGTH * 2000) >> 12) - 3000;
+        } else if ((frame -= SUMMON_SINK_LENGTH) < SUMMON_STAY_LENGTH) {
+            if (frame == SUMMON_STAY_LENGTH - 1) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
                 effect->startFrame = EFFECT_DONE;
             }
@@ -357,7 +367,7 @@ void MagicUpdateSummon(void) {
 
 void MagicStart(s32 targetMask, s32 caster) {
     SVECTOR center;
-    SVECTOR unused;
+    SVECTOR unused; // the original reserves this space
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targetMask;
@@ -379,5 +389,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleEffectRegister(MagicUpdateSiva);
     MagicClearPuffs();
     BattleEffectRegister(MagicUpdatePuffs);
-    g_BattleStageHideFlags |= 8;
+    g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
 }

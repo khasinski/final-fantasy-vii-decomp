@@ -3,13 +3,6 @@
 #include "sections_data.h"
 #include "../snobo/tile.h"
 
-// What was hit lies there for a while and fades away.
-void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
-        prop->active = 0;
-    }
-}
-
 void SnowSection3(s32 section, s32 enter) {
     if (enter && g_SnowBestScores[2] >= 70) {
         SnowSpawnBalloon(section, g_SnowBalloons3);
@@ -24,7 +17,7 @@ void SnowSection12(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 1;
+        g_SnowCourseChoice = 1;
         g_SnowTimerRunning = 1;
     }
 }
@@ -172,14 +165,14 @@ void SnowSection140(s32 section, s32 enter) {
 
 void SnowSection142(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSkierAcross(section, g_SnowSkierAcrosss142);
+        SnowSpawnSkierAcross(section, g_SnowSkierAcross142);
         SnowSpawnLeftSign(section, g_SnowLeftSigns142);
     }
 }
 
 void SnowSection143(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSkierAcross(section, g_SnowSkierAcrosss143);
+        SnowSpawnSkierAcross(section, g_SnowSkierAcross143);
         SnowSpawnLeftSign(section, g_SnowLeftSigns143);
     }
 }
@@ -244,14 +237,14 @@ void SnowSection169(s32 section, s32 enter) {
 
 void SnowSection172(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnBoarderAcross(section, g_SnowBoarderAcrosss172);
+        SnowSpawnBoarderAcross(section, g_SnowBoarderAcross172);
         SnowSpawnLeftSign(section, g_SnowLeftSigns172);
     }
 }
 
 void SnowSection173(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnBoarderAcross(section, g_SnowBoarderAcrosss173);
+        SnowSpawnBoarderAcross(section, g_SnowBoarderAcross173);
         SnowSpawnLeftSign(section, g_SnowLeftSigns173);
     }
 }
@@ -357,7 +350,7 @@ void SnowSection219(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 2;
+        g_SnowCourseChoice = 2;
         g_SnowTimerRunning = 1;
     }
 }

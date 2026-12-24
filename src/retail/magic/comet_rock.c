@@ -1,28 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "effect.h"
+#include "comet.h"
 
-typedef struct {
-    s16 bounces;
-    s16 frame; // since the second bounce
-    SVECTOR pos;
-    SVECTOR velocity;
-    CVECTOR rotation; // 256 to the turn
-    CVECTOR spin;
-    s16 scale;
-    s16 shape;
-} MagicRockEffect;
-
-extern MagicRockEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicRock;
 extern MATRIX g_MagicRockShadowMatrix;
 extern ModelRenderDesc g_MagicRockShadow;
 extern s32 g_MagicRockModel[];
 extern s32 g_MagicRockModel2[];
 
-// A tumbling chunk of rock that bounces twice and fades out.
+// A tumbling chunk of rock that bounces twice and fades out. `startFrame` counts the bounces, `frame` the frames since
+// the second one.
 void MagicDrawRock(void) {
-    MagicRockEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
     SVECTOR rotation;
@@ -32,7 +21,7 @@ void MagicDrawRock(void) {
     } else {
         g_MagicRock.model = g_MagicRockModel2;
     }
-    if (effect->bounces < 2) {
+    if (effect->startFrame < 2) {
         g_MagicRock.flags = MODEL_DEPTH_CUE;
         g_MagicRock.color = 0;
     } else {
@@ -61,9 +50,9 @@ void MagicDrawRock(void) {
     SetTransMatrix(&m);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRockShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->bounces >= 2) {
+        if (effect->startFrame >= 2) {
             if (++effect->frame >= 8) {
-                effect->bounces = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -76,7 +65,7 @@ void MagicDrawRock(void) {
             effect->velocity.vy = -effect->velocity.vy / 4;
             effect->velocity.vx >>= 1;
             effect->velocity.vz >>= 1;
-            effect->bounces++;
+            effect->startFrame++;
             effect->spin.r >>= 1;
             effect->spin.g >>= 1;
             effect->spin.b >>= 1;

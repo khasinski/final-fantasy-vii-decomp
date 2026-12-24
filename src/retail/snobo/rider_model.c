@@ -5,10 +5,6 @@
 #include <inline_o.h>
 #include <gtemac.h>
 
-typedef struct {
-    s16 x, y, z;
-} SnowAngles;
-
 // Work area in the scratchpad. The offsets are the ones of SNOBO up to the length.
 typedef struct {
     /* 0x000 */ SnowJoint bones[SNOW_BONE_COUNT];
@@ -36,8 +32,6 @@ typedef struct {
 #define SNOW_FOR_BONES(work, i) for (i = (work)->boneCount; --i != -1;)
 #define SNOW_FOR_PARTS(part, i) while ((part)->model >= 0)
 #else
-extern SnowBone g_SnowBones[SNOW_BONE_COUNT];
-
 // The models of the rider and the board, from the first one that is drawn.
 SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT] = {
     {14, SNOW_DRAW_FT3, 2, 1},
@@ -121,7 +115,7 @@ static inline void SnowPoseBones(SnowModelWork* work) {
     s32 i;
 
     joint = work->bones;
-    angles = (SnowAngles*)g_SnowPose;
+    angles = g_SnowPose.bones;
     bone = SNOW_SKELETON(work);
     SNOW_FOR_BONES (work, i) {
         SnowTurnZ(work, angles->z);
@@ -283,10 +277,11 @@ static inline void SnowQueueParts(SnowModelWork* work, MATRIX* rider, MATRIX* ca
 
 // Draws the rider: bends the skeleton into the current pose and queues the parts of the body.
 void SnowDrawRiderModel(MATRIX* rider, MATRIX* camera) {
-    // Not used, but the original keeps this room on the stack.
+    // Not used: only the size of the stack frame shows these 48 bytes. The types are a guess, and the
+    // room can also belong to one of the inline functions above.
     MATRIX unusedMatrix;
     VECTOR unusedVector;
-    SnowModelWork* work = (SnowModelWork*)0x1F800000;
+    SnowModelWork* work = (SnowModelWork*)SNOW_SCRATCH;
 
 #ifdef SNOW_VARIABLE_POSE
     work->boneCount = g_SnowBoneCounts[g_SnowRiderKind];

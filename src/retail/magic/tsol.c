@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#include <magic/magic_private.h>
 #define SPARK_COUNT 6
-
-enum { EFFECT_MODEL = 3 };
+#define MARCH_START 26
+#define MARCH_FRAMES 13
+#define SHOT_FRAME 58
 
 typedef struct {
     s16 startFrame;
@@ -18,7 +18,7 @@ typedef struct {
 
 extern MagicSoldierEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicSpark;
-extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the row of the texture and the frame
+extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the column of the texture and the frame
 extern s32 g_MagicSparkOffsets[SPARK_COUNT];
 extern MATRIX g_MagicSparkMatrix;
 extern s32 g_MagicTargets;
@@ -32,6 +32,7 @@ extern MagicSoldierEffect* g_MagicPageTask;
 void MagicSelectPage(void);
 void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
+// The sparks at the gun: each begins by chance and shows one picture for two frames.
 void MagicDrawSparks(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -76,7 +77,7 @@ void MagicDrawSparks(void) {
 // The toy soldier marches three steps from the caster and shoots.
 void MagicUpdateSoldier(void) {
     MagicSoldierEffect* effect;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 i;
 
     if (g_BattlePaused) {
@@ -84,29 +85,31 @@ void MagicUpdateSoldier(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 4) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->pos.pad;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->pos.pad;
     }
-    if (effect->frame >= 26 && effect->frame < 39) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vx += effect->speedX;
-        g_BattleModels[EFFECT_MODEL].rootTrans.vz += effect->speedZ;
-        g_MagicMatrix.t[0] = g_BattleModels[EFFECT_MODEL].rootTrans.vx;
+    if (effect->frame >= MARCH_START && effect->frame < MARCH_START + MARCH_FRAMES) {
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx += effect->speedX;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz += effect->speedZ;
+        g_MagicMatrix.t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
         g_MagicMatrix.t[1] = 0;
-        g_MagicMatrix.t[2] = g_BattleModels[EFFECT_MODEL].rootTrans.vz;
+        g_MagicMatrix.t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
     }
     if (effect->frame == 28 || effect->frame == 33 || effect->frame == 38) {
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL].rootTrans), 0xCC);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
+                          0xCC);
     }
-    if (effect->frame == 58) {
+    if (effect->frame == SHOT_FRAME) {
         BattleEffectRegister(MagicDrawSparks);
-        BattleAkaoCommand(0x20, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL].rootTrans), 0x1C6);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
+                          0x1C6);
     }
     if (effect->frame == 70) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame == 60) {
-        for (i = 0; i < 10; i++) {
+    if (effect->frame == SHOT_FRAME + 2) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
                 BattleSpawnFloatingIcon(i, ((rand() % 2) << 8) | 0x29);
@@ -119,6 +122,7 @@ void MagicUpdateSoldier(void) {
     effect->frame++;
 }
 
+// Puts the soldier in front of the caster, with the way to the targets.
 void MagicBeginMarch(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
