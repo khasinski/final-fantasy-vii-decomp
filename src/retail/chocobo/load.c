@@ -76,6 +76,9 @@ enum ChocoboLoadSize {
     MUSIC_LOST_SIZE = 0x800
 };
 
+// The textures use the place of the course, which is loaded last.
+#define TEXTURE_BUFFER ((u_long*)CHOCOBO_TRACK_ADDRESS)
+
 // Loads the textures and models of the course and the background of the bet screens, then the course itself.
 void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     // The builds without optimization give every local a place on the stack, and one word before the two rectangles
@@ -84,22 +87,22 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
     RECT textureRect = {384, 0, 256, 256};
     RECT backgroundRect = {320, 256, 384, 256};
 
-    if (course != 0) {
-        LoadRaceFile(LBA_COURSE_B_TEXTURE, COURSE_TEXTURE_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+    if (course) {
+        LoadRaceFile(LBA_COURSE_B_TEXTURE, COURSE_TEXTURE_SIZE, TEXTURE_BUFFER, NULL);
     } else {
-        LoadRaceFile(LBA_COURSE_A_TEXTURE, COURSE_TEXTURE_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_A_TEXTURE, COURSE_TEXTURE_SIZE, TEXTURE_BUFFER, NULL);
     }
 
     while (SystemCdromReadChain()) {
     }
 
-    LoadImage(&textureRect, (u_long*)CHOCOBO_TRACK_ADDRESS);
+    LoadImage(&textureRect, TEXTURE_BUFFER);
     DrawSync(0);
 
-    if (course != 0) {
-        LoadRaceFile(LBA_COURSE_B_MODELS, COURSE_B_MODELS_SIZE, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
+    if (course) {
+        LoadRaceFile(LBA_COURSE_B_MODELS, COURSE_B_MODELS_SIZE, (u_long*)CHOCOBO_MODEL_ADDRESS, NULL);
     } else {
-        LoadRaceFile(LBA_COURSE_A_MODELS, COURSE_A_MODELS_SIZE, (u_long*)CHOCOBO_MODEL_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_A_MODELS, COURSE_A_MODELS_SIZE, (u_long*)CHOCOBO_MODEL_ADDRESS, NULL);
     }
 
     while (SystemCdromReadChain()) {
@@ -107,29 +110,29 @@ void ChocoboLoadTrackData(s32 course, s32 raceClass) {
 
     switch (raceClass) {
     case CHOCOBO_CLASS_C:
-        LoadRaceFile(LBA_CLASS_C, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_C, BET_BACKGROUND_SIZE, TEXTURE_BUFFER, NULL);
         break;
     case CHOCOBO_CLASS_B:
-        LoadRaceFile(LBA_CLASS_B, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_B, BET_BACKGROUND_SIZE, TEXTURE_BUFFER, NULL);
         break;
     case CHOCOBO_CLASS_A:
-        LoadRaceFile(LBA_CLASS_A, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_A, BET_BACKGROUND_SIZE, TEXTURE_BUFFER, NULL);
         break;
     case CHOCOBO_CLASS_S:
-        LoadRaceFile(LBA_CLASS_S, BET_BACKGROUND_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_CLASS_S, BET_BACKGROUND_SIZE, TEXTURE_BUFFER, NULL);
         break;
     }
 
     while (SystemCdromReadChain()) {
     }
 
-    LoadImage(&backgroundRect, (u_long*)CHOCOBO_TRACK_ADDRESS);
+    LoadImage(&backgroundRect, TEXTURE_BUFFER);
     DrawSync(0);
 
     if (course) {
-        LoadRaceFile(LBA_COURSE_B, COURSE_B_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_B, COURSE_B_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, NULL);
     } else {
-        LoadRaceFile(LBA_COURSE_A, COURSE_A_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, 0);
+        LoadRaceFile(LBA_COURSE_A, COURSE_A_SIZE, (u_long*)CHOCOBO_TRACK_ADDRESS, NULL);
     }
 
     while (SystemCdromReadChain()) {

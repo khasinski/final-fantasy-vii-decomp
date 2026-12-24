@@ -57,7 +57,7 @@ void ChocoboDrawHud(void) {
             }
         }
         for (i = 0; i < NUM_CHOCOBO; i++) {
-            Chocobo* racer = &g_ChocoboRacers[order[i].id];
+            Chocobo* shown = &g_ChocoboRacers[order[i].id];
 
             if (g_ChocoboPlayerRacing) {
                 s32 top;
@@ -76,16 +76,16 @@ void ChocoboDrawHud(void) {
                 g_ChocoboMountSprites[i].y0 = top + 140;
                 g_ChocoboPlaceSprites[i].y0 = top + 162;
             }
-            g_ChocoboMountSprites[i].u0 = racer->mountModel * 24 + 48;
+            g_ChocoboMountSprites[i].u0 = shown->mountModel * 24 + 48;
             g_ChocoboMountSprites[i].v0 = 199;
-            if (racer->finished) {
-                g_ChocoboPlaceSprites[i].u0 = g_ChocoboFinishFrames[racer->finishPlace - 1] * 32;
+            if (shown->finished) {
+                g_ChocoboPlaceSprites[i].u0 = g_ChocoboFinishFrames[shown->finishPlace - 1] * 32;
             } else {
-                g_ChocoboPlaceSprites[i].u0 = g_ChocoboMoodFrames[racer->animation] * 32;
+                g_ChocoboPlaceSprites[i].u0 = g_ChocoboMoodFrames[shown->animation] * 32;
             }
             g_ChocoboPlaceSprites[i].v0 = 223;
             g_ChocoboMountSprites[i].clut = getClut(624, 245);
-            g_ChocoboPlaceSprites[i].clut = getClut(624, racer->mountModel + 250);
+            g_ChocoboPlaceSprites[i].clut = getClut(624, shown->mountModel + 250);
             g_ChocoboMountSprites[i].w = g_ChocoboMountSprites[i].h = 24;
             g_ChocoboPlaceSprites[i].w = g_ChocoboPlaceSprites[i].h = 32;
             *(u32*)&g_ChocoboMountSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
@@ -95,10 +95,10 @@ void ChocoboDrawHud(void) {
         }
     }
     if (g_ChocoboPlayerRacing) {
-        if (g_ChocoboRacers[0].manualControl) {
-            PRIM.ft4 = g_ChocoboManualSign;
+        if (g_ChocoboRacers[0].autoControl) {
+            PRIM.ft4 = g_ChocoboAutoModeSign;
         } else {
-            PRIM.ft4 = g_ChocoboAutoSign;
+            PRIM.ft4 = g_ChocoboManualModeSign;
         }
         ADD_PRIM(2);
     }
@@ -126,11 +126,11 @@ void ChocoboDrawHud(void) {
             g_ChocoboCurBuf->racerMarkers[k].y2 = g_ChocoboCurBuf->racerMarkers[k].y3 = pos + 43;
             // The marker of the focus racer blinks.
             if (k == g_ChocoboFocusRacer && g_ChocoboFrame & 8) {
-                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboIndicatorColors[k].r, g_ChocoboIndicatorColors[k].g,
-                        g_ChocoboIndicatorColors[k].b);
+                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboMarkerColors[k].r, g_ChocoboMarkerColors[k].g,
+                        g_ChocoboMarkerColors[k].b);
             } else {
-                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboIndicatorColors[k].r / 2,
-                        g_ChocoboIndicatorColors[k].g / 2, g_ChocoboIndicatorColors[k].b / 2);
+                setRGB0(&g_ChocoboCurBuf->racerMarkers[k], g_ChocoboMarkerColors[k].r / 2,
+                        g_ChocoboMarkerColors[k].g / 2, g_ChocoboMarkerColors[k].b / 2);
             }
             if (k == g_ChocoboFocusRacer) {
                 addPrim(&g_ChocoboCurBuf->ot[1], &g_ChocoboCurBuf->racerMarkers[k]);
