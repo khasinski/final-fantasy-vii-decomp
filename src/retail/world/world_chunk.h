@@ -20,7 +20,7 @@ typedef struct WorldChunk {
     /* 0x10 */ s16 x;
     /* 0x12 */ s16 z;
     /* 0x14 */ s16 numTriangles;
-    /* 0x16 */ s16 numVertices;
+    /* 0x16 */ s16 age; // frames spent waiting for its block to load
 } WorldChunk; // size: 0x18
 
 #define NUM_STORED_TRIANGLES 6

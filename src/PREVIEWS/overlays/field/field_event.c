@@ -500,7 +500,7 @@ static void FieldEventOpcodeCycle(void) {
                 if (g_FieldOpcodes[g_FieldCurrentOpcode]()) {
                     if (IS_STEPPING(g_DebugLevel)) {
                         g_CurrentEntity++;
-                        goto done;
+                        goto done; // exits both the opcode and entity loops in step mode
                     }
                     break;
                 }

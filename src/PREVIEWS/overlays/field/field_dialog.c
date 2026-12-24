@@ -530,7 +530,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
         case TEXT_END:
             g_WindowData[window].state = WSTATE_TXT_DONE;
             g_WindowTextBudget[window] = 0;
-            goto end;
+            break;
 
         // Next row.
         // If we haven't reached max rows, add new row character and continue.
@@ -541,7 +541,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowData[window].state = WSTATE_WAIT_ROW;
                 g_WindowFastForwardLevel[window] = 1;
                 g_WindowTextBudget[window] = 0;
-                goto end;
+                break;
             }
             g_WindowString[window][g_WindowData[window].stringByteLength] = *g_WindowStringPtr[window];
             g_WindowStringPtr[window]++;
@@ -556,7 +556,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
             g_WindowData[window].state = WSTATE_WAIT_NEXT_WINDOW;
             g_WindowFastForwardLevel[window] = 1;
             g_WindowTextBudget[window] = 0;
-            goto end;
+            break;
 
 #ifdef RETAIL
         case TEXT_INDENT:
@@ -675,7 +675,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowData[window].state = WSTATE_PAUSE_TXT_UNTIL_OK;
                 g_WindowFastForwardLevel[window] = 1;
                 g_WindowTextBudget[window] = 0;
-                goto end;
+                break;
 
             // Pause writing and wait for OK before scrolling the text.
             case TEXT_CMD_SCROLL_OK:
@@ -684,7 +684,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowData[window].state = WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK;
                 g_WindowFastForwardLevel[window] = 1;
                 g_WindowTextBudget[window] = 0;
-                goto end;
+                break;
 
             // Copy an integer from a memory bank.
             case TEXT_CMD_DECIMAL:
@@ -794,7 +794,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowWaitTime[window] |= *g_WindowStringPtr[window] << 8;
                 g_WindowStringPtr[window]++;
                 g_WindowData[window].stringByteLength++;
-                goto end;
+                break;
 
             default:
                 g_WindowString[window][g_WindowData[window].stringByteLength] = *g_WindowStringPtr[window];
@@ -804,6 +804,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowTextBudget[window] -= characterCost;
                 continue;
             }
+            break;
 
         // Two byte characters used in Japanese extended font.
         case TEXT_FONT_PAGE1:
@@ -824,9 +825,9 @@ static void FieldDialogCopyTextFromField(s16 window) {
             g_WindowTextBudget[window] -= characterCost;
             continue;
         }
+        break;
     }
 
-end:
     g_WindowString[window][g_WindowData[window].stringByteLength] = TEXT_END;
 }
 
@@ -1079,7 +1080,7 @@ s32 CopyDialogToMapName(s16 stringId) {
     do {
         switch (*str) {
         case TEXT_END:
-            goto end;
+            break;
 
 #ifdef RETAIL
         case TEXT_COMMA_SPACE:
@@ -1088,7 +1089,7 @@ s32 CopyDialogToMapName(s16 stringId) {
             i++;
             Savemap.memory_bank_4[MAP_NAME + i] = TEXT_SPACE;
             i++;
-            break;
+            continue;
 
         case TEXT_PERIOD_QUOTE:
             str++;
@@ -1096,7 +1097,7 @@ s32 CopyDialogToMapName(s16 stringId) {
             i++;
             Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
             i++;
-            break;
+            continue;
 
         case TEXT_ELLIPSIS_QUOTE:
             str++;
@@ -1104,7 +1105,7 @@ s32 CopyDialogToMapName(s16 stringId) {
             i++;
             Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
             i++;
-            break;
+            continue;
 
 #endif
         case TEXT_CLOUD:
@@ -1125,7 +1126,7 @@ s32 CopyDialogToMapName(s16 stringId) {
                 Savemap.memory_bank_4[MAP_NAME + i] = *charName;
                 i++;
             }
-            break;
+            continue;
 
         case TEXT_FONT_PAGE1:
         case TEXT_FONT_PAGE2:
@@ -1142,11 +1143,11 @@ s32 CopyDialogToMapName(s16 stringId) {
             str++;
             Savemap.memory_bank_4[MAP_NAME + i] = value;
             i++;
-            break;
+            continue;
         }
+        break;
     } while (i < 23);
 
-end:
     Savemap.memory_bank_4[MAP_NAME + i] = TEXT_END;
     return 1;
 }
