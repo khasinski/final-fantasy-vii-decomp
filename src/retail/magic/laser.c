@@ -114,7 +114,7 @@ void MagicUpdateLaser(void) {
     if (!g_BattlePaused) {
         if (effect->frame == 3) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
-            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[9], &child->pos);
+            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_ATTACK], &child->pos);
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->endPos);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
             child->pos.vx = muzzle.vx;

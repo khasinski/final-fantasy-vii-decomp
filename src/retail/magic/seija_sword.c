@@ -40,8 +40,8 @@ void MagicUpdateSword(void) {
         setVector(MODEL_ROTATION(effect->caster), 0, angle, 0);
         g_MagicHitDelay = g_MagicHitFrames[g_MagicHit] - g_MagicJumpFrames[g_MagicHit];
         BattleSpawnBlinkEffect(
-            &g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]], 200, 0x208020,
-            4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
+            &g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[PART_HAND]], 200,
+            0x208020, 4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);

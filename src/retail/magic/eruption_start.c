@@ -24,7 +24,7 @@ void MagicStart(s32 targetMask, s32 caster) {
         g_MagicParticles[i].active = 0;
     }
 #ifdef ERUPTION_ALL
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &g_MagicPathStart);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &g_MagicPathStart);
     BattleEffectRegister(MagicUpdatePath);
 #endif
 }

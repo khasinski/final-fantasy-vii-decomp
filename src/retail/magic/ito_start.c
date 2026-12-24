@@ -73,7 +73,7 @@ void MagicUpdateSpit(void) {
         child->pos.vy = effect->pos.vy += offset.vy;
         child->pos.vz = effect->pos.vz += offset.vz;
         // Original bug, also below: g_BattleHitActor instead of the target, wrong if several units are hit
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[HEAD_BONE], &head);
+        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[PART_HEAD], &head);
         height = head.vy - 200;
         for (i = 0; i < THREAD_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThread)];
@@ -114,7 +114,7 @@ void MagicUpdateSpit(void) {
 void MagicSpawnSpit(s32 target, s32 caster) {
     MagicThreadEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpit)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     if (effect->pos.vz > effect->velocity.vz) {

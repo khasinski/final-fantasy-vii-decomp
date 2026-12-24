@@ -121,7 +121,7 @@ void MagicDrawRing(void) {
     CompMatrix(&g_MagicView, &g_MagicRingMatrix, g_MagicRingView);
     SetRotMatrix(g_MagicRingView);
     SetTransMatrix(g_MagicRingView);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, OT_BACK, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -209,7 +209,7 @@ void MagicDropModel(void) {
 void MagicDrawBackdrop(void) {
     MagicDebuchoEffect* effect = CURRENT_EFFECT;
 
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicBackdrop[g_MagicBackdropIndex]);
+    AddPrim(OT_BACK, &g_MagicBackdrop[g_MagicBackdropIndex]);
     g_MagicBackdropIndex ^= 1;
     if (!g_BattlePaused) {
         if (++effect->frame >= BACKDROP_FRAMES) {

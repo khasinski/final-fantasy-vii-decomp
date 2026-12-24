@@ -322,7 +322,7 @@ void MagicUpdateAttack(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == SPHERES_FRAME) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HEAD_BONE], &g_MagicCasterPos);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HEAD], &g_MagicCasterPos);
         angle = rand() % 0x1000;
         rotation.vx = rotation.vz = 0;
         for (i = 0; i < SPHERES; i++) {

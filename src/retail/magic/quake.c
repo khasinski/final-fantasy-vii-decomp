@@ -5,7 +5,7 @@
 
 #ifdef QUAKE_SHOCKWAVE
 #define QUAKE_FRAMES 30
-#define QUAKE_SOUND 0xFA
+#define QUAKE_SOUND SFX_BLAST
 extern s16 g_MagicFlashLevel;
 #else
 #define QUAKE_FRAMES 35

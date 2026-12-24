@@ -142,7 +142,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
     // MagicUpdate reads neither of the two places.
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &effect->angles);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);

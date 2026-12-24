@@ -3,8 +3,6 @@
 #include "effect_prims.h"
 
 #define LOCK_FRAMES 65
-#define SCREEN_W 320
-#define SCREEN_H 166
 
 // The sight that locks on to a target. Its tasks use two fields of the slot in their own way: startFrame is the frame
 // of their start, for MagicLockOnTargets the next target; rot is the place of the target for the lines, and for the
@@ -103,8 +101,8 @@ void MagicDrawCrosshair(void) {
         }
         line->y0 = low;
         high = screen->vy + size;
-        if (high > SCREEN_H) {
-            high = SCREEN_H;
+        if (high > VIEW_HEIGHT) {
+            high = VIEW_HEIGHT;
         }
         line->y1 = high;
         AddPrim(&g_cDb->otFront[1], line);
@@ -118,8 +116,8 @@ void MagicDrawCrosshair(void) {
         }
         line->x0 = low;
         high = screen->vx + size;
-        if (high > SCREEN_W) {
-            high = SCREEN_W;
+        if (high > VIEW_WIDTH) {
+            high = VIEW_WIDTH;
         }
         line->x1 = high;
         AddPrim(&g_cDb->otFront[1], line);

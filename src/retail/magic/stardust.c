@@ -170,7 +170,7 @@ void MagicAddSkyTile(SVECTOR* pos, s32 second, s32 color) {
     }
     *(u_long*)&poly->r0 = color | (PRIM_POLY_FT4 << 24);
     setlen(poly, 9);
-    addPrim(&g_cDb->ot[0xFFF], poly);
+    addPrim(OT_BACK, poly);
     poly++;
     g_MagicPrimBuffer = poly;
 }
@@ -744,7 +744,7 @@ void MagicAddGradient(s32 step, s32 y, s32 height) {
         PRIM_WORD(poly->r3) = color;
         PRIM_WORD(poly->r2) = color;
         setPolyG4(poly);
-        addPrim(&g_cDb->ot[0xFFF], poly);
+        addPrim(OT_BACK, poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;
@@ -771,7 +771,7 @@ void MagicAddGreyBars(s32 level) {
         PRIM_WORD(poly->r1) = color;
         PRIM_WORD(poly->r0) = color;
         setPolyG4(poly);
-        addPrim(&g_cDb->ot[0xFFF], poly);
+        addPrim(OT_BACK, poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;

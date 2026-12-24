@@ -147,7 +147,7 @@ void MagicDrawPulse(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPulse, &g_cDb->ot[0xFFF], 0, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPulse, OT_BACK, 0, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->frame++;

@@ -64,7 +64,7 @@ void MagicUpdateFuse(void) {
         if (fuse->count == fuse->first) {
             effect->state = FUSE_BLAST;
             effect->timer = effect->frame + FUSE_BLAST_FRAMES;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_BLAST);
         }
         break;
     case FUSE_BLAST:

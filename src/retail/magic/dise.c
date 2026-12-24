@@ -270,7 +270,7 @@ void MagicUpdateAttack(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == THROW_FRAME) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[6], &hand);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HAND], &hand);
         yaw = g_BattleModels[g_MagicCaster].rootRot.vy - 350;
         rolls = *(s32*)g_BattleData.caitSithRolls; // all at once, four bits for each die
         for (index = i = 0; i < DICE_COUNT; i++) {

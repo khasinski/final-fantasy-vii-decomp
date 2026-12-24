@@ -101,7 +101,7 @@ void MagicUpdateQuake(void) {
             }
         }
         // A mistake of the original: nothing sets the target, so the slot still holds what another effect left there.
-        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

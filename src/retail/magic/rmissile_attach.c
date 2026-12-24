@@ -5,7 +5,7 @@
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicMissileEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     effect->caster = caster;

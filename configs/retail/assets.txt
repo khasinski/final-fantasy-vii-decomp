@@ -511,7 +511,7 @@ magic_gospel * @ s32 unit g_MagicEntryData
 magic_gravide * @ u_long tim g_MagicTexture
 magic_graviga1 * @ u_long tim g_MagicTexture
 magic_graviga2 * @ u_long tim g_MagicTexture
-magic_graviga2 * *g_MagicSphere+0x0 s32 model g_Graviga2SphereModel
+magic_graviga2 * *g_MagicSphere+0x0 s32 model g_Graviga2DiscModel
 magic_graviga2 * *g_MagicShockwave+0x0 s32 model g_Graviga2ShockwaveModel
 magic_graviga2 * *g_MagicTunnel+0x0 s32 model g_Graviga2TunnelModel
 magic_gravira * @ u_long tim g_MagicTexture

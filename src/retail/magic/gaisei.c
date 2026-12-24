@@ -495,7 +495,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = g_MagicCenter.vy;
         child->pos.vz = g_MagicCenter.vz;
         BattleEffectRegister(MagicDrawFlash);
-        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == COPY_FRAME) {
         MagicCopyGround(&g_MagicPageSource, &g_MagicPageArea);

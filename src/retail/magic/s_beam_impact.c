@@ -18,7 +18,7 @@ void MagicDrawBeamFlash(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicFlashMat, g_MagicFlashWork);
     SetRotMatrix(g_MagicFlashWork);
     SetTransMatrix(g_MagicFlashWork);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlashModel, &g_cDb->ot[0xFFF], 0, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlashModel, OT_BACK, 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;

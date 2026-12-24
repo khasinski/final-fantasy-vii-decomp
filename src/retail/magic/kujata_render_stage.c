@@ -55,7 +55,7 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
         to.vz = (rcos(i * (0x1000 / MASK_CORNERS) + (0x1000 / MASK_CORNERS)) * MASK_RADIUS) >> 12;
         RotTransPers3(&centre, &from, &to, (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, &p, &flag);
         poly->tag = PRIM_LENGTH(7);
-        PRIM_WORD(poly->r0) = (PRIM_POLY_FT3 | PRIM_TRANS) << 24;
+        PRIM_WORD(poly->r0) = FT3_CODE_TRANS;
         *(s16*)&poly->u0 = *(s16*)&poly->u1 = *(s16*)&poly->u2 = MASK_UV;
         poly->tpage = TPAGE(2, 1, 0, 256);
         AddPrim(&g_cDb->otFront[1], poly);

@@ -307,7 +307,7 @@ void MagicLaunch(s32 target, s32 caster) {
     SVECTOR pos;
     MagicWaterEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateJet)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &pos);
     distance.vx = pos.vx - effect->pos.vx;
     distance.vy = pos.vy - effect->pos.vy;

@@ -124,7 +124,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0xFA, effect->target, 0);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->target, 0);
         BattleFixedPointRampUpdateInit(0, 20);
     }
     if (++effect->frame == ATOMIC_FRAMES) {

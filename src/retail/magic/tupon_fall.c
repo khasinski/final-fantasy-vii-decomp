@@ -118,7 +118,7 @@ void MagicDrawHoles(void) {
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
             *(u32*)poly = PRIM_LENGTH(5);
             PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
-            AddPrim(&g_cDb->ot[0xFFF], poly);
+            AddPrim(OT_BACK, poly);
             poly++;
         }
         RotTransPers4(&g_MagicHoles[i][0], &g_MagicHoles[i][3], &g_MagicHoles[i][5], &g_MagicHoles[i][4],
@@ -127,7 +127,7 @@ void MagicDrawHoles(void) {
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
             *(u32*)poly = PRIM_LENGTH(5);
             PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
-            AddPrim(&g_cDb->ot[0xFFF], poly);
+            AddPrim(OT_BACK, poly);
             poly++;
         }
     }

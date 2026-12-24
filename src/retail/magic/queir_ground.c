@@ -130,7 +130,7 @@ static ModelFaceFT4* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 fra
         if (SHARD.rotation.pad < SHARD_FADE_START) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((PRIM_POLY_FT3 | PRIM_TRANS) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | FT3_CODE_TRANS;
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;

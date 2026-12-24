@@ -63,7 +63,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->scale = spawned->scaleVel = (effect->scale << 12) / 3390;
         spawned->duration = 18;
         spawned->fadeStart = 12;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetHome), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetHome), SFX_BLAST);
     }
     if (effect->frame >= 50 && effect->frame < 61 && (effect->frame & 1)) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwaveDamped)].blast;

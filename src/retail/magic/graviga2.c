@@ -281,6 +281,7 @@ void MagicUpdateSparks(void) {
     effect->frame++;
 }
 
+// The sphere is a flat dark disc that faces the camera, under two pictures of lightning.
 void MagicDrawSphere(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MATRIX* scaled = SCRATCH_MATRIX;

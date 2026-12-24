@@ -102,7 +102,7 @@ void MagicDrawFlares(void) {
     DRAW_FLARE(g_MagicFlareCoreDesc, 0);
 
     AddPrims(&g_cDb->ot[0xFFE], &g_MagicFlareOt[g_MagicFlarePage][FLARE_OT_LEN - 1], g_MagicFlareOt[g_MagicFlarePage]);
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicFlareTiles[g_MagicFlarePage]);
+    AddPrim(OT_BACK, &g_MagicFlareTiles[g_MagicFlarePage]);
     g_MagicFlarePage ^= 1;
     if (!g_BattlePaused) {
         effect->frame++;

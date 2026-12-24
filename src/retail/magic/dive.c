@@ -166,7 +166,7 @@ void MagicUpdateDive(void) {
         burst->pos.vz = g_BattleModels[effect->target].rootTrans.vz;
         burst->velocity.vz = burst->velocity.vy = burst->velocity.vx = 2000;
         BattleEffectRegister(MagicDrawFlash);
-        BattlePlaySoundAtActor(0xFA, effect->caster, 0);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->caster, 0);
     }
     if (++effect->frame == DIVE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
