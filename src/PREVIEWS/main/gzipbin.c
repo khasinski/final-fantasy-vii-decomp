@@ -1,7 +1,9 @@
 //! G=8 COMM=true
 
 #include "main/main_private.h"
+#ifndef VERSION_SAMPLER
 #include "unzip.h"
+#endif
 
 // Archives of gzip blocks, each after a header of three u16: packed size, unpacked size
 // and type. A packed size of 0 ends the archive
@@ -49,6 +51,7 @@ u32 SysGzipPackDecompressNextBlock(u8* dst) {
     return size;
 }
 
+#ifndef VERSION_SAMPLER
 // Load kernel section by type.
 // https://wiki.ffrtt.ru/index.php/FF7/Kernel/Low_level_libraries#BIN-GZIP_Type_Archives
 s32 SysGzipPackDecompressById(u8* src, void* dst, s32 type) {
@@ -82,3 +85,4 @@ void SysGzipBinDecompress(GzHeader* src, u8* dst) {
         bss[i] = 0;
     }
 }
+#endif
