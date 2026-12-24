@@ -9,6 +9,7 @@ extern s32 g_MagicBurstModel[];
 #define SMOKE_FRAMES 16 // of one particle
 #define BURST_FRAMES 14
 #define BURST_FADE 8 // the frame in which a burst begins to go dark
+#define BURST_SPIN 0 // a burst does not turn
 
 // The smoke that boils out of the cauldron until Hades leaves.
 void MagicUpdateSmoke(void) {
@@ -166,7 +167,7 @@ void MagicDrawBurst(void) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        slot->angle += 0; // the original has this addition: a burst does not turn
+        slot->angle += BURST_SPIN;
         slot->height += slot->heightStep;
         slot->heightStep -= slot->heightStep >> 3;
         slot->frame++;

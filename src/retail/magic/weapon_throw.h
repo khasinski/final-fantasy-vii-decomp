@@ -54,14 +54,14 @@ extern VECTOR g_MagicThrowDirection;
     matrix.t[2] += offset.vz;                                                                                          \
     SetTransMatrix(&matrix)
 
-// Starts the description of the weapon. "desc" is SCRATCH_MODEL or a variable with the same address (MagicDrawRain).
+// Starts the description of the weapon.
 #define INIT_THROW_MODEL(desc)                                                                                         \
     (desc)->model = g_MagicWeaponResource;                                                                             \
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;                                                                            \
-    SCRATCH_MODEL->uvOffset = 0;                                                                                       \
-    SCRATCH_MODEL->color = 0;                                                                                          \
-    SCRATCH_MODEL->tpage = 0;                                                                                          \
-    SCRATCH_MODEL->clut = 0
+    (desc)->flags = MODEL_DEPTH_CUE;                                                                                   \
+    (desc)->uvOffset = 0;                                                                                              \
+    (desc)->color = 0;                                                                                                 \
+    (desc)->tpage = 0;                                                                                                 \
+    (desc)->clut = 0
 
 #define SET_THROW_MODEL(matrix, offset, ahead)                                                                         \
     SET_THROW_VIEW(matrix, offset, ahead);                                                                             \
