@@ -128,8 +128,6 @@ static void JetTrackListAppend(u16 trackId);
 static void JetTrackListRemove(u16 trackId);
 static void JetLoadAssets(void);
 
-static const RECT g_JetUnusedViewport = {0, 0, 320, 200};
-
 static Yamada g_JetAssetFiles[4] = {
     MINI_DISC_FILE(TEXADR_BIN),
     MINI_DISC_FILE(TEX_BIN),
@@ -153,7 +151,7 @@ static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
 static s32 g_JetUnusedPair[2] = {0, 0}; // No code reads these eight bytes; the type is a guess.
 
 u16 MINI_Jet(void) {
-    s32 unused[2]; // Only the size of the stack frame shows these 8 bytes.
+    RECT unused; // Only the size of the stack frame shows these 8 bytes, so the type is a guess.
     JetBuffer* next;
     JetBuffer* current;
 
@@ -509,7 +507,9 @@ static void JetDrawEnergyGauge(void) {
 
 // Show the turning model and the points of the object that was hit last. Both blink for the last 50 frames.
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ) {
-    JetObject* object; // Never set: the model has no object, and JetDrawNodeUI does not use it.
+    // Never set: the model has no object, and JetDrawNodeUI does not use it. The original passes a register that holds
+    // nothing; NULL or a call without this argument gives other code.
+    JetObject* object;
 
     if (modelId == 0 || modelId == JET_MODEL_UFO) {
         return;
@@ -681,9 +681,7 @@ static void JetInitialize(void) {
 }
 
 static void JetLoadAssets(void) {
-    RECT viewport; // Never read, but the code fills it.
-
-    viewport = g_JetUnusedViewport;
+    RECT viewport = {0, 0, 320, 200}; // No code reads it, but the function fills it.
 
     SystemLoadFileBySector(g_JetAssetFiles[0].loc, g_JetAssetFiles[0].len, (u_long*)g_JetTexAdr, NULL);
     while (SystemCdromReadChain())

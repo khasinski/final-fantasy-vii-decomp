@@ -2,8 +2,6 @@
 
 #include "highway_private.h"
 
-const MATRIX g_HighwayIdentityMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
-
 void HighwayScratchpadInit(void) {
     g_HighwayCameraMatrices = &g_HighwayCameraStorage;
     g_HighwayScratchpad = HIGHWAY_SCRATCHPAD;
@@ -66,10 +64,9 @@ void HighwayBackdropsDraw(HighwayBuffer* db) {
 }
 
 void HighwayRaceInit(void) {
-    MATRIX light;
+    MATRIX light = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
     s32 i;
 
-    light = g_HighwayIdentityMatrix;
     SetLightMatrix(&light);
     // The original uses these variables before they get their values below.
     SetFogNearFar(g_HighwayFogNear, g_HighwayFogFar, RIDE_PROJECTION);

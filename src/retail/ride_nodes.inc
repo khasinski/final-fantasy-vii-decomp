@@ -55,7 +55,7 @@ RideNode* RideNodeAlloc(
     node = &g_RideNodePool[index];
     RideNodeLink(node, parent);
     node->model = g_RideModelTable[modelId];
-    // The two games store these in a different order.
+    // The two games store these in a different order: with the options of either game the other order does not match.
 #ifdef RIDE_HIGHWAY
     node->index = index;
     node->modelId = modelId;
@@ -81,7 +81,7 @@ void RideNodeSetTransform(RideNode* node, SVECTOR* rot, VECTOR* pos) {
 
 // Like RideNodeAlloc, but with a VECTOR position and YXZ rotation.
 RideNode* RideNodeAllocYXZ(s16 modelId, RideNode* parent, VECTOR* pos, SVECTOR* rot) {
-    SVECTOR nodeRot; // Not used: RideNodeAlloc builds its rotation here, this function gets one.
+    SVECTOR nodeRot; // Not used, but the frame has its room: RideNodeAlloc builds its rotation here.
     RideNode* node;
     s16 index;
 

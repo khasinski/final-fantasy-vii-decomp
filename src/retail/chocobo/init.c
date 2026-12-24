@@ -81,10 +81,9 @@ void ChocoboInitMusic(void) {
 
 void ChocoboInit(void) {
     s32 i;
-    RECT rect;
+    RECT rect = {0, 0, 320, 480};
     s32* ptr;
 
-    rect = g_ChocoboClearRect;
     ptr = &g_ChocoboBssStart;
     while (ptr != &g_ChocoboBssEnd) {
         *ptr++ = 0;
