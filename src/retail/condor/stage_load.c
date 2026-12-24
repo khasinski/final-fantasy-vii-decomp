@@ -207,7 +207,7 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 one) {
 }
 
 #ifdef CONDOR_WIDE_TEXT
-// The longer word for no unit goes below the names of the units.
+// Uploads the "Yes / No" confirmation prompt below the unit name slot.
 static inline void CondorUploadYesNo(void) {
     s32 row;
     s32 col;

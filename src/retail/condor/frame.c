@@ -9,7 +9,7 @@ void CondorFileLoaded(void) {
 }
 
 // Stops the sounds and the battle for its last banner.
-void CondorStopBattleSfx(void) {
+void CondorStopBattle(void) {
     CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL1);
     CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL2);
     CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL3);
@@ -26,7 +26,7 @@ void CondorStartDefeat(void) {
     u32 offset;
     u8* file;
 
-    CondorStopBattleSfx();
+    CondorStopBattle();
     g_CondorUploadTextId = CONDOR_TEXT_DEFEAT;
     if (g_CondorStageId == CONDOR_LAST_STAGE) {
         file = (u8*)CONDOR_SOUNDS;
@@ -71,7 +71,7 @@ static inline void CondorStartVictory(void) {
     u8* file;
     u32 offset;
 
-    CondorStopBattleSfx();
+    CondorStopBattle();
     file = (u8*)CONDOR_SOUNDS;
     g_CondorUploadTextId = CONDOR_TEXT_VICTORY;
     offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_VICTORY]);

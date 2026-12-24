@@ -1020,7 +1020,7 @@ void CondorAngleToVector(s32 angle);
 s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to);
 
 // nav.c
-s16 CondorPointInTri(CondorNavTri* tri, s16 x, s16 y);
+s16 CondorPointOutsideTri(CondorNavTri* tri, s16 x, s16 y);
 s16 CondorFindNav(CondorUnit* unit);
 s16 CondorFindNeighborNav(CondorUnit* unit);
 s16 CondorSlideAlongEdge(CondorUnit* unit);
@@ -1153,7 +1153,7 @@ void CondorInitBattle(void);
 
 // frame.c
 void CondorFileLoaded(void);
-void CondorStopBattleSfx(void);
+void CondorStopBattle(void);
 void CondorStartDefeat(void);
 void CondorSwapFrame(void);
 void CondorUpdateFrame(void);

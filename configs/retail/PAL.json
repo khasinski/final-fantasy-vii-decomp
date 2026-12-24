@@ -4235,7 +4235,7 @@
         "CondorDrawUnitHpText": "0x800a427c",
         "CondorFindNeighborNav": "0x800a8158",
         "CondorPlaySound": "0x800a5210",
-        "CondorPointInTri": "0x800a7e20",
+        "CondorPointOutsideTri": "0x800a7e20",
         "CondorSlideAlongEdge": "0x800a8454",
         "CondorStartDarkFade": "0x800a4b2c",
         "CondorUpdateEnemyUnit": "0x800b5678",
