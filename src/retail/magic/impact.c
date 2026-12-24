@@ -30,7 +30,8 @@ extern EffectPosSlot g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicImpact;
 extern s32 g_MagicImpactFrameCount; // of its animation
 
-// The animation of a hit, once from its first picture to the last.
+// An animation at one place, once from its first picture to the last: mostly a hit, in some overlays a spark, dust or a
+// flash.
 void MagicDrawImpact(void) {
 #ifdef IMPACT_DETACHED
     EffectPosSlot* effect = CURRENT_DETACHED;

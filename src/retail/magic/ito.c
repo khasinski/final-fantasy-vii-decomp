@@ -71,6 +71,7 @@ void MagicDrawLines(u32 level) {
     }
 }
 
+// Original bug: every target starts one of these, and each draws and ages the lines of all.
 void MagicUpdateLines(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;
     s16 frame = effect->frame;

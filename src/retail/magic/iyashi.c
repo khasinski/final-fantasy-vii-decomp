@@ -3,8 +3,8 @@
 #include "attack_target.h"
 #include "effect_prims.h"
 
-// Healing Wind (Iyashi): ribbons swirl around the glowing hands of the caster, then sparkles
-// circle every target.
+// Healing Wind (Iyashi): the hands of the caster glow while ribbons swirl in towards their feet, then sparkles circle
+// every target.
 
 #define GLOW_FADE_FRAMES 10
 #define GLOW_HOLD_FRAMES 30
@@ -32,7 +32,7 @@ typedef struct {
     s16 frame;
     s16 target;
     s16 pad0;
-    SVECTOR pos;
+    SVECTOR pos; // of the sparkle spawner: from the target, before turning
     u16 angle;
     u16 angleStep;
     SpriteAnim* frames;
@@ -74,7 +74,7 @@ void MagicDrawGlow(void) {
     s32 flag;
     MagicHealEffect* effect = CURRENT_EFFECT;
     s32 frame;
-    s32 scale;
+    s16 scale;
 
     BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[g_MagicCaster].boneTransforms[HAND_BONE1].m,
                                 &matrix);
@@ -106,7 +106,7 @@ void MagicDrawGlow(void) {
             }
         }
     }
-    BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);
+    BattleSetBillboardMatrix(&effect->pos, scale, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -127,8 +127,7 @@ void MagicDrawSparkle(void) {
     }
 }
 
-// Circles a target from above its head to the ground, leaving a sparkle every
-// frame.
+// Circles a target from 1000 above the ground down to it, leaving a sparkle every frame.
 void MagicSpawnSparkles(void) {
     MATRIX matrix;
     SVECTOR pos;

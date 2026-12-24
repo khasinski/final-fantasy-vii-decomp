@@ -5,16 +5,16 @@
 #include "summon_camera.h"
 #include "effect_data.h"
 
-#define COCOON_VERTICES 202
-#define COCOON_SHAPES 9
+#define GROUND_BURST_VERTICES 202
+#define GROUND_BURST_SHAPES 9
 #define FRAMES_PER_SHAPE 4
 
-extern SVECTOR g_MagicCocoonVertices[COCOON_VERTICES];  // of the model that is drawn
-extern SVECTOR* g_MagicCocoonShapes[COCOON_SHAPES];     // what it turns into, one after another
-extern SVECTOR* g_MagicCocoonSteps;                     // how far each vertex moves in a frame
-extern ModelRenderDesc g_MagicCocoon;
-extern ModelRenderDesc g_MagicCocoonGlow;
-extern MATRIX g_MagicCocoonMat;
+extern SVECTOR g_MagicGroundBurstVertices[GROUND_BURST_VERTICES]; // of the model that is drawn
+extern SVECTOR* g_MagicGroundBurstShapes[GROUND_BURST_SHAPES];    // what it turns into, one after another
+extern SVECTOR* g_MagicGroundBurstSteps;                          // how far each vertex moves in a frame
+extern ModelRenderDesc g_MagicGroundBurst;
+extern ModelRenderDesc g_MagicGroundBurstShadow;
+extern MATRIX g_MagicGroundBurstMat;
 
 // Scratchpad work areas
 
@@ -64,7 +64,7 @@ extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
 extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
-extern POLY_FT4 g_MagicHeatVeil[2]; // adds black to the picture, so it changes nothing
+extern POLY_FT4 g_MagicHeatVeil[2]; // adds black: only sets the transparency bit in the picture, for the copy
 
 typedef struct {
     VECTOR pos;
@@ -96,7 +96,7 @@ extern MATRIX* g_MagicFireballView;
 
 // Phases of the summon, in frames. MagicUpdateAttack walks through them.
 #define DARKEN_LENGTH 4
-#define COCOON_LENGTH 10
+#define GROUND_BURST_LENGTH 10
 #define APPEAR_LENGTH 10
 #define RISE_LENGTH 20
 #define ROAR_LENGTH 50
@@ -168,8 +168,9 @@ void MagicDrawSpark(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-// The ball of fire that Ifrit comes out of. It grows and changes its shape.
-void MagicDrawCocoon(void) {
+// The ground breaks open where Ifrit comes out: a flat plate that grows, then shoots up in the middle. The shadow under
+// it is subtracted.
+void MagicDrawGroundBurst(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
     MATRIX* scratch = SCRATCH_MATRIX;
     s32 frame = effect->frame;
@@ -177,43 +178,44 @@ void MagicDrawCocoon(void) {
     SVECTOR* vertex;
     s32 i;
 
-    if (frame < COCOON_LENGTH) {
-        g_MagicCocoonMat.m[0][0] = g_MagicCocoonMat.m[1][1] = g_MagicCocoonMat.m[2][2] = (frame << 12) / COCOON_LENGTH;
+    if (frame < GROUND_BURST_LENGTH) {
+        g_MagicGroundBurstMat.m[0][0] = g_MagicGroundBurstMat.m[1][1] = g_MagicGroundBurstMat.m[2][2] =
+            (frame << 12) / GROUND_BURST_LENGTH;
     } else {
-        frame -= COCOON_LENGTH;
+        frame -= GROUND_BURST_LENGTH;
         if (frame < APPEAR_LENGTH + RISE_LENGTH) {
-            g_MagicCocoonMat.m[0][0] = g_MagicCocoonMat.m[1][1] = g_MagicCocoonMat.m[2][2] = 0x1000;
+            g_MagicGroundBurstMat.m[0][0] = g_MagicGroundBurstMat.m[1][1] = g_MagicGroundBurstMat.m[2][2] = 0x1000;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
     }
-    CompMatrix(&g_MagicPlace, &g_MagicCocoonMat, scratch);
+    CompMatrix(&g_MagicPlace, &g_MagicGroundBurstMat, scratch);
     CompMatrix(&g_BattleWorldView.m, scratch, scratch);
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCocoon, g_cDb->ot, 12, g_BattlePrim);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCocoonGlow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurstShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
     BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < COCOON_SHAPES * FRAMES_PER_SHAPE) {
+        if (frame < GROUND_BURST_SHAPES * FRAMES_PER_SHAPE) {
             if (frame % FRAMES_PER_SHAPE == 0) {
-                shape = g_MagicCocoonShapes[frame / FRAMES_PER_SHAPE];
-                vertex = g_MagicCocoonVertices;
-                for (i = 0; i < COCOON_VERTICES; i++) {
-                    g_MagicCocoonSteps[i].vx = (shape->vx - vertex->vx) / FRAMES_PER_SHAPE;
-                    g_MagicCocoonSteps[i].vy = (shape->vy - vertex->vy) / FRAMES_PER_SHAPE;
-                    g_MagicCocoonSteps[i].vz = (shape->vz - vertex->vz) / FRAMES_PER_SHAPE;
+                shape = g_MagicGroundBurstShapes[frame / FRAMES_PER_SHAPE];
+                vertex = g_MagicGroundBurstVertices;
+                for (i = 0; i < GROUND_BURST_VERTICES; i++) {
+                    g_MagicGroundBurstSteps[i].vx = (shape->vx - vertex->vx) / FRAMES_PER_SHAPE;
+                    g_MagicGroundBurstSteps[i].vy = (shape->vy - vertex->vy) / FRAMES_PER_SHAPE;
+                    g_MagicGroundBurstSteps[i].vz = (shape->vz - vertex->vz) / FRAMES_PER_SHAPE;
                     shape++;
                     vertex++;
                 }
             }
-            vertex = g_MagicCocoonVertices;
-            for (i = 0; i < COCOON_VERTICES; i++) {
-                vertex->vx += g_MagicCocoonSteps[i].vx;
-                vertex->vy += g_MagicCocoonSteps[i].vy;
-                vertex->vz += g_MagicCocoonSteps[i].vz;
+            vertex = g_MagicGroundBurstVertices;
+            for (i = 0; i < GROUND_BURST_VERTICES; i++) {
+                vertex->vx += g_MagicGroundBurstSteps[i].vx;
+                vertex->vy += g_MagicGroundBurstSteps[i].vy;
+                vertex->vz += g_MagicGroundBurstSteps[i].vz;
                 vertex++;
             }
         }
@@ -346,7 +348,8 @@ void MagicDrawShockwave(void) {
     }
 }
 
-// The wall of fire that Ifrit pushes over the targets. Sparks and shock waves come off it.
+// The fire around Ifrit when he rushes over the targets: round in front of him, open behind, and longer and longer.
+// Sparks and shock waves come off it.
 void MagicDrawCharge(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
     MATRIX* placeMatrix = &CHARGE_WORK->place;
@@ -445,8 +448,8 @@ void MagicSpawnFlames(void) {
 
 #define HEAT_TEX_X 768
 
-// The heat of the fire: for a moment a red copy of the picture lies over the scene, cut into strips that
-// swing sideways.
+// The heat of the fire: for a moment a translucent red copy of an earlier picture lies over the scene, cut into strips
+// that swing sideways.
 void MagicDrawHeat(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -639,7 +642,8 @@ void MagicMoveIfrit(void) {
     effect->frame++;
 }
 
-// The fire around him while he draws back and dives. It flickers, and spins faster and faster.
+// The fire around him while he draws back and dives, the model of the charge. It fades in, flickers, and spins faster
+// and faster.
 void MagicDrawFireball(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
     s32 fade = ((effect->frame & 1) == 0) << 11;
@@ -715,7 +719,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// A puff of its fiery breath. Its own motion dies down while it is drawn back faster and faster.
+// A puff of his fiery breath. Its own motion dies down while it is drawn back faster and faster.
 void MagicDrawBreath(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
 
@@ -758,12 +762,12 @@ void MagicUpdateAttack(void) {
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
         }
-    } else if ((frame -= DARKEN_LENGTH) < COCOON_LENGTH) {
+    } else if ((frame -= DARKEN_LENGTH) < GROUND_BURST_LENGTH) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawCocoon);
+            BattleEffectRegister(MagicDrawGroundBurst);
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1AC, 0x1AD, 0x1AE);
         }
-    } else if ((frame -= COCOON_LENGTH) < APPEAR_LENGTH) {
+    } else if ((frame -= GROUND_BURST_LENGTH) < APPEAR_LENGTH) {
         if (frame == 0) {
             event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->pos.vx = g_MagicPlace.t[0];

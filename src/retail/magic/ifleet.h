@@ -5,15 +5,10 @@
 
 #define FLAME_FRAMES 9
 
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} IfleetRingWork;
-
-// A thing that moves on its own: a spark, a puff of fire, a ring.
+// Every task except the shock waves and flames below: the parts of the scene, a spark, a puff of fire, a ring.
 typedef struct {
     s16 startFrame;
-    s16 frame;
+    s16 frame; // of a spark: how many are left
     SVECTOR pos;
     SVECTOR velocity; // of a ring: its rotation
     s16 scale;
@@ -41,7 +36,7 @@ extern MATRIX g_MagicFlameMat;
 extern SpriteRenderDesc g_MagicFlameDesc;
 extern SpriteAnim* g_MagicFlameAnims[FLAME_FRAMES];
 extern ModelRenderDesc g_MagicRingModel;
-extern IfleetRingWork* g_MagicRingWork;
+extern MatrixScaleWork* g_MagicRingWork;
 extern u_long g_MagicHeatTexture[1];
 
 #endif

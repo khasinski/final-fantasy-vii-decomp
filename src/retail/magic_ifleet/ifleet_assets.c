@@ -7,48 +7,48 @@ u_long g_MagicTexture[] = {
 #include "magic_ifleet/g_MagicTexture.inc"
 };
 
-s32 g_IfleetCocoonGlowModel[] = {
-#include "magic_ifleet/g_IfleetCocoonGlowModel.inc"
+s32 g_IfleetGroundBurstShadowModel[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShadowModel.inc"
 };
 
-s32 g_IfleetCocoonModel[] = {
-#include "magic_ifleet/g_IfleetCocoonModel.inc"
+s32 g_IfleetGroundBurstModel[] = {
+#include "magic_ifleet/g_IfleetGroundBurstModel.inc"
 };
 
-SVECTOR g_IfleetCocoonShape1[] = {
-#include "magic_ifleet/g_IfleetCocoonShape1.inc"
+SVECTOR g_IfleetGroundBurstShape1[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape1.inc"
 };
 
-SVECTOR g_IfleetCocoonShape2[] = {
-#include "magic_ifleet/g_IfleetCocoonShape2.inc"
+SVECTOR g_IfleetGroundBurstShape2[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape2.inc"
 };
 
-SVECTOR g_IfleetCocoonShape3[] = {
-#include "magic_ifleet/g_IfleetCocoonShape3.inc"
+SVECTOR g_IfleetGroundBurstShape3[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape3.inc"
 };
 
-SVECTOR g_IfleetCocoonShape4[] = {
-#include "magic_ifleet/g_IfleetCocoonShape4.inc"
+SVECTOR g_IfleetGroundBurstShape4[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape4.inc"
 };
 
-SVECTOR g_IfleetCocoonShape5[] = {
-#include "magic_ifleet/g_IfleetCocoonShape5.inc"
+SVECTOR g_IfleetGroundBurstShape5[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape5.inc"
 };
 
-SVECTOR g_IfleetCocoonShape6[] = {
-#include "magic_ifleet/g_IfleetCocoonShape6.inc"
+SVECTOR g_IfleetGroundBurstShape6[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape6.inc"
 };
 
-SVECTOR g_IfleetCocoonShape7[] = {
-#include "magic_ifleet/g_IfleetCocoonShape7.inc"
+SVECTOR g_IfleetGroundBurstShape7[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape7.inc"
 };
 
-SVECTOR g_IfleetCocoonShape8[] = {
-#include "magic_ifleet/g_IfleetCocoonShape8.inc"
+SVECTOR g_IfleetGroundBurstShape8[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape8.inc"
 };
 
-SVECTOR g_IfleetCocoonShape9[] = {
-#include "magic_ifleet/g_IfleetCocoonShape9.inc"
+SVECTOR g_IfleetGroundBurstShape9[] = {
+#include "magic_ifleet/g_IfleetGroundBurstShape9.inc"
 };
 
 s32 g_IfleetPillarModel[] = {
