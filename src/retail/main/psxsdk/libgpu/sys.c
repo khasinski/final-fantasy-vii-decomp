@@ -50,9 +50,15 @@ typedef struct {
     u_long params[21];
 } GpuQueEntry;
 
+typedef struct {
+    int (*cb)(u_long, u_long);
+    u_long arg;
+    u_long tag;
+} GpuLastCb;
+
 extern DR_ENV g_GpuClearEnv;
 extern u_char ctlbuf[0x100];
-extern GpuQueEntry _que[64];
+extern volatile GpuQueEntry _que[64];
 extern GpuVtable _gpucb;
 extern GpuVtable* gpu;
 static struct Debug info = {0};
@@ -70,11 +76,8 @@ extern volatile u_long** DMA6_MADR;
 extern volatile u_long* DMA6_BCR;
 extern volatile u_long* DMA6_CHCR;
 extern volatile u_long* DPCR;
-extern volatile int g_GpuDrawSyncCbPending;
-extern int g_GpuLastCb;
-extern u_long g_GpuLastArg;
-extern u_long g_GpuLastTag;
-extern int _qin;
+extern volatile GpuLastCb g_GpuLastCb;
+extern volatile int _qin;
 extern volatile int _qout;
 extern int g_GpuAddQueIntr;
 extern int g_GpuExeQueIntr;
@@ -637,6 +640,101 @@ int _param(int x) {
 
 int _addque(int (*exec)(u_long p1, u_long p2), u_long p1, u_long p2) {
     return _addque2(exec, p1, 0, p2);
+}
+
+int _addque2(int (*cb)(u_long, u_long), u_long arg, int size, u_long tag) {
+    int i;
+    u_long* src;
+    int ret;
+
+    set_alarm();
+    while (((_qin + 1) & 0x3F) == _qout) {
+        if (get_alarm() != 0) {
+            return -1;
+        }
+        _exeque();
+    }
+
+    ret = SetIntrMask(0);
+    *(volatile int*)&info.pending = 1;
+    g_GpuAddQueIntr = ret;
+
+    if (*(volatile u_char*)&info.que_enable == 0 ||
+        (_qin == _qout && (*DMA2_CHCR & 0x01000000) == 0 && *(volatile u_long*)&info.drawSyncCb == 0)) {
+        do {
+        } while ((*GPU_STATUS & 0x04000000) == 0);
+
+        cb(arg, tag);
+        g_GpuLastCb.cb = cb;
+        g_GpuLastCb.arg = arg;
+        g_GpuLastCb.tag = tag;
+        SetIntrMask(g_GpuAddQueIntr);
+        return 0;
+    }
+
+    DMACallback(2, (void*)_exeque);
+
+    if (size != 0) {
+        volatile u_long* pbase = (volatile u_long*)((u_char*)_que + 12);
+        i = 0;
+        src = (u_long*)arg;
+        while (i < size / 4) {
+            *(volatile u_long*)((u_char*)pbase + _qin * 96 + i * 4) = *src;
+            src++;
+            i++;
+        }
+        _que[_qin].arg = (u_long)_que[_qin].params;
+    } else {
+        _que[_qin].arg = arg;
+    }
+
+    _que[_qin].tag = tag;
+    _que[_qin].cb = cb;
+
+    _qin = (_qin + 1) & 0x3F;
+    SetIntrMask(g_GpuAddQueIntr);
+    _exeque();
+    return (_qin - _qout) & 0x3F;
+}
+
+int _exeque(void) {
+    if (*DMA2_CHCR & 0x01000000) {
+        return 1;
+    }
+
+    g_GpuExeQueIntr = SetIntrMask(0);
+
+    if (_qin != _qout) {
+        while ((*DMA2_CHCR & 0x01000000) == 0) {
+            if ((((_qout + 1) & 0x3F) == _qin) && (*(volatile u_long*)&info.drawSyncCb == 0)) {
+                DMACallback(2, 0);
+            }
+
+            while ((*GPU_STATUS & 0x04000000) == 0) {
+                ;
+            }
+
+            _que[_qout].cb(_que[_qout].arg, _que[_qout].tag);
+            g_GpuLastCb.cb = _que[_qout].cb;
+            g_GpuLastCb.arg = _que[_qout].arg;
+            g_GpuLastCb.tag = _que[_qout].tag;
+
+            _qout = (_qout + 1) & 0x3F;
+            if (_qin == _qout) {
+                break;
+            }
+        }
+    }
+
+    SetIntrMask(g_GpuExeQueIntr);
+
+    if ((_qin == _qout) && ((*DMA2_CHCR & 0x01000000) == 0) && (*(volatile int*)&info.pending != 0) &&
+        (*(volatile u_long*)&info.drawSyncCb != 0)) {
+        *(volatile int*)&info.pending = 0;
+        (*(void (* volatile*)())&info.drawSyncCb)();
+    }
+
+    return (_qin - _qout) & 0x3F;
 }
 
 int _reset(int mode) {

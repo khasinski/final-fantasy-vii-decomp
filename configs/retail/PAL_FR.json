@@ -13849,7 +13849,22 @@
             "GPU_DATA": "0x80062c84",
             "GPU_STATUS": "0x80062c88",
             "ctlbuf": "0x800706bc",
-            "_addque2": "0x80045920"
+            "_addque2": "0x80045920",
+            "DMACallback": "0x8003d01c",
+            "SetIntrMask": "0x8003d138",
+            "_exeque": "0x80045c14",
+            "_qin": "0x80062cb8",
+            "_qout": "0x80062cbc",
+            "_que": "0x8009ae54",
+            "g_GpuAddQueIntr": "0x80062cc0",
+            "g_GpuLastCb": "0x80062ca8",
+            "g_GpuExeQueIntr": "0x80062cc4",
+            "_version": "0x8004634c",
+            "g_GpuSavedIntr": "0x80062cc8",
+            "gpu_memset": "0x8004642c",
+            "VSync": "0x8003cdd8",
+            "g_GpuAlarmCount": "0x80062cd0",
+            "g_GpuAlarmEnd": "0x80062ccc"
           },
           "functions": {
             "GetDispEnv": [
@@ -13944,6 +13959,26 @@
               7332,
               36
             ],
+            "_addque2": [
+              7368,
+              756
+            ],
+            "_exeque": [
+              8124,
+              788
+            ],
+            "_reset": [
+              8912,
+              316
+            ],
+            "_sync": [
+              9228,
+              328
+            ],
+            "set_alarm": [
+              9556,
+              52
+            ],
             "_status": [
               4996,
               24
@@ -13956,53 +13991,17 @@
         },
         {
           "addresses": {
-            ".text": "0x80044260",
-            "DMA2_CHCR": "0x80062c94",
-            "DPCR": "0x80062ca4",
-            "GPU_STATUS": "0x80062c88",
-            "SetIntrMask": "0x8003d138",
-            "_qin": "0x80062cb8",
-            "_qout": "0x80062cbc",
-            "_que": "0x8009ae54",
-            "_version": "0x8004634c",
-            "ctlbuf": "0x800706bc",
-            "g_GpuSavedIntr": "0x80062cc8",
-            "gpu_memset": "0x8004642c",
-            "_exeque": "0x80045c14",
-            "get_alarm": "0x800461e0",
-            "set_alarm": "0x800461ac",
-            "VSync": "0x8003cdd8",
-            "g_GpuAlarmCount": "0x80062cd0",
-            "g_GpuAlarmEnd": "0x80062ccc"
-          },
-          "functions": {
-            "_reset": [
-              7368,
-              316
-            ],
-            "_sync": [
-              7684,
-              328
-            ],
-            "set_alarm": [
-              8012,
-              52
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x800443cc",
+            ".text": "0x80043dc4",
             "GPU_DATA": "0x80062c84",
             "GPU_STATUS": "0x80062c88"
           },
           "functions": {
             "_version": [
-              8064,
+              9608,
               224
             ],
             "gpu_memset": [
-              8288,
+              9832,
               44
             ]
           }
