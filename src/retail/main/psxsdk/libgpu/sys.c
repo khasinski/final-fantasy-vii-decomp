@@ -69,7 +69,7 @@ extern u_long g_GpuOtTerm[];
 
 extern volatile u_long* GPU_DATA;
 extern volatile u_long* GPU_STATUS;
-extern volatile u_long** DMA2_MADR;
+extern volatile u_long* DMA2_MADR;
 extern volatile u_long* DMA2_BCR;
 extern volatile u_long* DMA2_CHCR;
 extern volatile u_long** DMA6_MADR;
@@ -639,7 +639,7 @@ int _dws(RECT* rect, u_long* data) {
     }
     if (size) {
         *GPU_STATUS = 0x04000002;
-        *DMA2_MADR = data;
+        *DMA2_MADR = (u_long)data;
         *DMA2_BCR = size << 16 | 0x10;
         *DMA2_CHCR = 0x01000201;
     }
@@ -684,7 +684,7 @@ int _drs(RECT* rect, u_long* data) {
 
     if (size != 0) {
         *GPU_STATUS = 0x04000003;
-        *DMA2_MADR = data;
+        *DMA2_MADR = (u_long)data;
         *DMA2_BCR = (size << 0x10) | 0x10;
         *DMA2_CHCR = 0x01000200;
     }
@@ -713,7 +713,7 @@ int _cwb(u32* data, s32 n) {
 
 void _cwc(u_long* packets) {
     *GPU_STATUS = 0x04000002;
-    *DMA2_MADR = packets;
+    *DMA2_MADR = (u_long)packets;
     *DMA2_BCR = 0;
     *DMA2_CHCR = 0x01000401;
 }
@@ -883,6 +883,24 @@ void set_alarm(void) {
     g_GpuAlarmCount = 0;
 }
 
+int get_alarm(void) {
+    if (g_GpuAlarmEnd < VSync(-1) || g_GpuAlarmCount++ > 0xF0000) {
+        *GPU_STATUS;
+        printf("GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x,", (_qin - _qout) & 0x3F, *GPU_STATUS, *DMA2_CHCR,
+               *DMA2_MADR);
+        printf("func=(%08x)(%08x,%08x)\n", g_GpuLastCb.cb, g_GpuLastCb.arg, g_GpuLastCb.tag);
+
+        g_GpuSavedIntr = SetIntrMask(0);
+        _qin = _qout = 0;
+        *DMA2_CHCR = 0x401;
+        *DPCR |= 0x800;
+        *GPU_STATUS = 0x02000000;
+        *GPU_STATUS = 0x01000000;
+        SetIntrMask(g_GpuSavedIntr);
+        return -1;
+    }
+    return 0;
+}
 
 int _version(int mode) {
     *GPU_STATUS = 0x10000007;
