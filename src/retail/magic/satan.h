@@ -17,7 +17,7 @@ typedef struct {
 
 // The way of one spirit, in the space of the scene.
 typedef struct {
-    s32 frame; // when it starts, -1 when it has
+    s32 frame; // when it starts, -1: never, or it has started
     SVECTOR start;
     SVECTOR target;
     SVECTOR secondTarget;

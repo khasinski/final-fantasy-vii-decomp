@@ -8,7 +8,7 @@ static SPRITE_ANIM(1) s_PuffAnim = {
     },
 };
 
-// not used
+// not used: the picture of the wisps in strips of eight lines; MagicAddWisp draws it without an animation
 static SPRITE_ANIM(16) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -64, 0, 0, 0, PAGE(1, 960, 0), PALETTE(4), 128, 128, 8, 8),

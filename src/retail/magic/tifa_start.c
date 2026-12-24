@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern RECT g_MagicClutRect;
-extern u_long g_MagicClutData[];
+extern RECT g_MagicMaskRect;
+extern u_long g_MagicMaskTexel[];
 
 void MagicUpdateBeatRush(void);
 void MagicUpdateSomersault(void);
@@ -50,7 +50,7 @@ void MagicStart(void) {
     g_MagicPrimBase = (u8*)tex;
     g_MagicTexEnd = tex + TEXTURE_SIZE / 4;
     BattleSetLoadTimToVram(tex, 0, 0, 0);
-    BattleEnqueueLoadImage(&g_MagicClutRect, g_MagicClutData);
+    BattleEnqueueLoadImage(&g_MagicMaskRect, g_MagicMaskTexel);
     MagicBuildCircle(SPARK_POINTS, 0x100);
     MagicBuildCircleTo(CIRCLE_POINTS, 0x200, g_MagicOuterRing);
     MagicBuildCircleTo(CIRCLE_POINTS, 0x180, g_MagicInnerRing);

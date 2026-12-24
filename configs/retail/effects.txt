@@ -209,7 +209,7 @@ saikyo dispatch flip impact_exact_3000 saikyo_chip flare_short_orange shard_fast
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_start satan_dispatch satan_find_ground satan_grid satan_scene satan_spirits satan_view satan_seek duration satan_terrain satan_queues
 scope flip targets view scaled_view scope scope_sight
-sdust dispatch_data select_sdust sandstorm
+sdust dispatch_data select_sdust stardust
 seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff seed seed_start

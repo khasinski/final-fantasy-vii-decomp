@@ -19,8 +19,8 @@ s32 g_MagicTerrainModel[] = {
 #include "magic_satan/g_MagicTerrainModel.inc"
 };
 
-s32 g_MagicTerrainBentModel[] = {
-#include "magic_satan/g_MagicTerrainBentModel.inc"
+s32 g_MagicTerrainOpenModel[] = {
+#include "magic_satan/g_MagicTerrainOpenModel.inc"
 };
 
 s32 g_MagicTerrainRestModel[] = {

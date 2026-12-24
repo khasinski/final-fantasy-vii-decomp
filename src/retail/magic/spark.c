@@ -5,8 +5,8 @@ extern VECTOR g_MagicBeamFront;
 extern VECTOR g_MagicBeamFace;
 extern SpriteRenderDesc g_MagicBeamStart;
 extern SpriteRenderDesc g_MagicBeamEnd;
-extern SpriteRenderDesc g_MagicSmokeSprite;
-extern SpriteRenderDesc g_MagicMistSprite;
+extern SpriteRenderDesc g_MagicArcSprite;
+extern SpriteRenderDesc g_MagicBurstSprite;
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern MagicShake g_MagicShakes[NUM_BATTLE_ACTOR];
 
@@ -86,14 +86,14 @@ void MagicDrawBeam(void) {
     }
 }
 
-void MagicDrawSmoke(void) {
+void MagicDrawArc(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
 
-    g_MagicSmokeSprite.frameIndex = effect->frame;
-    g_MagicSmokeSprite.color.r = g_MagicSmokeSprite.color.g = g_MagicSmokeSprite.color.b = effect->growth;
+    g_MagicArcSprite.frameIndex = effect->frame;
+    g_MagicArcSprite.color.r = g_MagicArcSprite.color.g = g_MagicArcSprite.color.b = effect->growth;
     rotation.vx = 0;
     rotation.vy = effect->velocity.vx;
     rotation.vz = 0;
@@ -103,7 +103,7 @@ void MagicDrawSmoke(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 1), &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmokeSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicArcSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 3) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -112,13 +112,13 @@ void MagicDrawSmoke(void) {
     }
 }
 
-void MagicDrawMist(void) {
+void MagicDrawBurst(void) {
     MagicSparkEffect* effect = CURRENT_EFFECT;
 
-    g_MagicMistSprite.frameIndex = effect->frame;
-    g_MagicMistSprite.color.r = g_MagicMistSprite.color.g = g_MagicMistSprite.color.b = effect->growth;
+    g_MagicBurstSprite.frameIndex = effect->frame;
+    g_MagicBurstSprite.color.r = g_MagicBurstSprite.color.g = g_MagicBurstSprite.color.b = effect->growth;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMistSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurstSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -127,40 +127,41 @@ void MagicDrawMist(void) {
     }
 }
 
+// Small arcs around the caster, and half as many bursts.
 // The original passes `effect`, but the function does not use it.
-void MagicAddSmoke(MagicSparkEffect* effect, s32 count) {
-    MagicSparkEffect* smoke;
+void MagicAddDischarge(MagicSparkEffect* effect, s32 count) {
+    MagicSparkEffect* child;
     s32 radius;
     s32 size;
-    s32 smokeSize;
-    s32 mistSize;
+    s32 arcSize;
+    s32 burstSize;
     s32 i;
 
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
     radius = g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius;
-    smokeSize = (radius << 12) / 430;
-    mistSize = (radius << 12) / 350;
+    arcSize = (radius << 12) / 430;
+    burstSize = (radius << 12) / 350;
     size = radius * 2;
     for (i = 0; i < count; i++) {
-        smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
-        smoke->pos = g_MagicCasterPos;
-        smoke->pos.vx += rand() % size - radius;
-        smoke->pos.vy += rand() % size - radius;
-        smoke->pos.vz += rand() % size - radius;
-        smoke->velocity.vx = rand() % 2 << 11;
-        smoke->size = (smokeSize * (rand() % 3584 + 0x500)) >> 12;
-        smoke->growth = rand() % 64 + 80;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawArc)];
+        child->pos = g_MagicCasterPos;
+        child->pos.vx += rand() % size - radius;
+        child->pos.vy += rand() % size - radius;
+        child->pos.vz += rand() % size - radius;
+        child->velocity.vx = rand() % 2 << 11;
+        child->size = (arcSize * (rand() % 3584 + 0x500)) >> 12;
+        child->growth = rand() % 64 + 80;
     }
     radius += 0x90;
     size = radius * 2;
     for (i = 0; i < count >> 1; i++) {
-        smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMist)];
-        smoke->pos = g_MagicCasterPos;
-        smoke->pos.vx += rand() % size - radius;
-        smoke->pos.vy += rand() % size - radius;
-        smoke->pos.vz += rand() % size - radius;
-        smoke->size = (mistSize * (rand() % 3072 + 0x500)) >> 12;
-        smoke->growth = rand() % 80 + 64;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+        child->pos = g_MagicCasterPos;
+        child->pos.vx += rand() % size - radius;
+        child->pos.vy += rand() % size - radius;
+        child->pos.vz += rand() % size - radius;
+        child->size = (burstSize * (rand() % 3072 + 0x500)) >> 12;
+        child->growth = rand() % 80 + 64;
     }
 }
 
@@ -182,25 +183,25 @@ void MagicUpdate(void) {
     effect = CURRENT_EFFECT;
     if (effect->frame < 16) {
         if (effect->frame % 3 == 1) {
-            MagicAddSmoke(effect, 1);
+            MagicAddDischarge(effect, 1);
         }
     } else if (effect->frame < 25) {
         if (effect->frame & 1) {
-            MagicAddSmoke(effect, 1);
+            MagicAddDischarge(effect, 1);
         }
     } else if (effect->frame < 38) {
-        MagicAddSmoke(effect, 1);
+        MagicAddDischarge(effect, 1);
     } else if (effect->frame < 63) {
-        MagicAddSmoke(effect, 2);
+        MagicAddDischarge(effect, 2);
     } else if (effect->frame < 65) {
-        MagicAddSmoke(effect, 1);
+        MagicAddDischarge(effect, 1);
     } else if (effect->frame < 80) {
         if (effect->frame & 1) {
-            MagicAddSmoke(effect, 1);
+            MagicAddDischarge(effect, 1);
         }
     } else {
         if (effect->frame % 3 == 1) {
-            MagicAddSmoke(effect, 1);
+            MagicAddDischarge(effect, 1);
         }
     }
     if (effect->frame == 6) {

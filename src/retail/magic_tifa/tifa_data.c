@@ -19,7 +19,7 @@ extern SVECTOR g_TifaDolphinVertices12[];
 extern SVECTOR g_TifaDolphinVertices13[];
 extern SpriteAnim g_TifaHitBurstAAnim;
 extern SpriteAnim g_TifaHitBurstBAnim;
-extern SpriteAnim g_TifaRisePuffAnim;
+extern SpriteAnim g_TifaRiseDropAnim;
 extern s32 g_TifaDebrisModel1[];
 extern s32 g_TifaDebrisModel2[];
 extern s32 g_TifaDebrisModel3[];
@@ -39,7 +39,9 @@ SVECTOR* g_MagicDolphinFrames[] = {
     g_TifaDolphinVertices12,
     g_TifaDolphinVertices13,
 };
-POLY_FT4 g_MagicStageBlend = {
+// Drawn over the finished picture of the ground. Its only texel, g_MagicMaskTexel, is black with the mask bit: nothing
+// gets brighter, but every pixel has the bit then, and black ones are not holes in the texture.
+POLY_FT4 g_MagicStageMask = {
     PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
     0, 0, 255, 255, 0,
     128, 0, 255, 255, TPAGE(2, 1, 768, 0),
@@ -52,17 +54,18 @@ SpriteRenderDesc g_MagicHitBurstB = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRIT
 SpriteRenderDesc g_MagicBlast = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s32 g_MagicFlashScales[] = {512, 1280, 4096, 1024, 256};
 s32 g_MagicGlintScales[] = {2560, 4096, 1024};
-SpriteRenderDesc g_MagicRisePuff = {&g_TifaRisePuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicRiseDrop = {&g_TifaRiseDropAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 // When the flashes of Dolphin Blow appear, and how high
 s32 g_MagicFlashFrames[6] = {9, 10, 12, 15, 16, 18};
 s32 g_MagicFlashHeights[6] = {-200, -600, -900, -1100, -1500, -2000};
 VECTOR g_MagicFallShellAxis = {0, 0x1000, 0};
 s32* g_MagicDebrisModels[] = {g_TifaDebrisModel1, g_TifaDebrisModel2, g_TifaDebrisModel3};
 RECT g_MagicGroundArea = {768, 0, 128, 128};
+// The scale of a rock is the second number divided by the first.
 s32 g_MagicRockSizes[ROCK_MODELS] = {600, 550, 750};
 s32 g_MagicRockScales[ROCK_MODELS] = {400, 350, 550};
 // not used: where the developers kept the pictures
 char g_MagicUnusedPath1[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
 char g_MagicUnusedPath2[] = "x:/master/battle/data/magic/read/tifatifa.lzs";
-u_long g_MagicClutData[] = {0x80008000};
-RECT g_MagicClutRect = {1022, 255, 2, 1};
+u_long g_MagicMaskTexel[] = {0x80008000};
+RECT g_MagicMaskRect = {1022, 255, 2, 1};

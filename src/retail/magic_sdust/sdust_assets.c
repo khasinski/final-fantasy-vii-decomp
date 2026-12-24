@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_sdust/g_MagicTexture.inc"
 };
 
-s32 g_MagicBannerModel[] = {
-#include "magic_sdust/g_MagicBannerModel.inc"
+s32 g_MagicShootingStarModel[] = {
+#include "magic_sdust/g_MagicShootingStarModel.inc"
 };
 
 s32 g_MagicRingModel[] = {

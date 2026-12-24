@@ -4,13 +4,13 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-SPRITE_ANIM(1) g_SdustStoneAnim = {
+SPRITE_ANIM(1) g_SdustStarAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, TEXTURE_PAGE, PALETTE(0), 64, 63, 64, 63),
     },
 };
 
-SPRITE_ANIM(1) g_SdustPuffAnim = {
+SPRITE_ANIM(1) g_SdustGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -16, 64, 0, TEXTURE_PAGE, PALETTE(1), 32, 31, 32, 31),
     },

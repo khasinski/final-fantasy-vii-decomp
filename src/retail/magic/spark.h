@@ -8,10 +8,10 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;      // pad: speed
-    SVECTOR velocity; // of a thread: its direction, of smoke, vx: its yaw
+    SVECTOR velocity; // of a thread: its direction, of an arc, vx: its yaw
     s32 pad14;
     s16 size;
-    s16 growth; // of smoke and mist: the grey; of the effect: half the height of the target, "size" is half the width
+    s16 growth; // of arcs and bursts: the grey; of the effect: half the height of the target, "size" is half the width
     s16 step;
     s16 pad1E;
 } MagicSparkEffect;
