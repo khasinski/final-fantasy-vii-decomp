@@ -337,7 +337,7 @@ enum CondorPanelId {
     CONDOR_PANEL_UNIT_HP = 3,
     CONDOR_PANEL_UNIT_FRAME = 4,
     CONDOR_PANEL_FORBIDDEN = 5, // over the cursor where nobody can stand
-    CONDOR_PANEL_FINGER = 6,
+    CONDOR_PANEL_MENU_ARROW = 6,
     CONDOR_PANEL_ORDER = 9, // what the unit will do at the goal
     CONDOR_PANEL_ORDER_SENT = 10,
     CONDOR_PANEL_COMMAND0 = 11,
@@ -350,7 +350,7 @@ enum CondorPanelId {
     CONDOR_PANEL_BANNER_TEXT = 18,
     CONDOR_PANEL_NOTICE_FRAME = 19,
     CONDOR_PANEL_NAME = 20, // of the unit in a notice, or of the kind in front of the ring
-    CONDOR_PANEL_POINTER_LEFT = 21,
+    CONDOR_PANEL_BTN_CIRCLE = 21,
     CONDOR_PANEL_LIGHT_MOVES = 22,
     CONDOR_PANEL_LIGHT_FIGHTS = 23,
     CONDOR_PANEL_LIGHT_HEALS = 24,
@@ -373,9 +373,9 @@ enum CondorPanelId {
     CONDOR_PANEL_CONFIRM_NO = 43,
     CONDOR_PANEL_PAUSE = 44,
     CONDOR_PANEL_GOAL = 46, // the cursor that picks the goal
-    CONDOR_PANEL_PORTRAIT = 48,
+    CONDOR_PANEL_UNIT_DESC = 48,
     CONDOR_PANEL_CONFIRM_FRAME = 49,
-    CONDOR_PANEL_POINTER_RIGHT = 51,
+    CONDOR_PANEL_BTN_CROSS = 51,
     CONDOR_PANEL_SPEED1 = 52, // four marks above each other for the speed of the battle
     CONDOR_PANEL_SPEED2 = 53,
     CONDOR_PANEL_SPEED3 = 54,
@@ -411,12 +411,12 @@ typedef CondorPicture CondorTextPicture[16];
 #define CONDOR_TEXT_FILE 0x80190000 // each of these four has 0x40 bytes before the picture
 #define CONDOR_DIGIT_FILE 0x80198000
 #define CONDOR_MORE_TEXT_FILE 0x801A0000
-#define CONDOR_PORTRAIT_FILE 0x801A8000
+#define CONDOR_UNIT_DESC_FILE 0x801A8000
 #define CONDOR_TEXTS ((CondorTextPicture*)(CONDOR_TEXT_FILE + 0x40))
-#define CONDOR_NO_NAME 14 // the text for no unit
+#define CONDOR_TEXT_YES_NO 14 // "Yes   No" confirmation prompt
 #define CONDOR_NAMES ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x1040))
 #define CONDOR_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x880))
-#define CONDOR_PORTRAITS (CONDOR_PORTRAIT_FILE + 0x40)
+#define CONDOR_UNIT_DESCS (CONDOR_UNIT_DESC_FILE + 0x40)
 #define CONDOR_MORE_TEXTS ((CondorTextPicture*)(CONDOR_MORE_TEXT_FILE + 0x40)) // from number 16 on
 #define CONDOR_BIG_DIGITS ((CondorPicture*)(CONDOR_DIGIT_FILE + 0x80))
 
@@ -897,7 +897,7 @@ extern s16 g_CondorUploadTextId; // for the banner
 extern RECT g_CondorUploadRect;
 extern u32 g_CondorImage[]; // where texts are put together
 extern u32 g_CondorFundsImage[];
-extern RECT g_CondorPortraitRect;
+extern RECT g_CondorUnitDescRect;
 #ifdef RETAIL_JP // the first version uploads the names with the common rectangle
 #define g_CondorNameRect g_CondorUploadRect
 #else
@@ -1165,7 +1165,7 @@ void CondorDrawScene(void);
 void CondorDrawBanner(s16 end);
 void CondorDrawScreenPanelY(s16 id, s16 y);
 void CondorDrawScreenPanel(s16 id, s16 x, s16 y);
-void CondorDrawPointer(s32 y);
+void CondorDrawButtonPrompt(s32 y);
 void CondorDrawHud(void);
 void CondorInitPanels(void);
 void CondorUpdateDebugTri(void);

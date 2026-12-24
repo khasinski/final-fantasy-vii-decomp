@@ -27,7 +27,7 @@ SnowPropInit g_SnowSmallCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x28, 0x1
                                          SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystalSway);
 SnowPropInit g_SnowRock = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xD0, 0x80, 0x40,
                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
-SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
+SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_ICE_ROCK, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowBalloon =
     SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,

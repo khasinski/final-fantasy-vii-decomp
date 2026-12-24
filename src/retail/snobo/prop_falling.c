@@ -55,7 +55,7 @@ void SnowSpawnIcicle(s16 section, s32 angle, s16 kind, SnowIciclePos* pos) {
     } else {
         g_SnowIcicle.update = SnowPropIcicleWait;
     }
-    g_SnowIcicle.model = (kind & SNOW_ICICLE_LARGE) + SNOW_MODEL_ICICLE;
+    g_SnowIcicle.model = (kind & SNOW_ICICLE_LARGE) + SNOW_MODEL_STALACTITE;
     g_SnowIcicle.rot.vy = angle;
     g_SnowIcicle.pos.vx = pos->pos.x;
     g_SnowIcicle.pos.vy = pos->pos.y - pos->height;

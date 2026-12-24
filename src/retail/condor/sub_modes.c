@@ -112,7 +112,7 @@ void CondorUpdateConfirmMenu(void) {
         }
     }
 
-    g_CondorPanels[CONDOR_PANEL_FINGER].y = g_CondorCamY + (s16)(g_CondorFingerY + 76);
+    g_CondorPanels[CONDOR_PANEL_MENU_ARROW].y = g_CondorCamY + (s16)(g_CondorFingerY + 76);
 }
 
 static inline void CondorSpeedUpCursor(void) {

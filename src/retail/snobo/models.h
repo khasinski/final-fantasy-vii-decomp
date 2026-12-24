@@ -47,7 +47,7 @@ enum {
     SNOW_MODEL_KEEP_OUT = 0xEE,
     SNOW_MODEL_GOAL = 0xEF,
     SNOW_MODEL_PILLAR = 0xF0,
-    SNOW_MODEL_ICICLE_LARGE = 0xF1,
+    SNOW_MODEL_ICE_ORB = 0xF1,
     SNOW_MODEL_ROCK_LARGE = 0xF2,
     SNOW_MODEL_ROCK = 0xF3,
     SNOW_MODEL_CACTUS = 0xF4,
@@ -73,14 +73,14 @@ enum {
     SNOW_MODEL_CRYSTAL_3 = 0xFE,
     SNOW_MODEL_ROCK_1 = 0x101,
     SNOW_MODEL_ROCK_2 = 0x102,
-    SNOW_MODEL_PILLAR = 0x103,
+    SNOW_MODEL_ICE_ROCK = 0x103,
     // The walkers are moogles, a head and the rest of the body with the legs.
     SNOW_MODEL_WALKER = 0x104,
     SNOW_MODEL_WALKER_TURNED = 0x105, // after the first turn or a hit
     SNOW_MODEL_LEGS_STAND = 0x106, // and four more phases of a walk
     SNOW_MODEL_LEGS_JUMP = 0x10B,
-    SNOW_MODEL_ICICLE = 0x10C,
-    SNOW_MODEL_ICICLE_LARGE = 0x10D,
+    SNOW_MODEL_STALACTITE = 0x10C,
+    SNOW_MODEL_STALACTITE_LARGE = 0x10D,
     SNOW_MODEL_BALL = 0x10E,
     SNOW_MODEL_WARNING_SIGN = 0x10F, // yellow, with a rider on it
     SNOW_MODEL_SHADOW = 0x110
