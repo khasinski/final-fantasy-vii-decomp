@@ -44,7 +44,7 @@ typedef struct {
     KnightBoneInit bones[1];
 } KnightSkeletonInit;
 
-#define KNIGHT_IN_VIEW 1 // the matrices of the bones do not include the camera
+#define KNIGHT_IN_VIEW 1 // `pos` and the rotation are in the space of the camera, `place` does not count
 
 enum { KNIGHT_AIM_ROTATION, KNIGHT_AIM_POINT, KNIGHT_AIM_DIRECTION };
 
@@ -130,7 +130,8 @@ typedef struct {
     MATRIX baseMat;
 } KnightRingWork;
 
-#define MODEL_FLIP_V 0x200 // of the flags of a KnightShiftDesc, and of the texture offset of the tunnels A and B
+#define MODEL_FLIP_V 0x200 // of the flags of a KnightShiftDesc: the texture is upside down
+#define FLIP_V_OFFSET 0x200 // of its texture offset then: adds 2 to v, as FLIP_V in knights_model_prims.c does
 
 // Everything in the tunnel is drawn around this point in front of the camera.
 #define TUNNEL_CENTER_Y -37
@@ -198,7 +199,7 @@ void MagicStartTunnelRays(void);
 void MagicStartTunnelMist(void);
 void MagicStartTunnelPulse(void);
 void MagicStartTunnelCore(void);
-void MagicStartInRays(void);
+void MagicStartOutwardRays(void);
 void MagicDrawShatter(void);
 
 // Looks where the targets are and starts a ring of a slash at each of them.

@@ -65,7 +65,7 @@ typedef struct {
 extern KnightTunnelEffect g_BattleEffectSlots[];
 
 void MagicSpawnTunnel(KnightTunnel* tunnel);
-void MagicEmitTunnelRays(void);
-void MagicGatherTunnelRays(void);
+void MagicEmitInwardRays(void);
+void MagicEmitOutwardRays(void);
 
 #endif

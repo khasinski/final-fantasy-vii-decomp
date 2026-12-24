@@ -722,7 +722,7 @@ magic_knights * *g_MagicPillar+0x0 s32 model g_KnightsPillarModel
 magic_knights * *g_MagicTunnelA+0x0 s32 model g_KnightsTunnelAModel
 magic_knights * + s32 model g_KnightsUnusedSquareAModel
 magic_knights * + s32 model g_KnightsUnusedSquareBModel
-magic_knights * *g_MagicOutRay+0x0 s32 model g_KnightsOutRayModel
+magic_knights * *g_MagicInwardRay+0x0 s32 model g_KnightsOutRayModel
 magic_knights * @ s32 model g_MagicPulseBall
 magic_knights * @ s32 model g_MagicPulseHalo
 magic_knights * *g_MagicTunnelGlow+0x0 s32 model g_KnightsTunnelGlowModel
@@ -838,8 +838,8 @@ magic_mrain * @ s32 model g_MagicRingModel
 magic_mrain * @ s32 model g_MagicBackRingModel
 magic_mrain * @ s32 model g_MagicShockModel
 magic_mrain * @ s32 model g_MagicGatherModel
-magic_mrain * *g_MagicMeteorHalo+0x0 s32 model g_MrainMeteorHaloModel
-magic_mrain * *g_MagicMeteor+0x0 s32 model g_MrainMeteorModel
+magic_mrain * *g_MagicMeteorRock+0x0 s32 model g_MrainMeteorHaloModel
+magic_mrain * *g_MagicMeteorFlame+0x0 s32 model g_MrainMeteorModel
 magic_mrain * @ s32 unit g_MagicEntryData
 magic_mytyg * @ u_long tim g_MagicTexture
 magic_mytyg * @ s32 model g_MagicDisc

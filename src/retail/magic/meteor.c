@@ -6,16 +6,16 @@
 typedef struct {
     MATRIX world;
     MATRIX view;
-    MATRIX halo;
+    MATRIX rock;
     SVECTOR offset; // of a spark from the rock
     VECTOR pos;
 } MeteorWork;
 
 #define WORK ((MeteorWork*)0x1F800000)
 
-extern ModelRenderDesc g_MagicMeteorHalo;
-extern ModelRenderDesc g_MagicMeteor;
-extern SVECTOR g_MagicHaloRotation;
+extern ModelRenderDesc g_MagicMeteorRock;
+extern ModelRenderDesc g_MagicMeteorFlame;
+extern SVECTOR g_MagicRockRotation;
 extern VECTOR g_MagicMeteorScale;
 extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicMeteorShadow;
@@ -27,8 +27,8 @@ void MagicDrawMeteorSpark(void) {
     s32 p;
     s32 flag;
 
-    SetRotMatrix(&g_BattleWorldView);
-    SetTransMatrix(&g_BattleWorldView);
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
     otz = RotTransPers(&effect->pos, (s32*)&tile->x0, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
         SetTile1(tile);
@@ -50,7 +50,7 @@ void MagicDrawMeteorSpark(void) {
     }
 }
 
-// The falling rock in its burning halo, and its shadow on the ground.
+// The rock tumbles in flames that point back along its way; below them is its shadow on the ground.
 void MagicDrawMeteor(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* spark;
@@ -72,17 +72,17 @@ void MagicDrawMeteor(void) {
     WORK->world.t[1] = effect->pos.vy;
     WORK->world.t[2] = effect->pos.vz;
     ScaleMatrix(&WORK->world, &g_MagicMeteorScale);
-    CompMatrix(&g_BattleWorldView, &WORK->world, &WORK->view);
+    CompMatrix(&g_BattleWorldView.m, &WORK->world, &WORK->view);
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteor, g_cDb->ot, 12, g_MagicPrimBuffer);
-    RotMatrixYXZ(&g_MagicHaloRotation, &WORK->halo);
-    CompMatrix(&WORK->view, &WORK->halo, &WORK->halo);
-    SetRotMatrix(&WORK->halo);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    RotMatrixYXZ(&g_MagicRockRotation, &WORK->rock);
+    CompMatrix(&WORK->view, &WORK->rock, &WORK->rock);
+    SetRotMatrix(&WORK->rock);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorRock, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicShadowMatrix.t[0] = effect->pos.vx;
     g_MagicShadowMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView, &g_MagicShadowMatrix, &WORK->view);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicShadowMatrix, &WORK->view);
     SetRotMatrix(&WORK->view);
     SetTransMatrix(&WORK->view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMeteorShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
@@ -105,10 +105,10 @@ void MagicDrawMeteor(void) {
             spark->velocity.vy = -pos->vy / 3;
             spark->velocity.vz = -pos->vz / 3;
         }
-        g_MagicMeteor.uvOffset ^= 0x80;
-        g_MagicHaloRotation.vx += 128;
-        g_MagicHaloRotation.vy += 256;
-        g_MagicHaloRotation.vz += 384;
+        g_MagicMeteorFlame.uvOffset ^= 0x80;
+        g_MagicRockRotation.vx += 128;
+        g_MagicRockRotation.vy += 256;
+        g_MagicRockRotation.vz += 384;
         if (++effect->frame >= FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
