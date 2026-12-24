@@ -13768,6 +13768,339 @@
         "GPU_printf": "0x80062bfc",
         "GetGraphType": "0x80043cc0"
       }
+    },
+    "src/retail/main/psxsdk/libgpu/sys.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".data": "0x80062c00",
+            ".rodata": "0x80010d00",
+            ".text": "0x80043a94",
+            "GPU_printf": "0x80062bfc",
+            "gpu": "0x80062bf8",
+            "DMACallback": "0x8003d120",
+            "gpu_memset": "0x80046530",
+            "checkRECT": "0x80043e44",
+            "move_image": "0x80062ca8",
+            "g_GpuOtTerm": "0x80062cbc",
+            "SetDrawEnv": "0x80044ac0",
+            "memcpy": "0x80042d98"
+          },
+          "functions": {
+            "SetGraphReverse": [
+              0,
+              276
+            ],
+            "SetGraphDebug": [
+              276,
+              108
+            ],
+            "SetGraphQueue": [
+              384,
+              172
+            ],
+            "DrawSyncCallback": [
+              588,
+              92
+            ],
+            "SetDispMask": [
+              680,
+              156
+            ],
+            "DrawSync": [
+              836,
+              108
+            ],
+            "checkRECT": [
+              944,
+              296
+            ],
+            "ClearImage": [
+              1240,
+              148
+            ],
+            "LoadImage": [
+              1388,
+              100
+            ],
+            "StoreImage": [
+              1488,
+              100
+            ],
+            "MoveImage": [
+              1588,
+              196
+            ],
+            "ClearOTag": [
+              1784,
+              184
+            ],
+            "ClearOTagR": [
+              1968,
+              152
+            ],
+            "DrawPrim": [
+              2120,
+              96
+            ],
+            "DrawOTag": [
+              2216,
+              116
+            ],
+            "PutDrawEnv": [
+              2332,
+              196
+            ],
+            "GetDrawEnv": [
+              2528,
+              56
+            ],
+            "GetGraphType": [
+              556,
+              16
+            ],
+            "GetGraphDebug": [
+              572,
+              16
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".data": "0x80062c00",
+            ".text": "0x80043eb8",
+            "memcpy": "0x80042d98",
+            "gpu": "0x80062bf8",
+            "get_tw": "0x80044fa0",
+            "get_ce": "0x80044e8c",
+            "get_cs": "0x80044dc0",
+            "get_ofs": "0x80044f58",
+            "get_mode": "0x80044d64"
+          },
+          "functions": {
+            "GetDispEnv": [
+              2584,
+              56
+            ],
+            "GetODE": [
+              2640,
+              52
+            ],
+            "SetTexWindow": [
+              2692,
+              60
+            ],
+            "SetDrawArea": [
+              2752,
+              132
+            ],
+            "SetDrawOffset": [
+              2884,
+              68
+            ],
+            "SetPriority": [
+              2952,
+              40
+            ],
+            "SetDrawMode": [
+              2992,
+              88
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".data": "0x80062c00",
+            ".text": "0x8004415c"
+          },
+          "functions": {
+            "get_mode": [
+              3080,
+              92
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".data": "0x80062c00",
+            ".text": "0x800442f4",
+            "DMA6_BCR": "0x80062ce8",
+            "DMA6_CHCR": "0x80062cec",
+            "DMA6_MADR": "0x80062ce4",
+            "DPCR": "0x80062cf0",
+            "get_alarm": "0x800462e4",
+            "set_alarm": "0x800462b0",
+            "GPU_STATUS": "0x80062cd4"
+          },
+          "functions": {
+            "get_ofs": [
+              3172,
+              72
+            ],
+            "get_tw": [
+              3244,
+              132
+            ],
+            "get_dx": [
+              3376,
+              188
+            ],
+            "_otc": [
+              3588,
+              232
+            ],
+            "_status": [
+              3564,
+              24
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".data": "0x80062c00",
+            ".text": "0x80044514",
+            "DMA2_BCR": "0x80062cdc",
+            "DMA2_CHCR": "0x80062ce0",
+            "DMA2_MADR": "0x80062cd8",
+            "GPU_DATA": "0x80062cd0",
+            "GPU_STATUS": "0x80062cd4",
+            "get_alarm": "0x800462e4",
+            "set_alarm": "0x800462b0",
+            "ctlbuf": "0x80070590",
+            "_addque2": "0x80045a24"
+          },
+          "functions": {
+            "_dws": [
+              3820,
+              596
+            ],
+            "_drs": [
+              4416,
+              668
+            ],
+            "_ctl": [
+              5084,
+              44
+            ],
+            "_cwb": [
+              5152,
+              80
+            ],
+            "_cwc": [
+              5232,
+              76
+            ],
+            "_param": [
+              5308,
+              48
+            ],
+            "_addque": [
+              5356,
+              36
+            ],
+            "_getctl": [
+              5128,
+              24
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x80044c58",
+            "DMA2_CHCR": "0x80062ce0",
+            "GPU_STATUS": "0x80062cd4",
+            "_exeque": "0x80045d18",
+            "_qin": "0x80062d04",
+            "_qout": "0x80062d08",
+            "get_alarm": "0x800462e4",
+            "set_alarm": "0x800462b0",
+            "VSync": "0x8003cedc",
+            "g_GpuAlarmCount": "0x80062d1c",
+            "g_GpuAlarmEnd": "0x80062d18"
+          },
+          "functions": {
+            "_sync": [
+              5392,
+              328
+            ],
+            "set_alarm": [
+              5720,
+              52
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x80044dc4",
+            "GPU_DATA": "0x80062cd0",
+            "GPU_STATUS": "0x80062cd4"
+          },
+          "functions": {
+            "_version": [
+              5772,
+              224
+            ],
+            "gpu_memset": [
+              5996,
+              44
+            ]
+          }
+        }
+      ]
+    },
+    "src/retail/main/psxsdk/libgpu/tmd.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x80046cfc",
+            "get_tim_addr": "0x80047060",
+            "tim": "0x80070690",
+            "get_tmd_addr": "0x80047180",
+            "n_ofs": "0x80070698",
+            "n_prim": "0x800706a0",
+            "t_prim": "0x8007069c",
+            "v_ofs": "0x80070694"
+          },
+          "functions": {
+            "ReadTIM": [
+              16,
+              104
+            ],
+            "OpenTMD": [
+              120,
+              64
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".rodata": "0x80010f80",
+            ".text": "0x80046fa8",
+            "GetGraphDebug": "0x80043cd0",
+            "printf": "0x80042dc8"
+          },
+          "functions": {
+            "get_tim_addr": [
+              184,
+              288
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".rodata": "0x80010f84",
+            ".text": "0x80046fa8",
+            "GetGraphDebug": "0x80043cd0",
+            "printf": "0x80042dc8"
+          },
+          "functions": {
+            "get_tmd_addr": [
+              472,
+              408
+            ]
+          }
+        }
+      ]
     }
   },
   "effects": {
