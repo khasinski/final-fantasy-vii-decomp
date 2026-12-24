@@ -2,12 +2,20 @@
 #include "s_beam.h"
 #include "effect_prims.h"
 
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    SVECTOR rotation;
+} MagicDebrisWork;
+
+#define DEBRIS_WORK ((MagicDebrisWork*)0x1F800000)
+
 // A piece that flies away from the impact. Its slot holds the speed in rot and the turn in one frame in scale (X) and
 // depthBias (Y).
 void MagicDrawBeamDebris(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    MATRIX* mat = SCRATCH_MATRIX;
-    SVECTOR* rot = (SVECTOR*)0x1F800020;
+    MATRIX* mat = &DEBRIS_WORK->matrix;
+    SVECTOR* rot = &DEBRIS_WORK->rotation;
     s32 frame = effect->frame;
 
     if (frame < 10) {

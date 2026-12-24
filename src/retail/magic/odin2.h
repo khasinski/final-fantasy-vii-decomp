@@ -21,13 +21,13 @@ typedef struct {
 #define SKY_LENGTH 84 // the clouds and the moon
 #define LOAD_LENGTH 60
 #define WAIT_LENGTH 25
-#define DESCENT_LENGTH 35
+#define RISE_LENGTH 35
 #define RUN_LENGTH 25
 #define STROKE_LENGTH 15 // twice
 #define LEAVE_LENGTH 15
 
 #define ODIN_SWORD_BONE 18
-#define PICTURE_PIXELS 0x800
+#define PALETTE_PIXELS 0x800
 
 extern MagicOdinEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene
@@ -36,7 +36,7 @@ extern MATRIX g_MagicStageMatrix;
 extern s32 g_MagicTargets;
 extern s16 g_MagicCutLength; // frames for all cuts
 extern u8 g_MagicTargetFlags[]; // BattleModel.specialFlags of those cut
-extern u16 g_MagicPicture[PICTURE_PIXELS]; // the palettes of the stage
+extern u16 g_MagicPicture[PALETTE_PIXELS]; // the palettes of the stage
 extern POLY_FT4 g_MagicHalves[2][2]; // by frame
 
 #endif

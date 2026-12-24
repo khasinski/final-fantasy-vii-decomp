@@ -66,7 +66,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         g_MagicStars[i].length = length;
         gte_stsxy(&line->x1);
         setlen(line, 4);
-        setcode(line, 0x52); // LINE_G2, semi-transparent
+        setcode(line, PRIM_LINE_G2 | PRIM_TRANS);
         addPrim(&g_cDb->ot[4092], line);
         g_BattleTrianglesDrawn++; // and those that were drawn
         line++;

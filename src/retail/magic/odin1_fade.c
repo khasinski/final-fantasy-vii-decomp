@@ -58,7 +58,7 @@ void MagicDrawLightning(void) {
     }
 }
 
-// To white and back.
+// Out of the dark to white, and back to normal.
 void MagicUpdateFade(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame;

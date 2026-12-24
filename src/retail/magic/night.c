@@ -9,7 +9,7 @@
 #define RING_FRAME 50
 #define SMOKE_END_FRAME 57
 #define SOUL_FRAME 60
-#define HIT_FRAME 65 // the rings end
+#define HIT_FRAME 65 // no new rings start
 #define LIGHTEN_FRAME 77
 #define ATTACK_FRAMES 85
 
@@ -395,6 +395,6 @@ void MagicBeginAnimation(void) {
         radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
-    SCRATCH_MODEL->model = g_MagicPillarModel;
-    MagicWrapPillar(SCRATCH_MODEL);
+    WRAP_WORK->model = (u8*)g_MagicPillarModel;
+    MagicWrapPillar(WRAP_WORK);
 }

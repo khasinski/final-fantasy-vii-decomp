@@ -26,13 +26,13 @@ void MagicDrawDrop(void) {
     }
 }
 
-// Widens on the ground while drops leap out of it.
+// Widens around the target while drops leap out of the ground under it.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;
     s32 flag;
     s16 i;
-    MagicDrop* effect = (MagicDrop*)CURRENT_EFFECT;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicDrop* child;
     s16 angle;
 

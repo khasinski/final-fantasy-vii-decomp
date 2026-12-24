@@ -5,12 +5,22 @@ extern ModelRenderDesc g_MagicPillar;
 extern s32 g_MagicPillarInside[];
 extern s32 g_MagicPillarOutside[];
 
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    SVECTOR rotation;
+    VECTOR scale;
+    MATRIX view;
+} MagicPillarWork;
+
+#define PILLAR_WORK ((MagicPillarWork*)0x1F800000)
+
 // Two pillars of fire that turn against each other.
 void MagicDrawPillar(void) {
-    MATRIX* matrix = SCRATCH_MATRIX;
-    SVECTOR* rotation = (SVECTOR*)0x1F800020;
-    VECTOR* scale = (VECTOR*)0x1F800028;
-    MATRIX* view = (MATRIX*)0x1F800038;
+    MATRIX* matrix = &PILLAR_WORK->matrix;
+    SVECTOR* rotation = &PILLAR_WORK->rotation;
+    VECTOR* scale = &PILLAR_WORK->scale;
+    MATRIX* view = &PILLAR_WORK->view;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;

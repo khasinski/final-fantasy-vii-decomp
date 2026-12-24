@@ -37,7 +37,7 @@ extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
-void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
+void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
 
@@ -71,7 +71,7 @@ void MagicDrawEdge(void) {
     otz = RotAverage4(&effect->edge[-2], &effect->edge[-1], &effect->edge[0], &effect->edge[1], (long*)&prim->x0,
                       (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
-        prim->tag = 8 << 24;
+        prim->tag = PRIM_LENGTH(8);
         DpqColor(&g_MagicEdgeColor, fadeFrom, (CVECTOR*)&color);
         *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         DpqColor(&g_MagicEdgeColor, fadeTo, (CVECTOR*)&color);
@@ -155,7 +155,7 @@ void MagicToggleTargets(void) {
     }
 }
 
-// Odin on his horse: falls from the sky, strikes once as he runs and twice more, leaves.
+// Odin on his horse: rises through the sky, comes down, strikes once as he runs and twice more, leaves.
 void MagicUpdateRide(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -170,7 +170,7 @@ void MagicUpdateRide(void) {
         SetRotMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
         SetTransMatrix(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[ODIN_SWORD_BONE].m);
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, g_cDb->ot, 12, g_BattlePrim);
+        g_BattlePrim = MagicAddGlowPrims(&g_MagicSword, (u_long*)g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused) {
         return;
@@ -200,7 +200,7 @@ void MagicUpdateRide(void) {
             g_MagicRiderPos.vz = -4500;
         }
         g_MagicSwordPulse++;
-    } else if ((frame -= WAIT_LENGTH) < DESCENT_LENGTH) {
+    } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
         if (frame == 0) {
             effect->speed = -150;
         }
@@ -211,7 +211,7 @@ void MagicUpdateRide(void) {
         g_MagicRiderPos.vz += 100;
         g_MagicSwordPulse++;
         effect->speed += 5;
-    } else if ((frame -= DESCENT_LENGTH) < RUN_LENGTH) {
+    } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
         if (frame == 0) {
             g_MagicRiderPos.vy = -300;
             g_MagicRiderPos.vz = -3000;

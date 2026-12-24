@@ -6,14 +6,14 @@
 
 extern TILE g_MagicPictureClear;
 extern SVECTOR g_MagicPictureCenter;
-extern u_long* g_MagicPictureOt[PICTURE_OT_SIZE];
+extern u_long g_MagicPictureOt[PICTURE_OT_SIZE];
 extern u16 g_MagicPictureOffset[2];
 extern DR_OFFSET g_MagicPictureDrawOffset;
 extern DR_AREA g_MagicPictureArea;
 extern DR_ENV g_MagicPictureEnv; // back to the screen
 
 // Every bone of a unit, into a table of our own.
-void* MagicAddUnitPrims(s32 actor, u_long** ot, s32 shift, void* prim) {
+void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
     ModelRenderDesc desc;
     BattleModel* model = &g_BattleModels[actor];
     MATRIX* matrix;
@@ -30,7 +30,7 @@ void* MagicAddUnitPrims(s32 actor, u_long** ot, s32 shift, void* prim) {
             desc.color = 0;
             desc.tpage = 0x20;
             desc.clut = model->clutOffset;
-            prim = MagicAddModelPrims(&desc, (u_long*)ot, shift, prim);
+            prim = MagicAddModelPrims(&desc, ot, shift, prim);
         }
     }
     return prim;

@@ -7,13 +7,25 @@ extern VECTOR g_MagicBirdScale;
 extern SVECTOR g_MagicBirdAngles;
 extern SVECTOR g_MagicBirdStep;
 
-// The bird turns on its way through the sky with four images behind each other.
+// In the scratchpad
+typedef struct {
+    MATRIX local;
+    MATRIX matrix;
+    MATRIX body;
+    VECTOR step;
+    SVECTOR rotation;
+} MagicBirdWork;
+
+#define BIRD_WORK ((MagicBirdWork*)0x1F800000)
+
+// The head stays in its place while the body, four models one behind the other, moves on by 1000 each frame and starts
+// over after its own length. Both roll slowly.
 void MagicDrawBird(void) {
-    MATRIX* local = SCRATCH_MATRIX;
-    MATRIX* matrix = (MATRIX*)0x1F800020;
-    MATRIX* body = (MATRIX*)0x1F800040;
-    VECTOR* step = (VECTOR*)0x1F800060;
-    SVECTOR* rotation = (SVECTOR*)0x1F800070;
+    MATRIX* local = &BIRD_WORK->local;
+    MATRIX* matrix = &BIRD_WORK->matrix;
+    MATRIX* body = &BIRD_WORK->body;
+    VECTOR* step = &BIRD_WORK->step;
+    SVECTOR* rotation = &BIRD_WORK->rotation;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;
