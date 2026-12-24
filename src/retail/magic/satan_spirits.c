@@ -8,7 +8,7 @@ extern VECTOR g_MagicSpiritFront;
 extern SpriteRenderDesc g_MagicTrailSprite;
 extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];
 
-extern POLY_FT4 g_MagicGroundShade;
+extern POLY_FT4 g_MagicGroundMask;
 extern POLY_F4 g_MagicGroundClear;
 extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
@@ -269,7 +269,7 @@ void MagicRenderGround(RECT* rect) {
     ScaleMatrix(&m, &scale);
     SetDrawEnv(&g_MagicDrawEnv, &g_db[g_dbIndex ^ 1].draw);
     AddPrim(&g_cDb->otFront[1], &g_MagicDrawEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicGroundShade);
+    AddPrim(&g_cDb->otFront[1], &g_MagicGroundMask);
     ReadGeomOffset(&ox, &oy);
     SetGeomOffset(rect->w / 2, rect->h / 2);
     SetRotMatrix(&m);

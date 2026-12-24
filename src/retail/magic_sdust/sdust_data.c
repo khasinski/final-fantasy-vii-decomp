@@ -4,10 +4,10 @@
 
 extern SpriteAnim g_SdustHitAnim;
 extern SpriteAnim g_SdustGrainAnim;
-extern SpriteAnim g_SdustStoneAnim;
-extern SpriteAnim g_SdustPuffAnim;
+extern SpriteAnim g_SdustStarAnim;
+extern SpriteAnim g_SdustGlowAnim;
 
-VECTOR g_MagicBannerDirection = {0, -0x1000, 0};
+VECTOR g_MagicShootingStarDirection = {0, -0x1000, 0};
 s32 g_MagicRandom[256] = {
     26601, 18277, 16324, 73, 20121, 8909, 19573, 21415, 6178, 7249, 3147, 8156, 22087, 4860, 11615, 23453,
     29673, 28710, 21642, 18484, 1149, 24688, 10419, 26839, 7726, 8318, 18137, 5061, 10961, 22899, 27359, 31014,
@@ -28,7 +28,7 @@ s32 g_MagicRandom[256] = {
 };
 SpriteRenderDesc g_MagicHit = {&g_SdustHitAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGrain = {&g_SdustGrainAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicStone = {&g_SdustStoneAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicPebble = {&g_SdustStoneAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicPuff = {&g_SdustPuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicHeavyPuff = {&g_SdustPuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicStar = {&g_SdustStarAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSlowingStar = {&g_SdustStarAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicGlow = {&g_SdustGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSlowingGlow = {&g_SdustGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

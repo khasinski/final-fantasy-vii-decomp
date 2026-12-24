@@ -4,7 +4,8 @@
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
-// Sandstorm (sdust): particles live in their own arrays instead of effect slots.
+// Stardust (sdust): stars and glowing grains rain on the targets before a starry sky.
+// The particles live in their own arrays instead of effect slots.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -16,24 +17,24 @@ typedef struct {
     s16 pad14[3];
     s16 target; // index into g_BattleTargetSlots
     s16 pad1C[2];
-} MagicSandEffect;
+} MagicStardustEffect;
 
 typedef struct {
     s16 active;
-    s16 frame;        // of a speck: which picture, though only 0 gives the other one
-    SVECTOR pos;      // pad: the angle of a pebble
+    s16 frame;        // of a piece of the sky: which picture, though only 0 gives the other one
+    SVECTOR pos;      // pad: the angle of a slowing star
     SVECTOR velocity; // pad: how the fall changes; it goes down by one a frame, so that the fall ends;
-                      // for MagicUpdateStones the angle
+                      // for MagicUpdateStars the angle
     s16 spin;         // or the number of rays
     s16 size;
-} MagicSandParticle;
+} MagicStardustParticle;
 
 #define GRAIN_COUNT 180
-#define STONE_COUNT 120
-#define PUFF_COUNT 120
-#define SPECK_COUNT 30
+#define STAR_COUNT 120
+#define GLOW_COUNT 120
+#define SKY_TILE_COUNT 30
 
-// Grains, stones and puffs: how long each one lives, and how long new ones come.
+// Grains, stars and glows: how long each one lives, and how long new ones come.
 #define PARTICLE_FRAMES 31
 #define SPAWN_FRAMES 25
 
@@ -48,30 +49,30 @@ typedef struct {
     s32 screen[32];
     MATRIX matrix;
     VECTOR scale;
-} MagicSandWork;
+} MagicStardustWork;
 
-extern MagicSandEffect g_BattleEffectSlots[];
+extern MagicStardustEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicHit;
-extern s32 g_MagicBannerModel[];
-extern VECTOR g_MagicBannerDirection;
+extern s32 g_MagicShootingStarModel[];
+extern VECTOR g_MagicShootingStarDirection;
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicRandom[256];
 extern SpriteRenderDesc g_MagicGrain;
-extern SpriteRenderDesc g_MagicStone;
-extern SpriteRenderDesc g_MagicPebble;
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteRenderDesc g_MagicHeavyPuff;
+extern SpriteRenderDesc g_MagicStar;
+extern SpriteRenderDesc g_MagicSlowingStar;
+extern SpriteRenderDesc g_MagicGlow;
+extern SpriteRenderDesc g_MagicSlowingGlow;
 extern s32 g_MagicTargets;
-extern MagicSandParticle g_MagicGrains[GRAIN_COUNT];
-extern MagicSandParticle g_MagicStones[STONE_COUNT];
-extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
-extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
+extern MagicStardustParticle g_MagicGrains[GRAIN_COUNT];
+extern MagicStardustParticle g_MagicStars[STAR_COUNT];
+extern MagicStardustParticle g_MagicGlows[GLOW_COUNT];
+extern MagicStardustParticle g_MagicSkyTiles[SKY_TILE_COUNT];
 extern s32 g_MagicRandomIndex;
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
 void MagicDrawHit(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
+    MagicStardustEffect* effect = CURRENT_EFFECT;
 
     g_MagicHit.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
@@ -85,8 +86,8 @@ void MagicDrawHit(void) {
 }
 
 void MagicSpawnHits(void) {
-    MagicSandEffect* effect;
-    MagicSandEffect* hit;
+    MagicStardustEffect* effect;
+    MagicStardustEffect* hit;
     s32 radius;
     s32 scale;
     s32 i;
@@ -110,9 +111,9 @@ void MagicSpawnHits(void) {
     effect->frame++;
 }
 
-// Slides across the screen, faster and faster.
-void MagicDrawBanner(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
+// Shoots across the screen, faster and faster.
+void MagicDrawShootingStar(void) {
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX view;
     VECTOR scale;
@@ -125,12 +126,12 @@ void MagicDrawBanner(void) {
     view.t[0] = effect->pos.vx;
     view.t[1] = effect->pos.vy;
     view.t[2] = 0x200;
-    ApplyMatrixLV(&view, &g_MagicBannerDirection, &direction);
+    ApplyMatrixLV(&view, &g_MagicShootingStarDirection, &direction);
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SCRATCH_MODEL->model = g_MagicBannerModel;
+    SCRATCH_MODEL->model = g_MagicShootingStarModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
@@ -148,8 +149,8 @@ void MagicDrawBanner(void) {
     }
 }
 
-// A speck on the screen, 32 by 32, one of two pictures.
-void MagicAddSpeck(SVECTOR* pos, s32 second, s32 color) {
+// A piece of the starry sky, 32 by 32 on the screen, one of two pictures.
+void MagicAddSkyTile(SVECTOR* pos, s32 second, s32 color) {
     POLY_FT4* poly = g_MagicPrimBuffer;
 
     poly->x0 = poly->x2 = pos->vx;
@@ -157,13 +158,13 @@ void MagicAddSpeck(SVECTOR* pos, s32 second, s32 color) {
     poly->x1 = poly->x3 = poly->x0 + 32;
     poly->y2 = poly->y3 = poly->y0 + 32;
     if (second) {
-        *(u_long*)&poly->u0 = 0x78C80000;
-        *(u_long*)&poly->u1 = 0x002D001F;
+        *(u_long*)&poly->u0 = getClut(128, 483) << 16;
+        *(u_long*)&poly->u1 = ((BLEND_ADD | 13) << 16) | 0x1F;
         *(u_long*)&poly->u2 = 0x1F00;
         *(u_long*)&poly->u3 = 0x1F;
     } else {
-        *(u_long*)&poly->u0 = 0x78C80020;
-        *(u_long*)&poly->u1 = 0x002D003F;
+        *(u_long*)&poly->u0 = (getClut(128, 483) << 16) | 0x20;
+        *(u_long*)&poly->u1 = ((BLEND_ADD | 13) << 16) | 0x3F;
         *(u_long*)&poly->u2 = 0x1F20;
         *(u_long*)&poly->u3 = 0x3F;
     }
@@ -174,9 +175,9 @@ void MagicAddSpeck(SVECTOR* pos, s32 second, s32 color) {
     g_MagicPrimBuffer = poly;
 }
 
-// Specks stick to the screen for the whole effect.
-void MagicUpdateSpecks(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
+// The pieces of the sky stay at their places until the effect fades out.
+void MagicUpdateSkyTiles(void) {
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 level;
     s32 n;
     s32 i; // also the colour: the registers show that the original has both in one variable
@@ -189,9 +190,9 @@ void MagicUpdateSpecks(void) {
         level = 128;
     }
     i = (level << 16) | (level << 8) | level;
-    for (n = 0; n < SPECK_COUNT; n++) {
-        if (g_MagicSpecks[n].active) {
-            MagicAddSpeck(&g_MagicSpecks[n].pos, g_MagicSpecks[n].frame, i);
+    for (n = 0; n < SKY_TILE_COUNT; n++) {
+        if (g_MagicSkyTiles[n].active) {
+            MagicAddSkyTile(&g_MagicSkyTiles[n].pos, g_MagicSkyTiles[n].frame, i);
         }
     }
     if (g_BattlePaused) {
@@ -202,25 +203,25 @@ void MagicUpdateSpecks(void) {
     }
     if (effect->frame == 0) {
         for (n = 0; n < 24; n++) {
-            for (i = 0; i < SPECK_COUNT; i++) {
-                if (!g_MagicSpecks[i].active) {
+            for (i = 0; i < SKY_TILE_COUNT; i++) {
+                if (!g_MagicSkyTiles[i].active) {
                     break;
                 }
             }
-            if (i >= SPECK_COUNT) {
+            if (i >= SKY_TILE_COUNT) {
                 break;
             }
-            g_MagicSpecks[i].active = 1;
-            g_MagicSpecks[i].frame = NEXT_INDEX();
-            g_MagicSpecks[i].pos.vx = rand() % 300;
-            g_MagicSpecks[i].pos.vy = rand() % 150;
+            g_MagicSkyTiles[i].active = 1;
+            g_MagicSkyTiles[i].frame = NEXT_INDEX();
+            g_MagicSkyTiles[i].pos.vx = rand() % 300;
+            g_MagicSkyTiles[i].pos.vy = rand() % 150;
         }
     }
     effect->frame++;
 }
 
 void MagicDrawRing(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX view;
     VECTOR scale;
@@ -264,7 +265,7 @@ void MagicDrawRing(void) {
     work->offset.component = length > 0 ? length + 70 : length - 70
 
 // Pairs of rays from a grain to both sides, in random directions.
-void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
+void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 count, u8 level) {
     LINE_G2* line;
     s32 length;
     s32 color;
@@ -315,8 +316,8 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
 
 // Shining grains that fall slower and slower while they drift outwards.
 void MagicUpdateGrains(void) {
-    MagicSandWork* work = (MagicSandWork*)0x1F800000;
-    MagicSandEffect* effect = CURRENT_EFFECT;
+    MagicStardustWork* work = (MagicStardustWork*)0x1F800000;
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -391,10 +392,10 @@ void MagicUpdateGrains(void) {
     effect->frame++;
 }
 
-// Unused: turning stones that fall evenly.
-void MagicUpdateStones(void) {
-    MagicSandWork* work = (MagicSandWork*)0x1F800000;
-    MagicSandEffect* effect = CURRENT_EFFECT;
+// Unused: turning stars that fall evenly.
+void MagicUpdateStars(void) {
+    MagicStardustWork* work = (MagicStardustWork*)0x1F800000;
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -406,31 +407,31 @@ void MagicUpdateStones(void) {
     work->center.vx = 0;
     work->center.vy = 0;
     work->center.vz = 0;
-    for (i = 0; i < STONE_COUNT; i++) {
-        if (g_MagicStones[i].active) {
-            if (g_MagicStones[i].frame >= 16) {
-                level = 128 - ((u8)g_MagicStones[i].frame - 16) * 8;
-                g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = level;
+    for (i = 0; i < STAR_COUNT; i++) {
+        if (g_MagicStars[i].active) {
+            if (g_MagicStars[i].frame >= 16) {
+                level = 128 - ((u8)g_MagicStars[i].frame - 16) * 8;
+                g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = level;
             } else {
-                g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = 128;
+                g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = 128;
             }
-            work->center.vz = g_MagicStones[i].velocity.pad;
+            work->center.vz = g_MagicStars[i].velocity.pad;
             RotMatrix(&work->center, &work->matrix);
-            work->scale.vx = work->scale.vy = work->scale.vz = g_MagicStones[i].size;
+            work->scale.vx = work->scale.vy = work->scale.vz = g_MagicStars[i].size;
             ScaleMatrix(&work->matrix, &work->scale);
-            BattleSetMatrixPosition(&g_MagicStones[i].pos, -(g_MagicStones[i].size >> 3), &work->matrix);
+            BattleSetMatrixPosition(&g_MagicStars[i].pos, -(g_MagicStars[i].size >> 3), &work->matrix);
             SetRotMatrix(&work->matrix);
             SetTransMatrix(&work->matrix);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
-                g_MagicStones[i].pos.vx += g_MagicStones[i].velocity.vx;
-                g_MagicStones[i].pos.vy += g_MagicStones[i].velocity.vy;
-                g_MagicStones[i].pos.vz += g_MagicStones[i].velocity.vz;
-                g_MagicStones[i].velocity.pad += g_MagicStones[i].spin;
-                if (g_MagicStones[i].pos.vy > 0 || g_MagicStones[i].frame >= PARTICLE_FRAMES) {
-                    g_MagicStones[i].active = 0;
+                g_MagicStars[i].pos.vx += g_MagicStars[i].velocity.vx;
+                g_MagicStars[i].pos.vy += g_MagicStars[i].velocity.vy;
+                g_MagicStars[i].pos.vz += g_MagicStars[i].velocity.vz;
+                g_MagicStars[i].velocity.pad += g_MagicStars[i].spin;
+                if (g_MagicStars[i].pos.vy > 0 || g_MagicStars[i].frame >= PARTICLE_FRAMES) {
+                    g_MagicStars[i].active = 0;
                 }
-                g_MagicStones[i].frame++;
+                g_MagicStars[i].frame++;
             }
         }
     }
@@ -447,41 +448,41 @@ void MagicUpdateStones(void) {
         }
         scale = 0x10E0;
         for (n = 0; n < count; n++) {
-            for (i = 0; i < STONE_COUNT; i++) {
-                if (!g_MagicStones[i].active) {
+            for (i = 0; i < STAR_COUNT; i++) {
+                if (!g_MagicStars[i].active) {
                     break;
                 }
             }
-            if (i >= STONE_COUNT) {
+            if (i >= STAR_COUNT) {
                 break;
             }
-            g_MagicStones[i].active = 1;
-            g_MagicStones[i].frame = 0;
+            g_MagicStars[i].active = 1;
+            g_MagicStars[i].frame = 0;
             random = rand() % 0x1000;
             length = rand() % 180 + 80;
-            g_MagicStones[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
-            g_MagicStones[i].pos.vy = effect->pos.vy + length;
-            g_MagicStones[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
+            g_MagicStars[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
+            g_MagicStars[i].pos.vy = effect->pos.vy + length;
+            g_MagicStars[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
             length = rand() % 110 + 90;
-            g_MagicStones[i].velocity.vx = (rcos(random) * length) >> 12;
-            g_MagicStones[i].velocity.vy = rand() % 170 + 130;
-            g_MagicStones[i].velocity.vz = (rsin(random) * length) >> 12;
-            g_MagicStones[i].velocity.pad = NEXT_INDEX();
-            g_MagicStones[i].spin = rand() % 220 + 150;
-            if (g_MagicStones[i].velocity.pad & 1) {
-                g_MagicStones[i].spin = -g_MagicStones[i].spin;
+            g_MagicStars[i].velocity.vx = (rcos(random) * length) >> 12;
+            g_MagicStars[i].velocity.vy = rand() % 170 + 130;
+            g_MagicStars[i].velocity.vz = (rsin(random) * length) >> 12;
+            g_MagicStars[i].velocity.pad = NEXT_INDEX();
+            g_MagicStars[i].spin = rand() % 220 + 150;
+            if (g_MagicStars[i].velocity.pad & 1) {
+                g_MagicStars[i].spin = -g_MagicStars[i].spin;
             }
             random = rand() % 0x1400 + 0x800 - effect->frame * 4;
-            g_MagicStones[i].size = (scale * random) >> 12;
+            g_MagicStars[i].size = (scale * random) >> 12;
         }
     }
     effect->frame++;
 }
 
-// Turning stones that fall slower and slower.
-void MagicUpdatePebbles(void) {
-    MagicSandWork* work = (MagicSandWork*)0x1F800000;
-    MagicSandEffect* effect = CURRENT_EFFECT;
+// Turning stars that fall slower and slower.
+void MagicUpdateSlowingStars(void) {
+    MagicStardustWork* work = (MagicStardustWork*)0x1F800000;
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -493,37 +494,37 @@ void MagicUpdatePebbles(void) {
     work->center.vx = 0;
     work->center.vy = 0;
     work->center.vz = 0;
-    for (i = 0; i < STONE_COUNT; i++) {
-        if (g_MagicStones[i].active) {
-            if (g_MagicStones[i].frame >= 16) {
-                level = 128 - ((u8)g_MagicStones[i].frame - 16) * 8;
-                g_MagicPebble.color.r = g_MagicPebble.color.g = g_MagicPebble.color.b = level;
+    for (i = 0; i < STAR_COUNT; i++) {
+        if (g_MagicStars[i].active) {
+            if (g_MagicStars[i].frame >= 16) {
+                level = 128 - ((u8)g_MagicStars[i].frame - 16) * 8;
+                g_MagicSlowingStar.color.r = g_MagicSlowingStar.color.g = g_MagicSlowingStar.color.b = level;
             } else {
-                g_MagicPebble.color.r = g_MagicPebble.color.g = g_MagicPebble.color.b = 128;
+                g_MagicSlowingStar.color.r = g_MagicSlowingStar.color.g = g_MagicSlowingStar.color.b = 128;
             }
-            work->center.vz = g_MagicStones[i].pos.pad;
+            work->center.vz = g_MagicStars[i].pos.pad;
             RotMatrix(&work->center, &work->matrix);
-            work->scale.vx = work->scale.vy = work->scale.vz = g_MagicStones[i].size;
+            work->scale.vx = work->scale.vy = work->scale.vz = g_MagicStars[i].size;
             ScaleMatrix(&work->matrix, &work->scale);
-            BattleSetMatrixPosition(&g_MagicStones[i].pos, -(g_MagicStones[i].size >> 3), &work->matrix);
+            BattleSetMatrixPosition(&g_MagicStars[i].pos, -(g_MagicStars[i].size >> 3), &work->matrix);
             SetRotMatrix(&work->matrix);
             SetTransMatrix(&work->matrix);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPebble, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlowingStar, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
-                g_MagicStones[i].pos.vx += g_MagicStones[i].velocity.vx;
-                g_MagicStones[i].pos.vy += g_MagicStones[i].velocity.vy;
-                g_MagicStones[i].pos.vz += g_MagicStones[i].velocity.vz;
-                g_MagicStones[i].velocity.vy += g_MagicStones[i].velocity.pad;
-                g_MagicStones[i].pos.pad += g_MagicStones[i].spin;
-                if (g_MagicStones[i].velocity.vy < 0) {
-                    g_MagicStones[i].velocity.vy = 0;
+                g_MagicStars[i].pos.vx += g_MagicStars[i].velocity.vx;
+                g_MagicStars[i].pos.vy += g_MagicStars[i].velocity.vy;
+                g_MagicStars[i].pos.vz += g_MagicStars[i].velocity.vz;
+                g_MagicStars[i].velocity.vy += g_MagicStars[i].velocity.pad;
+                g_MagicStars[i].pos.pad += g_MagicStars[i].spin;
+                if (g_MagicStars[i].velocity.vy < 0) {
+                    g_MagicStars[i].velocity.vy = 0;
                 } else {
-                    g_MagicStones[i].velocity.pad -= 1;
+                    g_MagicStars[i].velocity.pad -= 1;
                 }
-                if (g_MagicStones[i].pos.vy > 0 || g_MagicStones[i].frame >= PARTICLE_FRAMES) {
-                    g_MagicStones[i].active = 0;
+                if (g_MagicStars[i].pos.vy > 0 || g_MagicStars[i].frame >= PARTICLE_FRAMES) {
+                    g_MagicStars[i].active = 0;
                 }
-                g_MagicStones[i].frame++;
+                g_MagicStars[i].frame++;
             }
         }
     }
@@ -540,41 +541,41 @@ void MagicUpdatePebbles(void) {
         }
         scale = 0x10E0;
         for (n = 0; n < count; n++) {
-            for (i = 0; i < STONE_COUNT; i++) {
-                if (!g_MagicStones[i].active) {
+            for (i = 0; i < STAR_COUNT; i++) {
+                if (!g_MagicStars[i].active) {
                     break;
                 }
             }
-            if (i >= STONE_COUNT) {
+            if (i >= STAR_COUNT) {
                 break;
             }
-            g_MagicStones[i].active = 1;
-            g_MagicStones[i].frame = 0;
+            g_MagicStars[i].active = 1;
+            g_MagicStars[i].frame = 0;
             random = rand() % 0x1000;
             length = rand() % 180 + 80;
-            g_MagicStones[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
-            g_MagicStones[i].pos.vy = effect->pos.vy + length;
-            g_MagicStones[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
-            g_MagicStones[i].pos.pad = NEXT_INDEX();
+            g_MagicStars[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
+            g_MagicStars[i].pos.vy = effect->pos.vy + length;
+            g_MagicStars[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
+            g_MagicStars[i].pos.pad = NEXT_INDEX();
             length = rand() % 85 + 50;
-            g_MagicStones[i].velocity.vx = (rcos(random) * length) >> 12;
-            g_MagicStones[i].velocity.vy = rand() % 130 + 200;
-            g_MagicStones[i].velocity.vz = (rsin(random) * length) >> 12;
-            g_MagicStones[i].velocity.pad = -(rand() % 4 + 4);
-            g_MagicStones[i].spin = rand() % 220 + 150;
-            if (g_MagicStones[i].pos.pad & 1) {
-                g_MagicStones[i].spin = -g_MagicStones[i].spin;
+            g_MagicStars[i].velocity.vx = (rcos(random) * length) >> 12;
+            g_MagicStars[i].velocity.vy = rand() % 130 + 200;
+            g_MagicStars[i].velocity.vz = (rsin(random) * length) >> 12;
+            g_MagicStars[i].velocity.pad = -(rand() % 4 + 4);
+            g_MagicStars[i].spin = rand() % 220 + 150;
+            if (g_MagicStars[i].pos.pad & 1) {
+                g_MagicStars[i].spin = -g_MagicStars[i].spin;
             }
             random = rand() % 0x1400 + 0x800 - effect->frame * 4;
-            g_MagicStones[i].size = (scale * random) >> 12;
+            g_MagicStars[i].size = (scale * random) >> 12;
         }
     }
     effect->frame++;
 }
 
-// Unused: puffs of dust that fall evenly.
-void MagicUpdatePuffs(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
+// Unused: glowing balls that fall evenly.
+void MagicUpdateGlows(void) {
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -583,20 +584,20 @@ void MagicUpdatePuffs(void) {
     s32 n;
     s32 i;
 
-    for (i = 0; i < PUFF_COUNT; i++) {
-        if (g_MagicPuffs[i].active) {
-            level = 128 - (u8)g_MagicPuffs[i].frame * 4;
-            g_MagicPuff.color.r = g_MagicPuff.color.g = g_MagicPuff.color.b = level;
-            BattleSetBillboardMatrix(&g_MagicPuffs[i].pos, g_MagicPuffs[i].size, -(g_MagicPuffs[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    for (i = 0; i < GLOW_COUNT; i++) {
+        if (g_MagicGlows[i].active) {
+            level = 128 - (u8)g_MagicGlows[i].frame * 4;
+            g_MagicGlow.color.r = g_MagicGlow.color.g = g_MagicGlow.color.b = level;
+            BattleSetBillboardMatrix(&g_MagicGlows[i].pos, g_MagicGlows[i].size, -(g_MagicGlows[i].size >> 3));
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
-                g_MagicPuffs[i].pos.vx += g_MagicPuffs[i].velocity.vx;
-                g_MagicPuffs[i].pos.vy += g_MagicPuffs[i].velocity.vy;
-                g_MagicPuffs[i].pos.vz += g_MagicPuffs[i].velocity.vz;
-                if (g_MagicPuffs[i].pos.vy > 0 || g_MagicPuffs[i].frame >= PARTICLE_FRAMES) {
-                    g_MagicPuffs[i].active = 0;
+                g_MagicGlows[i].pos.vx += g_MagicGlows[i].velocity.vx;
+                g_MagicGlows[i].pos.vy += g_MagicGlows[i].velocity.vy;
+                g_MagicGlows[i].pos.vz += g_MagicGlows[i].velocity.vz;
+                if (g_MagicGlows[i].pos.vy > 0 || g_MagicGlows[i].frame >= PARTICLE_FRAMES) {
+                    g_MagicGlows[i].active = 0;
                 }
-                g_MagicPuffs[i].frame++;
+                g_MagicGlows[i].frame++;
             }
         }
     }
@@ -613,35 +614,35 @@ void MagicUpdatePuffs(void) {
         }
         scale = 0x1400;
         for (n = 0; n < count; n++) {
-            for (i = 0; i < PUFF_COUNT; i++) {
-                if (!g_MagicPuffs[i].active) {
+            for (i = 0; i < GLOW_COUNT; i++) {
+                if (!g_MagicGlows[i].active) {
                     break;
                 }
             }
-            if (i >= PUFF_COUNT) {
+            if (i >= GLOW_COUNT) {
                 break;
             }
-            g_MagicPuffs[i].active = 1;
-            g_MagicPuffs[i].frame = 0;
+            g_MagicGlows[i].active = 1;
+            g_MagicGlows[i].frame = 0;
             random = rand() % 0x1000;
             length = rand() % 180 + 80;
-            g_MagicPuffs[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
-            g_MagicPuffs[i].pos.vy = effect->pos.vy + length;
-            g_MagicPuffs[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
+            g_MagicGlows[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
+            g_MagicGlows[i].pos.vy = effect->pos.vy + length;
+            g_MagicGlows[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
             length = rand() % 110 + 90;
-            g_MagicPuffs[i].velocity.vx = (rcos(random) * length) >> 12;
-            g_MagicPuffs[i].velocity.vy = rand() % 180 + 120;
-            g_MagicPuffs[i].velocity.vz = (rsin(random) * length) >> 12;
+            g_MagicGlows[i].velocity.vx = (rcos(random) * length) >> 12;
+            g_MagicGlows[i].velocity.vy = rand() % 180 + 120;
+            g_MagicGlows[i].velocity.vz = (rsin(random) * length) >> 12;
             random = rand() % 0x1200 + 0xA00;
-            g_MagicPuffs[i].size = (scale * random) >> 12;
+            g_MagicGlows[i].size = (scale * random) >> 12;
         }
     }
     effect->frame++;
 }
 
-// Puffs of dust that fall slower and slower.
-void MagicUpdateHeavyPuffs(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
+// Glowing balls that fall slower and slower.
+void MagicUpdateSlowingGlows(void) {
+    MagicStardustEffect* effect = CURRENT_EFFECT;
     s32 count;
     s32 random;
     s32 length;
@@ -650,26 +651,26 @@ void MagicUpdateHeavyPuffs(void) {
     s32 n;
     s32 i;
 
-    for (i = 0; i < PUFF_COUNT; i++) {
-        if (g_MagicPuffs[i].active) {
-            level = 128 - (u8)g_MagicPuffs[i].frame * 4;
-            g_MagicHeavyPuff.color.r = g_MagicHeavyPuff.color.g = g_MagicHeavyPuff.color.b = level;
-            BattleSetBillboardMatrix(&g_MagicPuffs[i].pos, g_MagicPuffs[i].size, -(g_MagicPuffs[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeavyPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    for (i = 0; i < GLOW_COUNT; i++) {
+        if (g_MagicGlows[i].active) {
+            level = 128 - (u8)g_MagicGlows[i].frame * 4;
+            g_MagicSlowingGlow.color.r = g_MagicSlowingGlow.color.g = g_MagicSlowingGlow.color.b = level;
+            BattleSetBillboardMatrix(&g_MagicGlows[i].pos, g_MagicGlows[i].size, -(g_MagicGlows[i].size >> 3));
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlowingGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
-                g_MagicPuffs[i].pos.vx += g_MagicPuffs[i].velocity.vx;
-                g_MagicPuffs[i].pos.vy += g_MagicPuffs[i].velocity.vy;
-                g_MagicPuffs[i].pos.vz += g_MagicPuffs[i].velocity.vz;
-                g_MagicPuffs[i].velocity.vy += g_MagicPuffs[i].velocity.pad;
-                if (g_MagicPuffs[i].velocity.vy < 0) {
-                    g_MagicPuffs[i].velocity.vy = 0;
+                g_MagicGlows[i].pos.vx += g_MagicGlows[i].velocity.vx;
+                g_MagicGlows[i].pos.vy += g_MagicGlows[i].velocity.vy;
+                g_MagicGlows[i].pos.vz += g_MagicGlows[i].velocity.vz;
+                g_MagicGlows[i].velocity.vy += g_MagicGlows[i].velocity.pad;
+                if (g_MagicGlows[i].velocity.vy < 0) {
+                    g_MagicGlows[i].velocity.vy = 0;
                 } else {
-                    g_MagicPuffs[i].velocity.pad -= 1;
+                    g_MagicGlows[i].velocity.pad -= 1;
                 }
-                if (g_MagicPuffs[i].pos.vy > 0 || g_MagicPuffs[i].frame >= PARTICLE_FRAMES) {
-                    g_MagicPuffs[i].active = 0;
+                if (g_MagicGlows[i].pos.vy > 0 || g_MagicGlows[i].frame >= PARTICLE_FRAMES) {
+                    g_MagicGlows[i].active = 0;
                 }
-                g_MagicPuffs[i].frame++;
+                g_MagicGlows[i].frame++;
             }
         }
     }
@@ -686,28 +687,28 @@ void MagicUpdateHeavyPuffs(void) {
         }
         scale = 0x1400;
         for (n = 0; n < count; n++) {
-            for (i = 0; i < PUFF_COUNT; i++) {
-                if (!g_MagicPuffs[i].active) {
+            for (i = 0; i < GLOW_COUNT; i++) {
+                if (!g_MagicGlows[i].active) {
                     break;
                 }
             }
-            if (i >= PUFF_COUNT) {
+            if (i >= GLOW_COUNT) {
                 break;
             }
-            g_MagicPuffs[i].active = 1;
-            g_MagicPuffs[i].frame = 0;
+            g_MagicGlows[i].active = 1;
+            g_MagicGlows[i].frame = 0;
             random = rand() % 0x1000;
             length = rand() % 180 + 80;
-            g_MagicPuffs[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
-            g_MagicPuffs[i].pos.vy = effect->pos.vy + length;
-            g_MagicPuffs[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
+            g_MagicGlows[i].pos.vx = effect->pos.vx + ((rcos(random) * length) >> 12);
+            g_MagicGlows[i].pos.vy = effect->pos.vy + length;
+            g_MagicGlows[i].pos.vz = effect->pos.vz + ((rsin(random) * length) >> 12);
             length = rand() % 90 + 50;
-            g_MagicPuffs[i].velocity.vx = (rcos(random) * length) >> 12;
-            g_MagicPuffs[i].velocity.vy = rand() % 130 + 200;
-            g_MagicPuffs[i].velocity.vz = (rsin(random) * length) >> 12;
-            g_MagicPuffs[i].velocity.pad = -(rand() % 4 + 4);
+            g_MagicGlows[i].velocity.vx = (rcos(random) * length) >> 12;
+            g_MagicGlows[i].velocity.vy = rand() % 130 + 200;
+            g_MagicGlows[i].velocity.vz = (rsin(random) * length) >> 12;
+            g_MagicGlows[i].velocity.pad = -(rand() % 4 + 4);
             random = rand() % 0x1000 + 0x800;
-            g_MagicPuffs[i].size = (scale * random) >> 12;
+            g_MagicGlows[i].size = (scale * random) >> 12;
         }
     }
     effect->frame++;
@@ -776,9 +777,9 @@ void MagicAddGreyBars(s32 level) {
     g_MagicPrimBuffer = poly;
 }
 
-void MagicUpdateSandstorm(void) {
-    MagicSandEffect* effect = CURRENT_EFFECT;
-    MagicSandEffect* child;
+void MagicUpdateStardust(void) {
+    MagicStardustEffect* effect = CURRENT_EFFECT;
+    MagicStardustEffect* child;
     BattleEvent* event;
     s32 fade;
     s32 size; // of the cloud, then of a ring
@@ -793,18 +794,18 @@ void MagicUpdateSandstorm(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x265);
     }
     if (effect->frame == 31) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePebbles)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSlowingStars)];
         child->pos = effect->pos;
     }
     if (effect->frame == 31) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHeavyPuffs)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSlowingGlows)];
         child->pos = effect->pos;
     }
     if (effect->frame == 8) {
-        g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpecks)].pos = effect->pos;
+        g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSkyTiles)].pos = effect->pos;
     }
     if (effect->frame == 54) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBanner)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShootingStar)];
         child->pos.vx = 170;
         child->pos.vy = -80;
         child->angle = -0x4D2;
@@ -855,12 +856,12 @@ void MagicUpdateSandstorm(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicSandEffect* effect;
+    MagicStardustEffect* effect;
     s32 i;
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSandstorm)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStardust)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -0x10E0;
     effect->size = 0x900;
@@ -868,14 +869,14 @@ void MagicBeginAnimation(void) {
     for (i = 0; i < GRAIN_COUNT; i++) {
         g_MagicGrains[i].active = 0;
     }
-    for (i = 0; i < STONE_COUNT; i++) {
-        g_MagicStones[i].active = 0;
+    for (i = 0; i < STAR_COUNT; i++) {
+        g_MagicStars[i].active = 0;
     }
-    for (i = 0; i < PUFF_COUNT; i++) {
-        g_MagicPuffs[i].active = 0;
+    for (i = 0; i < GLOW_COUNT; i++) {
+        g_MagicGlows[i].active = 0;
     }
-    for (i = 0; i < SPECK_COUNT; i++) {
-        g_MagicSpecks[i].active = 0;
+    for (i = 0; i < SKY_TILE_COUNT; i++) {
+        g_MagicSkyTiles[i].active = 0;
     }
     g_MagicRandomIndex = rand() % 256;
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x128);

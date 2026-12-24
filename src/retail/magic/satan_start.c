@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
 
-extern RECT g_MagicLoadRect;
-extern u_long g_MagicLoadData[];
+extern RECT g_MagicMaskRect;
+extern u_long g_MagicMaskTexel[];
 
 // Keeps the battle waiting until the part of the scene with this flag is over.
 void MagicWaitScenePart(void) {
@@ -25,7 +25,7 @@ void MagicSelectSatanPage(void) {
 void MagicStartSatan(s32 targetMask, s32 casterIndex) {
     g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectSatanPage)];
     BattleSetLoadTimToVram(g_MagicTimData, 3, 0x80, 0);
-    BattleEnqueueLoadImage(&g_MagicLoadRect, g_MagicLoadData);
+    BattleEnqueueLoadImage(&g_MagicMaskRect, g_MagicMaskTexel);
     g_BattleEffectSlots[BattleEffectRegister(MagicWaitScenePart)].phase = SCENE_FIRST_PART;
     BattleEffectRegister(MagicInitSatanScene);
     g_MagicTargetMask = targetMask;
