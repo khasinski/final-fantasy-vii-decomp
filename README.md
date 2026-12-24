@@ -79,6 +79,7 @@ Put the disc images (bin/cue) under `disc/`, named as in the table, e.g.
 ```sh
 make VERSION=PREVIEWS extract                      # disc -> disc/extracted/, assets/PREVIEWS/main.exe
 make VERSION=PREVIEWS overlay-configs              # unpack the overlays into original/
+make VERSION=SAMPLER extract overlay-configs       # same for the Sampler disc (needed for verify-all)
 make VERSION=PREVIEWS check                        # build the executable and compare it
 make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
@@ -97,7 +98,8 @@ address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist]
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
 `SubDrawSeaFloor` load some values through the macros of `loads.h`, and `SubSeaSplit`, `SubRotPlayer` and
-`SubLengthXZ` tie variables to registers. The reasons are in the sources.
+`SubLengthXZ` tie variables to registers. The reasons are in the sources and in
+[docs/submar-exceptions.md](docs/submar-exceptions.md).
 
 The inputs are the local Disc 1 BINs, the Previews demo and the toolchain. Some shared sources include textures and
 models of the Previews battle and menu modules. The build needs nothing else. Only `check_retail_names.py` and
