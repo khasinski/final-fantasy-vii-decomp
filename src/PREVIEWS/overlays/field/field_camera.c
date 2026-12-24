@@ -78,9 +78,9 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         if (models[i].modelEntryIndex == NO_MODEL) {
             continue;
         }
-        pos.vx = (g_FieldEntity[i].PosX >> 12) + g_FieldEntity[i].OffsetX;
-        pos.vy = (g_FieldEntity[i].PosY >> 12) + g_FieldEntity[i].OffsetY;
-        pos.vz = (g_FieldEntity[i].PosZ >> 12) + g_FieldEntity[i].OffsetZ - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX) + g_FieldEntity[i].OffsetX;
+        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY) + g_FieldEntity[i].OffsetY;
+        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) + g_FieldEntity[i].OffsetZ - 10;
         g_FieldModelData->models[models[i].modelEntryIndex].translationX = pos.vx;
         g_FieldModelData->models[models[i].modelEntryIndex].translationY = pos.vy;
         g_FieldModelData->models[models[i].modelEntryIndex].translationZ = pos.vz;
@@ -98,7 +98,8 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
             *getScratchAddr(0) = ANIM_MOVE_BONES | ANIM_TURN_MODEL;
             FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &identity,
-                                    g_FieldEntity[i].activeAnimId, g_FieldEntity[i].animCurrentFrame >> 4);
+                                    g_FieldEntity[i].activeAnimId,
+                                    g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
             matrixDst = (u32*)g_FieldModelData->models[models[i].modelEntryIndex].partMatrices;
             matrixSrc = (u32*)&g_FieldCamera->lookAt;
             matrixDst[0] = matrixSrc[0];
@@ -112,7 +113,8 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         } else {
             *getScratchAddr(0) = ANIM_MOVE_BONES | ANIM_TURN_MODEL;
             FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &g_FieldCamera->lookAt,
-                                    g_FieldEntity[i].activeAnimId, g_FieldEntity[i].animCurrentFrame >> 4);
+                                    g_FieldEntity[i].activeAnimId,
+                                    g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
         }
     }
 
@@ -120,9 +122,9 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         if (models[i].modelEntryIndex == NO_MODEL) {
             continue;
         }
-        pos.vx = g_FieldEntity[i].PosX >> 12;
-        pos.vy = g_FieldEntity[i].PosY >> 12;
-        pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
+        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
+        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
 
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) >= MAX_MODEL_DEPTH) {
             continue;
@@ -140,9 +142,9 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
 
     for (i = 0; i < g_FieldState.modelCount; i++) {
         if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].kawaiState == KAWAI_REQUESTED) {
-            pos.vx = g_FieldEntity[i].PosX >> 12;
-            pos.vy = g_FieldEntity[i].PosY >> 12;
-            pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
+            pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
+            pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
+            pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
             if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
                 if (KawaiExecute(&g_FieldModelData->models[models[i].modelEntryIndex], g_FieldEntity[i].kawaiParams,
                                  models[i].modelEntryIndex, &g_FieldCamera->lookAt) == 1) {

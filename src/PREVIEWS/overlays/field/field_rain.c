@@ -90,15 +90,15 @@ void FieldRainUpdate(void) {
                 g_FieldRain[i].wait = 7;
 
                 g_FieldRain[i].p2.vx =
-                    (g_FieldEntity[player].PosX >> 12) + g_RandomTable[g_FieldRain[i].rndSeed & 0xFF] * 12 - 1536;
+                    FROM_FIXED(g_FieldEntity[player].PosX) + g_RandomTable[g_FieldRain[i].rndSeed & 0xFF] * 12 - 1536;
 
                 seed3 = g_FieldRain[i].rndSeed * 3;
-                g_FieldRain[i].p2.vy = (g_FieldEntity[player].PosY >> 12) + g_RandomTable[seed3] * 12 - 1536;
+                g_FieldRain[i].p2.vy = FROM_FIXED(g_FieldEntity[player].PosY) + g_RandomTable[seed3] * 12 - 1536;
 
                 g_FieldRain[i].p1.vx = g_FieldRain[i].p2.vx;
                 g_FieldRain[i].p1.vy = g_FieldRain[i].p2.vy;
 
-                g_FieldRain[i].z = (g_FieldEntity[player].PosZ >> 12) - 768;
+                g_FieldRain[i].z = FROM_FIXED(g_FieldEntity[player].PosZ) - 768;
             } else {
                 g_FieldRain[i].wait = 1;
                 g_FieldRain[i].render = 0;

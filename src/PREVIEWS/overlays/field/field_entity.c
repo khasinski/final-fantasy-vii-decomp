@@ -61,8 +61,8 @@ void FieldEntityInitPos(void) {
                  3)
                 << 12;
         } else {
-            g_FieldEntity[g_PlayerModelId].PosX = g_FieldState.pcPosX << 12;
-            g_FieldEntity[g_PlayerModelId].PosY = g_FieldState.pcPosY << 12;
+            g_FieldEntity[g_PlayerModelId].PosX = TO_FIXED(g_FieldState.pcPosX);
+            g_FieldEntity[g_PlayerModelId].PosY = TO_FIXED(g_FieldState.pcPosY);
             FieldEntityVectorSub(&edge1, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1],
                                  &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3]);
             FieldEntityVectorSub(&edge2, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2],
@@ -76,7 +76,7 @@ void FieldEntityInitPos(void) {
         }
         g_FieldEntity[g_PlayerModelId].SolidRange = (34 * g_FieldState.currentFieldScale) >> 9;
         g_FieldEntity[g_PlayerModelId].MoveSpeed = g_FieldState.currentFieldScale << 10 >> 9;
-        g_FieldEntity[g_PlayerModelId].animSpeed = 16;
+        g_FieldEntity[g_PlayerModelId].animSpeed = ANIM_SPEED_ONE;
     }
     for (i = 0; i < g_FieldState.modelCount; i++) {
         g_FieldEntity[i].MoveDirAdd = 0;
@@ -109,12 +109,14 @@ static void FieldEntityAnimationUpdate(s32 modelId) {
             g_FieldEntity[modelId].animCurrentFrame += g_FieldEntity[modelId].animSpeed;
             if (modelId == g_PlayerModelId && !g_FieldState.characterLock) {
                 g_FieldEntity[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1;
-                if (g_FieldEntity[modelId].animCurrentFrame > (g_FieldEntity[modelId].animLastFrame << 4)) {
+                if (g_FieldEntity[modelId].animCurrentFrame >
+                    (g_FieldEntity[modelId].animLastFrame << ANIM_FRAME_SHIFT)) {
                     g_FieldEntity[modelId].animCurrentFrame = 0;
                 }
             } else {
-                if (g_FieldEntity[modelId].animCurrentFrame > (g_FieldEntity[modelId].animLastFrame << 4)) {
-                    g_FieldEntity[modelId].animCurrentFrame = g_FieldEntity[modelId].animLastFrame << 4;
+                if (g_FieldEntity[modelId].animCurrentFrame >
+                    (g_FieldEntity[modelId].animLastFrame << ANIM_FRAME_SHIFT)) {
+                    g_FieldEntity[modelId].animCurrentFrame = g_FieldEntity[modelId].animLastFrame << ANIM_FRAME_SHIFT;
                 }
             }
         }
@@ -353,7 +355,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                     g_FieldEntity[i].MoveStep--;
                                     g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
                                     if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame << 4;
+                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
+                                                                            << ANIM_FRAME_SHIFT;
                                     }
                                 }
                             }
@@ -364,7 +367,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                 } else {
                                     g_FieldEntity[i].MoveStep++;
                                     g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame > (g_FieldEntity[i].animLastFrame << 4)) {
+                                    if (g_FieldEntity[i].animCurrentFrame >
+                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
                                         g_FieldEntity[i].animCurrentFrame = 0;
                                     }
                                 }
@@ -377,7 +381,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                     g_FieldEntity[i].MoveStep--;
                                     g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
                                     if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame << 4;
+                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
+                                                                            << ANIM_FRAME_SHIFT;
                                     }
                                 }
                             }
@@ -388,7 +393,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                 } else {
                                     g_FieldEntity[i].MoveStep++;
                                     g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame > (g_FieldEntity[i].animLastFrame << 4)) {
+                                    if (g_FieldEntity[i].animCurrentFrame >
+                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
                                         g_FieldEntity[i].animCurrentFrame = 0;
                                     }
                                 }
@@ -401,7 +407,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                         } else {
                             g_FieldEntity[i].MoveStep++;
                             g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                            if (g_FieldEntity[i].animCurrentFrame > (g_FieldEntity[i].animLastFrame << 4)) {
+                            if (g_FieldEntity[i].animCurrentFrame >
+                                (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
                                 g_FieldEntity[i].animCurrentFrame = 0;
                             }
                         }
@@ -449,7 +456,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                     g_FieldEntity[i].MoveStep--;
                                     g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
                                     if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame << 4;
+                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
+                                                                            << ANIM_FRAME_SHIFT;
                                     }
                                 }
                             }
@@ -460,7 +468,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                 } else {
                                     g_FieldEntity[i].MoveStep++;
                                     g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame > (g_FieldEntity[i].animLastFrame << 4)) {
+                                    if (g_FieldEntity[i].animCurrentFrame >
+                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
                                         g_FieldEntity[i].animCurrentFrame = 0;
                                     }
                                 }
@@ -473,7 +482,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                     g_FieldEntity[i].MoveStep--;
                                     g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
                                     if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame << 4;
+                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
+                                                                            << ANIM_FRAME_SHIFT;
                                     }
                                 }
                             }
@@ -484,7 +494,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                 } else {
                                     g_FieldEntity[i].MoveStep++;
                                     g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame > (g_FieldEntity[i].animLastFrame << 4)) {
+                                    if (g_FieldEntity[i].animCurrentFrame >
+                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
                                         g_FieldEntity[i].animCurrentFrame = 0;
                                     }
                                 }
@@ -497,7 +508,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                         } else {
                             g_FieldEntity[i].MoveStep++;
                             g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                            if (g_FieldEntity[i].animCurrentFrame > (g_FieldEntity[i].animLastFrame << 4)) {
+                            if (g_FieldEntity[i].animCurrentFrame >
+                                (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
                                 g_FieldEntity[i].animCurrentFrame = 0;
                             }
                         }
@@ -533,15 +545,15 @@ void FieldEntityCheckTalk(void) {
     s16 bestDiff;
 
     if ((g_FieldState.activeKeys & PAD_CIRCLE) && !(g_FieldState.activeKeysPrev & PAD_CIRCLE)) {
-        start.vx = g_FieldEntity[g_PlayerModelId].PosX >> 12;
-        start.vy = g_FieldEntity[g_PlayerModelId].PosY >> 12;
-        start.vz = g_FieldEntity[g_PlayerModelId].PosZ >> 12;
+        start.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX);
+        start.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY);
+        start.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ);
         for (i = 0; i < g_FieldState.modelCount; i++) {
             diffs[i] = NO_TALK;
             if (i != g_PlayerModelId && !g_FieldEntity[i].TalkOff) {
-                target.vx = g_FieldEntity[i].PosX >> 12;
-                target.vy = g_FieldEntity[i].PosY >> 12;
-                target.vz = g_FieldEntity[i].PosZ >> 12;
+                target.vx = FROM_FIXED(g_FieldEntity[i].PosX);
+                target.vy = FROM_FIXED(g_FieldEntity[i].PosY);
+                target.vz = FROM_FIXED(g_FieldEntity[i].PosZ);
                 if ((start.vx != target.vx || start.vy != target.vy) && start.vz - target.vz > -256 &&
                     start.vz - target.vz < 256) {
                     diffs[i] =
@@ -629,10 +641,10 @@ static s32 FieldEntityAutoMove(FieldEntity* data, s16 targetRadius) {
     s32 dy;
     s32 thresholdSq;
 
-    start.vx = data->PosX >> 12;
-    start.vy = data->PosY >> 12;
-    target.vx = data->MoveEndX >> 12;
-    target.vy = data->MoveEndY >> 12;
+    start.vx = FROM_FIXED(data->PosX);
+    start.vy = FROM_FIXED(data->PosY);
+    target.vx = FROM_FIXED(data->MoveEndX);
+    target.vy = FROM_FIXED(data->MoveEndY);
     dx = target.vx - start.vx;
     dy = target.vy - start.vy;
     distanceSq = dx * dx + dy * dy;
@@ -896,11 +908,11 @@ static s32 FieldEntityMove(s16 modelId) {
         !finalCorrection) {
         g_FieldEntity[modelId].PosX = vectors[3].vx;
         g_FieldEntity[modelId].PosY = vectors[3].vy;
-        g_FieldEntity[modelId].PosZ = vectors[3].vz << 12;
+        g_FieldEntity[modelId].PosZ = TO_FIXED(vectors[3].vz);
         if (g_FieldEntity[modelId].scriptedMoveMode == SMODE_NONE && modelId == g_PlayerModelId) {
             u8 activeAnimation;
 
-            g_FieldEntity[modelId].animSpeed = 16;
+            g_FieldEntity[modelId].animSpeed = ANIM_SPEED_ONE;
             if (g_FieldKeyState & PAD_CROSS) {
                 activeAnimation = 0;
                 if (g_FieldModelData->models[g_FieldModelLoaderData[modelId].modelEntryIndex].animationCount >
@@ -936,10 +948,10 @@ static s32 FieldEntityCollisionCheck(s16 modelId, VECTOR* pos) {
     collisionRadius = g_FieldEntity[modelId].SolidRange;
     for (i = 0; i < g_FieldState.modelCount; i++) {
         if (i != modelId && !g_FieldEntity[i].SolidOff) {
-            dz = (g_FieldEntity[i].PosZ >> 12) - pos->vz;
+            dz = FROM_FIXED(g_FieldEntity[i].PosZ) - pos->vz;
             if (dz > -127 && dz < 128) {
-                dx = (g_FieldEntity[i].PosX - pos->vx) >> 12;
-                dy = (g_FieldEntity[i].PosY - pos->vy) >> 12;
+                dx = FROM_FIXED(g_FieldEntity[i].PosX - pos->vx);
+                dy = FROM_FIXED(g_FieldEntity[i].PosY - pos->vy);
                 thresholdSq = (collisionRadius + g_FieldEntity[i].SolidRange) / 2;
                 thresholdSq *= thresholdSq;
                 distanceSq = dx * dx + dy * dy;
@@ -989,13 +1001,13 @@ static s32 FieldEntityLineCheck(FieldEntity* entity, FieldLine* lines, VECTOR* p
     s32 result;
     s32 i;
 
-    from->vx = entity->PosX >> 12;
-    from->vy = entity->PosY >> 12;
+    from->vx = FROM_FIXED(entity->PosX);
+    from->vy = FROM_FIXED(entity->PosY);
     result = 0;
-    from->vz = entity->PosZ >> 12;
-    to->vx = pos->vx >> 12;
-    to->vy = pos->vy >> 12;
-    to->vz = entity->PosZ >> 12;
+    from->vz = FROM_FIXED(entity->PosZ);
+    to->vx = FROM_FIXED(pos->vx);
+    to->vy = FROM_FIXED(pos->vy);
+    to->vz = FROM_FIXED(entity->PosZ);
     for (i = 0; i < LEN(g_FieldLines); i++, lines++) {
         if (lines->isActive == 1) {
             lines->isOnLine = 0;
@@ -1043,9 +1055,9 @@ void FieldEntityLineInteract(FieldEntity* entity, FieldLine* lines) {
     s32 distanceSq;
     s32 i;
 
-    from->vx = entity->PosX >> 12;
-    from->vy = entity->PosY >> 12;
-    from->vz = entity->PosZ >> 12;
+    from->vx = FROM_FIXED(entity->PosX);
+    from->vy = FROM_FIXED(entity->PosY);
+    from->vz = FROM_FIXED(entity->PosZ);
 
     for (i = 0; i < LEN(g_FieldLines); i++, lines++) {
         if (lines->isActive == 1 && entity->scriptedMoveMode == SMODE_NONE) {
@@ -1087,12 +1099,12 @@ static void FieldEntityGatewayCheck(FieldEntity* entity, FieldGateway* gateways,
     s32 sideTo;
     s32 i;
 
-    from->vx = entity->PosX >> 12;
-    from->vy = entity->PosY >> 12;
-    from->vz = entity->PosZ >> 12;
-    to->vx = pos->vx >> 12;
-    to->vy = pos->vy >> 12;
-    to->vz = entity->PosZ >> 12;
+    from->vx = FROM_FIXED(entity->PosX);
+    from->vy = FROM_FIXED(entity->PosY);
+    from->vz = FROM_FIXED(entity->PosZ);
+    to->vx = FROM_FIXED(pos->vx);
+    to->vy = FROM_FIXED(pos->vy);
+    to->vz = FROM_FIXED(entity->PosZ);
 
     for (i = 0; i < LEN(g_FieldTriggers->gateways); i++, gateways++) {
         if (gateways->fieldMapId != NO_GATEWAY) {
@@ -1146,9 +1158,9 @@ static void FieldEntityTriggerCheck(FieldEntity* entity, FieldBgTrigger* trigger
     u16 soundIds[4] = {SFX_NULL, SFX_METAL_DOOR, SFX_WOOD_DOOR, SFX_QUICK_SWIPE};
     s32 i;
 
-    from->vx = entity->PosX >> 12;
-    from->vy = entity->PosY >> 12;
-    from->vz = entity->PosZ >> 12;
+    from->vx = FROM_FIXED(entity->PosX);
+    from->vy = FROM_FIXED(entity->PosY);
+    from->vz = FROM_FIXED(entity->PosZ);
 
     for (i = 0; i < LEN(g_FieldTriggers->triggers); i++, triggers++) {
         if (triggers->backgroundGroupId != 0xFF) {

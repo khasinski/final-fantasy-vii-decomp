@@ -4,7 +4,11 @@
 #include "main/cd.h"
 #include "main/sysmenu.h"
 
-#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * 8)
+// Sizes in the tables after the header, see FieldScriptHeader
+#define ENTITY_NAME_SIZE 8
+#define ENTITY_SCRIPTS_SIZE (SCRIPTS_PER_ENTITY * 2)
+
+#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * ENTITY_NAME_SIZE)
 
 #define GET_FIELD_SCRIPT_OFFSET(dst, scriptOffset, entityDataOffset, extrasHeaderSize)                                 \
     (dst) = *((u8*)((scriptOffset) + (entityDataOffset) + (extrasHeaderSize) + (u_long)g_FieldScripts) +               \
@@ -18,6 +22,19 @@
 #define NO_LINE 0xFF
 #define NO_ENTITY 0xFF
 
+// Entities of a map: 48 at most, with 32 scripts each. A script runs on one of 8 priorities.
+#define MAX_ENTITIES 48
+#define NUM_PRIORITIES 8
+#define SCRIPTS_PER_ENTITY 32
+
+// Positions have 12 fraction bits, animation frames 4. A turn has 256 steps.
+#define TO_FIXED(x) ((x) << 12)
+#define FROM_FIXED(x) ((x) >> 12)
+#define FIXED_TO_S16(x) (((x) << 4) >> 16)
+#define ANIM_FRAME_SHIFT 4
+#define ANIM_SPEED_ONE (1 << ANIM_FRAME_SHIFT)
+#define FULL_TURN 256
+
 // Textures of the faces: two eyes and a mouth for each model.
 #define NUM_FACES 33
 #define NO_FACE_TEXTURE 126
@@ -26,6 +43,13 @@
 // First word of the data of a model part
 #define PART_SCALED 1
 #define PART_LIT 2
+
+// Text windows, in pixels: rows of text and the frame around them; where a window has to stay
+#define ROW_HEIGHT 16
+#define WINDOW_BORDER 9
+#define WINDOW_MIN_POS 8
+#define WINDOW_MAX_X 312
+#define WINDOW_MAX_Y 224
 
 // Bits of g_DebugLevel and g_DebugActorFlags: where the event debugger prints.
 #define DEBUG_PAGE 1   // on the debug pages
@@ -110,6 +134,25 @@ typedef enum {
     DEBUG_RUN_STEP,
 } FieldDebugRunMode;
 
+// Banks of the script variables, two to a parameter byte. The savemap has five banks of 256 bytes, each with a number
+// for 8 and one for 16 bits; the variables of the map are lost when it is left. The opcodes SETX, GETX and SEARCHX take
+// only the numbers for 8 bits.
+typedef enum {
+    BANK_CONST, // the parameter is the value
+    BANK1_8,
+    BANK1_16,
+    BANK2_8,
+    BANK2_16,
+    BANK_MAP_8,
+    BANK_MAP_16,
+    BANK5_16,
+    BANK3_8 = 11,
+    BANK3_16,
+    BANK4_8,
+    BANK4_16,
+    BANK5_8,
+} FieldBank;
+
 // Scripts every entity has; the ones after them are called by other scripts.
 typedef enum {
     SCRIPT_MAIN,
@@ -129,7 +172,7 @@ typedef enum {
 // Codes of the field text.
 
 typedef enum {
-    TEXT_CMD_GRAY = 0xD2,
+    TEXT_CMD_GRAY = TEXT_ATTR_COLOR,
     TEXT_CMD_BLUE,
     TEXT_CMD_RED,
     TEXT_CMD_PURPLE,
@@ -137,8 +180,8 @@ typedef enum {
     TEXT_CMD_CYAN,
     TEXT_CMD_YELLOW,
     TEXT_CMD_WHITE,
-    TEXT_CMD_FLASH,
-    TEXT_CMD_RAINBOW,
+    TEXT_CMD_FLASH = TEXT_ATTR_BLINK,
+    TEXT_CMD_RAINBOW = TEXT_ATTR_RAINBOW,
     TEXT_CMD_WAIT_OK,
     TEXT_CMD_WAIT,    // u16 frames follow
     TEXT_CMD_DECIMAL, // variable of the window, see MPARA
@@ -146,7 +189,7 @@ typedef enum {
     TEXT_CMD_SCROLL_OK,
     TEXT_CMD_DECIMAL_PAD, // filled up with spaces
     TEXT_CMD_STRING,      // u16 address in the memory banks and u16 length follow
-    TEXT_CMD_PADDING = 0xE9,
+    TEXT_CMD_FIXED_PITCH = TEXT_ATTR_FIXED_PITCH,
 } FieldTextCommand;
 
 typedef struct {
@@ -341,7 +384,7 @@ extern DRAWENV g_BgLayer3EndEnvs[2];
 extern s16 g_PosCursorX;
 extern s16 g_PosCursorY;
 extern s16 g_FieldMovieJustEnded;
-extern u8 g_DebugActorTraced[48];
+extern u8 g_DebugActorTraced[MAX_ENTITIES];
 extern u8 g_PosCursorDisabled;
 extern u8 g_WindowReplaceBank[NUM_WINDOWS][NUM_WINDOW_PARAMS];
 extern u16 g_WindowReplaceBankAddr[NUM_WINDOWS][NUM_WINDOW_PARAMS];
@@ -354,7 +397,7 @@ extern char g_DebugMessageBuffer[];
 extern FieldFaceTextureHeader* g_FieldFaceTextureData;
 extern FieldSplashEntry* g_FieldKawaiSplashEntries;
 extern u8* g_FieldModelLoadCursor;
-extern u8 g_FieldSavedScriptIds[48][8];
+extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
 extern s32 (*g_FieldOpcodes[256])(void);
 extern char g_FieldDebugDigits[32];
 

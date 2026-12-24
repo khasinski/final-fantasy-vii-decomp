@@ -67,9 +67,9 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
     s32 distance;
 
     pos = (VECTOR*)getScratchAddr(0);
-    pos->vx = player->PosX >> 12;
-    pos->vy = player->PosY >> 12;
-    pos->vz = player->PosZ >> 12;
+    pos->vx = FROM_FIXED(player->PosX);
+    pos->vy = FROM_FIXED(player->PosY);
+    pos->vz = FROM_FIXED(player->PosZ);
 
     if (!g_FieldState.characterLock) {
         for (i = 0; i < LEN(g_FieldTriggers->gateways); i++, gateways++) {
@@ -254,7 +254,7 @@ void FIELD_Main(void) {
             AkaoExec();
             g_AkaoCmd.opcode = AKAO_FADE_PLAY_MUSIC;
             g_AkaoCmd.params[1] = 4;
-            g_AkaoCmd.params[0] = g_FieldState.nextFieldMusic;
+            g_AkaoCmd.params[0] = (u_long)g_FieldState.nextFieldMusic;
             AkaoExec();
         }
         FieldMainLoop();

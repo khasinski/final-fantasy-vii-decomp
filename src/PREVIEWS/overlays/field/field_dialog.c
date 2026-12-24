@@ -83,12 +83,12 @@ void FieldWindowReset(s16 window) {
     s32 i;
 
     if (window == 1) {
-        g_WindowData[window].y = 8;
+        g_WindowData[window].y = WINDOW_MIN_POS;
     } else {
         g_WindowData[window].y = 149;
     }
 
-    g_WindowData[window].x = 8;
+    g_WindowData[window].x = WINDOW_MIN_POS;
     g_WindowData[window].width = 304;
     g_WindowData[window].height = 73;
     g_WindowData[window].currentWidth = 1;
@@ -147,29 +147,29 @@ void FieldWindowResetTextAll(void) {
 }
 
 void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
-    if (x < 8) {
+    if (x < WINDOW_MIN_POS) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("win limit x=", x, 2);
         }
-        x = 8;
+        x = WINDOW_MIN_POS;
     }
-    if (x + width > 312) {
+    if (x + width > WINDOW_MAX_X) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("win limit x=", x + width, 3); // only the text: there is no form for 3 digits
         }
-        x = 312 - width;
+        x = WINDOW_MAX_X - width;
     }
-    if (y < 8) {
+    if (y < WINDOW_MIN_POS) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("win limit y=", y, 2);
         }
-        y = 8;
+        y = WINDOW_MIN_POS;
     }
-    if (y + height > 224) {
+    if (y + height > WINDOW_MAX_Y) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("win limit y=", y + height, 3);
         }
-        y = 224 - height;
+        y = WINDOW_MAX_Y - height;
     }
 
     g_WindowData[window].x = x;
@@ -219,7 +219,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
     case WSTATE_WAIT_ROW:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].currentRow ==
-                (g_WindowData[window].height - 9) / 16 - 1 + g_WindowExtraRows[window]) {
+                (g_WindowData[window].height - WINDOW_BORDER) / ROW_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
                 g_WindowData[window].textScrolling -= 2;
                 g_WindowExtraRows[window]++;
@@ -300,7 +300,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
     case WSTATE_WAIT_ROW:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].currentRow ==
-                (g_WindowData[window].height - 9) / 16 - 1 + g_WindowExtraRows[window]) {
+                (g_WindowData[window].height - WINDOW_BORDER) / ROW_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
                 g_WindowData[window].textScrolling -= 2;
                 g_WindowExtraRows[window]++;
@@ -535,7 +535,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
         // If we have, set state to WSTATE_WAIT_ROW.
         case TEXT_NEWLINE:
             if (g_WindowData[window].currentRow ==
-                (g_WindowData[window].height - 9) / 16 - 1 + g_WindowExtraRows[window]) {
+                (g_WindowData[window].height - WINDOW_BORDER) / ROW_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_WAIT_ROW;
                 g_WindowFastForwardLevel[window] = 1;
                 g_WindowTextBudget[window] = 0;
@@ -774,8 +774,8 @@ static void FieldDialogCopyTextFromField(s16 window) {
             // Special global colors.
             case TEXT_CMD_FLASH:   // Flash colors
             case TEXT_CMD_RAINBOW: // Rainbow colors, changes color for each character
-            // Toggle left padding of characters.
-            case TEXT_CMD_PADDING:
+            // Turns the fixed width of the characters on and off.
+            case TEXT_CMD_FIXED_PITCH:
                 g_WindowString[window][g_WindowData[window].stringByteLength] = *g_WindowStringPtr[window];
                 g_WindowStringPtr[window]++;
                 g_WindowData[window].stringByteLength++;
@@ -926,59 +926,59 @@ static u16 FieldDialogGetVariableFromBank(s16 window) {
     u16 offset;
 
     switch (g_WindowReplaceBank[window][g_WindowReplaceParam[window]]) {
-    case 0:
+    case BANK_CONST:
         value = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]];
         break;
-    case 1:
+    case BANK1_8:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]];
         value = Savemap.memory_bank_1[offset];
         break;
-    case 2:
+    case BANK1_16:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]];
         value = Savemap.memory_bank_1[offset];
         value |= Savemap.memory_bank_1[offset + 1] << 8;
         break;
-    case 3:
+    case BANK2_8:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x100;
         value = Savemap.memory_bank_1[offset];
         break;
-    case 4:
+    case BANK2_16:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x100;
         value = Savemap.memory_bank_1[offset];
         value |= Savemap.memory_bank_1[offset + 1] << 8;
         break;
-    case 11:
+    case BANK3_8:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x200;
         value = Savemap.memory_bank_1[offset];
         break;
-    case 12:
+    case BANK3_16:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x200;
         value = Savemap.memory_bank_1[offset];
         value |= Savemap.memory_bank_1[offset + 1] << 8;
         break;
-    case 13:
+    case BANK4_8:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x300;
         value = Savemap.memory_bank_1[offset];
         break;
-    case 15:
+    case BANK5_8:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x400;
         value = Savemap.memory_bank_1[offset];
         break;
-    case 14:
+    case BANK4_16:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x300;
         value = Savemap.memory_bank_1[offset];
         value |= Savemap.memory_bank_1[offset + 1] << 8;
         break;
-    case 7:
+    case BANK5_16:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]] + 0x400;
         value = Savemap.memory_bank_1[offset];
         value |= Savemap.memory_bank_1[offset + 1] << 8;
         break;
-    case 5:
+    case BANK_MAP_8:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]];
         value = g_FieldMapVars[offset];
         break;
-    case 6:
+    case BANK_MAP_16:
         offset = g_WindowReplaceBankAddr[window][g_WindowReplaceParam[window]];
         value = g_FieldMapVars[offset];
         value |= g_FieldMapVars[offset + 1] << 8;
@@ -1183,6 +1183,7 @@ void SystemMessageSetCharName(s16 battleCharId, s16 stringId) {
     }
 }
 
+// The version without the event debugger has these at the end of the file. Nothing calls the first.
 #ifdef NO_EVENT_DEBUGGER
 void FieldDialogStub(void) {}
 

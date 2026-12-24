@@ -1414,7 +1414,7 @@ typedef struct {
     u8 pad2;
     u8 pad3;
     u8* nextBattleMusic;
-    s32 nextFieldMusic;
+    u8* nextFieldMusic;
     // Set by FADE or NFADE to start fades.
     volatile s16 fadeType; // enum FieldFadeType.
     volatile s16 fadeAdjust;
