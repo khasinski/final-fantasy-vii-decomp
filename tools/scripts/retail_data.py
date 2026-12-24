@@ -103,6 +103,12 @@ def read_object(content):
     return sections, references
 
 
+def local_names(obj):
+    """The static variables of a file: another file may have its own ones with the same names."""
+    symbols = ELFFile(io.BytesIO(obj.read_bytes())).get_section_by_name(".symtab").iter_symbols()
+    return {s.name for s in symbols if s.name and s["st_info"]["bind"] == "STB_LOCAL"}
+
+
 def data_objects(obj):
     """Every data section with its relocations and the offsets of its variables."""
     return read_object(obj.read_bytes())[0]
@@ -694,9 +700,10 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                 if m == own or not share_memory(modules[m], modules[own])
             ]
             places = known_places(obj, plan["units"].get(str(src)), known[own])
+            local = local_names(obj)
             for section, _, _, symbols_in, _ in data_objects(obj):
                 for name, offset in symbols_in.items():
-                    if name in known[own]:
+                    if name in known[own] or name in local:
                         continue
                     if plain(name) in assets[own][1]:  # the list tells where it was extracted
                         names[own].setdefault(name, set()).add(assets[own][1][plain(name)])

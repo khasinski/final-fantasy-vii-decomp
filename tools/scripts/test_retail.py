@@ -42,6 +42,7 @@ from retail_data import (
     find_data,
     infer_object,
     known_places,
+    local_names,
     link_data,
     listed,
     loose_pointers,
@@ -550,6 +551,14 @@ table:
                 target = (b"\7" + bytes(size - 1)) * 2
                 places = {".data": {0: {origin, origin + size}}}
                 self.assertEqual(len(self.find(obj, target, places=places)), found)
+
+    def test_static_names(self):
+        """Static variables of two files may share a name, so it tells nothing about the other file."""
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, b".data\n.globl shared\nshared: .word 1\nown: .word 2\n")
+            names = local_names(obj)
+            self.assertIn("own", names)
+            self.assertNotIn("shared", names)
 
     def test_pointer_to_other_contents(self):
         """The bytes of a pointer are equal also if the string that it leads to is another one."""
