@@ -141,7 +141,7 @@ enum HighwayKawaiModel {
     HIGHWAY_KAWAI_ENEMY = 6, // rides all three kinds of bikes
     HIGHWAY_KAWAI_DIRECT_BIKE = 9,
     HIGHWAY_KAWAI_BOSS = 12,
-    HIGHWAY_KAWAI_TRUCK_RIDERS = 13, // only in the story
+    HIGHWAY_KAWAI_TRUCK_RED_XIII = 13, // Red XIII on the truck, only in the story (other riders are in STORY_TRUCK)
     HIGHWAY_KAWAI_ERRATIC_BIKE = 14,
     HIGHWAY_KAWAI_ARCADE_TRUCK = 17,
     HIGHWAY_KAWAI_NONE = 19, // the unused last entry of g_HighwayKawaiStates

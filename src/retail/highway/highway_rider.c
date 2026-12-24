@@ -122,7 +122,7 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.nodeCount) = 3;
     if (!g_HighwayArcadeMode) {
         RIDER_PARAM(params, common.vehicleModel) = HIGHWAY_KAWAI_STORY_TRUCK;
-        RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_TRUCK_RIDERS;
+        RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_TRUCK_RED_XIII;
     } else {
         RIDER_PARAM(params, common.vehicleModel) = HIGHWAY_KAWAI_ARCADE_TRUCK;
         RIDER_PARAM(params, common.riderModel) = HIGHWAY_KAWAI_NONE;
