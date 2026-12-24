@@ -8,7 +8,7 @@
 
 // Work area in the scratchpad.
 typedef struct {
-    SVECTOR v[4]; // corners of the face relative to its centre
+    SVECTOR v[4]; // corners of the face relative to its centre; the last one is not used
     SVECTOR centre;
 } KujataShardFaceWork;
 
@@ -21,9 +21,9 @@ typedef union {
 #define SHARD_TRANSFORM ((MATRIX*)(SHARD_WORK + 1))
 
 #define SHARD_CODE (PRIM_POLY_FT3 | PRIM_TRANS)
-#define SHARD_ICE_CLUT PALETTE(0)
-#define SHARD_ICE_TPAGE PAGE(1, 768, 0)
-#define SHARD_ICE_COLOR 0x808080
+#define SHARD_LIGHTNING_CLUT PALETTE(0)
+#define SHARD_LIGHTNING_TPAGE PAGE(1, 768, 0)
+#define SHARD_LIGHTNING_COLOR 0x808080
 
 // Moves the corners of a face so that its centre is the origin.
 #define CENTRE_FACE(work, v0, v1, v2)                                                                                  \
@@ -61,16 +61,16 @@ typedef union {
         PRIM_HALF((poly)->u2) = (face)->uv2;                                                                           \
     }
 
-// The texture of the ice.
-#define SET_SHARD_ICE_UV(poly, uv)                                                                                     \
+// The texture of the lightning.
+#define SET_SHARD_LIGHTNING_UV(poly, uv)                                                                               \
     {                                                                                                                  \
-        PRIM_WORD((poly)->u0) = (uv)->uv0 | (SHARD_ICE_CLUT << 16);                                                    \
+        PRIM_WORD((poly)->u0) = (uv)->uv0 | (SHARD_LIGHTNING_CLUT << 16);                                              \
         PRIM_HALF((poly)->u1) = (uv)->uv1;                                                                             \
         PRIM_HALF((poly)->u2) = (uv)->uv2;                                                                             \
     }
 
-// Draws the textured triangles of a model as pieces of ice that fly from the points `from`
-// to their places around the points `to` (t from 0 to 0x1000). The ice fades out by fade, and
+// Draws the textured triangles of a model as pieces of lightning that fly from the points `from`
+// to their places around the points `to` (t from 0 to 0x1000). The lightning fades out by fade, and
 // the texture of the model appears.
 void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* from, SVECTOR* to,
                               KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local) {
@@ -122,9 +122,9 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
             gte_stotz(&otz);
             addPrim(&ot[otz >> (14 - shift)], poly);
             gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
-            poly->tpage = SHARD_ICE_TPAGE;
-            SET_SHARD_COLOR(poly, rgb, SHARD_ICE_COLOR, fade);
-            SET_SHARD_ICE_UV(poly, uv);
+            poly->tpage = SHARD_LIGHTNING_TPAGE;
+            SET_SHARD_COLOR(poly, rgb, SHARD_LIGHTNING_COLOR, fade);
+            SET_SHARD_LIGHTNING_UV(poly, uv);
             poly++;
             if (fade != 0) {
                 poly->tag = PRIM_LENGTH(7);
@@ -144,7 +144,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
 }
 
 // Draws the textured triangles of a model as pieces that fly apart: each is moved by its own
-// velocity times t. The texture of the model fades out by fade, and that of the ice appears.
+// velocity times t. The texture of the model fades out by fade, and that of the lightning appears.
 void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* velocity,
                              KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local) {
     s32 flag;
@@ -202,9 +202,9 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
                 poly->tag = PRIM_LENGTH(7);
                 addPrim(&ot[otz >> (14 - shift)], poly);
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
-                poly->tpage = SHARD_ICE_TPAGE;
-                SET_SHARD_COLOR(poly, rgb, SHARD_ICE_COLOR, 0x1000 - fade);
-                SET_SHARD_ICE_UV(poly, uv);
+                poly->tpage = SHARD_LIGHTNING_TPAGE;
+                SET_SHARD_COLOR(poly, rgb, SHARD_LIGHTNING_COLOR, 0x1000 - fade);
+                SET_SHARD_LIGHTNING_UV(poly, uv);
                 poly++;
             }
         }
@@ -214,7 +214,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     return poly;
 }
 
-// Like MagicAddBurstingShards, but every second piece leaves a glint that grows with fade.
+// Like MagicAddBurstingShards, but without the lightning: at every second piece a glint grows with fade.
 void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* velocity, s16 t,
                              s16 fade, MATRIX* view, MATRIX* local) {
     s32 flag;
@@ -284,8 +284,8 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
 // Draws a sprite at every second triangle of a model, on its way from the origin (t = 0) to
 // its place around the point of `to`.
 // The original passes `ot` and `shift`, but the function does not use them.
-void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
-                         MATRIX* local, SpriteRenderDesc* sprite) {
+void* MagicAddGatheringGlints(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t,
+                              MATRIX* view, MATRIX* local, SpriteRenderDesc* sprite) {
     s32 i;
     s32 count;
     ShardFacePtr face;

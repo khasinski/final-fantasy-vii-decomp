@@ -63,7 +63,7 @@ void MagicUpdateBomb(void) {
     }
     if (effect->frame == THROW_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStick)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[9], &child->pos);
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_ATTACK], &child->pos);
         child->heading = ratan2(effect->velocity.vx - child->pos.vx, effect->velocity.vz - child->pos.vz);
         child->velocity.vx = (effect->velocity.vx - child->pos.vx) / THROW_FRAMES;
         child->velocity.vy = -200;
@@ -85,7 +85,7 @@ void MagicUpdateBomb(void) {
             MagicRandomOffset(-300, 50, &child->velocity);
             child->picture = rand() % 3;
         }
-        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

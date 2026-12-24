@@ -4,7 +4,7 @@
 extern KnightRingDesc g_MagicRingDesc8;
 extern KnightTrailDesc g_MagicTrail8A;
 extern KnightTrailDesc g_MagicTrail8B;
-extern SVECTOR g_MagicKnight8Path;
+extern SVECTOR g_MagicKnight8Path; // the angles of the line that he flies along
 extern KnightOrbitWork* g_MagicKnight8Work;
 
 void MagicSpawnSlashRing8(s32 actor) {

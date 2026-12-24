@@ -105,7 +105,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
     if (effect->pos.vz > effect->velocity.vz) {
         g_MagicSide *= -1;

@@ -2,22 +2,22 @@
 #include "kujata.h"
 #include "effect_data.h"
 
-// One slot for the sparks, the meteors and their spawner.
+// One slot for the sparks, the bolts of lightning and their spawner.
 typedef struct {
-    s16 state; // of a meteor: its newest node; of the spawner: how many are left
-    s16 frame; // of a meteor: the nodes it has made
+    s16 state; // of a bolt: the node it goes on from; of the spawner: how many are left
+    s16 frame; // of a bolt: the nodes it has made without the root; of a spark: the picture
     SVECTOR pos;
     SVECTOR vel;
     s16 scale;
-    s16 life; // nodes until the meteor branches
+    s16 life; // nodes until the bolt goes back and branches
     s16 pad18[4];
-} KujataMeteorEffect;
+} KujataLightningEffect;
 
-#define METEOR_NODES 14
+#define LIGHTNING_NODES 14 // of a bolt, and its root
 
-// A spark that stays where a meteor passed.
+// A spark where the lightning hits the ground.
 void MagicDrawSpark(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
+    KujataLightningEffect* slot = (KujataLightningEffect*)CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&slot->pos, slot->scale, -1000);
     g_MagicSparkDesc.frameIndex = slot->frame | SPRITE_CLUT_BIAS;
@@ -30,20 +30,21 @@ void MagicDrawSpark(void) {
     }
 }
 
-// Draws the trails of the meteors: a quad from every node to its parent.
-void MagicDrawMeteorNodes(void) {
+// Draws the lightning: a quad from every node to its parent. The first node behind the root of the first bolt has the
+// parent 0 and gets none, an oversight of the original.
+void MagicDrawLightningNodes(void) {
     SVECTOR points[KUJATA_NODES];
     POLY_FT4* poly = g_BattlePrim;
-    KujataMeteorNode* node;
-    KujataMeteorEffect* spark;
+    KujataLightningNode* node;
+    KujataLightningEffect* spark;
     SVECTOR* parent;
     s32 i;
     s32 frame;
 
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);
-    node = g_MagicMeteorNodes;
-    for (i = 0; i < g_MagicMeteorNodeCount; node++, i++) {
+    node = g_MagicLightningNodes;
+    for (i = 0; i < g_MagicLightningNodeCount; node++, i++) {
         points[i].vx =
             node->x + ((rsin(node->angle) * node->radius) >> 12) + ((rsin(node->angle2) * node->radius) >> 12);
         points[i].vy = node->y;
@@ -51,36 +52,36 @@ void MagicDrawMeteorNodes(void) {
             node->z + ((rcos(node->angle) * node->radius) >> 12) + ((rcos(node->angle2) * node->radius) >> 12);
         if (node->parent) {
             parent = &points[node->parent];
-            g_MagicMeteorQuad->v[0].vx = parent->vx - node->width / 2;
-            g_MagicMeteorQuad->v[1].vx = g_MagicMeteorQuad->v[0].vx + node->width;
-            g_MagicMeteorQuad->v[0].vy = g_MagicMeteorQuad->v[1].vy = parent->vy;
-            g_MagicMeteorQuad->v[0].vz = g_MagicMeteorQuad->v[1].vz = parent->vz;
-            g_MagicMeteorQuad->v[2].vx = points[i].vx - node->width / 2;
-            g_MagicMeteorQuad->v[3].vx = g_MagicMeteorQuad->v[2].vx + node->width;
-            g_MagicMeteorQuad->v[2].vy = g_MagicMeteorQuad->v[3].vy = points[i].vy;
-            g_MagicMeteorQuad->v[2].vz = g_MagicMeteorQuad->v[3].vz = points[i].vz;
-            g_MagicMeteorQuad->otz =
-                RotAverage4(&g_MagicMeteorQuad->v[0], &g_MagicMeteorQuad->v[1], &g_MagicMeteorQuad->v[2],
-                            &g_MagicMeteorQuad->v[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
-                            (long*)&poly->x3, &g_MagicMeteorQuad->p, &g_MagicMeteorQuad->flag);
-            if (!(g_MagicMeteorQuad->flag & GTE_CLIP_FLAGS)) {
+            g_MagicLightningQuad->v[0].vx = parent->vx - node->width / 2;
+            g_MagicLightningQuad->v[1].vx = g_MagicLightningQuad->v[0].vx + node->width;
+            g_MagicLightningQuad->v[0].vy = g_MagicLightningQuad->v[1].vy = parent->vy;
+            g_MagicLightningQuad->v[0].vz = g_MagicLightningQuad->v[1].vz = parent->vz;
+            g_MagicLightningQuad->v[2].vx = points[i].vx - node->width / 2;
+            g_MagicLightningQuad->v[3].vx = g_MagicLightningQuad->v[2].vx + node->width;
+            g_MagicLightningQuad->v[2].vy = g_MagicLightningQuad->v[3].vy = points[i].vy;
+            g_MagicLightningQuad->v[2].vz = g_MagicLightningQuad->v[3].vz = points[i].vz;
+            g_MagicLightningQuad->otz =
+                RotAverage4(&g_MagicLightningQuad->v[0], &g_MagicLightningQuad->v[1], &g_MagicLightningQuad->v[2],
+                            &g_MagicLightningQuad->v[3], (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
+                            (long*)&poly->x3, &g_MagicLightningQuad->p, &g_MagicLightningQuad->flag);
+            if (!(g_MagicLightningQuad->flag & GTE_CLIP_FLAGS)) {
                 frame = node->frame;
                 poly->tag = PRIM_LENGTH(9);
                 PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
-                PRIM_WORD(poly->u0) = g_MagicMeteorUv[frame].uv0 | (PALETTE(0) << 16);
-                PRIM_WORD(poly->u1) = g_MagicMeteorUv[frame].uv1 | (PAGE(1, 768, 0) << 16);
-                PRIM_HALF(poly->u2) = g_MagicMeteorUv[frame].uv2;
-                PRIM_HALF(poly->u3) = g_MagicMeteorUv[frame].uv3;
-                AddPrim(&g_cDb->ot[g_MagicMeteorQuad->otz >> 2], poly);
+                PRIM_WORD(poly->u0) = g_MagicLightningUv[frame].uv0 | (PALETTE(0) << 16);
+                PRIM_WORD(poly->u1) = g_MagicLightningUv[frame].uv1 | (PAGE(1, 768, 0) << 16);
+                PRIM_HALF(poly->u2) = g_MagicLightningUv[frame].uv2;
+                PRIM_HALF(poly->u3) = g_MagicLightningUv[frame].uv3;
+                AddPrim(&g_cDb->ot[g_MagicLightningQuad->otz >> 2], poly);
                 poly++;
             }
         }
         if (node->sparkle && !g_BattlePaused) {
             if ((node->sparkle & 0x7F) % 3 == 0) {
-                spark = (KujataMeteorEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-                spark->pos.vx = (g_MagicMeteorQuad->v[2].vx + g_MagicMeteorQuad->v[3].vx) / 2;
-                spark->pos.vy = g_MagicMeteorQuad->v[2].vy;
-                spark->pos.vz = g_MagicMeteorQuad->v[2].vz;
+                spark = (KujataLightningEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+                spark->pos.vx = (g_MagicLightningQuad->v[2].vx + g_MagicLightningQuad->v[3].vx) / 2;
+                spark->pos.vy = g_MagicLightningQuad->v[2].vy;
+                spark->pos.vz = g_MagicLightningQuad->v[2].vz;
                 spark->scale = rand() % 0x1000 + 0x6000;
             }
             node->sparkle = (node->sparkle + 1) | 0x80;
@@ -90,17 +91,17 @@ void MagicDrawMeteorNodes(void) {
 }
 
 // Swings the nodes, the newest first: each takes over the swing of its parent, a little wider, and the first of a
-// meteor sways at random.
-void MagicMoveMeteorNodes(void) {
-    KujataMeteorNode* node = &g_MagicMeteorNodes[g_MagicMeteorNodeCount];
-    KujataMeteorNode* parent;
-    KujataMeteorSway* sway;
+// bolt sways at random.
+void MagicMoveLightningNodes(void) {
+    KujataLightningNode* node = &g_MagicLightningNodes[g_MagicLightningNodeCount];
+    KujataLightningNode* parent;
+    KujataLightningSway* sway;
     s32 i;
 
-    for (i = 0; i < g_MagicMeteorNodeCount; i++) {
+    for (i = 0; i < g_MagicLightningNodeCount; i++) {
         node--;
         if (node->parent == 0) {
-            sway = &g_MagicMeteorSways[node->sway];
+            sway = &g_MagicLightningSways[node->sway];
             sway->angleSpeed += rand() % 512 - 256;
             sway->angleSpeed2 += rand() % 512 - 256;
             sway->radiusSpeed += rand() % 512 - 256;
@@ -113,7 +114,7 @@ void MagicMoveMeteorNodes(void) {
             node->radius = ((rsin(sway->radius) * 250) >> 12) + 250;
             node->width = ((rsin(sway->width) * 150) >> 12) + 1350;
         } else {
-            parent = &g_MagicMeteorNodes[node->parent];
+            parent = &g_MagicLightningNodes[node->parent];
             node->angle = parent->angle;
             node->angle2 = parent->angle2;
             node->radius = parent->radius + 100;
@@ -123,11 +124,12 @@ void MagicMoveMeteorNodes(void) {
     }
 }
 
-// A falling meteor: adds two nodes to its trail per frame, and branches now and then.
-void MagicUpdateMeteor(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
-    KujataMeteorNode* node;
-    KujataMeteorSway* sway;
+// A bolt of lightning that comes down: two nodes more in each frame. The tenth is on the ground, then the bolt goes
+// back a few nodes and grows a branch from there.
+void MagicGrowLightning(void) {
+    KujataLightningEffect* slot = (KujataLightningEffect*)CURRENT_EFFECT;
+    KujataLightningNode* node;
+    KujataLightningSway* sway;
     s32 root;
     s32 i;
     s32 back;
@@ -135,11 +137,11 @@ void MagicUpdateMeteor(void) {
     if (g_BattlePaused) {
         return;
     }
-    node = &g_MagicMeteorNodes[g_MagicMeteorNodeCount];
+    node = &g_MagicLightningNodes[g_MagicLightningNodeCount];
     if (slot->frame == 0) {
         node->parent = 0;
         node->frame = (rand() & 0xF) + 0x10;
-        node->sway = g_MagicMeteorSwayCount;
+        node->sway = g_MagicLightningSwayCount;
         node->x = slot->pos.vx;
         node->y = slot->pos.vy;
         node->z = slot->pos.vz;
@@ -147,9 +149,9 @@ void MagicUpdateMeteor(void) {
         node->radius = rand() % 500;
         node->width = rand() % 300 + 1200;
         node->sparkle = 0;
-        root = g_MagicMeteorNodeCount++;
+        root = g_MagicLightningNodeCount++;
         node++;
-        sway = &g_MagicMeteorSways[g_MagicMeteorSwayCount++];
+        sway = &g_MagicLightningSways[g_MagicLightningSwayCount++];
         sway->angleSpeed = sway->angleSpeed2 = 0;
         sway->radiusSpeed = 0;
         sway->widthSpeed = 0;
@@ -170,10 +172,10 @@ void MagicUpdateMeteor(void) {
         node->radius = rand() % 500;
         node->width = rand() % 300 + 1200;
         node->sparkle = 0;
-        g_MagicMeteorNodes[slot->state].frame &= 0xF;
-        slot->state = g_MagicMeteorNodeCount++;
+        g_MagicLightningNodes[slot->state].frame &= 0xF;
+        slot->state = g_MagicLightningNodeCount++;
         slot->frame++;
-        if (slot->frame >= METEOR_NODES) {
+        if (slot->frame >= LIGHTNING_NODES) {
             slot->state = EFFECT_DONE;
             return;
         }
@@ -183,44 +185,47 @@ void MagicUpdateMeteor(void) {
                 node->frame &= 0xF;
                 node->sparkle = 0x80;
             }
-            back = rand() % (METEOR_NODES - slot->frame) + 1;
+            back = rand() % (LIGHTNING_NODES - slot->frame) + 1;
             for (i = 0; i < back + 1; i++) { // original quirk: reuses outer loop counter i, ending outer loop
-                slot->state = g_MagicMeteorNodes[slot->state].parent;
+                slot->state = g_MagicLightningNodes[slot->state].parent;
             }
-            slot->pos.vx = g_MagicMeteorNodes[slot->state].x;
-            slot->pos.vy = g_MagicMeteorNodes[slot->state].y;
-            slot->pos.vz = g_MagicMeteorNodes[slot->state].z;
-            g_MagicMeteorTurn->dir.vx = slot->pos.vx - g_MagicMeteorNodes[g_MagicMeteorNodes[slot->state].parent].x;
-            g_MagicMeteorTurn->dir.vy = slot->pos.vy - g_MagicMeteorNodes[g_MagicMeteorNodes[slot->state].parent].y;
-            g_MagicMeteorTurn->dir.vz = slot->pos.vz - g_MagicMeteorNodes[g_MagicMeteorNodes[slot->state].parent].z;
-            g_MagicMeteorTurn->rot.vy = g_MagicMeteorTurn->rot.vx = 0;
-            g_MagicMeteorTurn->rot.vz = rand() % 384 + 128;
-            if (g_MagicMeteorTurn->dir.vx < 0) {
-                g_MagicMeteorTurn->rot.vz = -g_MagicMeteorTurn->rot.vz;
+            slot->pos.vx = g_MagicLightningNodes[slot->state].x;
+            slot->pos.vy = g_MagicLightningNodes[slot->state].y;
+            slot->pos.vz = g_MagicLightningNodes[slot->state].z;
+            g_MagicLightningTurn->dir.vx =
+                slot->pos.vx - g_MagicLightningNodes[g_MagicLightningNodes[slot->state].parent].x;
+            g_MagicLightningTurn->dir.vy =
+                slot->pos.vy - g_MagicLightningNodes[g_MagicLightningNodes[slot->state].parent].y;
+            g_MagicLightningTurn->dir.vz =
+                slot->pos.vz - g_MagicLightningNodes[g_MagicLightningNodes[slot->state].parent].z;
+            g_MagicLightningTurn->rot.vy = g_MagicLightningTurn->rot.vx = 0;
+            g_MagicLightningTurn->rot.vz = rand() % 384 + 128;
+            if (g_MagicLightningTurn->dir.vx < 0) {
+                g_MagicLightningTurn->rot.vz = -g_MagicLightningTurn->rot.vz;
             }
-            RotMatrixYXZ(&g_MagicMeteorTurn->rot, &g_MagicMeteorTurn->mat);
-            ApplyMatrixSV(&g_MagicMeteorTurn->mat, &g_MagicMeteorTurn->dir, &slot->vel);
+            RotMatrixYXZ(&g_MagicLightningTurn->rot, &g_MagicLightningTurn->mat);
+            ApplyMatrixSV(&g_MagicLightningTurn->mat, &g_MagicLightningTurn->dir, &slot->vel);
             slot->life = back;
         }
     }
 }
 
-void MagicSpawnMeteors(void) {
-    KujataMeteorEffect* slot = (KujataMeteorEffect*)CURRENT_EFFECT;
-    KujataMeteorEffect* child;
+void MagicSpawnLightning(void) {
+    KujataLightningEffect* slot = (KujataLightningEffect*)CURRENT_EFFECT;
+    KujataLightningEffect* child;
     s32 i;
     s32 radius;
 
     if (!g_BattlePaused) {
         for (i = 0; i < 2; i++) {
-            child = (KujataMeteorEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
+            child = (KujataLightningEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicGrowLightning)];
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = -10000;
-            g_MagicMeteorAngle += (rand() & 0x3FF) + 0x200;
+            g_MagicLightningAngle += (rand() & 0x3FF) + 0x200;
             radius = rand() % 700 + 100;
-            child->vel.vx = (radius * rsin(g_MagicMeteorAngle)) >> 12;
+            child->vel.vx = (radius * rsin(g_MagicLightningAngle)) >> 12;
             child->vel.vy = 1000;
-            child->vel.vz = (radius * rcos(g_MagicMeteorAngle)) >> 12;
+            child->vel.vz = (radius * rcos(g_MagicLightningAngle)) >> 12;
             child->life = 10;
             slot->state--;
             if (slot->state == 0) {
@@ -232,15 +237,16 @@ void MagicSpawnMeteors(void) {
     }
 }
 
-// Breaks the trails into the pieces that gather to the crystal: two for every node, which
-// start where the node is.
+// Breaks the lightning into the pieces that gather to the crystal: two for every node with a parent, which start where
+// the node is. That makes 278: the last two faces of the crystal take what the buffer holds, see
+// MagicDrawLightningNodes.
 void MagicStartGatheringShards(void) {
     SVECTOR unused[KUJATA_NODES]; // the original reserves the stack for it
     SVECTOR* origin;
     SVECTOR* place;
     u16* uv;
     SVECTOR* burst;
-    KujataMeteorNode* node;
+    KujataLightningNode* node;
     s32 i;
     s32 j;
     s32 k;
@@ -257,10 +263,11 @@ void MagicStartGatheringShards(void) {
     g_MagicShardSpans[3].vy = -500;
     origin = g_MagicShardOrigins = (SVECTOR*)g_MagicTimData + KUJATA_SHARDS;
     place = g_MagicShardPlaces = origin + KUJATA_SHARDS;
-    uv = g_MagicShardUvs = (u16*)(origin + 4 * KUJATA_SHARDS);
-    node = g_MagicMeteorNodes;
+    g_MagicShardUvs = (KujataShardUv*)(origin + 4 * KUJATA_SHARDS);
+    uv = (u16*)g_MagicShardUvs;
+    node = g_MagicLightningNodes;
     burst = g_MagicShardBurst;
-    for (i = 0; i < g_MagicMeteorNodeCount; i++) {
+    for (i = 0; i < g_MagicLightningNodeCount; i++) {
         if (node->parent != 0) {
             for (j = 0; j < 2; j++) {
                 origin->vx =
@@ -271,7 +278,7 @@ void MagicStartGatheringShards(void) {
                 place->vx = burst->vx + ((origin->vx * 0x400) >> 12);
                 place->vy = burst->vy + ((origin->vy * 0x400) >> 12);
                 place->vz = burst->vz + ((origin->vz * 0x400) >> 12);
-                uvBase = ((g_MagicMeteorNodes[i].frame & 3) << 6) | ((g_MagicMeteorNodes[i].frame & 4) << 12);
+                uvBase = ((g_MagicLightningNodes[i].frame & 3) << 6) | ((g_MagicLightningNodes[i].frame & 4) << 12);
                 for (k = 0; k < 3; k++) {
                     *uv++ = uvBase + g_MagicShardUvBase[j][k];
                 }

@@ -7,10 +7,10 @@ u_long g_MagicTexture[] = {
 #include "magic_beata/g_MagicTexture.inc"
 };
 
-s32 g_MagicWallModel[] = {
-#include "magic_beata/g_MagicWallModel.inc"
+s32 g_MagicFunnelModel[] = {
+#include "magic_beata/g_MagicFunnelModel.inc"
 };
 
-s32 g_MagicCoreModel[] = {
-#include "magic_beata/g_MagicCoreModel.inc"
+s32 g_MagicCapModel[] = {
+#include "magic_beata/g_MagicCapModel.inc"
 };

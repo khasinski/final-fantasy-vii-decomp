@@ -12,8 +12,8 @@ extern ModelRenderDesc g_MagicTunnelCoreB;
 extern ScaleWork* g_MagicTunnelCoreWork;
 extern ModelRenderDesc* g_MagicTunnelCore;
 extern ModelRenderDesc g_MagicPulse;
-extern KnightSpinWork* g_MagicPulseWork;
-extern s32 g_MagicPulseBall[];
+extern ModelWork* g_MagicPulseWork;
+extern s32 g_MagicPulseSpikes[];
 extern s32 g_MagicPulseHalo[];
 extern KnightTunnel g_MagicTunnelsA[2];
 extern KnightTunnel g_MagicTunnelsB[2];
@@ -42,11 +42,11 @@ void MagicDrawTunnelMist(void) {
         return;
     }
     g_MagicMistTile.x = g_MagicMistScroll - 0x100;
-    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, &g_cDb->ot[0xFFF], g_BattlePrim);
+    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, OT_BACK, g_BattlePrim);
     g_MagicMistTile.x += 0x100;
-    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, &g_cDb->ot[0xFFF], g_BattlePrim);
+    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, OT_BACK, g_BattlePrim);
     g_MagicMistTile.x += 0x100;
-    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, &g_cDb->ot[0xFFF], g_BattlePrim);
+    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, OT_BACK, g_BattlePrim);
     if (!g_BattlePaused) {
         g_MagicMistScroll = (g_MagicMistScroll + 4) & 0xFF;
         effect->frame++;
@@ -134,7 +134,7 @@ void MagicDrawTunnelCore(void) {
 #define PULSE_FADE_OUT 30 // the last of these
 #define PULSE_PERIOD 15
 
-// A ball with a halo whose pulse gets stronger.
+// Spikes with a halo whose pulse gets stronger.
 void MagicDrawTunnelPulse(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -161,24 +161,24 @@ void MagicDrawTunnelPulse(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicPulseWork->rot.vx = effect->frame * 0x80;
-    g_MagicPulseWork->rot.vy = effect->frame * 0x40;
-    g_MagicPulseWork->rot.vz = effect->frame * 0x20;
-    RotMatrixYXZ(&g_MagicPulseWork->rot, &g_MagicPulseWork->mat);
-    g_MagicPulseWork->mat.t[0] = 0;
-    g_MagicPulseWork->mat.t[1] = TUNNEL_CENTER_Y;
-    g_MagicPulseWork->mat.t[2] = TUNNEL_CENTER_Z;
+    g_MagicPulseWork->rotation.vx = effect->frame * 0x80;
+    g_MagicPulseWork->rotation.vy = effect->frame * 0x40;
+    g_MagicPulseWork->rotation.vz = effect->frame * 0x20;
+    RotMatrixYXZ(&g_MagicPulseWork->rotation, &g_MagicPulseWork->matrix);
+    g_MagicPulseWork->matrix.t[0] = 0;
+    g_MagicPulseWork->matrix.t[1] = TUNNEL_CENTER_Y;
+    g_MagicPulseWork->matrix.t[2] = TUNNEL_CENTER_Z;
     g_MagicPulseWork->scale.vx = g_MagicPulseWork->scale.vy = g_MagicPulseWork->scale.vz = size;
-    ScaleMatrix(&g_MagicPulseWork->mat, &g_MagicPulseWork->scale);
-    SetRotMatrix(&g_MagicPulseWork->mat);
-    SetTransMatrix(&g_MagicPulseWork->mat);
+    ScaleMatrix(&g_MagicPulseWork->matrix, &g_MagicPulseWork->scale);
+    SetRotMatrix(&g_MagicPulseWork->matrix);
+    SetTransMatrix(&g_MagicPulseWork->matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPulse.model = g_MagicPulseBall;
+    g_MagicPulse.model = g_MagicPulseSpikes;
     g_BattlePrim = BattleModelAddPrims(&g_MagicPulse, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
-    g_MagicPulseWork->rot.vx = g_MagicPulseWork->rot.vy = g_MagicPulseWork->rot.vz = 0;
-    RotMatrixYXZ(&g_MagicPulseWork->rot, &g_MagicPulseWork->mat);
-    ScaleMatrix(&g_MagicPulseWork->mat, &g_MagicPulseWork->scale);
-    SetRotMatrix(&g_MagicPulseWork->mat);
+    g_MagicPulseWork->rotation.vx = g_MagicPulseWork->rotation.vy = g_MagicPulseWork->rotation.vz = 0;
+    RotMatrixYXZ(&g_MagicPulseWork->rotation, &g_MagicPulseWork->matrix);
+    ScaleMatrix(&g_MagicPulseWork->matrix, &g_MagicPulseWork->scale);
+    SetRotMatrix(&g_MagicPulseWork->matrix);
     g_MagicPulse.model = g_MagicPulseHalo;
     g_BattlePrim = BattleModelAddPrims(&g_MagicPulse, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {

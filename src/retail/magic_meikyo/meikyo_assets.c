@@ -7,12 +7,12 @@ u_long g_MagicTexture[] = {
 #include "magic_meikyo/g_MagicTexture.inc"
 };
 
-s32 g_MagicMirrorModel[] = {
-#include "magic_meikyo/g_MagicMirrorModel.inc"
+s32 g_MagicWaterSphereModel[] = {
+#include "magic_meikyo/g_MagicWaterSphereModel.inc"
 };
 
-s32 g_MagicMirrorGlowModel[] = {
-#include "magic_meikyo/g_MagicMirrorGlowModel.inc"
+s32 g_MagicWaterDiscModel[] = {
+#include "magic_meikyo/g_MagicWaterDiscModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

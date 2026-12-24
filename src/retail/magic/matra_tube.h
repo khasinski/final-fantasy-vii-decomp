@@ -5,9 +5,9 @@
 void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance) {
     if (advance) {
         advance = SquareRoot0(work->length) >> 2;
-        work->matrix.t[0] += (advance * work->direction.vx) >> 12;
-        work->matrix.t[1] += (advance * work->direction.vy) >> 12;
-        work->matrix.t[2] += (advance * work->direction.vz) >> 12;
+        work->matrix.t[0] += FIXED_MUL(advance, work->direction.vx);
+        work->matrix.t[1] += FIXED_MUL(advance, work->direction.vy);
+        work->matrix.t[2] += FIXED_MUL(advance, work->direction.vz);
     } else {
         work->direction.vx = work->to.vx - work->from.vx;
         work->direction.vy = work->to.vy - work->from.vy;

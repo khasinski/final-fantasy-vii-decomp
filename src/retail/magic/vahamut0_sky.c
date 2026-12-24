@@ -63,7 +63,7 @@ void MagicDrawSkyModel(void) {
     ScaleMatrixL(g_MagicSkyWork, &g_MagicSkyScale);
     SetRotMatrix(g_MagicSkyWork);
     SetTransMatrix(&g_MagicSkyMat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyModel, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyModel, OT_BACK, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= SPACE_FRAMES) {

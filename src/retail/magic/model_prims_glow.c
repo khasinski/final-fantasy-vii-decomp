@@ -21,7 +21,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
 
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
-    face.list += 4; // the empty lists of the flat faces
+    face.list += 4; // skip the lists of the textured faces, which have to be empty
     count = *face.list;
     face.list += 2;
     v0 = MODEL_VERTEX(pool, face.g3->v0);

@@ -1,19 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lgirl.h"
 
-#define KISS_COPIES 6 // points of its trail
+#define TRAIL_LENGTH 6 // of the flying heart; a place stays free and the newest is the heart itself: four copies
 #define GIRL_FADE_FRAME 42
 #define GIRL_FRAMES 50
 
 // Of the attack
 #define GIRL_FRAME 6
-#define KISS_FRAME 14
+#define FLYING_HEART_FRAME 14
 #define HEART_FRAME 30
 #define HIT_FRAME 55
 #define ATTACK_FRAMES 60
 
 extern SpriteRenderDesc g_MagicGirl;
-extern SpriteRenderDesc g_MagicKiss;
+extern SpriteRenderDesc g_MagicFlyingHeart;
 extern SVECTOR g_MagicTrailPoints[][TRAIL_CAPACITY];
 extern SpriteRenderDesc g_MagicHeart;
 
@@ -53,8 +53,8 @@ void MagicDrawGirl(void) {
     }
 }
 
-// A kiss that flies out in a spiral, with smaller and darker copies behind it.
-void MagicDrawKiss(void) {
+// A heart that flies away to the upper left in waves and grows, with smaller and darker copies behind it.
+void MagicDrawFlyingHeart(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX base;
@@ -75,20 +75,20 @@ void MagicDrawKiss(void) {
         MagicTrailPush(trail, &points[trail->write]);
     }
     if (effect->frame < 6) {
-        g_MagicKiss.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+        g_MagicFlyingHeart.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         n = 1;
         level = effect->frame * 21;
     } else if (effect->frame >= 14) {
-        g_MagicKiss.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+        g_MagicFlyingHeart.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         n = 1;
         level = 0x80 - (effect->frame - 14) * 21;
     } else {
-        g_MagicKiss.color.cd = PRIM_POLY_FT4;
+        g_MagicFlyingHeart.color.cd = PRIM_POLY_FT4;
         n = 0;
         level = 0x80;
     }
-    g_MagicKiss.color.r = g_MagicKiss.color.g = g_MagicKiss.color.b = level;
-    // original quirk: toggles translucency on g_MagicPicture (the girl), not g_MagicKiss
+    g_MagicFlyingHeart.color.r = g_MagicFlyingHeart.color.g = g_MagicFlyingHeart.color.b = level;
+    // A bug of the original: this is the picture of the girl, not the heart. It does no harm, she sets it for herself.
     count = g_MagicPicture.quadCount;
     for (i = 0; i < count; i++) {
         g_MagicPicture.quads[i].translucent = (g_MagicPicture.quads[i].translucent & ~1) | n;
@@ -107,7 +107,7 @@ void MagicDrawKiss(void) {
     CompMatrix(&base, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicKiss, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (trail->count >= 2) {
         n = trail->count - 1;
         i = trail->previous;
@@ -129,8 +129,8 @@ void MagicDrawKiss(void) {
             SetTransMatrix(&matrix);
             i--;
             level = level / 3 * 2;
-            g_MagicKiss.color.r = g_MagicKiss.color.g = g_MagicKiss.color.b = level;
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicKiss, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicFlyingHeart.color.r = g_MagicFlyingHeart.color.g = g_MagicFlyingHeart.color.b = level;
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
         }
     }
     if (effect->frame >= 20) {
@@ -150,7 +150,7 @@ void MagicDrawKiss(void) {
     }
 }
 
-// The kiss arrives: a heart that grows on the target and fades.
+// The heart arrives: it swells up on the target, then shrinks and fades.
 void MagicDrawHeart(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;
     u8 level;
@@ -174,7 +174,7 @@ void MagicDrawHeart(void) {
     }
 }
 
-void MagicUpdateKiss(void) {
+void MagicUpdateAttack(void) {
     MagicGirlEffect* effect;
     MagicGirlEffect* child;
     s32 i;
@@ -188,8 +188,8 @@ void MagicUpdateKiss(void) {
         child->pos = g_MagicSourcePos;
         child->size = 0xC00;
     }
-    if (effect->frame == KISS_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawKiss)];
+    if (effect->frame == FLYING_HEART_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlyingHeart)];
         child->pos.vx = 230;
         child->pos.vy = -270;
         child->pos.vz = -600;
@@ -202,7 +202,7 @@ void MagicUpdateKiss(void) {
         child->trail = 0;
         g_MagicTrails[0].write = g_MagicTrails[0].read = g_MagicTrails[0].count = 0;
         g_MagicTrails[0].last = -1;
-        g_MagicTrails[0].length = KISS_COPIES;
+        g_MagicTrails[0].length = TRAIL_LENGTH;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicSourcePos), 0x10D);
     }
     if (effect->frame == HEART_FRAME) {
@@ -230,7 +230,7 @@ void MagicBeginAnimation(void) {
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSourcePos);
     g_MagicSourcePos.vy -= 800;
-    BattleEffectRegister(MagicUpdateKiss);
+    BattleEffectRegister(MagicUpdateAttack);
 }
 
 void MagicStart(s32 targets, s32 caster) {

@@ -4,8 +4,6 @@
 #include "effect_data.h"
 #include <psxsdk/inline_o.h>
 
-#define VIEW_WIDTH 320
-#define VIEW_HEIGHT 166
 #define TUNNEL_TPAGE PAGE(1, 768, 0)
 
 #define FLIP_V(poly, field) (poly)->field = ~((poly)->field + 2)
@@ -19,8 +17,8 @@ static inline void ScrollCorner(SVECTOR* out, SVECTOR* in, s32 offset) {
     out->vz = in->vz;
 }
 
-// Adds the textured quads of a model that is moved up or down, in front of the scene or behind it. With flip the
-// texture is upside down.
+// Adds the textured quads of a model that is moved up or down. Those that reach under the ground go behind the scene,
+// the others in front of it. With flip the texture is upside down.
 static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s32 offset, s32 flip) {
     s32 flag;
     s32 opz;
@@ -217,7 +215,8 @@ static inline void ShiftCorner(SVECTOR* out, SVECTOR* in, s16 offset) {
     out->vz = offset + in->vz;
 }
 
-// Adds the textured quads of a model that is moved along z. Quads next to the picture are left out.
+// Adds the textured quads of a model that is moved along z. They get TUNNEL_TPAGE instead of the page of the model and
+// a u twice as large. Quads that lie wholly beyond one side of the view are left out.
 static inline void* AddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     SVECTOR unused[4]; // the original reserves this space
     s32 flag;

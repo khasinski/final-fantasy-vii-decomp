@@ -252,7 +252,7 @@ typedef enum {
     SFX_0F7 = 0x0F7,
     SFX_0F8 = 0x0F8,
     SFX_0F9 = 0x0F9,
-    SFX_RAGE_BOMBER = 0x0FA,
+    SFX_BLAST = 0x0FA,
     SFX_0FB = 0x0FB,
     SFX_0FC = 0x0FC,
     SFX_0FD = 0x0FD,

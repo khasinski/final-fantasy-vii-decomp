@@ -89,7 +89,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicTargetCenter);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[HEAD_BONE], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_HEAD], &effect->pos);
     effect->pos.vy -= 1000;
     direction.vx = g_MagicTargetCenter.vx - effect->pos.vx;
     direction.vy = 0;

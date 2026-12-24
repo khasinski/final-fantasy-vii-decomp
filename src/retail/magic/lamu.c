@@ -7,7 +7,7 @@ typedef union {
     MATRIX matrix;
     struct {
         SVECTOR pos;
-        VECTOR placed; // the same point in the scene
+        VECTOR placed; // the same point in the battle
     } point;
     struct {
         MATRIX matrix;
@@ -28,7 +28,7 @@ typedef union {
         MATRIX matrix;
         VECTOR scale;
         SVECTOR pos;
-    } corona;
+    } bolt;
 } LamuWork;
 
 #define WORK ((LamuWork*)0x1F800000)
@@ -38,23 +38,23 @@ typedef union {
 #define FIRST_ARC_LENGTH 15
 #define PAUSE_LENGTH 5
 #define ARCS_LENGTH 10
-#define QUAKE_LENGTH 10 // the ground opens; the shaking gets weaker in two steps
+#define QUAKE_LENGTH 10 // the rock grows; the shaking gets weaker in two steps
 #define WEAK_QUAKE_LENGTH 45
 #define END_QUAKE_LENGTH 15
 #define SUMMON_LENGTH 50
 #define RAISE_STAFF_LENGTH 30
 #define DISCHARGE_LENGTH 10
-#define CORONAS_LENGTH 15
+#define BOLTS_LENGTH 15
 #define TARGETS_SHAKE_LENGTH 30
 #define HIT_LENGTH 20
 
 #define ARC_SPAWN_FRAMES 157
-#define ORB_FRAMES 5
+#define SPARK_FRAMES 5
 #define DISCHARGE_GROW_FRAMES 10
 #define DISCHARGE_FADE_FRAMES 5
-#define CORONA_GROW_FRAMES 2
-#define CORONA_STAY_FRAMES 38
-#define CORONA_FADE_FRAMES 5
+#define BOLT_GROW_FRAMES 2
+#define BOLT_STAY_FRAMES 38
+#define BOLT_FADE_FRAMES 5
 #define HIT_FADE_FRAMES 20
 
 #define GROUND_VERTEX_COUNT 136
@@ -70,17 +70,17 @@ extern ModelRenderDesc g_MagicStone;
 extern SpriteRenderDesc g_MagicDust;
 extern ModelRenderDesc g_MagicGround;
 extern MATRIX g_MagicGroundMatrix;
-extern SpriteRenderDesc g_MagicOrb;
+extern SpriteRenderDesc g_MagicSpark;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
 
-extern SpriteAnim g_MagicCoronaA;
-extern SpriteAnim g_MagicCoronaB;
+extern SpriteAnim g_MagicBoltFramesA;
+extern SpriteAnim g_MagicBoltFramesB;
 extern SpriteAnim g_MagicFlashFrames;
 extern SVECTOR g_MagicSceneRotation;
 extern SVECTOR g_MagicStaff;
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
-extern SpriteRenderDesc g_MagicCorona;
+extern SpriteRenderDesc g_MagicBolt;
 extern BattleSpriteDesc g_MagicHalo;
 extern MATRIX g_MagicHaloMatrix;
 extern SpriteRenderDesc g_MagicHit;
@@ -106,6 +106,7 @@ void MagicShakeCamera(void) {
     }
 }
 
+// At the end g_MagicShake keeps the slot, unlike g_MagicTargetShake: a bug, but the camera shakes only once.
 void MagicSetShake(s32 distance) {
     if (distance) {
         if (g_MagicShake == NULL) {
@@ -166,7 +167,7 @@ void MagicDrawArc(void) {
     glint->pos.vy = placed->vy;                                                                                        \
     glint->pos.vz = placed->vz
 
-// An arc in every frame, tilted at random by up to 45 degrees, and a glint near by every fourth frame.
+// An arc in every frame, tilted at random by up to 45 degrees about two axes, and a glint near by every fourth frame.
 void MagicSpawnArcs(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
@@ -267,7 +268,8 @@ void MagicAddSteps(SVECTOR* vertices, SVECTOR* steps) {
     }
 }
 
-// The ground bulges and throws up stones. startFrame counts the steps.
+// The ground grows to a tall rock and throws up stones. startFrame counts the steps; those without a time are skipped,
+// so the second shape is never used.
 void MagicUpdateGround(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
@@ -369,20 +371,22 @@ void MagicAddDisc(s32 color) {
     g_BattlePrim = poly;
 }
 
-void MagicDrawOrb(void) {
+// Sparks at the tip of the staff, only the first five pictures.
+void MagicDrawSpark(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 size;
 
-    if (frame < ORB_FRAMES) {
-        size = (frame << 11) / ORB_FRAMES;
+    if (frame < SPARK_FRAMES) {
+        size = (frame << 11) / SPARK_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     BattleSetBillboardMatrix(&effect->pos, (s16)size, 0);
-    g_MagicOrb.frameIndex = effect->frame % (u8)g_MagicOrbFrames.frameCount;
-    g_BattlePrim = MagicAddOrb(&g_MagicOrb, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_MagicSpark.frameIndex = effect->frame % (u8)g_MagicSparkFrames.frameCount;
+    // The original passes otFront, but the function puts the picture into the first list of ot.
+    g_BattlePrim = MagicAddSpark(&g_MagicSpark, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -417,24 +421,25 @@ void MagicDrawDischarge(void) {
     }
 }
 
-void MagicDrawCorona(void) {
+// A bolt from the tip of the staff that turns about the vertical axis, with a glint at its far end.
+void MagicDrawBolt(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = &WORK->matrix;
-    VECTOR* scale = &WORK->corona.scale;
-    SVECTOR* pos = &WORK->corona.pos;
+    VECTOR* scale = &WORK->bolt.scale;
+    SVECTOR* pos = &WORK->bolt.pos;
     s32 frame = effect->frame;
     s32 flag;
 
-    if (frame < CORONA_GROW_FRAMES) {
+    if (frame < BOLT_GROW_FRAMES) {
         scale->vx = scale->vy = scale->vz = frame * 0x3800;
-        g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b = 128;
-    } else if ((frame -= CORONA_GROW_FRAMES) < CORONA_STAY_FRAMES) {
+        g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = 128;
+    } else if ((frame -= BOLT_GROW_FRAMES) < BOLT_STAY_FRAMES) {
         scale->vx = scale->vy = scale->vz = 0x7000;
-        g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b = 128;
-    } else if ((frame -= CORONA_STAY_FRAMES) < CORONA_FADE_FRAMES) {
+        g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = 128;
+    } else if ((frame -= BOLT_STAY_FRAMES) < BOLT_FADE_FRAMES) {
         scale->vx = scale->vy = scale->vz = 0x7000;
-        g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b =
-            frame * -128 / CORONA_FADE_FRAMES + 128;
+        g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b =
+            frame * -128 / BOLT_FADE_FRAMES + 128;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -449,15 +454,15 @@ void MagicDrawCorona(void) {
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    if ((g_MagicCorona.frameIndex = effect->frame & 7) < 4) {
-        g_MagicCorona.frames = &g_MagicCoronaA;
+    if ((g_MagicBolt.frameIndex = effect->frame & 7) < 4) {
+        g_MagicBolt.frames = &g_MagicBoltFramesA;
     } else {
-        g_MagicCorona.frames = &g_MagicCoronaB;
-        g_MagicCorona.frameIndex -= 4;
+        g_MagicBolt.frames = &g_MagicBoltFramesB;
+        g_MagicBolt.frameIndex -= 4;
     }
-    g_BattlePrim = MagicAddArc(&g_MagicCorona, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddArc(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
     pos->vx = 0;
-    pos->vy = -0x7C0;
+    pos->vy = -0x7C0; // 248 texels of MagicAddArc: the end of the pictures
     pos->vz = 0;
     RotTrans(pos, (VECTOR*)g_MagicHaloMatrix.t, &flag);
     SetRotMatrix(&g_MagicHaloMatrix);
@@ -469,7 +474,7 @@ void MagicDrawCorona(void) {
     }
 }
 
-void MagicSpawnCoronas(void) {
+void MagicSpawnBolts(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
     s32 i;
@@ -478,7 +483,7 @@ void MagicSpawnCoronas(void) {
         return;
     }
     for (i = 0; i < 8; i++) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCorona)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
         child->pos.vx = child->pos.vy = child->pos.vz = 0;
         child->velocity.vx = rand() % 432 - 0x600;
         child->velocity.vy = i * 512 + rand() % 256;
@@ -501,7 +506,7 @@ void MagicDrawHit(void) {
         return;
     }
     BattleSetBillboardMatrix(&effect->pos, 0x4000, -500);
-    g_MagicHit.frameIndex = effect->frame % (u8)g_MagicOrbFrames.frameCount;
+    g_MagicHit.frameIndex = effect->frame % (u8)g_MagicSparkFrames.frameCount;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -527,7 +532,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-// Lightning right in front of the camera.
+// Flashes right in front of the camera.
 void MagicSpawnFlashes(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
@@ -679,7 +684,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= RAISE_STAFF_LENGTH) < DISCHARGE_LENGTH) {
         MagicFollowStaff();
         if (frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             pos->vx = g_MagicStaff.vx;
             pos->vy = g_MagicStaff.vy;
             pos->vz = g_MagicStaff.vz;
@@ -695,12 +700,12 @@ void MagicUpdateAttack(void) {
             child->pos.vz = placed->vz;
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x146, 0x147, 0x148);
         }
-    } else if ((frame -= DISCHARGE_LENGTH) < CORONAS_LENGTH) {
+    } else if ((frame -= DISCHARGE_LENGTH) < BOLTS_LENGTH) {
         if (frame == 0) {
-            BattleEffectRegister(MagicSpawnCoronas);
+            BattleEffectRegister(MagicSpawnBolts);
             BattleEffectRegister(MagicSpawnFlashes);
         }
-    } else if ((frame -= CORONAS_LENGTH) < TARGETS_SHAKE_LENGTH) {
+    } else if ((frame -= BOLTS_LENGTH) < TARGETS_SHAKE_LENGTH) {
         if (frame == 0) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             MagicSetTargetShake(50);

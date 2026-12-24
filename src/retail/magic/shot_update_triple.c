@@ -2,7 +2,7 @@
 
 #include "shot.h"
 
-void MagicDrawPuff(void);
+void MagicDrawOrb(void);
 void MagicDrawSpark(void);
 
 // Three balls in a row, then the ring and a shower of sparks and smoke from the target.
@@ -64,7 +64,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= 19 && effect->frame < 28) {
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 1600 - 800;
             child->pos.vy += rand() % 1600 - 800;

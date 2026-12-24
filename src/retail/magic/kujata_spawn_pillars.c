@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
+// A tube that gets wider upwards. It turns and grows for 15 frames, the first five fade it in and the last five out.
 void MagicUpdatePillar(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
@@ -33,7 +34,7 @@ void MagicUpdatePillar(void) {
         height = (t * 0x1800) >> 12;
     } else {
         frame -= 15;
-        if (frame < 0) { // dead 0-frame hold phase kept for matching
+        if (frame < 0) { // this phase, in which it would keep its size, has a length of 0 frames
             width = 0x2000;
             height = 0x1800;
         }

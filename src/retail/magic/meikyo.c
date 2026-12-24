@@ -5,12 +5,12 @@
 
 #define RAY_FRAMES 10
 #define BALL_FRAMES 16
-#define MIRROR_RAY_FRAMES 20 // of a mirror: rays run into it
-#define MIRROR_BURST_FRAME 35
-#define MIRROR_FRAMES 40
-#define MIRROR_MAX_GROWTH 800
+#define SPHERE_RAY_FRAMES 20 // of a sphere: the rays that run into it start in these
+#define SPHERE_BURST_FRAME 35
+#define SPHERE_FRAMES 40
+#define SPHERE_MAX_GROWTH 800
 #define BALLS_PER_RING 16
-#define MIRROR_FRAME 60 // of the attack
+#define SPHERE_START_FRAME 60 // of the attack, like the next two
 #define HIT_FRAME 100
 #define ATTACK_FRAMES 110
 
@@ -30,16 +30,16 @@ typedef struct {
     s16 pad0C[6];
     s16 growth;
     s16 pad1A[3];
-} MagicMirrorEffect;
+} MagicSphereEffect;
 
-extern MagicMirrorEffect g_BattleEffectSlots[];
+extern MagicSphereEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern s16 g_MagicTargets;
 extern SpriteRenderDesc g_MagicBall;
-extern ModelRenderDesc g_MagicMirror;
-extern s32 g_MagicMirrorModel[];
-extern s32 g_MagicMirrorGlowModel[];
-extern SVECTOR g_MagicMirrorRotation;
+extern ModelRenderDesc g_MagicWater;
+extern s32 g_MagicWaterSphereModel[];
+extern s32 g_MagicWaterDiscModel[];
+extern SVECTOR g_MagicWaterRotation;
 
 void MagicDrawBall(MagicParticle* ball) {
     BattleSetBillboardMatrix(&ball->pos, 0x800, 0);
@@ -127,9 +127,9 @@ MagicParticle* MagicAddParticle(s16 type) {
     return NULL;
 }
 
-// Of the mirror, before each of its two models
-#define SET_MIRROR_MATRIX()                                                                                            \
-    RotMatrix(&g_MagicMirrorRotation, &matrix);                                                                        \
+// Before each of the two models. The sphere stands on the ground, the disc lies on it.
+#define SET_WATER_MATRIX()                                                                                             \
+    RotMatrix(&g_MagicWaterRotation, &matrix);                                                                         \
     scale.vx = scale.vy = scale.vz = effect->growth * effect->frame;                                                   \
     ScaleMatrix(&matrix, &scale);                                                                                      \
     matrix.t[0] = effect->pos.vx;                                                                                      \
@@ -139,31 +139,33 @@ MagicParticle* MagicAddParticle(s16 type) {
     SetRotMatrix(&view);                                                                                               \
     SetTransMatrix(&view)
 
-// The mirror grows around the target and fades. Rays run into it, then two rings of balls fly off.
-void MagicDrawMirror(void) {
+// A sphere of water on a disc of water grows around the target and fades. Rays run into it, then two rings of balls
+// fly off.
+void MagicDrawWaterSphere(void) {
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
     SVECTOR spread;
     SVECTOR rotation;
     s32 flag;
-    MagicMirrorEffect* effect = CURRENT_EFFECT;
+    MagicSphereEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
     s16 i;
     s16 j;
 
-    SET_MIRROR_MATRIX();
+    SET_WATER_MATRIX();
     SetFarColor(0, 0, 0);
-    g_MagicMirror.color = effect->frame * 100;
-    g_MagicMirror.model = g_MagicMirrorModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMirror, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicWater.color = effect->frame * 100;
+    g_MagicWater.model = g_MagicWaterSphereModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWater, g_cDb->ot, 12, g_MagicPrimBuffer);
 
-    SET_MIRROR_MATRIX();
-    g_MagicMirror.model = g_MagicMirrorGlowModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMirror, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SET_WATER_MATRIX();
+    g_MagicWater.model = g_MagicWaterDiscModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWater, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < MIRROR_RAY_FRAMES) {
-            for (i = 0; i < (MIRROR_RAY_FRAMES - effect->frame) / 4 + 1; i++) {
+        if (effect->frame < SPHERE_RAY_FRAMES) {
+            for (i = 0; i < (SPHERE_RAY_FRAMES - effect->frame) / 4 + 1; i++) {
+                // Original bug: no test for NULL, though the rays about seven or more units are too many
                 particle = MagicAddParticle(PARTICLE_RAY);
                 particle->pos.vx = effect->pos.vx;
                 particle->pos.vy = effect->pos.vy;
@@ -173,7 +175,7 @@ void MagicDrawMirror(void) {
                 particle->motion.vz = 0;
             }
         }
-        if (effect->frame == MIRROR_BURST_FRAME) {
+        if (effect->frame == SPHERE_BURST_FRAME) {
             for (i = 0; i < 2; i++) {
                 for (j = 0; j < BALLS_PER_RING; j++) {
                     particle = MagicAddParticle(PARTICLE_BALL);
@@ -195,15 +197,15 @@ void MagicDrawMirror(void) {
                 }
             }
         }
-        if (++effect->frame == MIRROR_FRAMES) {
+        if (++effect->frame == SPHERE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicUpdateMirrors(void) {
-    MagicMirrorEffect* effect = CURRENT_EFFECT;
-    MagicMirrorEffect* mirror;
+void MagicUpdateWaterSpheres(void) {
+    MagicSphereEffect* effect = CURRENT_EFFECT;
+    MagicSphereEffect* sphere;
     SVECTOR unused[6]; // the original reserves this space
     s16 i;
 
@@ -211,14 +213,14 @@ void MagicUpdateMirrors(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == MIRROR_FRAME) {
+    if (effect->frame == SPHERE_START_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
-                mirror = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMirror)];
-                BattleGetPartPosition(i, FIRST_BONE(i), &mirror->pos);
-                mirror->growth = (s16)g_BattleModels[i].collisionRadius / 2;
-                if (mirror->growth > MIRROR_MAX_GROWTH) {
-                    mirror->growth = MIRROR_MAX_GROWTH;
+                sphere = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWaterSphere)];
+                BattleGetPartPosition(i, FIRST_BONE(i), &sphere->pos);
+                sphere->growth = g_BattleModels[i].collisionRadius / 2;
+                if (sphere->growth > SPHERE_MAX_GROWTH) {
+                    sphere->growth = SPHERE_MAX_GROWTH;
                 }
             }
         }
@@ -239,7 +241,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicUpdateMirrors);
+    BattleEffectRegister(MagicUpdateWaterSpheres);
     for (i = 0; i < PARTICLE_COUNT; i++) {
         g_MagicParticles[i].type = PARTICLE_FREE;
     }

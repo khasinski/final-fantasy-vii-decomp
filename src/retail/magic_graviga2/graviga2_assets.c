@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_graviga2/g_MagicTexture.inc"
 };
 
-s32 g_Graviga2SphereModel[] = {
-#include "magic_graviga2/g_Graviga2SphereModel.inc"
+s32 g_Graviga2DiscModel[] = {
+#include "magic_graviga2/g_Graviga2DiscModel.inc"
 };
 
 s32 g_Graviga2ShockwaveModel[] = {

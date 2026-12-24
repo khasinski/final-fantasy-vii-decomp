@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_hikari2/g_MagicTexture.inc"
 };
 
-u_long g_MagicFlashTexture[] = {
-#include "magic_hikari2/g_MagicFlashTexture.inc"
+u_long g_MagicImpactTexture[] = {
+#include "magic_hikari2/g_MagicImpactTexture.inc"
 };

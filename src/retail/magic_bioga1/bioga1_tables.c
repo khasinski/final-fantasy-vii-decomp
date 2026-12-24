@@ -1,29 +1,29 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The shapes of the poison dome of the effect bioga1, in front of its model.
+// The list of the shapes of the poison sphere of the effect bioga1, behind the shapes and in front of the blobs.
 #include "../magic/effect_data.h"
 #include "../magic/bioga1.h"
 
-extern SVECTOR g_Bioga1DomeShape1[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape2[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape3[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape4[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape5[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape6[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape7[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape8[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape9[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape10[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape11[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape12[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape13[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape14[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape15[DOME_VERTEX_COUNT];
-extern SVECTOR g_Bioga1DomeShape16[DOME_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape1[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape2[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape3[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape4[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape5[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape6[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape7[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape8[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape9[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape10[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape11[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape12[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape13[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape14[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape15[SPHERE_VERTEX_COUNT];
+extern SVECTOR g_Bioga1SphereShape16[SPHERE_VERTEX_COUNT];
 
 // One for each frame, again from the first after the last.
-SVECTOR* g_MagicDomeFrames[16] = {
-    g_Bioga1DomeShape1, g_Bioga1DomeShape2, g_Bioga1DomeShape3, g_Bioga1DomeShape4,
-    g_Bioga1DomeShape5, g_Bioga1DomeShape6, g_Bioga1DomeShape7, g_Bioga1DomeShape8,
-    g_Bioga1DomeShape9, g_Bioga1DomeShape10, g_Bioga1DomeShape11, g_Bioga1DomeShape12,
-    g_Bioga1DomeShape13, g_Bioga1DomeShape14, g_Bioga1DomeShape15, g_Bioga1DomeShape16,
+SVECTOR* g_MagicSphereFrames[16] = {
+    g_Bioga1SphereShape1, g_Bioga1SphereShape2, g_Bioga1SphereShape3, g_Bioga1SphereShape4,
+    g_Bioga1SphereShape5, g_Bioga1SphereShape6, g_Bioga1SphereShape7, g_Bioga1SphereShape8,
+    g_Bioga1SphereShape9, g_Bioga1SphereShape10, g_Bioga1SphereShape11, g_Bioga1SphereShape12,
+    g_Bioga1SphereShape13, g_Bioga1SphereShape14, g_Bioga1SphereShape15, g_Bioga1SphereShape16,
 };

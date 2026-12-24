@@ -1,20 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-// Phases of the fall, in frames
+// Phases, in frames
 #define SINK_FRAMES 39
 #define FALL_FRAMES 30
 #define FLOAT_FRAMES 955
 #define HIDE_FRAMES 75
-#define FALL_DEPTH 25000
+
+#define FALL_DEPTH 25000 // the target falls no deeper
 
 typedef struct {
-    s16 index;
+    s16 index; // of the unit; EFFECT_DONE at the end, in the place of startFrame
     s16 frame;
     SVECTOR pos;
-    s16 angle;
+    s16 angle; // where the floating starts in its wave
     s16 speed;
-    s16 height;
+    s16 height; // where it floats: the root bone is at 0
     s16 pad12[5];
     s16 specialFlags;
     s16 pad1E;
@@ -23,9 +24,10 @@ typedef struct {
 extern KnightTargetEffect g_BattleEffectSlots[];
 extern KnightTargetEffect* g_MagicFallingTargets[];
 extern ModelRenderDesc g_MagicShadow;
-extern KnightSpinWork* g_MagicShadowWork; // rot is also the position of the root bone
+extern ModelWork* g_MagicShadowWork; // rotation is also the position of the root bone
 
-// A target sinks with the ground, falls and floats until the last knight is gone.
+// A target sinks with the ground, falls, and floats until the stage comes back. It is hidden while the dome breaks and
+// then stands in its old place again.
 void MagicUpdateFallingTarget(void) {
     KnightTargetEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->index];
@@ -43,8 +45,8 @@ void MagicUpdateFallingTarget(void) {
         effect->pos = model->rootTrans;
         effect->specialFlags = model->specialFlags;
         model->specialFlags |= BATTLE_MODEL_NO_SHADOW;
-        BattleGetMatrixPosition(&model->boneTransforms[model->boneIndices[0]].m, &g_MagicShadowWork->rot);
-        effect->height = effect->pos.vy - g_MagicShadowWork->rot.vy;
+        BattleGetMatrixPosition(&model->boneTransforms[model->boneIndices[0]].m, &g_MagicShadowWork->rotation);
+        effect->height = effect->pos.vy - g_MagicShadowWork->rotation.vy;
     }
     if (!((g_MagicFollowers >> effect->index) & 1)) {
         angle = effect->angle;
@@ -58,28 +60,30 @@ void MagicUpdateFallingTarget(void) {
     if (frame < SINK_FRAMES) {
         dx = model->rootTrans.vx - g_MagicPlace.t[0];
         dz = model->rootTrans.vz - g_MagicPlace.t[2];
+        // original bug: MagicGetGroundHeight divides the distance by 48 too
         model->rootTrans.vy = effect->pos.vy + MagicGetGroundHeight(SquareRoot0(dx * dx + dz * dz) / 48);
         if (!(effect->specialFlags & BATTLE_MODEL_NO_SHADOW)) {
-            g_MagicShadowWork->rot.vx = g_MagicShadowWork->rot.vy = g_MagicShadowWork->rot.vz = 0;
-            RotMatrixYXZ(&g_MagicShadowWork->rot, &g_MagicShadowWork->mat);
+            g_MagicShadowWork->rotation.vx = g_MagicShadowWork->rotation.vy = g_MagicShadowWork->rotation.vz = 0;
+            RotMatrixYXZ(&g_MagicShadowWork->rotation, &g_MagicShadowWork->matrix);
             if (model->shadowOffsetZ == -1) {
-                g_MagicShadowWork->mat.t[0] = g_MagicShadowWork->mat.t[1] = -effect->pos.vy; // original quirk: X gets -vy
-                g_MagicShadowWork->mat.t[2] = 0;
+                // original bug: x gets the height too
+                g_MagicShadowWork->matrix.t[0] = g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
+                g_MagicShadowWork->matrix.t[2] = 0;
             } else {
-                g_MagicShadowWork->mat.t[0] = model->boneTransforms[0].trans.vx;
-                g_MagicShadowWork->mat.t[1] = -effect->pos.vy;
-                g_MagicShadowWork->mat.t[2] = model->boneTransforms[0].trans.vz + model->shadowOffsetZ;
+                g_MagicShadowWork->matrix.t[0] = model->boneTransforms[0].trans.vx;
+                g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
+                g_MagicShadowWork->matrix.t[2] = model->boneTransforms[0].trans.vz + model->shadowOffsetZ;
             }
             g_MagicShadowWork->scale.vx = model->shadowScaleX;
             g_MagicShadowWork->scale.vy = 0;
             g_MagicShadowWork->scale.vz = model->shadowScaleZ;
-            ScaleMatrix(&g_MagicShadowWork->mat, &g_MagicShadowWork->scale);
-            CompMatrix(&model->stageMatrix, &g_MagicShadowWork->mat, &g_MagicShadowWork->mat);
-            SetRotMatrix(&g_MagicShadowWork->mat);
-            SetTransMatrix(&g_MagicShadowWork->mat);
-            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_ADD);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
+            ScaleMatrix(&g_MagicShadowWork->matrix, &g_MagicShadowWork->scale);
+            CompMatrix(&model->stageMatrix, &g_MagicShadowWork->matrix, &g_MagicShadowWork->matrix);
+            SetRotMatrix(&g_MagicShadowWork->matrix);
+            SetTransMatrix(&g_MagicShadowWork->matrix);
+            BattleAddDrawModePrim(OT_BACK, BLEND_ADD);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, OT_BACK, 0, g_BattlePrim);
+            BattleAddDrawModePrim(OT_BACK, BLEND_SUBTRACT);
         }
     } else if ((frame -= SINK_FRAMES) < FALL_FRAMES) {
         if (frame == 0) {

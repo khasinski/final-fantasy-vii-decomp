@@ -5,10 +5,10 @@
 #include "effect_data.h"
 
 #define LIGHTNING_PAGE(cell, x)                                                                                        \
-    cell(128, SPRITE_TRANS, 0, 0, TPAGE(0, 1, x, 0), getClut(128, 482)),                                               \
-        cell(128, SPRITE_TRANS, 1, 0, TPAGE(0, 1, x, 0), getClut(128, 482)),                                           \
-        cell(128, SPRITE_TRANS, 0, 1, TPAGE(0, 1, x, 0), getClut(128, 482)),                                           \
-        cell(128, SPRITE_TRANS, 1, 1, TPAGE(0, 1, x, 0), getClut(128, 482))
+    cell(128, SPRITE_TRANS, 0, 0, PAGE(1, x, 0), getClut(128, 482)),                                                   \
+        cell(128, SPRITE_TRANS, 1, 0, PAGE(1, x, 0), getClut(128, 482)),                                               \
+        cell(128, SPRITE_TRANS, 0, 1, PAGE(1, x, 0), getClut(128, 482)),                                               \
+        cell(128, SPRITE_TRANS, 1, 1, PAGE(1, x, 0), getClut(128, 482))
 #define LIGHTNING_ANIM(cell)                                                                                           \
     {                                                                                                                  \
         SPRITE_ANIM_MARK, 12, {LIGHTNING_PAGE(cell, 768), LIGHTNING_PAGE(cell, 832), LIGHTNING_PAGE(cell, 896)},       \

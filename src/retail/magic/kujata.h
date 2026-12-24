@@ -10,7 +10,7 @@ typedef struct {
     SVECTOR rot;
     MATRIX view;
     MATRIX rotMat;
-} KujataRingWork;
+} KujataGlintWork;
 
 typedef struct {
     SVECTOR rot;
@@ -25,12 +25,12 @@ typedef struct {
     VECTOR normal;
 } KujataNormalWork;
 
-#define KUJATA_SCENE_Z -5000 // where the targets are in the scene
+#define KUJATA_SUMMON_Z -5000 // where the summon appears: on the side of the caster, the targets are at 0
 #define KUJATA_WAVE_RINGS 32
 #define KUJATA_WAVE_SECTORS 16
 #define KUJATA_WAVE_RING_WIDTH 384
 
-// The ground as rings around the centre of the targets.
+// The ground as rings around the summon.
 typedef struct {
     SVECTOR verts[KUJATA_WAVE_RINGS + 1][KUJATA_WAVE_SECTORS];
     MagicTileFT4 quads[KUJATA_WAVE_RINGS][KUJATA_WAVE_SECTORS];
@@ -51,7 +51,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR rot; // the flames keep their direction here
-    s16 scale;   // of a flame: bounce peak height
+    s16 scale;   // of a flame: how high it jumps
     s16 speed;
     s16 pad18[4];
 } KujataEffect;
@@ -87,7 +87,7 @@ typedef struct {
 #define KUJATA_SMOKE_COUNT 160
 #define KUJATA_SMOKE_FRAMES 16
 
-// The texture of the ice on a shard: three corners.
+// The texture of the lightning on a shard: three corners.
 typedef struct {
     u16 uv0;
     u16 uv1;
@@ -102,15 +102,15 @@ typedef struct {
     u16 uv3;
 } KujataQuadUv;
 
-#define KUJATA_NODES 150  // in the trails of the meteors
+#define KUJATA_NODES 150  // of ten bolts of lightning
 #define KUJATA_SHARDS 280 // faces of the crystal
 
-// The trails of the meteors are trees: a node swings around x, z.
+// The bolts of lightning are trees: a node swings around x, z.
 typedef struct {
-    u8 parent;  // 0: this is a root
+    u8 parent;  // 0: this is a root, or the node behind the first one
     u8 frame;   // of the texture; 0x10: nothing follows this node
-    u8 sway;    // of a root: its place in g_MagicMeteorSways
-    u8 sparkle; // the node leaves sparks; counts the frames
+    u8 sway;    // of a root: its place in g_MagicLightningSways
+    u8 sparkle; // the node throws sparks; counts the frames
     s16 radius;
     s16 width;
     s16 angle;
@@ -119,9 +119,10 @@ typedef struct {
     s16 y;
     s16 z;
     s16 pad;
-} KujataMeteorNode;
+} KujataLightningNode;
 
-// The random swing of a root.
+// The random swing of a root. All are angles: the sine of a speed is added to its value, the sines of radius and width
+// give those of the node.
 typedef struct {
     s16 angleSpeed;
     s16 angleSpeed2;
@@ -129,7 +130,7 @@ typedef struct {
     s16 radiusSpeed;
     s16 width;
     s16 widthSpeed;
-} KujataMeteorSway;
+} KujataLightningSway;
 
 // In the scratchpad.
 typedef struct {
@@ -153,16 +154,16 @@ extern ModelRenderDesc g_MagicFlashModel;
 extern MATRIX g_MagicFlashMat;
 extern ModelRenderDesc g_MagicIceBurstModel;
 extern MATRIX g_MagicView;
-extern MATRIX g_MagicIceRingBase;
-extern KujataRingWork* g_MagicRingWork;
-extern ModelRenderDesc g_MagicIceRingModel;
+extern MATRIX g_MagicCrystalBase;
+extern KujataGlintWork* g_MagicGlintWork;
+extern ModelRenderDesc g_MagicCrystalModel;
 extern s32 g_MagicCrystalData[]; // the model of the crystal
 extern KujataCrystalWork* g_MagicGatherWork;
 extern KujataCrystalWork* g_MagicCrystalWork;
 extern KujataNormalWork* g_MagicNormalWork;
-extern SpriteRenderDesc g_MagicIceRingSprite;
+extern SpriteRenderDesc g_MagicGatheringGlint;
 extern SpriteRenderDesc g_MagicShardGlint;
-extern ModelRenderDesc g_MagicBoltFlashModel;
+extern ModelRenderDesc g_MagicFireFlashModel;
 extern KujataWaveGrid* g_MagicWaveGrid;
 extern s32 g_MagicWaveQuadPage;
 extern CVECTOR g_MagicWaveColor;
@@ -171,28 +172,28 @@ extern KujataFloatWork* g_MagicFloatWork;
 extern CVECTOR g_MagicStageColors[3];
 extern SVECTOR g_MagicBodyStart;
 extern KujataBodyStartWork* g_MagicBodyStartWork;
-extern ModelRenderDesc g_MagicBodyModel;
-extern MATRIX g_MagicBodyMat;
-extern MATRIX* g_MagicBodyWork;
-extern s32 g_MagicMeteorAngle;
-extern KujataMeteorNode g_MagicMeteorNodes[KUJATA_NODES];
-extern s32 g_MagicMeteorNodeCount;
-extern KujataMeteorSway g_MagicMeteorSways[];
-extern s32 g_MagicMeteorSwayCount;
-extern KujataQuadUv g_MagicMeteorUv[];
-extern KujataQuadWork* g_MagicMeteorQuad;
-extern KujataTurnWork* g_MagicMeteorTurn;
-extern SVECTOR* g_MagicShardBurst;   // where the pieces fly when the crystal bursts
+extern ModelRenderDesc g_MagicSummonShadowModel;
+extern MATRIX g_MagicSummonShadowMat;
+extern MATRIX* g_MagicSummonShadowWork;
+extern s32 g_MagicLightningAngle;
+extern KujataLightningNode g_MagicLightningNodes[KUJATA_NODES];
+extern s32 g_MagicLightningNodeCount;
+extern KujataLightningSway g_MagicLightningSways[];
+extern s32 g_MagicLightningSwayCount;
+extern KujataQuadUv g_MagicLightningUv[];
+extern KujataQuadWork* g_MagicLightningQuad;
+extern KujataTurnWork* g_MagicLightningTurn;
+extern SVECTOR* g_MagicShardBurst;   // where the pieces fly when the crystal bursts, and glints come back from
 extern SVECTOR* g_MagicShardPlaces;  // from where they come to the crystal
-extern SVECTOR* g_MagicShardOrigins; // where they are in the trails
-extern u16* g_MagicShardUvs;         // of the ice, three (KujataShardUv) for each
+extern SVECTOR* g_MagicShardOrigins; // where they are in the lightning
+extern KujataShardUv* g_MagicShardUvs; // of the lightning
 extern u16 g_MagicShardUvBase[][3];
 extern DVECTOR g_MagicShardSpans[4]; // written, never read
-extern ScaleWork* g_MagicIceShardWork;
-extern ModelRenderDesc g_MagicIceShardModel;
-extern ScaleWork* g_MagicBoltWork;
-extern ModelRenderDesc g_MagicBoltModel;
-extern s32 g_MagicBoltSpread;
+extern ScaleWork* g_MagicIceRayWork;
+extern ModelRenderDesc g_MagicIceRayModel;
+extern ScaleWork* g_MagicRayWork;
+extern ModelRenderDesc g_MagicRayModel;
+extern s32 g_MagicDomeScale; // the rays stand on its rim
 extern ModelRenderDesc g_MagicWhirlModel;
 extern ScaleWork* g_MagicWhirlWork;
 extern ModelRenderDesc g_MagicPillarModel;
@@ -203,12 +204,12 @@ extern KujataSmokeWork* g_MagicSmokeWork;
 extern SpriteAnim* g_MagicSmokeFrames[KUJATA_SMOKE_FRAMES];
 extern SpriteRenderDesc g_MagicFlame;
 extern KujataFlameWork* g_MagicFlameWork;
-extern ModelRenderDesc g_MagicSphereModel;
-extern ModelRenderDesc g_MagicSphereCoreModel;
-extern MATRIX g_MagicSphereMatA;
-extern MATRIX g_MagicSphereMatB;
-extern MATRIX g_MagicSphereCoreMat;
-extern ScaleWork* g_MagicSphereWork;
+extern ModelRenderDesc g_MagicDomeModel;
+extern ModelRenderDesc g_MagicDomeRingModel;
+extern MATRIX g_MagicDomeMatA;
+extern MATRIX g_MagicDomeMatB;
+extern MATRIX g_MagicDomeRingMat;
+extern ScaleWork* g_MagicDomeWork;
 extern u_long g_MagicTimData[]; // reused as scratch storage for shard/wave buffers after VRAM upload
 extern s32 g_MagicTargetMask;
 extern s16 g_MagicCamScriptA[];
@@ -217,36 +218,36 @@ extern s16 g_MagicCamScriptB[];
 void MagicUpdateColorLerp(void);
 void MagicStartColorLerp(CVECTOR* target, s32 frames);
 void MagicUpdateRamp(void);
-void MagicDrawBody(void);
-void MagicSpawnMeteors(void);
+void MagicDrawSummonShadow(void);
+void MagicSpawnLightning(void);
 void MagicGatherCrystal(void);
-void MagicDrawFlashStar(void);
-void MagicSpawnFlashStars(void);
+void MagicDrawFlash(void);
+void MagicSpawnFlashes(void);
 void MagicCalcShardBurst(void);
 void MagicDrawCrystal(void);
-void MagicSpawnIceShards(void);
+void MagicSpawnIceRays(void);
 void MagicDrawIceBurst(void);
-void MagicDrawIceRing(void);
+void MagicGatherGlints(void);
 void MagicDrawWhirl(void);
 void MagicSpawnPillars(void);
-void MagicSpawnBoltFlashes(void);
+void MagicSpawnFireFlashes(void);
 void MagicResetSmoke(void);
 void MagicDrawSmoke(void);
 void MagicSpawnFlames(void);
-void MagicDrawSphere(void);
-void MagicDrawBolt(void);
-void MagicSpawnBolts(void);
+void MagicDrawDome(void);
+void MagicDrawRay(void);
+void MagicSpawnRays(void);
 void MagicUpdateWave(void);
 void MagicStartFloatOnWave(s16 actor);
-void MagicUpdateIceShard(void);
-void MagicMoveMeteorNodes(void);
-void MagicDrawMeteorNodes(void);
-void MagicUpdateMeteor(void);
+void MagicDrawIceRay(void);
+void MagicMoveLightningNodes(void);
+void MagicDrawLightningNodes(void);
+void MagicGrowLightning(void);
 void MagicStartGatheringShards(void);
 void MagicUpdatePillar(void);
 void MagicUpdateFlame(void);
 KujataSmoke* MagicSpawnSmoke(SVECTOR* pos);
-void MagicDrawBoltFlash(void);
+void MagicDrawFireFlash(void);
 void MagicUpdateAttack(void);
 void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* from, SVECTOR* to,
                               KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
@@ -254,7 +255,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
                              KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
 void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* velocity, s16 t,
                              s16 fade, MATRIX* view, MATRIX* local);
-void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
-                         MATRIX* local, SpriteRenderDesc* sprite);
+void* MagicAddGatheringGlints(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t,
+                              MATRIX* view, MATRIX* local, SpriteRenderDesc* sprite);
 
 #endif

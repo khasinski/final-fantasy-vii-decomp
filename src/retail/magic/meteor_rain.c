@@ -17,8 +17,8 @@
 
 #define WRAP ((WrapWork*)0x1F800000)
 
-extern s32 g_MagicRingModel[];
-extern s32 g_MagicBackRingModel[];
+extern s32 g_MagicDomeModel[];
+extern s32 g_MagicFlameConeModel[];
 extern s32 g_MagicShockModel[];
 extern s32 g_MagicGatherModel[];
 extern s32 g_MagicPillarModel[];
@@ -76,16 +76,17 @@ void MagicUpdateBlasts(void) {
     }
 }
 
-// A ring that turns and grows, both slower and slower, then fades.
-#define DRAW_RING(function, ringModel)                                                                                 \
+// The parts of the explosion of a meteor: a dome of fire and a cone of flames around it that opens upwards. Each turns
+// and grows, both slower and slower, then fades.
+#define DRAW_BLAST_MODEL(function, blastModel)                                                                         \
     void function(void) {                                                                                              \
-        MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;                                                    \
+        MagicMeteorEffect* effect = CURRENT_EFFECT;                                                                    \
         SVECTOR rotation;                                                                                              \
         MATRIX matrix;                                                                                                 \
         VECTOR scale;                                                                                                  \
                                                                                                                        \
         rotation.vx = 0;                                                                                               \
-        rotation.vy = effect->yaw;                                                                                     \
+        rotation.vy = effect->u.model.yaw;                                                                             \
         rotation.vz = 0;                                                                                               \
         RotMatrix(&rotation, &matrix);                                                                                 \
         matrix.t[0] = effect->pos.vx;                                                                                  \
@@ -96,7 +97,7 @@ void MagicUpdateBlasts(void) {
         CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
         SetRotMatrix(&matrix);                                                                                         \
         SetTransMatrix(&matrix);                                                                                       \
-        SCRATCH_MODEL->model = ringModel;                                                                              \
+        SCRATCH_MODEL->model = blastModel;                                                                             \
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
         SCRATCH_MODEL->color = 128;                                                                                    \
         SCRATCH_MODEL->uvOffset = 0;                                                                                   \
@@ -110,19 +111,19 @@ void MagicUpdateBlasts(void) {
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
         if (!g_BattlePaused) {                                                                                         \
-            effect->yaw += effect->spin;                                                                               \
-            effect->spin -= effect->spin / 5;                                                                          \
+            effect->u.model.yaw += effect->u.model.spin;                                                               \
+            effect->u.model.spin -= effect->u.model.spin / 5;                                                          \
             effect->size += effect->growth;                                                                            \
             effect->growth -= effect->growth >> 2;                                                                     \
             effect->frame++;                                                                                           \
         }                                                                                                              \
     }
 
-DRAW_RING(MagicDrawRing, g_MagicRingModel)
-DRAW_RING(MagicDrawBackRing, g_MagicBackRingModel)
+DRAW_BLAST_MODEL(MagicDrawDome, g_MagicDomeModel)
+DRAW_BLAST_MODEL(MagicDrawFlameCone, g_MagicFlameConeModel)
 
 void MagicDrawShock(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -193,21 +194,21 @@ void MagicDrawGather(void) {
 }
 
 void MagicDrawPillar(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
+    MagicMeteorEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
     u16 level;
 
     rotation.vx = 0;
-    rotation.vy = effect->yaw;
+    rotation.vy = effect->u.model.yaw;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vz = effect->width;
-    scale.vy = effect->height;
+    scale.vx = scale.vz = effect->u.model.width;
+    scale.vy = effect->u.model.height;
     ScaleMatrix(&matrix, &scale);
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
@@ -227,11 +228,11 @@ void MagicDrawPillar(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->yaw += effect->spin;
-        effect->spin -= effect->spin >> 6;
-        effect->width += effect->widthGrowth;
+        effect->u.model.yaw += effect->u.model.spin;
+        effect->u.model.spin -= effect->u.model.spin >> 6;
+        effect->u.model.width += effect->u.model.widthGrowth;
         if (effect->frame < 9) {
-            effect->height += effect->heightGrowth;
+            effect->u.model.height += effect->u.model.heightGrowth;
         }
         effect->frame++;
     }
@@ -253,11 +254,11 @@ void MagicDrawGlint(void) {
     }
 }
 
-// One meteor, from the caster's light down to its own spot.
+// One meteor: waits, sends it from the caster down to its spot and lets it explode there.
 void MagicUpdateMeteor(void) {
     MagicMeteorEffect* effect;
     MagicMeteorEffect* meteor;
-    MagicMeteorRing* ring;
+    MagicMeteorEffect* child;
     s32 radius;
 
     if (g_BattlePaused) {
@@ -271,38 +272,38 @@ void MagicUpdateMeteor(void) {
     if (effect->frame == 0) {
         meteor = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMeteor)];
         meteor->pos = g_MagicSource;
-        meteor->velocity.vx = (effect->pos.vx - meteor->pos.vx) / FLIGHT_FRAMES;
-        meteor->velocity.vy = (effect->pos.vy - meteor->pos.vy) / FLIGHT_FRAMES;
-        meteor->velocity.vz = (effect->pos.vz - meteor->pos.vz) / FLIGHT_FRAMES;
+        meteor->u.velocity.vx = (effect->pos.vx - meteor->pos.vx) / FLIGHT_FRAMES;
+        meteor->u.velocity.vy = (effect->pos.vy - meteor->pos.vy) / FLIGHT_FRAMES;
+        meteor->u.velocity.vz = (effect->pos.vz - meteor->pos.vz) / FLIGHT_FRAMES;
         meteor->index = effect->size;
     }
     if (effect->frame == FLIGHT_FRAMES - 1) {
         radius = effect->size * 700 / METEOR_SIZE;
         radius += radius >> 1;
-        ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        ring->pos = effect->pos;
-        ring->yaw = rand() % 4096;
-        ring->spin = rand() % 240 + 300;
-        ring->size = 0;
-        ring->growth = (radius << 12) / 1200;
-        ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBackRing)];
-        ring->pos = effect->pos;
-        ring->yaw = rand() % 4096;
-        ring->spin = -(rand() % 240 + 300);
-        ring->size = 0;
-        ring->growth = (radius << 12) / 1200;
-        ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
-        ring->pos = effect->pos;
-        ring->size = ring->growth = (radius << 12) / 2100;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_RAGE_BOMBER);
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
+        child->pos = effect->pos;
+        child->u.model.yaw = rand() % 4096;
+        child->u.model.spin = rand() % 240 + 300;
+        child->size = 0;
+        child->growth = (radius << 12) / 1200;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlameCone)];
+        child->pos = effect->pos;
+        child->u.model.yaw = rand() % 4096;
+        child->u.model.spin = -(rand() % 240 + 300);
+        child->size = 0;
+        child->growth = (radius << 12) / 1200;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
+        child->pos = effect->pos;
+        child->size = child->growth = (radius << 12) / 2100;
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_BLAST);
     }
     if (effect->frame == 7) {
-        ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlasts)];
-        ring->pos = effect->pos;
-        ring->size = effect->size / 2;
-        ((MagicMeteorEffect*)ring)->index = effect->velocity.vx;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlasts)];
+        child->pos = effect->pos;
+        child->size = effect->size / 2;
+        child->index = effect->u.spot.number;
     }
-    if (effect->frame >= effect->velocity.vx * 3 + 20) {
+    if (effect->frame >= effect->u.spot.number * 3 + 20) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -310,9 +311,9 @@ void MagicUpdateMeteor(void) {
 
 void MagicUpdateMeteorRain(void) {
     MagicMeteorEffect* effect;
-    MagicMeteorRing* child;
+    MagicMeteorEffect* child;
     BattleEvent* event;
-    s32 target;
+    s32 target; // or the size of the gathering light at first
     s32 radius;
     s32 i; // or the size of the caster, or the target hit now
     s32 fade;
@@ -323,21 +324,21 @@ void MagicUpdateMeteorRain(void) {
     effect = CURRENT_EFFECT;
     if (effect->frame == PILLAR_FRAME) {
         i = g_MagicSource.pad + 288;
-        child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos = g_MagicSource;
         child->pos.vy = 0;
-        child->yaw = 0;
-        child->spin = -288;
-        child->width = (i << 12) / 750;
-        child->widthGrowth = (s16)((i << 12) / 750) / 9;
-        child->height = 0;
-        child->heightGrowth = (s16)(child->width / 9) * 2;
+        child->u.model.yaw = 0;
+        child->u.model.spin = -288;
+        child->u.model.width = (i << 12) / 750;
+        child->u.model.widthGrowth = (s16)((i << 12) / 750) / 9;
+        child->u.model.height = 0;
+        child->u.model.heightGrowth = (s16)(child->u.model.width / 9) * 2;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21B);
     }
     if (effect->frame == GLINT_FRAME) {
         BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
         for (i = 0; i < 8; i++) {
-            child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
             child->pos = g_MagicSource;
             child->pos.vx += rand() % 400 - 200;
             child->pos.vz += rand() % 400 - 200;
@@ -349,7 +350,7 @@ void MagicUpdateMeteorRain(void) {
     }
     if (effect->frame == GATHER_FRAME) {
         i = g_MagicSource.pad + 576;
-        child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGather)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGather)];
         BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &child->pos);
         target = i * 8;
         child->size = (target << 12) / 1000;
@@ -363,7 +364,7 @@ void MagicUpdateMeteorRain(void) {
             if (target == TARGET_LIST_END) {
                 break;
             }
-            child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
             BattleGetPartPosition(target, FIRST_BONE(target), &child->pos);
             radius = g_BattleModels[target].collisionRadius + 288;
             if (radius > MAX_UNIT_RADIUS) {
@@ -373,10 +374,10 @@ void MagicUpdateMeteorRain(void) {
             child->pos.vy = 0;
             child->pos.vz += rand() % (radius * 2) - radius;
             child->pos.pad = rand() % 9 + (i >> 1) + 1;
-            child->yaw = i;       // MagicUpdateMeteor reads as velocity.vx (blast slot index)
-            child->spin = target; // MagicUpdateMeteor does not read velocity.vy
+            child->u.spot.number = i;
+            child->u.spot.target = target;
             child->size = rand() % 768 + 1280;
-            child->wait = 0;      // MagicUpdateMeteor reads as index (unused)
+            child->index = 0;
         }
     }
     if (effect->frame < 16) {

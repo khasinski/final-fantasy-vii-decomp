@@ -152,7 +152,7 @@ void MagicBeginAnimation(void) {
     s32 half;
 
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[8], &g_MagicMouth);
+    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_MOUTH], &g_MagicMouth);
     effect = (MagicBreathEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBreath)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -1536;

@@ -37,7 +37,7 @@ void MagicDrawBolt(void) {
 
 #include "bolt_rock.c"
 #include "bolt_spark.c"
-#include "bolt_ring.c"
+#include "bolt_sphere.c"
 #include "bolt_ground.c"
 
 // Darken the stage, strike the target with a bolt in a growing sphere and throw rocks, sparkles and sparks around it.

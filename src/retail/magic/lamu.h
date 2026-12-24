@@ -3,16 +3,16 @@
 
 #include "effect.h"
 
-// Ramuh (Lamu): lightning opens the ground, the summon rises from it and discharges his staff
+// Ramuh (Lamu): under lightning a rock grows out of the ground, the summon appears on its top and discharges his staff
 // over the targets.
 #define STAFF_BONE 45
 #define GROUND_STEP_COUNT 8 // moves and rests in turn
 
 typedef struct {
     s16 startFrame; // of a shake: how far; of the ground: its step
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of an arc and a corona: the rotation
+    s16 frame; // of an arc: how many are left
+    SVECTOR pos; // of an arc and a bolt: set, but not read
+    SVECTOR velocity; // of an arc and a bolt: the rotation
     CVECTOR rotation;
     CVECTOR spin;
     s16 size;
@@ -20,7 +20,7 @@ typedef struct {
 } MagicLamuEffect;
 
 extern MagicLamuEffect g_BattleEffectSlots[];
-extern SpriteAnim g_MagicOrbFrames;
+extern SpriteAnim g_MagicSparkFrames;
 extern SVECTOR* g_MagicSource; // where the lightning comes from
 extern MATRIX g_MagicScene;
 extern MagicLamuEffect* g_MagicShake; // the task that shakes the camera
@@ -28,6 +28,6 @@ extern SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2];
 extern s16 g_MagicGroundTimes[GROUND_STEP_COUNT];
 
 void* MagicAddArc(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
-void* MagicAddOrb(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
+void* MagicAddSpark(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim);
 
 #endif

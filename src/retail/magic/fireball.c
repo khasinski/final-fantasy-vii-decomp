@@ -43,7 +43,7 @@ void MagicUpdatePath(void) {
                 MagicRandomOffset(-250, 100, &child->velocity);
                 child->shape = rand() % 20;
             }
-            BattlePlaySoundAtActor(0xFA, effect->target, 0);
+            BattlePlaySoundAtActor(SFX_BLAST, effect->target, 0);
         }
         if (effect->frame >= BURN_START && effect->frame < BURN_END) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawExplosion)];

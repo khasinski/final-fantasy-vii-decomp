@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "brizag_pillar.h"
+#include "brizag_arc.h"
 #include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 

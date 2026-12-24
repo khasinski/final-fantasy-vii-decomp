@@ -18,7 +18,7 @@ void MagicUpdateFists(void) {
     }
     if (effect->frame == 0) {
         fist = &g_BattleEffectSlots[BattleEffectRegister(MagicMoveFist)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[6], &fist->pos);
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_HAND], &fist->pos);
         fist->velocity.vx = (effect->velocity.vx - fist->pos.vx) / g_MagicFlightTime;
         fist->velocity.vy = (effect->velocity.vy - fist->pos.vy) / g_MagicFlightTime;
         fist->velocity.vz = (effect->velocity.vz - fist->pos.vz) / g_MagicFlightTime;
@@ -26,7 +26,8 @@ void MagicUpdateFists(void) {
         BattleSpawnFloatingIconAt(&fist->pos, FIST_LAUNCH_ICON, 0);
         if (g_MagicBothFists == 1) {
             fist = &g_BattleEffectSlots[BattleEffectRegister(MagicMoveFist)];
-            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[7], &fist->pos);
+            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_OTHER_HAND],
+                                  &fist->pos);
             fist->velocity.vx = (effect->velocity.vx - fist->pos.vx) / g_MagicFlightTime;
             fist->velocity.vy = (effect->velocity.vy - fist->pos.vy) / g_MagicFlightTime;
             fist->velocity.vz = (effect->velocity.vz - fist->pos.vz) / g_MagicFlightTime;

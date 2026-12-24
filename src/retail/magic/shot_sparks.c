@@ -2,18 +2,18 @@
 
 #include "shot.h"
 
-extern SpriteRenderDesc g_MagicPuff;
+extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteAnim* g_MagicSparkAnimations[];
 
-// A puff that spreads, brightest halfway.
-void MagicDrawPuff(void) {
+// A disc of light in one of seven colours that spreads, brightest halfway.
+void MagicDrawOrb(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
-    g_MagicPuff.frameIndex = effect->picture;
-    g_MagicPuff.color.r = g_MagicPuff.color.g = g_MagicPuff.color.b = (rsin(effect->frame << 7) * 80) >> 12;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicOrb.frameIndex = effect->picture;
+    g_MagicOrb.color.r = g_MagicOrb.color.g = g_MagicOrb.color.b = (rsin(effect->frame << 7) * 80) >> 12;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->size += 0x180;
         effect->pos.vx += effect->velocity.vx;

@@ -50,7 +50,7 @@ void MagicDrawPit(void) {
         SetFarColor(0, 0, 0);
         g_BattlePrim =
             MagicAddHeightCuedPrims(&g_MagicPitModelDesc, g_MagicPitOt[g_MagicPitPage], PIT_OT_BITS, g_BattlePrim);
-        AddPrims(&g_cDb->ot[0xFFF], &g_MagicPitOt[g_MagicPitPage][(1 << PIT_OT_BITS) - 1],
+        AddPrims(OT_BACK, &g_MagicPitOt[g_MagicPitPage][(1 << PIT_OT_BITS) - 1],
                  g_MagicPitOt[g_MagicPitPage]);
         g_MagicPitWork->corners[0].vy = g_MagicPitWork->corners[1].vy = g_MagicPitWork->corners[2].vy =
             g_MagicPitWork->corners[3].vy = 0;
@@ -72,7 +72,7 @@ void MagicDrawPit(void) {
                               (long*)&g_MagicPitCover[g_MagicPitPage][cover].x3, &g_MagicPitWork->depthCue,
                               &g_MagicPitWork->flag);
                 if (!(g_MagicPitWork->flag & GTE_CLIP_FLAGS)) {
-                    AddPrim(&g_cDb->ot[0xFFF], &g_MagicPitCover[g_MagicPitPage][cover]);
+                    AddPrim(OT_BACK, &g_MagicPitCover[g_MagicPitPage][cover]);
                 }
                 cover++;
             }

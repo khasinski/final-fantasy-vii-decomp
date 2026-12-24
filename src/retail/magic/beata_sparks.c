@@ -4,7 +4,7 @@
 #include <psxsdk/inline_c.h>
 
 #define SPARK_COUNT 120
-#define CLEAR_RADIUS 800 // no spark starts closer to the middle on either axis of the stage
+#define CLEAR_RADIUS 800 // no spark starts closer to the origin of the stage on either axis, wherever the targets are
 #define SPARK_FRAMES 54
 #define SPAWN_FRAMES 12
 #define SPARKS_PER_FRAME (SPARK_COUNT / SPAWN_FRAMES)
@@ -87,7 +87,8 @@ void MagicAddSpark(MagicSparkWork* work, SVECTOR* pos, SVECTOR* from) {
 }
 
 // Every spark is carried by the flow nearest to it, and half as much by the one that was the nearest before that one
-// was found in the list.
+// was found in the list. A bug of the original: if the first flow is the nearest, nextFlow is still that of an earlier
+// spark.
 MagicSparkPrims* MagicMoveSparks(MagicSparkWork* work) {
     s32 i;
     s32 x;
@@ -194,7 +195,7 @@ void MagicInitSparks(void) {
 
 // Lights ten sparks a frame until all are on their way.
 void MagicUpdateSparks(void) {
-    MagicAeroEffect* effect;
+    MagicBetaEffect* effect;
     s32 end;
     s32 i;
 

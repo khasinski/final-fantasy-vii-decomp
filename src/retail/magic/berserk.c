@@ -2,20 +2,19 @@
 #include "berserk.h"
 #include "effect_data.h"
 
+#define GROW_FRAMES 0 // the flame has its full size at once
 #define FLAME_FRAMES 22
-#define FACE_FRAMES 17
-#define FADE_FRAME 12 // of the flame and the face
+#define CRACKS_FRAMES 17
+#define FADE_FRAME 12 // of the flame and the cracks
 #define STEAM_FRAMES 14
 #define STEAM_SPAWN_FRAMES 8
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
-extern SpriteAnim g_MagicFaceAnim;
+extern SpriteAnim g_MagicCracksAnim;
 extern SpriteAnim g_MagicSteamAnim;
 
-void MagicSpawnRage(s32 target, s32 caster);
-
-// A flame that turns around the target.
+// A ring of flames that turns around the target.
 void MagicDrawFlame(void) {
     MagicBerserkEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -27,9 +26,9 @@ void MagicDrawFlame(void) {
     g_MagicFlame.uvOffset = (picture & 1) << 7;
     g_MagicFlame.tpage = (picture >> 1) | BLEND_ADD;
     g_MagicFlameRotation.vy = (effect->frame * 80) & 0xFFF;
-    if (effect->frame < FADE_IN_FRAMES) {
+    if (effect->frame < GROW_FRAMES) {
         // A phase of no frames: never reached, but the original has the division by zero.
-        scale.vx = scale.vy = scale.vz = (effect->frame << 12) / FADE_IN_FRAMES;
+        scale.vx = scale.vy = scale.vz = (effect->frame << 12) / GROW_FRAMES;
     } else {
         scale.vx = scale.vy = scale.vz = 0x1000;
     }
@@ -55,8 +54,9 @@ void MagicDrawFlame(void) {
     }
 }
 
-void MagicDrawFace(void) {
-    SpriteRenderDesc sprite = {&g_MagicFaceAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
+// Jagged red lines from the middle of the target to the four corners, which change places in every frame.
+void MagicDrawCracks(void) {
+    SpriteRenderDesc sprite = {&g_MagicCracksAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame & 3;
@@ -64,18 +64,18 @@ void MagicDrawFace(void) {
         sprite.color.r = sprite.color.g = sprite.color.b = 0x80;
     } else {
         sprite.color.r = sprite.color.g = sprite.color.b =
-            0x80 - ((effect->frame - FADE_FRAME) << 7) / (FACE_FRAMES - FADE_FRAME);
+            0x80 - ((effect->frame - FADE_FRAME) << 7) / (CRACKS_FRAMES - FADE_FRAME);
     }
     BattleSetBillboardMatrix(&effect->pos, 0x2500, effect->depth);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= FACE_FRAMES) {
+        if (++effect->frame >= CRACKS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Leaves the feet of the target in every direction and rises.
+// Leaves the feet of the target in a random direction and rises faster and faster.
 void MagicDrawSteam(void) {
     SpriteRenderDesc sprite = {&g_MagicSteamAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
@@ -109,7 +109,7 @@ void MagicUpdateRage(void) {
         child->pos.vy = 0;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFace)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCracks)];
         child->pos = effect->pos;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
     }

@@ -11,12 +11,12 @@ s32 g_MagicPillarModel[] = {
 #include "magic_mrain/g_MagicPillarModel.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_mrain/g_MagicRingModel.inc"
+s32 g_MagicDomeModel[] = {
+#include "magic_mrain/g_MagicDomeModel.inc"
 };
 
-s32 g_MagicBackRingModel[] = {
-#include "magic_mrain/g_MagicBackRingModel.inc"
+s32 g_MagicFlameConeModel[] = {
+#include "magic_mrain/g_MagicFlameConeModel.inc"
 };
 
 s32 g_MagicShockModel[] = {

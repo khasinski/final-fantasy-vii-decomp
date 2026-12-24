@@ -106,13 +106,13 @@ SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2] = {
     g_LamuGroundShape4,
 };
 s16 g_MagicGroundTimes[GROUND_STEP_COUNT] = {15, 5, 0, 0, 15, 5, 15, 119};
-SpriteRenderDesc g_MagicOrb = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicCorona = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSpark = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBolt = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicHalo = {
     -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 768, 256), getClut(112, 500),
 };
 MATRIX g_MagicHaloMatrix = {{{0x6000, 0, 0}, {0, 0x6000, 0}, {0, 0, 0x6000}}, {0, 0, 0}};
-SpriteRenderDesc g_MagicHit = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicHit = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicFlashMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SVECTOR g_MagicStaffTip = {0, 0, -500};

@@ -6,15 +6,15 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
 
-extern s32 g_Bioga1LayerModel1[];
-extern s32 g_Bioga1LayerModel2[];
-extern s32 g_Bioga1LayerModel3[];
-extern s32 g_Bioga1LayerModel4[];
-extern s32 g_Bioga1LayerModel5[];
-extern s32 g_Bioga1LayerModel6[];
-extern s32 g_Bioga1LayerModel7[];
-extern s32 g_Bioga1LayerModel8[];
-extern s32 g_Bioga1DomeModel[];
+extern s32 g_Bioga1BlobModel1[];
+extern s32 g_Bioga1BlobModel2[];
+extern s32 g_Bioga1BlobModel3[];
+extern s32 g_Bioga1BlobModel4[];
+extern s32 g_Bioga1BlobModel5[];
+extern s32 g_Bioga1BlobModel6[];
+extern s32 g_Bioga1BlobModel7[];
+extern s32 g_Bioga1BlobModel8[];
+extern s32 g_Bioga1SphereModel[];
 
 static SPRITE_ANIM(7) s_SlimeAnim = {
     SPRITE_ANIM_MARK, 7, {
@@ -28,16 +28,16 @@ static SPRITE_ANIM(7) s_SlimeAnim = {
     },
 };
 
-ModelRenderDesc g_MagicLayer = {0, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicLayerModels[LAYER_COUNT] = {
-    g_Bioga1LayerModel1, g_Bioga1LayerModel2, g_Bioga1LayerModel3, g_Bioga1LayerModel4,
+ModelRenderDesc g_MagicBlob = {0, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
+s32* g_MagicBlobModels[BLOB_COUNT] = {
+    g_Bioga1BlobModel1, g_Bioga1BlobModel2, g_Bioga1BlobModel3, g_Bioga1BlobModel4,
 };
-s32* g_MagicLayerShapes[LAYER_COUNT] = {
-    g_Bioga1LayerModel5, g_Bioga1LayerModel6, g_Bioga1LayerModel7, g_Bioga1LayerModel8,
+s32* g_MagicBlobShapes[BLOB_COUNT] = {
+    g_Bioga1BlobModel5, g_Bioga1BlobModel6, g_Bioga1BlobModel7, g_Bioga1BlobModel8,
 };
-MATRIX g_MagicLayerMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
-ModelRenderDesc g_MagicDome = {g_Bioga1DomeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicDomeMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
+MATRIX g_MagicBlobMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
+ModelRenderDesc g_MagicSphere = {g_Bioga1SphereModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicSphereMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 // not used: the place of a palette
 RECT g_MagicUnusedClutArea = {128, 484, 16, 1};
 SpriteRenderDesc g_MagicSlime = {(SpriteAnim*)&s_SlimeAnim, {128, 128, 128, SPRITE_POLY}};

@@ -7,8 +7,8 @@ u_long g_MagicTimData[] = {
 #include "magic_kujata/g_MagicTimData.inc"
 };
 
-s32 g_KujataSphereModel[] = {
-#include "magic_kujata/g_KujataSphereModel.inc"
+s32 g_KujataDomeModel[] = {
+#include "magic_kujata/g_KujataDomeModel.inc"
 };
 
 s32 g_KujataWhirlModel[] = {
@@ -27,16 +27,16 @@ s32 g_MagicCrystalData[] = {
 #include "magic_kujata/g_MagicCrystalData.inc"
 };
 
-s32 g_KujataIceShardModel[] = {
-#include "magic_kujata/g_KujataIceShardModel.inc"
+s32 g_KujataIceRayModel[] = {
+#include "magic_kujata/g_KujataIceRayModel.inc"
 };
 
-s32 g_KujataBoltModel[] = {
-#include "magic_kujata/g_KujataBoltModel.inc"
+s32 g_KujataRayModel[] = {
+#include "magic_kujata/g_KujataRayModel.inc"
 };
 
-s32 g_KujataSphereCoreModel[] = {
-#include "magic_kujata/g_KujataSphereCoreModel.inc"
+s32 g_KujataDomeRingModel[] = {
+#include "magic_kujata/g_KujataDomeRingModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

@@ -82,7 +82,7 @@ void MagicDrawSkyDisc(void) {
     CompMatrix(&g_MagicView, &g_MagicGlobeMat, g_MagicGlobeWork);
     SetRotMatrix(g_MagicGlobeWork);
     SetTransMatrix(g_MagicGlobeWork);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyDiscModel, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyDiscModel, OT_BACK, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 120) {

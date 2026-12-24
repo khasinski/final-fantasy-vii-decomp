@@ -27,7 +27,7 @@ void MagicStart(s32 targetMask, s32 caster) {
         g_MagicSineTable[i] = rsin(i);
     }
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWave)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->origin);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->origin);
     BattleEntityGetCenter(targetMask, &effect->target);
     if (effect->origin.vz > effect->target.vz) {
         g_MagicWaveDirection *= -1;
@@ -48,7 +48,7 @@ void MagicStartAlternate(s32 targetMask, s32 caster) {
         g_MagicSineTable[i] = rsin(i);
     }
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWave)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->origin);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->origin);
     BattleEntityGetCenter(targetMask, &effect->target);
     if (effect->origin.vz < effect->target.vz) {
         g_MagicWaveDirection *= -1;

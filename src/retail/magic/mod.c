@@ -5,41 +5,44 @@
 #define SERPENT_FRAME 10
 // After the serpent has arrived
 #define HIT_FRAME 20
-#define FIRST_PUFFS_FRAME 40
-#define SECOND_PUFFS_FRAME 60
+#define FIRST_SPARKLES_FRAME 40
+#define SECOND_SPARKLES_FRAME 60
 #define END_FRAME 90
+// Of the serpent: until then its level is 0 and it adds nothing to the picture
+#define APPEAR_FRAME 24
 
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim* g_MagicPuffAnims[3];
+extern SpriteRenderDesc g_MagicSparkle;
+extern SpriteAnim* g_MagicSparkleAnims[3];
 extern s16 g_MagicTrailCursor;
 extern ModelRenderDesc g_MagicSegment;
 extern s32* g_MagicHeadModels[4];
-extern s32* g_MagicHeadLights[3];
+extern s32* g_MagicTongues[3];
 extern s16 g_MagicSegmentLevel;
-extern ModelRenderDesc g_MagicShadow;
-extern SVECTOR g_MagicShadowAngles;
-extern SpriteRenderDesc g_MagicRing;
-extern SpriteAnim* g_MagicRingAnims[2];
+extern ModelRenderDesc g_MagicGlow;
+extern SVECTOR g_MagicGlowAngles;
+extern SpriteRenderDesc g_MagicStreak;
+extern SpriteAnim* g_MagicStreakAnims[2];
 
-void MagicDrawPuff(void) {
+void MagicDrawSparkle(void) {
     MagicSerpentEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x3000, 0);
-    g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPuff.frames = g_MagicPuffAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicSparkle.frameIndex = effect->frame;
+    g_MagicSparkle.frames = g_MagicSparkleAnims[effect->type];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->type == 2) {
             effect->pos.vy -= 100;
         }
         effect->frame++;
-        if (effect->frame == g_MagicPuffAnims[effect->type]->frameCount) {
+        if (effect->frame == g_MagicSparkleAnims[effect->type]->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// The serpent follows the trail its head leaves, one segment to a point.
+// The head flies to the target, then coils up around it. Each segment is at a point of the trail that the head leaves,
+// the newest first, and is turned away from the next, older one.
 void MagicDrawSerpent(void) {
     MATRIX world;
     MATRIX view;
@@ -48,9 +51,9 @@ void MagicDrawSerpent(void) {
     SVECTOR direction;
     VECTOR scale;
     SVECTOR* point;
-    SVECTOR* ahead;
+    SVECTOR* behind;
     SVECTOR* near;
-    MagicSerpentEffect* puff;
+    MagicSerpentEffect* sparkle;
     s16 segment;
     s16 i;
     MagicSerpentEffect* effect = CURRENT_EFFECT;
@@ -61,10 +64,10 @@ void MagicDrawSerpent(void) {
             pos.vx = point->vx;
             pos.vy = point->vy;
             pos.vz = point->vz;
-            ahead = &g_MagicTrail[(g_MagicTrailCursor + segment + 2) & (TRAIL_LENGTH - 1)];
-            next.vx = ahead->vx;
-            next.vy = ahead->vy;
-            next.vz = ahead->vz;
+            behind = &g_MagicTrail[(g_MagicTrailCursor + segment + 2) & (TRAIL_LENGTH - 1)];
+            next.vx = behind->vx;
+            next.vy = behind->vy;
+            next.vz = behind->vz;
             direction.vx = next.vx - pos.vx;
             direction.vy = next.vy - pos.vy;
             direction.vz = next.vz - pos.vz;
@@ -86,7 +89,7 @@ void MagicDrawSerpent(void) {
                     g_MagicSegment.model = g_MagicHeadModels[i];
                     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_cDb->ot, 12, g_MagicPrimBuffer);
                 }
-                g_MagicSegment.model = g_MagicHeadLights[effect->frame % 3];
+                g_MagicSegment.model = g_MagicTongues[effect->frame % 3];
                 g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSegment, g_cDb->ot, 12, g_MagicPrimBuffer);
             } else {
                 g_MagicSegment.model = g_MagicSegmentModels[segment];
@@ -107,21 +110,21 @@ void MagicDrawSerpent(void) {
         }
         if (effect->step + 5 < effect->frame) {
             segment = rand() % SEGMENT_COUNT + 1;
-            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+            sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
             near = &g_MagicTrail[(g_MagicTrailCursor + segment) & (TRAIL_LENGTH - 1)];
-            puff->pos.vx = near->vx;
-            puff->pos.vy = near->vy;
-            puff->pos.vz = near->vz;
-            puff->pos.vx += rand() % 1000 - 500;
-            puff->pos.vy += rand() % 1000 - 500;
-            puff->pos.vz += rand() % 1000 - 500;
-            puff->type = 2;
+            sparkle->pos.vx = near->vx;
+            sparkle->pos.vy = near->vy;
+            sparkle->pos.vz = near->vz;
+            sparkle->pos.vx += rand() % 1000 - 500;
+            sparkle->pos.vy += rand() % 1000 - 500;
+            sparkle->pos.vz += rand() % 1000 - 500;
+            sparkle->type = 2;
         }
         g_MagicTrail[g_MagicTrailCursor].vx = effect->pos.vx + ((rsin(effect->frame << 8) * effect->radius) >> 12);
         g_MagicTrail[g_MagicTrailCursor].vz = effect->pos.vz + ((rcos(effect->frame << 8) * effect->radius) >> 12);
         g_MagicTrail[g_MagicTrailCursor].vy = effect->pos.vy;
         g_MagicTrailCursor = (g_MagicTrailCursor - 1) & (TRAIL_LENGTH - 1);
-        if (effect->frame >= 24 && effect->frame < 40) {
+        if (effect->frame >= APPEAR_FRAME && effect->frame < APPEAR_FRAME + FULL_LEVEL) {
             g_MagicSegmentLevel++;
         }
         if (effect->step + 50 < effect->frame) {
@@ -134,14 +137,15 @@ void MagicDrawSerpent(void) {
     }
 }
 
-void MagicDrawShadow(void) {
+// A round glow on the ground, violet in the middle.
+void MagicDrawGlow(void) {
     VECTOR scale;
     MATRIX world;
     MATRIX unused; // the original reserves this space
     MATRIX view;
     MagicSerpentEffect* effect = CURRENT_EFFECT;
 
-    RotMatrix(&g_MagicShadowAngles, &world);
+    RotMatrix(&g_MagicGlowAngles, &world);
     scale.vx = scale.vy = scale.vz = effect->radius * 80;
     ScaleMatrix(&world, &scale);
     world.t[0] = effect->pos.vx;
@@ -151,23 +155,24 @@ void MagicDrawShadow(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->step++; // original dead update (copied from MagicDrawRing)
+        effect->step++; // original dead update (copied from MagicDrawStreak)
         if (effect->frame < 16) {
             effect->radius += 8;
         }
-        if (effect->frame >= SHADOW_FRAMES - 15) {
+        if (effect->frame >= GLOW_FRAMES - 15) {
             effect->radius -= 8;
         }
         effect->frame++;
-        if (effect->frame == SHADOW_FRAMES) {
+        if (effect->frame == GLOW_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicDrawRing(void) {
+// Short lines, one above the other, that run upwards: one of the places in a ring around the target.
+void MagicDrawStreak(void) {
     SVECTOR pos;
     MagicSerpentEffect* effect = CURRENT_EFFECT;
 
@@ -175,29 +180,29 @@ void MagicDrawRing(void) {
     pos.vz = effect->pos.vz + ((rcos(effect->angle) * effect->radius * 8) >> 12);
     pos.vy = 0;
     BattleSetBillboardMatrix(&pos, 0x3000, 0);
-    g_MagicRing.frameIndex = effect->step % 4;
-    g_MagicRing.frames = g_MagicRingAnims[effect->type];
-    g_MagicRing.color.r = g_MagicRing.color.g = g_MagicRing.color.b = effect->radius;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicStreak.frameIndex = effect->step % 4;
+    g_MagicStreak.frames = g_MagicStreakAnims[effect->type];
+    g_MagicStreak.color.r = g_MagicStreak.color.g = g_MagicStreak.color.b = effect->radius;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStreak, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->step++;
         if (effect->frame < 16) {
             effect->radius += 8;
         }
-        if (effect->frame >= SHADOW_FRAMES - 15) {
+        if (effect->frame >= GLOW_FRAMES - 15) {
             effect->radius -= 8;
         }
         effect->frame++;
-        if (effect->frame == SHADOW_FRAMES) {
+        if (effect->frame == GLOW_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Clouds of dust around the caster, lower and lower.
-void MagicUpdatePuffs(void) {
+// Sparkles around the caster, lower and lower: green ones, later red ones.
+void MagicUpdateSparkles(void) {
     MagicSerpentEffect* effect = CURRENT_EFFECT;
-    MagicSerpentEffect* puff;
+    MagicSerpentEffect* sparkle;
     s16 angle;
     s16 i;
     s32 offset;
@@ -206,16 +211,16 @@ void MagicUpdatePuffs(void) {
     if (!g_BattlePaused) {
         for (i = 0; i < 2; i++) {
             angle = rand() % 0x1000;
-            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-            puff->pos.vx = effect->pos.vx + ((rsin(angle) * 400) >> 12);
+            sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
+            sparkle->pos.vx = effect->pos.vx + ((rsin(angle) * 400) >> 12);
             offset = rand();
-            height = (u16)effect->pos.vy + effect->frame * 30;
-            puff->pos.vy = offset % 600 + height - 800;
-            puff->pos.vz = effect->pos.vz + ((rcos(angle) * 400) >> 12);
-            puff->type = effect->type;
+            height = (u16)effect->pos.vy + effect->frame * 30; // the cast is needed by the compiler
+            sparkle->pos.vy = offset % 600 + height - 800;
+            sparkle->pos.vz = effect->pos.vz + ((rcos(angle) * 400) >> 12);
+            sparkle->type = effect->type;
         }
         effect->frame++;
-        if (effect->frame == PUFF_FRAMES) {
+        if (effect->frame == SPARKLES_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -255,19 +260,19 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = 1000 / distance; // original dead write; MagicDrawSerpent sets pos.vy via rsin
         effect->step = child->step + SERPENT_FRAME;
     }
-    if (effect->frame == 34) {
+    if (effect->frame == SERPENT_FRAME + APPEAR_FRAME) {
         PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, 0x69);
     }
     if (effect->frame == effect->step) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShadow)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
         child->radius = 0;
-        for (i = 0; i < RING_COUNT; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        for (i = 0; i < STREAK_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStreak)];
             child->pos.vx = effect->velocity.vx;
-            child->pos.vy = effect->velocity.vy; // original dead write; MagicDrawRing uses pos.vy = 0
+            child->pos.vy = effect->velocity.vy; // original dead write; MagicDrawStreak uses pos.vy = 0
             child->pos.vz = effect->velocity.vz;
             child->type = rand() % 2;
             child->step = rand() % 4;
@@ -276,19 +281,19 @@ void MagicUpdateAttack(void) {
         }
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x10;
         BattleStartStageFade(0x1000, 10);
-        PLAY_SOUND_AT(&effect->velocity, AKAO_PLAY_SLOT1, SFX_HIGHWAY_STOP);
+        PLAY_SOUND_AT(&effect->velocity, AKAO_PLAY_SLOT1, 0x241);
     }
     if (effect->frame == effect->step + HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == effect->step + FIRST_PUFFS_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
+    if (effect->frame == effect->step + FIRST_SPARKLES_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
         BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->type = 0;
         PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, SFX_ETHER);
     }
-    if (effect->frame == effect->step + SECOND_PUFFS_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
+    if (effect->frame == effect->step + SECOND_SPARKLES_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
         BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->type = 1;
         PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, SFX_CURA);

@@ -7,12 +7,12 @@ u_long g_MagicTexture[] = {
 #include "magic_lunatic/g_MagicTexture.inc"
 };
 
-s32 g_MagicInnerRing[] = {
-#include "magic_lunatic/g_MagicInnerRing.inc"
+s32 g_MagicInnerFunnel[] = {
+#include "magic_lunatic/g_MagicInnerFunnel.inc"
 };
 
-s32 g_MagicOuterRing[] = {
-#include "magic_lunatic/g_MagicOuterRing.inc"
+s32 g_MagicOuterFunnel[] = {
+#include "magic_lunatic/g_MagicOuterFunnel.inc"
 };
 
 s32 g_MagicEntryData[] = {

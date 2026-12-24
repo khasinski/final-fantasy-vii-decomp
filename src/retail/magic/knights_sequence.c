@@ -85,7 +85,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicUpdatePortal);
                 BattleEffectRegister(MagicSpawnDebris);
                 MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnFallingTarget);
-                others = g_MagicHiddenUnits & ~g_MagicTargets;
+                others = g_MagicFallingUnits & ~g_MagicTargets;
                 if (others != 0) {
                     MagicAnimationRegister(others, 0, 0, MagicSpawnFallingTarget);
                 }
@@ -106,7 +106,7 @@ void MagicUpdateKnights(void) {
             if (frame == 29) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
                 for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
-                    if (!((g_MagicHiddenUnits >> i) & 1)) {
+                    if (!((g_MagicFallingUnits >> i) & 1)) {
                         g_BattleModels[i].specialFlags |= BATTLE_MODEL_HIDDEN;
                     }
                 }
@@ -295,7 +295,7 @@ void MagicUpdateKnights(void) {
                 g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
-                    if (!((g_MagicHiddenUnits >> i) & 1)) {
+                    if (!((g_MagicFallingUnits >> i) & 1)) {
                         g_BattleModels[i].specialFlags =
                             (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
                             (g_MagicSavedFlags[i] & BATTLE_MODEL_HIDDEN);
@@ -328,12 +328,14 @@ void MagicUpdateKnights(void) {
     }
 }
 
-// Units at the place of a target are hidden and shown together with it.
+// Units at the place of a target fall together with it, all other enemies are only hidden.
 void MagicStart(s16 targets, s32 caster) {
     SVECTOR center;
     s32 i;
     s32 j;
 
+    // The file starts with the number and the offsets of its parts, in words: a TIM and three images, each of them a
+    // RECT with its pixels behind it.
     BattleSetLoadTimToVram(&g_MagicKnightFileA[g_MagicKnightFileA[1]], 0, 0, 0);
     BattleEnqueueLoadImage((RECT*)&g_MagicKnightFileA[g_MagicKnightFileA[2]],
                            &g_MagicKnightFileA[g_MagicKnightFileA[2] + 2]);
@@ -348,7 +350,7 @@ void MagicStart(s16 targets, s32 caster) {
     }
     RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
     g_MagicPlace.t[2] = center.vz;
-    g_MagicHiddenUnits = g_MagicTargets;
+    g_MagicFallingUnits = g_MagicTargets;
     g_MagicFollowers = 0;
     for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
@@ -357,7 +359,7 @@ void MagicStart(s16 targets, s32 caster) {
                 if (i != j && g_BattleModels[i].rootTrans.vx == g_BattleModels[j].rootTrans.vx &&
                     g_BattleModels[i].rootTrans.vz == g_BattleModels[j].rootTrans.vz) {
                     g_MagicLeaders[j] = i;
-                    g_MagicHiddenUnits |= 1 << j;
+                    g_MagicFallingUnits |= 1 << j;
                     g_MagicFollowers |= 1 << j;
                 }
             }

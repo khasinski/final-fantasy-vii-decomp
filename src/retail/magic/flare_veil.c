@@ -20,7 +20,7 @@ void MagicDrawVeil(u8 r, u8 g, u8 b) {
         PRIM_WORD(poly->x1) = right;
         PRIM_WORD(poly->r0) = color;
         setPolyF4(poly);
-        addPrim(&g_cDb->ot[0xFFF], poly);
+        addPrim(OT_BACK, poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;

@@ -3,8 +3,8 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
-// The variant for dark, glowing bodies: the textured faces are opaque and the gouraud
-// ones are subtracted from what is behind them.
+// The variant for bodies that darken: the gouraud faces are subtracted from what is behind them, the textured ones are
+// opaque. It ignores the flags of the descriptor and always culls back faces.
 #define MODEL_DARKEN 0xE1000240 // draw mode: subtract
 #define MODEL_LIGHTEN 0xE1000220 // draw mode: add, as everything else expects
 #define MODEL_TPAGE_XY_MASK 0x1F // 5-bit texture page X/Y only (narrower than MODEL_TPAGE_MASK)
@@ -57,7 +57,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 PRIM_HALF(prim.ft3->u1) = face.ft3->uv1;
                 PRIM_HALF(prim.ft3->u2) = face.ft3->uv2;
                 prim.ft3->tpage = tpage;
-                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, 0x80);
+                PRIM_WORD(prim.ft3->r0) = FT3_GREY;
                 prim.ft3++;
             }
         }
@@ -93,7 +93,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 PRIM_HALF(prim.ft4->u2) = face.ft4->uv2;
                 PRIM_HALF(prim.ft4->u3) = face.ft4->uv3;
                 prim.ft4->tpage = tpage;
-                PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, 0x80);
+                PRIM_WORD(prim.ft4->r0) = FT4_GREY;
                 prim.ft4++;
             }
         }

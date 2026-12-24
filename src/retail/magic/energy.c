@@ -82,7 +82,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;
     MagicEnergyEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateEnergy)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[6], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_HAND], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     direction.vx = effect->velocity.vx - effect->pos.vx;
     direction.vy = effect->velocity.vy - effect->pos.vy;
@@ -91,5 +91,5 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->target = target;
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleStartStageFade(0xC00, 10);
-    BattlePlaySoundAtActor(0xFA, caster, AKAO_PAN_CENTER);
+    BattlePlaySoundAtActor(SFX_BLAST, caster, AKAO_PAN_CENTER);
 }

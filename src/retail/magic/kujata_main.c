@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
+#define KUJATA_FILE 4 // with the textures of the last acts
+
 // The whole summon, one act after another.
 void MagicUpdateAttack(void) {
     KujataEffect* slot = CURRENT_EFFECT;
@@ -23,10 +25,10 @@ void MagicUpdateAttack(void) {
             }
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnMeteors)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnLightning)];
                 child->state = 10; // how many
                 BattleEffectRegister(MagicGatherCrystal);
-                BattleEffectRegister(MagicSpawnFlashStars);
+                BattleEffectRegister(MagicSpawnFlashes);
             }
             if (frame == 5) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x26F, 0x270, 0x271);
@@ -42,7 +44,7 @@ void MagicUpdateAttack(void) {
             }
         } else if ((frame -= 30) < 20) {
             if (frame == 10) {
-                BattleEffectRegister(MagicSpawnIceShards);
+                BattleEffectRegister(MagicSpawnIceRays);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x272, 0x273, 0x274);
             }
             if (frame == 15) {
@@ -56,7 +58,7 @@ void MagicUpdateAttack(void) {
         } else if ((frame -= 20) < 15) {
             if (frame == 0) {
                 MagicStartColorLerp(&g_MagicStageColors[1], 5);
-                BattleEffectRegister(MagicDrawIceRing);
+                BattleEffectRegister(MagicGatherGlints);
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
@@ -64,7 +66,7 @@ void MagicUpdateAttack(void) {
                 child->pos.vx = child->pos.vy = child->pos.vz = 0;
                 child->rot.vx = child->rot.vy = child->rot.vz = 0;
                 BattleEffectRegister(MagicSpawnPillars);
-                BattleEffectRegister(MagicSpawnBoltFlashes);
+                BattleEffectRegister(MagicSpawnFireFlashes);
             }
         } else if ((frame -= 30) < 25) {
             if (frame == 0) {
@@ -77,7 +79,7 @@ void MagicUpdateAttack(void) {
             }
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->u.file = 4;
+                event->u.file = KUJATA_FILE;
                 event->buffer = g_MagicTimData;
             }
             if (frame == 15) {
@@ -94,8 +96,8 @@ void MagicUpdateAttack(void) {
             }
         } else if ((frame -= 25) < 15) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawSphere);
-                BattleEffectRegister(MagicSpawnBolts);
+                BattleEffectRegister(MagicDrawDome);
+                BattleEffectRegister(MagicSpawnRays);
             }
             if (frame == 14) {
                 event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
@@ -110,7 +112,7 @@ void MagicUpdateAttack(void) {
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawBody);
+                BattleEffectRegister(MagicDrawSummonShadow);
                 BattleStartStageFade(0, 10);
             }
         } else if ((frame -= 30) < 45) {

@@ -5,7 +5,7 @@
 #define TEXTURE_PAGE PAGE(1, 768, 0)
 
 extern SpriteAnim g_MgbeamPuffAnim;
-extern s32 g_MgbeamRingModel[];
+extern s32 g_MgbeamBoltModel[];
 
 // g_MagicMuzzleFrames is its number of frames.
 static SPRITE_ANIM(4) s_MuzzleAnim = {
@@ -21,6 +21,6 @@ SpriteRenderDesc g_MagicMuzzle = {(SpriteAnim*)&s_MuzzleAnim, {128, 128, 128, SP
 SVECTOR g_MagicMuzzleAngles = {0, -0x400, 0};
 VECTOR g_MagicMuzzleScale = {0x2000, 0x2000, 0x2000};
 SpriteRenderDesc g_MagicPuff = {&g_MgbeamPuffAnim, {128, 128, 128, SPRITE_POLY}};
-VECTOR g_MagicRingScale = {0x500, 0x500, 0x500};
-ModelRenderDesc g_MagicRing = {g_MgbeamRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SVECTOR g_MagicRingAngles = {-0x400, 0, 0};
+VECTOR g_MagicBoltScale = {0x500, 0x500, 0x500};
+ModelRenderDesc g_MagicBolt = {g_MgbeamBoltModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+SVECTOR g_MagicBoltAngles = {-0x400, 0, 0};

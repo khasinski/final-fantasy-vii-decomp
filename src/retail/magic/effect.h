@@ -18,6 +18,13 @@ extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
+// The end of the list of the scene that is drawn first: behind everything
+#define OT_BACK (&g_cDb->ot[0xFFF])
+
+// The part of the screen above the menu
+#define VIEW_WIDTH 320
+#define VIEW_HEIGHT 166
+
 // The primitives of an effect are written into two pages in turn. Its first task gives the page of each frame:
 // MagicSelectPage takes the one of the display buffer, MagicFlipPage counts for itself in its own slot.
 #define START_PAGE_TASK()                                                                                              \
@@ -26,7 +33,14 @@ extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 // Place and turn of a model
 #define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
 #define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
-#define HEAD_BONE 10 // in boneIndices
+// Parts of a unit, in boneIndices: the bone that stands for each differs from model to model
+#define PART_HAND 6
+#define PART_OTHER_HAND 7
+#define PART_MOUTH 8  // ... or what an enemy without one shoots from
+#define PART_ATTACK 9 // where an attack leaves the unit
+#define PART_HEAD 10
+#define PART_FOOT 11
+#define PART_OTHER_FOOT 12
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 typedef struct {

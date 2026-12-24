@@ -7,7 +7,7 @@
 #define FIRST_CUT 5
 #define SECOND_CUT 15
 #define THIRD_CUT 26
-#define CUT_SOUND_DELAY 4
+#define CUT_SOUND_DELAY 4 // when it has come down to its size
 #define CUT_FRAMES 37 // until the cuts burst
 #define FLASH_COUNT 8 // in the burst of a cut, one a frame
 #define FLASH_FRAMES 8

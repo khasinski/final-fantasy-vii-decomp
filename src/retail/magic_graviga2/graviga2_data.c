@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 
 extern s32 g_Graviga2TunnelModel[];
-extern s32 g_Graviga2SphereModel[];
+extern s32 g_Graviga2DiscModel[];
 extern SpriteAnim g_Graviga2LightningAnim;
 extern s32 g_Graviga2ShockwaveModel[];
 
@@ -15,7 +15,7 @@ BattleSpriteDesc g_MagicSpark = {
     -24, -24, 0, 0, 47, 47, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 960, 0), PALETTE(3),
 };
 CVECTOR g_MagicSparkColor = {128, 128, 128, 0};
-ModelRenderDesc g_MagicSphere = {g_Graviga2SphereModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
+ModelRenderDesc g_MagicSphere = {g_Graviga2DiscModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
 SpriteRenderDesc g_MagicLightning = {&g_Graviga2LightningAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicLightningScale = {0xD00, 0xD00, 0xD00};
 VECTOR g_MagicLightningTurned = {-0xD00, -0xD00, 0xD00};

@@ -39,13 +39,17 @@ extern SpriteAnim* g_MagicGlowFrames[2];
     (effect)->pos.vz = z
 
 // Of MagicUpdateScene
-#define SPACE_FRAME 10 // the battle disappears, two pictures of planets appear
+#define SPACE_FRAME 10 // the battle disappears, two pictures with planets appear
 #define CORE_FRAME 40
 #define FLASH_FRAME 180
 #define FLIGHT_FRAME 200
 #define RETURN_FRAME 320
 #define HIT_FRAME 330
 #define SCENE_FRAMES 350
+
+// What is seen before the flight stays until it begins.
+#define BACKDROP_FRAMES (FLIGHT_FRAME - SPACE_FRAME)
+#define SWIRL_FRAMES (FLIGHT_FRAME - CORE_FRAME)
 
 // Of what is seen during the flight
 #define FLIGHT_FRAMES 120
@@ -73,7 +77,7 @@ void MagicDrawBackdrop(void) {
         if (effect->frame < 16) {
             effect->level++;
         }
-        if (++effect->frame == 190) {
+        if (++effect->frame == BACKDROP_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -188,7 +192,7 @@ void MagicDrawSwirl(void) {
         if (effect->frame < 16) {
             effect->level++;
         }
-        if (++effect->frame == 160) {
+        if (++effect->frame == SWIRL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -263,7 +267,8 @@ void MagicAddStar(void) {
     }
 }
 
-// Stars rush towards the camera; four new ones in every frame.
+// Stars rush towards the camera, four new ones in every frame. A bug: living 30 frames each they would need 120 places,
+// so of every 30 frames the last five bring none.
 void MagicDrawStars(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
 #ifndef RETAIL_JP
@@ -323,7 +328,7 @@ void MagicDrawStars(void) {
     }
 }
 
-// Two planets appear and a swirl between them bursts, then follows the flight through space. The stage and all models
+// Planets appear and a swirl in front of them bursts, then follows the flight through space. The stage and all models
 // are hidden from the planets to the end of the flight.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
@@ -440,7 +445,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &effect->targetPos);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleStartStageFade(0x1000, 16);

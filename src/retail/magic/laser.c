@@ -68,7 +68,7 @@ void MagicDrawBeam(void) {
         prim->tpage = PAGE(1, 896, 0);
         prim->clut = PALETTE(0);
         prim->v1 = prim->v3 = v;
-        // The author passes what the entry holds, not its address: the beam follows the last prim of the entry.
+        // The author passes what the entry holds, not its address: the beam comes behind the prim that was added last.
         AddPrim(g_cDb->ot[otz >> 2], prim);
     }
     if (!g_BattlePaused) {
@@ -114,14 +114,13 @@ void MagicUpdateLaser(void) {
     if (!g_BattlePaused) {
         if (effect->frame == 3) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
-            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[9], &child->pos);
-            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target),
-                                  &child->endPos);
+            BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_ATTACK], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->endPos);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
             child->pos.vx = muzzle.vx;
             child->pos.vy = muzzle.vy;
             child->pos.vz = muzzle.vz;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, (s32)&child->endPos, 0x3A); // meant to be a pan
+            BattleAkaoCommand(AKAO_PLAY_SOUND, &child->endPos, 0x3A); // a bug of the original: no pan, an address
         } else if (effect->frame == 7) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
