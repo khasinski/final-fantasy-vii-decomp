@@ -46,17 +46,17 @@ void MagicDrawTuponDust(void) {
         scale = (effect->scale * (((t * -0x800) >> 12) + 0x1000)) >> 12;
         g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vy = g_MagicDustWork->scale.vz = scale;
     }
-    g_MagicDustWork->rot.vx = effect->rotX << 4;
-    g_MagicDustWork->rot.vy = effect->rotY << 4;
-    g_MagicDustWork->rot.vz = effect->rotZ << 4;
-    RotMatrixYXZ(&g_MagicDustWork->rot, &g_MagicDustWork->mat);
-    ScaleMatrix(&g_MagicDustWork->mat, &g_MagicDustWork->scale);
-    g_MagicDustWork->mat.t[0] = effect->pos.vx;
-    g_MagicDustWork->mat.t[1] = effect->pos.vy;
-    g_MagicDustWork->mat.t[2] = effect->pos.vz;
-    CompMatrix(&g_MagicView, &g_MagicDustWork->mat, &g_MagicDustWork->mat);
-    SetRotMatrix(&g_MagicDustWork->mat);
-    SetTransMatrix(&g_MagicDustWork->mat);
+    g_MagicDustWork->rotation.vx = effect->rotX << 4;
+    g_MagicDustWork->rotation.vy = effect->rotY << 4;
+    g_MagicDustWork->rotation.vz = effect->rotZ << 4;
+    RotMatrixYXZ(&g_MagicDustWork->rotation, &g_MagicDustWork->matrix);
+    ScaleMatrix(&g_MagicDustWork->matrix, &g_MagicDustWork->scale);
+    g_MagicDustWork->matrix.t[0] = effect->pos.vx;
+    g_MagicDustWork->matrix.t[1] = effect->pos.vy;
+    g_MagicDustWork->matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_MagicView, &g_MagicDustWork->matrix, &g_MagicDustWork->matrix);
+    SetRotMatrix(&g_MagicDustWork->matrix);
+    SetTransMatrix(&g_MagicDustWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDustModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

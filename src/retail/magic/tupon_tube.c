@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 #include "effect_prims.h"
+#include "effect_data.h"
 
 #define TUBE_NODES 16
 #define TUBE_SIDES 16
@@ -53,11 +54,11 @@ void MagicInitTuponTube(void) {
         n = i;
         if (n < 8) {
             uBase = 0;
-            clut = 0x3FB0;
+            clut = getClut(768, 254);
         } else {
             n -= 8;
             uBase = 0x40;
-            clut = 0x3F70;
+            clut = getClut(768, 253);
         }
         t = (n << 12) / 8;
         vBottom = -4 - ((t * 125) >> 12);
@@ -87,7 +88,7 @@ void MagicInitTuponTube(void) {
                 prim->v0 = prim->v1 = vTop;
                 prim->v2 = prim->v3 = vBottom;
                 prim->clut = clut;
-                prim->tpage = 0xAF;
+                prim->tpage = TPAGE(1, 1, 960, 0);
             }
         }
     }
