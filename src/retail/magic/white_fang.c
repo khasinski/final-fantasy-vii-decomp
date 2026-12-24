@@ -41,7 +41,7 @@ void MagicDrawGlint(void) {
     }
 }
 
-// A splinter that turns while it falls. The last eight frames fade it.
+// A splinter, thrown up, that turns in its flight. The last eight frames fade it.
 void MagicDrawShard(void) {
     MATRIX rotation;
     MATRIX view;

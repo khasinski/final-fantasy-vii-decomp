@@ -141,15 +141,15 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
         otz = RotAverage4(v0, v1, v2, v3, (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p,
                           &flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
-            prim->tag = 8 << 24;
-            *(u32*)&prim->r0 = *(u32*)&prim->r1 = color;
+            prim->tag = PRIM_LENGTH(8);
+            PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color;
             if (i == count - 1) {
                 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
             } else {
                 level = (g_MagicLevel * 16) >> 12;
                 color += (level << 16) | (level << 8) | level;
             }
-            *(u32*)&prim->r2 = *(u32*)&prim->r3 = color;
+            PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
             AddPrim(&g_cDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;
         }
