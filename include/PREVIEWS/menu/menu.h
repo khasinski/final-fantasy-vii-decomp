@@ -7,7 +7,9 @@
 // Colours of the menu fonts (rows of the font CLUT).
 typedef enum {
     TEXT_GREY = 0,
+    TEXT_BLUE = 1,
     TEXT_RED = 2,
+    TEXT_GREEN = 4,
     TEXT_CYAN = 5,
     TEXT_YELLOW = 6,
     TEXT_WHITE = 7,

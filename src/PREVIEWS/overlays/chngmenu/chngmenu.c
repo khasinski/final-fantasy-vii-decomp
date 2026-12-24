@@ -26,13 +26,13 @@ void CHNGMENU_Main(void) {
     if (g_ChngMenuState == 0) {
         SysMenuDrawCursor(0, g_ChngWindows[1].y + g_ChngMenuTables[0].row * 64 + 32);
     }
-    SysMenuDrawString(16, 11, g_ChngUnderConstruction, 7);
+    SysMenuDrawString(16, 11, g_ChngUnderConstruction, TEXT_WHITE);
     for (i = 0; i < LEN(g_ChngWindows); i++) {
         SysMenuDrawWindow(&g_ChngWindows[i]);
     }
     SysMenuHandleButtons(&g_ChngMenuTables[g_ChngMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(5, 0);
+        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
         SysMenuLoadMenuFileById(0);
     }
 }

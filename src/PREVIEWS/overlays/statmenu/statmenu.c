@@ -4,6 +4,7 @@
 #define NUM_BASE_STATS 6
 #define NUM_ELEMENTS 9 // shown by the menu
 #define NUM_STATUSES 27
+#define STATUS_UNUSED 19 // STATUS_DUAL, which has no name in the menu
 
 typedef struct {
     u8 r;
@@ -31,37 +32,16 @@ s32 g_StatPage = -1; // 0: stats and equipment, 1: elements and statuses
 #include "../../../retail/statmenu/labels.inc"
 #else
 u8 g_StatElementLabels[10][10] = {
-    _S("ぞくせい"),
-    _S("ついか"),
-    _S("こうげき"),
-    _S("ぼうぎょ"),
-    _S("はんげん"),
-    _S("むこう"),
-    _S("きゅうしゅう"),
-    _S(""),
-    _S(""),
-    _S(""),
+    _S("ぞくせい"), _S("ついか"),       _S("こうげき"), _S("ぼうぎょ"), _S("はんげん"),
+    _S("むこう"),   _S("きゅうしゅう"), _S(""),         _S(""),         _S(""),
 };
 u8 g_StatLabels[NUM_BASE_STATS][10] = {
-    _S("ちから"),
-    _S("すばやさ"),
-    _S("たいりょく"),
-    _S("まりょく"),
-    _S("せいしん"),
-    _S("うん"),
+    _S("ちから"), _S("すばやさ"), _S("たいりょく"), _S("まりょく"), _S("せいしん"), _S("うん"),
 };
 // 7-9: weapon, armor, accessory
 u8 g_StatDerivedLabels[10][10] = {
-    _S("こうげきりょく"),
-    _S("めいちゅうりつ"),
-    _S("ぼうぎょりょく"),
-    _S("かいひりつ"),
-    _S("まほうこうげき"),
-    _S("まほうぼうぎょ"),
-    _S("まほうかいひりつ"),
-    _S("ぶ　き："),
-    _S("ぼうぐ："),
-    _S("アクセサリ："),
+    _S("こうげきりょく"), _S("めいちゅうりつ"),   _S("ぼうぎょりょく"), _S("かいひりつ"), _S("まほうこうげき"),
+    _S("まほうぼうぎょ"), _S("まほうかいひりつ"), _S("ぶ　き："),       _S("ぼうぐ："),   _S("アクセサリ："),
 };
 u8 g_StatLimitLevelLabels[9][10] = {
     _S("リミットレベル"), {255}, {255}, {255}, {255}, {255}, {255}, {255}, {255},
@@ -77,14 +57,7 @@ MenuRect g_CommandWindow[8] = {
     {0, 0, 69, 56},
 };
 GaugeColor g_LimitGaugeColors[8] = {
-    {0, 0, 128},
-    {128, 0, 128},
-    {128, 0, 0},
-    {128, 64, 0},
-    {128, 128, 0},
-    {64, 128, 0},
-    {0, 128, 0},
-    {0, 128, 128},
+    {0, 0, 128}, {128, 0, 128}, {128, 0, 0}, {128, 64, 0}, {128, 128, 0}, {64, 128, 0}, {0, 128, 0}, {0, 128, 128},
 };
 MenuTable g_StatMenuTables[3];
 s32 g_StatPartySlot; // party slot on display
@@ -125,10 +98,10 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
     s32 unused[4];
 
     for (i = 0; i < NUM_STATUSES; i++) {
-        if (i == 19) {
+        if (i == STATUS_UNUSED) {
             continue;
         }
-        letters = SysKernGetString(8, 11, 8);
+        letters = SysKernGetString(KERNEL_TEXT_MENU, 11, KERNEL_NAME);
         switch (row) {
         case 0:
             active = g_ActiveCharacters[g_StatPartySlot].physicalAttackStatuses & (1 << i);
@@ -163,7 +136,7 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
     s32 unused[4];
 
     for (i = 0; i < NUM_ELEMENTS; i++) {
-        letters = SysKernGetString(8, 11, 8);
+        letters = SysKernGetString(KERNEL_TEXT_MENU, 11, KERNEL_NAME);
         switch (row) {
         case 0:
             active = g_ActiveCharacters[g_StatPartySlot].physicalAttackElements & (1 << i);
@@ -200,14 +173,14 @@ static void DrawElementPage(s32 x, s32 y) {
     r = &rect;
     setRECT(r, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x3E, r);
-    SysMenuDraw8widthFont(x, y + 4, g_StatElementLabels[0], 5);
-    SysMenuDraw8widthFont(x + 48, y + 4, g_StatElementLabels[2], 5);
-    SysMenuDraw8widthFont(x + 48, y + 20, g_StatElementLabels[4], 5);
-    SysMenuDraw8widthFont(x + 48, y + 36, g_StatElementLabels[5], 5);
-    SysMenuDraw8widthFont(x + 48, y + 52, g_StatElementLabels[6], 5);
-    SysMenuDraw8widthFont(x, y + 72, g_StatElementLabels[1], 5);
-    SysMenuDraw8widthFont(x + 48, y + 72, g_StatElementLabels[2], 5);
-    SysMenuDraw8widthFont(x + 48, y + 104, g_StatElementLabels[3], 5);
+    SysMenuDraw8widthFont(x, y + 4, g_StatElementLabels[0], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 48, y + 4, g_StatElementLabels[2], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 48, y + 20, g_StatElementLabels[4], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 48, y + 36, g_StatElementLabels[5], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 48, y + 52, g_StatElementLabels[6], TEXT_CYAN);
+    SysMenuDraw8widthFont(x, y + 72, g_StatElementLabels[1], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 48, y + 72, g_StatElementLabels[2], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 48, y + 104, g_StatElementLabels[3], TEXT_CYAN);
     SysMenuSetDrawMode(0, 1, 0x3F, r);
 }
 #endif
@@ -250,19 +223,19 @@ static void DrawEquipment(s32 x, s32 y) {
     SavePartyMember* party = Savemap.party;
 
     chr = &party[g_BattleCharIdToCharId[Savemap.partyID[g_StatPartySlot]]];
-    SysMenuDrawString(x + 56, y, SysGetItemName(chr->weapon + INV_TYPE_WEAPON_START), 7);
-    SysMenuDrawString(x + 56, y + 32, SysGetItemName(chr->armor | INV_TYPE_ARMOR_START), 7);
+    SysMenuDrawString(x + 56, y, SysGetItemName(chr->weapon + INV_TYPE_WEAPON_START), TEXT_WHITE);
+    SysMenuDrawString(x + 56, y + 32, SysGetItemName(chr->armor | INV_TYPE_ARMOR_START), TEXT_WHITE);
     if (chr->accessory != 0xFF) {
-        SysMenuDrawString(x + 56, y + 64, SysGetItemName(chr->accessory + INV_TYPE_ACCESSORY_START), 7);
+        SysMenuDrawString(x + 56, y + 64, SysGetItemName(chr->accessory + INV_TYPE_ACCESSORY_START), TEXT_WHITE);
     }
 #ifdef STAT_SEPARATE_PAGES
-    SysMenuDrawString(x + 16, y, g_StatDerivedLabels[7], 5);
-    SysMenuDrawString(x + 16, y + 32, g_StatDerivedLabels[8], 5);
-    SysMenuDrawString(x + 16, y + 64, g_StatDerivedLabels[9], 5);
+    SysMenuDrawString(x + 16, y, g_StatDerivedLabels[7], TEXT_CYAN);
+    SysMenuDrawString(x + 16, y + 32, g_StatDerivedLabels[8], TEXT_CYAN);
+    SysMenuDrawString(x + 16, y + 64, g_StatDerivedLabels[9], TEXT_CYAN);
 #else
-    SysMenuDraw8widthFont(x + 16, y + 3, g_StatDerivedLabels[7], 5);
-    SysMenuDraw8widthFont(x + 16, y + 35, g_StatDerivedLabels[8], 5);
-    SysMenuDraw8widthFont(x, y + 67, g_StatDerivedLabels[9], 5);
+    SysMenuDraw8widthFont(x + 16, y + 3, g_StatDerivedLabels[7], TEXT_CYAN);
+    SysMenuDraw8widthFont(x + 16, y + 35, g_StatDerivedLabels[8], TEXT_CYAN);
+    SysMenuDraw8widthFont(x, y + 67, g_StatDerivedLabels[9], TEXT_CYAN);
 #endif
     DrawMateriaSlots(x + 48, y + 16, g_WeaponTable[chr->weapon].materiaSlot, (Materia*)chr->materia_weapon);
     DrawMateriaSlots(x + 48, y + 48, g_ArmorTable[chr->armor].materiaSlot, (Materia*)chr->materia_armor);
@@ -278,12 +251,18 @@ static void DrawStats(s32 x, s32 y) {
     for (i = 0; i < NUM_BASE_STATS; i++) {
         DrawStatLabel(x, y + i * 12 + STAT_LABEL_Y, g_StatLabels[i], 5);
     }
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y, g_ActiveCharacters[g_StatPartySlot].strength, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 12, g_ActiveCharacters[g_StatPartySlot].dexterity, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 24, g_ActiveCharacters[g_StatPartySlot].vitality, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 36, g_ActiveCharacters[g_StatPartySlot].magic, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 48, g_ActiveCharacters[g_StatPartySlot].spirit, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 60, g_ActiveCharacters[g_StatPartySlot].luck, STAT_DIGITS, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y, g_ActiveCharacters[g_StatPartySlot].strength,
+                                          STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 12, g_ActiveCharacters[g_StatPartySlot].dexterity,
+                                          STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 24, g_ActiveCharacters[g_StatPartySlot].vitality,
+                                          STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 36, g_ActiveCharacters[g_StatPartySlot].magic,
+                                          STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 48, g_ActiveCharacters[g_StatPartySlot].spirit,
+                                          STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 60, g_ActiveCharacters[g_StatPartySlot].luck,
+                                          STAT_DIGITS, TEXT_WHITE);
 #ifdef STAT_SEPARATE_PAGES
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x3F, &rect);
@@ -300,13 +279,13 @@ static void DrawStats(s32 x, s32 y) {
     magicAttack = g_ActiveCharacters[g_StatPartySlot].magAttack;
     magicDefense = g_ActiveCharacters[g_StatPartySlot].magDefence;
     magicDefensePercent = g_ArmorTable[Savemap.party[g_BattleCharIdToCharId[chr]].armor].magicDefensePercent;
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y, attack, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 12, attackPercent, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 24, defense, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 36, defensePercent, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 48, magicAttack, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 60, magicDefense, STAT_DIGITS, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 72, magicDefensePercent, STAT_DIGITS, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y, attack, STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 12, attackPercent, STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 24, defense, STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 36, defensePercent, STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 48, magicAttack, STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 60, magicDefense, STAT_DIGITS, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(x + STAT_VALUE_X, y + 72, magicDefensePercent, STAT_DIGITS, TEXT_WHITE);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x3F, &rect);
 }
@@ -339,22 +318,22 @@ static void DrawLimitAndExp(s32 frame) {
         b = 80;
     }
     SysMenuDrawProgressBar(253, 51, Savemap.party[k].limit_charge * 61 / 256, 6, r, g, b);
-    SysMenuDrawString(148, 11, SysKernGetString(8, 9, 8), 7);
+    SysMenuDrawString(148, 11, SysKernGetString(KERNEL_TEXT_MENU, 9, KERNEL_NAME), TEXT_WHITE);
 #ifdef STAT_SEPARATE_PAGES
-    SysMenuDrawString(148, 36, SysKernGetString(8, 44, 8), 7);
-    SysMenuDrawString(148, 48, g_StatLimitLevelLabels[0], 7);
+    SysMenuDrawString(148, 36, SysKernGetString(KERNEL_TEXT_MENU, 44, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(148, 48, g_StatLimitLevelLabels[0], TEXT_WHITE);
 #endif
     SysMenuDrawProgressBar(206, 27, Savemap.party[id].level_progress_bar, 6, 128, 32, 32);
     SysMenuDrawTexturedRect(205, 26, 0x88, 8, 64, 8, 7, 0);
     SysMenuDrawTexturedRect(266, 13, 0xF8, 8, 8, 8, 7, 0);
     SysMenuDrawTexturedRect(306, 38, 0xF8, 8, 8, 8, 7, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(196, 13, Savemap.party[id].exp, 10, 7);
-    SysMenuDrawDigitsWithoutLeadingZeroes(236, 38, Savemap.party[id].exp_to_next_level, 10, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(196, 13, Savemap.party[id].exp, 10, TEXT_WHITE);
+    SysMenuDrawDigitsWithoutLeadingZeroes(236, 38, Savemap.party[id].exp_to_next_level, 10, TEXT_WHITE);
 #ifndef STAT_SEPARATE_PAGES
-    SysMenuDraw8widthFont(148, 38, SysKernGetString(8, 44, 8), 7);
-    SysMenuDraw8widthFont(148, 50, g_StatLimitLevelLabels[0], 7);
+    SysMenuDraw8widthFont(148, 38, SysKernGetString(KERNEL_TEXT_MENU, 44, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDraw8widthFont(148, 50, g_StatLimitLevelLabels[0], TEXT_WHITE);
 #endif
-    SysMenuDrawDigitsWithoutLeadingZeroes(LIMIT_LEVEL_X, 50, Savemap.party[id].limit_level, 1, 7);
+    SysMenuDrawDigitsWithoutLeadingZeroes(LIMIT_LEVEL_X, 50, Savemap.party[id].limit_level, 1, TEXT_WHITE);
     SysMenuDrawTexturedRect(252, 50, 0x88, 8, 64, 8, 7, 0);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x3F, &rect);
@@ -393,9 +372,11 @@ static void DrawCommands(s32 x, s32 y) {
                     indent = mask & 8;
                 }
 #ifdef STAT_SEPARATE_PAGES
-                SysMenuDrawString(columnX + indent, y + j * 12 + 5, SysKernGetString(5, id, 8), 7);
+                SysMenuDrawString(columnX + indent, y + j * 12 + 5,
+                                  SysKernGetString(KERNEL_TEXT_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
 #else
-                SysMenuDraw8widthFont(columnX + indent, y + j * 12 + 7, SysKernGetString(5, id, 8), 7);
+                SysMenuDraw8widthFont(columnX + indent, y + j * 12 + 7,
+                                      SysKernGetString(KERNEL_TEXT_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
 #endif
             }
         }
@@ -457,7 +438,7 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 1;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(5, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
             SysMenuLoadMenuFileById(0);
         }
         break;
@@ -468,7 +449,7 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 2;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(5, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
             SysMenuLoadMenuFileById(0);
         }
         break;
@@ -479,7 +460,7 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 0;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(5, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
             SysMenuLoadMenuFileById(0);
         }
         break;

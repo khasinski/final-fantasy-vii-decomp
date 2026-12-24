@@ -856,10 +856,10 @@ static void NameMenuUpdate(s32 frame) {
         for (i = 0; i < KEYBOARD_COLUMNS; i++) {
             switch (g_KeyboardPage) {
             case KEYBOARD_HIRAGANA:
-                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardHiragana[j * 10 + i], 7);
+                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardHiragana[j * 10 + i], TEXT_WHITE);
                 break;
             case KEYBOARD_KATAKANA:
-                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardKatakana[j * 10 + i], 7);
+                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardKatakana[j * 10 + i], TEXT_WHITE);
                 break;
             case KEYBOARD_LATIN:
 #ifdef NAME_MENU_LATIN
@@ -870,7 +870,7 @@ static void NameMenuUpdate(s32 frame) {
                 }
 #else
                 if (j < LATIN_LINES) {
-                    SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i], 7);
+                    SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i], TEXT_WHITE);
                 }
 #endif
                 break;
@@ -881,7 +881,7 @@ static void NameMenuUpdate(s32 frame) {
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
     for (j = 0; j < NUM_NAME_COMMANDS; j++) {
-        SysMenuDrawString(COMMAND_X, j * 16 + 154, g_NameCommandLabels[j], 7);
+        SysMenuDrawString(COMMAND_X, j * 16 + 154, g_NameCommandLabels[j], TEXT_WHITE);
     }
     if (g_NameCharacter != NAME_CHOCOBO) {
         i = 0;
@@ -939,7 +939,7 @@ static void NameMenuUpdate(s32 frame) {
         }
         SysMenuDrawSingleLetter(x, 52, 7, g_NameBuffer[i]);
     }
-    SysMenuDrawString(32, 14, SysKernGetString(8, 10, 8), 7);
+    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, 10, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawAvatar2(22, 36, 48, 48, 0, 0, 48, 48, 0, 0);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);

@@ -68,15 +68,14 @@ MenuRect g_SaveTitleWindow = {278, 5, 86, 24};
 // Shift-JIS glyphs for the memory card manager, indexed by the game's character codes.
 u8 g_SaveSjisStar[] = "＊";
 #ifdef MENU_LOCALIZED
-u8 shiftJis_table[] =
-    "　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？"
-    "＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿"
-    "※ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～※"
-    "※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※"
-    "※※※※※※※※スススススス※※※※※※※※※※※※※※※※※※"
-    "※※※※※※※※※…※※※※※※※※「」『』※※※…※※※※※※"
-    "※※※※※※※※※…※※※※※※※※※※※※※※※…※※※※※※"
-    "※※※※※※\x85\xAB※※…※※※※※※※※※※※※※※※…※※※※※※";
+u8 shiftJis_table[] = "　！”＃＄％＆’（）＊＋，－．／０１２３４５６７８９：；＜＝＞？"
+                      "＠ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ［￥］＾＿"
+                      "※ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚ｛｜｝～※"
+                      "※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※※"
+                      "※※※※※※※※スススススス※※※※※※※※※※※※※※※※※※"
+                      "※※※※※※※※※…※※※※※※※※「」『』※※※…※※※※※※"
+                      "※※※※※※※※※…※※※※※※※※※※※※※※※…※※※※※※"
+                      "※※※※※※\x85\xAB※※…※※※※※※※※※※※※※※※…※※※※※※";
 #else
 u8 shiftJis_table[] = "バばビびブぶベべボぼガがギぎグぐゲげゴごザざジじズずゼぜゾぞダだヂぢヅづデでドどヴパ"
                       "ぱピぴプぷペぺポぽ０１２３４５６７８９、。　ハはヒひフふヘへホほカかキきクくケけコこ"
@@ -224,14 +223,14 @@ int SAVEMENU_HandleSave(s32 counter) {
 #endif
         SysMenuDrawCursor(g_SaveSlotWindow.x - 18,
                           g_SaveSlotWindow.y + 6 + (g_SaveMenuTables[SAVE_STATE_SLOT].row * 12));
-        SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_SLOT], 7);
+        SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_SLOT], TEXT_WHITE);
 #ifdef MENU_LOCALIZED
         DRAW_CARD_SLOTS(g_SaveSlotWindow, rect);
 #else
         SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 6, g_SaveLabels[SAVE_STR_SLOT_1],
-                              -(g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] != 0) & 7);
+                              g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);
         SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
-                              -(g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] != 0) & 7);
+                              g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
         SysMenuDrawWindow(&g_SaveSlotWindow);
@@ -254,9 +253,11 @@ int SAVEMENU_HandleSave(s32 counter) {
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
         SysMenuDrawString(g_SaveConfirmWindow.x + 10, g_SaveConfirmWindow.y + 6, g_SaveLabels[SAVE_STR_CONFIRM_SAVE],
-                          7);
-        SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 19, g_SaveLabels[SAVE_STR_YES], 7);
-        SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 31, g_SaveLabels[SAVE_STR_NO], 7);
+                          TEXT_WHITE);
+        SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 19, g_SaveLabels[SAVE_STR_YES],
+                          TEXT_WHITE);
+        SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 31, g_SaveLabels[SAVE_STR_NO],
+                          TEXT_WHITE);
         SysMenuDrawWindow(&g_SaveConfirmWindow);
         /* fallthrough */
     case SAVE_STATE_FILE:
@@ -291,7 +292,7 @@ int SAVEMENU_HandleSave(s32 counter) {
                     SysMenuRestoreWindowColor();
                 } else {
                     SysMenuDrawString(50, i * 64 + 55 + g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY * 8,
-                                      g_SaveLabels[SAVE_STR_EMPTY], 6);
+                                      g_SaveLabels[SAVE_STR_EMPTY], TEXT_YELLOW);
                     SysMenuCopyWindowRect(&win, &g_SaveFileWindows[2]);
                     SysMenuMoveWindowRect(&win, 0, i * 64 + 29 + g_SaveMenuTables[SAVE_STATE_FILE].scrollAnimY * 8);
                     SysMenuDrawWindow(&win);
@@ -304,18 +305,18 @@ int SAVEMENU_HandleSave(s32 counter) {
             } else {
                 SysMenuSetDrawenv(&g_SaveDrawEnv[g_SaveBufferIndex], &rect);
             }
-            SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_FILE], 7);
+            SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_SELECT_FILE], TEXT_WHITE);
 #ifdef MENU_LOCALIZED
-            SysMenuDrawString(206, 11, g_SaveLabels[SAVE_STR_FILE], 6);
+            SysMenuDrawString(206, 11, g_SaveLabels[SAVE_STR_FILE], TEXT_YELLOW);
             dimension = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_FILE]);
             SysMenuDrawString(208 + dimension, 11,
 #else
-            SysMenuDrawString(210, 11, g_SaveLabels[SAVE_STR_FILE], 6);
+            SysMenuDrawString(210, 11, g_SaveLabels[SAVE_STR_FILE], TEXT_YELLOW);
             SysMenuDrawString(252, 11,
 #endif
                               g_SaveLabels[SAVE_STR_NUMBERS + g_SaveMenuTables[SAVE_STATE_FILE].row +
                                            g_SaveMenuTables[SAVE_STATE_FILE].rowOffset],
-                              7);
+                              TEXT_WHITE);
             SysMenuSetWindowRect(&win, 200, 5, 78, 24);
             SysMenuDrawWindow(&win);
             SysMenuRestorePoly();
@@ -332,7 +333,7 @@ int SAVEMENU_HandleSave(s32 counter) {
             green = 128;
             i = 0;
         }
-        SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_CHECKING_CARD], 7);
+        SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_CHECKING_CARD], TEXT_WHITE);
         if (g_SaveScanInitial == 0) {
             SysMenuDrawProgressBar(122, 117, (g_SaveScanFileIndex + 1) * 8, 8, red, green, i);
             setRECT(&rect, 0, 0, 255, 255);
@@ -343,7 +344,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         break;
     case SAVE_STATE_SAVING:
         width = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_SAVING]) + 16;
-        SysMenuDrawString(190 - width / 2, 115, g_SaveLabels[SAVE_STR_SAVING], 7);
+        SysMenuDrawString(190 - width / 2, 115, g_SaveLabels[SAVE_STR_SAVING], TEXT_WHITE);
         SysMenuSetWindowRect(&win, 182 - width / 2, 109, width, 24);
         SysMenuDrawWindow(&win);
         break;
@@ -355,20 +356,20 @@ int SAVEMENU_HandleSave(s32 counter) {
         }
         DRAW_CARD_SLOTS(g_SaveSlotWindow, rect);
 #endif
-        SysMenuDrawString(10, 11, g_SaveFormatStrings[SAVE_FORMAT_STR_UNFORMATTED], 7);
+        SysMenuDrawString(10, 11, g_SaveFormatStrings[SAVE_FORMAT_STR_UNFORMATTED], TEXT_WHITE);
         promptWidth = SysGetSingleStringWidth(g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT]) + 16;
 #ifdef MENU_LOCALIZED
-        SysMenuDrawString(190 - promptWidth / 2, g_SaveSlotWindow.h + 99,
-                          g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], 7);
-        SysMenuDrawString(228 - promptWidth / 2, g_SaveSlotWindow.h + 112, g_SaveLabels[SAVE_STR_YES], 7);
-        SysMenuDrawString(228 - promptWidth / 2, g_SaveSlotWindow.h + 124, g_SaveLabels[SAVE_STR_NO], 7);
+        SysMenuDrawString(190 - promptWidth / 2, g_SaveSlotWindow.h + 99, g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT],
+                          TEXT_WHITE);
+        SysMenuDrawString(228 - promptWidth / 2, g_SaveSlotWindow.h + 112, g_SaveLabels[SAVE_STR_YES], TEXT_WHITE);
+        SysMenuDrawString(228 - promptWidth / 2, g_SaveSlotWindow.h + 124, g_SaveLabels[SAVE_STR_NO], TEXT_WHITE);
         SysMenuDrawCursor(200 - promptWidth / 2,
                           (g_SaveMenuTables[SAVE_STATE_FORMAT].row * 12 + 115) + g_SaveSlotWindow.h);
         SysMenuSetWindowRect(&win, 182 - promptWidth / 2, g_SaveSlotWindow.h + 93, promptWidth, 48);
 #else
-        SysMenuDrawString(190 - promptWidth / 2, 91, g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], 7);
-        SysMenuDrawString(228 - promptWidth / 2, 104, g_SaveLabels[SAVE_STR_YES], 7);
-        SysMenuDrawString(228 - promptWidth / 2, 116, g_SaveLabels[SAVE_STR_NO], 7);
+        SysMenuDrawString(190 - promptWidth / 2, 91, g_SaveFormatStrings[SAVE_FORMAT_STR_PROMPT], TEXT_WHITE);
+        SysMenuDrawString(228 - promptWidth / 2, 104, g_SaveLabels[SAVE_STR_YES], TEXT_WHITE);
+        SysMenuDrawString(228 - promptWidth / 2, 116, g_SaveLabels[SAVE_STR_NO], TEXT_WHITE);
         SysMenuDrawCursor(200 - promptWidth / 2, 107 + (g_SaveMenuTables[SAVE_STATE_FORMAT].row * 12));
         SysMenuSetWindowRect(&win, 182 - promptWidth / 2, 85, promptWidth, 48);
 #endif
@@ -377,7 +378,7 @@ int SAVEMENU_HandleSave(s32 counter) {
     }
     if (g_SaveStandalone != 0) {
         SysMenuDebugMark(0x80);
-        SysMenuDrawString(294, 11, g_SaveTitle, 7);
+        SysMenuDrawString(294, 11, g_SaveTitle, TEXT_WHITE);
         SysMenuDrawWindow(&g_SaveTitleWindow);
     }
     SysMenuSetWindowRect(&win, 0, 5, 364, 24);
@@ -424,7 +425,7 @@ int SAVEMENU_HandleSave(s32 counter) {
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
                 SaveMenuClose();
-                SysMenuSetMenuListAnimation(5, 0);
+                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                 SysMenuLoadMenuFileById(0);
             }
         }
@@ -492,7 +493,8 @@ int SAVEMENU_HandleSave(s32 counter) {
             SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_SAVED], 7);
 #ifdef RETAIL_JP_INT
             g_SaveSlotMask |= SAVE_INTERNATIONAL << ((g_SaveMenuTables[SAVE_STATE_FILE].row +
-                                                       g_SaveMenuTables[SAVE_STATE_FILE].rowOffset) * 2);
+                                                      g_SaveMenuTables[SAVE_STATE_FILE].rowOffset) *
+                                                     2);
 #else
             g_SaveSlotMask |=
                 1 << (g_SaveMenuTables[SAVE_STATE_FILE].row + g_SaveMenuTables[SAVE_STATE_FILE].rowOffset);
@@ -667,17 +669,15 @@ static s32 IsSameString(u8* a, u8* b) {
 #define SAVE_PREFIX "BISLPS-00700FF7-S"
 #endif
 char* g_SaveFileNames[NUM_SAVE_FILES_PER_CARD] = {
-    SAVE_PREFIX "01", SAVE_PREFIX "02", SAVE_PREFIX "03", SAVE_PREFIX "04",
-    SAVE_PREFIX "05", SAVE_PREFIX "06", SAVE_PREFIX "07", SAVE_PREFIX "08",
-    SAVE_PREFIX "09", SAVE_PREFIX "10", SAVE_PREFIX "11", SAVE_PREFIX "12",
-    SAVE_PREFIX "13", SAVE_PREFIX "14", SAVE_PREFIX "15",
+    SAVE_PREFIX "01", SAVE_PREFIX "02", SAVE_PREFIX "03", SAVE_PREFIX "04", SAVE_PREFIX "05",
+    SAVE_PREFIX "06", SAVE_PREFIX "07", SAVE_PREFIX "08", SAVE_PREFIX "09", SAVE_PREFIX "10",
+    SAVE_PREFIX "11", SAVE_PREFIX "12", SAVE_PREFIX "13", SAVE_PREFIX "14", SAVE_PREFIX "15",
 };
 #ifdef RETAIL_JP_INT
 char* g_InternationalFileNames[NUM_SAVE_FILES_PER_CARD] = {
-    "BISLPS-01057FF7-S01", "BISLPS-01057FF7-S02", "BISLPS-01057FF7-S03", "BISLPS-01057FF7-S04",
-    "BISLPS-01057FF7-S05", "BISLPS-01057FF7-S06", "BISLPS-01057FF7-S07", "BISLPS-01057FF7-S08",
-    "BISLPS-01057FF7-S09", "BISLPS-01057FF7-S10", "BISLPS-01057FF7-S11", "BISLPS-01057FF7-S12",
-    "BISLPS-01057FF7-S13", "BISLPS-01057FF7-S14", "BISLPS-01057FF7-S15",
+    "BISLPS-01057FF7-S01", "BISLPS-01057FF7-S02", "BISLPS-01057FF7-S03", "BISLPS-01057FF7-S04", "BISLPS-01057FF7-S05",
+    "BISLPS-01057FF7-S06", "BISLPS-01057FF7-S07", "BISLPS-01057FF7-S08", "BISLPS-01057FF7-S09", "BISLPS-01057FF7-S10",
+    "BISLPS-01057FF7-S11", "BISLPS-01057FF7-S12", "BISLPS-01057FF7-S13", "BISLPS-01057FF7-S14", "BISLPS-01057FF7-S15",
 };
 #endif
 s32 g_SaveNameLength = 0; // limit of CopyName
@@ -810,21 +810,16 @@ s32 LoadSaveHeader(s32 saveId) {
         return 1;
     }
     readRetry = 30;
-    do {
-        readCount = read(fd, &g_SaveFile, g_SaveWriteRemaining);
-        if (readCount == g_SaveWriteRemaining) {
-            goto read_ok;
-        }
+    while ((readCount = read(fd, &g_SaveFile, g_SaveWriteRemaining)) != g_SaveWriteRemaining) {
         readRetry--;
         if (readCount != -1) {
             g_SaveWriteRemaining -= readCount;
         }
-    } while (readRetry != 0);
-    if (readRetry == 0) {
-        close(fd);
-        return 2;
+        if (readRetry == 0) {
+            close(fd);
+            return 2;
+        }
     }
-read_ok:
     close(fd);
     slot = saveId & 15;
     headers = g_SaveHeaders;
@@ -871,22 +866,17 @@ s32 LoadSaveFile(s32 saveId) {
         return 1;
     }
     readRetry = 30;
-    do {
-        readCount = read(file, &g_SaveFile, g_SaveWriteRemaining);
-        if (readCount == g_SaveWriteRemaining) {
-            goto read_ok;
-        }
+    while ((readCount = read(file, &g_SaveFile, g_SaveWriteRemaining)) != g_SaveWriteRemaining) {
         // Unlike the header reader, the original increments its retry counter here.
         readRetry++;
         if (readCount != -1) {
             g_SaveWriteRemaining -= readCount;
         }
-    } while (readRetry != 0);
-    if (readRetry == 0) {
-        close(file);
-        return 2;
+        if (readRetry == 0) {
+            close(file);
+            return 2;
+        }
     }
-read_ok:
     close(file);
     saveDst = (u8*)&Savemap;
     saveSrc = (u8*)&g_SaveFile.save;
@@ -945,7 +935,6 @@ static void CopyShiftJisString(u8* dst, u8* src) {
     }
 }
 #endif
-
 
 static void SetNameLength(s32 length) { g_SaveNameLength = length; }
 
@@ -1063,38 +1052,35 @@ static s32 WriteSaveFile(s8* path, u8* title) {
             break;
         }
     }
-    for (createRetry = 30; createRetry != 0; createRetry--) {
-        createdFd = open(path, (g_SaveFileHeader.blockCount << 16) | O_CREAT);
-        if (createdFd != -1) {
-            goto created;
+    createRetry = 30;
+    while ((createdFd = open(path, (g_SaveFileHeader.blockCount << 16) | O_CREAT)) == -1) {
+        if (--createRetry == 0) {
+            return 1;
         }
     }
-    return 1;
-created:
     close(createdFd);
-    for (openRetry = 30; openRetry != 0; openRetry--) {
-        fd = open(path, O_WRONLY);
-        if (fd != -1) {
-            goto opened;
+    openRetry = 30;
+    while ((fd = open(path, O_WRONLY)) == -1) {
+        if (--openRetry == 0) {
+            return 2;
         }
     }
-    return 2;
-opened:
     writeRetry = 30;
-    do {
+    while (1) {
         createdFd = fd;
         written = write(createdFd, &g_SaveFile, g_SaveWriteRemaining);
         if (written == g_SaveWriteRemaining) {
-            goto written_ok;
+            break;
         }
         writeRetry--;
         if (written != -1) {
             g_SaveWriteRemaining -= written;
         }
-    } while (writeRetry != 0);
-    close(createdFd);
-    return 3;
-written_ok:
+        if (writeRetry == 0) {
+            close(createdFd);
+            return 3;
+        }
+    }
     close(createdFd);
     return 0;
 }

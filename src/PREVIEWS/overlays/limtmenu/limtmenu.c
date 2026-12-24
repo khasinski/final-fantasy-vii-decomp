@@ -413,7 +413,7 @@ s32 LIMTMENU_Update(s32 frame) {
         case LIMIT_STATE_COMMAND:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 LimitPlaySfx(SFX_MENU_BACK);
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                 SysMenuLoadMenuFileById(MENU_FILE_MAIN);
             } else if (g_Pad0KeysRepeat & PAD_CIRCLE) {
                 if (g_LimitMenuTables[LIMIT_STATE_COMMAND].column == 0) {

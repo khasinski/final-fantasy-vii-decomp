@@ -246,7 +246,7 @@ static s32 MateriaExchangeUpdate(void) {
                 if (destSlots[EX_SLOTS.column] != SLOT_NONE && *source != MATERIA_EMPTY) {
                     i = SysMenuAddMateria(*source);
                     if (i == -1) {
-                        MateriaPlaySfx(SFX_1BF);
+                        MateriaPlaySfx(SFX_MENU_EQUIP);
                         *source = i;
                         return;
                     }
@@ -261,7 +261,7 @@ static s32 MateriaExchangeUpdate(void) {
                     *source != MATERIA_EMPTY) {
                     i = SysMenuAddMateria(*source);
                     if (i == -1) {
-                        MateriaPlaySfx(SFX_1BF);
+                        MateriaPlaySfx(SFX_MENU_EQUIP);
                         *source = i;
                         return;
                     }

@@ -523,7 +523,7 @@ void FORMMENU_Update(s32 frame) {
                 DrawSync(0);
                 SysMenuLoadParty();
                 g_PartyLimitsPending = 1;
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                 SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                 SysMenuRestoreAvatarVram(g_FormAvatarVramBackup);
                 DrawSync(0);

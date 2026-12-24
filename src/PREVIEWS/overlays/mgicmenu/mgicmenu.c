@@ -54,26 +54,14 @@ u8 g_MagicTypeLabels[3][20] = {
     _S("てきのわざ"),
 };
 u8 g_MagicSupportLabels[10][20] = {
-    _S("ついかアビリティ"),
-    _S("ぜんたい"),
-    _S("みだれ"),
-    _S("ＭＰきゅうしゅう"),
-    _S("ＨＰきゅうしゅう"),
-    _S(""),
-    _S("ついでにぬすむ"),
-    _S("ついかぎり"),
-    _S("ＭＰターボ"),
-    _S("なし"),
+    _S("ついかアビリティ"), _S("ぜんたい"), _S("みだれ"),         _S("ＭＰきゅうしゅう"),
+    _S("ＨＰきゅうしゅう"), _S(""),         _S("ついでにぬすむ"), _S("ついかぎり"),
+    _S("ＭＰターボ"),       _S("なし"),
 };
 u8 g_MagicNotEnoughMp[20] = _S("ＭＰがたりません。");
 #endif
 MenuRect g_MagicWindows[NUM_MAGIC_WINDOWS] = {
-    {0, 5, 364, 76},
-    {0, 81, 364, 24},
-    {0, 101, 364, 123},
-    {278, 25, 86, 56},
-    {295, 25, 69, 56},
-    {278, 5, 86, 24},
+    {0, 5, 364, 76}, {0, 81, 364, 24}, {0, 101, 364, 123}, {278, 25, 86, 56}, {295, 25, 69, 56}, {278, 5, 86, 24},
 };
 MenuTable g_MagicMenuTables[6];
 s32 g_MagicPartySlot; // who casts
@@ -139,7 +127,7 @@ s32 MGICMENU_Main(s32 frame) {
 
     if (g_MagicMenuState != MENU_TYPE) {
         SysMenuDrawString(g_MagicWindows[WND_TYPE].x + 16, g_MagicWindows[WND_TYPE].y + 6,
-                          g_MagicTypeLabels[g_MagicMenuTables[MENU_TYPE].row], 7);
+                          g_MagicTypeLabels[g_MagicMenuTables[MENU_TYPE].row], TEXT_WHITE);
         SysMenuDrawWindow(&g_MagicWindows[WND_TYPE]);
     }
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
@@ -147,14 +135,15 @@ s32 MGICMENU_Main(s32 frame) {
     case MENU_TYPE:
         SysMenuDrawCursor(g_MagicWindows[WND_TYPES].x - 10,
                           g_MagicWindows[WND_TYPES].y + g_MagicMenuTables[MENU_TYPE].row * 16 + 9);
-        SysMenuDrawString(g_MagicWindows[WND_TYPES].x + 16, g_MagicWindows[WND_TYPES].y + 6, g_MagicTypeLabels[0], 7);
+        SysMenuDrawString(g_MagicWindows[WND_TYPES].x + 16, g_MagicWindows[WND_TYPES].y + 6, g_MagicTypeLabels[0],
+                          TEXT_WHITE);
         if (g_MagicTypesShown & 1) {
             SysMenuDrawString(g_MagicWindows[WND_TYPES].x + 16, g_MagicWindows[WND_TYPES].y + 22, g_MagicTypeLabels[1],
-                              7);
+                              TEXT_WHITE);
         }
         if (g_MagicTypesShown & 2) {
             SysMenuDrawString(g_MagicWindows[WND_TYPES].x + 16, g_MagicWindows[WND_TYPES].y + 38, g_MagicTypeLabels[2],
-                              7);
+                              TEXT_WHITE);
         }
         SysMenuDrawWindow(&g_MagicWindows[WND_TYPES]);
         break;
@@ -179,9 +168,9 @@ s32 MGICMENU_Main(s32 frame) {
                     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
                 }
             }
-            width = SysGetSingleStringWidth(SysKernGetString(0, magic[idx].id, 8));
-            s = SysKernGetString(0, magic[idx].id, 8);
-            SysMenuDrawString(value + 136 - width / 2, y - 14, s, 7);
+            width = SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MAGIC, magic[idx].id, KERNEL_NAME));
+            s = SysKernGetString(KERNEL_TEXT_MAGIC, magic[idx].id, KERNEL_NAME);
+            SysMenuDrawString(value + 136 - width / 2, y - 14, s, TEXT_WHITE);
             SysMenuSetWindowRect(&win, value + 91, y - 20, 91, 24);
             SysMenuDrawWindow(&win);
             SysMenuSetWindowRect(&win, value, y, 170, 171);
@@ -195,7 +184,8 @@ s32 MGICMENU_Main(s32 frame) {
                               g_MagicWindows[WND_LIST].y + g_MagicMenuTables[MENU_MAGIC].row * 16 + 11);
         }
         if (magic[idx].id != 0xFF) {
-            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(0, magic[idx].id, 0), 7);
+            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(KERNEL_TEXT_MAGIC, magic[idx].id, 0),
+                              TEXT_WHITE);
         }
 #ifdef MAGIC_OWN_POLYS
         n = 0;
@@ -203,7 +193,7 @@ s32 MGICMENU_Main(s32 frame) {
         SysMenuSetPoly(g_MagicPolys[g_MenuRenderBufferIndex]);
 #endif
         DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 142, g_MagicWindows[WND_SUPPORT].y + SUPPORT_HEADER_Y,
-                              g_MagicSupportLabels[0], 5);
+                         g_MagicSupportLabels[0], 5);
         if (magic[idx].id != 0xFF) {
 #ifndef MAGIC_OWN_POLYS
             n = 0;
@@ -229,21 +219,24 @@ s32 MGICMENU_Main(s32 frame) {
                                      add(g_MagicWindows[WND_SUPPORT].y, (n & 3) * 12 + SUPPORT_NAME_Y),
                                      g_MagicSupportLabels[i + 1], 7);
                     if (i == 0) {
-                        SysMenuDrawDigitsWithoutLeadingZeroes(add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_COUNT_X),
-                                                              g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].quadraAttacksLeft, 3, 7);
+                        SysMenuDrawDigitsWithoutLeadingZeroes(
+                            add(g_MagicWindows[WND_SUPPORT].x, n / 4 * 72 + SUPPORT_COUNT_X),
+                            g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, magic[idx].quadraAttacksLeft, 3,
+                            TEXT_WHITE);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_TIMES_X),
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 1) {
-                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_COUNT_X),
+                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
+                                                                  add(n / 4 * 72, SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].allAttacksLeft, 3, 7);
+                                                              magic[idx].allAttacksLeft, 3, TEXT_WHITE);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + SUPPORT_TIMES_X + n / 4 * 72,
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 7) {
-                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_TURBO_X),
+                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
+                                                                  add(n / 4 * 72, SUPPORT_TURBO_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].costModifier >> 5, 3, 7);
+                                                              magic[idx].costModifier >> 5, 3, TEXT_WHITE);
                     }
                     n++;
                 }
@@ -254,13 +247,13 @@ s32 MGICMENU_Main(s32 frame) {
             }
             if (n == 0) {
                 DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 154, g_MagicWindows[WND_SUPPORT].y + 26,
-                                      g_MagicSupportLabels[9], 7);
+                                 g_MagicSupportLabels[9], 7);
             }
         }
         SysMenuDrawTexturedRect(g_MagicWindows[WND_COST].x + 16, g_MagicWindows[WND_COST].y + 6, 0, 16, 40, 16, 1, 0);
         if (magic[idx].id != 0xFF) {
             SysMenuDrawDigitsWithLeadingZeroes(g_MagicWindows[WND_COST].x + 24, g_MagicWindows[WND_COST].y + 36,
-                                               magic[idx].mpCost, 3, 7);
+                                               magic[idx].mpCost, 3, TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 255, 255);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
@@ -294,7 +287,9 @@ s32 MGICMENU_Main(s32 frame) {
                     break;
                 }
                 if (magic[j * 3 + (g_MagicMenuTables[MENU_MAGIC].rowOffset * 3 + i)].id != 0xFF) {
-                    u8* s = SysKernGetString(0, magic[g_MagicMenuTables[MENU_MAGIC].rowOffset * 3 + (j * 3 + i)].id, 8);
+                    u8* s = SysKernGetString(KERNEL_TEXT_MAGIC,
+                                             magic[g_MagicMenuTables[MENU_MAGIC].rowOffset * 3 + (j * 3 + i)].id,
+                                             KERNEL_NAME);
                     SysMenuDrawString(i * 104 + 48,
                                       g_MagicWindows[WND_LIST].y + 8 + j * 16 +
                                           g_MagicMenuTables[MENU_MAGIC].scrollAnimY * 4,
@@ -316,10 +311,11 @@ s32 MGICMENU_Main(s32 frame) {
         idx = g_MagicMenuTables[MENU_SUMMON].column + g_MagicMenuTables[MENU_SUMMON].row * 2 +
               g_MagicMenuTables[MENU_SUMMON].rowOffset * 2;
         if (magic[idx].id != 0xFF) {
-            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(1, idx, 0), 7);
+            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(KERNEL_TEXT_SUMMON, idx, 0),
+                              TEXT_WHITE);
         }
         DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 142, g_MagicWindows[WND_SUPPORT].y + SUPPORT_HEADER_Y,
-                              g_MagicSupportLabels[0], 5);
+                         g_MagicSupportLabels[0], 5);
         if (magic[idx].id != 0xFF) {
             n = 0;
             for (i = 0; i < 8; i++) {
@@ -343,15 +339,17 @@ s32 MGICMENU_Main(s32 frame) {
                                      add(g_MagicWindows[WND_SUPPORT].y, (n & 3) * 12 + SUPPORT_NAME_Y),
                                      g_MagicSupportLabels[i + 1], 7);
                     if (i == 1) {
-                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_COUNT_X),
+                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
+                                                                  add(n / 4 * 72, SUPPORT_COUNT_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].allAttacksLeft, 3, 7);
+                                                              magic[idx].allAttacksLeft, 3, TEXT_WHITE);
                         SysMenuDrawTexturedRect(g_MagicWindows[WND_SUPPORT].x + SUPPORT_TIMES_X + n / 4 * 72,
                                                 g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12, 120, 8, 8, 8, 7, 0);
                     } else if (i == 7) {
-                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x + add(n / 4 * 72, SUPPORT_TURBO_X),
+                        SysMenuDrawDigitsWithoutLeadingZeroes(g_MagicWindows[WND_SUPPORT].x +
+                                                                  add(n / 4 * 72, SUPPORT_TURBO_X),
                                                               g_MagicWindows[WND_SUPPORT].y + 26 + (n & 3) * 12,
-                                                              magic[idx].costModifier >> 5, 3, 7);
+                                                              magic[idx].costModifier >> 5, 3, TEXT_WHITE);
                     }
                     n++;
                 }
@@ -362,13 +360,13 @@ s32 MGICMENU_Main(s32 frame) {
             }
             if (n == 0) {
                 DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 154, g_MagicWindows[WND_SUPPORT].y + 26,
-                                      g_MagicSupportLabels[9], 7);
+                                 g_MagicSupportLabels[9], 7);
             }
         }
         SysMenuDrawTexturedRect(g_MagicWindows[WND_COST].x + 16, g_MagicWindows[WND_COST].y + 6, 0, 16, 40, 16, 1, 0);
         if (magic[idx].id != 0xFF) {
             SysMenuDrawDigitsWithLeadingZeroes(g_MagicWindows[WND_COST].x + 24, g_MagicWindows[WND_COST].y + 36,
-                                               magic[idx].mpCost, 3, 7);
+                                               magic[idx].mpCost, 3, TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 255, 255);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
@@ -389,11 +387,13 @@ s32 MGICMENU_Main(s32 frame) {
         for (j = 0; j < rows; j++) {
             for (i = 0; i < 2; i++) {
                 if (magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * 2 + (j * 2 + i)].id != 0xFF) {
-                    u8* s =
-                        SysKernGetString(1, magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * 2 + (j * 2 + i)].id, 8);
-                    SysMenuDrawString(
-                        i * 176 + 28,
-                        g_MagicWindows[WND_LIST].y + 8 + j * 16 + g_MagicMenuTables[MENU_SUMMON].scrollAnimY * 4, s, 7);
+                    u8* s = SysKernGetString(KERNEL_TEXT_SUMMON,
+                                             magic[g_MagicMenuTables[MENU_SUMMON].rowOffset * 2 + (j * 2 + i)].id,
+                                             KERNEL_NAME);
+                    SysMenuDrawString(i * 176 + 28,
+                                      g_MagicWindows[WND_LIST].y + 8 + j * 16 +
+                                          g_MagicMenuTables[MENU_SUMMON].scrollAnimY * 4,
+                                      s, TEXT_WHITE);
                 }
             }
         }
@@ -408,18 +408,19 @@ s32 MGICMENU_Main(s32 frame) {
         idx = g_MagicMenuTables[MENU_ENEMY_SKILL].column + g_MagicMenuTables[MENU_ENEMY_SKILL].row * 2 +
               g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2;
         if (magic[idx].id != 0xFF) {
-            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(2, idx, 0), 7);
+            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(KERNEL_TEXT_ENEMY_SKILL, idx, 0),
+                              TEXT_WHITE);
         }
         DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 142, g_MagicWindows[WND_SUPPORT].y + 12,
-                              g_MagicSupportLabels[0], 5);
+                         g_MagicSupportLabels[0], 5);
         if (magic[idx].id != 0xFF) {
             DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 154, g_MagicWindows[WND_SUPPORT].y + 26,
-                                  g_MagicSupportLabels[9], 7);
+                             g_MagicSupportLabels[9], 7);
         }
         SysMenuDrawTexturedRect(g_MagicWindows[WND_COST].x + 16, g_MagicWindows[WND_COST].y + 6, 0, 16, 40, 16, 1, 0);
         if (magic[idx].id != 0xFF) {
             SysMenuDrawDigitsWithLeadingZeroes(g_MagicWindows[WND_COST].x + 24, g_MagicWindows[WND_COST].y + 36,
-                                               magic[idx].mpCost, 3, 7);
+                                               magic[idx].mpCost, 3, TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 255, 255);
         SysMenuSetDrawMode(0, 1, 0x7F, &rect);
@@ -440,12 +441,13 @@ s32 MGICMENU_Main(s32 frame) {
         for (j = 0; j < rows; j++) {
             for (i = 0; i < 2; i++) {
                 if (magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2 + (j * 2 + i)].id != 0xFF) {
-                    u8* s = SysKernGetString(
-                        2, magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2 + (j * 2 + i)].id, 8);
+                    u8* s = SysKernGetString(KERNEL_TEXT_ENEMY_SKILL,
+                                             magic[g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2 + (j * 2 + i)].id,
+                                             KERNEL_NAME);
                     SysMenuDrawString(i * 176 + 28,
                                       g_MagicWindows[WND_LIST].y + 8 + j * 16 +
                                           g_MagicMenuTables[MENU_ENEMY_SKILL].scrollAnimY * 4,
-                                      s, 7);
+                                      s, TEXT_WHITE);
                 }
             }
         }
@@ -489,7 +491,7 @@ s32 MGICMENU_Main(s32 frame) {
             }
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(5, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
             SysMenuLoadMenuFileById(0);
         } else if (g_Pad0KeysRepeat & PAD_L1) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
