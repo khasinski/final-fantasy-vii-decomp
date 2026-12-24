@@ -99,6 +99,8 @@ enum PadButtons {
     PAD_LEFT = 0x8000,
 };
 
+#define SOFT_RESET_BUTTONS (PAD_START | PAD_SELECT | PAD_R1 | PAD_R2 | PAD_L1 | PAD_L2)
+
 typedef unsigned char ff7s[];
 
 typedef enum {
@@ -1289,6 +1291,12 @@ typedef struct {
     FieldModel* models; // per-model-file records
     void* reserved2;    // (initialized to NULL)
 } FieldModelData;
+
+// The start of a file with models of this engine
+typedef struct {
+    u8 count;
+    FieldModel* models;
+} FieldModelFile;
 
 typedef struct {
     u8 r;

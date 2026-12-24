@@ -2357,23 +2357,23 @@ u8* data;
                 break;
             case ANIM_OP_STEP_FORWARD:
                 SCRATCH_S32(0) = g_BattleModels[actor].rootRot.vy;
-                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * 516) >> 12;
-                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * 516) >> 12;
+                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * BACK_ROW_DISTANCE) >> 12;
+                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * BACK_ROW_DISTANCE) >> 12;
                 break;
             case ANIM_OP_STEP_BACK:
                 SCRATCH_S32(0) = g_BattleModels[actor].rootRot.vy + 0x800;
-                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * 516) >> 12;
-                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * 516) >> 12;
+                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * BACK_ROW_DISTANCE) >> 12;
+                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * BACK_ROW_DISTANCE) >> 12;
                 break;
             case ANIM_OP_HALF_STEP_FORWARD:
                 SCRATCH_S32(0) = g_BattleModels[actor].rootRot.vy;
-                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * 258) >> 12;
-                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * 258) >> 12;
+                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * (BACK_ROW_DISTANCE / 2)) >> 12;
+                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * (BACK_ROW_DISTANCE / 2)) >> 12;
                 break;
             case ANIM_OP_HALF_STEP_BACK:
                 SCRATCH_S32(0) = g_BattleModels[actor].rootRot.vy + 0x800;
-                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * 258) >> 12;
-                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * 258) >> 12;
+                g_BattleModels[actor].rootTrans.vx -= (rsin(SCRATCH_S32(0)) * (BACK_ROW_DISTANCE / 2)) >> 12;
+                g_BattleModels[actor].rootTrans.vz -= (rcos(SCRATCH_S32(0)) * (BACK_ROW_DISTANCE / 2)) >> 12;
                 break;
             case ANIM_OP_ICON_DELAYED:
                 SCRATCH_S32(0) = READ_U8();

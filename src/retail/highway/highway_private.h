@@ -459,11 +459,6 @@ typedef struct {
 enum HighwayCourseIndex { HIGHWAY_COURSE_STORY, HIGHWAY_COURSE_ARCADE, NUM_HIGHWAY_COURSES };
 
 typedef struct {
-    /* 0x0 */ u8 count;
-    /* 0x4 */ FieldModel* models;
-} HighwayKawaiHeader; // size: 0x8
-
-typedef struct {
     /* 0x00 */ MATRIX m;
     /* 0x20 */ s32 lastFrame[20]; // per animation
     /* 0x70 */ char pad70[0x28];
@@ -727,7 +722,7 @@ extern FieldModel* g_HighwayKawaiModels;
 extern u8 g_HighwayKawaiLight[100];
 extern FieldModelAnimation* g_HighwayKawaiAnim;
 extern u8* g_HighwayKawaiPktCursor;
-extern HighwayKawaiHeader* g_HighwayKawai;
+extern FieldModelFile* g_HighwayKawai;
 
 // Set by the game, but no code reads them.
 extern s32 g_HighwayLastVSync;

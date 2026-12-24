@@ -4,8 +4,6 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-#define SOFT_RESET_BUTTONS (PAD_START | PAD_SELECT | PAD_R1 | PAD_R2 | PAD_L1 | PAD_L2)
-
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
 // The place and size of the palette, the texture pages and the scanlines are only written.

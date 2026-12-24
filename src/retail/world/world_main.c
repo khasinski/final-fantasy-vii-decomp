@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define SOFT_RESET_BUTTONS (PAD_START | PAD_SELECT | PAD_R1 | PAD_R2 | PAD_L1 | PAD_L2)
 #define FIRST_FRAME (-15) // the script and the camera settle before the player gets control
 
 #ifdef RETAIL_JP

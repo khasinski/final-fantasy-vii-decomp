@@ -14,19 +14,14 @@
     packet[6] = KAWAI_LIGHT_ALL
 
 typedef struct {
-    u8 count;
-    FieldModel* models;
-} WorldModelFile;
-
-typedef struct {
     /* 0x00 */ u32 size;
     /* 0x04 */ u32 file;     // offsets from here
     /* 0x08 */ u32 textures; // a size, then the images
-    /* 0x0C */ WorldModelFile header;
+    /* 0x0C */ FieldModelFile header;
 } WorldModelPack;
 
 #define CHARACTER_FILE ((WorldModelPack*)WORLD_CHARACTER_FILE)
-#define MODEL_FILE ((WorldModelFile*)WORLD_REST_TARGET)
+#define MODEL_FILE ((FieldModelFile*)WORLD_REST_TARGET)
 
 extern WorldModelPack* g_WorldMemberModels;
 extern u8* g_WorldMemberPackets;
