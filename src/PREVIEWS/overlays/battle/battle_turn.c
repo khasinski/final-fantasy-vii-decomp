@@ -3719,7 +3719,7 @@ void BattleActionExecute(void) {
                 g_BattlePassFlags &= ~PASS_REFLECTED;
 
                 if (g_CurrentAction->cmdIndex != CMD_SUMMON) {
-                    g_CurrentAction->queueEntryType = QUEUE_ENTRY_REPEAT;
+                    g_CurrentAction->queueEntryType = QUEUE_ENTRY_EFFECT_ONLY;
                 }
             }
 
@@ -4206,7 +4206,7 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
         if (!(g_CurrentAction->damageFlags & DAMAGE_HEAL) && (g_CurrentAction->actorSlot != targetSlot)) {
             g_CurrentAction->provokedMask |= 1 << targetSlot;
         }
-        if (g_CurrentAction->displayDamage == DAMAGE_TEXT_NONE) {
+        if (g_CurrentAction->displayDamage == DAMAGE_TEXT_MISS) {
             g_CurrentAction->displayDamage = g_CurrentAction->tmpDamage;
         }
         g_CurrentAction->targetImpactEffectId = g_CurrentAction->impactEffectId;
@@ -4359,7 +4359,7 @@ void BattleCalcTargStats(s32 targetSlot) {
 
     g_CurrentAction->targetImpactSfxId = -1;
     g_CurrentAction->targetImpactEffectId = -1;
-    g_CurrentAction->displayDamage = DAMAGE_TEXT_NONE;
+    g_CurrentAction->displayDamage = DAMAGE_TEXT_MISS;
 
     BattleClearHitResult();
 
@@ -6343,7 +6343,7 @@ void BattleAddStringToDisplay(s32 unitSlot, s32 textId, s32 delay, u16* args) {
 
 void BattleQueueMessage(s32 stringId) { BattleActionQueueAdd(BATTLE_UNIT_NONE, QUEUE_ENTRY_MESSAGE, 1, stringId); }
 
-void BattleInitUnitAction(s32 unitSlot) { BattleActionQueueAdd(unitSlot, QUEUE_ENTRY_RESET_POSE, 0, 0); }
+void BattleInitUnitAction(s32 unitSlot) { BattleActionQueueAdd(unitSlot, QUEUE_ENTRY_SHOW_STATUS, 0, 0); }
 
 // A quarter of the HP or less is left
 static s32 BattleUnitIsNearDeath(s32 unitSlot) {

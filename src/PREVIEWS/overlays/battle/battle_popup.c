@@ -461,15 +461,15 @@ static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flag
 
     SCRATCH_S32(2) = (u8)BattleGetDamageDigits(number, g_BattlePopupDigits);
     switch (number) {
-    case DAMAGE_MISS:
+    case DAMAGE_TEXT_MISS:
         g_BattlePrim =
             BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 12, slot->screenY, 128, 136, 24, 11, flags);
         return;
-    case DAMAGE_DEATH:
+    case DAMAGE_TEXT_DEATH:
         g_BattlePrim =
             BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 16, slot->screenY, 32, 224, 32, 10, flags);
         return;
-    case DAMAGE_RECOVERY:
+    case DAMAGE_TEXT_RECOVERY:
         g_BattlePrim =
             BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX - 24, slot->screenY, 32, 234, 32, 10, flags);
         g_BattlePrim =

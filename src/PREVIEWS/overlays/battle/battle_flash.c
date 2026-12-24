@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 #include "battle/battle_private.h"
+#include <libetc.h>
 
 s32 g_BattleBarrierModel[63] = {
     48, -32768000, 0, 0, 65036, 65036, 283, -1180113, 248, -30736398, 65529, -1179662, 65078, 2097152, 0, 2, 1572896,
@@ -36,7 +37,7 @@ MATRIX g_BattlePillarGrowMatrix = {
     },
     {0},
 };
-MATRIX* g_BattlePillarGrowViewMatrix = (void*)0x1F800000;
+MATRIX* g_BattlePillarGrowViewMatrix = SCRATCH_MATRIX;
 MATRIX g_BattleBurstMatrix = {
     {
         {16384},
@@ -45,14 +46,14 @@ MATRIX g_BattleBurstMatrix = {
     },
     {0},
 };
-MATRIX* g_BattleBurstViewMatrix = (void*)0x1F800000;
+MATRIX* g_BattleBurstViewMatrix = SCRATCH_MATRIX;
 MATRIX g_BattlePillarShrinkMatrix = {
     {
         {0},
     },
     {0},
 };
-MATRIX* g_BattlePillarShrinkViewMatrix = (void*)0x1F800000;
+MATRIX* g_BattlePillarShrinkViewMatrix = SCRATCH_MATRIX;
 SpriteRenderDesc g_BattleSparkSprite = {&g_BattlePillarModel[51], {128, 128, 128, 46}, 32768, 0};
 s16 g_BattleSparkPalettes[6] = {128, 448, 576, 832, 896, -1};
 

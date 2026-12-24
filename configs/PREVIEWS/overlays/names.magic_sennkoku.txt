@@ -2,8 +2,8 @@
 rand = 0x80042B78;
 BattleEffectRegister = 0x800BC660;
 BattleSetLoadTimToVram = 0x800D2DF8;
-g_BattleSennkokuTargetMask = 0x800D39BC;
-g_BattleSennkokuCandidateMask = 0x800D39BE;
+g_BattleTrianglesTested = 0x800D39BC;
+g_BattleTrianglesDrawn = 0x800D39BE;
 BattleGetPartPosition = 0x800D3E0C;
 BattleEventQueuePush = 0x800D5DF4;
 BattleAkaoCommand = 0x800D6440;

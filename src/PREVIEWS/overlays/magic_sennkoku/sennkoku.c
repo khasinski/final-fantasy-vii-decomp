@@ -49,8 +49,8 @@ typedef struct {
 } SennkokuScratch;
 
 extern SennkokuData g_BattleEffectSlots[];
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
+extern u16 g_BattleTrianglesTested;
+extern u16 g_BattleTrianglesDrawn;
 
 static void SennkokuMainSetup(s32 targetMask);
 
@@ -164,8 +164,8 @@ static void SennkokuRouletteSpinTick(void) {
     }
 
     unit = sennkoku_candidate_units[sennkoku_cursor];
-    g_BattleSennkokuTargetMask = sennkoku_target_mask;
-    g_BattleSennkokuCandidateMask = sennkoku_candidate_mask;
+    g_BattleTrianglesTested = sennkoku_target_mask;
+    g_BattleTrianglesDrawn = sennkoku_candidate_mask;
     BattleGetPartPosition(unit, g_BattleModels[unit].boneIndices[0], &scratch->pos);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);

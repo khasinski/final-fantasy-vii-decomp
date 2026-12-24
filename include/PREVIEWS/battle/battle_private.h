@@ -94,9 +94,9 @@ typedef enum {
     QUEUE_ENTRY_FADE_OUT,
     QUEUE_ENTRY_ACTION,
     QUEUE_ENTRY_MESSAGE,
-    QUEUE_ENTRY_REPEAT, // the same action again: reflected or repeated by Quadra Magic
+    QUEUE_ENTRY_EFFECT_ONLY, // no animation of the unit: a reflected spell, or one repeated by Quadra Magic
     QUEUE_ENTRY_SCALE,
-    QUEUE_ENTRY_RESET_POSE,
+    QUEUE_ENTRY_SHOW_STATUS,
 } BattleQueueEntryType;
 
 // What the actors do on the screen, drained by BattleQueue1Execute
@@ -188,8 +188,7 @@ typedef struct {
 } BattleDeathSlot;
 
 // One effect slot driven by BattleAnimationUpdate, allocated by
-// MagicAnimationRegister. Only the fields that this pair of
-// functions touches are named.
+// MagicAnimationRegister.
 typedef struct {
     s16 TargetCursor; // bit index into TargetMask; -1 retires the slot
     s16 FrameCounter; // counts up to FrameStep
@@ -198,7 +197,7 @@ typedef struct {
     s16 FrameStep;   // 0 fans out to every target in one frame
     s16 pad0;
     void (*Callback)(s32, s32);
-    char pad1[0x10]; // untouched by this pair
+    char pad1[0x10];
 } MagicAnimationData;
 
 typedef struct {
@@ -234,7 +233,7 @@ typedef struct {
     u8 pad[0x16];
 } BattleTargetEventSlot;
 
-// Brightness of the full-screen fade, 16.16 fixed point
+// Brightness of the full-screen fade, 8.8 fixed point
 typedef struct {
     s16 id;
     s16 state;
@@ -565,34 +564,37 @@ typedef struct {
     short vx, vy, vz;
 } ShortVectorXYZ;
 
-// A unit's model file; the scripts have offsets in place of pointers until the file is loaded
-typedef struct {
-    u8 pad[0x24];
-    u8* textureScripts[17];
-    u8* animScripts[74];
-} BattleUnitScripts;
-
-typedef struct {
-    s32 numOffsets;
-    s32 skeleton;
-    BattleUnitScripts* scripts;
-    s32 anims[1];
-} BattleUnitFile;
+// Offsets in an unpacked file (u32*) from its start, the number of them stands in front. A file of an enemy or a stage
+// ends with its texture; that of a player with the texture and the models of 16 weapons.
+#define MODEL_FILE_WEAPONS 16
+#define MODEL_FILE_TEXTURE(file) ((file)[(file)[0]])
+#define PLAYER_FILE_TEXTURE(file) ((file)[(file)[0] - MODEL_FILE_WEAPONS])
+#define PLAYER_FILE_WEAPON(file, count, weapon) ((file)[(count) + (weapon) - (MODEL_FILE_WEAPONS - 1)])
 
 #define PLAYER_WEAPON_ANIMS 52 // animations of the weapon follow those of the unit
 #define ENEMY_WEAPON_ANIMS 16
 #define EFFECT_ANIMS 44 // replaced by those of a limit break
 #define NUM_EFFECT_ANIMS 8
 
+// Follows the vertices of a model
 typedef struct {
-    s16 parent;
-    s16 height;
-} BattleModelBone;
+    s16 triangleCount;
+    s16 tpage; // bits 0x19F of the texture page; the loaders add the unit's page
+} BattleModelPrimHeader;
 
+// A model as BattleModelAddPrims reads it
 typedef struct {
-    s32 boneOffset; // from data
+    s32 vertexBytes; // from vertices to the BattleModelPrimHeader
+    u8 vertices[1];
+} BattleModelMesh;
+
+// A packed animation, see BattleModelReadAnimStream
+typedef struct {
+    u16 pad0; // nothing reads it
+    u16 size; // of data, in bytes
+    u8 shift; // rotations are kept without this many low bits
     u8 data[1];
-} BattleModelBones;
+} BattleAnimStream;
 
 // Two ends of a trail's edge
 typedef struct {
@@ -602,8 +604,6 @@ typedef struct {
 
 #define TRAIL_PRIM_CODE 0x3A // semi-transparent POLY_G4
 
-// XYZ coordinates followed by three unknown values.
-
 typedef enum {
     ANIM_SPEED_NORMAL,
     ANIM_SPEED_FAST, // two frames at a time
@@ -612,7 +612,7 @@ typedef enum {
 } BattleAnimSpeed;
 
 typedef enum {
-    ACTOR_DRAW_LAST = 0x1,     // a party member in front of the enemies
+    ACTOR_DRAW_LAST = 0x1,     // held by another unit; if it is a party member, the party is drawn after the enemies
     ACTOR_LINKED_SCRIPT = 0x4, // an enemy running a script another unit gave it
     ACTOR_HURT = 0x8,
     ACTOR_KILLED_BY_IMPACT = 0x10,
@@ -726,9 +726,9 @@ typedef enum {
     DAMAGE_MP = 0x4,
 } BattleDamageFlags;
 
-// Shown over the target instead of a number
+// Damage values that are shown as a word
 typedef enum {
-    DAMAGE_TEXT_NONE = -1,
+    DAMAGE_TEXT_MISS = -1, // also as long as the damage isn't known
     DAMAGE_TEXT_DEATH = -2,
     DAMAGE_TEXT_RECOVERY = -3,
 } BattleDamageText;
@@ -738,7 +738,7 @@ typedef enum {
     FACING_TURN_TARGET = 0x2,
 } BattleFacingFlags;
 
-// BattleQueueTargetEntry.flags
+// BattleQueueTargetEntry.flags and BattleActionTarget.flags
 typedef enum {
     TARGET_ENTRY_HIT = 0x1,
     TARGET_ENTRY_REFLECT = 0x2,
@@ -912,7 +912,8 @@ typedef enum {
 #define STATUS_BIT_D_SENTENCE 21
 #define ITEM_RATE_STEAL 0x80 // top bits of SceneEnemy.dropItemRates: 0 = dropped
 
-// BATINI, BATRES and CO.BIN are read here and unpacked there
+// BATINI, BATRES and CO.BIN are read to the first and unpacked to the second. Files that are unpacked while
+// they are read, and the effects, only need the second.
 #define BATTLE_LOAD_ADDR 0x801C0000
 #define BATTLE_UNPACK_ADDR 0x801B0000
 
@@ -1059,17 +1060,17 @@ extern s32 g_BattleSavedActionQueueTargIndex;
 extern BattleActionEntry g_BattlePendingActions[16];
 extern s32 g_BattlePendingActionReadIdx;
 extern s32 g_BattlePendingActionWriteIdx;
-extern s32 g_BattleBacklogState;          // 0 = none, 1 = an AI turn is running, 3 = and more turns are waiting
-extern s32 g_BattleBacklogTime;           // time spent in state 3; the timers stop after 0x4000
-extern s32 g_BattleFrameCount;            // frames since the battle started
+extern s32 g_BattleBacklogState; // bit 0: an action of PRIORITY_COMMAND is running, bit 1: more turns are waiting
+extern s32 g_BattleBacklogTime;  // time spent in state 3; the timers stop after 0x4000
+extern s32 g_BattleFrameCount;   // frames since the battle started
 extern volatile s32 g_BattleDialogAnswer; // 0 until the player answers
 extern ActiveCharCommandMenu g_BattleOriginalAttackCmd[NUM_PARTY];
 extern ActiveCharCommandMenu g_BattleFallbackAttackCmd[NUM_PARTY];
 extern s32 g_BattleIncomingItemReadIdx;
 extern s32 g_BattleIncomingItemWriteIdx;
 extern s16 g_BattleIncomingItemQueue[16];
-// ring buffer, see BattleReleaseUnitReservedItems
 
+// Items that queued actions will use up; a ring buffer, see BattleReleaseUnitReservedItems
 typedef struct {
     s16 unitSlot;
     s16 itemId;
@@ -1120,13 +1121,15 @@ typedef struct {
     u8 deathType;
     u8 pad0;
     u16 collisionRadius;
-    u16 settings[3];
+    u16 shadowScaleX;
+    u16 shadowScaleZ;
+    u16 shadowOffsetZ;
     u16 height;
     u16 approachRange;
     u16 iconHeight;
     u8 boneIndices[16];
     u16 pad1;
-    u8* effectScripts[8];
+    u8* textureScripts[8];
     u16 cameraScale[4];
     u16 cameraViews[2][6];
     u16 cameraHeight;
@@ -1261,6 +1264,7 @@ extern u8 g_BattleGraphReset;
 extern u8 g_BattleEndMode1Handled;
 extern u8 g_BattleEndMode8Handled;
 // g_BattleWaitFlags: what the battle has to wait for
+#define BATTLE_WAIT_SCRIPT 1 // a script of a unit or of the camera has set toggle 0 of g_BattleEffectToggles
 #define BATTLE_WAIT_MESSAGE 2
 
 extern u16 g_BattleWaitFlags;
@@ -1277,15 +1281,6 @@ extern s32 g_BattleFrameScanlines;
 extern s16 g_BattleCameraCount;
 extern u8 g_BattleLastHitActor;
 extern BattlePlayerModelFile g_BattlePlayerModelFiles[3];
-
-enum BattleActionQueueType {
-    ACTION_FADE_TO_BLACK,
-    ACTION_ATTACK,
-    ACTION_MESSAGE,
-    ACTION_EFFECT_ONLY, // damage or cure without an animation of the unit
-    ACTION_SCALE,
-    ACTION_SHOW_STATUS,
-};
 
 // A unit hit by an action of g_BattleActionQueue; BattleEndQueueTargets ends each action's list.
 // sourceSlot is the unit the hit comes from: the actor, the reflector of a reflected action, the
@@ -1385,20 +1380,11 @@ extern u8 g_BattlePhase;
 extern u8 g_BattlePartyCount;
 extern ShortVectorXYZ g_BattleEffectModelStartPos;
 extern ShortVectorXYZ g_BattleHomePositions[];
-typedef enum {
-    TARGET_HIT = 0x1,
-    TARGET_REFLECTED = 0x2,
-    TARGET_KILLED = 0x4,
-    TARGET_STATUS_CHANGED = 0x8,
-    TARGET_BARRIER = 0x10,
-    TARGET_M_BARRIER = 0x20,
-} BattleTargetResultFlags;
-
 // What the current action did to one target, from its BattleQueueTargetEntry
 typedef struct {
     u8 slot;
     u8 pad;
-    u16 flags;  // BattleTargetResultFlags
+    u16 flags;  // BattleTargetEntryFlags
     u32 status; // after the action
 } BattleActionTarget;
 
@@ -1461,8 +1447,7 @@ typedef enum {
     EFFECT_PHASE_ACTION_END,     // T5: after each attacking unit's hits, every pass
 } BattleEffectPhase;
 
-// battle1.c
-
+// battle_turn.c
 void BattleInitScriptContext(); // the callers leave out the third argument
 void AkaoDispatchCommand(void*);
 
@@ -1579,7 +1564,7 @@ enum BattleStageHideFlags {
 #define BATTLE_MUSIC_BUFFER ((u_long*)0x801D0000)
 
 // Files are unpacked here before their parts go to their places
-#define BATTLE_LOAD_BUFFER ((u_long*)0x801B0000)
+#define BATTLE_UNPACK_BUFFER ((u_long*)BATTLE_UNPACK_ADDR)
 #define BATTLE_CAMERA_BUFFER ((u_long*)0x801A0000)
 #define PLAYER_MODEL_SIZE 0xF000
 
@@ -1599,6 +1584,7 @@ enum BattleStageHideFlags {
 
 #define SCRATCH_S32(index) (*(s32*)getScratchAddr(index))
 #define SCRATCH_VECTOR ((VECTOR*)getScratchAddr(0))
+#define SCRATCH_MATRIX ((MATRIX*)getScratchAddr(0))
 
 typedef struct {
     CVECTOR in;
@@ -1809,13 +1795,6 @@ typedef struct {
     ModelRenderDesc model;
 } BattleCameraScratch;
 
-// Damage values that are shown as a word
-enum BattleDamageWord {
-    DAMAGE_MISS = -1,
-    DAMAGE_DEATH = -2,
-    DAMAGE_RECOVERY = -3,
-};
-
 extern s32 g_BattleShadowModel[];
 extern u8 g_BattleMenuPartySlot;    // whose turn the menu is for
 extern u8 g_BattleMenuLimitSlot;    // party member that uses the Limit
@@ -1834,15 +1813,14 @@ extern u8 g_BattlePartyScriptOverride[12];
 
 // battle_turn.c
 extern u16 g_BattleTimeStopped;
-extern u8 g_BattleStartFXFlags;
+extern u8 g_BattleStartFXFlags; // statuses to give at the start of the battle, by battle_start_statuses of batini
 extern u8 g_BattleItemMenuRowCount;
 extern void (*g_BattleActionHandlers[31])();
 
-// battle3.c
+// battle_menu.c
 extern BattleManipulateAttack g_BattleManipulateAttacks[NUM_ENEMY][16];
 
-// battle_window.c
-
+// battle_camera.c
 #define CAMERA_SCRATCH_PTR(field) getScratchAddr((u_long) & ((BattleCameraScratch*)0)->field / sizeof(s32))
 
 #define FP12_ONE 0x1000
@@ -1876,7 +1854,6 @@ void BattleApplyMateriaEffects(s32 effects);
 void BattleMorphEnemy(void);
 void BattleSetEnabledMagicIndex(s32 unitSlot);
 void BattleDropSupersededQueuedActions(void);
-// battle_queue.c
 void BattleQueueActorAnim(s32 animId);
 s32 BattleGetHurtAnimScript(void);
 void BattleAddSequenceAction(s32 actionIndex);
@@ -1997,7 +1974,7 @@ void BattleQueueEvent(s32 queue, s32 unitSlot, s32 callbackId, s32 param);
 void BattleQueueEffect(s32 unitSlot, s32 animId, s32 actionId, s32 attackEffectId, s32 param, s32 flags,
                        s32 statusMask);
 
-// battle1.c
+// battle_scene.c
 void BattleNormalStartSeq(void);
 void BattleNextStartSeq(void);
 void BattleQueue1Execute(void);
@@ -2071,7 +2048,7 @@ void BattleLoadCaitSithPalette(void);
 void BattleUpdateModelCluts(void);
 void BattleEffectModelTick(void);
 
-// battle2.c
+// battle_anim.c
 void BattleReadUnitAnimFrame(s16 actor, s32* anims, u8* data);
 void BattlePlaceModelInFront(u8 actor, u8 target, s16 distance, s16 y);
 void BattleStartModelApproach(s16 actor, u8* script, s16 distance, void (*tick)(void), s16 frames, SVECTOR* pos);
@@ -2097,7 +2074,7 @@ void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 
 // battle_draw.s
 void BattleModelFlipR11R21R31(void);
-s32 BattleModelUpdateBoneHeight(BattleModelBones* model, s32 delta);
+s32 BattleModelAddTexturePage(BattleModelMesh* model, s32 page);
 
 // battle_anim_read.c
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim);

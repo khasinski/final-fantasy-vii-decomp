@@ -1025,7 +1025,7 @@ glabel BattleModelFlipR13R23R33
      nop
 endlabel BattleModelFlipR13R23R33
 
-glabel BattleModelUpdateBoneHeight
+glabel BattleModelAddTexturePage
     lw         $v0, 0x0($a0)
     addiu      $a0, $a0, 0x4
     addu       $a0, $a0, $v0
@@ -1035,4 +1035,4 @@ glabel BattleModelUpdateBoneHeight
     sh         $v0, 0x2($a0)
     jr         $ra
      nop
-endlabel BattleModelUpdateBoneHeight
+endlabel BattleModelAddTexturePage
