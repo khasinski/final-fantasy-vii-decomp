@@ -113,10 +113,10 @@ void HighwayRaceInit(void) {
     g_HighwayFadeMode = HIGHWAY_FADE_START_IN;
     g_HighwayOtOffset = 0;
     if (!g_HighwayArcadeMode) {
-        g_HighwayEvents = g_HighwayCourses[0].events;
+        g_HighwayEvents = g_HighwayCourses[HIGHWAY_COURSE_STORY].events;
     }
     if (g_HighwayArcadeMode == 1) {
-        g_HighwayEvents = g_HighwayCourses[1].events;
+        g_HighwayEvents = g_HighwayCourses[HIGHWAY_COURSE_ARCADE].events;
     }
 }
 
@@ -135,17 +135,7 @@ void HighwayLoadAssets(void) {
         ;
 }
 
-// Same as JetAudioFadeOut.
-inline void HighwayAudioFadeOut(void) {
-    g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-    g_AkaoCmd.params[0] = 0xF0;
-    g_AkaoCmd.params[1] = 0;
-    AkaoExec();
-    g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-    g_AkaoCmd.params[0] = 0xF0;
-    g_AkaoCmd.params[1] = 0;
-    AkaoExec();
-}
+#include "../ride_audio.inc"
 
 // Reset the volumes and start the music.
 void HighwayAudioInit(void) {
@@ -387,7 +377,7 @@ void HighwayEventsUpdate(void) {
             state->common.pathOriginZ = 0x5DC00;
             state->common.status = HIGHWAY_RIDER_SCRIPTED;
             HighwayRiderSetPath(HIGHWAY_TRUCK, HIGHWAY_PATH_TRUCK_ENDING);
-            HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_ENDING, HIGHWAY_CAMERA_PATH, 0x10000);
+            HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_ENDING, HIGHWAY_CAMERA_PATH, RIDE_PATH_POINT);
             g_HighwayInputDisabled = 1;
             g_HighwayStoryEnding = 1;
             g_HighwayEndingTimer = 0;
@@ -397,7 +387,7 @@ void HighwayEventsUpdate(void) {
                 g_HighwayRiders[HIGHWAY_PLAYER].state.common.nodeCount--;
                 g_HighwayRiders[HIGHWAY_PLAYER].state.player.finishTimer = HIGHWAY_PLAYER_FINISH_FRAMES + 1;
                 g_HighwayRiders[HIGHWAY_TRUCK].state.truck.finishTimer = HIGHWAY_TRUCK_FINISH_FRAMES;
-                HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_FINISH, HIGHWAY_CAMERA_PATH, 0x10000);
+                HighwayCameraSetPath(HIGHWAY_PATH_CAMERA_FINISH, HIGHWAY_CAMERA_PATH, RIDE_PATH_POINT);
                 g_HighwayInputDisabled = 1;
                 g_HighwayArcadeFinish = 1;
                 g_HighwayEndingTimer = 0;
@@ -429,7 +419,7 @@ void HighwayEventsUpdate(void) {
             }
         }
         if (g_HighwayEndingTimer == 265) {
-            HighwayAudioFadeOut();
+            RideAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 5) {
             PLAY_FINISH_SOUND();
@@ -460,7 +450,7 @@ void HighwayEventsUpdate(void) {
             }
         }
         if (g_HighwayEndingTimer == 315) {
-            HighwayAudioFadeOut();
+            RideAudioFadeOut();
         }
         if (g_HighwayEndingTimer == 184) {
             PLAY_FINISH_SOUND();

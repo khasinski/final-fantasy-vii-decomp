@@ -37,7 +37,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
     setUV4(poly, 0, 0x38, 0, 0x38, 0, 0x3D, 0, 0x3D);
     poly->tpage = g_HighwayGaugeTPage;
     poly->clut = g_HighwayGaugeClut;
-    addPrim(&db->hudOt[3], poly);
+    addPrim(&db->hudOt[HIGHWAY_HUD_OT_DISPLAY], poly);
     poly++;
     setXY4(poly, g_HighwayGaugeLayout[index].x + g_HighwayGaugeLayout[index].iconOffsetX,
            g_HighwayGaugeLayout[index].y + 1,
@@ -57,7 +57,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
            g_HighwayGaugeLayout[index].iconV[state] + g_HighwayGaugeLayout[index].iconSize);
     poly->tpage = g_HighwayGaugeTPage;
     poly->clut = g_HighwayGaugeClut;
-    addPrim(&db->hudOt[3], poly);
+    addPrim(&db->hudOt[HIGHWAY_HUD_OT_DISPLAY], poly);
     poly++;
     setXYWH(poly, g_HighwayGaugeLayout[index].x, g_HighwayGaugeLayout[index].y, g_HighwayGaugeLayout[index].w,
             g_HighwayGaugeLayout[index].h);
@@ -66,7 +66,7 @@ void HighwayDrawGauge(HighwayBuffer* db, s16 index, s32 flash, u8 state) {
             g_HighwayGaugeLayout[index].w, g_HighwayGaugeLayout[index].h);
     poly->tpage = g_HighwayGaugeTPage;
     poly->clut = g_HighwayGaugeClut;
-    addPrim(&db->hudOt[3], poly);
+    addPrim(&db->hudOt[HIGHWAY_HUD_OT_DISPLAY], poly);
     poly++;
     db->prims.ft4Cursor = poly;
 }
@@ -108,7 +108,7 @@ void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad) 
             poly->tpage = g_HighwaySpriteTPage[0];
             poly->clut = g_HighwaySpriteClut[0];
             SetSemiTrans(poly, 0);
-            addPrim(&db->hudOt[3], poly);
+            addPrim(&db->hudOt[HIGHWAY_HUD_OT_DISPLAY], poly);
             poly++;
         }
         power /= 10;
@@ -160,7 +160,7 @@ void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zero
             poly->tpage = g_HighwaySpriteTPage[0];
             poly->clut = g_HighwaySpriteClut[0];
             SetSemiTrans(poly, 0);
-            addPrim(&db->hudOt[3], poly);
+            addPrim(&db->hudOt[HIGHWAY_HUD_OT_DISPLAY], poly);
             poly++;
         }
         power /= 10;
@@ -180,7 +180,7 @@ void HighwayDrawSprite(HighwayBuffer* db, s16 sprite, s16 x, s16 y, s16 w, s16 h
     poly->tpage = g_HighwaySpriteTPage[sprite];
     poly->clut = g_HighwaySpriteClut[sprite];
     SetSemiTrans(poly, semiTrans);
-    addPrim(&db->hudOt[3], poly);
+    addPrim(&db->hudOt[HIGHWAY_HUD_OT_DISPLAY], poly);
     poly++;
     db->prims.ft4Cursor = poly;
 }

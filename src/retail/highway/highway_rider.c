@@ -4,7 +4,7 @@
 
 HighwayRider g_HighwayRiders[NUM_HIGHWAY_RIDERS];
 u8 g_HighwayArcadeMode;
-s32 g_HighwayEffectModels[4];
+s32 g_HighwayEffectModels[NUM_HIGHWAY_EFFECTS];
 s32 g_HighwayRidersTrackPos;
 u8 g_HighwayEnemyCount;
 u8 g_HighwayEnemySpawnDelay;
@@ -16,6 +16,10 @@ HighwayBuffer* g_HighwayRidersBuffer;
 #define ENEMY_HIT_FRAMES 28
 #define ENEMY_CRASH_FRAMES 59
 
+// Angles of movement. 0 is to the right.
+#define DIRECTION_AHEAD 0x400
+#define DIRECTION_BACK 0xC00
+
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
 inline void HighwayRiderReset(s32 index);
@@ -24,11 +28,11 @@ inline s32 HighwayRiderDistance(HighwayRider* a, HighwayRider* b);
 
 void HighwayRidersInit(void) {
     g_HighwayEnemySpawnDelay = 0x78;
-    g_HighwayEffectModels[0] = HIGHWAY_MODEL_PLAYER_EFFECT;
-    g_HighwayEffectModels[1] = HIGHWAY_MODEL_PLAYER_FLICKER;
-    g_HighwayEffectModels[2] = HIGHWAY_MODEL_ENEMY_EFFECT;
+    g_HighwayEffectModels[HIGHWAY_EFFECT_PLAYER] = HIGHWAY_MODEL_PLAYER_EFFECT;
+    g_HighwayEffectModels[HIGHWAY_EFFECT_PLAYER_FLICKER] = HIGHWAY_MODEL_PLAYER_FLICKER;
+    g_HighwayEffectModels[HIGHWAY_EFFECT_ENEMY] = HIGHWAY_MODEL_ENEMY_EFFECT;
     g_HighwayEnemyCount = 0;
-    g_HighwayEffectModels[3] = HIGHWAY_MODEL_BOSS_EFFECT;
+    g_HighwayEffectModels[HIGHWAY_EFFECT_BOSS] = HIGHWAY_MODEL_BOSS_EFFECT;
     HighwayRiderReset(HIGHWAY_PLAYER);
     HighwayRiderReset(HIGHWAY_TRUCK);
     HighwayRiderReset(HIGHWAY_ENEMY0);
@@ -93,10 +97,10 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.nodeOtBias[1]) = 70;
     RIDER_PARAM(params, common.nodeOtBias[2]) = 70;
     RIDER_PARAM(params, common.nodeOtBias[3]) = 70;
-    RIDER_PARAM(params, common.frontZ) = 20;
-    RIDER_PARAM(params, common.rearZ) = 100;
-    RIDER_PARAM(params, common.frontRadius) = 36;
+    RIDER_PARAM(params, common.rearZ) = 20;
+    RIDER_PARAM(params, common.frontZ) = 100;
     RIDER_PARAM(params, common.rearRadius) = 36;
+    RIDER_PARAM(params, common.frontRadius) = 36;
     RIDER_PARAM(params, common.acceleration) = 48;
     RIDER_PARAM(params, player.uprightStep) = 48;
     RIDER_PARAM(params, common.enabled) = 1;
@@ -133,10 +137,10 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.enabled) = 1;
     RIDER_PARAM(params, common.steerChance) = 0x800;
     RIDER_PARAM(params, common.acceleration) = 500;
-    RIDER_PARAM(params, common.frontZ) = -30;
-    RIDER_PARAM(params, common.rearZ) = 100;
-    RIDER_PARAM(params, common.frontRadius) = 75;
+    RIDER_PARAM(params, common.rearZ) = -30;
+    RIDER_PARAM(params, common.frontZ) = 100;
     RIDER_PARAM(params, common.rearRadius) = 75;
+    RIDER_PARAM(params, common.frontRadius) = 75;
     g_HighwayRiders[HIGHWAY_TRUCK].nodes[0] =
         RideNodeAlloc(HIGHWAY_MODEL_NONE, 0, 0, 1, &g_RideRootNode, 0, 0, 0, 0, 0, 0);
     g_HighwayRiders[HIGHWAY_TRUCK].nodes[1] =
@@ -159,10 +163,10 @@ void HighwayRidersSetup(void) {
     RIDER_PARAM(params, common.nodeOtBias[0]) = 0;
     RIDER_PARAM(params, common.nodeOtBias[1]) = 70;
     RIDER_PARAM(params, common.nodeOtBias[2]) = 70;
-    RIDER_PARAM(params, common.frontZ) = -80;
-    RIDER_PARAM(params, common.rearZ) = 75;
-    RIDER_PARAM(params, common.frontRadius) = 132;
-    RIDER_PARAM(params, common.rearRadius) = 240;
+    RIDER_PARAM(params, common.rearZ) = -80;
+    RIDER_PARAM(params, common.frontZ) = 75;
+    RIDER_PARAM(params, common.rearRadius) = 132;
+    RIDER_PARAM(params, common.frontRadius) = 240;
     RIDER_PARAM(params, common.steerChance) = 0x100;
     RIDER_PARAM(params, boss.chaseChance) = 0x1000;
     RIDER_PARAM(params, common.acceleration) = 250;
@@ -190,10 +194,10 @@ void HighwayEnemyInit(s32 index) {
     RIDER_PARAM(params, common.nodeOtBias[2]) = 70;
     RIDER_PARAM(params, common.nodeOtBias[0]) = 0;
     RIDER_PARAM(params, common.enabled) = 1;
-    RIDER_PARAM(params, common.frontZ) = 20;
-    RIDER_PARAM(params, common.rearZ) = 100;
-    RIDER_PARAM(params, common.frontRadius) = 36;
+    RIDER_PARAM(params, common.rearZ) = 20;
+    RIDER_PARAM(params, common.frontZ) = 100;
     RIDER_PARAM(params, common.rearRadius) = 36;
+    RIDER_PARAM(params, common.frontRadius) = 36;
     RIDER_PARAM(params, common.steerChance) = 0x400;
     RIDER_PARAM(params, enemy.chaseChance) = 0x400;
     RIDER_PARAM(params, common.acceleration) = 450;
@@ -451,7 +455,8 @@ void HighwayRiderMove(s32 index) {
             }
         } else {
             RidePathSample(state->common.pathPos, state->common.path, &pos, 1);
-            RidePathSample(state->common.pathPos + 0x80000, state->common.path, &ahead, 1);
+            // Not used
+            RidePathSample(state->common.pathPos + 8 * RIDE_PATH_POINT, state->common.path, &ahead, 1);
             if (state->common.lastPathX < pos.vx) {
                 state->player.tilt += state->common.acceleration * 2;
             }
@@ -467,7 +472,7 @@ void HighwayRiderMove(s32 index) {
             state->common.x = (pos.vx << 7) + state->common.pathOriginX;
             state->common.z = (pos.vz << 7) + state->common.pathOriginZ;
             state->common.lastPathX = pos.vx;
-            if ((state->common.pathPos += 0x10000) > state->common.pathEnd) {
+            if ((state->common.pathPos += RIDE_PATH_POINT) > state->common.pathEnd) {
                 state->common.onPath = 0;
                 state->common.status = HIGHWAY_RIDER_RIDING;
                 g_HighwayRiders[HIGHWAY_PLAYER].state.player.finishTimer = HIGHWAY_PLAYER_FINISH_FRAMES;
@@ -483,23 +488,23 @@ void HighwayRiderMove(s32 index) {
             }
             if (state->common.z > state->common.maxZ) {
                 state->truck.steerTimer = 1;
-                state->truck.steerDirection = 0xC00;
+                state->truck.direction = DIRECTION_BACK;
             }
             if (state->common.z < state->common.minZ) {
                 state->truck.steerTimer = 1;
-                state->truck.steerDirection = 0x400;
+                state->truck.direction = DIRECTION_AHEAD;
             }
             if (!state->truck.steerTimer) {
                 if (rand() % 4096 < state->common.steerChance) {
                     state->truck.steerTimer = 10;
-                    state->truck.steerDirection = rand() % 4096;
+                    state->truck.direction = rand() % 4096;
                     state->common.velX = state->common.velX * 8 / 10;
                     state->common.velZ = state->common.velZ * 8 / 10;
                 }
             } else {
                 state->truck.steerTimer--;
-                state->common.velX += (rcos(state->truck.steerDirection) * state->common.acceleration) >> 12;
-                state->common.velZ += (rsin(state->truck.steerDirection) * state->common.acceleration) >> 11;
+                state->common.velX += (rcos(state->truck.direction) * state->common.acceleration) >> 12;
+                state->common.velZ += (rsin(state->truck.direction) * state->common.acceleration) >> 11;
                 state->common.x += state->common.velX;
                 state->common.z += state->common.velZ;
                 state->common.pathOriginX = state->common.x;
@@ -511,7 +516,7 @@ void HighwayRiderMove(s32 index) {
             RidePathSample(state->common.pathPos, state->common.path, &pos, 1);
             state->common.x = (pos.vx << 7) + state->common.pathOriginX;
             state->common.z = (pos.vz << 7) + state->common.pathOriginZ;
-            if ((state->common.pathPos += 0x10000) > state->common.pathEnd) {
+            if ((state->common.pathPos += RIDE_PATH_POINT) > state->common.pathEnd) {
                 state->common.onPath = 2;
             }
         }
@@ -526,11 +531,11 @@ void HighwayRiderMove(s32 index) {
             }
             if (state->common.z > state->common.maxZ) {
                 state->boss.steerTimer = 1;
-                state->boss.direction = 0xC00;
+                state->boss.direction = DIRECTION_BACK;
             }
             if (state->common.z < state->common.minZ) {
                 state->boss.steerTimer = 1;
-                state->boss.direction = 0x400;
+                state->boss.direction = DIRECTION_AHEAD;
             }
             if (!state->boss.steerTimer) {
                 if (rand() % 4096 < state->common.steerChance) {
@@ -558,7 +563,7 @@ void HighwayRiderMove(s32 index) {
                 RidePathSample(state->common.pathPos, state->common.path, &pos, 1);
                 state->common.x = (pos.vx << 7) + state->common.pathOriginX;
                 state->common.z = (pos.vz << 7) + state->common.pathOriginZ;
-                if ((state->common.pathPos += 0x10000) > state->common.pathEnd) {
+                if ((state->common.pathPos += RIDE_PATH_POINT) > state->common.pathEnd) {
                     state->common.onPath = 2;
                 }
             }
@@ -986,7 +991,7 @@ void HighwayRiderDrawEffects(s32 index) {
         if (state->player.effectTimer) {
             state->player.effectTimer--;
             g_HighwayRiders[index].nodes[3]->model =
-                g_RideModelTable[g_HighwayEffectModels[0] - state->player.effectTimer];
+                g_RideModelTable[g_HighwayEffectModels[HIGHWAY_EFFECT_PLAYER] - state->player.effectTimer];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[3],
                             state->common.nodeOtBias[3] + g_HighwayOtOffset, 0);
         }
@@ -994,7 +999,7 @@ void HighwayRiderDrawEffects(s32 index) {
             state->player.flickerVisible = 0;
             state->player.flickerFrame = (state->player.flickerFrame + 1) % 3;
             g_HighwayRiders[index].nodes[2]->model =
-                g_RideModelTable[g_HighwayEffectModels[1] + state->player.flickerFrame];
+                g_RideModelTable[g_HighwayEffectModels[HIGHWAY_EFFECT_PLAYER_FLICKER] + state->player.flickerFrame];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[2],
                             state->common.nodeOtBias[2] + g_HighwayOtOffset, 0);
         }
@@ -1003,7 +1008,7 @@ void HighwayRiderDrawEffects(s32 index) {
         if (state->enemy.effectTimer) {
             state->enemy.effectTimer--;
             g_HighwayRiders[index].nodes[2]->model =
-                g_RideModelTable[g_HighwayEffectModels[2] - state->enemy.effectTimer];
+                g_RideModelTable[g_HighwayEffectModels[HIGHWAY_EFFECT_ENEMY] - state->enemy.effectTimer];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[2],
                             state->common.nodeOtBias[2] + g_HighwayOtOffset, 0);
         }
@@ -1012,7 +1017,7 @@ void HighwayRiderDrawEffects(s32 index) {
         if (state->boss.effectTimer) {
             state->boss.effectTimer--;
             g_HighwayRiders[index].nodes[1]->model =
-                g_RideModelTable[g_HighwayEffectModels[3] - state->boss.effectTimer];
+                g_RideModelTable[g_HighwayEffectModels[HIGHWAY_EFFECT_BOSS] - state->boss.effectTimer];
             HighwayDrawNode(g_HighwayBufferPtr, g_HighwayRiders[index].nodes[1],
                             state->common.nodeOtBias[2] + g_HighwayOtOffset, 0);
         }
@@ -1020,7 +1025,7 @@ void HighwayRiderDrawEffects(s32 index) {
     }
 }
 
-// Angle on the XZ plane from rider a to rider b.
+// Direction from rider a to rider b.
 inline s32 HighwayRiderAngle(HighwayRider* a, HighwayRider* b) {
     s32 dx;
     s32 dz;
@@ -1046,44 +1051,57 @@ inline s32 HighwayRiderDistance(HighwayRider* a, HighwayRider* b) {
     return SquareRoot0(dx * dx + dy * dy + dz * dz);
 }
 
-void HighwayRiderEndpoints(s16 index, SVECTOR* front, SVECTOR* back, s16* outDiff) {
+// The centres of the circles at both ends of a rider, in the scene.
+void HighwayRiderEndpoints(s16 index, SVECTOR* rear, SVECTOR* front, s16* outDiff) {
+    SVECTOR rearOfs;
     SVECTOR frontOfs;
-    SVECTOR backOfs;
     // Never set, but the code subtracts two registers that hold nothing. Zeros, 16-bit variables, a single one or the
     // difference of the two points give other code. The callers do not use the result.
     s32 x0;
     s32 x1;
     s32 d;
+    s32 rearZ;
     s32 frontZ;
-    s32 backZ;
 
+    rearZ = g_HighwayRiders[index].state.common.rearZ;
     frontZ = g_HighwayRiders[index].state.common.frontZ;
-    backZ = g_HighwayRiders[index].state.common.rearZ;
+    rearOfs.vx = 0;
+    rearOfs.vy = 0;
     frontOfs.vx = 0;
     frontOfs.vy = 0;
-    backOfs.vx = 0;
-    backOfs.vy = 0;
+    rearOfs.vz = rearZ;
     frontOfs.vz = frontZ;
-    backOfs.vz = backZ;
     d = x0 - x1;
-    *outDiff = (d < 0 ? -d : d) >> 2;
+    *outDiff = ABS(d) >> 2;
+    ApplyMatrixSV(&g_HighwayRiders[index].nodes[0]->m, &rearOfs, rear);
     ApplyMatrixSV(&g_HighwayRiders[index].nodes[0]->m, &frontOfs, front);
-    ApplyMatrixSV(&g_HighwayRiders[index].nodes[0]->m, &backOfs, back);
+    rear->vx += g_HighwayRiders[index].nodes[0]->m.t[0];
+    rear->vy += g_HighwayRiders[index].nodes[0]->m.t[1];
+    rear->vz += g_HighwayRiders[index].nodes[0]->m.t[2];
     front->vx += g_HighwayRiders[index].nodes[0]->m.t[0];
     front->vy += g_HighwayRiders[index].nodes[0]->m.t[1];
     front->vz += g_HighwayRiders[index].nodes[0]->m.t[2];
-    back->vx += g_HighwayRiders[index].nodes[0]->m.t[0];
-    back->vy += g_HighwayRiders[index].nodes[0]->m.t[1];
-    back->vz += g_HighwayRiders[index].nodes[0]->m.t[2];
 }
+
+#define NO_COLLISION 0xFFFF // no angle
+
+// The direction of the collision if these ends of the riders touch. Uses the variables of HighwayRidersCollide.
+#define TEST_ENDS(endA, radiusA, endB, radiusB)                                                                        \
+    {                                                                                                                  \
+        radius = radiusA + radiusB + sa->common.leanRadius + sb->common.leanRadius;                                    \
+        if (SquareRoot0((endB.vx - endA.vx) * (endB.vx - endA.vx) + (endB.vy - endA.vy) * (endB.vy - endA.vy) +        \
+                        (endB.vz - endA.vz) * (endB.vz - endA.vz)) < radius) {                                         \
+            angle = ratan2(endB.vz - endA.vz, endB.vx - endA.vx) - 0x800 + rot.vy;                                     \
+        }                                                                                                              \
+    }
 
 void HighwayRidersCollide(void) {
     VECTOR pos;
     SVECTOR rot;
-    SVECTOR a0;
-    SVECTOR a1;
-    SVECTOR b0;
-    SVECTOR b1;
+    SVECTOR aRear;
+    SVECTOR aFront;
+    SVECTOR bRear;
+    SVECTOR bFront;
     s16 ha;
     s16 hb;
     HighwayRiderState* sa;
@@ -1099,42 +1117,28 @@ void HighwayRidersCollide(void) {
         if (sa->common.status == HIGHWAY_RIDER_INACTIVE) {
             continue;
         }
-        HighwayRiderEndpoints(i, &a0, &a1, &ha);
+        HighwayRiderEndpoints(i, &aRear, &aFront, &ha);
         for (j = i + 1; j < count; j++) {
             sb = &g_HighwayRiders[j].state;
             if (sb->common.status == HIGHWAY_RIDER_INACTIVE) {
                 continue;
             }
-            HighwayRiderEndpoints(j, &b0, &b1, &hb);
+            HighwayRiderEndpoints(j, &bRear, &bFront, &hb);
+            // The other calls shift X and Z down by 8: without that the angle of the road is that of another place, an
+            // error of the original.
             HighwayTrackSample(g_HighwayRidersTrackPos + sb->common.z, sb->common.x, &pos, &rot);
-            angle = 0xFFFF;
-            radius = sa->common.frontRadius + sb->common.frontRadius + sa->common.leanRadius + sb->common.leanRadius;
-            if (SquareRoot0((b0.vx - a0.vx) * (b0.vx - a0.vx) + (b0.vy - a0.vy) * (b0.vy - a0.vy) +
-                            (b0.vz - a0.vz) * (b0.vz - a0.vz)) < radius) {
-                angle = ratan2(b0.vz - a0.vz, b0.vx - a0.vx) - 0x800 + rot.vy;
+            angle = NO_COLLISION;
+            TEST_ENDS(aRear, sa->common.rearRadius, bRear, sb->common.rearRadius);
+            if (angle == NO_COLLISION) {
+                TEST_ENDS(aFront, sa->common.frontRadius, bRear, sb->common.rearRadius);
             }
-            if (angle == 0xFFFF) {
-                radius = sa->common.rearRadius + sb->common.frontRadius + sa->common.leanRadius + sb->common.leanRadius;
-                if (SquareRoot0((b0.vx - a1.vx) * (b0.vx - a1.vx) + (b0.vy - a1.vy) * (b0.vy - a1.vy) +
-                                (b0.vz - a1.vz) * (b0.vz - a1.vz)) < radius) {
-                    angle = ratan2(b0.vz - a1.vz, b0.vx - a1.vx) - 0x800 + rot.vy;
-                }
+            if (angle == NO_COLLISION) {
+                TEST_ENDS(aRear, sa->common.rearRadius, bFront, sb->common.frontRadius);
             }
-            if (angle == 0xFFFF) {
-                radius = sa->common.frontRadius + sb->common.rearRadius + sa->common.leanRadius + sb->common.leanRadius;
-                if (SquareRoot0((b1.vx - a0.vx) * (b1.vx - a0.vx) + (b1.vy - a0.vy) * (b1.vy - a0.vy) +
-                                (b1.vz - a0.vz) * (b1.vz - a0.vz)) < radius) {
-                    angle = ratan2(b1.vz - a0.vz, b1.vx - a0.vx) - 0x800 + rot.vy;
-                }
+            if (angle == NO_COLLISION) {
+                TEST_ENDS(aFront, sa->common.frontRadius, bFront, sb->common.frontRadius);
             }
-            if (angle == 0xFFFF) {
-                radius = sa->common.rearRadius + sb->common.rearRadius + sa->common.leanRadius + sb->common.leanRadius;
-                if (SquareRoot0((b1.vx - a1.vx) * (b1.vx - a1.vx) + (b1.vy - a1.vy) * (b1.vy - a1.vy) +
-                                (b1.vz - a1.vz) * (b1.vz - a1.vz)) < radius) {
-                    angle = ratan2(b1.vz - a1.vz, b1.vx - a1.vx) - 0x800 + rot.vy;
-                }
-            }
-            if (angle != 0xFFFF) {
+            if (angle != NO_COLLISION) {
                 HighwayRiderCollision(i, j, angle);
             }
         }
@@ -1298,7 +1302,7 @@ void HighwayEnemyAi(s32 index) {
     state = &g_HighwayRiders[index].state;
     if (state->enemy.retreating) {
         speed = 4000;
-        state->enemy.direction = 0xC00;
+        state->enemy.direction = DIRECTION_BACK;
         MOVE_ENEMY(state, speed);
         if (state->common.z < -5000) {
             HighwayRiderDeactivate(index);
@@ -1312,6 +1316,7 @@ void HighwayEnemyAi(s32 index) {
         toPlayer = HighwayRiderAngle(&g_HighwayRiders[index], &g_HighwayRiders[HIGHWAY_PLAYER]);
         HighwayRiderDistance(&g_HighwayRiders[index], &g_HighwayRiders[HIGHWAY_TRUCK]);
         dist = HighwayRiderDistance(&g_HighwayRiders[index], &g_HighwayRiders[HIGHWAY_PLAYER]);
+        // All three cases do the same.
         switch (g_HighwayEnemyCount) {
         case 1:
             state->enemy.direction = toTruck;
@@ -1328,7 +1333,7 @@ void HighwayEnemyAi(s32 index) {
         }
         if (state->common.minZ > state->common.z) {
             speed = 2000;
-            state->enemy.direction = 0x400;
+            state->enemy.direction = DIRECTION_AHEAD;
         }
         MOVE_ENEMY(state, speed);
         break;
@@ -1337,7 +1342,7 @@ void HighwayEnemyAi(s32 index) {
         state->enemy.direction = HighwayRiderAngle(&g_HighwayRiders[index], &g_HighwayRiders[HIGHWAY_TRUCK]);
         if (state->common.minZ > state->common.z) {
             speed = 2000;
-            state->enemy.direction = 0x400;
+            state->enemy.direction = DIRECTION_AHEAD;
         }
         MOVE_ENEMY(state, speed);
         break;
@@ -1356,7 +1361,7 @@ void HighwayEnemyAi(s32 index) {
         }
         if (state->common.minZ > state->common.z) {
             speed = 2000;
-            state->enemy.direction = 0x400;
+            state->enemy.direction = DIRECTION_AHEAD;
         }
         MOVE_ENEMY(state, speed);
         break;

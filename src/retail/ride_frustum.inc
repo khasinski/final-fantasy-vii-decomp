@@ -1,8 +1,7 @@
 // The left and the right side of the view, to leave out what is not in the picture.
 // Included by jet/jet_collide.c and highway/highway_collide.c, see ride.h. JET calls only RideVectorInsidePlanes,
 // HIGHWAY also RideSVectorInsidePlanes and RideSphereInsidePlanes; nothing calls the functions for a single plane.
-// The normals stand before the coordinates in the products: with -fforce-mem (JET) GCC keeps this order, without it
-// (HIGHWAY) it turns them round.
+// JET needs the normals before the coordinates in the products, HIGHWAY matches with either order.
 
 VECTOR g_RideLeftPlaneNormal;
 VECTOR g_RideRightPlaneNormal;

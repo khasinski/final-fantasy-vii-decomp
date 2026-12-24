@@ -42,14 +42,14 @@ u8 HighwayDrawFade(HighwayBuffer* db, u8 mode) {
     setXY4(fade, 0, 0, 0x140, 0, 0, 0xF0, 0x140, 0xF0);
     setRGB3(fade, g_HighwayFadeLevel, g_HighwayFadeLevel, g_HighwayFadeLevel);
     SetSemiTrans(fade, 1);
-    addPrim(&db->hudOt[1], fade);
+    addPrim(&db->hudOt[HIGHWAY_HUD_OT_FADE], fade);
     fade++;
     setXY4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     setRGB0(poly, 0, 0, 0);
     setUV4(poly, 0, 0, 0, 0, 0, 0, 0, 0);
     poly->tpage = GetTPage(1, 2, 0x140, 0xE0);
     poly->clut = GetClut(0x10, 0x1E4);
-    addPrim(&db->hudOt[1], poly);
+    addPrim(&db->hudOt[HIGHWAY_HUD_OT_FADE], poly);
     poly++;
     db->prims.ft4Cursor = poly;
     db->prims.g4Cursor = fade;
@@ -63,7 +63,7 @@ void HighwayGaugeDamage(u8 index, s16 damage) {
     u8 next;
     u8 found;
 
-    if (g_HighwayGauges[HIGHWAY_GAUGE_UPPER_RIGHT].hp < 30 && index == 2) {
+    if (g_HighwayGauges[HIGHWAY_GAUGE_UPPER_RIGHT].hp < 30 && index == HIGHWAY_GAUGE_UPPER_RIGHT) {
         damage = 0;
     }
     g_HighwayGauges[index].flash = 0x70;
@@ -75,8 +75,8 @@ void HighwayGaugeDamage(u8 index, s16 damage) {
     }
     if (!g_HighwayGauges[index].hp) {
         found = 0;
-        for (i = 0; i < 4; i++) {
-            next = (index + i) % 4 + 1;
+        for (i = 0; i < NUM_HIGHWAY_GAUGES - 1; i++) {
+            next = (index + i) % (NUM_HIGHWAY_GAUGES - 1) + 1;
             if (g_HighwayGauges[next].hp) {
                 index = next;
                 found = 1;
