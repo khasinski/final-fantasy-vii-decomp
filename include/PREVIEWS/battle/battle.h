@@ -671,6 +671,12 @@ typedef struct {
     s16 clut;     // packet clut halfword
 } ModelRenderDesc;
 
+// The same for BattleModelAddPrims2, which draws the faces apart from each other.
+typedef struct {
+    ModelRenderDesc base;
+    SVECTOR* faceOffsets; // added to the vertices, one per face
+} MovedModelRenderDesc;
+
 typedef struct {
     u32 flags;
     s16 x;
@@ -991,6 +997,7 @@ void BattleEnqueueClearImage(RECT* rect, s32 r, s32 g, s32 b);
 void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
 void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 void* BattleModelAddPrims(ModelRenderDesc*, u_long**, int, void*);
+void* BattleModelAddPrims2(MovedModelRenderDesc*, u_long**, int, void*);
 // Build the model matrix for a battle effect: `scale` goes on the matrix
 // diagonal, `pos` is transformed into view space to become the translation,
 // and `depthBias` nudges it along that view vector (negative pulls it toward

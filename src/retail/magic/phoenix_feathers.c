@@ -4,8 +4,8 @@
 #define FEATHERS 20
 
 extern u8 g_MagicFeatherTaken[FEATHERS];
-// Of the new feather: first the number of its place round the bird, then the direction of this place. A global, although
-// only MagicAddFeathers uses it.
+// Of the new feather: first the number of its place round the bird, then the direction of this place. A global,
+// although only MagicAddFeathers uses it.
 extern s32 g_MagicFeatherAngle;
 
 void MagicDrawFeather(void);

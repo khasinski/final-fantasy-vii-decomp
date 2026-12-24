@@ -59,7 +59,8 @@ void CLAW_FUNCTION(void) {
     ApplyMatrixLV(&work->turn, &g_MagicClawForward, &work->direction);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    SetFarColor(g_MagicSlashLooks[CLAW_LOOK].far.r, g_MagicSlashLooks[CLAW_LOOK].far.g, g_MagicSlashLooks[CLAW_LOOK].far.b);
+    SetFarColor(g_MagicSlashLooks[CLAW_LOOK].far.r, g_MagicSlashLooks[CLAW_LOOK].far.g,
+        g_MagicSlashLooks[CLAW_LOOK].far.b);
     work->color = work->faded = *(s32*)&g_MagicSlashLooks[CLAW_LOOK].color;
     count = trail->count - 1;
     radius = effect->radius;

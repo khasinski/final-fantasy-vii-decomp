@@ -130,22 +130,12 @@ typedef struct {
     MATRIX baseMat;
 } KnightRingWork;
 
-#define FLIP_V_OFFSET 0x200 // of the texture offset of a KnightShiftDesc with MODEL_FLIP_V: adds 2 to v, as FLIP_V in knights_model_prims.c does
+// Added to the texture offset of a model with MODEL_FLIP_V: 2 for v, as FLIP_V in knights_model_prims.c does
+#define FLIP_V_OFFSET 0x200
 
 // Everything in the tunnel is drawn around this point in front of the camera.
 #define TUNNEL_CENTER_Y -37
 #define TUNNEL_CENTER_Z 0x200
-
-// A ModelRenderDesc and how far the model is moved.
-typedef struct {
-    s32* model;
-    s32 flags;
-    s16 uvOffset;
-    s16 color;
-    u16 tpage;
-    u16 clut;
-    SVECTOR* offset;
-} KnightShiftDesc;
 
 extern KnightPortalMesh* g_MagicPortalMesh;
 extern s16 g_MagicTargets;

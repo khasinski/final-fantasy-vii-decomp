@@ -50,12 +50,6 @@ typedef struct {
     SVECTOR velocity;
 } MagicSplash;
 
-// A model whose faces are drawn apart from each other.
-typedef struct {
-    ModelRenderDesc base;
-    SVECTOR* faceOffsets; // added to the vertices, one per face
-} MovedModelRenderDesc;
-
 extern MagicRivaEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene, not the battlefield
 extern SVECTOR g_MagicFaceOffsets[SPHERE_FACE_MAX]; // how far each face of the burst has flown

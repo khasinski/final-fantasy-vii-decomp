@@ -218,7 +218,7 @@ static inline void ShiftCorner(SVECTOR* out, SVECTOR* in, s16 offset) {
 }
 
 // Adds the textured quads of a model that is moved along z. Quads next to the picture are left out.
-static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
+static inline void* AddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     SVECTOR unused[4]; // the original reserves this space
     s32 flag;
     s32 opz;
@@ -233,15 +233,15 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
     SVECTOR* v2;
     s16 offset;
 
-    pool = MODEL_POOL(desc->model);
-    face.list = (s16*)(pool + desc->model[0]);
+    pool = MODEL_POOL(desc->base.model);
+    face.list = (s16*)(pool + desc->base.model[0]);
     face.list += 2; // no triangles
     count = *face.list;
     face.list += 2;
     v0 = MODEL_VERTEX(pool, face.ft4->v0);
     v1 = MODEL_VERTEX(pool, face.ft4->v1);
     v2 = MODEL_VERTEX(pool, face.ft4->v2);
-    offset = desc->offset->vz;
+    offset = desc->faceOffsets->vz;
     for (i = 0; i < count; i++) {
         ShiftCorner(&g_MagicShiftWork->corners[0], v0, offset);
         ShiftCorner(&g_MagicShiftWork->corners[1], v1, offset);
@@ -253,7 +253,7 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         gte_stflg(&flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
-            if (desc->flags & MODEL_NO_CULL) {
+            if (desc->base.flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {
                 gte_nclip();
@@ -288,19 +288,19 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
                 prim.ft4->u1 *= 2;
                 prim.ft4->u2 *= 2;
                 prim.ft4->u3 *= 2;
-                if (desc->flags & MODEL_FLIP_V) {
+                if (desc->base.flags & MODEL_FLIP_V) {
                     FLIP_V(prim.ft4, v0);
                     FLIP_V(prim.ft4, v1);
                     FLIP_V(prim.ft4, v2);
                     FLIP_V(prim.ft4, v3);
                 }
                 prim.ft4->tpage = TUNNEL_TPAGE;
-                if (desc->flags & MODEL_DEPTH_CUE) {
+                if (desc->base.flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
                     grey = MODEL_GREY(MODEL_FT4_CODE, grey);
-                    if (desc->color != 0) {
+                    if (desc->base.color != 0) {
                         gte_ldrgb(&grey);
-                        gte_lddp(desc->color);
+                        gte_lddp(desc->base.color);
                         gte_dpcs();
                         gte_strgb(&prim.ft4->r0);
                         prim.ft4->code = MODEL_FT4_CODE;
@@ -308,10 +308,10 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
                         PRIM_WORD(prim.ft4->r0) = grey;
                     }
                 } else {
-                    grey = (u8)desc->color;
+                    grey = (u8)desc->base.color;
                     PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
                 }
-                if (desc->flags & MODEL_SEMI_TRANS) {
+                if (desc->base.flags & MODEL_SEMI_TRANS) {
                     prim.ft4->code |= PRIM_TRANS;
                 }
                 prim.ft4++;
@@ -322,6 +322,6 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
     return prim.next;
 }
 
-void* MagicAddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
+void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     return AddShiftedModel(desc, ot, shift, prim);
 }

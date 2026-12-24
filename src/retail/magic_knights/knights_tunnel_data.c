@@ -17,12 +17,18 @@ extern s32 g_MagicPulseBall[];
 extern s32 g_KnightsShardRenderModel[]; // g_MagicShardModel of the code
 
 MATRIX g_MagicTunnelPlace = {IDENTITY_ROTATION, {0, 0, 0}};
-KnightShiftDesc g_MagicTunnelA = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0),
-    0, g_MagicTunnelOffsets};
-KnightShiftDesc g_MagicTunnelB = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 128, 4096,
-    TPAGE(0, 1, 0, 0), 0, g_MagicTunnelOffsets};
-KnightShiftDesc g_MagicTunnelC = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0),
-    0, g_MagicTunnelOffsets};
+MovedModelRenderDesc g_MagicTunnelA = {
+    {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0), 0},
+    g_MagicTunnelOffsets,
+};
+MovedModelRenderDesc g_MagicTunnelB = {
+    {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 128, 4096, TPAGE(0, 1, 0, 0), 0},
+    g_MagicTunnelOffsets,
+};
+MovedModelRenderDesc g_MagicTunnelC = {
+    {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0), 0},
+    g_MagicTunnelOffsets,
+};
 KnightTunnelWork* g_MagicTunnelWork = (KnightTunnelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicInwardRay = {
     g_KnightsRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

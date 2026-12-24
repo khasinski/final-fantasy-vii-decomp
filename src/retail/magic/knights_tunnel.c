@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_tunnel.h"
 
-#define TUNNEL_VERTS 288
+#define TUNNEL_FACES 288
 
 typedef struct {
     CVECTOR color;
@@ -12,10 +12,10 @@ typedef struct {
 } KnightTunnelWork;
 
 extern MATRIX g_MagicTunnelPlace;
-extern KnightShiftDesc g_MagicTunnelA;
-extern KnightShiftDesc g_MagicTunnelB;
-extern KnightShiftDesc g_MagicTunnelC;
-extern SVECTOR g_MagicTunnelOffsets[TUNNEL_VERTS];
+extern MovedModelRenderDesc g_MagicTunnelA;
+extern MovedModelRenderDesc g_MagicTunnelB;
+extern MovedModelRenderDesc g_MagicTunnelC;
+extern SVECTOR g_MagicTunnelOffsets[TUNNEL_FACES];
 extern KnightTunnelWork* g_MagicTunnelWork;
 extern ModelRenderDesc g_MagicInwardRay;
 extern KnightSpinWork* g_MagicInwardRayWork;
@@ -24,13 +24,12 @@ extern ModelRenderDesc g_MagicOutwardRay;
 extern KnightSpinWork* g_MagicOutwardRayWork;
 extern s32 g_MagicOutwardRayRest;
 
-void* BattleModelAddPrims2(KnightShiftDesc* desc, u_long* ot, s32 shift, void* prim);
-void* MagicAddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, void* prim);
+void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
 // Draws the segments one behind the other; every second one is mirrored.
 void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments, s32 style) {
     MATRIX m;
-    KnightShiftDesc* desc;
+    MovedModelRenderDesc* desc;
     s32 i;
     s32 j;
     s32 z;
@@ -50,12 +49,12 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
     }
     frontZ = scroll % (TUNNEL_LENGTH * 2);
     if (frontZ < TUNNEL_LENGTH) {
-        desc->flags &= ~MODEL_FLIP_V;
-        desc->uvOffset &= 0xFF;
+        desc->base.flags &= ~MODEL_FLIP_V;
+        desc->base.uvOffset &= 0xFF;
     } else {
         frontZ -= TUNNEL_LENGTH;
-        desc->flags |= MODEL_FLIP_V;
-        desc->uvOffset = (desc->uvOffset & 0xFF) | FLIP_V_OFFSET;
+        desc->base.flags |= MODEL_FLIP_V;
+        desc->base.uvOffset = (desc->base.uvOffset & 0xFF) | FLIP_V_OFFSET;
     }
     g_MagicTunnelPlace.t[0] = g_MagicTunnelPlace.t[1] = 0;
     g_MagicTunnelPlace.t[2] = frontZ + startZ;
@@ -65,7 +64,7 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
     CompMatrix(view, &g_MagicTunnelPlace, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    for (j = 0; j < TUNNEL_VERTS; j++) {
+    for (j = 0; j < TUNNEL_FACES; j++) {
         g_MagicTunnelOffsets[j].vx = g_MagicTunnelOffsets[j].vy = g_MagicTunnelOffsets[j].vz = 0;
     }
     for (i = 0; i < segments; i++) {
@@ -83,9 +82,9 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
             }
         }
         z += TUNNEL_LENGTH;
-        desc->flags ^= MODEL_FLIP_V;
-        desc->uvOffset ^= FLIP_V_OFFSET;
-        for (j = TUNNEL_VERTS - 1; j >= 0; j--) {
+        desc->base.flags ^= MODEL_FLIP_V;
+        desc->base.uvOffset ^= FLIP_V_OFFSET;
+        for (j = TUNNEL_FACES - 1; j >= 0; j--) {
             g_MagicTunnelOffsets[j].vz = z;
         }
         g_MagicTunnelDrawn++;

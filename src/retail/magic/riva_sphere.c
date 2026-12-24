@@ -6,7 +6,6 @@ extern SVECTOR g_MagicSphereRotation1;
 extern SVECTOR g_MagicSphereRotation2;
 extern ModelRenderDesc g_MagicSphere;
 extern MovedModelRenderDesc g_MagicBurst;
-void* BattleModelAddPrims2(MovedModelRenderDesc* desc, u_long** ot, int otLen, void* prim);
 
 // Two copies of the sphere turning against each other. They grow for
 // SPHERE_GROW_FRAMES, then burst.
