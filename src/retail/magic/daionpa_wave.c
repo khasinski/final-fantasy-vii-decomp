@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "daionpa.h"
+#include "screen_wave.h"
 
 extern s16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
@@ -16,21 +17,13 @@ extern WAVE_OFFSET g_MagicOffsetY;
 #define WAVE_FRAMES 30
 #define WAVE_FADE_FRAMES 8
 
-#ifdef RETAIL_JP
-#define WAVE_TILT 0x420
-#define WAVE_Y -400
-#else
-#define WAVE_TILT 0x400
-#define WAVE_Y 0
-#endif
-
 // Rings that grow in the middle of the screen, wherever the camera looks. The first release puts them higher instead
 // of moving the centre of the projection.
 void MagicDrawScreenWave(void) {
     MATRIX matrix;
     MATRIX view; // unused: left over, MagicDrawBall in lasboss_start.c keeps the matrix with the camera in it
     SVECTOR rotation;
-    MagicSonicEffect* effect = CURRENT_EFFECT;
+    MagicJammerEffect* effect = CURRENT_EFFECT;
 
 #ifndef RETAIL_JP
     ReadGeomOffset(&g_MagicOffsetX, &g_MagicOffsetY);

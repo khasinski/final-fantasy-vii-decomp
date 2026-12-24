@@ -10,8 +10,8 @@ void MagicUpdateSonic(void) {
     SVECTOR rotation;
     MATRIX matrix;
     s32 flag;
-    MagicSonicEffect* effect = CURRENT_EFFECT;
-    MagicSonicEffect* child;
+    MagicJammerEffect* effect = CURRENT_EFFECT;
+    MagicJammerEffect* child;
     s16 angle;
     s16 i;
     s16 j;
@@ -33,7 +33,7 @@ void MagicUpdateSonic(void) {
             offset.vy = rsin(angle) * 100 >> 12;
             offset.vz = 0;
             rotation.vx = rotation.vz = 0;
-            rotation.vy = child->angle =
+            rotation.vy = child->yaw =
                 ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
             RotMatrixYXZ(&rotation, &matrix);
             matrix.t[0] = child->velocity.vx;
@@ -104,7 +104,7 @@ void MagicUpdateSonic(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    MagicSonicEffect* effect;
+    MagicJammerEffect* effect;
 
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
