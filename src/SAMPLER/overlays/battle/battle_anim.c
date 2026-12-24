@@ -6,7 +6,7 @@
 
 s32 BattleMovementRegister(void (*callback)(void));
 void BattleGrenadeEffect(s32 target, s32 actor);
-static s16 BattleUnitAnimScriptReadU16(s16 actor, u8* script);
+static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
 static void BattleResetUnitAnimScript(s16 actor);
 static void BattleKnockbackTick(void);
 static void BattleModelSlideTick(void);
@@ -142,7 +142,7 @@ static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
 
 #define READ_U8() (work->script[g_BattleModels[actor].scriptPc++])
 
-#define READ_S16() BattleUnitAnimScriptReadU16(actor, work->script)
+#define READ_S16() BattleUnitAnimScriptReadS16(actor, work->script)
 
 #define LOAD_MAGIC(file)                                                                                               \
     SystemLoadFileBySector(g_BattleMagicFiles[(file) * 2 + FILE_SECTOR], g_BattleMagicFiles[(file) * 2 + FILE_SIZE],   \
@@ -565,7 +565,7 @@ u8* data;
     }
 }
 
-static s16 BattleUnitAnimScriptReadU16(s16 actor, u8* script) {
+static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script) {
     u32 low = script[g_BattleModels[actor].scriptPc++];
 
     return (script[g_BattleModels[actor].scriptPc++] << 8) + low;
