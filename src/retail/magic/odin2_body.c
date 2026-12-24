@@ -3,7 +3,6 @@
 
 #define PICTURE_OT_SIZE 0x1000
 
-extern DB g_db[2];
 extern TILE g_MagicPictureClear;
 extern SVECTOR g_MagicPictureCenter;
 extern u_long* g_MagicPictureOt[PICTURE_OT_SIZE];

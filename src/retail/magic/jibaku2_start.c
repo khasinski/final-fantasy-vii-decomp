@@ -11,8 +11,6 @@
 #define HIT_FRAME 40
 #define ATTACK_FRAMES 50
 
-extern u_long g_MagicTexture[];
-
 void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
 void MagicDrawDebris(void);
 void MagicDrawShockwave(void);
@@ -47,7 +45,7 @@ void MagicUpdateAttack(void) {
                 child->kind = rand() % DEBRIS_KINDS;
             }
             for (i = 0; i < RAY_COUNT; i++) {
-                child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawRay)];
+                child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpike)];
                 child->pos.vx = effect->velocity.vx;
                 child->pos.vy = 0;
                 child->pos.vz = effect->velocity.vz;
@@ -75,7 +73,7 @@ void MagicUpdateAttack(void) {
         }
         if (effect->frame > EXPLODE_FRAME && effect->frame < EXPLODE_FRAME + 6) {
             for (i = 0; i < 4; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
                 child->pos.vx = effect->velocity.vx + rand() % 1600 - 800;
                 child->pos.vy = -rand() % 1200;
                 child->pos.vz = effect->velocity.vz + rand() % 1600 - 800;

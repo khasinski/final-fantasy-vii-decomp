@@ -36,7 +36,7 @@ extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
-void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
+void MagicExtendLine(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
 void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
@@ -117,7 +117,7 @@ void MagicUpdateSword(void) {
                 (part * g_MagicSwordWork->now[1].vy + g_MagicSwordWork->last[1].vy * (0x1000 - part)) >> 12;
             g_MagicSwordWork->middle[1].vz =
                 (part * g_MagicSwordWork->now[1].vz + g_MagicSwordWork->last[1].vz * (0x1000 - part)) >> 12;
-            MagicGetStretch(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400,
+            MagicExtendLine(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400,
                             &g_MagicSwordWork->stretch);
             g_MagicEdges[effect->startFrame][0].vx = g_MagicSwordWork->middle[0].vx + g_MagicSwordWork->stretch.vx;
             g_MagicEdges[effect->startFrame][0].vy = g_MagicSwordWork->middle[0].vy + g_MagicSwordWork->stretch.vy;

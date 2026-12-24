@@ -40,7 +40,6 @@ extern ModelRenderDesc g_MagicMirror;
 extern s32 g_MagicMirrorModel[];
 extern s32 g_MagicMirrorGlowModel[];
 extern SVECTOR g_MagicMirrorRotation;
-extern u_long g_MagicTexture[];
 
 void MagicDrawGlint(MagicParticle* glint) {
     BattleSetBillboardMatrix(&glint->pos, 0x800, 0);

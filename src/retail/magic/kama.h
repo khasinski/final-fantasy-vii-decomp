@@ -19,7 +19,6 @@ typedef struct {
 #define SICKLE_FRAMES 35
 
 extern MagicSickleEffect g_BattleEffectSlots[];
-extern u8 g_BattleHitActor;
 
 void MagicDrawPuff(void);
 void MagicDrawSickle(void);

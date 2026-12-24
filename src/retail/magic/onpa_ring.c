@@ -4,8 +4,6 @@
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // Grows on its way.
 void MagicDrawRing(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;

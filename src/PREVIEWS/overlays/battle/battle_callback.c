@@ -39,7 +39,7 @@ s32 BattleMovementRegister(void (*callback)(void)) {
         if (!g_BattleMovementCallbacks[i]) {
             if (i >= g_BattleMovementCursor) {
                 g_BattleMovementCallbacks[i] = callback;
-                g_BattleMovementSlots[i].modelFade.id = g_BattleMovementCursor;
+                g_BattleMovementSlots[i].base.id = g_BattleMovementCursor;
                 g_BattleMovementCount++;
                 return i;
             }
@@ -78,7 +78,7 @@ s32 BattleCameraRegister(void (*callback)(void)) {
     for (i = 0; i < LEN(g_BattleCameraCallbacks); i++) {
         if (!g_BattleCameraCallbacks[i]) {
             g_BattleCameraCallbacks[i] = callback;
-            g_BattleCameraSlots[i].follow.id = g_BattleCameraCursor;
+            g_BattleCameraSlots[i].base.id = g_BattleCameraCursor;
             g_BattleCameraCount++;
             return i;
         }
@@ -97,15 +97,15 @@ void BattleCallbacksReset(void) {
 
     for (i = 0; i < LEN(g_BattleEffectCallbacks); i++) {
         g_BattleEffectCallbacks[i] = NULL;
-        g_BattleEffectSlots[i].base.id = g_BattleEffectSlots[i].fade.state = 0;
+        g_BattleEffectSlots[i].base.id = g_BattleEffectSlots[i].base.state = 0;
     }
     for (i = 0; i < LEN(g_BattleMovementCallbacks); i++) {
         g_BattleMovementCallbacks[i] = NULL;
-        g_BattleMovementSlots[i].modelFade.id = g_BattleMovementSlots[i].modelFade.state = 0;
+        g_BattleMovementSlots[i].base.id = g_BattleMovementSlots[i].base.state = 0;
     }
     for (i = 0; i < LEN(g_BattleDetachedCallbacks); i++) {
         g_BattleDetachedCallbacks[i] = NULL;
-        g_BattleDetachedSlots[i].base.id = g_BattleDetachedSlots[i].fade.state = 0;
+        g_BattleDetachedSlots[i].base.id = g_BattleDetachedSlots[i].base.state = 0;
     }
 
     BattleCameraResetCallbacks();
@@ -117,8 +117,8 @@ void BattleCameraResetCallbacks(void) {
     g_BattleCameraCount = 0;
     for (i = 0; i < LEN(g_BattleCameraCallbacks); i++) {
         g_BattleCameraCallbacks[i] = NULL;
-        g_BattleCameraSlots[i].follow.id = 0;
-        g_BattleCameraSlots[i].follow.state = 0;
+        g_BattleCameraSlots[i].base.id = 0;
+        g_BattleCameraSlots[i].base.state = 0;
     }
 }
 
@@ -131,7 +131,7 @@ void BattleEffectUpdate(void) {
             callback();
             if (g_BattleEffectSlots[g_BattleEffectCursor].base.id == -1) {
                 g_BattleEffectSlots[g_BattleEffectCursor].base.id = 0;
-                g_BattleEffectSlots[g_BattleEffectCursor].fade.state = 0;
+                g_BattleEffectSlots[g_BattleEffectCursor].base.state = 0;
                 g_BattleEffectCallbacks[g_BattleEffectCursor] = NULL;
                 g_BattleEffectCount--;
             }
@@ -148,9 +148,9 @@ void BattleMovementUpdate(void) {
         callback = g_BattleMovementCallbacks[g_BattleMovementCursor];
         if (callback) {
             callback();
-            if (g_BattleMovementSlots[g_BattleMovementCursor].modelFade.id == -1) {
-                g_BattleMovementSlots[g_BattleMovementCursor].modelFade.id = 0;
-                g_BattleMovementSlots[g_BattleMovementCursor].modelFade.state = 0;
+            if (g_BattleMovementSlots[g_BattleMovementCursor].base.id == -1) {
+                g_BattleMovementSlots[g_BattleMovementCursor].base.id = 0;
+                g_BattleMovementSlots[g_BattleMovementCursor].base.state = 0;
                 g_BattleMovementCallbacks[g_BattleMovementCursor] = NULL;
                 g_BattleMovementCount--;
             }
@@ -169,7 +169,7 @@ void BattleDetachedUpdate(void) {
             callback();
             if (g_BattleDetachedSlots[g_BattleDetachedCursor].base.id == -1) {
                 g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = 0;
-                g_BattleDetachedSlots[g_BattleDetachedCursor].fade.state = 0;
+                g_BattleDetachedSlots[g_BattleDetachedCursor].base.state = 0;
                 g_BattleDetachedCallbacks[g_BattleDetachedCursor] = NULL;
                 g_BattleDetachedCount--;
             }
@@ -185,9 +185,9 @@ void BattleCameraUpdate(void) {
         callback = g_BattleCameraCallbacks[g_BattleCameraCursor];
         if (callback) {
             callback();
-            if (g_BattleCameraSlots[g_BattleCameraCursor].follow.id == -1) {
-                g_BattleCameraSlots[g_BattleCameraCursor].follow.id = 0;
-                g_BattleCameraSlots[g_BattleCameraCursor].move.state = 0;
+            if (g_BattleCameraSlots[g_BattleCameraCursor].base.id == -1) {
+                g_BattleCameraSlots[g_BattleCameraCursor].base.id = 0;
+                g_BattleCameraSlots[g_BattleCameraCursor].base.state = 0;
                 g_BattleCameraCallbacks[g_BattleCameraCursor] = NULL;
                 g_BattleCameraCount--;
             }

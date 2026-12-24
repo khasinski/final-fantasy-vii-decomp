@@ -12,24 +12,8 @@ extern SpriteRenderDesc g_MagicFog;
 extern MATRIX g_MagicFogMatrix;
 extern s32 g_MagicFogShift;
 
+MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-
-// Moves a matrix to a point of the scene, then along the line of sight.
-MATRIX* MagicSetViewPosition(SVECTOR* pos, s32 bias, MATRIX* matrix) {
-    VECTOR normal;
-    long flag;
-
-    SetRotMatrix(&g_MagicView);
-    SetTransMatrix(&g_MagicView);
-    RotTrans(pos, (VECTOR*)matrix->t, &flag);
-    if (bias != 0) {
-        VectorNormal((VECTOR*)matrix->t, &normal);
-        matrix->t[0] += (bias * normal.vx) >> 12;
-        matrix->t[1] += (bias * normal.vy) >> 12;
-        matrix->t[2] += (bias * normal.vz) >> 12;
-    }
-    return matrix;
-}
 
 // Three sheets side by side that drift to the left.
 void MagicDrawClouds(void) {
@@ -136,7 +120,7 @@ void MagicDrawFog(void) {
             return;
         }
     }
-    MagicSetViewPosition(&effect->pos, 0, &g_MagicFogMatrix);
+    MagicSetMatrixPosition(&effect->pos, 0, &g_MagicFogMatrix);
     SetRotMatrix(&g_MagicFogMatrix);
     g_MagicFogMatrix.t[0] += g_MagicFogShift;
     SetTransMatrix(&g_MagicFogMatrix);

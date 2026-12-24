@@ -6,30 +6,7 @@
 
 extern BattleSpriteDesc g_MagicFlareSprites[];
 extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
-
 extern MagicIceEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
-
-// A line between two points of the scene. Nothing uses this.
-void MagicAddLine(SVECTOR* from, SVECTOR* to, u32 color) {
-    LINE_G2* line;
-    long p;
-    long flag;
-    s32 depth;
-
-    SetRotMatrix(&g_BattleWorldView.m);
-    SetTransMatrix(&g_BattleWorldView.m);
-    line = g_MagicPrimBuffer;
-    depth = RotTransPers(from, (long*)&line->x0, &p, &flag);
-    RotTransPers(to, (long*)&line->x1, &p, &flag);
-    setlen(line, 4);
-    *(u32*)&line->r0 = color;
-    *(u32*)&line->r1 = color;
-    setcode(line, 0x52);
-    addPrim(&g_cDb->ot[depth >> 2], line);
-    line++;
-    g_MagicPrimBuffer = line;
-}
 
 // A row of sprites on the line between two points, as in a lens.
 void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {

@@ -65,9 +65,6 @@ typedef struct {
 } AntlionEffect;
 
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
-extern u8 g_BattleMenuLocked;
 
 extern SVECTOR g_MagicPlaceAngle;
 extern MATRIX g_MagicPlace;
@@ -93,7 +90,7 @@ extern u8 g_MagicTimData[];
 
 extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 extern s32 MagicEaseCamera(s32 t, s32 mode);
-extern void MagicDrawGroundWave(void);
+extern void MagicCopyGround(void);
 extern s32 MagicGetPitHeight(SVECTOR* pos);
 extern void MagicUpdatePit(void);
 extern void MagicDrawPitEffect(void);

@@ -22,6 +22,5 @@ extern SVECTOR g_MagicDeathPos;
 
 void MagicUpdateDeathTrail(s32 swinging);
 void MagicUpdateDeathFan(s32 swinging);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
 #endif

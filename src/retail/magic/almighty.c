@@ -2,7 +2,6 @@
 #include "rising_sparkle.h"
 
 #define SPARKLE_FRAMES 17
-#define SPAWN_FRAMES 10 // a new ring of sparkles on each, then the target is hit
 
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;
@@ -35,31 +34,9 @@ void MagicDrawSparkle(void) {
     }
 }
 
-void MagicUpdateSparkles(void) {
-    MagicSparkleEffect* effect = CURRENT_EFFECT;
-    MagicSparkleEffect* sparkle;
-    s32 i;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    if (effect->frame < SPAWN_FRAMES) {
-        g_MagicDirection.vy = rand() & 0xFFF;
-        for (i = 0; i < g_MagicSparkleCount; i++) {
-            sparkle = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
-            sparkle->pos = effect->pos;
-            sparkle->scale = rand() % 8192 + 0x1000;
-            sparkle->rotation = g_MagicDirection;
-            sparkle->speed = (rand() % 400 + 100) * 16;
-            sparkle->spin = rand() % 100 - 50;
-            g_MagicDirection.vy += 0x1000 / g_MagicSparkleCount;
-        }
-    } else {
-        BattleQueueTargetImpact(effect->target);
-        effect->startFrame = EFFECT_DONE;
-    }
-    effect->frame++;
-}
+#define SPARKLE_SCALE_MIN 0x1000
+#define SPARKLE_SCALE_RANGE 8192
+#include "sparkle_update.c"
 
 void MagicSpawnSparkles(s32 target, s32 caster) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];

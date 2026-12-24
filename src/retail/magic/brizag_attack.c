@@ -15,7 +15,6 @@ extern MagicIceEffect* g_MagicPageTask;
 s32 BattleEntityGetStereoPan(s32 targets);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
-void MagicSelectPage(void);
 
 // On several targets: pillars of light first.
 void MagicUpdateAttack(void) {

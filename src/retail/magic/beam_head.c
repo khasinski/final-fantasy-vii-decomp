@@ -17,14 +17,12 @@ extern u_long g_MagicHeadModel1[];
 extern u_long g_MagicHeadModel2[];
 extern u_long g_MagicHeadModel3[];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // The tip of the beam: three models and a glow that move along the beam's axis.
 void MagicDrawBeamHead(void) {
     MATRIX matrix;
     MATRIX view;
     s32 flag;
-    MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     g_MagicHeadPos.vx = 0;
     g_MagicHeadPos.vy = 0;

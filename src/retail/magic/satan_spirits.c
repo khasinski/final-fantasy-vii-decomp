@@ -8,8 +8,6 @@ extern VECTOR g_MagicSpiritFront;
 extern SpriteRenderDesc g_MagicTrailSprite;
 extern SVECTOR g_MagicTrails[SATAN_SPIRITS][SATAN_TRAIL_LENGTH];
 
-extern void* g_BattleStageFirstPart;
-extern DB g_db[2];
 extern POLY_FT4 g_MagicGroundShade;
 extern POLY_F4 g_MagicGroundClear;
 extern DR_ENV g_MagicDrawEnv;

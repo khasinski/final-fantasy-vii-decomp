@@ -14,7 +14,6 @@ typedef struct {
 
 extern MagicLightEffect g_BattleEffectSlots[];
 extern s16 g_MagicSavedModelFlags[NUM_BATTLE_ACTOR];
-extern u_long g_MagicTexture[];
 extern u_long g_MagicFlashTexture[];
 
 #define DARKEN_FRAME 2

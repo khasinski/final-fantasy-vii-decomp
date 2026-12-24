@@ -11,7 +11,6 @@ enum { INK_SPRAY, INK_DROPS }; // of g_MagicVariant
 extern s16 g_MagicVariant;
 extern SpriteRenderDesc g_MagicInk;
 extern s16 g_MagicInkSizes[];
-extern u_long g_MagicTexture[];
 
 void MagicDrawInk(void) {
     MagicInkEffect* effect = CURRENT_EFFECT;

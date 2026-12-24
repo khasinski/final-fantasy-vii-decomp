@@ -39,12 +39,6 @@ extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
 extern s32 g_MagicEmblemCount;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-extern SVECTOR g_BattleCameraPos;
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 
 void MagicDrawEmblem(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;

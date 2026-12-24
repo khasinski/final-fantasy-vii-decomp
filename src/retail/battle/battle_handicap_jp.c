@@ -9,7 +9,7 @@ void BattleHandicapResetInput(void) {
 
 // The reels to choose from are in the file loaded to the battle buffer: by seed, reel and round.
 void BattleHandicapLoadReel(void) {
-    s32* reels = (s32*)BATTLE_LOAD_BUFFER;
+    s32* reels = (s32*)BATTLE_UNPACK_BUFFER;
     s32 i;
 
     for (i = 0; i < 3; i++) {

@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bioga1.h"
 
-extern u8 g_BattleEffectOnlyAction;
 extern u16 g_MagicShades[SHADE_COUNT][16];
-extern u_long g_MagicTexture[];
 extern u16 g_MagicClut[16];
 
 void MagicSpawnPoison(s32 target, s32 caster);

@@ -23,7 +23,6 @@ extern MagicHadoEffect g_BattleDetachedSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter; // the middle of the targets
 extern MATRIX g_MagicBurstBasis;
-extern u_long g_MagicTexture[];
 
 void MagicGetTargetCenter(s16 mask, SVECTOR* center);
 void MagicUpdateHado(void);

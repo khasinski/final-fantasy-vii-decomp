@@ -22,7 +22,6 @@ typedef struct {
 
 extern MagicCurseEffect g_BattleEffectSlots[];
 extern MagicCurseEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern s32* g_MagicLetterModels[LETTER_COUNT];
 
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);

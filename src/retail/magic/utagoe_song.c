@@ -5,10 +5,7 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
 extern MagicNoteEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicNote;
-
-void MagicSelectPage(void);
 
 // A note swings on its way from the mouth to the targets, grows and fades.
 void MagicDrawNote(void) {

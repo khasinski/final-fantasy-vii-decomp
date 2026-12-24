@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "frog.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;
     MagicFrogEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];

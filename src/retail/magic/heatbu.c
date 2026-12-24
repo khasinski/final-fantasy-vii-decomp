@@ -49,9 +49,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
 extern MagicPuffEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Flies to its place in the box, then rises, slows down and fades.
 void MagicDrawPuff(void) {

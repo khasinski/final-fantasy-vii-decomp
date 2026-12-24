@@ -148,7 +148,7 @@ void MagicUpdatePit(void) {
     s32 scale;
 
     if (frame == 0) {
-        MagicDrawGroundWave();
+        MagicCopyGround();
         MagicInitPitMesh();
         effect->frame++;
     } else {

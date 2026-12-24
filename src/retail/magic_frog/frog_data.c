@@ -36,9 +36,9 @@ static SPRITE_ANIM(12) s_ImpactExactAnim = {
 
 SpriteRenderDesc g_MagicSmoke = {0, {96, 96, 96, SPRITE_POLY}};
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicCloud = {
+ModelRenderDesc g_MagicPulseModel = {
     g_FrogCloudModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicCloudAngles = {-0x400, 0, 0};
+SVECTOR g_MagicPulseRotation = {-0x400, 0, 0};
 s16 g_MagicBeamLevel = 0;
 ModelRenderDesc g_MagicBeam = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

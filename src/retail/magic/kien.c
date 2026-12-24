@@ -14,8 +14,6 @@ extern ModelRenderDesc g_MagicBlade;
 void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 void MagicDrawSequence(void);
 
-extern u_long g_MagicTexture[];
-
 // Opens up on its way to the target, then fades. Declared to return a value, but never does;
 // as a void function it does not match.
 s32 MagicDrawBlade(void) {

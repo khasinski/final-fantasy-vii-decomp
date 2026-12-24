@@ -1,7 +1,7 @@
 #include "chocobo_retail.h"
 
-// No code of any release reads this word, so the type is a guess. It stands behind g_ChocoboPlayerColors and could be a
-// sixth colour of that table.
+// No code of any release reads this word, so the type is a guess. It stands behind g_ChocoboPlayerMarkerColors and
+// could be a sixth colour of that table.
 s32 g_ChocoboUnusedWord = 0;
 
 // Texture columns of 32 pixels for g_ChocoboPlaceSprites: by the animation of a running racer...
@@ -19,13 +19,13 @@ SPRT g_ChocoboSkipSprites[2] = {
     CHOCOBO_SPRITE(PRIM_SPRT, 53, 34, 24, 199, getClut(624, 244), 24, 24),
 };
 
-// The two signs stand below each other in the texture.
+// The two signs of the control mode, see ChocoboDrawHud. They stand below each other in the texture.
 #define CONTROL_SIGN(top, clut)                                                                                        \
     {9 << 24, 0x80, 0x80, 0x80, PRIM_FT4, 248, 170, 0, top, clut, 312, 170, 64, top, 8,                                \
      248, 226, 0, (top) + 56, 0, 312, 226, 64, (top) + 56, 0}
 
-POLY_FT4 g_ChocoboManualSign = CONTROL_SIGN(0, getClut(512, 128));
-POLY_FT4 g_ChocoboAutoSign = CONTROL_SIGN(64, getClut(512, 129));
+POLY_FT4 g_ChocoboAutoModeSign = CONTROL_SIGN(0, getClut(512, 128));
+POLY_FT4 g_ChocoboManualModeSign = CONTROL_SIGN(64, getClut(512, 129));
 
 // The screen lines of the first to the last racer in the running order.
 s32 g_ChocoboPlaceY[NUM_CHOCOBO] = {18, 26, 34, 34, 34, 34};

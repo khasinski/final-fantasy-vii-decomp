@@ -2,7 +2,7 @@
 #include "death.h"
 
 // The reaper: skulls gather in front of the target, the scythe comes down on it or sweeps over a group (the trail of
-// the blade is in death_trail.c), and the skulls fly apart.
+// the blade is in death_swing.c and death_trail.c), and the skulls fly apart.
 #define REAPER_FRAME 30
 #define SKULLS_END 96
 #define DEATH_FRAMES 103
@@ -52,9 +52,6 @@ extern SpriteRenderDesc g_MagicSkullOut;
 extern SpriteRenderDesc g_MagicSkullRing;
 extern SpriteRenderDesc g_MagicSkullIn;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The reaper stands before a single target.
 void MagicUpdateDeathOne(void) {

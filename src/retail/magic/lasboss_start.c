@@ -28,11 +28,9 @@ extern ModelRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicTunnelRotation;
 extern ModelRenderDesc g_MagicTunnel;
 extern u16 g_MagicShake;
-extern SVECTOR g_BattleCameraPos;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicCameraRotation;
 extern MATRIX g_MagicCameraMatrix;
-extern u_long g_MagicTexture[];
 extern u_long g_MagicCameraScript[];
 
 void MagicSpawnCamera(void* script, MATRIX* matrix, s32 caster);

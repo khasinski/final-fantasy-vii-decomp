@@ -8,7 +8,7 @@ extern ModelRenderDesc g_MagicBlast;
 
 // A dome that grows and fades to black in fifteen frames.
 void MagicDrawBlast(void) {
-    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
     MATRIX world;
     MATRIX view;
     VECTOR scale;
@@ -22,7 +22,9 @@ void MagicDrawBlast(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
+#ifndef BLAST_KEEP_FAR_COLOR
     SetFarColor(0, 0, 0);
+#endif
     g_MagicBlast.color = effect->frame * 256;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

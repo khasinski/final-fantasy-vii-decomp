@@ -18,7 +18,6 @@ typedef struct {
 } SatanView;
 
 extern SatanView g_MagicView;
-extern SVECTOR g_BattleCameraPos;
 
 void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
 

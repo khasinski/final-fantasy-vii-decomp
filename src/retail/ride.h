@@ -8,8 +8,10 @@
 //   ride_nodes.inc    jet_node.c     highway_node.c      the models in the scene
 //   ride_models.inc   jet_model.c    highway_model.c     pools of models and triangles
 //   ride_frustum.inc  jet_collide.c  highway_collide.c   what is inside the picture
-//   ride_prims.inc    jet_buffer.c   highway.c           the primitives of a frame
+//   ride_prims.inc    jet_buffer.c   highway_buffer.c    the primitives of a frame
 //   ride_path.inc     jet_object.c   highway_camera.c    places on a path
+//   ride_tim.inc      jet.c          highway_track.c     loading of pictures
+//   ride_audio.inc    jet.c          highway_race.c      the end of the music
 // project.inc is the same for their assembly.
 //
 // jet_private.h and highway_private.h set these parameters before they include this header:
@@ -35,6 +37,42 @@
     (to)->t[0] = (from)->t[0];                                                                                         \
     (to)->t[1] = (from)->t[1];                                                                                         \
     (to)->t[2] = (from)->t[2]
+
+// Positions on a path are 16.16 numbers of points.
+#define RIDE_PATH_POINT 0x10000
+
+// Both games pass the number of a pad, but InputReadPadsRaw takes no parameter and returns the keys of both. Its
+// prototype allows that only through a cast.
+#define RIDE_READ_PADS() (((u32 (*)(s32))InputReadPadsRaw)(1))
+
+// Set dir to the direction of the pad as on a numeric keypad: 8 is up, 9 up and right. Without a key it stays.
+#define RIDE_SET_PAD_DIR(dir, keys)                                                                                    \
+    {                                                                                                                  \
+        if ((keys) & PAD_LEFT) {                                                                                       \
+            dir = 4;                                                                                                   \
+        }                                                                                                              \
+        if ((keys) & PAD_RIGHT) {                                                                                      \
+            dir = 6;                                                                                                   \
+        }                                                                                                              \
+        if ((keys) & PAD_UP) {                                                                                         \
+            dir = 8;                                                                                                   \
+            if ((keys) & PAD_LEFT) {                                                                                   \
+                dir = 7;                                                                                               \
+            }                                                                                                          \
+            if ((keys) & PAD_RIGHT) {                                                                                  \
+                dir = 9;                                                                                               \
+            }                                                                                                          \
+        }                                                                                                              \
+        if ((keys) & PAD_DOWN) {                                                                                       \
+            dir = 2;                                                                                                   \
+            if ((keys) & PAD_LEFT) {                                                                                   \
+                dir = 1;                                                                                               \
+            }                                                                                                          \
+            if ((keys) & PAD_RIGHT) {                                                                                  \
+                dir = 3;                                                                                               \
+            }                                                                                                          \
+        }                                                                                                              \
+    }
 
 typedef struct {
     /* 0x00 */ SVECTOR v0;
@@ -174,5 +212,11 @@ void RidePrimCursorsReset(RidePrimBuffer* prims);
 
 // ride_path.inc
 void RidePathSample(u32 pathPosition, SVECTOR* path, VECTOR* position, u8 keepYZ);
+
+// ride_tim.inc
+void RideLoadTim(u_long* tim);
+
+// ride_audio.inc
+void RideAudioFadeOut(void);
 
 #endif

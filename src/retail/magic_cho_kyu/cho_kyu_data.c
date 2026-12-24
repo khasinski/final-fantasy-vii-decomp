@@ -60,10 +60,10 @@ static SPRITE_ANIM(2) s_SparkAnim = {
 
 s16 g_MagicFlareLevel = 0;
 SpriteRenderDesc g_MagicBattleImpact = {(SpriteAnim*)&s_BattleImpactAnim, {64, 64, 64, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicRing = {
+ModelRenderDesc g_MagicPulseModel = {
     g_ChoKyuRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
+SVECTOR g_MagicPulseRotation = {-0x400, 0, 0};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicShardScale = {0x800, 0x800, 0x800};
 ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};

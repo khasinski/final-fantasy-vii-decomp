@@ -3,7 +3,6 @@
 // One thunderbolt on every target.
 #include "bolt.h"
 
-extern u_long g_MagicTexture[]; // the sprites follow the picture
 extern u8 g_MagicPages[2][0xE000];
 extern MATRIX g_MagicBoltMatrix;
 

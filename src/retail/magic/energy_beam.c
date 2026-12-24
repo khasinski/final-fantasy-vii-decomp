@@ -10,7 +10,7 @@ extern SVECTOR g_MagicBeamRotation;
 
 // The beam gets thinner while it stretches towards the target.
 void MagicDrawBeam(void) {
-    MagicEnergyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
     MATRIX world;
     MATRIX view;
     VECTOR scale;

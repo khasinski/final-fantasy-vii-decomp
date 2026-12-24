@@ -5,6 +5,4 @@
 
 extern MATRIX g_MagicBurstBasis;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 #endif

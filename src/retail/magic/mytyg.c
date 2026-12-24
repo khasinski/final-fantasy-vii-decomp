@@ -28,9 +28,6 @@ extern s32 g_MagicDisc[];
 extern s32 g_MagicSphere[];
 extern BattleSpriteDesc g_MagicSpark;
 extern MagicShellEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The disc opens in front of the target.
 void MagicDrawDisc(void) {

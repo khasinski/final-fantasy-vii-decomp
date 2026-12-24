@@ -70,11 +70,11 @@ void MagicDrawStream(s16 width, s16 phase, s16 step, s16 level) {
 
 // The water at the target: fades in, then shrinks away.
 void MagicUpdateStream(void) {
-    MagicBubbleEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, g_MagicStreamScale, -1000);
-    MagicDrawStream(8, effect->phase, 0x100, g_MagicStreamLevel);
-    effect->phase += 0x100;
+    MagicDrawStream(8, effect->look, 0x100, g_MagicStreamLevel);
+    effect->look += 0x100;
     if (!g_BattlePaused) {
         if (effect->frame < STREAM_FADE_IN) {
             g_MagicStreamLevel += 16;

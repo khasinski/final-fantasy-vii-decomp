@@ -43,7 +43,7 @@ s16 MagicWaveHeight(s16 phase, s16 column) {
 void MagicDrawWave(void) {
     SVECTOR v[4];
     s32 otz;
-    EffectSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectSlot* effect = CURRENT_EFFECT;
     POLY_FT4* poly;
     u16 clut;
     u16 tpage;

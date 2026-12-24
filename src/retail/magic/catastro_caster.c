@@ -2,7 +2,6 @@
 #include "catastro.h"
 
 #define JUMP_HEIGHT 10000
-#define ACTOR_ANIM_STOPPED 2 // the animation of the actor stands still
 
 typedef struct {
     u8 pad0[0xC];
@@ -30,9 +29,9 @@ void MagicMoveCaster(void) {
         } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
         } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
             if (frame == 49) {
-                g_BattleActorStates[g_MagicCaster].flags |= ACTOR_ANIM_STOPPED;
+                g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
             } else if (frame == PHASE_BEAM - 1) {
-                g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_ANIM_STOPPED;
+                g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_FROZEN;
             }
         } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
             g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - JUMP_HEIGHT;

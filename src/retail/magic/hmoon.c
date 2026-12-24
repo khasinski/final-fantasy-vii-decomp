@@ -13,18 +13,12 @@
 #define MAX_CASTER_RADIUS 1900
 
 extern SpriteRenderDesc g_MagicDust;
-extern SVECTOR g_BattleCameraPos;
 extern VECTOR g_MagicForward;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern VECTOR g_MagicToCamera;
 extern MATRIX g_MagicFacing;
 extern MagicMoonEffect* g_MagicPageTask;
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 
 void MagicDrawDust(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;

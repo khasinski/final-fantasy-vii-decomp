@@ -12,7 +12,7 @@ extern MATRIX g_MagicShadowMatrix;
 
 // A rock and its shadow. Every bounce takes away most of its speed; after the first it fades.
 void MagicDrawRock(void) {
-    MagicRockEffect* effect = (MagicRockEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicRockEffect* effect = (MagicRockEffect*)CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
     SVECTOR rotation;

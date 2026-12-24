@@ -14,9 +14,6 @@ extern s16 g_MagicRingFrames[8];
 extern s16 g_MagicRingAngles[8];
 extern s16 g_MagicRingSizes[8];
 extern MagicBreakEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // A flash on the ground.
 void MagicDrawFlash(void) {

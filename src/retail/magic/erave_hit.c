@@ -32,9 +32,6 @@ extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicSpraySprite;
 extern SpriteRenderDesc g_MagicRaySprite;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 void MagicDrawSpray(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
     MagicSpray* sprays = g_MagicSprays[effect->u.attack.target];

@@ -41,7 +41,7 @@ void MagicDrawShard(void);
 void MagicDrawBurst(void);
 void MagicDrawHalo(void);
 void MagicDrawBall(void);
-void MagicDrawRing(void);
+void MagicDrawPulse(void);
 void MagicDrawPlume(void);
 void MagicDrawFlare(void);
 void MagicDrawDrift(void);
@@ -171,7 +171,7 @@ void MagicUpdateHado(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;

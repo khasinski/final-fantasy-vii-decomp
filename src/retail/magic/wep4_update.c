@@ -5,7 +5,6 @@
 
 extern s32 g_MagicImpactTargets;
 extern MagicEruptionEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 void MagicUpdate(void) {
     MagicEruptionEffect* effect;

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
-
+// The display: the two frame buffers, the frame loop of the VSync interrupt and the pause.
 #include "battle/battle_private.h"
 
 u16 g_BattleMenuLimitReadyMask = 0;
@@ -7,9 +7,9 @@ s32 g_BattleMenuLastDbIndex = -1;
 s32 g_BattleMenuDbIndex = 0;
 volatile s32 g_BattleMenuFrameCount = 0;
 s32 g_BattleEventLogCount = 0;
-u8 g_BattleMenuFlags[4] = {0, 0, 0, 0};
+u8 g_BattleMenuFlags[4] = {0, 0, 0, 0}; // unused
 u8 g_BattleVsyncMode = 2;
-u8 g_BattleMenuColorR = 255;
+u8 g_BattleMenuColorR = 255; // these three are unused
 u8 g_BattleMenuColorG = 255;
 u8 g_BattleMenuColorB = 255;
 OT_TYPE g_BattleWidgetOt[2][64];
@@ -21,14 +21,17 @@ DB g_db[2];
 
 void BattleMenuNop(void) {}
 
+// unused
 static s32 BattleAbs32(s32 value) { return value < 0 ? -value : value; }
 
 #if defined(RETAIL) && !defined(RETAIL_JP_INT)
 void BattleEventLogUnused(void) {}
 #endif
 
+// unused, and so is the log
 static void BattleEventLogClear(void) { g_BattleEventLogCount = 0; }
 
+// unused
 static void BattleEventLogPush(s32 event) { g_BattleEventLog[g_BattleEventLogCount++] = event; }
 
 void BattleEventLogNoop(void) {}
@@ -52,7 +55,8 @@ static void BattleTriggerSoundCommand(u16 command) {
     AkaoExec();
 }
 
-void BattlePlaySavemapDoneSound(void) {
+// The battle goes on if the player has paused it: g_SavemapBusy is the pause flag of the battle.
+void BattleEndPause(void) {
     if (g_SavemapBusy) {
         BattleTriggerSoundCommand(AKAO_RESUME_ALL);
     }
@@ -129,7 +133,7 @@ s32 BattleMenuVsyncUpdate(void) {
         BattleMenuUpdate();
     }
     // Start pauses the fight, once it is running
-    if ((g_Pad0KeysPressed & PAD_START) && g_BattlePhase == 4) {
+    if ((g_Pad0KeysPressed & PAD_START) && g_BattlePhase == BATTLE_PHASE_RUNNING) {
         g_SavemapBusy ^= 1;
         BattleTriggerSoundCommand(g_SavemapBusy ? AKAO_PAUSE_ALL : AKAO_RESUME_ALL);
     }

@@ -4,7 +4,6 @@
 extern RECT g_MagicClutRect;
 extern u_long g_MagicClutData[];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 void MagicTifaFlipPage(void);
 void MagicUpdateBeatRush(void);
 void MagicUpdateSomersault(void);

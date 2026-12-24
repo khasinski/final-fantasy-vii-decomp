@@ -25,7 +25,6 @@ extern MagicSlashEffect g_BattleEffectSlots[];
 extern MagicHitWork* g_MagicHitWork;
 extern s32 g_MagicCaster;
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicDrawSpark(void);
 

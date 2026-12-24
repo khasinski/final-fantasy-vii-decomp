@@ -40,7 +40,6 @@ extern SVECTOR g_MagicMuzzleAngles;
 extern VECTOR g_MagicMuzzleScale;
 extern SpriteRenderDesc g_MagicWave;
 extern SVECTOR g_MagicWaveAngles;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern MATRIX g_MagicBeamMatrix;

@@ -33,13 +33,7 @@ extern SpriteRenderDesc g_MagicStab;
 extern s32 g_MagicTarget;
 extern MATRIX g_MagicFacing;
 extern s32 g_MagicFacingPending;
-extern SVECTOR g_BattleCameraPos;
 extern MagicStabEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 void MagicDrawSkull(void) {
     MagicStabEffect* effect = CURRENT_EFFECT;

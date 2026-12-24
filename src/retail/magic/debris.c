@@ -33,7 +33,6 @@ typedef struct {
 
 #ifdef DEBRIS_DETACHED
 extern MagicDebrisEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 #else
 extern MagicDebrisEffect g_BattleEffectSlots[];
 #endif
@@ -49,7 +48,7 @@ void MagicDrawDebris(void) {
 #ifdef DEBRIS_DETACHED
     MagicDebrisEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 #else
-    MagicDebrisEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDebrisEffect* effect = CURRENT_EFFECT;
 #endif
 
     for (i = 0; i < 3; i++) {

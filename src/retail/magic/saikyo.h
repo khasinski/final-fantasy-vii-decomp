@@ -20,7 +20,7 @@ extern MagicWaveEffect g_BattleEffectSlots[];
 extern MagicWaveEffect g_BattleDetachedSlots[];
 
 void MagicDrawChip(void);
-void MagicDrawFlash(void);
+void MagicDrawFlare(void);
 void MagicDrawBlast(void);
 void MagicDrawWave(void);
 

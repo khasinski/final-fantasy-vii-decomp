@@ -7,9 +7,7 @@ typedef struct {
 
 extern MagicPageTask g_BattleEffectSlots[];
 extern MagicPageTask* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
 void MagicSpawnRocks(s32 target, s32 caster);
 
 void MagicStart(s32 targets, s32 caster) {

@@ -41,7 +41,7 @@ static s32 BattleModelAnimReadBitStream(u8* data, s32* pos, s32 numBits) {
 
 // Reads one rotation delta: a flag bit (0 for no change), a 3-bit size, then a signed value of that
 // many bits. Size 0 stands for -1 and 7 for a full angle.
-s16 BattleModelAnimReadEncryptedRotBits(u8* data, s32* pos, s32 shift) {
+s16 BattleModelAnimReadPackedRotBits(u8* data, s32* pos, s32 shift) {
     s32 size;
     s32 value;
 
@@ -74,11 +74,11 @@ s16 BattleModelAnimReadEncryptedRotBits(u8* data, s32* pos, s32 shift) {
 // at 0 the first frame is read in full, the later ones hold changes. Returns the new offset, or 0
 // at the end of the stream.
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim) {
-    u16 size = ((u16*)anim)[1];
-    s32 shift = anim[4];
+    u16 size = ((BattleAnimStream*)anim)->size;
+    s32 shift = ((BattleAnimStream*)anim)->shift;
     s32 i;
 
-    anim += 5;
+    anim = ((BattleAnimStream*)anim)->data;
     if (pos == 0) {
         bones->trans.vx = BattleModelAnimReadBitStream(anim, &pos, 16);
         bones->trans.vy = BattleModelAnimReadBitStream(anim, &pos, 16);
@@ -93,9 +93,9 @@ s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* 
         bones->trans.vy += BattleModelAnimReadDynamicFrameOffsBits(anim, &pos);
         bones->trans.vz += BattleModelAnimReadDynamicFrameOffsBits(anim, &pos);
         for (i = 0; i < numBones; i++) {
-            bones[i].rot.vx += BattleModelAnimReadEncryptedRotBits(anim, &pos, shift);
-            bones[i].rot.vy += BattleModelAnimReadEncryptedRotBits(anim, &pos, shift);
-            bones[i].rot.vz += BattleModelAnimReadEncryptedRotBits(anim, &pos, shift);
+            bones[i].rot.vx += BattleModelAnimReadPackedRotBits(anim, &pos, shift);
+            bones[i].rot.vy += BattleModelAnimReadPackedRotBits(anim, &pos, shift);
+            bones[i].rot.vz += BattleModelAnimReadPackedRotBits(anim, &pos, shift);
         }
     }
     return -((u16)((pos + 7) / 8) < size) & pos;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-// The texture is the picture of the ground that MagicDrawGroundWave took.
+// The texture is the picture of the ground that MagicCopyGround took.
 void MagicInitWaveGrid(void) {
     s32 i;
     s32 j;
@@ -86,7 +86,7 @@ void MagicUpdateWave(void) {
 
     if (frame < WAVE_DELAY) {
         if (frame == 0) {
-            MagicDrawGroundWave();
+            MagicCopyGround();
             MagicInitWaveGrid();
         }
     } else {

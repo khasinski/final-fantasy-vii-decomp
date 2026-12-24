@@ -28,6 +28,7 @@ extern MagicJammerEffect g_BattleEffectSlots[];
 
 void MagicDrawPuff(void);
 void MagicDrawPulse(void);
+void MagicDrawScreenWave(void);
 void MagicDrawChip(void);
 void MagicUpdateAttack(void);
 

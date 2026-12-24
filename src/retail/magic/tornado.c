@@ -4,7 +4,6 @@
 
 // WHIRL is the same effect, but draws the sparks at any depth (TORNADO_NO_CLIP) and starts with the colour in
 // MagicDrawRibbon.
-extern u8 g_MagicPages[2][MAGIC_PAGE_SIZE];
 
 // Scratchpad work area
 #define TRAIL_POINT ((SVECTOR*)0x1F800000)
@@ -331,15 +330,4 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->target = target;
     effect->caster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCenter), 0x4E);
-}
-
-void MagicFlipPage(void) {
-    MagicTornadoEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 4);
-        effect->startFrame = EFFECT_DONE;
-    }
 }

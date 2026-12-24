@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "beam_spark.h"
+#include "spark_beam.h"
 
 // A free spark, or NULL when all are in use.
 MagicSpark* MagicNewSpark(void) {

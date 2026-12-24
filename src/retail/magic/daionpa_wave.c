@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "daionpa.h"
+#include "jammer.h"
 #include "screen_wave.h"
 
 extern s16 g_MagicWaveLevel;

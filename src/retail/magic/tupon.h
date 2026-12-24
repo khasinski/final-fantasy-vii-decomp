@@ -120,7 +120,7 @@ TuponParticle* MagicSubAlloc300(void (*fn)(void*));
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicResetSubFuncs300(void);
 void MagicUpdateParticles(void);
-void MagicDrawGroundWave(void);
+void MagicCopyGround(void);
 void MagicStartWhiteFade(s32 frames);
 void MagicFadeOutWhite(s32 frames);
 void MagicCycleFarColor(void);

@@ -33,9 +33,6 @@ extern SVECTOR g_MagicCasterPos; // pad: the caster's yaw
 extern VECTOR g_MagicCasterFront;
 extern VECTOR g_MagicThrowDirection;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 // Puts the weapon at its place in the world and turns it towards its flight. "matrix" already has its own rotation.
 #define PLACE_THROW(matrix, effect, facing, axis)                                                                      \
     matrix.t[0] = effect->pos.vx;                                                                                      \

@@ -19,8 +19,7 @@
 #define BURST_FADE_FRAME 32
 #define FLASH_FRAMES 20
 
-#define ACTOR_ANIM_STOPPED 2 // the animation of the actor stands still
-#define ACTOR_RESUME_MASK 0xFFFC // for the flags: clears ACTOR_ANIM_STOPPED and the bit below it
+#define ACTOR_RESUME_MASK 0xFFFC // for the flags: clears ACTOR_FROZEN and ACTOR_DRAW_LAST
 #define ROLL_UPRIGHT (-1) // the ring stands instead of being turned
 
 typedef struct {
@@ -139,7 +138,7 @@ void MagicUpdateBushin(void) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, 0x1A);
     }
     if (effect->frame == 18 || effect->frame == 185 || effect->frame == 245) {
-        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_ANIM_STOPPED;
+        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
     }
     if (effect->frame == 60 || effect->frame == 235 || effect->frame == 270) {
         g_BattleActorStates[g_MagicCaster].flags &= ACTOR_RESUME_MASK;

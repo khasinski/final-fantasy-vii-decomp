@@ -24,9 +24,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
 extern MagicBlastEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Draws the puffs of one blast. "last" is the last picture of the animation.
 #define DRAW_PUFFS(name, desc, last)                                                                                   \

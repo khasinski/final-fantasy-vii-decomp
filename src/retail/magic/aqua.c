@@ -44,9 +44,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
 extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern MagicRainEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The drops of one frame. Each grows to its size and shrinks away.
 void MagicDrawDrops(void) {

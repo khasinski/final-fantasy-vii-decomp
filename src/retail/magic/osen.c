@@ -22,7 +22,6 @@ extern SpriteRenderDesc g_MagicShot;
 extern u16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
-extern u8 g_MagicTexture[];
 
 // A picture that turns in front of the whole scene.
 void MagicDrawVeil(void) {

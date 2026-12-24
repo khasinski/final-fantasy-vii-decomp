@@ -29,7 +29,6 @@
 
 extern u16 g_BattleKilledTargetMask;
 extern s32 g_dbIndex;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
     MagicTornadoEffect* effect;

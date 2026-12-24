@@ -28,8 +28,6 @@ extern s32 g_MagicFlashModel[];
 extern s32 g_MagicBarrierCount;
 extern s32* g_MagicPageTask;
 
-void MagicSelectPage(void);
-
 void MagicDrawBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

@@ -6,8 +6,6 @@ extern VECTOR g_MagicJetScale;
 extern SVECTOR g_MagicJetRotation;
 extern s16 g_MagicJetFrame;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // The jet shoots out towards the target, then thins away.
 void MagicDrawJet(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;

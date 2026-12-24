@@ -24,45 +24,11 @@
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
 
-extern SpriteRenderDesc g_MagicFlare;
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicHalo;
 
-// Stays behind the shot for a moment.
-void MagicDrawFlare(void) {
-    MagicGravityEffect* effect = CURRENT_EFFECT;
-    s32 depth = BattleSetBillboardMatrix(&effect->pos, 0x1200, 0)->t[2];
-
-    if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicFlare.frameIndex = effect->frame;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
-    }
-    if (!g_BattlePaused) {
-        if (++effect->frame >= FLARE_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-// Flies to the target, leaving flares behind.
-void MagicUpdateShot(void) {
-    MagicGravityEffect* effect = CURRENT_EFFECT;
-    MagicGravityEffect* flare;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    effect->pos.vx += effect->velocity.vx;
-    effect->pos.vy += effect->velocity.vy;
-    effect->pos.vz += effect->velocity.vz;
-    flare = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
-    flare->pos = effect->pos;
-    if (++effect->frame >= SHOT_FRAMES) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
+void MagicUpdateBall(void);
 
 // The glow at the target: grows, stays, then grows on while it fades.
 void MagicDrawGlow(void) {
@@ -302,7 +268,7 @@ void MagicUpdateAttack(void) {
     }
     frame -= STAGE_FADE_FRAMES;
     if (frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         center = effect->pos;
         child->velocity.vx = (center.vx - child->pos.vx) / SHOT_FRAMES;

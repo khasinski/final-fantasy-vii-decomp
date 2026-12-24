@@ -2,10 +2,8 @@
 #include "nanntoka.h"
 
 extern MagicSceneEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicActive;
 
-void MagicSelectPage(void);
 void MagicUpdateScene(void);
 
 void MagicBeginAnimation(void) {

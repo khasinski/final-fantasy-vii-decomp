@@ -4,8 +4,6 @@
 extern RECT g_MagicLoadRect;
 extern u_long g_MagicLoadData[];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
-
 // Keeps the battle waiting until the part of the scene with this flag is over.
 void MagicWaitScenePart(void) {
     SatanEffect* slot = CURRENT_EFFECT;

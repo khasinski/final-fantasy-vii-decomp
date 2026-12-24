@@ -38,9 +38,7 @@ extern s32 g_MagicTargetCount;
 extern s32* g_MagicRockModels[ROCK_KINDS];
 extern s32 g_MagicRockSizes[ROCK_KINDS];  // of the models
 extern s32 g_MagicRockScales[ROCK_KINDS]; // as they should look
-extern u8 g_BattleMenuLocked;
 
-void MagicSelectPage(void);
 void MagicThrowTarget(void);
 void MagicDrawRock(void);
 void MagicDrawGeyser(void);

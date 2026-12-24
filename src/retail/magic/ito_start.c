@@ -7,9 +7,8 @@
 #define HIT_FRAME 36
 #define ATTACK_FRAMES 50
 
-extern u8 g_BattleHitActor;
 extern s16 g_MagicTurn;
-extern u_long g_MagicTexture[];
+extern MagicThreadLine g_MagicLines[LINE_COUNT];
 extern u_long g_MagicTexture2[];
 
 void BattleSpawnFloatingIcon(s16 actor, s32 icon);

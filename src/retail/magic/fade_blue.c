@@ -12,7 +12,7 @@ extern s16 g_MagicFadeStep;
 
 // Runs from MagicFadeIn until MagicFadeOut has brought the level back to zero.
 void MagicDrawFade(void) {
-    EffectSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectSlot* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(FADE_COLOR);
     if (!g_BattlePaused) {

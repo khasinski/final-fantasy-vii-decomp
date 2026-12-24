@@ -15,7 +15,7 @@ void MagicDrawShockwave(void) {
     SVECTOR rotation;
     MATRIX view;
     MATRIX world;
-    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     rotation.vx = 0;
     rotation.vy = effect->frame << 6;

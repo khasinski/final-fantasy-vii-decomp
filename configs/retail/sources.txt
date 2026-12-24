@@ -78,7 +78,6 @@ src/PREVIEWS/overlays/shopmenu/shopmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
 src/retail/batini/batini.c
 src/retail/batres/batres.c
-src/retail/batres/batres_jp.c
 src/retail/battle/battle_anim.c
 src/retail/battle/battle_camera.c
 src/retail/battle/battle_menu.c
@@ -142,6 +141,7 @@ src/retail/chocobo/kawai_lighting.c
 src/retail/chocobo/kawai_packets.c
 src/retail/chocobo/load.c
 src/retail/highway/highway.c
+src/retail/highway/highway_buffer.c
 src/retail/highway/highway_camera.c
 src/retail/highway/highway_collide.c
 src/retail/highway/highway_draw.c

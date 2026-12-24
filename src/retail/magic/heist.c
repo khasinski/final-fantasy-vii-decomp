@@ -35,15 +35,10 @@ extern MagicHeistEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // of the thief
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicSelectPage(void);
-
-extern SVECTOR g_BattleCameraPos;
 extern s32 g_MagicThiefModel[];
 extern s32 g_MagicWingsModel[];
 extern SVECTOR g_MagicShapeChange[SHAPE_VERTICES];
 extern MagicHeistEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 // Circles the target, then flies past the camera.
 void MagicDrawThief(void) {

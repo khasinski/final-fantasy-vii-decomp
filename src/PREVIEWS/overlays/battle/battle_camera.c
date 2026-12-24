@@ -35,6 +35,9 @@ static s32 BattleEaseCosine(s32 from, s32 to, s32 duration, s32 elapsed);
 
 u8** g_BattleOpeningCameraTable = g_BattleOpeningCameraScripts;
 u8** g_BattleOpeningTargetTable = g_BattleOpeningTargetScripts;
+// Scripts of BattleCameraPosOp and BattleCameraTargetOp for the opening of a battle; operands of two bytes are little
+// endian. Most start at a point (249 or 250: SET x, y, z), move to the placement of the formation (226) and wait for as
+// many frames (245 SET_WAIT, 244 WAIT, 255 END); the zeros behind are padding.
 static u8 s_OpeningCamera0[] = {249, 232, 3, 0, 131, 232, 3, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningTarget0[] = {250, 24, 252, 24, 252, 24, 252, 226, 60, 245, 60, 244, 255, 0, 0, 0};
 static u8 s_OpeningCamera1[] = {249, 136, 19, 156, 255, 64, 31, 226, 60, 245, 60, 244, 255, 0, 0, 0};
@@ -349,7 +352,7 @@ BattleCameraFile g_BattleCameraFile;
 
 static void BattleUpdateReturnCamera(void) {
     BattleCameraReturnToDefault();
-    BattleApplyCameraVariant(3);
+    BattleApplyCameraVariant(CAMERA_VARIANT_RETURN);
 }
 
 static void CopyCameraStartEndFromBattleSetup(void) {
@@ -366,7 +369,7 @@ void BattleRunCameraScripts(s16 scriptId, s16 attackEffectId) {
     s32 i;
 
     if (g_BattleCameraHeld == 0) {
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < NUM_CAMERA_VARIANTS; i++) {
             BattleExecuteCameraTargetScript(i, attackEffectId, scriptId);
             BattleExecuteCameraPositionScript(i, attackEffectId, scriptId);
         }
@@ -398,6 +401,7 @@ void BattleSelectCamera(s16 scriptId) {
                 BattleUpdateReturnCamera();
             }
         } else if ((Savemap.config & CONFIG_CAMERA_MASK) == CONFIG_CAMERA_FIXED) {
+            // These scripts are shown with a fixed camera too.
 #ifdef RETAIL
             if (scriptId == 59 || scriptId == 60 || scriptId == 69 || scriptId == 89 || scriptId == 109 ||
                 scriptId == 119 || scriptId == 203) {
@@ -442,7 +446,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 script
     scratch = (BattleCameraInterpreterScratch*)getScratchAddr(8);
     sequences = g_BattleCameraFile.positionScripts;
     scratch->running = 1;
-    scratch->sequence = sequences[(scriptId * 3) + variant];
+    scratch->sequence = sequences[(scriptId * NUM_CAMERA_VARIANTS) + variant];
     if (scriptId == CAM_SCRIPT_VICTORY) {
         sequences = g_BattleCameraFile.victoryPositionScripts;
         scratch->sequence = sequences[variant];
@@ -796,7 +800,7 @@ static void BattleExecuteCameraTargetScript(u8 variant, s16 unused, s16 scriptId
     scratch = (BattleCameraInterpreterScratch*)getScratchAddr(8);
     sequences = g_BattleCameraFile.targetScripts;
     scratch->running = 1;
-    scratch->sequence = sequences[scriptId * 3 + variant];
+    scratch->sequence = sequences[scriptId * NUM_CAMERA_VARIANTS + variant];
     if (scriptId == CAM_SCRIPT_VICTORY) {
         sequences = g_BattleCameraFile.victoryTargetScripts;
         scratch->sequence = sequences[variant];
@@ -1300,6 +1304,7 @@ static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused) {
     }
 }
 
+// Goes half of the way that is left to the placement of the formation.
 static void BattleCameraReturnToDefault(void) {
     s32 dx;
     s32 dy;
@@ -1308,28 +1313,28 @@ static void BattleCameraReturnToDefault(void) {
     s32 targetDy;
     s32 targetDz;
 
-    g_BattleCameraPosStates[3].x = g_BattleCameraPos.vx;
-    g_BattleCameraPosStates[3].y = g_BattleCameraPos.vy;
-    g_BattleCameraPosStates[3].z = g_BattleCameraPos.vz;
-    g_BattleCameraTargetStates[3].x = g_BattleCameraTarget.vx;
-    g_BattleCameraTargetStates[3].y = g_BattleCameraTarget.vy;
-    g_BattleCameraTargetStates[3].z = g_BattleCameraTarget.vz;
+    g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].x = g_BattleCameraPos.vx;
+    g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraPos.vy;
+    g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraPos.vz;
+    g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].x = g_BattleCameraTarget.vx;
+    g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraTarget.vy;
+    g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraTarget.vz;
     if (g_BattleCameraReturning != 0) {
         dx = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.x - g_BattleCameraPos.vx) / 2;
-        g_BattleCameraPosStates[3].x = g_BattleCameraPos.vx + dx;
+        g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].x = g_BattleCameraPos.vx + dx;
         dy = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.y - g_BattleCameraPos.vy) / 2;
-        g_BattleCameraPosStates[3].y = g_BattleCameraPos.vy + dy;
+        g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraPos.vy + dy;
         dz = (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].start.z - g_BattleCameraPos.vz) / 2;
-        g_BattleCameraPosStates[3].z = g_BattleCameraPos.vz + dz;
+        g_BattleCameraPosStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraPos.vz + dz;
         targetDx =
             (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.x - g_BattleCameraTarget.vx) / 2;
-        g_BattleCameraTargetStates[3].x = g_BattleCameraTarget.vx + targetDx;
+        g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].x = g_BattleCameraTarget.vx + targetDx;
         targetDy =
             (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.y - g_BattleCameraTarget.vy) / 2;
-        g_BattleCameraTargetStates[3].y = g_BattleCameraTarget.vy + targetDy;
+        g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].y = g_BattleCameraTarget.vy + targetDy;
         targetDz =
             (g_BattleData.activeEncounter.camera[g_BattleCameraPlacement].direction.z - g_BattleCameraTarget.vz) / 2;
-        g_BattleCameraTargetStates[3].z = g_BattleCameraTarget.vz + targetDz;
+        g_BattleCameraTargetStates[CAMERA_VARIANT_RETURN].z = g_BattleCameraTarget.vz + targetDz;
         if (dx == 0 && dy == 0 && dz == 0 && targetDx == 0 && targetDy == 0 && targetDz == 0) {
             g_BattleCameraReturning = 0;
         }

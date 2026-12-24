@@ -8,8 +8,6 @@ extern SpriteRenderDesc g_MagicRightDust;
 extern SpriteRenderDesc g_MagicGroundDust;
 extern SpriteRenderDesc g_MagicSpark;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 offset, MATRIX* matrix);
-
 // Finds a free particle and starts it. Leaves the loop around it when there is none.
 #define TAKE_PARTICLE(particles, j)                                                                                    \
     for (j = 0; j < SPRAY_SIZE; j++) {                                                                                 \

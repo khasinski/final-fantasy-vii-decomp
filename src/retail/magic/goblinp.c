@@ -30,8 +30,6 @@ extern s32 g_MagicTarget;
 extern s32 g_MagicSparkCount; // the next free spark
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 
-void MagicSelectPage(void);
-
 // Frames of the attack
 #define STARS_START 1
 #define STARS_END 8
@@ -62,7 +60,6 @@ void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 
 extern SpriteRenderDesc g_MagicHit;
 
-extern u_long g_MagicTexture[];
 extern MagicPunchEffect* g_MagicPageTask;
 
 // Of a spark, blue, green and red

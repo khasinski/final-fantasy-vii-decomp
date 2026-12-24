@@ -38,12 +38,10 @@ extern VECTOR g_MagicPathStep;
 
 extern VECTOR g_MagicPathDirection;
 extern MagicWindEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicDustSprite;
 
 void MagicStart(s32 targets);
-void MagicSelectPage(void);
 
 void MagicStartWhirlwind(s32 targets) {
     g_MagicWandering = 0;

@@ -28,7 +28,6 @@
 #define FREEZE_LENGTH 35
 #define SHATTER_LENGTH 20
 
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicSceneRotation;
 extern MATRIX g_MagicScene; // where the scene plays: 5000 before the targets, on the side of the caster
 extern s16 g_MagicCameraScript1[];
