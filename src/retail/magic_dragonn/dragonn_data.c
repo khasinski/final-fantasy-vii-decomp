@@ -10,10 +10,10 @@ extern s32 g_DragonnClosingRingsModel3[];
 extern s32 g_DragonnClosingRingsModel4[];
 
 SpriteRenderDesc g_MagicCircle = {&g_DragonnCircleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-s32* g_MagicClosingRings[4] = {
+s32* g_MagicClosingRings[CLOSING_RINGS] = {
     g_DragonnClosingRingsModel1, g_DragonnClosingRingsModel2, g_DragonnClosingRingsModel3, g_DragonnClosingRingsModel4,
 };
-s32* g_MagicOpeningRings[4] = {
+s32* g_MagicOpeningRings[RING_COUNT - CLOSING_RINGS] = {
     g_DragonnClosingRingsModel1, g_DragonnClosingRingsModel2, g_DragonnClosingRingsModel3, g_DragonnClosingRingsModel4,
 };
 s16 g_MagicRingFrames[RING_COUNT] = {1, 5, 9, 13, 18, 22, 26, 30};
