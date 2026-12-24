@@ -231,7 +231,7 @@ void MINI_Chocobo(void) {
         g_ChocoboRacers[ids[k]].finishPlace = place++;
     }
     g_AkaoCmd.opcode = AKAO_SET_REVERB_MUL;
-    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+    g_AkaoCmd.params[0] = 64; // Half more reverb
     AkaoExec();
     if (!Savemap.memory_bank_3[CHOCOBO_VAR_NO_BETTING]) {
         ChocoboBetResult();

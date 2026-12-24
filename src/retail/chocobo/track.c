@@ -15,7 +15,7 @@ void ChocoboDrawBackdrop(void) {
     ChocoboBackdropTri* tri;
     POLY_G3* p;
     s32 flag;
-    s32 depth[3]; // Not used: the locals begin like those of ChocoboDrawCourseTri.
+    s32 depth[3]; // Not used, but the stack frame has room for it, as in ChocoboDrawCourseTri.
     s32 area;
     s32 i;
     s32 n;

@@ -107,7 +107,7 @@ typedef struct {
     /* 0x4A */ s16 smoothLane; // No code reads it.
     /* 0x4C */ s16 personality; // enum ChocoboPersonality
     /* 0x4E */ s16 targetSpeed; // paceSpeed follows it as fast as the acceleration allows.
-    /* 0x50 */ s16 laneBias; // Added to each change of the lane. No code sets it.
+    /* 0x50 */ s16 laneBias; // Added to a change of the lane that laneStep cuts. No code sets it.
     /* 0x52 */ s16 racingLine; // 0 is the line of the cleverest birds, 3 the worst one.
     /* 0x54 */ s16 paceSpeed; // Speed without the effects of the course.
     /* 0x56 */ s16 runSpeed;
@@ -136,7 +136,7 @@ typedef struct {
     /* 0x88 */ u8 name[8];
     /* 0x90 */ s16 riderModel;
     /* 0x92 */ s16 mountModel;
-    /* 0x94 */ s16 cryDelay; // Frames until the bird of the player can cry again when it is pushed.
+    /* 0x94 */ s16 cryDelay; // Frames until the first bird, that of a racing player, can cry again at a push.
     /* 0x96 */ s16 spurtLane; // The lane at the start, taken again in the final spurt.
     /* 0x98 */ s16 spurtSegment; // The final spurt starts here.
     /* 0x9A */ s16 canSpurt;
@@ -317,28 +317,25 @@ enum ChocoboPrizeId {
 typedef struct {
     /* 0x0 */ u8 id;        // enum ChocoboPrizeId
     /* 0x1 */ u8 bonusOnly; // Needs g_ChocoboBonusFlag.
-    /* 0x2 */ u8 value;     // No code reads it.
+    /* 0x2 */ u8 unused;    // 2 to 30. No code reads it.
     /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
 } ChocoboPrize;
 
-// Each class pool starts with a count. The class C pool changed in translation.
+// The pool of a class starts with the number of its prizes.
+typedef union {
+    ChocoboPrize prize;
+    s32 count;
+} ChocoboPoolEntry;
+
+// The class C pool changed in translation.
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 #define CHOCOBO_C_PRIZES 9
 #else
 #define CHOCOBO_C_PRIZES 10
 #endif
-
-#define CHOCOBO_POOL_TYPE(rank, n) \
-    typedef struct {               \
-        s32 count;                 \
-        ChocoboPrize prizes[n];    \
-    } ChocoboPrizePool##rank
-
-CHOCOBO_POOL_TYPE(S, 22);
-CHOCOBO_POOL_TYPE(A, 20);
-CHOCOBO_POOL_TYPE(B, 15);
-CHOCOBO_POOL_TYPE(C, CHOCOBO_C_PRIZES);
-#undef CHOCOBO_POOL_TYPE
+#define CHOCOBO_B_PRIZES 15
+#define CHOCOBO_A_PRIZES 20
+#define CHOCOBO_S_PRIZES 22
 
 #if defined(RETAIL_JP_INT) || defined(RETAIL_JP)
 #define CHOCOBO_PRIZE_STRIDE 16
@@ -533,7 +530,7 @@ extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
 // hud_tables.c
 extern s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS];
 extern s32 g_ChocoboFinishFrames[NUM_CHOCOBO];
-extern SPRT g_ChocoboSkipSprites[2];
+extern SPRT g_ChocoboTopTwoSprites[2];
 extern POLY_FT4 g_ChocoboAutoModeSign;
 extern POLY_FT4 g_ChocoboManualModeSign;
 extern s32 g_ChocoboPlaceY[NUM_CHOCOBO];
@@ -556,10 +553,10 @@ extern POLY_FT4 g_ChocoboResultPanels[NUM_CHOCOBO_CLASSES * CHOCOBO_RESULT_PANEL
 
 // prizes.c
 extern u8 g_ChocoboTeiohName[8];
-extern ChocoboPrizePoolS g_ChocoboPrizeTableS;
-extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
-extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
-extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
+extern ChocoboPoolEntry g_ChocoboPrizeTableS[1 + CHOCOBO_S_PRIZES];
+extern ChocoboPoolEntry g_ChocoboPrizeTableA[1 + CHOCOBO_A_PRIZES];
+extern ChocoboPoolEntry g_ChocoboPrizeTableB[1 + CHOCOBO_B_PRIZES];
+extern ChocoboPoolEntry g_ChocoboPrizeTableC[1 + CHOCOBO_C_PRIZES];
 
 // names.c
 extern u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE];
@@ -626,7 +623,7 @@ extern s32 g_ChocoboFirstVisibleSegment;
 extern s32 g_ChocoboLastVisibleSegment;
 extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
 extern s32 g_ChocoboSnapCamera;
-extern s32 g_ChocoboCameraGround; // Height of the course under the focus racer, smoothed.
+extern s32 g_ChocoboCameraGround; // Height of the course at the segment of the focus racer, smoothed.
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
 extern ChocoboTrackEvent g_ChocoboEvent;
@@ -638,7 +635,7 @@ extern s16 g_ChocoboQueuedRacer;
 
 // The bets
 extern s32 g_ChocoboBonusFlag;          // Opens the prizes with bonusOnly.
-extern ChocoboPrize* g_ChocoboPrizePtr; // The pool of the class
+extern ChocoboPoolEntry* g_ChocoboPrizePtr; // The first prize in the pool of the class
 extern s32 g_ChocoboPrizeIds[CHOCOBO_BET_PRIZES];
 extern ChocoboTicket g_ChocoboTickets[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
 extern s32 g_ChocoboBetBlink;
