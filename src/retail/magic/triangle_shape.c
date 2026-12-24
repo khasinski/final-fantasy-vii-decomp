@@ -12,7 +12,7 @@ void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     VECTOR scale;
     SVECTOR angles;
     SVECTOR cornerAngles;
