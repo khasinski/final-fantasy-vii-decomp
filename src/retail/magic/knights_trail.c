@@ -123,7 +123,8 @@ void MagicDrawSwordTrail(void) {
             if (!(g_MagicTrailWork->flag & GTE_CLIP_FLAGS)) {
                 poly->tag = PRIM_LENGTH(8);
                 DpqColor(&desc->color, 0x1000 - lastT, &g_MagicTrailWork->color);
-                *(u32*)&poly->r0 = *(u32*)&poly->r1 = (*(u32*)&g_MagicTrailWork->color & 0xFFFFFF) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+                *(u32*)&poly->r0 = *(u32*)&poly->r1 =
+                    (*(u32*)&g_MagicTrailWork->color & 0xFFFFFF) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
                 DpqColor(&desc->color, 0x1000 - t, &g_MagicTrailWork->color);
                 *(u32*)&poly->r2 = *(u32*)&poly->r3 = *(u32*)&g_MagicTrailWork->color;
                 AddPrim(&g_cDb->ot[g_MagicTrailWork->otz >> 2], poly);

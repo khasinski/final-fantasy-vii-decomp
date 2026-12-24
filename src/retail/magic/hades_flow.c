@@ -214,8 +214,8 @@ void MagicUpdateBlast(void) {
                 p->vx -= p->vx >> 6;
                 p->vz -= p->vz >> 6;
                 p->scale += p->growth;
-                p->vy += p->lift;
-                p->lift -= p->lift >> 4;
+                p->vy += p->gravity;
+                p->gravity -= p->gravity >> 4;
                 SWING_COLOR(*p);
                 if (p->frame >= BLAST_LIFETIME - 1) {
                     p->active = 0;
@@ -257,7 +257,7 @@ void MagicUpdateBlast(void) {
                 particles[j].vx = (rcos(angle) * speed) >> 12;
                 particles[j].vy = -(rand() % 150 + 400);
                 particles[j].vz = -((rsin(angle) * speed) >> 12);
-                particles[j].lift = rand() % 14 + 28;
+                particles[j].gravity = rand() % 14 + 28;
                 speed = rand() % 6 + 6;
                 particles[j].colorStep = 0x80 / speed;
                 particles[j].red = 0x80;

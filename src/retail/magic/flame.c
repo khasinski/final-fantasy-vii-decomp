@@ -53,11 +53,11 @@ void MagicStartMuzzlesRed(s32 targets, s32 caster) {
 }
 
 void MagicDrawFlame(MagicFlame* flame) {
-    s32 sway = rsin(flame->turn * flame->frame / 20);
+    s32 way = rsin(flame->turn * flame->frame / 20);
 
-    g_MagicFirePos->vx = flame->pos.vx + ((flame->reach.vx * sway) >> 12);
-    g_MagicFirePos->vy = flame->pos.vy + ((flame->reach.vy * sway) >> 12) + flame->height;
-    g_MagicFirePos->vz = flame->pos.vz + ((flame->reach.vz * sway) >> 12);
+    g_MagicFirePos->vx = flame->pos.vx + ((flame->reach.vx * way) >> 12);
+    g_MagicFirePos->vy = flame->pos.vy + ((flame->reach.vy * way) >> 12) + flame->height;
+    g_MagicFirePos->vz = flame->pos.vz + ((flame->reach.vz * way) >> 12);
     g_MagicFire.frameIndex = flame->frame * 10 / flame->lifetime | SPRITE_CLUT_BIAS;
     g_MagicFire.clutBias = flame->clut;
     BattleSetBillboardMatrix(g_MagicFirePos, 0x1800, -0x180);
@@ -67,7 +67,7 @@ void MagicDrawFlame(MagicFlame* flame) {
             flame->startFrame = EFFECT_DONE;
         } else {
             flame->height += flame->speed;
-            flame->speed += flame->gravity;
+            flame->speed += flame->lift;
         }
     }
 }
@@ -127,7 +127,7 @@ void MagicAddFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
         flame->reach.vz = (direction->vz * length) >> 12;
         flame->height = 0;
         flame->speed = 75;
-        flame->gravity = -(rand() % 15 + 5);
+        flame->lift = -(rand() % 15 + 5);
         flame->turn = rand() % 384 + 0x440;
         switch (g_MagicStyle) {
         case MAGIC_FLAME_RED:

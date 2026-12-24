@@ -15,8 +15,8 @@ typedef struct {
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
-    SVECTOR angles;
+    SVECTOR pos;    // of a chunk, vx: its distance from the middle, vz: how fast it falls
+    SVECTOR angles; // of a flare: how far it flies
     s16 size;
     s16 pad16;
     s16 spin;

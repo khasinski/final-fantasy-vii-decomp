@@ -20,7 +20,7 @@ extern ModelRenderDesc g_MagicShock;
 extern s16 g_MagicRingScales[8];
 extern s16 g_MagicRingHeights[8];
 
-// Stays on when the attack is over: it has a slot of the other list.
+// Flies up and fades. It has a slot of the other list.
 void MagicDrawStone(void) {
     MagicQuakeEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 

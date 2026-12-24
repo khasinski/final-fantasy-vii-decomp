@@ -108,7 +108,7 @@ typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
-    s16 lift;
+    s16 gravity;
     s16 red; // as in HadesFlowParticle
     s16 blue;
     s16 colorStep;

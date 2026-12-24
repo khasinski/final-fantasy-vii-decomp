@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "escape.h"
 
-// The party flees: the picture on the screen swells in rings, then breaks into tiles that tumble away and fall. The
-// tiles take their texture from a copy of the screen, made when the effect starts.
+// The party flees: the picture on the screen swells in rings, then breaks into tiles that tumble towards the camera,
+// apart and down. The tiles take their texture from a copy of the screen, made when the effect starts.
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 168
 #define FADE_HEIGHT 166
@@ -68,7 +68,8 @@ void MagicCopyScreen(void) {
     DrawSync(0);
 }
 
-// Measures the grid over the screen, gives each tile its picture and flight, and prepares the fade.
+// Measures the grid over the screen, gives each tile its picture and flight, and prepares a black cover that
+// nothing draws.
 void MagicInitEscape(void) {
     s32 y;
     s32 x;
@@ -77,7 +78,8 @@ void MagicInitEscape(void) {
     s32 vy;
 
     for (y = 0; y < NUM_BATTLE_ACTOR; y++) {
-        g_BattleModels[y].specialFlags = (g_BattleModels[y].specialFlags & 0x7F) | BATTLE_MODEL_INACTIVE;
+        g_BattleModels[y].specialFlags =
+            (g_BattleModels[y].specialFlags & ~BATTLE_MODEL_LOADED) | BATTLE_MODEL_INACTIVE;
     }
 
     for (y = 0; y < TILES_Y + 1; y++) {
@@ -240,7 +242,7 @@ void MagicUpdateEscape(void) {
         effect->frame++;
         return;
     }
-    AddPrims(&g_cDb->ot[4101], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
+    AddPrims(&g_cDb->otFront[1], &g_MagicEscapeTiles[0].poly[g_MagicEscapeBuffer],
              &g_MagicEscapeTiles[TILE_COUNT - 1].poly[g_MagicEscapeBuffer]);
     g_MagicEscapeBuffer ^= 1;
     effect->frame++;

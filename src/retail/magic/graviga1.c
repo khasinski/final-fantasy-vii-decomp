@@ -171,7 +171,6 @@ void MagicDrawHalo(void) {
     }
 }
 
-// A streak grows from its start in two frames, then its start catches up.
 void MagicDrawStreak(MagicStreak* streak) {
     SVECTOR* points = (SVECTOR*)0x1F800000;
     SVECTOR* end = points + 1;

@@ -10,8 +10,8 @@ typedef struct {
     SVECTOR pos;
     s16 frameIndex; // or the number of sparks sent out so far
     s16 angle;
-    s16 tilt;
-    s16 spin; // or the roll of the lens flare
+    s16 phase; // of the rays: added to the angle
+    s16 spin;  // or how far the lens flare is pulled towards the camera
     s16 size; // or the radius of the target
     s16 growth;
     s16 pad18[4];
@@ -22,7 +22,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    s16 roll;
+    s16 depthBias; // negative: towards the camera
     s16 size;
     s16 outward;
     s16 pad1A[3];

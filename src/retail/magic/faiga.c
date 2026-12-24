@@ -1,17 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// A ball of fire flickers over the targets while flames gather around it, then three rings of
-// fire spread out one inside the other.
+// A ball of fire flickers over the targets, then three rings of fire spread out one inside the other. Flames burn all
+// around meanwhile.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 angle;
     s16 phase;
-    s16 spin; // of a ring. Of the ball: how far it leans
+    s16 spin; // of a ring. Of the ball: how far it is pulled towards the camera
     s16 size;
-    s16 growth;
+    s16 growth; // of the ball: how fast it shrinks
     s16 step; // of the flames' growth. Of the ball: its full size
     s16 pad18[4];
 } MagicFireEffect;

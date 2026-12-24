@@ -11,7 +11,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 height; // of a beam: its length in the scale of the model
+    s16 height; // of a beam: its length in the scale of the model; of the path: how high the hits spread
     s16 pad16;
     s16 distance;
     s16 kind;

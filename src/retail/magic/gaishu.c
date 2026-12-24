@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Rays of light run in to the middle of the targets, fewer and fewer. Under them a ring opens and a dome of light swells
-// and rises away.
+// Rays of light run in to the middle of the targets, fewer and fewer. There a ring opens and a dome of light swells and
+// rises away.
 #define RAYS_START 20
 #define RAYS_END 80
 #define RAY_FRAMES 10

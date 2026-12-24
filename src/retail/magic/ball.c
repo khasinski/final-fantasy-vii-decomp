@@ -41,7 +41,7 @@ void MagicUpdateBall(void) {
     }
 }
 
-// The glow brightens for twenty frames while it shrinks, then keeps its brightness.
+// The glow shrinks to nothing in forty frames. It brightens in the first twenty, then keeps its brightness.
 void MagicDrawBallGlow(void) {
     MagicBallEffect* effect = CURRENT_EFFECT;
     s32 time = effect->frame;
