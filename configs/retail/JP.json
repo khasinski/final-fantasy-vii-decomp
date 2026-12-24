@@ -13130,6 +13130,28 @@
         "g_SubWindowX": "0x800acbbc",
         "g_SubWindowZ": "0x800acbc0"
       }
+    },
+    "src/retail/submar/mines_draw.c": {
+      "size": 1396,
+      "addresses": {
+        ".text": "0x800aad44",
+        "g_SubBuffer": "0x800acb0c",
+        "g_SubMapCells": "0x800b665c",
+        "g_SubMineColors": "0x800ae1ac",
+        "g_SubMineCorners": "0x800ae15c",
+        "g_SubMineCount": "0x800b1578",
+        "g_SubMineFaces": "0x800ae18c",
+        "g_SubMinePlaces": "0x801d8f88",
+        "g_SubMinePrims": "0x800f7f7c",
+        "g_SubOt": "0x801d331c",
+        "g_SubPlayer": "0x800ae014",
+        "g_SubSonarDist": "0x800ae158",
+        "g_SubSonarOn": "0x800ae148",
+        "g_SubSonarRange": "0x800ae14c",
+        "g_SubSonarSpeed": "0x800ae154",
+        "g_SubSonarWidth": "0x800ae150",
+        "g_SubSqrt": "0x800acbe0"
+      }
     }
   },
   "effects": {

@@ -7662,6 +7662,28 @@
         "g_SubWindowZ": "0x800ad480"
       }
     },
+    "src/retail/submar/mines_draw.c": {
+      "size": 1396,
+      "addresses": {
+        ".text": "0x800ab52c",
+        "g_SubBuffer": "0x800ad3cc",
+        "g_SubMapCells": "0x800b6000",
+        "g_SubMineColors": "0x800aeb24",
+        "g_SubMineCorners": "0x800aead4",
+        "g_SubMineCount": "0x800b1f1c",
+        "g_SubMineFaces": "0x800aeb04",
+        "g_SubMinePlaces": "0x801bd02c",
+        "g_SubMinePrims": "0x800f7920",
+        "g_SubOt": "0x801b73c0",
+        "g_SubPlayer": "0x800ae984",
+        "g_SubSonarDist": "0x800aead0",
+        "g_SubSonarOn": "0x800aeac0",
+        "g_SubSonarRange": "0x800aeac4",
+        "g_SubSonarSpeed": "0x800aeacc",
+        "g_SubSonarWidth": "0x800aeac8",
+        "g_SubSqrt": "0x800ad4a0"
+      }
+    },
     "src/retail/submar/torpedo_sound.c": {
       "size": 692,
       "addresses": {
