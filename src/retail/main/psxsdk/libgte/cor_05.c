@@ -2,16 +2,16 @@
 // Provenance: ridge-racer-type-4-decomp (src/main/PAL/psyq/libgte/gtecord.c), see docs/sdk-sources.md.
 
 int Lzc(int data);
-int csqrt_1(int arg0);
+int csqrt_1(int value);
 
-int csqrt_1(int arg0) {
+int csqrt_1(int value) {
     int x[8];
     int y[8];
     int i;
     int a;
 
-    x[1] = arg0 + 0x5D50AD;
-    y[1] = arg0 - 0x5D50AD;
+    x[1] = value + 0x5D50AD;
+    y[1] = value - 0x5D50AD;
     for (i = 1; i < 7; i++) {
         if (i != 4) {
             if (y[i] >= 0) {

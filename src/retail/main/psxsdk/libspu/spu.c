@@ -203,7 +203,7 @@ void _spu_r_(unsigned char* addr, u16 tsa, unsigned size) {
 }
 
 
-int _spu_t(int arg0, ...) {
+int _spu_t(int cmd, ...) {
     unsigned channelControl;
     unsigned i;
     unsigned addr;
@@ -212,8 +212,8 @@ int _spu_t(int arg0, ...) {
     u16 mode;
     u16 cnt;
 
-    va_start(args, arg0);
-    switch (arg0) {
+    va_start(args, cmd);
+    switch (cmd) {
     case 2:
         arg = va_arg(args, unsigned);
         _spu_tsa = arg >> _spu_mem_mode_plus;

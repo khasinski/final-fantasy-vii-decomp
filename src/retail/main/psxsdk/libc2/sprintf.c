@@ -1,7 +1,8 @@
 //! PSYQ=3.5
 #include "common.h"
 
-// libc2 sprintf.
+// libc2 sprintf. The gotos (literal/again/decimal/hex/done) share specifier tails
+// and length-modifier re-dispatch inside the single format switch to match the original jump table.
 
 typedef u8* va_list;
 #define va_start(ap, last) ((ap) = (u8*)&(last) + 4)

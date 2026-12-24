@@ -257,7 +257,7 @@ static u_long* MovieGetNextFrame(void) {
     if (g_Movie.width != g_MovieFrameHeader->width || g_Movie.height != g_MovieFrameHeader->height) {
         g_Movie.width = g_MovieFrameHeader->width;
         g_Movie.height = g_MovieFrameHeader->height;
-        do {
+        do { // prevents cc1 from hoisting rgb24 = &g_MovieRgb24 out of the if/else
             rgb24 = &g_MovieRgb24;
         } while (0);
     } else {
