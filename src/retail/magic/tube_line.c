@@ -8,8 +8,8 @@
 void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* line;
 
-    SetRotMatrix(&g_BattleWorldView);
-    SetTransMatrix(&g_BattleWorldView);
+    SetRotMatrix(&g_BattleWorldView.m);
+    SetTransMatrix(&g_BattleWorldView.m);
     line = g_MagicPrimBuffer;
     work->otz = RotTransPers(from, (long*)&line->x0, (long*)&work->p, (long*)&work->flag);
     RotTransPers(to, (long*)&line->x1, (long*)&work->p, (long*)&work->flag);
