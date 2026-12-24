@@ -135,8 +135,8 @@ void MagicFlySummonPast(void) {
     }
 }
 
-// Fades the sky to white and then hides the background of the stage.
-void MagicWhitenSky(void) {
+// Fades the sky to black and then hides the background of the stage.
+void MagicBlackenSky(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 progress;
 

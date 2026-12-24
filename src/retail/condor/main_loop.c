@@ -2,7 +2,7 @@
 #include "music.h"
 #include <savevars.h>
 
-static inline void CondorPlayMusic(s32 index) {
+static inline void CondorSetMusicCmd(s32 index) {
     u32 offset;
 
     offset = CondorAlign(CONDOR_MUSIC_OFFSETS[index]);
@@ -10,8 +10,8 @@ static inline void CondorPlayMusic(s32 index) {
     g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
 }
 
-// The first piece. CondorPlayMusic gives other code for it.
-static inline void CondorPlayBattleMusic(u8* file) {
+// The first piece. CondorSetMusicCmd gives other code for it.
+static inline void CondorSetBattleMusicCmd(u8* file) {
     u32 offset;
 
     offset = CondorAlign(*(u32*)file);
@@ -44,7 +44,7 @@ void CondorMainLoop(void) {
     CondorLoadStageAssets(CONDOR_GEOM_X, CONDOR_GEOM_Y, 1);
     CondorInitStageUnits();
     CondorInitBattle();
-    CondorPlayMusic(CONDOR_MUSIC_PLACING);
+    CondorSetMusicCmd(CONDOR_MUSIC_PLACING);
     AkaoExec();
 
     running = 1;
@@ -103,9 +103,9 @@ void CondorRunFrame(s16 input) {
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             u8* sounds = (u8*)CONDOR_SOUNDS;
 
-            CondorPlayBattleMusic(sounds);
+            CondorSetBattleMusicCmd(sounds);
         } else {
-            CondorPlayMusic(CONDOR_MUSIC_PLACING);
+            CondorSetMusicCmd(CONDOR_MUSIC_PLACING);
         }
         AkaoExec();
         break;
@@ -118,11 +118,11 @@ void CondorRunFrame(s16 input) {
         }
         CondorInitBattle();
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
-            CondorPlayMusic(CONDOR_MUSIC_PLACING);
+            CondorSetMusicCmd(CONDOR_MUSIC_PLACING);
         } else {
             u8* sounds = (u8*)CONDOR_SOUNDS;
 
-            CondorPlayBattleMusic(sounds);
+            CondorSetBattleMusicCmd(sounds);
         }
         AkaoExec();
         g_CondorUploadTextId = CONDOR_TEXT_PLACING;
@@ -131,10 +131,10 @@ void CondorRunFrame(s16 input) {
         CondorStopScreen();
         CondorSavePlaced();
         file = (u8*)CONDOR_SOUNDS;
-        CondorPlayBattleMusic(file);
+        CondorSetBattleMusicCmd(file);
         AkaoExec();
         CondorInitBattle();
-        CondorPlayBattleMusic(file);
+        CondorSetBattleMusicCmd(file);
         AkaoExec();
         break;
     default:
