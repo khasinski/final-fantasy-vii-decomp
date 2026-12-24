@@ -137,7 +137,7 @@ void BattleTriggerReflectFlash(s32 actor) {
     BattleSpawnActorFlash(actor, 2);
 }
 
-void BattleDrawHitFlashModel(MATRIX* m) {
+void BattleDrawPillar(MATRIX* m) {
     SetFarColor(0, 0, 0);
     SetRotMatrix(m);
     SetTransMatrix(m);
@@ -156,10 +156,10 @@ void BattleDrawHitFlashModel(MATRIX* m) {
     g_BattlePillarDesc.clut = 0;
 }
 
-void BattleHitFlashGrowTick(void) {
-    BattleHitFlashSlot* slot;
+void BattlePillarGrowTick(void) {
+    BattlePillarSlot* slot;
 
-    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitFlash;
+    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
     g_BattlePillarGrowMatrix.m[1][1] = rsin(slot->frame << 7) + 0x1000;
     g_BattlePillarGrowMatrix.m[0][0] = g_BattlePillarGrowMatrix.m[2][2] = slot->frame * 1024;
     if (slot->frame < 8) {
@@ -172,7 +172,7 @@ void BattleHitFlashGrowTick(void) {
     g_BattlePillarGrowMatrix.t[2] = slot->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &g_BattlePillarGrowMatrix, g_BattlePillarGrowViewMatrix);
     g_BattlePillarDesc.model = g_BattlePillarModel;
-    BattleDrawHitFlashModel(g_BattlePillarGrowViewMatrix);
+    BattleDrawPillar(g_BattlePillarGrowViewMatrix);
     if (g_BattlePaused == 0) {
         if (++slot->frame == 16) {
             slot->id = -1;
@@ -180,8 +180,8 @@ void BattleHitFlashGrowTick(void) {
     }
 }
 
-void BattleHitFlashBurstTick(void) {
-    BattleHitFlashSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitFlash;
+void BattlePillarBurstTick(void) {
+    BattlePillarSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
 
     g_BattleBurstMatrix.m[0][0] = g_BattleBurstMatrix.m[2][2] = (slot->frame * 3) << 9;
     if (slot->frame < 8) {
@@ -196,7 +196,7 @@ void BattleHitFlashBurstTick(void) {
     g_BattleBurstMatrix.t[2] = slot->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &g_BattleBurstMatrix, g_BattleBurstViewMatrix);
     g_BattlePillarDesc.model = g_BattleBurstModel;
-    BattleDrawHitFlashModel(g_BattleBurstViewMatrix);
+    BattleDrawPillar(g_BattleBurstViewMatrix);
     if (g_BattlePaused == 0) {
         if (++slot->frame == 16) {
             slot->id = -1;
@@ -204,10 +204,10 @@ void BattleHitFlashBurstTick(void) {
     }
 }
 
-void BattleHitFlashShrinkTick(void) {
-    BattleHitFlashSlot* slot;
+void BattlePillarShrinkTick(void) {
+    BattlePillarSlot* slot;
 
-    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitFlash;
+    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
     g_BattlePillarShrinkMatrix.m[1][1] = rsin((14 - slot->frame) << 7) + 0x1000;
     g_BattlePillarShrinkMatrix.m[0][0] = g_BattlePillarShrinkMatrix.m[2][2] = (14 - slot->frame) * 1024;
     if (slot->frame < 8) {
@@ -222,7 +222,7 @@ void BattleHitFlashShrinkTick(void) {
     g_BattlePillarDesc.model = g_BattlePillarModel;
     g_BattlePillarDesc.uvOffset = 0x80;
     g_BattlePillarDesc.clut = 0x80;
-    BattleDrawHitFlashModel(g_BattlePillarShrinkViewMatrix);
+    BattleDrawPillar(g_BattlePillarShrinkViewMatrix);
     if (g_BattlePaused == 0) {
         if (++slot->frame == 16) {
             slot->id = -1;
@@ -259,15 +259,16 @@ void BattleSparkTick(void) {
 }
 
 void BattleSparkShowerTick(void) {
-    u8 unused[0x50];
-    BattleHitFlashSlot* slot;
+    u8 unused[0x50]; // the original reserves this much stack and never touches it
+    BattlePillarSlot* slot;
     BattleSparkSlot* spark;
     s32 palette;
     s32 angle;
 
-    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitFlash;
+    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
     if (g_BattlePaused == 0) {
         spark = &g_BattleDetachedSlots[BattleDetachedRegister(BattleSparkTick)].spark;
+        // BUG: `palette` is never set, so the sum can be negative and BattleSparkTick reads in front of its table.
         spark->palette = (slot->frame + palette) % 5;
         spark->pos = slot->pos;
         angle = rand() & 0xFFF;
@@ -281,13 +282,14 @@ void BattleSparkShowerTick(void) {
     }
 }
 
-void BattleSpawnTrailEffect(void) {
-    BattleHitFlashSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitFlash;
-    BattleHitFlashSlot* flash;
+// Starts a pillar every four frames.
+void BattlePillarRepeatTick(void) {
+    BattlePillarSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
+    BattlePillarSlot* flash;
 
     if (g_BattlePaused == 0) {
         if (!(slot->frame & 3)) {
-            flash = &g_BattleDetachedSlots[BattleDetachedRegister(slot->spawnCallback)].hitFlash;
+            flash = &g_BattleDetachedSlots[BattleDetachedRegister(slot->spawnCallback)].pillar;
             flash->pos = slot->pos;
         }
         if (++slot->frame == 13) {
@@ -296,24 +298,24 @@ void BattleSpawnTrailEffect(void) {
     }
 }
 
-void BattleSpawnPartEffect(s32 actor, s32 hitFlashType) {
-    BattleHitFlashSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleSpawnTrailEffect)].hitFlash;
-    BattleHitFlashSlot* sparks;
+void BattleSpawnPillar(s32 actor, s32 pillarType) {
+    BattlePillarSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattlePillarRepeatTick)].pillar;
+    BattlePillarSlot* sparks;
 
     BattleGetPartPosition(actor, g_BattleModels[actor].boneIndices[0], &slot->pos);
-    switch (hitFlashType) {
-    case 0:
-        slot->spawnCallback = BattleHitFlashGrowTick;
+    switch (pillarType) {
+    case PILLAR_GROW:
+        slot->spawnCallback = BattlePillarGrowTick;
         return;
-    case 1:
-        slot->spawnCallback = BattleHitFlashBurstTick;
+    case PILLAR_BURST:
+        slot->spawnCallback = BattlePillarBurstTick;
         return;
-    case 2:
-        slot->spawnCallback = BattleHitFlashShrinkTick;
+    case PILLAR_SHRINK:
+        slot->spawnCallback = BattlePillarShrinkTick;
         return;
-    case 3:
-        slot->spawnCallback = BattleHitFlashGrowTick;
-        sparks = &g_BattleDetachedSlots[BattleDetachedRegister(BattleSparkShowerTick)].hitFlash;
+    case PILLAR_SPARKS:
+        slot->spawnCallback = BattlePillarGrowTick;
+        sparks = &g_BattleDetachedSlots[BattleDetachedRegister(BattleSparkShowerTick)].pillar;
         sparks->pos = slot->pos;
         return;
     }
@@ -334,4 +336,5 @@ static void BattleFixedPointRampEffectTick(void) {
     }
 }
 
+// unused
 static void BattleSpawnFixedPointRampEffect(void) { BattleEffectRegister(BattleFixedPointRampEffectTick); }

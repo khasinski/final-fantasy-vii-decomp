@@ -201,13 +201,14 @@ typedef struct {
     char pad1[0x10]; // untouched by this pair
 } MagicAnimationData;
 
+// Shows the name of the running action
 typedef struct {
     s16 id;
     s16 state;
-    s16 repeatsLeft;
+    s16 framesLeft;
     s16 delayLeft;
     u8 pad[0x18];
-} BattleRampRepeatSlot;
+} BattleActionNameSlot;
 
 typedef struct {
     s16 id;
@@ -264,13 +265,21 @@ typedef union {
     BattlePopupActorParts unk;
 } BattlePopupActor;
 
+// The pillars of light around a unit that casts
+typedef enum {
+    PILLAR_GROW,
+    PILLAR_BURST,
+    PILLAR_SHRINK,
+    PILLAR_SPARKS, // PILLAR_GROW and a shower of sparks
+} BattlePillarType;
+
 typedef struct {
     s16 id;
     s16 frame;
     SVECTOR pos;
     u8 pad[0x10];
-    void (*spawnCallback)(void);
-} BattleHitFlashSlot;
+    void (*spawnCallback)(void); // BattlePillarRepeatTick: the pillar to start again and again
+} BattlePillarSlot;
 
 typedef struct {
     s16 palette; // -1 frees the slot
@@ -320,6 +329,7 @@ typedef struct {
     u8 pad[0xC];
 } BattleSparkleSlot;
 
+// Light on the ground under a shot or a hit
 typedef struct {
     s16 dark; // -1 frees the slot
     s16 state;
@@ -327,7 +337,7 @@ typedef struct {
     s16 pad1;
     SVECTOR pos;
     u8 pad2[0x10];
-} BattleStreakSlot;
+} BattleGroundGlowSlot;
 
 typedef struct {
     s16 bounces;
@@ -385,10 +395,10 @@ typedef struct {
 
 typedef struct {
     s16 id;
-    s16 hitFlashType;
+    s16 pillarType; // BattlePillarType
     s16 soundId;
     u8 pad[0x1A];
-} BattlePartEffectSlot;
+} BattlePillarStartSlot;
 
 typedef struct {
     s16 id;
@@ -409,7 +419,7 @@ typedef struct {
     s32 pad1;
     u8 scriptPos;
     u8 pad2[7];
-} BattleEffectScriptSlot;
+} BattleTextureScriptSlot;
 
 typedef struct {
     s16 id;
@@ -483,17 +493,19 @@ typedef struct {
     u8 pad[0x16];
 } BattleActorFlashSlot;
 
+#define GUN_FIRE_NO_CASINGS 0x80
+
 typedef struct {
     s16 id;
     s16 elapsed;
     s16 attacker;
     s16 actor;
     s16 delay;
-    s16 flags;
+    s16 flags; // number of frames, and GUN_FIRE_NO_CASINGS
     u8 pad[0xE];
     s16 depth;
     void* matrix;
-} BattleSpriteEffectSlot;
+} BattleGunFireSlot;
 
 typedef union {
     BattleDetachedHeader base;
@@ -503,22 +515,22 @@ typedef union {
     BattleBlinkSlot blink;
     BattleTrailSlot trail;
     BattleActorFlashSlot actorFlash;
-    BattleSpriteEffectSlot spriteEffect;
-    BattleHitFlashSlot hitFlash;
+    BattleGunFireSlot gunFire;
+    BattlePillarSlot pillar;
     BattleSparkSlot spark;
     BattleKeyframeEffectSlot keyframeEffect;
     BattleKeyframeParticleSlot keyframeParticle;
     BattleSparkleSlot sparkle;
-    BattleStreakSlot streak;
+    BattleGroundGlowSlot groundGlow;
     BattleBounceParticle bounceParticle;
     BattleDelaySlot delay;
     BattleFadeSlot fade;
     BattleBandsSlot bands;
     BattleModelScaleSlot modelScale;
     BattleScreenFadeSlot screenFade;
-    BattlePartEffectSlot partEffect;
+    BattlePillarStartSlot pillarStart;
     BattleFacingFlipSlot facingFlip;
-    BattleEffectScriptSlot effectScript;
+    BattleTextureScriptSlot textureScript;
 } BattleDetachedSlot;
 
 typedef union {
@@ -534,7 +546,7 @@ typedef union {
 typedef union {
     BattleDetachedHeader base;
     MagicAnimationData magicAnimation;
-    BattleRampRepeatSlot rampRepeat;
+    BattleActionNameSlot actionName;
     BattleImpactSlot impact;
     BattleTargetEventSlot targetEvent;
     BattleScreenRampSlot screenRamp;
@@ -886,7 +898,7 @@ typedef enum {
 } BattleActionAnim;
 
 // BattleActor.deathType: how a killed unit leaves the screen. The model file of an enemy has it in the bits
-// DEATH_TYPE_MASK; BattleSpawnEffectByType picks the tick function.
+// DEATH_TYPE_MASK; BattleStartDeath picks the tick function.
 typedef enum {
     DEATH_FADE = 0,
     DEATH_BREAK_APART = 1,
@@ -979,11 +991,11 @@ extern u8 g_BattleNoAnimScript[];
 extern u8 g_BattleIdleScript[];
 extern u8 g_BattleAppearScript[];
 extern u8 g_BattleMagicScript[];
-extern u8 g_BattleStepUpScript[];
-extern u8 g_BattleStepBackScript[];
+extern u8 g_BattleToBackRowScript[];
+extern u8 g_BattleToFrontRowScript[];
 extern u8 g_BattleCastPillarScript[];
-extern u8 g_BattleSummonPillarScript[];
 extern u8 g_BattleSkillPillarScript[];
+extern u8 g_BattleSummonPillarScript[];
 extern u8 g_BattleEffectWaitScript[];
 extern s32 g_BattleMimedActionsLeft; // the turn ends after the last of them
 extern u8 g_BattleEscapeSoundPlayed;
@@ -1026,12 +1038,12 @@ extern s32 g_BattleBurstModel[];
 extern s32 g_BattlePillarModel[];
 extern ModelRenderDesc g_BattlePillarDesc;
 extern ModelRenderDesc g_BattleShellCasingModel;
-extern SVECTOR g_BattleStreakVertex0;
-extern SVECTOR g_BattleStreakVertex1;
-extern SVECTOR g_BattleStreakVertex2;
-extern SVECTOR g_BattleStreakVertex3;
-extern MATRIX g_BattleStreakMatrix;
-extern SVECTOR g_BattleStreakRot;
+extern SVECTOR g_BattleGroundGlowVertex0;
+extern SVECTOR g_BattleGroundGlowVertex1;
+extern SVECTOR g_BattleGroundGlowVertex2;
+extern SVECTOR g_BattleGroundGlowVertex3;
+extern MATRIX g_BattleGroundGlowMatrix;
+extern SVECTOR g_BattleGroundGlowRot;
 extern MATRIX g_BattleMuzzleFlashMatrix;
 extern ModelRenderDesc g_BattleMuzzleFlashModel;
 extern MATRIX g_BattlePillarGrowMatrix;
@@ -1261,6 +1273,7 @@ extern u8 g_BattleGraphReset;
 extern u8 g_BattleEndMode1Handled;
 extern u8 g_BattleEndMode8Handled;
 // g_BattleWaitFlags: what the battle has to wait for
+#define BATTLE_WAIT_SCRIPT 1 // toggle 0 of the unit and camera scripts is on
 #define BATTLE_WAIT_MESSAGE 2
 
 extern u16 g_BattleWaitFlags;
@@ -1737,7 +1750,10 @@ enum BattleCameraScriptId {
     CAM_SCRIPT_IDLE = -1,
 };
 
-// Header of a loaded camera file. Each script has three variants.
+#define NUM_CAMERA_VARIANTS 3   // of every script
+#define CAMERA_VARIANT_RETURN 3 // no script: the way back to the placement of the formation
+
+// Header of a loaded camera file, NUM_CAMERA_VARIANTS pointers for each script
 typedef struct {
     u8** positionScripts;
     u8** targetScripts;
@@ -2075,8 +2091,8 @@ void BattleEffectModelTick(void);
 void BattleReadUnitAnimFrame(s16 actor, s32* anims, u8* data);
 void BattlePlaceModelInFront(u8 actor, u8 target, s16 distance, s16 y);
 void BattleStartModelApproach(s16 actor, u8* script, s16 distance, void (*tick)(void), s16 frames, SVECTOR* pos);
-void BattleQueueImpactEffect(s32 targetMask, s16 actor);
-void BattleFixedPointRampSpawnChildEffectsWithFade(void);
+void BattleGrenadeEffect(s32 targetMask, s16 actor);
+void BattleImpactTick(void);
 void BattleApplyImpactReaction(void);
 void BattleSetPlayerEffectAnims(u8 actor, s32* offsets);
 void BattleRestorePlayerAnimScriptsPtr();
@@ -2114,12 +2130,12 @@ void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 // battle_hit.c
 void BattleShellCasingTick(void);
-void BattleStreakTick(void);
-void BattleSubModelFlashTick(void);
-void BattleSpriteEffectTick(void);
+void BattleGroundGlowTick(void);
+void BattleMuzzleFlashTick(void);
+void BattleGunFireTick(void);
 void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
-void BattleSpawnSpriteEffectAtSubModel(s32 attacker, s32 actor, s32 delay, s32 flags);
-void BattleSpawnSpriteEffectAtSubModel2(s32 attacker, s32 actor, s32 delay, s32 flags);
+void BattleSpawnGunFireAtMuzzle1(s32 attacker, s32 actor, s32 delay, s32 flags);
+void BattleSpawnGunFireAtMuzzle2(s32 attacker, s32 actor, s32 delay, s32 flags);
 void BattleKeyframeParticleTick(void);
 void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 depthBias);
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
@@ -2138,11 +2154,11 @@ void BattleSpawnGlobalRampEffect();
 
 // battle_flash.c
 void BattleActorFlashTick(void);
-void BattleHitFlashGrowTick(void);
-void BattleHitFlashShrinkTick(void);
+void BattlePillarGrowTick(void);
+void BattlePillarShrinkTick(void);
 void BattleSparkTick(void);
 void BattleSparkShowerTick(void);
-void BattleSpawnPartEffect(s32 actor, s32 hitFlashType);
+void BattleSpawnPillar(s32 actor, s32 pillarType);
 void BattleTriggerReflectFlash(s32 actor);
 void BattleTriggerBarrierFlash(s32 actor);
 void BattleTriggerMBarrierFlash(s32 actor);

@@ -15,7 +15,7 @@ static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot);
 static void BattleUpdateFrogModel(u8 actor);
 static void BattleUpdateSmallScale(u8 actor);
 static void BattleModelScaleTick(void);
-static void* BattleAddRainSplash(OT_TYPE* ot, s16 texture);
+static void* BattleAddRainSplash(OT_TYPE* ot, s16 u);
 static void* BattleAddRainDrop(OT_TYPE** ot);
 
 #ifdef RETAIL
@@ -376,7 +376,7 @@ static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 
 // flags: 1 = green, for healing
 static SPRT* BattleAddPopupSprite(u32* ot, s16 x, s32 y, s32 u, u16 v, u16 w, u16 h, s32 flags) {
     DR_MODE* drMode = g_BattlePrim;
-    SPRT* sprt = (SPRT*)(drMode + 20);
+    SPRT* sprt = (SPRT*)(drMode + 20); // 20 whole DR_MODEs: the original wastes the room of 19
 
     SetDrawMode(drMode, 1, 0, 31, NULL);
     SetSprt(sprt);
@@ -909,7 +909,8 @@ void BattleOpeningBandsTick(void) {
     }
 }
 
-// colors: grey levels of the top and the bottom edge
+// colors: grey levels of the top and the bottom edge.
+// The steps of 12 and 72 count whole DR_MODEs: the original wastes most of the room it takes.
 static POLY_G4* BattleAddGradientBand(s16 x, s16 y, s16 w, s16 h, u8* colors) {
     DR_MODE* dr0 = g_BattlePrim;
     DR_MODE* dr1;
@@ -944,7 +945,7 @@ static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot) {
     POLY_F4* poly;
 
     SetDrawMode(drMode, 1, 0, (abr & 3) << 5, NULL);
-    poly = (POLY_F4*)(drMode + 24);
+    poly = (POLY_F4*)(drMode + 24); // 24 whole DR_MODEs: the original wastes the room of 23
     SetPolyF4(poly);
     SetSemiTrans(poly, 1);
     setRGB0(poly, r, g, b);
@@ -1001,6 +1002,7 @@ static void BattleUpdateFrogModel(u8 actor) {
         BattleExecuteUnitAnimScript(actor, file->settings->animScripts, file->animations, file);
     } else {
         BattleEnemyInitModelWithSettings(actor);
+        // BUG: `model` and `frame` are never set here. No harm: BattleUpdateEnemyAnim takes the unit only.
         BattleUpdateEnemyAnim(actor, model, frame);
     }
 }
@@ -1102,7 +1104,7 @@ void BattleDrawRain(void) {
     }
 }
 
-static void* BattleAddRainSplash(OT_TYPE* ot, s16 texture) {
+static void* BattleAddRainSplash(OT_TYPE* ot, s16 u) {
     POLY_FT4* poly = g_BattlePrim;
 
     SetPolyFT4(poly);
@@ -1112,7 +1114,7 @@ static void* BattleAddRainSplash(OT_TYPE* ot, s16 texture) {
     RotTransPers4(&g_BattleRainSplashCorners[0], &g_BattleRainSplashCorners[1], &g_BattleRainSplashCorners[2],
                   &g_BattleRainSplashCorners[3], (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3,
                   &SCRATCH_S32(0), &SCRATCH_S32(2));
-    setUV4(poly, texture, 160, texture + 32, 160, texture, 192, texture + 32, 192);
+    setUV4(poly, u, 160, u + 32, 160, u, 192, u + 32, 192);
     addPrim(ot, poly);
     return poly + 1;
 }
