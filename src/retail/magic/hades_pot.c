@@ -65,12 +65,12 @@ void MagicDrawPot(void) {
 
 // The cauldron and the four fires around it.
 void MagicSpawnPot(void) {
-    HadesPotEffect* slot;
+    EffectSlot* slot;
     HadesEffect* child;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->pot;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 2) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPot)];
             child->pot.tilt = 200;

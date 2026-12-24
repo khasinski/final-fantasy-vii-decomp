@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hakou.h"
-#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
 #define WAKE_FRAMES 10

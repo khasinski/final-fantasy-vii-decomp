@@ -249,7 +249,7 @@ void* MagicDrawDiscModel(HadesDrawCtx* ctx, s32 reach) {
     ctx->tpage = list[1];
     SetSpadStack(SPAD_STACK);
     list = AddSectors(ctx, pool, list, reach);
-    AddQuads(ctx, pool, list, reach);
+    AddQuads(ctx, pool, (s32*)list, reach);
     ResetSpadStack();
     return ctx->prim;
 }

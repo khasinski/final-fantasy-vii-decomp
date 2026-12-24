@@ -14,8 +14,6 @@ extern s32 g_MagicSparkleMaxScale;
 extern SVECTOR g_MagicCenter;
 extern u16 g_MagicPalette[16];
 
-void MagicUpdateDying(void);
-
 void MagicUpdateHeart(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;
     MagicHeartEffect* child;

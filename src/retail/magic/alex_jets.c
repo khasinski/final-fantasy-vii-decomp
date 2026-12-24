@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
+#include "work_types.h"
 
 #define JET_COUNT 3
 #define JET_FRAMES 5
@@ -7,16 +8,11 @@
 #define JOLT_FRAMES 10
 #define JOLT_HEIGHT 40
 
-typedef struct {
-    SVECTOR vec;
-    MATRIX rot;
-} AlexJetWork;
-
 extern s16 g_MagicJetAngles[JET_COUNT];
 extern s16 g_MagicJetFrames[JET_COUNT];
 extern s16 g_MagicJetSpeeds[JET_COUNT];
 extern SVECTOR g_MagicMouthPos;
-extern AlexJetWork* g_MagicJetWork;
+extern TurnWork* g_MagicJetWork;
 
 // Shakes the camera up and down, less and less.
 void MagicJoltCamera(void) {
@@ -98,22 +94,22 @@ s32 MagicSpawnMouthSmoke(void) {
                 g_MagicJetFrames[i] = rand() % 3 + 2;
                 g_MagicJetSpeeds[i] = rand() % 300 + 100;
             }
-            g_MagicJetWork->vec.vx = 0;
-            g_MagicJetWork->vec.vy = g_MagicJetAngles[i];
-            g_MagicJetWork->vec.vz = -0x120;
-            RotMatrixYXZ(&g_MagicJetWork->vec, &g_MagicJetWork->rot);
+            g_MagicJetWork->rotation.vx = 0;
+            g_MagicJetWork->rotation.vy = g_MagicJetAngles[i];
+            g_MagicJetWork->rotation.vz = -0x120;
+            RotMatrixYXZ(&g_MagicJetWork->rotation, &g_MagicJetWork->matrix);
             smoke = MagicAddParticle(MagicUpdateDampedSubSmoke);
-            g_MagicJetWork->vec.vx = -300;
-            g_MagicJetWork->vec.vy = 0;
-            g_MagicJetWork->vec.vz = 0;
-            ApplyMatrixSV(&g_MagicJetWork->rot, &g_MagicJetWork->vec, &g_MagicJetWork->vec);
-            smoke->pos.vx = g_MagicJetWork->vec.vx + g_MagicMouthPos.vx;
-            smoke->pos.vy = g_MagicJetWork->vec.vy + g_MagicMouthPos.vy;
-            smoke->pos.vz = g_MagicJetWork->vec.vz + g_MagicMouthPos.vz;
-            g_MagicJetWork->vec.vx = -g_MagicJetSpeeds[i];
-            g_MagicJetWork->vec.vy = 0;
-            g_MagicJetWork->vec.vz = 0;
-            ApplyMatrixSV(&g_MagicJetWork->rot, &g_MagicJetWork->vec, &smoke->vel);
+            g_MagicJetWork->rotation.vx = -300;
+            g_MagicJetWork->rotation.vy = 0;
+            g_MagicJetWork->rotation.vz = 0;
+            ApplyMatrixSV(&g_MagicJetWork->matrix, &g_MagicJetWork->rotation, &g_MagicJetWork->rotation);
+            smoke->pos.vx = g_MagicJetWork->rotation.vx + g_MagicMouthPos.vx;
+            smoke->pos.vy = g_MagicJetWork->rotation.vy + g_MagicMouthPos.vy;
+            smoke->pos.vz = g_MagicJetWork->rotation.vz + g_MagicMouthPos.vz;
+            g_MagicJetWork->rotation.vx = -g_MagicJetSpeeds[i];
+            g_MagicJetWork->rotation.vy = 0;
+            g_MagicJetWork->rotation.vz = 0;
+            ApplyMatrixSV(&g_MagicJetWork->matrix, &g_MagicJetWork->rotation, &smoke->vel);
             smoke->scale = rand() % 0x800 + 0x1000;
         }
         if (++effect->frame >= JET_FRAMES) {

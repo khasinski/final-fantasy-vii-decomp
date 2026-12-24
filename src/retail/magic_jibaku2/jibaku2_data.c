@@ -1,55 +1,56 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect jibaku2, after its pictures and models.
+// The animations and descriptors of the effect jibaku2, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
+#include "../magic/jibaku2.h"
 
 extern s32 g_Jibaku2ShockwaveModel[];
 
 static SPRITE_ANIM(12) s_BurstAnim0 = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 483)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(12) s_BurstAnim1 = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 483)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(12) s_BurstAnim2 = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 483)),
+        SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(12) s_BurstAnim3 = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 483)),
-        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 483)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(3)),
+        SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(8) s_BurstAnim4 = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), getClut(128, 482)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(2)),
     },
 };
 
 static SPRITE_ANIM(16) s_BurstAnim5 = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 768, 0), getClut(128, 480)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 768, 0), PALETTE(0)),
     },
 };
 
@@ -59,30 +60,30 @@ static SPRITE_ANIM(8) s_BurstAnim6 = {
     },
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 4, PAGE(1, 960, 0), getClut(128, 481));
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 0, 4, PAGE(1, 960, 0), PALETTE(1));
 
 static SPRITE_ANIM(8) s_RayAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 128, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 128, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 128, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 128, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 160, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 160, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 160, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 160, PAGE(1, 896, 0), getClut(128, 484), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 128, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 128, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 128, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 128, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 160, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 160, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 160, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 160, PAGE(1, 896, 0), PALETTE(4), 16, 16, 32, 32),
     },
 };
 
 static SPRITE_ANIM(8) s_SmokeAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 960, 0), getClut(128, 485)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 960, 0), getClut(128, 485)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 960, 0), PALETTE(5)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 960, 0), PALETTE(5)),
     },
 };
 
-SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicBurstFrames[7] = {
+SpriteRenderDesc g_MagicBurst = {NULL, {128, 128, 128, SPRITE_POLY}};
+SpriteAnim* g_MagicBurstFrames[BURST_KINDS] = {
     (SpriteAnim*)&s_BurstAnim0,
     (SpriteAnim*)&s_BurstAnim1,
     (SpriteAnim*)&s_BurstAnim2,

@@ -65,7 +65,7 @@ extern SpriteRenderDesc g_MagicSparkle;
 extern SVECTOR g_MagicSparkleRotation;
 extern BattleSpriteDesc g_MagicShine;
 extern SVECTOR g_MagicRibbonRotation;
-extern u8 g_MagicPages[2][0x10000];
+extern u8 g_MagicPages[2][MAGIC_PAGE_SIZE];
 
 void MagicDrawGlow(void) {
     MATRIX matrix;

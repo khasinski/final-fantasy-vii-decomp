@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "beat.h"
 #include "effect_prims.h"
+#include "work_types.h"
 
 // The value on the way from one to the other, after some of the frames.
 #define LERP_FRAMES(from, to, frame, frames) ((from) + ((to) - (from)) * (frame) / (frames))

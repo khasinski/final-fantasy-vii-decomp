@@ -24,7 +24,7 @@ void MagicUpdatePath(void) {
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR velocity; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns the velocity with them
+    SVECTOR velocity; // unused, like `matrix`: left over from MagicUpdatePath in seed.c (which holds the velocity and rotates spawn offsets with `matrix`)
     MATRIX matrix;
     s32 flag;
     s16 i;

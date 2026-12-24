@@ -6,7 +6,6 @@
 #include "../magic/work_types.h"
 
 typedef struct AlexFireWork AlexFireWork; // of alex_beams.c
-typedef struct AlexJetWork AlexJetWork; // of alex_jets.c
 typedef struct AlexSweepWork AlexSweepWork; // of alex_beams.c
 
 extern SVECTOR g_AlexPitVertices1[];
@@ -63,7 +62,7 @@ ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmokeDesc2 = {&g_MagicSmokeAnim, {64, 64, 128, SPRITE_POLY_TRANS}, 0, 64};
 SVECTOR g_MagicMouthPos = {0, -4200, 2500};
-AlexJetWork* g_MagicJetWork = (AlexJetWork*)getScratchAddr(0);
+TurnWork* g_MagicJetWork = (TurnWork*)getScratchAddr(0);
 SVECTOR g_MagicEyePos[2] = {{-200, -4200, 2500}, {200, -4200, 2500}};
 ProjectWork* g_MagicBeamWork = (ProjectWork*)getScratchAddr(0);
 AlexFireWork* g_MagicFireWork = (AlexFireWork*)getScratchAddr(0);

@@ -32,14 +32,14 @@ MagicPillarEffect g_MagicPillars[PILLAR_COUNT] = {
     {2, 0, -2220, 3600, 56, 2, 1, 20, 56, 36, 30, 6, 1900, 160, 14, 12},
 };
 BattleSpriteDesc g_MagicFlareSprites[] = {
-    {-64, -64, 0, 0, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 832, 0), getClut(128, 484)},
-    {-64, -64, 128, 0, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 832, 0), getClut(128, 493)},
-    {-64, -64, 0, 128, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 832, 0), getClut(128, 491)},
-    {-64, -64, 128, 128, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 832, 0), getClut(128, 490)},
-    {-32, -32, 0, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 492)},
-    {-32, -32, 64, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 483)},
-    {-32, -32, 128, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 488)},
-    {-80, -80, 192, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 489)},
+    {-64, -64, 0, 0, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 832, 0), PALETTE(4)},
+    {-64, -64, 128, 0, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 832, 0), PALETTE(13)},
+    {-64, -64, 0, 128, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 832, 0), PALETTE(11)},
+    {-64, -64, 128, 128, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 832, 0), PALETTE(10)},
+    {-32, -32, 0, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(12)},
+    {-32, -32, 64, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(3)},
+    {-32, -32, 128, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(8)},
+    {-80, -80, 192, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(9)},
 };
 // of each part: its sprite, its place on the line of the flare (0x1000: the end), its size
 s32 g_MagicFlareParts[FLARE_PARTS * 3] = {

@@ -3,7 +3,6 @@
 #include "attack_target.h"
 #include "geometry.h"
 #include "effect_data.h"
-#include "effect_prims.h"
 
 #define SWIM_IN_FRAMES 13
 #define SWIM_OUT 49 // the frame in which the moon starts to swim out
@@ -90,8 +89,8 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     }
     work->vertices[0].vx += sway;
     work->vertices[1].vx += sway;
-    clutBase = getClut(128, 480) << 16;
-    tpageBase = TPAGE(0, 1, 768, 0) << 16 | 0xFF;
+    clutBase = PALETTE(0) << 16;
+    tpageBase = PAGE(1, 768, 0) << 16 | 0xFF;
     for (i = 0; i < MOON_LINES; i++, poly++) {
         sway = 0;
         if (work->swayWidth != 0) {
@@ -154,17 +153,17 @@ void MagicDrawMoon(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     work = MOON_WORK;
-    MOON_WORK->swayStep = 0x20;
-    MOON_WORK->swayAngle = effect->frame << 7;
+    work->swayStep = 0x20;
+    work->swayAngle = effect->frame << 7;
     if (effect->frame < SWIM_IN_FRAMES) {
-        MOON_WORK->swayWidth = (rcos(effect->frame * 0x55) << 11) >> 12;
-        MOON_WORK->semiTrans = 1;
+        work->swayWidth = (rcos(effect->frame * 0x55) << 11) >> 12;
+        work->semiTrans = 1;
     } else if (effect->frame >= SWIM_OUT) {
-        MOON_WORK->swayWidth = (rsin((effect->frame - SWIM_OUT) << 6) << 11) >> 12;
-        MOON_WORK->semiTrans = 1;
+        work->swayWidth = (rsin((effect->frame - SWIM_OUT) << 6) << 11) >> 12;
+        work->semiTrans = 1;
     } else {
-        MOON_WORK->swayWidth = 0;
-        MOON_WORK->semiTrans = 0;
+        work->swayWidth = 0;
+        work->semiTrans = 0;
     }
     if (effect->frame < 8) {
         work->grey = effect->frame * 12;

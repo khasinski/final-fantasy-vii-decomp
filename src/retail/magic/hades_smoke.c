@@ -6,7 +6,8 @@ extern MATRIX g_MagicSmokeMat;
 extern RECT g_MagicPaletteRect;
 extern s32 g_MagicBurstModel[];
 
-#define SMOKE_FRAMES 16 // of one particle
+#define SMOKE_FRAMES 16
+#define SMOKE_COLORS 16 // of one particle
 #define BURST_FRAMES 14
 #define BURST_FADE 8 // the frame in which a burst begins to go dark
 #define BURST_SPIN 0 // a burst does not turn
@@ -27,7 +28,7 @@ void MagicUpdateSmoke(void) {
         p = &particles[i];
         if (p->active) {
             g_MagicSmokeDesc.frameIndex = p->frame;
-            *(s32*)&g_MagicSmokeDesc.color = g_MagicSmokeColors[p->color];
+            PRIM_WORD(g_MagicSmokeDesc.color) = g_MagicSmokeColors[p->color];
             g_MagicSmokeMat.m[0][0] = g_MagicSmokeMat.m[1][1] = g_MagicSmokeMat.m[2][2] = p->scale;
             g_MagicSmokeMat.t[0] = p->x;
             g_MagicSmokeMat.t[1] = p->y;
@@ -85,7 +86,7 @@ void MagicUpdateSmoke(void) {
             particles[j].vy = -(rand() % 12 + 24);
             particles[j].vz = -((rsin(angle) * speed) >> 12);
             particles[j].gravity = rand() % 6 + 4;
-            particles[j].color = rand() % 16;
+            particles[j].color = rand() % SMOKE_COLORS;
             angle = rand() % 1664 + 2112;
             particles[j].scale = (scale * angle) >> 12;
         }
@@ -105,12 +106,12 @@ void MagicStartSmoke(void) {
 
 // Puts the model of Hades on the stage, facing the targets.
 void MagicSpawnModel(void) {
-    HadesSmokeEffect* slot;
+    EffectSlot* slot;
     BattleEvent* event;
     s32 z;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->smoke;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 26) {
             event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->pos.vx = 0;

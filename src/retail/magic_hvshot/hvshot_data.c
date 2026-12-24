@@ -11,18 +11,20 @@ SVECTOR g_MagicChargeRotation2 = {0, 0, 0};
 // not used
 s32* g_MagicUnusedModel = &g_HvshotChargeModel[1];
 VECTOR g_MagicChargeScale = {0x1200, 0x1200, 0x1200};
+#define TEXTURE_PAGE PAGE(1, 768, 0)
+
 BattleSpriteDesc g_MagicSparks[3] = {
-    {-16, -16, 128, 0, 32, 32, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
-    {-12, -12, 128, 32, 24, 24, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
-    {-8, -8, 128, 56, 16, 16, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
+    {-16, -16, 128, 0, 32, 32, 128, 128, 128, SPRITE_POLY_TRANS, TEXTURE_PAGE, PALETTE(0)},
+    {-12, -12, 128, 32, 24, 24, 128, 128, 128, SPRITE_POLY_TRANS, TEXTURE_PAGE, PALETTE(0)},
+    {-8, -8, 128, 56, 16, 16, 128, 128, 128, SPRITE_POLY_TRANS, TEXTURE_PAGE, PALETTE(0)},
 };
 BattleSpriteDesc g_MagicDebris[3] = {
-    {-16, -16, 160, 0, 32, 32, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 768, 0), getClut(128, 481)},
-    {-12, -12, 152, 32, 24, 24, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 768, 0), getClut(128, 481)},
-    {-8, -8, 144, 56, 16, 16, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 768, 0), getClut(128, 481)},
+    {-16, -16, 160, 0, 32, 32, 128, 128, 128, SPRITE_POLY, TEXTURE_PAGE, PALETTE(1)},
+    {-12, -12, 152, 32, 24, 24, 128, 128, 128, SPRITE_POLY, TEXTURE_PAGE, PALETTE(1)},
+    {-8, -8, 144, 56, 16, 16, 128, 128, 128, SPRITE_POLY, TEXTURE_PAGE, PALETTE(1)},
 };
 BattleSpriteDesc g_MagicHitSparks[3] = {
-    {-16, -16, 128, 0, 32, 32, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
-    {-12, -12, 128, 32, 24, 24, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
-    {-8, -8, 128, 56, 16, 16, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
+    {-16, -16, 128, 0, 32, 32, 128, 128, 128, SPRITE_POLY_TRANS, TEXTURE_PAGE, PALETTE(0)},
+    {-12, -12, 128, 32, 24, 24, 128, 128, 128, SPRITE_POLY_TRANS, TEXTURE_PAGE, PALETTE(0)},
+    {-8, -8, 128, 56, 16, 16, 128, 128, 128, SPRITE_POLY_TRANS, TEXTURE_PAGE, PALETTE(0)},
 };

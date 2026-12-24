@@ -10,7 +10,7 @@ extern ModelRenderDesc g_MagicWave;
 extern SpriteRenderDesc g_MagicWaveGlow;
 
 // The blue version keeps the scale of the wave in a variable and draws the glow into the other buffer.
-#ifdef HEAT_GLOBAL_SCALE
+#ifdef HEAT_WAVE_BLUE
 extern VECTOR g_MagicWaveScale;
 #define WAVE_SCALE g_MagicWaveScale
 #define WAVE_GLOW_BUFFER g_BattlePrim
@@ -33,7 +33,7 @@ void MagicDrawSwirl(void) {
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->angle;
     RotMatrix(&rotation, &world);
-#ifdef HEAT_GLOBAL_SCALE
+#ifdef HEAT_WAVE_BLUE
     g_MagicSwirlScale.vx = g_MagicSwirlScale.vy = g_MagicSwirlScale.vz = 0x1000;
 #endif
     ScaleMatrix(&world, &g_MagicSwirlScale);
@@ -72,7 +72,7 @@ void MagicDrawStone(void) {
 
 // The wave that runs out over the ground. Stones and flames rise along its edge.
 void MagicDrawWave(void) {
-#ifndef HEAT_GLOBAL_SCALE
+#ifndef HEAT_WAVE_BLUE
     VECTOR scale;
 #endif
     SVECTOR rotation;
@@ -116,11 +116,11 @@ void MagicDrawWave(void) {
     if (!g_BattlePaused) {
         stoneRadius = effect->frame * WAVE_SPEED;
         radius = effect->frame * WAVE_SPEED;
-#ifdef HEAT_GLOBAL_SCALE
+#ifdef HEAT_WAVE_BLUE
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
 #endif
         for (i = 0; i < 2; i++) {
-#ifndef HEAT_GLOBAL_SCALE
+#ifndef HEAT_WAVE_BLUE
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
 #endif
             angle = rand() % 4096;

@@ -50,7 +50,7 @@ void MagicDrawHitGlow(void) {
     work = (HadesGlowWork*)HADES_SCRATCHPAD;
     work->glow.model = g_MagicHitModel;
     work->glow.shift = 12;
-    work->glow.ot = (u_long*)g_cDb->ot;
+    work->glow.ot = g_cDb->ot;
     work->glow.prim = g_BattlePrim;
     if (slot->frame < GLOW_FADE) {
         next = slot->color + 1;
@@ -163,10 +163,10 @@ void MagicHitTarget(s32 target, s32 caster) {
 
 // Takes the model of Hades away and starts the glows on the targets.
 void MagicStartHits(void) {
-    HadesHitEffect* slot;
+    EffectSlot* slot;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->hit;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             g_MagicFinished |= 0x80000000;
@@ -180,11 +180,11 @@ void MagicStartHits(void) {
 }
 
 void MagicQueueImpacts(void) {
-    HadesHitEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->hit;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == IMPACT_FRAME) {
             HIT_TARGETS();
             slot->startFrame = EFFECT_DONE;

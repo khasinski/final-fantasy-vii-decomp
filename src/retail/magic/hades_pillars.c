@@ -54,14 +54,14 @@ void MagicUpdatePillar(void) {
 }
 
 void MagicSpawnPillars(void) {
-    HadesPillarEffect* slot;
+    EffectSlot* slot;
     HadesPillarEffect* pillar;
     HadesPuffsEffect* puffs;
     s32 i;
     s32 j;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->pillar;
+        slot = &CURRENT_EFFECT->base;
         for (i = 0; i < PILLAR_COUNT; i++) {
             if (slot->frame == g_MagicPillarStarts[i]) {
                 pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillar)].pillar;

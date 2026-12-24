@@ -48,7 +48,7 @@ void MagicBeginJoker(void) {
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateJoker)];
     BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[10], &effect->pos);
-    effect->facing = g_BattleModels[g_MagicFirstTarget].rootRot.vy;
+    effect->facing = MODEL_ROTATION(g_MagicFirstTarget)->vy;
 }
 
 void MagicCardResolve(s32 target, s32 caster) {

@@ -48,7 +48,7 @@ void MagicDrawBushinDust(void) {
     }
 }
 
-// Dust along the ground in every direction, all with the same speed upwards.
+// Dust spreading horizontally in every direction, all with the same vertical speed.
 void MagicSpawnBushinDust(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
     Bushin2Effect* child;
     s16 i;

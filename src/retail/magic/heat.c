@@ -52,7 +52,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     g_MagicTargets = targetMask;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHeat)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleEntityGetCenter(targetMask, &effect->velocity); // neither place is used: the wave runs out from the origin
+    BattleEntityGetCenter(targetMask, &effect->targetCenter); // neither place is used: the wave runs out from the origin
 #ifdef HEAT_DARKEN
     BattlePlaySoundAtActor(0x164, caster, 0);
 #endif

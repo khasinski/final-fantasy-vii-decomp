@@ -5,8 +5,8 @@
 // The quads between two neighbouring points of a trail. All of them fade towards the far colour with
 // the distance from the oldest point.
 #define FADE_ALONG(level, color, far, out)                                                                             \
-    SetFarColor(((CVECTOR*)&far)->r, ((CVECTOR*)&far)->g, ((CVECTOR*)&far)->b);                                        \
-    DpqColor((CVECTOR*)&color, level, (CVECTOR*)&out)
+    SetFarColor(((CVECTOR*)&(far))->r, ((CVECTOR*)&(far))->g, ((CVECTOR*)&(far))->b);                                  \
+    DpqColor((CVECTOR*)&(color), (level), (CVECTOR*)&(out))
 
 #define SET_SEGMENT(prim, xyA, xyB, lastA, lastB, colorA, colorB, lastColorA, lastColorB)                              \
     PRIM_WORD(prim->x0) = xyA;                                                                                         \
@@ -200,7 +200,7 @@ void MagicInitRingBufs(void) {
         g_MagicRingBufs[i].head = g_MagicRingBufs[i].tail = g_MagicRingBufs[i].count = g_MagicRingBufs[i].capacity = 0;
         g_MagicRingBufs[i].lastHead = -1;
         for (j = HADES_RIBBON_POINTS - 1; j >= 0; j--) {
-            g_MagicRingBufs[i].entries[j] = 0;
+            g_MagicRingBufs[i].entries[j] = NULL;
         }
     }
 }

@@ -116,7 +116,7 @@ void MagicInitScene(void) {
     g_MagicCauldronMat.t[0] = 0;
     g_MagicCauldronMat.t[1] = -1665;
     g_MagicCauldronMat.t[2] = 0;
-    if (slot->center.vz < g_BattleModels[g_MagicCaster].rootTrans.vz) {
+    if (slot->center.vz < MODEL_POS(g_MagicCaster)->vz) {
         g_MagicStageMat.t[2] = slot->center.vz + 5500;
     } else {
         g_MagicStageRot.vy = 0x800;

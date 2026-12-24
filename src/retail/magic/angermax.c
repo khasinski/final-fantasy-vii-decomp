@@ -206,8 +206,7 @@ void MagicUpdateHits(void) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = g_MagicTarget;
             event->u.hit = effect->startFrame++;
-            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(MODEL_POS(g_MagicTarget)),
-                              SFX_SHOTGUN);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(MODEL_POS(g_MagicTarget)), SFX_SHOTGUN);
         } else {
             BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, SFX_NULL);
             effect->startFrame = EFFECT_DONE;
