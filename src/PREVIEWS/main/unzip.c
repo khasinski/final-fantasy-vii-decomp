@@ -1,17 +1,15 @@
 //! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
 #include <common.h>
 
-// Largely copied from unzip.c and inflate.c of version 1.2.4 of gzip.
-// FF7's implementation uses a 16k buffer on the stack to store hufts instead of
-// heap memory. Comments in /* */ are from inflate.c.
+// Largely copied from unzip.c, inflate.c and (the CRC) util.c of version 1.2.4 of gzip.
+// FF7's implementation stores hufts in a buffer of its own instead of heap memory: 16k on
+// the stack, in SAMPLER 8k in the bss. Comments in /* */ are from gzip.
 
 #define GZIP_MAGIC "\037\213" // Magic header for gzip files, 1F 8B.
 #define DEFLATED 8            // Only compression method used in FF7.
 #ifndef INFLATE_MEM_SIZE
-#define INFLATE_MEM_SIZE 4096
+#define INFLATE_MEM_SIZE 4096 // words; bytes in SAMPLER
 #endif
-#define WSIZE 32768 /* window size--must be a power of two, and */
-                    /*  at least 32K for zip's deflate method */
 
 #define NEXTBYTE()                                                                                                     \
     (inbuf[inptr++]) // FF7's implementation stores the entire file in memory so
@@ -44,7 +42,7 @@ struct huft {
 
 static s32 huft_free(huft* t);
 
-/* If BMAX needs to be larger than 16, then h and dr[] should be ulg. */
+/* If BMAX needs to be larger than 16, then h and x[] should be ulg. */
 #define BMAX 16   /* maximum bit length of any code (16 for explode) */
 #define N_MAX 288 /* maximum number of codes in any set */
 
@@ -159,6 +157,8 @@ static u32 updcrc(u8* s, u32 n) {
     return c ^ 0xFFFFFFFF;
 }
 #else
+// Hands out pieces of one buffer. When it is full it starts again at the beginning, over the oldest pieces,
+// so it never returns NULL.
 static void* inflate_malloc(u32 size) {
     u32 roundedSize;
     s32* mem;
@@ -193,7 +193,7 @@ static s32 huft_build(u32* b, u32 n, u32 s, u16* d, u16* e, huft** t, s32* m) {
     u32 v[N_MAX];    /* values in order of bit length */
     s32 w;           /* bits before this table == (l * h) */
     u32 x[BMAX + 1]; /* bit offsets, then code stack */
-    u32* xp;         /* pointer into dr */
+    u32* xp;         /* pointer into x */
     s32 y;           /* number of dummy codes added */
     u32 z;           /* number of entries in current table */
 
@@ -288,7 +288,7 @@ static s32 huft_build(u32* b, u32 n, u32 s, u16* d, u16* e, huft** t, s32* m) {
                     /* too few codes for k-w bit table */
                     f -= a + 1; /* deduct codes from patterns left */
                     xp = c + k;
-                    while (++j < z) { /* try smaller tables up to db bits */
+                    while (++j < z) { /* try smaller tables up to z bits */
                         if ((f <<= 1) <= *++xp) {
                             break; /* enough codes to use up j bits */
                         }
@@ -298,8 +298,7 @@ static s32 huft_build(u32* b, u32 n, u32 s, u16* d, u16* e, huft** t, s32* m) {
                 z = 1 << j; /* table entries for j-bit table */
 
                 /* allocate and link in new table */
-                // FF7 uses own malloc replacement here as hufts are stored on
-                // the stack.
+                // FF7 uses own malloc replacement here.
                 if ((q = (huft*)inflate_malloc((z + 1) * sizeof(huft))) == NULL) {
                     if (h != 0) {
                         huft_free(u[0]);
@@ -359,7 +358,7 @@ static s32 huft_build(u32* b, u32 n, u32 s, u16* d, u16* e, huft** t, s32* m) {
     return y != 0 && g != 1;
 }
 
-// As FF7 uses stack memory to store hufts, there's nothing to free. We just
+// As FF7 stores hufts in a buffer of its own, there's nothing to free. We just
 // iterate back through the linked list as is expected of the caller.
 static s32 huft_free(huft* t) {
     while (t != NULL) {
@@ -371,8 +370,7 @@ static s32 huft_free(huft* t) {
 static s32 inflate_codes(huft* tl, huft* td, s32 bl, s32 bd) {
     /* inflate (decompress) the codes in a deflated (compressed) block.
     Return an error code or zero if it all goes ok. */
-    // FF7's version lacks code to flush and refill window as it fills inbuf
-    // with the entire file prior to calling Unzip().
+    // FF7's version lacks code to flush the window: slide is the output itself.
 
     u32 e;      /* table entry flag/number of extra bits */
     u32 n, d;   /* length and index for copy */
@@ -742,6 +740,8 @@ static s32 inflate() {
     } while (e == 0);
 
 #ifdef VERSION_SAMPLER
+    // BUG: gzip gives back the whole bytes left in the bit buffer here. Without that Unzip can read
+    // the CRC and the size too late.
     /* flush out slide */
     updcrc(slide, wp);
 #else
@@ -762,8 +762,8 @@ s32 Unzip(u8* src, u8* dst) {
 #ifndef VERSION_SAMPLER
     s32 cache[INFLATE_MEM_SIZE];
 #endif
-    s32 magic1;
-    s32 magic2;
+    s32 badMagic1;
+    s32 badMagic2;
     u8 compMethod;
     s32 res;
     s32 i;
@@ -778,9 +778,9 @@ s32 Unzip(u8* src, u8* dst) {
     inflateMem = cache;
 #endif
 
-    magic1 = NEXTBYTE() != GZIP_MAGIC[0];
-    magic2 = NEXTBYTE() != GZIP_MAGIC[1];
-    if (magic1 | magic2) {
+    badMagic1 = NEXTBYTE() != GZIP_MAGIC[0];
+    badMagic2 = NEXTBYTE() != GZIP_MAGIC[1];
+    if (badMagic1 | badMagic2) {
         return -1;
     }
 
@@ -826,7 +826,6 @@ s32 Unzip(u8* src, u8* dst) {
     if (size != wp) {
         return -1;
     }
-    // Return size if unzip is successful. Will cause overflow if size is larger
-    // than 2^31 - 1.
+    // Return size if unzip is successful. Negative if size is larger than 2^31 - 1.
     return size;
 }

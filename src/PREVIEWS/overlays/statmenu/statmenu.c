@@ -275,7 +275,7 @@ static void DrawLimitAndExp(s32 frame) {
         b = 80;
     }
     SysMenuDrawProgressBar(253, 51, Savemap.party[k].limit_charge * LEVEL_BAR_WIDTH / 256, 6, r, g, b);
-    SysMenuDrawString(148, 11, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(148, 11, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
 #ifdef STAT_SEPARATE_PAGES
     SysMenuDrawString(148, 36, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawString(148, 48, g_StatLimitLevelLabels[0], TEXT_WHITE);

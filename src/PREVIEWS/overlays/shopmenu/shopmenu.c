@@ -263,19 +263,19 @@ Shop g_Shops[80] = {
     {5, 0, 6, {
         {SHOP_ENTRY_ITEM, ITEM_MIMETT_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_CURIEL_GREENS},
-        {SHOP_ENTRY_ITEM, ITEM_PAHSAN_GREENS},
+        {SHOP_ENTRY_ITEM, ITEM_PAHSANA_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_TANTAL_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_KRAKKA_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_GYSAHL_GREENS},
     }},
     {5, 0, 10, {
         {SHOP_ENTRY_ITEM, ITEM_LASAN_NUT},
-        {SHOP_ENTRY_ITEM, ITEM_SAHARA_NUT},
+        {SHOP_ENTRY_ITEM, ITEM_SARAHA_NUT},
         {SHOP_ENTRY_ITEM, ITEM_LUCHILE_NUT},
         {SHOP_ENTRY_ITEM, ITEM_PEPIO_NUT},
         {SHOP_ENTRY_ITEM, ITEM_MIMETT_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_CURIEL_GREENS},
-        {SHOP_ENTRY_ITEM, ITEM_PAHSAN_GREENS},
+        {SHOP_ENTRY_ITEM, ITEM_PAHSANA_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_TANTAL_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_KRAKKA_GREENS},
         {SHOP_ENTRY_ITEM, ITEM_GYSAHL_GREENS},
@@ -1005,8 +1005,8 @@ DISPENV g_ShopDispEnv[2];
 MenuTable g_ShopMenuTables[10]; // by ShopState
 MenuScrollbar g_ShopScrollbar;
 u8 g_ShopWork[16]; // unused in the original
+u_long g_ShopAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS];
 u_long g_ShopFontVramBackup[FONT_BACKUP_WORDS];
-u_long g_ShopAvatarVramBackup[AVATAR_BACKUP_WORDS];
 u_long g_ShopClutBackup[CLUT_BACKUP_WORDS];
 s32 g_ShopQuantity;
 s32 g_ShopPanelSlide; // frames until the sell window is in place
@@ -1428,9 +1428,9 @@ static void ShopInit(void) {
                              0, 0, 0);
     SysMenuStoreCharacterClutToRam(g_ShopClutBackup);
     DrawSync(0);
-    SysMenuStoreAvatarVram(g_ShopAvatarVramBackup);
+    SysMenuStoreFontPageVram(g_ShopFontVramBackup);
     DrawSync(0);
-    SysMenuStoreFontVram(g_ShopFontVramBackup);
+    SysMenuStoreAvatarClutVram(g_ShopAvatarClutVramBackup);
     DrawSync(0);
     SysMenuLoadAvatars();
     g_ShopState = SHOP_STATE_COMMAND;
@@ -2126,8 +2126,8 @@ static s32 ShopUpdate(s32 frame) {
 
 static void ShopRestoreVram(void) {
     SysMenuLoadCharacterClutFromRam(g_ShopClutBackup);
-    SysMenuRestoreAvatarVram(g_ShopAvatarVramBackup);
-    SysMenuRestoreFontVram(g_ShopFontVramBackup);
+    SysMenuRestoreFontPageVram(g_ShopFontVramBackup);
+    SysMenuRestoreAvatarClutVram(g_ShopAvatarClutVramBackup);
     VSync(0);
     PutDispEnv(&g_ShopDispEnv[0]);
     PutDrawEnv(&g_ShopDrawEnv[1]);

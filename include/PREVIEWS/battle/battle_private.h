@@ -1462,7 +1462,7 @@ typedef enum {
 
 // battle_turn.c
 void BattleInitScriptContext(); // the callers leave out the third argument
-void AkaoDispatchCommand(void*);
+s32 AkaoDispatchCommand(AkaoCmd* cmd);
 
 /* State of the battle-script VM interpreted by BattleOpcodeCycle. Operands are
    fetched from the script buffer g_BattleScript at `pc` and evaluated on `stack`,

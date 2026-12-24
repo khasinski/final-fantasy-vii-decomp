@@ -47,6 +47,6 @@ g_NameBuffer = 0x801D975C;
 g_NameLength = 0x801D976C;
 g_NameDrawEnvs = 0x801D9770;
 g_NameDispEnvs = 0x801D9828;
-g_NameFontBackup = 0x801D9850;
+g_NameAvatarClutBackup = 0x801D9850;
 g_NameBufferIndex = 0x801DC050;
 g_NameFadeState = 0x801DC054;

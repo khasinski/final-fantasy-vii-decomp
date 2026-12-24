@@ -199,7 +199,7 @@ extern void (*g_AkaoOpcodeHandler[96])();
 
 extern u_long g_AkaoSpuMallocRec[];
 extern u8 g_AkaoWork[];
-extern s32 g_AkaoCommandQueueId; // commands waiting in the queue
+extern s32 g_AkaoCommandQueueCount; // commands waiting in the queue
 extern s32 g_AkaoMutex;          // a command is being queued
 extern u32 g_AkaoSoundEvent;
 extern u32 g_AkaoChannelMask; // voice bit of the channel being sequenced
@@ -218,7 +218,7 @@ extern s32* g_AkaoMusicBuffer;
 extern u16* g_AkaoEffectsAll; // offsets of the two sequences of every sound
 extern u8* g_AkaoEffectsAllSeq;
 
-void AkaoMusicVolReset(void);
+void AkaoMusicVolUpdate(void);
 void AkaoExecuteCommandsQueue(void);
 void AkaoUpdateCdVolume(void);
 void AkaoUpdateNoiseVoices(void);

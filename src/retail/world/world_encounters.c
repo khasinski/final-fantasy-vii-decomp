@@ -4,7 +4,6 @@
 #include <battle/battle.h>
 #include <savevars.h>
 
-#define NORMAL_RATE 16
 #define SCENE_MASK 0x3FF
 #define PLACE_NAME (0x300 + BANK4_PLACE_NAME) // from the first memory bank
 #define PLACE_NAME_LENGTH 24
@@ -50,7 +49,7 @@ s32 WorldGetEncounterRate(void) {
     u32 rate;
 
     rate = g_EncounterRate;
-    if (rate > NORMAL_RATE) {
+    if (rate > RATE_NORMAL) {
         rate *= 2;
     }
     return rate;
@@ -59,8 +58,8 @@ s32 WorldGetEncounterRate(void) {
 s32 WorldGetPreemptiveRate(void) {
     s32 rate;
 
-    rate = g_PreemptiveRate & 0x7F;
-    if (rate > NORMAL_RATE) {
+    rate = PREEMPTIVE_CHANCE(g_PreemptiveRate);
+    if (rate > RATE_NORMAL) {
         rate *= 2;
     }
     return rate;

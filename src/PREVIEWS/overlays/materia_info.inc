@@ -160,7 +160,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 #endif
         switch (g_MateriaInfoType) {
-        case MATERIA_ABILITY_MAGIC:
+        case MATERIA_INFO_MAGIC:
             for (i = 0, line = 0; i < 5; i++) {
                 if (g_MateriaMenuInfo->attributes[i].value != 0xFF) {
                     color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;
@@ -172,13 +172,13 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                 }
             }
             break;
-        case MATERIA_ABILITY_SUMMON:
+        case MATERIA_INFO_SUMMON:
             SysMenuDrawString(20, 152,
                               SysKernGetString(KERNEL_TEXT_SUMMON, g_MateriaMenuInfo->attributes[0].value, KERNEL_NAME),
                               TEXT_WHITE);
             break;
-        case MATERIA_ABILITY_COMMAND:
-        case MATERIA_ABILITY_COMMAND2:
+        case MATERIA_INFO_COMMAND:
+        case MATERIA_INFO_ATTACK_COMMAND:
             for (i = 0, line = 0; i < 5; i++) {
                 if (g_MateriaMenuInfo->attributes[i].value != 0xFF) {
                     color = g_MateriaMenuInfo->attributes[i].selected ? TEXT_WHITE : TEXT_GREY;

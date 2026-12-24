@@ -1444,7 +1444,7 @@ s32 (*const g_BattleRndMasterJmpTbl[3])(s32) = {
 const u8 g_BattleAutoActionKindTable[3] = {CMD_MAGIC, CMD_NONE, CMD_ATTACK};
 
 // Values of a counter's command that mean a random action of the Master materia
-#define RANDOM_MASTER_COMMAND 0xFD // then magic and summon
+#define RANDOM_MASTER_COMMAND COUNTER_ANY_COMMAND // then magic and summon
 
 // Fills in the action of an auto battle materia and returns its targetFlags
 u8 BattleGetRndAutoBattleAction(s32 unitSlot, s32 kind, s32 actionId, BattleAutoAction* autoAction) {
@@ -2333,10 +2333,10 @@ void BattleActionLoadAttack(void) {
 
         g_CurrentAction->mpCost = magicRecord->mpCost;
 
-        if (magicRecord->quadraAttacksLeft && magicRecord->quadEnabled) {
+        if (magicRecord->quadraAttacksLeft && magicRecord->quadraLevel) {
             magicRecord->quadraAttacksLeft--;
 
-            BattleSetQuadraMagic(magicRecord->quadEnabled);
+            BattleSetQuadraMagic(magicRecord->quadraLevel);
             BattleQueueEvent(EVENT_QUEUE_MAIN, g_CurrentAction->actorSlot, MAIN_EVENT_MENU_LIST_FLAGS,
                              MENU_LIST_DIRTY_MAGIC | MENU_LIST_DIRTY_SUMMON);
         } else if (g_CurrentAction->cmdIndex == CMD_SUMMON) {
@@ -3292,7 +3292,7 @@ static void BattleResolveCaitSithSlotsResult(void) {
         rollSum = 4;
         for (comboIndex = 0; comboIndex < 4; comboIndex++) {
             rollSum += SysGetRandomByteRange(10) & 0xFF;
-            SysIncSeedForRandom();
+            SysNextRndTablePos();
         }
         rollSum += g_CurrentAction->characterLevel / 21;
         rollSum /= 2;
@@ -5103,7 +5103,7 @@ void BattleSetTmpDmgAsDice(void) {
         } else {
             g_BattleData.caitSithRolls[i / 2] = dieValue | 0xF0;
         }
-        SysIncSeedForRandom();
+        SysNextRndTablePos();
     }
 
     maxRepeat = 0;

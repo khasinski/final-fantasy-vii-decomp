@@ -7,6 +7,7 @@
 #include "akao.h"
 
 #define AKAO_INSTR_COUNT 0x80
+#define AKAO_INSTR_DEFAULT 20 // of the music, before the sequence picks one
 #define AKAO_INSTR2_FIRST 0x35 // first instrument owned by INSTR2
 #define AKAO_NUM_VOICES 24
 #define AKAO_FIRST_SFX_VOICE 16 // sound effects take the last voices from the music
@@ -98,7 +99,7 @@ typedef struct {
     s16* tremoloWave;
     s16* panLfoWave;
     u32 overlayChannelId;
-    s32 alternativeChannelId;
+    s32 alternativeVoice; // of a sound effect: its own voice
     u32 volumeMultiplier;
     u32 basePitch;
     s32 pitchSlide;
@@ -156,7 +157,7 @@ typedef struct {
     u16 loopTimes[4];
     s16 lengthStored;
     s16 lengthFixed;
-    s16 volBalance;
+    s16 volBalance; // music: share of the overlay voice, sound effects: volume of the slot
     s16 volBalanceSlideStep;
     s16 volPanSlideStep;
     u16 transpose;
@@ -172,8 +173,8 @@ typedef struct {
 
 typedef void (*AkaoCommandHandler)();
 extern AkaoCommandHandler g_AkaoCommandHandler[0x100];
-extern u8 g_AkaoOpcodeParamLength[0x60];
-extern u8 g_AkaoOpcodeSize[0x100]; // opcode lengths
+extern u8 g_AkaoOpcodeLength[0x60];
+extern u8 g_AkaoOpcodeSize[0x100];
 extern void (*g_AkaoOpcodeHandler[96])();
 extern u16 g_AkaoLengthTable[11];
 extern u8 g_AkaoDummyStopSequence[];
@@ -198,7 +199,7 @@ extern s32 g_AkaoVolMulMusic;
 extern u16 g_AkaoReverbPan;
 extern u16* g_AkaoEffectsAll; // offsets of the two sequences of every sound
 extern u8* g_AkaoEffectsAllSeq;
-extern s32 g_AkaoMutex;
+extern s32 g_AkaoMutex; // a command is being queued
 extern s32 g_AkaoStreamVol;
 extern s32 g_AkaoStreamPan;
 extern s32 g_AkaoCdVolSlideStep;
@@ -213,20 +214,21 @@ extern s32 g_AkaoTempoMulMusic;
 extern s32 g_AkaoControlFlags;
 extern u8* g_AkaoStreamLoopSrc;
 extern u32 g_AkaoStreamRemainingBytes;
-extern s32 g_AkaoCommandQueueId; // sound message queue count
+extern s32 g_AkaoCommandQueueCount; // commands waiting in the queue
 extern AkaoVoiceAttr g_AkaoVoiceAttr;
-extern u16 g_AkaoMusicFadeSteps; // music fade/transition steps (default 0x10)
+extern u16 g_AkaoMusicFadeSteps; // steps from one voice to the next in a crossfade
 extern AkaoChannel g_AkaoSavedChannels0[AKAO_NUM_VOICES];
 extern AkaoChannel g_AkaoSavedChannels1[AKAO_NUM_VOICES];
-extern AkaoCmd g_AkaoCommandQueue[32]; // sound messages queue
+extern AkaoCmd g_AkaoCommandQueue[32];
 extern s32 g_AkaoMusicBuffer[];
 extern u8 g_AkaoEffectsBuffer[0xC800];
 extern AkaoChannel g_Channels[];
+// voiceAttr.mask of g_Channels[16] and [17], whose voices the stream takes
 extern s32 g_AkaoStreamVoice16UpdateMask;
 extern s32 g_AkaoStreamVoice17UpdateMask;
 extern s32 g_AkaoMusicSlot; // Set of g_Channels being sequenced, 0 = first set, 1 = second set
 
-// Integer part of a 16.16 fixed point global, and the low byte of it.
+// Integer part of a 16.16 fixed point value, and the low byte of it.
 #define FIXED_HI(x) (*((u16*)&(x) + 1))
 #define FIXED_U8(x) (*((u8*)&(x) + 2))
 extern SpuReverbAttr g_ReverbAttr;
@@ -246,7 +248,7 @@ extern u16 g_AkaoLastHcount;    // VSync(1) horizontal count at the previous Aka
 
 extern AkaoInstrument g_AkaoInstrument[AKAO_INSTR_COUNT];
 extern u8 g_AkaoSpuMallocRec[SPU_MALLOC_RECSIZ * (4 + 1)];
-extern s32 g_AkaoFrameTimeTotal;
+extern s32 g_AkaoUpdateTimeTotal;
 extern u16 g_AkaoSlideTick;
 
 long AkaoMain(void);

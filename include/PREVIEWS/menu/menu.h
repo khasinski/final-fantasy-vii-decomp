@@ -34,7 +34,7 @@ typedef enum {
 #define KERNEL_NAME 8
 
 // Entries of KERNEL_TEXT_MENU.
-#define MENU_TEXT_LIMIT 9
+#define MENU_TEXT_EXP 9
 #define MENU_TEXT_ENTER_NAME 10
 #define MENU_TEXT_ELEMENTS 11
 #define MENU_TEXT_SLOTS 0x28
@@ -55,21 +55,13 @@ typedef enum {
 
 #define PARTY_PORTRAIT_V(slot) ((slot) * 48 + 56)
 #define PARTY_PORTRAIT_CLUT(slot) ((slot) + 13)
-#define AVATAR_BACKUP_WORDS 2880
-#define FONT_BACKUP_WORDS 2560
+#define FONT_BACKUP_WORDS 2880
+#define AVATAR_CLUT_BACKUP_WORDS 2560
 #define CLUT_BACKUP_WORDS 384
 
 // Entry of the whole list the cursor is on.
 #define CURSOR_ROW(table) ((table).row + (table).rowOffset)
 #define CURSOR_CELL(table) (CURSOR_ROW(table) * 2 + (table).column) // in a list of two columns
-
-// g_MateriaInfoType: what the abilities of the parsed materia are.
-enum {
-    MATERIA_ABILITY_MAGIC = 1,
-    MATERIA_ABILITY_SUMMON = 2,
-    MATERIA_ABILITY_COMMAND = 3,
-    MATERIA_ABILITY_COMMAND2 = 0x13,
-};
 
 // Rows of the text table the materia and the shop menu have in common.
 typedef enum {
@@ -92,15 +84,6 @@ typedef enum {
     MATERIA_TEXT_MAX_HP_UP = 28,
     MATERIA_TEXT_MAX_MP_UP = 29,
 } MateriaText;
-
-// Materia slot types of WeaponRecord and ArmorRecord. A linked pair is a left
-// slot followed by a right one.
-typedef enum {
-    SLOT_NONE = 0,
-    SLOT_LINK_RIGHT = 3,
-    SLOT_GROWTH = 5, // this and above: slots that let materia grow
-    SLOT_GROWTH_LINK_RIGHT = 7,
-} MateriaSlotType;
 
 // Rows of g_EquipText and g_ShopEquipText. The first ones are the names of the EquipKind.
 typedef enum {

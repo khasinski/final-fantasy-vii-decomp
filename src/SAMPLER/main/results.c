@@ -46,7 +46,7 @@ void SysAddBattleEarnedItems(void) {
     u16 quantity;
 
     for (i = 0; i < LEN(g_BattleRewards.items); i++) {
-        if (g_BattleRewards.items[i].enabled == 0) {
+        if (g_BattleRewards.items[i].taken == 0) {
             continue;
         }
         id = g_BattleRewards.items[i].id;

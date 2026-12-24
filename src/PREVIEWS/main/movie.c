@@ -10,7 +10,7 @@ typedef enum {
     MOVIE_STREAM,      // streamed from disc, with sound and camera data
     MOVIE_NONE,        // no movie
     MOVIE_MEMORY_LOOP, // loaded whole, repeats
-    MOVIE_MEMORY_ONCE, // loaded whole, stops after the last frame
+    MOVIE_MEMORY_ONCE, // loaded whole, plays once
 } MovieMode;
 
 // Entry of MOVIE_ID.BIN.
@@ -29,7 +29,7 @@ typedef struct {
             u16 height;
         } size;
     } params;
-    u16 frames;
+    u16 frames; // the movie ends at this frame; streams count from 1, movies in memory from 0
     u16 mode; // enum MovieMode
 } MovieInfo;
 
@@ -45,7 +45,7 @@ typedef struct {
     s32 finished;
     s32 rgb24;
     RECT slice; // next strip to load into VRAM
-    RECT rect;
+    RECT rect;  // of the picture, but w is its right edge in VRAM and h its lower edge
     u16 mode; // enum MovieMode
 } MovieState;
 
@@ -61,7 +61,7 @@ typedef union {
 #define MEMORY_VLC_SIZE 51200
 #define MEMORY_SLICE_SIZE (16 * 224 * 2)
 #define MOVIE_TIMEOUT 0x800000 // polls before giving up on the decoder or the disc
-#define MOVIE_FADE_FRAMES 15   // sound fades out over the last frames
+#define MOVIE_FADE_FRAMES 15   // the sound starts to fade out this many frames before the end
 #define MOVIE_READ_MODE (CdlModeStream | CdlModeSpeed | CdlModeRT | CdlModeSize1)
 
 MovieCameraData g_MovieCameraData;
@@ -117,7 +117,8 @@ void SysMovieLoadMovieSettings(void) {
     } while (status);
 }
 
-// Starts movie number `movie` with its buffers at `buffer`; returns the first free address after them.
+// Starts movie number `movie` with its buffers at `buffer`; returns the first free address after them,
+// or NULL if the drive is busy or there is no such movie.
 void* SysMoviePlay(void* buffer, s32 movie) {
     u16 frames;
 
@@ -127,9 +128,9 @@ void* SysMoviePlay(void* buffer, s32 movie) {
     g_AkaoCmd.params[0] = 30;
     g_AkaoCmd.params[1] = 0x7FFF;
     if (g_CdRequest.disc == 1) {
-        if (movie == 38) {
+        if (movie == 38) { // HIWIND0.MOV
             g_AkaoCmd.params[1] = 0;
-        } else if (movie == 49) {
+        } else if (movie == 49) { // GOLD7_2.MOV
             g_AkaoCmd.params[1] = 0x1800;
         }
     }
@@ -238,7 +239,8 @@ void CdOpMovieBuffer(void) {
     g_Movie.rgb24 = 0;
 }
 
-// Decodes the first frame once enough is buffered; returns the CD step, CDOP_MOVIE_PLAY when playing.
+// Decodes the first frame once enough is buffered; returns the CD step, CDOP_MOVIE_PLAY when playing,
+// or 0 if no frame came.
 s32 SysMovieStartPlay(void) {
     u32 i;
     u16 rgb24;
@@ -363,6 +365,7 @@ void CdOpMoviePlay(void) {
         DecDCTout(g_Movie.image, g_Movie.slice.w * g_Movie.slice.h / 2);
         g_Movie.bufferIndex = !g_Movie.bufferIndex;
         DecDCTvlc(SysCdromGetPackPointer(s_MoviePack, s_MoviePackIndex), g_Movie.buffers[g_Movie.bufferIndex]);
+        // The last frame is decoded too, but the movie ends before it is shown
         if (s_MoviePackIndex++ >= g_Movie.frames) {
             SysMovieAbortPlay();
         }

@@ -340,7 +340,7 @@ typedef struct {
 
 extern WorldEntrance g_WorldEntrances[]; // two for each field that has an entrance on the map
 extern s32 g_WorldDataFiles[];
-extern s32 g_WorldRestFiles[];      // what is missing in the preloaded module
+extern s32 g_WorldRestFiles[];      // what is loaded when the textures are there already
 extern s32 g_WorldMapQuarters[];    // groups of four blocks, one for each position
 extern s32 g_WorldCharacterFiles[]; // pairs of sector and size
 extern s32 g_WorldMapFiles[];
@@ -384,7 +384,7 @@ extern s32 g_WorldGroundHeight;
 extern s32 g_WorldInputDelay;
 extern s32 g_WorldInputOn;
 extern s32 g_WorldPlayerDirection;
-extern s32 g_WorldPreloadedModule;
+extern s32 g_WorldPreloadedTextures;
 extern s32 g_WorldScreenShift;
 extern s32 g_WorldScreenTargetShift;
 extern s32 g_WorldSkyVisible;

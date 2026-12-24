@@ -291,23 +291,23 @@ inline void AkaoSoundChannelsClear(u16 firstChannel, u16 size) {
     }
 }
 
-void AkaoSoundVolReset(void);
+void AkaoSoundVolUpdate(void);
 
 inline void AkaoCmd_80_SetStereoMode(void) {
     g_AkaoConfig->stereoMono = AKAO_STEREO;
-    AkaoMusicVolReset();
-    AkaoSoundVolReset();
+    AkaoMusicVolUpdate();
+    AkaoSoundVolUpdate();
 }
 
 inline void AkaoResetVolume(void) {
-    AkaoMusicVolReset();
-    AkaoSoundVolReset();
+    AkaoMusicVolUpdate();
+    AkaoSoundVolUpdate();
 }
 
 inline void AkaoCmd_81_SetMonoMode(void) {
     g_AkaoConfig->stereoMono = AKAO_MONO;
-    AkaoMusicVolReset();
-    AkaoSoundVolReset();
+    AkaoMusicVolUpdate();
+    AkaoSoundVolUpdate();
 }
 
 inline void AkaoSoundGetSequence(u8** outSeq, u16 index) {
@@ -318,13 +318,13 @@ inline AkaoCmd* AkaoGetCommandQueue(void) {
     AkaoCmd* command;
 
     command = g_AkaoCommandQueue;
-    command += g_AkaoCommandQueueId;
-    g_AkaoCommandQueueId++;
+    command += g_AkaoCommandQueueCount;
+    g_AkaoCommandQueueCount++;
     return command;
 }
 
 // Has the volume of every music voice sent to the SPU again.
-inline void AkaoMusicVolReset(void) {
+inline void AkaoMusicVolUpdate(void) {
     AkaoChannel* channel;
     u32 active;
     u32 mask;
@@ -344,7 +344,7 @@ inline void AkaoMusicVolReset(void) {
     }
 }
 
-inline void AkaoSoundVolReset(void) {
+inline void AkaoSoundVolUpdate(void) {
     AkaoChannel* channel;
     u32 active;
     u32 mask;
@@ -367,7 +367,7 @@ inline void AkaoSoundVolReset(void) {
 inline void AkaoCmd_C0_VolumeSet(AkaoCmd* cmd) {
     g_AkaoConfig->volMulMusic = (cmd->params[0] & AKAO_VOL_MAX) << 16;
     g_AkaoConfig->volMulMusicSlideSteps = 0;
-    AkaoMusicVolReset();
+    AkaoMusicVolUpdate();
 }
 
 inline void AkaoCmd_C1_VolSlideFromCurr(AkaoCmd* cmd) {
@@ -377,7 +377,7 @@ inline void AkaoCmd_C1_VolSlideFromCurr(AkaoCmd* cmd) {
     g_AkaoConfig->volMulMusicSlideStep =
         ((s32)((cmd->params[1] & AKAO_VOL_MAX) << 16) - g_AkaoConfig->volMulMusic) / steps;
     g_AkaoConfig->volMulMusicSlideSteps = steps;
-    AkaoMusicVolReset();
+    AkaoMusicVolUpdate();
 }
 
 inline void AkaoCmd_C2_VolSlideBetweenTargets(AkaoCmd* cmd) {
@@ -388,7 +388,7 @@ inline void AkaoCmd_C2_VolSlideBetweenTargets(AkaoCmd* cmd) {
     g_AkaoConfig->volMulMusicSlideStep =
         ((s32)((cmd->params[2] & AKAO_VOL_MAX) << 16) - g_AkaoConfig->volMulMusic) / steps;
     g_AkaoConfig->volMulMusicSlideSteps = steps;
-    AkaoMusicVolReset();
+    AkaoMusicVolUpdate();
 }
 
 inline void AkaoCmd_C8_SetCdVol(AkaoCmd* cmd) {
@@ -798,7 +798,7 @@ void AkaoExecuteCommandsQueue(void) {
     u16 i;
 
     cmd = g_AkaoCommandQueue;
-    if (g_AkaoCommandQueueId == 0) {
+    if (g_AkaoCommandQueueCount == 0) {
         return;
     }
     do {
@@ -1089,5 +1089,5 @@ void AkaoExecuteCommandsQueue(void) {
             break;
         }
         cmd++;
-    } while (--g_AkaoCommandQueueId);
+    } while (--g_AkaoCommandQueueCount);
 }

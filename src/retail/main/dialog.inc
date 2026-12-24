@@ -120,7 +120,7 @@ u8* str;
                     }
                     g_PolyPtr.sprt->w = 16;
                     g_PolyPtr.sprt->h = 16;
-                    g_PolyPtr.sprt->clut = GetClut(0x100, 0x1EA);
+                    g_PolyPtr.sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 10);
                     AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
                     str++;
 
@@ -149,6 +149,7 @@ u8* str;
                     clutY = s_DialogColor + FONT_CLUT_Y;
                 } else {
                     if (s_DialogColor == 0) {
+                        // Bug: str does not advance, so the rest of the text is missing in the dark phase.
                         x += clutX;
                         continue;
                     }

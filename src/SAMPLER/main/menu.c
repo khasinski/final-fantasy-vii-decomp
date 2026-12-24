@@ -9,7 +9,7 @@
 #define SCREEN_W 384
 #define SCREEN_H 224
 #define WINDOW_W 364 // window over the whole width
-// g_MenuSlideFrame falls from SLIDE_START to SLIDE_REST and rises again when the windows leave
+// g_MenuSlidePos falls from SLIDE_START to SLIDE_REST and rises again when the windows leave
 #define SLIDE_REST 20   // the windows are in place
 #define SLIDE_START 100 // the windows are off the screen
 #define ROW_H 56        // party member window
@@ -76,7 +76,7 @@ u8 g_BattleResultCounting = 0;
 static s32 g_RewardMenuHasItems;
 static s32 s_RewardTimer; // never read
 static OT_TYPE* g_MenuOT;
-static s16 g_MenuSlideFrame;
+static s16 g_MenuSlidePos;
 static s16 g_MenuFadeLevel;
 static s32 s_MenuFadeStep; // unused
 static s16 g_BattleResultStarted;
@@ -104,7 +104,7 @@ static void SysMenuPlaySoundSlot2(u16 sound) {
 }
 
 void SysMenuRunBattleResult(void) {
-    g_MenuSlideFrame = 150;
+    g_MenuSlidePos = 150;
     g_MenuFadeLevel = 255;
     SysMenuInit();
     SysMenuBattleResultLoop();
@@ -149,12 +149,12 @@ static void SysMenuUpdateRewards(void) {
                 if (g_RewardMenuTable.row == REWARD_ROW_TAKE_ALL) {
                     SysMenuSound(SFX_MENU_CURSOR_MOVE);
                     for (i = 0; i < LEN(g_BattleRewards.items); i++) {
-                        g_BattleRewards.items[i].enabled = 1;
+                        g_BattleRewards.items[i].taken = 1;
                     }
                     g_RewardMenuTable.row = REWARD_ROW_EXIT;
                 } else if (g_RewardMenuTable.row != REWARD_ROW_EXIT) {
                     SysMenuSound(SFX_MENU_CURSOR_MOVE);
-                    g_BattleRewards.items[g_RewardMenuTable.row - 1].enabled ^= 1;
+                    g_BattleRewards.items[g_RewardMenuTable.row - 1].taken ^= 1;
                 }
             }
         }
@@ -198,8 +198,8 @@ static void SysMenuUpdateRewards(void) {
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
             if (g_BattleRewards.items[i].id != -1) {
                 SysMenuDrawDigitsWithoutLeadingZeroes(156, i * 32 + 85, g_BattleRewards.items[i].quantity, 2,
-                                                      g_BattleRewards.items[i].enabled ? COLOR_GREY : COLOR_WHITE);
-                if (g_BattleRewards.items[i].enabled) {
+                                                      g_BattleRewards.items[i].taken ? COLOR_GREY : COLOR_WHITE);
+                if (g_BattleRewards.items[i].taken) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(332, i * 32 + 85, g_BattleRewards.items[i].quantity, 2,
                                                           COLOR_WHITE);
                 }
@@ -218,8 +218,8 @@ static void SysMenuUpdateRewards(void) {
         for (i = 0; i < LEN(g_BattleRewards.items); i++) {
             if (g_BattleRewards.items[i].id != -1) {
                 SysMenuDrawString(48, i * 32 + 83, SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id),
-                                  g_BattleRewards.items[i].enabled ? COLOR_GREY : COLOR_WHITE);
-                if (g_BattleRewards.items[i].enabled) {
+                                  g_BattleRewards.items[i].taken ? COLOR_GREY : COLOR_WHITE);
+                if (g_BattleRewards.items[i].taken) {
                     SysMenuDrawString(224, i * 32 + 83, SysKernGetString(STRING_ITEM, g_BattleRewards.items[i].id),
                                       COLOR_WHITE);
                 }
@@ -278,25 +278,25 @@ static void SysMenuUpdateExpResult(void) {
     s16 y;
     s16 color;
 
-    SysMenuDrawTexturedRect((s16)(344 - g_MenuSlideFrame * 184 / SLIDE_REST), 40, 248, 8, 8, 8, 1, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(295 - g_MenuSlideFrame * 184 / SLIDE_REST, 40, g_BattleRewards.exp, 7,
+    SysMenuDrawTexturedRect((s16)(344 - g_MenuSlidePos * 184 / SLIDE_REST), 40, 248, 8, 8, 8, 1, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(295 - g_MenuSlidePos * 184 / SLIDE_REST, 40, g_BattleRewards.exp, 7,
                                           COLOR_WHITE);
-    SysMenuDrawTexturedRect((s16)(g_MenuSlideFrame * 176 / SLIDE_REST + 160), 40, 248, 8, 8, 8, 1, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(g_MenuSlideFrame * 176 / SLIDE_REST + 111, 40, g_BattleRewards.ap, 7,
+    SysMenuDrawTexturedRect((s16)(g_MenuSlidePos * 176 / SLIDE_REST + 160), 40, 248, 8, 8, 8, 1, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(g_MenuSlidePos * 176 / SLIDE_REST + 111, 40, g_BattleRewards.ap, 7,
                                           COLOR_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
-    SysMenuDrawString(16, 44 - g_MenuSlideFrame * 32 / SLIDE_REST,
+    SysMenuDrawString(16, 44 - g_MenuSlidePos * 32 / SLIDE_REST,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP), COLOR_WHITE);
-    SysMenuDrawString(222 - g_MenuSlideFrame * 184 / SLIDE_REST, 37,
+    SysMenuDrawString(222 - g_MenuSlidePos * 184 / SLIDE_REST, 37,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP), COLOR_WHITE);
-    SysMenuDrawString(g_MenuSlideFrame * 176 / SLIDE_REST + 48, 38,
+    SysMenuDrawString(g_MenuSlidePos * 176 / SLIDE_REST + 48, 38,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP), COLOR_WHITE);
-    SysMenuSetWindowRect(&win, 0, (s16)(32 - g_MenuSlideFrame * 32 / SLIDE_REST), WINDOW_W, 32);
+    SysMenuSetWindowRect(&win, 0, (s16)(32 - g_MenuSlidePos * 32 / SLIDE_REST), WINDOW_W, 32);
     SysMenuDrawWindow(&win);
-    SysMenuSetWindowRect(&win, (s16)(184 - g_MenuSlideFrame * 184 / SLIDE_REST), 32, 184, 24);
+    SysMenuSetWindowRect(&win, (s16)(184 - g_MenuSlidePos * 184 / SLIDE_REST), 32, 184, 24);
     SysMenuDrawWindow(&win);
-    SysMenuSetWindowRect(&win, (s16)(g_MenuSlideFrame * 176 / SLIDE_REST), 32, 188, 24);
+    SysMenuSetWindowRect(&win, (s16)(g_MenuSlidePos * 176 / SLIDE_REST), 32, 188, 24);
     SysMenuDrawWindow(&win);
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.party[Savemap.partyID[i]].hp != 0) {
@@ -308,7 +308,7 @@ static void SysMenuUpdateExpResult(void) {
         } else {
             color = COLOR_RED;
         }
-        y = (i * ROW_H + ROW_H) * g_MenuSlideFrame / SLIDE_REST;
+        y = (i * ROW_H + ROW_H) * g_MenuSlidePos / SLIDE_REST;
         SysMenuDrawString(226, y + 11, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL), color);
         SysMenuDrawString(88, y + 11, Savemap.party[Savemap.partyID[i]].name, color);
         SysMenuDrawString(111, y + 34, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL), color);
@@ -339,25 +339,25 @@ static void SysMenuUpdateExpResult(void) {
         SysMenuSetWindowRect(&win, 0, y, WINDOW_W, ROW_H);
         SysMenuDrawWindow(&win);
     }
-    if (g_MenuSlideFrame == SLIDE_REST && g_BattleResultCounting && g_Pad0KeysPressed) {
+    if (g_MenuSlidePos == SLIDE_REST && g_BattleResultCounting && g_Pad0KeysPressed) {
         g_BattleResultFadingIn = 1;
         g_MenuSlideStep = 3;
         g_MenuFadeStep = -3;
         g_BattleResultState = RESULT_EXP_TO_REWARDS;
         g_MenuFadeLevel = 255;
     }
-    g_MenuSlideFrame += g_MenuSlideStep;
-    if (g_BattleResultState == RESULT_EXP && g_MenuSlideFrame < SLIDE_REST) {
-        g_MenuSlideFrame = SLIDE_REST;
+    g_MenuSlidePos += g_MenuSlideStep;
+    if (g_BattleResultState == RESULT_EXP && g_MenuSlidePos < SLIDE_REST) {
+        g_MenuSlidePos = SLIDE_REST;
         if (g_Pad0KeysPressed) {
             g_BattleResultCounting = 1;
             for (i = 0; i < LEN(g_BattleRewards.items); i++) {
-                g_BattleRewards.items[i].enabled = 0;
+                g_BattleRewards.items[i].taken = 0;
             }
         }
     }
-    if (g_MenuSlideFrame > SLIDE_START) {
-        g_MenuSlideFrame = SLIDE_START;
+    if (g_MenuSlidePos > SLIDE_START) {
+        g_MenuSlidePos = SLIDE_START;
     }
     if (g_BattleResultCounting && SysResultsExpUpdate() && (g_BattleResultFrame & 2)) {
         SysMenuPlaySoundSlot2(SFX_ASCENDING_CHIME);
@@ -415,7 +415,7 @@ void SysMenuDrawBattleResult(void) {
         SysMenuUpdateExpResult();
         break;
     case RESULT_EXP_TO_REWARDS:
-        if (g_MenuSlideFrame == SLIDE_START) {
+        if (g_MenuSlidePos == SLIDE_START) {
             SysMenuUpdateRewards();
         } else {
             SysMenuUpdateExpResult();
@@ -445,7 +445,7 @@ void SysMenuInitBattleResult(void) {
     s32 unused[2];
 
     s_RewardTimer = 100;
-    g_MenuSlideFrame = SLIDE_START;
+    g_MenuSlidePos = SLIDE_START;
     g_BattleResultStarted = 0;
     g_MenuRenderBufferIndex = 0;
     g_BattleResultState = RESULT_EXP;

@@ -6,18 +6,18 @@
 
 typedef enum {
     CDOP_IDLE,           // nothing in progress
-    CDOP_SEEK,           // send Setloc for a seek-only request
-    CDOP_SEEK_WAIT,      // wait for the seek, then CALLBACK
+    CDOP_SEEK,           // send Setloc for a request that reads nothing
+    CDOP_SEEK_WAIT,      // wait for Setloc, then CALLBACK
     CDOP_READ_SEEK,      // send Setloc for a raw file read
-    CDOP_READ_SEEK_WAIT, // wait for the seek, then READ
+    CDOP_READ_SEEK_WAIT, // wait for Setloc, then READ
     CDOP_READ,           // start CdRead of the whole file
     CDOP_READ_WAIT,      // wait for CdRead, then CALLBACK
     CDOP_STOPPED,        // drive stopped, SysCdromRecover recovers it
     CDOP_MOVIE_PLAY,     // movie is streaming
     CDOP_MOVIE_BUFFER,   // movie stream started, waiting for the first frame
     CDOP_MOVIE_READY,    // movie buffered, waiting for playback to start
-    CDOP_LZS_SEEK,       // seek to next lzs chunk
-    CDOP_LZS_SEEK_WAIT,  // wait for the seek, then LZS_READ
+    CDOP_LZS_SEEK,       // send Setloc for the next lzs chunk
+    CDOP_LZS_SEEK_WAIT,  // wait for Setloc, then LZS_READ
     CDOP_LZS_READ,       // start CdRead of up to 8 sectors
     CDOP_LZS_READ_WAIT,  // wait for CdRead, extract the chunk, then LZS_SEEK or CALLBACK
     CDOP_CALLBACK = 16,  // go IDLE and invoke the user callback

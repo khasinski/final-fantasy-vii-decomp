@@ -28,7 +28,7 @@ Macros inspired by CTRLLER.H from SDK samples.
 #define GET_KEYS(x) (~((x)[3] | ((x)[2] << 8)))
 
 PadRepeatState s_PadRepeatState = {{0}, {0}};
-PadRepeatState s_PadFastRepeatState = {{0}, {0}};
+PadRepeatState s_PadBattleRepeatState = {{0}, {0}};
 u8 s_PadsInitialized = 0;
 u8 s_TutorialMessageVisible = 0;
 s16 s_TutorialMessageX = 0;
@@ -274,22 +274,22 @@ void InputUpdateBattleKeyStates(void) {
     // g_Pad0BattleKeysRepeat is not cleared per call so if a release immediately follows a repeat, that repeat state
     // can survive through the next call to this function.
     if (g_Pad0BattleKeys != g_Pad0BattleKeysPrev) {
-        s_PadFastRepeatState.enabled[0] = 0;
-        s_PadFastRepeatState.counter[0] = 0;
-    } else if (s_PadFastRepeatState.enabled[0]) {
-        if (s_PadFastRepeatState.counter[0] == 1) {
+        s_PadBattleRepeatState.enabled[0] = 0;
+        s_PadBattleRepeatState.counter[0] = 0;
+    } else if (s_PadBattleRepeatState.enabled[0]) {
+        if (s_PadBattleRepeatState.counter[0] == 1) {
             g_Pad0BattleKeysRepeat = g_Pad0BattleKeys;
-            s_PadFastRepeatState.counter[0] = 0;
+            s_PadBattleRepeatState.counter[0] = 0;
         } else {
-            s_PadFastRepeatState.counter[0]++;
+            s_PadBattleRepeatState.counter[0]++;
             g_Pad0BattleKeysRepeat = 0;
         }
     } else {
-        if (s_PadFastRepeatState.counter[0] == 7) {
-            s_PadFastRepeatState.enabled[0] = 1;
-            s_PadFastRepeatState.counter[0] = 0;
+        if (s_PadBattleRepeatState.counter[0] == 7) {
+            s_PadBattleRepeatState.enabled[0] = 1;
+            s_PadBattleRepeatState.counter[0] = 0;
         } else {
-            s_PadFastRepeatState.counter[0]++;
+            s_PadBattleRepeatState.counter[0]++;
         }
         g_Pad0BattleKeysRepeat = 0;
     }
@@ -297,22 +297,22 @@ void InputUpdateBattleKeyStates(void) {
     g_Pad1BattleKeysPressed = g_Pad1BattleKeys ^ g_Pad1BattleKeysPrev;
     g_Pad1BattleKeysPressed &= g_Pad1BattleKeys;
     if (g_Pad1BattleKeys != g_Pad1BattleKeysPrev) {
-        s_PadFastRepeatState.enabled[1] = 0;
-        s_PadFastRepeatState.counter[1] = 0;
-    } else if (s_PadFastRepeatState.enabled[1]) {
-        if (s_PadFastRepeatState.counter[1] == 1) {
+        s_PadBattleRepeatState.enabled[1] = 0;
+        s_PadBattleRepeatState.counter[1] = 0;
+    } else if (s_PadBattleRepeatState.enabled[1]) {
+        if (s_PadBattleRepeatState.counter[1] == 1) {
             g_Pad1BattleKeysRepeat = g_Pad1BattleKeys;
-            s_PadFastRepeatState.counter[1] = 0;
+            s_PadBattleRepeatState.counter[1] = 0;
         } else {
-            s_PadFastRepeatState.counter[1]++;
+            s_PadBattleRepeatState.counter[1]++;
             g_Pad1BattleKeysRepeat = 0;
         }
     } else {
-        if (s_PadFastRepeatState.counter[1] == 7) {
-            s_PadFastRepeatState.enabled[1] = 1;
-            s_PadFastRepeatState.counter[1] = 0;
+        if (s_PadBattleRepeatState.counter[1] == 7) {
+            s_PadBattleRepeatState.enabled[1] = 1;
+            s_PadBattleRepeatState.counter[1] = 0;
         } else {
-            s_PadFastRepeatState.counter[1]++;
+            s_PadBattleRepeatState.counter[1]++;
         }
         g_Pad1BattleKeysRepeat = 0;
     }
@@ -370,6 +370,7 @@ void InputUpdateKeyStates(void) {
 
     g_Pad1KeysPressed = g_Pad1Keys ^ g_Pad1KeysPrev;
     g_Pad1KeysPressed &= g_Pad1Keys;
+    // BUG: g_Pad1KeysRepeat is not cleared when the keys change, so the last repeat can stay for one more call
     if (g_Pad1Keys != g_Pad1KeysPrev) {
         s_PadRepeatState.enabled[1] = 0;
         s_PadRepeatState.counter[1] = 0;

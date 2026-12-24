@@ -54,7 +54,7 @@ s32 g_EngineErrorTimer;
 #ifndef KERNEL_RETAIL_TEXT
 u8 g_EnemyHpText[16] = {63, 63, 187, 195, 213, 236, 255, 255, 212, 236, 255, 255, 255, 255, 0, 0};
 #endif
-s32 g_KernelEmptyText = 255; // just the terminator
+s32 g_KernelEmptyText = TEXT_END; // just the terminator
 
 static s32 g_KernelTextBlockCount;
 static s32 g_KernelTextSize;
@@ -85,7 +85,7 @@ u8* SysKernTextAlloc(s32 size) {
     return g_KernelTextBuffer + offset;
 }
 
-// Submenu a spell or an item opens in battle, -1 for none
+// What the battle shows of the targets while one is picked for a spell or an item, -1 for nothing
 s32 SysKernGetConditionSubmenu(s32 type, s32 id) {
     s32 result;
     u8 submenu;
@@ -217,8 +217,8 @@ static u8* SysExpandBattleString(u8* dst, const u8* src) {
     return dst;
 }
 
-// Unpacks a string with back references into a buffer of its own
-static u8* SysDecompKernStringWithF9(u8* src, u8* dst) {
+// Unpacks a string into a buffer of its own. The back references copy from packed
+static u8* SysDecompKernStringWithF9(u8* src, u8* packed) {
     static u8 unpacked[0x100];
     u8 value;
     s32 pos;
@@ -250,7 +250,7 @@ static u8* SysDecompKernStringWithF9(u8* src, u8* dst) {
 #endif
             len = (value >> 6) * 2 + 4;
             for (count = 0; count < len; count++) {
-                value = dst[off++];
+                value = packed[off++];
                 unpacked[i++] = value;
             }
 #ifdef KERNEL_RETAIL_TEXT
@@ -312,7 +312,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
         }
     }
 
-    if (type == STRING_LIMIT && index == 0x7F) {
+    if (type == STRING_LIMIT && index == LIMIT_CMD_NONE) {
         index = 0xFF;
     }
 
@@ -393,6 +393,8 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
                 } else {
                     text = SysGetKernBattleTextPtr(index);
                 }
+                // BUG: a back reference behind an argument copies from the wrong place, the distance is
+                // counted in the expanded string but the bytes come from the packed one
                 result = SysDecompKernStringWithF9(SysExpandBattleString(buffer, text), text);
                 break;
 
@@ -513,7 +515,7 @@ s32 SysResultsExpUpdate(s32 finishAll) {
     return g_ResultsExpDoneMask != ALL_COUNTED;
 }
 
-// Puts the items won in the inventory
+// Puts the items taken in the inventory
 void SysAddBattleEarnedItems(void) {
     s32 i;
     s32 j;
@@ -523,7 +525,7 @@ void SysAddBattleEarnedItems(void) {
     u16 entry;
 
     for (i = 0; i < LEN(g_BattleRewards.items); i++) {
-        if (g_BattleRewards.items[i].enabled == 0) {
+        if (g_BattleRewards.items[i].taken == 0) {
             continue;
         }
         id = g_BattleRewards.items[i].id;
@@ -551,9 +553,9 @@ void SysAddBattleEarnedItems(void) {
                 Savemap.inventory[freeSlot] = INV_ENTRY(quantity, id);
             }
         } else {
-            // scans 0x100 slots, past MAX_MATERIA_COUNT (200)
+            // BUG: goes past the MAX_MATERIA_COUNT slots, into the materia Yuffie has stolen and the bytes behind it
             for (j = 0; j < 0x100; j++) {
-                if (Savemap.materia[j] != -1) {
+                if (Savemap.materia[j] != MATERIA_EMPTY) {
                     continue;
                 }
                 quantity--;
@@ -566,13 +568,14 @@ void SysAddBattleEarnedItems(void) {
     }
 }
 
+// Attack of a limit, counted from LIMIT_START, or LIMIT_CMD_NONE
 s32 SysGetLimitCmdId(s32 charId, s32 limitIndex) {
     s32 unused[12]; // not used; the stack frame has room for it
     s32 cmdId;
 
     cmdId = LIMIT_CMD_NONE;
     if (charId >= 0 && charId < NUM_CHARACTERS) {
-        // Explicit (limitIndex + addr) order required for matching codegen.
+        // the casts are needed by the compiler, an array index adds in the other order
         u32 addr = (u32)g_CharacterTable[charId].limitCmdId;
         cmdId = *(u8*)(limitIndex + addr) - LIMIT_START;
     }

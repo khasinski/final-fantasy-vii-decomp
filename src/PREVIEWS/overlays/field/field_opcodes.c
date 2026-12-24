@@ -145,7 +145,7 @@ char g_DebugText[32];
 char g_DebugMessageBuffer[288];
 u16 g_SplitJoinOrigMoveSpeed[24]; // by model
 u8 g_EntityForSplitJoin;
-u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
+u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
 u8 g_DebugActorTraced[MAX_ENTITIES];
 s16 g_LockedMovieFrame;
 
@@ -1940,7 +1940,7 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
 
 s32 OpcodeFuncRet(void) {
     u16* fieldScriptPC;
-    u16 (*savedPC)[NUM_PRIORITIES];
+    u16 (*savedPC)[NUM_SCRIPT_PRIORITIES];
     u16* savedRow;
     u16 scriptPc;
     u32 entity;
@@ -6127,8 +6127,8 @@ static void SystemRestoreParty(void) {
 
     SystemRefreshParty();
     for (i = 0; i < NUM_PARTY; i++) {
-        SystemMenuAddHpByPartyId(i, MAX_HP);
-        SystemMenuAddMpByPartyId(i, MAX_MP);
+        SystemMenuAddHpByPartyId(i, FULL_HEAL);
+        SystemMenuAddMpByPartyId(i, FULL_HEAL);
         if (Savemap.partyID[i] != CHAR_EMPTY && g_BattleCharIdToCharId[Savemap.partyID[i]] < NUM_CHARACTERS) {
             Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].status_flags = 0;
         }
@@ -6173,8 +6173,8 @@ s32 OpcodeFuncHmpmx(void) {
     }
     SystemRefreshParty();
     for (i = 0; i < NUM_PARTY; i++) {
-        SystemMenuAddHpByPartyId(i, MAX_HP);
-        SystemMenuAddMpByPartyId(i, MAX_MP);
+        SystemMenuAddHpByPartyId(i, FULL_HEAL);
+        SystemMenuAddMpByPartyId(i, FULL_HEAL);
     }
     PC_INC(1);
     return 0;

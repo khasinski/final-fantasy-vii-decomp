@@ -6,7 +6,7 @@
 #define FIELD_MAP(name) DISC_FILE(FIELD_##name##_DAT), DISC_FILE(FIELD_##name##_MIM), DISC_FILE(FIELD_##name##_BSX)
 
 #ifdef RETAIL_JP
-Yamada g_WorldModuleFile = {DISC_FILE(WORLD_WM_PRE)};
+Yamada g_WorldTexturesFile = {DISC_FILE(WORLD_WM_PRE)};
 #endif
 
 u32 g_FieldFileInfo[] = {
@@ -177,5 +177,5 @@ u32 g_FieldFileInfo[] = {
 };
 
 #ifndef RETAIL_JP
-Yamada g_WorldModuleFile = {DISC_FILE(WORLD_WM_PRE)};
+Yamada g_WorldTexturesFile = {DISC_FILE(WORLD_WM_PRE)};
 #endif

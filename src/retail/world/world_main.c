@@ -260,7 +260,7 @@ s32 WmGetChocoboKind(void) { return g_WorldChocoboKind; }
 // Never called
 void WorldUnusedCallback(void) {}
 
-s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedModule) {
+s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
     VECTOR position;
 #ifndef RETAIL_JP
     s32 stage;
@@ -273,7 +273,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedModule) {
     s32 target;
 
     g_WorldState = WORLD_STATE_STARTING;
-    g_WorldPreloadedModule = preloadedModule;
+    g_WorldPreloadedTextures = preloadedTextures;
     g_WorldState = WORLD_STATE_STARTING;
     while (g_WorldState < WORLD_STATE_LEAVING) {
         if (*source != WORLD_EXIT_FIELD) {

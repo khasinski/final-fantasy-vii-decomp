@@ -144,8 +144,8 @@ void AkaoOp_CE_NoiseSwitch(AkaoChannel* track);
 void AkaoOp_CF_NoiseToggleDelayed(AkaoChannel* track);
 void AkaoOp_D0_FullLengthOn(AkaoChannel* track);
 void AkaoOp_D1_FullLengthOff(AkaoChannel* track);
-void AkaoOp_D2_FrequencyModulationSwitch(AkaoChannel* track);
-void AkaoOp_D3_FrequencyModulationToggleDelayed(AkaoChannel* track);
+void AkaoOp_D2_PitchLfoSwitch(AkaoChannel* track);
+void AkaoOp_D3_PitchLfoToggleDelayed(AkaoChannel* track);
 void AkaoOp_D4_SideChainPitchOn(AkaoChannel* track);
 void AkaoOp_D5_SideChainPitchOff(AkaoChannel* track);
 void AkaoOp_D6_SideChainVolOn(AkaoChannel* track);
@@ -181,8 +181,8 @@ void (*g_AkaoOpcodeHandler[96])() = {
     AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
     AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
     AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed,
-    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_FrequencyModulationSwitch,
-    AkaoOp_D3_FrequencyModulationToggleDelayed,
+    AkaoOp_D0_FullLengthOn, AkaoOp_D1_FullLengthOff, AkaoOp_D2_PitchLfoSwitch,
+    AkaoOp_D3_PitchLfoToggleDelayed,
     AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
     AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
     AkaoOp_DA_NextNoteLengthRelative, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
@@ -358,7 +358,7 @@ void AkaoUpdatePitchAndVol(void) {
             g_AkaoConfig->volMulMusicSlideSteps--;
             value = g_AkaoConfig->volMulMusic + g_AkaoConfig->volMulMusicSlideStep;
             if ((value & (AKAO_VOL_MAX << 16)) != (g_AkaoConfig->volMulMusic & (AKAO_VOL_MAX << 16))) {
-                AkaoMusicVolReset();
+                AkaoMusicVolUpdate();
             }
             g_AkaoConfig->volMulMusic = value;
         }
@@ -1597,7 +1597,7 @@ void AkaoOp_CF_NoiseToggleDelayed(AkaoChannel* track) {
     track->noiseSwitchDelay = delay ? delay + 1 : 257;
 }
 
-void AkaoOp_D2_FrequencyModulationSwitch(AkaoChannel* track) {
+void AkaoOp_D2_PitchLfoSwitch(AkaoChannel* track) {
     u16 delay;
 
     delay = AkaoReadSequenceByte(track);
@@ -1605,7 +1605,7 @@ void AkaoOp_D2_FrequencyModulationSwitch(AkaoChannel* track) {
     AkaoOp_C6_PitchLfoOn(track);
 }
 
-void AkaoOp_D3_FrequencyModulationToggleDelayed(AkaoChannel* track) {
+void AkaoOp_D3_PitchLfoToggleDelayed(AkaoChannel* track) {
     u16 delay;
 
     delay = AkaoReadSequenceByte(track);

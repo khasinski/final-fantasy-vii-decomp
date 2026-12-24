@@ -135,8 +135,8 @@ u8* g_FormFirstSlot; // entry of the party or of g_FormReserve
 u8 g_FormSecondChar;
 u8* g_FormSecondSlot;
 u8 g_FormWork[16]; // unused in the original
+u_long g_FormAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS * 2];
 u_long g_FormFontVramBackup[FONT_BACKUP_WORDS * 2];
-u_long g_FormAvatarVramBackup[AVATAR_BACKUP_WORDS * 2];
 u_long g_FormClutBackup[CLUT_BACKUP_WORDS * 2];
 s32 g_FormPickedList;
 s32 g_FormBuffer;
@@ -187,7 +187,7 @@ static void FormDrawExperience(s32 frame) {
 #endif
 
 #ifndef MENU_LOCALIZED
-    SysMenuDrawString(221, 92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(221, 92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
 #endif
     SysMenuDrawProgressBar(273, 108, Savemap.party[charId].level_progress_bar, 6, 128, 32, 32);
     SysMenuDrawTexturedRect(272, 107, 136, 8, 64, 8, 7, 0);
@@ -202,8 +202,8 @@ static void FormDrawExperience(s32 frame) {
     SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
     SysMenuDrawString(
-        FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME))),
-        92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME), TEXT_WHITE);
+        FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME))),
+        92, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_EXP, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawString(
         FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME))),
         117, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
@@ -332,9 +332,9 @@ void FORMMENU_Init(s32 standalone) {
         SysMenuStoreCharacterClutToRam(g_FormClutBackup);
     }
     DrawSync(0);
-    SysMenuStoreAvatarVram(g_FormAvatarVramBackup);
+    SysMenuStoreFontPageVram(g_FormFontVramBackup);
     DrawSync(0);
-    SysMenuStoreFontVram(g_FormFontVramBackup);
+    SysMenuStoreAvatarClutVram(g_FormAvatarClutVramBackup);
     DrawSync(0);
     SysMenuLoadAvatars();
     SysMenuSetCursorMovement(&g_FormMenuTables[FORM_LIST_PARTY], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
@@ -465,9 +465,9 @@ void FORMMENU_Update(s32 frame) {
                 g_PartyLimitsPending = 1;
                 SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
                 SysMenuLoadMenuFileById(YAMA_NONE);
-                SysMenuRestoreAvatarVram(g_FormAvatarVramBackup);
+                SysMenuRestoreFontPageVram(g_FormFontVramBackup);
                 DrawSync(0);
-                SysMenuRestoreFontVram(g_FormFontVramBackup);
+                SysMenuRestoreAvatarClutVram(g_FormAvatarClutVramBackup);
                 DrawSync(0);
                 SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
                 DrawSync(0);
@@ -571,8 +571,8 @@ void FORMMENU_Update(s32 frame) {
 static void FormRestoreVram(void) {
     SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
     SysMenuLoadCharacterClutFromRam(g_FormClutBackup);
-    SysMenuRestoreAvatarVram(g_FormAvatarVramBackup);
-    SysMenuRestoreFontVram(g_FormFontVramBackup);
+    SysMenuRestoreFontPageVram(g_FormFontVramBackup);
+    SysMenuRestoreAvatarClutVram(g_FormAvatarClutVramBackup);
 }
 
 // The party screen a field script opens. request is the number of members to

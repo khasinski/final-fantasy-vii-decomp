@@ -718,11 +718,11 @@ static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork*
     party->maxHP = unit->maxHP;
     party->maxMP = unit->maxMP;
     if (character->characterFlags & CHARFLAG_HP_MP_SWAP) {
-        party->capHP = 999;
-        party->capMP = 9999;
+        party->capHP = MAX_MP;
+        party->capMP = MAX_HP;
     } else {
-        party->capHP = 9999;
-        party->capMP = 999;
+        party->capHP = MAX_HP;
+        party->capMP = MAX_MP;
     }
 }
 

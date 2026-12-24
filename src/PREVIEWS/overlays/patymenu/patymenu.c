@@ -11,16 +11,16 @@ char* g_PatyPortraitFiles[14] = {
 };
 s32 g_PatyCursor; // selected party slot
 u8 g_PatyBuffer[4916]; // unused in the original
-u_long g_PatyFontVramBackup[FONT_BACKUP_WORDS];
-u_long g_PatyAvatarVramBackup[AVATAR_BACKUP_WORDS + CLUT_BACKUP_WORDS];
+u_long g_PatyAvatarClutVramBackup[AVATAR_CLUT_BACKUP_WORDS];
+u_long g_PatyFontVramBackup[FONT_BACKUP_WORDS + CLUT_BACKUP_WORDS];
 
 // The portraits of all characters go over the party's portraits and the font.
 void PATYMENU_Init(void) {
     s32 unused[2]; // unused, but the original has room for it on the stack
 
-    SysMenuStoreAvatarVram(g_PatyAvatarVramBackup);
+    SysMenuStoreFontPageVram(g_PatyFontVramBackup);
     DrawSync(0);
-    SysMenuStoreFontVram(g_PatyFontVramBackup);
+    SysMenuStoreAvatarClutVram(g_PatyAvatarClutVramBackup);
     DrawSync(0);
     SysMenuLoadAvatars();
     DrawSync(0);
@@ -29,9 +29,9 @@ void PATYMENU_Init(void) {
 static void RestoreVram(void) {
     SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     DrawSync(0);
-    SysMenuRestoreAvatarVram(g_PatyAvatarVramBackup);
+    SysMenuRestoreFontPageVram(g_PatyFontVramBackup);
     DrawSync(0);
-    SysMenuRestoreFontVram(g_PatyFontVramBackup);
+    SysMenuRestoreAvatarClutVram(g_PatyAvatarClutVramBackup);
     DrawSync(0);
 }
 
