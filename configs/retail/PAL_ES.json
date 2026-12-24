@@ -32422,8 +32422,7 @@
           "g_MagicScreenBoltOtherFrames": "0x801d1844",
           "g_MagicShadowMatrix": "0x801d1df8",
           "g_MagicTargetCenter": "0x801d1e84",
-          "g_MagicTargets": "0x801d1e80",
-          "g_MagicTexture": "0x801b0fdc"
+          "g_MagicTargets": "0x801d1e80"
         }
       },
       "flip_texture": {
