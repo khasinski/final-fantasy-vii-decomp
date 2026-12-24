@@ -56,8 +56,8 @@ void MagicDrawDrop(MagicParticle* drop) {
     SetTransMatrix(&g_MagicView);
     prim = g_MagicPrimBuffer;
     g_MagicDropWork->otz =
-        RotTransPers3(&drop->pos, &g_MagicDropWork->next, &g_MagicDropWork->next, (s32*)&prim->x0, (s32*)&prim->x1,
-                      (s32*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
+        RotTransPers3(&drop->pos, &g_MagicDropWork->next, &g_MagicDropWork->next, (long*)&prim->x0, (long*)&prim->x1,
+                      (long*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
     if (!(g_MagicDropWork->flag & GTE_CLIP_FLAGS)) {
         prim->tag = 4 << 24;
         *(s32*)&prim->r0 = G2_CODE | 0x202020;
