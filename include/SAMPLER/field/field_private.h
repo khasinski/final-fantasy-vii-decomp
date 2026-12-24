@@ -4,8 +4,13 @@
 #include "main/cd.h"
 #include "main/sysmenu.h"
 
-#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * 8)
+// Sizes in the tables after the header, see FieldScriptHeader
+#define ENTITY_NAME_SIZE 8
+#define ENTITY_SCRIPTS_SIZE (SCRIPTS_PER_ENTITY * 2)
 
+#define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * ENTITY_NAME_SIZE)
+
+// Reads two bytes. The addresses are added as numbers, additions to a pointer do not match.
 #define GET_FIELD_SCRIPT_OFFSET(dst, scriptOffset, entityDataOffset, extrasHeaderSize)                                 \
     (dst) = *((u8*)((scriptOffset) + (entityDataOffset) + (extrasHeaderSize) + (u_long)g_FieldScripts) +               \
               sizeof(FieldScriptHeader));                                                                              \
@@ -13,9 +18,18 @@
                sizeof(FieldScriptHeader) + 1)                                                                          \
              << 8
 
-// "Nothing here" in the g_EntityToModel table.
-#define NO_MODEL 0xFF
-#define NO_ENTITY 0xFF
+#define NO_MODEL 0xFF  // in g_EntityToModel: the entity has no model
+#define NO_ENTITY 0xFF // in g_FieldScriptSyncWaitEntity: nobody waits
+
+// Entities of a map: 48 at most, with 16 scripts each. A script runs on one of 8 priorities.
+#define SCRIPTS_PER_ENTITY 16
+
+// Positions have 12 fraction bits.
+#define TO_FIXED(x) ((x) << 12)
+#define FROM_FIXED(x) ((x) >> 12)
+
+#define NUM_BG_GROUPS 32   // groups of background tiles that the scripts show and hide
+#define PALETTE_VRAM_Y 480 // the palettes of the map
 
 // Bits of g_DebugLevel and g_DebugActorFlags: where the event debugger prints.
 #define DEBUG_PAGE 1   // on the debug pages
@@ -25,7 +39,6 @@
 
 // Priority of the main script of an entity; 0 is the highest.
 #define LOWEST_PRIORITY 7
-#define NUM_PRIORITIES 8
 
 // FieldEntity.ActionState
 enum { ACTION_START, ACTION_RUNNING, ACTION_DONE };
@@ -43,7 +56,7 @@ typedef enum {
     NUM_DEBUG_PAGES
 } FieldDebugPageId;
 
-// g_FieldDebugRunMode, numbered from the row of the debug menu.
+// g_FieldDebugRunMode, numbered as the rows of the debug menu, from 1.
 typedef enum {
     DEBUG_RUN_GO = 4,
     DEBUG_RUN_STOP,
@@ -90,14 +103,14 @@ typedef struct {
     */
 } FieldWalkmesh;
 
-// Files of a map in g_FieldFileInfo.
+// Files of a set in g_FieldFileInfo.
 enum { FILE_MIM, FILE_SCRIPTS, FILE_TILEMAP, FILE_CAMERA, FILE_WALKMESH, FILE_MODELS, NUM_MAP_FILES };
 
-#define FIELD_FILE_SECTOR(map, file) g_FieldFileInfo[(map) * NUM_MAP_FILES * 2 + (file) * 2]
-#define FIELD_FILE_SIZE(map, file) g_FieldFileInfo[(map) * NUM_MAP_FILES * 2 + (file) * 2 + 1]
+#define FIELD_FILE_SECTOR(set, file) g_FieldFileInfo[(set) * NUM_MAP_FILES * 2 + (file) * 2]
+#define FIELD_FILE_SIZE(set, file) g_FieldFileInfo[(set) * NUM_MAP_FILES * 2 + (file) * 2 + 1]
 
 typedef struct {
-    u16 fileSet; // index into g_FieldFileInfo
+    u16 fileSet; // see FIELD_FILE_SECTOR
     FieldCameraRange cameraRange;
     u8 controlDirection;
     u8 pad;
@@ -122,7 +135,7 @@ typedef struct {
     FieldMimBlock image2;
 } FieldMim;
 
-// Where the files of the current map are loaded.
+// Where the files of the current map are loaded, and the packets of its models.
 #define FIELD_MIM ((u_long*)0x80120000)
 #define FIELD_PACKETS ((u8*)0x80160000)
 #define FIELD_WALKMESH ((FieldWalkmesh*)0x801A0000)
@@ -283,16 +296,21 @@ typedef struct {
     FieldModel* models;
 } FieldModelData;
 
-// What the functions of field_kawai_char_model.c take besides the model.
+typedef void (*KawaiFunc)(FieldModel* model);
+#define NUM_KAWAI_FUNCS 5
+
+// What the functions of field_kawai_char_model.c and FieldModelAddToRender take besides the model.
 typedef struct {
     u8 bufferIndex; // which of the packets to change
     u8 pad0[2];
-    u8 mode;
+    u8 mode; // of KawaiColorBelowLevelToModel: 1 = compare every vertex, not the average of the polygon
     MATRIX light;
     MATRIX lightColor;
     s32 backColor[3];
     FieldRenderData* renderData;
-    u8 pad1[0xA];
+    s32 pad1;
+    KawaiFunc* funcs; // never read, like their number
+    s16 funcCount;
     s16 r;
     s16 g;
     s16 b;
@@ -340,6 +358,7 @@ extern s16 g_CameraScrollStartX;
 extern s16 g_CameraScrollTargetX;
 extern s16 g_CameraScrollStartY;
 extern s16 g_CameraScrollTargetY;
+// The right and the bottom edge of the part of the map that is on the screen
 extern s16 g_FieldBgSourceOffsetX;
 extern s16 g_FieldBgSourceOffsetY;
 extern s16 g_FieldFileSet;
@@ -350,14 +369,14 @@ extern s8 g_DebugLastActor;
 extern u8 g_DebugStepRequest;
 extern s32 g_DebugStepCount;
 extern u8 g_FieldDebugRunMode;
-extern u8 g_FieldDebugMenuCursor;
+extern u8 g_FieldDebugMenuCursor;   // only written, like the next one
 extern u8 g_FieldDebugMenuFirstRow;
 extern u8 g_FieldDebugValueFlags; // DEBUG_PAGE and DEBUG_WINDOW for the values on DEBUG_PAGE_VALUES
 extern u8 g_FieldMemoryBank1[256];
 extern u8 g_FieldMemoryBank2[256];
 extern u8 g_FieldTempVars[256]; // second bank of variables that only last while the map is loaded
-extern u8 g_FieldModelAnimEndFrame[48];
-extern u8 g_FieldSavedScriptIds[48][NUM_PRIORITIES];
+extern u8 g_FieldModelAnimEndFrame[MAX_ENTITIES];
+extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
 
 // field
 extern s32 g_FieldFileInfo[]; // sector and size of every file of every file set
@@ -366,7 +385,8 @@ extern FieldModelData* g_FieldModelData;
 extern void* g_FieldMovieBuffer;
 extern KawaiState g_KawaiState;
 extern s16 g_FieldSinCosTable[256][2]; // sine and cosine of a direction
-extern u16 g_DirAngleTable[];
+extern u16 g_DirAngleTable[92];
+extern KawaiFunc g_KawaiFuncs[NUM_KAWAI_FUNCS];
 extern s32 (*g_FieldOpcodes[256])(void);
 extern u8* g_FieldFaceTextureData;
 extern FieldEyeTextures g_FieldEyeTextures[][7]; // by model
@@ -376,8 +396,8 @@ extern s32 g_FieldDebugWork[5];
 extern FieldDebugPage g_FieldDebugPages[NUM_DEBUG_PAGES];
 extern SPRT_8 g_FieldDebugChars[2][416];
 extern LINE_F3 g_FieldDebugLines[2][24];
-extern DR_MODE g_FieldDebugModes[2][6];
-extern OT_TYPE g_FieldDebugOt[2][7];
+extern DR_MODE g_FieldDebugModes[2][NUM_DEBUG_PAGES];
+extern OT_TYPE g_FieldDebugOt[2][NUM_DEBUG_PAGES + 1];
 extern s32 g_FieldDebugFlag;
 extern char g_DebugText[];
 extern SVECTOR* g_WalkmeshTriangles;
@@ -389,16 +409,12 @@ extern u32 g_FieldKeyState;
 extern FieldWalkmeshAccess* g_WalkmeshAccesses;
 extern s32 g_ScanlineBeforeDrawSync;
 extern s32 g_ScanlineAfterDrawSync;
-extern volatile s16 g_FieldMovieJustStarted;
+extern volatile s16 g_FieldMoviePlaying; // 1 from the start of a movie to its end
 extern char g_FieldDebugDigits[16];
 extern char g_FieldDebugActorLabel[];
 extern char g_FieldDebugWordLabel[];
 extern s16 g_FieldBgSpriteToDrawModeOffset;
-extern u8 g_DebugActorTraced[48];
-
-void SysCdromSetFrameTime(s32 vsyncs);
-
-// Strings that the compiler put into the small data section.
+extern u8 g_DebugActorTraced[MAX_ENTITIES];
 
 // field_main.c
 void FieldInitCurrentMap(void);
@@ -414,8 +430,8 @@ void FieldBGScrollInit(void);
 void FieldBGScrollUpdate(void);
 s32 FieldCalcWorldToScreenPos(SVECTOR* worldPos, SVECTOR* screenPos);
 void FieldBGUpdateDrawenv(FieldRenderData* renderData);
-void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* animation, DR_MODE* drawMode);
-void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* sprite16, FieldBgAnimEntry* animation, DR_MODE* drawMode);
+void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MODE* mode);
+void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MODE* mode);
 
 // field_fade.c
 void SysFadeInitPoly(void);
@@ -423,7 +439,7 @@ void SysFadeUpdate(void);
 
 // field_entity.c
 void FieldEntityInitPos(void);
-void FieldEntityMovementUpdate();
+void FieldEntityMovementUpdate(u32 activeKeys, s32 id);
 
 // field_camera.c
 void FieldModelLoadAndInit(void);
@@ -431,7 +447,7 @@ void FieldModelUpdateAndRender(FieldRenderData* renderData);
 void FieldCameraAssign(void);
 void FieldUpdateMovieStream(void);
 void FieldLoadMimToVram(s32 unused1, u_long* data);
-u32 FieldButtonsUpdate(s32* scrollX, s32* scrollY);
+u32 FieldButtonsUpdate(s32* centerX, s32* centerY);
 
 // field_kawai_char_model.c
 void KawaiAddColorToModel(FieldModel* model);
@@ -442,7 +458,7 @@ void KawaiLightingApplyToModel(FieldModel* model);
 void KawaiScaleColorToModel(FieldModel* model);
 
 // field_event.c
-void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts);
+void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScriptHeader* fieldScripts);
 void FieldEventUpdate(OT_TYPE* ot);
 
 // field_opcodes.c
@@ -452,6 +468,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId);
 void FieldWindowResetAll(void);
 void FieldWindowReset(s16 window);
 void FieldWindowSetStateToClose(s16 window);
+// Returns nothing, but its opcode does not match with void; so too FieldDialogSetWindowHeight
 s32 FieldDialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose);
 void FieldDialogSetValue(s16 window, s16 index, void* value);
 void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height);

@@ -72,7 +72,7 @@ void MagicUpdateSpit(void) {
         child->pos.vx = effect->pos.vx += offset.vx;
         child->pos.vy = effect->pos.vy += offset.vy;
         child->pos.vz = effect->pos.vz += offset.vz;
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[10], &head);
+        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[HEAD_BONE], &head);
         height = head.vy - 200;
         for (i = 0; i < THREAD_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThread)];

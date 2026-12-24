@@ -5,8 +5,13 @@
 #include "magic/magic_private.h"
 #include "battle/battle.h"
 
-// Healing Wind (癒しの風 / Iyashi): ribbons swirl around the glowing hands of
-// the caster, then sparkles circle every target.
+// Healing Wind (癒しの風 / Iyashi): ribbons swirl in to the feet of the caster,
+// whose hands glow, and sparkles circle every target.
+
+// Frames of IyashiAnimationUpdate
+#define RIBBON_START 26 // the glow starts too
+#define RIBBON_SPAWN_FRAMES 80
+#define SPARKLE_START 67
 
 #define GLOW_FADE_FRAMES 10
 #define GLOW_HOLD_FRAMES 30
@@ -72,10 +77,10 @@ s32 iyashi_glow_model[] = {
 };
 SpriteRenderDesc iyashi_sparkle_desc = {iyashi_sparkle1_frames, {128, 128, 128, 46}, 0, 0};
 SVECTOR iyashi_sparkle_rot = {0, 0, 0, 0};
-BattleSpriteDesc iyashi_shine_desc = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, 31239};
+BattleSpriteDesc iyashi_shine_desc = {-16, -32, 0, 160, 31, 31, 128, 128, 128, 46, 58, getClut(112, 488)};
 SVECTOR iyashi_ribbon_rot;
 s32 iyashi_caster;
-BattleModel* iyashi_caster_model;
+BattleModel* iyashi_caster_model; // set, but nothing reads it
 SVECTOR* iyashi_caster_pos;
 s32 iyashi_target_mask;
 IyashiRibbon iyashi_ribbons[RIBBON_COUNT];
@@ -128,6 +133,8 @@ static void IyashiRenderGlow(void) {
     }
 }
 
+// The last frame of iyashi_sparkle2_frames is never shown: the count is that of the
+// shorter animation.
 static void IyashiRenderSparkle(void) {
     IyashiData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
@@ -193,8 +200,8 @@ void IyashiRenderShine(void) {
 // towards its head. It grows for 8 frames and shrinks for the last 8.
 static void IyashiRenderRibbon(IyashiRibbon* ribbon) {
     SVECTOR v0, v1, v2, v3;
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
     POLY_G4* prim;
     s32 width;
     s32 color;
@@ -233,7 +240,7 @@ static void IyashiRenderRibbon(IyashiRibbon* ribbon) {
         v2.vz = v3.vz = ribbon->trail[pos].vz;
         prim = g_BattlePrim;
         otz = RotAverage4(&v0, &v1, &v2, &v3, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
-                          (long*)&p, (long*)&flag);
+                          &p, &flag);
         if (otz > 0) {
             *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
             color += 0x101010;
@@ -313,11 +320,11 @@ static void IyashiAnimationUpdate(void) {
         if (frame == 15) {
             BattlePlaySoundCentered(SFX_022);
         }
-        if (frame == 26) {
+        if (frame == RIBBON_START) {
             BattleEffectRegister(IyashiRenderGlow);
             BattleEffectRegister(IyashiUpdateRibbons);
         }
-        if (frame == 67) {
+        if (frame == SPARKLE_START) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((iyashi_target_mask >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(IyashiSpawnSparkles)];
@@ -330,9 +337,9 @@ static void IyashiAnimationUpdate(void) {
                 }
             }
         }
-        if (frame >= 26) {
-            frame -= 26;
-            if (frame < 80 && (frame & 3) == 0) {
+        if (frame >= RIBBON_START) {
+            frame -= RIBBON_START;
+            if (frame < RIBBON_SPAWN_FRAMES && (frame & 3) == 0) {
                 ribbon = IyashiAllocRibbon();
                 if (ribbon != NULL) {
                     radius = frame * 25 + 1000;
@@ -347,7 +354,7 @@ static void IyashiAnimationUpdate(void) {
                 }
             }
         }
-        if (effect->AnimationFrame == 106) {
+        if (effect->AnimationFrame == RIBBON_START + RIBBON_SPAWN_FRAMES) {
             effect->StartFrame = EFFECT_DONE;
         }
         effect->AnimationFrame++;

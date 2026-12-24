@@ -48,7 +48,7 @@ void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force) {
         gte_stlvnl(output);
         bones[i].length = output->vx;
     }
-    animations = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+    animations = GET_ANIMATIONS(model);
     count = model->animationCount;
     for (i = 0; i < count; i++) {
         FieldModelScaleAnimTranslat(&animations[i], scale, force);

@@ -9,7 +9,8 @@
 #include <libspu.h>
 #include "disc_files.h"
 
-#define FIELD_SIZE 33438
+#define FIELD_SIZE 33438 // the file on this disc has 33436
+#define FIELD_PACKED_ADDR ((u8*)0x80180000)
 
 #define INSTR_ALL_ADDR ((void*)0x800F0000)
 #define INSTR_DAT_ADDR ((void*)0x801B8000)
@@ -17,16 +18,13 @@
 
 void _96_init(void);
 s32 LoadExec(char* name, u32 stack, u32 stackSize);
-void AkaoStart(void* instr, void* instrDat);
-void AkaoLoadEffect(void* effect);
-void ClearFieldMemory(void);
 
-// Loads the field and runs it until a battle starts
+// Loads the field and runs it until a battle starts or the game is over
 static void HandleField(void) {
-    SystemLoadFileBySector(LBA_NARITA_FIELD_BIN, FIELD_SIZE, IMAGE_ADDR, NULL);
+    SystemLoadFileBySector(LBA_NARITA_FIELD_BIN, FIELD_SIZE, FIELD_PACKED_ADDR, NULL);
     while (SystemCdromReadChain()) {
     }
-    Unzip(IMAGE_ADDR, MODULE_ADDR);
+    Unzip(FIELD_PACKED_ADDR, MODULE_ADDR);
     FIELD_Main();
 }
 
@@ -89,7 +87,7 @@ void main(void) {
         ClearImage(&rect, 0, 0, 0);
         ClearFieldMemory();
         SysLoadInitialSavemap();
-        g_PrevGameState = 0;
+        g_PrevGameState = GAMESTATE_NONE;
         g_GameState = GAMESTATE_FIELD;
         do {
             switch (g_GameState) {

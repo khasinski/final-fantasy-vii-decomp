@@ -35,11 +35,21 @@
 #define LIMIT_END (LIMIT_START + NUM_LIMITS)
 #define ENEMY_ATTACK_START LIMIT_END
 
-// Files of the BATTLE directory, in the order of g_YamadaTable
+// The buttons of a pad during a battle
+typedef struct {
+    u16 keys;
+    u16 prev;
+    u16 pressed;
+    u16 repeat;
+} BattlePad;
+
+extern BattlePad g_Pad1BattleKeys;
+
 typedef enum Lba {
 #include "lba.inc"
 } Lba;
 
+// Files of the BATTLE directory, in the order of g_YamadaTable
 typedef enum {
     BATTLE_BATTLE,
     BATTLE_KERNEL,
@@ -56,6 +66,7 @@ typedef struct {
 } Yamada;
 
 typedef enum {
+    GAMESTATE_NONE = 0, // the game has just started
     GAMESTATE_FIELD = 1,
     GAMESTATE_BATTLE = 2,
     GAMESTATE_BROM = 4, // handled like a battle
@@ -86,12 +97,13 @@ typedef enum {
     STRING_SUMMON,
     STRING_ENEMY_SKILL,
     STRING_LIMIT,
-    STRING_ITEM, // any item id, weapons to materia included
+    STRING_ITEM,
     STRING_COMMAND,
     STRING_SUMMON_ATTACK,
-    STRING_ENEMY, // name, letter and HP if sensed
+    STRING_ENEMY, // by slot in the formation
     STRING_BATTLE_MESSAGE,
     STRING_ENEMY_ATTACK,
+    // SysKernGetString does not know the rest
     STRING_WEAPON,
     STRING_ARMOR,
     STRING_ACCESSORY,
@@ -171,7 +183,7 @@ typedef enum {
 
 typedef enum {
     SCRL_OFF,
-    // Scroll to center camera on given entity's 3D model.
+    // Scroll to center camera on given entity's 3D model. This version ignores the three.
     // Immediately sets camera to target coordinates.
     SCRL_TO_ENTITY_INSTANT,
     // Constant movement speed determined by number of steps.
@@ -232,28 +244,36 @@ typedef enum {
     ANIMSTATUS_SCRIPTED_LOOP,       // Loop current requested animation without
                                     // re-tracking defaults.
     ANIMSTATUS_PLAY_ONCE_SYNC,      // Blocking one-shot.
-    ANIMSTATUS_HOLD_FRAME,          // Freeze on g_FieldModelAnimEndFrame.
+    ANIMSTATUS_HOLD_FRAME,          // Play up to g_FieldModelAnimEndFrame and stay there.
     ANIMSTATUS_PLAY_RANGE_SYNC,     // Blocking one-shot up to g_FieldModelAnimEndFrame.
     ANIMSTATUS_PLAY_ONCE_SYNC_DONE, // Blocking one-shot finished, waiting for
                                     // script-side consumption.
 } ModelAnimationStatus;
 
-// full standard FF7 status bitmask
+// MenuTable.scrolling
+enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
+
+// MenuTable.wrapModeX and wrapModeY
+enum {
+    WRAP_NONE, // stop at the edge; vertically, scroll the list
+    WRAP_SAME, // back to the other end of the same row or column
+    WRAP_NEXT, // horizontally, go on in the row above or below; vertically like WRAP_SAME
+};
 
 typedef struct {
     s16 colOffset;       // Horizontal scroll offset (left visible column).
     s16 rowOffset;       // Vertical scroll offset (top visible row).
     s16 numTotalColumns; // Total columns in table.
     s16 numTotalRows;    // Total rows in table.
-    s16 scrolling;       // Scroll animation direction / active state (0=idle).
+    s16 scrolling;       // Scroll animation: SCROLL_NONE, SCROLL_UP or SCROLL_DOWN.
     s8 column;           // Selected column index.
     s8 row;              // Selected row index.
     s8 numColumns;       // Visible columns per page.
     s8 numRowsPerPage;   // Visible rows per page.
-    s8 scrollAnimX;      // Horizontal scroll animation pixel offset.
-    s8 scrollAnimY;      // Vertical smooth-scroll animation pixel offset.
-    s8 wrapModeX;        // Horizontal wrap mode (0=clamp, 1=wrap column, 2=wrap row).
-    s8 wrapModeY;        // Vertical scroll/wrap mode (0=scroll, 1/2=wrap, 3+=infinite).
+    s8 scrollAnimX;      // Never set to anything but 0.
+    s8 scrollAnimY;      // Frame of the vertical scroll animation, 0 or negative.
+    s8 wrapModeX;        // What the cursor does at the left and right edge: WRAP_*.
+    s8 wrapModeY;        // The same for the top and bottom edge.
 } MenuTable;
 
 typedef struct {
@@ -263,7 +283,7 @@ typedef struct {
     u8 dexterity;
     u8 luck;
     u8 pad1[6];
-    u8 status_flags; // status effects that remain after battle: SavedStatusFlags
+    u8 status_flags; // SavedStatusFlags, inverted: a clear bit means yes
     u8 limit_level;  // from 1
     u8 limit_charge;
     u8 pad2[3];
@@ -300,8 +320,6 @@ typedef enum {
     NUM_BATTLE_ATK_CAMERAS,
 } BattleAttackCameraIndex;
 
-// One weapon of g_WeaponTable
-
 typedef struct {
     u8 id;
     u8 initialCursorAction;
@@ -316,7 +334,7 @@ typedef struct {
     u8 activeLimits; // how many of them there are
 } BattleLimitData;
 
-// Field names and offsets per the "Active Character Data" table in
+// Field names per the "Active Character Data" table of the later version, whose offsets differ:
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
 typedef struct {
     s16 hp;
@@ -376,7 +394,7 @@ typedef struct {
     u8 pad4;
     s16 animCurrentFrame;
     s16 animLastFrame;
-    u16 charId; // 0x4A - model id
+    u16 charId; // 0x4A - operand of CHAR, never read
     s16 ActionArg;
     s16 ActionState;
     u16 SolidRange;
@@ -453,7 +471,7 @@ extern FieldCamera* g_MovieCamera;
 
 typedef struct WindowData {
     u8* text;
-    void* values[8]; // variables shown in the text
+    void* values[8]; // variables for the text; this version never shows them
     s16 x;
     s16 y;
     s16 width;
@@ -461,12 +479,12 @@ typedef struct WindowData {
     s16 currentWidth;
     s16 currentHeight;
     s16 textScrolling;
-    s16 stringLength;
+    s16 stringLength; // characters shown so far, in bytes
     s16 pad0;
-    s16 isFull;
+    s16 isFull; // no room for another row, set by SystemMenuDrawDialog
     s16 style; // enum WindowStyle
     s16 state; // enum WindowState
-    s16 preventClose;
+    s16 preventClose; // the button does not close the window, and the whole text comes at once
     s16 pad1;
 } WindowData;
 
@@ -476,17 +494,7 @@ typedef struct {
     u_long params[8];
 } AkaoCmd;
 
-// Map between battle character IDs and index into character record array.
-// Battle characters have IDs 0-10. 9 and 10 are young Cloud and Sephiroth from
-// flashback sequence and they use same character records as Cait Sith and
-// Vincent.
-
-// labels indexed by Labels enum
-// 4 corners x RGB
 extern volatile u8 g_BattlePaused;
-
-// Set while a memory-card transfer is in flight and the savemap must not be
-// touched; battle code spin-waits on it.
 
 extern Gpu g_BattlePolyPtr;
 
@@ -494,30 +502,33 @@ extern s32 g_MenuRenderBufferIndex;
 
 extern OT_TYPE* g_CurrentOT;
 
-extern u16 g_FieldWaitCounter[48][8];   // Used by WAIT opcode to pause script
-extern u16 g_SavedFieldScriptPC[48][8]; // Program counters of paused scripts
+#define MAX_ENTITIES 48 // in the scripts of a map
+#define NUM_PRIORITIES 8
 
-extern u8 g_FieldScriptSyncWaitEntity[48][8];
-extern s8 g_FieldDebugCurPage;
+extern u16 g_FieldWaitCounter[MAX_ENTITIES][NUM_PRIORITIES];   // Used by WAIT opcode to pause script
+extern u16 g_SavedFieldScriptPC[MAX_ENTITIES][NUM_PRIORITIES]; // Program counters of paused scripts
+
+extern u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_PRIORITIES];
+extern u8 g_FieldDebugCurPage;
 extern u8 g_DebugActorFlags;
 extern u8 g_WindowCount;
 extern u8 g_CurrentEntity; // entity owning the currently executing script
 
 extern FieldEntity g_FieldEntity[];
-extern u8 g_FieldModelAnimStatus[48]; // enum ModelAnimationStatus, by entity id
+extern u8 g_FieldModelAnimStatus[MAX_ENTITIES]; // enum ModelAnimationStatus, by entity id
 
 extern u8 g_FieldMapVars[256]; // map-local memory bank for field scripts
 
 extern u8* g_FieldText;
 
-extern u8 g_EntityToModel[48]; // entity id -> model id (0xFF: none)
+extern u8 g_EntityToModel[MAX_ENTITIES]; // entity id -> model id (0xFF: none)
 
-extern u16 g_FieldScriptPC[48];   // program counters for active entity scripts
-extern u8 g_FieldModelAnimId[48]; // default animation id (DFANM), by entity id
+extern u16 g_FieldScriptPC[MAX_ENTITIES];   // program counters for active entity scripts
+extern u8 g_FieldModelAnimId[MAX_ENTITIES]; // default animation id (DFANM), by entity id
 
 extern WindowData g_WindowData[4];
 
-extern u8 g_FieldScriptSyncState[48][8]; // sync states of entity scripts per
+extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_PRIORITIES]; // sync states of entity scripts per
                                          // priority level
 
 extern u8 g_FieldEventReinit;
@@ -539,19 +550,16 @@ extern AkaoCmd* g_AkaoCmdPtr;
 #define g_AkaoCmd (*g_AkaoCmdPtr)
 extern u8 g_FieldCurrentOpcode;
 
-extern FieldEntity* g_pFieldEntity; // loaded field models
+extern FieldEntity* g_pFieldEntity; // points to g_FieldEntity
 extern u8 g_FieldModelCount;       // number of allocated field models
 extern FieldScriptHeader* g_FieldScripts;
 extern FieldState* g_pFieldState; // points to g_FieldState
 extern u8 g_DebugLevel;           // field debug related
 extern u8 g_FieldDebugRedraw;
 
-// PSXSDK funcs
+// PSXSDK funcs that its headers lack
 SVECTOR* ApplyMatrixSV(MATRIX* m, SVECTOR* v0, SVECTOR* v1);
 MATRIX* RotMatrixYXZ(SVECTOR* r, MATRIX* m);
-MATRIX* ScaleMatrix(MATRIX*, VECTOR*);
-long VectorNormal(VECTOR*, VECTOR*);
-s32 SetGraphDebug(s32);
 
 void SystemError(char c, long n);
 
@@ -577,7 +585,7 @@ typedef enum {
     SMODE_WALK = 0x1,
     SMODE_JUMP = 0x3,
     SMODE_LADDER_V = 0x4,
-    SMODE_LADDER_H = 0x5,
+    SMODE_LADDER_H = 0x5, // set by LADER, but nothing moves the model in this version
 } ScriptedMoveMode;
 
 typedef enum {
@@ -608,7 +616,7 @@ extern s16 g_FieldCurrentMap;
 
 extern FadePrims g_FadePrims[2];
 
-extern u8 g_FieldScriptPriority[48];
+extern u8 g_FieldScriptPriority[MAX_ENTITIES];
 
 typedef enum {
     SAVED_BACK_ROW = 0x1,
@@ -662,11 +670,11 @@ void DebugTextInit(void);
 void DebugTextDraw(void);
 void DebugHexDump(u8* data, s32 size);
 u8* SysKernGetString(s32 type, s32 index);
-u8* SysKernGetDescription(s32 kind, s32 id);
+u8* SysKernGetDescription(s32 type, s32 id);
 s32 SysKernGetConditionSubmenu(s32 type, s32 id);
 extern volatile s16 g_GameState; // enum GameState
 
-// The exp part of the battle result screen
+// What the party gets for a battle
 typedef struct {
     s32 exp;
     s32 ap;
@@ -678,8 +686,8 @@ typedef struct {
 extern s32 g_ResultsExpStart[NUM_PARTY];   // exp before the battle
 extern u32 g_ResultsExpCounted[NUM_PARTY]; // part of the gained exp shown so far, 8 bits of fraction
 extern s32 g_ResultsExpGained[NUM_PARTY];
-extern u16 g_ResultsExpFraction[NUM_PARTY];
-extern s32 g_LevelUpExp[NUM_PARTY];
+extern u16 g_ResultsExpFraction[NUM_PARTY]; // its overflow adds the next step
+extern s32 g_LevelUpExp[NUM_PARTY]; // total exp at which the next level is reached
 extern BattleRewards g_BattleRewards;
 
 #endif

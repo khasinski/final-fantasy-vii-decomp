@@ -25,12 +25,12 @@ void SubControlPlayer(void) {
     s16 ry;
     s16 hx;
     s16 hy;
-    s16 my;
+    s16 ly;
 #ifdef RETAIL_JP
     s16 rz;
     s16 hz;
-    s16 mx;
-    s16 mz;
+    s16 lx;
+    s16 lz;
 #endif
     s16 tx;
     s16 ty;
@@ -177,25 +177,25 @@ void SubControlPlayer(void) {
 #endif
 
 #ifdef RETAIL_JP
-    mx = g_SubPlayer.moveRot.vx;
+    lx = g_SubPlayer.lightRot.vx;
 #endif
-    my = g_SubPlayer.moveRot.vy;
+    ly = g_SubPlayer.lightRot.vy;
 #ifdef RETAIL_JP
-    mz = g_SubPlayer.moveRot.vz;
+    lz = g_SubPlayer.lightRot.vz;
 #endif
     if (pad & PADLright) {
-        my += SUB_YAW_STEP;
+        ly += SUB_YAW_STEP;
     }
     if (pad & PADLleft) {
-        my -= SUB_YAW_STEP;
+        ly -= SUB_YAW_STEP;
     }
-    SUB_WRAP_ANGLE(my);
+    SUB_WRAP_ANGLE(ly);
 #ifdef RETAIL_JP
-    g_SubPlayer.moveRot.vx = mx;
+    g_SubPlayer.lightRot.vx = lx;
 #endif
-    g_SubPlayer.moveRot.vy = my;
+    g_SubPlayer.lightRot.vy = ly;
 #ifdef RETAIL_JP
-    g_SubPlayer.moveRot.vz = mz;
+    g_SubPlayer.lightRot.vz = lz;
 #endif
 
     tx = g_SubPlayer.turn.vx;

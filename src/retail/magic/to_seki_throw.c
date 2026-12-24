@@ -132,7 +132,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicStoneEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[15], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->velocity);
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[HEAD_BONE], &effect->velocity);
     effect->caster = caster;
     effect->target = target;
 }

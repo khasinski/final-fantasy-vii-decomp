@@ -4,11 +4,10 @@
 
 #include "main/main_private.h"
 
-#define NUM_KANJI 256
+#define NUM_GLYPHS 256
 
-// Shift JIS code of each glyph
-
-u8 g_DebugKanji[258][2] = {
+// Shift JIS code of each glyph: kana, digits, letters and signs, no kanji. The unused ones are 0x81A6
+u8 g_DebugGlyphCodes[NUM_GLYPHS + 2][2] = {
     {131, 111},
     {130, 206},
     {131, 114},
@@ -282,11 +281,11 @@ s32 IsShiftJisLead(u8 c) {
 void DebugDrawGlyph(s32 glyph) {}
 
 // Returns 1 when there is no such glyph
-s32 DebugDrawKanji(u16 code) {
+s32 DebugDrawSjisChar(u16 code) {
     s16 i;
 
-    for (i = 0; i < NUM_KANJI * 2; i += 2) {
-        if (code == (g_DebugKanji[0][i + 1] | (g_DebugKanji[0][i] << 8))) {
+    for (i = 0; i < NUM_GLYPHS * 2; i += 2) {
+        if (code == (g_DebugGlyphCodes[0][i + 1] | (g_DebugGlyphCodes[0][i] << 8))) {
             DebugDrawGlyph(i / 2);
             return 0;
         }
@@ -299,7 +298,7 @@ void DebugSetTextPos(s16 x, s16 y) {
     g_DebugTextY = y;
 }
 
-void DebugDrawString(void) {}
+void DebugDrawString(const char* text, s32 unused) {}
 
 void DebugTextInit(void) {}
 

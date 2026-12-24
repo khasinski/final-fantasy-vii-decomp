@@ -1,7 +1,7 @@
 #ifndef FIELD_GTE_H
 #define FIELD_GTE_H
 
-// GTE macros of the older SDK: one statement per instruction, the argument goes through $12.
+// GTE macros of the older SDK: one statement per instruction, the arguments go through $12 to $14.
 
 // clang-format off
 #define GTE_OP(op)          __asm__ volatile(op : : : "$12", "$13", "$14", "$15", "memory")
@@ -33,14 +33,14 @@
     GTE_OP("swc2 $22,0($12)");                              \
 }
 
-#define gte_stlvl(r0) {                                     \
+#define gte_stlvnl(r0) {                                    \
     GTE_OP_ARG("move $12,%0", r0);                          \
     GTE_OP("swc2 $25,0($12)");                              \
     GTE_OP("swc2 $26,4($12)");                              \
     GTE_OP("swc2 $27,8($12)");                              \
 }
 
-#define gte_stlvnl(r0) {                                    \
+#define gte_stlvl(r0) {                                     \
     GTE_OP_ARG("move $12,%0", r0);                          \
     GTE_OP("swc2 $9,0($12)");                               \
     GTE_OP("swc2 $10,4($12)");                              \
@@ -164,7 +164,7 @@
     gte_SetTransMatrix(r0);                                 \
     gte_ldlv0((u8*)(r1) + 20);                              \
     gte_rt();                                               \
-    gte_stlvnl((u8*)(r2) + 20);                             \
+    gte_stlvl((u8*)(r2) + 20);                              \
 }
 // clang-format on
 

@@ -56,7 +56,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                     gte_lddp(desc->color);
                     gte_dpct();
                     gte_strgb3(&prim.g3->r0, &prim.g3->r1, &prim.g3->r2);
-                    prim.g3->code = MODEL_G3_CODE;
+                    prim.g3->code = PRIM_POLY_G3;
                 } else {
                     PRIM_WORD(prim.g3->r0) = face.g3->rgb0;
                     PRIM_WORD(prim.g3->r1) = face.g3->rgb1;
@@ -112,7 +112,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                     gte_lddp(desc->color);
                     gte_dpcs();
                     gte_strgb(&prim.g4->r3);
-                    prim.g4->code = MODEL_G4_CODE;
+                    prim.g4->code = PRIM_POLY_G4;
                 } else {
                     PRIM_WORD(prim.g4->r0) = face.g4->rgb0;
                     PRIM_WORD(prim.g4->r1) = face.g4->rgb1;

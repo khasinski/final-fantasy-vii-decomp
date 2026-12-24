@@ -67,12 +67,12 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&prim.ft3->r0);
-                        prim.ft3->code = MODEL_FT3_CODE;
+                        prim.ft3->code = PRIM_POLY_FT3;
                     } else {
                         PRIM_WORD(prim.ft3->r0) = tint;
                     }
                 } else {
-                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, tint);
+                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, tint);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     prim.ft3->code |= PRIM_TRANS;
@@ -124,13 +124,13 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&prim.ft4->r0);
-                        prim.ft4->code = MODEL_FT4_CODE;
+                        prim.ft4->code = PRIM_POLY_FT4;
                     } else {
                         PRIM_WORD(prim.ft4->r0) = tint;
                     }
                 } else {
                     tint = grey = (u8)desc->color;
-                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     prim.ft4->code |= PRIM_TRANS;
@@ -171,7 +171,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpct();
                     gte_strgb3(&smooth.g3->r0, &smooth.g3->r1, &smooth.g3->r2);
-                    smooth.g3->code = MODEL_G3_CODE;
+                    smooth.g3->code = PRIM_POLY_G3;
                 } else {
                     PRIM_WORD(smooth.g3->r0) = face.g3->rgb0;
                     PRIM_WORD(smooth.g3->r1) = face.g3->rgb1;
@@ -229,7 +229,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpcs();
                     gte_strgb(&smooth.g4->r3);
-                    smooth.g4->code = MODEL_G4_CODE;
+                    smooth.g4->code = PRIM_POLY_G4;
                 } else {
                     PRIM_WORD(smooth.g4->r0) = face.g4->rgb0;
                     PRIM_WORD(smooth.g4->r1) = face.g4->rgb1;

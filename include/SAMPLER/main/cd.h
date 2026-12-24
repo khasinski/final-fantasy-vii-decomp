@@ -25,7 +25,7 @@ typedef enum {
 
 typedef struct {
     CdOp op;
-    s32 frameVSyncs; // vertical blanks the field spends on a frame
+    s32 frameVSyncs; // set to 1 or more, never read
     s32 disc;
     CdlLOC loc;
     size_t sectors;
@@ -39,7 +39,7 @@ extern CdRequest g_CdRequest;
 // cd.c
 void SysCdromInit(void);
 void SysCdromSetFrameVSyncs(s32 vsyncs);
-s32 SysCdromStartRequest(s32 op, s32 sector, s32 size, void* dst, void (*cb)(void));
+s32 SysCdromStartRequest(s32 op, s32 sector, size_t size, void* dst, void (*cb)(void));
 s32 SysCdromStartSeek(s32 sector, void (*cb)(void));
 s32 SystemLoadFileBySector(s32 sector, s32 size, void* dst, void (*cb)(void));
 s32 SysCdromStartLoadLzs(s32 sector, s32 size, void* dst, void (*cb)(void));

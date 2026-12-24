@@ -15,7 +15,7 @@
 //     points[2] --- points[3]     this row (its depths come from the map)
 //
 // Every square gives a line over the points 2, 0 and 1; its other two sides come with its neighbours. The squares in
-// the window around the submarine (g_SubWindowX and g_SubWindowZ) are also filled, by the triangles 0 1 2 and 1 3 2,
+// the window around viewPos (g_SubWindowX and g_SubWindowZ) are also filled, by the triangles 0 1 2 and 1 3 2,
 // with colours by the depth of the points.
 //
 // A triangle that the GTE cannot project, because a point is too near or too far out, is divided. The later versions
@@ -24,8 +24,7 @@
 
 // The points of the first row and column, in the middle of the squares at the border.
 #define SEA_EDGE (SUB_SEA_HALF - SUB_CELL_SIZE / 2)
-#define SEA_BLEND 0x02000000 // the bit for half transparent in the command of a primitive
-
+#define SEA_BLEND (SUB_SEMI_TRANS << 24) // the bit for half transparent in the command of a primitive
 
 // Three points of SeaWork for the next command. With the numbers in place of pointers cc1 keeps no register for them.
 #define gte_ldpoints(work, p0, p1, p2)                                                             \
@@ -44,6 +43,7 @@
     }
 
 // Moves the points one square to the right. The right depths go to the row before for the next row.
+// Behind the last square of a row this reads and writes one entry too many (depths[64] is "cut"), without an effect.
 #define NEXT_SQUARE()                                                                              \
     {                                                                                              \
         s32 xy0 = WORD(work->points[1]);                                                           \
@@ -58,7 +58,7 @@
         WORD(work->points[2]) = xy1;                                                               \
         xy1 <<= 16;                                                                                \
         xy1 >>= 16;                                                                                \
-        y = (u16)depth[1];                                                                         \
+        y = depth[1];                                                                              \
         xy1 += SUB_CELL_SIZE;                                                                      \
         work->points[3].x = xy1;                                                                   \
         work->points[1].y = y;                                                                     \
@@ -133,6 +133,7 @@ static inline void DrawSecondTriangle(SeaWork* work, SeaPoint* corners) {
     WORD(poly->x0) = xy0;
     WORD(poly->x1) = xy1;
     WORD(poly->x2) = xy2;
+    // Not MAX_DEPTH: with its loop the code differs.
     if (far < z1) {
         far = z1;
     }
@@ -292,11 +293,11 @@ static inline void DrawLine(SeaWork* work) {
     }
 }
 
-// Draws the sea floor as a net of lines, and fills the squares around the submarine by their depth.
+// Draws the sea floor as a net of lines, and fills the squares near viewPos of the player by their depth.
 void SubDrawSeaFloor(void) {
     SeaWork* work = SEA_WORK;
     SubMapCell* cell;
-    s16* depth;
+    u16* depth;
     SeaPoint* corners;
     u32 row;
     u32 column;
@@ -386,6 +387,7 @@ void SubDrawSeaFloor(void) {
         work->points[3].z = work->points[2].z -= SUB_CELL_SIZE;
     } while (row < SUB_MAP_SIDE);
 
+    // Nothing reads these two. The differences of the pointers themselves give other code.
     g_SubSeaPolyCount = ((u32)work->poly - (u32)g_SubSeaPolys[g_SubBuffer]) / sizeof(POLY_G3);
     g_SubSeaLineBytes = (u32)work->line - (u32)g_SubSeaLines[g_SubBuffer];
 }

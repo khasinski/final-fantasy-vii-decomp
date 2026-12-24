@@ -5,7 +5,7 @@
 // The speeds of the player in sixteenths of the speed in the file of the level; SubStartPlayer multiplies them.
 s32 g_SubSpeeds[SUB_SPEEDS] = {-32, -16, -12, -9, -6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6, 9, 12, 16, 32};
 
-// How far the picture leans while the submarine turns, by the turn from -16 to 16.
+// How far the picture, and in g_SubRoll the submarine, leans in a turn, by the steps from -16 to 16.
 s16 g_SubTiltX[33] = {
     -64, -60, -56, -52, -48, -44, -40, -36, -32, -28, -24, -20, -16, -12, -8, -4, 0,
     4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64,
@@ -37,16 +37,16 @@ SubPlayer g_SubPlayer = {
     {0, 11, -28},             // pos, in squares
     SUB_PLAYER_HP,            // hp
     {0, 0, 0},                // rot
-    {4096, 0, 0},             // right
-    {0, 4096, 0},             // up
-    {0, 0, 4096},             // dir
+    {SUB_ONE, 0, 0},          // right
+    {0, SUB_ONE, 0},          // up
+    {0, 0, SUB_ONE},          // dir
     {0, 0, 0},                // turn
     {0, 0, 0},                // camTilt
     {-341, 0, 0},             // camRot
     {0, 0, 0},                // heading
     {0, 0, 0},                // pad54
-    {-682, 0, 0},             // moveRot
-    {0, 0, 0},                // moveDir
+    {-682, 0, 0},             // lightRot
+    {0, 0, 0},                // lightDir
     0,                        // camera
     0,                        // farCamera
     256,                      // camDist

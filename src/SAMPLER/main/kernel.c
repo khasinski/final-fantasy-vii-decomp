@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
 
 #include "main/main_private.h"
+#include "main/sysmenu.h"
 #include "battle/battle.h"
 
-#define END_OF_TEXT 0xFF
-#define BATTLE_TEXT_TARGET 42 // message that starts with the name of a unit
 #define MAX_TEXT 63
 
 // Fixed length texts
@@ -16,7 +15,7 @@ typedef struct {
 u8 g_MagicNames[NUM_MAGICS][8];
 u8 g_SummonNames[NUM_SUMMONS][10];
 u8 g_EnemySkillNames[NUM_ENEMY_SKILLS][8];
-u8 g_LimitNames[64][16];
+u8 g_LimitNames[64][16]; // NUM_LIMITS limits, then the attacks of the enemies
 u8 g_CommandNames[24][8];
 u8 g_SummonAttackNames[NUM_SUMMONS][16];
 
@@ -24,7 +23,8 @@ u8 g_SummonAttackNames[NUM_SUMMONS][16];
 static const s32 s_AttackStart[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, LIMIT_START};
 
 // First description of each string type
-static const s16 s_DescriptionStart[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, LIMIT_START, 256, 768};
+static const s16 s_DescriptionStart[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, LIMIT_START,
+                                         NUM_ATTACKS, NUM_ATTACKS + MAX_INVENTORY_COUNT};
 
 static u8 g_BattleTextBuffer[0x40];
 
@@ -70,21 +70,21 @@ u8* SysKernGetString(s32 type, s32 index) {
     case STRING_ENEMY_ATTACK:
         return g_LimitNames[0] + (index + NUM_LIMITS) * sizeof(g_LimitNames[0]);
     case STRING_BATTLE_MESSAGE:
-        if (index == BATTLE_TEXT_TARGET) {
+        if (index == BATTLE_TEXT_STOPPED) {
             length = 0;
             if (g_BattleMessageUnit < NUM_PARTY) {
                 text = Savemap.party[g_BattleState.units[g_BattleMessageUnit].actorId].name;
             } else {
                 text = SysKernGetString(STRING_ENEMY, g_BattleMessageUnit - NUM_PARTY);
             }
-            for (i = 0; text[i] != END_OF_TEXT && i < MAX_TEXT; i++) {
+            for (i = 0; text[i] != TEXT_END && i < MAX_TEXT; i++) {
                 g_BattleTextBuffer[length++] = text[i];
             }
             text = g_KernelBattleText.text + g_KernelBattleText.offsets[index];
-            for (i = 0; text[i] != END_OF_TEXT && i < MAX_TEXT; i++) {
+            for (i = 0; text[i] != TEXT_END && i < MAX_TEXT; i++) {
                 g_BattleTextBuffer[length++] = text[i];
             }
-            g_BattleTextBuffer[length] = END_OF_TEXT;
+            g_BattleTextBuffer[length] = TEXT_END;
             return g_BattleTextBuffer;
         }
         return g_KernelBattleText.text + g_KernelBattleText.offsets[index];

@@ -13,6 +13,7 @@ typedef signed int s32;
 typedef unsigned int u32;
 
 #define LEN(x) ((s32)(sizeof(x) / sizeof(*(x))))
+// Sector and size of a file, for the file tables
 #define DISC_FILE(name) LBA_##name, SIZE_##name
 
 #endif

@@ -23,17 +23,28 @@ typedef struct {
 
 // FieldTilemap.data is a list of records (y, first sprite, number of sprites) for each layer.
 #define BG_RECORD_END 0x7FFF       // instead of y, ends the layer
-#define BG_RECORD_DRAW_MODE 0x7FFE // instead of y, the record is a draw mode change
+#define BG_RECORD_DRAW_MODE 0x7FFE // instead of y: a draw mode change, only the number of the mode follows
+
+#define SCREEN_W 320
+#define SCREEN_H 240
+#define HALF_W (SCREEN_W / 2)
+#define HALF_H (SCREEN_H / 2)
+#define VISIBLE_W (SCREEN_W + 16) // with a tile that is only partly on the screen
+#define VIEW_H 232        // the picture of the map ends above this line of the screen
+#define BUFFER_1_Y VIEW_H // where the second frame buffer starts, right below the first
+
+// The colour of a sprite without shading has no use: on layer 2 it holds the place in the ordering table.
+#define SPRITE_DEPTH(sprite) ((sprite).r0 + ((sprite).g0 << 8))
 
 // Tile parameter
-#define BG_GROUP 0x1F // index into FieldState.backgroundLayerVisibility, 0 is always visible
+#define BG_GROUP (NUM_BG_GROUPS - 1) // index into FieldState.backgroundLayerVisibility, 0 is always visible
 #define BG_SEMI_TRANS 0x80
 
 // field_entity.c returns s16; the result is used as s32 here.
 s32 FieldEntityGetDirVectorY(u8 angle);
 
 s32 g_PlayerScreenDepth;
-s32 g_FieldBgWork;
+s32 g_FieldBgWork; // not used
 FieldRenderData g_FieldRenderData[2];
 
 s32 FieldCalcLinearStep(s32 start, s32 target, s32 duration, s32 step) {
@@ -44,6 +55,7 @@ s32 FieldCalcEaseInOut(s32 start, s32 target, s32 duration, s32 step) {
     u8 angle;
     s32 delta;
 
+    // from half a turn to a full one, 256 to the turn
     angle = (step << 12) / duration / 32 + 128;
     delta = target - start;
     start += (FieldEntityGetDirVectorY(angle) + 4096) * delta / 8192;
@@ -79,7 +91,7 @@ void FieldBGScrollInit(void) {
         case SCRL_TO_ENTITY_INSTANT:
         case SCRL_TO_ENTITY_LINEAR:
         case SCRL_TO_ENTITY_SMOOTH:
-        case 7:
+        case 7: // no such modes; the empty cases only lengthen the jump table
         case 8:
         case 9:
             break;
@@ -124,15 +136,15 @@ void FieldBGScrollUpdate(void) {
 }
 
 s32 FieldCalcWorldToScreenPos(SVECTOR* worldPos, SVECTOR* screenPos) {
+    int p;
     int flag;
-    int depth;
     s32 ret;
 
     PushMatrix();
     SetRotMatrix(&g_FieldCamera->lookAt);
     SetTransMatrix(&g_FieldCamera->lookAt);
     SetGeomOffset(0, 0);
-    ret = RotTransPers(worldPos, (int*)screenPos, &flag, &depth);
+    ret = RotTransPers(worldPos, (int*)screenPos, &p, &flag);
     PopMatrix();
     return ret;
 }
@@ -142,52 +154,53 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
     SVECTOR screenPos;
 
     SetGeomScreen(g_FieldCamera->zoom);
-    if (!g_FieldMovieJustStarted) {
+    if (!g_FieldMoviePlaying) {
         if (!g_CameraScrollEnabled) {
-            pos.vx = g_FieldEntity[g_PlayerModelId].PosX >> 12;
-            pos.vy = g_FieldEntity[g_PlayerModelId].PosY >> 12;
-            pos.vz = (g_FieldEntity[g_PlayerModelId].PosZ >> 12) + 90;
+            pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX);
+            pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY);
+            pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + 90;
             g_PlayerScreenDepth = FieldCalcWorldToScreenPos(&pos, &screenPos);
-            if (screenPos.vx > g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - 160) {
-                screenPos.vx = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - 160;
+            if (screenPos.vx > g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - HALF_W) {
+                screenPos.vx = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.right - HALF_W;
             }
-            if (screenPos.vx < g_FieldMapInfo[g_FieldCurrentMap].cameraRange.left + 160) {
-                screenPos.vx = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.left + 160;
+            if (screenPos.vx < g_FieldMapInfo[g_FieldCurrentMap].cameraRange.left + HALF_W) {
+                screenPos.vx = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.left + HALF_W;
             }
-            if (screenPos.vy > g_FieldMapInfo[g_FieldCurrentMap].cameraRange.bottom - 120) {
-                screenPos.vy = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.bottom - 120;
+            if (screenPos.vy > g_FieldMapInfo[g_FieldCurrentMap].cameraRange.bottom - HALF_H) {
+                screenPos.vy = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.bottom - HALF_H;
             }
-            if (screenPos.vy < g_FieldMapInfo[g_FieldCurrentMap].cameraRange.top + 120) {
-                screenPos.vy = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.top + 120;
+            if (screenPos.vy < g_FieldMapInfo[g_FieldCurrentMap].cameraRange.top + HALF_H) {
+                screenPos.vy = g_FieldMapInfo[g_FieldCurrentMap].cameraRange.top + HALF_H;
             }
             if (renderData == g_FieldRenderData) {
                 g_DrawEnvs[0].ofs[0] = g_CameraCenterX - screenPos.vx;
                 g_DrawEnvs[0].ofs[1] = g_CameraCenterY - screenPos.vy;
             } else {
                 g_DrawEnvs[1].ofs[0] = g_CameraCenterX - screenPos.vx;
-                g_DrawEnvs[1].ofs[1] = g_CameraCenterY - screenPos.vy + 232;
+                g_DrawEnvs[1].ofs[1] = g_CameraCenterY - screenPos.vy + BUFFER_1_Y;
             }
             g_CameraScrollX = -screenPos.vx;
             g_CameraScrollY = -screenPos.vy;
-            g_FieldBgSourceOffsetX = screenPos.vx - (g_CameraCenterX - 320);
-            g_FieldBgSourceOffsetY = screenPos.vy - (g_CameraCenterY - 232);
+            g_FieldBgSourceOffsetX = screenPos.vx - (g_CameraCenterX - SCREEN_W);
+            g_FieldBgSourceOffsetY = screenPos.vy - (g_CameraCenterY - VIEW_H);
         } else {
             if (renderData == g_FieldRenderData) {
                 g_DrawEnvs[0].ofs[0] = g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX;
                 g_DrawEnvs[0].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY;
             } else {
                 g_DrawEnvs[1].ofs[0] = g_CameraCenterX - g_FieldCamera->offset.vx + g_CameraScrollX;
-                g_DrawEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + 232;
+                g_DrawEnvs[1].ofs[1] = g_CameraCenterY + g_FieldCamera->offset.vy + g_CameraScrollY + BUFFER_1_Y;
             }
-            g_FieldBgSourceOffsetX = 320 - g_CameraCenterX - g_CameraScrollX;
-            g_FieldBgSourceOffsetY = 232 - g_CameraCenterY - g_CameraScrollY;
+            g_FieldBgSourceOffsetX = SCREEN_W - g_CameraCenterX - g_CameraScrollX;
+            g_FieldBgSourceOffsetY = VIEW_H - g_CameraCenterY - g_CameraScrollY;
         }
     } else if (renderData == g_FieldRenderData) {
         g_DrawEnvs[0].ofs[0] = g_CameraCenterX + g_CameraScrollX;
         g_DrawEnvs[0].ofs[1] = g_CameraCenterY + g_CameraScrollY;
     } else {
+        //! @bug moves the first environment, should be g_DrawEnvs[1]
         g_DrawEnvs[0].ofs[0] = g_CameraCenterX + g_CameraScrollX;
-        g_DrawEnvs[0].ofs[1] = g_CameraCenterY + g_CameraScrollY + 232;
+        g_DrawEnvs[0].ofs[1] = g_CameraCenterY + g_CameraScrollY + BUFFER_1_Y;
     }
 }
 
@@ -201,6 +214,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, FieldBgAnimEntry* anim, DR_MO
     s32* offset;
 
     g_FieldBgSpriteToDrawModeOffset = 0;
+    // The offsets are read through a pointer, the fields do not match
     offset = &FIELD_TILEMAP->layer1Offset;
     layer1 = (FieldBgTile16*)((u8*)FIELD_TILEMAP + *offset++);
     texturePages = (u16*)((u8*)FIELD_TILEMAP + *offset);
@@ -272,11 +286,11 @@ void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* bg1, FieldBgAnimEntry* bgAnim, 
             break;
         }
         if (type == BG_RECORD_DRAW_MODE) {
-            addPrim(&ot[4095], &bgDm[data[1]]);
+            addPrim(&ot[LEN(g_FieldRenderData[0].ot) - 1], &bgDm[data[1]]);
         } else if (g_FieldBgSourceOffsetY - 256 < type && type < g_FieldBgSourceOffsetY) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (g_FieldBgSourceOffsetX - 336 < bg1[index].x0 && bg1[index].x0 < g_FieldBgSourceOffsetX) {
-                    addPrim(&ot[4095], &bg1[index]);
+                if (g_FieldBgSourceOffsetX - VISIBLE_W < bg1[index].x0 && bg1[index].x0 < g_FieldBgSourceOffsetX) {
+                    addPrim(&ot[LEN(g_FieldRenderData[0].ot) - 1], &bg1[index]);
                 }
             }
         }
@@ -290,14 +304,14 @@ void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* bg1, FieldBgAnimEntry* bgAnim, 
         }
         if (g_FieldBgSourceOffsetY - 256 < type && type < g_FieldBgSourceOffsetY) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (bg1[index].x0 > g_FieldBgSourceOffsetX - 336 && bg1[index].x0 < g_FieldBgSourceOffsetX) {
+                if (bg1[index].x0 > g_FieldBgSourceOffsetX - VISIBLE_W && bg1[index].x0 < g_FieldBgSourceOffsetX) {
                     group = bgAnim[index].parameter & BG_GROUP;
                     if (!group) {
-                        depth = bg1[index].r0 + (bg1[index].g0 << 8);
+                        depth = SPRITE_DEPTH(bg1[index]);
                         addPrim(&ot[depth], &bg1[index]);
                         addPrim(&ot[depth], &bgDm[index + g_FieldBgSpriteToDrawModeOffset]);
                     } else if (g_FieldState.backgroundLayerVisibility[group] & bgAnim[index].state) {
-                        depth = bg1[index].r0 + (bg1[index].g0 << 8);
+                        depth = SPRITE_DEPTH(bg1[index]);
                         addPrim(&ot[depth], &bg1[index]);
                         addPrim(&ot[depth], &bgDm[index + g_FieldBgSpriteToDrawModeOffset]);
                     }

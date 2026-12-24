@@ -12,7 +12,7 @@ void HighwayKawaiModelsInit(void) {
     g_HighwayModelInitCounter1 = 0;
     g_HighwayModelInitCounter2 = 0;
     g_HighwayKawaiPktCursor = (u8*)HIGHWAY_KAWAI_PACKET_ADDR;
-    g_HighwayKawai = (HighwayKawaiHeader*)HIGHWAY_KAWAI_ADDR;
+    g_HighwayKawai = (FieldModelFile*)HIGHWAY_KAWAI_ADDR;
     g_HighwayKawaiModels = g_HighwayKawai->models;
     for (i = 0; i < g_HighwayKawai->count; i++) {
         g_HighwayKawaiPktCursor = KawaiInitModel(&g_HighwayKawaiModels[i], g_HighwayKawaiPktCursor, i);

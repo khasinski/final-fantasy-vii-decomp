@@ -100,9 +100,9 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((MODEL_FT3_CODE | PRIM_TRANS) << 24);
+        rgb = (0x808080 - rgb) | ((PRIM_POLY_FT3 | PRIM_TRANS) << 24);
     } else {
-        rgb = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x80);
+        rgb = MODEL_GREY(PRIM_POLY_FT3 | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT3*)(list + 2);
     prim = work->prim;
@@ -152,9 +152,9 @@ static ModelFaceG3* AddShardsFT4(ShatterWork* work, u8* pool, u16* list, s32 fra
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((MODEL_FT4_CODE | PRIM_TRANS) << 24);
+        rgb = (0x808080 - rgb) | ((PRIM_POLY_FT4 | PRIM_TRANS) << 24);
     } else {
-        rgb = MODEL_GREY(MODEL_FT4_CODE | PRIM_TRANS, 0x80);
+        rgb = MODEL_GREY(PRIM_POLY_FT4 | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT4*)(list + 2);
     prim = work->prim;

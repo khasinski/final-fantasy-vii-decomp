@@ -5,6 +5,10 @@
 #include "field/field_private.h"
 #include "field/field_opcodes.h"
 
+// Versions of the event files that this program runs
+#define EVENT_DATA_VERSION 1
+#define EVENT_VERSION 3
+
 static void FieldEventOpcodeCycle(void);
 static void FieldInitDefaultValues(void);
 static void FieldEventRunInit(void);
@@ -52,27 +56,28 @@ s32 (*g_FieldOpcodes[256])(void) = {
 char g_FieldDebugDigits[] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
 };
+// Not used
 char g_FieldDebugLowerDigits[] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
 };
 u8* g_FieldFaceTextureData = NULL;
-u8* g_FieldScratchPad = (u8*)0x1F800000;
-u8 g_DebugActorTraced[48];
-u8 g_FieldEventWork[52];
+u8* g_FieldScratchPad = (u8*)getScratchAddr(0); // not used
+u8 g_DebugActorTraced[MAX_ENTITIES];
+u8 g_FieldEventWork[52]; // not used
 
-void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts) {
+void FieldEventInit(FieldState* fieldState, FieldEntity* fieldEntities, FieldScriptHeader* fieldScripts) {
     g_pFieldState = fieldState;
-    g_pFieldEntity = fieldModels;
+    g_pFieldEntity = fieldEntities;
     g_FieldScripts = fieldScripts;
     g_FieldDebugErrorShown = 0;
     g_FieldEventReinit = 1;
     g_DebugCtrlPageOn = 0;
     FieldDebugInitBuffers();
-    if (fieldScripts->eventDataVersion == 0) {
+    if (fieldScripts->eventDataVersion < EVENT_DATA_VERSION) {
         FieldEventDebugError("old Event data!");
-    } else if (fieldScripts->eventDataVersion >= 2 || fieldScripts->eventVersion >= 4) {
+    } else if (fieldScripts->eventDataVersion > EVENT_DATA_VERSION || fieldScripts->eventVersion > EVENT_VERSION) {
         FieldEventDebugError("old Event program!");
-    } else if (fieldScripts->eventVersion < 3) {
+    } else if (fieldScripts->eventVersion < EVENT_VERSION) {
         FieldEventDebugError("old Event version!");
     } else {
         FieldWindowResetAll();
@@ -160,7 +165,7 @@ static void FieldInitDefaultValues(void) {
         g_pFieldEntity[i].ActionArg = 0;
         g_pFieldEntity[i].ActionState = ACTION_START;
     }
-    for (i = 0; i < 32; i++) {
+    for (i = 0; i < NUM_BG_GROUPS; i++) {
         g_pFieldState->backgroundLayerVisibility[i] = 0;
     }
 }
@@ -183,13 +188,14 @@ static void FieldEventRunInit(void) {
 
         extrasHeaderSize = g_FieldScripts->numExtras * 4;
         GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[g_CurrentEntity], 0,
-                                8 * g_FieldScripts->numEntities + 32 * g_CurrentEntity, extrasHeaderSize);
+                                ENTITY_NAME_SIZE * g_FieldScripts->numEntities + ENTITY_SCRIPTS_SIZE * g_CurrentEntity,
+                                extrasHeaderSize);
 
         // Keep executing the init script until we reach 0x00 = RET opcode.
         while ((g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]]) != 0) {
             g_FieldOpcodes[g_FieldCurrentOpcode]();
         }
-        // Advance PC to the start of the next script.
+        // The main script goes on behind the RET.
         g_FieldScriptPC[g_CurrentEntity]++;
     }
     g_CurrentEntity = 0;

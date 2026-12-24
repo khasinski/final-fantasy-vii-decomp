@@ -63,19 +63,19 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             ft3->tpage = tpage;
             if (desc->flags & MODEL_DEPTH_CUE) {
                 rgb = PRIM_HALF(face.ft3->grey) & 0xFF; // read together with attr
-                rgb = MODEL_GREY(MODEL_FT3_CODE, rgb);
+                rgb = MODEL_GREY(PRIM_POLY_FT3, rgb);
                 if (*fade != 0) {
                     gte_ldrgb(&rgb);
                     gte_lddp(*fade);
                     gte_dpcs();
                     gte_strgb(&ft3->r0);
-                    ft3->code = MODEL_FT3_CODE;
+                    ft3->code = PRIM_POLY_FT3;
                 } else {
                     PRIM_WORD(ft3->r0) = rgb;
                 }
             } else {
                 // Not set here, unlike below.
-                PRIM_WORD(ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, rgb);
+                PRIM_WORD(ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, rgb);
             }
             if (desc->flags & MODEL_SEMI_TRANS) {
                 ft3->code |= PRIM_TRANS;
@@ -116,19 +116,19 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             ft4->tpage = tpage;
             if (desc->flags & MODEL_DEPTH_CUE) {
                 rgb = face.ft4->grey;
-                rgb = MODEL_GREY(MODEL_FT4_CODE, rgb);
+                rgb = MODEL_GREY(PRIM_POLY_FT4, rgb);
                 if (*fade != 0) {
                     gte_ldrgb(&rgb);
                     gte_lddp(*fade);
                     gte_dpcs();
                     gte_strgb(&ft4->r0);
-                    ft4->code = MODEL_FT4_CODE;
+                    ft4->code = PRIM_POLY_FT4;
                 } else {
                     PRIM_WORD(ft4->r0) = rgb;
                 }
             } else {
                 rgb = (u8)desc->color;
-                PRIM_WORD(ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, rgb);
+                PRIM_WORD(ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, rgb);
             }
             if (desc->flags & MODEL_SEMI_TRANS) {
                 ft4->code |= PRIM_TRANS;
@@ -165,7 +165,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
                 gte_lddp(*fade);
                 gte_dpct();
                 gte_strgb3(&g3->r0, &g3->r1, &g3->r2);
-                g3->code = MODEL_G3_CODE;
+                g3->code = PRIM_POLY_G3;
             } else {
                 PRIM_WORD(g3->r0) = face.g3->rgb0;
                 PRIM_WORD(g3->r1) = face.g3->rgb1;
@@ -212,7 +212,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
                 gte_lddp(*fade);
                 gte_dpcs();
                 gte_strgb(&g4->r3);
-                g4->code = MODEL_G4_CODE;
+                g4->code = PRIM_POLY_G4;
             } else {
                 PRIM_WORD(g4->r0) = face.g4->rgb0;
                 PRIM_WORD(g4->r1) = face.g4->rgb1;

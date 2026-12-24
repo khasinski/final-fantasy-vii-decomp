@@ -93,7 +93,7 @@ typedef struct {
 typedef struct {
     u8* akaoSequencePointer;
     u8* loopPoint[4];
-    u8* drumOffset;
+    AkaoDrumKey* drumKeys;
     s16* vibratoWave;
     s16* tremoloWave;
     s16* panLfoWave;

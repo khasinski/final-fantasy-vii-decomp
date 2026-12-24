@@ -78,19 +78,19 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
                 prim.ft3->tpage = tpage;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     rgb = face.ft3->grey;
-                    rgb = MODEL_GREY(MODEL_FT3_CODE, rgb);
+                    rgb = MODEL_GREY(PRIM_POLY_FT3, rgb);
                     if (desc->color != 0) {
                         gte_ldrgb(&rgb);
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&prim.ft3->r0);
-                        prim.ft3->code = MODEL_FT3_CODE;
+                        prim.ft3->code = PRIM_POLY_FT3;
                     } else {
                         PRIM_WORD(prim.ft3->r0) = rgb;
                     }
                 } else {
                     // Not set here, unlike below.
-                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, rgb);
+                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, rgb);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     prim.ft3->code |= PRIM_TRANS;
@@ -148,19 +148,19 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
                 prim.ft4->tpage = tpage;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     u32 grey = face.ft4->grey;
-                    rgb = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    rgb = MODEL_GREY(PRIM_POLY_FT4, grey);
                     if (desc->color != 0) {
                         gte_ldrgb(&rgb);
                         gte_lddp(desc->color);
                         gte_dpcs();
                         gte_strgb(&prim.ft4->r0);
-                        prim.ft4->code = MODEL_FT4_CODE;
+                        prim.ft4->code = PRIM_POLY_FT4;
                     } else {
                         PRIM_WORD(prim.ft4->r0) = rgb;
                     }
                 } else {
                     rgb = (u8)desc->color;
-                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, rgb);
+                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, rgb);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
                     prim.ft4->code |= PRIM_TRANS;

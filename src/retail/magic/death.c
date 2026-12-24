@@ -349,7 +349,7 @@ void MagicBeginAnimation(void) {
     effect->startFrame = EFFECT_DONE;
     if (count == 1 && g_BattleModels[g_MagicCaster].currentActionId != CMD_LIMIT) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
+        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[HEAD_BONE], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 224;
         if (radius > MAX_UNIT_RADIUS) {
             radius = MAX_UNIT_RADIUS;
@@ -360,7 +360,7 @@ void MagicBeginAnimation(void) {
         effect->index = 0;
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[10], &effect->pos);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HEAD_BONE], &effect->pos);
         radius = g_BattleModels[g_MagicCaster].collisionRadius + 448;
         if (radius > MAX_UNIT_RADIUS) {
             radius = MAX_UNIT_RADIUS;

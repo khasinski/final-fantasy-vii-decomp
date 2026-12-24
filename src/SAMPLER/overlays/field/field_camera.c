@@ -27,7 +27,9 @@ KawaiState g_KawaiState = {
     },
     {0},
     0,
-    {0, 0, 0, 0, 116, 151, 11, 128, 5},
+    0,
+    g_KawaiFuncs,
+    NUM_KAWAI_FUNCS,
     0,
     0,
     0,
@@ -35,7 +37,7 @@ KawaiState g_KawaiState = {
 };
 
 s16 g_FieldBgSpriteToDrawModeOffset;
-s32 g_FieldCameraWork;
+s32 g_FieldCameraWork; // not used
 
 void FieldModelLoadAndInit(void) {
     u8* packets = FIELD_PACKETS;
@@ -63,12 +65,12 @@ void FieldModelUpdateAndRender(FieldRenderData* renderData) {
     g_KawaiState.renderData = renderData;
     g_KawaiState.bufferIndex = g_RenderBufferIndex;
     for (i = 0; i < g_FieldModelData->modelCount; i++) {
-        g_FieldModelData->models[i].translationX = g_FieldEntity[i].PosX >> 12;
-        g_FieldModelData->models[i].translationY = g_FieldEntity[i].PosY >> 12;
-        g_FieldModelData->models[i].translationZ = (g_FieldEntity[i].PosZ >> 12) - 10;
-        pos.vx = g_FieldEntity[i].PosX >> 12;
-        pos.vy = g_FieldEntity[i].PosY >> 12;
-        pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
+        g_FieldModelData->models[i].translationX = FROM_FIXED(g_FieldEntity[i].PosX);
+        g_FieldModelData->models[i].translationY = FROM_FIXED(g_FieldEntity[i].PosY);
+        g_FieldModelData->models[i].translationZ = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
+        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
+        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
             g_FieldModelData->models[i].rotationZ = g_FieldEntity[i].Dir + g_FieldEntity[i].MoveDirAdd;
             FieldModelAnimCalcMtrxs(&g_FieldModelData->models[i], &g_FieldCamera->lookAt, g_FieldEntity[i].activeAnimId,
@@ -76,9 +78,9 @@ void FieldModelUpdateAndRender(FieldRenderData* renderData) {
         }
     }
     for (i = 0; i < g_FieldModelData->modelCount; i++) {
-        pos.vx = g_FieldEntity[i].PosX >> 12;
-        pos.vy = g_FieldEntity[i].PosY >> 12;
-        pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
+        pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
+        pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
+        pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
         if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
             FieldModelPrepareRender(&g_FieldModelData->models[i]);
         }
@@ -86,7 +88,7 @@ void FieldModelUpdateAndRender(FieldRenderData* renderData) {
 }
 
 void FieldCameraAssign(void) {
-    if (g_FieldMovieJustStarted == 0 || g_FieldState.movieCamDisabled == 1) {
+    if (g_FieldMoviePlaying == 0 || g_FieldState.movieCamDisabled == 1) {
         g_FieldCamera = FIELD_CAMERA;
     } else {
         g_FieldCamera = g_MovieCamera;
@@ -100,8 +102,8 @@ void FieldUpdateMovieStream(void) {
             SysMoviePlay(g_FieldMovieBuffer, g_FieldState.eventCmdParam);
             g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
         }
-        if (g_FieldMovieJustStarted == 1) {
-            g_FieldMovieJustStarted = 0;
+        if (g_FieldMoviePlaying == 1) {
+            g_FieldMoviePlaying = 0;
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         break;
@@ -112,7 +114,7 @@ void FieldUpdateMovieStream(void) {
         if (g_FieldState.eventCmd == EVTCMD_PLAY_MOVIE) {
             g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
             SysMovieStartPlay();
-            g_FieldMovieJustStarted = 1;
+            g_FieldMoviePlaying = 1;
         }
         break;
     }
@@ -136,7 +138,7 @@ void FieldLoadMimToVram(s32 unused1, u_long* data) {
     mim.image1.size = *data++;
     mim.image1.x = *data;
     mim.image1.y = *data++ >> 16;
-    mim.image1.width = *(u16*)data * 2;
+    mim.image1.width = (u16)*data * 2;
     mim.image1.height = *data++ >> 16;
     mim.image1.data = data;
     data += mim.image1.size / 4 - 3;
@@ -144,11 +146,11 @@ void FieldLoadMimToVram(s32 unused1, u_long* data) {
     mim.image2.size = *data++;
     mim.image2.x = *data;
     mim.image2.y = *data++ >> 16;
-    mim.image2.width = *(u16*)data * 2;
+    mim.image2.width = (u16)*data * 2;
     mim.image2.height = *data++ >> 16;
     mim.image2.data = data;
 
-    setRECT(&rect, 0, 480, 256, 16);
+    setRECT(&rect, 0, PALETTE_VRAM_Y, 256, 16);
     DrawSync(0);
     LoadImage(&rect, mim.palette.data);
     DrawSync(0);
@@ -162,7 +164,8 @@ void FieldLoadMimToVram(s32 unused1, u_long* data) {
     DrawSync(0);
 }
 
-u32 FieldButtonsUpdate(s32* scrollX, s32* scrollY) {
+// Does not use its parameters.
+u32 FieldButtonsUpdate(s32* centerX, s32* centerY) {
     FieldState* state = &g_FieldState;
     u32 keys = PadRead(1);
 

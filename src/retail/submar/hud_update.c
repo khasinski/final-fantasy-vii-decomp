@@ -2,7 +2,7 @@
 
 #include "submar.h"
 
-// Angles for one line of the picture.
+// Angles for one point of the compass and for one line of the scale of the pitch.
 #define SUB_YAW_SCALE 16
 #ifdef RETAIL_JP
 #define SUB_PITCH_SCALE 32
@@ -11,10 +11,10 @@
 #endif
 #define SUB_COMPASS_WIDTH 125
 
-// The beam of the right dial runs through six rows of the texture, and that of the left one repeats its last frames
-// until the sonar starts it anew.
+// The beam of the right dial runs over six pictures of the texture, one after another, and that of the left one repeats
+// its last frames until the sonar starts it anew.
 #define SUB_RADAR_FRAMES 40
-#define SUB_RADAR_ROWS 6
+#define SUB_RADAR_PICTURES 6
 #define SUB_WAVE_WIDTH 41
 #define SUB_WAVE_LOOP 86
 #define SUB_WAVE_END 124
@@ -170,17 +170,17 @@ void SubUpdateHud(void) {
         u8 v, v2;
 
         value = g_SubRadar.frame + 1;
-        uv = g_SubRadar.row;
+        uv = g_SubRadar.picture;
         if (value >= SUB_RADAR_FRAMES) {
             value = 0;
             uv++;
-            if (uv >= SUB_RADAR_ROWS) {
+            if (uv >= SUB_RADAR_PICTURES) {
                 uv = 0;
             }
         }
         x0 = value + 82;
         x1 = value + 90;
-        g_SubRadar.row = uv;
+        g_SubRadar.picture = uv;
         g_SubRadar.frame = value;
         g_SubRightDial.beam.x0 = x0;
         g_SubRightDial.beam.x2 = x0;
@@ -250,7 +250,7 @@ void SubUpdateHud(void) {
         for (i = 0; i < SUB_TUBES; i++) {
             n = 0x20;
             tube = g_SubPlayer.tubes[i];
-            value = tube & 0xFFFF;
+            value = tube & SUB_TUBE_FRAMES;
             color = SUB_SPRITE_BLEND(0);
             if (tube & SUB_TUBE_LOADING) {
                 value = value * 255 / g_SubTubeTime;

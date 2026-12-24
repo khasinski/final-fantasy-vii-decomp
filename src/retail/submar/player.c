@@ -138,8 +138,8 @@ s32 SubProbe(s32 x, s32 y, s32 z);
 #define SUB_LEVEL_STEP 16 // angles for each frame while the floor or the surface brings the nose back to level
 #endif
 
-// Moves the submarine and its searchlight, keeps it between the surface and the floor, finds the place of the floor it
-// looks at, lets it touch mines and loads the tubes.
+// Moves the submarine and its searchlight, keeps it between the surface and the floor, finds the place that the light
+// falls on, lets it touch mines and loads the tubes.
 void SubMovePlayer(void) {
     s32 x, y, z;
     s32 floor;
@@ -149,20 +149,20 @@ void SubMovePlayer(void) {
 
     SubRotPlayer(rot, &player->right);
 #ifdef RETAIL_JP
-    SubDirection(&player->moveRot, &player->moveDir);
+    SubDirection(&player->lightRot, &player->lightDir);
 #else
     {
         u32 entry;
         s32 sine;
         s16 cosine;
 
-        entry = SUB_SINCOS(g_SubPlayer.moveRot.vx);
+        entry = SUB_SINCOS(g_SubPlayer.lightRot.vx);
         sine = entry & 0xFFFF;
         cosine = entry >> 16;
-        entry = SUB_SINCOS(g_SubPlayer.moveRot.vy);
-        g_SubPlayer.moveDir.vy = -sine;
-        g_SubPlayer.moveDir.vx = cosine * (s16)entry >> 12;
-        g_SubPlayer.moveDir.vz = cosine * ((s32)entry >> 16) >> 12;
+        entry = SUB_SINCOS(g_SubPlayer.lightRot.vy);
+        g_SubPlayer.lightDir.vy = -sine;
+        g_SubPlayer.lightDir.vx = cosine * (s16)entry >> 12;
+        g_SubPlayer.lightDir.vz = cosine * ((s32)entry >> 16) >> 12;
     }
 #endif
     x = player->dir.vx;
@@ -222,31 +222,31 @@ void SubMovePlayer(void) {
         s32 height;
         s32 angle;
 
-        // Runs once: only the end of a loop keeps the sign extensions of moveDir for the GTE behind the stores to the
+        // Runs once: only the end of a loop keeps the sign extensions of lightDir for the GTE behind the stores to the
         // light. Without it 34 lines differ, not counting the registers; the closest other form, one macro for the
         // loads and gte_ldir, has 25. s16 variables, chained assignments, inline functions, pointers, volatile and
         // setVector differ too.
         do {
-            s16 dirX = g_SubPlayer.moveDir.vx;
+            s16 dirX = g_SubPlayer.lightDir.vx;
 
             g_SubLight.pos.vx = g_SubPlayer.pos.vx >> 12;
             g_SubLight.pos.vz = g_SubPlayer.pos.vz >> 12;
             g_SubLight.pos.vy = g_SubPlayer.pos.vy >> 12;
             g_SubLight.dir.vx = dirX;
-            g_SubLight.dir.vy = g_SubPlayer.moveDir.vy;
-            g_SubLight.dir.vz = g_SubPlayer.moveDir.vz;
+            g_SubLight.dir.vy = g_SubPlayer.lightDir.vy;
+            g_SubLight.dir.vz = g_SubPlayer.lightDir.vz;
         } while (0);
-        x = g_SubPlayer.moveDir.vx;
-        dy = g_SubPlayer.moveDir.vy;
-        dz = g_SubPlayer.moveDir.vz;
+        x = g_SubPlayer.lightDir.vx;
+        dy = g_SubPlayer.lightDir.vy;
+        dz = g_SubPlayer.lightDir.vz;
         gte_ldir(x, dy, dz);
         dz = 0;
         x = 0;
         height = ((SUB_SEA_DEPTH + 16) << 12) - g_SubPlayer.pos.vy;
         dy = height >> 12;
-        angle = -g_SubPlayer.moveRot.vx % SUB_CIRCLE;
+        angle = -g_SubPlayer.lightRot.vx % SUB_CIRCLE;
         if (angle > 0 && angle < SUB_CIRCLE / 4) {
-            angle = (s16)SUB_SINCOS(angle);
+            angle = SUB_SINCOS_PAIR(angle).sine;
             if (angle != 0) {
                 angle = height / angle;
                 if (angle < 0x7FFF) {
@@ -332,11 +332,11 @@ void SubMovePlayer(void) {
                 value = g_SubTubeTime | SUB_TUBE_LOADING;
                 break;
             case SUB_TUBE_LOADING:
-                left = (value & 0xFFFF) - 1;
+                left = (value & SUB_TUBE_FRAMES) - 1;
                 if (left <= 0) {
                     value = SUB_TUBE_READY;
                 } else {
-                    value = (left & 0xFFFF) | state;
+                    value = (left & SUB_TUBE_FRAMES) | state;
                 }
                 break;
             }
@@ -346,7 +346,7 @@ void SubMovePlayer(void) {
 }
 
 #ifdef RETAIL_JP
-// The direction of a movement with two angles.
+// The direction of the searchlight from its two angles.
 void SubDirection(SVECTOR* rot, SVECTOR* dir) {
     SubSinCos* pitch = &SUB_SINCOS_PAIR(rot->vx);
     SubSinCos* yaw = &SUB_SINCOS_PAIR(rot->vy);
@@ -427,8 +427,8 @@ typedef struct {
     /* 0x020 */ SVECTOR dir;
     /* 0x028 */ s32 speed;
     /* 0x02C */ s32 alerts;
-    /* 0x030 */ Probe near[12]; // 64 or 128 units away, on all sides
-    /* 0x1B0 */ Probe far[6];   // in the direction of the way: 32 units away, then one step of the submarine
+    /* 0x030 */ Probe near[12]; // 64 to 128 units away, on all sides
+    /* 0x1B0 */ Probe far[6];   // in the direction of the way: 32 to 45 units away, then one step of the submarine
 } ProbeWork;
 
 #define PROBE_WORK ((ProbeWork*)0x1F800000)
@@ -515,6 +515,7 @@ void SubProbePlayer(void) {
         SET_DIR(work->far[1], (dx + sx) * 32, (dy + sy) * 32, (dz + sz) * 32);
         SET_DIR(work->far[2], (dx - sx) * 32, (dy - sy) * 32, (dz - sz) * 32);
     } else {
+        // Astern the two at the sides change places: the right one is behind the left side.
         SET_DIR(work->far[0], -(dx * 32), -(dy * 32), -(dz * 32));
         SET_DIR(work->far[1], -((dx + sx) * 32), -((dy + sy) * 32), -((dz + sz) * 32));
         SET_DIR(work->far[2], -((dx - sx) * 32), -((dy - sy) * 32), -((dz - sz) * 32));
@@ -595,7 +596,8 @@ void SubProbePlayer(void) {
 
 #endif
 
-// Draws a line from the sea floor up to the submarine of the player, a scale with a tick for every 64 units.
+// Draws a line from the sea floor, or from the column on it, up to the submarine of the player: a scale with a tick for
+// every 64 units.
 void SubDrawPlayerDepth(void) {
     u_long* ot;
     u8* prim;
@@ -618,7 +620,7 @@ void SubDrawPlayerDepth(void) {
     gte_mtc2(z, 5);
     y = g_SubPlayer.pos.vy >> 12;
     depth = g_SubMapCells[g_SubPlayer.cell].topY;
-    step = depth % 64;
+    step = depth % SUB_DEPTH_TICK;
     if (depth - step < y) {
         step = depth - y;
     }
@@ -627,8 +629,8 @@ void SubDrawPlayerDepth(void) {
         gte_mtc2((depth << 16) | (x & 0xFFFF), 0);
         depth -= step;
         step = depth - y;
-        if (step > 64) {
-            step = 64;
+        if (step > SUB_DEPTH_TICK) {
+            step = SUB_DEPTH_TICK;
         }
         if (y >= depth) {
             depth = y;
@@ -706,10 +708,11 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubPlayer.heading.vx = g_SubPlayer.rot.vx = start->rot.vx;
     g_SubPlayer.heading.vy = g_SubPlayer.rot.vy = start->rot.vy;
     g_SubPlayer.heading.vz = g_SubPlayer.rot.vz = start->rot.vz;
-    g_SubPlayer.moveRot.vy = start->rot.vy;
+    g_SubPlayer.lightRot.vy = start->rot.vy;
     g_SubPlayer.camera = start->camera;
     g_SubPlayer.farCamera = 0;
 
+    // Unlike SubStartCameraPreset it does not take over preset->fixed.
     preset = &g_SubCamPresets[start->camera];
     g_SubPlayer.camRot.vx = preset->rot.vx;
     g_SubPlayer.camRot.vy = preset->rot.vy;

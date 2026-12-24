@@ -25,7 +25,7 @@
 //     points[2] --- points[3]     this row (its depths come from the map)
 //
 // Every square gives a line over the points 2, 0 and 1; its other two sides come with its neighbours. The squares in
-// the window around the submarine (g_SubWindowX and g_SubWindowZ) are also filled, by the triangles 0 1 2 and 1 3 2,
+// the window around viewPos (g_SubWindowX and g_SubWindowZ) are also filled, by the triangles 0 1 2 and 1 3 2,
 // with colours by the depth of the points.
 //
 // A triangle that the GTE cannot project, because a point is too near or too far out, is divided. The later versions
@@ -73,7 +73,7 @@
         WORD(work->points[2]) = xy1;                                                               \
         xy1 <<= 16;                                                                                \
         xy1 >>= 16;                                                                                \
-        y = (u16)depth[1];                                                                         \
+        y = depth[1];                                                                              \
         xy1 += SUB_CELL_SIZE;                                                                      \
         work->points[3].x = xy1;                                                                   \
         work->points[1].y = y;                                                                     \
@@ -311,7 +311,7 @@ static inline void DrawLine(SeaWork* work) {
 void SubDrawSeaFloor(void) {
     SeaWork* work = SEA_WORK;
     SubMapCell* cell;
-    s16* depth;
+    u16* depth;
     SeaPoint* corners;
     u32 row;
     u32 column;

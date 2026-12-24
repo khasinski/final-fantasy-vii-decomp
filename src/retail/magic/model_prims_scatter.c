@@ -87,10 +87,10 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
             prim.ft3->tpage = tpage;
             if (desc->flags & MODEL_DEPTH_CUE) {
                 s16 grey = face.ft3->grey;
-                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
+                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, grey);
             } else {
                 s16 grey = desc->color;
-                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
+                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, grey);
             }
             code = prim.ft3->code;
             prim.ft3->code = desc->flags & MODEL_SEMI_TRANS ? code | PRIM_TRANS : code;
@@ -142,7 +142,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
             gte_lddp(desc->color);
             gte_dpct();
             gte_strgb3(&prim.g3->r0, &prim.g3->r1, &prim.g3->r2);
-            prim.g3->code = desc->flags & MODEL_SEMI_TRANS ? MODEL_G3_CODE | PRIM_TRANS : MODEL_G3_CODE;
+            prim.g3->code = desc->flags & MODEL_SEMI_TRANS ? PRIM_POLY_G3 | PRIM_TRANS : PRIM_POLY_G3;
             prim.g3++;
         }
         face.g3++;

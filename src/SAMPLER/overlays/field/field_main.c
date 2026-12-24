@@ -5,10 +5,6 @@
 #include "field/field_private.h"
 #include "disc_files.h"
 
-// Textures of the eyes and mouths, shared by all maps.
-#define FACE_TEXTURES_SECTOR 0xE49
-#define FACE_TEXTURES_SIZE 0x1925
-
 s32 g_FieldFileInfo[120] = {
     DISC_FILE(NARITA_MD1STIN_MIM),
     DISC_FILE(NARITA_MD1STIN_ATE),
@@ -83,13 +79,13 @@ FieldMapInfo g_FieldMapInfo[10] = {
     {8, {-256, -256, 256, 256}, 96, 0},
     {9, {-256, -256, 256, 256}, 0, 0},
 };
-s32 g_FieldDebugWork[5];
+s32 g_FieldDebugWork[5]; // not used
 FieldDebugPage g_FieldDebugPages[NUM_DEBUG_PAGES];
 SPRT_8 g_FieldDebugChars[2][416];
 LINE_F3 g_FieldDebugLines[2][24];
-DR_MODE g_FieldDebugModes[2][6];
-OT_TYPE g_FieldDebugOt[2][7];
-s32 g_FieldDebugFlag;
+DR_MODE g_FieldDebugModes[2][NUM_DEBUG_PAGES];
+OT_TYPE g_FieldDebugOt[2][NUM_DEBUG_PAGES + 1];
+s32 g_FieldDebugFlag; // not used
 char g_DebugText[32];
 SVECTOR* g_WalkmeshTriangles;
 char g_DebugMessageBuffer[32];
@@ -130,11 +126,11 @@ void FieldMain(void) {
         while (SystemCdromReadChain()) {
         }
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldFileSet, FILE_SCRIPTS),
-                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_SCRIPTS), (u_long*)FIELD_SCRIPTS, NULL);
+                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_SCRIPTS), FIELD_SCRIPTS, NULL);
         while (SystemCdromReadChain()) {
         }
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldFileSet, FILE_TILEMAP),
-                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_TILEMAP), (u_long*)FIELD_TILEMAP, NULL);
+                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_TILEMAP), FIELD_TILEMAP, NULL);
         if (g_PrevGameState != GAMESTATE_BATTLE) {
             FieldEventInit(&g_FieldState, g_FieldEntity, FIELD_SCRIPTS);
             g_FieldEntity[g_PlayerModelId].Dir = g_FieldState.pcDirection;
@@ -144,18 +140,19 @@ void FieldMain(void) {
         while (SystemCdromReadChain()) {
         }
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldFileSet, FILE_CAMERA),
-                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_CAMERA), (u_long*)FIELD_CAMERA, NULL);
+                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_CAMERA), FIELD_CAMERA, NULL);
         while (SystemCdromReadChain()) {
         }
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldFileSet, FILE_WALKMESH),
-                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_WALKMESH), (u_long*)FIELD_WALKMESH, NULL);
+                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_WALKMESH), FIELD_WALKMESH, NULL);
         while (SystemCdromReadChain()) {
         }
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldFileSet, FILE_MODELS),
-                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_MODELS), (u_long*)FIELD_MODELS, NULL);
+                             FIELD_FILE_SIZE(g_FieldFileSet, FILE_MODELS), FIELD_MODELS, NULL);
         while (SystemCdromReadChain()) {
         }
-        SysCdromStartLoadLzs(FACE_TEXTURES_SECTOR, FACE_TEXTURES_SIZE, (u_long*)FIELD_FACE_TEXTURES, NULL);
+        // Textures of the eyes and mouths, shared by all maps
+        SysCdromStartLoadLzs(DISC_FILE(NARITA_TDB_LZS), FIELD_FACE_TEXTURES, NULL);
         while (SystemCdromReadChain()) {
         }
         if (g_PrevGameState == GAMESTATE_BATTLE) {
@@ -182,7 +179,7 @@ void FieldMain(void) {
 
 // Goes on with the fade while the next map is loaded.
 void FieldDrawFade(void) {
-    if (g_FadeType) {
+    if (g_FadeType != FFT_INSTANT) {
         SysFadeUpdate();
         PutDispEnv(&g_DispEnvs[g_RenderBufferIndex]);
         PutDrawEnv(&g_DrawEnvs[(g_RenderBufferIndex + 1) & 1]);

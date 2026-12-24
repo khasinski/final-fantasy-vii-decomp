@@ -3,15 +3,7 @@
 
 #define METEOR_SPARKS 1
 
-typedef struct {
-    MATRIX world;
-    MATRIX view;
-    MATRIX rock;
-    SVECTOR offset; // of a spark from the rock
-    VECTOR pos;
-} MeteorWork;
-
-#define WORK ((MeteorWork*)0x1F800000)
+#define WORK ((CometWork*)0x1F800000)
 
 extern ModelRenderDesc g_MagicMeteorRock;
 extern ModelRenderDesc g_MagicMeteorFlame;

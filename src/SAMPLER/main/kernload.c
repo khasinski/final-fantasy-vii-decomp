@@ -3,9 +3,7 @@
 #include "battle/battle.h"
 #include "main/main_private.h"
 
-// where each KERNEL.BIN section goes
-
-// by section of KERNEL.BIN
+// Where each section of KERNEL.BIN goes. The names of the magics, limits and commands follow the item names.
 void* g_KernelDataDst[9] = {
     g_KernelData.commands,
     g_KernelData.attacks,

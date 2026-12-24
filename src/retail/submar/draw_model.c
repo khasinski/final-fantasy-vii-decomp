@@ -85,15 +85,13 @@ typedef struct {
     gte_mtc2(pointXy, xy);                                                                         \
     gte_mtc2(pointZ, z)
 
-// The three corners of a face are the bytes of a word.
-#define FACE_POINT0(points, face) ((SVECTOR*)((((face) & 0xFF) << 3) + (u32)(points)))
-#define FACE_POINT1(points, face) ((SVECTOR*)((((face) >> 5) & 0x7F8) + (u32)(points)))
-#define FACE_POINT2(points, face) ((SVECTOR*)((((face) >> 13) & 0x7F8) + (u32)(points)))
+// A corner of a face, whose number is the low byte. Written as a sum, because the original has the number before the
+// address of the points.
+#define FACE_POINT(points, number) ((SVECTOR*)(((number) & 0xFF) * sizeof(SVECTOR) + (u32)(points)))
 
 // Draws a model at g_SubDrawPos with the rotation of g_SubDrawRot and returns the end of its triangles.
-void* SubDrawModel(void* pkt, SubModel* model) {
+POLY_G3* SubDrawModel(POLY_G3* poly, SubModel* model) {
     ModelWork* work = MODEL_WORK;
-    POLY_G3* poly = pkt;
     s32 i;
     s32 pointY;
     s32 pointZ;
@@ -187,9 +185,9 @@ void* SubDrawModel(void* pkt, SubModel* model) {
     {
         u32 face = work->faces[0];
 
-        gte_ldpoint(FACE_POINT0(work->points, face), 0, 1);
-        gte_ldpoint(FACE_POINT1(work->points, face), 2, 3);
-        gte_ldpoint(FACE_POINT2(work->points, face), 4, 5);
+        gte_ldpoint(FACE_POINT(work->points, face), 0, 1);
+        gte_ldpoint(FACE_POINT(work->points, face >> 8), 2, 3);
+        gte_ldpoint(FACE_POINT(work->points, face >> 16), 4, 5);
         gte_nop();
     }
     i = 1;
@@ -201,14 +199,14 @@ void* SubDrawModel(void* pkt, SubModel* model) {
         {
             // The next face is loaded while this one is finished.
             u32 face = work->faces[i];
-            SVECTOR* point0 = FACE_POINT0(work->points, face);
-            SVECTOR* point1 = FACE_POINT1(work->points, face);
-            SVECTOR* point2 = FACE_POINT2(work->points, face);
+            SVECTOR* point0 = FACE_POINT(work->points, face);
+            SVECTOR* point1 = FACE_POINT(work->points, face >> 8);
+            SVECTOR* point2 = FACE_POINT(work->points, face >> 16);
             u32 xy0;
             u32 xy1;
             u32 xy2;
-            s32 value0;
-            s32 value1;
+            s32 z0;
+            s32 z1;
             s32 z2;
 
             xy0 = (u16)point0->vx;
@@ -217,15 +215,15 @@ void* SubDrawModel(void* pkt, SubModel* model) {
             xy0 |= point0->vy << 16;
             xy1 |= point1->vy << 16;
             xy2 |= point2->vy << 16;
-            value0 = point0->vz;
-            value1 = point1->vz;
+            z0 = point0->vz;
+            z1 = point1->vz;
             z2 = point2->vz;
             gte_readflag_b(flag);
             gte_nclip_b();
             gte_mtc2(xy0, 0);
-            gte_mtc2(value0, 1);
+            gte_mtc2(z0, 1);
             gte_mtc2(xy1, 2);
-            gte_mtc2(value1, 3);
+            gte_mtc2(z1, 3);
             gte_mtc2(xy2, 4);
             gte_mtc2(z2, 5);
         }

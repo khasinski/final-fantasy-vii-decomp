@@ -3,7 +3,7 @@
 #include "submar.h"
 
 // The messages over the picture, a sprite for every letter of the texture. SubInitHud adds the palettes and the
-// links; the digits are set while the game runs.
+// links, and the digits for the number of all enemies; the other digits are set while the game runs.
 
 #define GREEN 0x00, 0x80, 0x00, SUB_SPRITE_CODE
 #define YELLOW 0x60, 0x60, 0x00, SUB_SPRITE_CODE

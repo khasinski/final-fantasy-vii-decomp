@@ -7,11 +7,12 @@
 
 // Demi (グラビデ / Gravide).
 
+#define BALL_FRAME_COUNT 5
 #define FLIGHT_FRAMES 8
 #define STEPS_PER_FRAME 3
 #define FLIGHT_STEPS (FLIGHT_FRAMES * STEPS_PER_FRAME)
 #define HIT_LIFETIME 36
-#define FIELD_FRAME_COUNT 12
+#define LIGHTNING_FRAME_COUNT 12
 
 typedef struct {
     s16 StartFrame;
@@ -31,7 +32,7 @@ u_long gravide_texture[] = {
 };
 SpriteRenderDesc gravide_ball_desc = {&gravide_texture[32816], {128, 128, 128, 46}, 0, 0};
 SpriteRenderDesc gravide_sphere_desc = {&gravide_texture[32848], {128, 128, 128, 44}, 1, 0};
-SpriteRenderDesc gravide_field_desc = {&gravide_texture[32862], {128, 128, 128, 44}, 0, 0};
+SpriteRenderDesc gravide_lightning_desc = {&gravide_texture[32862], {128, 128, 128, 44}, 0, 0};
 
 // The ball in flight and its afterimages.
 static void GravideRenderBall(void) {
@@ -41,12 +42,13 @@ static void GravideRenderBall(void) {
     gravide_ball_desc.frameIndex = effect->AnimationFrame;
     depth = BattleSetBillboardMatrix(&effect->Pos, 0x800, 0)->t[2];
     if (depth > 0) {
+        // Takes the content of the bucket for its address, a bug of the original.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
         g_BattlePrim = BattleSpriteAnimAdd(&gravide_ball_desc, g_cDb->ot, 12, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
         effect->AnimationFrame += STEPS_PER_FRAME;
-        if (effect->AnimationFrame >= 5) {
+        if (effect->AnimationFrame >= BALL_FRAME_COUNT) {
             effect->StartFrame = EFFECT_DONE;
         }
     }
@@ -59,6 +61,7 @@ static void GravideRenderSphere(void) {
 
     depth = BattleSetBillboardMatrix(&effect->Pos, effect->Scale, -(effect->Scale >> 4))->t[2];
     if (depth > 0) {
+        // Takes the content of the bucket for its address, a bug of the original.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], 0x20);
         g_BattlePrim = BattleSpriteAnimAdd(&gravide_sphere_desc, g_cDb->ot, 12, g_BattlePrim);
     }
@@ -72,12 +75,13 @@ static void GravideRenderSphere(void) {
     }
 }
 
-static void GravideRenderField(void) {
+// Arcs of lightning around the sphere.
+static void GravideRenderLightning(void) {
     GravideData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
-    gravide_field_desc.frameIndex = effect->AnimationFrame % FIELD_FRAME_COUNT;
+    gravide_lightning_desc.frameIndex = effect->AnimationFrame % LIGHTNING_FRAME_COUNT;
     BattleSetBillboardMatrix(&effect->Pos, 0x1000, -200);
-    g_BattlePrim = BattleSpriteAnimAdd(&gravide_field_desc, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&gravide_lightning_desc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->AnimationFrame++;
         if (effect->AnimationFrame >= HIT_LIFETIME) {
@@ -86,7 +90,7 @@ static void GravideRenderField(void) {
     }
 }
 
-// Flies to the target in three steps a frame, leaving a ball after each.
+// Flies to the target in three steps a frame, leaving a ball before each.
 static void GravideAnimationUpdate(void) {
     GravideData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     GravideData* child;
@@ -112,7 +116,7 @@ static void GravideAnimationUpdate(void) {
     effect->Pos.vy += effect->Velocity.vy;
     effect->Pos.vz += effect->Velocity.vz;
     if (++effect->AnimationFrame >= FLIGHT_FRAMES) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderField)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderLightning)];
         child->Pos = effect->Pos;
         child = &g_BattleEffectSlots[BattleEffectRegister(GravideRenderSphere)];
         child->Pos = effect->Pos;

@@ -34,7 +34,7 @@ void MagicDrawRainDrop(MagicParticle* drop) {
         &g_MagicRainWork->p, &g_MagicRainWork->flag);
     if (!(g_MagicRainWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = PRIM_LENGTH(4);
-        PRIM_WORD(line->r0) = (PRIM_LINE_G2 | PRIM_TRANS) << 24;
+        PRIM_WORD(line->r0) = G2_CODE_TRANS;
         PRIM_WORD(line->r1) = 0x808080;
         AddPrim(&g_cDb->ot[g_MagicRainWork->depth >> 2], line);
         g_BattlePrim = line + 1;

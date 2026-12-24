@@ -2,8 +2,7 @@
 #ifndef DISC_FILES_H
 #define DISC_FILES_H
 
-// Sector and size of a file, for the file tables. Some tables have the size in whole sectors
-#define DISC_FILE(name) LBA_##name, SIZE_##name
+// As DISC_FILE of common.h, with the size in whole sectors
 #define DISC_FILE_SECTORS(name) LBA_##name, (SIZE_##name + 2047) / 2048 * 2048
 
 #define SIZE_SYSTEM_CNF 76

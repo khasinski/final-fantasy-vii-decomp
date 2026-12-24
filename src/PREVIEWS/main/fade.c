@@ -70,7 +70,7 @@ static void SysFadeSetPolyRgbDirect(s16 r, s16 g, s16 b) {
 static void SysFadeStepsDec(void) {
     g_FieldState.mpdspSet = 0;
     g_FieldState.fadeAdjust -= g_FieldState.fadeSpeed;
-    if (g_FieldState.fadeAdjust <= 0 || g_FieldMovieJustStarted == 1) {
+    if (g_FieldState.fadeAdjust <= 0 || g_FieldMoviePlaying == 1) {
         g_FieldState.fadeType = FFT_INSTANT;
         g_FieldState.fadeAdjust = 0;
     }

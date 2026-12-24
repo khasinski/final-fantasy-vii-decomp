@@ -4,11 +4,11 @@
 
 // Loads the two pieces of music, sets the volumes and starts the two sounds that go on all the time.
 void SubLoadMusic(u8 mission) {
-    SystemLoadFileBySector(g_SubMusicFiles[0].lba, g_SubMusicFiles[0].size, g_SubStoryMusic, 0);
+    SystemLoadFileBySector(g_SubMusicFiles[0].lba, g_SubMusicFiles[0].size, g_SubStoryMusic, NULL);
     while (SystemCdromReadChain() != 0) {
     }
 
-    SystemLoadFileBySector(g_SubMusicFiles[1].lba, g_SubMusicFiles[1].size, g_SubAlertMusic, 0);
+    SystemLoadFileBySector(g_SubMusicFiles[1].lba, g_SubMusicFiles[1].size, g_SubAlertMusic, NULL);
     while (SystemCdromReadChain() != 0) {
     }
 
@@ -48,8 +48,8 @@ void SubLoadMusic(u8 mission) {
 #define TIM_HAS_CLUT 8
 
 typedef struct {
-    /* 0x0 */ u16 magic;
-    /* 0x2 */ u16 version;
+    /* 0x0 */ u16 magic; // with the version, 0, in the high byte
+    /* 0x2 */ u16 pad2;
     /* 0x4 */ u32 mode;
 } SubTimHeader;
 
@@ -62,43 +62,50 @@ typedef struct {
 
 // Sends a TIM file to the video memory and notes where its palette and its picture are.
 void SubLoadTim(u8* buf, SubTimInfo* info) {
+    SubTimHeader* header = (SubTimHeader*)buf;
+    SubTimBlock* pixels;
     u32 mode;
     RECT rect;
 
-    if (((SubTimHeader*)buf)->magic != TIM_MAGIC) {
+    if (header->magic != TIM_MAGIC) {
         return;
     }
 
-    mode = ((SubTimHeader*)buf)->mode & TIM_MODE_MASK;
+    mode = header->mode & TIM_MODE_MASK;
     info->mode = mode;
 
-    if (((SubTimHeader*)buf)->mode & TIM_HAS_CLUT) {
+    if (header->mode & TIM_HAS_CLUT) {
+        SubTimBlock* palette;
+
         buf += sizeof(SubTimHeader);
-        if (((SubTimBlock*)buf)->bnum >= 5) {
-            rect.x = ((SubTimBlock*)buf)->rect.x;
-            rect.y = ((SubTimBlock*)buf)->rect.y;
+        palette = (SubTimBlock*)buf;
+        if (palette->bnum >= 5) {
+            rect.x = palette->rect.x;
+            rect.y = palette->rect.y;
             rect.w = 0x100;
             rect.h = 1;
-            LoadImage(&rect, ((SubTimBlock*)buf)->data);
-            info->clut = getClut(((SubTimBlock*)buf)->rect.x, ((SubTimBlock*)buf)->rect.y);
+            LoadImage(&rect, palette->data);
+            info->clut = getClut(palette->rect.x, palette->rect.y);
             info->clutRect.x = rect.x;
             info->clutRect.y = rect.y;
             info->clutRect.w = rect.w;
             info->clutRect.h = rect.h;
         }
-        buf += ((SubTimBlock*)buf)->bnum;
+        buf += palette->bnum;
     } else {
         buf += sizeof(SubTimHeader);
     }
 
-    if (((SubTimBlock*)buf)->bnum >= 5) {
-        u16* tpage = &info->tpage;
-        LoadImage(&((SubTimBlock*)buf)->rect, ((SubTimBlock*)buf)->data);
-        *tpage = getTPage(mode & 3, 1, ((SubTimBlock*)buf)->rect.x, ((SubTimBlock*)buf)->rect.y);
-        info->pixelRect.x = ((SubTimBlock*)buf)->rect.x;
-        info->pixelRect.y = ((SubTimBlock*)buf)->rect.y;
-        info->pixelRect.w = ((SubTimBlock*)buf)->rect.w;
-        info->pixelRect.h = ((SubTimBlock*)buf)->rect.h;
+    pixels = (SubTimBlock*)buf;
+    if (pixels->bnum >= 5) {
+        u16* tpage = &info->tpage; // without the pointer the code differs
+
+        LoadImage(&pixels->rect, pixels->data);
+        *tpage = getTPage(mode & 3, 1, pixels->rect.x, pixels->rect.y);
+        info->pixelRect.x = pixels->rect.x;
+        info->pixelRect.y = pixels->rect.y;
+        info->pixelRect.w = pixels->rect.w;
+        info->pixelRect.h = pixels->rect.h;
     }
 }
 

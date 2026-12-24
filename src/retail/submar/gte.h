@@ -5,7 +5,8 @@
 #include <libgte.h>
 #include <gte_ext.h>
 
-// What the module needs beside the macros of the SDK (inline_c.h) and shared helpers (gte_ext.h). Each group says why those do not fit.
+// What the module needs beside the macros of the SDK (inline_c.h) and shared helpers (gte_ext.h). Each group says why
+// those do not fit.
 
 // Named GTE register moves (built on gte_mtc2/gte_ctc2/gte_mfc2/gte_mfc2_n from gte_ext.h).
 #define gte_ldir(x, y, z)                                                                          \
@@ -56,8 +57,8 @@
 // The second and the third place into a triangle; the first is where that of a line is.
 #define gte_stpoly12(poly) __asm__ volatile("swc2 $13,16(%0); swc2 $14,24(%0)" : : "r"(poly) : "memory")
 
-// gte_stsxy3, gte_stlvnl and gte_strgb with memory operands the compiler addresses directly (inline_c.h takes a register
-// pointer, which adds an extra address computation).
+// gte_stsxy3, gte_stlvnl and gte_strgb with memory operands the compiler addresses directly (inline_c.h takes a
+// register pointer, which adds an extra address computation).
 #define gte_strgb_m(dst) __asm__ volatile("swc2 $22,%0" : "=m"(dst))
 #define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
     __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
@@ -116,6 +117,7 @@
 #define SUB_DIV(quotient, a, b) __asm__ volatile("div $0,%1,%2; nop; mflo %0" : "=r"(quotient) : "r"(a), "r"(b))
 
 // Shifts a square to the range of the tables of roots by the even number of its leading zeros.
+// The tables start at 64, so all users subtract that. A square of 0 stays 0 and reads before the tables.
 #define SUB_ROOT_PLACE(square, zeros)                                                              \
     if ((zeros) == 32) {                                                                           \
         (square) = 0;                                                                              \

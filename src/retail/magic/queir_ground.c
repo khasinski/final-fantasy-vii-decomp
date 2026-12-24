@@ -103,7 +103,7 @@ static MATRIX* RotateShard(SVECTOR* rotation, MATRIX* matrix);
 
 static ModelFaceFT4* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade = 0;
-    u32 rgb = MODEL_GREY(MODEL_FT3_CODE, 0x80);
+    u32 rgb = MODEL_GREY(PRIM_POLY_FT3, 0x80);
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 i;
     s32 faces = work->faces;
@@ -130,7 +130,7 @@ static ModelFaceFT4* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 fra
         if (SHARD.rotation.pad < SHARD_FADE_START) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((MODEL_FT3_CODE | PRIM_TRANS) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | ((PRIM_POLY_FT3 | PRIM_TRANS) << 24);
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
@@ -176,7 +176,7 @@ static MATRIX* RotateShard(SVECTOR* rotation, MATRIX* matrix) {
 
 static ModelFaceG3* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade = 0;
-    u32 rgb = MODEL_GREY(MODEL_FT4_CODE, 0x80);
+    u32 rgb = MODEL_GREY(PRIM_POLY_FT4, 0x80);
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 i;
     s32 faces = work->faces;
@@ -204,7 +204,7 @@ static ModelFaceG3* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 fram
         if (SHARD.rotation.pad < SHARD_FADE_START) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((MODEL_FT4_CODE | PRIM_TRANS) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | ((PRIM_POLY_FT4 | PRIM_TRANS) << 24);
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;

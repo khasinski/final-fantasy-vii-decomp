@@ -1,5 +1,4 @@
 /* Names only the C of this module uses (linker addresses). */
-SysCdromSetFrameTime = 0x8001497C;
 SysCdromStartLoadLzs = 0x80014B48;
 SystemCdromReadChain = 0x80014D64;
 SysMoviePlay = 0x800153F8;

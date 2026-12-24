@@ -27,6 +27,7 @@
 #define SWIRL_STRIP_HEIGHT 32
 #define SWIRL_STRIP_COUNT (DRAW_HEIGHT / SWIRL_STRIP_HEIGHT)
 #define SWIRL_STRIP_PIXELS (SCREEN_WIDTH * SWIRL_STRIP_HEIGHT)
+#define SWIRL_PIXEL_BUFFER ((u16*)0x80160000)
 #define SWIRL_PIXEL_STP 0x8000 // makes the pixel semi-transparent
 
 #define SWIRL_FADE_FRAME_THRESHOLD 42
@@ -57,7 +58,6 @@ static void SysBattleSwirlUpdate(void) {
     CVECTOR color;
     long p, flag;
     s32 i, j;
-    s32 delta;
 
     MoveImage(&g_SwirlRect, 0, SWIRL_TEXTURE_Y);
     if (g_SwirlFrame++ > SWIRL_FADE_FRAME_THRESHOLD) {
@@ -151,10 +151,10 @@ void SysBattleSwirlInit(void) {
 
     for (i = 0; i < SWIRL_STRIP_COUNT; i++) {
         setRECT(&rect, 0, i * SWIRL_STRIP_HEIGHT + SWIRL_DRAW_Y, SCREEN_WIDTH, SWIRL_STRIP_HEIGHT);
-        StoreImage(&rect, (u_long*)PACK_ADDR);
+        StoreImage(&rect, (u_long*)SWIRL_PIXEL_BUFFER);
         DrawSync(0);
-        pixels = (u16*)PACK_ADDR;
-        for (j = 0; j < SWIRL_STRIP_PIXELS * 2; j++) { // twice as many as there are
+        pixels = SWIRL_PIXEL_BUFFER;
+        for (j = 0; j < SWIRL_STRIP_PIXELS * 2; j++) { // @bug twice as many as there are
             pixels[j] |= SWIRL_PIXEL_STP;
         }
         LoadImage(&rect, (u_long*)pixels);
@@ -162,7 +162,7 @@ void SysBattleSwirlInit(void) {
     }
 
     setVector(&g_SwirlRotation, 0, 0, 0);
-    setVector(&g_SwirlScale, 2160, 2160, SWIRL_SCALE_ONE);
+    setVector(&g_SwirlScale, 2160, 2160, SWIRL_SCALE_ONE); // overwritten by the next line
     setVector(&g_SwirlScale, 2120, 2120, SWIRL_SCALE_ONE);
     g_SwirlScaleDelta = SWIRL_INITIAL_SCALE_DELTA;
     g_SwirlFrame = 0;

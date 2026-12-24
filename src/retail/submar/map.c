@@ -25,9 +25,9 @@ void SubInitMapCells(void) {
         if (h > SUB_DEPTH_STEPS) {
             h = SUB_DEPTH_STEPS;
         }
-        cell->floorY = h * SUB_CELL_SIZE;
-        cell->topY = h * SUB_CELL_SIZE;
-        cell->mineY = h * SUB_CELL_SIZE;
+        cell->floorY = h * SUB_DEPTH_STEP;
+        cell->topY = h * SUB_DEPTH_STEP;
+        cell->mineY = h * SUB_DEPTH_STEP;
         cell->flags = 0;
         cell++;
     } while (cell < &g_SubMapCells[SUB_MAP_CELLS]);
@@ -57,7 +57,7 @@ void SubInitMapCells(void) {
     }
 }
 
-// Places mines at random in the water over the floor, but not near the player.
+// Places mines at random in the lower half of the water or on a higher floor, but not near the player.
 void SubPlaceMines(s16 count) {
     s32 minDepth;
     s32 pz;
@@ -93,12 +93,12 @@ void SubPlaceMines(s16 count) {
             if (minDepth >= cell->floorY) {
                 continue;
             }
-            // About one square of 256 gets a mine in each round.
+            // About one square of 256 gets a mine in each round. The compiler needs the cast.
             if ((s16)rand() >= 127) {
                 continue;
             }
             cell->flags = SUB_CELL_MINE;
-            y = SUB_SEA_DEPTH - rand() * 8 / 32767 * SUB_CELL_SIZE;
+            y = SUB_SEA_DEPTH - rand() * 8 / 32767 * SUB_DEPTH_STEP;
             if (y < 0) {
                 y = 0;
             }
@@ -116,8 +116,8 @@ void SubPlaceMines(s16 count) {
     }
 }
 
-// Moves the columns a step: fast up to a mine that the sonar finds, then slowly back to the floor. Counts the
-// explosions of the mines.
+// Moves the columns a step: fast up to a mine that the sonar finds, then slowly back to the floor. Counts down
+// the frames of the exploding mines, which are gone at the end.
 void SubUpdateColumns(void) {
     u32 i;
     s32 y;
@@ -179,7 +179,7 @@ void SubUpdateColumns(void) {
         if (cell->flags & SUB_CELL_EXPLODING) {
             frames = cell->flags & SUB_CELL_FRAMES;
             frames--;
-            state = cell->flags & 0xFF00;
+            state = cell->flags & ~SUB_CELL_FRAMES;
             if (frames < 0) {
                 frames = 0;
                 state = 0;

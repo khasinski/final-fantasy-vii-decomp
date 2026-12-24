@@ -12,7 +12,6 @@
 #define PICTURE_X 896 // in the video memory
 #define PUSH_RANGE 2000
 #define PUSH_DEPTH 500
-#define GREY_GT4 ((PRIM_POLY_GT4 << 24) | 0x808080)
 
 typedef struct {
     MATRIX view;
@@ -50,7 +49,7 @@ void MagicInitWave(SVECTOR* pos, RECT* picture) {
             for (k = 0; k < 2; k++) {
                 poly = &tile->prims[k];
                 poly->tag = PRIM_LENGTH(12);
-                PRIM_WORD(poly->r3) = PRIM_WORD(poly->r2) = PRIM_WORD(poly->r1) = PRIM_WORD(poly->r0) = GREY_GT4;
+                PRIM_WORD(poly->r3) = PRIM_WORD(poly->r2) = PRIM_WORD(poly->r1) = PRIM_WORD(poly->r0) = GT4_GREY;
                 poly->u0 = poly->u2 = j * TILE_TEXELS;
                 poly->u1 = poly->u3 = (j + 1) * TILE_TEXELS - (j >= WAVE_ROWS - 1);
                 poly->v0 = poly->v1 = i * TILE_TEXELS;

@@ -6,17 +6,16 @@
 #include "main/sysmenu.h"
 #include <libetc.h>
 
-#define SCREEN_W 364
+#define SCREEN_W 384
 #define SCREEN_H 224
-#define SLIDE_FRAMES 20 // length of the slide in and out of the windows
+#define WINDOW_W 364 // window over the whole width
+// g_MenuSlideFrame falls from SLIDE_START to SLIDE_REST and rises again when the windows leave
+#define SLIDE_REST 20   // the windows are in place
 #define SLIDE_START 100 // the windows are off the screen
 #define ROW_H 56        // party member window
 #define OT_SIZE 20
 
-// Texture page of the menu/window/portrait textures, by semi-transparency rate
-#define MENU_TPAGE_ABR(abr) (MENU_TPAGE | (abr) << 5)
-
-// Text colours: rows of the font CLUTs
+// Colours of text and digits: rows from FONT_CLUT_Y and MENU_CLUT_Y
 enum {
     COLOR_GREY = 0,
     COLOR_RED = 2,
@@ -75,17 +74,17 @@ s16 g_BattleResultState = 0;
 u8 g_BattleResultCounting = 0;
 
 static s32 g_RewardMenuHasItems;
-static s32 s_RewardTimer;
+static s32 s_RewardTimer; // never read
 static OT_TYPE* g_MenuOT;
 static s16 g_MenuSlideFrame;
 static s16 g_MenuFadeLevel;
-static s32 s_MenuFadeStep;
+static s32 s_MenuFadeStep; // unused
 static s16 g_BattleResultStarted;
 static s32 g_BattleResultFadingIn;
-static s32 s_BattleResultTimer;
-static s32 s_BattleResultWait;
+static s32 s_BattleResultTimer; // unused
+static s32 s_BattleResultWait;  // unused
 static TILE g_MenuFadeTiles[2];
-static u8 s_MenuFadeWork[48];
+static u8 s_MenuFadeWork[48]; // unused
 static DRAWENV g_MenuDrawEnvs[2];
 static DISPENV g_MenuDispEnvs[2];
 static OT_TYPE g_BattleResultOTs[2][OT_SIZE];
@@ -170,7 +169,7 @@ static void SysMenuUpdateRewards(void) {
         SetTile(&g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         SetSemiTrans(&g_MenuFadeTiles[g_MenuRenderBufferIndex], 1);
         setXY0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], 0, 0);
-        setWH(&g_MenuFadeTiles[g_MenuRenderBufferIndex], 384, SCREEN_H);
+        setWH(&g_MenuFadeTiles[g_MenuRenderBufferIndex], SCREEN_W, SCREEN_H);
         setRGB0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], g_MenuFadeLevel, g_MenuFadeLevel, g_MenuFadeLevel);
         AddPrim(g_MenuOT, &g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         setRECT(&rect, 0, 0, 256, 256);
@@ -230,7 +229,7 @@ static void SysMenuUpdateRewards(void) {
         SysMenuDrawString(16, 12, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_GIL), COLOR_WHITE);
         SysMenuDrawString(24, 62, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_NO_ITEMS), COLOR_WHITE);
     }
-    SysMenuSetWindowRect(&win, 0, 0, SCREEN_W, 32);
+    SysMenuSetWindowRect(&win, 0, 0, WINDOW_W, 32);
     SysMenuDrawWindow(&win);
     SysMenuSetWindowRect(&win, 0, 32, 184, 24);
     SysMenuDrawWindow(&win);
@@ -242,7 +241,7 @@ static void SysMenuUpdateRewards(void) {
         SysMenuSetWindowRect(&win, 176, 56, 188, 168);
         SysMenuDrawWindow(&win);
     } else {
-        SysMenuSetWindowRect(&win, 0, 56, SCREEN_W, 168);
+        SysMenuSetWindowRect(&win, 0, 56, WINDOW_W, 168);
         SysMenuDrawWindow(&win);
     }
 }
@@ -279,25 +278,25 @@ static void SysMenuUpdateExpResult(void) {
     s16 y;
     s16 color;
 
-    SysMenuDrawTexturedRect((s16)(344 - g_MenuSlideFrame * 184 / SLIDE_FRAMES), 40, 248, 8, 8, 8, 1, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(295 - g_MenuSlideFrame * 184 / SLIDE_FRAMES, 40, g_BattleRewards.exp, 7,
+    SysMenuDrawTexturedRect((s16)(344 - g_MenuSlideFrame * 184 / SLIDE_REST), 40, 248, 8, 8, 8, 1, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(295 - g_MenuSlideFrame * 184 / SLIDE_REST, 40, g_BattleRewards.exp, 7,
                                           COLOR_WHITE);
-    SysMenuDrawTexturedRect((s16)(g_MenuSlideFrame * 176 / SLIDE_FRAMES + 160), 40, 248, 8, 8, 8, 1, 0);
-    SysMenuDrawDigitsWithoutLeadingZeroes(g_MenuSlideFrame * 176 / SLIDE_FRAMES + 111, 40, g_BattleRewards.ap, 7,
+    SysMenuDrawTexturedRect((s16)(g_MenuSlideFrame * 176 / SLIDE_REST + 160), 40, 248, 8, 8, 8, 1, 0);
+    SysMenuDrawDigitsWithoutLeadingZeroes(g_MenuSlideFrame * 176 / SLIDE_REST + 111, 40, g_BattleRewards.ap, 7,
                                           COLOR_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
-    SysMenuDrawString(16, 44 - g_MenuSlideFrame * 32 / SLIDE_FRAMES,
+    SysMenuDrawString(16, 44 - g_MenuSlideFrame * 32 / SLIDE_REST,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP), COLOR_WHITE);
-    SysMenuDrawString(222 - g_MenuSlideFrame * 184 / SLIDE_FRAMES, 37,
+    SysMenuDrawString(222 - g_MenuSlideFrame * 184 / SLIDE_REST, 37,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP), COLOR_WHITE);
-    SysMenuDrawString(g_MenuSlideFrame * 176 / SLIDE_FRAMES + 48, 38,
+    SysMenuDrawString(g_MenuSlideFrame * 176 / SLIDE_REST + 48, 38,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_AP), COLOR_WHITE);
-    SysMenuSetWindowRect(&win, 0, (s16)(32 - g_MenuSlideFrame * 32 / SLIDE_FRAMES), SCREEN_W, 32);
+    SysMenuSetWindowRect(&win, 0, (s16)(32 - g_MenuSlideFrame * 32 / SLIDE_REST), WINDOW_W, 32);
     SysMenuDrawWindow(&win);
-    SysMenuSetWindowRect(&win, (s16)(184 - g_MenuSlideFrame * 184 / SLIDE_FRAMES), 32, 184, 24);
+    SysMenuSetWindowRect(&win, (s16)(184 - g_MenuSlideFrame * 184 / SLIDE_REST), 32, 184, 24);
     SysMenuDrawWindow(&win);
-    SysMenuSetWindowRect(&win, (s16)(g_MenuSlideFrame * 176 / SLIDE_FRAMES), 32, 188, 24);
+    SysMenuSetWindowRect(&win, (s16)(g_MenuSlideFrame * 176 / SLIDE_REST), 32, 188, 24);
     SysMenuDrawWindow(&win);
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.party[Savemap.partyID[i]].hp != 0) {
@@ -309,7 +308,7 @@ static void SysMenuUpdateExpResult(void) {
         } else {
             color = COLOR_RED;
         }
-        y = (i * ROW_H + ROW_H) * g_MenuSlideFrame / SLIDE_FRAMES;
+        y = (i * ROW_H + ROW_H) * g_MenuSlideFrame / SLIDE_REST;
         SysMenuDrawString(226, y + 11, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_EXP_TOTAL), color);
         SysMenuDrawString(88, y + 11, Savemap.party[Savemap.partyID[i]].name, color);
         SysMenuDrawString(111, y + 34, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_LEVEL), color);
@@ -337,10 +336,10 @@ static void SysMenuUpdateExpResult(void) {
         }
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(3), &rect);
-        SysMenuSetWindowRect(&win, 0, y, SCREEN_W, ROW_H);
+        SysMenuSetWindowRect(&win, 0, y, WINDOW_W, ROW_H);
         SysMenuDrawWindow(&win);
     }
-    if (g_MenuSlideFrame == SLIDE_FRAMES && g_BattleResultCounting && g_Pad0KeysPressed) {
+    if (g_MenuSlideFrame == SLIDE_REST && g_BattleResultCounting && g_Pad0KeysPressed) {
         g_BattleResultFadingIn = 1;
         g_MenuSlideStep = 3;
         g_MenuFadeStep = -3;
@@ -348,8 +347,8 @@ static void SysMenuUpdateExpResult(void) {
         g_MenuFadeLevel = 255;
     }
     g_MenuSlideFrame += g_MenuSlideStep;
-    if (g_BattleResultState == RESULT_EXP && g_MenuSlideFrame < SLIDE_FRAMES) {
-        g_MenuSlideFrame = SLIDE_FRAMES;
+    if (g_BattleResultState == RESULT_EXP && g_MenuSlideFrame < SLIDE_REST) {
+        g_MenuSlideFrame = SLIDE_REST;
         if (g_Pad0KeysPressed) {
             g_BattleResultCounting = 1;
             for (i = 0; i < LEN(g_BattleRewards.items); i++) {
@@ -430,7 +429,7 @@ void SysMenuDrawBattleResult(void) {
         SetTile(&g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         SetSemiTrans(&g_MenuFadeTiles[g_MenuRenderBufferIndex], 1);
         setXY0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], 0, 0);
-        setWH(&g_MenuFadeTiles[g_MenuRenderBufferIndex], 384, SCREEN_H);
+        setWH(&g_MenuFadeTiles[g_MenuRenderBufferIndex], SCREEN_W, SCREEN_H);
         setRGB0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], g_MenuFadeLevel, g_MenuFadeLevel, g_MenuFadeLevel);
         AddPrim(g_MenuOT, &g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         setRECT(&rect, 0, 0, 256, 256);
@@ -455,14 +454,14 @@ void SysMenuInitBattleResult(void) {
     g_MenuSlideStep = -3;
     SetDispMask(0);
     ResetGraph(1);
-    SetDefDrawEnv(&g_MenuDrawEnvs[0], 0, 0, 384, 480);
+    SetDefDrawEnv(&g_MenuDrawEnvs[0], 0, 0, SCREEN_W, 480);
     g_MenuDrawEnvs[0].dfe = 1;
     g_MenuDrawEnvs[0].isbg = 1;
     PutDrawEnv(&g_MenuDrawEnvs[0]);
-    SetDefDrawEnv(&g_MenuDrawEnvs[0], 0, 8, 384, SCREEN_H);
-    SetDefDrawEnv(&g_MenuDrawEnvs[1], 0, 240, 384, SCREEN_H);
-    SetDefDispEnv(&g_MenuDispEnvs[0], 0, 232, 384, 240);
-    SetDefDispEnv(&g_MenuDispEnvs[1], 0, 0, 384, 240);
+    SetDefDrawEnv(&g_MenuDrawEnvs[0], 0, 8, SCREEN_W, SCREEN_H);
+    SetDefDrawEnv(&g_MenuDrawEnvs[1], 0, 240, SCREEN_W, SCREEN_H);
+    SetDefDispEnv(&g_MenuDispEnvs[0], 0, 232, SCREEN_W, 240);
+    SetDefDispEnv(&g_MenuDispEnvs[1], 0, 0, SCREEN_W, 240);
     g_MenuDrawEnvs[0].isbg = g_MenuDrawEnvs[1].isbg = 1;
     g_MenuDrawEnvs[0].dfe = g_MenuDrawEnvs[1].dfe = 1;
     g_MenuDrawEnvs[0].dtd = g_MenuDrawEnvs[1].dtd = 1;
@@ -487,11 +486,11 @@ void SysMenuInitBattleResult(void) {
     g_RewardMenuTable.numRowsPerPage = 6;
     g_RewardMenuTable.numTotalColumns = 1;
     g_RewardMenuTable.numTotalRows = 6;
-    g_RewardMenuTable.wrapModeX = 0;
-    g_RewardMenuTable.wrapModeY = 1;
+    g_RewardMenuTable.wrapModeX = WRAP_NONE;
+    g_RewardMenuTable.wrapModeY = WRAP_SAME;
     g_RewardMenuTable.scrollAnimX = 0;
     g_RewardMenuTable.scrollAnimY = 0;
-    g_RewardMenuTable.scrolling = 0;
+    g_RewardMenuTable.scrolling = SCROLL_NONE;
     VSync(40);
     SetDispMask(1);
 }

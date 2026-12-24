@@ -34,7 +34,7 @@ void FieldDebugInitBuffers(void) {
     g_FieldDebugRedraw = 1;
     g_FieldDebugRb = 0;
     g_FieldDebugCurPage = DEBUG_PAGE_ERROR;
-    g_FieldDebugClut = getClut(256, 487);
+    g_FieldDebugClut = getClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
     for (i = 0; i < LEN(g_FieldDebugChars[0]); i++) {
         setSprt8(&g_FieldDebugChars[0][i]);
         setSprt8(&g_FieldDebugChars[1][i]);
@@ -47,7 +47,7 @@ void FieldDebugInitBuffers(void) {
         setLineF3(&g_FieldDebugLines[0][i]);
         setLineF3(&g_FieldDebugLines[1][i]);
     }
-    tpage = getTPage(0, 0, 960, 256);
+    tpage = getTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
     for (i = 0; i < LEN(g_FieldDebugModes[0]); i++) {
         SetDrawMode(&g_FieldDebugModes[0][i], 0, 0, tpage, NULL);
         SetDrawMode(&g_FieldDebugModes[1][i], 0, 0, tpage, NULL);
@@ -90,6 +90,9 @@ void InitFieldDebugPages(void) {
     FieldDebugPageSetHeadRow(DEBUG_PAGE_MENU, 5);
 }
 
+// Nothing calls this function, nor FieldDebugPageAddPos, FieldDebugPageAddSize, FieldDebugPageIsRender,
+// FieldDebugRender, FieldDebugPageFree, FieldDebugStringSize and FieldDebugStringPartCopy.
+// So the pages are never drawn.
 s16 FieldDebugPageOpenFree(s16 x, s16 y, s16 width, s16 height) {
     s16 i;
 
@@ -173,7 +176,7 @@ void FieldDebugRender(OT_TYPE* ot) {
         }
         g_FieldDebugRedraw = 0;
     }
-    addPrims(ot, &g_FieldDebugOt[g_FieldDebugRb][0], &g_FieldDebugOt[g_FieldDebugRb][6]);
+    addPrims(ot, &g_FieldDebugOt[g_FieldDebugRb][0], &g_FieldDebugOt[g_FieldDebugRb][NUM_DEBUG_PAGES]);
 }
 
 static void FieldDebugRenderPage(s16 pageId) {
@@ -235,7 +238,7 @@ static void FieldDebugRenderPage(s16 pageId) {
     CUR_LINE->y1 = g_FieldDebugPages[pageId].y + g_FieldDebugPages[pageId].height;
     CUR_LINE->x2 = g_FieldDebugPages[pageId].x + g_FieldDebugPages[pageId].width;
     CUR_LINE->y2 = g_FieldDebugPages[pageId].y;
-    if (pageId == (u8)g_FieldDebugCurPage) {
+    if (pageId == g_FieldDebugCurPage) {
         CUR_LINE->r0 = g_FieldDebugPages[pageId].r >> 1;
         CUR_LINE->g0 = g_FieldDebugPages[pageId].g >> 1;
         CUR_LINE->b0 = g_FieldDebugPages[pageId].b >> 1;
@@ -253,7 +256,7 @@ static void FieldDebugRenderPage(s16 pageId) {
     CUR_LINE->y1 = g_FieldDebugPages[pageId].y;
     CUR_LINE->x2 = g_FieldDebugPages[pageId].x + g_FieldDebugPages[pageId].width;
     CUR_LINE->y2 = g_FieldDebugPages[pageId].y;
-    if (pageId == (u8)g_FieldDebugCurPage) {
+    if (pageId == g_FieldDebugCurPage) {
         CUR_LINE->r0 = g_FieldDebugPages[pageId].r * 4;
         CUR_LINE->g0 = g_FieldDebugPages[pageId].g * 4;
         CUR_LINE->b0 = g_FieldDebugPages[pageId].b * 2;

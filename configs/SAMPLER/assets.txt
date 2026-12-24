@@ -29,7 +29,7 @@ magic_laser 0x801A073C u_long 24670 laser_texture
 magic_riva 0x801A256C u_long 22036 riva_monster_model
 magic_riva 0x801B7DBC u_long 24624 riva_texture
 magic_riva 0x801CFE7C u_long 1097 riva_sphere_model
-magic_riva 0x801D0FA0 u_long 1961 riva_backdrop_model
+magic_riva 0x801D0FA0 u_long 1961 riva_wave_roll_model
 magic_riva 0x801D2E44 u_long 585 riva_wave_model
 magic_riva 0x801D3768 u_long 2887 riva_pulse_model
 magic_riva 0x801D6484 u_long 5074 riva_tidal_model

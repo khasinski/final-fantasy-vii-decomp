@@ -1,6 +1,12 @@
 #ifndef ITEM_H
 #define ITEM_H
 
+// Inventory entries hold the count over the item id
+#define INV_ID(entry) ((entry) & 0x1FF)
+#define INV_COUNT(entry) ((entry) >> 9)
+#define INV_STACK(count) ((count) << 9)
+#define INV_EMPTY 0xFFFF
+
 #define RESTORE_POTION_HP 100
 #define RESTORE_HI_POTION_HP 500
 #define RESTORE_ETHER_MP 100

@@ -65,7 +65,7 @@ void MagicInitPitMesh(void) {
             g_MagicPitMesh->verts[ring][segment].vy = 0;
             g_MagicPitMesh->verts[ring][segment].vz = (-radius * rcos(angle)) >> 12;
         }
-        PRIM_WORD(g_MagicPitMesh->colors[ring]) = (PRIM_POLY_GT4 << 24) | 0x808080;
+        PRIM_WORD(g_MagicPitMesh->colors[ring]) = GT4_GREY;
     }
     g_MagicPitScale = 0;
 }

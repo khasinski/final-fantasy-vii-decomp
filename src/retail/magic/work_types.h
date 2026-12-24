@@ -39,6 +39,15 @@ typedef struct {
     MATRIX matrix;
 } VectorWork;
 
+// Of a comet or a meteor that throws off sparks
+typedef struct {
+    MATRIX world;
+    MATRIX view;
+    MATRIX rock;
+    SVECTOR offset; // of a spark from the rock
+    VECTOR pos;
+} CometWork;
+
 typedef struct {
     s32 otz;
     s32 p;

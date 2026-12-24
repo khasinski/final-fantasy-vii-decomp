@@ -14,7 +14,6 @@
 #define DOME_SIDES 32
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 166
-#define F4_CODE_TRANS ((PRIM_POLY_F4 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR inner[DOME_SIDES];

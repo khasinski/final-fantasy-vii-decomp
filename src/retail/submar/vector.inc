@@ -1,6 +1,7 @@
 // Included behind SubAimEnemies and SubAimTorpedoes: the module has a copy of both functions behind each of them.
 
-// The angle of a direction, from -2048 to 2048.
+// The angle of a direction, from -2048 to 2048. A bug: with both parts equal the quotient is 0x400, which the mask
+// makes 0, so that 45 degrees give 90.
 static s32 SubAtan2(s32 y, s32 x) {
     s32 a = y;
     s32 b;
@@ -18,7 +19,7 @@ static s32 SubAtan2(s32 y, s32 x) {
         if (a == 0) {
             return 0;
         }
-        angle = 0x400;
+        angle = SUB_HALF_CIRCLE / 2;
     } else {
         swapped = 0;
         if (a >= b) {
@@ -36,7 +37,7 @@ static s32 SubAtan2(s32 y, s32 x) {
         b &= 0x3FF;
         angle = g_SubAtan[b];
         if (swapped == 1) {
-            angle = 0x400 - angle;
+            angle = SUB_HALF_CIRCLE / 2 - angle;
         }
     }
     if (x < 0) {
@@ -48,7 +49,7 @@ static s32 SubAtan2(s32 y, s32 x) {
     return angle;
 }
 
-// Gives a vector the length 0x1000 and returns the length it had.
+// Gives a vector the length SUB_ONE and returns the length it had.
 static s32 SubNormalize(VECTOR* v) {
     s32 xx, yy, zz;
     s32 zeros;

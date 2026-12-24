@@ -6,6 +6,13 @@
 #define AKAO_PAN_RIGHT 0x7F
 #define AKAO_PAN_MAX 0x7F
 #define AKAO_VOL_MAX 0x7F
+#define AKAO_SUSTAIN_RATE_MAX 0x7F
+
+// First of the two channels of each sound effect slot
+#define AKAO_SFX_SLOT_3 24
+#define AKAO_SFX_SLOT_0 26
+#define AKAO_SFX_SLOT_1 28
+#define AKAO_SFX_SLOT_2 30
 
 #define AKAO_MUSIC 0x0
 #define AKAO_SOUND 0x1
@@ -28,6 +35,7 @@
      SPU_VOICE_ADSR_SR | SPU_VOICE_ADSR_RR | SPU_VOICE_ADSR_SL)
 #define AKAO_UPDATE_SPU_BASE (AKAO_UPDATE_SPU_ADSR | SPU_VOICE_WDSA)
 
+// AkaoChannel.updateFlags
 #define AKAO_UPDATE_VIBRATO 0x1
 #define AKAO_UPDATE_TREMOLO 0x2
 #define AKAO_UPDATE_PAN_LFO 0x4
@@ -39,6 +47,7 @@
     (AKAO_UPDATE_VIBRATO | AKAO_UPDATE_TREMOLO | AKAO_UPDATE_PAN_LFO | AKAO_UPDATE_SIDE_CHAIN_PITCH |                  \
      AKAO_UPDATE_SIDE_CHAIN_VOL)
 
+// AkaoConfig.updateFlags
 #define AKAO_UPDATE_NOISE_CLOCK 0x10
 #define AKAO_UPDATE_REVERB 0x80
 
@@ -94,16 +103,16 @@ typedef enum {
     AKAO_OP_SFX_RESET = 0xCB,
     AKAO_OP_LEGATO_ON = 0xCC,
     AKAO_OP_LEGATO_OFF = 0xCD,
-    AKAO_OP_NOISE_ON_DELAYED = 0xCE,
-    AKAO_OP_NOISE_SWITCH = 0xCF,
+    AKAO_OP_NOISE_SWITCH = 0xCE,         // on now, toggled after a delay
+    AKAO_OP_NOISE_TOGGLE_DELAYED = 0xCF,
     AKAO_OP_FULL_LENGTH_ON = 0xD0,
     AKAO_OP_FULL_LENGTH_OFF = 0xD1,
-    AKAO_OP_PITCH_LFO_ON_DELAYED = 0xD2,
-    AKAO_OP_PITCH_LFO_SWITCH = 0xD3,
-    AKAO_OP_SIDE_CHAIN_PLAYBACK_ON = 0xD4,
-    AKAO_OP_SIDE_CHAIN_PLAYBACK_OFF = 0xD5,
-    AKAO_OP_SIDE_CHAIN_PITCH_VOL_ON = 0xD6,
-    AKAO_OP_SIDE_CHAIN_PITCH_VOL_OFF = 0xD7,
+    AKAO_OP_PITCH_LFO_SWITCH = 0xD2, // on now, toggled after a delay
+    AKAO_OP_PITCH_LFO_TOGGLE_DELAYED = 0xD3,
+    AKAO_OP_SIDE_CHAIN_PITCH_ON = 0xD4,
+    AKAO_OP_SIDE_CHAIN_PITCH_OFF = 0xD5,
+    AKAO_OP_SIDE_CHAIN_VOL_ON = 0xD6,
+    AKAO_OP_SIDE_CHAIN_VOL_OFF = 0xD7,
     AKAO_OP_FINE_TUNING_ABSOLUTE = 0xD8,
     AKAO_OP_FINE_TUNING_RELATIVE = 0xD9,
     AKAO_OP_NEXT_NOTE_LENGTH_RELATIVE = 0xDA,
@@ -124,6 +133,7 @@ typedef enum {
     AKAO_OP_MEASURE_NUMBER = 0xFE,
 } AkaoOpcodes;
 
+// The driver of this demo ignores 0x18, 0x19, 0x92, 0xA0 to 0xBD, 0xD0 to 0xE4 and 0xF2 to 0xFA.
 typedef enum {
     AKAO_PLAY_MUSIC = 0x10,
     AKAO_PLAY_MUSIC_SAVE_CURR = 0x14,
@@ -212,5 +222,8 @@ typedef enum {
     AKAO_STREAM_REVERB_MASK_RESTORE = 0xF9,
     AKAO_STOP_STREAM = 0xFA,
 } AkaoCommands;
+
+void AkaoStart(u32* instrAll, u32* instrDat);
+void AkaoLoadEffect(u32* effectAll);
 
 #endif // AKAO_H

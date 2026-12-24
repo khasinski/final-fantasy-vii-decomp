@@ -116,11 +116,11 @@ void AkaoInitData(void) {
     g_SpuCommonAttr->mvolmode.left = 0;
     g_SpuCommonAttr->mvolmode.right = 0;
     g_SpuCommonAttr->cd.volume.left = g_SpuCommonAttr->cd.volume.right = 0x3FFF;
-    g_SpuCommonAttr->cd.reverb = 0;
-    g_SpuCommonAttr->cd.mix = 1;
+    g_SpuCommonAttr->cd.reverb = SPU_OFF;
+    g_SpuCommonAttr->cd.mix = SPU_ON;
     g_SpuCommonAttr->ext.volume.left = g_SpuCommonAttr->ext.volume.right = 0;
-    g_SpuCommonAttr->ext.reverb = 0;
-    g_SpuCommonAttr->ext.mix = 0;
+    g_SpuCommonAttr->ext.reverb = SPU_OFF;
+    g_SpuCommonAttr->ext.mix = SPU_OFF;
     SpuSetCommonAttr(g_SpuCommonAttr);
 
     g_AkaoVoiceAttr->mask = SPU_VOICE_VOLMODEL | SPU_VOICE_VOLMODER;

@@ -7,7 +7,7 @@ void* MagicWrapPillar(WrapWork* work) {
     u8* vertices = work->model + 4;
     s32* faces = (s32*)(vertices + *(s32*)work->model);
 
-    work->header = *faces & 0xFFFF0000;
+    work->tpage = *faces & 0xFFFF0000;
     SetSpadStack(SPAD_STACK);
     MagicWrapFaces(work, vertices, (WrapFaceList*)(faces + 1));
     ResetSpadStack();

@@ -27,11 +27,11 @@ across targets), never merely to shrink a counter.
 Every remaining `(u8*)ptr +/- ...` cast falls into one of two groups:
 
 - **Variable-length binary formats / raw scratch buffers (52):**
-  - `src/PREVIEWS/main/akao.c:496` (1): AKAO sequence binary (`u16` offset table + variable-length bytecode tracks).
+  - `src/PREVIEWS/main/akao.c:496,1058` (2): AKAO sequence binary (`u16` offset table + variable-length bytecode tracks); its copy lies `AKAO_MUSIC_SIZE` bytes on, no multiple of `AkaoDrumKey`.
   - `src/{PREVIEWS,SAMPLER}/overlays/battle/battle_anim.c` (6 + 4): Battle model `.LZS` container (bone table byte offsets to variable-length mesh/animation chunks).
   - `src/PREVIEWS/overlays/battle/battle_scene.c` (7): Battle model/player container (offset table to weapon meshes and TIM textures/CLUTs).
   - `src/PREVIEWS/overlays/battle/battle_turn.c:1652` (1): Battle AI script table (`u16` offset table + variable-length AI bytecode).
-  - `src/{PREVIEWS,SAMPLER}/overlays/field/{field_dialog,field_opcodes}.c`, `include/{PREVIEWS,SAMPLER}/field/field_private.h` (10): Field `.DAT` script section (`FieldScriptHeader` + entity names, dialog strings, script bytecode, and embedded AKAO extra blocks at variable byte offsets).
+  - `src/{PREVIEWS,SAMPLER}/overlays/field/{field_dialog,field_opcodes}.c`, `include/{PREVIEWS,SAMPLER}/field/field_private.h` (9): Field `.DAT` script section (`FieldScriptHeader` + entity names, dialog strings, script bytecode, and embedded AKAO extra blocks at variable byte offsets).
   - `src/PREVIEWS/overlays/field/{field_kawai_char_model,field_model}.c` (6): Field face-texture `.TDB` archive (`texturesOffset` / `palettesOffset` into one variable-length buffer).
   - `src/PREVIEWS/overlays/field/field_model.c` (10): Field `.BSX` model archive (file/section/texture/model/transfer byte offsets to raw VRAM/RAM payloads).
   - `src/SAMPLER/overlays/field/field_bg.c` (3): Field background tilemap binary (`u32` offset table to layer 1, texture pages, and animated layer 2).
@@ -40,6 +40,6 @@ Every remaining `(u8*)ptr +/- ...` cast falls into one of two groups:
   - `src/retail/world/world_main.c:165` (1): World map `MES` message archive (`u16` offset table + variable-length strings).
   - `src/retail/world/world_model_packets.c:30` (1): World map model/texture archive (`textures[i].offset` byte offset to TIM pixel data).
 - **Verified-needed compiler / version quirks (4):**
-  - `src/PREVIEWS/main/akao.c:2842,2856` (2): High byte of `channel->pitchMulSound`; `>> 8` emits `lw+srl` instead of `lbu`.
+  - `src/PREVIEWS/main/akao.c:2844,2858` (2): High byte of `channel->pitchMulSound`; `>> 8` emits `lw+srl` instead of `lbu`.
   - `src/retail/snobo/tmd.c:103` (1): Shifted `SnowTmdHeader*`; `&ctx->tmdData->objs[ctx->objIdx]` differs on `USA`.
   - `src/retail/statmenu/element_page.inc:85` (1): `g_StatStatusNames` is a 2D array in most versions but a struct (`g_StatSpanishLabels`) in `PAL_ES`.

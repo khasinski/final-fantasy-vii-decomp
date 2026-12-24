@@ -3,8 +3,10 @@
 #include "main/main_private.h"
 #include <libetc.h>
 
-#define REPEAT_DELAY 10 // frames before a held key starts to repeat
-#define REPEAT_RATE 3   // frames between two repeats
+// Counter values. The counter goes back to 0 at each, so a held key repeats every 4th frame,
+// for the first time 15 frames after the press (14 in battle)
+#define REPEAT_DELAY 10
+#define REPEAT_RATE 3
 
 typedef struct {
     s16 enabled[2];
@@ -12,8 +14,8 @@ typedef struct {
 } PadRepeatState;
 
 static PadRepeatState s_PadRepeatState = {{0}, {0}};
-static PadRepeatState s_PadFastRepeatState = {{0}, {0}};
-s32 g_InputFlag = 0;
+static PadRepeatState s_PadBattleRepeatState = {{0}, {0}};
+s32 g_InputFlag = 0; // not used
 
 // The pads as the battle sees them, once per battle frame
 void InputUpdateBattleKeyStates(void) {
@@ -28,23 +30,23 @@ void InputUpdateBattleKeyStates(void) {
     changed = keys ^ g_Pad0BattleKeys.prev;
     g_Pad0BattleKeys.pressed = changed & keys;
     if (g_Pad0BattleKeys.keys != g_Pad0BattleKeys.prev) {
-        s_PadFastRepeatState.enabled[0] = 0;
-        s_PadFastRepeatState.counter[0] = 0;
+        s_PadBattleRepeatState.enabled[0] = 0;
+        s_PadBattleRepeatState.counter[0] = 0;
     }
-    if (s_PadFastRepeatState.enabled[0]) {
-        if (s_PadFastRepeatState.counter[0] == REPEAT_RATE) {
+    if (s_PadBattleRepeatState.enabled[0]) {
+        if (s_PadBattleRepeatState.counter[0] == REPEAT_RATE) {
             g_Pad0BattleKeys.repeat = keys;
-            s_PadFastRepeatState.counter[0] = 0;
+            s_PadBattleRepeatState.counter[0] = 0;
         } else {
-            s_PadFastRepeatState.counter[0]++;
+            s_PadBattleRepeatState.counter[0]++;
             g_Pad0BattleKeys.repeat = 0;
         }
     } else {
-        if (s_PadFastRepeatState.counter[0] == REPEAT_DELAY) {
-            s_PadFastRepeatState.enabled[0] = 1;
-            s_PadFastRepeatState.counter[0] = 0;
+        if (s_PadBattleRepeatState.counter[0] == REPEAT_DELAY) {
+            s_PadBattleRepeatState.enabled[0] = 1;
+            s_PadBattleRepeatState.counter[0] = 0;
         } else {
-            s_PadFastRepeatState.counter[0]++;
+            s_PadBattleRepeatState.counter[0]++;
         }
         g_Pad0BattleKeys.repeat = 0;
     }
@@ -52,23 +54,23 @@ void InputUpdateBattleKeyStates(void) {
     changed = keys ^ g_Pad1BattleKeys.prev;
     g_Pad1BattleKeys.pressed = changed & keys;
     if (g_Pad1BattleKeys.keys != g_Pad1BattleKeys.prev) {
-        s_PadFastRepeatState.enabled[1] = 0;
-        s_PadFastRepeatState.counter[1] = 0;
+        s_PadBattleRepeatState.enabled[1] = 0;
+        s_PadBattleRepeatState.counter[1] = 0;
     }
-    if (s_PadFastRepeatState.enabled[1]) {
-        if (s_PadFastRepeatState.counter[1] == REPEAT_RATE) {
+    if (s_PadBattleRepeatState.enabled[1]) {
+        if (s_PadBattleRepeatState.counter[1] == REPEAT_RATE) {
             g_Pad1BattleKeys.repeat = keys;
-            s_PadFastRepeatState.counter[1] = 0;
+            s_PadBattleRepeatState.counter[1] = 0;
         } else {
-            s_PadFastRepeatState.counter[1]++;
+            s_PadBattleRepeatState.counter[1]++;
             g_Pad1BattleKeys.repeat = 0;
         }
     } else {
-        if (s_PadFastRepeatState.counter[1] == REPEAT_DELAY) {
-            s_PadFastRepeatState.enabled[1] = 1;
-            s_PadFastRepeatState.counter[1] = 0;
+        if (s_PadBattleRepeatState.counter[1] == REPEAT_DELAY) {
+            s_PadBattleRepeatState.enabled[1] = 1;
+            s_PadBattleRepeatState.counter[1] = 0;
         } else {
-            s_PadFastRepeatState.counter[1]++;
+            s_PadBattleRepeatState.counter[1]++;
         }
         g_Pad1BattleKeys.repeat = 0;
     }

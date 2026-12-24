@@ -95,7 +95,7 @@ static ModelFaceG3* AddShards(ShardWork* work, u8* pool, s32* list, s32 frame) {
             gte_lddp(fade);
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
-            setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
+            setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }

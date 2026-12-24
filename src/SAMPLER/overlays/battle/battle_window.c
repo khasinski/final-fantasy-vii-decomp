@@ -164,14 +164,14 @@ void BattleMenuDrawStatus(OT_TYPE* ot) {
         !(g_Pad0Keys & PAD_SQUARE)) {
         return;
     }
-    BattleSetDrawMode(ot, 0, 1, 0x5F, NULL);
+    BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(2), NULL);
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] == CHAR_EMPTY) {
             continue;
         }
         targetable = g_BattleTargetMask & (1 << i);
         BattleMenuDrawPartyHpMpBars(ot, i);
-        BattleSetDrawMode(ot, 0, 1, 0x5F, NULL);
+        BattleSetDrawMode(ot, 0, 1, MENU_TPAGE_ABR(2), NULL);
         BattleSetTextLength(8);
         if (BattleMenuWidgetGetState(WIDGET_COMMAND) == WIDGET_STATE_OPEN && g_BattleMenuPartySlot == i &&
             BattleMenuWidgetGetState(WIDGET_LIMIT) != WIDGET_STATE_OPEN) {

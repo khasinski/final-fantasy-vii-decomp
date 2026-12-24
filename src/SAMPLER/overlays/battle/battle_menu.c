@@ -619,7 +619,7 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
         g_BattleWidgetDrawEnv.dfe = 1;
         g_BattleWidgetDrawEnv.isbg = 0;
-        g_BattleWidgetDrawEnv.tpage = 0x5F;
+        g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
         SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
         AddPrim(&ot[OT_OVERLAY], g_BattlePolyPtr.dr_env);
         g_BattlePolyPtr.dr_env++;
@@ -719,7 +719,7 @@ void BattleMenuDrawFadeAndCursor(u_long* ot) {
         SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
         g_BattleWidgetDrawEnv.dfe = 1;
         g_BattleWidgetDrawEnv.isbg = 0;
-        g_BattleWidgetDrawEnv.tpage = 0x5F;
+        g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
         SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
         AddPrim(&ot[OT_OVERLAY], g_BattlePolyPtr.dr_env);
         g_BattlePolyPtr.dr_env++;
@@ -741,7 +741,7 @@ void BattleMenuSetListClip(u_long* ot, s16 id) {
     g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + 409 : offsetY + y + 169;
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH - 5;
-    g_BattleWidgetDrawEnv.tpage = 0x5F;
+    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
     SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
     AddPrim(ot, g_BattlePolyPtr.dr_env);
     g_BattlePolyPtr.dr_env++;
@@ -800,7 +800,7 @@ static void BattleTargetCursorQueueSprite(OT_TYPE* ot, s16 x, s16 y) {
     g_BattleWidgetDrawEnv.clip.h -= 8;
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
-    g_BattleWidgetDrawEnv.tpage = 0x5F;
+    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
     SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
     AddPrim(ot, g_BattlePolyPtr.dr_env);
     g_BattlePolyPtr.dr_env++;
@@ -2023,7 +2023,7 @@ static void BattleMenuSetWidgetClip(OT_TYPE* ot, s16 id) {
     } else {
         g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[WIDGET_STATUS].curH;
     }
-    g_BattleWidgetDrawEnv.tpage = 0x5F;
+    g_BattleWidgetDrawEnv.tpage = MENU_TPAGE_ABR(2);
     SetDrawEnv(g_BattlePolyPtr.dr_env, &g_BattleWidgetDrawEnv);
     AddPrim(ot, g_BattlePolyPtr.dr_env);
     g_BattlePolyPtr.dr_env++;
@@ -2275,11 +2275,11 @@ void BattleMenuManipulateInit(void) {
     table->numTotalColumns = 2;
     table->numRowsPerPage = 3;
     table->numTotalRows = 128;
-    table->wrapModeX = 2;
-    table->wrapModeY = 0;
+    table->wrapModeX = WRAP_NEXT;
+    table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
     g_BattleMenuOpenSoundPlayed = 0;
 }
 
@@ -2445,11 +2445,11 @@ void BattleMenuTargetCountInit(void) {
         table->numRowsPerPage = 2;
         table->numTotalRows = 2;
     }
-    table->wrapModeX = 0;
-    table->wrapModeY = 1;
+    table->wrapModeX = WRAP_NONE;
+    table->wrapModeY = WRAP_SAME;
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
 }
 
 void BattleMenuTargetCountUpdate(void) {
@@ -2529,11 +2529,11 @@ void BattleMenuCommandInit(void) {
     table->numTotalRows = 4;
     table->numColumns = columns;
     table->numTotalColumns = columns;
-    table->wrapModeX = 0;
-    table->wrapModeY = 1;
+    table->wrapModeX = WRAP_NONE;
+    table->wrapModeY = WRAP_SAME;
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
 }
 
 // Left of the first column is Change, right of the last one is Defend.
@@ -2663,11 +2663,11 @@ void BattleMenuItemInit(void) {
     table->numRowsPerPage = 3;
     table->numTotalColumns = 2;
     table->numTotalRows = 3;
-    table->wrapModeX = 2;
-    table->wrapModeY = 0;
+    table->wrapModeX = WRAP_NEXT;
+    table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
 }
 
 void BattleMenuItemUpdate(void) {
@@ -2678,7 +2678,7 @@ void BattleMenuItemUpdate(void) {
 
     if (g_BattleMenuModalWidgetId == WIDGET_ITEM && !g_BattleMenuInputLocked) {
         SysMenuHandleButtons(table);
-        if (table->scrolling == 0) {
+        if (table->scrolling == SCROLL_NONE) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 index = table->column + table->row * 2 + table->rowOffset * 2;
@@ -2728,11 +2728,11 @@ void BattleMenuMagicInit(void) {
     table->numRowsPerPage = 3;
     table->numTotalColumns = 3;
     table->numTotalRows = 21;
-    table->wrapModeX = 2;
-    table->wrapModeY = 0;
+    table->wrapModeX = WRAP_NEXT;
+    table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
 }
 
 void BattleMenuMagicUpdate(void) {
@@ -2743,7 +2743,7 @@ void BattleMenuMagicUpdate(void) {
 
     if (g_BattleMenuModalWidgetId == WIDGET_MAGIC && !g_BattleMenuInputLocked) {
         SysMenuHandleButtons(table);
-        if (table->scrolling == 0) {
+        if (table->scrolling == SCROLL_NONE) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 index = table->column + table->row * 3 + table->rowOffset * 3;
@@ -2847,11 +2847,11 @@ void BattleMenuSummonInit(void) {
     table->numRowsPerPage = 3;
     table->numTotalColumns = 2;
     table->numTotalRows = 10;
-    table->wrapModeX = 2;
-    table->wrapModeY = 0;
+    table->wrapModeX = WRAP_NEXT;
+    table->wrapModeY = WRAP_NONE;
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
 }
 
 void BattleMenuSummonUpdate(void) {
@@ -2862,7 +2862,7 @@ void BattleMenuSummonUpdate(void) {
 
     if (g_BattleMenuModalWidgetId == WIDGET_SUMMON && !g_BattleMenuInputLocked) {
         SysMenuHandleButtons(table);
-        if (table->scrolling == 0) {
+        if (table->scrolling == SCROLL_NONE) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 index = table->column + table->row * 2 + table->rowOffset * 2;
@@ -2906,17 +2906,17 @@ void BattleMenuEnemySkillInit(void) {
     g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numRowsPerPage = 3;
     g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numTotalColumns = 2;
     g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.numTotalRows = 20;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.wrapModeX = 0;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.wrapModeY = 0;
+    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.wrapModeX = WRAP_NONE;
+    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.wrapModeY = WRAP_NONE;
     g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrollAnimX = 0;
     g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrollAnimY = 0;
-    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrolling = 0;
+    g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrolling = SCROLL_NONE;
 }
 
 void BattleMenuEnemySkillUpdate(void) {
     if (g_BattleMenuModalWidgetId == WIDGET_ENEMY_SKILL && !g_BattleMenuInputLocked) {
         SysMenuHandleButtons(&g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill);
-        if (g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrolling == 0) {
+        if (g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.scrolling == SCROLL_NONE) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 g_BattleMenuInputLocked = 1;
                 BattleMenuInitTarget();
@@ -2955,15 +2955,15 @@ void BattleMenuLimitInit(void) {
     table->numRowsPerPage = g_BattleLimitCount;
     table->numTotalColumns = 1;
     table->numTotalRows = g_BattleLimitCount;
-    table->wrapModeX = 0;
+    table->wrapModeX = WRAP_NONE;
     if (g_BattleLimitCount == 1) {
-        table->wrapModeY = 0;
+        table->wrapModeY = WRAP_NONE;
     } else {
-        table->wrapModeY = 1;
+        table->wrapModeY = WRAP_SAME;
     }
     table->scrollAnimX = 0;
     table->scrollAnimY = 0;
-    table->scrolling = 0;
+    table->scrolling = SCROLL_NONE;
 }
 
 void BattleMenuLimitUpdate(void) {

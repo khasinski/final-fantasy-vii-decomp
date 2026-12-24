@@ -56,7 +56,7 @@ typedef struct {
 // One sequence channel. Slides count down their steps, delays and rates have a reload value and a current one.
 typedef struct {
     u16 playingType;
-    u16 soundSize; // channel pairs used by the sound playing here, 0 when idle
+    u16 soundSize; // channel pairs used by the last sound here, 0 once it was stopped
     u16 keyOn;
     u16 keyOff;
     u16 keyed;
@@ -118,7 +118,7 @@ typedef struct {
     s16* panLfoWave;
     u16 noiseSwitchDelay;
     u16 pitchLfoSwitchDelay;
-    u8* drumOffset;
+    AkaoDrumKey* drumKeys;
     u8 pad9[0x10];
     u16 loopId;
     u16 pad10;
@@ -155,15 +155,15 @@ typedef struct {
     u32 sfxTempoUpdate;
     u8 pad5[0xA];
     u16 musicId;
-    u16 condition;
+    u16 condition; // of AKAO_OP_JUMP_CONDITIONAL, nothing sets it
     u16 reserved;
-    u16 finishAtJump; // the music ends instead of looping
+    u16 finishAtJump; // the music ends instead of looping, nothing sets it
     u16 pad6;
     s32 reverbMode;
     s32 reverbDepth;
     s32 reverbDepthSlideStep;
     u16 reverbDepthSlideSteps;
-    u16 reverbPan;
+    u16 reverbPan; // never sent to the SPU
     s16 reverbPanSlideStep;
     u16 reverbPanSlideSteps;
     u16 noiseClock;
@@ -174,11 +174,11 @@ typedef struct {
     u32 sfxReverbMask;
     u32 pitchLfoMask;
     u32 sfxPitchLfoMask;
-    u16 muteMusic;
+    u16 muteMusic; // set by the sequence, never read
     u16 pad7;
     u32 updateFlags;
     u16 controlFlags;
-    u16 fastForward; // the music advances on every update whatever its tempo
+    u16 fastForward; // the music advances on every update whatever its tempo, nothing sets it
     u16 beatsPerMeasure;
     u16 beatCur;
     u16 ticksPerBeat;

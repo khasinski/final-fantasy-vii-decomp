@@ -2,12 +2,15 @@
 
 #include "sea.h"
 
-#ifndef RETAIL_JP // JP splits the triangles: nonmatching/retail/submar/sea_split.c
-// The errors of a projection that rule a triangle out: all but those of the depth and of the division, which come from
-// points that are too near and are left to the cut.
+#ifndef RETAIL_JP // JP splits the triangles, see sea_split.c
+// The errors of a projection that rule a triangle out: all but those of the depth (bit 18), the division
+// (17) and the depth cueing (12), which come from points that are too near and are left to the cut.
 #define SEA_FLAG_ERRORS 0x7FF9EFFF
 
-// Draws a triangle of the floor. What is nearer than the picture is cut off.
+// A colour without the byte that a primitive has for its command.
+#define SEA_RGB(color) (((color) << 8) >> 8)
+
+// Draws a triangle of the floor. What is nearer than SeaWork.near is cut off.
 void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     SeaWork* work;
     POLY_G3* poly;
@@ -151,7 +154,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
     z = ((color) >> 12) & 0xFF0;                                                                   \
     gte_ldfcdir(x, y, z)
 
-// The same with one variable for the parts.
+// The same with one variable for the parts; it changes "color".
 #define SET_FAR_COLOR_ONE(color, value)                                                            \
     value = ((color) & 0xFF) << 4;                                                                 \
     gte_ctc2(value, 21);                                                                           \
@@ -217,6 +220,7 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1) {
         x = (y << 16) | (x & 0xFFFF);
         gte_mtc2(x, 4);
         gte_mtc2(z, 5);
+        // The cast makes the shifts unsigned; with a variable of its own for the colour the registers differ.
         z = out1->color;
         SET_FAR_COLOR((u32)z);
         color = in->color;
@@ -296,7 +300,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         value = in1->color;
         WORD(poly->r2) = value;
         gte_mfc2(SEA_WORK->edgeColor, 22);
-        WORD(poly->r0) = SEA_WORK->code | SUB_ADDR(SEA_WORK->edgeColor);
+        WORD(poly->r0) = SEA_WORK->code | SEA_RGB(SEA_WORK->edgeColor);
     }
     entry = &SEA_WORK->ot[SEA_WORK->otz];
     poly->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
@@ -345,6 +349,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
         gte_lddp(value);
         gte_dpcs();
         color = SEA_WORK->edgeColor;
+        // SEA_RGB in steps; in one expression the code differs.
         color <<= 8;
         color >>= 8;
         WORD(poly->r0) = SEA_WORK->code | color;

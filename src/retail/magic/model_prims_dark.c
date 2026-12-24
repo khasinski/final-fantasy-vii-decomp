@@ -57,7 +57,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 PRIM_HALF(prim.ft3->u1) = face.ft3->uv1;
                 PRIM_HALF(prim.ft3->u2) = face.ft3->uv2;
                 prim.ft3->tpage = tpage;
-                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, 0x80);
+                PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, 0x80);
                 prim.ft3++;
             }
         }
@@ -93,7 +93,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 PRIM_HALF(prim.ft4->u2) = face.ft4->uv2;
                 PRIM_HALF(prim.ft4->u3) = face.ft4->uv3;
                 prim.ft4->tpage = tpage;
-                PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, 0x80);
+                PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, 0x80);
                 prim.ft4++;
             }
         }
@@ -131,7 +131,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpct();
                     gte_strgb3(&triangle->r0, &triangle->r1, &triangle->r2);
-                    triangle->code = MODEL_G3_CODE | PRIM_TRANS;
+                    triangle->code = PRIM_POLY_G3 | PRIM_TRANS;
                 } else {
                     PRIM_WORD(triangle->r0) = face.g3->rgb0 | (PRIM_TRANS << 24);
                     PRIM_WORD(triangle->r1) = face.g3->rgb1;
@@ -184,7 +184,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpcs();
                     gte_strgb(&prim.g4->r3);
-                    prim.g4->code = MODEL_G4_CODE | PRIM_TRANS;
+                    prim.g4->code = PRIM_POLY_G4 | PRIM_TRANS;
                 } else {
                     PRIM_WORD(prim.g4->r0) = face.g4->rgb0 | (PRIM_TRANS << 24);
                     PRIM_WORD(prim.g4->r1) = face.g4->rgb1;

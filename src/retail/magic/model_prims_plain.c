@@ -53,9 +53,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 prim.ft3->tpage = tpage;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     u32 grey = face.ft3->grey;
-                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
+                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, grey);
                 } else {
-                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, 0x80);
+                    PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, 0x80);
                 }
                 prim.ft3++;
             }
@@ -94,9 +94,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 prim.ft4->tpage = tpage;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     u32 grey = face.ft4->grey;
-                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
+                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, grey);
                 } else {
-                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, 0x80);
+                    PRIM_WORD(prim.ft4->r0) = MODEL_GREY(PRIM_POLY_FT4, 0x80);
                 }
                 prim.ft4++;
             }

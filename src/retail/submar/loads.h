@@ -16,7 +16,7 @@
 //   24 lines differ (12 without the registers). With plain loads for the lh: 12 lines, 24 bytes too many; for both: 33.
 //
 // This is evidence for assembly macros of the author, not proof:
-// - for it: the loads stand in pairs before what uses them, and nothing is scheduled across them;
+// - for it: in SubDrawSeaFloor the loads stand in pairs before what uses them, and nothing is scheduled across them;
 // - against it: the values go to plain C and not to the GTE, and no macro in include/psxsdk loads with lh (gte_ldsv and
 //   gte_ldlv0 use lhu).
 //
@@ -67,7 +67,7 @@
 //   first pointer lives over no call and gets a0, so a move is left that the original does not have.
 // - SubDrawColumns reads v[0] just after it has written it. In a small test cc1 with a known base takes the values from
 //   the registers and does not load at all, with volatile it loads with lhu, and with an unknown base it moves each lh
-//   up to its store. The original has seven stores and then three lh. Something keeps them in this order, as asm does.
+//   up to its store. The original has eight stores and then three lh. Something keeps them in this order, as asm does.
 //
 // Base and offset are apart, because a memory operand makes the draft of floor.c worse.
 #define gte_lh(value, base, offset) __asm__ volatile("lh %0,%2(%1)" : "=r"(value) : "r"(base), "i"(offset))

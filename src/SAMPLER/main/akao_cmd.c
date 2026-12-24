@@ -9,7 +9,7 @@ inline void AkaoCopyMusic(s32* src, u32 size) {
     u32 count;
 
     dst = g_AkaoMusicBuffer;
-    count = size + (size & 3);
+    count = size + (size & 3); //! @bug the last byte is lost if the size is one more than a multiple of 4
     count >>= 2;
     while (count) {
         count--;
@@ -46,7 +46,7 @@ inline void AkaoChannelInit(AkaoChannel* channel, u8* sequence) {
     channel->lengthStored = 0;
     channel->volumeLevel = 100 << 23;
     channel->volSlideSteps = 0;
-    channel->drumOffset = (u8*)g_AkaoMusicBuffer;
+    channel->drumKeys = (AkaoDrumKey*)g_AkaoMusicBuffer;
     channel->loopId = 0;
     channel->updateFlags = 0;
     channel->sfxMask = 0;
@@ -95,7 +95,7 @@ void AkaoMusicChannelsInit(void) {
         channel->lengthStored = 0;
         channel->volSlideSteps = 0;
         channel->volPanSlideSteps = 0;
-        channel->drumOffset = (u8*)g_AkaoMusicBuffer;
+        channel->drumKeys = (AkaoDrumKey*)g_AkaoMusicBuffer;
         channel->loopId = 0;
         channel->updateFlags &= AKAO_UPDATE_MUTE;
         channel->sfxMask = 0;
@@ -107,7 +107,7 @@ void AkaoMusicChannelsInit(void) {
     }
     g_AkaoConfig->tempo = 0xFFFF0000;
     g_AkaoConfig->tempoUpdate = 1;
-    g_AkaoConfig->reverbPan = AKAO_PAN_CENTER;
+    g_AkaoConfig->reverbPan = AKAO_PAN_CENTER; //! @bug lacks the << 8 of the other writers, but has no reader
     g_AkaoConfig->activeMask |= active;
     g_AkaoConfig->tempoSlideSteps = 0;
     g_AkaoConfig->reverbDepth = 0;
@@ -260,8 +260,8 @@ inline void AkaoSoundChannelsStop(void) {
     }
 }
 
-// Frees the channels a sound of `size` channel pairs is about to use. A pair that belongs to a bigger sound takes
-// the whole sound with it.
+// Stops what plays on the channels a sound of `size` channel pairs is about to use. A pair that belongs to a bigger
+// sound takes the whole sound with it. firstChannel counts from the first sound effect channel, for a single pair only.
 inline void AkaoSoundChannelsClear(u16 firstChannel, u16 size) {
     AkaoChannel* channel;
     u16 count;
@@ -277,6 +277,7 @@ inline void AkaoSoundChannelsClear(u16 firstChannel, u16 size) {
     case 3:
     case 4:
         channel = &g_Channels[AKAO_FIRST_SFX_CHANNEL + AKAO_NUM_SFX_VOICES - 1];
+        //! @bug a pair is two channels, not four: after three or four sounds the last music channels stop as well
         count = channel->soundSize << 2;
         break;
     }
@@ -495,22 +496,31 @@ void AkaoMusicRestoreChannelsAndConfig(void) {
     }
 }
 
-inline void AkaoMusicCopyChannelsAndConfig(u32* srcChannels, u32* dstChannels, u32* srcConfig, u32* dstConfig) {
+inline void AkaoMusicCopyChannelsAndConfig(AkaoChannel* srcChannels, AkaoChannel* dstChannels, AkaoConfig* srcConfig,
+                                           AkaoConfig* dstConfig) {
+    u32* src;
+    u32* dst;
+    u32* src2;
+    u32* dst2;
     u16 count;
 
+    src = (u32*)srcChannels;
+    dst = (u32*)dstChannels;
+    src2 = (u32*)srcConfig;
+    dst2 = (u32*)dstConfig;
     count = AKAO_NUM_VOICES * sizeof(AkaoChannel) / sizeof(u32);
     do {
         count--;
-        *dstChannels++ = *srcChannels++;
+        *dst++ = *src++;
     } while (count);
     count = sizeof(AkaoConfig) / sizeof(u32);
     do {
         count--;
-        *dstConfig++ = *srcConfig++;
+        *dst2++ = *src2++;
     } while (count);
 }
 
-// Queues the command in g_AkaoCmd for the next sequencer update.
+// Queues the command in g_AkaoCmd for the next sequencer update; ignores the ones without a case.
 s32 AkaoExec(void) {
     AkaoCmd* command;
     u8* data;
@@ -806,8 +816,7 @@ void AkaoExecuteCommandsQueue(void) {
             break;
         case AKAO_PLAY_MUSIC_SAVE_CURR:
             AkaoCopyMusic((s32*)cmd->params[0], cmd->params[1]);
-            AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels, (u32*)g_AkaoConfig,
-                                           (u32*)g_AkaoSavedConfigs);
+            AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels, g_AkaoConfig, g_AkaoSavedConfigs);
             AkaoMusicChannelsStop();
             AkaoMusicChannelsInit();
             g_AkaoConfig->musicId = cmd->params[2];
@@ -815,15 +824,14 @@ void AkaoExecuteCommandsQueue(void) {
         case AKAO_PLAY_MUSIC_SWAP_SAVED:
             AkaoCopyMusic((s32*)cmd->params[0], cmd->params[1]);
             if (g_AkaoSavedConfigs->musicId == (u16)cmd->params[2]) {
-                AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)&g_AkaoSavedChannels[AKAO_NUM_VOICES],
-                                               (u32*)g_AkaoConfig, (u32*)&g_AkaoSavedConfigs[1]);
+                AkaoMusicCopyChannelsAndConfig(g_Channels, &g_AkaoSavedChannels[AKAO_NUM_VOICES], g_AkaoConfig,
+                                               &g_AkaoSavedConfigs[1]);
                 AkaoMusicChannelsStop();
                 AkaoMusicRestoreChannelsAndConfig();
-                AkaoMusicCopyChannelsAndConfig((u32*)&g_AkaoSavedChannels[AKAO_NUM_VOICES], (u32*)g_AkaoSavedChannels,
-                                               (u32*)&g_AkaoSavedConfigs[1], (u32*)g_AkaoSavedConfigs);
+                AkaoMusicCopyChannelsAndConfig(&g_AkaoSavedChannels[AKAO_NUM_VOICES], g_AkaoSavedChannels,
+                                               &g_AkaoSavedConfigs[1], g_AkaoSavedConfigs);
             } else {
-                AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels, (u32*)g_AkaoConfig,
-                                               (u32*)g_AkaoSavedConfigs);
+                AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels, g_AkaoConfig, g_AkaoSavedConfigs);
                 AkaoMusicChannelsStop();
                 AkaoMusicChannelsInit();
             }
@@ -831,71 +839,71 @@ void AkaoExecuteCommandsQueue(void) {
             break;
         case AKAO_PLAY_DIRECT:
             AkaoSoundChannelsClear(6, 1);
-            AkaoSoundChannelsInit(AKAO_PAN_CENTER, 30, (u8*)cmd->params[0], (u8*)cmd->params[1]);
-            g_Channels[30].soundSize = 1;
-            g_Channels[31].soundSize = 1;
+            AkaoSoundChannelsInit(AKAO_PAN_CENTER, AKAO_SFX_SLOT_2, (u8*)cmd->params[0], (u8*)cmd->params[1]);
+            g_Channels[AKAO_SFX_SLOT_2].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_2 + 1].soundSize = 1;
             break;
         case AKAO_PLAY_SOUND:
             AkaoSoundChannelsClear(6, 1);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 30, seq1, seq2);
-            g_Channels[30].soundSize = 1;
-            g_Channels[31].soundSize = 1;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_2, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_2].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_2 + 1].soundSize = 1;
             break;
         case AKAO_PLAY_TWO_SOUNDS:
             AkaoSoundChannelsClear(0, 2);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 28, seq1, seq2);
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_1, seq1, seq2);
             AkaoSoundGetSequence(&seq1, cmd->params[2] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[2] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 30, seq1, seq2);
-            g_Channels[28].soundSize = 2;
-            g_Channels[29].soundSize = 2;
-            g_Channels[30].soundSize = 2;
-            g_Channels[31].soundSize = 2;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_2, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_1].soundSize = 2;
+            g_Channels[AKAO_SFX_SLOT_1 + 1].soundSize = 2;
+            g_Channels[AKAO_SFX_SLOT_2].soundSize = 2;
+            g_Channels[AKAO_SFX_SLOT_2 + 1].soundSize = 2;
             break;
         case AKAO_PLAY_THREE_SOUNDS:
             AkaoSoundChannelsClear(0, 3);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 26, seq1, seq2);
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_0, seq1, seq2);
             AkaoSoundGetSequence(&seq1, cmd->params[2] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[2] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 28, seq1, seq2);
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_1, seq1, seq2);
             AkaoSoundGetSequence(&seq1, cmd->params[3] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[3] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 30, seq1, seq2);
-            g_Channels[26].soundSize = 3;
-            g_Channels[27].soundSize = 3;
-            g_Channels[28].soundSize = 3;
-            g_Channels[29].soundSize = 3;
-            g_Channels[30].soundSize = 3;
-            g_Channels[31].soundSize = 3;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_2, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_0].soundSize = 3;
+            g_Channels[AKAO_SFX_SLOT_0 + 1].soundSize = 3;
+            g_Channels[AKAO_SFX_SLOT_1].soundSize = 3;
+            g_Channels[AKAO_SFX_SLOT_1 + 1].soundSize = 3;
+            g_Channels[AKAO_SFX_SLOT_2].soundSize = 3;
+            g_Channels[AKAO_SFX_SLOT_2 + 1].soundSize = 3;
             break;
         case AKAO_PLAY_FOUR_SOUNDS:
             AkaoSoundChannelsClear(0, 4);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 24, seq1, seq2);
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_3, seq1, seq2);
             AkaoSoundGetSequence(&seq1, cmd->params[2] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[2] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 26, seq1, seq2);
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_0, seq1, seq2);
             AkaoSoundGetSequence(&seq1, cmd->params[3] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[3] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 28, seq1, seq2);
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_1, seq1, seq2);
             AkaoSoundGetSequence(&seq1, cmd->params[4] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[4] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 30, seq1, seq2);
-            g_Channels[24].soundSize = 4;
-            g_Channels[25].soundSize = 4;
-            g_Channels[26].soundSize = 4;
-            g_Channels[27].soundSize = 4;
-            g_Channels[28].soundSize = 4;
-            g_Channels[29].soundSize = 4;
-            g_Channels[30].soundSize = 4;
-            g_Channels[31].soundSize = 4;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_2, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_3].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_3 + 1].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_0].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_0 + 1].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_1].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_1 + 1].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_2].soundSize = 4;
+            g_Channels[AKAO_SFX_SLOT_2 + 1].soundSize = 4;
             break;
         case AKAO_PLAY_MENU_SOUND:
             AkaoSoundChannelsClear(0, 1);
@@ -906,40 +914,40 @@ void AkaoExecuteCommandsQueue(void) {
                        ? g_AkaoEffectsAllSeq + g_AkaoEffectsAll[*cmd->params * 2 + 1]
                        : NULL;
             AkaoMenuChannelsInit(seq1, seq2);
-            g_Channels[24].soundSize = 1;
-            g_Channels[25].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_3].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_3 + 1].soundSize = 1;
             break;
         case AKAO_PLAY_SLOT2:
             AkaoSoundChannelsClear(6, 1);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 30, seq1, seq2);
-            g_Channels[30].soundSize = 1;
-            g_Channels[31].soundSize = 1;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_2, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_2].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_2 + 1].soundSize = 1;
             break;
         case AKAO_PLAY_SLOT1:
             AkaoSoundChannelsClear(4, 1);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 28, seq1, seq2);
-            g_Channels[28].soundSize = 1;
-            g_Channels[29].soundSize = 1;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_1, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_1].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_1 + 1].soundSize = 1;
             break;
         case AKAO_PLAY_SLOT0:
             AkaoSoundChannelsClear(2, 1);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 26, seq1, seq2);
-            g_Channels[26].soundSize = 1;
-            g_Channels[27].soundSize = 1;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_0, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_0].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_0 + 1].soundSize = 1;
             break;
         case AKAO_PLAY_SLOT3:
             AkaoSoundChannelsClear(0, 1);
             AkaoSoundGetSequence(&seq1, cmd->params[1] * 2);
             AkaoSoundGetSequence(&seq2, cmd->params[1] * 2 | 1);
-            AkaoSoundChannelsInit(cmd->params[0], 24, seq1, seq2);
-            g_Channels[24].soundSize = 1;
-            g_Channels[25].soundSize = 1;
+            AkaoSoundChannelsInit(cmd->params[0], AKAO_SFX_SLOT_3, seq1, seq2);
+            g_Channels[AKAO_SFX_SLOT_3].soundSize = 1;
+            g_Channels[AKAO_SFX_SLOT_3 + 1].soundSize = 1;
             break;
         case AKAO_VOLUME_SET:
             AkaoCmd_C0_VolumeSet(cmd);
@@ -994,7 +1002,7 @@ void AkaoExecuteCommandsQueue(void) {
                     mask = 1;
                     g_AkaoVoiceAttr->mask = AKAO_UPDATE_SPU_VOICE | SPU_VOICE_ADSR_SMODE | SPU_VOICE_ADSR_SR;
                     g_AkaoVoiceAttr->volume.left = g_AkaoVoiceAttr->volume.right = 0;
-                    g_AkaoVoiceAttr->sr = AKAO_VOL_MAX;
+                    g_AkaoVoiceAttr->sr = AKAO_SUSTAIN_RATE_MAX;
                     do {
                         if (active & mask) {
                             g_AkaoVoiceAttr->voice = mask;
@@ -1045,7 +1053,7 @@ void AkaoExecuteCommandsQueue(void) {
                 g_AkaoConfig->sfxActiveMask -= active;
                 g_AkaoVoiceAttr->mask = AKAO_UPDATE_SPU_VOICE | SPU_VOICE_ADSR_SMODE | SPU_VOICE_ADSR_SR;
                 g_AkaoVoiceAttr->volume.left = g_AkaoVoiceAttr->volume.right = 0;
-                g_AkaoVoiceAttr->sr = AKAO_VOL_MAX;
+                g_AkaoVoiceAttr->sr = AKAO_SUSTAIN_RATE_MAX;
                 do {
                     if (active & mask) {
                         g_AkaoVoiceAttr->voice = mask;
@@ -1058,9 +1066,10 @@ void AkaoExecuteCommandsQueue(void) {
             g_AkaoConfig->controlFlags |= AKAO_CONTROL_PAUSE_SFX;
             break;
         case AKAO_RESUME_SFX:
+            // Lets the held sound effects go on.
             active = g_AkaoConfig->sfxActiveMaskStored;
             if (active) {
-                mask = 1;
+                mask = 1; //! @bug should be the first sound effect voice: the update goes to channels 40 to 47
                 channel = &g_Channels[AKAO_FIRST_SFX_CHANNEL];
                 do {
                     if (active & mask) {

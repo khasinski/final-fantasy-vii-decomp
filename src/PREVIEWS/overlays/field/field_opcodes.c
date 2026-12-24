@@ -2587,7 +2587,7 @@ static void StartModelAnimation(void) {
     THIS_MODEL.animCurrentFrame = 0;
 
     model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
-    anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+    anims = GET_ANIMATIONS(model);
     THIS_MODEL.animLastFrame = anims[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
 }
 
@@ -2688,7 +2688,7 @@ s32 OpcodeFuncCanim(void) {
         THIS_MODEL.animCurrentFrame = ANIM_SPEED_ONE * (GET_PARAM_U8(2) / speed);
 
         model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
-        anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+        anims = GET_ANIMATIONS(model);
         animationLastFrame = anims[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
         requestedLastFrame = GET_PARAM_U8(3) / speed;
         if (animationLastFrame < requestedLastFrame) {
@@ -2739,7 +2739,7 @@ s32 OpcodeFuncCanmEx(void) {
         THIS_MODEL.animCurrentFrame = ANIM_SPEED_ONE * GET_PARAM_U8(2);
 
         model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
-        animations = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+        animations = GET_ANIMATIONS(model);
         animationLastFrame = animations[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
         requestedLastFrame = GET_PARAM_U8(3) / speed;
         if (animationLastFrame < requestedLastFrame) {
@@ -2805,7 +2805,7 @@ s32 OpcodeFuncAnimb(void) {
 #define SET_LAST_FRAME(modelId)                                                                                        \
     entryId = g_FieldModelLoaderData[modelId].modelEntryIndex;                                                         \
     model = &g_FieldModelData->models[entryId];                                                                        \
-    anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);                                         \
+    anims = GET_ANIMATIONS(model);                                                                                     \
     g_pFieldEntity[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1
 
 // Starts walking or running: the animation from its first frame, at normal speed.
@@ -3025,7 +3025,7 @@ s32 OpcodeFuncLader(void) {
     THIS_MODEL.animCurrentFrame = 0;
     {
         FieldModel* entry = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
-        FieldModelAnimation* anims = (FieldModelAnimation*)(entry->modelData + entry->animationOffset);
+        FieldModelAnimation* anims = GET_ANIMATIONS(entry);
         THIS_MODEL.animLastFrame = anims[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
     }
     g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;

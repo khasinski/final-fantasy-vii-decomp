@@ -16,7 +16,7 @@
 #define SUB_FINALE_TARGET 600 // how many enemies were sunk
 #define SUB_FINALE_LAST 450   // the score; in the story that the mission failed
 
-// Seconds from the start: the enemies are quiet until the alert music plays.
+// Seconds from the start. Until SUB_ALERT_START the enemies do not fire, and the alert music stays at volume 1.
 #define SUB_STORY_MUSIC_END 16
 #define SUB_ALERT_START 17
 
@@ -24,7 +24,7 @@
 
 #define SUB_LAYER_DELAY 16 // frames between two instruments that appear
 
-// Lays the mines of the level and gets everything ready that explodes.
+// Lays the mines of the level, lists their places and makes all torpedoes free.
 static inline void SubInitMines(void) {
     if (g_SubMineCount > SUB_MINES) {
         g_SubMineCount = SUB_MINES;
@@ -55,7 +55,7 @@ u16 SubMain(u8 mission) {
     SubLoadMusic(g_SubMission);
     if (g_SubMission == 0) {
         g_AkaoCmd.opcode = AKAO_VOL_SLIDE_BETWEEN_TARGETS;
-        g_AkaoCmd.params[0] = 0x3FC;
+        g_AkaoCmd.params[0] = 0x3FC; // steps, 17 seconds
         g_AkaoCmd.params[1] = 0x7E;
         g_AkaoCmd.params[2] = 1;
         AkaoExec();
@@ -137,21 +137,21 @@ u16 SubMain(u8 mission) {
         if (!(g_SubPause & SUB_FINISHED)) {
 #endif
             if (g_SubPadPressed & PADstart) {
-                s32 sound;
+                s32 command;
                 s32 message;
                 s32 paused;
 
                 message = SUB_MESSAGE_PAUSE;
-                sound = AKAO_PAUSE_ALL; // everything is silent in the pause
+                command = AKAO_PAUSE_ALL; // everything is silent in the pause
                 g_SubPause ^= SUB_PAUSED;
                 paused = g_SubPause & SUB_PAUSED;
                 if (!paused) {
-                    sound = AKAO_RESUME_ALL;
+                    command = AKAO_RESUME_ALL;
                     message = SUB_MESSAGE_NONE;
                 }
                 SubSetHudLayer(SUB_LAYER_HELP, paused);
                 SubShowMessage(message);
-                g_AkaoCmd.opcode = sound;
+                g_AkaoCmd.opcode = command;
                 AkaoExec();
                 g_SubPause &= ~(SUB_ASK_QUIT | SUB_QUIT_YES);
             }
@@ -159,18 +159,18 @@ u16 SubMain(u8 mission) {
 
         // SELECT in the pause asks whether to give up, but not in the story.
         if (g_SubMission != 0 && (g_SubPause & SUB_PAUSED) && (g_SubPadPressed & PADselect)) {
-            s32 layer;
+            s32 showHelp;
             s32 message;
 
-            layer = 0;
+            showHelp = 0;
             g_SubPause = (g_SubPause ^ SUB_ASK_QUIT) & ~SUB_QUIT_YES;
             SubMarkQuitChoice(0);
             message = SUB_MESSAGE_QUIT;
             if (!(g_SubPause & SUB_ASK_QUIT)) {
-                layer = 1;
+                showHelp = 1;
                 message = SUB_MESSAGE_PAUSE;
             }
-            SubSetHudLayer(SUB_LAYER_HELP, layer);
+            SubSetHudLayer(SUB_LAYER_HELP, showHelp);
             SubShowMessage(message);
         }
         if ((g_SubPause & (SUB_PAUSED | SUB_ASK_QUIT)) == (SUB_PAUSED | SUB_ASK_QUIT) &&
@@ -261,8 +261,9 @@ u16 SubMain(u8 mission) {
             SubUpdateAlertPrims();
         }
 
-        // The music of the story fades out after 16 seconds. From then on the alert music plays all the time, and its
-        // volume follows the warnings.
+        // The music of the story gets quieter from the start, and what is left of it goes after 16 seconds. A second
+        // later the alert music starts, and from the next second on its volume follows the warnings.
+        // Each command is sent again in every pass of its second, so the alert music starts anew as long as that lasts.
         if (g_SubMission == 0) {
             if (g_SubTimer.seconds == SUB_STORY_MUSIC_END) {
                 g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
@@ -390,7 +391,7 @@ u16 SubMain(u8 mission) {
                 g_SubRunning = 0;
             }
 #endif
-            // The messages change while the picture gets red: first the sunk enemies, then the score.
+            // The messages change: first the sunk enemies, then the score. The red shows only in a lost battle.
             // The story has only the message that the mission failed, after the one about the time.
             if (g_SubMission == 0) {
                 if (g_SubEnd == SUB_END_TIME && g_SubTimer.endLeft <= SUB_FINALE_LAST) {

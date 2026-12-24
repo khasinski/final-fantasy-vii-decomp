@@ -13,15 +13,23 @@ static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* 
 
 FieldModelData* g_FieldModelData = FIELD_MODELS;
 void* g_FieldMovieBuffer = (void*)0x80110000;
-u16 g_DirAngleTable[214] = {
+// arcsin(x / 128), 256 to the full turn, for angles up to 45 degrees.
+u16 g_DirAngleTable[92] = {
     0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11,
     12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 20, 20, 20, 21, 21,
     21, 22, 22, 22, 23, 23, 24, 24, 24, 25, 25, 26, 26, 26, 27, 27, 28, 28, 28, 29, 29, 30, 30, 30, 31, 31, 32, 32,
-    36520, 32778, 30324, 32778, 41056, 32778, 32164, 32778, 37996, 32778, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
+// Only g_KawaiState points to them; no code calls them.
+KawaiFunc g_KawaiFuncs[NUM_KAWAI_FUNCS] = {
+    KawaiAddColorWrapToModel,    KawaiAddColorToModel,      KawaiScaleColorToModel,
+    KawaiColorBelowLevelToModel, KawaiLightingApplyToModel,
+};
+// Not used: the environments of two frame buffers, with only dtd and isbg set
+DRAWENV g_FieldUnusedDrawEnvs[2] = {
+    {{0}, {0}, {0}, 0, 1, 0, 1},
+    {{0}, {0}, {0}, 0, 1, 0, 1},
+};
+DISPENV g_FieldUnusedDispEnvs[2] = {{{0}}};
 u32 g_FieldKeyState;
 FieldWalkmeshAccess* g_WalkmeshAccesses;
 
@@ -33,9 +41,9 @@ void FieldEntityInitPos(void) {
 
     g_WalkmeshTriangles = FIELD_WALKMESH->triangles;
     g_PlayerModelId = g_FieldState.pcModelId;
-    g_FieldEntity[g_PlayerModelId].PosX = g_FieldState.pcPosX << 12;
+    g_FieldEntity[g_PlayerModelId].PosX = TO_FIXED(g_FieldState.pcPosX);
     g_WalkmeshAccesses = (FieldWalkmeshAccess*)(g_WalkmeshTriangles + FIELD_WALKMESH->triangleCount * 3);
-    g_FieldEntity[g_PlayerModelId].PosY = g_FieldState.pcPosY << 12;
+    g_FieldEntity[g_PlayerModelId].PosY = TO_FIXED(g_FieldState.pcPosY);
     g_FieldEntity[g_PlayerModelId].PosI = g_FieldState.pcPosI;
     FieldEntityVectorSub(&edge1, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1],
                          &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3]);
@@ -44,8 +52,8 @@ void FieldEntityInitPos(void) {
     point.vx = g_FieldState.pcPosX;
     point.vy = g_FieldState.pcPosY;
     g_FieldEntity[g_PlayerModelId].PosZ =
-        FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3])
-        << 12;
+        TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
+                                       &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3]));
     g_FieldEntity[g_PlayerModelId].scriptedMoveMode = SMODE_NONE;
     g_FieldEntity[g_PlayerModelId].ActionArg = 0;
     g_FieldEntity[g_PlayerModelId].ActionState = ACTION_START;
@@ -136,10 +144,8 @@ static void FieldEntityAnimationUpdate(s32 modelId) {
     }
 }
 
-void FieldEntityMovementUpdate(activeKeys, modelId)
-u32 activeKeys;
-s16 modelId;
-{
+void FieldEntityMovementUpdate(u32 activeKeys, s32 id) {
+    s16 modelId = id;
     VECTOR edge1;
     VECTOR edge2;
     VECTOR point;
@@ -218,8 +224,8 @@ s16 modelId;
             point.vx = g_FieldEntity[modelId].MoveEndX / 4096;
             point.vy = g_FieldEntity[modelId].MoveEndY / 4096;
             g_FieldEntity[modelId].MoveEndZ =
-                FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3])
-                << 12;
+                TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
+                                               &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3]));
             g_FieldEntity[modelId].jumpSpeed = (g_FieldEntity[modelId].MoveEndZ - g_FieldEntity[modelId].MoveStartZ) /
                                                g_FieldEntity[modelId].MoveSteps -
                                            ENTITY_GRAVITY * g_FieldEntity[modelId].MoveSteps / 2;
@@ -447,6 +453,7 @@ static void FieldEntityMove(s16 modelId) {
         if (left) {
             g_FieldEntity[modelId].MoveDir += 248;
         } else if (right) {
+            // Nothing uses the normalized edge
             length = SquareRoot0(rightEdge.vx * rightEdge.vx + rightEdge.vy * rightEdge.vy);
             rightEdge.vx = (rightEdge.vx << 12) / length;
             rightEdge.vy = (rightEdge.vy << 12) / length;
@@ -456,7 +463,7 @@ static void FieldEntityMove(s16 modelId) {
     if (!head && !left && !right && !FieldEntityWalkmeshCross(&g_FieldEntity[modelId].PosI, &pos, &probe, &headEdge)) {
         g_FieldEntity[modelId].PosX = pos.vx;
         g_FieldEntity[modelId].PosY = pos.vy;
-        g_FieldEntity[modelId].PosZ = pos.vz << 12;
+        g_FieldEntity[modelId].PosZ = TO_FIXED(pos.vz);
         if (g_FieldEntity[modelId].scriptedMoveMode == SMODE_NONE && modelId == g_PlayerModelId) {
             u8 animId;
             if (g_FieldKeyState & PAD_CROSS) {

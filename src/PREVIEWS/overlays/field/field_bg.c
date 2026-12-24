@@ -617,7 +617,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
     g_FieldTriggers->layer3ScrollPhaseX %= g_FieldTriggers->layer3AnimWidth * 16;
     g_FieldTriggers->layer3ScrollPhaseY %= g_FieldTriggers->layer3AnimHeight * 16;
     SetGeomScreen(g_FieldCamera->zoom);
-    if (!g_FieldMovieJustStarted || g_FieldState.backgroundMovieEnabled) {
+    if (!g_FieldMoviePlaying || g_FieldState.backgroundMovieEnabled) {
         if (!g_CameraScrollEnabled) {
             switch (g_FieldState.viewOffsetMode) {
             case OMODE_INSTANT:

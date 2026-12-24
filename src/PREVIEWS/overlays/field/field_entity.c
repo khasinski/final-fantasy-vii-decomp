@@ -137,7 +137,7 @@ static void FieldEntityAnimationUpdate(s32 modelId) {
     modelEntryId = g_FieldModelLoaderData[modelId].modelEntryIndex;
     if (modelEntryId != NO_MODEL) {
         model = &g_FieldModelData->models[modelEntryId];
-        anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+        anims = GET_ANIMATIONS(model);
         if (!g_FieldState.suspendWalkAndAnim) {
             g_FieldEntity[modelId].animCurrentFrame += g_FieldEntity[modelId].animSpeed;
             if (modelId == g_PlayerModelId && !g_FieldState.characterLock) {
@@ -358,7 +358,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
         if (g_FieldEntity[i].scriptedMoveMode == SMODE_LADDER_V) {
             if (g_FieldModelLoaderData[i].modelEntryIndex != NO_MODEL) {
                 FieldModel* model = &g_FieldModelData->models[g_FieldModelLoaderData[i].modelEntryIndex];
-                FieldModelAnimation* anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+                FieldModelAnimation* anims = GET_ANIMATIONS(model);
 
                 if (g_FieldEntity[i].ActionState == ACTION_START) {
                     g_FieldEntity[i].MoveDirAdd = 0;
@@ -412,7 +412,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
         if (g_FieldEntity[i].scriptedMoveMode == SMODE_LADDER_H) {
             if (g_FieldModelLoaderData[i].modelEntryIndex != NO_MODEL) {
                 FieldModel* model = &g_FieldModelData->models[g_FieldModelLoaderData[i].modelEntryIndex];
-                FieldModelAnimation* anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+                FieldModelAnimation* anims = GET_ANIMATIONS(model);
 
                 if (g_FieldEntity[i].ActionState == ACTION_START) {
                     g_FieldEntity[i].MoveDirAdd = 0;

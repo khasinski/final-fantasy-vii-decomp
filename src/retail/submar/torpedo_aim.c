@@ -152,7 +152,7 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     s32 goal;
     s32 step;
     s32 product;
-    s32 depth;
+    s32 z;
     s32 xy;
     s32 zz;
     SubSinCos* pitch;
@@ -198,8 +198,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     product = cosine * yawSine;
     torpedo->targetDir.vx = product >> 12;
     torpedo->targetDir.vy = -sine;
-    depth = cosine * yawCosine;
-    torpedo->targetDir.vz = depth >> 12;
+    z = cosine * yawCosine;
+    torpedo->targetDir.vz = z >> 12;
 
     // How well it already goes to the target.
     v = &torpedo->targetDir;
@@ -229,7 +229,7 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     }
 }
 
-// Finds how far a torpedo is from the player, and where along the axes of the player.
+// Finds how far a torpedo is from the player, and the cosines of its direction to the front and the right side.
 void SubLocateTorpedo(SubTorpedo* torpedo) {
     s32 x, y, z;
     s32 xx, yy, zz;

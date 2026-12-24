@@ -5,12 +5,13 @@
 #include "magic/magic_private.h"
 #include "battle/battle.h"
 
-// Cross-slash (凶斬り / Kyogiri): the three strokes of the kanji slam onto the
+// Cross-slash (凶斬り / Kyogiri): three strokes that form the kanji slam onto the
 // target one after the other, then burst together.
 
 #define STROKE_ZOOM_FRAMES 4
 #define BURST_FRAME 52 // of KyogiriAnimationUpdate
-#define BURST_LIFETIME 8
+#define BURST_FRAMES 8 // a stroke leaves an afterimage on each
+#define AFTERIMAGE_LIFETIME 8
 
 typedef struct {
     s16 StartFrame; // stroke: the frame it was started on; burst: how many came before it
@@ -50,9 +51,9 @@ static void KyogiriRenderBurst(void) {
 
     desc.frames = effect->Frames;
     desc.frameIndex = 0;
-    desc.color.r = desc.color.g = desc.color.b = -(effect->AnimationFrame * 128) / BURST_LIFETIME - 128;
+    desc.color.r = desc.color.g = desc.color.b = -(effect->AnimationFrame * 128) / AFTERIMAGE_LIFETIME + 128;
     desc.color.cd = 0x2E; // POLY_FT4, semi-transparent
-    scale.vx = scale.vy = scale.vz = effect->StartFrame * 0x6FFF / BURST_LIFETIME + 0x1000;
+    scale.vx = scale.vy = scale.vz = effect->StartFrame * 0x6FFF / BURST_FRAMES + 0x1000;
     rot.vx = rot.vy = 0;
     rot.vz = effect->StartFrame * 0x100;
     RotMatrixYXZ(&rot, &matrix);
@@ -63,14 +64,14 @@ static void KyogiriRenderBurst(void) {
     g_BattlePrim = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused == 0) {
         effect->AnimationFrame++;
-        if (effect->AnimationFrame >= BURST_LIFETIME) {
+        if (effect->AnimationFrame >= AFTERIMAGE_LIFETIME) {
             effect->StartFrame = EFFECT_DONE;
         }
     }
 }
 
-// Zooms in while fading in, stays until BURST_FRAME, then leaves an
-// afterimage every frame.
+// Shrinks onto the target while fading in, stays until BURST_FRAME, then leaves
+// an afterimage every frame.
 static void KyogiriRenderStroke(void) {
     SpriteRenderDesc desc;
     VECTOR unusedScale;
@@ -99,7 +100,7 @@ static void KyogiriRenderStroke(void) {
             g_BattlePrim = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_BattlePrim);
         } else {
             burst -= BURST_FRAME;
-            if (burst < BURST_LIFETIME) {
+            if (burst < BURST_FRAMES) {
                 if (g_BattlePaused == 0) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(KyogiriRenderBurst)];
                     child->AnimationFrame = burst * 3 / 4;

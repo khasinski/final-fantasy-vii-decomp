@@ -4,8 +4,6 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-#define SOFT_RESET_BUTTONS (PAD_START | PAD_SELECT | PAD_R1 | PAD_R2 | PAD_L1 | PAD_L2)
-
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
 // The place and size of the palette, the texture pages and the scanlines are only written.
@@ -66,7 +64,7 @@ s32 FieldMainLoop(void) {
     FieldRainInit(&g_FieldRenderData[0]);
     FieldRainInit(&g_FieldRenderData[1]);
     displayDelay = 1;
-    g_FieldMovieJustStarted = 0;
+    g_FieldMoviePlaying = 0;
     g_FieldMovieJustEnded = 0;
     g_FieldMoviePlayed = 0;
     g_PlayerSlipDisabled = 0;
@@ -137,7 +135,7 @@ s32 FieldMainLoop(void) {
         }
 #if defined(RETAIL) || defined(RETAIL_JP)
         if ((g_FieldKeyState & PAD_TRIANGLE) && !g_FieldState.menuDisabled && !g_FieldMoviePlayed &&
-            !g_FieldMovieJustStarted) {
+            !g_FieldMoviePlaying) {
             g_GameState = GAMESTATE_MENU;
             g_FieldState.eventCmd = EVTCMD_PARTY_MENU;
             g_FieldState.eventCmdParam = 0;
@@ -160,7 +158,7 @@ s32 FieldMainLoop(void) {
         FieldEntityMovementUpdate(g_FieldKeyState);
         FieldEntityLineInteract(&g_FieldEntity[g_PlayerModelId], g_FieldLines);
         FieldEntityCheckTalk();
-        if (!g_FieldMovieJustStarted || g_MovieDrawBackground == 1) {
+        if (!g_FieldMoviePlaying || g_MovieDrawBackground == 1) {
             AddBackgroundToRender(renderData);
         }
         FieldModelsUpdateAndRender(renderData);
@@ -174,14 +172,14 @@ s32 FieldMainLoop(void) {
         while (DrawSync(1)) {
         }
         g_ScanlineAfterDrawSync = VSync(1);
-        VSync(g_FieldMovieJustStarted && g_MovieFromMemory != 1 ? 3 : 2);
+        VSync(g_FieldMoviePlaying && g_MovieFromMemory != 1 ? 3 : 2);
         if (displayDelay) {
             if (!--displayDelay) {
                 SetDispMask(1);
             }
         }
         ResetGraph(1);
-        if (!g_FieldMovieJustStarted) {
+        if (!g_FieldMoviePlaying) {
             if (!g_FieldMovieJustEnded) {
                 g_DispEnvs[g_RenderBufferIndex].isrgb24 = 0;
             } else {
@@ -190,7 +188,7 @@ s32 FieldMainLoop(void) {
         }
         PutDispEnv(&g_DispEnvs[g_RenderBufferIndex]);
         PutDrawEnv(&g_DrawEnvs[g_RenderBufferIndex]);
-        if (!g_FieldMovieJustStarted) {
+        if (!g_FieldMoviePlaying) {
             ClearImage(&g_DrawEnvs[g_RenderBufferIndex].clip, 0, 0, 0);
         } else if (!g_DispEnvs[g_RenderBufferIndex].isrgb24) {
             ClearImage(&top, 0, 0, 0);

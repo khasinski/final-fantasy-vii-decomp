@@ -9,7 +9,7 @@ void* MagicAddGlowModel(GlowWork* work, s32 fade) {
     u8* vertices = MODEL_POOL(work->model);
     s32* faces = (s32*)(vertices + *work->model);
 
-    work->header = *faces & 0xFFFF0000;
+    work->tpage = *faces & 0xFFFF0000;
     SetSpadStack(SPAD_STACK);
     MagicAddGlowQuads(work, vertices, (GlowFaceList*)(faces + 3), fade);
     ResetSpadStack();

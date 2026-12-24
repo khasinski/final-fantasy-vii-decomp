@@ -11,8 +11,8 @@
 // The five digits are the end of the text.
 #define SCORE_DIGIT(i) g_SubTextScore[SUB_SCORE_LAST - 4 + (i)]
 
-// Puts the score into its text: the damage of the enemies, the own hull and the time that is left,
-// less 100 for every torpedo that missed.
+// Puts the score into its text: the damage of the enemies, the own hull and, after a victory, the time that is left,
+// less 100 for every torpedo that g_SubMisses counts.
 void SubUpdateScoreHud(void) {
     s32 score;
     s32 disp;
@@ -123,7 +123,8 @@ void SubMarkQuitChoice(int yes) {
         }                                                                                          \
     }
 
-// Shows or hides one part of the display.
+// Shows or hides one part of the display. Bug of the original: the last layer, SUB_LAYER_TINT, is linked to the word
+// behind the table. That is the start of g_SubAlertOt, so the list still ends.
 void SubSetHudLayer(u32 idx, s32 enable) {
     if (idx >= SUB_LAYERS) {
         return;
@@ -134,7 +135,7 @@ void SubSetHudLayer(u32 idx, s32 enable) {
     }
 }
 
-// Shows one of the messages in the middle, or none.
+// Shows one of the messages over the picture, or none.
 void SubShowMessage(s32 idx) {
     setaddr(&g_SubHudOt[SUB_LAYER_MESSAGE], &g_SubHudOt[SUB_LAYER_MESSAGE + 1]);
     if (idx != SUB_MESSAGE_NONE) {

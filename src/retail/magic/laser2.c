@@ -146,7 +146,7 @@ void MagicUpdateLaserMain(void) {
         child->pos.vy = effect->pos.vy + offset.vy;
         child->pos.vz = effect->pos.vz + offset.vz;
         child->velocity.vy -= 0x400;
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[10], &targetPos);
+        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[HEAD_BONE], &targetPos);
         height = targetPos.vy - 200;
         for (i = 0; i < BEAM_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLaserBeam)];

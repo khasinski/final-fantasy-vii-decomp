@@ -6,9 +6,9 @@
 // Draws the enemies that the sonar has found and those that sink.
 void SubDrawEnemies(void) {
     SubEnemy* enemy;
-    void* pkt;
+    POLY_G3* poly;
 
-    pkt = g_SubModelPrims[g_SubBuffer];
+    poly = g_SubModelPrims[g_SubBuffer];
     enemy = g_SubEnemies;
     do {
         if ((enemy->flags & SUB_ENEMY_SINKING) ||
@@ -20,7 +20,7 @@ void SubDrawEnemies(void) {
             g_SubDrawRot.vx = enemy->rot.vx;
             g_SubDrawRot.vy = enemy->rot.vy;
             g_SubDrawRot.vz = enemy->rot.vz;
-            pkt = SubDrawModel(pkt, enemy->model);
+            poly = SubDrawModel(poly, enemy->model);
         }
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
@@ -67,7 +67,7 @@ void SubDrawDepthLines(void) {
             x = enemy->pos.vx >> 12;
             while (y < depth) {
                 gte_mtc2((depth << 16) | (x & 0xFFFF), 0);
-                depth -= 64;
+                depth -= SUB_DEPTH_TICK;
                 if (y >= depth) {
                     depth = y;
                 }
@@ -165,8 +165,8 @@ void SubDrawDepthLines(void) {
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
 }
 
-// Draws a frame around every enemy that the sonar has found. Its colour shows the state of the lock; in the later
-// versions it is blue for an enemy behind the player, and smaller for a far one.
+// Draws a frame around every enemy that the sonar has found. Its colour shows the state of the lock. In the later
+// versions the colour is blue for an enemy behind the player, and the frame is smaller for a far one.
 void SubDrawMarkers(void) {
     SubEnemy* enemy;
     LINE_F3* prim;
@@ -239,7 +239,7 @@ void SubDrawMarkers(void) {
             WORD(prim[1].r0) = color;
             prim[0].pad = SUB_LINE_END;
 #endif
-            WORD(prim[1].pad) = SUB_LINE_END;
+            WORD(prim[1].pad) = SUB_LINE_END; // without the cast the code differs
             gte_readflg(flag);
             if (flag >= 0) {
                 gte_readsxy2(xy);
