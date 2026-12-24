@@ -4,6 +4,7 @@
 
 #define FLIGHT_FRAMES 6
 
+// The second entry point: with both fists.
 void MagicStartBoth(s32 targetMask, s32 caster) {
     g_MagicFlightTime = FLIGHT_FRAMES;
     g_MagicBothFists = 1;

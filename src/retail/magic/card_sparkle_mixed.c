@@ -3,7 +3,7 @@
 
 extern s16 g_MagicSparkleCluts[];
 
-// Two sparkles a frame, of random shapes and colours.
+// As card_sparkle.c, but the sparkles have random shapes and colours.
 void MagicUpdateMixedSparkles(void) {
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     MagicSparkleEffect* sparkle;

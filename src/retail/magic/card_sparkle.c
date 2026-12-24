@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "card_sparkle.h"
 
-// Two sparkles a frame, on random parts of the target.
+// Two sparkles a frame, on random parts of the target, which is hit at the end.
 void MagicUpdateSparkles(void) {
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     MagicSparkleEffect* sparkle;

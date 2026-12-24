@@ -3,8 +3,8 @@
 
 #include "effect.h"
 
-// Smoke that rises around a target (kusai, minimam, todo). Of the attack: the box the puffs rise in. Each frame takes
-// a few puffs of the pool, and a task of their own draws them.
+// Smoke around a target (minimam, todo) or around the middle of all targets (kusai, ayasii). Of the attack: the box the
+// puffs come up in. Each frame takes a few puffs of the pool, and a task of their own draws them.
 typedef struct {
     s16 startFrame;
     s16 frame;

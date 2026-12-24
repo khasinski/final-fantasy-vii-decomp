@@ -3,6 +3,7 @@
 
 extern SpriteRenderDesc g_MagicSpike;
 
+// A flat spike that shoots out from the place of the hit, turned the way it flies.
 void MagicDrawSpike(void) {
     MATRIX rotation;
     MATRIX transform;

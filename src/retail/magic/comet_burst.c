@@ -9,6 +9,7 @@
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstFrameCount;
 
+// One of the explosions around the place where a comet has struck. mrain has this code, too, but never starts it.
 void MagicDrawBurst(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
 

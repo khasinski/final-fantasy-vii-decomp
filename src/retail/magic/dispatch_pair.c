@@ -4,6 +4,7 @@
 
 void MagicStartAlternate(s32 targetMask, s32 caster);
 
+// The second entry point: another form of the same attack.
 #ifdef MAGIC_RETURN_DATA
 void* MagicDispatchAlternate(s32 targetMask, s32 caster) {
     MagicStartAlternate(targetMask, caster);

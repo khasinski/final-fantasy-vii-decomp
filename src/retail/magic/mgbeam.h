@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// A beam of rings from the caster to the target.
+// A beam of rings (mgbeam, reito) or streams of shots (harrier) from the caster to the target.
 typedef struct {
     s16 startFrame;
     s16 frame;

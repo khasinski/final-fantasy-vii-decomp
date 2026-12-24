@@ -11,13 +11,13 @@
 #define SEQUENCE_INDEX 0x16
 #endif
 
-// The selected sprite can have a different number of frames on each slot.
+// SEQUENCE_INDEX is the offset of the index, for which the effects use different fields.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     u8 pad0C[SEQUENCE_INDEX - 12];
-    s16 index;
+    s16 index; // of the animation
     u8 tail[30 - SEQUENCE_INDEX];
 } MagicSequenceEffect;
 
@@ -36,6 +36,7 @@ extern void* g_MagicPrimBuffer;
 extern SpriteRenderDesc g_MagicSequence;
 extern SpriteAnim* g_MagicAnimations[];
 
+// Plays one of the animations of g_MagicAnimations at a place.
 void MagicDrawSequence(void) {
 #ifdef SEQUENCE_DETACHED
     MagicSequenceEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
