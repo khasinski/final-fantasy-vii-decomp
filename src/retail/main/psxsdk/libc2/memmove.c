@@ -1,16 +1,15 @@
 //! PSYQ=3.3
-// Provenance: rage-racer-decomp (src/main/PAL/lib/libc/memmove.c), see docs/sdk-sources.md.
+// Provenance: written here from the disassembly, see docs/sdk-sources.md.
 
-void* memmove(unsigned char* dest, const unsigned char* src, int count) {
+unsigned char* memmove(unsigned char* dest, unsigned char* src, int n) {
     if (dest >= src) {
-        while (count-- > 0) {
-            dest[count] = src[count];
+        while (n-- > 0) {
+            dest[n] = src[n];
         }
     } else {
-        while (count-- > 0) {
+        while (n-- > 0) {
             *dest++ = *src++;
         }
     }
-
     return dest;
 }

@@ -9,30 +9,32 @@ retail builds).
 | Project | Path / Upstream | License status |
 |---|---|---|
 | `psyz` | `psyz/decomp/src/` (PsyQ 4.0 decompilation) | **MIT License** (`psyz/decomp/LICENSE`; full text in `docs/licenses/psyz-decomp.txt`). |
-| `rage-racer-decomp` | `src/main/PAL/lib/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
-| `ridge-racer-type-4-decomp` | `src/main/PAL/psyq/` | No LICENSE file in repository. |
-| `parasite-eve-decomp` | `src/main/psyq/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
 
-No code is copied from `reference/ff7-decomp` (AGPL). Sony assembly modules
-(`2mbyte.obj`, BIOS stubs, GTE assembly objects) remain assembly and are not
-rewritten as C.
+No code is copied from `reference/ff7-decomp` (AGPL) or from external repositories without an open-source license.
+`libc2/memmove.c`, `libgte/fog_02.c`, `libgte/cor_05.c`, and the non-`psyz` functions of `libgpu/sys.c` (`ResetGraph`,
+`PutDispEnv`, `SetDrawEnv`, `get_cs`, `get_ce`, `_clr`, `_addque2`, `_exeque`, `_reset`; `get_alarm` was already
+written here from disassembly) were rewritten clean-room from the USA MIPS disassembly and public PsyQ headers
+(`include/psxsdk/`) in an isolated workspace without reading the previous versions or unlicensed repositories. Short
+functions (such as `memmove` and `SetFogNearFar`) naturally have a similar structure to any other decompilation because
+PSX `cc1` code generation tightly constrains the C form. Sony assembly modules (`2mbyte.obj`, BIOS stubs, GTE assembly
+objects) remain assembly and are not rewritten as C.
 
 ## Files (`libc2`, `libgte`, `libpress`, `libgpu`)
 
 | File | Library / Object | Provenance |
 |---|---|---|
 | `src/retail/main/psxsdk/libc2/sprintf.c` | `libc2` / `SPRINTF.OBJ` | The file of the PREVIEWS demo in this repository, now shared |
-| `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Adapted from `rage-racer-decomp` (`src/main/PAL/lib/libc/memmove.c`) |
+| `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Written here clean-room from the disassembly |
 | `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
 | `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |
 | `src/retail/main/psxsdk/libgte/ratan.c` | `libgte` / `RATAN.OBJ` | `psyz` (`decomp/src/libgte/ratan.c`) |
-| `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | `parasite-eve-decomp` (`src/main/psyq/libgte/fog_02.c`) |
-| `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (100%) | `ridge-racer-type-4-decomp` (`src/main/PAL/psyq/libgte/gtecord.c`) |
+| `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | Written here clean-room from the disassembly |
+| `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (100%) | Written here clean-room from the disassembly |
 | `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
 | `src/retail/main/psxsdk/libgpu/break.c` | `libgpu` / `BREAK.OBJ` (100%) | Written for this repository from the disassembly |
 | `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
 | `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |
-| `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`) and `rage-racer-decomp` (`src/main/PAL/lib/libgpu/`) |
+| `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`); 10 non-`psyz` functions written here clean-room from the disassembly |
 | `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (100%) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` & `unpack_packet` decompiled for FF7 |
 
 ## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`)

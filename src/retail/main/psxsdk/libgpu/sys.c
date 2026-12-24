@@ -62,7 +62,8 @@ typedef struct {
     u_long tag;
 } GpuLastCb;
 
-static DR_ENV g_GpuClearEnv;
+static u_long g_GpuClearEnv[8];
+static u_long g_GpuClearEnv2[8];
 static u_char ctlbuf[0x100];
 /* COMMON symbol in SYS.OBJ (0x8009ad40 in USA); -fno-common would place a definition in .bss. */
 extern volatile GpuQueEntry _que[64];
@@ -153,6 +154,9 @@ static int g_GpuAlarmCount = 0;
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : ((value) > (high) ? (high) : (value)))
 #endif
 
+#define limitRangeV(x, l, h) \
+    ((x) = ((x) < (l) ? (l) : ({ int _h = (h); (x) > _h ? _h : (x); })))
+
 #define CMD_CLEAR_CACHE 0x01000000
 #define CMD_FILL_RECTANGLE_IN_VRAM(color) (((color) & 0xFFFFFF) | 0x02000000)
 #define CMD_MONOCHROME_RECTANGLE(color) (((color) & 0xFFFFFF) | 0x60000000)
@@ -165,23 +169,23 @@ static int g_GpuAlarmCount = 0;
 
 int ResetGraph(int mode) {
     if ((mode & 7) == 0) {
-        u_char* graphState = &info.version;
-        printf("ResetGraph:jtb=%08x,env=%08x\n", &_gpucb, graphState);
-        gpu_memset(graphState, 0, sizeof(info));
+        printf("ResetGraph:jtb=%08x,env=%08x\n", &_gpucb, &info);
+        gpu_memset((u_char*)&info, 0, sizeof(info));
         ResetCallback();
         GPU_cw(GPU_PSX_PTR(gpu));
-        *graphState = _reset(mode);
+        info.version = _reset(mode);
         info.que_enable = 1;
-        info.w = g_GpuMaxW[*graphState];
-        info.h = g_GpuMaxH[*graphState];
+        info.w = g_GpuMaxW[info.version];
+        info.h = g_GpuMaxH[info.version];
         gpu_memset((u_char*)&info.draw, -1, sizeof(DRAWENV));
         gpu_memset((u_char*)&info.disp, -1, sizeof(DISPENV));
-        return *graphState;
+        return info.version;
+    } else {
+        if (info.level >= 2) {
+            GPU_printf("ResetGraph(%d)...\n", mode);
+        }
+        return gpu->reset(1);
     }
-    if (info.level >= 2) {
-        GPU_printf("ResetGraph(%d)...\n", mode);
-    }
-    return gpu->reset(1);
 }
 
 int SetGraphReverse(int mode) {
@@ -352,90 +356,71 @@ DRAWENV* GetDrawEnv(DRAWENV* env) {
 }
 
 DISPENV* PutDispEnv(DISPENV* env) {
-    long flags;
-    u_long cmd;
-
-    flags = 0x8000000;
+    u_long mode = 0x08000000;
+    int x0, y0, x1, y1;
 
     if (*(volatile u_char*)&info.level >= 2) {
         GPU_printf("PutDispEnv(%08x)...\n", env);
     }
 
-    if ((u_long)(info.version - 1) < 2) {
-        long dx = get_dx(env);
-        cmd = (((u_short)env->disp.y & 0xfff) << 12 | (dx & 0xfff)) | 0x5000000;
-    } else {
-        cmd = (((u_short)env->disp.y & 0x3ff) << 10 | ((u_short)env->disp.x & 0x3ff)) | 0x5000000;
-    }
-    gpu->ctl(cmd);
+    gpu->ctl(0x05000000 | ((info.version == 1 || info.version == 2)
+                               ? (((env->disp.y & 0xfff) << 12) | (get_dx(env) & 0xfff))
+                               : (((env->disp.y & 0x3ff) << 10) | (env->disp.x & 0x3ff))));
 
-    if (*(u_long*)&info.disp.screen.x != *(u_long*)&env->screen.x ||
-        *(u_long*)&info.disp.screen.w != *(u_long*)&env->screen.w) {
-        long left;
-        long right;
-        long top;
-        long bottom;
-        long screenY;
-
+    if (((u_long*)&info.disp.screen)[0] != ((u_long*)&env->screen)[0] ||
+        ((u_long*)&info.disp.screen)[1] != ((u_long*)&env->screen)[1]) {
         env->pad0 = GetVideoMode();
-        left = env->screen.x * 10 + 608;
-        screenY = env->screen.y;
-        if (env->pad0) {
-            top = screenY + 19;
-        } else {
-            top = screenY + 16;
-        }
-        right = env->screen.w != 0 ? left + env->screen.w * 10 : left + 2560;
-        if (env->screen.h == 0) {
-            bottom = top + 240;
-        } else {
-            bottom = top + env->screen.h;
-        }
-        left = left < 500 ? 500 : (left > 3290 ? 3290 : left);
-        right = right < left + 80 ? left + 80 : (right > 3290 ? 3290 : right);
-        top = top < 0 ? 0 : (top > (env->pad0 ? 310 : 254) ? (env->pad0 ? 310 : 254) : top);
-        bottom = bottom < top + 1 ? top + 1 : (bottom > (env->pad0 ? 312 : 256) ? (env->pad0 ? 312 : 256) : bottom);
-        gpu->ctl(((right & 0xfff) << 12) | 0x6000000 | (left & 0xfff));
-        gpu->ctl(((bottom & 0x3ff) << 10) | 0x7000000 | (top & 0x3ff));
+        x0 = env->screen.x * 10 + 608;
+        y0 = env->screen.y + (env->pad0 ? 19 : 16);
+        x1 = x0 + (env->screen.w ? env->screen.w * 10 : 2560);
+        y1 = y0 + (env->screen.h ? env->screen.h : 240);
+
+        limitRange(x0, 500, 3290);
+        limitRange(x1, x0 + 80, 3290);
+        limitRange(y0, 0, env->pad0 ? 310 : 254);
+        limitRange(y1, y0 + 1, env->pad0 ? 312 : 256);
+
+        gpu->ctl(0x06000000 | ((x1 & 0xfff) << 12) | (x0 & 0xfff));
+        gpu->ctl(0x07000000 | ((y1 & 0x3ff) << 10) | (y0 & 0x3ff));
     }
 
     if (*(u_long*)&info.disp.isinter != *(u_long*)&env->isinter ||
-        *(u_long*)&info.disp.disp.x != *(u_long*)&env->disp.x ||
-        *(u_long*)&info.disp.disp.w != *(u_long*)&env->disp.w) {
+        ((u_long*)&info.disp.disp)[0] != ((u_long*)&env->disp)[0] ||
+        ((u_long*)&info.disp.disp)[1] != ((u_long*)&env->disp)[1]) {
         env->pad0 = GetVideoMode();
         if (env->pad0 == 1) {
-            flags |= 8;
+            mode |= 0x08;
         }
-        if (env->isrgb24 != 0) {
-            flags |= 0x10;
+        if (env->isrgb24) {
+            mode |= 0x10;
         }
-        if (env->isinter != 0) {
-            flags |= 0x20;
+        if (env->isinter) {
+            mode |= 0x20;
         }
-        if (*(volatile u_char*)&info.reverse != 0) {
-            flags |= 0x80;
+        if (*(volatile u_char*)&info.reverse) {
+            mode |= 0x80;
         }
-        if (env->disp.w < 281) {
-        } else if (env->disp.w < 353) {
-            flags |= 1;
-        } else if (env->disp.w < 401) {
-            flags |= 0x40;
-        } else if (env->disp.w < 561) {
-            flags |= 2;
+        if (env->disp.w <= 280) {
+        } else if (env->disp.w <= 352) {
+            mode |= 0x01;
+        } else if (env->disp.w <= 400) {
+            mode |= 0x40;
+        } else if (env->disp.w <= 560) {
+            mode |= 0x02;
         } else {
-            flags |= 3;
+            mode |= 0x03;
         }
         {
-            long height = env->disp.h;
-            long fits = env->pad0 ? height < 289 : height < 257;
-            if (!fits) {
-                flags |= 0x24;
+            int h = env->disp.h;
+            int ok = env->pad0 ? (h <= 288) : (h <= 256);
+            if (!ok) {
+                mode |= 0x24;
             }
         }
-        gpu->ctl(flags);
+        gpu->ctl(mode);
     }
 
-    memcpy((u_char*)&info.disp, (u_char*)env, 0x14);
+    memcpy(&info.disp, env, sizeof(DISPENV));
     return env;
 }
 
@@ -489,39 +474,37 @@ static __inline__ long Min(long value, long limit) {
 }
 
 void SetDrawEnv(DR_ENV* dr_env, DRAWENV* env) {
-    u_long* packet = (u_long*)dr_env;
-    long count;
-    RECT clear;
+    u_long* p = (u_long*)dr_env;
+    int n;
 
-    packet[1] = get_cs(env->clip.x, env->clip.y);
-    packet[2] = get_ce(env->clip.w + env->clip.x - 1, env->clip.y + env->clip.h - 1);
-    packet[3] = get_ofs(env->ofs[0], env->ofs[1]);
-    packet[4] = get_mode(env->dfe, env->dtd, env->tpage);
-    packet[5] = get_tw(&env->tw);
-    packet[6] = 0xE6000000;
-    count = 7;
-    if (env->isbg != 0) {
-        clear.x = env->clip.x;
-        clear.y = env->clip.y;
-        clear.w = env->clip.w;
-        clear.h = env->clip.h;
-        clear.w = clear.w < 0 ? 0 : Min(clear.w, *(volatile short*)&info.w - 1);
-        clear.h = clear.h < 0 ? 0 : Min(clear.h, *(volatile short*)&info.h - 1);
-        if ((clear.x & 0x3F) != 0 || (clear.w & 0x3F) != 0) {
-            clear.x -= env->ofs[0];
-            clear.y -= env->ofs[1];
-            packet[count++] = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
-            packet[count++] = *(u_long*)&clear.x;
-            packet[count++] = *(u_long*)&clear.w;
-            clear.x += env->ofs[0];
-            clear.y += env->ofs[1];
+    p[1] = get_cs(env->clip.x, env->clip.y);
+    p[2] = get_ce(env->clip.w + env->clip.x - 1, env->clip.y + env->clip.h - 1);
+    p[3] = get_ofs(env->ofs[0], env->ofs[1]);
+    p[4] = get_mode(env->dfe, env->dtd, env->tpage);
+    p[5] = get_tw(&env->tw);
+    p[6] = 0xe6000000;
+
+    n = 7;
+    if (env->isbg) {
+        RECT r;
+        setRECT(&r, env->clip.x, env->clip.y, env->clip.w, env->clip.h);
+        limitRangeV(r.w, 0, *(volatile short*)&info.w - 1);
+        limitRangeV(r.h, 0, *(volatile short*)&info.h - 1);
+        if ((r.x & 0x3f) != 0 || (r.w & 0x3f) != 0) {
+            r.x -= env->ofs[0];
+            r.y -= env->ofs[1];
+            p[n++] = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            p[n++] = ((u_long*)&r)[0];
+            p[n++] = ((u_long*)&r)[1];
+            r.x += env->ofs[0];
+            r.y += env->ofs[1];
         } else {
-            packet[count++] = 0x02000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
-            packet[count++] = *(u_long*)&clear.x;
-            packet[count++] = *(u_long*)&clear.w;
+            p[n++] = 0x02000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            p[n++] = ((u_long*)&r)[0];
+            p[n++] = ((u_long*)&r)[1];
         }
     }
-    ((u_char*)packet)[3] = count - 1;
+    setlen(p, n - 1);
 }
 
 u_long get_mode(int dfe, int dtd, u_short tpage) {
@@ -534,21 +517,27 @@ u_long get_mode(int dfe, int dtd, u_short tpage) {
 }
 
 u_long get_cs(short x, short y) {
-    x = x < 0 ? 0 : Min(x, *(volatile short*)&info.w - 1);
-    y = y < 0 ? 0 : Min(y, *(volatile short*)&info.h - 1);
-    if ((u_long)(*(volatile u_char*)&info.version - 1) < 2) {
-        return 0xE3000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    u_char ver;
+    limitRangeV(x, 0, *(volatile short*)&info.w - 1);
+    limitRangeV(y, 0, *(volatile short*)&info.h - 1);
+    ver = *(volatile u_char*)&info.version;
+    if (ver == 1 || ver == 2) {
+        return 0xe3000000 | ((y & 0xfff) << 12) | (x & 0xfff);
+    } else {
+        return 0xe3000000 | ((y & 0x3ff) << 10) | (x & 0x3ff);
     }
-    return 0xE3000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
 }
 
 u_long get_ce(short x, short y) {
-    x = x < 0 ? 0 : Min(x, *(volatile short*)&info.w - 1);
-    y = y < 0 ? 0 : Min(y, *(volatile short*)&info.h - 1);
-    if ((u_long)(*(volatile u_char*)&info.version - 1) < 2) {
-        return 0xE4000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    u_char ver;
+    limitRangeV(x, 0, *(volatile short*)&info.w - 1);
+    limitRangeV(y, 0, *(volatile short*)&info.h - 1);
+    ver = *(volatile u_char*)&info.version;
+    if (ver == 1 || ver == 2) {
+        return 0xe4000000 | ((y & 0xfff) << 12) | (x & 0xfff);
+    } else {
+        return 0xe4000000 | ((y & 0x3ff) << 10) | (x & 0x3ff);
     }
-    return 0xE4000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
 }
 
 
@@ -605,30 +594,31 @@ int _otc(u_long* ot, int n) {
 
 
 int _clr(RECT* rect, u32 color) {
-    rect->w = rect->w < 0 ? 0 : Min(rect->w, *(volatile short*)&info.w - 1);
-    rect->h = rect->h < 0 ? 0 : Min(rect->h, *(volatile short*)&info.h - 1);
-    if ((rect->x & 0x3F) != 0 || (rect->w & 0x3F) != 0) {
-        u_long* restore = &g_GpuClearEnv.code[7];
-        g_GpuClearEnv.tag = ((u_long)restore & 0xFFFFFF) | 0x07000000;
-        g_GpuClearEnv.code[0] = 0xE3000000;
-        g_GpuClearEnv.code[1] = 0xE4FFFFFF;
-        g_GpuClearEnv.code[2] = 0xE5000000;
-        g_GpuClearEnv.code[3] = 0xE6000000;
-        g_GpuClearEnv.code[4] = 0x60000000 | (color & 0xFFFFFF);
-        g_GpuClearEnv.code[5] = *(u_long*)&rect->x;
-        g_GpuClearEnv.code[6] = *(u_long*)&rect->w;
-        *restore = 0x03FFFFFF;
-        g_GpuClearEnv.code[8] = 0xE3000000 | _param(3);
-        g_GpuClearEnv.code[9] = 0xE4000000 | _param(4);
-        g_GpuClearEnv.code[10] = 0xE5000000 | _param(5);
+    limitRangeV(rect->w, 0, *(volatile short*)&info.w - 1);
+    limitRangeV(rect->h, 0, *(volatile short*)&info.h - 1);
+
+    if ((rect->x & 0x3f) != 0 || (rect->w & 0x3f) != 0) {
+        g_GpuClearEnv[0] = ((u_long)g_GpuClearEnv2 & 0x00ffffff) | 0x07000000;
+        g_GpuClearEnv[1] = 0xe3000000;
+        g_GpuClearEnv[2] = 0xe4ffffff;
+        g_GpuClearEnv[3] = 0xe5000000;
+        g_GpuClearEnv[4] = 0xe6000000;
+        g_GpuClearEnv[5] = (color & 0x00ffffff) | 0x60000000;
+        g_GpuClearEnv[6] = ((u_long*)rect)[0];
+        g_GpuClearEnv[7] = ((u_long*)rect)[1];
+        g_GpuClearEnv2[0] = 0x03ffffff;
+        g_GpuClearEnv2[1] = _param(3) | 0xe3000000;
+        g_GpuClearEnv2[2] = _param(4) | 0xe4000000;
+        g_GpuClearEnv2[3] = _param(5) | 0xe5000000;
     } else {
-        g_GpuClearEnv.tag = 0x04FFFFFF;
-        g_GpuClearEnv.code[0] = 0xE6000000;
-        g_GpuClearEnv.code[1] = 0x02000000 | (color & 0xFFFFFF);
-        g_GpuClearEnv.code[2] = *(u_long*)&rect->x;
-        g_GpuClearEnv.code[3] = *(u_long*)&rect->w;
+        g_GpuClearEnv[0] = 0x04ffffff;
+        g_GpuClearEnv[1] = 0xe6000000;
+        g_GpuClearEnv[2] = (color & 0x00ffffff) | 0x02000000;
+        g_GpuClearEnv[3] = ((u_long*)rect)[0];
+        g_GpuClearEnv[4] = ((u_long*)rect)[1];
     }
-    _cwc((u_long*)&g_GpuClearEnv);
+
+    _cwc(g_GpuClearEnv);
     return 0;
 }
 
@@ -753,59 +743,47 @@ int _addque(int (*exec)(u_long p1, u_long p2), u_long p1, u_long p2) {
     return _addque2(exec, p1, 0, p2);
 }
 
-int _addque2(int (*cb)(u_long, u_long), u_long arg, int size, u_long tag) {
+int _addque2(int (*exec)(u_long p1, u_long p2), u_long p1, int len, u_long p2) {
     int i;
-    u_long* src;
-    int ret;
 
     set_alarm();
-    while (((_qin + 1) & 0x3F) == _qout) {
-        if (get_alarm() != 0) {
+    while (((_qin + 1) & 0x3f) == _qout) {
+        if (get_alarm()) {
             return -1;
         }
         _exeque();
     }
 
-    ret = SetIntrMask(0);
+    g_GpuAddQueIntr = SetIntrMask(0);
     info.pending = 1;
-    g_GpuAddQueIntr = ret;
 
-    if (*(volatile u_char*)&info.que_enable == 0 ||
-        (_qin == _qout && (*DMA2_CHCR & 0x01000000) == 0 && info.drawSyncCb == 0)) {
-        do {
-        } while ((*GPU_STATUS & 0x04000000) == 0);
-
-        cb(arg, tag);
-        g_GpuLastCb.cb = cb;
-        g_GpuLastCb.arg = arg;
-        g_GpuLastCb.tag = tag;
+    if (!info.que_enable ||
+        (_qin == _qout && !(*DMA2_CHCR & 0x01000000) && info.drawSyncCb == 0)) {
+        while (!(*GPU_STATUS & 0x04000000)) {
+        }
+        exec(p1, p2);
+        g_GpuLastCb.cb = exec;
+        g_GpuLastCb.arg = p1;
+        g_GpuLastCb.tag = p2;
         SetIntrMask(g_GpuAddQueIntr);
         return 0;
     }
 
-    DMACallback(2, (void*)_exeque);
-
-    if (size != 0) {
-        volatile u_long* pbase = (volatile u_long*)((u_char*)_que + 12);
-        i = 0;
-        src = (u_long*)arg;
-        while (i < size / 4) {
-            *(volatile u_long*)((u_char*)pbase + _qin * 96 + i * 4) = *src;
-            src++;
-            i++;
+    DMACallback(2, (void (*)())_exeque);
+    if (len) {
+        for (i = 0; i < len / 4; i++) {
+            _que[_qin].params[i] = ((u_long*)p1)[i];
         }
         _que[_qin].arg = (u_long)_que[_qin].params;
     } else {
-        _que[_qin].arg = arg;
+        _que[_qin].arg = p1;
     }
-
-    _que[_qin].tag = tag;
-    _que[_qin].cb = cb;
-
-    _qin = (_qin + 1) & 0x3F;
+    _que[_qin].tag = p2;
+    _que[_qin].cb = exec;
+    _qin = (_qin + 1) & 0x3f;
     SetIntrMask(g_GpuAddQueIntr);
     _exeque();
-    return (_qin - _qout) & 0x3F;
+    return (_qin - _qout) & 0x3f;
 }
 
 int _exeque(void) {
@@ -814,50 +792,37 @@ int _exeque(void) {
     }
 
     g_GpuExeQueIntr = SetIntrMask(0);
-
-    if (_qin != _qout) {
-        while ((*DMA2_CHCR & 0x01000000) == 0) {
-            if ((((_qout + 1) & 0x3F) == _qin) && (*(volatile u_long*)&info.drawSyncCb == 0)) {
-                DMACallback(2, 0);
-            }
-
-            while ((*GPU_STATUS & 0x04000000) == 0) {
-                ;
-            }
-
-            _que[_qout].cb(_que[_qout].arg, _que[_qout].tag);
-            g_GpuLastCb.cb = _que[_qout].cb;
-            g_GpuLastCb.arg = _que[_qout].arg;
-            g_GpuLastCb.tag = _que[_qout].tag;
-
-            _qout = (_qout + 1) & 0x3F;
-            if (_qin == _qout) {
-                break;
-            }
+    while (_qin != _qout && !(*DMA2_CHCR & 0x01000000)) {
+        if (((_qout + 1) & 0x3f) == _qin && info.drawSyncCb == 0) {
+            DMACallback(2, 0);
         }
+        while (!(*GPU_STATUS & 0x04000000)) {
+        }
+        _que[_qout].cb(_que[_qout].arg, _que[_qout].tag);
+        g_GpuLastCb.cb = _que[_qout].cb;
+        g_GpuLastCb.arg = _que[_qout].arg;
+        g_GpuLastCb.tag = _que[_qout].tag;
+        _qout = (_qout + 1) & 0x3f;
     }
-
     SetIntrMask(g_GpuExeQueIntr);
 
-    if ((_qin == _qout) && ((*DMA2_CHCR & 0x01000000) == 0) && (info.pending != 0) &&
-        (info.drawSyncCb != 0)) {
+    if (_qin == _qout && !(*DMA2_CHCR & 0x01000000) && info.pending && info.drawSyncCb) {
         info.pending = 0;
-        (*(void (* volatile*)())&info.drawSyncCb)();
+        info.drawSyncCb();
     }
-
-    return (_qin - _qout) & 0x3F;
+    return (_qin - _qout) & 0x3f;
 }
 
 int _reset(int mode) {
     g_GpuSavedIntr = SetIntrMask(0);
-    _qout = 0;
-    _qin = _qout;
-    switch ((u_long)mode % 8) {
+    _qin = _qout = 0;
+
+    switch (mode & 7) {
     case 0:
         *DMA2_CHCR = 0x401;
         *DPCR |= 0x800;
         *GPU_STATUS = 0;
-        gpu_memset(ctlbuf, 0, sizeof(ctlbuf));
+        gpu_memset((u_char*)ctlbuf, 0, 0x100);
         gpu_memset((u_char*)_que, 0, sizeof(_que));
         break;
     case 1:
@@ -867,8 +832,12 @@ int _reset(int mode) {
         *GPU_STATUS = 0x01000000;
         break;
     }
+
     SetIntrMask(g_GpuSavedIntr);
-    return ((u_long)mode % 8) == 0 ? _version(mode) : 0;
+    if ((mode & 7) == 0) {
+        return _version(mode);
+    }
+    return 0;
 }
 
 

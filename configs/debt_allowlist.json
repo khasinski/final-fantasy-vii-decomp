@@ -327,7 +327,7 @@
       "reason": "Hardware DMA channel MADR register pointer."
     },
     "src/retail/main/psxsdk/libgpu/sys.c": {
-      "count": 21,
+      "count": 19,
       "reason": "Sony libgpu info-struct volatile field reads matching original load ordering."
     }
   }
