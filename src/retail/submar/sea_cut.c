@@ -81,7 +81,7 @@ void SubSeaTriangle(SeaPoint* p0, SeaPoint* p1, SeaPoint* p2) {
         case 7:
             return;
     }
-    gte_readside(side);
+    gte_readopz(side);
     if (side <= 0) {
         return;
     }
@@ -174,7 +174,7 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1) {
     z0 = SEA_WORK->depth[0];
     whole = (z0 - SEA_WORK->near) << 12;
     part = whole / (z0 - SEA_WORK->depth[1]);
-    if ((u32)part > 0x1000) {
+    if ((u32)part > SUB_ONE) {
         return;
     }
     gte_lddp(part);
@@ -198,7 +198,7 @@ void SubSeaCutTwo(SeaPoint* in, SeaPoint* out0, SeaPoint* out1) {
         SEA_WORK->mixed[0] = color0;
     }
     part = whole / (z0 - SEA_WORK->depth[2]);
-    if ((u32)part > 0x1000) {
+    if ((u32)part > SUB_ONE) {
         return;
     }
     gte_lddp(part);
@@ -252,7 +252,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
     u_long* entry;
 
     part0 = ((SEA_WORK->depth[1] - SEA_WORK->near) << 12) / (SEA_WORK->depth[1] - SEA_WORK->depth[0]);
-    if ((u32)part0 > 0x1000) {
+    if ((u32)part0 > SUB_ONE) {
         return;
     }
     gte_lddp(part0);
@@ -305,7 +305,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1) {
     SEA_WORK->poly = poly;
 
     part1 = ((SEA_WORK->depth[2] - SEA_WORK->near) << 12) / (SEA_WORK->depth[2] - SEA_WORK->depth[0]);
-    if ((u32)part1 > 0x1000) {
+    if ((u32)part1 > SUB_ONE) {
         return;
     }
     gte_lddp(part1);

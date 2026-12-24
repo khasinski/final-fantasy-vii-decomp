@@ -248,9 +248,7 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     torpedo->relPos.vx = x;
     torpedo->relPos.vy = y;
     torpedo->relPos.vz = z;
-    gte_mfc2(xx, 25);
-    gte_mfc2(yy, 26);
-    gte_mfc2(zz, 27);
+    gte_readmac(xx, yy, zz);
     xx += yy;
     xx += zz;
     gte_ldlzc(xx);
@@ -265,9 +263,7 @@ void SubLocateTorpedo(SubTorpedo* torpedo) {
     gte_gpf0_b();
     xx = (xx << shift) >> 12;
     torpedo->dist = xx;
-    gte_mfc2(nx, 25);
-    gte_mfc2(ny, 26);
-    gte_mfc2(nz, 27);
+    gte_readmac(nx, ny, nz);
     nx >>= shift;
     ny >>= shift;
     nz >>= shift;

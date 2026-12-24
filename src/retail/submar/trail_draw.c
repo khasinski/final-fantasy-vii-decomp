@@ -16,7 +16,7 @@ typedef struct {
     /* 0x094 */ POLY_G4* prim;
     /* 0x098 */ u32* shades;
     /* 0x09C */ u32 heads[5][4];
-    /* 0x0EC */ u32 tail[6];
+    /* 0x0EC */ u32 tail[SUB_TRAIL_POINTS + 1];
     /* 0x104 */ SVECTOR width;
 } TrailWork;
 
@@ -116,7 +116,7 @@ void SubDrawTrails(void) {
         i = 0;
         do {
             *to++ = *from++;
-        } while (i++ < 6);
+        } while (i++ < SUB_TRAIL_POINTS + 1);
     }
     work->shades = work->tail;
     gte_SetRotMatrix(&g_SubViewMatrix);

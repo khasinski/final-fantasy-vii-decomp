@@ -62,7 +62,7 @@ SubPlayer g_SubPlayer = {
 #endif
     SUB_SPEED_STOP,           // speedLevel
     0,                        // speed
-    (SubModel*)1,             // the number of the model; SubStartPlayer puts the address here
+    (SubModel*)SUB_MODEL_BLUE, // the number of the model; SubStartPlayer puts the address here
     {0, 0, 0, 0},             // tubes
 };
 

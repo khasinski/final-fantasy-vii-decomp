@@ -84,7 +84,7 @@ typedef struct {
     /* 0x0F8 */ s32 padF8;
     /* 0x0FC */ u32 side;
     /* 0x100 */ s32 found;
-    /* 0x104 */ u32 colors[17];
+    /* 0x104 */ u32 colors[SUB_DEPTH_STEPS + 1];
 } ColumnWork;
 
 // Draws the columns that rise from the sea floor around the player: their tops, and the walls down to lower
@@ -104,7 +104,7 @@ POLY_F4* SubDrawColumns(void) {
     w = (ColumnWork*)0x1F800000;
     w->code = SUB_CODE_POLY_F4;
     w->ot = g_SubOt[g_SubBuffer];
-    poly = (POLY_F4*)g_SubColumnPrims[g_SubBuffer];
+    poly = g_SubColumnPrims[g_SubBuffer];
     WORD(w->lightPos.vx) = WORD(g_SubLight.pos.vx);
     WORD(w->lightPos.vz) = WORD(g_SubLight.pos.vz);
     WORD(w->lightDir.vx) = WORD(g_SubLight.dir.vx);
@@ -112,7 +112,7 @@ POLY_F4* SubDrawColumns(void) {
     WORD(w->lightColor) = WORD(g_SubLightColor);
     w->lightFar = g_SubLightFar;
     w->lightMinCos = g_SubLightMinCos;
-    for (x = 0; x < 17; x++) {
+    for (x = 0; x < SUB_DEPTH_STEPS + 1; x++) {
         w->colors[x] = g_SubColumnColors[x];
     }
     w->normal[0] = 0x10000000;

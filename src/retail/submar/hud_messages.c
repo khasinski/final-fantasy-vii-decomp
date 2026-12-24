@@ -179,8 +179,8 @@ void SubUpdateAlertPrims(void) {
 
     if (level != 0) {
         level <<= 3;
-        if (level > 127) {
-            level = 127;
+        if (level > AKAO_VOL_MAX) {
+            level = AKAO_VOL_MAX;
         }
     } else {
         level = 1;

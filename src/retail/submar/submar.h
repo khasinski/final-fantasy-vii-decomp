@@ -280,6 +280,12 @@ enum SubModelNumber {
 #define SUB_ENEMY_SEEN 0x10
 #define SUB_ENEMY_SINKING 0x20
 
+// Shared prefix of SubEnemy and SubPlayer, pointed to by SubTorpedo.target.
+typedef struct {
+    /* 0x00 */ VECTOR pos;
+    /* 0x10 */ s32 hp;
+} SubTarget;
+
 typedef struct {
     /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 hp;
@@ -554,7 +560,7 @@ typedef struct {
 #define SUB_ASK_QUIT 4 // in the pause of the later missions
 #define SUB_QUIT_YES 8
 
-extern u32 g_SubSinCos[4096]; // the sine is in the low half
+extern u32 g_SubSinCos[SUB_CIRCLE]; // the sine is in the low half
 #define SUB_SINCOS(angle) g_SubSinCos[SUB_FULL_ANGLE(angle)]
 extern s16 g_SubAtan[1025];
 
@@ -703,7 +709,7 @@ extern MATRIX g_SubViewMatrix;
 extern SVECTOR g_SubDrawPos;
 extern SVECTOR g_SubDrawRot;
 extern POLY_G3 g_SubModelPrims[2][SUB_ENEMIES * SUB_MODEL_POLYS];
-extern u8 g_SubColumnPrims[2][0x30000];
+extern POLY_F4 g_SubColumnPrims[2][0x2000];
 extern u_long g_SubOt[2][SUB_OT_LENGTH];
 extern u_long g_SubHudOt[SUB_LAYERS];
 extern u_long g_SubAlertOt[SUB_ALERT_LAYERS];
@@ -727,7 +733,7 @@ extern SubDial g_SubLeftDial;
 extern SPRT g_SubLeftLamp[2]; // the second of each blinks
 extern SPRT g_SubRightSignal[2];
 extern SPRT g_SubLeftSignal[2];
-extern SPRT g_SubTubeLamps[8];
+extern SPRT g_SubTubeLamps[SUB_TUBES * 2];
 
 // The picture of the beam of the right dial.
 typedef struct {

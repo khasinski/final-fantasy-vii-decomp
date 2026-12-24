@@ -69,7 +69,7 @@ void SubPlaceMines(s16 count) {
     s32 y;
     SubMapCell* cell;
 
-    minDepth = g_SubMinDepth / 4096;
+    minDepth = g_SubMinDepth / SUB_ONE;
     pz = g_SubPlayer.cell / SUB_MAP_SIDE;
     px = g_SubPlayer.cell % SUB_MAP_SIDE;
 

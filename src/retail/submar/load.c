@@ -130,13 +130,13 @@ void SubLoadLevel(u8 mission) {
     SubInitEnemies(g_SubEnemyStarts);
 
     depth = g_SubMinDepth;
-    if (depth >= 16) {
+    if (depth >= SUB_DEPTH_STEPS) {
         depth = 0;
     }
     depth = SUB_CELLS_TO_POS(depth);
     g_SubMinDepth = depth;
     level = g_SubSeaLevel;
-    if (level >= 16) {
+    if (level >= SUB_DEPTH_STEPS) {
         level = 0;
     }
     g_SubSeaLevel = level;

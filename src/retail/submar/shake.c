@@ -18,9 +18,9 @@ void SubUpdateShake(void) {
         g_SubShake.angleY = (g_SubShake.angleY + g_SubShake.speedY) & (SUB_CIRCLE - 1);
     }
     sine = ((SubSinCos*)g_SubSinCos)[g_SubShake.angleX].sine;
-    g_SubShake.x = g_SubShake.size * sine / 4096 >> 8;
+    g_SubShake.x = g_SubShake.size * sine / SUB_ONE >> 8;
     sine = ((SubSinCos*)g_SubSinCos)[g_SubShake.angleY].sine;
-    g_SubShake.y = g_SubShake.size * sine / 4096 >> 8;
+    g_SubShake.y = g_SubShake.size * sine / SUB_ONE >> 8;
     g_SubShake.size += g_SubShake.growth;
     if (g_SubShake.size < 0) {
         g_SubShake.size = 0;

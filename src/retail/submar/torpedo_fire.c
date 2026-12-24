@@ -4,21 +4,19 @@
 
 #define SUB_HIT_DIST 32 // from the middle of the target
 
-#define setVec(v, x, y, z) ((v)->vx = (x), (v)->vy = (y), (v)->vz = (z))
-
 // Frees all torpedoes and gives them the speed of their side.
 void SubInitTorpedoes(void) {
     u32 i;
 
     for (i = 0; i < SUB_TORPEDOES; i++) {
-        setVec(&g_SubTorpedoes[i].pos, 0, 0, 0);
-        setVec(&g_SubTorpedoes[i].targetPos, 0, 0, 0);
-        setVec(&g_SubTorpedoes[i].rot, 0, 0, 0);
-        setVec(&g_SubTorpedoes[i].dir, 0, 0, SUB_ONE);
-        setVec(&g_SubTorpedoes[i].targetRot, 0, 0, 0);
-        setVec(&g_SubTorpedoes[i].targetDir, 0, 0, SUB_ONE);
+        setVector(&g_SubTorpedoes[i].pos, 0, 0, 0);
+        setVector(&g_SubTorpedoes[i].targetPos, 0, 0, 0);
+        setVector(&g_SubTorpedoes[i].rot, 0, 0, 0);
+        setVector(&g_SubTorpedoes[i].dir, 0, 0, SUB_ONE);
+        setVector(&g_SubTorpedoes[i].targetRot, 0, 0, 0);
+        setVector(&g_SubTorpedoes[i].targetDir, 0, 0, SUB_ONE);
         g_SubTorpedoes[i].targetDist = 0;
-        g_SubTorpedoes[i].aim = 0x1000;
+        g_SubTorpedoes[i].aim = SUB_ONE;
         g_SubTorpedoes[i].speed = 0;
         g_SubTorpedoes[i].life = 0;
         g_SubTorpedoes[i].hitDist = SUB_HIT_DIST;
