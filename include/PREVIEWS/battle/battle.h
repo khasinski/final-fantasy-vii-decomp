@@ -92,6 +92,12 @@ typedef enum {
     EVENT_BATTLE_SQUARE = 0x40,
 } BattleEventType;
 
+// g_BattleParams.mode once the battle is over (BattleResultsMain). At its start the same word holds BattleEventType.
+typedef enum {
+    BATTLE_RESULT_DEFEAT = 0x1,
+    BATTLE_RESULT_ESCAPED = 0x8, // the party ran away, or every enemy did
+} BattleResultFlags;
+
 // Battle message IDs, the entries of KERNEL_TEXT_BATTLE_MESSAGES.
 typedef enum {
     BATTLE_TEXT_ALL_ALLIES = 0x05,
