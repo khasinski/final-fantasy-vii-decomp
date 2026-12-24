@@ -813,7 +813,7 @@ s32 Unzip(u8* src, u8* dst) {
         return -1;
     }
 
-    // Read CRC32 and size of uncompressed data.
+    // Read CRC32 and size of uncompressed data. Only the size is checked, crc1 is not used.
     for (i = 0; i < 8; i++) {
         buf[i] = NEXTBYTE();
     }

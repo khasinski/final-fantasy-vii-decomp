@@ -314,6 +314,7 @@ s32 SysCdromRecover(void) {
         if (result[0] & CdlStatError) {
             return 1;
         }
+        // The second byte is the error code of a failed command (0x40 = invalid command), but errors have returned above
         if (result[1] & 0x40) {
             return 1;
         }

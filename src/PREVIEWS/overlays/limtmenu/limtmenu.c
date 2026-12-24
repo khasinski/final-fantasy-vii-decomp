@@ -233,7 +233,7 @@ static void LimitDrawHeader(s32 frame) {
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(186, 14, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
-    charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]; // u8 load needed for matching codegen
+    charId = (u8)g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]; // GCC only matches with the cast
     if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {
         r = g_LimitGaugeColors[(frame >> 1) & 7].r;
         g = g_LimitGaugeColors[(frame >> 1) & 7].g;

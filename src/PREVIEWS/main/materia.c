@@ -97,8 +97,8 @@ static void SysAddMateriaHpMpSwap(u8 materiaId, s32 ap);
 static void SysAddMateriaStatPlus(u8 id, s32 ap);
 static void SysAddMateriaStatValue(u8 materiaId, s32 ap);
 static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap);
-static void SysAddMateriaFieldBonus(u8 materiaId, s32 ap);
-static void SysAddMateriaEncounter(u8 materiaId, s32 ap);
+static void SysAddMateriaPreEmptive(u8 materiaId, s32 ap);
+static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap);
 static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap);
 static void SysApplyFieldBonuses(void);
 static void SysCopyBoostedStatToUnitStructure(void);
@@ -1584,16 +1584,15 @@ static void SysAddMateriaStatValue(u8 materiaId, s32 ap) {
 static void SysAddMateriaField(u8 subType, u8 materiaId, s32 ap) {
     switch (subType) {
     case 4:
-        SysAddMateriaEncounter(materiaId, ap);
+        SysAddMateriaGilEncounter(materiaId, ap);
         return;
     case 2:
-        SysAddMateriaFieldBonus(materiaId, ap);
+        SysAddMateriaPreEmptive(materiaId, ap);
         return;
     }
 }
 
-// Pre-Emptive
-static void SysAddMateriaFieldBonus(u8 materiaId, s32 ap) {
+static void SysAddMateriaPreEmptive(u8 materiaId, s32 ap) {
     s32 stars = SysGetMateriaActivatedStars(materiaId, ap);
     s32 star;
     s32 value;
@@ -1619,12 +1618,12 @@ static void SysAddMateriaFieldBonus(u8 materiaId, s32 ap) {
         info = g_MateriaInfo;
         info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
         info->attributes[0].selected = stars;
-        g_MateriaInfoType = MATERIA_INFO_FIELD_BONUS;
+        g_MateriaInfoType = MATERIA_INFO_PRE_EMPTIVE;
     }
 }
 
 // Gil Plus, Enemy Away, Enemy Lure and Chocobo Lure
-static void SysAddMateriaEncounter(u8 materiaId, s32 ap) {
+static void SysAddMateriaGilEncounter(u8 materiaId, s32 ap) {
     s32 stars = SysGetMateriaActivatedStars(materiaId, ap);
     s32 star;
     s32 value;
@@ -1656,7 +1655,7 @@ static void SysAddMateriaEncounter(u8 materiaId, s32 ap) {
         info = g_MateriaInfo;
         info->attributes[0].value = g_MateriaData[materiaId].materiaAttributes[0];
         info->attributes[0].selected = value;
-        g_MateriaInfoType = MATERIA_INFO_ENCOUNTER;
+        g_MateriaInfoType = MATERIA_INFO_GIL_ENCOUNTER;
     }
 }
 

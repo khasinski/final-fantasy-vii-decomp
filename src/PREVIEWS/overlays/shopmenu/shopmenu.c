@@ -82,7 +82,7 @@ typedef struct {
 
 typedef struct {
     u32 item[0x180];
-    u32 materia[129];
+    u32 materia[129]; // by MateriaId, 1 = always sold for 1 gil; the last entry is never read
 } ShopPrices;
 
 #ifdef MENU_LOCALIZED
