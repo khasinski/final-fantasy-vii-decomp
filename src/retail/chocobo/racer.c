@@ -96,13 +96,12 @@ static inline void FindDirection(Chocobo* c, VECTOR* dir) {
 void ChocoboSetupRacers(void) {
     VECTOR dir;
 #ifndef TWO_PART_NAMES
-    s32 ids[44]; // The first NUM_NAMES are used.
+    s32 ids[44]; // Room for 43 or 44 in every version, also where the list is shorter. The first NUM_NAMES are used.
 #endif
     SVECTOR pos;
     SVECTOR next;
-    // The frame has 8 bytes behind next that no instruction uses. Fifteen other forms of the statements below (own or
-    // shared variables, copies, pointers, the helper written out) leave them out. A local of FindDirection would fill
-    // them too.
+    // The frame has 8 bytes behind next that no instruction uses. GCC may have reserved them for a sign extension that
+    // it removed later: a 16-bit stamina or drawn racer number brings them back, but also adds instructions.
     SVECTOR unused;
     Chocobo* c;
     FieldModel* model;
@@ -420,7 +419,7 @@ void ChocoboUpdateRacer(s16 id) {
     FieldModel* model;
     FieldModelAnimation* animations;
     s32 i, dz, push, pushOther, angle;
-    s32 dist; // First the difference in x: the registers show one variable.
+    s32 dist; // First the difference in x: the original keeps both in the same register.
 
     c = &g_ChocoboRacers[id];
     if (!g_ChocoboRaceStarted) {
@@ -563,7 +562,8 @@ void ChocoboMoveRacer(s16 id) {
     Chocobo* c;
     ChocoboTrackSegment* seg;
     s32 i;
-    // The registers show that j, k and value each serve several purposes.
+    // j, k and value each serve several purposes. The original keeps every value in the saved register that only the
+    // one use across a call of rand needs; a variable for each purpose gets other registers.
     s32 j;
     s32 k;
     s32 value;
