@@ -1,17 +1,18 @@
 //! PSYQ=3.5
-// Provenance: ridge-racer-type-4-decomp (src/main/PAL/psyq/libgte/gtecord.c), see docs/sdk-sources.md.
+// Provenance: written here from the disassembly, see docs/sdk-sources.md.
 
-int Lzc(int data);
-int csqrt_1(int value);
+#include <psxsdk/libgte.h>
 
-int csqrt_1(int value) {
-    int x[8];
-    int y[8];
-    int i;
-    int a;
+extern long Lzc(long data);
 
-    x[1] = value + 0x5D50AD;
-    y[1] = value - 0x5D50AD;
+long csqrt_1(long a) {
+    long x[8];
+    long y[8];
+    long i;
+
+    x[1] = a + 0x5d50ad;
+    y[1] = a - 0x5d50ad;
+
     for (i = 1; i < 7; i++) {
         if (i != 4) {
             if (y[i] >= 0) {
@@ -22,10 +23,12 @@ int csqrt_1(int value) {
                 y[i + 1] = y[i] + (x[i] >> i);
             }
         } else {
+            long tx;
+
             if (y[4] >= 0) {
-                a = x[4];
-                x[4] = a - (y[4] >> 4);
-                y[4] = y[4] - (a >> 4);
+                tx = x[4];
+                x[4] = tx - (y[4] >> 4);
+                y[4] = y[4] - (tx >> 4);
                 if (y[4] >= 0) {
                     x[5] = x[4] - (y[4] >> 4);
                     y[5] = y[4] - (x[4] >> 4);
@@ -34,9 +37,9 @@ int csqrt_1(int value) {
                     y[5] = y[4] + (x[4] >> 4);
                 }
             } else {
-                a = x[4];
-                x[4] = (y[4] >> 4) + a;
-                y[4] = y[4] + (a >> 4);
+                tx = x[4];
+                x[4] = x[4] + (y[4] >> 4);
+                y[4] = y[4] + (tx >> 4);
                 if (y[4] >= 0) {
                     x[5] = x[4] - (y[4] >> 4);
                     y[5] = y[4] - (x[4] >> 4);
@@ -47,23 +50,34 @@ int csqrt_1(int value) {
             }
         }
     }
+
     return x[7];
 }
 
-int csqrt(int a0) {
-    int t, s, a;
-    if (a0 == 0)
+long SquareRoot12(long a) {
+    long d;
+    long s;
+    long b;
+    long r;
+
+    if (a == 0) {
         return 0;
-    t = 8 - Lzc(a0);
-    if (t >= 0) {
-        s = t >> 1;
-        a = a0 >> (s * 2);
-    } else {
-        s = (t >> 1) + 1;
-        a = a0 << -(s * 2);
     }
+
+    d = 8 - Lzc(a);
+    if (d >= 0) {
+        s = d >> 1;
+        b = a >> (s << 1);
+    } else {
+        s = (d >> 1) + 1;
+        b = a << -(s << 1);
+    }
+
     s -= 6;
-    if (s >= 0)
-        return csqrt_1(a) << s;
-    return csqrt_1(a) >> -s;
+    if (s < 0) {
+        r = csqrt_1(b) >> -s;
+    } else {
+        r = csqrt_1(b) << s;
+    }
+    return r;
 }

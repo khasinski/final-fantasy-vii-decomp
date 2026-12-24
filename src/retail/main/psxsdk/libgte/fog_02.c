@@ -1,32 +1,32 @@
 //! PSYQ=3.5
-// Provenance: parasite-eve-decomp (src/main/psyq/libgte/fog_02.c), see docs/sdk-sources.md.
+// Provenance: written here from the disassembly, see docs/sdk-sources.md.
 
-void SetDQA(int iDQA);
-void SetDQB(long iDQB);
+#include <psxsdk/libgte.h>
 
-void SetFogNearFar(int near, int far, int h) {
-    int range;
-    int depth_scale;
-    int dqa;
-    int dqb_base;
-    int dqb;
-    int h_reg;
-    range = far - near;
-    h_reg = h;
-    if (range < 100) {
+extern void SetDQA(long iDQA);
+extern void SetDQB(long iDQB);
+
+void SetFogNearFar(long a, long b, long h) {
+    long d = b - a;
+    long dqa;
+    long dqb;
+    long t1;
+    long t2;
+
+    if (d < 100) {
         return;
     }
 
-    depth_scale = (-near * far) / range;
-    dqb_base = (far << 12) / range;
-    dqa = (depth_scale << 8) / h_reg;
-    dqb = dqb_base << 12;
+    t1 = (-a * b) / d;
+    t2 = (b << 12) / d;
+    dqa = (t1 << 8) / h;
+    dqb = t2 << 12;
 
-    if (dqa < -0x8000) {
-        dqa = -0x8000;
+    if (dqa < -32768) {
+        dqa = -32768;
     }
-    if (dqa > 0x7FFF) {
-        dqa = 0x7FFF;
+    if (dqa > 32767) {
+        dqa = 32767;
     }
 
     SetDQA(dqa);
