@@ -231,10 +231,10 @@ void MagicInit(s32 targets, s32 caster) {
     BattleEffectRegister(MagicUpdateSequence);
     // Those who stand where a target does go down with it.
     g_MagicTargets = g_BattleHitTargetMask;
-    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+    for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicTargetPos[i] = g_BattleModels[i].rootTrans;
         if (!((g_BattleHitTargetMask >> i) & 1)) {
-            for (j = FIRST_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
+            for (j = START_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
                 if (i != j && ((g_BattleHitTargetMask >> j) & 1) &&
                     g_BattleModels[i].rootTrans.vx == g_BattleModels[j].rootTrans.vx &&
                     g_BattleModels[i].rootTrans.vz == g_BattleModels[j].rootTrans.vz) {

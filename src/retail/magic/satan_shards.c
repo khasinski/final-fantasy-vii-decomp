@@ -58,7 +58,7 @@ static void* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
                 code = MODEL_FT3_CODE | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
-            if (work->flag & MODEL_CLIP_FLAGS) {
+            if (work->flag & GTE_CLIP_FLAGS) {
                 SHARD.rotation.pad = SHARD_LIFE;
             } else {
                 gte_nclip();
@@ -122,7 +122,7 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
                 code = MODEL_FT4_CODE | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
-            if (work->flag & MODEL_CLIP_FLAGS) {
+            if (work->flag & GTE_CLIP_FLAGS) {
                 SHARD.rotation.pad = SHARD_LIFE;
             } else {
                 gte_nclip();

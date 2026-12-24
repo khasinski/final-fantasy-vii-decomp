@@ -4,7 +4,6 @@
 
 #define BLAST_COUNT 64
 #define RAIN_COUNT 8
-#define TARGET_MAX_RADIUS 1900
 
 // Of the attack
 #define PILLAR_FRAME 1
@@ -411,8 +410,8 @@ void MagicUpdateMeteorRain(void) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
             BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
             radius = g_BattleModels[target].collisionRadius + 288;
-            if (radius > TARGET_MAX_RADIUS) {
-                radius = TARGET_MAX_RADIUS;
+            if (radius > MAX_TARGET_RADIUS) {
+                radius = MAX_TARGET_RADIUS;
             }
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy = 0;
@@ -454,7 +453,7 @@ void MagicUpdateMeteorRain(void) {
 void MagicStartMeteorRain(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
     g_MagicSource.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteorRain)].index = 0;

@@ -15,7 +15,7 @@
 #endif
 
 extern MagicTornadoParticle g_MagicSmoke[SMOKE_COUNT];
-extern MagicTornadoParticle g_MagicBurst[TARGET_COUNT][BURST_COUNT];
+extern MagicTornadoParticle g_MagicBurst[NUM_BATTLE_ACTOR][BURST_COUNT];
 extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteRenderDesc g_MagicBurstSprite;
 extern SpriteRenderDesc g_MagicDustSprite;

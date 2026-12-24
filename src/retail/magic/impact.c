@@ -32,7 +32,7 @@ extern s32 g_MagicImpactFrameCount;
 
 void MagicDrawImpact(void) {
 #ifdef IMPACT_DETACHED
-    EffectPosSlot* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    EffectPosSlot* effect = CURRENT_DETACHED;
 #else
     EffectPosSlot* effect = CURRENT_EFFECT;
 #endif

@@ -13,7 +13,6 @@
 #define HIT_FRAME 35
 #define ATTACK_FRAMES 55
 
-#define TARGET_COUNT 10
 #define IS_TARGET(slot) ((g_MagicTargets >> (slot)) & 1)
 
 void MagicDrawFocus(void);
@@ -86,7 +85,7 @@ void MagicUpdateQuake(void) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
     }
     if (effect->frame == SHOCK_FRAME) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -102,7 +101,7 @@ void MagicUpdateQuake(void) {
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -113,7 +112,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -124,7 +123,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 BattleQueueTargetImpact(i);
             }

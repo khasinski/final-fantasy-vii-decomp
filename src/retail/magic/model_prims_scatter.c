@@ -73,7 +73,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
         v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             s16 code;
 
             gte_avsz3();
@@ -132,7 +132,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
         v1 = MODEL_VERTEX(pool, face.g3[1].v1);
         v2 = MODEL_VERTEX(pool, face.g3[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             prim.g3->tag = 6 << 24;
             gte_stotz(&otz);

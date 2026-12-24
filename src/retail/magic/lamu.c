@@ -400,13 +400,13 @@ void MagicDrawDischarge(void) {
     s32 green;
 
     if (frame < DISCHARGE_GROW_FRAMES) {
-        color = 0x3200FFFF; // POLY_G3, semi-transparent; yellow
+        color = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0xFFFF; // yellow
         size = (frame << 11) / 5;
     } else if ((frame -= DISCHARGE_GROW_FRAMES) < DISCHARGE_FADE_FRAMES) {
         size = 0x2000;
         color = frame * -255 / DISCHARGE_FADE_FRAMES + 255;
         green = color << 8;
-        red = color | 0x32000000;
+        red = color | (PRIM_POLY_G3 | PRIM_TRANS) << 24;
         color = green | red;
     } else {
         effect->startFrame = EFFECT_DONE;

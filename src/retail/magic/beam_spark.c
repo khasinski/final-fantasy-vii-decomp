@@ -2,7 +2,7 @@
 #include "spark_beam.h"
 
 // A free spark, or NULL when all are in use.
-MagicSpark* MagicNewSpark(void) {
+MagicSpark* MagicAddSpark(void) {
     s16 i;
 
     for (i = 0; i < SPARK_COUNT; i++) {

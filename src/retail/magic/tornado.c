@@ -9,7 +9,7 @@
 #define TRAIL_POINT ((SVECTOR*)0x1F800000)
 #define TRAIL_ANGLES ((SVECTOR*)0x1F800008)
 
-MagicTrail* MagicNewSpark(void) {
+MagicTrail* MagicAddSpark(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -94,7 +94,7 @@ void MagicDrawSpark(MagicTrail* trail) {
 // The same spiral, drawn as a ribbon that gets brighter towards its head.
 void MagicDrawRibbon(MagicTrail* trail) {
 #ifdef TORNADO_NO_CLIP
-    s32 color = 0x3A000000;
+    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
@@ -104,7 +104,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     SVECTOR* v3 = (SVECTOR*)0x1F800028;
     MATRIX* rotation = (MATRIX*)0x1F800030;
 #ifndef TORNADO_NO_CLIP
-    s32 color = 0x3A000000;
+    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
     POLY_G4* prim;
     s32 p;
@@ -144,7 +144,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
             prim->tag = 8 << 24;
             *(u32*)&prim->r0 = *(u32*)&prim->r1 = color;
             if (i == count - 1) {
-                color = 0x3A000000;
+                color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
             } else {
                 level = (g_MagicLevel * 16) >> 12;
                 color += (level << 16) | (level << 8) | level;
@@ -213,7 +213,7 @@ void MagicDrawRibbons(void) {
 
 // The funnel, a lower and an upper half: it widens for 15 frames, then keeps growing while it fades.
 void MagicDrawFunnel(void) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = (VECTOR*)0x1F800020;
     MagicTornadoEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -290,7 +290,7 @@ void MagicUpdateTornado(void) {
                     trail->angle = rand() & 0xFFF;
                 }
             }
-            trail = MagicNewSpark();
+            trail = MagicAddSpark();
             if (trail != NULL) {
                 trail->radius = rand() % 1000 + 5000;
                 trail->height = 0;

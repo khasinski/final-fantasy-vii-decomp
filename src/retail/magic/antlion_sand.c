@@ -88,8 +88,8 @@ void MagicSpawnSandParticles(void) {
         }
     }
     g_MagicSandAccum += rate;
-    while (rate >= 0x100) {
-        rate -= 0x100;
+    while (rate >= ONE_PIECE) {
+        rate -= ONE_PIECE;
         sand = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSandParticle)];
         angle = rand() & 0xFFF;
         distance = (((g_MagicPitScale * 0x1000) >> 12) * (rand() & 0xFFF)) >> 12;

@@ -16,7 +16,6 @@ void LoadAverageShort12(SVECTOR* v0, SVECTOR* v1, long p0, long p1, SVECTOR* out
 #define RISE_FRAMES 10
 #define WHOLE_FRAMES 15
 #define FADE_STEP 99
-#define GROUND_MATRIX ((MATRIX*)0x1F800000)
 
 // One flash of dirt
 void MagicDrawSpark(void) {
@@ -63,7 +62,7 @@ void MagicAddSparks(void) {
 // The ground swells, then a quarter of its stones comes loose in each of four frames; they fall back to the ground,
 // stay there and fade.
 void MagicBreakGround(void) {
-    MATRIX* matrix = GROUND_MATRIX;
+    MATRIX* matrix = SCRATCH_MATRIX;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     SVECTOR* vertices;
     s32 frame;

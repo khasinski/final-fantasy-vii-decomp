@@ -2,7 +2,6 @@
 #include "brizag_spike.h"
 
 // The spikes of ice of brizag and brizag2.
-#define SPIKE_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SPIKE_FADE_FRAMES 6
 
 extern s32 g_MagicSpikeModel[];
@@ -44,13 +43,13 @@ void MagicDrawSpike(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
 
     PLACE_SPIKE();
-    SPIKE_MODEL->model = g_MagicSpikeModel;
-    SPIKE_MODEL->flags = MODEL_SEMI_TRANS;
-    SPIKE_MODEL->color = 0x80;
-    SPIKE_MODEL->uvOffset = 0;
-    SPIKE_MODEL->tpage = 0x20;
-    SPIKE_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(SPIKE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicSpikeModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 0x80;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -73,16 +72,16 @@ void MagicDrawFadingSpike(void) {
 
     PLACE_SPIKE();
     level = 0x80;
-    SPIKE_MODEL->model = g_MagicSpikeModel;
-    SPIKE_MODEL->flags = MODEL_SEMI_TRANS;
-    SPIKE_MODEL->uvOffset = 0;
-    SPIKE_MODEL->color = level;
-    SPIKE_MODEL->tpage = 0x20;
-    SPIKE_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicSpikeModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = level;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= effect->duration) {
-        SPIKE_MODEL->color = level - (effect->frame - effect->duration) * 21;
+        SCRATCH_MODEL->color = level - (effect->frame - effect->duration) * 21;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(SPIKE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration + SPIKE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

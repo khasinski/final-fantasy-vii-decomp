@@ -20,7 +20,6 @@ typedef struct {
 } MagicWakeWork;
 
 #define WAKE_WORK ((MagicWakeWork*)0x1F800000)
-#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 
 extern SpriteRenderDesc g_MagicWake;
 extern SpriteRenderDesc g_MagicSpark;

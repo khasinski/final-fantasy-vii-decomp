@@ -63,8 +63,8 @@ void MagicSpawnRocks(s32 target, s32 caster) {
     effect->pos.vy = 0;
     effect->radius = 0;
     effect->growth = g_BattleModels[target].collisionRadius + 224;
-    if (effect->growth > 1900) {
-        effect->growth = 1900;
+    if (effect->growth > MAX_TARGET_RADIUS) {
+        effect->growth = MAX_TARGET_RADIUS;
     }
     effect->growth /= 8;
     effect->target = target;

@@ -7,7 +7,7 @@ extern u_long* g_MagicRockModels[4];
 
 // Flashes in the orb where a streak has flown into it.
 void MagicDrawGlint(void) {
-    MagicCosmoEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicCosmoEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicGlint.frameIndex = effect->frame == 0 ? 0 : 1;

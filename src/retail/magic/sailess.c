@@ -84,14 +84,14 @@ void MagicSpawnGem(s32 target, s32 caster) {
     effect->angle = 0;
     effect->facing = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->distance = radius;
     effect->step = radius / 16;
     effect->scale = 0;
-    if (radius > 1266) {
-        radius = 1266;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->growth = (radius << 12) / 2000;
     effect->target = target;

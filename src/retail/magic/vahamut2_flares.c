@@ -191,9 +191,9 @@ void MagicSpawnShafts(void) {
     s32 rate;
 
     if (!g_BattlePaused) {
-        rate = ((effect->frame * 96) & 0xFF) + 96;
-        while (rate >= 0x100) {
-            child = NEW_PART(MagicDrawShaft);
+        rate = WITH_FRACTION(96, effect->frame);
+        while (rate >= ONE_PIECE) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShaft)];
             child->startFrame = effect->frame;
             child->pos.vx = rand() % 1000 + 5000;
             child->pos.vy = -20000;
@@ -206,7 +206,7 @@ void MagicSpawnShafts(void) {
             child->velocity.vy = 0x400;
             child->velocity.vz = 0;
             child->scale = rand() % 0x3000 + 0x5000;
-            rate -= 0x100;
+            rate -= ONE_PIECE;
         }
         if (++effect->frame >= 30) {
             effect->startFrame = EFFECT_DONE;

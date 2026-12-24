@@ -43,7 +43,6 @@ typedef struct {
 #define RING_WORK ((MagicRingWork*)0x1F800000)
 #define SPARK_WORK ((MagicSparkWork*)0x1F800000)
 #define SHELL_WORK ((MagicShellWork*)0x1F800000)
-#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 
 // Frames of the attack
 #define SPHERE_FRAME 4

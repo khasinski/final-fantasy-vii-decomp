@@ -18,8 +18,8 @@ void MagicStart(s32 targets, s32 caster) {
         g_MagicPlace.t[2] = center.vz - ALEX_TARGET_Z;
     }
     RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
-    MagicClearSubEffects();
-    BattleEffectRegister(MagicUpdateSubEffects);
+    MagicClearParticles();
+    BattleEffectRegister(MagicUpdateParticles);
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraNear, &g_MagicPlace, caster);
     } else {

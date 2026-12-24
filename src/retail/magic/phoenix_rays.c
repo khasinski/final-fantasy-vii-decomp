@@ -5,15 +5,27 @@
 extern s32 g_MagicRayAngle;
 extern SVECTOR g_MagicRayPoints[3];
 
+typedef struct {
+    MATRIX matrix;
+    s32 depth;
+    s32 interpolation;
+    s32 flag;
+    DVECTOR screen;
+    s32 offsetX;
+    s32 offsetY;
+} RayWork;
+
+#define RAY_WORK ((RayWork*)0x1F800000)
+
 // A thin triangle that opens, turns and closes again.
 void MagicDrawRay(void) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
-    s32* depth = (s32*)0x1F800020;
-    s32* interpolation = (s32*)0x1F800024;
-    s32* flag = (s32*)0x1F800028;
-    DVECTOR* screen = (DVECTOR*)0x1F80002C;
-    s32* offsetX = (s32*)0x1F800030;
-    s32* offsetY = (s32*)0x1F800034;
+    MATRIX* matrix = &RAY_WORK->matrix;
+    s32* depth = &RAY_WORK->depth;
+    s32* interpolation = &RAY_WORK->interpolation;
+    s32* flag = &RAY_WORK->flag;
+    DVECTOR* screen = &RAY_WORK->screen;
+    s32* offsetX = &RAY_WORK->offsetX;
+    s32* offsetY = &RAY_WORK->offsetY;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_G3* poly;
     s32 frame;
@@ -51,9 +63,9 @@ void MagicDrawRay(void) {
     gte_avsz3();
     gte_stotz(interpolation);
     if (!(*flag & GTE_CLIP_FLAGS)) {
-        poly->tag = 6 << 24;
-        *(u32*)&poly->r0 = *(u32*)&poly->r1 = 0x32001010;
-        *(u32*)&poly->r2 = 0x32FFFFFF;
+        poly->tag = PRIM_LENGTH(6);
+        *(u32*)&poly->r0 = *(u32*)&poly->r1 = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x1010;
+        *(u32*)&poly->r2 = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0xFFFFFF;
         AddPrim(&g_cDb->ot[*depth >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
@@ -67,11 +79,11 @@ void MagicDrawRay(void) {
 void MagicAddRays(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* ray;
-    s32 count;
+    s32 rate;
     s32 turn;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * 256) & 0xFF) + 256; count >= 256; count -= 256) {
+        for (rate = WITH_FRACTION(ONE_PIECE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
             ray->pos = effect->pos;
             ray->velocity.vx = 0;

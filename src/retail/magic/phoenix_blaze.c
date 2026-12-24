@@ -9,7 +9,7 @@ extern SVECTOR g_MagicBirdStep;
 
 // The bird turns on its way through the sky with four images behind each other.
 void MagicDrawBird(void) {
-    MATRIX* local = (MATRIX*)0x1F800000;
+    MATRIX* local = SCRATCH_MATRIX;
     MATRIX* matrix = (MATRIX*)0x1F800020;
     MATRIX* body = (MATRIX*)0x1F800040;
     VECTOR* step = (VECTOR*)0x1F800060;

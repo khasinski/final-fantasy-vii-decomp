@@ -268,7 +268,7 @@ void MagicUpdateRibbons(void) {
     }
 }
 
-MagicRibbon* MagicNewRibbon(void) {
+MagicRibbon* MagicAddRibbon(void) {
     s32 i;
 
     for (i = 0; i < RIBBON_COUNT; i++) {
@@ -316,7 +316,7 @@ void MagicUpdateHeal(void) {
         if (frame >= RIBBON_START) {
             frame -= RIBBON_START;
             if (frame < RIBBON_SPAWN_FRAMES && (frame & 3) == 0) {
-                ribbon = MagicNewRibbon();
+                ribbon = MagicAddRibbon();
                 if (ribbon != NULL) {
                     radius = frame * 25 + 1000;
                     height = frame * 6 + 500;

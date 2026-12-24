@@ -2,7 +2,6 @@
 #include "kaeru.h"
 
 extern MagicFrogEffect* g_MagicPageTask;
-#define MAX_RADIUS 1266 // of the smoke
 
 // Sizes the smoke and the circle of stars to the target.
 void MagicBeginAnimation(void) {
@@ -15,8 +14,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->width = effect->radius << 1;

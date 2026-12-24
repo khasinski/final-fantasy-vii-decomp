@@ -2,7 +2,6 @@
 #include "bioga2.h"
 
 #define SMOKE_VERTICES 746
-#define TARGET_COUNT 10
 #define BUBBLE_FADE_FRAMES 15
 #define BUBBLE_LEVEL (-0x80)
 
@@ -23,7 +22,7 @@ void MagicDrawSmoke(void) {
     g_MagicSmokeMatrix.m[0][0] = effect->frame * 0x2500 / 30 + 0xB00;
     g_MagicSmokeMatrix.m[1][1] = effect->frame * 0x1A00 / 30 + 0xB00;
     g_MagicSmokeMatrix.m[2][2] = effect->frame * 0x2500 / 30 + 0xB00;
-    matrix = (MATRIX*)0x1F800000;
+    matrix = SCRATCH_MATRIX;
     frame = effect->frame;
     if (frame >= 20) {
         frame -= 20;
@@ -109,7 +108,7 @@ void MagicUpdateBioga(void) {
         child->speed = rand() % 50 + 50;
     }
     if (frame == 0) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSplashes)];
                 child->target = i;
@@ -117,7 +116,7 @@ void MagicUpdateBioga(void) {
         }
     }
     if (frame == 20) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

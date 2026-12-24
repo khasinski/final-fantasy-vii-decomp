@@ -7,7 +7,7 @@ extern s32 g_MagicPillarOutside[];
 
 // Two pillars of fire that turn against each other.
 void MagicDrawPillar(void) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     SVECTOR* rotation = (SVECTOR*)0x1F800020;
     VECTOR* scale = (VECTOR*)0x1F800028;
     MATRIX* view = (MATRIX*)0x1F800038;

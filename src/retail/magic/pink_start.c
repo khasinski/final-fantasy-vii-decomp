@@ -68,50 +68,7 @@ void MagicUpdateAttack(void) {
     }
 }
 
-// Draws the drops until the flash is over.
-void MagicUpdateDrops(void) {
-    MagicBeamEffect* effect = CURRENT_EFFECT;
-    MagicDrop* drop = g_MagicDrops;
-
-    for (g_MagicDropIndex = 0; g_MagicDropIndex < DROP_COUNT; g_MagicDropIndex++, drop++) {
-        if (drop->state == 1) {
-            MagicDrawDrop();
-            if (drop->state == EFFECT_DONE) {
-                drop->frame = 0;
-                drop->state = 0;
-            }
-        }
-    }
-    if (g_MagicDone == 1) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-void MagicInitDrops(void) {
-    MagicDrop* drop = g_MagicDrops;
-    s16 i;
-
-    for (i = 0; i < DROP_COUNT; i++) {
-        drop->frame = 0;
-        drop->state = 0;
-        drop++;
-    }
-    BattleEffectRegister(MagicUpdateDrops);
-}
-
-// Returns an index, or beeps if there is none left.
-s16 MagicAddDrop(void) {
-    MagicDrop* drop = g_MagicDrops;
-    s16 i;
-
-    for (i = 0; i < DROP_COUNT; i++, drop++) {
-        if (drop->state == 0) {
-            drop->state = 1;
-            return i;
-        }
-    }
-    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
-}
+#include "drop_pool.c"
 
 void MagicStart(s32 targets, s32 caster) {
     MagicBeamEffect* effect;

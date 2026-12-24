@@ -11,7 +11,6 @@
 #define SKULL_FADE_IN 6
 #define SKULL_FADE_OUT 17
 #define SKULL_LEVEL 0x60
-#define MAX_RADIUS 1266
 
 typedef struct {
     s16 startFrame;
@@ -145,8 +144,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStabs)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->size = radius;
     effect->width = radius * 2;

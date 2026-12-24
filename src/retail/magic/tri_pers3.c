@@ -8,7 +8,7 @@ POLY_G3* MagicProjectTriG3(void) {
 
     RotTransPers3(&g_MagicTriVerts[0], &g_MagicTriVerts[1], &g_MagicTriVerts[2], (long*)&prim->x0, (long*)&prim->x1,
                   (long*)&prim->x2, &p, &flag);
-    *(u32*)prim = 0x06000000;
+    *(u32*)prim = PRIM_LENGTH(6);
     g_BattlePrim = prim + 1;
     return prim;
 }

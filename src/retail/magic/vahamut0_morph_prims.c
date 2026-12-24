@@ -59,7 +59,7 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
         d1 = MODEL_VERTEX(deltas, face.ft3[1].v1);
         d2 = MODEL_VERTEX(deltas, face.ft3[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             if (desc->flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {
@@ -122,7 +122,7 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
         d1 = MODEL_VERTEX(deltas, face.ft4[1].v1);
         d2 = MODEL_VERTEX(deltas, face.ft4[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             if (desc->flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {
@@ -192,7 +192,7 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
         d1 = MODEL_VERTEX(deltas, face.g3[1].v1);
         d2 = MODEL_VERTEX(deltas, face.g3[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             gte_stopz(&opz);
             if (opz > 0) {
@@ -234,7 +234,7 @@ void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* b
         d1 = MODEL_VERTEX(deltas, face.g4[1].v1);
         d2 = MODEL_VERTEX(deltas, face.g4[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             gte_stopz(&opz);
             if (opz >= 0) {

@@ -16,7 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicCurseEffect;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define SHARD_COUNT 128
 #define LETTER_COUNT 5
 

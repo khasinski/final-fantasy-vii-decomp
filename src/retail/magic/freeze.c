@@ -58,7 +58,6 @@ typedef struct {
 } MagicFlakeWork;
 
 // Scratchpad work areas
-#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 #define FLAKE_WORK ((MagicFlakeWork*)0x1F800000)
 
 extern MagicFreezeEffect g_BattleEffectSlots[];

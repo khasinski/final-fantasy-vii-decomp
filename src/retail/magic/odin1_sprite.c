@@ -46,7 +46,7 @@ void* MagicAddSprite(SVECTOR* pos, s32 scale, SpriteRenderDesc* desc, u_long** o
     s16 w, h;
 
     PROJECT(pos, &g_MagicSpriteWork->x, g_MagicSpriteWork);
-    if (g_MagicSpriteWork->flag & MODEL_CLIP_FLAGS) {
+    if (g_MagicSpriteWork->flag & GTE_CLIP_FLAGS) {
         return buffer;
     }
     g_MagicSpriteWork->scale = (ReadGeomScreen() << 10) / g_MagicSpriteWork->otz;
@@ -99,11 +99,11 @@ void* MagicAddBand(SVECTOR* from, SVECTOR* to, s32 scale, SpriteRenderDesc* desc
     s16 w, h;
 
     PROJECT(from, &g_MagicBandWork->x0, g_MagicBandWork);
-    if (g_MagicBandWork->flag & MODEL_CLIP_FLAGS) {
+    if (g_MagicBandWork->flag & GTE_CLIP_FLAGS) {
         return buffer;
     }
     PROJECT(to, &g_MagicBandWork->x1, g_MagicBandWork);
-    if (g_MagicBandWork->flag & MODEL_CLIP_FLAGS) {
+    if (g_MagicBandWork->flag & GTE_CLIP_FLAGS) {
         return buffer;
     }
     g_MagicBandWork->scale = (ReadGeomScreen() << 10) / g_MagicBandWork->otz;

@@ -2,7 +2,6 @@
 #include "hades.h"
 #include "glow_quads.h"
 
-#define MAX_TARGET_RADIUS 1900
 #define HIT_COLOR_COUNT 4
 #define COLOR_FRAMES 5 // from one colour to the next
 #define GLOW_FADE 22   // the frame in which a glow begins to fade

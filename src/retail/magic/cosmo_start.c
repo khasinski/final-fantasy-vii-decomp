@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cosmo.h"
+#include "play_sound.h"
 
 #define CHARGE_FRAME 20 // the orb starts to grow above the caster, inside its rings
 #define SPARKS_FRAME 50
@@ -8,12 +9,6 @@
 #define PILLAR_FRAME 170 // the beam has arrived at the targets
 #define HIT_FRAME 230
 #define ATTACK_FRAMES 250
-
-#define PLAY_SOUND_AT(pos, op, sound)                                                                                  \
-    g_AkaoCmd.opcode = op;                                                                                             \
-    g_AkaoCmd.params[0] = BattlePositionToStereoPan(pos);                                                              \
-    g_AkaoCmd.params[1] = sound;                                                                                       \
-    AkaoExec()
 
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;

@@ -5,6 +5,7 @@
 #include <akao.h>
 #include <battle/battle.h>
 #include <magic/magic_private.h>
+#include "effect_prims.h"
 
 // Engine services and overlay buffers most effects use. Each unit still lays out its own
 // g_BattleEffectSlots entry.
@@ -22,7 +23,9 @@ extern void* g_BattleStageFirstPart;
 extern DB g_db[2];
 extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
+// The entry of the task that runs, in the list for the effects or in the one that BattleDetachedRegister fills
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
 // Place and turn of a model
 #define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
@@ -43,15 +46,22 @@ typedef struct {
     s16 pad0C[10];
 } EffectPosSlot;
 
-// Flags of RotTransPers and its like: a depth is out of range, the point is behind or too close to the camera.
-#define GTE_CLIP_FLAGS 0x60000
+// The largest collision radius of a target that an effect grows with, and the one for the narrower things (2/3).
+#define MAX_TARGET_RADIUS 1900
+#define MAX_TARGET_RADIUS_SMALL 1266
+
+// Things that come at so many a frame, in 1/256 pieces. Of a rate that is not whole the fraction makes one more in
+// some of the frames. The loop behind it starts a piece for each ONE_PIECE in the rate.
+#define ONE_PIECE 0x100
+#define WITH_FRACTION(rate, frame) ((((frame) * (rate)) & (ONE_PIECE - 1)) + (rate))
+#define ADD_FRACTION(rate, frame) ((rate) += ((rate) * (frame)) & (ONE_PIECE - 1)) // the same for a variable
 
 // For g_BattleStageHideFlags
 #define STAGE_HIDE_SCENE 0x7 // the background, the ground and the other parts
 #define STAGE_HIDE_GROUND 0x4
 #define STAGE_HIDE_RAIN 0x8
 
-// Bit 15 of SpriteRenderDesc.frameIndex: clutBias is added to the palette of each quad.
+// Bit 15 of SpriteRenderDesc.frameIndex: clutBias is added to the palette of each quad, else it is ignored.
 #define SPRITE_CLUT_BIAS 0x8000
 
 // For BattleAddDrawModePrim. What is added to a list first is drawn last: the mode for the prims is added after them,
@@ -59,8 +69,9 @@ typedef struct {
 #define BLEND_ADD 0x20
 #define BLEND_SUBTRACT 0x40
 
-// A model that is drawn at once is described in the scratchpad.
+// A model that is drawn at once is described in the scratchpad, and many effects make a matrix there.
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
+#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 
 #define SET_STAGE_FADE(level)                                                                                          \
     do {                                                                                                               \

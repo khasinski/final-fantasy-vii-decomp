@@ -37,7 +37,8 @@ void MagicDrawRay(void) {
             }
         }
     }
-    ADD_RAY(g_MagicRayWork, ray, prim, 0x32808080, 0x32808040);
+    ADD_RAY(g_MagicRayWork, ray, prim, (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808080,
+            (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808040);
     AddPrim(&g_cDb->ot[(g_MagicRayWork->otz >> 2) - 32], prim);
     if (!g_BattlePaused) {
         ray->frame++;
@@ -52,9 +53,9 @@ void MagicSpawnRays(void) {
     s32 step;
 
     if (!g_BattlePaused) {
-        rate = ((effect->frame * 0x80) & 0xFF) + 0x80;
-        while (rate >= 0x100) {
-            ray = (Vahamut2Ray*)NEW_PART(MagicDrawRay);
+        rate = WITH_FRACTION(0x80, effect->frame);
+        while (rate >= ONE_PIECE) {
+            ray = (Vahamut2Ray*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
             ray->startFrame = effect->frame;
             ray->pos = g_MagicChargePos;
             ray->rotation.vx = ray->rotation.vy = 0;
@@ -65,7 +66,7 @@ void MagicSpawnRays(void) {
                 ray->turn = -ray->turn;
             }
             ray->length = rand() % 0x1000 + 0x800;
-            rate -= 0x100;
+            rate -= ONE_PIECE;
         }
         if (++effect->frame >= 27) {
             effect->startFrame = EFFECT_DONE;
@@ -123,13 +124,13 @@ void MagicDrawBeam(void) {
         length = (t * BEAM_LENGTH) >> 12;
         g_MagicBeamShape.m[2][2] = -(length << 12) / BEAM_MODEL_LENGTH;
         if (!g_BattlePaused) {
-            rate = 0x200;
-            rate += (rate * frame) & 0xFF;
+            rate = 2 * ONE_PIECE;
+            ADD_FRACTION(rate, frame);
             z = length - 500;
             step = BEAM_LENGTH / 8; // two rings in each of the four frames
-            while (rate >= 0x100) {
-                rate -= 0x100;
-                child = NEW_PART(MagicDrawBeamRing);
+            while (rate >= ONE_PIECE) {
+                rate -= ONE_PIECE;
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeamRing)];
                 child->pos.vx = 0;
                 child->pos.vy = 0;
                 child->pos.vz = z;

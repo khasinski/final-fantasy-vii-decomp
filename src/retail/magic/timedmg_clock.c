@@ -6,7 +6,7 @@
 // times slower.
 void MagicDrawClockHands(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
-    MATRIX* mat = (MATRIX*)0x1F800000;
+    MATRIX* mat = SCRATCH_MATRIX;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
     s32 frame = effect->frame;
     s32 ox;

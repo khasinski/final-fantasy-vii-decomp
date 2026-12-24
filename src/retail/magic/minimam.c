@@ -7,7 +7,6 @@
 #define SMOKE_START_FRAME 2
 #define HIT_FRAME 28 // the smoke ends
 #define ATTACK_FRAMES 35
-#define MAX_RADIUS 1266
 
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale. Used in turn
 
@@ -58,8 +57,8 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->width = radius * 2;

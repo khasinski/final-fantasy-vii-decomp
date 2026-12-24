@@ -148,7 +148,7 @@ void MagicUpdateSequence(void) {
                 event->buffer = g_MagicTextures;
             }
             if (frame == 15) {
-                child = NEW_PART(MagicDrawFlares);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlares)];
                 child->pos.vx = 9600;
                 child->pos.vy = -20000;
                 child->pos.vz = 0;

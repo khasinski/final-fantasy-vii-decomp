@@ -19,7 +19,6 @@ typedef struct {
 #define GEM_FRAMES 30
 #define GEM_FADE_FRAME 24
 #define HIT_FRAME 35
-#define MAX_RADIUS 1900
 #define TRICK_FRAMES 40
 
 extern MagicGemEffect g_BattleEffectSlots[];
@@ -218,8 +217,8 @@ void MagicCardResolve(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
     effect->pos.vy = head.vy - 0x200;
     radius = g_BattleModels[target].collisionRadius + 0x300;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     g_MagicNextSparkle = 0;

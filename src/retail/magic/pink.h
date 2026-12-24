@@ -19,7 +19,7 @@
 
 // Slots of their own, laid out like those of the effects.
 typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
+    s16 startFrame; // 1 while in use, EFFECT_DONE at its end
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;

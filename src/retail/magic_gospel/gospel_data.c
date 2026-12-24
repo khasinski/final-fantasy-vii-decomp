@@ -37,7 +37,7 @@ s16 g_MagicCameraScriptA[] = {
 s16 g_MagicCameraScriptB[] = {
 #include "../magic/gospel_camera.h"
 };
-s32 g_MagicRingTimer = 0;
+s32 g_MagicDiscRest = 0;
 SpriteRenderDesc g_MagicSplash = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicSplashPlace = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 MATRIX* g_MagicSplashMatrix = (MATRIX*)getScratchAddr(0);

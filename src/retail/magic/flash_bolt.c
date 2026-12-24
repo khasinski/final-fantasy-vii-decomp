@@ -28,7 +28,7 @@ void MagicDrawBolt(void) {
     SVECTOR angles; // unused: the angles come from the effect
     s32 flag;
     s16 i;
-    MagicBoltEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicBoltEffect* effect = CURRENT_DETACHED;
 
     for (i = 0; i < 3; i++) {
         transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;

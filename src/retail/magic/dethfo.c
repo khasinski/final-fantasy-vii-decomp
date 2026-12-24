@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define TARGET_COUNT 10
 #define SCREEN_LINES 166
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {
     s16 startFrame;
@@ -226,8 +224,8 @@ void MagicSpawnDeath(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 384;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
 }
@@ -239,7 +237,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < TARGET_COUNT; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {

@@ -41,7 +41,7 @@ extern MagicTornadoEffect* g_MagicSparkTask;
 extern MagicTornadoEffect* g_MagicRibbonTask;
 extern MagicTornadoEffect* g_MagicFunnelTask;
 
-MagicTrail* MagicNewSpark(void);
+MagicTrail* MagicAddSpark(void);
 MagicTrail* MagicNewRibbon(void);
 
 #endif

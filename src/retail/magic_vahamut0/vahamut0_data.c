@@ -216,7 +216,7 @@ ModelRenderDesc g_MagicRingModel = {
 };
 MATRIX g_MagicRingMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 150, -750}};
 MATRIX* g_MagicRingWork = (MATRIX*)getScratchAddr(0);
-s32 g_MagicRingAccum = 0;
+s32 g_MagicRingRest = 0;
 ModelRenderDesc g_MagicGlowModel = {
     g_Vahamut0GlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

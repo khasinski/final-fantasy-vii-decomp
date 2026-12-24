@@ -90,7 +90,7 @@ void MagicDrawTunnel(void) {
     }
     count = 8 - ((rsin(effect->frame * 14 + 0x400) * 8) >> 12);
     for (i = 0; i < count; i++) {
-        drop = &g_MagicDrops[MagicAllocDrop()];
+        drop = &g_MagicDrops[MagicAddDrop()];
         drop->pos.vx = 0;
         drop->pos.vy = DROP_Y;
         drop->pos.vz = TUNNEL_DEPTH;

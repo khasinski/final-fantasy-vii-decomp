@@ -67,7 +67,7 @@ void MagicSpawnSparks(void) {
         SetRotMatrix(&g_MagicPlace);
         SetTransMatrix(&g_MagicPlace);
         for (i = 0; i < 2; i++) {
-            spark = NEW_PART(MagicDrawSpark);
+            spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             pos->vx = rand() % 2000 - 1000;
             pos->vy = SKY_HEIGHT;
             pos->vz = rand() % 2000 - 1000;
@@ -281,7 +281,7 @@ void MagicSpawnBlasts(void) {
     SVECTOR* pos;
     VECTOR* world;
     s32* flag;
-    s32 budget; // in 1/256 blasts
+    s32 rate; // in 1/256 blasts
 
     if (!g_BattlePaused) {
         pos = SCRATCH(SVECTOR, 0);
@@ -289,10 +289,10 @@ void MagicSpawnBlasts(void) {
         flag = SCRATCH(s32, 0x18);
         SetRotMatrix(&g_MagicPlace);
         SetTransMatrix(&g_MagicPlace);
-        budget = 0x200;
-        budget += (budget * effect->frame) & 0xFF;
-        while (budget >= 0x100) {
-            blast = NEW_PART(MagicDrawBlast);
+        rate = 2 * ONE_PIECE;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            blast = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
             pos->vx = rand() % 8000 - 4000;
             pos->vy = rand() % 4000 - 4000;
             pos->vz = rand() % 10000 + 5000;
@@ -301,7 +301,7 @@ void MagicSpawnBlasts(void) {
             blast->pos.vy = world->vy;
             blast->pos.vz = world->vz;
             blast->scale = rand() % 0x3800 + 0x3000;
-            budget -= 0x100;
+            rate -= ONE_PIECE;
         }
         if (++effect->frame >= 15) {
             effect->startFrame = EFFECT_DONE;

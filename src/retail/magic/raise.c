@@ -59,7 +59,6 @@ extern s32 g_MagicCaster;
 extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
 extern MagicSavedLook g_MagicSavedLooks[10];
 
-#define RING ((ModelRenderDesc*)0x1F800000)
 
 void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);

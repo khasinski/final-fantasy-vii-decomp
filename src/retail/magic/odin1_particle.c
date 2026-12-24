@@ -2,23 +2,23 @@
 #include "odin1.h"
 
 extern MagicParticle* g_MagicParticles;
-extern void (*g_MagicParticleHandlers[PARTICLE_COUNT])(MagicParticle* particle);
+extern void (*g_MagicParticleTasks[PARTICLE_COUNT])(MagicParticle* particle);
 
-void MagicInitParticles(void) {
+void MagicClearParticles(void) {
     s32 i;
 
     for (i = PARTICLE_COUNT - 1; i >= 0; i--) {
-        g_MagicParticleHandlers[i] = NULL;
+        g_MagicParticleTasks[i] = NULL;
     }
 }
 
-MagicParticle* MagicAddParticle(void (*handler)(MagicParticle* particle)) {
+MagicParticle* MagicAddParticle(void (*task)(MagicParticle* particle)) {
     s32 i;
     MagicParticle* particle;
 
     for (i = 0, particle = g_MagicParticles; i < PARTICLE_COUNT; i++) {
-        if (g_MagicParticleHandlers[i] == NULL) {
-            g_MagicParticleHandlers[i] = handler;
+        if (g_MagicParticleTasks[i] == NULL) {
+            g_MagicParticleTasks[i] = task;
             particle->startFrame = 0;
             particle->frame = 0;
             return particle;
@@ -35,10 +35,10 @@ void MagicUpdateParticles(void) {
     s32 i;
 
     for (i = 0; i < PARTICLE_COUNT; i++) {
-        if (g_MagicParticleHandlers[i] != NULL) {
-            g_MagicParticleHandlers[i](&g_MagicParticles[i]);
+        if (g_MagicParticleTasks[i] != NULL) {
+            g_MagicParticleTasks[i](&g_MagicParticles[i]);
             if (g_MagicParticles[i].startFrame == EFFECT_DONE) {
-                g_MagicParticleHandlers[i] = NULL;
+                g_MagicParticleTasks[i] = NULL;
             } else {
                 count++;
             }

@@ -35,7 +35,7 @@ void MagicUpdateAttack(void) {
     MagicTornadoEffect* child;
     MagicTornadoEffect* tornado;
     SVECTOR point;
-    s32 same[TARGET_COUNT];
+    s32 same[NUM_BATTLE_ACTOR];
     s32 count;
     s32 value;
     s32 mask;
@@ -88,11 +88,11 @@ void MagicUpdateAttack(void) {
         g_MagicTornadoPos.pad = 600;
     }
     if (effect->frame == LIFT_FRAME) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             mask = g_MagicTargets & (1 << i);
             if (mask) {
                 count = 0;
-                for (j = 0; j < TARGET_COUNT; j++) {
+                for (j = 0; j < NUM_BATTLE_ACTOR; j++) {
                     if (i != j && g_BattleModels[i].rootTrans.vx == g_BattleModels[j].rootTrans.vx &&
                         g_BattleModels[i].rootTrans.vz == g_BattleModels[j].rootTrans.vz) {
                         same[count++] = j;
@@ -130,7 +130,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
             }
@@ -138,7 +138,7 @@ void MagicUpdateAttack(void) {
         g_MagicTornadoFlags = TORNADO_IMPACT | FLAG_LOADED;
     }
     if (effect->frame == SECOND_HIT_FRAME && !(g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
             }
@@ -158,7 +158,7 @@ void MagicBeginAttack(void) {
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     BattleEntityGetCenter(g_MagicTargets, &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateAttack)].pos);
-    for (i = 0; i < TARGET_COUNT; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedTrans[i] = g_BattleModels[i].rootTrans;
         g_MagicSavedRot[i] = g_BattleModels[i].rootRot;
         g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;

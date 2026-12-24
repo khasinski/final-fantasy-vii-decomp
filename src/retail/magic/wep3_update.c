@@ -143,7 +143,7 @@ void MagicUpdate(void) {
 void MagicBegin(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].delay = 0;
     BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
 }

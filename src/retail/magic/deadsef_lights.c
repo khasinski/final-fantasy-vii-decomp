@@ -155,7 +155,7 @@ void MagicAddFlashes(void) {
 
 // Fades the screen to white and keeps it so: it never ends by itself.
 void MagicDrawWhite(void) {
-    MagicEffectSlot* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicEffectSlot* effect = CURRENT_DETACHED;
     s32 frame;
     s32 grey;
 

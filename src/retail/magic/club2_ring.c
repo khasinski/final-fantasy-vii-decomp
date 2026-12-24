@@ -21,13 +21,13 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    CLUB_MODEL->model = g_MagicRingModel;
-    CLUB_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->color = 128 - effect->frame * 12;
-    CLUB_MODEL->tpage = 0x20;
-    CLUB_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(CLUB_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 128 - effect->frame * 12;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {
         effect->startFrame = EFFECT_DONE;
     }

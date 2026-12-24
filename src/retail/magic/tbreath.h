@@ -13,7 +13,6 @@ typedef struct {
     s32 pad18[2];
 } MagicBreathEffect;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define PILLAR_FRAMES 28
 #define BALL_FRAMES 30
 #define DEBRIS_FRAMES 15

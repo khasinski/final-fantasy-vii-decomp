@@ -22,7 +22,7 @@ extern s16 g_MagicRingHeights[8];
 
 // Stays on when the attack is over: it has a slot of the other list.
 void MagicDrawStone(void) {
-    MagicQuakeEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicQuakeEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStone.frameIndex = effect->kind;

@@ -300,7 +300,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
     gte_rtps();
     gte_stsxy(&work->screen[n - 1]);
     line = g_MagicPrimBuffer;
-    color = (level << 16) | (level << 8) | level | 0x52000000;
+    color = (level << 16) | (level << 8) | level | (PRIM_LINE_G2 | PRIM_TRANS) << 24;
     for (n = 1; n <= count * 2; n++) {
         *(s32*)&line->x0 = work->screen[0];
         *(s32*)&line->x1 = work->screen[n];

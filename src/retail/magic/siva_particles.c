@@ -51,7 +51,7 @@ void MagicClearParticles(void) {
     }
 }
 
-MagicParticle* MagicSpawnParticle(SVECTOR* pos, SVECTOR* velocity, s32 life) {
+MagicParticle* MagicAddParticle(SVECTOR* pos, SVECTOR* velocity, s32 life) {
     s32 i;
 
     for (i = 0; i < PARTICLE_COUNT; i++) {
@@ -87,7 +87,7 @@ void MagicClearPuffs(void) {
     }
 }
 
-MagicPuff* MagicSpawnPuff(void (*draw)(MagicPuff* puff)) {
+MagicPuff* MagicAddPuff(void (*draw)(MagicPuff* puff)) {
     s32 i;
 
     for (i = 0; i < PUFF_COUNT; i++) {

@@ -100,7 +100,6 @@ typedef struct {
 // The fall is not upright: it begins this far to the side.
 #define FALL_HEIGHT 20000
 #define FALL_WAY 5000
-#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 
 // Loads the matrix of a turned model at a point of the world into the GTE.
 #define PLACE_MODEL(work, x, y, z, size)                                                                               \

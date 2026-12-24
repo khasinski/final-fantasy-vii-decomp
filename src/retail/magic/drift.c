@@ -28,7 +28,7 @@ void MagicDrawDrift(void) {
 #ifdef DRIFT_ATTACHED
     MagicDriftEffect* effect = CURRENT_EFFECT;
 #else
-    MagicDriftEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicDriftEffect* effect = CURRENT_DETACHED;
 #endif
 
     BattleSetBillboardMatrix(&effect->pos, DRIFT_SCALE, 0);

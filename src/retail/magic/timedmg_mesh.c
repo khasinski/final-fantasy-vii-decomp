@@ -60,9 +60,9 @@ void MagicDrawRippleMesh(s32 x, s32 y) {
     AddPrims(&g_cDb->otFront[2], &g_MagicCells[0][0].prims[g_dbIndex],
              &g_MagicCells[RINGS - 1][SEGMENTS - 1].prims[g_dbIndex]);
     AddPrims(&g_cDb->otFront[2], &g_MagicMask[g_dbIndex][0], &g_MagicMask[g_dbIndex][SEGMENTS - 1]);
-    INIT_SCREEN_COPY(&g_MagicScreenCopy[g_dbIndex]);
-    g_MagicScreenCopy[g_dbIndex].from.vx = x - g_MagicMargin;
-    g_MagicScreenCopy[g_dbIndex].from.vy = y - g_MagicMargin + (g_dbIndex ^ 1) * 240;
+    SET_MOVE_PRIM(&g_MagicScreenCopy[g_dbIndex]);
+    g_MagicScreenCopy[g_dbIndex].fromX = x - g_MagicMargin;
+    g_MagicScreenCopy[g_dbIndex].fromY = y - g_MagicMargin + (g_dbIndex ^ 1) * 240;
     AddPrim(&g_cDb->otFront[2], &g_MagicScreenCopy[g_dbIndex]);
 }
 
@@ -161,9 +161,9 @@ void MagicInitRippleMesh(void) {
                 CatPrim(&g_MagicMask[i][j - 1], &g_MagicMask[i][j]);
             }
         }
-        INIT_SCREEN_COPY(&g_MagicScreenCopy[i]);
-        g_MagicScreenCopy[i].to.vx = COPY_X;
-        g_MagicScreenCopy[i].to.vy = COPY_Y;
-        g_MagicScreenCopy[i].w = g_MagicScreenCopy[i].h = g_MagicCopySize + 1;
+        SET_MOVE_PRIM(&g_MagicScreenCopy[i]);
+        g_MagicScreenCopy[i].to.x = COPY_X;
+        g_MagicScreenCopy[i].to.y = COPY_Y;
+        g_MagicScreenCopy[i].to.w = g_MagicScreenCopy[i].to.h = g_MagicCopySize + 1;
     }
 }

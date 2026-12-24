@@ -196,11 +196,11 @@ void MagicDrawColumn(void) {
 void MagicAddColumns(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     MagicGospelEffect* column;
-    s32 count;
+    s32 rate;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * 256) & 0xFF) + 256; count >= 256;) {
-            count -= 256;
+        for (rate = WITH_FRACTION(ONE_PIECE, effect->frame); rate >= ONE_PIECE;) {
+            rate -= ONE_PIECE;
             column = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawColumn)];
             g_MagicColumnAngle += (rand() & 0x7FF) + 1024;
             column->pos.vx = rsin(g_MagicColumnAngle) * 500 >> 12;

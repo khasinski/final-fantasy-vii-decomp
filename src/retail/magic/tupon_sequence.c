@@ -165,7 +165,7 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedHeights[i] = g_BattleModels[i].rootTrans.vy;
     }
-    MagicResetSubFuncs300();
+    MagicClearParticles();
     BattleEffectRegister(MagicUpdateParticles);
     if (g_MagicTargets & ~g_BattleHitTargetMask) {
         g_MagicCameraVars[0] = 15;

@@ -114,8 +114,8 @@ void MagicSpawnDebris(void) {
             return;
         }
         g_MagicDebrisAmount += rate;
-        while (rate >= 0x100) {
-            rate -= 0x100;
+        while (rate >= ONE_PIECE) {
+            rate -= ONE_PIECE;
             debris = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             debris->size = (rand() & 1) + 1;
             angle = rand() & 0x7FF;

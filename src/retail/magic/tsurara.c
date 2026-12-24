@@ -26,7 +26,7 @@ MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
 
 // A chip of ice is thrown up, falls and gets darker.
 void MagicDrawChip(void) {
-    MagicTsuraraEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicTsuraraEffect* effect = CURRENT_DETACHED;
     SVECTOR rotation;
 
     rotation.vx = rotation.vy = 0;

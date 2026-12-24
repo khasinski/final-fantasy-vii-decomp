@@ -59,7 +59,7 @@ void MagicDrawLayer(void) {
 
 void MagicDrawDome(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = (VECTOR*)0x1F800020;
     s32 frame;
     s32 size;

@@ -42,7 +42,7 @@ void MagicUpdateSpark(void) {
     SetRotMatrix(&g_MagicSparkWork->mat);
     SetTransMatrix(&g_MagicSparkWork->mat);
     prim = MagicProjectTriG3();
-    *(u32*)&prim->r0 = 0x32808080;
+    *(u32*)&prim->r0 = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808080;
     *(u32*)&prim->r1 = 0x802020;
     *(u32*)&prim->r2 = 0x802020;
     depth = g_MagicSparkWork->depth >> 2;
@@ -55,18 +55,18 @@ void MagicUpdateSpark(void) {
     }
 }
 
-// Starts one ray per frame, each turned away from the last. The budget is in 1/256 rays.
+// Starts one ray per frame, each turned away from the last. The rate is in 1/256 rays.
 void MagicSpawnSparks(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0Effect* child;
-    s32 budget;
+    s32 rate;
     s32 angle;
 
     if (!g_BattlePaused) {
-        budget = 0x100;
-        budget += (budget * effect->frame) & 0xFF;
-        while (budget >= 0x100) {
-            child = NEW_PART(MagicUpdateSpark);
+        rate = ONE_PIECE;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpark)];
             child->startFrame = effect->frame;
             child->pos.vx = 0;
             child->pos.vy = 150;
@@ -79,7 +79,7 @@ void MagicSpawnSparks(void) {
             if (rand() & 0x800) {
                 child->spin = -child->spin;
             }
-            budget -= 0x100;
+            rate -= ONE_PIECE;
             child->scale = rand() % 2560 + 0x600;
         }
         effect->frame++;

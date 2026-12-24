@@ -28,7 +28,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicFlareSpark;
 
-#define FLARE_MODEL ((ModelRenderDesc*)0x1F800000)
 #define FLARE_SPARK_COUNT 18
 #define FLARE_BURST_COUNT 44
 #define FLARE_SPARK_DISTANCE 0x1450

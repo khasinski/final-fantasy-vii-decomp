@@ -148,7 +148,7 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAttack(void) {
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateAttack);
 }
 

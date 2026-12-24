@@ -34,7 +34,7 @@ typedef struct {
 extern MagicBeamEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 
-MagicSpark* MagicNewSpark(void);
+MagicSpark* MagicAddSpark(void);
 void MagicDrawSparks(MagicBeamEffect* effect);
 void MagicUpdateSparks(void);
 void MagicDrawBeam(void);

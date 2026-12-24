@@ -5,7 +5,6 @@
 
 // A light at the caster's weapon lets a tornado loose. It runs to the targets, lifts them and drops them again.
 
-#define TARGET_COUNT 10
 
 typedef struct {
     s16 startFrame;
@@ -93,10 +92,9 @@ typedef struct {
 typedef struct {
     s16 delay; // -1 for the ones that follow
     s16 count;
-    s32 slots[TARGET_COUNT];
+    s32 slots[NUM_BATTLE_ACTOR];
 } MagicLiftGroup;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
 #define TORNADO_ALTERNATE 0x20000000
 #define TORNADO_IMPACT 0x40000000
@@ -112,10 +110,10 @@ extern s32 g_MagicCaster;
 extern s32 g_MagicTornadoFlags;
 extern SVECTOR g_MagicCasterPos;  // pad: the caster's radius
 extern SVECTOR g_MagicTornadoPos; // pad: its radius
-extern SVECTOR g_MagicSavedTrans[TARGET_COUNT];
-extern SVECTOR g_MagicSavedRot[TARGET_COUNT];
-extern u8 g_MagicSavedFlags[TARGET_COUNT];
-extern MagicLiftGroup g_MagicLiftGroups[TARGET_COUNT];
+extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
+extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
+extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
+extern MagicLiftGroup g_MagicLiftGroups[NUM_BATTLE_ACTOR];
 extern u8* g_MagicPages; // two pages, allocated by the start of the effect
 extern s32* g_MagicPageTask;
 

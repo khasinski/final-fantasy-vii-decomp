@@ -42,6 +42,7 @@ extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
 
 void BattleMatrixOrthonormalize(MATRIX* matrix);
 
+// Not that of the pool: it counts down.
 void MagicClearParticles(void) {
     s32 i;
 
@@ -50,7 +51,7 @@ void MagicClearParticles(void) {
     }
 }
 
-#define POOL_EFFECT MagicJakiEffect
+#define POOL_OWN_CLEAR
 #include "particle_pool.c"
 
 void MagicDrawSpark(MagicParticle* spark) {

@@ -2,7 +2,6 @@
 #include "brizag2.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-#define WAVE_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern s32 g_MagicWaveModel[];
 
@@ -26,18 +25,18 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    WAVE_MODEL->model = g_MagicWaveModel;
-    WAVE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    WAVE_MODEL->uvOffset = 0;
-    WAVE_MODEL->color = 0;
-    WAVE_MODEL->tpage = 0;
-    WAVE_MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicWaveModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     frame = effect->frame;
     if (frame >= 4) {
-        WAVE_MODEL->color = (frame - 4) << 9;
+        SCRATCH_MODEL->color = (frame - 4) << 9;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(WAVE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }

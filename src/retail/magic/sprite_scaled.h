@@ -2,6 +2,7 @@
 #include <libgte.h>
 #include <libgpu.h>
 #include <battle/battle.h>
+#include "effect_prims.h"
 #include "scaled_quad.h"
 
 // BattleSpriteAnimAdd with another number of world units per pixel (1 << SPRITE_SHIFT).
@@ -33,7 +34,7 @@ void* SPRITE_FUNCTION(SpriteRenderDesc* desc, u_long** ot, s32 otLen, void* prim
         corners[0].vz = corners[1].vz = corners[2].vz = corners[3].vz = 0;
         otz = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (s32*)&poly->x0, (s32*)&poly->x1,
                           (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
-        if (!(flag & 0x60000)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             *(s32*)poly = 0x9000000;
             *(s32*)&poly->r0 = *(s32*)&desc->color;
             poly->clut = quad->clut;
