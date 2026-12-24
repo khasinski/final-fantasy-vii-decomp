@@ -8,17 +8,17 @@ typedef struct IfleetFlightWork IfleetFlightWork; // of ifleet.c
 typedef struct IfleetMouthWork IfleetMouthWork; // of ifleet.c
 
 extern u_long g_IfleetTexture[];
-extern s32 g_IfleetCocoonModel[];
-extern s32 g_IfleetCocoonGlowModel[];
-extern SVECTOR g_IfleetCocoonShape1[];
-extern SVECTOR g_IfleetCocoonShape2[];
-extern SVECTOR g_IfleetCocoonShape3[];
-extern SVECTOR g_IfleetCocoonShape4[];
-extern SVECTOR g_IfleetCocoonShape5[];
-extern SVECTOR g_IfleetCocoonShape6[];
-extern SVECTOR g_IfleetCocoonShape7[];
-extern SVECTOR g_IfleetCocoonShape8[];
-extern SVECTOR g_IfleetCocoonShape9[];
+extern s32 g_IfleetGroundBurstModel[];
+extern s32 g_IfleetGroundBurstShadowModel[];
+extern SVECTOR g_IfleetGroundBurstShape1[];
+extern SVECTOR g_IfleetGroundBurstShape2[];
+extern SVECTOR g_IfleetGroundBurstShape3[];
+extern SVECTOR g_IfleetGroundBurstShape4[];
+extern SVECTOR g_IfleetGroundBurstShape5[];
+extern SVECTOR g_IfleetGroundBurstShape6[];
+extern SVECTOR g_IfleetGroundBurstShape7[];
+extern SVECTOR g_IfleetGroundBurstShape8[];
+extern SVECTOR g_IfleetGroundBurstShape9[];
 extern s32 g_IfleetPillarModel[];
 extern s32 g_IfleetShellModel[];
 extern s32 g_IfleetShockModel[];
@@ -35,7 +35,7 @@ extern SpriteAnim g_IfleetFlameAnim8;
 extern s32 g_IfleetRingModel[];
 extern SpriteAnim g_IfleetBreathAnim;
 
-SVECTOR* g_MagicCocoonSteps = (SVECTOR*)g_IfleetTexture; // reuses TIM buffer after VRAM upload
+SVECTOR* g_MagicGroundBurstSteps = (SVECTOR*)g_IfleetTexture; // reuses TIM buffer after VRAM upload
 SVECTOR g_MagicPlaceAngles = {0, 0, 0};
 s16 g_MagicCameraScript1[] = {
     CAM_SET_POS(CAM_EYE, 0, -5000, 5000),
@@ -110,14 +110,15 @@ s16 g_MagicCameraScript2[] = {
     CAM_END,
 };
 MATRIX g_MagicSpriteMatrix = {0};
-ModelRenderDesc g_MagicCocoon = {g_IfleetCocoonModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicCocoonGlow = {
-    g_IfleetCocoonGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicGroundBurst = {g_IfleetGroundBurstModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicGroundBurstShadow = {
+    g_IfleetGroundBurstShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicCocoonMat = {IDENTITY_ROTATION, {0, 0, 0}};
-SVECTOR* g_MagicCocoonShapes[9] = {
-    g_IfleetCocoonShape1, g_IfleetCocoonShape2, g_IfleetCocoonShape3, g_IfleetCocoonShape4, g_IfleetCocoonShape5,
-    g_IfleetCocoonShape6, g_IfleetCocoonShape7, g_IfleetCocoonShape8, g_IfleetCocoonShape9,
+MATRIX g_MagicGroundBurstMat = {IDENTITY_ROTATION, {0, 0, 0}};
+SVECTOR* g_MagicGroundBurstShapes[9] = {
+    g_IfleetGroundBurstShape1, g_IfleetGroundBurstShape2, g_IfleetGroundBurstShape3,
+    g_IfleetGroundBurstShape4, g_IfleetGroundBurstShape5, g_IfleetGroundBurstShape6,
+    g_IfleetGroundBurstShape7, g_IfleetGroundBurstShape8, g_IfleetGroundBurstShape9,
 };
 ModelRenderDesc g_MagicPillarModel = {
     g_IfleetPillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -158,7 +159,7 @@ MATRIX* g_MagicFireballView = (MATRIX*)getScratchAddr(0);
 ModelRenderDesc g_MagicRingModel = {g_IfleetRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 // not used
 MATRIX g_MagicUnusedRingMatrix = {0};
-IfleetRingWork* g_MagicRingWork = (IfleetRingWork*)getScratchAddr(0);
+MatrixScaleWork* g_MagicRingWork = (MatrixScaleWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicBreath = {&g_IfleetBreathAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR* g_MagicBreathWork = (SVECTOR*)getScratchAddr(0);
 SVECTOR g_MagicBreathVelocities[2] = {{-10, 0, -10}, {20, 0, -30}};

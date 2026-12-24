@@ -6,7 +6,7 @@
 extern u8 g_MagicPages[2][0xE000];
 extern MATRIX g_MagicBoltMatrix;
 
-// The bolt stands at its full width for a frame, then fades in eight.
+// The bolt is seen for nine frames. It gets darker from the third on.
 void MagicDrawBolt(void) {
     SpriteRenderDesc bolt = {&g_MagicBoltAnim, {0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS}};
     MagicBoltEffect* effect = CURRENT_EFFECT;
@@ -40,7 +40,7 @@ void MagicDrawBolt(void) {
 #include "bolt_ring.c"
 #include "bolt_ground.c"
 
-// Darken the stage, strike the target and throw rocks, sparkles and sparks around it.
+// Darken the stage, strike the target with a bolt in a growing sphere and throw rocks, sparkles and sparks around it.
 void MagicUpdateBolt(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
     MagicBoltEffect* child;
@@ -102,7 +102,7 @@ void MagicUpdateBolt(void) {
         }
     }
     if (frame == 2) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltSphere)];
         child->pos = effect->pos;
         child->rotation.vx = child->rotation.vy = child->rotation.vz = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltGround)];

@@ -7,7 +7,7 @@
 #define HIT_FRAME 30
 #define ATTACK_FRAMES 50
 
-// Rings fly to the target in a spread stream, then puffs burst out of it.
+// Rings fly to the target in a spread stream, then glints light up around it.
 void MagicUpdateAttack(void) {
     MagicJammerEffect* effect = CURRENT_EFFECT;
     MagicJammerEffect* child;

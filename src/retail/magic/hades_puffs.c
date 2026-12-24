@@ -9,15 +9,15 @@
 #define PUFF_MATRIX g_MagicMistMat
 #define PUFF_GROWTH 16
 #define PUFF_END 72       // of the effect, in frames
-#define PUFF_SPAWN_END 54 // no new ones after that
-#define PUFF_MAX 24       // new ones in one frame
+#define PUFF_SPAWN_END 54 // no new ones from this frame on
+#define PUFF_MAX 24       // and one more is the most that starts in one frame
 #define PUFF_RADIUS (rand() % 240 + g_MagicDiscRadius)
 #define PUFF_HEIGHT 40
 #define PUFF_SPEED (rand() % 95 + 190)
 #define PUFF_SCALE (rand() % 0xD00 + 0x600)
 #endif
 
-#define PUFF_LIFETIME 15
+#define PUFF_LIFETIME 16 // a frame for each picture
 #define PUFF_BASE_SCALE 0x1900
 
 extern SpriteRenderDesc PUFF_SPRITE;
@@ -30,8 +30,8 @@ void PUFF_UPDATE(void) {
     HadesPuffParticle* puff;
     s32 i;
     s32 n;
-    s32 angle;
-    s32 radius;
+    s32 angle;  // later the scale: with a variable of its own the code differs
+    s32 radius; // later the speed, for the same reason
     s32 speed;
     s32 size;
 
@@ -39,7 +39,7 @@ void PUFF_UPDATE(void) {
         puff = &pool[i];
         if (puff->active) {
             PUFF_SPRITE.frameIndex = puff->frame | SPRITE_CLUT_BIAS;
-            PUFF_SPRITE.clutBias = 0x40;
+            PUFF_SPRITE.clutBias = 0x40; // the palette below
             PUFF_MATRIX.m[0][0] = PUFF_MATRIX.m[1][1] = PUFF_MATRIX.m[2][2] = puff->scale;
             PUFF_MATRIX.t[0] = puff->x;
             PUFF_MATRIX.t[1] = puff->y;
@@ -54,7 +54,7 @@ void PUFF_UPDATE(void) {
                 puff->vx -= puff->vx >> 3;
                 puff->vz -= puff->vz >> 3;
                 puff->scale += PUFF_GROWTH;
-                if (puff->frame >= PUFF_LIFETIME) {
+                if (puff->frame >= PUFF_LIFETIME - 1) {
                     puff->active = 0;
                 }
                 puff->frame++;

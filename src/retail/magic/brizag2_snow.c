@@ -3,28 +3,28 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
-extern SpriteRenderDesc g_MagicSnow;
+extern SpriteRenderDesc g_MagicDust;
 
 // Twenty puffs of dust, blown apart. Nothing starts this.
-void MagicDrawSnow(void) {
+void MagicDrawDust(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
     s32 i;
     s32 j;
 
-    g_MagicSnow.frameIndex = effect->frame >> 1;
+    g_MagicDust.frameIndex = effect->frame >> 1;
     i = effect->step;
     for (j = 0; j < 20; j++) {
-        BattleSetBillboardMatrix(&g_MagicFlakes[i].pos, g_MagicFlakes[i].pos.pad, -(g_MagicFlakes[i].pos.pad >> 4));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSnow, g_cDb->ot, 12, g_MagicPrimBuffer);
+        BattleSetBillboardMatrix(&g_MagicPuffs[i].pos, g_MagicPuffs[i].pos.pad, -(g_MagicPuffs[i].pos.pad >> 4));
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
-            g_MagicFlakes[i].pos.vx += g_MagicFlakes[i].velocity[0];
-            g_MagicFlakes[i].pos.vy += g_MagicFlakes[i].velocity[1];
-            g_MagicFlakes[i].pos.vz += g_MagicFlakes[i].velocity[2];
-            g_MagicFlakes[i].velocity[0] += g_MagicFlakes[i].velocity[0] >> 3;
-            g_MagicFlakes[i].velocity[1] -= g_MagicFlakes[i].velocity[1] >> 4;
-            g_MagicFlakes[i].velocity[2] += g_MagicFlakes[i].velocity[2] >> 3;
+            g_MagicPuffs[i].pos.vx += g_MagicPuffs[i].velocity[0];
+            g_MagicPuffs[i].pos.vy += g_MagicPuffs[i].velocity[1];
+            g_MagicPuffs[i].pos.vz += g_MagicPuffs[i].velocity[2];
+            g_MagicPuffs[i].velocity[0] += g_MagicPuffs[i].velocity[0] >> 3;
+            g_MagicPuffs[i].velocity[1] -= g_MagicPuffs[i].velocity[1] >> 4;
+            g_MagicPuffs[i].velocity[2] += g_MagicPuffs[i].velocity[2] >> 3;
         }
-        if (++i >= FLAKE_COUNT) {
+        if (++i >= PUFF_COUNT) {
             i = 0;
         }
     }

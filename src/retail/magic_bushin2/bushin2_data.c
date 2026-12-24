@@ -8,9 +8,9 @@ extern u8 g_Bushin2Texture[];
 extern s32 g_Bushin2RingAModel[];
 extern s32 g_Bushin2RingBModel[];
 extern s32 g_Bushin2BeamModel[];
-extern s32 g_Bushin2SlashAModel[];
-extern s32 g_Bushin2SlashBModel[];
-extern s32 g_Bushin2DropModel[];
+extern s32 g_Bushin2RayAModel[];
+extern s32 g_Bushin2RayBModel[];
+extern s32 g_Bushin2StreakModel[];
 extern SpriteAnim g_Bushin2TunnelAnim;
 extern s32 g_Bushin2OrbModel[];
 extern s32 g_Bushin2HitModel[];
@@ -35,23 +35,23 @@ ModelRenderDesc g_MagicBeamModel = {
 VECTOR g_MagicBeamScale = {0x2000, 0, 0};
 // not used
 SVECTOR g_MagicUnusedAngles = {0, 0, 0};
-ModelRenderDesc g_MagicSlashModelA = {
-    g_Bushin2SlashAModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicRayModelA = {
+    g_Bushin2RayAModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-VECTOR g_MagicSlashScaleA = {0x2000, 0x2000, 0x2000};
-SVECTOR g_MagicSlashRotA = {0, 0, 0};
-ModelRenderDesc g_MagicSlashModelB = {
-    g_Bushin2SlashBModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+VECTOR g_MagicRayScaleA = {0x2000, 0x2000, 0x2000};
+SVECTOR g_MagicRayRotA = {0, 0, 0};
+ModelRenderDesc g_MagicRayModelB = {
+    g_Bushin2RayBModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-VECTOR g_MagicSlashScaleB = {0x2000, 0x2000, 0x2000};
-SVECTOR g_MagicSlashRotB = {0, 0, 0};
-ModelRenderDesc g_MagicDropModel = {
-    g_Bushin2DropModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+VECTOR g_MagicRayScaleB = {0x2000, 0x2000, 0x2000};
+SVECTOR g_MagicRayRotB = {0, 0, 0};
+ModelRenderDesc g_MagicStreakModel = {
+    g_Bushin2StreakModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 #ifdef RETAIL_JP
-VECTOR g_MagicDropScale = {0x100, 0x400, 0x400};
+VECTOR g_MagicStreakScale = {0x100, 0x400, 0x400};
 #else
-VECTOR g_MagicDropScale = {0x200, 0x400, 0x400};
+VECTOR g_MagicStreakScale = {0x200, 0x400, 0x400};
 #endif
 s16 g_MagicTunnelLevel = 0;
 SpriteRenderDesc g_MagicTunnel = {&g_Bushin2TunnelAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
@@ -70,7 +70,7 @@ ModelRenderDesc g_MagicUnusedModel = {
 };
 SVECTOR g_MagicPillarRot = {0, 0, 0};
 VECTOR g_MagicPillarScale = {0, 0, 0};
-s32 g_MagicPillarAlpha = 128;
+s32 g_MagicPillarLevel = 128;
 ModelRenderDesc g_MagicWaveModelA = {
     g_Bushin2WaveAModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

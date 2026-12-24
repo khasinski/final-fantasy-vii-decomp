@@ -12,7 +12,7 @@ void* MagicInitRisingFaces(MagicIceWork* work, u8* vertices, s32* list) {
     MagicIceFace* face = (MagicIceFace*)(list + 1);
     s32 shard = work->shard;
     s32 count = *list;
-    s32 rate = 0x49DA40 / work->opz;
+    s32 rate = 2200 * 2200 / work->opz;
     s32 lag = work->lag;
     SVECTOR* vertex;
     s32 random;

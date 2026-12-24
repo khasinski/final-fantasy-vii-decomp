@@ -24,8 +24,6 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 #define PUFF_END 12
 #define ATTACK_FRAMES 40
 #define NEEDLE_FADE 18 // the frame in which a needle begins to fade
-// The model lies right before the picture of the needles. It has no name of its own, because only data points at it.
-#define NEEDLE_MODEL (&g_MagicNeedleTexture[-0x4B])
 
 extern s32 g_MagicPuffFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicPuff;
@@ -33,9 +31,10 @@ extern s32 g_MagicDebrisFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicDebris;
 extern SVECTOR g_MagicTurn;
 extern VECTOR g_MagicNeedleScale;
+extern s32 g_MagicNeedleModel[];
 extern u_long g_MagicNeedleTexture[];
+extern u_long g_MagicDebrisTexture[];
 extern u_long g_MagicPuffTexture[];
-extern u_long g_MagicCactusTexture[];
 
 void MagicDrawPuff(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
@@ -92,7 +91,7 @@ void MagicDrawDebris(void) {
 void MagicDrawNeedle(void) {
     MATRIX matrix;
     MATRIX view;
-    ModelRenderDesc desc = {(s32*)NEEDLE_MODEL, 0, 0, 0x80, BLEND_ADD, 0};
+    ModelRenderDesc desc = {g_MagicNeedleModel, 0, 0, 0x80, BLEND_ADD, 0};
     SVECTOR rotation;
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     s16 angle;
@@ -116,6 +115,7 @@ void MagicDrawNeedle(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame == FLIGHT_FRAMES) {
+            // Original bug: MagicRandomOffset overwrites this velocity.
             angle = rand() & 0xFFF;
             speed = rand() % 16;
             effect->velocity.vx = (rcos(angle) * speed) >> 8;
@@ -185,6 +185,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= PUFF_START && effect->frame < PUFF_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+        // Original bug: g_BattleHitActor instead of the target, wrong if several units are hit
         BattleGetPartPosition(effect->picture, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;
@@ -207,9 +208,9 @@ void MagicSpawnPath(s32 target, s32 caster) {
 
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
-    BattleSetLoadTimToVram(g_MagicPuffTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicDebrisTexture, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicNeedleTexture, 0, 0, 0);
-    BattleSetLoadTimToVram(g_MagicCactusTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicPuffTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnPath);
     BattlePlaySoundAtActor(0x63, caster, AKAO_PAN_CENTER);
 }

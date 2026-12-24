@@ -13,5 +13,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 0, MagicAttachTarget);
     BattleEffectRegister(MagicUpdateParticles);
-    BattleEffectRegister(MagicUpdateStage);
+    BattleEffectRegister(MagicUpdateFlashes);
 }

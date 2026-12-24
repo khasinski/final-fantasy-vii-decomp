@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/work_types.h"
 
-typedef struct MagicThrownWork MagicThrownWork; // of h_blow.c
-
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];
 extern SpriteAnim g_MagicFlameFrames;
@@ -21,5 +19,5 @@ ModelRenderDesc g_MagicShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
 MATRIX g_MagicShadowMatrix = {0};
-MagicThrownWork* g_MagicThrownWork = (MagicThrownWork*)getScratchAddr(0);
+VectorWork* g_MagicThrownWork = (VectorWork*)getScratchAddr(0);
 SVECTOR* g_MagicCasterPos = (SVECTOR*)getScratchAddr(0);

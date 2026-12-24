@@ -4,14 +4,14 @@
 #define CHARGE_FRAMES 11
 #define BEAM_FRAME 30
 #define BLAST_FRAME (BEAM_FRAME + BEAM_FLIGHT_FRAMES)
-#define SMOKE_FRAME 51
+#define SPARK_FRAME 51
 #define FLASH_FRAME 67
 #define HIT_FRAME 72
 #define ATTACK_FRAMES 80
 
 extern s16 g_MagicPuffAngle;
 
-// The caster gathers energy and fires a beam. A blast grows at the target, smokes, and goes off.
+// The caster gathers energy and fires a beam. A blast grows at the target, throws sparks, and goes off.
 void MagicUpdateAttack(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
     MagicBlastEffect* child;
@@ -25,7 +25,7 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame >= 0 && effect->frame < CHARGE_FRAMES && effect->frame % 4 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShell)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -69,7 +69,7 @@ void MagicUpdateAttack(void) {
         g_BattleStageTint.color.r = 32;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
-    if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_FRAME + 15) {
+    if (effect->frame >= SPARK_FRAME && effect->frame < SPARK_FRAME + 15) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             g_MagicPuffAngle = effect->frame << 9;
@@ -80,7 +80,7 @@ void MagicUpdateAttack(void) {
             child->pos.vz = effect->velocity.vz + offset.vz;
             child->velocity.vx = offset.vx >> 2;
             child->velocity.vz = offset.vz >> 2;
-            child->kind = 0;
+            child->kind = PUFF_SPARK;
         }
     }
     if (effect->frame == FLASH_FRAME) {
@@ -99,7 +99,7 @@ void MagicUpdateAttack(void) {
             child->pos.vx += -600 + rand() % 1200;
             child->pos.vy += -600 + rand() % 1200;
             child->pos.vz += -600 + rand() % 1200;
-            child->kind = 1;
+            child->kind = PUFF_CLOUD;
         }
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }

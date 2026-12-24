@@ -7,7 +7,8 @@
 #endif
 
 extern SpriteRenderDesc g_MagicBoltSpark;
-extern s32 g_MagicBoltSparkFrames; // the count at the head of the sprite's data
+// The count at the head of the sprite's data. Read as its frameCount, the code does not match.
+extern s32 g_MagicBoltSparkFrames;
 
 void MagicDrawBoltSpark(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;

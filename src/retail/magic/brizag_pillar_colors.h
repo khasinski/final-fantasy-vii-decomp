@@ -1,4 +1,4 @@
-// Colors of the pillars of brizag and brizag2, 0xBBGGRR, included in the definition.
+// Colors of the arcs of brizag and brizag2, 0xBBGGRR, included in the definition.
 // A row: the outer edges and the middle, each with its far color
     0x020202, 0x160808, 0x060404, 0x502A2A,
     0x030101, 0x180909, 0x070404, 0x583032,

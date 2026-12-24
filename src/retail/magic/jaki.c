@@ -2,15 +2,16 @@
 #include "jaki.h"
 
 #define PARTICLE_COUNT 150
-#define SPAWN_FRAMES 15 // also the frame of the hit
+#define SPAWN_FRAMES 15
+#define HIT_FRAME 15
 #define PARTICLE_FLIGHT 5 // frames
 
 typedef struct {
-    s16 startFrame; // of a particle: its picture
+    s16 startFrame; // of a spark: its picture; a streak gets one too, but is always drawn with the first
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    MATRIX* matrix;
+    MATRIX* matrix; // of a streak
     s16 size;
     s16 pad1A;
 } MagicParticle;
@@ -88,7 +89,7 @@ void MagicDrawStreak(MagicParticle* streak) {
     streak->pos.vz += streak->velocity.vz;
 }
 
-// Puts a particle at a random place around the target and lets it fly inwards.
+// Puts a particle at a random place around and above the target, never below it, and lets it fly inwards.
 #define PLACE_PARTICLE(particle)                                                                                       \
     vector->vx = 0;                                                                                                    \
     vector->vy = rand() & 0xFFF;                                                                                       \
@@ -107,11 +108,14 @@ void MagicDrawStreak(MagicParticle* streak) {
     particle->size = rand() % 4096 + 0x1000;                                                                           \
     particle->startFrame = rand() % 3
 
-// Sparks and streaks fly in towards the target from all sides.
+// Sparks and streaks fly in towards the target from the sides and from above.
+// Original bug: a particle keeps its place for five frames after its own, so with one or two targets, 28 in a frame,
+// up to 168 would be needed, more than PARTICLE_COUNT. MagicAddParticle then returns NULL, and the particle is written
+// to address 0.
 void MagicSpawnParticles(void) {
     MagicJakiEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
-    SVECTOR* vector = &((VectorWork*)0x1F800000)->vector; // rotation, then velocity
+    SVECTOR* vector = &((VectorWork*)0x1F800000)->vector; // rotation, then the way of a frame, outwards
     MATRIX* matrix = &((VectorWork*)0x1F800000)->matrix;
     s32 i;
 
@@ -140,7 +144,7 @@ void MagicUpdateTarget(void) {
         spawner = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnParticles)];
         spawner->pos = effect->pos;
     }
-    if (effect->frame == SPAWN_FRAMES) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->startFrame);
     }
     if (effect->frame == ATTACK_FRAMES) {

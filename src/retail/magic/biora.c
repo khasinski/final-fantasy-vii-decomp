@@ -6,7 +6,7 @@
 extern ModelRenderDesc g_MagicBlob;
 extern MATRIX g_MagicBlobMatrix;
 
-// A blob that swells, wobbles and shrinks. Its vertices sway around their resting places.
+// A blob that swells, wobbles and shrinks. Its vertices sway sideways around their resting places.
 void MagicDrawBlob(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
     SVECTOR* vertices;
@@ -79,7 +79,7 @@ void MagicUpdateBiora(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= 0 && effect->frame < 8 && effect->frame % 2 == 0) {
+    if (effect->frame >= 0 && effect->frame < BLOB_COUNT * 2 && effect->frame % 2 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlob)];
         child->startFrame = effect->frame / 2;
         child->pos.vx = effect->pos.vx + rand() % 1600 - 800;
@@ -112,5 +112,5 @@ void MagicSpawnBiora(s32 target, s32 caster) {
     effect->target = target;
     effect->caster = caster;
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x5A);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_BIOGA);
 }

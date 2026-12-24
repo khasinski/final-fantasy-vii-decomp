@@ -16,7 +16,8 @@ typedef struct {
 } MagicParticle;
 
 typedef struct {
-    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye
+    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye,
+               // of the fire: the frame of the sweep
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -45,7 +46,7 @@ typedef struct {
     SetRotMatrix(&(work)->matrix);                                                                                     \
     SetTransMatrix(&(work)->matrix)
 
-// Scratchpad of the pit: the corners of a face of its black cover.
+// Scratchpad of the pit: the corners of a face of the black cover under it.
 typedef struct {
     SVECTOR corners[4];
     MATRIX matrix;
@@ -57,15 +58,17 @@ typedef struct {
 #define PIT_POSES 10
 
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
+#define ALEX_START_DEPTH 20000 // under the ground, where Alexander begins to rise
+#define SWEEP_FRAMES 15 // of a beam over the ground
 #define CRACK_COUNT 100
 #define PARTICLE_COUNT 200
 
-typedef void (*MagicParticleTask)(); // called without a prototype
+typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern AlexEffect g_BattleEffectSlots[];
 
 extern MATRIX g_MagicView;
-extern MATRIX g_MagicPlace; // turned to the targets, behind or before them
+extern MATRIX g_MagicPlace; // in front of the targets, on the side of the caster, and turned to them
 extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
@@ -76,7 +79,7 @@ extern SVECTOR* g_MagicPitPoses[PIT_POSES];
 extern SVECTOR g_MagicPitDeltas[];
 extern ModelRenderDesc g_MagicPitModelDesc;
 extern MATRIX g_MagicPitMatrix;
-extern u_long* g_MagicPitOt[2][1 << PIT_OT_BITS];
+extern u_long g_MagicPitOt[2][1 << PIT_OT_BITS];
 extern s32 g_MagicPitPage;
 extern POLY_F4 g_MagicPitCover[2][4];
 extern AlexPitWork* g_MagicPitWork;
@@ -90,7 +93,7 @@ extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern ModelWork* g_MagicDebrisWork;
 
-void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
+void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicClearParticles(void);
 MagicParticle* MagicAddParticle(MagicParticleTask task);
@@ -107,7 +110,7 @@ void MagicJoltCamera(void);
 void MagicUpdateDampedSmoke(void);
 s32 MagicSpawnMouthSmoke(void);
 void MagicSweepBeam(void);
-void MagicDrawBlastBall(void);
+void MagicDrawBlastDisc(void);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
 void MagicDrawWhiteout(void);

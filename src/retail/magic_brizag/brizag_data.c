@@ -4,10 +4,10 @@
 #include "../magic/brizag_pillar.h"
 #include "../magic/brizag_rounds.h"
 
-s32 g_MagicPillarColors[4 * PILLAR_PALETTES] = {
+s32 g_MagicArcColors[4 * ARC_PALETTES] = {
 #include "../magic/brizag_pillar_colors.h"
 };
-MagicPillarEffect g_MagicPillars[PILLAR_COUNT] = {
+MagicArcEffect g_MagicArcs[ARC_COUNT] = {
     {0, 0, -1100, 2600, 72, 2, 1, 12, 72, 38, 30, 8, 2200, 200, 18, 4},
     {1, 0, -950, 2800, 56, 2, 1, 16, 56, 40, 32, 8, 2100, 220, 20, 8},
     {1, 0, -1300, 1800, 56, 2, 1, 22, 56, 42, 34, 8, 2150, 290, 28, 4},

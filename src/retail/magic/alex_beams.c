@@ -4,15 +4,14 @@
 #include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
-#define BEAM_FRAMES 6
-#define SWEEP_FRAMES 15
+#define BEAM_FRAMES 6 // a slice ages by two in each frame
 #define COLOR_STEP (0x1000 / 3)
 #define WHITE_FRAMES 10 // of the sweep
 #define FIRE_HOLD_FRAMES 15
 #define FIRE_SPREAD_FRAMES 15
 #define FIRE_FRAMES 35
-#define FIRE_NEAR_DEPTH 100
-#define FIRE_FAR_DEPTH 1000
+#define FIRE_START_DEPTH 100 // of the band, before and behind the line
+#define FIRE_END_DEPTH 1000
 
 typedef struct {
     SVECTOR verts[4];
@@ -116,16 +115,16 @@ void MagicDrawGroundFire(void) {
     SetTransMatrix(&g_MagicView);
     t = effect->frame + effect->state;
     if (t < FIRE_HOLD_FRAMES) {
-        depth = FIRE_NEAR_DEPTH;
+        depth = FIRE_START_DEPTH;
         color = 0x808080;
     } else if ((t -= FIRE_HOLD_FRAMES) < FIRE_SPREAD_FRAMES) {
         s32 part = (t << 12) / FIRE_SPREAD_FRAMES;
         s32 shade = (-(part * 0x80) >> 12) + 0x80;
 
-        depth = ((part * (FIRE_FAR_DEPTH - FIRE_NEAR_DEPTH)) >> 12) + FIRE_NEAR_DEPTH;
+        depth = ((part * (FIRE_END_DEPTH - FIRE_START_DEPTH)) >> 12) + FIRE_START_DEPTH;
         color = 0x80 | (shade << 8) | (shade << 16);
     } else {
-        depth = FIRE_FAR_DEPTH;
+        depth = FIRE_END_DEPTH;
         color = 0x80;
     }
     g_MagicFireWork->verts[0].vx = g_MagicFireWork->verts[2].vx = effect->pos.vx;
@@ -174,7 +173,7 @@ void MagicDrawGroundFire(void) {
 }
 
 // Moves the end of a beam along a waving line on the ground, two steps each frame. Here pos holds the angle on
-// the line, the phase of the wave and the direction, vel the speed of the first two.
+// the line, the phase of the wave and the direction, vel the speed of the first two and scale the height of the wave.
 void MagicSweepBeam(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* child;

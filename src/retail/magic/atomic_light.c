@@ -44,7 +44,7 @@ void MagicDrawOrb(void) {
     }
 }
 
-// The two ends of the bolt. They flicker in size.
+// The light at one end of the bolt: kind 0 at the ball, 1 at the target. It flickers in size.
 void MagicDrawLight(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     s32 flicker = effect->frame % 2;

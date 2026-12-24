@@ -8,7 +8,8 @@ extern s16 g_MagicMouthLevel;
 extern VECTOR g_MagicMouthScale;
 extern ModelRenderDesc g_MagicMouth;
 
-// Fades in and out, and shakes the camera.
+// Fades in and out, and shakes the camera. The level goes six steps up but only five down, a mistake of the original:
+// the next mouth starts a step brighter.
 void MagicDrawMouth(void) {
     MATRIX matrix;
     MATRIX view;

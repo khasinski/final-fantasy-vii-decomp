@@ -2,8 +2,9 @@
 #include "hyper.h"
 #include "hit_draw.h"
 
-#define THROW_FRAME 54
-#define BREAK_FRAME 60 // the bottle hits the ground
+#define JUMP_SOUND_FRAME 28
+#define DIVE_FRAME 54
+#define LAND_FRAME 60 // he hits the ground
 #define RING_COUNT 3
 #define HIT_FRAME 80
 #define ATTACK_FRAMES 100
@@ -23,7 +24,7 @@ void MagicDrawTrail(void) {
     MATRIX view;
     MATRIX direction;
     SVECTOR offset; // unused: left over, MagicDrawBeam in tail_beam.c gets `direction` from it
-    MagicBottleEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
 
     BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[7], &effect->pos);
     BattleMatrixFromDirection(&g_MagicDirection, &direction);
@@ -50,8 +51,8 @@ void MagicUpdateAttack(void) {
     SVECTOR unused; // the original reserves this space
     SVECTOR pos;
     SVECTOR unused2; // the original reserves this space
-    MagicBottleEffect* effect = CURRENT_EFFECT;
-    MagicBottleEffect* child;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* child;
     s16 angle;
     s16 i;
 
@@ -65,15 +66,15 @@ void MagicUpdateAttack(void) {
     g_MagicLastPos.vx = pos.vx;
     g_MagicLastPos.vy = pos.vy;
     g_MagicLastPos.vz = pos.vz;
-    if (effect->frame == 28) {
+    if (effect->frame == JUMP_SOUND_FRAME) {
         BattlePlaySoundAtActor(0x30, effect->caster, 0);
     }
-    if (effect->frame == THROW_FRAME) {
+    if (effect->frame == DIVE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTrail)];
         child->caster = effect->caster;
         BattlePlaySoundAtActor(0xD4, effect->caster, 0);
     }
-    if (effect->frame == BREAK_FRAME) {
+    if (effect->frame == LAND_FRAME) {
         BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &effect->pos);
         effect->pos.vy = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
@@ -99,18 +100,18 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShell)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
-        child->pos.vz = effect->pos.vz; // child->caster is left 0 even though MagicDrawShell reads it
+        child->pos.vz = effect->pos.vz;
         BattlePlaySoundAtActor(0x98, effect->caster, 0);
     }
-    if (effect->frame >= BREAK_FRAME && effect->frame < BREAK_FRAME + RING_COUNT * 2 && !(effect->frame % 2)) {
+    if (effect->frame >= LAND_FRAME && effect->frame < LAND_FRAME + RING_COUNT * 2 && !(effect->frame % 2)) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->pos.vy += g_MagicRingHeights[(effect->frame - BREAK_FRAME) / 2];
+        child->pos.vy += g_MagicRingHeights[(effect->frame - LAND_FRAME) / 2];
         child->type = 1;
     }
-    if (effect->frame >= BREAK_FRAME && effect->frame < HIT_FRAME) {
+    if (effect->frame >= LAND_FRAME && effect->frame < HIT_FRAME) {
         for (i = 0; i < 3; i++) {
             angle = rand() % 0x1000;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];

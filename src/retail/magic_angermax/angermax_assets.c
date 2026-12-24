@@ -11,12 +11,12 @@ s32 g_AngermaxHitModel[] = {
 #include "magic_angermax/g_AngermaxHitModel.inc"
 };
 
-s32 g_AngermaxBladeEndModel[] = {
-#include "magic_angermax/g_AngermaxBladeEndModel.inc"
+s32 g_AngermaxMuzzleTipModel[] = {
+#include "magic_angermax/g_AngermaxMuzzleTipModel.inc"
 };
 
-s32 g_AngermaxBladeModel[] = {
-#include "magic_angermax/g_AngermaxBladeModel.inc"
+s32 g_AngermaxMuzzleModel[] = {
+#include "magic_angermax/g_AngermaxMuzzleModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

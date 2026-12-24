@@ -16,13 +16,13 @@ typedef struct {
     u_long** ot;
     s32 otLen;
     void* prim;
-    s32 tpage; // in the upper half
+    s32 tpage; // in the upper half; not read, no face has a texture
     s32 opz;   // while preparing the faces: how late they come loose
     s32 lag;   // makes the loose faces rise faster
     s32 otz;
     s32 pad20;
     s32 shard; // index of the next face
-    s32 age;
+    s32 age;   // from which on a loose face fades
     MATRIX view;
     MATRIX matrix;
     VECTOR scale;
@@ -37,7 +37,7 @@ typedef struct {
 
 // A face that comes loose, turns and rises.
 typedef struct {
-    SVECTOR center; // pad: the frame it comes loose in
+    SVECTOR center; // pad: it comes loose after this frame
     s16 angles[3];
     s16 age;
     s16 spinX;
@@ -56,7 +56,7 @@ typedef struct {
     s16 pad16;
 } MagicBurstShard;
 
-// The ice falls apart or bursts, never both at once.
+// The pieces of the ice rise or burst, never both at once.
 typedef union {
     MagicRisingShard rising;
     MagicBurstShard burst;

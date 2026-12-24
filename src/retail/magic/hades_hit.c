@@ -2,15 +2,14 @@
 #include "hades.h"
 #include "glow_quads.h"
 
-#define HIT_COLOR_COUNT 4
 #define COLOR_FRAMES 5 // from one colour to the next
 #define GLOW_FADE 22   // the frame in which a glow begins to fade
 #define GLOW_FADE_FRAMES 6
 #define GLOW_INTERVAL 11
-#define GLOW_SPAWN_FRAMES 44
+#define GLOW_LAST_SPAWN 44 // the frame of the fifth and last glow
 #define IMPACT_FRAME 42
 
-// The colours of the glow are set as words.
+// The colours of the glow are set as words. The union is needed by the compiler: PRIM_WORD(glow.color) differs.
 typedef union {
     GlowWork glow;
     struct {
@@ -125,6 +124,7 @@ void MagicSpawnHitGlow(s32 target) {
     }
 }
 
+// Starts a glow every 11 frames, at a random height on the target.
 void MagicUpdateHitGlows(void) {
     HadesHitEffect* slot;
     HadesHitEffect* child;
@@ -142,7 +142,7 @@ void MagicUpdateHitGlows(void) {
             child->color = 0;
             child->colorFrames = COLOR_FRAMES;
         }
-        if (slot->frame >= GLOW_SPAWN_FRAMES) {
+        if (slot->frame >= GLOW_LAST_SPAWN) {
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
@@ -169,7 +169,7 @@ void MagicStartHits(void) {
         slot = &CURRENT_EFFECT->base;
         if (slot->frame == 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-            g_MagicFinished |= 0x80000000;
+            g_MagicFinished |= 0x80000000; // the sign: the other tasks end when it is negative
         }
         if (slot->frame == 2) {
             MagicAnimationRegister(g_MagicTargets, g_MagicCaster, 2, MagicHitTarget);

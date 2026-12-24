@@ -7,22 +7,22 @@
 #include "attack_target.h"
 #include "geometry.h"
 
-// Four rings leave the caster, hang swaying around the targets, then grow and fade away.
+// Four spheres of gas leave the caster, hang swaying around the targets, then grow and fade away.
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // pad: where a ring is in its sway
+    SVECTOR pos; // pad: where a sphere is in its sway
     s16 velocityX;
     s16 velocityY;
     s16 velocityZ;
     s16 delay;
     s16 angle;
     s16 spin;
-    s16 size;   // of the attack: how far from the middle the rings hang
+    s16 size;   // of the attack: the least distance of the spheres from the middle
     s16 growth; // of the attack: their spread in height
     s16 waited;
     s16 index;
-} MagicRingEffect;
+} MagicBeastEffect;
 
 // The renderer's variables, in the scratchpad.
 typedef struct {
@@ -44,37 +44,36 @@ typedef struct {
     u8 padD8[4];
     CVECTOR color;
     CVECTOR farColor;
-} RingWork;
+} SphereWork;
 
-#define RING_WORK ((RingWork*)0x1F800000)
-#define CASTER_BONE 10
+#define SPHERE_WORK ((SphereWork*)0x1F800000)
 
-// Of a ring: it flies to its place, sways there, then turns red, grows and gets dark.
-#define RING_FLIGHT_FRAMES 6
-#define RING_GROW_FRAME 20
-#define RING_DARK_FRAME 26
-#define RING_FRAMES 42
+// Of a sphere: it flies to its place, sways there, then turns red, grows and gets dark.
+#define SPHERE_FLIGHT_FRAMES 6
+#define SPHERE_GROW_FRAME 20
+#define SPHERE_DARK_FRAME 26
+#define SPHERE_LAST_FRAME 42
 
 // Of the attack
 #define STAGE_DARKEN_FRAME 8
-#define RINGS_FRAME 25
-#define RINGS 4
+#define SPHERES_FRAME 25
+#define SPHERES 4
 #define HIT_FRAME 62
 #define STAGE_BRIGHTEN_FRAME 66
 #define STAGE_FADE_FRAMES 8
 #define STAGE_LEVEL_STEP 0x180
 
-extern MagicRingEffect g_BattleEffectSlots[];
+extern MagicBeastEffect g_BattleEffectSlots[];
 extern s32 g_MagicSparkModel[];
 extern s32 g_MagicSparkSizes[];
-extern s32 g_MagicRingModel[];
+extern s32 g_MagicSphereModel[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCasterPos;
-extern s32 g_MagicRingCount;
-extern SVECTOR g_MagicRingTilts[16];
+extern s32 g_MagicSphereCount;
+extern SVECTOR g_MagicSphereTilts[16];
 extern s32 g_MagicSoundPlayed;
 
-static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
+static ModelFaceFT3* AddSphereFaces(SphereWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     POLY_FT3* prim = work->prim;
     s32 count = *list;
@@ -82,6 +81,7 @@ static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
     s32 i;
 
     for (i = 0; i < count; i++, face++) {
+        // The offsets are unsigned here, else it does not match.
         work->vertices[0] = *MODEL_VERTEX(pool, (u16)face->v0);
         work->vertices[1] = *MODEL_VERTEX(pool, (u16)face->v1);
         work->vertices[2] = *MODEL_VERTEX(pool, (u16)face->v2);
@@ -124,19 +124,19 @@ static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
     return face;
 }
 
-static void* AddRingModel(RingWork* work) {
+static void* AddSphereModel(SphereWork* work) {
     u8* pool = MODEL_POOL(work->model);
     u16* list = (u16*)(pool + *work->model);
 
-    work->tpage = *(u32*)list & 0xFFFF0000;
+    work->tpage = *(u32*)list & 0xFFFF0000; // the word holds the number of faces and the page
     SetSpadStack(SPAD_STACK);
-    AddRingFaces(work, pool, list);
+    AddSphereFaces(work, pool, list);
     ResetSpadStack();
     return work->prim;
 }
 
 void MagicDrawSpark(void) {
-    MagicRingEffect* effect = CURRENT_EFFECT;
+    MagicBeastEffect* effect = CURRENT_EFFECT;
     s32 size;
 
     if (effect->waited < effect->delay) {
@@ -162,10 +162,10 @@ void MagicDrawSpark(void) {
     }
 }
 
-// Each ring is drawn twice, the second time smaller and turning the other way.
-void MagicDrawRing(void) {
-    MagicRingEffect* effect = CURRENT_EFFECT;
-    RingWork* work;
+// Each sphere is drawn twice, the second time smaller and turning the other way at half the speed.
+void MagicDrawSphere(void) {
+    MagicBeastEffect* effect = CURRENT_EFFECT;
+    SphereWork* work;
     s32 sway;
     SVECTOR rotation;
     MATRIX outer;
@@ -193,60 +193,60 @@ void MagicDrawRing(void) {
     inner.t[0] = effect->pos.vx;
     inner.t[1] = effect->pos.vy;
     inner.t[2] = effect->pos.vz;
-    rotation.vx = g_MagicRingTilts[effect->index].vx;
+    rotation.vx = g_MagicSphereTilts[effect->index].vx;
     rotation.vy = 0;
-    rotation.vz = g_MagicRingTilts[effect->index].vz;
+    rotation.vz = g_MagicSphereTilts[effect->index].vz;
     RotMatrix(&rotation, &tilt);
     MulMatrix2(&tilt, &outer);
     MulMatrix2(&tilt, &inner);
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&outer, &scale);
-    scale.vx = scale.vy = scale.vz = (s16)(effect->size / 3) * 2;
+    scale.vx = scale.vy = scale.vz = effect->size / 3 * 2;
     ScaleMatrix(&inner, &scale);
     CompMatrix(&g_BattleWorldView.m, &outer, &outer);
     SetRotMatrix(&outer);
     SetTransMatrix(&outer);
-    work = RING_WORK;
-    work->model = g_MagicRingModel;
-    RING_WORK->otLen = 12;
-    RING_WORK->ot = g_cDb->ot;
-    RING_WORK->prim = g_MagicPrimBuffer;
-    if (effect->frame >= RING_GROW_FRAME) {
-        RING_WORK->color.r = RING_WORK->color.g = RING_WORK->color.b = 0x80;
-        RING_WORK->farColor.r = 0xC0;
-        RING_WORK->farColor.g = RING_WORK->farColor.b = 0x40;
-        RING_WORK->tint = (effect->frame - RING_GROW_FRAME) * 186;
-        if (effect->frame >= RING_DARK_FRAME) {
-            RING_WORK->dark = (effect->frame - RING_DARK_FRAME) << 8;
+    work = SPHERE_WORK;
+    work->model = g_MagicSphereModel;
+    SPHERE_WORK->otLen = 12;
+    SPHERE_WORK->ot = g_cDb->ot;
+    SPHERE_WORK->prim = g_MagicPrimBuffer;
+    if (effect->frame >= SPHERE_GROW_FRAME) {
+        SPHERE_WORK->color.r = SPHERE_WORK->color.g = SPHERE_WORK->color.b = 0x80;
+        SPHERE_WORK->farColor.r = 0xC0;
+        SPHERE_WORK->farColor.g = SPHERE_WORK->farColor.b = 0x40;
+        SPHERE_WORK->tint = (effect->frame - SPHERE_GROW_FRAME) * 186;
+        if (effect->frame >= SPHERE_DARK_FRAME) {
+            SPHERE_WORK->dark = (effect->frame - SPHERE_DARK_FRAME) << 8;
         } else {
-            RING_WORK->dark = 0;
+            SPHERE_WORK->dark = 0;
         }
     } else {
-        RING_WORK->color.r = RING_WORK->color.g = RING_WORK->color.b = 0x80;
-        RING_WORK->tint = RING_WORK->dark = 0;
+        SPHERE_WORK->color.r = SPHERE_WORK->color.g = SPHERE_WORK->color.b = 0x80;
+        SPHERE_WORK->tint = SPHERE_WORK->dark = 0;
     }
-    g_MagicPrimBuffer = AddRingModel(work);
+    g_MagicPrimBuffer = AddSphereModel(work);
     CompMatrix(&g_BattleWorldView.m, &inner, &inner);
     SetRotMatrix(&inner);
     SetTransMatrix(&inner);
-    if (effect->frame >= RING_GROW_FRAME) {
+    if (effect->frame >= SPHERE_GROW_FRAME) {
         work->color.r = work->color.g = work->color.b = 0x60;
         work->farColor.r = 0x50;
         work->farColor.g = work->farColor.b = 0x28;
     }
-    g_MagicPrimBuffer = AddRingModel(work);
-    if (effect->frame >= RING_FRAMES) {
+    g_MagicPrimBuffer = AddSphereModel(work);
+    if (effect->frame >= SPHERE_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         effect->angle += effect->spin;
-        if (effect->frame < RING_FLIGHT_FRAMES) {
+        if (effect->frame < SPHERE_FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocityX;
             effect->pos.vy += effect->velocityY;
             effect->pos.vz += effect->velocityZ;
             effect->velocityX -= effect->velocityX >> 2;
             effect->velocityZ -= effect->velocityZ >> 2;
-        } else if (effect->frame < RING_GROW_FRAME) {
+        } else if (effect->frame < SPHERE_GROW_FRAME) {
             sway = rsin(effect->pos.pad);
             effect->pos.pad += rand() % 44 + 150;
             effect->pos.vy += (sway * 80) >> 12;
@@ -258,7 +258,7 @@ void MagicDrawRing(void) {
                 effect->growth = 0;
             }
         }
-        if (effect->frame == RING_GROW_FRAME && !g_MagicSoundPlayed) {
+        if (effect->frame == SPHERE_GROW_FRAME && !g_MagicSoundPlayed) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x175);
             g_MagicSoundPlayed = true;
         }
@@ -268,8 +268,8 @@ void MagicDrawRing(void) {
 
 // Sparks around a place. Nothing starts this.
 void MagicUpdateSparks(void) {
-    MagicRingEffect* effect;
-    MagicRingEffect* child;
+    MagicBeastEffect* effect;
+    MagicBeastEffect* child;
     s32 count;
     s32 radius;
     s32 spread;
@@ -306,13 +306,13 @@ void MagicUpdateSparks(void) {
 }
 
 void MagicUpdateAttack(void) {
-    MagicRingEffect* effect;
-    MagicRingEffect* child;
+    MagicBeastEffect* effect;
+    MagicBeastEffect* child;
     SVECTOR rotation;
     SVECTOR goal;
     MATRIX matrix;
     VECTOR direction;
-    s32 scale;
+    s32 scale; // also the distance of a goal from the middle
     s32 level;
     s32 angle;
     s32 i;
@@ -321,12 +321,11 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == RINGS_FRAME) {
-        BattleGetPartPosition(
-            g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[CASTER_BONE], &g_MagicCasterPos);
+    if (effect->frame == SPHERES_FRAME) {
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HEAD_BONE], &g_MagicCasterPos);
         angle = rand() % 0x1000;
         rotation.vx = rotation.vz = 0;
-        for (i = 0; i < RINGS; i++) {
+        for (i = 0; i < SPHERES; i++) {
             angle += rand() % 0x200 + 0x200;
             rotation.vy = angle;
             RotMatrix(&rotation, &matrix);
@@ -335,12 +334,12 @@ void MagicUpdateAttack(void) {
             goal.vx = effect->pos.vx + ((scale * direction.vx) >> 12);
             goal.vy = effect->pos.vy + rand() % effect->growth - (effect->growth >> 1);
             goal.vz = effect->pos.vz + ((scale * direction.vz) >> 12);
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
             child->pos = g_MagicCasterPos;
             child->pos.pad = (rand() % 2) << 11;
-            child->velocityX = (goal.vx - g_MagicCasterPos.vx) / RING_FLIGHT_FRAMES * 2;
-            child->velocityY = (goal.vy - g_MagicCasterPos.vy) / RING_FLIGHT_FRAMES;
-            child->velocityZ = (goal.vz - g_MagicCasterPos.vz) / RING_FLIGHT_FRAMES * 2;
+            child->velocityX = (goal.vx - g_MagicCasterPos.vx) / SPHERE_FLIGHT_FRAMES * 2;
+            child->velocityY = (goal.vy - g_MagicCasterPos.vy) / SPHERE_FLIGHT_FRAMES;
+            child->velocityZ = (goal.vz - g_MagicCasterPos.vz) / SPHERE_FLIGHT_FRAMES * 2;
             child->delay = rand() % 7 + i;
             child->angle = rand() % 0x1000;
             child->spin = rand() % 320 + 0x100;
@@ -349,10 +348,10 @@ void MagicUpdateAttack(void) {
             child->size = ((child->size * scale) >> 12) / 20;
             child->growth = child->size * 6;
             child->waited = 0;
-            child->index = g_MagicRingCount;
-            g_MagicRingTilts[g_MagicRingCount].vx = rand() % 0x1000;
-            g_MagicRingTilts[g_MagicRingCount].vz = rand() % 0x1000;
-            g_MagicRingCount++;
+            child->index = g_MagicSphereCount;
+            g_MagicSphereTilts[g_MagicSphereCount].vx = rand() % 0x1000;
+            g_MagicSphereTilts[g_MagicSphereCount].vz = rand() % 0x1000;
+            g_MagicSphereCount++;
         }
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x14D);
     }
@@ -378,13 +377,12 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicRingEffect* slots;
-    MagicRingEffect* effect;
+    MagicBeastEffect* effect;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    effect = CURRENT_EFFECT;
+    effect->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
-    slots = g_BattleEffectSlots;
-    effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -0x380;
     effect->size = 0x700;
@@ -397,6 +395,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    g_MagicRingCount = 0;
+    g_MagicSphereCount = 0;
     g_MagicSoundPlayed = false;
 }

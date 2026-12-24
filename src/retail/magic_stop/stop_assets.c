@@ -11,10 +11,10 @@ s32 g_MagicClockHandModel[] = {
 #include "magic_stop/g_MagicClockHandModel.inc"
 };
 
-s32 g_MagicClockFaceModel[] = {
-#include "magic_stop/g_MagicClockFaceModel.inc"
+s32 g_MagicClockBodyModel[] = {
+#include "magic_stop/g_MagicClockBodyModel.inc"
 };
 
-s32 g_MagicClockRimModel[] = {
-#include "magic_stop/g_MagicClockRimModel.inc"
+s32 g_MagicClockDialModel[] = {
+#include "magic_stop/g_MagicClockDialModel.inc"
 };

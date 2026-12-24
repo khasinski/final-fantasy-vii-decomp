@@ -4,8 +4,8 @@
 
 extern s32 g_MagicTargetMask;
 
-// The clock of the death sentence.
+// The card is The World: it stops the target, with the clock and the sound of the effect stop.
 void MagicCardResolve(s32 target, s32 caster) {
     MagicAttachTarget(target, caster);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0x57);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), SFX_STOP);
 }

@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// The two entries of the overlay fire the same beam in two colours.
-extern s32 g_MagicOrange;
+// The two entries of the overlay fire the same beam in blue and in yellow.
+extern s32 g_MagicYellow;
 
 #endif

@@ -3,7 +3,6 @@
 #include "play_sound.h"
 
 #define ROUNDS_START 42
-#define FOOT_BONE 11 // of boneIndices
 
 // The rest of the time line, in frames
 #define ORB_FRAME 20
@@ -19,7 +18,6 @@
 #define BURST_FADE_FRAME 32
 #define FLASH_FRAMES 20
 
-
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;
@@ -30,7 +28,7 @@ extern SVECTOR g_MagicBeside;
 extern s16 g_MagicTargetAngle;
 extern s16 g_MagicTarget;
 
-// Shines below the caster and sends out rays in random directions.
+// Shines behind the caster, below their hand, and sends out rays in random directions.
 void MagicDrawBurst(void) {
     MATRIX local; // unused, like `view`: left over, MagicDrawBushinBeam in bushin2_rings.c has them for its model
     MATRIX view;
@@ -39,9 +37,9 @@ void MagicDrawBurst(void) {
     Bushin2Effect* ray;
     s32 z;
 
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[6], &pos);
+    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &pos);
     z = pos.vz;
-    if (g_BattleModels[g_MagicCaster].rootRot.vy == 0) {
+    if (MODEL_ROTATION(g_MagicCaster)->vy == 0) {
         z += 500;
     } else {
         z -= 500;
@@ -59,7 +57,7 @@ void MagicDrawBurst(void) {
         effect->scale += (s16)(10 - effect->frame) * 20;
     }
     if (effect->frame < 28) {
-        ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinSlashB)];
+        ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinRayB)];
         ray->pos.vx = pos.vx;
         ray->pos.vy = pos.vy;
         ray->pos.vz = pos.vz;
@@ -90,7 +88,8 @@ void MagicDrawFlash(void) {
     }
 }
 
-// The placement of the root of a model has the layout of a bone.
+// The placement of the root of a model has the layout of a bone. The sounds of a hit need it,
+// MODEL_POS does not match there.
 #define CASTER_ROOT ((BattleModelSub*)&g_BattleModels[g_MagicCaster].stageMatrix)
 #define PLAY_CASTER_SOUND(op, sound) PLAY_SOUND_AT(MODEL_POS(g_MagicCaster), op, sound)
 
@@ -119,7 +118,7 @@ void MagicUpdateBushin(void) {
         MagicSpawnBushinDust(MODEL_POS(g_MagicCaster), 200, -100, 2);
     }
     if (effect->frame == WALK_FRAME) {
-        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x1A);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, SFX_RUN_TO_ENEMY);
     }
     if (effect->frame == 18 || effect->frame == 185 || effect->frame == 245) {
         g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
@@ -138,7 +137,7 @@ void MagicUpdateBushin(void) {
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT1, 0x188);
     }
     if (effect->frame == 30) {
-        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, SFX_NULL); // silence
     }
     if (effect->frame == BURST_FRAME) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)].scale = 0x80;
@@ -259,7 +258,7 @@ void MagicUpdateBushin(void) {
                 }
             }
             PLAY_SOUND_AT(&CASTER_ROOT->trans, AKAO_PLAY_SLOT2, 0x13C);
-            PLAY_SOUND_AT(&CASTER_ROOT->trans, AKAO_PLAY_SLOT1, 0x1B);
+            PLAY_SOUND_AT(&CASTER_ROOT->trans, AKAO_PLAY_SLOT1, SFX_SWORD_CRIT);
         } else {
             for (i = 0; i < 4; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinRingB)];

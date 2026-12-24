@@ -9,7 +9,7 @@ extern SpriteRenderDesc g_MagicStone;
 extern ModelRenderDesc g_MagicWave;
 extern SpriteRenderDesc g_MagicWaveShadow;
 
-// The blue version keeps the scale of the wave in a variable and draws the shadow into the other buffer.
+// The blue version keeps the scale of the wave in a global and draws the shadow into the buffer of the battle.
 #ifdef HEAT_WAVE_BLUE
 extern VECTOR g_MagicWaveScale;
 #define WAVE_SCALE g_MagicWaveScale
@@ -19,11 +19,11 @@ extern VECTOR g_MagicWaveScale;
 #define WAVE_SHADOW_BUFFER g_MagicPrimBuffer
 #endif
 
-#define ROCK_FRAMES 15
+#define DEBRIS_FRAMES 15 // of a rock or a stone
 #define WAVE_FRAMES 20
-#define WAVE_SPEED 240
+#define WAVE_SPEED 240 // of the edge where the debris rises
 
-// A rock chunk that turns while it rises.
+// A rock that turns and gets dark while it rises.
 void MagicDrawRock(void) {
     MATRIX world;
     MATRIX view;
@@ -49,12 +49,13 @@ void MagicDrawRock(void) {
     if (!g_BattlePaused) {
         effect->pos.vy -= 100;
         effect->angle += 0x100;
-        if (++effect->frame == ROCK_FRAMES) {
+        if (++effect->frame == DEBRIS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
+// The same for a small stone, which is a sprite and does not turn.
 void MagicDrawStone(void) {
     MagicHeatEffect* effect = CURRENT_EFFECT;
 
@@ -64,13 +65,14 @@ void MagicDrawStone(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 300;
-        if (++effect->frame == ROCK_FRAMES) {
+        if (++effect->frame == DEBRIS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// The wave that runs out over the ground. Stones and rocks rise along its edge.
+// The wave, a flat ring, spreads at the height of the orb, its shadow below it on the ground. Rocks, stones and
+// explosions come out of the ground in a growing circle.
 void MagicDrawWave(void) {
 #ifndef HEAT_WAVE_BLUE
     VECTOR scale;
@@ -80,7 +82,6 @@ void MagicDrawWave(void) {
     MATRIX world;
     MagicHeatEffect* effect = CURRENT_EFFECT;
     MagicHeatEffect* child;
-    s16 stoneRadius;
     s16 radius;
     s16 angle;
     s16 i;
@@ -114,9 +115,9 @@ void MagicDrawWave(void) {
     g_MagicWaveShadow.color.r = g_MagicWaveShadow.color.g = g_MagicWaveShadow.color.b = 0x80 - effect->frame * 6;
     WAVE_SHADOW_BUFFER = BattleSpriteAnimAdd(&g_MagicWaveShadow, g_cDb->ot, 12, WAVE_SHADOW_BUFFER);
     if (!g_BattlePaused) {
-        stoneRadius = effect->frame * WAVE_SPEED;
         radius = effect->frame * WAVE_SPEED;
 #ifdef HEAT_WAVE_BLUE
+        // Bug of the original: only one stone, the loop places the same one twice.
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
 #endif
         for (i = 0; i < 2; i++) {
@@ -124,8 +125,8 @@ void MagicDrawWave(void) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
 #endif
             angle = rand() % 4096;
-            child->pos.vx = (rcos(angle) * stoneRadius) >> 12;
-            child->pos.vz = (rsin(angle) * stoneRadius) >> 12;
+            child->pos.vx = (rcos(angle) * radius) >> 12;
+            child->pos.vz = (rsin(angle) * radius) >> 12;
             child->pos.vy = 0;
             child->shape = rand() % 16;
         }

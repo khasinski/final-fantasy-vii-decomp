@@ -3,28 +3,27 @@
 #include "brizag_pillar.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-#define CRYSTAL_FRAME 18
+#define BASIN_FRAME 18
 #define SPIKES_FRAME 20
 #define FLARE_FRAME 28
 #define ROCK_FRAME 52
-#define NEEDLES_FRAME 53
+#define PLUMES_FRAME 53
 #define WAVE_FRAME 54
 #define HIT_FRAME 62
 #define ATTACK_FRAMES 70
-#define STAGE_FADE_FRAMES 10
 
 void MagicDrawFlare(void);
-void MagicDrawCrystal(void);
+void MagicDrawBasin(void);
 void MagicDrawRock(void);
 void MagicDrawWave(void);
 void MagicSpawnSpikes(void);
-void MagicSpawnNeedles(void);
-void MagicDrawPillar(void);
+void MagicSpawnPlumes(void);
+void MagicDrawArc(void);
 
-// Pillars and spikes, a crystal that grows, then a rock falls on it and both break.
+// Bands of light, a basin of ice that grows on the ground, and spikes. Then a rock falls into the basin and both break.
 void MagicUpdateAttack(void) {
     MagicIceEffect* effect;
-    MagicPillarEffect* pillar;
+    MagicArcEffect* arc;
     MagicIceEffect* child;
     s32 level;
     s32 i;
@@ -33,17 +32,17 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame < PILLAR_SPAWN_FRAMES) {
-        for (i = 0; i < PILLAR_COUNT; i++) {
-            if (effect->frame == g_MagicPillars[i].startFrame) {
-                pillar = (MagicPillarEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 0);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 1);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 2);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 3);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 4);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 5);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 6);
+    if (effect->frame < ARC_SPAWN_FRAMES) {
+        for (i = 0; i < ARC_COUNT; i++) {
+            if (effect->frame == g_MagicArcs[i].startFrame) {
+                arc = (MagicArcEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawArc)];
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 0);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 1);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 2);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 3);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 4);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 5);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 6);
             }
         }
     }
@@ -53,8 +52,8 @@ void MagicUpdateAttack(void) {
         child->scale = effect->scale;
         child->step = 0;
     }
-    if (effect->frame == CRYSTAL_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
+    if (effect->frame == BASIN_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBasin)];
         child->pos = effect->pos;
         child->pos.vy = 0;
         child->scale = 0;
@@ -69,8 +68,8 @@ void MagicUpdateAttack(void) {
         ICE_WORK->center.vy = 900;
         ICE_WORK->center.vz = 0;
         MagicInitShards(ICE_WORK);
-        ICE_WORK->model = g_MagicCrystal;
-        ICE_WORK->shards = g_MagicCrystalShards;
+        ICE_WORK->model = g_MagicIceBasin;
+        ICE_WORK->shards = g_MagicBasinShards;
         ICE_WORK->center.vx = 0;
         ICE_WORK->center.vy = 300;
         ICE_WORK->center.vz = 0;
@@ -91,8 +90,8 @@ void MagicUpdateAttack(void) {
         child->scale = 0;
         child->growth = (effect->scale << 12) / 3600;
     }
-    if (effect->frame == NEEDLES_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnNeedles)];
+    if (effect->frame == PLUMES_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnPlumes)];
         child->pos = effect->pos;
         child->scale = effect->scale;
     }

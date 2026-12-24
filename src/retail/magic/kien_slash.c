@@ -8,9 +8,10 @@ extern SpriteRenderDesc g_MagicBurst;
 extern MATRIX g_MagicBurstMatrix;
 extern MATRIX g_MagicBurstTurn;
 
-// Like a billboard, but turned in the world.
+// For a sprite that is turned in the world and does not face the camera. Original bug: only the diagonal of the matrix
+// is set, the rest is left from the last frame.
 MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
-    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c gets it from `pos`
+    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c normalizes the place into it
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);

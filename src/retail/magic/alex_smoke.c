@@ -13,7 +13,8 @@ void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale) {
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc, g_cDb->ot, 12, g_BattlePrim);
 }
 
-// Rises while it goes round the middle; vel.vx is the angle of a step.
+// Rises while it goes round the middle; vel.vx is the angle of a step. It is drawn once more after its last picture
+// and shows nothing then: the mark of the next animation in the data reads as a frame without quads.
 void MagicUpdateSwirlSmoke(MagicParticle* slot) {
     s32 s;
     s32 c;
@@ -30,6 +31,7 @@ void MagicUpdateSwirlSmoke(MagicParticle* slot) {
     s = rsin(slot->vel.vx);
     c = rcos(slot->vel.vx);
     slot->pos.vx = (c * slot->pos.vx + s * slot->pos.vz) >> 12;
+    // An error of the original: the new x is used, so the step is not quite a rotation.
     slot->pos.vz = (-s * slot->pos.vx + c * slot->pos.vz) >> 12;
 }
 
@@ -127,7 +129,7 @@ void MagicUpdateDebris(void) {
     effect->spin.axis[2] += 32;
 }
 
-// Around the upper part of Alexander, on the side of the targets.
+// Around the upper part of Alexander, except right behind him.
 void MagicSpawnDebris(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexEffect* debris;
@@ -156,7 +158,7 @@ void MagicSpawnDebris(void) {
     }
 }
 
-// Sinks to the ground.
+// Sinks evenly until its animation ends.
 void MagicUpdateFallingSmoke(MagicParticle* slot) {
     MagicDrawAlexSmoke(&slot->pos, slot->frame, slot->scale);
     if (!g_BattlePaused) {
@@ -168,6 +170,7 @@ void MagicUpdateFallingSmoke(MagicParticle* slot) {
     }
 }
 
+// Clouds that sink before Alexander, on the side of the targets.
 // Declared with a result that it never sets; as a void function it does not match.
 s32 MagicSpawnFallingSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;

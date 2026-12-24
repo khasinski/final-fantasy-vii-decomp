@@ -3,12 +3,12 @@
 
 void MagicStart(); // called without a prototype
 
-void MagicStartWhite(void) {
-    g_MagicOrange = 0;
+void MagicStartBlue(void) {
+    g_MagicYellow = 0;
     MagicStart();
 }
 
-void MagicStartOrange(void) {
-    g_MagicOrange = 1;
+void MagicStartYellow(void) {
+    g_MagicYellow = 1;
     MagicStart();
 }

@@ -5,23 +5,23 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 tilt;
+    s16 heading; // the turn about the vertical axis
     s16 angle; // around the target
     s16 start; // the angle it started from
-    s16 spin;
-    s16 roll;
+    s16 spin; // of the hand
+    s16 tilt; // clock and hand tip over as they leave the circle
     s16 radius;
-    s16 size; // of the shape: how far it has changed to the next one
+    s16 size; // the scale. Of the task that bends the clocks: how far the shape has changed to the next one
     s16 growth;
-    s16 route; // to the camera
+    s16 route; // to the camera, see MagicHeistRoute
     s16 pad1E;
 } MagicHeistEffect;
 
 #define CIRCLE_FRAMES 20
-#define THIEF_FRAMES 41
-#define WINGS_DISTANCE 60 // from the thief, reached at 3 a frame
+#define CLOCK_FRAMES 41
+#define HAND_DISTANCE 60 // of the hand from the clock, reached at 3 a frame
 
-// Where a thief leaves its circle, seen from the camera. From there it flies past the camera.
+// Where a clock leaves its circle, seen from the camera. From there it flies past the camera.
 enum MagicHeistRoute {
     ROUTE_NONE, // it still circles
     ROUTE_RIGHT,
@@ -32,20 +32,20 @@ enum MagicHeistRoute {
 
 extern MagicHeistEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // of the thief
+extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // the ones of g_MagicClockModel
 
-extern s32 g_MagicThiefModel[];
-extern s32 g_MagicWingsModel[];
+extern s32 g_MagicClockModel[];
+extern s32 g_MagicHandModel[];
 extern SVECTOR g_MagicShapeChange[SHAPE_VERTICES];
 
-// Circles the target, then flies past the camera.
-void MagicDrawThief(void) {
+// A clock whose hand spins in front of it. It circles the target, then flies past the camera.
+void MagicDrawClock(void) {
     SVECTOR rotation;
     SVECTOR turn;
     SVECTOR offset;
     MATRIX matrix;
     MATRIX view;
-    MATRIX wings;
+    MATRIX hand;
     VECTOR scale;
     VECTOR direction;
     VECTOR camera;
@@ -54,12 +54,12 @@ void MagicDrawThief(void) {
     s32 value;
     s32 steps;
 
-    rotation.vx = effect->roll;
-    rotation.vy = effect->tilt - 0x400 + effect->start;
+    rotation.vx = effect->tilt;
+    rotation.vy = effect->heading - 0x400 + effect->start;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     rotation.vz = effect->spin;
-    RotMatrix(&rotation, &wings);
+    RotMatrix(&rotation, &hand);
     turn.vx = 0;
     turn.vy = effect->angle + effect->start;
     turn.vz = 0;
@@ -69,14 +69,14 @@ void MagicDrawThief(void) {
     offset.vz = 0;
     ApplyMatrix(&view, &offset, (VECTOR*)matrix.t);
     value = effect->frame * 3;
-    offset.vx += value > WINGS_DISTANCE ? WINGS_DISTANCE : value;
-    ApplyMatrix(&view, &offset, (VECTOR*)wings.t);
+    offset.vx += value > HAND_DISTANCE ? HAND_DISTANCE : value;
+    ApplyMatrix(&view, &offset, (VECTOR*)hand.t);
     matrix.t[0] += effect->pos.vx;
     matrix.t[1] += effect->pos.vy;
     matrix.t[2] += effect->pos.vz;
-    wings.t[0] += effect->pos.vx;
-    wings.t[1] += effect->pos.vy;
-    wings.t[2] += effect->pos.vz;
+    hand.t[0] += effect->pos.vx;
+    hand.t[1] += effect->pos.vy;
+    hand.t[2] += effect->pos.vz;
     if (effect->route == ROUTE_NONE && effect->frame >= CIRCLE_FRAMES) {
         direction.vx = effect->pos.vx - matrix.t[0];
         direction.vy = 0;
@@ -143,38 +143,38 @@ void MagicDrawThief(void) {
         matrix.t[0] += (offset.vx - matrix.t[0]) / steps * value;
         matrix.t[1] += (offset.vy - matrix.t[1]) / steps * value;
         matrix.t[2] += (offset.vz - matrix.t[2]) / steps * value;
-        wings.t[0] += (offset.vx - wings.t[0]) / steps * value;
-        wings.t[1] += (offset.vy - wings.t[1]) / steps * value;
-        wings.t[2] += (offset.vz - wings.t[2]) / steps * value;
+        hand.t[0] += (offset.vx - hand.t[0]) / steps * value;
+        hand.t[1] += (offset.vy - hand.t[1]) / steps * value;
+        hand.t[2] += (offset.vz - hand.t[2]) / steps * value;
     }
     scale.vx = scale.vy = scale.vz = effect->size;
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SCRATCH_MODEL->model = g_MagicThiefModel;
+    SCRATCH_MODEL->model = g_MagicClockModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    CompMatrix(&g_BattleWorldView.m, &wings, &view);
+    CompMatrix(&g_BattleWorldView.m, &hand, &view);
     view.t[2] -= effect->frame * 2;
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    SCRATCH_MODEL->model = g_MagicWingsModel;
+    SCRATCH_MODEL->model = g_MagicHandModel;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= THIEF_FRAMES) {
+    if (effect->frame >= CLOCK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->tilt -= 0x100;
+        effect->heading -= 0x100;
         effect->spin += 0x180;
         if (effect->route != ROUTE_NONE) {
-            effect->tilt += 0x180;
-            effect->roll += 0x40;
+            effect->heading += 0x180;
+            effect->tilt += 0x40;
         }
         if (effect->route == ROUTE_NONE) {
             effect->angle -= 0x100;
@@ -206,7 +206,7 @@ void MagicSubShape(SVECTOR* from, SVECTOR* to, SVECTOR* change) {
     }
 }
 
-// Bends the thief from one shape to the next, then hits the targets.
+// Bends the clocks from a triangle to a diamond and on to an octagon, then hits the targets.
 void MagicUpdateShape(void) {
     MagicHeistEffect* effect;
     s32 i;
@@ -219,16 +219,16 @@ void MagicUpdateShape(void) {
         if (effect->frame == 1) {
             effect->size = 0;
             effect->growth = 0x1000 / 6;
-            MagicSubShape(g_MagicFlyShape, g_MagicCircleShape, g_MagicShapeChange);
+            MagicSubShape(g_MagicTriangleShape, g_MagicDiamondShape, g_MagicShapeChange);
         }
-        MagicSetShape(g_MagicFlyShape);
+        MagicSetShape(g_MagicTriangleShape);
     } else {
         if (effect->frame == 7) {
             effect->size = 0;
             effect->growth = 0x1000 / 5;
-            MagicSubShape(g_MagicCircleShape, g_MagicEndShape, g_MagicShapeChange);
+            MagicSubShape(g_MagicDiamondShape, g_MagicOctagonShape, g_MagicShapeChange);
         }
-        MagicSetShape(g_MagicCircleShape);
+        MagicSetShape(g_MagicDiamondShape);
     }
     gteMIMefunc(g_MagicVertices, g_MagicShapeChange, SHAPE_VERTICES, effect->size);
     if (effect->frame == CIRCLE_FRAMES) {
@@ -242,18 +242,18 @@ void MagicUpdateShape(void) {
     effect->frame++;
 }
 
-// Another thief like the first one, which starts at a different angle.
-#define SPAWN_THIEF(effect, first, startAngle)                                                                         \
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawThief)];                                               \
+// Another clock like the first one, which starts at a different angle.
+#define SPAWN_CLOCK(effect, first, startAngle)                                                                         \
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClock)];                                               \
     effect->pos = first->pos;                                                                                          \
-    effect->tilt = effect->angle = effect->spin = effect->roll = 0;                                                    \
+    effect->heading = effect->angle = effect->spin = effect->tilt = 0;                                                 \
     effect->start = startAngle;                                                                                        \
     effect->radius = first->radius;                                                                                    \
     effect->size = first->size;                                                                                        \
     effect->growth = first->growth;                                                                                    \
     effect->route = ROUTE_NONE
 
-// Four thieves, a quarter turn apart.
+// Four clocks, a quarter turn apart.
 void MagicBeginAnimation(void) {
     MagicHeistEffect* first;
     MagicHeistEffect* effect;
@@ -272,7 +272,7 @@ void MagicBeginAnimation(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateShape);
     slots = g_BattleEffectSlots;
-    first = &slots[BattleEffectRegister(MagicDrawThief)];
+    first = &slots[BattleEffectRegister(MagicDrawClock)];
     if (count == 1) {
         BattleGetPartPosition(target, FIRST_BONE(target), &first->pos);
         first->radius = g_BattleModels[target].collisionRadius + 0xE0;
@@ -284,15 +284,15 @@ void MagicBeginAnimation(void) {
         first->pos.vy = -0x380;
         first->radius = 0x540;
     }
-    first->tilt = first->angle = first->spin = first->roll = 0;
+    first->heading = first->angle = first->spin = first->tilt = 0;
     first->start = 0;
     first->size = 0x400;
     first->growth = 0x100;
     first->route = ROUTE_NONE;
-    SPAWN_THIEF(effect, first, 0x400);
-    SPAWN_THIEF(effect, first, 0x800);
-    SPAWN_THIEF(effect, first, 0xC00);
-    MagicSetShape(g_MagicFlyShape);
+    SPAWN_CLOCK(effect, first, 0x400);
+    SPAWN_CLOCK(effect, first, 0x800);
+    SPAWN_CLOCK(effect, first, 0xC00);
+    MagicSetShape(g_MagicTriangleShape);
 }
 
 void MagicStart(s32 targets) {

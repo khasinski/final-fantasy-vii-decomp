@@ -19,6 +19,6 @@ extern s32 g_MagicStreakCount;
 
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);
-void MagicUpdateStage(void);
+void MagicUpdateFlashes(void);
 
 #endif

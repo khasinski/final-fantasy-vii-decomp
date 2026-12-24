@@ -5,7 +5,7 @@ extern SpriteRenderDesc g_MagicBlast;
 extern s32 g_MagicBlastFrames; // the count at the head of the sprite's data
 extern SpriteRenderDesc g_MagicShard;
 extern SpriteAnim* g_MagicShardAnimations[3];
-extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicArc;
 extern ModelRenderDesc g_MagicBurst;
 extern s32 g_MagicBurstOuterModel[];
 extern s32 g_MagicBurstInnerModel[];
@@ -84,8 +84,8 @@ void MagicDrawShard(void) {
     }
 }
 
-// One of five rings that spread over each other.
-void MagicDrawRing(void) {
+// One of five arcs above each other, wider towards the ground, that turn and spread. All but the lowest rise.
+void MagicDrawArc(void) {
     SVECTOR rotation;
     MATRIX world;
     MATRIX view;
@@ -107,8 +107,8 @@ void MagicDrawRing(void) {
 #ifndef FANG_SINGLE
     SetFarColor(0, 0, 0);
 #endif
-    g_MagicRing.color = effect->frame * 200;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicArc.color = effect->frame * 200;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicArc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->width += 0x200;
         effect->angle += 0x80;

@@ -4,16 +4,16 @@
 #include "hit_draw.h"
 
 #define DEBRIS_COUNT 12
-#define RAY_COUNT 12
+#define SPIKE_COUNT 12
 #define DEBRIS_KINDS 20
 #define EXPLODE_FRAME 15
 #define SHOCKWAVES_END 27
-#define BURN_START 33
-#define BURN_END 44
+#define ARCS_START 33
+#define ARCS_END 44
 #define HIT_FRAME 40
 #define ATTACK_FRAMES 50
 
-// The caster crumbles in small bursts, blows up and burns out.
+// Lightning flickers around the caster until it blows up. Electric arcs and flashes follow.
 void MagicUpdateAttack(void) {
     SVECTOR offset;
     SVECTOR rotation;
@@ -31,7 +31,7 @@ void MagicUpdateAttack(void) {
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
             child->pos.vy = effect->velocity.vy + rand() % 1200 - 600;
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
-            child->kind = rand() % BURST_SMALL_KINDS;
+            child->kind = rand() % BURST_LIGHTNING_KINDS;
         }
         if (effect->frame == EXPLODE_FRAME) {
             for (i = 0; i < DEBRIS_COUNT; i++) {
@@ -42,7 +42,7 @@ void MagicUpdateAttack(void) {
                 MagicRandomOffset(-300, 100, &child->velocity);
                 child->kind = rand() % DEBRIS_KINDS;
             }
-            for (i = 0; i < RAY_COUNT; i++) {
+            for (i = 0; i < SPIKE_COUNT; i++) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpike)];
                 child->pos.vx = effect->velocity.vx;
                 child->pos.vy = 0;
@@ -85,20 +85,20 @@ void MagicUpdateAttack(void) {
                 child->velocity.vx = (rsin(angle) * 60) >> 12;
                 child->velocity.vz = (rcos(angle) * 60) >> 12;
                 child->velocity.vy = -rand() % 40 - 120;
-                child->kind = BURST_FLYING;
+                child->kind = BURST_EXPLOSION;
             }
         }
-        if (effect->frame >= BURN_START && effect->frame < BURN_END) {
+        if (effect->frame >= ARCS_START && effect->frame < ARCS_END) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
             child->pos.vy = effect->velocity.vy + rand() % 1200 - 600;
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
-            child->kind = BURST_BURN_LARGE;
+            child->kind = BURST_ARC;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
             child->pos.vy = effect->velocity.vy + rand() % 1200 - 600;
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
-            child->kind = BURST_BURN_SMALL;
+            child->kind = BURST_FLASH;
         }
         if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);

@@ -5,9 +5,9 @@
 #include "attack_target.h"
 #include "work_types.h"
 
-// Angermax: the weapon glows at each of the hits on the targets, and sparks fly off.
+// Angermax: the gun arm flashes for each of the hits, and sparks fly off the targets.
 typedef struct {
-    s16 startFrame; // of the sequence of hits: the index of the next one
+    s16 startFrame; // of the sequence of hits: the index of the next one; of the light on the ground: dim
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -25,6 +25,7 @@ typedef struct {
 
 extern MagicAngermaxEffect g_BattleEffectSlots[];
 extern MagicHitWork* g_MagicHitWork;
+extern VectorWork* g_MagicFloorWork;
 extern s32 g_MagicTargets;
 
 void MagicDrawSpark(void);

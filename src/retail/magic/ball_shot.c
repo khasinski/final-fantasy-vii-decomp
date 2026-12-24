@@ -15,7 +15,7 @@ void MagicDrawBall(void) {
 
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], BLEND_ADD);
+        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
 #endif
         g_MagicBall.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -27,7 +27,7 @@ void MagicDrawBall(void) {
     }
 }
 
-// Fly for eight frames and leave an afterimage in each of them.
+// Fly for FLIGHT_FRAMES and leave an afterimage in each of them.
 void MagicUpdateBall(void) {
     MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
@@ -38,7 +38,7 @@ void MagicUpdateBall(void) {
         effect->pos.vz += effect->velocity.vz;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
         child->pos = effect->pos;
-        if (++effect->frame >= 8) {
+        if (++effect->frame >= FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

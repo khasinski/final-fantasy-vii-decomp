@@ -7,18 +7,18 @@ u_long g_MagicTexture[] = {
 #include "magic_beam/g_MagicTexture.inc"
 };
 
-s32 g_MagicBeamWhite[] = {
-#include "magic_beam/g_MagicBeamWhite.inc"
+s32 g_MagicBeamBlue[] = {
+#include "magic_beam/g_MagicBeamBlue.inc"
 };
 
-s32 g_MagicBeamOrange[] = {
-#include "magic_beam/g_MagicBeamOrange.inc"
+s32 g_MagicBeamYellow[] = {
+#include "magic_beam/g_MagicBeamYellow.inc"
 };
 
-s32 g_MagicGlowWhite[] = {
-#include "magic_beam/g_MagicGlowWhite.inc"
+s32 g_MagicGlowBlue[] = {
+#include "magic_beam/g_MagicGlowBlue.inc"
 };
 
-s32 g_MagicGlowOrange[] = {
-#include "magic_beam/g_MagicGlowOrange.inc"
+s32 g_MagicGlowYellow[] = {
+#include "magic_beam/g_MagicGlowYellow.inc"
 };

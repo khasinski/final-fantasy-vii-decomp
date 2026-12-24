@@ -2,15 +2,15 @@
 #include "effect.h"
 #include "targets.h"
 
-// A scattered beam: twenty flickering rays and a flare at the muzzle, while sparks burst all over the
-// targets.
+// A scattered beam: twenty rays of dashes that run outwards, a line through their middle and a glowing ball at the
+// muzzle, while sparks burst around the targets.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR angles;
-    s16 step; // through the ray's flicker
-    s16 kind;
+    s16 step; // of a ray: index in g_MagicRaySteps
+    s16 kind; // of a ray: enum MagicRayKind
     s16 length;
     s16 pad1A[3];
 } MagicBeamEffect;
@@ -18,16 +18,22 @@ typedef struct {
 #define BEAM_FRAMES 40
 #define FADE_START 33
 #define RAY_COUNT 20
-#define RAY_KINDS 2
-#define LONG_RAY_STEPS 20
-#define SHORT_RAY_STEPS 12
-#define REPEATED_STEPS 4 // at the end of the flicker
+#define SHORT_DASH_STEPS 20
+#define LONG_DASH_STEPS 12
+#define REPEATED_STEPS 4 // the last ones, when the dashes have come to the end of the ray
 #define ATTACK_FRAMES 50
 
+// Both rays get equally long.
+enum MagicRayKind {
+    RAY_SHORT_DASHES,
+    RAY_LONG_DASHES,
+    RAY_KINDS,
+};
+
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern s32 g_MagicWaveFrameCount;
-extern SpriteAnim g_MagicLongRay;
-extern SpriteAnim g_MagicShortRay;
+extern s32 g_MagicLineFrameCount;
+extern SpriteAnim g_MagicShortDashes;
+extern SpriteAnim g_MagicLongDashes;
 extern SpriteRenderDesc g_MagicGlow;
 extern s32 g_MagicGlowLevel;
 extern SpriteRenderDesc g_MagicRay;
@@ -39,13 +45,14 @@ extern s32* g_MagicMuzzleModels[4];
 extern s16 g_MagicMuzzleLevel;
 extern SVECTOR g_MagicMuzzleAngles;
 extern VECTOR g_MagicMuzzleScale;
-extern SpriteRenderDesc g_MagicWave;
-extern SVECTOR g_MagicWaveAngles;
+extern SpriteRenderDesc g_MagicLine;
+extern SVECTOR g_MagicLineAngles;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern MATRIX g_MagicBeamMatrix;
 extern s16 g_MagicBeamLength;
 
+// The light on the ground under the muzzle.
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MATRIX transform;
@@ -101,12 +108,12 @@ void MagicDrawRay(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicRay.frames = effect->kind == 0 ? &g_MagicLongRay : &g_MagicShortRay;
+    g_MagicRay.frames = effect->kind == RAY_SHORT_DASHES ? &g_MagicShortDashes : &g_MagicLongDashes;
     g_MagicRay.frameIndex = g_MagicRaySteps[effect->kind][effect->step];
     g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        steps = effect->kind == 0 ? LONG_RAY_STEPS : SHORT_RAY_STEPS;
+        steps = effect->kind == RAY_SHORT_DASHES ? SHORT_DASH_STEPS : LONG_DASH_STEPS;
         if (++effect->step == steps) {
             effect->step -= REPEATED_STEPS;
         }
@@ -146,13 +153,14 @@ void MagicDrawMuzzle(void) {
     }
 }
 
-void MagicDrawWave(void) {
+// Straight to the middle of the targets, once at the start.
+void MagicDrawLine(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
 
-    RotMatrix(&g_MagicWaveAngles, &matrix);
+    RotMatrix(&g_MagicLineAngles, &matrix);
     MulMatrix0(&g_MagicBeamMatrix, &matrix, &matrix);
     scale.vx = (g_MagicBeamLength << 12) / 2000;
     scale.vy = scale.vz = 0x4000;
@@ -163,10 +171,10 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicWave.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicWave, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicLine.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicLine, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++effect->frame == g_MagicWaveFrameCount) {
+        if (++effect->frame == g_MagicLineFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -206,7 +214,7 @@ void MagicUpdateBeam(void) {
             child->step = rand() % 8;
             child->kind = i % RAY_KINDS;
         }
-        SPAWN_AT_MUZZLE(MagicDrawWave);
+        SPAWN_AT_MUZZLE(MagicDrawLine);
         SPAWN_AT_MUZZLE(MagicDrawMuzzle);
         SPAWN_AT_MUZZLE(MagicDrawGlow);
         child->pos.vx = effect->pos.vx;

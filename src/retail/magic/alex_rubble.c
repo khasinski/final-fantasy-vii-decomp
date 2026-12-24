@@ -49,7 +49,7 @@ void MagicUpdateRubble(void) {
     }
 }
 
-// Black triangles on the ground, where the rubble came from.
+// Black triangles on the ground, scattered like the rubble but not at its places.
 void MagicDrawCracks(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     POLY_F3* poly = g_BattlePrim;

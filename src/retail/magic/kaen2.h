@@ -11,7 +11,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of the whole effect: where the target is
     s16 pad14;
-    s16 picture; // of a blast: enum MagicBlastKind; of the rubble: its model
+    s16 picture; // of a blast: enum MagicBlastKind; of the rubble: its picture
     s16 pad18[2];
     s16 target;
     s16 caster;
@@ -22,7 +22,7 @@ typedef struct {
 
 enum MagicBlastKind {
     BLAST_HIT,   // where a ball lands
-    BLAST_FLAME, // flies away from the target and slows down
+    BLAST_FLAME, // rises around the target and slows down
     BLAST_MOUTH, // where a ball leaves the caster
 };
 

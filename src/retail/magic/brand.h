@@ -5,7 +5,7 @@
 
 // Three bolts of lightning, then sparks, rings one above the other and a wave on the ground.
 typedef struct {
-    s16 startFrame; // of the attack: its target; of what is only drawn: the picture
+    s16 startFrame; // of the attack: its target; of a bolt or a spark: which picture or animation
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of a bolt: its rotation

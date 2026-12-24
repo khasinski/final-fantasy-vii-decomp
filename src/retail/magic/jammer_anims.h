@@ -1,4 +1,4 @@
-// Animations of jammer and jammer2
+// The rings and glints of jammer and jammer2
 #ifndef RETAIL_MAGIC_JAMMER_ANIMS_H
 #define RETAIL_MAGIC_JAMMER_ANIMS_H
 
@@ -46,7 +46,7 @@ static SPRITE_ANIM(1) s_RingAnim6 = {
     },
 };
 
-static SPRITE_ANIM(6) s_PuffAnim0 = {
+static SPRITE_ANIM(6) s_GlintAnim0 = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_ROW_64(0, 0, PAGE(1, 832, 0), PALETTE(14)),
         SPRITE_CELL(64, 0, 0, 1, PAGE(1, 832, 0), PALETTE(14)),
@@ -54,7 +54,7 @@ static SPRITE_ANIM(6) s_PuffAnim0 = {
     },
 };
 
-static SPRITE_ANIM(6) s_PuffAnim1 = {
+static SPRITE_ANIM(6) s_GlintAnim1 = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_ROW_64(SPRITE_PALETTE(1), 0, PAGE(1, 832, 0), PALETTE(15)),
         SPRITE_CELL(64, SPRITE_PALETTE(1), 0, 1, PAGE(1, 832, 0), PALETTE(15)),
@@ -62,7 +62,7 @@ static SPRITE_ANIM(6) s_PuffAnim1 = {
     },
 };
 
-static SPRITE_ANIM(6) s_PuffAnim2 = {
+static SPRITE_ANIM(6) s_GlintAnim2 = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_ROW_64(SPRITE_PALETTE(2), 0, PAGE(1, 832, 0), PALETTE(16)),
         SPRITE_CELL(64, SPRITE_PALETTE(2), 0, 1, PAGE(1, 832, 0), PALETTE(16)),

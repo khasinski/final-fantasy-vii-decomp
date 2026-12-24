@@ -1,25 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #ifdef RING_DETACHED
-#include "effect.h"
+#include "saikyo.h"
 
 #define RING_KINDS 7
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 angle;
-    s16 kind;
-    s16 pad18[4];
-} MagicJammerEffect;
-
-extern MagicJammerEffect g_BattleDetachedSlots[];
+typedef MagicWaveEffect MagicRingEffect;
 
 #define CURRENT_RING CURRENT_DETACHED
 #define RING_PRIM g_BattlePrim
 #else
 #include "jammer.h"
+
+typedef MagicJammerEffect MagicRingEffect;
 
 #define CURRENT_RING CURRENT_EFFECT
 #define RING_PRIM g_MagicPrimBuffer
@@ -28,13 +20,13 @@ extern MagicJammerEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicRing;
 extern SpriteAnim* g_MagicRingFrames[RING_KINDS];
 
-// Turns while it flies and fades in its last eight frames.
+// Turns while it flies and gets darker in its last seven frames.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;
     SVECTOR rotation;
     s32 flag;
-    MagicJammerEffect* effect = CURRENT_RING;
+    MagicRingEffect* effect = CURRENT_RING;
     s16 level;
     s16 i;
 

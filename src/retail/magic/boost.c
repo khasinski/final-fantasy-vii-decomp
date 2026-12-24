@@ -32,7 +32,7 @@ void MagicDrawDust(void) {
     }
 }
 
-// A ring of dust on the ground, then the hit.
+// The blow throws up dust from the ground to all sides. The flash of the impact and the damage come ten frames later.
 void MagicUpdateAttack(void) {
     MagicAttackEffect* effect = CURRENT_EFFECT;
     MagicAttackEffect* child;

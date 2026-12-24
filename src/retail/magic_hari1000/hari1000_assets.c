@@ -3,18 +3,18 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_Hari1000NeedleModel[] = {
-#include "magic_hari1000/g_Hari1000NeedleModel.inc"
+s32 g_MagicNeedleModel[] = {
+#include "magic_hari1000/g_MagicNeedleModel.inc"
 };
 
 u_long g_MagicNeedleTexture[] = {
 #include "magic_hari1000/g_MagicNeedleTexture.inc"
 };
 
-u_long g_MagicPuffTexture[] = {
-#include "magic_hari1000/g_MagicPuffTexture.inc"
+u_long g_MagicDebrisTexture[] = {
+#include "magic_hari1000/g_MagicDebrisTexture.inc"
 };
 
-u_long g_MagicCactusTexture[] = {
-#include "magic_hari1000/g_MagicCactusTexture.inc"
+u_long g_MagicPuffTexture[] = {
+#include "magic_hari1000/g_MagicPuffTexture.inc"
 };

@@ -14,7 +14,7 @@ static SPRITE_ANIM(5) s_BallAnim = {
     },
 };
 
-static SPRITE_ANIM(12) s_BallSparksAnim = LIGHTNING_ANIM(SPRITE_PLAIN_CELL);
+static SPRITE_ANIM(12) s_LightningAnim = LIGHTNING_ANIM(SPRITE_PLAIN_CELL);
 
 SpriteRenderDesc g_MagicBall = {(SpriteAnim*)&s_BallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicBallGlow = {
@@ -23,4 +23,4 @@ BattleSpriteDesc g_MagicBallGlow = {
 BattleSpriteDesc g_MagicBallRing = {
     -16, -16, 128, 64, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 960, 0), PALETTE(3),
 };
-SpriteRenderDesc g_MagicBallSparks = {(SpriteAnim*)&s_BallSparksAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBallLightning = {(SpriteAnim*)&s_LightningAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

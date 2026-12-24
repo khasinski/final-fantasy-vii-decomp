@@ -31,8 +31,8 @@ s32 g_MagicHeadModel3[] = {
 #include "magic_energy/g_MagicHeadModel3.inc"
 };
 
-s32 g_EnergyBlastModel[] = {
-#include "magic_energy/g_EnergyBlastModel.inc"
+s32 g_EnergyBlastRingModel[] = {
+#include "magic_energy/g_EnergyBlastRingModel.inc"
 };
 
 s32 g_MagicWhirlModel[] = {

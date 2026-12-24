@@ -3,7 +3,7 @@
 #include <psxsdk/inline_c.h>
 
 // The quads between two neighbouring points of a trail. All of them fade towards the far colour with
-// the distance from the oldest point.
+// the distance from the oldest point. The casts: the context keeps its colours as words, which are copied at once.
 #define FADE_ALONG(level, color, far, out)                                                                             \
     SetFarColor(((CVECTOR*)&(far))->r, ((CVECTOR*)&(far))->g, ((CVECTOR*)&(far))->b);                                  \
     DpqColor((CVECTOR*)&(color), (level), (CVECTOR*)&(out))
@@ -107,7 +107,7 @@ void MagicAddCrestSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     g_BattlePrim = prim;
 }
 
-// One quad in one colour.
+// One quad with the same colour at both of its edges.
 void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     s32 level = 0x1000 / count * step;
     s32 color;
@@ -129,7 +129,7 @@ void MagicAddRibbonSegment(HadesDrawCtx* ctx, s32 step, s32 count) {
     g_BattlePrim = prim;
 }
 
-// Not used by this effect.
+// Nothing calls it.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* prim = g_BattlePrim;
     long depthCue;
@@ -191,7 +191,7 @@ void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 ra
     }
 }
 
-// Not used by this effect: each part clears its own trail.
+// Nothing calls it: each part clears its own trail.
 void MagicInitRingBufs(void) {
     s32 i;
     s32 j;

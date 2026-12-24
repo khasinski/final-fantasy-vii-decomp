@@ -3,13 +3,13 @@
 
 #define TUBE_SIDES 32
 #define TRAIL_FRAMES 40
-#define CREST_HEIGHT 180  // of the ribbon, up and down from its middle
-#define CREST_WIDTH 100   // from the ribbon outwards
+#define CREST_RIBBON_HALF_HEIGHT 180
+#define CREST_WIDTH 100 // from the ribbon outwards
 #define RIBBON_HALF_WIDTH 300
 
 // Nothing starts the three trails of this file: they are left over in the original. The colours are 0xBBGGRR.
 
-// A point of a trail that goes round the middle, turned by the matrix of the context.
+// A point of a trail at a distance from the middle, in the direction of the matrix of the context.
 #define PLACE_ON_CIRCLE(ctx, slot, point, distance)                                                                    \
     (ctx)->v[0].vx = 0;                                                                                                \
     (ctx)->v[0].vy = 0;                                                                                                \
@@ -23,15 +23,15 @@
 #define PROJECT_CREST_POINT(ctx, point, crestPoint)                                                                    \
     (ctx)->v[2] = *(point);                                                                                            \
     (ctx)->edge[0].vx = (ctx)->v[2].vx;                                                                                \
-    (ctx)->edge[0].vy = (ctx)->v[2].vy - CREST_HEIGHT;                                                                 \
+    (ctx)->edge[0].vy = (ctx)->v[2].vy - CREST_RIBBON_HALF_HEIGHT;                                                     \
     (ctx)->edge[0].vz = (ctx)->v[2].vz;                                                                                \
     (ctx)->edge[1].vx = (ctx)->v[2].vx;                                                                                \
-    (ctx)->edge[1].vy = (ctx)->v[2].vy + CREST_HEIGHT;                                                                 \
+    (ctx)->edge[1].vy = (ctx)->v[2].vy + CREST_RIBBON_HALF_HEIGHT;                                                     \
     (ctx)->edge[1].vz = (ctx)->v[2].vz;                                                                                \
     (ctx)->edge[2] = *(crestPoint);                                                                                    \
     MagicProjectTri(ctx, &(ctx)->edge[0], &(ctx)->edge[1], &(ctx)->edge[2])
 
-// A tube along the way of something that flies up.
+// An upright tube along the way of a point that moves up or down by `rise`.
 void MagicUpdateTubeTrail(void) {
     HadesTrailEffect* slot = &CURRENT_EFFECT->trail;
     HadesDrawCtx* ctx = SCRATCHPAD;
@@ -101,7 +101,8 @@ void MagicUpdateCrestTrail(void) {
     if (!g_BattlePaused) {
         PLACE_ON_CIRCLE(ctx, slot, &points[trail->head], -slot->radius);
         MagicPushTrailPoint(trail, &points[trail->head]);
-        // Goes to the next place of the ribbon, but the crest takes its own: with equal heads, the ribbon's point.
+        // A bug of the original: this writes to the next place of the ribbon, but the crest takes the place at its own
+        // head. With equal heads that is the point of the ribbon, so the crest does not stand out.
         PLACE_ON_CIRCLE(ctx, slot, &points[trail->head], -slot->radius - CREST_WIDTH);
         MagicPushTrailPoint(crest, &points[crest->head]);
     }
@@ -139,7 +140,7 @@ void MagicUpdateCrestTrail(void) {
     }
 }
 
-// A flat ribbon that rises from the ground.
+// A flat upright ribbon beside the middle, along the way of a point that moves up or down by `rise`.
 void MagicUpdateRibbonTrail(void) {
     HadesTrailEffect* slot = &CURRENT_EFFECT->trail;
     HadesDrawCtx* ctx = SCRATCHPAD;

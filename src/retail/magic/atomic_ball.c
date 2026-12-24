@@ -2,10 +2,10 @@
 #include "atomic.h"
 
 #define BLAST_FRAMES 28
-#define SPARK_FRAMES 28
+#define LIGHTNING_FRAMES 28
 #define PILLAR_FRAMES 20
 #define BALL_FRAMES 80
-#define SKY_FRAMES 100
+#define FLOOR_FRAMES 100
 #define FADE_STEPS 8
 
 extern ModelRenderDesc g_MagicBlast;
@@ -13,30 +13,30 @@ extern s32 g_MagicBlastLevel;
 extern VECTOR g_MagicBlastScale;
 extern s32 g_MagicBlastModel[];
 extern s32 g_MagicBlastRingModel[];
-extern s32 g_MagicBlastCoreModel[];
+extern s32 g_MagicBlastDiscModel[];
 extern SpriteRenderDesc g_MagicBlastLight;
-extern SpriteRenderDesc g_MagicSpark;
-extern SpriteAnim* g_MagicSparkFrames[2];
-extern s16 g_MagicSparkOrder[SPARK_FRAMES];
+extern SpriteRenderDesc g_MagicLightning;
+extern SpriteAnim* g_MagicLightningFrames[2];
+extern s16 g_MagicLightningOrder[LIGHTNING_FRAMES];
 extern VECTOR g_MagicPillarScale;
 extern ModelRenderDesc g_MagicPillar;
 extern s16 g_MagicBallLevel;
 extern s16 g_MagicBallStep;
 extern VECTOR g_MagicBallScale;
-extern VECTOR g_MagicBallGlowScale;
-extern ModelRenderDesc g_MagicBallRing;
-extern s32* g_MagicBallRingModels[5];
-extern s16 g_MagicBallRingOrder[];
+extern VECTOR g_MagicBallStarScale;
+extern ModelRenderDesc g_MagicBallShell;
+extern s32* g_MagicBallShellModels[5];
+extern s16 g_MagicBallShellOrder[];
 extern ModelRenderDesc g_MagicBall;
 extern s32 g_MagicBallModel[];
 extern s32 g_MagicBallCoreModel[];
-extern s32 g_MagicBallGlowModel[];
-extern s16 g_MagicSkyLevel;
-extern VECTOR g_MagicSkyScale;
-extern ModelRenderDesc g_MagicSky;
+extern s32 g_MagicBallStarModel[];
+extern s16 g_MagicFloorLevel;
+extern VECTOR g_MagicFloorScale;
+extern ModelRenderDesc g_MagicFloor;
 extern MATRIX g_MagicIdentity;
 
-// A blast on the ground below the ball.
+// A blast on the ground where lightning strikes: a dome, a ring around it and a flat disc below.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
@@ -63,7 +63,7 @@ void MagicDrawBlast(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicBlast.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     g_MagicBlast.color = 0x1000 - g_MagicBlastLevel * 512;
-    g_MagicBlast.model = g_MagicBlastCoreModel;
+    g_MagicBlast.model = g_MagicBlastDiscModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame % 2 * 1024 + 0x1000), 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlastLight, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -74,15 +74,16 @@ void MagicDrawBlast(void) {
     }
 }
 
-void MagicDrawSpark(void) {
+// Strikes upright into the ground.
+void MagicDrawLightning(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
-    g_MagicSpark.frameIndex = g_MagicSparkOrder[effect->frame];
-    g_MagicSpark.frames = g_MagicSparkFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicLightning.frameIndex = g_MagicLightningOrder[effect->frame];
+    g_MagicLightning.frames = g_MagicLightningFrames[effect->kind];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == SPARK_FRAMES) {
+        if (++effect->frame == LIGHTNING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -116,7 +117,8 @@ void MagicDrawPillar(void) {
     }
 }
 
-// Rises more and more slowly, and starts to pulse when it stops.
+// Rises more and more slowly, and its shell starts to pulse when it stops. BallCoreModel is a little larger than
+// BallModel and lies around it.
 void MagicDrawBall(void) {
     SVECTOR rotation;
     MATRIX view;
@@ -132,9 +134,9 @@ void MagicDrawBall(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicBallRing.color = (FADE_STEPS - g_MagicBallLevel) << 4;
-    g_MagicBallRing.model = g_MagicBallRingModels[g_MagicBallRingOrder[g_MagicBallStep]];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBallRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBallShell.color = (FADE_STEPS - g_MagicBallLevel) << 4;
+    g_MagicBallShell.model = g_MagicBallShellModels[g_MagicBallShellOrder[g_MagicBallStep]];
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBallShell, g_cDb->ot, 12, g_MagicPrimBuffer);
     SetFarColor(0, 0, 0);
     g_MagicBall.color = g_MagicBallLevel * 512;
     g_MagicBall.model = g_MagicBallModel;
@@ -144,14 +146,14 @@ void MagicDrawBall(void) {
     rotation.vx = 0;
     rotation.vy = rotation.vz = effect->frame * 64;
     RotMatrixYXZ(&rotation, &matrix);
-    ScaleMatrix(&matrix, &g_MagicBallGlowScale);
+    ScaleMatrix(&matrix, &g_MagicBallStarScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicBall.model = g_MagicBallGlowModel;
+    g_MagicBall.model = g_MagicBallStarModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->velocity.vy < 0) {
@@ -171,14 +173,15 @@ void MagicDrawBall(void) {
     }
 }
 
-// Encloses the whole scene.
-void MagicDrawSky(void) {
+// A flat disc on the ground that spreads out from the middle of the scene.
+void MagicDrawFloor(void) {
     MATRIX view;
     MATRIX matrix = g_MagicIdentity;
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSkyScale.vx = g_MagicSkyScale.vy = g_MagicSkyScale.vz = effect->frame < 8 ? effect->frame * 0x600 : 0x3000;
-    ScaleMatrix(&matrix, &g_MagicSkyScale);
+    g_MagicFloorScale.vx = g_MagicFloorScale.vy = g_MagicFloorScale.vz =
+        effect->frame < 8 ? effect->frame * 0x600 : 0x3000;
+    ScaleMatrix(&matrix, &g_MagicFloorScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
@@ -186,13 +189,13 @@ void MagicDrawSky(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicSky.color = g_MagicSkyLevel * 512;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicFloor.color = g_MagicFloorLevel * 512;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFloor, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= SKY_FRAMES - FADE_STEPS + 1) {
-            g_MagicSkyLevel++;
+        if (effect->frame >= FLOOR_FRAMES - FADE_STEPS + 1) {
+            g_MagicFloorLevel++;
         }
-        if (++effect->frame == SKY_FRAMES) {
+        if (++effect->frame == FLOOR_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

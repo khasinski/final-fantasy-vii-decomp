@@ -3,8 +3,8 @@
 
 #define SET_DISC_RADIUS(radius) g_MagicDiscRadius = (s16)((radius) / 3) * 2 - 100
 
-// The disc of the scene: it spreads over the ground, then the ground shakes while the disc
-// turns and rises.
+// The disc of the scene: it spreads over the ground, the view begins to shake, and the disc turns and rises. The view
+// shakes on for a while after that. The model grows from the ground up, and g_MagicDiscMat goes up with its top.
 void MagicUpdateDisc(void) {
     SVECTOR rot;
     MATRIX mat;

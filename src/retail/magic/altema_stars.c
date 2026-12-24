@@ -2,19 +2,19 @@
 #include "altema.h"
 
 #define STAR_FRAMES 15
-#define RING_FRAMES 40
-#define RING_FADE_FRAME 28
+#define TUBE_FRAMES 40
+#define TUBE_FADE_FRAME 28
 
-extern s32 g_MagicRingModel[];
+extern s32 g_MagicTubeModel[];
 extern s32 g_MagicGlowModel[];
 extern BattleSpriteDesc g_MagicStarSprite;
 extern MATRIX g_MagicStarMatrix;
 
-// A star that flies out of the horizon. Its four pictures get larger or smaller.
+// A star that flies out of the horizon. Its four pictures come in their order or backwards.
 void MagicDrawStar(void) {
     MagicAltemaEffect* effect = CURRENT_EFFECT;
 
-    if (effect->u.star.fading) {
+    if (effect->u.star.backwards) {
         g_MagicStarSprite.u = ((STAR_FRAMES - effect->frame) >> 2) << 5;
     } else {
         g_MagicStarSprite.u = (effect->frame >> 2) << 5;
@@ -36,8 +36,9 @@ void MagicDrawStar(void) {
     }
 }
 
-// Rings pass from left to right; the last one starts the next.
-void MagicDrawRing(void) {
+// A piece of a half tube that lies across the screen. The pieces pass from left to right, and the last one starts the
+// next behind it.
+void MagicDrawTube(void) {
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -49,42 +50,42 @@ void MagicDrawRing(void) {
     rotation.vy = 0;
     rotation.vz = 0x400;
     RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->u.ring.x;
+    matrix.t[0] = effect->u.tube.x;
     matrix.t[1] = HORIZON_Y;
-    matrix.t[2] = effect->u.ring.depth;
-    scale.vx = scale.vy = scale.vz = effect->u.ring.size;
+    matrix.t[2] = effect->u.tube.depth;
+    scale.vx = scale.vy = scale.vz = effect->u.tube.size;
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->model = g_MagicTubeModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = level = 0x80;
     SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= RING_FADE_FRAME) {
-        SCRATCH_MODEL->color = level - (effect->frame - RING_FADE_FRAME) * 10;
+    if (effect->frame >= TUBE_FADE_FRAME) {
+        SCRATCH_MODEL->color = level - (effect->frame - TUBE_FADE_FRAME) * 10;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= RING_FRAMES) {
+    if (effect->frame >= TUBE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->u.ring.x >= effect->u.ring.spacing) {
+    if (effect->u.tube.x >= effect->u.tube.spacing) {
         effect->startFrame = EFFECT_DONE;
     }
-    if (effect->u.ring.last && effect->startFrame != EFFECT_DONE && effect->u.ring.x >= 0) {
-        next = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+    if (effect->u.tube.last && effect->startFrame != EFFECT_DONE && effect->u.tube.x >= 0) {
+        next = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTube)];
         next->frame = effect->frame;
-        next->u.ring.size = effect->u.ring.size;
-        next->u.ring.depth = effect->u.ring.depth;
-        next->u.ring.x = effect->u.ring.x - effect->u.ring.spacing;
-        next->u.ring.speed = effect->u.ring.speed;
-        next->u.ring.spacing = effect->u.ring.spacing;
-        next->u.ring.last = 1;
-        effect->u.ring.last = 0;
+        next->u.tube.size = effect->u.tube.size;
+        next->u.tube.depth = effect->u.tube.depth;
+        next->u.tube.x = effect->u.tube.x - effect->u.tube.spacing;
+        next->u.tube.speed = effect->u.tube.speed;
+        next->u.tube.spacing = effect->u.tube.spacing;
+        next->u.tube.last = 1;
+        effect->u.tube.last = 0;
     }
     if (!g_BattlePaused) {
-        effect->u.ring.x += effect->u.ring.speed;
+        effect->u.tube.x += effect->u.tube.speed;
         effect->frame++;
     }
 }

@@ -11,8 +11,8 @@ s32 g_MagicBurstModel[] = {
 #include "magic_hades/g_MagicBurstModel.inc"
 };
 
-s32 g_MagicPotModel[] = {
-#include "magic_hades/g_MagicPotModel.inc"
+s32 g_MagicChandelierModel[] = {
+#include "magic_hades/g_MagicChandelierModel.inc"
 };
 
 s32 g_MagicGlowModel[] = {
@@ -27,8 +27,8 @@ s32 g_MagicPillarModel[] = {
 #include "magic_hades/g_MagicPillarModel.inc"
 };
 
-s32 g_MagicBrewModel[] = {
-#include "magic_hades/g_MagicBrewModel.inc"
+s32 g_MagicChainModel[] = {
+#include "magic_hades/g_MagicChainModel.inc"
 };
 
 s32 g_MagicHitModel[] = {

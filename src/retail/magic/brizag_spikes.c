@@ -2,6 +2,8 @@
 #include "brizag_spike.h"
 #include "brizag_rounds.h"
 
+#define FLASH_FRAME 24
+
 #ifndef SPIKES_ONLY
 void MagicDrawRisingIce(void);
 void MagicDrawBurstingIce(void);
@@ -9,6 +11,7 @@ void MagicDrawBurstingIce(void);
 
 // Six rounds of six spikes. Those of the last three stay until the flash. In brizag the ice follows; brizag2, which
 // includes this file with SPIKES_ONLY, draws its ice elsewhere.
+// Original bug: after the last round g_MagicRoundFrames is read past its end, before `step` is tested. Harmless.
 void MagicSpawnSpikes(void) {
     MagicIceEffect* effect;
     MagicIceEffect* child;
@@ -38,7 +41,7 @@ void MagicSpawnSpikes(void) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpike)];
                 child->offset = rand() % 2000 + 4000;
                 child->speed = child->offset / (g_MagicRoundLengths[step] + (child->offset & 3));
-                child->duration = 24 - g_MagicRoundFrames[step];
+                child->duration = FLASH_FRAME - g_MagicRoundFrames[step];
             }
             child->pos = effect->pos;
             child->angles[0] = g_MagicSpikePitches[i] + g_MagicRoundPitches[step];
@@ -47,7 +50,7 @@ void MagicSpawnSpikes(void) {
         }
         effect->step = ++step;
     }
-    if (effect->frame == 24) {
+    if (effect->frame == FLASH_FRAME) {
         BattleFixedPointRampInit(1);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(4);
@@ -61,7 +64,7 @@ void MagicSpawnSpikes(void) {
     }
 #ifndef SPIKES_ONLY
     if (effect->duration == 0) {
-        if (effect->frame < 10) {
+        if (effect->frame < STAGE_FADE_FRAMES) {
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
             g_BattleStageTint.level = effect->frame * 204;
         } else {

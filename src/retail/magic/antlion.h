@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "work_types.h"
 #include "summon_camera.h"
-#include "render_target.h"
+#include "ground_wave.h"
 
 // The ground opens to a pit of whirling sand that swallows the targets, and closes again.
 #define PIT_OPEN_FRAMES 30
@@ -17,17 +17,17 @@
 
 typedef struct {
     SVECTOR* v[4];
-    POLY_GT4 bgPrims[2];
-    POLY_GT4 drawPrims[4];
+    POLY_GT4 groundPrims[2]; // with the picture of the stage, used in turn
+    POLY_GT4 sandPrims[4];   // two layers of whirling sand, also in turn
 } AntlionPitQuad;
 
 typedef struct {
     SVECTOR verts[PIT_RINGS + 1][PIT_SEGMENTS];
     AntlionPitQuad quads[PIT_RINGS][PIT_SEGMENTS];
-    CVECTOR colors[PIT_RINGS + 1];
+    CVECTOR colors[PIT_RINGS + 1]; // greys, with the code of the primitive
 } AntlionPitMesh;
 
-// Variables in the scratchpad.
+// Variables in the scratchpad, of the ground and of the whirling sand
 typedef struct {
     s32 pad00[6];
     s32 otz;
@@ -35,7 +35,7 @@ typedef struct {
     s32 flag;
     MATRIX mat;
     VECTOR scale;
-    CVECTOR color;
+    CVECTOR color; // only of the sand
 } AntlionPitWork;
 
 typedef struct {
@@ -45,7 +45,7 @@ typedef struct {
 } AntlionSinkWork;
 
 typedef struct {
-    SVECTOR rot;
+    SVECTOR rot; // the angles, then the place that they turn
     MATRIX mat;
     s32 otz;
     s32 p;
@@ -53,17 +53,14 @@ typedef struct {
 } AntlionSandWork;
 
 typedef struct {
-    s16 startFrame; // a target that sinks: its number
+    s16 startFrame; // EFFECT_DONE ends the task; of a model in the pit: its index
     s16 frame;
-    SVECTOR pos;      // of a target: where it stood
+    SVECTOR pos;      // of a model in the pit: where it stood
     SVECTOR rot;      // of a target: how it stood; of a grain of sand: its speed
-    s16 specialFlags; // of a target before the attack
+    s16 specialFlags; // of a model in the pit: those before the attack
     s16 pad16[5];
 } AntlionEffect;
 
-extern SVECTOR g_MagicPlaceAngle;
-extern MATRIX g_MagicPlace;
-extern s32 g_MagicPitOffsetZ;
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
 extern POLY_FT4 g_MagicBgPoly;

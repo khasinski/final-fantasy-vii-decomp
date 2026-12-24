@@ -2,7 +2,7 @@
 #include "energy.h"
 
 #ifndef HEAD_FLIGHT_FRAMES
-#define HEAD_FLIGHT_FRAMES 6
+#define HEAD_FLIGHT_FRAMES 6 // to the target; the head goes on beyond it
 #define HEAD_FADE_START 3
 #define HEAD_FRAMES 10
 #endif
@@ -17,7 +17,7 @@ extern s32 g_MagicHeadModel1[];
 extern s32 g_MagicHeadModel2[];
 extern s32 g_MagicHeadModel3[];
 
-// The tip of the beam: three models and a glow that move along the beam's axis.
+// The tip of the beam: three models and a glow that move along the beam's axis and fade.
 void MagicDrawBeamHead(void) {
     MATRIX matrix;
     MATRIX view;

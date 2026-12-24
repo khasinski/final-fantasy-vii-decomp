@@ -58,7 +58,7 @@ void MagicDrawTrail(void) {
     MATRIX matrix;
     VECTOR tip;
     s32 flag;
-    s32 p;
+    long p;
     MagicBraverEffect* effect = CURRENT_EFFECT;
     POLY_FT4* prim;
     s32 cur;
@@ -84,16 +84,16 @@ void MagicDrawTrail(void) {
             SetTransMatrix(&g_BattleWorldView.m);
             otz = RotAverage4(&g_MagicTrail[cur].hilt, &g_MagicTrail[cur].tip, &g_MagicTrail[prev].hilt,
                               &g_MagicTrail[prev].tip, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2,
-                              (long*)&prim->x3, (long*)&p, (long*)&flag);
+                              (long*)&prim->x3, &p, (long*)&flag);
             if (!(flag & GTE_CLIP_FLAGS)) {
                 prim->tag = PRIM_LENGTH(9);
                 PRIM_HALF(prim->u0) = 0x5080; // (128, 80)
                 PRIM_HALF(prim->u1) = 0x50C0;
                 PRIM_HALF(prim->u2) = 0x0080;
                 PRIM_HALF(prim->u3) = 0x00C0;
-                prim->clut = getClut(128, 482);
+                prim->clut = PALETTE(2);
                 PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
-                prim->tpage = TPAGE(0, 1, 832, 0);
+                prim->tpage = PAGE(1, 832, 0);
                 AddPrim(&g_cDb->ot[otz >> 2], prim);
                 g_MagicPrimBuffer = prim + 1;
             }

@@ -18,14 +18,14 @@
 
 #define DARKEN_FRAME (START_FRAMES + PIT_FRAMES + GROUND_FRAMES + RISE_FRAMES + DEBRIS_FRAMES)
 
-#define RING_COUNT 20
+#define PUFFS_PER_RING 20
 #define RUBBLE_COUNT 40
-#define SWEEP_STEPS 30
+#define SWEEP_STEPS (SWEEP_FRAMES * 2)
 #define SWEEP_SPEED (0xE00 / SWEEP_STEPS)
 
 extern SVECTOR g_MagicFootPos[2];
 extern SVECTOR* g_MagicCrackCenter;
-extern u_long g_MagicBeamTexture[];
+extern u_long g_MagicPillarTexture[];
 
 // The whole summon, from the pit in the ground to the hits.
 void MagicUpdateAlexander(void) {
@@ -62,7 +62,7 @@ void MagicUpdateAlexander(void) {
         if (frame == GROUND_FRAMES - 2) {
             event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->pos.vx = 0;
-            event->pos.vy = 20000;
+            event->pos.vy = ALEX_START_DEPTH;
             event->pos.vz = g_MagicPlace.t[2];
             event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
         }
@@ -91,10 +91,10 @@ void MagicUpdateAlexander(void) {
         if (frame == 24) {
             // He comes down on his feet: a ring of dust around each of them.
             BattleEffectRegister(MagicJoltCamera);
-            for (i = 0; i < RING_COUNT; i++) {
+            for (i = 0; i < PUFFS_PER_RING; i++) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDampedSmoke)];
-                    angle = (i << 12) / RING_COUNT + rand() % 204;
+                    angle = (i << 12) / PUFFS_PER_RING + rand() % 204;
                     child->pos.vx = g_MagicFootPos[j].vx + ((rsin(angle) * 800) >> 12);
                     child->pos.vy = 0;
                     child->pos.vz = g_MagicFootPos[j].vz + ((rcos(angle) * 800) >> 12);
@@ -115,7 +115,8 @@ void MagicUpdateAlexander(void) {
         }
     } else if ((frame -= JET_FRAMES) < BEAM_FRAMES) {
         if (frame == 0) {
-            BattleSetLoadTimToVram(g_MagicBeamTexture, 0, 0, 0);
+            // The flames of the pillar; the beams have no texture.
+            BattleSetLoadTimToVram(g_MagicPillarTexture, 0, 0, 0);
         }
         if (frame == 1) {
             // The texture of the whiteout; it goes to the video memory at the end of the pillar.
@@ -144,7 +145,7 @@ void MagicUpdateAlexander(void) {
         }
     } else if ((frame -= BEAM_FRAMES) < BLAST_FRAMES) {
         if (frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlastBall)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlastDisc)];
             child->pos.vx = 0;
             child->pos.vy = 0;
             child->pos.vz = ALEX_TARGET_Z;
@@ -164,7 +165,7 @@ void MagicUpdateAlexander(void) {
                 child->vel.vy = -(rand() % 600 + 100); // never read: the piece moves by `rise`
                 child->rise = -(rand() % 600 + 200);
                 child->scale = rand() % 0x200 + 80;
-                child->spin.all = rand() & 0xFFFFFF;
+                child->spin.all = rand() & 0xFFFFFF; // rand() has only 15 bits: the third angle is always 0
             }
             for (i = 0; i < CRACK_COUNT; i++) {
                 angle = rand() & 0xFFF;

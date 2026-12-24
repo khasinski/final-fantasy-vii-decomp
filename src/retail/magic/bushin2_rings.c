@@ -6,7 +6,7 @@
 #define BEAM_FRAMES 10
 
 // The ring around a target that is hit. Its growth slows down while it fades. `vel` is its rotation, `fade` how far it
-// has grown, from 0 to 100, and `duration` how slowly it does.
+// has grown, from 0 towards 100, and `duration` how slowly it does.
 void MagicDrawBushinRingA(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local;
@@ -35,7 +35,7 @@ void MagicDrawBushinRingA(void) {
     }
 }
 
-// The same for the last hit: larger, and longer to see. `fade` goes up to 150 here.
+// One of the four rings of the last hit: the same, but larger and longer to see. `fade` goes towards 150 here.
 void MagicDrawBushinRingB(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local;

@@ -22,7 +22,7 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
     for (ring = 0; ring < PIT_RINGS; ring++) {
         for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];
-            prim = &quad->drawPrims[g_MagicVortexBuffer];
+            prim = &quad->sandPrims[g_MagicVortexBuffer];
             g_MagicVortexWork->otz =
                 RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
                             (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicVortexWork->p, &g_MagicVortexWork->flag);
@@ -32,18 +32,18 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
             SetFarColor(0, 0, 0);
             DpqColor(&g_MagicPitMesh->colors[ring], fade, &g_MagicVortexWork->color);
             g_MagicVortexWork->color.cd = PRIM_POLY_GT4 | PRIM_TRANS;
-            PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r0) = PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r1) =
+            PRIM_WORD(quad->sandPrims[g_MagicVortexBuffer].r0) = PRIM_WORD(quad->sandPrims[g_MagicVortexBuffer].r1) =
                 PRIM_WORD(g_MagicVortexWork->color);
             DpqColor(&g_MagicPitMesh->colors[ring + 1], fade, &g_MagicVortexWork->color);
-            PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r2) = PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r3) =
+            PRIM_WORD(quad->sandPrims[g_MagicVortexBuffer].r2) = PRIM_WORD(quad->sandPrims[g_MagicVortexBuffer].r3) =
                 PRIM_WORD(g_MagicVortexWork->color);
-            AddPrim(&g_cDb->otShadow, &quad->drawPrims[g_MagicVortexBuffer]);
+            AddPrim(&g_cDb->otShadow, &quad->sandPrims[g_MagicVortexBuffer]);
         }
     }
     g_MagicVortexBuffer = (g_MagicVortexBuffer + 1) & 3;
 }
 
-// Two layers turn at different speeds.
+// Two layers turn at different speeds, also in a pause. They are at most half as bright as the ground.
 void MagicUpdateVortex(void) {
     AntlionEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
@@ -88,7 +88,8 @@ static inline s32 Lerp(s32 from, s32 to, s32 part) {
     return from + (((to - from) * part) >> 12);
 }
 
-// How deep the ground is at a place.
+// How deep the ground is at a place on the battlefield. The drawn mesh is scaled in its depth too, which is left out
+// here: things are deeper than the ground while the pit opens or closes.
 s32 MagicGetPitHeight(SVECTOR* pos) {
     s32 z;
     s32 radius;

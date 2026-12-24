@@ -35,8 +35,8 @@ s32 g_Bushin2OrbModel[] = {
 #include "magic_bushin2/g_Bushin2OrbModel.inc"
 };
 
-s32 g_Bushin2SlashAModel[] = {
-#include "magic_bushin2/g_Bushin2SlashAModel.inc"
+s32 g_Bushin2RayAModel[] = {
+#include "magic_bushin2/g_Bushin2RayAModel.inc"
 };
 
 s32 g_Bushin2WaveAModel[] = {
@@ -47,12 +47,12 @@ s32 g_Bushin2WaveBModel[] = {
 #include "magic_bushin2/g_Bushin2WaveBModel.inc"
 };
 
-s32 g_Bushin2SlashBModel[] = {
-#include "magic_bushin2/g_Bushin2SlashBModel.inc"
+s32 g_Bushin2RayBModel[] = {
+#include "magic_bushin2/g_Bushin2RayBModel.inc"
 };
 
-s32 g_Bushin2DropModel[] = {
-#include "magic_bushin2/g_Bushin2DropModel.inc"
+s32 g_Bushin2StreakModel[] = {
+#include "magic_bushin2/g_Bushin2StreakModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

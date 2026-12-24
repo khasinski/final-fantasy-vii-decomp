@@ -17,7 +17,7 @@ void MagicSetTriangleCount(void) {
     }
 }
 
-// Darkens the stage towards the colour of the effect.
+// Darkens the stage towards g_MagicStageFarColor, which is black.
 void MagicFadeStageOut(void) {
     EffectSlot* slot;
     s32 fade;
@@ -29,7 +29,7 @@ void MagicFadeStageOut(void) {
         }
         fade = slot->frame * FADE_STEP;
         g_BattleStageTint.level = fade;
-        g_BattleTrianglesDrawn = fade;
+        g_BattleTrianglesDrawn = fade; // the counter takes the level
         if (slot->frame >= FADE_FRAMES) {
             slot->startFrame = EFFECT_DONE;
         }
@@ -38,6 +38,8 @@ void MagicFadeStageOut(void) {
 }
 
 // Brings the stage back. The world matrices of the effect are updated here, too.
+// Original bug: every level is a step too high. The stage first gets darker than MagicFadeStageOut left it, and the
+// last step stays.
 void MagicFadeStageIn(void) {
     EffectSlot* slot;
 

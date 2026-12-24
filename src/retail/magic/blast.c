@@ -7,7 +7,7 @@ extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicBlastRotation;
 extern ModelRenderDesc g_MagicBlast;
 
-// A dome that grows and fades in fifteen frames: to black, or to the far colour of the moment (rmissile).
+// A flat ring that spreads and fades in fifteen frames: towards black, or the far colour of the moment (rmissile).
 void MagicDrawBlast(void) {
     EffectPosSlot* effect = CURRENT_EFFECT;
     MATRIX world;

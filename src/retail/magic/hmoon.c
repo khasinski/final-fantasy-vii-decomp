@@ -4,15 +4,18 @@
 #include "geometry.h"
 #include "effect_data.h"
 
+// Frames of the moon
 #define SWIM_IN_FRAMES 13
-#define SWIM_OUT 49 // the frame in which the moon starts to swim out
+#define SWIM_OUT 49
 #define MOON_FADE 57
 #define MOON_FRAMES 65
+// Frames of the controller, which starts the moon in its frame 2
 #define DUST_START 58
 #define DUST_END 61
-#define STAGE_LEVEL 0x800 // of the red light
 #define STAGE_FADE_OUT 62
+#define HIT_FRAME 65
 #define ATTACK_FRAMES 70
+#define STAGE_LEVEL 0x800 // of the red light
 
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTargets;
@@ -241,7 +244,7 @@ void MagicUpdateMoon(void) {
     } else {
         fade = STAGE_LEVEL - ((effect->frame - STAGE_FADE_OUT) << 8);
     }
-    if (effect->frame == MOON_FRAMES) {
+    if (effect->frame == HIT_FRAME) {
         HIT_TARGETS();
     }
     if (effect->frame >= ATTACK_FRAMES) {

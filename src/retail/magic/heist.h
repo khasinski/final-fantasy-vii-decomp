@@ -3,10 +3,10 @@
 
 #include "effect.h"
 
-// The shapes that a thief takes one after the other
+// The shapes that a clock takes one after the other
 #define SHAPE_VERTICES 130
-extern SVECTOR g_MagicFlyShape[SHAPE_VERTICES];
-extern SVECTOR g_MagicCircleShape[SHAPE_VERTICES];
-extern SVECTOR g_MagicEndShape[SHAPE_VERTICES];
+extern SVECTOR g_MagicTriangleShape[SHAPE_VERTICES];
+extern SVECTOR g_MagicDiamondShape[SHAPE_VERTICES];
+extern SVECTOR g_MagicOctagonShape[SHAPE_VERTICES];
 
 #endif

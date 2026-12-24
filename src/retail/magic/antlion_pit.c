@@ -10,7 +10,7 @@ extern AntlionEffect g_BattleEffectSlots[];
 extern s32 g_MagicPitBuffer;
 extern AntlionPitWork* g_MagicPitWork;
 
-// Sixteen rings of sixteen faces. The picture of the whirling sand is wound around the middle.
+// Sixteen rings of sixteen faces. The picture of the whirling sand lies flat on them, with its middle in the pit's.
 void MagicInitPitMesh(void) {
     AntlionPitQuad* quad;
     s32 ring;
@@ -39,21 +39,21 @@ void MagicInitPitMesh(void) {
             angle = SEGMENT_ANGLE(segment);
             nextAngle = SEGMENT_ANGLE(next);
             for (i = 0; i < 2; i++) {
-                quad->bgPrims[i].tag = PRIM_LENGTH(12);
-                quad->bgPrims[i].tpage = TPAGE(2, 1, 896, 0);
+                quad->groundPrims[i].tag = PRIM_LENGTH(12);
+                quad->groundPrims[i].tpage = TPAGE(2, 1, 896, 0);
             }
             for (i = 0; i < 4; i++) {
-                quad->drawPrims[i].tag = PRIM_LENGTH(12);
-                quad->drawPrims[i].u0 = ((inner * rsin(angle)) >> 11) + 128;
-                quad->drawPrims[i].v0 = ((inner * rcos(angle)) >> 11) + 128;
-                quad->drawPrims[i].u1 = ((inner * rsin(nextAngle)) >> 11) + 128;
-                quad->drawPrims[i].v1 = ((inner * rcos(nextAngle)) >> 11) + 128;
-                quad->drawPrims[i].u2 = ((outer * rsin(angle)) >> 11) + 128;
-                quad->drawPrims[i].v2 = ((outer * rcos(angle)) >> 11) + 128;
-                quad->drawPrims[i].u3 = ((outer * rsin(nextAngle)) >> 11) + 128;
-                quad->drawPrims[i].v3 = ((outer * rcos(nextAngle)) >> 11) + 128;
-                quad->drawPrims[i].tpage = TPAGE(1, 1, 768, 0);
-                quad->drawPrims[i].clut = getClut(768, 255);
+                quad->sandPrims[i].tag = PRIM_LENGTH(12);
+                quad->sandPrims[i].u0 = ((inner * rsin(angle)) >> 11) + 128;
+                quad->sandPrims[i].v0 = ((inner * rcos(angle)) >> 11) + 128;
+                quad->sandPrims[i].u1 = ((inner * rsin(nextAngle)) >> 11) + 128;
+                quad->sandPrims[i].v1 = ((inner * rcos(nextAngle)) >> 11) + 128;
+                quad->sandPrims[i].u2 = ((outer * rsin(angle)) >> 11) + 128;
+                quad->sandPrims[i].v2 = ((outer * rcos(angle)) >> 11) + 128;
+                quad->sandPrims[i].u3 = ((outer * rsin(nextAngle)) >> 11) + 128;
+                quad->sandPrims[i].v3 = ((outer * rcos(nextAngle)) >> 11) + 128;
+                quad->sandPrims[i].tpage = PAGE_256(1, 768, 0);
+                quad->sandPrims[i].clut = PALETTE_256(0);
             }
         }
     }
@@ -113,7 +113,7 @@ void MagicDrawPit(MATRIX* view) {
         }
         for (segment = 0; segment < PIT_SEGMENTS; segment++) {
             quad = &g_MagicPitMesh->quads[ring][segment];
-            prim = &quad->bgPrims[g_MagicPitBuffer];
+            prim = &quad->groundPrims[g_MagicPitBuffer];
             g_MagicPitWork->otz =
                 RotAverage4(quad->v[0], quad->v[1], quad->v[2], quad->v[3], (s32*)&prim->x0, (s32*)&prim->x1,
                             (s32*)&prim->x2, (s32*)&prim->x3, &g_MagicPitWork->p, &g_MagicPitWork->flag);
@@ -122,19 +122,19 @@ void MagicDrawPit(MATRIX* view) {
             }
 #define PICTURE_U(radius, angle) ((((((radius) * rsin(angle)) >> 12) * g_MagicPitScale) >> 12) + 64)
 #define PICTURE_V(radius, angle) ((((((radius) * rcos(angle)) >> 11) * g_MagicPitScale) >> 12) + 128)
-            quad->bgPrims[g_MagicPitBuffer].u0 = PICTURE_U(inner, SEGMENT_ANGLE(segment));
-            quad->bgPrims[g_MagicPitBuffer].v0 = PICTURE_V(inner, SEGMENT_ANGLE(segment));
-            quad->bgPrims[g_MagicPitBuffer].u1 = PICTURE_U(inner, SEGMENT_ANGLE(segment + 1));
-            quad->bgPrims[g_MagicPitBuffer].v1 = PICTURE_V(inner, SEGMENT_ANGLE(segment + 1));
-            quad->bgPrims[g_MagicPitBuffer].u2 = PICTURE_U(outer, SEGMENT_ANGLE(segment));
-            quad->bgPrims[g_MagicPitBuffer].v2 = PICTURE_V(outer, SEGMENT_ANGLE(segment));
-            quad->bgPrims[g_MagicPitBuffer].u3 = PICTURE_U(outer, SEGMENT_ANGLE(segment + 1));
-            quad->bgPrims[g_MagicPitBuffer].v3 = PICTURE_V(outer, SEGMENT_ANGLE(segment + 1));
-            PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r0) = PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r1) =
+            quad->groundPrims[g_MagicPitBuffer].u0 = PICTURE_U(inner, SEGMENT_ANGLE(segment));
+            quad->groundPrims[g_MagicPitBuffer].v0 = PICTURE_V(inner, SEGMENT_ANGLE(segment));
+            quad->groundPrims[g_MagicPitBuffer].u1 = PICTURE_U(inner, SEGMENT_ANGLE(segment + 1));
+            quad->groundPrims[g_MagicPitBuffer].v1 = PICTURE_V(inner, SEGMENT_ANGLE(segment + 1));
+            quad->groundPrims[g_MagicPitBuffer].u2 = PICTURE_U(outer, SEGMENT_ANGLE(segment));
+            quad->groundPrims[g_MagicPitBuffer].v2 = PICTURE_V(outer, SEGMENT_ANGLE(segment));
+            quad->groundPrims[g_MagicPitBuffer].u3 = PICTURE_U(outer, SEGMENT_ANGLE(segment + 1));
+            quad->groundPrims[g_MagicPitBuffer].v3 = PICTURE_V(outer, SEGMENT_ANGLE(segment + 1));
+            PRIM_WORD(quad->groundPrims[g_MagicPitBuffer].r0) = PRIM_WORD(quad->groundPrims[g_MagicPitBuffer].r1) =
                 PRIM_WORD(g_MagicPitMesh->colors[ring]);
-            PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r2) = PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r3) =
+            PRIM_WORD(quad->groundPrims[g_MagicPitBuffer].r2) = PRIM_WORD(quad->groundPrims[g_MagicPitBuffer].r3) =
                 PRIM_WORD(g_MagicPitMesh->colors[ring + 1]);
-            AddPrim(&g_cDb->otShadow, &quad->bgPrims[g_MagicPitBuffer]);
+            AddPrim(&g_cDb->otShadow, &quad->groundPrims[g_MagicPitBuffer]);
         }
     }
     g_MagicPitBuffer ^= 1;
@@ -181,7 +181,7 @@ void MagicUpdatePit(void) {
     }
 }
 
-// Beside MagicUpdatePit, which only moves the ground.
+// Draws the ground until the pit is closed. MagicUpdatePit only moves it.
 void MagicDrawPitEffect(void) {
     AntlionEffect* effect = CURRENT_EFFECT;
 

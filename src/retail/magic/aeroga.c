@@ -79,7 +79,7 @@ MagicStrip* MagicAddStrip(void) {
     return 0;
 }
 
-// Leaves two strips behind on its way round and out.
+// Leaves two strips behind in each frame on its way round and out.
 void MagicUpdateSpiral(void) {
     MagicWindEffect* effect = CURRENT_EFFECT;
     MagicStrip* strip;
@@ -114,6 +114,8 @@ void MagicUpdateSpiral(void) {
 }
 
 // The wind around one target: starts the spirals at different heights and lets all of them fade together.
+// Bug of the original: the strips, their brightness and the end are shared. With several targets each wind draws and
+// ages all strips, the brightness falls below 0 and the first wind that is over ends the spirals of the others.
 void MagicUpdateWind(void) {
     MagicWindEffect* effect = CURRENT_EFFECT;
     MagicWindEffect* spiral;

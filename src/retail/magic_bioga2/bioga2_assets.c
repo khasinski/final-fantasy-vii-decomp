@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_bioga2/g_MagicTexture.inc"
 };
 
-u_long g_MagicBubblesTexture[] = {
-#include "magic_bioga2/g_MagicBubblesTexture.inc"
+u_long g_MagicSmokeTexture[] = {
+#include "magic_bioga2/g_MagicSmokeTexture.inc"
 };
 
 s32 g_Bioga2SmokeModel[] = {

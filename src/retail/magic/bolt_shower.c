@@ -14,7 +14,7 @@ extern MATRIX g_MagicScreenBoltMatrix;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
 
-// One bolt of many. It fades in four frames and throws up sparkles the whole time.
+// One bolt of many. It is seen for five frames, gets darker from the third on and throws up sparkles in each.
 void MagicDrawBolt(void) {
     SpriteRenderDesc bolt = {&g_MagicBoltAnim, {0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS}};
     MagicBoltEffect* effect = CURRENT_EFFECT;
@@ -100,7 +100,8 @@ void MagicDrawScreenBolt(void) {
 #include "bolt_spark.c"
 #include "bolt_ground.c"
 
-// Five bolts around the targets, sparks on each of them and lightning over the screen.
+// Five bolts around the targets, each with rocks and a light on the ground, then sparks around every target and
+// lightning over the screen.
 void MagicUpdateBolt(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
     MagicBoltEffect* child;

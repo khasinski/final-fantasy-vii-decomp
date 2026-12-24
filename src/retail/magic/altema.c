@@ -16,10 +16,11 @@ extern s16 g_MagicPatternZ[];
 POLY_G4* MagicAddFlashBands();   // called without a prototype
 POLY_G4* MagicAddHorizonBands(); // called without a prototype
 
-// The light that covers the screen. Behind it the stage is replaced by rings, and comes back at the end.
+// The light that covers the screen. Behind it two tubes that flow to the right replace the stage, which
+// comes back at the end.
 void MagicUpdateBands(void) {
     MagicAltemaEffect* effect = CURRENT_EFFECT;
-    MagicAltemaEffect* ring;
+    MagicAltemaEffect* tube;
     s32 i;
 
     if (effect->frame < FLASH_FRAMES) {
@@ -37,21 +38,22 @@ void MagicUpdateBands(void) {
         BAND_WORK->color = effect->u.bands.colorStep;
         g_MagicPrimBuffer = MagicAddHorizonBands(BAND_WORK, effect->frame - FLASH_FRAMES);
     }
+    // An error of the original: while the game is paused on this frame, two more tubes start each time.
     if (effect->frame == FLASH_FRAMES) {
-        ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        ring->u.ring.size = 182;
-        ring->u.ring.depth = 0x200;
-        ring->u.ring.speed = 10;
-        ring->u.ring.x = 0;
-        ring->u.ring.spacing = 263;
-        ring->u.ring.last = 1;
-        ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        ring->u.ring.size = 218;
-        ring->u.ring.depth = 552;
-        ring->u.ring.speed = 4;
-        ring->u.ring.x = 0;
-        ring->u.ring.spacing = 315;
-        ring->u.ring.last = 1;
+        tube = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTube)];
+        tube->u.tube.size = 182;
+        tube->u.tube.depth = 0x200;
+        tube->u.tube.speed = 10;
+        tube->u.tube.x = 0;
+        tube->u.tube.spacing = 263;
+        tube->u.tube.last = 1;
+        tube = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTube)];
+        tube->u.tube.size = 218;
+        tube->u.tube.depth = 552;
+        tube->u.tube.speed = 4;
+        tube->u.tube.x = 0;
+        tube->u.tube.spacing = 315;
+        tube->u.tube.last = 1;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         g_MagicStageFade = 0x1000;
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
@@ -78,8 +80,8 @@ void MagicUpdateBands(void) {
     }
     if (effect->frame < FLASH_FRAMES) {
         effect->u.bands.color += 0x080808;
-        if (effect->u.bands.color > 0xFFFFFF) {
-            effect->u.bands.color = 0xFFFFFF;
+        if (effect->u.bands.color > WHITE) {
+            effect->u.bands.color = WHITE;
         }
     } else {
         effect->u.bands.colorStep -= 0x020202;
@@ -113,7 +115,7 @@ void MagicUpdateAttack(void) {
             child->u.star.velocity.vy = g_MagicPatternY[index] << 1;
             child->u.star.velocity.vz = g_MagicPatternZ[index] << 2;
             child->u.star.velocity.pad = rand() % 0x1000 + 0x800;
-            child->u.star.fading = (child->u.star.velocity.pad >> 3) & 1;
+            child->u.star.backwards = (child->u.star.velocity.pad >> 3) & 1;
         }
         effect->u.main.next = index;
     } else if (effect->frame < 3) {
@@ -126,7 +128,7 @@ void MagicUpdateAttack(void) {
             child->u.star.velocity.vy = (rand() % 0x80 - 0x40) * 2;
             child->u.star.velocity.vz = ((child->u.star.velocity.vx & 0xF) + 10) * 4;
             child->u.star.velocity.pad = rand() % 0x1000 + 0x800;
-            child->u.star.fading = (child->u.star.velocity.pad >> 3) & 1;
+            child->u.star.backwards = (child->u.star.velocity.pad >> 3) & 1;
         }
     }
     if (effect->frame >= 2) {
@@ -143,7 +145,7 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicBeginAnimation(void) {
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateAttack);
 }
 

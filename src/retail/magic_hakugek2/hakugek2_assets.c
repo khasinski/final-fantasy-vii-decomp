@@ -19,8 +19,8 @@ s32 g_MagicBurstInnerModel[] = {
 #include "magic_hakugek2/g_MagicBurstInnerModel.inc"
 };
 
-s32 g_Hakugek2RingModel[] = {
-#include "magic_hakugek2/g_Hakugek2RingModel.inc"
+s32 g_Hakugek2ArcModel[] = {
+#include "magic_hakugek2/g_Hakugek2ArcModel.inc"
 };
 
 s32 g_MagicBurstInnerGlowModel[] = {

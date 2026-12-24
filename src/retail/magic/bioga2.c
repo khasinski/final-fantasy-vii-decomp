@@ -5,11 +5,11 @@
 #define SLIME_FADE_FRAMES 15
 #define SLIME_LEVEL (-0x80)
 
-extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES];
+extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES]; // those in the model of g_MagicSmoke
 extern ModelRenderDesc g_MagicSmoke;
 extern MATRIX g_MagicSmokeMatrix;
 
-// A cloud that spreads over all targets, stepping through its shapes.
+// A dome of smoke on the ground that spreads over all targets, stepping through its shapes, and fades at the end.
 void MagicDrawSmoke(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix;

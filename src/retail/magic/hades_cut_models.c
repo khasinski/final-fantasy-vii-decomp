@@ -240,7 +240,7 @@ static void* AddQuads(HadesDrawCtx* ctx, u8* pool, s32* list, s32 reach) {
     return face;
 }
 
-// Draws a disc up to the distance `reach` from its centre.
+// Draws the top of a disc up to the distance `reach` from its centre. The quads, its rim, are always drawn whole.
 void* MagicDrawDiscModel(HadesDrawCtx* ctx, s32 reach) {
     s32* model = ctx->model;
     u8* pool = MODEL_POOL(model);

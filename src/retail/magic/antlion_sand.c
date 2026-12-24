@@ -4,14 +4,14 @@
 
 #define GRAIN_FRAMES 10
 #define GRAIN_FADE_FRAMES 5
-#define GRAIN_RATE 0x300 // 0x100 for each grain in a frame
+#define GRAIN_RATE (3 * ONE_PIECE) // in a frame
 
 extern AntlionEffect g_BattleEffectSlots[];
 
-// A grain of sand that jumps up and is carried around the middle of the pit. Its rot is its speed.
+// A grain of sand that jumps up and is carried around the middle of the pit. rot.vy is its speed.
 void MagicDrawSandParticle(void) {
     AntlionEffect* effect = CURRENT_EFFECT;
-    POLY_F4* poly = (POLY_F4*)g_BattlePrim;
+    POLY_F4* poly = g_BattlePrim;
     s32 frame = effect->frame;
     u16 x;
     u16 y;
@@ -56,7 +56,7 @@ void MagicDrawSandParticle(void) {
     }
 }
 
-// Throws up to three grains in a frame, wherever the pit is already open.
+// Throws up to three grains in a frame, anywhere in the part of the pit that is open.
 void MagicSpawnSandParticles(void) {
     AntlionEffect* effect = CURRENT_EFFECT;
     AntlionEffect* sand;
@@ -96,6 +96,7 @@ void MagicSpawnSandParticles(void) {
         distance = (((g_MagicPitScale * 0x1000) >> 12) * (rand() & 0xFFF)) >> 12;
         sand->pos.vx = (rsin(angle) * distance) >> 12;
         sand->pos.vz = (rcos(angle) * distance) >> 12;
+        // original bug: MagicGetPitHeight expects a place on the battlefield, this one counts from g_MagicPlace
         sand->pos.vy = MagicGetPitHeight(&sand->pos);
         sand->rot.vy = -(rand() % 100 + 200);
     }

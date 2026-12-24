@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_beat/g_MagicTexture.inc"
 };
 
-s32 g_BeatRingModel[] = {
-#include "magic_beat/g_BeatRingModel.inc"
+s32 g_BeatPillarModel[] = {
+#include "magic_beat/g_BeatPillarModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

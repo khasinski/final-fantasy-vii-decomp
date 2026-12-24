@@ -13,7 +13,7 @@ void MagicSpawnFires(void) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFire)].fire;
                 child->sideA = rand() % 2;
                 child->sideB = child->sideA ^ 1;
-                child->variant = rand() % FIRE_CYCLE;
+                child->firstPicture = rand() % FIRE_CYCLE;
                 child->pulse = (rand() % 4) << 10;
                 child->index = i;
             }

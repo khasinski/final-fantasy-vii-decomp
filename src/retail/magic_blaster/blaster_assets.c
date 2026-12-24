@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_blaster/g_MagicTexture.inc"
 };
 
-s32 g_BlasterShellModel[] = {
-#include "magic_blaster/g_BlasterShellModel.inc"
+s32 g_BlasterRingModel[] = {
+#include "magic_blaster/g_BlasterRingModel.inc"
 };
 
 s32 g_BlasterBurstModel[] = {
@@ -35,8 +35,8 @@ s32 g_MagicHeadModel3[] = {
 #include "magic_blaster/g_MagicHeadModel3.inc"
 };
 
-s32 g_BlasterHitModel[] = {
-#include "magic_blaster/g_BlasterHitModel.inc"
+s32 g_BlasterSmokeRingModel[] = {
+#include "magic_blaster/g_BlasterSmokeRingModel.inc"
 };
 
 s32 g_MagicBlastModel[] = {

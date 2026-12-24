@@ -4,4 +4,6 @@
 #include "spark_beam.h"
 #include "launch.h"
 
+void MagicUpdateBubble(void);
+
 #endif

@@ -10,7 +10,7 @@ extern ModelRenderDesc g_MagicRock;
 extern ModelRenderDesc g_MagicRockShadow;
 extern MATRIX g_MagicShadowMatrix;
 
-// A rock and its shadow. Every bounce takes away most of its speed; after the first it fades.
+// A rock and its shadow. A bounce leaves a quarter of its speed upwards and half of the rest; after the first it fades.
 void MagicDrawRock(void) {
     MagicRockEffect* effect = (MagicRockEffect*)CURRENT_EFFECT;
     MATRIX m;
@@ -63,6 +63,7 @@ void MagicDrawRock(void) {
             effect->velocity.vx >>= 1;
             effect->velocity.vz >>= 1;
             effect->bounces++;
+            // A bug of the original: the bytes have no sign, so half of a spin below zero is almost half a turn.
             effect->spin[0] >>= 1;
             effect->spin[1] >>= 1;
             effect->spin[2] >>= 1;

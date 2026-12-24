@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "play_sound.h"
 
-// The airship drops bombs over the targets, then a last charge goes off in a white flash.
+// The bombs of the airship fly from above the caster to the targets, then a last charge goes off in a white flash.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -11,13 +11,14 @@ typedef struct {
 } MagicBombEffect;
 
 #define FLASH_FRAMES 16
-#define SMOKE_DELAY 2 // the bomb leaves its smoke behind
+#define FLAMES_FRAMES 16 // in which flames are added
+#define SMOKE_DELAY 2    // the bomb leaves its smoke behind
 #define BOMB_FRAMES 10
 #define BLAST_FRAMES 20
 #define FIRST_PASS 60
 #define SECOND_PASS 102
 #define PASS_FRAMES 30 // with bombs
-#define HIT_DELAY 9    // from the first bomb of a pass to its first hit
+#define HIT_DELAY 9    // from the start of a pass to its first hit
 #define HIT_FRAMES 27
 #define LAST_CHARGE 140
 #define RAID_FRAMES 170
@@ -101,7 +102,7 @@ void MagicSpawnFlames(void) {
         flame->velocity.vy = angle;
         flame->velocity.vz = 0;
     }
-    if (++effect->frame == FLASH_FRAMES) {
+    if (++effect->frame == FLAMES_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

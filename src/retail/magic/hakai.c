@@ -22,7 +22,7 @@ typedef struct {
 
 #define BURST_SPAWN_FRAMES 22
 #define IMPACT_FRAME 30
-#define MAX_BURST_RADIUS 2730
+#define MAX_BURST_RADIUS 2730 // the scale is up to 12 times as much and must fit into a s16
 
 extern MagicBurstEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBurst;

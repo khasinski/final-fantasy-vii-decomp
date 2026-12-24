@@ -8,7 +8,7 @@
 #define HEIGHT 400
 
 // A cylinder of 32 sides, all as bright as asked for.
-void MagicDrawVortex(s16 alpha) {
+void MagicDrawVortex(s16 level) {
     SVECTOR a;
     SVECTOR b;
     SVECTOR c;
@@ -25,7 +25,7 @@ void MagicDrawVortex(s16 alpha) {
 
     tpage = GetTPage(0, 1, 832, 0);
     clut = GetClut(128, 485);
-    color = alpha | (alpha << 8) | (alpha << 16);
+    color = level | (level << 8) | (level << 16);
     prim = g_MagicPrimBuffer;
     for (i = 0; i < SIDES; i++) {
         a.vx = c.vx = (rsin(i * SIDE_ANGLE) * RADIUS) >> 12;

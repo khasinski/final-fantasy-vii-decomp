@@ -24,7 +24,7 @@ extern SpriteAnim* g_MagicPuffAnims[];
 #define PUFF_DEPTH 0
 #endif
 
-// A puff of smoke drifts until its animation ends.
+// A glint, a puff (jammer2) or a burst (daionpa) drifts until its animation ends.
 void MagicDrawPuff(void) {
     MagicJammerEffect* effect = CURRENT_EFFECT;
 

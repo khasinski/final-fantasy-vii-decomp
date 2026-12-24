@@ -6,9 +6,9 @@
 #define PUFFS_END 54
 #define PUFF_LAST_FRAME 11
 #define HIT_FRAME 30
-#define SMOKE_FRAMES 60
+#define SMOKE_LAST_FRAME 60
 #define NOTES_END 21
-#define NOTE_FADE 8 // the frame in which a note begins to fade
+#define NOTE_FADE 8 // after this frame a note gets darker, it is black in its last one
 #define NOTE_LAST_FRAME 12
 
 extern SpriteRenderDesc g_MagicPuff;
@@ -74,7 +74,7 @@ void MagicUpdatePuffs(void) {
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicTarget);
     }
-    if (effect->frame >= SMOKE_FRAMES) {
+    if (effect->frame >= SMOKE_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -115,7 +115,7 @@ void MagicDrawNote(void) {
     }
 }
 
-// Musical notes go round in a circle that faces the camera.
+// Musical notes fly outwards in a spiral, in an upright plane that faces the camera.
 void MagicUpdateNotes(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
     MagicNoteEffect* note;

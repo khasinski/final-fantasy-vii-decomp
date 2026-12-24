@@ -8,11 +8,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is; of the spit: its rotation
+    SVECTOR velocity; // of a thread; of the attack: where the target is; of the spit: its rotation
     s16 angle;
-    s16 kind; // of a thread: how fast it turns
-    s16 radius;
-    s16 swing;
+    s16 kind;   // of a thread: how fast it turns; of a web: its animation
+    s16 radius; // of a thread, around pos
+    s16 swing;  // the largest radius on the way
     s16 target;
     s16 pad1E;
 } MagicThreadEffect;

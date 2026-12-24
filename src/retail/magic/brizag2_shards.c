@@ -21,7 +21,7 @@
     shard->center.vx = x;                                                                                              \
     shard->center.vy = y;                                                                                              \
     shard->center.vz = z;                                                                                              \
-    shard->angles[0] = shard->angles[1] = shard->angles[2] = shard->done = 0;                                          \
+    shard->angles.vx = shard->angles.vy = shard->angles.vz = shard->angles.pad = 0;                                    \
     random = rand();                                                                                                   \
     shard->spin.vx = (random & 7) * 16;                                                                                \
     shard->spin.vz = (random * 2) & 0x70;                                                                              \
@@ -42,8 +42,8 @@
     shard->velocity[2] = (speed * work->direction.vz) >> 12;                                                           \
     shard->gravity = rand() % 100 + 72
 
-void* MagicInitTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* list) {
-    s32 count = list->count;
+void* MagicInitTexturedTriangles(MagicIceWork* work, u8* vertices, s32* list) {
+    s32 count = (u16)*list;
     MagicTexturedTriangle* face = (MagicTexturedTriangle*)(list + 1);
     MagicShard* shard = work->shards;
     SVECTOR* vertex;
@@ -67,8 +67,8 @@ void* MagicInitTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList
     return face;
 }
 
-void* MagicInitTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list) {
-    s32 count = list->count;
+void* MagicInitTexturedQuads(MagicIceWork* work, u8* vertices, s32* list) {
+    s32 count = (u16)*list;
     MagicTexturedQuad* face = (MagicTexturedQuad*)(list + 1);
     MagicShard* shard = work->shards;
     SVECTOR* vertex;
@@ -93,8 +93,8 @@ void* MagicInitTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* li
     return face;
 }
 
-void* MagicInitShadedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* list) {
-    s32 count = list->count;
+void* MagicInitShadedTriangles(MagicIceWork* work, u8* vertices, s32* list) {
+    s32 count = (u16)*list;
     MagicShadedTriangle* face = (MagicShadedTriangle*)(list + 1);
     MagicShard* shard = work->shards;
     SVECTOR* vertex;
@@ -118,8 +118,8 @@ void* MagicInitShadedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* 
     return face;
 }
 
-void* MagicInitShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list) {
-    s32 count = list->count;
+void* MagicInitShadedQuads(MagicIceWork* work, u8* vertices, s32* list) {
+    s32 count = (u16)*list;
     MagicShadedQuad* face = (MagicShadedQuad*)(list + 1);
     MagicShard* shard = work->shards;
     SVECTOR* vertex;
@@ -148,7 +148,7 @@ void* MagicInitShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list
 void MagicInitShards(MagicIceWork* work) {
     s32* model = work->model;
     u8* vertices = MODEL_POOL(model);
-    MagicFaceList* list = (MagicFaceList*)(vertices + *model);
+    s32* list = (s32*)(vertices + *model);
 
     SetSpadStack(SPAD_STACK);
     list = MagicInitTexturedTriangles(work, vertices, list);
