@@ -21,18 +21,46 @@ int MDEC_in_sync(void);
 int MDEC_out_sync(void);
 int timeout(char* name);
 
-extern u32 mdec_iq[];
-extern u32 mdec_coef[];
+// MDEC set-quant-table command (0x40000001) followed by the default Y and C MPEG-1 quantization matrices.
+u32 mdec_iq[33] = {
+    0x40000001, 0x13101002, 0x16161310, 0x16161616,
+    0x1B1A181A, 0x1A1A1B1B, 0x1B1B1A1A, 0x1D1D1D1B,
+    0x1D222222, 0x1B1B1D1D, 0x20201D1D, 0x26252222,
+    0x22232325, 0x28262623, 0x30302828, 0x38382E2E,
+    0x5345453A, 0x13101002, 0x16161310, 0x16161616,
+    0x1B1A181A, 0x1A1A1B1B, 0x1B1B1A1A, 0x1D1D1D1B,
+    0x1D222222, 0x1B1B1D1D, 0x20201D1D, 0x26252222,
+    0x22232325, 0x28262623, 0x30302828, 0x38382E2E,
+    0x5345453A,
+};
+// MDEC set-scale-table command (0x60000000) followed by the 64 IDCT cosine scale factors (16-bit pairs).
+u32 mdec_coef[33] = {
+    0x60000000, 0x5A825A82, 0x5A825A82, 0x5A825A82,
+    0x5A825A82, 0x6A6D7D8A, 0x18F8471C, 0xB8E3E707,
+    0x82759592, 0x30FB7641, 0x89BECF04, 0xCF0489BE,
+    0x764130FB, 0xE7076A6D, 0xB8E38275, 0x7D8A471C,
+    0x959218F8, 0xA57D5A82, 0x5A82A57D, 0xA57D5A82,
+    0x5A82A57D, 0x8275471C, 0x6A6D18F8, 0xE7079592,
+    0xB8E37D8A, 0x89BE30FB, 0xCF047641, 0x7641CF04,
+    0x30FB89BE, 0xB8E318F8, 0x82756A6D, 0x95927D8A,
+    0xE707471C,
+};
 
-extern volatile u32* mdec_d0_madr;
-extern volatile u32* mdec_d0_bcr;
-extern volatile u32* mdec_d0_chcr;
-extern volatile u32* mdec_d1_madr;
-extern volatile u32* mdec_d1_bcr;
-extern volatile u32* mdec_d1_chcr;
-extern volatile u32* mdec0;
-extern volatile u32* mdec1;
-extern volatile u32* mdec_d_pcr;
+volatile u32* mdec_d0_madr = (volatile u32*)0x1F801080;
+volatile u32* mdec_d0_bcr = (volatile u32*)0x1F801084;
+volatile u32* mdec_d0_chcr = (volatile u32*)0x1F801088;
+volatile u32* mdec_d1_madr = (volatile u32*)0x1F801090;
+volatile u32* mdec_d1_bcr = (volatile u32*)0x1F801094;
+volatile u32* mdec_d1_chcr = (volatile u32*)0x1F801098;
+volatile u32* mdec_d2_madr = (volatile u32*)0x1F8010A0;
+volatile u32* mdec_d2_bcr = (volatile u32*)0x1F8010A4;
+volatile u32* mdec_d2_chcr = (volatile u32*)0x1F8010A8;
+volatile u32* mdec_d3_madr = (volatile u32*)0x1F8010B0;
+volatile u32* mdec_d3_bcr = (volatile u32*)0x1F8010B4;
+volatile u32* mdec_d3_chcr = (volatile u32*)0x1F8010B8;
+volatile u32* mdec0 = (volatile u32*)0x1F801820;
+volatile u32* mdec1 = (volatile u32*)0x1F801824;
+volatile u32* mdec_d_pcr = (volatile u32*)0x1F8010F0;
 
 #define MDEC_CONTROL(value) (*mdec1 = (value))
 #define MDEC_COMMAND(value) (*mdec0 = (value))

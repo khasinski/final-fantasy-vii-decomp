@@ -10653,8 +10653,8 @@
     "src/retail/main/psxsdk/libgte/geo_00.c": {
       "size": 204,
       "addresses": {
-        ".text": "0x80039970",
-        "rsin_tbl": "0x8004ae08"
+        ".data": "0x8004ae08",
+        ".text": "0x80039970"
       }
     },
     "src/retail/main/psxsdk/libgte/geo_01.c": {
@@ -10682,8 +10682,8 @@
     "src/retail/main/psxsdk/libgte/ratan.c": {
       "size": 384,
       "addresses": {
-        ".text": "0x8003cb18",
-        "ratan_tbl": "0x8004fc4c"
+        ".data": "0x8004fc4c",
+        ".text": "0x8003cb18"
       }
     },
     "src/retail/main/psxsdk/libetc/pad.c": {
@@ -11007,22 +11007,12 @@
     "src/retail/main/psxsdk/libpress/libpress.c": {
       "size": 1764,
       "addresses": {
+        ".data": "0x80051a04",
         ".rodata": "0x80010b10",
         ".text": "0x80041e38",
         "DMACallback": "0x8003d01c",
         "ResetCallback": "0x8003cfbc",
         "exit": "0x80042c5c",
-        "mdec0": "0x80051b3c",
-        "mdec1": "0x80051b40",
-        "mdec_coef": "0x80051a88",
-        "mdec_d0_bcr": "0x80051b10",
-        "mdec_d0_chcr": "0x80051b14",
-        "mdec_d0_madr": "0x80051b0c",
-        "mdec_d1_bcr": "0x80051b1c",
-        "mdec_d1_chcr": "0x80051b20",
-        "mdec_d1_madr": "0x80051b18",
-        "mdec_d_pcr": "0x80051b44",
-        "mdec_iq": "0x80051a04",
         "printf": "0x80042cec"
       }
     },
@@ -79052,6 +79042,81 @@
           ]
         ],
         "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80051a04",
+        "objects": [
+          [
+            0,
+            132
+          ],
+          [
+            132,
+            132
+          ],
+          [
+            264,
+            4
+          ],
+          [
+            268,
+            4
+          ],
+          [
+            272,
+            4
+          ],
+          [
+            276,
+            4
+          ],
+          [
+            280,
+            4
+          ],
+          [
+            284,
+            4
+          ],
+          [
+            288,
+            4
+          ],
+          [
+            292,
+            4
+          ],
+          [
+            296,
+            4
+          ],
+          [
+            300,
+            4
+          ],
+          [
+            304,
+            4
+          ],
+          [
+            308,
+            4
+          ],
+          [
+            312,
+            4
+          ],
+          [
+            316,
+            4
+          ],
+          [
+            320,
+            4
+          ]
+        ],
+        "symbols": {}
       }
     ],
     "src/retail/main/psxsdk/libgpu/sys.c": [
@@ -79497,6 +79562,32 @@
           [
             284,
             25
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgte/geo_00.c": [
+      {
+        "section": ".data",
+        "address": "0x8004ae08",
+        "objects": [
+          [
+            0,
+            2050
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgte/ratan.c": [
+      {
+        "section": ".data",
+        "address": "0x8004fc4c",
+        "objects": [
+          [
+            0,
+            2050
           ]
         ],
         "symbols": {}
