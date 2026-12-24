@@ -24,9 +24,7 @@ typedef enum {
     LIMIT_TEXT_CHECK_HELP = 13,
 } LimitText;
 
-#ifdef LIMIT_TEXT_SIZE
-extern u8 g_LimitLevelLabel[];
-#else
+#ifndef LIMIT_TEXT_SIZE
 #define LIMIT_COMMAND_WIDTH 48
 #define LIMIT_LEVEL_X 250
 #define LIMIT_CONFIRM_X 18
@@ -233,7 +231,7 @@ static void LimitDrawHeader(s32 frame) {
     SysMenuDrawPartyStatus(62, 14, g_LimitPartySlot);
     SysMenuDrawAvatar(10, 9, 48, 48, 0, PARTY_PORTRAIT_V(g_LimitPartySlot), 48, 48, PARTY_PORTRAIT_CLUT(g_LimitPartySlot), 0);
 #ifdef LIMIT_TEXT_SIZE
-    SysMenuDrawString(186, 14, g_LimitLevelLabel, TEXT_WHITE);
+    SysMenuDrawString(186, 14, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
     charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]; // u8 load needed for matching codegen
     if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {

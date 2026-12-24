@@ -7,8 +7,6 @@
 #include "main/main_private.h"
 #include "menu/levelup.h"
 
-typedef LevelUpRow BatresRow;
-
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
 
@@ -20,9 +18,6 @@ typedef LevelUpRow BatresRow;
 
 // Savemap.memory_bank_4: AP of all battles, four bytes
 #define BANK4_TOTAL_AP 2
-
-// The first index of g_StatGrowthRolls
-enum { ROLLS_STAT, ROLLS_HP, ROLLS_MP };
 
 // in BATTLE
 void BattleQueueMessage(s32 stringId);
@@ -41,14 +36,10 @@ static void LearnEnemySkills(SavePartyMember* c, u32 skills);
 static void GiveReserveExp(s32 mask);
 static void ResetBattleResults(void);
 static void GivePartyMemberExp(SavePartyMember* c, s32 exp, s32 slot);
-static void LoadResultsRow(BatresRow* p, SavePartyMember* c);
-static void StoreResultsRow(BatresRow* p, SavePartyMember* c);
-static void InitResultsRow(BatresRow* p);
-static void GiveExp(BatresRow* p);
-static void GrowStat(BatresRow* p, s32 stat);
-static void GrowMaxHp(BatresRow* p);
-static void GrowMaxMp(BatresRow* p);
-static s32 CalcTotalExp(BatresRow* p, s32 level);
+static void LoadLevelUpRow(LevelUpRow* p, SavePartyMember* c);
+static void StoreLevelUpRow(LevelUpRow* p, SavePartyMember* c);
+static void InitLevelUpRow(LevelUpRow* p);
+static void GiveExp(LevelUpRow* p);
 s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits);
 
 // Ends the battle: plays its last pose and music, writes the inventory and the state of the party back to the save
@@ -428,15 +419,15 @@ static void ResetBattleResults(void) {
 
 // slot: party slot whose EXP the results screen counts up, -1 = none
 static void GivePartyMemberExp(SavePartyMember* c, s32 exp, s32 slot) {
-    BatresRow row;
+    LevelUpRow row;
     s32 i;
 
-    LoadResultsRow(&row, c);
+    LoadLevelUpRow(&row, c);
     if (slot != -1) {
         g_ResultsExp.fraction[slot] = 0;
         g_ResultsExp.startLevel[slot] = row.level;
     }
-    InitResultsRow(&row);
+    InitLevelUpRow(&row);
     row.expGain = exp;
     GiveExp(&row);
     if (slot != -1) {
@@ -447,183 +438,10 @@ static void GivePartyMemberExp(SavePartyMember* c, s32 exp, s32 slot) {
             g_ResultsExp.levelExp[slot][i + 1] = row.nextLevelExp[i];
         }
     }
-    StoreResultsRow(&row, c);
+    StoreLevelUpRow(&row, c);
 }
 
-static void LoadResultsRow(BatresRow* p, SavePartyMember* c) {
-    p->charId = c->char_id;
-    p->level = c->level;
-    p->baseStat[STAT_STRENGTH] = c->strength;
-    p->baseStat[STAT_VITALITY] = c->vitality;
-    p->baseStat[STAT_MAGIC] = c->magic;
-    p->baseStat[STAT_SPIRIT] = c->spirit;
-    p->baseStat[STAT_DEXTERITY] = c->dexterity;
-    p->baseStat[STAT_LUCK] = c->luck;
-    p->baseStat[ROW_HP] = c->hp_base;
-    p->baseStat[ROW_MP] = c->mp_base;
-    p->expStart = c->exp;
-}
-
-static void StoreResultsRow(BatresRow* p, SavePartyMember* c) {
-    c->level = p->level;
-    c->strength = p->stat[STAT_STRENGTH];
-    c->vitality = p->stat[STAT_VITALITY];
-    c->magic = p->stat[STAT_MAGIC];
-    c->spirit = p->stat[STAT_SPIRIT];
-    c->dexterity = p->stat[STAT_DEXTERITY];
-    c->luck = p->stat[STAT_LUCK];
-    c->hp_base = p->stat[ROW_HP];
-    c->mp_base = p->stat[ROW_MP];
-    c->exp = p->exp;
-    c->exp_to_next_level = p->expLevelEnd - p->exp;
-    c->level_progress_bar = 0;
-    if (p->expLevelEnd != p->expLevelStart) {
-        c->level_progress_bar = (p->exp - p->expLevelStart) * LEVEL_BAR_WIDTH / (p->expLevelEnd - p->expLevelStart);
-    }
-    if (p->level >= MAX_LEVEL) {
-        c->exp_to_next_level = 0;
-        c->level_progress_bar = LEVEL_BAR_WIDTH;
-    }
-}
-
-static void InitResultsRow(BatresRow* p) {
-    s32 i;
-
-    p->curve = g_CharacterTable[p->charId].curve;
-    for (i = 0; i < LEN(p->stat); i++) {
-        if (p->baseStat[i] == 0) {
-            p->baseStat[i] = 1;
-        }
-        p->stat[i] = p->baseStat[i];
-    }
-    for (i = LEN(p->nextLevelExp) - 1; i >= 0; i--) {
-        p->nextLevelExp[i] = 0;
-    }
-}
-
-static void GiveExp(BatresRow* p) {
-    s32 i;
-    s32 stat;
-    s32 lv;
-    u32 next;
-
-    p->exp = p->expStart + p->expGain;
-    i = 0;
-    if (p->exp > MAX_EXP) {
-        p->exp = MAX_EXP;
-    }
-    p->startLevelExp = CalcTotalExp(p, p->level - 1);
-    p->expLevelStart = p->startLevelExp;
-    lv = p->level;
-    while (lv < MAX_LEVEL) {
-        next = CalcTotalExp(p, lv);
-        p->expLevelEnd = next;
-        if (i < LEN(p->nextLevelExp)) {
-            p->nextLevelExp[i] = next;
-            i++;
-        }
-        if (p->exp < next) {
-            break;
-        }
-        for (stat = 0; stat < ROW_HP; stat++) {
-            GrowStat(p, stat);
-        }
-        GrowMaxHp(p);
-        GrowMaxMp(p);
-        p->level++;
-        p->expLevelStart = next;
-        lv = p->level;
-    }
-}
-
-// EXP needed to rise from level 1 past `level`. Also picks the level bracket for the growth.
-static s32 CalcTotalExp(BatresRow* p, s32 level) {
-    s32 total;
-    s32 i;
-
-    total = 0;
-    p->tier = 0;
-    if (level != 0) {
-        if (level < 61) {
-            p->tier = (level - 1) / 10;
-        } else {
-            p->tier = (level - 61) / 20 + 6;
-        }
-    }
-    for (i = 1; i <= level; i++) {
-        total += g_StatGrowthCurves[p->curve[CURVE_EXP]][p->tier].mul * i * i / 10;
-    }
-    return total;
-}
-
-// Column of g_StatGrowthRolls: how far a stat is behind its curve, plus a random number from 1 to 8.
-static s32 RollGrowthRank(s32 difference) {
-    s32 v;
-
-    v = difference + (SysGetRandomByteFromTable() & 7) + 1;
-    if (v < 0) {
-        v = 0;
-    } else if (v >= sizeof(g_StatGrowthRolls[0]) / sizeof(g_StatGrowthRolls[0][0])) { // LEN would compare signed
-        v = LEN(g_StatGrowthRolls[0]) - 1;
-    }
-    return v;
-}
-
-static s32 CalcStatGrowth(BatresRow* p, s32 level, s32 stat) {
-    return g_StatGrowthCurves[p->curve[stat]][p->tier].mul * level / 100 +
-           g_StatGrowthCurves[p->curve[stat]][p->tier].add;
-}
-
-static s32 CalcHpGrowth(BatresRow* p, s32 level) {
-    return g_StatGrowthCurves[p->curve[ROW_HP]][p->tier].mul * level +
-           g_StatGrowthCurves[p->curve[ROW_HP]][p->tier].add * 40;
-}
-
-static s32 CalcMpGrowth(BatresRow* p, s32 level) {
-    return g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].mul * level / 10 +
-           g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].add * 2;
-}
-
-static void GrowStat(BatresRow* p, s32 stat) {
-    s32 v;
-
-    v = p->stat[stat] +
-        g_StatGrowthRolls[ROLLS_STAT][RollGrowthRank(CalcStatGrowth(p, p->level + 1, stat) - p->stat[stat])];
-    if (v >= 101) {
-        v = 100;
-    }
-    p->stat[stat] = v;
-}
-
-static void GrowMaxHp(BatresRow* p) {
-    s32 cur;
-    s32 next;
-    s32 v;
-
-    cur = CalcHpGrowth(p, p->level);
-    next = CalcHpGrowth(p, p->level + 1);
-    v = p->stat[ROW_HP] +
-        (next - cur) * g_StatGrowthRolls[ROLLS_HP][RollGrowthRank(cur * 100 / p->stat[ROW_HP] - 100)] / 100;
-    if (v >= 10000) {
-        v = 9999;
-    }
-    p->stat[ROW_HP] = v;
-}
-
-static void GrowMaxMp(BatresRow* p) {
-    s32 cur;
-    s32 next;
-    s32 v;
-
-    cur = CalcMpGrowth(p, p->level);
-    next = CalcMpGrowth(p, p->level + 1);
-    v = p->stat[ROW_MP] +
-        (next - cur) * g_StatGrowthRolls[ROLLS_MP][RollGrowthRank(cur * 100 / p->stat[ROW_MP] - 100)] / 100;
-    if (v >= 1000) {
-        v = 999;
-    }
-    p->stat[ROW_MP] = v;
-}
+#include "../level_up.inc"
 
 // Counts kills and Limit Break uses and sets the Limits they teach, three bits per level. Returns the new ones.
 s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits) {
