@@ -31,6 +31,7 @@
 #define NUM_MENU_COLOR 12
 #define LABEL_SIZE 12
 #define STAT_MAX 255
+#define MAX_LEVEL 99
 #define MAX_HP 10000
 #define MAX_MP 10000
 
@@ -916,17 +917,43 @@ typedef enum {
     MATERIA_SUPPORT_ALL = 0x51,
     MATERIA_SUPPORT_COUNTER = 0x54,
     MATERIA_SUPPORT_MAGIC_COUNTER = 0x55,
-    MATERIA_SUPPORT_FINAL_ATTACK = 0x56,
-    MATERIA_SUPPORT_SNEAK_ATTACK = 0x57,
+    MATERIA_SUPPORT_SNEAK_ATTACK = 0x56,
+    MATERIA_SUPPORT_FINAL_ATTACK = 0x57,
     MATERIA_SUPPORT_MP_TURBO = 0x58,
-    MATERIA_SUPPORT_FLAG_01 = 0x59,
-    MATERIA_SUPPORT_FLAG_02 = 0x5A,
-    MATERIA_SUPPORT_FLAG_10 = 0x5C,
-    MATERIA_SUPPORT_FLAG_08 = 0x5D,
+    MATERIA_SUPPORT_MP_ABSORB = 0x59,
+    MATERIA_SUPPORT_HP_ABSORB = 0x5A,
+    MATERIA_SUPPORT_ADDED_CUT = 0x5C,
+    MATERIA_SUPPORT_STEAL = 0x5D,
     MATERIA_SUPPORT_ELEMENTAL = 0x5E,
     MATERIA_SUPPORT_ADDED_EFFECT = 0x5F,
     MATERIA_SUPPORT_QUADRA_MAGIC = 0x63,
 } MateriaSupportAbility;
+
+// Indexes of g_StatPercents; the first six are also the ones of g_StatBonuses
+typedef enum {
+    STAT_STRENGTH,
+    STAT_VITALITY,
+    STAT_MAGIC,
+    STAT_SPIRIT,
+    STAT_DEXTERITY,
+    STAT_LUCK,
+    STAT_ATTACK,
+    STAT_DEFENCE,
+    STAT_HP,
+    STAT_MP,
+    STAT_EXP,
+    STAT_COVER,
+    NUM_STATS,
+} StatIndex;
+
+// ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.costModifier
+typedef enum {
+    MATERIA_EFFECT_MP_ABSORB = 0x1,
+    MATERIA_EFFECT_HP_ABSORB = 0x2,
+    MATERIA_EFFECT_STEAL = 0x8,
+    MATERIA_EFFECT_ADDED_CUT = 0x10,
+    MATERIA_EFFECT_POWER = 0xE0, // +10% per step
+} BattleMateriaEffects;
 
 typedef struct {
     u16 levelUpApLimits[4];

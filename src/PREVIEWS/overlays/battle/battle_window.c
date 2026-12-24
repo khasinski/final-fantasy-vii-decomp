@@ -54,7 +54,7 @@ u8 g_BattleStatusNames[32][5] = {
 s16 g_AtbBarPulseColor = 0;
 s16 g_AtbBarPulseValue = 4;
 s16 g_ActiveCharsHPMPInited = 0;
-u8 g_BattleLimitBarColors[8][3] = {
+LimitGaugeColor g_BattleLimitBarColors[8] = {
     {0, 0, 128},
     {128, 0, 128},
     {128},
@@ -201,7 +201,7 @@ s32 g_BattleShownMp[NUM_BATTLE_ACTOR];
 s32 g_BattleHpBarValue[NUM_BATTLE_ACTOR];
 s32 g_BattleMpBarValue[NUM_BATTLE_ACTOR];
 s32 g_BattleHpBarFill[NUM_BATTLE_ACTOR];
-s32 g_BattleMpBarFill[10];
+s32 g_BattleMpBarFill[NUM_BATTLE_ACTOR];
 u8 g_TifaReelIds[12];
 
 // Minutes and seconds, with a colon that blinks.
@@ -243,7 +243,7 @@ void BattleDrawCountdownTimer(OT_TYPE* ot, s32 x, s32 y, s32 seconds) {
         seconds %= g_BattleTimerDivisors[i];
     }
     setRECT(&texWindow, 0, 0, 256, 256);
-    SetDrawMode((DR_MODE*)sprt, 0, 1, 0x3F, &texWindow);
+    SetDrawMode((DR_MODE*)sprt, 0, 1, MENU_TPAGE(1), &texWindow);
     AddPrim(ot, ((DR_MODE*)sprt)++);
     g_BattlePrim = sprt;
 }
@@ -261,36 +261,36 @@ s32 semiTrans; // unused
     s32 v;
 
     if (itemId < INV_TYPE_WEAPON_START) {
-        icon = 0;
+        icon = ITEM_ICON_ITEM;
     } else if (itemId < INV_TYPE_ARMOR_START) {
         weapon = itemId - INV_TYPE_WEAPON_START;
-        if (weapon < 0x10) {
-            icon = 1;
-        } else if (weapon < 0x20) {
-            icon = 3;
-        } else if (weapon < 0x30) {
-            icon = 2;
-        } else if (weapon < 0x3E) {
-            icon = 5;
-        } else if (weapon < 0x49) {
-            icon = 4;
-        } else if (weapon < 0x57) {
-            icon = 9;
-        } else if (weapon < 0x65) {
-            icon = 6;
-        } else if (weapon < 0x72) {
-            icon = 7;
+        if (weapon < WEAPON_INDEX_CLOUD_MAX) {
+            icon = ITEM_ICON_SWORD;
+        } else if (weapon < WEAPON_INDEX_BARRET_MAX) {
+            icon = ITEM_ICON_GUN_ARM;
+        } else if (weapon < WEAPON_INDEX_TIFA_MAX) {
+            icon = ITEM_ICON_GLOVE;
+        } else if (weapon < WEAPON_INDEX_AERIS_MAX) {
+            icon = ITEM_ICON_STAFF;
+        } else if (weapon < WEAPON_INDEX_RED_XIII_MAX) {
+            icon = ITEM_ICON_CLIP;
+        } else if (weapon < WEAPON_INDEX_YUFFIE_MAX) {
+            icon = ITEM_ICON_SHURIKEN;
+        } else if (weapon < WEAPON_INDEX_CAIT_SITH_MAX) {
+            icon = ITEM_ICON_MEGAPHONE;
+        } else if (weapon < WEAPON_INDEX_VINCENT_MAX) {
+            icon = ITEM_ICON_GUN;
         } else {
-            icon = 8;
+            icon = ITEM_ICON_SPEAR;
         }
     } else if (itemId < INV_TYPE_ACCESSORY_START) {
-        icon = 10;
+        icon = ITEM_ICON_ARMOR;
     } else {
-        icon = 11;
+        icon = ITEM_ICON_ACCESSORY;
     }
-    u = ((icon & 1) << 4) | 96;
-    v = ((icon >> 1) << 4) + 112;
-    SysMenuDrawTexturedRect(x, y, u, v, 16, 16, 1, 0);
+    u = ((icon & 1) << 4) | ITEM_ICON_BASE_U;
+    v = ((icon >> 1) << 4) + ITEM_ICON_BASE_V;
+    SysMenuDrawTexturedRect(x, y, u, v, ITEM_ICON_SIZE, ITEM_ICON_SIZE, ITEM_ICON_CLUT, 0);
 }
 
 // 0xFFFF = full. BUG: no value without Cloud in the party.
@@ -363,6 +363,7 @@ void BattleMenuUpdateHpMpBars(void) {
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
+        // BUG: looks at the first three characters of the savemap, not at the party
         if (Savemap.party[i].char_id != CHAR_EMPTY) {
             hp = units[i].hp << 8;
             if (g_BattleShownHp[i] > hp) {
@@ -471,14 +472,14 @@ void BattleMenuDrawStatus(void) {
         !(g_Pad0Keys & PAD_SQUARE)) {
         return;
     }
-    SysMenuSetDrawMode(0, 1, 0x5F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), NULL);
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] == CHAR_EMPTY) {
             continue;
         }
         // the names of the statuses take turns
         masks[i] &= ~STATUS_UNNAMED;
-        if (!(g_BattleMenuFrameCount & 0xF) || (bit2 = masks[i] & (1 << shown[i])) == 0) {
+        if (!(g_BattleMenuFrameCount & 0xF) || !(masks[i] & (bit2 = 1 << shown[i]))) {
             if (masks[i] != 0) {
                 do {
                     shown[i] = (shown[i] + 1) % NUM_NAMED_STATUSES;
@@ -488,7 +489,7 @@ void BattleMenuDrawStatus(void) {
         }
         alive = !(g_BattleData.actors[i].displayStatus & STATUS_DEATH);
         BattleMenuDrawPartyHpMpBars(i);
-        SysMenuSetDrawMode(0, 1, 0x5F, NULL);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), NULL);
         SysMenuDebugMark(8);
         if (g_ActiveCharacters[i].hp == 7777) {
             // lucky sevens
@@ -527,17 +528,17 @@ void BattleMenuDrawStatus(void) {
         }
         SysMenuDrawTexturedRect(277, i * 16 + 9, 16, 0, 40, 10, 1, 0);
         if ((g_BattleData.limitReadyMask >> i) & 1) {
-            r = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][0];
-            g = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][1];
-            b = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7][2];
+            r = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7].r;
+            g = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7].g;
+            b = g_BattleLimitBarColors[(g_BattleMenuFrameCount >> 1) & 7].b;
         } else if (masks[i] & STATUS_SADNESS) {
-            r = g_BattleLimitBarColors[0][0];
-            g = g_BattleLimitBarColors[0][1];
-            b = g_BattleLimitBarColors[0][2];
+            r = g_BattleLimitBarColors[LIMIT_COLOR_SADNESS].r;
+            g = g_BattleLimitBarColors[LIMIT_COLOR_SADNESS].g;
+            b = g_BattleLimitBarColors[LIMIT_COLOR_SADNESS].b;
         } else if (masks[i] & STATUS_FURY) {
-            r = g_BattleLimitBarColors[2][0];
-            g = g_BattleLimitBarColors[2][1];
-            b = g_BattleLimitBarColors[2][2];
+            r = g_BattleLimitBarColors[LIMIT_COLOR_FURY].r;
+            g = g_BattleLimitBarColors[LIMIT_COLOR_FURY].g;
+            b = g_BattleLimitBarColors[LIMIT_COLOR_FURY].b;
         } else {
             r = 128;
             g = 32;
@@ -545,7 +546,7 @@ void BattleMenuDrawStatus(void) {
         }
         SysMenuDrawProgressBar(241, i * 16 + 10, units[i].limitGauge >> 11, 6, r, g, b);
         SysMenuDrawTexturedRect(238, i * 16 + 9, 16, 0, 40, 10, 1, 0);
-        // the command window covers what is left of the MP, more of it with every column
+        // the command window hides the columns to the left of the MP, one more with every column of commands
         if (BattleMenuWidgetGetState(WIDGET_COMMAND) != WIDGET_STATE_OPEN || (g_Pad0Keys & PAD_SQUARE)) {
             SysMenuDrawProgressBar(98, i * 16 + 9, units[i].barrierGauge >> 3, 4, 128, 0, 0);
             SysMenuDrawProgressBar(98, i * 16 + 14, units[i].mBarrierGauge >> 3, 4, 128, 64, 0);
@@ -579,7 +580,7 @@ void BattleMenuDrawStatus(void) {
         } else {
             SysMenuDrawDigitsWithoutLeadingZeroes(208, i * 16 + 8, g_BattleShownMp[i] >> 8, 4, 2);
         }
-        SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     }
 }
 #endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
@@ -686,7 +687,7 @@ void BattleMenuDrawCommands(BattleMenuTables* tables) {
 
         for (row = 0; row < 4; row++) {
 #ifndef BATTLE_WINDOW_LOCALIZED
-            markX = 0;
+            markX = 0; // not used, but GCC only matches with it set here and below
 #endif
             textX = x = left + 6;
             if (column != 0) {
@@ -731,7 +732,7 @@ void BattleMenuDrawCommands(BattleMenuTables* tables) {
 #ifdef BATTLE_WINDOW_LOCALIZED
                     SysMenuDrawTexturedRect(column ? width + iconX + 6 : iconX + width - 2, row * 12 + 7, 128, 8, 8, 8,
                                             2, 0);
-                    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+                    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
 #else
                     SysMenuDrawTexturedRect(column ? (markX = left + 46) : left + 38, row * 12 + 7, 128, 8, 8, 8, 2, 0);
 #endif
@@ -782,17 +783,17 @@ void BattleMenuDrawItems(void) {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
         }
         color = disabled ? 0 : 7;
-        if (items[index].id != 0xFFFF) {
+        if (items[index].id != INV_EMPTY) {
             s32 iconY = i * 16 + 4;
             s32 y;
 
             BattleMenuDrawItemIcon(47, anim * 4 + iconY, items[index].id, 0);
             y = i * 16 + 8;
-            SysMenuDrawSingleFontLetter(183, anim * 4 + y, 0xD5, color);
+            SysMenuDrawSingleFontLetter(183, anim * 4 + y, FONT_TIMES, color);
             SysMenuDrawDigitsWithoutLeadingZeroes(189, anim * 4 + y, items[index].count, 2, color);
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     SysMenuDebugMark(8);
     count = rows;
     for (i = 0; i < count; i++) {
@@ -803,7 +804,7 @@ void BattleMenuDrawItems(void) {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
         }
         color = disabled ? 0 : 7;
-        if (items[index].id != 0xFFFF) {
+        if (items[index].id != INV_EMPTY) {
             u8* name = SysKernGetString(TEXT_ITEM, items[index].id, TEXT_NAME);
             s32 y = i * 16 + 6;
 
@@ -841,28 +842,29 @@ void BattleMenuDrawItems(void) {
     }
     for (i = 0; i < rows; i++) {
         for (j = 0; j < 2; j++) {
-            index = j + (s16)(topRow * 2) + i * 2;
+            index = j + first + i * 2;
             if (g_BattleMenuCursorAction == CURSOR_ACTION_ITEM || g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
                 disabled = items[index].restrictionMask & ITEM_RESTRICT_BATTLE;
             } else {
                 disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
             }
             color = disabled ? 0 : 7;
-            if (items[index].id != 0xFFFF) {
+            if (items[index].id != INV_EMPTY) {
                 s32 offsetY = anim * 4;
                 s32 iconY = i * 16 + 4;
                 s32 y = i * 16 + 8;
 
                 BattleMenuDrawItemIcon(j * 154 + 22, offsetY + iconY, items[index].id, 0);
-                SysMenuDrawSingleFontLetter(j * 154 + 128, offsetY + y, 0xD5, color);
+                SysMenuDrawSingleFontLetter(j * 154 + 128, offsetY + y, FONT_TIMES, color);
                 SysMenuDrawDigitsWithoutLeadingZeroes(j * 154 + 134, offsetY + y, items[index].count, 2, color);
             }
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     SysMenuDebugMark(8);
     for (i = 0; i < rows; i++) {
         for (j = 0; j < 2; j++) {
+            // GCC only matches with these copies
             s32 rowIndex = i * 2;
             s32 firstIndex = first;
             s32 offsetY = scrollY;
@@ -877,7 +879,7 @@ void BattleMenuDrawItems(void) {
             }
             color = disabled;
             textColor = color ? 0 : 7;
-            if (items[index].id != 0xFFFF) {
+            if (items[index].id != INV_EMPTY) {
                 SysMenuDrawString(j * 154 + 40, offsetY + y, SysKernGetString(TEXT_ITEM, items[index].id, TEXT_NAME),
                                   textColor);
             }
@@ -916,7 +918,7 @@ void BattleMenuDrawLimits(void) {
     setRGB0(&g_BattleLimitTintTiles[g_dbIndex], 144, 0, 0);
     AddPrim(g_CurrentOT, &g_BattleLimitTintTiles[g_dbIndex]);
     setRECT(&texWindow, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
 }
 #endif // !BATTLE_WINDOW_JP && !BATTLE_HANDICAP_ONLY
 
@@ -936,15 +938,15 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
         index = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
                 g_BattleMenuTables[g_BattleMenuPartySlot].magic.rowOffset * 3;
-        if (spells[index].id != 0xFF && spells[index].allAttacksLeft) {
+        if (spells[index].id != MAGIC_NONE && spells[index].allAttacksLeft) {
 #ifdef BATTLE_WINDOW_JP
             SysMenuDrawTexturedRect(x + 11, y + 42, 120, 16, 8, 10, 7, 0);
 #elif defined(BATTLE_WINDOW_LOCALIZED)
-            SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
             SysMenuDrawString(x - 5, y + 39, SysKernGetString(TEXT_COMMAND, 14, TEXT_NAME), 7);
 #else
             setRECT(&texWindow, 0, 0, 256, 256);
-            SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
             SysMenuDrawString(x - 5, y + 41, SysKernGetString(TEXT_COMMAND, 14, TEXT_NAME), 7);
 #endif
         }
@@ -961,7 +963,7 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
                 g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset * 2;
 #endif
 #ifdef BATTLE_WINDOW_JP
-        if (spells[index].id != 0xFF && spells[index].allAttacksLeft) {
+        if (spells[index].id != MAGIC_NONE && spells[index].allAttacksLeft) {
             SysMenuDraw8widthFont(x + 3, y + 42, SysKernGetString(TEXT_COMMAND, 0, TEXT_NAME), 7);
         }
 #endif
@@ -973,14 +975,14 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
                 g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.rowOffset * 2;
         break;
     }
-    if (spells[index].id != 0xFF) {
+    if (spells[index].id != MAGIC_NONE) {
         if (list != MP_COST_ENEMY_SKILL) {
             if (spells[index].quadraAttacksLeft) {
 #ifdef BATTLE_WINDOW_LOCALIZED
-                SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+                SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
                 SysMenuDrawString(x - 5, y + 28, SysKernGetString(TEXT_COMMAND, 15, TEXT_NAME), 7);
 #endif
-                if (spells[index].quadraAttacksLeft != 0xFF) {
+                if (spells[index].quadraAttacksLeft != SPELL_COUNT_INFINITE) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 30, spells[index].quadraAttacksLeft, 2, 7, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 30, 144, 96, 16, 8, 6, 0);
@@ -991,7 +993,7 @@ BW_LOCAL void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
 #endif
             }
             if (spells[index].allAttacksLeft) {
-                if (spells[index].allAttacksLeft != 0xFF) {
+                if (spells[index].allAttacksLeft != SPELL_COUNT_INFINITE) {
                     SysMenuDrawDigitsWithoutLeadingZeroes(x + 19, y + 42, spells[index].allAttacksLeft, 2, 7, 0);
                 } else {
                     SysMenuDrawTexturedRect(x + 19, y + 42, 144, 96, 16, 8, 6, 0);
@@ -1035,13 +1037,14 @@ void BattleMenuDrawMagic(void) {
     }
     for (i = 0; i < rows; i++) {
         for (j = 0; j < 3; j++) {
+            // GCC only matches with these copies
             s32 firstIndex = first;
             s32 offsetY = anim * 4;
             s32 rowIndex = i * 3;
             s32 y = i * 16 + 6;
             s32 index = rowIndex + (j + firstIndex);
 
-            if (spells[index].id != 0xFF) {
+            if (spells[index].id != MAGIC_NONE) {
 #ifdef BATTLE_WINDOW_LOCALIZED
                 SysMenuDrawString(j * 78 + 21, offsetY + y, SysKernGetString(TEXT_MAGIC, spells[index].id, TEXT_NAME),
                                   (spells[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
@@ -1057,7 +1060,7 @@ void BattleMenuDrawMagic(void) {
             s32 y = i * 16 + 8;
             s32 index = i * 3 + (j + first);
 
-            if (spells[index].id != 0xFF && (spells[index].menuOptionFlags & MENU_OPTION_MULTI_TARGET)) {
+            if (spells[index].id != MAGIC_NONE && (spells[index].menuOptionFlags & MENU_OPTION_MULTI_TARGET)) {
 #ifdef BATTLE_WINDOW_LOCALIZED
                 SysMenuDrawTexturedRect(j * 78 + 73, scrollY + y, 128, 8, 8, 8, 2, 0);
 #else
@@ -1094,7 +1097,7 @@ void BattleMenuDrawSummons(void) {
     rows = anim * 4 != 0 ? 4 : 3;
     for (i = 0; i < rows; i++) {
         index = topRow + i;
-        if (summons[index].id != 0xFF) {
+        if (summons[index].id != MAGIC_NONE) {
             s32 offsetY = anim * 4;
             u8* name = SysKernGetString(TEXT_SUMMON, summons[index].id, TEXT_NAME);
             s32 y = i * 16 + 6;
@@ -1129,10 +1132,10 @@ void BattleMenuDrawSummons(void) {
             s32 offsetY = anim * 4;
             s32 y = i * 16 + 6;
 
-            index = 2;
+            index = 2; // GCC only matches with the index put together in steps
             index *= i;
             index += j + first;
-            if (summons[index].id != 0xFF) {
+            if (summons[index].id != MAGIC_NONE) {
                 SysMenuDrawString(j * 120 + 24, offsetY + y,
                                   SysKernGetString(TEXT_SUMMON, summons[index].id, TEXT_NAME),
                                   (summons[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
@@ -1175,10 +1178,10 @@ void BattleMenuDrawEnemySkills(void) {
             s32 offsetY = anim * 4;
             s32 y = i * 16 + 6;
 
-            index = 2;
+            index = 2; // GCC only matches with the index put together in steps
             index *= i;
             index += j + first;
-            if (skills[index].id != 0xFF) {
+            if (skills[index].id != MAGIC_NONE) {
                 SysMenuDrawString(j * 120 + 24, offsetY + y,
                                   SysKernGetString(TEXT_ENEMY_SKILL, skills[index].id, TEXT_NAME),
                                   (skills[index].menuOptionFlags & MENU_OPTION_DISABLED) ? 0 : 7);
@@ -1211,7 +1214,7 @@ void BattleMenuDrawCoin(void) {
     SysMenuDraw8widthFont(32, 45, g_BattleCoinHeldText, 5);
 #endif
     setRECT(&texWindow, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x3F, &texWindow);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &texWindow);
     SetSprt(g_PolyPtr.sprt);
     SetShadeTex(g_PolyPtr.sprt, 1);
     g_PolyPtr.sprt->x0 = 3;
@@ -1227,7 +1230,7 @@ void BattleMenuDrawCoin(void) {
     g_PolyPtr.sprt->clut = GetClut(272, MENU_CLUT_Y);
     AddPrim(g_CurrentOT, g_PolyPtr.sprt++);
     setRECT(&texWindow, 192, 32, 64, 32);
-    SysMenuSetDrawMode(0, 1, 0x1F, &texWindow);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), &texWindow);
 }
 
 void BattleMenuDrawTargetStatus(void) {
@@ -1300,7 +1303,7 @@ void BattleMenuDrawTargetStatus(void) {
             case TARGET_STATUS_CONDITION:
                 g_BattlePartyShownStatusMasks[i] &= ~STATUS_UNNAMED;
                 if (!(g_BattleMenuFrameCount & 0xF) ||
-                    (bit2 = 1 << g_BattleShownStatus[i], !(g_BattlePartyShownStatusMasks[i] & bit2))) {
+                    !(g_BattlePartyShownStatusMasks[i] & (bit2 = 1 << g_BattleShownStatus[i]))) {
                     if (g_BattlePartyShownStatusMasks[i] != 0) {
                         do {
                             g_BattleShownStatus[i] = (g_BattleShownStatus[i] + 1) % NUM_NAMED_STATUSES;
@@ -1313,7 +1316,7 @@ void BattleMenuDrawTargetStatus(void) {
                     SysMenuDrawString(TARGET_CONDITION_X, i * 16 + 8, g_BattleLongStatusNames[g_BattleShownStatus[i]],
                                       3);
 #else
-                    SysMenuDrawString(80, i * 16 + 8, g_BattleStatusNames[g_BattleShownStatus[i]], 3);
+                    SysMenuDrawString(TARGET_CONDITION_X, i * 16 + 8, g_BattleStatusNames[g_BattleShownStatus[i]], 3);
 #endif
                 }
                 break;
@@ -1351,7 +1354,7 @@ void BattleMenuDrawManipulate(void) {
         rows = 4;
     }
     for (i = 0; i < rows; i++) {
-        s32 top = 6;
+        s32 top = 6; // GCC only matches with the constant in a variable
 
         SysMenuDrawString(8, anim * 4 + (i * 16 + top),
                           SysKernGetString(TEXT_ENEMY_ATTACK, attacks[table->rowOffset + i].attackIndex, TEXT_NAME), 7);
@@ -1382,7 +1385,8 @@ s32 BattleCaitSithSlotsGetState(void) {
 }
 
 // The first reel stops where the button is pressed. Depending on what it shows and on chance the other two
-// may then slip on for up to four symbols until they show the same.
+// may then slip on for up to four symbols until they show the same. Without that luck the third reel does not
+// stop on three of a kind.
 void BattleMenuDrawCaitSithSlots(void) {
     s32 i;
     s32 j;
@@ -1543,7 +1547,7 @@ void BattleCaitSithSlotsStoreResult(void) {
     }
 }
 
-// One reel for every Limit that has been learned
+// One reel for every Limit learned up to the level that is set
 void BattleTifaSlotsReset(void) {
     s32 i;
     s32 limitCount;
@@ -1612,7 +1616,7 @@ void BattleMenuDrawTifaSlots(void) {
                                     16, 11, 0);
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x5F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), NULL);
     BattleMenuSetListClip(WIDGET_TIFA_SLOTS);
     // a stopped reel goes on to the next whole symbol
     for (i = 0; i < g_TifaReelCount; i++) {
@@ -1651,7 +1655,7 @@ void BattleHandicapResetInput(void) {
     g_BattleReelInputDelay = 10;
 }
 
-// The reels to choose from are in the file loaded to the battle buffer: by seed, reel and round.
+// The reels to choose from are in the file loaded to the battle buffer: by seed, symbol and round.
 void BattleHandicapLoadReel(void) {
     s32* reels = (s32*)BATTLE_UNPACK_BUFFER;
     s32 i;
@@ -1895,7 +1899,7 @@ void BattleHandicapApply(void) {
         g_BattleMenuTables[slot].command.row = 0;
         break;
     case HANDICAP_NO_ACCESSORY:
-        Savemap.party[charId].accessory = 0xFF;
+        Savemap.party[charId].accessory = ACCESSORY_NONE;
         break;
     case HANDICAP_HALF_DEXTERITY:
         Savemap.party[charId].dexterity >>= 1;
@@ -2411,13 +2415,9 @@ void BattleMenuUpdateTarget(void) {
         break;
     case TARGET_MODE_ALL:
         if (g_BattleTargetMask != 0) {
-            i = 0;
-            while (1) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetBlinkUnit = (u8)(g_BattleTargetBlinkUnit + 1) % NUM_TARGET_UNITS;
                 if (TARGET_IN_MASK(g_BattleTargetBlinkUnit)) {
-                    break;
-                }
-                if (++i >= TARGET_SEARCH_STEPS) {
                     break;
                 }
             }
@@ -2437,13 +2437,9 @@ void BattleMenuUpdateTarget(void) {
             break;
         }
         if (mask & ALLY_TEAM_MASK) {
-            i = 0;
-            while (1) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetBlinkUnit = (g_BattleTargetBlinkUnit + 1) & 3;
                 if ((mask >> g_BattleTargetBlinkUnit) & 1) {
-                    break;
-                }
-                if (++i >= TARGET_SEARCH_STEPS) {
                     break;
                 }
             }
@@ -2463,8 +2459,7 @@ void BattleMenuUpdateTarget(void) {
             break;
         }
         if (mask & ~ALLY_TEAM_MASK) {
-            i = 0;
-            while (1) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetBlinkUnit++;
                 if (g_BattleTargetBlinkUnit >= NUM_TARGET_UNITS) {
                     g_BattleTargetBlinkUnit = START_ENEMY;
@@ -2472,15 +2467,12 @@ void BattleMenuUpdateTarget(void) {
                 if ((mask >> g_BattleTargetBlinkUnit) & 1) {
                     break;
                 }
-                if (++i >= TARGET_SEARCH_STEPS) {
-                    break;
-                }
             }
             g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
             BattleMenuFindTargetZone();
         }
         break;
-    case 8:
+    case 8: // not a mode, but the original has the case
         break;
     }
     if (g_Pad0KeysRepeat & (PAD_L1 | PAD_R1)) {

@@ -823,17 +823,17 @@ static void AkaoSoundGetSequence(u8** outSeq0, u8** outSeq1, u16 soundId) {
     u16 offset1;
 
     idx = (soundId & AKAO_SOUND_ID_MASK) * 2;
-    offset0 = *(u16*)((idx * 2) + g_AkaoEffectsAll);
-    if (offset0 != 0xFFFF) {
-        seq0 = (u8*)(offset0 + g_AkaoEffectsAllSeq);
+    offset0 = g_AkaoEffectsAll[idx];
+    if (offset0 != AKAO_NO_SEQUENCE) {
+        seq0 = g_AkaoEffectsAllSeq + offset0;
     } else {
         seq0 = NULL;
     }
     *outSeq0 = seq0;
     idx = idx + 1;
-    offset1 = *(u16*)((idx * 2) + g_AkaoEffectsAll);
-    if (offset1 != 0xFFFF) {
-        seq1 = (u8*)(offset1 + g_AkaoEffectsAllSeq);
+    offset1 = g_AkaoEffectsAll[idx];
+    if (offset1 != AKAO_NO_SEQUENCE) {
+        seq1 = g_AkaoEffectsAllSeq + offset1;
     } else {
         seq1 = NULL;
     }
@@ -1071,17 +1071,14 @@ void AkaoMusicCopyChannels1Into2(void) {
     g_AkaoControlFlags &= ~AKAO_CONTROL_STATE_SAVED;
 }
 
-void AkaoMusicCopyChannelsAndConfig(AkaoChannel* srcChannels, AkaoChannel* dstChannels, AkaoChannelConfig* srcConfig,
-                                    AkaoChannelConfig* dstConfig) {
+void AkaoMusicCopyChannelsAndConfig(u32* srcChannels, u32* dstChannels, u32* srcConfig, u32* dstConfig) {
     u16 i;
 
-    for (i = sizeof(AkaoChannel) * AKAO_NUM_VOICES / 4; i; i--, srcChannels = (AkaoChannel*)((u32*)srcChannels + 1),
-        dstChannels = (AkaoChannel*)((u32*)dstChannels + 1)) {
-        *(u32*)dstChannels = *(u32*)srcChannels;
+    for (i = sizeof(AkaoChannel) * AKAO_NUM_VOICES / 4; i; i--, srcChannels++, dstChannels++) {
+        *dstChannels = *srcChannels;
     }
-    for (i = sizeof(AkaoChannelConfig) / 4; i; i--, srcConfig = (AkaoChannelConfig*)((u32*)srcConfig + 1),
-        dstConfig = (AkaoChannelConfig*)((u32*)dstConfig + 1)) {
-        *(u32*)dstConfig = *(u32*)srcConfig;
+    for (i = sizeof(AkaoChannelConfig) / 4; i; i--, srcConfig++, dstConfig++) {
+        *dstConfig = *srcConfig;
     }
 }
 
@@ -1092,7 +1089,8 @@ void AkaoCmd_10_PlayMusic(AkaoCmd* cmd) {
     AkaoCopyMusic((s32*)cmd->params[0], cmd->params[1]);
     if (g_AkaoBgmLanes->musicId == BGM_TA) {
         AkaoMusicSyncKeyStatus();
-        AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels1, g_AkaoBgmLanes, &g_AkaoPrevBgmLanes[1]);
+        AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels1,
+                                       (u32*)g_AkaoBgmLanes, (u32*)&g_AkaoPrevBgmLanes[1]);
     }
     AkaoMusicStopChannels1();
     if (g_AkaoPrevBgmLanes[0].musicId && g_AkaoPrevBgmLanes[0].musicId == (u16)cmd->params[2]) {
@@ -1114,9 +1112,11 @@ void AkaoCmd_14_PlayMusicSaveCurrent(AkaoCmd* cmd) {
     channelConfig = g_AkaoBgmLanes;
     if (g_AkaoBgmLanes[0].musicId) {
         if (g_AkaoBgmLanes[0].musicId == BGM_TA) {
-            AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels1, channelConfig, &g_AkaoPrevBgmLanes[1]);
+            AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels1,
+                                           (u32*)channelConfig, (u32*)&g_AkaoPrevBgmLanes[1]);
         } else {
-            AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels0, channelConfig, g_AkaoPrevBgmLanes);
+            AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels0,
+                                           (u32*)channelConfig, (u32*)g_AkaoPrevBgmLanes);
         }
     }
     AkaoMusicStopChannels1();
@@ -1130,34 +1130,37 @@ void AkaoCmd_15_PlayMusicSwapSaved(AkaoCmd* cmd) {
     AkaoCopyMusic((s32*)cmd->params[0], cmd->params[1]);
     AkaoMusicSyncKeyStatus();
     if (g_AkaoPrevBgmLanes[0].musicId == (u16)cmd->params[2]) {
-        AkaoMusicCopyChannelsAndConfig(g_Channels, g_Channels + AKAO_NUM_VOICES, g_AkaoBgmLanes, &g_AkaoBgmLanes[1]);
+        AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)(g_Channels + AKAO_NUM_VOICES),
+                                       (u32*)g_AkaoBgmLanes, (u32*)&g_AkaoBgmLanes[1]);
         AkaoMusicStopChannels1();
         AkaoMusicRestoreChannelsAndConfig(0);
         if (g_AkaoBgmLanes[1].musicId == BGM_TA) {
-            AkaoMusicCopyChannelsAndConfig(g_Channels + AKAO_NUM_VOICES, g_AkaoSavedChannels1, &g_AkaoBgmLanes[1],
-                                           &g_AkaoPrevBgmLanes[1]);
+            AkaoMusicCopyChannelsAndConfig((u32*)(g_Channels + AKAO_NUM_VOICES), (u32*)g_AkaoSavedChannels1,
+                                           (u32*)&g_AkaoBgmLanes[1], (u32*)&g_AkaoPrevBgmLanes[1]);
         } else {
-            AkaoMusicCopyChannelsAndConfig(g_Channels + AKAO_NUM_VOICES, g_AkaoSavedChannels0, &g_AkaoBgmLanes[1],
-                                           g_AkaoPrevBgmLanes);
+            AkaoMusicCopyChannelsAndConfig((u32*)(g_Channels + AKAO_NUM_VOICES), (u32*)g_AkaoSavedChannels0,
+                                           (u32*)&g_AkaoBgmLanes[1], (u32*)g_AkaoPrevBgmLanes);
         }
     } else if (g_AkaoPrevBgmLanes[1].musicId == (u16)cmd->params[2]) {
-        AkaoMusicCopyChannelsAndConfig(g_Channels, g_Channels + AKAO_NUM_VOICES, g_AkaoBgmLanes, &g_AkaoBgmLanes[1]);
+        AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)(g_Channels + AKAO_NUM_VOICES),
+                                       (u32*)g_AkaoBgmLanes, (u32*)&g_AkaoBgmLanes[1]);
         AkaoMusicStopChannels1();
         AkaoMusicRestoreChannelsAndConfig(1);
         if (g_AkaoBgmLanes[1].musicId == BGM_TA) {
-            AkaoMusicCopyChannelsAndConfig(g_Channels + AKAO_NUM_VOICES, g_AkaoSavedChannels1, &g_AkaoBgmLanes[1],
-                                           &g_AkaoPrevBgmLanes[1]);
+            AkaoMusicCopyChannelsAndConfig((u32*)(g_Channels + AKAO_NUM_VOICES), (u32*)g_AkaoSavedChannels1,
+                                           (u32*)&g_AkaoBgmLanes[1], (u32*)&g_AkaoPrevBgmLanes[1]);
         } else {
-            AkaoMusicCopyChannelsAndConfig(g_Channels + AKAO_NUM_VOICES, g_AkaoSavedChannels0, &g_AkaoBgmLanes[1],
-                                           g_AkaoPrevBgmLanes);
+            AkaoMusicCopyChannelsAndConfig((u32*)(g_Channels + AKAO_NUM_VOICES), (u32*)g_AkaoSavedChannels0,
+                                           (u32*)&g_AkaoBgmLanes[1], (u32*)g_AkaoPrevBgmLanes);
         }
     } else {
         if (g_AkaoBgmLanes->musicId) {
             if (g_AkaoBgmLanes->musicId == BGM_TA) {
-                AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels1, g_AkaoBgmLanes,
-                                               &g_AkaoPrevBgmLanes[1]);
+                AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels1,
+                                               (u32*)g_AkaoBgmLanes, (u32*)&g_AkaoPrevBgmLanes[1]);
             } else {
-                AkaoMusicCopyChannelsAndConfig(g_Channels, g_AkaoSavedChannels0, g_AkaoBgmLanes, g_AkaoPrevBgmLanes);
+                AkaoMusicCopyChannelsAndConfig((u32*)g_Channels, (u32*)g_AkaoSavedChannels0,
+                                               (u32*)g_AkaoBgmLanes, (u32*)g_AkaoPrevBgmLanes);
             }
         }
         AkaoMusicStopChannels1();

@@ -10,7 +10,7 @@ u8 g_ChngUnderConstruction[] = _S("こうじちゅう"); // "under construction"
 MenuTable g_ChngMenuTables[3];
 
 void CHNGMENU_Init(void) {
-    s32 unused[2];
+    s32 unused[2]; // unused, but the original has room for it on the stack
 
     SysMenuSetCursorMovement(&g_ChngMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
     SysMenuSetCursorMovement(&g_ChngMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
@@ -19,7 +19,7 @@ void CHNGMENU_Init(void) {
 
 // Placeholder screen: only the cursor moves, Cross goes back to the main menu.
 void CHNGMENU_Main(void) {
-    s32 unused[4];
+    s32 unused[4]; // unused, but the original has room for it on the stack
     s32 i;
 
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
@@ -32,8 +32,8 @@ void CHNGMENU_Main(void) {
     }
     SysMenuHandleButtons(&g_ChngMenuTables[g_ChngMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
-        SysMenuLoadMenuFileById(0);
+        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+        SysMenuLoadMenuFileById(YAMA_NONE);
     }
 }
 

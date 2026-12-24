@@ -5943,7 +5943,7 @@
         "g_ActiveCharacters": "0x8009d718",
         "g_AkaoCmd": "0x80099ed0",
         "g_BattleCharIdToCharId": "0x8004909c",
-        "g_LimitLevelLabel": "0x800491e0",
+        "g_MenuLabels": "0x80049114",
         "g_MenuPartySlot": "0x80062e70",
         "g_MenuRenderBufferIndex": "0x80062e54",
         "g_Pad0KeysPressed": "0x80062c48",

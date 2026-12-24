@@ -16,7 +16,7 @@ u_long g_PatyAvatarVramBackup[AVATAR_BACKUP_WORDS + CLUT_BACKUP_WORDS];
 
 // The portraits of all characters go over the party's portraits and the font.
 void PATYMENU_Init(void) {
-    s32 unused[2];
+    s32 unused[2]; // unused, but the original has room for it on the stack
 
     SysMenuStoreAvatarVram(g_PatyAvatarVramBackup);
     DrawSync(0);
@@ -46,14 +46,15 @@ void PATYMENU_Main(void) {
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
     SysMenuDrawCursor(16, g_PatyCursor * 56 + 52);
     for (i = 0; i < NUM_PARTY; i++) {
+        // CHAR_EMPTY as a signed byte, GCC only matches with it
         if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
             SysMenuDrawString(160, i * 56 + 56, Savemap.party[Savemap.partyID[i]].name, TEXT_WHITE);
         } else {
             SysMenuDrawDigitsWithoutLeadingZeroes(160, i * 56 + 56, Savemap.partyID[i], 5, TEXT_WHITE);
         }
         if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
-            SysMenuDrawAvatar2(((Savemap.party[Savemap.partyID[i]].order ^ 1) & 1) * 24 + 80, i * 56 + 36, 48, 48,
-                               Savemap.partyID[i] < 5 ? 0 : 48, (u8)(Savemap.partyID[i] % 5) * 48, 48, 48,
+            SysMenuDrawAvatar2(!(Savemap.party[Savemap.partyID[i]].order & 1) * 24 + 80, i * 56 + 36, 48, 48,
+                               Savemap.partyID[i] < 5 ? 0 : 48, Savemap.partyID[i] % 5 * 48, 48, 48,
                                Savemap.partyID[i], 0);
         }
         setRECT(&tw, 0, 0, 256, 256);

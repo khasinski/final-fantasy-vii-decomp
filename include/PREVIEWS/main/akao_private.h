@@ -24,6 +24,8 @@
 
 #define AKAO_MUSIC_SIZE 0x3000 // longest sequence
 #define AKAO_SOUND_ID_MASK 0x3FF
+#define AKAO_NO_SEQUENCE 0xFFFF
+#define AKAO_EFFECTS_SEQ 0x1000 // the sequences follow the offsets
 #define AKAO_FADE_FULL 0x7F8000 // 127.5 in 16.16 fixed point
 #define AKAO_TIMER_TARGET 17361 // root counter 2 ticks per sequencer update
 
@@ -194,8 +196,8 @@ extern s16 g_AkaoVolMulMusicSlideSteps;
 extern s16 g_AkaoTempoMulMusicSlideSteps;
 extern s32 g_AkaoVolMulMusic;
 extern u16 g_AkaoReverbPan;
-extern u_long g_AkaoEffectsAll;
-extern u_long g_AkaoEffectsAllSeq;
+extern u16* g_AkaoEffectsAll; // offsets of the two sequences of every sound
+extern u8* g_AkaoEffectsAllSeq;
 extern s32 g_AkaoMutex;
 extern s32 g_AkaoStreamVol;
 extern s32 g_AkaoStreamPan;

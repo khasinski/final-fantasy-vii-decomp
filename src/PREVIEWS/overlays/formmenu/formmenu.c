@@ -214,7 +214,6 @@ static void FormDrawExperience(s32 frame) {
 static void FormSelectFirst(void) {
     s32 member;
     s32 row;
-    u16* locked;
     s32 column;
     u8* reserve;
     u8* slot;
@@ -223,9 +222,8 @@ static void FormSelectFirst(void) {
     switch (g_FormPickedList = g_FormList) {
     case FORM_LIST_PARTY:
         member = g_FormMenuTables[FORM_LIST_PARTY].row;
-        locked = &Savemap.phs_locking_mask;
         charId = Savemap.partyID[member];
-        if ((*locked >> charId) & 1) {
+        if ((Savemap.phs_locking_mask >> charId) & 1) {
             PlaySfx(SFX_MENU_BAD);
             return;
         }
@@ -256,7 +254,6 @@ static void FormSelectFirst(void) {
 static void FormSwapWithSecond(void) {
     s32 row;
     u8* reserve;
-    u16* locked;
     u8* slot;
     s32 charId;
     s32 i;
@@ -265,9 +262,8 @@ static void FormSwapWithSecond(void) {
     switch (g_FormList) {
     case FORM_LIST_PARTY:
         row = g_FormMenuTables[FORM_LIST_PARTY].row;
-        locked = &Savemap.phs_locking_mask;
         charId = Savemap.partyID[row];
-        if ((*locked >> charId) & 1) {
+        if ((Savemap.phs_locking_mask >> charId) & 1) {
             PlaySfx(SFX_MENU_BAD);
             return;
         }
@@ -317,7 +313,7 @@ static void FormConfirmSelection(void) {
 // Recomputes the stats of every character (they are calculated in the leader's
 // place), loads the portraits and lists the characters outside of the party.
 void FORMMENU_Init(s32 standalone) {
-    s32 unused[2];
+    s32 unused[2]; // stack space of the original
     u8 leader = Savemap.partyID[0];
     s32 i;
     s32 n;
@@ -391,7 +387,7 @@ static inline s32 FormPartyInfoY(s32 y) { return y + 12; }
 static inline s32 FormPartyPortraitY(s32 y) { return y + 8; }
 
 void FORMMENU_Update(s32 frame) {
-    s32 unused[2];
+    s32 unused[2]; // stack space of the original
     RECT rect;
     s32 k;
     s32 y;
@@ -582,7 +578,7 @@ static void FormRestoreVram(void) {
 // The party screen a field script opens. request is the number of members to
 // choose (0: three); 4 and more also pick the message on the help line.
 void FORMMENU_Main(s32 request) {
-    u8 clut[0x600];
+    u_long clut[CLUT_BACKUP_WORDS];
     s32 i;
 
     g_FormPartySize = request;

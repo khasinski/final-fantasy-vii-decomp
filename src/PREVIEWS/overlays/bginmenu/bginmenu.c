@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
 
-#define MATERIA_BAHAMUT_ZERO 0x58
-
 // 16-bit value at any byte of a field script memory bank.
 typedef struct {
     u8 lo;
@@ -25,7 +23,7 @@ u8 g_BahamutMateriaIds[2] = {81, 85}; // Bahamut and Neo Bahamut
 MenuTable g_BginMenuTables[3];
 
 void BGINMENU_Init(void) {
-    volatile s32 unused;
+    s32 unused[2]; // unused, but the original has room for it on the stack
 
     SysMenuSetCursorMovement(&g_BginMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
     SysMenuSetCursorMovement(&g_BginMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
@@ -34,7 +32,7 @@ void BGINMENU_Init(void) {
 
 // Placeholder screen: only the cursor moves, Cross goes back to the main menu.
 void BGINMENU_Main(void) {
-    s32 unused[4];
+    s32 unused[4]; // unused, but the original has room for it on the stack
     s32 i;
 
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
@@ -47,27 +45,26 @@ void BGINMENU_Main(void) {
     }
     SysMenuHandleButtons(&g_BginMenuTables[g_BginMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
-        SysMenuLoadMenuFileById(0);
+        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+        SysMenuLoadMenuFileById(YAMA_NONE);
     }
 }
 
 void BGINMENU_Exit(void) {}
 
-static s32 CountEquippedMateria(s32 partyIndex) {
+// Nothing calls this.
+static s32 CountEquippedMateria(s32 charId) {
     s32 i;
     s32 count;
 
-    i = 0;
-    count = 0;
-    for (; i < NUM_MATERIA_ROW; i++) {
-        if (Savemap.party[partyIndex].materia_weapon[i] != -1) {
+    for (i = 0, count = 0; i < NUM_MATERIA_ROW; i++) {
+        if (Savemap.party[charId].materia_weapon[i] != MATERIA_EMPTY) {
             count++;
         }
     }
 
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (Savemap.party[partyIndex].materia_armor[i] != -1) {
+        if (Savemap.party[charId].materia_armor[i] != MATERIA_EMPTY) {
             count++;
         }
     }
@@ -101,19 +98,19 @@ void BGINMENU_ScalePartyHp(void) {
 static void RemoveMasteredMateria(s32 materiaId) {
     s32 i, j;
 
-    materiaId |= 0xFFFFFF00;
+    materiaId |= MATERIA_AP_MASTER << 8;
 
     for (i = 0; i < NUM_CHARACTERS; i++) {
         if ((Savemap.phs_visibility_mask >> i) & 1) {
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
                 if (Savemap.party[i].materia_weapon[j] == materiaId) {
-                    Savemap.party[i].materia_weapon[j] = -1;
+                    Savemap.party[i].materia_weapon[j] = MATERIA_EMPTY;
                     return;
                 }
             }
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
                 if (Savemap.party[i].materia_armor[j] == materiaId) {
-                    Savemap.party[i].materia_armor[j] = -1;
+                    Savemap.party[i].materia_armor[j] = MATERIA_EMPTY;
                     return;
                 }
             }
@@ -122,7 +119,7 @@ static void RemoveMasteredMateria(s32 materiaId) {
 
     for (j = 0; j < MAX_MATERIA_COUNT; j++) {
         if (Savemap.materia[j] == materiaId) {
-            Savemap.materia[j] = -1;
+            Savemap.materia[j] = MATERIA_EMPTY;
             return;
         }
     }
@@ -139,15 +136,15 @@ static s32 PartyHasMasteredMateria(s32 materiaId) {
         if ((Savemap.phs_visibility_mask >> i) & 1) {
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
                 materia = Savemap.party[i].materia_weapon[j];
-                ap = materia >> 8;
-                if (ap == 0xFFFFFF && (materia & 0xFF) == materiaId) {
+                ap = MATERIA_AP(materia);
+                if (ap == MATERIA_AP_MASTER && MATERIA_ID(materia) == materiaId) {
                     return 1;
                 }
             }
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
                 materia = Savemap.party[i].materia_armor[j];
-                ap = materia >> 8;
-                if (ap == 0xFFFFFF && (materia & 0xFF) == materiaId) {
+                ap = MATERIA_AP(materia);
+                if (ap == MATERIA_AP_MASTER && MATERIA_ID(materia) == materiaId) {
                     return 1;
                 }
             }
@@ -156,8 +153,8 @@ static s32 PartyHasMasteredMateria(s32 materiaId) {
 
     for (j = 0; j < MAX_MATERIA_COUNT; j++) {
         materia = Savemap.materia[j];
-        ap = materia >> 8;
-        if (ap == 0xFFFFFF && (materia & 0xFF) == materiaId) {
+        ap = MATERIA_AP(materia);
+        if (ap == MATERIA_AP_MASTER && MATERIA_ID(materia) == materiaId) {
             return 1;
         }
     }
@@ -172,12 +169,12 @@ static s32 PartyHasMateria(s32 materiaId) {
     for (i = 0; i < NUM_CHARACTERS; i++) {
         if ((Savemap.phs_visibility_mask >> i) & 1) {
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
-                if ((u8)Savemap.party[i].materia_weapon[j] == materiaId) {
+                if (MATERIA_ID(Savemap.party[i].materia_weapon[j]) == materiaId) {
                     return 1;
                 }
             }
             for (j = 0; j < NUM_MATERIA_ROW; j++) {
-                if ((u8)Savemap.party[i].materia_armor[j] == materiaId) {
+                if (MATERIA_ID(Savemap.party[i].materia_armor[j]) == materiaId) {
                     return 1;
                 }
             }
@@ -185,7 +182,7 @@ static s32 PartyHasMateria(s32 materiaId) {
     }
 
     for (j = 0; j < MAX_MATERIA_COUNT; j++) {
-        if ((u8)Savemap.materia[j] == materiaId) {
+        if (MATERIA_ID(Savemap.materia[j]) == materiaId) {
             return 1;
         }
     }
@@ -232,7 +229,7 @@ void BGINMENU_CheckMasterMateria(s32 kind) {
     Savemap.memory_bank_5[111] = 1;
 }
 
-// Trades the mastered materia for the master materia.
+// Trades the mastered materia for the master materia. Bahamut ZERO is given for nothing in return.
 void BGINMENU_AddMasterMateria(s32 kind) {
     s32 i;
 

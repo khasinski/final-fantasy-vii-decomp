@@ -2,8 +2,6 @@
 #include "menu/menu.h"
 #define MAX_EQUIP_ITEMS 48
 #define NUM_GROWTH_TEXTS 4 // the row after them is for an unknown growth
-#define MAGIC_NONE 0xFF
-#define SPELL_COUNT_INFINITE 0xFF
 
 typedef enum {
     EQUIP_STATE_SLOT, // choosing what to change
@@ -401,11 +399,8 @@ static void EquipDrawStats(s32 x, s32 y) {
     }
 }
 
-#ifdef EQUIP_OWN_POLYS
-#endif
-
 s32 EQIPMENU_Update(s32 frame) {
-    RECT unused;
+    RECT unused; // only takes up stack space
     RECT rect;
     SavePartyMember* chars;
     s32 i;
@@ -747,7 +742,7 @@ static s32 MateriaAbs(s32 x) {
     return x;
 }
 
-// Lists the stat changes of the parsed materia.
+// MateriaDrawInfo describes a materia, MateriaDrawStats lists its stat changes.
 #include "../materia_info.inc"
 
 // Draws the window next to a spell list: the MP cost of the spell, how often it
@@ -977,6 +972,7 @@ static void MateriaDrawCommands(void) {
     SysMenuDrawWindow(&window);
 }
 
+// Whether All or Quadra Magic is left for a spell that can have one or several targets.
 static inline s32 MateriaHasAll(MagicRecord* spell) {
     if ((spell->allAttacksLeft != 0 || spell->quadraAttacksLeft != 0) &&
         (spell->targetFlags & (TARGET_MULTIPLE_DEFAULT | TARGET_TOGGLE_MULTIPLE)) ==
@@ -986,12 +982,12 @@ static inline s32 MateriaHasAll(MagicRecord* spell) {
     return 0;
 }
 
-// The spells of the character, those that work with All have a mark.
 #ifndef SPELL_NAME_SHIFT
 #define SPELL_NAME_SHIFT 0
 #define SPELL_ALL_SHIFT 0
 #endif
 
+// The spells of the character, with a mark at those MateriaHasAll accepts.
 static void MateriaDrawMagicList(AttackData* attacks) {
     RECT rect;
     MenuRect costWindow;
@@ -1037,6 +1033,7 @@ static void MateriaDrawMagicList(AttackData* attacks) {
     }
     for (i = 0; i < rows; i++) {
         for (j = 0; j < 3; j++) {
+            // &list[...] adds the parts of the address in another order.
             spell = (MagicRecord*)((i * 3 + (j + first)) * sizeof(MagicRecord) + (s32)list);
             x = j * 78 + 68;
             y = i * 16 + 8;
@@ -1090,7 +1087,7 @@ static void MateriaDrawSummonList(AttackData* attacks) {
     setRECT(&rect, 0, 5, 364, 219);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     bar.visibleRows = 3;
-    bar.totalRows = 16 / SUMMON_COLUMNS;
+    bar.totalRows = NUM_SUMMONS / SUMMON_COLUMNS;
     bar.topRow = g_MateriaMenuTables[MATERIA_STATE_SUMMON].rowOffset;
     bar.track.x = g_MateriaCommandWindows[1].x + 238;
     bar.track.y = g_MateriaCommandWindows[1].y + 3;
@@ -1105,7 +1102,7 @@ static void MateriaDrawSummonList(AttackData* attacks) {
     first = g_MateriaMenuTables[MATERIA_STATE_SUMMON].rowOffset * SUMMON_COLUMNS;
     for (i = 0; i < rows; i++) {
 #ifdef MENU_LOCALIZED
-        {
+        { // one column
             j = 0;
 #else
         for (j = 0; j < SUMMON_COLUMNS; j++) {
@@ -1153,7 +1150,7 @@ static void MateriaDrawEnemySkillList(AttackData* attacks) {
     setRECT(&rect, 0, 5, 364, 219);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     bar.visibleRows = 3;
-    bar.totalRows = 12;
+    bar.totalRows = NUM_ENEMY_SKILLS / 2;
     bar.topRow = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset;
     bar.track.x = g_MateriaCommandWindows[1].x + 238;
     bar.track.y = g_MateriaCommandWindows[1].y + 3;
@@ -1195,7 +1192,7 @@ static void MateriaDrawEnemySkillList(AttackData* attacks) {
     SysMenuDrawWindow(&costWindow);
 }
 
-// Takes All away from the spells that can't have several targets (parallel to ClearSingleTargetAll in mgicmenu.c).
+// Takes All away from the spells that can't have several targets. The magic menu does the same when it opens.
 static void MateriaClearSingleTargetAll(void) {
     s32 i;
     s32 j;
@@ -1234,14 +1231,14 @@ void MATERIA_Init(void) {
     g_EquipMenuOpen = 1;
 }
 
-// Draws the cursors of the current state, a blinking one for the state before
-// it, and the description of the command or spell.
 #ifdef MENU_EXCHANGE
 #define ARRANGE_ROWS 4
 #else
 #define ARRANGE_ROWS 3
 #endif
 
+// Draws the cursors of the current state, a blinking one for the state before
+// it, and the description of the command or spell.
 static s32 MateriaDrawCursor(s32 frame) {
     RECT rect;
     s32 i;
@@ -1290,8 +1287,7 @@ static s32 MateriaDrawCursor(s32 frame) {
             SysMenuDrawCursor(138, g_MateriaMenuTables[MATERIA_STATE_PANEL].row * 24 + 34);
         }
         x = g_MateriaCommandWindows[1].x + (s16)(g_MateriaMenuTables[MATERIA_STATE_MAGIC].column * 78) + SPELL_NAME_SHIFT;
-        y0 = g_MateriaMenuTables[MATERIA_STATE_MAGIC].row * 16;
-        y0 += 8;
+        y0 = g_MateriaMenuTables[MATERIA_STATE_MAGIC].row * 16 + 8;
         SysMenuDrawCursor(x, g_MateriaCommandWindows[1].y + y0);
         id = chr->enabledMagic[g_MateriaMenuTables[MATERIA_STATE_MAGIC].column +
                                g_MateriaMenuTables[MATERIA_STATE_MAGIC].row * 3 +
@@ -1311,8 +1307,7 @@ static s32 MateriaDrawCursor(s32 frame) {
 #else
         x = g_MateriaCommandWindows[1].x + (s16)(g_MateriaMenuTables[MATERIA_STATE_SUMMON].column * 120);
 #endif
-        y1 = g_MateriaMenuTables[MATERIA_STATE_SUMMON].row * 16;
-        y1 += 8;
+        y1 = g_MateriaMenuTables[MATERIA_STATE_SUMMON].row * 16 + 8;
         SysMenuDrawCursor(x, g_MateriaCommandWindows[1].y + y1);
 #ifdef MENU_LOCALIZED
         {
@@ -1336,11 +1331,8 @@ static s32 MateriaDrawCursor(s32 frame) {
             SysMenuDrawCursor(138, g_MateriaMenuTables[MATERIA_STATE_PANEL].row * 24 + 34);
         }
         x = g_MateriaCommandWindows[1].x + (s16)(g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].column * 120);
-        y2 = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * 16;
-        y2 += 8;
-        SysMenuDrawCursor(g_MateriaCommandWindows[1].x +
-                              (s16)(g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].column * 120),
-                          g_MateriaCommandWindows[1].y + y2);
+        y2 = g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * 16 + 8;
+        SysMenuDrawCursor(x, g_MateriaCommandWindows[1].y + y2);
         id = chr->enabledMagic[g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].column +
                                (s16)(g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].row * 2 + ENEMY_SKILL_START) +
                                g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL].rowOffset * 2]
@@ -1387,7 +1379,7 @@ static s32 MateriaDrawCursor(s32 frame) {
     }
 }
 
-// Describes the materia under the cursor and remembers it in g_MateriaSelectedId.
+// Describes the materia under the cursor. g_MateriaSelectedId is never read.
 static s32 MateriaDrawDescription(void) {
     s32 id;
 
@@ -1467,7 +1459,7 @@ static inline s32 ExchangePosition(s32 row, s32 y) { return row + y; }
 // Draws what is below the equipment: the details of a materia with the
 // inventory, or the commands with a list of spells.
 static s32 MateriaDrawPanels(void) {
-    s32 unused[2];
+    s32 unused[2]; // only takes up stack space
 
     switch (g_MateriaState) {
     case MATERIA_STATE_SLOT:
@@ -1678,7 +1670,7 @@ s32 MATERIA_Update(s32 frame) {
             if (dy == 0 && dx == 0) {
                 if (g_MateriaCommands[g_MateriaMenuTables[MATERIA_STATE_COMMAND].row +
                                       g_MateriaMenuTables[MATERIA_STATE_COMMAND].column * 4]
-                        .menuOptionFlags == 0) {
+                        .menuOptionFlags == MENU_OPTION_NONE) {
                     break;
                 }
                 g_MateriaMenuTables[MATERIA_STATE_COMMAND].row = 0;
@@ -1686,7 +1678,7 @@ s32 MATERIA_Update(s32 frame) {
             }
             if (g_MateriaCommands[g_MateriaMenuTables[MATERIA_STATE_COMMAND].row +
                                   g_MateriaMenuTables[MATERIA_STATE_COMMAND].column * 4]
-                    .menuOptionFlags == 0) {
+                    .menuOptionFlags == MENU_OPTION_NONE) {
                 break;
             }
             g_MateriaMenuTables[MATERIA_STATE_COMMAND].row += dy;
@@ -1754,10 +1746,10 @@ s32 MATERIA_Update(s32 frame) {
             case MATERIA_SLOTS_WEAPON:
                 slots = GetPartySlotWeaponMateriaSlots(g_MateriaPartySlot);
                 if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != SLOT_NONE && locked == 0) {
-                    s32 m =
+                    s32 materia =
                         g_MateriaParty[g_MateriaCharId].materia_weapon[g_MateriaMenuTables[MATERIA_STATE_SLOT].column];
-                    if (m != MATERIA_EMPTY) {
-                        row = SysMenuAddMateria(m);
+                    if (materia != MATERIA_EMPTY) {
+                        row = SysMenuAddMateria(materia);
                         if (row == -1) {
                             MateriaPlaySfx(SFX_MENU_EQUIP);
                             g_MateriaParty[g_MateriaCharId]
@@ -1779,10 +1771,10 @@ s32 MATERIA_Update(s32 frame) {
             case MATERIA_SLOTS_ARMOR:
                 slots = GetPartySlotArmorMateriaSlots(g_MateriaPartySlot);
                 if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != SLOT_NONE && locked == 0) {
-                    s32 m =
+                    s32 materia =
                         g_MateriaParty[g_MateriaCharId].materia_armor[g_MateriaMenuTables[MATERIA_STATE_SLOT].column];
-                    if (m != MATERIA_EMPTY) {
-                        row = SysMenuAddMateria(m);
+                    if (materia != MATERIA_EMPTY) {
+                        row = SysMenuAddMateria(materia);
                         if (row == -1) {
                             MateriaPlaySfx(SFX_MENU_EQUIP);
                             g_MateriaParty[g_MateriaCharId]
@@ -1865,12 +1857,12 @@ s32 MATERIA_Update(s32 frame) {
             case COMMAND_ACTION_W_SUMMON:
                 g_MateriaState = MATERIA_STATE_SUMMON;
                 SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_SUMMON], 0, 0, SUMMON_COLUMNS, 3, 0, 0,
-                                         SUMMON_COLUMNS, 16 / SUMMON_COLUMNS, 0, 0, SUMMON_WRAP, 0, 0);
+                                         SUMMON_COLUMNS, NUM_SUMMONS / SUMMON_COLUMNS, 0, 0, SUMMON_WRAP, 0, 0);
                 break;
             case COMMAND_ACTION_ENEMY_SKILL:
                 g_MateriaState = MATERIA_STATE_ENEMY_SKILL;
-                SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL], 0, 0, 2, 3, 0, 0, 2, 12, 0, 0,
-                                         2, 0, 0);
+                SysMenuSetCursorMovement(&g_MateriaMenuTables[MATERIA_STATE_ENEMY_SKILL], 0, 0, 2, 3, 0, 0, 2,
+                                         NUM_ENEMY_SKILLS / 2, 0, 0, 2, 0, 0);
                 break;
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
@@ -1998,7 +1990,7 @@ static void MateriaModelControl(void) {
 // for each frame buffer.
 static void MateriaModelLoad(u_long* tmd, MateriaModel* model) {
     TMD_PRIM prim;
-    s32 unused[2];
+    s32 unused[2]; // only takes up stack space
     s32 n;
     s32 i;
     MateriaModelFace* face;

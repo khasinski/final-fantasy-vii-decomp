@@ -78,7 +78,7 @@ void SysGzipBinDecompress(GzHeader* src, u8* dst) {
 
     bssLen = src->bssLen;
     len = src->len;
-    Unzip((u8*)(src + 1), (u8*)dst);
+    Unzip((u8*)(src + 1), dst);
     bss = (s32*)&dst[(len >> 2) << 2];
     bssLen = (u32)bssLen >> 2;
     for (i = 0; i < bssLen; i++) {

@@ -4,6 +4,7 @@
 #include "menu/savemenu.h"
 #include <libetc.h>
 
+// Not in the header: savemenu.c lays out its .bss in the order of the first declarations.
 extern SaveHeader g_SaveHeaders[NUM_SAVE_FILES_PER_CARD]; // of the card last read
 extern s32 g_SaveSlot;
 
@@ -142,8 +143,6 @@ u8 g_TitleWork[8]; // unused in the original
 #endif
 
 void SaveHandleScrollCursor(MenuTable* menu) {
-    s16 total;
-
     if (menu->scrolling == 0) {
         if (g_Pad0KeysRepeat & PAD_UP) {
             menu->row--;
@@ -161,7 +160,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                 }
                 break;
             default:
-                menu = 0;
+                menu = 0; // no effect; the compiled code differs without it
                 return;
             case 1:
             case 2:
@@ -185,7 +184,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                 }
                 break;
             default:
-                menu = 0;
+                menu = 0; // no effect; the compiled code differs without it
                 return;
             case 1:
             case 2:
@@ -308,14 +307,15 @@ void SaveHandleScrollCursor(MenuTable* menu) {
     }
 }
 
-static void PeekSwCardStatus(void) {
+// Testing an event clears it, so that the waits below see only new ones.
+static void ClearSwCardEvents(void) {
     TestEvent(g_MemcardEvents[0]);
     TestEvent(g_MemcardEvents[1]);
     TestEvent(g_MemcardEvents[2]);
     TestEvent(g_MemcardEvents[3]);
 }
 
-static void SavePeekHwCardStatus(void) {
+static void ClearHwCardEvents(void) {
     TestEvent(g_MemcardEvents[4]);
     TestEvent(g_MemcardEvents[5]);
     TestEvent(g_MemcardEvents[6]);
@@ -356,7 +356,7 @@ static s32 SaveWaitHwCardStatus(void) {
     }
 }
 
-// s32 return required for matching codegen (original omitted return type).
+// Nothing uses the result, but a void function compiles to different code.
 static s32 SaveFetchCardStatus(s32 cardId) {
     s32 chan;
 
@@ -378,7 +378,7 @@ static s32 SaveFetchCardStatus(s32 cardId) {
         g_MemCardSlotStatus[cardId][CARD_STATUS_UNFORMATTED] = 0;
         return;
     case CARD_EVENT_NEW_CARD:
-        SavePeekHwCardStatus();
+        ClearHwCardEvents();
         _card_clear(chan);
         SaveWaitHwCardStatus();
         break;
@@ -387,7 +387,7 @@ static s32 SaveFetchCardStatus(s32 cardId) {
         return;
     }
 
-    PeekSwCardStatus();
+    ClearSwCardEvents();
     _card_load(chan);
     switch (SaveWaitSwCardStatus()) {
     case CARD_EVENT_SUCCESS:
@@ -536,6 +536,7 @@ static s32 TitleUpdate(s32 counter) {
     s32 loadingWidth;
     s32 status;
     s32 red;
+    s32 green;
     s32 promptWidth;
     s32 visibleSlotCount;
 #ifdef TITLE_FIT_SLOTS
@@ -630,16 +631,16 @@ static s32 TitleUpdate(s32 counter) {
     case START_MENU_MODE_CHECKING_WAIT:
         if (g_MenuStartMode == START_MENU_MODE_CHECKING_FILES) {
             red = 64;
-            status = 32;
+            green = 32;
             blue = 160;
         } else {
             red = 224;
-            status = 128;
+            green = 128;
             blue = 0;
         }
         SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_CHECKING_CARD], TEXT_WHITE);
         if (g_TitleScanInitial == 0) {
-            SysMenuDrawProgressBar(122, 117, (g_TitleScanFileIndex + 1) * 8, 8, red, status, blue);
+            SysMenuDrawProgressBar(122, 117, (g_TitleScanFileIndex + 1) * 8, 8, red, green, blue);
             setRECT(&clipRect, 0, 0, 255, 255);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &clipRect);
         }
@@ -684,12 +685,13 @@ static s32 TitleUpdate(s32 counter) {
     case START_MENU_MODE_TITLE:
         SysMenuDrawCursor(wnd_select_slot_rect.x - 18,
                           wnd_select_slot_rect.y + 6 + g_TitleMenuTables[TITLE_TABLE_TITLE].row * 12);
-        DrawTitleOption(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 6, g_SaveLabels[SAVE_STR_NEW_GAME], 7);
+        DrawTitleOption(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 6, g_SaveLabels[SAVE_STR_NEW_GAME],
+                        TEXT_WHITE);
         DrawTitleOption(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 18, g_SaveLabels[SAVE_STR_CONTINUE],
                         g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] ||
                                 g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED]
-                            ? 7
-                            : 0);
+                            ? TEXT_WHITE
+                            : TEXT_GREY);
         setRECT(&clipRect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
         SetPolyFT4(g_PolyPtr.ft4);
@@ -725,7 +727,7 @@ static s32 TitleUpdate(s32 counter) {
         SysMenuSetWindowRect(&windowRect, 0, 5, 364, 24);
         SysMenuDrawWindow(&windowRect);
     }
-    if (!(u8)SysMenuIsWindowActive() && g_TitleFadeState == MENU_FADE_ACTIVE) {
+    if (!SysMenuIsWindowActive() && g_TitleFadeState == MENU_FADE_ACTIVE) {
         switch (g_MenuStartMode) {
         case START_MENU_MODE_SELECT_SLOT:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
@@ -754,7 +756,7 @@ static s32 TitleUpdate(s32 counter) {
                     }
                 } else {
                     PlaySfx(SFX_MENU_BAD);
-                    SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_NO_CARD], 7);
+                    SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_NO_CARD], TEXT_WHITE);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
@@ -797,7 +799,7 @@ static s32 TitleUpdate(s32 counter) {
                     g_TitleScanFileIndex++;
                     if (status) {
                         g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
-                        SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], 2);
+                        SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], TEXT_RED);
                         PlaySfx(SFX_MENU_BAD);
                     }
                     if (g_TitleScanFileIndex == NUM_SAVE_FILES_PER_CARD) {
@@ -832,7 +834,7 @@ static s32 TitleUpdate(s32 counter) {
                 if (Savemap.header.checksum != SaveCalcChecksum(sizeof(SaveWork) - 4, &Savemap.header.leader_level)) {
                     g_MenuStartMode = START_MENU_MODE_SELECT_FILE;
                     PlaySfx(SFX_MENU_BAD);
-                    SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_FILE_RUINED], 0);
+                    SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_FILE_RUINED], TEXT_GREY);
                 } else {
                     PlaySfx(SFX_MEMCARD_LOADED);
                     g_TitleFadeState = MENU_FADE_OUT;
@@ -860,10 +862,10 @@ static s32 TitleUpdate(s32 counter) {
                     g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                     if (formatStatus == 1) {
                         g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED] = 0;
-                        SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], 7);
+                        SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], TEXT_WHITE);
                         PlaySfx(SFX_MEMCARD_LOADED);
                     } else {
-                        SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], 7);
+                        SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], TEXT_WHITE);
                         PlaySfx(SFX_MENU_BAD);
                     }
                 } else {

@@ -121,23 +121,6 @@ extern u8 g_MagicSortPlaces[]; // group and position of each magic, for the menu
 
 extern s32 g_TutorialActive;
 
-// Indexes of g_StatPercents; the first six are also the ones of g_StatBonuses
-typedef enum {
-    STAT_STRENGTH,
-    STAT_VITALITY,
-    STAT_MAGIC,
-    STAT_SPIRIT,
-    STAT_DEXTERITY,
-    STAT_LUCK,
-    STAT_ATTACK,
-    STAT_DEFENCE,
-    STAT_HP,
-    STAT_MP,
-    STAT_EXP,
-    STAT_COVER,
-    NUM_STATS,
-} StatIndex;
-
 // Percent added by materia and points added by equipment/materia live in materia.c (g_StatPercents/g_StatBonuses).
 
 extern DISPENV g_MenuDispEnvs[2]; // active display environments (double-buffered)
