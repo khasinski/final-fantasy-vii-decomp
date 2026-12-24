@@ -921,6 +921,8 @@ src/retail/main/psxsdk/libspu/s_sca.c
 src/retail/main/psxsdk/libspu/s_svva.c
 src/retail/main/psxsdk/libspu/s_m.c
 src/retail/main/psxsdk/libspu/s_rmp.c
+src/retail/main/psxsdk/libgte/geo_00.c
+src/retail/main/psxsdk/libgte/ratan.c
 src/retail/main/psxsdk/libcd/event.c
 src/retail/main/psxsdk/libcd/sys.c
 src/retail/main/psxsdk/libcd/bios.c
