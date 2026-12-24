@@ -2,12 +2,12 @@
 // The descriptors and settings of the effect flea, after its pictures and models.
 #include "../magic/effect_data.h"
 
-extern SpriteAnim g_FleaLensAnim;
+extern SpriteAnim g_FleaBurstAnim;
 extern SpriteAnim g_FleaFlareRingAnim;
 extern SpriteAnim g_FleaGlintAnim;
 
 s16 g_MagicGlintFrames[] = {7, 5, 3, 1, 0, 0, 1, 2, 3, 4, 6, 7};
-SpriteRenderDesc g_MagicLens = {&g_FleaLensAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicLens = {&g_FleaBurstAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicFlareRing = {&g_FleaFlareRingAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGlint = {&g_FleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSpark = {&g_FleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

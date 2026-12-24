@@ -62,7 +62,7 @@ struct {
     SPRITE_FRAME_OF(4) frame0to13[14];
     SPRITE_FRAME_OF(3) frame14;
     SPRITE_FRAME_OF(2) frame15;
-} g_FleaLensAnim = {
+} g_FleaBurstAnim = {
     SPRITE_ANIM_MARK, 16,
     {
         {0, 4, {

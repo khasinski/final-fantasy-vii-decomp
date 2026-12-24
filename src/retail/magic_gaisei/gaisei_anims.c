@@ -4,7 +4,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-SPRITE_ANIM(5) g_GaiseiSmokeAnim0 = {
+SPRITE_ANIM(5) g_GaiseiFlameAnim = {
     SPRITE_ANIM_MARK, 5, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -112, 0, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 112, 112),
         SPRITE_FRAME(SPRITE_TRANS, -16, -88, 32, 24, TEXTURE_PAGE, PALETTE(0), 32, 32, 88, 88),
@@ -14,7 +14,7 @@ SPRITE_ANIM(5) g_GaiseiSmokeAnim0 = {
     },
 };
 
-SPRITE_ANIM(8) g_GaiseiSmokeAnim1 = {
+SPRITE_ANIM(8) g_GaiseiSmokeAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 112, TEXTURE_PAGE, PALETTE(1), 64, 64, 64, 64),
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 112, TEXTURE_PAGE, PALETTE(1), 64, 64, 64, 64),

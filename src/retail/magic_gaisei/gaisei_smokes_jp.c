@@ -4,8 +4,8 @@
 #include "../magic/effect_data.h"
 #include "../magic/gaisei.h"
 
-extern SpriteAnim g_GaiseiSmokeAnim0;
-extern SpriteAnim g_GaiseiSmokeAnim1;
+extern SpriteAnim g_GaiseiFlameAnim;
+extern SpriteAnim g_GaiseiSmokeAnim;
 
-MagicSmokeAnims g_MagicSmokeAnims = {{&g_GaiseiSmokeAnim0, &g_GaiseiSmokeAnim1}};
+MagicSmokeAnims g_MagicSmokeAnims = {{&g_GaiseiFlameAnim, &g_GaiseiSmokeAnim}};
 #endif
