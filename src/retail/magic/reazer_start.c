@@ -77,7 +77,7 @@ void MagicUpdateReazer(void) {
     effect->frame++;
 }
 
-void MagicStartReazer(void) {
+void MagicBeginAnimation(void) {
     MagicMatraEffect* slots = g_BattleEffectSlots;
     MagicMatraEffect* effect;
     s32 radius;
@@ -133,6 +133,6 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicEndFrame = 0;
     g_MagicHitCount = 0;
     g_MagicHeldCount = 0;
-    BattleEffectRegister(MagicStartReazer);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x62);
 }

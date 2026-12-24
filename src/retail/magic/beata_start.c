@@ -65,7 +65,7 @@ void MagicUpdateWind(void) {
     effect->frame++;
 }
 
-void MagicStartWind(void) {
+void MagicBeginAnimation(void) {
     MagicAeroEffect* effect;
     MagicAeroEffect* slots;
 
@@ -81,7 +81,7 @@ void MagicStartWind(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartWind);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8C);
 }

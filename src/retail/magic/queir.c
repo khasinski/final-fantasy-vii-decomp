@@ -384,7 +384,7 @@ void MagicUpdateQuake(void) {
     }
 }
 
-void MagicStartQuake(void) {
+void MagicBeginAnimation(void) {
     MagicQuakeEffect* effect;
     s32 count;
     s32 target;
@@ -424,6 +424,6 @@ void MagicStartQuake(void) {
 void MagicStart(s32 targetMask) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartQuake);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

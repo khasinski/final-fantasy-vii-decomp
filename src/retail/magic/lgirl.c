@@ -228,7 +228,7 @@ void MagicUpdateKiss(void) {
     effect->frame++;
 }
 
-void MagicSpawnKiss(void) {
+void MagicBeginAnimation(void) {
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSourcePos);
     g_MagicSourcePos.vy -= 800;
@@ -238,7 +238,7 @@ void MagicSpawnKiss(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicSpawnKiss);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

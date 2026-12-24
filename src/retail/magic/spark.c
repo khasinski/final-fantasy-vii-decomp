@@ -326,7 +326,7 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     MagicSparkEffect* effect;
     s32 i;
 
@@ -352,7 +352,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

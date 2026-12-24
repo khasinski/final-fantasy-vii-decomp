@@ -154,7 +154,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
@@ -167,7 +167,7 @@ void MagicBeginAttack(void) {
 void MagicStart(s32 targets, s32 source) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicSource = source;
 }

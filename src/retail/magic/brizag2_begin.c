@@ -5,7 +5,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
 
 void MagicUpdateAttack(void);
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicIceEffect* effect;
 
     effect = CURRENT_EFFECT;

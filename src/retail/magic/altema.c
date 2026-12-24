@@ -146,7 +146,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateAttack);
 }
@@ -154,7 +154,7 @@ void MagicBeginAttack(void) {
 void MagicStart(s32 targets) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x136, 0x137);
 }

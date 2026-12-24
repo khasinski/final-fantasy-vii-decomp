@@ -258,7 +258,7 @@ void MagicUpdateMoon(void) {
     effect->frame++;
 }
 
-void MagicStartMoon(void) {
+void MagicBeginAnimation(void) {
     MagicMoonEffect* slots;
     MagicMoonEffect* effect;
     s32 radius;
@@ -280,7 +280,7 @@ void MagicStartMoon(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartMoon);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

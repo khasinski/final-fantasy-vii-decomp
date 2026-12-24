@@ -854,7 +854,7 @@ void MagicUpdateSandstorm(void) {
     effect->frame++;
 }
 
-void MagicStartSandstorm(void) {
+void MagicBeginAnimation(void) {
     MagicSandEffect* effect;
     s32 i;
 
@@ -884,6 +884,6 @@ void MagicStartSandstorm(void) {
 void MagicStart(s32 targetMask) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartSandstorm);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

@@ -224,7 +224,7 @@ void MagicUpdateBreak(void) {
     }
 }
 
-void MagicStartBreak(void) {
+void MagicBeginAnimation(void) {
     MagicBreakEffect* effect;
     RockWork* work;
     s32 count;
@@ -272,6 +272,6 @@ void MagicStartBreak(void) {
 void MagicStart(s32 targetMask) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartBreak);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

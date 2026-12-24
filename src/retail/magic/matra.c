@@ -129,7 +129,7 @@ void MagicUpdateMatra(void) {
     effect->frame++;
 }
 
-void MagicStartMatra(void) {
+void MagicBeginAnimation(void) {
     s32 radius;
     s32 target;
     s32 i;
@@ -183,6 +183,6 @@ void MagicStart(s32 targets, s32 caster) {
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     ApplyMatrixLV(&matrix, &g_MagicCasterForward, &g_MagicCasterForward);
-    BattleEffectRegister(MagicStartMatra);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x82);
 }

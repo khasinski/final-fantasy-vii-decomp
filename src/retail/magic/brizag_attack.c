@@ -61,7 +61,7 @@ void MagicUpdateAttack(void) {
 }
 
 // One target: the ice encloses it and falls apart. More targets: one large block bursts.
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicIceEffect* effect;
     s32 count;
     s32 target;
@@ -105,6 +105,6 @@ void MagicBeginAttack(void) {
 void MagicStart(s32 targets) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
 }

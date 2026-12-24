@@ -116,7 +116,7 @@ void MagicUpdateBigAttack(void) {
     }
 }
 
-void MagicStartAttack(void) {
+void MagicBeginAttack(void) {
     MagicSlashEffect* effect;
 
     effect = CURRENT_EFFECT;
@@ -135,7 +135,7 @@ void MagicStartAttack(void) {
     MagicClearTrails();
 }
 
-void MagicStartBigAttack(void) {
+void MagicBeginBigAttack(void) {
     MagicSlashEffect* effect;
 
     effect = CURRENT_EFFECT;
@@ -171,9 +171,9 @@ void MagicStartVariant(s32 targets, s32 caster, s32 big) {
     }
     g_MagicCaster = caster;
     if (big) {
-        BattleEffectRegister(MagicStartBigAttack);
+        BattleEffectRegister(MagicBeginBigAttack);
     } else {
-        BattleEffectRegister(MagicStartAttack);
+        BattleEffectRegister(MagicBeginAttack);
     }
     g_MagicNextSpark = 0;
 }

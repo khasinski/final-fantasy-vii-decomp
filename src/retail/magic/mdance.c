@@ -70,7 +70,7 @@ void MagicUpdateDancer(void) {
     effect->frame++;
 }
 
-void MagicBeginDance(void) {
+void MagicBeginAnimation(void) {
     MagicDanceEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
@@ -86,7 +86,7 @@ void MagicBeginDance(void) {
 
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
-    BattleEffectRegister(MagicBeginDance);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

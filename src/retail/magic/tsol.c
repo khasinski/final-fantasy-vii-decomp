@@ -121,7 +121,7 @@ void MagicUpdateSoldier(void) {
 }
 
 // Puts the soldier in front of the caster, with the way to the targets.
-void MagicBeginMarch(void) {
+void MagicBeginAnimation(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     VECTOR scale;
@@ -152,7 +152,7 @@ void MagicBeginMarch(void) {
 
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
-    BattleEffectRegister(MagicBeginMarch);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

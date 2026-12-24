@@ -450,7 +450,7 @@ void MagicUpdateMeteorRain(void) {
     effect->frame++;
 }
 
-void MagicStartMeteorRain(void) {
+void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
@@ -464,7 +464,7 @@ void MagicStartMeteorRain(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartMeteorRain);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

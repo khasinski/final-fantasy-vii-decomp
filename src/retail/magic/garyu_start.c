@@ -151,7 +151,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     s32 i;
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
@@ -191,7 +191,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectTornadoPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_LOADED;
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicTornadoFlags = 0;

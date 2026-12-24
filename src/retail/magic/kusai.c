@@ -79,7 +79,7 @@ void MagicUpdateSmoke(void) {
     effect->frame++;
 }
 
-void MagicBeginSmoke(void) {
+void MagicBeginAnimation(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;
     s32 half;
 
@@ -99,7 +99,7 @@ void MagicBeginSmoke(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginSmoke);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextPuff = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA2);

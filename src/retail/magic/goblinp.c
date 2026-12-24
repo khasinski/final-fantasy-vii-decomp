@@ -233,7 +233,7 @@ void MagicUpdatePunch(void) {
 }
 
 // Everything is as large as the target.
-void MagicSpawnPunch(void) {
+void MagicBeginAnimation(void) {
     MagicPunchEffect* effect = CURRENT_EFFECT;
     s32 radius;
     s32 size;
@@ -271,7 +271,7 @@ void MagicStart(s32 targets) {
             }
         }
     }
-    BattleEffectRegister(MagicSpawnPunch);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicSparkCount = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9E);
 }

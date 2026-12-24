@@ -141,7 +141,7 @@ void MagicUpdateRain(void) {
     effect->frame++;
 }
 
-void MagicBeginRain(void) {
+void MagicBeginAnimation(void) {
     MagicRainEffect* effect = CURRENT_EFFECT;
     s32 half;
 
@@ -161,7 +161,7 @@ void MagicBeginRain(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginRain);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextDrop = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9D);

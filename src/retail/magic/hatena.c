@@ -127,7 +127,7 @@ void MagicUpdateDust(void) {
     effect->frame++;
 }
 
-void MagicStartMark(void) {
+void MagicBeginAnimation(void) {
     MagicMarkEffect* slots;
     MagicMarkEffect* effect;
     MagicDustEffect* child;
@@ -158,6 +158,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicStartMark);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x85);
 }

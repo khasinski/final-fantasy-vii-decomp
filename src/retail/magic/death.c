@@ -332,7 +332,7 @@ void MagicUpdateDeath(void) {
     effect->frame++;
 }
 
-void MagicStartDeath(void) {
+void MagicBeginAnimation(void) {
     MagicDeathEffect* effect;
     SVECTOR rotation;
     SVECTOR offset;
@@ -404,7 +404,7 @@ void MagicStartDeath(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartDeath);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicSkullCursor = 0;

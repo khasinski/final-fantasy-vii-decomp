@@ -123,7 +123,7 @@ void MagicDrawInnerPyramid(void) {
     }
 }
 
-void MagicBeginPyramids(void) {
+void MagicBeginAnimation(void) {
     MagicPyramidEffect* effect = CURRENT_EFFECT;
     MagicPyramidEffect* inner;
 
@@ -154,7 +154,7 @@ void MagicBeginPyramids(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginPyramids);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA0);
 }

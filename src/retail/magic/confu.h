@@ -74,6 +74,6 @@ void MagicUpdateGroup(void);
 void MagicUpdateDoll(void);
 void MagicSpawnOrbit(void);
 void MagicSpawnFallingStars(void);
-void MagicStartStars(void);
+void MagicBeginStars(void);
 
 #endif

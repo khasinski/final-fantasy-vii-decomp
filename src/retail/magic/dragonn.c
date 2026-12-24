@@ -228,7 +228,7 @@ void MagicUpdateRings(void) {
 }
 
 // Starts the rings and the disc.
-void MagicSpawnRings(void) {
+void MagicBeginAnimation(void) {
     MagicDragonEffect* rings;
     MagicDragonEffect* disc;
 
@@ -268,6 +268,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicSpawnRings);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x130);
 }

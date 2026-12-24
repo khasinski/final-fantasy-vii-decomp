@@ -241,7 +241,7 @@ void MagicUpdateFlames(void) {
     effect->frame++;
 }
 
-void MagicStartFire(void) {
+void MagicBeginAnimation(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
@@ -288,7 +288,7 @@ void MagicStartFire(void) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartFire);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8E);
 }

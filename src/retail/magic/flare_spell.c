@@ -166,7 +166,7 @@ void MagicUpdateFlare(void) {
     effect->frame++;
 }
 
-void MagicStartFlare(void) {
+void MagicBeginAnimation(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 
@@ -199,6 +199,6 @@ void MagicStart(s32 targets) {
             }
         }
     }
-    BattleEffectRegister(MagicStartFlare);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x174);
 }

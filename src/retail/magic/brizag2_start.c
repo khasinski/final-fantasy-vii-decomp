@@ -5,12 +5,12 @@ extern MagicIceEffect g_BattleEffectSlots[];
 extern s32 g_MagicPillarCount;
 extern u8 g_MagicTim[];
 
-void MagicBeginAttack(void);
+void MagicBeginAnimation(void);
 
 void MagicStart(s32 targets) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicPillarCount = 0;
 }

@@ -149,7 +149,7 @@ void MagicUpdateSeal(void) {
     effect->frame++;
 }
 
-void MagicStartSeal(void) {
+void MagicBeginAnimation(void) {
     MagicSealEffect* effect;
     s32 radius;
 
@@ -181,6 +181,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicStartSeal);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16D);
 }
