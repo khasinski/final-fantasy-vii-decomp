@@ -59,7 +59,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
         if (!obj->active) {
             continue;
         }
-        order = 2;
+        order = RIDE_ROT_XYZ;
         drawMode = 0;
         switch (obj->type) {
         case HIGHWAY_OBJECT_TRAIL:

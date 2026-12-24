@@ -40,19 +40,25 @@
     (to)->t[1] = (from)->t[1];                                                                                         \
     (to)->t[2] = (from)->t[2]
 
-// Bring the node of an object to its place. The order of the rotations is 0 for YXZ, 1 for ZYX and 2 for XYZ.
+enum RideRotOrder {
+    RIDE_ROT_YXZ = 0,
+    RIDE_ROT_ZYX = 1,
+    RIDE_ROT_XYZ = 2
+};
+
+// Bring the node of an object to its place, using enum RideRotOrder.
 #define RIDE_PLACE_OBJECT(obj, order)                                                                                  \
     {                                                                                                                  \
         (obj)->node->m.t[0] = (obj)->position.vx;                                                                      \
         (obj)->node->m.t[1] = (obj)->position.vy;                                                                      \
         (obj)->node->m.t[2] = (obj)->position.vz;                                                                      \
-        if (order == 0) {                                                                                              \
+        if (order == RIDE_ROT_YXZ) {                                                                                   \
             RotMatrixYXZ(&(obj)->rotation, &(obj)->node->m);                                                           \
         }                                                                                                              \
-        if (order == 1) {                                                                                              \
+        if (order == RIDE_ROT_ZYX) {                                                                                   \
             RotMatrixZYX(&(obj)->rotation, &(obj)->node->m);                                                           \
         }                                                                                                              \
-        if (order == 2) {                                                                                              \
+        if (order == RIDE_ROT_XYZ) {                                                                                   \
             RotMatrix(&(obj)->rotation, &(obj)->node->m);                                                              \
         }                                                                                                              \
     }
