@@ -720,6 +720,37 @@ def effect_externals(plan, linked=(), battle_origin=None, *, version=None):
     return {name: next(iter(v)) for name, v in values.items() if len(v) == 1}
 
 
+def constant_pointers(obj):
+    """Pointers in the constants of an object to variables of other units: (offset in .rodata, name, addend)."""
+    with obj.open("rb") as f:
+        elf = ELFFile(f)
+        rel = elf.get_section_by_name(".rel.rodata")
+        if not rel:
+            return []
+        data = elf.get_section_by_name(".rodata").data()
+        sym = elf.get_section_by_name(".symtab")
+        found = []
+        for r in rel.iter_relocations():
+            symbol = sym.get_symbol(r["r_info_sym"])
+            if symbol["st_shndx"] == "SHN_UNDEF":
+                at = r["r_offset"]
+                found.append((at, symbol.name, struct.unpack_from("<I", data, at)[0]))
+    return found
+
+
+def add_constant_pointers(pointers, addresses, target, origin):
+    """Give the addresses that no instruction of the unit shows, only the constants in the target."""
+    for at, name, addend in pointers:
+        if name in addresses or not effect_local(name):
+            continue
+        if ".rodata" not in addresses:
+            raise ValueError(f"no address for the constants with {name}")
+        place = int(addresses[".rodata"], 16) - origin + at
+        if not 0 <= place <= len(target) - 4:
+            raise ValueError(f"constants with {name} outside the overlay")
+        addresses[name] = hex((struct.unpack_from("<I", target, place)[0] - addend) & 0xFFFFFFFF)
+
+
 def effect_local(name):
     # MagicAnimationRegister lives in BATTLE, shared by every overlay.
     if name == "MagicAnimationRegister":
@@ -781,7 +812,8 @@ def check_sprite_animation(local, target, origin):
 def link_effect(module, compiled, entry, common, info, target, ranges, output):
     """Link one unit of an effect at the addresses of its entry and compare it, with its jump tables."""
     obj, (text, relocs, _) = compiled
-    addresses = effect_addresses(relocs, common, entry["addresses"])
+    pointers = [(at, 2, 0, name, 0) for at, name, _ in constant_pointers(obj)]
+    addresses = effect_addresses(relocs + pointers, common, entry["addresses"])
     check_sprite_animation(entry["addresses"], target, info["origin"])
     for symbol, value in entry["addresses"].items():
         if symbol.startswith("Magic"):
@@ -857,6 +889,8 @@ def match_effects(version, manifest, plan, discover, folder, occupied, totals, r
                 entry = units[name]
             output = folder / "effects" / module / obj.name
             try:
+                if discover:
+                    add_constant_pointers(constant_pointers(obj), entry["addresses"], target, info["origin"])
                 start = link_effect(module, objects[name], entry, common, info, target, ranges, output)
                 check_effect_symbols(definitions, entry["addresses"], functions)
             except ValueError as exc:

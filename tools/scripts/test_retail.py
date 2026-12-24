@@ -52,11 +52,13 @@ from retail_data import (
     unique_position,
 )
 from retail_match import (
+    add_constant_pointers,
     check_effect_symbols,
     check_group,
     check_jump_tables,
     check_sprite_animation,
     compile_unit,
+    constant_pointers,
     disc_size,
     effect_addresses,
     effect_assets,
@@ -343,6 +345,34 @@ nop
             input=source,
         )
         return obj
+
+    def test_constant_pointers(self):
+        """A variable that only a constant names gets its address from the constant in the target."""
+        source = b""".set noreorder
+.text
+.globl reader
+reader:
+lui $2,%hi(table)
+jr $31
+addiu $2,$2,%lo(table)
+.section .rodata
+.word 7
+table:
+.word g_MagicTexture+8, rsin, table
+"""
+        origin = 0x801B0000
+        with TemporaryDirectory() as tmp:
+            pointers = constant_pointers(self.assemble(tmp, source))
+        self.assertEqual(pointers, [(4, "g_MagicTexture", 8), (8, "rsin", 0)])
+        target = bytes(20) + struct.pack("<I", origin + 0x108)
+        addresses = {".text": hex(origin), ".rodata": hex(origin + 16)}
+        add_constant_pointers(pointers, addresses, target, origin)
+        self.assertEqual(addresses["g_MagicTexture"], hex(origin + 0x100))
+        self.assertNotIn("rsin", addresses)  # of the engine: every effect must agree on it
+        add_constant_pointers(pointers, {"g_MagicTexture": "0x801b0004"}, b"", origin)  # the code shows it
+        for places, end in (({".text": hex(origin)}, 24), ({".rodata": hex(origin + 16)}, 23)):
+            with self.assertRaisesRegex(ValueError, "constants with g_MagicTexture"):
+                add_constant_pointers(pointers, places, target[:end], origin)
 
     def test_missing_delay_slot(self):
         with TemporaryDirectory() as tmp:
