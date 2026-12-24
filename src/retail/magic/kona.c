@@ -100,7 +100,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// Two orbs in the same place: one grows, the other keeps its size.
+// An orb with a smaller one that circles around it.
 void MagicDrawOrb(void) {
     SVECTOR pos;
     MagicOrb* effect = &g_MagicOrbs[g_MagicOrbIndex];
