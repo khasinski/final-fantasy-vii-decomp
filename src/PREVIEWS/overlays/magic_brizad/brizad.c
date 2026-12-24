@@ -35,7 +35,7 @@ extern void* brizad_buffer_ptr;
 u8 brizad_ice_model[] = {
 #include "magic_brizad/brizad_ice_model.inc"
 };
-ModelRenderDesc brizad_ice_desc = {brizad_ice_model, 136, 0, 0, 32, 0};
+ModelRenderDesc brizad_ice_desc = {brizad_ice_model, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 
 static void BrizadRenderIce(void) {
     MATRIX matrix;
