@@ -1,4 +1,4 @@
-// The menu names what it sorts: SortItem.
+// The file that includes this defines SortItem, the type of the entries.
 typedef s32 (*SortCmp)(s32 a, s32 b, SortItem** items);
 typedef void (*SortSwap)(s32 a, s32 b, SortItem** items);
 

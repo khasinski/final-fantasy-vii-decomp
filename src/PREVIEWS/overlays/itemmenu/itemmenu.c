@@ -63,7 +63,6 @@ typedef struct {
     s32 materia[NUM_BACKUP_MATERIA];
 } CharacterBackup;
 
-
 #ifdef ITEM_ONE_COLUMN
 #define ITEM_COLUMNS 1
 #define ITEM_PANEL_FRAMES 0
@@ -81,7 +80,6 @@ typedef struct {
 #define LIMIT_MANUAL_TEXT_SIZE 40
 #endif
 #define ITEM_ROWS (MAX_INVENTORY_COUNT / ITEM_COLUMNS)
-
 
 #ifdef ITEM_ONE_COLUMN
 #include "../../../retail/itemmenu/messages.inc"
@@ -345,7 +343,7 @@ static s32 CompareItemsByName(s16 slotA, s16 slotB, u16** items) {
 }
 
 // Sort comparator for the "Field" arrange option: groups items usable in the
-// field (restrict flag 0x4) ahead of others; empty slots sort last.
+// field (without ITEM_RESTRICT_FIELD) ahead of others; empty slots sort last.
 static s32 CompareItemsByField(s16 slotA, s16 slotB, u16** items) {
     u16 itemA = (*items)[slotA];
     s32 priorityA;
@@ -366,7 +364,7 @@ static s32 CompareItemsByField(s16 slotA, s16 slotB, u16** items) {
 }
 
 // Sort comparator for the "Battle" arrange option: groups items usable in
-// battle (restrict flag 0x2) ahead of others; empty slots sort last.
+// battle (without ITEM_RESTRICT_BATTLE) ahead of others; empty slots sort last.
 static s32 CompareItemsByBattle(s16 slotA, s16 slotB, u16** items) {
     u16 itemA = (*items)[slotA];
     s32 priorityA;
@@ -387,7 +385,7 @@ static s32 CompareItemsByBattle(s16 slotA, s16 slotB, u16** items) {
 }
 
 // Sort comparator for the "Throw" arrange option: groups throwable items
-// (restrict flag 0x8) ahead of others; empty slots sort last.
+// (without ITEM_RESTRICT_THROW) ahead of others; empty slots sort last.
 static s32 CompareItemsByThrow(s16 slotA, s16 slotB, u16** items) {
     u16 itemA = (*items)[slotA];
     s32 priorityA;
@@ -782,7 +780,7 @@ s32 ITEMMENU_Update(s32 frame) {
             }
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
             SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;

@@ -21,7 +21,7 @@ static void MateriaDrawStats(void) {
             SysMenuDrawDigitsWithLeadingZeroes(188, line * 11 + MATERIA_DIGIT_Y, MateriaAbs(g_MateriaMenuInfo->statBonus[i]), 2,
                                                color);
 #ifdef MENU_LOCALIZED
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
             SysMenuDrawString(120, line * 11 + 152, g_MateriaText[MATERIA_TEXT_STATS + i], TEXT_WHITE);
 #else
             SysMenuDraw8widthFont(120, line * 11 + 152, g_MateriaText[MATERIA_TEXT_STATS + i], TEXT_WHITE);
@@ -32,7 +32,7 @@ static void MateriaDrawStats(void) {
             line++;
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 }
 
 #undef MATERIA_DIGIT_Y
@@ -135,9 +135,9 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         ap = MATERIA_AP(materia);
         if (ap != MATERIA_AP_MASTER) {
             SysMenuDrawDigitsWithoutLeadingZeroes(143, 114, ap, 8, TEXT_WHITE);
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
         } else {
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
             SysMenuDrawString(150, 114, g_MateriaText[MATERIA_TEXT_MASTER], TEXT_WHITE);
         }
         SysMenuDrawString(MATERIA_NEXT_X, 126, g_MateriaText[MATERIA_TEXT_NEXT_LEVEL], TEXT_CYAN);
@@ -157,7 +157,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         SysMenuDraw8widthFont(124, 114, g_MateriaText[MATERIA_TEXT_AP], TEXT_CYAN);
         SysMenuDraw8widthFont(8, 140, g_MateriaText[MATERIA_TEXT_ABILITIES], TEXT_CYAN);
         SysMenuDraw8widthFont(112, 140, g_MateriaText[MATERIA_TEXT_EQUIP_EFFECTS], TEXT_CYAN);
-        SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 #endif
         switch (g_MateriaInfoType) {
         case MATERIA_ABILITY_MAGIC:
@@ -260,7 +260,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                 DrawMateriaEffect(18, 152, SysGetMateriaName(id), TEXT_WHITE);
                 break;
             }
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
             break;
         }
         MateriaDrawStats();
@@ -271,7 +271,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
         case MATERIA_MASTER_SUMMON:
             break;
         case MATERIA_ENEMY_SKILL:
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
             setRECT(&rect, 0, 5, 364, 219);
             SysMenuSetDrawenv(env, &rect);
             skills = materia >> 8;
@@ -299,7 +299,7 @@ static void MateriaDrawInfo(s32 materia, s32 frame, DRAWENV* env) {
                     SysMenuDrawTexturedRect((i % 12) * 15 + 24, (i / 12) * 13 + 115, 144, 48, 16, 16, color, 0);
                 }
             }
-            SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
             break;
         }
     }
