@@ -3,12 +3,12 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_MgbeamRingModel[] = {
-#include "magic_mgbeam/g_MgbeamRingModel.inc"
+s32 g_MgbeamBoltModel[] = {
+#include "magic_mgbeam/g_MgbeamBoltModel.inc"
 };
 
-u_long g_MagicRingTexture[] = {
-#include "magic_mgbeam/g_MagicRingTexture.inc"
+u_long g_MagicPuffTexture[] = {
+#include "magic_mgbeam/g_MagicPuffTexture.inc"
 };
 
 u_long g_MagicTexture[] = {

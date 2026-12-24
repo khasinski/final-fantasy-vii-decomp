@@ -1,16 +1,16 @@
 // Included by missile.c and rmissile_missile.c.
 #define MISSILE_FRAMES 20
-#define LAUNCH_FRAMES 6 // it drops at first, then the engine starts
-#define SMOKE_COUNT 12
+#define LAUNCH_FRAMES 6 // it sinks slowly at first, then flies off
+#define TAIL_COUNT 12
 #define SPARK_COUNT 10
 
 extern VECTOR g_MagicMissileScale;
 extern ModelRenderDesc g_MagicMissile;
 extern SpriteAnim g_MagicFlameFrames;
 extern SpriteRenderDesc g_MagicFlame;
-extern SpriteRenderDesc g_MagicSmoke;
+extern SpriteRenderDesc g_MagicSmoke; // the glow of the tail
 
-// Leaves the tube in a small arc, then flies on four times as fast with a trail of smoke.
+// Leaves the tube slowly and sinks a little, then flies on four times as fast with a glowing tail.
 void MagicDrawMissile(void) {
     MATRIX matrix;
     MATRIX view;
@@ -63,7 +63,7 @@ void MagicDrawMissile(void) {
         puff.vz = tail.vz;
         step.vx = (-rsin(effect->yaw) * (effect->frame % 2 * 80 + 80)) >> 12;
         step.vz = (-rcos(effect->yaw) * (effect->frame % 2 * 80 + 80)) >> 12;
-        for (i = 0; i < SMOKE_COUNT; i++) {
+        for (i = 0; i < TAIL_COUNT; i++) {
             BattleSetBillboardMatrix(&puff, 0x2000, 0);
             g_MagicSmoke.frameIndex = i >> 1;
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);

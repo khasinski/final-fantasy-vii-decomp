@@ -1,19 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mgbeam.h"
 
-extern SVECTOR g_MagicRingAngles;
-extern VECTOR g_MagicRingScale;
-extern ModelRenderDesc g_MagicRing;
+extern SVECTOR g_MagicBoltAngles;
+extern VECTOR g_MagicBoltScale;
+extern ModelRenderDesc g_MagicBolt;
 
-// One ring of the beam, on its way from the caster to the target (mgbeam, reito).
-void MagicDrawRing(void) {
+// One bolt of the beam, a long double pyramid, on its way from the caster to the target (mgbeam, reito).
+void MagicDrawBolt(void) {
     MATRIX matrix;
     MATRIX view; // unused: the view replaces the matrix in place
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
-    RotMatrix(&g_MagicRingAngles, &matrix);
+    RotMatrix(&g_MagicBoltAngles, &matrix);
     MulMatrix0(&g_MagicHeading, &matrix, &matrix);
-    ScaleMatrix(&matrix, &g_MagicRingScale);
+    ScaleMatrix(&matrix, &g_MagicBoltScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
@@ -21,7 +21,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBolt, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
