@@ -1113,7 +1113,7 @@ void CondorStepUnitAnim(CondorUnit* unit);
 
 // unit_move.c
 void CondorResumeMove(CondorUnit* unit);
-void CondorChooseUnitAction(CondorUnit* unit, s32 index);
+void CondorChooseUnitAction(CondorUnit* unit, s32 index); // the index is not used
 s16 CondorTurnAside(CondorUnit* unit);
 void CondorGoAround(CondorUnit* unit);
 void CondorStepUnitMove(CondorUnit* unit);

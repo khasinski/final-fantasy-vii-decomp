@@ -195,15 +195,7 @@ void CondorShowPicture(void) {
     LoadImage(&g_CondorUploadRect, (u_long*)black);
     DrawSync(0);
 
-    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
+    CondorShowMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
     g_CondorSubMode = CONDOR_MODE_PICTURE;
     DrawSync(0);
     VSync(0);
@@ -217,15 +209,7 @@ void CondorShowPicture(void) {
     setRECT(&g_CondorUploadRect, 0, CONDOR_MAP_CLUT_Y, 0x100, 1);
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
+    CondorShowMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
     VSync(0);
     SetDispMask(1);
 }

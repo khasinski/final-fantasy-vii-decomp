@@ -23,4 +23,17 @@ static inline void CondorSetMapTiles(u16 clutY, u8 light) {
     }
 }
 
+// Draws three frames with these tiles, so that both buffers have them and the screen shows them.
+static inline void CondorShowMapTiles(u16 clutY, u8 light) {
+    CondorSetMapTiles(clutY, light);
+    CondorSwapFrame();
+    CondorDrawScene();
+    CondorSetMapTiles(clutY, light);
+    CondorSwapFrame();
+    CondorDrawScene();
+    CondorSetMapTiles(clutY, light);
+    CondorSwapFrame();
+    CondorDrawScene();
+}
+
 #endif
