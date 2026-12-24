@@ -10,7 +10,6 @@ s32 g_BattleActionQueueIndex;
 
 // Finds the queued spell in the actor's magic, summon or enemy skill list
 void BattleSetEnabledMagicIndex(s32 unitSlot) {
-    s32 unused[1]; // the original has a stack frame that nothing uses
     s32 first = 0;
     s32 count = 0;
     s32 i;

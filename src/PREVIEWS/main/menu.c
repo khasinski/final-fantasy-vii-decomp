@@ -2279,7 +2279,6 @@ void SystemMenuRemoveMpByPartyId(s32 partyId, s32 amount) {
 }
 
 void SystemMenuAddMpByPartyId(s32 partyId, s32 amount) {
-    s32 unused[1];
     s32 battleCharId = Savemap.partyID[partyId];
     s32 charId;
 
