@@ -52,7 +52,7 @@ s32 WmGetHorizonCurveDrop(s32 x, s32 z) {
     s32 screen;
     s16 screenX;
 
-    WmSetTranslationVectorInScreenSpace(&position);
+    WmSetTranslationVectorInViewSpace(&position);
     position.vx = x;
     position.vy = 0;
     position.vz = z;

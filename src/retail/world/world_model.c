@@ -52,7 +52,7 @@ void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s3
     position.vx = GROUND_X(prim);
     position.vy = -g_WorldGroundHeight;
     position.vz = GROUND_Z(prim);
-    WmSetTranslationVectorInScreenSpace(&position);
+    WmSetTranslationVectorInViewSpace(&position);
     v[1].vx = v[3].vx = halfX;
     v[2].vz = v[3].vz = halfZ;
     v[0].vx = v[2].vx = -halfX;
@@ -130,7 +130,7 @@ void WorldActorDrawShadow(WorldActor* actor) {
                      actor->angle + (actor->turn + HALF_TURN) + WorldGetCameraRoll() * 4, shadow, 0);
 }
 
-void WmSetCalculateAllPartsLighting(FieldModel* model) {
+void WmShowAllModelParts(FieldModel* model) {
     FieldModelPart* part;
     s32 i;
 
@@ -190,7 +190,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         model->kawaiType = KAWAI_CLIP_PLANE;
     }
     if (actor != NULL && actor->kawaiType == KAWAI_CLIP_PLANE && model->kawaiType <= 0) {
-        WmSetCalculateAllPartsLighting(model);
+        WmShowAllModelParts(model);
     }
     if (actor != NULL) {
         actor->kawaiType = model->kawaiType;

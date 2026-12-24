@@ -46,12 +46,12 @@ extern s16 g_WorldTrackNextZ;
 extern SVECTOR g_WorldTrackNextPosition;
 extern WorldTriangle* g_WorldTrackLastTriangle;
 
-s32 WmIsActiveEntityRiding(void);
+s32 WorldActorHasRider(void);
 void WorldActorRemoveRider(void);
 void WorldPlayerStartLeaving(void);
 void WorldSetCameraTransitionPitch(s32 pitch);
 void WorldSetCameraTransitionDistance(s32 distance);
-s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
+s32 WorldTrackGetBestEdge(WorldTrackPoint* point);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
 
 // Distance between a position and the middle of an edge, along one axis
@@ -223,7 +223,7 @@ void WorldTrackExtend(void) {
         g_WorldTrackLastTriangle = triangle;
         switch (g_WorldTrackCurrent->tried & EDGE_ALL) {
         case 0:
-            edge = WmGetTriangleEdgeFacingCamera(g_WorldTrackCurrent);
+            edge = WorldTrackGetBestEdge(g_WorldTrackCurrent);
             g_WorldTrackCurrent->tried |= edge;
             switch (edge) {
             case EDGE_01:
@@ -362,7 +362,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
 #define GET_ANGLE_TO_EDGE(angle, a, b)                                                                                 \
     edge.vx = (vertices[triangle->vertices[a]].vx + vertices[triangle->vertices[b]].vx) >> 1;                          \
     edge.vz = (vertices[triangle->vertices[a]].vz + vertices[triangle->vertices[b]].vz) >> 1;                          \
-    angle = (WmGetRotFromEntityToEntity(&center, &edge) - direction) & (FULL_TURN - 1);                                \
+    angle = (WmGetRotBetweenPoints(&center, &edge) - direction) & (FULL_TURN - 1);                                \
     if (angle >= HALF_TURN) {                                                                                          \
         angle = FULL_TURN - angle;                                                                                     \
     }
@@ -393,7 +393,7 @@ void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle) {
 
 void WorldTrackUpdate(void) { WorldTrackExtend(); }
 
-s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point) {
+s32 WorldTrackGetBestEdge(WorldTrackPoint* point) {
     VECTOR center;
     VECTOR edge;
     VECTOR position;
@@ -415,7 +415,7 @@ s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point) {
         position.vz = (point->chunk->z << CHUNK_SHIFT) + center.vz;
         edge.vx = CRATER_X;
         edge.vz = CRATER_Z;
-        direction = WmGetRotFromEntityToEntity(&position, &edge);
+        direction = WmGetRotBetweenPoints(&position, &edge);
     } else {
         direction = WmGetRealCamRot();
     }
@@ -495,7 +495,7 @@ void WorldTrackArrive(s32 index) {
         g_WorldTrackEvent = TRACK_EVENT_NONE;
         break;
     case TRACK_EVENT_ARRIVES:
-        if (WmIsActiveEntityRiding()) {
+        if (WorldActorHasRider()) {
             WmSetActiveEntityAsPcEntity();
             WorldPlayerStartLeaving();
         } else {
@@ -540,7 +540,7 @@ void WorldTrackMoveActors(void) {
                     g_WorldTrackTargets[i].vx = (next.vx + g_WorldTrackTargets[i].vx) >> 1;
                     g_WorldTrackTargets[i].vz = (next.vz + g_WorldTrackTargets[i].vz) >> 1;
                 }
-                g_WorldTrackDirections[i] = (s16)WmGetRotFromEntityToEntity(&position, &g_WorldTrackTargets[i]);
+                g_WorldTrackDirections[i] = (s16)WmGetRotBetweenPoints(&position, &g_WorldTrackTargets[i]);
                 g_WorldTrackDistances[i] = 0x7FFF;
             }
             step.vx = step.vy = 0;

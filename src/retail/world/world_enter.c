@@ -25,7 +25,7 @@ void WorldSetBoarding(s32 boarding);
 void WorldEffectStartGrowing(void);
 s16 WmGetPcEntityTotalRot(void);
 void WmUnlinkPcEntityFromAll(void);
-void WmUnlinkPcLinkedEntityFromAll(void);
+void WorldPlayerRemoveRider(void);
 void WmSetCollidingActorAsActiveEntity(void);
 s32 WorldIsBeforeAirship(void);
 void WmGetPos2FromActiveEntity(VECTOR* position);
@@ -37,7 +37,7 @@ void WorldActorPutDownRider(void);
 void WmSetActiveEntityAnimId(s8 animation);
 void WorldStoreChocoboPosition(VECTOR* position);
 void WmLinkPcToActiveEntity(void);
-void WorldMapViewRestore(void);
+void WmUiMapRestoreMode(void);
 
 #define IS_BUTTON_HELD(buttons)                                                                                        \
     (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_ARROWS | PAD_CROSS))
@@ -105,7 +105,7 @@ void WorldPlayerBoard(void) {
             PlayMusicTrack(MUSIC_CHOCOBO);
             return;
         }
-        WmUnlinkPcLinkedEntityFromAll();
+        WorldPlayerRemoveRider();
         WmUnlinkPcEntityFromAll();
         WmSetActiveEntityAsPcEntity();
         switch (WmGetModelIdFromPcEntity()) {
@@ -221,7 +221,7 @@ void WorldPlayerEnter(s32 active) {
                         WmScriptDisableForPcEntity(1);
                     }
                     if (WorldActorIsChocobo()) {
-                        direction = WmGetRotFromEntityToEntity(&previous, &position) - FULL_TURN / 4;
+                        direction = WmGetRotBetweenPoints(&previous, &position) - FULL_TURN / 4;
                         WmSetActiveEntityDirectionAndRot(direction);
                         WmScriptPopFromStoreStack();
                         WorldActorPutDownRider();
@@ -252,7 +252,7 @@ void WorldPlayerEnter(s32 active) {
                             WmInitActiveEntityStruct(rider);
                             WmSetActiveEntityAsPcEntity();
                             if (fromHighwind) {
-                                WorldMapViewRestore();
+                                WmUiMapRestoreMode();
                             }
                         }
                         WmSetPcEntityPosAndAltPos(&position);

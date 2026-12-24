@@ -65,7 +65,7 @@ void WmUpdateSkyboxOverlayVertexes(s16 angle) {
     v.vz = -HORIZON_DISTANCE;
     v.vy = -g_WorldGroundHeight;
     WmRotateVectorByYAngle(&v, -angle);
-    WmSetTranslationVectorInScreenSpace(&v);
+    WmSetTranslationVectorInViewSpace(&v);
     v.vx = v.vy = v.vz = 0;
     gte_ldv0(&v);
     gte_rtps();

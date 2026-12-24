@@ -52,11 +52,11 @@ void WmHandleButtons(void);
 void WmPrepareEntities(void);
 void WmUpdateLightingFromPoints(VECTOR* position);
 void WmCalcViewMatrix(s16 angle);
-void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn);
+void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn);
 void WorldUpdateGroundEvent(void);
 void WorldCameraUpdateTilt(void);
 void WmDialogUpdate(void);
-void WmUpdateAmbientSoundTimers(void);
+void WorldBridgesUpdate(void);
 void WmUpdateSkyboxOverlayVertexes(s16 angle);
 void WorldHorizonDraw(s16 angle);
 void WmFadeRender(void);
@@ -164,7 +164,7 @@ u8* WorldGetAreaName(s16 area) {
 }
 
 // The sign which blinks while the blocks are read
-void InitSpritePrims(void) {
+void WorldInitWaitSign(void) {
     s32 i;
 
     g_WorldWaitState = WAIT_OFF;
@@ -318,7 +318,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedModule) {
         WorldTrackInit();
         WorldEncounterInit();
         WorldSetEncounters(1);
-        InitSpritePrims();
+        WorldInitWaitSign();
         WmDialogsInit(g_WorldMessages);
         WorldZolomInit();
         WmInitOverlayTexturePrims();
@@ -380,14 +380,14 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedModule) {
             WmUpdateLightingFromPoints(&position);
             WmScriptRunAll();
             WmCalcViewMatrix(g_WorldCameraAngle);
-            WmUpdateStreamingAndCamera(g_WorldCameraAngle, 1);
+            WmUpdateStreamingAndPlayer(g_WorldCameraAngle, 1);
             WorldUpdateGroundEvent();
             WorldCameraUpdateTilt();
             WmUpdateWorldState();
             if (g_WorldState < WORLD_STATE_LEAVING) {
                 WmDialogUpdate();
             }
-            WmUpdateAmbientSoundTimers();
+            WorldBridgesUpdate();
             if ((g_WorldCameraView == VIEW_AIRSHIP && g_WorldBoarding == 0) ||
                 (g_WorldMapId == WORLD_MAP_UNDERWATER && WorldPlayerIsReady())) {
                 WmGetPosFromPcEntity(&position);

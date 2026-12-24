@@ -155,7 +155,7 @@ void WmUiMapSetMode(s16 mode) {
 
 s16 WmUiMapGetMode(void) { return g_WorldUiMode; }
 
-void WorldMapViewRestore(void) {
+void WmUiMapRestoreMode(void) {
     if (g_WorldUiMode == UI_MAP_LARGE) {
         g_WorldUiMode = g_WorldUiModeSaved;
     }
