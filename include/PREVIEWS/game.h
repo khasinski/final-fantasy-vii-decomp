@@ -104,10 +104,10 @@ typedef enum {
     GAMESTATE_CHOCOBO = 7,
     GAMESTATE_SNOWBOARD1 = 8,
     GAMESTATE_FORTCONDOR = 9,
-    GAMESTATE_SUBMARIME = 10,
+    GAMESTATE_SUBMARINE = 10,
     GAMESTATE_JET = 11,
     GAMESTATE_CHANGE_DISK = 12,
-    GAMESTATE_MENU_COMMANND = 13, // Commands called from field to menus
+    GAMESTATE_MENU_COMMAND = 13, // Commands called from field to menus
     GAMESTATE_SNOWBOARD2 = 14,
     GAMESTATE_LOAD_INSTR2 = 16, // Load instrument bank for One-Winged Angel
 } GameState;
@@ -153,7 +153,7 @@ typedef enum {
     BATTLE_TITLE,
     BATTLE_BATTLE,
     BATTLE_BATINI,
-    BATTTLE_SCENE,
+    BATTLE_SCENE,
     BATTLE_BATRES,
     BATTLE_CO,
     YAMADA_FILE_NUM,
@@ -414,11 +414,11 @@ typedef struct {
     u16 y;
     s16 w;
     u16 h;
-    s16 barValue;  // length of the second bar, same scale as max
+    s16 barValue;  // length of the main coloured bar, same scale as max
     s16 max;       // full-scale value; nothing is drawn when zero
-    s16 barMode;   // 0:hidden, 1:green tint, else black
-    s16 fillValue; // length of the main coloured fill
-    u8 r, g, b;    // colour of the main fill
+    s16 barMode;   // 0: no second bar, 1: rising (green), else falling (red)
+    s16 fillValue; // length of the second bar behind barValue, drawn if barMode != 0
+    u8 r, g, b;    // colour of the main bar
 } MenuHpMpBar;
 
 typedef struct {
@@ -570,6 +570,20 @@ typedef struct {
     u32 unk_10f0;
 } SaveWork;
 
+// Savemap.config: each setting is a field of two bits, the magic order has three.
+#define CONFIG_SOUND(config) ((config) & 3)
+#define CONFIG_CONTROLLER(config) (((config) >> 2) & 3)
+#define CONFIG_CURSOR(config) (((config) >> 4) & 3)
+#define CONFIG_ATB(config) (((config) >> 6) & 3)
+#define CONFIG_CAMERA(config) (((config) >> 8) & 3)
+#define CONFIG_MAGIC_ORDER(config) (((config) >> 10) & 7)
+
+typedef enum {
+    SOUND_MONO = 0,
+    SOUND_STEREO = 1,
+    SOUND_WIDE = 2,
+} SoundMode;
+
 typedef struct {
     u8 color[4];
     u8 labels[23][LABEL_SIZE];
@@ -599,9 +613,9 @@ typedef enum {
 typedef struct {
     u8 id;
     u8 mpCost;
-    u8 quadraAttacksLeft;
-    u8 quadEnabled;
     u8 allAttacksLeft;
+    u8 quadEnabled;
+    u8 quadraAttacksLeft;
     u8 targetFlags;
     u8 menuOptionFlags;
     u8 costModifier;
@@ -650,14 +664,14 @@ typedef struct {
 
 typedef struct {
     u8 id;
-    u8 quadCount;
-    u8 quadEnabled;
     u8 allCount;
+    u8 quadEnabled;
+    u8 quadCount;
     u8 costModifier;
 } CurrentCharMagicCommand;
 
 typedef struct {
-    s16 id;
+    s16 expRate;
     s16 coverChance;
     s16 strength;
     s16 vitality;
@@ -669,8 +683,8 @@ typedef struct {
     s16 physDefence;
     s16 magAttack;
     s16 magDefence;
-    s16 baseHp;
-    s16 baseMp;
+    s16 maxHp;
+    s16 maxMp;
 } CurrentCharStats;
 
 typedef struct {
@@ -927,9 +941,9 @@ typedef struct {
     u16 magAttack;
     u16 magDefence;
     s16 hp;
-    s16 baseHp;
+    s16 maxHp;
     s16 mp;
-    s16 baseMp;
+    s16 maxMp;
     u16 atbTimer;   // seeded from BattleWork.turn[].atbGauge
     u16 limitGauge; // limitBar << 8
     u16 barrierGauge;
@@ -1548,7 +1562,7 @@ extern ItemRecord g_ItemTable[];            // by item id
 extern KernelCharRecord g_CharacterTable[]; // by character id
 extern FieldEntity g_FieldEntity[];
 extern u8 g_FieldModelAnimStatus[16]; // per-model flags, indexed by field model id
-extern s32 g_PartyPortraitClut[];
+extern u_long g_PartyPortraitClut[];
 extern MovieFrameHeader* g_MovieFrameHeader;
 extern volatile s16 g_RenderBufferIndex; // buffer index, also updated by the VSync callback
 extern u8 g_FieldMapVars[256];           // map-local memory bank for field scripts
@@ -1571,7 +1585,6 @@ extern u8 g_CharacterLock;               // mirror of the UC opcode's control-lo
 extern u8 g_EntitySplitJoinState[48];    // states for SPLIT and JOIN opcodes
 extern s16 g_FieldModelEffAnimSpeed[16]; // per-model current animation playback speed
 extern u8 g_BattleScenePackStarts[0x40];
-// Magic Order table from kernel.bin section 3.
 extern u16 g_FieldScriptPC[48];   // program counters for active entity scripts
 extern u8 g_FieldModelAnimId[16]; // per-model default animation id (DFANM)
 extern u8 g_WindowToEntity[4];
@@ -1636,7 +1649,7 @@ void SysLoadYamadaFile(s32 fileNo, void* dst, void (*cb)(void));
 void SystemCdWaitCallback(void (*cb)(void));
 void SysGzipBinDecompress(GzHeader* src, u8* dst);
 void SysLoadUncompressImg(u8* tim);
-s32 SysGetLsbNumber(u32 mask);
+s32 SysGetHighestBitNumber(u32 mask);
 s32 SysSelectRandomBit(u32 mask);
 void SysGzipSetDataBlock(u8* bin);
 u16 SysGzipGetType(void);
@@ -1672,7 +1685,7 @@ void SysInitRndTablePos(s32 seed);
 void SysInitPlayerStatFromEquip(s32 charId);
 void SysInitPlayerStatFromMateria(s32 slot);
 void SysCalcTotalLureGilPreempVal(void);
-s32 SysMenuGetMateriaColorByType(s32 materiaId);
+s32 SysMenuGetMateriaColor(s32 materiaId);
 void SysMenuSetDrawMode(/* s32 dfe, s32 dtd, s32 tpage, RECT* tw */);
 void SysMovieAbortPlay(void);
 s32 SysCdromGetOp(void);

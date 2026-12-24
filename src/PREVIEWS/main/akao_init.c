@@ -90,10 +90,10 @@ void AkaoInitData(void) {
     g_AkaoSfxLanes->noiseMask = 0;
     g_AkaoBgmLanes[0].noiseMask = 0;
     g_AkaoCommandQueue->opcode = 0;
-    g_AkaoBgmLanes[0].timerLower = 0;
-    g_AkaoBgmLanes[0].timerUpperCur = 0;
-    g_AkaoBgmLanes[0].timerUpper = 0;
-    g_AkaoBgmLanes[0].timerTopCur = 0;
+    g_AkaoBgmLanes[0].ticksPerBeat = 0;
+    g_AkaoBgmLanes[0].beatCur = 0;
+    g_AkaoBgmLanes[0].beatsPerMeasure = 0;
+    g_AkaoBgmLanes[0].measureNumber = 0;
     g_AkaoBgmLanes[0].reverbDepthSlideSteps = 0;
     g_AkaoBgmLanes->reverbDepth = 0;
     g_AkaoBgmLanes->reverbMode = 0;

@@ -63,7 +63,7 @@ static void BattleTriggerSoundCommand(u16 command) {
 
 void BattlePlaySavemapDoneSound(void) {
     if (g_SavemapBusy) {
-        BattleTriggerSoundCommand(AKAO_FLUSH_ALL_PENDING_UPDATES);
+        BattleTriggerSoundCommand(AKAO_RESUME_ALL);
     }
     g_SavemapBusy = 0;
 }

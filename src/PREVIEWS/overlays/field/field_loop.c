@@ -48,13 +48,13 @@ s32 FieldMainLoop(void) {
 
     g_CameraCenterX = 160;
     g_CameraCenterY = 120;
-    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         FieldModelLoadAndInit();
     }
     g_WalkmeshTriangles = (SVECTOR*)(*g_FieldWalkmeshP)->data;
     g_WalkmeshAccesses = (FieldWalkmeshAccess*)(g_WalkmeshTriangles + (*g_FieldWalkmeshP)->triangleCount * 3);
     if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_BATTLE &&
-        g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         FieldEntityInitPos();
     }
     FieldBackgroundInitPackets(g_FieldRenderData[0].bg1, g_FieldRenderData[0].bg2, g_FieldRenderData[0].bgAnim,
@@ -121,7 +121,7 @@ s32 FieldMainLoop(void) {
             g_FieldState.eventCmd == EVTCMD_SCALE_PARTY_HP || g_FieldState.eventCmd == EVTCMD_MASTER_MATERIA_CHECK ||
             g_FieldState.eventCmd == EVTCMD_ADD_MASTER_MATERIA ||
             g_FieldState.eventCmd == EVTCMD_JENOVA_SYNTH_COPY_LEVELS) {
-            g_GameState = GAMESTATE_MENU_COMMANND;
+            g_GameState = GAMESTATE_MENU_COMMAND;
             StopFieldMapPreload();
             return;
         }

@@ -215,7 +215,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         }
         if (chunk == NULL) {
             WorldPlayerHide();
-            goto notLoaded; // a flag instead makes the function longer
+            goto notLoaded; // without it the end of the loop needs one more test
         }
         if (previous != NULL) {
             previous->next = chunk->next;

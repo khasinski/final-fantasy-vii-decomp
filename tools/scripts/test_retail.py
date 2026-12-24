@@ -608,7 +608,7 @@ class DirectCacheTest(unittest.TestCase):
             folder = Path(os.path.relpath(name, root))
             header, obj = folder / "a.h", folder / "a.o"
             header.write_text("one")
-            obj.write_bytes(b"object")
+            obj.write_bytes(b"object of a.c")
             Path(f"{obj}.d").write_text(f"{obj}: {header}\n\n{header}:\n")
             env = {"FF7D_TOOLS_KEY": "t", "FF7D_VERSION": "v", "FF7D_CPP_FLAGS": ""}
             direct = rm.DirectCache(folder / "cache", "a.c", "USA", env)
@@ -616,12 +616,15 @@ class DirectCacheTest(unittest.TestCase):
             direct.add(obj, 0)
             self.assertIsNone(direct.find(), "an input newer than the compilation was stored")
             direct.add(obj, header.stat().st_mtime_ns + 1)
-            self.assertEqual(direct.find(), b"object")
+            self.assertEqual(direct.find(), b"object of a.c")
             rm.headers_by_name("USA")["a.h"] = ["include/a.h"]
             self.assertIsNone(direct.find(), "a shadowing header was missed")
             del rm.headers_by_name("USA")["a.h"]
             header.write_text("other")
             self.assertIsNone(direct.find(), "a changed header was missed")
+            obj.write_bytes(b"object of b.c")
+            direct.add(obj, header.stat().st_mtime_ns + 1)
+            self.assertIsNone(direct.find(), "the object of another source was used")
 
 
 if __name__ == "__main__":

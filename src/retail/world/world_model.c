@@ -16,7 +16,7 @@ void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, 
 void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void WmApplyModelWater(FieldModel* model, u8* packet);
-void WmCalculateModelLighting(FieldModel* model, u8* packet);
+void WmUpdateModelLighting(FieldModel* model, u8* packet);
 void WmUpdateModelPacket2(FieldModel* model);
 
 void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect) {
@@ -51,9 +51,9 @@ void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s3
     s32 minz2;
     s32 otz;
 
-    position.vx = prim->pad1;
+    position.vx = GROUND_X(prim);
     position.vy = -g_WorldGroundHeight;
-    position.vz = prim->pad2;
+    position.vz = GROUND_Z(prim);
     WmSetTranslationVectorInScreenSpace(&position);
     v[1].vx = v[3].vx = halfX;
     v[2].vz = v[3].vz = halfZ;
@@ -273,7 +273,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[27] = 0;
         packet[28] = 0;
         packet[29] = 0;
-        WmCalculateModelLighting(model, packet);
+        WmUpdateModelLighting(model, packet);
         WmSetGteColourSettings();
     }
     WmUpdateModelPacket2(model);

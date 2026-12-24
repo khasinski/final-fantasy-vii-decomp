@@ -817,10 +817,7 @@ void WorldActorStepBack(void) {
             g_WorldActiveActor->pos.vx = g_WorldActiveActor->previous.vx;
             g_WorldActiveActor->pos.vz = g_WorldActiveActor->previous.vz;
         } else {
-            g_WorldActiveActor->pos.vx = g_WorldActiveActor->previous.vx;
-            g_WorldActiveActor->pos.vy = g_WorldActiveActor->previous.vy;
-            g_WorldActiveActor->pos.vz = g_WorldActiveActor->previous.vz;
-            g_WorldActiveActor->pos.pad = g_WorldActiveActor->previous.pad;
+            g_WorldActiveActor->pos = g_WorldActiveActor->previous;
         }
         g_WorldActiveActor->flags &= ~ACTOR_MOVED;
     }
@@ -832,10 +829,7 @@ void WorldPlayerStepBack(void) {
             g_WorldPlayer->pos.vx = g_WorldPlayer->previous.vx;
             g_WorldPlayer->pos.vz = g_WorldPlayer->previous.vz;
         } else {
-            g_WorldPlayer->pos.vx = g_WorldPlayer->previous.vx;
-            g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy;
-            g_WorldPlayer->pos.vz = g_WorldPlayer->previous.vz;
-            g_WorldPlayer->pos.pad = g_WorldPlayer->previous.pad;
+            g_WorldPlayer->pos = g_WorldPlayer->previous;
         }
         g_WorldPlayer->flags &= ~ACTOR_MOVED;
     }

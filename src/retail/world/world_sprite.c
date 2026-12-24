@@ -66,7 +66,7 @@ void WorldSpriteCreate(s16 offsetAngle, s16 speedAngle, s16 kind, u8 gravity) {
     sprite->frame = g_WorldSpriteKinds[kind].frame;
     sprite->flat = g_WorldSpriteKinds[kind].flat;
     sprite->frameTime = g_WorldSpriteFrames[sprite->frame].time & ~FRAME_FIRST;
-    sprite->position.pad = 0;
+    HAS_PEAKED(sprite) = 0;
     for (i = 0; i < 2; i++) {
         SetPolyFT4(&sprite->prims[i]);
         sprite->prims[i].r0 = sprite->prims[i].g0 = sprite->prims[i].b0 = sprite->brightness =
@@ -235,17 +235,17 @@ void WorldSpritesUpdate(void) {
                 frame->width = frame->height = frame->height + 16;
                 break;
             case FRAME_LIGHT_UP:
-                if (sprite->position.pad == 0) {
+                if (HAS_PEAKED(sprite) == 0) {
                     if ((prim->r0 = prim->g0 = prim->b0 = sprite->brightness += 8) >= 0x80) {
-                        sprite->position.pad = 1;
+                        HAS_PEAKED(sprite) = 1;
                     }
                 } else {
                     DARKEN(8);
                 }
                 break;
             case FRAME_FALL:
-                if (sprite->position.pad == 0) {
-                    sprite->position.pad = 1;
+                if (HAS_PEAKED(sprite) == 0) {
+                    HAS_PEAKED(sprite) = 1;
                     sprite->speedY = 200;
                     sprite->gravity = 30;
                 }

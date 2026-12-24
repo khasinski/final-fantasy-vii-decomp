@@ -2590,7 +2590,7 @@ u8* data;
                     SCRATCH(1) = work->color + 8;
                     break;
                 }
-                g_BattleUnitCluts[6].colors[SCRATCH(0)][SCRATCH(1)] = READ_S16();
+                g_BattleUnitCluts[4].colors[SCRATCH(0)][SCRATCH(1)] = READ_S16();
                 break;
 #endif
             case ANIM_OP_KEEP_FACING:
