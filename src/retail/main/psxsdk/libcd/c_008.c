@@ -6,6 +6,6 @@ int init_ring_status(s32 start, u32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        *(volatile u_long*)&StRingAddr[i + start] = RING_FREE;
+        *(u_long*)&StRingAddr[i + start] = RING_FREE;
     }
 }
