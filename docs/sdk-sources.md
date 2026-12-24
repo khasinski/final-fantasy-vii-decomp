@@ -8,7 +8,7 @@ retail builds).
 
 | Project | Path / Upstream | License status |
 |---|---|---|
-| `psyz` | `psyz/decomp/src/` (PsyQ 4.0 decompilation) | **Unclear / unspecified for `decomp/src`**: `psyz/LICENSE` lists MIT for `nugget/`, `psyq2elf/`, `samples/`, `ztest/`; MPL 2.0 for `psyz/src/platform/`, `psyz/src/psyz/`; and Unlicensed for `psyz/include`, `psyz/src/psyq`. `decomp/src` is not explicitly listed. |
+| `psyz` | `psyz/decomp/src/` (PsyQ 4.0 decompilation) | **MIT License** (`psyz/decomp/LICENSE`; full text in `docs/licenses/psyz-decomp.txt`). |
 | `rage-racer-decomp` | `src/main/PAL/lib/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
 | `ridge-racer-type-4-decomp` | `src/main/PAL/psyq/` | No LICENSE file in repository. |
 | `parasite-eve-decomp` | `src/main/psyq/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
@@ -23,13 +23,22 @@ rewritten as C.
 |---|---|---|
 | `src/retail/main/sprintf.c` | `libc2` / `SPRINTF.OBJ` | Reuses `src/PREVIEWS/main/psxsdk/libc2/sprintf.c` (existing in repository) |
 | `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Adapted from `rage-racer-decomp` (`src/main/PAL/lib/libc/memmove.c`) |
+| `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
+| `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |
+| `src/retail/main/psxsdk/libgte/ratan.c` | `libgte` / `RATAN.OBJ` | `psyz` (`decomp/src/libgte/ratan.c`) |
+| `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | `parasite-eve-decomp` (`src/main/psyq/libgte/fog_02.c`) |
+| `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (`csqrt`) | `ridge-racer-type-4-decomp` (`src/main/PAL/psyq/libgte/gtecord.c`) |
+| `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (14/16 fns) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
+| `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
+| `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |
+| `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (46/54 fns) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`) and `rage-racer-decomp` (`src/main/PAL/lib/libgpu/`) |
+| `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (100%) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` & `unpack_packet` decompiled for FF7 |
 
 ## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`)
 
 `psyz/decomp`, where most of these files come from, has a licence of its own: `decomp/LICENSE` is the MIT licence
 (Copyright (c) 2024 github.com/psyqz members, (c) 2025 github.com/xeeynamo/sotn-decomp contributors); its text is in
-[licenses/psyz-decomp.txt](licenses/psyz-decomp.txt). The table above describes the
-`LICENSE` in the root of `psyz`, which does not name this folder.
+[licenses/psyz-decomp.txt](licenses/psyz-decomp.txt).
 
 "Adapted" files were changed where the library of FF7 (3.6) differs from the one in `psyz` (4.0), and names were
 made readable. "Written here" files were made from the disassembly. For some of them the reconstruction of another
