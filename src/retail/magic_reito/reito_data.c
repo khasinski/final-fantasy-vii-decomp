@@ -53,6 +53,6 @@ s32* g_MagicIceModels[9] = {
     0,
 };
 ModelRenderDesc g_MagicWind = {g_ReitoWindModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 32, TPAGE(0, 1, 0, 0), 0};
-VECTOR g_MagicRingScale = {0x400, 0x400, 0x400};
-ModelRenderDesc g_MagicRing = {g_ReitoBeamModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SVECTOR g_MagicRingAngles = {-0x400, 0, 0};
+VECTOR g_MagicBoltScale = {0x400, 0x400, 0x400};
+ModelRenderDesc g_MagicBolt = {g_ReitoBeamModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+SVECTOR g_MagicBoltAngles = {-0x400, 0, 0};

@@ -22043,7 +22043,7 @@
           "MagicDrawImpact": "0x801b0124",
           "MagicDrawImpactExact": "0x801b006c",
           "MagicFlipPage": "0x801b0000",
-          "g_MagicFlashTexture": "0x801b4804",
+          "g_MagicImpactTexture": "0x801b4804",
           "g_MagicSavedModelFlags": "0x801d0928",
           "g_MagicTexture": "0x801b072c"
         }
@@ -22100,7 +22100,7 @@
           "MagicFadeIn": "0x801b0120",
           "MagicFadeOut": "0x801b01b4",
           "MagicFlipPage": "0x801b0020",
-          "g_MagicFlashTexture": "0x801b49c0",
+          "g_MagicImpactTexture": "0x801b49c0",
           "g_MagicSavedModelFlags": "0x801d0ae8",
           "g_MagicTexture": "0x801b08e8"
         }
@@ -22157,7 +22157,7 @@
           "MagicFadeIn": "0x801b0120",
           "MagicFadeOut": "0x801b0190",
           "MagicFlipPage": "0x801b0020",
-          "g_MagicFlashTexture": "0x801b4980",
+          "g_MagicImpactTexture": "0x801b4980",
           "g_MagicSavedModelFlags": "0x801d0aa8",
           "g_MagicTexture": "0x801b08a8"
         }
@@ -24779,7 +24779,7 @@
         "addresses": {
           ".text": "0x801b00bc",
           "g_MagicPrimBuffer": "0x801e3a6c",
-          "g_MagicPuff": "0x801cba10",
+          "g_MagicOrb": "0x801cba10",
           "g_MagicSpark": "0x801cba1c",
           "g_MagicSparkAnimations": "0x801cba28"
         }
@@ -24829,7 +24829,7 @@
         "size": 1844,
         "addresses": {
           ".text": "0x801b07fc",
-          "MagicDrawPuff": "0x801b00bc",
+          "MagicDrawOrb": "0x801b00bc",
           "MagicDrawPulse": "0x801b0684",
           "MagicDrawShot": "0x801b0308",
           "MagicDrawSpark": "0x801b01e4"
@@ -25680,9 +25680,9 @@
         "size": 3272,
         "addresses": {
           ".text": "0x801b007c",
-          "g_MagicInnerRing": "0x801c8ff8",
+          "g_MagicInnerFunnel": "0x801c8ff8",
           "g_MagicMote": "0x801ca3cc",
-          "g_MagicOuterRing": "0x801c936c",
+          "g_MagicOuterFunnel": "0x801c936c",
           "g_MagicPrimBuffer": "0x801e23d8",
           "g_MagicSwirlSprite": "0x801ca3c0",
           "g_MagicSwirls": "0x801e23ec",
@@ -25719,9 +25719,9 @@
           ".rodata": "0x801b0000",
           ".text": "0x801b04a8",
           "MagicRotateAboutAxis": "0x801b016c",
-          "g_MagicArcs": "0x801cfd40",
+          "g_MagicFuses": "0x801cfd40",
           "g_MagicPrimBuffer": "0x801cfd2c",
-          "g_MagicSpark": "0x801b7d20"
+          "g_MagicPuff": "0x801b7d20"
         }
       },
       "tube_line": {
@@ -25737,9 +25737,9 @@
           ".text": "0x801b128c",
           "MagicGetRotationAxis": "0x801b0090",
           "MagicSelectPage": "0x801b001c",
-          "MagicUpdateArc": "0x801b0574",
-          "g_MagicArcCount": "0x801cfd3c",
-          "g_MagicArcs": "0x801cfd40",
+          "MagicUpdateFuse": "0x801b0574",
+          "g_MagicFuseCount": "0x801cfd3c",
+          "g_MagicFuses": "0x801cfd40",
           "g_MagicCasterPos": "0x801cfd34",
           "g_MagicForward": "0x801b7d00",
           "g_MagicPageTask": "0x801cfd30",
@@ -26105,10 +26105,10 @@
           ".text": "0x801b0094",
           "MagicFlipPage": "0x801b0028",
           "g_MagicBall": "0x801c39b4",
-          "g_MagicMirror": "0x801c39c0",
-          "g_MagicMirrorGlowModel": "0x801c196c",
-          "g_MagicMirrorModel": "0x801c0b88",
-          "g_MagicMirrorRotation": "0x801c39d0",
+          "g_MagicWater": "0x801c39c0",
+          "g_MagicWaterDiscModel": "0x801c196c",
+          "g_MagicWaterSphereModel": "0x801c0b88",
+          "g_MagicWaterRotation": "0x801c39d0",
           "g_MagicParticles": "0x801db9dc",
           "g_MagicPrimBuffer": "0x801db9d8",
           "g_MagicTargets": "0x801dd14c",
@@ -26159,9 +26159,9 @@
           ".text": "0x801b0294",
           "g_MagicHeading": "0x801cbd24",
           "g_MagicPrimBuffer": "0x801cbd20",
-          "g_MagicRing": "0x801b3d04",
-          "g_MagicRingAngles": "0x801b3d14",
-          "g_MagicRingScale": "0x801b3cf4"
+          "g_MagicBolt": "0x801b3d04",
+          "g_MagicBoltAngles": "0x801b3d14",
+          "g_MagicBoltScale": "0x801b3cf4"
         }
       },
       "mgbeam": {
@@ -26170,10 +26170,10 @@
           ".text": "0x801b03dc",
           "MagicDrawMuzzle": "0x801b008c",
           "MagicDrawPuff": "0x801b01d8",
-          "MagicDrawRing": "0x801b0294",
+          "MagicDrawBolt": "0x801b0294",
           "MagicFlipPage": "0x801b0020",
           "g_MagicHeading": "0x801cbd24",
-          "g_MagicRingTexture": "0x801b0b14",
+          "g_MagicPuffTexture": "0x801b0b14",
           "g_MagicTexture": "0x801b1c1c"
         }
       }
@@ -26499,7 +26499,7 @@
           "MagicDrawMeteor": "0x801b0a08",
           "MagicSelectPage": "0x801b0000",
           "MagicWrapPillar": "0x801b083c",
-          "g_MagicBackRingModel": "0x801d33c0",
+          "g_MagicFlameConeModel": "0x801d33c0",
           "g_MagicBlastSprite": "0x801d5804",
           "g_MagicBlasts": "0x801ed838",
           "g_MagicCaster": "0x801ed82c",
@@ -26508,7 +26508,7 @@
           "g_MagicPageTask": "0x801ed824",
           "g_MagicPillarModel": "0x801d2af0",
           "g_MagicPrimBuffer": "0x801ed820",
-          "g_MagicRingModel": "0x801d2e64",
+          "g_MagicDomeModel": "0x801d2e64",
           "g_MagicShockModel": "0x801d3614",
           "g_MagicSource": "0x801ed830",
           "g_MagicTargets": "0x801ed828",
@@ -29161,9 +29161,9 @@
           ".text": "0x801b1c2c",
           "g_MagicHeading": "0x801ed19c",
           "g_MagicPrimBuffer": "0x801ecb98",
-          "g_MagicRing": "0x801d4b7c",
-          "g_MagicRingAngles": "0x801d4b8c",
-          "g_MagicRingScale": "0x801d4b6c"
+          "g_MagicBolt": "0x801d4b7c",
+          "g_MagicBoltAngles": "0x801d4b8c",
+          "g_MagicBoltScale": "0x801d4b6c"
         }
       },
       "mgbeam_attach": {
@@ -29191,7 +29191,7 @@
           "MagicDrawIce": "0x801b1684",
           "MagicDrawImpactExact": "0x801b15cc",
           "MagicDrawMuzzle": "0x801b1350",
-          "MagicDrawRing": "0x801b1c2c",
+          "MagicDrawBolt": "0x801b1c2c",
           "MagicDrawWind": "0x801b1968",
           "g_MagicHeading": "0x801ed19c"
         }
@@ -49459,7 +49459,7 @@
         "symbols": {
           "g_ChoKyuBurstModel": "0x801d5328",
           "g_ChoKyuHaloModel": "0x801d50c4",
-          "g_ChoKyuRingModel": "0x801d569c",
+          "g_ChoKyuPulseDiscModel": "0x801d569c",
           "g_ChoKyuShardModel1": "0x801d5870",
           "g_ChoKyuShardModel2": "0x801d5b50",
           "g_ChoKyuShardModel3": "0x801d5fd0",
@@ -59520,7 +59520,7 @@
           ]
         ],
         "symbols": {
-          "g_Koudan1HitRingModel": "0x801cadac"
+          "g_Koudan1PulseDiscModel": "0x801cadac"
         }
       }
     ],
@@ -59644,7 +59644,7 @@
           ]
         ],
         "symbols": {
-          "g_Koudan2HitRingModel": "0x801cb38c"
+          "g_Koudan2PulseDiscModel": "0x801cb38c"
         }
       }
     ],
@@ -60077,7 +60077,8 @@
           "g_KujataDomeModel": "0x801d8c20",
           "g_KujataWhirlModel": "0x801d990c",
           "g_MagicCrystalData": "0x801dbaf0",
-          "g_MagicSparkFrames": "0x801ddc54"
+          "g_MagicSparkFrames": "0x801ddc54",
+          "g_MagicTimData": "0x801b89e0"
         }
       }
     ],
@@ -61349,7 +61350,7 @@
         ],
         "symbols": {
           "g_MgbeamPuffAnim": "0x801b1b54",
-          "g_MgbeamRingModel": "0x801b0a30"
+          "g_MgbeamBoltModel": "0x801b0a30"
         }
       }
     ],

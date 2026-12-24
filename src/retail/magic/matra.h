@@ -18,7 +18,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // of a missile: its index, then whether it is heard
+    SVECTOR pos; // of a missile: vx is its index, vy whether its hit is heard
     s16 size;
     s16 pad0E[3];
     s16 next; // missile to launch
@@ -28,7 +28,7 @@ typedef struct {
 typedef enum {
     MISSILE_FREE = -1,
     MISSILE_LAUNCH,
-    MISSILE_RISE,
+    MISSILE_RISE, // to a random side of its way, not always up
     MISSILE_AIM,
     MISSILE_HOME,
     MISSILE_HIT,
@@ -46,7 +46,7 @@ enum {
 
 typedef struct {
     s32 state;
-    s32 speed;
+    s32 speed; // from the hit on: the frame of the hit, not read
     s32 swing;
     s32 acceleration;
     s32 swingGrowth;
@@ -55,7 +55,7 @@ typedef struct {
     s32 pad1C[2];
     SVECTOR pos;
     SVECTOR goal; // pad holds the radius of the target
-    SVECTOR hit;
+    SVECTOR hit; // where it hit; before that the middle of the target
     VECTOR direction; // pad holds the phase of the swing
     VECTOR side;      // pad holds the speed of the phase
     VECTOR aim;       // pad holds how fast that slows down
@@ -75,7 +75,7 @@ typedef struct {
 
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
-extern VECTOR g_MagicCasterForward;
+extern VECTOR g_MagicCasterForward; // turned like the caster, but not read
 extern SpriteRenderDesc g_MagicBlast;
 extern s32 g_MagicTargetCount;
 extern s32 g_MagicEndFrame;

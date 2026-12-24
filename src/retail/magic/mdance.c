@@ -7,9 +7,9 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle;
+    s16 angle; // of the caster
     s16 pad0E[2];
-    s16 target;
+    s16 target; // of the task that spawns the sparkles, like the next two: see MagicSparkleEffect
     s16 part;
     s16 tpage;
     s16 pad18[4];
@@ -37,7 +37,7 @@ void MagicStartSparkles(s32 targets, s32 caster) {
     BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(targets), SFX_CURA);
 }
 
-// The moogle: it turns around half way through its dance.
+// The moogle: it appears face to face with the caster, turns around after its second step and leaves with the last.
 void MagicUpdateDancer(void) {
     MagicDanceEffect* effect;
     BattleEvent* event;

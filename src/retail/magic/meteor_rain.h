@@ -6,31 +6,27 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos; // pad: frames to wait before the meteor falls
-    SVECTOR velocity; // of the spot of a meteor: vx is its number, vy its target
-    s16 pad14[2];
-    s16 size;
-    s16 growth;
-    s16 index; // pool of blasts, next target, frames waited, or the size of a meteor
+    SVECTOR pos; // pad: frames to wait before the meteor flies
+    union {
+        SVECTOR velocity; // of a meteor or a spark
+        struct {
+            s16 number;
+            s16 target; // never read
+        } spot; // where a meteor explodes
+        struct {
+            s16 yaw;
+            s16 spin;
+            s16 width;
+            s16 widthGrowth;
+            s16 height;
+            s16 heightGrowth;
+        } model; // of the explosion and the pillar
+    } u;
+    s16 size;   // or scale; of the spot of a meteor that of the meteor
+    s16 growth; // change of the size; of a glint the speed downwards
+    s16 index;  // pool of blasts, next target, frames waited, or the size of a meteor
     s16 pad1E;
 } MagicMeteorEffect;
-
-// A model that spins and grows.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 yaw;
-    s16 spin;
-    s16 width;
-    s16 widthGrowth;
-    s16 height;
-    s16 heightGrowth;
-    s16 size;
-    s16 growth;
-    s16 wait; // frames waited
-    s16 pad1E;
-} MagicMeteorRing;
 
 extern MagicMeteorEffect g_BattleEffectSlots[];
 

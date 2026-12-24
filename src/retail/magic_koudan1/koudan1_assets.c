@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_koudan1/g_MagicTexture.inc"
 };
 
-s32 g_Koudan1HitRingModel[] = {
-#include "magic_koudan1/g_Koudan1HitRingModel.inc"
+s32 g_Koudan1PulseDiscModel[] = {
+#include "magic_koudan1/g_Koudan1PulseDiscModel.inc"
 };

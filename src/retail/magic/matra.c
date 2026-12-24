@@ -9,7 +9,7 @@ void MagicUpdateMatra(void) {
     MATRIX matrix;
     MagicMissile* missile;
     s32 target;
-    s32 slot;
+    s32 slot; // of the missile, or a place in the order that is swapped
     s32 n; // targets left to order, then the radius of the target, then targets served
     s32 i;
     s32 j;

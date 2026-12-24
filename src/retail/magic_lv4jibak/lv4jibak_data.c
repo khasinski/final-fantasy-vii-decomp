@@ -5,9 +5,9 @@
 
 #define TEXTURE_PAGE PAGE(1, 768, 0)
 
-static PuffAnim s_SparkAnim = PUFF_ANIM(SPRITE_TRANS, TEXTURE_PAGE, PALETTE(0));
+static PuffAnim s_PuffAnim = PUFF_ANIM(SPRITE_TRANS, TEXTURE_PAGE, PALETTE(0));
 
 VECTOR g_MagicForward = {0, 0, -0x1000};
 // not used
 VECTOR g_MagicUnusedUp = {0, -0x1000, 0};
-SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

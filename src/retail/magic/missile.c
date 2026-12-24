@@ -2,8 +2,8 @@
 #include "effect.h"
 
 #define FLIGHT_FRAMES 15
-#define MISSILE_LIFT 50
-#define IMPACT_FRAMES 4
+#define MISSILE_DROP 50
+#define IMPACT_FRAMES 3 // after that of the hit
 #define PATH_FRAMES 40
 
 typedef struct {
@@ -13,7 +13,7 @@ typedef struct {
     SVECTOR velocity; // of the attack: where the target is
     s16 yaw;
     s16 pad16[2];
-    s16 lift; // of a missile that leaves the tube
+    s16 lift; // of a missile that leaves the tube: added to vy, so it sinks
     s16 target;
     s16 pad1E;
 } MagicMissileEffect;
@@ -44,12 +44,12 @@ void MagicUpdatePath(void) {
         child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
         child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
-        child->lift = MISSILE_LIFT;
+        child->lift = MISSILE_DROP;
     }
     if (effect->frame == MISSILE_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame > MISSILE_FRAMES && effect->frame < MISSILE_FRAMES + IMPACT_FRAMES) {
+    if (effect->frame > MISSILE_FRAMES && effect->frame <= MISSILE_FRAMES + IMPACT_FRAMES) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
