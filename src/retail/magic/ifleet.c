@@ -414,7 +414,7 @@ void MagicDrawFlame(void) {
     CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MATRIX);
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
-    g_MagicFlameDesc.frames = g_MagicFlameAnims[(s16)(effect->frame % FLAME_FRAMES)];
+    g_MagicFlameDesc.frames = g_MagicFlameAnims[effect->frame % FLAME_FRAMES];
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;

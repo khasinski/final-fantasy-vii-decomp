@@ -81,7 +81,7 @@ void MagicUpdateSpit(void) {
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
             child->velocity.vx = (effect->velocity.vx - child->pos.vx) / THREAD_FLIGHT;
-            child->velocity.vy = ((s16)(height / THREAD_COUNT) * i - child->pos.vy) / THREAD_FLIGHT;
+            child->velocity.vy = (height / THREAD_COUNT * i - child->pos.vy) / THREAD_FLIGHT;
             child->velocity.vz = (effect->velocity.vz - child->pos.vz) / THREAD_FLIGHT;
             if (!(i & 1)) {
                 child->angle = rand() % 512 - 0x100;

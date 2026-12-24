@@ -130,7 +130,7 @@ void MagicDrawMuzzle(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicMuzzle.color = g_MagicMuzzleLevel << 4;
-    g_MagicMuzzle.model = g_MagicMuzzleModels[(s16)(effect->frame % 4)];
+    g_MagicMuzzle.model = g_MagicMuzzleModels[effect->frame % 4];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicFlare.color.r = g_MagicFlare.color.g = g_MagicFlare.color.b = g_MagicMuzzleLevel << 4;
