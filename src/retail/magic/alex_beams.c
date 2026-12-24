@@ -12,7 +12,7 @@
 #define FIRE_FRAMES 35
 #define FIRE_NEAR_DEPTH 100
 #define FIRE_FAR_DEPTH 1000
-#define PRIM_G3_BLEND 0x32000000
+#define PRIM_G3_BLEND ((PRIM_POLY_G3 | PRIM_TRANS) << 24)
 #define PRIM_G4_BLEND ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 typedef struct {
@@ -94,9 +94,9 @@ void MagicDrawBeam(void) {
         color = MagicCalcBeamColor(atTo);
         atFrom = MagicCalcBeamColor(atFrom);
         poly = g_MagicBeamPoly;
-        *(s32*)&poly->r0 = color | PRIM_G3_BLEND;
-        *(s32*)&poly->r1 = color;
-        *(s32*)&poly->r2 = atFrom;
+        PRIM_WORD(poly->r0) = color | PRIM_G3_BLEND;
+        PRIM_WORD(poly->r1) = color;
+        PRIM_WORD(poly->r2) = atFrom;
         poly->tag = PRIM_LENGTH(6);
         AddPrim(&g_cDb->ot[g_MagicBeamWork->otz >> 2], poly);
         g_BattlePrim = g_MagicBeamPoly + 1;
@@ -149,8 +149,8 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->flag);
     if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
         poly = g_MagicFirePoly;
-        *(s32*)&poly->r0 = *(s32*)&poly->r1 = PRIM_G4_BLEND;
-        *(s32*)&poly->r2 = *(s32*)&poly->r3 = color;
+        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = PRIM_G4_BLEND;
+        PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = color;
         poly->tag = PRIM_LENGTH(8);
         AddPrim(&g_cDb->ot[0xFFF], poly);
         g_MagicFirePoly++;
@@ -165,8 +165,8 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->flag);
     if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
         poly = g_MagicFirePoly;
-        *(s32*)&poly->r0 = *(s32*)&poly->r1 = color | PRIM_G4_BLEND;
-        *(s32*)&poly->r2 = *(s32*)&poly->r3 = PRIM_G4_BLEND;
+        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = color | PRIM_G4_BLEND;
+        PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = PRIM_G4_BLEND;
         poly->tag = PRIM_LENGTH(8);
         AddPrim(&g_cDb->ot[0xFFF], poly);
         g_MagicFirePoly++;

@@ -8,7 +8,7 @@ extern SpriteAnim* g_MagicPuffFrames[5];
 extern SpriteRenderDesc g_MagicBolt;
 extern s16 g_MagicBoltOrder[BOLT_FRAMES];
 
-// Like BattleSetBillboardMatrix, but turned by the given angles.
+// Like BattleSetBillboardMatrix, but turned by the given angles. Nothing calls this.
 void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix;

@@ -2,7 +2,6 @@
 #include "brand.h"
 #include "effect_prims.h"
 
-
 // Three slashes with a flash of the screen with each, smoke, then light that rises from the ground
 #define SLASH_FRAME 55 // and every second one after it
 #define SMOKE_FRAME 65
@@ -32,7 +31,7 @@ void MagicDrawSlash(void) {
     s32 frame = effect->frame;
 
     if (frame < SLASH_HOLD_FRAMES) {
-        *(s32*)&g_MagicSlash.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicSlash.color) = FT4_GREY_TRANS;
     } else if ((frame -= SLASH_HOLD_FRAMES) < SLASH_FADE_FRAMES) {
         g_MagicSlash.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         g_MagicSlash.color.r = g_MagicSlash.color.g = g_MagicSlash.color.b = -(frame << 7) / SLASH_FADE_FRAMES + 0x80;

@@ -93,12 +93,12 @@ void MagicDrawTrail(void) {
                               (long*)&prim->x3, (long*)&p, (long*)&flag);
             if (!(flag & GTE_CLIP_FLAGS)) {
                 prim->tag = PRIM_LENGTH(9);
-                *(u16*)&prim->u0 = 0x5080; // (128, 80)
-                *(u16*)&prim->u1 = 0x50C0;
-                *(u16*)&prim->u2 = 0x0080;
-                *(u16*)&prim->u3 = 0x00C0;
+                PRIM_HALF(prim->u0) = 0x5080; // (128, 80)
+                PRIM_HALF(prim->u1) = 0x50C0;
+                PRIM_HALF(prim->u2) = 0x0080;
+                PRIM_HALF(prim->u3) = 0x00C0;
                 prim->clut = getClut(128, 482);
-                *(u32*)&prim->r0 = FT4_GREY_TRANS;
+                PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
                 prim->tpage = TPAGE(0, 1, 832, 0);
                 AddPrim(&g_cDb->ot[otz >> 2], prim);
                 g_MagicPrimBuffer = prim + 1;

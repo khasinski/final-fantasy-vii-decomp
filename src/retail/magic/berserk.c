@@ -23,7 +23,7 @@ void MagicDrawFlame(void) {
 
     picture = effect->frame & 3;
     g_MagicFlame.uvOffset = (picture & 1) << 7;
-    g_MagicFlame.tpage = (picture >> 1) | 0x20;
+    g_MagicFlame.tpage = (picture >> 1) | BLEND_ADD;
     g_MagicFlameRotation.vy = (effect->frame * 80) & 0xFFF;
     if (effect->frame < FADE_IN_FRAMES) {
         // A phase of no frames: never reached, but the original has the division by zero.

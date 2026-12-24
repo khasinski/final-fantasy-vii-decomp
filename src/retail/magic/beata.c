@@ -17,7 +17,7 @@ static inline void DrawWind(MagicAeroEffect* effect, s32* model) {
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = level;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= WIND_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - WIND_FADE_FRAME) * 16;

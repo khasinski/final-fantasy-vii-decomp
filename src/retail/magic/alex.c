@@ -159,7 +159,7 @@ void MagicUpdateAlexander(void) {
                 child->pos.vx = (distance * rsin(angle)) >> 12;
                 child->pos.vy = 0;
                 child->pos.vz = ((distance * rcos(angle)) >> 12) + ALEX_TARGET_Z;
-                child->vel.vy = -(rand() % 600 + 100);
+                child->vel.vy = -(rand() % 600 + 100); // never read: the piece moves by `rise`
                 child->rise = -(rand() % 600 + 200);
                 child->scale = rand() % 0x200 + 80;
                 child->spin.all = rand() & 0xFFFFFF;

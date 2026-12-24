@@ -65,7 +65,7 @@ void MagicInitPitMesh(void) {
             g_MagicPitMesh->verts[ring][segment].vy = 0;
             g_MagicPitMesh->verts[ring][segment].vz = (-radius * rcos(angle)) >> 12;
         }
-        *(u32*)&g_MagicPitMesh->colors[ring] = 0x3C808080;
+        PRIM_WORD(g_MagicPitMesh->colors[ring]) = (PRIM_POLY_GT4 << 24) | 0x808080;
     }
     g_MagicPitScale = 0;
 }
@@ -80,14 +80,14 @@ void MagicDeformPitMesh(s32 depth, s32 innerGrey, s32 outerGrey) {
 
     ratio = (depth << 12) / PIT_DEPTH;
     for (ring = 0; ring < PIT_RINGS; ring++) {
-        ease = (ring << 12) / 15;
+        ease = (ring << 12) / (PIT_RINGS - 1);
         ease = MagicEaseCamera(ease, -1023);
         for (i = 0; i < PIT_SEGMENTS; i++) {
             g_MagicPitMesh->verts[ring][i].vy = (depth * (0x1000 - ease)) >> 12;
         }
         grey = innerGrey + (((outerGrey - innerGrey) * ((ratio * ease) >> 12)) >> 12);
         // the grey for all three channels, with the code of the primitive on top
-        *(u32*)&g_MagicPitMesh->colors[ring] = 0x3C000000 | grey | grey << 8 | grey << 16;
+        PRIM_WORD(g_MagicPitMesh->colors[ring]) = (PRIM_POLY_GT4 << 24) | grey | grey << 8 | grey << 16;
     }
 }
 
@@ -130,10 +130,10 @@ void MagicDrawPit(MATRIX* view) {
             quad->bgPrims[g_MagicPitBuffer].v2 = PICTURE_V(outer, SEGMENT_ANGLE(segment));
             quad->bgPrims[g_MagicPitBuffer].u3 = PICTURE_U(outer, SEGMENT_ANGLE(segment + 1));
             quad->bgPrims[g_MagicPitBuffer].v3 = PICTURE_V(outer, SEGMENT_ANGLE(segment + 1));
-            *(u32*)&quad->bgPrims[g_MagicPitBuffer].r0 = *(u32*)&quad->bgPrims[g_MagicPitBuffer].r1 =
-                *(u32*)&g_MagicPitMesh->colors[ring];
-            *(u32*)&quad->bgPrims[g_MagicPitBuffer].r2 = *(u32*)&quad->bgPrims[g_MagicPitBuffer].r3 =
-                *(u32*)&g_MagicPitMesh->colors[ring + 1];
+            PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r0) = PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r1) =
+                PRIM_WORD(g_MagicPitMesh->colors[ring]);
+            PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r2) = PRIM_WORD(quad->bgPrims[g_MagicPitBuffer].r3) =
+                PRIM_WORD(g_MagicPitMesh->colors[ring + 1]);
             AddPrim(&g_cDb->otShadow, &quad->bgPrims[g_MagicPitBuffer]);
         }
     }

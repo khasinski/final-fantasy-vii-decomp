@@ -5,7 +5,7 @@
 
 extern AntlionEffect g_BattleEffectSlots[];
 
-// The ground works on everybody who is there, but only the targets are lost.
+// The ground works on the whole party, but only the targets are lost.
 void MagicRegisterTarget(s32 index) {
     AntlionEffect* effect;
     u8 flags = g_BattleModels[index].specialFlags;
@@ -36,7 +36,7 @@ void MagicUpdateAntlion(void) {
                     BattleEffectRegister(MagicUpdatePit);
                     BattleEffectRegister(MagicUpdateVortex);
                     BattleEffectRegister(MagicDrawPitEffect);
-                    MagicAnimationRegister(7, 0, 0, MagicRegisterTarget);
+                    MagicAnimationRegister(PARTY_TEAM_MASK, 0, 0, MagicRegisterTarget);
                     BattleEffectRegister(MagicSpawnSandParticles);
                     BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x105, 0x17F, 0x27E);
                 }

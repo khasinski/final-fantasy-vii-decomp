@@ -8,7 +8,8 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the glow, vx: size, vy: how fast it shrinks. Of a flash, vx: size
+    // Of the glow, vx: size, vy: how fast it shrinks. Of a flash, vx: size; of the beam, vx: thickness.
+    SVECTOR velocity;
     s16 size;         // of a flash: the frames to wait
     s16 pad16[5];
 } MagicBeamEffect;
@@ -43,7 +44,7 @@ extern VECTOR g_MagicUp;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern SVECTOR g_MagicCasterPos; // pad: the caster's
-extern VECTOR g_MagicDirection;
+extern VECTOR g_MagicDirection; // from the caster to the target; never read
 
 void MagicDrawSpark(void);
 

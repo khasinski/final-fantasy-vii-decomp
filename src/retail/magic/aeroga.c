@@ -44,8 +44,8 @@ void MagicDrawStrip(MagicStrip* strip) {
         tail.g = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].g * g_MagicBrightness) >> 1;
         tail.b = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].b * g_MagicBrightness) >> 1;
         poly->tag = PRIM_LENGTH(8);
-        *(u32*)&poly->r0 = *(u32*)&poly->r2 = head.r | code | (head.g << 8) | (head.b << 16);
-        *(u32*)&poly->r1 = *(u32*)&poly->r3 = tail.r | code | (tail.g << 8) | (tail.b << 16);
+        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r2) = head.r | code | (head.g << 8) | (head.b << 16);
+        PRIM_WORD(poly->r1) = PRIM_WORD(poly->r3) = tail.r | code | (tail.g << 8) | (tail.b << 16);
         AddPrim(&g_cDb->ot[depth >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }

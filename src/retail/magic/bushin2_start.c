@@ -4,7 +4,7 @@
 #define WALK_STEPS 4 // only three of them are made
 
 extern Bushin2Effect g_BattleEffectSlots[];
-extern s16 g_MagicTargets;
+extern s16 g_MagicTargets; // never read, like the center
 extern SVECTOR g_MagicCenter;
 
 // The caster will walk up to the first target in three steps.

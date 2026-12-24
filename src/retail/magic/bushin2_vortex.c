@@ -38,7 +38,7 @@ void MagicDrawVortex(s16 alpha) {
                             &flag);
         if (otz > 0) {
             *(s32*)&prim->tag = PRIM_LENGTH(9);
-            *(s32*)&prim->r0 = color | FT4_CODE_TRANS;
+            PRIM_WORD(prim->r0) = color | FT4_CODE_TRANS;
             prim->u1 = i * 8 + 8;
             u = i * 8 + 8;
             prim->u0 = prim->u2 = i * 8;

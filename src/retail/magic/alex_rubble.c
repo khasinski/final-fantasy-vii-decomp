@@ -5,7 +5,7 @@
 #define RUBBLE_FRAMES 8
 #define RUBBLE_FADE_FRAMES 6
 #define CRACK_FRAMES 41
-#define PRIM_BLACK_F3 0x20000000
+#define PRIM_BLACK_F3 (PRIM_POLY_F3 << 24)
 
 typedef struct {
     long p;
@@ -62,7 +62,7 @@ void MagicDrawCracks(void) {
                       (long*)&poly->x1, (long*)&poly->x2, &g_MagicCrackWork->p, &g_MagicCrackWork->flag);
         if (!(g_MagicCrackWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(4);
-            *(s32*)&poly->r0 = PRIM_BLACK_F3;
+            PRIM_WORD(poly->r0) = PRIM_BLACK_F3;
             AddPrim(&g_cDb->ot[0xFFF], poly);
             poly++;
         }

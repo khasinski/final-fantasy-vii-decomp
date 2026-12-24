@@ -20,6 +20,7 @@ void MagicDrawPit(void) {
     s32 i;
     s32 j;
     s32 cover;
+    s32 progress; // from one pose to the next
     s32 down; // parts of the length and the width of the pit
     s32 across;
 
@@ -33,8 +34,8 @@ void MagicDrawPit(void) {
             if (frame % POSE_FRAMES == 0) {
                 MagicGetVertexDeltas(g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas);
             }
-            j = ((frame % POSE_FRAMES + 1) << 12) / POSE_FRAMES;
-            MagicMorphVertices(g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas, j);
+            progress = ((frame % POSE_FRAMES + 1) << 12) / POSE_FRAMES;
+            MagicMorphVertices(g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas, progress);
         } else {
             frame -= SINK_FRAMES;
             if (frame >= OPEN_FRAMES) {

@@ -83,7 +83,7 @@ void MagicDrawSpark(void) {
             LERP_FRAMES(0, 0x80, frame, SPARK_FADE_FRAMES);
         size = effect->size;
     } else if ((frame -= SPARK_FADE_FRAMES) < SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) {
-        *(s32*)&g_MagicSpark.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicSpark.color) = FT4_GREY_TRANS;
         size = effect->size;
     } else if ((frame -= SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) < SPARK_FADE_FRAMES) {
         g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b =
@@ -122,7 +122,7 @@ void MagicSpawnSparks(void) {
     }
     for (i = 0; i < 1; i++) {
         spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-        spark->startFrame = SPARK_SPAWN_FRAMES - effect->frame;
+        spark->startFrame = SPARK_SPAWN_FRAMES - effect->frame; // never read
         BattleGetPartPosition(effect->startFrame, rand() % g_BattleModels[effect->startFrame].numBones, &spark->pos);
         spark->pos.vx += rand() % 200 - 100;
         spark->pos.vy += rand() % 200 - 1975;

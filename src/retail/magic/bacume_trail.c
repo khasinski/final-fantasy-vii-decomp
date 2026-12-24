@@ -35,8 +35,8 @@ void MagicDrawTrail(MagicStreak* trail) {
     if (otz > 0) {
         color += (TRAIL_FRAMES - trail->frame) * 0x101010;
         prim->tag = PRIM_LENGTH(8);
-        *(u32*)&prim->r0 = *(u32*)&prim->r2 = color - 0x101010;
-        *(u32*)&prim->r1 = *(u32*)&prim->r3 = color;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r2) = color - 0x101010;
+        PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }

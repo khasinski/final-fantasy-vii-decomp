@@ -10,7 +10,7 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicBeside;
 extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
-extern s16 g_MagicTargets;
+extern s16 g_MagicTargets; // never read, like the center
 extern SVECTOR g_MagicCenter;
 
 // The caster is put beside a target, anywhere around it, before every hit.

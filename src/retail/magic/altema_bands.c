@@ -17,13 +17,13 @@ POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        *(s32*)&prim->x2 = left;
+        PRIM_WORD(prim->x2) = left;
         left += height;
-        *(s32*)&prim->x3 = right;
+        PRIM_WORD(prim->x3) = right;
         right += height;
-        *(s32*)&prim->x0 = left;
-        *(s32*)&prim->x1 = right;
-        *(s32*)&prim->r0 = *(s32*)&prim->r1 = *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+        PRIM_WORD(prim->x0) = left;
+        PRIM_WORD(prim->x1) = right;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
         setlen(prim, 8);
         setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
         addPrim(&work->ot[4], prim);
@@ -48,18 +48,18 @@ POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
             left -= height;
             right -= height;
         } else {
-            *(s32*)&prim->x2 = left;
+            PRIM_WORD(prim->x2) = left;
             left -= height;
-            *(s32*)&prim->x3 = right;
+            PRIM_WORD(prim->x3) = right;
             right -= height;
-            *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+            PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
             color += step;
-            *(s32*)&prim->x0 = left;
-            *(s32*)&prim->x1 = right;
+            PRIM_WORD(prim->x0) = left;
+            PRIM_WORD(prim->x1) = right;
             if (color > WHITE) {
                 color = WHITE;
             }
-            *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
+            PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color;
             setlen(prim, 8);
             setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
             addPrim(&work->ot[4], prim);
@@ -75,18 +75,18 @@ POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
             left += height;
             right += height;
         } else {
-            *(s32*)&prim->x0 = left;
+            PRIM_WORD(prim->x0) = left;
             left += height;
-            *(s32*)&prim->x1 = right;
+            PRIM_WORD(prim->x1) = right;
             right += height;
-            *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
+            PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color;
             color += step;
-            *(s32*)&prim->x2 = left;
-            *(s32*)&prim->x3 = right;
+            PRIM_WORD(prim->x2) = left;
+            PRIM_WORD(prim->x3) = right;
             if (color > WHITE) {
                 color = WHITE;
             }
-            *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+            PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
             setlen(prim, 8);
             setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
             addPrim(&work->ot[4], prim);

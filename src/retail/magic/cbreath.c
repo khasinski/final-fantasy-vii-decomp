@@ -11,7 +11,7 @@ typedef struct {
     s16 angle;
     s16 pad16;
     s16 length;
-    s16 turn; // counted up, but the picture does not use it
+    s16 turn; // of the tube: its length again, never read; of the motes: always 0, so it is not counted up
     s16 target;
     s16 pad1E;
 } MagicBreathEffect;

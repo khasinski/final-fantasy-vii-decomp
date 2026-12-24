@@ -14,7 +14,7 @@ void MagicDrawSparkle(void) {
     SVECTOR offset;
     SVECTOR unused[2]; // the original reserves this space
     MATRIX matrix;
-    s32 flag[2];
+    s32 flag;
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     s16 level;
 
@@ -32,7 +32,7 @@ void MagicDrawSparkle(void) {
     matrix.t[2] = effect->pos.vz;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    RotTransSV(&offset, &offset, flag);
+    RotTransSV(&offset, &offset, &flag);
     BattleSetBillboardMatrix(&offset, effect->scale, 0);
     g_MagicSparkle.color.r = g_MagicSparkle.color.g = g_MagicSparkle.color.b = level << 4;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);

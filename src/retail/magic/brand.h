@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// Two crossed slashes and a stab, then the ground cracks: dust, a pillar of rings and a wave.
+// Three slashes, then smoke, rings one above the other and a wave on the ground.
 typedef struct {
     s16 startFrame; // of the attack: its target; of what is only drawn: the picture
     s16 frame;
