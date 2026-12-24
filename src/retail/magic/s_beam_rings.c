@@ -3,8 +3,6 @@
 
 #define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
-extern SBeamEffect g_BattleEffectSlots[];
-
 void MagicDrawBeamRing(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
 

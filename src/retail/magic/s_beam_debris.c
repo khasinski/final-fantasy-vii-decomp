@@ -2,8 +2,6 @@
 #include "s_beam.h"
 #include "effect_prims.h"
 
-extern SBeamEffect g_BattleEffectSlots[];
-
 // A piece that flies away from the impact. Its slot holds the speed in rot and the turn in one frame in scale (X) and
 // depthBias (Y).
 void MagicDrawBeamDebris(void) {

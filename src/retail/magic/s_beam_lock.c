@@ -9,7 +9,7 @@
 // The sight that locks on to a target. Its tasks use two fields of the slot in their own way: startFrame is the frame
 // of their start, for MagicLockOnTargets the next target; rot is the place of the target for the lines, and for the
 // numbers how far from it they come in.
-extern SBeamEffect g_BattleEffectSlots[];
+
 extern ModelRenderDesc g_MagicCornerModel;
 extern MATRIX g_MagicCornerMat;
 extern SpriteRenderDesc g_MagicNumberDesc;

@@ -15,6 +15,7 @@ typedef struct {
     s16 pad1A[3];
 } SBeamEffect;
 
+extern SBeamEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicBeamModel;
 extern ModelRenderDesc g_MagicCoreModel;
 extern SVECTOR g_MagicCoreRot;
