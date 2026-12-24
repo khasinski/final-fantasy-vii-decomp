@@ -6,7 +6,7 @@
 extern AntlionEffect g_BattleEffectSlots[];
 
 // The ground works on the whole party, but only the targets are lost.
-void MagicRegisterTarget(s32 index) {
+void MagicRegisterTarget(s32 index, s32 arg) {
     AntlionEffect* effect;
     u8 flags = g_BattleModels[index].specialFlags;
 

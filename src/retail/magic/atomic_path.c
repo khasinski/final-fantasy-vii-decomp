@@ -24,7 +24,7 @@ void MagicUpdatePath(void) {
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR velocity; // unused, like `matrix`: left over from MagicUpdatePath in seed.c (which holds the velocity and rotates spawn offsets with `matrix`)
+    SVECTOR velocity; // unused, like `matrix`: left over, MagicUpdatePath in seed.c throws its seeds with them
     MATRIX matrix;
     s32 flag;
     s16 i;
@@ -33,7 +33,7 @@ void MagicUpdatePath(void) {
         return;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSky)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFloor)];
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;
@@ -55,7 +55,7 @@ void MagicUpdatePath(void) {
         child->pos.vz = 0;
     }
     if (effect->frame >= BOLT_FRAME && effect->frame < BOLT_FRAME + 8) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->pos.vx = rand() % 4000 - 2000;
         child->pos.vy = 0;
         child->pos.vz = rand() % 4000 - 2000;

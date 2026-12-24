@@ -1,15 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "awa.h"
 
-#define STREAM_FRAME 30
+#define BUBBLE_FRAME 30
+#define IMPACT_END_FRAME 40
 #define HIT_FRAME 60
 #define ATTACK_FRAMES 70
 
-void MagicUpdateStream(void);
-void MagicUpdateSparks(void);
-void MagicDrawBeam(void);
-
-// Bubbles and a beam go from the caster to the target, where a stream of water stands up.
+// Small bubbles and a beam go from the caster to the target, which a large bubble encloses.
 void MagicUpdatePath(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
@@ -45,8 +42,8 @@ void MagicUpdatePath(void) {
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == STREAM_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
+    if (effect->frame == BUBBLE_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBubble)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
@@ -55,7 +52,7 @@ void MagicUpdatePath(void) {
         g_BattleStageTint.color.b = 32;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
-    if (effect->frame > FLIGHT_FRAMES && effect->frame < FLIGHT_FRAMES * 2) {
+    if (effect->frame > FLIGHT_FRAMES && effect->frame < IMPACT_END_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
         child->pos.vx = effect->velocity.vx + rand() % 1400 - 700;
         child->pos.vy = effect->velocity.vy + rand() % 1400 - 700;

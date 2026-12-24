@@ -8,8 +8,8 @@
 #define FIRE_SOUND_FRAME 8
 
 extern ModelRenderDesc g_MagicHit;
-extern SpriteRenderDesc g_MagicFlash;
-extern SpriteAnim g_MagicFlashFrames;
+extern SpriteRenderDesc g_MagicExplosion;
+extern SpriteAnim g_MagicExplosionFrames;
 
 extern ProjectWork* g_MagicProjectWork;
 
@@ -24,14 +24,15 @@ void MagicDrawHit(void) {
     }
 }
 
-void MagicDrawFlash(void) {
+// A blast that turns into smoke.
+void MagicDrawExplosion(void) {
     MagicAngermaxEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
-    g_MagicFlash.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicExplosion.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= (u8)g_MagicFlashFrames.frameCount) {
+        if (++effect->frame >= (u8)g_MagicExplosionFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -68,7 +69,7 @@ void MagicDrawSpark(void) {
     }
 }
 
-// A flash somewhere on the target, and sparks that fly the way the caster is facing.
+// A blast somewhere on the target, and sparks to all sides of the line of fire, a little back to the caster.
 void MagicSpawnHit(s32 target) {
     MagicAngermaxEffect* effect;
     s32 radius;
@@ -86,7 +87,7 @@ void MagicSpawnHit(s32 target) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
     effect->pos = g_MagicHitWork->pos;
     effect->depthBias = -radius;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawExplosion)];
     effect->pos = g_MagicHitWork->pos;
     effect->depthBias = -radius;
     for (i = 0; i < SPARKS; i++) {
@@ -107,12 +108,6 @@ void MagicSpawnHit(s32 target) {
     }
 }
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR pos;
-    MATRIX matrix;
-} MagicFloorWork;
-
 extern SVECTOR g_MagicFloorCorner0;
 extern SVECTOR g_MagicFloorCorner1;
 extern SVECTOR g_MagicFloorCorner2;
@@ -120,7 +115,6 @@ extern SVECTOR g_MagicFloorCorner3;
 extern MATRIX g_MagicFloorMatrix;
 extern SVECTOR g_MagicFloorRotation;
 extern SVECTOR g_MagicTipOffset;
-extern MagicFloorWork* g_MagicFloorWork;
 extern MATRIX g_MagicMuzzleMatrix;
 extern MATRIX g_MagicMuzzleTipMatrix;
 extern ModelRenderDesc g_MagicMuzzle;
@@ -139,11 +133,11 @@ void MagicDrawGroundLight(void) {
 
     BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
                                 &g_MagicFloorWork->matrix);
-    ApplyMatrixSV(&g_MagicFloorWork->matrix, &g_MagicTipOffset, &g_MagicFloorWork->pos);
+    ApplyMatrixSV(&g_MagicFloorWork->matrix, &g_MagicTipOffset, &g_MagicFloorWork->vector);
     g_MagicFloorRotation.vy = rand() & 0x3FF;
     RotMatrixYXZ(&g_MagicFloorRotation, &g_MagicFloorMatrix);
-    g_MagicFloorMatrix.t[0] = g_MagicFloorWork->pos.vx + g_MagicFloorWork->matrix.t[0];
-    g_MagicFloorMatrix.t[2] = g_MagicFloorWork->pos.vz + g_MagicFloorWork->matrix.t[2];
+    g_MagicFloorMatrix.t[0] = g_MagicFloorWork->vector.vx + g_MagicFloorWork->matrix.t[0];
+    g_MagicFloorMatrix.t[2] = g_MagicFloorWork->vector.vz + g_MagicFloorWork->matrix.t[2];
     CompMatrix(&g_BattleWorldView.m, &g_MagicFloorMatrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
@@ -159,7 +153,7 @@ void MagicDrawGroundLight(void) {
         }
         prim->clut = getClut(112, 483);
         prim->tpage = TPAGE(0, 1, 640, 256);
-        *(s16*)&prim->u0 = 0xC000; // (0, 192)
+        *(s16*)&prim->u0 = 0xC000; // (0, 192); s16 instead of PRIM_HALF is needed by the compiler
         *(s16*)&prim->u1 = 0xC03F;
         *(s16*)&prim->u2 = 0xFF00;
         *(s16*)&prim->u3 = 0xFF3F;
@@ -169,7 +163,7 @@ void MagicDrawGroundLight(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-// The glow of the gun arm and of its muzzle tip, for the frame of a shot.
+// The muzzle flash in the frame of a shot: a cone at the gun arm and a flame before it.
 void MagicDrawMuzzleFlash(void) {
     MagicAngermaxEffect* effect = CURRENT_EFFECT;
 

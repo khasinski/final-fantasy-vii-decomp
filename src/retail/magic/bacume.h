@@ -25,7 +25,7 @@ typedef struct {
     SVECTOR offset; // from the caster, before the rotation; of the path: where the target is
     SVECTOR rotation;
     s16 target;
-    s16 caster;
+    s16 pad1E;
 } MagicSuctionEffect;
 
 extern MagicSuctionEffect g_BattleEffectSlots[];

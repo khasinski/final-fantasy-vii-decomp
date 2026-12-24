@@ -4,11 +4,18 @@
 #include "effect.h"
 #include "launch.h"
 
+#define FLIGHT_FRAMES 8 // of the ball, to the target
+
+// The bone of the caster the ball comes from, in boneIndices
+#ifndef BALL_PART
+#define BALL_PART 8
+#endif
+
 // A ball that flies from the caster to the target and what it turns into there.
 typedef struct {
     s16 startFrame;
     s16 frame;
-    s16 target;
+    s16 target; // of MagicUpdateCharge: a bit for each target
     s16 caster;
     SVECTOR pos;
     SVECTOR velocity; // or the rotation of a ring
@@ -22,9 +29,9 @@ void MagicDrawBall(void);
 void MagicUpdateBall(void);
 void MagicDrawBallGlow(void);
 void MagicDrawBallRing(void);
-void MagicDrawBallSparks(void);
+void MagicDrawBallLightning(void);
 void MagicDrawCharge(void);
-void MagicUpdateHit(void);
+void MagicUpdatePair(void);
 void MagicUpdateCharge(void);
 
 #endif

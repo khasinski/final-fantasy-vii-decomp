@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_alex/g_MagicTexture.inc"
 };
 
-u_long g_MagicBeamTexture[] = {
-#include "magic_alex/g_MagicBeamTexture.inc"
+u_long g_MagicPillarTexture[] = {
+#include "magic_alex/g_MagicPillarTexture.inc"
 };
 
 s32 g_MagicPitModel[] = {
@@ -67,8 +67,8 @@ s32 g_AlexDebrisModel3[] = {
 #include "magic_alex/g_AlexDebrisModel3.inc"
 };
 
-s32 g_AlexBallModel[] = {
-#include "magic_alex/g_AlexBallModel.inc"
+s32 g_AlexBlastDiscModel[] = {
+#include "magic_alex/g_AlexBlastDiscModel.inc"
 };
 
 s32 g_AlexPillarModel[] = {

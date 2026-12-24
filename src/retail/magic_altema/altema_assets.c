@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_altema/g_MagicTexture.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_altema/g_MagicRingModel.inc"
+s32 g_MagicTubeModel[] = {
+#include "magic_altema/g_MagicTubeModel.inc"
 };
 
 s32 g_MagicGlowModel[] = {

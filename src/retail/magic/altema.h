@@ -11,7 +11,7 @@ typedef struct {
             SVECTOR pos;
             SVECTOR velocity; // pad: size
             s16 pad14;
-            s16 fading;
+            s16 backwards; // the order of its pictures
         } star;
         struct {
             SVECTOR pad4;
@@ -21,7 +21,7 @@ typedef struct {
             s16 speed;
             s16 spacing;
             s16 last; // nothing follows it yet
-        } ring;
+        } tube;
         struct {
             SVECTOR pad4;
             s16 size;
@@ -56,14 +56,15 @@ typedef struct {
 } MagicBandWork;
 
 #define FLASH_FRAMES 32 // the light fills the screen, then it clears from the horizon outwards
-#define HORIZON_Y -30 // of the stars, the rings and the glow
+#define HORIZON_Y -30 // of the stars, the tubes and the glow
+#define WHITE 0xFFFFFF
 
 #define BAND_WORK ((MagicBandWork*)0x1F800000)
 
 extern MagicAltemaEffect g_BattleEffectSlots[];
 
 void MagicDrawStar(void);
-void MagicDrawRing(void);
+void MagicDrawTube(void);
 void MagicDrawGlow(void);
 
 #endif

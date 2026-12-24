@@ -5,7 +5,7 @@
 #define SINK_FRAMES (PIT_POSES * POSE_FRAMES)
 #define OPEN_FRAMES 60
 
-// The black cover, in two by two faces
+// The black cover of the ground, in two by two faces. It is drawn before the pit and lies under it.
 #define COVER_X -5433
 #define COVER_WIDTH 11357
 #define COVER_Z -5860
@@ -13,7 +13,7 @@
 
 #define ALONG(from, size, part) ((((part) * (size)) >> 12) + (from))
 
-// The ground sinks in from pose to pose, and stays open.
+// The ground sinks in from pose to pose, and stays open for OPEN_FRAMES.
 void MagicDrawPit(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -21,7 +21,7 @@ void MagicDrawPit(void) {
     s32 j;
     s32 cover;
     s32 progress; // from one pose to the next
-    s32 down; // parts of the length and the width of the pit
+    s32 down; // parts of the length and the width of the cover
     s32 across;
 
     if (frame == 0) {
@@ -43,7 +43,7 @@ void MagicDrawPit(void) {
                 return;
             }
         }
-        ClearOTagR((u_long*)g_MagicPitOt[g_MagicPitPage], 1 << PIT_OT_BITS);
+        ClearOTagR(g_MagicPitOt[g_MagicPitPage], 1 << PIT_OT_BITS);
         CompMatrix(&g_MagicView, &g_MagicPitMatrix, &g_MagicPitWork->matrix);
         SetRotMatrix(&g_MagicPitWork->matrix);
         SetTransMatrix(&g_MagicPitWork->matrix);

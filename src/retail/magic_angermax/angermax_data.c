@@ -4,17 +4,15 @@
 #include "../magic/effect_prims.h"
 #include "../magic/angermax.h"
 
-typedef struct MagicFloorWork MagicFloorWork; // of angermax.c
-
 extern s32 g_AngermaxHitModel[];
-extern SpriteAnim g_MagicFlashFrames;
-extern s32 g_AngermaxBladeModel[];
-extern s32 g_AngermaxBladeEndModel[];
+extern SpriteAnim g_MagicExplosionFrames;
+extern s32 g_AngermaxMuzzleModel[];
+extern s32 g_AngermaxMuzzleTipModel[];
 
 ModelRenderDesc g_MagicHit = {
     g_AngermaxHitModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicExplosion = {&g_MagicExplosionFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used
 CVECTOR g_MagicUnusedColor = {255, 128, 64, PRIM_TILE | PRIM_TRANS};
 ProjectWork* g_MagicProjectWork = (ProjectWork*)getScratchAddr(0);
@@ -26,12 +24,12 @@ SVECTOR g_MagicFloorCorner3 = {1000, 0, 1000};
 MATRIX g_MagicFloorMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 SVECTOR g_MagicFloorRotation = {0, 0, 0};
 SVECTOR g_MagicTipOffset = {0, 0, -150};
-MagicFloorWork* g_MagicFloorWork = (MagicFloorWork*)getScratchAddr(0);
+VectorWork* g_MagicFloorWork = (VectorWork*)getScratchAddr(0);
 MATRIX g_MagicMuzzleMatrix = {{{0x3000, 0, 0}, {0, 0, 0x3000}, {0, -0x3000, 0}}, {0, 0, -150}};
 MATRIX g_MagicMuzzleTipMatrix = {{{0, 0, 0x400}, {0, 0x400, 0}, {-0x400, 0, 0}}, {0, 0, -650}};
-ModelRenderDesc g_MagicMuzzle = {g_AngermaxBladeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicMuzzle = {g_AngermaxMuzzleModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicMuzzleTip = {
-    g_AngermaxBladeEndModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_AngermaxMuzzleTipModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX* g_MagicMuzzleWork = (MATRIX*)getScratchAddr(0);
 s32 g_MagicTarget = 0;

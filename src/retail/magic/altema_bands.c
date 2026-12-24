@@ -3,10 +3,9 @@
 #include "effect_prims.h"
 
 #define SCREEN_POINT(x, y) (((y) << 16) | (x))
-#define WHITE 0xFFFFFF
 #define HORIZON 90 // on the screen
 
-// The whole screen in one color. The caller passes `frame`, but nothing here uses it.
+// One colour from the top of the screen down to line 180. The caller passes `frame`, but nothing here uses it.
 POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
     s32 height = work->height << 16;
     s32 count = work->count;

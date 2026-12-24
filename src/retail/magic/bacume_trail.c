@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bacume.h"
-#include "effect_prims.h"
 
 #define TRAIL_FRAMES 8
 
@@ -47,7 +46,7 @@ void MagicDrawTrail(MagicStreak* trail) {
     }
 }
 
-// Returns how many are left.
+// Returns how many there were, with those that ended now.
 s32 MagicDrawTrails(void) {
     s32 count = 0;
     s32 i;
@@ -61,7 +60,7 @@ s32 MagicDrawTrails(void) {
     return count;
 }
 
-// A free trail, or NULL when all are in use.
+// Takes a free trail, or returns NULL when all are in use.
 MagicStreak* MagicAddTrail(void) {
     s32 i;
 

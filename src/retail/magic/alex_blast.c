@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
 
-#define BALL_GROW_FRAMES 5
-#define BALL_FADE_FRAMES 0 // no fading: the ball is gone when it has its size
+#define DISC_GROW_FRAMES 5
+#define DISC_FADE_FRAMES 0 // no fading: the disc is gone before it has its full size
 #define SPIKE_GROW_FRAMES 5
 #define SPIKE_FADE_FRAMES 5
 #define SPIKES_PER_FRAME 3
@@ -16,7 +16,7 @@ typedef struct {
     VECTOR scale;
 } AlexSpikeWork;
 
-extern ModelRenderDesc g_MagicBallModel;
+extern ModelRenderDesc g_MagicBlastDiscModel;
 extern ModelRenderDesc g_MagicSpikeModel;
 extern AlexSpikeWork* g_MagicSpikeWork;
 extern ModelRenderDesc g_MagicPillarModel;
@@ -25,28 +25,28 @@ extern MATRIX* g_MagicPillarWork;
 extern SpriteRenderDesc g_MagicWhiteout;
 extern MATRIX g_MagicWhiteoutMatrix;
 
-// The ball of fire that starts the explosion.
-void MagicDrawBlastBall(void) {
+// The flash that starts the explosion: a flat disc of light that faces the camera and grows.
+void MagicDrawBlastDisc(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
 
-    if (frame < BALL_GROW_FRAMES) {
-        g_MagicBallModel.color = 0;
+    if (frame < DISC_GROW_FRAMES) {
+        g_MagicBlastDiscModel.color = 0;
     } else {
-        frame -= BALL_GROW_FRAMES;
-        if (frame < BALL_FADE_FRAMES) {
-            t = (frame << 12) / BALL_FADE_FRAMES; // never reached, but the original has the division by zero
-            g_MagicBallModel.color = t;
+        frame -= DISC_GROW_FRAMES;
+        if (frame < DISC_FADE_FRAMES) {
+            t = (frame << 12) / DISC_FADE_FRAMES; // never reached, but the original has the division by zero
+            g_MagicBlastDiscModel.color = t;
         } else {
             effect->state = EFFECT_DONE;
             return;
         }
     }
-    t = (effect->frame << 12) / BALL_GROW_FRAMES;
+    t = (effect->frame << 12) / DISC_GROW_FRAMES;
     MagicSetSpriteMatrix(&effect->pos, ((t * 0x5B00) >> 12) + 0x500, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBallModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBlastDiscModel, &g_cDb->otFront[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

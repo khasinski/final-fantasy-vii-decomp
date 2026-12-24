@@ -2,13 +2,8 @@
 
 #include "ball.h"
 
-// Body part of the caster the ball comes from.
-#ifndef BALL_PART
-#define BALL_PART 8
-#endif
-
 extern BattleSpriteDesc g_MagicBallRing;
-extern SpriteRenderDesc g_MagicBallSparks;
+extern SpriteRenderDesc g_MagicBallLightning;
 
 // A turning ring of sixteen lights: 5 frames in, 15 frames bright, 5 frames out.
 void MagicDrawBallRing(void) {
@@ -57,20 +52,21 @@ void MagicDrawBallRing(void) {
     }
 }
 
-void MagicDrawBallSparks(void) {
+// Arcs of lightning at the target: 5 frames in, 35 frames bright, 5 frames out.
+void MagicDrawBallLightning(void) {
     MagicBallEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 5) {
-        g_MagicBallSparks.color.r = g_MagicBallSparks.color.g = g_MagicBallSparks.color.b = frame * 128 / 5;
+        g_MagicBallLightning.color.r = g_MagicBallLightning.color.g = g_MagicBallLightning.color.b = frame * 128 / 5;
     } else {
         frame -= 5;
         if (frame < 35) {
-            g_MagicBallSparks.color.r = g_MagicBallSparks.color.g = g_MagicBallSparks.color.b = 128;
+            g_MagicBallLightning.color.r = g_MagicBallLightning.color.g = g_MagicBallLightning.color.b = 128;
         } else {
             frame -= 35;
             if (frame < 5) {
-                g_MagicBallSparks.color.r = g_MagicBallSparks.color.g = g_MagicBallSparks.color.b =
+                g_MagicBallLightning.color.r = g_MagicBallLightning.color.g = g_MagicBallLightning.color.b =
                     -(frame * 128) / 5 + 128;
             } else {
                 effect->startFrame = EFFECT_DONE;
@@ -78,16 +74,16 @@ void MagicDrawBallSparks(void) {
             }
         }
     }
-    g_MagicBallSparks.frameIndex = effect->frame % 12;
+    g_MagicBallLightning.frameIndex = effect->frame % 12;
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBallSparks, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBallLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
 // Throw the ball, and surround the target with light when it arrives.
-void MagicUpdateHit(void) {
+void MagicUpdatePair(void) {
     MagicBallEffect* effect = CURRENT_EFFECT;
     MagicBallEffect* child;
     SVECTOR pos;
@@ -100,18 +96,18 @@ void MagicUpdateHit(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[BALL_PART], &child->pos);
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &pos);
-        child->velocity.vx = (pos.vx - child->pos.vx) / 8;
-        child->velocity.vy = (pos.vy - child->pos.vy) / 8;
-        child->velocity.vz = (pos.vz - child->pos.vz) / 8;
+        child->velocity.vx = (pos.vx - child->pos.vx) / FLIGHT_FRAMES;
+        child->velocity.vy = (pos.vy - child->pos.vy) / FLIGHT_FRAMES;
+        child->velocity.vz = (pos.vz - child->pos.vz) / FLIGHT_FRAMES;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIDE);
     }
-    if (effect->frame == 8) {
+    if (effect->frame == FLIGHT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallGlow)];
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIRA);
     }
-    if (effect->frame == 8) {
+    if (effect->frame == FLIGHT_FRAMES) {
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &pos);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallRing)];
         child->pos = pos;
@@ -124,15 +120,15 @@ void MagicUpdateHit(void) {
         child->velocity.vy = 0x400;
         child->velocity.vz = 0;
     }
-    if (effect->frame == 8) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallSparks)];
+    if (effect->frame == FLIGHT_FRAMES) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallLightning)];
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
     }
-    if (effect->frame == 8) {
+    if (effect->frame == FLIGHT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 8) {
+    if (effect->frame >= FLIGHT_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

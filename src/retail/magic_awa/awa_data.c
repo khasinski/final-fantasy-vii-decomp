@@ -23,8 +23,8 @@ static SPRITE_ANIM(12) s_ImpactAnim = {
 };
 
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
-s16 g_MagicStreamLevel = 0;
-s16 g_MagicStreamScale = 0xA00;
+s16 g_MagicBubbleLevel = 0;
+s16 g_MagicBubbleScale = 0xA00;
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_BubbleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBeamLevel = 0;
 VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};

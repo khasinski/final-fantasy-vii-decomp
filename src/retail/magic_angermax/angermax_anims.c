@@ -4,7 +4,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-SPRITE_ANIM(8) g_MagicFlashFrames = {
+SPRITE_ANIM(8) g_MagicExplosionFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_CELL(64, 0, 0, 0, TEXTURE_PAGE, PALETTE(0)),
         SPRITE_FRAME(0, -32, -32, 64, 0, TEXTURE_PAGE, PALETTE(0), 64, 63, 64, 64),

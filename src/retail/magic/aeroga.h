@@ -5,14 +5,14 @@
 
 #define STRIP_COUNT 200
 #define STRIP_COLORS 7
-#define STRIP_LIFETIME 16
+#define STRIP_LIFETIME 16 // a strip ages by two in each frame
 #define SPIRAL_COUNT 8
 
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
-    SVECTOR target;
+    SVECTOR pos; // of a spiral, like the angle, the radius and the growth
+    SVECTOR target; // of the wind, like the index
     s16 angle;
     s16 radius;
     s16 growth;

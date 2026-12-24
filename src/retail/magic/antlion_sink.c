@@ -13,7 +13,8 @@ extern ModelWork* g_MagicShadowWork;
 extern SVECTOR g_MagicSinkRot;
 extern AntlionSinkWork* g_MagicSinkWork;
 
-// Keeps a model on the ground of the pit and draws its shadow, which the engine leaves out here.
+// Keeps a model on the ground of the pit and draws its shadow, which the engine leaves out here. Its callers skip it in
+// a pause, so that the shadow is missing then.
 void MagicUpdateSinkingModel(BattleModel* model, AntlionEffect* effect) {
     model->rootTrans.vy = effect->pos.vy + MagicGetPitHeight(&model->rootTrans);
     if (effect->specialFlags & BATTLE_MODEL_NO_SHADOW) {
@@ -22,6 +23,7 @@ void MagicUpdateSinkingModel(BattleModel* model, AntlionEffect* effect) {
     g_MagicShadowWork->rotation.vx = g_MagicShadowWork->rotation.vy = g_MagicShadowWork->rotation.vz = 0;
     RotMatrixYXZ(&g_MagicShadowWork->rotation, &g_MagicShadowWork->matrix);
     if (model->shadowOffsetZ == -1) {
+        // original bug: x gets the height too
         g_MagicShadowWork->matrix.t[0] = g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
         g_MagicShadowWork->matrix.t[2] = 0;
     } else {
@@ -69,7 +71,8 @@ void MagicSinkBystander(void) {
     }
 }
 
-// A target turns faster and faster on its way to the middle, fades to black and is gone.
+// A target turns around itself and circles the middle faster and faster on its way there, fades to black and is gone.
+// All targets share the angle of the circle, so it grows once for each of them.
 void MagicSwallowTarget(void) {
     AntlionEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[effect->startFrame];

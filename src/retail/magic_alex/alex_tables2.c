@@ -22,7 +22,7 @@ extern SpriteAnim g_MagicSmokeAnim;
 extern s32 g_AlexDebrisModel1[];
 extern s32 g_AlexDebrisModel2[];
 extern s32 g_AlexDebrisModel3[];
-extern s32 g_AlexBallModel[];
+extern s32 g_AlexBlastDiscModel[];
 
 MATRIX g_MagicSpriteMatrix = {0};
 MATRIX g_MagicWaveBaseMat = {{{0, 0, -0x600}, {-0x800, 0, 0}, {0, 0x800, 0}}, {-563, 0, 0x3000}};
@@ -62,11 +62,11 @@ ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmokeDesc2 = {&g_MagicSmokeAnim, {64, 64, 128, SPRITE_POLY_TRANS}, 0, 64};
 SVECTOR g_MagicMouthPos = {0, -4200, 2500};
-TurnWork* g_MagicJetWork = (TurnWork*)getScratchAddr(0);
+VectorWork* g_MagicJetWork = (VectorWork*)getScratchAddr(0);
 SVECTOR g_MagicEyePos[2] = {{-200, -4200, 2500}, {200, -4200, 2500}};
 ProjectWork* g_MagicBeamWork = (ProjectWork*)getScratchAddr(0);
 AlexFireWork* g_MagicFireWork = (AlexFireWork*)getScratchAddr(0);
 AlexSweepWork* g_MagicSweepWork = (AlexSweepWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicBallModel = {
-    g_AlexBallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicBlastDiscModel = {
+    g_AlexBlastDiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

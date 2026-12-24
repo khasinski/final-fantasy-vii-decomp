@@ -4,7 +4,7 @@
 
 extern SpriteRenderDesc g_MagicCharge;
 
-// The light in the hand of the caster.
+// Arcs of lightning around the place where the ball will start.
 void MagicDrawCharge(void) {
     MagicBallEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -43,7 +43,7 @@ void MagicUpdateCharge(void) {
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCharge)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[8], &child->pos);
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[BALL_PART], &child->pos);
         child->depthBias = -g_BattleModels[effect->caster].collisionRadius;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x13F);
     }

@@ -12,7 +12,7 @@ extern s16 g_MagicBoltOrder[BOLT_FRAMES];
 void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix;
-    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c gets it from `pos`
+    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c normalizes the place into it
     s32 flag;
     s16 i;
 
@@ -31,7 +31,7 @@ void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     SetTransMatrix(&matrix);
 }
 
-// The bursts of lightning on the target.
+// A burst at the target: lightning, or a green cloud for LARGE_BURST.
 void MagicDrawBurst(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 

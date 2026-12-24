@@ -3,12 +3,12 @@
 #include "../magic/effect_data.h"
 
 extern s32 g_AtomicPillarModel[];
-extern s32 g_AtomicBallRingModel1[];
-extern s32 g_AtomicBallRingModel2[];
-extern s32 g_AtomicBallRingModel3[];
-extern s32 g_AtomicBallRingModel4[];
-extern s32 g_AtomicBallRingModel5[];
-extern s32 g_AtomicSkyModel[];
+extern s32 g_AtomicBallShellModel1[];
+extern s32 g_AtomicBallShellModel2[];
+extern s32 g_AtomicBallShellModel3[];
+extern s32 g_AtomicBallShellModel4[];
+extern s32 g_AtomicBallShellModel5[];
+extern s32 g_AtomicFloorModel[];
 
 // not used: a thread of blue lightning
 static SPRITE_ANIM(8) s_UnusedAnim = {
@@ -24,7 +24,7 @@ static SPRITE_ANIM(8) s_UnusedAnim = {
     },
 };
 
-static SPRITE_ANIM(16) s_SparkAnim0 = {
+static SPRITE_ANIM(16) s_LightningAnim0 = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -8, -248, 0, 0, PAGE(1, 960, 0), PALETTE(3), 16, 16, 128, 128),
         SPRITE_FRAME(SPRITE_TRANS, -8, -248, 16, 0, PAGE(1, 960, 0), PALETTE(3), 16, 16, 248, 248),
@@ -45,7 +45,7 @@ static SPRITE_ANIM(16) s_SparkAnim0 = {
     },
 };
 
-static SPRITE_ANIM(16) s_SparkAnim1 = {
+static SPRITE_ANIM(16) s_LightningAnim1 = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_FLIP_U | SPRITE_TRANS, -8, -248, 0, 0, PAGE(1, 960, 0), PALETTE(3), 16, 16, 128, 128),
         SPRITE_FRAME(SPRITE_FLIP_U | SPRITE_TRANS, -8, -248, 16, 0, PAGE(1, 960, 0), PALETTE(3), 16, 16, 248, 248),
@@ -183,24 +183,24 @@ SpriteRenderDesc g_MagicLight = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicLightFrames[2] = {(SpriteAnim*)&s_LightAnim0, (SpriteAnim*)&s_LightAnim1};
 ModelRenderDesc g_MagicBlast = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicBlastLight = {(SpriteAnim*)&s_LightAnim1, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicSparkFrames[2] = {(SpriteAnim*)&s_SparkAnim0, (SpriteAnim*)&s_SparkAnim1};
-s16 g_MagicSparkOrder[28] = {
+SpriteRenderDesc g_MagicLightning = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteAnim* g_MagicLightningFrames[2] = {(SpriteAnim*)&s_LightningAnim0, (SpriteAnim*)&s_LightningAnim1};
+s16 g_MagicLightningOrder[28] = {
     0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15,
 };
 ModelRenderDesc g_MagicPillar = {g_AtomicPillarModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicBallLevel = 0;
 s16 g_MagicBallStep = 0;
 VECTOR g_MagicBallScale = {0x2C00, 0x2C00, 0x2C00};
-VECTOR g_MagicBallGlowScale = {0x1200, 0x1200, 0x1200};
-ModelRenderDesc g_MagicBallRing = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
+VECTOR g_MagicBallStarScale = {0x1200, 0x1200, 0x1200};
+ModelRenderDesc g_MagicBallShell = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicBall = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicBallRingModels[5] = {
-    g_AtomicBallRingModel1, g_AtomicBallRingModel2, g_AtomicBallRingModel3, g_AtomicBallRingModel4,
-    g_AtomicBallRingModel5,
+s32* g_MagicBallShellModels[5] = {
+    g_AtomicBallShellModel1, g_AtomicBallShellModel2, g_AtomicBallShellModel3, g_AtomicBallShellModel4,
+    g_AtomicBallShellModel5,
 };
-s16 g_MagicBallRingOrder[] = {
+s16 g_MagicBallShellOrder[] = {
     0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 1, 1, 2, 2, 3, 3, 4, 4, 1, 1, 2, 2, 3, 3, 4, 4, 1, 2, 3, 4,
 };
-s16 g_MagicSkyLevel = 0;
-ModelRenderDesc g_MagicSky = {g_AtomicSkyModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+s16 g_MagicFloorLevel = 0;
+ModelRenderDesc g_MagicFloor = {g_AtomicFloorModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
