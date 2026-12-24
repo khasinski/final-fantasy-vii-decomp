@@ -53,10 +53,10 @@ void MagicDrawFlash(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0x80;
-        g_BattleStageFarColor.g = 0x80;
-        g_BattleStageFarColor.b = 0x80;
-        g_BattleStageFade = 0x1000;
+        g_BattleStageTint.color.r = 0x80;
+        g_BattleStageTint.color.g = 0x80;
+        g_BattleStageTint.color.b = 0x80;
+        g_BattleStageTint.level = 0x1000;
         SET_MOVE_PRIM(&g_MagicPaletteMove);
         g_MagicPaletteMove.to.x = 0x140;
         g_MagicPaletteMove.to.y = 0x1F8;
@@ -66,8 +66,8 @@ void MagicDrawFlash(void) {
         g_MagicPaletteMove.fromY = 8;
         AddPrim(&g_cDb->otFront[1], &g_MagicPaletteMove);
     } else if (effect->frame == 6) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        g_BattleStageFade = 0x800;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+        g_BattleStageTint.level = 0x800;
         SET_MOVE_PRIM(&g_MagicPaletteMove);
         g_MagicPaletteMove.to.x = 0x140;
         g_MagicPaletteMove.to.y = 0x1F8;
@@ -96,9 +96,9 @@ void MagicUpdateAttack(void) {
     frame = effect->frame;
     if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
-            g_BattleStageFarColor.r = 0;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 0;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.b = 0;
             BattleFixedPointRampUpdateInit(0x1000, DARKEN_LENGTH);
             BattleEnqueueStoreImage(&g_MagicPictureFrom, g_MagicPicture);
         }
@@ -170,10 +170,10 @@ void MagicUpdateAttack(void) {
             MagicToggleTargets();
         }
         if (frame == STROKE_LENGTH - 1) {
-            g_BattleStageFarColor.r = 0;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.b = 0;
-            g_BattleStageFade = 0x800;
+            g_BattleStageTint.color.r = 0;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.b = 0;
+            g_BattleStageTint.level = 0x800;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicCutTargets)];
             child->startFrame = 0;
             MagicToggleTargets();
@@ -185,7 +185,7 @@ void MagicUpdateAttack(void) {
         // never: every shorter time belongs to an act above
     } else if (frame < g_MagicCutLength) {
         if (frame == g_MagicCutLength - 1) {
-            g_BattleStageFade = 0;
+            g_BattleStageTint.level = 0;
         }
     } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
         if (frame == 0) {

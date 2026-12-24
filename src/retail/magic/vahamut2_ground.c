@@ -115,7 +115,7 @@ void MagicDrawGround(void) {
     if (frame < FLIGHT_FRAMES) {
         if (frame < RISE_FRAMES) {
             t = (frame << 12) / RISE_FRAMES;
-            g_MagicGroundDesc.color = g_BattleStageFade + ((-g_BattleStageFade * t) >> 12);
+            g_MagicGroundDesc.color = g_BattleStageTint.level + ((-g_BattleStageTint.level * t) >> 12);
             if (!g_BattlePaused) {
                 g_MagicGroundMatrix.t[1] -= 111;
             }
@@ -144,7 +144,7 @@ void MagicDrawGround(void) {
         CompMatrix(&g_MagicView, &g_MagicGroundMatrix, &g_MagicGroundWork->matrix);
         SetRotMatrix(&g_MagicGroundWork->matrix);
         SetTransMatrix(&g_MagicGroundWork->matrix);
-        SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+        SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
         g_BattlePrim = BattleModelAddPrims(&g_MagicGroundDesc, g_cDb->ot, 12, g_BattlePrim);
     } else {
         frame -= FLIGHT_FRAMES;

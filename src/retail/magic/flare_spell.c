@@ -142,8 +142,8 @@ void MagicUpdateFlare(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame < 10) {
-        g_BattleStageFarColor.r = 32;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 32;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 358;
     } else {
         level = 0xE00;
@@ -159,10 +159,10 @@ void MagicUpdateFlare(void) {
     }
     if (effect->frame >= 70) {
         level = 0;
-        g_BattleStageFarColor.r = 0;
+        g_BattleStageTint.color.r = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

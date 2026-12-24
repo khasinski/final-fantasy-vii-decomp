@@ -358,7 +358,7 @@ void MagicUpdateAttack(void) {
     }
     level = 0;
     if (effect->frame < STAGE_DARKEN_FRAME) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     } else if (effect->frame < STAGE_DARKEN_FRAME + STAGE_FADE_FRAMES) {
         level = (effect->frame - STAGE_DARKEN_FRAME) * STAGE_LEVEL_STEP;
     } else if (effect->frame < STAGE_BRIGHTEN_FRAME) {
@@ -377,7 +377,7 @@ void MagicUpdateAttack(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

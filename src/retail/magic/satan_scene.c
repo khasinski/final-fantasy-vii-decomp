@@ -262,7 +262,7 @@ void MagicUpdateSatan(void) {
     if (effect->frame < 16) {
         fade = 0;
     } else if (effect->frame >= 16 && effect->frame < 32) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = (effect->frame - 16) << 7;
     } else {
         if (effect->frame < effect->timer) {
@@ -299,7 +299,7 @@ void MagicUpdateSatan(void) {
         g_BattleMenuLocked = 0;
         g_MagicFlags |= SCENE_DONE | SCENE_SECOND_PART | SCENE_FIRST_PART;
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 

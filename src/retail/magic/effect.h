@@ -23,6 +23,15 @@ extern void* g_BattleStageFirstPart;
 extern DB g_db[2];
 extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
+// A colour and how far something has faded to it, 0x1000 = fully.
+typedef struct {
+    CVECTOR color;
+    s16 level;
+} ColorFade;
+
+// Of the stage. Effects that set only the colour call it g_BattleStageFarColor.
+extern ColorFade g_BattleStageTint;
+
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 
 // The primitives of an effect are written into two pages in turn. Its first task gives the page of each frame:
@@ -67,11 +76,6 @@ typedef struct {
 
 // A model that is drawn at once is described in the scratchpad.
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
-
-#define SET_STAGE_FADE(level)                                                                                          \
-    do {                                                                                                               \
-        g_BattleStageFade = level;                                                                                     \
-    } while (0)
 
 // MagicStart, MagicCardResolve and the callbacks for each target always get (targets or target, caster), also where
 // a function needs only one of them.

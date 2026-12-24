@@ -2,7 +2,6 @@
 #include "catastro.h"
 
 extern s32 g_dbIndex;
-extern s16 g_BattleStageFade;
 
 extern ModelRenderDesc g_MagicStageModel;
 extern MATRIX g_MagicStageMat;
@@ -31,8 +30,8 @@ void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     SetTransMatrix(&g_MagicStageMat);
 
     g_MagicStageModel.model = g_BattleStageFirstPart;
-    g_MagicStageModel.color = g_BattleStageFade;
-    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+    g_MagicStageModel.color = g_BattleStageTint.level;
+    SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_BattlePrim = MagicDrawModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
 
     SetGeomOffset(ox, oy);

@@ -414,14 +414,14 @@ void MagicFadeOthers(void) {
         }
     }
     if (effect->frame < FADE_OUT_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 409;
     } else if (effect->frame >= FADE_IN_START) {
         level = 0x1000 - (effect->frame - FADE_IN_START) * 512;
     } else {
         level = 0x1000;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     if (effect->frame >= RAISE_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
@@ -431,7 +431,7 @@ void MagicFadeOthers(void) {
             g_BattleModels[i].colorG = g_MagicSavedLooks[i].colorG;
             g_BattleModels[i].colorB = g_MagicSavedLooks[i].colorB;
         }
-        g_BattleStageFade = 0;
+        g_BattleStageTint.level = 0;
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

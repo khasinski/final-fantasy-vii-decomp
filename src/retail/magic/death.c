@@ -314,7 +314,7 @@ void MagicUpdateDeath(void) {
     }
     frame = effect->frame;
     if (frame < DARK_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
     } else if (frame >= BRIGHTEN_FRAME) {
         level = DARK_LEVEL - ((frame - BRIGHTEN_FRAME) << 8);
@@ -328,7 +328,7 @@ void MagicUpdateDeath(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 

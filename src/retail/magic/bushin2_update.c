@@ -269,9 +269,9 @@ void MagicUpdateBushin(void) {
                 if (g_MagicRound == LAST_ROUND - 1) {
                     g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
                 } else {
-                    g_BattleStageFarColor.r = g_MagicStageColors[g_MagicRound].r;
-                    g_BattleStageFarColor.g = g_MagicStageColors[g_MagicRound].g;
-                    g_BattleStageFarColor.b = g_MagicStageColors[g_MagicRound].b;
+                    g_BattleStageTint.color.r = g_MagicStageColors[g_MagicRound].r;
+                    g_BattleStageTint.color.g = g_MagicStageColors[g_MagicRound].g;
+                    g_BattleStageTint.color.b = g_MagicStageColors[g_MagicRound].b;
                 }
             }
             PLAY_SOUND_AT(&CASTER_ROOT->trans, AKAO_PLAY_SLOT2, 0x13C);
@@ -315,7 +315,7 @@ void MagicUpdateBushin(void) {
         g_MagicRound++;
     }
     if (effect->frame == SCENE_BACK_FRAME) {
-        g_BattleStageFade = 0;
+        g_BattleStageTint.level = 0;
         g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
     }
     if (++effect->frame == ATTACK_FRAMES) {

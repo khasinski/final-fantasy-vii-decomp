@@ -83,22 +83,22 @@ void MagicUpdateFade(void) {
                 frame = (frame << 12) / 40;
                 level = ((frame << 12) >> 12) - 0x1000;
             } else {
-                SET_STAGE_FADE(0);
+                g_BattleStageTint.level = 0;
                 effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
     }
     if (level > 0) {
-        g_BattleStageFarColor.r = 16;
-        g_BattleStageFarColor.g = 16;
-        g_BattleStageFarColor.b = 0;
-        SET_STAGE_FADE(level);
+        g_BattleStageTint.color.r = 16;
+        g_BattleStageTint.color.g = 16;
+        g_BattleStageTint.color.b = 0;
+        g_BattleStageTint.level = level;
     } else {
-        g_BattleStageFarColor.r = 255;
-        g_BattleStageFarColor.g = 255;
-        g_BattleStageFarColor.b = 255;
-        SET_STAGE_FADE(-level);
+        g_BattleStageTint.color.r = 255;
+        g_BattleStageTint.color.g = 255;
+        g_BattleStageTint.color.b = 255;
+        g_BattleStageTint.level = -level;
     }
     if (!g_BattlePaused) {
         effect->frame++;

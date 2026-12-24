@@ -367,7 +367,7 @@ void MagicCardTrigger(void) {
     if (effect->frame < DARKEN_FRAME) {
         level = 0;
     } else if (effect->frame < CARD_RESOLVE_FRAME) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = (effect->frame - DARKEN_FRAME) * 341;
     } else if (effect->frame >= LIGHTEN_FRAME) {
         level = 0x1000 - (effect->frame - LIGHTEN_FRAME) * 512;
@@ -378,6 +378,6 @@ void MagicCardTrigger(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }

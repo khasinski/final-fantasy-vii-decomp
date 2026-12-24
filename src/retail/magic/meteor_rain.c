@@ -424,9 +424,9 @@ void MagicUpdateMeteorRain(void) {
         }
     }
     if (effect->frame < 16) {
-        g_BattleStageFarColor.r = 0x54;
-        g_BattleStageFarColor.g = 0x1C;
-        g_BattleStageFarColor.b = 4;
+        g_BattleStageTint.color.r = 0x54;
+        g_BattleStageTint.color.g = 0x1C;
+        g_BattleStageTint.color.b = 4;
         fade = effect->frame * 144;
     } else if (effect->frame < LIGHTEN_FRAME) {
         fade = 0x900;
@@ -446,7 +446,7 @@ void MagicUpdateMeteorRain(void) {
         fade = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 

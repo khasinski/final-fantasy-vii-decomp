@@ -5,12 +5,6 @@ extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
 extern s16 g_BattleReflectTargetMask;
 
-// The statement macro ends a scheduling region: a plain assignment or an inline function gives one instruction less.
-#define SET_VEIL_LEVEL(level)                                                                                          \
-    do {                                                                                                               \
-        g_MagicVeilLevel = level;                                                                                      \
-    } while (0)
-
 // Frames of the attack
 #define SOUND_FRAME 24
 #define GLINTS_START 25
@@ -138,8 +132,8 @@ void MagicUpdateSuperFlare(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame < 10) {
-        g_MagicVeilColor.r = g_MagicVeilColor.g = g_MagicVeilColor.b = 255;
-        g_MagicVeilColor.cd = 1;
+        g_MagicVeil.color.r = g_MagicVeil.color.g = g_MagicVeil.color.b = 255;
+        g_MagicVeil.color.cd = 1;
         level = effect->frame * 409;
     } else {
         level = 0x1000;
@@ -159,10 +153,10 @@ void MagicUpdateSuperFlare(void) {
         event->target = g_MagicTarget;
     }
     if (effect->frame >= ATTACK_FRAMES) {
-        g_MagicVeilColor.cd = 0;
+        g_MagicVeil.color.cd = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_VEIL_LEVEL(level);
+    g_MagicVeil.level = level;
     effect->frame++;
 }
 

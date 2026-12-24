@@ -235,8 +235,8 @@ void MagicUpdateMoon(void) {
         }
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = 0x40;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0x40;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = effect->frame << 8;
     } else if (effect->frame < STAGE_FADE_OUT) {
         fade = STAGE_LEVEL;
@@ -252,11 +252,11 @@ void MagicUpdateMoon(void) {
     }
     if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
-        g_BattleStageFarColor.r = 0;
+        g_BattleStageTint.color.r = 0;
         effect->startFrame = EFFECT_DONE;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 

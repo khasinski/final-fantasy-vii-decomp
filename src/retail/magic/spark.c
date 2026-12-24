@@ -299,7 +299,7 @@ void MagicUpdate(void) {
         }
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         size = effect->frame * 320;
     } else if (effect->frame >= 72) {
         size = 0xA00 - (effect->frame - 72) * 320;
@@ -322,7 +322,7 @@ void MagicUpdate(void) {
         size = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(size);
+    g_BattleStageTint.level = size;
     effect->frame++;
 }
 

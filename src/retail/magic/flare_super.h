@@ -4,8 +4,7 @@
 #include "flare_spell.h"
 
 extern s32 g_MagicTarget;
-extern CVECTOR g_MagicVeilColor; // cd: whether it is drawn
-extern s16 g_MagicVeilLevel;
+extern ColorFade g_MagicVeil; // color.cd: whether it is drawn
 
 void MagicUpdateVeil(void);
 void MagicDrawVeil(u8 r, u8 g, u8 b);

@@ -92,7 +92,7 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        SET_STAGE_FADE(0x1000);
+        g_BattleStageTint.level = 0x1000;
     }
     if (effect->frame == 13) {
         BattleFixedPointRampInit(2);
