@@ -60,7 +60,7 @@ void MagicDrawRing(void) {
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = level = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= RING_FADE_FRAME) {
         SCRATCH_MODEL->color = level - (effect->frame - RING_FADE_FRAME) * 10;
@@ -89,7 +89,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// The light on the horizon before the flash.
+// The light on the horizon while the flash builds up.
 void MagicDrawGlow(void) {
     SVECTOR rotation;
     MATRIX matrix;

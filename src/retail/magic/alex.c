@@ -14,7 +14,7 @@
 #define BEAM_FRAMES 30
 #define BLAST_FRAMES 5
 #define PILLAR_FRAMES 20
-#define WHITEOUT_FRAMES 21
+#define END_FRAMES 21 // the whiteout covers the screen
 
 #define DARKEN_FRAME (START_FRAMES + PIT_FRAMES + GROUND_FRAMES + RISE_FRAMES + DEBRIS_FRAMES)
 
@@ -116,7 +116,7 @@ void MagicUpdateAlexander(void) {
             BattleSetLoadTimToVram(g_MagicBeamTexture, 0, 0, 0);
         }
         if (frame == 1) {
-            // The texture of the ground is loaded over the used one.
+            // The texture of the whiteout; it goes to the video memory at the end of the pillar.
             event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
             event->u.file = 1;
             event->buffer = g_MagicTexture;
@@ -182,7 +182,7 @@ void MagicUpdateAlexander(void) {
             BattleWaitCdrom();
             BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
         }
-    } else if ((frame -= PILLAR_FRAMES) < WHITEOUT_FRAMES) {
+    } else if ((frame -= PILLAR_FRAMES) < END_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawWhiteout);
         }

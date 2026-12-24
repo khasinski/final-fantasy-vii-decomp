@@ -18,7 +18,7 @@ typedef struct {
 } AlexSubSlot;
 
 typedef struct {
-    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model
+    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;

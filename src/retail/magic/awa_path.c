@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "awa.h"
 
-#define FLIGHT_FRAMES 20 // of the bubbles and the beam
+#define FLIGHT_FRAMES 20 // of the bubbles
 #define STREAM_FRAME 30
 #define HIT_FRAME 60
 #define ATTACK_FRAMES 70

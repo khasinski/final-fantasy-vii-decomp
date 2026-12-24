@@ -172,7 +172,7 @@ void MagicDrawSmoke(void) {
     }
 }
 
-// Smoke spirals up around the target.
+// Smoke spirals up around the target; depth is the radius. Nothing starts this.
 void MagicUpdateSpiral(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* smoke;

@@ -24,8 +24,8 @@ void MagicDrawStream(s16 width, s16 phase, s16 step, s16 level) {
     u16 tpage;
     s32 color;
     POLY_FT4* prim;
-    s16 left;
-    s16 right;
+    s16 sway;
+    s16 nextSway;
     s16 i;
 
     color = FT4_CODE_TRANS | (level << 16) | (level << 8) | level;
@@ -33,12 +33,12 @@ void MagicDrawStream(s16 width, s16 phase, s16 step, s16 level) {
     clut = GetClut(0x80, 0x1E4);
     prim = (POLY_FT4*)g_MagicPrimBuffer;
     for (i = 0; i < STREAM_STEPS; i++) {
-        left = (rsin(phase + i * step) * width) >> 12;
-        right = (rsin(phase + (i + 1) * step) * width) >> 12;
-        corners[0].vx = left - STREAM_WIDTH / 2;
-        corners[1].vx = left + STREAM_WIDTH / 2;
-        corners[2].vx = right - STREAM_WIDTH / 2;
-        corners[3].vx = right + STREAM_WIDTH / 2;
+        sway = (rsin(phase + i * step) * width) >> 12;
+        nextSway = (rsin(phase + (i + 1) * step) * width) >> 12;
+        corners[0].vx = sway - STREAM_WIDTH / 2;
+        corners[1].vx = sway + STREAM_WIDTH / 2;
+        corners[2].vx = nextSway - STREAM_WIDTH / 2;
+        corners[3].vx = nextSway + STREAM_WIDTH / 2;
         corners[0].vy = corners[1].vy = STREAM_Y(i) - STREAM_HEIGHT / 2;
         corners[2].vy = corners[3].vy = STREAM_Y(i + 1) - STREAM_HEIGHT / 2;
         corners[0].vx <<= 3;

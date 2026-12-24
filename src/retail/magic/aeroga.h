@@ -25,8 +25,8 @@ typedef struct {
 typedef struct {
     s16 active;
     s16 frame;
-    SVECTOR from;
-    SVECTOR to;
+    SVECTOR head; // the newer end
+    SVECTOR tail;
 } MagicStrip;
 
 typedef struct {

@@ -3,9 +3,8 @@
 #include <psxsdk/inline_c.h>
 #include "brizag2.h"
 #include "brizag_pillar.h"
+#include "effect_prims.h"
 #include "gte_far_color.h"
-
-#define POLY_G4_SEMI_TRANS 0x3A000000
 
 // The variables of the renderer, in the scratchpad.
 typedef struct {
@@ -13,9 +12,9 @@ typedef struct {
     SVECTOR bend;
     MATRIX view;
     MATRIX turn;
-    SVECTOR outer[2]; // the ends of a segment
-    SVECTOR inner[2];
-    SVECTOR ridge[2];
+    SVECTOR middle[2]; // the ends of a segment
+    SVECTOR top[2];
+    SVECTOR bottom[2];
     CVECTOR colors[4];
     CVECTOR shaded[2];
     s32 pad98[2];
@@ -47,7 +46,7 @@ extern u16 g_BattleSennkokuCandidateMask;
 void MagicDrawPillar(void) {
     MagicPillarWork* work = (MagicPillarWork*)0x1F800000;
     POLY_G4* prim = g_MagicPrimBuffer;
-    POLY_G4* back;
+    POLY_G4* lower;
     MagicPillarEffect* effect = CURRENT_EFFECT;
     s32 level;
     s32 count;
@@ -66,15 +65,15 @@ void MagicDrawPillar(void) {
     work->bend.vy = effect->segmentAngle;
     work->bend.vz = 0;
     RotMatrix(&work->bend, &work->turn);
-    work->outer[1].vx = effect->radius;
-    work->outer[1].vy = 0;
-    work->outer[1].vz = 0;
-    work->inner[1].vx = effect->radius - effect->taper - effect->taper;
-    work->inner[1].vy = -effect->halfHeight;
-    work->inner[1].vz = 0;
-    work->ridge[1].vx = effect->radius - effect->taper;
-    work->ridge[1].vy = effect->halfHeight;
-    work->ridge[1].vz = 0;
+    work->middle[1].vx = effect->radius;
+    work->middle[1].vy = 0;
+    work->middle[1].vz = 0;
+    work->top[1].vx = effect->radius - effect->taper - effect->taper;
+    work->top[1].vy = -effect->halfHeight;
+    work->top[1].vz = 0;
+    work->bottom[1].vx = effect->radius - effect->taper;
+    work->bottom[1].vy = effect->halfHeight;
+    work->bottom[1].vz = 0;
     *(s32*)&work->colors[0] = g_MagicPillarColors[effect->palette];
     *(s32*)&work->colors[1] = g_MagicPillarColors[effect->palette + 1];
     *(s32*)&work->colors[2] = g_MagicPillarColors[effect->palette + 2];
@@ -92,53 +91,53 @@ void MagicDrawPillar(void) {
     half = count / 2;
     gte_SetTransMatrix(&work->view);
     for (i = 0; i < count; i++) {
-        back = prim + 1;
-        work->outer[0] = work->outer[1];
+        lower = prim + 1;
+        work->middle[0] = work->middle[1];
         gte_SetRotMatrix(&work->turn);
-        TURN(&work->outer[0]);
-        work->inner[0] = work->inner[1];
+        TURN(&work->middle[0]);
+        work->top[0] = work->top[1];
         gte_stlvnl(&work->turned);
-        TURN(&work->inner[0]);
-        SET_TURNED(&work->outer[1]);
-        work->ridge[0] = work->ridge[1];
+        TURN(&work->top[0]);
+        SET_TURNED(&work->middle[1]);
+        work->bottom[0] = work->bottom[1];
         gte_stlvnl(&work->turned);
-        TURN(&work->ridge[0]);
-        SET_TURNED(&work->inner[1]);
+        TURN(&work->bottom[0]);
+        SET_TURNED(&work->top[1]);
         gte_stlvnl(&work->turned);
-        SET_TURNED(&work->ridge[1]);
+        SET_TURNED(&work->bottom[1]);
         gte_SetRotMatrix(&work->view);
-        gte_ldv3(&work->outer[0], &work->outer[1], &work->ridge[1]);
+        gte_ldv3(&work->middle[0], &work->middle[1], &work->bottom[1]);
         gte_rtpt();
         level = ((i < half ? i + 1 : count - i) << 12) / half;
-        gte_stsxy3(&back->x0, &back->x1, &back->x3);
-        gte_ldv3(&work->inner[0], &work->inner[1], &work->ridge[0]);
+        gte_stsxy3(&lower->x0, &lower->x1, &lower->x3);
+        gte_ldv3(&work->top[0], &work->top[1], &work->bottom[0]);
         gte_rtpt();
         setPolyG4(prim);
-        setPolyG4(back);
-        *(s32*)&prim->x2 = *(s32*)&back->x0;
-        *(s32*)&prim->x3 = *(s32*)&back->x1;
-        gte_stsxy3(&prim->x0, &prim->x1, &back->x2);
+        setPolyG4(lower);
+        *(s32*)&prim->x2 = *(s32*)&lower->x0;
+        *(s32*)&prim->x3 = *(s32*)&lower->x1;
+        gte_stsxy3(&prim->x0, &prim->x1, &lower->x2);
         gte_avsz3();
         gte_stotz(&work->otz);
         gte_SetFarColor(work->colors[1].r, work->colors[1].g, work->colors[1].b);
         gte_ldrgb(&work->colors[0]);
         gte_lddp(level);
         gte_dpcs();
-        *(s32*)&prim->r0 = *(s32*)&work->shaded[0] | POLY_G4_SEMI_TRANS;
+        *(s32*)&prim->r0 = *(s32*)&work->shaded[0] | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         *(s32*)&prim->r2 = *(s32*)&work->shaded[1];
-        *(s32*)&back->r0 = *(s32*)&work->shaded[1] | POLY_G4_SEMI_TRANS;
-        *(s32*)&back->r2 = *(s32*)&work->shaded[0];
+        *(s32*)&lower->r0 = *(s32*)&work->shaded[1] | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        *(s32*)&lower->r2 = *(s32*)&work->shaded[0];
         gte_strgb(&work->shaded[0]);
         gte_SetFarColor(work->colors[3].r, work->colors[3].g, work->colors[3].b);
         gte_ldrgb(&work->colors[2]);
         gte_dpcs();
         *(s32*)&prim->r1 = *(s32*)&work->shaded[0];
-        *(s32*)&back->r3 = *(s32*)&work->shaded[0];
+        *(s32*)&lower->r3 = *(s32*)&work->shaded[0];
         gte_strgb(&work->shaded[1]);
         *(s32*)&prim->r3 = *(s32*)&work->shaded[1];
-        *(s32*)&back->r1 = *(s32*)&work->shaded[1];
+        *(s32*)&lower->r1 = *(s32*)&work->shaded[1];
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
-        addPrim(&g_cDb->ot[work->otz >> 2], back);
+        addPrim(&g_cDb->ot[work->otz >> 2], lower);
         g_BattleSennkokuTargetMask += 2;
         g_BattleSennkokuCandidateMask += 2;
         prim += 2;

@@ -35,7 +35,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
     ICE_MODEL->model = g_MagicIce;                                                                                     \
     ICE_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;                                                             \
     ICE_MODEL->uvOffset = 0;                                                                                           \
-    ICE_MODEL->tpage = 0x20;                                                                                           \
+    ICE_MODEL->tpage = BLEND_ADD;                                                                                      \
     ICE_MODEL->clut = 0;                                                                                               \
     g_MagicPrimBuffer = BattleModelAddPrims(ICE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer)
 
@@ -46,7 +46,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
         }                                                                                                              \
     }
 
-// Falls apart from the bottom up.
+// Comes apart from the top down: the pieces rise and fade.
 void MagicDrawFallingIce(void) {
     SVECTOR angles;
     MATRIX matrix;

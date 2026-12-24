@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
@@ -10,7 +11,7 @@ void MagicRotateScale(s16* angles, MATRIX* matrix, VECTOR* scale);
 
 extern s16 g_MagicSines[1025]; // a quarter of the circle
 
-// The higher a face is, the later it goes.
+// The higher a face is, the sooner it comes loose; the later ones rise faster.
 void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
     MagicIceFace* face = (MagicIceFace*)(list + 1);
     s32 shard = work->shard;
@@ -60,7 +61,7 @@ void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
         } else {
             g_MagicShards[shard].spinZ = -(((random >> 3) & 7) * 12);
         }
-        g_MagicShards[shard].gravity = -((y + lag) * ((random & 3) + 2));
+        g_MagicShards[shard].rise = -((y + lag) * ((random & 3) + 2));
         shard++;
         face++;
     }
@@ -114,7 +115,7 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
                 if (!g_BattlePaused) {
                     g_MagicShards[shard].angles[0] += g_MagicShards[shard].spinX;
                     g_MagicShards[shard].angles[2] += g_MagicShards[shard].spinZ;
-                    g_MagicShards[shard].height += g_MagicShards[shard].gravity;
+                    g_MagicShards[shard].height += g_MagicShards[shard].rise;
                     g_MagicShards[shard].age++;
                 }
             }
@@ -153,7 +154,7 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
                 gte_lddp(fade);
                 gte_dpct();
                 gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
-                setcode(prim, 0x32);
+                setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
                 addPrim(&work->ot[work->otz >> shift], prim);
                 prim++;
             }

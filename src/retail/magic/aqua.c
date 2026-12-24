@@ -30,7 +30,7 @@ typedef struct {
     SVECTOR pos;
     s16 radius;
     s16 width;
-    s16 rise;
+    s16 bottom; // of the box, below pos
     s16 height;
     s16 scale;
     s16 pad16;
@@ -84,7 +84,7 @@ void MagicDrawDrops(void) {
     }
 }
 
-// Adds drops, darkens the stage, and hits all targets at the end.
+// Adds drops, darkens the stage, and hits all targets near the end.
 void MagicUpdateRain(void) {
     MagicRainEffect* effect;
     MagicRainEffect* drops;
@@ -105,7 +105,7 @@ void MagicUpdateRain(void) {
         for (i = 0; i < DROPS_PER_FRAME; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicDrops[drop].pos.vx = effect->pos.vx + rand() % effect->width - effect->radius;
-            g_MagicDrops[drop].pos.vy = effect->pos.vy - rand() % effect->height + effect->rise;
+            g_MagicDrops[drop].pos.vy = effect->pos.vy - rand() % effect->height + effect->bottom;
             g_MagicDrops[drop].pos.vz = effect->pos.vz + rand() % effect->width - effect->radius;
             size = (effect->scale * scale) >> 12;
             g_MagicDrops[drop].size = size;
@@ -157,9 +157,9 @@ void MagicBeginRain(void) {
     effect->width = 5120;
     effect->scale = 2995;
     half = -(effect->pos.vy >> 1);
-    effect->rise = half;
+    effect->bottom = half;
     effect->height = half * 3;
-    effect->rise <<= 1;
+    effect->bottom <<= 1;
 }
 
 void MagicStart(s32 targets, s32 caster) {

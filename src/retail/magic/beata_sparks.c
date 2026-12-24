@@ -3,8 +3,7 @@
 #include <psxsdk/inline_c.h>
 
 #define SPARK_COUNT 120
-#define FLOW_COUNT 16
-#define CLEAR_RADIUS 800 // no spark starts closer to the center
+#define CLEAR_RADIUS 800 // no spark starts closer to the middle on either axis of the stage
 #define SPARK_FRAMES 54
 #define SPAWN_FRAMES 12
 #define SPARKS_PER_FRAME (SPARK_COUNT / SPAWN_FRAMES)
@@ -86,7 +85,8 @@ void MagicAddSpark(MagicSparkWork* work, SVECTOR* pos, SVECTOR* from) {
     work->prims = next;
 }
 
-// Every spark is carried by the two flows nearest to it.
+// Every spark is carried by the flow nearest to it, and half as much by the one that was the nearest before that one
+// was found in the list.
 MagicSparkPrims* MagicMoveSparks(MagicSparkWork* work) {
     s32 i;
     s32 x;
