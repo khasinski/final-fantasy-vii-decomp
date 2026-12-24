@@ -16,6 +16,7 @@ from collections import Counter
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import get_ident
 
 from elftools.elf.elffile import ELFFile
 from extract_assets import place_assets, write_assets
@@ -330,6 +331,7 @@ class DirectCache:
         key = hashlib.sha256(text.encode()).hexdigest()
         self.folder = Path(store) / "direct" / key[:2] / key
         self.inputs = []  # of the object that find returned
+        self.name = Path(src).name.encode()
 
     def find(self):
         for entry in self.folder.glob("*.json"):
@@ -338,8 +340,11 @@ class DirectCache:
                 if saved["inputs"] == input_state(
                     [p for p, *_ in saved["inputs"]], self.version
                 ):
-                    self.inputs = [p for p, *_ in saved["inputs"]]
-                    return (entry.with_suffix(".o")).read_bytes()
+                    data = entry.with_suffix(".o").read_bytes()
+                    # The debug symbols name the source. One entry once held another file.
+                    if self.name in data:
+                        self.inputs = [p for p, *_ in saved["inputs"]]
+                        return data
             except (OSError, ValueError):
                 continue
         return None
@@ -353,7 +358,7 @@ class DirectCache:
         name = hashlib.sha256(state.encode()).hexdigest()[:32]
         self.folder.mkdir(parents=True, exist_ok=True)
         for suffix, data in ((".o", obj.read_bytes()), (".json", state.encode())):
-            temporary = self.folder / f"{name}{suffix}.{os.getpid()}"
+            temporary = self.folder / f"{name}{suffix}.{os.getpid()}.{get_ident()}"
             temporary.write_bytes(data)
             temporary.replace(self.folder / (name + suffix))
 
@@ -463,16 +468,21 @@ def compile_unit(src, version, folder, info, target, plan=None):
             Path(f"{obj}.d").write_text(f"{obj}: {' '.join(direct.inputs)}\n")
             return obj
     started = time.time_ns()
-    with obj.with_suffix(".log").open("wb") as log:
-        proc = subprocess.run(
-            ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
-        )
-        if proc.returncode:
-            unknown = missing_assets(version, module)
-            hint = f" ({module}: no matched code leads to {', '.join(unknown)})" if unknown else ""
-            raise RuntimeError(f"compiler failed for {src}, see {log.name}{hint}")
-    if direct:
-        direct.add(obj, started)
+    # Another run in this worktree may compile the same file, so each works in a folder of its own.
+    with TemporaryDirectory(dir=obj.parent, prefix=".cc-") as private:
+        fresh = Path(private) / obj.name
+        with obj.with_suffix(".log").open("wb") as log:
+            proc = subprocess.run(
+                ["tools/scripts/cc.sh", src, fresh], check=False, env=env, stderr=log
+            )
+            if proc.returncode:
+                unknown = missing_assets(version, module)
+                hint = f" ({module}: no matched code leads to {', '.join(unknown)})" if unknown else ""
+                raise RuntimeError(f"compiler failed for {src}, see {log.name}{hint}")
+        if direct:
+            direct.add(fresh, started)
+        fresh.replace(obj)
+        Path(f"{fresh}.d").replace(f"{obj}.d")
     return obj
 
 
