@@ -1,7 +1,7 @@
 #include "chocobo_retail.h"
 
 // The price of no to three tickets in the classes C to S.
-s32 g_ChocoboBetCost[4][4] = {
+s32 g_ChocoboBetCost[NUM_CHOCOBO_CLASSES][CHOCOBO_MAX_BETS + 1] = {
     {0, 100, 200, 300},
     {0, 200, 400, 600},
     {0, 300, 600, 900},
@@ -45,8 +45,8 @@ ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS] = {
 SPRT g_ChocoboBetBackground = CHOCOBO_SPRITE(PRIM_SPRT, 0, 0, 0, 0, getClut(320, 492), 256, 231);
 SPRT g_ChocoboBetBackgroundRight = CHOCOBO_SPRITE(PRIM_SPRT, 256, 0, 0, 0, getClut(320, 492), 64, 231);
 
-// An empty textured triangle sets the draw page for the following 16x16 sprites.
-POLY_FT3 g_ChocoboDigitPage = {7 << 24, 0x80, 0x80, 0x80, PRIM_FT3};
+// An empty textured triangle. Sprites have no texture page of their own: they use the one that it leaves.
+POLY_FT3 g_ChocoboTexturePage = {7 << 24, 0x80, 0x80, 0x80, PRIM_FT3};
 
 s32 g_ChocoboPreviewFrame = 0;
 
@@ -59,7 +59,7 @@ s32 g_ChocoboPreviewFrame = 0;
      right, bottom, uRight, vBottom, 0, right, top, uRight, vTop, 0}
 
 // The frames of the bet menu, ten for each class.
-POLY_FT4 g_ChocoboBetPanels[4 * CHOCOBO_BET_PANELS] = {
+POLY_FT4 g_ChocoboBetPanels[NUM_CHOCOBO_CLASSES * CHOCOBO_BET_PANELS] = {
     // Class C
     PANEL(PRIM_FT4, 6, 37, 238, 3, 0, 221, 231, 188, getClut(320, 489), PANEL_PAGE(1, 320)), // Heading
     PANEL(PRIM_FT4, 238, 37, 314, 3, 124, 113, 199, 80, getClut(320, 489), PANEL_PAGE(1, 320)), // Upper right
@@ -107,7 +107,7 @@ POLY_FT4 g_ChocoboBetPanels[4 * CHOCOBO_BET_PANELS] = {
 };
 
 // The frames of the result screen, nine for each class.
-POLY_FT4 g_ChocoboResultPanels[4 * CHOCOBO_RESULT_PANELS] = {
+POLY_FT4 g_ChocoboResultPanels[NUM_CHOCOBO_CLASSES * CHOCOBO_RESULT_PANELS] = {
     // Class C
     PANEL(PRIM_FT4, 6, 37, 238, 3, 0, 221, 231, 188, getClut(320, 489), PANEL_PAGE(1, 320)), // Heading
     PANEL(PRIM_FT4, 238, 37, 314, 3, 124, 113, 199, 80, getClut(320, 489), PANEL_PAGE(1, 320)), // Upper right
