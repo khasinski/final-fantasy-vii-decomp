@@ -99,7 +99,7 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
     g_MagicPrimBuffer = prim;
 }
 
-// A ball of light with a band that waves in it.
+// Wavy lines of light around a band that waves.
 void MagicDrawShot(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     s16 level = effect->frame >= SHOT_FRAMES - SHOT_FADE_FRAMES ? SHOT_FRAMES - effect->frame : SHOT_FADE_FRAMES;

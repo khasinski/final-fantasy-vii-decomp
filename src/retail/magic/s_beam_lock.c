@@ -8,12 +8,12 @@
 
 // The sight that locks on to a target. Its tasks use two fields of the slot in their own way: startFrame is the frame
 // of their start, for MagicLockOnTargets the next target; rot is the place of the target for the lines, and for the
-// numbers how far from it they come in.
+// reticle how far from it the two parts come in.
 
 extern ModelRenderDesc g_MagicCornerModel;
 extern MATRIX g_MagicCornerMat;
-extern SpriteRenderDesc g_MagicNumberDesc;
-extern MATRIX g_MagicNumberMat;
+extern SpriteRenderDesc g_MagicReticleDesc;
+extern MATRIX g_MagicReticleMat;
 extern SVECTOR g_MagicSightStart; // in front of the camera
 extern TILE g_MagicDarkTiles[2];
 
@@ -39,7 +39,7 @@ typedef struct {
     long flag;
     long offsetX;
     long offsetY;
-} NumbersWork;
+} ReticleWork;
 
 typedef struct {
     MATRIX camera;
@@ -48,7 +48,7 @@ typedef struct {
 
 #define CROSSHAIR_WORK ((CrosshairWork*)0x1F800000)
 #define CORNERS_WORK ((CornersWork*)0x1F800000)
-#define NUMBERS_WORK ((NumbersWork*)0x1F800000)
+#define RETICLE_WORK ((ReticleWork*)0x1F800000)
 #define LOCK_WORK ((LockWork*)0x1F800000)
 
 // Two lines that cross at the target and become shorter.
@@ -205,14 +205,14 @@ void MagicDrawCorners(void) {
     }
 }
 
-// Two pictures that meet at the target.
-void MagicDrawNumbers(void) {
+// The reticle: a frame, and a circle with four marks. They come from opposite sides and meet at the target.
+void MagicDrawReticle(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    DVECTOR* screen = &NUMBERS_WORK->screen;
-    long* depth = &NUMBERS_WORK->depth;
-    long* flag = &NUMBERS_WORK->flag;
-    long* offsetX = &NUMBERS_WORK->offsetX;
-    long* offsetY = &NUMBERS_WORK->offsetY;
+    DVECTOR* screen = &RETICLE_WORK->screen;
+    long* depth = &RETICLE_WORK->depth;
+    long* flag = &RETICLE_WORK->flag;
+    long* offsetX = &RETICLE_WORK->offsetX;
+    long* offsetY = &RETICLE_WORK->offsetY;
     s32 frame = effect->frame;
     s32 x;
     s32 y;
@@ -221,11 +221,11 @@ void MagicDrawNumbers(void) {
         x = effect->rot.vx + -effect->rot.vx * frame / 5;
         y = effect->rot.vy + -effect->rot.vy * frame / 5;
         x -= (rsin((frame << 11) / 5) * 50) >> 12;
-        g_MagicNumberMat.m[0][0] = g_MagicNumberMat.m[1][1] = g_MagicNumberMat.m[2][2] = -(frame << 11) / 5 + 0x1000;
+        g_MagicReticleMat.m[0][0] = g_MagicReticleMat.m[1][1] = g_MagicReticleMat.m[2][2] = -(frame << 11) / 5 + 0x1000;
     } else if (effect->startFrame + effect->frame < LOCK_FRAMES) {
         x = 0;
         y = 0;
-        g_MagicNumberMat.m[0][0] = g_MagicNumberMat.m[1][1] = g_MagicNumberMat.m[2][2] = 0x800;
+        g_MagicReticleMat.m[0][0] = g_MagicReticleMat.m[1][1] = g_MagicReticleMat.m[2][2] = 0x800;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -237,18 +237,18 @@ void MagicDrawNumbers(void) {
         ReadGeomOffset(offsetX, offsetY);
         screen->vx -= *offsetX;
         screen->vy -= *offsetY;
-        g_MagicNumberMat.t[0] = (screen->vx + x) * 8;
-        g_MagicNumberMat.t[1] = (screen->vy + y) * 8;
-        g_MagicNumberMat.t[2] = ReadGeomScreen() * 8;
-        SetRotMatrix(&g_MagicNumberMat);
-        SetTransMatrix(&g_MagicNumberMat);
-        g_MagicNumberDesc.frameIndex = 0;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNumberDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
-        g_MagicNumberMat.t[0] = (screen->vx - x) * 8;
-        g_MagicNumberMat.t[1] = (screen->vy - y) * 8;
-        SetTransMatrix(&g_MagicNumberMat);
-        g_MagicNumberDesc.frameIndex = 1;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNumberDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+        g_MagicReticleMat.t[0] = (screen->vx + x) * 8;
+        g_MagicReticleMat.t[1] = (screen->vy + y) * 8;
+        g_MagicReticleMat.t[2] = ReadGeomScreen() * 8;
+        SetRotMatrix(&g_MagicReticleMat);
+        SetTransMatrix(&g_MagicReticleMat);
+        g_MagicReticleDesc.frameIndex = 0;
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicReticleDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
+        g_MagicReticleMat.t[0] = (screen->vx - x) * 8;
+        g_MagicReticleMat.t[1] = (screen->vy - y) * 8;
+        SetTransMatrix(&g_MagicReticleMat);
+        g_MagicReticleDesc.frameIndex = 1;
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicReticleDesc, &g_cDb->otFront[1], 0, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->frame++;
@@ -280,7 +280,7 @@ void MagicUpdateLock(void) {
             child->pos = effect->pos;
         }
         if (effect->frame == 5) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawNumbers)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawReticle)];
             child->startFrame = effect->startFrame + effect->frame;
             child->pos = effect->pos;
             child->rot.vx = rand() % 40 + 80;

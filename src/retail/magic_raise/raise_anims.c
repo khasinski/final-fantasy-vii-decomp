@@ -5,7 +5,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
 
-SPRITE_ANIM_OF(1, 4) g_RaiseFeatherAnim = {
+SPRITE_ANIM_OF(1, 4) g_RaiseLightAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {
             SPRITE_QUAD(SPRITE_TRANS, -32, -32, 128, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),

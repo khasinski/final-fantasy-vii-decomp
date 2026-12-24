@@ -56,7 +56,7 @@ void MagicDrawWave(void) {
             child->pos.vx = (rcos(angle) * radius) >> 12;
             child->pos.vz = (rsin(angle) * radius) >> 12;
             child->pos.vy = 0;
-            child->kind = rand() % 16; // the animation of the stone has only seven frames
+            child->kind = rand() % 16; // s_StoneAnim has seven frames only: see there
         }
         if (effect->frame % 2 == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];

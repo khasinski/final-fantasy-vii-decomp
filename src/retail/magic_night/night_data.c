@@ -3,8 +3,8 @@
 #include "../magic/effect_data.h"
 
 extern SpriteAnim g_NightSoulAnim;
-extern SpriteAnim g_NightSmokeAnim;
+extern SpriteAnim g_NightSwirlAnim;
 
 VECTOR g_MagicForward = {0, 0, -0x1000};
 SpriteRenderDesc g_MagicSoul = {&g_NightSoulAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSmoke = {&g_NightSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSwirl = {&g_NightSwirlAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
