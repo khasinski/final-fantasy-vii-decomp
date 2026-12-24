@@ -5,7 +5,8 @@ void WmDrawBillboardSprites(void);
 WorldActor* WmGetActiveEntity(s32 model);
 void WorldSpritesUpdate(void);
 
-void ResetEffectState(void) {
+// The sprite which grows below the Highwind when the player boards it
+void WorldEffectStartGrowing(void) {
     WorldSpriteFrame* frame;
 
     EMITTER_SPEED->vx = 0;
@@ -113,7 +114,7 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
     }
 }
 
-void WorldSmokeStart(s32 slot, u8 model, u8 effect, u8 interval) {
+void WorldSmokeStart(s32 slot, s32 model, s32 effect, s32 interval) {
     WorldSmoke* smoke = &g_WorldSmoke[slot];
 
     smoke->model = model;

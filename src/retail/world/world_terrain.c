@@ -1,14 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_chunk.h"
 
-#define TERRAIN(ground) ((ground) & 0x1F)
-#define SCRIPT(ground) ((ground) & 0xE0) // SCRIPT_BLOCKED: only vehicles that fly get there
-#define SCRIPT_BLOCKED 0xE0
-#define IS_ONE_OF(ground, terrains) (((terrains) >> TERRAIN(ground)) & 1)
-
 #define TERRAINS_BRIDGE 0x20006000
 #define TERRAINS_ON_FOOT 0x721B6F83
-#define TERRAINS_CHOCOBO 0x321B6F83
 #define TERRAINS_LANDING 0x021B6F83
 #define TERRAINS_SHALLOW 0x70
 #define TERRAINS_BEACH 0x20800
@@ -34,7 +28,7 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
 
     isFree = SCRIPT(ground) != SCRIPT_BLOCKED;
     isOnBridge = 0;
-    if ((WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE || WmGetPcEntityTerrainId() == TERRAIN_BRIDGE) &&
+    if ((WmGetPcEntityTerrainId() == TERRAIN_BRIDGE || WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) &&
         WmGetModelIdFromPcEntity() == model) {
         isOnBridge = 1;
     }
@@ -88,7 +82,7 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
     case MODEL_CARGO_SHIP:
         return IS_ONE_OF(ground, TERRAINS_CARGO_SHIP);
     case MODEL_ZOLOM:
-        return TERRAIN(ground) == TERRAIN_CANYON;
+        return TERRAIN(ground) == TERRAIN_MARSH;
     }
     return 1;
 }
@@ -98,7 +92,8 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
 
 s32 WorldTriangleContains(WorldTriangle* triangle, SVECTOR* position, s32* height);
 
-// Finds the triangle under a model, first among the last ones it stood on. Of a few it takes the nearest in height
+// Finds the triangle under a model, first among the last ones it stood on. Of a few it takes the nearest
+// in height, for what flies and under water the lowest
 s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle* last, s16* height,
                       WorldTriangle** outTriangle, s16* outGround, u8 model) {
     s32 triangleHeight;
@@ -189,7 +184,7 @@ void WmSetCamRot(s32 angle) { g_WorldCameraAngle = g_WorldCameraTargetAngle = an
 
 void WorldSetControlMode(s32 mode) {
     g_WorldControlMode = mode;
-    if (mode == 1) {
+    if (mode == CONTROL_CAMERA_MOVES) {
         g_WorldCameraTransitionDistance = g_WorldCameraDistances[g_WorldCameraView];
         g_WorldCameraTransitionPitch = g_WorldCameraPitches[g_WorldCameraView];
     }
@@ -237,7 +232,7 @@ void WmCalcViewMatrix(s16 angle) {
     } else if (value >= NUM_ARC_TANGENTS) {
         value = NUM_ARC_TANGENTS - 1;
     }
-    g_WorldViewPitch = rotation.vx = g_WorldArcTangents[value] + FULL_TURN / 2;
+    g_WorldViewPitch = rotation.vx = g_WorldArcTangents[value] + HALF_TURN;
     rotation.vy = angle;
     rotation.vz = 0;
     RotMatrix(&rotation, &view);

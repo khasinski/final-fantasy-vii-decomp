@@ -40,4 +40,4 @@ s32 g_WorldScriptFiles[] = {
     WORLD_DISC_FILE(WM2_EV),
     WORLD_DISC_FILE(WM3_EV),
 };
-WorldFile g_WorldFieldTableFile = {WORLD_DISC_FILE(FIELD_TBL)};
+Yamada g_WorldFieldTableFile = {WORLD_DISC_FILE(FIELD_TBL)};

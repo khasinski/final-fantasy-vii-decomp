@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Tables of the world map: cameras, colors, sprites, models and regions.
+#include "world_battles.h"
 #include "world_sprite.h"
 
-#define NOT_LOADED -1
 #define NOT_SAVED 9
 
 typedef struct {
@@ -42,7 +42,7 @@ u8 g_WorldModelShapes[NUM_COLLIDING_MODELS][8] = {
     {0x00, 0x00, 0x00, 0x18, 0x18, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x18, 0x3C, 0x3C, 0x18, 0x00, 0x00},
 };
 // Place of each model in the saved game
-u8 g_WorldSavedSlots[NUM_VEHICLE_MODELS] = {
+u8 g_WorldSavedSlots[NUM_MAP_MODELS] = {
     0,         0,         0,         3,         1,         2,         3,         NOT_SAVED, NOT_SAVED, NOT_SAVED,
     5,         5,         NOT_SAVED, 4,         NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, 2,
     NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED,
@@ -66,7 +66,7 @@ POLY_FT4 g_WorldMeteor[] = {
 MATRIX g_WorldLight = {{{-4096, -4096, -4096}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
 MATRIX g_WorldUnderwaterLight = {{{0, -4096, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
 MATRIX g_WorldLightColor = {{{1774, 0, 0}, {1774, 0, 0}, {1774, 0, 0}}, {0, 0, 0}};
-// How the palettes fade into the fog: each color is scaled, then the offset is added
+// How the palettes fade into the fog under water: each color is scaled, then the offset is added to the blue
 s32 g_WorldPaletteOffsets[] = {0, 32, 48, 64, 80, 88, 96, 100, 104, 108, 112, 116, 120, 124, 126, 127};
 s32 g_WorldPaletteScales[] = {128, 96, 80, 64, 48, 40, 32, 28, 24, 20, 16, 12, 8, 4, 2, 1};
 WorldBridge g_WorldBridges[] = {
@@ -230,13 +230,13 @@ WorldSpriteFrame g_WorldSpriteFrames[] = {
     {2, FRAME_PULSE | 1, 32, 32, 192, 128, 223, 159, 0x7D4E},
     {FRAME_FIRST | 0, 0, 0, 0, 0, 0, 0, 0, 0x0},
 };
-// Directions of the lights for the models
-SVECTOR g_WorldModelLights[] = {
+// Colors which are added to those of the models
+SVECTOR g_WorldModelColors[] = {
     {50, 50, -30, 0},  {-30, 50, -30, 0},  {-30, 50, 50, 0},  {-80, -80, -80, 0},
     {69, 17, -147, 0}, {0, -255, -255, 0}, {-17, -15, 10, 0},
 };
 // Number of each model among those in the memory, -1 is not there. A line for each set (g_WorldModelSet)
-s8 g_WorldModelNumbers[][NUM_VEHICLE_MODELS] = {
+s8 g_WorldModelNumbers[][NUM_MAP_MODELS] = {
     {0, 0,  0,  -1, 1,  2,  3,  9,  -1, -1, -1, -1, 5,  -1, 8,  6,
      7, -1, -1, -1, -1, -1, -1, -1, 4,  10, -1, -1, -1, -1, -1, -1},
     {0, 0,  0,  3, 1,  -1, -1, 9,  -1, 10, 12, -1, 5,  4,  8,  6,
@@ -285,7 +285,7 @@ s8 g_WorldModelNumbers[][NUM_VEHICLE_MODELS] = {
      -1, -1, -1, -1, -1, 1,  2,  3,  -1, -1, -1, -1, -1, -1, -1, -1},
 };
 // The terrains to which the four lists of battles of a region belong
-u8 g_WorldBattleTerrains[][4] = {
+u8 g_WorldBattleTerrains[][NUM_REGION_TERRAINS] = {
     {0, 9, 0, 17},  {0, 0, 0, 17}, {0, 9, 1, 17}, {0, 20, 0, 17}, {0, 9, 8, 17},  {0, 0, 25, 17},
     {0, 9, 19, 17}, {0, 0, 1, 17}, {0, 0, 1, 17}, {0, 9, 14, 17}, {0, 9, 25, 17}, {0, 10, 9, 17},
     {0, 9, 25, 17}, {0, 0, 8, 11}, {0, 0, 8, 0},  {0, 0, 1, 0},

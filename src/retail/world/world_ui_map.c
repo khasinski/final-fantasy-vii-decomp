@@ -3,7 +3,8 @@
 #include "world_private.h"
 #include <psxsdk/inline_o.h>
 
-#define NUM_MARKERS 6
+#define SMALL_SCALE 8 // pixels for a block
+#define LARGE_SCALE 24
 
 extern POLY_FT4 g_WorldUiLargeMaps[2];
 extern SPRT g_WorldUiSmallMaps[2];
@@ -43,8 +44,8 @@ void WmUiMapCreate(void) {
         setSemiTrans(&g_WorldUiArrows[i], 1);
         SetDrawMode(&g_WorldUiArrowModes[i], 0, 1, getTPage(0, 1, 576, 256), NULL);
     }
-    g_WorldUiMode = g_WorldUiModeSaved = 0;
-    g_WorldUiScale = 8;
+    g_WorldUiMode = g_WorldUiModeSaved = UI_MAP_SMALL;
+    g_WorldUiScale = SMALL_SCALE;
 }
 
 void WmUiMapUpdate(s16 heading) {
@@ -66,8 +67,9 @@ void WmUiMapUpdate(s16 heading) {
     SPRT* smallMap;
     POLY_FT4* largeMap;
 
-    if (g_WorldUiMode < 2) {
-        g_WorldUiScale = g_WorldUiMode == 1 && WmGetWmId() == WORLD_MAP_OVERWORLD ? 24 : 8;
+    if (g_WorldUiMode < UI_MAP_OFF) {
+        g_WorldUiScale =
+            g_WorldUiMode == UI_MAP_LARGE && WmGetWmId() == WORLD_MAP_OVERWORLD ? LARGE_SCALE : SMALL_SCALE;
         x = 316 - g_WorldUiScale * 11;
         y = 220 - g_WorldUiScale * 8;
         buffer = WmGetCurrRenderBufferId();
@@ -89,7 +91,7 @@ void WmUiMapUpdate(s16 heading) {
             marker->y0 = y + ((g_WorldUiScale * position.vz) >> 15) - 4;
             time = VSync(-1) + i * 4;
             blink = (i ? time >> 1 : time) & 16;
-            time = g_WorldUiScale > 8 ? blink * 2 + 4 : blink + 4;
+            time = g_WorldUiScale > SMALL_SCALE ? blink * 2 + 4 : blink + 4;
             marker->v0 = time;
             addPrim(g_WorldOt, marker);
         }
@@ -107,7 +109,7 @@ void WmUiMapUpdate(s16 heading) {
             SetRotMatrix(&m);
             SetTransMatrix(&m);
             i = -16; // the length of the arrow
-            if (g_WorldUiScale == 8) {
+            if (g_WorldUiScale == SMALL_SCALE) {
                 i = -8;
             }
             corner.vx = i >> 1;
@@ -126,14 +128,14 @@ void WmUiMapUpdate(s16 heading) {
             addPrim(g_WorldOt, arrow);
             addPrim(g_WorldOt, &g_WorldUiArrowModes[buffer]);
         }
-        if (g_WorldUiScale == 8) {
+        if (g_WorldUiScale == SMALL_SCALE) {
             smallMap = &g_WorldUiSmallMaps[buffer];
             setXY0(smallMap, x, y);
             addPrim(g_WorldOt, smallMap);
             addPrim(g_WorldOt, &g_WorldUiMapModes[buffer]);
         } else {
-            right = x + g_WorldUiScale * 9;
-            bottom = y + g_WorldUiScale * 7;
+            right = x + g_WorldUiScale * BLOCK_COLUMNS;
+            bottom = y + g_WorldUiScale * BLOCK_ROWS;
             largeMap = &g_WorldUiLargeMaps[buffer];
             largeMap->x3 = largeMap->x1 = right;
             largeMap->x2 = largeMap->x0 = x;
@@ -154,7 +156,7 @@ void WmUiMapSetMode(s16 mode) {
 s16 WmUiMapGetMode(void) { return g_WorldUiMode; }
 
 void WorldMapViewRestore(void) {
-    if (g_WorldUiMode == 1) {
+    if (g_WorldUiMode == UI_MAP_LARGE) {
         g_WorldUiMode = g_WorldUiModeSaved;
     }
 }

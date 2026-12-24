@@ -5,7 +5,6 @@
 
 extern u8 g_WorldMapColumns[]; // in blocks, for each map
 extern u8 g_WorldMapRows[];
-extern u_long* g_WorldBlockData;
 
 // Loads the four blocks around the player. Parts of the map change with the progress of the story
 void WorldLoadFirstBlocks(void) {
@@ -47,7 +46,7 @@ void WorldLoadFirstBlocks(void) {
         }
     }
     SystemLoadFileBySector(g_WorldMapQuarters[map * 2 + FILE_SECTOR] + quarter * (NUM_LOADED_BLOCKS * BLOCK_SECTORS),
-                           NUM_LOADED_BLOCKS * BLOCK_BYTES, g_WorldBlockData, NULL);
+                           NUM_LOADED_BLOCKS * BLOCK_BYTES, (u_long*)g_WorldBlockData, NULL);
     while (SystemCdromReadChain()) {
     }
     g_WorldFreeBlocks = &g_WorldBlocks[NUM_LOADED_BLOCKS];
@@ -55,9 +54,10 @@ void WorldLoadFirstBlocks(void) {
     g_WorldBlocks[NUM_LOADED_BLOCKS - 1].next = NULL;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            g_WorldBlocks[i * 2 + j].id = map == WORLD_MAP_UNDERWATER ? ((z + i) % 4 + 2) * 9 + (x + j) % 3 + 3
-                                          : map == WORLD_MAP_SNOW     ? ((z + i) & 1) * 9 + ((x + j) & 1)
-                                                                      : (z + i) % 7 * 9 + (x + j) % 9;
+            g_WorldBlocks[i * 2 + j].id =
+                map == WORLD_MAP_UNDERWATER ? ((z + i) % 4 + 2) * BLOCK_COLUMNS + (x + j) % 3 + 3
+                : map == WORLD_MAP_SNOW     ? ((z + i) & 1) * BLOCK_COLUMNS + ((x + j) & 1)
+                                            : (z + i) % BLOCK_ROWS * BLOCK_COLUMNS + (x + j) % BLOCK_COLUMNS;
         }
     }
 }

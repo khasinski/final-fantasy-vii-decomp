@@ -11,12 +11,11 @@ typedef struct {
 #define CRATER_X 0x3A681
 #define CRATER_Z 0x2195F
 #define WALK_SPEED 120
-#define TRACK_TERRAINS 0x321B6F83 // a bit for each terrain the track can cross
-#define CHUNK_LOW 10              // vertices on the border of a chunk
+#define CHUNK_LOW 10 // vertices on the border of a chunk
 #define CHUNK_HIGH 0x1FF7
 #define CAN_CROSS(triangle)                                                                                            \
-    (!((triangle)->flags & TRIANGLE_ON_TRACK) && ((triangle)->ground & 0xE0) != 0xE0 &&                                \
-     ((TRACK_TERRAINS >> ((triangle)->ground & 0x1F)) & 1))
+    (!((triangle)->flags & TRIANGLE_ON_TRACK) && SCRIPT((triangle)->ground) != SCRIPT_BLOCKED &&                       \
+     IS_ONE_OF((triangle)->ground, TERRAINS_CHOCOBO))
 
 enum { TRIANGLE_ON_TRACK = 0x40 };
 enum { EDGE_01 = 1, EDGE_12 = 2, EDGE_20 = 4, EDGE_ALL = 7 };
@@ -50,7 +49,7 @@ extern WorldTriangle* g_WorldTrackLastTriangle;
 s32 WmIsActiveEntityRiding(void);
 void WorldActorRemoveRider(void);
 void WorldPlayerStartLeaving(void);
-void WorldSetCameraTransitionPitch(s32 height);
+void WorldSetCameraTransitionPitch(s32 pitch);
 void WorldSetCameraTransitionDistance(s32 distance);
 s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
@@ -456,7 +455,7 @@ void WorldTrackStart(s32 event) {
         return;
     }
     model = WmGetModelIdFromActiveEntity();
-    index = model == 41 ? 1 : (model == 42) * 2;
+    index = model == MODEL_FIRST_CHOCOBO ? 1 : (model == MODEL_SECOND_CHOCOBO) * 2;
     switch (event) {
     case TRACK_EVENT_ARRIVES:
         g_WorldTrackPositions[index] = g_WorldTrackEnd;
@@ -481,11 +480,15 @@ void WorldTrackStart(s32 event) {
     g_WorldTrackEvent = event;
 }
 
+// Which actor walks on the track: Cait Sith and two chocobos with the others, or the wild one alone
+#define GET_TRACK_MODEL(index)                                                                                         \
+    (g_WorldTrackEvent == TRACK_EVENT_CHOCOBO ? MODEL_WILD_CHOCOBO                                                     \
+     : (index) == 1                           ? MODEL_FIRST_CHOCOBO                                                    \
+     : (index) == 2                           ? MODEL_SECOND_CHOCOBO                                                   \
+                                              : MODEL_MEMBERS + CHAR_CAITSITH)
+
 void WorldTrackArrive(s32 index) {
-    WmSetActiveEntityWithModelId(g_WorldTrackEvent == TRACK_EVENT_CHOCOBO ? MODEL_WILD_CHOCOBO
-                                 : index == 1                             ? 41
-                                 : index == 2                             ? 42
-                                                                          : 38);
+    WmSetActiveEntityWithModelId(GET_TRACK_MODEL(index));
     switch (g_WorldTrackEvent) {
     case TRACK_EVENT_CHOCOBO:
         WmUnlinkActiveEntityFromAll();
@@ -496,7 +499,7 @@ void WorldTrackArrive(s32 index) {
             WmSetActiveEntityAsPcEntity();
             WorldPlayerStartLeaving();
         } else {
-            WorldActorStartScript(WmGetModelIdFromActiveEntity(), 5);
+            WorldActorStartScript(WmGetModelIdFromActiveEntity(), FUNCTION_LEFT);
         }
         break;
     case TRACK_EVENT_LEAVES:
@@ -518,10 +521,7 @@ void WorldTrackMoveActors(void) {
         if (!g_WorldTrackMoves[i]) {
             continue;
         }
-        WmSetActiveEntityWithModelId(g_WorldTrackEvent == TRACK_EVENT_CHOCOBO ? MODEL_WILD_CHOCOBO
-                                     : i == 1                                 ? 41
-                                     : i == 2                                 ? 42
-                                                                              : 38);
+        WmSetActiveEntityWithModelId(GET_TRACK_MODEL(i));
         WmGetPosFromActiveEntity(&position);
         if (g_WorldTrackMoves[i] & MOVE_PLACE) {
             if (position.vx == 0 && position.vz == 0) {
@@ -564,7 +564,7 @@ void WorldTrackMoveActors(void) {
             if (!g_WorldTrackMoves[i]) {
                 WorldTrackArrive(i);
                 if (g_WorldTrackEvent == TRACK_EVENT_LEAVES &&
-                    (i == 2 || (i == 1 && !WmSetActiveEntityWithModelId(42)))) {
+                    (i == 2 || (i == 1 && !WmSetActiveEntityWithModelId(MODEL_SECOND_CHOCOBO)))) {
                     WorldSetControlMode(CONTROL_PLAYER);
                     WorldSetInputOn(1, INPUT_OFF_TRACK);
                 }
@@ -573,7 +573,7 @@ void WorldTrackMoveActors(void) {
     }
 }
 
-void UpdateWorldMode(void) {
+void WorldTrackRun(void) {
     WorldTrackUpdate();
     if (g_WorldTrackRequested) {
         if (g_WorldTrackState == TRACK_FAILED) {
@@ -584,7 +584,7 @@ void UpdateWorldMode(void) {
             WorldSetControlMode(CONTROL_CAMERA_MOVES);
             WorldSetCameraTransitionDistance(6000);
             WorldSetCameraTransitionPitch(1500);
-            WorldStartEvent(8);
+            WorldStartEvent(EVENT_TRACK_READY);
             g_WorldTrackRequested = 0;
         }
     }
@@ -603,7 +603,7 @@ s32 WorldTrackGetState(void) { return g_WorldTrackState != TRACK_READY ? -(g_Wor
 
 s32 WorldTrackIsMoving(void) { return g_WorldTrackMoves[0] || g_WorldTrackMoves[1] || g_WorldTrackMoves[2]; }
 
-// Never called, so nothing sets g_WorldTrackRequested and that part of UpdateWorldMode does not run
+// Never called, so nothing sets g_WorldTrackRequested and that part of WorldTrackRun does not run
 void WorldTrackRequest(void) {
     g_WorldTrackRequested = 1;
     if (g_WorldTrackState != TRACK_SEARCHING) {

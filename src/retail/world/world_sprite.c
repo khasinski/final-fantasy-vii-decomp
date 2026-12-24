@@ -153,7 +153,7 @@ void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position,
     }
     nearest >>= 4;
     z[0] = nearest;
-    if ((u32)nearest < 0x1000) {
+    if ((u32)nearest < WORLD_OT_SIZE) {
         addPrim(&g_WorldOt[nearest], prim);
     }
 }

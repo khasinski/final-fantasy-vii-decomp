@@ -6,8 +6,8 @@
 
 #define NUM_REGIONS 16
 #define NUM_REGION_TERRAINS 4
-#define SCENE(id, chance) ((chance) << 10 | (id)) // the chances of a list add up to 64
-#define DENSITY(on, density) ((density) << 8 | (on))
+#define SCENE(id, chance) ((chance) << 10 | (id)) // the chance is out of 64
+#define RARITY(on, rarity) ((rarity) << 8 | (on)) // the higher, the longer it takes until a battle
 
 typedef struct {
     u16 level; // highest one of the leader for this battle
@@ -20,7 +20,7 @@ typedef struct {
 } WorldChocoboRating;
 
 typedef struct {
-    /* 0x00 */ u16 density;
+    /* 0x00 */ u16 rarity; // RARITY
     /* 0x02 */ u16 normal[6];
     /* 0x0E */ u16 backAttack[2];
     /* 0x12 */ u16 sideAttack;

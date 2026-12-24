@@ -2,7 +2,6 @@
 // Reads the blocks of the map from the disc and unpacks the chunks in them.
 #include "world_chunk.h"
 
-#define BLOCK_ROWS 7
 #define MAP_BLOCK_SIZE (4 * CHUNK_SIZE)
 #define CHUNK_BYTES 0x1200
 #define NUM_BLOCKS 9
@@ -16,7 +15,6 @@ typedef struct WorldChunkRequest {
     WorldChunk* chunk;
 } WorldChunkRequest;
 
-extern s32 g_WorldBlockData;
 extern WorldBlock g_WorldBlockRequests[NUM_BLOCK_REQUESTS];
 extern s32 g_WorldFileBlock;
 extern WorldChunkRequest g_WorldChunkRequests[NUM_CHUNK_REQUESTS];
@@ -233,6 +231,7 @@ void WorldLoadRequestedBlock(WorldBlock* request, WorldBlock* previous) {
     request->next = head;
 }
 
+// The number of the block is divided by 4 instead of BLOCK_COLUMNS, so the distance is not the real one
 void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
     WorldBlock* node;
     WorldBlock* prev;
@@ -313,14 +312,14 @@ void WmStartLoadingMapFileBlock(WorldBlock* node) {
     }
     block = g_WorldFileBlock;
     if (map == WORLD_MAP_UNDERWATER) {
-        originalRow = block / 9;
+        originalRow = block / BLOCK_COLUMNS;
         block = originalRow - 2;
         if (block < 0) {
             block = originalRow + 2;
         } else if (block >= 4) {
             block = originalRow - 6;
         }
-        value = g_WorldFileBlock - g_WorldFileBlock / 9 * 9;
+        value = g_WorldFileBlock - g_WorldFileBlock / BLOCK_COLUMNS * BLOCK_COLUMNS;
         column = value - 3;
         if (column < 0) {
             column = value;
@@ -329,18 +328,18 @@ void WmStartLoadingMapFileBlock(WorldBlock* node) {
         }
         block = block * 3 + column;
     } else if (map == WORLD_MAP_SNOW) {
-        block = block / 9;
+        block = block / BLOCK_COLUMNS;
         if (block >= 3) {
-            block -= 7;
+            block -= BLOCK_ROWS;
         }
         if (block < 0) {
             block += 2;
         } else if (block >= 2) {
             block -= 2;
         }
-        column = g_WorldFileBlock % 9;
+        column = g_WorldFileBlock % BLOCK_COLUMNS;
         if (column >= 4) {
-            column -= 9;
+            column -= BLOCK_COLUMNS;
         }
         if (column < 0) {
             column += 2;
@@ -606,7 +605,7 @@ void WorldChunksFill(void) {
             }
             pending = cursor;
             region = g_WorldLoadedBlocks;
-            block = (pending->chunk->z >> 2) * 9 + (pending->chunk->x >> 2);
+            block = (pending->chunk->z >> 2) * BLOCK_COLUMNS + (pending->chunk->x >> 2);
             if (region != NULL) {
                 while (region != NULL) {
                     if (region->id == block) {

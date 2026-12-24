@@ -395,7 +395,7 @@ void HighwayRiderMove(s32 index) {
                 angle = 0xA00;
             }
             if (g_HighwayPadDir == 2) {
-                angle = 0xC00;
+                angle = DIRECTION_BACK;
             }
             if (g_HighwayPadDir == 3) {
                 angle = 0xE00;
@@ -410,7 +410,7 @@ void HighwayRiderMove(s32 index) {
                 angle = 0x600;
             }
             if (g_HighwayPadDir == 8) {
-                angle = 0x400;
+                angle = DIRECTION_AHEAD;
             }
             if (g_HighwayPadDir == 9) {
                 angle = 0x200;

@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The fade of the screen, and two layers of snow on top of it.
+// The fade of the screen, and two layers of snow which are drawn before it.
 #include "world_private.h"
-
-enum { FADE_SCREEN, FADE_SNOW1, FADE_SNOW2, NUM_FADES };
-#define FADE_BLACK 1 // others fade to white
 
 typedef union {
     TILE tile;

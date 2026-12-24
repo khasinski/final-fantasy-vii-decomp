@@ -1,9 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The random battles of the world map.
 #include "world_battles.h"
+#include <battle/battle.h>
+#include <savevars.h>
 
 #define NORMAL_RATE 16
 #define SCENE_MASK 0x3FF
+#define PLACE_NAME (0x300 + BANK4_PLACE_NAME) // from the first memory bank
+#define PLACE_NAME_LENGTH 24
 #define MODELS_WITH_BATTLES (1 << MODEL_CLOUD | 1 << MODEL_TIFA | 1 << MODEL_CID | 1 << MODEL_BUGGY)
 #define SAVED_RATING Savemap.memory_bank_4[0xFC]
 #define LAST_BATTLE (*(u16*)&Savemap.memory_bank_4[0xB4])
@@ -26,9 +30,10 @@ void CopyAreaName(s16 area) {
 
     from = WorldGetAreaName(area);
     terminator = 0xFF;
+    // memory_bank_4 gives other code
     bank = Savemap.memory_bank_1;
-    to = bank + 0x368;
-    end = bank + 0x380;
+    to = bank + PLACE_NAME;
+    end = bank + PLACE_NAME + PLACE_NAME_LENGTH;
     do {
         character = *from++;
         *to++ = character;
@@ -39,7 +44,7 @@ void WorldSetChocoboRating(s32 rating) { SAVED_RATING = rating; }
 
 s32 WorldGetChocoboRating(void) { return SAVED_RATING; }
 
-s32 WorldIsChocoboFought(void) { return (g_BattleParams.mode >> 3) & 1; }
+s32 WorldIsBattleEscaped(void) { return (g_BattleParams.mode & BATTLE_RESULT_ESCAPED) != 0; }
 
 s32 WorldGetEncounterRate(void) {
     u32 rate;
@@ -97,7 +102,7 @@ s32 WorldSelectBattle(void) {
     WorldBattles* set;
     s32 terrain;
     s32 region;
-    s32 density;
+    s32 rarity;
     s32 level;
     s32 roll;
     s32 sum;
@@ -117,14 +122,14 @@ s32 WorldSelectBattle(void) {
     if (WorldGetEncounterRate()) {
         if (region < 0) {
             region = 0;
-        } else if (region >= 16) {
-            region = 15;
+        } else if (region >= NUM_REGIONS) {
+            region = NUM_REGIONS - 1;
         }
         if (terrain == 16) {
-            terrain = 0;
+            terrain = TERRAIN_GRASS;
         }
         if (terrain == 24) {
-            terrain = 8;
+            terrain = TERRAIN_DESERT;
         }
         // From here on, the list of the terrain
         if (g_WorldBattleTerrains[region][0] == terrain) {
@@ -139,15 +144,15 @@ s32 WorldSelectBattle(void) {
             terrain = 0;
         }
         set = &g_WorldBattles[region][terrain];
-        density = set->density >> 8;
-        if (density) {
-            g_WorldBattleDanger += (WorldGetEncounterRate() << 10) / density;
+        rarity = set->rarity >> 8;
+        if (rarity) {
+            g_WorldBattleDanger += (WorldGetEncounterRate() << 10) / rarity;
         } else {
             g_WorldBattleDanger += 0x7FFF;
         }
-        if (WmRandom() < g_WorldBattleDanger >> 8 && (set->density & 1)) {
+        if (WmRandom() < g_WorldBattleDanger >> 8 && (set->rarity & 1)) {
             if (WmRandom() < g_WorldYuffieChances[region] &&
-                (WmGetPcEntityTerrainId() == TERRAIN_GRASS || WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
+                (WmGetPcEntityTerrainId() == TERRAIN_FOREST || WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
                 WorldCanMeetYuffie()) {
                 level = SysGetPartyLevel(0);
                 for (i = 0; i < LEN(g_WorldYuffieBattles); i++) {
@@ -159,7 +164,7 @@ s32 WorldSelectBattle(void) {
                     i = LEN(g_WorldYuffieBattles) - 1;
                 }
                 roll = g_WorldYuffieBattles[i].scene;
-                roll &= 0x3FF;
+                roll &= SCENE_MASK;
                 if (WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) {
                     scene = roll + 1;
                 } else {
@@ -238,7 +243,7 @@ s32 WorldSelectBattle(void) {
     if (scene != -1) {
         LAST_BATTLE = scene;
         WorldSetMusicForced(1);
-        PlayMusicTrack(chocobo ? 5 : 4);
+        PlayMusicTrack(chocobo ? MUSIC_CHOCOBO_BATTLE : MUSIC_BATTLE);
     }
     return scene | (preemptive << 31) | (yuffie << 30);
 }

@@ -3,6 +3,7 @@
 #define WORLD_PRIVATE_H
 
 #include <game.h>
+#include <kawai.h>
 #include <libgpu.h>
 #include <libgte.h>
 
@@ -14,9 +15,11 @@
 #define WORLD_REST_TARGET 0x8013A800               // the models
 #define WORLD_CHARACTER_FILE ((u_long*)0x8014A600) // the model of the leader is unpacked here
 #define WORLD_CHARACTER_PACKETS ((u8*)0x8014FC00)
-#define WORLD_BLOCK_DATA 0x80156000
+#define WORLD_BLOCK_DATA ((u8*)0x80156000)
 #define WORLD_REST_DATA 0x80190000 // the rest of the file, when the field loaded the textures
 #define WORLD_PACKETS_END ((u8*)0x801BD7FF)
+
+#define NUM_STORED_TRIANGLES 6
 
 typedef struct {
     struct WorldTriangle* tri;
@@ -50,7 +53,10 @@ enum {
     MODEL_SUBMARINE = 13,
     MODEL_CHOCOBO = 19,
     MODEL_FLAG = 21,
-    MODEL_EMERALD_WEAPON = 30 // under water, not in the first release
+    MODEL_NEVER_SINKS = 25,    // stands on the ground of a forest, others are lower there
+    MODEL_EMERALD_WEAPON = 30, // under water, not in the first release
+    MODEL_FIRST_CHOCOBO = 41,  // two more, each with a track of its own
+    MODEL_SECOND_CHOCOBO
 };
 #define NUM_MODELS 64
 #define NUM_COLLIDING_MODELS 26
@@ -58,19 +64,12 @@ enum {
 #define CHARACTER_MASK 7 // the models of Cloud, Tifa and Cid
 #define MODEL_SUBMARINE_MASK (1 << MODEL_SUBMARINE)
 #define NUM_SNOW_FLAGS 3
-#define NUM_VEHICLE_MODELS 32 // the masks of the models have a bit for each of them
+#define NUM_MAP_MODELS 32 // those before the members; the masks of the models have a bit for each of them
 #define NUM_WORLD_MODELS 43
-#define MODEL_MEMBERS 32 // the members of the party
-// WorldActor.kawaiType, the numbers of the effects in the model engine of the field
-enum {
-    KAWAI_NONE = -1,
-    KAWAI_LIGHT = 2,
-    KAWAI_COLOR_BELOW_LEVEL = 4,
-    KAWAI_COLOR_FADE_BELOW_LEVEL = 8,
-    KAWAI_SPLASH = 9,
-    KAWAI_COLOR_GRADIENT = 11,
-    KAWAI_WATER = 12
-};
+#define MODEL_MEMBERS NUM_MAP_MODELS // the members of the party, then two chocobos
+// Parameters of the effects of the model engine, and what WmCalculateBoneMatrixes applies: KAWAI_MOVE_BONES and so on
+#define PACKET ((u8*)0x1F800000)
+#define PACKET_BONES (*(s32*)0x1F800000)
 // What comes before or after the map. Before it, WORLD_EXIT_TITLE means that a saved game was loaded.
 enum { WORLD_EXIT_FIELD, WORLD_EXIT_BATTLE, WORLD_EXIT_TITLE };
 // g_WorldControlMode
@@ -79,7 +78,7 @@ enum {
     CONTROL_CAMERA_MOVES, // with the speeds of the script
     CONTROL_CAMERA_FIXED  // does not follow the height of the ground
 };
-// Why the player has no control. It comes back only for the same reason.
+// Why the player has no control. It comes back only for the same reason, after INPUT_OFF_CHOCOBO for any.
 enum {
     INPUT_OFF_LEAVING,
     INPUT_OFF_MENU,
@@ -96,8 +95,20 @@ enum {
     TRACK_EVENT_LEAVES,  // the actors go away along the track
     TRACK_EVENT_CHOCOBO  // the wild chocobo walks on it
 };
-// what the player does when getting on or off
-enum { ENTER_NONE, ENTER_FADES, ENTER_LEAVES };
+// g_WorldEnterState: the player gets off in the frame after the request
+enum { ENTER_NONE, ENTER_REQUESTED, ENTER_LEAVES };
+
+// Functions of the scripts, of the system and of each model
+enum {
+    FUNCTION_START,
+    FUNCTION_END,
+    FUNCTION_MAIN, // starts again when it returns
+    FUNCTION_TOUCHED,
+    FUNCTION_TOUCHED_OK, // while the button is held
+    FUNCTION_LEFT        // the player got off
+};
+// More functions of the system
+enum { EVENT_HIGHWIND_MENU = 6, EVENT_ZOLOM_BITES, EVENT_TRACK_READY, EVENT_NO_LANDING };
 
 typedef struct {
     s16 script;
@@ -135,9 +146,9 @@ typedef struct WorldActor {
     /* 0x5A */ u8 unused5A[2];
     /* 0x5C */ s8 sinkSpeed;
     /* 0x5D */ s8 animation; // 0 follows the movement
-    /* 0x5E */ s8 kawaiType;
+    /* 0x5E */ s8 kawaiType; // KawaiType
     /* 0x5F */ s8 fallSpeed;
-    /* 0x60 */ WorldStoredTriangle triangles[6];
+    /* 0x60 */ WorldStoredTriangle triangles[NUM_STORED_TRIANGLES];
     /* 0x90 */ POLY_FT4 shadow[2];
 } WorldActor; // size: 0xE0
 
@@ -146,21 +157,27 @@ typedef struct WorldActor {
 #define GROUND_Z(quad) ((quad)->pad2)
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
+#define PAD_ARROWS (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
 #define DISTANCE(a, b) ((a) - (b) > 0 ? (a) - (b) : (b) - (a))
 #define FULL_TURN 0x1000
 #define HALF_TURN 0x800
+
+// Sounds of ToggleAmbientSound
+#define SOUND_BUGGY 492
+#define SOUND_TINY_BRONCO 493
 
 #define NUM_WORLD_POINTS 3 // positions which the scripts store
 
 // Kinds of the ground, the low 5 bits of WorldTriangle.ground
 enum {
-    TERRAIN_GRASS = 1,
+    TERRAIN_GRASS,
+    TERRAIN_FOREST,
     TERRAIN_SEA = 3,
-    TERRAIN_CANYON = 7,
+    TERRAIN_MARSH = 7,
     TERRAIN_DESERT = 8,
     TERRAIN_SNOW = 10,
-    TERRAIN_ROPE_BRIDGE = 13,
-    TERRAIN_BRIDGE = 14,
+    TERRAIN_BRIDGE = 13,
+    TERRAIN_ROPE_BRIDGE = 14, // swings
     TERRAIN_UNDERWATER_GATE = 18,
     TERRAIN_JUNGLE = 25,
     TERRAIN_NO_LANDING = 27
@@ -177,6 +194,7 @@ enum {
 #define BLOCK_BYTES 0xB800
 #define BLOCK_SECTORS 23
 #define BLOCK_COLUMNS 9
+#define BLOCK_ROWS 7
 #define BLOCK_LOADING_FRAMES 5
 
 extern WorldActor* g_WorldPlayer;
@@ -209,6 +227,7 @@ enum { WAIT_OFF, WAIT_START, WAIT_BLINKING, WAIT_STILL, WAIT_END }; // of the si
 #define OVERWORLD_CEILING 2000
 #define HIGHWIND_CEILING 4000
 
+#define WORLD_OT_SIZE 0x1000
 #define WORLD_OT_FAR 2500
 #define DRAW_DISTANCE 30000
 #define MAX_TRIANGLES 0xD00 // of one frame
@@ -217,9 +236,19 @@ enum { WAIT_OFF, WAIT_START, WAIT_BLINKING, WAIT_STILL, WAIT_END }; // of the si
 typedef struct {
     /* 0x0000 */ DRAWENV draw;
     /* 0x005C */ DISPENV display;
-    /* 0x0070 */ OT_TYPE ot[0x1000];
+    /* 0x0070 */ OT_TYPE ot[WORLD_OT_SIZE];
     /* 0x4070 */ POLY_GT3* triangles;
 } WorldBuffer; // size: 0x4074
+
+// WmSetFadeIn and WmSetFadeOut fade the screen
+enum { FADE_SCREEN, FADE_SNOW1, FADE_SNOW2, NUM_FADES };
+#define FADE_BLACK 1 // others fade to white
+
+enum { MUSIC_OVERWORLD = 1, MUSIC_CHOCOBO, MUSIC_HIGHWIND, MUSIC_BATTLE, MUSIC_CHOCOBO_BATTLE };
+#define FIRST_LATE_TRACK 6 // the music of the last days goes on
+
+enum { UI_MAP_SMALL, UI_MAP_LARGE, UI_MAP_OFF }; // g_WorldUiMode
+#define NUM_MARKERS 6
 
 extern WorldBuffer* g_WorldBuffer;
 extern OT_TYPE* g_WorldOt; // the nearest entry of this frame
@@ -288,16 +317,11 @@ typedef struct {
     /* 0x10 */ CVECTOR color; // cd: is it on?
     /* 0x14 */ CVECTOR skyTop;
     /* 0x18 */ CVECTOR skyBottom;
-    /* 0x1C */ s32 range;  // where the light fades out, in units of 1024
-    /* 0x20 */ s32 radius; // where it starts to fade
+    /* 0x1C */ s32 range;  // how far behind the radius the light ends, in units of 1024
+    /* 0x20 */ s32 radius; // where it starts to fade, in the same units
 } WorldLight;              // size: 0x24
 
 extern WorldLight g_WorldLights[NUM_WORLD_LIGHTS];
-
-typedef struct {
-    s32 sector;
-    s32 size;
-} WorldFile;
 
 // Every word is an offset in bytes from the header
 typedef struct {
@@ -318,9 +342,9 @@ extern s32 g_WorldMapQuarters[];    // groups of four blocks, one for each posit
 extern s32 g_WorldCharacterFiles[]; // pairs of sector and size
 extern s32 g_WorldMapFiles[];
 extern s32 g_WorldScriptFiles[];
-extern WorldFile g_WorldFieldTableFile;
+extern Yamada g_WorldFieldTableFile;
 
-// For a player who has to leave the place where a battle or a menu began
+// g_WorldPlayerStep: a submarine that has dived or surfaced goes one step forward
 enum { STEP_NONE, STEP_FORWARD, STEP_REQUESTED };
 enum { VIEW_HIGH, VIEW_FAR, VIEW_BEHIND, VIEW_AIRSHIP };
 
@@ -331,6 +355,7 @@ typedef struct WorldBlock {
 } WorldBlock;
 
 extern WorldBlock g_WorldBlocks[];
+extern u8* g_WorldBlockData; // a place of BLOCK_BYTES for each of g_WorldBlocks
 extern WorldBlock* g_WorldFreeBlocks;
 extern VECTOR g_WorldScriptPoints[NUM_WORLD_POINTS];
 extern WorldActor* g_WorldActiveActor;
@@ -377,12 +402,12 @@ void WmSetCamRot(s32 angle);
 void WmSetCamView(s32 view);
 void WmSetMusicVolume(u32 volume);
 void WmSetPcEntityPosAndAltPos(VECTOR* position);
-void WorldActorStartScript(s32 model, s32 script);
+void WorldActorStartScript(s32 model, s32 function);
 void WorldActorStepBack(void);
-void WorldLightSelect(u32 index, s32 kind);
+void WorldLightSelect(u32 index, s32 on);
 void WorldPlayerEnter(s32 active);
 void WorldPlayerGetOff(void);
-void WorldPlayerSetFlying(s32 hidden);
+void WorldPlayerSetFlying(s32 flies);
 void WorldTrackRequestRestart(void);
 void WorldStartEvent(s32 event);
 
@@ -482,7 +507,7 @@ extern WorldBlock* g_WorldWaitingBlocks;
 extern s32 g_WorldWaitingFrames;
 
 void WmAbortMapLoading(void);
-void WmApplyModelLightingById(s16 id, s16 light);
+void WmApplyModelLightingById(s16 id, s16 color);
 WorldBlock* WmAssignRegionToNode(WorldBlock* request);
 void WmCreateSkyboxOverlayRenderBuffers(void);
 s16 WmDialogGetAskResult(void);

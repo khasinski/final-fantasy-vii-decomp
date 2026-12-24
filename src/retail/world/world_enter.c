@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define PAD_MOVES (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT)
 #define SHORT_PRESS 15 // frames
-#define EVENT_NO_LANDING 9
 // one bit for each terrain on which the player can get off
 #ifdef RETAIL_JP
 #define TERRAINS_CHOCOBO_STOPS 0x231B0F03
@@ -12,16 +10,8 @@
 #endif
 #define TERRAINS_BRONCO_STOPS 0x70
 #define TERRAINS_BUGGY_STOPS 0x221B0F83
-#define MODEL_FIRST_CHOCOBO 41
-#define SCRIPT_LEAVE 5
-#define SOUND_TINY_BRONCO 493
-#define SOUND_BUGGY 492
-#define MUSIC_CHOCOBO 2
-#define MUSIC_OVERWORLD 1
-#define MUSIC_HIGHWIND 3
 #define ANIMATION_CHOCOBO_LEAVES 2
 
-#define FIRST_LATE_TRACK 6 // the music of the last days goes on
 #define NUM_STORED_MODELS 8
 
 extern u8 g_WorldStoredModels[NUM_STORED_MODELS]; // of the player before getting on
@@ -32,7 +22,7 @@ extern s32 g_WorldEnterDelay;
 extern s32 g_WorldEnterHeld; // frames for which the button is held
 
 void WorldSetBoarding(s32 boarding);
-void ResetEffectState(void);
+void WorldEffectStartGrowing(void);
 s16 WmGetPcEntityTotalRot(void);
 void WmUnlinkPcEntityFromAll(void);
 void WmUnlinkPcLinkedEntityFromAll(void);
@@ -50,7 +40,7 @@ void WmLinkPcToActiveEntity(void);
 void WorldMapViewRestore(void);
 
 #define IS_BUTTON_HELD(buttons)                                                                                        \
-    (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_MOVES | PAD_CROSS))
+    (!WorldIsPlayerOnChocobo() ? (buttons) & PAD_CROSS : (buttons) & (PAD_ARROWS | PAD_CROSS))
 
 void WorldPlayerEnterInit(void) {
     g_WorldEnterState = ENTER_NONE;
@@ -122,7 +112,7 @@ void WorldPlayerBoard(void) {
         case MODEL_HIGHWIND:
             WorldPlayerSetFlying(1);
             WorldSetBoarding(1);
-            ResetEffectState();
+            WorldEffectStartGrowing();
             if (WmGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
                 PlayMusicTrack(WorldIsBeforeAirship() ? MUSIC_OVERWORLD : MUSIC_HIGHWIND);
             }
@@ -142,7 +132,7 @@ s32 WorldPlayerCanGetOff(void) {
     }
     switch (WmGetModelIdFromPcEntity()) {
     case MODEL_HIGHWIND:
-        return terrain == 0;
+        return terrain == TERRAIN_GRASS;
     case MODEL_TINY_BRONCO:
         return (TERRAINS_BRONCO_STOPS >> terrain) & 1;
     case MODEL_BUGGY:
@@ -163,7 +153,7 @@ void WorldPlayerGetOff(void) {
             } else {
                 WorldSetInputOn(0, INPUT_OFF_BOARDING);
             }
-            g_WorldEnterState = ENTER_FADES;
+            g_WorldEnterState = ENTER_REQUESTED;
             if (model == MODEL_HIGHWIND || model == MODEL_WILD_CHOCOBO) {
                 WmScriptDisableForPcEntity(1);
             }
@@ -174,7 +164,7 @@ void WorldPlayerGetOff(void) {
     }
 }
 
-void WorldPlayerStartLeaving(void) { g_WorldEnterState = ENTER_FADES; }
+void WorldPlayerStartLeaving(void) { g_WorldEnterState = ENTER_REQUESTED; }
 
 // Gets on or off what the player stands next to. Runs in each frame, active is set by the scripts.
 void WorldPlayerEnter(s32 active) {
@@ -203,7 +193,7 @@ void WorldPlayerEnter(s32 active) {
                    (!WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) ||
                     WmGetPcEntityTerrainId() == TERRAIN_UNDERWATER_GATE)) {
             WorldPlayerGetOff();
-        } else if (g_WorldEnterState == ENTER_FADES) {
+        } else if (g_WorldEnterState == ENTER_REQUESTED) {
             g_WorldEnterState = ENTER_LEAVES;
         } else if (g_WorldEnterState == ENTER_LEAVES) {
             g_WorldEnterState = ENTER_NONE;
@@ -226,7 +216,7 @@ void WorldPlayerEnter(s32 active) {
                     if (model == MODEL_WILD_CHOCOBO) {
                         WmScriptDisableForPcEntity(0);
                     }
-                    WorldActorStartScript(model, SCRIPT_LEAVE);
+                    WorldActorStartScript(model, FUNCTION_LEFT);
                     if (model == MODEL_WILD_CHOCOBO) {
                         WmScriptDisableForPcEntity(1);
                     }

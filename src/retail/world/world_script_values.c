@@ -14,13 +14,13 @@ enum {
     VALUE_X,
     VALUE_Z,
     VALUE_DIRECTION,
-    VALUE_ENTER, // given by the field before
-    VALUE_ENTER_FIELD,
+    VALUE_ENTER,       // WORLD_EXIT_, what was before the map
+    VALUE_ENTER_FIELD, // the entrance which the field gave
     VALUE_VIEW,
     VALUE_PLAYER_MODEL,
     VALUE_CHOCOBO_RATING,
-    VALUE_CHOCOBO_FOUGHT,
-    VALUE_ZOLOM_PASSED,
+    VALUE_BATTLE_ESCAPED,
+    VALUE_ZOLOM_SIDE,
     VALUE_ANSWER,
     VALUE_GROUND_EVENT,
     VALUE_LEADER,
@@ -75,8 +75,8 @@ s32 WmGetDistanceToActivePoint(VECTOR* position);
 s32 WorldGetChocoboRating(void);
 s32 WorldGetExitField(void);
 s32 WorldGetExitKind(void);
-s32 WorldIsChocoboFought(void);
-s32 WorldZolomHasPassed(void);
+s32 WorldIsBattleEscaped(void);
+s32 WorldZolomGetSide(void);
 
 void WmScriptInitVariables(WorldScripts* scripts) {
     s32 i;
@@ -209,7 +209,7 @@ void WorldStartEvent(s32 event) {
     s32 id;
 
     g_WorldActiveActor = &g_WorldSystemActor;
-    if (event == 1) {
+    if (event == FUNCTION_END) {
         g_WorldScriptSkipsWaits = event;
     }
     priority = event - 2;
@@ -231,7 +231,7 @@ void WorldStartGroundEvent(s16 kind, s16 group) {
 
     g_WorldActiveActor = &g_WorldSystemActor;
     WmExtractLoopCoordsTopBottomParts(&g_WorldPlayer->pos, NULL, &chunkX, &chunkZ);
-    chunk = (((chunkZ * 36) + chunkX) * 16 & 0x3FF0);
+    chunk = (((chunkZ * CHUNK_COLUMNS) + chunkX) * 16 & 0x3FF0);
     function = ((kind + (group * 5)) & 0xF) | SCRIPTS_OF_GROUND;
     WmScriptRunFunction(chunk | function, MAX_PRIORITY);
 }
@@ -300,11 +300,11 @@ s32 WmScriptPopStack(void) {
         case VALUE_CHOCOBO_RATING:
             result = WorldGetChocoboRating();
             break;
-        case VALUE_CHOCOBO_FOUGHT:
-            result = WorldIsChocoboFought();
+        case VALUE_BATTLE_ESCAPED:
+            result = WorldIsBattleEscaped();
             break;
-        case VALUE_ZOLOM_PASSED:
-            result = WorldZolomHasPassed();
+        case VALUE_ZOLOM_SIDE:
+            result = WorldZolomGetSide();
             break;
         case VALUE_ANSWER:
             result = WmDialogGetAskResult();
@@ -533,14 +533,14 @@ s32 WmScriptOpcode200Handle(u16 opcode) {
         if (g_WorldScriptSkipsWaits) {
             if (g_WorldScriptActor == &g_WorldSystemActor) {
                 for (actor = g_WorldActors; actor != NULL; actor = actor->next) {
-                    WorldActorStartScript(actor->model, 1);
+                    WorldActorStartScript(actor->model, FUNCTION_END);
                 }
             }
         } else {
             if (g_WorldScriptActor == &g_WorldSystemActor) {
-                WorldStartEvent(2);
+                WorldStartEvent(FUNCTION_MAIN);
             } else {
-                WorldActorStartScript(g_WorldScriptActor->model, 2);
+                WorldActorStartScript(g_WorldScriptActor->model, FUNCTION_MAIN);
             }
         }
         stops = 1;

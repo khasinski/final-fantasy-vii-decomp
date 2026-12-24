@@ -18,10 +18,10 @@ extern s16 g_WorldSnowFlag; // the next to leave
 extern s16 g_WorldSnowTurn;
 extern s16 g_WorldSnowTimer;
 extern s16 g_WorldSnowGustTime; // at the end of the timer
-extern s16 g_WorldSnowPeriod;
+extern s16 g_WorldSnowPeriod;   // only written
 extern s16 g_WorldSnowDirection;
 
-void WmFadeStartSnow(s32 fade);
+void WmFadeStartSnow(s32 layer);
 void WorldActorSetAngle(s16 angle);
 
 void WmSnowReset(s16 flag) {
@@ -44,8 +44,8 @@ s16 WmSnowUpdate(s32 isMoving, s32 leavesFlags) {
     angle = camera;
     if (g_WorldSnowTimer == g_WorldSnowGustTime) {
         g_WorldSnowDirection = WmGetActiveEntityTotalRot() + camera;
-        WmFadeStartSnow(1);
-        WmFadeStartSnow(2);
+        WmFadeStartSnow(FADE_SNOW1);
+        WmFadeStartSnow(FADE_SNOW2);
     } else if (g_WorldSnowTimer < g_WorldSnowGustTime) {
         WmSetActiveEntityDirection(g_WorldSnowDirection - camera);
     }
@@ -194,7 +194,7 @@ void WmUpdateAmbientSoundTimers(void) {
     s16 chunkZ;
     WorldBridge* bridge;
 
-    if (WmGetPcEntityTerrainId() == TERRAIN_BRIDGE && (InputReadPads() & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT))) {
+    if (WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE && (InputReadPads() & PAD_ARROWS)) {
         WmGetPosFromPcEntity(&position);
         WmExtractLoopCoordsTopBottomParts(&position, NULL, &chunkX, &chunkZ);
         bridge = WorldBridgeFind(chunkX, chunkZ);

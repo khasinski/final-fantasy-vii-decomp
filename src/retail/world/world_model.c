@@ -1,16 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
+#include "../kawai_model.h"
 #include <psxsdk/inline_o.h>
 
-#define PACKET ((u8*)0x1F800000)
-#define PACKET_BONES (*(s32*)0x1F800000)
-
-extern SVECTOR g_WorldModelLights[];
+extern SVECTOR g_WorldModelColors[];
 extern u8 g_WorldKawaiBufferIndex[1];
 
-void WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
+s32 WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 
-#define WATER_TERRAINS 0x060400FA
+// Water, forests and the marsh: what is below the ground is not drawn
+#define TERRAINS_HIDING_FEET 0x060400FA
 
 void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
@@ -108,18 +107,18 @@ void WorldActorDrawShadow(WorldActor* actor) {
     shadow->r0 = shadow->g0 = shadow->b0 = size;
     size = 100 - ((actor->pos.vy - actor->drawnGround) >> 6);
     switch (actor->model) {
-    case 4:
-    case 19:
-    case 41:
-    case 42:
+    case MODEL_WILD_CHOCOBO:
+    case MODEL_CHOCOBO:
+    case MODEL_FIRST_CHOCOBO:
+    case MODEL_SECOND_CHOCOBO:
         size = size * 3u / 2;
         width = size;
         break;
-    case 3:
+    case MODEL_HIGHWIND:
         width = size * 2;
         size = size * 6;
         break;
-    case 11:
+    case MODEL_ULTIMATE_WEAPON:
         width = size * 6;
         size = size * 12;
         break;
@@ -127,8 +126,8 @@ void WorldActorDrawShadow(WorldActor* actor) {
         width = size;
         break;
     }
-    WmDrawGroundQuad(width, size, actor->drawnGround, actor->angle + (actor->turn + 0x800) + WorldGetCameraRoll() * 4,
-                     shadow, 0);
+    WmDrawGroundQuad(width, size, actor->drawnGround,
+                     actor->angle + (actor->turn + HALF_TURN) + WorldGetCameraRoll() * 4, shadow, 0);
 }
 
 void WmSetCalculateAllPartsLighting(FieldModel* model) {
@@ -147,11 +146,11 @@ void WmSetCalculateAllPartsLighting(FieldModel* model) {
 
 // Models 29 and 30 came after the first release
 #ifdef RETAIL_JP
-#define IS_ALWAYS_WET(model) 0
+#define IS_ALWAYS_CLIPPED(model) 0
 #define IS_LATER_SUNKEN(model) 0
 #else
-#define IS_ALWAYS_WET(model) ((model) == 29)
-#define IS_LATER_SUNKEN(model) ((model) == 30)
+#define IS_ALWAYS_CLIPPED(model) ((model) == 29)
+#define IS_LATER_SUNKEN(model) ((model) == MODEL_EMERALD_WEAPON)
 #endif
 
 // Copies word by word, unlike the assignment of the structure
@@ -185,11 +184,12 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
     WmSetModelTransformMatrix(model, rotation, &m, id == WmGetModelIdFromPcEntity());
     terrain = actor != NULL ? actor->walkmesh & 0x1F : 0;
     model->kawaiType = KAWAI_NONE;
-    if (((WATER_TERRAINS >> terrain) & 1 && WmGetWmId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND && id != 25) ||
-        IS_ALWAYS_WET(id)) {
-        model->kawaiType = KAWAI_WATER;
+    if (((TERRAINS_HIDING_FEET >> terrain) & 1 && WmGetWmId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND &&
+         id != MODEL_NEVER_SINKS) ||
+        IS_ALWAYS_CLIPPED(id)) {
+        model->kawaiType = KAWAI_CLIP_PLANE;
     }
-    if (actor != NULL && actor->kawaiType == KAWAI_WATER && model->kawaiType <= 0) {
+    if (actor != NULL && actor->kawaiType == KAWAI_CLIP_PLANE && model->kawaiType <= 0) {
         WmSetCalculateAllPartsLighting(model);
     }
     if (actor != NULL) {
@@ -198,24 +198,24 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
     if (model->kawaiType > 0) {
         if (model->kawaiType == KAWAI_COLOR_BELOW_LEVEL || model->kawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
             model->kawaiType == KAWAI_SPLASH || model->kawaiType == KAWAI_COLOR_GRADIENT ||
-            model->kawaiType == KAWAI_WATER) {
+            model->kawaiType == KAWAI_CLIP_PLANE) {
             // These effects need the parts in the space of the model
             identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 0x1000;
             identity.t[0] = identity.t[1] = identity.t[2] = 0;
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = 0;
-            PACKET_BONES = 3;
+            PACKET_BONES = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
             WmCalculateBoneMatrixes(model, &identity, animation, frame);
             COPY_MATRIX(model->partMatrices, &m);
         } else {
-            PACKET_BONES = 3;
+            PACKET_BONES = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
             WmCalculateBoneMatrixes(model, &m, animation, frame);
         }
     } else {
-        PACKET_BONES = 3;
+        PACKET_BONES = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
         WmCalculateBoneMatrixes(model, &m, animation, frame);
     }
-    if (actor != NULL && model->kawaiType == KAWAI_WATER) {
+    if (actor != NULL && model->kawaiType == KAWAI_CLIP_PLANE) {
         packet[0] = 0;
         packet[1] = 0;
         packet[2] = 0;
@@ -281,9 +281,9 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
     WmUpdateModelPacket2(model);
 }
 
-void WmApplyModelLightingById(s16 id, s16 light) {
+void WmApplyModelLightingById(s16 id, s16 color) {
     FieldModel* model;
-    SVECTOR* direction;
+    SVECTOR* rgb;
     u8* packet;
     u8* buffer;
     s32 i;
@@ -293,12 +293,12 @@ void WmApplyModelLightingById(s16 id, s16 light) {
         return;
     }
     packet = PACKET;
-    model->kawaiType = KAWAI_LIGHT;
-    for (i = 0, direction = &g_WorldModelLights[light], buffer = g_WorldKawaiBufferIndex; i < 2; i++) {
-        KAWAI_WRITE_S16(packet, 0, direction->vx);
-        KAWAI_WRITE_S16(packet, 2, direction->vy);
-        KAWAI_WRITE_S16(packet, 4, direction->vz);
-        packet[6] = 1;
+    model->kawaiType = KAWAI_COLOR;
+    for (i = 0, rgb = &g_WorldModelColors[color], buffer = g_WorldKawaiBufferIndex; i < 2; i++) {
+        KAWAI_WRITE_S16(packet, 0, rgb->vx);
+        KAWAI_WRITE_S16(packet, 2, rgb->vy);
+        KAWAI_WRITE_S16(packet, 4, rgb->vz);
+        packet[6] = KAWAI_LIGHT_ALL;
         WmApplyModelLightingToPacket(model, packet);
         *buffer = *buffer == 0;
     }

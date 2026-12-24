@@ -6,10 +6,10 @@
 
 #ifdef RETAIL_JP
 #define STORY_STAGE() WorldGetDataFile()
-#define IS_LATE_STAGE() (((u32)(WorldGetDataFile() - 1) >> 1) & 1)
+#define IS_REFITTED_STAGE() (((u32)(WorldGetDataFile() - 1) >> 1) & 1)
 #else
 #define STORY_STAGE() stage
-#define IS_LATE_STAGE() (stage == 3 || stage == 4 || stage == 6 || stage == 8)
+#define IS_REFITTED_STAGE() (stage == 3 || stage == 4 || stage == 6 || stage == 8)
 #endif
 
 #define DIVE_SPEED 20
@@ -18,7 +18,7 @@
 
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
-extern s16 g_WorldMessageFile[]; // the number of the names and their offsets
+extern s16 g_WorldMessageFile[]; // the number of the messages and their offsets
 extern DR_MODE g_WorldWaitDrawModes[2];
 extern SPRT g_WorldWaitSprites[2];
 extern s32 g_WorldWaitState;
@@ -28,10 +28,10 @@ s32 WorldGetSavedMap(void);
 s32 WorldGetDataFile(void);
 void WmLoadTxzDataAndInit(s32 file);
 void WorldStopSounds(void);
-void WorldSetHighwindRefitted(s32 late);
+void WorldSetHighwindRefitted(s32 on);
 void WmUiMapCreate(void);
 void WmUiMapUpdate(s16 angle);
-void InitWorldState(void);
+void WorldMapLoadingInit(void);
 void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow);
 void UpdateFogRanges(void);
 void WorldMutexInit(void);
@@ -54,21 +54,21 @@ void WmHandleButtons(void);
 void WmPrepareEntities(void);
 void WmUpdateLightingFromPoints(VECTOR* position);
 void WmCalcViewMatrix(s16 angle);
-void WmUpdateStreamingAndCamera(s16 angle, s32 load);
-void UpdateSurfaceEffect(void);
+void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn);
+void WorldUpdateGroundEvent(void);
 void WorldCameraUpdateTilt(void);
 void WmDialogUpdate(void);
 void WmUpdateAmbientSoundTimers(void);
 void WmUpdateSkyboxOverlayVertexes(s16 angle);
 void WorldHorizonDraw(s16 angle);
 void WmFadeRender(void);
-void UpdateWorldMode(void);
+void WorldTrackRun(void);
 void WorldDrawActors(void);
 void WmUpdateEffects(void);
 void WmUpdateZolom(void);
 void WorldUpdateLoading(void);
 void WorldUpdateEncounter(void);
-void WmRenderAll(s16 skipped);
+void WmRenderAll(s16 frames);
 s32 WmScriptIsAnyScriptRuns(void);
 void WmAbortMapLoadingWrapper(void);
 void WorldGetExit(s32* exit, s32* field, s32* battle);
@@ -85,7 +85,7 @@ void WmSubmarineFloatToPlanet(void) {
     g_WorldDiveSpeed = DIVE_SPEED;
     WmSetFieldToLoad(0);
     WorldSetInputOn(0, INPUT_OFF_LEAVING);
-    WmSetFadeOut(16, 1);
+    WmSetFadeOut(16, FADE_BLACK);
 }
 
 void WmSubmarineSubmergeUnderwater(void) {
@@ -93,7 +93,7 @@ void WmSubmarineSubmergeUnderwater(void) {
     g_WorldDiveSpeed = -DIVE_SPEED;
     WmSetFieldToLoad(0);
     WorldSetInputOn(0, INPUT_OFF_LEAVING);
-    WmSetFadeOut(16, 1);
+    WmSetFadeOut(16, FADE_BLACK);
 }
 
 void WmRequestFieldLoad(s32 field) {
@@ -180,18 +180,18 @@ void WorldWaitForBlocks(s32 state) {
     switch (state) {
     case WAIT_START:
         WorldSetInputOn(0, INPUT_OFF_LOADING);
-        WmSetFadeOut(4, 1);
+        WmSetFadeOut(4, FADE_BLACK);
         break;
     case WAIT_END:
         WorldSetInputOn(1, INPUT_OFF_LOADING);
-        WmSetFadeIn(16, 1);
+        WmSetFadeIn(16, FADE_BLACK);
         state = WAIT_OFF;
         break;
     }
     g_WorldWaitState = state;
 }
 
-void UpdateFadeOverlay(void) {
+void WorldDrawWaitSign(void) {
     s32 slot;
     s32 vsync;
 
@@ -262,7 +262,7 @@ s32 WmGetChocoboKind(void) { return g_WorldChocoboKind; }
 // Never called
 void WorldUnusedCallback(void) {}
 
-s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
+s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedModule) {
     VECTOR position;
 #ifndef RETAIL_JP
     s32 stage;
@@ -274,19 +274,19 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
     s32 ground;
     s32 target;
 
-    g_WorldState = 0;
+    g_WorldState = WORLD_STATE_STARTING;
     g_WorldPreloadedModule = preloadedModule;
-    g_WorldState = 0;
+    g_WorldState = WORLD_STATE_STARTING;
     while (g_WorldState < WORLD_STATE_LEAVING) {
         if (*source != WORLD_EXIT_FIELD) {
             value = WorldGetSavedMap();
         } else {
             value = WORLD_MAP_UNDERWATER;
-            if (g_WorldState != 6) {
+            if (g_WorldState != WORLD_STATE_UNDERWATER) {
                 if (*entrance != 30 && *entrance != 31 && *entrance != 42 && *entrance != 56) {
                     value = WORLD_MAP_OVERWORLD;
-                    if (g_WorldState != 7) {
-                        value = -(*entrance >= 60) & WORLD_MAP_SNOW;
+                    if (g_WorldState != WORLD_STATE_SURFACE) {
+                        value = *entrance >= 60 ? WORLD_MAP_SNOW : WORLD_MAP_OVERWORLD;
                     }
                 }
             }
@@ -303,10 +303,10 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WmLoadTxzDataAndInit(file >> 16);
         }
         WorldStopSounds();
-        WorldSetHighwindRefitted(IS_LATE_STAGE());
+        WorldSetHighwindRefitted(IS_REFITTED_STAGE());
         g_WorldCameraView = VIEW_HIGH;
         WmUiMapCreate();
-        InitWorldState();
+        WorldMapLoadingInit();
         WmReadSavemap(source, entrance, g_WorldMapId != WORLD_MAP_SNOW);
         if (g_WorldMapId == WORLD_MAP_UNDERWATER) {
             WmSetCamView(VIEW_BEHIND);
@@ -329,7 +329,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
         WorldPlayerEnterInit();
         WmSetMusicVolume(127);
         WmScriptInitVariables((WorldScripts*)g_WorldScript);
-        WorldStartEvent(0);
+        WorldStartEvent(FUNCTION_START);
         WmScriptRunAll();
         g_WorldFlightCeiling = WmGetModelIdFromPcEntity() == MODEL_HIGHWIND ? HIGHWIND_CEILING : OVERWORLD_CEILING;
         if (*source == WORLD_EXIT_BATTLE || *source == WORLD_EXIT_TITLE || g_WorldState == WORLD_STATE_UNDERWATER ||
@@ -349,13 +349,13 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
         }
         WorldLoadFirstBlocks();
         WmGetModelDataByModelId(WmGetPcCharModelIdFromParty());
-        if (WmGetCurrentMusicTrack() < 6) {
+        if (WmGetCurrentMusicTrack() < FIRST_LATE_TRACK) {
             WorldSetMusicForced(1);
         }
         if (WmGetCurrentMusicTrack() != 0) {
             WmPlayCurrentMusicTrack();
         } else {
-            PlayMusicTrack(1);
+            PlayMusicTrack(MUSIC_OVERWORLD);
         }
         WmHandleButtons();
         g_WorldState = FIRST_FRAME;
@@ -383,7 +383,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             WmScriptRunAll();
             WmCalcViewMatrix(g_WorldCameraAngle);
             WmUpdateStreamingAndCamera(g_WorldCameraAngle, 1);
-            UpdateSurfaceEffect();
+            WorldUpdateGroundEvent();
             WorldCameraUpdateTilt();
             WmUpdateWorldState();
             if (g_WorldState < WORLD_STATE_LEAVING) {
@@ -408,13 +408,13 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
             }
             WmUpdateSkyboxOverlayVertexes(g_WorldCameraAngle);
             WorldHorizonDraw(g_WorldCameraAngle);
-            UpdateFadeOverlay();
+            WorldDrawWaitSign();
             WmFadeRender();
             if (g_WorldState < WORLD_STATE_LEAVING && g_WorldMapId != WORLD_MAP_SNOW) {
                 WmUiMapUpdate(g_WorldCameraAngle);
             }
             WorldPlayerEnter(0);
-            UpdateWorldMode();
+            WorldTrackRun();
             SetGeomScreen(g_WorldScreenDistance);
             if (g_WorldState >= 0) {
                 WorldDrawActors();
@@ -430,12 +430,12 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
                 WmResetGame();
             }
         }
-        WorldStartEvent(1);
+        WorldStartEvent(FUNCTION_END);
         while (WmScriptIsAnyScriptRuns()) {
             WmScriptRunAll();
         }
         WmAbortMapLoadingWrapper();
-        WorldGetExit(source, entrance, flags);
+        WorldGetExit(source, entrance, battle);
         if (*source == WORLD_EXIT_BATTLE) {
             WmAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();

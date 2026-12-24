@@ -25,8 +25,8 @@ extern s16 g_WorldZolomTurnFrames;
 extern s16 g_WorldZolomTurn;
 extern s32 g_WorldZolomHit;
 extern s32 g_WorldZolomActive;
-extern s32 g_WorldZolomPassed;
-extern WorldStoredTriangle g_WorldZolomTriangles[6];
+extern s32 g_WorldZolomSide; // of the marsh, on which the player came in: 1 for the larger x
+extern WorldStoredTriangle g_WorldZolomTriangles[NUM_STORED_TRIANGLES];
 
 #define MARSH_MIDDLE 0x23A97
 #define MARSH_MIDDLE_X 0x36000
@@ -58,13 +58,13 @@ void WorldZolomInit(void) {
         }
     }
     g_WorldZolomTurnFrames = g_WorldZolomTurn = 0;
-    g_WorldZolomHit = g_WorldZolomActive = g_WorldZolomPassed = 0;
-    for (i = 5; i >= 0; i--) {
+    g_WorldZolomHit = g_WorldZolomActive = g_WorldZolomSide = 0;
+    for (i = NUM_STORED_TRIANGLES - 1; i >= 0; i--) {
         g_WorldZolomTriangles[i].tri = NULL;
     }
 }
 
-// Behind the marsh, on the side from which the player comes
+// Behind the marsh, on the side away from the player
 void WorldZolomReset(void) {
     VECTOR position;
     WorldZolomPoint* point;
@@ -103,9 +103,9 @@ s32 WorldZolomIsNear(void) {
     return g_WorldZolomActive != 0 && position.vx - 0x30000 < 0x10000U && position.vz - 0x1C000 < 0x10000U;
 }
 
-s32 WorldZolomHasPassed(void) { return g_WorldZolomPassed; }
+s32 WorldZolomGetSide(void) { return g_WorldZolomSide; }
 
-// Moves the head one step. It turns towards a chocobo in the marsh, otherwise it wanders
+// Moves the head one step. It turns towards a player in the marsh, on foot or on a chocobo, otherwise it wanders
 void WorldZolomMove(void) {
     SVECTOR step;
     VECTOR player;
@@ -124,7 +124,8 @@ void WorldZolomMove(void) {
     next->x = g_WorldZolomHead->x + step.vx;
     next->z = g_WorldZolomHead->z + step.vz;
     next->angle = g_WorldZolomAngle;
-    if ((WmIsPcEntityModelInMask(7) || WorldIsPlayerOnChocobo()) && WmGetPcEntityTerrainId() == 7) {
+    if ((WmIsPcEntityModelInMask(CHARACTER_MASK) || WorldIsPlayerOnChocobo()) &&
+        WmGetPcEntityTerrainId() == TERRAIN_MARSH) {
         WmGetPosFromPcEntity(&player);
         player.vx -= MAP_X;
         player.vz -= MAP_Z;
@@ -158,9 +159,9 @@ void WorldZolomMove(void) {
     g_WorldZolomHead = next;
     g_WorldZolomAngle += g_WorldZolomTurn;
     if (g_WorldZolomAngle < 0) {
-        g_WorldZolomAngle += 4096;
-    } else if (g_WorldZolomAngle >= 4096) {
-        g_WorldZolomAngle -= 4096;
+        g_WorldZolomAngle += FULL_TURN;
+    } else if (g_WorldZolomAngle >= FULL_TURN) {
+        g_WorldZolomAngle -= FULL_TURN;
     }
 }
 
@@ -240,10 +241,10 @@ void WmUpdateZolom(void) {
         g_WorldZolomHit = 0;
         if (DISTANCE(position.vx - g_WorldZolomHead->x, MAP_X) + DISTANCE(position.vz - g_WorldZolomHead->z, MAP_Z) >
                 200 ||
-            (!WmIsPcEntityModelInMask(7) && !WorldIsPlayerOnChocobo())) {
+            (!WmIsPcEntityModelInMask(CHARACTER_MASK) && !WorldIsPlayerOnChocobo())) {
             WorldZolomMove();
         } else {
-            WorldStartEvent(7);
+            WorldStartEvent(EVENT_ZOLOM_BITES);
             g_WorldZolomActive = 0;
         }
         WmDrawZolomSegments();
@@ -254,8 +255,8 @@ void WmUpdateZolom(void) {
         terrain = g_WorldPlayerTerrain;
     }
     g_WorldPlayerModel = model;
-    if (terrain == 7 && g_WorldPlayerTerrain == 0) {
-        g_WorldZolomPassed = position.vx > MARSH_MIDDLE_X;
+    if (terrain == TERRAIN_MARSH && g_WorldPlayerTerrain == TERRAIN_GRASS) {
+        g_WorldZolomSide = position.vx > MARSH_MIDDLE_X;
     }
     g_WorldPlayerTerrain = terrain;
 }

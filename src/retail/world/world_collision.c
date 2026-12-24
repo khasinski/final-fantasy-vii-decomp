@@ -14,7 +14,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk);
 
 extern u8 g_WorldModelShapes[NUM_COLLIDING_MODELS][8]; // a bit for each part of the ground a model stands on
 
-// 0: apart, 1: they touch, 2: and the first comes closer
+// 0: apart, 1: they touch, 2: they touch, but the first moves away
 s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
     s32 result;
     s32 dx;
@@ -25,8 +25,8 @@ s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
 
     result = 0;
     if (actor && other && actor != other && !(actor->flags & ACTOR_FLIES) && !(other->flags & ACTOR_FLIES) &&
-        actor->model < NUM_COLLIDING_MODELS && other->model < NUM_COLLIDING_MODELS && other->model != 21 &&
-        other->model != 22 && other->model != 23) {
+        actor->model < NUM_COLLIDING_MODELS && other->model < NUM_COLLIDING_MODELS && other->model != MODEL_FLAG &&
+        other->model != MODEL_FLAG + 1 && other->model != MODEL_FLAG + 2) {
         dx = other->pos.vx - actor->pos.vx;
         WRAP_DISTANCE(dx, WORLD_WIDTH);
         dz = other->pos.vz - actor->pos.vz;
