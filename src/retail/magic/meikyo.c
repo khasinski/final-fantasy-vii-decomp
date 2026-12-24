@@ -215,7 +215,7 @@ void MagicUpdateMirrors(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 mirror = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMirror)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &mirror->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &mirror->pos);
                 mirror->growth = (s16)g_BattleModels[i].collisionRadius / 2;
                 if (mirror->growth > MIRROR_MAX_GROWTH) {
                     mirror->growth = MIRROR_MAX_GROWTH;

@@ -76,12 +76,12 @@ void MagicUpdatePath(void) {
         if (effect->frame >= CLOUDS_FRAME && effect->frame < CLOUDS_END) {
             angle = effect->frame * 512 - (CLOUDS_FRAME + 1) * 512;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += (rcos(angle) * 800) >> 12;
             child->pos.vy += (rsin(angle) * 800) >> 12;
             child->shape = 1;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 600 - 300;
             child->pos.vy += rand() % 600 - 300;
             child->pos.vz += rand() % 600 - 300;

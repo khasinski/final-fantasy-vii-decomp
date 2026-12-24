@@ -55,7 +55,7 @@ void MagicWaitForCaster(void) {
         hit->target = effect->target;
         hit->caster = effect->caster;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x173);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x173);
     }
 }
 
@@ -106,6 +106,6 @@ void MagicStartAlternate(s32 targets, s32 lastTarget) {
     g_MagicNextMatrix = g_MagicMatrices;
     g_MagicTargets = targets;
     MagicAnimationRegister(targets, g_MagicLastTarget, 0, MagicBounceTo);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicLastTarget].rootTrans), 0x1A3);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicLastTarget)), 0x1A3);
     SysNop();
 }

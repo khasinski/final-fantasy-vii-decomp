@@ -7,18 +7,13 @@
 #define GROUND_SIDES 16
 #define GROUND_CENTER 96
 
-typedef struct {
-    SVECTOR* corners[4];
-    POLY_FT4 prims[2]; // one for each display buffer
-} MagicGroundTile;
-
 extern s32 g_MagicGroundBuffer;
 extern SVECTOR g_MagicGroundGrid[GROUND_RINGS + 1][GROUND_SIDES];
-extern MagicGroundTile g_MagicGroundTiles[GROUND_RINGS][GROUND_SIDES];
+extern MagicTileFT4 g_MagicGroundTiles[GROUND_RINGS][GROUND_SIDES];
 
 // The picture of the ground on a disc of rings, so that waves can run over it.
 void MagicBuildGround(void) {
-    MagicGroundTile* tile;
+    MagicTileFT4* tile;
     s32 i;
     s32 j;
     s32 k;
@@ -91,7 +86,7 @@ void MagicPhoenixSetWaveHeight(s32 head, s32 len, s32 amp) {
 
 void MagicDrawGround(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
-    MagicGroundTile* tile;
+    MagicTileFT4* tile;
     POLY_FT4* poly;
     s32 frame;
     s32 i;

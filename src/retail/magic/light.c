@@ -81,7 +81,7 @@ void MagicUpdateLight(void) {
         if (effect->frame > HIT_FRAME && effect->frame < HIT_FRAME + 5) {
             for (i = 0; i < 2; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
-                BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
                 child->pos.vx += rand() % 1000 - 500;
                 child->pos.vy += rand() % 1000 - 500;
                 child->pos.vz += rand() % 1000 - 500;

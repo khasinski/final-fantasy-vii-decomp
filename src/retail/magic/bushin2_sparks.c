@@ -11,7 +11,7 @@ void MagicSpawnHitSprites(void) {
 
     if (!g_BattlePaused) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         radius = g_BattleModels[effect->target].collisionRadius;
         child->pos.vx += (rand() % radius) * 2 - radius;
         child->pos.vy += (rand() % radius) * 2 - radius;

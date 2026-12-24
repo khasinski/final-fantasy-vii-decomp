@@ -232,7 +232,7 @@ void MagicUpdateBlizzard(void) {
     if (effect->frame >= HITS_START && effect->frame < HITS_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 1000 - 500;
             child->pos.vy += rand() % 1000 - 500;
             child->pos.vz += rand() % 1000 - 500;
@@ -250,7 +250,7 @@ void MagicSpawnBlizzard(s32 target, s32 caster) {
     s16 i;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     for (i = 0; i < FLAKE_COUNT; i++) {
         g_MagicFlakes[i].x = rand() % SCREEN_WIDTH;

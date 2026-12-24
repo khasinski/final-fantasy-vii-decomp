@@ -45,7 +45,7 @@ void MagicSpawnSight(s32 target, s32 caster) {
     MagicSightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSight)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->targetPos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->targetPos);
     direction.vx = effect->targetPos.vx - effect->pos.vx;
     direction.vy = effect->targetPos.vy - effect->pos.vy;
     direction.vz = effect->targetPos.vz - effect->pos.vz;

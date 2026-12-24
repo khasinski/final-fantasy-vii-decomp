@@ -211,7 +211,7 @@ void MagicSpawnSmog(s32 target, s32 caster) {
     MagicSmogEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSmog)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
 }
 

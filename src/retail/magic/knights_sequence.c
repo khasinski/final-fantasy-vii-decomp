@@ -367,5 +367,5 @@ void MagicStart(s16 targets, s32 caster) {
     MagicSpawnCamera(g_MagicKnightsCamera, &g_MagicPlace, caster);
     g_BattleStageHideFlags |= STAGE_HIDE_RAIN;
     // Left from a debugging print.
-    ((void (*)())SysNop)(&g_BattleModels[4].rootTrans, &g_BattleModels[5].rootTrans);
+    ((void (*)())SysNop)(MODEL_POS(4), MODEL_POS(5));
 }

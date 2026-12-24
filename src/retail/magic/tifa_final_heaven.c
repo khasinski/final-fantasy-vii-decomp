@@ -78,20 +78,20 @@ void MagicTifaFinalHeaven(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleActorStates[i].flags |= ACTOR_FROZEN;
         }
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &effect->pos);
         i = g_BattleModels[effect->target].collisionRadius + 300;
         if (i < 1000) {
             i = 1000;
         }
-        if (i > MAX_TARGET_RADIUS) {
-            i = MAX_TARGET_RADIUS;
+        if (i > MAX_UNIT_RADIUS) {
+            i = MAX_UNIT_RADIUS;
         }
         effect->scale = i + (i >> 1);
         ground.x = effect->pos.vx;
         ground.y = effect->pos.vz;
         ground.w = ground.h = i * 2;
         MagicRenderGround(&ground, &g_MagicGroundArea);
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
         g_MagicDashStep.vx = (effect->pos.vx - g_MagicCasterPos.vx) / 3;
         g_MagicDashStep.vz = (effect->pos.vz - g_MagicCasterPos.vz) / 3;
         event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);

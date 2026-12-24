@@ -126,7 +126,7 @@ void MagicUpdateQuake(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vy = 0;
             }
         }
@@ -136,7 +136,7 @@ void MagicUpdateQuake(void) {
             for (j = 0; j < 2; j++) {
                 if ((g_MagicTargets >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                     child->pos.vx += -600 + rand() % 1200;
                     child->pos.vy += -600 + rand() % 1200;
                     child->pos.vz += -600 + rand() % 1200;
@@ -149,7 +149,7 @@ void MagicUpdateQuake(void) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                     child->speed = rand() % 200 + 500;
                     child->pos.vy = -child->speed - 200;
                     child->angle = 320;

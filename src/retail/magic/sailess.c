@@ -81,18 +81,18 @@ void MagicSpawnGem(s32 target, s32 caster) {
     MagicGemEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGem)];
     s32 radius;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->angle = 0;
     effect->facing = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     effect->distance = radius;
     effect->step = radius / 16;
     effect->scale = 0;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     effect->growth = (radius << 12) / 2000;
     effect->target = target;

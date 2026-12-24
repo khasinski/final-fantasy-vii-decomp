@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
-#include "effect_prims.h"
 
 // Heavy Shot (Hvshot): energy gathers at the caster's gun, then hits the target and throws up
 // debris and sparks.
@@ -217,7 +216,7 @@ void MagicUpdatePair(void) {
                     child->target = effect->target;
                     child->caster = effect->caster;
                     BattleAkaoCommand(
-                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
                 }
                 if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
                     BattleComputeRelativeMatrix(&g_BattleWorldView.m,
@@ -256,7 +255,7 @@ void MagicUpdatePair(void) {
                             slot = BattleEffectRegister(MagicDrawDebris);
                             child = &g_BattleEffectSlots[slot];
                             BattleGetPartPosition(effect->target,
-                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                                                  FIRST_BONE(effect->target), &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -100 - rand() % 200;
                             rot.vx = (rand() & 0x7FF) - 0x400;
@@ -276,7 +275,7 @@ void MagicUpdatePair(void) {
                         for (i = 0; i < HIT_SPARK_COUNT; i++) {
                             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSpark)];
                             BattleGetPartPosition(effect->target,
-                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                                                  FIRST_BONE(effect->target), &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -500 - rand() % 300;
                             rot.vx = (rand() & 0x7FF) - 0x400;

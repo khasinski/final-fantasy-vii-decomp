@@ -208,7 +208,7 @@ void MagicStart(s32 targets, s32 caster) {
             break;
         }
     }
-    BattleGetPartPosition(g_MagicVictim, g_BattleModels[g_MagicVictim].boneIndices[0], &pos);
+    BattleGetPartPosition(g_MagicVictim, FIRST_BONE(g_MagicVictim), &pos);
     if (pos.vz > g_BattleModels[caster].rootTrans.vz) {
         g_MagicStageMatrix.t[2] = pos.vz - ODIN_DISTANCE;
     } else {

@@ -88,7 +88,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicNapalmEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     BattlePlaySoundAtActor(0x82, caster, AKAO_PAN_CENTER);
 }

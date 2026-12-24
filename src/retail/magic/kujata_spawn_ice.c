@@ -24,14 +24,14 @@ void MagicUpdateIceShard(void) {
         }
     }
 
-    RotMatrixYXZ(&slot->rot, &g_MagicIceShardWork->mat);
-    g_MagicIceShardWork->mat.t[0] = slot->pos.vx;
-    g_MagicIceShardWork->mat.t[1] = slot->pos.vy;
-    g_MagicIceShardWork->mat.t[2] = slot->pos.vz;
-    ScaleMatrix(&g_MagicIceShardWork->mat, &g_MagicIceShardWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicIceShardWork->mat, &g_MagicIceShardWork->mat);
-    SetRotMatrix(&g_MagicIceShardWork->mat);
-    SetTransMatrix(&g_MagicIceShardWork->mat);
+    RotMatrixYXZ(&slot->rot, &g_MagicIceShardWork->matrix);
+    g_MagicIceShardWork->matrix.t[0] = slot->pos.vx;
+    g_MagicIceShardWork->matrix.t[1] = slot->pos.vy;
+    g_MagicIceShardWork->matrix.t[2] = slot->pos.vz;
+    ScaleMatrix(&g_MagicIceShardWork->matrix, &g_MagicIceShardWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicIceShardWork->matrix, &g_MagicIceShardWork->matrix);
+    SetRotMatrix(&g_MagicIceShardWork->matrix);
+    SetTransMatrix(&g_MagicIceShardWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicIceShardModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

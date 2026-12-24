@@ -139,5 +139,5 @@ void MagicSpawnRage(s32 target, s32 caster) {
     effect->caster = caster;
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     BattleQueueTargetImpact(target);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(target)), 0x42);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(target)), SFX_BERSERK);
 }

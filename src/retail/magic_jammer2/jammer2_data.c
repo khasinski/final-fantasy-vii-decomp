@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect jammer2, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/jammer.h"
 #include "../magic/jammer_anims.h"
 
 extern s32 g_Jammer2PulseModel[];
@@ -91,8 +92,8 @@ VECTOR g_MagicWaveScale = {0x1800, 0x1800, 0x1800};
 ModelRenderDesc g_MagicWave = {
     g_Jammer2RingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicRing = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicRingFrames[7] = {
+SpriteRenderDesc g_MagicRing = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteAnim* g_MagicRingFrames[RING_KINDS] = {
     (SpriteAnim*)&s_RingAnim0,
     (SpriteAnim*)&s_RingAnim1,
     (SpriteAnim*)&s_RingAnim2,

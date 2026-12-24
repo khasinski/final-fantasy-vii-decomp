@@ -157,7 +157,7 @@ void MagicUpdateDive(void) {
         event->u.hit = effect->hit;
         effect->velocity.vy = -210;
         BattleSpawnFloatingIconScaled(effect->target, 0x23, 0x1000);
-        BattlePlaySoundAtActor(0x15A, effect->caster, 0);
+        BattlePlaySoundAtActor(SFX_SPEAR_CRIT, effect->caster, 0);
     }
     if (effect->frame == BURST_FRAME) {
         burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
@@ -229,7 +229,7 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDives)];
     effect->caster = caster;
     effect->yaw = g_BattleModels[caster].rootRot.vy;
-    pos = &g_BattleModels[caster].rootTrans;
+    pos = MODEL_POS(caster);
     effect->pos.vx = pos->vx;
     effect->pos.vy = pos->vy;
     effect->pos.vz = pos->vz;

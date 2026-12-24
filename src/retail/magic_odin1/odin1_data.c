@@ -12,7 +12,6 @@ typedef struct MagicRainWork MagicRainWork;
 typedef struct MagicSmokeWork MagicSmokeWork;
 typedef struct MagicSpearWork MagicSpearWork;
 typedef struct MagicSpriteWork MagicSpriteWork;
-typedef struct MagicSwirlWork MagicSwirlWork;
 
 extern u8 g_Odin1Texture[];
 extern SpriteAnim g_Odin1UnusedRippleAnim;
@@ -43,7 +42,7 @@ MagicRainWork* g_MagicRainWork = (MagicRainWork*)getScratchAddr(0);
 s32 g_MagicRainNext = 0;
 SpriteRenderDesc g_MagicSwirl = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicSwirlMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
-MagicSwirlWork* g_MagicSwirlWork = (MagicSwirlWork*)getScratchAddr(0);
+VectorWork* g_MagicSwirlWork = (VectorWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicMist = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicMistMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 MagicSmokeWork* g_MagicMistWork = (MagicSmokeWork*)getScratchAddr(0);

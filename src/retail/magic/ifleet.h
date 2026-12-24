@@ -6,7 +6,7 @@
 #define FLAME_FRAMES 9
 
 typedef struct {
-    MATRIX mat;
+    MATRIX matrix;
     VECTOR scale;
 } IfleetRingWork;
 
@@ -25,8 +25,8 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 width;
-    s16 height;
+    s16 width;  // of a shock wave: X/Y radius scale
+    s16 height; // of a shock wave: Z depth scale
     s16 pad10[8];
 } IfleetScaledEffect;
 

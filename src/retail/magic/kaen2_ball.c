@@ -79,7 +79,7 @@ void MagicUpdateFlames(void) {
             MagicRandomOffset(-250, 100, &child->velocity);
             child->picture = rand() % RUBBLE_KINDS;
         }
-        BattlePlaySoundAtActor(0x7C, effect->target, 0);
+        BattlePlaySoundAtActor(SFX_EXPLOSION, effect->target, 0);
     }
     if (effect->frame >= BALLS_END && effect->frame < FLAMES_END) {
         for (i = 0; i < 2; i++) {
@@ -110,7 +110,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicFlameEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFlames)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     effect->caster = caster;
 }

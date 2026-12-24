@@ -213,12 +213,12 @@ void MagicCardResolve(s32 target, s32 caster) {
     SVECTOR head;
     s32 radius;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
     effect->pos.vy = head.vy - 0x200;
     radius = g_BattleModels[target].collisionRadius + 0x300;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
     g_MagicNextSparkle = 0;

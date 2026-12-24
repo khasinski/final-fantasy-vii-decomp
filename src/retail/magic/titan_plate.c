@@ -28,12 +28,6 @@ typedef struct {
 } RaiseWork;
 
 typedef struct {
-    SVECTOR angles;
-    MATRIX matrix;
-    VECTOR scale;
-} RockWork;
-
-typedef struct {
     MATRIX inverse;
     MATRIX matrix;
     SVECTOR pos;
@@ -50,14 +44,14 @@ typedef struct {
     MATRIX matrix;
     VECTOR world;
     long flag;
-} TurnWork;
+} PlateTurnWork;
 
 #define DUST_WORK ((DustWork*)0x1F800000)
 #define RAISE_WORK ((RaiseWork*)0x1F800000)
-#define ROCK_WORK ((RockWork*)0x1F800000)
+#define ROCK_WORK ((PieceWork*)0x1F800000)
 #define LIFT_WORK ((LiftWork*)0x1F800300) // behind the work of MagicTurnGround, which calls it
 #define BURST_WORK ((BurstWork*)0x1F800000)
-#define TURN_WORK ((TurnWork*)0x1F800000)
+#define TURN_WORK ((PlateTurnWork*)0x1F800000)
 
 // A cloud of dust; it leans the way it goes.
 void MagicDrawDust(void) {
@@ -147,7 +141,7 @@ void MagicRaiseDust(void) {
 // A small rock that falls from the plate: tumbles, bounces off the ground and fades.
 void MagicDrawRock(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
-    SVECTOR* angles = &ROCK_WORK->angles;
+    SVECTOR* angles = &ROCK_WORK->rotation;
     MATRIX* matrix = &ROCK_WORK->matrix;
     VECTOR* scale = &ROCK_WORK->scale;
     s32 frame;

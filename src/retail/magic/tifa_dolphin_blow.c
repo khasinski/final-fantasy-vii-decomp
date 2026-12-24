@@ -4,7 +4,6 @@
 // Everything is as large as Tifa, within limits.
 #define DOLPHIN_MIN_SIZE 0x100
 #define DOLPHIN_MAX_SIZE 1600
-#define SPRAY_MAX_SIZE 1266
 
 #define DOLPHIN_POSES 13
 #define FLASH_COUNT 6
@@ -242,8 +241,8 @@ void MagicTifaDolphinBlow(void) {
     if (effect->hit.frame >= 10 && effect->hit.frame < 14) {
         size = g_BattleModels[g_MagicCaster].collisionRadius;
         i = g_BattleModels[g_MagicCaster].rootRot.vy;
-        if (size > SPRAY_MAX_SIZE) {
-            size = SPRAY_MAX_SIZE;
+        if (size > MAX_UNIT_RADIUS_SMALL) {
+            size = MAX_UNIT_RADIUS_SMALL;
         }
         if (size < DOLPHIN_MIN_SIZE) {
             size = DOLPHIN_MIN_SIZE;
@@ -270,7 +269,7 @@ void MagicTifaDolphinBlow(void) {
     }
     if (effect->hit.frame >= g_MagicFlashFrames[0] &&
         effect->hit.frame <= g_MagicFlashFrames[FLASH_COUNT - 1]) {
-        BattleGetPartPosition(effect->hit.target, g_BattleModels[effect->hit.target].boneIndices[0],
+        BattleGetPartPosition(effect->hit.target, FIRST_BONE(effect->hit.target),
                               &g_MagicBurstPos);
         for (i = 0; i < FLASH_COUNT; i++) {
             if (effect->hit.frame == g_MagicFlashFrames[i]) {

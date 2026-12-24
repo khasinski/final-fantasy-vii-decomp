@@ -39,16 +39,16 @@ void MagicUpdatePillar(void) {
         }
     }
 
-    RotMatrixYXZ(&slot->rot, &g_MagicPillarWork->mat);
-    g_MagicPillarWork->mat.t[0] = slot->pos.vx;
-    g_MagicPillarWork->mat.t[1] = slot->pos.vy;
-    g_MagicPillarWork->mat.t[2] = slot->pos.vz;
+    RotMatrixYXZ(&slot->rot, &g_MagicPillarWork->matrix);
+    g_MagicPillarWork->matrix.t[0] = slot->pos.vx;
+    g_MagicPillarWork->matrix.t[1] = slot->pos.vy;
+    g_MagicPillarWork->matrix.t[2] = slot->pos.vz;
     g_MagicPillarWork->scale.vx = g_MagicPillarWork->scale.vz = width;
     g_MagicPillarWork->scale.vy = height;
-    ScaleMatrix(&g_MagicPillarWork->mat, &g_MagicPillarWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicPillarWork->mat, &g_MagicPillarWork->mat);
-    SetRotMatrix(&g_MagicPillarWork->mat);
-    SetTransMatrix(&g_MagicPillarWork->mat);
+    ScaleMatrix(&g_MagicPillarWork->matrix, &g_MagicPillarWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicPillarWork->matrix, &g_MagicPillarWork->matrix);
+    SetRotMatrix(&g_MagicPillarWork->matrix);
+    SetTransMatrix(&g_MagicPillarWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicPillarModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

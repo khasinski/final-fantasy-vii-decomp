@@ -8,13 +8,7 @@
 #define RAY_FRAMES 10 // before it gets thinner
 #endif
 
-// In the scratchpad
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale; // then the direction to the ray
-} MagicRayWork;
-
-#define RAY_WORK ((MagicRayWork*)0x1F800000)
+#define RAY_WORK ((MatrixScaleWork*)0x1F800000) // scale: then the direction to the ray
 
 void RAY_DRAW(void) {
     SBeamEffect* effect = CURRENT_EFFECT;

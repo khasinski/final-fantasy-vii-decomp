@@ -80,7 +80,7 @@ void MagicUpdateHit(void) {
     }
     if (effect->frame == FLIGHT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->target)), SFX_SWORD_CRIT);
     }
     if (effect->frame == HIT_END) {
         effect->startFrame = EFFECT_DONE;

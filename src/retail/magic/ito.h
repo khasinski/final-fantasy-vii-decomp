@@ -33,8 +33,10 @@ typedef struct {
 extern MagicThreadEffect g_BattleEffectSlots[];
 extern SpriteAnim* g_MagicWebFrames[3]; // the first two are used
 extern MagicThreadLine g_MagicLines[LINE_COUNT];
+extern s16 g_MagicTurn;
+extern SpriteRenderDesc g_MagicSpit;
+extern SpriteRenderDesc g_MagicWeb;
 
-void MagicDrawLines(u32 level);
 void MagicDrawSpit(void);
 void MagicDrawWeb(void);
 MagicThreadLine* MagicAddLine(void);

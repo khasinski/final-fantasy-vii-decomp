@@ -206,7 +206,7 @@ void MagicUpdateHado(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawDrift)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 offset.vy = 100;
                 offset.vx = offset.vz = 0;
                 rotation.vx = rand() % 4096;

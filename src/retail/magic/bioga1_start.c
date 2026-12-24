@@ -28,5 +28,5 @@ void MagicStart(s32 targets, s32 caster) {
         BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     }
     MagicAnimationRegister(targets, caster, 0, MagicSpawnPoison);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x5A);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_BIOGA);
 }

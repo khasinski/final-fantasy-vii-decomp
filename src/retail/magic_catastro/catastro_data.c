@@ -5,7 +5,6 @@
 #include "../magic/effect_prims.h"
 
 typedef struct CatastroLineWork CatastroLineWork; // of catastro_line.c
-typedef struct MagicGlowWork MagicGlowWork; // of catastro_smoke.c
 typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
 
 extern s32 g_CatastroFlareModel[];
@@ -43,7 +42,7 @@ ModelRenderDesc g_MagicGlow = {
     g_CatastroGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicGlowPlace = {IDENTITY_ROTATION, {0, 0, -150}};
-MagicGlowWork* g_MagicGlowWork = (MagicGlowWork*)getScratchAddr(0);
+MatrixScaleWork* g_MagicGlowWork = (MatrixScaleWork*)getScratchAddr(0);
 CatastroLineWork* g_MagicLineWork = (CatastroLineWork*)getScratchAddr(0);
 s32 g_MagicBeamStarted = 0;
 s32 g_MagicLastTarget = -1;

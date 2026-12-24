@@ -17,7 +17,6 @@ void MagicTurnGround(void);
 void MagicSetShake(s32 height, s32 decay);
 
 #define EDGE_A ((VECTOR*)0x1F800000)
-#define TOO_LONG(value) ((u32)((value) + 0x4000) > 0x8000)
 #define SUMMON_DISTANCE 3000
 
 // Titan breaks through the ground, comes out of the pit, lifts the ground under the enemies and turns it over.
@@ -147,7 +146,9 @@ void MagicAimStones(void) {
         edges[1].vy = c->vy - b->vy;
         edges[1].vz = c->vz - b->vz;
         OuterProduct0(&edges[0], &edges[1], &edges[2]);
-        while (TOO_LONG(edges[2].vx) || TOO_LONG(edges[2].vy) || TOO_LONG(edges[2].vz)) {
+        while (TOO_LONG_TO_NORMALIZE(edges[2].vx) ||
+               TOO_LONG_TO_NORMALIZE(edges[2].vy) ||
+               TOO_LONG_TO_NORMALIZE(edges[2].vz)) {
             edges[2].vx >>= 1;
             edges[2].vy >>= 1;
             edges[2].vz >>= 1;

@@ -103,27 +103,27 @@ void MagicSpawnHammer(s32 target, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHammer)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 288;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     effect->angle = 0;
     effect->spin = -0x100;
-    effect->yaw = g_BattleModels[target].rootRot.vy;
+    effect->yaw = MODEL_ROTATION(target)->vy;
     effect->size = 0;
     effect->growth = (radius << 12) / 6000;
     effect->target = target;
     effect->offset = radius * 750 / 650;
     effect->fall = radius * 750 / 900;
     dust = (MagicDustEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDust)];
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     dust->pos = effect->pos;
     dust->radius = radius / 2;
     dust->spread = dust->radius / 2;
     dust->scale = (radius << 12) / 350;
     dust->speed = radius / 12;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xA4);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_HAMMERBLOW);
 }
 
 void MagicStart(s32 targets, s32 caster) {

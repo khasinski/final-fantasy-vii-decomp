@@ -1,9 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations of the effect hakou.
+// Animations and state globals of the effect hakou.
 #include "../magic/effect_data.h"
-#include "../magic/hakou.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 SPRITE_ANIM(3) g_HakouSparkAnim = {
     SPRITE_ANIM_MARK, 3, {

@@ -271,7 +271,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaid)];
     BattleEntityGetCenter(targets, &g_MagicTargetPos);
-    copyVector(&effect->pos, &g_BattleModels[caster].rootTrans);
+    copyVector(&effect->pos, MODEL_POS(caster));
     effect->pos.vy = -4000;
     g_BattleMenuLocked = 1;
 }

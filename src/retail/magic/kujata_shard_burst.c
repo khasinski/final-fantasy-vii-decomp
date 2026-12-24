@@ -4,8 +4,6 @@
 #include "model_prims_scatter.h"
 
 #define SHARD_BURST_LENGTH 2000
-// too large for VectorNormal
-#define IS_LARGE(x) ((u32)((x) + 0x4000) > 0x8000)
 
 // Works out where the shards of the crystal fly when it bursts: along the normal of each face.
 void MagicCalcShardBurst(void) {
@@ -33,8 +31,9 @@ void MagicCalcShardBurst(void) {
         g_MagicNormalWork->edgeB.vy = v1->vy - v0->vy;
         g_MagicNormalWork->edgeB.vz = v1->vz - v0->vz;
         OuterProduct0(&g_MagicNormalWork->edgeA, &g_MagicNormalWork->edgeB, &g_MagicNormalWork->normal);
-        while (IS_LARGE(g_MagicNormalWork->normal.vx) || IS_LARGE(g_MagicNormalWork->normal.vy) ||
-               IS_LARGE(g_MagicNormalWork->normal.vz)) {
+        while (TOO_LONG_TO_NORMALIZE(g_MagicNormalWork->normal.vx) ||
+               TOO_LONG_TO_NORMALIZE(g_MagicNormalWork->normal.vy) ||
+               TOO_LONG_TO_NORMALIZE(g_MagicNormalWork->normal.vz)) {
             g_MagicNormalWork->normal.vx >>= 1;
             g_MagicNormalWork->normal.vy >>= 1;
             g_MagicNormalWork->normal.vz >>= 1;

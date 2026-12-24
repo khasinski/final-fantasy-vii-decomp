@@ -47,14 +47,14 @@ s32 g_MagicMistScroll = 0;
 ModelRenderDesc g_MagicTunnelGlow = {
     g_KnightsTunnelGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KnightScaleWork* g_MagicTunnelGlowWork = (KnightScaleWork*)getScratchAddr(0);
+ScaleWork* g_MagicTunnelGlowWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicTunnelCoreA = {
     g_KnightsTunnelGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicTunnelCoreB = {
     g_KnightsTunnelCoreBModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KnightScaleWork* g_MagicTunnelCoreWork = (KnightScaleWork*)getScratchAddr(0);
+ScaleWork* g_MagicTunnelCoreWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicPulse = {g_MagicPulseBall, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 KnightSpinWork* g_MagicPulseWork = (KnightSpinWork*)getScratchAddr(0);
 KnightTunnel g_MagicTunnelsA[2] = {
@@ -78,8 +78,8 @@ KnightTunnel g_MagicTunnelPulse = {{0xF0, 0x80, 0x00, 0x00}, {0, 2048, 0}, {0, 0
     0, -TUNNEL_LENGTH * 3 / 2, 3, 0, 0};
 KnightTunnelCore g_MagicCorePulse = {{0, 0, 0}, {32, 16, 5}, 36, 254, 75, 0};
 KnightTunnelCore g_MagicCoreLast = {{0, 0, 0}, {136, 68, 17}, 108, 198, 15, 1};
-KnightScaleWork* g_MagicShardWaveWork = (KnightScaleWork*)getScratchAddr(192);
-KnightScaleWork* g_MagicShardFlyWork = (KnightScaleWork*)getScratchAddr(192);
+ScaleWork* g_MagicShardWaveWork = (ScaleWork*)getScratchAddr(192);
+ScaleWork* g_MagicShardFlyWork = (ScaleWork*)getScratchAddr(192);
 ModelRenderDesc g_MagicShardRender = {g_KnightsShardRenderModel, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32 g_MagicShardPage = 0;
 TILE g_MagicShardTiles[2] = {

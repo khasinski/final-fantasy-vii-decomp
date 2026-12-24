@@ -9,7 +9,7 @@ void MagicBeginAnimation(void) {
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &pos);
+    BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &pos);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicCardSequence)];
     effect->pos = pos;
     MagicCardSetOrigin();

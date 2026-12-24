@@ -30,7 +30,7 @@ s32 MagicFaceTarget(s32 index) {
     s32 angle;
     s32 distance;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicNextPos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &g_MagicNextPos);
     distance = ((g_BattleModels[g_MagicSource].collisionRadius * g_BattleModels[g_MagicSource].scale) >> 12) +
                ((g_BattleModels[target].collisionRadius * g_BattleModels[target].scale) >> 12);
     angle = g_BattleModels[target].defaultRotY;
@@ -47,7 +47,7 @@ s32 MagicApproachTarget(s32 index) {
     s32 yaw;
     s32 distance;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicNextPos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &g_MagicNextPos);
     distance = ((g_BattleModels[g_MagicSource].collisionRadius * g_BattleModels[g_MagicSource].scale) >> 12) +
                ((g_BattleModels[target].collisionRadius * g_BattleModels[target].scale) >> 12);
     yaw = ratan2(g_BattleModels[target].rootTrans.vx - g_BattleModels[g_MagicSource].rootTrans.vx,

@@ -259,10 +259,10 @@ void MagicBeginAnimation(void) {
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicDrawBall)];
     if (count == 1) {
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 0x100;
-        if (radius > MAX_TARGET_RADIUS) {
-            radius = MAX_TARGET_RADIUS;
+        if (radius > MAX_UNIT_RADIUS) {
+            radius = MAX_UNIT_RADIUS;
         }
     } else {
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);
@@ -288,5 +288,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8E);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_FIRAGA);
 }

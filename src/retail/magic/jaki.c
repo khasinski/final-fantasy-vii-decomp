@@ -15,21 +15,6 @@ typedef struct {
     s16 pad1A;
 } MagicParticle;
 
-// Scratchpad work areas
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicStreakWork;
-
-#define STREAK_WORK ((MagicStreakWork*)0x1F800000)
-
-typedef struct {
-    SVECTOR vector; // rotation, then velocity
-    MATRIX matrix;
-} MagicSpawnWork;
-
-#define SPAWN_WORK ((MagicSpawnWork*)0x1F800000)
-
 typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
@@ -74,8 +59,8 @@ void MagicDrawSpark(MagicParticle* spark) {
 }
 
 void MagicDrawStreak(MagicParticle* streak) {
-    MATRIX* matrix = &STREAK_WORK->matrix;
-    VECTOR* scale = &STREAK_WORK->scale;
+    MATRIX* matrix = SCRATCH_MATRIX;
+    VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
 
     frame = streak->frame;
@@ -126,8 +111,8 @@ void MagicDrawStreak(MagicParticle* streak) {
 void MagicSpawnParticles(void) {
     MagicJakiEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
-    SVECTOR* vector = &SPAWN_WORK->vector;
-    MATRIX* matrix = &SPAWN_WORK->matrix;
+    SVECTOR* vector = &((VectorWork*)0x1F800000)->vector; // rotation, then velocity
+    MATRIX* matrix = &((VectorWork*)0x1F800000)->matrix;
     s32 i;
 
     for (i = 0; i < g_MagicSparkCount; i++) {

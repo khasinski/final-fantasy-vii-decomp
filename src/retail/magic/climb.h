@@ -5,12 +5,6 @@
 #include "geometry.h"
 #include "attack_target.h"
 
-// The two ends of the blade at one moment.
-typedef struct {
-    SVECTOR hilt;
-    SVECTOR tip;
-} MagicBladeEdge;
-
 typedef struct {
     s16 startFrame; // of the update of the trail: the number of edges
     s16 frame;

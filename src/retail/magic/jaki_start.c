@@ -4,10 +4,6 @@
 
 #define MAX_PARTICLES 14 // of each kind in a frame
 
-extern s32 g_MagicTargets;
-
-void MagicUpdateStage(void);
-
 // The more targets, the fewer particles each of them gets.
 void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

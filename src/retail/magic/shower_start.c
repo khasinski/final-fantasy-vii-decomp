@@ -35,12 +35,12 @@ void MagicUpdateShower(void) {
     if (effect->frame >= 41 && effect->frame < 48) {
         angle = effect->frame * 512 - 42 * 512;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vx += (rcos(angle) * 800) >> 12;
         child->pos.vy += (rsin(angle) * 800) >> 12;
         child->picture = 1;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vx += rand() % 600 - 300;
         child->pos.vy += rand() % 600 - 300;
         child->pos.vz += rand() % 600 - 300;
@@ -58,7 +58,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicShowerEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShower)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     BattlePlaySoundAtActor(0x11F, caster, 0);
 }

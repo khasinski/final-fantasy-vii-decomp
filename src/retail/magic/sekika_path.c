@@ -40,12 +40,12 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == 45) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         BattlePlaySoundAtActor(0x188, effect->target, 0);
     }
     if (effect->frame >= 45 && effect->frame < 57) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vx += rand() % 1200 - 600;
         child->pos.vy += rand() % 1200 - 600;
         child->pos.vz += rand() % 1200 - 600;
@@ -65,9 +65,9 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == 55) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStatue)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vy -= 1400;
         BattlePlaySoundAtActor(0x13C, effect->target, 0);
     }

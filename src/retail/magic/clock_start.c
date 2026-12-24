@@ -22,16 +22,16 @@ void MagicAttachTarget(s32 target, s32 caster) {
     s32 handOffset;
 
     face = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClockFace)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &face->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &face->pos);
     face->angle = 0;
     face->heading = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 256;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     face->distance = radius;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     size = radius * 4096 / FACE_MODEL_RADIUS;
     face->scale = 0;

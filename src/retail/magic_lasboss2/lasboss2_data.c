@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect lasboss2, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE_256(blend, x, y) TPAGE(1, blend, x, y)
-#define PALETTE_256(row) getClut(768, 255 + (row))
-
 extern s32 g_Lasboss2BlastModel[];
 extern s32 g_Lasboss2CoreModel[];
 

@@ -234,7 +234,7 @@ void MagicBeginAnimation(void) {
     rings = CURRENT_EFFECT;
     rings->startFrame = EFFECT_DONE;
     rings = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRings)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &rings->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &rings->pos);
     rings->size = 0x1000;
     rings->angle = 0;
     rings->scale = 0;

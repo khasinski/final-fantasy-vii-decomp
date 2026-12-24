@@ -6,8 +6,10 @@
 #define WAVE_POINTS 44
 #define WAVE_FRAMES 60
 #define WAVE_SHRINK 40 // the frame from which the end catches up
+#define WAVE_SPEED 80
+#define WAVE_COUNT 2
 
-extern s32 g_MagicWaveAngles[2];
+extern s32 g_MagicWaveAngles[WAVE_COUNT];
 
 // A curtain of light that runs round the scene. From WAVE_SHRINK on, its end catches up with it.
 void MagicUpdateWave(void) {
@@ -81,19 +83,19 @@ void MagicUpdateWave(void) {
                 }
             }
         }
-        slot->angle += 80;
+        slot->angle += WAVE_SPEED;
         slot->frame++;
     }
 }
 
 void MagicSpawnWaves(void) {
-    HadesWaveEffect* slot;
+    EffectSlot* slot;
     HadesWaveEffect* child;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->wave;
-        for (i = 0; i < 2; i++) {
+        slot = &CURRENT_EFFECT->base;
+        for (i = 0; i < WAVE_COUNT; i++) {
             if (slot->frame == g_MagicWaveFrames[i]) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWave)].wave;
                 child->angle = 0;
@@ -102,7 +104,7 @@ void MagicSpawnWaves(void) {
                 g_MagicRingBufs[i].capacity = WAVE_POINTS;
             }
         }
-        if (slot->frame >= g_MagicWaveFrames[1]) {
+        if (slot->frame >= g_MagicWaveFrames[WAVE_COUNT - 1]) {
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;

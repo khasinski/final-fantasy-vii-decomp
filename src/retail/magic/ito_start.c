@@ -7,7 +7,6 @@
 #define HIT_FRAME 36
 #define ATTACK_FRAMES 50
 
-extern s16 g_MagicTurn;
 extern u_long g_MagicTexture2[];
 
 void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {
@@ -100,7 +99,7 @@ void MagicUpdateSpit(void) {
     }
     if (effect->frame >= WEBS_START && effect->frame < WEBS_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWeb)];
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;
         child->pos.vz += rand() % 1000 - 500;
@@ -115,7 +114,7 @@ void MagicSpawnSpit(s32 target, s32 caster) {
     MagicThreadEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpit)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     if (effect->pos.vz > effect->velocity.vz) {
         g_MagicTurn = -1;

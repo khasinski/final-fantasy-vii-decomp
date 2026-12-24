@@ -40,25 +40,25 @@ void MagicDrawSphere(void) {
     g_MagicBoltSpread = scale;
     g_MagicSphereWork->scale.vx = g_MagicSphereWork->scale.vy = g_MagicSphereWork->scale.vz = scale;
 
-    CompMatrix(&g_MagicView, &g_MagicSphereMatA, &g_MagicSphereWork->mat);
-    ScaleMatrix(&g_MagicSphereWork->mat, &g_MagicSphereWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicSphereMatA, &g_MagicSphereWork->matrix);
+    ScaleMatrix(&g_MagicSphereWork->matrix, &g_MagicSphereWork->scale);
     g_MagicSphereModel.color = fade;
-    SetRotMatrix(&g_MagicSphereWork->mat);
-    SetTransMatrix(&g_MagicSphereWork->mat);
+    SetRotMatrix(&g_MagicSphereWork->matrix);
+    SetTransMatrix(&g_MagicSphereWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicSphereModel, g_cDb->ot, 12, g_BattlePrim);
 
-    CompMatrix(&g_MagicView, &g_MagicSphereMatB, &g_MagicSphereWork->mat);
-    ScaleMatrix(&g_MagicSphereWork->mat, &g_MagicSphereWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicSphereMatB, &g_MagicSphereWork->matrix);
+    ScaleMatrix(&g_MagicSphereWork->matrix, &g_MagicSphereWork->scale);
     g_MagicSphereModel.color = fade / 2 + 0x800;
-    SetRotMatrix(&g_MagicSphereWork->mat);
-    SetTransMatrix(&g_MagicSphereWork->mat);
+    SetRotMatrix(&g_MagicSphereWork->matrix);
+    SetTransMatrix(&g_MagicSphereWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicSphereModel, g_cDb->ot, 12, g_BattlePrim);
 
-    CompMatrix(&g_MagicView, &g_MagicSphereCoreMat, &g_MagicSphereWork->mat);
-    ScaleMatrix(&g_MagicSphereWork->mat, &g_MagicSphereWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicSphereCoreMat, &g_MagicSphereWork->matrix);
+    ScaleMatrix(&g_MagicSphereWork->matrix, &g_MagicSphereWork->scale);
     g_MagicSphereCoreModel.color = fade;
-    SetRotMatrix(&g_MagicSphereWork->mat);
-    SetTransMatrix(&g_MagicSphereWork->mat);
+    SetRotMatrix(&g_MagicSphereWork->matrix);
+    SetTransMatrix(&g_MagicSphereWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicSphereCoreModel, g_cDb->ot, 12, g_BattlePrim);
 
     if (!g_BattlePaused) {

@@ -68,7 +68,7 @@ void MagicDrawShell(void) {
             shards->pos.vx = effect->pos.vx;
             shards->pos.vy = effect->pos.vy;
             shards->pos.vz = effect->pos.vz;
-            BattlePlaySoundAtActor(0x98, effect->caster, 0);
+            BattlePlaySoundAtActor(0x98, effect->caster, 0); // caster is never set by MagicUpdateAttack (always 0)
             effect->startFrame = EFFECT_DONE;
         }
     }

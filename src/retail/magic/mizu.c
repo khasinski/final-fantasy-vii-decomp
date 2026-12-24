@@ -42,14 +42,14 @@ void MagicUpdatePath(void) {
     if (effect->frame >= 6 && effect->frame < HIT_FRAME) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 1200 - 600;
             child->pos.vy += rand() % 1200 - 600;
             child->pos.vz += rand() % 1200 - 600;
             child->picture = 0;
         }
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vx += rand() % 600 - 300;
         child->pos.vy += rand() % 600 - 300;
         child->pos.vz += rand() % 600 - 300;
@@ -57,7 +57,7 @@ void MagicUpdatePath(void) {
 #ifndef RETAIL_JP
         for (i = 0; i < DROPS_PER_FRAME; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             speed.vx = 0;
             speed.vy = 0;
             speed.vz = rand() % 100 + 250;

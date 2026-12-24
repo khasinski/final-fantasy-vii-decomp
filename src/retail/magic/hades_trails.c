@@ -13,7 +13,7 @@
 #define PLACE_ON_CIRCLE(ctx, slot, point, distance)                                                                    \
     (ctx)->v[0].vx = 0;                                                                                                \
     (ctx)->v[0].vy = 0;                                                                                                \
-    (ctx)->v[0].vz = distance;                                                                                         \
+    (ctx)->v[0].vz = (distance);                                                                                       \
     ApplyMatrixSV(&(ctx)->mat, &(ctx)->v[0], &(ctx)->v[0]);                                                            \
     (point)->vx = (slot)->pos.vx + (ctx)->v[0].vx;                                                                     \
     (point)->vy = (slot)->pos.vy + (ctx)->v[0].vy;                                                                     \
@@ -95,7 +95,7 @@ void MagicUpdateCrestTrail(void) {
     s32 step;
 
     ctx->rot.vx = 0;
-    ctx->rot.vy = slot->turn.vy;
+    ctx->rot.vy = slot->angle;
     ctx->rot.vz = 0;
     RotMatrix(&ctx->rot, &ctx->mat);
     if (!g_BattlePaused) {
@@ -134,7 +134,7 @@ void MagicUpdateCrestTrail(void) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        slot->turn.vy += slot->turn.pad;
+        slot->angle += slot->angleStep;
         slot->frame++;
     }
 }
@@ -151,7 +151,7 @@ void MagicUpdateRibbonTrail(void) {
     s32 step;
 
     ctx->rot.vx = 0;
-    ctx->rot.vy = slot->turn.vy;
+    ctx->rot.vy = slot->angle;
     ctx->rot.vz = 0;
     RotMatrix(&ctx->rot, &ctx->mat);
     if (!g_BattlePaused) {

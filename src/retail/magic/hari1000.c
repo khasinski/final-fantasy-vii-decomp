@@ -54,7 +54,7 @@ void MagicDrawPuff(void) {
 void MagicSetTurnedMatrix(SVECTOR* pos, s16 scale, s16 angle) {
     MATRIX turn;
     MATRIX matrix = {0};
-    VECTOR direction;
+    VECTOR direction; // computed by VectorNormal below, then unused
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -145,7 +145,7 @@ void MagicUpdatePath(void) {
     SVECTOR offset;
     SVECTOR step;
     MATRIX matrix;
-    s32 flag;
+    long flag;
     s16 angle;
     s16 i;
 
@@ -169,7 +169,7 @@ void MagicUpdatePath(void) {
             offset.vy = (rsin(angle) * i / NEEDLE_COUNT * 320) >> 12;
             offset.vz = rand() % (rcos(i * 0x400 / NEEDLE_COUNT) / 6);
             offset.vz = (rand() & 1) ? offset.vz : -offset.vz;
-            RotTransSV(&offset, &offset, (long*)&flag);
+            RotTransSV(&offset, &offset, &flag);
             child->pos.vx = effect->pos.vx + offset.vx;
             child->pos.vy = effect->pos.vy + offset.vy;
             child->pos.vz = effect->pos.vz + offset.vz;
@@ -185,7 +185,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= PUFF_START && effect->frame < PUFF_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-        BattleGetPartPosition(effect->picture, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->picture, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;
         child->pos.vz += rand() % 1000 - 500;
@@ -200,8 +200,8 @@ void MagicUpdatePath(void) {
 void MagicSpawnPath(s32 target, s32 caster) {
     MagicNeedleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->picture = target;
 }
 

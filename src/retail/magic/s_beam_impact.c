@@ -1,13 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-// In the scratchpad
-typedef struct {
-    SVECTOR vector;
-    MATRIX matrix;
-} MagicImpactWork;
-
-#define IMPACT_WORK ((MagicImpactWork*)0x1F800000)
+#define IMPACT_WORK ((VectorWork*)0x1F800000)
 
 void MagicDrawBeamFlash(void) {
     SBeamEffect* effect = CURRENT_EFFECT;

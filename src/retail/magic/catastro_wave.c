@@ -13,11 +13,6 @@
 #define GREY_GT4 ((PRIM_POLY_GT4 << 24) | 0x808080)
 
 typedef struct {
-    SVECTOR* corners[4];
-    POLY_GT4 prims[2]; // one for each display buffer
-} MagicWaveTile;
-
-typedef struct {
     MATRIX view;
     s32 pad20[3];
     s32 flag;
@@ -29,13 +24,13 @@ extern s32 g_MagicWaveBuffer;
 extern SVECTOR g_MagicWavePos;
 extern s32 g_MagicWaveZ;
 extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
-extern MagicWaveTile g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
+extern MagicTileGT4 g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
 
 void MagicRenderStage(SVECTOR* pos, RECT* rect);
 
 // Takes the picture of the stage and lays it on a flat grid.
 void MagicInitWave(SVECTOR* pos, RECT* screen) {
-    MagicWaveTile* tile;
+    MagicTileGT4* tile;
     POLY_GT4* poly;
     s32 i;
     s32 j;

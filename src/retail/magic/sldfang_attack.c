@@ -42,7 +42,7 @@ void MagicUpdateAttack(void) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x186);
         }
         if (effect->frame == 27) {
-            BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &center);
+            BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &center);
             added = &g_BattleEffectSlots[BattleEffectRegister(MagicAddHitSparks)];
             added->pos.vx = effect->pos.vx;
             added->pos.vy = center.vy;
@@ -98,14 +98,14 @@ void MagicUpdateBigAttack(void) {
             effect->trail = trail;
         }
         if (effect->frame == 27) {
-            BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &center);
+            BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &center);
             added = &g_BattleEffectSlots[BattleEffectRegister(MagicAddBigHitSparks)];
             added->pos.vx = effect->pos.vx;
             added->pos.vy = center.vy;
             added->pos.vz = effect->pos.vz;
             i = g_BattleModels[g_MagicCaster].collisionRadius + 256;
-            if (i > MAX_TARGET_RADIUS) {
-                i = MAX_TARGET_RADIUS;
+            if (i > MAX_UNIT_RADIUS) {
+                i = MAX_UNIT_RADIUS;
             }
             added->angle = i; // never read: MagicAddBigHitSparks has a fixed range
             effect->startFrame = EFFECT_DONE;
@@ -121,7 +121,7 @@ void MagicBeginAttack(void) {
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     effect->trail = 0;
     SET_COLOR(g_MagicSlashLooks[0].far, 0x20, 0x20, 0x88);
     SET_COLOR(g_MagicSlashLooks[0].color, 0, 0, 8);
@@ -140,7 +140,7 @@ void MagicBeginBigAttack(void) {
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBigAttack)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     effect->trail = 0;
     SET_COLOR(g_MagicSlashLooks[0].far, 0x88, 0x20, 0x20);
     SET_COLOR(g_MagicSlashLooks[0].color, 8, 0, 0);

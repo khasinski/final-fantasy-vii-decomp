@@ -236,7 +236,7 @@ void MagicBeginDeath(void) {
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateReaper)];
     if (count == 1) {
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
         effect->pos.vy = head.vy - 0x1C0;
         radius = g_BattleModels[target].collisionRadius + 0xE0;
@@ -560,12 +560,12 @@ void MagicBeginRaise(void) {
     if (count == 1) {
         if (g_MagicVariant) {
             effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaiseOther)];
-            BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+            BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
             effect->pos.vy = g_BattleModels[g_MagicTarget].rootTrans.vy - 0xA00;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), RAISE_SOUND);
         } else {
             effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaise)];
-            BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+            BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
             effect->pos.vy = g_BattleModels[g_MagicTarget].rootTrans.vy;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), RAISE_SOUND);
         }

@@ -37,7 +37,4 @@ typedef struct {
 
 extern MagicMoonEffect g_BattleEffectSlots[];
 
-void MagicDrawDust(void);
-void MagicAddMoonLines(MagicMoonWork* work);
-
 #endif

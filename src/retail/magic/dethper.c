@@ -254,10 +254,10 @@ void MagicStartEmblem(s32 target, s32 caster) {
     s32 radius;
 
     emblem = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmblem)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &emblem->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &emblem->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     emblem->distance = radius;
     emblem->spin = 0x30;
@@ -279,7 +279,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
     SHATTER_WORK->model = g_MagicEmblemModel;
     SHATTER_WORK->emblem = emblem->emblem;
     MagicBreakModel(SHATTER_WORK);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&emblem->pos), 0x86);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&emblem->pos), SFX_DESPELL);
 }
 
 void MagicStart(s32 targets, s32 caster) {

@@ -73,7 +73,7 @@ void MagicUpdateAttack(void) {
     if (effect->frame == WIND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x182);
     } else if (effect->frame == CALM_FRAME || (g_MagicTornadoFlags & TORNADO_CANCELLED)) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_NULL);
     }
     if (effect->frame == TORNADO_FRAME) {
         BattleDetachedRegister(MagicDrawSmoke);

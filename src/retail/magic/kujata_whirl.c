@@ -44,15 +44,15 @@ void MagicDrawWhirl(void) {
         }
     }
 
-    RotMatrixYXZ(&slot->rot, &g_MagicWhirlWork->mat);
-    g_MagicWhirlWork->mat.t[0] = slot->pos.vx;
-    g_MagicWhirlWork->mat.t[1] = slot->pos.vy;
-    g_MagicWhirlWork->mat.t[2] = slot->pos.vz;
+    RotMatrixYXZ(&slot->rot, &g_MagicWhirlWork->matrix);
+    g_MagicWhirlWork->matrix.t[0] = slot->pos.vx;
+    g_MagicWhirlWork->matrix.t[1] = slot->pos.vy;
+    g_MagicWhirlWork->matrix.t[2] = slot->pos.vz;
     g_MagicWhirlWork->scale.vx = g_MagicWhirlWork->scale.vy = g_MagicWhirlWork->scale.vz = scale;
-    ScaleMatrix(&g_MagicWhirlWork->mat, &g_MagicWhirlWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicWhirlWork->mat, &g_MagicWhirlWork->mat);
-    SetRotMatrix(&g_MagicWhirlWork->mat);
-    SetTransMatrix(&g_MagicWhirlWork->mat);
+    ScaleMatrix(&g_MagicWhirlWork->matrix, &g_MagicWhirlWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicWhirlWork->matrix, &g_MagicWhirlWork->matrix);
+    SetRotMatrix(&g_MagicWhirlWork->matrix);
+    SetTransMatrix(&g_MagicWhirlWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

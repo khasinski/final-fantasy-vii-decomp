@@ -33,13 +33,6 @@ extern s32* g_MagicToyModel;
 #define HIT_FRAME 16
 #define TOY_FRAMES 26
 
-#define HIT_TARGETS()                                                                                                  \
-    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
-        if ((1 << i) & g_MagicTargets) {                                                                               \
-            BattleQueueTargetImpact(i);                                                                                \
-        }                                                                                                              \
-    }
-
 #define HAMMER_EFFECT MagicToyEffect
 #define HAMMER_MODEL g_MagicHammerModel
 #define HAMMER_HIT()                                                                                                   \
@@ -175,7 +168,7 @@ void MagicBeginHammer(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleEntityGetCenter(g_MagicTargets, &center);
     center.vy = 0;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     direction.vx = g_MagicCasterPos.vx - center.vx;
     direction.vy = 0;
     direction.vz = g_MagicCasterPos.vz - center.vz;
@@ -200,7 +193,7 @@ void MagicBeginHammer(void) {
     effect->spin = 0x13C;
     effect->size = 0x39DF;
     effect->growth = 0x74;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0xA4);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), SFX_HAMMERBLOW);
 }
 
 #define BEGIN_TOY(function, toy, toySize, outer, inner, dustSize, speed)                                               \

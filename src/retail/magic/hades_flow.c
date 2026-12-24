@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
-#include "effect_prims.h"
 
 #define FLOW_PARTICLE_COUNT 430
 #define FLOW_FRAMES 68
@@ -10,7 +9,7 @@
 #define BLAST_LIFETIME 24 // of one of its particles
 #define START_DELAY 2
 #define PARTICLE_SCALE 6160
-#define FLOW_COLOR(channels) (*(s32*)&(channels) | FT4_CODE_TRANS) // red and blue of a particle
+#define FLOW_COLOR(channels) (PRIM_WORD(channels) | FT4_CODE_TRANS) // red and blue of a particle
 
 typedef struct {
     s32 distance[2]; // of the nearest two points
@@ -52,7 +51,7 @@ extern MATRIX g_MagicBlastMat;
     (work)->mat.m[0][1] = (work)->mat.m[0][2] = (work)->mat.m[1][0] = (work)->mat.m[1][2] =                            \
         (work)->mat.m[2][0] = (work)->mat.m[2][1] = 0;                                                                 \
     (work)->desc.frames = &g_MagicFlowFrames;                                                                          \
-    *(s32*)&(work)->desc.color = FT4_CODE_TRANS | 0x686868;                                                            \
+    PRIM_WORD((work)->desc.color) = FT4_CODE_TRANS | 0x686868;                                                         \
     for (i = 0; i < FLOW_POINT_COUNT; i++) {                                                                           \
         (work)->points[i] = g_MagicFlowPoints[i];                                                                      \
     }
@@ -91,7 +90,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
             }
             n = particles[i].inertia;
             work->desc.frameIndex = particles[i].frame & FLOW_LAST_PICTURE;
-            *(s32*)&work->desc.color = FLOW_COLOR(particles[i].red);
+            PRIM_WORD(work->desc.color) = FLOW_COLOR(particles[i].red);
             if (g_BattlePaused) {
                 dx = dy = dz = 0;
             } else {
@@ -198,7 +197,7 @@ void MagicUpdateBlast(void) {
         p = &particles[i];
         if (p->active) {
             g_MagicBlastDesc.frameIndex = p->frame & FLOW_LAST_PICTURE;
-            *(s32*)&g_MagicBlastDesc.color = FLOW_COLOR(p->red);
+            PRIM_WORD(g_MagicBlastDesc.color) = FLOW_COLOR(p->red);
             g_MagicBlastMat.m[0][0] = g_MagicBlastMat.m[1][1] = g_MagicBlastMat.m[2][2] = p->scale;
             g_MagicBlastMat.t[0] = p->x;
             g_MagicBlastMat.t[1] = p->y;

@@ -37,7 +37,7 @@ void MagicUpdateBlast(void) {
 void MagicSpawnBlast(s32 target, s32 caster) {
     MagicBlastEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlast)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
     effect->target = target;
 }
 
@@ -45,5 +45,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnBlast);
-    BattlePlaySoundAtActor(0x7C, caster, 0);
+    BattlePlaySoundAtActor(SFX_EXPLOSION, caster, 0);
 }

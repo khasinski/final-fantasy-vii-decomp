@@ -5,7 +5,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
+    SVECTOR pos; // of the attack: set to caster's place, unused; of an impact: its place
     SVECTOR targetPos;
     s16 pad14[4];
     s16 target;
@@ -31,7 +31,7 @@ void MagicUpdateAttack(void) {
         impact->pos.vx = effect->targetPos.vx;
         impact->pos.vy = effect->targetPos.vy;
         impact->pos.vz = effect->targetPos.vz;
-        BattlePlaySoundAtActor(0x155, effect->caster, 0);
+        BattlePlaySoundAtActor(SFX_SHURIKEN_CRIT, effect->caster, 0);
     }
     if (effect->frame == SOUND_FRAME) {
         BattlePlaySoundAtActor(0x30, effect->caster, 0);
@@ -47,8 +47,8 @@ void MagicUpdateAttack(void) {
 void MagicSpawnAttack(s32 target, s32 caster) {
     MagicAttackEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->targetPos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->targetPos);
     effect->target = target;
     effect->caster = caster;
 }

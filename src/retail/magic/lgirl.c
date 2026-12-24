@@ -208,7 +208,7 @@ void MagicUpdateKiss(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeart)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->size = 0;
                 child->growth = 0x4B00;
                 child->angle = child->turn = 350;
@@ -231,7 +231,7 @@ void MagicUpdateKiss(void) {
 
 void MagicBeginAnimation(void) {
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSourcePos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSourcePos);
     g_MagicSourcePos.vy -= 800;
     BattleEffectRegister(MagicUpdateKiss);
 }

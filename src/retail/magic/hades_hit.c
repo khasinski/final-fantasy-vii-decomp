@@ -50,7 +50,7 @@ void MagicDrawHitGlow(void) {
     work = (HadesGlowWork*)HADES_SCRATCHPAD;
     work->glow.model = g_MagicHitModel;
     work->glow.shift = 12;
-    work->glow.ot = (u_long*)g_cDb->ot;
+    work->glow.ot = g_cDb->ot;
     work->glow.prim = g_BattlePrim;
     if (slot->frame < GLOW_FADE) {
         next = slot->color + 1;
@@ -103,10 +103,10 @@ void MagicSpawnHitGlow(s32 target) {
     s32 scale;
     s32 i;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &pos);
     radius = g_BattleModels[target].collisionRadius + 0x100;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     scale = (radius << 12) / 1250;
     for (i = 0; i < 1; i++) {
@@ -153,20 +153,20 @@ void MagicHitTarget(s32 target, s32 caster) {
     HadesHitEffect* slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHitGlows)].hit;
     s32 radius;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &slot->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &slot->pos);
     radius = g_BattleModels[target].collisionRadius + 0x100;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     slot->scale = radius;
 }
 
 // Takes the model of Hades away and starts the glows on the targets.
 void MagicStartHits(void) {
-    HadesHitEffect* slot;
+    EffectSlot* slot;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->hit;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == 1) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             g_MagicFinished |= 0x80000000;
@@ -180,11 +180,11 @@ void MagicStartHits(void) {
 }
 
 void MagicQueueImpacts(void) {
-    HadesHitEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
-        slot = &CURRENT_EFFECT->hit;
+        slot = &CURRENT_EFFECT->base;
         if (slot->frame == IMPACT_FRAME) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {

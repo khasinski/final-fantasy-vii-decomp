@@ -31,7 +31,7 @@ void MagicStart(s32 targets, s32 caster) {
     }
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
     effect->target = center;
-    BattleGetPartPosition(center, g_BattleModels[center].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(center, FIRST_BONE(center), &effect->pos);
     effect->pos.vy = 0;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x81);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_HOWLING);
 }

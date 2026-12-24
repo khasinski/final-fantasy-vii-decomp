@@ -223,8 +223,8 @@ void MagicFindVertices(void) {
     s16 i;
 
     for (slot = 0; slot < NUM_BATTLE_ACTOR; slot++) {
-        copyVector(&g_MagicRestPositions[slot], &g_BattleModels[slot].rootTrans);
-        copyVector(&actor, &g_BattleModels[slot].rootTrans);
+        copyVector(&g_MagicRestPositions[slot], MODEL_POS(slot));
+        copyVector(&actor, MODEL_POS(slot));
         nearest = -1;
         found = 0;
         actor.vx -= g_MagicCenter.vx;
@@ -520,7 +520,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPicturePixels);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
     BattleEntityGetCenter(targets, &g_MagicCenter);
     g_MagicCenter.vx = 0;
     g_MagicPagePos.vx = 0;

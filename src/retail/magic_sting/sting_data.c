@@ -5,8 +5,7 @@
 #include "../magic/effect_prims.h"
 #include "../magic/sting.h"
 
-#define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
-#define PALETTE_256(row) getClut(768, 255 + (row))
+#define TEXTURE_PAGE PAGE_256(1, 768, 0)
 
 extern SVECTOR g_StingSwirlFirstShape[];
 extern SVECTOR g_StingSwirlShape[];

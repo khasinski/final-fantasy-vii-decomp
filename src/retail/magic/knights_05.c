@@ -7,7 +7,7 @@ extern KnightTrailDesc g_MagicTrail5;
 void MagicSpawnSlashRing5(s32 actor) {
     SVECTOR pos;
 
-    MagicGetBoneLocalPos(actor, g_BattleModels[actor].boneIndices[0], &pos);
+    MagicGetBoneLocalPos(actor, FIRST_BONE(actor), &pos);
     MagicSpawnSlashRing(&g_MagicRingDesc5, &pos);
 }
 

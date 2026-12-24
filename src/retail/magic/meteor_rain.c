@@ -343,7 +343,7 @@ void MagicUpdateMeteorRain(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21B);
     }
     if (effect->frame == GLINT_FRAME) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
         for (i = 0; i < 8; i++) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
             child->pos = g_MagicSource;
@@ -358,24 +358,24 @@ void MagicUpdateMeteorRain(void) {
     if (effect->frame == GATHER_FRAME) {
         i = g_MagicSource.pad + 576;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGather)];
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &child->pos);
         target = i * 8;
         child->size = (target << 12) / 1000;
         child->growth = ((target - i) << 12) / 8000;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x188);
     }
     if (effect->frame == RAIN_FRAME) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
         for (i = 0; i < RAIN_COUNT; i++) {
             target = g_BattleTargetSlots[i];
             if (target == 255) {
                 break;
             }
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
-            BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(target, FIRST_BONE(target), &child->pos);
             radius = g_BattleModels[target].collisionRadius + 288;
-            if (radius > MAX_TARGET_RADIUS) {
-                radius = MAX_TARGET_RADIUS;
+            if (radius > MAX_UNIT_RADIUS) {
+                radius = MAX_UNIT_RADIUS;
             }
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy = 0;
@@ -418,7 +418,7 @@ void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
     g_MagicSource.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteorRain)].index = 0;
     WRAP->model = g_MagicPillarModel;

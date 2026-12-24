@@ -159,7 +159,7 @@ void MagicUpdateRoll(void) {
         }
     }
     if (effect->frame == 78) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, SFX_NULL);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

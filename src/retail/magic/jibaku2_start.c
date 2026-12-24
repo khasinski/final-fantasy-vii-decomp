@@ -93,12 +93,12 @@ void MagicUpdateAttack(void) {
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
             child->pos.vy = effect->velocity.vy + rand() % 1200 - 600;
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
-            child->kind = 4;
+            child->kind = BURST_BURN_LARGE;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
             child->pos.vx = effect->velocity.vx + rand() % 1200 - 600;
             child->pos.vy = effect->velocity.vy + rand() % 1200 - 600;
             child->pos.vz = effect->velocity.vz + rand() % 1200 - 600;
-            child->kind = 6;
+            child->kind = BURST_BURN_SMALL;
         }
         if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);
@@ -112,7 +112,7 @@ void MagicUpdateAttack(void) {
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicBlastEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->velocity);
     effect->target = target;
     effect->caster = caster;
 }

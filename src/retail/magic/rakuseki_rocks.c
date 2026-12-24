@@ -109,14 +109,14 @@ void MagicUpdateFall(void) {
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoulder)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vy = -2000;
         child->velocity.vy = 100;
     }
     if (effect->frame == 4) {
         for (i = 0; i < 5; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 800 - 400;
             child->pos.vy += rand() % 400 - 800;
             child->pos.vz += rand() % 800 - 400;
@@ -137,7 +137,7 @@ void MagicSpawnFall(s32 target, s32 caster) {
     MagicRockEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFall)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[5], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
 }
 

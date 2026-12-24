@@ -98,19 +98,19 @@ void MagicUpdateCuts(void) {
         SPAWN_CUT(g_MagicFirstCut);
     }
     if (effect->frame == FIRST_CUT + CUT_SOUND_DELAY) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x12);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_SWORD_HIT);
     }
     if (effect->frame == SECOND_CUT) {
         SPAWN_CUT(g_MagicSecondCut);
     }
     if (effect->frame == SECOND_CUT + CUT_SOUND_DELAY) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x12);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_SWORD_HIT);
     }
     if (effect->frame == THIRD_CUT) {
         SPAWN_CUT(g_MagicThirdCut);
     }
     if (effect->frame == THIRD_CUT + CUT_SOUND_DELAY) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_SWORD_CRIT);
     }
     if (effect->frame == CUT_FRAMES) {
         BattleQueueTargetImpact(effect->target);
@@ -124,6 +124,6 @@ void MagicSpawnCuts(s32 target, s32 caster) {
     MagicSlashEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateCuts)];
 
     effect->target = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->depth = -g_BattleModels[target].collisionRadius;
 }

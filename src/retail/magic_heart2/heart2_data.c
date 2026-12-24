@@ -11,9 +11,9 @@ VECTOR g_MagicCardAxis = {0x1000, 0, 0};
 SpriteRenderDesc g_MagicGround = {&g_Heart2GroundAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicGroundGlow = {&g_Heart2GroundGlowAnim, {128, 128, 128, SPRITE_POLY}};
 MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
-RECT g_MagicPaletteRect = {128, 480, 16, 1};
+RECT g_MagicPaletteRect = {128, PALETTE_ROW, 16, 1};
 BattleSpriteDesc g_MagicSparkle = {
-    -16, -16, 128, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 832, 0), getClut(128, 482),
+    -16, -16, 128, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 832, 0), PALETTE(2),
 };
 SVECTOR g_MagicPillarRotation = {0, 0, 0};
 VECTOR g_MagicPillarSize = {0x1000, 0x1000, 0x1000};

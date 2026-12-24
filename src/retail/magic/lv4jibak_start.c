@@ -19,10 +19,10 @@ void MagicStartArc(s32 target, s32 caster) {
     s32 value;
     s32 i;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 0xE0;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->size = (radius << 12) / 300;
@@ -32,7 +32,7 @@ void MagicStartArc(s32 target, s32 caster) {
     effect->target = target;
     arc = &g_MagicArcs[g_MagicArcCount++];
     if (!g_MagicCasterPos.pad) {
-        BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &g_MagicCasterPos);
+        BattleGetPartPosition(caster, FIRST_BONE(caster), &g_MagicCasterPos);
         g_MagicCasterPos.vy = 0;
         g_MagicCasterPos.pad = true;
     }

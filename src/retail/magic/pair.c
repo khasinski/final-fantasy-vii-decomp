@@ -28,6 +28,6 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->target = target;
     effect->caster = caster;
 #ifdef PAIR_WITH_POSITION
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
 #endif
 }

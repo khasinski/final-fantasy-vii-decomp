@@ -21,8 +21,6 @@ extern ModelWork* g_MagicDebrisWork;
 extern Vahamut2Tumble* g_MagicTumble;
 extern VECTOR* g_MagicDebrisWay;
 
-#define OUT_OF_RANGE(x) ((x) < -0x4000 || (x) > 0x4000)
-
 void MagicDrawDebris(void) {
     Vahamut2Debris* debris = (Vahamut2Debris*)CURRENT_EFFECT;
     s32 frame = debris->frame;
@@ -77,8 +75,8 @@ void MagicSpawnDebris(void) {
             g_MagicDebrisWay->vx = g_MagicChargePos.vx - debris->pos.vx;
             g_MagicDebrisWay->vy = g_MagicChargePos.vy - debris->pos.vy;
             g_MagicDebrisWay->vz = g_MagicChargePos.vz - debris->pos.vz;
-            while (OUT_OF_RANGE(g_MagicDebrisWay->vx) || OUT_OF_RANGE(g_MagicDebrisWay->vy) ||
-                   OUT_OF_RANGE(g_MagicDebrisWay->vz)) {
+            while (TOO_LONG_TO_NORMALIZE(g_MagicDebrisWay->vx) || TOO_LONG_TO_NORMALIZE(g_MagicDebrisWay->vy) ||
+                   TOO_LONG_TO_NORMALIZE(g_MagicDebrisWay->vz)) {
                 g_MagicDebrisWay->vx >>= 1;
                 g_MagicDebrisWay->vy >>= 1;
                 g_MagicDebrisWay->vz >>= 1;

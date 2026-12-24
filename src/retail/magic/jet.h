@@ -8,7 +8,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the whole effect: where the target is
+    SVECTOR velocity; // of the attack: target pos; of a jet: direction; of a drop: velocity
     s16 yaw; // of a jet: towards the target; nothing reads it
     s16 pad16;
     s16 length;
