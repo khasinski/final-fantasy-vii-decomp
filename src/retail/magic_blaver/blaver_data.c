@@ -78,9 +78,10 @@ static SPRITE_ANIM(7) s_HitAnim = {
 SpriteRenderDesc g_MagicFlash = {(SpriteAnim*)&s_FlashAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicFlashOffset = {0, 0, -400};
 MATRIX g_MagicFlashMatrix = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, 0, 0}};
-// The other corners of the blade are not used
+// The other three corners of the blade are not used.
 SVECTOR g_MagicUnusedOffset1 = {0, 0, 0};
 SVECTOR g_MagicTipOffset = {0, 0, -800};
+// not used
 SVECTOR g_MagicUnusedOffset2 = {0, -500, 0};
 SVECTOR g_MagicUnusedOffset3 = {0, -500, -800};
 SpriteRenderDesc g_MagicHit = {(SpriteAnim*)&s_HitAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

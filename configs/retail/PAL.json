@@ -48719,8 +48719,8 @@
           ]
         ],
         "symbols": {
-          "g_Brizag2FlakeAnim": "0x801d5b38",
-          "g_Brizag2SnowAnim": "0x801d5d90"
+          "g_Brizag2VapourAnim": "0x801d5b38",
+          "g_Brizag2DustAnim": "0x801d5d90"
         }
       }
     ],
