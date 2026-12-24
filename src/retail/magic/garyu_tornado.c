@@ -52,7 +52,7 @@ void MagicDrawRock(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicRockModels[effect->kind];
@@ -289,7 +289,7 @@ void MagicUpdateTornado(void) {
     }
     g_MagicTornadoMatrix.t[0] = effect->pos.vx;
     g_MagicTornadoMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView, &g_MagicTornadoMatrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicTornadoMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     MagicDrawTornado(effect->frame << 7, level);

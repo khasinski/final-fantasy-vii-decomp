@@ -78,7 +78,7 @@ void MagicDrawMotes(MagicBreathEffect* effect) {
             SetTransMatrix(&g_BattleWorldView.m);
             tile = g_MagicPrimBuffer;
             SetTile1(tile);
-            setcode(tile, 0x6A); // TILE_1, semi-transparent
+            setcode(tile, PRIM_TILE_1 | PRIM_TRANS);
             depth = RotTransPers(&pos, (long*)&tile->x0, &p, &flag);
             if (g_MagicMotes[i].frame >= MOTE_FRAMES - 8) {
                 level = MOTE_FRAMES - g_MagicMotes[i].frame;

@@ -5,8 +5,6 @@
 #include "../magic/effect_prims.h"
 #include "../magic/vahamut0.h"
 
-#define TILE_SIZE(w, h) ((h) << 16 | (w))
-#define TILE_COLOR(code, r, g, b) ((code) << 24 | (b) << 16 | (g) << 8 | (r))
 
 typedef struct Vahamut0WaveWork Vahamut0WaveWork; // of vahamut0_wave_sim.c
 
@@ -168,14 +166,14 @@ ModelRenderDesc g_MagicSkyModel = {g_Vahamut0SkyModel, MODEL_DEPTH_CUE, 0, 0, TP
 MATRIX g_MagicSkyMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 15000}};
 VECTOR g_MagicSkyScale = {0xE00, 0xE00, 0xE00};
 MATRIX* g_MagicSkyWork = (MATRIX*)getScratchAddr(0);
-MagicTileDesc g_MagicStarTile = {0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), TILE_COLOR(PRIM_SPRT, 128, 128, 128),
+MagicTileDesc g_MagicStarTile = {0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), {128, 128, 128, PRIM_SPRT},
     TPAGE(0, 1, 640, 256), getClut(128, 482)};
 MagicTileDesc g_MagicNebulaTiles[3] = {
-    {0, 0, 0, 0, 32, 0, TILE_SIZE(96, 96), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 704, 256),
+    {0, 0, 0, 0, 32, 0, TILE_SIZE(96, 96), {128, 128, 128, PRIM_SPRT | PRIM_TRANS}, TPAGE(1, 1, 704, 256),
         getClut(768, 254)},
-    {0, 0, 0, 0, 128, 0, TILE_SIZE(128, 128), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 704, 256),
+    {0, 0, 0, 0, 128, 0, TILE_SIZE(128, 128), {128, 128, 128, PRIM_SPRT | PRIM_TRANS}, TPAGE(1, 1, 704, 256),
         getClut(768, 253)},
-    {0, 0, 0, 0, 0, 0, TILE_SIZE(64, 64), TILE_COLOR(PRIM_SPRT | PRIM_TRANS, 128, 128, 128), TPAGE(1, 1, 768, 256),
+    {0, 0, 0, 0, 0, 0, TILE_SIZE(64, 64), {128, 128, 128, PRIM_SPRT | PRIM_TRANS}, TPAGE(1, 1, 768, 256),
         getClut(768, 252)},
 };
 DVECTOR g_MagicNebulaPos[3] = {{200, 900}, {800, 500}, {500, 100}};

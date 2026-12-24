@@ -13,6 +13,7 @@
 #define PRIM_LINE_G2 0x50
 #define PRIM_TILE 0x60
 #define PRIM_SPRT 0x64
+#define PRIM_TILE_1 0x68
 #define PRIM_TRANS 0x2 // or'ed into the command: translucent
 
 // The colour word of a POLY_FT4 or a sprite description

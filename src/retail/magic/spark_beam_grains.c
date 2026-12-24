@@ -39,7 +39,7 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
             SetTransMatrix(&g_BattleWorldView.m);
             tile = g_MagicPrimBuffer;
             SetTile1(tile);
-            tile->code = 0x6A; // TILE_1, semi-transparent
+            tile->code = PRIM_TILE_1 | PRIM_TRANS;
             otz = RotTransPers(&pos, (s32*)&tile->x0, &p, &flag);
             level = g_MagicSparks[i].frame >= SPARK_FRAMES - SPARK_FADE_FRAMES ? SPARK_FRAMES - g_MagicSparks[i].frame
                                                                                : SPARK_FADE_FRAMES;

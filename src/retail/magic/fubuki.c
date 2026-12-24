@@ -90,7 +90,7 @@ void MagicAddFlakes(s16 level) {
 
     for (i = 0; i < FLAKE_COUNT; i++) {
         tile = g_BattlePrim;
-        tile->code = 0x6A;
+        tile->code = PRIM_TILE_1 | PRIM_TRANS;
         *(s32*)tile = PRIM_LENGTH(2);
         tile->x0 = g_MagicFlakes[i].x;
         tile->y0 = g_MagicFlakes[i].y;
