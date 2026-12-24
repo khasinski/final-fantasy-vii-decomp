@@ -5,13 +5,14 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-SPRITE_ANIM(2) g_SBeamNumberAnim = {
+SPRITE_ANIM(2) g_SBeamReticleAnim = {
     SPRITE_ANIM_MARK, 2, {
         SPRITE_FRAME(0, -32, -32, 128, 64, TEXTURE_PAGE, PALETTE(1), 64, 64, 64, 63),
         SPRITE_FRAME(0, -32, -32, 192, 64, TEXTURE_PAGE, PALETTE(1), 64, 63, 64, 63),
     },
 };
 
+// MagicDrawBeamDebris never sets a frame, so only the first of the three pieces is seen.
 SPRITE_ANIM(3) g_SBeamDebrisAnim = {
     SPRITE_ANIM_MARK, 3, {
         SPRITE_FRAME(0, -16, -16, 0, 128, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 31),

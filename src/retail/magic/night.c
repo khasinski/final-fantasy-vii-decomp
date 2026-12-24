@@ -5,9 +5,9 @@
 #define FLASH_FRAME 13
 #define FLASH_FADE_FRAME 15
 #define PILLAR_FRAME 21
-#define SMOKE_FRAME 36
+#define SWIRL_FRAME 36
 #define RING_FRAME 50
-#define SMOKE_END_FRAME 57
+#define SWIRL_END_FRAME 57
 #define SOUL_FRAME 60
 #define HIT_FRAME 65 // no new rings start
 #define LIGHTEN_FRAME 77
@@ -19,7 +19,7 @@
 #define PILLAR_FADE_FRAME 24
 #define PILLAR_FRAMES 36
 
-#define SMOKE_MAX_SPREAD 1266
+#define SWIRL_MAX_SPREAD 1266
 
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
@@ -203,13 +203,14 @@ void MagicDrawRing(void) {
     }
 }
 
-void MagicDrawSmoke(void) {
+// A spiral of light that draws itself together, in one of three colours.
+void MagicDrawSwirl(void) {
     MagicNightEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSmoke.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
-    g_MagicSmoke.clutBias = effect->growth;
+    g_MagicSwirl.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
+    g_MagicSwirl.clutBias = effect->growth;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 8) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -297,15 +298,15 @@ void MagicUpdateAttack(void) {
         child->heightGrowth = child->width / 3;
         child->heightGrowth /= 11;
     }
-    if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_END_FRAME) {
+    if (effect->frame >= SWIRL_FRAME && effect->frame < SWIRL_END_FRAME) {
         spread = effect->size / 3 * 2;
         size = spread;
-        if (size > SMOKE_MAX_SPREAD) {
-            size = SMOKE_MAX_SPREAD;
+        if (size > SWIRL_MAX_SPREAD) {
+            size = SWIRL_MAX_SPREAD;
         }
         size <<= 4;
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSwirl)];
             child->pos = effect->pos;
             child->pos.vx += rand() % (spread * 2) - spread;
             child->pos.vy += rand() % (spread * 2) - spread;

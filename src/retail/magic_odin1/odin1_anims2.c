@@ -5,7 +5,8 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
 
-SPRITE_ANIM(6) g_Odin1UnusedCloudAnim = {
+// A thin ring that widens and breaks up. Only g_MagicUnusedRipple points to it.
+SPRITE_ANIM(6) g_Odin1UnusedRippleAnim = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_FRAME(0, -16, -16, 0, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 31),
         SPRITE_FRAME(0, -16, -16, 32, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 31),
