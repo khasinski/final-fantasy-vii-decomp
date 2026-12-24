@@ -267,19 +267,19 @@ behind the picture are counted on their own, as `buffers`.
 
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
-### Permuting on darwine
+### Remote permuting
 
 For a prepared single-function workspace containing self-contained `base.c`,
 `settings.toml` and a relocatable MIPS `target.o`, run the following command.
 The second argument supplies the original file's compiler options.
 
 ```sh
-JOBS=4 SECONDS_LIMIT=180 tools/scripts/permute_darwine.sh scratch/my-function src/retail/snobo/motion.c
+PERMUTE_HOST=<ssh-host> JOBS=4 SECONDS_LIMIT=180 tools/scripts/permute_remote.sh my-function src/retail/snobo/motion.c
 ```
 
-The helper uses the existing `~/ff7perm/env.sh`, compiler and permuter on the SSH
-host. Each run has a private temporary directory and low CPU priority. Review
-`darwine.c` and `darwine.log` in the workspace before integrating a candidate.
+The helper uses `env.sh`, compiler and permuter under `~/$PERMUTE_DIR` (default `ff7perm`)
+on the SSH host named in `PERMUTE_HOST`. Each run has a private temporary directory and low CPU priority. Review
+`remote.c` and `remote.log` in the workspace before integrating a candidate.
 The initial runs reached zero for `SnowUpdateJump` at iteration 1397 and
 `SubSetCounterDigits` at iteration 9224. The simplified C was verified locally on
 each disc. Iteration counts depend on the random search.

@@ -1,9 +1,19 @@
 #!/usr/bin/env bash
-# Run a single prepared, self-contained permuter input on the shared darwine host.
+# Run a single prepared, self-contained permuter input on a remote SSH host.
 set -euo pipefail
 
 if [[ $# != 2 ]]; then
-    echo "Usage: $0 WORKSPACE ORIGINAL_C_FILE" >&2
+    echo "Usage: PERMUTE_HOST=<ssh-host> [PERMUTE_DIR=ff7perm] $0 WORKSPACE ORIGINAL_C_FILE" >&2
+    exit 2
+fi
+host=${PERMUTE_HOST:-}
+if [[ -z "$host" || ! $host =~ ^[A-Za-z0-9._@-]+$ ]]; then
+    echo "Set PERMUTE_HOST to the SSH host running decomp-permuter" >&2
+    exit 2
+fi
+perm_dir=${PERMUTE_DIR:-ff7perm}
+if [[ ! $perm_dir =~ ^[A-Za-z0-9._/-]+$ || $perm_dir == *..* ]]; then
+    echo "Check PERMUTE_DIR" >&2
     exit 2
 fi
 input=$1
@@ -19,14 +29,14 @@ if [[ ! $params =~ ^[A-Za-z0-9._=\ ]+$ || ! $jobs =~ ^[1-9][0-9]*$ || ! $seconds
 fi
 
 # Use a unique private directory. No disc, asset directory or local compile script is copied.
-job=$(ssh darwine 'cd "$HOME/ff7perm" && mktemp -d retail-XXXXXXXXXX')
+job=$(ssh "$host" "cd \"\$HOME/$perm_dir\" && mktemp -d retail-XXXXXXXXXX")
 [[ $job =~ ^retail-[a-zA-Z0-9]{10}$ ]] || exit 1
-remote="ff7perm/$job"
+remote="$perm_dir/$job"
 cleanup() {
-    ssh darwine "cd '$remote' && test -f .active && cd .. && rm -r -- '$job'"
+    ssh "$host" "cd '$remote' && test -f .active && cd .. && rm -r -- '$job'"
 }
 trap cleanup EXIT
-ssh darwine "cd '$remote' && touch .active && cat >compile.sh && chmod +x compile.sh" <<'SCRIPT'
+ssh "$host" "cd '$remote' && touch .active && cat >compile.sh && chmod +x compile.sh" <<'SCRIPT'
 #!/usr/bin/env bash
 set -eu
 sourcefile=$(mktemp --suffix=.c)
@@ -34,17 +44,17 @@ trap 'rm -f -- "$sourcefile" "$3.d"' EXIT
 { cat "$(dirname "$0")/options"; cat "$1"; } >"$sourcefile"
 FF7D_VERSION=PREVIEWS "$FF7ROOT/tools/scripts/cc.sh" "$sourcefile" "$3"
 SCRIPT
-printf '//! %s\n' "$params" | ssh darwine "cat >'$remote/options'"
-scp -q "$input"/{base.c,settings.toml,target.o} "darwine:$remote/"
+printf '//! %s\n' "$params" | ssh "$host" "cat >'$remote/options'"
+scp -q "$input"/{base.c,settings.toml,target.o} "$host:$remote/"
 status=0
-ssh darwine "bash -s -- '$job' '$jobs' '$seconds'" <<'SCRIPT' || status=$?
+ssh "$host" "bash -s -- '$perm_dir' '$job' '$jobs' '$seconds'" <<'SCRIPT' || status=$?
 set -eu
-cd "$HOME/ff7perm"
+cd "$HOME/$1"
 . ./env.sh
 rc=0
-timeout "$3" nice -n 12 .venv/bin/python -u root/tools/decomp-permuter/permuter.py "$1" \
-    -j"$2" --algorithm levenshtein --stop-on-zero >"$1/log.txt" 2>&1 || rc=$?
-cd "$1"
+timeout "$4" nice -n 12 .venv/bin/python -u root/tools/decomp-permuter/permuter.py "$2" \
+    -j"$3" --algorithm levenshtein --stop-on-zero >"$2/log.txt" 2>&1 || rc=$?
+cd "$2"
 best=$(find . -maxdepth 1 -name 'output-[0-9]*' -type d | sort -V | head -1)
 if [[ -n "$best" ]]; then
     cp "$best/source.c" best.c
@@ -59,9 +69,9 @@ else
 fi
 if [[ $rc != 124 ]]; then exit "$rc"; fi
 SCRIPT
-scp -q "darwine:$remote/log.txt" "$input/darwine.log"
+scp -q "$host:$remote/log.txt" "$input/remote.log"
 if [[ $status == 0 ]]; then
-    scp -q "darwine:$remote/best.c" "$input/darwine.c"
-    echo "Review $input/darwine.c and verify it locally."
+    scp -q "$host:$remote/best.c" "$input/remote.c"
+    echo "Review $input/remote.c and verify it locally."
 fi
 exit "$status"
