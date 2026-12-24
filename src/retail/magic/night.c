@@ -94,7 +94,7 @@ void MagicDrawSoul(void) {
     matrix.t[2] = points[n].vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = SCRATCH_MODEL;
@@ -169,7 +169,7 @@ void MagicDrawRing(void) {
     MulMatrix2(&tilt, &matrix);
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     work = NIGHT_GLOW;
@@ -235,7 +235,7 @@ void MagicDrawPillar(void) {
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->height;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicPillarModel;

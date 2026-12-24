@@ -21,7 +21,7 @@ void MagicDrawBlast(void) {
 // a tube behind it.
 void MagicUpdateMissile(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
-    MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
+    MagicTubeWork* work = TUBE_WORK;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     MagicMatraEffect* child;
     s16 frame = effect->frame;

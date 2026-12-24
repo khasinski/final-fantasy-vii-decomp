@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_KNIGHTS_TUNNEL_H
 
 #include "knights.h"
+#include "sprite_tile.h"
 
 #define TUNNEL_LENGTH 2462 // of one segment
 
@@ -50,19 +51,6 @@ typedef struct {
     KnightTunnelCore* core;
     s16 pad18[4];
 } KnightTunnelEffect;
-
-typedef struct {
-    s16 x;
-    s16 y;
-    u8 u;
-    u8 pad05;
-    u8 v;
-    u8 pad07;
-    s32 wh;
-    CVECTOR color;
-    u16 tpage;
-    u16 clut;
-} KnightTile;
 
 extern KnightTunnelEffect g_BattleEffectSlots[];
 

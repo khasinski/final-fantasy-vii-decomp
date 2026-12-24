@@ -371,25 +371,8 @@ void MagicUpdateVolley(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicThrowEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-
-    effect->startFrame = EFFECT_DONE;
-    AIM_THROW(rotation, matrix);
-    switch (g_MagicWeaponVariant) {
-    case 0:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
-        break;
-    case 1:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateReturn)];
-        break;
-    case 2:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShower)];
-        break;
-    case 3:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateVolley)];
-        break;
-    }
-    effect->u.lifetime = 0;
+    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow)
+                THROW_VARIANT(1, MagicUpdateReturn)
+                THROW_VARIANT(2, MagicUpdateShower)
+                THROW_VARIANT(3, MagicUpdateVolley));
 }

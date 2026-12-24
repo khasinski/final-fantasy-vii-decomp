@@ -132,4 +132,21 @@ extern VECTOR g_MagicThrowDirection;
     RotMatrix(&rotation, &matrix);                                                                                     \
     ApplyMatrixLV(&matrix, &g_MagicForward, &g_MagicCasterFront)
 
+// The body of MagicBeginAnimation: starts the throw that belongs to g_MagicWeaponVariant. "variants" is a row of
+// THROW_VARIANT without commas.
+#define BEGIN_THROW(variants)                                                                                          \
+    MagicThrowEffect* effect = CURRENT_EFFECT;                                                                         \
+    SVECTOR rotation;                                                                                                  \
+    MATRIX matrix;                                                                                                     \
+                                                                                                                       \
+    effect->startFrame = EFFECT_DONE;                                                                                  \
+    AIM_THROW(rotation, matrix);                                                                                       \
+    switch (g_MagicWeaponVariant) { variants }                                                                         \
+    effect->u.trail = 0
+
+#define THROW_VARIANT(variant, update)                                                                                 \
+    case variant:                                                                                                      \
+        effect = &g_BattleEffectSlots[BattleEffectRegister(update)];                                                   \
+        break;
+
 #endif

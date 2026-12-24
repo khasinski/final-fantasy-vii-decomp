@@ -8,7 +8,7 @@ void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim) {
     DR_MODE* drMode;
 
     prim->tag = PRIM_LENGTH(4);
-    PRIM_WORD(prim->r0) = desc->rgbCode;
+    PRIM_WORD(prim->r0) = PRIM_WORD(desc->color);
     *(s32*)&prim->x0 = *(s32*)&desc->x;
     prim->u0 = desc->u;
     prim->v0 = desc->v;
