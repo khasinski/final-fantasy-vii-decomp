@@ -10,7 +10,7 @@ extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
 extern MagicIceEffect g_BattleEffectSlots[];
 extern SVECTOR g_BattleCameraPos;
 
-// Two points of the scene.
+// A line between two points of the scene. Nothing uses this.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, u32 color) {
     LINE_G2* line;
     long p;

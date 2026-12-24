@@ -160,7 +160,7 @@ void MagicDrawSwirl(void) {
     model->model = g_MagicSwirlModels[(s16)(effect->frame % 10)];
     CLUB_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->tpage = 0x20;
+    CLUB_MODEL->tpage = BLEND_ADD;
     CLUB_MODEL->clut = 0;
     if (effect->frame < LIGHT_FADE_FRAMES) {
         CLUB_MODEL->color = effect->frame * 24;
@@ -205,7 +205,7 @@ void MagicDrawHalo(void) {
     CLUB_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     CLUB_MODEL->color = 128;
     CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->tpage = 0x20;
+    CLUB_MODEL->tpage = BLEND_ADD;
     CLUB_MODEL->clut = 0;
     frame = effect->frame % 6;
     if (frame < 3) {
@@ -224,7 +224,7 @@ void MagicDrawHalo(void) {
     }
 }
 
-// The card lights up, sends rays to the target, and clubs along them.
+// The card lights up, sends rays to the target, and clubs to places around it.
 void MagicUpdateClub(void) {
     MagicClubEffect* effect = &CLUB_EFFECTS[g_BattleEffectCursor];
     MagicClubEffect* child;

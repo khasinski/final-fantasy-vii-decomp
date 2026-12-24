@@ -2,8 +2,8 @@
 #include "model_prims.h"
 #include "deadsef.h"
 
-// Every face of the actor becomes a shard. One after the other, in the order of their z, they come loose, are drawn
-// to the line along z through his centre while they turn white, and fly off along it.
+// Every face of the actor becomes a shard. One after the other, in the order of their z, they come loose, drift
+// along z while they narrow to a streak and turn white, and then fly off along z.
 #define FALL_TIME 40 // of one shard, until it is white
 #define LEAVE_TIME 20
 #define ACTOR_LENGTH 3700 // along z

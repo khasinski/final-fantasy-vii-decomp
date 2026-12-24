@@ -11,7 +11,7 @@ typedef struct {
     s16 angle;
     s16 pad16;
     s16 length;
-    s16 turn;
+    s16 turn; // counted up, but the picture does not use it
     s16 target;
     s16 pad1E;
 } MagicBreathEffect;

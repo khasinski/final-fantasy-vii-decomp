@@ -251,7 +251,7 @@ void MagicDrawDie(void) {
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = level = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= DIE_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;

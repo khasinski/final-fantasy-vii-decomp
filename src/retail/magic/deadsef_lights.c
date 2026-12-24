@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "deadsef.h"
 
-// The light that breaks out of the actor before he falls apart: the stage flickers, rays shine out in all directions
+// The light that breaks out of the actor before he falls apart: the screen flashes, rays shine out in all directions
 // and small flashes light up around him. At the end the screen turns white.
 #define LIGHT_FRAMES 140 // of the rays and the flashes
 #define RAY_FADE_FRAMES 20
@@ -33,7 +33,7 @@ extern MagicEffectSlot g_BattleDetachedSlots[];
 
 s32 MagicEaseCamera(s32 progress, s32 power);
 
-// The stage lights up at the listed frames. startFrame counts them.
+// The screen flashes white at the listed frames. startFrame counts them.
 void MagicUpdateFlicker(void) {
     MagicEffectSlot* effect = CURRENT_EFFECT;
 
@@ -82,7 +82,7 @@ void MagicDrawRay(void) {
     g_MagicRayWork->matrix.t[0] = g_MagicRayWork->matrix.t[1] = g_MagicRayWork->matrix.t[2] = 0;
     CompMatrix(&g_MagicRayView, &g_MagicRayWork->matrix, &g_MagicRayWork->matrix);
     g_MagicRayScale.m[0][0] = effect->size;
-    g_MagicRayScale.t[1] = effect->spin;
+    g_MagicRayScale.t[1] = effect->offset;
     CompMatrix(&g_MagicRayWork->matrix, &g_MagicRayScale, &g_MagicRayWork->matrix);
     SetRotMatrix(&g_MagicRayWork->matrix);
     SetTransMatrix(&g_MagicRayWork->matrix);
@@ -103,7 +103,7 @@ void MagicAddRays(void) {
             ray->angles.vy = 0;
             ray->angles.vz = g_MagicRayAngle += 1024 + (rand() & 0x7FF);
             ray->size = rand() % 1024 + 1024;
-            ray->spin = -(rand() % 200 + 100);
+            ray->offset = -(rand() % 200 + 100);
         }
         effect->frame++;
         if (effect->frame >= LIGHT_FRAMES) {

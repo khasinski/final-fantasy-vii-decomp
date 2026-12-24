@@ -16,8 +16,8 @@ typedef struct {
     s16 delay;
     s16 angle;
     s16 spin;
-    s16 size;   // of the source: the scale of the rings
-    s16 growth; // of the source: their spread in height
+    s16 size;   // of the attack: how far from the middle the rings hang
+    s16 growth; // of the attack: their spread in height
     s16 waited;
     s16 index;
 } MagicRingEffect;

@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
 #define WAVE_FRAMES 138
@@ -50,13 +52,13 @@ void MagicInitWave(SVECTOR* pos, RECT* screen) {
             tile->corners[3] = &g_MagicWavePoints[i + 1][j + 1];
             for (k = 0; k < 2; k++) {
                 poly = &tile->prims[k];
-                poly->tag = 12 << 24;
+                poly->tag = PRIM_LENGTH(12);
                 *(u32*)&poly->r3 = *(u32*)&poly->r2 = *(u32*)&poly->r1 = *(u32*)&poly->r0 = GREY_GT4;
                 poly->u0 = poly->u2 = j * 8;
                 poly->u1 = poly->u3 = (j + 1) * 8 - (j >= WAVE_ROWS - 1);
                 poly->v0 = poly->v1 = i * 8;
                 poly->v2 = poly->v3 = (i + 1) * 8 - (i >= WAVE_COLUMNS - 1);
-                poly->tpage = 0x14E;
+                poly->tpage = TPAGE(2, 2, 896, 0);
             }
         }
     }
@@ -155,7 +157,8 @@ void MagicPushWave(SVECTOR* pos) {
     }
 }
 
-// The piece of ground that the beam can push down. It shows the finished picture, taken from the video memory.
+// The piece of ground that the beam can push down. It shows the stage as seen from above, which is drawn into the
+// video memory in the first frame.
 void MagicUpdateRipple(void) {
     RECT screen = {0x380, 0, 0x80, 0x100};
     MagicCatastroEffect* effect = CURRENT_EFFECT;

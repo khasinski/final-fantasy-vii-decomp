@@ -12,7 +12,7 @@ extern SVECTOR g_MagicTrailEnd;
 extern SVECTOR* g_MagicTrailPos;
 extern SVECTOR* g_MagicSparklePos;
 
-// Thrown up; slows down and falls.
+// A puff that drifts aside, slows down and rises.
 void MagicDrawSplash(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
 
@@ -34,7 +34,7 @@ void MagicDrawSplash(void) {
     }
 }
 
-// The puffs of one frame fill the way since the last one.
+// The puffs of one frame lie between the end of the weapon and the last puff of the frame before.
 void MagicAddTrail(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     MagicCatastroEffect* puff;

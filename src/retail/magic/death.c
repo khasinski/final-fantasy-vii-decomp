@@ -33,7 +33,7 @@ typedef struct {
     s16 spin;
     s16 size;     // of the reaper: how far from the target
     s16 distance; // from pos. Of the reaper: skulls for each frame
-    s16 rise;
+    s16 fall;
     s16 speed;
     s16 index; // first skull. Of the reaper: has a group to hit
     s16 pad1A[3];
@@ -90,7 +90,7 @@ void MagicUpdateDeathOne(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
     if (effect->frame == HIT_FRAME) {
-        for (hits = 0, i = 0; i < 10; i++) {
+        for (hits = 0, i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
                 if ((g_BattleHitTargetMask >> i) & 1) {
@@ -141,7 +141,7 @@ void MagicUpdateDeathGroup(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -203,7 +203,7 @@ void MagicUpdateDeathGroup(void) {
 
 DRAW_SKULLS(MagicDrawSkullsOut, g_MagicSkullOut, g_MagicDeathPos, g_MagicSkulls[skull], 5)
 
-// Circles around the place while it rises.
+// Comes down around the place, further and further out.
 void MagicDrawSkullRing(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -231,7 +231,7 @@ void MagicDrawSkullRing(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vy += effect->rise;
+        effect->pos.vy += effect->fall;
         effect->angle -= effect->spin;
         effect->size += effect->size >> 8;
         effect->distance += effect->speed;
@@ -293,7 +293,7 @@ void MagicUpdateDeath(void) {
             child->spin = rand() % 28 + 32;
             child->size = (scale * size) >> 12;
             child->distance = rand() % 30 + 28;
-            child->rise = rand() % 60 + 220;
+            child->fall = rand() % 60 + 220;
             child->speed = rand() % 15 + 20;
         }
     }
@@ -347,7 +347,7 @@ void MagicStartDeath(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (++count == 1) {
                 target = i;

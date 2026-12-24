@@ -25,7 +25,7 @@ void MagicDrawRing(void) {
     CLUB_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     CLUB_MODEL->uvOffset = 0;
     CLUB_MODEL->color = 128 - effect->frame * 12;
-    CLUB_MODEL->tpage = 0x20;
+    CLUB_MODEL->tpage = BLEND_ADD;
     CLUB_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(CLUB_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 10) {

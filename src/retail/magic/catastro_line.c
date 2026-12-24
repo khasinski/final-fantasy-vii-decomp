@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
+#include "effect_prims.h"
 
 #define GROW_FRAMES 3
 #define SHRINK_FRAMES 3
@@ -17,6 +18,7 @@ extern CatastroLineWork* g_MagicLineWork;
 extern MATRIX g_MagicBeamView;
 
 // A white line shoots from its start (pos) to its end (velocity): the head arrives first, then the tail follows.
+// Nothing starts this.
 void MagicDrawLine(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -58,7 +60,7 @@ void MagicDrawLine(void) {
     );
 
     if ((g_MagicLineWork->flag & GTE_CLIP_FLAGS) == 0) {
-        line->tag = 0x03000000;
+        line->tag = PRIM_LENGTH(3);
         *(u32*)&line->r0 = 0x40FFFFFF;
         AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);
         g_BattlePrim = line + 1;
