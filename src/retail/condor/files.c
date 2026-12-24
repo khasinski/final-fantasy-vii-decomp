@@ -1,5 +1,6 @@
 //! PSYQ=3.3
-// Where the files of Fort Condor are on the retail discs. The numbers of CondorLoadFile are places in this table.
+// Where the files of Fort Condor are on the retail discs: sector and size, by CondorFileId. Nothing loads the last one,
+// which has no number there.
 #include "condor.h"
 #include "../mini_files.h"
 
