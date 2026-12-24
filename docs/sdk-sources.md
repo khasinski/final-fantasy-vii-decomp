@@ -23,3 +23,31 @@ rewritten as C.
 |---|---|---|
 | `src/retail/main/sprintf.c` | `libc2` / `SPRINTF.OBJ` | Reuses `src/PREVIEWS/main/psxsdk/libc2/sprintf.c` (existing in repository) |
 | `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Adapted from `rage-racer-decomp` (`src/main/PAL/lib/libc/memmove.c`) |
+
+## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`)
+
+`psyz/decomp`, where most of these files come from, has a licence of its own: `decomp/LICENSE` is the MIT licence
+(Copyright (c) 2024 github.com/psyqz members, (c) 2025 github.com/xeeynamo/sotn-decomp contributors); its text is in
+[licenses/psyz-decomp.txt](licenses/psyz-decomp.txt). The table above describes the
+`LICENSE` in the root of `psyz`, which does not name this folder.
+
+"Adapted" files were changed where the library of FF7 (3.6) differs from the one in `psyz` (4.0), and names were
+made readable. "Written here" files were made from the disassembly. For some of them the reconstruction of another
+project was read to understand the code; nothing was copied from a project without a licence.
+
+| File | Library / Object | Provenance |
+|---|---|---|
+| `libspu/spu.c` | `SPU.OBJ` | Adapted from `psyz`, with the function names of 3.6 |
+| `libspu/s_svva.c` | `S_SVVA.OBJ` | Written here |
+| `libspu/*.c` (all others), `libspu_private.h` | object of the same name; `s_m.c` and `s_rmp.c` are data | Adapted from `psyz` |
+| `libcd/bios.c` | `BIOS.OBJ` | `CD_vol`, `CD_flush`, `CD_initvol`, `CD_init`, `CD_initintr` and the tables adapted from `psyz`, the rest written here (read: `parasite-eve-decomp`) |
+| `libcd/c_015.c` | `C_015.OBJ` | Written here |
+| `libcd/*.c` (all others), `libcd_private.h`, `cd_registers.h` | object of the same name | Adapted from `psyz` |
+| `libetc/pad.c`, `libetc/vsync.c` | `PAD.OBJ`, `VSYNC.OBJ` | Adapted from `psyz` |
+| `libetc/intr.c` | `INTR.OBJ` | Adapted from `psyz`; `trapIntr` and `setIntr` written here (read: `parasite-eve-decomp`) |
+| `libetc/intr_vb.c`, `libetc/intr_dma.c`, `libetc/vmode.c` | `INTR_VB.OBJ`, `INTR_DMA.OBJ`, `VMODE.OBJ` | Written here (read: `parasite-eve-decomp`) |
+| `libapi/counter.c` | `COUNTER.OBJ` | Adapted from `psyz` |
+| `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
+
+Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls of the BIOS (`A07`-`A91`, `C57`-`C173`,
+`L10`), 16 bytes each, and the corrections of the kernel in `libcard` (`PATCH.OBJ`, `END.OBJ`).

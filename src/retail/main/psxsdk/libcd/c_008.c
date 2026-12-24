@@ -1,0 +1,11 @@
+//! PSYQ=3.5
+#include "libcd_private.h"
+
+// Free `count` sectors of the ring, the id and type of each header are cleared in one write.
+int init_ring_status(s32 start, u32 count) {
+    s32 i;
+
+    for (i = 0; i < count; i++) {
+        *(volatile u_long*)&StRingAddr[i + start] = RING_FREE;
+    }
+}
