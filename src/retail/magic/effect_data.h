@@ -91,4 +91,13 @@ enum SpriteQuadFlags {
     }
 #define SPRITE_ANIM(frameTotal) SPRITE_ANIM_OF(frameTotal, 1)
 
+typedef struct {
+    s32 mark;
+    s32 frameCount;
+    SPRITE_FRAME_OF(1) frame0;
+    SPRITE_FRAME_OF(4) frame1to3[3];
+    SPRITE_FRAME_OF(6) frame4;
+    SPRITE_FRAME_OF(10) frame5;
+} SparkAnim6;
+
 #endif

@@ -59,7 +59,7 @@ void MagicUpdateSequence(void) {
                                   0x18C);
             }
         } else if ((frame -= PHASE_DRAW) < PHASE_JUMP) {
-            // drawing phase
+            // jump phase
         } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
             if (frame == 0) {
                 g_MagicRippleEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRipple)];

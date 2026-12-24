@@ -20,7 +20,7 @@ void MagicMoveCaster(void) {
             }
             g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - frame * 2000;
         } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
-            // jump phase
+            // wait phase
         } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
             if (frame == 49) {
                 g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;

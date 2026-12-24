@@ -11,8 +11,7 @@
 #define FLASH_FRAMES 2 // to grow, and again to shrink
 #define WHITE_FRAMES 60
 
-// The timers count in 1/256: so many rays and flashes come in a frame.
-#define TIMER_ONE 256
+// The timers count in 1/256 (ONE_PIECE): so many rays and flashes come in a frame.
 #define RAYS_PER_FRAME 160
 #define FLASHES_PER_FRAME 128
 
@@ -96,7 +95,7 @@ void MagicAddRays(void) {
     MagicEffectSlot* ray;
 
     if (!g_BattlePaused) {
-        for (g_MagicRayTimer += RAYS_PER_FRAME; g_MagicRayTimer >= TIMER_ONE; g_MagicRayTimer -= TIMER_ONE) {
+        for (g_MagicRayTimer += RAYS_PER_FRAME; g_MagicRayTimer >= ONE_PIECE; g_MagicRayTimer -= ONE_PIECE) {
             ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
             ray->angles.vx = 0;
             ray->angles.vy = 0;
@@ -138,7 +137,7 @@ void MagicAddFlashes(void) {
     MagicEffectSlot* flash;
 
     if (!g_BattlePaused) {
-        for (g_MagicFlashTimer += FLASHES_PER_FRAME; g_MagicFlashTimer >= TIMER_ONE; g_MagicFlashTimer -= TIMER_ONE) {
+        for (g_MagicFlashTimer += FLASHES_PER_FRAME; g_MagicFlashTimer >= ONE_PIECE; g_MagicFlashTimer -= ONE_PIECE) {
             flash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
             flash->pos.vx = rand() % FLASH_SPREAD - FLASH_SPREAD / 2 + g_MagicActorPos.vx;
             flash->pos.vy = rand() % FLASH_SPREAD - FLASH_SPREAD / 2 + g_MagicActorPos.vy;
