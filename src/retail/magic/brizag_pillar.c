@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag_pillar.h"
 #include "effect_prims.h"
-#include "gte_far_color.h"
+#include <psxsdk/inline_c.h>
 
 // An edge of the ring, from the last corner to the next one.
 typedef struct {
@@ -44,7 +44,7 @@ static inline void MagicFadePillar(MagicPillarWork* work, s32 level) {
     DpqColor(&work->colors[3], level, &work->colors[3]);
 }
 
-// Part of a ring of light around the targets. It grows, turns and fades towards its ends.
+// Part of a ring of light around the middle of the targets. It grows, turns and fades towards its ends.
 void MagicDrawPillar(void) {
     MagicPillarWork* work = PILLAR_WORK;
     POLY_G4* prim = g_MagicPrimBuffer;

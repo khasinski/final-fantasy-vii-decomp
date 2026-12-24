@@ -1,20 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[10];
-} MagicDustEffect;
-
-extern MagicDustEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;
 
 // A cloud of dust that grows and fades.
 void MagicDrawDust(void) {
     s32 picture;
-    MagicDustEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     picture = effect->frame;
     if (picture >= 8) {

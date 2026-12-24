@@ -63,9 +63,9 @@ void MagicDrawRock(void) {
             effect->velocity.vx >>= 1;
             effect->velocity.vz >>= 1;
             effect->bounces++;
-            effect->spin[0] = (u8)effect->spin[0] >> 1;
-            effect->spin[1] = (u8)effect->spin[1] >> 1;
-            effect->spin[2] = (u8)effect->spin[2] >> 1;
+            effect->spin[0] >>= 1;
+            effect->spin[1] >>= 1;
+            effect->spin[2] >>= 1;
         }
         effect->angle[0] += effect->spin[0];
         effect->angle[1] += effect->spin[1];

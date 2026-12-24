@@ -7,7 +7,7 @@
 #define PILLAR_COUNT 18
 #define PILLAR_PALETTES 8
 
-// Part of a ring around the target. It grows along its arc, then turns, and fades.
+// Part of a ring around the middle of the targets. It grows along its arc, then turns, and fades.
 typedef struct {
     s16 startFrame; // in the table: when to add it
     s16 frame;
@@ -23,7 +23,7 @@ typedef struct {
     s16 fadeFrames;
     s16 radius;
     s16 halfHeight;
-    s16 taper; // how much smaller the radius of each edge is than that of the one before
+    s16 taper; // the radius of the lower edge is smaller by this, that of the upper edge by twice as much
     s16 palette; // index of its first color
 } MagicPillarEffect;
 

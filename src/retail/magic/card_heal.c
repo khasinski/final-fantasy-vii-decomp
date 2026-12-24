@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The sparkles of a card: the row and the palette of their shape, and their sound.
 #include "card_sparkle.h"
+#include "effect_data.h"
 
 extern s32 g_MagicTargetMask;
 
@@ -11,7 +12,7 @@ void MagicSpawnSparkles(s32 target, s32 caster) {
     effect->part = 0;
     effect->row = CARD_ROW;
     effect->clut = CARD_CLUT;
-    effect->tpage = 0x3A;
+    effect->tpage = PAGE(1, 640, 256);
 }
 
 void MagicCardResolve(s32 target, s32 caster) {

@@ -68,6 +68,11 @@ typedef struct {
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 
+// A model is the size of its vertices in bytes, the vertices and then its faces. It stays an array of words: the faces
+// begin where the size says, and what follows them differs, so a struct could only describe the head.
+#define MODEL_VERTICES(model) ((SVECTOR*)((model) + 1))
+#define MODEL_VERTEX_COUNT(model) (*(model) / 8)
+
 // MagicStart, MagicCardResolve and the callbacks for each target always get (targets or target, caster), also where
 // a function needs only one of them.
 void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
