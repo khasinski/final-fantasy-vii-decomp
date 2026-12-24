@@ -16,7 +16,7 @@ void MagicDrawBoltRing(void) {
     s32 frame = cell;
 
     g_MagicBoltRing.uvOffset = (frame & 1) << 7 | (cell >> 1 & 3) << 14;
-    g_MagicBoltRing.tpage = cell >> 3 | 0x20;
+    g_MagicBoltRing.tpage = cell >> 3 | BLEND_ADD;
     scale.vx = scale.vy = scale.vz = effect->frame * 0x2800 / 23;
     frame = effect->frame;
     if (frame < 15) {

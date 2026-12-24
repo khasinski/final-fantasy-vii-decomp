@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "spark.h"
+#include "effect_prims.h"
 
 // A thin triangle from the caster; its other end wanders about the axis.
 void MagicDrawThread(void) {
@@ -29,7 +30,7 @@ void MagicDrawThread(void) {
         *(u32*)&prim->r1 = 0x040404;
         *(u32*)&prim->r2 = 0x040404;
         setlen(prim, 6);
-        setcode(prim, 0x32); // G3, semi-transparent
+        setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
         addPrim(&g_cDb->ot[otz >> 2], prim);
         prim++;
     }

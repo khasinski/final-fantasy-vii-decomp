@@ -5,7 +5,7 @@
 extern s16 g_MagicTargets;
 extern u_long g_MagicPuffTexture[];
 
-// Blows a cone of pollen over the targets, then puffs rise from them.
+// Blows a cone of sand over the targets, then puffs rise from them.
 void MagicUpdateAttack(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;

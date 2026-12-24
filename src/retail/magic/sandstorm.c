@@ -20,9 +20,10 @@ typedef struct {
 
 typedef struct {
     s16 active;
-    s16 frame;
-    SVECTOR pos;      // pad holds the angle
-    SVECTOR velocity; // pad: how the fall changes; it goes down by one a frame, so that the fall ends
+    s16 frame;        // of a speck: which picture, though only 0 gives the other one
+    SVECTOR pos;      // pad: the angle of a pebble
+    SVECTOR velocity; // pad: how the fall changes; it goes down by one a frame, so that the fall ends;
+                      // for MagicUpdateStones the angle
     s16 spin;         // or the number of rays
     s16 size;
 } MagicSandParticle;

@@ -2,7 +2,6 @@
 #include "sldfang_slash.h"
 
 #define CLAWS 3
-#define WIDEST_DUST 1900
 #define SET_COLOR(color, red, green, blue) (color).r = red, (color).g = green, (color).b = blue
 
 extern s32 g_MagicTargets;
@@ -105,10 +104,10 @@ void MagicUpdateBigAttack(void) {
             added->pos.vy = center.vy;
             added->pos.vz = effect->pos.vz;
             i = g_BattleModels[g_MagicCaster].collisionRadius + 256;
-            if (i > WIDEST_DUST) {
-                i = WIDEST_DUST;
+            if (i > MAX_TARGET_RADIUS) {
+                i = MAX_TARGET_RADIUS;
             }
-            added->angle = i;
+            added->angle = i; // never read: MagicAddBigHitSparks has a fixed range
             effect->startFrame = EFFECT_DONE;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&added->pos), 0x1A3);
         }
