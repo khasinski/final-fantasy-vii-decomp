@@ -26,35 +26,9 @@ extern MagicQuakeEffect g_BattleEffectSlots[];
 extern s32 g_MagicRayModel1[];
 extern s32 g_MagicRayModel2[];
 extern s32 g_MagicGroundModel[];
-extern BattleSpriteDesc g_MagicDust;
-extern MATRIX g_MagicDustMatrix;
 extern s32 g_MagicTargets;
-extern MagicQuakeEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
-
-void MagicDrawDust(void) {
-    MagicQuakeEffect* effect = CURRENT_EFFECT;
-
-    g_MagicDust.u = effect->radius;
-    g_MagicDustMatrix.m[0][0] = effect->growth;
-    g_MagicDustMatrix.m[1][1] = effect->growth;
-    BattleSetMatrixPosition(&effect->pos, -(effect->growth >> 4), &g_MagicDustMatrix);
-    SetRotMatrix(&g_MagicDustMatrix);
-    SetTransMatrix(&g_MagicDustMatrix);
-    if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
-    }
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->pos.vy += effect->height;
-        effect->height += effect->rise;
-        if (++effect->frame >= 8) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+void MagicDrawDust(void);
 
 // The cracked ground; it spreads, and at BREAK_FRAME it falls to pieces.
 void MagicDrawBreakingGround(void) {
@@ -97,7 +71,7 @@ void MagicDrawBreakingGround(void) {
         GROUND_WORK->prim = g_MagicPrimBuffer;
         GROUND_WORK->view = g_BattleWorldView.m;
         GROUND_WORK->pos = effect->pos;
-        g_MagicPrimBuffer = MagicAddGround(GROUND_WORK, effect->frame - 28);
+        g_MagicPrimBuffer = MagicAddShards(GROUND_WORK, effect->frame - 28);
     }
     if (effect->frame >= 74) {
         effect->startFrame = EFFECT_DONE;
@@ -410,7 +384,7 @@ void MagicUpdateQuake(void) {
     }
 }
 
-void MagicStartQuake(void) {
+void MagicBeginAnimation(void) {
     MagicQuakeEffect* effect;
     s32 count;
     s32 target;
@@ -448,8 +422,8 @@ void MagicStartQuake(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartQuake);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

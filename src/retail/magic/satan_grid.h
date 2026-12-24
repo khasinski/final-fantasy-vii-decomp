@@ -23,6 +23,4 @@ extern GridFace* g_MagicGrid[GRID_ROWS][GRID_COLUMNS];
 extern s32 g_MagicGridCount;
 extern GridFace g_MagicGridFaces[GRID_FACES];
 
-// Masks of the battle. satan counts in them the faces it tests, and the ones it finds under the point.
-
 #endif

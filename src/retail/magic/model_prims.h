@@ -4,6 +4,9 @@
 #include <common.h>
 #include <libgpu.h>
 #include <battle/battle.h>
+#include "effect_prims.h"
+
+#include "effect_prims.h"
 
 // A model is the size of its vertex pool, the pool and four face lists. Faces
 // address vertices by their byte offset into the pool. Unlike the engine's
@@ -60,13 +63,14 @@ typedef union {
 #define MODEL_G3_CODE 0x30
 #define MODEL_G4_CODE 0x38
 #define MODEL_TPAGE_MASK 0x19F
-#define MODEL_CLIP_FLAGS 0x60000 // GTE: SZ3/OTZ saturated or divide overflow
 
 // The casts are the format of the data: the pool follows its size, and the offsets in the faces count bytes.
 #define MODEL_POOL(model) ((u8*)((model) + 1))
 #define MODEL_VERTEX(pool, offset) ((SVECTOR*)((pool) + (offset)))
 #define MODEL_GREY(code, c) (((code) << 24) | ((c) << 16) | ((c) << 8) | (c))
-#define PRIM_WORD(field) (*(u32*)&(field))
-#define PRIM_HALF(field) (*(u16*)&(field))
+
+// Adds a model to a list of primitives and returns the end of the buffer. model_prims.c and its variants _lit, _plain
+// and _uv define it, one of them in each overlay.
+void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
 #endif

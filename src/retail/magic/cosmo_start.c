@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cosmo.h"
+#include "play_sound.h"
 
 #define CHARGE_FRAME 20 // the orb starts to grow above the caster, inside its rings
 #define SPARKS_FRAME 50
@@ -9,16 +10,8 @@
 #define HIT_FRAME 230
 #define ATTACK_FRAMES 250
 
-#define PLAY_SOUND_AT(pos, op, sound)                                                                                  \
-    g_AkaoCmd.opcode = op;                                                                                             \
-    g_AkaoCmd.params[0] = BattlePositionToStereoPan(pos);                                                              \
-    g_AkaoCmd.params[1] = sound;                                                                                       \
-    AkaoExec()
-
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u8 g_BattleMenuLocked;
-extern u_long g_MagicTexture[];
 
 // An orb gathers strength above the caster and sends a beam to the targets, where a pillar of light rises.
 void MagicUpdateAttack(void) {
@@ -108,7 +101,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleMatrixFromDirection(&direction, &g_MagicBurstBasis);
     effect->caster = caster;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
     PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, 0x128);
     PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT1, 0x1AA);

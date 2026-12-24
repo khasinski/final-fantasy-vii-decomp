@@ -21,16 +21,11 @@ typedef struct {
 #define SPARKS_END_FRAME 45
 #define HIT_FRAME 48
 #define SHELL_FRAMES 55
-#define MAX_RADIUS 1900
 
 extern MagicShellEffect g_BattleEffectSlots[];
 extern s32 g_MagicDisc[];
 extern s32 g_MagicSphere[];
 extern BattleSpriteDesc g_MagicSpark;
-extern MagicShellEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The disc opens in front of the target.
 void MagicDrawDisc(void) {
@@ -199,8 +194,8 @@ void MagicSpawnShell(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     effect->growth = g_BattleModels[target].rootRot.vy;
@@ -208,7 +203,7 @@ void MagicSpawnShell(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 3, MagicSpawnShell);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x170);

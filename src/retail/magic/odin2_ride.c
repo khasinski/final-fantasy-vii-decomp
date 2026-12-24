@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
+#include "geometry.h"
 
 // The two ends of the sword; scratchpad work area
 typedef struct {
@@ -36,7 +37,6 @@ extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
-void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
 void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);
@@ -73,7 +73,7 @@ void MagicDrawEdge(void) {
     if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = 8 << 24;
         DpqColor(&g_MagicEdgeColor, fadeFrom, (CVECTOR*)&color);
-        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | 0x3A000000; // POLY_G4, semi-transparent
+        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         DpqColor(&g_MagicEdgeColor, fadeTo, (CVECTOR*)&color);
         *(u32*)&prim->r2 = *(u32*)&prim->r3 = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
@@ -117,7 +117,7 @@ void MagicUpdateSword(void) {
                 (part * g_MagicSwordWork->now[1].vy + g_MagicSwordWork->last[1].vy * (0x1000 - part)) >> 12;
             g_MagicSwordWork->middle[1].vz =
                 (part * g_MagicSwordWork->now[1].vz + g_MagicSwordWork->last[1].vz * (0x1000 - part)) >> 12;
-            MagicGetStretch(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400,
+            MagicExtendLine(&g_MagicSwordWork->middle[0], &g_MagicSwordWork->middle[1], 1400,
                             &g_MagicSwordWork->stretch);
             g_MagicEdges[effect->startFrame][0].vx = g_MagicSwordWork->middle[0].vx + g_MagicSwordWork->stretch.vx;
             g_MagicEdges[effect->startFrame][0].vy = g_MagicSwordWork->middle[0].vy + g_MagicSwordWork->stretch.vy;
@@ -150,7 +150,7 @@ void MagicToggleTargets(void) {
 
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
-            g_BattleActorStates[i].flags ^= ACTOR_HOLD;
+            g_BattleActorStates[i].flags ^= ACTOR_FROZEN;
         }
     }
 }

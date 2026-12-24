@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jibaku2.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define DEBRIS_COUNT 12
 #define RAY_COUNT 12
@@ -10,12 +12,6 @@
 #define BURN_END 44
 #define HIT_FRAME 40
 #define ATTACK_FRAMES 50
-
-extern u_long g_MagicTexture[];
-
-void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
-void MagicDrawDebris(void);
-void MagicDrawShockwave(void);
 
 // The caster crumbles in small bursts, blows up and burns out.
 void MagicUpdateAttack(void) {
@@ -47,7 +43,7 @@ void MagicUpdateAttack(void) {
                 child->kind = rand() % DEBRIS_KINDS;
             }
             for (i = 0; i < RAY_COUNT; i++) {
-                child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawRay)];
+                child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpike)];
                 child->pos.vx = effect->velocity.vx;
                 child->pos.vy = 0;
                 child->pos.vz = effect->velocity.vz;
@@ -75,7 +71,7 @@ void MagicUpdateAttack(void) {
         }
         if (effect->frame > EXPLODE_FRAME && effect->frame < EXPLODE_FRAME + 6) {
             for (i = 0; i < 4; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
                 child->pos.vx = effect->velocity.vx + rand() % 1600 - 800;
                 child->pos.vy = -rand() % 1200;
                 child->pos.vz = effect->velocity.vz + rand() % 1600 - 800;

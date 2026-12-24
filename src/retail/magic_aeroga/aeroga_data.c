@@ -14,4 +14,4 @@ MagicStripColor g_MagicStripColors[STRIP_COLORS] = {
     {4, 15, 29},
     {19, 0, 29},
 };
-s16 g_MagicSpiralHeights[SPIRAL_COUNT + 1] = {0, 8, 4, 2, 6, 1, 3, 5, 7}; // the last one is not used
+s16 g_MagicSpiralHeights[SPIRAL_COUNT + 1] = {0, 8, 4, 2, 6, 1, 3, 5, 7};

@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "kujata.h"
+#include "ground_wave.h"
 
-// Takes the picture of the ground around the middle of the scene, which may be turned by half a circle.
-void MagicDrawGroundWave(void) {
+// Draws the ground around the middle of the scene, which may be turned by half a circle, into g_MagicWaveRect. There
+// the effect takes it as a texture.
+void MagicCopyGround(void) {
     MATRIX mat;
 
     g_MagicWaveMat.m[0][0] = g_MagicWaveMat.m[2][2] = g_MagicPlace.m[0][0];

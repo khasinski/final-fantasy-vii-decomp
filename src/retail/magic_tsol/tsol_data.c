@@ -6,4 +6,4 @@ BattleSpriteDesc g_MagicSpark = {
 };
 s32 g_MagicSparkStates[6] = {1, 1, 1, 1, 1, 1};
 s32 g_MagicSparkOffsets[6] = {-200, -110, -20, 70, 160, 250};
-MATRIX g_MagicSparkMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicSparkMatrix = {IDENTITY_ROTATION, {0, 0, 0}};

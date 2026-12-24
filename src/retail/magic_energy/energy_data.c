@@ -6,8 +6,6 @@
 #define MODEL(name) g_Energy##name
 #endif
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 MODEL(BlastModel)[];
 extern s32 MODEL(WhirlModel)[]; // g_MagicWhirlModel of the code
 

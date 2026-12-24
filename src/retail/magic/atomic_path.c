@@ -24,7 +24,8 @@ void MagicUpdatePath(void) {
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR unused[5]; // the original reserves this space
+    SVECTOR velocity; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns the velocity with them
+    MATRIX matrix;
     s32 flag;
     s16 i;
 
@@ -36,7 +37,7 @@ void MagicUpdatePath(void) {
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x1000, 20);
     }
     if (effect->frame == BALL_FRAME) {

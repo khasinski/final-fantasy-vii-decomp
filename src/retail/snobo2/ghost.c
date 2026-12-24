@@ -90,7 +90,7 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
 // Draws the rider of the best run where he was at this moment.
 void SnowUpdateGhost(void) {
     SnowWork* work;
-    SVECTOR unused; // only takes room on the stack
+    SVECTOR unused; // the original reserves this space, though the angles are in the work area
     SnowGhost* ghost;
     SnowGhostFrame* data;
     s32 style;

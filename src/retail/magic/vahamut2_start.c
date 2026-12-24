@@ -14,9 +14,6 @@ extern u_long g_MagicTextures[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 
-void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-
 // Changes a flag of the targets for their flight, and at the second call puts the old flags back.
 void MagicToggleTargetFlags(void) {
     s32 i;
@@ -99,10 +96,10 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < 5) {
             if (frame == 0) {
-                g_BattleStageFade = 0;
+                g_BattleStageTint.level = 0;
             }
             if (frame == 4) {
-                MagicDrawGroundWave();
+                MagicCopyGround();
             }
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
@@ -113,9 +110,9 @@ void MagicUpdateSequence(void) {
                 MagicSpawnShake(50, 0, 20, 0);
             }
             if (frame == 5) {
-                g_BattleStageFarColor.r = 0;
-                g_BattleStageFarColor.g = 0;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0;
+                g_BattleStageTint.color.g = 0;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x800, 25);
             }
             if (frame == 0) {
@@ -148,7 +145,7 @@ void MagicUpdateSequence(void) {
                 event->buffer = g_MagicTextures;
             }
             if (frame == 15) {
-                child = NEW_PART(MagicDrawFlares);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlares)];
                 child->pos.vx = 9600;
                 child->pos.vy = -20000;
                 child->pos.vz = 0;
@@ -162,7 +159,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampInit(10);
             }
             if (frame == 90) {
-                g_BattleStageFade = 0;
+                g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
             }
             if (frame == 98) {

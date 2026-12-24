@@ -2,6 +2,7 @@
 
 #include "glow_quads.h"
 #include "model_prims.h"
+#include "effect_prims.h"
 
 // The corner fades from black to the colour by its own level, then to the far colour.
 #define GLOW_CORNER(field, n)                                                                                          \
@@ -52,7 +53,7 @@ void* MagicAddGlowQuads(GlowWork* work, u8* vertices, GlowFaceList* list, s32 fa
             GLOW_CORNER(r2, 2);
             GLOW_CORNER(r3, 3);
             setlen(prim, 8);
-            prim->code = 0x3A;
+            prim->code = PRIM_POLY_G4 | PRIM_TRANS;
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }

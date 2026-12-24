@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 #include "model_prims.h"
+#include "effect_prims.h"
 
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
@@ -25,13 +26,8 @@ typedef struct {
     u_long ot[2][0x1000];
 } KnightShardBuffer;
 
-typedef struct {
-    s32 vertSize;
-    u8 data[1]; // vertices, then the number of faces and the faces
-} KnightShardModel;
-
 extern EffectSlot g_BattleEffectSlots[];
-extern KnightShardModel g_MagicShardModel;
+extern s32 g_MagicShardModel[];
 extern KnightShardBuffer g_MagicShardBuffer;
 extern KnightPiece* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
@@ -65,8 +61,8 @@ void MagicInitShards(void) {
     g_MagicShardMats = g_MagicShardBuffer.mats;
     g_MagicShardColors = g_MagicShardBuffer.colors;
     g_MagicShardOt = g_MagicShardBuffer.ot;
-    data = g_MagicShardModel.data;
-    face = (s16*)(data + g_MagicShardModel.vertSize);
+    data = MODEL_POOL(g_MagicShardModel);
+    face = (s16*)(data + g_MagicShardModel[0]);
     count = *face;
     face += 2;
     shard = g_MagicShards;
@@ -207,7 +203,7 @@ void MagicDrawShatter(void) {
     frame = effect->frame;
     if (frame < 30) {
         MagicShakeShards(&g_MagicShatterWork->mat, frame);
-        *(u32*)&g_MagicShardTiles[g_MagicShardPage].r0 = 0x62808080;
+        *(u32*)&g_MagicShardTiles[g_MagicShardPage].r0 = (PRIM_TILE | PRIM_TRANS) << 24 | 0x808080;
     } else if ((frame -= 30) < 45) {
         if (frame == 0) {
             for (i = 0; i < SHARD_COUNT; i++) {

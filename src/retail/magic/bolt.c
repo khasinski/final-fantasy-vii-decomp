@@ -3,7 +3,6 @@
 // One thunderbolt on every target.
 #include "bolt.h"
 
-extern u_long g_MagicTexture[]; // the sprites follow the picture
 extern u8 g_MagicPages[2][0xE000];
 extern MATRIX g_MagicBoltMatrix;
 
@@ -55,9 +54,9 @@ void MagicUpdateBolt(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x800, 4);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
     }
     frame = effect->frame - 4;
     if (frame == 0) {

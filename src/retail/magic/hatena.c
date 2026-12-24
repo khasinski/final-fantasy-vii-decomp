@@ -36,10 +36,6 @@ extern MagicMarkEffect g_BattleEffectSlots[];
 extern s32 g_MagicMarkModel[];
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTarget;
-extern MagicMarkEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawMark(void) {
     MagicMarkEffect* effect = CURRENT_EFFECT;
@@ -131,7 +127,7 @@ void MagicUpdateDust(void) {
     effect->frame++;
 }
 
-void MagicStartMark(void) {
+void MagicBeginAnimation(void) {
     MagicMarkEffect* slots;
     MagicMarkEffect* effect;
     MagicDustEffect* child;
@@ -153,7 +149,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
@@ -162,6 +158,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicStartMark);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x85);
 }

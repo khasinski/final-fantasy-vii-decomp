@@ -3,13 +3,13 @@
 
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern MATRIX g_MagicSmokeMat;
-extern s32 g_MagicSmokeColors[16];
 extern RECT g_MagicPaletteRect;
 extern s32 g_MagicBurstModel[];
 
 #define SMOKE_FRAMES 16 // of one particle
 #define BURST_FRAMES 14
 #define BURST_FADE 8 // the frame in which a burst begins to go dark
+#define BURST_SPIN 0 // a burst does not turn
 
 // The smoke that boils out of the cauldron until Hades leaves.
 void MagicUpdateSmoke(void) {
@@ -157,7 +157,7 @@ void MagicDrawBurst(void) {
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = 0x80;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     if (slot->frame >= BURST_FADE) {
         desc->color -= (slot->frame - BURST_FADE) * 21;
@@ -167,7 +167,7 @@ void MagicDrawBurst(void) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        slot->angle += 0; // the original has this addition: a burst does not turn
+        slot->angle += BURST_SPIN;
         slot->height += slot->heightStep;
         slot->heightStep -= slot->heightStep >> 3;
         slot->frame++;

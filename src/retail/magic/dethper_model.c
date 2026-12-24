@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dethper.h"
+#include "effect_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -35,11 +36,6 @@
         SHARD.offset.vy += SHARD.velocity.vy;                                                                          \
         SHARD.offset.vz += SHARD.velocity.vz;                                                                          \
     }
-
-#define MOVE_VERTEX(n)                                                                                                 \
-    work->vertices[n].vx += x;                                                                                         \
-    work->vertices[n].vy += y;                                                                                         \
-    work->vertices[n].vz += z;
 
 static ModelFaceFT4* BreakFacesFT3(ShatterWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
@@ -104,9 +100,9 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((MODEL_FT3_CODE | 2) << 24);
+        rgb = (0x808080 - rgb) | ((MODEL_FT3_CODE | PRIM_TRANS) << 24);
     } else {
-        rgb = MODEL_GREY(MODEL_FT3_CODE | 2, 0x80);
+        rgb = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT3*)(list + 2);
     prim = work->prim;
@@ -156,9 +152,9 @@ static ModelFaceG3* AddShardsFT4(ShatterWork* work, u8* pool, u16* list, s32 fra
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((MODEL_FT4_CODE | 2) << 24);
+        rgb = (0x808080 - rgb) | ((MODEL_FT4_CODE | PRIM_TRANS) << 24);
     } else {
-        rgb = MODEL_GREY(MODEL_FT4_CODE | 2, 0x80);
+        rgb = MODEL_GREY(MODEL_FT4_CODE | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT4*)(list + 2);
     prim = work->prim;
@@ -196,15 +192,5 @@ static ModelFaceG3* AddShardsFT4(ShatterWork* work, u8* pool, u16* list, s32 fra
     return (ModelFaceG3*)face;
 }
 
-void* MagicAddBrokenModel(ShatterWork* work, s32 frame) {
-    u8* pool = MODEL_POOL(work->model);
-    void* list = pool + *work->model;
-
-    work->tpage = *(u32*)list & 0xFFFF0000;
-    work->faces = 0;
-    SetSpadStack(SPAD_STACK);
-    list = AddShardsFT3(work, pool, list, frame);
-    AddShardsFT4(work, pool, list, frame);
-    ResetSpadStack();
-    return work->prim;
-}
+#define SHARDS_WORK ShatterWork
+#include "shards_add.c"

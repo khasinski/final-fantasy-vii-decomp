@@ -2,8 +2,8 @@
 
 #include "camera.h"
 
-// CATASTRO and ODIN1 store a signed pass count and an independent
-// unsigned weight. A zero low byte keeps the motion entirely linear.
+// As ease.c, but catastro and odin1 keep a signed count in the high byte and a weight without a sign in the low byte: 0
+// there leaves the motion even.
 s32 MagicEaseCamera(s32 progress, s32 strength) {
     s32 linear = progress;
     s32 count;
@@ -23,6 +23,6 @@ s32 MagicEaseCamera(s32 progress, s32 strength) {
     }
 
     count = strength & 255;
-    i = linear;
-    return (progress * count + i * (256 - count)) >> 8;
+    progress = (progress * count + linear * (256 - count)) >> 8;
+    return progress;
 }

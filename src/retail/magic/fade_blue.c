@@ -12,7 +12,7 @@ extern s16 g_MagicFadeStep;
 
 // Runs from MagicFadeIn until MagicFadeOut has brought the level back to zero.
 void MagicDrawFade(void) {
-    EffectSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectSlot* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(FADE_COLOR);
     if (!g_BattlePaused) {
@@ -28,7 +28,7 @@ void MagicFadeIn(s16 frames) {
     g_MagicFadeStep = 255 / frames;
     BattleEffectRegister(MagicDrawFade);
 #ifdef FADE_STAGE
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(4096, 15);
 #endif
 }

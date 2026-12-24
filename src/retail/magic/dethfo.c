@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
-#define TARGET_COUNT 10
-#define SCREEN_LINES 166
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
+#define PICTURE_SIZE 166 // width and lines
 
 typedef struct {
     s16 startFrame;
@@ -25,10 +25,6 @@ extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSphere[];
 extern s16 g_MagicSines[1025]; // the first quarter
 extern s32 g_MagicTarget;
-extern MagicDeathEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawSpark(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
@@ -122,7 +118,7 @@ s32 MagicSine(s32 angle) {
     return -g_MagicSines[angle - 0x800];
 }
 
-// The texture page, line after line, each moved along a wave.
+// The picture, line after line, each moved along a wave.
 void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
     SPRT* line;
     s32 offset;
@@ -137,9 +133,9 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
     color = (grey << 16) + (grey << 8) + grey;
     x = 77;
     y = 0;
-    uv = 0x3FF00000; // the palette is in the upper half
-    size = (2 << 16) | 166;
-    for (i = 0; i < SCREEN_LINES; i++, line++) {
+    uv = getClut(768, 255) << 16;
+    size = (2 << 16) | PICTURE_SIZE;
+    for (i = 0; i < PICTURE_SIZE; i++, line++) {
         if (amplitude != 0) {
             offset = (amplitude * MagicSine(angle)) >> 12;
             angle += step;
@@ -153,10 +149,10 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
         line->x0 = x + offset;
         *(s32*)&line->w = size;
         setlen(line, 4);
-        setcode(line, 0x66);
+        setcode(line, PRIM_SPRT | PRIM_TRANS);
         addPrim(&g_cDb->ot[4], line);
     }
-    SetDrawMode((DR_MODE*)line, 0, 1, 0xAC, 0);
+    SetDrawMode((DR_MODE*)line, 0, 1, TPAGE(1, 1, 768, 0), 0);
     addPrim(&g_cDb->ot[4], line);
     g_MagicPrimBuffer = (DR_MODE*)line + 1;
 }
@@ -200,7 +196,7 @@ void MagicUpdateDeath(void) {
     }
     MagicDrawWave(amplitude, 0x20, angle, grey);
     if (effect->frame < 12) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = effect->frame << 8;
     } else if (effect->frame >= 62) {
         fade = 0xC00 - (effect->frame - 62) * 0x180;
@@ -211,7 +207,7 @@ void MagicUpdateDeath(void) {
         fade = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = fade;
+    g_BattleStageTint.level = fade;
     if (!g_BattlePaused) {
         if (effect->frame == 55) {
             BattleQueueTargetImpact(g_MagicTarget);
@@ -220,7 +216,7 @@ void MagicUpdateDeath(void) {
     }
 }
 
-void MagicSpawnDeath(void) {
+void MagicBeginAnimation(void) {
     MagicDeathEffect* effect;
     s32 radius;
 
@@ -229,8 +225,8 @@ void MagicSpawnDeath(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 384;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
 }
@@ -240,9 +236,9 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < TARGET_COUNT; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {
@@ -250,6 +246,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicSpawnDeath);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x169);
 }

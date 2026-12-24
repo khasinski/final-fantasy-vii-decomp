@@ -10,33 +10,9 @@
 
 #define ATTACK_FRAMES 30
 #define DYING_FRAME 20
-#define DYING_FRAMES 30
 #define SPARKLE_RANGE 5000
 
-extern s16 g_BattleHitTargetMask;
-
-void BattleModelDeactivate(u8 actor);
-
-// The target shrinks into the centre and disappears.
-void MagicUpdateDying(void) {
-    MagicHeartEffect* effect = CURRENT_EFFECT;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    if (effect->frame >= DYING_FRAMES) {
-        g_BattleModels[effect->target].rootTrans = effect->pos;
-        g_BattleModels[effect->target].scale = effect->scale;
-        BattleModelDeactivate(effect->target);
-        effect->startFrame = EFFECT_DONE;
-        return;
-    }
-    g_BattleModels[effect->target].scale = effect->scale + -effect->scale * effect->frame / DYING_FRAMES;
-    g_BattleModels[effect->target].rootTrans.vx += effect->velocity.vx;
-    g_BattleModels[effect->target].rootTrans.vy += effect->velocity.vy;
-    g_BattleModels[effect->target].rootTrans.vz += effect->velocity.vz;
-    effect->frame++;
-}
+#include "dejon_dying.c"
 
 void MagicUpdateAttack(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;
@@ -68,7 +44,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = 0;
     }
     if (effect->frame == DYING_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargetMask >> i) & 1) {
                 if ((g_BattleHitTargetMask >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDying)];

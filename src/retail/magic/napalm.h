@@ -27,10 +27,10 @@ enum {
     PUFF_TRAIL   // stays behind the missile
 };
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
 extern MagicNapalmEffect g_BattleEffectSlots[];
 extern MagicNapalmEffect g_BattleDetachedSlots[];
+extern s32 g_MagicWaveModel[]; // of the wave of fire
 
 void MagicDrawPuff(void);
 void MagicDrawDust(void);

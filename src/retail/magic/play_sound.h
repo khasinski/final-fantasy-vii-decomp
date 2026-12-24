@@ -9,5 +9,6 @@
     g_AkaoCmd.params[0] = pan;                                                                                         \
     g_AkaoCmd.params[1] = sound;                                                                                       \
     AkaoExec()
+#define PLAY_SOUND_AT(pos, op, sound) PLAY_SOUND(op, BattlePositionToStereoPan(pos), sound)
 
 #endif

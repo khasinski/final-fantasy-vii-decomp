@@ -4,6 +4,7 @@
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicPuffFrameCount; // of its animation
 
+// A puff at the target, moved by `depth` along the view (negative: nearer). mgbeam.h has the depth at the same offset.
 void MagicDrawPuff(void) {
     MagicSeedEffect* effect = CURRENT_EFFECT;
 

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nonoshi.h"
+#include "hit_draw.h"
 
 #define FLIGHT_FRAMES 20
 #define CLOSE_FRAME 40 // the letters have closed up
@@ -9,8 +10,6 @@
 #define SHARDS_FRAMES 20
 #define FRAMES_PER_LETTER 3
 
-extern void* g_BattlePrim;
-extern u8 g_BattleHitActor;
 extern SpriteRenderDesc g_MagicSmoke;
 extern s32 g_MagicSmokeFrames;
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
@@ -22,8 +21,6 @@ extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 extern s16 g_MagicLettersDone;
 extern ModelRenderDesc g_MagicLetter;
-
-void MagicDrawBattleImpact(void);
 
 void MagicDrawSmoke(void) {
     MagicCurseEffect* effect = CURRENT_DETACHED;
@@ -49,21 +46,7 @@ void MagicInitShards(void) {
     }
 }
 
-// The shards fall and bounce off the ground.
-void MagicMoveShards(void) {
-    s16 i;
-
-    for (i = 0; i < SHARD_COUNT; i++) {
-        g_MagicShardOffsets[i].vx += g_MagicShardVelocities[i].vx;
-        g_MagicShardOffsets[i].vy += g_MagicShardVelocities[i].vy;
-        g_MagicShardOffsets[i].vz += g_MagicShardVelocities[i].vz;
-        g_MagicShardVelocities[i].vy += 20;
-        if (g_MagicShardOffsets[i].vy > 0) {
-            g_MagicShardOffsets[i].vy = 0;
-            g_MagicShardVelocities[i].vy = -g_MagicShardVelocities[i].vy;
-        }
-    }
-}
+#include "shards_move.c"
 
 void MagicDrawBlast(void) {
     VECTOR scale;

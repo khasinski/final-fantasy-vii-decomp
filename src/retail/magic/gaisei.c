@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "model_prims_scatter.h"
 #include "gaisei.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 // A meteor strikes from the caster among the targets. The ground, with the picture of the real one on it, swells, lifts
 // all the actors and bursts into shards, and the actors fall back.
@@ -17,7 +19,6 @@ typedef struct {
 } MagicMeteorEffect;
 
 #define SHARD_COUNT 112
-#define ACTOR_COUNT 10
 #define FLIGHT_FRAMES 10
 #define BLAST_FRAMES 15
 #define SWELL_FRAMES 30
@@ -35,23 +36,14 @@ typedef struct {
 extern MagicMeteorEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
-extern s16 g_MagicNearestVertices[ACTOR_COUNT];
-extern s16 g_MagicGroundModel[]; // the shape between the two below
-
-void MagicDrawDebris(void);
-void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
+extern SVECTOR g_MagicRestPositions[NUM_BATTLE_ACTOR];
+extern s16 g_MagicNearestVertices[NUM_BATTLE_ACTOR];
+extern s32 g_MagicGroundModel[]; // the shape between the two below
 
 extern SpriteRenderDesc g_MagicSmoke;
 #ifdef RETAIL_JP
-typedef struct {
-    SpriteAnim* anims[2];
-} MagicSmokeAnims;
-
-extern MagicSmokeAnims g_MagicSmokeAnims;
 #define SMOKE_ANIMS smoke.anims
 #else
-extern SpriteAnim* g_MagicSmokeAnims[2];
 #define SMOKE_ANIMS g_MagicSmokeAnims
 #endif
 extern SVECTOR g_MagicBlastAngles;
@@ -219,9 +211,9 @@ void MagicFindVertices(void) {
     VECTOR actor;
     VECTOR vertex;
     VECTOR square;
-    s16* model = g_MagicGroundModel;
-    s16 count = model[0] / 8;
-    SVECTOR* vertices = (SVECTOR*)&model[2];
+    s32* model = g_MagicGroundModel;
+    s16 count = (s16)model[0] / 8;
+    SVECTOR* vertices = (SVECTOR*)(model + 1);
     SVECTOR* ground;
     u32 nearest;
     u32 distance;
@@ -229,7 +221,7 @@ void MagicFindVertices(void) {
     s16 slot;
     s16 i;
 
-    for (slot = 0; slot < ACTOR_COUNT; slot++) {
+    for (slot = 0; slot < NUM_BATTLE_ACTOR; slot++) {
         copyVector(&g_MagicRestPositions[slot], &g_BattleModels[slot].rootTrans);
         copyVector(&actor, &g_BattleModels[slot].rootTrans);
         nearest = -1;
@@ -276,7 +268,6 @@ extern RECT g_MagicPageArea;
 extern RECT g_MagicPageSource;
 extern RECT g_MagicPicture;
 extern u16 g_MagicPicturePixels[2];
-extern u_long g_MagicTexture[];
 
 #ifdef RETAIL_JP
 #define SHARD_SPEED -200
@@ -285,9 +276,6 @@ extern u_long g_MagicTexture[];
 #define SHARD_SPEED -300
 #define PUFF_SPEED -200
 #endif
-
-MATRIX* RotMatrixX(long r, MATRIX* m);
-MATRIX* RotMatrixZ(long r, MATRIX* m);
 
 void MagicInitShards(void) {
     s16 i;
@@ -298,21 +286,7 @@ void MagicInitShards(void) {
     }
 }
 
-// The shards fall and bounce off the ground.
-void MagicMoveShards(void) {
-    s16 i;
-
-    for (i = 0; i < SHARD_COUNT; i++) {
-        g_MagicShardOffsets[i].vx += g_MagicShardVelocities[i].vx;
-        g_MagicShardOffsets[i].vy += g_MagicShardVelocities[i].vy;
-        g_MagicShardOffsets[i].vz += g_MagicShardVelocities[i].vz;
-        g_MagicShardVelocities[i].vy += 20;
-        if (g_MagicShardOffsets[i].vy > 0) {
-            g_MagicShardOffsets[i].vy = 0;
-            g_MagicShardVelocities[i].vy = -g_MagicShardVelocities[i].vy;
-        }
-    }
-}
+#include "shards_move.c"
 
 #ifndef RETAIL_JP
 void MagicDrawSplash(void) {
@@ -408,7 +382,7 @@ void MagicDrawGround(void) {
             from = g_MagicGroundFrom;
             to = g_MagicGroundTo;
             vertices = g_MagicGroundVertices;
-            count = g_MagicGroundModel[0] / 8;
+            count = (s16)g_MagicGroundModel[0] / 8;
             for (i = 0; i < count; i++) {
                 a = &from[i];
                 b = &to[i];
@@ -426,7 +400,7 @@ void MagicDrawGround(void) {
                 child->type = 1;
                 child->velocity.vy = PUFF_SPEED;
             }
-            for (i = 0; i < ACTOR_COUNT; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 vertex = &vertices[g_MagicNearestVertices[i]];
                 g_BattleModels[i].rootTrans.vy = vertex->vy;
             }
@@ -434,7 +408,7 @@ void MagicDrawGround(void) {
             MagicMoveShards();
         }
         if (effect->frame == SWELL_FRAMES) {
-            for (i = 0; i < ACTOR_COUNT; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFall)];
                 child->slot = i;
                 child->velocity.vy = -40;

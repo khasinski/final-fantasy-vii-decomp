@@ -10,7 +10,7 @@
 // Works out where the shards of the crystal fly when it bursts: along the normal of each face.
 void MagicCalcShardBurst(void) {
     KujataEffect* slot = CURRENT_EFFECT;
-    u8* vertices = g_MagicCrystalData.vertices;
+    u8* vertices = MODEL_POOL(g_MagicCrystalData);
     MagicShardPtr faces;
     SVECTOR* normal;
     s16 count;
@@ -19,7 +19,7 @@ void MagicCalcShardBurst(void) {
 
     g_MagicShardBurst = (SVECTOR*)g_MagicTimData;
     normal = g_MagicShardBurst;
-    faces.bytes = vertices + g_MagicCrystalData.vertexBytes;
+    faces.bytes = vertices + g_MagicCrystalData[0];
     count = *faces.count++;
     for (i = 0; i < count; i++) {
         SVECTOR* v0 = MODEL_VERTEX(vertices, faces.face->v0);

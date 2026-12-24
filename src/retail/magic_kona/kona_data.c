@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect kona, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_KonaRingModel[];
 
 // g_MagicOrbFrameCount is its number of frames.

@@ -10,7 +10,6 @@
 #define ATTACK_FRAMES 80
 
 extern s16 g_MagicPuffAngle;
-extern u_long g_MagicTexture[];
 
 // The caster gathers energy and fires a beam. A blast grows at the target, smokes, and goes off.
 void MagicUpdateAttack(void) {
@@ -66,8 +65,8 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
-        g_BattleStageFarColor.b = g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.r = 32;
+        g_BattleStageTint.color.b = g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.r = 32;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
     if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_FRAME + 15) {

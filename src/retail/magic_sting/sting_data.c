@@ -5,10 +5,9 @@
 #include "../magic/effect_prims.h"
 #include "../magic/sting.h"
 
-#define PAGE TPAGE(1, 1, 768, 0)
-#define PALETTE(row) getClut(768, 255 + (row))
+#define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
+#define PALETTE_256(row) getClut(768, 255 + (row))
 
-extern s32 g_MagicSwirlModel[];
 extern SVECTOR g_StingSwirlFirstShape[];
 extern SVECTOR g_StingSwirlShape[];
 extern SVECTOR g_StingSwirlShape2[];
@@ -20,13 +19,13 @@ extern SVECTOR g_StingSwirlShape7[];
 
 SPRITE_ANIM(16) g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(0, 0, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 1, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 2, PAGE, PALETTE(0)),
-        SPRITE_FRAME(0, -32, -32, 0, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
-        SPRITE_FRAME(0, -32, -32, 64, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
-        SPRITE_FRAME(0, -32, -32, 128, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
-        SPRITE_FRAME(0, -32, -32, 192, 192, PAGE, PALETTE(0), 64, 63, 64, 62),
+        SPRITE_ROW_64(0, 0, TEXTURE_PAGE, PALETTE_256(0)),
+        SPRITE_ROW_64(0, 1, TEXTURE_PAGE, PALETTE_256(0)),
+        SPRITE_ROW_64(0, 2, TEXTURE_PAGE, PALETTE_256(0)),
+        SPRITE_FRAME(0, -32, -32, 0, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 62),
+        SPRITE_FRAME(0, -32, -32, 64, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 62),
+        SPRITE_FRAME(0, -32, -32, 128, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 62),
+        SPRITE_FRAME(0, -32, -32, 192, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 63, 64, 62),
     },
 };
 
@@ -61,11 +60,13 @@ SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&g_MagicDustFrames, {128, 128, 128,
 MATRIX g_MagicPictureView = {{{334, 0, 0}, {0, 0, 0x400}, {0, 0x400, 0}}, {0, 0, 3200}};
 MATRIX g_MagicPicturePlace = {{{0, 0, -0x1000}, {0, 0x1000, 0}, {0x1000, 0, 0}}, {0, 0, 0}};
 RECT g_MagicPictureRect = {896, 0, 128, 255};
-s32 g_MagicSwirlDust = 0;
+s32 g_MagicSwirlDustRest = 0;
 s32 g_MagicSwirlSide = 0;
 SVECTOR g_MagicSwirlDustAngles = {0, -128, 0};
 VECTOR g_MagicSwirlDustScale = {0x1000, 0x1000, 0xD00};
-ModelRenderDesc g_MagicSwirl = {g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0};
+ModelRenderDesc g_MagicSwirl = {
+    g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0,
+};
 // the shape that the model has at first, not read
 SVECTOR* g_MagicSwirlFirstShape = g_StingSwirlFirstShape;
 SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1] = {

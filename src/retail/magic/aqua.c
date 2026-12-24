@@ -30,7 +30,7 @@ typedef struct {
     SVECTOR pos;
     s16 radius;
     s16 width;
-    s16 rise;
+    s16 bottom; // of the box, below pos
     s16 height;
     s16 scale;
     s16 pad16;
@@ -43,10 +43,6 @@ extern SpriteRenderDesc g_MagicSplash;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
 extern MagicDrop g_MagicDrops[DROP_COUNT];
-extern MagicRainEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The drops of one frame. Each grows to its size and shrinks away.
 void MagicDrawDrops(void) {
@@ -84,7 +80,7 @@ void MagicDrawDrops(void) {
     }
 }
 
-// Adds drops, darkens the stage, and hits all targets at the end.
+// Adds drops, darkens the stage, and hits all targets near the end.
 void MagicUpdateRain(void) {
     MagicRainEffect* effect;
     MagicRainEffect* drops;
@@ -105,7 +101,7 @@ void MagicUpdateRain(void) {
         for (i = 0; i < DROPS_PER_FRAME; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicDrops[drop].pos.vx = effect->pos.vx + rand() % effect->width - effect->radius;
-            g_MagicDrops[drop].pos.vy = effect->pos.vy - rand() % effect->height + effect->rise;
+            g_MagicDrops[drop].pos.vy = effect->pos.vy - rand() % effect->height + effect->bottom;
             g_MagicDrops[drop].pos.vz = effect->pos.vz + rand() % effect->width - effect->radius;
             size = (effect->scale * scale) >> 12;
             g_MagicDrops[drop].size = size;
@@ -118,8 +114,8 @@ void MagicUpdateRain(void) {
         g_MagicNextDrop = drop;
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 48;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 48;
         level = effect->frame * STAGE_LEVEL_STEP;
     } else if (effect->frame >= HIT_FRAME) {
         level = STAGE_LEVEL - (effect->frame - HIT_FRAME) * STAGE_LEVEL_STEP;
@@ -138,14 +134,14 @@ void MagicUpdateRain(void) {
     }
     if (effect->frame >= RAIN_FRAMES) {
         level = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.b = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 
-void MagicBeginRain(void) {
+void MagicBeginAnimation(void) {
     MagicRainEffect* effect = CURRENT_EFFECT;
     s32 half;
 
@@ -157,15 +153,15 @@ void MagicBeginRain(void) {
     effect->width = 5120;
     effect->scale = 2995;
     half = -(effect->pos.vy >> 1);
-    effect->rise = half;
+    effect->bottom = half;
     effect->height = half * 3;
-    effect->rise <<= 1;
+    effect->bottom <<= 1;
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginRain);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextDrop = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9D);

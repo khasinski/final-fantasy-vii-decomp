@@ -3,13 +3,6 @@
 
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
-extern s16 g_BattleReflectTargetMask;
-
-// The statement macro ends a scheduling region: a plain assignment or an inline function gives one instruction less.
-#define SET_VEIL_LEVEL(level)                                                                                          \
-    do {                                                                                                               \
-        g_MagicVeilLevel = level;                                                                                      \
-    } while (0)
 
 // Frames of the attack
 #define SOUND_FRAME 24
@@ -24,7 +17,6 @@ extern s16 g_BattleReflectTargetMask;
 
 #define GATHER_FRAMES 8 // a spark needs to the target
 #define THROW_FRAMES 21 // and away from it
-#define MAX_RADIUS 1900
 
 // Sets offset to the place of a spark on the sphere around the target.
 #define AIM_SPARK(pitch, yaw)                                                                                          \
@@ -45,7 +37,7 @@ extern s16 g_BattleReflectTargetMask;
     spark->velocity.vx = (offset.vx - effect->pos.vx) / THROW_FRAMES;                                                  \
     spark->velocity.vy = (offset.vy - effect->pos.vy) / THROW_FRAMES;                                                  \
     spark->velocity.vz = (offset.vz - effect->pos.vz) / THROW_FRAMES;                                                  \
-    spark->roll = 0;                                                                                                   \
+    spark->depthBias = 0;                                                                                              \
     spark->size = rand() % 0x1C00 + 0x400;                                                                             \
     spark->outward = 1
 
@@ -93,7 +85,7 @@ void MagicUpdateSuperFlare(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    // Sparks gather around the target...
+    // Sparks fly from all sides into the target...
     if (effect->frameIndex < FLARE_SPARK_COUNT) {
         spark = (MagicFlareSpark*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareSpark)];
         AIM_SPARK(g_MagicSparkPitch[effect->frameIndex], g_MagicSparkYaw[effect->frameIndex]);
@@ -101,7 +93,7 @@ void MagicUpdateSuperFlare(void) {
         spark->velocity.vx = (effect->pos.vx - offset.vx) / GATHER_FRAMES;
         spark->velocity.vy = (effect->pos.vy - offset.vy) / GATHER_FRAMES;
         spark->velocity.vz = (effect->pos.vz - offset.vz) / GATHER_FRAMES;
-        spark->roll = -(effect->size >> 2);
+        spark->depthBias = -(effect->size >> 2);
         spark->outward = 0;
         effect->frameIndex++;
     }
@@ -138,8 +130,8 @@ void MagicUpdateSuperFlare(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame < 10) {
-        g_MagicVeilColor.r = g_MagicVeilColor.g = g_MagicVeilColor.b = 255;
-        g_MagicVeilColor.cd = 1;
+        g_MagicVeil.color.r = g_MagicVeil.color.g = g_MagicVeil.color.b = 255;
+        g_MagicVeil.color.cd = 1;
         level = effect->frame * 409;
     } else {
         level = 0x1000;
@@ -159,14 +151,14 @@ void MagicUpdateSuperFlare(void) {
         event->target = g_MagicTarget;
     }
     if (effect->frame >= ATTACK_FRAMES) {
-        g_MagicVeilColor.cd = 0;
+        g_MagicVeil.color.cd = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_VEIL_LEVEL(level);
+    g_MagicVeil.level = level;
     effect->frame++;
 }
 
-void MagicStartSuperFlare(void) {
+void MagicBeginSuperFlare(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 
@@ -176,8 +168,8 @@ void MagicStartSuperFlare(void) {
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     effect->frameIndex = 0;
     effect->size = g_BattleModels[g_MagicTarget].collisionRadius + 0x200;
-    if (effect->size > MAX_RADIUS) {
-        effect->size = MAX_RADIUS;
+    if (effect->size > MAX_TARGET_RADIUS) {
+        effect->size = MAX_TARGET_RADIUS;
     }
     effect->pos.vy = -effect->size;
     explosion = &g_BattleEffectSlots[BattleEffectRegister(MagicStartSuperExplosion)];

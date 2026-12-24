@@ -10,7 +10,7 @@
 void MagicUpdateTarget(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
-    VECTOR back;
+    VECTOR direction;
     s32 frame;
     s32 i;
 
@@ -20,7 +20,7 @@ void MagicUpdateTarget(void) {
     frame = effect->frame;
     if (frame == 0) {
         BattleFixedPointRampUpdateInit(2048, DARKEN_FRAMES);
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     }
     frame -= DARKEN_FRAMES;
     if (frame == 0) {
@@ -30,13 +30,13 @@ void MagicUpdateTarget(void) {
         child->pos.vy = -5000;
         child->pos.vz = g_BattleModels[g_MagicCaster].rootTrans.vz +
                         ((rcos(g_BattleModels[g_MagicCaster].rootRot.vy) * 2000) >> 12);
-        back.vx = child->velocity.vx = (effect->pos.vx - child->pos.vx) / COMET_FRAMES;
-        back.vy = child->velocity.vy = -child->pos.vy / COMET_FRAMES;
-        back.vz = child->velocity.vz = (effect->pos.vz - child->pos.vz) / COMET_FRAMES;
-        VectorNormal(&back, &back);
-        child->pos.vx -= (back.vx * 300) >> 12;
-        child->pos.vy -= (back.vy * 300) >> 12;
-        child->pos.vz -= (back.vz * 300) >> 12;
+        direction.vx = child->velocity.vx = (effect->pos.vx - child->pos.vx) / COMET_FRAMES;
+        direction.vy = child->velocity.vy = -child->pos.vy / COMET_FRAMES;
+        direction.vz = child->velocity.vz = (effect->pos.vz - child->pos.vz) / COMET_FRAMES;
+        VectorNormal(&direction, &direction);
+        child->pos.vx -= (direction.vx * 300) >> 12;
+        child->pos.vy -= (direction.vy * 300) >> 12;
+        child->pos.vz -= (direction.vz * 300) >> 12;
         BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x4C, 0x4D);
     }
     if (frame == COMET_FRAMES) {

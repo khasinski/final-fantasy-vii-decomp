@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 #include "model_prims.h"
+#include "effect_data.h"
 #include <psxsdk/inline_o.h>
 
 #define VIEW_WIDTH 320
 #define VIEW_HEIGHT 166
-#define TUNNEL_TPAGE 0x2C
+#define TUNNEL_TPAGE TPAGE(0, 1, 768, 0)
 
 #define FLIP_V(poly, field) (poly)->field = ~((poly)->field + 2)
 
@@ -58,7 +59,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
         v1 = MODEL_VERTEX(pool, face.ft4[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             if (desc->flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {
@@ -175,7 +176,7 @@ static inline void* AddShards(
         v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             gte_stopz(&opz);
             if (opz > 0) {
@@ -251,7 +252,7 @@ static inline void* AddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift
         v1 = MODEL_VERTEX(pool, face.ft4[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             if (desc->flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {

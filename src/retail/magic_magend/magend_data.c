@@ -2,16 +2,16 @@
 // The animations, descriptors and settings of the effect magend, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(1, 1, 768, 0)
-#define PALETTE(row) getClut(768, 255 + (row))
+#define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
+#define PALETTE_256(row) getClut(768, 255 + (row))
 
 static SPRITE_ANIM_OF(1, 4) s_DropAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 0, PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 32, PAGE, PALETTE(0), 32, 32, 32, 31),
-            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 32, 32, PAGE, PALETTE(0), 32, 31, 32, 31),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, TEXTURE_PAGE, PALETTE_256(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 0, TEXTURE_PAGE, PALETTE_256(0), 32, 31, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 32, TEXTURE_PAGE, PALETTE_256(0), 32, 32, 32, 31),
+            SPRITE_QUAD(SPRITE_TRANS, 0, 0, 32, 32, TEXTURE_PAGE, PALETTE_256(0), 32, 31, 32, 31),
         }},
     },
 };

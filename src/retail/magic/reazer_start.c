@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
 
-extern void (*g_BattleEffectCallbacks[100])(void);
 extern u8 g_MagicPages[2][0xC000];
 
 // Sends the bolts off one by one, each to a random point about the target.
@@ -75,7 +74,7 @@ void MagicUpdateReazer(void) {
     effect->frame++;
 }
 
-void MagicStartReazer(void) {
+void MagicBeginAnimation(void) {
     MagicMatraEffect* slots = g_BattleEffectSlots;
     MagicMatraEffect* effect;
     s32 radius;
@@ -103,7 +102,7 @@ void MagicSelectReazerPage(void) {
 
     g_MagicPrimBuffer = g_dbIndex == 0 ? g_MagicPages[0] : g_MagicPages[1];
     if (g_BattleEffectCount < 2) {
-        *(s32*)g_MagicPageTask = EFFECT_DONE;
+        *g_MagicPageTask = EFFECT_DONE;
     }
     g_BattleTrianglesTested = g_BattleEffectCount;
     for (i = 0; i < 100; i++) {
@@ -117,7 +116,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
@@ -131,6 +130,6 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicEndFrame = 0;
     g_MagicHitCount = 0;
     g_MagicHeldCount = 0;
-    BattleEffectRegister(MagicStartReazer);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x62);
 }

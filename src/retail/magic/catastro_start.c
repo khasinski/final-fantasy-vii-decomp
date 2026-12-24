@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
-#include "weapon_model.h"
+#include "summon_camera.h"
 
 #define PAGE_SIZE 0x8000
 #define HIT_FRAMES 90
@@ -18,15 +18,11 @@ extern SVECTOR g_MagicWeaponEnd;
 extern MagicCatastroEffect* g_MagicRippleEffect;
 extern s32 g_MagicHitCount;
 extern MagicTargetEntry g_MagicTargetOrder[NUM_BATTLE_ACTOR];
-extern u8 g_BattleTargetSlots[NUM_BATTLE_ACTOR];
 extern u8 g_MagicPages[2][PAGE_SIZE];
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicSceneAngles;
 extern MATRIX g_MagicScene;
 extern s16 g_MagicCameraScript[];
-extern u8 g_BattleMenuLocked;
 
-s32 BattleCountSetBits(s32 mask);
 void MagicAddTrail(void);
 void MagicUpdateRipple(void);
 void MagicUpdateBeam(void);
@@ -34,7 +30,6 @@ void MagicDrawFlare(void);
 void MagicFadeScreen(void);
 void MagicFadeStage(void);
 void MagicMoveCaster(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Runs the phases beside MagicMoveCaster, and keeps the start of the beam at the end of the weapon.
 void MagicUpdateSequence(void) {
@@ -53,9 +48,9 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < PHASE_DRAW) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = 0x40;
-                g_BattleStageFarColor.g = 0x10;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0x40;
+                g_BattleStageTint.color.g = 0x10;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x500, 10);
             }
             if (frame == TRAIL_FRAME) {

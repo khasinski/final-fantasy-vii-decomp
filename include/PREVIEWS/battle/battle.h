@@ -454,7 +454,7 @@ typedef struct {
     u16 downedActors;
     u16 aiControlledMask;        // units with UNIT_AI_CONTROLLED
     u16 flags;                   // BattleEventType
-    u16 isMultiBattle;           // number of Battle Square rounds won
+    u16 squareRoundsWon;         // number of Battle Square rounds won
     u16 unitZoneMask[NUM_ZONES]; // set by BattleInitFormation; [1] is the middle in pincer/side attacks
     u8 caitSithRolls[4];         // Dice: packed die values, 2 per byte; Slots: the 3 landed reel symbols
     u8 tifaReels[7];
@@ -534,6 +534,24 @@ typedef struct {
     s16 actionIndex;
     BattleModelSub popupBone; // where the damage number stands
 } BattleActorState;
+
+typedef struct {
+    u16 damage;
+    u16 damageFlags;
+    s16 impactSfxId;
+    s16 impactEffectId;
+    u16 extraDataIndex;
+    u16 targetIndex;
+} BattleTargetEffectSettings;
+
+// A weapon file has a single bone.
+typedef struct {
+    s32 animInProgress;
+    s32* boneModels[1];
+    BattleModelSub bones[1];
+    s16 numBones;
+    u8 boneFlags[2]; // ModelRenderFlags
+} BattleWeaponModel;
 
 enum BattleModelSpecialFlags {
     BATTLE_MODEL_NO_CURSOR = 0x1,
@@ -812,7 +830,7 @@ typedef struct {
 
     BattleActionEntry currentAction;
     BattleActionEntry actionQueue[64];
-    BattleActionEntry subActionSlots[10];
+    BattleActionEntry delayedActions[10];
     BattleActionEntry postExecAction[2];
     u8 nextOrderToExecute[7];
     u8 nextOrderToAssign[7];
@@ -942,7 +960,13 @@ typedef struct BattleCurrentAction {
     s32 targetAttackPercent;
 } BattleCurrentAction;
 
-extern s16 g_BattleStageFade;
+// A colour and how far things fade to it
+typedef struct {
+    CVECTOR color;
+    s16 level; // 0x1000: all the way
+} ColorFade;
+
+extern ColorFade g_BattleStageTint;
 extern BattleWork g_BattleWork;
 extern BattleState g_BattleState;
 extern BatresShared g_BatresShared;
@@ -984,6 +1008,23 @@ void BattleWaitCdrom(void);
 void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias);
 void BattleFadeInAfterSummon(void);
 void BattleModelScaleTick(void); // for BattleEffectRegister
+s32 BattleEffectRegister(void (*callback)(void));
+s32 BattleDetachedRegister(void (*callback)(void));
+void BattleModelDeactivate(u8 actor);
+void BattleEnqueueStoreImage(RECT* rect, u_long* ptr);
+s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim);
+MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
+void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
+void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
+void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
+void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
+void BattleSpawnFootDust(s32 actor);
+void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
+void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
+void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale);
+void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
+void BattleFixedPointRampInit(s32 frames);
+void BattleFixedPointRampReconfigure(s32 frames);
 enum BattleEventQueueType {
     BATTLE_EVENT_EFFECT_MODEL_START = 1,
     BATTLE_EVENT_EFFECT_MODEL_END = 2,
@@ -1037,6 +1078,24 @@ void BattleResultsMain(void);
 extern u16 g_BattleTrianglesTested;
 extern u16 g_BattleTrianglesDrawn;
 
+extern u8 g_BattleMenuLocked;
+extern u8 g_BattleEffectOnlyAction;
+extern s16 g_BattleHitTargetMask;
+extern s16 g_BattleKilledTargetMask;
+extern s16 g_BattleReflectTargetMask;
+extern u8 g_BattleLimitSideTarget; // for the small waves of Blade Beam, which go on to the other enemies
+extern BattleActorState g_BattleActorStates[NUM_BATTLE_ACTOR];
+extern BattleWeaponModel g_BattleWeaponModels[];
+extern BattleTargetEffectSettings g_BattleTargetEffects[];
+extern s32 g_BattleShadowModel[]; // the round shadow, which many effects draw too
+extern u8* g_BattleStageFirstPart;
+extern u8 g_BattleStageHideFlags;
+extern SVECTOR g_BattleCameraTarget;
+extern VECTOR g_BattleCameraUp;
+extern u8 g_BattleCameraPlacement;
+extern s16 g_BattleDetachedCursor;
+extern s16 g_BattleDetachedCount;
+extern void (*g_BattleEffectCallbacks[100])(void);
 extern SVECTOR g_BattleCameraPos;
 extern s16 g_BattleProjection; // distance of the screen, for SetGeomScreen
 extern BattleWorldView g_BattleWorldView;

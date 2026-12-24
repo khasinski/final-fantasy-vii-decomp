@@ -5,7 +5,7 @@
 void MagicDrawFallingIce(void);
 void MagicDrawBurstingIce(void);
 
-// Six rounds of six spikes. Those of the last three stay until the ice breaks.
+// Six rounds of six spikes. Those of the last three stay until the flash.
 void MagicSpawnSpikes(void) {
     MagicIceEffect* effect;
     MagicIceEffect* child;
@@ -56,10 +56,10 @@ void MagicSpawnSpikes(void) {
     }
     if (effect->duration == 0) {
         if (effect->frame < 10) {
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-            g_BattleStageFade = effect->frame * 204;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+            g_BattleStageTint.level = effect->frame * 204;
         } else {
-            g_BattleStageFade = 0x800;
+            g_BattleStageTint.level = 0x800;
         }
     }
     effect->frame++;

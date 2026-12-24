@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "summon_camera.h"
 
-extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript[];
 
 #define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16)
@@ -22,7 +22,6 @@ void MagicStartBlast(void);
 void MagicStartStageSparks(void);
 void MagicStartHits(void);
 void MagicQueueImpacts(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The course of the summon: starts every part at its time. An empty branch is a pause.
 void MagicUpdateSequence(void) {

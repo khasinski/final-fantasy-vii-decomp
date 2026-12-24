@@ -9,7 +9,7 @@ extern VECTOR g_MagicFocusScale;
 extern ModelRenderDesc g_MagicFocus;
 extern VECTOR g_MagicSwirlScale;
 extern ModelRenderDesc g_MagicSwirl;
-extern u_long* g_MagicSwirlModels[4];
+extern s32* g_MagicSwirlModels[4];
 
 // Two layers of the same dome, one picture apart, and a glow.
 void MagicDrawDome(void) {
@@ -91,7 +91,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// Rings that spread above the caster before the blow.
+// Rings that spread above the middle of the field before the blow.
 void MagicDrawFocus(void) {
     SVECTOR rotation;
     MATRIX view;
@@ -118,29 +118,7 @@ void MagicDrawFocus(void) {
     }
 }
 
-void MagicDrawCrack(void) {
-    MATRIX view;
-    MATRIX matrix;
-    MagicQuakeEffect* effect = CURRENT_EFFECT;
-
-    RotMatrixYXZ(&g_MagicCrackRotation, &matrix);
-    g_MagicCrackScale.vx = g_MagicCrackScale.vz = effect->frame << 9;
-    ScaleMatrix(&matrix, &g_MagicCrackScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &view);
-    SetRotMatrix(&view);
-    SetTransMatrix(&view);
-    g_MagicCrack.color = 128 - effect->frame * 6;
-    g_MagicCrack.model = g_MagicCrackModels[effect->frame % 4];
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrack, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame == 15) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+#include "geki2_crack.c"
 
 // A rock that turns while it rises.
 void MagicDrawSwirl(void) {
@@ -172,9 +150,9 @@ void MagicDrawSwirl(void) {
     }
 }
 
-// Stays on when the attack is over: it has a slot of the other list.
+// Flies up and fades. It has a slot of the other list.
 void MagicDrawStone(void) {
-    MagicQuakeEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicQuakeEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicStone.frameIndex = effect->kind;

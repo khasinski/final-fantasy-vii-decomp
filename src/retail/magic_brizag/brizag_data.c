@@ -27,7 +27,7 @@ MagicPillarEffect g_MagicPillars[PILLAR_COUNT] = {
     {3, 0, -1750, 4000, 64, 2, 1, 18, 64, 24, 18, 6, 2300, 120, 10, 8},
     {2, 0, -1920, 3600, 56, 2, 1, 20, 56, 36, 30, 6, 1600, 160, 14, 12},
 };
-s16 g_MagicSines[1025] = {
+s16 g_MagicSineTable[1025] = {
 #include "../magic/sine_quarter.h"
 };
 

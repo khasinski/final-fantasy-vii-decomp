@@ -33,7 +33,7 @@ ModelRenderDesc g_MagicFlare = {
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicStageMat = {{{0, 0, 0x400}, {0x400, 0, 0}, {0, 0x400, 0}}, {0, 0, 0}};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};
-MATRIX g_MagicWavePlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicWavePlace = {IDENTITY_ROTATION, {0, 0, 0}};
 MagicWaveWork* g_MagicWaveWork = (MagicWaveWork*)getScratchAddr(0);
 s32 g_MagicWaveBuffer = 0;
 SVECTOR g_MagicWavePos = {0, 0, 0};
@@ -42,7 +42,7 @@ SpriteRenderDesc g_MagicSmoke = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_PO
 ModelRenderDesc g_MagicGlow = {
     g_CatastroGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicGlowPlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -150}};
+MATRIX g_MagicGlowPlace = {IDENTITY_ROTATION, {0, 0, -150}};
 MagicGlowWork* g_MagicGlowWork = (MagicGlowWork*)getScratchAddr(0);
 CatastroLineWork* g_MagicLineWork = (CatastroLineWork*)getScratchAddr(0);
 s32 g_MagicBeamStarted = 0;

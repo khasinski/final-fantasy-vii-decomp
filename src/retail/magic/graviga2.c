@@ -43,7 +43,6 @@ typedef struct {
 #define RING_WORK ((MagicRingWork*)0x1F800000)
 #define SPARK_WORK ((MagicSparkWork*)0x1F800000)
 #define SHELL_WORK ((MagicShellWork*)0x1F800000)
-#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 
 // Frames of the attack
 #define SPHERE_FRAME 4
@@ -389,7 +388,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
-        g_BattleStageFarColor.b = g_BattleStageFarColor.g = g_BattleStageFarColor.r = 0x80;
+        g_BattleStageTint.color.b = g_BattleStageTint.color.g = g_BattleStageTint.color.r = 0x80;
     }
     if (effect->frame == SPHERE_FRAME) {
         BattleEffectRegister(MagicUpdateSparks);
@@ -406,7 +405,7 @@ void MagicUpdateAttack(void) {
         BattleEffectRegister(MagicUpdateShells);
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

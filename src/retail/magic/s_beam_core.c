@@ -3,7 +3,7 @@
 
 void MagicDrawBeamCore(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    MATRIX* mat = (MATRIX*)0x1F800000;
+    MATRIX* mat = SCRATCH_MATRIX;
     VECTOR* scale = (VECTOR*)0x1F800020;
     MATRIX* out = (MATRIX*)0x1F800030;
     s32 frame = effect->frame;

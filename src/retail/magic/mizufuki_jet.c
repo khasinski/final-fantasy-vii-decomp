@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mizufuki.h"
 
-#ifndef RETAIL_JP
-extern void* g_BattlePrim;
-#endif
 extern SpriteRenderDesc g_MagicStream;
 extern s32 g_MagicStreamFrames;
 extern SpriteRenderDesc g_MagicFoam;
@@ -23,7 +20,6 @@ extern s16 g_MagicFountainLevel;
 extern SpriteRenderDesc g_MagicJet;
 extern s16 g_MagicFlightFrames;
 extern s16 g_MagicTarget;
-extern u_long g_MagicTexture[];
 
 #ifndef RETAIL_JP
 void MagicDrawSpray(void) {
@@ -327,6 +323,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicLaunch);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0xC00, 10);
 }

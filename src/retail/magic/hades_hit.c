@@ -2,7 +2,6 @@
 #include "hades.h"
 #include "glow_quads.h"
 
-#define MAX_TARGET_RADIUS 1900
 #define HIT_COLOR_COUNT 4
 #define COLOR_FRAMES 5 // from one colour to the next
 #define GLOW_FADE 22   // the frame in which a glow begins to fade
@@ -21,8 +20,7 @@ typedef union {
     } words;
 } HadesGlowWork;
 
-extern u8 g_MagicHitModel[];
-extern s32 g_MagicHitColors[HIT_COLOR_COUNT];
+extern s32 g_MagicHitModel[];
 
 // A glowing shell that turns and grows around a target. Its colour changes and then fades.
 void MagicDrawHitGlow(void) {

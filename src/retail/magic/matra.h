@@ -2,7 +2,10 @@
 #define RETAIL_MAGIC_MATRA_H
 
 #include "effect.h"
+#include "tube.h"
 #include <psxsdk/inline_c.h>
+#include "attack_target.h"
+#include "geometry.h"
 
 // Matra Magic: a swarm of missiles that leave one after another, spread out and home in.
 #ifndef MISSILE_COUNT
@@ -11,7 +14,6 @@
 #define MISSILE_UNUSED 6
 #endif
 #define MISSILES_PER_TARGET 8
-#define TARGET_MAX_RADIUS 1266
 #define CASTER_MAX_RADIUS 1900
 
 typedef struct {
@@ -72,39 +74,11 @@ typedef struct {
     s32 pad10;
 } MagicMatraTarget;
 
-// Work area in the scratchpad: a four-sided tube drawn piece by piece.
-typedef struct {
-    s32 pad00;
-    s32 p;
-    s32 otz;
-    s32 flag;
-    SVECTOR corners[4];
-    SVECTOR from;
-    SVECTOR to;
-    s32 screen[4];
-    s32 lastScreen[4];
-    s32 lastOtz;
-    s32 base;
-    s32 color;
-    s32 lastColor;
-#ifndef TUBE_SHORT
-    s32 pad70[4];
-#endif
-    MATRIX matrix;
-    MATRIX view;
-    VECTOR direction;
-    s32 padD0[3];
-    s32 length; // of the last piece, squared
-    VECTOR axis;
-} MagicTubeWork;
-
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicCasterForward;
 extern SpriteRenderDesc g_MagicBlast;
 extern s32 g_MagicTargetCount;
-extern s32 g_MagicCaster;
 extern s32 g_MagicEndFrame;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicOriginSize;
@@ -116,14 +90,7 @@ extern MagicMatraTarget g_MagicMatraTargets[6];
 extern s32 g_MagicOrder[6];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
-extern MagicMatraEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
-void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance);
-void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse);
 void MagicDrawMissile(MagicTubeWork* work);
 
 void MagicDrawBlast(void);

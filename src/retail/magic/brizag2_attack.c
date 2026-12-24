@@ -82,8 +82,8 @@ void MagicUpdateAttack(void) {
         child->pos = effect->pos;
         child->pos.vy -= 350;
         child->scale = (effect->scale << 12) / 1100;
-        child->height = -6000;
-        child->fall = 3000;
+        child->length = -6000;
+        child->speed = 3000;
     }
     if (effect->frame == WAVE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
@@ -98,7 +98,7 @@ void MagicUpdateAttack(void) {
         child->scale = effect->scale;
     }
     if (effect->frame < STAGE_FADE_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 204;
     } else if (effect->frame >= ATTACK_FRAMES - STAGE_FADE_FRAMES) {
         level = 0x800 - (effect->frame - (ATTACK_FRAMES - STAGE_FADE_FRAMES)) * 204;
@@ -116,6 +116,6 @@ void MagicUpdateAttack(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }

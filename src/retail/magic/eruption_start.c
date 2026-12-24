@@ -1,13 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "eruption.h"
+#include "launch.h"
 
 #ifndef ERUPTION_SOUND
 #define ERUPTION_SOUND 0x10B
 #endif
 
-void MagicAttachTarget(s32 target, s32 caster);
-
+// One eruption for each target, or with ERUPTION_ALL a single one for all of them.
 void MagicStart(s32 targetMask, s32 caster) {
     s16 i;
 

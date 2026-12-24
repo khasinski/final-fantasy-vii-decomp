@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 // Death, Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings a model along: the reaper of
 // Death or the angel of the others.
@@ -47,20 +48,17 @@ typedef struct {
 #define RAISE_SOUND 0x1A7
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
-extern u8 g_MagicEntryData[];
-extern u_long g_MagicTexture[];
+extern s32 g_MagicEntryData[];
 extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;
 extern SpriteRenderDesc g_MagicFeather;
-extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
-extern s32 g_MagicCaster;
 extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
 extern MagicSavedLook g_MagicSavedLooks[10];
 
-void MagicSelectPage(void);
+
 void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);
 
@@ -94,7 +92,7 @@ void MagicDrawSmoke(void) {
     if (g_MagicVariant) {
         g_MagicSmoke.clut = VARIANT_CLUT;
     }
-    effect = (MagicSmokeEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = (MagicSmokeEffect*)CURRENT_EFFECT;
     g_MagicSmoke.u = (effect->frame >> 1) * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -272,7 +270,7 @@ void MagicBeginDeath(void) {
 }
 
 void MagicStartDeath(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleEffectRegister(MagicBeginDeath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
@@ -415,14 +413,14 @@ void MagicFadeOthers(void) {
         }
     }
     if (effect->frame < FADE_OUT_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 409;
     } else if (effect->frame >= FADE_IN_START) {
         level = 0x1000 - (effect->frame - FADE_IN_START) * 512;
     } else {
         level = 0x1000;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     if (effect->frame >= RAISE_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
@@ -432,7 +430,7 @@ void MagicFadeOthers(void) {
             g_BattleModels[i].colorG = g_MagicSavedLooks[i].colorG;
             g_BattleModels[i].colorB = g_MagicSavedLooks[i].colorB;
         }
-        g_BattleStageFade = 0;
+        g_BattleStageTint.level = 0;
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -595,7 +593,7 @@ void MagicBeginRaise(void) {
 }
 
 void MagicStartRaise(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginRaise);
     g_MagicTargets = targets;

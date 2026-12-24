@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
+#include "model_prims.h"
 
 extern MATRIX g_MagicTopView;       // straight down on the ground
 extern MATRIX g_MagicTurnedTopView; // the same when the summon looks the other way
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
 extern ModelRenderDesc g_MagicStageModel;
 extern POLY_FT4 g_MagicBgPoly;
 extern TILE g_MagicClearTile;
@@ -12,8 +11,6 @@ extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
-
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
 // Draws the ground of the stage around "pos" from above into another part of the video memory. The plate of ground
 // takes it from there as its texture. The primitives go into the list in reverse.

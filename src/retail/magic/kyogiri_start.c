@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kyogiri.h"
 
-extern u_long g_MagicTexture[];
 extern s32 g_MagicData[];
 
 u8* MagicStart(s32 targets, s32 caster) {

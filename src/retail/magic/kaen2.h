@@ -2,6 +2,8 @@
 #define MAGIC_KAEN2_H
 
 #include "effect.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -34,9 +36,6 @@ extern ModelRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicGlow;
 extern s32* g_MagicBallModels[BALL_FRAMES];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void MagicRandomOffset(s32 length, s32 spread, SVECTOR* offset);
-void MagicDrawDebris(void);
 void MagicUpdateFlames(void);
 void MagicDrawBlast(void);
 

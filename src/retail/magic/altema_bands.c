@@ -32,7 +32,7 @@ POLY_G4* MagicAddFlashBands(MagicBandWork* work, s16 frame) {
     return prim;
 }
 
-// Light grows up and down from the horizon.
+// The light above and below the horizon, brighter with the distance. The first `hidden` bands are clear already.
 POLY_G4* MagicAddHorizonBands(MagicBandWork* work, s16 hidden) {
     s32 left = SCREEN_POINT(0, HORIZON);
     s32 right = SCREEN_POINT(319, HORIZON);

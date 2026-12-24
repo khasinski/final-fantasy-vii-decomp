@@ -3,7 +3,7 @@
 #include "effect_prims.h"
 
 // The value on the way from one to the other, after some of the frames.
-#define LERP(from, to, frame, frames) ((from) + ((to) - (from)) * (frame) / (frames))
+#define LERP_FRAMES(from, to, frame, frames) ((from) + ((to) - (from)) * (frame) / (frames))
 
 // Of the ring
 #define FADE_IN 15
@@ -43,8 +43,6 @@ extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicSmoke;
 extern MagicDustWork* g_MagicDustWork;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s16 depth, MATRIX* m);
-
 // A ring of light on the target, on a darker stage.
 void MagicDrawRing(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
@@ -54,14 +52,14 @@ void MagicDrawRing(void) {
         if (frame == 0) {
             BattleFixedPointRampUpdateInit(0x800, FADE_IN);
         }
-        g_MagicRing.color = LERP(0x1000, 0x800, frame, FADE_IN);
+        g_MagicRing.color = LERP_FRAMES(0x1000, 0x800, frame, FADE_IN);
     } else if ((frame -= FADE_IN) < SHINE) {
         g_MagicRing.color = 0x800;
     } else if ((frame -= SHINE) < FADE_OUT) {
         if (frame == 0) {
             BattleFixedPointRampUpdateInit(0, FADE_OUT);
         }
-        g_MagicRing.color = LERP(0x800, 0x1000, frame, FADE_OUT);
+        g_MagicRing.color = LERP_FRAMES(0x800, 0x1000, frame, FADE_OUT);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -81,14 +79,16 @@ void MagicDrawSpark(void) {
     s32 size;
 
     if (frame < SPARK_FADE_FRAMES) {
-        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = LERP(0, 0x80, frame, SPARK_FADE_FRAMES);
+        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b =
+            LERP_FRAMES(0, 0x80, frame, SPARK_FADE_FRAMES);
         size = effect->size;
     } else if ((frame -= SPARK_FADE_FRAMES) < SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) {
         *(s32*)&g_MagicSpark.color = FT4_GREY_TRANS;
         size = effect->size;
     } else if ((frame -= SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) < SPARK_FADE_FRAMES) {
-        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = LERP(0x80, 0, frame, SPARK_FADE_FRAMES);
-        size = LERP(effect->size, 0, frame, SPARK_FADE_FRAMES);
+        g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b =
+            LERP_FRAMES(0x80, 0, frame, SPARK_FADE_FRAMES);
+        size = LERP_FRAMES(effect->size, 0, frame, SPARK_FADE_FRAMES);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -172,7 +172,7 @@ void MagicDrawSmoke(void) {
     }
 }
 
-// Smoke spirals up around the target.
+// Smoke spirals up around the target; depth is the radius. Nothing starts this.
 void MagicUpdateSpiral(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* smoke;

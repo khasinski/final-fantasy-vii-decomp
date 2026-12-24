@@ -83,7 +83,7 @@ void MagicDrawChargeLine(void) {
                       (long*)&line->x1, (long*)&line->x1, &g_MagicLineWork->depth, &g_MagicLineWork->flag);
     if (!(g_MagicLineWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = PRIM_LENGTH(4);
-        *(u32*)&line->r0 = 0x5200FFFF;
+        *(u32*)&line->r0 = (PRIM_LINE_G2 | PRIM_TRANS) << 24 | 0xFFFF;
         *(u32*)&line->r1 = 0x02008080;
         AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);
         g_BattlePrim = line + 1;
@@ -99,19 +99,19 @@ void MagicDrawChargeLine(void) {
 void MagicSpawnChargeLines(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     VahamutLine* line;
-    s32 budget; // in 1/256 lines
+    s32 rate; // in 1/256 lines
 
     if (!g_BattlePaused) {
-        budget = 0x400;
-        budget += (budget * effect->frame) & 0xFF;
-        while (budget >= 0x100) {
-            line = (VahamutLine*)NEW_PART(MagicDrawChargeLine);
+        rate = 4 * ONE_PIECE;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            line = (VahamutLine*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawChargeLine)];
             line->rot.vx = rand() & 0xFFF;
             line->rot.vy = -0x400;
             line->rot.vz = rand() % 0x800 - 0x400;
             line->radius = rand() % 500 + 1000;
             line->step = -line->radius / 10;
-            budget -= 0x100;
+            rate -= ONE_PIECE;
         }
         if (++effect->frame >= 30) {
             effect->startFrame = EFFECT_DONE;

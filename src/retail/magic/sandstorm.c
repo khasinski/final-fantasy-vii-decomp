@@ -66,12 +66,6 @@ extern MagicSandParticle g_MagicStones[STONE_COUNT];
 extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
-extern s16* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleTargetSlots[];
-
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-void MagicSelectPage(void);
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
@@ -304,7 +298,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
     gte_rtps();
     gte_stsxy(&work->screen[n - 1]);
     line = g_MagicPrimBuffer;
-    color = (level << 16) | (level << 8) | level | 0x52000000;
+    color = (level << 16) | (level << 8) | level | (PRIM_LINE_G2 | PRIM_TRANS) << 24;
     for (n = 1; n <= count * 2; n++) {
         *(s32*)&line->x0 = work->screen[0];
         *(s32*)&line->x1 = work->screen[n];
@@ -312,7 +306,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
         *(s32*)&line->r1 = 0;
         setlen(line, 4);
         addPrim(&g_cDb->ot[work->otz], line);
-        g_BattleTrianglesDrawn++; // left from debugging: counts the lines in a mask of the battle
+        g_BattleTrianglesDrawn++; // left from debugging: counts the lines with the triangles
         line++;
     }
     g_MagicPrimBuffer = line;
@@ -828,7 +822,7 @@ void MagicUpdateSandstorm(void) {
         child->speed = ((target * size) >> 12) / 6;
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = effect->frame << 9;
     } else if (effect->frame >= 72) {
         g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
@@ -851,15 +845,15 @@ void MagicUpdateSandstorm(void) {
     }
     if (effect->frame >= 80) {
         fade = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         effect->startFrame = EFFECT_DONE;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 
-void MagicStartSandstorm(void) {
+void MagicBeginAnimation(void) {
     MagicSandEffect* effect;
     s32 i;
 
@@ -887,8 +881,8 @@ void MagicStartSandstorm(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartSandstorm);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

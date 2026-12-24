@@ -4,8 +4,6 @@
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 extern s32 g_MagicImpactTargets;
-extern MagicEruptionEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 void MagicUpdate(void) {
     MagicEruptionEffect* effect;
@@ -192,10 +190,10 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].index = 0;
     BattleEntityGetCenter(g_MagicImpactTargets, &g_MagicTargetPos);
 }
@@ -203,9 +201,9 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 caster) {
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicImpactTargets = targets;
     g_MagicTargetCount = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

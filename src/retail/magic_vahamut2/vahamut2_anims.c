@@ -2,8 +2,6 @@
 // Animations of the effect vahamut2.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_Vahamut2RockModel1[];
 extern s32 g_Vahamut2RockModel2[];
 extern s32 g_Vahamut2RockModel3[];

@@ -14,8 +14,8 @@ extern SpriteAnim g_MagicSplashFrames;
 typedef struct {
     SVECTOR next;
     s32 otz;
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
 } MagicDropWork;
 
 extern MagicDropWork* g_MagicDropWork;
@@ -56,8 +56,8 @@ void MagicDrawDrop(MagicParticle* drop) {
     SetTransMatrix(&g_MagicView);
     prim = g_MagicPrimBuffer;
     g_MagicDropWork->otz =
-        RotTransPers3(&drop->pos, &g_MagicDropWork->next, &g_MagicDropWork->next, (s32*)&prim->x0, (s32*)&prim->x1,
-                      (s32*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
+        RotTransPers3(&drop->pos, &g_MagicDropWork->next, &g_MagicDropWork->next, (long*)&prim->x0, (long*)&prim->x1,
+                      (long*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
     if (!(g_MagicDropWork->flag & GTE_CLIP_FLAGS)) {
         prim->tag = 4 << 24;
         *(s32*)&prim->r0 = G2_CODE | 0x202020;
@@ -77,7 +77,7 @@ void MagicAddRain(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     MagicParticle* drop;
     s32 frame;
-    s32 count;
+    s32 rate;
     s32 shift;
 
     if (!g_BattlePaused) {
@@ -85,9 +85,9 @@ void MagicAddRain(void) {
         if (frame < GROW_FRAMES) {
             shift = 0;
             frame = frame * 0x1000 / GROW_FRAMES;
-            count = frame * 0x1000 >> 12;
+            rate = frame * 0x1000 >> 12;
         } else if ((frame -= GROW_FRAMES) < RAIN_FRAMES) {
-            count = 0x1000;
+            rate = 0x1000;
             shift = 0;
         } else {
             frame -= RAIN_FRAMES;
@@ -97,10 +97,10 @@ void MagicAddRain(void) {
             }
             shift = 1;
             frame = frame * 0x1000 / STOP_FRAMES;
-            count = (0x1000 - frame) * 0x1000 >> 12;
+            rate = (0x1000 - frame) * 0x1000 >> 12;
         }
-        for (count += (count * effect->frame) & 0xFF; count >= 256;) {
-            count -= 256;
+        for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE;) {
+            rate -= ONE_PIECE;
             drop = MagicAddParticle(MagicDrawDrop);
             drop->pos.vx = (rand() % 4000 - 2000) >> shift;
             drop->pos.vy = rand() % 500 - 5000;

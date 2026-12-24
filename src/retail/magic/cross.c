@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "cross.h"
+#include "hit_draw.h"
 
 // How often a flash appears near the end.
 #ifndef CROSS_FLASH_INTERVAL
@@ -24,11 +25,8 @@ extern s32 g_MagicBurstModel[];
 extern s32 g_MagicBurstGlowModel[];
 extern SpriteRenderDesc g_MagicFallingLight;
 extern ModelRenderDesc g_MagicCrystal;
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicTargetCenter;
 extern s16 g_MagicTargets;
-
-void MagicDrawSequence(void);
 
 // Where a crystal hits the ground: two models that grow and fade for twenty frames.
 void MagicDrawBurst(void) {
@@ -208,7 +206,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
     BattlePlaySoundAtActor(0x123, caster, AKAO_PAN_CENTER);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 20);
     BattleEffectRegister(MagicFlipPage);
 }

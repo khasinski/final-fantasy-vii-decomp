@@ -7,7 +7,7 @@ extern SpriteAnim* g_MagicExplosionAnimations[];
 
 // One of three explosions. The last one is the smaller muzzle flash.
 void MagicDrawExplosion(void) {
-    MagicFireballEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicFireballEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, effect->shape == 2 ? 0x2000 : 0x3000, 0);
     g_MagicExplosion.frames = g_MagicExplosionAnimations[effect->shape];

@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dynamite.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define HOLD_FRAME 17
 #define LIGHT_SOUND_FRAME 42
@@ -12,17 +14,15 @@
 
 extern ModelRenderDesc g_MagicBlast;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
-
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
-void MagicDrawDebris(void);
 
 // The explosion: it swells, turns and fades.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3]; // the original reserves this space
+    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its smoke
+    SVECTOR puff;
+    SVECTOR step;
     VECTOR scale;
     MagicBombEffect* effect = CURRENT_EFFECT;
 
@@ -70,7 +70,7 @@ void MagicUpdateBomb(void) {
         child->velocity.vz = (effect->velocity.vz - child->pos.vz) / THROW_FRAMES;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

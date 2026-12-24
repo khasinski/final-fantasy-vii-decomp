@@ -21,7 +21,7 @@ void MagicDrawDrop(void) {
         effect->pos.vz += effect->velocity.vz;
         effect->velocity.vy += 10;
         if (++effect->frame == DROP_FRAMES) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }
@@ -65,7 +65,7 @@ void MagicDrawRing(void) {
             child->kind = rand() % 2;
         }
         if (++effect->frame == RING_FRAMES) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

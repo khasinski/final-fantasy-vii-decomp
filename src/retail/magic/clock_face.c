@@ -4,7 +4,7 @@
 
 extern s32 g_MagicClockFaceModel[];
 
-// Grows to its full size in four frames.
+// Grows to its full size in four frames, hits the target at the stroke, then turns away and shrinks.
 void MagicDrawClockFace(void) {
     MagicClockEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

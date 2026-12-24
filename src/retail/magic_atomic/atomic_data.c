@@ -2,15 +2,12 @@
 // The animations, descriptors and settings of the effect atomic, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_AtomicPillarModel[];
-extern u_long g_AtomicBallRingModel1[];
-extern u_long g_AtomicBallRingModel2[];
-extern u_long g_AtomicBallRingModel3[];
-extern u_long g_AtomicBallRingModel4[];
-extern u_long g_AtomicBallRingModel5[];
+extern s32 g_AtomicBallRingModel1[];
+extern s32 g_AtomicBallRingModel2[];
+extern s32 g_AtomicBallRingModel3[];
+extern s32 g_AtomicBallRingModel4[];
+extern s32 g_AtomicBallRingModel5[];
 extern s32 g_AtomicSkyModel[];
 
 // not used
@@ -198,7 +195,7 @@ VECTOR g_MagicBallScale = {0x2C00, 0x2C00, 0x2C00};
 VECTOR g_MagicBallGlowScale = {0x1200, 0x1200, 0x1200};
 ModelRenderDesc g_MagicBallRing = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicBall = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicBallRingModels[5] = {
+s32* g_MagicBallRingModels[5] = {
     g_AtomicBallRingModel1, g_AtomicBallRingModel2, g_AtomicBallRingModel3, g_AtomicBallRingModel4,
     g_AtomicBallRingModel5,
 };

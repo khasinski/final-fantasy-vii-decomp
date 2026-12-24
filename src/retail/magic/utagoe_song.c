@@ -1,14 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "utagoe.h"
+#include "attack_target.h"
 
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicNoteEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicNote;
-
-void MagicSelectPage(void);
 
 // A note swings on its way from the mouth to the targets, grows and fades.
 void MagicDrawNote(void) {
@@ -81,7 +77,7 @@ void MagicUpdateSong(void) {
         }
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 128;
     } else if (effect->frame >= 52) {
         level = 0x400 - (effect->frame - 52) * 128;
@@ -102,12 +98,12 @@ void MagicUpdateSong(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 
 // Waits one frame, then sets the box around the targets.
-void MagicBeginSong(void) {
+void MagicBeginAnimation(void) {
     MagicSongEffect* effect = (MagicSongEffect*)CURRENT_EFFECT;
     s32 half;
 
@@ -126,9 +122,9 @@ void MagicBeginSong(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginSong);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16F);

@@ -2,6 +2,7 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 #include "model_prims.h"
+#include "summon_camera.h"
 
 #define HAND_PART 47 // of the summon; the next part is the tip of the hand
 
@@ -28,7 +29,6 @@
 #define FREEZE_LENGTH 35
 #define SHATTER_LENGTH 20
 
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicSceneRotation;
 extern MATRIX g_MagicScene; // where the scene plays: 5000 before the targets, on the side of the caster
 extern s16 g_MagicCameraScript1[];
@@ -45,19 +45,17 @@ extern u8 g_MagicBurstFrames[];
 extern ScaleWork* g_MagicBurstWork;
 extern s32 g_MagicBurstCursor;
 extern SVECTOR g_MagicBurstRotation;
-extern RotationWork* g_MagicBurstsWork;
+extern TurnWork* g_MagicBurstsWork;
 extern MATRIX g_MagicBurstMatrices[];
 extern SVECTOR g_MagicFingerOffset;
 extern MATRIX* g_MagicFingerWork;
 extern SVECTOR g_MagicHandOffset;
-extern RotationWork* g_MagicHandWork;
+extern TurnWork* g_MagicHandWork;
 extern SVECTOR g_MagicSummonOffset;
 extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
 extern MATRIX g_MagicShardMatrices[];
 extern MagicShard g_MagicShards[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Sets up a shard for every triangle of a model; returns the next free one.
 s32 MagicSetupShards(s32* model, s32 shard) {
@@ -274,7 +272,7 @@ void MagicUpdateSiva(void) {
         frame = effect->frame;
         if (frame < DARKEN_LENGTH) {
             BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         } else if ((frame -= DARKEN_LENGTH) < SNOW_LENGTH) {
             if (frame == 0) {
                 MagicSetForces(g_MagicSnowForces);

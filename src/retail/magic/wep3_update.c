@@ -2,8 +2,6 @@
 #include "wep3.h"
 
 extern SVECTOR g_MagicBurstPos;
-extern MagicWeaponEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 #define FIRE_START 64
 #define FIRE_END 95
@@ -115,7 +113,7 @@ void MagicUpdate(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_MagicCasterPos), 0x217);
     }
     if (effect->frame < 20) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = 0;
     } else if (effect->frame >= 20 && effect->frame < 60) {
         level = (effect->frame - 20) * 51;
@@ -137,22 +135,22 @@ void MagicUpdate(void) {
         g_BattleWorldView.u.trans.vy = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].delay = 0;
     BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

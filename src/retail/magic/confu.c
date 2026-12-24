@@ -9,7 +9,7 @@
 #define FALLING_STARS 18 // a frame
 #define ORBIT_STARS 8
 
-// Of the version for a group
+// Of the version without the attack
 #define GROUP_LEAVE_FRAME 42
 #define GROUP_HIT_FRAME 54
 #define GROUP_FRAMES 60
@@ -141,7 +141,7 @@ void MagicSpawnStars(void) {
     effect->frame++;
 }
 
-// The version for a group: the doll only shows itself above it.
+// The version without the attack, also for a single target: the doll only shows itself above the targets.
 void MagicUpdateGroup(void) {
     MagicOrbitEffect* effect = (MagicOrbitEffect*)CURRENT_EFFECT;
     BattleEvent* event;
@@ -175,22 +175,7 @@ void MagicUpdateGroup(void) {
     effect->frame++;
 }
 
-// Frames until something thrown from a height reaches the floor on its way down.
-s32 MagicGetFallTime(s32 height, s32 velocity, s32 gravity, s32 floor) {
-    s32 time;
-
-    height += velocity;
-    velocity += gravity;
-    for (time = 0; time < 99; time++) {
-        height += velocity;
-        velocity += gravity;
-        gravity -= gravity >> 4;
-        if (height >= floor && velocity > 0) {
-            break;
-        }
-    }
-    return time;
-}
+#include "fall_time.c"
 
 // The doll appears above the caster, hops to the target, jumps on its head, and bounces off.
 void MagicUpdateDoll(void) {
@@ -352,7 +337,7 @@ void MagicUpdateDoll(void) {
         child->radius = effect->radius;
         child->scale = STAR_SCALE;
     }
-    g_BattleTrianglesTested = g_MagicTargetHead.vy;
+    g_BattleTrianglesTested = g_MagicTargetHead.vy; // the counter takes the height of the target
     effect->frame++;
 }
 
@@ -399,7 +384,7 @@ void MagicDrawOrbitStar(void) {
     }
 }
 
-// A star that drops in front of a group and bounces.
+// A star that is thrown outwards from above a group, falls and bounces.
 void MagicDrawFallingStar(void) {
     MagicStarEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

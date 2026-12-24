@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kafun, after its pictures and models.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
 
 extern s32 g_KafunConeModel[];
 
@@ -26,6 +24,6 @@ static SPRITE_ANIM(1) s_MistAnim = {
 s16 g_MagicMouthBone = 8;
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicMist = {(SpriteAnim*)&s_MistAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-s16 g_MagicConeLevel = 0;
-VECTOR g_MagicConeScale = {0x1A00, 0x1000, 0x1A00};
-ModelRenderDesc g_MagicCone = {g_KafunConeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
+s16 g_MagicBeamLevel = 0;
+VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
+ModelRenderDesc g_MagicBeam = {g_KafunConeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};

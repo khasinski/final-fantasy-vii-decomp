@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect lamu, after its pictures and models.
+// The descriptors and settings of the effect lamu, after its pictures and models.
 #define CAM_FIXED_EASE
 #define CAM_NO_PROJECTION
 #include "../magic/effect_data.h"
@@ -90,7 +90,7 @@ s16 g_MagicCameraScript2[] = {
     CAM_HOLD(CAM_TARGET, 20),
     CAM_END,
 };
-void* g_MagicShake = 0;
+MagicLamuEffect* g_MagicShake = 0;
 BattleSpriteDesc g_MagicGlint = {
     -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 256), getClut(112, 500),
 };
@@ -99,7 +99,7 @@ VECTOR g_MagicArcScale = {0x4000, 0x4000, 0x4000};
 ModelRenderDesc g_MagicStone = {g_LamuStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicSpark = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGround = {g_LamuGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2] = {
     g_LamuGroundShape1,
     g_LamuGroundShape2,
@@ -115,5 +115,5 @@ BattleSpriteDesc g_MagicHalo = {
 MATRIX g_MagicHaloMatrix = {{{0x6000, 0, 0}, {0, 0x6000, 0}, {0, 0, 0x6000}}, {0, 0, 0}};
 SpriteRenderDesc g_MagicHit = {&g_MagicOrbFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-MATRIX g_MagicFlashMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicFlashMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SVECTOR g_MagicStaffTip = {0, 0, -500};

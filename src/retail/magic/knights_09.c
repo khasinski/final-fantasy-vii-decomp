@@ -56,15 +56,15 @@ void MagicDrawShard(void) {
     }
 }
 
-// Ten frames of shards.
+// One shard a frame, for ten frames.
 void MagicEmitShards(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightShard* shard;
-    s32 count;
+    s32 rate;
     s32 length;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * 0x100) & 0xFF) + 0x100; count >= 0x100; count -= 0x100) {
+        for (rate = WITH_FRACTION(ONE_PIECE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             shard = (KnightShard*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
             g_MagicShardVec->vx = rand() % 8000 - 4000;
             g_MagicShardVec->vy = 0;
@@ -111,11 +111,12 @@ void MagicDrawBurst(void) {
     }
 }
 
-// The blow of the ninth knight: shards from the hand, then bursts around the targets.
+// The blow of the ninth knight: shards fall from g_MagicShardFrom, then bursts around the targets. The emitter does not
+// read the place and the path that it gets here.
 void MagicCastKnight9(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightShard* child;
-    s32 count;
+    s32 rate;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
@@ -128,7 +129,7 @@ void MagicCastKnight9(void) {
             child->path.vz = -child->pos.vz / 30;
         }
         if (effect->frame >= 30 && effect->frame < 40) {
-            for (count = (((effect->frame - 30) * 0x80) & 0xFF) + 0x80; count >= 0x100; count -= 0x100) {
+            for (rate = WITH_FRACTION(0x80, effect->frame - 30); rate >= ONE_PIECE; rate -= ONE_PIECE) {
                 child = (KnightShard*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
                 child->pos.vx = rand() % 6000 - 3000;
                 child->pos.vy = 0;

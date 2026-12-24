@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
+#include "work_types.h"
 
 #define BLOW_FRAME 15 // the fist lands
 #define BLOW_END 60
@@ -10,7 +12,7 @@
 #define THROWN_FRAMES 20
 #define SMOKE_SPAWN_FRAMES 5
 
-// The blow throws up a burst, smoke and three rings behind it. A target that it kills flies away.
+// The blow throws up a burst, smoke and three rings one behind the other. A target that it kills flies away.
 typedef struct {
     s16 startFrame; // of the trail of rings: how many there are
     s16 frame;
@@ -27,24 +29,12 @@ extern SVECTOR g_MagicTargetRoot;
 extern u8 g_MagicTargetFlags;
 extern MATRIX g_MagicView;
 
-// Scratchpad work area
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} MagicWork;
-
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} MagicSmokeWork;
-
 extern ModelRenderDesc g_MagicBurst;
-extern MagicWork* g_MagicBurstWork;
+extern ScaleWork* g_MagicBurstWork;
 extern ModelRenderDesc g_MagicRing;
-extern MagicWork* g_MagicRingWork;
+extern ScaleWork* g_MagicRingWork;
 extern SpriteRenderDesc g_MagicSmoke;
-extern MagicSmokeWork* g_MagicSmokeWork;
+extern ModelWork* g_MagicSmokeWork;
 extern SpriteAnim g_MagicSmokeFrames;
 
 #define SMOKE_RATE 0x200 // a frame, in 1/256
@@ -59,12 +49,8 @@ extern ModelRenderDesc g_MagicShadow;
 extern MATRIX g_MagicShadowMatrix;
 extern MagicThrownWork* g_MagicThrownWork;
 
-void BattleModelDeactivate(u8 actor);
-
-extern s32 g_MagicCaster;
 extern MATRIX g_MagicMatrix;
 extern SVECTOR* g_MagicCasterPos;
-extern s16 g_BattleKilledTargetMask;
 
 void MagicDrawBurst(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
@@ -108,8 +94,8 @@ void MagicDrawRing(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        // `level` is set again below, but the original has this value in its register.
-        g_MagicRing.color = level = (effect->frame << 12) / RING_FRAMES;
+        level = (effect->frame << 12) / RING_FRAMES;
+        g_MagicRing.color = level;
     }
     if (effect->frame < RING_FRAMES) {
         level = (effect->frame << 12) / RING_FRAMES;
@@ -185,10 +171,10 @@ void MagicSpawnSmoke(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
     MagicBlowEffect* child;
     s32 angle;
-    s32 count;
+    s32 rate;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * SMOKE_RATE) & 0xFF) + SMOKE_RATE; count >= 0x100; count -= 0x100) {
+        for (rate = WITH_FRACTION(SMOKE_RATE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             angle = rand() & 0xFFF;
             child->pos.vx = (rsin(angle) * 100) >> 12;
@@ -250,7 +236,7 @@ void MagicUpdateThrown(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_MagicPrimBuffer);
 }
 
-// Throws the target away if it is dead.
+// Starts the parts of the blow, and throws the target away if it is dead.
 void MagicUpdateBlow(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
     MagicBlowEffect* child;

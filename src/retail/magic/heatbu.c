@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 // The flames of heatbu; magikal.c makes the stars of magikal out of the same code.
 #ifndef BREATH_SOUND
@@ -46,14 +47,9 @@ typedef struct {
 extern MagicPuffEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicPuffEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
-
-// Flies to its place in the box, then rises, slows down and fades.
+// Flies to its place in the box. On the way it starts to rise, slows down and fades.
 void MagicDrawPuff(void) {
     MagicPuffEffect* effect = CURRENT_EFFECT;
     u8 level;
@@ -122,10 +118,10 @@ void MagicUpdateBreath(void) {
     }
     if (effect->frame < FADE_FRAMES) {
 #ifdef BREATH_RED
-        g_BattleStageFarColor.r = BREATH_RED;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = BREATH_RED;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
 #else
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
 #endif
         level = effect->frame * (FADE_LEVEL / FADE_FRAMES);
     } else if (effect->frame >= BRIGHTEN_FRAME) {
@@ -147,15 +143,15 @@ void MagicUpdateBreath(void) {
         level = 0;
 #ifdef BREATH_END_SOUND
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), BREATH_END_SOUND);
-        g_BattleStageFarColor.r = 0;
+        g_BattleStageTint.color.r = 0;
 #endif
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 
-void MagicBeginBreath(void) {
+void MagicBeginAnimation(void) {
     MagicBreathEffect* effect = (MagicBreathEffect*)CURRENT_EFFECT;
     s32 half;
 
@@ -174,9 +170,9 @@ void MagicBeginBreath(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginBreath);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), BREATH_SOUND);

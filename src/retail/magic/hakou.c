@@ -20,7 +20,6 @@ typedef struct {
 } MagicWakeWork;
 
 #define WAKE_WORK ((MagicWakeWork*)0x1F800000)
-#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 
 extern SpriteRenderDesc g_MagicWake;
 extern SpriteRenderDesc g_MagicSpark;
@@ -32,8 +31,6 @@ extern SpriteRenderDesc g_MagicSmoke;
 extern VECTOR g_MagicSmokeScale;
 extern MATRIX* g_MagicSmokeMatrix;
 extern u8 g_MagicSmokeFrames[];
-
-void BattleMatrixOrthonormalize(MATRIX* m);
 
 // The ground torn up on both sides of the wave.
 void MagicDrawWake(void) {

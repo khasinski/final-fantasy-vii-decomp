@@ -1,17 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #define FLIGHT_FRAMES 20
 #include "napalm.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define LAUNCH_FRAME 10
 #define UPDATE_FRAMES 60
 
-void MagicDrawBlast(void);
-void MagicDrawDebris(void);
-void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
-
 void MagicUpdatePath(void) {
-    MATRIX unused; // the original reserves this space
-    SVECTOR unusedAngles[3]; // the original reserves this space
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR speed;
+    SVECTOR path;
+    MATRIX matrix;
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* child;
     s16 heading;
@@ -76,9 +76,9 @@ void MagicUpdatePath(void) {
                 child->type = rand() % 7;
             }
             BattleFixedPointRampUpdateInit(0x1000, 10);
-            g_BattleStageFarColor.r = 0x20;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 0x20;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.b = 0;
             BattlePlaySoundAtActor(0x176, effect->target, AKAO_PAN_CENTER);
         }
         effect->frame++;

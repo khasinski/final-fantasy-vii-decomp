@@ -31,8 +31,8 @@ void MagicTifaMeteorStrike(void) {
     if (effect->frame == 45) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallShell)].blast;
         size = g_BattleModels[effect->target].collisionRadius + 680;
-        if (size > 1900) {
-            size = 1900;
+        if (size > MAX_TARGET_RADIUS) {
+            size = MAX_TARGET_RADIUS;
         }
         spawned->scale = effect->scale = size;
         spawned->target = effect->target;
@@ -78,7 +78,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->fadeStart = 4;
     }
     if (effect->frame == 28 || effect->frame == 58) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
         MagicSpawnFootSparkles(1);
         MagicSpawnFootSparkles(0);
     }

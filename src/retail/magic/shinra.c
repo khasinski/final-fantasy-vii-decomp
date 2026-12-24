@@ -27,8 +27,6 @@ extern SVECTOR g_MagicBeamWide[BEAM_VERTICES];
 extern SVECTOR g_MagicBeamVertices[BEAM_VERTICES];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
-extern u_long g_MagicTexture[];
-extern s8 g_BattleMenuLocked;
 
 // A ring that shrinks on the ground under the caster.
 void MagicDrawRing(void) {
@@ -148,8 +146,10 @@ void MagicDrawFlash(void) {
 void MagicUpdateCannon(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    SVECTOR unused[3]; // the original reserves this space
-    MATRIX unusedMatrix; // the original reserves this space
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR speed;
+    SVECTOR path;
+    MATRIX matrix;
     s16 i;
 
     if (g_BattlePaused) {
@@ -168,7 +168,7 @@ void MagicUpdateCannon(void) {
         child->pos.vz = effect->pos.vz;
         child->pos.vx += child->offset.vx * 3;
         child->pos.vz += child->offset.vz * 3;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x18;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x18;
         BattleFixedPointRampUpdateInit(0x1000, 40);
         BattlePlaySoundAtActor(0x136, effect->caster, 0);
     }

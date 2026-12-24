@@ -22,12 +22,11 @@ typedef struct {
 
 #define BURST_SPAWN_FRAMES 22
 #define IMPACT_FRAME 30
-#define MAX_TARGET_RADIUS 2730
+#define MAX_BURST_RADIUS 2730
 
 extern MagicBurstEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[2];
-extern u_long g_MagicTexture[];
 
 void MagicDrawBurst(void) {
     MagicBurstEffect* effect = CURRENT_EFFECT;
@@ -66,8 +65,8 @@ void MagicUpdateBursts(void) {
 #else
         burst->depth = -g_BattleModels[effect->target].collisionRadius;
         radius = g_BattleModels[effect->target].collisionRadius;
-        if (radius > MAX_TARGET_RADIUS) {
-            radius = MAX_TARGET_RADIUS;
+        if (radius > MAX_BURST_RADIUS) {
+            radius = MAX_BURST_RADIUS;
         }
         burst->scale = radius * 6 + rand() % (radius * 6);
 #endif

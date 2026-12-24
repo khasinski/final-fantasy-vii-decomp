@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect odin2, after its pictures and models.
+// The descriptors and settings of the effect odin2, after its pictures and models.
 #define CAM_NO_PROJECTION
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
@@ -15,7 +15,6 @@ extern s32 g_Odin2HorizonModel[];
 extern SpriteAnim g_Odin2FogAnim;
 extern SpriteAnim g_MagicGlintFrames;
 extern s32 g_Odin2GhostModel[];
-extern BattleModel g_BattleModels[];
 
 s16 g_MagicCameraRight[] = {
 #include "../magic/odin2_camera.h"
@@ -48,7 +47,7 @@ CVECTOR g_MagicEdgeColor = {0, 128, 255, 0};
 SVECTOR g_MagicSwordEnds[2] = {{0, -100, -500}, {0, -1500, -500}};
 MagicSwordWork* g_MagicSwordWork = (MagicSwordWork*)getScratchAddr(0);
 SVECTOR g_MagicRiderPos = {0, -900, -2000};
-BattleModel* g_MagicRider = &g_BattleModels[3];
+BattleModel* g_MagicRider = &g_BattleModels[EFFECT_MODEL_SLOT];
 MATRIX g_MagicShadowMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicSword = {g_Odin2GhostModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

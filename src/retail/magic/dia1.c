@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
-// The card's trick: diamonds spray out of the target and bounce over the ground among sparkles.
+// The card's trick: diamonds spray out above the target and bounce over the ground among sparkles.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -19,11 +20,9 @@ typedef struct {
 #define GEM_FRAMES 30
 #define GEM_FADE_FRAME 24
 #define HIT_FRAME 35
-#define MAX_RADIUS 1900
 #define TRICK_FRAMES 40
 
 extern MagicGemEffect g_BattleEffectSlots[];
-extern s32 g_MagicFirstTarget;
 extern s32 g_MagicGemModel[];
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteRenderDesc g_MagicBurst;
@@ -92,7 +91,7 @@ void MagicDrawGem(void) {
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= GEM_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
@@ -218,8 +217,8 @@ void MagicCardResolve(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &head);
     effect->pos.vy = head.vy - 0x200;
     radius = g_BattleModels[target].collisionRadius + 0x300;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     g_MagicNextSparkle = 0;

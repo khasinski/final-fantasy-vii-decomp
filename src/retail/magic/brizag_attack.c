@@ -9,13 +9,10 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define ATTACK_FRAMES 50
 #define MAX_ICE_SIZE 0x66C
 
-extern u8 g_MagicTim[];
-extern MagicIceEffect* g_MagicPageTask;
+extern u_long g_MagicTim[];
 
-s32 BattleEntityGetStereoPan(s32 targets);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
-void MagicSelectPage(void);
 
 // On several targets: pillars of light first.
 void MagicUpdateAttack(void) {
@@ -46,15 +43,15 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSpikes)];
         child->pos = effect->pos;
         child->scale = effect->scale;
-        child->burst = 1;
+        child->duration = 1;
         child->step = 0;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     }
     if (effect->frame < STAGE_FADE_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-        g_BattleStageFade = effect->frame * 204;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+        g_BattleStageTint.level = effect->frame * 204;
     } else {
-        g_BattleStageFade = 0x800;
+        g_BattleStageTint.level = 0x800;
     }
     if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -62,8 +59,8 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-// One target: the ice encloses it and falls apart. More targets: one large block bursts.
-void MagicBeginAttack(void) {
+// One target: the ice encloses it and comes apart upwards. More targets: one large block bursts.
+void MagicBeginAnimation(void) {
     MagicIceEffect* effect;
     s32 count;
     s32 target;
@@ -90,7 +87,7 @@ void MagicBeginAttack(void) {
             effect->scale = MAX_ICE_SIZE;
         }
         effect->step = 0;
-        effect->burst = 0;
+        effect->duration = 0;
         MagicInitFalling(ICE_WORK);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     } else {
@@ -105,8 +102,8 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
 }

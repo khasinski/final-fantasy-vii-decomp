@@ -20,10 +20,10 @@ extern SVECTOR g_MagicTunnelOffsets[TUNNEL_VERTS];
 extern KnightTunnelWork* g_MagicTunnelWork;
 extern ModelRenderDesc g_MagicOutRay;
 extern KnightSpinWork* g_MagicOutRayWork;
-extern s32 g_MagicOutRayAccum;
+extern s32 g_MagicOutRayRest;
 extern ModelRenderDesc g_MagicInRay;
 extern KnightSpinWork* g_MagicInRayWork;
-extern s32 g_MagicInRayAccum;
+extern s32 g_MagicInRayRest;
 
 void* MagicAddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, void* prim);
 
@@ -137,7 +137,7 @@ void MagicSpawnTunnel(KnightTunnel* tunnel) {
     g_BattleEffectSlots[BattleEffectRegister(MagicDrawKnightTunnel)].u.tunnel = tunnel;
 }
 
-// A ray that flies out from the middle of the screen and gets shorter.
+// A ray that flies from the edge into the middle of the screen and gets shorter.
 void MagicDrawOutRay(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 t;
@@ -184,19 +184,19 @@ void MagicEmitTunnelRays(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicOutRayAccum += rate;
-        while (g_MagicOutRayAccum >= 0x100) {
+        g_MagicOutRayRest += rate;
+        while (g_MagicOutRayRest >= ONE_PIECE) {
             ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOutRay)];
             ray->distance = rand() % 200 + 300;
             ray->drift = -ray->distance / 10;
             ray->angle = rand() & 0xFFF;
-            g_MagicOutRayAccum -= 0x100;
+            g_MagicOutRayRest -= ONE_PIECE;
         }
         effect->frame++;
     }
 }
 
-// The same ray in the other direction.
+// A ray that flies from the middle to the edge and gets longer.
 void MagicDrawInRay(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 t;
@@ -247,12 +247,12 @@ void MagicGatherTunnelRays(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicInRayAccum += rate;
-        while (g_MagicInRayAccum >= 0x100) {
+        g_MagicInRayRest += rate;
+        while (g_MagicInRayRest >= ONE_PIECE) {
             ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInRay)];
             ray->distance = rand() % 200 + 300;
             ray->angle = rand() & 0xFFF;
-            g_MagicInRayAccum -= 0x100;
+            g_MagicInRayRest -= ONE_PIECE;
         }
         effect->frame++;
     }

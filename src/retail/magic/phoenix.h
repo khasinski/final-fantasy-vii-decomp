@@ -2,6 +2,7 @@
 #define MAGIC_PHOENIX_H
 
 #include "effect.h"
+#include "view.h"
 
 // Phoenix: a flame falls and waves run over the ground, pillars of fire bring the bird up, it bursts into sparks, and
 // a second bird passes through the sky over the targets.
@@ -24,7 +25,5 @@ extern MATRIX g_MagicView;  // the scene as the camera sees it
 extern SVECTOR g_MagicAngles;
 extern SVECTOR g_MagicModelPos; // of the bird's model, in the scene
 extern s32 g_MagicTargets;
-
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 
 #endif

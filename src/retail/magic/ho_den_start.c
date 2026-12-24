@@ -12,7 +12,7 @@
 
 extern ModelRenderDesc g_MagicSpark;
 extern VECTOR g_MagicSparkScale;
-extern u_long* g_MagicSparkModels[SPARK_MODELS];
+extern s32* g_MagicSparkModels[SPARK_MODELS];
 
 void MagicDrawSpark(void) {
     MATRIX matrix;
@@ -99,7 +99,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0xFA, effect->target, 0x40);
+        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 10);
@@ -118,7 +118,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     direction.vz = effect->velocity.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     effect->target = target;
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 20);
-    BattlePlaySoundAtActor(0x1C8, caster, 0x40);
+    BattlePlaySoundAtActor(0x1C8, caster, AKAO_PAN_CENTER);
 }

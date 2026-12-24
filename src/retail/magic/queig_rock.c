@@ -13,17 +13,7 @@
     SHARD.pos.pad = y;                                                                                                 \
     SHARD.rotation.vx = SHARD.rotation.vy = SHARD.rotation.vz = SHARD.rotation.pad = 0;                                \
     rnd = rand();                                                                                                      \
-    if (rnd & 0x800) {                                                                                                 \
-        SHARD.spinX = (rnd & 7) * 16;                                                                                  \
-    } else {                                                                                                           \
-        SHARD.spinX = -((rnd & 7) * 16);                                                                               \
-    }                                                                                                                  \
-    SHARD.height = 0;                                                                                                  \
-    if (rnd & 0x204080) {                                                                                              \
-        SHARD.spinZ = ((rnd >> 3) & 7) * 16;                                                                           \
-    } else {                                                                                                           \
-        SHARD.spinZ = -(((rnd >> 3) & 7) * 16);                                                                        \
-    }                                                                                                                  \
+    SET_SPIN(SHARD, rnd, 16);                                                                                          \
     SHARD.speed = (y + speed) * ((rnd & 1) + 3);
 
 static ModelFaceFT4* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
@@ -40,21 +30,7 @@ static ModelFaceFT4* BreakFacesFT3(RockWork* work, u8* pool, u16* list) {
     s32 i;
 
     for (i = 0; i < count; faces++, face++, i++) {
-        vertex = MODEL_VERTEX(pool, (u16)face->v0);
-        x = vertex->vx;
-        y = vertex->vy;
-        z = vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v1);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v2);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        x /= 3;
-        y /= 3;
-        z /= 3;
+        FACE_MIDDLE_3(face);
         SET_SHARD();
     }
     work->faces = faces;
@@ -75,25 +51,7 @@ static ModelFaceG3* BreakFacesFT4(RockWork* work, u8* pool, u16* list) {
     s32 i;
 
     for (i = 0; i < count; faces++, face++, i++) {
-        vertex = MODEL_VERTEX(pool, (u16)face->v0);
-        x = vertex->vx;
-        y = vertex->vy;
-        z = vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v1);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v2);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v3);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        x /= 4;
-        y /= 4;
-        z /= 4;
+        FACE_MIDDLE_4(face);
         SET_SHARD();
     }
     work->faces = faces;
@@ -112,13 +70,7 @@ void MagicBreakRock(RockWork* work) {
     ResetSpadStack();
 }
 
-static void RotateShard(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
-
-#define SET_VERTEX(n, offset)                                                                                          \
-    work->vertices[n] = *MODEL_VERTEX(pool, (u16)(offset));                                                            \
-    work->vertices[n].vx -= work->middle.vx;                                                                           \
-    work->vertices[n].vy -= work->middle.vy;                                                                           \
-    work->vertices[n].vz -= work->middle.vz
+void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
 
 #define MOVE_SHARD()                                                                                                   \
     work->matrix.t[0] = ((work->middle.vx * scale) >> 12) + work->pos.vx;                                              \
@@ -133,24 +85,11 @@ static void RotateShard(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
             SHARD.rotation.pad++;                                                                                      \
         }                                                                                                              \
     }                                                                                                                  \
-    RotateShard(&SHARD.rotation, &work->matrix, &work->scale)
+    MagicRotateScale(&SHARD.rotation, &work->matrix, &work->scale)
 
 // matrix = view * matrix
 #define SET_SHARD_MATRIX()                                                                                             \
-    gte_SetRotMatrix(&work->view);                                                                                     \
-    gte_ldclmv(&work->matrix.m[0][0]);                                                                                 \
-    gte_rtir();                                                                                                        \
-    gte_stclmv(&work->matrix.m[0][0]);                                                                                 \
-    gte_ldclmv(&work->matrix.m[0][1]);                                                                                 \
-    gte_rtir();                                                                                                        \
-    gte_stclmv(&work->matrix.m[0][1]);                                                                                 \
-    gte_ldclmv(&work->matrix.m[0][2]);                                                                                 \
-    gte_rtir();                                                                                                        \
-    gte_stclmv(&work->matrix.m[0][2]);                                                                                 \
-    gte_SetTransMatrix(&work->view);                                                                                   \
-    gte_ldlv0(work->matrix.t);                                                                                         \
-    gte_rt();                                                                                                          \
-    gte_stlvl(work->matrix.t);                                                                                         \
+    gte_CompMatrix(&work->view, &work->matrix, &work->matrix);                                                         \
     gte_SetRotMatrix(&work->matrix);                                                                                   \
     gte_SetTransMatrix(&work->matrix)
 
@@ -215,38 +154,7 @@ static ModelFaceFT4* AddShardsFT3(RockWork* work, u8* pool, u16* list, s32 frame
     return (ModelFaceFT4*)face;
 }
 
-#include "sine_table.h" // here, because its functions stand at this place in the overlay
-
-static void RotateShard(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale) {
-    s32 cx, cy, cz;
-    s32 sx, sy, sz;
-    s32 m00, m01, m02, m10, m11, m12, m20, m21, m22;
-
-    cx = Cosine(rotation->vx);
-    cy = Cosine(rotation->vy);
-    cz = Cosine(rotation->vz);
-    sx = Sine(rotation->vx);
-    sy = Sine(rotation->vy);
-    sz = Sine(rotation->vz);
-    m00 = (((cz * cy) >> 12) * scale->vx) >> 12;
-    m10 = ((((sz * cx) >> 12) - ((((cz * -sy) >> 12) * sx) >> 12)) * scale->vx) >> 12;
-    m20 = ((((sz * sx) >> 12) + ((((cz * -sy) >> 12) * cx) >> 12)) * scale->vx) >> 12;
-    m01 = (((-sz * cy) >> 12) * scale->vy) >> 12;
-    m11 = ((((cz * cx) >> 12) + ((((sz * -sy) >> 12) * sx) >> 12)) * scale->vy) >> 12;
-    m21 = ((((cz * sx) >> 12) - ((((sz * -sy) >> 12) * cx) >> 12)) * scale->vy) >> 12;
-    m02 = (sy * scale->vz) >> 12;
-    m12 = (((-cy * sx) >> 12) * scale->vz) >> 12;
-    m22 = (((cy * cx) >> 12) * scale->vz) >> 12;
-    matrix->m[0][0] = m00;
-    matrix->m[1][0] = m10;
-    matrix->m[2][0] = m20;
-    matrix->m[0][1] = m01;
-    matrix->m[1][1] = m11;
-    matrix->m[2][1] = m21;
-    matrix->m[0][2] = m02;
-    matrix->m[1][2] = m12;
-    matrix->m[2][2] = m22;
-}
+#include "rotate_scale.c" // here, because its functions stand at this place in the overlay
 
 static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame) {
     s32 fade;
@@ -314,15 +222,5 @@ static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame)
     return (ModelFaceG3*)face;
 }
 
-void* MagicAddRock(RockWork* work, s32 frame) {
-    u8* pool = MODEL_POOL(work->model);
-    void* list = pool + *work->model;
-
-    work->tpage = *(u32*)list & 0xFFFF0000;
-    work->faces = 0;
-    SetSpadStack(SPAD_STACK);
-    list = AddShardsFT3(work, pool, list, frame);
-    AddShardsFT4(work, pool, list, frame);
-    ResetSpadStack();
-    return work->prim;
-}
+#define SHARDS_WORK RockWork
+#include "shards_add.c"

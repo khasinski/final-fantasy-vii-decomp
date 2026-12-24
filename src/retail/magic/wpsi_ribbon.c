@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "wpsi.h"
 
-// The points of a trail are a ring. The block of the macro counts for the choice of the registers.
+// The points of a trail are a ring.
 #define WRAP_TRAIL_INDEX(index)                                                                                        \
     do {                                                                                                               \
         if ((index) < 0) {                                                                                             \

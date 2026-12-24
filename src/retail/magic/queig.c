@@ -13,16 +13,12 @@ extern s16 g_MagicFlashZ[7];
 extern s16 g_MagicRingFrames[8];
 extern s16 g_MagicRingAngles[8];
 extern s16 g_MagicRingSizes[8];
-extern MagicBreakEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // A flash on the ground.
 void MagicDrawFlash(void) {
     SVECTOR rotation;
     MATRIX matrix;
-    VECTOR unused; // the original reserves this space
+    VECTOR scale; // unused: left over, MagicDrawFlash in queir.c scales its flash by it
     SVECTOR corners[4];
     s32 p;
     s32 flag;
@@ -71,7 +67,7 @@ void MagicDrawFlash(void) {
 // A ring on the ground; it opens, turns and closes again.
 void MagicDrawRing(void) {
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
     VECTOR scale;
     MagicBreakEffect* effect = CURRENT_EFFECT;
@@ -228,7 +224,7 @@ void MagicUpdateBreak(void) {
     }
 }
 
-void MagicStartBreak(void) {
+void MagicBeginAnimation(void) {
     MagicBreakEffect* effect;
     RockWork* work;
     s32 count;
@@ -254,8 +250,8 @@ void MagicStartBreak(void) {
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
         effect->pos.vy = 0;
         effect->radius = g_BattleModels[target].collisionRadius + 0x200;
-        if (effect->radius > 1900) {
-            effect->radius = 1900;
+        if (effect->radius > MAX_TARGET_RADIUS) {
+            effect->radius = MAX_TARGET_RADIUS;
         }
         ROCK_WORK->opz = 11;
         ROCK_WORK->speed = 8;
@@ -274,8 +270,8 @@ void MagicStartBreak(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartBreak);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

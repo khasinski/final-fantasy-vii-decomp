@@ -4,8 +4,6 @@
 extern RECT g_MagicLoadRect;
 extern u_long g_MagicLoadData[];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
-
 // Keeps the battle waiting until the part of the scene with this flag is over.
 void MagicWaitScenePart(void) {
     SatanEffect* slot = CURRENT_EFFECT;
@@ -15,16 +13,17 @@ void MagicWaitScenePart(void) {
     }
 }
 
-void MagicFlipSatanPage(void) {
-    g_MagicPrim = (g_dbIndex == 0) ? g_MagicPrimBuf0 : g_MagicPrimBuf1;
+// MagicSelectPage, but it ends with the scene and not as the last effect.
+void MagicSelectSatanPage(void) {
+    g_MagicPrimBuffer = (g_dbIndex == 0) ? g_MagicPages[0] : g_MagicPages[1];
     if (g_MagicFlags < 0) { // SCENE_DONE
-        *(s32*)g_MagicFlipSlot = -1;
+        *g_MagicPageTask = EFFECT_DONE;
     }
 }
 
 // The first part: the ground is prepared and rises as a face, until its eyes light everything up.
 void MagicStartSatan(s32 targetMask, s32 casterIndex) {
-    g_MagicFlipSlot = &g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipSatanPage)];
+    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectSatanPage)];
     BattleSetLoadTimToVram(g_MagicTimData, 3, 0x80, 0);
     BattleEnqueueLoadImage(&g_MagicLoadRect, g_MagicLoadData);
     g_BattleEffectSlots[BattleEffectRegister(MagicWaitScenePart)].phase = SCENE_FIRST_PART;

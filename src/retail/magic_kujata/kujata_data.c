@@ -23,7 +23,6 @@ extern SpriteAnim g_KujataSmokeAnim12;
 extern SpriteAnim g_KujataSmokeAnim13;
 extern SpriteAnim g_KujataSmokeAnim14;
 extern SpriteAnim g_KujataSmokeAnim15;
-extern s32 g_BattleShadowModel[];
 extern s32 g_KujataFlashModel[];
 extern s32 g_KujataIceShardModel[];
 extern s32 g_KujataWhirlModel[];
@@ -53,8 +52,8 @@ SpriteAnim* g_MagicSmokeFrames[16] = {
 };
 MATRIX g_MagicPlace = {0};
 SVECTOR g_MagicPlaceAngle = {0, 0, 0};
-ModelRenderDesc g_MagicIceRingModel = {(s32*)&g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicIceRingBase = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+ModelRenderDesc g_MagicIceRingModel = {g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicIceRingBase = {IDENTITY_ROTATION, {0, 0, 0}};
 MATRIX g_MagicSpriteMatrix = {0};
 SpriteRenderDesc g_MagicShardGlint = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -275,9 +274,9 @@ ModelRenderDesc g_MagicSphereModel = {
 ModelRenderDesc g_MagicSphereCoreModel = {
     g_KujataSphereCoreModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicSphereMatA = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -5000}};
-MATRIX g_MagicSphereMatB = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -5000}};
-MATRIX g_MagicSphereCoreMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -5000}};
+MATRIX g_MagicSphereMatA = {IDENTITY_ROTATION, {0, 0, -5000}};
+MATRIX g_MagicSphereMatB = {IDENTITY_ROTATION, {0, 0, -5000}};
+MATRIX g_MagicSphereCoreMat = {IDENTITY_ROTATION, {0, 0, -5000}};
 KujataShardWork* g_MagicSphereWork = (KujataShardWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBoltModel = {
     g_KujataBoltModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -288,7 +287,7 @@ ModelRenderDesc g_MagicBoltFlashModel = {
 };
 KujataWaveGrid* g_MagicWaveGrid = (KujataWaveGrid*)g_KujataTexture;
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x400}, {0, 0x400, 0}}, {0, -1250, 0x3000}};
-MATRIX g_MagicWaveMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {768, 0, 256, 256};
 s32 g_MagicWaveQuadPage = 0;
 CVECTOR g_MagicWaveColor = {128, 128, 128, 0};

@@ -1,24 +1,7 @@
 #ifndef MAGIC_AWA_H
 #define MAGIC_AWA_H
 
-#include "beam_spark.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is; of the beam: its rotation
-    s16 angle;
-    s16 phase;
-    s16 length;
-    s16 growth;
-    s16 target;
-    s16 pad1E;
-} MagicBubbleEffect;
-
-extern MagicBubbleEffect g_BattleEffectSlots[];
-extern u_long g_MagicTexture[];
-
-void MagicSpawnPath(s32 target, s32 caster);
+#include "spark_beam.h"
+#include "launch.h"
 
 #endif

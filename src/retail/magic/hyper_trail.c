@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hyper.h"
+#include "hit_draw.h"
 
 #define THROW_FRAME 54
 #define BREAK_FRAME 60 // the bottle hits the ground
@@ -15,12 +16,8 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicLastPos;
 extern SVECTOR g_MagicDirection;
-extern u_long g_MagicTexture[];
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
-void MagicDrawBattleImpact(void);
-
-// A trail in the direction the caster's hand moves.
+// A trail at the caster's hand, in the direction his body moves.
 void MagicDrawTrail(void) {
     MATRIX world;
     MATRIX view;

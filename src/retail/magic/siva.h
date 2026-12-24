@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_SIVA_H
 
 #include "effect.h"
+#include "view.h"
+#include "work_types.h"
 
 // Shiva: snow drifts in while the summon appears, she gathers cold in her hand and lets it go
 // over the targets, and the ice around them bursts.
@@ -55,16 +57,6 @@ typedef struct {
 
 // Matrices and what they are made of, kept in the scratchpad.
 typedef struct {
-    SVECTOR rotation;
-    MATRIX matrix;
-} RotationWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} ScaleWork;
-
-typedef struct {
     s32 pad[2];
     VECTOR scale;
     MATRIX matrix;
@@ -83,13 +75,12 @@ extern SVECTOR g_MagicHandPos;
 extern s32* g_MagicIceModels[ICE_COUNT];
 extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicApplyForces(MagicParticle* particle);
 s32 MagicUpdateParticles(void);
 void MagicClearParticles(void);
-MagicParticle* MagicSpawnParticle(SVECTOR* pos, SVECTOR* velocity, s32 life);
+MagicParticle* MagicAddParticle(SVECTOR* pos, SVECTOR* velocity, s32 life);
 void MagicClearPuffs(void);
-MagicPuff* MagicSpawnPuff(void (*draw)(MagicPuff* puff));
+MagicPuff* MagicAddPuff(void (*draw)(MagicPuff* puff));
 void MagicUpdatePuffs(void);
 void MagicSetForces(MagicForce* forces);
 void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim);

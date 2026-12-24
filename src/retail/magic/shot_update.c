@@ -3,15 +3,13 @@
 #include "shot.h"
 
 extern s16 g_MagicShotCount;
-extern u_long g_MagicTexture[];
-void MagicDrawSequence(void);
 
 // Twenty frames of flight, then the ring and a shower of small explosions.
 void MagicUpdateShot(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in shot_update_triple.c has them
-    SVECTOR unused; // the original reserves this space, MagicUpdatePath has it too
+    SVECTOR offset;
     SVECTOR direction;
     MATRIX matrix;
     s16 i;
@@ -30,7 +28,7 @@ void MagicUpdateShot(void) {
     }
     if (effect->frame == SHOT_FLIGHT) {
         BattleQueueTargetImpact(effect->target);
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, AKAO_PAN_CENTER);
     }
@@ -72,7 +70,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattlePlaySoundAtActor(0x188, caster, AKAO_PAN_CENTER);
 #ifndef RETAIL_JP
     g_MagicShotCount = 0;
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0xC00, 10);
 #endif
 }

@@ -41,7 +41,7 @@ extern VECTOR g_MagicShardScale;
     corners[1] = MODEL_VERTEX(pool, face.ft3[1].v1);                                                                   \
     corners[2] = MODEL_VERTEX(pool, face.ft3[1].v2);                                                                   \
     gte_stflg(&flag);                                                                                                  \
-    if (!(flag & MODEL_CLIP_FLAGS) && shard->fade < SHARD_FADE_END) {                                                  \
+    if (!(flag & GTE_CLIP_FLAGS) && shard->fade < SHARD_FADE_END) {                                                  \
         gte_avsz3();                                                                                                   \
         prim->tag = 7 << 24;                                                                                           \
         gte_stotz(&otz);                                                                                               \
@@ -153,7 +153,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer,
         corners[2] = MODEL_VERTEX(pool, face.ft4[1].v2);
         corners[3] = MODEL_VERTEX(pool, face.ft4[1].v3);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stsxy3(&quad->x0, &quad->x1, &quad->x2);
             gte_ldv0(&vertices[3]);
             gte_rtps();

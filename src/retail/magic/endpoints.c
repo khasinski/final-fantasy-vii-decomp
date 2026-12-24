@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "launch.h"
 
 #ifndef MAGIC_SOURCE_BONE
 #define MAGIC_SOURCE_BONE 0
@@ -8,10 +9,10 @@
 
 typedef struct {
     s16 startFrame;
-    s16 animationFrame;
+    s16 frame;
     SVECTOR from;
     SVECTOR to;
-#ifdef MAGIC_EARLY_TARGET
+#ifdef MAGIC_EARLY_TARGET // where MagicUpdatePath of the effect looks for it
     u8 pad14[4];
     s16 target;
     u8 pad1A[6];
@@ -33,6 +34,8 @@ extern SVECTOR g_MagicPathStart;
 #define PATH_START (&effect->from)
 #endif
 
+// Starts the attack on one target: MagicUpdatePath of the effect finds the place of the bone MAGIC_SOURCE_BONE of the
+// caster, that of the target and its number in the slot. With MAGIC_SHARED_START the first of them is in a variable.
 void MagicSpawnPath(s32 target, s32 caster) {
     MagicPathEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 

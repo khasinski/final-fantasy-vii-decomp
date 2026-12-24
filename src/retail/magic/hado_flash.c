@@ -6,6 +6,7 @@
 
 extern SpriteRenderDesc g_MagicFlash;
 
+// The flash where the beam leaves the caster: it flickers, shrinks and fades in its last frames.
 void MagicDrawFlash(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
     s16 level;

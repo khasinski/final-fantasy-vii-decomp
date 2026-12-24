@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 #ifndef SHOCKWAVE_FRAMES
 #define SHOCKWAVE_FRAMES 30
@@ -15,7 +16,7 @@ void MagicDrawShockwave(void) {
     SVECTOR rotation;
     MATRIX view;
     MATRIX world;
-    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     rotation.vx = 0;
     rotation.vy = effect->frame << 6;

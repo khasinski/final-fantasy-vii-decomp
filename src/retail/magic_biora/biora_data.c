@@ -1,19 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect biora, after its pictures and models.
+#define PALETTE_ROW 484
 #include "../magic/effect_data.h"
 #include "../magic/biora.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 484 + (row))
-
-extern MagicBlobModel g_BioraBlobData1[];
-extern MagicBlobModel g_BioraBlobData2[];
-extern MagicBlobModel g_BioraBlobData3[];
-extern MagicBlobModel g_BioraBlobData4[];
-extern MagicBlobModel g_BioraBlobData5[];
-extern MagicBlobModel g_BioraBlobData6[];
-extern MagicBlobModel g_BioraBlobData7[];
-extern MagicBlobModel g_BioraBlobData8[];
+extern s32 g_BioraBlobData1[];
+extern s32 g_BioraBlobData2[];
+extern s32 g_BioraBlobData3[];
+extern s32 g_BioraBlobData4[];
+extern s32 g_BioraBlobData5[];
+extern s32 g_BioraBlobData6[];
+extern s32 g_BioraBlobData7[];
+extern s32 g_BioraBlobData8[];
 
 static SPRITE_ANIM(6) s_SplashAnim = {
     SPRITE_ANIM_MARK, 6, {
@@ -39,12 +37,12 @@ static SPRITE_ANIM(7) s_BubbleAnim = {
 };
 
 ModelRenderDesc g_MagicBlob = {0, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
-MagicBlobModel* g_MagicBlobModels[BLOB_COUNT] = {
+s32* g_MagicBlobModels[BLOB_COUNT] = {
     g_BioraBlobData1, g_BioraBlobData2, g_BioraBlobData3, g_BioraBlobData4,
 };
-MagicBlobModel* g_MagicBlobShapes[BLOB_COUNT] = {
+s32* g_MagicBlobShapes[BLOB_COUNT] = {
     g_BioraBlobData5, g_BioraBlobData6, g_BioraBlobData7, g_BioraBlobData8,
 };
-MATRIX g_MagicBlobMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicBlobMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SpriteRenderDesc g_MagicSplash = {(SpriteAnim*)&s_SplashAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicBubble = {(SpriteAnim*)&s_BubbleAnim, {128, 128, 128, SPRITE_POLY}};

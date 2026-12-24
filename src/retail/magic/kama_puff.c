@@ -4,6 +4,7 @@
 extern s32 g_MagicPuffFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicPuff;
 
+// A puff that rises until its animation ends.
 void MagicDrawPuff(void) {
     MagicSickleEffect* effect = CURRENT_EFFECT;
 

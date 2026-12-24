@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_JAMMER_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // Chips fly from the caster to the target, which a pulse and puffs of smoke surround (jammer, jammer2, daionpa).
 typedef struct {
@@ -27,7 +28,7 @@ extern MagicJammerEffect g_BattleEffectSlots[];
 #define PUFF_SPREAD 600
 
 void MagicDrawPuff(void);
-void MagicDrawPulse(void);
+void MagicDrawScreenWave(void);
 void MagicDrawChip(void);
 void MagicUpdateAttack(void);
 

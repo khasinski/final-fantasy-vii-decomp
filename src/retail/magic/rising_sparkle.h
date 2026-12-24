@@ -22,6 +22,8 @@ extern SVECTOR g_MagicDirection;
 extern s32 g_MagicSparkleCount; // in a ring
 extern s32 g_MagicTargetCount;
 
+void MagicDrawSparkle(void);
+void MagicUpdateSparkles(void);
 void MagicSpawnSparkles(s32 target, s32 caster);
 
 #endif

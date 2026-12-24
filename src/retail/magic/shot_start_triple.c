@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "shot.h"
-
-extern u_long g_MagicTexture[];
-
-void MagicSpawnPath(s32 target, s32 caster);
+#include "launch.h"
 
 void MagicStart(s32 targetMask, s32 caster) {
     BattleEffectRegister(MagicFlipPage);

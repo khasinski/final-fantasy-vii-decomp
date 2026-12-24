@@ -33,12 +33,18 @@ typedef struct {
 
 #define SHATTER_WORK ((ShatterWork*)0x1F800000)
 
+// By how far the shard is away: x, y and z of the function
+#define MOVE_VERTEX(n)                                                                                                 \
+    work->vertices[n].vx += x;                                                                                         \
+    work->vertices[n].vy += y;                                                                                         \
+    work->vertices[n].vz += z;
+
 extern MagicShard g_MagicShards[][24];
 
 #define CORNER_COUNT 4
 extern s16 g_MagicCornerFrames[CORNER_COUNT];
 
 void MagicBreakModel(ShatterWork* work);
-void* MagicAddBrokenModel(ShatterWork* work, s32 frame);
+void* MagicAddShards(ShatterWork* work, s32 frame);
 
 #endif

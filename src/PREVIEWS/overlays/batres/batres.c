@@ -1,13 +1,14 @@
 //! PSYQ=3.3 CC1=2.7.2
 
-#include "battle/battle.h"
+// Versions: the demo and the first Japanese release define nothing. RETAIL stands for all the later releases, where a
+// character without HP does not get any from a level gained in reserve.
+
 #include "battle/battle_private.h"
 #include "main/main_private.h"
 #include "menu/levelup.h"
 
 typedef LevelUpRow BatresRow;
 
-#define NUM_CHAR_RECORDS LEN(Savemap.party)
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
 
@@ -18,32 +19,50 @@ typedef LevelUpRow BatresRow;
 #define BATTLE_RESULT_LOST 0x1
 #define BATTLE_RESULT_NOT_WON 0x8 // ran away, or no enemy was beaten
 
-// The last entries of BatresRow.stat and BatresRow.curve
-enum { ROW_HP = 6, ROW_MP, CURVE_EXP };
+// BattleUnit.idleActionOverride
+#define IDLE_VICTORY 12
+#define IDLE_ESCAPED 14
 
+#define MESSAGE_DEFEAT 8 // battle message, shown when the party has lost
+
+// Savemap.memory_bank_4: AP of all battles, four bytes
+#define BANK4_TOTAL_AP 2
+
+// The last entries of BatresRow.stat and BatresRow.curve
+enum { ROW_HP = STAT_LUCK + 1, ROW_MP, CURVE_EXP };
+
+// The first index of g_StatGrowthRolls
+enum { ROLLS_STAT, ROLLS_HP, ROLLS_MP };
+
+// in BATTLE
 void BattleQueueMessage(s32 stringId);
+void BattleGiveApToEquippedMateria(s32 partyId, s32 ap); // s16 and u16 there, but no conversion is made here
+
+// in the main program
 s32 SysCountActiveBits(u32 mask);
 void SysLoadNextModule(void);
 void SysResetObtainedMateria(void);
 void SysMenuInitBattleResult(void);
-void BattleGiveApToEquippedMateria(s32 slot, s32 ap);
-static void CommitBattleResults(s32 hpOverride, s32 mpOverride);
+void SysResultsExpInit(s32 absentMask);
+u8 SysGetRandomByteFromTable(void);
+
+static void CommitBattleResults(s32 sharedHp, s32 sharedMp);
 static void LearnEnemySkills(SavePartyMember* c, u32 skills);
-static void GiveSharedExp(s32 mask);
+static void GiveReserveExp(s32 mask);
 static void ResetBattleResults(void);
 static void GivePartyMemberExp(SavePartyMember* c, s32 exp, s32 slot);
 static void LoadResultsRow(BatresRow* p, SavePartyMember* c);
 static void StoreResultsRow(BatresRow* p, SavePartyMember* c);
 static void InitResultsRow(BatresRow* p);
 static void GiveExp(BatresRow* p);
-static void GrowStat(BatresRow* p, s32 gauge);
+static void GrowStat(BatresRow* p, s32 stat);
 static void GrowMaxHp(BatresRow* p);
 static void GrowMaxMp(BatresRow* p);
 static s32 CalcTotalExp(BatresRow* p, s32 level);
 s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits);
 
-// Ends the battle: waits for the last effects, then hands exp, ap, gil and
-// items to the results screen.
+// Ends the battle: plays its last pose and music, writes the inventory and the state of the party back to the save
+// data, and hands EXP, AP, gil and items to the results screen.
 void BattleResultsMain(void) {
     s32 renderMode;
     s32 absent;
@@ -54,8 +73,8 @@ void BattleResultsMain(void) {
     s32 numItems;
     s32 i;
     s32 j;
-    s32 numRevived;
-    s32 numAlive;
+    s32 numMerged;
+    s32 numPresent;
     s32 busy;
     s32 type;
     s32 table;
@@ -85,23 +104,25 @@ void BattleResultsMain(void) {
             g_BatresShared.savedEnemyHP.enemyHP[table][i] = g_BattleState.combatant[i + START_ENEMY].curHP;
         }
     }
-    // members revived by the results get the average of what the others have left
+    // The Transform of Cait Sith has merged the party into one unit. Each of the merged members gets an equal share of
+    // the HP and MP that are left.
     if (g_BattleWork.reviveMask) {
-        numRevived = SysCountActiveBits(g_BattleWork.reviveMask);
-        numAlive = 0;
-        for (i = 0; i < NUM_PARTY + 1; i++) {
+        numMerged = SysCountActiveBits(g_BattleWork.reviveMask);
+        numPresent = 0;
+        for (i = 0; i < START_ENEMY; i++) {
             if (g_BattleState.combatant[i].actorId != -1) {
-                numAlive++;
+                numPresent++;
                 hp += g_BattleState.combatant[i].curHP;
                 mp += g_BattleState.combatant[i].curMP;
             }
         }
-        hp /= numRevived;
-        mp /= numRevived;
-        if (numAlive == 0) {
+        hp /= numMerged;
+        mp /= numMerged;
+        if (numPresent == 0) {
             g_BattleWork.reviveMask = 0;
         }
     }
+    // from here on `flags` has bits of BattleEndFlags and of BattleEventType, which do not collide
     if (g_BattleData.flags & EVENT_BATTLE_SQUARE) {
         flags |= EVENT_BATTLE_SQUARE;
     }
@@ -134,20 +155,20 @@ void BattleResultsMain(void) {
         if (flags & BATTLE_END_DEFEAT) {
             if (!(flags & EVENT_BATTLE_SQUARE)) {
                 wait = 30;
-                BattleQueueMessage(8);
+                BattleQueueMessage(MESSAGE_DEFEAT);
                 g_BattleGameOverMusicPending = 1;
             }
         } else if (flags & BATTLE_END_ESCAPED) {
             if (!(flags & EVENT_BATTLE_SQUARE)) {
                 wait = 8;
                 for (i = 0; i < NUM_PARTY; i++) {
-                    g_BattleState.combatant[i].idleActionOverride = 14;
+                    g_BattleState.combatant[i].idleActionOverride = IDLE_ESCAPED;
                 }
             }
         } else if ((g_BattleData.activeEncounter.setup.flags & SETUP_VICTORY_POSE) &&
                    !(g_BattleData.flags & EVENT_BATTLE_NO_VICTORY_POSE)) {
             for (i = 0; i < NUM_PARTY; i++) {
-                g_BattleState.combatant[i].idleActionOverride = 12;
+                g_BattleState.combatant[i].idleActionOverride = IDLE_VICTORY;
             }
             wait = 49;
             g_BattleVictoryMusicPending = 1;
@@ -215,7 +236,7 @@ void BattleResultsMain(void) {
                 g_BattleRewards.gil += g_BattleState.combatant[i + START_ENEMY].gil;
                 g_BattleRewards.ap += enemy->ap;
                 if (!(g_BattleWork.turn[i + START_ENEMY].miscFlags & (BATTLE_MISC_UNSTEALABLE | BATTLE_MISC_MORPHED))) {
-                    drop = BattleGetRndItemIdForSteal(enemy, 0, 0, 0x100);
+                    drop = BattlePickEnemyItem(enemy, 0, 0, 0x100); // 0: items to drop
                     if (drop != 0xFFFF) {
                         for (j = 0; j < numItems; j++) {
                             if (g_BattleRewards.items[j].id == drop) {
@@ -237,7 +258,7 @@ void BattleResultsMain(void) {
         }
         SysResetObtainedMateria();
         for (i = 0; i < NUM_PARTY; i++) {
-            for (j = 0; j < NUM_CHAR_RECORDS; j++) {
+            for (j = 0; j < NUM_CHARACTERS; j++) {
                 if (Savemap.partyID[i] == Savemap.party[j].char_id) {
                     exp = 0;
                     absent &= ~(1 << Savemap.partyID[i]);
@@ -260,7 +281,7 @@ void BattleResultsMain(void) {
                 }
             }
         }
-        GiveSharedExp(absent);
+        GiveReserveExp(absent);
     }
     CommitBattleResults(hp, mp);
     BattleStopAllSounds();
@@ -270,11 +291,15 @@ void BattleResultsMain(void) {
     }
 }
 
-static void CommitBattleResults(s32 hpOverride, s32 mpOverride) {
+// Writes the party back to the save data. sharedHp and sharedMp are for the members in reviveMask.
+static void CommitBattleResults(s32 sharedHp, s32 sharedMp) {
     SavePartyMember* c;
     SavePartyMember* src;
     SavePartyMember* dst;
-    u8 totalAp[4];
+    union {
+        u8 bytes[4];
+        s32 value;
+    } totalAp; // not aligned in the save data
     u32 i;
     s32 unitSlot;
     s32 j;
@@ -284,25 +309,25 @@ static void CommitBattleResults(s32 hpOverride, s32 mpOverride) {
     s32 id;
     s32 leader;
 
-    for (i = 0; i < sizeof(totalAp); i++) { // not aligned in the save
-        totalAp[i] = Savemap.memory_bank_4[i + 2];
-    }
-    *(s32*)totalAp += g_BattleRewards.ap;
     for (i = 0; i < sizeof(totalAp); i++) {
-        Savemap.memory_bank_4[i + 2] = totalAp[i];
+        totalAp.bytes[i] = Savemap.memory_bank_4[BANK4_TOTAL_AP + i];
+    }
+    totalAp.value += g_BattleRewards.ap;
+    for (i = 0; i < sizeof(totalAp); i++) {
+        Savemap.memory_bank_4[BANK4_TOTAL_AP + i] = totalAp.bytes[i];
     }
     for (unitSlot = 0; unitSlot < NUM_PARTY; unitSlot++) {
         hp = g_BattleState.combatant[unitSlot].curHP;
         mp = g_BattleState.combatant[unitSlot].curMP;
         id = g_BattlePartyIDs[unitSlot];
         if ((g_BattleWork.reviveMask >> unitSlot) & 1) {
-            hp = hpOverride;
-            mp = mpOverride;
+            hp = sharedHp;
+            mp = sharedMp;
         }
         if (hp == LUCKY_7777) { // All Lucky 7s do not outlast the battle
             hp = 1;
         }
-        for (j = 0; j < NUM_CHAR_RECORDS; j++) {
+        for (j = 0; j < NUM_CHARACTERS; j++) {
             c = &Savemap.party[j];
             if (id == c->char_id) {
                 c->curHP = hp;
@@ -310,7 +335,7 @@ static void CommitBattleResults(s32 hpOverride, s32 mpOverride) {
                 c->limit_charge = g_BattleWork.party[unitSlot].limitBar;
                 c->status_flags = g_BattleState.combatant[unitSlot].status & (STATUS_SADNESS | STATUS_FURY);
                 if (g_BattleState.setupFlags & BATTLE_MODE_LEARN_LIMITS) {
-                    if (c->char_id == 0) {
+                    if (c->char_id == CHAR_CLOUD) {
                         for (k = 0; k < NUM_CHARACTER_LIMITS; k++) {
                             if (SysGetLimitCmdId(id, k) != LIMIT_CMD_NONE) {
                                 c->limit_learn |= 1 << k;
@@ -324,19 +349,21 @@ static void CommitBattleResults(s32 hpOverride, s32 mpOverride) {
             }
         }
     }
+    // what happened in the Battle Square does not last
     if (g_BattleData.flags & EVENT_BATTLE_SQUARE) {
         leader = g_BattleSquareSavedMember.char_id;
-        for (j = 0; j < NUM_CHAR_RECORDS; j++) {
+        for (j = 0; j < NUM_CHARACTERS; j++) {
             if (leader == Savemap.party[j].char_id) {
                 dst = &Savemap.party[j];
                 src = &g_BattleSquareSavedMember;
-                *dst = *src;
+                *dst = *src; // a copy without the pointers compiles to other registers
                 return;
             }
         }
     }
 }
 
+// Adds the skills to every Enemy Skill materia of the character. They stand in place of its AP.
 static void LearnEnemySkills(SavePartyMember* c, u32 skills) {
     u32 bits;
     s32 i;
@@ -355,16 +382,17 @@ static void LearnEnemySkills(SavePartyMember* c, u32 skills) {
     }
 }
 
-static void GiveSharedExp(s32 mask) {
+// Gives half of the EXP to the characters in `mask`, who were not in the party.
+static void GiveReserveExp(s32 mask) {
     SavePartyMember* c;
     s32 hp;
     s32 mp;
     s32 i;
     u8 id;
 
-    for (i = 0; i < NUM_CHAR_RECORDS; i++) {
+    for (i = 0; i < NUM_CHARACTERS; i++) {
         id = Savemap.party[i].char_id;
-        if (id < NUM_CHAR_RECORDS && ((mask >> id) & 1)) {
+        if (id < NUM_CHARACTERS && ((mask >> id) & 1)) {
             c = &Savemap.party[i];
             hp = c->hp_base;
             mp = c->mp_base;
@@ -401,46 +429,46 @@ static void ResetBattleResults(void) {
         g_BattleRewards.levels[i].level = 0;
     }
     for (i = 0; i < NUM_PARTY; i++) {
-        if (Savemap.partyID[i] == 0xFF) {
+        if (Savemap.partyID[i] == CHAR_EMPTY) {
             mask |= 1 << i;
         }
     }
     SysResultsExpInit(mask);
 }
 
+// slot: party slot whose EXP the results screen counts up, -1 = none
 static void GivePartyMemberExp(SavePartyMember* c, s32 exp, s32 slot) {
     BatresRow row;
     s32 i;
 
     LoadResultsRow(&row, c);
     if (slot != -1) {
-        g_BatresShared.summary.expFrac[slot] = 0;
-        g_BatresShared.summary.startLevel[slot] = row.level;
+        g_ResultsExp.fraction[slot] = 0;
+        g_ResultsExp.startLevel[slot] = row.level;
     }
     InitResultsRow(&row);
     row.expGain = exp;
     GiveExp(&row);
     if (slot != -1) {
-        g_BatresShared.summary.exp[slot] = row.exp;
-        g_BatresShared.summary.displayExp[slot] = row.expStart;
-        g_BatresShared.summary.levelExp[slot][0] = row.startLevelExp;
-        for (i = 0; i < LEN(g_BatresShared.summary.levelExp[0]) - 1; i++) {
-            g_BatresShared.summary.levelExp[slot][i + 1] = row.nextLevelExp[i];
+        g_ResultsExp.target[slot] = row.exp;
+        g_ResultsExp.exp[slot] = row.expStart;
+        g_ResultsExp.levelExp[slot][0] = row.startLevelExp;
+        for (i = 0; i < LEN(g_ResultsExp.levelExp[0]) - 1; i++) {
+            g_ResultsExp.levelExp[slot][i + 1] = row.nextLevelExp[i];
         }
     }
     StoreResultsRow(&row, c);
 }
 
-// Load a party member's saved stats into a results row.
 static void LoadResultsRow(BatresRow* p, SavePartyMember* c) {
     p->charId = c->char_id;
     p->level = c->level;
-    p->baseStat[0] = c->strength;
-    p->baseStat[1] = c->vitality;
-    p->baseStat[2] = c->magic;
-    p->baseStat[3] = c->spirit;
-    p->baseStat[4] = c->dexterity;
-    p->baseStat[5] = c->luck;
+    p->baseStat[STAT_STRENGTH] = c->strength;
+    p->baseStat[STAT_VITALITY] = c->vitality;
+    p->baseStat[STAT_MAGIC] = c->magic;
+    p->baseStat[STAT_SPIRIT] = c->spirit;
+    p->baseStat[STAT_DEXTERITY] = c->dexterity;
+    p->baseStat[STAT_LUCK] = c->luck;
     p->baseStat[ROW_HP] = c->hp_base;
     p->baseStat[ROW_MP] = c->mp_base;
     p->expStart = c->exp;
@@ -448,12 +476,12 @@ static void LoadResultsRow(BatresRow* p, SavePartyMember* c) {
 
 static void StoreResultsRow(BatresRow* p, SavePartyMember* c) {
     c->level = p->level;
-    c->strength = p->stat[0];
-    c->vitality = p->stat[1];
-    c->magic = p->stat[2];
-    c->spirit = p->stat[3];
-    c->dexterity = p->stat[4];
-    c->luck = p->stat[5];
+    c->strength = p->stat[STAT_STRENGTH];
+    c->vitality = p->stat[STAT_VITALITY];
+    c->magic = p->stat[STAT_MAGIC];
+    c->spirit = p->stat[STAT_SPIRIT];
+    c->dexterity = p->stat[STAT_DEXTERITY];
+    c->luck = p->stat[STAT_LUCK];
     c->hp_base = p->stat[ROW_HP];
     c->mp_base = p->stat[ROW_MP];
     c->exp = p->exp;
@@ -485,7 +513,7 @@ static void InitResultsRow(BatresRow* p) {
 
 static void GiveExp(BatresRow* p) {
     s32 i;
-    s32 g;
+    s32 stat;
     s32 lv;
     u32 next;
 
@@ -507,8 +535,8 @@ static void GiveExp(BatresRow* p) {
         if (p->exp < next) {
             break;
         }
-        for (g = 0; g < ROW_HP; g++) {
-            GrowStat(p, g);
+        for (stat = 0; stat < ROW_HP; stat++) {
+            GrowStat(p, stat);
         }
         GrowMaxHp(p);
         GrowMaxMp(p);
@@ -518,6 +546,7 @@ static void GiveExp(BatresRow* p) {
     }
 }
 
+// EXP needed to rise from level 1 past `level`. Also picks the level bracket for the growth.
 static s32 CalcTotalExp(BatresRow* p, s32 level) {
     s32 total;
     s32 i;
@@ -537,6 +566,7 @@ static s32 CalcTotalExp(BatresRow* p, s32 level) {
     return total;
 }
 
+// Column of g_StatGrowthRolls: how far a stat is behind its curve, plus a random number from 1 to 8.
 static s32 RollGrowthRank(s32 difference) {
     s32 v;
 
@@ -549,9 +579,9 @@ static s32 RollGrowthRank(s32 difference) {
     return v;
 }
 
-static s32 CalcStatGrowth(BatresRow* p, s32 level, s32 gauge) {
-    return g_StatGrowthCurves[p->curve[gauge]][p->tier].mul * level / 100 +
-           g_StatGrowthCurves[p->curve[gauge]][p->tier].add;
+static s32 CalcStatGrowth(BatresRow* p, s32 level, s32 stat) {
+    return g_StatGrowthCurves[p->curve[stat]][p->tier].mul * level / 100 +
+           g_StatGrowthCurves[p->curve[stat]][p->tier].add;
 }
 
 static s32 CalcHpGrowth(BatresRow* p, s32 level) {
@@ -564,14 +594,15 @@ static s32 CalcMpGrowth(BatresRow* p, s32 level) {
            g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].add * 2;
 }
 
-static void GrowStat(BatresRow* p, s32 gauge) {
+static void GrowStat(BatresRow* p, s32 stat) {
     s32 v;
 
-    v = p->stat[gauge] + g_StatGrowthRolls[0][RollGrowthRank(CalcStatGrowth(p, p->level + 1, gauge) - p->stat[gauge])];
+    v = p->stat[stat] +
+        g_StatGrowthRolls[ROLLS_STAT][RollGrowthRank(CalcStatGrowth(p, p->level + 1, stat) - p->stat[stat])];
     if (v >= 101) {
         v = 100;
     }
-    p->stat[gauge] = v;
+    p->stat[stat] = v;
 }
 
 static void GrowMaxHp(BatresRow* p) {
@@ -581,7 +612,8 @@ static void GrowMaxHp(BatresRow* p) {
 
     cur = CalcHpGrowth(p, p->level);
     next = CalcHpGrowth(p, p->level + 1);
-    v = p->stat[ROW_HP] + (next - cur) * g_StatGrowthRolls[1][RollGrowthRank(cur * 100 / p->stat[ROW_HP] - 100)] / 100;
+    v = p->stat[ROW_HP] +
+        (next - cur) * g_StatGrowthRolls[ROLLS_HP][RollGrowthRank(cur * 100 / p->stat[ROW_HP] - 100)] / 100;
     if (v >= 10000) {
         v = 9999;
     }
@@ -595,14 +627,15 @@ static void GrowMaxMp(BatresRow* p) {
 
     cur = CalcMpGrowth(p, p->level);
     next = CalcMpGrowth(p, p->level + 1);
-    v = p->stat[ROW_MP] + (next - cur) * g_StatGrowthRolls[2][RollGrowthRank(cur * 100 / p->stat[ROW_MP] - 100)] / 100;
+    v = p->stat[ROW_MP] +
+        (next - cur) * g_StatGrowthRolls[ROLLS_MP][RollGrowthRank(cur * 100 / p->stat[ROW_MP] - 100)] / 100;
     if (v >= 1000) {
         v = 999;
     }
     p->stat[ROW_MP] = v;
 }
 
-// Counts kills and limit break uses and sets the limit breaks they teach. Returns the newly learned ones
+// Counts kills and Limit Break uses and sets the Limits they teach, three bits per level. Returns the new ones.
 s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits) {
     s32 killCount;
     s32 learned;
@@ -620,7 +653,7 @@ s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits) {
     if (killCount > 0xFFFF) {
         killCount = 0xFFFF;
     }
-    if (charId < NUM_CHAR_RECORDS) {
+    if (charId < NUM_CHARACTERS) {
         s32 bit;
         s32 i;
 
@@ -640,18 +673,18 @@ s32 LearnLimitBreaks(SavePartyMember* c, s32 kills, s32 limits) {
         if (uses > 0xFFFF) {
             uses = 0xFFFF;
         }
-        if (charId < NUM_CHAR_RECORDS) {
+        if (charId < NUM_CHARACTERS) {
             u16* need;
             s32 bit;
             s32 i;
 
-            // using a limit teaches the second one of its level
+            // using the Limits of a level teaches its second and third one
             bit = 1 << 1;
             need = g_CharacterTable[charId].limitUses[level];
             for (i = 0; i < level; i++) {
                 bit <<= 3;
             }
-            for (i = 0; i < 2; i++) {
+            for (i = 0; i < LEN(g_CharacterTable[charId].limitUses[level]); i++) {
                 if (!(learned & bit) && need[i] != 0xFFFF && uses >= need[i]) {
                     learned |= bit;
                 }

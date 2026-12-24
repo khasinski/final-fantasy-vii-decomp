@@ -14,16 +14,9 @@
 #define COLUMN_WIDTH 0x3000
 #define COLUMNS_FRAMES 15
 
-// The renderers' variables, in the scratchpad.
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} MagicLightWork;
-
 #define CHUNK_VERTICES 259
 
 extern SVECTOR g_MagicChunkVertices[CHUNK_VERTICES];
-extern MagicLightWork* g_MagicChunkWork;
 extern ModelRenderDesc g_MagicChunk;
 
 // The shape changes every frame while the chunk flies around the middle.
@@ -61,8 +54,6 @@ void MagicDrawChunk(void) {
 }
 
 extern ModelRenderDesc g_MagicShaft;
-extern MagicLightWork* g_MagicShaftWork;
-
 
 void MagicDrawShaft(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
@@ -122,7 +113,7 @@ void MagicAddShafts(void) {
 extern ModelRenderDesc g_MagicFlare;
 extern MATRIX g_MagicFlareMatrix;
 
-// Flies the way of its angles and fades there.
+// Flies as far as its angles say and fades there.
 void MagicDrawFlare(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -156,7 +147,6 @@ void MagicDrawFlare(void) {
 }
 
 extern ModelRenderDesc g_MagicColumn;
-extern MagicLightWork* g_MagicColumnWork;
 extern s32 g_MagicColumnAngle;
 
 void MagicDrawColumn(void) {
@@ -196,11 +186,11 @@ void MagicDrawColumn(void) {
 void MagicAddColumns(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     MagicGospelEffect* column;
-    s32 count;
+    s32 rate;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * 256) & 0xFF) + 256; count >= 256;) {
-            count -= 256;
+        for (rate = WITH_FRACTION(ONE_PIECE, effect->frame); rate >= ONE_PIECE;) {
+            rate -= ONE_PIECE;
             column = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawColumn)];
             g_MagicColumnAngle += (rand() & 0x7FF) + 1024;
             column->pos.vx = rsin(g_MagicColumnAngle) * 500 >> 12;

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "model_prims.h"
 #include "deadsef.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
 extern SVECTOR* g_MagicCorners;
@@ -50,9 +51,9 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         shard++;
         pos++;
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            ft3->tag = 7 << 24;
+            ft3->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
             addPrim(&ot[otz >> (14 - shift)], ft3);
             gte_stsxy3(&ft3->x0, &ft3->x1, &ft3->x2);
@@ -77,7 +78,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
                 PRIM_WORD(ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, rgb);
             }
             if (desc->flags & MODEL_SEMI_TRANS) {
-                ft3->code |= 2;
+                ft3->code |= PRIM_TRANS;
             }
             ft3++;
         }
@@ -96,7 +97,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         gte_ldv3(&g_MagicCorners[0], &g_MagicCorners[1], &g_MagicCorners[2]);
         gte_rtpt();
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stsxy3(&ft4->x0, &ft4->x1, &ft4->x2);
             corners = g_MagicCorners;
             ADD_CORNER(corners[2], shard->corners[3], pos);
@@ -106,7 +107,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             gte_stsxy(&ft4->x3);
             gte_avsz4();
             gte_stotz(&otz);
-            ft4->tag = 9 << 24;
+            ft4->tag = PRIM_LENGTH(9);
             addPrim(&ot[otz >> (14 - shift)], ft4);
             PRIM_WORD(ft4->u0) = face.ft4->uv0;
             PRIM_HALF(ft4->u1) = face.ft4->uv1;
@@ -130,7 +131,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
                 PRIM_WORD(ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, rgb);
             }
             if (desc->flags & MODEL_SEMI_TRANS) {
-                ft4->code |= 2;
+                ft4->code |= PRIM_TRANS;
             }
             ft4++;
         }
@@ -153,9 +154,9 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         shard++;
         pos++;
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            g3->tag = 6 << 24;
+            g3->tag = PRIM_LENGTH(6);
             gte_stotz(&otz);
             addPrim(&ot[otz >> (14 - shift)], g3);
             gte_stsxy3(&g3->x0, &g3->x1, &g3->x2);
@@ -171,7 +172,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
                 PRIM_WORD(g3->r2) = face.g3->rgb2;
             }
             if (desc->flags & MODEL_SEMI_TRANS) {
-                g3->code |= 2;
+                g3->code |= PRIM_TRANS;
             }
             g3++;
         }
@@ -190,7 +191,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         gte_ldv3(&g_MagicCorners[0], &g_MagicCorners[1], &g_MagicCorners[2]);
         gte_rtpt();
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stsxy3(&g4->x0, &g4->x1, &g4->x2);
             corners = g_MagicCorners;
             ADD_CORNER(corners[2], shard->corners[3], pos);
@@ -200,7 +201,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
             gte_stsxy(&g4->x3);
             gte_avsz4();
             gte_stotz(&otz);
-            g4->tag = 8 << 24;
+            g4->tag = PRIM_LENGTH(8);
             addPrim(&ot[otz >> (14 - shift)], g4);
             if (*fade != 0) {
                 gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
@@ -219,7 +220,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
                 PRIM_WORD(g4->r3) = face.g4->rgb3;
             }
             if (desc->flags & MODEL_SEMI_TRANS) {
-                g4->code |= 2;
+                g4->code |= PRIM_TRANS;
             }
             g4++;
         }

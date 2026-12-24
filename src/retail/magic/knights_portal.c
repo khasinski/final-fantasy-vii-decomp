@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 #define TEXTURE_CENTER 0x60 // also the radius of the picture
 #define TEXTURE_RING 6      // the width of a ring in the picture
@@ -48,7 +50,7 @@ void MagicInitPortalMesh(void) {
             angle = j * SECTOR_ANGLE;
             nextAngle = next * SECTOR_ANGLE;
             for (k = 0; k < 2; k++) {
-                quad->polys[k].tag = 0x0C000000;
+                quad->polys[k].tag = PRIM_LENGTH(12);
                 quad->polys[k].u0 = ((radius * rsin(angle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].v0 = ((radius * rcos(angle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].u1 = ((radius * rsin(nextAngle)) >> 12) + TEXTURE_CENTER;
@@ -57,7 +59,7 @@ void MagicInitPortalMesh(void) {
                 quad->polys[k].v2 = ((outer * rcos(angle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].u3 = ((outer * rsin(nextAngle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].v3 = ((outer * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].tpage = 0x14D;
+                quad->polys[k].tpage = TPAGE(2, 2, 832, 0);
                 if (i < PORTAL_RINGS - 1) {
                     *(u32*)&quad->polys[k].r0 = MESH_COLOR;
                     *(u32*)&quad->polys[k].r1 = MESH_COLOR;
@@ -117,7 +119,7 @@ void MagicUpdatePortal(void) {
 
     total = effect->frame;
     if (total == 0) {
-        MagicDrawGroundWave();
+        MagicCopyGround();
         MagicInitPortalMesh();
         effect->frame++;
         return;
@@ -173,10 +175,10 @@ void MagicUpdatePortal(void) {
             g_MagicPortalWork->edge[1].vz = (rcos((i + 1) * SECTOR_ANGLE) * PORTAL_EDGE) >> 12;
             RotTransPers3(
                 &g_MagicPortalWork->center, &g_MagicPortalWork->edge[0], &g_MagicPortalWork->edge[1],
-                (s32*)&fill->x0, (s32*)&fill->x1, (s32*)&fill->x2, &g_MagicPortalWork->depth,
+                (long*)&fill->x0, (long*)&fill->x1, (long*)&fill->x2, &g_MagicPortalWork->depth,
                 &g_MagicPortalWork->flag);
             if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
-                fill->tag = 0x04000000;
+                fill->tag = PRIM_LENGTH(4);
                 *(u32*)&fill->r0 = 0x20000000;
                 AddPrim(&g_cDb->otShadow, fill);
                 fill++;

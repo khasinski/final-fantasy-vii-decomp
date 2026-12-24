@@ -126,7 +126,7 @@ void MagicDrawBeam(void) {
         length = t * BEAM_LENGTH >> 12;
         reach = length;
         if (!g_BattlePaused && frame % 5 == 0) {
-            child = NEW_PART(MagicDrawHalo);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
             child->matrix = &g_MagicBeamPlace;
             child->pos.vz = length;
         }
@@ -136,7 +136,7 @@ void MagicDrawBeam(void) {
         length = (-(t * BEAM_LENGTH) >> 12) + BEAM_LENGTH;
         g_MagicBeamHead.color = g_MagicBeam.color = t;
         if (!g_BattlePaused && frame == 0) {
-            child = NEW_PART(MagicDrawGlow);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
             g_MagicBeamWork->vector.vx = 0;
             g_MagicBeamWork->vector.vy = 0;
             g_MagicBeamWork->vector.vz = -BEAM_LENGTH;

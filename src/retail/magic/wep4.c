@@ -85,7 +85,7 @@ void MagicDrawRock(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX view; // unused: the view replaces the matrix in place
     VECTOR scale;
 
     rotation.vx = effect->velocity.vx;

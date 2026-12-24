@@ -11,10 +11,10 @@ typedef struct {
     SVECTOR pos;
     s16 size;
     s16 spread;
-    s16 lift;
+    s16 drop; // how far below the middle of the target the stars start
     s16 height;
-    s16 speed;
-    s16 acceleration;
+    s16 length; // of a spark
+    s16 speed;  // of a spark
     s16 kind; // of a star; of a burst: its first spark
     s16 pad1A[3];
 } MagicPunchEffect;
@@ -30,8 +30,6 @@ extern s32 g_MagicTarget;
 extern s32 g_MagicSparkCount; // the next free spark
 extern MagicSpark g_MagicSparks[SPARK_COUNT];
 
-void MagicSelectPage(void);
-
 // Frames of the attack
 #define STARS_START 1
 #define STARS_END 8
@@ -41,7 +39,6 @@ void MagicSelectPage(void);
 #define ATTACK_FRAMES 24
 #define SPARK_FRAMES 8
 #define HIT_FRAMES 11
-#define MAX_RADIUS 1266
 
 extern SpriteRenderDesc g_MagicStar;
 
@@ -58,12 +55,7 @@ typedef struct {
     SVECTOR end;
 } MagicSparkWork;
 
-void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
-
 extern SpriteRenderDesc g_MagicHit;
-
-extern u_long g_MagicTexture[];
-extern MagicPunchEffect* g_MagicPageTask;
 
 // Of a spark, blue, green and red
 #define HEAD_COLOR 0x1C1450
@@ -167,7 +159,7 @@ void MagicUpdatePunch(void) {
     s32 i; // or a size
     s32 index; // or a random scale
     s32 sum;
-    s32 speed;
+    s32 speed; // or the length of the line
     MagicPunchEffect* effect;
     MagicPunchEffect* child;
 
@@ -178,7 +170,7 @@ void MagicUpdatePunch(void) {
     if (effect->frame >= STARS_START && effect->frame < STARS_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
         child->pos.vx = effect->pos.vx + rand() % effect->spread - effect->size;
-        child->pos.vy = effect->pos.vy - rand() % effect->height + effect->lift;
+        child->pos.vy = effect->pos.vy - rand() % effect->height + effect->drop;
         child->pos.vz = effect->pos.vz + rand() % effect->spread - effect->size;
         i = (effect->size << 12) / 400;
         index = rand() % 4096 + 0x800;
@@ -204,12 +196,12 @@ void MagicUpdatePunch(void) {
             direction.vz = rand() % effect->spread - effect->size + base.vz;
             VectorNormal(&direction, &direction);
             sum = direction.vx + direction.vy + direction.vz;
-            speed = effect->speed + (sum & 0x1F);
+            speed = effect->length + (sum & 0x1F);
             g_MagicSparks[index].tail.vx = (speed * direction.vx) >> 12;
             g_MagicSparks[index].tail.vy = (speed * direction.vy) >> 12;
             g_MagicSparks[index].tail.vz = (speed * direction.vz) >> 12;
-            speed = sum < 0 ? effect->acceleration >> 1 : 0;
-            speed += effect->acceleration + (sum & 0xF) + (direction.vx & 0xF);
+            speed = sum < 0 ? effect->speed >> 1 : 0;
+            speed += effect->speed + (sum & 0xF) + (direction.vx & 0xF);
             g_MagicSparks[index].velocity.vx = (speed * direction.vx) >> 12;
             g_MagicSparks[index].velocity.vy = (speed * direction.vy) >> 12;
             g_MagicSparks[index].velocity.vz = (speed * direction.vz) >> 12;
@@ -238,7 +230,7 @@ void MagicUpdatePunch(void) {
 }
 
 // Everything is as large as the target.
-void MagicSpawnPunch(void) {
+void MagicBeginAnimation(void) {
     MagicPunchEffect* effect = CURRENT_EFFECT;
     s32 radius;
     s32 size;
@@ -248,35 +240,35 @@ void MagicSpawnPunch(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePunch)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     size = radius;
     effect->size = size;
     effect->spread = size * 2;
     height = -(effect->pos.vy >> 1);
-    effect->lift = height;
+    effect->drop = height;
     effect->height = height * 3;
-    effect->speed = size / 10 + 140;
-    effect->acceleration = size / 8 + 55;
+    effect->length = size / 10 + 140;
+    effect->speed = size / 8 + 55;
 }
 
 void MagicStart(s32 targets) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     i = 0;
     count = 0;
-    for (; i < 10; i++) {
+    for (; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             if (++count == 1) {
                 g_MagicTarget = i;
             }
         }
     }
-    BattleEffectRegister(MagicSpawnPunch);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicSparkCount = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9E);
 }

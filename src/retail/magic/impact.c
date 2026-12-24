@@ -6,7 +6,8 @@
 #define IMPACT_SCALE 0x2000
 #endif
 
-// An overlay can run a second impact animation with a different descriptor.
+// An overlay can have up to three of these with an animation of their own: the names differ, and one goes into the
+// buffer of the battle.
 #ifdef IMPACT_BATTLE_BUFFER
 #define IMPACT_BUFFER g_BattlePrim
 #define MagicDrawImpact MagicDrawBattleImpact
@@ -27,12 +28,12 @@ extern EffectPosSlot g_BattleDetachedSlots[];
 extern EffectPosSlot g_BattleEffectSlots[];
 #endif
 extern SpriteRenderDesc g_MagicImpact;
-// The animation header stores this word four bytes after its start.
-extern s32 g_MagicImpactFrameCount;
+extern s32 g_MagicImpactFrameCount; // of its animation
 
+// The animation of a hit, once from its first picture to the last.
 void MagicDrawImpact(void) {
 #ifdef IMPACT_DETACHED
-    EffectPosSlot* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    EffectPosSlot* effect = CURRENT_DETACHED;
 #else
     EffectPosSlot* effect = CURRENT_EFFECT;
 #endif

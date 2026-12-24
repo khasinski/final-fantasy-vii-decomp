@@ -28,7 +28,6 @@ typedef struct {
 #define CORNERS_FRAMES 50 // until the last one is gone
 #define CORNER_CLIMB_FRAMES 17
 #define FADE_FRAMES 8
-#define MAX_RADIUS 1266
 
 extern MagicEmblemEffect g_BattleEffectSlots[];
 extern s32 g_MagicEmblemModel[];
@@ -38,13 +37,6 @@ extern VECTOR g_MagicEmblemFront;
 extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
 extern s32 g_MagicEmblemCount;
-extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-extern SVECTOR g_BattleCameraPos;
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-void MagicSelectPage(void);
 
 void MagicDrawEmblem(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;
@@ -85,7 +77,7 @@ void MagicDrawEmblem(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->uvOffset = 0;
         SCRATCH_MODEL->color = level = 0x80;
-        SCRATCH_MODEL->tpage = 0x20;
+        SCRATCH_MODEL->tpage = BLEND_ADD;
         SCRATCH_MODEL->clut = 0;
         if (effect->frame < FADE_FRAMES) {
             SCRATCH_MODEL->color = level - (FADE_FRAMES - effect->frame) * 16;
@@ -97,7 +89,7 @@ void MagicDrawEmblem(void) {
         SHATTER_WORK->ot = g_cDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
         SHATTER_WORK->emblem = effect->emblem;
-        g_MagicPrimBuffer = MagicAddBrokenModel(SHATTER_WORK, effect->frame - BREAK_FRAME);
+        g_MagicPrimBuffer = MagicAddShards(SHATTER_WORK, effect->frame - BREAK_FRAME);
     }
     if (effect->frame >= EMBLEM_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -207,7 +199,7 @@ void MagicDrawCorner(void) {
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = level = 0x80;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     if (effect->frame < FADE_FRAMES) {
         desc->color = level - (FADE_FRAMES - effect->frame) * 16;
@@ -265,8 +257,8 @@ void MagicStartEmblem(s32 target, s32 caster) {
     emblem = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmblem)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &emblem->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     emblem->distance = radius;
     emblem->spin = 0x30;
@@ -292,7 +284,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 6, MagicStartEmblem);
     g_MagicEmblemCount = 0;

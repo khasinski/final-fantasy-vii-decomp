@@ -6,7 +6,6 @@
 extern s32 g_MagicClock[MODEL_SIZE / 4];
 extern s32 g_MagicClosedClock[MODEL_SIZE / 4];
 extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
 
 // It comes from the far corner of the screen, the one across the targets.
 void MagicStart(s32 targets, s32 caster) {

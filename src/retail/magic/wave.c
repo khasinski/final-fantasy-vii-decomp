@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -14,19 +15,17 @@ typedef struct {
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
-void BattleQueueTargetImpact(u32 target);
 void MagicDrawWave(void);
-void MagicDrawSequence(void);
 
 // Darken the stage, roll the wave in and splash every target as it passes.
 void MagicUpdateWave(void) {
-    MagicWaveEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* splash;
     s16 i;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
             BattleFixedPointRampUpdateInit(4096, 4);
         }
         if (effect->frame == 20) {

@@ -8,13 +8,11 @@ extern SVECTOR* g_MagicDomeFrames[16];
 extern ModelRenderDesc g_MagicDome;
 extern MATRIX g_MagicDomeMatrix;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s16 depth, MATRIX* m);
-
-// Four layers of gas, each swaying out of step with the others.
+// One of the four layers of gas, which sway out of step with each other.
 void MagicDrawLayer(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MagicBlobModel* model;
-    MagicBlobModel* source;
+    s32* model;
+    s32* source;
     SVECTOR* vertex;
     SVECTOR* shape;
     s32 frame;
@@ -42,9 +40,9 @@ void MagicDrawLayer(void) {
     g_MagicLayerMatrix.m[1][1] = size > 0x7FFF ? 0x7FFF : size;
     model = g_MagicLayerModels[effect->startFrame];
     source = g_MagicLayerShapes[effect->startFrame];
-    vertex = model->vertices;
-    shape = source->vertices;
-    count = model->vertexSize / 8;
+    vertex = (SVECTOR*)(model + 1);
+    shape = (SVECTOR*)(source + 1);
+    count = model[0] / 8;
     for (i = 0; i < count; i++) {
         vertex[i].vx = shape[i].vx + ((rsin(i * 500 + effect->frame * 300) * 50) >> 12);
         vertex[i].vy = shape[i].vy + ((rcos(0) * 0) >> 12);
@@ -52,7 +50,7 @@ void MagicDrawLayer(void) {
     BattleSetMatrixPosition(&effect->pos, 0, &g_MagicLayerMatrix);
     SetRotMatrix(&g_MagicLayerMatrix);
     SetTransMatrix(&g_MagicLayerMatrix);
-    g_MagicLayer.model = (s32*)g_MagicLayerModels[effect->startFrame];
+    g_MagicLayer.model = g_MagicLayerModels[effect->startFrame];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicLayer, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -61,7 +59,7 @@ void MagicDrawLayer(void) {
 
 void MagicDrawDome(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = (VECTOR*)0x1F800020;
     s32 frame;
     s32 size;

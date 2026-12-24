@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kaen2, after its pictures and models.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
 
 extern s32 g_Kaen2BallModel1[];
 extern s32 g_Kaen2BallModel2[];

@@ -37,13 +37,10 @@ extern VECTOR g_MagicPathSide;
 extern VECTOR g_MagicPathStep;
 
 extern VECTOR g_MagicPathDirection;
-extern MagicWindEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicDustSprite;
 
 void MagicStart(s32 targets);
-void MagicSelectPage(void);
 
 void MagicStartWhirlwind(s32 targets) {
     g_MagicWandering = 0;
@@ -123,7 +120,7 @@ void MagicDrawDust(void) {
     }
 }
 
-// Whirls up dust and puffs, darkens the stage and sways along the path when it has several targets.
+// Whirls up dust and puffs, darkens the stage and sways along the path when it wanders.
 void MagicUpdateWind(void) {
     MagicWindEffect* effect;
     MagicWindEffect* child;
@@ -179,7 +176,7 @@ void MagicUpdateWind(void) {
         }
     }
     if (effect->frame < DARK_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
     } else if (effect->frame < BRIGHTEN_FRAME) {
         level = DARK_LEVEL;
@@ -187,7 +184,7 @@ void MagicUpdateWind(void) {
         level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * (DARK_LEVEL / (WIND_FRAMES - BRIGHTEN_FRAME));
     }
     if (effect->frame == IMPACT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -197,7 +194,7 @@ void MagicUpdateWind(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = level;
+    g_BattleStageTint.level = level;
     if (g_MagicWandering) {
         g_MagicPathPos.vx += g_MagicPathStep.vx;
         g_MagicPathPos.vy = 0;
@@ -215,7 +212,7 @@ void MagicUpdateWind(void) {
 }
 
 // The path begins at a random place around the targets and ends at the opposite one.
-void MagicStartWind(void) {
+void MagicBeginAnimation(void) {
     MagicWindEffect* slots;
     MagicWindEffect* effect;
     SVECTOR from;
@@ -265,9 +262,9 @@ void MagicStartWind(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartWind);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextDust = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16A);

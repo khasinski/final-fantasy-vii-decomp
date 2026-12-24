@@ -4,14 +4,13 @@
 
 void MagicDrawPuff(void);
 void MagicDrawSpark(void);
-void RotTransSV(SVECTOR* in, SVECTOR* out, long* flag);
 
 // Three balls in a row, then the ring and a shower of sparks and smoke from the target.
 void MagicUpdatePath(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR offset; // unused: left over, MagicUpdatePath in seed.c turns the place of its seeds in it
     SVECTOR direction;
     MATRIX matrix;
     long flag;
@@ -22,7 +21,7 @@ void MagicUpdatePath(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
     if (effect->frame < 9 && effect->frame % 3 == 0) {
@@ -38,7 +37,7 @@ void MagicUpdatePath(void) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame == 25) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, AKAO_PAN_CENTER);
     }

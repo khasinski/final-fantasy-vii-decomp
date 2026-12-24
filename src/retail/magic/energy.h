@@ -2,6 +2,8 @@
 #define MAGIC_ENERGY_H
 
 #include "effect.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 // One layout for the tasks of energy, hado and ho_den.
 typedef struct {
@@ -21,14 +23,10 @@ extern MagicEnergyEffect g_BattleEffectSlots[];
 extern MagicEnergyEffect g_BattleDetachedSlots[];
 extern MATRIX g_MagicBeamBasis;
 
-void MagicDrawBattleImpact(void);
-void MagicDrawBlast(void);
-void MagicDrawDebris(void);
 void MagicDrawWhirl(void);
 void MagicDrawFlash(void);
 void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicUpdateEnergy(void);
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 
 #endif

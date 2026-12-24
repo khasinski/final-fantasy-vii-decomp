@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kien.h"
+#include "hit_draw.h"
 
 #define FLIGHT_FRAMES 12 // to the target
 #define BLADE_FRAMES 18
@@ -10,11 +11,6 @@
 
 extern s16 g_MagicBladeLevel;
 extern ModelRenderDesc g_MagicBlade;
-
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
-void MagicDrawSequence(void);
-
-extern u_long g_MagicTexture[];
 
 // Opens up on its way to the target, then fades. Declared to return a value, but never does;
 // as a void function it does not match.
@@ -66,7 +62,7 @@ void MagicUpdateBlade(void) {
     MagicBladeEffect* child;
     MATRIX matrix;
     SVECTOR offset;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR velocity; // unused: left over, MagicUpdateHit in tail_beam.c turns the speed of its sparks in it
     s32 flag;
     s16 i;
 
@@ -129,5 +125,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnBlade);
-    BattlePlaySoundAtActor(0x67, caster, 0x40);
+    BattlePlaySoundAtActor(0x67, caster, AKAO_PAN_CENTER);
 }

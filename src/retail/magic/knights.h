@@ -2,6 +2,9 @@
 #define RETAIL_MAGIC_KNIGHTS_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
+#include "render_target.h"
 
 #define PORTAL_RINGS 16
 #define PORTAL_SECTORS 32
@@ -128,7 +131,6 @@ typedef struct {
 } KnightRingWork;
 
 #define MODEL_FLIP_V 0x200 // of the flags of a KnightShiftDesc, and of the texture offset of the tunnels A and B
-#define FIRST_ENEMY 4
 
 // Everything in the tunnel is drawn around this point in front of the camera.
 #define TUNNEL_CENTER_Y -37
@@ -160,9 +162,6 @@ extern u8 g_MagicLeaders[];
 extern s32 g_MagicTunnelDrawn;
 extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
 
-s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
-s32 MagicEaseCamera(s32 t, s32 weight);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
 void MagicGetKnightPart(MATRIX* bone, SVECTOR* pos);
@@ -171,7 +170,6 @@ void MagicStepKnightSkeleton(KnightModel* knight);
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()); // none of their results is used
 void MagicSpawnSwordTrail(KnightModel* knight, s32 duration, KnightTrailDesc* desc);
 void MagicDrawEmber(void);
-void MagicDrawGroundWave(void);
 void MagicQueueKnightDamage(void);
 void* MagicAddTintedModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, CVECTOR* tint, s32 fade);
 

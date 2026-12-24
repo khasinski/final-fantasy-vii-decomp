@@ -27,9 +27,9 @@ Nearly all of the game is C. Still assembly:
 - Sony's library. It is split from the executable at build time; the few parts that had to be C are in
   `src/<VERSION>/main/psxsdk/`.
 
-Two functions are C with a variable tied to a register, because no ordinary form was found that gives the same
-bytes: `BattleTileSheetInitPolys` (`SAMPLER`) and `KawaiSetColorToPartPktsBelowLvl` (`PREVIEWS`).
-`KawaiGradientColor` (`PREVIEWS`) also names four registers: they carry vertices between its inline assembly macros.
+`KawaiSetColorToPartPktsBelowLvl` (`PREVIEWS`) has a variable tied to a register in two of its loops, because no
+ordinary form was found that gives the same bytes. `KawaiGradientColor` (`PREVIEWS`) names four registers: they carry
+vertices between its inline assembly macros.
 A few `do { ... } while (0)` stand for macros that are lost.
 
 The files of the battle module follow the original ones. The two demos link the same groups of functions in a
@@ -89,23 +89,27 @@ make diff FUNC=BattleDrawModel                     # compare one function, instr
 ## Retail Disc 1 comparisons
 
 The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
-`PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The first Japanese profile has verified code in the EXE
-and 273 unpacked modules. The other seven have the EXE and 279 modules each. All builds are partial. The Spanish releases share an address
-map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
+`PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
+Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
+as C or as one of the handwritten modules in `configs/retail/assembly.txt`. Sony's library in the EXE is not covered.
+Every file is compared at its address; no complete executable or overlay is linked. The Spanish releases share an
+address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
-The inputs are the local Disc 1 BINs, the Previews demo and the existing toolchain.
-A few shared sources include initializers from the Previews battle and menu modules.
-For the additional retail sources, use a clean checkout of
-[Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp/tree/33ce78c94021b2e1705785347da58a2ca30ba705)
-at `reference/ff7-decomp`, commit `33ce78c94021b2e1705785347da58a2ca30ba705` (AGPL-3.0).
-The build defines `SKIP_ASM` for that checkout to exclude assembly stubs. The local demo
-builds and tests run independently of this checkout.
+Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
+`SubDrawSeaFloor` load some values through the macros of `loads.h`, and `SubSeaSplit`, `SubRotPlayer` and
+`SubLengthXZ` tie variables to registers. The reasons are in the sources.
+
+The inputs are the local Disc 1 BINs, the Previews demo and the toolchain. Some shared sources include textures and
+models of the Previews battle and menu modules. The build needs nothing else. Only `check_retail_names.py` and
+`test_retail_externals.py` read the symbol list of
+[Xeeynamo/ff7-decomp](https://github.com/Xeeynamo/ff7-decomp/tree/33ce78c94021b2e1705785347da58a2ca30ba705);
+for them, put a checkout of commit `33ce78c94021b2e1705785347da58a2ca30ba705` (AGPL-3.0) at `reference/ff7-decomp`.
 
 Do the [setup](#setup) first. Put the raw Disc 1 image (`.bin`, MODE2/2352) of each release anywhere under `disc/`.
 Its file name does not matter, the release is recognised by the content.
 
 ```sh
-make VERSION=PREVIEWS extract overlay-configs     # some shared sources take textures from this demo
+make VERSION=PREVIEWS verify                      # some shared sources take textures from this demo
 .venv/bin/python tools/scripts/retail.py status   # which releases were found under disc/
 make VERSION=USA extract                          # disc -> assets/USA, original/USA, build/USA/disc.json
 make VERSION=USA verify                           # build and compare at the addresses of configs/retail/USA.json
@@ -150,8 +154,7 @@ Their data bytes are excluded from the code total.
 With all profiles available, the report compares complete function bodies as byte
 strings, both before and after relocation. Different addresses can yield distinct
 linked bodies from the same C function. The net linked metric also excludes bodies
-present elsewhere in the verified retail code. A partial match in a file does
-not imply that the entire effect, its assets or every callback has been recovered.
+present elsewhere in the verified retail code.
 
 The [camera comparison](docs/regions.html#kamery) shows how the command set
 varies by overlay. LAMU ends at opcode 7. ALEX, DEBUCHO, GOSPEL, ODIN1, ODIN2
@@ -197,6 +200,8 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
    the reference checkout. `.venv/bin/python tools/scripts/check_data_names.py` looks at the names in tables of
    pointers, whose bytes are equal whatever the targets are called.
+   `.venv/bin/python tools/scripts/check_magic_declarations.py -v USA` finds variables that the sources of a battle
+   effect, its [extracted content](#extracted-content) included, declare with different types or sizes.
 4. After review, copy the candidate to `configs/retail/USA.json`. The two Spanish profiles use `PAL_ES.json`. Run
    `make VERSION=USA verify` for a fresh build with the saved addresses. Repeat for each affected release. Use
    `report` to update the site from verified outputs.
@@ -216,7 +221,7 @@ MIPS call relocations within an object. Whole sections keep the original relativ
 layout. Partial groups can move callees independently, with aligned in-module
 addresses that must agree across groups and with any selected definition in that
 object. Other symbols may still require different placements across groups.
-A common link layout and the remaining code are still open work.
+There is no common link layout for a whole module yet.
 
 Two exceptions to the 32 bytes: a shorter function counts if both of its neighbours in the object are matched
 with the same placement, and the empty delay slot of the last function of `BATRES.X`, which the file on the disc
@@ -280,9 +285,6 @@ JOBS=4 SECONDS_LIMIT=180 tools/scripts/permute_darwine.sh scratch/my-function sr
 The helper uses the existing `~/ff7perm/env.sh`, compiler and permuter on the SSH
 host. Each run has a private temporary directory and low CPU priority. Review
 `darwine.c` and `darwine.log` in the workspace before integrating a candidate.
-The initial runs reached zero for `SnowUpdateJump` at iteration 1397 and
-`SubSetCounterDigits` at iteration 9224. The simplified C was verified locally on
-each disc. Iteration counts depend on the random search.
 
 ## Text
 

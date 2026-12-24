@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_ANTLION_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "render_target.h"
 
 // The ground opens to a pit of whirling sand that swallows the targets, and closes again.
 #define PIT_OPEN_FRAMES 30
@@ -64,11 +66,6 @@ typedef struct {
     s16 pad16[5];
 } AntlionEffect;
 
-extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
-extern u8 g_BattleMenuLocked;
-
 extern SVECTOR g_MagicPlaceAngle;
 extern MATRIX g_MagicPlace;
 extern s32 g_MagicPitOffsetZ;
@@ -89,11 +86,8 @@ extern MATRIX g_MagicView;
 extern s16 g_MagicTargetMask;
 extern s32 g_MagicPitScale;
 extern s16 g_MagicCameraScript[];
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 
-extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
-extern s32 MagicEaseCamera(s32 t, s32 mode);
-extern void MagicDrawGroundWave(void);
 extern s32 MagicGetPitHeight(SVECTOR* pos);
 extern void MagicUpdatePit(void);
 extern void MagicDrawPitEffect(void);
@@ -101,6 +95,5 @@ extern void MagicUpdateVortex(void);
 extern void MagicSinkBystander(void);
 extern void MagicSwallowTarget(void);
 extern void MagicSpawnSandParticles(void);
-extern void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

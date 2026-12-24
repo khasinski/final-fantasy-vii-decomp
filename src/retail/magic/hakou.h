@@ -24,7 +24,6 @@ typedef struct {
     SVECTOR velocity;
 } MagicPiece;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define STREAK_COUNT 100
 #define STREAK_FRAMES 10
 #define PUFF_COUNT 50

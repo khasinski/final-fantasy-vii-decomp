@@ -1,7 +1,9 @@
 #ifndef RETAIL_MAGIC_CLIMB_H
 #define RETAIL_MAGIC_CLIMB_H
 
-#include "weapon_model.h"
+#include "effect.h"
+#include "geometry.h"
+#include "attack_target.h"
 
 // The two ends of the blade at one moment.
 typedef struct {
@@ -19,11 +21,28 @@ typedef struct {
     s16 pad14[6];
 } MagicClimbEffect;
 
-extern MagicClimbEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
-extern s32 g_MagicTargets;
+// Scratchpad work area
+typedef struct {
+    MagicBladeEdge last;
+    MagicBladeEdge edge;
+    SVECTOR extra;
+    VECTOR hilt;
+    VECTOR tip;
+    MATRIX matrix;
+    s32 flag;
+} MagicTrailWork;
 
-void MagicExtendLine(SVECTOR* a, SVECTOR* b, s32 distance, SVECTOR* out);
+// Scratchpad work area
+typedef struct {
+    SVECTOR pos;
+    MATRIX matrix;
+} MagicFlashWork;
+
+extern MagicClimbEffect g_BattleEffectSlots[];
+extern s32 g_MagicTargets;
+extern MagicTrailWork* g_MagicTrailWork;
+extern MagicFlashWork* g_MagicFlashWork;
+
 void MagicDrawTrail(void);
 void MagicUpdateTrail(void);
 

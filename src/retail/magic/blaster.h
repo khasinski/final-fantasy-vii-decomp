@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_BLASTER_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -24,7 +25,6 @@ typedef struct {
 extern MagicBlastEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicBurstBasis; // the third axis points at the target
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void MagicDrawPuff(void);
 void MagicDrawShell(void);
 void MagicDrawCore(void);
@@ -33,6 +33,5 @@ void MagicDrawSmoke(void);
 void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicDrawBlast(void);
-void MagicDrawBurst(void);
 
 #endif

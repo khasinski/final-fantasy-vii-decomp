@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 #define SPARK_COUNT 6
 #define MARCH_START 26
@@ -22,15 +23,10 @@ extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the c
 extern s32 g_MagicSparkOffsets[SPARK_COUNT];
 extern MATRIX g_MagicSparkMatrix;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;
 extern MATRIX g_MagicMatrix;
 extern MATRIX g_MagicView;
-extern MagicSoldierEffect* g_MagicPageTask;
-
-void MagicSelectPage(void);
-void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
 // The sparks at the gun: each begins by chance and shows one picture for two frames.
 void MagicDrawSparks(void) {
@@ -123,7 +119,7 @@ void MagicUpdateSoldier(void) {
 }
 
 // Puts the soldier in front of the caster, with the way to the targets.
-void MagicBeginMarch(void) {
+void MagicBeginAnimation(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     VECTOR scale;
@@ -153,8 +149,8 @@ void MagicBeginMarch(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
-    BattleEffectRegister(MagicBeginMarch);
+    START_PAGE_TASK();
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

@@ -2,9 +2,6 @@
 // Animations of the effect hiwind.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 // g_MagicSmokeFrameCount is its number of frames.
 SPRITE_ANIM_OF(8, 4) g_HiwindSmokeAnim = {
     SPRITE_ANIM_MARK, 8, {

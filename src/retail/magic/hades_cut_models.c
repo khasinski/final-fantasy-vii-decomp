@@ -13,7 +13,7 @@
 
 // Sends the prim of a face whose first three corners are in the GTE.
 #define CUT_ADD_FT3(prim)                                                                                              \
-    if (!(ctx->flag & MODEL_CLIP_FLAGS)) {                                                                             \
+    if (!(ctx->flag & GTE_CLIP_FLAGS)) {                                                                             \
         gte_nclip();                                                                                                   \
         gte_stopz(&ctx->opz);                                                                                          \
         if (ctx->opz > 0) {                                                                                            \
@@ -26,7 +26,7 @@
     }
 
 #define CUT_ADD_FT4(prim)                                                                                              \
-    if (!(ctx->flag & MODEL_CLIP_FLAGS)) {                                                                             \
+    if (!(ctx->flag & GTE_CLIP_FLAGS)) {                                                                             \
         gte_nclip();                                                                                                   \
         gte_stopz(&ctx->opz);                                                                                          \
         if (ctx->opz > 0) {                                                                                            \

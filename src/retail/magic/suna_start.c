@@ -1,16 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "suna.h"
+#include "hit_draw.h"
 
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern u_long g_MagicPuffTexture[];
-
-void MagicDrawSequence(void);
 
 // Blows a cone of pollen over the targets, then puffs rise from them.
 void MagicUpdateAttack(void) {
-    MagicPollenEffect* effect = CURRENT_EFFECT;
-    MagicPollenEffect* child;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* child;
     SVECTOR distance;
     s16 angle;
     s16 i;
@@ -21,7 +19,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 0) {
         angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePollen)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -29,8 +27,8 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = 0;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
         child->angle = angle;
-        child->width = 0;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCone)];
+        child->growth = 0;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -38,9 +36,9 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = angle - 0x400;
         distance.vx = effect->velocity.vx - effect->pos.vx;
         distance.vz = effect->velocity.vz - effect->pos.vz;
-        child->scale =
+        child->length =
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
-        child->width = 0;
+        child->growth = 0;
     }
     if (effect->frame == 35) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -58,7 +56,7 @@ void MagicUpdateAttack(void) {
                     child->pos.vx += rand() % 1000 - 500;
                     child->pos.vy += rand() % 1000 - 500;
                     child->pos.vz += rand() % 1000 - 500;
-                    child->kind = rand() & 3;
+                    child->look = rand() & 3;
                 }
             }
         }
@@ -73,7 +71,7 @@ void MagicUnused(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    MagicPollenEffect* effect;
+    MagicBeamEffect* effect;
     s16 i;
 
     BattleEffectRegister(MagicFlipPage);

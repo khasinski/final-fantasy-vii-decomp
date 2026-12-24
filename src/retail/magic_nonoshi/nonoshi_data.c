@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/nonoshi.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_NonoshiBlastModel[];
 extern s32 g_NonoshiShardsModel[];
 extern s32 g_NonoshiLetterModel1[];

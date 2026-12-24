@@ -46,9 +46,9 @@ s32 g_JetLastPathLen;
 s32 g_JetNextSpawnSegment;
 s32 g_JetSpawnIndex;
 u16 g_JetNextFreeObject;
-u16 g_JetObjectFreeList[100];
+u16 g_JetObjectFreeList[JET_OBJECTS];
 JetObject g_JetSpawnTemplate;
-JetObject g_JetObjects[100];
+JetObject g_JetObjects[JET_OBJECTS];
 s16 g_JetObjectCount;
 s16 g_JetPopupPoints;
 
@@ -83,19 +83,19 @@ void JetObjectsInit(void) {
     g_JetObjectCount = 0;
 }
 
-inline void JetObjectPathLoad(u8 pathIndex, u8 mode) {
+inline void JetObjectPathLoad(u8 pathIndex, u8 pathType) {
     s32* lengths;
     s32* offsets;
     s32 offset;
 
-    if (mode == JET_PATH_OBJECT) {
+    if (pathType == JET_PATH_OBJECT) {
         lengths = g_JetXbinAdr.objectPathLengths;
         offsets = g_JetXbinAdr.objectPathOffsets;
         g_JetLastPathLen = lengths[pathIndex];
         offset = offsets[pathIndex];
         g_JetLastPath = (SVECTOR*)(g_JetXbinAdr.objectPaths + offset);
     }
-    if (mode == JET_PATH_TRACK) {
+    if (pathType == JET_PATH_TRACK) {
         lengths = g_JetXbinAdr.trackPathLengths;
         offsets = g_JetXbinAdr.trackPathOffsets;
         g_JetLastPathLen = lengths[pathIndex];
@@ -241,7 +241,7 @@ static void JetObjectsSpawnScheduled(void) {
         for (i = 0; i < *count; i++) {
             spawns = g_JetXbinAdr.spawns;
             for (j = 0; j < LEN(g_JetSpawnTemplate.state.params.raw); j++) {
-                g_JetSpawnTemplate.state.params.raw[j] = spawns[g_JetSpawnIndex].params[j];
+                g_JetSpawnTemplate.state.params.raw[j] = spawns[g_JetSpawnIndex].params.raw[j];
             }
             index = g_JetSpawnIndex;
             g_JetSpawnTemplate.state.pathIndex = spawns[index].pathIndex;
@@ -394,7 +394,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 break;
             }
             step = objState->vars.incoming.step;
-            JetTrackSample(g_JetCameraPathPos + 3 * JET_TRACK_STEP, -100, &pos, &rot);
+            JetTrackSample(g_JetCameraPathPos + 3 * JET_TRACK_STEP, JET_CAMERA_HEIGHT, &pos, &rot);
             x = objState->vars.incoming.startX;
             x += (step * (pos.vx - x)) >> 7;
             y = objState->vars.incoming.startY;
@@ -404,7 +404,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->position.vx = x;
             obj->position.vy = y;
             obj->position.vz = z;
-            JetTrackSample(g_JetCameraPathPos + 4 * JET_TRACK_STEP, -100, &pos, &rot);
+            JetTrackSample(g_JetCameraPathPos + 4 * JET_TRACK_STEP, JET_CAMERA_HEIGHT, &pos, &rot);
             dx = obj->position.vx - pos.vx;
             dy = obj->position.vy - pos.vy;
             dz = obj->position.vz - pos.vz;
@@ -499,7 +499,8 @@ void JetObjectsUpdate(JetBuffer* db) {
                 break;
             }
             RidePathSample(objState->vars.path.pathPos, obj->path, &obj->position, 0);
-            RidePathSample((objState->vars.path.pathPos + (1 << 16)) % ((obj->pathLen - 1) << 16), obj->path, &next, 0);
+            RidePathSample((objState->vars.path.pathPos + RIDE_PATH_POINT) % ((obj->pathLen - 1) << 16), obj->path,
+                           &next, 0);
             dx = next.vx - obj->position.vx;
             dy = next.vy - obj->position.vy;
             dz = next.vz - obj->position.vz;
@@ -689,7 +690,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             break;
         case JET_OBJ_EXPLOSION:
             JetPlaySfx(SFX_FIRAGA);
-            for (j = 0; j < objState->params.explosion.debrisCount; j++) {
+            for (j = 0; j < objState->params.burst.debrisCount; j++) {
                 JetObjectCreateUnscheduled(13382, -10000, 8395, JET_OBJ_DEBRIS, JET_MODEL_DEBRIS);
             }
             JetObjectFree(obj);
@@ -782,7 +783,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             objState->vars.jump.velY++;
             objState->age++;
             if (objState->age == 5) {
-                for (j = 0; j < objState->params.eruption.debrisCount; j++) {
+                for (j = 0; j < objState->params.burst.debrisCount; j++) {
                     JetObjectCreateUnscheduled(
                         obj->position.vx + rand() % 100 - 50, obj->position.vy + 500,
                         obj->position.vz + rand() % 100 - 50, JET_OBJ_ERUPTION_DEBRIS, JET_MODEL_DEBRIS);
@@ -986,7 +987,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->needsInit = 0;
                 objState->age = 0;
                 g_JetSpeed = 0;
-                JetAudioFadeOut();
+                RideAudioFadeOut();
             } else {
                 objState->age++;
             }

@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_BOLT_H
 
 #include "effect.h"
+#include "launch.h"
 
 // A thunderbolt, and what it leaves on the ground.
 typedef struct {
@@ -14,8 +15,6 @@ typedef struct {
     s16 depthBias;
     s16 pad1A[3];
 } MagicBoltEffect;
-
-void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 
 // A piece of rock that jumps up and bounces.
 typedef struct {
@@ -37,6 +36,5 @@ void MagicDrawBoltSpark(void);
 void MagicDrawBoltRing(void);
 void MagicDrawBoltGround(void);
 void MagicUpdateBolt(void);
-void MagicAttachTarget(s32 target, s32 caster);
 
 #endif

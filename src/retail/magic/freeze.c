@@ -2,7 +2,7 @@
 #include "effect.h"
 
 // Flakes sink around the target and rush together. In a flash ice closes it in, a pillar grows from the ground among
-// cold puffs, and rings and a wave of cold leave it at the end.
+// cold puffs, a wave of cold runs out, and at the end rings leave it.
 
 // Frames of the attack
 #define DARK_FRAMES 4
@@ -58,7 +58,6 @@ typedef struct {
 } MagicFlakeWork;
 
 // Scratchpad work areas
-#define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
 #define FLAKE_WORK ((MagicFlakeWork*)0x1F800000)
 
 extern MagicFreezeEffect g_BattleEffectSlots[];
@@ -161,7 +160,7 @@ void MagicSpawnFlakes(void) {
     }
 }
 
-// Appears out of a light and fades away.
+// Fades in, stays and fades out.
 void MagicDrawIce(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
@@ -449,9 +448,9 @@ void MagicUpdateFreeze(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 128;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 128;
     }
     if (effect->frame == FLAKES_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&g_MagicCenter), 0x1C4, 0x1C5);

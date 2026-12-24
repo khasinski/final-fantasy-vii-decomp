@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -12,12 +13,8 @@ typedef struct {
 } MagicAttackEffect;
 
 extern MagicAttackEffect g_BattleEffectSlots[];
-extern s32 g_MagicSparkFrames[2]; // a SpriteAnim, of which only the length is read
+extern SpriteAnim g_MagicSparkFrames;
 extern SpriteRenderDesc g_MagicSpark;
-extern u_long g_MagicTexture[];
-
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
-void MagicDrawBattleImpact(void);
 
 void MagicDrawSpark(void) {
     MagicAttackEffect* effect = CURRENT_EFFECT;
@@ -29,7 +26,7 @@ void MagicDrawSpark(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == g_MagicSparkFrames[1]) {
+        if (++effect->frame == g_MagicSparkFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

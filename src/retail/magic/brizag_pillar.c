@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "brizag.h"
 #include "brizag_pillar.h"
+#include "effect_prims.h"
 #include "gte_far_color.h"
 
 // An edge of the ring, from the last corner to the next one.
@@ -27,9 +27,9 @@ typedef struct {
 } MagicPillarWork;
 
 #define PILLAR_WORK ((MagicPillarWork*)0x1F800000)
-#define COLOR_WORD(color) (*(s32*)&(color))
 
 extern MagicPillarEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicCenter;
 
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : (value) > (high) ? (high) : (value))
 #define SET_CORNER(to, from)                                                                                           \
@@ -76,10 +76,10 @@ void MagicDrawPillar(void) {
     work->bottom.to.vx = effect->radius - effect->taper;
     work->bottom.to.vy = effect->halfHeight;
     work->bottom.to.vz = 0;
-    COLOR_WORD(work->colors[0]) = g_MagicPillarColors[effect->palette];
-    COLOR_WORD(work->colors[1]) = g_MagicPillarColors[effect->palette + 1];
-    COLOR_WORD(work->colors[2]) = g_MagicPillarColors[effect->palette + 2];
-    COLOR_WORD(work->colors[3]) = g_MagicPillarColors[effect->palette + 3];
+    PRIM_WORD(work->colors[0]) = g_MagicPillarColors[effect->palette];
+    PRIM_WORD(work->colors[1]) = g_MagicPillarColors[effect->palette + 1];
+    PRIM_WORD(work->colors[2]) = g_MagicPillarColors[effect->palette + 2];
+    PRIM_WORD(work->colors[3]) = g_MagicPillarColors[effect->palette + 3];
     if (effect->frame >= effect->fadeStart) {
         level = 0x1000 / effect->fadeFrames * (effect->frame - effect->fadeStart);
         MagicFadePillar(work, level);
@@ -128,21 +128,25 @@ void MagicDrawPillar(void) {
         gte_ldrgb(&work->colors[0]);
         gte_lddp(level);
         gte_dpcs();
-        COLOR_WORD(prim->r0) = COLOR_WORD(work->outer) | 0x3A000000;
-        COLOR_WORD(prim->r2) = COLOR_WORD(work->inner);
-        COLOR_WORD(lower->r0) = COLOR_WORD(work->inner) | 0x3A000000;
-        COLOR_WORD(lower->r2) = COLOR_WORD(work->outer);
+        PRIM_WORD(prim->r0) = PRIM_WORD(work->outer) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        PRIM_WORD(prim->r2) = PRIM_WORD(work->inner);
+        PRIM_WORD(lower->r0) = PRIM_WORD(work->inner) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        PRIM_WORD(lower->r2) = PRIM_WORD(work->outer);
         gte_strgb(&work->outer);
         gte_SetFarColor(work->colors[3].r, work->colors[3].g, work->colors[3].b);
         gte_ldrgb(&work->colors[2]);
         gte_dpcs();
-        COLOR_WORD(prim->r1) = COLOR_WORD(work->outer);
-        COLOR_WORD(lower->r3) = COLOR_WORD(work->outer);
+        PRIM_WORD(prim->r1) = PRIM_WORD(work->outer);
+        PRIM_WORD(lower->r3) = PRIM_WORD(work->outer);
         gte_strgb(&work->inner);
-        COLOR_WORD(prim->r3) = COLOR_WORD(work->inner);
-        COLOR_WORD(lower->r1) = COLOR_WORD(work->inner);
+        PRIM_WORD(prim->r3) = PRIM_WORD(work->inner);
+        PRIM_WORD(lower->r1) = PRIM_WORD(work->inner);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
         addPrim(&g_cDb->ot[work->otz >> 2], lower);
+#ifdef PILLAR_COUNTS_TRIANGLES
+        g_BattleTrianglesTested += 2;
+        g_BattleTrianglesDrawn += 2;
+#endif
         prim += 2;
     }
     g_MagicPrimBuffer = prim;

@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_Jibaku2ShockwaveModel[];
 
 static SPRITE_ANIM(12) s_BurstAnim0 = {
@@ -94,9 +92,9 @@ SpriteAnim* g_MagicBurstFrames[7] = {
     (SpriteAnim*)&s_BurstAnim5,
     (SpriteAnim*)&s_BurstAnim6,
 };
-SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicRay = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSpike = {(SpriteAnim*)&s_RayAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicShockwave = {
     g_Jibaku2ShockwaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

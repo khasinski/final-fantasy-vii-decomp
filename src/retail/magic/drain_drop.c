@@ -10,6 +10,7 @@ extern SpriteAnim g_MagicSwirlAnimation;
 #define DROP_FRAMES 10
 #define SWIRL_FRAMES 20
 
+// A drop that falls from a soul when it is back at the caster.
 void MagicDrawDrop(void) {
     MagicDrainEffect* effect = CURRENT_EFFECT;
 

@@ -2,8 +2,6 @@
 // Animations, descriptors and settings of the effect reito.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_ReitoIceModel[];
 extern s32 g_ReitoIceModel2[];
 extern s32 g_ReitoIceModel3[];

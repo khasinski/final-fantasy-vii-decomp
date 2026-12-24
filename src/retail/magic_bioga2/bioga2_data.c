@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect bioga2, after its pictures and models.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 #include "../magic/bioga2.h"
 
-#define PAGE TPAGE(0, 1, 832, 0)
-#define PALETTE(row) getClut(128, 481 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
 
 extern SVECTOR g_Bioga2SmokeVertices1[];
 extern SVECTOR g_Bioga2SmokeVertices2[];
@@ -32,24 +32,24 @@ SVECTOR* g_MagicSmokeShapes[SMOKE_SHAPES] = {
 
 static SPRITE_ANIM(7) s_BubbleAnim = {
     SPRITE_ANIM_MARK, 7, {
-        SPRITE_CELL(32, 0, 0, 0, PAGE, PALETTE(0)),
-        SPRITE_FRAME(0, -16, -16, 48, 16, PAGE, PALETTE(0), 32, 32, 32, 32),
-        SPRITE_FRAME(0, -40, -32, 96, 0, PAGE, PALETTE(0), 64, 64, 64, 64),
-        SPRITE_FRAME(0, -56, -32, 160, 0, PAGE, PALETTE(0), 96, 95, 64, 64),
-        SPRITE_FRAME(0, -56, -32, 0, 64, PAGE, PALETTE(0), 112, 112, 64, 63),
-        SPRITE_FRAME(0, -32, -24, 112, 64, PAGE, PALETTE(0), 64, 64, 48, 48),
-        SPRITE_FRAME(0, -16, -16, 192, 80, PAGE, PALETTE(0), 32, 32, 32, 32),
+        SPRITE_CELL(32, 0, 0, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_FRAME(0, -16, -16, 48, 16, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+        SPRITE_FRAME(0, -40, -32, 96, 0, TEXTURE_PAGE, PALETTE(0), 64, 64, 64, 64),
+        SPRITE_FRAME(0, -56, -32, 160, 0, TEXTURE_PAGE, PALETTE(0), 96, 95, 64, 64),
+        SPRITE_FRAME(0, -56, -32, 0, 64, TEXTURE_PAGE, PALETTE(0), 112, 112, 64, 63),
+        SPRITE_FRAME(0, -32, -24, 112, 64, TEXTURE_PAGE, PALETTE(0), 64, 64, 48, 48),
+        SPRITE_FRAME(0, -16, -16, 192, 80, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
     },
 };
 
 static SPRITE_ANIM(6) s_SplashAnim = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_CELL(32, SPRITE_TRANS, 0, 4, PAGE, PALETTE(1)),
-        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 32, 128, PAGE, PALETTE(1), 48, 48, 48, 48),
-        SPRITE_FRAME(SPRITE_TRANS, -40, -40, 80, 128, PAGE, PALETTE(1), 80, 80, 80, 80),
-        SPRITE_FRAME(SPRITE_TRANS, -44, -44, 160, 128, PAGE, PALETTE(1), 96, 95, 96, 95),
-        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 32, 128, PAGE, PALETTE(1), 48, 48, 48, 48),
-        SPRITE_CELL(32, SPRITE_TRANS, 0, 4, PAGE, PALETTE(1)),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 4, TEXTURE_PAGE, PALETTE(1)),
+        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 32, 128, TEXTURE_PAGE, PALETTE(1), 48, 48, 48, 48),
+        SPRITE_FRAME(SPRITE_TRANS, -40, -40, 80, 128, TEXTURE_PAGE, PALETTE(1), 80, 80, 80, 80),
+        SPRITE_FRAME(SPRITE_TRANS, -44, -44, 160, 128, TEXTURE_PAGE, PALETTE(1), 96, 95, 96, 95),
+        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 32, 128, TEXTURE_PAGE, PALETTE(1), 48, 48, 48, 48),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 4, TEXTURE_PAGE, PALETTE(1)),
     },
 };
 

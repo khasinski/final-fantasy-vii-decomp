@@ -8,12 +8,12 @@ extern ModelRenderDesc g_MagicFireball;
 extern s32* g_MagicFireballModels[];
 extern SpriteRenderDesc g_MagicFireballGlow;
 
-// At the end of its flight the first explosion comes, somewhere near.
+// The ball on its way to the target. When it arrives, an explosion comes somewhere near.
 void MagicDrawFireball(void) {
     MATRIX direction;
     MATRIX world;
     MATRIX view;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR forward; // unused: left over, MagicDrawSpike in quake_crack.c gets `direction` from it
     VECTOR scale = g_MagicFireballScale;
     MagicFireballEffect* effect = CURRENT_EFFECT;
     MagicFireballEffect* child;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dia.h"
+#include "view.h"
 
 // Shiva's Diamond Dust in its short form: ice gathers around the summon, shoots over the targets
 // and is blown apart.
@@ -19,7 +20,6 @@ typedef struct {
 
 extern MagicDiaEffect g_BattleEffectSlots[];
 extern MagicDiaEffect g_BattleDetachedSlots[];
-extern u_long g_MagicTexture[];
 extern s32 g_MagicWaveModelA[];
 extern s32 g_MagicWaveModelB[];
 extern s32 g_MagicWaveModelC[];
@@ -56,8 +56,6 @@ extern s16 g_MagicCaster;
 extern SVECTOR g_MagicSource;
 extern SVECTOR g_MagicPushCenter;
 extern MATRIX g_MagicDirection; // from the caster to the targets
-
-void MagicSetViewTransform(SVECTOR* pos, SVECTOR* angles, s16 scale, s32 depth);
 
 void MagicDrawStar(void) {
     MagicDiaEffect* effect = CURRENT_EFFECT;
@@ -209,7 +207,7 @@ void MagicDrawShard(void) {
 }
 
 void MagicDrawFlake(void) {
-    MagicDiaEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicDiaEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2800, 0);
     g_MagicFlake.frameIndex = effect->frame;
@@ -502,7 +500,7 @@ void MagicUpdateDia(void) {
         g_AkaoCmd.params[0] = 0; // stops the slot
         g_AkaoCmd.params[1] = 0;
         AkaoExec();
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }
@@ -532,6 +530,6 @@ void MagicStart(s32 targets, s32 caster) {
     direction.vy = effect->pos.vy - height;
     direction.vz = effect->pos.vz - g_MagicSource.vz;
     BattleMatrixFromDirection(&direction, &g_MagicDirection);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0xE00, 20);
 }

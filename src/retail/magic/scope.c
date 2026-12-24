@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "scope.h"
+#include "targets.h"
 
 extern SVECTOR g_MagicDirection;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets; // not read
-
-void MagicGetTargetCenter(s16 mask, SVECTOR* center);
 
 // Two pairs of beams swing about the line to the target.
 void MagicUpdateSight(void) {
@@ -62,7 +60,7 @@ void MagicStart(s32 targets, s32 caster) {
     direction.vy = effect->targetPos.vy - effect->pos.vy;
     direction.vz = effect->targetPos.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x400, 10);
     BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }

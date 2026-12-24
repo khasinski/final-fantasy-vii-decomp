@@ -262,8 +262,7 @@ s16 g_BattlePairRotations[9][2] = {
 AkaoCmd g_BattleMenuSoundCmd;
 DR_MODE* g_BattlePrimEnd0;
 DR_MODE* g_BattlePrimEnd1;
-CVECTOR g_BattleStageFarColor;
-s16 g_BattleStageFade;
+ColorFade g_BattleStageTint;
 u8 g_BattleActorsReady;
 BattleEnemyModelFiles g_BattleEnemyModelFiles;
 u8 g_BattleVictoryHandled;
@@ -299,7 +298,7 @@ u16 g_BattleLimitReadyMaskCopy;
 u8 g_BattleRenderCounter;
 ModelScreenPos g_modelScreenPos[10];
 ShortVectorXYZ g_BattleEffectModelStartPos;
-u16 g_BattleHitTargetMask;
+s16 g_BattleHitTargetMask;
 u8 g_BattleEffectOnlyAction;
 DB* g_cDb;
 u8 g_BattleTargetSlots[78];
@@ -808,11 +807,11 @@ static void BattleInitStageTransforms(void) {
         g_BattleModels[i].rootTrans.vx = g_BattleModels[i].rootTrans.vy = g_BattleModels[i].rootTrans.vz = 0;
         g_BattleActorStates[i].textureScriptId = 0;
     }
-    g_BattleStageFarColor.cd = 31;
-    g_BattleStageFarColor.b = 0;
-    g_BattleStageFarColor.g = 0;
-    g_BattleStageFarColor.r = 0;
-    g_BattleStageFade = 0;
+    g_BattleStageTint.color.cd = 31;
+    g_BattleStageTint.color.b = 0;
+    g_BattleStageTint.color.g = 0;
+    g_BattleStageTint.color.r = 0;
+    g_BattleStageTint.level = 0;
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_RAIN) {
         BattleInitRain();
     }
@@ -1860,9 +1859,7 @@ static void BattleProcessEffectEvents(void) {
     }
 }
 
-void BattleModelDeactivate(s32 actorArg) {
-    u8 actor = actorArg;
-
+void BattleModelDeactivate(u8 actor) {
     g_BattleModels[actor].ready = 1;
     g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
     g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
@@ -1976,7 +1973,7 @@ static void BattleDrawStage(void) {
     if (!(g_BattleStageHideFlags & STAGE_HIDE_RAIN) && g_BattleData.activeEncounter.setup.stageID == STAGE_ID_RAIN) {
         BattleDrawRain();
     }
-    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+    SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     RotMatrixYXZ(&g_BattleStageBones[0].rot, &g_BattleStageBones[0].m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[0]);
     layout = (BattleStageLayout*)(g_BattleStage.bytes + g_BattleStage.header.offsets[0]);
@@ -2197,7 +2194,7 @@ static void BattleDrawStagePart(s32 index, u32** ot, s32 depth, s32 flags) {
     desc->uvOffset = 0;
     desc->model = model;
     desc->flags = renderFlags;
-    desc->color = g_BattleStageFade;
+    desc->color = g_BattleStageTint.level;
     g_BattlePrim = BattleModelAddPrims(desc, ot, depth, g_BattlePrim);
 }
 

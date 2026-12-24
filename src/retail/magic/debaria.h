@@ -1,19 +1,9 @@
 #ifndef MAGIC_DEBARIA_H
 #define MAGIC_DEBARIA_H
 
-#include "model_prims.h"
+#include "shards.h"
 
 #define SHARD_FRAMES 18
-
-// One face of the barrier, flying off on its own.
-typedef struct {
-    SVECTOR center; // pad: the frame at which it breaks off
-    SVECTOR angle;  // pad: the frames since then
-    s16 spinX;
-    s16 distance;
-    s16 spinZ;
-    s16 speed;
-} MagicShard;
 
 // The renderer's variables, in the scratchpad.
 typedef struct {
@@ -35,7 +25,7 @@ typedef struct {
     u8 pad80[0x18];
     SVECTOR vertices[3];
     u8 padB0[8];
-    SVECTOR center;
+    SVECTOR middle; // of the shard
 } ShardWork;
 
 #define SHARD_WORK ((ShardWork*)0x1F800000)

@@ -7,12 +7,8 @@ extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
 extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
 
 // The whole attack, one act after another
 void MagicUpdateScene(void) {
@@ -28,7 +24,7 @@ void MagicUpdateScene(void) {
         frame = effect->frame;
         if (frame < 10) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x1000, 5);
             }
             if (frame == 9) {
@@ -63,9 +59,9 @@ void MagicUpdateScene(void) {
             if (frame == 0) {
                 g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
                 BattleFixedPointRampUpdateInit(0x800, 55);
-                g_BattleStageFarColor.r = 0;
-                g_BattleStageFarColor.g = 0;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0;
+                g_BattleStageTint.color.g = 0;
+                g_BattleStageTint.color.b = 0;
             }
         } else if ((frame -= 55) < 35) {
             // the dragon takes aim
@@ -81,7 +77,7 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 40) < 5) {
             if (frame == 0) {
-                wave = NEW_PART(MagicDrawBeam);
+                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
                 wave->rot.vx = wave->rot.vy = wave->rot.vz = 0;
             }
         } else if ((frame -= 5) < 15) {
@@ -94,7 +90,7 @@ void MagicUpdateScene(void) {
                 MagicSpawnShake(100, 0, 15, 30);
             }
             if (frame < 10 && !(frame & 1)) {
-                wave = NEW_PART(MagicDrawWave);
+                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
                 wave->pos.vx = rand() % 6000 - 3000;
                 wave->pos.vy = rand() % 5000 - 5000;
                 wave->pos.vz = rand() % 6000 + 7000;
@@ -102,11 +98,11 @@ void MagicUpdateScene(void) {
                 wave->rot.vy = rand() & 0xFFF;
                 wave->rot.vz = rand() & 0xFFF;
                 wave->scale = wave->growth = rand() % 0x80 + 0x100;
-                child = NEW_PART(MagicDrawRing);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
                 child->pos = wave->pos;
                 child->rot = wave->rot;
                 child->scale = child->growth = rand() % 0x200 + 0x400;
-                child = NEW_PART(MagicDrawGlow);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
                 child->pos = wave->pos;
                 child->scale = 0x1000;
             }

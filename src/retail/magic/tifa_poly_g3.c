@@ -59,7 +59,7 @@ void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue) {
     u8* verts;
 
     ctx->tpageFlags = section[0] & 0xFFFF0000;
-    verts = ctx->vertices;
+    verts = (u8*)ctx->vertices; // the offsets in the faces count bytes
     SetSpadStack(SPAD_STACK);
     MagicAddG3ModelPrims(ctx, verts, (TifaG3List*)(section + 2), depthCue);
     ResetSpadStack();

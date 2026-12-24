@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 // The first Japanese release. It is a source of its own next to geki2_update.c, because the two attacks share only their
 // frame: this one draws other things, at other times and in another order.
@@ -13,20 +15,18 @@
 #define HIT_FRAME 35
 #define ATTACK_FRAMES 55
 
-#define TARGET_COUNT 10
 #define IS_TARGET(slot) ((g_MagicTargets >> (slot)) & 1)
 
 void MagicDrawFocus(void);
 void MagicDrawSwirl(void);
 void MagicDrawStone(void);
-void MagicDrawDebris(void);
-void MagicDrawShockwave(void);
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 
 void MagicUpdateQuake(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
     s16 stoneRadius;
     s16 radius;
     s16 angle;
@@ -86,7 +86,7 @@ void MagicUpdateQuake(void) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
     }
     if (effect->frame == SHOCK_FRAME) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -102,7 +102,7 @@ void MagicUpdateQuake(void) {
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -113,7 +113,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -124,7 +124,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < TARGET_COUNT; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 BattleQueueTargetImpact(i);
             }

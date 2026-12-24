@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern s32 g_MagicTargetCursor;
 
 // The damage of one knight. The list has the targets of all of them, for each in rising order.

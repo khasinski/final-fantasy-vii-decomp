@@ -34,11 +34,11 @@ void MagicDrawWave(void) {
 void MagicAddWaves(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* wave;
-    s32 count;
+    s32 rate;
     s32 angle;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * 512) & 0xFF) + 512; count >= 256; count -= 256) {
+        for (rate = WITH_FRACTION(2 * ONE_PIECE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
             angle = rand() & 0xFFF;
             wave->pos.vx = rsin(angle) * 1800 >> 12;

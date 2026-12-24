@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Settings of the effect siva.
 #include "../magic/effect_data.h"
-
-typedef struct RotationWork RotationWork;
+#include "../magic/work_types.h"
 
 SVECTOR g_MagicHandOffset = {0, 0, -500};
-RotationWork* g_MagicHandWork = (RotationWork*)getScratchAddr(0);
+TurnWork* g_MagicHandWork = (TurnWork*)getScratchAddr(0);
 SVECTOR g_MagicSummonOffset = {0, -3000, 0};
 SVECTOR* g_MagicSummonWork = (SVECTOR*)getScratchAddr(0);

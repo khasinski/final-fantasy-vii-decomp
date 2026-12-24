@@ -1,5 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
+#include "view.h"
+#include "render_target.h"
 
 #define SHAPE_FRAMES 4
 #define SWIRL_DISTANCE 1000
@@ -9,18 +11,14 @@ extern SpriteAnim g_MagicDustFrames;
 extern MATRIX g_MagicPictureView;
 extern MATRIX g_MagicPicturePlace;
 extern RECT g_MagicPictureRect;
-extern s32 g_MagicSwirlDust; // every 256 make a cloud
+extern s32 g_MagicSwirlDustRest; // of the clouds that are due, for the next frame
 extern s32 g_MagicSwirlSide;
 extern SVECTOR g_MagicSwirlDustAngles;
 extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
-extern MagicSwirlModel g_MagicSwirlModel;
 extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
-
-void MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depth);
-void MagicRenderStageToRect(MATRIX* matrix, RECT* screen);
 
 void MagicAddDustSprite(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, -1000);
@@ -49,7 +47,7 @@ void MagicDrawPicture(void) {
 
 // Where the swirl still moves up it takes dust along, on both sides in turn.
 void MagicAddSwirlDust(void) {
-    SVECTOR* vertices = g_MagicSwirlModel.vertices;
+    SVECTOR* vertices = (SVECTOR*)(g_MagicSwirlModel + 1);
     MATRIX matrix;
     VECTOR pos;
     long flag;
@@ -65,8 +63,8 @@ void MagicAddSwirlDust(void) {
     matrix.t[2] = 0;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicSwirlDust += 768;
-    while (g_MagicSwirlDust >= 256) {
+    g_MagicSwirlDustRest += 3 * ONE_PIECE;
+    while (g_MagicSwirlDustRest >= ONE_PIECE) {
         first = rand() % SWIRL_VERTICES;
         for (i = 0; i < SWIRL_VERTICES; i++) {
             vertex = first + i;
@@ -85,7 +83,7 @@ void MagicAddSwirlDust(void) {
                 break;
             }
         }
-        g_MagicSwirlDust -= 256;
+        g_MagicSwirlDustRest -= ONE_PIECE;
     }
 }
 
@@ -103,9 +101,9 @@ void MagicDrawSwirl(void) {
             amount = frame * 0x1000 / ((SWIRL_SHAPES - 1) * SHAPE_FRAMES);
             step = frame % SHAPE_FRAMES;
             if (step == 0) {
-                MagicStartShape(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas);
+                MagicGetVertexDeltas(g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas);
             }
-            MagicBlendShape(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas,
+            MagicMorphVertices(g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas,
                             ((step + 1) << 12) / SHAPE_FRAMES);
             g_MagicSwirl.color = 0x1000 - amount;
             MagicAddSwirlDust();

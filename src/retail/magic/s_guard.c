@@ -36,11 +36,9 @@ extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
 extern SpriteRenderDesc g_MagicShard;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-
 void MagicDrawParticles(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     long* flag = (long*)0x1F800020;
     SVECTOR* rotation = (SVECTOR*)0x1F800024;
     VECTOR* scale = (VECTOR*)0x1F80002C;
@@ -181,9 +179,9 @@ void MagicUpdateTarget(void) {
     vector = (SVECTOR*)0x1F800000;
     matrix = (MATRIX*)0x1F800008;
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0x80;
-        g_BattleStageFarColor.g = 0x60;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0x80;
+        g_BattleStageTint.color.g = 0x60;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x800, 10);
     }
     if (effect->frame >= TRAIL_START && effect->frame < TRAIL_START + TRAIL_COUNT * TRAIL_STEP &&

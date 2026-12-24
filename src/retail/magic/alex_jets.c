@@ -40,7 +40,7 @@ void MagicJoltCamera(void) {
     }
 }
 
-// Dust that is thrown up by the feet. It slows down on the ground.
+// Dust that is thrown up by the feet. It rises evenly and slows down to the sides.
 void MagicUpdateDampedSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
 
@@ -59,7 +59,7 @@ void MagicUpdateDampedSmoke(void) {
 }
 
 // Smoke from the mouth.
-void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
+void MagicUpdateDampedSubSmoke(MagicParticle* slot) {
     MagicSetSpriteMatrix(&slot->pos, slot->scale, 0);
     g_MagicSmokeDesc2.frameIndex =
         ((slot->frame * (u8)g_MagicSmokeAnim.frameCount) / JET_SMOKE_FRAMES) | SPRITE_CLUT_BIAS;
@@ -67,7 +67,7 @@ void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= JET_SMOKE_FRAMES) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         } else {
             slot->pos.vx += slot->vel.vx;
             slot->pos.vy += slot->vel.vy;
@@ -83,7 +83,7 @@ void MagicUpdateDampedSubSmoke(AlexSubSlot* slot) {
 // Declared with a result that it never sets; as a void function it does not match.
 s32 MagicSpawnMouthSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
-    AlexSubSlot* smoke;
+    MagicParticle* smoke;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -102,7 +102,7 @@ s32 MagicSpawnMouthSmoke(void) {
             g_MagicJetWork->vec.vy = g_MagicJetAngles[i];
             g_MagicJetWork->vec.vz = -0x120;
             RotMatrixYXZ(&g_MagicJetWork->vec, &g_MagicJetWork->rot);
-            smoke = MagicNewSubEffect(MagicUpdateDampedSubSmoke);
+            smoke = MagicAddParticle(MagicUpdateDampedSubSmoke);
             g_MagicJetWork->vec.vx = -300;
             g_MagicJetWork->vec.vy = 0;
             g_MagicJetWork->vec.vz = 0;

@@ -9,7 +9,7 @@
 #define HIT_FRAME 50
 #define ATTACK_FRAMES 60
 
-// Blow a puff every frame and swing the mouth up and down.
+// Blows a puff in every frame. The stream swings once to both sides along a line that is tilted by 45 degrees.
 void MagicUpdateBreath(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* puff;
@@ -52,9 +52,9 @@ void MagicUpdateBreath(void) {
 void MagicUpdatePath(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
     SVECTOR distance;
-    SVECTOR unused2[4]; // the original reserves this space
+    MATRIX matrix;
     s16 angle;
 
     if (!g_BattlePaused) {

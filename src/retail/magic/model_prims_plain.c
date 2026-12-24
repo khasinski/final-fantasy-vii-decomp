@@ -7,8 +7,8 @@
 #include <psxsdk/inline_c.h>
 #endif
 
-// The plain variant: always culls back faces, has no depth cue and draws the flat
-// faces at half brightness unless MODEL_DEPTH_CUE selects the grey level in the model.
+// The plain variant: always culls back faces, has no depth cue and never makes a face translucent. The textured faces
+// keep the colours of the texture unless MODEL_DEPTH_CUE selects the grey level in the model.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
     s32 opz;
@@ -39,11 +39,11 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz > 0) {
                 gte_avsz3();
-                prim.ft3->tag = 7 << 24;
+                prim.ft3->tag = PRIM_LENGTH(7);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
@@ -76,7 +76,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_stsxy3(&prim.ft4->x0, &prim.ft4->x1, &prim.ft4->x2);
@@ -85,7 +85,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.ft4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.ft4->tag = 9 << 24;
+                prim.ft4->tag = PRIM_LENGTH(9);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 PRIM_WORD(prim.ft4->u0) = face.ft4->uv0;
                 PRIM_HALF(prim.ft4->u1) = face.ft4->uv1;
@@ -117,11 +117,11 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.g3[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_avsz3();
-                prim.g3->tag = 6 << 24;
+                prim.g3->tag = PRIM_LENGTH(6);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.g3->x0, &prim.g3->x1, &prim.g3->x2);
@@ -147,7 +147,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.g4[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_stsxy3(&prim.g4->x0, &prim.g4->x1, &prim.g4->x2);
@@ -156,7 +156,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.g4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.g4->tag = 8 << 24;
+                prim.g4->tag = PRIM_LENGTH(8);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 PRIM_WORD(prim.g4->r0) = face.g4->rgb0;
                 PRIM_WORD(prim.g4->r1) = face.g4->rgb1;

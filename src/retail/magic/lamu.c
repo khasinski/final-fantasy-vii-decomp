@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lamu.h"
+#include "summon_camera.h"
 
 // What the functions keep in the scratchpad.
 typedef union {
@@ -62,7 +63,6 @@ typedef union {
 
 extern SpriteAnim g_MagicSparkFrames;
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
-extern MagicLamuEffect* g_MagicShake;
 extern BattleSpriteDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicArc;
 extern VECTOR g_MagicArcScale;
@@ -72,9 +72,7 @@ extern ModelRenderDesc g_MagicGround;
 extern MATRIX g_MagicGroundMatrix;
 extern SpriteRenderDesc g_MagicOrb;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
-extern SVECTOR g_BattleCameraPos;
 
-extern u_long g_MagicTexture[];
 extern SpriteAnim g_MagicCoronaA;
 extern SpriteAnim g_MagicCoronaB;
 extern SpriteAnim g_MagicFlashFrames;
@@ -92,8 +90,6 @@ extern SVECTOR g_MagicStaffTip;
 extern MagicLamuEffect* g_MagicTargetShake;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[10];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicShakeCamera(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
@@ -402,13 +398,13 @@ void MagicDrawDischarge(void) {
     s32 green;
 
     if (frame < DISCHARGE_GROW_FRAMES) {
-        color = 0x3200FFFF; // POLY_G3, semi-transparent; yellow
+        color = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0xFFFF; // yellow
         size = (frame << 11) / 5;
     } else if ((frame -= DISCHARGE_GROW_FRAMES) < DISCHARGE_FADE_FRAMES) {
         size = 0x2000;
         color = frame * -255 / DISCHARGE_FADE_FRAMES + 255;
         green = color << 8;
-        red = color | 0x32000000;
+        red = color | (PRIM_POLY_G3 | PRIM_TRANS) << 24;
         color = green | red;
     } else {
         effect->startFrame = EFFECT_DONE;
@@ -621,9 +617,9 @@ void MagicUpdateAttack(void) {
     if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
             BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
-            g_BattleStageFarColor.r = 0;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 0;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.b = 0;
         }
     } else if ((frame -= DARKEN_LENGTH) < FIRST_ARC_LENGTH) {
         if (frame == 0) {

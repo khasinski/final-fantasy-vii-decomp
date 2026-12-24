@@ -1,26 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tsurara.h"
 
-extern u8 g_MagicPages[2][0xC000];
+#define CHIP_FRAMES 20
+
 extern SpriteRenderDesc g_MagicChip;
 extern SpriteAnim* g_MagicChipFrames[];
 extern MATRIX g_MagicChipMatrix;
 
-#define CHIP_FRAMES 20
-
-// The lit stage comes back once only this task is left.
-void MagicSelectPage(void) {
-    MagicTsuraraEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 10);
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-// Turns the chip in the plane of the screen. The scale has no effect: RotMatrixYXZ writes over it.
 MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     long flag;
     s16 i;
@@ -40,7 +26,7 @@ MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
 
 // A chip of ice is thrown up, falls and gets darker.
 void MagicDrawChip(void) {
-    MagicTsuraraEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicTsuraraEffect* effect = CURRENT_DETACHED;
     SVECTOR rotation;
 
     rotation.vx = rotation.vy = 0;

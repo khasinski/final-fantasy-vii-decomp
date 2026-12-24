@@ -7,14 +7,13 @@ typedef struct {
     s16 pad4[9];
     s16 decay;
     s16 pad18[4];
-} MagicShakeEffect;
+} TitanShakeEffect;
 
-extern MagicShakeEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
-extern MagicShakeEffect* g_MagicShakeEffect;
+extern TitanShakeEffect g_BattleEffectSlots[];
+extern TitanShakeEffect* g_MagicShakeEffect;
 
 void MagicShakeView(void) {
-    MagicShakeEffect* effect = CURRENT_EFFECT;
+    TitanShakeEffect* effect = CURRENT_EFFECT;
 
     if (effect->height != EFFECT_DONE) {
         if (effect->frame & 1) {

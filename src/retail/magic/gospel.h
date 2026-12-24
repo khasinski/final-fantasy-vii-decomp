@@ -2,6 +2,7 @@
 #define MAGIC_GOSPEL_H
 
 #include "effect.h"
+#include "work_types.h"
 
 #define PARTICLE_COUNT 300
 
@@ -15,8 +16,8 @@ typedef struct {
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
-    SVECTOR angles;
+    SVECTOR pos;    // of a chunk, vx: its distance from the middle, vz: how fast it falls
+    SVECTOR angles; // of a flare: how far it flies
     s16 size;
     s16 pad16;
     s16 spin;
@@ -29,6 +30,9 @@ extern MagicGospelEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene;
 extern s32 g_MagicHitTargets;
+extern ScaleWork* g_MagicChunkWork;
+extern ScaleWork* g_MagicShaftWork;
+extern ScaleWork* g_MagicColumnWork;
 
 #define CHUNK_SHAPES 10
 extern SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES];

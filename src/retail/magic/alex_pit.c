@@ -25,16 +25,16 @@ void MagicDrawPit(void) {
 
     if (frame == 0) {
         if (!g_BattlePaused) {
-            MagicDrawGroundWave();
+            MagicCopyGround();
         }
     } else {
         frame--;
         if (frame < SINK_FRAMES) {
             if (frame % POSE_FRAMES == 0) {
-                MagicCalcMorphDeltas(&g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas);
+                MagicGetVertexDeltas(g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas);
             }
             j = ((frame % POSE_FRAMES + 1) << 12) / POSE_FRAMES;
-            MagicApplyMorph(&g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas, j);
+            MagicMorphVertices(g_MagicPitModel, g_MagicPitPoses[frame / POSE_FRAMES], g_MagicPitDeltas, j);
         } else {
             frame -= SINK_FRAMES;
             if (frame >= OPEN_FRAMES) {

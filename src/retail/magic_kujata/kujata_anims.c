@@ -2,8 +2,6 @@
 // Animations of the effect kujata.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 SPRITE_ANIM(1) g_KujataSmokeAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -32, -32, 0, 128, PAGE(1, 768, 0), getClut(128, 481), 64, 63, 64, 62),

@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "meteor_rain.h"
 #include "wrap_cylinder.h"
+#include "attack_target.h"
 
 #define BLAST_COUNT 64
 #define RAIN_COUNT 8
-#define TARGET_MAX_RADIUS 1900
 
 // Of the attack
 #define PILLAR_FRAME 1
@@ -25,22 +25,16 @@ typedef struct {
 
 #define WRAP ((WrapWork*)0x1F800000)
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
-extern u8 g_MagicTexture[];
-extern u8 g_MagicRingModel[];
-extern u8 g_MagicBackRingModel[];
-extern u8 g_MagicShockModel[];
-extern u8 g_MagicGatherModel[];
-extern u8 g_MagicPillarModel[];
+extern s32 g_MagicRingModel[];
+extern s32 g_MagicBackRingModel[];
+extern s32 g_MagicShockModel[];
+extern s32 g_MagicGatherModel[];
+extern s32 g_MagicPillarModel[];
 extern SpriteRenderDesc g_MagicBlastSprite;
 extern BattleSpriteDesc g_MagicGlint;
-extern MagicMeteorEffect* g_MagicPageTask;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSource; // pad: size of the caster
 extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
-
-void MagicSelectPage(void);
 
 // Smaller explosions all over the place a meteor fell on.
 void MagicUpdateBlasts(void) {
@@ -415,8 +409,8 @@ void MagicUpdateMeteorRain(void) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
             BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
             radius = g_BattleModels[target].collisionRadius + 288;
-            if (radius > TARGET_MAX_RADIUS) {
-                radius = TARGET_MAX_RADIUS;
+            if (radius > MAX_TARGET_RADIUS) {
+                radius = MAX_TARGET_RADIUS;
             }
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy = 0;
@@ -429,9 +423,9 @@ void MagicUpdateMeteorRain(void) {
         }
     }
     if (effect->frame < 16) {
-        g_BattleStageFarColor.r = 0x54;
-        g_BattleStageFarColor.g = 0x1C;
-        g_BattleStageFarColor.b = 4;
+        g_BattleStageTint.color.r = 0x54;
+        g_BattleStageTint.color.g = 0x1C;
+        g_BattleStageTint.color.b = 4;
         fade = effect->frame * 144;
     } else if (effect->frame < LIGHTEN_FRAME) {
         fade = 0x900;
@@ -451,14 +445,14 @@ void MagicUpdateMeteorRain(void) {
         fade = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 
-void MagicStartMeteorRain(void) {
+void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
     g_MagicSource.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteorRain)].index = 0;
@@ -467,9 +461,9 @@ void MagicStartMeteorRain(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartMeteorRain);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

@@ -2,7 +2,6 @@
 
 #include "breath.h"
 
-extern u_long g_MagicTexture[];
 extern s16 g_MagicMouthBone;
 
 void MagicSpawnPath(s32 target, s32 caster) {

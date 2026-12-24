@@ -9,7 +9,8 @@
 
 #define FALL_FRAMES 16
 
-MagicParticle* MagicNewParticle(void) {
+// A free particle, or NULL when all are in use.
+MagicParticle* MagicAddParticle(void) {
     s16 i;
 
     for (i = 0; i < ERUPTION_PARTICLES; i++) {
@@ -22,7 +23,7 @@ MagicParticle* MagicNewParticle(void) {
     return NULL;
 }
 
-// Draw the particles, throw up new ones at first and let all of them fall.
+// Draws the particles, throws up new ones for SPURT_FRAMES and lets all of them fall. They fade once they come down.
 void MagicDrawEruption(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
@@ -43,7 +44,7 @@ void MagicDrawEruption(void) {
     if (!g_BattlePaused) {
         if (effect->frame < SPURT_FRAMES) {
             for (i = 0; i < (SPURT_FRAMES - effect->frame) / 5 + 1; i++) {
-                particle = MagicNewParticle();
+                particle = MagicAddParticle();
                 if (particle != NULL) {
 #ifndef ERUPTION_ALL
                     angle = rand() % 4096;

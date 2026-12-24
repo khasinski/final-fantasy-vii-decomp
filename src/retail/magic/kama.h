@@ -2,7 +2,9 @@
 #define MAGIC_KAMA_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
+// A sickle, its puffs and cuts, or the controller.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -19,11 +21,8 @@ typedef struct {
 #define SICKLE_FRAMES 35
 
 extern MagicSickleEffect g_BattleEffectSlots[];
-extern u8 g_BattleHitActor;
 
 void MagicDrawPuff(void);
 void MagicDrawSickle(void);
-void MagicDrawSequence(void);
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 
 #endif

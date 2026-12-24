@@ -1,35 +1,35 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect geki2 in the first Japanese release. See geki2_jp.c.
 #ifdef RETAIL_JP
+#define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 482 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-extern u_long g_Geki2DomeModel1[];
-extern u_long g_Geki2DomeModel2[];
-extern u_long g_Geki2DomeModel3[];
-extern u_long g_Geki2DomeModel4[];
+extern s32 g_Geki2DomeModel1[];
+extern s32 g_Geki2DomeModel2[];
+extern s32 g_Geki2DomeModel3[];
+extern s32 g_Geki2DomeModel4[];
 extern s32 g_Geki2RingModel[];
 extern s32 g_Geki2FocusModel[];
-extern u_long g_Geki2CrackModel1[];
-extern u_long g_Geki2CrackModel2[];
-extern u_long g_Geki2CrackModel3[];
-extern u_long g_Geki2CrackModel4[];
-extern u_long g_Geki2SwirlModel1[];
-extern u_long g_Geki2SwirlModel2[];
-extern u_long g_Geki2SwirlModel3[];
-extern u_long g_Geki2SwirlModel4[];
+extern s32 g_Geki2CrackModel1[];
+extern s32 g_Geki2CrackModel2[];
+extern s32 g_Geki2CrackModel3[];
+extern s32 g_Geki2CrackModel4[];
+extern s32 g_Geki2SwirlModel1[];
+extern s32 g_Geki2SwirlModel2[];
+extern s32 g_Geki2SwirlModel3[];
+extern s32 g_Geki2SwirlModel4[];
 extern s32 g_Geki2ShockwaveModel[];
 
 static SPRITE_ANIM(6) s_StoneAnim = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_CELL(32, 0, 2, 4, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, 0, 3, 4, PAGE, PALETTE(0)),
-        SPRITE_CELL(16, 0, 4, 10, PAGE, PALETTE(0)),
-        SPRITE_CELL(16, 0, 5, 10, PAGE, PALETTE(0)),
-        SPRITE_CELL(16, 0, 4, 11, PAGE, PALETTE(0)),
-        SPRITE_CELL(16, 0, 5, 11, PAGE, PALETTE(0)),
+        SPRITE_CELL(32, 0, 2, 4, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, 0, 3, 4, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(16, 0, 4, 10, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(16, 0, 5, 10, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(16, 0, 4, 11, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(16, 0, 5, 11, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 
@@ -43,24 +43,25 @@ static SPRITE_ANIM(8) s_DustAnim = {
 // not used
 static SPRITE_ANIM(8) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 192, PAGE, PALETTE(3), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 192, PAGE, PALETTE(3), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 192, PAGE, PALETTE(3), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 192, PAGE, PALETTE(3), 16, 16, 32, 32),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 224, PAGE, PALETTE(3), 16, 16, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 224, PAGE, PALETTE(3), 16, 16, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 224, PAGE, PALETTE(3), 16, 16, 32, 31),
-        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 224, PAGE, PALETTE(3), 16, 16, 32, 31),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 192, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 192, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 192, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 192, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 32),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 64, 224, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 31),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 80, 224, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 31),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 96, 224, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 31),
+        SPRITE_FRAME(SPRITE_TRANS, -8, -32, 112, 224, TEXTURE_PAGE, PALETTE(3), 16, 16, 32, 31),
     },
 };
 
 static SPRITE_ANIM_OF(1, 4) s_DomeGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 96, 160, PAGE, PALETTE(5), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS, 0, -32, 96, 160, PAGE, PALETTE(5), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, 0, 96, 160, PAGE, PALETTE(5), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS, -32, 0, 96, 160, PAGE, PALETTE(5), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 96, 160, TEXTURE_PAGE, PALETTE(5), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_TRANS, 0, -32, 96, 160, TEXTURE_PAGE, PALETTE(5), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, 0, 96, 160, TEXTURE_PAGE, PALETTE(5), 32, 32,
+                32, 32),
+            SPRITE_QUAD(SPRITE_FLIP_V | SPRITE_TRANS, -32, 0, 96, 160, TEXTURE_PAGE, PALETTE(5), 32, 32, 32, 32),
         }},
     },
 };
@@ -74,7 +75,7 @@ static SPRITE_ANIM(8) s_ImpactExactAnim = {
 
 SpriteRenderDesc g_MagicDomeGlow = {(SpriteAnim*)&s_DomeGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicDome = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicDomeModels[4] = {g_Geki2DomeModel1, g_Geki2DomeModel2, g_Geki2DomeModel3, g_Geki2DomeModel4};
+s32* g_MagicDomeModels[4] = {g_Geki2DomeModel1, g_Geki2DomeModel2, g_Geki2DomeModel3, g_Geki2DomeModel4};
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicRingScale = {0x2000, 0x2000, 0x2000};
@@ -85,10 +86,10 @@ ModelRenderDesc g_MagicFocus = {
 };
 VECTOR g_MagicCrackScale = {0x2000, 0x2000, 0x2000};
 ModelRenderDesc g_MagicCrack = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicCrackModels[4] = {g_Geki2CrackModel1, g_Geki2CrackModel2, g_Geki2CrackModel3, g_Geki2CrackModel4};
+s32* g_MagicCrackModels[4] = {g_Geki2CrackModel1, g_Geki2CrackModel2, g_Geki2CrackModel3, g_Geki2CrackModel4};
 SVECTOR g_MagicCrackRotation = {0, 0, 0};
 ModelRenderDesc g_MagicSwirl = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicSwirlModels[4] = {g_Geki2SwirlModel1, g_Geki2SwirlModel2, g_Geki2SwirlModel3, g_Geki2SwirlModel4};
+s32* g_MagicSwirlModels[4] = {g_Geki2SwirlModel1, g_Geki2SwirlModel2, g_Geki2SwirlModel3, g_Geki2SwirlModel4};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicShockwave = {

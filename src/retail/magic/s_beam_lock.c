@@ -17,13 +17,47 @@ extern MATRIX g_MagicNumberMat;
 extern SVECTOR g_MagicSightStart; // in front of the camera
 extern TILE g_MagicDarkTiles[2];
 
+// Where the target is on the screen, and what else its tasks keep in the scratchpad
+typedef struct {
+    SVECTOR pos;
+    long depth;
+    long flag;
+    DVECTOR screen;
+} CrosshairWork;
+
+typedef struct {
+    long depth;
+    long flag;
+    DVECTOR screen;
+    long offsetX;
+    long offsetY;
+} CornersWork;
+
+typedef struct {
+    DVECTOR screen;
+    long depth;
+    long flag;
+    long offsetX;
+    long offsetY;
+} NumbersWork;
+
+typedef struct {
+    MATRIX camera;
+    SVECTOR start;
+} LockWork;
+
+#define CROSSHAIR_WORK ((CrosshairWork*)0x1F800000)
+#define CORNERS_WORK ((CornersWork*)0x1F800000)
+#define NUMBERS_WORK ((NumbersWork*)0x1F800000)
+#define LOCK_WORK ((LockWork*)0x1F800000)
+
 // Two lines that cross at the target and become shorter.
 void MagicDrawCrosshair(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    SVECTOR* pos = (SVECTOR*)0x1F800000;
-    long* depth = (long*)0x1F800008;
-    long* flag = (long*)0x1F80000C;
-    DVECTOR* screen = (DVECTOR*)0x1F800010;
+    SVECTOR* pos = &CROSSHAIR_WORK->pos;
+    long* depth = &CROSSHAIR_WORK->depth;
+    long* flag = &CROSSHAIR_WORK->flag;
+    DVECTOR* screen = &CROSSHAIR_WORK->screen;
     LINE_F2* line;
     s32 frame = effect->frame;
     s32 step;
@@ -61,7 +95,7 @@ void MagicDrawCrosshair(void) {
     if (!(*flag & GTE_CLIP_FLAGS)) {
         line = g_MagicPrimBuffer;
         *(s32*)line = PRIM_LENGTH(3);
-        *(s32*)&line->r0 = 0x40FFFFFF;
+        *(s32*)&line->r0 = PRIM_LINE_F2 << 24 | 0xFFFFFF;
         line->x0 = line->x1 = screen->vx;
         low = screen->vy - size;
         if (low < 0) {
@@ -76,7 +110,7 @@ void MagicDrawCrosshair(void) {
         AddPrim(&g_cDb->otFront[1], line);
         line++;
         *(s32*)line = PRIM_LENGTH(3);
-        *(s32*)&line->r0 = 0x40FFFFFF;
+        *(s32*)&line->r0 = PRIM_LINE_F2 << 24 | 0xFFFFFF;
         line->y0 = line->y1 = screen->vy;
         low = screen->vx - size;
         if (low < 0) {
@@ -99,11 +133,11 @@ void MagicDrawCrosshair(void) {
 // Four corners, each the mirrored first one, that close around the target and blink.
 void MagicDrawCorners(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    long* depth = (long*)0x1F800000;
-    long* flag = (long*)0x1F800004;
-    DVECTOR* screen = (DVECTOR*)0x1F800008;
-    long* offsetX = (long*)0x1F80000C;
-    long* offsetY = (long*)0x1F800010;
+    long* depth = &CORNERS_WORK->depth;
+    long* flag = &CORNERS_WORK->flag;
+    DVECTOR* screen = &CORNERS_WORK->screen;
+    long* offsetX = &CORNERS_WORK->offsetX;
+    long* offsetY = &CORNERS_WORK->offsetY;
     s32 frame = effect->frame;
     s32 step;
     s32 x;
@@ -174,11 +208,11 @@ void MagicDrawCorners(void) {
 // Two pictures that meet at the target.
 void MagicDrawNumbers(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    DVECTOR* screen = (DVECTOR*)0x1F800000;
-    long* depth = (long*)0x1F800004;
-    long* flag = (long*)0x1F800008;
-    long* offsetX = (long*)0x1F80000C;
-    long* offsetY = (long*)0x1F800010;
+    DVECTOR* screen = &NUMBERS_WORK->screen;
+    long* depth = &NUMBERS_WORK->depth;
+    long* flag = &NUMBERS_WORK->flag;
+    long* offsetX = &NUMBERS_WORK->offsetX;
+    long* offsetY = &NUMBERS_WORK->offsetY;
     s32 frame = effect->frame;
     s32 x;
     s32 y;
@@ -228,8 +262,8 @@ void MagicUpdateLock(void) {
     SVECTOR* start;
 
     if (!g_BattlePaused) {
-        camera = (MATRIX*)0x1F800000;
-        start = (SVECTOR*)0x1F800020;
+        camera = &LOCK_WORK->camera;
+        start = &LOCK_WORK->start;
         if (effect->frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrosshair)];
             child->startFrame = effect->startFrame + effect->frame;

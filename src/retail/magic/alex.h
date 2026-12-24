@@ -1,24 +1,22 @@
 #ifndef RETAIL_MAGIC_ALEX_H
 #define RETAIL_MAGIC_ALEX_H
 
-#include "effect.h"
+#include "vertex_morph.h"
+#include "summon_camera.h"
+#include "render_target.h"
+#include "work_types.h"
 
 typedef struct {
-    s32 byteSize;
-    SVECTOR verts[1];
-} AlexVertBuf;
-
-typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
     s16 scale;
     s16 pad16;
-} AlexSubSlot;
+} MagicParticle;
 
 typedef struct {
-    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model
+    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -31,13 +29,6 @@ typedef struct {
     s16 colorTo; // place in the colours of the beam
     s16 colorFrom;
 } AlexEffect;
-
-// Scratchpad of a piece of the ground.
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} AlexModelWork;
 
 // Moves the renderer to a piece of the ground.
 #define PLACE_PIECE(work)                                                                                              \
@@ -68,20 +59,20 @@ typedef struct {
 #define ALEX_MODEL 3
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
 #define CRACK_COUNT 100
-#define SUB_EFFECT_COUNT 200
+#define PARTICLE_COUNT 200
+
+typedef void (*MagicParticleTask)(); // called without a prototype
 
 extern AlexEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
 
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // turned to the targets, behind or before them
 extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
 
 // The pit: the ground sinks from pose to pose. It has its own ordering table and lies behind everything.
-extern AlexVertBuf g_MagicPitModel;
+extern s32 g_MagicPitModel[];
 extern SVECTOR* g_MagicPitPoses[PIT_POSES];
 extern SVECTOR g_MagicPitDeltas[];
 extern ModelRenderDesc g_MagicPitModelDesc;
@@ -91,27 +82,20 @@ extern s32 g_MagicPitPage;
 extern POLY_F4 g_MagicPitCover[2][4];
 extern AlexPitWork* g_MagicPitWork;
 
-extern AlexSubSlot g_MagicSubSlots[SUB_EFFECT_COUNT];
-extern void (*g_MagicSubFuncs[SUB_EFFECT_COUNT])();
+extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
+extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
-extern AlexModelWork* g_MagicDebrisWork;
-extern s16 g_BattleEffectCount;
+extern ModelWork* g_MagicDebrisWork;
 
-#define WHITEOUT_FRAMES 12
-extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
-
-void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
-void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-void MagicDrawGroundWave(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
-void MagicClearSubEffects(void);
-AlexSubSlot* MagicNewSubEffect(void (*update)());
-void MagicUpdateSubEffects(void);
+void MagicClearParticles(void);
+MagicParticle* MagicAddParticle(MagicParticleTask task);
+void MagicUpdateParticles(void);
 void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale);
 
 // The effects in the order of the overlay.
@@ -131,7 +115,9 @@ void MagicDrawWhiteout(void);
 void MagicUpdateRubble(void);
 void MagicDrawCracks(void);
 void MagicRaiseAlexander(void);
+#define WHITEOUT_FRAMES 12
+extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
+
 void MagicUpdateAlexander(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

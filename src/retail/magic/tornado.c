@@ -4,13 +4,12 @@
 
 // WHIRL is the same effect, but draws the sparks at any depth (TORNADO_NO_CLIP) and starts with the colour in
 // MagicDrawRibbon.
-extern u8 g_MagicPages[2][MAGIC_PAGE_SIZE];
 
 // Scratchpad work area
 #define TRAIL_POINT ((SVECTOR*)0x1F800000)
 #define TRAIL_ANGLES ((SVECTOR*)0x1F800008)
 
-MagicTrail* MagicNewSpark(void) {
+MagicOrbitLight* MagicAddSpark(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -53,7 +52,7 @@ MagicTrail* MagicNewSpark(void) {
     }
 
 // Moves the spark on, then draws a sprite on each of the last positions.
-void MagicDrawSpark(MagicTrail* trail) {
+void MagicDrawSpark(MagicOrbitLight* trail) {
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
     MATRIX* rotation = (MATRIX*)0x1F800010;
@@ -93,9 +92,9 @@ void MagicDrawSpark(MagicTrail* trail) {
 }
 
 // The same spiral, drawn as a ribbon that gets brighter towards its head.
-void MagicDrawRibbon(MagicTrail* trail) {
+void MagicDrawRibbon(MagicOrbitLight* trail) {
 #ifdef TORNADO_NO_CLIP
-    s32 color = 0x3A000000;
+    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
@@ -105,7 +104,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     SVECTOR* v3 = (SVECTOR*)0x1F800028;
     MATRIX* rotation = (MATRIX*)0x1F800030;
 #ifndef TORNADO_NO_CLIP
-    s32 color = 0x3A000000;
+    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
     POLY_G4* prim;
     s32 p;
@@ -145,7 +144,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
             prim->tag = 8 << 24;
             *(u32*)&prim->r0 = *(u32*)&prim->r1 = color;
             if (i == count - 1) {
-                color = 0x3A000000;
+                color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
             } else {
                 level = (g_MagicLevel * 16) >> 12;
                 color += (level << 16) | (level << 8) | level;
@@ -163,7 +162,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     }
 }
 
-MagicTrail* MagicNewRibbon(void) {
+MagicOrbitLight* MagicAddRibbon(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -214,7 +213,7 @@ void MagicDrawRibbons(void) {
 
 // The funnel, a lower and an upper half: it widens for 15 frames, then keeps growing while it fades.
 void MagicDrawFunnel(void) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = (VECTOR*)0x1F800020;
     MagicTornadoEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -257,7 +256,7 @@ void MagicDrawFunnel(void) {
 // Darken the stage, feed the spiral for thirty frames, then let it fade.
 void MagicUpdateTornado(void) {
     MagicTornadoEffect* effect = CURRENT_EFFECT;
-    MagicTrail* trail;
+    MagicOrbitLight* trail;
     s32 frame;
 
     if (g_BattlePaused) {
@@ -276,22 +275,22 @@ void MagicUpdateTornado(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x400, 4);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
     }
     frame = effect->frame - 4;
     if (frame >= 0) {
         if (frame < 30) {
             if (frame % 5 == 0) {
-                trail = MagicNewRibbon();
+                trail = MagicAddRibbon();
                 if (trail != NULL) {
                     trail->radius = rand() % 1000 + 5000;
                     trail->height = 0;
                     trail->angle = rand() & 0xFFF;
                 }
             }
-            trail = MagicNewSpark();
+            trail = MagicAddSpark();
             if (trail != NULL) {
                 trail->radius = rand() % 1000 + 5000;
                 trail->height = 0;
@@ -331,15 +330,4 @@ void MagicAttachTarget(s32 target, s32 caster) {
     effect->target = target;
     effect->caster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCenter), 0x4E);
-}
-
-void MagicFlipPage(void) {
-    MagicTornadoEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 4);
-        effect->startFrame = EFFECT_DONE;
-    }
 }

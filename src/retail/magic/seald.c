@@ -23,10 +23,9 @@ extern MagicSealEffect g_BattleEffectSlots[];
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicSealModel[];
 extern s32 g_MagicTarget;
-extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
-void MagicSelectPage(void);
+void MagicScatterModel(ShatterWork* work);
+void* MagicAddScatteredModel(ShatterWork* work, s32 frame);
 
 void MagicDrawGlow(void) {
     MagicSealEffect* effect = CURRENT_EFFECT;
@@ -150,7 +149,7 @@ void MagicUpdateSeal(void) {
     effect->frame++;
 }
 
-void MagicStartSeal(void) {
+void MagicBeginAnimation(void) {
     MagicSealEffect* effect;
     s32 radius;
 
@@ -159,8 +158,8 @@ void MagicStartSeal(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSeal)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 0x120;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = (radius << 12) / 1000;
     radius += 0x240;
@@ -173,7 +172,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
@@ -182,6 +181,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicStartSeal);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16D);
 }

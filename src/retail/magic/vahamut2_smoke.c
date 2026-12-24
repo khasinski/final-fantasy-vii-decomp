@@ -66,13 +66,13 @@ void MagicSpawnSmoke(void) {
                 return;
             }
         }
-        rate += (rate * effect->frame) & 0xFF;
-        while (rate >= 0x100) {
-            child = NEW_PART(MagicDrawSmoke);
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             child->startFrame = effect->frame;
             MagicSetRimPoint(&child->pos);
             child->scale = rand() % 0x1000 + 0x3000;
-            rate -= 0x100;
+            rate -= ONE_PIECE;
         }
         effect->frame++;
     }
@@ -97,11 +97,11 @@ void MagicSpawnDust(void) {
     s32 rate;
 
     if (!g_BattlePaused) {
-        rate = 0x400;
-        rate += (rate * effect->frame) & 0xFF;
-        while (rate >= 0x100) {
-            rate -= 0x100;
-            child = NEW_PART(MagicDrawDust);
+        rate = 4 * ONE_PIECE;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            rate -= ONE_PIECE;
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             MagicSetRimPoint(&child->pos);
             child->scale = rand() % 0x3000 + 0x5000;
         }

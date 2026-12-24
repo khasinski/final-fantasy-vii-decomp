@@ -1,9 +1,10 @@
 //! PSYQ=3.5
 #include "antlion.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 extern AntlionEffect g_BattleEffectSlots[];
 
-#define POLY_GT4_TAG 0x0C000000
 #define SEGMENT_ANGLE(segment) ((segment) * 256)
 
 extern s32 g_MagicPitBuffer;
@@ -38,11 +39,11 @@ void MagicInitPitMesh(void) {
             angle = SEGMENT_ANGLE(segment);
             nextAngle = SEGMENT_ANGLE(next);
             for (i = 0; i < 2; i++) {
-                quad->bgPrims[i].tag = POLY_GT4_TAG;
-                quad->bgPrims[i].tpage = 0x12E;
+                quad->bgPrims[i].tag = PRIM_LENGTH(12);
+                quad->bgPrims[i].tpage = TPAGE(2, 1, 896, 0);
             }
             for (i = 0; i < 4; i++) {
-                quad->drawPrims[i].tag = POLY_GT4_TAG;
+                quad->drawPrims[i].tag = PRIM_LENGTH(12);
                 quad->drawPrims[i].u0 = ((inner * rsin(angle)) >> 11) + 128;
                 quad->drawPrims[i].v0 = ((inner * rcos(angle)) >> 11) + 128;
                 quad->drawPrims[i].u1 = ((inner * rsin(nextAngle)) >> 11) + 128;
@@ -51,8 +52,8 @@ void MagicInitPitMesh(void) {
                 quad->drawPrims[i].v2 = ((outer * rcos(angle)) >> 11) + 128;
                 quad->drawPrims[i].u3 = ((outer * rsin(nextAngle)) >> 11) + 128;
                 quad->drawPrims[i].v3 = ((outer * rcos(nextAngle)) >> 11) + 128;
-                quad->drawPrims[i].tpage = 0xAC;
-                quad->drawPrims[i].clut = 0x3FF0;
+                quad->drawPrims[i].tpage = TPAGE(1, 1, 768, 0);
+                quad->drawPrims[i].clut = getClut(768, 255);
             }
         }
     }
@@ -147,7 +148,7 @@ void MagicUpdatePit(void) {
     s32 scale;
 
     if (frame == 0) {
-        MagicDrawGroundWave();
+        MagicCopyGround();
         MagicInitPitMesh();
         effect->frame++;
     } else {

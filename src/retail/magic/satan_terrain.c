@@ -29,14 +29,14 @@ void MagicDrawSatanTerrain(void) {
     desc->color = 0;
     desc->tpage = BLEND_ADD;
     desc->clut = 0;
-    g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 
 void MagicDrawSatanTerrainCustom(GroundWork* work, s32 depth) {
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     work->otLen = 12;
     work->flags = 0;
     work->ot = g_cDb->ot;
-    work->prim = g_MagicPrim;
-    g_MagicPrim = MagicAddGround(work, depth);
+    work->prim = g_MagicPrimBuffer;
+    g_MagicPrimBuffer = MagicAddGround(work, depth);
 }

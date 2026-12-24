@@ -2,10 +2,11 @@
 #define RETAIL_MAGIC_GARYU_H
 
 #include "effect.h"
+#include "geometry.h"
+#include "attack_target.h"
 
 // A light at the caster's weapon lets a tornado loose. It runs to the targets, lifts them and drops them again.
 
-#define TARGET_COUNT 10
 
 typedef struct {
     s16 startFrame;
@@ -13,7 +14,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 pad14[4];
-    s16 index; // of dust: its size
+    s16 index; // of dust: its size; of MagicWaitForFlag: the flag
     s16 pad1E;
 } MagicTornadoEffect;
 
@@ -93,14 +94,14 @@ typedef struct {
 typedef struct {
     s16 delay; // -1 for the ones that follow
     s16 count;
-    s32 slots[TARGET_COUNT];
+    s32 slots[NUM_BATTLE_ACTOR];
 } MagicLiftGroup;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
-#define TORNADO_ALTERNATE 0x20000000
-#define TORNADO_IMPACT 0x40000000
+#define TORNADO_CANCELLED 0x20000000
+#define TORNADO_WAITING 0x40000000 // after the first hit, until the second part of the attack starts
 #define TORNADO_DONE 0x80000000
+#define WEAPON_LENGTH 555
 
 #define SMOKE_COUNT 140
 #define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)
@@ -108,16 +109,14 @@ typedef struct {
 extern MagicTornadoEffect g_BattleEffectSlots[];
 extern MagicTornadoEffect g_BattleDetachedSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern s32 g_MagicTornadoFlags;
 extern SVECTOR g_MagicCasterPos;  // pad: the caster's radius
 extern SVECTOR g_MagicTornadoPos; // pad: its radius
-extern SVECTOR g_MagicSavedTrans[TARGET_COUNT];
-extern SVECTOR g_MagicSavedRot[TARGET_COUNT];
-extern u8 g_MagicSavedFlags[TARGET_COUNT];
-extern MagicLiftGroup g_MagicLiftGroups[TARGET_COUNT];
+extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
+extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];
+extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
+extern MagicLiftGroup g_MagicLiftGroups[NUM_BATTLE_ACTOR];
 extern u8* g_MagicPages; // two pages, allocated by the start of the effect
-extern s32* g_MagicPageTask;
 
 #define FLASH_FRAMES 4
 extern s32 g_MagicFlashScales[FLASH_FRAMES];
@@ -125,7 +124,6 @@ extern s32 g_MagicFlashScales[FLASH_FRAMES];
 #define ROCK_KINDS 3
 extern s32* g_MagicRockModels[ROCK_KINDS];
 
-void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 void MagicUpdateTornado(void);
 void MagicDrawSmoke(void);
 void MagicLiftTarget(void);

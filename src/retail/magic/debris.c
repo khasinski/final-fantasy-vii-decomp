@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
+#include "effect_prims.h"
 
 #ifndef DEBRIS_SCALE
 #define DEBRIS_SCALE 0x2000
@@ -14,7 +16,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-#ifdef DEBRIS_LATE_ANGLE
+#ifdef DEBRIS_LATE_ANGLE // the effects do not agree on the place of the angle and the sprite in the slot
     s16 pad14;
 #endif
     s16 angle;
@@ -33,12 +35,12 @@ typedef struct {
 
 #ifdef DEBRIS_DETACHED
 extern MagicDebrisEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 #else
 extern MagicDebrisEffect g_BattleEffectSlots[];
 #endif
 extern SpriteRenderDesc g_MagicDebris;
 
+// A piece of rubble: tumbles, bounces off the ground and fades out in its last eight frames.
 void MagicDrawDebris(void) {
     MATRIX rotation;
     MATRIX transform;
@@ -47,9 +49,9 @@ void MagicDrawDebris(void) {
     s16 i;
     s16 brightness;
 #ifdef DEBRIS_DETACHED
-    MagicDebrisEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicDebrisEffect* effect = CURRENT_DETACHED;
 #else
-    MagicDebrisEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDebrisEffect* effect = CURRENT_EFFECT;
 #endif
 
     for (i = 0; i < 3; i++) {
@@ -68,7 +70,7 @@ void MagicDrawDebris(void) {
     SetRotMatrix(&transform);
     SetTransMatrix(&transform);
     g_MagicDebris.frameIndex = effect->sprite;
-    g_MagicDebris.color.cd = brightness == 8 ? 0x2C : 0x2E;
+    g_MagicDebris.color.cd = brightness == 8 ? PRIM_POLY_FT4 : PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicDebris.color.r = g_MagicDebris.color.g = g_MagicDebris.color.b = brightness << 4;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDebris, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

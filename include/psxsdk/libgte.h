@@ -48,6 +48,7 @@ long RotTransPers4(
     long* p,   // Pointer to interpolated value for depth cueing
     long* flag // Pointer to flag
 );
+long RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, long* sxy0, long* sxy1, long* sxy2, long* p, long* flag);
 long RotAverage4(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, SVECTOR* v3, long* sxy0, long* sxy1, long* sxy2,
                  long* sxy3, long* p, long* flag);
 long RotAverageNclip3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, long* sxy0, long* sxy1, long* sxy2,
@@ -61,25 +62,32 @@ long RotAverageNclip4(
     long* otz,  // Pointer to OTZ value (output)
     long* flag  // Pointer to flag (output)
 );
+void DpqColor(CVECTOR* v0, long p, CVECTOR* v1);
 void NormalColorCol(SVECTOR* v0, // Pointer to normal vector (input)
                     CVECTOR* v1, // Pointer to primary color vector (input)
                     CVECTOR* v2  // Pointer to color vector (output)
 );
+MATRIX* RotMatrixX(long r, MATRIX* m);
 MATRIX* RotMatrixY(long r,   // Rotation angle(input)
                    MATRIX* m // Pointer to rotation matrix (input/output)
 );
 MATRIX* RotMatrixZ(long r, MATRIX* m);
+MATRIX* RotMatrixZYX(SVECTOR* r, MATRIX* m);
+MATRIX* ScaleMatrixL(MATRIX* m, VECTOR* v);
 MATRIX* MulMatrix(MATRIX* m0, MATRIX* m1);
+MATRIX* MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 MATRIX* MulMatrix2(MATRIX* m0, MATRIX* m1);
 VECTOR* ApplyMatrix(MATRIX* m, SVECTOR* v0, VECTOR* v1);
 long ApplyMatrixLV(MATRIX* m, VECTOR* v0, VECTOR* v1);
 void OuterProduct12(VECTOR* v0, VECTOR* v1, VECTOR* v2);
 long RotTrans(SVECTOR* v0, VECTOR* v1, int* flag);
+void RotTransSV(SVECTOR* v0, SVECTOR* v1, long* flag);
 VECTOR* ApplyRotMatrix(SVECTOR* v0, VECTOR* v1);
 long VectorNormal(VECTOR* v0, VECTOR* v1);
 long VectorNormalS(VECTOR* v0, SVECTOR* v1);
 long VectorNormalSS(SVECTOR* v0, SVECTOR* v1);
 long ReadGeomScreen(void);
+void ReadGeomOffset(long* ofx, long* ofy);
 void SetBackColor(long rbk, long gbk, long bbk);
 void SetColorMatrix(MATRIX* m);
 void SetLightMatrix(MATRIX* m);
@@ -87,6 +95,8 @@ void SetTransMatrix(MATRIX* m);
 void SetFarColor(long rfc, long gfc, long bfc); // Color values (input)
 void SetFogNear(long a, long h); // Distance between visual point and screen
 void SetFogNearFar(long a, long b, long h);
+void LoadAverageShort12(SVECTOR* v0, SVECTOR* v1, long p0, long p1, SVECTOR* v2);
+void gteMIMefunc(SVECTOR* otp, SVECTOR* dfp, long n, long p); // otp += dfp * p
 
 extern long SquareRoot0(long a);
 extern void OuterProduct0(VECTOR* v0, VECTOR* v1, VECTOR* v2);

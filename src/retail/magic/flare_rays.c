@@ -4,7 +4,7 @@
 // Frame the light of the explosion starts to go out.
 #ifndef FLARE_FADE_FRAME
 #define FLARE_FADE_FRAME 16
-#define FLARE_TPAGE 0x20
+#define FLARE_TPAGE BLEND_ADD
 #endif
 
 extern s32 g_MagicRaysModel[];
@@ -32,16 +32,16 @@ extern SpriteRenderDesc g_MagicLens;
         CompMatrix(&g_BattleWorldView, &matrix, &matrix);                                                              \
         SetRotMatrix(&matrix);                                                                                         \
         SetTransMatrix(&matrix);                                                                                       \
-        FLARE_MODEL->model = flareModel;                                                                               \
-        FLARE_MODEL->flags = MODEL_SEMI_TRANS;                                                                         \
-        FLARE_MODEL->uvOffset = 0;                                                                                     \
-        FLARE_MODEL->color = 128;                                                                                      \
-        FLARE_MODEL->tpage = FLARE_TPAGE;                                                                              \
-        FLARE_MODEL->clut = 0;                                                                                         \
+        SCRATCH_MODEL->model = flareModel;                                                                             \
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
+        SCRATCH_MODEL->uvOffset = 0;                                                                                   \
+        SCRATCH_MODEL->color = 128;                                                                                    \
+        SCRATCH_MODEL->tpage = FLARE_TPAGE;                                                                            \
+        SCRATCH_MODEL->clut = 0;                                                                                       \
         if (effect->frame >= (fadeFrame)) {                                                                            \
-            FLARE_MODEL->color -= (effect->frame - (fadeFrame)) * (128 / FLARE_FADE_FRAMES);                           \
+            SCRATCH_MODEL->color -= (effect->frame - (fadeFrame)) * (128 / FLARE_FADE_FRAMES);                         \
         }                                                                                                              \
-        g_MagicPrimBuffer = BattleModelAddPrims(FLARE_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                        \
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                      \
         if (effect->frame >= (fadeFrame) + FLARE_FADE_FRAMES) {                                                        \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
@@ -55,7 +55,7 @@ extern SpriteRenderDesc g_MagicLens;
         }                                                                                                              \
     }
 
-DRAW_FLARE_LIGHT(MagicDrawFlareRays, g_MagicRaysModel, effect->angle + effect->tilt, FLARE_FADE_FRAME)
+DRAW_FLARE_LIGHT(MagicDrawFlareRays, g_MagicRaysModel, effect->angle + effect->phase, FLARE_FADE_FRAME)
 DRAW_FLARE_LIGHT(MagicDrawFlareShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME)
 DRAW_FLARE_LIGHT(MagicDrawFlareOuterShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME + 2)
 

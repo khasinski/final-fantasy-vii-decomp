@@ -2,7 +2,7 @@
 #include "vahamut2.h"
 
 extern ModelRenderDesc g_MagicRockDesc;
-extern Vahamut2ModelWork* g_MagicRockWork;
+extern ModelWork* g_MagicRockWork;
 extern SVECTOR* g_MagicRockSpot;
 
 void MagicDrawRock(void) {
@@ -87,7 +87,7 @@ void MagicSpawnRocks(void) {
             }
         }
         for (i = 0; i < count; i++) {
-            child = NEW_PART(MagicDrawRock);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
             child->startFrame = rand() % 3;
             angle = rand() & 0xFFF;
             g_MagicRockSpot->vx = (rsin(angle) * 4000) >> 12;

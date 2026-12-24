@@ -2,7 +2,7 @@
 #include "kaen2.h"
 
 void MagicDrawBlast(void) {
-    MagicFlameEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicFlameEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, effect->picture == BLAST_MOUTH ? 0x2000 : 0x3000, 0);
     g_MagicBlast.frames = g_MagicBlastFrames[effect->picture];

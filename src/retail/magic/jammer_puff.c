@@ -1,13 +1,30 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "jammer.h"
+#ifdef PUFF_OF_STONE
+#include "effect.h"
 
-#ifndef PUFF_DEPTH
-#define PUFF_DEPTH 0
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR velocity;
+    s16 pad14[3];
+    s16 kind;
+    s16 pad1C[2];
+} MagicJammerEffect;
+
+extern MagicJammerEffect g_BattleEffectSlots[];
+#else
+#include "jammer.h"
 #endif
 
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim* g_MagicPuffAnims[];
 
+#ifndef PUFF_DEPTH
+#define PUFF_DEPTH 0
+#endif
+
+// A puff of smoke drifts until its animation ends.
 void MagicDrawPuff(void) {
     MagicJammerEffect* effect = CURRENT_EFFECT;
 

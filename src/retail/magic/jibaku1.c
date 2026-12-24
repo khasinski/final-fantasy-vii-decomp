@@ -11,7 +11,6 @@ typedef struct {
 } MagicBlastEffect;
 
 extern MagicBlastEffect g_BattleEffectSlots[];
-extern u_long g_MagicTexture[];
 
 // Ten bursts around the attacker, who blows up.
 void MagicUpdateBlast(void) {

@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_TUPON_H
 
 #include "effect.h"
+#include "view.h"
+#include "render_target.h"
 
 // The attack turns the battlefield upside down: whatever comes loose drops away from the ground, towards this height.
 #define SKY_HEIGHT -20000
@@ -26,7 +28,7 @@ typedef struct {
     u8 pad17;
     s16 scale;
     u16 uvOffset; // place in the ground texture
-} TuponParticle;
+} MagicParticle;
 
 // The slot of all tasks but the white fade.
 typedef struct {
@@ -86,8 +88,10 @@ static inline s32 TuponEaseOut(s32 t, s32 count) {
     return t;
 }
 
-extern TuponParticle g_MagicSubSlots300[PARTICLE_COUNT];
-extern void (*g_MagicSubFuncs300[PARTICLE_COUNT])(void*);
+typedef void (*MagicParticleTask)(void*);
+
+extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
+extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern TuponFadeEffect* g_MagicFadeSlot;
 extern TILE g_MagicFadeTiles[2];
 extern s32 g_MagicFadeFlip;
@@ -105,7 +109,7 @@ extern ModelRenderDesc g_MagicDustModel;
 extern TuponDebrisWork* g_MagicDustWork;
 extern ModelRenderDesc g_MagicWhirlModel;
 extern TuponWhirlWork* g_MagicWhirlWork;
-extern u16* g_MagicRockFrames[];
+extern SpriteAnim* g_MagicRockFrames[16];
 extern SpriteRenderDesc g_MagicRockSprite;
 extern SVECTOR* g_MagicRockPos;
 extern SpriteRenderDesc g_MagicSmokeDescA;
@@ -116,11 +120,9 @@ extern MATRIX g_MagicPlace;   // of the summon
 extern SVECTOR g_MagicAngles; // way the summon faces
 extern u_long g_MagicTextures[]; // later the buffer for the second file and for ordering tables
 
-TuponParticle* MagicSubAlloc300(void (*fn)(void*));
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-void MagicResetSubFuncs300(void);
+MagicParticle* MagicAddParticle(MagicParticleTask task);
+void MagicClearParticles(void);
 void MagicUpdateParticles(void);
-void MagicDrawGroundWave(void);
 void MagicStartWhiteFade(s32 frames);
 void MagicFadeOutWhite(s32 frames);
 void MagicCycleFarColor(void);

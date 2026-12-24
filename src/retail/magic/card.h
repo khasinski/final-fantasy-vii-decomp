@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_CARD_H
 
 #include "effect.h"
+#include "attack_target.h"
 
 typedef struct {
     s16 startFrame;
@@ -22,18 +23,12 @@ typedef struct {
 #define CARD_RESOLVE_FRAME 90
 
 extern MagicCardEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCardOrigin;
 extern VECTOR g_MagicCardForward;
 extern VECTOR g_MagicCardAxis;
 extern VECTOR g_MagicCardWorldForward;
 extern VECTOR g_MagicCardWorldAxis;
 extern s32 g_MagicCardModel[];
-void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicCardDraw(void);
 void MagicCardTurn(void);
 void MagicCardStrike(void);

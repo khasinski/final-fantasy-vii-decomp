@@ -17,7 +17,7 @@ typedef struct {
 } Vahamut2Debris;
 
 extern ModelRenderDesc g_MagicDebrisDesc;
-extern Vahamut2ModelWork* g_MagicDebrisWork;
+extern ModelWork* g_MagicDebrisWork;
 extern Vahamut2Tumble* g_MagicTumble;
 extern VECTOR* g_MagicDebrisWay;
 
@@ -69,7 +69,7 @@ void MagicSpawnDebris(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 1; i++) {
-            debris = (Vahamut2Debris*)NEW_PART(MagicDrawDebris);
+            debris = (Vahamut2Debris*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             debris->shape = rand() % 3;
             debris->pos.vx = rand() % 6000 - 3000;
             debris->pos.vy = 0;

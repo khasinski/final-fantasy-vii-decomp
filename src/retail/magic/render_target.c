@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-
-extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
+#include "render_target.h"
+#include "model_prims.h"
 
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
@@ -12,8 +10,6 @@ extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
-
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
 // Draws the ground of the stage into another part of the video memory, where the effect takes it from as a texture.
 // The primitives go into the list in reverse.
@@ -35,8 +31,8 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
 
     g_MagicStageModel.model = g_BattleStageFirstPart;
 #ifdef RENDER_STAGE_FADE
-    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
-    g_MagicStageModel.color = g_BattleStageFade;
+    SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
+    g_MagicStageModel.color = g_BattleStageTint.level;
 #endif
     g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
 

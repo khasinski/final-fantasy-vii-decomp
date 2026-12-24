@@ -143,7 +143,8 @@ u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
 
 #endif
 
-// Keep the halfword boundary after the last French name (0x13002 in PAL FR).
+// One structure for the names and the table: the table follows the French names, the only ones that do not fill whole
+// words, without a gap. A variable of its own would start at a word boundary.
 ChocoboRacerData g_ChocoboRacerData = {
     {
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)

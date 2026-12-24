@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
-#include "weapon_model.h"
+#include "play_sound.h"
 
 #define ROUNDS_START 42
 #define WEAPON_HAND 11 // of boneIndices
@@ -19,17 +19,8 @@
 #define BURST_FADE_FRAME 32
 #define FLASH_FRAMES 20
 
-#define ACTOR_HIDDEN 2
-#define ACTOR_VISIBLE_MASK 0xFFFC // for the flags: clears ACTOR_HIDDEN and the bit below it
 #define ROLL_UPRIGHT (-1) // the ring stands instead of being turned
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;
@@ -39,8 +30,6 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicBeside;
 extern s16 g_MagicTargetAngle;
 extern s16 g_MagicTarget;
-
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
 
 // Shines below the caster and sends out rays in random directions.
 void MagicDrawBurst(void) {
@@ -104,19 +93,14 @@ void MagicDrawFlash(void) {
 
 // The placement of the root of a model has the layout of a bone.
 #define CASTER_ROOT ((BattleModelSub*)&g_BattleModels[g_MagicCaster].stageMatrix)
-#define PLAY_SOUND(op, sound) PLAY_SOUND_AT(&g_BattleModels[g_MagicCaster].rootTrans, op, sound)
-#define PLAY_SOUND_AT(pos, op, sound)                                                                                  \
-    g_AkaoCmd.opcode = op;                                                                                             \
-    g_AkaoCmd.params[0] = BattlePositionToStereoPan(pos);                                                              \
-    g_AkaoCmd.params[1] = sound;                                                                                       \
-    AkaoExec()
+#define PLAY_CASTER_SOUND(op, sound) PLAY_SOUND_AT(&g_BattleModels[g_MagicCaster].rootTrans, op, sound)
 
 // The whole attack: the caster gathers strength, then stands in front of a target for each of the 15 hits.
 void MagicUpdateBushin(void) {
     MATRIX matrix;
     SVECTOR rotation;
     SVECTOR offset;
-    s32 flag;
+    long flag;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* child;
     BattleEvent* event;
@@ -136,41 +120,41 @@ void MagicUpdateBushin(void) {
         MagicSpawnBushinSparks(&g_BattleModels[g_MagicCaster].rootTrans, 200, -100, 2);
     }
     if (effect->frame == WALK_FRAME) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x1A);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x1A);
     }
     if (effect->frame == 18 || effect->frame == 185 || effect->frame == 245) {
-        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_HIDDEN;
+        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
     }
     if (effect->frame == 60 || effect->frame == 235 || effect->frame == 270) {
-        g_BattleActorStates[g_MagicCaster].flags &= ACTOR_VISIBLE_MASK;
+        g_BattleActorStates[g_MagicCaster].flags &= ~(ACTOR_FROZEN | ACTOR_DRAW_LAST);
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinPillar)];
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
         child->pos.vy = 0;
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x28E);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x28E);
     }
     if (effect->frame == ORB_FRAME) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)].scale = 0x6000;
-        PLAY_SOUND(AKAO_PLAY_SLOT1, 0x188);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT1, 0x188);
     }
     if (effect->frame == 30) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0);
     }
     if (effect->frame == BURST_FRAME) {
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)].scale = 0x80;
     }
     if (effect->frame == BURST_FRAME) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x241);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x241);
     }
     if (effect->frame == 219) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x189);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x189);
     }
     if (effect->frame == WAVE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinWaveA)];
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
         child->pos.vy = 0;
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x30);
+        PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x30);
     }
     if (effect->frame >= WAVE_FRAME && effect->frame < WAVE_FRAME + 10) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[WEAPON_HAND], &offset);
@@ -270,9 +254,9 @@ void MagicUpdateBushin(void) {
                 if (g_MagicRound == LAST_ROUND - 1) {
                     g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
                 } else {
-                    g_BattleStageFarColor.r = g_MagicStageColors[g_MagicRound].r;
-                    g_BattleStageFarColor.g = g_MagicStageColors[g_MagicRound].g;
-                    g_BattleStageFarColor.b = g_MagicStageColors[g_MagicRound].b;
+                    g_BattleStageTint.color.r = g_MagicStageColors[g_MagicRound].r;
+                    g_BattleStageTint.color.g = g_MagicStageColors[g_MagicRound].g;
+                    g_BattleStageTint.color.b = g_MagicStageColors[g_MagicRound].b;
                 }
             }
             PLAY_SOUND_AT(&CASTER_ROOT->trans, AKAO_PLAY_SLOT2, 0x13C);
@@ -316,7 +300,7 @@ void MagicUpdateBushin(void) {
         g_MagicRound++;
     }
     if (effect->frame == SCENE_BACK_FRAME) {
-        g_BattleStageFade = 0;
+        g_BattleStageTint.level = 0;
         g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
     }
     if (++effect->frame == ATTACK_FRAMES) {

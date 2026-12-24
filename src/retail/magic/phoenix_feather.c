@@ -9,7 +9,7 @@ extern SVECTOR g_MagicFeatherCorners[4];
 
 // A tall strip that opens, then leans over and closes.
 void MagicDrawFeather(void) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     s32* otz = (s32*)0x1F800040;
     s32* p = (s32*)0x1F800044;
     s32* flag = (s32*)0x1F800048;

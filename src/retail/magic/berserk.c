@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "berserk.h"
+#include "effect_data.h"
 
 #define FLAME_FRAMES 22
 #define FACE_FRAMES 17
@@ -9,10 +10,7 @@
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
-extern u8 g_MagicPages[2][0xF000];
-extern u_long g_MagicTexture[]; // the sprites follow the picture
 
-s32 BattleCountSetBits(s32 mask);
 void MagicSpawnRage(s32 target, s32 caster);
 
 // A flame that turns around the target.
@@ -56,7 +54,7 @@ void MagicDrawFlame(void) {
 }
 
 void MagicDrawFace(void) {
-    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x8205], {0x80, 0x80, 0x80, 0x2E}, 0, 0};
+    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x8205], {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame & 3;
@@ -77,7 +75,7 @@ void MagicDrawFace(void) {
 
 // Leaves the feet of the target in every direction and rises.
 void MagicDrawSteam(void) {
-    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x825B], {0x80, 0x80, 0x80, 0x2E}, 0, 0};
+    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x825B], {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame;
@@ -140,25 +138,4 @@ void MagicSpawnRage(s32 target, s32 caster) {
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     BattleQueueTargetImpact(target);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[target].rootTrans), 0x42);
-}
-
-void MagicFlipPage(void) {
-    MagicBerserkEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-void MagicStart(s32 targets, s32 caster) {
-    s32 step = 0;
-
-    if (BattleCountSetBits(targets) >= 4) {
-        step = 8;
-    }
-    BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicFlipPage);
-    MagicAnimationRegister(targets, caster, step, MagicSpawnRage);
 }

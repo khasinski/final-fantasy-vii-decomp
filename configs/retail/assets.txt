@@ -241,7 +241,7 @@ magic_cho_kyu * @ s32 model g_MagicShotModel2
 magic_cho_kyu * @ s32 model g_MagicShotModel3
 magic_cho_kyu * *g_MagicHalo+0x0 s32 model g_ChoKyuHaloModel
 magic_cho_kyu * *g_MagicBurstModel+0x0 s32 model g_ChoKyuBurstModel
-magic_cho_kyu * *g_MagicRing+0x0 s32 model g_ChoKyuRingModel
+magic_cho_kyu * *g_MagicPulseModel+0x0 s32 model g_ChoKyuRingModel
 magic_cho_kyu * *g_MagicShardModels+0x0 s32 model g_ChoKyuShardModel1
 magic_cho_kyu * *g_MagicShardModels+0x4 s32 model g_ChoKyuShardModel2
 magic_cho_kyu * *g_MagicShardModels+0x8 s32 model g_ChoKyuShardModel3
@@ -425,7 +425,7 @@ magic_freeze * *g_MagicFlare+0x0 s32 model g_FreezeFlareModel
 magic_frog * @ u_long tim g_MagicTexture
 magic_frog * @ s32 model g_MagicBeamInner
 magic_frog * @ s32 model g_MagicBeamOuter
-magic_frog * *g_MagicCloud+0x0 s32 model g_FrogCloudModel
+magic_frog * *g_MagicPulseModel+0x0 s32 model g_FrogCloudModel
 magic_fubuki * *g_MagicCone+0x0 s32 model g_FubukiConeModel
 magic_fubuki * *g_MagicCloud+0x0 s32 model g_FubukiCloudModel
 magic_fubuki * @ u_long tim g_MagicTexture
@@ -491,7 +491,7 @@ magic_geki2 JP *g_MagicShockwave+0x0 s32 model g_Geki2ShockwaveModel
 magic_geki2 JP *g_MagicFocus+0x0 s32 model g_Geki2FocusModel
 magic_gesui * @ u_long tim g_MagicTexture
 magic_goblinp * @ u_long tim g_MagicTexture
-magic_gospel * @ u_long tim g_MagicPages
+magic_gospel * @ u_long tim g_MagicTexture
 magic_gospel * *g_MagicChunk+0x0 s32 model g_GospelChunkModel
 magic_gospel * *g_MagicShaft+0x0 s32 model g_GospelShaftModel
 magic_gospel * *g_MagicBeam+0x0 s32 model g_GospelBeamModel
@@ -704,7 +704,7 @@ magic_kaen2 * *g_MagicBallModels+0x14 s32 model g_Kaen2BallModel6
 magic_kaen2 * *g_MagicBallModels+0x18 s32 model g_Kaen2BallModel7
 magic_kaen2 * *g_MagicBallModels+0x1c s32 model g_Kaen2BallModel8
 magic_kaeru * @ u_long tim g_MagicTexture
-magic_kafun * *g_MagicCone+0x0 s32 model g_KafunConeModel
+magic_kafun * *g_MagicBeam+0x0 s32 model g_KafunConeModel
 magic_kafun * @ u_long tim g_MagicTexture
 magic_kakusan * @ u_long tim g_MagicTexture
 magic_kakusan * *g_MagicMuzzleModels+0x0 s32 model g_KakusanMuzzleModel1
@@ -744,9 +744,9 @@ magic_konoha * *g_MagicLeafModels+0x4 s32 model g_KonohaLeafModel2
 magic_konoha * *g_MagicLeafModels+0x8 s32 model g_KonohaLeafModel3
 magic_korosi * @ u_long tim g_MagicTexture
 magic_koudan1 * @ u_long tim g_MagicTexture
-magic_koudan1 * *g_MagicHitRing+0x0 s32 model g_Koudan1HitRingModel
+magic_koudan1 * *g_MagicPulseModel+0x0 s32 model g_Koudan1HitRingModel
 magic_koudan2 * @ u_long tim g_MagicTexture
-magic_koudan2 * *g_MagicHitRing+0x0 s32 model g_Koudan2HitRingModel
+magic_koudan2 * *g_MagicPulseModel+0x0 s32 model g_Koudan2HitRingModel
 magic_kujata * @ u_long tim g_MagicTimData
 magic_kujata * *g_MagicSphereModel+0x0 s32 model g_KujataSphereModel
 magic_kujata * *g_MagicWhirlModel+0x0 s32 model g_KujataWhirlModel
@@ -846,7 +846,7 @@ magic_mytyg * @ s32 model g_MagicDisc
 magic_mytyg * @ s32 model g_MagicSphere
 magic_nadare * @ u_long tim g_MagicTexture
 magic_nadare * *g_MagicWave+0x0 s32 model g_NadareWaveModel
-magic_nadare * @ s32 model g_MagicIceSize
+magic_nadare * *g_MagicIce+0x0 s32 model g_NadareIceModel
 magic_nanntoka * @ u_long tim g_MagicTexture
 magic_nanntoka * @ s32 model g_MagicPlanetModel
 magic_nanntoka * *g_MagicRockModels+0x0 s32 model g_NanntokaRockModel1
@@ -1086,10 +1086,10 @@ magic_saikyo * *g_MagicBlastModels+0x10 s32 model g_SaikyoBlastModel5
 magic_saikyo * *g_MagicBlastModels+0x14 s32 model g_SaikyoBlastModel6
 magic_saikyo * *g_MagicBlastModels+0x18 s32 model g_SaikyoBlastModel7
 magic_saikyo * *g_MagicBlastModels+0x1c s32 model g_SaikyoBlastModel8
-magic_saikyo * *g_MagicRockModels+0x0 s32 model g_SaikyoRockModel
-magic_saikyo * *g_MagicRockModels+0x4 s32 model g_SaikyoRockModel2
-magic_saikyo * *g_MagicRockModels+0x8 s32 model g_SaikyoRockModel3
-magic_saikyo * *g_MagicRockModels+0xc s32 model g_SaikyoRockModel4
+magic_saikyo * *g_MagicShardModels+0x0 s32 model g_SaikyoRockModel
+magic_saikyo * *g_MagicShardModels+0x4 s32 model g_SaikyoRockModel2
+magic_saikyo * *g_MagicShardModels+0x8 s32 model g_SaikyoRockModel3
+magic_saikyo * *g_MagicShardModels+0xc s32 model g_SaikyoRockModel4
 magic_sailess * @ u_long tim g_MagicTexture
 magic_sailess * @ s32 model g_MagicGem
 magic_satan * @ u_long tim g_MagicTimData
@@ -1208,7 +1208,7 @@ magic_stop * @ s32 model g_MagicClockHandModel
 magic_stop * @ s32 model g_MagicClockFaceModel
 magic_stop * @ s32 model g_MagicClockRimModel
 magic_sumi * @ u_long tim g_MagicTexture
-magic_suna * *g_MagicCone+0x0 s32 model g_SunaConeModel
+magic_suna * *g_MagicBeam+0x0 s32 model g_SunaConeModel
 magic_suna * @ u_long tim g_MagicTexture
 magic_suna * @ u_long tim g_MagicPuffTexture
 magic_tail * @ u_long tim g_MagicTexture
@@ -1229,10 +1229,10 @@ magic_tbreath * *g_MagicBallModels+0x10 s32 model g_TbreathBallModel5
 magic_tbreath * *g_MagicBallModels+0x14 s32 model g_TbreathBallModel6
 magic_tbreath * *g_MagicBallModels+0x18 s32 model g_TbreathBallModel7
 magic_tbreath * *g_MagicBallModels+0x1c s32 model g_TbreathBallModel8
-magic_tbreath * *g_MagicRockModels+0x0 s32 model g_TbreathRockModel
-magic_tbreath * *g_MagicRockModels+0x4 s32 model g_TbreathRockModel2
-magic_tbreath * *g_MagicRockModels+0x8 s32 model g_TbreathRockModel3
-magic_tbreath * *g_MagicRockModels+0xc s32 model g_TbreathRockModel4
+magic_tbreath * *g_MagicShardModels+0x0 s32 model g_TbreathRockModel
+magic_tbreath * *g_MagicShardModels+0x4 s32 model g_TbreathRockModel2
+magic_tbreath * *g_MagicShardModels+0x8 s32 model g_TbreathRockModel3
+magic_tbreath * *g_MagicShardModels+0xc s32 model g_TbreathRockModel4
 magic_tbreath * @ s32 model g_MagicPillarOuter
 magic_tbreath * @ s32 model g_MagicPillarInner
 magic_threat * @ u_long tim g_MagicTexture

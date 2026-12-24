@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect laser, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 static SPRITE_ANIM(3) s_MuzzleAnim = {
     SPRITE_ANIM_MARK, 3, {
         SPRITE_PLAIN_CELL(32, SPRITE_TRANS, 0, 0, PAGE(1, 832, 0), PALETTE(1)),

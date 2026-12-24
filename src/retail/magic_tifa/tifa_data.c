@@ -4,19 +4,19 @@
 #include "../magic/effect_prims.h"
 #include "../magic/tifa_attack.h"
 
-extern u8 g_TifaDolphinVertices1[];
-extern u8 g_TifaDolphinVertices2[];
-extern u8 g_TifaDolphinVertices3[];
-extern u8 g_TifaDolphinVertices4[];
-extern u8 g_TifaDolphinVertices5[];
-extern u8 g_TifaDolphinVertices6[];
-extern u8 g_TifaDolphinVertices7[];
-extern u8 g_TifaDolphinVertices8[];
-extern u8 g_TifaDolphinVertices9[];
-extern u8 g_TifaDolphinVertices10[];
-extern u8 g_TifaDolphinVertices11[];
-extern u8 g_TifaDolphinVertices12[];
-extern u8 g_TifaDolphinVertices13[];
+extern SVECTOR g_TifaDolphinVertices1[];
+extern SVECTOR g_TifaDolphinVertices2[];
+extern SVECTOR g_TifaDolphinVertices3[];
+extern SVECTOR g_TifaDolphinVertices4[];
+extern SVECTOR g_TifaDolphinVertices5[];
+extern SVECTOR g_TifaDolphinVertices6[];
+extern SVECTOR g_TifaDolphinVertices7[];
+extern SVECTOR g_TifaDolphinVertices8[];
+extern SVECTOR g_TifaDolphinVertices9[];
+extern SVECTOR g_TifaDolphinVertices10[];
+extern SVECTOR g_TifaDolphinVertices11[];
+extern SVECTOR g_TifaDolphinVertices12[];
+extern SVECTOR g_TifaDolphinVertices13[];
 extern SpriteAnim g_TifaHitBurstAAnim;
 extern SpriteAnim g_TifaHitBurstBAnim;
 extern SpriteAnim g_TifaRiseSparkAnim;
@@ -24,7 +24,7 @@ extern s32 g_TifaDebrisModel1[];
 extern s32 g_TifaDebrisModel2[];
 extern s32 g_TifaDebrisModel3[];
 
-u8* g_MagicDolphinFrames[] = {
+SVECTOR* g_MagicDolphinFrames[] = {
     g_TifaDolphinVertices1,
     g_TifaDolphinVertices2,
     g_TifaDolphinVertices3,

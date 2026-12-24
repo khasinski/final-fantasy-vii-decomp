@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss2.h"
+#include "view.h"
 
-extern MATRIX g_MagicSceneMatrix;
 extern SpriteRenderDesc g_MagicCloud;
 extern SVECTOR g_MagicCloudRotation;
 extern ModelRenderDesc g_MagicBlast;
@@ -26,7 +26,6 @@ extern SpriteRenderDesc g_MagicPlanet;
 extern SVECTOR g_MagicPlanetRotation;
 extern SpriteAnim* g_MagicCloudFrames[2];
 extern SpriteAnim* g_MagicGlowFrames[2];
-extern void* g_BattlePrim;
 
 #ifdef RETAIL_JP
 #define STAR_TOP 2500
@@ -58,27 +57,10 @@ extern void* g_BattlePrim;
 #define SCENE_FAR 5000
 
 extern MATRIX g_MagicStarView;
-extern s8 g_BattleMenuLocked;
 extern s16 g_MagicBurstIndex;
 extern s16 g_MagicBurstX[];
 extern s16 g_MagicSavedFlags[10];
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
-
-// The scene is drawn straight in front of the camera: the view plays no part.
-MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size) {
-    VECTOR scale;
-
-    RotMatrixYXZ(rotation, &g_MagicSceneMatrix);
-    scale.vx = scale.vy = scale.vz = size;
-    ScaleMatrix(&g_MagicSceneMatrix, &scale);
-    g_MagicSceneMatrix.t[0] = pos->vx;
-    g_MagicSceneMatrix.t[1] = pos->vy;
-    g_MagicSceneMatrix.t[2] = pos->vz;
-    SetRotMatrix(&g_MagicSceneMatrix);
-    SetTransMatrix(&g_MagicSceneMatrix);
-    return &g_MagicSceneMatrix;
-}
 
 void MagicDrawCloud(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
@@ -460,7 +442,7 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targets, &effect->targetPos);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_OUT;

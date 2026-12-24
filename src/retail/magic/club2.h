@@ -4,8 +4,8 @@
 #include "effect.h"
 #include "card.h"
 
-// The strong form of the Club card: rays leave the card for the target, and clubs fly along them
-// and burst into rings.
+// The strong form of the Club card: rays leave the card for the target, and clubs fly to places
+// around it and burst into rings.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -20,7 +20,6 @@ typedef struct {
 } MagicClubEffect;
 
 #define CLUB_EFFECTS ((MagicClubEffect*)g_BattleEffectSlots)
-#define CLUB_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern s32 g_MagicRingModel[];
 extern s32* g_MagicClubModels[6];

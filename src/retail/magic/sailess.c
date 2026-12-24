@@ -18,7 +18,7 @@ typedef struct {
 extern MagicGemEffect g_BattleEffectSlots[];
 extern s32 g_MagicGem[];
 
-// Spins up in front of the target and goes through them.
+// Spins up in front of the target, then moves into its middle and fades. It hits on the way.
 void MagicDrawGem(void) {
     MagicGemEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -52,7 +52,7 @@ void MagicDrawGem(void) {
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
@@ -76,6 +76,7 @@ void MagicDrawGem(void) {
     }
 }
 
+// A gem for one target, sized to it.
 void MagicSpawnGem(s32 target, s32 caster) {
     MagicGemEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGem)];
     s32 radius;
@@ -84,14 +85,14 @@ void MagicSpawnGem(s32 target, s32 caster) {
     effect->angle = 0;
     effect->facing = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->distance = radius;
     effect->step = radius / 16;
     effect->scale = 0;
-    if (radius > 1266) {
-        radius = 1266;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->growth = (radius << 12) / 2000;
     effect->target = target;

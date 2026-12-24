@@ -37,7 +37,7 @@ extern SVECTOR g_MagicHoles[MAX_HOLES][HOLE_CORNERS];
 
 // Smoke where something hits the sky. Both variants are declared with a result that they never set: with void the
 // compiler would fill the delay slot of the last branch.
-s32 MagicDrawSubSmokeA(TuponParticle* effect) {
+s32 MagicDrawSubSmokeA(MagicParticle* effect) {
     MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescA.frameIndex = effect->frame;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescA, g_cDb->ot, 12, g_BattlePrim);
@@ -49,7 +49,7 @@ s32 MagicDrawSubSmokeA(TuponParticle* effect) {
     }
 }
 
-s32 MagicDrawSubSmokeB(TuponParticle* effect) {
+s32 MagicDrawSubSmokeB(MagicParticle* effect) {
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -1000);
     g_MagicSmokeDescB.frameIndex = effect->frame;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDescB, g_cDb->ot, 12, g_BattlePrim);
@@ -62,8 +62,8 @@ s32 MagicDrawSubSmokeB(TuponParticle* effect) {
 }
 
 // A piece of the ground that falls into the sky and bounces there once.
-void MagicUpdateFallingGround(TuponParticle* effect) {
-    TuponParticle* smoke;
+void MagicUpdateFallingGround(MagicParticle* effect) {
+    MagicParticle* smoke;
 
     g_MagicFallWork->rot.vx = effect->rotX << 4;
     g_MagicFallWork->rot.vy = effect->rotY << 4;
@@ -79,7 +79,7 @@ void MagicUpdateFallingGround(TuponParticle* effect) {
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy <= SKY_HEIGHT) {
-            smoke = MagicSubAlloc300((void (*)(void*))MagicDrawSubSmokeA);
+            smoke = MagicAddParticle((MagicParticleTask)MagicDrawSubSmokeA);
             if (smoke != NULL) {
                 smoke->pos.vx = effect->pos.vx;
                 smoke->pos.vy = SKY_HEIGHT;
@@ -140,7 +140,7 @@ void MagicDrawHoles(void) {
 }
 
 // A falling grain of earth, a sprite of one pixel. Nothing in the effect starts it.
-void MagicUpdateGrain(TuponParticle* effect) {
+void MagicUpdateGrain(MagicParticle* effect) {
     GrainPrim* poly = g_BattlePrim;
     u32 color = FT4_GREY;
 
@@ -174,7 +174,7 @@ void MagicUpdateGrain(TuponParticle* effect) {
 // Breaks five pieces per frame out of the ground, each with a hole of its size.
 void MagicSpawnFallingGround(void) {
     TuponEffect* effect = CURRENT_EFFECT;
-    TuponParticle* piece;
+    MagicParticle* piece;
     s32 angle;
     s32 radius;
     s32 x;
@@ -184,7 +184,7 @@ void MagicSpawnFallingGround(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 5; i++) {
-            piece = MagicSubAlloc300((void (*)(void*))MagicUpdateFallingGround);
+            piece = MagicAddParticle((MagicParticleTask)MagicUpdateFallingGround);
             piece->startFrame = rand() % 3;
             angle = rand() & 0xFFF;
             radius = rand() % 7000 + 3000;
@@ -217,7 +217,7 @@ void MagicSpawnFallingGround(void) {
 void MagicUpdateFallingTarget(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     BattleModel* model;
-    TuponParticle* smoke;
+    MagicParticle* smoke;
     s32 angle;
     s32 i;
 
@@ -228,7 +228,7 @@ void MagicUpdateFallingTarget(void) {
         if (model->rootTrans.vy - model->collisionRadius <= SKY_HEIGHT) {
             model->rootTrans.vy = model->collisionRadius + SKY_HEIGHT;
             for (i = 0; i < 5; i++) {
-                smoke = MagicSubAlloc300((void (*)(void*))MagicDrawSubSmokeB);
+                smoke = MagicAddParticle((MagicParticleTask)MagicDrawSubSmokeB);
                 angle = i * (0x1000 / 5) + rand() % (0x1000 / 5);
                 smoke->pos.vx = model->rootTrans.vx + ((model->collisionRadius * rsin(angle)) >> 12);
                 smoke->pos.vy = SKY_HEIGHT;

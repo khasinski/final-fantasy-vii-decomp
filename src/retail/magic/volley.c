@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -25,15 +26,13 @@ extern s16 g_MagicVolleyFade;
 extern s16 g_MagicVolleyAngle;
 
 void MagicDrawRing(void);
-void MagicDrawDebris(void);
-void MagicDrawShard(void);
 
 // The projectile leaves a ring every other frame. Until it reaches the
 // ground it also throws up debris on each frame and a shard on every third.
 void MagicDrawVolley(void) {
     MATRIX transform;
     MATRIX view;
-    MagicVolleyEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicVolleyEffect* effect = CURRENT_EFFECT;
     MagicVolleyEffect* child;
 
     RotMatrixYXZ(&g_MagicVolleyRotation, &transform);

@@ -2,6 +2,7 @@
 #define MAGIC_BRIZAG2_H
 
 #include "effect.h"
+#include "ice_effect.h"
 
 // A face of the ice that flies away on its own.
 typedef struct {
@@ -81,34 +82,6 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 pad0C[2];
-    s16 scale;
-    s16 growth;
-    s16 height;
-    s16 fall;
-    s16 pad18;
-    s16 step;
-    s16 pad1C[2];
-} MagicIceEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 angles[2];
-    s16 scale;
-    s16 growth;
-    s16 length;
-    s16 speed;
-    s16 duration;
-    s16 step;
-    s16 pad1C[2];
-} MagicSpikeEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
     union {
         VECTOR direction;
         s16 params[8]; // of the spawner; [2]: size
@@ -116,15 +89,6 @@ typedef struct {
     s16 scale;
     s16 speed;
 } MagicNeedleEffect;
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[7];
-    s16 first;
-    s16 pad1C[2];
-} MagicSnowEffect;
 
 typedef struct {
     SVECTOR pos;
@@ -143,6 +107,5 @@ extern SVECTOR g_MagicCenter;
 void* MagicAddIce(MagicIceWork* work, s32 depth);
 void* MagicAddShards(MagicIceWork* work, s32 depth);
 void MagicInitShards(MagicIceWork* work);
-s32 BattleEntityGetStereoPan(s32 targets);
 
 #endif

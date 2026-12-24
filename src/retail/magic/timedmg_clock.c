@@ -6,7 +6,7 @@
 // times slower.
 void MagicDrawClockHands(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
-    MATRIX* mat = (MATRIX*)0x1F800000;
+    MATRIX* mat = SCRATCH_MATRIX;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
     s32 frame = effect->frame;
     s32 ox;
@@ -43,13 +43,15 @@ void MagicDrawClockHands(void) {
     mat->t[2] = ReadGeomScreen() * 4;
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_MagicPrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicHandDesc, &g_cDb->otFront[1], 0, g_MagicPrim);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicHandDesc, &g_cDb->otFront[1], 0,
+                                            g_MagicPrimBuffer);
 
     rot->vz = rot->vz / 12;
     RotMatrixYXZ(rot, mat);
     ScaleMatrix(mat, &g_MagicHandScale1);
     SetRotMatrix(mat);
-    g_MagicPrim = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicHandDesc, &g_cDb->otFront[1], 0, g_MagicPrim);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd((SpriteRenderDesc*)&g_MagicHandDesc, &g_cDb->otFront[1], 0,
+                                            g_MagicPrimBuffer);
 
     if (!g_BattlePaused) {
         effect->frame++;

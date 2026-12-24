@@ -4,10 +4,9 @@
 
 void MagicStart(s32 targetMask, s32 caster);
 
-// Both arguments are forwarded in the incoming registers. Some overlays
-// additionally return a pointer to a block of overlay data.
+// The entry point of an overlay, which the battle calls. Some overlays return a block of data of their own.
 #ifdef MAGIC_RETURN_DATA
-extern u8 g_MagicEntryData[];
+extern s32 g_MagicEntryData[];
 
 void* MagicDispatch(s32 targetMask, s32 caster) {
     MagicStart(targetMask, caster);

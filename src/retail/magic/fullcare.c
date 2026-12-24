@@ -2,7 +2,7 @@
 #include "fullcare.h"
 
 typedef struct {
-    s16 done; // EFFECT_DONE frees the slot
+    s16 startFrame; // EFFECT_DONE frees the record
     s16 frame;
     SVECTOR pos;
     SVECTOR angles; // of a rising spark, vy: its speed
@@ -10,14 +10,16 @@ typedef struct {
     s16 radius;
     s16 speed;
     s16 pad1A;
-} MagicSpark;
+} MagicParticle;
+
+typedef void (*MagicParticleTask)(MagicParticle* spark);
 
 typedef struct {
     SVECTOR point;
     MATRIX matrix;
 } MagicSparkWork;
 
-#define SPARK_COUNT 200
+#define PARTICLE_COUNT 200
 #define SPARKS_PER_FRAME 3
 #define SPARKS_FRAMES 20
 
@@ -46,8 +48,8 @@ typedef struct {
 #define END_FRAME 75
 #define DARK_FRAMES 5
 
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
-extern void (*g_MagicSparkUpdates[SPARK_COUNT])(MagicSpark* spark); // NULL: the slot is free
+extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
+extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT]; // NULL: the record is free
 extern ModelRenderDesc g_MagicRing;
 extern MATRIX g_MagicRingMatrix;
 extern MATRIX* g_MagicRingWork;
@@ -60,47 +62,7 @@ extern RECT g_MagicPalette;
 extern s32 g_MagicPausedFrames;
 extern MATRIX* g_MagicPillarWork;
 
-void MagicClearSparks(void) {
-    s32 i;
-
-    for (i = 0; i < SPARK_COUNT; i++) {
-        g_MagicSparkUpdates[i] = NULL;
-    }
-}
-
-MagicSpark* MagicAddSpark(void (*update)(MagicSpark* spark)) {
-    s32 i;
-
-    for (i = 0; i < SPARK_COUNT; i++) {
-        if (g_MagicSparkUpdates[i] == NULL) {
-            g_MagicSparkUpdates[i] = update;
-            g_MagicSparks[i].done = 0;
-            g_MagicSparks[i].frame = 0;
-            return &g_MagicSparks[i];
-        }
-    }
-    return NULL;
-}
-
-void MagicUpdateSparks(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
-    s32 count = 0;
-    s32 i;
-
-    for (i = 0; i < SPARK_COUNT; i++) {
-        if (g_MagicSparkUpdates[i] != NULL) {
-            g_MagicSparkUpdates[i](&g_MagicSparks[i]);
-            if (g_MagicSparks[i].done == EFFECT_DONE) {
-                g_MagicSparkUpdates[i] = NULL;
-            } else {
-                count++;
-            }
-        }
-    }
-    if (count == 0 && g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
+#include "particle_pool.c"
 
 void MagicDrawRing(void) {
     MagicCureEffect* effect = CURRENT_EFFECT;
@@ -144,7 +106,7 @@ void MagicOpenRings(void) {
     }
 }
 
-void MagicUpdateRisingSpark(MagicSpark* spark) {
+void MagicUpdateRisingSpark(MagicParticle* spark) {
     s32 frame = spark->frame;
     s32 level;
 
@@ -154,7 +116,7 @@ void MagicUpdateRisingSpark(MagicSpark* spark) {
         level = (frame << 12) / RISE_FADE_FRAMES;
         g_MagicRisingSpark.r = g_MagicRisingSpark.g = g_MagicRisingSpark.b = (-(level << 7) >> 12) + 0x80;
     } else {
-        spark->done = EFFECT_DONE;
+        spark->startFrame = EFFECT_DONE;
         return;
     }
     BattleSetBillboardMatrix(&spark->pos, spark->size, 0);
@@ -168,7 +130,7 @@ void MagicUpdateRisingSpark(MagicSpark* spark) {
 
 void MagicRaiseSparks(void) {
     MagicCureEffect* effect = CURRENT_EFFECT;
-    MagicSpark* spark;
+    MagicParticle* spark;
     s32 radius;
     s32 angle;
     s32 i;
@@ -177,7 +139,7 @@ void MagicRaiseSparks(void) {
         return;
     }
     for (i = 0; i < SPARKS_PER_FRAME; i++) {
-        spark = MagicAddSpark(MagicUpdateRisingSpark);
+        spark = MagicAddParticle(MagicUpdateRisingSpark);
         radius = rand() % 1000;
         angle = rand() & 0xFFF;
         spark->pos.vx = effect->pos.vx + ((radius * rsin(angle)) >> 12);
@@ -191,7 +153,7 @@ void MagicRaiseSparks(void) {
     }
 }
 
-void MagicUpdateCirclingSpark(MagicSpark* spark) {
+void MagicUpdateCirclingSpark(MagicParticle* spark) {
     s32 frame = spark->frame;
     s32 level;
 
@@ -204,7 +166,7 @@ void MagicUpdateCirclingSpark(MagicSpark* spark) {
         level = (frame << 12) / CIRCLE_FADE_FRAMES;
         g_MagicCirclingSpark.r = g_MagicCirclingSpark.g = g_MagicCirclingSpark.b = (-(level << 7) >> 12) + 0x80;
     } else {
-        spark->done = EFFECT_DONE;
+        spark->startFrame = EFFECT_DONE;
         return;
     }
     RotMatrixYXZ(&spark->angles, &g_MagicSparkWork->matrix);
@@ -227,7 +189,7 @@ void MagicUpdateCirclingSpark(MagicSpark* spark) {
 
 void MagicDropSparks(void) {
     MagicCureEffect* effect = CURRENT_EFFECT;
-    MagicSpark* spark;
+    MagicParticle* spark;
     s32 radius;
     s32 angle;
     s32 i;
@@ -236,7 +198,7 @@ void MagicDropSparks(void) {
         return;
     }
     for (i = 0; i < SPARKS_PER_FRAME; i++) {
-        spark = MagicAddSpark(MagicUpdateCirclingSpark);
+        spark = MagicAddParticle(MagicUpdateCirclingSpark);
         radius = rand() % 2500 + 500;
         angle = rand() & 0xFFF;
         spark->pos.vx = effect->pos.vx + ((radius * rsin(angle)) >> 12);
@@ -301,9 +263,9 @@ void MagicUpdateTarget(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
     }
     if (effect->frame == RINGS_FRAME) {

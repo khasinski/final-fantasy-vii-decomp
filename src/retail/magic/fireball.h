@@ -2,6 +2,8 @@
 #define MAGIC_FIREBALL_H
 
 #include "effect.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define FLIGHT_FRAMES 8
 
@@ -23,8 +25,6 @@ extern MagicFireballEffect g_BattleDetachedSlots[];
 
 void MagicDrawExplosion(void);
 void MagicDrawFireball(void);
-void MagicDrawDebris(void);
 void MagicUpdatePath(void);
-void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
 
 #endif

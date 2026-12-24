@@ -30,18 +30,6 @@ extern ModelRenderDesc g_MagicHeart;
 extern s32* g_MagicHeartModels[7];
 extern s16 g_MagicFlashLevel;
 extern s16 g_MagicDropAngle;
-extern u8 g_MagicPages[][0xC000];
-
-void MagicFlipPageAndFade(void) {
-    MagicCharmEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = g_MagicPages[effect->frame];
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 10);
-        effect->startFrame = EFFECT_DONE;
-    }
-}
 
 void MagicDrawSpark(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
@@ -165,7 +153,7 @@ void MagicUpdatePath(void) {
     MagicCharmEffect* effect = CURRENT_EFFECT;
     MagicCharmEffect* child;
     SVECTOR rotation;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR speed; // unused: left over, MagicUpdatePath in mizu.c turns the speed of its drops in it
     SVECTOR offset;
     MATRIX matrix;
     s16 i;

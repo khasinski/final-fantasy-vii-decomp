@@ -26,9 +26,9 @@ void MagicDrawSparks(MagicBeamEffect* effect) {
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
             RotTransSV(&pos, &pos, &flag);
-            pos.vx += effect->pos.vx + effect->rotation.vx * g_MagicSparks[i].frame;
-            pos.vy += effect->pos.vy + effect->rotation.vy * g_MagicSparks[i].frame;
-            pos.vz += effect->pos.vz + effect->rotation.vz * g_MagicSparks[i].frame;
+            pos.vx += effect->pos.vx + effect->velocity.vx * g_MagicSparks[i].frame;
+            pos.vy += effect->pos.vy + effect->velocity.vy * g_MagicSparks[i].frame;
+            pos.vz += effect->pos.vz + effect->velocity.vz * g_MagicSparks[i].frame;
             level = g_MagicSparks[i].frame >= SPARK_FRAMES - SPARK_FADE_FRAMES ? SPARK_FRAMES - g_MagicSparks[i].frame
                                                                                : SPARK_FADE_FRAMES;
             BattleSetBillboardMatrix(&pos, (s16)(g_MagicSparks[i].frame * 0x40 + 0x800), 0);

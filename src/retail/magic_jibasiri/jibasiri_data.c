@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_JibasiriShockwaveModel[];
 extern s32 g_JibasiriSpikeModel[];
 

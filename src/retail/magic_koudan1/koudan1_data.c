@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect koudan1, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_Koudan1HitRingModel[];
 
 #ifdef RETAIL_JP
@@ -23,7 +20,7 @@ SpriteAnim* g_MagicAnimations[3] = {
     (SpriteAnim*)&s_SparkAnim2,
 };
 SpriteRenderDesc g_MagicShot = {0, {128, 128, 128, SPRITE_POLY}};
-ModelRenderDesc g_MagicHitRing = {
+ModelRenderDesc g_MagicPulseModel = {
     g_Koudan1HitRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicHitRingRotation = {-0x400, 0, 0};
+SVECTOR g_MagicPulseRotation = {-0x400, 0, 0};

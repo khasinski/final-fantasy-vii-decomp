@@ -1,16 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
+#include "summon_camera.h"
 
 extern TuponEffect g_BattleEffectSlots[];
-extern s16 g_BattleHitTargetMask;
 extern SVECTOR g_MagicFlarePosA;
 extern SVECTOR g_MagicFlarePosB;
 extern s32 g_MagicTargets;
 extern s16 g_MagicSavedHeights[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // One white flash while the world turns over
 void MagicFlashWhite(void) {
@@ -74,7 +72,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21D, 0x21E, 0x21F);
             }
             if (frame == 34) {
-                MagicDrawGroundWave();
+                MagicCopyGround();
             }
         } else if ((frame -= 35) < 15) {
             if (frame == 0) {
@@ -128,7 +126,7 @@ void MagicUpdateSequence(void) {
                         g_BattleModels[i].rootTrans.vy = g_MagicSavedHeights[i];
                     }
                 }
-                g_BattleStageFade = 0;
+                g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= ~STAGE_HIDE_GROUND;
             }
         } else {
@@ -165,7 +163,7 @@ void MagicStart(s32 targets, s32 caster) {
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedHeights[i] = g_BattleModels[i].rootTrans.vy;
     }
-    MagicResetSubFuncs300();
+    MagicClearParticles();
     BattleEffectRegister(MagicUpdateParticles);
     if (g_MagicTargets & ~g_BattleHitTargetMask) {
         g_MagicCameraVars[0] = 15;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "grenade.h"
+#include "effect_prims.h"
 
 typedef struct {
     MATRIX matrix;
@@ -12,14 +13,6 @@ typedef struct {
     VECTOR scale;
 } MagicSplinterWork;
 
-// Part of the engine's display state of a unit; battle_private.h cannot be included here.
-typedef struct {
-    u8 pad0[0x33];
-    u8 animSpeed;
-    u8 pad34[0x40];
-} MagicActorState;
-
-#define ANIM_SPEED_STOPPED 3
 #define DOME_WORK ((MagicDomeWork*)0x1F800000)
 #define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
 #define SMOKE_POS ((SVECTOR*)0x1F800000)
@@ -37,11 +30,6 @@ typedef struct {
 #define FIRE_FRAME 43
 #define HIT_FRAME 65
 
-// Primitive codes of a splinter, solid and half transparent
-#define FT4_CODE 0x2C
-#define FT4_SEMI_CODE 0x2E
-
-extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicFire;
 extern ModelRenderDesc g_MagicFireShade;
 extern ModelRenderDesc g_MagicCore;
@@ -54,8 +42,6 @@ extern u8 g_MagicSmokeFrames[];
 extern ModelRenderDesc g_MagicFlash;
 extern MATRIX g_MagicFlashMatrix;
 extern s32 g_MagicDomeScale;
-
-s32 BattlePositionToStereoPan(SVECTOR* pos);
 
 void MagicDrawDome(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
@@ -132,9 +118,9 @@ void MagicDrawSplinter(void) {
 
     frame = effect->frame;
     if (frame < SPLINTER_FRAMES) {
-        *(s32*)&g_MagicSplinter.color = FT4_CODE << 24 | 0x808080;
+        *(s32*)&g_MagicSplinter.color = FT4_GREY;
     } else if ((frame -= SPLINTER_FRAMES) < SPLINTER_FADE_FRAMES) {
-        g_MagicSplinter.color.cd = FT4_SEMI_CODE;
+        g_MagicSplinter.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         g_MagicSplinter.color.r = g_MagicSplinter.color.g = g_MagicSplinter.color.b =
             -(frame << 7) / SPLINTER_FADE_FRAMES - 0x80;
     } else {
@@ -302,7 +288,7 @@ void MagicUpdateAttack(void) {
         child->pos = effect->pos;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
                 g_BattleActorStates[i].animSpeed = ANIM_SPEED_STOPPED;

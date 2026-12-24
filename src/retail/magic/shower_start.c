@@ -1,14 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "shower.h"
-
-void MagicDrawSequence(void);
+#include "hit_draw.h"
 
 void MagicUpdateShower(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
     SVECTOR distance;
-    SVECTOR unused2[4]; // the original reserves this space
+    MATRIX matrix;
     s16 angle;
 
     if (g_BattlePaused) {

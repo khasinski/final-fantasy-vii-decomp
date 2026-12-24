@@ -2,6 +2,9 @@
 #define RETAIL_MAGIC_KUJATA_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
+#include "ground_wave.h"
 
 typedef struct {
     SVECTOR rot;
@@ -15,11 +18,6 @@ typedef struct {
     MATRIX view;
     MATRIX rotMat;
 } KujataCrystalWork;
-
-typedef struct {
-    s32 vertexBytes;
-    u8 vertices[1]; // then the number of faces and the faces
-} KujataModelData;
 
 typedef struct {
     VECTOR edgeA;
@@ -174,17 +172,13 @@ extern MATRIX g_MagicView;
 extern MATRIX g_MagicIceRingBase;
 extern KujataRingWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicIceRingModel;
-extern KujataModelData g_MagicCrystalData;
+extern s32 g_MagicCrystalData[]; // the model of the crystal
 extern KujataCrystalWork* g_MagicGatherWork;
 extern KujataCrystalWork* g_MagicCrystalWork;
 extern KujataNormalWork* g_MagicNormalWork;
 extern SpriteRenderDesc g_MagicIceRingSprite;
 extern SpriteRenderDesc g_MagicShardGlint;
 extern ModelRenderDesc g_MagicBoltFlashModel;
-extern MATRIX g_MagicWaveBaseMat;
-extern MATRIX g_MagicWaveMat;
-extern SVECTOR g_MagicPlaceAngle;
-extern RECT g_MagicWaveRect;
 extern KujataWaveGrid* g_MagicWaveGrid;
 extern s32 g_MagicWaveQuadPage;
 extern CVECTOR g_MagicWaveColor;
@@ -231,18 +225,13 @@ extern MATRIX g_MagicSphereMatA;
 extern MATRIX g_MagicSphereMatB;
 extern MATRIX g_MagicSphereCoreMat;
 extern KujataShardWork* g_MagicSphereWork;
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 extern s32 g_MagicTargetMask;
-extern MATRIX g_MagicPlace;
 extern s16 g_MagicCamScriptA[];
 extern s16 g_MagicCamScriptB[];
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-s32 MagicEaseCamera(s32 progress, s32 strength);
-void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 void MagicUpdateColorLerp(void);
 void MagicStartColorLerp(CVECTOR* target, s32 frames);
-void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicUpdateRamp(void);
 void MagicDrawBody(void);
 void MagicSpawnMeteors(void);
@@ -263,7 +252,6 @@ void MagicSpawnFlames(void);
 void MagicDrawSphere(void);
 void MagicDrawBolt(void);
 void MagicSpawnBolts(void);
-void MagicDrawGroundWave(void);
 void MagicUpdateWave(void);
 void MagicStartFloatOnWave(s16 actor);
 void MagicUpdateIceShard(void);
@@ -275,7 +263,6 @@ void MagicUpdatePillar(void);
 void MagicUpdateFlame(void);
 KujataSmoke* MagicSpawnSmoke(SVECTOR* pos);
 void MagicDrawBoltFlash(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicUpdateAttack(void);
 void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* from, SVECTOR* to,
                               KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
@@ -285,6 +272,5 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
                              s16 fade, MATRIX* view, MATRIX* local);
 void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
                          MATRIX* local, SpriteRenderDesc* sprite);
-void MagicRenderStageToRect(MATRIX* mat, RECT* rect);
 
 #endif

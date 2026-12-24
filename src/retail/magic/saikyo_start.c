@@ -2,12 +2,13 @@
 #include "saikyo.h"
 
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateAttack(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* child;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
     s16 i;
 
     if (g_BattlePaused) {
@@ -25,7 +26,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0x164, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 12) {
-        BattleEffectRegister(MagicDrawFlash);
+        BattleEffectRegister(MagicDrawFlare);
     }
     if (effect->frame == 28) {
         BattleFixedPointRampUpdateInit(0, 16);
@@ -51,6 +52,6 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
 }

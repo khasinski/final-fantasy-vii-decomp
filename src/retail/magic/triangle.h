@@ -16,7 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicTriangleEffect;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define SMOKE_PLAIN 4
 #define FLIGHT_FRAMES 5
 #define TRIANGLE_FRAMES 40

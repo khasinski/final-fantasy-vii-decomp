@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "geometry.h"
 
 #define STAB_COUNT 3
 #define FIRST_STAB 2
@@ -11,7 +12,6 @@
 #define SKULL_FADE_IN 6
 #define SKULL_FADE_OUT 17
 #define SKULL_LEVEL 0x60
-#define MAX_RADIUS 1266
 
 typedef struct {
     s16 startFrame;
@@ -26,20 +26,12 @@ typedef struct {
 } MagicStabEffect;
 
 extern MagicStabEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicStabOffsets[STAB_COUNT];
 extern SpriteRenderDesc g_MagicSkull;
 extern SpriteRenderDesc g_MagicStab;
 extern s32 g_MagicTarget;
 extern MATRIX g_MagicFacing;
 extern s32 g_MagicFacingPending;
-extern SVECTOR g_BattleCameraPos;
-extern MagicStabEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 void MagicDrawSkull(void) {
     MagicStabEffect* effect = CURRENT_EFFECT;
@@ -58,7 +50,7 @@ void MagicDrawSkull(void) {
     view = BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     if (view->t[2] > 0) {
         mode = g_MagicPrimBuffer;
-        SetDrawMode(mode, 0, 1, 0x20, 0);
+        SetDrawMode(mode, 0, 1, BLEND_ADD, 0);
         addPrim(&g_cDb->ot[view->t[2] >> 4], mode);
         mode++;
     }
@@ -151,8 +143,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStabs)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->size = radius;
     effect->width = radius * 2;
@@ -169,7 +161,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

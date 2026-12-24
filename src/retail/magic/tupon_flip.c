@@ -10,7 +10,6 @@ typedef struct {
 extern TuponEffect g_BattleEffectSlots[];
 extern TuponFlipWork* g_MagicFlipWork;
 extern SVECTOR g_MagicSummonStart; // where the summon stood before the turn
-extern SVECTOR g_BattleCameraPos;
 
 // Turns the whole battlefield over in 10 frames, lets it shake for 10 and turns it back after 100 more. The summon
 // is turned the other way, so that it stays upright.

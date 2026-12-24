@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "slipl.h"
 
-extern MagicSleepEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
-
 void MagicSpawnMoon(s32 target, s32 caster) {
     MagicSleepEffect* effect;
     MagicSleepEffect* sparks;
@@ -17,8 +12,8 @@ void MagicSpawnMoon(s32 target, s32 caster) {
     effect->spin = effect->angle = 0;
     effect->pos.vy -= effect->pos.vy >> 1;
     effect->radius = (u16)g_BattleModels[target].collisionRadius * 2;
-    if (effect->radius > 1900) {
-        effect->radius = 1900;
+    if (effect->radius > MAX_TARGET_RADIUS) {
+        effect->radius = MAX_TARGET_RADIUS;
     }
     value = (s16)(effect->radius / 38);
     effect->radiusStep = value > 0 ? value : 1;
@@ -37,7 +32,7 @@ void MagicSpawnMoon(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicSpawnMoon);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x49);

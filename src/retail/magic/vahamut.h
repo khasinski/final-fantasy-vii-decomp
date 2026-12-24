@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_VAHAMUT_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
 
 // The slot of every part of the effect
 typedef struct {
@@ -15,16 +17,12 @@ typedef struct {
     s16 pad1C[2];
 } VahamutEffect;
 
-#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 #define SCRATCH(type, offset) ((type*)(0x1F800000 + offset))
 
 extern VahamutEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
 extern SVECTOR g_MagicMouth;
-
-s32 MagicEaseCamera(s32 progress, s32 strength);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 
 // Parts that the scene starts
 void MagicSpawnSparks(void);

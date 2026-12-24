@@ -2,7 +2,9 @@
 #include "cosmo.h"
 
 #define CHARGE_FRAMES 150
-#define SHRINK_FRAME 120
+#define SHRINK_FRAME 120 // of the orb
+#define SPARKS_FRAMES 120
+#define RINGS_FRAMES 120
 #define STREAK_START 20
 #define STREAK_END 110
 #define STREAK_DISTANCE 4000
@@ -11,8 +13,8 @@
 #define RINGS 3
 
 extern ModelRenderDesc g_MagicOrb;
-extern u_long g_MagicOrbModel[];
-extern u_long g_MagicOrbGlowModel[];
+extern s32 g_MagicOrbModel[];
+extern s32 g_MagicOrbGlowModel[];
 extern SpriteRenderDesc g_MagicOrbHalo;
 extern SVECTOR g_MagicOrbRotation;
 extern s16 g_MagicOrbScale;
@@ -124,7 +126,7 @@ void MagicDrawSparks(void) {
         } else {
             g_MagicSparkScale -= 72;
         }
-        if (++effect->frame == SHRINK_FRAME) {
+        if (++effect->frame == SPARKS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -185,7 +187,7 @@ void MagicDrawRings(void) {
         if (effect->frame < 16) {
             g_MagicRingLevel++;
         }
-        if (++effect->frame == SHRINK_FRAME) {
+        if (++effect->frame == RINGS_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

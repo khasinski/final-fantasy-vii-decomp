@@ -4,7 +4,6 @@
 extern s16 g_MagicDone;
 extern s16 g_MagicFlashLevel;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 // The beam from the caster to the targets, under a pink flash of the whole screen.
 void MagicUpdateAttack(void) {
@@ -25,24 +24,24 @@ void MagicUpdateAttack(void) {
         g_MagicFlashLevel -= 4;
     }
     if (effect->frame == 0) {
-        angle = ratan2(effect->rotation.vx - effect->pos.vx, effect->rotation.vz - effect->pos.vz);
+        angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparks)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->rotation.vx = (effect->rotation.vx - effect->pos.vx) / 20;
-        child->rotation.vy = 0;
-        child->rotation.vz = (effect->rotation.vz - effect->pos.vz) / 20;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 20;
+        child->velocity.vy = 0;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
         child->angle = angle;
         child->growth = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->rotation.vz = 0x400;
-        child->rotation.vy = angle - 0x400;
-        distance.vx = effect->rotation.vx - effect->pos.vx;
-        distance.vz = effect->rotation.vz - effect->pos.vz;
+        child->velocity.vz = 0x400;
+        child->velocity.vy = angle - 0x400;
+        distance.vx = effect->velocity.vx - effect->pos.vx;
+        distance.vz = effect->velocity.vz - effect->pos.vz;
         child->length =
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
         child->growth = 0;
@@ -69,50 +68,7 @@ void MagicUpdateAttack(void) {
     }
 }
 
-// Draws the drops until the flash is over.
-void MagicUpdateDrops(void) {
-    MagicBeamEffect* effect = CURRENT_EFFECT;
-    MagicDrop* drop = g_MagicDrops;
-
-    for (g_MagicDropIndex = 0; g_MagicDropIndex < DROP_COUNT; g_MagicDropIndex++, drop++) {
-        if (drop->state == 1) {
-            MagicDrawDrop();
-            if (drop->state == EFFECT_DONE) {
-                drop->frame = 0;
-                drop->state = 0;
-            }
-        }
-    }
-    if (g_MagicDone == 1) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-void MagicInitDrops(void) {
-    MagicDrop* drop = g_MagicDrops;
-    s16 i;
-
-    for (i = 0; i < DROP_COUNT; i++) {
-        drop->frame = 0;
-        drop->state = 0;
-        drop++;
-    }
-    BattleEffectRegister(MagicUpdateDrops);
-}
-
-// Returns an index, or beeps if there is none left.
-s16 MagicAddDrop(void) {
-    MagicDrop* drop = g_MagicDrops;
-    s16 i;
-
-    for (i = 0; i < DROP_COUNT; i++, drop++) {
-        if (drop->state == 0) {
-            drop->state = 1;
-            return i;
-        }
-    }
-    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
-}
+#include "drop_pool.c"
 
 void MagicStart(s32 targets, s32 caster) {
     MagicBeamEffect* effect;
@@ -123,7 +79,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleEntityGetCenter(targets, &effect->rotation);
+    BattleEntityGetCenter(targets, &effect->velocity);
     for (i = 0; i < SPARK_COUNT; i++) {
         g_MagicSparks[i].active = 0;
     }

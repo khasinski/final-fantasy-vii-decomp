@@ -2,6 +2,7 @@
 #define MAGIC_REITO_H
 
 #include "model_prims_scatter.h"
+#include "launch.h"
 
 typedef struct {
     s16 startFrame;
@@ -26,7 +27,6 @@ extern s16 g_MagicShardOrder[SHARD_COUNT];
 extern s16 g_MagicShardFalls[SHARD_COUNT];
 extern SVECTOR g_MagicShardOffsets[SHARD_COUNT];
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicSortShards(void);
 void MagicDrawOrbitSpark(void);
 void MagicUpdatePath(void);

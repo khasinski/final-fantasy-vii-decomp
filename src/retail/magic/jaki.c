@@ -30,7 +30,9 @@ typedef struct {
 
 #define SPAWN_WORK ((MagicSpawnWork*)0x1F800000)
 
-extern void (*g_MagicParticleTasks[PARTICLE_COUNT])(MagicParticle*);
+typedef void (*MagicParticleTask)(MagicParticle*);
+
+extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicStreak;
@@ -38,9 +40,7 @@ extern s32 g_MagicNextMatrix;
 extern MATRIX g_MagicStreakTurn;
 extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleMatrixOrthonormalize(MATRIX* matrix);
-
+// Not that of the pool: it counts down.
 void MagicClearParticles(void) {
     s32 i;
 
@@ -49,40 +49,8 @@ void MagicClearParticles(void) {
     }
 }
 
-MagicParticle* MagicAddParticle(void (*task)(MagicParticle*)) {
-    s32 i;
-
-    for (i = 0; i < PARTICLE_COUNT; i++) {
-        if (g_MagicParticleTasks[i] == NULL) {
-            g_MagicParticleTasks[i] = task;
-            g_MagicParticles[i].startFrame = 0;
-            g_MagicParticles[i].frame = 0;
-            return &g_MagicParticles[i];
-        }
-    }
-    return NULL;
-}
-
-void MagicUpdateParticles(void) {
-    MagicJakiEffect* effect = CURRENT_EFFECT;
-    s32 count;
-    s32 i;
-
-    count = 0;
-    for (i = 0; i < PARTICLE_COUNT; i++) {
-        if (g_MagicParticleTasks[i] != NULL) {
-            g_MagicParticleTasks[i](&g_MagicParticles[i]);
-            if (g_MagicParticles[i].startFrame == EFFECT_DONE) {
-                g_MagicParticleTasks[i] = NULL;
-            } else {
-                count++;
-            }
-        }
-    }
-    if (count == 0 && g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
+#define POOL_OWN_CLEAR
+#include "particle_pool.c"
 
 void MagicDrawSpark(MagicParticle* spark) {
     s32 frame;

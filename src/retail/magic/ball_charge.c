@@ -3,7 +3,6 @@
 #include "ball.h"
 
 extern SpriteRenderDesc g_MagicCharge;
-extern u_long g_MagicTexture[];
 
 // The light in the hand of the caster.
 void MagicDrawCharge(void) {

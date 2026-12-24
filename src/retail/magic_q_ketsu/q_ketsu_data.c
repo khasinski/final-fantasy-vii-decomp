@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect q_ketsu. q_shu has the same.
+#define PALETTE_ROW 496
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 496 + (row))
 
 #ifndef DROP_PALETTE // q_shu has its palettes in another order
 #define DROP_PALETTE PALETTE(2)

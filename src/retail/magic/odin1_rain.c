@@ -34,7 +34,7 @@ void MagicDrawRainDrop(MagicParticle* drop) {
         &g_MagicRainWork->p, &g_MagicRainWork->flag);
     if (!(g_MagicRainWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = 4 << 24;
-        *(u32*)&line->r0 = 0x52000000;
+        *(u32*)&line->r0 = (PRIM_LINE_G2 | PRIM_TRANS) << 24;
         *(u32*)&line->r1 = 0x808080;
         AddPrim(&g_cDb->ot[g_MagicRainWork->depth >> 2], line);
         g_BattlePrim = line + 1;
@@ -51,7 +51,7 @@ void MagicUpdateRain(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicParticle* drop;
     s32 frame;
-    s32 count;
+    s32 rate;
     s32 i;
     s32 j;
 
@@ -62,28 +62,28 @@ void MagicUpdateRain(void) {
             }
         }
         frame = effect->frame;
-        count = 128;
+        rate = 128;
         if (frame >= 110) {
             frame -= 110;
             if (frame < 15) {
-                count = (((frame << 12) / 15 * 0xE80) >> 12) + 128;
+                rate = (((frame << 12) / 15 * 0xE80) >> 12) + 128;
             } else {
                 frame -= 15;
                 if (frame < 120) {
-                    count = 0xF00;
+                    rate = 0xF00;
                 } else {
                     effect->startFrame = EFFECT_DONE;
                     return;
                 }
             }
         }
-        count += (count * effect->frame) & 0xFF;
-        while (count >= 256) {
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
             drop = &g_MagicRain[g_MagicRainNext];
             drop->startFrame = 0;
             drop->frame = 0;
             g_MagicRainNext = (g_MagicRainNext + 1) % RAIN_COUNT;
-            count -= 256;
+            rate -= ONE_PIECE;
             drop->pos.vx = rand() % 9000 - 4500;
             drop->pos.vy = rand() % 500 - 5000;
             drop->pos.vz = rand() % 5000;

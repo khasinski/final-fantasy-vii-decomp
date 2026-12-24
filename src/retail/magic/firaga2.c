@@ -2,15 +2,15 @@
 #include "effect.h"
 #include "model_cue.h"
 
-// A ball of fire shrinks above the targets, drawing in sparks, and bursts into a dome and a ring.
+// A ball of fire shrinks above the targets among flickering sparks and bursts into a dome and a ring.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 padC[2];
-    s16 pad10;
+    s16 unused10; // set for the ball, never read
     s16 size;
-    s16 growth;
+    s16 growth; // of the ball and the sparks: how fast they shrink
     s16 step; // of the sparks' growth. Of the ball: its full size
     s16 pad18[4];
 } MagicFireEffect;
@@ -30,16 +30,11 @@ typedef struct {
 #define FIRE_FRAMES 66
 #define FIRE_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicDomeModel[];
 extern s32 g_MagicBallModel[];
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
@@ -135,8 +130,8 @@ void MagicUpdateFire(void) {
         child->growth = size / 2900;
     }
     if (effect->frame < DARK_FRAMES) {
-        g_BattleStageFarColor.r = 0x20;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0x20;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * (DARK_LEVEL / DARK_FRAMES);
     } else if (effect->frame >= BRIGHTEN_FRAME) {
         level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * 597;
@@ -147,7 +142,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -155,10 +150,10 @@ void MagicUpdateFire(void) {
     }
     if (effect->frame >= FIRE_FRAMES) {
         level = 0;
-        g_BattleStageFarColor.r = 0;
+        g_BattleStageTint.color.r = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 
@@ -269,7 +264,7 @@ void MagicUpdateSparks(void) {
     effect->frame++;
 }
 
-void MagicStartFire(void) {
+void MagicBeginAnimation(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
@@ -277,7 +272,7 @@ void MagicStartFire(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (count++ == 0) {
                 target = i;
@@ -291,7 +286,7 @@ void MagicStartFire(void) {
     effect->pos.vy = -0x700;
     effect->size = 0x2ABD;
     effect->growth = 0x557;
-    effect->pad10 = 0x300;
+    effect->unused10 = 0x300;
     effect->step = effect->size;
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFire)];
     child->pos = effect->pos;
@@ -304,9 +299,9 @@ void MagicStartFire(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartFire);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA9);
 }

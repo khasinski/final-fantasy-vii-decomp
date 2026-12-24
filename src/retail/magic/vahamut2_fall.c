@@ -4,7 +4,7 @@
 extern ModelRenderDesc g_MagicImpactDesc;
 extern SVECTOR g_MagicImpactPos;
 extern ModelRenderDesc g_MagicFallingRockDesc;
-extern Vahamut2ModelWork* g_MagicFallingRockWork;
+extern ModelWork* g_MagicFallingRockWork;
 extern SVECTOR* g_MagicFallWork;
 extern Vahamut2RayWork* g_MagicFallRayWork;
 
@@ -73,7 +73,7 @@ void MagicSpawnFallingRocks(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 6; i++) {
-            child = NEW_PART(MagicDrawFallingRock);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallingRock)];
             child->startFrame = rand() % 3;
             child->pos.vx = rand() % 4000 - 2000;
             child->pos.vy = -FALL_HEIGHT;
@@ -141,7 +141,7 @@ void MagicMoveFighter(void) {
 }
 
 void MagicStartFighter(s32 actor) {
-    NEW_PART(MagicMoveFighter)->startFrame = actor;
+    g_BattleEffectSlots[BattleEffectRegister(MagicMoveFighter)].startFrame = actor;
 }
 
 // A ray of the flash above the falling rocks
@@ -166,7 +166,8 @@ void MagicDrawFallRay(void) {
             return;
         }
     }
-    ADD_RAY(g_MagicFallRayWork, ray, prim, 0x32808080, 0x32208080);
+    ADD_RAY(g_MagicFallRayWork, ray, prim, (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808080,
+            (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x208080);
     AddPrim(&g_cDb->ot[0xFFD], prim);
     if (!g_BattlePaused) {
         ray->frame++;
@@ -183,10 +184,10 @@ void MagicSpawnFallRays(void) {
     s32 rate;
 
     if (!g_BattlePaused) {
-        rate = 0x100;
-        rate += (rate * effect->frame) & 0xFF;
-        while (rate >= 0x100) {
-            ray = (Vahamut2Ray*)NEW_PART(MagicDrawFallRay);
+        rate = ONE_PIECE;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            ray = (Vahamut2Ray*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallRay)];
             ray->startFrame = effect->frame;
             ray->pos.vx = -FALL_WAY;
             ray->pos.vy = -FALL_HEIGHT;
@@ -194,7 +195,7 @@ void MagicSpawnFallRays(void) {
             ray->rotation.vx = ray->rotation.vy = 0;
             ray->rotation.vz = rand() % 0x800 - 0x200;
             ray->length = rand() % 0x1000 + 0x800;
-            rate -= 0x100;
+            rate -= ONE_PIECE;
         }
         if (++effect->frame >= 40) {
             effect->startFrame = EFFECT_DONE;

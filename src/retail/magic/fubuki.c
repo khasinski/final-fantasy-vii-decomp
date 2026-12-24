@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "hit_draw.h"
 
 // A blizzard: snow streams over the screen, a white cone blows at the target and clouds of
 // snow roll past it.
@@ -49,11 +50,7 @@ extern SVECTOR g_MagicConeAngles;
 extern ModelRenderDesc g_MagicCloud;
 extern s16 g_MagicWindAngle;
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
-extern u_long g_MagicTexture[];
 extern MATRIX g_MagicWindMatrix;
-
-void MagicDrawBattleImpact(void);
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
 
 void MagicDrawFog(void) {
     MagicSnowEffect* effect = CURRENT_EFFECT;
@@ -264,6 +261,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnBlizzard);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 5);
 }

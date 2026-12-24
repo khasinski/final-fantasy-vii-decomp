@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect kama, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 // g_MagicPuffFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_PuffAnim = {
     SPRITE_ANIM_MARK, 8, {

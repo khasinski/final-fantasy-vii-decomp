@@ -2,6 +2,7 @@
 #define MAGIC_COSMO_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -20,10 +21,6 @@ extern MagicCosmoEffect g_BattleEffectSlots[];
 extern MagicCosmoEffect g_BattleDetachedSlots[];
 extern MATRIX g_MagicBurstBasis;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
-void RotTransSV(SVECTOR* in, SVECTOR* out, long* flag);
-
 void MagicDrawFlash(void);
 void MagicDrawGlint(void);
 void MagicDrawRock(void);
@@ -34,7 +31,5 @@ void MagicDrawStreak(void);
 void MagicDrawCharge(void);
 void MagicDrawSparks(void);
 void MagicDrawRings(void);
-void MagicDrawBurst(void);
-void MagicDrawBattleImpact(void);
 
 #endif

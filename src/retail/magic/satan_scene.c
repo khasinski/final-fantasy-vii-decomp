@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
 #include "satan_grid.h"
+#include "summon_camera.h"
+#include "geometry.h"
 
 #define RISE_FRAMES 16
 #define OPEN_FRAMES 16
@@ -19,13 +21,10 @@ extern SVECTOR g_MagicTerrainDiff[TERRAIN_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
-s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicCopyTerrainVerts(SVECTOR* src);
 void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
 void MagicInitSatanSpirits(void);
 void MagicInitSatanQueues(void);
-void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
 
 // Stands the models on the face that rises out of the ground; "scale" is the scale of its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {
@@ -38,7 +37,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     BattleModelSub* root;
     SVECTOR* pos;
 
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     work->flags = g_MagicSceneFlipped;
     if (g_MagicSceneFlipped) {
         left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
@@ -72,7 +71,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     }
 }
 
-#define PLAY_SOUND(sound) BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
+#define PLAY_TARGET_SOUND(sound) BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
 
 // The ground under the targets rises as a huge face: its eyes flash, its mouth opens and lets out the spirits, and
 // it breaks into shards while the models on it come down again.
@@ -80,7 +79,7 @@ void MagicUpdateGround(void) {
     SVECTOR rotation; // unused: left over, MagicRenderGround in satan_spirits.c turns the ground by it
     MATRIX m;
     VECTOR scale;
-    SatanEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    SatanEffect* effect = CURRENT_DETACHED;
     GroundWork* work = (GroundWork*)0x1F800000;
     SatanEffect* added;
     s32 height;
@@ -95,7 +94,7 @@ void MagicUpdateGround(void) {
         depth = effect->timer << 8;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
-                PLAY_SOUND(332);
+                PLAY_TARGET_SOUND(332);
             }
             if (effect->timer < RISE_FRAMES) {
                 break;
@@ -114,7 +113,7 @@ void MagicUpdateGround(void) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlows)];
                 added->scale = 0;
                 added->path = 3657;
-                PLAY_SOUND(393);
+                PLAY_TARGET_SOUND(393);
             }
             if (effect->timer == 21) {
                 g_MagicFlags |= SCENE_FLASHED | SCENE_FIRST_PART;
@@ -135,7 +134,7 @@ void MagicUpdateGround(void) {
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 1) {
-                PLAY_SOUND(331);
+                PLAY_TARGET_SOUND(331);
             }
             weight = effect->timer << 8;
             MagicCopyTerrainVerts(g_MagicTerrainRest);
@@ -154,7 +153,7 @@ void MagicUpdateGround(void) {
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
-                PLAY_SOUND(421);
+                PLAY_TARGET_SOUND(421);
             }
             if (effect->timer == 6) {
                 BattleEffectRegister(MagicThrowSpirits);
@@ -173,7 +172,7 @@ void MagicUpdateGround(void) {
         }
         if (!g_BattlePaused) {
             if (effect->timer == 1) {
-                PLAY_SOUND(338);
+                PLAY_TARGET_SOUND(338);
             }
             if (effect->timer >= 33) {
                 effect->phase = GROUND_GONE;
@@ -202,21 +201,21 @@ void MagicUpdateGround(void) {
     scale.vx = scale.vz = 0x1000;
     scale.vy = height;
     ScaleMatrix(&m, &scale);
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     work->otLen = 12;
     work->ot = (u_long*)g_cDb->ot;
-    work->prim = g_MagicPrim;
+    work->prim = g_MagicPrimBuffer;
     if (effect->phase < GROUND_BREAK) {
         CompMatrix(&g_BattleWorldView.m, &m, &m);
         SetRotMatrix(&m);
         SetTransMatrix(&m);
         work->flags = GROUND_FADE_TO_GREY;
         work->grey = 0x80808080;
-        g_MagicPrim = MagicAddGround(work, depth);
+        g_MagicPrimBuffer = MagicAddGround(work, depth);
     } else {
         CompMatrix(&g_BattleWorldView.m, &m, &work->view);
         SetFarColor(0, 0, 0);
-        g_MagicPrim = MagicAddShards(work, effect->timer + 4);
+        g_MagicPrimBuffer = MagicAddShards(work, effect->timer + 4);
     }
     MagicPlaceModels(work, modelHeight);
     if (!(g_MagicFlags & SCENE_FLASHED) && !g_BattlePaused) {
@@ -238,7 +237,7 @@ void MagicUpdateSatan(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    effect = CURRENT_DETACHED;
     switch (effect->phase) {
     case 0:
         if (effect->frame < 15) {
@@ -262,7 +261,7 @@ void MagicUpdateSatan(void) {
     if (effect->frame < 16) {
         fade = 0;
     } else if (effect->frame >= 16 && effect->frame < 32) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         fade = (effect->frame - 16) << 7;
     } else {
         if (effect->frame < effect->timer) {
@@ -299,7 +298,7 @@ void MagicUpdateSatan(void) {
         g_BattleMenuLocked = 0;
         g_MagicFlags |= SCENE_DONE | SCENE_SECOND_PART | SCENE_FIRST_PART;
     }
-    SET_STAGE_FADE(fade);
+    g_BattleStageTint.level = fade;
     effect->frame++;
 }
 
@@ -310,7 +309,7 @@ void MagicInitSatanScene(void) {
     s32 angle;
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].state = EFFECT_DONE;
+    CURRENT_EFFECT->state = EFFECT_DONE;
     effect = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateSatan)];
     BattleEntityGetCenter(g_MagicTargetMask, &effect->center);
     effect->center.vy = 0;
@@ -336,9 +335,9 @@ void MagicInitSatanScene(void) {
         g_MagicModelFlags[i] = g_BattleModels[i].specialFlags;
     }
     work = (GroundWork*)0x1F800000;
-    work->model = (s32*)g_MagicTerrainModel;
+    work->model = g_MagicTerrainModel;
     MagicSortGround(work);
-    MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 4), g_MagicTerrainBent, g_MagicTerrainDiff);
+    MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 1), g_MagicTerrainBent, g_MagicTerrainDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
     work->ot = (u_long*)g_MagicTerrainBent;

@@ -20,7 +20,6 @@ extern s32 g_MagicMuzzleFrames;
 extern ModelRenderDesc g_MagicMuzzleGlow;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 #define SWEEP_START 0x1000 // from the middle of the targets; the beam ends as far on the other side
 
@@ -270,7 +269,7 @@ void MagicUpdate(void) {
         g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
         g_AkaoCmd.params[1] = 0x173;
         AkaoExec();
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0xC00, 10);
     }
     effect->frame++;

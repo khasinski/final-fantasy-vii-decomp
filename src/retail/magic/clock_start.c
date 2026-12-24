@@ -2,8 +2,6 @@
 
 #include "clock.h"
 
-#define MAX_DISTANCE 1900
-#define MAX_RADIUS 1266
 #define FACE_MODEL_RADIUS 1000
 #define RIM_MODEL_RADIUS 1120
 #define SHRINK_FRAMES (CLOCK_FRAMES - CLOCK_STRIKE_FRAME)
@@ -28,12 +26,12 @@ void MagicAttachTarget(s32 target, s32 caster) {
     face->angle = 0;
     face->heading = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 256;
-    if (radius > MAX_DISTANCE) {
-        radius = MAX_DISTANCE;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     face->distance = radius;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     size = radius * 4096 / FACE_MODEL_RADIUS;
     face->scale = 0;

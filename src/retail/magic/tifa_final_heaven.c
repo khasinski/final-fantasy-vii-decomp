@@ -1,15 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
 
-#define ACTOR_FROZEN 2 // the animation stands still
-
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 extern SVECTOR g_MagicDashStep;
 extern RECT g_MagicGroundArea;
 
@@ -45,7 +36,7 @@ void MagicTifaFinalHeaven(void) {
     offset.vx = 0;
     offset.vy = 0;
     offset.vz = -180;
-    MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &offset, &g_MagicTifaChargePos);
+    MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &offset, &g_MagicTifaChargePos);
     if (g_BattlePaused) {
         return;
     }
@@ -92,8 +83,8 @@ void MagicTifaFinalHeaven(void) {
         if (i < 1000) {
             i = 1000;
         }
-        if (i > 1900) {
-            i = 1900;
+        if (i > MAX_TARGET_RADIUS) {
+            i = MAX_TARGET_RADIUS;
         }
         effect->scale = i + (i >> 1);
         ground.x = effect->pos.vx;
@@ -142,7 +133,7 @@ void MagicTifaFinalHeaven(void) {
     }
     if (effect->frame == 82) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleActorStates[i].flags &= ~ACTOR_FROZEN;
+            g_BattleActorStates[i].flags &= ~(u32)ACTOR_FROZEN; // unsigned: the original masks with 0xFFFD, not with -3
         }
     }
     if (effect->frame == 85) {
@@ -201,10 +192,10 @@ void MagicTifaFinalHeaven(void) {
         g_BattleEffectSlots[BattleEffectRegister(MagicTifaHeavenTarget)].blast.target = effect->target;
     }
     if (effect->frame == 11 || effect->frame == 69) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
     }
     if (effect->frame >= 82 && effect->frame < 88) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
     }
     if (effect->frame >= 85 && effect->frame < 95) {
         g_BattleWorldView.u.trans.vy = (effect->frame & 1) * 340;
@@ -222,7 +213,7 @@ void MagicTifaFinalHeaven(void) {
         MagicNewTrail(16);
     }
     if (effect->frame < 16) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame << 7;
     } else if (effect->frame >= 117) {
         level = 0x800 - ((effect->frame - 117) << 8);
@@ -235,6 +226,6 @@ void MagicTifaFinalHeaven(void) {
         effect->startFrame = EFFECT_DONE;
         g_BattleMenuLocked = 0;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "triangle.h"
+#include "hit_draw.h"
 
 #ifdef RETAIL_JP
 #define INNER_RING_SCALE 0x3000
@@ -11,13 +12,6 @@
 #define RING_COLOR_STEP 6
 #endif
 
-extern s16 g_MagicTriangleLevel;
-extern ModelRenderDesc g_MagicTriangle;
-extern ModelRenderDesc g_MagicTriangleShade;
-extern s32* g_MagicTriangleModels[6];
-extern ModelRenderDesc g_MagicCorner;
-extern SpriteRenderDesc g_MagicBolt;
-extern SpriteAnim* g_MagicBoltAnims[2];
 extern s16 g_MagicRingLevel;
 extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
@@ -25,119 +19,8 @@ extern s32* g_MagicRingModels[4];
 extern SpriteRenderDesc g_MagicFlash;
 extern s16 g_MagicBoltDirections[12];
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
-void MagicDrawPulse(void);
-
-// The triangle flickers up, flies to the target, spins and shrinks onto it.
-void MagicDrawTriangle(void) {
-    MATRIX rotation;
-    MATRIX view;
-    MATRIX world;
-    MATRIX unused; // the original reserves this space
-    VECTOR scale;
-    SVECTOR angles;
-    SVECTOR cornerAngles;
-    s16 i;
-    MagicTriangleEffect* effect = CURRENT_EFFECT;
-
-    if (effect->frame >= 15 || !(effect->frame % 2)) {
-        angles.vx = effect->angle;
-        angles.vy = effect->angle + 0x800;
-        angles.vz = 0;
-        RotMatrixYXZ(&angles, &rotation);
-        scale.vx = scale.vy = scale.vz = effect->scale;
-        ScaleMatrix(&rotation, &scale);
-        rotation.t[0] = effect->pos.vx;
-        rotation.t[1] = effect->pos.vy;
-        rotation.t[2] = effect->pos.vz;
-        CompMatrix(&g_BattleWorldView.m, &rotation, &view);
-        SetRotMatrix(&view);
-        SetTransMatrix(&view);
-        SetFarColor(0, 0, 0);
-        g_MagicTriangle.color = g_MagicTriangleLevel;
-        g_MagicTriangle.model = g_MagicTriangleModels[effect->frame % 6];
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTriangle, g_cDb->ot, 12, g_MagicPrimBuffer);
-        g_MagicTriangleShade.color = 0x1000 - (g_MagicTriangleLevel << 5);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTriangleShade, g_cDb->ot, 12, g_MagicPrimBuffer);
-        g_MagicCorner.color = 0x1000 - (g_MagicTriangleLevel << 5);
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCorner, g_cDb->ot, 12, g_MagicPrimBuffer);
-        angles.vx = effect->angle;
-        angles.vy = effect->angle + 0x800;
-        angles.vz = 0;
-        RotMatrixYXZ(&angles, &rotation);
-        for (i = 0; i < 3; i++) {
-            cornerAngles.vx = 0x4D8;
-            cornerAngles.vy = i * (0x1000 / 3);
-            cornerAngles.vz = 0;
-            RotMatrixYXZ(&cornerAngles, &view);
-            MulMatrix0(&rotation, &view, &world);
-            ScaleMatrix(&world, &scale);
-            world.t[0] = effect->pos.vx;
-            world.t[1] = effect->pos.vy;
-            world.t[2] = effect->pos.vz;
-            CompMatrix(&g_BattleWorldView.m, &world, &world);
-            SetRotMatrix(&world);
-            SetTransMatrix(&world);
-            g_MagicCorner.color = 0x1000 - (g_MagicTriangleLevel << 5);
-            g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCorner, g_cDb->ot, 12, g_MagicPrimBuffer);
-        }
-    }
-    if (!g_BattlePaused) {
-        if (effect->frame < 15) {
-            g_MagicTriangleLevel += 8;
-        }
-        if (effect->frame >= 15 && effect->frame < 20) {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
-            effect->angle += 0x80;
-        }
-        if (effect->frame >= 20 && effect->frame < 25) {
-            effect->angle += 0x80;
-        }
-        if (effect->frame >= 25) {
-            effect->angle += 0x100;
-            effect->scale -= 2000;
-            effect->pos.vy += 80;
-            g_MagicTriangleLevel -= 4;
-        }
-        effect->frame++;
-        if (effect->frame == TRIANGLE_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-// One bolt of the flash; it goes through its pictures once.
-void MagicDrawBolt(void) {
-    MATRIX rotation;
-    MATRIX transform;
-    SVECTOR angles; // unused: the angles come from the effect
-    s32 flag;
-    s16 i;
-    MagicTriangleEffect* effect = CURRENT_DETACHED;
-
-    for (i = 0; i < 3; i++) {
-        transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;
-    }
-    SetRotMatrix(&g_BattleWorldView.m);
-    SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(&effect->pos, (VECTOR*)transform.t, &flag);
-    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = 0x3000;
-    RotMatrixYXZ(&effect->velocity, &rotation);
-    MulMatrix(&transform, &rotation);
-    SetRotMatrix(&transform);
-    SetTransMatrix(&transform);
-    g_MagicBolt.frameIndex = effect->frame;
-    g_MagicBolt.frames = g_MagicBoltAnims[effect->type];
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        if (effect->frame == g_MagicBoltAnims[effect->type]->frameCount) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+void MagicDrawBolt(void);
+void MagicDrawTriangle(void);
 
 // Two rings turning against each other on the ground.
 void MagicDrawRings(void) {
@@ -236,8 +119,8 @@ void MagicUpdatePath(void) {
         child->angle = 0;
         child->scale = 0x6000;
 #ifndef RETAIL_JP
-        g_BattleStageFarColor.r = 0x20;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 8;
+        g_BattleStageTint.color.r = 0x20;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 8;
         BattleFixedPointRampUpdateInit(0x1000, 20);
 #endif
     }
@@ -251,7 +134,7 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
 #ifdef RETAIL_JP
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x20;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x20;
         BattleFixedPointRampUpdateInit(0x1000, 10);
 #endif
     }

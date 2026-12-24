@@ -163,14 +163,14 @@ MATRIX g_MagicStormMatrix = {{{0x1C00, 0, 0}, {0, 0x1C00, 0}, {0, 0, 0x1C00}}, {
 VECTOR g_MagicPillarScale = {0x1C00, 0x1C00, 0x1C00};
 s32 g_MagicStormFlicker = 0;
 ModelRenderDesc g_MagicHalo = {g_VahamutHaloModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicHaloPlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicHaloPlace = {IDENTITY_ROTATION, {0, 0, 0}};
 MagicHaloWork* g_MagicHaloWork = (MagicHaloWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBeamHead = {
     g_VahamutBeamHeadModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicBeam = {g_VahamutBeamModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicBeamPlace = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -8300, 2000}};
-MATRIX g_MagicBeamHeadPlace = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicBeamHeadPlace = {IDENTITY_ROTATION, {0, 0, 0}};
 VECTOR g_MagicBeamHeadScale = {80, 80, 80};
 VECTOR g_MagicBeamScale = {0x700, 0x700, 0x700};
 MagicBeamWork* g_MagicBeamWork = (MagicBeamWork*)getScratchAddr(0);

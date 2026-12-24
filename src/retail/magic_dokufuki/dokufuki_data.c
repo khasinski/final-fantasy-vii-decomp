@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect dokufuki, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SPRITE_ANIM(16) g_MagicPuffAnimation = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(2, 768, 0), PALETTE(0)),

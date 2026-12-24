@@ -85,7 +85,7 @@ static void BattleFixedPointRampUpdate(void) {
     if (g_BattlePaused == 0) {
         level = LONG_AT(slot->level) + LONG_AT(slot->step);
         LONG_AT(slot->level) = level;
-        g_BattleStageFade = level >> 16;
+        g_BattleStageTint.level = level >> 16;
         framesLeft = LONG_AT(slot->framesLeft) - 1;
         LONG_AT(slot->framesLeft) = framesLeft;
         if (framesLeft == 0) {
@@ -102,7 +102,7 @@ void BattleFixedPointRampUpdateInit(s32 target, s32 frames) {
 
     if (g_BattleStageRamp == NULL) {
         slot = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampUpdate)].stageRamp;
-        level = g_BattleStageFade << 16;
+        level = g_BattleStageTint.level << 16;
         g_BattleStageRamp = slot;
         LONG_AT(slot->framesLeft) = frames;
         LONG_AT(slot->level) = level;

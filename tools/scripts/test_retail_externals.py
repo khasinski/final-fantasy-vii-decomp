@@ -174,7 +174,7 @@ class RetailExternals(unittest.TestCase):
                     self.assertIn(name, common)
                     if version == "USA":
                         self.assertEqual(common[name], hex(usa))
-                # The mask is data just before the bit reader, not its entry point.
+                # The counter is data just before the bit reader, not its entry point.
                 mask = int(common["g_BattleTrianglesTested"], 16)
                 self.assertEqual(mask + 4, int(common["BattleModelAnimReadDynamicFrameOffsBits"], 16))
                 if version == "USA":

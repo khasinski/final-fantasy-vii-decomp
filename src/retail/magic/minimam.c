@@ -7,32 +7,11 @@
 #define SMOKE_START_FRAME 2
 #define HIT_FRAME 28 // the smoke ends
 #define ATTACK_FRAMES 35
-#define MAX_RADIUS 1266
 
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale. Used in turn
-extern u_long g_MagicTexture[];
 
-void MagicDrawPuffs(void) {
-    MagicSmokeEffect* effect = CURRENT_EFFECT;
-    s32 puff;
-    s32 i;
-
-    g_MagicPuff.frameIndex = effect->frame;
-    puff = effect->u.firstPuff;
-    for (i = 0; i < PUFFS_PER_FRAME; i++) {
-        BattleSetBillboardMatrix(&g_MagicPuffs[puff], g_MagicPuffs[puff].pad, -(g_MagicPuffs[puff].pad >> 2));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
-        if (++puff >= PUFF_COUNT) {
-            puff = 0;
-        }
-    }
-    if (effect->frame >= 7) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->frame++;
-    }
-}
+#define PUFF_LAST_FRAME 7
+#include "puff_page.c"
 
 void MagicUpdateSmoke(void) {
     MagicSmokeEffect* effect;
@@ -78,8 +57,8 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->width = radius * 2;
@@ -91,7 +70,7 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicSpawnSmoke);
     g_MagicNextPuff = 0;

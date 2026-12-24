@@ -15,7 +15,6 @@
 #define PASS_FRAMES 20
 #define LEAVE_FRAMES 45
 
-extern SVECTOR g_BattleCameraPos;
 extern SVECTOR g_MagicGroundCenter; // vy: how far above it the picture is taken
 extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicSeat[2];

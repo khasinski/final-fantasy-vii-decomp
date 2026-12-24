@@ -20,7 +20,6 @@
 #define PILLAR_FRAMES 36
 
 #define SMOKE_MAX_SPREAD 1266
-#define TARGET_MAX_RADIUS 1900
 
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
@@ -363,7 +362,7 @@ void MagicUpdateAttack(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0);
     }
     if (effect->frame < 6) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         level = effect->frame * 341;
     } else {
         level = 0x800;
@@ -378,7 +377,7 @@ void MagicUpdateAttack(void) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(level);
+    g_BattleStageTint.level = level;
     effect->frame++;
 }
 
@@ -392,8 +391,8 @@ void MagicBeginAnimation(void) {
     effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x1B0;
-    if (radius > TARGET_MAX_RADIUS) {
-        radius = TARGET_MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     SCRATCH_MODEL->model = g_MagicPillarModel;

@@ -1,21 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect blaster, after its pictures and models.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
 
 extern s32 g_BlasterShellModel[];
 extern s32 g_BlasterHitModel[];
 extern s32 g_BlasterBeamModel[];
-extern u_long g_BlasterBlastGlowModel1[];
-extern u_long g_BlasterBlastGlowModel2[];
-extern u_long g_BlasterBlastGlowModel3[];
-extern u_long g_BlasterBlastGlowModel4[];
-extern u_long g_BlasterBlastGlowModel5[];
-extern u_long g_BlasterBlastGlowModel6[];
-extern u_long g_BlasterBlastGlowModel7[];
-extern u_long g_BlasterBlastGlowModel8[];
+extern s32 g_BlasterBlastGlowModel1[];
+extern s32 g_BlasterBlastGlowModel2[];
+extern s32 g_BlasterBlastGlowModel3[];
+extern s32 g_BlasterBlastGlowModel4[];
+extern s32 g_BlasterBlastGlowModel5[];
+extern s32 g_BlasterBlastGlowModel6[];
+extern s32 g_BlasterBlastGlowModel7[];
+extern s32 g_BlasterBlastGlowModel8[];
 extern s32 g_BlasterBurstModel[];
 
 static SPRITE_ANIM(2) s_CoreLightAnim = {
@@ -74,7 +72,7 @@ ModelRenderDesc g_MagicHead = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH
 SpriteRenderDesc g_MagicHeadGlow = {(SpriteAnim*)&s_CoreLightAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicHeadRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicBlast = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicBlastGlowModels[8] = {
+s32* g_MagicBlastGlowModels[8] = {
     g_BlasterBlastGlowModel1, g_BlasterBlastGlowModel2, g_BlasterBlastGlowModel3, g_BlasterBlastGlowModel4,
     g_BlasterBlastGlowModel5, g_BlasterBlastGlowModel6, g_BlasterBlastGlowModel7, g_BlasterBlastGlowModel8,
 };

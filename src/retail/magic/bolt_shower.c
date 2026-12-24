@@ -7,16 +7,12 @@
 #include "bolt.h"
 
 extern MATRIX g_MagicBoltMatrix;
-extern SpriteAnim g_MagicScreenBoltFrames[2];
-extern SpriteAnim g_MagicScreenBoltOtherFrames[2];
+extern SpriteAnim g_MagicScreenBoltFrames;
+extern SpriteAnim g_MagicScreenBoltOtherFrames;
 extern SpriteRenderDesc g_MagicScreenBolt;
 extern MATRIX g_MagicScreenBoltMatrix;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleHitActor;
-extern u8 g_BattleEffectOnlyAction; // the texture is already loaded
-extern u_long g_MagicPage[];
 
 // One bolt of many. It fades in four frames and throws up sparkles the whole time.
 void MagicDrawBolt(void) {
@@ -69,9 +65,9 @@ void MagicDrawScreenBolt(void) {
         g_MagicScreenBoltMatrix.m[0][0] = -0x1800;
     }
     if (frame < 2) {
-        g_MagicScreenBolt.frames = g_MagicScreenBoltFrames;
+        g_MagicScreenBolt.frames = &g_MagicScreenBoltFrames;
     } else {
-        g_MagicScreenBolt.frames = g_MagicScreenBoltOtherFrames;
+        g_MagicScreenBolt.frames = &g_MagicScreenBoltOtherFrames;
     }
     g_MagicScreenBolt.frameIndex = frame & 1;
     frame = effect->frame;
@@ -112,15 +108,17 @@ void MagicUpdateBolt(void) {
     MagicRockEffect* rock;
     s32 i;
     s32 target;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
 
     if (g_BattlePaused) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x800, 4);
     }
     if (effect->frame >= 6 && effect->frame < 26 && (effect->frame - 6) % 4 == 0) {
@@ -173,30 +171,4 @@ void MagicUpdateBolt(void) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
-}
-
-// Only one page of its own: the texture is in VRAM by now, so its memory serves as the other.
-void MagicFlipPage(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = effect->frame == 0 ? g_MagicPage : g_MagicTexture;
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-void MagicStart(s32 targetMask, s32 caster) {
-    MagicBoltEffect* effect;
-
-    if (!g_BattleEffectOnlyAction) {
-        BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    }
-    BattleEffectRegister(MagicFlipPage);
-    g_MagicTargets = targetMask;
-    BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
-    effect->caster = caster;
-    effect->target = g_BattleHitActor;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x56);
 }

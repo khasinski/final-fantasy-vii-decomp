@@ -2,6 +2,7 @@
 #define MAGIC_SLDFANG_SLASH_H
 
 #include "point_trail.h"
+#include "attack_target.h"
 
 #define TRAILS 6
 #define HAND_BONE 10
@@ -32,6 +33,5 @@ extern MagicSlashEffect g_BattleEffectSlots[];
 extern MagicTrail g_MagicTrails[TRAILS];
 extern SVECTOR g_MagicTrailPoints[TRAILS][TRAIL_LENGTH];
 extern MagicSlashLook g_MagicSlashLooks[2];
-extern s32 g_MagicCaster;
 
 #endif

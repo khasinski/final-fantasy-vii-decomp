@@ -1,19 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
+#include "summon_camera.h"
 
 #define ODIN_IMPACT_FILE 2
 
 extern MATRIX g_MagicStageMatrix;
-extern s16 g_BattleProjection;
 extern s32 g_MagicVictim;
-extern u8 g_MagicTim[];
+extern u_long g_MagicTim[];
 extern s32 g_MagicMorphLevel;
 extern s32 g_MagicBladeTilt;
 extern s32 g_MagicBeamAngle;
 extern SVECTOR g_MagicSparkPos[4];
 extern s16 g_MagicSparkScales[4];
 
-void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicDrawSky(void);
 void MagicUpdateRain(void);
 void MagicDrawLightning(void);
@@ -34,16 +33,12 @@ void MagicDrawSplash(void);
 #define ODIN_DISTANCE 3400
 
 extern SVECTOR g_MagicStageRotation;
-extern MagicVertexList g_MagicShellModel;
-extern MagicVertexList g_MagicCoreModel;
 extern SVECTOR g_MagicShellShape[];
 extern SVECTOR g_MagicCoreShape[];
 extern SVECTOR g_MagicShellDeltas[];
 extern SVECTOR g_MagicCoreDeltas[];
 extern s16 g_MagicCameraFar[];
 extern s16 g_MagicCameraNear[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The whole attack, one act after another.
 void MagicUpdateAttack(void) {
@@ -71,9 +66,9 @@ void MagicUpdateAttack(void) {
         if (frame == 15) {
             BattleEffectRegister(MagicUpdateSwirl);
             BattleFixedPointRampUpdateInit(0xFF0, 110);
-            g_BattleStageFarColor.r = 16;
-            g_BattleStageFarColor.g = 16;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 16;
+            g_BattleStageTint.color.g = 16;
+            g_BattleStageTint.color.b = 0;
         }
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x253, 0x254, 0x255);
@@ -217,8 +212,8 @@ void MagicStart(s32 targets, s32 caster) {
     }
     g_MagicStageMatrix.t[0] = pos.vx;
     RotMatrixYXZ(&g_MagicStageRotation, &g_MagicStageMatrix);
-    MagicGetVertexDeltas(&g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas);
-    MagicGetVertexDeltas(&g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas);
+    MagicGetVertexDeltas(g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas);
+    MagicGetVertexDeltas(g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas);
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].pos = pos;
     if (rand() & 0x100) {
         MagicSpawnCamera(g_MagicCameraNear, &g_MagicStageMatrix, caster);

@@ -2,15 +2,14 @@
 // Animations, descriptors and settings of the effect toboe.
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 extern s32 g_ToboeRingModel[];
 extern s32 g_ToboePulseModel[];
 
 static SPRITE_ANIM(1) s_StarAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 

@@ -45,7 +45,7 @@ void MagicBuildWave(void) {
     u16 u1;
     Vahamut0WaveCell* cell;
 
-    g_MagicWaveGrid = (Vahamut0WaveGrid*)&g_MagicSubSlots[MAX_SUB_EFFECTS];
+    g_MagicWaveGrid = (Vahamut0WaveGrid*)&g_MagicParticles[PARTICLE_COUNT];
     for (i = 0; i < WAVE_RINGS; i++) {
         radius = i * 4;
         vEnd = radius + 4;
@@ -70,10 +70,10 @@ void MagicBuildWave(void) {
             u1 = u1 * 255 / 8;
             for (k = 0; k < 2; k++) {
                 *(u32*)&cell->prims[k].tag = PRIM_LENGTH(12);
-                *(u32*)&cell->prims[k].r0 = 0x3C808080;
-                *(u32*)&cell->prims[k].r1 = 0x3C808080;
-                *(u32*)&cell->prims[k].r2 = 0x3C808080;
-                *(u32*)&cell->prims[k].r3 = 0x3C808080;
+                *(u32*)&cell->prims[k].r0 = PRIM_POLY_GT4 << 24 | 0x808080;
+                *(u32*)&cell->prims[k].r1 = PRIM_POLY_GT4 << 24 | 0x808080;
+                *(u32*)&cell->prims[k].r2 = PRIM_POLY_GT4 << 24 | 0x808080;
+                *(u32*)&cell->prims[k].r3 = PRIM_POLY_GT4 << 24 | 0x808080;
                 cell->prims[k].u0 = u0;
                 cell->prims[k].v0 = i * 8;
                 cell->prims[k].u1 = u1;

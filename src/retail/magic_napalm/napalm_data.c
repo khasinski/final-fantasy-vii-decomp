@@ -1,13 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect napalm, after its pictures and models.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
+#include "../magic/napalm.h"
 
 extern s32 g_NapalmMissileModel[];
 extern s32 g_NapalmBlastModel[];
-extern s32 g_MagicWaveModel[];
 
 static SPRITE_ANIM(3) s_FlameAnim = {
     SPRITE_ANIM_MARK, 3, {

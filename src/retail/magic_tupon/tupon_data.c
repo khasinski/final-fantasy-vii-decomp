@@ -156,7 +156,7 @@ TuponTubeSwayWork* g_MagicTubeSwayWork = (TuponTubeSwayWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedTubeWork = (void*)getScratchAddr(0);
 MATRIX g_MagicWaveBaseMat = {{{-0x200, 0, 0}, {0, 0, 0x200}, {0, 0x200, 0}}, {0, -875, 0x2000}};
-MATRIX g_MagicWaveMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {896, 0, 128, 127};
 ModelRenderDesc g_MagicDebrisModel = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicDebrisModels[3] = {g_TuponDebrisModel, g_TuponDebrisModel2, g_TuponDebrisModel3};
@@ -194,4 +194,4 @@ char g_MagicSourcePath[] = "x:/master/battle/data/magic/read/tupon1.lzs";
 // not used
 RECT g_MagicUnusedArea = {896, 0, 128, 127};
 // not used
-MATRIX g_MagicUnusedMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicUnusedMatrix = {IDENTITY_ROTATION, {0, 0, 0}};

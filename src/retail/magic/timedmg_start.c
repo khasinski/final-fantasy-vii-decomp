@@ -10,7 +10,7 @@ void MagicUpdateTimeDmg(void) {
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
             BattleFixedPointRampUpdateInit(0x400, 4);
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         }
         if (effect->frame == 4) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRipple)];
@@ -34,11 +34,11 @@ void MagicUpdateTimeDmg(void) {
 }
 
 // Follows the target on the screen and gives the other buffer for the primitives; ends as the last effect.
-void MagicFlipTimeDmgPage(void) {
+void MagicFlipPage(void) {
     TimeDmgEffect* effect = CURRENT_EFFECT;
 
     MagicProjectClamped(&effect->pos, &g_MagicScreenPos);
-    g_MagicPrim = g_MagicPrimBuf[effect->frame];
+    g_MagicPrimBuffer = g_MagicPages[effect->frame];
     effect->frame ^= 1;
     if (g_BattleEffectCount < 2) {
         BattleFixedPointRampUpdateInit(0, 4);
@@ -60,7 +60,7 @@ void MagicStart(s32 targetMask, s32 caster) {
         }
     }
     MagicInitRippleMesh();
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicFlipTimeDmgPage)];
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicFlipPage)];
     child->pos = pos;
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTimeDmg)];
     child->startFrame = i;

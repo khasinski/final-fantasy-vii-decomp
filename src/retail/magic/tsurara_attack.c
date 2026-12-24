@@ -6,7 +6,6 @@ extern ModelRenderDesc g_MagicIcicle;
 extern s32* g_MagicIcicleModels[3];
 extern MATRIX g_MagicBurstMatrix;
 extern ModelRenderDesc g_MagicBurst;
-extern u_long g_MagicTexture[];
 
 #define TSURARA_FRAMES 45
 #define ICICLE_COUNT 5
@@ -140,11 +139,11 @@ void MagicSpawnTsurara(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    BattleEffectRegister(MagicSelectPage);
+    BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnTsurara);
     BattlePlaySoundAtActor(0x16E, caster, AKAO_PAN_CENTER);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
-    g_BattleStageFarColor.b = 0x40;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
+    g_BattleStageTint.color.b = 0x40;
     BattleFixedPointRampUpdateInit(0x1000, 10);
 }

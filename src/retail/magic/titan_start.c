@@ -1,22 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
 #include "titan_shards.h"
+#include "summon_camera.h"
 
 extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicFirstGround;
 extern SVECTOR g_MagicSecondGround;
-extern u8 g_MagicTextures[];
+extern u_long g_MagicTextures[];
 extern RECT g_MagicImageRect;
 extern u_long g_MagicImage[];
-extern s16 g_BattleHitTargetMask;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
 void MagicBreakGround(void);
 void MagicTurnGround(void);
 void MagicSetShake(s32 height, s32 decay);
-void BattleEnqueueLoadImage(RECT* rect, u_long* image);
-void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 #define EDGE_A ((VECTOR*)0x1F800000)
 #define TOO_LONG(value) ((u32)((value) + 0x4000) > 0x8000)
@@ -165,7 +163,7 @@ void MagicAimStones(void) {
 
 // The pieces of the plate fly away from its middle.
 void MagicAimPieces(void) {
-    s32 size = g_MagicPlateSize;
+    s32 size = g_MagicPlateSize[0];
     MagicShard* piece = g_MagicPieces;
     ModelFacePtr face;
     SVECTOR* corner;
@@ -232,10 +230,10 @@ void MagicInit(s32 targets, s32 caster) {
     BattleEffectRegister(MagicUpdateSequence);
     // Those who stand where a target does go down with it.
     g_MagicTargets = g_BattleHitTargetMask;
-    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+    for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicTargetPos[i] = g_BattleModels[i].rootTrans;
         if (!((g_BattleHitTargetMask >> i) & 1)) {
-            for (j = FIRST_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
+            for (j = START_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
                 if (i != j && ((g_BattleHitTargetMask >> j) & 1) &&
                     g_BattleModels[i].rootTrans.vx == g_BattleModels[j].rootTrans.vx &&
                     g_BattleModels[i].rootTrans.vz == g_BattleModels[j].rootTrans.vz) {

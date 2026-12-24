@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// Steam, lava or fire shoots out of the ground and falls back. The variants of each part are the small files that set
+// Steam, lava or fire shoots up from the caster and falls down. The variants of each part are the small files that set
 // macros and include it: _lava red, for one target, _all for all of them.
 
 #define ERUPTION_PARTICLES 300
@@ -32,7 +32,6 @@ extern SpriteRenderDesc g_MagicParticle;
 extern SVECTOR g_MagicPathStart;
 extern s16 g_MagicTargets;
 extern s16 g_MagicFlashLevel;
-extern u_long g_MagicTexture[];
 
 void MagicDrawEruption(void);
 void MagicUpdatePath(void);

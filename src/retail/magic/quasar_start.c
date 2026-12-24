@@ -8,7 +8,6 @@ extern s16 g_MagicOrbFrame;
 extern s16 g_MagicOrbLevel;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u_long g_MagicTexture[];
 
 void MagicDrawFlare(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
@@ -93,7 +92,7 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        SET_STAGE_FADE(0x1000);
+        g_BattleStageTint.level = 0x1000;
     }
     if (effect->frame == 13) {
         BattleFixedPointRampInit(2);

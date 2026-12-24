@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "deadsef.h"
+#include "summon_camera.h"
 
 #define PARTY 3
 #define DARK_FRAMES 10
@@ -9,18 +10,8 @@
 #define WHITE_FRAME 450 // of the shards
 #define PULSES 3        // of the actor's colour before he splits
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 extern s16 g_MagicCameraScript[];
 extern MATRIX g_MagicCameraView;
-extern u8 g_BattleMenuLocked;
-
-void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 void MagicUpdateSequence(void) {
     MagicEffectSlot* effect = CURRENT_EFFECT;
@@ -31,11 +22,11 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < SPLIT_FRAME) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = 0;
-                g_BattleStageFarColor.g = 0;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0;
+                g_BattleStageTint.color.g = 0;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
-                g_BattleActorStates[DEAD_ACTOR].flags |= 2;
+                g_BattleActorStates[DEAD_ACTOR].flags |= ACTOR_FROZEN;
                 BattleEffectRegister(MagicUpdateFlicker);
                 g_BattleModels[DEAD_ACTOR].colorR = 0xFF;
                 g_BattleModels[DEAD_ACTOR].colorG = 0xFF;
@@ -49,7 +40,7 @@ void MagicUpdateSequence(void) {
             if (frame == SPLIT_FRAME - 1) {
                 MagicSplitActor();
                 g_BattleModels[DEAD_ACTOR].specialFlags |= BATTLE_MODEL_INACTIVE;
-                g_BattleActorStates[DEAD_ACTOR].flags &= ~2;
+                g_BattleActorStates[DEAD_ACTOR].flags &= ~ACTOR_FROZEN;
             }
             g_BattleModels[DEAD_ACTOR].blendAlpha =
                 (u32)((rsin((frame << 12) * PULSES / SPLIT_FRAME + 0xC00) + 0x1000) / 2) >> 1;

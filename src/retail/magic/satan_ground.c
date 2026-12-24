@@ -22,7 +22,7 @@ static void* AddFacesFT3(GroundWork* work, u8* pool, u16* list, s32 depth) {
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
         gte_stflg(&work->flag);
-        if (!(work->flag & MODEL_CLIP_FLAGS)) {
+        if (!(work->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             PRIM_HALF(prim->u2) = face->uv2;
             gte_stopz(&work->opz);
@@ -70,7 +70,7 @@ static void* AddFacesFT4(GroundWork* work, u8* pool, u16* list, s32 depth) {
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
         gte_stflg(&work->flag);
-        if (!(work->flag & MODEL_CLIP_FLAGS)) {
+        if (!(work->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
             PRIM_HALF(prim->u2) = face->uv2;
             PRIM_HALF(prim->u3) = face->uv3;

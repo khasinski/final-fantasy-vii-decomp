@@ -4,7 +4,7 @@
 
 extern s16 g_MagicCameraVars[];
 
-// Nonnegative operands are frame counts. Negative operands are CAM_VAR(n).
+// Reads a duration of a camera script: the number of frames, or CAM_VAR(n) for a variable that holds it.
 s32 MagicReadScriptValue(s16** script) {
     s16* cursor = *script;
     s32 word;

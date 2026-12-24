@@ -7,7 +7,6 @@ extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
 extern s32 g_MagicWaveInnerModel[];
-extern s16 g_MagicWaveModel[];
 extern SVECTOR g_MagicWaveFrom[];
 extern SVECTOR g_MagicWaveTo[];
 
@@ -20,7 +19,9 @@ void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
-    SVECTOR unused[3]; // the original reserves this space
+    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its smoke
+    SVECTOR puff;
+    SVECTOR step;
     VECTOR scale;
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* dust;
@@ -48,7 +49,7 @@ void MagicDrawWave(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicWave.flags = WAVE_BODY_FLAGS;
-    g_MagicWave.model = (s32*)g_MagicWaveModel;
+    g_MagicWave.model = g_MagicWaveModel;
     g_MagicWave.color = g_MagicWaveLevel << 4;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicWave.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
@@ -61,8 +62,9 @@ void MagicDrawWave(void) {
     if (!g_BattlePaused) {
         from = g_MagicWaveFrom;
         to = g_MagicWaveTo;
-        vertices = (SVECTOR*)&g_MagicWaveModel[2];
-        count = g_MagicWaveModel[0] / 8;
+        vertices = (SVECTOR*)(g_MagicWaveModel + 1);
+        count = g_MagicWaveModel[0];
+        count /= 8;
         for (i = 0; i < count; i++) {
             a = &from[i];
             b = &to[i];

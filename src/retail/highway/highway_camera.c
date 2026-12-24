@@ -58,7 +58,7 @@ void HighwayCameraInit(void) {
             pan += 0x1000;                                                                                             \
         }                                                                                                              \
         pan >>= 2;                                                                                                     \
-        pan += 0x40;                                                                                                   \
+        pan += AKAO_PAN_CENTER;                                                                                        \
         if (pan >= 0x80) {                                                                                             \
             pan = 0x7F;                                                                                                \
         }                                                                                                              \
@@ -73,6 +73,23 @@ void HighwayCameraInit(void) {
         }                                                                                                              \
     }
 
+// Heights above the road
+#define EYE_HEIGHT 85
+#define TARGET_HEIGHT 120
+
+#define WALL_OT_BIAS 200
+
+// When the camera is far to one side, the wall there is sorted nearer.
+#define LOWER_NEAR_WALL_BIAS(offsetX)                                                                                  \
+    {                                                                                                                  \
+        if (offsetX > 350) {                                                                                           \
+            g_HighwayRightWallOtBias = 40;                                                                             \
+        }                                                                                                              \
+        if (offsetX < -350) {                                                                                          \
+            g_HighwayLeftWallOtBias = 40;                                                                              \
+        }                                                                                                              \
+    }
+
 void HighwayCameraUpdate(s32 trackPos) {
     // Only the place of the other locals shows these 40 bytes, and further down the 16 of unused1. The locals of
     // JetCameraUpdate would leave 8 of the 40 open.
@@ -82,8 +99,8 @@ void HighwayCameraUpdate(s32 trackPos) {
     VECTOR pos; // Not used: JetCameraUpdate has the same three locals and samples the track into this one.
     SVECTOR rot;
     SVECTOR outRot;
-    SVECTOR near;
-    SVECTOR far;
+    SVECTOR eye;
+    SVECTOR target;
     VECTOR unused1;
     VECTOR delta[NUM_HIGHWAY_RIDERS];
     VECTOR norm[NUM_HIGHWAY_RIDERS];
@@ -152,43 +169,38 @@ void HighwayCameraUpdate(s32 trackPos) {
     }
     switch (g_HighwayCameraMode) {
     case HIGHWAY_CAMERA_FOLLOW:
-        near.vx = -(g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 9) * 4 / 3;
-        near.vy = 0x55;
-        near.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 9;
-        far.vx = g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8;
-        far.vy = 0x78;
-        far.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8;
-        HighwayTrackSample(trackPos + near.vz, near.vx, &g_HighwayCameraEye, &outRot);
-        HighwayTrackSamplePos(trackPos + far.vz, far.vx, &g_HighwayCameraTarget);
+        eye.vx = -(g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 9) * 4 / 3;
+        eye.vy = EYE_HEIGHT;
+        eye.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 9;
+        target.vx = g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8;
+        target.vy = TARGET_HEIGHT;
+        target.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8;
+        HighwayTrackSample(trackPos + eye.vz, eye.vx, &g_HighwayCameraEye, &outRot);
+        HighwayTrackSamplePos(trackPos + target.vz, target.vx, &g_HighwayCameraTarget);
         g_HighwayLeftWallOtBias = 150;
         g_HighwayRightWallOtBias = 150;
         g_HighwayOtOffset = 0;
-        g_HighwayCameraEye.vy -= near.vy;
-        offset = g_HighwayCameraTarget.vy - far.vy;
+        g_HighwayCameraEye.vy -= eye.vy;
+        offset = g_HighwayCameraTarget.vy - target.vy;
         g_HighwayCameraTarget.vy = lift * 2 + offset;
         break;
     case HIGHWAY_CAMERA_PATH:
         RidePathSample(g_HighwayCameraPathPos, g_HighwayCameraPath, &g_HighwayCameraOffset, 1);
-        near.vy = 0x55;
-        far.vy = 0x78;
-        far.vx = g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8;
-        far.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8;
-        near.vz = (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 9) + g_HighwayCameraOffset.vz;
-        near.vx = -(g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 9) * 4 / 3 + g_HighwayCameraOffset.vx;
-        HighwayTrackSample(trackPos + near.vz, near.vx, &g_HighwayCameraEye, &outRot);
-        HighwayTrackSamplePos(trackPos + far.vz, far.vx, &g_HighwayCameraTarget);
-        g_HighwayLeftWallOtBias = 200;
-        g_HighwayRightWallOtBias = 200;
-        g_HighwayCameraEye.vy -= near.vy;
+        eye.vy = EYE_HEIGHT;
+        target.vy = TARGET_HEIGHT;
+        target.vx = g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8;
+        target.vz = g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8;
+        eye.vz = (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 9) + g_HighwayCameraOffset.vz;
+        eye.vx = -(g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 9) * 4 / 3 + g_HighwayCameraOffset.vx;
+        HighwayTrackSample(trackPos + eye.vz, eye.vx, &g_HighwayCameraEye, &outRot);
+        HighwayTrackSamplePos(trackPos + target.vz, target.vx, &g_HighwayCameraTarget);
+        g_HighwayLeftWallOtBias = WALL_OT_BIAS;
+        g_HighwayRightWallOtBias = WALL_OT_BIAS;
+        g_HighwayCameraEye.vy -= eye.vy;
         g_HighwayCameraEye.vy -= g_HighwayCameraOffset.vy;
-        g_HighwayCameraTarget.vy -= far.vy;
+        g_HighwayCameraTarget.vy -= target.vy;
         g_HighwayCameraTarget.vy += lift * 2;
-        if (g_HighwayCameraOffset.vx > 350) {
-            g_HighwayRightWallOtBias = 40;
-        }
-        if (g_HighwayCameraOffset.vx < -350) {
-            g_HighwayLeftWallOtBias = 40;
-        }
+        LOWER_NEAR_WALL_BIAS(g_HighwayCameraOffset.vx);
         g_HighwayCameraPathPos += g_HighwayCameraPathStep;
         if (g_HighwayCameraPathPos > g_HighwayCameraPathEnd) {
             g_HighwayCameraMode = HIGHWAY_CAMERA_FOLLOW;
@@ -206,18 +218,13 @@ void HighwayCameraUpdate(s32 trackPos) {
                            &g_HighwayCameraEye, &outRot);
         HighwayTrackSamplePos(trackPos + (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8),
                               g_HighwayRiders[HIGHWAY_PLAYER].state.common.x >> 8, &g_HighwayCameraTarget);
-        g_HighwayLeftWallOtBias = 200;
-        g_HighwayRightWallOtBias = 200;
+        g_HighwayLeftWallOtBias = WALL_OT_BIAS;
+        g_HighwayRightWallOtBias = WALL_OT_BIAS;
         g_HighwayCameraEye.vy -= g_HighwayCameraFixedOffset.vy;
         g_HighwayCameraOffset.vx = g_HighwayCameraEyeOffset.vx;
         g_HighwayCameraOffset.vy = g_HighwayCameraEyeOffset.vy;
         g_HighwayCameraOffset.vz = g_HighwayCameraEyeOffset.vz;
-        if (g_HighwayCameraEyeOffset.vx > 350) {
-            g_HighwayRightWallOtBias = 40;
-        }
-        if (g_HighwayCameraEyeOffset.vx < -350) {
-            g_HighwayLeftWallOtBias = 40;
-        }
+        LOWER_NEAR_WALL_BIAS(g_HighwayCameraEyeOffset.vx);
         break;
     case HIGHWAY_CAMERA_OFFSET:
         HighwayTrackSample(
@@ -225,19 +232,14 @@ void HighwayCameraUpdate(s32 trackPos) {
         HighwayTrackSamplePos(trackPos + g_HighwayCameraTargetOffset.vz +
                                   (g_HighwayRiders[HIGHWAY_PLAYER].state.common.z >> 8),
                               g_HighwayCameraTargetOffset.vx, &g_HighwayCameraTarget);
-        g_HighwayLeftWallOtBias = 200;
-        g_HighwayRightWallOtBias = 200;
+        g_HighwayLeftWallOtBias = WALL_OT_BIAS;
+        g_HighwayRightWallOtBias = WALL_OT_BIAS;
         g_HighwayCameraTarget.vy += g_HighwayCameraTargetOffset.vy;
         g_HighwayCameraEye.vy += g_HighwayCameraEyeOffset.vy;
         g_HighwayCameraOffset.vx = g_HighwayCameraEyeOffset.vx;
         g_HighwayCameraOffset.vy = g_HighwayCameraEyeOffset.vy;
         g_HighwayCameraOffset.vz = g_HighwayCameraEyeOffset.vz;
-        if (g_HighwayCameraEyeOffset.vx > 350) {
-            g_HighwayRightWallOtBias = 40;
-        }
-        if (g_HighwayCameraEyeOffset.vx < -350) {
-            g_HighwayLeftWallOtBias = 40;
-        }
+        LOWER_NEAR_WALL_BIAS(g_HighwayCameraEyeOffset.vx);
         break;
     }
     d.vx = g_HighwayCameraTarget.vx - g_HighwayCameraEye.vx;

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cho_kyu.h"
+#include "hit_draw.h"
 
 #define FIRE_FRAME 20
 #define HIT_FRAME 40
@@ -35,23 +36,15 @@ extern s32 g_MagicShotModel1[];
 extern s32 g_MagicShotModel2[];
 extern s32 g_MagicShotModel3[];
 
-void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 icon, s32 depthBias);
-void MagicDrawDebris(void);
-void MagicDrawShard(void);
-void MagicDrawBurst(void);
 void MagicDrawHalo(void);
 void MagicDrawBall(void);
-void MagicDrawRing(void);
-void MagicDrawPlume(void);
-void MagicDrawFlare(void);
-void MagicDrawDrift(void);
 
 // The shot flies to the targets. It throws up debris while it is above the ground.
 void MagicDrawShot(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR offset;
-    s32 flag;
+    long flag;
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
 
@@ -126,7 +119,7 @@ void MagicDrawShot(void) {
 // Closes in on the ball while the energy gathers.
 void MagicDrawSpark(void) {
     SVECTOR pos;
-    s32 flag;
+    long flag;
     MagicShotEffect* effect = CURRENT_EFFECT;
 
     g_MagicBurstBasis.t[0] = effect->pos.vx;
@@ -155,7 +148,7 @@ void MagicUpdateHado(void) {
     SVECTOR offset;
     SVECTOR rotation;
     MATRIX matrix;
-    s32 flag;
+    long flag;
     s16 angle;
     s16 i;
 
@@ -171,7 +164,7 @@ void MagicUpdateHado(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;

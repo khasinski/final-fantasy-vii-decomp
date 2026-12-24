@@ -2,6 +2,7 @@
 #include "kujata.h"
 #include "model_prims.h"
 #include "model_prims_scatter.h"
+#include "effect_data.h"
 #include <psxsdk/inline_o.h>
 #include <psxsdk/gtemac.h>
 
@@ -20,8 +21,8 @@ typedef union {
 #define SHARD_TRANSFORM ((MATRIX*)0x1F800328)
 
 #define SHARD_CODE (MODEL_FT3_CODE | 2)
-#define SHARD_ICE_CLUT 0x7808
-#define SHARD_ICE_TPAGE 0x2C
+#define SHARD_ICE_CLUT getClut(128, 480)
+#define SHARD_ICE_TPAGE TPAGE(0, 1, 768, 0)
 #define SHARD_ICE_COLOR 0x808080
 
 // Moves the corners of a face so that its centre is the origin.
@@ -115,7 +116,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
         v2 = MODEL_VERTEX(pool, face.shard[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 7 << 24;
             gte_stotz(&otz);
@@ -187,7 +188,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
         v2 = MODEL_VERTEX(pool, face.shard[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 7 << 24;
             gte_stotz(&otz);
@@ -257,7 +258,7 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
         v2 = MODEL_VERTEX(pool, face.shard[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 7 << 24;
             gte_stotz(&otz);

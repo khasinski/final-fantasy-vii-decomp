@@ -96,13 +96,12 @@ static inline void FindDirection(Chocobo* c, VECTOR* dir) {
 void ChocoboSetupRacers(void) {
     VECTOR dir;
 #ifndef TWO_PART_NAMES
-    s32 ids[44]; // The European versions use fewer of them.
+    s32 ids[44]; // Room for 43 or 44 in every version, also where the list is shorter. The first NUM_NAMES are used.
 #endif
     SVECTOR pos;
     SVECTOR next;
-    // The frame has 8 bytes behind next that no instruction uses. Fifteen other forms of the statements below (own or
-    // shared variables, copies, pointers, the helper written out) leave them out. A local of FindDirection would fill
-    // them too.
+    // The frame has 8 bytes behind next that no instruction uses. GCC may have reserved them for a sign extension that
+    // it removed later: a 16-bit stamina or drawn racer number brings them back, but also adds instructions.
     SVECTOR unused;
     Chocobo* c;
     FieldModel* model;
@@ -117,7 +116,7 @@ void ChocoboSetupRacers(void) {
 
     for (i = 0; i < NUM_CHOCOBO; i++) {
         c = &g_ChocoboRacers[i];
-        c->laneWeight = i * 224 / 6 + 16;
+        c->laneWeight = i * 224 / NUM_CHOCOBO + 16;
     }
     for (i = 0; i < 40; i++) {
         s32 a = rand() % NUM_CHOCOBO;
@@ -139,9 +138,9 @@ void ChocoboSetupRacers(void) {
             c->runSpeed = STAT(RUN_SPEED)[0] + (STAT(RUN_SPEED)[1] << 8);
             c->acceleration = *STAT(ACCELERATION);
             c->cooperation = *STAT(COOPERATION);
-            c->raceStyle = rand() % 4;
+            c->raceStyle = rand() % NUM_RACE_STYLES;
             stamina = STAT(STAMINA)[0] + (STAT(STAMINA)[1] << 8);
-            c->manualControl = 1;
+            c->autoControl = 1;
             c->stamina = c->maxStamina = stamina;
             c->personality = *STAT(PERSONALITY);
             c->unusedSkill = c->intelligence / 10;
@@ -168,9 +167,9 @@ void ChocoboSetupRacers(void) {
             c->runSpeed = CLASS_SPEED.run + rand() % CLASS_SPEED.runRange;
             c->acceleration = 50;
             c->cooperation = 100;
-            c->raceStyle = rand() % 4;
+            c->raceStyle = rand() % NUM_RACE_STYLES;
             stamina = CLASS_SPEED.dash + rand() % 300;
-            c->manualControl = 1;
+            c->autoControl = 1;
             c->stamina = c->maxStamina = stamina;
             c->personality = (rand() & 7) ? PERSONALITY_NORMAL : PERSONALITY_WILD;
             c->slowSurfaces = SURFACE_WATER | SURFACE_ROUGH;
@@ -307,9 +306,9 @@ void ChocoboSetupRacers(void) {
             }
             g_ChocoboRacers[i].name[j + headLen] = TEXT_END;
             if (g_ChocoboPlayerRacing && i != 0) {
-                // The two effects of an entry follow its six letters.
-                s32 headEffect = names[start + 6];
-                s32 tailEffect = names[end + 7];
+                // The two effects of an entry follow its letters.
+                s32 headEffect = names[start + CHOCOBO_NAME_LEN];
+                s32 tailEffect = names[end + CHOCOBO_NAME_LEN + 1];
 
                 ChocoboApplyNameEffect(i, headEffect);
                 ChocoboApplyNameEffect(i, tailEffect);
@@ -317,10 +316,10 @@ void ChocoboSetupRacers(void) {
 #else
             u8* name = g_ChocoboRacerData.names[ids[i]];
 
-            for (j = 0; j < 6; j++) {
+            for (j = 0; j < CHOCOBO_NAME_LEN; j++) {
                 g_ChocoboRacers[i].name[j] = *name++;
             }
-            g_ChocoboRacers[i].name[6] = TEXT_END;
+            g_ChocoboRacers[i].name[CHOCOBO_NAME_LEN] = TEXT_END;
             if (g_ChocoboPlayerRacing && i != 0) {
                 ChocoboApplyNameEffect(i, NAME_EFFECT_NONE);
                 ChocoboApplyNameEffect(i, NAME_EFFECT_NONE);
@@ -329,7 +328,7 @@ void ChocoboSetupRacers(void) {
         }
     }
     if (g_ChocoboPlayerRacing) {
-        g_ChocoboRacers[0].name[6] = TEXT_END;
+        g_ChocoboRacers[0].name[CHOCOBO_NAME_LEN] = TEXT_END;
         // Six letters. One memcpy for all of them loads the last two with a sign, and loops or structures of bytes and
         // halfwords give other code. <libc.h> would make calls of these, so the file leaves memcpy to the compiler.
         memcpy(&g_ChocoboRacers[0].name[0], &Savemap.memory_bank_3[CHOCOBO_VAR_NAME], 4);
@@ -420,7 +419,7 @@ void ChocoboUpdateRacer(s16 id) {
     FieldModel* model;
     FieldModelAnimation* animations;
     s32 i, dz, push, pushOther, angle;
-    s32 dist; // First the difference in x: the registers show one variable.
+    s32 dist; // First the difference in x: the original keeps both in the same register.
 
     c = &g_ChocoboRacers[id];
     if (!g_ChocoboRaceStarted) {
@@ -563,7 +562,8 @@ void ChocoboMoveRacer(s16 id) {
     Chocobo* c;
     ChocoboTrackSegment* seg;
     s32 i;
-    // The registers show that j, k and value each serve several purposes.
+    // j, k and value each serve several purposes. The original keeps every value in the saved register that only the
+    // one use across a call of rand needs; a variable for each purpose gets other registers.
     s32 j;
     s32 k;
     s32 value;
@@ -610,7 +610,7 @@ void ChocoboMoveRacer(s16 id) {
         c->segment = c->nextSegment;
         c->nextSegment = next;
 
-        if (id != 0 || !g_ChocoboPlayerRacing || c->manualControl) {
+        if (id != 0 || !g_ChocoboPlayerRacing || c->autoControl) {
             // About one of seven times.
             if (rand() < 5000) {
                 switch (c->raceStyle) {
@@ -739,7 +739,7 @@ void ChocoboMoveRacer(s16 id) {
             c->paceSpeed = c->paceSpeed * 9 / 10;
         }
 
-        if (!c->manualControl && g_ChocoboPlayerRacing) {
+        if (!c->autoControl && g_ChocoboPlayerRacing) {
             if ((rand() & 0x3F) < c->cooperation) {
                 if (g_ChocoboButtons & PAD_LEFT) {
                     c->laneWeight += c->laneStep + c->cooperation / 32;
@@ -919,15 +919,15 @@ void ChocoboFollowRacer(s32 id) {
 }
 
 // Puts the camera anchor at the start of a segment; from there it follows the racer with the given speed.
-void ChocoboFollowRacerFrom(s32 chocoboId, s32 speed, s32 seg) {
+void ChocoboFollowRacerFrom(s32 id, s32 speed, s32 seg) {
     VECTOR dir;
     Chocobo* c;
     s32 next;
     s32 w;
 
-    g_ChocoboAnchorRacer = chocoboId;
+    g_ChocoboAnchorRacer = id;
     c = &g_ChocoboRacers[NUM_CHOCOBO];
-    *c = g_ChocoboRacers[chocoboId];
+    *c = g_ChocoboRacers[id];
     next = (seg + 1 + g_ChocoboSegCount) % g_ChocoboSegCount;
     c->laneWeight = MIDDLE_LANE;
     w = 256 - MIDDLE_LANE;
@@ -939,7 +939,3 @@ void ChocoboFollowRacerFrom(s32 chocoboId, s32 speed, s32 seg) {
     SET_DIRECTION(dir, c->next, c);
     c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
 }
-
-#undef MIDDLE_LANE
-#undef STAT
-#undef CLASS_SPEED

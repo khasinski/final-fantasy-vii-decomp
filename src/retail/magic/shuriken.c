@@ -113,7 +113,7 @@ void MagicDrawRain(void) {
     MATRIX facing;
     VECTOR offset;
     VECTOR axis;
-    ModelRenderDesc* blade; // without this variable the registers differ
+    ModelRenderDesc* blade;
 
     rotation.vx = effect->angle;
     rotation.vy = 0;
@@ -124,11 +124,11 @@ void MagicDrawRain(void) {
     blade = SCRATCH_MODEL;
     INIT_THROW_MODEL(blade);
     if (effect->frame < 4) {
-        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = 0x1000 - effect->frame * 1024;
+        blade->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        blade->color = 0x1000 - effect->frame * 1024;
     } else if (effect->frame >= effect->u.lifetime - 4) {
-        SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        SCRATCH_MODEL->color = (effect->frame - (effect->u.lifetime - 4)) * 1024;
+        blade->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        blade->color = (effect->frame - (effect->u.lifetime - 4)) * 1024;
     }
     ADD_THROW_MODEL(blade);
     if (effect->frame >= effect->u.lifetime) {
@@ -187,7 +187,7 @@ void MagicDrawVolley(void) {
 void MagicUpdateThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
 
     if (g_BattlePaused) {
@@ -205,7 +205,7 @@ void MagicUpdateThrow(void) {
 void MagicUpdateReturn(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
 
     if (g_BattlePaused) {
@@ -223,7 +223,7 @@ void MagicUpdateReturn(void) {
 void MagicUpdateRain(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
     s32 radius;
 

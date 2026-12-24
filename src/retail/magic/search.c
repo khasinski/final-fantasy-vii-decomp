@@ -2,7 +2,6 @@
 #include "search.h"
 
 extern SVECTOR g_MagicDirection;
-extern u_long g_MagicTexture[];
 
 // Two pairs of beams swing about the line to the target.
 void MagicUpdateSight(void) {
@@ -58,7 +57,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnSight);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x400, 10);
     BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }

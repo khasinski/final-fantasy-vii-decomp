@@ -108,7 +108,7 @@ void MagicDrawRay(void) {
     if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(6);
         poly->code = 0x32;
-        *(u32*)&poly->r2 = *(u32*)&poly->r1 = 0x32000000;
+        *(u32*)&poly->r2 = *(u32*)&poly->r1 = (PRIM_POLY_G3 | PRIM_TRANS) << 24;
         AddPrim(&g_cDb->otFront[1], poly);
         g_BattlePrim = poly + 1;
     }

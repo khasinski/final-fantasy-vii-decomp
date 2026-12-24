@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
+#include "effect_prims.h"
 
 // Healing Wind (Iyashi): ribbons swirl around the glowing hands of the caster, then sparkles
 // circle every target.
@@ -51,7 +53,6 @@ typedef struct {
 } MagicRibbon;
 
 extern MagicHealEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern BattleModel* g_MagicCasterModel;
 extern SVECTOR* g_MagicCasterPos;
 extern s32 g_MagicTargets;
@@ -65,7 +66,6 @@ extern SVECTOR g_MagicSparkleRotation;
 extern BattleSpriteDesc g_MagicShine;
 extern SVECTOR g_MagicRibbonRotation;
 extern u8 g_MagicPages[2][0x10000];
-extern u_long g_MagicTexture[];
 
 void MagicDrawGlow(void) {
     MATRIX matrix;
@@ -188,7 +188,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
     s32 i;
     s32 otz;
 
-    color = 0x3A000000; // POLY_G4, semi-transparent
+    color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
     if (ribbon->frame <= TRAIL_LENGTH) {
         length = ribbon->frame;
     } else if (ribbon->frame <= RIBBON_FRAMES - TRAIL_LENGTH) {
@@ -222,7 +222,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
         if (otz > 0) {
             *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
             color += 0x101010;
-            prim->tag = 0x08000000;
+            prim->tag = PRIM_LENGTH(8);
             *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
             AddPrim(&g_cDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;
@@ -269,7 +269,7 @@ void MagicUpdateRibbons(void) {
     }
 }
 
-MagicRibbon* MagicNewRibbon(void) {
+MagicRibbon* MagicAddRibbon(void) {
     s32 i;
 
     for (i = 0; i < RIBBON_COUNT; i++) {
@@ -317,7 +317,7 @@ void MagicUpdateHeal(void) {
         if (frame >= RIBBON_START) {
             frame -= RIBBON_START;
             if (frame < RIBBON_SPAWN_FRAMES && (frame & 3) == 0) {
-                ribbon = MagicNewRibbon();
+                ribbon = MagicAddRibbon();
                 if (ribbon != NULL) {
                     radius = frame * 25 + 1000;
                     height = frame * 6 + 500;

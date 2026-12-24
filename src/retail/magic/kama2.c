@@ -12,7 +12,7 @@
 #define HIT_FRAME 17
 #define ATTACK_FRAMES 40
 
-// The sickles go round the target from the caster and back, every other one the other way round.
+// The sickles fly in a circle from the caster to the target and back, every other one the other way round.
 void MagicUpdatePath(void) {
     MagicSickleEffect* effect = CURRENT_EFFECT;
     MagicSickleEffect* child;

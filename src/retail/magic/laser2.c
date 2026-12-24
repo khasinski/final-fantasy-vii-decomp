@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "laser2.h"
+#include "effect_prims.h"
 
 extern Laser2BeamEffect g_BattleEffectSlots[];
-extern u8 g_BattleHitActor;
 
-Laser2Trail* MagicAllocLaserTrail(void) {
+Laser2Trail* MagicAddLaserTrail(void) {
     s16 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -53,8 +53,8 @@ void MagicDrawLaserTrails(void) {
             otz = RotAverage4(&v0, &v1, &v2, &v3, (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                               (long*)&poly->x3, &p, &flag);
             if (otz > 0) {
-                poly->code = 0x3A; // POLY_G4, semi-transparent
-                poly->tag = 8 << 24;
+                poly->code = PRIM_POLY_G4 | PRIM_TRANS;
+                poly->tag = PRIM_LENGTH(8);
                 level = 0x80 - g_MagicTrails[i].frame * 16;
                 poly->r0 = poly->r1 = poly->r2 = poly->r3 = 0;
                 poly->g0 = poly->g1 = poly->g2 = poly->g3 = level >> 1;
@@ -85,7 +85,7 @@ void MagicUpdateLaserTrails(void) {
     }
 }
 
-void MagicComputeLaserPoint(Laser2BeamEffect* effect, SVECTOR* out) {
+void MagicGetLaserEnd(Laser2BeamEffect* effect, SVECTOR* out) {
     out->vx = effect->pos.vx + ((rcos(effect->angle) * effect->radius) >> 12);
     out->vy = effect->pos.vy;
     out->vz = effect->pos.vz + ((rsin(effect->angle) * effect->radius) >> 12);
@@ -98,9 +98,9 @@ void MagicUpdateLaserBeam(void) {
     SVECTOR unused1; // the original reserves this space
 
     if (!g_BattlePaused) {
-        trail = MagicAllocLaserTrail();
+        trail = MagicAddLaserTrail();
         if (trail != NULL) {
-            MagicComputeLaserPoint(effect, &trail->p0);
+            MagicGetLaserEnd(effect, &trail->p0);
         }
         if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
@@ -112,7 +112,7 @@ void MagicUpdateLaserBeam(void) {
             effect->radius -= effect->radius / 16;
         }
         if (trail != NULL) {
-            MagicComputeLaserPoint(effect, &trail->p1);
+            MagicGetLaserEnd(effect, &trail->p1);
         }
         if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;

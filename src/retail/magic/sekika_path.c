@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sekika.h"
+#include "hit_draw.h"
 
 extern SVECTOR g_MagicDirection;
 
 s32 MagicDrawSight(void);
-void MagicDrawPulse(void);
 
 // The beams reach for the target, a pulse and puffs of smoke cover it and the statue appears.
 void MagicUpdatePath(void) {

@@ -9,10 +9,6 @@ extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteRenderDesc g_MagicMistSprite;
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern MagicShake g_MagicShakes[NUM_BATTLE_ACTOR];
-extern MagicSparkEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
 
 // A flat beam from the source to the effect. It turns about its own axis to face the camera.
 void MagicDrawBeam(void) {
@@ -303,7 +299,7 @@ void MagicUpdate(void) {
         }
     }
     if (effect->frame < 8) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         size = effect->frame * 320;
     } else if (effect->frame >= 72) {
         size = 0xA00 - (effect->frame - 72) * 320;
@@ -326,11 +322,11 @@ void MagicUpdate(void) {
         size = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    SET_STAGE_FADE(size);
+    g_BattleStageTint.level = size;
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     MagicSparkEffect* effect;
     s32 i;
 
@@ -354,9 +350,9 @@ void MagicBegin(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

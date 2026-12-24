@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPlumeRotation;
@@ -17,7 +18,7 @@ void MagicDrawPlume(void) {
     MATRIX transform;
     MATRIX view;
     VECTOR scale;
-    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicPlumeRotation, &transform);
     MulMatrix0(&g_MagicBurstBasis, &transform, &transform);

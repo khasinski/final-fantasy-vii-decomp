@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,10 +19,6 @@ extern MagicLaserEffect g_BattleDetachedSlots[];
 extern s32 g_MagicBeamFrameCount;
 extern SpriteRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicBeamRotation;
-extern u_long g_MagicTexture[];
-
-void MagicDrawSequence(void);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 
 // A flat beam from a gun to the target
 void MagicDrawBeam(void) {
@@ -64,8 +61,9 @@ void MagicUpdateLaser(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
     s16 i;
-    MATRIX unused; // the original reserves this space
-    VECTOR unused2; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
 
     if (g_BattlePaused) {
         return;

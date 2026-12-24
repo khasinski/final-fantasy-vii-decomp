@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-#define FIRST_ENEMY 4
 
 // Files of this effect that are loaded over the first one while it runs.
 #define VAHAMUT0_FILE_PLANETS 7
@@ -17,9 +16,6 @@ extern Vahamut0TurnWork* g_MagicTurnWork;
 extern s32 g_MagicTargets;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraPath[];
-
-void BattleEnqueueLoadImage(RECT* rect, u_long* image);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Turns the space scene once around the camera before Bahamut appears.
 void MagicTurnSpace(s32 frame) {
@@ -84,7 +80,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame == 29) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
                     g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
@@ -97,7 +93,7 @@ void MagicUpdateSequence(void) {
                 BattleFixedPointRampReconfigure(15);
             }
             if (frame == 0) {
-                child = (Vahamut0Clouds*)NEW_PART(MagicDrawClouds);
+                child = (Vahamut0Clouds*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
                 child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
                 child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
                 BattleEffectRegister(MagicDrawSkyModel);
@@ -182,11 +178,11 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 70) < 10) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
-                g_BattleStageFade = 0;
+                g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+                g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
                 BattleFixedPointRampUpdateInit(0x1000, 10);
-                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
                 }
             }
@@ -199,11 +195,11 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 10) < 90) {
             if (frame == 0) {
-                g_MagicSubSlots = (Vahamut0Effect*)FILE_PART(g_MagicFile, 5);
-                MagicClearSubEffects();
+                g_MagicParticles = (MagicParticle*)FILE_PART(g_MagicFile, 5);
+                MagicClearParticles();
                 BattleEffectRegister(MagicDrawColumn);
                 BattleEffectRegister(MagicSpawnSmoke);
-                BattleEffectRegister(MagicUpdateSubEffects);
+                BattleEffectRegister(MagicUpdateParticles);
             }
             if (frame == 1) {
                 BattleEffectRegister(MagicDrawHitFlash);
@@ -220,7 +216,7 @@ void MagicUpdateSequence(void) {
             }
         } else {
             BattleFixedPointRampReconfigure(15);
-            g_BattleStageFade = 0;
+            g_BattleStageTint.level = 0;
             g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {

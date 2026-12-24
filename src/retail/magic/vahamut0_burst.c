@@ -35,20 +35,20 @@ void MagicUpdateBeam(void) {
     }
 }
 
-// Starts eight streaks per frame, all across the line of sight. The budget is in 1/256 streaks.
+// Starts eight streaks per frame, all across the line of sight. The rate is in 1/256 streaks.
 void MagicSpawnBeams(void) {
     Vahamut0Beam* effect = (Vahamut0Beam*)CURRENT_EFFECT;
     Vahamut0Beam* child;
-    s32 budget;
+    s32 rate;
     s32 angle;
     s32 speed;
 
     if (!g_BattlePaused) {
-        budget = 0x800;
-        budget += (budget * effect->frame) & 0xFF;
-        while (budget >= 0x100) {
-            budget -= 0x100;
-            child = (Vahamut0Beam*)NEW_PART(MagicUpdateBeam);
+        rate = 8 * ONE_PIECE;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            rate -= ONE_PIECE;
+            child = (Vahamut0Beam*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeam)];
             child->rot.vx = 0;
             child->rot.vy = 0;
             angle = rand() & 0xFFF;

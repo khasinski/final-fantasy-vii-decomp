@@ -47,7 +47,7 @@ void MagicDrawThrow(void) {
 void MagicUpdateThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* weapon;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
 
     if (g_BattlePaused) {

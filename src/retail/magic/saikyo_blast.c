@@ -3,8 +3,8 @@
 
 extern VECTOR g_MagicBlastScale;
 extern ModelRenderDesc g_MagicBlast;
-extern u_long g_MagicBlastShell[];
-extern u_long* g_MagicBlastModels[8];
+extern s32 g_MagicBlastShell[];
+extern s32* g_MagicBlastModels[8];
 extern SpriteRenderDesc g_MagicBlastGlow;
 extern s16 g_MagicBlastLevel;
 

@@ -18,7 +18,6 @@ extern MagicQuasarEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicDirection;
 extern s16 g_MagicDistance;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void MagicDrawBolt(void);
 void MagicDrawStorm(void);
 void MagicDrawDust(void);

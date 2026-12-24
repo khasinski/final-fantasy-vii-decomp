@@ -2,8 +2,9 @@
 
 #include "camera.h"
 
-// The high byte of the magnitude counts quarter-sine passes. The low
-// byte selects the blend with the original linear progress (0..4096).
+// Bends `progress` (0 to 4096). A positive strength starts fast and ends slowly, a negative one the other way round.
+// The high byte of its magnitude is how often the quarter sine is applied, the low byte how much of the result is
+// mixed into the even motion.
 s32 MagicEaseCamera(s32 progress, s32 strength) {
     s32 linear = progress;
     s32 count;
@@ -35,6 +36,6 @@ s32 MagicEaseCamera(s32 progress, s32 strength) {
     }
 
     count = (strength & 255) + 1;
-    i = linear;
-    return (progress * count + i * (256 - count)) >> 8;
+    progress = (progress * count + linear * (256 - count)) >> 8;
+    return progress;
 }

@@ -3,16 +3,15 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
+#include "../magic/titan.h"
+#include "../magic/titan_shards.h"
 
-typedef struct MagicShakeEffect MagicShakeEffect;
+typedef struct TitanShakeEffect TitanShakeEffect;
 
 extern SpriteAnim g_MagicSparkFrames;
-extern s32 g_MagicStoneModel[];
 extern s32 g_TitanPitModel[];
 extern SpriteAnim g_MagicDustFrames;
 extern s32 g_TitanRockModel[];
-extern s32 g_MagicPlateSize[];
-extern s32 g_MagicRim[];
 
 SVECTOR g_MagicAngles = {0, 0, 0};
 VECTOR g_MagicShardScale = {0x1000, 0x1000, 0x1000};
@@ -108,7 +107,7 @@ s16 g_MagicCameraScriptB[] = {
     CAM_HOLD(CAM_EYE, 20),
     CAM_END,
 };
-MagicShakeEffect* g_MagicShakeEffect = 0;
+TitanShakeEffect* g_MagicShakeEffect = 0;
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicTopView = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 MATRIX g_MagicTurnedTopView = {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
@@ -125,17 +124,19 @@ RECT g_MagicUnusedArea = {768, 0, 128, 128};
 SpriteRenderDesc g_MagicSpark = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGround = {g_MagicStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicPit = {g_TitanPitModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
-MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SpriteRenderDesc g_MagicDust = {&g_MagicDustFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicDustRotation = {-0x200, 0, 0};
 SVECTOR g_MagicDustTilt = {0x800, 0, 0};
 VECTOR g_MagicDustScale = {0xC00, 0xC00, 0xC00};
 ModelRenderDesc g_MagicRock = {g_TitanRockModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicRimMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicRimMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicPlate = {g_MagicPlateSize, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicHole = {g_MagicRim, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
+ModelRenderDesc g_MagicHole = {
+    g_MagicRim, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
+};
 SVECTOR g_MagicPlateAngles = {0, 0, 0};
-MATRIX g_MagicHoleMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicHoleMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicGroundRect = {768, 0, 192, 256};
 SVECTOR g_MagicFirstGround = {0, 10000, 0};
 SVECTOR g_MagicSecondGround = {500, 9000, 4000};

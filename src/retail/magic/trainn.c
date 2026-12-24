@@ -19,10 +19,6 @@ typedef struct {
 extern MagicPyramidEffect g_BattleEffectSlots[];
 extern s32 g_MagicPyramid[];
 extern s32 g_MagicTargets;
-extern MagicPyramidEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Two pyramids with three sides grow around the targets, one in the other, turn against each other and fade.
 #define GROW_FRAMES 18
@@ -82,8 +78,8 @@ void MagicDrawOuterPyramid(void) {
 
     DRAW_PYRAMID();
     if (effect->frame < STAGE_FADE_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 48;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 48;
+        g_BattleStageTint.color.b = 0;
         level = effect->frame * (STAGE_FADE / STAGE_FADE_FRAMES);
     } else if (effect->frame >= END_FRAME - STAGE_FADE_FRAMES) {
         level = STAGE_FADE - (effect->frame - (END_FRAME - STAGE_FADE_FRAMES)) * (STAGE_FADE / STAGE_FADE_FRAMES);
@@ -95,10 +91,10 @@ void MagicDrawOuterPyramid(void) {
     }
     if (effect->frame >= END_FRAME) {
         level = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         effect->startFrame = EFFECT_DONE;
     }
-    g_BattleStageFade = level;
+    g_BattleStageTint.level = level;
     if (!g_BattlePaused) {
         if (effect->frame == HIT_FRAME) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -127,7 +123,7 @@ void MagicDrawInnerPyramid(void) {
     }
 }
 
-void MagicBeginPyramids(void) {
+void MagicBeginAnimation(void) {
     MagicPyramidEffect* effect = CURRENT_EFFECT;
     MagicPyramidEffect* inner;
 
@@ -156,9 +152,9 @@ void MagicBeginPyramids(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginPyramids);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA0);
 }

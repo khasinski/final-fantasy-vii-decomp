@@ -2,6 +2,7 @@
 #define MAGIC_SLDFANG_H
 
 #include "effect.h"
+#include "attack_target.h"
 
 #define SPARKS 222
 
@@ -26,7 +27,6 @@ typedef struct {
 extern MagicFangEffect g_BattleEffectSlots[];
 extern MagicSpark g_MagicSparks[SPARKS];
 extern s32 g_MagicNextSpark;
-extern s32 g_MagicCaster;
 
 void MagicDrawDust(void);
 void MagicDrawSparks(void);

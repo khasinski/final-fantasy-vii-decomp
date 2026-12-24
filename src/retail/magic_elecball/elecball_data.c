@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect elecball, after its pictures and models.
+#define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 #include "../magic/halo_anim.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 482 + (row))
 
 static SPRITE_ANIM(5) s_BallAnim = {
     SPRITE_ANIM_MARK, 5, {
