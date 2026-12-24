@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "osen.h"
+#include "screen_wave.h"
 
 #define SHOT_FRAMES 35
 #define SHOT_FADE_FRAMES 8
@@ -123,15 +124,6 @@ void MagicDrawShot(void) {
         }
     }
 }
-
-// The first release puts the waves higher instead of moving the centre of the projection
-#ifdef RETAIL_JP
-#define WAVE_TILT 0x420
-#define WAVE_Y -400
-#else
-#define WAVE_TILT 0x400
-#define WAVE_Y 0
-#endif
 
 // Waves that rise in front of the camera.
 void MagicDrawWave(void) {

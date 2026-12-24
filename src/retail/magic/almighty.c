@@ -1,24 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "almighty.h"
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 target;
-    s16 pad06;
-    SVECTOR pos;
-    SVECTOR rotation; // the way it flies
-    s16 speed;
-    s16 scale;
-    s16 spin;
-    s16 pad1E;
-} MagicSparkleEffect;
+#include "rising_sparkle.h"
 
 #define SPARKLE_FRAMES 17
 #define SPAWN_FRAMES 10 // a new ring of sparkles on each, then the target is hit
 
-extern MagicSparkleEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicDirection;
 extern u8 g_MagicSparkleColumns[];
 extern BattleSpriteDesc g_MagicSparkle;
 

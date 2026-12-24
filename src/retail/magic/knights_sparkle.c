@@ -1,13 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-extern KnightSpriteEffect g_BattleEffectSlots[];
+extern KnightEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteAnim g_MagicSparkleFrames;
 
 // A sparkle that flies on at the same speed.
 void MagicDrawSparkle(void) {
-    KnightSpriteEffect* effect = CURRENT_EFFECT;
+    KnightEffect* effect = CURRENT_EFFECT;
 
     MagicSetSpriteMatrix(&effect->pos, 0x1000, 0);
     g_MagicSparkle.frameIndex = effect->frame;
@@ -18,8 +18,8 @@ void MagicDrawSparkle(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
+        effect->pos.vx += effect->rot.vx;
+        effect->pos.vy += effect->rot.vy;
+        effect->pos.vz += effect->rot.vz;
     }
 }

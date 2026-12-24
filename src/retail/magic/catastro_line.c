@@ -1,16 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "catastro.h"
 
 #define GROW_FRAMES 3
 #define SHRINK_FRAMES 3
-
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR start;
-    SVECTOR end;
-    s16 pad[6];
-} CatastroLineSlot;
 
 typedef struct {
     SVECTOR p0;
@@ -21,37 +13,36 @@ typedef struct {
     s32 flag;
 } CatastroLineWork;
 
-extern CatastroLineSlot g_BattleEffectSlots[];
 extern CatastroLineWork* g_MagicLineWork;
 extern MATRIX g_MagicBeamView;
 
-// A white line shoots from its start to its end: the head arrives first, then the tail follows.
+// A white line shoots from its start (pos) to its end (velocity): the head arrives first, then the tail follows.
 void MagicDrawLine(void) {
-    CatastroLineSlot* slot = CURRENT_EFFECT;
-    s32 frame = slot->frame;
+    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
     s32 t;
     LINE_F2* line;
 
     if (frame < GROW_FRAMES) {
         t = (frame << 12) / GROW_FRAMES;
-        g_MagicLineWork->p0.vx = slot->start.vx;
-        g_MagicLineWork->p0.vy = slot->start.vy;
-        g_MagicLineWork->p0.vz = slot->start.vz;
-        g_MagicLineWork->p1.vx = slot->start.vx + (((slot->end.vx - slot->start.vx) * t) >> 12);
-        g_MagicLineWork->p1.vy = slot->start.vy + (((slot->end.vy - slot->start.vy) * t) >> 12);
-        g_MagicLineWork->p1.vz = slot->start.vz + (((slot->end.vz - slot->start.vz) * t) >> 12);
+        g_MagicLineWork->p0.vx = effect->pos.vx;
+        g_MagicLineWork->p0.vy = effect->pos.vy;
+        g_MagicLineWork->p0.vz = effect->pos.vz;
+        g_MagicLineWork->p1.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
+        g_MagicLineWork->p1.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
+        g_MagicLineWork->p1.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
     } else {
         frame -= GROW_FRAMES;
         if (frame < SHRINK_FRAMES) {
             t = 0x1000 - ((frame << 12) / SHRINK_FRAMES);
-            g_MagicLineWork->p0.vx = slot->start.vx + (((slot->end.vx - slot->start.vx) * t) >> 12);
-            g_MagicLineWork->p0.vy = slot->start.vy + (((slot->end.vy - slot->start.vy) * t) >> 12);
-            g_MagicLineWork->p0.vz = slot->start.vz + (((slot->end.vz - slot->start.vz) * t) >> 12);
-            g_MagicLineWork->p1.vx = slot->end.vx;
-            g_MagicLineWork->p1.vy = slot->end.vy;
-            g_MagicLineWork->p1.vz = slot->end.vz;
+            g_MagicLineWork->p0.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
+            g_MagicLineWork->p0.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
+            g_MagicLineWork->p0.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
+            g_MagicLineWork->p1.vx = effect->velocity.vx;
+            g_MagicLineWork->p1.vy = effect->velocity.vy;
+            g_MagicLineWork->p1.vz = effect->velocity.vz;
         } else {
-            slot->startFrame = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }
@@ -73,7 +64,7 @@ void MagicDrawLine(void) {
         g_BattlePrim = line + 1;
     }
 
-    if (g_BattlePaused == 0) {
-        slot->frame++;
+    if (!g_BattlePaused) {
+        effect->frame++;
     }
 }

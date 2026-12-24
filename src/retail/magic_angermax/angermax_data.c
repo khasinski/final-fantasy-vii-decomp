@@ -2,7 +2,7 @@
 // The descriptors and settings of the effect angermax, after its pictures and models.
 #include "../magic/effect_data.h"
 
-typedef struct MagicFloorWork MagicFloorWork; // of angermax_blade.c
+typedef struct MagicFloorWork MagicFloorWork; // of angermax.c
 typedef struct MagicHitWork MagicHitWork; // of angermax.c
 typedef struct MagicProjectWork MagicProjectWork; // of angermax.c
 
