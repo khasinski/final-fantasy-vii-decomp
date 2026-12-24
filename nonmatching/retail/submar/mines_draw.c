@@ -105,14 +105,14 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;
-    u32* prim;
+    POLY_F3* prim;
     s32 dist;
 
     work->mine = g_SubMinePlaces;
     work->corners = work->cornerTable;
     work->faces = work->faceTable;
     work->waveDist = 1;
-    prim = (u32*)g_SubMinePrims[g_SubBuffer];
+    prim = g_SubMinePrims[g_SubBuffer];
     work->ot = g_SubOt[g_SubBuffer];
     work->left = g_SubMineCount;
     work->x = g_SubPlayer.pos.vx >> 12;
@@ -240,7 +240,7 @@ void SubDrawMines(void) {
             color = work->code | g_SubMineColors[work->face];
             gte_mtc2(color, 6);
             gte_mtc2(0, 8);
-            gte_ldlight(work, (u32)&((MineWork*)0)->light);
+            gte_ldlight(work, OFFSET_OF(MineWork, light));
             gte_readflag_b(flag);
             gte_nclip_b();
             if (flag < 0) {
@@ -255,10 +255,10 @@ void SubDrawMines(void) {
                 if (depth < SUB_OT_LENGTH) {
                     u_long* entry = &work->ot[depth];
 
-                    prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F3);
+                    prim->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F3);
                     *entry = SUB_ADDR(prim);
-                    prim += 5;
-                    __asm__ volatile("swc2 $22,%0" : "=m"(prim[-4]));
+                    prim++;
+                    __asm__ volatile("swc2 $22,%0" : "=m"(prim[-1].r0));
                 }
             }
         }

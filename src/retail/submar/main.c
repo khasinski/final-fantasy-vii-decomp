@@ -70,7 +70,8 @@ u16 SubMain(u8 mission) {
 
     // Loads the level, puts everything in its place and starts the clock, before the first picture.
     // Runs once: in the Japanese version only the end of a loop keeps the first load of g_SubRunning behind the store
-    // of endLeft; inline functions, other forms of the main loop and a loop around the clock alone all differ.
+    // of endLeft. Without it 9 lines differ. Inline functions, other forms of the main loop, volatile, a pointer to the
+    // clock and a loop around the clock alone all differ as well.
     do {
         SubInitDraw();
         SubLoadLevel(g_SubMission);
@@ -359,9 +360,11 @@ u16 SubMain(u8 mission) {
                 case SUB_END_DEAD:
                     g_SubShake.growth = -16;
                     g_SubShake.size += g_SubShake.startSize * 2;
+                    // fallthrough
                 case SUB_END_TIME:
                     g_SubRedTint.tile.r0 = 0;
                     SubSetHudLayer(SUB_LAYER_TINT, 1);
+                    // fallthrough
                 case SUB_END_WON:
                     SubShowMessage(end);
                     SubStartEndCamera();
@@ -501,7 +504,7 @@ void SubStartEndCamera(void) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x1000 / 256; // frames
+    g_SubCamInterp.interpStep = SUB_ONE / 256; // frames
     g_SubCamInterp.active = 1;
 }
 

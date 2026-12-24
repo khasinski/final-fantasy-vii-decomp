@@ -28,7 +28,7 @@
 #define CLOCK_DIGIT_U(digit) ((digit) * 8 + 0x78)
 
 // The word of a sprite with its colour and its command.
-#define SPRITE_COLOR(sprite) (*(u32*)&(sprite).r0)
+#define SPRITE_COLOR(sprite) WORD((sprite).r0)
 
 // Counts a frame counter up, from the end back to the first frame.
 #define NEXT_FRAME(value, counter, first, end)                                                     \
@@ -112,7 +112,7 @@ void SubUpdateHud(void) {
         SET_DIGIT(g_SubSpeedReadout.digits[1], value);
     }
     {
-        u = (g_SubPlayer.rot.vy + 0xC00) & 0xFFF;
+        u = (g_SubPlayer.rot.vy + 0xC00) & (SUB_CIRCLE - 1);
         u /= SUB_YAW_SCALE;
         u = (u + 0xCB) & 0xFF;
         value = 256 - u;
@@ -160,8 +160,8 @@ void SubUpdateHud(void) {
         g_SubHullBar.bar.x3 = g_SubHullBar.bar.x1 = value - 63;
         value = n * 255 / SUB_PLAYER_HP;
         value = (value << 8) | (255 - value);
-        *(u32*)&g_SubHullBar.bar.r1 = value;
-        *(u32*)&g_SubHullBar.bar.r3 = value;
+        WORD(g_SubHullBar.bar.r1) = value;
+        WORD(g_SubHullBar.bar.r3) = value;
     }
     {
         u16 uv;

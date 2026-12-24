@@ -343,16 +343,16 @@ void SubUpdateEnemies(void) {
                                     g_SubTorpedoes[j].trail[2] = &g_SubTorpedoes[j].trailPoints[2];
                                     g_SubTorpedoes[j].trail[3] = &g_SubTorpedoes[j].trailPoints[3];
                                     g_SubTorpedoes[j].trail[4] = &g_SubTorpedoes[j].trailPoints[4];
-                                    xy = *(s32*)&g_SubTorpedoes[j].trailPoints[0].vx;
-                                    z = *(s32*)&g_SubTorpedoes[j].trailPoints[0].vz;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[1].vx = xy;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[1].vz = z;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[2].vx = xy;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[2].vz = z;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[3].vx = xy;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[3].vz = z;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[4].vx = xy;
-                                    *(s32*)&g_SubTorpedoes[j].trailPoints[4].vz = z;
+                                    xy = WORD(g_SubTorpedoes[j].trailPoints[0].vx);
+                                    z = WORD(g_SubTorpedoes[j].trailPoints[0].vz);
+                                    WORD(g_SubTorpedoes[j].trailPoints[1].vx) = xy;
+                                    WORD(g_SubTorpedoes[j].trailPoints[1].vz) = z;
+                                    WORD(g_SubTorpedoes[j].trailPoints[2].vx) = xy;
+                                    WORD(g_SubTorpedoes[j].trailPoints[2].vz) = z;
+                                    WORD(g_SubTorpedoes[j].trailPoints[3].vx) = xy;
+                                    WORD(g_SubTorpedoes[j].trailPoints[3].vz) = z;
+                                    WORD(g_SubTorpedoes[j].trailPoints[4].vx) = xy;
+                                    WORD(g_SubTorpedoes[j].trailPoints[4].vz) = z;
                                     enemy->tubes[i] = 0;
                                 }
                                 break;

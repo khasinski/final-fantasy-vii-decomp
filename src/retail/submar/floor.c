@@ -1,21 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
-// SubDrawColumns (temporary exception via loads.h + return move; see scratch/fleet/wyjatki.md and nonmatching/retail/submar/floor.c):, 3808 bytes, open in all 8 versions: 0x1f9c in USA and JP_INT, 0x1fb0 in the five PAL
-// versions, 0x1f74 in JP. In each of them 2 instructions differ and 4 bytes are too many (3812), and that only with
-// gte_lh of loads.h, a plain load in inline assembly that is not accepted in src. At the start of the second loop (USA
-// 0x26b0) the target has "sll a0,t8,6" (z * 64) in the slot, and we have the "move v0,t7" of the return.
-// - Reason (reorg.c of GCC 2.7.2): the slot is first filled from the place the branch goes to, and only the first
-//   instruction there counts. The target needs one that reorg does not take, an asm or a store, but none is in the
-//   code. Tried: a store to a global after the loop, which gives the slot of the target (and the store). The guess of
-//   reorg about the branch does not matter: with the label outside of a loop the move is still taken. No effect:
-//   other types of the result, early returns, do/while/goto forms, an inline, FORCE_MEM. With z * 64 in the condition
-//   of the loop the slot is right, but the load of zMin comes too late.
-// - lh: cc1 makes it in "combine" from a load and two shifts. That fails when the bits of the base are known and have
-//   none in common with the offset: with 0x1F800000 for every offset but 0. The target has lh at 0, 2, 4, 8, 0xC, 0x12
-//   and lhu with shifts at 0xB0, 0xB2, 0xB4 of the same register in the same block; no C is known that gives both.
-//   Plain C gives both only with a base that is not known (a parameter) and volatile on the fields read with lhu. Here
-//   the base has one set, the constant (a second set to it changes nothing), and volatile on lightPos and the limits of
-//   the loops breaks other parts: 31 lines with gte_lh, 3836 bytes. With plain loads in place of gte_lh: 109 lines (61
-//   without the registers), 3868 bytes.
+// SubDrawColumns matches with two temporary exceptions: gte_lh of loads.h, which says why, and the move of the result
+// in assembly at the end. The closest form without them is nonmatching/retail/submar/floor.c.
 // What decided the rest, perhaps of use elsewhere:
 // - FORCE_ADDR, and loads of the GTE at an offset of the scratchpad ("i") in place of an address ("m").
 // - gte_ldv1_2: two statements that both compute the address, so that cc1 moves it out of the loops.
@@ -110,8 +95,6 @@ typedef struct {
     /* 0x104 */ u32 colors[17];
 } ColumnWork;
 
-#define WORD(value) (*(s32*)&(value))
-
 // Draws the columns that rise from the sea floor around the player: their tops, and the walls down to lower
 // neighbours. The searchlight of the player gives every polygon its colour.
 POLY_F4* SubDrawColumns(void) {
@@ -127,7 +110,7 @@ POLY_F4* SubDrawColumns(void) {
     s16 z1;
 
     w = (ColumnWork*)0x1F800000;
-    w->code = 0x2A000000; // POLY_F4, half transparent
+    w->code = SUB_CODE_POLY_F4;
     w->ot = g_SubOt[g_SubBuffer];
     poly = (POLY_F4*)g_SubColumnPrims[g_SubBuffer];
     WORD(w->lightPos.vx) = WORD(g_SubLight.pos.vx);
@@ -221,9 +204,9 @@ POLY_F4* SubDrawColumns(void) {
                 w->v[3].vx = x1;
                 w->v[3].vy = w->v[2].vy = w->v[1].vy = w->v[0].vy = w->topY;
 
-                gte_lh(dx, w->v, 0);
-                gte_lh(dy, w->v, 2);
-                gte_lh(dz, w->v, 4);
+                gte_lh(dx, w->v, OFFSET_OF(ColumnWork, v[0].vx));
+                gte_lh(dy, w->v, OFFSET_OF(ColumnWork, v[0].vy));
+                gte_lh(dz, w->v, OFFSET_OF(ColumnWork, v[0].vz));
                 dx -= w->lightPos.vx;
                 dx += 32;
                 dy -= w->lightPos.vy;
@@ -265,7 +248,7 @@ POLY_F4* SubDrawColumns(void) {
                 if (flag < 0) {
                     continue;
                 }
-                gte_ldv_at(0, 1, w, 0x18);
+                gte_ldv_at(0, 1, w, OFFSET_OF(ColumnWork, v[3]));
                 gte_ldv1_2(&w->lightDir);
                 gte_readopz(flag);
                 gte_rtps_b();
@@ -279,7 +262,7 @@ POLY_F4* SubDrawColumns(void) {
                     continue;
                 }
                 gte_avsz4_b();
-                gte_ldv_at(0, 1, w, 0x90);
+                gte_ldv_at(0, 1, w, OFFSET_OF(ColumnWork, normal));
                 gte_mfc2(otz, 7);
                 gte_stotz_m(&w->otz);
                 if (otz >= SUB_OT_LENGTH) {
@@ -293,7 +276,7 @@ POLY_F4* SubDrawColumns(void) {
                 gte_mfc2(cos, 25);
                 minCos = w->lightMinCos;
                 if (cos >= minCos) {
-                    zeros = (cos - minCos) * 128 / (4096 - minCos);
+                    zeros = (cos - minCos) * 128 / (SUB_ONE - minCos);
                     if (zeros > 128) {
                         zeros = 128;
                     }
@@ -495,15 +478,15 @@ POLY_F4* SubDrawColumns(void) {
                     s32 g;
 
                     // The middle of the piece
-                    gte_lh(dx, w->v, 0);
-                    gte_lh(square, w->v, 0x08);
-                    gte_lh(dy, w->v, 2);
+                    gte_lh(dx, w->v, OFFSET_OF(ColumnWork, v[0].vx));
+                    gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[1].vx));
+                    gte_lh(dy, w->v, OFFSET_OF(ColumnWork, v[0].vy));
                     dx += square;
-                    gte_lh(square, w->v, 0x12);
+                    gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[2].vy));
                     dx /= 2;
-                    gte_lh(dz, w->v, 4);
+                    gte_lh(dz, w->v, OFFSET_OF(ColumnWork, v[0].vz));
                     dy += square;
-                    gte_lh(square, w->v, 0x0C);
+                    gte_lh(square, w->v, OFFSET_OF(ColumnWork, v[1].vz));
                     dy /= 2;
                     dz += square;
                     dz /= 2;
@@ -511,10 +494,10 @@ POLY_F4* SubDrawColumns(void) {
                     dy -= w->lightPos.vy;
                     dz -= w->lightPos.vz;
                     gte_ldir(dx, dy, dz);
-                    gte_ldv_at(0, 1, w, 0);
+                    gte_ldv_at(0, 1, w, OFFSET_OF(ColumnWork, v[0]));
                     gte_sqr0_b();
-                    gte_ldv_at(2, 3, w, 8);
-                    gte_ldv_at(4, 5, w, 8);
+                    gte_ldv_at(2, 3, w, OFFSET_OF(ColumnWork, v[1]));
+                    gte_ldv_at(4, 5, w, OFFSET_OF(ColumnWork, v[1]));
                     gte_nop();
                     gte_readmac(square, shift, zeros);
                     square += shift;
@@ -593,12 +576,12 @@ POLY_F4* SubDrawColumns(void) {
                     r = w->lightColor.r;
                     g = w->lightColor.g;
                     dx = w->lightColor.b;
-                    gte_ldv_at(0, 1, w, 0x90);
+                    gte_ldv_at(0, 1, w, OFFSET_OF(ColumnWork, normal));
                     gte_ldlight1(0, 0, 0);
                     gte_mfc2(cos, 25);
                     minCos = w->lightMinCos;
                     if (cos >= minCos) {
-                        light = (cos - minCos) * 128 / (4096 - minCos);
+                        light = (cos - minCos) * 128 / (SUB_ONE - minCos);
                         if (light > 128) {
                             light = 128;
                         }
@@ -629,7 +612,7 @@ POLY_F4* SubDrawColumns(void) {
             } while (w->side < 4);
         }
     }
-    // Temporary exception (see scratch/fleet/wyjatki.md): emitting the return move via asm prevents GCC 2.7.2
+    // Temporary exception: emitting the return move via asm prevents GCC 2.7.2
     // reorg.c from hoisting "move v0,t7" into the delay slot of the second z-loop entry (USA 0x800a26b0), so it
     // instead fills that slot with "sll a0,t8,6" as in the original (inference from reorg.c, not certainty).
     {

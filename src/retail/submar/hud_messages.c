@@ -107,8 +107,8 @@ void SubMarkQuitChoice(int yes) {
         yesColor = SUB_COLOR_DIM;
         noColor = SUB_COLOR_MARKED;
     }
-    *(u32*)&g_SubTextQuit[SUB_QUIT_LAST - 2].r0 = yesColor;
-    *(u32*)&g_SubTextQuit[SUB_QUIT_LAST].r0 = noColor;
+    WORD(g_SubTextQuit[SUB_QUIT_LAST - 2].r0) = yesColor;
+    WORD(g_SubTextQuit[SUB_QUIT_LAST].r0) = noColor;
 }
 
 // Puts the primitives of a part or a message into a layer that is empty. No function: as an inline it gives other code.

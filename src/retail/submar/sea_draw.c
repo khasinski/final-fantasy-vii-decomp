@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// SubDrawSeaFloor (temporary exception via loads.h; see scratch/fleet/wyjatki.md and nonmatching/retail/submar/sea_draw.c):, open in all 8 versions: 0xc2fc in USA and JP_INT, 0xc310 in the
-// five PAL versions (1860 bytes), 0xbb28 in JP (2316 bytes). With the loads in inline assembly of loads.h no
-// instruction differs in any version, but they are not accepted in src, so this stays a draft. With plain loads in
-// their place 33 lines differ (31 without the registers) and 24 bytes are too many, in USA and in JP. loads.h says what
-// was tried.
+// SubDrawSeaFloor matches with a temporary exception: the halfword loads of loads.h, which says why. The closest form
+// without it is nonmatching/retail/submar/sea_draw.c.
 
 #include "sea.h"
 #include "loads.h"
@@ -29,8 +26,6 @@
 #define SEA_EDGE (SUB_SEA_HALF - SUB_CELL_SIZE / 2)
 #define SEA_BLEND 0x02000000 // the bit for half transparent in the command of a primitive
 
-#define WORD(value) (*(s32*)&(value))
-#define OFFSET_OF(type, field) ((s32)&((type*)0)->field)
 
 // Three points of SeaWork for the next command. With the numbers in place of pointers cc1 keeps no register for them.
 #define gte_ldpoints(work, p0, p1, p2)                                                             \
@@ -295,7 +290,7 @@ static inline void DrawLine(SeaWork* work) {
     line->pad = SUB_LINE_END;
     if (value > 0) {
         entry = &work->ot[far];
-        *(u_long*)line = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
+        line->tag = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
         *entry = SUB_ADDR(line);
         line++;
         work->line = line;
@@ -342,7 +337,8 @@ void SubDrawSeaFloor(void) {
         work->depths[j] = g_SubMapCells[j].floorY;
     }
     // The original waits for g_SubFov with a nop, although what follows could fill it: only the end of a loop, which
-    // the scheduler does not cross, gives that here.
+    // the scheduler does not cross, gives that here. Without it 20 lines differ, and 19 at best with volatile, as a
+    // part of the loops or at another place in the function.
     do {
         work->near = g_SubFov / 2;
 #ifdef RETAIL_JP

@@ -13,7 +13,7 @@ typedef struct {
     /* 0x088 */ s32 flag1;
     /* 0x08C */ u32 code;
     /* 0x090 */ s32 pad90; // not used
-    /* 0x094 */ u8* prim;
+    /* 0x094 */ POLY_G4* prim;
     /* 0x098 */ u32* shades;
     /* 0x09C */ u32 heads[5][4];
     /* 0x0EC */ u32 tail[6];
@@ -62,7 +62,7 @@ typedef struct {
 
 #define ADD_QUAD(z, a, b, c, d, n)                                                                 \
     if (work->z < SUB_OT_LENGTH) {                                                                 \
-        u_long* prim = (u_long*)work->prim;                                                        \
+        POLY_G4* prim = work->prim;                                                                \
         u32* shades;                                                                               \
         u32 color;                                                                                 \
         s32 xy0;                                                                                   \
@@ -73,22 +73,22 @@ typedef struct {
         xy1 = work->xy[b];                                                                         \
         shades = work->shades;                                                                     \
         color = shades[n] | work->code;                                                            \
-        prim[2] = xy0;                                                                             \
-        prim[4] = xy1;                                                                             \
-        prim[1] = color;                                                                           \
-        prim[3] = color;                                                                           \
+        WORD(prim->x0) = xy0;                                                                      \
+        WORD(prim->x1) = xy1;                                                                      \
+        WORD(prim->r0) = color;                                                                    \
+        WORD(prim->r1) = color;                                                                    \
         color = shades[n + 1];                                                                     \
         xy0 = work->xy[c];                                                                         \
         xy1 = work->xy[d];                                                                         \
-        prim[5] = color;                                                                           \
-        prim[6] = xy0;                                                                             \
-        prim[7] = color;                                                                           \
-        prim[8] = xy1;                                                                             \
+        WORD(prim->r2) = color;                                                                    \
+        WORD(prim->x2) = xy0;                                                                      \
+        WORD(prim->r3) = color;                                                                    \
+        WORD(prim->x3) = xy1;                                                                      \
         entry = &work->ot[work->z];                                                                \
-        prim[0] = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G4);                                                   \
+        prim->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G4);                                        \
         *entry = SUB_ADDR(prim);                                                                   \
-        prim += 9;                                                                                 \
-        work->prim = (u8*)prim;                                                                    \
+        prim++;                                                                                    \
+        work->prim = prim;                                                                         \
     }
 
 // Draws the torpedoes with their trails as bands of five quads.
@@ -100,7 +100,7 @@ void SubDrawTrails(void) {
     u32 i;
 
     work->code = SUB_CODE_POLY_G4;
-    work->prim = (u8*)g_SubTrailPrims[g_SubBuffer];
+    work->prim = g_SubTrailPrims[g_SubBuffer];
     work->ot = g_SubOt[g_SubBuffer];
     // Both loops copy one word more than the tables have.
     from = g_SubTrailHeads[0];

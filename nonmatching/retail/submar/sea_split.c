@@ -34,7 +34,6 @@
 //   changes register preference without adding a stack frame.
 #include "../../../src/retail/submar/sea.h"
 
-#define WORD(value) (*(u32*)&(value))
 // Red, green or blue of a corner; 3 is the byte that a primitive has for its command.
 #define RGB(corner, n) (((u8*)&(corner).color)[n])
 

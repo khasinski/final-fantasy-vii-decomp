@@ -99,12 +99,12 @@ void SubDrawDepthLines(void) {
                 if (depth != y) {
 #ifdef RETAIL_JP
                     u32 shade = (((depth >> 2) & 0xFF) << 16) | SUB_CODE_LINE_F3;
-                    *(u_long*)&((LINE_F3*)prim)->r0 = shade;
+                    WORD(((LINE_F3*)prim)->r0) = shade;
                     shade = SUB_LINE_END;
                     ((LINE_F3*)prim)->pad = shade;
 #else
                     color |= SUB_CODE_LINE_F3;
-                    *(u_long*)&((LINE_F3*)prim)->r0 = color;
+                    WORD(((LINE_F3*)prim)->r0) = color;
                     color = SUB_LINE_END;
                     ((LINE_F3*)prim)->pad = color;
 #endif
@@ -113,10 +113,10 @@ void SubDrawDepthLines(void) {
                     u32 shade = ((depth >> 2) & 0xFF) << 16;
 
                     shade |= SUB_CODE_LINE_F2;
-                    *(u_long*)&((LINE_F2*)prim)->r0 = shade;
+                    WORD(((LINE_F2*)prim)->r0) = shade;
 #else
                     color |= SUB_CODE_LINE_F2;
-                    *(u_long*)&((LINE_F2*)prim)->r0 = color;
+                    WORD(((LINE_F2*)prim)->r0) = color;
 #endif
                 }
                 gte_readflg(flag);
@@ -126,9 +126,9 @@ void SubDrawDepthLines(void) {
 
                         gte_stline0(prim);
                         gte_readsxy1(xy);
-                        *(u_long*)&((LINE_F3*)prim)->x1 = xy;
+                        WORD(((LINE_F3*)prim)->x1) = xy;
                         xy = (((u32)xy >> 16) << 16) | (((s16)xy + 2) & 0xFFFF);
-                        *(u_long*)&((LINE_F3*)prim)->x2 = xy;
+                        WORD(((LINE_F3*)prim)->x2) = xy;
                         gte_readsz12(otz, far);
                         if (otz < far) {
                             far = otz;
@@ -138,7 +138,7 @@ void SubDrawDepthLines(void) {
                             break;
                         }
                         entry = &ot[far];
-                        *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
+                        ((LINE_F3*)prim)->tag = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
                         *entry = SUB_ADDR(prim);
                         prim += sizeof(LINE_F3);
                     } else {
@@ -154,7 +154,7 @@ void SubDrawDepthLines(void) {
                             break;
                         }
                         entry = &ot[far];
-                        *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F2);
+                        ((LINE_F2*)prim)->tag = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F2);
                         *entry = SUB_ADDR(prim);
                         prim += sizeof(LINE_F2);
                     }
@@ -231,15 +231,15 @@ void SubDrawMarkers(void) {
             }
             color |= SUB_CODE_LINE_F3;
 #endif
-            *(u_long*)&prim[0].r0 = color;
+            WORD(prim[0].r0) = color;
 #ifdef RETAIL_JP
             prim[0].pad = SUB_LINE_END;
-            *(u_long*)&prim[1].r0 = color;
+            WORD(prim[1].r0) = color;
 #else
-            *(u_long*)&prim[1].r0 = color;
+            WORD(prim[1].r0) = color;
             prim[0].pad = SUB_LINE_END;
 #endif
-            *(u_long*)&prim[1].pad = SUB_LINE_END;
+            WORD(prim[1].pad) = SUB_LINE_END;
             gte_readflg(flag);
             if (flag >= 0) {
                 gte_readsxy2(xy);
@@ -269,8 +269,8 @@ void SubDrawMarkers(void) {
 #endif
                 prim->x2 = x + size;
                 prim->y2 = y + size;
-                *(u_long*)prim = SUB_LENGTH(LINE_F3);
-                *(u_long*)last = (getlen(last) << 24) | SUB_ADDR(prim);
+                prim->tag = SUB_LENGTH(LINE_F3);
+                last->tag = (getlen(last) << 24) | SUB_ADDR(prim);
                 last = prim;
                 prim++;
                 prim->x0 = x - size;
@@ -279,13 +279,13 @@ void SubDrawMarkers(void) {
                 prim->y1 = y + size;
                 prim->x2 = x + size;
                 prim->y2 = y + size;
-                *(u_long*)prim = SUB_LENGTH(LINE_F3);
-                *(u_long*)last = (getlen(last) << 24) | SUB_ADDR(prim);
+                prim->tag = SUB_LENGTH(LINE_F3);
+                last->tag = (getlen(last) << 24) | SUB_ADDR(prim);
                 last = prim;
                 prim++;
             }
         }
         enemy++;
     } while (enemy < &g_SubEnemies[SUB_ENEMIES]);
-    *(u_long*)last |= SUB_LIST_END;
+    last->tag |= SUB_LIST_END;
 }
