@@ -75,7 +75,7 @@ extern int g_GpuLastCb;
 extern u_long g_GpuLastArg;
 extern u_long g_GpuLastTag;
 extern int _qin;
-extern int _qout;
+extern volatile int _qout;
 extern int g_GpuAddQueIntr;
 extern int g_GpuExeQueIntr;
 extern int g_GpuSavedIntr;
@@ -533,6 +533,29 @@ int _param(int x) {
 
 int _addque(int (*exec)(u_long p1, u_long p2), u_long p1, u_long p2) {
     return _addque2(exec, p1, 0, p2);
+}
+
+int _reset(int mode) {
+    g_GpuSavedIntr = SetIntrMask(0);
+    _qout = 0;
+    _qin = _qout;
+    switch ((u_long)mode % 8) {
+    case 0:
+        *DMA2_CHCR = 0x401;
+        *DPCR |= 0x800;
+        *GPU_STATUS = 0;
+        gpu_memset(ctlbuf, 0, sizeof(ctlbuf));
+        gpu_memset((u_char*)_que, 0, sizeof(_que));
+        break;
+    case 1:
+        *DMA2_CHCR = 0x401;
+        *DPCR |= 0x800;
+        *GPU_STATUS = 0x02000000;
+        *GPU_STATUS = 0x01000000;
+        break;
+    }
+    SetIntrMask(g_GpuSavedIntr);
+    return ((u_long)mode % 8) == 0 ? _version(mode) : 0;
 }
 
 

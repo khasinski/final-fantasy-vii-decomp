@@ -32,6 +32,7 @@ extern int n_prim;
 
 int get_tim_addr(unsigned int* addr, TIM_IMAGE* img);
 int get_tmd_addr(TMD* tmd, int obj_no, u_long** t_prim, u_long** v_ofs, u_long** n_ofs);
+int unpack_packet(u_long* prim, TMD_PRIM* tmdprim);
 
 int OpenTIM(u_long* addr) {
     tim = (unsigned int*)addr;
@@ -51,6 +52,47 @@ int OpenTMD(u_long* tmd, int obj_no) {
     u_long len = get_tmd_addr((TMD*)tmd, obj_no, &t_prim, &v_ofs, &n_ofs);
     n_prim = len;
     return len;
+}
+
+TMD_PRIM* ReadTMD(TMD_PRIM* tmdprim) {
+    int n;
+    SVECTOR* v;
+    SVECTOR* norm;
+
+    if ((n = unpack_packet(t_prim, tmdprim)) < 0) {
+        return 0;
+    }
+    v = (SVECTOR*)(tmdprim->v_ofs = v_ofs);
+    norm = (SVECTOR*)(tmdprim->n_ofs = n_ofs);
+
+    tmdprim->n0.vx = norm[tmdprim->norm0].vx;
+    tmdprim->n0.vy = norm[tmdprim->norm0].vy;
+    tmdprim->n0.vz = norm[tmdprim->norm0].vz;
+    tmdprim->n1.vx = norm[tmdprim->norm1].vx;
+    tmdprim->n1.vy = norm[tmdprim->norm1].vy;
+    tmdprim->n1.vz = norm[tmdprim->norm1].vz;
+    tmdprim->n2.vx = norm[tmdprim->norm2].vx;
+    tmdprim->n2.vy = norm[tmdprim->norm2].vy;
+    tmdprim->n2.vz = norm[tmdprim->norm2].vz;
+    t_prim = (u_long*)((u_char*)t_prim + n);
+    tmdprim->n3.vx = norm[tmdprim->norm3].vx;
+    tmdprim->n3.vy = norm[tmdprim->norm3].vy;
+    tmdprim->n3.vz = norm[tmdprim->norm3].vz;
+
+    tmdprim->x0.vx = v[tmdprim->vert0].vx;
+    tmdprim->x0.vy = v[tmdprim->vert0].vy;
+    tmdprim->x0.vz = v[tmdprim->vert0].vz;
+    tmdprim->x1.vx = v[tmdprim->vert1].vx;
+    tmdprim->x1.vy = v[tmdprim->vert1].vy;
+    tmdprim->x1.vz = v[tmdprim->vert1].vz;
+    tmdprim->x2.vx = v[tmdprim->vert2].vx;
+    tmdprim->x2.vy = v[tmdprim->vert2].vy;
+    tmdprim->x2.vz = v[tmdprim->vert2].vz;
+    tmdprim->x3.vx = v[tmdprim->vert3].vx;
+    tmdprim->x3.vy = v[tmdprim->vert3].vy;
+    tmdprim->x3.vz = v[tmdprim->vert3].vz;
+
+    return tmdprim;
 }
 
 int get_tim_addr(unsigned int* timaddr, TIM_IMAGE* img) {

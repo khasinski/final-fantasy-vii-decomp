@@ -8,7 +8,7 @@ retail builds).
 
 | Project | Path / Upstream | License status |
 |---|---|---|
-| `psyz` | `psyz/decomp/src/` (PsyQ 4.0 decompilation) | **Unclear / unspecified for `decomp/src`**: `psyz/LICENSE` lists MIT for `nugget/`, `psyq2elf/`, `samples/`, `ztest/`; MPL 2.0 for `psyz/src/platform/`, `psyz/src/psyz/`; and Unlicensed for `psyz/include`, `psyz/src/psyq`. `decomp/src` is not explicitly listed. |
+| `psyz` | `psyz/decomp/src/` (PsyQ 4.0 decompilation) | **MIT License** (`psyz/decomp/LICENSE`; full text in `docs/licenses/psyz-decomp.txt`). |
 | `rage-racer-decomp` | `src/main/PAL/lib/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
 | `ridge-racer-type-4-decomp` | `src/main/PAL/psyq/` | No LICENSE file in repository. |
 | `parasite-eve-decomp` | `src/main/psyq/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
@@ -31,5 +31,5 @@ rewritten as C.
 | `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (14/16 fns) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
 | `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
 | `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |
-| `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (44/54 fns) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`) and `rage-racer-decomp` (`src/main/PAL/lib/libgpu/`) |
-| `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (4/7 fns) | `psyz` (`decomp/src/libgpu/tmd.c`) |
+| `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (45/54 fns) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`) and `rage-racer-decomp` (`src/main/PAL/lib/libgpu/`) |
+| `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (5/7 fns) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` decompiled for FF7 |

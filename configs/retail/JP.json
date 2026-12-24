@@ -13426,12 +13426,19 @@
         },
         {
           "addresses": {
-            ".text": "0x800449f8",
+            ".text": "0x800448bc",
             "DMA2_CHCR": "0x80062aa8",
+            "DPCR": "0x80062ab8",
             "GPU_STATUS": "0x80062a9c",
-            "_exeque": "0x80045ab8",
+            "SetIntrMask": "0x8003cfec",
             "_qin": "0x80062acc",
             "_qout": "0x80062ad0",
+            "_que": "0x800994d8",
+            "_version": "0x800461f0",
+            "ctlbuf": "0x8006f548",
+            "g_GpuSavedIntr": "0x80062adc",
+            "gpu_memset": "0x800462d0",
+            "_exeque": "0x80045ab8",
             "get_alarm": "0x80046084",
             "set_alarm": "0x80046050",
             "VSync": "0x8003cc8c",
@@ -13439,29 +13446,33 @@
             "g_GpuAlarmEnd": "0x80062ae0"
           },
           "functions": {
-            "_sync": [
+            "_reset": [
               5392,
+              316
+            ],
+            "_sync": [
+              5708,
               328
             ],
             "set_alarm": [
-              5720,
+              6036,
               52
             ]
           }
         },
         {
           "addresses": {
-            ".text": "0x80044b64",
+            ".text": "0x80044a28",
             "GPU_DATA": "0x80062a98",
             "GPU_STATUS": "0x80062a9c"
           },
           "functions": {
             "_version": [
-              5772,
+              6088,
               224
             ],
             "gpu_memset": [
-              5996,
+              6312,
               44
             ]
           }
@@ -13479,7 +13490,11 @@
             "n_ofs": "0x8006f650",
             "n_prim": "0x8006f658",
             "t_prim": "0x8006f654",
-            "v_ofs": "0x8006f64c"
+            "v_ofs": "0x8006f64c",
+            "unpack_packet": "0x800470b8",
+            ".rodata": "0x80010f80",
+            "GetGraphDebug": "0x80043a70",
+            "printf": "0x80042b68"
           },
           "functions": {
             "ReadTIM": [
@@ -13489,19 +13504,13 @@
             "OpenTMD": [
               120,
               64
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".rodata": "0x80010f80",
-            ".text": "0x80046d48",
-            "GetGraphDebug": "0x80043a70",
-            "printf": "0x80042b68"
-          },
-          "functions": {
-            "get_tim_addr": [
+            ],
+            "ReadTMD": [
               184,
+              684
+            ],
+            "get_tim_addr": [
+              868,
               288
             ]
           }
@@ -13509,13 +13518,13 @@
         {
           "addresses": {
             ".rodata": "0x80010f84",
-            ".text": "0x80046d48",
+            ".text": "0x80046a9c",
             "GetGraphDebug": "0x80043a70",
             "printf": "0x80042b68"
           },
           "functions": {
             "get_tmd_addr": [
-              472,
+              1156,
               408
             ]
           }
