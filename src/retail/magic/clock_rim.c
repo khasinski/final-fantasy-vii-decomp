@@ -3,7 +3,6 @@
 #include "clock.h"
 
 #define RIM_DELAY 3
-#define RIM_GROWTH_FRAMES 8
 
 extern s32 g_MagicClockRimModel[];
 

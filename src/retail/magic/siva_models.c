@@ -52,10 +52,10 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
                 addPrim(ot[otz >> (14 - otLen)], ft3);
                 gte_stsxy3(&ft3->x0, &ft3->x1, &ft3->x2);
                 ft3->tpage = face.triangle->tpage;
-                *(u32*)&ft3->r0 = face.triangle->color;
-                *(u32*)&ft3->u0 = face.triangle->uv0;
-                *(u16*)&ft3->u1 = face.triangle->uv1;
-                *(u16*)&ft3->u2 = face.triangle->uv2;
+                PRIM_WORD(ft3->r0) = face.triangle->color;
+                PRIM_WORD(ft3->u0) = face.triangle->uv0;
+                PRIM_HALF(ft3->u1) = face.triangle->uv1;
+                PRIM_HALF(ft3->u2) = face.triangle->uv2;
                 ft3++;
             }
         }
@@ -86,11 +86,11 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
                 gte_stotz(&otz);
                 ft4->tag = PRIM_LENGTH(9);
                 addPrim(ot[otz >> (14 - otLen)], ft4);
-                *(u32*)&ft4->r0 = face.quad->color;
-                *(u32*)&ft4->u0 = face.quad->uv0;
-                *(u16*)&ft4->u1 = face.quad->uv1;
-                *(u16*)&ft4->u2 = face.quad->uv2;
-                *(u16*)&ft4->u3 = face.quad->uv3;
+                PRIM_WORD(ft4->r0) = face.quad->color;
+                PRIM_WORD(ft4->u0) = face.quad->uv0;
+                PRIM_HALF(ft4->u1) = face.quad->uv1;
+                PRIM_HALF(ft4->u2) = face.quad->uv2;
+                PRIM_HALF(ft4->u3) = face.quad->uv3;
                 ft4->tpage = face.quad->tpage;
                 ft4++;
             }
@@ -152,9 +152,9 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
             gte_dpcs();
             gte_strgb(&poly->r0);
             poly->code = MODEL_FT3_CODE | PRIM_TRANS;
-            *(u32*)&poly->u0 = face.triangle->uv0;
-            *(u16*)&poly->u1 = face.triangle->uv1;
-            *(u16*)&poly->u2 = face.triangle->uv2;
+            PRIM_WORD(poly->u0) = face.triangle->uv0;
+            PRIM_HALF(poly->u1) = face.triangle->uv1;
+            PRIM_HALF(poly->u2) = face.triangle->uv2;
             poly++;
         }
         face.triangle++;

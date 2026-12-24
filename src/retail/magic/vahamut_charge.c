@@ -83,8 +83,8 @@ void MagicDrawChargeLine(void) {
                       (long*)&line->x1, (long*)&line->x1, &g_MagicLineWork->depth, &g_MagicLineWork->flag);
     if (!(g_MagicLineWork->flag & GTE_CLIP_FLAGS)) {
         line->tag = PRIM_LENGTH(4);
-        *(u32*)&line->r0 = (PRIM_LINE_G2 | PRIM_TRANS) << 24 | 0xFFFF;
-        *(u32*)&line->r1 = 0x02008080;
+        PRIM_WORD(line->r0) = (PRIM_LINE_G2 | PRIM_TRANS) << 24 | 0xFFFF;
+        PRIM_WORD(line->r1) = 0x02008080;
         AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }

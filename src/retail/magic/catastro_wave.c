@@ -4,12 +4,14 @@
 #include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
-#define WAVE_FRAMES 138
+#define WAVE_FRAMES (PHASE_WAIT + PHASE_BEAM + 4) // until MagicFadeStage has made the screen white
 #define WAVE_COLUMNS 32
 #define WAVE_ROWS 16
 #define WAVE_STEP 768
+#define TILE_TEXELS 8
+#define PICTURE_X 896 // in the video memory
 #define PUSH_RANGE 2000
-#define PUSH_HEIGHT 500
+#define PUSH_DEPTH 500
 #define GREY_GT4 ((PRIM_POLY_GT4 << 24) | 0x808080)
 
 typedef struct {
@@ -22,14 +24,14 @@ extern MATRIX g_MagicWavePlace;
 extern MagicWaveWork* g_MagicWaveWork; // in the scratchpad
 extern s32 g_MagicWaveBuffer;
 extern SVECTOR g_MagicWavePos;
-extern s32 g_MagicWaveZ;
+extern MATRIX g_MagicScene; // t[2] is the z of the centre of the targets
 extern SVECTOR g_MagicWavePoints[WAVE_COLUMNS + 1][WAVE_ROWS + 1];
 extern MagicTileGT4 g_MagicWaveTiles[WAVE_COLUMNS][WAVE_ROWS];
 
 void MagicRenderStage(SVECTOR* pos, RECT* rect);
 
 // Takes the picture of the stage and lays it on a flat grid.
-void MagicInitWave(SVECTOR* pos, RECT* screen) {
+void MagicInitWave(SVECTOR* pos, RECT* picture) {
     MagicTileGT4* tile;
     POLY_GT4* poly;
     s32 i;
@@ -37,7 +39,7 @@ void MagicInitWave(SVECTOR* pos, RECT* screen) {
     s32 k;
 
     pos->vy = ReadGeomScreen() * 24;
-    MagicRenderStage(pos, screen);
+    MagicRenderStage(pos, picture);
     for (i = 0; i < WAVE_COLUMNS; i++) {
         for (j = 0; j < WAVE_ROWS; j++) {
             tile = &g_MagicWaveTiles[i][j];
@@ -49,11 +51,11 @@ void MagicInitWave(SVECTOR* pos, RECT* screen) {
                 poly = &tile->prims[k];
                 poly->tag = PRIM_LENGTH(12);
                 PRIM_WORD(poly->r3) = PRIM_WORD(poly->r2) = PRIM_WORD(poly->r1) = PRIM_WORD(poly->r0) = GREY_GT4;
-                poly->u0 = poly->u2 = j * 8;
-                poly->u1 = poly->u3 = (j + 1) * 8 - (j >= WAVE_ROWS - 1);
-                poly->v0 = poly->v1 = i * 8;
-                poly->v2 = poly->v3 = (i + 1) * 8 - (i >= WAVE_COLUMNS - 1);
-                poly->tpage = TPAGE(2, 2, 896, 0);
+                poly->u0 = poly->u2 = j * TILE_TEXELS;
+                poly->u1 = poly->u3 = (j + 1) * TILE_TEXELS - (j >= WAVE_ROWS - 1);
+                poly->v0 = poly->v1 = i * TILE_TEXELS;
+                poly->v2 = poly->v3 = (i + 1) * TILE_TEXELS - (i >= WAVE_COLUMNS - 1);
+                poly->tpage = TPAGE(2, 2, PICTURE_X, 0);
             }
         }
     }
@@ -107,13 +109,13 @@ void MagicPushWave(SVECTOR* pos) {
     s32 dx;
     s32 dz;
     s32 amount;
-    s32 height;
+    s32 depth;
     s32 shade;
     s32 i;
     s32 j;
 
     x = pos->vx;
-    z = pos->vz - g_MagicWaveZ;
+    z = pos->vz - g_MagicScene.t[2];
     left = (x - PUSH_RANGE) / WAVE_STEP + WAVE_COLUMNS / 2;
     if (left <= 0) {
         left = 1;
@@ -136,11 +138,11 @@ void MagicPushWave(SVECTOR* pos) {
             dz = (j - WAVE_ROWS / 2) * WAVE_STEP - z;
             amount = SquareRoot0(dx * dx + dz * dz) * 0x1000 / PUSH_RANGE;
             amount = 0x1000 - amount * amount / 0x1000;
-            height = amount * PUSH_HEIGHT >> 12;
-            if (g_MagicWavePoints[i][j].vy < height) {
+            depth = amount * PUSH_DEPTH >> 12;
+            if (g_MagicWavePoints[i][j].vy < depth) {
                 shade = (-(amount * 96) >> 12) + 128;
                 shade = (PRIM_POLY_GT4 << 24) | (shade << 16) | (shade << 8) | shade;
-                g_MagicWavePoints[i][j].vy = height;
+                g_MagicWavePoints[i][j].vy = depth;
                 PRIM_WORD(g_MagicWaveTiles[i][j].prims[0].r0) =
                     PRIM_WORD(g_MagicWaveTiles[i][j].prims[1].r0) =
                         PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[0].r1) =
@@ -157,13 +159,13 @@ void MagicPushWave(SVECTOR* pos) {
 // The piece of ground that the beam can push down. It shows the stage as seen from above, which is drawn into the
 // video memory in the first frame.
 void MagicUpdateRipple(void) {
-    RECT screen = {0x380, 0, 0x80, 0x100};
+    RECT picture = {PICTURE_X, 0, WAVE_ROWS * TILE_TEXELS, WAVE_COLUMNS * TILE_TEXELS};
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
 
     if (effect->frame == 0) {
-        g_MagicWavePos.vz = g_MagicWaveZ;
-        MagicInitWave(&g_MagicWavePos, &screen);
+        g_MagicWavePos.vz = g_MagicScene.t[2];
+        MagicInitWave(&g_MagicWavePos, &picture);
         g_MagicWavePos.vy = 0;
     }
     MagicDrawWave(&g_MagicWavePos);

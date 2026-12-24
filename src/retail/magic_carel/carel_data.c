@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The descriptors and settings of the effect carel, after its pictures and models.
+// The tables of the effect carel. It has no pictures and models of its own.
 #include "../magic/effect_data.h"
 
 u8 g_MagicSparkleColumns[9] = {0, 0x20, 0x40, 0x60, 0x80, 0xA0, 0xC0, 0xE0, 0};

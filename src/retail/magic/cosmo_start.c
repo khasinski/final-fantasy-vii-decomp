@@ -6,14 +6,14 @@
 #define SPARKS_FRAME 50
 #define BURST_FRAME 135
 #define BEAM_FRAME 140
-#define PILLAR_FRAME 170 // the beam has arrived at the targets
+#define PILLAR_FRAME 170 // the beam has gone out
 #define HIT_FRAME 230
 #define ATTACK_FRAMES 250
 
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
 
-// An orb gathers strength above the caster and sends a beam to the targets, where a pillar of light rises.
+// An orb gathers strength above the caster and sends a beam towards the targets, where a pillar of light rises then.
 void MagicUpdateAttack(void) {
     MagicCosmoEffect* effect = CURRENT_EFFECT;
     MagicCosmoEffect* child;
@@ -48,7 +48,7 @@ void MagicUpdateAttack(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (effect->frame >= PILLAR_FRAME && effect->frame < PILLAR_FRAME + 30 && effect->frame % 5 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
         child->pos.vx = g_MagicTargetCenter.vx;
         child->pos.vy = g_MagicTargetCenter.vy;
         child->pos.vz = g_MagicTargetCenter.vz;
@@ -72,11 +72,7 @@ void MagicUpdateAttack(void) {
         PLAY_SOUND_AT(&child->pos, AKAO_PLAY_SLOT1, 0x25A);
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 12);

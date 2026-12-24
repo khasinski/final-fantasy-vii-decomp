@@ -16,8 +16,8 @@ void MagicDrawBall(void) {
     s32 scale;
     EffectPosSlot* effect = CURRENT_EFFECT;
 
-    scale = (s16)(rsin(effect->frame * 51) * 2048 >> 16) * 128 + 0x1000;
-    BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0);
+    scale = (rsin(effect->frame * 51) * 2048 >> 16) * 128 + 0x1000;
+    BattleSetBillboardMatrix(&effect->pos, (s16)scale, 0); // the cast is needed by the compiler
     g_MagicCore.frameIndex = effect->frame % 2;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCore, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicLayerScale.vx = g_MagicLayerScale.vy = g_MagicLayerScale.vz = scale;

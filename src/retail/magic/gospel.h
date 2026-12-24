@@ -14,13 +14,13 @@ typedef struct {
 } MagicParticle;
 
 typedef struct {
-    s16 startFrame; // of a chunk: its shape
+    s16 startFrame; // of an angel: its shape; of a burst: its colour; of MagicUpdateTarget: the target
     s16 frame;
-    SVECTOR pos;    // of a chunk, vx: its distance from the middle, vz: how fast it falls
+    SVECTOR pos;    // of an angel, vx: its distance from the middle, vz: its step down or up a frame
     SVECTOR angles; // of a flare: how far it flies
-    s16 size;
+    s16 size; // of a flare, a burst and a disc
     s16 pad16;
-    s16 spin;
+    s16 spin; // of an angel
     s16 pad1A[3];
 } MagicGospelEffect;
 
@@ -30,12 +30,12 @@ extern MagicGospelEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene;
 extern s32 g_MagicHitTargets;
-extern ScaleWork* g_MagicChunkWork;
+extern ScaleWork* g_MagicAngelWork;
 extern ScaleWork* g_MagicShaftWork;
 extern ScaleWork* g_MagicColumnWork;
 
-#define CHUNK_SHAPES 10
-extern SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES];
+#define ANGEL_SHAPES 10
+extern SVECTOR* g_MagicAngelShapes[ANGEL_SHAPES];
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 

@@ -65,6 +65,7 @@ void MagicDrawFallingLight(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     s16 level;
+    s16 scale;
 
     level = 8;
     if (effect->frame >= FALL_FRAMES - 8) {
@@ -75,7 +76,8 @@ void MagicDrawFallingLight(void) {
     pos.vx += effect->pos.vx;
     pos.vz += effect->pos.vz;
     pos.vy = effect->pos.vy;
-    BattleSetBillboardMatrix(&pos, (s16)(((rsin(effect->frame * 0x300) << 11) >> 12) + 0x1000), 0);
+    scale = ((rsin(effect->frame * 0x300) << 11) >> 12) + 0x1000;
+    BattleSetBillboardMatrix(&pos, scale, 0);
     g_MagicFallingLight.color.r = g_MagicFallingLight.color.g = g_MagicFallingLight.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFallingLight, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -129,7 +131,8 @@ void MagicDrawCrystal(void) {
     }
 }
 
-// Lights and crystals rain down around the middle of the targets, then flashes surround each of them.
+// Lights and crystals rain down around the middle of the targets while small flashes surround each of them. Larger ones
+// come with the hit.
 void MagicUpdateCross(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
     MagicCrossEffect* child;
@@ -170,11 +173,7 @@ void MagicUpdateCross(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
         BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 67 && effect->frame < 74 && effect->frame % CROSS_FLASH_INTERVAL == 0) {

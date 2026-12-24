@@ -7,12 +7,12 @@
 #endif
 
 #ifndef MAGIC_PAGE_TASKS
-#define MAGIC_PAGE_TASKS 1 // tasks that are left when the effect is over
+#define MAGIC_PAGE_TASKS 1 // tasks that are left when the effect is over, this one included
 #endif
 
 extern u8 g_MagicPages[2][MAGIC_PAGE_STRIDE];
 
-// Gives the effect the page for the primitives of this frame, and ends when nothing else of the effect is left.
+// Gives the effect the page for the primitives of this frame, and ends when only MAGIC_PAGE_TASKS tasks are left.
 void MagicFlipPage(void) {
     MagicPageEffect* effect = CURRENT_EFFECT;
 

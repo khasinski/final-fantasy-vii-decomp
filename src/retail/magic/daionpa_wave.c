@@ -15,7 +15,7 @@ extern WAVE_OFFSET g_MagicOffsetX; // the centre of the projection, to put it ba
 extern WAVE_OFFSET g_MagicOffsetY;
 
 #define WAVE_FRAMES 30
-#define WAVE_FADE_FRAMES 8
+#define WAVE_FADE_FRAMES 8 // it fades out for one frame less, so a level of 1 is left at the end
 
 // Rings that stretch along their axis in the middle of the screen, wherever the camera looks. The first release puts
 // them higher instead of moving the centre of the projection.

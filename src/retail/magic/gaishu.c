@@ -24,7 +24,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR rotation;
     s16 pad14[5];
-    s16 caster;
+    s16 caster; // not read
 } MagicGlowEffect;
 
 extern MagicGlowEffect g_BattleEffectSlots[];
@@ -193,11 +193,7 @@ void MagicUpdateGlow(void) {
         child->pos.vz = g_MagicCenter.vz;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect dokufuki, after its pictures and models.
+// The animations, descriptors and settings of the effect dokufuki, after its pictures.
 #include "../magic/effect_data.h"
 
 SPRITE_ANIM(16) g_MagicPuffAnimation = {

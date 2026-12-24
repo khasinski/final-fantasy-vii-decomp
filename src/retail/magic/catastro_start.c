@@ -3,10 +3,11 @@
 #include "summon_camera.h"
 
 #define PAGE_SIZE 0x8000
-#define HIT_FRAMES 90
-#define HIT_INTERVAL 9 // for each of the ten hits
+#define HITS 10
+#define HIT_INTERVAL 9
+#define HIT_FRAMES (HITS * HIT_INTERVAL) // shared out among the targets
 #define TRAIL_FRAME 30
-#define BEAM_DELAY 15 // while the beam grows out of the weapon
+#define BEAM_DELAY 15 // the beam still points where the weapon does, CHARGE_FRAMES in catastro_sequence.c
 
 typedef struct {
     s16 target;
@@ -15,9 +16,9 @@ typedef struct {
 
 extern MATRIX* g_MagicWeaponMatrix;
 extern SVECTOR g_MagicWeaponEnd;
-extern MagicCatastroEffect* g_MagicRippleEffect;
+extern MagicCatastroEffect* g_MagicRippleEffect; // never read
 extern s32 g_MagicHitCount;
-extern MagicTargetEntry g_MagicTargetOrder[NUM_BATTLE_ACTOR];
+extern MagicTargetEntry g_MagicTargetOrder[HITS];
 extern u8 g_MagicPages[2][PAGE_SIZE];
 extern SVECTOR g_MagicSceneAngles;
 extern MATRIX g_MagicScene;
@@ -76,7 +77,7 @@ void MagicUpdateSequence(void) {
             }
             if (frame >= BEAM_DELAY) {
                 frame -= BEAM_DELAY;
-                if (frame % HIT_INTERVAL == HIT_INTERVAL / 2 && g_MagicHitCount < NUM_BATTLE_ACTOR) {
+                if (frame % HIT_INTERVAL == HIT_INTERVAL / 2 && g_MagicHitCount < HITS) {
                     event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = g_MagicTargetOrder[g_MagicHitCount].target;
                     event->u.hit = g_MagicTargetOrder[g_MagicHitCount].hit;
@@ -100,7 +101,7 @@ void MagicUpdateSequence(void) {
     }
 }
 
-// The effect flips the pages itself: its frame is the page in use.
+// The effect flips the pages itself: its frame is the number of the page to use next.
 void MagicFlipPage(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
 
@@ -120,7 +121,7 @@ void MagicSortTargets(void) {
 
     count = 0;
     for (target = 0; target < NUM_BATTLE_ACTOR; target++) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+        for (i = 0; i < HITS; i++) {
             if (g_BattleTargetSlots[i] == target) {
                 g_MagicTargetOrder[count].target = target;
                 g_MagicTargetOrder[count].hit = i;
@@ -146,11 +147,12 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicScene.t[1] = 0;
     g_MagicScene.t[2] = g_MagicBeamTarget.vz;
     time = HIT_FRAMES / BattleCountSetBits(targets);
+    // For each target: first straight to it, then in a bend towards the next.
     g_MagicMoveTime = time;
-    g_MagicTurnTime = time / 2;
-    g_MagicStayTime = time - time / 2;
+    g_MagicReachTime = time / 2;
+    g_MagicBendTime = time - time / 2;
     MagicSortTargets();
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)].pos = g_MagicBeamTarget;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSequence)].pos = g_MagicBeamTarget; // not read
     BattleEffectRegister(MagicMoveCaster);
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicScene, caster);
     g_BattleMenuLocked = 1;

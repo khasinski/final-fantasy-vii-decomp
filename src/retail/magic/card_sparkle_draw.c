@@ -4,7 +4,7 @@
 
 extern u8 g_MagicSparkleColumns[];
 
-// A sparkle runs through the pictures of its row. The last row of the texture has one less.
+// A sparkle runs through the eight pictures of its row and ends with the first again, but not in the row at 0x80.
 void MagicDrawSparkle(void) {
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     s32 frame;

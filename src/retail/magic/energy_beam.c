@@ -8,7 +8,7 @@ extern s32 g_MagicBeamModel[];
 extern s32 g_MagicBeamGlowModel[];
 extern SVECTOR g_MagicBeamRotation;
 
-// The beam gets thinner while it stretches towards the target.
+// The beam gets thinner while it stretches: it reaches the target in frame 6, goes on beyond it and fades.
 void MagicDrawBeam(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
     MATRIX world;

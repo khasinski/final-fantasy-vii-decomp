@@ -22,7 +22,7 @@ SVECTOR g_MagicBlastAngles = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {g_GaiseiBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicGlowAngles = {0, 0, 0};
 ModelRenderDesc g_MagicGlow = {g_GaiseiGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-#ifndef RETAIL_JP // the shards make no splash yet
+#ifndef RETAIL_JP // there the ground makes no splash when it breaks
 VECTOR g_MagicSplashScale = {0x1000, -0x800, 0x1000};
 SVECTOR g_MagicSplashAngles = {0, 0, 0};
 ModelRenderDesc g_MagicSplash = {g_GaiseiGroundModel, 0, 0, 96, TPAGE(0, 1, 0, 0), 0};

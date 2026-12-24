@@ -2,6 +2,7 @@
 
 #include "card.h"
 
+// A task is still drawn in the frame DRAW_FRAMES, TURN_FRAMES or STRIKE_FRAMES, and ends with it.
 #define DRAW_FRAMES 18
 #define RISE_FRAME 8 // the card has turned upright and shoots up
 #define TURN_FRAMES 48
@@ -17,7 +18,7 @@
     (desc)->tpage = BLEND_ADD;                                                                                         \
     (desc)->clut = 0
 
-// Swing the card away from the caster, then accelerate it upwards.
+// Swing the card from the feet of the caster forwards and up, then accelerate it upwards.
 void MagicCardDraw(void) {
     SVECTOR angles;
     SVECTOR facing;
@@ -68,7 +69,8 @@ void MagicCardDraw(void) {
     }
 }
 
-// Show the card in camera space before launching it at the target.
+// Show the card in camera space before launching it at the target: it comes down into the view,
+// floats down and up once, makes half a turn and drops out.
 void MagicCardTurn(void) {
     SVECTOR tilt;
     SVECTOR facing;
@@ -107,7 +109,7 @@ void MagicCardTurn(void) {
                 effect->velocity.vy = 1;
             }
         } else if (effect->frame < 40) {
-            effect->pos.vy = (u32)(rsin((effect->frame - 8) << 7) * 3) >> 9;
+            effect->pos.vy = (rsin((effect->frame - 8) << 7) * 24) >> 12;
             if (effect->frame >= 22 && effect->frame < 34) {
                 effect->yaw -= 170;
             }
@@ -232,7 +234,7 @@ void MagicCardSequence(void) {
     }
 }
 
-// The card appears above the hand of the caster and faces the same way.
+// The point the card swings about lies above the head of the caster. The card faces the same way as the caster.
 void MagicCardSetOrigin(void) {
     SVECTOR angles;
     MATRIX rotation;

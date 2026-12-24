@@ -53,8 +53,8 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         gte_ldv0(&work->vertices[1]);
         gte_rtps();
         color = *(u32*)&g_MagicStars[i].color;
-        *(u32*)&line->r1 = 0x10304;
-        *(u32*)&line->r0 = color;
+        PRIM_WORD(line->r1) = 0x10304;
+        PRIM_WORD(line->r0) = color;
         if (!g_BattlePaused) {
             g_MagicStars[i].x += g_MagicStars[i].speedX;
             g_MagicStars[i].y += g_MagicStars[i].speedY;

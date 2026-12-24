@@ -144,8 +144,8 @@ void MagicDrawSpear(void) {
             &g_MagicSpearWork->flag);
         if (!(g_MagicSpearWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(8);
-            *(u32*)&poly->r0 = *(u32*)&poly->r1 = G4_CODE_TRANS;
-            *(u32*)&poly->r2 = *(u32*)&poly->r3 = G4_CODE_TRANS | 0x400080;
+            PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
+            PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = G4_CODE_TRANS | 0x400080;
             AddPrim(&g_cDb->ot[g_MagicSpearWork->depth >> 2], poly);
             g_BattlePrim = poly + 1;
         }

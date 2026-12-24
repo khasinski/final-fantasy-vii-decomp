@@ -53,11 +53,7 @@ void MagicUpdateWave(void) {
             }
         }
         if (effect->frame == 40) {
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
         }
         if (++effect->frame == 60) {
             effect->startFrame = EFFECT_DONE;

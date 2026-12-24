@@ -2,19 +2,19 @@
 #include "gospel.h"
 #include "effect_prims.h"
 
-// The scene gets dark but for a disc on the ground, and a beam of light comes down there.
+// The scene gets dark but for a disc on the ground, with puddles on it. Then clouds whirl in the sky.
 #define DARKEN_FRAMES 25
 #define DARK_FRAMES 10
 #define OPEN_FRAMES 30
-#define DISC_RADIUS 0xA00
-#define DISC_GROWTH 0x3E00
-#define BEAM_FRAMES 40
-#define BEAM_END_FRAMES 30
+#define DISC_SCALE 0xA00
+#define DISC_GROWTH 0x3E00 // of the scale
+#define PUDDLES_FRAMES 40
+#define SKY_FRAMES 30
 
 #define DOME_SIDES 32
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 166
-#define F4_CODE ((PRIM_POLY_F4 | PRIM_TRANS) << 24)
+#define F4_CODE_TRANS ((PRIM_POLY_F4 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR inner[DOME_SIDES];
@@ -31,11 +31,12 @@ extern MagicDomeWork* g_MagicDomeWork;
 
 #define SET_SIDE(side)                                                                                                 \
     (side)->tag = PRIM_LENGTH(5);                                                                                      \
-    *(u32*)&(side)->r0 = color | F4_CODE
+    PRIM_WORD((side)->r0) = color | F4_CODE_TRANS
 
 // Darkens the scene but for a disc on the ground with a soft edge: the color is subtracted from everything outside of
-// the ring, up to the borders of the screen. The far half comes first, then the near one.
-void MagicDrawDome(s32 color, s32 radius) {
+// the ring, up to the borders of the screen. The first half of the ring reaches up to the top of the screen, the second
+// one down to the bottom.
+void MagicDrawDome(s32 color, s32 scale) {
     u_long* ot;
     u_long* depthOt;
     POLY_G4* wall;
@@ -46,7 +47,7 @@ void MagicDrawDome(s32 color, s32 radius) {
 
     CompMatrix(&g_MagicView, &g_MagicDomePlace, &g_MagicDomeWork->matrix);
     BattleMatrixOrthonormalize(&g_MagicDomeWork->matrix);
-    g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = radius;
+    g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = scale;
     ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
     SetRotMatrix(&g_MagicDomeWork->matrix);
     SetTransMatrix(&g_MagicDomeWork->matrix);
@@ -71,8 +72,8 @@ void MagicDrawDome(s32 color, s32 radius) {
             depthOt = &g_cDb->ot[depth >> 2];
             BattleAddDrawModePrim(depthOt, BLEND_ADD);
             wall->tag = PRIM_LENGTH(8);
-            *(u32*)&wall->r0 = *(u32*)&wall->r1 = color | G4_CODE_TRANS;
-            *(u32*)&wall->r2 = *(u32*)&wall->r3 = 0;
+            PRIM_WORD(wall->r0) = PRIM_WORD(wall->r1) = color | G4_CODE_TRANS;
+            PRIM_WORD(wall->r2) = PRIM_WORD(wall->r3) = 0;
             AddPrim(depthOt, wall);
             side = (POLY_F4*)(wall + 1);
             SET_SIDE(side);
@@ -126,8 +127,8 @@ void MagicDrawDome(s32 color, s32 radius) {
             (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
         if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
             wall->tag = PRIM_LENGTH(8);
-            *(u32*)&wall->r0 = *(u32*)&wall->r1 = G4_CODE_TRANS;
-            *(u32*)&wall->r2 = *(u32*)&wall->r3 = color;
+            PRIM_WORD(wall->r0) = PRIM_WORD(wall->r1) = G4_CODE_TRANS;
+            PRIM_WORD(wall->r2) = PRIM_WORD(wall->r3) = color;
             AddPrim(ot, wall);
             side = (POLY_F4*)(wall + 1);
             SET_SIDE(side);
@@ -177,75 +178,75 @@ void MagicDrawDome(s32 color, s32 radius) {
     g_MagicPrimBuffer = wall;
 }
 
-extern ModelRenderDesc g_MagicBeam;
-extern MATRIX g_MagicBeamPlace;
-extern MATRIX* g_MagicBeamMatrix;
-extern ModelRenderDesc g_MagicBeamEnd;
-extern MATRIX g_MagicBeamEndPlace;
-extern MATRIX* g_MagicBeamEndMatrix;
+extern ModelRenderDesc g_MagicPuddles;
+extern MATRIX g_MagicPuddlesPlace;
+extern MATRIX* g_MagicPuddlesMatrix;
+extern ModelRenderDesc g_MagicSky;
+extern MATRIX g_MagicSkyPlace;
+extern MATRIX* g_MagicSkyMatrix;
 
 void MagicUpdateDome(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 color;
-    s32 radius;
+    s32 scale;
 
     frame = effect->frame;
     if (frame < DARKEN_FRAMES) {
-        radius = DISC_RADIUS;
+        scale = DISC_SCALE;
         frame = frame * 0x1000 / DARKEN_FRAMES;
         color = frame * 255 >> 12;
         color = color | (color << 8) | (color << 16);
     } else if ((frame -= DARKEN_FRAMES) < DARK_FRAMES) {
         color = 0xFFFFFF;
-        radius = DISC_RADIUS;
+        scale = DISC_SCALE;
     } else if ((frame -= DARK_FRAMES) < OPEN_FRAMES) {
         frame = frame * 0x1000 / OPEN_FRAMES;
         color = 0xFFFFFF;
-        radius = (frame * DISC_GROWTH >> 12) + DISC_RADIUS;
+        scale = (frame * DISC_GROWTH >> 12) + DISC_SCALE;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    MagicDrawDome(color, radius);
+    MagicDrawDome(color, scale);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-void MagicDrawBeam(void) {
+void MagicDrawPuddles(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
-    if (frame < BEAM_FRAMES) {
-        g_MagicBeam.uvOffset = (u32)(frame * 0x1000 / BEAM_FRAMES) >> 8;
+    if (frame < PUDDLES_FRAMES) {
+        g_MagicPuddles.uvOffset = frame * 0x1000 / PUDDLES_FRAMES * 16 >> 12;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    CompMatrix(&g_MagicView, &g_MagicBeamPlace, g_MagicBeamMatrix);
-    SetRotMatrix(g_MagicBeamMatrix);
-    SetTransMatrix(g_MagicBeamMatrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeam, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
+    CompMatrix(&g_MagicView, &g_MagicPuddlesPlace, g_MagicPuddlesMatrix);
+    SetRotMatrix(g_MagicPuddlesMatrix);
+    SetTransMatrix(g_MagicPuddlesMatrix);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPuddles, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-void MagicDrawBeamEnd(void) {
+void MagicDrawSky(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
 
-    CompMatrix(&g_MagicView, &g_MagicBeamEndPlace, g_MagicBeamEndMatrix);
-    SetRotMatrix(g_MagicBeamEndMatrix);
-    SetTransMatrix(g_MagicBeamEndMatrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBeamEnd, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
+    CompMatrix(&g_MagicView, &g_MagicSkyPlace, g_MagicSkyMatrix);
+    SetRotMatrix(g_MagicSkyMatrix);
+    SetTransMatrix(g_MagicSkyMatrix);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSky, &g_cDb->ot[4095], 0, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= BEAM_END_FRAMES) {
+        if (effect->frame >= SKY_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         } else {
-            RotMatrixY(-4, &g_MagicBeamEndPlace);
+            RotMatrixY(-4, &g_MagicSkyPlace);
         }
     }
 }

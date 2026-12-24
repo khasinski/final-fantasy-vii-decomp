@@ -22,15 +22,15 @@ void MagicDrawBand(void) {
     end = BAND_WIDTH;
     for (i = 0; i < BAND_LINES; i++) {
         row = i * 7 / 10 << 8;
-        *(u32*)&prim->x0 = start;
-        *(u32*)&prim->x1 = end;
-        *(u32*)&prim->x2 = start + (2 << 16);
-        *(u32*)&prim->x3 = end + (2 << 16);
-        *(u32*)&prim->u0 = left + row;
-        *(u32*)&prim->u1 = right + row;
-        *(u32*)&prim->u2 = left + row + 0x10000;
-        *(u32*)&prim->u3 = right + row + 0x10000;
-        *(u32*)&prim->r0 = 0x606060;
+        PRIM_WORD(prim->x0) = start;
+        PRIM_WORD(prim->x1) = end;
+        PRIM_WORD(prim->x2) = start + (2 << 16);
+        PRIM_WORD(prim->x3) = end + (2 << 16);
+        PRIM_WORD(prim->u0) = left + row;
+        PRIM_WORD(prim->u1) = right + row;
+        PRIM_WORD(prim->u2) = left + row + 0x10000;
+        PRIM_WORD(prim->u3) = right + row + 0x10000;
+        PRIM_WORD(prim->r0) = 0x606060;
         setlen(prim, 9);
         setcode(prim, PRIM_POLY_FT4 | PRIM_TRANS);
         start += 1 << 16;

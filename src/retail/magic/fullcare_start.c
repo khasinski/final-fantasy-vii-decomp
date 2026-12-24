@@ -12,7 +12,7 @@ void MagicInitPalettes(void) {
 
     for (i = 0; i < COLORS; i++) {
         for (j = 0; j < COLORS; j++) {
-            g_MagicPalettes[i][j] = colors[(j + i) & 0xF];
+            g_MagicPalettes[i][j] = colors[(j + i) & (COLORS - 1)];
         }
     }
 }

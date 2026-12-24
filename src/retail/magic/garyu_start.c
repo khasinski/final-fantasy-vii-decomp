@@ -2,13 +2,16 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
 
-#define FLAG_HIT 0x40
 #ifdef RETAIL_JP
 #define IS_TARGET(i, mask) ((1 << (i)) & g_MagicTargets)
 #else
 #define IS_TARGET(i, mask) (mask = 1 << (i), g_MagicTargets & mask)
 #endif
+
+// g_MagicTornadoFlags for MagicWaitForFlag
+#define FLAG_HIT 0x40
 #define FLAG_ENDED 0x80
+
 #define LIFT ((MagicLiftEffect*)child)
 #define FLASH ((MagicFlashEffect*)child)
 
@@ -164,7 +167,7 @@ void MagicBeginAnimation(void) {
 void MagicWaitForFlag(void) {
     MagicTornadoEffect* effect = CURRENT_EFFECT;
 
-    if (g_MagicTornadoFlags & effect->index) {
+    if (g_MagicTornadoFlags & effect->value) {
         if (++effect->frame >= 6) {
             effect->startFrame = EFFECT_DONE;
         }
@@ -174,7 +177,7 @@ void MagicWaitForFlag(void) {
 // MagicSelectPage, but it ends with the tornado and not as the last effect.
 void MagicSelectTornadoPage(void) {
     g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
-    if (g_MagicTornadoFlags < 0) {
+    if (g_MagicTornadoFlags & TORNADO_DONE) {
         *g_MagicPageTask = EFFECT_DONE;
     }
 }
@@ -183,7 +186,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicPages = (u8*)g_MagicTexture;
     g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectTornadoPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_HIT;
+    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].value = FLAG_HIT;
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
@@ -192,7 +195,7 @@ void MagicStart(s32 targets, s32 caster) {
 
 // The second mask. An attack at the caster itself ends the tornado.
 void MagicStartAlternate(s32 targets, s32 caster) {
-    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_ENDED;
+    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].value = FLAG_ENDED;
     g_MagicTornadoFlags &= ~TORNADO_WAITING;
     if (targets == (1 << caster)) {
         g_MagicTornadoFlags |= TORNADO_CANCELLED;

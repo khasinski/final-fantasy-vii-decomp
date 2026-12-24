@@ -1,22 +1,26 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "rising_sparkle.h"
 
+#define STEP_WORK ((VectorWork*)0x1F800000)
+#define SPARKLE_FADE_FRAME 13
+#define SPARKLE_FADE_FRAMES 4
+
 extern BattleSpriteDesc g_MagicSparkle;
 
 // It turns upwards as it slows down.
 void MagicDrawSparkle(void) {
-    SVECTOR* step = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
+    SVECTOR* step = &STEP_WORK->vector;
+    MATRIX* matrix = &STEP_WORK->matrix;
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
-    if (frame < 13) {
+    if (frame < SPARKLE_FADE_FRAME) {
         g_MagicSparkle.r = g_MagicSparkle.g = g_MagicSparkle.b = 0x80;
     } else {
-        frame -= 13;
-        if (frame < 4) {
-            g_MagicSparkle.r = g_MagicSparkle.g = g_MagicSparkle.b = -(frame << 7) / 4 + 0x80;
+        frame -= SPARKLE_FADE_FRAME;
+        if (frame < SPARKLE_FADE_FRAMES) {
+            g_MagicSparkle.r = g_MagicSparkle.g = g_MagicSparkle.b = -(frame << 7) / SPARKLE_FADE_FRAMES + 0x80;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -44,5 +48,5 @@ void MagicDrawSparkle(void) {
 #define SPARKLE_SCALE_RANGE 2048
 #include "sparkle_update.c"
 
-#define SPARKLE_SOUND 0x8B
+#define SPARKLE_SOUND SFX_ESUNA
 #include "sparkle_spawn.c"

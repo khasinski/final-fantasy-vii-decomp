@@ -56,7 +56,7 @@ void MagicDrawBlade(void) {
         &g_MagicBladeWork->flag);
     if (!(g_MagicBladeWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(8);
-        *(u32*)&poly->r0 = *(u32*)&poly->r1 = G4_CODE_TRANS;
+        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
         AddPrim(&g_cDb->otFront[1], poly);
         g_BattlePrim = poly + 1;
     }
@@ -108,7 +108,7 @@ void MagicDrawRay(void) {
     if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(6);
         poly->code = PRIM_POLY_G3 | PRIM_TRANS;
-        *(u32*)&poly->r2 = *(u32*)&poly->r1 = G3_CODE_TRANS;
+        PRIM_WORD(poly->r2) = PRIM_WORD(poly->r1) = G3_CODE_TRANS;
         AddPrim(&g_cDb->otFront[1], poly);
         g_BattlePrim = poly + 1;
     }

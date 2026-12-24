@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_spell.h"
 
-extern s16 g_MagicSparkPitch[];
-extern s16 g_MagicSparkYaw[];
-extern s32 g_MagicTarget;
+// Frames of the attack, after the common ones
+#define HIT_FRAME 58
+#define FADE_FRAME 64
+#define ATTACK_FRAMES 70
 
 void MagicStartExplosion(void) {
     MagicFlareEffect* effect;
@@ -14,7 +15,7 @@ void MagicStartExplosion(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 44) {
+    if (effect->frame == EXPLOSION_FRAME) {
         glow = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareGlow)];
         glow->pos = effect->pos;
         glow->pos.vy = 0;
@@ -80,26 +81,16 @@ void MagicUpdateFlare(void) {
     // Sparks fly from all sides into the target...
     if (effect->frameIndex < FLARE_SPARK_COUNT) {
         spark = (MagicFlareSpark*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareSpark)];
-        rotation.vx = g_MagicSparkPitch[effect->frameIndex];
-        rotation.vy = g_MagicSparkYaw[effect->frameIndex];
-        rotation.vz = 0;
-        RotMatrix(&rotation, &matrix);
-        offset.vx = FLARE_SPARK_DISTANCE;
-        offset.vy = 0;
-        offset.vz = 0;
-        ApplyMatrixSV(&matrix, &offset, &offset);
-        offset.vx += effect->pos.vx;
-        offset.vy += effect->pos.vy;
-        offset.vz += effect->pos.vz;
+        AIM_SPARK(g_MagicSparkPitch[effect->frameIndex], g_MagicSparkYaw[effect->frameIndex]);
         spark->pos = offset;
-        spark->velocity.vx = (effect->pos.vx - offset.vx) / 8;
-        spark->velocity.vy = (effect->pos.vy - offset.vy) / 8;
-        spark->velocity.vz = (effect->pos.vz - offset.vz) / 8;
+        spark->velocity.vx = (effect->pos.vx - offset.vx) / GATHER_FRAMES;
+        spark->velocity.vy = (effect->pos.vy - offset.vy) / GATHER_FRAMES;
+        spark->velocity.vz = (effect->pos.vz - offset.vz) / GATHER_FRAMES;
         spark->depthBias = -(effect->size >> 2);
         spark->outward = 0;
         effect->frameIndex++;
     }
-    if (effect->frame >= 25 && effect->frame < 37) {
+    if (effect->frame >= GLINTS_START && effect->frame < GLINTS_END) {
         s32 diameter = 2600;
 
         radius = 1300;
@@ -111,34 +102,18 @@ void MagicUpdateFlare(void) {
         }
     }
     // ...and fly apart in the explosion.
-    if (effect->frameIndex < FLARE_SPARK_COUNT + FLARE_BURST_COUNT && effect->frame >= 46) {
+    if (effect->frameIndex < FLARE_SPARK_COUNT + FLARE_BURST_COUNT && effect->frame >= THROW_FRAME) {
         for (i = 0; i < 4; i++) {
             radius = effect->frameIndex - FLARE_SPARK_COUNT;
             spark = (MagicFlareSpark*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareSpark)];
-            rotation.vx = g_MagicSparkPitch[radius];
-            rotation.vy = g_MagicSparkYaw[radius];
-            rotation.vz = 0;
-            RotMatrix(&rotation, &matrix);
-            offset.vx = FLARE_SPARK_DISTANCE;
-            offset.vy = 0;
-            offset.vz = 0;
-            ApplyMatrixSV(&matrix, &offset, &offset);
-            offset.vx += effect->pos.vx;
-            offset.vy += effect->pos.vy;
-            offset.vz += effect->pos.vz;
-            spark->pos = effect->pos;
-            spark->velocity.vx = (offset.vx - effect->pos.vx) / 21;
-            spark->velocity.vy = (offset.vy - effect->pos.vy) / 21;
-            spark->velocity.vz = (offset.vz - effect->pos.vz) / 21;
-            spark->depthBias = 0;
-            spark->size = rand() % 0x1C00 + 0x400;
-            spark->outward = 1;
+            AIM_SPARK(g_MagicSparkPitch[radius], g_MagicSparkYaw[radius]);
+            THROW_SPARK();
             effect->frameIndex++;
         }
     }
-    if (effect->frame == 24) {
+    if (effect->frame == SOUND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x175);
-    } else if (effect->frame == 45) {
+    } else if (effect->frame == BANG_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x176);
     }
     if (effect->frame < 10) {
@@ -147,17 +122,17 @@ void MagicUpdateFlare(void) {
         level = effect->frame * 358;
     } else {
         level = 0xE00;
-        if (effect->frame >= 64) {
-            level = 0xE00 - (effect->frame - 64) * 597;
+        if (effect->frame >= FADE_FRAME) {
+            level = 0xE00 - (effect->frame - FADE_FRAME) * 597;
             if (level < 0) {
                 level = 0;
             }
         }
     }
-    if (effect->frame == 58) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicTarget);
     }
-    if (effect->frame >= 70) {
+    if (effect->frame >= ATTACK_FRAMES) {
         level = 0;
         g_BattleStageTint.color.r = 0;
         effect->startFrame = EFFECT_DONE;

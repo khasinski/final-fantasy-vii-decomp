@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations of the effect daichi.
+// The animation of the effect daichi and the count of its ribbons.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 SPRITE_ANIM(10) g_MagicSparkles = {
     SPRITE_ANIM_MARK, 10, {

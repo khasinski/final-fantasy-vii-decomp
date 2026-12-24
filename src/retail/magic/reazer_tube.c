@@ -22,14 +22,14 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
     otz = (work->lastOtz + work->otz) >> 3;
     poly = g_MagicPrimBuffer;
     for (i = 0; i < 4; i++) {
-        *(s32*)&poly->x0 = work->screen[i];
-        *(s32*)&poly->x1 = work->screen[(i + 1) & 3];
-        *(s32*)&poly->x2 = work->lastScreen[i];
-        *(s32*)&poly->x3 = work->lastScreen[(i + 1) & 3];
-        *(u32*)&poly->r0 = near;
-        *(u32*)&poly->r1 = near;
-        *(u32*)&poly->r2 = far;
-        *(u32*)&poly->r3 = far;
+        PRIM_WORD(poly->x0) = work->screen[i];
+        PRIM_WORD(poly->x1) = work->screen[(i + 1) & 3];
+        PRIM_WORD(poly->x2) = work->lastScreen[i];
+        PRIM_WORD(poly->x3) = work->lastScreen[(i + 1) & 3];
+        PRIM_WORD(poly->r0) = near;
+        PRIM_WORD(poly->r1) = near;
+        PRIM_WORD(poly->r2) = far;
+        PRIM_WORD(poly->r3) = far;
         setlen(poly, 8);
         poly->code = PRIM_POLY_G4 | PRIM_TRANS;
         addPrim(&g_cDb->ot[otz], poly);
@@ -86,10 +86,10 @@ void MagicDrawTubeEnd(MagicTubeWork* work, s16 radius) {
     poly = g_MagicPrimBuffer;
     work->otz = RotAverage4(&work->corners[0], &work->corners[1], &work->corners[2], &work->corners[3],
                             (s32*)&poly->x0, (s32*)&poly->x1, (s32*)&poly->x2, (s32*)&poly->x3, &work->p, &work->flag);
-    *(s32*)&poly->r0 = 0x686868;
-    *(s32*)&poly->r1 = 0x686868;
-    *(s32*)&poly->r2 = 0x686868;
-    *(s32*)&poly->r3 = 0x686868;
+    PRIM_WORD(poly->r0) = 0x686868;
+    PRIM_WORD(poly->r1) = 0x686868;
+    PRIM_WORD(poly->r2) = 0x686868;
+    PRIM_WORD(poly->r3) = 0x686868;
     setlen(poly, 8);
     poly->code = PRIM_POLY_G4 | PRIM_TRANS;
     addPrim(&g_cDb->ot[work->otz >> 2], poly);

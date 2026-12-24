@@ -389,7 +389,7 @@ void MagicUpdateMeteorRain(void) {
     } else {
         fade = 0x900 - (effect->frame - LIGHTEN_FRAME) * 288;
     }
-    if (effect->frame >= FIRST_HIT_FRAME && (s16)(effect->frame % 3) == 0) {
+    if (effect->frame >= FIRST_HIT_FRAME && effect->frame % 3 == 0) {
         i = g_BattleTargetSlots[effect->index];
         if (i != TARGET_LIST_END) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);

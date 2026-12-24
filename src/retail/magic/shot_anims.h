@@ -10,7 +10,7 @@
                  SHOT_TEXELS(size, column), size, SHOT_TEXELS(size, row))
 // A quarter of a picture of 224 x 224 texels
 #define SHOT_QUARTER(flags, x, y, u, v, palette)                                                                       \
-    SPRITE_QUAD((flags) | SPRITE_TRANS, x, y, u, v, PAGE(1, 832, 0), palette, 112, SHOT_TEXELS(112, 0), 112,            \
+    SPRITE_QUAD((flags) | SPRITE_TRANS, x, y, u, v, PAGE(1, 832, 0), palette, 112, SHOT_TEXELS(112, 0), 112,           \
                 SHOT_TEXELS(112, 0))
 
 SPRITE_ANIM(1) g_MagicShotHead = {

@@ -2,10 +2,11 @@
 
 #include "comet.h"
 
+#define CRATER_FLASH_FRAMES 10
 #ifndef CRATER_FADE_FRAMES
 #define CRATER_FADE_FRAMES 15
 #define CRATER_START_SCALE 2560
-#define CRATER_GROWTH(frame) ((frame) * 5632 / 25)
+#define CRATER_GROWTH(frame) ((frame) * 5632 / (CRATER_FLASH_FRAMES + CRATER_FADE_FRAMES))
 #endif
 
 extern ModelRenderDesc g_MagicCrater;
@@ -19,12 +20,12 @@ void MagicDrawCrater(void) {
     MATRIX* view = SCRATCH_MATRIX;
     s32 fade = effect->frame;
 
-    if (fade < 10) {
+    if (fade < CRATER_FLASH_FRAMES) {
         g_MagicCrater.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        g_MagicCrater.color = -(fade * 4096) / 10 + 4096;
+        g_MagicCrater.color = -(fade * 4096) / CRATER_FLASH_FRAMES + 4096;
         SetFarColor(255, 255, 255);
     } else {
-        fade -= 10;
+        fade -= CRATER_FLASH_FRAMES;
         if (fade < 0) {
             g_MagicCrater.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
             g_MagicCrater.color = 0;

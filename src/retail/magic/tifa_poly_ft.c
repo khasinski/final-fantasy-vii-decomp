@@ -52,12 +52,12 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
         gte_ldv3(vertices + face->v0, vertices + face->v1, vertices + face->v2);
         gte_rtpt();
         setlen(prim, 7);
-        *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
-        *(u32*)&prim->u0 = face->uvClut;
+        PRIM_WORD(prim->u1) = face->uv1 | ctx->tpageFlags;
+        PRIM_WORD(prim->u0) = face->uvClut;
         gte_stflg(&ctx->flag);
         if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
-            *(u16*)&prim->u2 = face->uv2;
+            PRIM_HALF(prim->u2) = face->uv2;
             gte_stopz(&ctx->opz);
             if (ctx->opz > 0 || (flags & DRAW_BOTH_SIDES)) {
                 gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
@@ -97,13 +97,13 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
         gte_rtpt();
         ctx->origin = *MODEL_VERTEX(vertices, face->v3);
         setlen(prim, 9);
-        *(u32*)&prim->u1 = face->uv1 | ctx->tpageFlags;
-        *(u32*)&prim->u0 = face->uvClut;
+        PRIM_WORD(prim->u1) = face->uv1 | ctx->tpageFlags;
+        PRIM_WORD(prim->u0) = face->uvClut;
         gte_stflg(&ctx->flag);
         if (!(ctx->flag & GTE_CLIP_FLAGS)) {
             gte_nclip();
-            *(u16*)&prim->u2 = face->uv2;
-            *(u16*)&prim->u3 = face->uv3;
+            PRIM_HALF(prim->u2) = face->uv2;
+            PRIM_HALF(prim->u3) = face->uv3;
             gte_stopz(&ctx->opz);
             if (ctx->opz > 0 || (flags & DRAW_BOTH_SIDES)) {
                 gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);

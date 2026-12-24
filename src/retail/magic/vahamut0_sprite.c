@@ -42,7 +42,7 @@ void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POL
                           &g_MagicSpriteWork->flag);
         if (!(g_MagicSpriteWork->flag & GTE_CLIP_FLAGS)) {
             *(u32*)prim = PRIM_LENGTH(9);
-            *(u32*)&prim->r0 = *(u32*)&desc->color;
+            PRIM_WORD(prim->r0) = *(u32*)&desc->color;
             prim->clut = pos.quad->clut;
             prim->tpage = pos.quad->tpage;
             u = (u8)pos.quad->u;

@@ -26,9 +26,9 @@ void MagicDrawThread(void) {
     otz = RotAverage3(&g_MagicCasterPos, &end, &effect->pos, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, &p,
                       &flag);
     if (otz > 0) {
-        *(u32*)&prim->r0 = 0xA0A0A0;
-        *(u32*)&prim->r1 = 0x040404;
-        *(u32*)&prim->r2 = 0x040404;
+        PRIM_WORD(prim->r0) = 0xA0A0A0;
+        PRIM_WORD(prim->r1) = 0x040404;
+        PRIM_WORD(prim->r2) = 0x040404;
         setlen(prim, 6);
         setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
         addPrim(&g_cDb->ot[otz >> 2], prim);

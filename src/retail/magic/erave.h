@@ -39,8 +39,8 @@ typedef struct {
             s32 padC[2];
             s16 footDust;
             s16 sound;
-            s16 target; // of a hit: which one in the row it is
-            s16 hit;    // of a hit: what it does to the target
+            s16 target; // the unit; of a hit: which one in the row it is
+            s16 hit;    // the next one; of a hit: its damage, negative for a miss
             s32 pad1C;
         } attack;
     } u;

@@ -9,10 +9,10 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 phase;
-    s16 spin; // of a ring. Of the ball: how far it is pulled towards the camera
-    s16 size;
-    s16 growth; // of the ball: how fast it shrinks
-    s16 step; // of the flames' growth. Of the ball: its full size
+    s16 spin;   // of a ring. Of the ball: how far it is pulled towards the camera
+    s16 size;   // of the tasks that start the rings and the flames: the radius of the target
+    s16 growth; // of a ring. Of the ball: how fast it shrinks, of the flames: how much larger the new ones are
+    s16 step;   // of the flames' growth. Of the ball: its full size
     s16 pad18[4];
 } MagicFireEffect;
 
@@ -37,7 +37,7 @@ extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
 
-// Turns and widens. The rings differ in their model and in their time.
+// Turns and widens. The inner ring has a model of its own, and each has its own time.
 #define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \
     void function(void) {                                                                                              \
         MagicFireEffect* effect = CURRENT_EFFECT;                                                                      \
@@ -138,11 +138,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= FIRE_FRAMES) {
         level = 0;

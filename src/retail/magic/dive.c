@@ -14,8 +14,8 @@
 
 #define BURST_FRAMES 15
 #define BURST_SWELL_FRAMES 5 // from one shape to the other; then it grows upwards
-#define BURST_SHRINK_FRAME 10
-#define BURST_RADIUS 1500
+#define BURST_SHRINK_FRAME 10 // narrower from here on, but still taller
+#define SPARK_RADIUS 1500 // of the circle on which the sparks rise
 
 #define FLASH_FRAMES 15 // a third each: brighter, only the red goes, the blue goes too
 #define FLASH_STEP 24
@@ -122,8 +122,8 @@ void MagicDrawBurst(void) {
         } else {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             angle = rand() % 4096;
-            spark->pos.vx = effect->pos.vx + ((rsin(angle) * BURST_RADIUS) >> 12);
-            spark->pos.vz = effect->pos.vz + ((rcos(angle) * BURST_RADIUS) >> 12);
+            spark->pos.vx = effect->pos.vx + ((rsin(angle) * SPARK_RADIUS) >> 12);
+            spark->pos.vz = effect->pos.vz + ((rcos(angle) * SPARK_RADIUS) >> 12);
             spark->pos.vy = -rand() % 1000;
             spark->velocity.vy = -400;
         }
@@ -155,7 +155,7 @@ void MagicUpdateDive(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = effect->target;
         event->u.hit = effect->hit;
-        effect->velocity.vy = -210;
+        effect->velocity.vy = -210; // not read
         BattleSpawnFloatingIconScaled(effect->target, 0x23, 0x1000);
         BattlePlaySoundAtActor(SFX_SPEAR_CRIT, effect->caster, 0);
     }
@@ -193,7 +193,7 @@ void MagicUpdateDives(void) {
     if (effect->frame == JUMP_SOUND_FRAME) {
         BattlePlaySoundAtActor(0x30, effect->caster, 0);
     }
-    if (g_MagicHits < HIT_COUNT && effect->frame == g_MagicHitFrames[g_MagicHits]) {
+    if (g_MagicHits < HIT_COUNT && effect->frame == g_MagicDiveFrames[g_MagicHits]) {
         dive = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDive)];
         dive->caster = effect->caster;
         target = g_BattleTargetSlots[g_MagicHits];

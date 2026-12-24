@@ -4,7 +4,7 @@
 
 void MagicStartAlternate(s32 targetMask, s32 caster);
 
-// The second entry point: another form of the same attack.
+// The second entry point: a later step of the attack (garyu, hakou, sting) or another form of it (gesui).
 #ifdef MAGIC_RETURN_DATA
 void* MagicDispatchAlternate(s32 targetMask, s32 caster) {
     MagicStartAlternate(targetMask, caster);

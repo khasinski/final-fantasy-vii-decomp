@@ -81,8 +81,8 @@ void MagicInitTuponTube(void) {
             for (k = 0; k < 2; k++) {
                 POLY_FT4* prim = &g_MagicTubePrims[i][j][k];
 
-                *(u32*)&prim->tag = PRIM_LENGTH(9);
-                *(u32*)&prim->r0 = FT4_GREY_TRANS;
+                prim->tag = PRIM_LENGTH(9);
+                PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
                 prim->u0 = prim->u2 = u0;
                 prim->u1 = prim->u3 = u1;
                 prim->v0 = prim->v1 = vTop;
@@ -142,7 +142,7 @@ void MagicDrawTuponTube(s32 angle, s32 level) {
                             (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3,
                             &g_MagicTubeDrawWork->p, &g_MagicTubeDrawWork->flag);
             if (!(g_MagicTubeDrawWork->flag & GTE_CLIP_FLAGS)) {
-                *(u32*)&prim->r0 = color;
+                PRIM_WORD(prim->r0) = color;
                 AddPrim(&g_cDb->ot[g_MagicTubeDrawWork->otz >> 2], prim);
             }
         }

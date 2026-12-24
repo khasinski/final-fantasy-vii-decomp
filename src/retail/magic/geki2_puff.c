@@ -5,7 +5,7 @@ extern SpriteRenderDesc g_MagicPuff;
 extern SVECTOR g_MagicPuffOffset;
 extern SVECTOR g_MagicPuffPos;
 
-// A puff of dust that swings about its centre, less and less. Its slot holds the rotation as the velocity,
+// A puff of dust that turns about its centre, slower and slower. Its slot holds the rotation as the velocity,
 // the turn per frame as the angle and the distance from the centre as the speed.
 void MagicDrawPuff(void) {
     MATRIX matrix;
@@ -15,7 +15,7 @@ void MagicDrawPuff(void) {
     g_MagicPuffOffset.vy = effect->speed;
     RotMatrixYXZ(&effect->velocity, &matrix);
     SetRotMatrix(&matrix);
-    // A mistake of the original: the position is set only after it has been loaded.
+    // A mistake of the original: the position is loaded here, but set only below.
     SetTransMatrix(&matrix);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;

@@ -168,7 +168,7 @@ void MagicUpdatePath(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < LETTER_COUNT * FRAMES_PER_LETTER && (s16)(effect->frame % FRAMES_PER_LETTER) == 0) {
+    if (effect->frame < LETTER_COUNT * FRAMES_PER_LETTER && effect->frame % FRAMES_PER_LETTER == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLetter)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;

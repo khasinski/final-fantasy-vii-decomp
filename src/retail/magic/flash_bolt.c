@@ -7,7 +7,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR angles;
 #ifdef BOLT_HAS_ROLL
-    s16 roll;
+    s16 roll; // tbreath has the same type for its shards, which roll; a bolt does not use it
 #endif
     s16 type;
 #ifdef BOLT_HAS_ROLL
@@ -21,7 +21,8 @@ extern MagicBoltEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicBolt;
 extern SpriteAnim* g_MagicBoltAnims[2];
 
-// A bolt that a flash throws off: a sprite with a rotation of its own.
+// A bolt that the flash of triangle or the ball of tbreath throws off: a sprite that stays in its place, turned on the
+// screen by its own angles.
 void MagicDrawBolt(void) {
     MATRIX rotation;
     MATRIX transform;

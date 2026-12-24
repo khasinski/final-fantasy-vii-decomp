@@ -40,7 +40,7 @@ extern MagicDebrisEffect g_BattleEffectSlots[];
 #endif
 extern SpriteRenderDesc g_MagicDebris;
 
-// A piece of rubble: tumbles, bounces off the ground and fades out in its last eight frames.
+// A piece of rubble: tumbles, bounces off the ground and fades out in its last seven frames.
 void MagicDrawDebris(void) {
     MATRIX rotation;
     MATRIX transform;
@@ -57,7 +57,6 @@ void MagicDrawDebris(void) {
     for (i = 0; i < 3; i++) {
         transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;
     }
-    // Switch to semi-transparent quads as the sprite fades out.
     brightness = effect->frame < DEBRIS_LIFETIME - 8 ? 8 : DEBRIS_LIFETIME - effect->frame;
     angles.vx = angles.vy = 0;
     angles.vz = effect->angle;
@@ -70,6 +69,7 @@ void MagicDrawDebris(void) {
     SetRotMatrix(&transform);
     SetTransMatrix(&transform);
     g_MagicDebris.frameIndex = effect->sprite;
+    // Translucent as soon as it fades
     g_MagicDebris.color.cd = brightness == 8 ? PRIM_POLY_FT4 : PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicDebris.color.r = g_MagicDebris.color.g = g_MagicDebris.color.b = brightness << 4;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDebris, g_cDb->ot, 12, g_BattlePrim);

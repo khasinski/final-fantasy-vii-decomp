@@ -9,11 +9,11 @@ void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim) {
 
     prim->tag = PRIM_LENGTH(4);
     PRIM_WORD(prim->r0) = PRIM_WORD(desc->color);
-    *(s32*)&prim->x0 = *(s32*)&desc->x;
+    PRIM_WORD(prim->x0) = *(s32*)&desc->x;
     prim->u0 = desc->u;
     prim->v0 = desc->v;
     prim->clut = desc->clut;
-    *(s32*)&prim->w = desc->wh;
+    PRIM_WORD(prim->w) = desc->wh;
     AddPrim(ot, prim);
     drMode = (DR_MODE*)(prim + 1);
     SetDrawMode(drMode, 0, 1, desc->tpage, NULL);

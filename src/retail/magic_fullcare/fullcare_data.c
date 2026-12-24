@@ -2,8 +2,6 @@
 // The descriptors and settings of the effect fullcare, after its pictures and models.
 #include "../magic/effect_data.h"
 
-typedef struct MagicSparkWork MagicSparkWork; // of fullcare.c
-
 extern s32 g_FullcareRingModel[];
 extern s32 g_FullcarePillarModel[];
 
@@ -13,12 +11,12 @@ ModelRenderDesc g_MagicRing = {
 MATRIX g_MagicRingMatrix = {0};
 MATRIX* g_MagicRingWork = (MATRIX*)getScratchAddr(0);
 BattleSpriteDesc g_MagicRisingSpark = {
-    -32, -32, 0, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 482),
+    -32, -32, 0, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(2),
 };
 BattleSpriteDesc g_MagicCirclingSpark = {
-    -32, -32, 0, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 482),
+    -32, -32, 0, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 896, 0), PALETTE(2),
 };
-MagicSparkWork* g_MagicSparkWork = (MagicSparkWork*)getScratchAddr(0);
+VectorWork* g_MagicSparkWork = (VectorWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicPillar = {g_FullcarePillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicPillarMatrix = {{{0, 0, 0}, {0, 0x800, 0}, {0, 0, 0}}, {0, 0, 0}};
 RECT g_MagicPalette = {128, 480, 16, 1};

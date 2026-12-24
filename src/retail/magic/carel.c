@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "carel.h"
 
+// As card_sparkle.c, but for 16 frames, and the sparkles have one of two shapes. The & 500 stands where the other units
+// have % 500, which looks like a mistake of the original.
 void MagicUpdateTwoSparkles(void) {
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     MagicSparkleEffect* sparkle;

@@ -358,12 +358,12 @@ void MagicAddDisc(s32 color) {
         poly->tag = PRIM_LENGTH(6);
         PRIM_WORD(poly->r0) = color;
         PRIM_WORD(poly->r1) = PRIM_WORD(poly->r2) = 0;
-        *(s32*)&poly->x0 = *middle;
-        *(s32*)&poly->x1 = *edge;
+        PRIM_WORD(poly->x0) = *middle;
+        PRIM_WORD(poly->x1) = *edge;
         pos->vx = (rsin(angle) * DISC_RADIUS) >> 12;
         pos->vy = (rcos(angle) * DISC_RADIUS) >> 12;
         RotTransPers(pos, edge, &p, &flag);
-        *(s32*)&poly->x2 = *edge;
+        PRIM_WORD(poly->x2) = *edge;
         AddPrim(&g_cDb->otFront[1], poly);
     }
     g_BattlePrim = poly;

@@ -367,11 +367,7 @@ void MagicUpdateAttack(void) {
         level = STAGE_LEVEL_STEP * STAGE_FADE_FRAMES - (effect->frame - STAGE_BRIGHTEN_FRAME) * STAGE_LEVEL_STEP;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= STAGE_BRIGHTEN_FRAME + STAGE_FADE_FRAMES) {
         level = 0;

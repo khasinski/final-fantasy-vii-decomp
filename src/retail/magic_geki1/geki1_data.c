@@ -7,9 +7,9 @@ extern s32 g_Geki1SpikeModel[];
 
 static SPRITE_ANIM(12) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 482)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(2)),
     },
 };
 
@@ -17,7 +17,7 @@ static SPRITE_ANIM(8) s_SequenceAnim1 = {
 #include "../magic/anim_sprite_8.h"
 };
 
-static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 768, 0), getClut(128, 481));
+static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 768, 0), PALETTE(1));
 
 // g_MagicImpactExactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactExactAnim = {

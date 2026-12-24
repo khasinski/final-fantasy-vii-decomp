@@ -39,8 +39,8 @@ void MagicDrawFrost(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
         level = (20 - life) * 8 + 20;
         level = level | (level << 8) | (level << 16);
         tile->tag = PRIM_LENGTH(3);
-        *(s32*)&tile->r0 = level | ((PRIM_TILE | PRIM_TRANS) << 24);
-        *(s32*)&tile->w = 0x20002;
+        PRIM_WORD(tile->r0) = level | ((PRIM_TILE | PRIM_TRANS) << 24);
+        PRIM_WORD(tile->w) = 0x20002;
         AddPrim(&g_cDb->ot[otz >> 2], tile);
         g_BattlePrim = tile + 1;
     }

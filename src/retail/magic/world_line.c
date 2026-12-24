@@ -13,8 +13,8 @@ void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
     prim = g_MagicPrimBuffer;
     depth = RotTransPers(from, (long*)&prim->x0, &depthCue, &flag);
     RotTransPers(to, (long*)&prim->x1, &depthCue, &flag);
-    *(s32*)&prim->r0 = color;
-    *(s32*)&prim->r1 = color;
+    PRIM_WORD(prim->r0) = color;
+    PRIM_WORD(prim->r1) = color;
     setLineG2(prim);
     setSemiTrans(prim, 1);
     addPrim(&g_cDb->ot[depth >> 2], prim);

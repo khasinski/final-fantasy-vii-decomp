@@ -302,10 +302,10 @@ void MagicAddRays(MagicStardustWork* work, SVECTOR* pos, s32 count, u8 level) {
     line = g_MagicPrimBuffer;
     color = (level << 16) | (level << 8) | level | (PRIM_LINE_G2 | PRIM_TRANS) << 24;
     for (n = 1; n <= count * 2; n++) {
-        *(s32*)&line->x0 = work->screen[0];
-        *(s32*)&line->x1 = work->screen[n];
-        *(s32*)&line->r0 = color;
-        *(s32*)&line->r1 = 0;
+        PRIM_WORD(line->x0) = work->screen[0];
+        PRIM_WORD(line->x1) = work->screen[n];
+        PRIM_WORD(line->r0) = color;
+        PRIM_WORD(line->r1) = 0;
         setlen(line, 4);
         addPrim(&g_cDb->ot[work->otz], line);
         g_BattleTrianglesDrawn++; // left from debugging: counts the lines with the triangles
@@ -725,24 +725,24 @@ void MagicAddGradient(s32 step, s32 y, s32 height) {
     right = y + 319;
     height <<= 16;
     for (i = 0; i < 70; i++) {
-        *(s32*)&poly->x0 = y;
+        PRIM_WORD(poly->x0) = y;
         y += height;
-        *(s32*)&poly->x1 = right;
+        PRIM_WORD(poly->x1) = right;
         right += height;
         if ((y & 0xFFFF0000) > 0xAA0000) {
             color += step;
             continue;
         }
-        *(s32*)&poly->r1 = color;
-        *(s32*)&poly->r0 = color;
+        PRIM_WORD(poly->r1) = color;
+        PRIM_WORD(poly->r0) = color;
         color += step;
-        *(s32*)&poly->x2 = y;
-        *(s32*)&poly->x3 = right;
+        PRIM_WORD(poly->x2) = y;
+        PRIM_WORD(poly->x3) = right;
         if (color > 0xE0E0E0) {
             color = 0xE0E0E0;
         }
-        *(s32*)&poly->r3 = color;
-        *(s32*)&poly->r2 = color;
+        PRIM_WORD(poly->r3) = color;
+        PRIM_WORD(poly->r2) = color;
         setPolyG4(poly);
         addPrim(&g_cDb->ot[0xFFF], poly);
         poly++;
@@ -760,16 +760,16 @@ void MagicAddGreyBars(s32 level) {
     s32 i;
 
     for (i = 0; i < 42; i++) {
-        *(s32*)&poly->x0 = left;
+        PRIM_WORD(poly->x0) = left;
         left += height;
-        *(s32*)&poly->x1 = right;
+        PRIM_WORD(poly->x1) = right;
         right += height;
-        *(s32*)&poly->x2 = left;
-        *(s32*)&poly->x3 = right;
-        *(s32*)&poly->r3 = color;
-        *(s32*)&poly->r2 = color;
-        *(s32*)&poly->r1 = color;
-        *(s32*)&poly->r0 = color;
+        PRIM_WORD(poly->x2) = left;
+        PRIM_WORD(poly->x3) = right;
+        PRIM_WORD(poly->r3) = color;
+        PRIM_WORD(poly->r2) = color;
+        PRIM_WORD(poly->r1) = color;
+        PRIM_WORD(poly->r0) = color;
         setPolyG4(poly);
         addPrim(&g_cDb->ot[0xFFF], poly);
         poly++;

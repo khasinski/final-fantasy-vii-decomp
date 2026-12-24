@@ -13,7 +13,7 @@ extern VECTOR g_MagicThrowAxis;
     (point).vx = 0;                                                                                                    \
     (point).vy = 0;                                                                                                    \
     (point).vz = -100;                                                                                                 \
-    MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &(point), &g_MagicTifaChargePos);  \
+    MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &(point), &g_MagicTifaChargePos);    \
     BattleGetPartPosition(g_MagicCaster, 28, &(point));                                                                \
     g_MagicTifaChargePos.vx += ((point).vx - g_MagicTifaChargePos.vx) / 4;                                             \
     g_MagicTifaChargePos.vy += ((point).vy - g_MagicTifaChargePos.vy) / 4;                                             \

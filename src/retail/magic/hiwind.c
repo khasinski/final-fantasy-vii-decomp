@@ -251,11 +251,7 @@ void MagicUpdateRaid(void) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x7C);
     }
     if (effect->frame == LAST_CHARGE) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == RAID_FRAMES) {
         g_BattleMenuLocked = 0;

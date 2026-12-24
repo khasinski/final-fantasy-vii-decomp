@@ -7,7 +7,7 @@ void MagicSpawnSubBeams(void) {
     SBeamEffect* flash;
 
     if (!g_BattlePaused) {
-        if ((s16)(effect->frame % 3) == 0) {
+        if (effect->frame % 3 == 0) {
             beam = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSubBeam)];
             beam->pos.vx = g_MagicTargetCenter.vx + (rand() % 6000 - 3000);
             beam->pos.vy = 0;

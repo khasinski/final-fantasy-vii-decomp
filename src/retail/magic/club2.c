@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
 
-#define LIGHT_FRAMES 54 // of what shines around the card
+#define LIGHT_FRAMES 54 // of what shines over the caster
 #define LIGHT_FADE_FRAMES 8
 #define RAYS 5
 #define HIT_FRAME 55
@@ -157,7 +157,7 @@ void MagicDrawSwirl(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
-    model->model = g_MagicSwirlModels[(s16)(effect->frame % 10)];
+    model->model = g_MagicSwirlModels[effect->frame % 10];
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->tpage = BLEND_ADD;
@@ -224,7 +224,7 @@ void MagicDrawHalo(void) {
     }
 }
 
-// The card lights up, sends rays to the target, and clubs to places around it.
+// Lights shine where the card came from and send rays to the target, and clubs to places around it.
 void MagicUpdateClub(void) {
     MagicClubEffect* effect = &CLUB_EFFECTS[g_BattleEffectCursor];
     MagicClubEffect* child;
@@ -306,7 +306,7 @@ void MagicUpdateClub(void) {
         }
     }
     if (effect->frame >= 14 && effect->frame < 40 && (effect->frame & 1)) {
-        i = rand() % 4 + 12;
+        i = rand() % 4 + 12; // how many frames it flies
         radius = effect->size / 3 * 2;
         width = radius * 2;
         child = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawClub)];

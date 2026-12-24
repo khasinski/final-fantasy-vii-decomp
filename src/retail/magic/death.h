@@ -11,7 +11,7 @@
 typedef struct {
     SVECTOR grip;
     SVECTOR tip; // pad: in use
-    VECTOR direction;
+    VECTOR direction; // from the reaper, only set for the sweep
 } MagicDeathBlade;
 
 extern MagicDeathBlade g_MagicDeathBlades[DEATH_BLADES];

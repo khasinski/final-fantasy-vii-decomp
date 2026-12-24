@@ -8,7 +8,8 @@ extern EffectSlot g_BattleEffectSlots[];
 extern s32 g_MagicTargetMask;
 
 // Notes the caster and the first target; MagicBeginAnimation of the effect goes on from there. Not only for the cards:
-// weapon_start.c is the same for the thrown weapons, which have no texture to load here.
+// dise, lunatic and night use it too, and weapon_start.c is the same for the thrown weapons, which have no texture to
+// load here.
 void MagicStart(s32 targetMask, s32 caster) {
     s32 i;
     s32 count;

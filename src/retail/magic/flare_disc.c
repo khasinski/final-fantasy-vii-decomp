@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_super.h"
-#include "effect_prims.h"
+#include "effect_data.h"
 
 #define FLARE_DISC_RADIUS 0x120
 
@@ -11,8 +11,8 @@ void MagicDrawFlareDisc(void) {
     MATRIX matrix;
     VECTOR scale;
     SVECTOR points[4];
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
     POLY_FT4* poly;
     s32 level;
     s32 otz;
@@ -43,24 +43,24 @@ void MagicDrawFlareDisc(void) {
     points[3].vz = 0;
     poly = g_MagicPrimBuffer;
     level = 128;
-    if (effect->frame >= 22) {
-        level -= (effect->frame - 22) * 16;
+    if (effect->frame >= FLARE_FADE_FRAME) {
+        level -= (effect->frame - FLARE_FADE_FRAME) * (128 / FLARE_FADE_FRAMES);
     }
     level = level | (level << 8) | (level << 16);
     otz = RotAverage4(&points[0], &points[1], &points[2], &points[3], (long*)&poly->x0, (long*)&poly->x1,
-                      (long*)&poly->x2, (long*)&poly->x3, (long*)&p, (long*)&flag);
+                      (long*)&poly->x2, (long*)&poly->x3, &p, &flag);
     setPolyFT4(poly);
-    *(s32*)&poly->r0 = level | FT4_CODE_TRANS;
-    poly->tpage = BLEND_SUBTRACT | 0xF;
+    PRIM_WORD(poly->r0) = level | FT4_CODE_TRANS;
+    poly->tpage = PAGE(2, 960, 0);
     poly->clut = getClut(128, 484);
-    *(u16*)&poly->u0 = 0x8000;
-    *(u16*)&poly->u1 = 0x8080;
-    *(u16*)&poly->u2 = 0xFF00;
-    *(u16*)&poly->u3 = 0xFF80;
+    PRIM_HALF(poly->u0) = 0x8000;
+    PRIM_HALF(poly->u1) = 0x8080;
+    PRIM_HALF(poly->u2) = 0xFF00;
+    PRIM_HALF(poly->u3) = 0xFF80;
     addPrim(&g_cDb->ot[otz >> 2], poly);
     poly++;
     g_MagicPrimBuffer = poly;
-    if (effect->frame >= 30) {
+    if (effect->frame >= FLARE_FADE_FRAME + FLARE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

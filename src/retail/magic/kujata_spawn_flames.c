@@ -8,7 +8,7 @@ void MagicUpdateFlame(void) {
     s32 dist;
 
     if (!g_BattlePaused) {
-        s32 step = (s16)(slot->frame % 12);
+        s32 step = slot->frame % 12;
         SVECTOR unused; // of the original stack frame
 
         if (step == 0) {

@@ -10,7 +10,8 @@ extern EffectSlot g_BattleEffectSlots[];
 extern s16 g_MagicFadeLevel;
 extern s16 g_MagicFadeStep;
 
-// Runs from MagicFadeIn until MagicFadeOut has brought the level back to zero.
+// Runs from MagicFadeIn until MagicFadeOut has brought the level back to zero. Nothing stops it at 255, and it only
+// meets zero if the number of frames divides 255. light.c takes 15 and calls MagicFadeOut 16 frames after MagicFadeIn.
 void MagicDrawFade(void) {
     EffectSlot* effect = CURRENT_EFFECT;
 

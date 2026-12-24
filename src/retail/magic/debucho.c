@@ -50,7 +50,7 @@ extern MATRIX* g_MagicRingView;
 extern MATRIX g_MagicView;
 extern MagicDebuchoEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;
-extern SpriteAnim* g_MagicDustFrames[16];
+extern SpriteAnim* g_MagicDustFrames[DUST_FRAMES];
 extern TILE g_MagicBackdrop[2];
 extern s32 g_MagicBackdropIndex;
 extern MATRIX g_MagicScene;
@@ -66,7 +66,8 @@ extern s32 g_MagicTargets;
         value = ((value * (change)) >> 12) + (from);                                                                   \
     } while (0)
 
-// The shadow of what is falling: it spreads and darkens, then fades after the fall.
+// The shadow of what is falling: it spreads and darkens, then fades after the fall. It grows by 0x6000 to nearly 0x7000
+// and jumps back to 0x6000.
 void MagicDrawShadow(void) {
     MagicDebuchoEffect* effect = CURRENT_EFFECT;
     s32 frame;

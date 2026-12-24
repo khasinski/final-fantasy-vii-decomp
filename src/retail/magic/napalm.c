@@ -61,8 +61,8 @@ void MagicDrawMissile(void) {
     pos.vx = effect->pos.vx;
     pos.vy = effect->pos.vy;
     pos.vz = effect->pos.vz;
-    step.vx = -rsin(effect->angle) * ((s16)(effect->frame % 2) * 80 + 80) >> 12;
-    step.vz = -rcos(effect->angle) * ((s16)(effect->frame % 2) * 80 + 80) >> 12;
+    step.vx = -rsin(effect->angle) * ((effect->frame % 2) * 80 + 80) >> 12;
+    step.vz = -rcos(effect->angle) * ((effect->frame % 2) * 80 + 80) >> 12;
     for (i = 0; i < 12; i++) {
         BattleSetBillboardMatrix(&pos, 0x2000, 0);
         g_MagicTail.frameIndex = i >> 1;

@@ -6,8 +6,8 @@
 #include "attack_target.h"
 
 typedef struct {
-    s16 startFrame; // of the update of the trail: the number of edges
-    s16 frame;
+    s16 startFrame; // of the update of the trail: the number of edges, of a strip: its own, never read
+    s16 frame;      // of a strip: its age in edges
     SVECTOR pos;
     MagicBladeEdge* edges;
     s16 pad10;
@@ -26,16 +26,10 @@ typedef struct {
     s32 flag;
 } MagicTrailWork;
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR pos;
-    MATRIX matrix;
-} MagicFlashWork;
-
 extern MagicClimbEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern MagicTrailWork* g_MagicTrailWork;
-extern MagicFlashWork* g_MagicFlashWork;
+extern VectorWork* g_MagicFlashWork;
 
 void MagicDrawTrail(void);
 void MagicUpdateTrail(void);

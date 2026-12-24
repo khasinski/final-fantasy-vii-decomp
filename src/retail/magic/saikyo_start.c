@@ -32,11 +32,7 @@ void MagicUpdateAttack(void) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (effect->frame == 40) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == 50) {
         effect->startFrame = EFFECT_DONE;

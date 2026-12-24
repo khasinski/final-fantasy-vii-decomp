@@ -2,7 +2,6 @@
 // The descriptors and settings of the effect dive, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/dive.h"
-#include "../magic/effect_prims.h"
 
 extern SpriteAnim g_MagicSparkAnim;
 extern s32 g_DiveBurstModel[];
@@ -13,5 +12,5 @@ SpriteRenderDesc g_MagicSpark = {&g_MagicSparkAnim, {128, 128, 128, SPRITE_POLY_
 SVECTOR g_MagicBurstRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBurst = {g_DiveBurstModel, MODEL_DEPTH_CUE | MODEL_PRIM_PACKET_BITS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicHits = 0;
-// The frame of each hit
-s16 g_MagicHitFrames[HIT_COUNT] = {70, 98, 126, 154, 182, 210};
+// The frame in which each dive begins
+s16 g_MagicDiveFrames[HIT_COUNT] = {70, 98, 126, 154, 182, 210};

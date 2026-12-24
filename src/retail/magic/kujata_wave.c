@@ -28,7 +28,7 @@ void MagicInitWaveGrid(void) {
             angle = j << 8;
             nextAngle = (j + 1) << 8;
             for (k = 0; k < 2; k++) {
-                PRIM_WORD(quad->prims[k].tag) = PRIM_LENGTH(9);
+                quad->prims[k].tag = PRIM_LENGTH(9);
                 quad->prims[k].u0 = ((radius * rsin(angle)) >> 12) + 128;
                 quad->prims[k].v0 = ((radius * rcos(angle)) >> 12) + 128;
                 quad->prims[k].u1 = ((radius * rsin(nextAngle)) >> 12) + 128;

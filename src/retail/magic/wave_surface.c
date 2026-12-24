@@ -85,7 +85,7 @@ void MagicDrawWave(void) {
             gte_stotz(&otz);
             if (otz > 0) {
                 poly->tag = PRIM_LENGTH(9);
-                *(u32*)&poly->r0 =
+                PRIM_WORD(poly->r0) =
                     g_MagicWaveLevel * 0x010101 + (g_MagicWaveLevel == 128 ? PRIM_POLY_FT4 << 24 : FT4_CODE_TRANS);
                 setUV4(poly, column << 6, line << 6, (column + 1) << 6, line << 6, column << 6, (line + 1) << 6,
                        (column + 1) << 6, (line + 1) << 6);

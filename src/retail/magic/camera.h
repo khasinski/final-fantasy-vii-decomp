@@ -9,7 +9,7 @@
 typedef struct {
     s16 startFrame;
     s16 started; // 0 until the two paths are cleared
-    SVECTOR pos;
+    SVECTOR pos; // not used
     s16* script;
     MATRIX* scene; // NULL: the script uses the places of the battle
     s16 actor; // stands for actor 0 of the script

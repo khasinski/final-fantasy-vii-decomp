@@ -6,7 +6,7 @@
 // The first Japanese release. It is a source of its own next to geki2_update.c, because the two attacks share only
 // their frame: this one draws other things, at other times and in another order.
 #define BREAK_FRAME 5
-#define SPREAD_END 20 // until then stones and dust fly up, further and further away
+#define SPREAD_END 20 // until then rocks, stones and dust appear, further and further away
 #define SHOCK_FRAME 25
 #define IMPACTS_START 26
 #define IMPACTS_END 33
@@ -52,13 +52,13 @@ void MagicUpdateQuake(void) {
         child->pos.vy = 0;
         child->pos.vz = 0;
     }
-    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END && effect->frame % 5 == 0) {
+    if (effect->frame >= BREAK_FRAME && effect->frame < SPREAD_END && effect->frame % 5 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;
     }
-    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END) {
+    if (effect->frame >= BREAK_FRAME && effect->frame < SPREAD_END) {
         stoneRadius = effect->frame * 360;
         radius = effect->frame * 360;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
@@ -100,6 +100,7 @@ void MagicUpdateQuake(void) {
                 }
             }
         }
+        // A mistake of the original: nothing sets the target, so the slot still holds what another effect left there.
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
@@ -125,11 +126,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if (IS_TARGET(i)) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (++effect->frame == ATTACK_FRAMES) {

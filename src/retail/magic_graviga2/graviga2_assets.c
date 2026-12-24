@@ -11,8 +11,8 @@ s32 g_Graviga2SphereModel[] = {
 #include "magic_graviga2/g_Graviga2SphereModel.inc"
 };
 
-s32 g_Graviga2ShellModel[] = {
-#include "magic_graviga2/g_Graviga2ShellModel.inc"
+s32 g_Graviga2ShockwaveModel[] = {
+#include "magic_graviga2/g_Graviga2ShockwaveModel.inc"
 };
 
 s32 g_Graviga2TunnelModel[] = {

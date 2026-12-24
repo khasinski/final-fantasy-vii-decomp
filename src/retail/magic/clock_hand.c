@@ -3,7 +3,6 @@
 #include "clock.h"
 
 #define HAND_DELAY 15
-#define HAND_SWEEP_FRAMES 8 // for half a turn
 
 extern s32 g_MagicClockHandModel[];
 

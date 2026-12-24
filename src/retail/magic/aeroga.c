@@ -37,9 +37,9 @@ void MagicDrawStrip(MagicStrip* strip) {
     depth = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (long*)&poly->x0,
                         (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &flag);
     if (depth > 0) {
-        head.r = (g_MagicStripColors[(s16)(strip->frame % STRIP_COLORS)].r * g_MagicBrightness) >> 1;
-        head.g = (g_MagicStripColors[(s16)(strip->frame % STRIP_COLORS)].g * g_MagicBrightness) >> 1;
-        head.b = (g_MagicStripColors[(s16)(strip->frame % STRIP_COLORS)].b * g_MagicBrightness) >> 1;
+        head.r = (g_MagicStripColors[strip->frame % STRIP_COLORS].r * g_MagicBrightness) >> 1;
+        head.g = (g_MagicStripColors[strip->frame % STRIP_COLORS].g * g_MagicBrightness) >> 1;
+        head.b = (g_MagicStripColors[strip->frame % STRIP_COLORS].b * g_MagicBrightness) >> 1;
         tail.r = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].r * g_MagicBrightness) >> 1;
         tail.g = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].g * g_MagicBrightness) >> 1;
         tail.b = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].b * g_MagicBrightness) >> 1;

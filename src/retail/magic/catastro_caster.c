@@ -2,6 +2,7 @@
 #include "catastro.h"
 
 #define JUMP_HEIGHT 10000
+#define WHITEN_FRAMES 4
 
 void MagicAddSparkles(void);
 
@@ -45,12 +46,12 @@ void MagicFadeStage(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            BattleFixedPointRampInit(4);
+            BattleFixedPointRampInit(WHITEN_FRAMES);
         }
-        if (effect->frame == 4) {
+        if (effect->frame == WHITEN_FRAMES) {
             g_BattleStageTint.level = 0;
         }
-        if (effect->frame == 5) {
+        if (effect->frame == WHITEN_FRAMES + 1) {
             BattleFixedPointRampReconfigure(5);
             effect->startFrame = EFFECT_DONE;
         }

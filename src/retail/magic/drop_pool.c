@@ -2,7 +2,7 @@
 
 // Draws the drops until the attack is over.
 void MagicUpdateDrops(void) {
-    EffectPosSlot* effect = (EffectPosSlot*)CURRENT_EFFECT;
+    EffectSlot* effect = (EffectSlot*)CURRENT_EFFECT; // the two files have different types for the slots
     MagicDrop* drop = g_MagicDrops;
 
     for (g_MagicDropIndex = 0; g_MagicDropIndex < DROP_COUNT; g_MagicDropIndex++, drop++) {

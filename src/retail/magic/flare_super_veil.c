@@ -6,7 +6,8 @@
 
 extern MagicSavedLook g_MagicSavedColors[NUM_BATTLE_ACTOR];
 
-// Turns the stage and the fighters black for the time of the effect.
+// Turns the stage and the fighters black for the time of the effect. While the flare runs, the veil hides the stage:
+// it goes from black to g_MagicVeil.color, which is white, and back.
 void MagicUpdateVeil(void) {
     MagicFlareEffect* effect;
     CVECTOR color;

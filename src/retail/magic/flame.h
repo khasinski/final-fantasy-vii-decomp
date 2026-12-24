@@ -12,9 +12,9 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR reach; // how far it flies
-    s16 height;
-    s16 speed;
-    s16 lift; // negative, upwards
+    s16 height; // added to y, so positive is down
+    s16 speed;  // of the height, at first downwards
+    s16 lift;   // added to the speed; negative, upwards
     s16 turn; // of the flight, in twenty frames: at a quarter of a circle it is at its farthest
     s16 clut;
     s16 lifetime;
@@ -24,9 +24,9 @@ typedef struct {
     s16 startFrame; // or the target of the stream, or its caster
     s16 frame;
     SVECTOR pos;
-    SVECTOR direction;
-    s16 angle;
-    s16 turn;
+    SVECTOR direction; // the whole way to the target, or to the middle of all
+    s16 angle;         // by which the right stream is turned from it, the left one by as much the other way
+    s16 turn;          // of the angle in a frame
     s32 pad18[2];
 } MagicStreamEffect;
 
@@ -53,10 +53,10 @@ enum { MAGIC_FLAME_RED, MAGIC_FLAME_BLUE, MAGIC_FLAME_MIXED };
 #define FLAME_COUNT 200
 #define STREAM_FRAMES 18
 #define HIT_FRAME 30
-#define RIGHT_HAND 8
+#define RIGHT_HAND 8 // in boneIndices
 #define LEFT_HAND 9
-#define FLAMES_PER_FRAME 4
-#define MUZZLE_BONE 2
+#define FLAMES_PER_FRAME 4 // of each stream
+#define MUZZLE_BONE 2      // in boneTransforms
 #define BLUE_CLUT 0x40
 
 extern MagicStreamEffect g_BattleEffectSlots[];

@@ -11,7 +11,7 @@ SpriteRenderDesc g_MagicGroundGlow = {&g_DejonGroundGlowAnim, {128, 128, 128, SP
 MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 RECT g_MagicPaletteRect = {128, 480, 16, 1};
 BattleSpriteDesc g_MagicSparkle = {
-    -16, -16, 128, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 832, 0), getClut(128, 482),
+    -16, -16, 128, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 832, 0), PALETTE(2),
 };
 SVECTOR g_MagicPillarRotation = {0, 0, 0};
 VECTOR g_MagicPillarSize = {0x1000, 0x1000, 0x1000};

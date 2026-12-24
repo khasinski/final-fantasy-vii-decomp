@@ -13,7 +13,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 pad14[4];
-    s16 index; // of dust: its size; of MagicWaitForFlag: the flag
+    s16 value; // of dust: its size; of MagicWaitForFlag: the flag
     s16 pad1E;
 } MagicTornadoEffect;
 
@@ -74,15 +74,15 @@ typedef struct {
     s16 pad10[2];
     s16 slot;
     s16 delay;
-    s16 ground;
+    s16 ground; // where the root ends: upside down, the head is on the ground
     s16 killed;
     s16 wait;
     s16 pad1E;
 } MagicLiftEffect;
 
-// The targets that share the place of another one move with it.
+// The actors that share the place of a target move with it.
 typedef struct {
-    s16 delay; // -1 for the ones that follow
+    s16 delay; // -1 for the ones that follow and those that stay
     s16 count;
     s32 slots[NUM_BATTLE_ACTOR];
 } MagicLiftGroup;
@@ -99,7 +99,7 @@ extern MagicTornadoEffect g_BattleEffectSlots[];
 extern MagicTornadoEffect g_BattleDetachedSlots[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicTornadoFlags;
-extern SVECTOR g_MagicCasterPos;  // pad: the caster's radius
+extern SVECTOR g_MagicCasterPos;  // from TORNADO_FRAME on the grip of the weapon; pad: the caster's radius, not read
 extern SVECTOR g_MagicTornadoPos; // pad: its radius
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicSavedRot[NUM_BATTLE_ACTOR];

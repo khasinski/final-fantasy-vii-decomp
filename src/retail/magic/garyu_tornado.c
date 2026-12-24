@@ -2,7 +2,6 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
 #include "effect_data.h"
-#include "effect_prims.h"
 
 #define LAYERS 16
 #define SEGMENTS 16
@@ -78,7 +77,7 @@ void MagicDrawRock(void) {
     }
 }
 
-// The texture goes twice round the tornado, mirrored every four segments.
+// The texture is four segments wide. It goes round the tornado four times, every other time mirrored.
 void MagicInitTornado(void) {
     s32 layer;
     s32 segment;
@@ -89,13 +88,13 @@ void MagicInitTornado(void) {
     u8 bottom;
     s32 column;
     s32 height;
-    u16 clut = getClut(768, 255);
+    u16 clut = PALETTE_256(0);
     POLY_FT4* prim;
 
     for (layer = 0; layer < LAYERS - 1; layer++) {
-        height = (layer << 12) / 16;
+        height = (layer << 12) / LAYERS;
         bottom = -2 - ((height * 254) >> 12);
-        height = ((layer + 1) << 12) / 16;
+        height = ((layer + 1) << 12) / LAYERS;
         top = -2 - ((height * 254) >> 12);
         for (segment = 0; segment < SEGMENTS; segment++) {
             column = segment % 8;
@@ -110,19 +109,19 @@ void MagicInitTornado(void) {
             for (page = 0; page < 2; page++) {
                 prim = &g_MagicTornadoPrims[layer][segment][page];
                 prim->tag = PRIM_LENGTH(9);
-                *(u32*)&prim->r0 = FT4_GREY_TRANS;
+                PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
                 prim->u0 = prim->u2 = left;
                 prim->u1 = prim->u3 = right;
                 prim->v0 = prim->v1 = top;
                 prim->v2 = prim->v3 = bottom;
                 prim->clut = clut;
-                prim->tpage = TPAGE(1, 1, 768, 0);
+                prim->tpage = PAGE_256(1, 768, 0);
             }
         }
     }
     for (layer = 0; layer < LAYERS; layer++) {
         g_MagicTornadoLayers[layer].center.vx = 0;
-        g_MagicTornadoLayers[layer].center.vy = layer * 10 / 15;
+        g_MagicTornadoLayers[layer].center.vy = layer * 10 / (LAYERS - 1);
         g_MagicTornadoLayers[layer].center.vz = 0;
         g_MagicTornadoLayers[layer].radius = 600;
     }
@@ -166,7 +165,7 @@ void MagicDrawTornado(s32 angle, s32 level) {
                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicTornadoWork->p,
                 &g_MagicTornadoWork->flag);
             if (!(g_MagicTornadoWork->flag & GTE_CLIP_FLAGS)) {
-                *(u32*)&prim->r0 = color;
+                PRIM_WORD(prim->r0) = color;
                 AddPrim(&g_cDb->ot[g_MagicTornadoWork->otz >> 2], prim);
             }
         }
@@ -174,15 +173,16 @@ void MagicDrawTornado(s32 angle, s32 level) {
     g_MagicTornadoPage ^= 1;
 }
 
-// Every layer takes over the sway of the one below it, so that it travels upwards.
-void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 foot) {
+// Every layer takes over the sway of the one below it, so that it travels upwards. "width" is the radius at both ends,
+// "waist" the part of it that is left halfway up.
+void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 waist) {
     s32 layer;
     s32 up;
     s32 curve;
     s32 i;
 
     for (layer = LAYERS - 1; layer >= 0; layer--) {
-        up = (layer << 12) / 15;
+        up = (layer << 12) / (LAYERS - 1);
         if (layer > 0) {
             g_MagicTornadoLayers[layer].angle.vx = g_MagicTornadoLayers[layer - 1].angle.vx + (-16 + rand() % 32);
             g_MagicTornadoLayers[layer].angle.vy = g_MagicTornadoLayers[layer - 1].angle.vy + (-16 + rand() % 32);
@@ -213,7 +213,7 @@ void MagicShapeTornado(s32 height, s32 width, s32 sway, s32 foot) {
         for (i = 0; i < 1; i++) {
             curve = rsin(curve / 4);
         }
-        g_MagicTornadoLayers[layer].radius = (width * (0x1000 - (((0x1000 - foot) * curve) >> 12))) >> 12;
+        g_MagicTornadoLayers[layer].radius = (width * (0x1000 - (((0x1000 - waist) * curve) >> 12))) >> 12;
     }
 }
 
@@ -228,7 +228,7 @@ void MagicUpdateTornado(void) {
     s32 height;
     s32 width;
     s32 sway;
-    s32 foot;
+    s32 waist;
     s32 angle;
     s32 i;
 
@@ -249,7 +249,7 @@ void MagicUpdateTornado(void) {
             height = ((step * 790) >> 12) + 10;
             width = ((step * 500) >> 12) + 600;
             sway = ((step * 200) >> 12) + 50;
-            foot = 0xE00;
+            waist = 0xE00;
         } else {
             frame -= 17;
             if (frame < 10) {
@@ -261,7 +261,7 @@ void MagicUpdateTornado(void) {
                 height = ((step * 1800) >> 12) + 800;
                 width = ((step * 1000) >> 12) + 1100;
                 sway = ((step * 250) >> 12) + 250;
-                foot = (-(step * 0x500) >> 12) + 0xE00;
+                waist = (-(step * 0x500) >> 12) + 0xE00;
             } else {
                 frame -= 10;
                 if (frame < 22) {
@@ -269,7 +269,7 @@ void MagicUpdateTornado(void) {
                     height = ((step * 6400) >> 12) + 2600;
                     width = ((step * 2000) >> 12) + 2100;
                     sway = ((step * 1200) >> 12) + 500;
-                    foot = (-(step * 0x3E0) >> 12) + 0x900;
+                    waist = (-(step * 0x3E0) >> 12) + 0x900;
                 } else {
                     frame -= 22;
                     if (frame < 17) {
@@ -277,7 +277,7 @@ void MagicUpdateTornado(void) {
                         height = (-(step * 4000) >> 12) + 9000;
                         width = (-(step * 2300) >> 12) + 4100;
                         sway = (-(step * 800) >> 12) + 1700;
-                        foot = ((step * 0x400) >> 12) + 0x520;
+                        waist = ((step * 0x400) >> 12) + 0x520;
                     } else {
                         effect->startFrame = EFFECT_DONE;
                         return;
@@ -285,7 +285,7 @@ void MagicUpdateTornado(void) {
                 }
             }
         }
-        MagicShapeTornado(height, width, sway, foot);
+        MagicShapeTornado(height, width, sway, waist);
     }
     g_MagicTornadoMatrix.t[0] = effect->pos.vx;
     g_MagicTornadoMatrix.t[2] = effect->pos.vz;

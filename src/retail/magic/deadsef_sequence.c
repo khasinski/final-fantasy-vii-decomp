@@ -41,7 +41,7 @@ void MagicUpdateSequence(void) {
                 g_BattleActorStates[DEAD_ACTOR].flags &= ~ACTOR_FROZEN;
             }
             g_BattleModels[DEAD_ACTOR].blendAlpha =
-                (u32)((rsin((frame << 12) * PULSES / SPLIT_FRAME + 0xC00) + 0x1000) / 2) >> 1;
+                ((rsin((frame << 12) * PULSES / SPLIT_FRAME + 0xC00) + 0x1000) / 2 * 2048) >> 12;
         } else if ((frame -= SPLIT_FRAME) < SHARDS_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawShards);

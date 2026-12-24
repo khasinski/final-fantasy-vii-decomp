@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "dethper.h"
 
-// A model with a light and four smaller ones around it, always on the camera's side of the target.
+// A long crystal that turns, with a light and four flat pieces around it, always on the camera's side of the target.
 // At the end it breaks into its faces.
 typedef struct {
     s16 startFrame;
@@ -10,22 +10,22 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 spin;
-    s16 distance;
-    s16 height;
+    s16 distance; // from the target towards the camera
+    s16 radius;   // of a corner: how far it is from the middle
     s16 size;
-    s16 climb;
-    s16 frames;
-    s16 index; // of the target or, for the corners, their number
-    s16 emblem;
+    s16 radiusStep;
+    s16 frames; // of a corner: how long it is there
+    s16 index;  // of the target; of MagicAddCorners: the next corner
+    s16 emblem; // whose g_MagicShards
     s16 pad1E;
 } MagicEmblemEffect;
 
 #define EMBLEM_FRAMES 53
-#define BREAK_FRAME 33 // from here on the emblem is drawn as single faces
+#define BREAK_FRAME 33 // from here on the emblem is drawn as single faces; a white flash covers the change
 #define HIT_FRAME 44
 #define LIGHT_FRAMES 51
-#define CORNERS_FRAMES 50 // until the last one is gone
-#define CORNER_CLIMB_FRAMES 17
+#define CORNERS_FRAMES 50      // until they all go
+#define CORNER_LEAVE_FRAMES 17 // the last ones, in which they turn and move outwards
 #define FADE_FRAMES 8
 
 extern MagicEmblemEffect g_BattleEffectSlots[];
@@ -175,7 +175,7 @@ void MagicDrawCorner(void) {
     rotation.vz = effect->angle;
     RotMatrix(&rotation, &matrix);
     offset.vx = 0;
-    offset.vy = -effect->height;
+    offset.vy = -effect->radius;
     offset.vz = -effect->distance;
     ApplyMatrixSV(&matrix, &offset, &offset);
     direction.vx = g_BattleCameraPos.vx - effect->pos.vx;
@@ -210,9 +210,9 @@ void MagicDrawCorner(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame >= effect->frames - CORNER_CLIMB_FRAMES) {
+        if (effect->frame >= effect->frames - CORNER_LEAVE_FRAMES) {
             effect->angle += effect->spin;
-            effect->height += effect->climb;
+            effect->radius += effect->radiusStep;
         }
         effect->frame++;
     }
@@ -234,9 +234,9 @@ void MagicAddCorners(void) {
             corner->angle = effect->index << 10;
             corner->spin = 0x80;
             corner->distance = effect->distance;
-            corner->height = (effect->height >> 1) + (effect->height >> 2);
+            corner->radius = (effect->radius >> 1) + (effect->radius >> 2);
             corner->size = effect->size;
-            corner->climb = effect->height >> 3;
+            corner->radiusStep = effect->radius >> 3;
             corner->frames = CORNERS_FRAMES - g_MagicCornerFrames[effect->index];
             corner->index = effect->index;
             effect->index++;
@@ -273,7 +273,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
     child = &g_BattleEffectSlots[BattleEffectRegister(MagicAddCorners)];
     child->pos = emblem->pos;
     child->distance = emblem->distance;
-    child->height = 500;
+    child->radius = 500;
     child->size = 0x435;
     child->index = 0;
     SHATTER_WORK->model = g_MagicEmblemModel;

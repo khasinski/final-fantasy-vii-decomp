@@ -104,7 +104,7 @@ void MagicDrawDots(void) {
             if (flag & GTE_CLIP_FLAGS) {
                 g_MagicSparks[index].hidden = 1;
             } else {
-                *(u32*)&prim->r0 = 0x686868;
+                PRIM_WORD(prim->r0) = 0x686868;
                 setTile1(prim);
                 setSemiTrans(prim, 1);
                 addPrim(&g_cDb->ot[otz >> 2], prim);

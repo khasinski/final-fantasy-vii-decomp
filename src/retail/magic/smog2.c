@@ -84,7 +84,7 @@ void MagicAddWisp(s16 width, s16 phase, s16 step, s16 grey) {
                             (long*)&poly->x3, &p, &flag);
         if (otz > 0) {
             *(s32*)poly = PRIM_LENGTH(9);
-            *(s32*)&poly->r0 = color;
+            PRIM_WORD(poly->r0) = color;
             poly->u1 = poly->u3 = 128;
             poly->v0 = poly->v1 = i * 16;
             poly->u0 = poly->u2 = 0;

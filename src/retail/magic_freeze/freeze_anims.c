@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations of the effect freeze.
+// The animation of the flakes of the effect freeze.
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
+#define TEXTURE_PAGE PAGE(1, 896, 0)
 
 SPRITE_ANIM(1) g_FreezeFlakeAnim = {
     SPRITE_ANIM_MARK, 1, {

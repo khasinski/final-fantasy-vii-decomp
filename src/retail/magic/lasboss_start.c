@@ -378,11 +378,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == ATTACK_FRAMES) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, SFX_NULL); // silence

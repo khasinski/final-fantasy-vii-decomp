@@ -5,6 +5,7 @@
 #define BURST_COUNT 48
 #define LIFT_FRAMES 35
 #define DROP_FRAMES 10
+// In the first Japanese release a target that was killed stays up in the air.
 #ifdef RETAIL_JP
 #define LANDS(effect) (!(effect)->killed)
 #else
@@ -27,6 +28,7 @@ void MagicDrawSmoke(void) {
     s32 size;
     s32 angle;
     s32 distance;
+    s16 radius;
     s32 i;
     s32 j;
 
@@ -54,7 +56,8 @@ void MagicDrawSmoke(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < 65) {
-        size = (s16)(g_MagicTornadoPos.pad / 3) * 16;
+        radius = g_MagicTornadoPos.pad / 3;
+        size = radius * 16;
         for (i = 0; i < 9; i++) {
             for (j = 0; j < SMOKE_COUNT; j++) {
                 if (!g_MagicSmoke[j].active) {
@@ -212,7 +215,7 @@ void MagicLiftTarget(void) {
                 burst->speedRange = 70;
                 radius = g_BattleModels[slot].collisionRadius / 3;
                 burst->radius = radius * 2;
-                burst->radiusRange = (s16)(radius * 2) >> 3;
+                burst->radiusRange = burst->radius >> 3;
                 burst->frames = 2;
                 burst->count = 10;
                 burst->particleSize = burst->radius + 224;
@@ -266,7 +269,7 @@ void MagicDrawDust(void) {
         level = 0x60;
     }
     g_MagicDustSprite.color.r = g_MagicDustSprite.color.g = g_MagicDustSprite.color.b = level;
-    BattleSetBillboardMatrix(&effect->pos, effect->index, -(effect->index >> 3));
+    BattleSetBillboardMatrix(&effect->pos, effect->value, -(effect->value >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDustSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
@@ -379,7 +382,7 @@ void MagicAddDust(void) {
         dust->velocity.vy = 0;
         dust->velocity.vz = (rsin(angle) * distance) >> 12;
         angle = rand() % 2560 + 0x800;
-        dust->index = (size * angle) >> 12;
+        dust->value = (size * angle) >> 12;
     }
     if (effect->frame >= effect->frames) {
         effect->startFrame = EFFECT_DONE;

@@ -34,7 +34,7 @@ void MagicDrawStorm(void) {
     SET_STORM_VIEW();
     g_MagicStorm.flags = MODEL_SEMI_TRANS;
     g_MagicStorm.color = g_MagicStormLevel << 4;
-    g_MagicStorm.model = g_MagicStormModels[(s16)(effect->frame % 10)];
+    g_MagicStorm.model = g_MagicStormModels[effect->frame % 10];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
     rotation.vx = 0;
     rotation.vy = effect->frame << 9;
@@ -78,7 +78,7 @@ void MagicDrawStorm(void) {
             offset.vz = g_MagicDistance / 15;
             RotTransSV(&offset, &child->velocity, &flag);
         }
-        if ((s16)(effect->frame % 3) == 0) {
+        if (effect->frame % 3 == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;

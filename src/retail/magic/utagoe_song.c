@@ -88,11 +88,7 @@ void MagicUpdateSong(void) {
         level = 0x400;
     }
     if (effect->frame == 53) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= 60) {
         level = 0;

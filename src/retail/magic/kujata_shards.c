@@ -96,7 +96,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);
     v0 = MODEL_VERTEX(pool, face.shard->v0);
     v1 = MODEL_VERTEX(pool, face.shard->v1);
     v2 = MODEL_VERTEX(pool, face.shard->v2);
@@ -169,7 +169,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);
     v0 = MODEL_VERTEX(pool, face.shard->v0);
     v1 = MODEL_VERTEX(pool, face.shard->v1);
     v2 = MODEL_VERTEX(pool, face.shard->v2);
@@ -239,7 +239,7 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);
     v0 = MODEL_VERTEX(pool, face.shard->v0);
     v1 = MODEL_VERTEX(pool, face.shard->v1);
     v2 = MODEL_VERTEX(pool, face.shard->v2);

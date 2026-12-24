@@ -4,6 +4,6 @@
 #include "effect.h"
 
 extern s32 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
+extern SVECTOR g_MagicCenter; // above that of the targets
 
 #endif

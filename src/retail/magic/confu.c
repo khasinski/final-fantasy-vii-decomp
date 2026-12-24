@@ -2,7 +2,7 @@
 
 #include "confu.h"
 
-#define MAX_EFFECTS 96 // beyond that no more stars or dust
+#define MAX_EFFECTS 96 // from then on the doll throws up no more dust or stars
 #define DUSTS 22
 #define DUST_FRAMES 12
 #define STARS 24
@@ -15,6 +15,13 @@
 #define GROUP_FRAMES 60
 
 #define BOUNCE_FRAMES 20 // after the hit
+#define BOUNCE_HEIGHT -160 // where the doll bounces again then
+
+// The upward speed and the gravity of a hop, and of the jump on the head
+#define HOP_VELOCITY -380
+#define HOP_GRAVITY 96
+#define JUMP_VELOCITY -1800
+#define JUMP_GRAVITY 220
 
 void MagicDrawDust(void) {
     MagicStarEffect* effect = CURRENT_EFFECT;
@@ -22,7 +29,7 @@ void MagicDrawDust(void) {
     g_MagicDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame > 10) {
+    if (effect->frame >= DUST_FRAMES - 1) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -163,11 +170,7 @@ void MagicUpdateGroup(void) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->descent;
     }
     if (effect->frame == GROUP_HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= GROUP_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -224,34 +227,34 @@ void MagicUpdateDoll(void) {
                 BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HEAD_BONE],
                                       &g_MagicTargetHead);
             }
-            time = MagicGetFallTime(0, -380, 96, 0);
+            time = MagicGetFallTime(0, HOP_VELOCITY, HOP_GRAVITY, 0);
             speed = g_MagicHopSpeed << 1;
             time *= speed;
             time *= time;
             delta.vx = g_MagicTargetHead.vx - effect->pos.vx;
             delta.vy = 0;
             delta.vz = g_MagicTargetHead.vz - effect->pos.vz;
-            distance = VectorNormal(&delta, &delta); // squared, like the time below
+            distance = VectorNormal(&delta, &delta); // squared, like the way of a hop in `time`
             g_MagicHopDirection = delta;
             if (time < distance) {
                 effect->velocity.vx = (g_MagicHopSpeed * delta.vx) >> 12;
-                effect->velocity.vy = -380;
+                effect->velocity.vy = HOP_VELOCITY;
                 effect->velocity.vz = (g_MagicHopSpeed * delta.vz) >> 12;
-                effect->velocity.pad = 96;
+                effect->velocity.pad = HOP_GRAVITY;
                 g_MagicHopSpeed += 20;
                 effect->pos.vy += effect->velocity.vy;
                 effect->velocity.vy += effect->velocity.pad;
                 BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x99);
             } else {
-                time = MagicGetFallTime(0, -1800, 220, g_MagicTargetHead.vy);
+                time = MagicGetFallTime(0, JUMP_VELOCITY, JUMP_GRAVITY, g_MagicTargetHead.vy);
                 if (time == 0) {
                     time = 1;
                 }
                 speed = SquareRoot0(distance) / time;
                 effect->velocity.vx = (speed * delta.vx) >> 12;
-                effect->velocity.vy = -1800;
+                effect->velocity.vy = JUMP_VELOCITY;
                 effect->velocity.vz = (speed * delta.vz) >> 12;
-                effect->velocity.pad = 220;
+                effect->velocity.pad = JUMP_GRAVITY;
                 effect->pos.vy += effect->velocity.vy;
                 effect->state = HOP_ATTACK;
                 effect->velocity.vy += effect->velocity.pad;
@@ -271,12 +274,13 @@ void MagicUpdateDoll(void) {
             }
         } else {
             g_MagicSwing.vx = rand() % 66 + 132;
-            distance = g_MagicHopDirection.vx * g_MagicSide.vx + (g_MagicHopDirection.vy + g_MagicSide.vy) +
-                       g_MagicHopDirection.vz * g_MagicSide.vz;
+            // BUG: adds the Y parts instead of multiplying them; both are 0.
+            distance = g_MagicHopDirection.vx * g_MagicDollFront.vx + (g_MagicHopDirection.vy + g_MagicDollFront.vy) +
+                       g_MagicHopDirection.vz * g_MagicDollFront.vz;
             if (distance < 0) {
                 g_MagicSwing.vx = -g_MagicSwing.vx;
             }
-            g_MagicSwing.vz = (rand() % 24 + 48) * (rand() % 2 - 1);
+            g_MagicSwing.vz = (rand() % 24 + 48) * (rand() % 2 - 1); // to one side or not at all
             distance = rand() % 80 + 160;
             effect->velocity.vx = (distance * g_MagicHopDirection.vx) >> 12;
             effect->velocity.vy = -(rand() % 120 + 400);
@@ -295,8 +299,8 @@ void MagicUpdateDoll(void) {
             effect->pos.vz += effect->velocity.vz;
             effect->velocity.vy += effect->velocity.pad;
             effect->velocity.pad -= effect->velocity.pad >> 4;
-            if (effect->pos.vy > -160) {
-                effect->pos.vy = -160;
+            if (effect->pos.vy > BOUNCE_HEIGHT) {
+                effect->pos.vy = BOUNCE_HEIGHT;
             }
         } else {
             effect->state = HOP_LEAVE;
@@ -305,7 +309,7 @@ void MagicUpdateDoll(void) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             BattleQueueTargetImpact(g_MagicTarget);
         }
-        if (effect->pos.vy >= -160) {
+        if (effect->pos.vy >= BOUNCE_HEIGHT) {
             effect->velocity.vy = -(rand() % 50 + 250);
             effect->velocity.pad = rand() % 30 + 50;
             effect->pos.vy += effect->velocity.vy;

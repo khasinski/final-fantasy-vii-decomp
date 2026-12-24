@@ -2,7 +2,7 @@
 #include "frog.h"
 #include "hit_draw.h"
 
-#define BEAM_COUNT 4
+#define BEAM_COUNT 4 // models, two for each beam
 #define BEAM_FRAMES 32
 #define CLOUD_FRAME 35
 #define HITS_START 45
@@ -17,7 +17,8 @@ extern s32 g_MagicBeamOuter[];
 extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicDirection;
 
-// Two of the four beams leave smoke at their far end while they swing.
+// Swings about the line to the target. The outer model of each beam leaves smoke at the far end.
+// All four models change the one level. It falls in a frame less than it rises, so it ends at 4 and not at 0.
 // Declared to return a value, but never does; as a void function it does not match.
 s32 MagicDrawBeam(void) {
     MATRIX matrix;
@@ -151,7 +152,7 @@ void MagicUpdatePath(void) {
         event->target = effect->target;
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, SKY_FADE_FRAMES);
+        BattleFixedPointRampUpdateInit(0, STAGE_FADE_FRAMES);
         effect->startFrame = EFFECT_DONE;
     }
 }

@@ -17,7 +17,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of a spark: its place seen from the ball, in the axes of g_MagicBurstBasis
     s16 pad14;
-    s16 kind;
+    s16 kind; // of debris: the picture, of a shard: the model
     s16 pad18[3];
     s16 caster;
 } MagicShotEffect;
@@ -30,7 +30,7 @@ extern ModelRenderDesc g_MagicShot;
 extern SpriteRenderDesc g_MagicShotGlow;
 extern SVECTOR g_MagicShotRotation;
 extern SpriteRenderDesc g_MagicSpark;
-extern s16 g_MagicShotAngle;
+extern s16 g_MagicShotAngle; // not of the shot: a random one for what it throws off
 extern s16 g_MagicTargets;
 extern s32 g_MagicShotModel1[];
 extern s32 g_MagicShotModel2[];
@@ -99,7 +99,7 @@ void MagicDrawShot(void) {
             child->velocity.vz = rsin(g_MagicShotAngle) * 120 >> 12;
             child->velocity.vy = -rand() % 300 - 50;
             child->kind = rand() % 7;
-            if ((s16)(effect->frame % 3) == 0) {
+            if (effect->frame % 3 == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
                 child->pos.vx = effect->pos.vx + rand() % 4000 - 2000;
                 child->pos.vz = effect->pos.vz + rand() % 4000 - 2000;
@@ -141,7 +141,7 @@ void MagicDrawSpark(void) {
     }
 }
 
-// Gathers the energy, fires, hits the targets and shakes the camera until the end.
+// Gathers the energy, fires, and hits the targets. The camera shakes from the shot until the end.
 void MagicUpdateHado(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
@@ -221,11 +221,7 @@ void MagicUpdateHado(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
         BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= FIRE_FRAME + 1) {

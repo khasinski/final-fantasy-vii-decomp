@@ -374,7 +374,7 @@ void MagicUpdateScene(void) {
         SET_POSITION(child, rand() % 400 - 200, rand() % 400 - 500, SCENE_NEAR);
         child->kind = rand() % 2;
     }
-    if (effect->frame >= 120 && effect->frame < 160 && (s16)(effect->frame % 3) == 0) {
+    if (effect->frame >= 120 && effect->frame < 160 && effect->frame % 3 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
         SET_POSITION(child, rand() % 800 - 400, rand() % 800 - 700, SCENE_NEAR);
         child->level = 0;

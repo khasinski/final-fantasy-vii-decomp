@@ -2,7 +2,7 @@
 
 #include "confu.h"
 
-// Stars around the head of one target, or over the whole group.
+// The doll comes down over the head of one target or the middle of a group, and stars start from there.
 void MagicBeginStars(void) {
     MagicOrbitEffect* effect;
     MagicOrbitEffect* stars;

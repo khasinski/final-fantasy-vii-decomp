@@ -142,11 +142,7 @@ void MagicUpdateReaper(void) {
         g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->rise;
     }
     if (effect->frame == 40) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= 45) {
         effect->startFrame = EFFECT_DONE;
@@ -477,11 +473,7 @@ void MagicUpdateRaise(void) {
         child->rise = -80;
     }
     if (effect->frame == 60) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= RAISE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -530,11 +522,7 @@ void MagicUpdateRaiseOther(void) {
         child->rise = 60;
     }
     if (effect->frame == 60) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= RAISE_FRAMES) {
         effect->startFrame = EFFECT_DONE;

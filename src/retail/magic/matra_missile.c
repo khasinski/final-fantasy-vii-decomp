@@ -243,14 +243,14 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
     poly = g_MagicPrimBuffer;
     otz = (work->lastOtz + work->otz) >> 3;
     for (i = 0; i < 4; i++) {
-        *(s32*)&poly->x0 = work->screen[i];
-        *(s32*)&poly->x1 = work->screen[(i + 1) & 3];
-        *(s32*)&poly->x2 = work->lastScreen[i];
-        *(s32*)&poly->x3 = work->lastScreen[(i + 1) & 3];
-        *(s32*)&poly->r0 = near;
-        *(s32*)&poly->r1 = near;
-        *(s32*)&poly->r2 = far;
-        *(s32*)&poly->r3 = far;
+        PRIM_WORD(poly->x0) = work->screen[i];
+        PRIM_WORD(poly->x1) = work->screen[(i + 1) & 3];
+        PRIM_WORD(poly->x2) = work->lastScreen[i];
+        PRIM_WORD(poly->x3) = work->lastScreen[(i + 1) & 3];
+        PRIM_WORD(poly->r0) = near;
+        PRIM_WORD(poly->r1) = near;
+        PRIM_WORD(poly->r2) = far;
+        PRIM_WORD(poly->r3) = far;
         setlen(poly, 8);
         poly->code = PRIM_POLY_G4 | PRIM_TRANS;
         addPrim(&g_cDb->ot[otz], poly);

@@ -63,8 +63,8 @@ s32 g_CosmoBeamGlowModel8[] = {
 #include "magic_cosmo/g_CosmoBeamGlowModel8.inc"
 };
 
-s32 g_CosmoSphereModel[] = {
-#include "magic_cosmo/g_CosmoSphereModel.inc"
+s32 g_CosmoShockwaveModel[] = {
+#include "magic_cosmo/g_CosmoShockwaveModel.inc"
 };
 
 s32 g_CosmoRockModel1[] = {
@@ -115,8 +115,8 @@ s32 g_CosmoPillarModel8[] = {
 #include "magic_cosmo/g_CosmoPillarModel8.inc"
 };
 
-s32 g_MagicPillarCoreModel[] = {
-#include "magic_cosmo/g_MagicPillarCoreModel.inc"
+s32 g_MagicPillarGlowModel[] = {
+#include "magic_cosmo/g_MagicPillarGlowModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

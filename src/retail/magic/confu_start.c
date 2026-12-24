@@ -52,7 +52,7 @@ void MagicBeginDoll(void) {
     rotation.vy = effect->angle;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
-    ApplyMatrixLV(&matrix, &g_MagicSide, &g_MagicSide);
+    ApplyMatrixLV(&matrix, &g_MagicDollFront, &g_MagicDollFront);
 }
 
 // Variant 0 only shows the stars, with the doll above them; any other sends the doll to the target.

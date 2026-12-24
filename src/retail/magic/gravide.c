@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// A shot of dark orbs flies to the target and opens to a dome there.
+// A shot of dark orbs flies to the target. There it swells to a dark sphere that shrinks again, in arcs of lightning.
 #define SHOT_FRAMES 8
 #define ORBS_PER_FRAME 3
-#define DOME_FRAMES 36
-#define DOME_BRAKE 40
+#define SPHERE_FRAMES 36
+#define SPHERE_BRAKE 40 // stops the growth after half of the frames
 
 typedef struct {
     s16 startFrame;
@@ -13,15 +13,15 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 scale;
-    s16 growth;
+    s16 growth; // of the scale in a frame
     s16 target;
     s16 pad1A[3];
 } MagicGravityEffect;
 
 extern MagicGravityEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicOrb;
-extern SpriteRenderDesc g_MagicDome;
-extern SpriteRenderDesc g_MagicFlash;
+extern SpriteRenderDesc g_MagicSphere;
+extern SpriteRenderDesc g_MagicLightning;
 
 void MagicDrawOrb(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
@@ -42,32 +42,32 @@ void MagicDrawOrb(void) {
     }
 }
 
-void MagicDrawDome(void) {
+void MagicDrawSphere(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     s32 depth = BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 4))->t[2];
 
     if (depth > 0) {
         // The same mistake as in MagicDrawOrb.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
-        effect->growth -= DOME_BRAKE;
-        if (++effect->frame >= DOME_FRAMES) {
+        effect->growth -= SPHERE_BRAKE;
+        if (++effect->frame >= SPHERE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicDrawFlash(void) {
+void MagicDrawLightning(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
 
-    g_MagicFlash.frameIndex = effect->frame % 12;
+    g_MagicLightning.frameIndex = effect->frame % 12;
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -200);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= DOME_FRAMES) {
+        if (++effect->frame >= SPHERE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -99,9 +99,9 @@ void MagicUpdateShot(void) {
     effect->pos.vy += effect->velocity.vy;
     effect->pos.vz += effect->velocity.vz;
     if (++effect->frame >= SHOT_FRAMES) {
-        orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
+        orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         orb->pos = effect->pos;
-        orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
+        orb = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
         orb->pos = effect->pos;
         orb->scale = 0x200;
         orb->growth = 720;

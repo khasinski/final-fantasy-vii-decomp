@@ -12,6 +12,7 @@
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), sound);                                  \
     }
 
+// Cure, Potion
 void MagicAttach0(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -21,8 +22,9 @@ void MagicAttach0(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart0, MagicAttach0, GROUP_DELAY(targets), 0x6)
+START_SPARKS(MagicStart0, MagicAttach0, GROUP_DELAY(targets), SFX_CURE)
 
+// Cura, X-Potion
 void MagicAttach1(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -33,8 +35,9 @@ void MagicAttach1(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart1, MagicAttach1, GROUP_DELAY(targets), 0x8)
+START_SPARKS(MagicStart1, MagicAttach1, GROUP_DELAY(targets), SFX_CURA)
 
+// Curaga, Elixir
 void MagicAttach2(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMixedSparkles)];
 
@@ -43,8 +46,9 @@ void MagicAttach2(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart2, MagicAttach2, GROUP_DELAY(targets), 0x45)
+START_SPARKS(MagicStart2, MagicAttach2, GROUP_DELAY(targets), SFX_CURAGA)
 
+// Poisona, Antidote
 void MagicAttach3(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTwoSparkles)];
 
@@ -53,8 +57,9 @@ void MagicAttach3(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart3, MagicAttach3, GROUP_DELAY(targets), 0x5C)
+START_SPARKS(MagicStart3, MagicAttach3, GROUP_DELAY(targets), SFX_POISONA)
 
+// Regen
 void MagicAttach4(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -65,8 +70,9 @@ void MagicAttach4(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart4, MagicAttach4, GROUP_DELAY(targets), 0x5B)
+START_SPARKS(MagicStart4, MagicAttach4, GROUP_DELAY(targets), SFX_REGEN)
 
+// Ether
 void MagicAttach5(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -76,8 +82,9 @@ void MagicAttach5(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart5, MagicAttach5, GROUP_DELAY(targets), 0x1F)
+START_SPARKS(MagicStart5, MagicAttach5, GROUP_DELAY(targets), SFX_ETHER)
 
+// Turbo Ether
 void MagicAttach6(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -88,8 +95,9 @@ void MagicAttach6(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart6, MagicAttach6, GROUP_DELAY(targets), 0x1F)
+START_SPARKS(MagicStart6, MagicAttach6, GROUP_DELAY(targets), SFX_ETHER)
 
+// Phoenix Down
 void MagicAttach7(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -102,6 +110,7 @@ void MagicAttach7(s32 target) {
 
 START_SPARKS(MagicStart7, MagicAttach7, GROUP_DELAY(targets), 0x17E)
 
+// an enemy attack
 void MagicAttach8(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -113,6 +122,7 @@ void MagicAttach8(s32 target) {
 
 START_SPARKS(MagicStart8, MagicAttach8, 0, 0x166)
 
+// Hi-Potion
 void MagicAttach9(s32 target) {
     MagicSparkleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
 
@@ -123,4 +133,4 @@ void MagicAttach9(s32 target) {
     effect->tpage = SPARK_TPAGE;
 }
 
-START_SPARKS(MagicStart9, MagicAttach9, GROUP_DELAY(targets), 0x7)
+START_SPARKS(MagicStart9, MagicAttach9, GROUP_DELAY(targets), SFX_HI_POTION)

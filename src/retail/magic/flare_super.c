@@ -1,45 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_super.h"
 
-extern s16 g_MagicSparkPitch[];
-extern s16 g_MagicSparkYaw[];
-
-// Frames of the attack
-#define SOUND_FRAME 24
-#define GLINTS_START 25
-#define GLINTS_END 37
-#define EXPLOSION_FRAME 44
-#define BANG_FRAME 45
-#define THROW_FRAME 46
+// Frames of the attack, after the common ones
 #define HIT_FRAME 65
 #define FADE_FRAME 71
 #define ATTACK_FRAMES 77
-
-#define GATHER_FRAMES 8 // a spark needs to the target
-#define THROW_FRAMES 21 // and away from it
-
-// Sets offset to the place of a spark on the sphere around the target.
-#define AIM_SPARK(pitch, yaw)                                                                                          \
-    rotation.vx = pitch;                                                                                               \
-    rotation.vy = yaw;                                                                                                 \
-    rotation.vz = 0;                                                                                                   \
-    RotMatrix(&rotation, &matrix);                                                                                     \
-    offset.vx = FLARE_SPARK_DISTANCE;                                                                                  \
-    offset.vy = 0;                                                                                                     \
-    offset.vz = 0;                                                                                                     \
-    ApplyMatrixSV(&matrix, &offset, &offset);                                                                          \
-    offset.vx += effect->pos.vx;                                                                                       \
-    offset.vy += effect->pos.vy;                                                                                       \
-    offset.vz += effect->pos.vz
-
-#define THROW_SPARK()                                                                                                  \
-    spark->pos = effect->pos;                                                                                          \
-    spark->velocity.vx = (offset.vx - effect->pos.vx) / THROW_FRAMES;                                                  \
-    spark->velocity.vy = (offset.vy - effect->pos.vy) / THROW_FRAMES;                                                  \
-    spark->velocity.vz = (offset.vz - effect->pos.vz) / THROW_FRAMES;                                                  \
-    spark->depthBias = 0;                                                                                              \
-    spark->size = rand() % 0x1C00 + 0x400;                                                                             \
-    spark->outward = 1
 
 void MagicStartSuperExplosion(void) {
     MagicFlareEffect* effect;
@@ -76,7 +41,7 @@ void MagicUpdateSuperFlare(void) {
     SVECTOR offset;
     MATRIX matrix;
     s32 spread; // or the pitch of a spark
-    s32 n;      // or its yaw
+    s32 n;      // half the spread, the index of a spark or its yaw
     s32 i;
     s16 level;
     BattleEvent* event;

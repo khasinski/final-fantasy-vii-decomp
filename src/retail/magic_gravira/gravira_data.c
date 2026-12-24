@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect gravira, after its pictures and models.
+// The animations, descriptors and settings of the effect gravira, after its pictures.
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 #include "../magic/lightning_anim.h"
@@ -18,9 +18,9 @@ static SPRITE_ANIM(12) s_BallSparksAnim = LIGHTNING_ANIM(SPRITE_PLAIN_CELL);
 
 SpriteRenderDesc g_MagicBall = {(SpriteAnim*)&s_BallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicBallGlow = {
-    -64, -64, 0, 64, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 2, 960, 0), getClut(128, 483),
+    -64, -64, 0, 64, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(2, 960, 0), PALETTE(1),
 };
 BattleSpriteDesc g_MagicBallRing = {
-    -16, -16, 128, 64, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 960, 0), getClut(128, 485),
+    -16, -16, 128, 64, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 960, 0), PALETTE(3),
 };
 SpriteRenderDesc g_MagicBallSparks = {(SpriteAnim*)&s_BallSparksAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

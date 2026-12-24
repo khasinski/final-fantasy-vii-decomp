@@ -15,7 +15,7 @@ typedef struct {
     u8 pad1A[6];
 } MagicCardEffect;
 
-// The card is drawn beside the caster, turns in front of the camera, and flies at the target. What it does to the
+// The card is drawn in front of the caster, turns before the camera, and flies at the target. What it does to the
 // target starts while it fades out behind it. All in frames of the sequence.
 #define CARD_DRAW_FRAME 2
 #define CARD_TURN_FRAME 24
@@ -23,10 +23,10 @@ typedef struct {
 #define CARD_RESOLVE_FRAME 90
 
 extern MagicCardEffect g_BattleEffectSlots[];
-extern SVECTOR g_MagicCardOrigin;
+extern SVECTOR g_MagicCardOrigin; // pad holds the direction of the caster
 extern VECTOR g_MagicCardForward;
 extern VECTOR g_MagicCardAxis;
-extern VECTOR g_MagicCardWorldForward;
+extern VECTOR g_MagicCardWorldForward; // the same two turned with the caster, not read
 extern VECTOR g_MagicCardWorldAxis;
 extern s32 g_MagicCardModel[];
 void MagicCardDraw(void);

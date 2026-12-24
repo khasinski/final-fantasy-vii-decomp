@@ -6,29 +6,29 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 angle;
-    s16 spin;
+    s16 angle; // of a puff: its place on the circle; of the wind: the phase of its swaying
+    s16 spin; // what the angle changes by in a frame
     s16 size; // of the wind: half the range the dust comes from
-    s16 radius;
-    s16 rise; // of the wind: the size of the dust
-    s16 growth;
-    s16 first; // of the wind: how far it sways
+    s16 radius; // of a puff: from the wind; of the wind: the range the dust comes from
+    s16 rise; // of a puff: its speed up; of the wind: the size of the dust and the puffs
+    s16 growth; // of the radius
+    s16 first; // of the dust: the first one it draws; of the wind: an eighth of how far it sways
     s16 pad1A[3];
 } MagicWindEffect;
 
 #define DUST_COUNT 311
 #define DUST_PER_FRAME 4
-#define PUFF_FRAMES 11      // of a puff and of the dust
+#define PUFF_LAST_FRAME 11 // of a puff and of the dust
 #define WIND_FRAMES 60 // the impact comes a little earlier
 #define IMPACT_FRAME 55
 #define DARK_LEVEL 0x800
-#define DARK_FRAMES 8        // until the stage is dark
+#define DARK_FRAMES 8 // until the stage is dark
 #define BRIGHTEN_FRAME 48
 #define PATH_RANGE 4032 // a third of the side of the square the path begins in
 
 extern MagicWindEffect g_BattleEffectSlots[];
 extern s32 g_MagicWandering;
-extern SVECTOR g_MagicDust[DUST_COUNT];
+extern SVECTOR g_MagicDust[DUST_COUNT]; // pad: size
 extern SVECTOR g_MagicWindPos;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextDust;
@@ -73,7 +73,7 @@ void MagicDrawPuff(void) {
     pos.vz += effect->pos.vz;
     BattleSetBillboardMatrix(&pos, effect->size, -(effect->size >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= PUFF_FRAMES) {
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -112,7 +112,7 @@ void MagicDrawDust(void) {
             dust = 0;
         }
     }
-    if (effect->frame >= PUFF_FRAMES) {
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -141,7 +141,7 @@ void MagicUpdateWind(void) {
         count = DUST_PER_FRAME;
         child->first = dust;
         if (g_MagicWandering) {
-            count = DUST_PER_FRAME + 1;
+            count = DUST_PER_FRAME + 1; // MagicDrawDust never draws the fifth
         }
         for (i = 0; i < count; i++) {
             size = rand() % 4096 + 0x800;
@@ -184,11 +184,7 @@ void MagicUpdateWind(void) {
         level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * (DARK_LEVEL / (WIND_FRAMES - BRIGHTEN_FRAME));
     }
     if (effect->frame == IMPACT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= WIND_FRAMES) {
         level = 0;
@@ -211,18 +207,17 @@ void MagicUpdateWind(void) {
     effect->frame++;
 }
 
-// The path begins at a random place around the targets and ends at the opposite one.
+// When it wanders, the path begins at a random place around the targets and ends at the opposite one.
 void MagicBeginAnimation(void) {
-    MagicWindEffect* slots;
     MagicWindEffect* effect;
     SVECTOR from;
     SVECTOR to;
     s32 step;
     s32 range;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    slots = g_BattleEffectSlots;
-    effect = &slots[BattleEffectRegister(MagicUpdateWind)];
+    effect = CURRENT_EFFECT;
+    effect->startFrame = EFFECT_DONE;
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWind)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = 0;
     if (g_MagicWandering) {

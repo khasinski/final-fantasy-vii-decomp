@@ -30,7 +30,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);
 
     v0 = MODEL_VERTEX(pool, face.ft3->v0);
     v1 = MODEL_VERTEX(pool, face.ft3->v1);

@@ -1,12 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cosmo.h"
 
-#define SPHERE_FRAMES 30
+#define SHOCKWAVE_FRAMES 30
 #define BEAM_FRAMES 30
 #define PILLAR_FRAMES 60
 
-extern SVECTOR g_MagicSphereRotation;
-extern ModelRenderDesc g_MagicSphere;
+extern SVECTOR g_MagicShockwaveRotation;
+extern ModelRenderDesc g_MagicShockwave;
 extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
@@ -15,19 +15,19 @@ extern s32* g_MagicBeamGlowModels[8];
 extern SVECTOR g_MagicPillarRotation;
 extern ModelRenderDesc g_MagicPillar;
 extern s32* g_MagicPillarModels[8];
-extern s32 g_MagicPillarCoreModel[];
+extern s32 g_MagicPillarGlowModel[];
 extern SVECTOR g_MagicStreakRotation;
 extern VECTOR g_MagicStreakScale;
 extern ModelRenderDesc g_MagicStreak;
 
-// Spreads from the targets and fades.
-void MagicDrawSphere(void) {
+// A flat ring that spreads over the ground from the middle of the targets and fades.
+void MagicDrawShockwave(void) {
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
     MagicCosmoEffect* effect = CURRENT_EFFECT;
 
-    RotMatrixYXZ(&g_MagicSphereRotation, &matrix);
+    RotMatrixYXZ(&g_MagicShockwaveRotation, &matrix);
     scale.vx = scale.vy = scale.vz = effect->frame * 2000;
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;
@@ -37,16 +37,17 @@ void MagicDrawSphere(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicSphere.color = effect->frame * 256;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicShockwave.color = effect->frame * 256;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == SPHERE_FRAMES) {
+        if (++effect->frame == SHOCKWAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// From the orb to the targets. Gets thinner and goes out.
+// From the orb towards the targets, but level and of a fixed length, so it passes above them. Gets thinner and goes
+// out.
 void MagicDrawBeam(void) {
     MATRIX matrix;
     MATRIX view;
@@ -80,7 +81,7 @@ void MagicDrawBeam(void) {
     }
 }
 
-// Grows while rocks and hits come up around it, and shakes the camera.
+// Widens over a glow on the ground and fades, while rocks fly up and hits flash around it. Shakes the camera.
 void MagicDrawPillar(void) {
     MATRIX matrix;
     MATRIX view;
@@ -105,7 +106,7 @@ void MagicDrawPillar(void) {
     g_MagicPillar.color = effect->frame * 68;
     g_MagicPillar.model = g_MagicPillarModels[effect->frame % 8];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicPillar.model = g_MagicPillarCoreModel;
+    g_MagicPillar.model = g_MagicPillarGlowModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         radius = effect->frame * 70 + 400;
@@ -132,7 +133,7 @@ void MagicDrawPillar(void) {
     }
 }
 
-// Flies into the orb and leaves a glint there.
+// Flies towards the middle of the orb and leaves a glint a step before it.
 void MagicDrawStreak(void) {
     MATRIX matrix;
     MATRIX basis;

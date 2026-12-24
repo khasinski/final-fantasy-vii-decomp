@@ -7,10 +7,10 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 pad0C[3];
-    s16 picture; // its column in the texture
+    s16 picture; // where it is in the texture, u
     s16 size;
     s16 speed; // negative: upwards
-    s16 brake; // comes to the speed in each frame
+    s16 brake; // is added to the speed in each frame
     s16 pad1A[3];
 } MagicDustEffect;
 
@@ -28,6 +28,7 @@ void MagicDrawDust(void) {
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 4), &g_MagicDustMatrix);
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
+    // Before that it has the colour which the last dust left, a mistake of the original.
     if (effect->frame >= 4) {
         PRIM_WORD(g_MagicDust.r) = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }

@@ -72,11 +72,7 @@ void MagicDrawClock(void) {
                 if (!g_BattlePaused) {
                     if (frame == 0) {
                         MagicBeginMorph(g_MagicVertices, g_MagicFlatShape, BLOWUP_FRAMES);
-                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                            if ((g_MagicTargets >> i) & 1) {
-                                BattleQueueTargetImpact(i);
-                            }
-                        }
+                        HIT_TARGETS();
                         g_MagicSpin.vx = g_MagicSpin.vy = g_MagicSpin.vz = 0;
                     }
                     MagicStepMorph(g_MagicVertices);

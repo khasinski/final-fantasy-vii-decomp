@@ -2,16 +2,16 @@
 #include "erave.h"
 
 #define RUN_FRAME 15 // the caster runs to the first target
-#define ARRIVE_FRAME 21
+#define ARRIVE_FRAME 21 // ... and covers what is left of the way
 #define ARRIVED_FRAME 24
 #define RETURN_FRAME 114
 #define RETURNED_FRAME 122
 #define ATTACK_FRAMES 135
 #define RED_LEVEL 48
 #define RED_FADE_FRAMES 16
-#define RED_END 119
+#define RED_END 119 // the last frame at the full level
 
-extern s32 g_MagicTargets;
+extern s32 g_MagicTargets; // set, but not read
 extern s32 g_MagicSource;
 extern s32 g_MagicMoveFrames[HIT_COUNT];
 extern s32 g_MagicHitFrames[HIT_COUNT];
@@ -24,7 +24,7 @@ extern SVECTOR g_MagicStep;
 extern SVECTOR g_MagicSavedPos;
 extern SVECTOR g_MagicSavedRotation;
 
-// The place in front of a target.
+// Puts the place in front of a target into g_MagicNextPos and returns the target.
 s32 MagicFaceTarget(s32 index) {
     s32 target = g_BattleTargetSlots[index];
     s32 angle;
@@ -40,7 +40,7 @@ s32 MagicFaceTarget(s32 index) {
     return target;
 }
 
-// The place next to a target on the way to it.
+// The same with the place next to it on the straight way from the caster.
 s32 MagicApproachTarget(s32 index) {
     s32 target = g_BattleTargetSlots[index];
     s32 angle;
@@ -91,8 +91,8 @@ void MagicUpdateAttack(void) {
             direction.vy = 0;
             direction.vz = g_MagicNextPos.vz - g_MagicSourcePos.vz;
             VectorNormal(&direction, &direction);
-            g_MagicStep.vx = (u32)(direction.vx * 25) >> 11;
-            g_MagicStep.vz = (u32)(direction.vz * 25) >> 11;
+            g_MagicStep.vx = (direction.vx * 50) >> 12;
+            g_MagicStep.vz = (direction.vz * 50) >> 12;
         }
         g_MagicSourcePos.vx += g_MagicStep.vx;
         g_MagicSourcePos.vz += g_MagicStep.vz;

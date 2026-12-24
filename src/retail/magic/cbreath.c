@@ -1,13 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cbreath.h"
 
-// A cone of cold: motes whirl along the way to the target, a tube of mist follows them and a
-// ring bursts where they hit.
+// A cone of cold: motes whirl to the target, a tube of mist lies along their whole way and a ring
+// bursts where they hit.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the attack: the target's place; of the tube: its rotation
+    SVECTOR velocity; // of the attack: the target's place; of the tube: its rotation; else per frame
     s16 angle;
     s16 pad16;
     s16 length;
@@ -17,6 +17,7 @@ typedef struct {
 } MagicBreathEffect;
 
 #define MOTE_FRAMES 25
+#define MOTE_FADE_FRAMES 8
 #define FLIGHT_FRAMES 20 // to the target
 #define TUBE_FRAMES 33
 #define TUBE_FADE_FRAMES 8
@@ -30,7 +31,7 @@ extern VECTOR g_MagicTubeScale;
 extern ModelRenderDesc g_MagicTube;
 extern s16 g_MagicRingShade;
 extern ModelRenderDesc g_MagicRing;
-extern u16 g_MagicBreathAngle;
+extern s16 g_MagicBreathAngle;
 
 // NULL when all are in use.
 MagicMote* MagicAddMote(void) {
@@ -80,10 +81,10 @@ void MagicDrawMotes(MagicBreathEffect* effect) {
             SetTile1(tile);
             setcode(tile, PRIM_TILE_1 | PRIM_TRANS);
             depth = RotTransPers(&pos, (long*)&tile->x0, &p, &flag);
-            if (g_MagicMotes[i].frame >= MOTE_FRAMES - 8) {
+            if (g_MagicMotes[i].frame >= MOTE_FRAMES - MOTE_FADE_FRAMES) {
                 level = MOTE_FRAMES - g_MagicMotes[i].frame;
             } else {
-                level = 8;
+                level = MOTE_FADE_FRAMES;
             }
             tile->r0 = level * 16;
             tile->g0 = level * 16;
@@ -153,7 +154,7 @@ void MagicDrawTube(void) {
             g_MagicTubeShade++;
         }
         if (effect->frame >= 26) {
-            g_MagicTubeShade--;
+            g_MagicTubeShade--; // seven times, so 1 is left for the next tube
         }
         if (++effect->frame == TUBE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -184,7 +185,7 @@ void MagicDrawRing(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vz += effect->velocity.vz;
         if (effect->frame >= 13) {
-            g_MagicRingShade++;
+            g_MagicRingShade++; // never set back: the ring of a second target begins dark
         }
         if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -226,8 +227,9 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == FLIGHT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->velocity.vx = (u32)(rsin((s16)g_MagicBreathAngle + 0x800) * 15) >> 11;
-        child->velocity.vz = (u32)(rcos((s16)g_MagicBreathAngle + 0x800) * 15) >> 11;
+        // back towards the caster
+        child->velocity.vx = (rsin(g_MagicBreathAngle + 0x800) * 30) >> 12;
+        child->velocity.vz = (rcos(g_MagicBreathAngle + 0x800) * 30) >> 12;
         child->pos.vx = effect->velocity.vx - child->velocity.vx * 10;
         child->pos.vy = effect->velocity.vy + 400;
         child->pos.vz = effect->velocity.vz - child->velocity.vz * 10;

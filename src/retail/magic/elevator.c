@@ -26,7 +26,7 @@ typedef struct {
 #define BURST_POINTS 8
 #define SPLINTERS_PER_HOLE 20
 
-// The volley turns through this angle.
+// The angle of the first shot, and how far the volley turns from there
 #define VOLLEY_START -0x300
 #define VOLLEY_ANGLE 0x500
 
@@ -45,7 +45,7 @@ extern s32 g_MagicGlassBroken;
 extern SVECTOR g_MagicEntry;
 extern SVECTOR g_MagicExit;
 extern SVECTOR g_MagicShot;
-extern s32 g_MagicMissed;
+extern s32 g_MagicMissed; // what MagicFindHoles returned
 extern s32 g_MagicShotSlope; // twice the way along the shot from the middle of the lift to the gun
 
 void MagicDrawSplinter(MagicSplinter* splinter) {
@@ -73,7 +73,7 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
         gte_avsz3();
         gte_stotz(otz);
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
-        *(s32*)&poly->r0 = color;
+        PRIM_WORD(poly->r0) = color;
         poly->tag = PRIM_LENGTH(4);
         AddPrim(&g_cDb->ot[*otz >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
@@ -106,7 +106,8 @@ void MagicUpdateSplinters(void) {
     }
 }
 
-// The next free splinter. When there is none the result is not set: 0 in practice, and the caller writes to address 0.
+// Starts the first free splinter. There is always one: two holes a frame for SPLINTER_FRAMES need just SPLINTER_COUNT.
+// Without one the result would not be set.
 MagicSplinter* MagicAddSplinter(void) {
     s32 i;
 
@@ -168,9 +169,9 @@ void MagicDrawBurst(SVECTOR* pos) {
         gte_stflg(&flag);
         gte_avsz3();
         gte_stotz(&otz);
-        *(s32*)&poly->r0 = G3_CODE_TRANS;
-        *(s32*)&poly->r1 = PRIM_POLY_G3 << 24;
-        *(s32*)&poly->r2 = (PRIM_POLY_G3 << 24) | 0x808080;
+        PRIM_WORD(poly->r0) = G3_CODE_TRANS;
+        PRIM_WORD(poly->r1) = PRIM_POLY_G3 << 24;
+        PRIM_WORD(poly->r2) = (PRIM_POLY_G3 << 24) | 0x808080;
         AddPrim(&g_cDb->ot[otz >> 2], poly);
         poly++;
     }
@@ -204,7 +205,7 @@ void MagicBreakGlass(SVECTOR* pos, SVECTOR* direction) {
     effect->scale = 0x1000;
 }
 
-// Where the line of fire crosses the round wall, seen from above. -1: it misses the lift.
+// Where the line of fire crosses the round wall, seen from above. Returns 0, or -1 when it misses the lift.
 s32 MagicFindHoles(SVECTOR* direction, SVECTOR* entry, SVECTOR* exit) {
     s32 root;
     s32 distance;

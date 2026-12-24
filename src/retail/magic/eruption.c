@@ -2,7 +2,7 @@
 
 #include "eruption.h"
 
-// Size of a new particle. Lava comes up larger and gets smaller with time.
+// Size of a new particle. Lava starts larger, but the later a particle comes up, the smaller it is.
 #ifndef ERUPTION_SCALE
 #define ERUPTION_SCALE(size, frame) ((size) * 512 + 0x800)
 #endif
@@ -46,6 +46,8 @@ void MagicDrawEruption(void) {
             for (i = 0; i < (SPURT_FRAMES - effect->frame) / 5 + 1; i++) {
                 particle = MagicAddParticle();
                 if (particle != NULL) {
+// A bug of the original: with ERUPTION_ALL the place is made of the angle and the radius of the particle before,
+// and those of the first one are not set.
 #ifndef ERUPTION_ALL
                     angle = rand() % 4096;
                     radius = rand() % 200;
@@ -61,6 +63,7 @@ void MagicDrawEruption(void) {
 #endif
                     particle->velocity.vx = (rcos(angle) * radius) >> 12;
                     particle->velocity.vz = (rsin(angle) * radius) >> 12;
+                    // The cast is needed by the compiler.
                     particle->velocity.vy = ((rsin(effect->frame << 10) * 20) >> 12) + (s16)(effect->frame * 2 - 350);
                     particle->scale = ERUPTION_SCALE(rand() % 4, effect->frame);
                 }
