@@ -106,6 +106,31 @@ enum { KAWAI_START, KAWAI_RUN, KAWAI_STOP };
 #define LEVEL_ALL_PACKETS 2 // also the packets that are in no ordering table
 #define LEVEL_ALONG_Y 4     // the level is a y, not a z
 
+// Colours and directions of the three lights for the GTE, see KAWAI_LIGHT_COLOR
+#define KAWAI_LOAD_LIGHTS(params, color, direction)                                                                    \
+    color = (MATRIX*)getScratchAddr(128);                                                                              \
+    color->m[0][0] = (params)[KAWAI_LIGHT_COLOR(0) + 0] << 4;                                                          \
+    color->m[1][0] = (params)[KAWAI_LIGHT_COLOR(0) + 1] << 4;                                                          \
+    color->m[2][0] = (params)[KAWAI_LIGHT_COLOR(0) + 2] << 4;                                                          \
+    color->m[0][1] = (params)[KAWAI_LIGHT_COLOR(1) + 0] << 4;                                                          \
+    color->m[1][1] = (params)[KAWAI_LIGHT_COLOR(1) + 1] << 4;                                                          \
+    color->m[2][1] = (params)[KAWAI_LIGHT_COLOR(1) + 2] << 4;                                                          \
+    color->m[0][2] = (params)[KAWAI_LIGHT_COLOR(2) + 0] << 4;                                                          \
+    color->m[1][2] = (params)[KAWAI_LIGHT_COLOR(2) + 1] << 4;                                                          \
+    color->m[2][2] = (params)[KAWAI_LIGHT_COLOR(2) + 2] << 4;                                                          \
+    color->t[0] = color->t[1] = color->t[2] = 0;                                                                       \
+    gte_SetColorMatrix(color);                                                                                         \
+    direction.m[0][0] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(0, 0));                                                 \
+    direction.m[0][1] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(0, 1));                                                 \
+    direction.m[0][2] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(0, 2));                                                 \
+    direction.m[1][0] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(1, 0));                                                 \
+    direction.m[1][1] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(1, 1));                                                 \
+    direction.m[1][2] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(1, 2));                                                 \
+    direction.m[2][0] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(2, 0));                                                 \
+    direction.m[2][1] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(2, 1));                                                 \
+    direction.m[2][2] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(2, 2));                                                 \
+    direction.t[0] = direction.t[1] = direction.t[2] = 0
+
 #define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))
 #define KAWAI_LIGHT_ALL 1 // in KAWAI_PART_FLAGS: also the packets that are in no ordering table
 #define KAWAI_PART_LEVEL (*(s16*)getScratchAddr(129))
@@ -185,7 +210,7 @@ s16 g_FieldSinCosTable[256][2] = {
 SVECTOR normal_table[240] = {
 #include "field_kawai_normals.inc"
 };
-FieldFaceTextureHeader* g_FieldFaceTextureData = (void*)0x801E01F0;
+FieldFaceTextureHeader* g_FieldFaceTextureData = FACE_TEXTURE_DATA;
 // Pictures of the eyes and the mouth of every face, 126 = NO_FACE_TEXTURE
 u8 eye_tex_ids[34][7] = {
     {126, 0, 1, 2, 3, 4, 7},
@@ -244,7 +269,7 @@ FieldKawaiWorkspace kawai_work = {
         {0},
     },
 };
-KawaiClippedVertex* clipped_verts = (void*)0x801AF800;
+KawaiClippedVertex* clipped_verts = KAWAI_CLIPPED_VERTICES;
 FieldSplashEntry* g_FieldKawaiSplashEntries = 0;
 u8* g_FieldModelLoadCursor = 0;
 
@@ -407,28 +432,7 @@ static s32 KawaiSetCustomLightToModelPkts(FieldModel* model, u8* params) {
     parts = (FieldModelPart*)(model->modelData + model->partsOffset);
     partMatrices = model->partMatrices;
     gte_SetBackColor(params[0], params[1], params[2]);
-    color = (MATRIX*)getScratchAddr(128);
-    color->m[0][0] = params[3] << 4;
-    color->m[1][0] = params[4] << 4;
-    color->m[2][0] = params[5] << 4;
-    color->m[0][1] = params[6] << 4;
-    color->m[1][1] = params[7] << 4;
-    color->m[2][1] = params[8] << 4;
-    color->m[0][2] = params[9] << 4;
-    color->m[1][2] = params[10] << 4;
-    color->m[2][2] = params[11] << 4;
-    color->t[0] = color->t[1] = color->t[2] = 0;
-    gte_SetColorMatrix(color);
-    direction.m[0][0] = KAWAI_READ_S16(params, 12);
-    direction.m[0][1] = KAWAI_READ_S16(params, 14);
-    direction.m[0][2] = KAWAI_READ_S16(params, 16);
-    direction.m[1][0] = KAWAI_READ_S16(params, 18);
-    direction.m[1][1] = KAWAI_READ_S16(params, 20);
-    direction.m[1][2] = KAWAI_READ_S16(params, 22);
-    direction.m[2][0] = KAWAI_READ_S16(params, 24);
-    direction.m[2][1] = KAWAI_READ_S16(params, 26);
-    direction.m[2][2] = KAWAI_READ_S16(params, 28);
-    direction.t[0] = direction.t[1] = direction.t[2] = 0;
+    KAWAI_LOAD_LIGHTS(params, color, direction);
     for (i = 0; i < model->partCount; i++) {
         if (parts[i].visible) {
             MATRIX* light = (MATRIX*)getScratchAddr(136);
@@ -928,29 +932,8 @@ s32 KawaiLightingApplyToModel(FieldModel* model, u8* params) {
     parts = (FieldModelPart*)(model->modelData + model->partsOffset);
     partMatrices = model->partMatrices;
     gte_SetBackColor((s32)params[0], (s32)params[1], (s32)params[2]);
-    color = (MATRIX*)getScratchAddr(128);
-    color->m[0][0] = params[3] << 4;
-    color->m[1][0] = params[4] << 4;
-    color->m[2][0] = params[5] << 4;
-    color->m[0][1] = params[6] << 4;
-    color->m[1][1] = params[7] << 4;
-    color->m[2][1] = params[8] << 4;
-    color->m[0][2] = params[9] << 4;
-    color->m[1][2] = params[10] << 4;
-    color->m[2][2] = params[11] << 4;
-    color->t[0] = color->t[1] = color->t[2] = 0;
-    gte_SetColorMatrix(color);
-    direction.m[0][0] = KAWAI_READ_S16(params, 12);
-    direction.m[0][1] = KAWAI_READ_S16(params, 14);
-    direction.m[0][2] = KAWAI_READ_S16(params, 16);
-    direction.m[1][0] = KAWAI_READ_S16(params, 18);
-    direction.m[1][1] = KAWAI_READ_S16(params, 20);
-    direction.m[1][2] = KAWAI_READ_S16(params, 22);
-    direction.m[2][0] = KAWAI_READ_S16(params, 24);
-    direction.m[2][1] = KAWAI_READ_S16(params, 26);
-    direction.m[2][2] = KAWAI_READ_S16(params, 28);
-    direction.t[0] = direction.t[1] = direction.t[2] = 0;
-    force = params[30];
+    KAWAI_LOAD_LIGHTS(params, color, direction);
+    force = params[KAWAI_LIGHT_FORCE];
     for (i = 0; i < model->partCount; i++) {
         if (parts[i].visible) {
             MATRIX* light = (MATRIX*)getScratchAddr(136);
@@ -1813,24 +1796,24 @@ static s32 KawaiSetCustomLighting(FieldModel* model, u8* params) {
         lightParams[0] = lighting->ambient[0];
         lightParams[1] = lighting->ambient[1];
         lightParams[2] = lighting->ambient[2];
-        lightParams[3] = lighting->lightColors[0][0];
-        lightParams[4] = lighting->lightColors[0][1];
-        lightParams[5] = lighting->lightColors[0][2];
-        lightParams[6] = lighting->lightColors[1][0];
-        lightParams[7] = lighting->lightColors[1][1];
-        lightParams[8] = lighting->lightColors[1][2];
-        lightParams[9] = lighting->lightColors[2][0];
-        lightParams[10] = lighting->lightColors[2][1];
-        lightParams[11] = lighting->lightColors[2][2];
-        KAWAI_WRITE_S16(lightParams, 12, lighting->lightMatrix[0][0]);
-        KAWAI_WRITE_S16(lightParams, 14, lighting->lightMatrix[0][1]);
-        KAWAI_WRITE_S16(lightParams, 16, lighting->lightMatrix[0][2]);
-        KAWAI_WRITE_S16(lightParams, 18, lighting->lightMatrix[1][0]);
-        KAWAI_WRITE_S16(lightParams, 20, lighting->lightMatrix[1][1]);
-        KAWAI_WRITE_S16(lightParams, 22, lighting->lightMatrix[1][2]);
-        KAWAI_WRITE_S16(lightParams, 24, lighting->lightMatrix[2][0]);
-        KAWAI_WRITE_S16(lightParams, 26, lighting->lightMatrix[2][1]);
-        KAWAI_WRITE_S16(lightParams, 28, lighting->lightMatrix[2][2]);
+        lightParams[KAWAI_LIGHT_COLOR(0)] = lighting->lightColors[0][0];
+        lightParams[KAWAI_LIGHT_COLOR(0) + 1] = lighting->lightColors[0][1];
+        lightParams[KAWAI_LIGHT_COLOR(0) + 2] = lighting->lightColors[0][2];
+        lightParams[KAWAI_LIGHT_COLOR(1)] = lighting->lightColors[1][0];
+        lightParams[KAWAI_LIGHT_COLOR(1) + 1] = lighting->lightColors[1][1];
+        lightParams[KAWAI_LIGHT_COLOR(1) + 2] = lighting->lightColors[1][2];
+        lightParams[KAWAI_LIGHT_COLOR(2)] = lighting->lightColors[2][0];
+        lightParams[KAWAI_LIGHT_COLOR(2) + 1] = lighting->lightColors[2][1];
+        lightParams[KAWAI_LIGHT_COLOR(2) + 2] = lighting->lightColors[2][2];
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(0, 0), lighting->lightMatrix[0][0]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(0, 1), lighting->lightMatrix[0][1]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(0, 2), lighting->lightMatrix[0][2]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(1, 0), lighting->lightMatrix[1][0]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(1, 1), lighting->lightMatrix[1][1]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(1, 2), lighting->lightMatrix[1][2]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(2, 0), lighting->lightMatrix[2][0]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(2, 1), lighting->lightMatrix[2][1]);
+        KAWAI_WRITE_S16(lightParams, KAWAI_LIGHT_DIR(2, 2), lighting->lightMatrix[2][2]);
         KawaiSetCustomLightToModelPkts(model, lightParams);
         break;
     }

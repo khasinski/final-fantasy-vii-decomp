@@ -15,6 +15,13 @@ static void ResetPositionCursorPrimitives(void);
 static void UpdatePositionCursor(OT_TYPE* ot);
 static void DrawPositionCursor(OT_TYPE* ot);
 
+// The versions of the scripts that this code reads, and the numbers of SystemError for all others
+#define EVENT_DATA_VERSION 2
+#define EVENT_VERSION 5
+#define ERROR_DATA_TOO_OLD 10
+#define ERROR_EVENT_TOO_OLD 11
+#define ERROR_TOO_NEW 12
+
 // upper and lower case hex digits
 char g_FieldDebugDigits[32] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
@@ -104,14 +111,14 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScrip
         g_FieldDebugErrorShown = 1;
         g_FieldDebugRunMode = DEBUG_RUN_STOP;
     }
-    if (fieldScripts->eventDataVersion < 2) {
-        SystemError('K', 10);
+    if (fieldScripts->eventDataVersion < EVENT_DATA_VERSION) {
+        SystemError('K', ERROR_DATA_TOO_OLD);
     }
-    if (fieldScripts->eventDataVersion > 2 || fieldScripts->eventVersion > 5) {
-        SystemError('K', 12);
+    if (fieldScripts->eventDataVersion > EVENT_DATA_VERSION || fieldScripts->eventVersion > EVENT_VERSION) {
+        SystemError('K', ERROR_TOO_NEW);
     }
-    if (fieldScripts->eventVersion < 5) {
-        SystemError('K', 11);
+    if (fieldScripts->eventVersion < EVENT_VERSION) {
+        SystemError('K', ERROR_EVENT_TOO_OLD);
     }
     FieldWindowResetAll();
     FieldInitDefaultValues();
@@ -135,14 +142,14 @@ void FieldEventUpdate(OT_TYPE* ot) {
 #endif
         g_FieldEventReinit = 0;
 #ifndef NO_EVENT_DEBUGGER
-        if (g_FieldScripts->eventVersion < 5) {
-            SystemError('K', 11);
+        if (g_FieldScripts->eventVersion < EVENT_VERSION) {
+            SystemError('K', ERROR_EVENT_TOO_OLD);
         }
-        if (g_FieldScripts->eventDataVersion < 2) {
-            SystemError('K', 10);
+        if (g_FieldScripts->eventDataVersion < EVENT_DATA_VERSION) {
+            SystemError('K', ERROR_DATA_TOO_OLD);
         }
-        if (g_FieldScripts->eventDataVersion > 2 || g_FieldScripts->eventVersion > 5) {
-            SystemError('K', 12);
+        if (g_FieldScripts->eventDataVersion > EVENT_DATA_VERSION || g_FieldScripts->eventVersion > EVENT_VERSION) {
+            SystemError('K', ERROR_TOO_NEW);
         }
 #endif
     }

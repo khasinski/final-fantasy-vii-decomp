@@ -14,8 +14,8 @@ void ResetEffectState(void) {
     EMITTER_ANGLE = 0;
     WmGetPosFromPcEntity(EMITTER_POSITION);
     EMITTER_OFFSET->vx = EMITTER_OFFSET->vy = EMITTER_OFFSET->vz = 0;
-    WorldSpriteCreate(0, 0, 7, 0);
-    frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[7].frame];
+    WorldSpriteCreate(0, 0, SPRITE_GROWING, 0);
+    frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[SPRITE_GROWING].frame];
     frame->width = frame->height = 16;
 }
 
@@ -29,84 +29,84 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
     EMITTER_SPEED->vx = EMITTER_SPEED->vy = EMITTER_SPEED->vz = 0;
     EMITTER_OFFSET->vx = EMITTER_OFFSET->vy = EMITTER_OFFSET->vz = 0;
     switch (effect) {
-    case 20:
-    case 21:
-    case 22:
+    case EFFECT_ABOVE_1:
+    case EFFECT_ABOVE_2:
+    case EFFECT_ABOVE_3:
         EMITTER_OFFSET->vy = WmGetCameraView() == VIEW_HIGH ? 600 : 300;
         EMITTER_OFFSET->vz = -200;
         WorldSpriteCreate(actor->angle, 0, effect, 0);
         break;
-    case 23:
+    case EFFECT_ABOVE_RISING:
         EMITTER_OFFSET->vy = WmGetCameraView() == VIEW_HIGH ? 600 : 300;
         EMITTER_OFFSET->vz = -200;
         EMITTER_SPEED->vy = 50;
         WorldSpriteCreate(actor->angle, 0, effect, 0);
         break;
-    case 1:
+    case EFFECT_RING:
         EMITTER_ANGLE = 0;
         EMITTER_OFFSET->vz = 500;
         EMITTER_SPEED->vz = 30;
-        WorldSpriteCreate(0, 0, 28, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING, 0);
         EMITTER_OFFSET->vz = -500;
         EMITTER_SPEED->vz = -30;
-        WorldSpriteCreate(0, 0, 32, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 4, 0);
         EMITTER_OFFSET->vz = 353;
         EMITTER_SPEED->vz = 21;
         EMITTER_OFFSET->vx = 353;
         EMITTER_SPEED->vx = 21;
-        WorldSpriteCreate(0, 0, 35, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 7, 0);
         EMITTER_OFFSET->vx = -353;
         EMITTER_SPEED->vx = -21;
-        WorldSpriteCreate(0, 0, 29, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 1, 0);
         EMITTER_OFFSET->vz = -353;
         EMITTER_SPEED->vz = -21;
-        WorldSpriteCreate(0, 0, 31, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 3, 0);
         EMITTER_OFFSET->vx = 353;
         EMITTER_SPEED->vx = 21;
-        WorldSpriteCreate(0, 0, 33, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 5, 0);
         EMITTER_OFFSET->vz = 0;
         EMITTER_SPEED->vz = 0;
         EMITTER_OFFSET->vx = 500;
         EMITTER_SPEED->vx = 30;
-        WorldSpriteCreate(0, 0, 34, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 6, 0);
         EMITTER_OFFSET->vx = -500;
         EMITTER_SPEED->vx = -30;
-        WorldSpriteCreate(0, 0, 30, 0);
+        WorldSpriteCreate(0, 0, SPRITE_RING + 2, 0);
         break;
-    case 2:
+    case EFFECT_THROWN:
         angle = WmRandom() << 4;
         EMITTER_SPEED->vx = rcos(angle) >> 6;
         EMITTER_SPEED->vy = 120;
         EMITTER_OFFSET->vz = 500;
-        WorldSpriteCreate(angle, 0, 49, 20);
+        WorldSpriteCreate(angle, 0, SPRITE_THROWN, 20);
         break;
-    case 3:
+    case EFFECT_DRIFTING:
         EMITTER_OFFSET->vy = 300;
         EMITTER_OFFSET->vz = -1000;
         EMITTER_SPEED->vy = 20;
         EMITTER_SPEED->vz = -10;
-        WorldSpriteCreate(actor->angle, actor->angle + (WmRandom() - 128) * 8, 56, 1);
+        WorldSpriteCreate(actor->angle, actor->angle + (WmRandom() - 128) * 8, SPRITE_DRIFTING, 1);
         break;
-    case 4:
+    case EFFECT_FRONT_SMALL:
         EMITTER_OFFSET->vx = 30;
         EMITTER_OFFSET->vy = 400;
         EMITTER_OFFSET->vz = 500;
-        WorldSpriteCreate(actor->angle, 0, 57, 0);
-        frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[57].frame];
+        WorldSpriteCreate(actor->angle, 0, SPRITE_FRONT_SMALL, 0);
+        frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[SPRITE_FRONT_SMALL].frame];
         frame->width = frame->height = 11;
         break;
-    case 5:
+    case EFFECT_FRONT:
         EMITTER_OFFSET->vx = 30;
         EMITTER_OFFSET->vy = 400;
         EMITTER_OFFSET->vz = 500;
-        WorldSpriteCreate(actor->angle, 0, 58, 0);
+        WorldSpriteCreate(actor->angle, 0, SPRITE_FRONT, 0);
         break;
 #ifndef RETAIL_JP // added after the first release
-    case 6:
+    case EFFECT_GROWING:
         EMITTER_SPEED->vy = 50;
         EMITTER_ANGLE = 0;
-        WorldSpriteCreate(0, 0, 7, 0);
-        frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[7].frame];
+        WorldSpriteCreate(0, 0, SPRITE_GROWING, 0);
+        frame = &g_WorldSpriteFrames[g_WorldSpriteKinds[SPRITE_GROWING].frame];
         frame->width = frame->height = 16;
         break;
 #endif

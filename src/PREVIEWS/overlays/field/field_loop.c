@@ -206,7 +206,7 @@ s32 FieldMainLoop(void) {
         FieldUpdateMovieStream();
         if (!g_FieldState.mpdspSet) {
             DrawOTag(&renderData->otSceneDrenv);
-            DrawOTag(&renderData->ot[4095]);
+            DrawOTag(&renderData->ot[LEN(renderData->ot) - 1]);
             DrawOTag(&renderData->otFadeDrenv);
             if (g_FieldState.fadeType != FFT_INSTANT) {
                 DrawOTag(&g_FadeOT[g_RenderBufferIndex]);

@@ -4,6 +4,16 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
+#define PRINT_WINDOW_BUSY()                                                                                            \
+    if (g_DebugLevel & DEBUG_ANY) {                                                                                    \
+        FieldDebugPrintValue("mes busy=", window, 1);                                                                  \
+    }
+// The text starts with the number of strings, then the offsets of all of them.
+#define FIND_STRING(str, id)                                                                                           \
+    str = g_FieldText;                                                                                                 \
+    str += g_FieldText[(id) * 2 + 2];                                                                                  \
+    str += g_FieldText[(id) * 2 + 3] << 8
+
 #define MAP_NAME 104 // offset of the map name in memory bank 4
 #ifndef NAME_LENGTH
 #define NAME_LENGTH 6
@@ -389,9 +399,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
     }
 
     if (g_WindowToEntity[window] != NO_ENTITY) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
         return 0;
     }
 
@@ -413,9 +421,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
     g_WindowData[window].pointerEnabled = 0;
     g_WindowString[window][0] = TEXT_END;
 
-    g_WindowStringPtr[window] = g_FieldText;
-    g_WindowStringPtr[window] += g_FieldText[stringId * 2 + 2];
-    g_WindowStringPtr[window] += g_FieldText[stringId * 2 + 3] << 8;
+    FIND_STRING(g_WindowStringPtr[window], stringId);
 
     g_WindowCount++;
     g_WindowFastForwardLevel[window] = 1;
@@ -430,9 +436,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
 
 static void FieldDialogWindowGrowth(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
         return;
     }
 
@@ -468,9 +472,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
     u16 value;
 
     if (g_WindowToEntity[window] != g_CurrentEntity) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
         return;
     }
 
@@ -830,9 +832,7 @@ end:
 
 static void DialogScrollText(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
         return;
     }
 
@@ -845,9 +845,7 @@ static void DialogScrollText(s16 window) {
 
 static void DialogScrollTextDuringOk(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
         return;
     }
 
@@ -871,9 +869,7 @@ static void DialogScrollTextDuringOk(s16 window) {
 
 static void FieldDialogWindowInitNext(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
         return;
     }
 
@@ -889,9 +885,7 @@ static void FieldDialogWindowInitNext(s16 window) {
 
 static s32 FieldDialogWindowDecrease(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("mes busy=", window, 1);
-        }
+        PRINT_WINDOW_BUSY();
 #ifdef WORLD_DIALOG
         return 1;
 #else
@@ -1167,9 +1161,7 @@ void SystemMessageSetCharName(s16 battleCharId, s16 stringId) {
         return;
     }
 
-    newName = g_FieldText;
-    newName += g_FieldText[stringId * 2 + 2];
-    newName += g_FieldText[stringId * 2 + 3] << 8;
+    FIND_STRING(newName, stringId);
     len = 0;
     charName = GetCharacterName(battleCharId);
 

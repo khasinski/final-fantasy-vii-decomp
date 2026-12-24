@@ -48,6 +48,12 @@
 #define LIMIT_CMD_NONE 0x7F // SysGetLimitCmdId: empty slot or invalid character
 
 #define KAWAI_READ_S16(params, offset) ((s16)((((params)[(offset) + 1] << 8) & 0xFF00) | ((params)[(offset)] & 0xFF)))
+#define KAWAI_CLIPPED_VERTICES ((void*)0x801AF800)
+#define FACE_TEXTURE_DATA ((void*)0x801E01F0) // eyes and mouths of the models of the field
+// Lights in the parameters of KAWAI: an ambient colour, then colours and directions of three lights, then the flag
+#define KAWAI_LIGHT_COLOR(light) (3 + (light) * 3)
+#define KAWAI_LIGHT_DIR(light, axis) (12 + (light) * 6 + (axis) * 2)
+#define KAWAI_LIGHT_FORCE 30
 #define KAWAI_READ_S32(params, offset)                                                                                 \
     ((s32)((((params)[(offset) + 3] << 24) & 0xFF000000) | (((params)[(offset) + 2] << 16) & 0xFF0000) |               \
            (((params)[(offset) + 1] << 8) & 0xFF00) | ((params)[(offset)] & 0xFF)))
