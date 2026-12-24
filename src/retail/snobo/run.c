@@ -41,13 +41,7 @@ void SnowStepRun(s32 move, s32 draw) {
     if (move) {
         SnowUpdateJump(&g_SnowRider);
     }
-    // Like SnowUpdateTargetTilt, which gives this function other registers.
-    if (g_SnowRider.airborneTicks > 8) {
-        g_SnowRider.targetTilt.vz = 0;
-        g_SnowRider.targetTilt.vx = 0;
-    } else {
-        SnowNormalToAngles(&g_SnowRider.normal, &g_SnowRider.targetTilt);
-    }
+    SnowUpdateTargetTilt(g_SnowRider.airborneTicks);
     SNOW_PLACE_RIDER(g_SnowRiderView);
     if (draw) {
         SNOW_DRAW_COURSE(7 - (g_SnowCourseGoalSec[g_SnowCourseId] - g_SnowCurSec), 8);
