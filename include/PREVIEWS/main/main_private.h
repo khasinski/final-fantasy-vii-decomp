@@ -111,16 +111,6 @@ enum {
 // Kinds of SysGetPlayerBaseAttackDefense
 enum { EQUIP_ATTACK, EQUIP_DEFENCE, EQUIP_MAGIC_ATTACK, EQUIP_MAGIC_DEFENCE };
 
-typedef enum {
-    MENU_LIST_CLOSED, // only the name of the open menu
-    MENU_LIST_OPEN,
-    MENU_LIST_CLOSING,
-    MENU_LIST_FADE_IN_MENU,
-    MENU_LIST_SWITCHING, // from one menu to another
-    MENU_LIST_LEAVING_MENU,
-    MENU_LIST_OPENING,
-} MenuListState;
-
 extern MenuListState g_PartyMenuListState;
 extern s32 g_PartyMenuPreviousMenuId;
 extern s32 g_PartyMenuListTransitionFactor;

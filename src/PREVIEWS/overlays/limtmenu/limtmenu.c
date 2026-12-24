@@ -403,8 +403,8 @@ s32 LIMTMENU_Update(s32 frame) {
         case LIMIT_STATE_COMMAND:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+                SysMenuLoadMenuFileById(YAMA_NONE);
             } else if (g_Pad0KeysRepeat & PAD_CIRCLE) {
                 if (g_LimitMenuTables[LIMIT_STATE_COMMAND].column == 0) {
                     SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_SET_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 1,

@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
 
-#define MATERIA_MASTER_COMMAND 0x30
-#define MATERIA_MASTER_MAGIC 0x49
 #define MATERIA_BAHAMUT_ZERO 0x58
-#define MATERIA_MASTER_SUMMON 0x5A
 
 // 16-bit value at any byte of a field script memory bank.
 typedef struct {
@@ -50,7 +47,7 @@ void BGINMENU_Main(void) {
     }
     SysMenuHandleButtons(&g_BginMenuTables[g_BginMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
+        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
         SysMenuLoadMenuFileById(0);
     }
 }

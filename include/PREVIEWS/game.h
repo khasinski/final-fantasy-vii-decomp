@@ -870,9 +870,9 @@ typedef struct {
     u8 specialEffect;     // 0xFF none; 0=Haste, 1=Berserk, 2=Curse, 3=Reflect,
                           // 4=raise steal rate, 5=raise manipulate rate,
                           // 6=Barrier/MBarrier
-    u8 elementMask[2];    // elements the elementalStrength applies to (u16 mask,
-                          // same element bits as ArmorRecord.elementalMask)
-    u8 statusProtect[4];  // status-immunity bitmask (u32); e.g. Ribbon sets most
+    u16 elementMask;      // elements the elementalStrength applies to (same
+                          // element bits as ArmorRecord.elementalMask)
+    u32 statusProtect;    // status-immunity bitmask; e.g. Ribbon sets most
     u16 equipMask;        // equippable-by-character bitmask (see ArmorRecord);
                           // 0x01FF (all nine) on every accessory
     u16 restrictionMask;  // a set bit forbids: (see ItemRestrictionFlags, 0xFFFE on every accessory)

@@ -32,7 +32,7 @@ void CHNGMENU_Main(void) {
     }
     SysMenuHandleButtons(&g_ChngMenuTables[g_ChngMenuState]);
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
+        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
         SysMenuLoadMenuFileById(0);
     }
 }

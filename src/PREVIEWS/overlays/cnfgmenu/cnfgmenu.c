@@ -439,8 +439,8 @@ s32 CNFGMENU_Main(s32 frame) {
         case CONFIG_STATE_LIST:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+                SysMenuLoadMenuFileById(YAMA_NONE);
                 break;
             }
             switch (g_ConfigMenuTables[CONFIG_STATE_LIST].row) {

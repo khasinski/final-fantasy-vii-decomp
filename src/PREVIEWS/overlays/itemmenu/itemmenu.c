@@ -782,8 +782,8 @@ s32 ITEMMENU_Update(s32 frame) {
             }
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;
     case ITEMMENU_SCREEN_USE:
@@ -815,8 +815,8 @@ s32 ITEMMENU_Update(s32 frame) {
                         case ITEM_SAVE_CRYSTAL:
                             PlaySfx(SFX_MENU_APPLY);
                             Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] |= SAVE_CRYSTAL_USED_FLAG;
-                            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-                            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+                            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
+                            SysMenuLoadMenuFileById(YAMA_NONE);
                             SysMenuClose();
                             break;
                         default:

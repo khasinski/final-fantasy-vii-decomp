@@ -86,8 +86,8 @@ void PATYMENU_Main(void) {
         Savemap.party[Savemap.partyID[g_PatyCursor]].order ^= 1;
     }
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-        SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+        SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+        SysMenuLoadMenuFileById(YAMA_NONE);
         SysMenuLoadParty();
         g_PartyLimitsPending = 1;
         RestoreVram();
