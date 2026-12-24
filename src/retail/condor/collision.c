@@ -160,42 +160,40 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         open = unit->lastHitDir;
     }
     if ((open & (CONDOR_UP | CONDOR_DOWN)) && (open & (CONDOR_LEFT | CONDOR_RIGHT))) {
-    stuck:
         return 0;
     }
-    if (dir == open) {
-        // The original jumps back to the first return: one common test puts the return behind both conditions, and a
-        // second return 0 is a copy that GCC does not merge.
-        goto stuck;
-    }
-    i = 1;
-    switch (open) {
-    case CONDOR_UP:
-    case CONDOR_DOWN:
-        if (unit->vel.vy < 0) {
-            unit->pos.vy--;
-            unit->view.vy--;
+    if (dir != open) {
+        i = 1;
+        switch (open) {
+        case CONDOR_UP:
+        case CONDOR_DOWN:
+            if (unit->vel.vy < 0) {
+                unit->pos.vy--;
+                unit->view.vy--;
+            }
+            if (unit->vel.vy > 0) {
+                unit->pos.vy++;
+                unit->view.vy++;
+            }
+            break;
+        case CONDOR_LEFT:
+        case CONDOR_RIGHT:
+            if (unit->vel.vx < 0) {
+                unit->pos.vx--;
+                unit->view.vx--;
+            }
+            if (unit->vel.vx > 0) {
+                unit->pos.vx++;
+                unit->view.vx++;
+            }
+            break;
+        case 0:
+        default:
+            i = 0;
+            break;
         }
-        if (unit->vel.vy > 0) {
-            unit->pos.vy++;
-            unit->view.vy++;
-        }
-        break;
-    case CONDOR_LEFT:
-    case CONDOR_RIGHT:
-        if (unit->vel.vx < 0) {
-            unit->pos.vx--;
-            unit->view.vx--;
-        }
-        if (unit->vel.vx > 0) {
-            unit->pos.vx++;
-            unit->view.vx++;
-        }
-        break;
-    case 0:
-    default:
-        i = 0;
-        break;
+    } else {
+        return 0;
     }
     if (i != 0) {
         unit->lastHitDir = open;
