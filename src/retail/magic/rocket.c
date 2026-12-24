@@ -10,7 +10,7 @@ extern SpriteRenderDesc g_MagicFlame;
 #define PUFF_DRIFTS(type) ((type) <= PUFF_LAUNCH)
 #include "napalm_puff.c"
 
-// A falling spark that leaves puffs behind.
+// A spark that is thrown up and leaves puffs behind.
 void MagicUpdateSpark(void) {
     MagicNapalmEffect* effect = CURRENT_EFFECT;
     MagicNapalmEffect* puff;

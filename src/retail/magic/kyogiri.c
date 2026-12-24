@@ -78,6 +78,14 @@ void MagicDrawCut(void) {
     }
 }
 
+#define SPAWN_CUT(anim)                                                                                                \
+    cut = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCut)];                                                    \
+    cut->frames = &anim;                                                                                               \
+    cut->startFrame = effect->frame;                                                                                   \
+    cut->pos = effect->pos;                                                                                            \
+    cut->depth = effect->depth
+
+
 void MagicUpdateCuts(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     MagicSlashEffect* cut;
@@ -85,34 +93,22 @@ void MagicUpdateCuts(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == 5) {
-        cut = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCut)];
-        cut->frames = &g_MagicFirstCut;
-        cut->startFrame = effect->frame;
-        cut->pos = effect->pos;
-        cut->depth = effect->depth;
+    if (effect->frame == FIRST_CUT) {
+        SPAWN_CUT(g_MagicFirstCut);
     }
-    if (effect->frame == 9) {
+    if (effect->frame == FIRST_CUT + CUT_SOUND_DELAY) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x12);
     }
-    if (effect->frame == 15) {
-        cut = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCut)];
-        cut->frames = &g_MagicSecondCut;
-        cut->startFrame = effect->frame;
-        cut->pos = effect->pos;
-        cut->depth = effect->depth;
+    if (effect->frame == SECOND_CUT) {
+        SPAWN_CUT(g_MagicSecondCut);
     }
-    if (effect->frame == 19) {
+    if (effect->frame == SECOND_CUT + CUT_SOUND_DELAY) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x12);
     }
-    if (effect->frame == 26) {
-        cut = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCut)];
-        cut->frames = &g_MagicThirdCut;
-        cut->startFrame = effect->frame;
-        cut->pos = effect->pos;
-        cut->depth = effect->depth;
+    if (effect->frame == THIRD_CUT) {
+        SPAWN_CUT(g_MagicThirdCut);
     }
-    if (effect->frame == 30) {
+    if (effect->frame == THIRD_CUT + CUT_SOUND_DELAY) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1B);
     }
     if (effect->frame == CUT_FRAMES) {

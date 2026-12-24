@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 extern s32* g_MagicRingModels[4];
 extern s16 g_MagicRingFramesAll[12];
@@ -51,9 +53,9 @@ void MagicDrawFlash(void) {
     otz = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (s32*)&poly->x0, (s32*)&poly->x1,
                       (s32*)&poly->x2, (s32*)&poly->x3, &p, &flag);
     setPolyFT4(poly);
-    PRIM_WORD(poly->r0) = 0x2E808080;
-    poly->tpage = 0x2D;
-    poly->clut = 0x7A88;
+    PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
+    poly->tpage = TPAGE(0, 1, 832, 0);
+    poly->clut = getClut(128, 490);
     PRIM_HALF(poly->u0) = 0x8000;
     PRIM_HALF(poly->u1) = 0x8080;
     PRIM_HALF(poly->u2) = 0xFF00;

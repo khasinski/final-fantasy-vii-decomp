@@ -15,16 +15,16 @@ void MagicUpdateStage(void) {
     }
     if (effect->frame == 25) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, 0x40, 0x189);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x189);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(5);
     } else if (effect->frame == 30) {
         BattleFixedPointRampInit(1);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, 0x40, 0x189);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x189);
     } else if (effect->frame == 31) {
         BattleFixedPointRampReconfigure(10);
     }
-    if (effect->frame == 35) {
+    if (effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

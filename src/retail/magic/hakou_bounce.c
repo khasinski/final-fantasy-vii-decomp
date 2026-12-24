@@ -11,8 +11,6 @@ extern SVECTOR g_MagicBouncePos;
 extern s32 g_MagicTargets;
 extern u8 g_MagicPrims[2][0x10000];
 
-void SysNop(void);
-
 // The wave goes on from the first target to another.
 void MagicUpdateBounce(void) {
     SVECTOR unused; // the original reserves this space

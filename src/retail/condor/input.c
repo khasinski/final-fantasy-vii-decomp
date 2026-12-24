@@ -3,8 +3,12 @@
 #include "line.h"
 #include "tiles.h"
 
+// The buttons that count again and again while they are held.
+#define CONDOR_PAD_REPEATS (PADLup | PADLright | PADLdown | PADLleft | PADL1 | PADL2 | PADR1 | PADR2)
 
-// Moves the units that were found apart, in rows of 7, until the player has chosen one.
+#define CONDOR_CHOICE_ROW 7 // units beside each other
+
+// Moves the units that were found apart, in rows, until the player has chosen one.
 void CondorChooseUnit(void) {
     CondorChoice* choice;
     CondorHit* hit;
@@ -23,10 +27,10 @@ void CondorChooseUnit(void) {
     g_CondorOrderStatus = CONDOR_ORDER_OPEN;
     g_CondorChoice = 0;
     g_CondorChoiceCount = g_CondorHitCount;
-    if (g_CondorHitCount > 7) {
+    if (g_CondorHitCount > CONDOR_CHOICE_ROW) {
         half = 0x60;
         g_CondorBoxW = 0x100;
-        g_CondorBoxH = g_CondorHitCount / 7 * 32 + 0x30;
+        g_CondorBoxH = g_CondorHitCount / CONDOR_CHOICE_ROW * 32 + 0x30;
     } else {
         half = g_CondorHitCount / 2 * 32;
         g_CondorBoxW = g_CondorHitCount * 32 + 0x20;
@@ -76,14 +80,14 @@ void CondorChooseUnit(void) {
         goalX += 32;
         unit->view.vz = g_CondorScreenDist - 80;
         unit->angle.vy = 0;
-        if (i == 6 || i == 13) {
+        if (i == CONDOR_CHOICE_ROW - 1 || i == CONDOR_CHOICE_ROW * 2 - 1) {
             goalX = left;
             goalY += 32;
         }
     }
 
     g_CondorSubMode = CONDOR_MODE_CHOICE;
-    g_CondorPauseFlag = 1;
+    g_CondorPauseFlag = CONDOR_CHOICE_SPREADS;
     CondorDarkenMap();
     g_CondorChoiceOldUnit = g_CondorCurUnit;
     choice = &g_CondorChoices[g_CondorChoice];
@@ -99,7 +103,7 @@ void CondorChooseUnit(void) {
     }
 }
 
-// Opens the menu of commands for the current unit.
+// Opens the menu of commands for the current unit. The first return has no value, as in the original.
 inline s32 CondorOpenCommands(void) {
     if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
         return;
@@ -154,11 +158,17 @@ inline void CondorClearSelection(void) {
     g_CondorSelectionAngle = 0;
 }
 
-static inline void CondorSetChannel(s32 cmd, s32 param) {
-    g_AkaoCmd.opcode = cmd;
+static inline void CondorStopChannel(s32 command) {
+    g_AkaoCmd.opcode = command;
     g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
-    g_CondorSoundId = param;
+    g_CondorSoundId = 0;
     AkaoExec();
+}
+
+static inline void CondorStopSounds(void) {
+    CondorStopChannel(CONDOR_SOUND_CHANNEL1);
+    CondorStopChannel(CONDOR_SOUND_CHANNEL2);
+    CondorStopChannel(CONDOR_SOUND_CHANNEL3);
 }
 
 // Puts the map away and shows a picture in its place. The map turns dark while its colors are gone.
@@ -170,11 +180,9 @@ void CondorShowPicture(void) {
         black[i] = 0;
     }
     CondorPlayMenuSound(CONDOR_SOUND_OK);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL1, 0);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL2, 0);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL3, 0);
+    CondorStopSounds();
 
-    setRECT(&g_CondorUploadRect, 0x140, 0, 0xA0, 0xDC);
+    setRECT(&g_CondorUploadRect, CONDOR_MAP_VRAM_X, 0, 0xA0, 0xDC);
     g_CondorSavedCamX = g_CondorCamX;
     g_CondorSavedCamY = g_CondorCamY;
     StoreImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
@@ -202,29 +210,23 @@ void CondorShowPicture(void) {
 
     g_CondorCamX = 0;
     g_CondorCamY = 6;
-    setRECT(&g_CondorUploadRect, 0x140, 0, 0xA0, 0xDC);
+    setRECT(&g_CondorUploadRect, CONDOR_MAP_VRAM_X, 0, 0xA0, 0xDC);
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_PIXELS));
     DrawSync(0);
     setRECT(&g_CondorUploadRect, 0, CONDOR_MAP_CLUT_Y, 0x100, 1);
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, 0xA0);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, 0xA0);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
     CondorSwapFrame();
     CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, 0xA0);
+    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
     CondorSwapFrame();
     CondorDrawScene();
     VSync(0);
     SetDispMask(1);
-}
-
-static inline void CondorStopSounds(void) {
-    CondorSetChannel(CONDOR_SOUND_CHANNEL1, 0);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL2, 0);
-    CondorSetChannel(CONDOR_SOUND_CHANNEL3, 0);
 }
 
 // The cursor goes along the line by itself, faster and faster.

@@ -1,8 +1,9 @@
-// Included by bio.c, biora.c and bioga2.c.
+//! PSYQ=3.3 CC1=2.6.3
+// A part of bio.c, biora.c and bioga2.c.
+#include "bio.h"
 
-// The splash that a bubble leaves.
 void MagicDrawSplash(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* effect = CURRENT_EFFECT;
 
     g_MagicSplash.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);

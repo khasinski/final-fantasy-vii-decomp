@@ -12,6 +12,12 @@ typedef struct {
     s16 caster;
 } MagicHadoEffect;
 
+#ifndef HADO_BONE
+#define HADO_BONE 8 // where the caster gathers the energy
+#endif
+
+#define VOLLEY_SPEED 600
+
 extern MagicHadoEffect g_BattleEffectSlots[];
 extern MagicHadoEffect g_BattleDetachedSlots[];
 extern s16 g_MagicTargets;

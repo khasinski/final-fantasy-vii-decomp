@@ -15,7 +15,8 @@ typedef struct {
     s16 caster;
 } MagicFlameEffect;
 
-#define BALL_FRAMES 8 // to the target
+#define BALL_FRAMES 8 // to the target, with a model for each
+#define RUBBLE_KINDS 20
 
 enum MagicBlastKind {
     BLAST_HIT,   // where a ball lands
@@ -31,12 +32,11 @@ extern SVECTOR g_MagicBallRotation;
 extern VECTOR g_MagicBallScale;
 extern ModelRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicGlow;
-extern s32* g_MagicBallModels[8];
+extern s32* g_MagicBallModels[BALL_FRAMES];
 
 void MagicRandomOffset(s32 length, s32 spread, SVECTOR* offset);
 void MagicDrawDebris(void);
 void MagicUpdateFlames(void);
-
 void MagicDrawBlast(void);
 
 #endif

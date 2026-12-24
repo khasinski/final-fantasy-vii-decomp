@@ -10,7 +10,6 @@
 
 #define CRATER_VIEW ((MATRIX*)0x1F800000)
 
-extern EffectPosSlot g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicCrater;
 extern MATRIX g_MagicCraterMatrix;
 extern s32 g_MagicCraterRingModel[];
@@ -18,7 +17,7 @@ extern s32 g_MagicCraterBlastModel[];
 
 // The blast spreads over the ground: out of white in ten frames, then into black.
 void MagicDrawCrater(void) {
-    EffectPosSlot* effect = CURRENT_EFFECT;
+    MagicCometEffect* effect = CURRENT_EFFECT;
     MATRIX* view = CRATER_VIEW;
     s32 fade = effect->frame;
 

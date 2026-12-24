@@ -315,7 +315,8 @@ void MagicDrawStars(void) {
     }
 }
 
-// The stage and all models are hidden while the sky gathers and bursts; then the flight through space.
+// The sky gathers and bursts, then follows the flight through space. The stage and all models are hidden
+// from the start of the sky to the end of the flight.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
     MagicSceneEffect* child;

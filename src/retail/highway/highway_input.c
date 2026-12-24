@@ -26,7 +26,9 @@ static inline s32 HighwayReadPad(void) {
 }
 
 void HighwayInputUpdate(void) {
-    VECTOR unused; // Only the size of the stack frame shows it.
+    // Only the size of the stack frame shows these 16 bytes. A local of HighwayReadPad would fill them too. The helper
+    // with a single return gives neither the bytes nor the code.
+    VECTOR unused;
 
     if (!HighwayReadPad()) {
         g_HighwayPadDir = 0;

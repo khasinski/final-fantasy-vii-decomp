@@ -8,8 +8,8 @@ SnowPropInit g_SnowMoogleInit = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x
 void SnowSpawnMoogle(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
         g_SnowMoogleInit.param[0] = spot->kind;
-        g_SnowMoogleInit.model = spot->kind + 0xB2;
-        SnowPlaceInit(&g_SnowMoogleInit, section, (SnowSpot*)spot);
+        g_SnowMoogleInit.model = spot->kind + SNOW_MODEL_MOOGLE;
+        SnowPlaceInit(&g_SnowMoogleInit, section, &spot->spot);
         SnowSpawnPropAs(section, &g_SnowMoogleInit, SNOW_PROP_ACTIVE);
     }
 }

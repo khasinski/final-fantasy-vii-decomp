@@ -1,14 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "biora.h"
 
+#define BUBBLE_LEVEL (-0x80)
+
 extern ModelRenderDesc g_MagicBlob;
 extern MATRIX g_MagicBlobMatrix;
-extern SpriteRenderDesc g_MagicSplash;
-extern SpriteRenderDesc g_MagicBubble;
 
 // A blob that swells, wobbles and shrinks. Its vertices sway around their resting places.
 void MagicDrawBlob(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* effect = CURRENT_EFFECT;
     SVECTOR* vertices;
     SVECTOR* shape;
     s32 frame;
@@ -51,8 +51,8 @@ void MagicDrawBlob(void) {
 #include "bio_bubble.c"
 
 void MagicUpdateBubbles(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* bubble;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* bubble;
 
     if (g_BattlePaused) {
         return;
@@ -71,8 +71,8 @@ void MagicUpdateBubbles(void) {
 }
 
 void MagicUpdateBiora(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* child;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* child;
     s32 unused[2]; // the original reserves this space
 
     if (g_BattlePaused) {
@@ -106,7 +106,7 @@ void MagicUpdateBiora(void) {
 }
 
 void MagicSpawnBiora(s32 target, s32 caster) {
-    MagicBioraEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBiora)];
+    MagicBioEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBiora)];
 
     effect->target = target;
     effect->caster = caster;

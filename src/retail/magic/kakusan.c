@@ -18,6 +18,9 @@ typedef struct {
 #define FADE_START 33
 #define RAY_COUNT 20
 #define RAY_KINDS 2
+#define LONG_RAY_STEPS 20
+#define SHORT_RAY_STEPS 12
+#define REPEATED_STEPS 4 // at the end of the flicker
 #define ATTACK_FRAMES 50
 
 extern MagicBeamEffect g_BattleEffectSlots[];
@@ -43,7 +46,7 @@ extern MATRIX g_MagicBeamMatrix;
 extern s16 g_MagicBeamLength;
 
 void MagicGetTargetCenter(s16 mask, SVECTOR* center);
-void BattleSpawnFloatingIconAtPart(s16 actor, s32 icon, s32 scale);
+void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
@@ -105,9 +108,9 @@ void MagicDrawRay(void) {
     g_MagicRay.color.r = g_MagicRay.color.g = g_MagicRay.color.b = level * 16;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        steps = effect->kind == 0 ? 20 : 12;
+        steps = effect->kind == 0 ? LONG_RAY_STEPS : SHORT_RAY_STEPS;
         if (++effect->step == steps) {
-            effect->step -= 4;
+            effect->step -= REPEATED_STEPS;
         }
         if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -241,7 +244,7 @@ void MagicUpdateBeam(void) {
                 child->pos.vy += offset.vy;
                 child->pos.vz += offset.vz;
 #endif
-                child->kind = 1;
+                child->kind = 1; // the impact does not read it
             }
         }
     }

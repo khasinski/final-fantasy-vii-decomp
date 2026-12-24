@@ -3,13 +3,6 @@
 #include "sections_data.h"
 #include "../snobo/tile.h"
 
-// What was hit lies there for a while and fades away.
-void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > 60 && prop->fade++ > 30) {
-        prop->active = 0;
-    }
-}
-
 void SnowSection3(s32 section, s32 enter) {
     if (enter && g_SnowBestScores[2] >= 70) {
         SnowSpawnBalloon(section, g_SnowBalloons3);
@@ -24,7 +17,7 @@ void SnowSection12(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 1;
+        g_SnowCourseChoice = 1;
         g_SnowTimerRunning = 1;
     }
 }
@@ -357,7 +350,7 @@ void SnowSection219(s32 section, s32 enter) {
         }
     }
     if (!g_SnowTimerRunning && g_SnowCurSec == section) {
-        g_SnowCourseIdx = 2;
+        g_SnowCourseChoice = 2;
         g_SnowTimerRunning = 1;
     }
 }

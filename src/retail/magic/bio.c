@@ -1,16 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "biora.h"
-
-extern SpriteRenderDesc g_MagicBubble;
-extern SpriteRenderDesc g_MagicSplash;
+#include "bio.h"
 
 #include "bio_bubble.c"
 
 #include "bio_splash.c"
 
 void MagicUpdateBubbles(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* child;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* child;
     s32 spread;
 
     if (g_BattlePaused) {

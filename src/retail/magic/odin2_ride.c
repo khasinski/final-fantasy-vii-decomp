@@ -161,14 +161,14 @@ void MagicToggleTargets(void) {
     }
 }
 
-// Odin on his horse: falls from the sky, runs and strikes twice, leaves.
+// Odin on his horse: falls from the sky, strikes once as he runs and twice more, leaves.
 void MagicUpdateRide(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
     MagicOdinEffect* child;
     s32 frame;
     s32 i;
-    SVECTOR unused; // the stack frame of the original has room for one more vector
+    SVECTOR unused; // the original reserves this space
 
     if (g_MagicSwordGlows) {
         frame = g_MagicSwordPulse % 5;

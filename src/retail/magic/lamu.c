@@ -104,7 +104,7 @@ void MagicDrawArc(void) {
     }
 }
 
-// Arcs in every direction, and a glint near by every fourth frame.
+// An arc in every frame, tilted at random by up to 45 degrees, and a glint near by every fourth frame.
 void MagicSpawnArcs(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
@@ -341,7 +341,7 @@ void MagicDrawDischarge(void) {
     s32 frame = effect->frame;
     s32 size;
     s32 color;
-    s32 redBlue;
+    s32 red;
     s32 green;
 
     if (frame < 10) {
@@ -351,8 +351,8 @@ void MagicDrawDischarge(void) {
         size = 0x2000;
         color = frame * -255 / 5 + 255;
         green = color << 8;
-        redBlue = color | 0x32000000;
-        color = green | redBlue;
+        red = color | 0x32000000;
+        color = green | red;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;

@@ -1,21 +1,26 @@
-// Included by bio.c, biora.c, bioga1.c and bioga2.c.
+//! PSYQ=3.3 CC1=2.6.3
+// A part of bio.c, biora.c, bioga1.c and bioga2.c.
+#include "bio.h"
+#include "effect_prims.h"
 
 #ifndef BUBBLE_FADE_FRAMES
 #define BUBBLE_FADE_FRAMES 10
 #endif
+#ifndef BUBBLE_LEVEL
+#define BUBBLE_LEVEL 0x80 // biora and bioga2 have -0x80, which is the same in a byte
+#endif
 
-// A bubble that rises, then fades.
+// Rises for ten frames as it is, then fades.
 void MagicDrawBubble(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    s32 frame;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    s32 frame = effect->frame;
 
-    frame = effect->frame;
     if (frame < 10) {
-        *(s32*)&g_MagicBubble.color = 0x2C808080;
+        *(s32*)&g_MagicBubble.color = FT4_GREY;
     } else if ((frame -= 10) < BUBBLE_FADE_FRAMES) {
-        g_MagicBubble.color.cd = 0x2E;
+        g_MagicBubble.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b =
-            -(frame * 0x80) / BUBBLE_FADE_FRAMES - 0x80;
+            -(frame * 0x80) / BUBBLE_FADE_FRAMES + BUBBLE_LEVEL;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;

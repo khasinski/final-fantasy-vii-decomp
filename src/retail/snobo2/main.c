@@ -41,22 +41,18 @@ enum {
     SNOW_PAUSE_OPTIONS
 };
 
-extern RECT g_SnowScreens; // both frame buffers
 extern s32 g_SnowGoalMusicOffset;
 extern s16 g_SnowPauseMenu;
 extern s16 g_SnowPauseChoice;
-extern s16 g_SnowCheckered; // the choice of the player for the trials
 
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
-void SnowPullTrigger(s32 trigger);
 void SnowUpdateWindPitch(void);
 #ifdef RETAIL_JP
 void SnowDrawRunMenu(s16 choice);
 void SnowDrawTrialMenu(s16 choice);
 void SnowDrawGhostMenu(s16 choice);
 #endif
-void SnowDrawFinishBanner(s32 frame);
 void SnowFinishRunTime(void);
 
 void SnowMainInit(void);
@@ -165,7 +161,7 @@ void SnowMainRun(void) {
     if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
         g_SnowTimerRunning = 0;
         g_SnowFinish.timer = 0;
-        g_SnowFinish.newRecord = g_SnowTimeTrial && g_SnowBestTimes[course = g_SnowCourseIdx - 1].value &&
+        g_SnowFinish.newRecord = g_SnowTimeTrial && g_SnowBestTimes[course = g_SnowCourseChoice - 1].value &&
                                  g_SnowRunTime.value < g_SnowBestTimes[course].value;
         SnowFinishRunTime();
         g_SnowFinish.bannerFrame = 16;
@@ -199,7 +195,7 @@ void SnowUpdatePause(void) {
         }
         g_SnowPaused = 1;
         g_SnowPauseChoice = g_SnowPauseMenu =
-            g_SnowTimeTrial && g_SnowCourseIdx && g_SnowGhosts[g_SnowCourseIdx].valid;
+            g_SnowTimeTrial && g_SnowCourseChoice && g_SnowGhosts[g_SnowCourseChoice].valid;
         g_AkaoCmd.opcode = AKAO_APPLY_ALL_PENDING_UPDATES;
         AkaoExec();
         return;

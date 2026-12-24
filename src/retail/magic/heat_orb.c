@@ -9,6 +9,9 @@ extern s32* g_MagicOrbModels[];
 extern SpriteRenderDesc g_MagicOrbGlow;
 extern VECTOR g_MagicOrbScale;
 
+#define ORB_FRAMES 30
+#define ORB_FADE 15
+
 // The growing orb: a dark core, an animated shell and a glow. It shakes the camera.
 void MagicDrawOrb(void) {
     MATRIX world;
@@ -40,10 +43,10 @@ void MagicDrawOrb(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrbGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
-        if (effect->frame >= 15) {
+        if (effect->frame >= ORB_FADE) {
             g_MagicOrbLevel--;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == ORB_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

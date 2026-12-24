@@ -3,16 +3,16 @@
 
 #define SMOKE_VERTICES 746
 #define TARGET_COUNT 10
+#define BUBBLE_FADE_FRAMES 15
+#define BUBBLE_LEVEL (-0x80)
 
 extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES];
 extern ModelRenderDesc g_MagicSmoke;
 extern MATRIX g_MagicSmokeMatrix;
-extern SpriteRenderDesc g_MagicBubble;
-extern SpriteRenderDesc g_MagicSplash;
 
 // A cloud that spreads over all targets, stepping through its shapes.
 void MagicDrawSmoke(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix;
     SVECTOR* vertex;
     SVECTOR* shape;
@@ -49,14 +49,13 @@ void MagicDrawSmoke(void) {
     }
 }
 
-#define BUBBLE_FADE_FRAMES 15
 #include "bio_bubble.c"
 
 #include "bio_splash.c"
 
 void MagicUpdateSplashes(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* splash;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* splash;
     s32 frame;
 
     if (g_BattlePaused) {
@@ -80,8 +79,8 @@ void MagicUpdateSplashes(void) {
 }
 
 void MagicUpdateBioga(void) {
-    MagicBioraEffect* effect = CURRENT_EFFECT;
-    MagicBioraEffect* child;
+    MagicBioEffect* effect = CURRENT_EFFECT;
+    MagicBioEffect* child;
     s32 frame;
     s32 i;
 

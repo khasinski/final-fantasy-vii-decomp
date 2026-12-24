@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "queig.h"
+#include "effect_prims.h"
 
 extern s32 g_MagicWaveModel[];
 

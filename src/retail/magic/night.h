@@ -22,7 +22,7 @@ typedef struct {
     s16 height; // or the roll of a ring
     s16 heightGrowth;
     s16 size;
-    s16 growth;   // or the climb of a soul
+    s16 growth;   // or the climb of a soul, or the palette of the smoke
     s16 duration; // or the number of the soul
     s16 wait;
 } MagicNightEffect;

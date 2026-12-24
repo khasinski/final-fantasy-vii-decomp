@@ -1,10 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jibaku2.h"
 
-extern SpriteRenderDesc g_MagicBurst;
-extern SpriteAnim* g_MagicBurstFrames[6];
+#define SMOKE_FRAMES 24
+#define SMOKE_PICTURES 8
 
-void MagicDrawDarkness(void) {
+extern SpriteRenderDesc g_MagicBurst;
+extern SpriteAnim* g_MagicBurstFrames[BURST_KINDS];
+
+// Darkens the stage and lights it again.
+void MagicUpdateDarkness(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
     if (effect->frame == 0) {

@@ -9,7 +9,7 @@ extern SpriteAnim g_MagicFlameFrames;
 extern SpriteRenderDesc g_MagicFlame;
 extern SpriteRenderDesc g_MagicSmoke;
 
-// Leaves the tube in a small arc, then lights its engine and flies on with a trail of smoke.
+// Leaves the tube in a small arc, then flies on four times as fast with a trail of smoke.
 void MagicDrawMissile(void) {
     MATRIX matrix;
     MATRIX view;

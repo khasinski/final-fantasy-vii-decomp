@@ -23,7 +23,7 @@ void MagicStartHits(void);
 void MagicQueueImpacts(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
-// The course of the summon: starts every part at its time.
+// The course of the summon: starts every part at its time. An empty branch is a pause.
 void MagicUpdateSequence(void) {
     HadesSequenceEffect* slot;
     s32 frame;
@@ -126,11 +126,11 @@ void MagicInitScene(void) {
     rot.vz = 0;
     RotMatrixYXZ(&rot, &g_MagicFogMat);
     clut = &CLUT_ROW(SMOKE_CLUT)[1];
-    for (i = 0; i < 15; i++) {
+    for (i = 0; i < HADES_SMOKE_PALETTES; i++) {
         color = *clut++;
         g_MagicPalettes[i][0] = 0;
-        for (j = 0; j < 15; j++) {
-            g_MagicPalettes[j][(j + i) % 15 + 1] = color;
+        for (j = 0; j < HADES_SMOKE_PALETTES; j++) {
+            g_MagicPalettes[j][(j + i) % HADES_SMOKE_PALETTES + 1] = color;
         }
     }
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicStageMat, g_MagicCaster);

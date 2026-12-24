@@ -5,6 +5,9 @@ extern s16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
 
+#define WAVE_FRAMES 30
+#define WAVE_FADE 8
+
 #ifdef RETAIL_JP
 #define WAVE_TILT 0x420
 #define WAVE_Y -400
@@ -53,13 +56,13 @@ void MagicDrawWave(void) {
     SetGeomOffset(g_MagicOffsetX, g_MagicOffsetY);
 #endif
     if (!g_BattlePaused) {
-        if (effect->frame < 8) {
+        if (effect->frame < WAVE_FADE) {
             g_MagicWaveLevel++;
         }
-        if (effect->frame >= 23) {
+        if (effect->frame >= WAVE_FRAMES - WAVE_FADE + 1) {
             g_MagicWaveLevel--;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

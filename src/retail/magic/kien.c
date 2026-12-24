@@ -2,6 +2,11 @@
 #include "kien.h"
 
 #define FLIGHT_FRAMES 12 // to the target
+#define BLADE_FRAMES 18
+#define HIT_FRAME 16
+#define SPARKS_START 11
+#define SPARK_KINDS 6
+#define ATTACK_FRAMES 40
 
 extern s16 g_MagicBladeLevel;
 extern ModelRenderDesc g_MagicBlade;
@@ -47,7 +52,7 @@ s32 MagicDrawBlade(void) {
         if (effect->frame > FLIGHT_FRAMES) {
             g_MagicBladeLevel++;
         }
-        if (++effect->frame == 18) {
+        if (++effect->frame == BLADE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -92,18 +97,18 @@ void MagicUpdateBlade(void) {
         child->heading = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz) + 0x400;
         child->caster = effect->caster;
     }
-    if (effect->frame == 16) {
+    if (effect->frame == HIT_FRAME) {
         BattleSpawnFloatingIconAtPart(effect->target, 9, 0x1000);
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 11 && effect->frame < 16) {
+    if (effect->frame >= SPARKS_START && effect->frame < HIT_FRAME) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-            child->animation = rand() % 6;
+            child->animation = rand() % SPARK_KINDS;
         }
     }
-    if (++effect->frame == 40) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

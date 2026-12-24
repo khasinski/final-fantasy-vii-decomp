@@ -15,8 +15,8 @@ s32 g_MagicClosedClock[] = {
 #include "magic_slow/g_MagicClosedClock.inc"
 };
 
-SVECTOR g_SlowUnusedShape1[] = {
-#include "magic_slow/g_SlowUnusedShape1.inc"
+SVECTOR g_SlowUnusedClosedShape[] = {
+#include "magic_slow/g_SlowUnusedClosedShape.inc"
 };
 
 SVECTOR g_MagicOpenShape[] = {

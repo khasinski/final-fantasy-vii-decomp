@@ -14,8 +14,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from check_data_names import ENGINE_FACES, ICE_FACES, shared_addresses, wrong_models
-from check_data_names import model_size as checked_model_size
+from check_data_names import is_model, shared_addresses, wrong_models
+from check_retail_names import reference_names
 from effect_progress import function_bytes
 from extract_assets import (
     in_version,
@@ -26,13 +26,15 @@ from extract_assets import (
     unit_size,
     write_assets,
 )
-from magic_assets import Asset, Overlay, check, describe, find_assets
+from magic_assets import ASSET_LIST, Asset, Overlay, check, describe, find_assets, stale_rows
+from merge_retail_maps import drop_missing
 from retail_data import (
     Ranges,
     agrees,
     alignment,
     asset_spans,
     check_asset_names,
+    check_variables,
     contradictions,
     empty_tail,
     extra_modules,
@@ -41,6 +43,8 @@ from retail_data import (
     known_places,
     link_data,
     listed,
+    loose_pointers,
+    match_assembly,
     module_assets,
     names_for,
     split_assets,
@@ -51,6 +55,7 @@ from retail_match import (
     check_group,
     check_jump_tables,
     check_sprite_animation,
+    compile_unit,
     disc_size,
     effect_addresses,
     effect_assets,
@@ -61,6 +66,7 @@ from retail_match import (
     infer,
     infer_whole,
     jump_tables,
+    link,
     load_module,
     locate,
     map_symbols,
@@ -72,7 +78,7 @@ from retail_match import (
 )
 from spain_revision import descriptions
 
-from retail import BOOT, header, identify, layout, read_directory, unpack
+from retail import BOOT, effect_units, header, identify, layout, read_directory, unpack
 
 
 def fixture(name):
@@ -400,6 +406,114 @@ nop
         with self.assertRaisesRegex(ValueError, "outside"):
             infer_object(data, [(4, "pointer", 0)], 0, 8, data[:6], 0)
 
+    def test_garbage_only_up_to_the_next_word(self):
+        """Wrong values must not pass for the garbage of Sony's assembler."""
+        data = bytes([1, 2, 3, 0, 0, 7])
+        for end, target in ((5, [1, 2, 3, 9, 8]), (6, [1, 2, 3, 9, 8, 7])):
+            with self.assertRaisesRegex(ValueError, "contents"):
+                infer_object(data[:end - 1] + bytes(1), [], 0, end, bytes(target), 0)
+        # One byte aligns a short, and zeros with garbage would fit nearly anything
+        self.assertEqual(infer_object(b"\1\0", [], 0, 2, b"\1\5", 0)[0], 1)
+        with self.assertRaisesRegex(ValueError, "contents"):
+            infer_object(bytes(4), [], 0, 4, bytes([0, 5, 6, 7]), 0)
+
+    def test_constant_is_no_address(self):
+        """lui and addiu with a constant look like the address of a variable."""
+        source = struct.pack("<2I", 0x3C020000, 0x24420000)
+        rel = [(0, 5, 1, "x", 0), (4, 6, 1, "x", 0)]
+        with self.assertRaisesRegex(ValueError, "x would be at 0x10001, outside RAM"):
+            infer(source, rel, struct.pack("<2I", 0x3C020001, 0x24420001), 0x800A0000, 0)
+
+    def test_missing_source_and_section(self):
+        """A map may name a file that is gone, or one that no longer has code or data."""
+        with self.assertRaisesRegex(RuntimeError, "gone.c does not exist.*discover"):
+            compile_unit(Path("src/retail/test/gone.c"), "USA", Path("build/USA"), {}, b"")
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, b".data\n.word 7\n")
+            with self.assertRaisesRegex(ValueError, "no code"):
+                link(obj, {"addresses": {".text": "0x800a0000"}}, Path(tmp) / "code.elf")
+            group = {"section": ".rodata", "address": "0x800a0000", "objects": [[0, 4]], "symbols": {}}
+            with self.assertRaisesRegex(ValueError, r"a.c: has no .rodata.*discover"):
+                check_variables("a.c", obj, group, 0x800A0000, bytes(4), {})
+
+    def test_changed_variables(self):
+        """verify must not go on comparing the part of a variable that an older map has."""
+        with TemporaryDirectory() as tmp:
+            source = b".data\n.globl first\nfirst: .word 7, 9\n.globl second\nsecond: .byte 5, 0, 0, 0\n"
+            obj = self.assemble(tmp, source)
+            origin = 0x800A0000
+
+            def verify(objects, size=12, own=()):
+                group = {"section": ".data", "address": hex(origin), "objects": objects, "symbols": {}}
+                check_variables("a.c", obj, group, origin, bytes(size), dict(own))
+
+            verify([[0, 8], [8, 4]])
+            verify([[8, 1]])  # garbage behind it
+            verify([[8, 2]], size=10)  # the end of the file
+            for objects in ([[0, 4]], [[4, 4]], [[0, 12]], [[12, 4]]):
+                with self.assertRaisesRegex(ValueError, "a.c.*discover"):
+                    verify(objects)
+            verify([[0, 8]], own={"first": origin})
+            with self.assertRaisesRegex(ValueError, "the code uses second at 0x800a0004"):
+                verify([[8, 4]], own={"second": origin + 4})
+
+    def find(self, obj, target, hint=0, unit=None, own=(), places=None):
+        """The placement of every variable of an object in a module that has nothing else."""
+        common = {name: hex(value) for name, value in dict(own).items()}
+        places = places or known_places(obj, unit, {name: {value} for name, value in dict(own).items()})
+        free = Ranges([], len(target))
+        groups = find_data(obj, target, 0x800A0000, unit, common, dict(own), free, places, hint)
+        return {(g["section"], g["address"]): g["objects"] for g in groups}
+
+    def test_zeros_need_something_that_shows_their_place(self):
+        origin = 0x800A0000
+        source = b".data\n.globl first\nfirst: .word 7, 8\n.globl second\nsecond: .space 32\n"
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, source)
+            good = struct.pack("<2I", 7, 8) + bytes(32)
+            wrong = struct.pack("<2I", 5, 6) + bytes(32)
+            place = ".data", hex(origin)
+            self.assertEqual(self.find(obj, good, hint=origin), {place: [[0, 8], [8, 32]]})
+            self.assertEqual(self.find(obj, wrong, hint=origin), {})
+            self.assertEqual(self.find(obj, wrong, own={"first": origin}), {})
+            self.assertEqual(self.find(obj, wrong, own={"second": origin + 8}), {place: [[8, 32]]})
+
+    def test_listed_address_must_agree_with_the_code(self):
+        origin = 0x800A0000
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, b".data\n.globl first\nfirst: .word 7\n")
+            target = struct.pack("<2I", 7, 7)
+            self.assertEqual(self.find(obj, target, hint=origin), {(".data", hex(origin)): [[0, 4]]})
+            self.assertEqual(self.find(obj, target, hint=origin, own={"first": origin + 4}), {})
+
+    def test_short_variable_that_fits_twice(self):
+        """Only contents of some length decide between several places."""
+        origin = 0x800A0000
+        with TemporaryDirectory() as tmp:
+            for size, found in ((4, 0), (32, 1)):
+                obj = self.assemble(tmp, f".data\n.byte 7\n.space {size - 1}\n".encode())
+                target = (b"\7" + bytes(size - 1)) * 2
+                places = {".data": {0: {origin, origin + size}}}
+                self.assertEqual(len(self.find(obj, target, places=places)), found)
+
+    def test_pointer_to_other_contents(self):
+        """The bytes of a pointer are equal also if the string that it leads to is another one."""
+        origin = 0x800A0000
+        source = b'.section .rodata\n.ascii "yes\\0"\n.data\n.globl table\ntable: .word .rodata, 7\n'
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(tmp, source)
+            own = {"table": origin + 4}
+            table = struct.pack("<2I", origin, 7)
+            unit = {"size": 0, "addresses": {".text": hex(origin), ".rodata": hex(origin)}}
+            places = known_places(obj, unit, {"table": {origin + 4}})
+            places[".rodata"] = {0: {origin}}
+            good = self.find(obj, b"yes\0" + table, own=own, unit=unit, places=places)
+            self.assertEqual(good, {(".rodata", hex(origin)): [[0, 4]], (".data", hex(origin + 4)): [[0, 8]]})
+            self.assertEqual(self.find(obj, b"no!\0" + table, own=own, unit=unit, places=places), {})
+            group = {"section": ".data", "address": hex(origin + 4), "objects": [[0, 8]]}
+            group["symbols"] = {".rodata": hex(origin)}
+            self.assertEqual(list(loose_pointers(obj, [group])), [(".data", hex(origin + 4), 0)])
+
     def test_relink_data(self):
         with TemporaryDirectory() as tmp:
             obj = self.assemble(
@@ -431,7 +545,7 @@ table: .word 5, other, first
 
             def find(target, common):
                 free = Ranges([(0, 16)], len(target))
-                return find_data(obj, target, origin, unit, common, free, places, 0)
+                return find_data(obj, target, origin, unit, common, {}, free, places, 0)
 
             (group,) = find(bytes(16) + data, {})
             self.assertEqual(group["objects"], [[0, 8], [8, 12]])
@@ -490,7 +604,7 @@ hidden: .word 9
 
             def find(target, places, taken=(), hint=0):
                 free = Ranges([(0, 24), *taken], len(target))
-                groups = find_data(obj, target, origin, unit, {}, free, places, hint)
+                groups = find_data(obj, target, origin, unit, {}, {}, free, places, hint)
                 return {g["section"]: g for g in groups}
 
             groups = find(target, places)
@@ -557,6 +671,55 @@ table: .word first, second, select
             with self.assertRaisesRegex(ValueError, "jump table"):
                 check_group(obj, code, group, "test", wrong, info, [])
 
+    def test_jump_table_of_assembly(self):
+        with TemporaryDirectory() as tmp:
+            obj = self.assemble(
+                tmp,
+                b""".set noreorder
+.text
+.ent select
+select:
+lui $2,%hi(table)
+addu $2,$2,$4
+lw $2,%lo(table)($2)
+addiu $5,$5,1
+addiu $6,$6,1
+jr $2
+nop
+first: jr $31
+li $2,1
+second: jr $31
+li $2,2
+.end select
+.section .rodata
+table: .word first, second
+""",
+            )
+            origin = 0x800A0000
+            text = object_code(obj)[0]
+            body = struct.pack("<I", 0x3C02800A) + text[4:8] + struct.pack("<I", 0x8C420000 | len(text)) + text[12:]
+            source = Path("src/retail/test/select.s")
+            path = Path(tmp) / "module.bin"
+
+            def match(discover, plan, *cases):
+                path.write_bytes(body + struct.pack("<2I", *(origin + case for case in cases)))
+                manifest = {"gp": 0, "modules": {"test": {"path": path, "origin": origin}}}
+                ranges = {"test": Ranges([], len(body) + 8)}
+                with (
+                    patch("retail_data.assemble", return_value=obj),
+                    patch("retail_data.listed", return_value=[source]),
+                ):
+                    return match_assembly("USA", manifest, plan, discover, Path(tmp), ranges)
+
+            plan = {}
+            with patch("builtins.print") as printed:
+                self.assertEqual(match(True, {}, 28, 28), [])
+            self.assertIn("jump table differs", printed.call_args[0][0])
+            self.assertEqual([row["bytes"] for row in match(True, plan, 28, 36)], [len(text)])
+            self.assertEqual(len(match(False, plan, 28, 36)), 1)
+            with self.assertRaisesRegex(ValueError, "jump table"):
+                match(False, plan, 28, 28)
+
     def test_pointer_without_an_address(self):
         """ld leaves the pointer to an unknown name zero, which must not pass for a null pointer."""
         with TemporaryDirectory() as tmp:
@@ -580,7 +743,9 @@ table: .word first, second, select
     def test_zeros_have_no_unique_position(self):
         target = b"\1" * 32 + bytes(32) + b"\1" * 32
         self.assertIsNone(unique_position(bytes(32), [], 0, 32, target, {}))
-        self.assertEqual(unique_position(b"\1" * 4 + bytes(28), [], 0, 32, target, {}), 28)
+        # The same with a few other values
+        self.assertIsNone(unique_position(b"\1" * 4 + bytes(28), [], 0, 32, target, {}))
+        self.assertEqual(unique_position(b"\1" * 8 + bytes(24), [], 0, 32, target, {}), 24)
 
     def test_short_file_needs_fixed_bytes(self):
         """A whole file is found like a single function: 24 bytes besides the addresses."""
@@ -680,7 +845,7 @@ table: .word first, second, select
             def find(target):
                 free = Ranges([], len(target))
                 return find_data(
-                    obj, target, origin, None, {}, free, known_places(obj, None, {}), 0
+                    obj, target, origin, None, {}, {}, free, known_places(obj, None, {}), 0
                 )
 
             places = [
@@ -1047,6 +1212,17 @@ class RetailAssetTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lead elsewhere"):
             check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
 
+    def test_places_have_a_name_of_the_code(self):
+        """A variable that gets another name must get it in the list too, or its content has no place."""
+        self.assertEqual(stale_rows(ASSET_LIST.read_text().splitlines(), effect_units()), [])
+        row = "magic_fire2 * {} s32 model g_Gone"
+        with TemporaryDirectory() as tmp:
+            (Path(tmp) / "fire.c").write_text('#include "fire.h"\nextern s32 g_There[];\n')
+            (Path(tmp) / "fire.h").write_text("extern s32* g_Table[4];\n")
+            rows = [row.format(p) for p in ("@", "*g_There+0x4", "*g_Table+0x0", "*g_Lost+0x0", "+")]
+            stale = stale_rows(rows, {"magic_fire2": ["fire"]}, Path(tmp))
+            self.assertEqual(stale, [rows[0], rows[3]])
+
     def test_struct_members(self):
         with TemporaryDirectory() as tmp:
             data = struct.pack("<hhIhhI", -1, 2, 3, 4, 5, 6)
@@ -1117,10 +1293,33 @@ g_Model: .word 6
 
     def test_included_assets_need_their_variable(self):
         spans = {".data": [(8, 20, "Picture")], ".rodata": []}
-        inputs = ["src/a.c", "src/labels.inc", "assets/USA/retail_files.h", "assets/USA/game/s_Picture.inc"]
+        inputs = [os.devnull, "assets/USA/retail_files.h", "assets/USA/game/s_Picture.inc"]
         check_asset_names("a.c", inputs, spans)
         with self.assertRaisesRegex(ValueError, "g_Model.inc"):
             check_asset_names("a.c", [*inputs, "assets/USA/game/g_Model.inc"], spans)
+
+    def test_asset_in_another_variable(self):
+        """The extracted bytes would be counted as written data, although their own variable exists too."""
+        spans = {".data": [(0, 8, "Picture")]}
+        own = 'u8 s_Picture[] = {\n#include "game/s_Picture.inc"\n};\n'
+        copy = own.replace("s_Picture[]", "g_Copy[2]")
+        macro = copy.replace('"game/s_Picture.inc"', "ASSET(s_Picture)")
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "a.c"
+            for text, wrong in ((own, ""), (own + copy, "g_Copy"), (own + macro, "g_Copy"), (own + own[own.index("#") :], "not alone")):
+                source.write_text('#include "game.h"\n' + text)
+                inputs = [str(source), "assets/USA/game/s_Picture.inc"]
+                if wrong:
+                    with self.assertRaisesRegex(ValueError, wrong):
+                        check_asset_names(source, inputs, spans)
+                else:
+                    check_asset_names(source, inputs, spans)
+
+    def test_asset_outside_the_module(self):
+        with TemporaryDirectory() as tmp:
+            for address in (self.BASE - 4, self.BASE + 8):
+                with self.assertRaisesRegex(ValueError, "g_A: outside"):
+                    write_assets([("game", hex(address), "u8", "4", "g_A")], bytes(8), self.BASE, Path(tmp))
 
 
 class DataNamesTest(unittest.TestCase):
@@ -1131,17 +1330,17 @@ class DataNamesTest(unittest.TestCase):
         face = struct.pack("<3h10x", 0, 8, 16)
         return struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + face + bytes(12)
 
-    def test_model_size(self):
+    def test_is_model(self):
         model = self.model()
-        self.assertEqual(checked_model_size(model, 0, ENGINE_FACES), len(model))
-        self.assertIsNone(checked_model_size(model, 4, ENGINE_FACES))  # its vertices
-        self.assertIsNone(checked_model_size(model, len(model), ENGINE_FACES))  # behind the module
-        self.assertIsNone(checked_model_size(model[:-4], 0, ENGINE_FACES))
+        self.assertTrue(is_model(model, 0))
+        self.assertFalse(is_model(model, 4))  # its vertices
+        self.assertFalse(is_model(model, len(model)))  # behind the module
+        self.assertFalse(is_model(model[:-8], 0))
         broken = bytearray(model)
         broken[32] = 24  # a corner behind the last vertex
-        self.assertIsNone(checked_model_size(broken, 0, ENGINE_FACES))
+        self.assertFalse(is_model(broken, 0))
         ice = struct.pack("<I24x", 24) + struct.pack("<2h", 1, 0) + struct.pack("<3h14x", 0, 8, 16) + bytes(4)
-        self.assertEqual(checked_model_size(ice, 0, ICE_FACES), len(ice))
+        self.assertTrue(is_model(ice, 0))
 
     def plan(self, symbols, code):
         pointers = {name: hex(address) for name, address in symbols.items()}
@@ -1170,6 +1369,14 @@ class DataNamesTest(unittest.TestCase):
 
 
 class MergeMapsTest(unittest.TestCase):
+    def test_files_that_are_gone(self):
+        gone = "src/retail/test/gone.c"
+        effects = {"magic_x": {"gone_unit": {}}}
+        plan = {"units": {gone: {}, "reference/a.c": {}}, "data": {gone: []}, "effects": effects}
+        with patch("builtins.print"):
+            drop_missing(plan, "USA")
+        self.assertEqual(plan, {"units": {"reference/a.c": {}}, "data": {}, "effects": {"magic_x": {}}})
+
     def test_conflicting_map_is_not_staged(self):
         """A map with a contradiction stays unmerged in git, so that nobody commits one side of it."""
         script = Path(__file__).resolve().with_name("merge_retail_maps.py")
@@ -1288,6 +1495,13 @@ class DirectCacheTest(unittest.TestCase):
             del rm.headers_by_name("USA")["a.h"]
             header.write_text("other")
             self.assertIsNone(direct.find(), "a changed header was missed")
+
+
+
+class ReferenceNamesTest(unittest.TestCase):
+    def test_placeholder_is_no_name(self):
+        names = reference_names("D_80034CF0 = 0x80034CF0;\nfunc_80034D18 = 0x80034D18;\nCdInit = 0x80034D20;\n")
+        self.assertEqual(dict(names), {0x80034D20: {"CdInit"}})
 
 
 if __name__ == "__main__":

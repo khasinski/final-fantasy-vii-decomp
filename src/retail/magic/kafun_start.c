@@ -1,6 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kafun.h"
 
+#define IMPACTS_START 33
+#define IMPACTS_END 44
+#define HIT_FRAME 40
+#define ATTACK_FRAMES 50
+
 extern s16 g_MagicMouthBone;
 
 void MagicUpdateAttack(void) {
@@ -44,10 +49,10 @@ void MagicUpdateAttack(void) {
         child->angle = 6;
         child->look = 0;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 33 && effect->frame < 44) {
+    if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
             child->pos.vx = effect->velocity.vx + rand() % 1400 - 700;
@@ -55,7 +60,7 @@ void MagicUpdateAttack(void) {
             child->pos.vz = effect->velocity.vz + rand() % 1400 - 700;
         }
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

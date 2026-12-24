@@ -81,10 +81,9 @@ void ChocoboInitMusic(void) {
 
 void ChocoboInit(void) {
     s32 i;
-    RECT rect;
+    RECT rect = {0, 0, 320, 480};
     s32* ptr;
 
-    rect = g_ChocoboClearRect;
     ptr = &g_ChocoboBssStart;
     while (ptr != &g_ChocoboBssEnd) {
         *ptr++ = 0;
@@ -129,12 +128,8 @@ void ChocoboInit(void) {
     for (i = 0; i < NUM_CHOCOBO; i++) {
         SetPolyF4(&g_ChocoboBuffers[0].racerMarkers[i]);
         SetPolyF4(&g_ChocoboBuffers[1].racerMarkers[i]);
-        (g_ChocoboBuffers[0].racerMarkers + i)->r0 = (i & 2) ? 255 : 0;
-        (g_ChocoboBuffers[0].racerMarkers + i)->g0 = (i & 4) ? 255 : 0;
-        (g_ChocoboBuffers[0].racerMarkers + i)->b0 = (i & 1) ? 255 : 0;
-        (g_ChocoboBuffers[1].racerMarkers + i)->r0 = (i & 2) ? 255 : 0;
-        (g_ChocoboBuffers[1].racerMarkers + i)->g0 = (i & 4) ? 255 : 0;
-        (g_ChocoboBuffers[1].racerMarkers + i)->b0 = (i & 1) ? 255 : 0;
+        setRGB0(g_ChocoboBuffers[0].racerMarkers + i, (i & 2) ? 255 : 0, (i & 4) ? 255 : 0, (i & 1) ? 255 : 0);
+        setRGB0(g_ChocoboBuffers[1].racerMarkers + i, (i & 2) ? 255 : 0, (i & 4) ? 255 : 0, (i & 1) ? 255 : 0);
     }
     g_ChocoboBuffers[0].tint.x0 = g_ChocoboBuffers[0].tint.x2 = g_ChocoboBuffers[0].tint.y0 =
         g_ChocoboBuffers[0].tint.y1 = 0;

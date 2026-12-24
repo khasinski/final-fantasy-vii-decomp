@@ -10,7 +10,7 @@ typedef struct {
     VECTOR scale;
 } IfleetRingWork;
 
-// A thing that moves on its own: a spark, a flame of the breath, a ring.
+// A thing that moves on its own: a spark, a puff of smoke, a ring.
 typedef struct {
     s16 startFrame;
     s16 frame;

@@ -1,9 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
-
 #include "glow_quads.h"
 
 #define MAX_TARGET_RADIUS 1900
+#define HIT_COLOR_COUNT 4
+#define COLOR_FRAMES 5 // from one colour to the next
+#define GLOW_FADE 22   // the frame in which a glow begins to fade
+#define GLOW_FADE_FRAMES 6
+#define GLOW_INTERVAL 11
+#define GLOW_SPAWN_FRAMES 44
+#define IMPACT_FRAME 42
 
 // The colours of the glow are set as words.
 typedef union {
@@ -16,7 +22,7 @@ typedef union {
 } HadesGlowWork;
 
 extern u8 g_MagicHitModel[];
-extern s32 g_MagicHitColors[4];
+extern s32 g_MagicHitColors[HIT_COLOR_COUNT];
 
 // A glowing shell that turns and grows around a target. Its colour changes and then fades.
 void MagicDrawHitGlow(void) {
@@ -48,39 +54,39 @@ void MagicDrawHitGlow(void) {
     work->glow.shift = 12;
     work->glow.ot = (u_long*)g_cDb->ot;
     work->glow.prim = g_BattlePrim;
-    if (slot->frame < 22) {
+    if (slot->frame < GLOW_FADE) {
         next = slot->color + 1;
         step = slot->frame % slot->colorFrames;
-        if (next >= 4) {
+        if (next >= HIT_COLOR_COUNT) {
             next = 0;
         }
         fade = 0x1000 / slot->colorFrames * step;
         work->words.color = g_MagicHitColors[slot->color];
         work->words.farColor = g_MagicHitColors[next];
-        
+
         if (step == slot->colorFrames - 1 && !g_BattlePaused) {
             slot->color++;
-            if (slot->color >= 4) {
+            if (slot->color >= HIT_COLOR_COUNT) {
                 slot->color = 0;
             }
         }
     } else {
         next = slot->color + 1;
-        step = 22 % slot->colorFrames;
-        if (next >= 4) {
+        step = GLOW_FADE % slot->colorFrames;
+        if (next >= HIT_COLOR_COUNT) {
             next = 0;
         }
         fade = 0x1000 / slot->colorFrames * step;
         work->words.color = g_MagicHitColors[slot->color];
         work->words.farColor = g_MagicHitColors[next];
-        
+
         SetFarColor(work->glow.farColor.r, work->glow.farColor.g, work->glow.farColor.b);
         DpqColor(&work->glow.color, fade, &work->glow.color);
         work->glow.farColor.r = work->glow.farColor.g = work->glow.farColor.b = 0;
-        fade = (slot->frame - 22) * 682;
+        fade = (slot->frame - GLOW_FADE) * (0x1000 / GLOW_FADE_FRAMES);
     }
     g_BattlePrim = MagicAddGlowModel(&work->glow, fade);
-    if (slot->frame >= 28) {
+    if (slot->frame >= GLOW_FADE + GLOW_FADE_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -117,7 +123,7 @@ void MagicSpawnHitGlow(s32 target) {
         child->scaleStep = child->scale / 20;
         child->color = 0;
         child->unused1C = 0;
-        child->colorFrames = 5;
+        child->colorFrames = COLOR_FRAMES;
     }
 }
 
@@ -127,7 +133,7 @@ void MagicUpdateHitGlows(void) {
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->hit;
-        if ((s16)(slot->frame % 11) == 0) {
+        if ((s16)(slot->frame % GLOW_INTERVAL) == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)].hit;
             child->pos = slot->pos;
             child->pos.vy += rand() % slot->scale - (slot->scale >> 1);
@@ -136,9 +142,9 @@ void MagicUpdateHitGlows(void) {
             child->scale = 3604;
             child->scaleStep = 180;
             child->color = 0;
-            child->colorFrames = 5;
+            child->colorFrames = COLOR_FRAMES;
         }
-        if (slot->frame >= 44) {
+        if (slot->frame >= GLOW_SPAWN_FRAMES) {
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;
@@ -181,7 +187,7 @@ void MagicQueueImpacts(void) {
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->hit;
-        if (slot->frame == 42) {
+        if (slot->frame == IMPACT_FRAME) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((1 << i) & g_MagicTargets) {
                     BattleQueueTargetImpact(i);

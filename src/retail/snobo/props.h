@@ -1,6 +1,7 @@
 #ifndef RETAIL_SNOW_PROPS_H
 #define RETAIL_SNOW_PROPS_H
 
+#include "models.h"
 #include "snow.h"
 
 #define SNOW_MAX_PROPS 32
@@ -10,8 +11,10 @@
 // A prop that has been hit stays for a second and then blinks for half a second (at 60 frames).
 #define SNOW_FADE_DELAY 60
 #define SNOW_FADE_FRAMES 30
+// On the first course every kind of prop has its own copy of the function that does so, called ...Fade or Fallen. On
+// the second one all of them use SnowPropFallen.
 
-// The kinds of balloons. The last two are only on the second course.
+// The kinds of balloons. The first game has no stars, and there the ring gives no points.
 enum {
     SNOW_BALLOON_1_POINT,
     SNOW_BALLOON_3_POINTS,
@@ -19,6 +22,10 @@ enum {
     SNOW_BALLOON_RING, // starts a time trial
     SNOW_BALLOON_STARS // the slope pushes twice as much
 };
+
+// Every kind of balloon has its own CLUT. The upper half of the flags of a balloon makes it transparent.
+#define SNOW_BALLOON_CLUT_Y 0x1F0
+#define SNOW_BALLOON_SEMI_TRANS 0x02000000
 
 typedef struct {
     s32 x, y, z; // world units in 20.12, whole ones are in SnowPoint
@@ -28,9 +35,9 @@ typedef struct {
 #define SNOW_POS(x, y, z) SNOW_UNITS(x), SNOW_UNITS(y), SNOW_UNITS(z)
 
 // Instead of a state of the rider in a prop.
-#define SNOW_HIT_FALL 0x80 // the rider tumbles, or crashes at a low speed
-#define SNOW_HIT_STOP 0x81 // the rider crashes and loses most of the speed
-#define SNOW_HIT_PASS 0xFF // the rider only touches the prop
+#define SNOW_EFFECT_FALL 0x80 // the rider tumbles, or crashes at a low speed
+#define SNOW_EFFECT_STOP 0x81 // the rider crashes and loses most of the speed
+#define SNOW_EFFECT_PASS 0xFF // the rider only touches the prop
 
 struct SnowProp;
 // Takes the prop, and on the second course the work area as well.
@@ -83,6 +90,7 @@ typedef struct SnowProp {
     {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {0}, 0, {0}, update, {0}}
 // The new state of a slow rider who is low and who is high, and of a fast one.
 #define SNOW_HITS(low, high, fastLow, fastHigh) {low, high, fastLow, fastHigh}
+#define SNOW_HITS_TOUCH_ONLY {SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS}
 
 // Another prop that belongs to this one, kept in a parameter.
 #define SNOW_PART(prop, i) ((SnowProp*)(prop)->init.param[i])
@@ -110,49 +118,52 @@ static inline SnowProp* SnowAllocProp(void) {
     return NULL;
 }
 
-static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
-    SnowProp* prop = SnowAllocProp();
-
-    if (prop) {
-        prop->active = 1;
-        prop->hitFlags = 0;
-        prop->section = section;
-        prop->init = *init;
-        prop->velocity.vx = 0;
-        prop->velocity.vy = 0;
-        prop->velocity.vz = 0;
-        prop->velocity.pad = 0;
-        prop->timer = 0;
-        prop->phase = 0;
-        prop->bounces = 0;
-        prop->fade = 0;
-    }
-    return prop;
-}
-
 // A kept prop stays when the rider passes its section.
 #define SNOW_PROP_ACTIVE 1
 #define SNOW_PROP_KEPT 2
 
+static inline void SnowInitProp(SnowProp* prop, s16 section, SnowPropInit* init) {
+    prop->hitFlags = 0;
+    prop->section = section;
+    prop->init = *init;
+    prop->velocity.vx = 0;
+    prop->velocity.vy = 0;
+    prop->velocity.vz = 0;
+    prop->velocity.pad = 0;
+    prop->timer = 0;
+    prop->phase = 0;
+    prop->bounces = 0;
+    prop->fade = 0;
+}
+
+static inline void SnowFadeAfterHit(SnowProp* prop) {
+    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
+        prop->active = 0;
+    }
+}
+
+#ifdef SNOW_SECOND_COURSE
 static inline SnowProp* SnowSpawnPropAs(s16 section, SnowPropInit* init, s32 active) {
     SnowProp* prop = SnowAllocProp();
 
     if (prop) {
         prop->active = active;
-        prop->hitFlags = 0;
-        prop->section = section;
-        prop->init = *init;
-        prop->velocity.vx = 0;
-        prop->velocity.vy = 0;
-        prop->velocity.vz = 0;
-        prop->velocity.pad = 0;
-        prop->timer = 0;
-        prop->phase = 0;
-        prop->bounces = 0;
-        prop->fade = 0;
+        SnowInitProp(prop, section, init);
     }
     return prop;
 }
+#else
+// Without an argument for the constant, which would give the functions of the first game other registers.
+static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
+    SnowProp* prop = SnowAllocProp();
+
+    if (prop) {
+        prop->active = SNOW_PROP_ACTIVE;
+        SnowInitProp(prop, section, init);
+    }
+    return prop;
+}
+#endif
 
 void SnowPropBounce(SnowProp* prop);
 void SnowPropFadeOut(SnowProp* prop);

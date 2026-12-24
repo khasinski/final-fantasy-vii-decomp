@@ -6,7 +6,6 @@
 #define TUNNEL_DEPTH 14000 // where the drops start
 #define ORB_FRAMES 40
 
-extern Bushin2Effect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicDropModel;
 extern VECTOR g_MagicDropScale;
 extern s16 g_MagicTunnelLevel; // brightness, up to 16

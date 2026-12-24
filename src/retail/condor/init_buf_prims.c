@@ -93,7 +93,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         }
     }
 
-    for (i = 0; i < 3; i++) {
+    for (i = 0; i < CONDOR_FX_MESHES; i++) {
         CondorFxTri* tri = g_CondorFxMeshes[i].tris;
         for (j = 0; j < CONDOR_MESH_TRIS; j++, tri++) {
             POLY_GT3* p = &tri->polys[bufIdx];
@@ -111,7 +111,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
     }
 
     sp = buf->sprites;
-    for (j = 0; j < 300; j++) {
+    for (j = 0; j < CONDOR_PANEL_TILES; j++) {
         SetSprt16(sp);
         SetShadeTex(sp, 1);
         sp->r0 = 0xFF;
@@ -164,9 +164,7 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         buf->ringPoly.v3 = 0x70;
     }
 
-    {
-        CondorInitChoiceBox(buf, bufIdx);
-    }
+    CondorInitChoiceBox(buf, bufIdx);
 
     for (i = CONDOR_POPUPS - 1; i >= 0; i--) {
         g_CondorPopups[i].timer = 0;
@@ -188,26 +186,26 @@ void CondorInitBufPrims(CondorBuffer* buf, u16 tpage, u16 clut, s16 bufIdx) {
         SetShadeTex(&buf->debugPolys[j], 0);
         SetSemiTrans(&buf->debugPolys[j], 1);
         switch (j) {
-            case 0:
-                buf->debugPolys[0].r0 = 0xC0;
-                buf->debugPolys[0].g0 = 0xC0;
-                buf->debugPolys[0].b0 = 0xC0;
-                break;
-            case 1:
-                buf->debugPolys[1].r0 = 0x60;
-                buf->debugPolys[1].g0 = 0x10;
-                buf->debugPolys[1].b0 = 0x10;
-                break;
-            case 2:
-                buf->debugPolys[2].r0 = 0x10;
-                buf->debugPolys[2].g0 = 0x60;
-                buf->debugPolys[2].b0 = 0x10;
-                break;
-            case 3:
-                buf->debugPolys[3].r0 = 0x10;
-                buf->debugPolys[3].g0 = 0x60;
-                buf->debugPolys[3].b0 = 0x60;
-                break;
+        case 0:
+            buf->debugPolys[0].r0 = 0xC0;
+            buf->debugPolys[0].g0 = 0xC0;
+            buf->debugPolys[0].b0 = 0xC0;
+            break;
+        case 1:
+            buf->debugPolys[1].r0 = 0x60;
+            buf->debugPolys[1].g0 = 0x10;
+            buf->debugPolys[1].b0 = 0x10;
+            break;
+        case 2:
+            buf->debugPolys[2].r0 = 0x10;
+            buf->debugPolys[2].g0 = 0x60;
+            buf->debugPolys[2].b0 = 0x10;
+            break;
+        case 3:
+            buf->debugPolys[3].r0 = 0x10;
+            buf->debugPolys[3].g0 = 0x60;
+            buf->debugPolys[3].b0 = 0x60;
+            break;
         }
     }
 }

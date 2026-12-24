@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
 
 typedef struct {
     s16 startFrame;
@@ -27,7 +28,7 @@ void MagicDrawDust(void) {
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
     if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = 0x2E808080 - (effect->frame - 4) * 0x202020;
+        *(s32*)&g_MagicDust.r = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
+#include "effect_prims.h"
 
 extern SpriteRenderDesc g_MagicClouds;
 extern s32 g_MagicCloudShift;
@@ -25,7 +26,7 @@ void MagicDrawClouds(void) {
     } else {
         frame -= 10;
         if (frame < 125) {
-            *(u32*)&g_MagicClouds.color = 0x2E808080;
+            *(u32*)&g_MagicClouds.color = FT4_GREY_TRANS;
         } else {
             frame -= 125;
             if (frame < 25) {
@@ -101,7 +102,7 @@ void MagicDrawFog(void) {
     s32 level;
 
     if (frame < 35) {
-        *(u32*)&g_MagicFog.color = 0x2E000000;
+        *(u32*)&g_MagicFog.color = FT4_CODE_TRANS;
     } else {
         frame -= 35;
         if (frame < 10) {

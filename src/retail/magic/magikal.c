@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
+// The breath of heatbu with stars, and the stage gets dark.
 #define BREATH_SOUND 0x9C
-#define BREATH_FADE 256
-#include "puff_breath.c"
+#define FADE_LEVEL 0x800
+#include "heatbu.c"

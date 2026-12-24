@@ -32,6 +32,7 @@ typedef struct {
     POLY_FT4 prims[2]; // one for each page
 } KujataWaveQuad;
 
+#define KUJATA_SCENE_Z -5000 // where the targets are in the scene
 #define KUJATA_WAVE_RINGS 32
 #define KUJATA_WAVE_SECTORS 16
 #define KUJATA_WAVE_RING_WIDTH 384
@@ -102,6 +103,7 @@ typedef struct {
 } KujataFlameWork;
 
 #define KUJATA_SMOKE_COUNT 160
+#define KUJATA_SMOKE_FRAMES 16
 
 // The texture of the ice on a shard: three corners.
 typedef struct {
@@ -220,7 +222,7 @@ extern KujataShardWork* g_MagicPillarWork;
 extern s32 g_MagicSmokeNext;
 extern KujataSmoke g_MagicSmoke[KUJATA_SMOKE_COUNT];
 extern KujataSmokeWork* g_MagicSmokeWork;
-extern SpriteAnim* g_MagicSmokeFrames[16];
+extern SpriteAnim* g_MagicSmokeFrames[KUJATA_SMOKE_FRAMES];
 extern SpriteRenderDesc g_MagicFlame;
 extern KujataFlameWork* g_MagicFlameWork;
 extern ModelRenderDesc g_MagicSphereModel;

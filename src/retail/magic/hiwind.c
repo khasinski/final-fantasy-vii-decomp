@@ -14,6 +14,11 @@ typedef struct {
 #define SMOKE_DELAY 2 // the bomb leaves its smoke behind
 #define BOMB_FRAMES 10
 #define BLAST_FRAMES 20
+#define FIRST_PASS 60
+#define SECOND_PASS 102
+#define PASS_FRAMES 30 // with bombs
+#define HIT_DELAY 9    // from the first bomb of a pass to its first hit
+#define HIT_FRAMES 27
 #define LAST_CHARGE 140
 #define RAID_FRAMES 170
 #define PLAY_SOUND(op, sound)                                                                                          \
@@ -22,10 +27,14 @@ typedef struct {
     g_AkaoCmd.params[1] = sound;                                                                                       \
     AkaoExec();
 
+// Is the frame within the given number of frames after a delay from the start of one of the passes?
+#define IN_PASS(frame, delay, frames)                                                                                  \
+    (((frame) >= FIRST_PASS + (delay) && (frame) < FIRST_PASS + (delay) + (frames)) ||                                 \
+     ((frame) >= SECOND_PASS + (delay) && (frame) < SECOND_PASS + (delay) + (frames)))
+
 extern MagicBombEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
 extern s16 g_MagicTargets;
-extern void* g_BattlePrim;
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicFlame;
 extern VECTOR g_MagicFlameScale;
@@ -205,11 +214,10 @@ void MagicUpdateRaid(void) {
     if (effect->frame == 53) {
         PLAY_SOUND(AKAO_PLAY_SLOT1, 0x21B);
     }
-    if (effect->frame == 69 || effect->frame == 111) {
+    if (effect->frame == FIRST_PASS + HIT_DELAY || effect->frame == SECOND_PASS + HIT_DELAY) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, 0x223);
     }
-    if (((effect->frame >= 60 && effect->frame < 90) || (effect->frame >= 102 && effect->frame < 132)) &&
-        effect->frame % 3 != 0) {
+    if (IN_PASS(effect->frame, 0, PASS_FRAMES) && effect->frame % 3 != 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBomb)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -232,8 +240,7 @@ void MagicUpdateRaid(void) {
         child->velocity.vy = 600;
         child->velocity.vz = (goal.vz - child->pos.vz) / BOMB_FRAMES;
     }
-    if (((effect->frame >= 69 && effect->frame < 96) || (effect->frame >= 111 && effect->frame < 138)) &&
-        effect->frame % 3 == 0) {
+    if (IN_PASS(effect->frame, HIT_DELAY, HIT_FRAMES) && effect->frame % 3 == 0) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         hit = g_MagicHits;
         slot = g_BattleTargetSlots[hit];

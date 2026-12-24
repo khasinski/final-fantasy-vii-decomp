@@ -1,5 +1,5 @@
 //! PSYQ=3.3
-#include "condor.h"
+#include "spawn.h"
 
 static inline s16 CondorIsTooDear(s32 type) {
     CondorUnitKind* kind;
@@ -27,7 +27,8 @@ static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
     setVector(&unit->view, g_CondorLineStepX, 0, -g_CondorLineStepY);
 }
 
-// One of the three marks that show what the kind in front is strong against.
+// One of the three enemies beside the kind in front: CondorDrawRing shows the one that it beats and the one that beats
+// it. An inline function gives other code.
 #define CONDOR_RING_MARK(index, kind, x)                                                           \
     slot = index;                                                                                  \
     g_CondorSpawnBuf->type = kind;                                                                 \
@@ -45,19 +46,19 @@ static inline void CondorPlaceInRing(CondorUnit* unit, s16 angle) {
 // where the cursor is.
 s16 CondorOpenRing(void) {
     CondorPoint point;
-    u8 kinds0[11] = {
+    u8 kinds0[CONDOR_RING_KINDS] = {
         CONDOR_FIGHTER, CONDOR_ATTACKER, CONDOR_DEFENDER, CONDOR_SHOOTER, CONDOR_REPAIRER, CONDOR_WORKER,
         CONDOR_STONER, CONDOR_CATAPULT,
     };
-    u8 kinds1[11] = {
+    u8 kinds1[CONDOR_RING_KINDS] = {
         CONDOR_FIGHTER, CONDOR_ATTACKER, CONDOR_DEFENDER, CONDOR_SHOOTER, CONDOR_REPAIRER, CONDOR_WORKER,
         CONDOR_STONER, CONDOR_CATAPULT, CONDOR_FIRE_CATAPULT,
     };
-    u8 kinds2[11] = {
+    u8 kinds2[CONDOR_RING_KINDS] = {
         CONDOR_FIGHTER, CONDOR_ATTACKER, CONDOR_DEFENDER, CONDOR_SHOOTER, CONDOR_REPAIRER, CONDOR_WORKER,
         CONDOR_STONER, CONDOR_TRISTONER, CONDOR_CATAPULT,
     };
-    u8 kinds3[11] = {
+    u8 kinds3[CONDOR_RING_KINDS] = {
         CONDOR_FIGHTER, CONDOR_ATTACKER, CONDOR_DEFENDER, CONDOR_SHOOTER, CONDOR_REPAIRER, CONDOR_WORKER,
         CONDOR_STONER, CONDOR_TRISTONER, CONDOR_CATAPULT, CONDOR_FIRE_CATAPULT,
     };
@@ -90,7 +91,7 @@ s16 CondorOpenRing(void) {
         g_CondorRingSlice = 0x1000 / 10;
         break;
     }
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < CONDOR_RING_KINDS; i++) {
         g_CondorRingKinds[i] = *kinds++;
     }
 
@@ -116,7 +117,7 @@ s16 CondorOpenRing(void) {
     point.x = g_CondorCursor.x;
     point.y = CONDOR_MAP_HEIGHT - g_CondorCursor.y;
     point.z = -40;
-    i = CondorInitUnit(unit, g_CondorSpawnBuf, 0x80 | CONDOR_RING, &point);
+    i = CondorInitUnit(unit, g_CondorSpawnBuf, CONDOR_NEEDS_ROOM | CONDOR_RING, &point);
     if (i == 1) {
         CondorPlayMenuSound(CONDOR_SOUND_REFUSED);
         unit->flags = 0;

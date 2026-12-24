@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "matra.h"
+#include "effect_prims.h"
 #include "gte_far_color.h"
 
 void MagicDrawBlast(void) {
@@ -116,6 +117,7 @@ void MagicUpdateMissile(void) {
         missile->speed = frame;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         if (effect->pos.vy) {
+            // The original takes the pan before it sets the position.
             BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
         }
         child->pos = missile->hit;
@@ -249,14 +251,14 @@ void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse) {
         *(s32*)&poly->r2 = far;
         *(s32*)&poly->r3 = far;
         setlen(poly, 8);
-        poly->code = 0x3A;
+        poly->code = PRIM_POLY_G4 | PRIM_TRANS;
         addPrim(&g_cDb->ot[otz], poly);
         poly++;
     }
     g_MagicPrimBuffer = poly;
 }
 
-// Projects the corners of the tube at its end, or one more length ahead.
+// Projects the corners of the tube at its end, or a quarter of its length further on.
 void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance) {
     if (advance) {
         advance = SquareRoot0(work->length) >> 2;

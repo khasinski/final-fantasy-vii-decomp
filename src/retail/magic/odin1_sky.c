@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#include "effect.h"
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
 // The variant of Odin's sky. Every gouraud face stands between two draw modes: it is
 // subtracted from what is behind it, and what comes after it is added again.
-#define MODE_ADD 0x20 // semi-transparency of the draw mode
-#define MODE_SUBTRACT 0x40
 
 // Without a depth cue the triangles never load desc->color into tint: they use the value
 // left by the last depth-cued face, or whatever was on the stack. The other way round a
@@ -182,11 +181,11 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     smooth.g3->code |= 2;
                 }
                 mode = (DR_MODE*)(smooth.g3 + 1);
-                SetDrawMode(mode, 0, 1, MODE_ADD, NULL);
+                SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);
                 AddPrim(&ot[otz >> (14 - shift)], mode);
                 addPrim(&ot[otz >> (14 - shift)], smooth.next);
                 mode++;
-                SetDrawMode(mode, 0, 1, MODE_SUBTRACT, NULL);
+                SetDrawMode(mode, 0, 1, BLEND_SUBTRACT, NULL);
                 AddPrim(&ot[otz >> (14 - shift)], mode);
                 smooth.next = mode + 1;
             }
@@ -241,11 +240,11 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     smooth.g4->code |= 2;
                 }
                 mode = (DR_MODE*)(smooth.g4 + 1);
-                SetDrawMode(mode, 0, 1, MODE_ADD, NULL);
+                SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);
                 AddPrim(&ot[otz >> (14 - shift)], mode);
                 addPrim(&ot[otz >> (14 - shift)], smooth.next);
                 mode++;
-                SetDrawMode(mode, 0, 1, MODE_SUBTRACT, NULL);
+                SetDrawMode(mode, 0, 1, BLEND_SUBTRACT, NULL);
                 AddPrim(&ot[otz >> (14 - shift)], mode);
                 smooth.next = mode + 1;
             }
