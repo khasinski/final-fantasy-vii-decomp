@@ -32,9 +32,9 @@ void MagicDrawMeteorSpark(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame < 3) {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
+            effect->pos.vx += effect->u.velocity.vx;
+            effect->pos.vy += effect->u.velocity.vy;
+            effect->pos.vz += effect->u.velocity.vz;
         }
         if (++effect->frame >= 5) {
             effect->startFrame = EFFECT_DONE;
@@ -56,9 +56,9 @@ void MagicDrawMeteor(void) {
     g_MagicMeteorScale.vx = g_MagicMeteorScale.vy = g_MagicMeteorScale.vz = effect->index;
     g_MagicShadowMatrix.m[0][0] = g_MagicShadowMatrix.m[1][1] = g_MagicShadowMatrix.m[2][2] =
         (effect->index << 12) / METEOR_SIZE;
-    direction.vx = -effect->velocity.vx;
-    direction.vy = -effect->velocity.vy;
-    direction.vz = -effect->velocity.vz;
+    direction.vx = -effect->u.velocity.vx;
+    direction.vy = -effect->u.velocity.vy;
+    direction.vz = -effect->u.velocity.vz;
     BattleMatrixFromDirection(&direction, &WORK->world);
     WORK->world.t[0] = effect->pos.vx;
     WORK->world.t[1] = effect->pos.vy;
@@ -93,9 +93,9 @@ void MagicDrawMeteor(void) {
             spark->pos.vz = pos->vz;
             offset->vz = 0;
             ApplyRotMatrix(offset, pos);
-            spark->velocity.vx = -pos->vx / 3;
-            spark->velocity.vy = -pos->vy / 3;
-            spark->velocity.vz = -pos->vz / 3;
+            spark->u.velocity.vx = -pos->vx / 3;
+            spark->u.velocity.vy = -pos->vy / 3;
+            spark->u.velocity.vz = -pos->vz / 3;
         }
         g_MagicMeteorFlame.uvOffset ^= 0x80;
         g_MagicRockRotation.vx += 128;
@@ -104,8 +104,8 @@ void MagicDrawMeteor(void) {
         if (++effect->frame >= FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
+        effect->pos.vx += effect->u.velocity.vx;
+        effect->pos.vy += effect->u.velocity.vy;
+        effect->pos.vz += effect->u.velocity.vz;
     }
 }

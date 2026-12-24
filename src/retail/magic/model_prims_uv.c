@@ -4,8 +4,8 @@
 #include <psxsdk/inline_o.h>
 
 // Moves the texture and the palette of the flat faces by the descriptor's offsets.
-// Without a depth cue the triangles never load desc->color into grey: they use
-// the value left by the last depth-cued face, or whatever was on the stack.
+// An original bug: without MODEL_DEPTH_CUE the triangles use grey although it is not set yet. They get what is left on
+// the stack; only the quads after them take the grey level from desc->color.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
     s32 opz;

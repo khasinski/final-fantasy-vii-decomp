@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#include "effect.h"
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
@@ -14,7 +15,7 @@ typedef struct {
 void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* world, MATRIX* view) {
     FlatPool buffered;
     FlatPool* flat = &buffered;
-    s32 flag;
+    long flag;
     s32 opz;
     s32 otz;
     s32 i;
@@ -30,15 +31,15 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
     face.list = (s16*)(pool + desc->model[0]);
     SetRotMatrix(world);
     SetTransMatrix(world);
-    for (i = 0; i < desc->model[0] / (s32)sizeof(SVECTOR); i++) {
-        RotTrans((SVECTOR*)pool, &flat->world, (long*)&flag);
+    for (i = 0; i < MODEL_VERTEX_COUNT(desc->model); i++) {
+        RotTrans((SVECTOR*)pool, &flat->world, &flag);
         pool += sizeof(SVECTOR);
         flat->vertices[i].vx = flat->world.vx;
         flat->vertices[i].vy = flat->world.vy > 0 ? 0 : flat->world.vy;
         flat->vertices[i].vz = flat->world.vz;
     }
     pool = (u8*)flat->vertices;
-    face.list += 4; // the empty lists of the flat faces
+    face.list += 4; // skip the lists of the textured faces, which have to be empty
     SetRotMatrix(view);
     SetTransMatrix(view);
     count = *face.list;

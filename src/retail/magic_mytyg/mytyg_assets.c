@@ -11,6 +11,6 @@ s32 g_MagicDisc[] = {
 #include "magic_mytyg/g_MagicDisc.inc"
 };
 
-s32 g_MagicSphere[] = {
-#include "magic_mytyg/g_MagicSphere.inc"
+s32 g_MagicStarburst[] = {
+#include "magic_mytyg/g_MagicStarburst.inc"
 };

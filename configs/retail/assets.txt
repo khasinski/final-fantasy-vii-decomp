@@ -810,7 +810,7 @@ magic_mizu * *g_MagicJet+0x0 s32 model g_MizuJetModel
 magic_mizufuki * @ u_long tim g_MagicTexture
 magic_mizufuki * *g_MagicFountain+0x0 s32 model g_MizufukiFountainModel
 magic_mod * @ u_long tim g_MagicTexture
-magic_mod * *g_MagicSegmentModels+0x0 s32 model g_ModSegmentModel1
+magic_mod * *g_MagicSegmentModels+0x0 s32 model g_ModSkullModel
 magic_mod * *g_MagicSegmentModels+0x4 s32 model g_ModSegmentModel2
 magic_mod * *g_MagicSegmentModels+0x8 s32 model g_ModSegmentModel3
 magic_mod * *g_MagicSegmentModels+0xc s32 model g_ModSegmentModel4
@@ -827,10 +827,10 @@ magic_mod * *g_MagicSegmentModels+0x34 s32 model g_ModSegmentModel14
 magic_mod * *g_MagicHeadModels+0x4 s32 model g_ModHeadModel1
 magic_mod * *g_MagicHeadModels+0x8 s32 model g_ModHeadModel2
 magic_mod * *g_MagicHeadModels+0xc s32 model g_ModHeadModel3
-magic_mod * *g_MagicHeadLights+0x0 s32 model g_ModHeadLightsModel1
-magic_mod * *g_MagicHeadLights+0x4 s32 model g_ModHeadLightsModel2
-magic_mod * *g_MagicHeadLights+0x8 s32 model g_ModHeadLightsModel3
-magic_mod * *g_MagicShadow+0x0 s32 model g_ModShadowModel
+magic_mod * *g_MagicTongues+0x0 s32 model g_ModTongueModel1
+magic_mod * *g_MagicTongues+0x4 s32 model g_ModTongueModel2
+magic_mod * *g_MagicTongues+0x8 s32 model g_ModTongueModel3
+magic_mod * *g_MagicGlow+0x0 s32 model g_ModGlowModel
 magic_mod * @ s32 unit g_MagicEntryData
 magic_mrain * @ u_long tim g_MagicTexture
 magic_mrain * @ s32 model g_MagicPillarModel
@@ -843,7 +843,7 @@ magic_mrain * *g_MagicMeteorFlame+0x0 s32 model g_MrainMeteorFlameModel
 magic_mrain * @ s32 unit g_MagicEntryData
 magic_mytyg * @ u_long tim g_MagicTexture
 magic_mytyg * @ s32 model g_MagicDisc
-magic_mytyg * @ s32 model g_MagicSphere
+magic_mytyg * @ s32 model g_MagicStarburst
 magic_nadare * @ u_long tim g_MagicTexture
 magic_nadare * *g_MagicWave+0x0 s32 model g_NadareWaveModel
 magic_nadare * *g_MagicIce+0x0 s32 model g_NadareIceModel

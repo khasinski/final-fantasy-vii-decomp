@@ -5,7 +5,7 @@
 
 // Draws a model with every face blended towards the far colour by the same depth. Each face is
 // semi-transparent, and the ones that look away are left out.
-#define CUE_VERTEX(n, offset) work->vertices[n] = *MODEL_VERTEX(pool, offset)
+#define CUE_VERTEX(n, offset) work->vertices[n] = *MODEL_VERTEX(pool, (u16)(offset))
 #define CUE_ADD(prim) addPrim(&work->ot[work->otz >> shift], prim)
 
 static void* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
@@ -16,9 +16,9 @@ static void* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
     s32 i;
 
     for (i = 0; i < count; i++, face++) {
-        CUE_VERTEX(0, (u16)face->v0);
-        CUE_VERTEX(1, (u16)face->v1);
-        CUE_VERTEX(2, (u16)face->v2);
+        CUE_VERTEX(0, face->v0);
+        CUE_VERTEX(1, face->v1);
+        CUE_VERTEX(2, face->v2);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setlen(prim, 7);
@@ -31,7 +31,7 @@ static void* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
             gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
             gte_avsz3();
             gte_stotz(&work->otz);
-            work->grey = (face->grey << 16) | (face->grey << 8) | face->grey;
+            work->grey = MODEL_GREY(0, face->grey);
             gte_ldrgb(&work->grey);
             gte_lddp(depth);
             gte_dpcs();
@@ -53,10 +53,10 @@ static void* AddFacesFT4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
     s32 i;
 
     for (i = 0; i < count; i++, face++) {
-        CUE_VERTEX(0, (u16)face->v0);
-        CUE_VERTEX(1, (u16)face->v1);
-        CUE_VERTEX(2, (u16)face->v2);
-        CUE_VERTEX(3, (u16)face->v3);
+        CUE_VERTEX(0, face->v0);
+        CUE_VERTEX(1, face->v1);
+        CUE_VERTEX(2, face->v2);
+        CUE_VERTEX(3, face->v3);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setlen(prim, 9);
@@ -73,7 +73,7 @@ static void* AddFacesFT4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
             gte_stsxy(&prim->x3);
             gte_avsz4();
             gte_stotz(&work->otz);
-            work->grey = (face->grey << 16) | (face->grey << 8) | face->grey;
+            work->grey = MODEL_GREY(0, face->grey);
             gte_ldrgb(&work->grey);
             gte_lddp(depth);
             gte_dpcs();
@@ -95,9 +95,9 @@ static void* AddFacesG3(ModelCueWork* work, u8* pool, s32* list, s32 depth) {
     s32 i;
 
     for (i = 0; i < count; face++, i++) {
-        CUE_VERTEX(0, (u16)face->v0);
-        CUE_VERTEX(1, (u16)face->v1);
-        CUE_VERTEX(2, (u16)face->v2);
+        CUE_VERTEX(0, face->v0);
+        CUE_VERTEX(1, face->v1);
+        CUE_VERTEX(2, face->v2);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         PRIM_WORD(prim->r0) = face->rgb0;
@@ -131,10 +131,10 @@ static void* AddFacesG4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
     s32 i;
 
     for (i = 0; i < count; face++, i++) {
-        CUE_VERTEX(0, (u16)face->v0);
-        CUE_VERTEX(1, (u16)face->v1);
-        CUE_VERTEX(2, (u16)face->v2);
-        CUE_VERTEX(3, (u16)face->v3);
+        CUE_VERTEX(0, face->v0);
+        CUE_VERTEX(1, face->v1);
+        CUE_VERTEX(2, face->v2);
+        CUE_VERTEX(3, face->v3);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         PRIM_WORD(prim->r0) = face->rgb0;
@@ -173,7 +173,7 @@ void* MagicAddCuedModel(ModelCueWork* work, s32 depth) {
     u8* pool = MODEL_POOL(model);
     void* list = pool + *model;
 
-    work->tpage = *(u32*)list & 0xFFFF0000;
+    work->tpage = *(u32*)list & 0xFFFF0000; // the word holds the number of faces and the page
     work->unused = 0;
     SetSpadStack(SPAD_STACK);
     list = AddFacesFT3(work, pool, list, depth);

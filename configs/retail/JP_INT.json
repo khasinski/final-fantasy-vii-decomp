@@ -26530,19 +26530,19 @@
         "size": 4796,
         "addresses": {
           ".text": "0x801b0094",
-          "g_MagicHeadLights": "0x801ba2d8",
+          "g_MagicTongues": "0x801ba2d8",
           "g_MagicHeadModels": "0x801ba2c8",
           "g_MagicPrimBuffer": "0x801d23b0",
-          "g_MagicPuff": "0x801ba260",
-          "g_MagicPuffAnims": "0x801ba26c",
-          "g_MagicRing": "0x801ba31c",
-          "g_MagicRingAnims": "0x801ba328",
+          "g_MagicSparkle": "0x801ba260",
+          "g_MagicSparkleAnims": "0x801ba26c",
+          "g_MagicStreak": "0x801ba31c",
+          "g_MagicStreakAnims": "0x801ba328",
           "g_MagicSegment": "0x801ba280",
           "g_MagicSegmentLevel": "0x801ba2e4",
           "g_MagicSegmentModels": "0x801ba290",
           "g_MagicSegmentScales": "0x801ba2e8",
-          "g_MagicShadow": "0x801ba304",
-          "g_MagicShadowAngles": "0x801ba314",
+          "g_MagicGlow": "0x801ba304",
+          "g_MagicGlowAngles": "0x801ba314",
           "g_MagicTrail": "0x801ba330",
           "g_MagicTrailCursor": "0x801ba25c"
         }
@@ -26659,7 +26659,7 @@
           "g_MagicPageTask": "0x801d9970",
           "g_MagicPrimBuffer": "0x801d996c",
           "g_MagicSpark": "0x801c195c",
-          "g_MagicSphere": "0x801c1278",
+          "g_MagicStarburst": "0x801c1278",
           "g_MagicTexture": "0x801b0adc"
         }
       }
@@ -60246,18 +60246,18 @@
           ]
         ],
         "symbols": {
-          "g_ModHeadLightsModel1": "0x801b87e0",
-          "g_ModHeadLightsModel2": "0x801b88c4",
-          "g_ModHeadLightsModel3": "0x801b89a8",
+          "g_ModTongueModel1": "0x801b87e0",
+          "g_ModTongueModel2": "0x801b88c4",
+          "g_ModTongueModel3": "0x801b89a8",
           "g_ModHeadModel1": "0x801b8014",
           "g_ModHeadModel2": "0x801b8288",
           "g_ModHeadModel3": "0x801b84fc",
-          "g_ModPuffAnim0": "0x801b8d50",
-          "g_ModPuffAnim1": "0x801b8e18",
-          "g_ModPuffAnim2": "0x801b8ee0",
-          "g_ModRingAnim0": "0x801b8c80",
-          "g_ModRingAnim1": "0x801b8ce8",
-          "g_ModSegmentModel1": "0x801b503c",
+          "g_ModSparkleAnim0": "0x801b8d50",
+          "g_ModSparkleAnim1": "0x801b8e18",
+          "g_ModSparkleAnim2": "0x801b8ee0",
+          "g_ModStreakAnim0": "0x801b8c80",
+          "g_ModStreakAnim1": "0x801b8ce8",
+          "g_ModSkullModel": "0x801b503c",
           "g_ModSegmentModel10": "0x801b7370",
           "g_ModSegmentModel11": "0x801b7604",
           "g_ModSegmentModel12": "0x801b7898",
@@ -60271,7 +60271,7 @@
           "g_ModSegmentModel7": "0x801b6af4",
           "g_ModSegmentModel8": "0x801b6e08",
           "g_ModSegmentModel9": "0x801b70dc",
-          "g_ModShadowModel": "0x801b8aac"
+          "g_ModGlowModel": "0x801b8aac"
         }
       }
     ],
