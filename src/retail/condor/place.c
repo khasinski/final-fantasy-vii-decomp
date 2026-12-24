@@ -213,7 +213,8 @@ s32 CondorSpawnAllyUnit(u8 type) {
     return 0;
 }
 
-// Left and right turn the unit, a quarter of the circle at the most.
+// Left and right turn the unit as it sees them, a quarter of the circle at the most: it looks down the map, so left
+// turns it to the right side of the screen.
 static inline void CondorTurnAim(CondorUnit* unit) {
     s16 angle;
 

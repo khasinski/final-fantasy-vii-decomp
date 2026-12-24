@@ -16,7 +16,7 @@ typedef struct {
     s16 angle;
     s16 spin;
     s16 size;
-    s16 growth;
+    s16 growth; // for each frame; of a closing ring: how fast it shrinks
     s16 scale; // of the task that opens the rings: the size of the rings that open up
     s16 shrink; // for each frame; of the task that opens the rings: how fast these grow
     s16 ring;

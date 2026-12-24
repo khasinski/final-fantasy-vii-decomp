@@ -1,7 +1,9 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// The tables of the frames have three numbers for each one: how it is drawn, its time and its image.
+// The tables of the frames have three numbers for each one: how it is drawn, its time in frames of the screen and its
+// image. The step goes up before its row is read, so nothing reads the first row. With an array of rows or of a struct
+// the code differs.
 #define CONDOR_FRAME_NUMBERS 3
 #define CONDOR_SOLID 0
 #define CONDOR_ADDED 1      // to the background
@@ -72,7 +74,7 @@
     (blast).unitClass = (explosion)->unitClass;                                                    \
     CondorHitEnemies(&(blast))
 
-// Draws an explosion, which hurts the enemies around it at the end.
+// Draws an explosion, which hurts the enemies around it once, after its last row.
 void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
     s16 frames[] = {
@@ -99,7 +101,8 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     }
 }
 
-// The same for the smaller one of a plain catapult, with other colors and half the width.
+// The same for the smaller one of a plain catapult, with other colors and half the width. It hurts during the last row
+// but one, which takes two frames.
 void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     CondorUnit blast;
     s16 frames[] = {

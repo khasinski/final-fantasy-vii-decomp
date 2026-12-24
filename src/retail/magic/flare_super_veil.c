@@ -20,7 +20,7 @@ void MagicUpdateVeil(void) {
     CVECTOR color;
     s32 alpha;
     s32 i;
-    s32 frame; // or the level of the fade
+    s32 frame;
     s16 level;
 
     if (g_MagicVeil.color.cd) {
@@ -44,7 +44,7 @@ void MagicUpdateVeil(void) {
             g_MagicSavedColors[i].r = g_BattleModels[i].colorR;
             g_MagicSavedColors[i].g = g_BattleModels[i].colorG;
             g_MagicSavedColors[i].b = g_BattleModels[i].colorB;
-            g_BattleModels[i].specialFlags |= 1;
+            g_BattleModels[i].specialFlags |= BATTLE_MODEL_NO_CURSOR;
             g_BattleModels[i].blendAlpha = 0;
             g_BattleModels[i].colorR = g_BattleModels[i].colorG = g_BattleModels[i].colorB = 0;
         }
@@ -83,7 +83,7 @@ void MagicUpdateVeil(void) {
     }
     if (effect->frame >= FADE_OUT + FADE_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            g_BattleModels[i].specialFlags &= ~1;
+            g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
             g_BattleModels[i].blendAlpha = g_MagicSavedColors[i].blendAlpha;
             g_BattleModels[i].pulsePhase = g_MagicSavedColors[i].pulsePhase;
             g_BattleModels[i].colorR = g_MagicSavedColors[i].r;

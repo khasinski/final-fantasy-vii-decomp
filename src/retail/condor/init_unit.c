@@ -6,7 +6,7 @@
 // A path lists points of the map in sixteenths, x in the low byte.
 #define CONDOR_PATH_END 0xFF
 
-// Sends an enemy to the next point of its path. A soldier stands and looks up.
+// Sends an enemy to the next point of its path. A soldier stands and looks down.
 void CondorAdvancePath(CondorUnit* unit) {
     u8* data;
     u16* place;

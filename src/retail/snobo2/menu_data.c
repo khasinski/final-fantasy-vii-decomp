@@ -9,10 +9,10 @@
 #define UV_CLUT(u, v, clut) (((clut) << 16) | UV(u, v))
 #define MENU_CLUT 0x7840
 
-// By the number that SnowDrawCoursePicture takes.
+// By the rank from SnowGetRank: those of a trial from the best one, then those for the points of a run.
 #define PICTURE(x, y, u, v, clut, w, h, page) \
     {SNOW_PAIR(x, y), UV_CLUT(u, v, clut), SNOW_PAIR(w, h), 0xE1000400 | (page)}
-SnowPicture g_SnowCoursePictures[] = {
+SnowPicture g_SnowRankPictures[] = {
 #ifdef SNOW_JAPAN
     PICTURE(-136, 32, 0, 0, 0x7A00, 64, 64, 0x1A),
     PICTURE(-136, 32, 64, 0, 0x7A00, 64, 64, 0x1A),
@@ -86,7 +86,7 @@ u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6] = {
 u8 g_SnowRecordDigitX[7] = {60, 52, 44, 30, 22, 8, 0};
 #else
 
-// The times as text: characters from 0x10 are small digits, and '-' and 0x1F stand for a missing time.
+// The times as text: characters from 0x10 are large digits, and '-' and 0x1F stand for a missing time.
 u8 g_SnowRunTimeText[] = "\x20\x20\x1A\x20\x20\x1B\x20\x20\x20";
 u8 g_SnowNoRunTimeText[] = "\x1F\x1F\x1A\x1F\x1F\x1B\x1F\x1F\x1F";
 u8 g_SnowBestTimeText[] = "  '  \"   ";
@@ -112,18 +112,18 @@ u8 g_SnowRecordDigitX[7] = {60, 52, 44, 30, 22, 8, 0};
 #define GLYPH(u, v, w, h) {UV_CLUT(u, v, MENU_CLUT), SNOW_PAIR(w, h)}
 #define NO_GLYPH GLYPH(0, 0, 0, 0)
 SnowGlyph g_SnowGlyphs[] = {
-    GLYPH(0, 0, 8, 11),     // small 0
-    GLYPH(8, 0, 8, 11),     // small 1
-    GLYPH(16, 0, 8, 11),    // small 2
-    GLYPH(24, 0, 8, 11),    // small 3
-    GLYPH(32, 0, 8, 11),    // small 4
-    GLYPH(40, 0, 8, 11),    // small 5
-    GLYPH(48, 0, 8, 11),    // small 6
-    GLYPH(56, 0, 8, 11),    // small 7
-    GLYPH(64, 0, 8, 11),    // small 8
-    GLYPH(72, 0, 8, 11),    // small 9
-    GLYPH(80, 0, 6, 5),     // colon of the small digits
-    GLYPH(86, 0, 8, 5),     // seconds
+    GLYPH(0, 0, 8, 11),     // large 0
+    GLYPH(8, 0, 8, 11),     // large 1
+    GLYPH(16, 0, 8, 11),    // large 2
+    GLYPH(24, 0, 8, 11),    // large 3
+    GLYPH(32, 0, 8, 11),    // large 4
+    GLYPH(40, 0, 8, 11),    // large 5
+    GLYPH(48, 0, 8, 11),    // large 6
+    GLYPH(56, 0, 8, 11),    // large 7
+    GLYPH(64, 0, 8, 11),    // large 8
+    GLYPH(72, 0, 8, 11),    // large 9
+    GLYPH(80, 0, 6, 5),     // minutes, for the large digits
+    GLYPH(86, 0, 8, 5),     // seconds, for the large digits
 #if defined(RETAIL_PAL_FR)
     GLYPH(0, 11, 41, 11),   // the word before the time
 #elif defined(RETAIL_PAL_DE)
@@ -146,8 +146,8 @@ SnowGlyph g_SnowGlyphs[] = {
 #endif
     NO_GLYPH,
     NO_GLYPH,
-    GLYPH(102, 40, 8, 4),
-    GLYPH(82, 31, 18, 9),
+    GLYPH(102, 40, 8, 4),   // "
+    GLYPH(82, 31, 18, 9),   // # is "100"
 #if defined(RETAIL_PAL_FR)
     GLYPH(42, 11, 53, 11),  // the word before the speed
 #elif defined(RETAIL_PAL_DE)
@@ -161,13 +161,13 @@ SnowGlyph g_SnowGlyphs[] = {
 #endif
     NO_GLYPH,
     NO_GLYPH,
-    GLYPH(96, 40, 6, 4),
+    GLYPH(96, 40, 6, 4),    // '
 #if defined(SNOW_PAL)
-    GLYPH(110, 40, 6, 4),
-    GLYPH(116, 40, 6, 4),
-    GLYPH(122, 40, 6, 4),
-    GLYPH(110, 44, 6, 4),
-    GLYPH(122, 31, 4, 9),
+    GLYPH(110, 40, 6, 4),   // ( is an acute accent
+    GLYPH(116, 40, 6, 4),   // ) is a grave accent
+    GLYPH(122, 40, 6, 4),   // * is a circumflex
+    GLYPH(110, 44, 6, 4),   // + is an umlaut
+    GLYPH(122, 31, 4, 9),   // ,
 #else
     NO_GLYPH,
     NO_GLYPH,
@@ -176,14 +176,14 @@ SnowGlyph g_SnowGlyphs[] = {
     NO_GLYPH,
 #endif
 #if defined(SNOW_TRANSLATED)
-    GLYPH(88, 41, 8, 6),
+    GLYPH(88, 41, 8, 6),    // -
 #elif defined(SNOW_PAL)
-    GLYPH(88, 40, 8, 6),
+    GLYPH(88, 40, 8, 6),    // -
 #else
-    GLYPH(88, 40, 8, 9),
+    GLYPH(88, 40, 8, 9),    // -
 #endif
-    GLYPH(108, 31, 4, 9),
-    GLYPH(112, 31, 10, 9),
+    GLYPH(108, 31, 4, 9),   // .
+    GLYPH(112, 31, 10, 9),  // /
     GLYPH(0, 40, 8, 9),     // 0
     GLYPH(8, 40, 8, 9),     // 1
     GLYPH(16, 40, 8, 9),    // 2

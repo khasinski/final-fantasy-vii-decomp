@@ -154,11 +154,19 @@ void MagicDrawPulse(void) {
     }
 }
 
+// In the scratchpad
+typedef struct {
+    MATRIX local;
+    MATRIX matrix;
+} MagicWaveWork;
+
+#define WAVE_WORK ((MagicWaveWork*)0x1F800000)
+
 // The wave that rises under the summon and moves towards the camera.
 void MagicDrawWave(void) {
     MagicRivaEffect* effect = CURRENT_EFFECT;
-    MATRIX* local = (MATRIX*)getScratchAddr(0);
-    MATRIX* matrix = (MATRIX*)getScratchAddr(8);
+    MATRIX* local = &WAVE_WORK->local;
+    MATRIX* matrix = &WAVE_WORK->matrix;
     s32 p;
     s32 depth;
 

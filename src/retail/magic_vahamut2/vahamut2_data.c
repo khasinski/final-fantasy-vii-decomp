@@ -8,8 +8,8 @@
 typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 
 extern s32 g_MagicGroundModel[];
-extern SpriteAnim g_Vahamut2SmokeAnim;
-extern SpriteAnim g_Vahamut2DustAnim;
+extern SpriteAnim g_MagicSmokeAnim;
+extern SpriteAnim g_MagicDustAnim;
 extern s32 g_Vahamut2DiscModel[];
 extern s32 g_Vahamut2FlareGlowModel[];
 extern s32 g_Vahamut2OverlayModel[];
@@ -49,8 +49,8 @@ MATRIX* g_MagicPieceWork = (MATRIX*)getScratchAddr(192);
 ModelRenderDesc g_MagicGroundDesc = {g_MagicGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 TurnWork* g_MagicGroundWork = (TurnWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmokeSprite = {&g_Vahamut2SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicDustSprite = {&g_Vahamut2DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 512};
+SpriteRenderDesc g_MagicSmokeSprite = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDustSprite = {&g_MagicDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 512};
 ModelRenderDesc g_MagicRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelWork* g_MagicRockWork = (ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicRockSpot = (SVECTOR*)getScratchAddr(0);
@@ -154,7 +154,7 @@ ModelRenderDesc g_MagicFallingRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 
 ModelWork* g_MagicFallingRockWork = (ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicFallWork = (SVECTOR*)getScratchAddr(0);
 Vahamut2RayWork* g_MagicFallRayWork = (Vahamut2RayWork*)getScratchAddr(0);
-s32 g_MagicTargetsHidden = 0;
+s32 g_MagicShadowsHidden = 0;
 SVECTOR g_MagicSummonPos = {0, -10000, -10000};
 BattleModel* g_MagicSummonModel = &g_BattleModels[EFFECT_MODEL_SLOT];
 SVECTOR* g_MagicSummonWork = (SVECTOR*)getScratchAddr(0);

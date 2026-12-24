@@ -14,6 +14,7 @@ extern s32 g_Geki2CrackModel2[];
 extern s32 g_Geki2CrackModel3[];
 extern s32 g_Geki2CrackModel4[];
 
+// A mistake of the original: the 255 of the second stone should be 32, as in the first Japanese release.
 static SPRITE_ANIM(6) s_StoneAnim = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_FRAME(0, -16, -16, 64, 128, PAGE(1, 768, 0), getClut(128, 482), 32, 31, 32, 32),
@@ -62,6 +63,7 @@ SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRI
 VECTOR g_MagicShockScale = {0x1000, 0x800, 0x1000};
 ModelRenderDesc g_MagicShock = {g_Geki2ColumnModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 64};
 SVECTOR g_MagicShockRotation = {0, 0, 0};
+// The last pair is not used: there are RING_COUNT rings.
 s16 g_MagicRingScales[8] = {0x800, 0x900, 0xB00, 0xE00, 0x1000, 0x1800, 0x2000, 0};
 s16 g_MagicRingHeights[8] = {-3000, -2400, -1800, -1200, -600, -600, -600, 64};
 #endif

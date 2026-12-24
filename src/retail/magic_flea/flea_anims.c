@@ -62,7 +62,7 @@ struct {
     SPRITE_FRAME_OF(4) frame0to13[14];
     SPRITE_FRAME_OF(3) frame14;
     SPRITE_FRAME_OF(2) frame15;
-} g_FleaLensAnim = {
+} g_FleaBurstAnim = {
     SPRITE_ANIM_MARK, 16,
     {
         {0, 4, {
@@ -161,7 +161,7 @@ struct {
     }},
 };
 
-SPRITE_ANIM_OF(1, 16) g_FleaFlareRingAnim = {
+SPRITE_ANIM_OF(1, 16) g_FleaFlareGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 16, {
             SPRITE_PLAIN_QUAD(SPRITE_TRANS, -64, -64, 0, 128, PAGE(1, 960, 0), PALETTE(2), 32, 32),

@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "move_prim.h"
 
-// The slot of every part of the effect. The clock and the ripple only count frames.
+// The slot of every part of the effect. The hands and the ripple only count frames.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -12,12 +12,6 @@ typedef struct {
     SVECTOR rot;
     s16 pad14[6];
 } TimeDmgEffect;
-
-typedef struct {
-    SpriteAnim* anim;
-    CVECTOR color;
-    u8 pad08[4];
-} TimeDmgSpriteDesc;
 
 // The part of the screen that ripples is a disc.
 #define RINGS 16
@@ -37,12 +31,12 @@ typedef struct {
 
 extern TimeDmgEffect g_BattleEffectSlots[];
 extern s32 g_MagicCopySize;
-extern s32 g_MagicMargin;
+extern s32 g_MagicMargin; // from the target to the edge of the screen: the radius of the disc
 extern TimeDmgCell g_MagicCells[RINGS][SEGMENTS];
 extern POLY_F3 g_MagicMask[2][SEGMENTS];
 extern MagicMovePrim g_MagicScreenCopy[2];
 extern MATRIX g_MagicGridMat;
-extern TimeDmgSpriteDesc g_MagicHandDesc;
+extern SpriteRenderDesc g_MagicHandDesc;
 extern VECTOR g_MagicHandScale0;
 extern VECTOR g_MagicHandScale1;
 extern DVECTOR g_MagicGridPts[RINGS + 1][SEGMENTS];

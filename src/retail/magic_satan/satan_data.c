@@ -7,6 +7,7 @@
 
 extern SpriteAnim g_SatanTrailAnim;
 
+// Only five spirits fly.
 SatanPath g_MagicPaths[SATAN_SPIRITS] = {
     {0, {0, -200, -2200}, {-400, -2000, 1800}, {100, 0, 1100}, {-800, -200, -2300}, 174, 500, 98},
     {1, {400, -220, -2200}, {1000, -2300, 2400}, {-120, 0, 1400}, {800, -220, -2400}, 184, 520, 104},
@@ -34,7 +35,9 @@ s16 g_MagicCameraScript[] = {
     CAM_END,
 };
 SpriteRenderDesc g_MagicTrailSprite = {&g_SatanTrailAnim, {128, 128, 128, SPRITE_POLY}};
-POLY_FT4 g_MagicGroundShade = {
+// Drawn over the finished picture of the ground. Its only texel, g_MagicMaskTexel, is black with the mask bit: nothing
+// gets brighter, but every pixel has the bit then, and black ones are not holes in the texture.
+POLY_FT4 g_MagicGroundMask = {
     PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
     0, 0, 255, 255, 0,
     192, 0, 255, 255, TPAGE(2, 1, 768, 0),
@@ -43,5 +46,5 @@ POLY_FT4 g_MagicGroundShade = {
 };
 POLY_F4 g_MagicGroundClear = {PRIM_LENGTH(5), 0, 0, 0, PRIM_POLY_F4, 0, 0, 192, 0, 0, 256, 192, 256};
 RECT g_MagicGroundRect = {768, 0, 192, 256};
-u_long g_MagicLoadData[1] = {0x80008000};
-RECT g_MagicLoadRect = {1022, 255, 2, 1};
+u_long g_MagicMaskTexel[1] = {0x80008000};
+RECT g_MagicMaskRect = {1022, 255, 2, 1};

@@ -12,9 +12,9 @@ typedef struct {
     MATRIX matrix;
 } MagicWaveWork;
 
-extern SpriteRenderDesc* g_MagicSpark;
-extern SpriteAnim g_MagicSparkFrames;
-extern SpriteAnim g_MagicFirstSparkFrames;
+extern SpriteRenderDesc* g_MagicCloud;
+extern SpriteAnim g_MagicCloudFrames;
+extern SpriteAnim g_MagicFirstCloudFrames;
 extern SVECTOR g_MagicShape[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeTarget[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeStep[SHAPE_POINTS];
@@ -27,37 +27,38 @@ extern MagicWaveWork* g_MagicWaveWork;
 extern SpriteAnim* g_MagicBlastFrames[];
 extern SpriteRenderDesc g_MagicBlast;
 
-// A spark in the sky lights up and fades.
-void MagicDrawSpark(void) {
+// A bright cloud in the sky lights up and fades.
+void MagicDrawCloud(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
-    g_MagicSpark = SCRATCH(SpriteRenderDesc, 0);
+    g_MagicCloud = SCRATCH(SpriteRenderDesc, 0);
     if (frame < 4) {
-        g_MagicSpark->color.r = g_MagicSpark->color.g = g_MagicSpark->color.b = frame * 32;
+        g_MagicCloud->color.r = g_MagicCloud->color.g = g_MagicCloud->color.b = frame * 32;
     } else if ((frame -= 4) < 4) {
-        g_MagicSpark->color.r = g_MagicSpark->color.g = g_MagicSpark->color.b = -(frame * 128) / 4 + 128;
+        g_MagicCloud->color.r = g_MagicCloud->color.g = g_MagicCloud->color.b = -(frame * 128) / 4 + 128;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicSpark->frames = effect->startFrame == 0 ? &g_MagicFirstSparkFrames : &g_MagicSparkFrames;
-    g_MagicSpark->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
-    g_MagicSpark->frameIndex = 0;
+    // Nobody sets startFrame: it holds the number of the slot that started the cloud.
+    g_MagicCloud->frames = effect->startFrame == 0 ? &g_MagicFirstCloudFrames : &g_MagicCloudFrames;
+    g_MagicCloud->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+    g_MagicCloud->frameIndex = 0;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(g_MagicCloud, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-// Two sparks a frame around the place where the sky opens
-void MagicSpawnSparks(void) {
+// Two clouds a frame around the place where the sky opens
+void MagicSpawnClouds(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     SVECTOR* pos;
     VECTOR* view;
     s32* flag;
-    VahamutEffect* spark;
+    VahamutEffect* cloud;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -67,15 +68,15 @@ void MagicSpawnSparks(void) {
         SetRotMatrix(&g_MagicPlace);
         SetTransMatrix(&g_MagicPlace);
         for (i = 0; i < 2; i++) {
-            spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            cloud = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
             pos->vx = rand() % 2000 - 1000;
             pos->vy = SKY_HEIGHT;
             pos->vz = rand() % 2000 - 1000;
             RotTrans(pos, view, flag);
-            spark->pos.vx = view->vx;
-            spark->pos.vy = view->vy;
-            spark->pos.vz = view->vz;
-            spark->scale = rand() % 0x1000 + 0x1000;
+            cloud->pos.vx = view->vx;
+            cloud->pos.vy = view->vy;
+            cloud->pos.vz = view->vz;
+            cloud->scale = rand() % 0x1000 + 0x1000;
         }
         if (++effect->frame >= 41) {
             effect->startFrame = EFFECT_DONE;
@@ -132,7 +133,7 @@ void MagicDrawSky(void) {
     scale->vx = scale->vy = scale->vz = 0x2000;
     ScaleMatrix(model, scale);
     CompMatrix(&g_MagicPlace, model, view);
-    CompMatrix(&g_BattleWorldView, view, view);
+    CompMatrix(&g_BattleWorldView.m, view, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
@@ -217,7 +218,7 @@ void MagicDrawRing(void) {
     matrix->t[2] = effect->pos.vz;
     ScaleMatrix(matrix, scale);
     CompMatrix(&g_MagicPlace, matrix, matrix);
-    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);

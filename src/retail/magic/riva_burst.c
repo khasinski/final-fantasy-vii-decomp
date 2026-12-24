@@ -16,7 +16,7 @@ void MagicSetupBurst(void) {
     s32 i;
     s32 n;
 
-    verts = (SVECTOR*)(g_MagicSphereModel + 1);
+    verts = MODEL_VERTICES(g_MagicSphereModel);
     face = (s16*)&verts[VERTEX_INDEX(*(s32*)g_MagicSphereModel)];
     count = *face;
     face += 2;

@@ -6,12 +6,12 @@
 extern s32 g_Wep4RockModel[];
 extern s32 g_Wep4RockModel2[];
 extern s32 g_Wep4RockModel3[];
-extern SpriteAnim g_Wep4LeftDustAnim;
+extern SpriteAnim g_Wep4DischargeAnim;
 extern SpriteAnim g_Wep4GroundDustAnim;
 
 s32* g_MagicRockModels[ROCK_KINDS] = {g_Wep4RockModel, g_Wep4RockModel2, g_Wep4RockModel3};
-SpriteRenderDesc g_MagicLeftDust = {&g_Wep4LeftDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicRightDust = {&g_Wep4LeftDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicLeftDischarge = {&g_Wep4DischargeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicRightDischarge = {&g_Wep4DischargeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGroundDust = {&g_Wep4GroundDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSpark = {&g_Wep4GroundDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s32 g_MagicRockSizes[ROCK_KINDS] = {400, 850, 500};

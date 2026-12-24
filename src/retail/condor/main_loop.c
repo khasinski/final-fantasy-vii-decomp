@@ -1,19 +1,12 @@
 //! PSYQ=3.3
 #include "music.h"
-
-// What the field scripts and this program tell each other, in the first bank of the save.
-#define BANK1_CONDOR_STAGE 0xA9
-#define BANK1_CONDOR_ALLIES 0xAA
-#define BANK1_CONDOR_DEFEATED 0xAB
-#define BANK1_CONDOR_LOST 0xAC
-#define BANK1_CONDOR_ENEMIES 0xAF
-#define BANK1_CONDOR_KIND_SET 0xB3
+#include <savevars.h>
 
 static inline void CondorPlayMusic(s32 index) {
     u32 offset;
 
     offset = CondorAlign(CONDOR_MUSIC_OFFSETS[index]);
-    g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
+    g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
     g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
 }
 
@@ -22,13 +15,13 @@ static inline void CondorPlayBattleMusic(u8* file) {
     u32 offset;
 
     offset = CondorAlign(*(u32*)file);
-    g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
+    g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
     g_CondorSoundParam1 = (s32)(file + offset);
 }
 
 static inline void CondorStopScreen(void) {
     DrawSync(0);
-    g_AkaoCmd.opcode = CONDOR_SOUND_STOP_ALL;
+    g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
     AkaoExec();
     SetDispMask(0);
 }
@@ -146,7 +139,7 @@ void CondorRunFrame(s16 input) {
         break;
     default:
         DrawSync(0);
-        g_AkaoCmd.opcode = CONDOR_SOUND_STOP_ALL;
+        g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
         AkaoExec();
         break;
     }

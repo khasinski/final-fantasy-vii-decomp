@@ -10,19 +10,19 @@ typedef struct {
     /* 0x08 */ s32 bottomColor;
 } SnowSkyBand;
 
-// The second course has no clouds. The later releases have plain ground below the bands.
+// The second course has no clouds. The later releases fill the screen above the bands with one color.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SKY_BANDS 3
 #define SNOW_FOG_COLOR 0x60F0A050
 #ifndef SNOW_JAPAN
-#define SNOW_SKY_GROUND
+#define SNOW_SKY_FILL
 #endif
 #else
 #define SNOW_SKY_CLOUDS
 #define SNOW_SKY_BANDS 2
 #define SNOW_FOG_COLOR 0x6006203C
 #ifdef SNOW_PAL
-#define SNOW_SKY_GROUND
+#define SNOW_SKY_FILL
 #endif
 #endif
 
@@ -49,14 +49,14 @@ SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
 };
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera.
-// On the first course clouds above them turn with the camera.
+// On the first course clouds in front of them turn with the camera.
 void SnowDrawSky(void) {
     u_long* ot = &g_SnowOt[SNOW_OT_SIZE - 1];
     u8* prim = g_SnowPrim;
     SnowSkyBand* band;
     s32 i;
     s32 horizon;
-#ifdef SNOW_SKY_GROUND
+#ifdef SNOW_SKY_FILL
     s32 top;
     s32 bottom;
 #else
@@ -131,7 +131,7 @@ void SnowDrawSky(void) {
         SNOW_SET_TAG(gradient, 8);
         gradient->points[0].colorCode = gradient->points[1].colorCode = band->topColor;
         gradient->points[2].colorCode = gradient->points[3].colorCode = band->bottomColor;
-#ifdef SNOW_SKY_GROUND
+#ifdef SNOW_SKY_FILL
         top = horizon + band->y;
         gradient->points[0].xy = SNOW_PAIR(SNOW_LEFT, top);
         gradient->points[1].xy = SNOW_PAIR(SNOW_RIGHT, top);
@@ -150,7 +150,8 @@ void SnowDrawSky(void) {
         prim = (u8*)(gradient + 1);
         band++;
     }
-#ifdef SNOW_SKY_GROUND
+#ifdef SNOW_SKY_FILL
+    // The original has the sign of the height the wrong way round.
     if (top >= -119) {
         SnowRect* rect = (SnowRect*)prim;
 

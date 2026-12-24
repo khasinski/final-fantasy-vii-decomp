@@ -129,7 +129,7 @@ static void* AddRingModel(RingWork* work) {
     u16* list = (u16*)(pool + *work->model);
 
     work->tpage = *(u32*)list & 0xFFFF0000;
-    SetSpadStack(0x1F8003FC);
+    SetSpadStack(SPAD_STACK);
     AddRingFaces(work, pool, list);
     ResetSpadStack();
     return work->prim;

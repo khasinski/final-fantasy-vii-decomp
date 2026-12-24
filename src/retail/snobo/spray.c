@@ -100,7 +100,8 @@ void SnowSpawnSpray(SnowRider* rider) {
 }
 
 #if !defined(SNOW_SECOND_COURSE) || defined(RETAIL_JP)
-// Draws the clouds of snow around the rider and moves them on, unless the game is paused.
+// Draws the clouds of snow around the rider and moves them on, unless the game is paused. No code of
+// the module calls it.
 void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving) {
     SnowSpray* slot;
     SnowSprayQuad* quad;

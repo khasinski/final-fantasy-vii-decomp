@@ -125,19 +125,5 @@ void MagicUpdateSpinningThrow(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicThrowEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-
-    effect->startFrame = EFFECT_DONE;
-    AIM_THROW(rotation, matrix);
-    switch (g_MagicWeaponVariant) {
-    case 0:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
-        break;
-    case 1:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSpinningThrow)];
-        break;
-    }
-    effect->u.trail = 0;
+    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow) THROW_VARIANT(1, MagicUpdateSpinningThrow));
 }

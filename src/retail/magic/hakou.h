@@ -37,7 +37,7 @@ extern MagicWaveEffect g_BattleDetachedSlots[];
 extern MATRIX* g_MagicNextMatrix;
 extern SVECTOR g_MagicBounceStart;
 extern MagicPiece g_MagicPieces[STREAK_COUNT];
-extern s32 g_MagicFirst; // the first wave leaves sparks behind
+extern s32 g_MagicFirst; // 1: the wave leaves sparks behind and ends at the target; the later ones fade out there
 
 void MagicDrawWave(void);
 void MagicUpdateBursts(void);

@@ -21,10 +21,10 @@
 #define FLASH_STEP 24
 
 extern SVECTOR g_MagicBurstVertices[BURST_VERTICES];
-extern SpriteAnim g_MagicDrops;
+extern SpriteAnim g_MagicSparkAnim;
 extern s16 g_MagicFlashRed;
 extern s16 g_MagicFlashBlue;
-extern SpriteRenderDesc g_MagicDrop;
+extern SpriteRenderDesc g_MagicSpark;
 extern SVECTOR g_MagicBurstRotation;
 extern ModelRenderDesc g_MagicBurst;
 
@@ -51,15 +51,15 @@ void MagicDrawFlash(void) {
     }
 }
 
-void MagicDrawDrop(void) {
+void MagicDrawSpark(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x4000, 0);
-    g_MagicDrop.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicSpark.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
-        if (++effect->frame == g_MagicDrops.frameCount) {
+        if (++effect->frame == g_MagicSparkAnim.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -71,7 +71,7 @@ void MagicDrawDrop(void) {
 
 void MagicDrawBurst(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;
-    MagicDiveEffect* drop;
+    MagicDiveEffect* spark;
     SVECTOR* starts;
     SVECTOR* ends;
     SVECTOR* vertices;
@@ -120,12 +120,12 @@ void MagicDrawBurst(void) {
             effect->velocity.vz -= 400;
             effect->velocity.vy += 200;
         } else {
-            drop = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
+            spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             angle = rand() % 4096;
-            drop->pos.vx = effect->pos.vx + ((rsin(angle) * BURST_RADIUS) >> 12);
-            drop->pos.vz = effect->pos.vz + ((rcos(angle) * BURST_RADIUS) >> 12);
-            drop->pos.vy = -rand() % 1000;
-            drop->velocity.vy = -400;
+            spark->pos.vx = effect->pos.vx + ((rsin(angle) * BURST_RADIUS) >> 12);
+            spark->pos.vz = effect->pos.vz + ((rcos(angle) * BURST_RADIUS) >> 12);
+            spark->pos.vy = -rand() % 1000;
+            spark->velocity.vy = -400;
         }
         if (++effect->frame == BURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;

@@ -4,23 +4,23 @@
 #define PARTICLE_COUNT 300
 
 #define RAY_FRAMES 10
-#define GLINT_FRAMES 16
+#define BALL_FRAMES 16
 #define MIRROR_RAY_FRAMES 20 // of a mirror: rays run into it
 #define MIRROR_BURST_FRAME 35
 #define MIRROR_FRAMES 40
 #define MIRROR_MAX_GROWTH 800
-#define GLINTS_PER_RING 16
+#define BALLS_PER_RING 16
 #define MIRROR_FRAME 60 // of the attack
 #define HIT_FRAME 100
 #define ATTACK_FRAMES 110
 
-enum { PARTICLE_FREE, PARTICLE_RAY, PARTICLE_GLINT };
+enum { PARTICLE_FREE, PARTICLE_RAY, PARTICLE_BALL };
 
 typedef struct {
     s16 type;
     s16 frame;
     SVECTOR pos;
-    SVECTOR motion; // the velocity of a glint, the rotation of a ray
+    SVECTOR motion; // the velocity of a ball, the rotation of a ray
 } MagicParticle;
 
 typedef struct {
@@ -35,22 +35,22 @@ typedef struct {
 extern MagicMirrorEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern s16 g_MagicTargets;
-extern SpriteRenderDesc g_MagicGlint;
+extern SpriteRenderDesc g_MagicBall;
 extern ModelRenderDesc g_MagicMirror;
 extern s32 g_MagicMirrorModel[];
 extern s32 g_MagicMirrorGlowModel[];
 extern SVECTOR g_MagicMirrorRotation;
 
-void MagicDrawGlint(MagicParticle* glint) {
-    BattleSetBillboardMatrix(&glint->pos, 0x800, 0);
-    g_MagicGlint.color.r = g_MagicGlint.color.g = g_MagicGlint.color.b = 128 - glint->frame * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
+void MagicDrawBall(MagicParticle* ball) {
+    BattleSetBillboardMatrix(&ball->pos, 0x800, 0);
+    g_MagicBall.color.r = g_MagicBall.color.g = g_MagicBall.color.b = 128 - ball->frame * 8;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        glint->pos.vx += glint->motion.vx;
-        glint->pos.vy += glint->motion.vy;
-        glint->pos.vz += glint->motion.vz;
-        if (++glint->frame == GLINT_FRAMES) {
-            glint->type = PARTICLE_FREE;
+        ball->pos.vx += ball->motion.vx;
+        ball->pos.vy += ball->motion.vy;
+        ball->pos.vz += ball->motion.vz;
+        if (++ball->frame == BALL_FRAMES) {
+            ball->type = PARTICLE_FREE;
         }
     }
 }
@@ -107,8 +107,8 @@ void MagicDrawParticles(void) {
         case PARTICLE_RAY:
             MagicDrawRay(particle);
             break;
-        case PARTICLE_GLINT:
-            MagicDrawGlint(particle);
+        case PARTICLE_BALL:
+            MagicDrawBall(particle);
             break;
         }
     }
@@ -139,7 +139,7 @@ MagicParticle* MagicAddParticle(s16 type) {
     SetRotMatrix(&view);                                                                                               \
     SetTransMatrix(&view)
 
-// The mirror grows around the target and fades. Rays run into it, then two rings of glints fly off.
+// The mirror grows around the target and fades. Rays run into it, then two rings of balls fly off.
 void MagicDrawMirror(void) {
     MATRIX matrix;
     MATRIX view;
@@ -175,15 +175,15 @@ void MagicDrawMirror(void) {
         }
         if (effect->frame == MIRROR_BURST_FRAME) {
             for (i = 0; i < 2; i++) {
-                for (j = 0; j < GLINTS_PER_RING; j++) {
-                    particle = MagicAddParticle(PARTICLE_GLINT);
+                for (j = 0; j < BALLS_PER_RING; j++) {
+                    particle = MagicAddParticle(PARTICLE_BALL);
                     if (particle != NULL) {
                         particle->pos.vx = effect->pos.vx;
                         particle->pos.vy = effect->pos.vy;
                         particle->pos.vz = effect->pos.vz;
-                        spread.vx = (rsin(j * (0x1000 / GLINTS_PER_RING)) * 200) >> 12;
+                        spread.vx = (rsin(j * (0x1000 / BALLS_PER_RING)) * 200) >> 12;
                         spread.vy = 0;
-                        spread.vz = (rcos(j * (0x1000 / GLINTS_PER_RING)) * 200) >> 12;
+                        spread.vz = (rcos(j * (0x1000 / BALLS_PER_RING)) * 200) >> 12;
                         rotation.vx = rotation.vy = 0;
                         rotation.vz = i * 1024 - 512;
                         RotMatrixZYX(&rotation, &matrix);

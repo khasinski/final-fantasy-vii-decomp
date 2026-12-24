@@ -9,7 +9,7 @@
 
 extern s32 g_MagicRaysModel[];
 extern s32 g_MagicShellModel[];
-extern SpriteRenderDesc g_MagicLens;
+extern SpriteRenderDesc g_MagicBurst;
 
 // Swells and turns, then fades.
 #define FLARE_FADE_FRAMES 8
@@ -29,7 +29,7 @@ extern SpriteRenderDesc g_MagicLens;
         matrix.t[2] = effect->pos.vz;                                                                                  \
         scale.vx = scale.vy = scale.vz = effect->size;                                                                 \
         ScaleMatrix(&matrix, &scale);                                                                                  \
-        CompMatrix(&g_BattleWorldView, &matrix, &matrix);                                                              \
+        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
         SetRotMatrix(&matrix);                                                                                         \
         SetTransMatrix(&matrix);                                                                                       \
         SCRATCH_MODEL->model = flareModel;                                                                             \
@@ -59,7 +59,8 @@ DRAW_FLARE_LIGHT(MagicDrawFlareRays, g_MagicRaysModel, effect->angle + effect->p
 DRAW_FLARE_LIGHT(MagicDrawFlareShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME)
 DRAW_FLARE_LIGHT(MagicDrawFlareOuterShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME + 2)
 
-void MagicDrawFlareLens(void) {
+// A cloud of the explosion that dissolves.
+void MagicDrawFlareBurst(void) {
     MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
     MATRIX unusedMatrix; // the original reserves this space
@@ -71,9 +72,9 @@ void MagicDrawFlareLens(void) {
     if (effect->frame >= FLARE_FADE_FRAME) {
         level -= (effect->frame - FLARE_FADE_FRAME) * 16;
     }
-    g_MagicLens.color.r = g_MagicLens.color.g = g_MagicLens.color.b = level;
-    g_MagicLens.frameIndex = effect->frameIndex;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLens, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = level;
+    g_MagicBurst.frameIndex = effect->frameIndex;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= FLARE_FADE_FRAME + FLARE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }

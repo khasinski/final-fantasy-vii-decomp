@@ -2,16 +2,16 @@
 #include "death.h"
 #include "attack_target.h"
 
-// The reaper: skulls gather in front of the target, the scythe comes down on it or sweeps over a group (the trail of
-// the blade is in death_swing.c and death_trail.c), and the skulls fly apart.
+// The reaper: smoke gathers in front of the target, the scythe comes down on it or sweeps over a group (the trail of
+// the blade is in death_swing.c and death_trail.c), and the smoke drifts apart.
 #define REAPER_FRAME 30
-#define SKULLS_END 96
+#define PUFFS_END 96
 #define DEATH_FRAMES 103
 #define BRIGHTEN_FRAME 95
 #define DARK_FRAMES 10
 #define DARK_LEVEL 0x800
-#define SKULL_FRAMES 11 // of the animations
-#define SKULL_SCALE 0x12AA
+#define PUFF_FRAMES 11 // of the animations
+#define PUFF_SCALE 0x12AA
 
 // Frames of the reaper himself.
 #define SWING_FRAME 24
@@ -22,7 +22,7 @@
 
 #define SOUND_SWING 0x1A3
 #define SOUND_REAPER 0x1A4
-#define SOUND_SKULLS 0x1A5
+#define SOUND_PUFFS 0x1A5
 #define SOUND_HIT 0x1A8
 
 typedef struct {
@@ -32,23 +32,23 @@ typedef struct {
     s16 angle;
     s16 spin;
     s16 size;     // of the reaper: how far from the target
-    s16 distance; // from pos. Of the reaper: skulls for each frame
+    s16 distance; // from pos. Of the reaper: puffs for each frame
     s16 fall;
     s16 speed;
-    s16 index; // first skull. Of the reaper: has a group to hit
+    s16 index; // first puff. Of the reaper: has a group to hit
     s16 pad1A[3];
 } MagicDeathEffect;
 
 extern MagicDeathEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicSkullCursor;
-extern SVECTOR g_MagicSkulls[DEATH_SKULLS]; // pad: size
+extern s32 g_MagicPuffCursor;
+extern SVECTOR g_MagicPuffs[DEATH_PUFFS]; // pad: size
 extern VECTOR g_MagicDeathDirection;
 extern SVECTOR g_MagicDeathCenter;
 extern VECTOR g_MagicDeathForward;
-extern SpriteRenderDesc g_MagicSkullOut;
-extern SpriteRenderDesc g_MagicSkullRing;
-extern SpriteRenderDesc g_MagicSkullIn;
+extern SpriteRenderDesc g_MagicPuffOut;
+extern SpriteRenderDesc g_MagicPuffRing;
+extern SpriteRenderDesc g_MagicPuffIn;
 
 // The reaper stands before a single target.
 void MagicUpdateDeathOne(void) {
@@ -148,7 +148,7 @@ void MagicUpdateDeathGroup(void) {
     effect->frame++;
 }
 
-#define ADD_SKULL(desc)                                                                                                \
+#define ADD_PUFF(desc)                                                                                                 \
     if (matrix->t[2] > 0) {                                                                                            \
         mode = g_MagicPrimBuffer;                                                                                      \
         SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);                                                                      \
@@ -158,36 +158,36 @@ void MagicUpdateDeathGroup(void) {
     }                                                                                                                  \
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&desc, g_cDb->ot, 12, g_MagicPrimBuffer)
 
-// Four skulls of one frame, which fly from or to a point, slower the closer they are.
-#define DRAW_SKULLS(function, desc, from, to, shift)                                                                   \
+// Four puffs of one frame, which fly from or to a point, slower the closer they are.
+#define DRAW_PUFFS(function, desc, from, to, shift)                                                                    \
     void function(void) {                                                                                              \
         MagicDeathEffect* effect = CURRENT_EFFECT;                                                                     \
         VECTOR delta;                                                                                                  \
         MATRIX* matrix;                                                                                                \
         DR_MODE* mode;                                                                                                 \
         s32 speed;                                                                                                     \
-        s32 skull;                                                                                                     \
+        s32 puff;                                                                                                      \
         s32 i;                                                                                                         \
                                                                                                                        \
         desc.frameIndex = effect->frame;                                                                               \
-        skull = effect->index;                                                                                         \
+        puff = effect->index;                                                                                          \
         for (i = 0; i < 4; i++) {                                                                                      \
             if (!g_BattlePaused) {                                                                                     \
                 delta.vx = to.vx - from.vx;                                                                            \
                 delta.vy = to.vy - from.vy;                                                                            \
                 delta.vz = to.vz - from.vz;                                                                            \
                 speed = SquareRoot0(VectorNormal(&delta, &delta)) >> shift;                                            \
-                g_MagicSkulls[skull].vx += (speed * delta.vx) >> 12;                                                   \
-                g_MagicSkulls[skull].vy += (speed * delta.vy) >> 12;                                                   \
-                g_MagicSkulls[skull].vz += (speed * delta.vz) >> 12;                                                   \
+                g_MagicPuffs[puff].vx += (speed * delta.vx) >> 12;                                                     \
+                g_MagicPuffs[puff].vy += (speed * delta.vy) >> 12;                                                     \
+                g_MagicPuffs[puff].vz += (speed * delta.vz) >> 12;                                                     \
             }                                                                                                          \
-            matrix = BattleSetBillboardMatrix(&g_MagicSkulls[skull], g_MagicSkulls[skull].pad, 0);                     \
-            ADD_SKULL(desc);                                                                                           \
-            if (++skull >= DEATH_SKULLS) {                                                                             \
-                skull = 0;                                                                                             \
+            matrix = BattleSetBillboardMatrix(&g_MagicPuffs[puff], g_MagicPuffs[puff].pad, 0);                         \
+            ADD_PUFF(desc);                                                                                            \
+            if (++puff >= DEATH_PUFFS) {                                                                               \
+                puff = 0;                                                                                              \
             }                                                                                                          \
         }                                                                                                              \
-        if (effect->frame >= SKULL_FRAMES) {                                                                           \
+        if (effect->frame >= PUFF_FRAMES) {                                                                            \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
         if (!g_BattlePaused) {                                                                                         \
@@ -195,10 +195,10 @@ void MagicUpdateDeathGroup(void) {
         }                                                                                                              \
     }
 
-DRAW_SKULLS(MagicDrawSkullsOut, g_MagicSkullOut, g_MagicDeathPos, g_MagicSkulls[skull], 5)
+DRAW_PUFFS(MagicDrawPuffsOut, g_MagicPuffOut, g_MagicDeathPos, g_MagicPuffs[puff], 5)
 
 // Comes down around the place, further and further out.
-void MagicDrawSkullRing(void) {
+void MagicDrawPuffRing(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR pos;
@@ -206,8 +206,8 @@ void MagicDrawSkullRing(void) {
     MATRIX* matrix;
     DR_MODE* mode;
 
-    g_MagicSkullRing.frameIndex = effect->frame;
-    g_MagicSkullRing.color.r = g_MagicSkullRing.color.g = g_MagicSkullRing.color.b = 48 - effect->frame * 4;
+    g_MagicPuffRing.frameIndex = effect->frame;
+    g_MagicPuffRing.color.r = g_MagicPuffRing.color.g = g_MagicPuffRing.color.b = 48 - effect->frame * 4;
     rotation.vx = 0;
     rotation.vy = effect->angle;
     rotation.vz = 0;
@@ -220,8 +220,8 @@ void MagicDrawSkullRing(void) {
     pos.vy += effect->pos.vy;
     pos.vz += effect->pos.vz;
     matrix = BattleSetBillboardMatrix(&pos, effect->size, 0);
-    ADD_SKULL(g_MagicSkullRing);
-    if (effect->frame >= SKULL_FRAMES) {
+    ADD_PUFF(g_MagicPuffRing);
+    if (effect->frame >= PUFF_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -233,7 +233,7 @@ void MagicDrawSkullRing(void) {
     }
 }
 
-DRAW_SKULLS(MagicDrawSkullsIn, g_MagicSkullIn, g_MagicSkulls[skull], g_MagicDeathPos, 6)
+DRAW_PUFFS(MagicDrawPuffsIn, g_MagicPuffIn, g_MagicPuffs[puff], g_MagicDeathPos, 6)
 
 void MagicUpdateDeath(void) {
     MagicDeathEffect* effect;
@@ -241,7 +241,7 @@ void MagicUpdateDeath(void) {
     s32 size;
     s32 scale;
     s32 angle;
-    s32 skull;
+    s32 puff;
     s16 level;
     s32 frame;
     s32 i;
@@ -260,29 +260,29 @@ void MagicUpdateDeath(void) {
         child->angle = effect->angle;
     }
     if (effect->frame >= 1 && effect->frame < 17) {
-        skull = g_MagicSkullCursor;
-        g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkullsIn)].index = skull;
-        scale = SKULL_SCALE;
+        puff = g_MagicPuffCursor;
+        g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffsIn)].index = puff;
+        scale = PUFF_SCALE;
         for (i = 0; i < 4; i++) {
             size = rand() % 0x1000 + 0x800;
-            g_MagicSkulls[skull].vx = effect->pos.vx + rand() % 1800 - 900;
-            g_MagicSkulls[skull].vy = effect->pos.vy - 2650;
-            g_MagicSkulls[skull].vz = effect->pos.vz + rand() % 1800 - 900;
-            g_MagicSkulls[skull].pad = (scale * size) >> 12;
-            if (++skull >= DEATH_SKULLS) {
-                skull = 0;
+            g_MagicPuffs[puff].vx = effect->pos.vx + rand() % 1800 - 900;
+            g_MagicPuffs[puff].vy = effect->pos.vy - 2650;
+            g_MagicPuffs[puff].vz = effect->pos.vz + rand() % 1800 - 900;
+            g_MagicPuffs[puff].pad = (scale * size) >> 12;
+            if (++puff >= DEATH_PUFFS) {
+                puff = 0;
             }
         }
-        g_MagicSkullCursor = skull;
+        g_MagicPuffCursor = puff;
     }
     if (effect->frame >= 6 && effect->frame < 27) {
-        scale = SKULL_SCALE;
+        scale = PUFF_SCALE;
         for (i = 0; i < 5; i++) {
             size = rand() % 0x800 + 0x700;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkullRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffRing)];
             child->pos = effect->pos;
             child->pos.vy -= 2550;
-            angle = (i + g_MagicSkullCursor) & 0xFFF;
+            angle = (i + g_MagicPuffCursor) & 0xFFF;
             child->angle = angle << 6;
             child->spin = rand() % 28 + 32;
             child->size = (scale * size) >> 12;
@@ -291,24 +291,24 @@ void MagicUpdateDeath(void) {
             child->speed = rand() % 15 + 20;
         }
     }
-    if (effect->frame >= 21 && effect->frame < SKULLS_END) {
-        skull = g_MagicSkullCursor;
-        g_BattleEffectSlots[BattleEffectRegister(MagicDrawSkullsOut)].index = skull;
-        scale = SKULL_SCALE;
+    if (effect->frame >= 21 && effect->frame < PUFFS_END) {
+        puff = g_MagicPuffCursor;
+        g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffsOut)].index = puff;
+        scale = PUFF_SCALE;
         if (++effect->distance >= 5) {
             effect->distance = 5;
         }
         for (i = 0; i < effect->distance; i++) {
             size = rand() % 0xC00 + 0x700;
-            g_MagicSkulls[skull].vx = effect->pos.vx + rand() % 1100 - 550;
-            g_MagicSkulls[skull].vy = effect->pos.vy;
-            g_MagicSkulls[skull].vz = effect->pos.vz + rand() % 1100 - 550;
-            g_MagicSkulls[skull].pad = (scale * size) >> 12;
-            if (++skull >= DEATH_SKULLS) {
-                skull = 0;
+            g_MagicPuffs[puff].vx = effect->pos.vx + rand() % 1100 - 550;
+            g_MagicPuffs[puff].vy = effect->pos.vy;
+            g_MagicPuffs[puff].vz = effect->pos.vz + rand() % 1100 - 550;
+            g_MagicPuffs[puff].pad = (scale * size) >> 12;
+            if (++puff >= DEATH_PUFFS) {
+                puff = 0;
             }
         }
-        g_MagicSkullCursor = skull;
+        g_MagicPuffCursor = puff;
     }
     frame = effect->frame;
     if (frame < DARK_FRAMES) {
@@ -350,7 +350,7 @@ void MagicBeginAnimation(void) {
     }
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    if (count == 1 && g_BattleModels[g_MagicCaster].currentActionId != 20) {
+    if (count == 1 && g_BattleModels[g_MagicCaster].currentActionId != CMD_LIMIT) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 224;
@@ -396,7 +396,7 @@ void MagicBeginAnimation(void) {
         effect->pos.vy = 0;
     }
     g_MagicDeathPos = effect->pos;
-    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), SOUND_SKULLS);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), SOUND_PUFFS);
 }
 
 void MagicStart(s32 targets, s32 caster) {
@@ -405,5 +405,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
-    g_MagicSkullCursor = 0;
+    g_MagicPuffCursor = 0;
 }

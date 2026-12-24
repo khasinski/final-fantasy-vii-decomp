@@ -8,7 +8,7 @@
 
 typedef struct TitanShakeEffect TitanShakeEffect;
 
-extern SpriteAnim g_MagicSparkFrames;
+extern SpriteAnim g_MagicPuffFrames;
 extern s32 g_TitanPitModel[];
 extern SpriteAnim g_MagicDustFrames;
 extern s32 g_TitanRockModel[];
@@ -121,7 +121,7 @@ POLY_FT4 g_MagicBgPoly = {
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 // not used
 RECT g_MagicUnusedArea = {768, 0, 128, 128};
-SpriteRenderDesc g_MagicSpark = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {&g_MagicPuffFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGround = {g_MagicStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicPit = {g_TitanPitModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
 MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
@@ -140,5 +140,5 @@ MATRIX g_MagicHoleMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicGroundRect = {768, 0, 192, 256};
 SVECTOR g_MagicFirstGround = {0, 10000, 0};
 SVECTOR g_MagicSecondGround = {500, 9000, 4000};
-u_long g_MagicImage[1] = {0x80008000};
-RECT g_MagicImageRect = {1022, 255, 2, 1};
+u_long g_MagicMaskTexel[1] = {0x80008000};
+RECT g_MagicMaskRect = {1022, 255, 2, 1};

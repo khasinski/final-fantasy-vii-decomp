@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
-// Icicles fall around the target and burst into chips.
+// Icicles fall around the target and burst into snowflakes.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -20,7 +20,7 @@ typedef struct {
 extern MagicTsuraraEffect g_BattleEffectSlots[];
 extern MagicTsuraraEffect g_BattleDetachedSlots[];
 
-void MagicDrawChip(void);
+void MagicDrawFlake(void);
 void MagicDrawIcicle(void);
 
 #endif

@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.7.2
-// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and flash.
+// Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and explode.
 #include "wep3.h"
 #include "geometry.h"
 
-extern SpriteRenderDesc g_MagicFlash;
+extern SpriteRenderDesc g_MagicBlast;
 extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicRay;
 extern s32 g_MagicGlowModel[];
@@ -45,8 +45,8 @@ void MagicDrawGlow(void) {
     }
 }
 
-// A flash at the target, some frames after its orb has arrived
-void MagicDrawFlash(void) {
+// An explosion at the target, some frames after its orb has arrived
+void MagicDrawBlast(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
 
     if (effect->delay > 0) {
@@ -55,9 +55,9 @@ void MagicDrawFlash(void) {
         }
         return;
     }
-    g_MagicFlash.frameIndex = effect->frame;
+    g_MagicBlast.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -114,7 +114,7 @@ void MagicDrawWave(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicWaveModel;
@@ -154,7 +154,7 @@ void MagicDrawRay(void) {
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->length;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRay, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -202,7 +202,7 @@ void MagicDrawRing(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicRingModel;

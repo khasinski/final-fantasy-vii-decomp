@@ -19,8 +19,8 @@ s32 g_KnightsUnusedSquareBModel[] = {
 #include "magic_knights/g_KnightsUnusedSquareBModel.inc"
 };
 
-s32 g_KnightsOutRayModel[] = {
-#include "magic_knights/g_KnightsOutRayModel.inc"
+s32 g_KnightsRayModel[] = {
+#include "magic_knights/g_KnightsRayModel.inc"
 };
 
 s32 g_MagicPulseBall[] = {

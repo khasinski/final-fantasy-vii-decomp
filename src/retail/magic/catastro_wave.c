@@ -10,7 +10,7 @@
 #define WAVE_STEP 768
 #define PUSH_RANGE 2000
 #define PUSH_HEIGHT 500
-#define GREY_GT4 ((0x3C << 24) | 0x808080)
+#define GREY_GT4 ((PRIM_POLY_GT4 << 24) | 0x808080)
 
 typedef struct {
     SVECTOR* corners[4];
@@ -53,7 +53,7 @@ void MagicInitWave(SVECTOR* pos, RECT* screen) {
             for (k = 0; k < 2; k++) {
                 poly = &tile->prims[k];
                 poly->tag = PRIM_LENGTH(12);
-                *(u32*)&poly->r3 = *(u32*)&poly->r2 = *(u32*)&poly->r1 = *(u32*)&poly->r0 = GREY_GT4;
+                PRIM_WORD(poly->r3) = PRIM_WORD(poly->r2) = PRIM_WORD(poly->r1) = PRIM_WORD(poly->r0) = GREY_GT4;
                 poly->u0 = poly->u2 = j * 8;
                 poly->u1 = poly->u3 = (j + 1) * 8 - (j >= WAVE_ROWS - 1);
                 poly->v0 = poly->v1 = i * 8;
@@ -144,14 +144,16 @@ void MagicPushWave(SVECTOR* pos) {
             height = amount * PUSH_HEIGHT >> 12;
             if (g_MagicWavePoints[i][j].vy < height) {
                 shade = (-(amount * 96) >> 12) + 128;
-                shade = (0x3C << 24) | (shade << 16) | (shade << 8) | shade;
+                shade = (PRIM_POLY_GT4 << 24) | (shade << 16) | (shade << 8) | shade;
                 g_MagicWavePoints[i][j].vy = height;
-                *(u32*)&g_MagicWaveTiles[i][j].prims[0].r0 = *(u32*)&g_MagicWaveTiles[i][j].prims[1].r0 =
-                    *(u32*)&g_MagicWaveTiles[i][j - 1].prims[0].r1 = *(u32*)&g_MagicWaveTiles[i][j - 1].prims[1].r1 =
-                        *(u32*)&g_MagicWaveTiles[i - 1][j].prims[0].r2 =
-                            *(u32*)&g_MagicWaveTiles[i - 1][j].prims[1].r2 =
-                                *(u32*)&g_MagicWaveTiles[i - 1][j - 1].prims[0].r3 =
-                                    *(u32*)&g_MagicWaveTiles[i - 1][j - 1].prims[1].r3 = shade;
+                PRIM_WORD(g_MagicWaveTiles[i][j].prims[0].r0) =
+                    PRIM_WORD(g_MagicWaveTiles[i][j].prims[1].r0) =
+                        PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[0].r1) =
+                            PRIM_WORD(g_MagicWaveTiles[i][j - 1].prims[1].r1) =
+                                PRIM_WORD(g_MagicWaveTiles[i - 1][j].prims[0].r2) =
+                                    PRIM_WORD(g_MagicWaveTiles[i - 1][j].prims[1].r2) =
+                                        PRIM_WORD(g_MagicWaveTiles[i - 1][j - 1].prims[0].r3) =
+                                            PRIM_WORD(g_MagicWaveTiles[i - 1][j - 1].prims[1].r3) = shade;
             }
         }
     }

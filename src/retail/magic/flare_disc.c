@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_super.h"
+#include "effect_prims.h"
 
 #define FLARE_DISC_RADIUS 0x120
 
-// The light the explosion throws on the ground.
+// The disc of the explosion on the ground. It darkens what lies behind it.
 void MagicDrawFlareDisc(void) {
     MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -25,7 +26,7 @@ void MagicDrawFlareDisc(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     points[0].vx = -FLARE_DISC_RADIUS;
@@ -49,9 +50,9 @@ void MagicDrawFlareDisc(void) {
     otz = RotAverage4(&points[0], &points[1], &points[2], &points[3], (long*)&poly->x0, (long*)&poly->x1,
                       (long*)&poly->x2, (long*)&poly->x3, (long*)&p, (long*)&flag);
     setPolyFT4(poly);
-    *(s32*)&poly->r0 = level | (0x2E << 24);
-    poly->tpage = 0x4F;
-    poly->clut = 0x7908;
+    *(s32*)&poly->r0 = level | FT4_CODE_TRANS;
+    poly->tpage = BLEND_SUBTRACT | 0xF;
+    poly->clut = getClut(128, 484);
     *(u16*)&poly->u0 = 0x8000;
     *(u16*)&poly->u1 = 0x8080;
     *(u16*)&poly->u2 = 0xFF00;

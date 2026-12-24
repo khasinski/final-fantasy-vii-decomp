@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 #include "model_prims.h"
-#include "effect_prims.h"
 
 #define CIRCLE_SPARKS 16
 #define STREAKS_PER_FRAME 5
@@ -13,26 +12,25 @@
 #define HIT_FRAME 15
 
 // The parts come, stay and go.
-#define FLARE_FRAMES 5
 #define GLOW_GROW_FRAMES 15
 #define GLOW_FRAMES 20
 #define GLOW_FADE_FRAMES 15
 #define CIRCLE_FADE_FRAMES 5
 #define CIRCLE_FRAMES 30
 #define CIRCLE_PULSE_FRAMES 30 // in which a circle widens and narrows once
-#define HALO_FADE_FRAMES 5
-#define HALO_FRAMES 40
+#define LIGHTNING_FADE_FRAMES 5
+#define LIGHTNING_FRAMES 40
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
 #define STREAK_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
-extern SpriteRenderDesc g_MagicHalo;
+extern SpriteRenderDesc g_MagicLightning;
 
 void MagicUpdateBall(void);
 
-// The glow at the target: grows, stays, then grows on while it fades.
+// The dark glow at the target: grows, stays, then grows on while it fades.
 void MagicDrawGlow(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -109,34 +107,37 @@ void MagicDrawCircle(void) {
     }
 }
 
-// One of the three flickering halos in front of the target.
-void MagicDrawHalo(void) {
+// One of the three flickers of lightning in front of the target.
+void MagicDrawLightning(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix;
     s32 frame;
 
     frame = effect->frame;
-    if (frame < HALO_FADE_FRAMES) {
-        g_MagicHalo.color.r = g_MagicHalo.color.g = g_MagicHalo.color.b = (frame << 7) / HALO_FADE_FRAMES;
-    } else if ((frame -= HALO_FADE_FRAMES) < HALO_FRAMES) {
-        g_MagicHalo.color.r = g_MagicHalo.color.g = g_MagicHalo.color.b = 0x80;
-    } else if ((frame -= HALO_FRAMES) < HALO_FADE_FRAMES) {
-        g_MagicHalo.color.r = g_MagicHalo.color.g = g_MagicHalo.color.b = -(frame << 7) / HALO_FADE_FRAMES + 0x80;
+    if (frame < LIGHTNING_FADE_FRAMES) {
+        g_MagicLightning.color.r = g_MagicLightning.color.g = g_MagicLightning.color.b =
+            (frame << 7) / LIGHTNING_FADE_FRAMES;
+    } else if ((frame -= LIGHTNING_FADE_FRAMES) < LIGHTNING_FRAMES) {
+        g_MagicLightning.color.r = g_MagicLightning.color.g = g_MagicLightning.color.b = 0x80;
+    } else if ((frame -= LIGHTNING_FRAMES) < LIGHTNING_FADE_FRAMES) {
+        g_MagicLightning.color.r = g_MagicLightning.color.g = g_MagicLightning.color.b =
+            -(frame << 7) / LIGHTNING_FADE_FRAMES + 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicHalo.frameIndex = (effect->frame + effect->startFrame) % 12;
+    g_MagicLightning.frameIndex = (effect->frame + effect->startFrame) % 12;
     matrix = BattleSetBillboardMatrix(&effect->pos, effect->size, effect->depth);
     matrix->t[0] += effect->velocity.vx;
     matrix->t[1] += effect->velocity.vy;
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
+// Subtracted from the scene, see MagicUpdateStreaks.
 void MagicDrawStreak(MagicStreak* streak) {
     SVECTOR* points = (SVECTOR*)0x1F800000;
     SVECTOR* end = points + 1;
@@ -169,13 +170,13 @@ void MagicDrawStreak(MagicStreak* streak) {
     otz = RotTransPers3(&points[0], &points[1], &points[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2, &p,
                         &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
-        prim->tag = 8 << 24;
+        prim->tag = PRIM_LENGTH(8);
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = STREAK_CODE;
         PRIM_WORD(prim->r2) = STREAK_CODE | 0x606060;
-        prim->x0 = prim->x2 + streak->startSide.vx;
-        prim->y0 = prim->y2 + streak->startSide.vy;
-        prim->x3 = prim->x2 + streak->endSide.vx;
-        prim->y3 = prim->y2 + streak->endSide.vy;
+        prim->x0 = prim->x2 + streak->cornerA.vx;
+        prim->y0 = prim->y2 + streak->cornerA.vy;
+        prim->x3 = prim->x2 + streak->cornerB.vx;
+        prim->y3 = prim->y2 + streak->cornerB.vy;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }
@@ -232,10 +233,10 @@ void MagicUpdateStreaks(void) {
                         direction->vy = g_MagicStreaks[j].start.vx - g_MagicStreaks[j].end.vx;
                         direction->vz = 0;
                         VectorNormalS(direction, normal);
-                        g_MagicStreaks[j].startSide.vx = (normal->vx + normal->vy) >> 12;
-                        g_MagicStreaks[j].startSide.vy = (normal->vy - normal->vx) >> 12;
-                        g_MagicStreaks[j].endSide.vx = (normal->vy - normal->vx) >> 12;
-                        g_MagicStreaks[j].endSide.vy = (-normal->vy - normal->vx) >> 12;
+                        g_MagicStreaks[j].cornerA.vx = (normal->vx + normal->vy) >> 12;
+                        g_MagicStreaks[j].cornerA.vy = (normal->vy - normal->vx) >> 12;
+                        g_MagicStreaks[j].cornerB.vx = (normal->vy - normal->vx) >> 12;
+                        g_MagicStreaks[j].cornerB.vy = (-normal->vy - normal->vx) >> 12;
                         break;
                     }
                 }
@@ -244,6 +245,7 @@ void MagicUpdateStreaks(void) {
         effect->frame++;
     }
     matrix = BattleSetBillboardMatrix(&effect->pos, 0x1000, 0);
+    // What is added last is drawn first: the streaks are subtracted, then the mode is set back.
     BattleAddDrawModePrim(&g_cDb->ot[matrix->t[2] >> 4], BLEND_ADD);
     if (MagicDrawStreaks() == 0) {
         effect->startFrame = EFFECT_DONE;
@@ -292,21 +294,21 @@ void MagicUpdateAttack(void) {
         child->velocity.vz = 0;
     }
     if (frame == SHOT_FRAMES) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 0;
         child->pos = effect->pos;
         child->velocity.vx = 0;
         child->velocity.vy = -500;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
         child->size = 0x2000;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 2;
         child->pos = effect->pos;
         child->velocity.vx = -300;
         child->velocity.vy = 0;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
         child->size = 0x2000;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 4;
         child->pos = effect->pos;
         child->velocity.vx = 300;

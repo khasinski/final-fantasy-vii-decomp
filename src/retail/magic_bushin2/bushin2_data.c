@@ -14,7 +14,7 @@ extern s32 g_Bushin2DropModel[];
 extern SpriteAnim g_Bushin2TunnelAnim;
 extern s32 g_Bushin2OrbModel[];
 extern s32 g_Bushin2HitModel[];
-extern SpriteAnim g_Bushin2SparkAnim;
+extern SpriteAnim g_Bushin2DustAnim;
 extern SpriteAnim g_Bushin2ImpactAnim;
 extern s32 g_Bushin2UnusedModel[];
 extern s32 g_Bushin2WaveAModel[];
@@ -62,7 +62,7 @@ s32 g_MagicOrbStep = 0;
 ModelRenderDesc g_MagicHitModel = {
     g_Bushin2HitModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicSparkDesc = {&g_Bushin2SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 0};
+SpriteRenderDesc g_MagicDustDesc = {&g_Bushin2DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 0};
 SpriteRenderDesc g_MagicImpact = {&g_Bushin2ImpactAnim, {64, 64, 64, SPRITE_POLY_TRANS}};
 // not used
 ModelRenderDesc g_MagicUnusedModel = {
@@ -92,8 +92,10 @@ s16 g_MagicRingScales[TABLE_SIZE] = {
     0x1800, 0x1900, 0x1A00, 0x1B00, 0x1C00, 0x1D00, 0x1E00, 0x1F00, 0x2000, 0x2100, 0x2200, 0x2300, 0x2400, 0x2500,
     0x3000, 0,
 };
-s16 g_MagicRingRolls[TABLE_SIZE] = {0x400, 0x200, -1, 0x400, 0, 0x200, -1, 0x400, -0x200, -1, 0, 0x400, 0x200, -0x200,
-    0, 0};
+s16 g_MagicRingRolls[TABLE_SIZE] = {
+    0x400, 0x200, ROLL_UPRIGHT, 0x400, 0, 0x200, ROLL_UPRIGHT, 0x400, -0x200, ROLL_UPRIGHT, 0, 0x400, 0x200, -0x200, 0,
+    0,
+};
 s16 g_MagicHitScales[TABLE_SIZE] = {
     0x2000, 0x2100, 0x2200, 0x2300, 0x2400, 0x2500, 0x2600, 0x2700, 0x2800, 0x2900, 0x2A00, 0x2B00, 0x2C00, 0x2D00,
     0x3000, 0,
@@ -103,7 +105,8 @@ s16 g_MagicBeamCounts[TABLE_SIZE] = {0, 0, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 12,
 s16 g_MagicWaveScales[TABLE_SIZE] = {
     0, 0, 0, 0, 0x4000, 0x6000, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0,
 };
-MagicStageColor g_MagicStageColors[LAST_ROUND] = {
+// The last two are never read: the scene is hidden from the last round but one.
+MagicStageColor g_MagicStageColors[ROUND_COUNT] = {
     {32, 96, 96},
     {96, 96, 16},
     {96, 16, 96},
@@ -118,8 +121,7 @@ MagicStageColor g_MagicStageColors[LAST_ROUND] = {
     {8, 16, 32},
     {16, 0, 8},
     {8, 16, 0},
+    {0, 0, 0},
 };
-// not used: the stage is hidden in the last round
-MagicStageColor g_MagicUnusedStageColor = {0};
 s16 g_MagicRound = 0;
 s16 g_MagicHitDelay = 0;

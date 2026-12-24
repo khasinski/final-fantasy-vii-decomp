@@ -6,8 +6,8 @@
 #define TEXTURE_CENTER 0x60 // also the radius of the picture
 #define TEXTURE_RING 6      // the width of a ring in the picture
 #define RING_WIDTH 288
-#define MESH_COLOR 0x3C808080 // POLY_GT4
-#define EDGE_COLOR 0x3C202020
+#define MESH_COLOR (PRIM_POLY_GT4 << 24 | 0x808080)
+#define EDGE_COLOR (PRIM_POLY_GT4 << 24 | 0x202020)
 #define SECTOR_ANGLE 0x80
 #define PORTAL_EDGE 4560
 
@@ -87,7 +87,7 @@ void MagicInitPortalMesh(void) {
     }
 }
 
-// The ground is deepest in the middle and gets darker towards it.
+// The ground is deepest in the middle and gets darker outwards. At last it is all black.
 void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
     s32 ratio = (depth << 12) / 2500;
     s32 i;
@@ -103,7 +103,7 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
         }
         grey = innerGrey + (((outerGrey - innerGrey) * ((ratio * ease) >> 12)) >> 12);
         // the grey for all three channels, with the code of the primitive on top
-        g_MagicPortalMesh->colors[i] = 0x3C000000 | grey | grey << 8 | grey << 16;
+        g_MagicPortalMesh->colors[i] = PRIM_POLY_GT4 << 24 | grey | grey << 8 | grey << 16;
     }
 }
 
@@ -179,7 +179,7 @@ void MagicUpdatePortal(void) {
                 &g_MagicPortalWork->flag);
             if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                 fill->tag = PRIM_LENGTH(4);
-                *(u32*)&fill->r0 = 0x20000000;
+                *(u32*)&fill->r0 = PRIM_POLY_F3 << 24;
                 AddPrim(&g_cDb->otShadow, fill);
                 fill++;
             }

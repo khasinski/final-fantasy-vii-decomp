@@ -155,12 +155,12 @@ void MagicUpdateGroup(void) {
     } else if (effect->frame == GROUP_LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame >= 1 && effect->frame < 1 + RISE_FRAMES) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vy += effect->rise;
+    if (effect->frame >= 1 && effect->frame < 1 + DESCENT_FRAMES) {
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += effect->descent;
     }
     if (effect->frame >= GROUP_LEAVE_FRAME &&
-        effect->frame < GROUP_LEAVE_FRAME + RISE_FRAMES) {
-        g_BattleModels[EFFECT_MODEL].rootTrans.vy -= effect->rise;
+        effect->frame < GROUP_LEAVE_FRAME + DESCENT_FRAMES) {
+        g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy -= effect->descent;
     }
     if (effect->frame == GROUP_HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -194,12 +194,12 @@ void MagicUpdateDoll(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         event->pos = effect->pos;
         event->u.rotY = effect->angle;
-        effect->state = HOP_RISE;
+        effect->state = HOP_DESCEND;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A1);
         break;
-    case HOP_RISE:
-        effect->pos.vy += effect->rise;
-        if (effect->frame >= 1 + RISE_FRAMES) {
+    case HOP_DESCEND:
+        effect->pos.vy += effect->descent;
+        if (effect->frame >= 1 + DESCENT_FRAMES) {
             effect->velocity.vx = (g_MagicHopSpeed * g_MagicHopDirection.vx) >> 12;
             effect->velocity.vy = -300;
             effect->velocity.vz = (g_MagicHopSpeed * g_MagicHopDirection.vz) >> 12;
@@ -231,7 +231,7 @@ void MagicUpdateDoll(void) {
             delta.vx = g_MagicTargetHead.vx - effect->pos.vx;
             delta.vy = 0;
             delta.vz = g_MagicTargetHead.vz - effect->pos.vz;
-            distance = VectorNormal(&delta, &delta);
+            distance = VectorNormal(&delta, &delta); // squared, like the time below
             g_MagicHopDirection = delta;
             if (time < distance) {
                 effect->velocity.vx = (g_MagicHopSpeed * delta.vx) >> 12;
@@ -320,10 +320,10 @@ void MagicUpdateDoll(void) {
     case HOP_GONE:
         break;
     }
-    g_BattleModels[EFFECT_MODEL].rootTrans = effect->pos;
+    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans = effect->pos;
     if (effect->timer < BOUNCE_FRAMES) {
-        g_BattleModels[EFFECT_MODEL].rootRot.vx += g_MagicSwing.vx;
-        g_BattleModels[EFFECT_MODEL].rootRot.vz += g_MagicSwing.vz;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx += g_MagicSwing.vx;
+        g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vz += g_MagicSwing.vz;
     }
     if (effect->pos.vy >= 0) {
         child = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicSpawnDust)];

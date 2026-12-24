@@ -23,8 +23,8 @@
 #define SPRITE_ANIM_MARK 0x2023 // in front of every animation, not read
 
 // Colour codes of a SpriteRenderDesc, POLY_FT4
-#define SPRITE_POLY 0x2C
-#define SPRITE_POLY_TRANS 0x2E
+#define SPRITE_POLY PRIM_POLY_FT4
+#define SPRITE_POLY_TRANS (PRIM_POLY_FT4 | PRIM_TRANS)
 
 enum SpriteQuadFlags {
     SPRITE_FLIP_U = 0x1,

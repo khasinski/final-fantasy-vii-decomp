@@ -2,7 +2,6 @@
 #include "knights_tunnel.h"
 
 #define TUNNEL_VERTS 288
-#define TUNNEL_LENGTH 2462 // of one segment
 
 typedef struct {
     CVECTOR color;
@@ -18,13 +17,14 @@ extern KnightShiftDesc g_MagicTunnelB;
 extern KnightShiftDesc g_MagicTunnelC;
 extern SVECTOR g_MagicTunnelOffsets[TUNNEL_VERTS];
 extern KnightTunnelWork* g_MagicTunnelWork;
-extern ModelRenderDesc g_MagicOutRay;
-extern KnightSpinWork* g_MagicOutRayWork;
-extern s32 g_MagicOutRayRest;
-extern ModelRenderDesc g_MagicInRay;
-extern KnightSpinWork* g_MagicInRayWork;
-extern s32 g_MagicInRayRest;
+extern ModelRenderDesc g_MagicInwardRay;
+extern KnightSpinWork* g_MagicInwardRayWork;
+extern s32 g_MagicInwardRayRest;
+extern ModelRenderDesc g_MagicOutwardRay;
+extern KnightSpinWork* g_MagicOutwardRayWork;
+extern s32 g_MagicOutwardRayRest;
 
+void* BattleModelAddPrims2(KnightShiftDesc* desc, u_long* ot, s32 shift, void* prim);
 void* MagicAddShiftedModel(KnightShiftDesc* desc, u_long* ot, s32 shift, void* prim);
 
 // Draws the segments one behind the other; every second one is mirrored.
@@ -55,7 +55,7 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
     } else {
         frontZ -= TUNNEL_LENGTH;
         desc->flags |= MODEL_FLIP_V;
-        desc->uvOffset = (desc->uvOffset & 0xFF) | MODEL_FLIP_V;
+        desc->uvOffset = (desc->uvOffset & 0xFF) | FLIP_V_OFFSET;
     }
     g_MagicTunnelPlace.t[0] = g_MagicTunnelPlace.t[1] = 0;
     g_MagicTunnelPlace.t[2] = frontZ + startZ;
@@ -84,7 +84,7 @@ void MagicDrawTunnelSegments(MATRIX* view, s32 scroll, s32 startZ, s32 segments,
         }
         z += TUNNEL_LENGTH;
         desc->flags ^= MODEL_FLIP_V;
-        desc->uvOffset ^= MODEL_FLIP_V;
+        desc->uvOffset ^= FLIP_V_OFFSET;
         for (j = TUNNEL_VERTS - 1; j >= 0; j--) {
             g_MagicTunnelOffsets[j].vz = z;
         }
@@ -138,27 +138,27 @@ void MagicSpawnTunnel(KnightTunnel* tunnel) {
 }
 
 // A ray that flies from the edge into the middle of the screen and gets shorter.
-void MagicDrawOutRay(void) {
+void MagicDrawInwardRay(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 t;
     s32 distance;
 
-    g_MagicOutRayWork->rot.vx = 0;
-    g_MagicOutRayWork->rot.vy = 0;
-    g_MagicOutRayWork->rot.vz = effect->angle;
-    RotMatrixYXZ(&g_MagicOutRayWork->rot, &g_MagicOutRayWork->mat);
+    g_MagicInwardRayWork->rot.vx = 0;
+    g_MagicInwardRayWork->rot.vy = 0;
+    g_MagicInwardRayWork->rot.vz = effect->angle;
+    RotMatrixYXZ(&g_MagicInwardRayWork->rot, &g_MagicInwardRayWork->mat);
     t = 0x1000 - MagicEaseCamera((effect->frame << 12) / 10, 0x4E0);
     distance = (effect->distance * t) >> 12;
-    g_MagicOutRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
-    g_MagicOutRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
-    g_MagicOutRayWork->mat.t[2] = TUNNEL_CENTER_Z;
-    g_MagicOutRayWork->scale.vx = 0x20;
-    g_MagicOutRayWork->scale.vy = (t << 8) >> 12;
-    g_MagicOutRayWork->scale.vz = 0;
-    ScaleMatrix(&g_MagicOutRayWork->mat, &g_MagicOutRayWork->scale);
-    SetRotMatrix(&g_MagicOutRayWork->mat);
-    SetTransMatrix(&g_MagicOutRayWork->mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicOutRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_MagicInwardRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
+    g_MagicInwardRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
+    g_MagicInwardRayWork->mat.t[2] = TUNNEL_CENTER_Z;
+    g_MagicInwardRayWork->scale.vx = 0x20;
+    g_MagicInwardRayWork->scale.vy = (t << 8) >> 12;
+    g_MagicInwardRayWork->scale.vz = 0;
+    ScaleMatrix(&g_MagicInwardRayWork->mat, &g_MagicInwardRayWork->scale);
+    SetRotMatrix(&g_MagicInwardRayWork->mat);
+    SetTransMatrix(&g_MagicInwardRayWork->mat);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicInwardRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;
@@ -166,7 +166,7 @@ void MagicDrawOutRay(void) {
     }
 }
 
-void MagicEmitTunnelRays(void) {
+void MagicEmitInwardRays(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     KnightTunnelEffect* ray;
     s32 frame;
@@ -184,41 +184,41 @@ void MagicEmitTunnelRays(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicOutRayRest += rate;
-        while (g_MagicOutRayRest >= ONE_PIECE) {
-            ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOutRay)];
+        g_MagicInwardRayRest += rate;
+        while (g_MagicInwardRayRest >= ONE_PIECE) {
+            ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInwardRay)];
             ray->distance = rand() % 200 + 300;
             ray->drift = -ray->distance / 10;
             ray->angle = rand() & 0xFFF;
-            g_MagicOutRayRest -= ONE_PIECE;
+            g_MagicInwardRayRest -= ONE_PIECE;
         }
         effect->frame++;
     }
 }
 
 // A ray that flies from the middle to the edge and gets longer.
-void MagicDrawInRay(void) {
+void MagicDrawOutwardRay(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 t;
     s32 distance;
 
-    g_MagicInRayWork->rot.vx = 0;
-    g_MagicInRayWork->rot.vy = 0;
-    g_MagicInRayWork->rot.vz = effect->angle;
-    RotMatrixYXZ(&g_MagicInRayWork->rot, &g_MagicInRayWork->mat);
+    g_MagicOutwardRayWork->rot.vx = 0;
+    g_MagicOutwardRayWork->rot.vy = 0;
+    g_MagicOutwardRayWork->rot.vz = effect->angle;
+    RotMatrixYXZ(&g_MagicOutwardRayWork->rot, &g_MagicOutwardRayWork->mat);
     t = (effect->frame << 12) / 10;
     t = MagicEaseCamera(t, -0x4E0);
     distance = (effect->distance * t) >> 12;
-    g_MagicInRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
-    g_MagicInRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
-    g_MagicInRayWork->mat.t[2] = TUNNEL_CENTER_Z;
-    g_MagicInRayWork->scale.vx = 0x20;
-    g_MagicInRayWork->scale.vy = (t << 8) >> 12;
-    g_MagicInRayWork->scale.vz = 0;
-    ScaleMatrix(&g_MagicInRayWork->mat, &g_MagicInRayWork->scale);
-    SetRotMatrix(&g_MagicInRayWork->mat);
-    SetTransMatrix(&g_MagicInRayWork->mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicInRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
+    g_MagicOutwardRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
+    g_MagicOutwardRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
+    g_MagicOutwardRayWork->mat.t[2] = TUNNEL_CENTER_Z;
+    g_MagicOutwardRayWork->scale.vx = 0x20;
+    g_MagicOutwardRayWork->scale.vy = (t << 8) >> 12;
+    g_MagicOutwardRayWork->scale.vz = 0;
+    ScaleMatrix(&g_MagicOutwardRayWork->mat, &g_MagicOutwardRayWork->scale);
+    SetRotMatrix(&g_MagicOutwardRayWork->mat);
+    SetTransMatrix(&g_MagicOutwardRayWork->mat);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicOutwardRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;
@@ -226,7 +226,7 @@ void MagicDrawInRay(void) {
     }
 }
 
-void MagicGatherTunnelRays(void) {
+void MagicEmitOutwardRays(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     KnightTunnelEffect* ray;
     s32 frame;
@@ -247,12 +247,12 @@ void MagicGatherTunnelRays(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicInRayRest += rate;
-        while (g_MagicInRayRest >= ONE_PIECE) {
-            ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInRay)];
+        g_MagicOutwardRayRest += rate;
+        while (g_MagicOutwardRayRest >= ONE_PIECE) {
+            ray = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOutwardRay)];
             ray->distance = rand() % 200 + 300;
             ray->angle = rand() & 0xFFF;
-            g_MagicInRayRest -= ONE_PIECE;
+            g_MagicOutwardRayRest -= ONE_PIECE;
         }
         effect->frame++;
     }

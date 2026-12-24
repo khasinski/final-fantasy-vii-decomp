@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "matra.h"
 #include "effect_prims.h"
-#include "gte_far_color.h"
+#include <psxsdk/inline_c.h>
 
 void MagicDrawBlast(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
@@ -17,10 +17,11 @@ void MagicDrawBlast(void) {
     }
 }
 
-// One missile: it rises, aims at its target and homes in with a swing, and drags a tube behind it.
+// One missile: it leaves the caster to a random side in an arc, aims at its target and homes in with a swing, and drags
+// a tube behind it.
 void MagicUpdateMissile(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
-    MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
+    MagicTubeWork* work = TUBE_WORK;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     MagicMatraEffect* child;
     s16 frame = effect->frame;
@@ -273,7 +274,7 @@ void MagicDrawMissile(MagicTubeWork* work) {
     work->matrix.t[2] += (length * work->direction.vz) >> 12;
     scale.vx = scale.vy = scale.vz = g_MagicMissileSize;
     ScaleMatrix(&work->matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &work->matrix, &work->view);
+    CompMatrix(&g_BattleWorldView.m, &work->matrix, &work->view);
     gte_SetRotMatrix(&work->view);
     gte_SetTransMatrix(&work->view);
     SCRATCH_MODEL->model = g_MagicMissileModel;

@@ -8,7 +8,6 @@
 #define CRATER_GROWTH(frame) ((frame) * 5632 / 25)
 #endif
 
-
 extern ModelRenderDesc g_MagicCrater;
 extern MATRIX g_MagicCraterMatrix;
 extern s32 g_MagicCraterRingModel[];

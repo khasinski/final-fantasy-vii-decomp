@@ -2,7 +2,7 @@
 #include "hades.h"
 
 // One of four fires. It is two sprites, half a cycle apart and mirrored at random, and a glow that swells.
-// The unit that includes this one for the fires over the pot sets its own numbers.
+// The unit that includes this one for the fires around the pot sets its own numbers.
 #ifndef FIRE_UPDATE
 #define FIRE_UPDATE MagicUpdateFire
 #define FIRE_SPRITE g_MagicFireSprite
@@ -12,7 +12,7 @@
 #define FIRE_GLOW_SCALE 0x2000
 #define FIRE_FORWARD 900 // towards the camera
 #define FIRE_GLOW_SHIFT 5
-#define FIRE_ON_FOG
+#define FIRE_ON_DISC
 #endif
 
 #define FIRE_FADE 8 // frames
@@ -37,7 +37,7 @@ void FIRE_UPDATE(void) {
     s32 frames;
     s32 value; // several short-lived numbers: the original keeps all of them in one register
 
-#ifdef FIRE_ON_FOG
+#ifdef FIRE_ON_DISC
     rot.vx = 0;
     rot.vy = g_MagicFireAngles[index];
     rot.vz = 0;
@@ -46,12 +46,12 @@ void FIRE_UPDATE(void) {
     pos.vy = -200;
     pos.vz = -2600;
     ApplyMatrix(&mat, &pos, (VECTOR*)mat.t);
-    CompMatrix(&g_MagicWorldMat, &g_MagicFogMat, &view);
+    CompMatrix(&g_MagicWorldMat, &g_MagicDiscMat, &view);
     CompMatrix(&view, &mat, &mat);
 #else
-    pos.vx = g_MagicIngredientX[index];
+    pos.vx = g_MagicPotFireX[index];
     pos.vy = 10;
-    pos.vz = g_MagicIngredientZ[index];
+    pos.vz = g_MagicPotFireZ[index];
     ApplyMatrix(&g_MagicPotMat, &pos, (VECTOR*)mat.t);
     mat.t[0] += g_MagicPotMat.t[0];
     mat.t[1] += g_MagicPotMat.t[1];
@@ -61,7 +61,7 @@ void FIRE_UPDATE(void) {
     if (slot->frame < FIRE_FADE) {
         level = slot->frame * 10;
     } else {
-#ifdef FIRE_ON_FOG
+#ifdef FIRE_ON_DISC
         frames = g_MagicFireFrames[index];
         level = FIRE_FADE * 10;
         if (slot->frame >= frames - FIRE_FADE) {
@@ -100,7 +100,7 @@ void FIRE_UPDATE(void) {
     SCRATCH_MODEL->color = 0x1000 - (level << FIRE_GLOW_SHIFT);
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
-#ifndef FIRE_ON_FOG
+#ifndef FIRE_ON_DISC
     if (SCRATCH_MODEL->color < 0) {
         SCRATCH_MODEL->color = 0;
     }
@@ -117,7 +117,7 @@ void FIRE_UPDATE(void) {
     if (SCRATCH_MODEL->color < 0) {
         SCRATCH_MODEL->color = 0;
     }
-#ifdef FIRE_ON_FOG
+#ifdef FIRE_ON_DISC
     if (SCRATCH_MODEL->color > 0x1000) {
         SCRATCH_MODEL->color = 0x1000;
     }

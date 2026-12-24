@@ -12,7 +12,7 @@ typedef struct {
     s16 angle;
     s16 kind;
     s16 scale;
-    s16 speed;
+    s16 speed; // only cleared
     s16 target;
     s16 pad1E;
 } MagicBlastEffect;

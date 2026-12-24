@@ -50,8 +50,8 @@ void SnowUpdateHud(void) {
     SnowDrawSpeed(g_SnowSpeedDigits, 50, SNOW_CLOCK_Y);
 }
 
-// The faster the rider goes, the higher the wind sounds.
-void SnowUpdateWindPitch(void) {
+// The faster the rider goes, the faster the music plays.
+void SnowUpdateMusicTempo(void) {
     if (!(g_SnowFrameCounter & 0xF)) {
         g_AkaoCmd.opcode = AKAO_SET_TEMPO;
         g_AkaoCmd.params[0] = g_SnowRider.speed >> 5;
@@ -92,27 +92,29 @@ void SnowCalcRunScore(void) {
     g_SnowScore[SNOW_SCORE_TOTAL] = g_SnowScore[SNOW_SCORE_TECHNIQUE] + score + balloons;
 }
 
+// The ranks for the points of a run have the names of their pictures, but the one for all the points says "COOL!". The
+// Japanese pictures say "passed" for GOOD, "do your best" for AWFUL and scold for BAD.
 // The Japanese versions have one more limit for each course, and a rank of its own for all the points
 // (in the first one on every course but one, in the international one only on the last course).
 #ifdef RETAIL_JP
 #define SNOW_RANK_LIMITS 9
 #define SNOW_RANK_PERFECT (g_SnowCourseChoice != 2 ? 9 : 0)
 #define SNOW_RANK_GOOD 10
-#define SNOW_RANK_FAIR 11
-#define SNOW_RANK_POOR 8
+#define SNOW_RANK_AWFUL 11
+#define SNOW_RANK_BAD 8
 #elif defined(RETAIL_JP_INT)
 #define SNOW_RANK_LIMITS 9
 #define SNOW_RANK_PERFECT 9
 #define SNOW_RANK_PERFECT_LAST 12
 #define SNOW_RANK_GOOD 10
-#define SNOW_RANK_FAIR 11
-#define SNOW_RANK_POOR 8
+#define SNOW_RANK_AWFUL 11
+#define SNOW_RANK_BAD 8
 #else
 #define SNOW_RANK_LIMITS 8
 #define SNOW_RANK_PERFECT 8
 #define SNOW_RANK_GOOD 9
-#define SNOW_RANK_FAIR 10
-#define SNOW_RANK_POOR 11
+#define SNOW_RANK_AWFUL 10
+#define SNOW_RANK_BAD 11
 #endif
 
 // The time that every rank has to beat, in decimal digits like SnowTime.
@@ -158,9 +160,9 @@ s32 SnowGetRank(void) {
             return SNOW_RANK_GOOD;
         }
         if (value >= 30) {
-            return SNOW_RANK_FAIR;
+            return SNOW_RANK_AWFUL;
         }
-        return SNOW_RANK_POOR;
+        return SNOW_RANK_BAD;
     }
     rows = g_SnowRankLimits - 1; // the courses count from 1
     limit = rows[g_SnowCourseChoice];

@@ -5,7 +5,7 @@
 void MagicDrawBlast(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
 
-    g_MagicBlast.frameIndex = effect->frame;
+    g_MagicBlast.frameIndex = effect->frame; // to 17, one too far: g_MagicForward stands there and draws nothing
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 17) {

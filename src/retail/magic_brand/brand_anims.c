@@ -4,7 +4,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-SPRITE_ANIM_OF(2, 2) g_BrandSlashAnim = {
+SPRITE_ANIM_OF(2, 2) g_BrandBoltAnim = {
     SPRITE_ANIM_MARK, 2, {
         {0, 2, {
             SPRITE_QUAD(0, -24, -256, 0, 0, TEXTURE_PAGE, PALETTE(0), 48, 48, 128, 127),
@@ -17,8 +17,8 @@ SPRITE_ANIM_OF(2, 2) g_BrandSlashAnim = {
     },
 };
 
-// g_MagicSmokeFrameCount is its number of frames.
-SPRITE_ANIM(8) g_MagicSmokeA = {
+// g_MagicSparkFrameCount is its number of frames.
+SPRITE_ANIM(8) g_MagicSparkA = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(0, -16, -16, 48, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         SPRITE_FRAME(0, -16, -16, 80, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
@@ -31,7 +31,7 @@ SPRITE_ANIM(8) g_MagicSmokeA = {
     },
 };
 
-SPRITE_ANIM(8) g_MagicSmokeB = {
+SPRITE_ANIM(8) g_MagicSparkB = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_FLIP_U, -16, -16, 48, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         SPRITE_FRAME(SPRITE_FLIP_U, -16, -16, 80, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),

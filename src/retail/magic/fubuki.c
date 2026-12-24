@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "hit_draw.h"
+#include "effect_prims.h"
 
 // A blizzard: snow streams over the screen, a white cone blows at the target and clouds of
 // snow roll past it.
@@ -65,7 +66,7 @@ void MagicDrawFog(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     g_MagicFog.color.r = g_MagicFog.color.g = g_MagicFog.color.b = g_MagicFogLevel * 16;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, (u_long*)g_cDb->otStage, 1, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFog, g_cDb->otStage, 1, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += 4;
         effect->pos.vy += 4;
@@ -89,8 +90,8 @@ void MagicAddFlakes(s16 level) {
 
     for (i = 0; i < FLAKE_COUNT; i++) {
         tile = g_BattlePrim;
-        tile->code = 0x6A;
-        *(s32*)tile = 2 << 24;
+        tile->code = PRIM_TILE_1 | PRIM_TRANS;
+        *(s32*)tile = PRIM_LENGTH(2);
         tile->x0 = g_MagicFlakes[i].x;
         tile->y0 = g_MagicFlakes[i].y;
         tile->r0 = grey * 16;

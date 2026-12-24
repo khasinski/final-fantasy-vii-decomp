@@ -70,7 +70,6 @@ static SPRITE_ANIM(16) s_PuffAnim9 = {
 };
 
 SpriteRenderDesc g_MagicPuff = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-// The code uses the first 3.
 SpriteAnim* g_MagicPuffAnims[10] = {
     (SpriteAnim*)&s_PuffAnim0,
     (SpriteAnim*)&s_PuffAnim1,
@@ -92,13 +91,13 @@ VECTOR g_MagicWaveScale = {0x1800, 0x1800, 0x1800};
 ModelRenderDesc g_MagicWave = {
     g_Jammer2RingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicChipFrames[7] = {
-    (SpriteAnim*)&s_ChipAnim0,
-    (SpriteAnim*)&s_ChipAnim1,
-    (SpriteAnim*)&s_ChipAnim2,
-    (SpriteAnim*)&s_ChipAnim3,
-    (SpriteAnim*)&s_ChipAnim4,
-    (SpriteAnim*)&s_ChipAnim5,
-    (SpriteAnim*)&s_ChipAnim6,
+SpriteRenderDesc g_MagicRing = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteAnim* g_MagicRingFrames[7] = {
+    (SpriteAnim*)&s_RingAnim0,
+    (SpriteAnim*)&s_RingAnim1,
+    (SpriteAnim*)&s_RingAnim2,
+    (SpriteAnim*)&s_RingAnim3,
+    (SpriteAnim*)&s_RingAnim4,
+    (SpriteAnim*)&s_RingAnim5,
+    (SpriteAnim*)&s_RingAnim6,
 };

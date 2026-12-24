@@ -30,7 +30,7 @@ SVECTOR* g_MagicSmokeShapes[SMOKE_SHAPES] = {
     g_Bioga2SmokeVertices13, g_Bioga2SmokeVertices14, g_Bioga2SmokeVertices15,
 };
 
-static SPRITE_ANIM(7) s_BubbleAnim = {
+static SPRITE_ANIM(7) s_SlimeAnim = {
     SPRITE_ANIM_MARK, 7, {
         SPRITE_CELL(32, 0, 0, 0, TEXTURE_PAGE, PALETTE(0)),
         SPRITE_FRAME(0, -16, -16, 48, 16, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
@@ -42,7 +42,7 @@ static SPRITE_ANIM(7) s_BubbleAnim = {
     },
 };
 
-static SPRITE_ANIM(6) s_SplashAnim = {
+static SPRITE_ANIM(6) s_BubblesAnim = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_CELL(32, SPRITE_TRANS, 0, 4, TEXTURE_PAGE, PALETTE(1)),
         SPRITE_FRAME(SPRITE_TRANS, -24, -24, 32, 128, TEXTURE_PAGE, PALETTE(1), 48, 48, 48, 48),
@@ -55,5 +55,5 @@ static SPRITE_ANIM(6) s_SplashAnim = {
 
 ModelRenderDesc g_MagicSmoke = {g_Bioga2SmokeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicSmokeMatrix = {{{0x2500, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2500}}, {0, 0, 0}};
-SpriteRenderDesc g_MagicBubble = {(SpriteAnim*)&s_BubbleAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSplash = {(SpriteAnim*)&s_SplashAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSlime = {(SpriteAnim*)&s_SlimeAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBubbles = {(SpriteAnim*)&s_BubblesAnim, {128, 128, 128, SPRITE_POLY}};

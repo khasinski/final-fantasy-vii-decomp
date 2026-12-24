@@ -106,7 +106,7 @@ void MagicDrawLaunch(void) {
 }
 
 // One of the shower: flies into the target and sticks there until all of them have arrived.
-void MagicDrawRain(void) {
+void MagicDrawShower(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -220,7 +220,7 @@ void MagicUpdateReturn(void) {
     UPDATE_THROW_HIT(effect, 20, 0x159);
 }
 
-void MagicUpdateRain(void) {
+void MagicUpdateShower(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
     VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
@@ -240,7 +240,7 @@ void MagicUpdateRain(void) {
         child->spin = 700;
     }
     if (effect->frame >= 7 && effect->frame < 14) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRain)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShower)];
         child->pos = g_MagicTargetPos;
         radius = g_BattleModels[g_MagicFirstTarget].collisionRadius;
         child->pos.vx += rand() % (radius * 2) - radius;
@@ -371,25 +371,8 @@ void MagicUpdateVolley(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicThrowEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-
-    effect->startFrame = EFFECT_DONE;
-    AIM_THROW(rotation, matrix);
-    switch (g_MagicWeaponVariant) {
-    case 0:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrow)];
-        break;
-    case 1:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateReturn)];
-        break;
-    case 2:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRain)];
-        break;
-    case 3:
-        effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateVolley)];
-        break;
-    }
-    effect->u.lifetime = 0;
+    BEGIN_THROW(THROW_VARIANT(0, MagicUpdateThrow)
+                THROW_VARIANT(1, MagicUpdateReturn)
+                THROW_VARIANT(2, MagicUpdateShower)
+                THROW_VARIANT(3, MagicUpdateVolley));
 }

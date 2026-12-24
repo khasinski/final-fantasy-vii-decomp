@@ -1,100 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
 
-// The red trail that the blade of the scythe leaves in the air. A swing keeps the last places of the blade in a ring;
-// the parts between them fade with their age. The blow at one target leaves straight quads, the sweep over a group
-// leaves arcs around the reaper that drift outwards.
-#define DEATH_POINTS 9 // along a blade
-#define DEATH_BLADE_BONE 6
-
-// Of the sweep: from the reaper to both ends of the blade, and how far these drift in a frame.
-#define FAN_INNER 300
-#define FAN_OUTER 4400
-#define FAN_HEIGHT 700
-#define FAN_INNER_SPEED 800
-#define FAN_OUTER_SPEED 1600
-#define ARC_SHIFT 7 // an arc is an angle of 0x80
-
-#define FIXED_MUL(a, b) (((a) * (b)) >> 12)
-
-enum { TRAIL_DARK, TRAIL_COLOR, TRAIL_LAST_COLOR };
-
-// Works out the trail between two blades, in the scratchpad.
-typedef struct {
-    s32 pad0;
-    s32 depthCue;
-    s32 depth;
-    s32 flag;
-    SVECTOR grip; // these two relative to the middle of the swing
-    SVECTOR tip;
-    SVECTOR lastGrip;
-    SVECTOR lastTip;
-    s32 points[10];
-    s32 depths[10];
-    s32 lastPoints[10];
-    s32 lastDepths[10];
-    s32 lastDepth;
-    s32 colors[3]; // of the oldest blade, of this one and of the one before
-    s32 gripRadius;
-    s32 tipRadius;
-    s32 gripStep;
-    s32 tipStep;
-    MATRIX rotation;
-    VECTOR direction;
-    VECTOR nextDirection;
-    VECTOR axis;
-} MagicDeathTrail;
-
-#define DEATH_TRAIL ((MagicDeathTrail*)0x1F800000)
-
-typedef struct {
-    SVECTOR grip;
-    SVECTOR tip;
-} MagicDeathArc;
+// Draws the trail of death_swing.c.
 
 extern SVECTOR g_MagicDeathPoints[DEATH_POINTS];
-extern SVECTOR g_MagicDeathGrip; // both ends of the blade, in the space of its bone
-extern SVECTOR g_MagicDeathTip;
-extern MagicDeathArc g_MagicDeathArcs[];
 
-// After a blade is written: goes on to the next place of the ring, and drops the oldest blade when it is full.
-#define KEEP_BLADE()                                                                                                   \
-    write++;                                                                                                           \
-    count++;                                                                                                           \
-    if (count >= DEATH_SLASHES) {                                                                                      \
-        count = DEATH_SLASHES;                                                                                         \
-    }                                                                                                                  \
-    if (write >= DEATH_SLASHES) {                                                                                      \
-        write = 0;                                                                                                     \
-    }                                                                                                                  \
-    if (write == read) {                                                                                               \
-        g_MagicDeathBlades[write].tip.pad = 0;                                                                         \
-        count--;                                                                                                       \
-        read = write + 1;                                                                                              \
-        if (count < 0) {                                                                                               \
-            count = 0;                                                                                                 \
-        }                                                                                                              \
-        if (read >= DEATH_SLASHES) {                                                                                   \
-            read = 0;                                                                                                  \
-        }                                                                                                              \
-    }                                                                                                                  \
-    g_MagicDeathBladeWrite = write;                                                                                    \
-    g_MagicDeathBladeRead = read;                                                                                      \
-    g_MagicDeathBladeCount = count;
-
-// No new blade: the oldest one goes.
-#define DROP_BLADE()                                                                                                   \
-    if (g_MagicDeathBladeRead != g_MagicDeathBladeWrite) {                                                             \
-        read = g_MagicDeathBladeRead;                                                                                  \
-        g_MagicDeathBlades[read].tip.pad = 0;                                                                          \
-        read++;                                                                                                        \
-        if (read >= DEATH_SLASHES) {                                                                                   \
-            read = 0;                                                                                                  \
-        }                                                                                                              \
-        g_MagicDeathBladeRead = read;                                                                                  \
-    }
-
-// Eight quads between the points of the last two calls below.
+// Eight quads between the points of the last two calls of MagicProjectDeathPoints.
 void MagicAddDeathRibbon(MagicDeathTrail* trail, s32 color, s32 lastColor) {
     POLY_G4* prim = g_MagicPrimBuffer;
     s32 depth;

@@ -13,7 +13,7 @@ extern s32 g_OilPuddleModel6[];
 extern s32 g_OilPuddleModel7[];
 extern s32 g_OilPuddleModel8[];
 
-// not used
+// not used: a drop that grows into a long jet
 static SPRITE_ANIM(8) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_TRANS, 0, -16, 0, 0, PAGE(2, 896, 0), PALETTE(0), 64, 64, 32, 32),

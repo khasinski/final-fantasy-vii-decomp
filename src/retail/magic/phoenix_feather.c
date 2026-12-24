@@ -7,12 +7,23 @@
 
 extern SVECTOR g_MagicFeatherCorners[4];
 
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    s32 pad20[8];
+    long otz;
+    long p;
+    long flag;
+} MagicFeatherWork;
+
+#define FEATHER_WORK ((MagicFeatherWork*)0x1F800000)
+
 // A tall strip that opens, then leans over and closes.
 void MagicDrawFeather(void) {
-    MATRIX* matrix = SCRATCH_MATRIX;
-    s32* otz = (s32*)0x1F800040;
-    s32* p = (s32*)0x1F800044;
-    s32* flag = (s32*)0x1F800048;
+    MATRIX* matrix = &FEATHER_WORK->matrix;
+    long* otz = &FEATHER_WORK->otz;
+    long* p = &FEATHER_WORK->p;
+    long* flag = &FEATHER_WORK->flag;
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     POLY_F4* prim;
     s32 frame;
@@ -53,9 +64,9 @@ void MagicDrawFeather(void) {
     for (i = 0; i < SEGMENTS; i++) {
         *otz = RotAverage4(&g_MagicFeatherCorners[0], &g_MagicFeatherCorners[1], &g_MagicFeatherCorners[2],
             &g_MagicFeatherCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
-            (long*)p, (long*)flag);
+            p, flag);
         if (!(*flag & GTE_CLIP_FLAGS)) {
-            prim->tag = 5 << 24;
+            prim->tag = PRIM_LENGTH(5);
             *(u32*)&prim->r0 = (PRIM_POLY_F4 | PRIM_TRANS) << 24 | 0x408080;
             AddPrim(&g_cDb->ot[*otz >> 2], prim);
             prim++;

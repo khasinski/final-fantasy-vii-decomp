@@ -17,23 +17,23 @@ extern s32 g_TriangleRingModel2[];
 extern s32 g_TriangleRingModel3[];
 extern s32 g_TriangleRingModel4[];
 
-static SPRITE_ANIM(12) s_SmokeAnim0 = {
+static SPRITE_ANIM(12) s_WebAnim0 = {
 #include "../magic/anim_sprite_12.h"
 };
 
-static SPRITE_ANIM(12) s_SmokeAnim1 = {
-#include "../magic/anim_smoke_12.h"
+static SPRITE_ANIM(12) s_WebAnim1 = {
+#include "../magic/anim_sprite_12_flip_u.h"
 };
 
-static SPRITE_ANIM(12) s_SmokeAnim2 = {
-#include "../magic/anim_smoke_12_2.h"
+static SPRITE_ANIM(12) s_WebAnim2 = {
+#include "../magic/anim_sprite_12_flip_v.h"
 };
 
-static SPRITE_ANIM(12) s_SmokeAnim3 = {
-#include "../magic/anim_smoke_12_3.h"
+static SPRITE_ANIM(12) s_WebAnim3 = {
+#include "../magic/anim_sprite_12_flip_uv.h"
 };
 
-static SPRITE_ANIM(8) s_SmokeAnim4 = {
+static SPRITE_ANIM(8) s_SparkAnim = {
 #include "../magic/anim_sprite_8.h"
 };
 
@@ -82,13 +82,13 @@ static SPRITE_ANIM(2) s_FlashAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicSmoke = {0, {96, 96, 96, SPRITE_POLY}};
-SpriteAnim* g_MagicSmokeAnims[5] = {
-    (SpriteAnim*)&s_SmokeAnim0,
-    (SpriteAnim*)&s_SmokeAnim1,
-    (SpriteAnim*)&s_SmokeAnim2,
-    (SpriteAnim*)&s_SmokeAnim3,
-    (SpriteAnim*)&s_SmokeAnim4,
+SpriteRenderDesc g_MagicBurst = {0, {96, 96, 96, SPRITE_POLY}};
+SpriteAnim* g_MagicBurstAnims[5] = {
+    (SpriteAnim*)&s_WebAnim0,
+    (SpriteAnim*)&s_WebAnim1,
+    (SpriteAnim*)&s_WebAnim2,
+    (SpriteAnim*)&s_WebAnim3,
+    (SpriteAnim*)&s_SparkAnim,
 };
 ModelRenderDesc g_MagicPulseModel = {
     g_TrianglePulseModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,

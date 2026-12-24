@@ -24,6 +24,7 @@ volatile s32 g_JetInitMarker;
 void* g_JetScratch60;
 void* g_JetScratch64;
 s32 g_JetTrackSegmentsCrossed;
+// The third corners of the triangles in JET_MODEL_BEAM_ORIGINS; no code reads them.
 s16 g_JetBeam0Vertex2X;
 s16 g_JetBeam0Vertex2Y;
 s16 g_JetBeam1Vertex2X;
@@ -139,6 +140,7 @@ static MATRIX g_JetCameraRollMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0
 static SVECTOR g_JetCameraRoll = {0, 0, 0, 0};
 static VECTOR g_JetCameraPos = {0, 0, 0, 0};
 VECTOR g_JetCameraPosCopy = {0, 0, 0, 0};
+// Set by the game, but no code reads these two.
 static VECTOR g_JetInitialOffset = {0, 0, 0, 0};
 static VECTOR g_JetDebugOffset = {0, 0, 0, 0};
 static s32 g_JetUnusedPair[2] = {0, 0}; // No code reads these eight bytes; the type is a guess.
@@ -281,7 +283,7 @@ void JetDrawCartAndProjectBeams(JetBuffer* db, RideNode* node, s16 otIndex, s32 
     // Not used, but the frame has the room of these two locals of JetDrawObjectAndCheckHit.
     s16 xs[JET_BOX_FACES];
     s16 ys[JET_BOX_FACES];
-    u_long screen[12];
+    u_long screen[12]; // JetProject3Points sets three; the size comes from the frame
     MATRIX* m;
 
     m = g_JetWorldMatrix;
@@ -498,7 +500,8 @@ static void JetDrawEnergyGauge(void) {
     g_JetBufferPtr->prims.g4Cursor = poly;
 }
 
-// Show the turning model and the points of the object that was hit last. Both blink for the last 50 frames.
+// Show the turning model and the points of the object that was destroyed last, unless it was the UFO. Both blink for
+// the last 50 frames.
 static void JetDrawScorePopup(JetBuffer* db, s16 modelId, s32 rotationX, s32 rotationY, s32 rotationZ) {
     // Never set: the model has no object, and JetDrawNodeUI does not use it. The original passes a register that holds
     // nothing; NULL or a call without this argument gives other code.
@@ -693,7 +696,8 @@ static void JetLoadAssets(void) {
         ;
 }
 
-// Upload the nine loaded TIMs and build the sprite tpage/clut tables. The game never draws sprites 2, 3, 4 and 6.
+// Upload the nine loaded TIMs and build the sprite tpage/clut tables. The game never draws sprites 2, 3, 4 and 6; 6 is
+// the texture of the track, whose numbers JetDrawTrackQuad has itself.
 static void JetSpriteTablesInit(void) {
     TIM_IMAGE timimg;
     u_long** tims;
@@ -880,8 +884,8 @@ static void JetTrackPathLoad(s32 pathIndex, s32 unused) {
 // Empty in the game, and nothing calls it.
 static void JetUnusedHook(void) {}
 
-// Read the pad: move the cursor, fire and pause. The debug mode, g_JetAimMode 0, changes the fog and the speed instead;
-// nothing in the game turns it on.
+// Read the pad: move the cursor, fire and pause. The debug mode, g_JetAimMode 0, changes the speed instead, and the fog
+// distances and g_JetDebugOffset without any effect, because MINI_Jet sets the fog only once. Nothing turns it on.
 static void JetInputUpdate(void) {
     u32 pad;
 

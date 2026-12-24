@@ -14,13 +14,14 @@
 // On the first course every kind of prop has its own copy of the function that does so, called ...Fade or Fallen. On
 // the second one all of them use SnowPropFallen.
 
-// The kinds of balloons. The first game has no stars, and there the ring gives no points.
+// The kinds of balloons: red, blue, green, yellow and gray. The first game has no gray ones, and there a yellow one
+// gives no points and does nothing else.
 enum {
     SNOW_BALLOON_1_POINT,
     SNOW_BALLOON_3_POINTS,
     SNOW_BALLOON_5_POINTS,
-    SNOW_BALLOON_RING, // starts a time trial
-    SNOW_BALLOON_STARS // the slope pushes twice as much
+    SNOW_BALLOON_TIME_TRIAL, // starts a time trial
+    SNOW_BALLOON_SPEED_UP // the slope pushes twice as much
 };
 
 // Every kind of balloon has its own CLUT. The upper half of the flags of a balloon makes it transparent.
@@ -52,8 +53,8 @@ typedef struct {
     /* 0x08 */ u32 drawMode;
     /* 0x0C */ u32 drawFlags;
     /* 0x10 */ s16 hitRadius; // 0 for props that cannot be hit
-    /* 0x12 */ s16 hitAbove;
-    /* 0x14 */ s16 hitBelow;
+    /* 0x12 */ s16 hitAbove; // how high the rider can be and still hit it
+    /* 0x14 */ s16 highFrom; // the height from which the rider counts as high for hitState
     /* 0x16 */ u8 hitState[4]; // new rider state by speed and height, 0 for none
     /* 0x1A */ SVECTOR rot;    // pad is set while the matrix is up to date
     /* 0x22 */ s16 pad22;
@@ -72,7 +73,7 @@ typedef struct SnowProp {
     /* 0x02 */ s16 section;
     /* 0x04 */ SnowPropInit init;
     /* 0x4C */ MATRIX matrix;
-    /* 0x6C */ VECTOR velocity; // pad is the direction of a walker
+    /* 0x6C */ VECTOR velocity; // pad is the parameter with the X a walker goes to
     /* 0x7C */ s32 hitVx;
     /* 0x80 */ s32 hitVz;
     /* 0x84 */ s16 timer;
@@ -82,12 +83,12 @@ typedef struct SnowProp {
 } SnowProp;
 
 // Everything else in a template is zero until the prop is placed.
-#define SNOW_PROP_TILTED(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, tilt, \
+#define SNOW_PROP_TILTED(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, highFrom, hitState, tilt, \
                          update) \
-    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {tilt}, 0, {0}, \
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, highFrom, hitState, {tilt}, 0, {0}, \
      update, {0}}
-#define SNOW_PROP(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, hitBelow, hitState, update) \
-    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, hitBelow, hitState, {0}, 0, {0}, update, {0}}
+#define SNOW_PROP(model, subModel, scaleShift, drawMode, hitRadius, hitAbove, highFrom, hitState, update) \
+    {model, subModel, scaleShift, 0, drawMode, 0, hitRadius, hitAbove, highFrom, hitState, {0}, 0, {0}, update, {0}}
 // The new state of a slow rider who is low and who is high, and of a fast one.
 #define SNOW_HITS(low, high, fastLow, fastHigh) {low, high, fastLow, fastHigh}
 #define SNOW_HITS_TOUCH_ONLY {SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS, SNOW_EFFECT_PASS}
@@ -168,9 +169,9 @@ static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
 void SnowPropBounce(SnowProp* prop);
 void SnowPropFadeOut(SnowProp* prop);
 void SnowPropIcicleWait(SnowProp* prop);
-void SnowPropMoogleIdle(SnowProp* prop);
+void SnowPropFigureIdle(SnowProp* prop);
 void SnowPropObstacle(SnowProp* prop);
-void SnowPropSnowman(SnowProp* prop);
+void SnowPropIgloo(SnowProp* prop);
 void SnowPropSway(SnowProp* prop);
 void SnowPropWobble(SnowProp* prop);
 

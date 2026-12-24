@@ -3,9 +3,8 @@
 #include "summon_camera.h"
 #include "view.h"
 
-// The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops, with a flash, a
-// shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
-#define EFFECT_MODEL 3
+// The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops before a black
+// backdrop, with a shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
 
 // The phases of the attack, which begins one frame late.
 #define SHADOW_FRAMES 15
@@ -29,7 +28,7 @@
 
 #define DUST_RADIUS 3500
 #define DUST_FRAMES 16
-#define FLASH_FRAMES 12
+#define BACKDROP_FRAMES 12
 #define SHAKE_FRAMES 30
 #define SHAKE_HEIGHT 500
 
@@ -52,8 +51,8 @@ extern MATRIX g_MagicView;
 extern MagicDebuchoEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim* g_MagicDustFrames[16];
-extern TILE g_MagicFlash[2];
-extern s32 g_MagicFlashIndex;
+extern TILE g_MagicBackdrop[2];
+extern s32 g_MagicBackdropIndex;
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneRotation;
 extern s16 g_MagicCameraNear[];
@@ -92,7 +91,7 @@ void MagicDrawShadow(void) {
     SetRotMatrix(g_MagicShadowView);
     SetTransMatrix(g_MagicShadowView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, (u_long*)g_cDb->otShadow, 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -199,19 +198,20 @@ void MagicDropModel(void) {
     if (g_BattlePaused) {
         return;
     }
-    g_BattleModels[EFFECT_MODEL].rootTrans.vy += FALL_HEIGHT / FALL_FRAMES;
+    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += FALL_HEIGHT / FALL_FRAMES;
     if (++effect->frame >= FALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
-void MagicDrawFlash(void) {
+// Black over the stage and its shadows, behind everything else.
+void MagicDrawBackdrop(void) {
     MagicDebuchoEffect* effect = CURRENT_EFFECT;
 
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicFlash[g_MagicFlashIndex]);
-    g_MagicFlashIndex ^= 1;
+    AddPrim(&g_cDb->ot[0xFFF], &g_MagicBackdrop[g_MagicBackdropIndex]);
+    g_MagicBackdropIndex ^= 1;
     if (!g_BattlePaused) {
-        if (++effect->frame >= FLASH_FRAMES) {
+        if (++effect->frame >= BACKDROP_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -246,7 +246,7 @@ void MagicUpdateDebucho(void) {
         } else if ((frame -= LOAD_FRAMES) < DROP_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDropModel);
-                BattleEffectRegister(MagicDrawFlash);
+                BattleEffectRegister(MagicDrawBackdrop);
             }
         } else if ((frame -= DROP_FRAMES) < LANDED_FRAMES) {
             if (frame >= LANDING_DELAY) {
@@ -259,13 +259,13 @@ void MagicUpdateDebucho(void) {
                     }
                 } else if ((frame -= STAY_FRAMES) < FADE_FRAMES) {
                     if (frame == 0) {
-                        g_BattleModels[EFFECT_MODEL].colorR = g_BattleModels[EFFECT_MODEL].colorG =
-                            g_BattleModels[EFFECT_MODEL].colorB = 0;
-                        for (i = 0; i < g_BattleModels[EFFECT_MODEL].numBones; i++) {
-                            g_BattleModels[EFFECT_MODEL].boneFlags[i] |= 8;
+                        g_BattleModels[EFFECT_MODEL_SLOT].colorR = g_BattleModels[EFFECT_MODEL_SLOT].colorG =
+                            g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0;
+                        for (i = 0; i < g_BattleModels[EFFECT_MODEL_SLOT].numBones; i++) {
+                            g_BattleModels[EFFECT_MODEL_SLOT].boneFlags[i] |= MODEL_SEMI_TRANS;
                         }
                     }
-                    g_BattleModels[EFFECT_MODEL].blendAlpha = (frame << 12) / FADE_FRAMES;
+                    g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = (frame << 12) / FADE_FRAMES;
                     if (frame == FADE_FRAMES - 1) {
                         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
                     }

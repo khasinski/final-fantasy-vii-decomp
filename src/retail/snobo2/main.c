@@ -47,7 +47,7 @@ extern s16 g_SnowPauseChoice;
 
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
-void SnowUpdateWindPitch(void);
+void SnowUpdateMusicTempo(void);
 #ifdef RETAIL_JP
 void SnowDrawRunMenu(s16 choice);
 void SnowDrawTrialMenu(s16 choice);
@@ -154,7 +154,7 @@ void SnowMainRun(void) {
         }
     }
     if (g_SnowTimeTrial) {
-        SnowUpdateWindPitch();
+        SnowUpdateMusicTempo();
         SnowRecordGhostFrame();
         SnowUpdateGhost();
     }
@@ -393,7 +393,7 @@ void SnowMainGoal(void) {
         break;
     }
     if (g_SnowFinish.newRecord) {
-        SnowDrawFinishBanner(g_SnowFinish.bannerFrame++);
+        SnowDrawCourseRecordBanner(g_SnowFinish.bannerFrame++);
     }
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;

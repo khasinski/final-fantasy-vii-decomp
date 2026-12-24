@@ -62,7 +62,7 @@ void MagicDrawWave(void) {
     if (!g_BattlePaused) {
         from = g_MagicWaveFrom;
         to = g_MagicWaveTo;
-        vertices = (SVECTOR*)(g_MagicWaveModel + 1);
+        vertices = MODEL_VERTICES(g_MagicWaveModel);
         count = g_MagicWaveModel[0];
         count /= 8;
         for (i = 0; i < count; i++) {
@@ -84,7 +84,7 @@ void MagicDrawWave(void) {
                 dust->type = PUFF_DUST;
             }
         }
-        g_BattleCameraTarget.vy += (s16)(effect->frame % 2) * 16 - 8;
+        g_BattleCameraTarget.vy += effect->frame % 2 * 16 - 8;
         if (effect->frame >= WAVE_FRAMES - 7) {
             g_MagicWaveLevel--;
         }

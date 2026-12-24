@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-
 void MagicDrawBeamRing(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
 

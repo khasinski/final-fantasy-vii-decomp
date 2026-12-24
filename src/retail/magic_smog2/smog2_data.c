@@ -8,7 +8,7 @@ static SPRITE_ANIM(1) s_PuffAnim = {
     },
 };
 
-// not used
+// not used: the picture of the wisps in strips of eight lines; MagicAddWisp draws it without an animation
 static SPRITE_ANIM(16) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -64, 0, 0, 0, PAGE(1, 960, 0), PALETTE(4), 128, 128, 8, 8),
@@ -91,15 +91,15 @@ static SPRITE_ANIM(12) s_SmokeAnim2 = {
 };
 
 static SPRITE_ANIM(12) s_SmokeAnim3 = {
-#include "../magic/anim_smoke_12.h"
+#include "../magic/anim_sprite_12_flip_u.h"
 };
 
 static SPRITE_ANIM(12) s_SmokeAnim4 = {
-#include "../magic/anim_smoke_12_2.h"
+#include "../magic/anim_sprite_12_flip_v.h"
 };
 
 static SPRITE_ANIM(12) s_SmokeAnim5 = {
-#include "../magic/anim_smoke_12_3.h"
+#include "../magic/anim_sprite_12_flip_uv.h"
 };
 
 static SPRITE_ANIM(8) s_SmokeAnim6 = {

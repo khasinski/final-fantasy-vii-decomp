@@ -2,7 +2,7 @@
 #include "tifa.h"
 #include "model_prims.h"
 #include "spad_stack.h"
-#include "gte_far_color.h"
+#include <psxsdk/inline_c.h>
 
 typedef struct {
     u16 v0;
@@ -44,7 +44,7 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
     TifaFT3Face* face = list->faces;
     s32 count = list->count;
     s32 shift = 14 - ctx->otShift;
-    s32 flags = ctx->flags; // 1: both sides, 2: fades to the grey of the face
+    s32 flags = ctx->flags;
     u32 grey;
     s32 i;
 
@@ -59,12 +59,12 @@ void* MagicAddFT3ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT3List* list, s
             gte_nclip();
             *(u16*)&prim->u2 = face->uv2;
             gte_stopz(&ctx->opz);
-            if (ctx->opz > 0 || (flags & 1)) {
+            if (ctx->opz > 0 || (flags & DRAW_BOTH_SIDES)) {
                 gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
                 gte_avsz3();
                 gte_stotz(&ctx->otz);
                 grey = face->grey;
-                if (flags & 2) {
+                if (flags & DRAW_FADE_TO_GREY) {
                     gte_SetFarColor(grey, grey, grey);
                 } else {
                     ctx->color = (grey << 16) | (grey << 8) | grey;
@@ -88,7 +88,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
     TifaFT4Face* face = list->faces;
     s32 count = list->count;
     s32 shift = 14 - ctx->otShift;
-    s32 flags = ctx->flags; // 1: both sides, 2: fades to the grey of the face
+    s32 flags = ctx->flags;
     u32 grey;
     s32 i;
 
@@ -105,7 +105,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
             *(u16*)&prim->u2 = face->uv2;
             *(u16*)&prim->u3 = face->uv3;
             gte_stopz(&ctx->opz);
-            if (ctx->opz > 0 || (flags & 1)) {
+            if (ctx->opz > 0 || (flags & DRAW_BOTH_SIDES)) {
                 gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
                 gte_ldv0(&ctx->origin);
                 gte_rtps();
@@ -113,7 +113,7 @@ void* MagicAddFT4ModelPrims(TifaDrawCtx* ctx, u8* vertices, TifaFT4List* list, s
                 gte_avsz4();
                 gte_stotz(&ctx->otz);
                 grey = face->grey;
-                if (flags & 2) {
+                if (flags & DRAW_FADE_TO_GREY) {
                     gte_SetFarColor(grey, grey, grey);
                 } else {
                     ctx->color = (grey << 16) | (grey << 8) | grey;

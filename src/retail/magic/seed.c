@@ -5,7 +5,7 @@
 
 extern VECTOR g_MagicSeedScale;
 extern ModelRenderDesc g_MagicSeed;
-extern ModelRenderDesc g_MagicSeedHalf;
+extern ModelRenderDesc g_MagicSmallSeed;
 
 void MagicDrawSeed(void) {
     MATRIX matrix;
@@ -31,7 +31,7 @@ void MagicDrawSeed(void) {
     if (effect->shape != 0) {
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSeed, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSeedHalf, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSmallSeed, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         if (effect->frame == HIT_FRAME) {
@@ -109,7 +109,7 @@ void MagicUpdatePath(void) {
         child->pos.vx += rand() % 800 - 400;
         child->pos.vy += rand() % 800 - 400;
         child->pos.vz += rand() % 800 - 400;
-        child->shape = 0x3000;
+        child->shape = 0x3000; // never read: a puff has a fixed size
         child->depth = -g_BattleModels[g_BattleHitActor].collisionRadius;
     }
     if (++effect->frame == 40) {

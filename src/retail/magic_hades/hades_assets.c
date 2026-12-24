@@ -19,8 +19,8 @@ s32 g_MagicGlowModel[] = {
 #include "magic_hades/g_MagicGlowModel.inc"
 };
 
-s32 g_MagicFogModel[] = {
-#include "magic_hades/g_MagicFogModel.inc"
+s32 g_MagicDiscModel[] = {
+#include "magic_hades/g_MagicDiscModel.inc"
 };
 
 s32 g_MagicPillarModel[] = {

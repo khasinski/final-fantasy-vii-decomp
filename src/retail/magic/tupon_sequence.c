@@ -76,7 +76,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 35) < 15) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnTuponRocks);
+                BattleEffectRegister(MagicSpawnClouds);
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {

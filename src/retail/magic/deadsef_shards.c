@@ -8,7 +8,6 @@
 #define LEAVE_TIME 20
 #define ACTOR_LENGTH 3700 // along z
 #define SPLIT_TIME 450 // between the first shard and the last one
-#define SHARDS_FRAMES 510
 
 typedef struct {
     VECTOR world[4];

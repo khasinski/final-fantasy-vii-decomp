@@ -2,14 +2,15 @@
 #include "run.h"
 #include "run_time.h"
 
-#define SNOW_GOAL_SECTION 278
+// Before the first fork, because the balloons at the start of the last courses depend on the score.
+#define SNOW_SCORE_SECTION 278
 
 extern s16 g_SnowTechScore;
 extern s16 g_SnowTimeScore;
 
-// Scores the run once, when the rider passes the goal.
-void SnowCheckGoal(void) {
-    if (!g_SnowRunScored && g_SnowCurSec == SNOW_GOAL_SECTION) {
+// Scores the run once, when the rider reaches that section.
+void SnowScoreBeforeFork(void) {
+    if (!g_SnowRunScored && g_SnowCurSec == SNOW_SCORE_SECTION) {
         SnowCalcRunScore();
     }
 }

@@ -41,9 +41,9 @@ extern VECTOR g_MagicShardScale;
     corners[1] = MODEL_VERTEX(pool, face.ft3[1].v1);                                                                   \
     corners[2] = MODEL_VERTEX(pool, face.ft3[1].v2);                                                                   \
     gte_stflg(&flag);                                                                                                  \
-    if (!(flag & GTE_CLIP_FLAGS) && shard->fade < SHARD_FADE_END) {                                                  \
+    if (!(flag & GTE_CLIP_FLAGS) && shard->fade < SHARD_FADE_END) {                                                    \
         gte_avsz3();                                                                                                   \
-        prim->tag = 7 << 24;                                                                                           \
+        prim->tag = PRIM_LENGTH(7);                                                                                    \
         gte_stotz(&otz);                                                                                               \
         addPrim(&ot[otz >> (14 - shift)], prim);                                                                       \
         gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);                                                                   \
@@ -51,7 +51,7 @@ extern VECTOR g_MagicShardScale;
         PRIM_HALF(prim->u1) = face.ft3->uv1;                                                                           \
         PRIM_HALF(prim->u2) = face.ft3->uv2;                                                                           \
         prim->tpage = tpage;                                                                                           \
-        rgb = *(s16*)&face.ft3->grey;                                                                                  \
+        rgb = *(s16*)&face.ft3->grey; /* read together with attr, which must be 0 for it */                            \
         rgb = MODEL_GREY(0, rgb);                                                                                      \
         if (shard->fade < SHARD_FADE_START) {                                                                          \
             PRIM_WORD(prim->r0) = rgb | (MODEL_FT3_CODE << 24);                                                        \
@@ -66,8 +66,8 @@ extern VECTOR g_MagicShardScale;
     }
 
 // Draws the triangles of a model, each at its shard. The shards come to rest on the ground.
-void* MagicAddBouncingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* view,
-                              MagicShard* shard) {
+void* MagicAddLandingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* view,
+                            MagicShard* shard) {
     s32 flag;
     s32 otz;
     s32 rgb;
@@ -160,7 +160,7 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer,
             gte_stsxy(&quad->x3);
             gte_avsz4();
             gte_stotz(&otz);
-            quad->tag = 9 << 24;
+            quad->tag = PRIM_LENGTH(9);
             addPrim(&ot[otz >> (14 - shift)], quad);
             PRIM_WORD(quad->u0) = face.ft4->uv0;
             PRIM_HALF(quad->u1) = face.ft4->uv1;

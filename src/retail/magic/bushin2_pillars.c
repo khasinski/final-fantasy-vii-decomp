@@ -33,7 +33,7 @@ void MagicDrawBushinPillar(void) {
             g_MagicPillarScale.vy += (20 - effect->frame) * 100;
         }
         if (effect->frame < 48) {
-            MagicSpawnBushinSparks(&effect->pos, 600, -100, 4);
+            MagicSpawnBushinDust(&effect->pos, 600, -100, 4);
         }
         if (effect->frame >= PILLAR_FADE_FRAME) {
             g_MagicPillarAlpha -= 16;
@@ -63,7 +63,7 @@ void MagicDrawBushinWaveA(void) {
     g_MagicWaveModelA.color = (rsin(effect->frame << 7) * 0x80) >> 12;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWaveModelA, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        MagicSpawnBushinSparks(&effect->pos, 600, -100, 1);
+        MagicSpawnBushinDust(&effect->pos, 600, -100, 1);
         if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }

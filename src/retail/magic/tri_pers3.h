@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-extern void* g_BattlePrim;
 extern SVECTOR g_MagicTriVerts[3];
 
 POLY_G3* MagicProjectTriG3(void);

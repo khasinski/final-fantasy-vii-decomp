@@ -11,7 +11,7 @@
 #define GLINT_FRAME 25
 #define GATHER_FRAME 28
 #define RAIN_FRAME 40
-#define FIRST_HIT_FRAME 50 // then every third frame
+#define FIRST_HIT_FRAME 50 // from here one target is hit in every frame that three divides
 #define LIGHTEN_FRAME 67
 #define ATTACK_FRAMES 75
 
@@ -84,85 +84,50 @@ void MagicUpdateBlasts(void) {
     }
 }
 
-void MagicDrawRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-    VECTOR scale;
+// A ring that turns and grows, both slower and slower, then fades.
+#define DRAW_RING(function, ringModel)                                                                                 \
+    void function(void) {                                                                                              \
+        MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;                                                    \
+        SVECTOR rotation;                                                                                              \
+        MATRIX matrix;                                                                                                 \
+        VECTOR scale;                                                                                                  \
+                                                                                                                       \
+        rotation.vx = 0;                                                                                               \
+        rotation.vy = effect->yaw;                                                                                     \
+        rotation.vz = 0;                                                                                               \
+        RotMatrix(&rotation, &matrix);                                                                                 \
+        matrix.t[0] = effect->pos.vx;                                                                                  \
+        matrix.t[1] = effect->pos.vy;                                                                                  \
+        matrix.t[2] = effect->pos.vz;                                                                                  \
+        scale.vx = scale.vy = scale.vz = effect->size;                                                                 \
+        ScaleMatrix(&matrix, &scale);                                                                                  \
+        CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);                                                            \
+        SetRotMatrix(&matrix);                                                                                         \
+        SetTransMatrix(&matrix);                                                                                       \
+        SCRATCH_MODEL->model = ringModel;                                                                              \
+        SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
+        SCRATCH_MODEL->color = 128;                                                                                    \
+        SCRATCH_MODEL->uvOffset = 0;                                                                                   \
+        SCRATCH_MODEL->tpage = BLEND_ADD;                                                                              \
+        SCRATCH_MODEL->clut = 0;                                                                                       \
+        if (effect->frame >= 8) {                                                                                      \
+            SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;                                                     \
+        }                                                                                                              \
+        g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);                      \
+        if (effect->frame >= 16) {                                                                                     \
+            effect->startFrame = EFFECT_DONE;                                                                          \
+        }                                                                                                              \
+        if (!g_BattlePaused) {                                                                                         \
+            effect->yaw += effect->spin;                                                                               \
+            effect->spin -= effect->spin / 5;                                                                          \
+            effect->size += effect->growth;                                                                            \
+            effect->growth -= effect->growth >> 2;                                                                     \
+            effect->frame++;                                                                                           \
+        }                                                                                                              \
+    }
 
-    rotation.vx = 0;
-    rotation.vy = effect->yaw;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
-    SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 8) {
-        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 16) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->yaw += effect->spin;
-        effect->spin -= effect->spin / 5;
-        effect->size += effect->growth;
-        effect->growth -= effect->growth >> 2;
-        effect->frame++;
-    }
-}
-
-void MagicDrawBackRing(void) {
-    MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
-    SVECTOR rotation;
-    MATRIX matrix;
-    VECTOR scale;
-
-    rotation.vx = 0;
-    rotation.vy = effect->yaw;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &matrix);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicBackRingModel;
-    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
-    SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
-    SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= 8) {
-        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
-    }
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 16) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        effect->yaw += effect->spin;
-        effect->spin -= effect->spin / 5;
-        effect->size += effect->growth;
-        effect->growth -= effect->growth >> 2;
-        effect->frame++;
-    }
-}
+DRAW_RING(MagicDrawRing, g_MagicRingModel)
+DRAW_RING(MagicDrawBackRing, g_MagicBackRingModel)
 
 void MagicDrawShock(void) {
     MagicMeteorRing* effect = (MagicMeteorRing*)CURRENT_EFFECT;
@@ -179,7 +144,7 @@ void MagicDrawShock(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicShockModel;
@@ -252,7 +217,7 @@ void MagicDrawPillar(void) {
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->height;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicPillarModel;
@@ -260,7 +225,7 @@ void MagicDrawPillar(void) {
     SCRATCH_MODEL->uvOffset = 0;
     level = 128;
     SCRATCH_MODEL->color = level;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = level - (effect->frame - 12) * 16;

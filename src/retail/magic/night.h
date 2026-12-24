@@ -9,6 +9,7 @@
 #define GLOW_PAD_SHADED_SIZE 4
 #include "glow_quads.h"
 #include "trail.h"
+#include "wrap_cylinder.h"
 
 #define SOUL_COUNT 4
 #define SOUL_TRAIL_LENGTH 8
@@ -24,23 +25,22 @@ typedef struct {
     s16 height; // or the roll of a ring
     s16 heightGrowth;
     s16 size;
-    s16 growth;   // or the climb of a soul, or the palette of the smoke
+    s16 growth;   // or the climb of a soul, or the palette of a swirl
     s16 duration; // or the number of the soul
     s16 wait;
 } MagicNightEffect;
 
 #define NIGHT_GLOW ((GlowWork*)0x1F800000)
+#define WRAP_WORK ((WrapWork*)0x1F800000)
 
 extern MagicNightEffect g_BattleEffectSlots[];
 extern s32 g_MagicSoulModel[];
 extern s32 g_MagicPillarModel[];
 extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicSoul;
-extern SpriteRenderDesc g_MagicSmoke;
+extern SpriteRenderDesc g_MagicSwirl;
 extern MagicTrail g_MagicTrails[SOUL_COUNT];
 extern SVECTOR g_MagicTrailPoints[SOUL_COUNT][20];
-
-void MagicWrapPillar(void* work);
 
 void MagicDrawSoul(void);
 void MagicUpdateAttack(void);

@@ -141,7 +141,7 @@ magic_bioga1 * *g_MagicLayerShapes+0x4 s32 model g_Bioga1LayerModel6
 magic_bioga1 * *g_MagicLayerShapes+0x8 s32 model g_Bioga1LayerModel7
 magic_bioga1 * *g_MagicLayerShapes+0xc s32 model g_Bioga1LayerModel8
 magic_bioga2 * @ u_long tim g_MagicTexture
-magic_bioga2 * @ u_long tim g_MagicSplashTexture
+magic_bioga2 * @ u_long tim g_MagicBubblesTexture
 magic_bioga2 * *g_MagicSmoke+0x0 s32 model g_Bioga2SmokeModel
 magic_bioga2 * *g_MagicSmokeShapes+0x0 s16*4 746 g_Bioga2SmokeVertices1
 magic_bioga2 * *g_MagicSmokeShapes+0x4 s16*4 746 g_Bioga2SmokeVertices2
@@ -530,7 +530,7 @@ magic_hades * @ u_long tim g_MagicTexture
 magic_hades * @ s32 model g_MagicBurstModel
 magic_hades * @ s32 model g_MagicPotModel
 magic_hades * @ s32 model g_MagicGlowModel
-magic_hades * @ s32 model g_MagicFogModel
+magic_hades * @ s32 model g_MagicDiscModel
 magic_hades * @ s32 model g_MagicPillarModel
 magic_hades * @ s32 model g_MagicBrewModel
 magic_hades * @ s32 model g_MagicHitModel
@@ -722,7 +722,7 @@ magic_knights * *g_MagicPillar+0x0 s32 model g_KnightsPillarModel
 magic_knights * *g_MagicTunnelA+0x0 s32 model g_KnightsTunnelAModel
 magic_knights * + s32 model g_KnightsUnusedSquareAModel
 magic_knights * + s32 model g_KnightsUnusedSquareBModel
-magic_knights * *g_MagicOutRay+0x0 s32 model g_KnightsOutRayModel
+magic_knights * *g_MagicInwardRay+0x0 s32 model g_KnightsRayModel
 magic_knights * @ s32 model g_MagicPulseBall
 magic_knights * @ s32 model g_MagicPulseHalo
 magic_knights * *g_MagicTunnelGlow+0x0 s32 model g_KnightsTunnelGlowModel
@@ -838,8 +838,8 @@ magic_mrain * @ s32 model g_MagicRingModel
 magic_mrain * @ s32 model g_MagicBackRingModel
 magic_mrain * @ s32 model g_MagicShockModel
 magic_mrain * @ s32 model g_MagicGatherModel
-magic_mrain * *g_MagicMeteorHalo+0x0 s32 model g_MrainMeteorHaloModel
-magic_mrain * *g_MagicMeteor+0x0 s32 model g_MrainMeteorModel
+magic_mrain * *g_MagicMeteorRock+0x0 s32 model g_MrainMeteorRockModel
+magic_mrain * *g_MagicMeteorFlame+0x0 s32 model g_MrainMeteorFlameModel
 magic_mrain * @ s32 unit g_MagicEntryData
 magic_mytyg * @ u_long tim g_MagicTexture
 magic_mytyg * @ s32 model g_MagicDisc
@@ -1096,13 +1096,13 @@ magic_satan * @ u_long tim g_MagicTimData
 magic_satan * @ s32 model g_MagicGlowModel
 magic_satan * @ s32 model g_MagicSpiritModel
 magic_satan * @ s32 model g_MagicTerrainModel
-magic_satan * + s32 model g_MagicTerrainBentModel
+magic_satan * + s32 model g_MagicTerrainOpenModel
 magic_satan * + s32 model g_MagicTerrainRestModel
 magic_scope * @ u_long tim g_MagicTexture
 magic_scope * @ s32 model g_MagicBeamWideModel
 magic_scope * @ s32 model g_MagicBeamModel
 magic_sdust * @ u_long tim g_MagicTexture
-magic_sdust * @ s32 model g_MagicBannerModel
+magic_sdust * @ s32 model g_MagicShootingStarModel
 magic_sdust * @ s32 model g_MagicRingModel
 magic_sdust * @ s32 unit g_MagicEntryData
 magic_seald * @ u_long tim g_MagicTexture
@@ -1112,10 +1112,10 @@ magic_search * @ u_long tim g_MagicTexture
 magic_search * @ s32 model g_MagicBeamWideModel
 magic_search * @ s32 model g_MagicBeamModel
 magic_seed * *g_MagicSeed+0x0 s32 model g_SeedSeedModel
-magic_seed * *g_MagicSeedHalf+0x0 s32 model g_SeedSeedHalfModel
-magic_seed * @ u_long tim g_MagicPuffTexture
+magic_seed * *g_MagicSmallSeed+0x0 s32 model g_SeedSmallSeedModel
+magic_seed * @ u_long tim g_MagicSmallSeedTexture
 magic_seed * @ u_long tim g_MagicSeedTexture
-magic_seed * @ u_long tim g_MagicSeedHalfTexture
+magic_seed * @ u_long tim g_MagicPuffTexture
 magic_seija * @ u_long tim g_MagicTexture
 magic_seija * @ s32 model g_MagicOuterPillar
 magic_seija * @ s32 model g_MagicInnerPillar
@@ -1352,7 +1352,7 @@ magic_vahamut0 * *g_MagicCloudAModel+0x0 s32 model g_Vahamut0CloudAModel
 magic_vahamut0 * *g_MagicCloudBModel+0x0 s32 model g_Vahamut0CloudBModel
 magic_vahamut0 * *g_MagicPlanetAModel+0x0 s32 model g_Vahamut0PlanetAModel
 magic_vahamut0 * *g_MagicPlanetBModel+0x0 s32 model g_Vahamut0PlanetBModel
-magic_vahamut0 * *g_MagicBeamModel+0x0 s32 model g_Vahamut0BeamModel
+magic_vahamut0 * *g_MagicStreakModel+0x0 s32 model g_Vahamut0StreakModel
 magic_vahamut0 * *g_MagicFlareModel+0x0 s32 model g_Vahamut0FlareModel
 magic_vahamut0 * *g_MagicRingModel+0x0 s32 model g_Vahamut0RingModel
 magic_vahamut0 * *g_MagicGlowModel+0x0 s32 model g_Vahamut0GlowModel

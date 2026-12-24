@@ -27,12 +27,12 @@ s32 g_MagicGatherModel[] = {
 #include "magic_mrain/g_MagicGatherModel.inc"
 };
 
-s32 g_MrainMeteorHaloModel[] = {
-#include "magic_mrain/g_MrainMeteorHaloModel.inc"
+s32 g_MrainMeteorRockModel[] = {
+#include "magic_mrain/g_MrainMeteorRockModel.inc"
 };
 
-s32 g_MrainMeteorModel[] = {
-#include "magic_mrain/g_MrainMeteorModel.inc"
+s32 g_MrainMeteorFlameModel[] = {
+#include "magic_mrain/g_MrainMeteorFlameModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

@@ -29,7 +29,7 @@ void SnowPropIcicleWait(SnowProp* prop) {
             prop->init.hitRadius = 0x40;
         }
         prop->init.hitAbove = 0x100;
-        prop->init.hitBelow = 0x100;
+        prop->init.highFrom = 0x100;
     }
 }
 

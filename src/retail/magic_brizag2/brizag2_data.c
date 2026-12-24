@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect brizag2, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/brizag2.h"
 #include "../magic/brizag_pillar.h"
 #include "../magic/brizag_rounds.h"
 
-extern SpriteAnim g_Brizag2FlakeAnim;
-extern SpriteAnim g_Brizag2SnowAnim;
+extern SpriteAnim g_Brizag2VapourAnim;
+extern SpriteAnim g_Brizag2DustAnim;
 
 s32 g_MagicPillarColors[4 * PILLAR_PALETTES] = {
 #include "../magic/brizag_pillar_colors.h"
@@ -41,7 +42,7 @@ BattleSpriteDesc g_MagicFlareSprites[] = {
     {-80, -80, 192, 0, 63, 63, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 489)},
 };
 // of each part: its sprite, its place on the line of the flare (0x1000: the end), its size
-s32 g_MagicFlareParts[30] = {
+s32 g_MagicFlareParts[FLARE_PARTS * 3] = {
     0, 0x2C0, 0x1280,
     1, 0x310, 0x1100,
     2, 0xA00, 0xE00,
@@ -54,8 +55,8 @@ s32 g_MagicFlareParts[30] = {
     7, 0x200, 0x1000,
 };
 VECTOR g_MagicNeedleWay = {0, -0x1000, 0};
-SpriteRenderDesc g_MagicFlake = {&g_Brizag2FlakeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicNeedle = {&g_Brizag2FlakeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSnow = {&g_Brizag2SnowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlake = {&g_Brizag2VapourAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicNeedle = {&g_Brizag2VapourAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSnow = {&g_Brizag2DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 
 #include "../magic/brizag_spike_tables.h"

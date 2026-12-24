@@ -31,21 +31,21 @@ void MagicDrawClouds(void) {
         }
     }
 
-    RotMatrixYXZ(&effect->rotA, &g_MagicCloudWork->mat);
-    g_MagicCloudWork->mat.t[0] = g_MagicCloudWork->mat.t[1] = g_MagicCloudWork->mat.t[2] = 0;
-    ScaleMatrix(&g_MagicCloudWork->mat, &g_MagicCloudAScale);
-    CompMatrix(&g_MagicView, &g_MagicCloudWork->mat, &g_MagicCloudWork->mat);
-    SetRotMatrix(&g_MagicCloudWork->mat);
-    SetTransMatrix(&g_MagicCloudWork->mat);
+    RotMatrixYXZ(&effect->rotA, &g_MagicCloudWork->matrix);
+    g_MagicCloudWork->matrix.t[0] = g_MagicCloudWork->matrix.t[1] = g_MagicCloudWork->matrix.t[2] = 0;
+    ScaleMatrix(&g_MagicCloudWork->matrix, &g_MagicCloudAScale);
+    CompMatrix(&g_MagicView, &g_MagicCloudWork->matrix, &g_MagicCloudWork->matrix);
+    SetRotMatrix(&g_MagicCloudWork->matrix);
+    SetTransMatrix(&g_MagicCloudWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCloudAModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
 
-    RotMatrixYXZ(&effect->rotB, &g_MagicCloudWork->mat);
-    g_MagicCloudWork->mat.t[0] = g_MagicCloudWork->mat.t[1] = g_MagicCloudWork->mat.t[2] = 0;
-    ScaleMatrix(&g_MagicCloudWork->mat, &g_MagicCloudBScale);
-    CompMatrix(&g_MagicView, &g_MagicCloudWork->mat, &g_MagicCloudWork->mat);
-    SetRotMatrix(&g_MagicCloudWork->mat);
-    SetTransMatrix(&g_MagicCloudWork->mat);
+    RotMatrixYXZ(&effect->rotB, &g_MagicCloudWork->matrix);
+    g_MagicCloudWork->matrix.t[0] = g_MagicCloudWork->matrix.t[1] = g_MagicCloudWork->matrix.t[2] = 0;
+    ScaleMatrix(&g_MagicCloudWork->matrix, &g_MagicCloudBScale);
+    CompMatrix(&g_MagicView, &g_MagicCloudWork->matrix, &g_MagicCloudWork->matrix);
+    SetRotMatrix(&g_MagicCloudWork->matrix);
+    SetTransMatrix(&g_MagicCloudWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCloudBModel, &g_cDb->ot[0xFFB], 0, g_BattlePrim);
 
     if (!g_BattlePaused) {

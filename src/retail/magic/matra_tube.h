@@ -31,7 +31,7 @@ void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance) {
     work->corners[3].vx = -radius;
     work->corners[3].vy = 0;
     work->corners[3].vz = 0;
-    CompMatrix(&g_BattleWorldView, &work->matrix, &work->view);
+    CompMatrix(&g_BattleWorldView.m, &work->matrix, &work->view);
     TUBE_SET_MATRIX(&work->view);
     gte_ldv3(&work->corners[0], &work->corners[1], &work->corners[2]);
     gte_rtpt();

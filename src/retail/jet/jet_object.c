@@ -10,7 +10,7 @@ enum JetObjectType {
     JET_OBJ_ROTATOR = 0,          // rotates at a fixed per-axis rate, optionally moving along its path
     JET_OBJ_FLYER = 1,            // follows its path, turned to face along it
     JET_OBJ_BALLOON = 2,          // rises along its path, leaning to a random tilt
-    JET_OBJ_STARFIELD = 3,        // follows the camera, drawn behind everything
+    JET_OBJ_STARFIELD = 3,        // follows the camera, sorted 1000 slots farther than its depth
     JET_OBJ_STALACTITE = 4,       // hangs still, then falls
     JET_OBJ_SPINNER = 5,          // follows its path, spinning at a fixed rate
     JET_OBJ_FLIP_UNUSED = 7,      // same behaviour as JET_OBJ_FLIP; not used by the ride
@@ -26,7 +26,7 @@ enum JetObjectType {
     JET_OBJ_TRIGGERED = 17,       // waits at its path start until a track segment, then follows the path once
     JET_OBJ_INCOMING = 100,       // flies at the camera; costs 5 points unless shot in time
     JET_OBJ_IMPACT_BURST = 201,   // spawns an impact every frame for 20 frames
-    JET_OBJ_IMPACT = 202,         // spawned where a shot lands
+    JET_OBJ_IMPACT = 202,         // drifts and spins for 50 frames, at an object that was hit or destroyed
     JET_OBJ_FRAGMENT = 203,       // flung fast out of a destroyed target for 50 frames
     JET_OBJ_STATIC = 230,         // stays where it spawned; can be shot
     JET_OBJ_SCORE_CHECK = 250,    // ends the ride below a score threshold
@@ -45,15 +45,15 @@ SVECTOR* g_JetLastPath;
 s32 g_JetLastPathLen;
 s32 g_JetNextSpawnSegment;
 s32 g_JetSpawnIndex;
-u16 g_JetNextFreeObject;
-u16 g_JetObjectFreeList[JET_OBJECTS];
+s16 g_RideNextFreeObject;
+s16 g_RideObjectFreeList[JET_OBJECTS];
 JetObject g_JetSpawnTemplate;
 JetObject g_JetObjects[JET_OBJECTS];
-s16 g_JetObjectCount;
+s16 g_RideObjectCount;
 s16 g_JetPopupPoints;
 
-static s16 JetObjectIndexAlloc(void);
-static void JetObjectIndexFree(s16 index);
+static s16 RideObjectIndexAlloc(void);
+static void RideObjectIndexFree(s16 index);
 static void JetObjectCreate(s16 x, s16 y, s16 z, s16 type, s16 modelId);
 static void JetObjectDamage(JetObject* object);
 static void JetObjectAwardPoints(JetObject* obj);
@@ -69,9 +69,9 @@ void JetObjectsInit(void) {
         obj[i].index = -1;
         obj[i].active = 0;
     }
-    g_JetNextFreeObject = 0;
-    for (i = 0; i < LEN(g_JetObjectFreeList); i++) {
-        g_JetObjectFreeList[i] = i + 1;
+    g_RideNextFreeObject = 0;
+    for (i = 0; i < LEN(g_RideObjectFreeList); i++) {
+        g_RideObjectFreeList[i] = i + 1;
     }
     g_JetShotPower = 128;
     g_JetFiring = 0;
@@ -80,7 +80,7 @@ void JetObjectsInit(void) {
     g_JetCursorY = 120;
     g_JetNextSpawnSegment = 0;
     g_JetSpawnIndex = 0;
-    g_JetObjectCount = 0;
+    g_RideObjectCount = 0;
 }
 
 inline void JetObjectPathLoad(u8 pathIndex, u8 pathType) {
@@ -158,7 +158,6 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     JetObject* parentObj;
     JetObject* box;
     s16 index;
-    s32 rawId;
     s16 modelId;
     s16 maxX;
     s16 minX;
@@ -167,21 +166,20 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     s16 minZ;
     s16 maxZ;
 
-    if (g_JetObjectCount < LEN(g_JetObjects) - 1) {
-        g_JetObjectCount = g_JetObjectCount + 1;
-        index = JetObjectIndexAlloc();
+    if (g_RideObjectCount < LEN(g_JetObjects) - 1) {
+        g_RideObjectCount = g_RideObjectCount + 1;
+        index = RideObjectIndexAlloc();
         g_JetObjects[index] = *spawn;
         obj = &g_JetObjects[index];
-        rawId = spawn->state.modelId;
-        modelId = rawId;
+        modelId = spawn->state.modelId;
         obj->active = 1;
         obj->index = index;
         if (parentIndex == 0) {
-            obj->node = RideNodeAlloc(rawId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
+            obj->node = RideNodeAlloc(modelId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
                                       spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         } else {
             parentObj = &g_JetObjects[parentIndex];
-            obj->node = RideNodeAlloc(rawId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
+            obj->node = RideNodeAlloc(modelId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
                                       spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
         minX = g_RideModelInfo[modelId].boundsMin.vx;
@@ -201,29 +199,7 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     return index;
 }
 
-inline void JetObjectFree(JetObject* object) {
-    if (object->index != -1) {
-        g_JetObjectCount--;
-        RideNodeFree(object->node);
-        JetObjectIndexFree(object->index);
-        object->index = -1;
-        object->active = 0;
-    }
-}
-
-static s16 JetObjectIndexAlloc(void) {
-    s16 index;
-
-    index = g_JetNextFreeObject;
-    g_JetNextFreeObject = g_JetObjectFreeList[index];
-
-    return index;
-}
-
-static void JetObjectIndexFree(s16 index) {
-    g_JetObjectFreeList[index] = g_JetNextFreeObject;
-    g_JetNextFreeObject = index;
-}
+#include "../ride_objects.inc"
 
 // Spawn the objects scheduled for every track segment reached this frame.
 static void JetObjectsSpawnScheduled(void) {
@@ -390,7 +366,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->vars.incoming.step++;
             }
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             step = objState->vars.incoming.step;
@@ -441,7 +417,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->life = 0;
             }
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             if (objState->hit) {
@@ -469,7 +445,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             }
             JET_ADVANCE_ON_PATH(objState);
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             RidePathSample(objState->vars.path.pathPos, obj->path, &obj->position, 0);
@@ -495,7 +471,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             }
             JET_ADVANCE_ON_PATH(objState);
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             RidePathSample(objState->vars.path.pathPos, obj->path, &obj->position, 0);
@@ -526,7 +502,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             }
             JET_ADVANCE_ON_PATH(objState);
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             JetTrackSample(g_JetCameraPathPos + 4 * JET_TRACK_STEP, 10, &obj->position, &obj->rotation);
@@ -551,7 +527,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->vars.stalactite.fallSpeed += 4;
             }
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             obj->position.vy += objState->vars.stalactite.fallSpeed;
@@ -596,7 +572,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                     }
                 }
             } else {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_BALLOON:
@@ -632,7 +608,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->rotation.vx = objState->vars.balloon.tilt;
             obj->rotation.vy += objState->params.balloon.yawStep;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             RidePathSample(objState->vars.balloon.pathPos, obj->path, &obj->position, 0);
@@ -654,7 +630,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                     JetObjectDamage(obj);
                 }
             } else {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_FLIP_UNUSED:
@@ -685,7 +661,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                     JetObjectDamage(obj);
                 }
             } else {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_EXPLOSION:
@@ -693,7 +669,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             for (j = 0; j < objState->params.burst.debrisCount; j++) {
                 JetObjectCreateUnscheduled(13382, -10000, 8395, JET_OBJ_DEBRIS, JET_MODEL_DEBRIS);
             }
-            JetObjectFree(obj);
+            RideObjectFree(obj);
             // falls through into the debris behaviour below
         case JET_OBJ_DEBRIS:
             if (objState->needsInit == 1) {
@@ -716,7 +692,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->rotation.vz += 200;
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_FIREWORK:
@@ -732,7 +708,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->life = 0;
             }
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 break;
             }
             obj->position.vy -= objState->params.firework.riseSpeed;
@@ -766,7 +742,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->rotation.vz += 200;
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_ERUPTION:
@@ -806,7 +782,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                     JetObjectDamage(obj);
                 }
             } else {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_ERUPTION_DEBRIS:
@@ -830,7 +806,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->position.vz += objState->vars.eruptionDebris.velZ;
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_ERUPTION_FLAME:
@@ -849,7 +825,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             }
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_STARFIELD:
@@ -874,7 +850,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_IMPACT, JET_MODEL_DEBRIS);
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_IMPACT:
@@ -897,7 +873,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->rotation.vz += 20;
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_FRAGMENT:
@@ -920,7 +896,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             obj->rotation.vz += 0;
             objState->life--;
             if (objState->life == 0) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_SPEED_CHANGE:
@@ -938,7 +914,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 JetObjectCreateUnscheduled(0, 0, 0, JET_OBJ_RIDE_END, JET_MODEL_PLACEHOLDER);
             }
             if (objState->age > objState->params.speedChange.frames) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_STOP:
@@ -962,7 +938,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->vars.stop.accelerating = 1;
             }
             if (objState->vars.stop.accelFrame > objState->params.stop.accelFrames) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case JET_OBJ_RIDE_START:
@@ -978,7 +954,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             shade = ~(objState->age * 2);
             JET_DRAW_FADE(db, shade, fade, tpagePrim);
             if (objState->age >= 126) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 g_JetSpeed = JET_START_SPEED;
             }
             break;
@@ -994,7 +970,7 @@ void JetObjectsUpdate(JetBuffer* db) {
             shade = objState->age * 2;
             JET_DRAW_FADE(db, shade, fade, tpagePrim);
             if (objState->age >= 128) {
-                JetObjectFree(obj);
+                RideObjectFree(obj);
                 g_JetSpeed = JET_START_SPEED;
                 g_JetDrawEnabled = 0;
                 g_JetExit = 1;
@@ -1008,22 +984,11 @@ void JetObjectsUpdate(JetBuffer* db) {
                 JetObjectCreateUnscheduled(
                     obj->position.vx, obj->position.vy, obj->position.vz, JET_OBJ_SPEED_CHANGE, JET_MODEL_BLUE_PLANE);
             }
-            JetObjectFree(obj);
+            RideObjectFree(obj);
             break;
         }
-        obj->node->m.t[0] = obj->position.vx;
-        obj->node->m.t[1] = obj->position.vy;
-        obj->node->m.t[2] = obj->position.vz;
         order = g_JetObjectRotOrder;
-        if (order == 0) {
-            RotMatrixYXZ(&obj->rotation, &obj->node->m);
-        }
-        if (order == 1) {
-            RotMatrixZYX(&obj->rotation, &obj->node->m);
-        }
-        if (order == 2) {
-            RotMatrix(&obj->rotation, &obj->node->m);
-        }
+        RIDE_PLACE_OBJECT(obj, order);
         if (drawMode == 0) {
             JetDrawObjectAndCheckHit(db, obj->node, otIndex, unusedArg, obj);
         }

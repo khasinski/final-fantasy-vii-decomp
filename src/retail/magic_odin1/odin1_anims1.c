@@ -2,7 +2,7 @@
 // The animations of the effect odin1, between its pictures and models.
 #include "../magic/effect_data.h"
 
-// not used
+// not used: the pictures of g_MagicSmokeFrames, but added to the background instead of subtracted
 static SPRITE_ANIM(16) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(0, 0, PAGE(1, 768, 0), getClut(128, 480)),

@@ -122,15 +122,16 @@ s16 CondorCheckCollision(CondorUnit* unit, CondorUnit* other, s16 dir) {
     return way | side;
 }
 
-// Nothing calls this. Finds a way past the units that touch this one. The result is 0 when there is none, 1 when it
-// has moved a pixel aside, and 0x80 when nothing is in the way.
+// Nothing calls this. Moves a unit that goes at a slant along the only way that the ones it touches leave open. The
+// result is 1 when it has moved a pixel, 0 when all the ways that it goes are open, and 0x80 when it touches none or
+// they leave no way open.
 s16 CondorResolveUnitCollision(CondorUnit* unit) {
-    s16 blocked;
+    s16 openCount;
     s16 open;
     s16 dir;
     s16 i;
 
-    blocked = 0;
+    openCount = 0;
     open = 0;
     dir = 0;
     if (unit->vel.vy != 0) {
@@ -150,14 +151,14 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
     for (i = 0; i < g_CondorHitCount; i++) {
         open |= CondorCheckCollision(unit, g_CondorHits[i].unit, dir);
         if (open != 0) {
-            blocked++;
+            openCount++;
         }
     }
-    if (open == 0 && blocked == 0) {
+    if (open == 0 && openCount == 0) {
         if (!(unit->flags & CONDOR_UNIT_ASIDE)) {
             return 0x80;
         }
-        open = unit->lastHitDir;
+        open = unit->asideWay;
     }
     if ((open & (CONDOR_UP | CONDOR_DOWN)) && (open & (CONDOR_LEFT | CONDOR_RIGHT))) {
         return 0;
@@ -197,7 +198,7 @@ s16 CondorResolveUnitCollision(CondorUnit* unit) {
         return 0;
     }
     if (i != 0) {
-        unit->lastHitDir = open;
+        unit->asideWay = open;
         unit->flags |= CONDOR_UNIT_ASIDE;
     }
     return i;

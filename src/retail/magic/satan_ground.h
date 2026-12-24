@@ -17,7 +17,7 @@ typedef struct {
     u_long* ot;
     s32 otLen;
     void* prim;
-    s32 flags;
+    s32 flags; // GROUND_*; while the ground is looked for: g_MagicSceneFlipped
     u32 tpage; // in the upper half
     s32 opz;
     s32 pad1C;

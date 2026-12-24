@@ -26,8 +26,8 @@ static SPRITE_ANIM(3) s_ShardAnim0 = {
     },
 };
 
-// g_MagicGlintFrames is its number of frames.
-static SPRITE_ANIM(8) s_GlintAnim = {
+// g_MagicBlastFrames is its number of frames.
+static SPRITE_ANIM(8) s_BlastAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(0, -24, -24, 8, 8, PAGE(1, 768, 0), PALETTE(0), 48, 48, 48, 48),
         SPRITE_FRAME(0, -24, -24, 72, 8, PAGE(1, 768, 0), PALETTE(0), 48, 48, 48, 48),
@@ -40,7 +40,7 @@ static SPRITE_ANIM(8) s_GlintAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicGlint = {(SpriteAnim*)&s_GlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBlast = {(SpriteAnim*)&s_BlastAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicShard = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicShardAnimations[3] = {
     (SpriteAnim*)&s_ShardAnim0,

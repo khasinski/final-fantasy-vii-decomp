@@ -241,7 +241,7 @@ static void* AddQuads(HadesDrawCtx* ctx, u8* pool, s32* list, s32 reach) {
 }
 
 // Draws a disc up to the distance `reach` from its centre.
-void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 reach) {
+void* MagicDrawDiscModel(HadesDrawCtx* ctx, s32 reach) {
     s32* model = ctx->model;
     u8* pool = MODEL_POOL(model);
     u16* list = (u16*)(pool + *model);

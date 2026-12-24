@@ -16,7 +16,7 @@ extern s32 g_Bioga1LayerModel7[];
 extern s32 g_Bioga1LayerModel8[];
 extern s32 g_Bioga1DomeModel[];
 
-static SPRITE_ANIM(7) s_BubbleAnim = {
+static SPRITE_ANIM(7) s_SlimeAnim = {
     SPRITE_ANIM_MARK, 7, {
         SPRITE_CELL(32, 0, 0, 4, TEXTURE_PAGE, PALETTE(0)),
         SPRITE_FRAME(0, -16, -32, 48, 144, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
@@ -40,4 +40,4 @@ ModelRenderDesc g_MagicDome = {g_Bioga1DomeModel, MODEL_SEMI_TRANS, 0, 128, TPAG
 MATRIX g_MagicDomeMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 // not used: the place of a palette
 RECT g_MagicUnusedClutArea = {128, 484, 16, 1};
-SpriteRenderDesc g_MagicBubble = {(SpriteAnim*)&s_BubbleAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSlime = {(SpriteAnim*)&s_SlimeAnim, {128, 128, 128, SPRITE_POLY}};

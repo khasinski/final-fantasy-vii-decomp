@@ -2,6 +2,9 @@
 #define RETAIL_MAGIC_KNIGHTS_TUNNEL_H
 
 #include "knights.h"
+#include "sprite_tile.h"
+
+#define TUNNEL_LENGTH 2462 // of one segment
 
 // A tunnel of textured rings that a knight attacks in.
 typedef struct {
@@ -49,23 +52,10 @@ typedef struct {
     s16 pad18[4];
 } KnightTunnelEffect;
 
-typedef struct {
-    s16 x;
-    s16 y;
-    u8 u;
-    u8 pad05;
-    u8 v;
-    u8 pad07;
-    s32 wh;
-    CVECTOR color;
-    u16 tpage;
-    u16 clut;
-} KnightTile;
-
 extern KnightTunnelEffect g_BattleEffectSlots[];
 
 void MagicSpawnTunnel(KnightTunnel* tunnel);
-void MagicEmitTunnelRays(void);
-void MagicGatherTunnelRays(void);
+void MagicEmitInwardRays(void);
+void MagicEmitOutwardRays(void);
 
 #endif

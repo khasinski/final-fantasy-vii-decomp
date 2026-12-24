@@ -24,8 +24,6 @@ extern s32 g_MagicGlowModel[];
 extern s32 g_MagicSealModel[];
 extern s32 g_MagicTarget;
 
-void MagicScatterModel(ShatterWork* work);
-void* MagicAddScatteredModel(ShatterWork* work, s32 frame);
 
 void MagicDrawGlow(void) {
     MagicSealEffect* effect = CURRENT_EFFECT;

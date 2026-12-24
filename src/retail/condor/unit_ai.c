@@ -59,8 +59,8 @@ void CondorCheckMeleeStart(CondorUnit* unit, s32 index) {
     }
 }
 
-// The closest soldier around a place in front of the enemy, -1 for none. It looks once in
-// eight frames.
+// The closest soldier around a place in front of the enemy, -1 for none. It looks once in 1 to 8 steps, by the place of
+// the enemy in g_CondorUnits.
 static inline s16 CondorLookAround(CondorUnit* unit) {
     CondorUnit reach;
     s16 hit;

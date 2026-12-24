@@ -62,42 +62,42 @@ void SnowSection233(s32 section, s32 enter) {
 
 void SnowSection237(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts237);
+        SnowSpawnCactus(section, g_SnowCacti237);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection238(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts238);
+        SnowSpawnCactus(section, g_SnowCacti238);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection239(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts239);
+        SnowSpawnCactus(section, g_SnowCacti239);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection240(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts240);
+        SnowSpawnCactus(section, g_SnowCacti240);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection241(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts241);
+        SnowSpawnCactus(section, g_SnowCacti241);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection242(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts242);
+        SnowSpawnCactus(section, g_SnowCacti242);
         SnowSpawnBalloon(section, g_SnowBalloons242);
     }
     SnowCheckFall(section);
@@ -105,21 +105,21 @@ void SnowSection242(s32 section, s32 enter) {
 
 void SnowSection243(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts243);
+        SnowSpawnCactus(section, g_SnowCacti243);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection244(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts244);
+        SnowSpawnCactus(section, g_SnowCacti244);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection245(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts245);
+        SnowSpawnCactus(section, g_SnowCacti245);
     }
     SnowCheckFall(section);
 }
@@ -132,15 +132,15 @@ void SnowSection248(s32 section, s32 enter) {
 
 void SnowSection252(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts252);
+        SnowSpawnCactus(section, g_SnowCacti252);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection253(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts253);
-        SnowSpawnPost(section, &g_SnowPosts253[1]);
+        SnowSpawnCactus(section, g_SnowCacti253);
+        SnowSpawnCactus(section, &g_SnowCacti253[1]);
     }
     SnowCheckFall(section);
 }
@@ -154,46 +154,46 @@ void SnowSection254(s32 section, s32 enter) {
 
 void SnowSection255(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts255);
-        SnowSpawnPost(section, &g_SnowPosts255[1]);
+        SnowSpawnCactus(section, g_SnowCacti255);
+        SnowSpawnCactus(section, &g_SnowCacti255[1]);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection256(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts256);
+        SnowSpawnCactus(section, g_SnowCacti256);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection257(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts257);
-        SnowSpawnPost(section, &g_SnowPosts257[1]);
+        SnowSpawnCactus(section, g_SnowCacti257);
+        SnowSpawnCactus(section, &g_SnowCacti257[1]);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection258(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts258);
-        SnowSpawnPost(section, &g_SnowPosts258[1]);
+        SnowSpawnCactus(section, g_SnowCacti258);
+        SnowSpawnCactus(section, &g_SnowCacti258[1]);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection259(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts259);
+        SnowSpawnCactus(section, g_SnowCacti259);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection260(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts260);
-        SnowSpawnPost(section, &g_SnowPosts260[1]);
+        SnowSpawnCactus(section, g_SnowCacti260);
+        SnowSpawnCactus(section, &g_SnowCacti260[1]);
         SnowSpawnBalloon(section, g_SnowBalloons260);
     }
     SnowCheckFall(section);
@@ -201,14 +201,14 @@ void SnowSection260(s32 section, s32 enter) {
 
 void SnowSection261(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts261);
+        SnowSpawnCactus(section, g_SnowCacti261);
     }
     SnowCheckFall(section);
 }
 
 void SnowSection262(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts262);
+        SnowSpawnCactus(section, g_SnowCacti262);
     }
     SnowCheckFall(section);
 }
@@ -221,9 +221,9 @@ void SnowSection265(s32 section, s32 enter) {
 
 void SnowSection269(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts269);
-        SnowSpawnPost(section, &g_SnowPosts269[1]);
-        SnowSpawnPost(section, &g_SnowPosts269[2]);
+        SnowSpawnCactus(section, g_SnowCacti269);
+        SnowSpawnCactus(section, &g_SnowCacti269[1]);
+        SnowSpawnCactus(section, &g_SnowCacti269[2]);
     }
     SnowCheckFall(section);
 }
@@ -241,9 +241,9 @@ void SnowSection271(s32 section, s32 enter) {
 
 void SnowSection272(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts272);
-        SnowSpawnPost(section, &g_SnowPosts272[1]);
-        SnowSpawnPost(section, &g_SnowPosts272[2]);
+        SnowSpawnCactus(section, g_SnowCacti272);
+        SnowSpawnCactus(section, &g_SnowCacti272[1]);
+        SnowSpawnCactus(section, &g_SnowCacti272[2]);
     }
     SnowCheckFall(section);
 }
@@ -261,9 +261,9 @@ void SnowSection274(s32 section, s32 enter) {
 
 void SnowSection275(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnPost(section, g_SnowPosts275);
-        SnowSpawnPost(section, &g_SnowPosts275[1]);
-        SnowSpawnPost(section, &g_SnowPosts275[2]);
+        SnowSpawnCactus(section, g_SnowCacti275);
+        SnowSpawnCactus(section, &g_SnowCacti275[1]);
+        SnowSpawnCactus(section, &g_SnowCacti275[2]);
     }
     SnowCheckFall(section);
 }
@@ -346,7 +346,7 @@ void SnowSection309(s32 section, s32 enter) {
 
 void SnowSection314(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, g_SnowMoogles314);
+        SnowSpawnFigure(section, g_SnowFigures314);
     }
 }
 
@@ -391,120 +391,120 @@ void SnowSection328(s32 section, s32 enter) {
 
 void SnowSection332(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns332);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ332);
     }
 }
 
 void SnowSection333(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns333);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ333);
     }
 }
 
 void SnowSection334(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns334);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ334);
     }
 }
 
 void SnowSection335(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns335);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ335);
     }
 }
 
 void SnowSection336(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns336);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ336);
     }
 }
 
 void SnowSection337(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns337);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ337);
     }
 }
 
 void SnowSection338(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns338);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ338);
     }
 }
 
 void SnowSection339(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns339);
-        SnowSpawnRightSign(section, &g_SnowRightSigns339[1]);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ339);
+        SnowSpawnTreeMinusZ(section, &g_SnowTreesMinusZ339[1]);
     }
 }
 
 void SnowSection340(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns340);
-        SnowSpawnRightSign(section, &g_SnowRightSigns340[1]);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ340);
+        SnowSpawnTreeMinusZ(section, &g_SnowTreesMinusZ340[1]);
         SnowSpawnBalloon(section, g_SnowBalloons340);
     }
 }
 
 void SnowSection341(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns341);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ341);
     }
 }
 
 void SnowSection342(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns342);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ342);
     }
 }
 
 void SnowSection343(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns343);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ343);
     }
 }
 
 void SnowSection344(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns344);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ344);
     }
 }
 
 void SnowSection345(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns345);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ345);
     }
 }
 
 void SnowSection346(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns346);
-        SnowSpawnRightSign(section, &g_SnowRightSigns346[1]);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ346);
+        SnowSpawnTreeMinusZ(section, &g_SnowTreesMinusZ346[1]);
     }
 }
 
 void SnowSection347(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns347);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ347);
     }
 }
 
 void SnowSection348(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns348);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ348);
     }
 }
 
 void SnowSection349(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnRightSign(section, g_SnowRightSigns349);
+        SnowSpawnTreeMinusZ(section, g_SnowTreesMinusZ349);
     }
 }
 
 void SnowSection350(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, g_SnowBalloons350);
-        SnowSpawnMoogle(section, g_SnowMoogles350);
+        SnowSpawnFigure(section, g_SnowFigures350);
     }
 }
 
@@ -534,7 +534,7 @@ void SnowSection361(s32 section, s32 enter) {
 
 void SnowSection364(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, g_SnowMoogles364);
+        SnowSpawnFigure(section, g_SnowFigures364);
     }
 }
 
@@ -558,7 +558,7 @@ void SnowSection373(s32 section, s32 enter) {
 
 void SnowSection378(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, g_SnowMoogles378);
+        SnowSpawnFigure(section, g_SnowFigures378);
     }
 }
 
@@ -618,8 +618,8 @@ void SnowSection410(s32 section, s32 enter) {
 
 void SnowSection416(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnMoogle(section, g_SnowMoogles416);
-        SnowSpawnMoogle(section, &g_SnowMoogles416[1]);
+        SnowSpawnFigure(section, g_SnowFigures416);
+        SnowSpawnFigure(section, &g_SnowFigures416[1]);
     }
 }
 

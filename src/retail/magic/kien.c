@@ -5,8 +5,8 @@
 #define FLIGHT_FRAMES 12 // to the target
 #define BLADE_FRAMES 18
 #define HIT_FRAME 16
-#define SPARKS_START 11
-#define SPARK_KINDS 6
+#define SLASHES_START 11
+#define SLASH_KINDS 6
 #define ATTACK_FRAMES 40
 
 extern s16 g_MagicBladeLevel;
@@ -56,7 +56,7 @@ s32 MagicDrawBlade(void) {
     }
 }
 
-// The caster slashes, the blade flies to the target and sparks burst from the hit.
+// A burst at the caster, then the blade flies to the target and slashes flash over it.
 void MagicUpdateBlade(void) {
     MagicBladeEffect* effect = CURRENT_EFFECT;
     MagicBladeEffect* child;
@@ -70,7 +70,7 @@ void MagicUpdateBlade(void) {
         return;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSlash)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         child->velocity.vx = 0;
         child->velocity.vy = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         offset.vx = offset.vy = 0;
@@ -99,11 +99,11 @@ void MagicUpdateBlade(void) {
         BattleSpawnFloatingIconAtPart(effect->target, 9, 0x1000);
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= SPARKS_START && effect->frame < HIT_FRAME) {
+    if (effect->frame >= SLASHES_START && effect->frame < HIT_FRAME) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-            child->animation = rand() % SPARK_KINDS;
+            child->animation = rand() % SLASH_KINDS;
         }
     }
     if (++effect->frame == ATTACK_FRAMES) {
@@ -112,7 +112,7 @@ void MagicUpdateBlade(void) {
 }
 
 void MagicSpawnBlade(s32 target, s32 caster) {
-    SVECTOR direction; // unused: left over, MagicSpawnShots in harrier.c turns its shots along it
+    SVECTOR direction; // unused: left over, MagicAttachTarget in mgbeam_attach.c aims its beam along it
     MagicBladeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlade)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);

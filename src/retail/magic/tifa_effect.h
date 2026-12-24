@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// What MagicStart sets for each attack. Only the target is read again.
+// What MagicStartVariant sets for each attack. Only the target is read again.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -58,7 +58,7 @@ typedef struct {
     s16 model;
     s16 rotZVel;
     s16 duration;
-    s16 fadeStart;
+    s16 fadeStart; // never read: only the shadow shrinks at the end
 } TifaDebrisEffect;
 
 // Draws a trail of three lines of points: two edges and the middle. The effect ends when no points are left.
@@ -144,7 +144,7 @@ typedef struct {
     s16 frame;
     s16 pad04[4];
     s16 rotXVel;
-    s16 rotZVel;
+    s16 rotZVel; // after the landing it counts the frames of the shaking
     s16 velY;
     s16 accelY;
     s16 target;
@@ -196,7 +196,7 @@ typedef struct {
     s16 pad16[3];
     s16 duration;
     s16 delay;
-} TifaBlowPuff;
+} TifaBlowDrop;
 
 // The slot of g_BattleEffectSlots, by task
 typedef union {
@@ -213,7 +213,7 @@ typedef union {
     TifaThrownEffect thrown;
     TifaBlowDolphin dolphin;
     TifaBlowSplash splash;
-    TifaBlowPuff puff;
+    TifaBlowDrop drop;
 } TifaEffect;
 
 extern TifaEffect g_BattleEffectSlots[];

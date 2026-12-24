@@ -19,7 +19,8 @@ extern KnightPillarWork* g_MagicPillarWork;
 
 void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, s32 offset, s32 flip);
 
-// A turning pillar grows out of the portal; then its texture runs upwards while it fades.
+// A turning pillar grows out of the portal; then copies of it, every other one upside down, move
+// upwards and fade at the end.
 void MagicUpdatePillar(void) {
     EffectSlot* effect = CURRENT_EFFECT;
     s32 frame;

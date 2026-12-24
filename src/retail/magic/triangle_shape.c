@@ -12,7 +12,7 @@ void MagicDrawTriangle(void) {
     MATRIX rotation;
     MATRIX view;
     MATRIX world;
-    MATRIX unused;
+    MATRIX unused; // the original reserves this space
     VECTOR scale;
     SVECTOR angles;
     SVECTOR cornerAngles;
@@ -45,7 +45,7 @@ void MagicDrawTriangle(void) {
         angles.vz = 0;
         RotMatrixYXZ(&angles, &rotation);
         for (i = 0; i < 3; i++) {
-            cornerAngles.vx = 0x4D8;
+            cornerAngles.vx = 0x4D8; // 109 degrees: with the first one, the four directions of a tetrahedron
             cornerAngles.vy = i * 0x555;
             cornerAngles.vz = 0;
             RotMatrixYXZ(&cornerAngles, &view);

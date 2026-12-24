@@ -7,12 +7,12 @@
 
 // Work area in the scratchpad.
 typedef struct {
-    SVECTOR v[4]; // corners of the face relative to its centre
+    SVECTOR v[4]; // corners of the face relative to its centre; the last one is not used
     SVECTOR centre;
+    MATRIX transform; // of the face: local, then the view
 } ScatterWork;
 
 #define SCATTER_WORK ((ScatterWork*)0x1F800300)
-#define SCATTER_TRANSFORM ((MATRIX*)0x1F800328)
 
 #ifdef RETAIL_JP
 #define SCATTER_BUCKET(ot, z) ((ot)[z])
@@ -36,7 +36,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
     SVECTOR* v2;
     u16 tpage;
     ScatterWork* work = SCATTER_WORK;
-    MATRIX* transform = SCATTER_TRANSFORM;
+    MATRIX* transform = &work->transform;
 
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);

@@ -5,11 +5,11 @@
 #define FLASH_FRAME 13
 #define FLASH_FADE_FRAME 15
 #define PILLAR_FRAME 21
-#define SMOKE_FRAME 36
+#define SWIRL_FRAME 36
 #define RING_FRAME 50
-#define SMOKE_END_FRAME 57
+#define SWIRL_END_FRAME 57
 #define SOUL_FRAME 60
-#define HIT_FRAME 65 // the rings end
+#define HIT_FRAME 65 // no new rings start
 #define LIGHTEN_FRAME 77
 #define ATTACK_FRAMES 85
 
@@ -19,7 +19,7 @@
 #define PILLAR_FADE_FRAME 24
 #define PILLAR_FRAMES 36
 
-#define SMOKE_MAX_SPREAD 1266
+#define SWIRL_MAX_SPREAD 1266
 
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
@@ -94,7 +94,7 @@ void MagicDrawSoul(void) {
     matrix.t[2] = points[n].vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = SCRATCH_MODEL;
@@ -169,11 +169,11 @@ void MagicDrawRing(void) {
     MulMatrix2(&tilt, &matrix);
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     work = NIGHT_GLOW;
-    work->model = (u8*)g_MagicRingModel;
+    work->model = g_MagicRingModel;
     work->ot = (u_long*)g_cDb->ot;
     work->shift = 12;
     work->prim = g_MagicPrimBuffer;
@@ -203,13 +203,14 @@ void MagicDrawRing(void) {
     }
 }
 
-void MagicDrawSmoke(void) {
+// A spiral of light that draws itself together, in one of three colours.
+void MagicDrawSwirl(void) {
     MagicNightEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSmoke.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
-    g_MagicSmoke.clutBias = effect->growth;
+    g_MagicSwirl.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
+    g_MagicSwirl.clutBias = effect->growth;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 8) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -234,14 +235,14 @@ void MagicDrawPillar(void) {
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->height;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicPillarModel;
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= PILLAR_FADE_FRAME) {
         SCRATCH_MODEL->color -= (effect->frame - PILLAR_FADE_FRAME) * 10;
@@ -297,15 +298,15 @@ void MagicUpdateAttack(void) {
         child->heightGrowth = child->width / 3;
         child->heightGrowth /= 11;
     }
-    if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_END_FRAME) {
+    if (effect->frame >= SWIRL_FRAME && effect->frame < SWIRL_END_FRAME) {
         spread = effect->size / 3 * 2;
         size = spread;
-        if (size > SMOKE_MAX_SPREAD) {
-            size = SMOKE_MAX_SPREAD;
+        if (size > SWIRL_MAX_SPREAD) {
+            size = SWIRL_MAX_SPREAD;
         }
         size <<= 4;
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSwirl)];
             child->pos = effect->pos;
             child->pos.vx += rand() % (spread * 2) - spread;
             child->pos.vy += rand() % (spread * 2) - spread;
@@ -395,6 +396,6 @@ void MagicBeginAnimation(void) {
         radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
-    SCRATCH_MODEL->model = g_MagicPillarModel;
-    MagicWrapPillar(SCRATCH_MODEL);
+    WRAP_WORK->model = (u8*)g_MagicPillarModel;
+    MagicWrapPillar(WRAP_WORK);
 }

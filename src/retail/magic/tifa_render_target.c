@@ -2,7 +2,7 @@
 #include "tifa.h"
 
 extern DR_ENV g_MagicStageEnv;
-extern POLY_FT4 g_MagicStageBlend;
+extern POLY_FT4 g_MagicStageMask;
 extern POLY_F4 g_MagicStageClear;
 extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
@@ -43,14 +43,14 @@ void MagicRenderGround(RECT* source, RECT* area) {
 
     SetDrawEnv(&g_MagicStageEnv, &g_db[g_dbIndex ^ 1].draw);
     AddPrim(&g_cDb->otFront[1], &g_MagicStageEnv);
-    AddPrim(&g_cDb->otFront[1], &g_MagicStageBlend);
+    AddPrim(&g_cDb->otFront[1], &g_MagicStageMask);
     ReadGeomOffset(&x, &y);
     SetGeomOffset(area->w / 2, area->h / 2);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     TIFA_CTX->model = g_BattleStageFirstPart;
     TIFA_CTX->otShift = 0;
-    TIFA_CTX->flags = 1;
+    TIFA_CTX->flags = DRAW_BOTH_SIDES;
     TIFA_CTX->prim = g_MagicPrimBuffer;
     TIFA_CTX->ot = &g_cDb->otFront[1];
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);

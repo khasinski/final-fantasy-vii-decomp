@@ -23,6 +23,7 @@ extern s32 g_QuasarStormModel8[];
 extern s32 g_QuasarStormModel9[];
 extern s32 g_QuasarStormModel10[];
 
+// g_MagicOrbFrame starts at 0 and goes up only once, so the last five frames are never seen.
 static struct {
     s32 mark;
     s32 frameCount;
@@ -125,6 +126,8 @@ static SPRITE_ANIM(8) s_ImpactExactAnim = {
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicBolt = {0, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicBoltScale = {0x1000, 0x1000, 0x1000};
+// The numbers count from 1, but frameIndex from 0: the first pictures are never seen, and 16 and 8 are behind the last.
+// The first words of the next animation stand there, which draw nothing, so the bolts go out in every fourth frame.
 static u16 s_BoltOrder0[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 15, 16};
 static u16 s_BoltOrder1[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
 u16* g_MagicBoltOrder[2] = {s_BoltOrder0, s_BoltOrder1};

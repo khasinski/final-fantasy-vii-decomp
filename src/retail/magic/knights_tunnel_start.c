@@ -3,7 +3,7 @@
 
 #define SET_GREY(c, level) (c).r = (c).g = (c).b = (level)
 
-extern KnightTile g_MagicMistTile;
+extern MagicTileDesc g_MagicMistTile;
 extern s32 g_MagicMistScroll;
 extern ModelRenderDesc g_MagicTunnelGlow;
 extern KnightScaleWork* g_MagicTunnelGlowWork;
@@ -22,8 +22,6 @@ extern KnightTunnel g_MagicTunnelMist;
 extern KnightTunnel g_MagicTunnelPulse;
 extern KnightTunnelCore g_MagicCorePulse;
 extern KnightTunnelCore g_MagicCoreLast;
-
-SPRT* MagicAddSpriteTile(KnightTile* tile, u_long** ot, SPRT* prim);
 
 // Three tiles side by side that scroll over the whole screen.
 void MagicDrawTunnelMist(void) {
@@ -208,7 +206,7 @@ void MagicStartTunnelRays(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
 
     MagicSpawnTunnel(&g_MagicTunnelRays);
-    BattleEffectRegister(MagicEmitTunnelRays);
+    BattleEffectRegister(MagicEmitInwardRays);
     effect->startFrame = EFFECT_DONE;
 }
 
@@ -258,9 +256,9 @@ void MagicStartTunnelCore(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-void MagicStartInRays(void) {
+void MagicStartOutwardRays(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
 
-    BattleEffectRegister(MagicGatherTunnelRays);
+    BattleEffectRegister(MagicEmitOutwardRays);
     effect->startFrame = EFFECT_DONE;
 }

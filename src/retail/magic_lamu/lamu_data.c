@@ -6,10 +6,10 @@
 #include "../magic/camera_script.h"
 #include "../magic/lamu.h"
 
-extern SVECTOR g_LamuStaffVertex[];
+extern SVECTOR g_LamuGroundVertex[];
 extern SpriteAnim g_LamuArcAnim;
 extern s32 g_LamuStoneModel[];
-extern SpriteAnim g_MagicSparkFrames;
+extern SpriteAnim g_MagicDustFrames;
 extern s32 g_LamuGroundModel[];
 extern SVECTOR g_LamuGroundShape1[];
 extern SVECTOR g_LamuGroundShape2[];
@@ -19,8 +19,8 @@ extern SpriteAnim g_MagicOrbFrames;
 extern SpriteAnim g_MagicFlashFrames;
 
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
-// A corner of the ground
-SVECTOR* g_MagicSource = g_LamuStaffVertex;
+// Corner 27 of g_LamuGroundModel; later g_MagicStaff
+SVECTOR* g_MagicSource = g_LamuGroundVertex;
 SVECTOR g_MagicStaff = {0, -6500, 0};
 s16 g_MagicCameraScript1[] = {
     CAM_SET_POS(CAM_EYE, -12000, -1000, 5000),
@@ -97,7 +97,7 @@ BattleSpriteDesc g_MagicGlint = {
 SpriteRenderDesc g_MagicArc = {&g_LamuArcAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicArcScale = {0x4000, 0x4000, 0x4000};
 ModelRenderDesc g_MagicStone = {g_LamuStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SpriteRenderDesc g_MagicSpark = {&g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDust = {&g_MagicDustFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGround = {g_LamuGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SVECTOR* g_MagicGroundShapes[GROUND_STEP_COUNT / 2] = {

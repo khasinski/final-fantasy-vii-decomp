@@ -22,7 +22,7 @@ extern MATRIX g_MagicGhostMatrices[GHOST_COUNT];
 
 void MagicUpdateHalves(void);
 
-// One target after another: looks at it from the side, and cuts it or not.
+// One target after another: looks at it from somewhere above, and cuts it in two if it was hit.
 void MagicCutTargets(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicOdinEffect* child;

@@ -1,15 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "rising_sparkle.h"
+#include "effect_data.h"
 #include "effect_prims.h"
+
+// Work area in the scratchpad
+typedef struct {
+    SVECTOR step;
+    MATRIX matrix;
+} SparkleWork;
 
 // It turns upwards as it slows down.
 void MagicDrawSparkle(void) {
     BattleSpriteDesc sprite = {
         -SPARKLE_SIZE / 2, -SPARKLE_SIZE / 2, 0, 0, SPARKLE_SIZE - 1, SPARKLE_SIZE - 1,
-        0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS, 0xAC, 0x3FF0,
+        0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS, TPAGE(1, 1, 768, 0), getClut(768, 255),
     };
-    SVECTOR* step = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
+    SparkleWork* work = (SparkleWork*)0x1F800000;
+    SVECTOR* step = &work->step;
+    MATRIX* matrix = &work->matrix;
     MagicSparkleEffect* effect = CURRENT_EFFECT;
     s32 frame;
 

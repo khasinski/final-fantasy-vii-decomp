@@ -2,7 +2,7 @@
 // Animations of the effect titan.
 #include "../magic/effect_data.h"
 
-SPRITE_ANIM(8) g_MagicSparkFrames = {
+SPRITE_ANIM(8) g_MagicPuffFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_32(SPRITE_TRANS, 5, PAGE(1, 640, 256), getClut(112, 488)),
     },

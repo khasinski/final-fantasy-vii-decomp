@@ -16,7 +16,7 @@ extern s32 g_MagicBladeTilt;
 extern SVECTOR g_MagicRayCorners[3];
 extern MagicBeamWork* g_MagicRayWork; // in the scratchpad
 
-// The start frame is that of the attack: all blades end together.
+// The start frame is the frame of the act in which the blade starts: none outlives the act.
 void MagicDrawBlade(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -107,7 +107,7 @@ void MagicDrawRay(void) {
         (long*)&poly->x2, &g_MagicRayWork->p, &g_MagicRayWork->flag);
     if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(6);
-        poly->code = 0x32;
+        poly->code = PRIM_POLY_G3 | PRIM_TRANS;
         *(u32*)&poly->r2 = *(u32*)&poly->r1 = (PRIM_POLY_G3 | PRIM_TRANS) << 24;
         AddPrim(&g_cDb->otFront[1], poly);
         g_BattlePrim = poly + 1;

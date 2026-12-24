@@ -63,7 +63,7 @@ enum {
     SNOW_SFX_KNOCK_AWAY = 0x10C, // a prop hit at speed flies off, or the rider leaves the course
     SNOW_SFX_SLIDE_FALL = 0x10F, // the rider rolling over the snow
     SNOW_SFX_BUMP = 0x135,
-    SNOW_SFX_TREE = 0x189,
+    SNOW_SFX_CRYSTAL = 0x189,
     SNOW_SFX_THUD = 0x1AB
 };
 
@@ -77,7 +77,7 @@ typedef struct {
     /* 0x04 */ s16 drift; // how the ride or the spin turns, positive to the right
     /* 0x06 */ s16 spin;
     /* 0x08 */ s16 spinTicks;
-    /* 0x0A */ s16 carve; // how long a sharp turn lasts
+    /* 0x0A */ s16 carve; // grows in sharp turns and shrinks in others, nothing else reads it
     /* 0x0C */ SnowScriptState state;
     /* 0x0E */ s16 stateTicks; // frames in the state
     /* 0x10 */ s16 lean; // into a turn, or how deep the rider crouches
@@ -89,7 +89,7 @@ typedef struct {
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
     /* 0x34 */ VECTOR velocity; // see SNOW_RIDER_GRAVITY
-    /* 0x44 */ VECTOR direction;
+    /* 0x44 */ VECTOR direction; // of the velocity, never read
     /* 0x54 */ u8 pad54[8];
     /* 0x5C */ SVECTOR targetTilt;
     /* 0x64 */ SVECTOR tilt;
@@ -98,7 +98,7 @@ typedef struct {
     /* 0x76 */ s16 heading;
     /* 0x78 */ s16 roll; // only cleared
     /* 0x7A */ s16 pad7A[9];
-    /* 0x8C */ s16 fall[3];
+    /* 0x8C */ s16 fall[3]; // only cleared
     /* 0x92 */ s16 pad92[3];
     /* 0x98 */ MATRIX matrix;
 } SnowRider;

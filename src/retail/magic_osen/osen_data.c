@@ -4,7 +4,7 @@
 
 extern s32 g_OsenWaveModel[];
 
-// not used
+// not used: strips of the picture that MagicDrawBand puts on its band
 static SPRITE_ANIM(6) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_FRAME(SPRITE_TRANS, -64, -8, 128, 16, PAGE(2, 896, 0), getClut(128, 483), 128, 127, 16, 16),

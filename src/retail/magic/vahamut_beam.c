@@ -50,7 +50,7 @@ void MagicDrawPillar(void) {
     MATRIX_WORK->t[0] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vx;
     MATRIX_WORK->t[1] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy + 2000;
     MATRIX_WORK->t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
-    CompMatrix(&g_BattleWorldView, MATRIX_WORK, MATRIX_WORK);
+    CompMatrix(&g_BattleWorldView.m, MATRIX_WORK, MATRIX_WORK);
     SetRotMatrix(MATRIX_WORK);
     SetTransMatrix(MATRIX_WORK);
     SetFarColor(0, 0, 0);

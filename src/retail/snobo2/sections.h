@@ -8,7 +8,7 @@
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
 
-// A course begins its trial with a balloon of stars once its best time is faster than this, with a decimal digit in
+// A course begins its trial with a balloon that speeds the rider up once its best time is faster than this, with a decimal digit in
 // every four bits.
 #ifdef SNOW_PAL
 #define SNOW_TRIAL_TIME1 0x1180000
@@ -26,12 +26,15 @@ typedef struct {
     s16 x, y, z;
 } SnowSpot;
 
-// What the snowman hides, by the kind of its spot. Any other kind is empty.
+#define SNOW_ARROW_LEFT 0 // the kind of a hopper: its model shows this arrow
+#define SNOW_ARROW_RIGHT 1
+
+// What the igloo hides, by the kind of its spot. Any other kind is empty.
 enum {
-    SNOW_SNOWMAN_AMBUSHER = 1,
-    SNOW_SNOWMAN_THROWN_RACER,
-    SNOW_SNOWMAN_RUNNER_LEFT,
-    SNOW_SNOWMAN_RUNNER_RIGHT
+    SNOW_IGLOO_AMBUSHER = 1,
+    SNOW_IGLOO_THROWN_RACER,
+    SNOW_IGLOO_RUNNER_LEFT,
+    SNOW_IGLOO_RUNNER_RIGHT
 };
 
 typedef struct {
@@ -73,6 +76,9 @@ typedef struct {
     s16 large;
 } SnowRollerSpot;
 
+// X in whole world units, as the racers compare it: shifted without the sign.
+#define SNOW_WHOLE_X(x) ((s32)((u32)SNOW_UNITS(x) >> 12))
+
 // The course runs downhill along Z at a constant slope.
 #define SNOW_SLOPE_START 45122
 #define SNOW_SECTION_AT(z) ((((z) >> 12) - SNOW_SLOPE_START) / 1483 + 142)
@@ -84,18 +90,18 @@ void SnowSpawnModel(s16 section, SnowModelSpot* spot);
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot);
 void SnowSpawnPillar(s16 section, SnowSpot* spot);
 void SnowSpawnLoose(s16 section, SnowKindSpot* spot);
-void SnowSpawnMoogle(s16 section, SnowKindSpot* spot);
+void SnowSpawnFigure(s16 section, SnowKindSpot* spot);
 void SnowSpawnHopper(s16 section, SnowKindSpot* spot);
-void SnowSpawnLeftSign(s16 section, SnowKindSpot* spot);
-void SnowSpawnRightSign(s16 section, SnowKindSpot* spot);
-void SnowSpawnSnowman(s16 section, SnowKindSpot* spot);
+void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot);
+void SnowSpawnTreeMinusZ(s16 section, SnowKindSpot* spot);
+void SnowSpawnIgloo(s16 section, SnowKindSpot* spot);
 void SnowSpawnRock(s16 section, SnowKindSpot* spot);
 void SnowSpawnCircler(s16 section, SnowKindSpot* spot);
-void SnowSpawnPost(s16 section, SnowSpot* spot);
-void SnowSpawnSkierAcross(s16 section, SnowSpot* spot);
-void SnowSpawnBoarderAcross(s16 section, SnowSpot* spot);
-void SnowSpawnSkier(s16 section, SnowRacerSpot* spot);
-void SnowSpawnBoarder(s16 section, SnowRacerSpot* spot);
+void SnowSpawnCactus(s16 section, SnowSpot* spot);
+void SnowSpawnSnowboarderAcross(s16 section, SnowSpot* spot);
+void SnowSpawnSleigherAcross(s16 section, SnowSpot* spot);
+void SnowSpawnSnowboarder(s16 section, SnowRacerSpot* spot);
+void SnowSpawnSleigher(s16 section, SnowRacerSpot* spot);
 void SnowSpawnIcicle(s16 section, SnowIcicleSpot* spot);
 void SnowSpawnHoverer(s16 section, SnowHovererSpot* spot);
 void SnowSpawnRoller(s16 section, SnowRollerSpot* spot);
@@ -111,7 +117,7 @@ static inline void SnowPlaceInit(SnowPropInit* init, s16 section, SnowSpot* spot
     init->pos.vz = (spot->z + origin->z) << 12;
 }
 
-// The rider hits the arch when jumping at the wrong height.
+// The rider hits the arch of snow when jumping at the wrong height.
 static inline void SnowCheckArch(s32 section) {
     s32 height;
     s32 state;

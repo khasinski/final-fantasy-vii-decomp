@@ -5,7 +5,8 @@
 
 // The things that are shown beside the units.
 
-// Puts the arrow over the current unit, and the arrow for its aim or its range beside it.
+// Puts the arrow over the current unit and, while the player turns a machine, the mark for the way of its stones or for
+// the place where its shell comes down.
 void CondorPlaceArrows(void) {
     CondorUnit* arrow;
     CondorUnit* unit;

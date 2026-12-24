@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "beata.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 #define SPARK_COUNT 120
@@ -73,13 +74,13 @@ void MagicAddSpark(MagicSparkWork* work, SVECTOR* pos, SVECTOR* from) {
     gte_stsxy(&work->tail);
     head = work->head;
     end = work->tail;
-    *(s32*)&prims->head.x0 = head;
-    *(s32*)&prims->head.x1 = head + 0x10001;
-    *(s32*)&prims->head.x2 = head + 0xFFFF;
-    *(s32*)&prims->head.x3 = head + 0x20000;
-    *(s32*)&tail->x0 = head;
-    *(s32*)&tail->x1 = head + 0x20000;
-    *(s32*)&tail->x2 = end;
+    PRIM_WORD(prims->head.x0) = head;
+    PRIM_WORD(prims->head.x1) = head + 0x10001;
+    PRIM_WORD(prims->head.x2) = head + 0xFFFF;
+    PRIM_WORD(prims->head.x3) = head + 0x20000;
+    PRIM_WORD(tail->x0) = head;
+    PRIM_WORD(tail->x1) = head + 0x20000;
+    PRIM_WORD(tail->x2) = end;
     addPrim(&work->ot[work->otz >> work->otShift], &prims->head);
     addPrim(&work->ot[work->otz >> work->otShift], tail);
     work->prims = next;
@@ -200,7 +201,7 @@ void MagicUpdateSparks(void) {
     SPARK_WORK->otShift = 2;
     SPARK_WORK->ot = g_cDb->ot;
     SPARK_WORK->prims = g_MagicPrimBuffer;
-    SPARK_WORK->view = g_BattleWorldView.m;
+    SPARK_WORK->view = g_BattleWorldView.m; // never read
     effect = CURRENT_EFFECT;
     g_MagicPrimBuffer = MagicMoveSparks(SPARK_WORK);
     if (effect->frame >= SPARK_FRAMES) {

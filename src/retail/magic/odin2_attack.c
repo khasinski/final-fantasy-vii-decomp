@@ -4,8 +4,8 @@
 #include "summon_camera.h"
 
 extern MagicMovePrim g_MagicPaletteMove;
-extern RECT g_MagicPictureFrom;
-extern RECT g_MagicPictureTo;
+extern RECT g_MagicPalettesFrom; // the palettes of the stage
+extern RECT g_MagicPalettesTo;   // their copies, the inverted ones below the others
 extern s16 g_MagicCameraVars[];
 extern u_long g_MagicTim[];
 extern s16 g_MagicCameraLeft[];
@@ -19,8 +19,8 @@ void MagicDrawFog(void);
 void MagicCutTargets(void);
 void MagicUpdateRide(void);
 
-// Grey and inverted.
-void MagicInvertPicture(void) {
+// The palettes of the stage, grey and inverted.
+void MagicInvertPalettes(void) {
     s32 i;
     u16 mask;
     u16 r;
@@ -29,22 +29,22 @@ void MagicInvertPicture(void) {
     s32 level;
     u16 grey;
 
-    for (i = 0; i < PICTURE_PIXELS; i++) {
-        mask = g_MagicPicture[i] & 0x8000;
-        r = g_MagicPicture[i] & 0x1F;
-        g = (g_MagicPicture[i] >> 5) & 0x1F;
-        b = (g_MagicPicture[i] >> 10) & 0x1F;
+    for (i = 0; i < PALETTE_PIXELS; i++) {
+        mask = g_MagicPalettes[i] & 0x8000;
+        r = g_MagicPalettes[i] & 0x1F;
+        g = (g_MagicPalettes[i] >> 5) & 0x1F;
+        b = (g_MagicPalettes[i] >> 10) & 0x1F;
         grey = level = (r * 3 + g * 4 + b + 4) / 8;
         if (grey != 0) {
             grey = 0x1F - level;
         } else if (mask) {
             grey = 0x1F;
         }
-        g_MagicPicture[i] = grey | (mask | (grey << 10) | (grey << 5));
+        g_MagicPalettes[i] = grey | (mask | (grey << 10) | (grey << 5));
     }
 }
 
-// The stage turns white for six frames. The palette of the sky changes with it.
+// For six frames the stage is bright and has its inverted palettes, then it is half dark and has its own again.
 void MagicDrawFlash(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
 
@@ -99,7 +99,7 @@ void MagicUpdateAttack(void) {
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
             BattleFixedPointRampUpdateInit(0x1000, DARKEN_LENGTH);
-            BattleEnqueueStoreImage(&g_MagicPictureFrom, g_MagicPicture);
+            BattleEnqueueStoreImage(&g_MagicPalettesFrom, g_MagicPalettes);
         }
         if (frame == DARKEN_LENGTH - 1) {
             g_BattleStageHideFlags |= STAGE_HIDE_SCENE | STAGE_HIDE_RAIN;
@@ -130,18 +130,18 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);
         }
-    } else if ((frame -= WAIT_LENGTH) < DESCENT_LENGTH) {
+    } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
         if (frame == 0) {
             g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
-            BattleFixedPointRampUpdateInit(0, DESCENT_LENGTH);
-            BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
+            BattleFixedPointRampUpdateInit(0, RISE_LENGTH);
+            BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
         }
         if (frame == 5) {
-            MagicInvertPicture();
-            g_MagicPictureTo.y += g_MagicPictureTo.h;
-            BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
+            MagicInvertPalettes();
+            g_MagicPalettesTo.y += g_MagicPalettesTo.h;
+            BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
         }
-    } else if ((frame -= DESCENT_LENGTH) < RUN_LENGTH) {
+    } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
         if (frame == 18) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();

@@ -11,14 +11,14 @@ extern MATRIX* g_MagicBoneWork;
 extern SVECTOR g_MagicPassAngles;
 extern s32 g_MagicPassAnimPos;
 extern SVECTOR g_MagicPassStart;
-extern SVECTOR g_MagicPassNear;
+extern SVECTOR g_MagicPassMiddle;
 extern SVECTOR g_MagicPassEnd;
 extern u8 g_MagicPassAnim[];
 extern TILE g_MagicSkyTiles[2];
 extern CVECTOR g_MagicSkyColor;
 extern s32 g_MagicSkyFlip;
 
-// Puts the summon into the sky, black and faded out, and fades it in over 10 frames.
+// Brings the summon down to its place, black and faded out, and fades it in over 10 frames.
 void MagicShowSummon(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -36,7 +36,7 @@ void MagicShowSummon(void) {
             SUMMON.colorR = SUMMON.colorG = SUMMON.colorB = 0;
             SUMMON.scale = 0xC00;
             for (i = 0; i < SUMMON.numBones; i++) {
-                SUMMON.boneFlags[i] |= 8;
+                SUMMON.boneFlags[i] |= MODEL_SEMI_TRANS;
             }
         }
         if (frame >= 5) {
@@ -45,7 +45,7 @@ void MagicShowSummon(void) {
         effect->frame++;
         if (effect->frame >= 15) {
             for (i = 0; i < SUMMON.numBones; i++) {
-                SUMMON.boneFlags[i] &= ~8;
+                SUMMON.boneFlags[i] &= ~MODEL_SEMI_TRANS;
             }
             effect->startFrame = EFFECT_DONE;
         }
@@ -78,7 +78,8 @@ void MagicDrawSummonInFront(void) {
     g_MagicBoneOtFlip ^= 1;
 }
 
-// The summon flies up to the camera, waits there and flies on. Nothing in the effect starts it.
+// The summon crosses the view from the side, always at the same distance: it stops in the middle for ten frames and
+// flies on. Nothing in the effect starts it.
 void MagicFlySummonPast(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &SUMMON;
@@ -97,11 +98,11 @@ void MagicFlySummonPast(void) {
             progress = rsin(progress);
         }
         model->stageMatrix.t[0] =
-            g_MagicPassStart.vx + (((g_MagicPassNear.vx - g_MagicPassStart.vx) * progress) >> 12);
+            g_MagicPassStart.vx + (((g_MagicPassMiddle.vx - g_MagicPassStart.vx) * progress) >> 12);
         model->stageMatrix.t[1] =
-            g_MagicPassStart.vy + (((g_MagicPassNear.vy - g_MagicPassStart.vy) * progress) >> 12);
+            g_MagicPassStart.vy + (((g_MagicPassMiddle.vy - g_MagicPassStart.vy) * progress) >> 12);
         model->stageMatrix.t[2] =
-            g_MagicPassStart.vz + (((g_MagicPassNear.vz - g_MagicPassStart.vz) * progress) >> 12);
+            g_MagicPassStart.vz + (((g_MagicPassMiddle.vz - g_MagicPassStart.vz) * progress) >> 12);
     } else {
         frame -= 10;
         if (frame >= 10) {
@@ -115,11 +116,11 @@ void MagicFlySummonPast(void) {
                 }
                 progress = 0x1000 - progress;
                 model->stageMatrix.t[0] =
-                    g_MagicPassNear.vx + (((g_MagicPassEnd.vx - g_MagicPassNear.vx) * progress) >> 12);
+                    g_MagicPassMiddle.vx + (((g_MagicPassEnd.vx - g_MagicPassMiddle.vx) * progress) >> 12);
                 model->stageMatrix.t[1] =
-                    g_MagicPassNear.vy + (((g_MagicPassEnd.vy - g_MagicPassNear.vy) * progress) >> 12);
+                    g_MagicPassMiddle.vy + (((g_MagicPassEnd.vy - g_MagicPassMiddle.vy) * progress) >> 12);
                 model->stageMatrix.t[2] =
-                    g_MagicPassNear.vz + (((g_MagicPassEnd.vz - g_MagicPassNear.vz) * progress) >> 12);
+                    g_MagicPassMiddle.vz + (((g_MagicPassEnd.vz - g_MagicPassMiddle.vz) * progress) >> 12);
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

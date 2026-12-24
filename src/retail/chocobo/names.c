@@ -145,6 +145,10 @@ u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
 
 // One structure for the names and the table: the table follows the French names, the only ones that do not fill whole
 // words, without a gap. A variable of its own would start at a word boundary.
+//
+// The Japanese names are three groups of eleven, cut after three, two and four kana. A racer gets the start of one name
+// and the end of another one of the same group, with the first effect of the one and the second effect of the other.
+// The other releases show only the first CHOCOBO_NAME_LEN letters of a name, for example "DOMINI" for "DOMINIQUE".
 ChocoboRacerData g_ChocoboRacerData = {
     {
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
@@ -221,6 +225,7 @@ ChocoboRacerData g_ChocoboRacerData = {
         _S("GEORGES  "),
         _S("CLAIRE   "),
         _S("FRANÇOIS "),
+        // The racers draw from 40 names, so the start of the table behind them can become a name.
 #elif defined(RETAIL_PAL_DE)
         _S("KAI    "),
         _S("HELENE "),
@@ -349,7 +354,7 @@ ChocoboRacerData g_ChocoboRacerData = {
         _SF(8, "GEORGE"),
         _SF(8, "JENNY"),
         _SF(8, "RICA"),
-        _SF(8, "JULIA"),
+        _SF(8, "JULIA"), // never drawn: the racers draw from the first 43
 #endif
     },
     // Entry i = floor(acos((i - 4096) / 4096) * 2048 / pi), in PSX rotation units.

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "matra.h"
 #include "effect_prims.h"
-#include "gte_far_color.h"
+#include <psxsdk/inline_c.h>
 
 void MagicUpdateMatra(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;

@@ -44,7 +44,7 @@ typedef struct {
     s16 height;
     s16 spinZ;
     s16 rise; // for each frame, negative
-} MagicFallingShard;
+} MagicRisingShard;
 
 // A face that flies off along its normal.
 typedef struct {
@@ -58,7 +58,7 @@ typedef struct {
 
 // The ice falls apart or bursts, never both at once.
 typedef union {
-    MagicFallingShard falling;
+    MagicRisingShard rising;
     MagicBurstShard burst;
 } MagicShard;
 
@@ -67,9 +67,9 @@ extern MagicShard g_MagicShards[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 
-void MagicInitFalling(MagicIceWork* work);
+void MagicInitRising(MagicIceWork* work);
 void MagicInitBurst(MagicIceWork* work);
-void* MagicAddFalling(MagicIceWork* work, s32 frame);
+void* MagicAddRising(MagicIceWork* work, s32 frame);
 void* MagicAddBurst(MagicIceWork* work, s32 frame);
 
 #endif

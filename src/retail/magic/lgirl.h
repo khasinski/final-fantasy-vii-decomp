@@ -6,7 +6,7 @@
 #define TRAIL_CAPACITY 8
 #include "trail.h"
 
-// A SpriteFrame from its quadCount on, read by bytes.
+// The frame of the girl from its quadCount on, read by bytes.
 typedef struct {
     u8 quadCount;
     u8 pad1;
@@ -23,7 +23,7 @@ typedef struct {
     SVECTOR pos;    // pad of a kiss: how far it swings up and down, more in every frame
     SVECTOR center; // pad of a kiss: its speed, which grows too
     s16 size;
-    s16 growth; // of a ring: how large it gets
+    s16 growth; // of a heart: how large it gets
     s16 angle;
     s16 turn;
     s16 trail;
@@ -36,7 +36,7 @@ extern MagicTrail g_MagicTrails[]; // of a kiss: the copies behind it
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicSourcePos;
 
-void MagicDrawGlow(void);
+void MagicDrawGirl(void);
 void MagicDrawKiss(void);
 
 #endif

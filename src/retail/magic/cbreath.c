@@ -11,7 +11,7 @@ typedef struct {
     s16 angle;
     s16 pad16;
     s16 length;
-    s16 turn; // counted up, but the picture does not use it
+    s16 turn; // of the tube: its length again, never read; of the motes: always 0, so it is not counted up
     s16 target;
     s16 pad1E;
 } MagicBreathEffect;
@@ -78,7 +78,7 @@ void MagicDrawMotes(MagicBreathEffect* effect) {
             SetTransMatrix(&g_BattleWorldView.m);
             tile = g_MagicPrimBuffer;
             SetTile1(tile);
-            setcode(tile, 0x6A);
+            setcode(tile, PRIM_TILE_1 | PRIM_TRANS);
             depth = RotTransPers(&pos, (long*)&tile->x0, &p, &flag);
             if (g_MagicMotes[i].frame >= MOTE_FRAMES - 8) {
                 level = MOTE_FRAMES - g_MagicMotes[i].frame;

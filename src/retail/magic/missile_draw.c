@@ -80,7 +80,7 @@ void MagicDrawMissile(void) {
             puff.vz = tail.vz + rand() % 400 - 200;
             spark = g_MagicPrimBuffer;
             SetTile1(spark);
-            spark->code = 0x6A; // TILE_1, semi-transparent
+            spark->code = PRIM_TILE_1 | PRIM_TRANS;
             z = RotTransPers(&puff, (s32*)&spark->x0, &p, &flag);
             if (z > 0) {
                 spark->r0 = 128;

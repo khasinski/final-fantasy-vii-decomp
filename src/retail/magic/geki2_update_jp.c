@@ -3,15 +3,15 @@
 #include "targets.h"
 #include "hit_draw.h"
 
-// The first Japanese release. It is a source of its own next to geki2_update.c, because the two attacks share only their
-// frame: this one draws other things, at other times and in another order.
+// The first Japanese release. It is a source of its own next to geki2_update.c, because the two attacks share only
+// their frame: this one draws other things, at other times and in another order.
 #define BREAK_FRAME 5
 #define SPREAD_END 20 // until then stones and dust fly up, further and further away
 #define SHOCK_FRAME 25
-#define SPARKS_START 26
-#define SPARKS_END 33
-#define IMPACTS_START 34
-#define IMPACTS_END 43
+#define IMPACTS_START 26
+#define IMPACTS_END 33
+#define DUST_START 34
+#define DUST_END 43
 #define HIT_FRAME 35
 #define ATTACK_FRAMES 55
 
@@ -68,6 +68,7 @@ void MagicUpdateQuake(void) {
         child->pos.vy = 0;
         child->kind = rand() % 4;
         child->angle = rand() % 4096;
+        // A mistake of the original: the loop places the same stone twice.
         child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawStone)];
         for (i = 0; i < 2; i++) {
             angle = rand() % 4096;
@@ -101,7 +102,7 @@ void MagicUpdateQuake(void) {
         }
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
-    if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
+    if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
@@ -112,7 +113,7 @@ void MagicUpdateQuake(void) {
             }
         }
     }
-    if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
+    if (effect->frame >= DUST_START && effect->frame < DUST_END) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];

@@ -61,13 +61,13 @@ typedef union {
 #define DISC_SEGMENTS 16
 #define DISC_RADIUS 1600
 
-extern SpriteAnim g_MagicSparkFrames;
+extern SpriteAnim g_MagicDustFrames;
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
 extern BattleSpriteDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicArc;
 extern VECTOR g_MagicArcScale;
 extern ModelRenderDesc g_MagicStone;
-extern SpriteRenderDesc g_MagicSpark;
+extern SpriteRenderDesc g_MagicDust;
 extern ModelRenderDesc g_MagicGround;
 extern MATRIX g_MagicGroundMatrix;
 extern SpriteRenderDesc g_MagicOrb;
@@ -139,7 +139,7 @@ void MagicDrawArc(void) {
     WORK->matrix.t[1] = g_MagicSource->vy;
     WORK->matrix.t[2] = g_MagicSource->vz;
     CompMatrix(&g_MagicScene, &WORK->matrix, &WORK->matrix);
-    CompMatrix(&g_BattleWorldView, &WORK->matrix, &WORK->matrix);
+    CompMatrix(&g_BattleWorldView.m, &WORK->matrix, &WORK->matrix);
     BattleMatrixOrthonormalize(&WORK->matrix);
     ScaleMatrix(&WORK->matrix, &g_MagicArcScale);
     SetRotMatrix(&WORK->matrix);
@@ -218,7 +218,7 @@ void MagicDrawStone(void) {
     matrix->t[1] = effect->pos.vy;
     matrix->t[2] = effect->pos.vz;
     CompMatrix(&g_MagicScene, matrix, matrix);
-    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicStone, g_cDb->ot, 12, g_BattlePrim);
@@ -233,15 +233,15 @@ void MagicDrawStone(void) {
     }
 }
 
-void MagicDrawSpark(void) {
+void MagicDrawDust(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -1000);
-    g_MagicSpark.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicDust.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= (u8)g_MagicSparkFrames.frameCount) {
+        if (effect->frame >= (u8)g_MagicDustFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -275,11 +275,11 @@ void MagicUpdateGround(void) {
     VECTOR* placed = &WORK->ground.placed;
     SVECTOR* vertex;
     s32 flag;
-    s32 n; // speed of a stone, or the angle of a spark
+    s32 n; // speed of a stone, or the angle of a dust cloud
     s32 i;
 
     CompMatrix(&g_MagicScene, &g_MagicGroundMatrix, &WORK->matrix);
-    CompMatrix(&g_BattleWorldView, &WORK->matrix, &WORK->matrix);
+    CompMatrix(&g_BattleWorldView.m, &WORK->matrix, &WORK->matrix);
     SetRotMatrix(&WORK->matrix);
     SetTransMatrix(&WORK->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim);
@@ -321,7 +321,7 @@ void MagicUpdateGround(void) {
         SetRotMatrix(&g_MagicScene);
         SetTransMatrix(&g_MagicScene);
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             n = rand() & 0xFFF;
             pos->vx = (rsin(n) * 2500) >> 12;
             pos->vy = 0;
@@ -355,7 +355,7 @@ void MagicAddDisc(s32 color) {
     poly = g_BattlePrim;
     for (i = 0; i < DISC_SEGMENTS; i++, poly++) {
         angle += 0x1000 / DISC_SEGMENTS;
-        poly->tag = 6 << 24;
+        poly->tag = PRIM_LENGTH(6);
         *(s32*)&poly->r0 = color;
         *(s32*)&poly->r1 = *(s32*)&poly->r2 = 0;
         *(s32*)&poly->x0 = *middle;
@@ -444,7 +444,7 @@ void MagicDrawCorona(void) {
     matrix->t[1] = g_MagicSource->vy;
     matrix->t[2] = g_MagicSource->vz;
     CompMatrix(&g_MagicScene, matrix, matrix);
-    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     BattleMatrixOrthonormalize(matrix);
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
@@ -553,7 +553,7 @@ void MagicFollowStaff(void) {
     MATRIX matrix;
     s32 flag;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);

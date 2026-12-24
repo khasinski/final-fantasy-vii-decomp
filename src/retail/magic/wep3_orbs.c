@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
 
-// Orbs fly to the weapon and leave trails, then rays and rings burst from the target.
+// The parts that start others: the orbs from the weapon to the targets, and the rays around the weapon.
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 
-// One shot: a wave, an orb and three flashes where it lands
+// One shot: a wave, an orb and three explosions where it lands
 void MagicUpdateOrb(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* orb;
@@ -40,7 +40,7 @@ void MagicUpdateOrb(void) {
     if (effect->frame == 11) {
         size = 0x30C0;
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
             child->pos = effect->pos;
             child->pos.vx += 600 - rand() % 1200;
             child->pos.vy += 600 - rand() % 1200;

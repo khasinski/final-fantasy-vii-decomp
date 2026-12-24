@@ -6,15 +6,15 @@
 // One slot for the sparks, the meteors and their spawner.
 typedef struct {
     s16 state; // of a meteor: its newest node; of the spawner: how many are left
-    s16 frame;
+    s16 frame; // of a meteor: the nodes it has made
     SVECTOR pos;
     SVECTOR vel;
     s16 scale;
-    s16 life; // frames until the meteor branches
+    s16 life; // nodes until the meteor branches
     s16 pad18[4];
 } KujataMeteorEffect;
 
-#define METEOR_FRAMES 14
+#define METEOR_NODES 14
 
 // A spark that stays where a meteor passed.
 void MagicDrawSpark(void) {
@@ -66,7 +66,7 @@ void MagicDrawMeteorNodes(void) {
                             (long*)&poly->x3, &g_MagicMeteorQuad->p, &g_MagicMeteorQuad->flag);
             if (!(g_MagicMeteorQuad->flag & GTE_CLIP_FLAGS)) {
                 frame = node->frame;
-                poly->tag = 9 << 24;
+                poly->tag = PRIM_LENGTH(9);
                 *(u32*)&poly->r0 = FT4_GREY_TRANS;
                 *(u32*)&poly->u0 = g_MagicMeteorUv[frame].uv0 | (getClut(128, 480) << 16);
                 *(u32*)&poly->u1 = g_MagicMeteorUv[frame].uv1 | (TPAGE(0, 1, 768, 0) << 16);
@@ -174,7 +174,7 @@ void MagicUpdateMeteor(void) {
         g_MagicMeteorNodes[slot->state].frame &= 0xF;
         slot->state = g_MagicMeteorNodeCount++;
         slot->frame++;
-        if (slot->frame >= METEOR_FRAMES) {
+        if (slot->frame >= METEOR_NODES) {
             slot->state = EFFECT_DONE;
             return;
         }
@@ -184,7 +184,7 @@ void MagicUpdateMeteor(void) {
                 node->frame &= 0xF;
                 node->sparkle = 0x80;
             }
-            back = rand() % (METEOR_FRAMES - slot->frame) + 1;
+            back = rand() % (METEOR_NODES - slot->frame) + 1;
             for (i = 0; i < back + 1; i++) {
                 slot->state = g_MagicMeteorNodes[slot->state].parent;
             }

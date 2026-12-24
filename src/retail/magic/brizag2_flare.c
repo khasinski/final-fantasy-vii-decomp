@@ -1,11 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
 
-#define FLARE_PARTS 10 // each: sprite, place on the line, size
 #define FLARE_FRAMES 18
 
 extern BattleSpriteDesc g_MagicFlareSprites[];
-extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
 extern MagicIceEffect g_BattleEffectSlots[];
 
 // A row of sprites on the line between two points, as in a lens.

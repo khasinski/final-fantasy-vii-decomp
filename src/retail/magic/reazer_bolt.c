@@ -4,7 +4,7 @@
 // One bolt of light: it leaves in an arc, aims at the target and homes in with a swing, and drags a tube behind it.
 void MagicUpdateBolt(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
-    MagicTubeWork* work = (MagicTubeWork*)0x1F800000;
+    MagicTubeWork* work = TUBE_WORK;
     MagicMissile* missile = &g_MagicMissiles[effect->pos.vx];
     s16 frame = effect->frame;
     MagicMatraEffect* child;

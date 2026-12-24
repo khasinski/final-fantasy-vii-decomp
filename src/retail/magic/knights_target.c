@@ -115,6 +115,7 @@ void MagicSpawnFallingTarget(s32 index) {
     g_MagicFallingTargets[index] = effect;
 }
 
+// Like BattleComputeRelativeMatrix, but it multiplies the rotations in the other order. Not called by any code.
 void MagicRelativeMatrix(MATRIX* base, MATRIX* target, MATRIX* out) {
     out->t[0] = target->t[0] - base->t[0];
     out->t[1] = target->t[1] - base->t[1];

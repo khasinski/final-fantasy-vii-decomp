@@ -83,15 +83,15 @@ void MagicBeginAnimation(void) {
     effect = &slots[BattleEffectRegister(MagicUpdateReazer)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 170;
-    if (radius > 0x4F2) {
-        radius = 0x4F2;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->size = radius;
     effect->next = 0;
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicOrigin);
     g_MagicOriginSize = g_BattleModels[g_MagicCaster].collisionRadius + 300;
-    if (g_MagicOriginSize > 0x76C) {
-        g_MagicOriginSize = 0x76C;
+    if (g_MagicOriginSize > CASTER_MAX_RADIUS) {
+        g_MagicOriginSize = CASTER_MAX_RADIUS;
     }
 }
 

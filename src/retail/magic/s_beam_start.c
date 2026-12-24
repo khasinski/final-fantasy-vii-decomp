@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-extern s32 g_MagicFrames; // of the whole attack
+extern s32 g_MagicFrames; // set, never read
 
 void MagicStart(s32 targets, s32 caster) {
     g_MagicTargetMask = targets;

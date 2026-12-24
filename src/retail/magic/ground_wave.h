@@ -4,8 +4,8 @@
 #include "effect.h"
 #include "render_target.h"
 
-// The wave over the ground of a summon (kujata_ground_wave.c)
-extern MATRIX g_MagicPlace; // of the summon
+// The ground under a scene, copied as a texture for the wave that runs over it (kujata_ground_wave.c)
+extern MATRIX g_MagicPlace; // of the scene
 extern SVECTOR g_MagicPlaceAngle;
 extern MATRIX g_MagicWaveBaseMat;
 extern MATRIX g_MagicWaveMat;

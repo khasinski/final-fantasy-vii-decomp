@@ -655,6 +655,7 @@ enum ModelRenderFlags {
     MODEL_PRIM_TPAGE = 0x40,        // tpage from primitive byte 7, not tpage
     MODEL_DEPTH_CUE = 0x80,         // offset 0xA feeds GTE IR0; see below
     MODEL_PRIM_PACKET_BITS = 0x100, // primitive byte 7 << 18 ORed into colour
+    MODEL_FLIP_V = 0x200,           // only BattleModelAddPrims2: turns the texture upside down
 };
 
 // Model descriptor read by BattleModelAddPrims. Field readings agree with Akari's

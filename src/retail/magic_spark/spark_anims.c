@@ -158,7 +158,7 @@ struct {
     },
 };
 
-SPRITE_ANIM(4) g_SparkSmokeAnim = {
+SPRITE_ANIM(4) g_SparkArcAnim = {
     SPRITE_ANIM_MARK, 4, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64, 63),
@@ -167,7 +167,7 @@ SPRITE_ANIM(4) g_SparkSmokeAnim = {
     },
 };
 
-SPRITE_ANIM(8) g_SparkMistAnim = {
+SPRITE_ANIM(8) g_SparkBurstAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(0)),
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 64, PAGE(1, 768, 0), PALETTE(0), 64, 64, 64, 63),

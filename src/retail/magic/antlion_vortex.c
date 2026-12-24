@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "antlion.h"
+#include "effect_prims.h"
 
 extern AntlionEffect g_BattleEffectSlots[];
 extern s32 g_MagicVortexBuffer;
@@ -30,12 +31,12 @@ void MagicDrawVortexLayer(MATRIX* view, s32 fade) {
             }
             SetFarColor(0, 0, 0);
             DpqColor(&g_MagicPitMesh->colors[ring], fade, &g_MagicVortexWork->color);
-            g_MagicVortexWork->color.cd = 0x3E;
-            *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r0 = *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r1 =
-                *(u32*)&g_MagicVortexWork->color;
+            g_MagicVortexWork->color.cd = PRIM_POLY_GT4 | PRIM_TRANS;
+            PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r0) = PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r1) =
+                PRIM_WORD(g_MagicVortexWork->color);
             DpqColor(&g_MagicPitMesh->colors[ring + 1], fade, &g_MagicVortexWork->color);
-            *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r2 = *(u32*)&quad->drawPrims[g_MagicVortexBuffer].r3 =
-                *(u32*)&g_MagicVortexWork->color;
+            PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r2) = PRIM_WORD(quad->drawPrims[g_MagicVortexBuffer].r3) =
+                PRIM_WORD(g_MagicVortexWork->color);
             AddPrim(&g_cDb->otShadow, &quad->drawPrims[g_MagicVortexBuffer]);
         }
     }

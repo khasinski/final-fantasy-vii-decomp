@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 
 extern SpriteAnim g_HyperBattleImpactAnim;
-extern SpriteAnim g_HyperSparkAnim;
+extern SpriteAnim g_HyperPuffAnim;
 extern s32 g_HyperRingModel[];
 extern s32 g_HyperRingModel1[];
 extern s32 g_HyperPetalModel[];
@@ -12,7 +12,7 @@ extern SpriteAnim g_HyperUnusedAnim;
 extern s32 g_HyperTrailModel[];
 
 SpriteRenderDesc g_MagicBattleImpact = {&g_HyperBattleImpactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSpark = {&g_HyperSparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {&g_HyperPuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicRingAngles = {0, 0, 0};
 ModelRenderDesc g_MagicRing = {
     g_HyperRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

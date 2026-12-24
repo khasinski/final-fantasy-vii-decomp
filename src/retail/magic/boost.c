@@ -13,26 +13,26 @@ typedef struct {
 } MagicAttackEffect;
 
 extern MagicAttackEffect g_BattleEffectSlots[];
-extern SpriteAnim g_MagicSparkFrames;
-extern SpriteRenderDesc g_MagicSpark;
+extern SpriteAnim g_MagicDustFrames;
+extern SpriteRenderDesc g_MagicDust;
 
-void MagicDrawSpark(void) {
+void MagicDrawDust(void) {
     MagicAttackEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicSpark.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicDust.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == g_MagicSparkFrames.frameCount) {
+        if (++effect->frame == g_MagicDustFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// A ring of sparks on the ground, then the hit.
+// A ring of dust on the ground, then the hit.
 void MagicUpdateAttack(void) {
     MagicAttackEffect* effect = CURRENT_EFFECT;
     MagicAttackEffect* child;
@@ -47,7 +47,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 58) {
         for (i = 0; i < 16; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             angle = i * 256;
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = 0;

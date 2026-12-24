@@ -66,7 +66,7 @@ typedef struct {
 #define SNOW_TEXT_COLOR 0x787878
 #define SNOW_GREY(level) ((level) | (((level) << 16) | ((level) << 8)))
 
-extern SnowPicture g_SnowCoursePictures[];
+extern SnowPicture g_SnowRankPictures[];
 
 void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot);
 

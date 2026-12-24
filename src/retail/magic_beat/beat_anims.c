@@ -2,8 +2,8 @@
 // Animations of the effect beat.
 #include "../magic/effect_data.h"
 
-// g_MagicDustFrameCount is its number of frames.
-SPRITE_ANIM(10) g_BeatDustAnim = {
+// g_MagicGlintFrameCount is its number of frames.
+SPRITE_ANIM(10) g_BeatGlintAnim = {
     SPRITE_ANIM_MARK, 10, {
         SPRITE_FRAME(0, -8, -8, 24, 24, PAGE(1, 768, 0), PALETTE(0), 16, 16, 16, 16),
         SPRITE_FRAME(0, -16, -16, 80, 16, PAGE(1, 768, 0), PALETTE(0), 32, 32, 32, 32),
@@ -27,7 +27,7 @@ SPRITE_ANIM(4) g_BeatSparkAnim = {
     },
 };
 
-SPRITE_ANIM(10) g_MagicSmokeA = {
+SPRITE_ANIM(10) g_MagicBurstA = {
     SPRITE_ANIM_MARK, 10, {
         SPRITE_CELL(32, 0, 0, 4, PAGE(1, 768, 0), PALETTE(2)),
         SPRITE_CELL(32, 0, 1, 4, PAGE(1, 768, 0), PALETTE(2)),
@@ -42,7 +42,7 @@ SPRITE_ANIM(10) g_MagicSmokeA = {
     },
 };
 
-SPRITE_ANIM(10) g_MagicSmokeB = {
+SPRITE_ANIM(10) g_MagicBurstB = {
     SPRITE_ANIM_MARK, 10, {
         SPRITE_CELL(32, 0, 4, 4, PAGE(1, 768, 0), PALETTE(3)),
         SPRITE_CELL(32, 0, 5, 4, PAGE(1, 768, 0), PALETTE(3)),

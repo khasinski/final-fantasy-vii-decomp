@@ -213,7 +213,7 @@ void MagicFindVertices(void) {
     VECTOR square;
     s32* model = g_MagicGroundModel;
     s16 count = (s16)model[0] / 8;
-    SVECTOR* vertices = (SVECTOR*)(model + 1);
+    SVECTOR* vertices = MODEL_VERTICES(model);
     SVECTOR* ground;
     u32 nearest;
     u32 distance;

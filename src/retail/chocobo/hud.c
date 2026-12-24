@@ -10,10 +10,11 @@ typedef struct {
     s32 place;
 } ChocoboOrder;
 
-// A blinking half of the sign; without a racing player it stands lower, and further right by the given distance.
-#define ADD_SKIP_SPRITE(index, left)                                                                                   \
+// A blinking sign over the icon of the first or second racer. Without a racing player the icons stand lower, and
+// further right by the given distance.
+#define ADD_TOP_TWO_SPRITE(index, right)                                                                               \
     {                                                                                                                  \
-        PRIM.sprt = g_ChocoboSkipSprites[index];                                                                       \
+        PRIM.sprt = g_ChocoboTopTwoSprites[index];                                                                     \
         if (blink) {                                                                                                   \
             PRIM.sprt.clut = getClut(624, 243);                                                                        \
         } else {                                                                                                       \
@@ -21,7 +22,7 @@ typedef struct {
         }                                                                                                              \
         if (!g_ChocoboPlayerRacing) {                                                                                  \
             PRIM.sprt.y0 += 140;                                                                                       \
-            PRIM.sprt.x0 += (left);                                                                                    \
+            PRIM.sprt.x0 += (right);                                                                                   \
         }                                                                                                              \
         ADD_PRIM(3);                                                                                                   \
     }
@@ -103,12 +104,12 @@ void ChocoboDrawHud(void) {
         ADD_PRIM(2);
     }
     for (k = 0; k < NUM_CHOCOBO; k++) {
-        // The original draws the sign of the button that ends the race once for every racer.
+        // The original draws both signs once for every racer.
         if (g_ChocoboCanSkip) {
             s32 blink = g_ChocoboFrame & 8;
 
-            ADD_SKIP_SPRITE(0, 8);
-            ADD_SKIP_SPRITE(1, 18);
+            ADD_TOP_TWO_SPRITE(0, 8);
+            ADD_TOP_TWO_SPRITE(1, 18);
         }
         if (g_ChocoboRaceStarted) {
             PRIM.sprt = g_ChocoboMountSprites[k];

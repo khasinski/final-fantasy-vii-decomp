@@ -144,28 +144,28 @@ static inline u32 SnowSignColor(s32 frame) {
     return SNOW_GREY(level);
 }
 
-void SnowDrawBonusRing(s32 frame) {
+void SnowDrawTimeAttackBanner(s32 frame) {
     frame = SnowSignColor(frame);
-    SnowDrawSign(frame, SNOW_RING_XY, 0x79C00000, SNOW_RING_WH);
+    SnowDrawSign(frame, SNOW_TIME_ATTACK_XY, 0x79C00000, SNOW_TIME_ATTACK_WH);
 }
 
-void SnowDrawFinishBanner(s32 frame) {
+void SnowDrawCourseRecordBanner(s32 frame) {
     frame = SnowSignColor(frame);
-    SnowDrawSign(frame, SNOW_BANNER_XY, SNOW_BANNER_UV, SNOW_BANNER_WH);
+    SnowDrawSign(frame, SNOW_COURSE_RECORD_XY, SNOW_COURSE_RECORD_UV, SNOW_COURSE_RECORD_WH);
 }
 
-void SnowDrawBonusStars(s32 frame) {
+void SnowDrawSpeedUpBanner(s32 frame) {
     frame = SnowSignColor(frame);
-    SnowDrawSign(frame, SNOW_STARS_XY, 0x7A408000, SNOW_STARS_WH);
+    SnowDrawSign(frame, SNOW_SPEED_UP_XY, 0x7A408000, SNOW_SPEED_UP_WH);
 }
 
-void SnowDrawCoursePicture(s32 course) {
+void SnowDrawRankPicture(s32 rank) {
     SnowPicture* picture;
     SnowSprite* sprite;
     SnowDrawMode* mode;
 
     sprite = (SnowSprite*)g_SnowPrim;
-    picture = &g_SnowCoursePictures[course];
+    picture = &g_SnowRankPictures[rank];
     SNOW_SET_TAG(sprite, 4);
     sprite->colorCode = 0x65000000;
     sprite->xy = picture->xy;

@@ -33,9 +33,9 @@ extern s32 g_SnowPos358[][8], g_SnowPos359[][8], g_SnowPos360[][8], g_SnowPos361
 extern s32 g_SnowPos363[][8], g_SnowPos374[][7], g_SnowPos376[][7], g_SnowPos380[][7], g_SnowPos384[][7];
 extern s32 g_SnowPos394[][7];
 
-extern SnowOffset g_SnowFlagOffsets[4][4];
-extern s16 g_SnowFlagShift[5];
-extern s16 g_SnowFlagShiftIndex;
-extern s16 g_SnowWallHeight[12];
+extern SnowOffset g_SnowRowTreeOffsets[4][4];
+extern s16 g_SnowRowTreeShift[5];
+extern s16 g_SnowRowTreeShiftIndex;
+extern s16 g_SnowMaxHeights[12];
 
 #endif

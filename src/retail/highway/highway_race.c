@@ -403,7 +403,7 @@ void HighwayEventsUpdate(void) {
         case HIGHWAY_EVENT_BANNER_OFF:
             g_HighwayBanner = HIGHWAY_BANNER_NONE;
             break;
-        case HIGHWAY_EVENT_CENTER_PLAYER:
+        case HIGHWAY_EVENT_PLAYER_RIGHT:
             g_HighwayRiders[HIGHWAY_PLAYER].state.common.status = HIGHWAY_RIDER_SCRIPTED;
             break;
         }

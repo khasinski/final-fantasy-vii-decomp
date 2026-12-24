@@ -15,7 +15,7 @@ typedef struct MagicSpriteWork MagicSpriteWork;
 typedef struct MagicSwirlWork MagicSwirlWork;
 
 extern u8 g_Odin1Texture[];
-extern SpriteAnim g_Odin1UnusedCloudAnim;
+extern SpriteAnim g_Odin1UnusedRippleAnim;
 extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_Odin1SparkModel[];
 extern s32 g_Odin1PillarModel[];
@@ -36,9 +36,9 @@ s16 g_MagicCameraFar[] = {
 MagicParticle* g_MagicParticles = (MagicParticle*)g_Odin1Texture;
 MATRIX g_MagicSpriteMatrix = {0};
 // not used
-SpriteRenderDesc g_MagicUnusedCloud = {&g_Odin1UnusedCloudAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-// not used
-MATRIX g_MagicUnusedCloudMatrix = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
+SpriteRenderDesc g_MagicUnusedRipple = {&g_Odin1UnusedRippleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+// not used; it lays the ripple flat on the ground
+MATRIX g_MagicUnusedRippleMatrix = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 MagicRainWork* g_MagicRainWork = (MagicRainWork*)getScratchAddr(0);
 s32 g_MagicRainNext = 0;
 SpriteRenderDesc g_MagicSwirl = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};

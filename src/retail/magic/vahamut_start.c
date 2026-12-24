@@ -13,13 +13,13 @@ extern s16 g_MagicPathB[];
 // The whole attack, one act after another
 void MagicUpdateScene(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
-    VahamutEffect* wave;
+    VahamutEffect* wave; // also the beam
     VahamutEffect* child;
     BattleEvent* event;
     s32 frame;
     s32 i;
 
-    CompMatrix(&g_BattleWorldView, &g_MagicPlace, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < 10) {
@@ -32,7 +32,7 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 10) < 45) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnSparks);
+                BattleEffectRegister(MagicSpawnClouds);
                 BattleEffectRegister(MagicDrawSky);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x27C, 0x27D, 0x27E);
             }

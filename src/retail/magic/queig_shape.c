@@ -5,7 +5,7 @@ void MagicSetRockShape(SVECTOR* shape) {
     s32 i;
 
     for (i = 0; i < ROCK_VERTICES; i++) {
-        ((SVECTOR*)(g_MagicRockModel + 1))[i] = shape[i];
+        MODEL_VERTICES(g_MagicRockModel)[i] = shape[i];
     }
 }
 

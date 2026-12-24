@@ -5,7 +5,7 @@
 #include "../magic/s_beam.h"
 
 extern s32 g_SBeamCornerModel[];
-extern SpriteAnim g_SBeamNumberAnim;
+extern SpriteAnim g_SBeamReticleAnim;
 extern s32 g_SBeamBeamModel[];
 extern s32 g_SBeamRingModel[];
 extern SpriteAnim g_SBeamDebrisAnim;
@@ -13,8 +13,8 @@ extern s32 g_SBeamFlashModel[];
 
 ModelRenderDesc g_MagicCornerModel = {g_SBeamCornerModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicCornerMat = {{{0x200, 0, 0}, {0, 0x200, 0}, {0, 0, 0x200}}, {0, 0, 0}};
-SpriteRenderDesc g_MagicNumberDesc = {&g_SBeamNumberAnim, {128, 128, 128, SPRITE_POLY}};
-MATRIX g_MagicNumberMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 0}};
+SpriteRenderDesc g_MagicReticleDesc = {&g_SBeamReticleAnim, {128, 128, 128, SPRITE_POLY}};
+MATRIX g_MagicReticleMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 0}};
 SVECTOR g_MagicSightStart = {0, 0, 5000};
 TILE g_MagicDarkTiles[2] = {
     {PRIM_LENGTH(3), 0, 128, 255, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},

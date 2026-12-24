@@ -1043,74 +1043,7 @@ static void KawaiLightingApplyToPolyColor(FieldModelPart* part, s32 force) {
 
 #endif
 #ifndef KAWAI_PART
-static s32 KawaiSetModelTransparency(FieldModel* model, u8* params) {
-    FieldModelPart* parts;
-    FieldModelPart* part;
-    u8* packets;
-    u32 i, j, k;
-    u32 count, enabled;
-
-    parts = (FieldModelPart*)(model->modelData + model->partsOffset);
-    enabled = params[0];
-    for (i = 0; i < model->partCount; i++) {
-        part = &parts[i];
-        for (j = 0; j < 2; j++) {
-            packets = part->packets;
-            if (j) {
-                packets += part->packetBufferSize;
-            }
-
-            count = part->polyGT4Count;
-            for (k = 0; k < count; packets += sizeof(POLY_GT4), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyGT3Count;
-            for (k = 0; k < count; packets += sizeof(POLY_GT3), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyFT4Count;
-            for (k = 0; k < count; packets += sizeof(POLY_FT4), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyFT3Count;
-            for (k = 0; k < count; packets += sizeof(POLY_FT3), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyF3Count;
-            for (k = 0; k < count; packets += sizeof(POLY_F3), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyF4Count;
-            for (k = 0; k < count; packets += sizeof(POLY_F4), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyG3Count;
-            for (k = 0; k < count; packets += sizeof(POLY_G3), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-
-            count = part->polyG4Count;
-            for (k = 0; k < count; packets += sizeof(POLY_G4), k++) {
-                setSemiTrans(packets, enabled);
-                setShadeTex(packets, enabled);
-            }
-        }
-    }
-    return 1;
-}
+#include "field_kawai_semi_trans.inc"
 
 static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
     FieldModelPart* parts;

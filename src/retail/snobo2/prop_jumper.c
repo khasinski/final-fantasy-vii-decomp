@@ -11,7 +11,7 @@ void SnowSpawnLoose(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
         SnowPlaceInit(&g_SnowLooseInit, section, &spot->spot);
         g_SnowLooseInit.pos.pad = g_SnowLooseInit.pos.vy;
-        g_SnowLooseInit.model = spot->kind + SNOW_MODEL_MOOGLE;
+        g_SnowLooseInit.model = spot->kind + SNOW_MODEL_FIGURE;
         SnowSpawnPropAs(section, &g_SnowLooseInit, SNOW_PROP_ACTIVE);
     }
 }

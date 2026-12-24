@@ -93,7 +93,7 @@ void MagicDrawMissile(void) {
             spot.vz = pos.vz + rand() % 400 - 200;
             tile = (TILE_1*)g_MagicPrimBuffer;
             SetTile1(tile);
-            tile->code = 0x6A;
+            tile->code = PRIM_TILE_1 | PRIM_TRANS;
             otz = RotTransPers(&spot, (s32*)&tile->x0, &p, &flag);
             if (otz > 0) {
                 setRGB0(tile, 0x80, 0x40, 0x20);

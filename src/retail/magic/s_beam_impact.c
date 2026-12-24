@@ -1,6 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
+// In the scratchpad
+typedef struct {
+    SVECTOR vector;
+    MATRIX matrix;
+} MagicImpactWork;
+
+#define IMPACT_WORK ((MagicImpactWork*)0x1F800000)
+
 void MagicDrawBeamFlash(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     s32 t = (effect->frame << 12) / 10;
@@ -33,8 +41,8 @@ void MagicDrawMainImpact(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        vector = (SVECTOR*)0x1F800000;
-        matrix = (MATRIX*)0x1F800008;
+        vector = &IMPACT_WORK->vector;
+        matrix = &IMPACT_WORK->matrix;
         if (effect->frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainBeam)];
             child->pos = effect->pos;

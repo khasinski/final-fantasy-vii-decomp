@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-#ifdef CHIP_DETACHED
+#ifdef RING_DETACHED
 #include "effect.h"
 
-#define CHIP_KINDS 7
+#define RING_KINDS 7
 
 typedef struct {
     s16 startFrame;
@@ -16,25 +16,25 @@ typedef struct {
 
 extern MagicJammerEffect g_BattleDetachedSlots[];
 
-#define CURRENT_CHIP CURRENT_DETACHED
-#define CHIP_PRIM g_BattlePrim
+#define CURRENT_RING CURRENT_DETACHED
+#define RING_PRIM g_BattlePrim
 #else
 #include "jammer.h"
 
-#define CURRENT_CHIP CURRENT_EFFECT
-#define CHIP_PRIM g_MagicPrimBuffer
+#define CURRENT_RING CURRENT_EFFECT
+#define RING_PRIM g_MagicPrimBuffer
 #endif
 
-extern SpriteRenderDesc g_MagicChip;
-extern SpriteAnim* g_MagicChipFrames[CHIP_KINDS];
+extern SpriteRenderDesc g_MagicRing;
+extern SpriteAnim* g_MagicRingFrames[RING_KINDS];
 
 // Turns while it flies and fades in its last eight frames.
-void MagicDrawChip(void) {
+void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;
     SVECTOR rotation;
     s32 flag;
-    MagicJammerEffect* effect = CURRENT_CHIP;
+    MagicJammerEffect* effect = CURRENT_RING;
     s16 level;
     s16 i;
 
@@ -51,15 +51,15 @@ void MagicDrawChip(void) {
     MulMatrix(&matrix, &turn);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    level = effect->frame >= CHIP_FRAMES - 8 ? CHIP_FRAMES - effect->frame : 8;
-    g_MagicChip.frames = g_MagicChipFrames[effect->kind];
-    g_MagicChip.color.r = g_MagicChip.color.g = g_MagicChip.color.b = level << 4;
-    CHIP_PRIM = BattleSpriteAnimAdd(&g_MagicChip, g_cDb->ot, 12, CHIP_PRIM);
+    level = effect->frame >= RING_FRAMES - 8 ? RING_FRAMES - effect->frame : 8;
+    g_MagicRing.frames = g_MagicRingFrames[effect->kind];
+    g_MagicRing.color.r = g_MagicRing.color.g = g_MagicRing.color.b = level << 4;
+    RING_PRIM = BattleSpriteAnimAdd(&g_MagicRing, g_cDb->ot, 12, RING_PRIM);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == CHIP_FRAMES) {
+        if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

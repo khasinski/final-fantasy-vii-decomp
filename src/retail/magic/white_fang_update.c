@@ -19,12 +19,12 @@ void MagicUpdateFang(void) {
     }
     if (effect->frame == 0) {
         angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[11], &child->pos);
         child->velocity.vx = 0;
         child->velocity.vy = angle + 0x400;
         child->velocity.vz = -0x200;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[12], &child->pos);
         child->velocity.vx = 0;
         child->velocity.vy = angle + 0x400;

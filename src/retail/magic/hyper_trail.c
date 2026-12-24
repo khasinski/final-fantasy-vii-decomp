@@ -13,7 +13,7 @@ extern VECTOR g_MagicTrailScale;
 extern ModelRenderDesc g_MagicTrail;
 extern s16 g_MagicRingHeights[RING_COUNT];
 extern s16 g_MagicTargets;
-extern SVECTOR g_MagicCenter;
+extern SVECTOR g_MagicCenter; // set, but nothing reads it
 extern SVECTOR g_MagicLastPos;
 extern SVECTOR g_MagicDirection;
 
@@ -113,7 +113,7 @@ void MagicUpdateAttack(void) {
     if (effect->frame >= BREAK_FRAME && effect->frame < HIT_FRAME) {
         for (i = 0; i < 3; i++) {
             angle = rand() % 0x1000;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;

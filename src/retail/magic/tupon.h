@@ -4,6 +4,7 @@
 #include "effect.h"
 #include "view.h"
 #include "render_target.h"
+#include "work_types.h"
 
 // The attack turns the battlefield upside down: whatever comes loose drops away from the ground, towards this height.
 #define SKY_HEIGHT -20000
@@ -36,7 +37,7 @@ typedef struct {
                     // all end together
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // for a rock its whole way, for a ring its rotation, for the flares the place of the second one
+    SVECTOR velocity; // for a cloud its whole way, for a ring its rotation, for the flares the place of the second one
     u8 rotX;
     u8 rotY;
     u8 rotZ;
@@ -54,17 +55,6 @@ typedef struct {
     s32 step;
     s32 pad10[4];
 } TuponFadeEffect;
-
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} TuponDebrisWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} TuponWhirlWork;
 
 // Applies the sine ease-in `count` times to a 0..0x1000 progress value.
 static inline s32 TuponEase(s32 t, s32 count) {
@@ -88,7 +78,7 @@ static inline s32 TuponEaseOut(s32 t, s32 count) {
     return t;
 }
 
-typedef void (*MagicParticleTask)(void*);
+typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
@@ -99,19 +89,19 @@ extern ModelRenderDesc g_MagicFlareModel;
 extern SVECTOR g_MagicOriginPos;
 extern ModelRenderDesc g_MagicDebrisModel;
 extern s32* g_MagicDebrisModels[];
-extern TuponDebrisWork* g_MagicDebrisWork;
+extern ModelWork* g_MagicDebrisWork;
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicGlobeMat;
 extern MATRIX* g_MagicGlobeWork;
 extern ModelRenderDesc g_MagicGlobeModel;
 extern CVECTOR g_MagicFarColors[];
 extern ModelRenderDesc g_MagicDustModel;
-extern TuponDebrisWork* g_MagicDustWork;
+extern ModelWork* g_MagicDustWork;
 extern ModelRenderDesc g_MagicWhirlModel;
-extern TuponWhirlWork* g_MagicWhirlWork;
-extern SpriteAnim* g_MagicRockFrames[16];
-extern SpriteRenderDesc g_MagicRockSprite;
-extern SVECTOR* g_MagicRockPos;
+extern ScaleWork* g_MagicWhirlWork;
+extern SpriteAnim* g_MagicCloudFrames[16];
+extern SpriteRenderDesc g_MagicCloudSprite;
+extern SVECTOR* g_MagicCloudPos;
 extern SpriteRenderDesc g_MagicSmokeDescA;
 extern SpriteRenderDesc g_MagicSmokeDescB;
 extern SpriteAnim g_MagicSmokeAnim;
@@ -129,7 +119,7 @@ void MagicCycleFarColor(void);
 void MagicSpawnTuponDust(void);
 void MagicSpawnTuponWhirl(void);
 void MagicDrawTwinFlare(void);
-void MagicSpawnTuponRocks(void);
+void MagicSpawnClouds(void);
 void MagicUpdateTuponTube(void);
 void MagicSpawnDebrisRocks(void);
 void MagicDrawSpinGlobe(void);

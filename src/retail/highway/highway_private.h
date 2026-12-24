@@ -16,6 +16,7 @@
 #define RIDE_TEXTURED_TRIS g_HighwayTexturedTrisAddr
 #define RIDE_MODEL_INFO g_HighwayModelInfoAddr
 #define RIDE_PROJECTION 300
+#define RIDE_OBJECT HighwayObject
 #define RIDE_PATH_X(x, dx) (-(x) - (dx))
 #include "../ride.h"
 #include "../kawai_model.h"
@@ -71,7 +72,7 @@ typedef struct {
     /* 0x4 */ s16 damage; // added up, but not read
     /* 0x6 */ s16 unused6; // only cleared
     /* 0x8 */ u8 flash;
-    /* 0x9 */ u8 iconState; // 1, but now and then 3 and 2 for a frame each
+    /* 0x9 */ u8 iconState; // 1, but now and then 2 for a frame
 } HighwayGauge; // size: 0xA
 
 // Camera matrices and rotations.
@@ -174,10 +175,10 @@ typedef struct {
     /* 0x7C */ s32 acceleration; // for the player the change of tilt per frame
     /* 0x80 */ s32 reserved80[2];
     /* 0x88 */ s32 hp;
-    /* 0x8C */ s32 maxHp;
+    /* 0x8C */ s32 maxHp; // not read
     /* 0x90 */ s32 aiMode;
     /* 0x94 */ char pad94[0xC];
-    /* 0xA0 */ s32 enabled;
+    /* 0xA0 */ s32 enabled; // 1 for every rider, but not read
     /* 0xA4 */ s32 velX;
     /* 0xA8 */ s32 reservedA8;
     /* 0xAC */ s32 velZ;
@@ -272,7 +273,7 @@ typedef struct {
 
 // HighwayObject.type; the race spawns only the crash flash.
 enum HighwayObjectType {
-    HIGHWAY_OBJECT_SMOKE = 1, // drops back from a rider and rises
+    HIGHWAY_OBJECT_TRAIL = 1, // drops back from a rider and rises
     HIGHWAY_OBJECT_CRASH_FLASH = 2,
     HIGHWAY_OBJECT_FLASH = 3,
     HIGHWAY_OBJECT_TUMBLE = 4, // thrown up, turns and falls
@@ -294,7 +295,7 @@ typedef struct {
     /* 0x58 */ s32 frame;
     /* 0x5C */ s32 currentModel;
     /* 0x60 */ char pad60[0x18];
-    /* 0x78 */ s32 riderIndex;
+    /* 0x78 */ s32 riderIndex; // of HIGHWAY_OBJECT_TRAIL; nothing sets it
     /* 0x7C */ char pad7C[0x2C];
     /* 0xA8 */ s32 unusedA8; // only cleared
     /* 0xAC */ char padAC[0x28];
@@ -308,7 +309,7 @@ typedef struct {
     /* 0x02 */ u16 y;
     /* 0x04 */ u16 barX;
     /* 0x06 */ u16 barY;
-    /* 0x08 */ u8 iconU[4]; // [0] is the frame of the gauge, the others belong to iconState
+    /* 0x08 */ u8 iconU[4]; // [0] is the frame of the gauge, the others belong to iconState; [3] is never drawn
     /* 0x0C */ u8 iconV[4];
     /* 0x10 */ u8 w;
     /* 0x11 */ u8 h;
@@ -350,8 +351,8 @@ typedef struct {
     /* 0x010 */ SVECTOR rot;
     /* 0x018 */ MATRIX m;
     /* 0x038 */ s32 reserved38;
-    /* 0x03C */ s32 radius;
-    /* 0x040 */ s32 turn;
+    /* 0x03C */ s32 radius; // of the turn; not read, like the next one
+    /* 0x040 */ s32 turn;   // enum HighwayTurn
     /* 0x044 */ s16 width;
     /* 0x046 */ s16 attributes[10];
     /* 0x05A */ s16 : 16;
@@ -426,7 +427,7 @@ enum HighwayEventCode {
     HIGHWAY_EVENT_BANNER_OFF = 24,
     HIGHWAY_EVENT_BACKDROP3_ON = 25,
     HIGHWAY_EVENT_BACKDROP3_OFF = 26,
-    HIGHWAY_EVENT_CENTER_PLAYER = 28,
+    HIGHWAY_EVENT_PLAYER_RIGHT = 28, // steers the player to a place 165 to 180 right of the middle
 };
 
 typedef struct {
@@ -472,8 +473,8 @@ typedef struct {
     /* 0xA4 */ s32 frame;
     /* 0xA8 */ s32 unusedA8; // only cleared
     /* 0xAC */ s16 flash; // extra light, set to HIGHWAY_FLASH_HIT
-    /* 0xAE */ s16 applyFlash;
-    /* 0xB0 */ s16 lastAnimation;
+    /* 0xAE */ s16 applyFlash; // light again in the next frame, whose packets are in the other buffer
+    /* 0xB0 */ s16 lastAnimation; // not read
     /* 0xB2 */ s16 : 16;
 } HighwayKawaiState; // size: 0xB4
 
@@ -665,7 +666,7 @@ extern s16 g_HighwayTrackCmdLeft;
 extern HighwayQuadUv g_HighwayRoadUv[11];
 extern u8 g_HighwayTrackNextCommand;
 extern VECTOR g_HighwayTrackGenPos;
-extern s32 g_HighwaySegmentFrac; // 8.8 progress into the current segment
+extern s32 g_HighwaySegmentFrac; // progress into the current segment in 256ths
 extern s16 g_HighwayTrackPattern;
 extern HighwayQuadUv g_HighwayRoadUvHalves[40];
 extern HighwayQuadUv g_HighwayRoadUvEighths[161];
@@ -714,11 +715,11 @@ extern u8 g_HighwayEnemyCount;
 extern u8 g_HighwayEnemySpawnDelay;
 
 // Objects
-extern s16 g_HighwayObjectFreeList[HIGHWAY_OBJECTS];
+extern s16 g_RideObjectFreeList[HIGHWAY_OBJECTS];
 extern HighwayObject g_HighwayObjectTemplate;
 extern HighwayObject g_HighwayObjects[HIGHWAY_OBJECTS];
-extern s16 g_HighwayNextFreeObject;
-extern s16 g_HighwayObjectCount;
+extern s16 g_RideNextFreeObject;
+extern s16 g_RideObjectCount;
 
 // Models with bones
 extern HighwayKawaiState g_HighwayKawaiStates[20];
@@ -801,8 +802,8 @@ void HighwayKawaiModelsUpdate(void);
 // highway_object.c
 void HighwayObjectsInit(void);
 s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex);
-s16 HighwayObjectIndexAlloc(void);
-void HighwayObjectIndexFree(s16 index);
+s16 RideObjectIndexAlloc(void);
+void RideObjectIndexFree(s16 index);
 void HighwayObjectsUpdate(HighwayBuffer* db);
 HighwayObject* HighwayObjectSpawn(s16 x, s16 y, s16 z, s16 type, s16 modelId);
 

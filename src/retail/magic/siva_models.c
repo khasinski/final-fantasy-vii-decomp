@@ -4,32 +4,6 @@
 #include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
-// The faces of the engine's models. They address vertices by byte offset into the pool.
-typedef struct {
-    s16 v0, v1, v2;
-    u16 tpage;
-    u32 color; // with the GPU code
-    u32 uv0;   // with the clut
-    u16 uv1;
-    u16 uv2;
-} IceTriangle;
-
-typedef struct {
-    s16 v0, v1, v2, v3;
-    u32 color;
-    u32 uv0;
-    u16 uv1;
-    u16 uv2;
-    u16 uv3;
-    u16 tpage;
-} IceQuad;
-
-typedef union {
-    s16* list; // the number of faces, before them
-    IceTriangle* triangle;
-    IceQuad* quad;
-} IceFacePtr;
-
 #define VERTEX(offset) MODEL_VERTEX(pool, offset)
 
 // The corners of a shard around its middle.

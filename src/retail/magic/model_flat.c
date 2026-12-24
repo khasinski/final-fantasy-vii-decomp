@@ -9,7 +9,7 @@
 #define FLAT_ADD(prim) addPrim(&work->ot[work->otz >> shift], prim)
 
 static ModelFaceFT4* AddFacesFT3(ModelFlatWork* work, u8* pool, u16* list) {
-    u32 rgb = MODEL_GREY(MODEL_FT3_CODE | 2, 0x80);
+    u32 rgb = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x80);
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 faces = work->faces;
     POLY_FT3* prim = work->prim;
@@ -44,7 +44,7 @@ static ModelFaceFT4* AddFacesFT3(ModelFlatWork* work, u8* pool, u16* list) {
 }
 
 static ModelFaceG3* AddFacesFT4(ModelFlatWork* work, u8* pool, u16* list) {
-    u32 rgb = MODEL_GREY(MODEL_FT4_CODE | 2, 0x80);
+    u32 rgb = MODEL_GREY(MODEL_FT4_CODE | PRIM_TRANS, 0x80);
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     s32 faces = work->faces;
     POLY_FT4* prim = work->prim;

@@ -101,6 +101,7 @@ void MagicUpdateCrestTrail(void) {
     if (!g_BattlePaused) {
         PLACE_ON_CIRCLE(ctx, slot, &points[trail->head], -slot->radius);
         MagicPushTrailPoint(trail, &points[trail->head]);
+        // Goes to the next place of the ribbon, but the crest takes its own: with equal heads, the ribbon's point.
         PLACE_ON_CIRCLE(ctx, slot, &points[trail->head], -slot->radius - CREST_WIDTH);
         MagicPushTrailPoint(crest, &points[crest->head]);
     }

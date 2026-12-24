@@ -2,13 +2,11 @@
 
 #include "garyu.h"
 
-#define MAGIC_PAGE_STRIDE 0xE000
-
 void MagicSelectPage(void) {
 #ifdef RETAIL_JP
-    g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + MAGIC_PAGE_STRIDE;
+    g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
 #else
-    g_MagicPrimBuffer = g_dbIndex ? g_MagicPages + MAGIC_PAGE_STRIDE : g_MagicPages;
+    g_MagicPrimBuffer = g_dbIndex ? g_MagicPages + PAGE_SIZE : g_MagicPages;
 #endif
     if (g_BattleEffectCount < 2) {
         *g_MagicPageTask = EFFECT_DONE;

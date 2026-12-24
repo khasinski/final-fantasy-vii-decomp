@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
 #include "model_prims.h"
+#include "effect_data.h"
 
 extern MATRIX g_MagicTopView;       // straight down on the ground
 extern MATRIX g_MagicTurnedTopView; // the same when the summon looks the other way
@@ -60,7 +61,7 @@ void MagicDrawPage(void) {
     setRGB0(prim, 0x80, 0x80, 0x80);
     setXY4(prim, 0, 0, 0x60, 0, 0, 0x80, 0x60, 0x80);
     setUV4(prim, 0, 0, 0xC0, 0, 0, 0xFF, 0xC0, 0xFF);
-    prim->tpage = 0x10C;
+    prim->tpage = TPAGE(2, 0, 768, 0);
     AddPrim(&g_cDb->ot[4101], prim);
     g_BattlePrim = prim + 1;
     effect->frame++;

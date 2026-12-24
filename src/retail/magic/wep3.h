@@ -50,7 +50,7 @@ extern s32 g_MagicTargets;
 
 void MagicTrailPush(MagicOrbTrail* trail, SVECTOR* point);
 void MagicDrawGlow(void);
-void MagicDrawFlash(void);
+void MagicDrawBlast(void);
 void MagicDrawOrb(void);
 void MagicDrawWave(void);
 void MagicDrawRay(void);

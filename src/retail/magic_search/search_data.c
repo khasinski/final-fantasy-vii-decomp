@@ -12,7 +12,7 @@ static SPRITE_ANIM(8) s_ImpactAnim = {
     },
 };
 
-// not used
+// not used: the same pictures, mirrored
 static SPRITE_ANIM(8) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_PLAIN_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 0, TEXTURE_PAGE, PALETTE(0)),

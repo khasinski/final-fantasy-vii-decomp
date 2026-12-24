@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
 
-// Dust sprayed from two bones on each side of the caster, and down to the ground before it.
+// Blue discharges sprayed from two bones on each side of the caster, and dust on the ground before it.
 extern MagicSprayParticle g_MagicSpray[SPRAY_COUNT][SPRAY_SIZE];
-extern SpriteRenderDesc g_MagicLeftDust;
-extern SpriteRenderDesc g_MagicRightDust;
+extern SpriteRenderDesc g_MagicLeftDischarge;
+extern SpriteRenderDesc g_MagicRightDischarge;
 extern SpriteRenderDesc g_MagicGroundDust;
 extern SpriteRenderDesc g_MagicSpark;
 
@@ -21,7 +21,8 @@ extern SpriteRenderDesc g_MagicSpark;
     particles[j].active = 1;                                                                                           \
     particles[j].frame = 0
 
-// Turned round, so that the sprite faces the other way.
+// Turned round, so that the sprite faces the other way. Nothing sets velocity.vz here, so all particles are drawn at
+// the depth of the caster, and the depth that they get at random is lost.
 void MagicSprayLeft(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicSprayParticle* particles = g_MagicSpray[effect->index];
@@ -44,7 +45,7 @@ void MagicSprayLeft(void) {
     rotation.vz = 0;
     for (i = 0; i < SPRAY_SIZE; i++) {
         if (particles[i].active) {
-            g_MagicLeftDust.frameIndex = particles[i].frame;
+            g_MagicLeftDischarge.frameIndex = particles[i].frame;
             offset = particles[i].velocity.vz;
             if (offset & 1) {
                 particles[i].pos.vz = g_MagicCasterPos.vz + offset;
@@ -57,7 +58,7 @@ void MagicSprayLeft(void) {
             BattleSetMatrixPosition(&particles[i].pos, -(particles[i].size >> 3), &matrix);
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLeftDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLeftDischarge, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 particles[i].pos.vx += particles[i].velocity.vx;
                 particles[i].pos.vy += particles[i].velocity.vy;
@@ -126,7 +127,7 @@ void MagicSprayRight(void) {
     BattleGetPartPosition(g_MagicCaster, 23, &second);
     for (i = 0; i < SPRAY_SIZE; i++) {
         if (particles[i].active) {
-            g_MagicRightDust.frameIndex = particles[i].frame;
+            g_MagicRightDischarge.frameIndex = particles[i].frame;
             offset = particles[i].velocity.vz;
             if (offset & 1) {
                 particles[i].pos.vz = g_MagicCasterPos.vz + offset;
@@ -134,7 +135,7 @@ void MagicSprayRight(void) {
                 particles[i].pos.vz = g_MagicCasterPos.vz - offset;
             }
             BattleSetBillboardMatrix(&particles[i].pos, particles[i].size, -(particles[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRightDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRightDischarge, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
                 particles[i].pos.vx += particles[i].velocity.vx;
                 particles[i].pos.vy += particles[i].velocity.vy;
@@ -256,6 +257,7 @@ void MagicSprayGround(void) {
     effect->frame++;
 }
 
+// A spark that flies off and slows down. Nothing in the effect starts it.
 void MagicDrawSpark(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
 

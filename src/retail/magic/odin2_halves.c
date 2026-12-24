@@ -15,6 +15,7 @@ extern s32 g_MagicCutSlope;
 extern s32 g_MagicUpperOffset;
 extern s32 g_MagicLowerOffset;
 extern s32 g_MagicHalfSpeed;
+// computed, but never given to the halves: they do not fade
 extern s32 g_MagicHalfColor;
 extern s32 g_MagicHalfFade;
 

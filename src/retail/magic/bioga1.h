@@ -3,8 +3,7 @@
 
 #include "bio.h"
 
-// Poison boils up in a dome over the target, while gas in four swaying layers and bubbles rise
-// from it.
+// Poison boils in a dome at the target, while four layers of gas sway around it and slime rises from the ground.
 
 #define DOME_VERTEX_COUNT 326
 #define SHADE_COUNT 15

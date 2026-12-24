@@ -46,7 +46,7 @@ void MagicDrawSmoke(void) {
     }
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= (u8)g_MagicSplashFrames.frameCount) {
+        if (effect->frame >= (u8)g_MagicSmokeFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         } else {
             effect->pos.vy -= effect->velocity.vy;

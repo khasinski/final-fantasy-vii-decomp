@@ -2,8 +2,8 @@
 #include "bioga2.h"
 
 #define SMOKE_VERTICES 746
-#define BUBBLE_FADE_FRAMES 15
-#define BUBBLE_LEVEL (-0x80)
+#define SLIME_FADE_FRAMES 15
+#define SLIME_LEVEL (-0x80)
 
 extern SVECTOR g_MagicSmokeVertices[SMOKE_VERTICES];
 extern ModelRenderDesc g_MagicSmoke;
@@ -48,13 +48,13 @@ void MagicDrawSmoke(void) {
     }
 }
 
-#include "bio_bubble.c"
+#include "bio_slime.c"
 
-#include "bio_splash.c"
+#include "bio_bubbles.c"
 
-void MagicUpdateSplashes(void) {
+void MagicUpdateBubbles(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MagicBioEffect* splash;
+    MagicBioEffect* bubbles;
     s32 frame;
 
     if (g_BattlePaused) {
@@ -63,12 +63,12 @@ void MagicUpdateSplashes(void) {
     frame = effect->frame;
     if (frame < 25) {
         if (!(frame & 1)) {
-            splash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &splash->pos);
-            splash->pos.vx += rand() % 1000 - 500;
-            splash->pos.vy += rand() % 1000 - 500;
-            splash->pos.vz += rand() % 1000 - 500;
-            splash->size = rand() % 4096 + 0x1000;
+            bubbles = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubbles)];
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &bubbles->pos);
+            bubbles->pos.vx += rand() % 1000 - 500;
+            bubbles->pos.vy += rand() % 1000 - 500;
+            bubbles->pos.vz += rand() % 1000 - 500;
+            bubbles->size = rand() % 4096 + 0x1000;
         }
     } else {
         effect->startFrame = EFFECT_DONE;
@@ -100,7 +100,7 @@ void MagicUpdateBioga(void) {
         child->pos = g_MagicCenter;
     }
     if (frame >= 0 && frame < 15 && !(frame & 1)) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSlime)];
         child->pos.vx = g_MagicCenter.vx + (rand() % 4000 - 2000);
         child->pos.vy = 0;
         child->pos.vz = g_MagicCenter.vz + (rand() % 4000 - 2000);
@@ -110,7 +110,7 @@ void MagicUpdateBioga(void) {
     if (frame == 0) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSplashes)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBubbles)];
                 child->target = i;
             }
         }

@@ -68,7 +68,7 @@ void MagicDrawBurst(void) {
     }
 }
 
-// A ring of icicles falls; where they hit, a burst, mist and chips fly up.
+// A ring of icicles falls; where they hit, a burst, mist and snowflakes fly up.
 void MagicUpdateTsurara(void) {
     MagicTsuraraEffect* effect = CURRENT_EFFECT;
     MagicTsuraraEffect* child;
@@ -112,7 +112,7 @@ void MagicUpdateTsurara(void) {
         }
         for (i = 0; i < 2; i++) {
             angle = rand() % 4096;
-            child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawChip)];
+            child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawFlake)];
             child->velocity.vx = (rcos(angle) * 100) >> 12;
             child->velocity.vz = (rsin(angle) * 100) >> 12;
             child->velocity.vy = -300 - rand() % 200;

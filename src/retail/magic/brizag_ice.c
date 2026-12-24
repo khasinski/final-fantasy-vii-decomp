@@ -4,13 +4,13 @@
 extern MagicIceEffect g_BattleEffectSlots[];
 
 
-// The ice fades in as a whole; from FALL_FRAME or BURST_FRAME on its pieces are drawn.
-#define FALL_FADE_FRAMES 8
-#define FALL_FRAME 11
+// The ice fades in as a whole; from RISE_FRAME or BURST_FRAME on its pieces are drawn.
+#define RISE_FADE_FRAMES 8
+#define RISE_FRAME 11
 #define BURST_FADE_FRAMES 2
 #define BURST_FRAME 2
-#define FALL_HIT_FRAME 15
-#define FALL_FRAMES 33
+#define RISE_HIT_FRAME 15
+#define RISE_FRAMES 33
 #define BURST_HIT_FRAME 8
 #define BURST_FRAMES 34
 #define BRIGHTEN_FRAME 23 // of the stage
@@ -46,7 +46,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
     }
 
 // Comes apart from the top down: the pieces rise and fade.
-void MagicDrawFallingIce(void) {
+void MagicDrawRisingIce(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR scale;
@@ -55,10 +55,10 @@ void MagicDrawFallingIce(void) {
     s32 i;
 
     SetFarColor(0, 0, 0);
-    if (effect->frame < FALL_FRAME) {
+    if (effect->frame < RISE_FRAME) {
         PLACE_ICE();
-        if (effect->frame < FALL_FADE_FRAMES) {
-            level = 0x1000 - effect->frame * (0x1000 / FALL_FADE_FRAMES);
+        if (effect->frame < RISE_FADE_FRAMES) {
+            level = 0x1000 - effect->frame * (0x1000 / RISE_FADE_FRAMES);
             if (level < 0) {
                 level = 0;
             }
@@ -75,7 +75,7 @@ void MagicDrawFallingIce(void) {
         ICE_WORK->view = g_BattleWorldView.m;
         ICE_WORK->scale.vx = ICE_WORK->scale.vy = ICE_WORK->scale.vz = effect->scale;
         ICE_WORK->pos = effect->pos;
-        g_MagicPrimBuffer = MagicAddFalling(ICE_WORK, effect->frame - 5);
+        g_MagicPrimBuffer = MagicAddRising(ICE_WORK, effect->frame - 5);
     }
     if (effect->frame < BRIGHTEN_FRAME) {
         level = 0x800;
@@ -85,13 +85,13 @@ void MagicDrawFallingIce(void) {
             level = 0;
         }
     }
-    if (effect->frame >= FALL_FRAMES) {
+    if (effect->frame >= RISE_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
     g_BattleStageTint.level = level;
     if (!g_BattlePaused) {
-        if (effect->frame == FALL_HIT_FRAME) {
+        if (effect->frame == RISE_HIT_FRAME) {
             HIT_TARGETS();
         }
         effect->frame++;

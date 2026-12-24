@@ -2,15 +2,16 @@
 // Descriptors and settings of the effect sflea.
 #include "../magic/effect_data.h"
 
-extern SpriteAnim g_SfleaLensAnim;
-extern SpriteAnim g_SfleaFlareRingAnim;
+extern SpriteAnim g_SfleaBurstAnim;
+extern SpriteAnim g_SfleaFlareGlowAnim;
 extern SpriteAnim g_SfleaGlintAnim;
 
 s16 g_MagicGlintFrames[12] = {7, 5, 3, 1, 0, 0, 1, 2, 3, 4, 6, 7};
-SpriteRenderDesc g_MagicLens = {&g_SfleaLensAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicFlareRing = {&g_SfleaFlareRingAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBurst = {&g_SfleaBurstAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlareGlow = {&g_SfleaFlareGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGlint = {&g_SfleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSpark = {&g_SfleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+// The places of the sparks around the target. The effect gets as far as FLARE_BURST_COUNT (44) of them.
 s16 g_MagicSparkPitch[48] = {
     0, -800, -420, 200, -550, 310, 540, -190, -650, 40, -140, 230, -240, 350, -430, 630, -210, -720, 190, 450, -310,
     620, -390, 230, -260, 520, -610, 390, -730, 510, -490, 360, 40, 125, -225, 325, -455, -825, 15, 300, -515, -325, 85,

@@ -30,6 +30,8 @@ typedef struct {
     VECTOR axis;
 } MagicTubeWork;
 
+#define TUBE_WORK ((MagicTubeWork*)0x1F800000)
+
 void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance);
 void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse);
 

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Moonlight gathers around every target: two rings and a fountain of sparkles.
+// Moonlight gathers around every target: two rings and a fountain of swirls.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -18,11 +18,11 @@ typedef struct {
     SVECTOR velocity;
     s16 pad14;
     s16 size;
-} MagicSparkle;
+} MagicSwirl;
 
-#define SPARKLE_COUNT 100
-#define SPARKLE_FRAMES 15
-#define FOUNTAIN_FRAMES 19 // new sparkles come up to here
+#define SWIRL_COUNT 100
+#define SWIRL_FRAMES 15
+#define FOUNTAIN_FRAMES 19 // new swirls come up to here
 #define RING_FADE_FRAME 22
 #define RING_FRAMES 30
 #define HIT_FRAME 35
@@ -31,35 +31,35 @@ typedef struct {
 extern MagicMoonEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerRing[];
 extern s32 g_MagicOuterRing[];
-extern SpriteRenderDesc g_MagicSparkleSprite;
+extern SpriteRenderDesc g_MagicSwirlSprite;
 extern SpriteRenderDesc g_MagicMote;
 extern s32 g_MagicTargetMask;
-extern MagicSparkle g_MagicSparkles[10][SPARKLE_COUNT];
+extern MagicSwirl g_MagicSwirls[10][SWIRL_COUNT];
 
-void MagicUpdateSparkles(void) {
+void MagicUpdateSwirls(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
-    MagicSparkle* sparkles = g_MagicSparkles[effect->target];
+    MagicSwirl* swirls = g_MagicSwirls[effect->target];
     s32 angle;
     s32 distance;
     s32 size;
     s32 i;
     s32 j;
 
-    for (i = 0; i < SPARKLE_COUNT; i++) {
-        if (sparkles[i].used) {
-            g_MagicSparkleSprite.frameIndex = sparkles[i].frame;
-            BattleSetBillboardMatrix(&sparkles[i].pos, sparkles[i].size, -(sparkles[i].size >> 3));
-            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkleSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
+    for (i = 0; i < SWIRL_COUNT; i++) {
+        if (swirls[i].used) {
+            g_MagicSwirlSprite.frameIndex = swirls[i].frame;
+            BattleSetBillboardMatrix(&swirls[i].pos, swirls[i].size, -(swirls[i].size >> 3));
+            g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSwirlSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
             if (!g_BattlePaused) {
-                sparkles[i].pos.vx += sparkles[i].velocity.vx;
-                sparkles[i].pos.vy += sparkles[i].velocity.vy;
-                sparkles[i].pos.vz += sparkles[i].velocity.vz;
-                sparkles[i].velocity.vx -= sparkles[i].velocity.vx >> 3;
-                sparkles[i].velocity.vz -= sparkles[i].velocity.vz >> 3;
-                if (sparkles[i].frame >= SPARKLE_FRAMES) {
-                    sparkles[i].used = 0;
+                swirls[i].pos.vx += swirls[i].velocity.vx;
+                swirls[i].pos.vy += swirls[i].velocity.vy;
+                swirls[i].pos.vz += swirls[i].velocity.vz;
+                swirls[i].velocity.vx -= swirls[i].velocity.vx >> 3;
+                swirls[i].velocity.vz -= swirls[i].velocity.vz >> 3;
+                if (swirls[i].frame >= SWIRL_FRAMES) {
+                    swirls[i].used = 0;
                 }
-                sparkles[i].frame++;
+                swirls[i].frame++;
             }
         }
     }
@@ -72,27 +72,27 @@ void MagicUpdateSparkles(void) {
     if (effect->frame < FOUNTAIN_FRAMES) {
         size = 0xDC0;
         for (i = 0; i < 5; i++) {
-            for (j = 0; j < SPARKLE_COUNT; j++) {
-                if (!sparkles[j].used) {
+            for (j = 0; j < SWIRL_COUNT; j++) {
+                if (!swirls[j].used) {
                     break;
                 }
             }
-            if (j >= SPARKLE_COUNT) {
+            if (j >= SWIRL_COUNT) {
                 break;
             }
-            sparkles[j].used = 1;
-            sparkles[j].frame = 0;
+            swirls[j].used = 1;
+            swirls[j].frame = 0;
             angle = rand() % 4096;
             distance = effect->velocity.vx / 3 * 2 + rand() % 100;
-            sparkles[j].pos.vx = effect->pos.vx + ((rcos(angle) * distance) >> 12);
-            sparkles[j].pos.vy = effect->pos.vy;
-            sparkles[j].pos.vz = effect->pos.vz + ((rsin(angle) * distance) >> 12);
+            swirls[j].pos.vx = effect->pos.vx + ((rcos(angle) * distance) >> 12);
+            swirls[j].pos.vy = effect->pos.vy;
+            swirls[j].pos.vz = effect->pos.vz + ((rsin(angle) * distance) >> 12);
             distance = rand() % 90 + 90;
-            sparkles[j].velocity.vx = (rcos(angle) * distance) >> 12;
-            sparkles[j].velocity.vy = -(rand() % 10 + 20);
-            sparkles[j].velocity.vz = (rsin(angle) * distance) >> 12;
+            swirls[j].velocity.vx = (rcos(angle) * distance) >> 12;
+            swirls[j].velocity.vy = -(rand() % 10 + 20);
+            swirls[j].velocity.vz = (rsin(angle) * distance) >> 12;
             angle = rand() % 2816 + 0xE00;
-            sparkles[j].size = (size * angle) >> 12;
+            swirls[j].size = (size * angle) >> 12;
         }
     }
     effect->frame++;
@@ -153,7 +153,7 @@ void MagicDrawInnerRing(void) {
     SCRATCH_MODEL->clut = 0;
     picture &= 3;
     SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
-    SCRATCH_MODEL->tpage = (picture >> 1) | 0x20;
+    SCRATCH_MODEL->tpage = (picture >> 1) | BLEND_ADD;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
     } else if (effect->frame >= RING_FADE_FRAME) {
@@ -196,7 +196,7 @@ void MagicDrawOuterRing(void) {
     SCRATCH_MODEL->clut = 0;
     picture += 2;
     SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
-    SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
+    SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | BLEND_ADD;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
     } else if (effect->frame >= RING_FADE_FRAME) {
@@ -229,12 +229,12 @@ void MagicUpdateMoonlight(void) {
         child->velocity.vx = (effect->velocity.vx << 13) / 350;
     }
     if (effect->frame == 1) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSwirls)];
         child->pos = effect->pos;
         child->velocity.vx = effect->velocity.vx;
         child->target = effect->target;
-        for (i = 0; i < SPARKLE_COUNT; i++) {
-            g_MagicSparkles[effect->target][i].used = 0;
+        for (i = 0; i < SWIRL_COUNT; i++) {
+            g_MagicSwirls[effect->target][i].used = 0;
         }
     }
     if (effect->frame >= ATTACK_FRAMES) {

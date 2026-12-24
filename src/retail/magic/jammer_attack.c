@@ -7,7 +7,7 @@
 #define HIT_FRAME 60
 #define ATTACK_FRAMES 70
 
-// Chips fly from the caster to the targets, then every target gives off puffs.
+// Rings fly from the caster to the targets, then every target gives off puffs.
 void MagicUpdateAttack(void) {
     SVECTOR offset;
     SVECTOR rotation;
@@ -22,15 +22,15 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame < CHIP_SPAWN_FRAMES) {
+    if (effect->frame < RING_SPAWN_FRAMES) {
         for (i = 0; i < 2; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawChip)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
-            child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / CHIP_FLIGHT;
-            child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / CHIP_FLIGHT;
-            child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / CHIP_FLIGHT;
+            child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / RING_FLIGHT;
+            child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / RING_FLIGHT;
+            child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / RING_FLIGHT;
             angle = rand() % 4096;
             offset.vx = (rcos(angle) * 100) >> 12;
             offset.vy = (rsin(angle) * 100) >> 12;
@@ -45,7 +45,7 @@ void MagicUpdateAttack(void) {
             SetRotMatrix(&matrix);
             SetTransMatrix(&matrix);
             RotTransSV(&offset, &child->velocity, &flag);
-            child->kind = rand() % CHIP_KINDS;
+            child->kind = rand() % RING_KINDS;
         }
     }
     if (effect->frame == WAVE_FRAME) {

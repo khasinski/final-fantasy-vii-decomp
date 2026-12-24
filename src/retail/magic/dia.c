@@ -1,16 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dia.h"
+#include "play_sound.h"
 #include "view.h"
 
-// Shiva's Diamond Dust in its short form: ice gathers around the summon, shoots over the targets
-// and is blown apart.
+// Ice gathers around the caster, shoots over the targets and is blown apart.
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of an icicle: its rotation
-    s16 angle;
+    s16 angle; // of a shard, never read
     s16 variant;
     s16 level;
     s16 distance; // an icicle's
@@ -25,7 +25,7 @@ extern s32 g_MagicWaveModelB[];
 extern s32 g_MagicWaveModelC[];
 extern s32 g_MagicConeModelA[];
 extern s32 g_MagicConeModelB[];
-extern SpriteAnim g_MagicSnow;
+extern SpriteAnim g_MagicBurstAnim;
 extern s16 g_MagicBlowing; // the wave pushes the mist aside
 extern ModelRenderDesc g_MagicStar;
 extern SVECTOR g_MagicStarAngles;
@@ -39,7 +39,7 @@ extern SpriteRenderDesc g_MagicMist;
 extern SpriteAnim* g_MagicMistFrames[2];
 extern VECTOR g_MagicShardScale;
 extern ModelRenderDesc g_MagicShard;
-extern SpriteRenderDesc g_MagicFlake;
+extern SpriteRenderDesc g_MagicBurst;
 extern SVECTOR g_MagicRingAngles;
 extern ModelRenderDesc g_MagicRing;
 extern ModelRenderDesc g_MagicCone;
@@ -206,16 +206,16 @@ void MagicDrawShard(void) {
     }
 }
 
-void MagicDrawFlake(void) {
+void MagicDrawBurst(void) {
     MagicDiaEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2800, 0);
-    g_MagicFlake.frameIndex = effect->frame;
+    g_MagicBurst.frameIndex = effect->frame;
     if (effect->variant) {
-        g_MagicFlake.frameIndex |= SPRITE_CLUT_BIAS;
-        g_MagicFlake.clutBias = 0x40;
+        g_MagicBurst.frameIndex |= SPRITE_CLUT_BIAS;
+        g_MagicBurst.clutBias = 0x40;
     }
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlake, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->velocity.vx -= effect->velocity.vx / 8;
         effect->velocity.vy -= effect->velocity.vy / 8;
@@ -223,7 +223,7 @@ void MagicDrawFlake(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame >= g_MagicSnow.frameCount) {
+        if (++effect->frame >= g_MagicBurstAnim.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -287,7 +287,7 @@ void MagicDrawCone(void) {
     }
 }
 
-// The wave that leaves the summon, with a ring behind it every frame.
+// The wave that leaves the caster, with a ring behind it every frame.
 void MagicDrawWave(void) {
     MATRIX world;
     MATRIX view;
@@ -358,10 +358,7 @@ void MagicUpdateDia(void) {
         child->pos.vx = g_MagicSource.vx;
         child->pos.vy = g_MagicSource.vy;
         child->pos.vz = g_MagicSource.vz;
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans);
-        g_AkaoCmd.params[1] = 0x2A8;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x2A8);
     }
     if (effect->frame >= 0 && effect->frame < 20) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
@@ -399,10 +396,7 @@ void MagicUpdateDia(void) {
         child->pos.vz = g_MagicSource.vz;
     }
     if (effect->frame == 30) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans);
-        g_AkaoCmd.params[1] = 0x12E;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x12E);
     }
     if (effect->frame >= 30 && effect->frame < 60) {
         for (i = 0; i < 4; i++) {
@@ -427,7 +421,7 @@ void MagicUpdateDia(void) {
     }
     if (effect->frame >= 35 && effect->frame < 50) {
         for (i = 0; i < 3; i++) {
-            child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawFlake)];
+            child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBurst)];
             rand();
             offset.vx = 0;
             offset.vy = -rand() % 1200;
@@ -490,16 +484,10 @@ void MagicUpdateDia(void) {
     }
     if (effect->frame == 70) {
         BattleEffectRegister(MagicFlashScreen);
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans);
-        g_AkaoCmd.params[1] = 0x176;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x176);
     }
     if (effect->frame == 80) {
-        g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = 0; // stops the slot
-        g_AkaoCmd.params[1] = 0;
-        AkaoExec();
+        PLAY_SOUND(AKAO_PLAY_SLOT1, 0, 0); // stops the slot
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);

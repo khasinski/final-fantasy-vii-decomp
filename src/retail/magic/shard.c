@@ -9,7 +9,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 angle;
-    s16 sprite;
+    s16 kind; // which model
     u8 pad[8];
 } MagicShardEffect;
 
@@ -45,7 +45,7 @@ void MagicDrawShard(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicShardModel.color = 128 - effect->frame * SHARD_FADE;
-    g_MagicShardModel.model = g_MagicShardModels[effect->sprite];
+    g_MagicShardModel.model = g_MagicShardModels[effect->kind];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShardModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= SHARD_RISE;

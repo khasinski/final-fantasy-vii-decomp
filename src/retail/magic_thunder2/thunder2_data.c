@@ -55,7 +55,7 @@ static SPRITE_ANIM(8) s_DustAnim = {
 #include "../magic/anim_dust_8.h"
 };
 
-// not used
+// not used: s_SequenceAnim0 once more
 static SPRITE_ANIM(8) s_UnusedAnim2 = {
 #include "../magic/anim_sprite_8.h"
 };

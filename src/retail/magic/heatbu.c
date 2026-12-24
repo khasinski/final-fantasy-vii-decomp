@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "attack_target.h"
 
-// The flames of heatbu; magikal.c makes the stars of magikal out of the same code.
+// The flames of heatbu; magikal.c makes the coloured balls of magikal out of the same code.
 #ifndef BREATH_SOUND
 #define BREATH_SOUND 0x165
 #define BREATH_RED 32 // the glow of the stage; without it the stage darkens
@@ -25,11 +25,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 radius;
+    s16 radius; // half of the width
     s16 width;
-    s16 rise;
+    s16 floor; // how far the bottom of the box is below pos
     s16 height;
-    s16 scale;
+    s16 scale; // of the puffs
     s16 pad16[5];
 } MagicBreathEffect;
 
@@ -103,7 +103,7 @@ void MagicUpdateBreath(void) {
             puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             puff->pos = g_MagicMouth;
             x = effect->pos.vx + rand() % effect->width - effect->radius;
-            y = effect->pos.vy - rand() % effect->height + effect->rise;
+            y = effect->pos.vy - rand() % effect->height + effect->floor;
             z = effect->pos.vz + rand() % effect->width - effect->radius;
             puff->velocity.vx = (x - g_MagicMouth.vx) / FLIGHT_FRAMES;
             puff->velocity.vy = (y - g_MagicMouth.vy) / RISE_FRAMES;
@@ -164,9 +164,9 @@ void MagicBeginAnimation(void) {
     effect->width = 4096;
     effect->scale = 2621;
     half = -(effect->pos.vy >> 1);
-    effect->rise = half;
+    effect->floor = half;
     effect->height = half * 3;
-    effect->rise <<= 1;
+    effect->floor <<= 1;
 }
 
 void MagicStart(s32 targets, s32 caster) {

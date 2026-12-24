@@ -164,7 +164,7 @@ void MagicDrawBall(void) {
         if (effect->frame >= BALL_FRAMES - FADE_STEPS + 1) {
             g_MagicBallLevel++;
         }
-        effect->kind = g_MagicBallLevel;
+        effect->kind = g_MagicBallLevel; // never read
         if (++effect->frame == BALL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }

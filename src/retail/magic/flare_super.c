@@ -43,7 +43,7 @@ extern s16 g_MagicSparkYaw[];
 
 void MagicStartSuperExplosion(void) {
     MagicFlareEffect* effect;
-    MagicFlareEffect* ring;
+    MagicFlareEffect* disc;
     MagicFlareEffect* child;
 
     if (g_BattlePaused) {
@@ -51,13 +51,13 @@ void MagicStartSuperExplosion(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == EXPLOSION_FRAME) {
-        ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareDisc)];
-        ring->pos = effect->pos;
-        ring->pos.vy = 0;
-        ring->size = 0;
-        ring->growth = (effect->size << 12) / 6912;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareLens)];
-        child->pos = ring->pos;
+        disc = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareDisc)];
+        disc->pos = effect->pos;
+        disc->pos.vy = 0;
+        disc->size = 0;
+        disc->growth = (effect->size << 12) / 6912;
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareBurst)];
+        child->pos = disc->pos;
         child->pos.vy = -(effect->size >> 1);
         child->frameIndex = 0;
         child->spin = effect->size >> 3;

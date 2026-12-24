@@ -7,7 +7,7 @@
 
 extern s32 g_MagicClockRimModel[];
 
-// Grows a little later than the face and closes in on it at the end.
+// Grows a little later than the face. At the end it turns and shrinks with it and moves towards the target.
 void MagicDrawClockRim(void) {
     MagicClockEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

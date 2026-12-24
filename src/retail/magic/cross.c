@@ -3,7 +3,7 @@
 #include "cross.h"
 #include "hit_draw.h"
 
-// How often a flash appears near the end.
+// Near the end new flashes come every this many frames.
 #ifndef CROSS_FLASH_INTERVAL
 #define CROSS_FLASH_INTERVAL 2
 #endif

@@ -6,7 +6,8 @@ extern MATRIX g_MagicStageMatrix;
 extern SVECTOR g_MagicRiderPos;
 extern SVECTOR* g_MagicRiderWork; // in the scratchpad
 
-// Odin himself: fades in while he comes closer, stands, and fades out after the throw.
+// Odin himself: comes closer out of the dark and stands; from frame 180 he is hidden, from 215 he is there again, and
+// at 239 he leaves.
 void MagicUpdateRider(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];

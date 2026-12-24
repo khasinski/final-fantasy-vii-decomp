@@ -45,14 +45,14 @@ void MagicDrawTuponWhirl(void) {
         g_MagicWhirlWork->scale.vx = g_MagicWhirlWork->scale.vz = effect->scale;
         g_MagicWhirlWork->scale.vy = 0x400;
     }
-    RotMatrixYXZ(&effect->velocity, &g_MagicWhirlWork->mat);
-    g_MagicWhirlWork->mat.t[0] = effect->pos.vx;
-    g_MagicWhirlWork->mat.t[1] = effect->pos.vy;
-    g_MagicWhirlWork->mat.t[2] = effect->pos.vz;
-    ScaleMatrix(&g_MagicWhirlWork->mat, &g_MagicWhirlWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicWhirlWork->mat, &g_MagicWhirlWork->mat);
-    SetRotMatrix(&g_MagicWhirlWork->mat);
-    SetTransMatrix(&g_MagicWhirlWork->mat);
+    RotMatrixYXZ(&effect->velocity, &g_MagicWhirlWork->matrix);
+    g_MagicWhirlWork->matrix.t[0] = effect->pos.vx;
+    g_MagicWhirlWork->matrix.t[1] = effect->pos.vy;
+    g_MagicWhirlWork->matrix.t[2] = effect->pos.vz;
+    ScaleMatrix(&g_MagicWhirlWork->matrix, &g_MagicWhirlWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicWhirlWork->matrix, &g_MagicWhirlWork->matrix);
+    SetRotMatrix(&g_MagicWhirlWork->matrix);
+    SetTransMatrix(&g_MagicWhirlWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicWhirlModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;

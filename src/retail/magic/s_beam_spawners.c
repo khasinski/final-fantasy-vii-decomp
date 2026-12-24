@@ -44,7 +44,7 @@ void MagicSpawnTargetBeam(s32 index, s32 arg) {
     }
 }
 
-// The whole attack: the sight first, then a beam on every target and smaller ones around them.
+// The whole attack: the sight first, then six beams, on the targets among the enemies or beside them, and smaller ones.
 void MagicUpdateSBeam(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     SBeamEffect* child;

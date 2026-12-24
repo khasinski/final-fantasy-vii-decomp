@@ -22,15 +22,15 @@ static SPRITE_ANIM(12) s_SequenceAnim1 = {
 };
 
 static SPRITE_ANIM(12) s_SequenceAnim2 = {
-#include "../magic/anim_smoke_12.h"
+#include "../magic/anim_sprite_12_flip_u.h"
 };
 
 static SPRITE_ANIM(12) s_SequenceAnim3 = {
-#include "../magic/anim_smoke_12_2.h"
+#include "../magic/anim_sprite_12_flip_v.h"
 };
 
 static SPRITE_ANIM(12) s_SequenceAnim4 = {
-#include "../magic/anim_smoke_12_3.h"
+#include "../magic/anim_sprite_12_flip_uv.h"
 };
 
 static SPRITE_ANIM(16) s_SequenceAnim5 = {

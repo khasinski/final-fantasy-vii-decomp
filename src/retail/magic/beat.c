@@ -16,7 +16,7 @@
 
 #define SPARK_SPAWN_FRAMES 10
 #define SPIRAL_FRAMES 20
-#define DUST_COUNT 20
+#define GLINT_COUNT 20
 
 // Of the whole effect
 #define LIGHT_FRAME 56
@@ -31,17 +31,17 @@ typedef struct {
 typedef struct {
     SVECTOR vector;
     MATRIX matrix;
-} MagicDustWork;
+} MagicGlintWork;
 
-extern u8 g_MagicDustFrameCount;
-extern SpriteAnim g_MagicSmokeA;
-extern SpriteAnim g_MagicSmokeB;
+extern u8 g_MagicGlintFrameCount;
+extern SpriteAnim g_MagicBurstA;
+extern SpriteAnim g_MagicBurstB;
 extern ModelRenderDesc g_MagicRing;
 extern SpriteRenderDesc g_MagicSpark;
 extern MagicSparkWork* g_MagicSparkWork;
-extern SpriteRenderDesc g_MagicDust;
-extern SpriteRenderDesc g_MagicSmoke;
-extern MagicDustWork* g_MagicDustWork;
+extern SpriteRenderDesc g_MagicGlint;
+extern SpriteRenderDesc g_MagicBurst;
+extern MagicGlintWork* g_MagicGlintWork;
 
 // A ring of light on the target, on a darker stage.
 void MagicDrawRing(void) {
@@ -83,7 +83,7 @@ void MagicDrawSpark(void) {
             LERP_FRAMES(0, 0x80, frame, SPARK_FADE_FRAMES);
         size = effect->size;
     } else if ((frame -= SPARK_FADE_FRAMES) < SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) {
-        *(s32*)&g_MagicSpark.color = FT4_GREY_TRANS;
+        PRIM_WORD(g_MagicSpark.color) = FT4_GREY_TRANS;
         size = effect->size;
     } else if ((frame -= SPARK_FALL_FRAMES - SPARK_FADE_FRAMES) < SPARK_FADE_FRAMES) {
         g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b =
@@ -122,7 +122,7 @@ void MagicSpawnSparks(void) {
     }
     for (i = 0; i < 1; i++) {
         spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-        spark->startFrame = SPARK_SPAWN_FRAMES - effect->frame;
+        spark->startFrame = SPARK_SPAWN_FRAMES - effect->frame; // never read
         BattleGetPartPosition(effect->startFrame, rand() % g_BattleModels[effect->startFrame].numBones, &spark->pos);
         spark->pos.vx += rand() % 200 - 100;
         spark->pos.vy += rand() % 200 - 1975;
@@ -137,15 +137,15 @@ void MagicSpawnSparks(void) {
 }
 
 // Thrown up where the target is hit.
-void MagicDrawDust(void) {
+void MagicDrawGlint(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x1000, -0x100);
-    g_MagicDust.frameIndex = effect->frame / 2;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicGlint.frameIndex = effect->frame / 2;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlint, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame / 2 >= g_MagicDustFrameCount) {
+        if (effect->frame / 2 >= g_MagicGlintFrameCount) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
@@ -158,35 +158,35 @@ void MagicDrawDust(void) {
     }
 }
 
-void MagicDrawSmoke(void) {
+void MagicDrawBurst(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, effect->depth);
-    g_MagicSmoke.frames = effect->startFrame == 0 ? &g_MagicSmokeA : &g_MagicSmokeB;
-    g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBurst.frames = effect->startFrame == 0 ? &g_MagicBurstA : &g_MagicBurstB;
+    g_MagicBurst.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= (u8)g_MagicSmoke.frames->frameCount) {
+        if (++effect->frame >= (u8)g_MagicBurst.frames->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Smoke spirals up around the target; depth is the radius. Nothing starts this.
+// Bursts of light spiral up around the target; depth is the radius. Nothing starts this.
 void MagicUpdateSpiral(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
-    MagicLightEffect* smoke;
+    MagicLightEffect* burst;
 
     if (g_BattlePaused) {
         return;
     }
-    smoke = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
-    smoke->startFrame = effect->frame & 1;
-    smoke->pos.vx = effect->pos.vx + ((rsin(effect->u.turn.angle) * effect->depth) >> 12);
-    smoke->pos.vy = effect->pos.vy + rand() % 100 - 50;
-    smoke->pos.vz = effect->pos.vz + ((rcos(effect->u.turn.angle) * effect->depth) >> 12);
-    smoke->size = rand() % 4096 + 0x1000;
-    smoke->depth = -(smoke->size * 16) >> 9;
+    burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+    burst->startFrame = effect->frame & 1;
+    burst->pos.vx = effect->pos.vx + ((rsin(effect->u.turn.angle) * effect->depth) >> 12);
+    burst->pos.vy = effect->pos.vy + rand() % 100 - 50;
+    burst->pos.vz = effect->pos.vz + ((rcos(effect->u.turn.angle) * effect->depth) >> 12);
+    burst->size = rand() % 4096 + 0x1000;
+    burst->depth = -(burst->size * 16) >> 9;
     effect->pos.vy -= 40;
     effect->u.turn.angle += 0x280;
     if (++effect->frame >= SPIRAL_FRAMES) {
@@ -216,17 +216,17 @@ void MagicUpdateLight(void) {
         child->depth = effect->depth;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < DUST_COUNT; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
+        for (i = 0; i < GLINT_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
             child->pos = effect->pos;
-            g_MagicDustWork->vector.vx = 0;
-            g_MagicDustWork->vector.vy = rand() & 0xFFF;
-            g_MagicDustWork->vector.vz = -(rand() % 256 + 0x200);
-            RotMatrixYXZ(&g_MagicDustWork->vector, &g_MagicDustWork->matrix);
-            g_MagicDustWork->vector.vx = rand() % 200 + 300;
-            g_MagicDustWork->vector.vy = 0;
-            g_MagicDustWork->vector.vz = 0;
-            ApplyMatrixSV(&g_MagicDustWork->matrix, &g_MagicDustWork->vector, &child->u.velocity);
+            g_MagicGlintWork->vector.vx = 0;
+            g_MagicGlintWork->vector.vy = rand() & 0xFFF;
+            g_MagicGlintWork->vector.vz = -(rand() % 256 + 0x200);
+            RotMatrixYXZ(&g_MagicGlintWork->vector, &g_MagicGlintWork->matrix);
+            g_MagicGlintWork->vector.vx = rand() % 200 + 300;
+            g_MagicGlintWork->vector.vy = 0;
+            g_MagicGlintWork->vector.vz = 0;
+            ApplyMatrixSV(&g_MagicGlintWork->matrix, &g_MagicGlintWork->vector, &child->u.velocity);
         }
         BattleQueueTargetImpact(effect->startFrame);
         effect->startFrame = EFFECT_DONE;

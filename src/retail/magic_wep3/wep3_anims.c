@@ -1,13 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect wep3.
 #include "../magic/effect_data.h"
-SPRITE_ANIM(1) g_Wep3SparkAnim = {
+// A blue ball. The shared code that lets it rise calls it a spark.
+SPRITE_ANIM(1) g_Wep3BallAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, TPAGE(1, 1, 896, 0), getClut(768, 254), 64, 63, 64, 64),
     },
 };
 
-SPRITE_ANIM(16) g_Wep3FlashAnim = {
+SPRITE_ANIM(16) g_Wep3BlastAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, TPAGE(1, 1, 768, 0), getClut(768, 255), 64, 63, 63, 62),
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 0, TPAGE(1, 1, 768, 0), getClut(768, 255), 64, 63, 63, 62),

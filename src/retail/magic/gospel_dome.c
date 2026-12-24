@@ -31,7 +31,7 @@ extern MATRIX g_MagicDomePlace;
 extern MagicDomeWork* g_MagicDomeWork;
 
 #define SET_SIDE(side)                                                                                                 \
-    (side)->tag = 5 << 24;                                                                                             \
+    (side)->tag = PRIM_LENGTH(5);                                                                                      \
     *(u32*)&(side)->r0 = color | F4_CODE
 
 // Darkens the scene but for a disc on the ground with a soft edge: the color is subtracted from everything outside of
@@ -71,7 +71,7 @@ void MagicDrawDome(s32 color, s32 radius) {
         if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
             depthOt = &g_cDb->ot[depth >> 2];
             BattleAddDrawModePrim(depthOt, BLEND_ADD);
-            wall->tag = 8 << 24;
+            wall->tag = PRIM_LENGTH(8);
             *(u32*)&wall->r0 = *(u32*)&wall->r1 = color | G4_CODE;
             *(u32*)&wall->r2 = *(u32*)&wall->r3 = 0;
             AddPrim(depthOt, wall);
@@ -126,7 +126,7 @@ void MagicDrawDome(s32 color, s32 radius) {
             &g_MagicDomeWork->outer[(i + 1) % DOME_SIDES], (long*)&wall->x0, (long*)&wall->x1, (long*)&wall->x2,
             (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
         if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
-            wall->tag = 8 << 24;
+            wall->tag = PRIM_LENGTH(8);
             *(u32*)&wall->r0 = *(u32*)&wall->r1 = G4_CODE;
             *(u32*)&wall->r2 = *(u32*)&wall->r3 = color;
             AddPrim(ot, wall);
@@ -184,7 +184,6 @@ extern MATRIX* g_MagicBeamMatrix;
 extern ModelRenderDesc g_MagicBeamEnd;
 extern MATRIX g_MagicBeamEndPlace;
 extern MATRIX* g_MagicBeamEndMatrix;
-
 
 void MagicUpdateDome(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_ground.h"
 #include "spad_stack.h"
-#include "gte_far_color.h"
+#include <psxsdk/inline_c.h>
 
 static void* AddFacesFT3(GroundWork* work, u8* pool, u16* list, s32 depth) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);

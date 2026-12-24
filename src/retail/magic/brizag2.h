@@ -90,6 +90,8 @@ typedef struct {
     s16 speed;
 } MagicNeedleEffect;
 
+#define FLARE_PARTS 10 // each: sprite, place on the line, size
+
 typedef struct {
     SVECTOR pos;
     s16 velocity[3];
@@ -100,6 +102,7 @@ extern s32 g_MagicCrystal[];
 extern s32 g_MagicRock[];
 extern MagicShard g_MagicCrystalShards[];
 extern MagicShard g_MagicRockShards[];
+extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;

@@ -9,6 +9,7 @@
 //   ride_models.inc   jet_model.c    highway_model.c     pools of models and triangles
 //   ride_frustum.inc  jet_collide.c  highway_collide.c   what is inside the picture
 //   ride_prims.inc    jet_buffer.c   highway_buffer.c    the primitives of a frame
+//   ride_objects.inc  jet_object.c   highway_object.c    the free places in the list of objects
 //   ride_path.inc     jet_object.c   highway_camera.c    places on a path
 //   ride_tim.inc      jet.c          highway_track.c     loading of pictures
 //   ride_audio.inc    jet.c          highway_race.c      the end of the music
@@ -21,6 +22,7 @@
 //   RIDE_MODEL_IDS       number of models in the data file
 //   RIDE_TRIANGLES, RIDE_TEXTURED_TRIS, RIDE_MODEL_INFO  the places in the data file
 //   RIDE_PROJECTION      distance of the screen from the eye
+//   RIDE_OBJECT          type of the objects, with the members index, active, node, position and rotation
 //   RIDE_PATH_X(x, dx)   X of a place on a path, dx behind the point x of the file
 // They also define struct RidePrimBuffer, because each game needs other numbers of primitives.
 
@@ -37,6 +39,23 @@
     (to)->t[0] = (from)->t[0];                                                                                         \
     (to)->t[1] = (from)->t[1];                                                                                         \
     (to)->t[2] = (from)->t[2]
+
+// Bring the node of an object to its place. The order of the rotations is 0 for YXZ, 1 for ZYX and 2 for XYZ.
+#define RIDE_PLACE_OBJECT(obj, order)                                                                                  \
+    {                                                                                                                  \
+        (obj)->node->m.t[0] = (obj)->position.vx;                                                                      \
+        (obj)->node->m.t[1] = (obj)->position.vy;                                                                      \
+        (obj)->node->m.t[2] = (obj)->position.vz;                                                                      \
+        if (order == 0) {                                                                                              \
+            RotMatrixYXZ(&(obj)->rotation, &(obj)->node->m);                                                           \
+        }                                                                                                              \
+        if (order == 1) {                                                                                              \
+            RotMatrixZYX(&(obj)->rotation, &(obj)->node->m);                                                           \
+        }                                                                                                              \
+        if (order == 2) {                                                                                              \
+            RotMatrix(&(obj)->rotation, &(obj)->node->m);                                                              \
+        }                                                                                                              \
+    }
 
 // Positions on a path are 16.16 numbers of points.
 #define RIDE_PATH_POINT 0x10000
@@ -83,7 +102,8 @@ typedef struct {
     /* 0x20 */ CVECTOR c2;
 } RideTriangle; // size: 0x24
 
-// HIGHWAY draws these with HighwayDrawDepthFT3. The words with the texture go to the packet as they are.
+// Only HIGHWAY draws these, with HighwayDrawDepthFT3 and HighwayDrawBackdropFT3. The words with the texture go to the
+// packet as they are.
 typedef struct {
     /* 0x00 */ SVECTOR v0;
     /* 0x08 */ SVECTOR v1;
@@ -95,7 +115,7 @@ typedef struct {
 } RideTexturedTriangle; // size: 0x28
 
 typedef struct {
-    /* 0x00 */ s16 polyCount;
+    /* 0x00 */ s16 polyCount; // of both kinds; not read
     /* 0x02 */ s16 unused2; // only cleared
     /* 0x04 */ s16 triCount;
     /* 0x06 */ s16 texturedTriCount;
@@ -103,11 +123,11 @@ typedef struct {
     /* 0x0A */ s16 : 16;
     /* 0x0C */ RideTriangle* tris;
     /* 0x10 */ RideTexturedTriangle* texturedTris;
-    /* 0x14 */ s16 boundsMaxX;
+    /* 0x14 */ s16 boundsMaxX; // the bounds are not read here, JET takes them from RideModelInfo
     /* 0x16 */ s16 boundsMinX;
     /* 0x18 */ s16 boundsMaxZ;
     /* 0x1A */ s16 boundsMinZ;
-    /* 0x1C */ s16 radius;
+    /* 0x1C */ s16 radius; // only set in HIGHWAY
     /* 0x1E */ s16 : 16;
 } RideModel; // size: 0x20
 

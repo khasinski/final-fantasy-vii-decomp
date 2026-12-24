@@ -134,7 +134,7 @@ static ModelFaceFT4* AddShardsFT3(RockWork* work, u8* pool, u16* list, s32 frame
         if (SHARD.rotation.pad < life) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((MODEL_FT3_CODE | 2) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | ((MODEL_FT3_CODE | PRIM_TRANS) << 24);
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;
@@ -198,7 +198,7 @@ static ModelFaceG3* AddShardsFT4(RockWork* work, u8* pool, u16* list, s32 frame)
         if (SHARD.rotation.pad < life) {
             PRIM_WORD(prim->r0) = rgb;
         } else {
-            PRIM_WORD(prim->r0) = (rgb - fade) | ((MODEL_FT4_CODE | 2) << 24);
+            PRIM_WORD(prim->r0) = (rgb - fade) | ((MODEL_FT4_CODE | PRIM_TRANS) << 24);
         }
         PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
         PRIM_WORD(prim->u0) = face->uv0;

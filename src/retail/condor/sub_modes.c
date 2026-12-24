@@ -23,17 +23,7 @@ s32 CondorUpdatePicture(void) {
         DrawSync(0);
 
         g_CondorSubMode = CONDOR_MODE_BATTLE;
-        CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_FULL_LIGHT);
-        CondorSwapFrame();
-        CondorDrawScene();
-
-        CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_FULL_LIGHT);
-        CondorSwapFrame();
-        CondorDrawScene();
-
-        CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_FULL_LIGHT);
-        CondorSwapFrame();
-        CondorDrawScene();
+        CondorShowMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_FULL_LIGHT);
 
         VSync(0);
         SetDispMask(1);

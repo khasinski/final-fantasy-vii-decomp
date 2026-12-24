@@ -36,7 +36,7 @@ extern MATRIX g_MagicCameraMatrix;
 void MagicDrawBurst(void) {
     MATRIX turn;
     MATRIX matrix;
-    SVECTOR rotation; // unused: left over, MagicDrawRay in jibaku2_ray.c turns its picture by it
+    SVECTOR rotation; // unused: left over, MagicDrawSpike in thunder2_spike.c turns its picture so
     s32 flag;
     MagicLasbossEffect* effect = CURRENT_EFFECT;
     s16 i;

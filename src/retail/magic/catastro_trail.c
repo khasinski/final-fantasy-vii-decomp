@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
 
-extern SpriteRenderDesc g_MagicSplash;
+extern SpriteRenderDesc g_MagicPuff;
 
 #define TRAIL_FRAMES 35
 #define SPARKLE_FRAMES 4
@@ -13,15 +13,15 @@ extern SVECTOR* g_MagicTrailPos;
 extern SVECTOR* g_MagicSparklePos;
 
 // A puff that drifts aside, slows down and rises.
-void MagicDrawSplash(void) {
+void MagicDrawPuff(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicSplash.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPuff.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= (u8)g_MagicSplashFrames.frameCount) {
+        if (effect->frame >= (u8)g_MagicSmokeFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
@@ -45,7 +45,7 @@ void MagicAddTrail(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < PUFFS; i++) {
-            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
+            puff = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
             g_MagicTrailPos->vx = g_MagicBeamStart.vx;
             g_MagicTrailPos->vy = g_MagicBeamStart.vy;
             g_MagicTrailPos->vz = g_MagicBeamStart.vz;

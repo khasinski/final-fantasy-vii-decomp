@@ -5,26 +5,26 @@
 
 // The props of the first course: what they are like, where they stand and which function places them.
 
-void SnowPropSignHit(SnowProp* prop);
-void SnowPropTree(SnowProp* prop);
-void SnowPropTreeSway(SnowProp* prop);
+void SnowPropLogHit(SnowProp* prop);
+void SnowPropCrystal(SnowProp* prop);
+void SnowPropCrystalSway(SnowProp* prop);
 void SnowPropBalloonBob(SnowProp* prop);
-void SnowPropRowFlag(SnowProp* prop);
+void SnowPropRowTree(SnowProp* prop);
 void SnowPropWalkBounce(SnowProp* prop);
 void SnowPropWalkWait(SnowProp* prop);
 
 SnowPropInit g_SnowJumper = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0x60, 0x100, 0xC0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), NULL);
-SnowPropInit g_SnowMoogle = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x1C0,
-                                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropMoogleIdle);
-SnowPropInit g_SnowSign = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xA0, 0x40, 0,
-                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropSignHit);
-SnowPropInit g_SnowSnowman = SNOW_PROP(SNOW_MODEL_SNOWMAN, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
-                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropSnowman);
-SnowPropInit g_SnowTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x40, 0x140, 0x100,
-                                    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropTree);
-SnowPropInit g_SnowSmallTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x28, 0x140, 0x100,
-                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropTreeSway);
+SnowPropInit g_SnowFigure = SNOW_PROP(0, 0, 1, SNOW_DRAW_G3, 0x98, 0x200, 0x1C0,
+                                      SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropFigureIdle);
+SnowPropInit g_SnowLog = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xA0, 0x40, 0,
+                                    SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropLogHit);
+SnowPropInit g_SnowIgloo = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
+                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropIgloo);
+SnowPropInit g_SnowCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x40, 0x140, 0x100,
+                                    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystal);
+SnowPropInit g_SnowSmallCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x28, 0x140, 0x100,
+                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystalSway);
 SnowPropInit g_SnowRock = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xD0, 0x80, 0x40,
                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
@@ -32,15 +32,15 @@ SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0xC
 SnowPropInit g_SnowBalloon =
     SNOW_PROP(SNOW_MODEL_BALLOON, 0, 0, SNOW_DRAW_FT3, 0x80, 0xC0, 0,
               SNOW_HITS_TOUCH_ONLY, SnowPropBalloonBob);
-SnowPropInit g_SnowRowFlag = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
-                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropRowFlag);
+SnowPropInit g_SnowRowTree = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                       SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropRowTree);
 SnowPropInit g_SnowWalker = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND + 1, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkBounce);
 SnowPropInit g_SnowPatrol = SNOW_PROP(SNOW_MODEL_WALKER, SNOW_MODEL_LEGS_STAND, 0, SNOW_DRAW_G3, 0x50, 0x80, 0,
                                       SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SnowPropWalkWait);
-SnowPropInit g_SnowArch = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0x80,
+SnowPropInit g_SnowWarningSign = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0x80,
                                     SNOW_HITS_TOUCH_ONLY, NULL);
-s16 g_SnowArchModel = SNOW_MODEL_ARCH;
+s16 g_SnowWarningSignModel = SNOW_MODEL_WARNING_SIGN;
 
 SnowPos g_SnowPos8[1] = {{SNOW_POS(768, 3956, -12431)}};
 SnowPos g_SnowPos15[1] = {{SNOW_POS(-4497, 11710, -22841)}};
@@ -84,15 +84,15 @@ SnowPos g_SnowPos148[1] = {{SNOW_POS(-31102, 69424, -86965)}};
 SnowPos g_SnowPos156[1] = {{SNOW_POS(-39818, 75946, -95682)}};
 SnowPos g_SnowPos161[2] = {{SNOW_POS(-43634, 77528, -100746)}, {SNOW_POS(-44886, 77528, -99505)}};
 SnowPos g_SnowPos163[1] = {{SNOW_POS(-46908, 77921, -102772)}};
-// Four flags stand in a row across the course, and the next rows are moved a little.
-SnowOffset g_SnowFlagOffsets[4][4] = {
+// Four trees stand in a row across the course, and the next rows are moved a little.
+SnowOffset g_SnowRowTreeOffsets[4][4] = {
     {{712, 64, 370}, {2150, 196, 1105}, {1680, 296, 104}, {1426, 108, 844}},
     {{1457, 45, 1214}, {603, 111, 10}, {2866, 367, 915}, {1971, 197, 922}},
     {{915, 66, 554}, {1786, 248, 464}, {2354, 200, 1285}, {1705, 35, 1561}},
     {{2069, 32, 1889}, {966, 297, -605}, {1058, 126, 385}, {2203, 306, 577}},
 };
-s16 g_SnowFlagShift[5] = {0, 24, -24, 48, -48};
-s16 g_SnowFlagShiftIndex = 0;
+s16 g_SnowRowTreeShift[5] = {0, 24, -24, 48, -48};
+s16 g_SnowRowTreeShiftIndex = 0;
 
 SnowPos g_SnowPos236[1] = {{SNOW_POS(-103648, 107002, -184214)}};
 SnowPos g_SnowPos239[1] = {{SNOW_POS(-98654, 108509, -187172)}};
@@ -264,8 +264,8 @@ SnowPos g_SnowPos487[1] = {{SNOW_POS(-56346, 141893, -228054)}};
 SnowPos g_SnowPos488[1] = {{SNOW_POS(-57451, 142218, -230881)}};
 SnowPos g_SnowPos489[2] = {{SNOW_POS(-55785, 142482, -230613)}, {SNOW_POS(-55553, 142482, -230381)}};
 
-// Of the wall behind the course, by the column of polygons.
-s16 g_SnowWallHeight[12] = {384, 512, 544, 544, 512, 384, 384, 512, 544, 544, 512, 384};
+// How high above the ground the rider can be in the sections 491 and 492, by the column of polygons in two rows.
+s16 g_SnowMaxHeights[12] = {384, 512, 544, 544, 512, 384, 384, 512, 544, 544, 512, 384};
 
 SnowPos g_SnowPos490[2] = {{SNOW_POS(-53815, 142981, -231274)}, {SNOW_POS(-54901, 142981, -232358)}};
 SnowPos g_SnowPos501[1] = {{SNOW_POS(-45236, 148330, -244574)}};

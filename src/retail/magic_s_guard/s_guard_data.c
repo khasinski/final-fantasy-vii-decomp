@@ -5,4 +5,4 @@
 extern SpriteAnim g_SGuardParticleAnim;
 
 SpriteRenderDesc g_MagicParticleSprite = {&g_SGuardParticleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicShard = {&g_SGuardParticleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicStar = {&g_SGuardParticleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

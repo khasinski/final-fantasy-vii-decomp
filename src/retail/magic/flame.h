@@ -46,7 +46,7 @@ typedef struct {
     MATRIX matrix;
     MATRIX unused;
     s32 flag;
-} MagicHandWork;
+} MagicMuzzleWork;
 
 enum { MAGIC_FLAME_RED, MAGIC_FLAME_BLUE, MAGIC_FLAME_MIXED };
 

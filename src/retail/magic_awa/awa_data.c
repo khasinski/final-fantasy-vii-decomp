@@ -6,7 +6,8 @@
 
 extern s32 g_AwaBeamModel[];
 
-static SPRITE_ANIM(1) s_SparkAnim = {
+// A dark blue bubble. The shared code that throws it up calls it a spark.
+static SPRITE_ANIM(1) s_BubbleAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 0, 3, TEXTURE_PAGE, PALETTE(0)),
     },
@@ -24,7 +25,7 @@ static SPRITE_ANIM(12) s_ImpactAnim = {
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
 s16 g_MagicStreamLevel = 0;
 s16 g_MagicStreamScale = 0xA00;
-SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_BubbleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBeamLevel = 0;
 VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
 ModelRenderDesc g_MagicBeam = {g_AwaBeamModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};

@@ -110,12 +110,12 @@ void SnowPropBallBounce(SnowProp* prop) {
     }
 }
 
-// Snowballs roll across the course from its left or right side, again and again. The kind is a sum of SNOW_BALL_*.
+// Snowballs roll across the course from its right or left side, again and again. The kind is a sum of SNOW_BALL_*.
 void SnowSpawnSnowball(s16 section, s32 angle, s16 kind, SnowPos* pos) {
     SnowProp* prop;
     s32 delta;
 
-    delta = kind & SNOW_BALL_FROM_LEFT ? -SNOW_UNITS(192) : SNOW_UNITS(192);
+    delta = kind & SNOW_BALL_FROM_RIGHT ? -SNOW_UNITS(192) : SNOW_UNITS(192);
     g_SnowBall.rot.vy = angle;
     g_SnowBall.param[0] = delta + pos->x;
     g_SnowBall.param[1] = pos->y - SNOW_UNITS(1024);

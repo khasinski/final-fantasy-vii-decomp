@@ -16,7 +16,7 @@ enum { GROUND_RISE, GROUND_GLOW, GROUND_OPEN, GROUND_SPIRITS, GROUND_BREAK, GROU
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];
-extern SVECTOR g_MagicTerrainBent[TERRAIN_VERTICES];
+extern SVECTOR g_MagicTerrainOpen[TERRAIN_VERTICES]; // the face with its mouth open
 extern SVECTOR g_MagicTerrainDiff[TERRAIN_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
@@ -337,10 +337,10 @@ void MagicInitSatanScene(void) {
     work = (GroundWork*)0x1F800000;
     work->model = g_MagicTerrainModel;
     MagicSortGround(work);
-    MagicDiffTerrainVerts((SVECTOR*)(g_MagicTerrainModel + 1), g_MagicTerrainBent, g_MagicTerrainDiff);
+    MagicDiffTerrainVerts(MODEL_VERTICES(g_MagicTerrainModel), g_MagicTerrainOpen, g_MagicTerrainDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
-    work->ot = (u_long*)g_MagicTerrainBent;
+    work->ot = (u_long*)g_MagicTerrainOpen;
     MagicBreakGround(work);
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicGroundMatrix, g_MagicCasterIndex);
 }

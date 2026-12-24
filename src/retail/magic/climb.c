@@ -34,9 +34,9 @@ void MagicDrawTrail(void) {
     if (!(flag & GTE_CLIP_FLAGS)) {
         *(u32*)&prim->tag = PRIM_LENGTH(8);
         DpqColor(&g_MagicTrailColor, olderLevel, (CVECTOR*)&color);
-        *(s32*)&prim->r0 = *(s32*)&prim->r1 = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         DpqColor(&g_MagicTrailColor, newerLevel, (CVECTOR*)&color);
-        *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+        PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }

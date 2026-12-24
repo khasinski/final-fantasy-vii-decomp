@@ -8,7 +8,7 @@ extern s32* g_MagicBlastModels[8];
 extern SpriteRenderDesc g_MagicBlastGlow;
 extern s16 g_MagicBlastLevel;
 
-// The blast swells, throws chips in all directions and shakes the camera, then its light fades.
+// The blast swells, throws rings in all directions and shakes the camera, then its light fades.
 void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
@@ -16,7 +16,7 @@ void MagicDrawBlast(void) {
     SVECTOR velocity;
     s32 flag;
     MagicWaveEffect* effect = CURRENT_EFFECT;
-    MagicWaveEffect* chip;
+    MagicWaveEffect* ring;
     s16 i;
 
     rotation.vy = rotation.vx = rotation.vz = 0;
@@ -44,10 +44,10 @@ void MagicDrawBlast(void) {
     if (!g_BattlePaused) {
         if (effect->frame < 12) {
             for (i = 0; i < 4; i++) {
-                chip = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawChip)];
-                chip->pos.vx = effect->pos.vx;
-                chip->pos.vy = effect->pos.vy;
-                chip->pos.vz = effect->pos.vz;
+                ring = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawRing)];
+                ring->pos.vx = effect->pos.vx;
+                ring->pos.vy = effect->pos.vy;
+                ring->pos.vz = effect->pos.vz;
                 velocity.vy = 400;
                 velocity.vx = velocity.vz = 0;
                 rotation.vx = rand() % 4096;
@@ -57,8 +57,8 @@ void MagicDrawBlast(void) {
                 matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
                 SetRotMatrix(&matrix);
                 SetTransMatrix(&matrix);
-                RotTransSV(&velocity, &chip->velocity, &flag);
-                chip->kind = rand() % 7;
+                RotTransSV(&velocity, &ring->velocity, &flag);
+                ring->kind = rand() % 7;
             }
         }
         g_BattleCameraTarget.vy += 32 - (s16)(effect->frame % 2) * 64;

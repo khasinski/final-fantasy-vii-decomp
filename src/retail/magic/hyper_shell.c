@@ -16,7 +16,7 @@ extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
 #define MORPH_MODEL(model, fromShape, toShape)                                                                         \
     from = fromShape;                                                                                                  \
     to = toShape;                                                                                                      \
-    vertices = (SVECTOR*)(model + 1);                                                                                  \
+    vertices = MODEL_VERTICES(model);                                                                                  \
     for (i = 0; i < VERTEX_COUNT; i++) {                                                                               \
         a = &from[i];                                                                                                  \
         b = &to[i];                                                                                                    \

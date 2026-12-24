@@ -2,7 +2,7 @@
 #include "antlion.h"
 
 // Of a target
-#define SWALLOW_FRAMES 90 // when the pit starts to close
+#define SWALLOW_FRAMES (PIT_OPEN_FRAMES + PIT_STAY_FRAMES) // when the pit starts to close
 #define SLIDE_DELAY 15
 #define SLIDE_FRAMES 60
 #define FADE_FRAMES 15

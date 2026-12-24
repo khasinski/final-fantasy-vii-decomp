@@ -4,7 +4,6 @@
 // The red trail that the blade of the scythe leaves in the air. A swing keeps the last places of the blade in a ring;
 // the parts between them fade with their age. The blow at one target leaves straight quads, the sweep over a group
 // leaves arcs around the reaper that drift outwards.
-#define DEATH_POINTS 9 // along a blade
 #define DEATH_BLADE_BONE 6
 
 // Of the sweep: from the reaper to both ends of the blade, and how far these drift in a frame.
@@ -16,36 +15,6 @@
 #define ARC_SHIFT 7 // an arc is an angle of 0x80
 
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)
-
-enum { TRAIL_DARK, TRAIL_COLOR, TRAIL_LAST_COLOR };
-
-// Works out the trail between two blades, in the scratchpad.
-typedef struct {
-    s32 pad0;
-    s32 depthCue;
-    s32 depth;
-    s32 flag;
-    SVECTOR grip; // these two relative to the middle of the swing
-    SVECTOR tip;
-    SVECTOR lastGrip;
-    SVECTOR lastTip;
-    s32 points[10];
-    s32 depths[10];
-    s32 lastPoints[10];
-    s32 lastDepths[10];
-    s32 lastDepth;
-    s32 colors[3]; // of the oldest blade, of this one and of the one before
-    s32 gripRadius;
-    s32 tipRadius;
-    s32 gripStep;
-    s32 tipStep;
-    MATRIX rotation;
-    VECTOR direction;
-    VECTOR nextDirection;
-    VECTOR axis;
-} MagicDeathTrail;
-
-#define DEATH_TRAIL ((MagicDeathTrail*)0x1F800000)
 
 typedef struct {
     SVECTOR grip;

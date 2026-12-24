@@ -4,7 +4,7 @@
 
 #define PARTICLE_COUNT 150
 
-// Frames of MagicUpdateTarget: trails come down around the target one after the other, then shards fly off.
+// Frames of MagicUpdateTarget: trails come down around the target one after the other, then stars fly off.
 #define TRAIL_START 25
 #define TRAIL_STEP 5
 #define TRAIL_COUNT 5
@@ -19,7 +19,7 @@ typedef struct {
 } MagicParticle;
 
 typedef struct {
-    s16 startFrame; // of the whole effect: the target; of a trail: the way it winds; of a shard: its life
+    s16 startFrame; // of the whole effect: the target; of a trail: the way it winds; of a star: when it begins to fade
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -31,17 +31,34 @@ typedef struct {
     s16 pad1E;
 } MagicGuardEffect;
 
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    long flag;
+    SVECTOR rotation;
+    VECTOR scale;
+} MagicParticleWork;
+
+typedef struct {
+    SVECTOR vector;
+    MATRIX matrix;
+    VECTOR scale;
+} MagicStarWork;
+
+#define PARTICLE_WORK ((MagicParticleWork*)0x1F800000)
+#define STAR_WORK ((MagicStarWork*)0x1F800000)
+
 extern MagicGuardEffect g_BattleEffectSlots[];
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
-extern SpriteRenderDesc g_MagicShard;
+extern SpriteRenderDesc g_MagicStar;
 
 void MagicDrawParticles(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = SCRATCH_MATRIX;
-    long* flag = (long*)0x1F800020;
-    SVECTOR* rotation = (SVECTOR*)0x1F800024;
-    VECTOR* scale = (VECTOR*)0x1F80002C;
+    MATRIX* matrix = &PARTICLE_WORK->matrix;
+    long* flag = &PARTICLE_WORK->flag;
+    SVECTOR* rotation = &PARTICLE_WORK->rotation;
+    VECTOR* scale = &PARTICLE_WORK->scale;
     MagicParticle* particle;
     s32 count;
     s32 i;
@@ -128,18 +145,18 @@ void MagicUpdateTrail(void) {
     }
 }
 
-void MagicDrawShard(void) {
+void MagicDrawStar(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    SVECTOR* vector = (SVECTOR*)0x1F800000;
-    MATRIX* matrix = (MATRIX*)0x1F800008;
-    VECTOR* scale = (VECTOR*)0x1F800028;
+    SVECTOR* vector = &STAR_WORK->vector;
+    MATRIX* matrix = &STAR_WORK->matrix;
+    VECTOR* scale = &STAR_WORK->scale;
     s32 frame;
 
     frame = effect->frame;
     if (frame < effect->startFrame) {
-        *(s32*)&g_MagicShard.color = FT4_GREY_TRANS;
+        *(s32*)&g_MagicStar.color = FT4_GREY_TRANS;
     } else if ((frame -= effect->startFrame) < 5) {
-        g_MagicShard.color.r = g_MagicShard.color.g = g_MagicShard.color.b = -(frame << 7) / 5 - 0x80;
+        g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = -(frame << 7) / 5 - 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -152,7 +169,7 @@ void MagicDrawShard(void) {
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicShard, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -168,7 +185,7 @@ void MagicDrawShard(void) {
 void MagicUpdateTarget(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
     MagicGuardEffect* trail;
-    MagicGuardEffect* shard;
+    MagicGuardEffect* star;
     SVECTOR* vector;
     MATRIX* matrix;
     s32 i;
@@ -176,8 +193,8 @@ void MagicUpdateTarget(void) {
     if (g_BattlePaused) {
         return;
     }
-    vector = (SVECTOR*)0x1F800000;
-    matrix = (MATRIX*)0x1F800008;
+    vector = &STAR_WORK->vector;
+    matrix = &STAR_WORK->matrix;
     if (effect->frame == 0) {
         g_BattleStageTint.color.r = 0x80;
         g_BattleStageTint.color.g = 0x60;
@@ -199,9 +216,9 @@ void MagicUpdateTarget(void) {
     }
     if (effect->frame == BURST_FRAME) {
         for (i = 0; i < 20; i++) {
-            shard = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
-            shard->startFrame = rand() % 5 + 5;
-            shard->size = rand() % 4096 + 0x800;
+            star = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
+            star->startFrame = rand() % 5 + 5;
+            star->size = rand() % 4096 + 0x800;
             vector->vx = rand() % 2048 - 0x400;
             vector->vy = rand() & 0xFFF;
             vector->vz = 0;
@@ -209,9 +226,9 @@ void MagicUpdateTarget(void) {
             vector->vx = 0;
             vector->vy = -(rand() % 200 + 300);
             vector->vz = 0;
-            ApplyMatrixSV(matrix, vector, &shard->velocity);
-            shard->pos = effect->pos;
-            shard->roll = rand() & 0xFFF;
+            ApplyMatrixSV(matrix, vector, &star->velocity);
+            star->pos = effect->pos;
+            star->roll = rand() & 0xFFF;
         }
     }
     if (effect->frame == BURST_FRAME) {

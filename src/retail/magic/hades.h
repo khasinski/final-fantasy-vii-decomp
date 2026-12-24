@@ -72,7 +72,7 @@ typedef struct {
     s32 tail;
     s32 count;
     s32 capacity;
-    s32 lastHead;
+    s32 lastHead; // set, but nothing reads it
     SVECTOR* entries[HADES_RIBBON_POINTS];
 } HadesRingBuf;
 
@@ -177,7 +177,7 @@ typedef struct {
     s16 height;
     s16 heightStep;
     s16 pad1C[2];
-} HadesFogEffect;
+} HadesDiscEffect;
 
 typedef struct {
     s16 startFrame;
@@ -311,7 +311,7 @@ typedef struct {
 typedef union {
     EffectSlot base;
     HadesSequenceEffect sequence;
-    HadesFogEffect fog;
+    HadesDiscEffect disc;
     HadesHitEffect hit;
     HadesModelEffect model;
     HadesPillarEffect pillar;
@@ -332,21 +332,21 @@ extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];
 extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
 extern s32 g_MagicTargets;
 extern s32 g_MagicRibbonCount;
-extern MATRIX g_MagicFogMat;
-extern SVECTOR g_MagicStageRot; // vy: 0x800 when the targets are on the far side
+extern MATRIX g_MagicDiscMat;
+extern SVECTOR g_MagicStageRot; // vy: 0x800 unless the targets have a smaller z than the caster
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;
-extern MATRIX g_MagicFogWorldMat;
+extern MATRIX g_MagicDiscWorldMat;
 extern MATRIX g_MagicPotMat;
 extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
-extern s32 g_MagicFogModel[];
+extern s32 g_MagicDiscModel[];
 extern s32 g_MagicPillarModel[];
 extern s32 g_MagicFireStarts[FIRE_COUNT];
 extern s32 g_MagicFireAngles[FIRE_COUNT];
 extern s32 g_MagicFireFrames[FIRE_COUNT];
-extern s32 g_MagicIngredientX[FIRE_COUNT];
-extern s32 g_MagicIngredientZ[FIRE_COUNT];
+extern s32 g_MagicPotFireX[FIRE_COUNT];
+extern s32 g_MagicPotFireZ[FIRE_COUNT];
 extern s32 g_MagicPillarWidths[PILLAR_COUNT];
 extern s32 g_MagicPillarHeights[PILLAR_COUNT];
 extern s32 g_MagicPillarAngles[PILLAR_COUNT];
@@ -359,7 +359,7 @@ extern HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT];
 extern s32 g_MagicWaveFrames[2];
 extern HadesParticles* g_MagicParticles;
 extern u16 g_MagicPalettes[HADES_SMOKE_PALETTES][16]; // of the smoke texture, the colours one place further in each
-extern s32 g_MagicFogRadius;
+extern s32 g_MagicDiscRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
 
 // The places of a point and of the next one in a trail: they go round at the end of the buffer.
@@ -391,13 +391,13 @@ void MagicProjectTri(HadesDrawCtx* ctx, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);
 void MagicPushTrailPoint(HadesRingBuf* trail, SVECTOR* point);
 void MagicProjectRingVerts(HadesDrawCtx* ctx, s32 count);
 void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 radius);
-void* MagicDrawFogModel(HadesDrawCtx* ctx, s32 reach);
+void* MagicDrawDiscModel(HadesDrawCtx* ctx, s32 reach);
 void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor);
 void MagicUpdateFire(void);
 void MagicUpdateWave(void);
-void MagicUpdateFog(void);
+void MagicUpdateDisc(void);
 void MagicUpdatePillar(void);
-void MagicUpdateIngredient(void);
+void MagicUpdatePotFire(void);
 void MagicUpdatePuffs(void);
 void MagicUpdatePillarPuffs(void);
 

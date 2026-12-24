@@ -2,10 +2,13 @@
 #include "brizag_spike.h"
 #include "brizag_rounds.h"
 
-void MagicDrawFallingIce(void);
+#ifndef SPIKES_ONLY
+void MagicDrawRisingIce(void);
 void MagicDrawBurstingIce(void);
+#endif
 
-// Six rounds of six spikes. Those of the last three stay until the flash.
+// Six rounds of six spikes. Those of the last three stay until the flash. In brizag the ice follows; brizag2, which
+// includes this file with SPIKES_ONLY, draws its ice elsewhere.
 void MagicSpawnSpikes(void) {
     MagicIceEffect* effect;
     MagicIceEffect* child;
@@ -28,13 +31,13 @@ void MagicSpawnSpikes(void) {
         for (i = 0; i < SPIKES_PER_ROUND; i++) {
             if (step < 3) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFadingSpike)];
-                child->length = rand() % 2000 + 4000;
-                child->duration = g_MagicRoundLengths[step] + (child->length & 3);
-                child->speed = child->length / child->duration;
+                child->offset = rand() % 2000 + 4000;
+                child->duration = g_MagicRoundLengths[step] + (child->offset & 3);
+                child->speed = child->offset / child->duration;
             } else {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpike)];
-                child->length = rand() % 2000 + 4000;
-                child->speed = child->length / (g_MagicRoundLengths[step] + (child->length & 3));
+                child->offset = rand() % 2000 + 4000;
+                child->speed = child->offset / (g_MagicRoundLengths[step] + (child->offset & 3));
                 child->duration = 24 - g_MagicRoundFrames[step];
             }
             child->pos = effect->pos;
@@ -48,12 +51,15 @@ void MagicSpawnSpikes(void) {
         BattleFixedPointRampInit(1);
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(4);
+#ifndef SPIKES_ONLY
         child =
-            &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawFallingIce)];
+            &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawRisingIce)];
         child->pos = effect->pos;
         child->scale = (effect->scale << 12) / 1000;
+#endif
         effect->startFrame = EFFECT_DONE;
     }
+#ifndef SPIKES_ONLY
     if (effect->duration == 0) {
         if (effect->frame < 10) {
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
@@ -62,5 +68,6 @@ void MagicSpawnSpikes(void) {
             g_BattleStageTint.level = 0x800;
         }
     }
+#endif
     effect->frame++;
 }

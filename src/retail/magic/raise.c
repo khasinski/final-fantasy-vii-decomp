@@ -22,7 +22,7 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 size; // of the smoke: how far it spreads
-    s16 growth; // of the smoke: twice as much; of the light: how many extra feathers there are
+    s16 growth; // of the smoke: twice as much; of the raising: how many extra lights there are
     s16 speed; // of a ring: its height
     s16 rise; // of a ring: how fast it gets flat
     s16 pad16[5];
@@ -44,7 +44,7 @@ typedef struct {
 #define TARGET_FADE_END 57
 #define FADE_IN_START 67
 
-#define VARIANT_CLUT 0x7947
+#define VARIANT_CLUT getClut(112, 485)
 #define RAISE_SOUND 0x1A7
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
@@ -52,7 +52,7 @@ extern s32 g_MagicEntryData[];
 extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;
-extern SpriteRenderDesc g_MagicFeather;
+extern SpriteRenderDesc g_MagicLight;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
@@ -303,12 +303,13 @@ void MagicUpdateAngel(void) {
     effect->frame++;
 }
 
-void MagicDrawFeather(void) {
+// A soft ball of light that floats up or down and fades.
+void MagicDrawLight(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicFeather.color.r = g_MagicFeather.color.g = g_MagicFeather.color.b = 128 - effect->frame * 6;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFeather, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicLight.color.r = g_MagicLight.color.g = g_MagicLight.color.b = 128 - effect->frame * 6;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLight, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -347,7 +348,7 @@ void MagicDrawRing(void) {
     model->model = g_MagicRingModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 2) {
         SCRATCH_MODEL->color = 128 - (effect->frame - 2) * 16;
@@ -467,7 +468,7 @@ void MagicUpdateRaise(void) {
         spread = size * 2;
         count = effect->growth + 4;
         for (i = 0; i < count; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFeather)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLight)];
             child->pos = effect->pos;
             child->pos.vx += rand() % spread - size;
             child->pos.vy -= rand() % 233;
@@ -519,7 +520,7 @@ void MagicUpdateRaiseOther(void) {
         spread = size * 2;
         count = effect->growth + 4;
         for (i = 0; i < count; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFeather)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLight)];
             child->pos = effect->pos;
             child->pos.vx += rand() % spread - size;
             child->pos.vy += rand() % 233 + 100;

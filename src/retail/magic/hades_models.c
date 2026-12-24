@@ -1,8 +1,8 @@
 #include "hades.h"
 
-// First versions of MagicUpdateFog and MagicUpdatePillar that nothing starts any more. This one scales a matrix that it
-// never sets or uses.
-void MagicDrawFog(void) {
+// First versions of MagicUpdateDisc and MagicUpdatePillar that nothing starts any more. This one scales a matrix that
+// it never sets or uses.
+void MagicDrawDisc(void) {
     SVECTOR rot;
     MATRIX mat;
     VECTOR scale;
@@ -12,15 +12,15 @@ void MagicDrawFog(void) {
     rot.vx = 0;
     rot.vy = 0;
     rot.vz = 0;
-    RotMatrix(&rot, &g_MagicFogMat);
+    RotMatrix(&rot, &g_MagicDiscMat);
     scale.vx = scale.vy = scale.vz = 0x1000;
     ScaleMatrix(&mat, &scale);
 
-    ctx->model = g_MagicFogModel;
+    ctx->model = g_MagicDiscModel;
     ctx->otShift = 12;
     ctx->ot = g_cDb->ot;
     ctx->prim = g_BattlePrim;
-    g_BattlePrim = MagicDrawFogModel(ctx, (slot->frame + 1) << 6);
+    g_BattlePrim = MagicDrawDiscModel(ctx, (slot->frame + 1) << 6);
 
     if (slot->frame >= 90) {
         slot->startFrame = EFFECT_DONE;
@@ -46,7 +46,7 @@ void MagicDrawPillar(void) {
     mat.t[2] = slot->z;
     scale.vx = scale.vy = scale.vz = 0x1000;
     ScaleMatrix(&mat, &scale);
-    CompMatrix(&g_BattleWorldView, &mat, &mat);
+    CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 

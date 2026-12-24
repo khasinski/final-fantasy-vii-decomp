@@ -61,12 +61,11 @@ extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 #define STRIP_COUNT (LEFT_STRIPS + RIGHT_TOP_STRIPS + RIGHT_BOTTOM_STRIPS)
 #define FADE_LENGTH 5
 
-
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
 extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
-extern POLY_FT4 g_MagicHeatVeil[2];
+extern POLY_FT4 g_MagicHeatVeil[2]; // adds black to the picture, so it changes nothing
 
 typedef struct {
     VECTOR pos;
@@ -94,7 +93,7 @@ extern MATRIX g_MagicFireballMat;
 extern MATRIX* g_MagicFireballView;
 
 #define MOUTH_BONE 5
-#define SMOKE_COUNT 2 // puffs in a frame, one to each side
+#define BREATH_COUNT 2 // puffs in a frame, one to each side
 
 // Phases of the summon, in frames. MagicUpdateAttack walks through them.
 #define DARKEN_LENGTH 4
@@ -126,13 +125,13 @@ extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
 extern SVECTOR g_MagicPlaceAngles;
 extern s32 g_MagicTargets;
-extern SpriteRenderDesc g_MagicSmoke;
-extern SVECTOR* g_MagicSmokeWork;
-extern SVECTOR g_MagicSmokeVelocities[SMOKE_COUNT];
+extern SpriteRenderDesc g_MagicBreath;
+extern SVECTOR* g_MagicBreathWork;
+extern SVECTOR g_MagicBreathVelocities[BREATH_COUNT];
 extern SVECTOR g_MagicMouthOffset;
 extern IfleetMouthWork* g_MagicMouthWork;
 
-// A yellow spark that slows down.
+// A spark between red and yellow that slows down.
 void MagicDrawSpark(void) {
     TILE* prim = g_BattlePrim;
     IfleetEffect* effect = CURRENT_EFFECT;
@@ -415,7 +414,7 @@ void MagicDrawFlame(void) {
     CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MATRIX);
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
-    g_MagicFlameDesc.frames = g_MagicFlameAnims[(s16)(effect->frame % FLAME_FRAMES)];
+    g_MagicFlameDesc.frames = g_MagicFlameAnims[effect->frame % FLAME_FRAMES];
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -715,23 +714,23 @@ void MagicDrawRing(void) {
     }
 }
 
-// A puff of smoke. Its own motion dies down while it is drawn back faster and faster.
-void MagicDrawSmoke(void) {
+// A puff of its fiery breath. Its own motion dies down while it is drawn back faster and faster.
+void MagicDrawBreath(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicSmoke.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicBreath.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBreath, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 16) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        ApplyMatrixSV(&g_MagicPlace, &effect->velocity, g_MagicSmokeWork);
-        effect->pos.vx -= g_MagicSmokeWork->vx;
-        effect->pos.vy += g_MagicSmokeWork->vy;
-        effect->pos.vz -= g_MagicSmokeWork->vz;
+        ApplyMatrixSV(&g_MagicPlace, &effect->velocity, g_MagicBreathWork);
+        effect->pos.vx -= g_MagicBreathWork->vx;
+        effect->pos.vy += g_MagicBreathWork->vy;
+        effect->pos.vz -= g_MagicBreathWork->vz;
         effect->velocity.vx = effect->velocity.vx * 15 >> 4;
         effect->velocity.vy = effect->velocity.vy * 15 >> 4;
         effect->velocity.vz = (effect->velocity.vz * 15 >> 4) + 5;
@@ -801,14 +800,14 @@ void MagicUpdateAttack(void) {
         SetRotMatrix(&g_MagicMouthWork->matrix);
         SetTransMatrix(&g_MagicMouthWork->matrix);
         RotTrans(&g_MagicMouthOffset, &g_MagicMouthWork->pos, &g_MagicMouthWork->flag);
-        for (i = 0; i < SMOKE_COUNT; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+        for (i = 0; i < BREATH_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBreath)];
             child->pos.vx = g_MagicMouthWork->pos.vx;
             child->pos.vy = g_MagicMouthWork->pos.vy;
             child->pos.vz = g_MagicMouthWork->pos.vz;
-            child->velocity.vx = g_MagicSmokeVelocities[i].vx + rand() % 10 - 5;
-            child->velocity.vy = g_MagicSmokeVelocities[i].vy + rand() % 10 - 5;
-            child->velocity.vz = g_MagicSmokeVelocities[i].vz + rand() % 10 - 5;
+            child->velocity.vx = g_MagicBreathVelocities[i].vx + rand() % 10 - 5;
+            child->velocity.vy = g_MagicBreathVelocities[i].vy + rand() % 10 - 5;
+            child->velocity.vz = g_MagicBreathVelocities[i].vz + rand() % 10 - 5;
             child->scale = rand() % 512 + 0x200;
         }
     } else if ((frame -= BREATHE_LENGTH) < DIVE_LENGTH) {

@@ -10,7 +10,7 @@
 
 extern SVECTOR g_MagicTargetHomeRot;
 extern u8 g_MagicTargetFlags;
-extern SVECTOR g_MagicTargetMove; // pad: the target falls over the other way; Final Heaven has its height in vy
+extern SVECTOR g_MagicTargetMove; // pad: falls the other way, never read; for Final Heaven vy is its height
 extern s32 g_MagicLinkedModels[10];
 extern s32 g_MagicLinkedCount;
 extern u8 g_MagicLinkedFlags[10];

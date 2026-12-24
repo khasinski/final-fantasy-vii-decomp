@@ -1,11 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
+// In the scratchpad
+typedef struct {
+    MATRIX matrix;
+    VECTOR scale;
+    MATRIX view;
+} MagicCoreWork;
+
+#define CORE_WORK ((MagicCoreWork*)0x1F800000)
+
 void MagicDrawBeamCore(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
-    MATRIX* mat = SCRATCH_MATRIX;
-    VECTOR* scale = (VECTOR*)0x1F800020;
-    MATRIX* out = (MATRIX*)0x1F800030;
+    MATRIX* mat = &CORE_WORK->matrix;
+    VECTOR* scale = &CORE_WORK->scale;
+    MATRIX* out = &CORE_WORK->view;
     s32 frame = effect->frame;
 
     if (frame < 5) {

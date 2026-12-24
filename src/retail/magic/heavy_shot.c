@@ -4,7 +4,7 @@
 #include "effect_prims.h"
 
 // Heavy Shot (Hvshot): energy gathers at the caster's gun, then hits the target and throws up
-// debris and dust.
+// debris and sparks.
 
 #define CHARGE_FRAME 0
 #define CHARGE_FRAMES 22
@@ -17,7 +17,7 @@
 #define PARTICLE_HOLD_FRAMES 14
 #define PARTICLE_FADE_FRAMES 8
 #define DEBRIS_COUNT 50
-#define DUST_COUNT 30
+#define HIT_SPARK_COUNT 30
 
 typedef struct {
     s16 startFrame; // the particles keep their sprite index (0-2) here
@@ -43,7 +43,7 @@ extern SVECTOR g_MagicChargeRotation2;
 extern VECTOR g_MagicChargeScale;
 extern BattleSpriteDesc g_MagicSparks[3];
 extern BattleSpriteDesc g_MagicDebris[3];
-extern BattleSpriteDesc g_MagicDust[3];
+extern BattleSpriteDesc g_MagicHitSparks[3];
 extern MagicTumble g_MagicDebrisTumble[100]; // one per effect slot
 
 // Two copies of the charge model on the gun, growing and turning against each
@@ -163,25 +163,25 @@ void MagicDrawDebris(void) {
     }
 }
 
-void MagicDrawDust(void) {
+void MagicDrawHitSpark(void) {
     MagicHeavyShotEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;
     if (frame < PARTICLE_HOLD_FRAMES) {
-        g_MagicDust[effect->startFrame].r = g_MagicDust[effect->startFrame].g =
-            g_MagicDust[effect->startFrame].b = 128;
+        g_MagicHitSparks[effect->startFrame].r = g_MagicHitSparks[effect->startFrame].g =
+            g_MagicHitSparks[effect->startFrame].b = 128;
     } else {
         frame -= PARTICLE_HOLD_FRAMES;
         if (frame >= PARTICLE_FADE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicDust[effect->startFrame].r = g_MagicDust[effect->startFrame].g =
-            g_MagicDust[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
+        g_MagicHitSparks[effect->startFrame].r = g_MagicHitSparks[effect->startFrame].g =
+            g_MagicHitSparks[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicHitSparks[effect->startFrame], g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vx += effect->velocity.vx;
@@ -273,8 +273,8 @@ void MagicUpdatePair(void) {
                             g_MagicDebrisTumble[slot].spin.vy = rand() % 150 + 50;
                             g_MagicDebrisTumble[slot].spin.vz = rand() % 150 + 50;
                         }
-                        for (i = 0; i < DUST_COUNT; i++) {
-                            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
+                        for (i = 0; i < HIT_SPARK_COUNT; i++) {
+                            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSpark)];
                             BattleGetPartPosition(effect->target,
                                                   g_BattleModels[effect->target].boneIndices[0], &child->pos);
                             offset.vx = offset.vy = 0;

@@ -1,28 +1,28 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 
-// The moogle of kind 2 sways. The first course knows the kind only by the model.
+// The figure of kind 2 sways. The first course knows the kind only by the model.
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_MOOGLE_KIND(prop) ((prop)->init.param[0])
-#define SNOW_MOOGLE_AFTER_HIT SnowPropFallen
+#define SNOW_FIGURE_KIND(prop) ((prop)->init.param[0])
+#define SNOW_FIGURE_AFTER_HIT SnowPropFallen
 #else
-#define SNOW_MOOGLE_KIND(prop) ((prop)->init.model - SNOW_MODEL_MOOGLE)
-#define SNOW_MOOGLE_AFTER_HIT SnowPropMoogleFade
+#define SNOW_FIGURE_KIND(prop) ((prop)->init.model - SNOW_MODEL_FIGURE)
+#define SNOW_FIGURE_AFTER_HIT SnowPropFigureFade
 #endif
 
-void SNOW_MOOGLE_AFTER_HIT(SnowProp* prop);
+void SNOW_FIGURE_AFTER_HIT(SnowProp* prop);
 
-void SnowPropMoogleIdle(SnowProp* prop) {
+void SnowPropFigureIdle(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
             prop->init.update = SnowPropWobble;
         } else {
-            prop->init.update = SNOW_MOOGLE_AFTER_HIT;
+            prop->init.update = SNOW_FIGURE_AFTER_HIT;
         }
     }
-    if (SNOW_MOOGLE_KIND(prop) == 2) {
+    if (SNOW_FIGURE_KIND(prop) == 2) {
         SnowPropSway(prop);
     }
 }
@@ -38,9 +38,9 @@ void SnowPropWobble(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropMoogleFade(SnowProp* prop) {
+void SnowPropFigureFade(SnowProp* prop) {
     SnowFadeAfterHit(prop);
-    if (SNOW_MOOGLE_KIND(prop) == 2) {
+    if (SNOW_FIGURE_KIND(prop) == 2) {
         SnowPropSway(prop);
     }
 }

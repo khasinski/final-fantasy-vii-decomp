@@ -17,18 +17,18 @@ void MagicUpdateDebrisRock(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 scale;
 
-    g_MagicDebrisWork->rot.vx = effect->rotX << 4;
-    g_MagicDebrisWork->rot.vy = effect->rotY << 4;
-    g_MagicDebrisWork->rot.vz = effect->rotZ << 4;
-    RotMatrixYXZ(&g_MagicDebrisWork->rot, &g_MagicDebrisWork->mat);
-    g_MagicDebrisWork->mat.t[0] = effect->pos.vx;
-    g_MagicDebrisWork->mat.t[1] = effect->pos.vy;
-    g_MagicDebrisWork->mat.t[2] = effect->pos.vz;
+    g_MagicDebrisWork->rotation.vx = effect->rotX << 4;
+    g_MagicDebrisWork->rotation.vy = effect->rotY << 4;
+    g_MagicDebrisWork->rotation.vz = effect->rotZ << 4;
+    RotMatrixYXZ(&g_MagicDebrisWork->rotation, &g_MagicDebrisWork->matrix);
+    g_MagicDebrisWork->matrix.t[0] = effect->pos.vx;
+    g_MagicDebrisWork->matrix.t[1] = effect->pos.vy;
+    g_MagicDebrisWork->matrix.t[2] = effect->pos.vz;
     scale = effect->scale;
     g_MagicDebrisWork->scale.vx = g_MagicDebrisWork->scale.vy = g_MagicDebrisWork->scale.vz = scale;
-    ScaleMatrix(&g_MagicDebrisWork->mat, &g_MagicDebrisWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicDebrisWork->mat, &g_MagicDebrisWork->mat);
-    MagicDrawDebrisModel(&g_MagicDebrisWork->mat, effect->startFrame, effect->uvOffset);
+    ScaleMatrix(&g_MagicDebrisWork->matrix, &g_MagicDebrisWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicDebrisWork->matrix, &g_MagicDebrisWork->matrix);
+    MagicDrawDebrisModel(&g_MagicDebrisWork->matrix, effect->startFrame, effect->uvOffset);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 15) {
@@ -64,7 +64,7 @@ void MagicSpawnDebrisRocks(void) {
             rock->pos.vy = 0;
             rock->pos.vz = z + SUMMON_DISTANCE;
             rock->velocity.vy = -(rand() % 200 + 400);
-            *(s32*)&rock->rotX = rand() & 0xFFFFFF;
+            *(s32*)&rock->rotX = rand() & 0xFFFFFF; // rand has 15 bits: rotZ starts at 0
             rock->scale = rand() % 384 + 128;
             rock->uvOffset = (u8)((x + 5000) / 250 + 20) | ((u8)((z + 5000) / 250 + 20) << 8);
         }
