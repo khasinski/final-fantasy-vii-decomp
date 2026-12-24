@@ -158,7 +158,7 @@ drawBranch:
         work->point = work->course->points;
         work->tilesLeft = work->branchTilesLeft;
         SnowSetupSegMatrix(work);
-        // The other branch starts at the right half of the split row.
+        // The other branch starts at the half of the split row that is on the left of the rider.
         sxy = work->stitchSxy;
         sz = work->stitchSz;
         colors = work->stitchColors;
@@ -473,9 +473,9 @@ void SnowTransformSegVerts(SnowDrawWork* work) {
     }
 }
 
-// The first tile of a course has twice as many vertices in its first row.
-// Puts the last row of the tile before it in the stitch buffers and adds the
-// points between the vertices.
+// Each course after a fork begins with a whole row of vertices at one half of
+// the tile with the fork. Puts the last row of that tile in the stitch buffers
+// and adds the points between the vertices.
 void SnowSubdivideRow(SnowDrawWork* work) {
     s32 from;
     s32 to;

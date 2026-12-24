@@ -19,7 +19,7 @@ typedef struct {
 
 // Kinds of icicles and of the balls that roll across the course, which may be added up.
 enum { SNOW_ICICLE_LARGE = 1, SNOW_ICICLE_FIXED = 2 }; // a fixed one never drops
-enum { SNOW_BALL_FROM_LEFT = 1, SNOW_BALL_FAST = 2 };
+enum { SNOW_BALL_FROM_RIGHT = 1, SNOW_BALL_FAST = 2 };
 
 extern SnowPropInit g_SnowBalloon, g_SnowJumper, g_SnowMoogle, g_SnowSign, g_SnowRock, g_SnowSnowman, g_SnowPillar;
 extern SnowPropInit g_SnowArch, g_SnowTree, g_SnowSmallTree, g_SnowWalker, g_SnowPatrol, g_SnowRowFlag;
@@ -135,8 +135,8 @@ static inline void SnowSpawnSmallTree(s16 section, s32 model, s32 angle, SnowPos
     SnowSpawnProp(section, &g_SnowSmallTree);
 }
 
-// A route holds the start (x, y, z), the turning point (x, z), the speed (x, z)
-// and, for walkers, the direction of the first leg.
+// A route holds the start (x, y, z), the X of both turning points, the speed
+// (x, z) and which of the two points comes first.
 static inline void SnowSpawnWalker(s16 section, s32 angle, s32* route) {
     SnowProp* prop;
 
@@ -153,6 +153,7 @@ static inline void SnowSpawnWalker(s16 section, s32 angle, s32* route) {
     prop->velocity.pad = route[7];
 }
 
+// A route holds the start (x, y, z), the turning point (x, z) and the speed (x, z).
 static inline void SnowSpawnPatrol(s16 section, s32 angle, s32* route) {
     SnowProp* prop;
 

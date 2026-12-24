@@ -2,17 +2,19 @@
 #include "track.h"
 #include <inline_o.h>
 
-// What the zones around a tile lead to.
+// What the zones around a tile lead to. Left and right are those of the rider, whose right is towards smaller X in a
+// tile.
 enum {
     SNOW_TRACK_INSIDE,
     SNOW_TRACK_OUTSIDE,
 #ifdef SNOW_SECOND_COURSE
     SNOW_TRACK_END,
-    SNOW_TRACK_LEFT_CLOSED,
-    SNOW_TRACK_RIGHT_CLOSED
+    SNOW_TRACK_RIGHT_CLOSED,
+    SNOW_TRACK_LEFT_CLOSED
 #else
-    SNOW_TRACK_LEFT_WALL,
-    SNOW_TRACK_RIGHT_WALL
+    // No function returns these two, but SnowHitTrackSide knows them.
+    SNOW_TRACK_RIGHT_WALL,
+    SNOW_TRACK_LEFT_WALL
 #endif
 };
 
@@ -22,14 +24,14 @@ enum {
     NEXT,
     BACK, // to the previous tile
     STAY_OR_NEXT,
-    LEFT, // the course that branches off
-    RIGHT,
-    STAY_OR_LEFT,
+    RIGHT, // the branches after a fork
+    LEFT,
     STAY_OR_RIGHT,
+    STAY_OR_LEFT,
     LEAVE
 };
 
-// By the kind of the tile.
+// By the kind of the tile. The first column is at the right side of the rider.
 u8 g_SnowTileZones[4 * 16] = {
     BACK, BACK, BACK, BACK,
     LEAVE, STAY, STAY, LEAVE,
@@ -48,8 +50,8 @@ u8 g_SnowTileZones[4 * 16] = {
 
     LEAVE, BACK, BACK, LEAVE,
     LEAVE, STAY, STAY, LEAVE,
-    LEFT, STAY_OR_LEFT, STAY_OR_RIGHT, RIGHT,
-    LEFT, LEFT, RIGHT, RIGHT,
+    RIGHT, STAY_OR_RIGHT, STAY_OR_LEFT, LEFT,
+    RIGHT, RIGHT, LEFT, LEFT,
 };
 extern s32 (*g_SnowZoneHandlers[])(SnowTrackWork* work);
 
@@ -241,10 +243,10 @@ s32 SnowStayOrEnterNextTile(SnowTrackWork* work) {
 
 s32 SnowEnterNextCourse(SnowTrackWork* work);
 
-s32 SnowEnterLeftCourse(SnowTrackWork* work) {
+s32 SnowEnterRightBranch(SnowTrackWork* work) {
 #ifdef SNOW_SECOND_COURSE
     if (g_SnowCourses[work->course->next].closed) {
-        return SNOW_TRACK_LEFT_CLOSED;
+        return SNOW_TRACK_RIGHT_CLOSED;
     }
 #endif
     work->courseId = work->course->next;
@@ -267,22 +269,22 @@ s32 SnowEnterNextCourse(SnowTrackWork* work) {
     return SNOW_TRACK_INSIDE;
 }
 
-s32 SnowEnterRightCourse(SnowTrackWork* work) {
+s32 SnowEnterLeftBranch(SnowTrackWork* work) {
 #ifdef SNOW_SECOND_COURSE
     if (g_SnowCourses[work->course->nextBranch].closed) {
-        return SNOW_TRACK_RIGHT_CLOSED;
+        return SNOW_TRACK_LEFT_CLOSED;
     }
 #endif
     work->courseId = work->course->nextBranch;
     return SnowEnterNextCourse(work);
 }
 
-s32 SnowStayOrEnterLeftCourse(SnowTrackWork* work) {
+s32 SnowStayOrEnterRightBranch(SnowTrackWork* work) {
     work->poly = SnowFindSurfacePoly(&work->local, work->tile, work);
     if (work->poly < 0) {
 #ifdef SNOW_SECOND_COURSE
         if (g_SnowCourses[work->course->next].closed) {
-            return SNOW_TRACK_LEFT_CLOSED;
+            return SNOW_TRACK_RIGHT_CLOSED;
         }
 #endif
         work->courseId = work->course->next;
@@ -293,12 +295,12 @@ s32 SnowStayOrEnterLeftCourse(SnowTrackWork* work) {
     return SNOW_TRACK_INSIDE;
 }
 
-s32 SnowStayOrEnterRightCourse(SnowTrackWork* work) {
+s32 SnowStayOrEnterLeftBranch(SnowTrackWork* work) {
     work->poly = SnowFindSurfacePoly(&work->local, work->tile, work);
     if (work->poly < 0) {
 #ifdef SNOW_SECOND_COURSE
         if (g_SnowCourses[work->course->nextBranch].closed) {
-            return SNOW_TRACK_RIGHT_CLOSED;
+            return SNOW_TRACK_LEFT_CLOSED;
         }
 #endif
         work->courseId = work->course->nextBranch;
@@ -338,9 +340,9 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
         return;
     }
     if (g_SnowRider.state.bytes[0] != SNOW_STATE_PUSH) {
-        if (work->result >= SNOW_TRACK_LEFT_WALL) {
+        if (work->result >= SNOW_TRACK_RIGHT_WALL) {
             if (g_SnowRider.speed > 0x80) {
-                impact = (g_SnowTrackYaw + (work->result == SNOW_TRACK_LEFT_WALL ? 0x200 : -0x200)) & 0x7FF;
+                impact = (g_SnowTrackYaw + (work->result == SNOW_TRACK_RIGHT_WALL ? 0x200 : -0x200)) & 0x7FF;
                 SnowHandleCollision(&g_SnowRider, impact);
                 return;
             }
@@ -373,8 +375,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
         turn = work->tile->verts[(s16)(g_SnowPolyIdx / 6) + 8].pad + work->course->headings[work->segment] + 0x800;
         break;
     case SNOW_TRACK_END:
-    case SNOW_TRACK_LEFT_CLOSED:
     case SNOW_TRACK_RIGHT_CLOSED:
+    case SNOW_TRACK_LEFT_CLOSED:
         turn = g_SnowTrackYaw + 0x400;
         break;
     }
@@ -394,9 +396,9 @@ s32 (*g_SnowZoneHandlers[9])(SnowTrackWork* work) = {
     SnowEnterNextTile,
     SnowEnterPreviousTile,
     SnowStayOrEnterNextTile,
-    SnowEnterLeftCourse,
-    SnowEnterRightCourse,
-    SnowStayOrEnterLeftCourse,
-    SnowStayOrEnterRightCourse,
+    SnowEnterRightBranch,
+    SnowEnterLeftBranch,
+    SnowStayOrEnterRightBranch,
+    SnowStayOrEnterLeftBranch,
     SnowLeaveTrack,
 };

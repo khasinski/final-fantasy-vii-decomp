@@ -583,7 +583,7 @@ void SnowAlignYawToVel(SnowRider* rider) {
     }
 }
 
-// The rider has left the course and drops, at least at a set speed.
+// Throws the rider down, at least at a set speed.
 void SnowStartFall(void) {
     s32 speed;
 

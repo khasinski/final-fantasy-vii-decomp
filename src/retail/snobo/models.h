@@ -16,10 +16,11 @@ enum {
     SNOW_MODEL_RUNNER_THROWN = 0xCA,
     SNOW_MODEL_LEGS = 0xCB, // five phases of a run
     SNOW_MODEL_LEGS_THROWN = 0xD0,
-    SNOW_MODEL_SKIER = 0xD1,
-    SNOW_MODEL_SKIER_2 = 0xD2,
-    SNOW_MODEL_SKIER_THROWN = 0xD3,
-    SNOW_MODEL_SKIER_THROWN_2 = 0xD4,
+    // The menu of the ghosts calls these two "board" and "sleigh".
+    SNOW_MODEL_SNOWBOARDER = 0xD1,
+    SNOW_MODEL_SNOWBOARDER_2 = 0xD2,
+    SNOW_MODEL_SNOWBOARDER_THROWN = 0xD3,
+    SNOW_MODEL_SNOWBOARDER_THROWN_2 = 0xD4,
     SNOW_MODEL_STUCK = 0xD5, // legs in the snow, and two phases of their kicking
     SNOW_MODEL_AMBUSHER = 0xD8,
     SNOW_MODEL_AMBUSHER_2 = 0xD9,
@@ -28,11 +29,11 @@ enum {
     SNOW_MODEL_SNOWBALL = 0xDC,
     SNOW_MODEL_HAT = 0xDD,
     SNOW_MODEL_MARK = 0xDE,
-    SNOW_MODEL_BOARDER = 0xDF,
-    SNOW_MODEL_BOARDER_2 = 0xE0,
-    SNOW_MODEL_BOARD = 0xE1,
-    SNOW_MODEL_SKIS = 0xE2,
-    SNOW_MODEL_RUNNER_LEAVES = 0xE3, // never seen: SnowThrownRacerRun replaces it at once
+    SNOW_MODEL_SLEIGHER = 0xDF,
+    SNOW_MODEL_SLEIGHER_2 = 0xE0,
+    SNOW_MODEL_LOST_SLEIGH = 0xE1,
+    SNOW_MODEL_LOST_BOARD = 0xE2,
+    SNOW_MODEL_RUNNER_LEAVES = 0xE3, // never seen: SnowHiddenRacerRun replaces it at once
     SNOW_MODEL_RUNNER_LEAVES_2 = 0xE4,
     SNOW_MODEL_LEGS_STAND = 0xE5,
     SNOW_MODEL_HOPPER = 0xE6, // two of them
@@ -44,7 +45,9 @@ enum {
     SNOW_MODEL_ROCK = 0xF3,
     SNOW_MODEL_POST = 0xF4,
     SNOW_MODEL_FLYER = 0xF5,
-    SNOW_MODEL_ICICLE = 0xF6
+    SNOW_MODEL_ICICLE = 0xF6,
+    SNOW_MODEL_THIRD_GHOST = 0x118, // "? ? ?" in the menu
+    SNOW_MODEL_THIRD_GHOST_2 = 0x119 // three phases
 };
 #else
 enum {

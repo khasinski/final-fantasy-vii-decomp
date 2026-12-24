@@ -7,7 +7,7 @@
 
 extern s16 g_SnowCameraMode;
 
-void SnowCheckGoal(void);
+void SnowScoreBeforeFork(void);
 void SnowStepRun(s32 move, s32 draw);
 
 void SnowMainFadeOut(void);
@@ -85,7 +85,7 @@ void SnowMainRun(void) {
     }
     SnowDrawSky();
     SnowUpdateHud();
-    SnowCheckGoal();
+    SnowScoreBeforeFork();
     SnowUpdateMusicVolume();
     if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
         SnowPlaceGoalCamera(SNOW_SCRATCH);

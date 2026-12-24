@@ -11,12 +11,13 @@
 
 // The spare halfword of the vertices holds what the collision code needs:
 // vertices 0 to 2 the X limits between the columns of zones, 3 to 5 the Z
-// limits between the rows, 6 the longest side of a polygon and 8 onwards the
-// direction the course takes in every row of polygons.
+// limits between the rows, 6 the longest side of a polygon and 8 to 19 the
+// direction of the course, two for every row of polygons: at the right side of
+// the rider and at the left one. Left and right are those of the rider.
 enum {
     SNOW_TILE_STRAIGHT,
-    SNOW_TILE_BEND_LEFT,
     SNOW_TILE_BEND_RIGHT,
+    SNOW_TILE_BEND_LEFT,
     SNOW_TILE_FORK // the last tile of a course that splits into two
 };
 
@@ -31,7 +32,7 @@ typedef union {
 typedef struct {
     /* 0x000 */ s16 kind; // SNOW_TILE_*
     /* 0x002 */ s16 slope;
-    /* 0x004 */ s16 curve; // radius, positive to one side and negative to the other
+    /* 0x004 */ s16 curve; // radius, positive for a bend to the right
     /* 0x006 */ s16 curveAngle;
     /* 0x008 */ SVECTOR verts[SNOW_TILE_VERTS];
     /* 0x190 */ u32 colors[SNOW_TILE_VERTS];

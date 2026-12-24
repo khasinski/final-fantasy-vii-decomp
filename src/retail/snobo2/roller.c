@@ -27,12 +27,12 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
             g_SnowRollerInit.model = SNOW_MODEL_ROLLER_LARGE;
             g_SnowRollerInit.hitRadius = 0xA0;
             g_SnowRollerInit.hitAbove = 0x100;
-            g_SnowRollerInit.hitBelow = 0xE0;
+            g_SnowRollerInit.highFrom = 0xE0;
         } else {
             g_SnowRollerInit.model = SNOW_MODEL_ROLLER;
             g_SnowRollerInit.hitRadius = 0x60;
             g_SnowRollerInit.hitAbove = 0xC0;
-            g_SnowRollerInit.hitBelow = 0xA0;
+            g_SnowRollerInit.highFrom = 0xA0;
         }
         SnowPlaceInit(&g_SnowRollerInit, section, &spot->spot);
         ball = SnowSpawnPropAs(section, &g_SnowRollerInit, SNOW_PROP_ACTIVE);
