@@ -182,10 +182,10 @@ void MagicSpawnSmoke(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
     MagicBlowEffect* child;
     s32 angle;
-    s32 count;
+    s32 rate;
 
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * SMOKE_RATE) & 0xFF) + SMOKE_RATE; count >= 0x100; count -= 0x100) {
+        for (rate = WITH_FRACTION(SMOKE_RATE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
             angle = rand() & 0xFFF;
             child->pos.vx = (rsin(angle) * 100) >> 12;

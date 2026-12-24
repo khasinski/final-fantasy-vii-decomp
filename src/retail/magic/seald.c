@@ -158,8 +158,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSeal)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 0x120;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = (radius << 12) / 1000;
     radius += 0x240;

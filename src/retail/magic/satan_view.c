@@ -68,7 +68,7 @@ void MagicUpdateSatanView(void) {
         RotTransSV(&g_MagicView.target.value, &g_BattleCameraTarget, &flag);
         return;
     }
-    effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    effect = CURRENT_DETACHED;
     if (g_MagicFlags & SCENE_SECOND_PART) {
         g_BattleMenuLocked = 0;
         effect->state = EFFECT_DONE;

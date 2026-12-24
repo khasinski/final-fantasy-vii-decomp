@@ -116,7 +116,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
         v2 = MODEL_VERTEX(pool, face.shard[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 7 << 24;
             gte_stotz(&otz);
@@ -188,7 +188,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
         v2 = MODEL_VERTEX(pool, face.shard[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 7 << 24;
             gte_stotz(&otz);
@@ -258,7 +258,7 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
         v1 = MODEL_VERTEX(pool, face.shard[1].v1);
         v2 = MODEL_VERTEX(pool, face.shard[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             poly->tag = 7 << 24;
             gte_stotz(&otz);

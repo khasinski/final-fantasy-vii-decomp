@@ -281,7 +281,7 @@ void MagicUpdateAttack(void) {
 void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].size = 0;
     BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &g_MagicTargetPos);
     g_MagicTargetPos.pad = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x100;

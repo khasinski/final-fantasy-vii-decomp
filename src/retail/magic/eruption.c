@@ -10,7 +10,7 @@
 #define FALL_FRAMES 16
 
 // A free particle, or NULL when all are in use.
-MagicParticle* MagicNewParticle(void) {
+MagicParticle* MagicAddParticle(void) {
     s16 i;
 
     for (i = 0; i < ERUPTION_PARTICLES; i++) {
@@ -44,7 +44,7 @@ void MagicDrawEruption(void) {
     if (!g_BattlePaused) {
         if (effect->frame < SPURT_FRAMES) {
             for (i = 0; i < (SPURT_FRAMES - effect->frame) / 5 + 1; i++) {
-                particle = MagicNewParticle();
+                particle = MagicAddParticle();
                 if (particle != NULL) {
 #ifndef ERUPTION_ALL
                     angle = rand() % 4096;

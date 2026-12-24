@@ -80,7 +80,7 @@ void MagicUpdateScene(void) {
             }
         } else if ((frame -= 40) < 5) {
             if (frame == 0) {
-                wave = NEW_PART(MagicDrawBeam);
+                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
                 wave->rot.vx = wave->rot.vy = wave->rot.vz = 0;
             }
         } else if ((frame -= 5) < 15) {
@@ -93,7 +93,7 @@ void MagicUpdateScene(void) {
                 MagicSpawnShake(100, 0, 15, 30);
             }
             if (frame < 10 && !(frame & 1)) {
-                wave = NEW_PART(MagicDrawWave);
+                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
                 wave->pos.vx = rand() % 6000 - 3000;
                 wave->pos.vy = rand() % 5000 - 5000;
                 wave->pos.vz = rand() % 6000 + 7000;
@@ -101,11 +101,11 @@ void MagicUpdateScene(void) {
                 wave->rot.vy = rand() & 0xFFF;
                 wave->rot.vz = rand() & 0xFFF;
                 wave->scale = wave->growth = rand() % 0x80 + 0x100;
-                child = NEW_PART(MagicDrawRing);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
                 child->pos = wave->pos;
                 child->rot = wave->rot;
                 child->scale = child->growth = rand() % 0x200 + 0x400;
-                child = NEW_PART(MagicDrawGlow);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
                 child->pos = wave->pos;
                 child->scale = 0x1000;
             }

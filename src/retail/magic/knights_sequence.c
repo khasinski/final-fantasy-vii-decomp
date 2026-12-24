@@ -107,7 +107,7 @@ void MagicUpdateKnights(void) {
             }
             if (frame == 29) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     if (!((g_MagicHiddenUnits >> i) & 1)) {
                         g_BattleModels[i].specialFlags |= BATTLE_MODEL_HIDDEN;
                     }
@@ -282,7 +282,7 @@ void MagicUpdateKnights(void) {
             if (frame == 0) {
                 g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
-                for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     if (!((g_MagicHiddenUnits >> i) & 1)) {
                         g_BattleModels[i].specialFlags =
                             (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
@@ -336,10 +336,10 @@ void MagicStart(s16 targets, s32 caster) {
     g_MagicPlace.t[2] = center.vz;
     g_MagicHiddenUnits = g_MagicTargets;
     g_MagicFollowers = 0;
-    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+    for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
         if (((g_MagicTargets >> i) & 1) && !((g_MagicFollowers >> i) & 1)) {
-            for (j = FIRST_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
+            for (j = START_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
                 if (i != j && g_BattleModels[i].rootTrans.vx == g_BattleModels[j].rootTrans.vx &&
                     g_BattleModels[i].rootTrans.vz == g_BattleModels[j].rootTrans.vz) {
                     g_MagicLeaders[j] = i;

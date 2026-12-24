@@ -17,7 +17,6 @@ extern ModelRenderDesc g_MagicCocoonGlow;
 extern MATRIX g_MagicCocoonMat;
 
 // Scratchpad work areas
-#define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
 typedef struct {
     MATRIX matrix;
@@ -61,7 +60,6 @@ extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 #define STRIP_COUNT (LEFT_STRIPS + RIGHT_TOP_STRIPS + RIGHT_BOTTOM_STRIPS)
 #define FADE_LENGTH 5
 
-#define COLOR_WORD(prim) (*(u_long*)&(prim)->r0)
 
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
@@ -176,7 +174,7 @@ void MagicDrawSpark(void) {
 // The ball of fire that Ifrit comes out of. It grows and changes its shape.
 void MagicDrawCocoon(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
-    MATRIX* scratch = SCRATCH_MAT;
+    MATRIX* scratch = SCRATCH_MATRIX;
     s32 frame = effect->frame;
     SVECTOR* shape;
     SVECTOR* vertex;
@@ -228,7 +226,7 @@ void MagicDrawCocoon(void) {
 
 void MagicDrawPillar(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
-    MATRIX* scratch = SCRATCH_MAT;
+    MATRIX* scratch = SCRATCH_MATRIX;
     s32 frame = effect->frame;
 
     if (frame < PILLAR_GROW_LENGTH) {
@@ -320,7 +318,7 @@ void MagicDrawShells(void) {
 
 void MagicDrawShockwave(void) {
     IfleetScaledEffect* effect = (IfleetScaledEffect*)CURRENT_EFFECT;
-    MATRIX* scratch = SCRATCH_MAT;
+    MATRIX* scratch = SCRATCH_MATRIX;
     s32 frame = effect->frame;
 
     if (frame < SHOCK_LENGTH) {
@@ -415,9 +413,9 @@ void MagicDrawFlame(void) {
     g_MagicFlameMat.t[2] = effect->pos.vz;
     g_MagicFlameMat.m[2][0] = effect->width;
     g_MagicFlameMat.m[1][1] = effect->height;
-    CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MAT);
-    SetRotMatrix(SCRATCH_MAT);
-    SetTransMatrix(SCRATCH_MAT);
+    CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MATRIX);
+    SetRotMatrix(SCRATCH_MATRIX);
+    SetTransMatrix(SCRATCH_MATRIX);
     g_MagicFlameDesc.frames = g_MagicFlameAnims[(s16)(effect->frame % FLAME_FRAMES)];
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -468,7 +466,7 @@ void MagicDrawHeat(void) {
                 top = j * STRIP_HEIGHT;
                 bottom = j < LEFT_STRIPS - 1 ? (j + 1) * STRIP_HEIGHT : VIEW_HEIGHT;
                 g_MagicStrip->tag = PRIM_LENGTH(9);
-                COLOR_WORD(g_MagicStrip) = FT4_CODE_TRANS | 0x8080FF;
+                PRIM_WORD(g_MagicStrip->r0) = FT4_CODE_TRANS | 0x8080FF;
                 g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = 0;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = LEFT_WIDTH;
@@ -482,7 +480,7 @@ void MagicDrawHeat(void) {
                 top = j * STRIP_HEIGHT;
                 bottom = (j + 1) * STRIP_HEIGHT;
                 g_MagicStrip->tag = PRIM_LENGTH(9);
-                COLOR_WORD(g_MagicStrip) = FT4_CODE_TRANS | 0x8080FF;
+                PRIM_WORD(g_MagicStrip->r0) = FT4_CODE_TRANS | 0x8080FF;
                 g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = 0;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = RIGHT_WIDTH;
@@ -496,7 +494,7 @@ void MagicDrawHeat(void) {
                 top = j * STRIP_HEIGHT;
                 bottom = j < RIGHT_BOTTOM_STRIPS - 1 ? (j + 1) * STRIP_HEIGHT : BOTTOM_HEIGHT;
                 g_MagicStrip->tag = PRIM_LENGTH(9);
-                COLOR_WORD(g_MagicStrip) = FT4_CODE_TRANS | 0x8080FF;
+                PRIM_WORD(g_MagicStrip->r0) = FT4_CODE_TRANS | 0x8080FF;
                 g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = RIGHT_WIDTH;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = RIGHT_WIDTH * 2;
@@ -521,7 +519,7 @@ void MagicDrawHeat(void) {
             g_MagicScreenMoves[i][2].to.h = BOTTOM_HEIGHT;
             g_MagicScreenMoves[i][2].fromX = LEFT_WIDTH;
             g_MagicHeatVeil[i].tag = PRIM_LENGTH(9);
-            COLOR_WORD(&g_MagicHeatVeil[i]) = FT4_CODE_TRANS;
+            PRIM_WORD(g_MagicHeatVeil[i].r0) = FT4_CODE_TRANS;
             g_MagicHeatVeil[i].tpage = TPAGE(2, 1, 768, 0);
             g_MagicHeatVeil[i].u0 = g_MagicHeatVeil[i].u1 = g_MagicHeatVeil[i].u2 = g_MagicHeatVeil[i].u3 = 255;
             g_MagicHeatVeil[i].v0 = g_MagicHeatVeil[i].v1 = g_MagicHeatVeil[i].v2 = g_MagicHeatVeil[i].v3 = 255;

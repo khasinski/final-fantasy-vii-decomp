@@ -208,7 +208,7 @@ void MagicDrawShard(void) {
 }
 
 void MagicDrawFlake(void) {
-    MagicDiaEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicDiaEffect* effect = CURRENT_DETACHED;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2800, 0);
     g_MagicFlake.frameIndex = effect->frame;

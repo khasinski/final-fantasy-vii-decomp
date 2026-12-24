@@ -83,8 +83,8 @@ void MagicTifaFinalHeaven(void) {
         if (i < 1000) {
             i = 1000;
         }
-        if (i > 1900) {
-            i = 1900;
+        if (i > MAX_TARGET_RADIUS) {
+            i = MAX_TARGET_RADIUS;
         }
         effect->scale = i + (i >> 1);
         ground.x = effect->pos.vx;

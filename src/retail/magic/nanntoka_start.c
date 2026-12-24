@@ -8,7 +8,7 @@ void MagicUpdateScene(void);
 void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].scene.startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->scene.startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)].scene.step = 0;
     BattleEffectRegister(MagicUpdateStars);
     MagicInitPieces();

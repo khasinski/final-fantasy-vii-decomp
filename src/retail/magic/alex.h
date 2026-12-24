@@ -4,13 +4,13 @@
 #include "vertex_morph.h"
 
 typedef struct {
-    s16 state;
+    s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
     s16 scale;
     s16 pad16;
-} AlexSubSlot;
+} MagicParticle;
 
 typedef struct {
     s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye
@@ -63,7 +63,9 @@ typedef struct {
 #define ALEX_MODEL 3
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
 #define CRACK_COUNT 100
-#define SUB_EFFECT_COUNT 200
+#define PARTICLE_COUNT 200
+
+typedef void (*MagicParticleTask)(); // called without a prototype
 
 extern AlexEffect g_BattleEffectSlots[];
 
@@ -84,8 +86,8 @@ extern s32 g_MagicPitPage;
 extern POLY_F4 g_MagicPitCover[2][4];
 extern AlexPitWork* g_MagicPitWork;
 
-extern AlexSubSlot g_MagicSubSlots[SUB_EFFECT_COUNT];
-extern void (*g_MagicSubFuncs[SUB_EFFECT_COUNT])();
+extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
+extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
@@ -96,9 +98,9 @@ extern AlexModelWork* g_MagicDebrisWork;
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicCopyGround(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
-void MagicClearSubEffects(void);
-AlexSubSlot* MagicNewSubEffect(void (*update)());
-void MagicUpdateSubEffects(void);
+void MagicClearParticles(void);
+MagicParticle* MagicAddParticle(MagicParticleTask task);
+void MagicUpdateParticles(void);
 void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale);
 
 // The effects in the order of the overlay.

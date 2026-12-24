@@ -38,7 +38,7 @@ extern SpriteRenderDesc g_MagicShard;
 
 void MagicDrawParticles(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     long* flag = (long*)0x1F800020;
     SVECTOR* rotation = (SVECTOR*)0x1F800024;
     VECTOR* scale = (VECTOR*)0x1F80002C;

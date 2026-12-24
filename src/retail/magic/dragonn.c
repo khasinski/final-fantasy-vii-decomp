@@ -2,7 +2,6 @@
 #include "dragonn.h"
 
 // A disc spins at the target while four rings close in on it. Then four others open up from there, and it is hit.
-#define TARGET_COUNT 10
 #define RING_FRAMES 12
 #define DISC_FRAMES 52
 #define DISC_GROW_FRAMES 12
@@ -260,7 +259,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < TARGET_COUNT; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {

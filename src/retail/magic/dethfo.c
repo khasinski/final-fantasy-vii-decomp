@@ -3,9 +3,7 @@
 #include "effect_data.h"
 #include "effect_prims.h"
 
-#define TARGET_COUNT 10
 #define PICTURE_SIZE 166 // width and lines
-#define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {
     s16 startFrame;
@@ -227,8 +225,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 384;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
 }
@@ -240,7 +238,7 @@ void MagicStart(s32 targets, s32 caster) {
 
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < TARGET_COUNT; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {

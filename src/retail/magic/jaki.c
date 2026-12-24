@@ -40,6 +40,7 @@ extern s32 g_MagicNextMatrix;
 extern MATRIX g_MagicStreakTurn;
 extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
 
+// Not that of the pool: it counts down.
 void MagicClearParticles(void) {
     s32 i;
 
@@ -48,7 +49,7 @@ void MagicClearParticles(void) {
     }
 }
 
-#define POOL_EFFECT MagicJakiEffect
+#define POOL_OWN_CLEAR
 #include "particle_pool.c"
 
 void MagicDrawSpark(MagicParticle* spark) {

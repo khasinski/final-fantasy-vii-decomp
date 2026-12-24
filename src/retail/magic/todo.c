@@ -51,8 +51,8 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > 1266) {
-        radius = 1266;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->width = radius * 2;

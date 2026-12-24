@@ -21,13 +21,13 @@ void MagicDrawClub(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    CLUB_MODEL->model = g_MagicClubModels[effect->velocity.pad];
-    CLUB_MODEL->flags = 0;
-    CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->color = 128;
-    CLUB_MODEL->tpage = BLEND_ADD;
-    CLUB_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(CLUB_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicClubModels[effect->velocity.pad];
+    SCRATCH_MODEL->flags = 0;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->pos.pad + 4 || effect->pos.vy >= -120) {
         ring = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawRing)];
         ring->pos = effect->pos;

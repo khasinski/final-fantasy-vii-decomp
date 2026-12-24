@@ -19,7 +19,6 @@ extern SVECTOR g_MagicSkyTopPoint;
 extern SVECTOR g_MagicSkyBottomPoint;
 extern Vahamut2SkyWork* g_MagicSkyWork;
 
-#define COLOR_WORD(color) (*(u32*)&(color))
 
 // Darkens the sky of this page by three quarters of the fade.
 #define FADE_SKY(fade)                                                                                                 \
@@ -27,9 +26,9 @@ extern Vahamut2SkyWork* g_MagicSkyWork;
     SetFarColor(0, 0, 0);                                                                                              \
     DpqColor(&g_MagicSkyColor, fade, (CVECTOR*)&sky);                                                                  \
     DpqColor(&g_MagicHorizonColor, fade, (CVECTOR*)&horizon);                                                          \
-    COLOR_WORD(g_MagicSkyTiles[g_MagicSkyPage].r0) = (sky & 0xFFFFFF) | (PRIM_TILE << 24);                             \
-    COLOR_WORD(g_MagicSkyUpper[g_MagicSkyPage].r2) = COLOR_WORD(g_MagicSkyUpper[g_MagicSkyPage].r3) =                  \
-        COLOR_WORD(g_MagicSkyLower[g_MagicSkyPage].r0) = COLOR_WORD(g_MagicSkyLower[g_MagicSkyPage].r1) =              \
+    PRIM_WORD(g_MagicSkyTiles[g_MagicSkyPage].r0) = (sky & 0xFFFFFF) | (PRIM_TILE << 24);                             \
+    PRIM_WORD(g_MagicSkyUpper[g_MagicSkyPage].r2) = PRIM_WORD(g_MagicSkyUpper[g_MagicSkyPage].r3) =                  \
+        PRIM_WORD(g_MagicSkyLower[g_MagicSkyPage].r0) = PRIM_WORD(g_MagicSkyLower[g_MagicSkyPage].r1) =              \
             (horizon & 0xFFFFFF) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 // The planet drifts by in front of the stars, and darkens at the end.
@@ -116,10 +115,10 @@ void MagicDrawSky(void) {
                 if (frame < 95) {
                     if (frame == 0) {
                         for (i = 0; i < 2; i++) {
-                            COLOR_WORD(g_MagicSkyTiles[i].r0) = COLOR_WORD(g_MagicSkyColor) | (PRIM_TILE << 24);
-                            COLOR_WORD(g_MagicSkyUpper[i].r2) = COLOR_WORD(g_MagicSkyUpper[i].r3) =
-                                COLOR_WORD(g_MagicSkyLower[i].r0) = COLOR_WORD(g_MagicSkyLower[i].r1) =
-                                    COLOR_WORD(g_MagicHorizonColor) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24);
+                            PRIM_WORD(g_MagicSkyTiles[i].r0) = PRIM_WORD(g_MagicSkyColor) | (PRIM_TILE << 24);
+                            PRIM_WORD(g_MagicSkyUpper[i].r2) = PRIM_WORD(g_MagicSkyUpper[i].r3) =
+                                PRIM_WORD(g_MagicSkyLower[i].r0) = PRIM_WORD(g_MagicSkyLower[i].r1) =
+                                    PRIM_WORD(g_MagicHorizonColor) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24);
                         }
                     }
                 } else {

@@ -40,10 +40,10 @@ void MagicSpawnRings(void) {
 
     if (!g_BattlePaused) {
         t = (effect->frame << 12) / 65;
-        g_MagicRingAccum += 4 + ((t * 124) >> 12);
-        while (g_MagicRingAccum >= 0x100) {
+        g_MagicRingRest += 4 + ((t * 124) >> 12);
+        while (g_MagicRingRest >= ONE_PIECE) {
             BattleEffectRegister(MagicUpdateRing);
-            g_MagicRingAccum -= 0x100;
+            g_MagicRingRest -= ONE_PIECE;
         }
         effect->frame++;
         if (effect->frame >= 65) {

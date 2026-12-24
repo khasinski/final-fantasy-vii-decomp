@@ -134,13 +134,13 @@ void MagicBeginAnimation(void) {
     s32 target;
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     for (i = 0; i < g_MagicTargetCount; i++) {
         target = g_MagicMatraTargets[i].target;
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicMatraTargets[i].pos);
         radius = g_BattleModels[target].collisionRadius + 0x8C;
-        if (radius > TARGET_MAX_RADIUS) {
-            radius = TARGET_MAX_RADIUS;
+        if (radius > MAX_TARGET_RADIUS_SMALL) {
+            radius = MAX_TARGET_RADIUS_SMALL;
         }
         g_MagicMatraTargets[i].pos.pad = radius;
         g_MagicMatraTargets[i].launched = 0;

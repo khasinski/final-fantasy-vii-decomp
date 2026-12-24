@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "play_sound.h"
 
 // The airship drops bombs over the targets, then a last charge goes off in a white flash.
 typedef struct {
@@ -21,11 +21,6 @@ typedef struct {
 #define HIT_FRAMES 27
 #define LAST_CHARGE 140
 #define RAID_FRAMES 170
-#define PLAY_SOUND(op, sound)                                                                                          \
-    g_AkaoCmd.opcode = op;                                                                                             \
-    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;                                                                             \
-    g_AkaoCmd.params[1] = sound;                                                                                       \
-    AkaoExec();
 
 // Is the frame within the given number of frames after a delay from the start of one of the passes?
 #define IN_PASS(frame, delay, frames)                                                                                  \
@@ -210,10 +205,10 @@ void MagicUpdateRaid(void) {
         return;
     }
     if (effect->frame == 53) {
-        PLAY_SOUND(AKAO_PLAY_SLOT1, 0x21B);
+        PLAY_SOUND(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x21B);
     }
     if (effect->frame == FIRST_PASS + HIT_DELAY || effect->frame == SECOND_PASS + HIT_DELAY) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x223);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x223);
     }
     if (IN_PASS(effect->frame, 0, PASS_FRAMES) && effect->frame % 3 != 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBomb)];
@@ -253,7 +248,7 @@ void MagicUpdateRaid(void) {
         child->pos.vz = g_MagicTargetPos.vz;
         BattleEffectRegister(MagicDrawFlash);
         BattleEffectRegister(MagicSpawnFlames);
-        PLAY_SOUND(AKAO_PLAY_SLOT2, 0x7C);
+        PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x7C);
     }
     if (effect->frame == LAST_CHARGE) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

@@ -48,7 +48,7 @@ void MagicDrawDebris(void) {
     s16 i;
     s16 brightness;
 #ifdef DEBRIS_DETACHED
-    MagicDebrisEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicDebrisEffect* effect = CURRENT_DETACHED;
 #else
     MagicDebrisEffect* effect = CURRENT_EFFECT;
 #endif

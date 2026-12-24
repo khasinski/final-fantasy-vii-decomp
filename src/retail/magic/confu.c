@@ -175,22 +175,7 @@ void MagicUpdateGroup(void) {
     effect->frame++;
 }
 
-// Frames until something thrown from a height reaches the floor on its way down.
-s32 MagicGetFallTime(s32 height, s32 velocity, s32 gravity, s32 floor) {
-    s32 time;
-
-    height += velocity;
-    velocity += gravity;
-    for (time = 0; time < 99; time++) {
-        height += velocity;
-        velocity += gravity;
-        gravity -= gravity >> 4;
-        if (height >= floor && velocity > 0) {
-            break;
-        }
-    }
-    return time;
-}
+#include "fall_time.c"
 
 // The doll appears above the caster, hops to the target, jumps on its head, and bounces off.
 void MagicUpdateDoll(void) {

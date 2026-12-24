@@ -193,7 +193,7 @@ void MagicUpdate(void) {
 void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
-    g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
+    CURRENT_EFFECT->startFrame = EFFECT_DONE;
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)].index = 0;
     BattleEntityGetCenter(g_MagicImpactTargets, &g_MagicTargetPos);
 }

@@ -51,7 +51,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
         v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&g_MagicFaceWork->flag);
-        if (!(g_MagicFaceWork->flag & MODEL_CLIP_FLAGS)) {
+        if (!(g_MagicFaceWork->flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             prim.ft3->tag = 7 << 24;
             gte_stotz(&g_MagicFaceWork->otz);
@@ -93,7 +93,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         v3 = MODEL_VERTEX(pool, face.ft4[1].v3);
         gte_stflg(&g_MagicFaceWork->flag);
-        if (!(g_MagicFaceWork->flag & MODEL_CLIP_FLAGS)) {
+        if (!(g_MagicFaceWork->flag & GTE_CLIP_FLAGS)) {
             gte_stsxy3(&prim.ft4->x0, &prim.ft4->x1, &prim.ft4->x2);
             gte_ldv0(&g_MagicFaceWork->corners[3]);
             gte_rtps();

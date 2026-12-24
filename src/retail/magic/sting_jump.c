@@ -6,10 +6,10 @@
 
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
-extern s32 g_MagicLandingDust; // every 256 make a cloud
-extern s32 g_MagicLeavingDust;
-extern s32 g_MagicFirstDust;
-extern s32 g_MagicSecondDust;
+extern s32 g_MagicLandingDustRest; // of the clouds that are due, for the next frame
+extern s32 g_MagicLeavingDustRest;
+extern s32 g_MagicFirstDustRest;
+extern s32 g_MagicSecondDustRest;
 extern s16 g_MagicCameraScript[];
 
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
@@ -38,12 +38,12 @@ void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {
 }
 
 // Returns what is left for the next frame.
-s32 MagicAddDust(SVECTOR* pos, s32 count) {
+s32 MagicAddDust(SVECTOR* pos, s32 rate) {
     MagicStingEffect* dust;
     s32 angle;
     s32 radius;
 
-    while (count >= 256) {
+    while (rate >= ONE_PIECE) {
         angle = rand() & 0xFFF;
         radius = rand() % 500 + 300;
         dust = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
@@ -51,9 +51,9 @@ s32 MagicAddDust(SVECTOR* pos, s32 count) {
         dust->pos.vy = 0;
         dust->pos.vz = pos->vz + (rcos(angle) * radius >> 12);
         dust->scale = rand() % 2048 + 6144;
-        count -= 256;
+        rate -= ONE_PIECE;
     }
-    return count;
+    return rate;
 }
 
 // The unit comes up out of the ground in a cloud of dust.
@@ -72,8 +72,9 @@ void MagicDrawLanding(void) {
                 g_BattleModels[effect->startFrame].specialFlags &= ~BATTLE_MODEL_HIDDEN;
                 g_BattleModels[effect->startFrame].rootTrans.vy = 0;
             }
-            g_MagicLandingDust += 256;
-            g_MagicLandingDust = MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLandingDust);
+            g_MagicLandingDustRest += ONE_PIECE;
+            g_MagicLandingDustRest =
+                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLandingDustRest);
         } else {
             effect->startFrame = EFFECT_DONE;
         }
@@ -94,8 +95,9 @@ void MagicDrawLeaving(void) {
         }
         if (effect->frame < 30) {
             g_BattleModels[effect->startFrame].rootTrans.vy += HIDDEN_DEPTH / 30;
-            g_MagicLeavingDust += 256;
-            g_MagicLeavingDust = MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLeavingDust);
+            g_MagicLeavingDustRest += ONE_PIECE;
+            g_MagicLeavingDustRest =
+                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLeavingDustRest);
         } else {
             effect->startFrame = EFFECT_DONE;
         }
@@ -119,8 +121,8 @@ void MagicUpdateFirstDust(void) {
     s32 radius;
 
     if (!g_BattlePaused) {
-        g_MagicFirstDust += 512;
-        while (g_MagicFirstDust >= 256) {
+        g_MagicFirstDustRest += 2 * ONE_PIECE;
+        while (g_MagicFirstDustRest >= ONE_PIECE) {
             angle = rand() & 0xFFF;
             radius = rand() % 500 + 500;
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
@@ -128,7 +130,7 @@ void MagicUpdateFirstDust(void) {
             dust->pos.vy = 0;
             dust->pos.vz = effect->pos.vz + (rcos(angle) * radius >> 12);
             dust->scale = rand() % 4096 + 6144;
-            g_MagicFirstDust -= 256;
+            g_MagicFirstDustRest -= ONE_PIECE;
         }
         effect->frame++;
         if (effect->frame >= 10) {
@@ -144,8 +146,8 @@ void MagicUpdateSecondDust(void) {
     s32 radius;
 
     if (!g_BattlePaused) {
-        g_MagicSecondDust += 256;
-        while (g_MagicSecondDust >= 256) {
+        g_MagicSecondDustRest += ONE_PIECE;
+        while (g_MagicSecondDustRest >= ONE_PIECE) {
             angle = rand() & 0xFFF;
             radius = rand() % 500 + 500;
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
@@ -153,7 +155,7 @@ void MagicUpdateSecondDust(void) {
             dust->pos.vy = 0;
             dust->pos.vz = effect->pos.vz + (rcos(angle) * radius >> 12);
             dust->scale = rand() % 4096 + 6144;
-            g_MagicSecondDust -= 256;
+            g_MagicSecondDustRest -= ONE_PIECE;
         }
         effect->frame++;
         if (effect->frame >= 40) {

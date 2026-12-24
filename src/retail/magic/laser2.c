@@ -4,7 +4,7 @@
 
 extern Laser2BeamEffect g_BattleEffectSlots[];
 
-Laser2Trail* MagicAllocLaserTrail(void) {
+Laser2Trail* MagicAddLaserTrail(void) {
     s16 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -85,7 +85,7 @@ void MagicUpdateLaserTrails(void) {
     }
 }
 
-void MagicComputeLaserPoint(Laser2BeamEffect* effect, SVECTOR* out) {
+void MagicGetLaserEnd(Laser2BeamEffect* effect, SVECTOR* out) {
     out->vx = effect->pos.vx + ((rcos(effect->angle) * effect->radius) >> 12);
     out->vy = effect->pos.vy;
     out->vz = effect->pos.vz + ((rsin(effect->angle) * effect->radius) >> 12);
@@ -98,9 +98,9 @@ void MagicUpdateLaserBeam(void) {
     SVECTOR unused1; // the original reserves this space
 
     if (!g_BattlePaused) {
-        trail = MagicAllocLaserTrail();
+        trail = MagicAddLaserTrail();
         if (trail != NULL) {
-            MagicComputeLaserPoint(effect, &trail->p0);
+            MagicGetLaserEnd(effect, &trail->p0);
         }
         if (effect->frame < FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
@@ -112,7 +112,7 @@ void MagicUpdateLaserBeam(void) {
             effect->radius -= effect->radius / 16;
         }
         if (trail != NULL) {
-            MagicComputeLaserPoint(effect, &trail->p1);
+            MagicGetLaserEnd(effect, &trail->p1);
         }
         if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;

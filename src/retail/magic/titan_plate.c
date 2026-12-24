@@ -14,35 +14,68 @@ extern MATRIX g_MagicHoleMatrix;
 extern ModelRenderDesc g_MagicPlate;
 extern ModelRenderDesc g_MagicHole;
 
-#define DUST_MATRIX ((MATRIX*)0x1F800000)
-#define DUST_ROTATION ((MATRIX*)0x1F800020)
-#define DUST_SCALE ((VECTOR*)0x1F800040)
-#define ROCK_ANGLES ((SVECTOR*)0x1F800000)
-#define ROCK_MATRIX ((MATRIX*)0x1F800008)
-#define ROCK_SCALE ((VECTOR*)0x1F800028)
-#define PLATE_INVERSE ((MATRIX*)0x1F800300)
-#define PLATE_MATRIX ((MATRIX*)0x1F800320)
-#define PLATE_POS ((SVECTOR*)0x1F800340)
-#define RIM_MATRIX ((MATRIX*)0x1F800000)
-#define PLATE_LOCAL ((MATRIX*)0x1F800000)
+// What each of the functions keeps in the scratchpad
+typedef struct {
+    MATRIX matrix;
+    MATRIX rotation;
+    VECTOR scale;
+} DustWork;
+
+typedef struct {
+    MATRIX matrix;
+    VECTOR world;
+    SVECTOR pos;
+} RaiseWork;
+
+typedef struct {
+    SVECTOR angles;
+    MATRIX matrix;
+    VECTOR scale;
+} RockWork;
+
+typedef struct {
+    MATRIX inverse;
+    MATRIX matrix;
+    SVECTOR pos;
+} LiftWork;
+
+typedef struct {
+    MATRIX matrix;
+    VECTOR world;
+    long flag;
+} BurstWork;
+
+typedef struct {
+    MATRIX local;
+    MATRIX matrix;
+    VECTOR world;
+    long flag;
+} TurnWork;
+
+#define DUST_WORK ((DustWork*)0x1F800000)
+#define RAISE_WORK ((RaiseWork*)0x1F800000)
+#define ROCK_WORK ((RockWork*)0x1F800000)
+#define LIFT_WORK ((LiftWork*)0x1F800300) // behind the work of MagicTurnGround, which calls it
+#define BURST_WORK ((BurstWork*)0x1F800000)
+#define TURN_WORK ((TurnWork*)0x1F800000)
 
 // A cloud of dust; it leans the way it goes.
 void MagicDrawDust(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
 
-    BattleMatrixFromDirection(&effect->velocity, DUST_MATRIX);
+    BattleMatrixFromDirection(&effect->velocity, &DUST_WORK->matrix);
     g_MagicDustRotation.vx = effect->roll;
-    RotMatrixYXZ(&g_MagicDustRotation, DUST_ROTATION);
-    MulMatrix(DUST_MATRIX, DUST_ROTATION);
-    DUST_MATRIX->t[0] = effect->pos.vx;
-    DUST_MATRIX->t[1] = effect->pos.vy;
-    DUST_MATRIX->t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, DUST_MATRIX, DUST_MATRIX);
-    BattleMatrixOrthonormalize(DUST_MATRIX);
-    DUST_SCALE->vx = DUST_SCALE->vy = DUST_SCALE->vz = effect->scale;
-    ScaleMatrix(DUST_MATRIX, DUST_SCALE);
-    SetRotMatrix(DUST_MATRIX);
-    SetTransMatrix(DUST_MATRIX);
+    RotMatrixYXZ(&g_MagicDustRotation, &DUST_WORK->rotation);
+    MulMatrix(&DUST_WORK->matrix, &DUST_WORK->rotation);
+    DUST_WORK->matrix.t[0] = effect->pos.vx;
+    DUST_WORK->matrix.t[1] = effect->pos.vy;
+    DUST_WORK->matrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &DUST_WORK->matrix, &DUST_WORK->matrix);
+    BattleMatrixOrthonormalize(&DUST_WORK->matrix);
+    DUST_WORK->scale.vx = DUST_WORK->scale.vy = DUST_WORK->scale.vz = effect->scale;
+    ScaleMatrix(&DUST_WORK->matrix, &DUST_WORK->scale);
+    SetRotMatrix(&DUST_WORK->matrix);
+    SetTransMatrix(&DUST_WORK->matrix);
     g_MagicDust.frameIndex = effect->frame;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -68,18 +101,18 @@ void MagicRaiseDust(void) {
     s32 i;
 
     if (!g_BattlePaused) {
-        world = (VECTOR*)0x1F800020;
-        pos = (SVECTOR*)0x1F800030;
+        world = &RAISE_WORK->world;
+        pos = &RAISE_WORK->pos;
         points = g_MagicRim.vertices;
         count = g_MagicRim.count / 8;
-        RotMatrixYXZ(&g_MagicDustTilt, DUST_MATRIX);
-        DUST_MATRIX->t[0] = effect->pos.vx;
-        DUST_MATRIX->t[1] = effect->pos.vy;
-        DUST_MATRIX->t[2] = effect->pos.vz;
-        CompMatrix(&g_MagicView, DUST_MATRIX, DUST_MATRIX);
-        ScaleMatrix(DUST_MATRIX, &g_MagicDustScale);
-        SetRotMatrix(DUST_MATRIX);
-        SetTransMatrix(DUST_MATRIX);
+        RotMatrixYXZ(&g_MagicDustTilt, &RAISE_WORK->matrix);
+        RAISE_WORK->matrix.t[0] = effect->pos.vx;
+        RAISE_WORK->matrix.t[1] = effect->pos.vy;
+        RAISE_WORK->matrix.t[2] = effect->pos.vz;
+        CompMatrix(&g_MagicView, &RAISE_WORK->matrix, &RAISE_WORK->matrix);
+        ScaleMatrix(&RAISE_WORK->matrix, &g_MagicDustScale);
+        SetRotMatrix(&RAISE_WORK->matrix);
+        SetTransMatrix(&RAISE_WORK->matrix);
         for (i = 0; i < 10; i++) {
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             point = &points[rand() % count];
@@ -114,9 +147,9 @@ void MagicRaiseDust(void) {
 // A small rock that falls from the plate: tumbles, bounces off the ground and fades.
 void MagicDrawRock(void) {
     MagicTitanEffect* effect = CURRENT_EFFECT;
-    SVECTOR* angles = ROCK_ANGLES;
-    MATRIX* matrix = ROCK_MATRIX;
-    VECTOR* scale = ROCK_SCALE;
+    SVECTOR* angles = &ROCK_WORK->angles;
+    MATRIX* matrix = &ROCK_WORK->matrix;
+    VECTOR* scale = &ROCK_WORK->scale;
     s32 frame;
 
     if (!g_BattlePaused) {
@@ -164,14 +197,14 @@ void MagicDrawRock(void) {
 // Turns what stands on the plate of ground along with it. While the plate turns over, everything on it slides towards
 // the edge on which it turns, and stops there.
 void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
-    MATRIX* inverse = PLATE_INVERSE;
-    MATRIX* matrix = PLATE_MATRIX;
-    SVECTOR* pos = PLATE_POS;
+    MATRIX* inverse = &LIFT_WORK->inverse;
+    MATRIX* matrix = &LIFT_WORK->matrix;
+    SVECTOR* pos = &LIFT_WORK->pos;
     s32 i;
 
-    TransposeMatrix(&g_MagicView, PLATE_INVERSE);
-    RotMatrixYXZ(rotation, PLATE_MATRIX);
-    for (i = FIRST_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+    TransposeMatrix(&g_MagicView, &LIFT_WORK->inverse);
+    RotMatrixYXZ(rotation, &LIFT_WORK->matrix);
+    for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
             pos->vx = g_MagicTargetPos[i].vx - g_MagicView.t[0];
             pos->vy = g_MagicTargetPos[i].vy - g_MagicView.t[1];
@@ -193,8 +226,8 @@ void MagicLiftTargets(SVECTOR* rotation, s32 frame) {
 
 // Thirty sparks around the rim of the hole.
 void MagicBurst(void) {
-    VECTOR* world = (VECTOR*)0x1F800020;
-    long* flag = (long*)0x1F800030;
+    VECTOR* world = &BURST_WORK->world;
+    long* flag = &BURST_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     MagicTitanEffect* spark;
     s32* rim = &g_MagicRim.count;
@@ -205,9 +238,9 @@ void MagicBurst(void) {
     g_MagicRimMatrix.t[0] = effect->pos.vx;
     g_MagicRimMatrix.t[1] = effect->pos.vy;
     g_MagicRimMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_MagicView, &g_MagicRimMatrix, RIM_MATRIX);
-    SetRotMatrix(RIM_MATRIX);
-    SetTransMatrix(RIM_MATRIX);
+    CompMatrix(&g_MagicView, &g_MagicRimMatrix, &BURST_WORK->matrix);
+    SetRotMatrix(&BURST_WORK->matrix);
+    SetTransMatrix(&BURST_WORK->matrix);
     for (i = 0; i < 30; i++) {
         spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
         RotTrans(&points[rand() % count], world, flag);
@@ -229,10 +262,10 @@ void MagicBurst(void) {
 
 // Lifts the ground under the targets, turns it over and breaks it.
 void MagicTurnGround(void) {
-    MATRIX* local = PLATE_LOCAL;
-    MATRIX* matrix = (MATRIX*)0x1F800020;
-    VECTOR* world = (VECTOR*)0x1F800040;
-    long* flag = (long*)0x1F800050;
+    MATRIX* local = &TURN_WORK->local;
+    MATRIX* matrix = &TURN_WORK->matrix;
+    VECTOR* world = &TURN_WORK->world;
+    long* flag = &TURN_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     MagicTitanEffect* added;
     SVECTOR* points;

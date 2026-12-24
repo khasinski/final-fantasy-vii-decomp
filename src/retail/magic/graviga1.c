@@ -168,7 +168,7 @@ void MagicDrawStreak(MagicStreak* streak) {
     prim = g_MagicPrimBuffer;
     otz = RotTransPers3(&points[0], &points[1], &points[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2, &p,
                         &flag);
-    if (!(flag & MODEL_CLIP_FLAGS)) {
+    if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = 8 << 24;
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = STREAK_CODE;
         PRIM_WORD(prim->r2) = STREAK_CODE | 0x606060;

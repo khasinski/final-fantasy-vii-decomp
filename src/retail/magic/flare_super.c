@@ -17,7 +17,6 @@ extern s16 g_MagicSparkYaw[];
 
 #define GATHER_FRAMES 8 // a spark needs to the target
 #define THROW_FRAMES 21 // and away from it
-#define MAX_RADIUS 1900
 
 // Sets offset to the place of a spark on the sphere around the target.
 #define AIM_SPARK(pitch, yaw)                                                                                          \
@@ -169,8 +168,8 @@ void MagicBeginSuperFlare(void) {
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     effect->frameIndex = 0;
     effect->size = g_BattleModels[g_MagicTarget].collisionRadius + 0x200;
-    if (effect->size > MAX_RADIUS) {
-        effect->size = MAX_RADIUS;
+    if (effect->size > MAX_TARGET_RADIUS) {
+        effect->size = MAX_TARGET_RADIUS;
     }
     effect->pos.vy = -effect->size;
     explosion = &g_BattleEffectSlots[BattleEffectRegister(MagicStartSuperExplosion)];

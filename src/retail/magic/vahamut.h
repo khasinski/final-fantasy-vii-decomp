@@ -15,7 +15,6 @@ typedef struct {
     s16 pad1C[2];
 } VahamutEffect;
 
-#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 #define SCRATCH(type, offset) ((type*)(0x1F800000 + offset))
 
 extern VahamutEffect g_BattleEffectSlots[];

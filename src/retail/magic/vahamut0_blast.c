@@ -125,7 +125,7 @@ void MagicSpawnWaveRings(void) {
     if (!g_BattlePaused) {
         size = 0x6000;
         for (i = 0; i < 5; i++) {
-            child = NEW_PART(MagicUpdateWaveRing);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWaveRing)];
             child->pos.vx = child->pos.vz = 0;
             child->pos.vy = i * -2000 - 5000;
             child->rot.vx = child->rot.vz = 0;
@@ -177,18 +177,18 @@ void MagicUpdateRay(Vahamut0Ray* ray) {
     }
 }
 
-// Starts ten rays per frame at first and two at the end. The budget is in 1/256 rays.
+// Starts ten rays per frame at first and two at the end. The rate is in 1/256 rays.
 void MagicSpawnRays(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0Ray* ray;
-    s32 budget;
+    s32 rate;
 
     if (!g_BattlePaused) {
-        budget = (-(((effect->frame << 12) / 30) * 0x800) >> 12) + 0xA00;
-        budget += (budget * effect->frame) & 0xFF;
-        while (budget >= 0x100) {
-            budget -= 0x100;
-            ray = (Vahamut0Ray*)MagicSubEffectAlloc((void (*)(void*))MagicUpdateRay);
+        rate = (-(((effect->frame << 12) / 30) * 0x800) >> 12) + 0xA00;
+        ADD_FRACTION(rate, effect->frame);
+        while (rate >= ONE_PIECE) {
+            rate -= ONE_PIECE;
+            ray = (Vahamut0Ray*)MagicAddParticle((MagicParticleTask)MagicUpdateRay);
             ray->rot.vx = -rand() & 0x3FF;
             ray->rot.vy = rand() & 0xFFF;
             ray->rot.vz = 0;
@@ -215,23 +215,23 @@ void MagicUpdateSmoke(Vahamut0Effect* smoke) {
     }
 }
 
-// Smoke on the ground, on a circle that gets larger. The budget is in 1/256 puffs.
+// Smoke on the ground, on a circle that gets larger. The rate is in 1/256 puffs.
 void MagicSpawnSmoke(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     Vahamut0Effect* smoke;
-    s32 budget;
+    s32 rate;
     s32 radius;
     s32 angle;
     s32 t;
 
     if (!g_BattlePaused) {
         t = (effect->frame << 12) / 30;
-        budget = (-(t * 0x800) >> 12) + 0xA00;
-        budget += (budget * effect->frame) & 0xFF;
+        rate = (-(t * 0x800) >> 12) + 0xA00;
+        ADD_FRACTION(rate, effect->frame);
         radius = (t * 10000) >> 12;
-        while (budget >= 0x100) {
-            budget -= 0x100;
-            smoke = (Vahamut0Effect*)MagicSubEffectAlloc((void (*)(void*))MagicUpdateSmoke);
+        while (rate >= ONE_PIECE) {
+            rate -= ONE_PIECE;
+            smoke = MagicAddParticle((MagicParticleTask)MagicUpdateSmoke);
             angle = rand() & 0xFFF;
             smoke->pos.vx = (radius * rsin(angle)) >> 12;
             smoke->pos.vy = 0;

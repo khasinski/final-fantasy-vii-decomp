@@ -45,7 +45,7 @@ void MagicSpawnEnergyOrbs(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 3; i++) {
-            child = NEW_PART(MagicDrawEnergyOrb);
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEnergyOrb)];
             g_MagicOrbWork->rotation.vx = rand() & 0xFFF;
             g_MagicOrbWork->rotation.vy = -0x400;
             g_MagicOrbWork->rotation.vz = rand() % 0x300;

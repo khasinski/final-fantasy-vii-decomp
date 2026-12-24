@@ -71,7 +71,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     }
 }
 
-#define PLAY_SOUND(sound) BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
+#define PLAY_TARGET_SOUND(sound) BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
 
 // The ground under the targets rises as a huge face: its eyes flash, its mouth opens and lets out the spirits, and
 // it breaks into shards while the models on it come down again.
@@ -79,7 +79,7 @@ void MagicUpdateGround(void) {
     SVECTOR rotation; // unused: left over, MagicRenderGround in satan_spirits.c turns the ground by it
     MATRIX m;
     VECTOR scale;
-    SatanEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    SatanEffect* effect = CURRENT_DETACHED;
     GroundWork* work = (GroundWork*)0x1F800000;
     SatanEffect* added;
     s32 height;
@@ -94,7 +94,7 @@ void MagicUpdateGround(void) {
         depth = effect->timer << 8;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
-                PLAY_SOUND(332);
+                PLAY_TARGET_SOUND(332);
             }
             if (effect->timer < RISE_FRAMES) {
                 break;
@@ -113,7 +113,7 @@ void MagicUpdateGround(void) {
                 added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlows)];
                 added->scale = 0;
                 added->path = 3657;
-                PLAY_SOUND(393);
+                PLAY_TARGET_SOUND(393);
             }
             if (effect->timer == 21) {
                 g_MagicFlags |= SCENE_FLASHED | SCENE_FIRST_PART;
@@ -134,7 +134,7 @@ void MagicUpdateGround(void) {
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 1) {
-                PLAY_SOUND(331);
+                PLAY_TARGET_SOUND(331);
             }
             weight = effect->timer << 8;
             MagicCopyTerrainVerts(g_MagicTerrainRest);
@@ -153,7 +153,7 @@ void MagicUpdateGround(void) {
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
-                PLAY_SOUND(421);
+                PLAY_TARGET_SOUND(421);
             }
             if (effect->timer == 6) {
                 BattleEffectRegister(MagicThrowSpirits);
@@ -172,7 +172,7 @@ void MagicUpdateGround(void) {
         }
         if (!g_BattlePaused) {
             if (effect->timer == 1) {
-                PLAY_SOUND(338);
+                PLAY_TARGET_SOUND(338);
             }
             if (effect->timer >= 33) {
                 effect->phase = GROUND_GONE;
@@ -237,7 +237,7 @@ void MagicUpdateSatan(void) {
     if (g_BattlePaused) {
         return;
     }
-    effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    effect = CURRENT_DETACHED;
     switch (effect->phase) {
     case 0:
         if (effect->frame < 15) {
@@ -309,7 +309,7 @@ void MagicInitSatanScene(void) {
     s32 angle;
     s32 i;
 
-    g_BattleEffectSlots[g_BattleEffectCursor].state = EFFECT_DONE;
+    CURRENT_EFFECT->state = EFFECT_DONE;
     effect = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateSatan)];
     BattleEntityGetCenter(g_MagicTargetMask, &effect->center);
     effect->center.vy = 0;

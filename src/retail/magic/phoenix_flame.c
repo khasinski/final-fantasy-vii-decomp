@@ -9,12 +9,12 @@ void MagicDrawSparkle(void);
 void MagicDrawFlame(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* spark;
-    s32 count;
+    s32 rate;
 
     MagicSetSpriteMatrix(&effect->pos, 0x400, 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        for (count = ((effect->frame * 192) & 0xFF) + 192; count >= 256; count -= 256) {
+        for (rate = WITH_FRACTION(192, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
             spark->pos.vx = effect->pos.vx + rand() % 400 - 200;
             spark->pos.vy = effect->pos.vy + rand() % 400 - 200;

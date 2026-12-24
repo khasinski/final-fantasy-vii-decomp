@@ -6,7 +6,7 @@
 
 #define DISC_SIDES 16
 
-extern s32 g_MagicRingTimer;
+extern s32 g_MagicDiscRest;
 
 // A disc on the screen, bright in the middle.
 void MagicDrawDisc(void) {
@@ -60,14 +60,14 @@ void MagicAddDiscs(void) {
     MagicGospelEffect* disc;
 
     if (!g_BattlePaused) {
-        while (g_MagicRingTimer >= 256) {
+        while (g_MagicDiscRest >= ONE_PIECE) {
             disc = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
             disc->pos.vx = rand() % 120 + 200;
             disc->pos.vy = rand() % 60 - 30;
             disc->size = rand() % 100 + 100;
-            g_MagicRingTimer -= 256;
+            g_MagicDiscRest -= ONE_PIECE;
         }
-        g_MagicRingTimer += rand() % 192 + 64;
+        g_MagicDiscRest += rand() % 192 + 64;
         effect->frame++;
         if (effect->frame >= DISCS_FRAMES) {
             effect->startFrame = EFFECT_DONE;

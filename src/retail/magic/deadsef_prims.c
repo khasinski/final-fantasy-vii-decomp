@@ -51,7 +51,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         shard++;
         pos++;
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             ft3->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
@@ -97,7 +97,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         gte_ldv3(&g_MagicCorners[0], &g_MagicCorners[1], &g_MagicCorners[2]);
         gte_rtpt();
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stsxy3(&ft4->x0, &ft4->x1, &ft4->x2);
             corners = g_MagicCorners;
             ADD_CORNER(corners[2], shard->corners[3], pos);
@@ -154,7 +154,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         shard++;
         pos++;
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
             g3->tag = PRIM_LENGTH(6);
             gte_stotz(&otz);
@@ -191,7 +191,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
         gte_ldv3(&g_MagicCorners[0], &g_MagicCorners[1], &g_MagicCorners[2]);
         gte_rtpt();
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stsxy3(&g4->x0, &g4->x1, &g4->x2);
             corners = g_MagicCorners;
             ADD_CORNER(corners[2], shard->corners[3], pos);

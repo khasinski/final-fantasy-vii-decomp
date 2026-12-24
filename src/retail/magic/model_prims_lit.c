@@ -35,7 +35,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v1 = MODEL_VERTEX(pool, face.ft3[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             if (desc->flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {
@@ -86,7 +86,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v1 = MODEL_VERTEX(pool, face.ft4[1].v1);
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         gte_stflg(&flag);
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             if (desc->flags & MODEL_NO_CULL) {
                 opz = 1;
             } else {

@@ -17,7 +17,6 @@ typedef struct {
 } MagicMeteorEffect;
 
 #define SHARD_COUNT 112
-#define ACTOR_COUNT 10
 #define FLIGHT_FRAMES 10
 #define BLAST_FRAMES 15
 #define SWELL_FRAMES 30
@@ -35,8 +34,8 @@ typedef struct {
 extern MagicMeteorEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
-extern s16 g_MagicNearestVertices[ACTOR_COUNT];
+extern SVECTOR g_MagicRestPositions[NUM_BATTLE_ACTOR];
+extern s16 g_MagicNearestVertices[NUM_BATTLE_ACTOR];
 extern s16 g_MagicGroundModel[]; // the shape between the two below
 
 void MagicDrawDebris(void);
@@ -223,7 +222,7 @@ void MagicFindVertices(void) {
     s16 slot;
     s16 i;
 
-    for (slot = 0; slot < ACTOR_COUNT; slot++) {
+    for (slot = 0; slot < NUM_BATTLE_ACTOR; slot++) {
         copyVector(&g_MagicRestPositions[slot], &g_BattleModels[slot].rootTrans);
         copyVector(&actor, &g_BattleModels[slot].rootTrans);
         nearest = -1;
@@ -402,7 +401,7 @@ void MagicDrawGround(void) {
                 child->type = 1;
                 child->velocity.vy = PUFF_SPEED;
             }
-            for (i = 0; i < ACTOR_COUNT; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 vertex = &vertices[g_MagicNearestVertices[i]];
                 g_BattleModels[i].rootTrans.vy = vertex->vy;
             }
@@ -410,7 +409,7 @@ void MagicDrawGround(void) {
             MagicMoveShards();
         }
         if (effect->frame == SWELL_FRAMES) {
-            for (i = 0; i < ACTOR_COUNT; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFall)];
                 child->slot = i;
                 child->velocity.vy = -40;

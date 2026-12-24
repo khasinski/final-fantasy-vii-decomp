@@ -250,8 +250,8 @@ void MagicBeginAnimation(void) {
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
         effect->pos.vy = 0;
         effect->radius = g_BattleModels[target].collisionRadius + 0x200;
-        if (effect->radius > 1900) {
-            effect->radius = 1900;
+        if (effect->radius > MAX_TARGET_RADIUS) {
+            effect->radius = MAX_TARGET_RADIUS;
         }
         ROCK_WORK->opz = 11;
         ROCK_WORK->speed = 8;

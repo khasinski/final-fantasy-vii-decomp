@@ -17,7 +17,6 @@ typedef struct {
     s16 pad1E;
 } MagicHeistEffect;
 
-#define MAX_TARGET_RADIUS 1900
 #define CIRCLE_FRAMES 20
 #define THIEF_FRAMES 41
 #define WINGS_DISTANCE 60 // from the thief, reached at 3 a frame

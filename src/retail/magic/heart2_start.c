@@ -4,7 +4,6 @@
 #define START_DELAY 90
 #define SPARKLE_SPAWN_FRAMES 30
 #define IMPACT_FRAME 20
-#define MAX_TARGET_RADIUS 1900
 #define SCALED_FROM(size) (g_MagicGroundScale * (size) / 9472) // the sizes belong to a ground scale of 9472
 
 extern s32 g_MagicTargetMask;

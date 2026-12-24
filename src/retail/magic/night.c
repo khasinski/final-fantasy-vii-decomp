@@ -20,7 +20,6 @@
 #define PILLAR_FRAMES 36
 
 #define SMOKE_MAX_SPREAD 1266
-#define TARGET_MAX_RADIUS 1900
 
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
@@ -392,8 +391,8 @@ void MagicBeginAnimation(void) {
     effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x1B0;
-    if (radius > TARGET_MAX_RADIUS) {
-        radius = TARGET_MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     SCRATCH_MODEL->model = g_MagicPillarModel;

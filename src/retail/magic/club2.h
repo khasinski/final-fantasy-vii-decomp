@@ -20,7 +20,6 @@ typedef struct {
 } MagicClubEffect;
 
 #define CLUB_EFFECTS ((MagicClubEffect*)g_BattleEffectSlots)
-#define CLUB_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern s32 g_MagicRingModel[];
 extern s32* g_MagicClubModels[6];

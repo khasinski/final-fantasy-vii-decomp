@@ -39,7 +39,6 @@ extern MagicSpark g_MagicSparks[SPARK_COUNT];
 #define ATTACK_FRAMES 24
 #define SPARK_FRAMES 8
 #define HIT_FRAMES 11
-#define MAX_RADIUS 1266
 
 extern SpriteRenderDesc g_MagicStar;
 
@@ -241,8 +240,8 @@ void MagicBeginAnimation(void) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePunch)];
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     size = radius;
     effect->size = size;

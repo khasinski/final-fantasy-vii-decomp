@@ -90,7 +90,7 @@ void MagicSpawnTuponWhirl(void) {
                 return;
             }
         }
-        for (rate += (rate * effect->frame) & 0xFF; rate >= 0x100; rate -= 0x100) {
+        for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTuponWhirl)];
             child->startFrame = effect->frame;
             angle = rand() & 0xFFF;

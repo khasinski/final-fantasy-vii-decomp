@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-#define WORK_MATRIX ((MATRIX*)0x1F800000)
 
 extern ModelRenderDesc g_MagicShell;
 extern ModelRenderDesc g_MagicCore;
@@ -20,7 +19,7 @@ extern s32 g_MagicMorphLevel;
 // The shell and the core grow dark and turn while they take their other shape.
 void MagicUpdateMorph(void) {
     EffectSlot* effect = CURRENT_EFFECT;
-    MATRIX* matrix = WORK_MATRIX;
+    MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame;
     s32 progress;
     s32 i, j;
@@ -29,9 +28,9 @@ void MagicUpdateMorph(void) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 16; j++) {
                 g_MagicMorphStripes[i][j].tag = 8 << 24;
-                *(u32*)&g_MagicMorphStripes[i][j].r0 = 0x3AFFC040;
+                *(u32*)&g_MagicMorphStripes[i][j].r0 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0xFFC040;
                 *(u32*)&g_MagicMorphStripes[i][j].r1 = 0;
-                *(u32*)&g_MagicMorphStripes[i][j].r2 = 0x3AFFC040;
+                *(u32*)&g_MagicMorphStripes[i][j].r2 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0xFFC040;
                 *(u32*)&g_MagicMorphStripes[i][j].r3 = 0;
                 if (j > 0) {
                     CatPrim(&g_MagicMorphStripes[i][j - 1], &g_MagicMorphStripes[i][j]);

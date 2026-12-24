@@ -21,7 +21,6 @@ typedef struct {
 #define SPARKS_END_FRAME 45
 #define HIT_FRAME 48
 #define SHELL_FRAMES 55
-#define MAX_RADIUS 1900
 
 extern MagicShellEffect g_BattleEffectSlots[];
 extern s32 g_MagicDisc[];
@@ -195,8 +194,8 @@ void MagicSpawnShell(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     effect->growth = g_BattleModels[target].rootRot.vy;

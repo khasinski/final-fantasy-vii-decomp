@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lv4jibak.h"
 
-#define TARGET_MAX_RADIUS 1266
 #define ARC_MAX_PIECES 32
 #include <psxsdk/inline_c.h>
 
@@ -22,8 +21,8 @@ void MagicStartArc(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 0xE0;
-    if (radius > TARGET_MAX_RADIUS) {
-        radius = TARGET_MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->size = (radius << 12) / 300;

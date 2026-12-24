@@ -11,7 +11,6 @@
 #define DARK_LEVEL 0x800
 #define SKULL_FRAMES 11 // of the animations
 #define SKULL_SCALE 0x12AA
-#define MAX_RADIUS 1900
 
 // Frames of the reaper himself.
 #define SWING_FRAME 24
@@ -355,8 +354,8 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 224;
-        if (radius > MAX_RADIUS) {
-            radius = MAX_RADIUS;
+        if (radius > MAX_TARGET_RADIUS) {
+            radius = MAX_TARGET_RADIUS;
         }
         effect->angle = g_BattleModels[target].rootRot.vy;
         effect->size = radius;
@@ -366,8 +365,8 @@ void MagicBeginAnimation(void) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[10], &effect->pos);
         radius = g_BattleModels[g_MagicCaster].collisionRadius + 448;
-        if (radius > MAX_RADIUS) {
-            radius = MAX_RADIUS;
+        if (radius > MAX_TARGET_RADIUS) {
+            radius = MAX_TARGET_RADIUS;
         }
         effect->size = radius;
         effect->distance = 0;

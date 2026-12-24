@@ -128,7 +128,6 @@ typedef struct {
 } KnightRingWork;
 
 #define MODEL_FLIP_V 0x200 // of the flags of a KnightShiftDesc, and of the texture offset of the tunnels A and B
-#define FIRST_ENEMY 4
 
 // Everything in the tunnel is drawn around this point in front of the camera.
 #define TUNNEL_CENTER_Y -37

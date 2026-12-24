@@ -28,7 +28,6 @@ typedef struct {
 #define HIT_FRAME 29
 #define BRIGHTEN_FRAME 38
 #define FIRE_FRAMES 46
-#define MAX_RADIUS 1900
 #define GROUP_RADIUS 0x600
 
 extern MagicFireEffect g_BattleEffectSlots[];
@@ -262,8 +261,8 @@ void MagicBeginAnimation(void) {
     if (count == 1) {
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 0x100;
-        if (radius > MAX_RADIUS) {
-            radius = MAX_RADIUS;
+        if (radius > MAX_TARGET_RADIUS) {
+            radius = MAX_TARGET_RADIUS;
         }
     } else {
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);

@@ -4,7 +4,7 @@
 extern MagicJetEffect g_BattleDetachedSlots[];
 
 void MagicDrawSplash(void) {
-    MagicJetEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
+    MagicJetEffect* effect = CURRENT_DETACHED;
     MATRIX* view;
     u8 level;
 

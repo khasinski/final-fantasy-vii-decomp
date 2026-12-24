@@ -14,7 +14,7 @@ void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale) {
 }
 
 // Rises while it goes round the middle; vel.vx is the angle of a step.
-void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
+void MagicUpdateSwirlSmoke(MagicParticle* slot) {
     s32 s;
     s32 c;
 
@@ -23,7 +23,7 @@ void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
         return;
     }
     if (++slot->frame > (u8)g_MagicSmokeAnim.frameCount) {
-        slot->state = EFFECT_DONE;
+        slot->startFrame = EFFECT_DONE;
         return;
     }
     slot->pos.vy += slot->vel.vy;
@@ -36,7 +36,7 @@ void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
 // Smoke on three sides of the pit, more and more of it.
 void MagicSpawnSwirlSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
-    AlexSubSlot* smoke;
+    MagicParticle* smoke;
     s32 frame;
     s32 count;
     s32 i;
@@ -61,7 +61,7 @@ void MagicSpawnSwirlSmoke(void) {
         }
     }
     for (i = 0; i < count; i++) {
-        smoke = MagicNewSubEffect(MagicUpdateSwirlSmoke);
+        smoke = MagicAddParticle(MagicUpdateSwirlSmoke);
         smoke->pos.vy = 0;
         switch (rand() % 3) {
         case 0:
@@ -157,11 +157,11 @@ void MagicSpawnDebris(void) {
 }
 
 // Sinks to the ground.
-void MagicUpdateFallingSmoke(AlexSubSlot* slot) {
+void MagicUpdateFallingSmoke(MagicParticle* slot) {
     MagicDrawAlexSmoke(&slot->pos, slot->frame, slot->scale);
     if (!g_BattlePaused) {
         if (++slot->frame >= (u8)g_MagicSmokeAnim.frameCount) {
-            slot->state = EFFECT_DONE;
+            slot->startFrame = EFFECT_DONE;
         } else {
             slot->pos.vy += 130;
         }
@@ -171,7 +171,7 @@ void MagicUpdateFallingSmoke(AlexSubSlot* slot) {
 // Declared with a result that it never sets; as a void function it does not match.
 s32 MagicSpawnFallingSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
-    AlexSubSlot* smoke;
+    MagicParticle* smoke;
     s32 i;
     s32 angle;
 
@@ -179,7 +179,7 @@ s32 MagicSpawnFallingSmoke(void) {
         return;
     }
     for (i = 0; i < 4; i++) {
-        smoke = MagicNewSubEffect(MagicUpdateFallingSmoke);
+        smoke = MagicAddParticle(MagicUpdateFallingSmoke);
         angle = rand() & 0x7FF;
         smoke->pos.vx = rcos(angle) * 3000 >> 12;
         smoke->pos.vy = rand() % 5000 - 6000;

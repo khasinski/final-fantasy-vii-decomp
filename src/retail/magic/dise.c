@@ -53,22 +53,7 @@ extern VECTOR g_MagicForward;
 extern MagicDie g_MagicDice[DICE_COUNT];
 extern SVECTOR g_MagicDicePos[DICE_COUNT]; // pad: not thrown
 
-// How long something thrown up takes to come down.
-s32 MagicCountFlightFrames(s32 height, s32 speed, s32 gravity, s32 ground) {
-    s32 i;
-
-    height += speed;
-    speed += gravity;
-    for (i = 0; i < 99; i++) {
-        height += speed;
-        speed += gravity;
-        gravity -= gravity >> 4;
-        if (height >= ground && speed > 0) {
-            break;
-        }
-    }
-    return i;
-}
+#include "fall_time.c"
 
 // The die goes on in another direction...
 #define TURN_DIE(yaw)                                                                                                  \
@@ -161,7 +146,7 @@ void MagicDrawDie(void) {
                     SLOW_DIE();
                     die->velocity.vy = -(rand() % 40 + 100);
                     die->velocity.pad = rand() % 16 + 32;
-                    time = MagicCountFlightFrames(0, die->velocity.vy, die->velocity.pad, 0);
+                    time = MagicGetFallTime(0, die->velocity.vy, die->velocity.pad, 0);
                     die->tilt = 0;
                     if (angle > 0x400) {
                         angle = 0x400;
@@ -224,7 +209,7 @@ void MagicDrawDie(void) {
                 SLOW_DIE();
                 die->velocity.vy = -(rand() % 30 + 80);
                 die->velocity.pad = rand() % 10 + 26;
-                time = MagicCountFlightFrames(0, die->velocity.vy, die->velocity.pad, 0);
+                time = MagicGetFallTime(0, die->velocity.vy, die->velocity.pad, 0);
                 die->tiltSpeed = angle / time;
                 die->time = time;
                 effect->pos.vy += die->velocity.vy;

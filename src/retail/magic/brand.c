@@ -2,7 +2,6 @@
 #include "brand.h"
 #include "effect_prims.h"
 
-#define BRAND_MATRIX ((MATRIX*)0x1F800000)
 
 // Three slashes with a flash of the screen with each, smoke, then light that rises from the ground
 #define SLASH_FRAME 55 // and every second one after it
@@ -29,7 +28,7 @@ extern MATRIX g_MagicWaveMatrix;
 
 void MagicDrawSlash(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = BRAND_MATRIX;
+    MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame = effect->frame;
 
     if (frame < SLASH_HOLD_FRAMES) {
@@ -77,9 +76,9 @@ void MagicDrawRing(void) {
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, BRAND_MATRIX);
-    SetRotMatrix(BRAND_MATRIX);
-    SetTransMatrix(BRAND_MATRIX);
+    CompMatrix(&g_BattleWorldView.m, &matrix, SCRATCH_MATRIX);
+    SetRotMatrix(SCRATCH_MATRIX);
+    SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -115,7 +114,7 @@ void MagicSpawnRings(void) {
 // Spreads over the ground below the rings.
 void MagicDrawWave(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = BRAND_MATRIX;
+    MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame = effect->frame;
 
     if (frame < WAVE_HOLD_FRAMES) {

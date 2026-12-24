@@ -39,7 +39,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.ft3[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz > 0) {
                 gte_avsz3();
@@ -76,7 +76,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.ft4[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_stsxy3(&prim.ft4->x0, &prim.ft4->x1, &prim.ft4->x2);
@@ -117,7 +117,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.g3[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_avsz3();
@@ -147,7 +147,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
         v2 = MODEL_VERTEX(pool, face.g4[1].v2);
         gte_stflg(&flag);
         gte_nclip();
-        if (!(flag & MODEL_CLIP_FLAGS)) {
+        if (!(flag & GTE_CLIP_FLAGS)) {
             gte_stopz(&opz);
             if (opz >= 0) {
                 gte_stsxy3(&prim.g4->x0, &prim.g4->x1, &prim.g4->x2);

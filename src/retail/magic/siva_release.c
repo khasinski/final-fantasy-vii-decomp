@@ -12,8 +12,8 @@ void MagicUpdateRelease(void) {
     s32 rate; // in 1/256; a rate that is not whole adds the fraction in some of the frames
 
     if (!g_BattlePaused) {
-        rate = 0x400;
-        for (rate += (rate * effect->frame) & 0xFF; rate >= 0x100; rate -= 0x100) {
+        rate = 4 * ONE_PIECE;
+        for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSnowflake)];
             child->pos.vx = 0;
             child->pos.vy = -3000;

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-#define SCRATCH_MAT ((MATRIX*)0x1F800000)
 
 void MagicDrawBeamRing(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
@@ -11,9 +10,9 @@ void MagicDrawBeamRing(void) {
     g_MagicRingMat.t[0] = effect->pos.vx;
     g_MagicRingMat.t[1] = effect->pos.vy;
     g_MagicRingMat.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicRingMat, SCRATCH_MAT);
-    SetRotMatrix(SCRATCH_MAT);
-    SetTransMatrix(SCRATCH_MAT);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicRingMat, SCRATCH_MATRIX);
+    SetRotMatrix(SCRATCH_MATRIX);
+    SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

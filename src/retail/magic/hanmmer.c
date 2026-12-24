@@ -1,14 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define HAMMER_FRAMES 26
-#define GROW_FRAMES 8
-#define SWING_START 10
-#define SWING_END 14
-#define IMPACT_FRAME 16
 #define DUST_END 18 // no new dust after that
-#define MAX_HAMMER_RADIUS 1900
-#define MAX_DUST_RADIUS 1266
 #define DUST_FRAMES 8
 
 typedef struct {
@@ -18,10 +11,10 @@ typedef struct {
     s16 angle;
     s16 spin;
     s16 yaw;
-    s16 scale;
+    s16 size;
     s16 growth;
-    s16 distance;
-    s16 height;
+    s16 offset; // from the target
+    s16 fall;   // how much higher than the target
     s16 target;
     s16 pad1C[2];
 } MagicHammerEffect;
@@ -45,60 +38,10 @@ extern MagicHammerEffect g_BattleEffectSlots[];
 extern s32 g_MagicHammer[];
 extern BattleSpriteDesc g_MagicDust;
 
-// Grows beside the target, then swings down on it.
-void MagicDrawHammer(void) {
-    MagicHammerEffect* effect = CURRENT_EFFECT;
-    SVECTOR swing;
-    SVECTOR rotation;
-    SVECTOR offset;
-    MATRIX matrix;
-    MATRIX facing;
-    VECTOR scale;
-
-    swing.vx = 0;
-    swing.vy = 0;
-    swing.vz = effect->angle;
-    RotMatrix(&swing, &matrix);
-    offset.vx = effect->distance;
-    offset.vy = 0;
-    offset.vz = 0;
-    rotation.vx = 0;
-    rotation.vy = effect->yaw + 0x400;
-    rotation.vz = 0;
-    RotMatrix(&rotation, &facing);
-    MulMatrix0(&facing, &matrix, &matrix);
-    ApplyMatrix(&facing, &offset, (VECTOR*)matrix.t);
-    matrix.t[0] += effect->pos.vx;
-    matrix.t[1] += effect->pos.vy - effect->height;
-    matrix.t[2] += effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->scale;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicHammer;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= HAMMER_FRAMES) {
-        effect->startFrame = EFFECT_DONE;
-    }
-    if (!g_BattlePaused) {
-        if (effect->frame == IMPACT_FRAME) {
-            BattleQueueTargetImpact(effect->target);
-        }
-        if (effect->frame >= SWING_START && effect->frame < SWING_END) {
-            effect->angle += effect->spin;
-        }
-        if (effect->frame < GROW_FRAMES) {
-            effect->scale += effect->growth;
-        }
-        effect->frame++;
-    }
-}
+#define HAMMER_EFFECT MagicHammerEffect
+#define HAMMER_MODEL g_MagicHammer
+#define HAMMER_HIT() BattleQueueTargetImpact(effect->target)
+#include "hammer.c"
 
 // A cloud of dust that runs away from the target along the ground.
 void MagicDrawDust(void) {
@@ -160,20 +103,20 @@ void MagicSpawnHammer(s32 target, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHammer)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 288;
-    if (radius > MAX_HAMMER_RADIUS) {
-        radius = MAX_HAMMER_RADIUS;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->angle = 0;
     effect->spin = -0x100;
     effect->yaw = g_BattleModels[target].rootRot.vy;
-    effect->scale = 0;
+    effect->size = 0;
     effect->growth = (radius << 12) / 6000;
     effect->target = target;
-    effect->distance = radius * 750 / 650;
-    effect->height = radius * 750 / 900;
+    effect->offset = radius * 750 / 650;
+    effect->fall = radius * 750 / 900;
     dust = (MagicDustEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDust)];
-    if (radius > MAX_DUST_RADIUS) {
-        radius = MAX_DUST_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     dust->pos = effect->pos;
     dust->radius = radius / 2;

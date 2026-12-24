@@ -19,7 +19,7 @@ void MagicUpdateSparks(void) {
     effect->growth += BEAM_GROWTH;
     if (effect->frame > 0 && effect->frame < SPARK_SPAWN_FRAMES) {
         for (i = 0; i < 4; i++) {
-            spark = MagicNewSpark();
+            spark = MagicAddSpark();
             if (spark != NULL) {
                 spark->radius = rand() % 800;
                 spark->angle = BEAM_RANDOM_ANGLE();

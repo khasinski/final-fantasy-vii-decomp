@@ -7,8 +7,6 @@
 #define HIT_FRAME 22
 #define FLASH_FRAMES 3
 #define FLASH_DISTANCE 250 // in front of the barrier
-#define MAX_DISTANCE 1900
-#define MAX_RADIUS 1266
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -131,13 +129,13 @@ void MagicStartBarrier(s32 target, s32 caster) {
     barrier->pos = flash->pos;
     flash->yaw = barrier->yaw = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_DISTANCE) {
-        radius = MAX_DISTANCE;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     barrier->distance = radius;
     flash->distance = radius + FLASH_DISTANCE;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     flash->size = (radius << 12) / 375;
     barrier->size = (radius << 12) / 500;

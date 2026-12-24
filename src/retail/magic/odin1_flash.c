@@ -14,7 +14,7 @@ void* MagicAddSkyPrims(ModelRenderDesc* model, u_long** ot, s32 shift, void* pri
 // Grows, rises and turns; dark at both ends.
 void MagicDrawSpark(void) {
     VECTOR* scale = (VECTOR*)0x1F800020;
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
@@ -50,7 +50,7 @@ void MagicDrawSpark(void) {
 }
 
 void MagicDrawPillar(void) {
-    MATRIX* matrix = (MATRIX*)0x1F800000;
+    MATRIX* matrix = SCRATCH_MATRIX;
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 phase;

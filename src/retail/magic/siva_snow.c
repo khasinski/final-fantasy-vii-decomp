@@ -57,7 +57,7 @@ void MagicUpdateSnow(void) {
                 g_MagicSnowWork->vx = rand() % 6000 - 3000;
                 g_MagicSnowWork->vy = -5000;
                 g_MagicSnowWork->vz = rand() % 6000 - 3000;
-                MagicSpawnParticle(g_MagicSnowWork, &g_MagicSnowVelocity, 100)->draw = MagicDrawSnow;
+                MagicAddParticle(g_MagicSnowWork, &g_MagicSnowVelocity, 100)->draw = MagicDrawSnow;
             }
         }
         if (effect->frame >= 105 && effect->frame < 165) {
@@ -65,7 +65,7 @@ void MagicUpdateSnow(void) {
                 g_MagicSnowWork->vx = rand() % 10000 - 5000;
                 g_MagicSnowWork->vy = rand() % 10000 - 7000;
                 g_MagicSnowWork->vz = rand() % 10000 - 5000;
-                MagicSpawnParticle(g_MagicSnowWork, &g_MagicSnowVelocity, 20)->draw = MagicDrawFrost;
+                MagicAddParticle(g_MagicSnowWork, &g_MagicSnowVelocity, 20)->draw = MagicDrawFrost;
             }
         }
         effect->frame++;
@@ -220,7 +220,7 @@ void MagicDrawSnowflake(void) {
         effect->pos.vz -= effect->velocity.vz;
         for (g_MagicSparkleDistance += 160; g_MagicSparkleDistance >= SPARKLE_STEP;
              g_MagicSparkleDistance -= SPARKLE_STEP) {
-            puff = MagicSpawnPuff(MagicDrawSparkle);
+            puff = MagicAddPuff(MagicDrawSparkle);
             puff->pos.vx = effect->pos.vx + (rand() % 200 - 100);
             puff->pos.vy = effect->pos.vy + (rand() % 200 - 100);
             puff->pos.vz = effect->pos.vz + (rand() % 200 - 100);

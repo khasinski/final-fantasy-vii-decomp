@@ -2,21 +2,11 @@
 #define MAGIC_QUEIR_H
 
 #include "effect.h"
-#include "model_prims.h"
+#include "shards.h"
 
 // The piece of ground that breaks up under the targets.
 #define GROUND_RADIUS 1900
 #define SHARD_FADE_START 7
-
-// One face of the ground, thrown up on its own.
-typedef struct {
-    SVECTOR pos;      // pad: when it goes, the further from the middle the later
-    SVECTOR rotation; // pad: how long it has been flying
-    s16 spinX;
-    s16 height;
-    s16 spinZ;
-    s16 speed;
-} MagicShard;
 
 // The renderer's variables, in the scratchpad.
 typedef struct {
@@ -44,6 +34,6 @@ typedef struct {
 extern MagicShard g_MagicShards[];
 
 void MagicBreakGround(GroundWork* work);
-void* MagicAddGround(GroundWork* work, s32 frame);
+void* MagicAddShards(GroundWork* work, s32 frame);
 
 #endif

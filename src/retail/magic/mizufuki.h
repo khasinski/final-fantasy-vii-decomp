@@ -16,7 +16,6 @@ typedef struct {
     s16 pad1E;
 } MagicWaterEffect;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define SPRAY_COUNT 10
 #define SPRAY_FRAMES 10
 #define FOAM_FRAMES 16

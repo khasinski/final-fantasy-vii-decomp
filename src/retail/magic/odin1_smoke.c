@@ -36,8 +36,8 @@ extern SpriteRenderDesc g_MagicDust;
 extern MATRIX g_MagicDustMatrix;
 extern MagicSmokeWork* g_MagicDustWork;
 
-void MagicInitParticles(void);
-MagicParticle* MagicAddParticle(void (*handler)(MagicParticle* particle));
+void MagicClearParticles(void);
+MagicParticle* MagicAddParticle(void (*task)(MagicParticle* particle));
 void MagicUpdateParticles(void);
 
 // Fades with the whole swirl, whenever it was made.
@@ -58,7 +58,7 @@ void MagicDrawSwirl(MagicParticle* particle) {
         age -= SWIRL_FRAMES;
         g_MagicSwirl.color.r = g_MagicSwirl.color.g = g_MagicSwirl.color.b = (((age << 12) / 15 * -32) >> 12) + 32;
     } else {
-        *(u32*)&g_MagicSwirl.color = 0x2E202020;
+        *(u32*)&g_MagicSwirl.color = FT4_CODE_TRANS | 0x202020;
     }
     g_MagicSwirl.frameIndex = particle->frame * (u8)g_MagicSmokeFrames.frameCount / 45;
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSwirl, g_cDb->ot, 12, g_BattlePrim);
@@ -91,7 +91,7 @@ void MagicUpdateSwirl(void) {
         for (j = 0; j < JET_COUNT; j++) {
             g_MagicJets[j].framesLeft = 0;
         }
-        MagicInitParticles();
+        MagicClearParticles();
         BattleEffectRegister(MagicUpdateParticles);
     }
     if (effect->frame < SWIRL_FRAMES) {

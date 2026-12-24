@@ -28,7 +28,6 @@ typedef struct {
 // How long the sky, the stars and the clouds of the scene in space are drawn
 #define SPACE_FRAMES 550
 
-#define NEW_PART(callback) (&g_BattleEffectSlots[BattleEffectRegister(callback)])
 
 // Scratchpad of the effects that place a model themselves.
 typedef struct {
@@ -116,8 +115,11 @@ typedef struct {
     MATRIX mat;
 } Vahamut0TurnWork;
 
-// Effects of the third file are updated 500 at a time in the sub pool.
-#define MAX_SUB_EFFECTS 500
+// The pool of the rays and the smoke of the blast. Its records are laid out like the slots of the effect.
+#define PARTICLE_COUNT 500
+
+typedef Vahamut0Effect MagicParticle;
+typedef void (*MagicParticleTask)(void*);
 
 // The effect loads its parts one after another into the same buffers. A file is a list of
 // offsets in words, then the parts.
@@ -126,8 +128,8 @@ extern u_long g_MagicFaceFile[];
 #define FILE_PART(file, index) (&(file)[(file)[index]])
 
 extern Vahamut0Effect g_BattleEffectSlots[];
-extern Vahamut0Effect* g_MagicSubSlots;
-extern void (*g_MagicSubFuncs[MAX_SUB_EFFECTS])(void*);
+extern MagicParticle* g_MagicParticles;
+extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
 extern SVECTOR* g_MagicMorphWork; // the four blended vertices of a face
 extern Vahamut0SpriteWork* g_MagicSpriteWork;
 extern MATRIX g_MagicView;
@@ -163,7 +165,7 @@ extern ModelRenderDesc g_MagicFlareModel;
 extern ModelRenderDesc g_MagicRingModel;
 extern MATRIX g_MagicRingMat;
 extern MATRIX* g_MagicRingWork;
-extern s32 g_MagicRingAccum;
+extern s32 g_MagicRingRest;
 extern ModelRenderDesc g_MagicGlowModel;
 extern MATRIX g_MagicGlowMat;
 extern SVECTOR g_MagicGlowPos;
@@ -215,7 +217,7 @@ extern Vahamut0ColumnWork* g_MagicColumnWork;
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 zOffset);
 s32 MagicEaseCamera(s32 t, s32 weight);
-Vahamut0Effect* MagicSubEffectAlloc(void (*fn)(void*));
+MagicParticle* MagicAddParticle(MagicParticleTask task);
 void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POLY_FT4* prim);
 void MagicDrawPlanetA(void);
 void MagicDrawPlanetB(void);
@@ -225,8 +227,8 @@ void MagicUpdateRing(void);
 void MagicUpdateSpark(void);
 
 // Parts that the sequence starts
-void MagicClearSubEffects(void);
-void MagicUpdateSubEffects(void);
+void MagicClearParticles(void);
+void MagicUpdateParticles(void);
 void MagicDrawClouds(void);
 void MagicDrawSkyModel(void);
 void MagicDrawStars(void);

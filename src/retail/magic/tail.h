@@ -16,7 +16,6 @@ typedef struct {
     s16 caster;
 } MagicTailEffect;
 
-#define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define SPIKE_FRAMES 8
 #define SPIKE_COUNT 12
 #define BEAM_FRAMES 4

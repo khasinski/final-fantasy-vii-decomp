@@ -112,18 +112,18 @@ void MagicDrawGlow(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = CLUB_MODEL;
+    model = SCRATCH_MODEL;
     model->model = g_MagicGlowModel;
-    CLUB_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->tpage = 0;
-    CLUB_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame < LIGHT_FADE_FRAMES) {
-        CLUB_MODEL->color = 0x1000 - effect->frame * 512;
+        SCRATCH_MODEL->color = 0x1000 - effect->frame * 512;
     } else if (effect->frame >= LIGHT_FRAMES - LIGHT_FADE_FRAMES) {
-        CLUB_MODEL->color = (effect->frame - (LIGHT_FRAMES - LIGHT_FADE_FRAMES)) * 512;
+        SCRATCH_MODEL->color = (effect->frame - (LIGHT_FRAMES - LIGHT_FADE_FRAMES)) * 512;
     } else {
-        CLUB_MODEL->color = 0;
+        SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -156,18 +156,18 @@ void MagicDrawSwirl(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = CLUB_MODEL;
+    model = SCRATCH_MODEL;
     model->model = g_MagicSwirlModels[(s16)(effect->frame % 10)];
-    CLUB_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->tpage = BLEND_ADD;
-    CLUB_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame < LIGHT_FADE_FRAMES) {
-        CLUB_MODEL->color = effect->frame * 24;
+        SCRATCH_MODEL->color = effect->frame * 24;
     } else if (effect->frame >= LIGHT_FRAMES - LIGHT_FADE_FRAMES) {
-        CLUB_MODEL->color = 192 - (effect->frame - (LIGHT_FRAMES - LIGHT_FADE_FRAMES)) * 24;
+        SCRATCH_MODEL->color = 192 - (effect->frame - (LIGHT_FRAMES - LIGHT_FADE_FRAMES)) * 24;
     } else {
-        CLUB_MODEL->color = 192;
+        SCRATCH_MODEL->color = 192;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAMES) {
@@ -200,18 +200,18 @@ void MagicDrawHalo(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    model = CLUB_MODEL;
+    model = SCRATCH_MODEL;
     model->model = g_MagicHaloModel;
-    CLUB_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    CLUB_MODEL->color = 128;
-    CLUB_MODEL->uvOffset = 0;
-    CLUB_MODEL->tpage = BLEND_ADD;
-    CLUB_MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
+    SCRATCH_MODEL->clut = 0;
     frame = effect->frame % 6;
     if (frame < 3) {
-        CLUB_MODEL->color = frame * 42;
+        SCRATCH_MODEL->color = frame * 42;
     } else {
-        CLUB_MODEL->color = 128 - (frame - 3) * 42;
+        SCRATCH_MODEL->color = 128 - (frame - 3) * 42;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= LIGHT_FRAMES) {

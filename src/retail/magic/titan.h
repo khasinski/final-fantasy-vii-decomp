@@ -3,7 +3,6 @@
 
 #include "effect.h"
 
-#define FIRST_ENEMY 4
 #define PLATE_EDGE 5000 // from the middle of the attack to the edge on which the plate of ground turns
 
 // The slot of all tasks: models, sprites and the sequence.

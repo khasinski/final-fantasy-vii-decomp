@@ -16,7 +16,7 @@ typedef struct {
 
 extern MagicJammerEffect g_BattleDetachedSlots[];
 
-#define CURRENT_CHIP (&g_BattleDetachedSlots[g_BattleDetachedCursor])
+#define CURRENT_CHIP CURRENT_DETACHED
 #define CHIP_PRIM g_BattlePrim
 #else
 #include "jammer.h"

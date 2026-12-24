@@ -63,7 +63,7 @@ void MagicUpdateSparks(void) {
     effect->growth += 8;
     if (effect->frame >= 1 && effect->frame < SPARK_LAST_FRAME) {
         for (i = 0; i < 8; i++) {
-            spark = MagicNewSpark();
+            spark = MagicAddSpark();
             if (spark != NULL) {
                 spark->radius = rand() % 512;
                 spark->angle = rand() & 0xFFF;

@@ -11,7 +11,6 @@
 #define MISSILE_UNUSED 6
 #endif
 #define MISSILES_PER_TARGET 8
-#define TARGET_MAX_RADIUS 1266
 #define CASTER_MAX_RADIUS 1900
 
 typedef struct {

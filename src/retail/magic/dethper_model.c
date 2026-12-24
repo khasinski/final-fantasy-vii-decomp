@@ -37,11 +37,6 @@
         SHARD.offset.vz += SHARD.velocity.vz;                                                                          \
     }
 
-#define MOVE_VERTEX(n)                                                                                                 \
-    work->vertices[n].vx += x;                                                                                         \
-    work->vertices[n].vy += y;                                                                                         \
-    work->vertices[n].vz += z;
-
 static ModelFaceFT4* BreakFacesFT3(ShatterWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 i;
@@ -197,15 +192,5 @@ static ModelFaceG3* AddShardsFT4(ShatterWork* work, u8* pool, u16* list, s32 fra
     return (ModelFaceG3*)face;
 }
 
-void* MagicAddBrokenModel(ShatterWork* work, s32 frame) {
-    u8* pool = MODEL_POOL(work->model);
-    void* list = pool + *work->model;
-
-    work->tpage = *(u32*)list & 0xFFFF0000;
-    work->faces = 0;
-    SetSpadStack(SPAD_STACK);
-    list = AddShardsFT3(work, pool, list, frame);
-    AddShardsFT4(work, pool, list, frame);
-    ResetSpadStack();
-    return work->prim;
-}
+#define SHARDS_WORK ShatterWork
+#include "shards_add.c"
