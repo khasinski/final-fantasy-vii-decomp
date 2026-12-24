@@ -1692,8 +1692,6 @@ static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
         g_BattleWeaponModels[actor].bones, g_BattleWeaponModels[actor].animInProgress, numBones, anim);
 }
 
-#define UNIT_FILE(index) ((BattleUnitFile*)g_BattleModelFiles[index])
-
 #define READ_U8() (work->script[g_BattleModels[actor].scriptPc++])
 
 #define READ_S16() BattleUnitAnimScriptReadU16(actor, work->script)
@@ -1784,17 +1782,17 @@ u8* data;
                 BattleResetSlot2Volume();
                 break;
             case ANIM_OP_TEXTURE_SCRIPT: {
-                BattleUnitScripts* unitScripts;
+                BattleModelSettings* settings;
                 SCRATCH(0) = READ_U8();
                 work->arg1 = BattleDetachedRegister(BattleTextureScriptTick);
                 if (actor < START_ENEMY) {
                     SCRATCH(2) = actor;
-                    unitScripts = UNIT_FILE(SCRATCH(2))->scripts;
+                    settings = g_BattleModelFiles[SCRATCH(2)]->settings;
                 } else {
                     SCRATCH(2) = g_BattleEnemyModelFiles.enemies[actor - START_ENEMY].modelIndex;
-                    unitScripts = UNIT_FILE(SCRATCH(2))->scripts;
+                    settings = g_BattleModelFiles[SCRATCH(2)]->settings;
                 }
-                g_BattleDetachedSlots[work->arg1].textureScript.script = unitScripts->textureScripts[SCRATCH(0)];
+                g_BattleDetachedSlots[work->arg1].textureScript.script = settings->textureScripts[SCRATCH(0)];
                 g_BattleDetachedSlots[work->arg1].textureScript.actor = actor;
                 g_BattleDetachedSlots[work->arg1].textureScript.scriptPos = 0;
                 g_BattleDetachedSlots[work->arg1].textureScript.framesLeft = 0;
@@ -2632,23 +2630,25 @@ u8* data;
                         break;
                     }
                     SysCdromStartLoadLzs(g_BattleTransformFiles[work->arg3 * 2 + FILE_SECTOR],
-                                         g_BattleTransformFiles[work->arg3 * 2 + FILE_SIZE], BATTLE_LOAD_BUFFER, NULL);
+                                         g_BattleTransformFiles[work->arg3 * 2 + FILE_SIZE], BATTLE_UNPACK_BUFFER,
+                                         NULL);
                 } else {
                     SysCdromStartLoadLzs(g_BattleTransformFiles[work->arg1 * 2 + FILE_SECTOR],
-                                         g_BattleTransformFiles[work->arg1 * 2 + FILE_SIZE], BATTLE_LOAD_BUFFER, NULL);
+                                         g_BattleTransformFiles[work->arg1 * 2 + FILE_SIZE], BATTLE_UNPACK_BUFFER,
+                                         NULL);
                 }
                 break;
             case ANIM_OP_TRANSFORM: {
-                s32* offsets;
+                BattleModelSettings* settings;
                 work->arg3 = READ_U8();
                 g_BattleModelFiles[actor] = &g_BattlePlayerModelData[actor * 0xF000];
                 BattleLoadPlayerTexture(actor);
                 BattleLoadPlayerModel(actor);
-                UNIT_FILE(actor)->scripts =
-                    (BattleUnitScripts*)((s32)UNIT_FILE(actor)->scripts + (s32)UNIT_FILE(actor));
-                offsets = (s32*)UNIT_FILE(actor)->scripts;
-                for (i = 0; i < 74; i++) {
-                    offsets[i + 26] += (s32)UNIT_FILE(actor)->scripts;
+                g_BattleModelFiles[actor]->settings =
+                    (BattleModelSettings*)((s32)g_BattleModelFiles[actor]->settings + (s32)g_BattleModelFiles[actor]);
+                settings = g_BattleModelFiles[actor]->settings;
+                for (i = 0; i < NUM_PLAYER_ANIM_SCRIPTS; i++) {
+                    settings->animScripts[i] += (s32)g_BattleModelFiles[actor]->settings;
                 }
                 BattlePlayerInitModelWithSettings(actor);
                 g_BattleIdleAnimIds[actor] = g_BattleData.actors[actor].idleActionId = g_BattleModels[actor].animId =
@@ -3482,7 +3482,7 @@ static void BattleActionNameTick(void) {
 }
 
 void BattleLoadOverlaySector(s32 loc, s32 len) {
-    SystemLoadFileBySector(loc, len, BATTLE_LOAD_BUFFER, NULL);
+    SystemLoadFileBySector(loc, len, BATTLE_UNPACK_BUFFER, NULL);
     BattleCdromReadChain();
 }
 
@@ -3492,10 +3492,11 @@ void BattleSetPlayerEffectAnims(u8 actor, s32* offsets) {
 
     if (offsets) {
         for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
-            UNIT_FILE(actor)->anims[EFFECT_ANIMS + i] = (u8*)offsets + offsets[i + 1] - (u8*)g_BattleModelFiles[actor];
+            g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + i] =
+                (u8*)offsets + offsets[i + 1] - (u8*)g_BattleModelFiles[actor];
         }
         for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
-            UNIT_FILE(actor)->anims[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i] =
+            g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i] =
                 (u8*)offsets + offsets[i + 9] - (u8*)g_BattleModelFiles[actor];
         }
     }
@@ -3505,19 +3506,20 @@ void BattleStorePlayerAnimScriptsPtr(u8 actor) {
     s32 i;
 
     for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
-        g_BattleSavedEffectAnims[actor][i] = UNIT_FILE(actor)->anims[EFFECT_ANIMS + i];
-        g_BattleSavedWeaponAnims[actor][i] = UNIT_FILE(actor)->anims[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i];
+        g_BattleSavedEffectAnims[actor][i] = g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + i];
+        g_BattleSavedWeaponAnims[actor][i] =
+            g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i];
     }
 }
 
-void BattleRestorePlayerAnimScriptsPtr(actor)
-u8 actor;
+void BattleRestorePlayerAnimScriptsPtr(actor) u8 actor;
 {
     s32 i;
 
     for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
-        UNIT_FILE(actor)->anims[EFFECT_ANIMS + i] = g_BattleSavedEffectAnims[actor][i];
-        UNIT_FILE(actor)->anims[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i] = g_BattleSavedWeaponAnims[actor][i];
+        g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + i] = g_BattleSavedEffectAnims[actor][i];
+        g_BattleModelFiles[actor]->animations[EFFECT_ANIMS + PLAYER_WEAPON_ANIMS + i] =
+            g_BattleSavedWeaponAnims[actor][i];
     }
 }
 
