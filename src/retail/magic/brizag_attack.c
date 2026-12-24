@@ -3,7 +3,6 @@
 #include "brizag_pillar.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-#define PILLAR_SPAWN_FRAMES 4
 #define SPIKES_FRAME 20
 #define STAGE_FADE_FRAMES 10
 #define ATTACK_FRAMES 50
@@ -45,7 +44,7 @@ void MagicUpdateAttack(void) {
         child->scale = effect->scale;
         child->duration = 1;
         child->step = 0;
-        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), SFX_BLIZZAGA);
     }
     if (effect->frame < STAGE_FADE_FRAMES) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
@@ -89,7 +88,7 @@ void MagicBeginAnimation(void) {
         effect->step = 0;
         effect->duration = 0;
         MagicInitRising(ICE_WORK);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), SFX_BLIZZAGA);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
         BattleEntityGetCenter(g_MagicTargets, &effect->pos);
@@ -97,7 +96,7 @@ void MagicBeginAnimation(void) {
         effect->scale = 0x700;
         g_MagicCenter = effect->pos;
         MagicInitBurst(ICE_WORK);
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(g_MagicTargets), 0xA3);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(g_MagicTargets), SFX_BLIZZAGA_2);
     }
 }
 

@@ -128,9 +128,9 @@ void MagicDrawPillar(void) {
         gte_ldrgb(&work->colors[0]);
         gte_lddp(level);
         gte_dpcs();
-        PRIM_WORD(prim->r0) = PRIM_WORD(work->outer) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        PRIM_WORD(prim->r0) = PRIM_WORD(work->outer) | G4_CODE_TRANS;
         PRIM_WORD(prim->r2) = PRIM_WORD(work->inner);
-        PRIM_WORD(lower->r0) = PRIM_WORD(work->inner) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        PRIM_WORD(lower->r0) = PRIM_WORD(work->inner) | G4_CODE_TRANS;
         PRIM_WORD(lower->r2) = PRIM_WORD(work->outer);
         gte_strgb(&work->outer);
         gte_SetFarColor(work->colors[3].r, work->colors[3].g, work->colors[3].b);

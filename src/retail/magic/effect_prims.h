@@ -20,6 +20,9 @@
 #define FT4_GREY ((PRIM_POLY_FT4 << 24) | 0x808080) // the texture in its own colours
 #define FT4_CODE_TRANS ((PRIM_POLY_FT4 | PRIM_TRANS) << 24) // or'ed with a level for each channel
 #define FT4_GREY_TRANS (FT4_CODE_TRANS | 0x808080)
+// ... and of the ones without a texture
+#define F3_CODE_TRANS ((PRIM_POLY_F3 | PRIM_TRANS) << 24)
+#define G3_CODE_TRANS ((PRIM_POLY_G3 | PRIM_TRANS) << 24)
 #define G4_CODE_TRANS ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 // A colour, a corner or a pair of texture coordinates as one word

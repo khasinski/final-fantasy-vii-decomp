@@ -166,8 +166,8 @@ void MagicDrawFallRay(void) {
             return;
         }
     }
-    ADD_RAY(g_MagicFallRayWork, ray, prim, (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808080,
-            (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x208080);
+    ADD_RAY(g_MagicFallRayWork, ray, prim, G3_CODE_TRANS | 0x808080,
+            G3_CODE_TRANS | 0x208080);
     AddPrim(&g_cDb->ot[0xFFD], prim);
     if (!g_BattlePaused) {
         ray->frame++;

@@ -107,7 +107,7 @@ void MagicDrawSpark(MagicOrbitLight* trail) {
 // The same spiral, drawn as a ribbon that gets brighter towards its head.
 void MagicDrawRibbon(MagicOrbitLight* trail) {
 #ifdef TORNADO_NO_CLIP
-    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    s32 color = G4_CODE_TRANS;
 #endif
     SVECTOR* point = &RIBBON_WORK->point;
     SVECTOR* angles = &RIBBON_WORK->angles;
@@ -117,7 +117,7 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
     SVECTOR* v3 = &RIBBON_WORK->v[3];
     MATRIX* rotation = &RIBBON_WORK->rotation;
 #ifndef TORNADO_NO_CLIP
-    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    s32 color = G4_CODE_TRANS;
 #endif
     POLY_G4* prim;
     s32 p;
@@ -157,7 +157,7 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
             prim->tag = PRIM_LENGTH(8);
             PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color;
             if (i == count - 1) {
-                color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+                color = G4_CODE_TRANS;
             } else {
                 level = (g_MagicLevel * 16) >> 12;
                 color += (level << 16) | (level << 8) | level;

@@ -5,15 +5,14 @@
 #define BURST_COUNT 48
 #define LIFT_FRAMES 35
 #define DROP_FRAMES 10
-#define MAX_BURST_SIZE 1266
 #ifdef RETAIL_JP
 #define LANDS(effect) (!(effect)->killed)
 #else
 #define LANDS(effect) 1
 #endif
 
-extern MagicTornadoParticle g_MagicSmoke[SMOKE_COUNT];
-extern MagicTornadoParticle g_MagicBurst[NUM_BATTLE_ACTOR][BURST_COUNT];
+extern MagicSprayParticle g_MagicSmoke[SMOKE_COUNT];
+extern MagicSprayParticle g_MagicBurst[NUM_BATTLE_ACTOR][BURST_COUNT];
 extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteRenderDesc g_MagicBurstSprite;
 extern SpriteRenderDesc g_MagicDustSprite;
@@ -85,7 +84,7 @@ void MagicDrawSmoke(void) {
 // Dust from under a target that hits the ground.
 void MagicDrawBurst(void) {
     MagicBurstEffect* effect = (MagicBurstEffect*)CURRENT_EFFECT;
-    MagicTornadoParticle* particles = g_MagicBurst[effect->index];
+    MagicSprayParticle* particles = g_MagicBurst[effect->index];
     s32 size;
     s32 angle;
     s32 distance;
@@ -217,8 +216,8 @@ void MagicLiftTarget(void) {
                 burst->frames = 2;
                 burst->count = 10;
                 burst->particleSize = burst->radius + 224;
-                if (burst->particleSize > MAX_BURST_SIZE) {
-                    burst->particleSize = MAX_BURST_SIZE;
+                if (burst->particleSize > MAX_TARGET_RADIUS_SMALL) {
+                    burst->particleSize = MAX_TARGET_RADIUS_SMALL;
                 }
                 burst->index = slot;
                 for (i = 0; i < BURST_COUNT; i++) {

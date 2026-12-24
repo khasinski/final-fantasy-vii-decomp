@@ -31180,6 +31180,7 @@
         "addresses": {
           ".rodata": "0x801b0000",
           ".text": "0x801b002c",
+          "g_MagicBoltAnim": "0x801d1060",
           "g_MagicBoltGround": "0x801d3c60",
           "g_MagicBoltGroundMatrix": "0x801d3c70",
           "g_MagicBoltMatrix": "0x801d3be4",
@@ -31201,6 +31202,7 @@
         "addresses": {
           ".rodata": "0x801b0000",
           ".text": "0x801b002c",
+          "g_MagicBoltAnim": "0x801d109c",
           "g_MagicBoltGround": "0x801d1e50",
           "g_MagicBoltGroundMatrix": "0x801d1e60",
           "g_MagicBoltMatrix": "0x801d1db8",
@@ -67137,7 +67139,9 @@
             52
           ]
         ],
-        "symbols": {}
+        "symbols": {
+          "g_MagicBoltAnim": "0x801d1060"
+        }
       }
     ],
     "src/retail/magic_thundg1/thundg1_anims2.c": [
@@ -67250,7 +67254,9 @@
             52
           ]
         ],
-        "symbols": {}
+        "symbols": {
+          "g_MagicBoltAnim": "0x801d109c"
+        }
       }
     ],
     "src/retail/magic_thundg2/thundg2_anims2.c": [

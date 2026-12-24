@@ -12,7 +12,7 @@ void MagicDrawTrail(MagicStreak* trail) {
     POLY_G4* prim;
     s32 fromHeight = (trail->frame + 1) * 30 + 30;
     s32 toHeight = trail->frame * 30 + 30;
-    s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    s32 color = G4_CODE_TRANS;
     s32 otz;
 
     SetRotMatrix(&g_BattleWorldView.m);

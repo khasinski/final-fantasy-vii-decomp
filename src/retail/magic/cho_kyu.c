@@ -15,7 +15,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of a spark: its place seen from the ball, in the axes of g_MagicBurstBasis
     s16 pad14;
     s16 kind;
     s16 pad18[3];

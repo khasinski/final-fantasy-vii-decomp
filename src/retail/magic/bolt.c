@@ -8,7 +8,7 @@ extern MATRIX g_MagicBoltMatrix;
 
 // The bolt stands at its full width for a frame, then fades in eight.
 void MagicDrawBolt(void) {
-    SpriteRenderDesc bolt = {(SpriteAnim*)&g_MagicTexture[0x8038], {0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS}};
+    SpriteRenderDesc bolt = {&g_MagicBoltAnim, {0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS}};
     MagicBoltEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 

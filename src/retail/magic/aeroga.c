@@ -17,7 +17,7 @@ void MagicDrawStrip(MagicStrip* strip) {
     long flag;
     POLY_G4* poly;
     s32 depth;
-    u32 code = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    u32 code = G4_CODE_TRANS;
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);

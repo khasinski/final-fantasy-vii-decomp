@@ -101,7 +101,7 @@ void MagicInitShards(void) {
         shard->shrink = rand() % 20 + 4;
         shard++;
         face += 8;
-        g_MagicShardColors[i] = (PRIM_POLY_F3 | PRIM_TRANS) << 24 | 0xFFFFFF;
+        g_MagicShardColors[i] = F3_CODE_TRANS | 0xFFFFFF;
     }
 }
 
@@ -154,10 +154,10 @@ void MagicFlyShards(MATRIX* view, s32 frame, s32 scale) {
                 age = frame - (SHARD_ROWS - shard->row);
                 if (age < 30) {
                     color = 0xFF - (age << 8) / 30;
-                    code = (color << 8) | (PRIM_POLY_F3 | PRIM_TRANS) << 24;
+                    code = (color << 8) | F3_CODE_TRANS;
                     color = color | code | (color << 16);
                 } else {
-                    color = (PRIM_POLY_F3 | PRIM_TRANS) << 24;
+                    color = F3_CODE_TRANS;
                 }
                 g_MagicShardColors[i] = color;
             }

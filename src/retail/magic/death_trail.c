@@ -85,10 +85,10 @@ void MagicDrawDeathTrail(MagicDeathTrail* trail, s32 step, s32 count) {
     s32 color;
     s32 lastColor;
 
-    DpqColor((CVECTOR*)&trail->colors[TRAIL_DARK], 0x1000 / count * step, (CVECTOR*)&trail->colors[TRAIL_COLOR]);
+    DpqColor(&trail->colors[TRAIL_DARK].rgb, 0x1000 / count * step, &trail->colors[TRAIL_COLOR].rgb);
     prim = g_MagicPrimBuffer;
-    color = trail->colors[TRAIL_COLOR];
-    lastColor = trail->colors[TRAIL_LAST_COLOR];
+    color = trail->colors[TRAIL_COLOR].word;
+    lastColor = trail->colors[TRAIL_LAST_COLOR].word;
     depth = (trail->lastDepth + trail->depth) >> 3;
     *(s32*)&prim->x0 = trail->points[0];
     *(s32*)&prim->x1 = trail->points[1];

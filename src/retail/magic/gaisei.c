@@ -22,6 +22,7 @@ typedef struct {
 #define FLIGHT_FRAMES 10
 #define BLAST_FRAMES 15
 #define SWELL_FRAMES 30
+#define SPLASH_FRAMES 30
 #define GROUND_FRAMES 50
 #define SHAKE_FRAMES 40
 #define UPDATE_FRAMES 112
@@ -306,7 +307,7 @@ void MagicDrawSplash(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     if (effect->frame >= 23) {
-        g_MagicSplash.color = (SWELL_FRAMES - effect->frame) * 12;
+        g_MagicSplash.color = (SPLASH_FRAMES - effect->frame) * 12;
         g_MagicSplash.flags = MODEL_SEMI_TRANS;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -335,7 +336,7 @@ void MagicDrawSplash(void) {
             }
         }
         effect->frame++;
-        if (effect->frame == SWELL_FRAMES) {
+        if (effect->frame == SPLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

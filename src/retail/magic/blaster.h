@@ -11,7 +11,7 @@ typedef struct {
     SVECTOR velocity; // of the attack: where the target is
     s16 angle;
     s16 kind;
-    s16 scale;
+    s16 scale; // of the head of the beam: how far the target is
     s16 speed; // only cleared
     s16 target;
     s16 pad1E;

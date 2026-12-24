@@ -29,6 +29,7 @@ typedef struct {
 } MagicRockEffect;
 
 extern MagicBoltEffect g_BattleEffectSlots[]; // holds rocks too
+extern SpriteAnim g_MagicBoltAnim;
 
 void MagicDrawBolt(void);
 void MagicDrawRock(void);

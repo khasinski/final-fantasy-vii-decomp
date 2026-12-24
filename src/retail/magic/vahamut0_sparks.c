@@ -42,7 +42,7 @@ void MagicUpdateSpark(void) {
     SetRotMatrix(&g_MagicSparkWork->mat);
     SetTransMatrix(&g_MagicSparkWork->mat);
     prim = MagicProjectTriG3();
-    *(u32*)&prim->r0 = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808080;
+    *(u32*)&prim->r0 = G3_CODE_TRANS | 0x808080;
     *(u32*)&prim->r1 = 0x802020;
     *(u32*)&prim->r2 = 0x802020;
     depth = g_MagicSparkWork->depth >> 2;

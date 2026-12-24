@@ -188,7 +188,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
     s32 i;
     s32 otz;
 
-    color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    color = G4_CODE_TRANS;
     if (ribbon->frame <= TRAIL_LENGTH) {
         length = ribbon->frame;
     } else if (ribbon->frame <= RIBBON_FRAMES - TRAIL_LENGTH) {

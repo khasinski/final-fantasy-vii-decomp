@@ -4,8 +4,8 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
 
-// The bolt itself. The code finds it behind the picture, at an offset from g_MagicTexture.
-static SPRITE_ANIM_OF(1, 2) s_BoltAnim = {
+// The bolt itself
+SPRITE_ANIM_OF(1, 2) g_MagicBoltAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 2, {
             SPRITE_QUAD(SPRITE_TRANS, 12, -248, 64, 0, TEXTURE_PAGE, PALETTE(0), 64, 64, 96, 96),

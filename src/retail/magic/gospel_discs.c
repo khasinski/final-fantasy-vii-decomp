@@ -36,7 +36,7 @@ void MagicDrawDisc(void) {
     prim = g_MagicPrimBuffer;
     for (i = 0; i < DISC_SIDES; i++) {
         prim->tag = PRIM_LENGTH(6);
-        *(u32*)&prim->r0 = ((PRIM_POLY_G3 | PRIM_TRANS) << 24) | 0xFFFFFF;
+        *(u32*)&prim->r0 = G3_CODE_TRANS | 0xFFFFFF;
         *(u32*)&prim->r1 = 0;
         *(u32*)&prim->r2 = 0;
         prim->x0 = effect->pos.vx;

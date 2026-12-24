@@ -16,7 +16,7 @@ extern SVECTOR g_MagicTargetCenter;
 
 // One bolt of many. It fades in four frames and throws up sparkles the whole time.
 void MagicDrawBolt(void) {
-    SpriteRenderDesc bolt = {(SpriteAnim*)&g_MagicTexture[0x8030], {0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS}};
+    SpriteRenderDesc bolt = {&g_MagicBoltAnim, {0x80, 0x80, 0x80, PRIM_POLY_FT4 | PRIM_TRANS}};
     MagicBoltEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;
     s32 frame = effect->frame;

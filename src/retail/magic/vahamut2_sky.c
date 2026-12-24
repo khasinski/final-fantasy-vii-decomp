@@ -28,7 +28,7 @@ extern Vahamut2SkyWork* g_MagicSkyWork;
     PRIM_WORD(g_MagicSkyTiles[g_MagicSkyPage].r0) = (sky & 0xFFFFFF) | (PRIM_TILE << 24);                             \
     PRIM_WORD(g_MagicSkyUpper[g_MagicSkyPage].r2) = PRIM_WORD(g_MagicSkyUpper[g_MagicSkyPage].r3) =                  \
         PRIM_WORD(g_MagicSkyLower[g_MagicSkyPage].r0) = PRIM_WORD(g_MagicSkyLower[g_MagicSkyPage].r1) =              \
-            (horizon & 0xFFFFFF) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
+            (horizon & 0xFFFFFF) | G4_CODE_TRANS
 
 // The planet drifts by in front of the stars, and darkens at the end.
 void MagicDrawPlanet(void) {
@@ -117,7 +117,7 @@ void MagicDrawSky(void) {
                             PRIM_WORD(g_MagicSkyTiles[i].r0) = PRIM_WORD(g_MagicSkyColor) | (PRIM_TILE << 24);
                             PRIM_WORD(g_MagicSkyUpper[i].r2) = PRIM_WORD(g_MagicSkyUpper[i].r3) =
                                 PRIM_WORD(g_MagicSkyLower[i].r0) = PRIM_WORD(g_MagicSkyLower[i].r1) =
-                                    PRIM_WORD(g_MagicHorizonColor) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24);
+                                    PRIM_WORD(g_MagicHorizonColor) | G4_CODE_TRANS;
                         }
                     }
                 } else {

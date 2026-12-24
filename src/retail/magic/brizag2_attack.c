@@ -3,7 +3,6 @@
 #include "brizag_pillar.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-#define PILLAR_SPAWN_FRAMES 4
 #define CRYSTAL_FRAME 18
 #define SPIKES_FRAME 20
 #define FLARE_FRAME 28
