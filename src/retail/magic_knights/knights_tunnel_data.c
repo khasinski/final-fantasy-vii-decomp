@@ -11,7 +11,7 @@ typedef struct KnightTunnelWork KnightTunnelWork; // of knights_tunnel.c
 
 extern s32 g_KnightsTunnelAModel[];
 extern SVECTOR g_MagicTunnelOffsets[];
-extern s32 g_KnightsOutRayModel[];
+extern s32 g_KnightsRayModel[];
 extern s32 g_KnightsTunnelGlowModel[];
 extern s32 g_KnightsTunnelCoreBModel[];
 extern s32 g_MagicPulseBall[];
@@ -26,12 +26,12 @@ KnightShiftDesc g_MagicTunnelC = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODE
     0, g_MagicTunnelOffsets};
 KnightTunnelWork* g_MagicTunnelWork = (KnightTunnelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicInwardRay = {
-    g_KnightsOutRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_KnightsRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 KnightSpinWork* g_MagicInwardRayWork = (KnightSpinWork*)getScratchAddr(0);
 s32 g_MagicInwardRayRest = 0;
 ModelRenderDesc g_MagicOutwardRay = {
-    g_KnightsOutRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_KnightsRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 KnightSpinWork* g_MagicOutwardRayWork = (KnightSpinWork*)getScratchAddr(0);
 s32 g_MagicOutwardRayRest = 0;
@@ -53,22 +53,24 @@ KnightScaleWork* g_MagicTunnelCoreWork = (KnightScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicPulse = {g_MagicPulseBall, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 KnightSpinWork* g_MagicPulseWork = (KnightSpinWork*)getScratchAddr(0);
 KnightTunnel g_MagicTunnelsA[2] = {
-    {{0x80, 0x40, 0x40, 0x00}, {1024, 0, 0}, {0, 0, 4}, {2048, 2048, 1024}, 84, 32, 27, 60, -2462, 2, 2, 0},
-    {{0xFF, 0x00, 0x00, 0x00}, {1024, 0, 0}, {0, 0, 16}, {2048, 2048, 1024}, 84, 32, 27, 20, -2462, 2, 0, 1231},
+    {{0x80, 0x40, 0x40, 0x00}, {1024, 0, 0}, {0, 0, 4}, {2048, 2048, 1024}, 84, 32, 27, 60, -TUNNEL_LENGTH, 2, 2, 0},
+    {{0xFF, 0x00, 0x00, 0x00}, {1024, 0, 0}, {0, 0, 16}, {2048, 2048, 1024}, 84, 32, 27, 20, -TUNNEL_LENGTH, 2, 0,
+        TUNNEL_LENGTH / 2},
 };
 KnightTunnel g_MagicTunnelsB[2] = {
-    {{0x00, 0x00, 0xFF, 0x00}, {0, 1024, 0}, {0, 0, 4}, {2048, 2048, 1024}, 27, 78, 30, 20, -2462, 2, 0, 0},
-    {{0x80, 0x00, 0x80, 0x00}, {0, 1024, 0}, {0, 0, 8}, {2048, 2048, 1024}, 27, 78, 30, 60, -2462, 2, 0, 1231},
+    {{0x00, 0x00, 0xFF, 0x00}, {0, 1024, 0}, {0, 0, 4}, {2048, 2048, 1024}, 27, 78, 30, 20, -TUNNEL_LENGTH, 2, 0, 0},
+    {{0x80, 0x00, 0x80, 0x00}, {0, 1024, 0}, {0, 0, 8}, {2048, 2048, 1024}, 27, 78, 30, 60, -TUNNEL_LENGTH, 2, 0,
+        TUNNEL_LENGTH / 2},
 };
 KnightTunnel g_MagicTunnelRays = {{0x00, 0x40, 0x80, 0x00}, {0, 0, 0}, {0, 0, 4}, {2048, 2048, 2048}, 30, 56, 37, 25,
-    -1231, 2, 1, 0};
+    -TUNNEL_LENGTH / 2, 2, 1, 0};
 KnightTunnel g_MagicTunnelMist = {{0x00, 0x80, 0x00, 0x00}, {0, 2048, 0}, {0, 0, 4}, {2048, 2048, 2048}, 37, 34, 36, 60,
-    -3693, 2, 0, 0};
+    -TUNNEL_LENGTH * 3 / 2, 2, 0, 0};
 // not used
 KnightTunnel g_MagicUnusedTunnel = {{0xF0, 0xF0, 0x00, 0x00}, {1024, 0, 0}, {0, 0, 8}, {2048, 2048, 2048}, 37, 71, 36,
-    20, -2462, 2, 1, 1231};
+    20, -TUNNEL_LENGTH, 2, 1, TUNNEL_LENGTH / 2};
 KnightTunnel g_MagicTunnelPulse = {{0xF0, 0x80, 0x00, 0x00}, {0, 2048, 0}, {0, 0, -24}, {2048, 2048, 2048}, 36, 192, 51,
-    0, -3693, 3, 0, 0};
+    0, -TUNNEL_LENGTH * 3 / 2, 3, 0, 0};
 KnightTunnelCore g_MagicCorePulse = {{0, 0, 0}, {32, 16, 5}, 36, 254, 75, 0};
 KnightTunnelCore g_MagicCoreLast = {{0, 0, 0}, {136, 68, 17}, 108, 198, 15, 1};
 KnightScaleWork* g_MagicShardWaveWork = (KnightScaleWork*)getScratchAddr(192);

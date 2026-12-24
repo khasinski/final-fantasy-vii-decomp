@@ -3,6 +3,8 @@
 
 #include "knights.h"
 
+#define TUNNEL_LENGTH 2462 // of one segment
+
 // A tunnel of textured rings that a knight attacks in.
 typedef struct {
     CVECTOR color;
