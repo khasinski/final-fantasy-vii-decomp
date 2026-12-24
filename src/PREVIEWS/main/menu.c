@@ -89,27 +89,6 @@ typedef struct {
     u8 limitTimer;
 } ResultSlot;
 
-// Index into g_MenuFiles. Ids 1 to 10 follow the order of the main menu entries.
-typedef enum {
-    YAMA_NONE,
-    YAMA_ITEMMENU,
-    YAMA_MGICMENU,
-    YAMA_EQIPMENU_MATERIA,
-    YAMA_EQIPMENU_EQUIP,
-    YAMA_STATMENU,
-    YAMA_CHNGMENU,
-    YAMA_LIMTMENU,
-    YAMA_CNFGMENU,
-    YAMA_FORMMENU,
-    YAMA_SAVEMENU,
-    YAMA_PATYMENU,
-    YAMA_BGINMENU,
-    YAMA_NAMEMENU,
-    YAMA_FORMMENU_EVENT,
-    YAMA_SHOPMENU,
-    YAMA_SAVEMENU_TITLE,
-} YamadaOvl;
-
 u16 g_MenuVisibleMask;
 u16 g_MenuLockedMask;
 s32 g_MainMenuTableId;
@@ -243,13 +222,18 @@ s32 (*g_MenuFuncs[21])(s32 frame) = {
     ITEMMENU_Update,
     ITEMMENU_Update,
 };
-u8 g_MenuEntryIds[12] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0}; // YamadaOvl of each entry of the main menu
+// YamadaOvl of each entry of the main menu
+u8 g_MenuEntryIds[12] = {
+    YAMA_ITEMMENU, YAMA_MGICMENU, YAMA_EQIPMENU_MATERIA, YAMA_EQIPMENU_EQUIP, YAMA_STATMENU, YAMA_CHNGMENU,
+    YAMA_LIMTMENU, YAMA_CNFGMENU, YAMA_FORMMENU,         YAMA_SAVEMENU,       YAMA_PATYMENU,
+};
 u8 g_MenuEntryKinds[20] = {
-    1, 2, 2, 2, 2, 1, 2, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0,
+    ENTRY_MENU,      ENTRY_CHAR_MENU, ENTRY_CHAR_MENU, ENTRY_CHAR_MENU, ENTRY_CHAR_MENU, ENTRY_MENU,
+    ENTRY_CHAR_MENU, ENTRY_MENU,      ENTRY_MENU,      ENTRY_MENU,      ENTRY_MENU,      ENTRY_MENU,
 };
 u8 g_RewardCursorY[] = {62, 83, 202}; // take all, items, exit
 s32 g_ClockUnits[6] = {36000, 3600, 600, 60, 10, 1};
-u8 g_LimitBarColors[8][3] = {
+LimitGaugeColor g_LimitBarColors[8] = {
     {0, 0, 128},
     {128, 0, 128},
     {128},
@@ -580,8 +564,8 @@ void SysInitPlayerStatFromEquip(s32 charId) {
         for (i = 0; i < 2; i++) {
             SysAddStats(charId, accessory->statBonusId[i], accessory->statBonusValue[i]);
         }
-        SysAddElementalDefense(charId, accessory->elementalStrength, *(u16*)accessory->elementMask);
-        SysAddStatusProtect(charId, *(u32*)accessory->statusProtect);
+        SysAddElementalDefense(charId, accessory->elementalStrength, accessory->elementMask);
+        SysAddStatusProtect(charId, accessory->statusProtect);
     }
 
     strength = (Savemap.party[battleCharId].strength + Savemap.party[battleCharId].strength_bonus) +
@@ -1750,17 +1734,17 @@ static void SysMenuDrawMainMenu(s32 frame) {
             SysMenuDrawProgressBar(x + 203, i * SLOT_H + 46, Savemap.party[charId].level_progress_bar, 6, 128, 32, 32);
             if (Savemap.party[charId].limit_charge == 255) {
                 k = (frame >> 1) & 7;
-                r = g_LimitBarColors[k][0];
-                g = g_LimitBarColors[k][1];
-                b = g_LimitBarColors[k][2];
+                r = g_LimitBarColors[k].r;
+                g = g_LimitBarColors[k].g;
+                b = g_LimitBarColors[k].b;
             } else if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-                r = g_LimitBarColors[0][0];
-                g = g_LimitBarColors[0][1];
-                b = g_LimitBarColors[0][2];
+                r = g_LimitBarColors[LIMIT_COLOR_SADNESS].r;
+                g = g_LimitBarColors[LIMIT_COLOR_SADNESS].g;
+                b = g_LimitBarColors[LIMIT_COLOR_SADNESS].b;
             } else if (Savemap.party[charId].status_flags & STATUS_FURY) {
-                r = g_LimitBarColors[2][0];
-                g = g_LimitBarColors[2][1];
-                b = g_LimitBarColors[2][2];
+                r = g_LimitBarColors[LIMIT_COLOR_FURY].r;
+                g = g_LimitBarColors[LIMIT_COLOR_FURY].g;
+                b = g_LimitBarColors[LIMIT_COLOR_FURY].b;
             } else {
                 r = 128;
                 g = 32;
@@ -1812,7 +1796,7 @@ static void SysMenuShowFirstBuffer(void) {
 // under a blinking label
 s32 SysMenuShow(u8* tutorial) {
     s32 unused0[2];
-    u16 clut[0x380];
+    u_long clut[0x1C0];
     MenuRect rect;
     s32 unused1[4];
     u16 i;
@@ -1849,7 +1833,7 @@ s32 SysMenuShow(u8* tutorial) {
     frame = 0;
     g_MenuSlideFrame = SLIDE_START;
     g_MenuSlideStep = -3;
-    SysMenuStoreCharacterClutToRam((u_long*)clut);
+    SysMenuStoreCharacterClutToRam(clut);
     SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     g_MainMenuState = MAIN_MENU_OPENING;
     SysMenuInitInput();
@@ -1880,7 +1864,7 @@ s32 SysMenuShow(u8* tutorial) {
         frame++;
         g_MenuRenderBufferIndex ^= 1;
     } while (g_MainMenuState != MAIN_MENU_END);
-    SysMenuLoadCharacterClutFromRam((u_long*)clut);
+    SysMenuLoadCharacterClutFromRam(clut);
     SysMenuShowFirstBuffer();
     g_TutorialActive = 0;
     VSync(4);
@@ -2112,7 +2096,6 @@ void SysMenuAddItem(u16 item) {
     }
 }
 
-#define MATERIA_ENEMY_SKILL 44
 #define MATERIA_COLOR_SUMMON 10
 
 // Returns -1, or the materia if there is no room for it

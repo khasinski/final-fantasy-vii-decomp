@@ -2328,6 +2328,7 @@ void BattleMenuItemInit(void) {
     table->numColumns = 2;
 #endif
     table->numRowsPerPage = 3;
+    // Without the casts the compiler reads g_BattleItemMenuRowCount before this store. The original does not.
 #ifdef TRANSLATED
     *(u16*)&table->numTotalColumns = 1;
     table->numTotalRows = g_BattleItemMenuRowCount * 2;

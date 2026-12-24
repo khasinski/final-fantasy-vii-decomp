@@ -394,8 +394,8 @@ int SAVEMENU_HandleSave(s32 counter) {
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
                 SaveMenuClose();
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+                SysMenuLoadMenuFileById(YAMA_NONE);
             }
         }
         break;

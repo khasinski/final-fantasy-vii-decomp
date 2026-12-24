@@ -487,8 +487,8 @@ s32 MGICMENU_Main(s32 frame) {
             }
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuLoadMenuFileById(YAMA_NONE);
         } else if (g_Pad0KeysRepeat & PAD_L1) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
             do {

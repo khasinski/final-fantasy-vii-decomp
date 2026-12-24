@@ -397,8 +397,8 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 1;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;
     case 1:
@@ -408,8 +408,8 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 2;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;
     case 2:
@@ -419,8 +419,8 @@ void STATMENU_Main(s32 frame) {
             g_StatPage = 0;
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
             PlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
-            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+            SysMenuLoadMenuFileById(YAMA_NONE);
         }
         break;
     }

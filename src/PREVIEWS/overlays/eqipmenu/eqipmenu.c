@@ -631,13 +631,13 @@ s32 EQIPMENU_Update(s32 frame) {
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 if (g_EquipChanged != 0 && (g_MateriaMenuUnlocked != 0 || g_MateriaMenuVisible != 0)) {
                     EquipPlaySfx(SFX_MENU_CURSOR_MOVE);
-                    SysMenuSetMenuListAnimation(MENU_LIST_SWITCH, MENU_FILE_MATERIA);
-                    SysMenuLoadMenuFileById(MENU_FILE_MATERIA);
+                    SysMenuSetMenuListAnimation(MENU_LIST_SWITCHING, YAMA_EQIPMENU_MATERIA);
+                    SysMenuLoadMenuFileById(YAMA_EQIPMENU_MATERIA);
                     g_MenuPartySlot = g_EquipPartySlot;
                 } else {
                     EquipPlaySfx(SFX_MENU_BACK);
-                    SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-                    SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+                    SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
+                    SysMenuLoadMenuFileById(YAMA_NONE);
                 }
             } else if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 EquipBuildItemList(g_EquipMenuTables[EQUIP_STATE_SLOT].row);
@@ -655,8 +655,8 @@ s32 EQIPMENU_Update(s32 frame) {
                 }
             } else if ((g_Pad0KeysRepeat & PAD_SQUARE) && (g_MateriaMenuUnlocked != 0 || g_MateriaMenuVisible != 0)) {
                 EquipPlaySfx(SFX_MENU_CURSOR_MOVE);
-                SysMenuSetMenuListAnimation(MENU_LIST_SWITCH, MENU_FILE_MATERIA);
-                SysMenuLoadMenuFileById(MENU_FILE_MATERIA);
+                SysMenuSetMenuListAnimation(MENU_LIST_SWITCHING, YAMA_EQIPMENU_MATERIA);
+                SysMenuLoadMenuFileById(YAMA_EQIPMENU_MATERIA);
                 g_MenuPartySlot = g_EquipPartySlot;
             } else if ((g_Pad0KeysRepeat & PAD_TRIANGLE) && !(Savemap.memory_bank_3[BANK3_EQUIPMENT_LOCKED] & EQUIPMENT_LOCKED) &&
                        g_EquipMenuTables[EQUIP_STATE_SLOT].row == EQUIP_KIND_ACCESSORY) {
@@ -1804,13 +1804,13 @@ s32 MATERIA_Update(s32 frame) {
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             MateriaPlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-            SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+            SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
+            SysMenuLoadMenuFileById(YAMA_NONE);
             MATERIA_Exit();
         } else if (g_Pad0KeysPressed & PAD_SQUARE) {
             MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
-            SysMenuSetMenuListAnimation(MENU_LIST_SWITCH, MENU_FILE_EQUIP);
-            SysMenuLoadMenuFileById(MENU_FILE_EQUIP);
+            SysMenuSetMenuListAnimation(MENU_LIST_SWITCHING, YAMA_EQIPMENU_EQUIP);
+            SysMenuLoadMenuFileById(YAMA_EQIPMENU_EQUIP);
             g_MenuPartySlot = g_MateriaPartySlot;
             MATERIA_Exit();
         }

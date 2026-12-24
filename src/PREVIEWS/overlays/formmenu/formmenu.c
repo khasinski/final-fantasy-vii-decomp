@@ -467,8 +467,8 @@ void FORMMENU_Update(s32 frame) {
                 DrawSync(0);
                 SysMenuLoadParty();
                 g_PartyLimitsPending = 1;
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
+                SysMenuLoadMenuFileById(YAMA_NONE);
                 SysMenuRestoreAvatarVram(g_FormAvatarVramBackup);
                 DrawSync(0);
                 SysMenuRestoreFontVram(g_FormFontVramBackup);
@@ -524,7 +524,7 @@ void FORMMENU_Update(s32 frame) {
                                g_FormMenuTables[FORM_LIST_RESERVE].column];
         if (charId != CHAR_EMPTY) {
             SysMenuDrawCharStatus(g_FormWindows[2].x + 82, g_FormWindows[2].y + 8, charId);
-            if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
+            if (SysMenuGetMenuListState() != MENU_LIST_LEAVING_MENU) {
                 DRAW_PORTRAIT(g_FormWindows[2].x + 24, g_FormWindows[2].y + 4, 48, charId);
             }
         }
@@ -534,7 +534,7 @@ void FORMMENU_Update(s32 frame) {
             charId = g_FormReserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                                    g_FormMenuTables[FORM_LIST_RESERVE].column];
             SysMenuDrawCharStatus(g_FormWindows[2].x + 82, g_FormWindows[2].y + 8, charId);
-            if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
+            if (SysMenuGetMenuListState() != MENU_LIST_LEAVING_MENU) {
                 DRAW_PORTRAIT(g_FormWindows[2].x + 24, g_FormWindows[2].y + 4, 48, charId);
             }
         } else if (frame & 2) {
@@ -548,7 +548,7 @@ void FORMMENU_Update(s32 frame) {
         for (j = 0; j < NUM_RESERVE_ROWS; j++) {
             for (i = 0; i < NUM_RESERVE_COLUMNS; i++) {
                 charId = g_FormReserve[j * NUM_RESERVE_COLUMNS + i];
-                if (charId != CHAR_EMPTY && SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
+                if (charId != CHAR_EMPTY && SysMenuGetMenuListState() != MENU_LIST_LEAVING_MENU) {
                     DRAW_PORTRAIT(g_FormWindows[3].x + FormReserveX(i), g_FormWindows[3].y + FormReserveY(j), 40,
                                   charId);
                 }
@@ -561,7 +561,7 @@ void FORMMENU_Update(s32 frame) {
             charId = g_BattleCharIdToCharId[Savemap.partyID[k]];
             y <<= 6;
             SysMenuDrawPartyStatus(84, g_FormWindows[1].y + FormPartyInfoY(y), k);
-            if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
+            if (SysMenuGetMenuListState() != MENU_LIST_LEAVING_MENU) {
                 DRAW_PORTRAIT(20, g_FormWindows[1].y + FormPartyPortraitY(y), 48, charId);
             }
         }
@@ -602,7 +602,7 @@ void FORMMENU_Main(s32 request) {
             }
         }
     }
-    SysMenuStoreCharacterClutToRam((u_long*)clut);
+    SysMenuStoreCharacterClutToRam(clut);
     SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     i = 0;
     SysMenuCreateDrawenvDispenv(g_FormDrawEnv, g_FormDispEnv);
@@ -628,7 +628,7 @@ void FORMMENU_Main(s32 request) {
         g_FormBuffer ^= 1;
     }
     FormRestoreVram();
-    SysMenuLoadCharacterClutFromRam((u_long*)clut);
+    SysMenuLoadCharacterClutFromRam(clut);
     for (i = 0; i < NUM_PARTY; i++) {
         if (Savemap.partyID[i] != CHAR_EMPTY) {
             SysInitPlayerStatFromEquip(i);

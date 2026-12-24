@@ -24,7 +24,6 @@ typedef struct {
 #define MATERIA_PRE_EMPTIVE 10
 #define MATERIA_LONG_RANGE 11
 #define MATERIA_COUNTER_ATTACK 13
-#define MATERIA_ENEMY_SKILL 0x2C
 
 // ActiveCharEnabledCounter.counterType
 #define COUNTER_ATTACK 9

@@ -112,4 +112,62 @@ void SysMenuSetMaxStringLength(s32 length);
 void SysMenuStoreCharacterClutToRam(u_long* image);
 void SysMenuStoreWindowColor(void);
 
+// State of the list of menus in the corner, for SysMenuSetMenuListAnimation.
+typedef enum {
+    MENU_LIST_CLOSED, // only the name of the open menu
+    MENU_LIST_OPEN,
+    MENU_LIST_CLOSING,
+    MENU_LIST_FADE_IN_MENU,
+    MENU_LIST_SWITCHING, // from one menu to another
+    MENU_LIST_LEAVING_MENU,
+    MENU_LIST_OPENING,
+} MenuListState;
+
+// Index into g_MenuFiles. Ids 1 to 10 follow the order of the main menu entries.
+typedef enum {
+    YAMA_NONE,
+    YAMA_ITEMMENU,
+    YAMA_MGICMENU,
+    YAMA_EQIPMENU_MATERIA,
+    YAMA_EQIPMENU_EQUIP,
+    YAMA_STATMENU,
+    YAMA_CHNGMENU,
+    YAMA_LIMTMENU,
+    YAMA_CNFGMENU,
+    YAMA_FORMMENU,
+    YAMA_SAVEMENU,
+    YAMA_PATYMENU,
+    YAMA_BGINMENU,
+    YAMA_NAMEMENU,
+    YAMA_FORMMENU_EVENT,
+    YAMA_SHOPMENU,
+    YAMA_SAVEMENU_TITLE,
+} YamadaOvl;
+
+// Materia that the menus treat in a way of their own.
+enum {
+    MATERIA_MP_PLUS = 0x00,
+    MATERIA_HP_PLUS = 0x01,
+    MATERIA_SPEED_PLUS = 0x02,
+    MATERIA_MAGIC_PLUS = 0x03,
+    MATERIA_LUCK_PLUS = 0x04,
+    MATERIA_COVER = 0x10,
+    MATERIA_ENEMY_SKILL = 0x2C,
+    MATERIA_MASTER_COMMAND = 0x30,
+    MATERIA_MASTER_MAGIC = 0x49,
+    MATERIA_MASTER_SUMMON = 0x5A,
+};
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+} LimitGaugeColor;
+
+// In the colours of the limit gauge
+enum {
+    LIMIT_COLOR_SADNESS = 0,
+    LIMIT_COLOR_FURY = 2,
+};
+
 #endif

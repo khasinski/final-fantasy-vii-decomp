@@ -42,25 +42,8 @@ typedef enum {
 #define MENU_TEXT_NEXT_LEVEL 0x2C
 #define MENU_TEXT_ALL 0x2D
 
-// SysMenuSetMenuListAnimation states and menu files.
-#define MENU_LIST_CLOSED 0
-#define MENU_LIST_SWITCH 4
-#define MENU_LIST_CLOSE 5
 #define LIMIT_GAUGE_FULL 0xFF
-#define MENU_FILE_MAIN 0
 
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-} LimitGaugeColor;
-
-enum {
-    LIMIT_COLOR_SADNESS = 0,
-    LIMIT_COLOR_FURY = 2,
-};
-#define MENU_FILE_MATERIA 3
-#define MENU_FILE_EQUIP 4
 #define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
 #define MENU_LOCK_SAVE 0x200
 
@@ -131,20 +114,6 @@ typedef enum {
 #define FONT_TIMES 0xD5
 #define FONT_ARROW 0xDA
 #define FONT_MINUS 0xE1
-
-// Materia that have a description of their own on the materia screens.
-enum {
-    MATERIA_MP_PLUS = 0x00,
-    MATERIA_HP_PLUS = 0x01,
-    MATERIA_SPEED_PLUS = 0x02,
-    MATERIA_MAGIC_PLUS = 0x03,
-    MATERIA_LUCK_PLUS = 0x04,
-    MATERIA_COVER = 0x10,
-    MATERIA_ENEMY_SKILL = 0x2C,
-    MATERIA_MASTER_COMMAND = 0x30,
-    MATERIA_MASTER_MAGIC = 0x49,
-    MATERIA_MASTER_SUMMON = 0x5A,
-};
 
 // g_MateriaInfoType: what the abilities of the parsed materia are.
 enum {
