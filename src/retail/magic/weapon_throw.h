@@ -16,7 +16,7 @@ typedef struct {
     s16 angleZ;
     s16 spinZ;
     union {
-        s16 trail; // which one it draws, only in wpsi
+        s16 trail; // which one it draws, read only in wpsi
         s16 lifetime; // in frames, only in shuriken.c
     } u;
     s16 pad1E;

@@ -5,9 +5,22 @@
 // WHIRL is the same effect, but draws the sparks at any depth (TORNADO_NO_CLIP) and starts with the colour in
 // MagicDrawRibbon.
 
-// Scratchpad work area
-#define TRAIL_POINT ((SVECTOR*)0x1F800000)
-#define TRAIL_ANGLES ((SVECTOR*)0x1F800008)
+// Work areas in the scratchpad
+typedef struct {
+    SVECTOR point;
+    SVECTOR angles;
+    MATRIX rotation;
+} SparkWork;
+
+typedef struct {
+    SVECTOR point;
+    SVECTOR angles;
+    SVECTOR v[4]; // corners of a piece of the ribbon
+    MATRIX rotation;
+} RibbonWork;
+
+#define SPARK_WORK ((SparkWork*)0x1F800000)
+#define RIBBON_WORK ((RibbonWork*)0x1F800000)
 
 MagicOrbitLight* MagicAddSpark(void) {
     s32 i;
@@ -53,9 +66,9 @@ MagicOrbitLight* MagicAddSpark(void) {
 
 // Moves the spark on, then draws a sprite on each of the last positions.
 void MagicDrawSpark(MagicOrbitLight* trail) {
-    SVECTOR* point = TRAIL_POINT;
-    SVECTOR* angles = TRAIL_ANGLES;
-    MATRIX* rotation = (MATRIX*)0x1F800010;
+    SVECTOR* point = &SPARK_WORK->point;
+    SVECTOR* angles = &SPARK_WORK->angles;
+    MATRIX* rotation = &SPARK_WORK->rotation;
     s32 height;
     s16 radius;
     s32 old;
@@ -96,13 +109,13 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
 #ifdef TORNADO_NO_CLIP
     s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
-    SVECTOR* point = TRAIL_POINT;
-    SVECTOR* angles = TRAIL_ANGLES;
-    SVECTOR* v0 = (SVECTOR*)0x1F800010;
-    SVECTOR* v1 = (SVECTOR*)0x1F800018;
-    SVECTOR* v2 = (SVECTOR*)0x1F800020;
-    SVECTOR* v3 = (SVECTOR*)0x1F800028;
-    MATRIX* rotation = (MATRIX*)0x1F800030;
+    SVECTOR* point = &RIBBON_WORK->point;
+    SVECTOR* angles = &RIBBON_WORK->angles;
+    SVECTOR* v0 = &RIBBON_WORK->v[0];
+    SVECTOR* v1 = &RIBBON_WORK->v[1];
+    SVECTOR* v2 = &RIBBON_WORK->v[2];
+    SVECTOR* v3 = &RIBBON_WORK->v[3];
+    MATRIX* rotation = &RIBBON_WORK->rotation;
 #ifndef TORNADO_NO_CLIP
     s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
@@ -141,15 +154,15 @@ void MagicDrawRibbon(MagicOrbitLight* trail) {
         otz = RotAverage4(v0, v1, v2, v3, (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p,
                           &flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
-            prim->tag = 8 << 24;
-            *(u32*)&prim->r0 = *(u32*)&prim->r1 = color;
+            prim->tag = PRIM_LENGTH(8);
+            PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color;
             if (i == count - 1) {
                 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
             } else {
                 level = (g_MagicLevel * 16) >> 12;
                 color += (level << 16) | (level << 8) | level;
             }
-            *(u32*)&prim->r2 = *(u32*)&prim->r3 = color;
+            PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
             AddPrim(&g_cDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;
         }
@@ -224,7 +237,7 @@ void MagicDrawFunnel(void) {
         scale->vy = 0x1500;
     } else {
         frame -= 15;
-        if (frame < 0) {
+        if (frame < 0) { // never: it was at least 15
             g_MagicFunnel.color = 128;
             scale->vy = scale->vx = scale->vz = 0x1500;
         } else if (frame < 30) {

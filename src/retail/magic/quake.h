@@ -9,7 +9,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // the target position in the controller and in the spikes
+    SVECTOR velocity; // of the crack; in the controller the place of the target, in a spike its own place
     s16 pad14;
     s16 shape; // or the place of a spike in the row
     s16 pad18[2];

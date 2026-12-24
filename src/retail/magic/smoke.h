@@ -11,7 +11,7 @@ typedef struct {
     SVECTOR pos;
     s16 radius;
     s16 width;
-    s16 rise; // of the box over the place; in todo its height
+    s16 rise; // how far the box reaches below the place; in todo its height over the place
     s16 height;
     s16 scale;
     s16 pad16;

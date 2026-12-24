@@ -9,7 +9,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 angle;
-    s16 sprite;
+    s16 kind; // of debris: its picture; of a shard: its model
     u8 pad[8];
 } MagicVolleyEffect;
 
@@ -76,13 +76,13 @@ void MagicDrawVolley(void) {
             child->velocity.vx = (rcos(g_MagicVolleyAngle) * 120) >> 12;
             child->velocity.vz = (rsin(g_MagicVolleyAngle) * 120) >> 12;
             child->velocity.vy = -rand() % 300 - 50;
-            child->sprite = rand() % 7;
+            child->kind = rand() % 7;
             if (effect->frame % 3 == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
                 child->pos.vx = effect->pos.vx + rand() % 4000 - 2000;
                 child->pos.vz = effect->pos.vz + rand() % 4000 - 2000;
                 child->pos.vy = 0;
-                child->sprite = rand() % 4;
+                child->kind = rand() % 4;
             }
         }
         if (effect->frame > 12) {

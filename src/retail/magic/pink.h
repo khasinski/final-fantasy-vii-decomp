@@ -5,7 +5,7 @@
 
 #define DROP_COUNT 150
 
-// Frames of the attack: the beam reaches the targets, rings open under them, then they are hit.
+// Frames of the attack: the beam reaches the targets, rings open around them, then they are hit.
 #define RINGS_FRAME 48
 #define HIT_FRAME 80
 #define ATTACK_FRAMES 110

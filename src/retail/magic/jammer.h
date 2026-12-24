@@ -11,7 +11,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity; // of the attack: where the target is
     s16 kind; // of a chip or a puff: its picture
-    s16 yaw;
+    s16 yaw; // of a chip: towards the target; nothing reads it
     s16 scale; // of a puff: set, but nothing reads it
     s16 pad1A;
     s16 target;
