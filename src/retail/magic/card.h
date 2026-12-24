@@ -16,7 +16,7 @@ typedef struct {
 } MagicCardEffect;
 
 // The card is drawn beside the caster, turns in front of the camera, and flies at the target. What it does to the
-// target starts when it is gone. All in frames of the sequence.
+// target starts while it fades out behind it. All in frames of the sequence.
 #define CARD_DRAW_FRAME 2
 #define CARD_TURN_FRAME 24
 #define CARD_STRIKE_FRAME 72

@@ -19,7 +19,7 @@
         gte_dpcs();                                                                                                    \
         gte_strgb(&prim->field);                                                                                       \
     } else {                                                                                                           \
-        *(u32*)&prim->field = 0;                                                                                       \
+        PRIM_WORD(prim->field) = 0;                                                                                     \
     }
 
 // Draws a list of semi-transparent shaded quads, visible from both sides. Returns

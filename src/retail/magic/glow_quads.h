@@ -26,7 +26,7 @@ typedef struct {
 } GlowFaceList;
 
 typedef struct {
-    u8* model; // byte size of the vertices, vertices, then the faces
+    s32* model; // byte size of the vertices, vertices, then the faces
     u_long* ot;
     s32 shift;
     POLY_G4* prim;

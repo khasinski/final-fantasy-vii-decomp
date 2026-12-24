@@ -15,6 +15,13 @@
 #define BANK1_MENU_LOCKED_HI 31
 #define BANK1_KEY_ITEMS 0x40
 #define BANK1_MAGIC_TYPES_SHOWN 75 // bit 0: summon, bit 1: enemy skill
+// What the field scripts and CONDOR tell each other
+#define BANK1_CONDOR_STAGE 0xA9
+#define BANK1_CONDOR_ALLIES 0xAA
+#define BANK1_CONDOR_DEFEATED 0xAB
+#define BANK1_CONDOR_LOST 0xAC
+#define BANK1_CONDOR_ENEMIES 0xAF
+#define BANK1_CONDOR_KIND_SET 0xB3
 
 #define MATERIA_FOUND_SUMMON 1
 #define MATERIA_FOUND_ENEMY_SKILL 2

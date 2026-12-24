@@ -16,7 +16,7 @@ void MagicDrawBubble(void) {
     s32 frame = effect->frame;
 
     if (frame < 10) {
-        *(s32*)&g_MagicBubble.color = FT4_GREY;
+        PRIM_WORD(g_MagicBubble.color) = FT4_GREY;
     } else if ((frame -= 10) < BUBBLE_FADE_FRAMES) {
         g_MagicBubble.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         g_MagicBubble.color.r = g_MagicBubble.color.g = g_MagicBubble.color.b =

@@ -18,7 +18,7 @@ extern MagicDustEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicDust;
 extern MATRIX g_MagicDustMatrix;
 
-// Dust that shoots up from the ground, slows down and fades from its fourth frame on.
+// Dust that shoots up from the ground, slows down and fades in its last frames.
 void MagicDrawDust(void) {
     MagicDustEffect* effect = CURRENT_EFFECT;
 
@@ -29,7 +29,7 @@ void MagicDrawDust(void) {
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
     if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
+        PRIM_WORD(g_MagicDust.r) = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

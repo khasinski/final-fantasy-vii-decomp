@@ -10,7 +10,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // the controller keeps the position of the caster here
+    SVECTOR velocity; // the controller keeps the position of the target here
     s16 angle;        // or the shape of a drop
     s16 scale;
     s16 radius;

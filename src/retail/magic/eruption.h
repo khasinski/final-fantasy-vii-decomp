@@ -3,8 +3,8 @@
 
 #include "effect.h"
 
-// Steam, lava or fire shoots up from the caster and falls down. The variants of each part are the small files that set
-// macros and include it: _lava red, for one target, _all for all of them.
+// Water or lava shoots up from the caster and falls down. The variants of each part are the small files that set
+// macros and include it: _steam with a white flash, _lava red, for one target, _all red, for all of them.
 
 #define ERUPTION_PARTICLES 300
 #define SPURT_FRAMES 60 // new particles come up, and the hit is at the end

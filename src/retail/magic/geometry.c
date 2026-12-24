@@ -44,7 +44,7 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis) {
     matrix->m[2][2] = zz + FIXED_MUL(FIXED_ONE - zz, cosine);
 }
 
-// Moves the point along the normal onto the plane through `origin`.
+// Moves the point along the normal onto the plane through `origin`. Not used.
 void MagicProjectOntoPlane(SVECTOR* point, SVECTOR* origin, VECTOR* normal) {
     VECTOR delta;
     s32 distance;

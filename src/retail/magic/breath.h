@@ -12,7 +12,7 @@ typedef struct {
     s16 heading;
     s16 pad16;
     s16 speed;
-    s16 shape;
+    s16 shape; // picture of a puff; of a cloud 0 or 1, although two units look for 4
     s16 target;
     s16 pad1E;
 } MagicBreathEffect;
