@@ -9,9 +9,6 @@
 
 typedef LevelUpRow BatresRow;
 
-#define MAX_LEVEL 99
-#define MAX_EXP 999999999
-
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
 
@@ -23,9 +20,6 @@ typedef LevelUpRow BatresRow;
 
 // Savemap.memory_bank_4: AP of all battles, four bytes
 #define BANK4_TOTAL_AP 2
-
-// The last entries of BatresRow.stat and BatresRow.curve
-enum { ROW_HP = STAT_LUCK + 1, ROW_MP, CURVE_EXP };
 
 // The first index of g_StatGrowthRolls
 enum { ROLLS_STAT, ROLLS_HP, ROLLS_MP };

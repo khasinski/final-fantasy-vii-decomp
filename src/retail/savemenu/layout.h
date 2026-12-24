@@ -39,7 +39,7 @@
     SysMenuDrawString((window).x + 12, (window).y + 17, g_SaveLabels[SAVE_STR_SLOT_2],                                 \
                       g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);                \
     setRECT(&(rect), 0, 0, 256, 256);                                                                                  \
-    SysMenuSetDrawMode(0, 1, 0x7F, &(rect));                                                                           \
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &(rect));                                                                  \
     SysMenuDrawWindow(&(window));                                                                                      \
 }
 #endif

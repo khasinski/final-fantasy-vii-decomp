@@ -26,7 +26,7 @@ typedef enum {
 #define SHIFT_JIS_DIGITS 0x66
 #endif
 
-static s16 SaveCheckFile(s32 saveId);
+static s16 SaveGameToCard(s32 saveId);
 
 s32 g_SaveFadeBrightness = 255;
 MenuRect g_SaveSlotWindow = {150, 93, 64, 32};
@@ -153,10 +153,10 @@ int SAVEMENU_HandleSave(s32 counter) {
     s32 formatStatus;
     s32 i;
     s32 green;
+    s32 blue;
     s32 red;
     s32 rows;
     s32 saveId;
-    s8 choice;
 #if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)
     s32 dimension; // window width or cursor y
 #endif
@@ -173,7 +173,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         }
     }
     if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == MENU_FADE_ACTIVE)) {
-        if (!(u8)SysMenuIsWindowActive()) {
+        if (!SysMenuIsWindowActive()) {
             if (g_SaveState >= SAVE_STATE_SLOT && g_SaveState < SAVE_STATE_CHECKING) {
                 SaveFetchAllCardStatus(counter);
             }
@@ -296,15 +296,15 @@ int SAVEMENU_HandleSave(s32 counter) {
         if (g_SaveState == SAVE_STATE_CHECKING) {
             red = 64;
             green = 32;
-            i = 160;
+            blue = 160;
         } else {
             red = 224;
             green = 128;
-            i = 0;
+            blue = 0;
         }
         SysMenuDrawString(10, 11, g_SaveLabels[SAVE_STR_CHECKING_CARD], TEXT_WHITE);
         if (g_SaveScanInitial == 0) {
-            SysMenuDrawProgressBar(122, 117, (g_SaveScanFileIndex + 1) * 8, 8, red, green, i);
+            SysMenuDrawProgressBar(122, 117, (g_SaveScanFileIndex + 1) * 8, 8, red, green, blue);
             setRECT(&rect, 0, 0, 255, 255);
             SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
@@ -356,7 +356,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         (g_SaveStandalone == 0 || g_SaveFadeState != MENU_FADE_ACTIVE)) {
         return;
     }
-    if ((u8)SysMenuIsWindowActive()) {
+    if (SysMenuIsWindowActive()) {
         return;
     }
     switch (g_SaveState) {
@@ -382,7 +382,7 @@ int SAVEMENU_HandleSave(s32 counter) {
                 PlaySfx(SFX_MENU_BAD);
                 SysMenuRequestAddWindow(!g_SaveCardWait ? g_SaveErrorStrings[SAVE_ERROR_STR_NO_CARD]
                                                         : g_SaveFormatStrings[SAVE_FORMAT_STR_DETECTING],
-                                        7);
+                                        TEXT_WHITE);
             }
         } else {
             SysMenuHandleButtons(&g_SaveMenuTables[SAVE_STATE_SLOT]);
@@ -394,7 +394,7 @@ int SAVEMENU_HandleSave(s32 counter) {
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
                 SaveMenuClose();
-                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
                 SysMenuLoadMenuFileById(YAMA_NONE);
             }
         }
@@ -428,7 +428,7 @@ int SAVEMENU_HandleSave(s32 counter) {
                 g_SaveScanFileIndex++;
                 if (i) {
                     g_SaveState = SAVE_STATE_SLOT;
-                    SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], 2);
+                    SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], TEXT_RED);
                 }
                 if (g_SaveScanFileIndex == NUM_SAVE_FILES_PER_CARD) {
                     g_SaveScanFileIndex = NUM_SAVE_FILES_PER_CARD - 1;
@@ -457,9 +457,9 @@ int SAVEMENU_HandleSave(s32 counter) {
         if (g_SaveMenuTables[SAVE_STATE_SLOT].row != 0) {
             saveId |= CARD_PORT_STRIDE;
         }
-        if (!SaveCheckFile(saveId)) {
+        if (!SaveGameToCard(saveId)) {
             PlaySfx(SFX_MEMCARD_LOADED);
-            SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_SAVED], 7);
+            SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_SAVED], TEXT_WHITE);
 #ifdef RETAIL_JP_INT
             g_SaveSlotMask |= SAVE_INTERNATIONAL << ((g_SaveMenuTables[SAVE_STATE_FILE].row +
                                                       g_SaveMenuTables[SAVE_STATE_FILE].rowOffset) *
@@ -470,7 +470,7 @@ int SAVEMENU_HandleSave(s32 counter) {
 #endif
         } else {
             PlaySfx(SFX_MENU_BAD);
-            SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_CARD_FULL], 7);
+            SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_CARD_FULL], TEXT_WHITE);
         }
         break;
     case SAVE_STATE_FORMAT:
@@ -488,10 +488,10 @@ int SAVEMENU_HandleSave(s32 counter) {
                 g_SaveState = SAVE_STATE_SLOT;
                 if (formatStatus == 1) {
                     g_MemCardSlotStatus[g_SaveMenuTables[SAVE_STATE_SLOT].row][CARD_STATUS_UNFORMATTED] = 0;
-                    SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], 7);
+                    SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], TEXT_WHITE);
                     PlaySfx(SFX_MEMCARD_LOADED);
                 } else {
-                    SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], 7);
+                    SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], TEXT_WHITE);
                     PlaySfx(SFX_MENU_BAD);
                 }
             }
@@ -502,7 +502,6 @@ int SAVEMENU_HandleSave(s32 counter) {
         break;
     case SAVE_STATE_CONFIRM:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            choice = g_SaveMenuTables[SAVE_STATE_CONFIRM].row;
             switch (g_SaveMenuTables[SAVE_STATE_CONFIRM].row) {
             case 0: // yes
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
@@ -611,6 +610,7 @@ void SaveInitCardEvents(void) {
 
 void SaveCleanupCardEvents(void) {}
 
+// Unused in the original.
 static void PollCardEvent(s32 unused, s32 event) { TestEvent(g_MemcardEvents[event]); }
 
 static s32 IsSameString(u8* a, u8* b) {
@@ -658,8 +658,7 @@ static const char SaveSearchCard1[] = "bu00:*";
 static const char SavePathCard2[] = "bu10:%s";
 static const char SavePathCard1[] = "bu00:%s";
 
-// Titles the card manager shows.
-// Shift-JIS
+// Titles the card manager shows, in Shift-JIS. The save time replaces the digits after the slash.
 #ifdef MENU_LOCALIZED
 #define SAVE_TITLE_TIME 0x16
 #define SAVE_TITLE_PREFIX "ＦＦ７／ＳＡＶＥ"
@@ -679,8 +678,9 @@ u8* g_SaveFileTitles[NUM_SAVE_FILES_PER_CARD] = {
 };
 
 // Returns a bitmask of the save files on the memory card in `cardSlot`, bit N for
-// file N + 1. Retries the directory open up to 100 times, and gives up with an
-// empty mask.
+// file N + 1. The International release keeps two bits for each file instead,
+// SAVE_ORIGINAL and SAVE_INTERNATIONAL. Retries the directory open up to 100 times,
+// and gives up with an empty mask.
 #ifdef RETAIL_JP_INT
 u32 GetSaveSlotMask(s32 cardSlot) {
 #else
@@ -750,7 +750,7 @@ static inline void FormatLoadPath(char* path, s32 saveId, u8 kind) {
 #endif
 
 s32 LoadSaveHeader(s32 saveId) {
-    struct DIRENTRY unused;
+    struct DIRENTRY unused; // stack space of the original
 #ifdef RETAIL_JP_INT
     u8 kind = (g_SaveSlotMask >> ((saveId & 15) * 2)) & 3;
 #endif
@@ -799,7 +799,7 @@ s32 LoadSaveHeader(s32 saveId) {
 }
 
 s32 LoadSaveFile(s32 saveId) {
-    struct DIRENTRY unused;
+    struct DIRENTRY unused; // stack space of the original
 #ifdef RETAIL_JP_INT
     u8 kind;
 #endif
@@ -862,7 +862,7 @@ s32 LoadSaveFile(s32 saveId) {
     return 0;
 }
 
-// Lead byte of a two-byte Shift-JIS kanji.
+// Lead byte of a two-byte Shift-JIS kanji; unused in the original.
 static s32 IsShiftJisKanji(s8 c) {
     if (c > (s8)0x98 && c < (s8)0xA0 || c > (s8)0xE0 && c < (s8)0xFD) {
         return 1;
@@ -970,7 +970,7 @@ static s32 WriteSaveFile(s8* path, u8* title) {
     u8* reserved;
 #endif
     u8* savemapSrc;
-    MemcardFileHeader unused;
+    MemcardFileHeader unused; // stack space of the original
 
     UpdateSaveHeader();
     g_SaveWriteRemaining = sizeof(MemcardSaveFile);
@@ -1054,7 +1054,7 @@ static s32 WriteSaveFile(s8* path, u8* title) {
     return 0;
 }
 
-static s16 SaveCheckFile(s32 saveId) {
+static s16 SaveGameToCard(s32 saveId) {
 #ifdef RETAIL_JP_INT
     char originalPath[64];
     char path[64];

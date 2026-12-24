@@ -3,6 +3,7 @@
 
 // The battle menu: the strip of windows at the bottom of the screen, the lists it opens,
 // the target cursor and the message banner. Everything here is private to the BATTLE overlay.
+#include <savevars.h>
 #include "battle/battle.h"
 #include "main/sysmenu.h"
 
@@ -125,8 +126,7 @@ enum {
     START_FX_ATTACK_ONLY = 0x20,
 };
 
-// Savemap.memory_bank_1: escapes, Battle Points (four bytes) and the round being played
-#define BANK1_ESCAPES 26 // number of battles escaped from, two bytes
+// Savemap.memory_bank_1: Battle Points (four bytes) and the round being played
 #define BANK1_BATTLE_POINTS 0x70
 #define BANK1_ARENA_ROUND 0x74
 
@@ -369,7 +369,7 @@ extern u8 g_BattlePrevLimitReadyMask;
 extern s32 g_BattlePartyShownStatusMasks[NUM_PARTY];
 extern s32 g_BattleShownStatus[NUM_PARTY]; // status bit whose name is shown now
 extern u8 g_BattleStatusNames[][5];
-extern u8 g_BattleLimitBarColors[8][3];
+extern LimitGaugeColor g_BattleLimitBarColors[8];
 extern s32 g_BattleTimerDivisors[4];
 
 // Command and limit windows

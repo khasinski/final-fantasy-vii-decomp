@@ -44,7 +44,6 @@ static const KernelTextMaps kernel_maps = {
 #define TEXT_LETTER_A 0x21
 #define TEXT_DIGIT_0 0x10
 #endif
-#define MAX_LEVEL 99
 #define EXP_LEVELS 11 // levels the results screen can count through
 #define ALL_COUNTED ((1 << NUM_PARTY) - 1)
 

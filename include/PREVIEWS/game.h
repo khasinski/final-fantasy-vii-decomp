@@ -31,6 +31,7 @@
 #define NUM_MENU_COLOR 12
 #define LABEL_SIZE 12
 #define STAT_MAX 255
+#define MAX_LEVEL 99
 #define MAX_HP 10000
 #define MAX_MP 10000
 
@@ -927,6 +928,23 @@ typedef enum {
     MATERIA_SUPPORT_ADDED_EFFECT = 0x5F,
     MATERIA_SUPPORT_QUADRA_MAGIC = 0x63,
 } MateriaSupportAbility;
+
+// Indexes of g_StatPercents; the first six are also the ones of g_StatBonuses
+typedef enum {
+    STAT_STRENGTH,
+    STAT_VITALITY,
+    STAT_MAGIC,
+    STAT_SPIRIT,
+    STAT_DEXTERITY,
+    STAT_LUCK,
+    STAT_ATTACK,
+    STAT_DEFENCE,
+    STAT_HP,
+    STAT_MP,
+    STAT_EXP,
+    STAT_COVER,
+    NUM_STATS,
+} StatIndex;
 
 // ActiveCharCommandMenu.materiaEffectFlags and MagicRecord.costModifier
 typedef enum {

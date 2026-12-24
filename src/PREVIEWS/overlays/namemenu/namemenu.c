@@ -16,10 +16,6 @@
 #define NAME_END 0xFF
 #define NAME_CHOCOBO 9 // the entry after the nine characters
 
-#define MAX_LEVEL 99
-#define MAX_EXP 999999999
-#define BAR_WIDTH LEVEL_BAR_WIDTH
-
 typedef enum {
     KEYBOARD_HIRAGANA,
     KEYBOARD_KATAKANA,
@@ -468,7 +464,7 @@ u8 g_NameBuffer[16];
 u8 g_NameLength;
 DRAWENV g_NameDrawEnvs[2];
 DISPENV g_NameDispEnvs[2];
-u8 g_NameFontBackup[FONT_BACKUP_WORDS * sizeof(u_long)];
+u_long g_NameFontBackup[FONT_BACKUP_WORDS];
 s32 g_NameBufferIndex;
 s32 g_NameFadeState;
 
@@ -577,7 +573,7 @@ static s32 GetKeyboardLetter(s32 page, s32 column, s32 line) {
     return letter;
 }
 
-// Character names have three more slots than chocobo names.
+// In the Latin menus character names have three more slots than chocobo names.
 static inline void AppendNameLetter(s32 letter, s32 limit) {
     u8 length = g_NameLength;
 
@@ -631,7 +627,8 @@ typedef enum {
 // Subtracting 0x100 sets the upper 24 bits to 0xFFFFFF (MATERIA_AP_MASTER).
 #define MATERIA_MASTERED(id) ((id) - 0x100)
 
-// Gives items or materia when the character has been given a cheat name (unused in the original; s32 return matches codegen).
+// Gives items or materia when the character has been given a cheat name. Unused in the original.
+// A void function compiles to different code.
 s32 CheckCheatName(s32 cheat) {
     s32 i;
     s32 j;
@@ -826,7 +823,8 @@ static void NameMenuUpdate(s32 frame) {
             case KEYBOARD_LATIN:
 #ifdef NAME_MENU_LATIN
                 if (j < LATIN_LINES) {
-                    SysMenuDrawSingleLetter(i * 20 + LATIN_X, j * 16 + 98, 7, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i]);
+                    SysMenuDrawSingleLetter(i * 20 + LATIN_X, j * 16 + 98, TEXT_WHITE,
+                                            g_KeyboardLatin[j * KEYBOARD_COLUMNS + i]);
                     setRECT(&rect, 0, 0, 256, 256);
                     SysMenuSetDrawMode(0, 1, 0x7E, &rect);
                 }
@@ -841,7 +839,7 @@ static void NameMenuUpdate(s32 frame) {
     }
 #ifdef NAME_MENU_LATIN
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     for (j = 0; j < NUM_NAME_COMMANDS; j++) {
         SysMenuDrawString(COMMAND_X, j * 16 + 154, g_NameCommandLabels[j], TEXT_WHITE);
     }
@@ -869,26 +867,22 @@ static void NameMenuUpdate(s32 frame) {
     for (j = 0, n = 0; j < KEYBOARD_LINES; j++) {
         if (j != 3 && j != 6) {
             if (j >= 3U || g_KeyboardPage != j) {
-                color = 7;
+                color = TEXT_WHITE;
             } else {
-                color = 6;
+                color = TEXT_YELLOW;
             }
             SysMenuDraw8widthFont(304, j * 14 + 98, g_NameCommandLabels[n], color);
             n++;
         }
     }
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     i = 0;
     j = frame & 4;
     n = 111;
     x = 100;
     for (; i < NAME_LEN; i++, x += 13) {
-        if (i == g_NameLength) {
-            SysMenuDrawHorizontalLine(x, n, 66, j ? 0xFFFF00 : 0x808000);
-        } else {
-            SysMenuDrawHorizontalLine(x, n, 66, 0xFFFFFF);
-        }
+        DrawNameSlot(x, n, i, j);
         n += 13;
     }
 #endif
@@ -899,12 +893,12 @@ static void NameMenuUpdate(s32 frame) {
         if (g_NameBuffer[i] == n) {
             break;
         }
-        SysMenuDrawSingleLetter(x, 52, 7, g_NameBuffer[i]);
+        SysMenuDrawSingleLetter(x, 52, TEXT_WHITE, g_NameBuffer[i]);
     }
     SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ENTER_NAME, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawAvatar2(22, 36, 48, 48, 0, 0, 48, 48, 0, 0);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     SysMenuSetWindowRect(&win, 0, 5, 364, 27);
     SysMenuDrawWindow(&win);
     SysMenuSetWindowRect(&win, 0, 32, 364, 56);
@@ -1018,7 +1012,7 @@ void JoinParty(SavePartyMember* member) {
     if (bias & 1) {
         row.expStart = 0;
         row.level = 1;
-        for (i = 0; i < 8; i++) {
+        for (i = 0; i < LEN(row.baseStat); i++) {
             row.baseStat[i] = 0;
         }
     }
@@ -1031,36 +1025,36 @@ void JoinParty(SavePartyMember* member) {
 static void LoadLevelUpRow(LevelUpRow* p, SavePartyMember* c) {
     p->charId = c->char_id;
     p->level = c->level;
-    p->baseStat[0] = c->strength;
-    p->baseStat[1] = c->vitality;
-    p->baseStat[2] = c->magic;
-    p->baseStat[3] = c->spirit;
-    p->baseStat[4] = c->dexterity;
-    p->baseStat[5] = c->luck;
-    p->baseStat[6] = c->hp_base;
-    p->baseStat[7] = c->mp_base;
+    p->baseStat[STAT_STRENGTH] = c->strength;
+    p->baseStat[STAT_VITALITY] = c->vitality;
+    p->baseStat[STAT_MAGIC] = c->magic;
+    p->baseStat[STAT_SPIRIT] = c->spirit;
+    p->baseStat[STAT_DEXTERITY] = c->dexterity;
+    p->baseStat[STAT_LUCK] = c->luck;
+    p->baseStat[ROW_HP] = c->hp_base;
+    p->baseStat[ROW_MP] = c->mp_base;
     p->expStart = c->exp;
 }
 
 static void StoreLevelUpRow(LevelUpRow* p, SavePartyMember* c) {
     c->level = p->level;
-    c->strength = p->stat[0];
-    c->vitality = p->stat[1];
-    c->magic = p->stat[2];
-    c->spirit = p->stat[3];
-    c->dexterity = p->stat[4];
-    c->luck = p->stat[5];
-    c->hp_base = p->stat[6];
-    c->mp_base = p->stat[7];
+    c->strength = p->stat[STAT_STRENGTH];
+    c->vitality = p->stat[STAT_VITALITY];
+    c->magic = p->stat[STAT_MAGIC];
+    c->spirit = p->stat[STAT_SPIRIT];
+    c->dexterity = p->stat[STAT_DEXTERITY];
+    c->luck = p->stat[STAT_LUCK];
+    c->hp_base = p->stat[ROW_HP];
+    c->mp_base = p->stat[ROW_MP];
     c->exp = p->exp;
     c->exp_to_next_level = p->expLevelEnd - p->exp;
     c->level_progress_bar = 0;
     if (p->expLevelEnd != p->expLevelStart) {
-        c->level_progress_bar = (p->exp - p->expLevelStart) * BAR_WIDTH / (p->expLevelEnd - p->expLevelStart);
+        c->level_progress_bar = (p->exp - p->expLevelStart) * LEVEL_BAR_WIDTH / (p->expLevelEnd - p->expLevelStart);
     }
     if (p->level >= MAX_LEVEL) {
         c->exp_to_next_level = 0;
-        c->level_progress_bar = BAR_WIDTH;
+        c->level_progress_bar = LEVEL_BAR_WIDTH;
     }
 }
 
@@ -1068,7 +1062,7 @@ static void InitLevelUpRow(LevelUpRow* p) {
     s32 i;
 
     p->curve = g_CharacterTable[p->charId].curve;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < LEN(p->stat); i++) {
         if (p->baseStat[i] == 0) {
             p->baseStat[i] = 1;
         }
@@ -1101,7 +1095,7 @@ static void GiveExp(LevelUpRow* p) {
         if (p->exp < next) {
             break;
         }
-        for (i = 0; i < 6; i++) {
+        for (i = 0; i < ROW_HP; i++) {
             GrowStat(p, i);
         }
         GrowMaxHp(p);
@@ -1126,7 +1120,7 @@ static s32 CalcTotalExp(LevelUpRow* p, s32 level) {
         }
     }
     for (i = 1; i <= level; i++) {
-        mul = g_StatGrowthCurves[p->curve[8]][p->tier].mul;
+        mul = g_StatGrowthCurves[p->curve[CURVE_EXP]][p->tier].mul;
         sum += mul * i * i / 10;
     }
     return sum;
@@ -1149,11 +1143,11 @@ static s32 CalcStatGrowth(LevelUpRow* p, s32 level, s32 stat) {
 }
 
 static s32 CalcHpGrowth(LevelUpRow* p, s32 level) {
-    return g_StatGrowthCurves[p->curve[6]][p->tier].mul * level + g_StatGrowthCurves[p->curve[6]][p->tier].add * 40;
+    return g_StatGrowthCurves[p->curve[ROW_HP]][p->tier].mul * level + g_StatGrowthCurves[p->curve[ROW_HP]][p->tier].add * 40;
 }
 
 static s32 CalcMpGrowth(LevelUpRow* p, s32 level) {
-    return g_StatGrowthCurves[p->curve[7]][p->tier].mul * level / 10 + g_StatGrowthCurves[p->curve[7]][p->tier].add * 2;
+    return g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].mul * level / 10 + g_StatGrowthCurves[p->curve[ROW_MP]][p->tier].add * 2;
 }
 
 static void GrowStat(LevelUpRow* p, s32 stat) {
@@ -1173,11 +1167,11 @@ static void GrowMaxHp(LevelUpRow* p) {
 
     cur = CalcHpGrowth(p, p->level);
     next = CalcHpGrowth(p, p->level + 1);
-    value = p->stat[6] + (next - cur) * g_StatGrowthRolls[1][RollGrowthRank(cur * 100 / p->stat[6] - 100)] / 100;
+    value = p->stat[ROW_HP] + (next - cur) * g_StatGrowthRolls[1][RollGrowthRank(cur * 100 / p->stat[ROW_HP] - 100)] / 100;
     if (value > 9999) {
         value = 9999;
     }
-    p->stat[6] = value;
+    p->stat[ROW_HP] = value;
 }
 
 static void GrowMaxMp(LevelUpRow* p) {
@@ -1187,9 +1181,9 @@ static void GrowMaxMp(LevelUpRow* p) {
 
     cur = CalcMpGrowth(p, p->level);
     next = CalcMpGrowth(p, p->level + 1);
-    value = p->stat[7] + (next - cur) * g_StatGrowthRolls[2][RollGrowthRank(cur * 100 / p->stat[7] - 100)] / 100;
+    value = p->stat[ROW_MP] + (next - cur) * g_StatGrowthRolls[2][RollGrowthRank(cur * 100 / p->stat[ROW_MP] - 100)] / 100;
     if (value > 999) {
         value = 999;
     }
-    p->stat[7] = value;
+    p->stat[ROW_MP] = value;
 }

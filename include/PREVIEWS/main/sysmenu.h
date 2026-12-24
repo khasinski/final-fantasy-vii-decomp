@@ -155,6 +155,7 @@ enum {
     MATERIA_ENEMY_SKILL = 0x2C,
     MATERIA_MASTER_COMMAND = 0x30,
     MATERIA_MASTER_MAGIC = 0x49,
+    MATERIA_BAHAMUT_ZERO = 0x58,
     MATERIA_MASTER_SUMMON = 0x5A,
 };
 
@@ -169,5 +170,60 @@ enum {
     LIMIT_COLOR_SADNESS = 0,
     LIMIT_COLOR_FURY = 2,
 };
+
+// Texture page of the menu font and icons with a blending mode
+#define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
+
+#define INV_ID(item) ((item) & 0x1FF)
+#define INV_COUNT(item) ((item) >> 9)
+#define INV_STACK(count) ((count) << 9)
+#define INV_EMPTY 0xFFFF
+#define MATERIA_EMPTY (-1)
+#define MATERIA_ID(materia) ((materia) & 0xFF)
+#define MATERIA_AP(materia) ((u32)(materia) >> 8)
+#define MATERIA_AP_MASTER 0xFFFFFF
+#define MATERIA_NONE 0xFF
+#define MAGIC_NONE 0xFF
+#define SPELL_COUNT_INFINITE 0xFF // MagicRecord.allAttacksLeft, quadraAttacksLeft
+
+// First weapon that is not the character's any more.
+typedef enum {
+    WEAPON_INDEX_CLOUD_MAX = 0x10,
+    WEAPON_INDEX_BARRET_MAX = 0x20,
+    WEAPON_INDEX_TIFA_MAX = 0x30,
+    WEAPON_INDEX_AERIS_MAX = 0x3E,
+    WEAPON_INDEX_RED_XIII_MAX = 0x49,
+    WEAPON_INDEX_YUFFIE_MAX = 0x57,
+    WEAPON_INDEX_CAIT_SITH_MAX = 0x65,
+    WEAPON_INDEX_VINCENT_MAX = 0x72
+} WeaponIndex;
+
+// Icons of the item types, two in a row of the menu texture.
+typedef enum {
+    ITEM_ICON_ITEM = 0,
+    ITEM_ICON_SWORD = 1,
+    ITEM_ICON_GLOVE = 2,
+    ITEM_ICON_GUN_ARM = 3,
+    ITEM_ICON_CLIP = 4,
+    ITEM_ICON_STAFF = 5,
+    ITEM_ICON_MEGAPHONE = 6,
+    ITEM_ICON_GUN = 7,
+    ITEM_ICON_SPEAR = 8,
+    ITEM_ICON_SHURIKEN = 9,
+    ITEM_ICON_ARMOR = 0xA,
+    ITEM_ICON_ACCESSORY = 0xB
+} ItemIcon;
+
+#define ITEM_ICON_BASE_U 96
+#define ITEM_ICON_BASE_V 112
+#define ITEM_ICON_SIZE 16
+#define ITEM_ICON_CLUT 1
+
+// Letters of the 8x8 font.
+#define FONT_PLUS 0xB3
+#define FONT_PERCENT 0xD3
+#define FONT_TIMES 0xD5
+#define FONT_ARROW 0xDA
+#define FONT_MINUS 0xE1
 
 #endif

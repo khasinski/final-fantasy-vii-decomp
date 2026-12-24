@@ -2,7 +2,6 @@
 #include "menu/menu.h"
 #define MAX_EQUIP_ITEMS 48
 #define NUM_GROWTH_TEXTS 4 // the row after them is for an unknown growth
-#define SPELL_COUNT_INFINITE 0xFF
 
 typedef enum {
     EQUIP_STATE_SLOT, // choosing what to change

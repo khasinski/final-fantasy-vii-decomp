@@ -235,8 +235,8 @@ u8 g_StatElementNames[NUM_ELEMENTS][ELEMENT_NAME_SIZE] = {
     _S("Viento"),
     _S("Sacro"),
 };
-// The Spanish status list omits slot 19. The last lookup reaches "Elemento"
-// in the adjacent table, so keep both tables in a single object.
+// BUG: the Spanish status list omits slot 19, so the statuses after it show the name of the next one. The last
+// lookup reaches "Elemento" in the adjacent table, so keep both tables in a single object.
 struct {
     u8 statuses[NUM_STATUSES - 1][STATUS_NAME_SIZE];
     u8 pageLabels[10 + NUM_BASE_STATS + 10 + 1][STAT_LABEL_SIZE];

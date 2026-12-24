@@ -5129,9 +5129,9 @@ void BattleSetTmpDmgAsDice(void) {
 void BattleSetTmpDmgAsNumOfEscapes(void) {
     g_CurrentAction->tmpDamage =
 #ifdef RETAIL
-        Savemap.memory_bank_1[BANK1_ESCAPES] + Savemap.memory_bank_1[BANK1_ESCAPES + 1] * 256;
+        Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] + Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] * 256;
 #else
-        (Savemap.memory_bank_1[BANK1_ESCAPES] + (Savemap.memory_bank_1[BANK1_ESCAPES + 1] << 8)) *
+        (Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] + (Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] << 8)) *
         g_CurrentAction->characterLevel;
 #endif
 }

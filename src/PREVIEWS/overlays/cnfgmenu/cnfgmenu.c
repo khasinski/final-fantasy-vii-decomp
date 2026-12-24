@@ -27,7 +27,8 @@ typedef enum {
     CONFIG_ROW_MAGIC_ORDER,
 } ConfigRow;
 
-// g_ConfigLabels, after the names of the first nine rows
+// g_ConfigLabels, after the names of the first nine rows. The name of the last row
+// is entry 11 of g_ConfigValueLabels, which the index reaches past two other tables.
 #define LABEL_SOUND_MODES 15
 #define LABEL_MAGIC_ORDER 33
 
@@ -170,7 +171,7 @@ static u8 GetPressedButton(u16 pad) {
 }
 
 static void DrawButtonIcon(s32 x, s32 y, s32 button) {
-    s32 unused[2];
+    s32 unused[2]; // stack space of the original
     u8 cell = g_ButtonIcons[button].cell;
     u8 clut = g_ButtonIcons[button].clut;
 
@@ -191,11 +192,11 @@ static void DrawSettings(void) {
     SysMenuSetPoly(g_ConfigPolys[g_MenuRenderBufferIndex]);
 #endif
     y = g_ConfigWindows[1].y + 33;
-    DrawConfigLabel(40, g_ConfigWindows[1].y + 14, g_ConfigLabels[0], 5);
+    DrawConfigLabel(40, g_ConfigWindows[1].y + 14, g_ConfigLabels[0], TEXT_CYAN);
     for (i = 1; i < 9; i++) {
-        DrawConfigLabel(40, y + (i - 1) * 18, g_ConfigLabels[i], 5);
+        DrawConfigLabel(40, y + (i - 1) * 18, g_ConfigLabels[i], TEXT_CYAN);
     }
-    DrawConfigLabel(40, y + (i - 1) * 18, g_ConfigLabels[LABEL_MAGIC_ORDER], 5);
+    DrawConfigLabel(40, y + (i - 1) * 18, g_ConfigLabels[LABEL_MAGIC_ORDER], TEXT_CYAN);
     for (i = 0; i < 2; i++) {
         DrawConfigLabel(165 + i * 65, y, g_ConfigLabels[LABEL_SOUND_MODES + i],
                         CONFIG_SOUND(Savemap.config) == i ? TEXT_WHITE : TEXT_GREY);
@@ -236,12 +237,12 @@ static void DrawSettings(void) {
 #else
             213 + i * 40, y + 144,
 #endif
-            g_ConfigValueLabels[LABEL_MAGIC_KINDS + g_MagicOrders[CONFIG_MAGIC_ORDER(Savemap.config)][i]], 7);
+            g_ConfigValueLabels[LABEL_MAGIC_KINDS + g_MagicOrders[CONFIG_MAGIC_ORDER(Savemap.config)][i]], TEXT_WHITE);
     }
 #ifdef CONFIG_LABEL_SIZE
     SysMenuDrawString(CONFIG_NUMBER_X, y + 144, g_ConfigValueLabels[LABEL_NUMBER], TEXT_WHITE);
 #else
-    DrawConfigLabel(165, y + 144, g_ConfigValueLabels[LABEL_NUMBER], 7);
+    DrawConfigLabel(165, y + 144, g_ConfigValueLabels[LABEL_NUMBER], TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(189, y + 144, CONFIG_MAGIC_ORDER(Savemap.config) + 1, 1, TEXT_WHITE);
 
 #endif
@@ -264,8 +265,8 @@ static void DrawSettings(void) {
     SysMenuDrawScrollbarSlider(&rect);
 
     for (i = 0; i < 3; i++) {
-        DrawConfigLabel(CONFIG_FAST_X, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_FAST], 7);
-        DrawConfigLabel(324, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_SLOW], 7);
+        DrawConfigLabel(CONFIG_FAST_X, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_FAST], TEXT_WHITE);
+        DrawConfigLabel(324, y + 72 + i * 18 + 2, g_ConfigValueLabels[LABEL_SLOW], TEXT_WHITE);
 #ifndef CONFIG_LABEL_SIZE
         setRECT(&rect, 184, y + 72 + i * 18, 136, 11);
         SysMenuDrawScrollbarTrack(&rect);
@@ -290,7 +291,7 @@ static void DrawSettings(void) {
 }
 
 void CNFGMENU_Init(void) {
-    volatile s32 unused;
+    s32 unused[2]; // stack space of the original
     s32 i;
 
     SysMenuSetCursorMovement(&g_ConfigMenuTables[CONFIG_STATE_LIST], 0, 0, 1, 10, 0, 0, 1, 10, 0, 0, 0, 1, 0);
@@ -439,7 +440,7 @@ s32 CNFGMENU_Main(s32 frame) {
         case CONFIG_STATE_LIST:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
-                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, 0);
+                SysMenuSetMenuListAnimation(MENU_LIST_LEAVING_MENU, YAMA_NONE);
                 SysMenuLoadMenuFileById(YAMA_NONE);
                 break;
             }

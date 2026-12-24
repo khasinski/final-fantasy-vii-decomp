@@ -60,7 +60,7 @@ s32 g_StatPartySlot; // party slot on display
 #include "../menu_sound.inc"
 
 void STATMENU_Init(void) {
-    s32 unused[2];
+    s32 unused[2]; // unused, but the original has room for it on the stack
 
     SysMenuSetCursorMovement(&g_StatMenuTables[0], 0, 0, 1, 3, 0, 0, 1, 3, 0, 0, 0, 1, 0);
     SysMenuSetCursorMovement(&g_StatMenuTables[1], 0, 0, 1, 3, 0, 0, 1, 9, 0, 0, 0, 0, 0);
@@ -85,7 +85,7 @@ static void DrawStatusRow(s32 x, s32 y, s32 row) {
     u8* letters; // two bytes each, elements first, then statuses
     s32 letterX;
     s32 letterY;
-    s32 unused[4];
+    s32 unused[4]; // unused, but the original has room for it on the stack
 
     for (i = 0; i < NUM_STATUSES; i++) {
         if (i == STATUS_UNUSED) {
@@ -123,7 +123,7 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
     s32 i;
     s32 active;
     u8* letters;
-    s32 unused[4];
+    s32 unused[4]; // unused, but the original has room for it on the stack
 
     for (i = 0; i < NUM_ELEMENTS; i++) {
         letters = SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ELEMENTS, KERNEL_NAME);
@@ -150,9 +150,8 @@ static void DrawElementRow(s32 x, s32 y, s32 row) {
 #include "../../../retail/statmenu/element_page.inc"
 #else
 static void DrawElementPage(s32 x, s32 y) {
-    s32 unused[2];
+    s32 unused[2]; // unused, but the original has room for it on the stack
     RECT rect;
-    RECT* r;
 
     DrawElementRow(x, y, 0);
     DrawElementRow(x, y, 1);
@@ -160,9 +159,8 @@ static void DrawElementPage(s32 x, s32 y) {
     DrawElementRow(x, y, 3);
     DrawStatusRow(x, y + 68, 0);
     DrawStatusRow(x, y + 68, 1);
-    r = &rect;
-    setRECT(r, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x3E, r);
+    setRECT(&rect, 0, 0, 255, 255);
+    SysMenuSetDrawMode(0, 1, 0x3E, &rect);
     SysMenuDraw8widthFont(x, y + 4, g_StatElementLabels[0], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 48, y + 4, g_StatElementLabels[2], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 48, y + 20, g_StatElementLabels[4], TEXT_CYAN);
@@ -171,7 +169,7 @@ static void DrawElementPage(s32 x, s32 y) {
     SysMenuDraw8widthFont(x, y + 72, g_StatElementLabels[1], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 48, y + 72, g_StatElementLabels[2], TEXT_CYAN);
     SysMenuDraw8widthFont(x + 48, y + 104, g_StatElementLabels[3], TEXT_CYAN);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), r);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 }
 #endif
 
@@ -183,7 +181,7 @@ static void DrawEquipment(s32 x, s32 y) {
 
     chr = &party[g_BattleCharIdToCharId[Savemap.partyID[g_StatPartySlot]]];
     SysMenuDrawString(x + 56, y, SysGetItemName(chr->weapon + INV_TYPE_WEAPON_START), TEXT_WHITE);
-    SysMenuDrawString(x + 56, y + 32, SysGetItemName(chr->armor | INV_TYPE_ARMOR_START), TEXT_WHITE);
+    SysMenuDrawString(x + 56, y + 32, SysGetItemName(chr->armor + INV_TYPE_ARMOR_START), TEXT_WHITE);
     if (chr->accessory != ACCESSORY_NONE) {
         SysMenuDrawString(x + 56, y + 64, SysGetItemName(chr->accessory + INV_TYPE_ACCESSORY_START), TEXT_WHITE);
     }
@@ -258,7 +256,7 @@ static void DrawLimitAndExp(s32 frame) {
     s32 k;
 
     id = g_BattleCharIdToCharId[Savemap.partyID[g_StatPartySlot]];
-    k = id;
+    k = id; // GCC only matches with a copy for the gauge
     if (Savemap.party[id].limit_charge == LIMIT_GAUGE_FULL) {
         r = g_LimitGaugeColors[(frame >> 1) & 7].r;
         g = g_LimitGaugeColors[(frame >> 1) & 7].g;
@@ -307,29 +305,22 @@ static void DrawCommands(s32 x, s32 y) {
     s32 i;
     s32 j;
     s32 indent;
-    s32 single;
     s32 offset;
     s32 columnX;
     s32 mask;
-    s32 zero;
     s32 id;
 
     chr = &g_ActiveCharacters[g_StatPartySlot];
     columns = chr->commandColumns;
     for (i = 0; i < columns; i++) {
-        single = columns < 2;
         offset = i * 44 + 6;
-        zero = 0;
         j = 0;
-        mask = -(i > 0);
+        mask = -(i > 0); // GCC only matches with the mask: 8 pixels more from the second column on
         columnX = x + offset;
         for (; j < 4; j++) {
             id = chr->commandMenu[j + i * 4].id;
             if (id != 0xFF) {
-                indent = zero;
-                if (!single) {
-                    indent = mask & 8;
-                }
+                indent = columns < 2 ? 0 : mask & 8;
 #ifdef STAT_SEPARATE_PAGES
                 SysMenuDrawString(columnX + indent, y + j * 12 + 5,
                                   SysKernGetString(KERNEL_TEXT_COMMAND, id, KERNEL_NAME), TEXT_WHITE);
@@ -348,7 +339,7 @@ static void DrawCommands(s32 x, s32 y) {
 
 // Circle turns the page, L1 and R1 go to the previous or next party member, Cross leaves.
 void STATMENU_Main(s32 frame) {
-    s32 unused[2];
+    s32 unused[2]; // unused, but the original has room for it on the stack
     RECT rect;
     s32 i;
 

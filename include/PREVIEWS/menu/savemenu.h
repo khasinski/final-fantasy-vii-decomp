@@ -137,13 +137,13 @@ extern u8 g_SaveFormatStrings[8][SAVE_MESSAGE_SIZE];
 extern u8 g_SaveErrorStrings[][SAVE_MESSAGE_SIZE];
 extern MenuRect wnd_slot_window_rect[3]; // name, place and whole file
 extern s32 g_TitleResult;
-extern u_long g_SaveCharClutBackup[0x183];
-extern u_long g_SaveFontVramBackup[0xA00];
+extern u_long g_SaveCharClutBackup[CLUT_BACKUP_WORDS + 3];
+extern u_long g_SaveFontVramBackup[FONT_BACKUP_WORDS];
 extern MemcardFileHeader g_SaveFileHeader;
 extern MemcardSaveFile g_SaveFile;
 extern u8 g_MemCardSlotStatus[NUM_CARD_SLOTS][3]; // by CardStatusFlag
 extern s32 g_SaveWriteRemaining;
-extern u_long g_SaveAvatarVramBackup[0xB40];
+extern u_long g_SaveAvatarVramBackup[AVATAR_BACKUP_WORDS];
 
 s32 SysGetMinutesFromSeconds(s32 seconds);
 s32 SAVEMENU_Title(void);
