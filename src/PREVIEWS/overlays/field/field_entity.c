@@ -8,6 +8,43 @@
 #define MAX_TALK_ANGLE 64 // to either side of the direction of the player, 256 to the full turn
 #define NO_TALK 256
 
+// One frame on a ladder, towards its start or its end. Past the last step the entity gets off.
+#define LADDER_STEP_BACK(entity)                                                                                       \
+    if (!(entity).MoveStep) {                                                                                          \
+        (entity).ActionState = ACTION_DONE;                                                                            \
+    } else {                                                                                                           \
+        (entity).MoveStep--;                                                                                           \
+        (entity).animCurrentFrame -= (entity).animSpeed;                                                               \
+        if ((entity).animCurrentFrame < 0) {                                                                           \
+            (entity).animCurrentFrame = (entity).animLastFrame << ANIM_FRAME_SHIFT;                                    \
+        }                                                                                                              \
+    }
+
+#define LADDER_STEP_FORWARD(entity)                                                                                    \
+    if ((entity).MoveStep == (entity).MoveSteps) {                                                                     \
+        (entity).PosI = (entity).MoveEndI;                                                                             \
+        (entity).ActionState = ACTION_DONE;                                                                            \
+    } else {                                                                                                           \
+        (entity).MoveStep++;                                                                                           \
+        (entity).animCurrentFrame += (entity).animSpeed;                                                               \
+        if ((entity).animCurrentFrame > ((entity).animLastFrame << ANIM_FRAME_SHIFT)) {                                \
+            (entity).animCurrentFrame = 0;                                                                             \
+        }                                                                                                              \
+    }
+
+// In FieldEntityWalkmeshCross: the way over this edge of the triangle is closed.
+#define STOP_AT_EDGE(edge)                                                                                             \
+    blockedEdge->vx = vectors[edge].vx;                                                                                \
+    blockedEdge->vy = vectors[edge].vy;                                                                                \
+    blockedEdge->vz = vectors[edge].vz;                                                                                \
+    if (vectors[edge].vx * testProbe->vx + vectors[edge].vy * testProbe->vy >= 0) {                                    \
+        result = 8;                                                                                                    \
+    } else {                                                                                                           \
+        result = -8;                                                                                                   \
+    }                                                                                                                  \
+    g_BlockedTriangle = *triangleId;                                                                                   \
+    g_BlockedEdge = edge
+
 static void FieldEntityVectorSub(VECTOR* res, SVECTOR* v1, SVECTOR* v2);
 static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SVECTOR* anchor);
 static s32 FieldEntityCollisionCheck(s16 modelId, VECTOR* pos);
@@ -349,69 +386,21 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                     if (i == g_PlayerModelId && !g_FieldState.characterLock) {
                         if (!g_FieldEntity[i].ActionArg) {
                             if (activeKeys & PAD_UP) {
-                                if (!g_FieldEntity[i].MoveStep) {
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep--;
-                                    g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
-                                                                            << ANIM_FRAME_SHIFT;
-                                    }
-                                }
+                                LADDER_STEP_BACK(g_FieldEntity[i]);
                             }
                             if (activeKeys & PAD_DOWN) {
-                                if (g_FieldEntity[i].MoveStep == g_FieldEntity[i].MoveSteps) {
-                                    g_FieldEntity[i].PosI = g_FieldEntity[i].MoveEndI;
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep++;
-                                    g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame >
-                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
-                                        g_FieldEntity[i].animCurrentFrame = 0;
-                                    }
-                                }
+                                LADDER_STEP_FORWARD(g_FieldEntity[i]);
                             }
                         } else {
                             if (activeKeys & PAD_DOWN) {
-                                if (!g_FieldEntity[i].MoveStep) {
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep--;
-                                    g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
-                                                                            << ANIM_FRAME_SHIFT;
-                                    }
-                                }
+                                LADDER_STEP_BACK(g_FieldEntity[i]);
                             }
                             if (activeKeys & PAD_UP) {
-                                if (g_FieldEntity[i].MoveStep == g_FieldEntity[i].MoveSteps) {
-                                    g_FieldEntity[i].PosI = g_FieldEntity[i].MoveEndI;
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep++;
-                                    g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame >
-                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
-                                        g_FieldEntity[i].animCurrentFrame = 0;
-                                    }
-                                }
+                                LADDER_STEP_FORWARD(g_FieldEntity[i]);
                             }
                         }
                     } else {
-                        if (g_FieldEntity[i].MoveStep == g_FieldEntity[i].MoveSteps) {
-                            g_FieldEntity[i].PosI = g_FieldEntity[i].MoveEndI;
-                            g_FieldEntity[i].ActionState = ACTION_DONE;
-                        } else {
-                            g_FieldEntity[i].MoveStep++;
-                            g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                            if (g_FieldEntity[i].animCurrentFrame >
-                                (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
-                                g_FieldEntity[i].animCurrentFrame = 0;
-                            }
-                        }
+                        LADDER_STEP_FORWARD(g_FieldEntity[i]);
                     }
                     g_FieldEntity[i].PosX = FieldCalcLinearStep(g_FieldEntity[i].MoveStartX, g_FieldEntity[i].MoveEndX,
                                                                 g_FieldEntity[i].MoveSteps, g_FieldEntity[i].MoveStep);
@@ -450,69 +439,21 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                     if (i == g_PlayerModelId && !g_FieldState.characterLock) {
                         if (!g_FieldEntity[i].ActionArg) {
                             if (activeKeys & PAD_LEFT) {
-                                if (!g_FieldEntity[i].MoveStep) {
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep--;
-                                    g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
-                                                                            << ANIM_FRAME_SHIFT;
-                                    }
-                                }
+                                LADDER_STEP_BACK(g_FieldEntity[i]);
                             }
                             if (activeKeys & PAD_RIGHT) {
-                                if (g_FieldEntity[i].MoveStep == g_FieldEntity[i].MoveSteps) {
-                                    g_FieldEntity[i].PosI = g_FieldEntity[i].MoveEndI;
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep++;
-                                    g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame >
-                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
-                                        g_FieldEntity[i].animCurrentFrame = 0;
-                                    }
-                                }
+                                LADDER_STEP_FORWARD(g_FieldEntity[i]);
                             }
                         } else {
                             if (activeKeys & PAD_RIGHT) {
-                                if (!g_FieldEntity[i].MoveStep) {
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep--;
-                                    g_FieldEntity[i].animCurrentFrame -= g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame < 0) {
-                                        g_FieldEntity[i].animCurrentFrame = g_FieldEntity[i].animLastFrame
-                                                                            << ANIM_FRAME_SHIFT;
-                                    }
-                                }
+                                LADDER_STEP_BACK(g_FieldEntity[i]);
                             }
                             if (activeKeys & PAD_LEFT) {
-                                if (g_FieldEntity[i].MoveStep == g_FieldEntity[i].MoveSteps) {
-                                    g_FieldEntity[i].PosI = g_FieldEntity[i].MoveEndI;
-                                    g_FieldEntity[i].ActionState = ACTION_DONE;
-                                } else {
-                                    g_FieldEntity[i].MoveStep++;
-                                    g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                                    if (g_FieldEntity[i].animCurrentFrame >
-                                        (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
-                                        g_FieldEntity[i].animCurrentFrame = 0;
-                                    }
-                                }
+                                LADDER_STEP_FORWARD(g_FieldEntity[i]);
                             }
                         }
                     } else {
-                        if (g_FieldEntity[i].MoveStep == g_FieldEntity[i].MoveSteps) {
-                            g_FieldEntity[i].PosI = g_FieldEntity[i].MoveEndI;
-                            g_FieldEntity[i].ActionState = ACTION_DONE;
-                        } else {
-                            g_FieldEntity[i].MoveStep++;
-                            g_FieldEntity[i].animCurrentFrame += g_FieldEntity[i].animSpeed;
-                            if (g_FieldEntity[i].animCurrentFrame >
-                                (g_FieldEntity[i].animLastFrame << ANIM_FRAME_SHIFT)) {
-                                g_FieldEntity[i].animCurrentFrame = 0;
-                            }
-                        }
+                        LADDER_STEP_FORWARD(g_FieldEntity[i]);
                     }
                     g_FieldEntity[i].PosX = FieldCalcLinearStep(g_FieldEntity[i].MoveStartX, g_FieldEntity[i].MoveEndX,
                                                                 g_FieldEntity[i].MoveSteps, g_FieldEntity[i].MoveStep);
@@ -696,16 +637,7 @@ static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* 
             if (access >= 0 && !((g_FieldState.blockedAccesses[access >> 3] >> (access % 8)) & 1)) {
                 *triangleId = access;
             } else {
-                blockedEdge->vx = vectors[0].vx;
-                blockedEdge->vy = vectors[0].vy;
-                blockedEdge->vz = vectors[0].vz;
-                if (vectors[0].vx * testProbe->vx + vectors[0].vy * testProbe->vy >= 0) {
-                    result = 8;
-                } else {
-                    result = -8;
-                }
-                g_BlockedTriangle = *triangleId;
-                g_BlockedEdge = 0;
+                STOP_AT_EDGE(0);
                 break;
             }
         } else if (cross2 < 0) {
@@ -713,16 +645,7 @@ static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* 
             if (access >= 0 && !((g_FieldState.blockedAccesses[access >> 3] >> (access % 8)) & 1)) {
                 *triangleId = access;
             } else {
-                blockedEdge->vx = vectors[1].vx;
-                blockedEdge->vy = vectors[1].vy;
-                blockedEdge->vz = vectors[1].vz;
-                if (vectors[1].vx * testProbe->vx + vectors[1].vy * testProbe->vy >= 0) {
-                    result = 8;
-                } else {
-                    result = -8;
-                }
-                g_BlockedTriangle = *triangleId;
-                g_BlockedEdge = 1;
+                STOP_AT_EDGE(1);
                 break;
             }
         } else if (cross3 < 0) {
@@ -730,16 +653,7 @@ static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* 
             if (access >= 0 && !((g_FieldState.blockedAccesses[access >> 3] >> (access % 8)) & 1)) {
                 *triangleId = access;
             } else {
-                blockedEdge->vx = vectors[2].vx;
-                blockedEdge->vy = vectors[2].vy;
-                blockedEdge->vz = vectors[2].vz;
-                if (vectors[2].vx * testProbe->vx + vectors[2].vy * testProbe->vy >= 0) {
-                    result = 8;
-                } else {
-                    result = -8;
-                }
-                g_BlockedTriangle = *triangleId;
-                g_BlockedEdge = 2;
+                STOP_AT_EDGE(2);
                 break;
             }
         }

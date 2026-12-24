@@ -5,6 +5,15 @@
 #include "field/field_private.h"
 #include "disc_files.h"
 
+// Fades out a copy of the screen in the vertical blank while the next part of the game loads.
+#define START_BG_FADE(type)                                                                                            \
+    SysFadeCopyScreen();                                                                                               \
+    g_FieldState.fadeType = type;                                                                                      \
+    g_BgFadeMode = type;                                                                                               \
+    g_FieldState.fadeAdjust = 0;                                                                                       \
+    g_VSyncFlag = 0;                                                                                                   \
+    g_VSyncRenderMode = VSYNC_RENDER_BG_FADE
+
 // Map 0 is a dummy, maps 1 to 64 are the exits to the world map
 #define NUM_WORLD_EXITS 64
 
@@ -172,12 +181,7 @@ void FIELD_Main(void) {
         g_FieldPreloadMapId = 0;
         if ((g_PrevGameState == GAMESTATE_FIELD || g_PrevGameState == GAMESTATE_WORLD) &&
             g_FieldState.fadeType == FFT_INSTANT) {
-            SysFadeCopyScreen();
-            g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
-            g_BgFadeMode = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
-            g_FieldState.fadeAdjust = 0;
-            g_VSyncFlag = 0;
-            g_VSyncRenderMode = VSYNC_RENDER_BG_FADE;
+            START_BG_FADE(FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE);
         }
         if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
             g_FieldScriptsP = &FIELD_DAT_HEADER->scripts;
@@ -279,12 +283,7 @@ void FIELD_Main(void) {
 #if defined(RETAIL) || defined(RETAIL_JP)
             if ((u16)g_FieldCurrentMap - 1U < NUM_WORLD_EXITS) {
                 g_GameState = GAMESTATE_WORLD;
-                SysFadeCopyScreen();
-                g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
-                g_BgFadeMode = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
-                g_FieldState.fadeAdjust = 0;
-                g_VSyncFlag = 0;
-                g_VSyncRenderMode = VSYNC_RENDER_BG_FADE;
+                START_BG_FADE(FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE);
                 break;
             }
 #endif
@@ -321,12 +320,7 @@ void FIELD_Main(void) {
             break;
         }
         if (g_GameState == GAMESTATE_MENU) {
-            SysFadeCopyScreen();
-            g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_MENU;
-            g_BgFadeMode = FFT_SYS_FADE_TO_BLACK_MENU;
-            g_FieldState.fadeAdjust = 0;
-            g_VSyncFlag = 0;
-            g_VSyncRenderMode = VSYNC_RENDER_BG_FADE;
+            START_BG_FADE(FFT_SYS_FADE_TO_BLACK_MENU);
             break;
         }
         if (g_GameState == GAMESTATE_MENU_COMMAND || g_GameState == GAMESTATE_LOAD_INSTR2) {

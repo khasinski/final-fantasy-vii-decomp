@@ -11,6 +11,13 @@
 #define PREEMPTIVE_MASTERED(x) (((x) & 0x80) != 0)
 #define ENCOUNTER_PROB(x) ((x) >> 10)
 #define ENCOUNTER_MASTERED_PROB(x) ((x) >> 11) // Half the chance if player has equipped mastered Pre-emptive materia.
+// Encounters that put the party at a disadvantage
+#define ADD_AMBUSH_PROB(prob, encounter)                                                                               \
+    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {                                                                      \
+        prob += ENCOUNTER_PROB(encounter);                                                                             \
+    } else {                                                                                                           \
+        prob += ENCOUNTER_MASTERED_PROB(encounter);                                                                    \
+    }
 #define ENCOUNTER_ID(x) ((x) & 0x3FF)
 
 static u8 FieldGetRandomU8FromList(void) {
@@ -79,22 +86,14 @@ void FieldBattleCheck(void) {
     prob = 0;
     rand = FieldGetNextRandomU8() >> 2;
     // Back attack 1.
-    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {
-        prob += ENCOUNTER_PROB(encTable->special[0]);
-    } else {
-        prob += ENCOUNTER_MASTERED_PROB(encTable->special[0]);
-    }
+    ADD_AMBUSH_PROB(prob, encTable->special[0]);
     if (rand < prob) {
         g_FieldState.eventCmdParam = ENCOUNTER_ID(encTable->special[0]);
         g_BattleModeFlags = 0;
         return;
     }
     // Back attack 2.
-    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {
-        prob += ENCOUNTER_PROB(encTable->special[1]);
-    } else {
-        prob += ENCOUNTER_MASTERED_PROB(encTable->special[1]);
-    }
+    ADD_AMBUSH_PROB(prob, encTable->special[1]);
     if (rand < prob) {
         g_FieldState.eventCmdParam = ENCOUNTER_ID(encTable->special[1]);
         g_BattleModeFlags = 0;
@@ -107,11 +106,7 @@ void FieldBattleCheck(void) {
         return;
     }
     // Attacked from both sides.
-    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {
-        prob += ENCOUNTER_PROB(encTable->special[3]);
-    } else {
-        prob += ENCOUNTER_MASTERED_PROB(encTable->special[3]);
-    }
+    ADD_AMBUSH_PROB(prob, encTable->special[3]);
     if (rand < prob) {
         g_FieldState.eventCmdParam = ENCOUNTER_ID(encTable->special[3]);
         return;
