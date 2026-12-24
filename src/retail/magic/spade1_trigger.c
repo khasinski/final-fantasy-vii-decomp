@@ -6,7 +6,7 @@ void MagicCardTrigger(void) {
     MagicCardEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
-        if (effect->frame == 90) {
+        if (effect->frame == CARD_RESOLVE_FRAME) {
             if (g_MagicCardOrigin.pad >= 0x400 && g_MagicCardOrigin.pad < 0xC00) {
                 BattleSpawnFloatingIcon(g_MagicFirstTarget, 0x115);
             } else {

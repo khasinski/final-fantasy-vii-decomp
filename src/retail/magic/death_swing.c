@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
+#include "geometry.h"
 
 // The red trail that the blade of the scythe leaves in the air. A swing keeps the last places of the blade in a ring;
 // the parts between them fade with their age. The blow at one target leaves straight quads, the sweep over a group
@@ -13,8 +14,6 @@
 #define FAN_INNER_SPEED 800
 #define FAN_OUTER_SPEED 1600
 #define ARC_SHIFT 7 // an arc is an angle of 0x80
-
-#define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
 typedef struct {
     SVECTOR grip;

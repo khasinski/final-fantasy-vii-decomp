@@ -6,7 +6,7 @@
 
 #define ROCK_RADIUS 1450
 
-// Break: rings run over the ground, and a rock rises out of it and bursts.
+// Quake3: rings run over the ground, and a rock rises out of it and bursts.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -21,7 +21,7 @@ typedef struct {
     s16 pad1A;
     s16 flash; // flashes started so far
     s16 pad1E;
-} MagicBreakEffect;
+} MagicQuake3Effect;
 
 #define ROCK_VERTICES 97
 
@@ -51,7 +51,7 @@ typedef struct {
 
 #define ROCK_WORK ((RockWork*)0x1F800000)
 
-extern MagicBreakEffect g_BattleEffectSlots[];
+extern MagicQuake3Effect g_BattleEffectSlots[];
 extern MagicShard g_MagicShards[];
 extern s32 g_MagicRockModel[];
 extern SVECTOR g_MagicRockStart[ROCK_VERTICES];

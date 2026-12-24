@@ -175,7 +175,7 @@ void MagicUpdatePath(void) {
         child->velocity.vy = 0;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HEART_FRAMES) {
         for (i = 0; i < BUBBLE_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
             BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);

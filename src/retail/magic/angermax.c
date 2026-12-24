@@ -6,7 +6,6 @@
 #define SPARK_FRAMES 5
 #define SPARKS 15
 #define SWING_SOUND_FRAME 8
-#define NO_TARGET 0xFF // ends g_BattleTargetSlots
 
 extern ModelRenderDesc g_MagicHit;
 extern SpriteRenderDesc g_MagicFlash;
@@ -208,7 +207,7 @@ void MagicUpdateHits(void) {
     }
     if (effect->frame == g_MagicHitFrames[effect->startFrame]) {
         g_MagicTarget = g_BattleTargetSlots[effect->startFrame];
-        if (g_MagicTarget != NO_TARGET) {
+        if (g_MagicTarget != TARGET_LIST_END) {
             BattleEffectRegister(MagicDrawBlade);
             MagicSpawnHit(g_MagicTarget);
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);

@@ -5,7 +5,6 @@
 #include "geometry.h"
 
 #define FIXED_ONE 4096
-#define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
 // The angle and the axis of the rotation from one unit vector to another. The cross product gives the axis and the
 // sine.

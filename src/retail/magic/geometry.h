@@ -4,6 +4,8 @@
 #include <common.h>
 #include <libgte.h>
 
+#define FIXED_MUL(a, b) (((a) * (b)) >> 12)
+
 // Where the models of thrown and shot things point before MagicGetRotationAxis turns them
 extern VECTOR g_MagicForward;
 

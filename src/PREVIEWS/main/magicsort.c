@@ -36,14 +36,14 @@ void SysSortMagicInUnitStructure(s32 partyId) {
     order = CONFIG_MAGIC_ORDER(Savemap.config);
     for (i = 0; i < NUM_MAGICS; i++) {
         copy[i] = magic[i];
-        if (magic[i].id != 0xFF) {
+        if (magic[i].id != MAGIC_NONE) {
             index[magic[i].id] = i;
         }
-        magic[i].id = 0xFF;
+        magic[i].id = MAGIC_NONE;
     }
     for (i = 0; i < SORT_GROUPS; i++) {
         for (j = SORT_GROUP_SIZE - 1; j >= 0; j--) {
-            grid[i][j] = 0xFF;
+            grid[i][j] = MAGIC_NONE;
         }
     }
 #ifdef RETAIL_JP
@@ -54,17 +54,17 @@ void SysSortMagicInUnitStructure(s32 partyId) {
         grid[g_MagicGroupOrders[order][SORT_GROUP(g_MagicSortPlaces[i])]][SORT_POSITION(g_MagicSortPlaces[i])] = i;
     }
     for (i = NUM_MAGICS - 1; i >= 0; i--) {
-        known[i] = 0xFF;
+        known[i] = MAGIC_NONE;
     }
     for (i = 0; i < NUM_MAGICS; i++) {
         id = copy[i].id;
-        if (id != 0xFF) {
+        if (id != MAGIC_NONE) {
             known[id] = id;
         }
     }
     for (i = 0; i < SORT_GROUPS; i++) {
         for (j = 0; j < SORT_GROUP_SIZE; j++) {
-            if (grid[i][j] != 0xFF) {
+            if (grid[i][j] != MAGIC_NONE) {
                 grid[i][j] = known[grid[i][j]];
             }
         }
@@ -73,9 +73,9 @@ void SysSortMagicInUnitStructure(s32 partyId) {
     for (i = 0; i < SORT_GROUPS; i++) {
         for (j = 0; j < SORT_GROUP_SIZE; j += 3) {
             row = &grid[i][j];
-            if ((row[0] & row[1] & row[2]) != 0xFF) {
+            if ((row[0] & row[1] & row[2]) != MAGIC_NONE) {
                 for (n = 0; n < 3; n++) {
-                    if (row[n] != 0xFF) {
+                    if (row[n] != MAGIC_NONE) {
                         magic[dst] = copy[index[row[n]]];
                     }
                     dst++;
@@ -85,7 +85,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
     }
     for (i = 0; i < SUMMON_END; i++) {
         n = magic[i].id;
-        if (n != 0xFF) {
+        if (n != MAGIC_NONE) {
             if (i >= NUM_MAGICS) {
                 n += SUMMON_START;
             }

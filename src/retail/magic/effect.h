@@ -56,6 +56,9 @@ typedef struct {
 #define STAGE_HIDE_GROUND 0x4
 #define STAGE_HIDE_RAIN 0x8
 
+// Sentinel ending g_BattleTargetSlots
+#define TARGET_LIST_END 0xFF
+
 // Bit 15 of SpriteRenderDesc.frameIndex: clutBias is added to the palette of each quad, else it is ignored.
 #define SPRITE_CLUT_BIAS 0x8000
 

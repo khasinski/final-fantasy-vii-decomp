@@ -22,7 +22,7 @@ void MagicDrawFlash(void) {
     SVECTOR corners[4];
     s32 p;
     s32 flag;
-    MagicBreakEffect* effect = CURRENT_EFFECT;
+    MagicQuake3Effect* effect = CURRENT_EFFECT;
     POLY_FT4* poly;
     s32 otz;
 
@@ -70,7 +70,7 @@ void MagicDrawRing(void) {
     SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
     VECTOR scale;
-    MagicBreakEffect* effect = CURRENT_EFFECT;
+    MagicQuake3Effect* effect = CURRENT_EFFECT;
     s32 width;
 
     rotation.vx = 0;
@@ -111,9 +111,9 @@ void MagicDrawRing(void) {
 }
 
 void MagicUpdateBreakAll(void) {
-    MagicBreakEffect* effect;
-    MagicBreakEffect* child;
-    MagicBreakEffect* wave;
+    MagicQuake3Effect* effect;
+    MagicQuake3Effect* child;
+    MagicQuake3Effect* wave;
 
     if (!g_BattlePaused) {
         effect = CURRENT_EFFECT;
@@ -181,8 +181,8 @@ void MagicUpdateBreakAll(void) {
 }
 
 void MagicUpdateBreak(void) {
-    MagicBreakEffect* effect;
-    MagicBreakEffect* child;
+    MagicQuake3Effect* effect;
+    MagicQuake3Effect* child;
 
     if (!g_BattlePaused) {
         effect = CURRENT_EFFECT;
@@ -225,7 +225,7 @@ void MagicUpdateBreak(void) {
 }
 
 void MagicBeginAnimation(void) {
-    MagicBreakEffect* effect;
+    MagicQuake3Effect* effect;
     RockWork* work;
     s32 count;
     s32 target;

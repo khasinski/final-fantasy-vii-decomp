@@ -10,7 +10,7 @@ void MagicDrawWave(void) {
     SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
     VECTOR scale;
-    MagicBreakEffect* effect = CURRENT_EFFECT;
+    MagicQuake3Effect* effect = CURRENT_EFFECT;
     s32 size;
 
     rotation.vx = 0;
