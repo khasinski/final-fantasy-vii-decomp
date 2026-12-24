@@ -30,7 +30,7 @@ typedef struct {
     s16 radius; // of a star: its size
     s16 scale;
     s16 distance;
-    s16 rise;
+    s16 descent;
     s16 pad18[4];
 } MagicOrbitEffect;
 
@@ -42,20 +42,18 @@ typedef struct {
     s16 angle;
     s16 pad16;
     s16 radius;
-    s16 rise;
+    s16 descent;
     s16 state;
     s16 timer; // since the hit
 } MagicHopEffect;
 
-enum { HOP_APPEAR, HOP_RISE, HOP_APPROACH, HOP_ATTACK, HOP_BOUNCE, HOP_LEAVE, HOP_GONE };
+enum { HOP_APPEAR, HOP_DESCEND, HOP_APPROACH, HOP_ATTACK, HOP_BOUNCE, HOP_LEAVE, HOP_GONE };
 
 #define HEAD_BONE 10 // of boneIndices
 #define STAR_SCALE 0xAAA
-#define STAR_FALL_FRAME 17 // the doll has risen by then
-#define RISE_FRAMES 16
-#define RISE_SPEED 42
-
-#define EFFECT_MODEL 3 // g_BattleModels entry of the doll
+#define STAR_FALL_FRAME 17 // the doll has come down by then
+#define DESCENT_FRAMES 16
+#define DESCENT_SPEED 42 // the doll floats down by this in a frame, and up again when it leaves a group
 
 extern MagicStarEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;

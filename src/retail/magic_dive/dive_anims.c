@@ -54,7 +54,7 @@ SVECTOR g_MagicBurstTo[BURST_VERTICES] = {
     {-2045, 0, -1180}, {0, 0, 0},
 };
 
-SPRITE_ANIM(8) g_MagicDrops = {
+SPRITE_ANIM(8) g_MagicSparkAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(7), 2, TEXTURE_PAGE, PALETTE_112(0)),
     },

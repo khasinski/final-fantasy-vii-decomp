@@ -28,7 +28,7 @@ void MagicBeginDoll(void) {
     effect->pos.vy = head.vy - 0x460;
     effect->angle = g_BattleModels[g_MagicCaster].rootRot.vy;
     effect->radius = 0x460;
-    effect->rise = RISE_SPEED;
+    effect->descent = DESCENT_SPEED;
     effect->state = HOP_APPEAR;
     effect->timer = 99; // not hit yet
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[HEAD_BONE], &g_MagicTargetHead);
