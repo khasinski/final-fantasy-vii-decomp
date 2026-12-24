@@ -4,8 +4,8 @@
 #include "../magic/gaisei.h"
 
 extern SpriteAnim g_GaiseiDebrisAnim;
-extern SpriteAnim g_GaiseiSmokeAnim0;
-extern SpriteAnim g_GaiseiSmokeAnim1;
+extern SpriteAnim g_GaiseiFlameAnim;
+extern SpriteAnim g_GaiseiSmokeAnim;
 extern s32 g_GaiseiBlastModel[];
 extern s32 g_GaiseiGlowModel[];
 extern s32 g_GaiseiGroundModel[]; // g_MagicGroundModel of the code
@@ -16,7 +16,7 @@ RECT g_MagicUnusedArea = {768, 0, 128, 128};
 SpriteRenderDesc g_MagicDebris = {&g_GaiseiDebrisAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSmoke = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 #ifndef RETAIL_JP
-SpriteAnim* g_MagicSmokeAnims[2] = {&g_GaiseiSmokeAnim0, &g_GaiseiSmokeAnim1};
+SpriteAnim* g_MagicSmokeAnims[2] = {&g_GaiseiFlameAnim, &g_GaiseiSmokeAnim};
 #endif
 SVECTOR g_MagicBlastAngles = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {g_GaiseiBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
@@ -36,6 +36,7 @@ s16 g_MagicFlashLevel = 128;
 // not used
 ModelRenderDesc g_MagicUnusedModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 RECT g_MagicPageArea = {832, 0, 192, 256};
-RECT g_MagicPageSource = {0, 10400, 0, 0};
-u16 g_MagicPicturePixels[2] = {0x8000, 0x8000}; // black
+RECT g_MagicPageSource = {0, 10400, 0, 0}; // only y is read: how far away the ground is drawn
+// Black with the bit for translucency. The second one is the texel of g_MagicStageCover.
+u16 g_MagicPicturePixels[2] = {0x8000, 0x8000};
 RECT g_MagicPicture = {830, 255, 2, 1};

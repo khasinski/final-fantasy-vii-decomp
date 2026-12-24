@@ -5,7 +5,7 @@
 
 #define DEATH_BLADES 16
 #define DEATH_SLASHES 8 // of the blades a swing keeps
-#define DEATH_SKULLS 144
+#define DEATH_PUFFS 144
 
 // The two ends of the scythe's blade in one frame.
 typedef struct {

@@ -6,7 +6,7 @@
 
 #define SHARD g_MagicShards[barrier][faces]
 
-extern s16 g_MagicShardFade[SHARD_FRAMES];
+extern s16 g_MagicShardFade[SHARD_FRAMES + 1];
 
 // The barrier is half a sphere with its rim at z 0: the shards of the middle break off first and fly fastest.
 static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {

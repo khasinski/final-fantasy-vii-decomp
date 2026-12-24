@@ -7,7 +7,7 @@ extern VECTOR g_MagicPagePos;
 
 void MagicCopyGround(RECT* source, RECT* area);
 
-// The two kinds of smoke
+// The two kinds of puff: a flame and smoke
 #ifdef RETAIL_JP
 typedef struct {
     SpriteAnim* anims[2];
