@@ -210,7 +210,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             (&db_fadeTile[buf])->x0 = PIC_X;
             (&db_fadeTile[buf])->y0 = HINT_Y;
             (&db_fadeTile[buf])->w = PIC_WIDTH;
-            (&db_fadeTile[buf])->h = 448;
+            (&db_fadeTile[buf])->h = GAMEOVER_END_Y;
             AddPrim(&db_ot[buf], &db_fadeTile[buf]);
             SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
             AddPrim(&db_ot[buf], &db_drMode[buf]);

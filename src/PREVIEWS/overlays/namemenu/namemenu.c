@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
+#include "menu/levelup.h"
 
 #ifdef NAME_MENU_LATIN
 #define NAME_LEN 9
@@ -43,25 +44,6 @@ typedef enum {
     NAME_COMMAND_DEFAULT,
     NUM_NAME_COMMANDS,
 } NameCommand;
-
-// A character being levelled up. Stats 0..5 are the primary stats, 6 is HP
-// and 7 is MP, in SavePartyMember order.
-typedef struct {
-    s32 tier; // level bracket, 0..7, indexes the growth curve
-    u8 charId;
-    u8 level;
-    u8 pad[2];
-    u16 baseStat[8];
-    u16 stat[8];
-    u8* curve;
-    u32 expStart;
-    u32 exp;
-    s32 expGain;
-    s32 startLevelExp;
-    s32 nextLevelExp[16];
-    u32 expLevelStart;
-    u32 expLevelEnd;
-} LevelUpRow;
 
 void JoinParty(SavePartyMember* member);
 
@@ -663,6 +645,17 @@ static void EraseLetter(void) {
     }
 }
 
+typedef enum {
+    NAME_CHEAT_ITEMS = 0,
+    NAME_CHEAT_MAGIC = 1,
+    NAME_CHEAT_SUMMON = 2,
+    NAME_CHEAT_COMMAND = 3,
+    NAME_CHEAT_BAHAMUT = 4,
+} NameCheatId;
+
+// Subtracting 0x100 sets the upper 24 bits to 0xFFFFFF (MATERIA_AP_MASTER).
+#define MATERIA_MASTERED(id) ((id) - 0x100)
+
 // Gives items or materia when the character has been given a cheat name (unused in the original; s32 return matches codegen).
 s32 CheckCheatName(s32 cheat) {
     s32 i;
@@ -674,27 +667,27 @@ s32 CheckCheatName(s32 cheat) {
         }
         if (i == NAME_LEN - 1) {
             switch (cheat) {
-            case 0:
+            case NAME_CHEAT_ITEMS:
                 FillInventory();
                 break;
-            case 1:
+            case NAME_CHEAT_MAGIC:
                 for (j = 0; j < LEN(g_CheatMagicMateria); j++) {
-                    SysMenuAddMateria(g_CheatMagicMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatMagicMateria[j]));
                 }
                 break;
-            case 2:
+            case NAME_CHEAT_SUMMON:
                 for (j = 0; j < LEN(g_CheatSummonMateria); j++) {
-                    SysMenuAddMateria(g_CheatSummonMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatSummonMateria[j]));
                 }
                 break;
-            case 3:
+            case NAME_CHEAT_COMMAND:
                 for (j = 0; j < LEN(g_CheatCommandMateria); j++) {
-                    SysMenuAddMateria(g_CheatCommandMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatCommandMateria[j]));
                 }
                 break;
-            case 4:
+            case NAME_CHEAT_BAHAMUT:
                 for (j = 0; j < LEN(g_CheatBahamutMateria); j++) {
-                    SysMenuAddMateria(g_CheatBahamutMateria[j] - 0x100);
+                    SysMenuAddMateria(MATERIA_MASTERED(g_CheatBahamutMateria[j]));
                 }
                 break;
             }

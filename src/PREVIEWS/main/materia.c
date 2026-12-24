@@ -2135,10 +2135,10 @@ static void SysInitPlayerTempStat(u8 partyId, ActiveCharacterData* chr) {
     g_TempStats.expRate = party_char->expRate;
     g_TempStats.coverChance = party_char->coverChance;
     party_char->characterFlags = 0;
-    g_TempStats.physAttack = SysGetPlayerBaseAttackDefense(partyId, 0);
-    g_TempStats.physDefence = SysGetPlayerBaseAttackDefense(partyId, 1);
-    g_TempStats.magAttack = SysGetPlayerBaseAttackDefense(partyId, 2);
-    g_TempStats.magDefence = SysGetPlayerBaseAttackDefense(partyId, 3);
+    g_TempStats.physAttack = SysGetPlayerBaseAttackDefense(partyId, EQUIP_ATTACK);
+    g_TempStats.physDefence = SysGetPlayerBaseAttackDefense(partyId, EQUIP_DEFENCE);
+    g_TempStats.magAttack = SysGetPlayerBaseAttackDefense(partyId, EQUIP_MAGIC_ATTACK);
+    g_TempStats.magDefence = SysGetPlayerBaseAttackDefense(partyId, EQUIP_MAGIC_DEFENCE);
     SysAddCommandToTemp(CMD_ATTACK);
     SysAddCommandToTemp(CMD_ITEM);
     for (i = 0; i < LEN(g_FieldBonuses); i++) {

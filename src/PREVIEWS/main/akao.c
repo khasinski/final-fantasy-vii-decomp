@@ -3211,8 +3211,8 @@ void AkaoUpdateGlobalSlides(void) {
     AkaoChannel* channel;
     AkaoChannel* sound;
     u32* config;
-    AkaoVoiceAttr* musicMask;
-    AkaoVoiceAttr* soundMask;
+    AkaoVoiceAttr* newMask;
+    AkaoVoiceAttr* oldMask;
     AkaoCrossfade* state;
     u16* current;
 
@@ -3304,15 +3304,16 @@ void AkaoUpdateGlobalSlides(void) {
         sound = &g_Channels[AKAO_NUM_VOICES];
         state = g_AkaoCrossfade;
         mask = 1;
+        // config points at g_AkaoBgmLanes[1].activeMask (offset 4) so (config - 1) recovers &g_AkaoBgmLanes[1] for matching codegen.
         config = &g_AkaoBgmLanes[1].activeMask;
-        musicMask = &sound[-AKAO_NUM_VOICES].voiceAttr;
-        soundMask = &sound->voiceAttr;
+        newMask = &sound[-AKAO_NUM_VOICES].voiceAttr;
+        oldMask = &sound->voiceAttr;
         do {
             if (state->steps) {
                 state->steps--;
                 state->volume += state->volumeStep;
-                soundMask->mask |= AKAO_UPDATE_SPU_VOICE;
-                musicMask->mask |= AKAO_UPDATE_SPU_VOICE;
+                oldMask->mask |= AKAO_UPDATE_SPU_VOICE;
+                newMask->mask |= AKAO_UPDATE_SPU_VOICE;
                 if (!state->steps && (mask & g_Channel2VoiceMask)) {
                     g_Channel2VoiceMask ^= mask;
                     if (mask & ((AkaoChannelConfig*)(config - 1))->activeMask) {
@@ -3322,7 +3323,7 @@ void AkaoUpdateGlobalSlides(void) {
                         ((AkaoChannelConfig*)(config - 1))->offMask |= mask;
                     }
                     if (mask & g_AkaoBgmLanes[0].activeMask) {
-                        musicMask->mask |= (AKAO_UPDATE_SPU_BASE | SPU_VOICE_PITCH);
+                        newMask->mask |= (AKAO_UPDATE_SPU_BASE | SPU_VOICE_PITCH);
                         ((AkaoChannelConfig*)(config - 1))[-1].onMask |=
                             mask & ((AkaoChannelConfig*)(config - 1))[-1].keyedMask;
                     }
@@ -3331,9 +3332,9 @@ void AkaoUpdateGlobalSlides(void) {
                     state->steps = remaining;
                 }
                 mask <<= 1;
-                soundMask = (AkaoVoiceAttr*)((u8*)soundMask + sizeof(AkaoChannel));
+                oldMask = (AkaoVoiceAttr*)((u8*)oldMask + sizeof(AkaoChannel));
                 sound++;
-                musicMask = (AkaoVoiceAttr*)((u8*)musicMask + sizeof(AkaoChannel));
+                newMask = (AkaoVoiceAttr*)((u8*)newMask + sizeof(AkaoChannel));
                 state++;
             } else {
                 break;

@@ -33,7 +33,7 @@ typedef struct {
     s32 disc;
     CdlLOC loc;
     size_t sectors;
-    u8 pad[0x10];
+    u8 pad[0x10]; // matches CdlFILE.name layout
     u_long* dst;
     void (*callback)(void);
 } CdRequest;

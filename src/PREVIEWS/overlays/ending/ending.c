@@ -1067,6 +1067,7 @@ static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(En
         node = node->next;
     } while (node->next);
 
+    // Tail insertion repeated outside the loop for matching codegen.
     if (prio > node->prio) {
         newNode->id = id;
         newNode->fn = fn;

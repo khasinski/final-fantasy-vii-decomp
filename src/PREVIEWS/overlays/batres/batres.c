@@ -1,31 +1,13 @@
 //! PSYQ=3.3 CC1=2.7.2
 
 #include "battle/battle.h"
+#include "menu/levelup.h"
 
-// A party member's row on the results screen. Gauges 0..5 are the primary
-// stats, 6 is HP and 7 is MP, in SavePartyMember order.
-typedef struct {
-    s32 tier; // level bracket, 0..7, indexes the growth curve
-    u8 charId;
-    u8 level;
-    u8 pad0;
-    u8 pad1;
-    u16 baseStat[8];
-    u16 stat[8];
-    u8* curve;
-    u32 expStart;
-    u32 exp;
-    s32 expGain;
-    s32 startLevelExp;
-    s32 nextLevelExp[16];
-    u32 expLevelStart;
-    u32 expLevelEnd;
-} BatresRow;
+typedef LevelUpRow BatresRow;
 
 #define NUM_CHAR_RECORDS LEN(Savemap.party)
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
-#define LEVEL_BAR_WIDTH 61
 
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)

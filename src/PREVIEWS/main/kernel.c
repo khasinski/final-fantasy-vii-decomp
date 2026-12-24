@@ -572,6 +572,7 @@ s32 SysGetLimitCmdId(s32 charId, s32 limitIndex) {
 
     cmdId = LIMIT_CMD_NONE;
     if (charId >= 0 && charId < NUM_CHARACTERS) {
+        // Explicit (limitIndex + addr) order required for matching codegen.
         u32 addr = (u32)g_CharacterTable[charId].limitCmdId;
         cmdId = *(u8*)(limitIndex + addr) - LIMIT_START;
     }

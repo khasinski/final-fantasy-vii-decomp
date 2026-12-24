@@ -566,7 +566,7 @@ static void TitleInit(void) {
 #endif
 
 static s32 TitleUpdate(s32 counter) {
-    RECT windowRect;
+    MenuRect windowRect;
     RECT clipRect;
     s32 slotIndex;
     s32 formatStatus;

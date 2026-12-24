@@ -451,9 +451,6 @@ u16 SysMenuGetInventoryRestrictionMask(s32 itemId) {
     return g_AccessoryTable[itemId - INV_TYPE_ACCESSORY_START].restrictionMask;
 }
 
-// Kinds of SysGetPlayerBaseAttackDefense
-enum { EQUIP_ATTACK, EQUIP_DEFENCE, EQUIP_MAGIC_ATTACK, EQUIP_MAGIC_DEFENCE };
-
 s32 SysGetPlayerBaseAttackDefense(s32 partyId, s32 kind, s32 fallback) {
     s32 charId;
 
