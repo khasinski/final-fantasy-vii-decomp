@@ -10,7 +10,7 @@ long SpuClearReverbWorkArea(long rev_mode) {
     void (* volatile callback)();
     s32 oldTransmode;
     s32 dstAddr;
-    s32 var_s3;
+    s32 more;
     s32 transmodeCleared;
     unsigned size;
     unsigned length;
@@ -33,17 +33,17 @@ long SpuClearReverbWorkArea(long rev_mode) {
         _spu_transMode = 0;
         transmodeCleared = 1;
     }
-    var_s3 = 1;
+    more = 1;
     if (_spu_transferCallback != 0) {
         callback = _spu_transferCallback;
         _spu_transferCallback = 0;
     }
-    while (var_s3 != 0) {
+    while (more != 0) {
         size = length;
         if (length > 0x400) {
             size = 0x400;
         } else {
-            var_s3 = 0;
+            more = 0;
         }
         _spu_t(2, dstAddr);
         _spu_t(1);
