@@ -10,9 +10,9 @@ void HighwayObjectsInit(void) {
         g_HighwayObjects[i].index = -1;
         g_HighwayObjects[i].active = 0;
     }
-    g_HighwayNextFreeObject = 0;
-    for (i = 0; i < LEN(g_HighwayObjectFreeList); i++) {
-        g_HighwayObjectFreeList[i] = i + 1;
+    g_RideNextFreeObject = 0;
+    for (i = 0; i < LEN(g_RideObjectFreeList); i++) {
+        g_RideObjectFreeList[i] = i + 1;
     }
 }
 
@@ -21,9 +21,9 @@ s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex) {
     s16 index;
     s16 modelId;
 
-    if (g_HighwayObjectCount < LEN(g_HighwayObjects) - 1) {
-        g_HighwayObjectCount++;
-        index = HighwayObjectIndexAlloc();
+    if (g_RideObjectCount < LEN(g_HighwayObjects) - 1) {
+        g_RideObjectCount++;
+        index = RideObjectIndexAlloc();
         g_HighwayObjects[index] = *spawn;
         modelId = spawn->modelId;
         g_HighwayObjects[index].active = 1;
@@ -42,30 +42,7 @@ s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex) {
     return index;
 }
 
-// Free an object and its node, like JetObjectFree.
-inline void HighwayObjectFree(HighwayObject* object) {
-    if (object->index != -1) {
-        g_HighwayObjectCount--;
-        RideNodeFree(object->node);
-        HighwayObjectIndexFree(object->index);
-        object->index = -1;
-        object->active = 0;
-    }
-}
-
-s16 HighwayObjectIndexAlloc(void) {
-    s16 index;
-
-    index = g_HighwayNextFreeObject;
-    g_HighwayNextFreeObject = g_HighwayObjectFreeList[index];
-
-    return index;
-}
-
-void HighwayObjectIndexFree(s16 index) {
-    g_HighwayObjectFreeList[index] = g_HighwayNextFreeObject;
-    g_HighwayNextFreeObject = index;
-}
+#include "../ride_objects.inc"
 
 void HighwayObjectsUpdate(HighwayBuffer* db) {
     VECTOR unused; // Only the size of the stack frame shows it; before or behind the other locals makes no difference.
@@ -85,7 +62,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
         order = 2;
         drawMode = 0;
         switch (obj->type) {
-        case HIGHWAY_OBJECT_SMOKE:
+        case HIGHWAY_OBJECT_TRAIL:
             state = &g_HighwayRiders[obj->riderIndex].state;
             if (!obj->initialized) {
                 obj->initialized = 1;
@@ -100,7 +77,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
             obj->verticalOffset += rand() % 20;
             obj->position.vy -= obj->verticalOffset;
             if (obj->age > 10) {
-                HighwayObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case HIGHWAY_OBJECT_CRASH_FLASH:
@@ -116,7 +93,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
             obj->node->model = g_RideModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 3) {
-                HighwayObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case HIGHWAY_OBJECT_FLASH:
@@ -132,7 +109,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
             obj->node->model = g_RideModelTable[obj->currentModel];
             obj->age++;
             if (obj->age >= 2) {
-                HighwayObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         case HIGHWAY_OBJECT_TUMBLE:
@@ -149,22 +126,11 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
             obj->verticalOffset++;
             obj->age++;
             if (obj->age > 60) {
-                HighwayObjectFree(obj);
+                RideObjectFree(obj);
             }
             break;
         }
-        obj->node->m.t[0] = obj->position.vx;
-        obj->node->m.t[1] = obj->position.vy;
-        obj->node->m.t[2] = obj->position.vz;
-        if (!order) {
-            RotMatrixYXZ(&obj->rotation, &obj->node->m);
-        }
-        if (order == 1) {
-            RotMatrixZYX(&obj->rotation, &obj->node->m);
-        }
-        if (order == 2) {
-            RotMatrix(&obj->rotation, &obj->node->m);
-        }
+        RIDE_PLACE_OBJECT(obj, order);
         if (!drawMode) {
             HighwayDrawNode(db, obj->node, (s16)otIndex, 0);
         }

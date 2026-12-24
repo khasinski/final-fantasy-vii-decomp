@@ -279,8 +279,9 @@ void HighwayRecordVSync(void) { g_HighwayLastVSync = VSync(1); }
         poly++;                                                                                                        \
     }
 
-// Draw the road and its walls. Pieces near the camera are split against the distortion of the textures: into eight
-// parts below ROAD_EIGHTHS_DEPTH, into halves below ROAD_HALVES_DEPTH.
+// Draw the road and its walls. Pieces near the camera are split against the distortion of the textures: the road into
+// eight parts below ROAD_EIGHTHS_DEPTH and into halves below ROAD_HALVES_DEPTH, the walls only below ROAD_EIGHTHS_DEPTH
+// into an upper and a lower half.
 void HighwayDrawRoad(HighwayBuffer* db) {
     HighwayRoadSegment* seg;
     HighwayRoadSegment* rec;
