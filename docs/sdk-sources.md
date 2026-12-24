@@ -60,3 +60,16 @@ project was read to understand the code; nothing was copied from a project witho
 
 Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls of the BIOS (`A07`-`A91`, `C57`-`C173`,
 `L10`), 16 bytes each, and the corrections of the kernel in `libcard` (`PATCH.OBJ`, `END.OBJ`).
+
+## The demos
+
+`PREVIEWS` and `SAMPLER` link the same files; `configs/<VERSION>/main.yaml` lists them.
+
+- `PREVIEWS` has the library of the releases: every C file above that it contains matches without a change.
+- `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
+  have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
+  `s_sca.c`, `s_srmp.c` and `libspu_private.h`. `SPU.OBJ`, `S_INI.OBJ`, `SPRINTF.OBJ`, `COUNTER.OBJ` and some other
+  parts of `libspu` differ more and are still split from the executable.
+- `src/SAMPLER/main/psxsdk/libgte/matrix.c` (`EigenMatrix`, `MatrixNormal_2` and others) is compiled C, not assembly
+  written as C: it has no inline assembly and cc1 2.6.3 gives its bytes from plain loops and structures. Only this demo
+  links it, so it has no counterpart in `src/retail`.
