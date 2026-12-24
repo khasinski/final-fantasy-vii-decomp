@@ -23,6 +23,8 @@ static SPRITE_ANIM(1) s_BlastGlowAnim = {
     },
 };
 
+// MagicDrawWave asks for 16 frames, and BattleSpriteAnimAdd does not check: it reads on into the next animation.
+// 7 and 8, its first two words, have no quads and draw nothing; 9 to 15 are the first seven puffs of s_ImpactExactAnim.
 static SPRITE_ANIM(7) s_StoneAnim = {
 #include "../magic/anim_stone_7.h"
 };
@@ -32,6 +34,7 @@ static SPRITE_ANIM(16) s_ImpactExactAnim = {
 #include "../magic/anim_impact_exact_16_2.h"
 };
 
+// The "chips" are rings here, whole ones of seven sizes and shapes.
 static SPRITE_ANIM(1) s_ChipAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -64, 0, 0, PAGE(1, 896, 0), PALETTE(0), 64, 64, 128, 128),
