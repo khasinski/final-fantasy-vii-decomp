@@ -314,8 +314,8 @@ segments:
       - [0x533C0, .sdata, unzip]
       - [0x533CC, .sdata, input]
       - [0x533E4, .sdata, padwork]
-      - [0x53410, .sdata, menu]
-      - [0x53450, .sdata, menuwin]
+      - [0x5340C, .sdata, menu]
+      - [0x5343C, .sdata, menuwin]
       - [0x53468, .sdata, menudraw]
       - [0x5346C, .sdata, akao_init]
       - { type: .sbss, vram: 0x80062C7C, name: btlrand }

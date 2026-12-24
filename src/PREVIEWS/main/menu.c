@@ -268,6 +268,7 @@ u8 g_MateriaRanks[92] = {
 s32 g_LevelSnapshotCharIds[8] = {0, 1, 2, 4, 5, 6, 7, 8};
 u8 g_MateriaColors[] = {9, 5, 8, 4, 10, 0, 0, 0};
 u8 g_MateriaColorIndexes[16] = {0, 0, 2, 2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 0, 0, 0};
+s32 g_MemcardInitialized = 0;
 s32 g_PrevMenuId = 0; // YamadaOvl
 s32 g_MenuId = 0;     // YamadaOvl
 s16 g_BattleResultState = 0;
@@ -283,10 +284,6 @@ s32 g_MenuOvlDst = 0x801D0000;
 s32 g_MenuListHeight = 132;
 s32 g_MenuGridSelected = -1;
 MenuListState g_PartyMenuListState = MENU_LIST_OPEN;
-RECT g_MenuGridRect = {0, 20, 160, 120};
-DVECTOR g_MenuGridSize = {2, 1};
-DVECTOR g_MenuGridMargin = {6, 6};
-DVECTOR g_MenuGridStep = {1, 1};
 
 static s32 g_RewardMenuHasItems;
 static OT_TYPE* g_MenuOT;
