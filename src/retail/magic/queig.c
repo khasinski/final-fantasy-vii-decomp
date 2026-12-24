@@ -247,15 +247,15 @@ void MagicBeginAnimation(void) {
     if (count == 1) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBreak)];
         effect->step = 0;
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         effect->pos.vy = 0;
         effect->radius = g_BattleModels[target].collisionRadius + 0x200;
-        if (effect->radius > MAX_TARGET_RADIUS) {
-            effect->radius = MAX_TARGET_RADIUS;
+        if (effect->radius > MAX_UNIT_RADIUS) {
+            effect->radius = MAX_UNIT_RADIUS;
         }
         ROCK_WORK->opz = 11;
         ROCK_WORK->speed = 8;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x58);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), SFX_QUAIGA);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBreakAll)];
         effect->step = effect->flash = 0;
@@ -263,7 +263,7 @@ void MagicBeginAnimation(void) {
         effect->radius = 0x800;
         ROCK_WORK->opz = 11;
         ROCK_WORK->speed = 16;
-        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattleEntityGetStereoPan(g_MagicTargets), 0x58, 0x59);
+        BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattleEntityGetStereoPan(g_MagicTargets), SFX_QUAIGA, 0x59);
     }
     MagicBreakRock(work);
     MagicSetRockShape(g_MagicRockStart);

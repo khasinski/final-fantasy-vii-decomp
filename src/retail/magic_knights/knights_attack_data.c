@@ -262,7 +262,7 @@ ModelRenderDesc g_MagicCastFlash = {
 };
 SVECTOR g_MagicCastFlashPos = {0, 0, 0};
 ModelRenderDesc g_MagicCastRing = {g_KnightsCastRingModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-KnightScaleWork* g_MagicCastRingWork = (KnightScaleWork*)getScratchAddr(0);
+ScaleWork* g_MagicCastRingWork = (ScaleWork*)getScratchAddr(0);
 SVECTOR g_MagicKnight7Orbit = {0x500, -0x400, -128};
 KnightTrailDesc g_MagicTrail7A = {{{0, 0, -591}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
 KnightTrailDesc g_MagicTrail7B = {{{0, 0, 0}, {0, 0, 567}}, {0x80, 0xC0, 0xFF, 0x00}};

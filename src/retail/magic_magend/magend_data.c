@@ -2,8 +2,7 @@
 // The animations, descriptors and settings of the effect magend, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
-#define PALETTE_256(row) getClut(768, 255 + (row))
+#define TEXTURE_PAGE PAGE_256(1, 768, 0)
 
 static SPRITE_ANIM_OF(1, 4) s_DropAnim = {
     SPRITE_ANIM_MARK, 1, {

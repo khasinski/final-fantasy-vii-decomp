@@ -90,11 +90,11 @@ void MagicUpdateQuake(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vy = 0;
                 for (j = 0; j < 8; j++) {
                     child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawDebris)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                     MagicRandomOffset(-200, 100, &child->velocity);
                     child->kind = rand() % 6;
                 }
@@ -106,7 +106,7 @@ void MagicUpdateQuake(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vx += rand() % 1200 - 600;
                 child->pos.vy += -rand() % 500;
                 child->pos.vz += rand() % 1200 - 600;
@@ -117,7 +117,7 @@ void MagicUpdateQuake(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if (IS_TARGET(i)) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vx += rand() % 1200 - 600;
                 child->pos.vy += rand() % 1200 - 600;
                 child->pos.vz += rand() % 1200 - 600;

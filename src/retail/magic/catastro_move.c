@@ -22,7 +22,7 @@ s32 MagicMoveBeam(SVECTOR* pos) {
         while (!((g_MagicHitTargets >> g_MagicNextTarget) & 1)) {
             g_MagicNextTarget++;
         }
-        BattleGetPartPosition(g_MagicNextTarget, g_BattleModels[g_MagicNextTarget].boneIndices[0], &target);
+        BattleGetPartPosition(g_MagicNextTarget, FIRST_BONE(g_MagicNextTarget), &target);
         pos->vx = target.vx + (rand() % 2000 - 1000);
         pos->vy = 0;
         pos->vz = target.vz + (rand() % 2000 - 1000);
@@ -38,7 +38,7 @@ s32 MagicMoveBeam(SVECTOR* pos) {
                 g_MagicNextTarget++;
             }
         }
-        BattleGetPartPosition(g_MagicLastTarget, g_BattleModels[g_MagicLastTarget].boneIndices[0], &target);
+        BattleGetPartPosition(g_MagicLastTarget, FIRST_BONE(g_MagicLastTarget), &target);
         g_MagicMoveDirection.vx = target.vx - pos->vx;
         g_MagicMoveDirection.vy = 0;
         g_MagicMoveDirection.vz = target.vz - pos->vz;
@@ -49,7 +49,7 @@ s32 MagicMoveBeam(SVECTOR* pos) {
         pos->vx += g_MagicMoveDirection.vx * g_MagicMoveSpeed >> 12;
         pos->vz += g_MagicMoveDirection.vz * g_MagicMoveSpeed >> 12;
     } else if (g_MagicNextTarget != NO_TARGET) {
-        BattleGetPartPosition(g_MagicNextTarget, g_BattleModels[g_MagicNextTarget].boneIndices[0], &target);
+        BattleGetPartPosition(g_MagicNextTarget, FIRST_BONE(g_MagicNextTarget), &target);
         g_MagicNextDirection.vx = target.vx - pos->vx;
         g_MagicNextDirection.vy = 0;
         g_MagicNextDirection.vz = target.vz - pos->vz;

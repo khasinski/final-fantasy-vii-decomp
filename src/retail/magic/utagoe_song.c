@@ -108,7 +108,7 @@ void MagicBeginAnimation(void) {
     s32 half;
 
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicMouth);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicMouth);
     effect = (MagicSongEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSong)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);
     effect->pos.vy = -1536;

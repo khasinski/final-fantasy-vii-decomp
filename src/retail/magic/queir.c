@@ -404,13 +404,13 @@ void MagicBeginAnimation(void) {
     if (count == 1) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateQuake)];
         effect->step = 0;
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         effect->pos.vy = 0;
         effect->radius = g_BattleModels[target].collisionRadius + 0xE0;
         if (effect->radius > GROUND_RADIUS) {
             effect->radius = GROUND_RADIUS;
         }
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x40);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), SFX_QUAIRA);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateQuakeAll)];
         effect->step = 0;

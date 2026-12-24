@@ -150,7 +150,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicThrowEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawItem)];
 
     effect->target = target;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &g_MagicThrowPath->from);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &g_MagicThrowPath->from);
     effect->pos = g_MagicThrowPath->from;
     g_MagicThrowPath->to.vx = g_BattleModels[target].rootTrans.vx -
                              ((rsin(g_BattleModels[target].rootRot.vy) *

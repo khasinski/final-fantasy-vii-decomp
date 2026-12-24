@@ -31,8 +31,8 @@ void MagicTifaMeteorStrike(void) {
     if (effect->frame == 45) {
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFallShell)].blast;
         size = g_BattleModels[effect->target].collisionRadius + 680;
-        if (size > MAX_TARGET_RADIUS) {
-            size = MAX_TARGET_RADIUS;
+        if (size > MAX_UNIT_RADIUS) {
+            size = MAX_UNIT_RADIUS;
         }
         spawned->scale = effect->scale = size;
         spawned->target = effect->target;

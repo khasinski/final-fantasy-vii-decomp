@@ -15,20 +15,9 @@ typedef struct {
     s16 pad1A;
 } MagicParticle;
 
-// Scratchpad work areas
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicStreakWork;
+#define STREAK_WORK ((MatrixScaleWork*)0x1F800000)
 
-#define STREAK_WORK ((MagicStreakWork*)0x1F800000)
-
-typedef struct {
-    SVECTOR vector; // rotation, then velocity
-    MATRIX matrix;
-} MagicSpawnWork;
-
-#define SPAWN_WORK ((MagicSpawnWork*)0x1F800000)
+#define SPAWN_WORK ((VectorWork*)0x1F800000)
 
 typedef void (*MagicParticleTask)(MagicParticle*);
 

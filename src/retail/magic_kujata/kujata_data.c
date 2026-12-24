@@ -248,7 +248,7 @@ KujataCrystalWork* g_MagicCrystalWork = (KujataCrystalWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicIceShardModel = {
     g_KujataIceShardModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KujataShardWork* g_MagicIceShardWork = (KujataShardWork*)getScratchAddr(0);
+ScaleWork* g_MagicIceShardWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicIceBurstModel = {
     g_KujataFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -257,11 +257,11 @@ KujataRingWork* g_MagicRingWork = (KujataRingWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicWhirlModel = {
     g_KujataWhirlModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KujataShardWork* g_MagicWhirlWork = (KujataShardWork*)getScratchAddr(0);
+ScaleWork* g_MagicWhirlWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicPillarModel = {
     g_KujataPillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KujataShardWork* g_MagicPillarWork = (KujataShardWork*)getScratchAddr(0);
+ScaleWork* g_MagicPillarWork = (ScaleWork*)getScratchAddr(0);
 s32 g_MagicSmokeNext = 0;
 // not used
 s32 g_MagicUnusedSmoke = 0;
@@ -277,11 +277,11 @@ ModelRenderDesc g_MagicSphereCoreModel = {
 MATRIX g_MagicSphereMatA = {IDENTITY_ROTATION, {0, 0, -5000}};
 MATRIX g_MagicSphereMatB = {IDENTITY_ROTATION, {0, 0, -5000}};
 MATRIX g_MagicSphereCoreMat = {IDENTITY_ROTATION, {0, 0, -5000}};
-KujataShardWork* g_MagicSphereWork = (KujataShardWork*)getScratchAddr(0);
+ScaleWork* g_MagicSphereWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBoltModel = {
     g_KujataBoltModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KujataShardWork* g_MagicBoltWork = (KujataShardWork*)getScratchAddr(0);
+ScaleWork* g_MagicBoltWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBoltFlashModel = {
     g_KujataFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

@@ -188,5 +188,5 @@ void MagicSpawnPillar(s32 target, s32 caster) {
 
     effect->startFrame = target;
     effect->radius = BattleGetTargetRadius(target) / 2;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
 }

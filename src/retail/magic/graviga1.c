@@ -271,12 +271,12 @@ void MagicUpdateAttack(void) {
     frame -= STAGE_FADE_FRAMES;
     if (frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         center = effect->pos;
         child->velocity.vx = (center.vx - child->pos.vx) / SHOT_FRAMES;
         child->velocity.vy = (center.vy - child->pos.vy) / SHOT_FRAMES;
         child->velocity.vz = (center.vz - child->pos.vz) / SHOT_FRAMES;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x50);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIDE);
     }
     if (frame == CIRCLES_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCircle)];
@@ -317,7 +317,7 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->pos = effect->pos;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x4A);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIGA);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStreaks)];
         child->pos = effect->pos;
     }

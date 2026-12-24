@@ -295,7 +295,7 @@ void MagicUpdateHeal(void) {
         frame = effect->frame;
         if (frame == 0) {
             BattleAkaoCommand(
-                AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
+                AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x22);
         }
         if (frame == RIBBON_START) {
             BattleEffectRegister(MagicDrawGlow);

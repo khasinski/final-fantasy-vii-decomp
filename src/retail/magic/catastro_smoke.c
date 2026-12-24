@@ -6,15 +6,10 @@ extern SpriteAnim g_MagicFlashFrames;
 
 #define GLOW_FRAMES 10
 
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicGlowWork;
-
 extern SpriteRenderDesc g_MagicSmoke;
 extern ModelRenderDesc g_MagicGlow;
 extern MATRIX g_MagicGlowPlace;
-extern MagicGlowWork* g_MagicGlowWork;
+extern MatrixScaleWork* g_MagicGlowWork;
 
 // Bursts where the beam meets the ground.
 void MagicDrawFlash(void) {

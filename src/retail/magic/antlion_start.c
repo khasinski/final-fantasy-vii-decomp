@@ -46,7 +46,7 @@ void MagicUpdateAntlion(void) {
                     if (frame >= PIT_CLOSE_FRAMES) {
                         g_BattleMenuLocked = 0;
                         effect->startFrame = EFFECT_DONE;
-                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0, 0, 0);
+                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, SFX_NULL, SFX_NULL, SFX_NULL);
                     }
                 }
             }

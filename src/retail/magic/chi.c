@@ -52,7 +52,7 @@ void MagicUpdateDash(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
         event->u.hit = g_MagicRound;
-        BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0],
+        BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget),
                               &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBattleImpact)].pos);
         g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
         g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_MagicBeside);

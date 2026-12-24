@@ -178,7 +178,7 @@ void MagicUpdatePath(void) {
     if (effect->frame == HEART_FRAMES) {
         for (i = 0; i < BUBBLE_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubble)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             offset.vx = 0;
             offset.vy = 0;
             offset.vz = 80;

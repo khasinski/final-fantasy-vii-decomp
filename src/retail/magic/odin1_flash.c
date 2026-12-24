@@ -11,13 +11,7 @@ extern MATRIX* g_MagicSkyView;
 
 void* MagicAddSkyPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
-// In the scratchpad
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicSparkWork;
-
-#define SPARK_WORK ((MagicSparkWork*)0x1F800000)
+#define SPARK_WORK ((MatrixScaleWork*)0x1F800000)
 
 // Grows, rises and turns; dark at both ends.
 void MagicDrawSpark(void) {

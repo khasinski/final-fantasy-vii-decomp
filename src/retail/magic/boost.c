@@ -57,7 +57,7 @@ void MagicUpdateAttack(void) {
             child->velocity.vy = -rand() % 200;
         }
         BattleSpawnFloatingIconScaled(effect->target, 33, 0x1000);
-        BattlePlaySoundAtActor(0x15A, effect->caster, 0);
+        BattlePlaySoundAtActor(SFX_SPEAR_CRIT, effect->caster, 0);
     }
     if (effect->frame == 68) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBattleImpact)];
@@ -75,7 +75,7 @@ void MagicUpdateAttack(void) {
 void MagicSpawnAttack(s32 target, s32 caster) {
     MagicAttackEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     effect->caster = caster;
 }

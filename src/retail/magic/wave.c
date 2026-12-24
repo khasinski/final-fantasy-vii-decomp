@@ -38,13 +38,13 @@ void MagicUpdateWave(void) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     splash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &splash->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &splash->pos);
                     splash->pos.vx += rand() % 600 - 300;
                     splash->pos.vy += rand() % 600 - 300;
                     splash->pos.vz += rand() % 600 - 300;
                     splash->sprite = 1;
                     splash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &splash->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &splash->pos);
                     splash->pos.vx += rand() % 1400 - 700;
                     splash->pos.vy += rand() % 1400 - 700;
                     splash->pos.vz += rand() % 1400 - 700;

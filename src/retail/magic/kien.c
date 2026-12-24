@@ -102,7 +102,7 @@ void MagicUpdateBlade(void) {
     if (effect->frame >= SLASHES_START && effect->frame < HIT_FRAME) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->animation = rand() % SLASH_KINDS;
         }
     }
@@ -116,7 +116,7 @@ void MagicSpawnBlade(s32 target, s32 caster) {
     MagicBladeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlade)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     effect->caster = caster;
 }

@@ -306,7 +306,7 @@ void MagicLockOnTargets(void) {
             }
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLock)];
             child->startFrame = effect->frame;
-            BattleGetPartPosition(effect->startFrame, g_BattleModels[effect->startFrame].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->startFrame, FIRST_BONE(effect->startFrame), &child->pos);
             effect->startFrame++;
         }
         if (effect->frame >= LOCK_FRAMES) {

@@ -216,8 +216,8 @@ void MagicLiftTarget(void) {
                 burst->frames = 2;
                 burst->count = 10;
                 burst->particleSize = burst->radius + 224;
-                if (burst->particleSize > MAX_TARGET_RADIUS_SMALL) {
-                    burst->particleSize = MAX_TARGET_RADIUS_SMALL;
+                if (burst->particleSize > MAX_UNIT_RADIUS_SMALL) {
+                    burst->particleSize = MAX_UNIT_RADIUS_SMALL;
                 }
                 burst->index = slot;
                 for (i = 0; i < BURST_COUNT; i++) {

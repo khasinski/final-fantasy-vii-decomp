@@ -283,8 +283,8 @@ void MagicUpdateSparks(void) {
     if (effect->frame == 0) {
         count = rand() % 2 + 5;
         radius = effect->size + 0xE0;
-        if (radius > MAX_TARGET_RADIUS_SMALL) {
-            radius = MAX_TARGET_RADIUS_SMALL;
+        if (radius > MAX_UNIT_RADIUS_SMALL) {
+            radius = MAX_UNIT_RADIUS_SMALL;
         }
         spread = radius * 2;
         size = (effect->size << 12) / 1300;
@@ -386,7 +386,7 @@ void MagicBeginAnimation(void) {
     MagicRingEffect* effect;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);

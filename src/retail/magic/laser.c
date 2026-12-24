@@ -116,7 +116,7 @@ void MagicUpdateLaser(void) {
         if (effect->frame == 3) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
             BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[9], &child->pos);
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0],
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target),
                                   &child->endPos);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
             child->pos.vx = muzzle.vx;
@@ -125,7 +125,7 @@ void MagicUpdateLaser(void) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, (s32)&child->endPos, 0x3A); // meant to be a pan
         } else if (effect->frame == 7) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             BattleQueueTargetImpact(effect->target);
             effect->startFrame = EFFECT_DONE;
         }

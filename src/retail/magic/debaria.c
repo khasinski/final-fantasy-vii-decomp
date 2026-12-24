@@ -125,17 +125,17 @@ void MagicStartBarrier(s32 target, s32 caster) {
 
     flash = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
     barrier = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBarrier)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &flash->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &flash->pos);
     barrier->pos = flash->pos;
     flash->yaw = barrier->yaw = g_BattleModels[target].rootRot.vy;
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     barrier->distance = radius;
     flash->distance = radius + FLASH_DISTANCE;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     flash->size = (radius << 12) / 375;
     barrier->size = (radius << 12) / 500;
@@ -145,7 +145,7 @@ void MagicStartBarrier(s32 target, s32 caster) {
     g_MagicBarrierCount++;
     SHARD_WORK->barrier = barrier->barrier;
     MagicBreakBarrier(SHARD_WORK);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&flash->pos), 0x7F);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&flash->pos), SFX_DEBARRIER);
 }
 
 void MagicStart(s32 targets, s32 caster) {

@@ -82,12 +82,6 @@ typedef struct {
     s16 pad18[4];
 } KnightEffect;
 
-// Scratchpad of the parts that place a model themselves.
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightScaleWork;
-
 typedef struct {
     SVECTOR rot;
     VECTOR scale;
@@ -198,7 +192,7 @@ void MagicDrawShatter(void);
             s32 i;                                                                                                     \
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                   \
                 if ((g_MagicTargets >> i) & 1) {                                                                       \
-                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &g_MagicTargetPos[i]);                   \
+                    MagicGetBoneLocalPos(i, FIRST_BONE(i), &g_MagicTargetPos[i]);                   \
                 }                                                                                                      \
             }                                                                                                          \
         }                                                                                                              \

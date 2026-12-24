@@ -41,7 +41,7 @@ void MagicSpawnImpactSparks(SVECTOR* origin) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 3; j++) {
                     spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmber)];
-                    MagicGetBoneLocalPos(i, g_BattleModels[i].boneIndices[0], &pos);
+                    MagicGetBoneLocalPos(i, FIRST_BONE(i), &pos);
                     spark->pos = pos;
                     diff.vx = pos.vx - origin->vx;
                     diff.vy = pos.vy - origin->vy;

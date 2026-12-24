@@ -14,7 +14,6 @@
 #define STAGE_LEVEL 0x800 // of the red light
 #define STAGE_FADE_OUT 62
 #define ATTACK_FRAMES 70
-#define MAX_CASTER_RADIUS 1900
 
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTargets;
@@ -254,7 +253,7 @@ void MagicUpdateMoon(void) {
         fade = 0;
         g_BattleStageTint.color.r = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), SFX_NULL);
     }
     g_BattleStageTint.level = fade;
     effect->frame++;
@@ -268,10 +267,10 @@ void MagicBeginAnimation(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicUpdateMoon)];
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &effect->pos);
     radius = g_BattleModels[g_MagicCaster].collisionRadius + 0x180;
-    if (radius > MAX_CASTER_RADIUS) {
-        radius = MAX_CASTER_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
     effect->moonSpawned = 0;

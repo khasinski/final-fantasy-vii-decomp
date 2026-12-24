@@ -7,11 +7,6 @@
 
 typedef struct {
     SVECTOR vector;
-    MATRIX matrix;
-} MagicSwirlWork;
-
-typedef struct {
-    SVECTOR vector;
     VECTOR out;
     MATRIX matrix;
 } MagicSmokeWork;
@@ -26,7 +21,7 @@ typedef struct {
 extern SpriteAnim g_MagicSmokeFrames;
 extern SpriteRenderDesc g_MagicSwirl;
 extern MATRIX g_MagicSwirlMatrix;
-extern MagicSwirlWork* g_MagicSwirlWork;
+extern VectorWork* g_MagicSwirlWork;
 extern s32 g_MagicJetAngle;
 extern MagicJet g_MagicJets[JET_COUNT];
 extern SpriteRenderDesc g_MagicMist;

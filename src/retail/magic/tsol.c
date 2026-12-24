@@ -93,12 +93,12 @@ void MagicUpdateSoldier(void) {
         g_MagicMatrix.t[2] = g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz;
     }
     if (effect->frame == 28 || effect->frame == 33 || effect->frame == 38) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(EFFECT_MODEL_SLOT)),
                           0xCC);
     }
     if (effect->frame == SHOT_FRAME) {
         BattleEffectRegister(MagicDrawSparks);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[EFFECT_MODEL_SLOT].rootTrans),
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(EFFECT_MODEL_SLOT)),
                           0x1C6);
     }
     if (effect->frame == 70) {
@@ -127,7 +127,7 @@ void MagicBeginAnimation(void) {
     s32 yaw;
 
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     BattleEntityGetCenter(g_MagicTargets, &g_MagicTargetPos);
     angle = ratan2(g_MagicCasterPos.vx - g_MagicTargetPos.vx, g_MagicCasterPos.vz - g_MagicTargetPos.vz);
     angle = 0x800 - angle;

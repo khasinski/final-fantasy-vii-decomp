@@ -23,7 +23,7 @@ void MagicBeginDoll(void) {
     effect = (MagicHopEffect*)CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = (MagicHopEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDoll)];
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &effect->pos);
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HEAD_BONE], &head);
     effect->pos.vy = head.vy - 0x460;
     effect->angle = g_BattleModels[g_MagicCaster].rootRot.vy;

@@ -336,7 +336,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     for (i = 0; i < TRAIL_COUNT; i++) {
         g_MagicRibbons[i].startFrame = EFFECT_DONE;
     }
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicCenter);
+    BattleGetPartPosition(target, FIRST_BONE(target), &g_MagicCenter);
     g_MagicCenter.vy = 0;
     g_MagicLevel = 0x1000;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTornado)];

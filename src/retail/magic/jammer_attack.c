@@ -64,7 +64,7 @@ void MagicUpdateAttack(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
             }
         }
         BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
@@ -74,7 +74,7 @@ void MagicUpdateAttack(void) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                     child->pos.vx += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
                     child->pos.vy += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;
                     child->pos.vz += rand() % (PUFF_SPREAD * 2) - PUFF_SPREAD;

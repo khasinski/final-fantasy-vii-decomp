@@ -55,7 +55,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     g_MagicTargetMask = targetMask;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targetMask >> i) & 1) {
-            BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &pos);
+            BattleGetPartPosition(i, FIRST_BONE(i), &pos);
             break;
         }
     }

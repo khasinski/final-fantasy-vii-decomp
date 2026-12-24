@@ -66,7 +66,7 @@ void MagicUpdateSequence(void) {
 void MagicStart(void) {
     s32 i;
 
-    BattleGetPartPosition(DEAD_ACTOR, g_BattleModels[DEAD_ACTOR].boneIndices[0], &g_MagicActorPos);
+    BattleGetPartPosition(DEAD_ACTOR, FIRST_BONE(DEAD_ACTOR), &g_MagicActorPos);
     g_MagicLight.vx = g_MagicActorPos.vx;
     g_MagicLight.vy = g_MagicActorPos.vy;
     g_MagicCameraView.t[0] = g_MagicActorPos.vx;

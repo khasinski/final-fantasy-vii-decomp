@@ -92,7 +92,7 @@ void MagicDrawFlash(void) {
 
 // The placement of the root of a model has the layout of a bone.
 #define CASTER_ROOT ((BattleModelSub*)&g_BattleModels[g_MagicCaster].stageMatrix)
-#define PLAY_CASTER_SOUND(op, sound) PLAY_SOUND_AT(&g_BattleModels[g_MagicCaster].rootTrans, op, sound)
+#define PLAY_CASTER_SOUND(op, sound) PLAY_SOUND_AT(MODEL_POS(g_MagicCaster), op, sound)
 
 // The whole attack: the caster gathers strength, then stands in front of a target for each of the 15 hits.
 void MagicUpdateBushin(void) {
@@ -116,7 +116,7 @@ void MagicUpdateBushin(void) {
     if (effect->frame >= WALK_FRAME && effect->frame < WALK_FRAME + 3) {
         g_BattleModels[g_MagicCaster].rootTrans.vx += effect->vel.vx;
         g_BattleModels[g_MagicCaster].rootTrans.vz += effect->vel.vz;
-        MagicSpawnBushinDust(&g_BattleModels[g_MagicCaster].rootTrans, 200, -100, 2);
+        MagicSpawnBushinDust(MODEL_POS(g_MagicCaster), 200, -100, 2);
     }
     if (effect->frame == WALK_FRAME) {
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x1A);
@@ -129,7 +129,7 @@ void MagicUpdateBushin(void) {
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinPillar)];
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &child->pos);
         child->pos.vy = 0;
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x28E);
     }
@@ -151,7 +151,7 @@ void MagicUpdateBushin(void) {
     }
     if (effect->frame == WAVE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinWaveA)];
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &child->pos);
         child->pos.vy = 0;
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x30);
     }
@@ -205,7 +205,7 @@ void MagicUpdateBushin(void) {
         child->duration = g_MagicHitDurations[g_MagicRound];
         if (g_MagicRound != LAST_ROUND) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinRingA)];
-            BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+            BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
             distance = g_MagicRingRolls[g_MagicRound];
             if (distance == ROLL_UPRIGHT) {
                 rotation.vx = 0x400;
@@ -229,7 +229,7 @@ void MagicUpdateBushin(void) {
                 for (i = 0; i < count; i++) {
                     distance = rand() % 200 + 200;
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinBeam)];
-                    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
                     angle = i * step;
                     offset.vx = (rsin(angle) * distance) >> 12;
                     offset.vy = 0;
@@ -245,7 +245,7 @@ void MagicUpdateBushin(void) {
             distance = g_MagicWaveScales[g_MagicRound];
             if (distance > 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinWaveB)];
-                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
                 child->pos.vy = 0;
                 child->scale = distance;
             }
@@ -263,7 +263,7 @@ void MagicUpdateBushin(void) {
         } else {
             for (i = 0; i < 4; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinRingB)];
-                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
                 child->vel.vx = 0;
                 child->vel.vy = 0;
                 child->vel.vz = i * 0x200;
@@ -273,7 +273,7 @@ void MagicUpdateBushin(void) {
             }
             for (i = 0; i < g_MagicBeamCounts[LAST_ROUND]; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinBeam)];
-                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
                 offset.vx = 0;
                 offset.vy = 0;
                 offset.vz = rand() % 200 + 400;
@@ -292,7 +292,7 @@ void MagicUpdateBushin(void) {
         }
         if (g_MagicRound >= 5) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinHit)];
-            BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+            BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
             child->scale = 0x3000;
             child->fade = 0;
         }

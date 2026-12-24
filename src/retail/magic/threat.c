@@ -60,7 +60,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThreat)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &dest);
+    BattleGetPartPosition(target, FIRST_BONE(target), &dest);
     effect->velocity.vx = (dest.vx - effect->pos.vx) / FLIGHT_FRAMES;
     effect->velocity.vy = (dest.vy - effect->pos.vy) / FLIGHT_FRAMES;
     effect->velocity.vz = (dest.vz - effect->pos.vz) / FLIGHT_FRAMES;

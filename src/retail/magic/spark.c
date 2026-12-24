@@ -137,7 +137,7 @@ void MagicAddDischarge(MagicSparkEffect* effect, s32 count) {
     s32 burstSize;
     s32 i;
 
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     radius = g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     arcSize = (radius << 12) / 430;
     burstSize = (radius << 12) / 350;
@@ -209,7 +209,7 @@ void MagicUpdate(void) {
     } else if (effect->frame == 38) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x176);
     } else if (effect->frame == 65) {
-        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicCasterPos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_MagicCasterPos), SFX_NULL);
     }
     if (effect->frame >= 37 && effect->frame < 57) {
         i = (effect->frame + 1) % 4;
@@ -333,7 +333,7 @@ void MagicBeginAnimation(void) {
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdate)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);

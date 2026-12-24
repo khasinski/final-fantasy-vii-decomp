@@ -205,7 +205,7 @@ void MagicDrawJet(void) {
         if (effect->frame == g_MagicFlightFrames) {
             if (effect->target == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-                BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
                 child->pos.vx += rand() % 800 - 400;
                 child->pos.vy += rand() % 800 - 400;
                 child->pos.vz += rand() % 800 - 400;
@@ -213,7 +213,7 @@ void MagicDrawJet(void) {
 #ifndef RETAIL_JP
                 for (i = 0; i < SPRAY_COUNT; i++) {
                     child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSpray)];
-                    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &child->pos);
                     velocity.vx = 0;
                     velocity.vy = 0;
                     velocity.vz = rand() % 100 + 250;
@@ -279,14 +279,14 @@ void MagicUpdateJet(void) {
     if (effect->frame >= 10 && effect->frame < SPLASH_END) {
         angle = effect->frame * 0x200 - 0x1800;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vx += (rcos(angle) * 600) >> 12;
         child->pos.vy += (rsin(angle) * 600) >> 12;
         child->type = 1;
     }
     if (effect->frame == 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFountain)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vy = 0;
         BattlePlaySoundAtActor(0x1BE, effect->target, 0);
     }
@@ -304,7 +304,7 @@ void MagicLaunch(s32 target, s32 caster) {
     MagicWaterEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateJet)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &pos);
     distance.vx = pos.vx - effect->pos.vx;
     distance.vy = pos.vy - effect->pos.vy;
     distance.vz = pos.vz - effect->pos.vz;

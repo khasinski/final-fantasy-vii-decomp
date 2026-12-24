@@ -163,7 +163,7 @@ void MagicUpdateCross(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 SCATTER(child->pos, 500);
                 child->kind = 0;
             }
@@ -181,11 +181,11 @@ void MagicUpdateCross(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 SCATTER(child->pos, 700);
                 child->kind = 5;
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSequence)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 SCATTER(child->pos, 300);
                 child->kind = rand() % 4 + 1;
             }

@@ -111,6 +111,6 @@ void MagicSpawnBiora(s32 target, s32 caster) {
 
     effect->target = target;
     effect->caster = caster;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x5A);
 }

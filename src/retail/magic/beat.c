@@ -28,11 +28,6 @@ typedef struct {
     VECTOR scale;
 } MagicSparkWork;
 
-typedef struct {
-    SVECTOR vector;
-    MATRIX matrix;
-} MagicGlintWork;
-
 extern u8 g_MagicGlintFrameCount;
 extern SpriteAnim g_MagicBurstA;
 extern SpriteAnim g_MagicBurstB;
@@ -41,7 +36,7 @@ extern SpriteRenderDesc g_MagicSpark;
 extern MagicSparkWork* g_MagicSparkWork;
 extern SpriteRenderDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicBurst;
-extern MagicGlintWork* g_MagicGlintWork;
+extern VectorWork* g_MagicGlintWork;
 
 // A ring of light on the target, on a darker stage.
 void MagicDrawRing(void) {
@@ -238,7 +233,7 @@ void MagicSpawnLight(s32 target, s32 caster) {
     MagicLightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLight)];
 
     effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->depth = -g_BattleModels[target].collisionRadius;
 }
 

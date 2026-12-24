@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect beam.
+#define PALETTE_256_ROW 254
 #include "../magic/effect_data.h"
-
-#define PAGE_256(blend, x, y) TPAGE(1, blend, x, y)
-#define PALETTE_256(row) getClut(768, 254 + (row))
 
 // A blue ball. The shared code that lets it rise calls it a spark.
 SPRITE_ANIM(1) g_BeamBallAnim = {

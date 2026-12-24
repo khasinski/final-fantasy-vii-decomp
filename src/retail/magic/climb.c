@@ -154,14 +154,14 @@ void MagicUpdateAttack(void) {
         child->pos.vz = g_MagicFlashWork->pos.vz + g_MagicFlashWork->matrix.t[2];
         child->depthBias = -1000;
         BattleFixedPointRampReconfigure(5);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x12);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_SWORD_HIT);
     }
     if (effect->frame == TRAIL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTrail)];
         child->startFrame = 0;
     }
     if (effect->frame == SWING_SOUND_FRAME) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x1B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), SFX_SWORD_CRIT);
     }
     if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

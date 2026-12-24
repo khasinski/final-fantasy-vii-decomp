@@ -40,6 +40,6 @@ void MagicSpawnPath(s32 target, s32 caster) {
     MagicPathEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[MAGIC_SOURCE_BONE], PATH_START);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->to);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->to);
     effect->target = target;
 }

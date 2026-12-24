@@ -84,14 +84,14 @@ void MagicUpdatePath(void) {
     if (effect->frame >= 5 && effect->frame < 9) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 1200 - 600;
             child->pos.vy += rand() % 1200 - 600;
             child->pos.vz += rand() % 1200 - 600;
             child->picture = 0;
         }
         child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSplash)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->pos.vx += rand() % 600 - 300;
         child->pos.vy += rand() % 600 - 300;
         child->pos.vz += rand() % 600 - 300;

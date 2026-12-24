@@ -75,7 +75,7 @@ void MagicUpdateSomersault(void) {
     }
     effect = &CURRENT_EFFECT->hit;
     if (effect->frame == 12) {
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &effect->pos);
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitBurstA)];
         ctx->center.vx = 0;
         ctx->center.vy = 0;

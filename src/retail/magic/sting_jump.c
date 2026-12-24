@@ -72,7 +72,7 @@ void MagicDrawEmerging(void) {
             }
             g_MagicEmergingDustRest += ONE_PIECE;
             g_MagicEmergingDustRest =
-                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicEmergingDustRest);
+                MagicAddDust(MODEL_POS(effect->startFrame), g_MagicEmergingDustRest);
         } else {
             effect->startFrame = EFFECT_DONE;
         }
@@ -95,7 +95,7 @@ void MagicDrawSinking(void) {
             g_BattleModels[effect->startFrame].rootTrans.vy += HIDDEN_DEPTH / 30;
             g_MagicSinkingDustRest += ONE_PIECE;
             g_MagicSinkingDustRest =
-                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicSinkingDustRest);
+                MagicAddDust(MODEL_POS(effect->startFrame), g_MagicSinkingDustRest);
         } else {
             effect->startFrame = EFFECT_DONE;
         }

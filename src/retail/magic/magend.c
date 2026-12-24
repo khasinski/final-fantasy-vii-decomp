@@ -49,7 +49,7 @@ void MagicUpdateDrops(void) {
     }
     if (effect->frame < MAGEND_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->pos.vx += rand() % 200 - 100;
         child->pos.vy += rand() % 200 - 100;
         child->pos.vz += rand() % 200 - 100;

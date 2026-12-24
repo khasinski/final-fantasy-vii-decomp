@@ -283,13 +283,13 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == effect->step + FIRST_PUFFS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->type = 0;
         PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1F);
     }
     if (effect->frame == effect->step + SECOND_PUFFS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->type = 1;
         PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 8);
     }
@@ -303,8 +303,8 @@ void MagicUpdateAttack(void) {
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicSerpentEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
-    copyVector(&effect->velocity, &g_BattleModels[target].rootTrans);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
+    copyVector(&effect->velocity, MODEL_POS(target));
     effect->caster = caster;
     effect->target = target;
     effect->step = 300;

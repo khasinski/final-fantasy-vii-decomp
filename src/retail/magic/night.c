@@ -19,8 +19,6 @@
 #define PILLAR_FADE_FRAME 24
 #define PILLAR_FRAMES 36
 
-#define SWIRL_MAX_SPREAD 1266
-
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
     work->color.r = r0;                                                                                                \
@@ -301,8 +299,8 @@ void MagicUpdateAttack(void) {
     if (effect->frame >= SWIRL_FRAME && effect->frame < SWIRL_END_FRAME) {
         spread = effect->size / 3 * 2;
         size = spread;
-        if (size > SWIRL_MAX_SPREAD) {
-            size = SWIRL_MAX_SPREAD;
+        if (size > MAX_UNIT_RADIUS_SMALL) {
+            size = MAX_UNIT_RADIUS_SMALL;
         }
         size <<= 4;
         for (i = 0; i < 2; i++) {
@@ -360,7 +358,7 @@ void MagicUpdateAttack(void) {
     } else if (effect->frame == SOUL_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x17B);
     } else if (effect->frame == ATTACK_FRAMES) {
-        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SFX_NULL);
     }
     if (effect->frame < 6) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
@@ -390,10 +388,10 @@ void MagicBeginAnimation(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
-    BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &effect->pos);
     radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x1B0;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
     WRAP_WORK->model = (u8*)g_MagicPillarModel;

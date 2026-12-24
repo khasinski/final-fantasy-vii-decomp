@@ -58,7 +58,7 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &pos);
+    BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &pos);
     g_MagicDirection.vx = pos.vx - g_MagicLastPos.vx;
     g_MagicDirection.vy = pos.vy - g_MagicLastPos.vy;
     g_MagicDirection.vz = pos.vz - g_MagicLastPos.vz;
@@ -74,7 +74,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0xD4, effect->caster, 0);
     }
     if (effect->frame == BREAK_FRAME) {
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &effect->pos);
         effect->pos.vy = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos.vx = effect->pos.vx;

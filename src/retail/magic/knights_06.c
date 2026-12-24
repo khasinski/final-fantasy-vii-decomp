@@ -9,7 +9,7 @@ extern KnightTurnWork* g_MagicKnight6Work;
 void MagicSpawnSlashRing6(s32 actor) {
     SVECTOR pos;
 
-    MagicGetBoneLocalPos(actor, g_BattleModels[actor].boneIndices[0], &pos);
+    MagicGetBoneLocalPos(actor, FIRST_BONE(actor), &pos);
     MagicSpawnSlashRing(&g_MagicRingDesc6A, &pos);
     MagicSpawnSlashRing(&g_MagicRingDesc6B, &pos);
 }

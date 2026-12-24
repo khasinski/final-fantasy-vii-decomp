@@ -81,17 +81,17 @@ void MagicBeginAnimation(void) {
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     effect = &slots[BattleEffectRegister(MagicUpdateReazer)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 170;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     effect->size = radius;
     effect->next = 0;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicOrigin);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicOrigin);
     g_MagicOriginSize = g_BattleModels[g_MagicCaster].collisionRadius + 300;
-    if (g_MagicOriginSize > CASTER_MAX_RADIUS) {
-        g_MagicOriginSize = CASTER_MAX_RADIUS;
+    if (g_MagicOriginSize > MAX_UNIT_RADIUS) {
+        g_MagicOriginSize = MAX_UNIT_RADIUS;
     }
 }
 
@@ -131,5 +131,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicHitCount = 0;
     g_MagicHeldCount = 0;
     BattleEffectRegister(MagicBeginAnimation);
-    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x62);
+    BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), SFX_LASER);
 }

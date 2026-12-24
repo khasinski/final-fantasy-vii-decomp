@@ -11,7 +11,7 @@ extern SVECTOR* g_MagicKnight11Pos;
 void MagicSpawnSlashRing11(s32 actor) {
     SVECTOR pos;
 
-    MagicGetBoneLocalPos(actor, g_BattleModels[actor].boneIndices[0], &pos);
+    MagicGetBoneLocalPos(actor, FIRST_BONE(actor), &pos);
     MagicSpawnSlashRing(&g_MagicRingDesc11A, &pos);
     MagicSpawnSlashRing(&g_MagicRingDesc11B, &pos);
 }

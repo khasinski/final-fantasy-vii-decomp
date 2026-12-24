@@ -73,7 +73,7 @@ void MagicDrawReturn(void) {
             effect->angle += effect->spin;
         }
         if (effect->frame == 6) {
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), SFX_SHURIKEN_HIT);
         }
         effect->frame++;
     }
@@ -140,7 +140,7 @@ void MagicDrawShower(void) {
             effect->angle += effect->spin;
         }
         if (effect->frame == 4) {
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), 0x159);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicTargetPos), SFX_SHURIKEN_HIT);
         }
         effect->frame++;
     }
@@ -281,7 +281,7 @@ void MagicUpdateVolley(void) {
         for (count = 0, i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 g_MagicVolleyTargets[count].actor = i;
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &g_MagicVolleyTargets[count].pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &g_MagicVolleyTargets[count].pos);
                 value = g_BattleModels[i].collisionRadius;
                 if (value > 1200) {
                     value = 1200;

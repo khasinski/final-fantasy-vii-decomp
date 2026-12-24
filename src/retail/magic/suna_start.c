@@ -52,7 +52,7 @@ void MagicUpdateAttack(void) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                     child->pos.vx += rand() % 1000 - 500;
                     child->pos.vy += rand() % 1000 - 500;
                     child->pos.vz += rand() % 1000 - 500;

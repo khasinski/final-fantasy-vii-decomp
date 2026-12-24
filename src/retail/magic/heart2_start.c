@@ -98,8 +98,8 @@ void MagicCardTrigger(void) {
     }
     if (effect->frame == START_DELAY) {
         radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 224;
-        if (radius > MAX_TARGET_RADIUS) {
-            radius = MAX_TARGET_RADIUS;
+        if (radius > MAX_UNIT_RADIUS) {
+            radius = MAX_UNIT_RADIUS;
         }
         g_MagicGroundScale = (radius << 12) / 560;
         g_MagicRadius = radius * 5000 / 1295;

@@ -135,7 +135,7 @@ void MagicBeginAnimation(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicDrawMark)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     effect->pos.vy = 0;
     effect->size = 0xDB6;
     effect->height = -FALL_HEIGHT;

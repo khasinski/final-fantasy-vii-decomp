@@ -103,10 +103,10 @@ void MagicSpawnHitGlow(s32 target) {
     s32 scale;
     s32 i;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &pos);
     radius = g_BattleModels[target].collisionRadius + 0x100;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     scale = (radius << 12) / 1250;
     for (i = 0; i < 1; i++) {
@@ -153,10 +153,10 @@ void MagicHitTarget(s32 target, s32 caster) {
     HadesHitEffect* slot = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHitGlows)].hit;
     s32 radius;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &slot->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &slot->pos);
     radius = g_BattleModels[target].collisionRadius + 0x100;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     slot->scale = radius;
 }

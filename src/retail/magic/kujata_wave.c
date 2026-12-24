@@ -20,7 +20,7 @@ void MagicInitWaveGrid(void) {
             outerRadius = 127;
         }
         for (j = 0; j < KUJATA_WAVE_SECTORS; j++) {
-            KujataWaveQuad* quad = &g_MagicWaveGrid->quads[i][j];
+            MagicTileFT4* quad = &g_MagicWaveGrid->quads[i][j];
 
             quad->corners[0] = &g_MagicWaveGrid->verts[i][j];
             quad->corners[1] = &g_MagicWaveGrid->verts[i][(j + 1) % KUJATA_WAVE_SECTORS];
@@ -119,7 +119,7 @@ void MagicUpdateWave(void) {
         SetTransMatrix(&g_MagicView);
         for (i = 0; i < KUJATA_WAVE_RINGS; i++) {
             for (j = 0; j < KUJATA_WAVE_SECTORS; j++) {
-                KujataWaveQuad* quad = &g_MagicWaveGrid->quads[i][j];
+                MagicTileFT4* quad = &g_MagicWaveGrid->quads[i][j];
                 POLY_FT4* prim = &quad->prims[g_MagicWaveQuadPage];
 
                 g_MagicWaveWork->otz =

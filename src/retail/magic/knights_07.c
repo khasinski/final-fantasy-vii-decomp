@@ -4,7 +4,7 @@
 extern ModelRenderDesc g_MagicCastFlash;
 extern SVECTOR g_MagicCastFlashPos;
 extern ModelRenderDesc g_MagicCastRing;
-extern KnightScaleWork* g_MagicCastRingWork;
+extern ScaleWork* g_MagicCastRingWork;
 extern SVECTOR g_MagicKnight7Orbit;
 extern KnightTrailDesc g_MagicTrail7A;
 extern KnightTrailDesc g_MagicTrail7B;
@@ -51,12 +51,12 @@ void MagicDrawCastRing(void) {
     }
     g_MagicCastRingWork->scale.vx = g_MagicCastRingWork->scale.vy = g_MagicCastRingWork->scale.vz =
         LERP(0, 0x1400, MagicEaseCamera((effect->frame << 12) / 20, 0x2F0));
-    RotMatrixYXZ(&effect->rot, &g_MagicCastRingWork->mat);
-    g_MagicCastRingWork->mat.t[0] = g_MagicCastRingWork->mat.t[1] = g_MagicCastRingWork->mat.t[2] = 0;
-    ScaleMatrix(&g_MagicCastRingWork->mat, &g_MagicCastRingWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicCastRingWork->mat, &g_MagicCastRingWork->mat);
-    SetRotMatrix(&g_MagicCastRingWork->mat);
-    SetTransMatrix(&g_MagicCastRingWork->mat);
+    RotMatrixYXZ(&effect->rot, &g_MagicCastRingWork->matrix);
+    g_MagicCastRingWork->matrix.t[0] = g_MagicCastRingWork->matrix.t[1] = g_MagicCastRingWork->matrix.t[2] = 0;
+    ScaleMatrix(&g_MagicCastRingWork->matrix, &g_MagicCastRingWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicCastRingWork->matrix, &g_MagicCastRingWork->matrix);
+    SetRotMatrix(&g_MagicCastRingWork->matrix);
+    SetTransMatrix(&g_MagicCastRingWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCastRing, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

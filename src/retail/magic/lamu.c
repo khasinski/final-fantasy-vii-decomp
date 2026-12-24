@@ -710,7 +710,7 @@ void MagicUpdateAttack(void) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                     BattleQueueTargetImpact(i);
                     g_BattleModels[i].rootTrans = g_MagicTargetPos[i];
                 }

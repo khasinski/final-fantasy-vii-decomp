@@ -106,7 +106,7 @@ void MagicUpdateShot(void) {
         orb->scale = 0x200;
         orb->growth = 720;
         BattleQueueTargetImpact(effect->target);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->target].rootTrans), 0x1E);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->target)), 0x1E);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -114,11 +114,11 @@ void MagicUpdateShot(void) {
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicGravityEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     effect->velocity.vx = (effect->velocity.vx - effect->pos.vx) / (SHOT_FRAMES * ORBS_PER_FRAME);
     effect->velocity.vy = (effect->velocity.vy - effect->pos.vy) / (SHOT_FRAMES * ORBS_PER_FRAME);
     effect->velocity.vz = (effect->velocity.vz - effect->pos.vz) / (SHOT_FRAMES * ORBS_PER_FRAME);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[caster].rootTrans), 0x50);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(caster)), SFX_GRAVIDE);
 }

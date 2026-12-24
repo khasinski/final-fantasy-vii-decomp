@@ -185,7 +185,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= PUFF_START && effect->frame < PUFF_END) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-        BattleGetPartPosition(effect->picture, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->picture, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;
         child->pos.vz += rand() % 1000 - 500;
@@ -200,8 +200,8 @@ void MagicUpdatePath(void) {
 void MagicSpawnPath(s32 target, s32 caster) {
     MagicNeedleEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->picture = target;
 }
 

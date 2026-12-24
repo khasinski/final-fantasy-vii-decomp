@@ -10,7 +10,7 @@ extern s32 g_MagicKnight4Angle;
 void MagicSpawnSlashRing4(s32 actor) {
     SVECTOR pos;
 
-    MagicGetBoneLocalPos(actor, g_BattleModels[actor].boneIndices[0], &pos);
+    MagicGetBoneLocalPos(actor, FIRST_BONE(actor), &pos);
     MagicSpawnSlashRing(&g_MagicRingDesc4, &pos);
 }
 
