@@ -15519,9 +15519,9 @@
         "size": 904,
         "addresses": {
           ".text": "0x801b0074",
-          "g_MagicCoreModel": "0x801c2130",
+          "g_MagicCapModel": "0x801c2130",
           "g_MagicPrimBuffer": "0x801dad30",
-          "g_MagicWallModel": "0x801c133c"
+          "g_MagicFunnelModel": "0x801c133c"
         }
       },
       "beata_sparks": {
@@ -15538,8 +15538,8 @@
         "size": 1012,
         "addresses": {
           ".text": "0x801b0e28",
-          "MagicDrawCore": "0x801b0238",
-          "MagicDrawWall": "0x801b0074",
+          "MagicDrawCap": "0x801b0238",
+          "MagicDrawFunnel": "0x801b0074",
           "MagicInitSparks": "0x801b0a04",
           "MagicSelectPage": "0x801b0000",
           "MagicUpdateSparks": "0x801b0c90",
@@ -15567,7 +15567,7 @@
           "g_MagicFlame": "0x801d131c",
           "g_MagicFlameRotation": "0x801d132c",
           "g_MagicPrimBuffer": "0x801ef334",
-          "g_MagicFaceAnim": "0x801d106c",
+          "g_MagicCracksAnim": "0x801d106c",
           "g_MagicSteamAnim": "0x801d11c4"
         }
       },
@@ -15645,14 +15645,14 @@
         "size": 3076,
         "addresses": {
           ".text": "0x801b0020",
-          "g_MagicDome": "0x801e1cb0",
-          "g_MagicDomeFrames": "0x801ddd88",
-          "g_MagicDomeMatrix": "0x801e1cc0",
-          "g_MagicDomeVertices": "0x801d0e88",
-          "g_MagicLayer": "0x801e1c60",
-          "g_MagicLayerMatrix": "0x801e1c90",
-          "g_MagicLayerModels": "0x801e1c70",
-          "g_MagicLayerShapes": "0x801e1c80",
+          "g_MagicSphere": "0x801e1cb0",
+          "g_MagicSphereFrames": "0x801ddd88",
+          "g_MagicSphereMatrix": "0x801e1cc0",
+          "g_MagicSphereVertices": "0x801d0e88",
+          "g_MagicBlob": "0x801e1c60",
+          "g_MagicBlobMatrix": "0x801e1c90",
+          "g_MagicBlobModels": "0x801e1c70",
+          "g_MagicBlobShapes": "0x801e1c80",
           "g_MagicPrimBuffer": "0x801edef4",
           "g_MagicSlime": "0x801e1ce8"
         }
@@ -47598,15 +47598,15 @@
           ]
         ],
         "symbols": {
-          "g_Bioga1DomeModel": "0x801d0e84",
-          "g_Bioga1LayerModel1": "0x801dddc8",
-          "g_Bioga1LayerModel2": "0x801de57c",
-          "g_Bioga1LayerModel3": "0x801ded70",
-          "g_Bioga1LayerModel4": "0x801df550",
-          "g_Bioga1LayerModel5": "0x801dfcbc",
-          "g_Bioga1LayerModel6": "0x801e0470",
-          "g_Bioga1LayerModel7": "0x801e0c64",
-          "g_Bioga1LayerModel8": "0x801e1444"
+          "g_Bioga1SphereModel": "0x801d0e84",
+          "g_Bioga1BlobModel1": "0x801dddc8",
+          "g_Bioga1BlobModel2": "0x801de57c",
+          "g_Bioga1BlobModel3": "0x801ded70",
+          "g_Bioga1BlobModel4": "0x801df550",
+          "g_Bioga1BlobModel5": "0x801dfcbc",
+          "g_Bioga1BlobModel6": "0x801e0470",
+          "g_Bioga1BlobModel7": "0x801e0c64",
+          "g_Bioga1BlobModel8": "0x801e1444"
         }
       }
     ],
@@ -47621,22 +47621,22 @@
           ]
         ],
         "symbols": {
-          "g_Bioga1DomeShape1": "0x801d3a88",
-          "g_Bioga1DomeShape10": "0x801d9638",
-          "g_Bioga1DomeShape11": "0x801da068",
-          "g_Bioga1DomeShape12": "0x801daa98",
-          "g_Bioga1DomeShape13": "0x801db4c8",
-          "g_Bioga1DomeShape14": "0x801dbef8",
-          "g_Bioga1DomeShape15": "0x801dc928",
-          "g_Bioga1DomeShape16": "0x801dd358",
-          "g_Bioga1DomeShape2": "0x801d44b8",
-          "g_Bioga1DomeShape3": "0x801d4ee8",
-          "g_Bioga1DomeShape4": "0x801d5918",
-          "g_Bioga1DomeShape5": "0x801d6348",
-          "g_Bioga1DomeShape6": "0x801d6d78",
-          "g_Bioga1DomeShape7": "0x801d77a8",
-          "g_Bioga1DomeShape8": "0x801d81d8",
-          "g_Bioga1DomeShape9": "0x801d8c08"
+          "g_Bioga1SphereShape1": "0x801d3a88",
+          "g_Bioga1SphereShape10": "0x801d9638",
+          "g_Bioga1SphereShape11": "0x801da068",
+          "g_Bioga1SphereShape12": "0x801daa98",
+          "g_Bioga1SphereShape13": "0x801db4c8",
+          "g_Bioga1SphereShape14": "0x801dbef8",
+          "g_Bioga1SphereShape15": "0x801dc928",
+          "g_Bioga1SphereShape16": "0x801dd358",
+          "g_Bioga1SphereShape2": "0x801d44b8",
+          "g_Bioga1SphereShape3": "0x801d4ee8",
+          "g_Bioga1SphereShape4": "0x801d5918",
+          "g_Bioga1SphereShape5": "0x801d6348",
+          "g_Bioga1SphereShape6": "0x801d6d78",
+          "g_Bioga1SphereShape7": "0x801d77a8",
+          "g_Bioga1SphereShape8": "0x801d81d8",
+          "g_Bioga1SphereShape9": "0x801d8c08"
         }
       }
     ],

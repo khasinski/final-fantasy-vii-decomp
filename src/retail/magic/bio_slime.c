@@ -10,7 +10,7 @@
 #define SLIME_LEVEL 0x80 // biora and bioga2 have -0x80, which is the same in a byte
 #endif
 
-// Rises for ten frames as it is, then fades.
+// Rises all the time: for ten frames as it is, then while it fades.
 void MagicDrawSlime(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

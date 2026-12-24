@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "berserk.h"
 
-void MagicSpawnRage(s32 target, s32 caster);
-
 void MagicStart(s32 targets, s32 caster) {
     s32 step = 0;
 

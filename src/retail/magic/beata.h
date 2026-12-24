@@ -12,23 +12,23 @@ typedef struct {
     s16 size;
     s16 sparkCount; // the sparks already set off
     s16 pad14[6];
-} MagicAeroEffect;
+} MagicBetaEffect;
 
-// The wind near a point.
+// The current near a point, which carries the sparks along
 typedef struct {
     SVECTOR pos;
     SVECTOR speed;
 } MagicFlow;
 
-extern MagicAeroEffect g_BattleEffectSlots[];
+extern MagicBetaEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 
 #define FLOW_COUNT 16
 extern MagicFlow g_MagicFlows[FLOW_COUNT];
 
-void MagicDrawWall(void);
-void MagicDrawCore(void);
+void MagicDrawFunnel(void);
+void MagicDrawCap(void);
 void MagicUpdateSparks(void);
 void MagicInitSparks(void);
 
