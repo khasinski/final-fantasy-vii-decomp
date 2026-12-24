@@ -19,7 +19,6 @@ typedef struct {
 
 extern MagicDiaEffect g_BattleEffectSlots[];
 extern MagicDiaEffect g_BattleDetachedSlots[];
-extern u_long g_MagicTexture[];
 extern s32 g_MagicWaveModelA[];
 extern s32 g_MagicWaveModelB[];
 extern s32 g_MagicWaveModelC[];

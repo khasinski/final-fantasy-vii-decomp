@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-#define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
+#include <magic/magic_private.h>
 
 typedef struct {
     s16 startFrame;
@@ -15,85 +15,19 @@ typedef struct {
     s16 pad18[4];
 } MagicDanceEffect;
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad0C;
-    u8 row; // of the texture, one shape on each
-    s16 clut;
-    s16 scale;
-    s16 pad12[2];
-    s16 tpage;
-    s16 pad18[4];
-} MagicSparkleEffect;
-
-#define SPARKLES_PER_FRAME 2
-#define SPARKLE_FRAMES 30 // on one target
 #define APPEAR_FRAME 6
 #define TURN_FRAME 36
 #define LEAVE_FRAME 50
 
 extern MagicDanceEffect g_BattleEffectSlots[];
-extern u8 g_MagicSparkleColumns[];
-extern s16 g_MagicSparkleCluts[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern MagicDanceEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
-
-void MagicDrawSparkle(void) {
-    MagicSparkleEffect* effect = (MagicSparkleEffect*)CURRENT_EFFECT;
-    s32 frame;
-
-    BattleSetBillboardMatrix(&effect->pos, effect->scale, -500);
-    SCRATCH_SPRITE->x = SCRATCH_SPRITE->y = -16;
-    SCRATCH_SPRITE->u = g_MagicSparkleColumns[effect->frame];
-    SCRATCH_SPRITE->v = effect->row;
-    SCRATCH_SPRITE->w = 31;
-    SCRATCH_SPRITE->h = 31;
-    SCRATCH_SPRITE->tpage = effect->tpage;
-    *(u32*)&SCRATCH_SPRITE->r = 0x2E808080;
-    SCRATCH_SPRITE->clut = effect->clut;
-    g_MagicPrimBuffer = BattleEffectSpriteAdd(SCRATCH_SPRITE, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        frame = ++effect->frame;
-        if (effect->row == 0x80 ? frame >= 8 : frame >= 9) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-// Sparkles on random parts of the target.
-void MagicUpdateSparkles(void) {
-    MagicDanceEffect* effect = CURRENT_EFFECT;
-    MagicSparkleEffect* sparkle;
-    s32 i;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    for (i = 0; i < SPARKLES_PER_FRAME; i++) {
-        sparkle = (MagicSparkleEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
-        effect->part = (effect->part + (rand() & 3) + 1) % g_BattleModels[effect->target].numBones;
-        BattleGetPartPosition(effect->target, effect->part, &sparkle->pos);
-        sparkle->pos.vx += -250 + rand() % 500;
-        sparkle->pos.vy += -250 + rand() % 500;
-        sparkle->pos.vz += -250 + rand() % 500;
-        sparkle->row = rand() % 3 * 32;
-        sparkle->clut = g_MagicSparkleCluts[rand() % 5];
-        sparkle->scale = (rand() & 0xFFF) + 0x1000;
-        sparkle->tpage = effect->tpage;
-    }
-    if (++effect->frame >= SPARKLE_FRAMES) {
-        BattleQueueTargetImpact(effect->target);
-        effect->startFrame = EFFECT_DONE;
-    }
-}
+void MagicUpdateMixedSparkles(void);
 
 void MagicSpawnSparkles(s16 target, s16 caster) {
-    MagicDanceEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSparkles)];
+    MagicDanceEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMixedSparkles)];
 
     effect->target = target;
     effect->part = 0;

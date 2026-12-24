@@ -147,7 +147,7 @@ static SPRITE_ANIM(14) s_BoltAnim1 = {
 void* g_MagicPageTable[2] = {g_TbreathPage, g_MagicTexture};
 SpriteRenderDesc g_MagicBolt = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicBoltAnims[2] = {(SpriteAnim*)&s_BoltAnim0, (SpriteAnim*)&s_BoltAnim1};
-s16 g_MagicFlashLevel = 0;
+s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicPillar = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicPillarGlow = {(SpriteAnim*)&s_PillarGlowAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY}};
@@ -164,9 +164,9 @@ SpriteRenderDesc g_MagicBallGlow = {(SpriteAnim*)&s_BallGlowAnim, {128, 128, 128
 s16 g_MagicBoltDirections[12] = {2, 8, 5, 0, 3, 10, 1, 4, 6, 11, 7, 9};
 s16 g_MagicBallLevel = 16;
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicRock = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicRockModels[4] = {g_TbreathRockModel, g_TbreathRockModel2, g_TbreathRockModel3, g_TbreathRockModel4};
-SpriteRenderDesc g_MagicPebble = {(SpriteAnim*)&s_PebbleAnim, {128, 128, 128, SPRITE_POLY}};
+ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
+s32* g_MagicShardModels[4] = {g_TbreathRockModel, g_TbreathRockModel2, g_TbreathRockModel3, g_TbreathRockModel4};
+SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_PebbleAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicBlast = {
     g_MagicBlastDome, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

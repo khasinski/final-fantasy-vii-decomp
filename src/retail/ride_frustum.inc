@@ -1,8 +1,7 @@
 // The left and the right side of the view, to leave out what is not in the picture.
 // Included by jet/jet_collide.c and highway/highway_collide.c, see ride.h. JET calls only RideVectorInsidePlanes,
 // HIGHWAY also RideSVectorInsidePlanes and RideSphereInsidePlanes; nothing calls the functions for a single plane.
-// The normals stand before the coordinates in the products: with -fforce-mem (JET) GCC keeps this order, without it
-// (HIGHWAY) it turns them round.
+// JET needs the normals before the coordinates in the products, HIGHWAY matches with either order.
 
 VECTOR g_RideLeftPlaneNormal;
 VECTOR g_RideRightPlaneNormal;
@@ -61,71 +60,44 @@ void RideFrustumInit(void) {
         g_RideRightPlaneNormal.vz * g_RideRightPlaneNormal.vz);
 }
 
-s32 RideVectorInsidePlanes(VECTOR* point) {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 sideLeft;
-    s32 sideRight;
-    s32 rightOk;
-    s32 leftOk;
+// The body of the next two functions, for a VECTOR or an SVECTOR
+#define POINT_INSIDE_PLANES(point)                                                                                     \
+    {                                                                                                                  \
+        s32 x;                                                                                                         \
+        s32 y;                                                                                                         \
+        s32 z;                                                                                                         \
+        s32 sideLeft;                                                                                                  \
+        s32 sideRight;                                                                                                 \
+        s32 rightOk;                                                                                                   \
+        s32 leftOk;                                                                                                    \
+                                                                                                                       \
+        x = (point)->vx >> 2;                                                                                          \
+        y = (point)->vy >> 2;                                                                                          \
+        z = (point)->vz >> 2;                                                                                          \
+        sideLeft = g_RideLeftPlaneNormal.vx * x + g_RideLeftPlaneNormal.vy * y + g_RideLeftPlaneNormal.vz * z +        \
+                 g_RideLeftPlaneDistance;                                                                              \
+        sideRight = g_RideRightPlaneNormal.vx * x + g_RideRightPlaneNormal.vy * y + g_RideRightPlaneNormal.vz * z +    \
+                  g_RideRightPlaneDistance;                                                                            \
+        leftOk = 0;                                                                                                    \
+        rightOk = 0;                                                                                                   \
+        if (sideLeft > 0 && g_RideLeftPlaneInsideRef > 0) {                                                            \
+            leftOk = 1;                                                                                                \
+        }                                                                                                              \
+        if (sideLeft < 0 && g_RideLeftPlaneInsideRef < 0) {                                                            \
+            leftOk = 1;                                                                                                \
+        }                                                                                                              \
+        if (sideRight > 0 && g_RideRightPlaneInsideRef > 0) {                                                          \
+            rightOk = 1;                                                                                               \
+        }                                                                                                              \
+        if (sideRight < 0 && g_RideRightPlaneInsideRef < 0) {                                                          \
+            rightOk = 1;                                                                                               \
+        }                                                                                                              \
+        return leftOk & rightOk;                                                                                       \
+    }
 
-    x = point->vx >> 2;
-    y = point->vy >> 2;
-    z = point->vz >> 2;
-    sideLeft = g_RideLeftPlaneNormal.vx * x + g_RideLeftPlaneNormal.vy * y + g_RideLeftPlaneNormal.vz * z +
-             g_RideLeftPlaneDistance;
-    sideRight = g_RideRightPlaneNormal.vx * x + g_RideRightPlaneNormal.vy * y + g_RideRightPlaneNormal.vz * z +
-              g_RideRightPlaneDistance;
-    leftOk = 0;
-    rightOk = 0;
-    if (sideLeft > 0 && g_RideLeftPlaneInsideRef > 0) {
-        leftOk = 1;
-    }
-    if (sideLeft < 0 && g_RideLeftPlaneInsideRef < 0) {
-        leftOk = 1;
-    }
-    if (sideRight > 0 && g_RideRightPlaneInsideRef > 0) {
-        rightOk = 1;
-    }
-    if (sideRight < 0 && g_RideRightPlaneInsideRef < 0) {
-        rightOk = 1;
-    }
-    return leftOk & rightOk;
-}
+s32 RideVectorInsidePlanes(VECTOR* point) { POINT_INSIDE_PLANES(point); }
 
-s32 RideSVectorInsidePlanes(SVECTOR* point) {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 sideLeft;
-    s32 sideRight;
-    s32 rightOk;
-    s32 leftOk;
-
-    x = point->vx >> 2;
-    y = point->vy >> 2;
-    z = point->vz >> 2;
-    sideLeft = g_RideLeftPlaneNormal.vx * x + g_RideLeftPlaneNormal.vy * y + g_RideLeftPlaneNormal.vz * z +
-             g_RideLeftPlaneDistance;
-    sideRight = g_RideRightPlaneNormal.vx * x + g_RideRightPlaneNormal.vy * y + g_RideRightPlaneNormal.vz * z +
-              g_RideRightPlaneDistance;
-    leftOk = 0;
-    rightOk = 0;
-    if (sideLeft > 0 && g_RideLeftPlaneInsideRef > 0) {
-        leftOk = 1;
-    }
-    if (sideLeft < 0 && g_RideLeftPlaneInsideRef < 0) {
-        leftOk = 1;
-    }
-    if (sideRight > 0 && g_RideRightPlaneInsideRef > 0) {
-        rightOk = 1;
-    }
-    if (sideRight < 0 && g_RideRightPlaneInsideRef < 0) {
-        rightOk = 1;
-    }
-    return leftOk & rightOk;
-}
+s32 RideSVectorInsidePlanes(SVECTOR* point) { POINT_INSIDE_PLANES(point); }
 
 // Which side of the plane a point is on: the sign is compared with that of the InsideRef.
 s32 RideLeftPlaneSide(s32 x, s32 y, s32 z) {

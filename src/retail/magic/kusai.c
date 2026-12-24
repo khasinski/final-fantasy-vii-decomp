@@ -16,7 +16,6 @@ typedef struct {
 
 extern s32 g_MagicTargets;
 extern MagicPuff g_MagicPuffs[PUFF_COUNT];
-extern u_long g_MagicTexture[];
 
 void MagicDrawPuffs(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;

@@ -9,11 +9,11 @@ s32 g_BattleShellCasingModel[33] = {
 s32 g_BattleMuzzleFlashModel[] = {
 #include "battle/BattleMuzzleFlashModel.inc"
 };
-SVECTOR g_BattleStreakVertex0 = {-1000, 0, -1000, 0};
-SVECTOR g_BattleStreakVertex1 = {1000, 0, -1000, 0};
-SVECTOR g_BattleStreakVertex2 = {-1000, 0, 1000, 0};
-SVECTOR g_BattleStreakVertex3 = {1000, 0, 1000, 0};
-MATRIX g_BattleStreakMatrix = {
+SVECTOR g_BattleGroundGlowVertex0 = {-1000, 0, -1000, 0};
+SVECTOR g_BattleGroundGlowVertex1 = {1000, 0, -1000, 0};
+SVECTOR g_BattleGroundGlowVertex2 = {-1000, 0, 1000, 0};
+SVECTOR g_BattleGroundGlowVertex3 = {1000, 0, 1000, 0};
+MATRIX g_BattleGroundGlowMatrix = {
     {
         {8192},
         {0, 8192},
@@ -21,7 +21,7 @@ MATRIX g_BattleStreakMatrix = {
     },
     {0},
 };
-SVECTOR g_BattleStreakRot = {0, 0, 0, 0};
+SVECTOR g_BattleGroundGlowRot = {0, 0, 0, 0};
 MATRIX g_BattleMuzzleFlashMatrix = {
     {
         {4096},
@@ -67,25 +67,26 @@ void BattleShellCasingTick(void) {
     }
 }
 
-void BattleStreakTick(void) {
+void BattleGroundGlowTick(void) {
     MATRIX m;
     long depth;
     long flag;
     POLY_FT4* quad;
-    BattleStreakSlot* slot;
+    BattleGroundGlowSlot* slot;
     s32 otz;
 
-    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].streak;
-    g_BattleStreakRot.vy = rand() & 0x3FF;
-    RotMatrixYXZ(&g_BattleStreakRot, &g_BattleStreakMatrix);
-    g_BattleStreakMatrix.t[0] = slot->pos.vx;
-    g_BattleStreakMatrix.t[2] = slot->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_BattleStreakMatrix, &m);
+    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].groundGlow;
+    g_BattleGroundGlowRot.vy = rand() & 0x3FF;
+    RotMatrixYXZ(&g_BattleGroundGlowRot, &g_BattleGroundGlowMatrix);
+    g_BattleGroundGlowMatrix.t[0] = slot->pos.vx;
+    g_BattleGroundGlowMatrix.t[2] = slot->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &g_BattleGroundGlowMatrix, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
     quad = g_BattlePrim;
-    otz = RotAverage4(&g_BattleStreakVertex0, &g_BattleStreakVertex1, &g_BattleStreakVertex2, &g_BattleStreakVertex3,
-                      (long*)&quad->x0, (long*)&quad->x1, (long*)&quad->x2, (long*)&quad->x3, &depth, &flag);
+    otz = RotAverage4(&g_BattleGroundGlowVertex0, &g_BattleGroundGlowVertex1, &g_BattleGroundGlowVertex2,
+                      &g_BattleGroundGlowVertex3, (long*)&quad->x0, (long*)&quad->x1, (long*)&quad->x2,
+                      (long*)&quad->x3, &depth, &flag);
     if (otz > 0) {
         quad->tag = 0x09000000;
         if (slot->dark == 0) {
@@ -105,20 +106,20 @@ void BattleStreakTick(void) {
     slot->dark = -1;
 }
 
-void BattleSpawnStreakEffect(SVECTOR* pos) {
-    BattleStreakSlot* slot;
+void BattleSpawnGroundGlow(SVECTOR* pos) {
+    BattleGroundGlowSlot* slot;
 
-    slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleStreakTick)].streak;
+    slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleGroundGlowTick)].groundGlow;
     slot->pos = *pos;
     slot->dark = 1;
 }
 
-void BattleSubModelFlashTick(void) {
+void BattleMuzzleFlashTick(void) {
     MATRIX m;
-    BattleSpriteEffectSlot* slot;
-    BattleStreakSlot* streak;
+    BattleGunFireSlot* slot;
+    BattleGroundGlowSlot* groundGlow;
 
-    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].spriteEffect;
+    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].gunFire;
     if (g_BattlePaused == 0 && slot->elapsed != 0) {
         slot->id = -1;
         return;
@@ -130,40 +131,40 @@ void BattleSubModelFlashTick(void) {
     g_BattlePrim =
         BattleModelAddPrims(g_BattleMuzzleFlashModel, g_cDb->ot, 12, g_BattlePrim, MODEL_SEMI_TRANS, 0, 0, NULL, NULL);
     if (g_BattlePaused == 0) {
-        streak = &g_BattleDetachedSlots[BattleDetachedRegister(BattleStreakTick)].streak;
-        streak->pos.vx = m.t[0] - g_BattleWorldView.m.t[0];
-        streak->pos.vy = m.t[1] - g_BattleWorldView.m.t[1];
-        streak->pos.vz = m.t[2] - g_BattleWorldView.m.t[2];
+        groundGlow = &g_BattleDetachedSlots[BattleDetachedRegister(BattleGroundGlowTick)].groundGlow;
+        groundGlow->pos.vx = m.t[0] - g_BattleWorldView.m.t[0];
+        groundGlow->pos.vy = m.t[1] - g_BattleWorldView.m.t[1];
+        groundGlow->pos.vz = m.t[2] - g_BattleWorldView.m.t[2];
         TransposeMatrix(&g_BattleWorldView.m, &m);
-        ApplyMatrixSV(&m, &streak->pos, &streak->pos);
-        streak->dark = 0;
+        ApplyMatrixSV(&m, &groundGlow->pos, &groundGlow->pos);
+        groundGlow->dark = 0;
         slot->elapsed++;
     }
 }
 
 // Fires a gun: every other frame a muzzle flash and a shell casing, for `count` frames.
-void BattleSpriteEffectTick(void) {
+void BattleGunFireTick(void) {
     MATRIX facing;
     SVECTOR velocity;
-    BattleSpriteEffectSlot* slot;
-    BattleSpriteEffectSlot* child;
+    BattleGunFireSlot* slot;
+    BattleGunFireSlot* child;
     BattleBounceParticle* particle;
     SVECTOR* pos;
     s32 elapsed;
 
-    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].spriteEffect;
+    slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].gunFire;
     if (g_BattlePaused == 0) {
         elapsed = slot->elapsed;
         if (elapsed >= slot->delay) {
             elapsed -= slot->delay;
             if (elapsed < slot->count) {
                 if (!(elapsed & 1)) {
-                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleSubModelFlashTick)].spriteEffect;
+                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleMuzzleFlashTick)].gunFire;
                     child->actor = slot->actor;
                     child->target = slot->target;
                     child->matrix = slot->matrix;
                     child->depth = slot->depth;
-                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)].spriteEffect;
+                    child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)].gunFire;
                     particle = (BattleBounceParticle*)child;
                     pos = &particle->pos;
                     BattleGetMatrixPosition(slot->matrix, pos);
@@ -209,7 +210,7 @@ s16 delay;
 }
 
 void BattleSpawnSpriteEffect(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count) {
-    BattleSpriteEffectSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleSpriteEffectTick)].spriteEffect;
+    BattleGunFireSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleGunFireTick)].gunFire;
 
     slot->target = target;
     slot->actor = actor;
@@ -219,19 +220,19 @@ void BattleSpawnSpriteEffect(s32 target, s32 actor, BattleModelSub* bone, s16 de
     slot->count = count;
 }
 
-void BattleSpawnSpriteEffectAtSubModel(s32 target, s32 actor, s32 delay, s32 count) {
+void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnSpriteEffect(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 
-void BattleSpawnSpriteEffectAtSubModel2(s32 target, s32 actor, s32 delay, s32 count) {
+void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnSpriteEffect(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
                             g_BattleModels[actor].muzzleDepths[1], delay, count);
     BattleSpawnDelayedImpact(target, delay);
 }
 
-void BattleSpawnSpriteEffectAtBothSubModels(s32 target, s32 actor, s32 delay, s32 count) {
+void BattleSpawnGunFireAtBothMuzzles(s32 target, s32 actor, s32 delay, s32 count) {
     BattleSpawnSpriteEffect(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[6]],
                             g_BattleModels[actor].muzzleDepths[0], delay, count);
     BattleSpawnSpriteEffect(target, actor, &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[7]],
@@ -239,7 +240,7 @@ void BattleSpawnSpriteEffectAtBothSubModels(s32 target, s32 actor, s32 delay, s3
     BattleSpawnDelayedImpact(target, delay);
 }
 
-void BattleSpawnSpriteEffectAtWeapon(s32 target, s32 actor) {
+void BattleSpawnGunFireAtWeapon(s32 target, s32 actor) {
     BattleSpawnSpriteEffect(target, actor, g_BattleWeaponModels[actor].bones, 200, 8, 8);
     BattleSpawnDelayedImpact(target, 8);
 }

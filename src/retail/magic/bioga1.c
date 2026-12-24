@@ -8,8 +8,6 @@ extern SVECTOR* g_MagicDomeFrames[16];
 extern ModelRenderDesc g_MagicDome;
 extern MATRIX g_MagicDomeMatrix;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s16 depth, MATRIX* m);
-
 // Four layers of gas, each swaying out of step with the others.
 void MagicDrawLayer(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;

@@ -13,10 +13,6 @@ extern SpriteRenderDesc g_MagicScreenBolt;
 extern MATRIX g_MagicScreenBoltMatrix;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleHitActor;
-extern u8 g_BattleEffectOnlyAction; // the texture is already loaded
-extern u_long g_MagicPage[];
 
 // One bolt of many. It fades in four frames and throws up sparkles the whole time.
 void MagicDrawBolt(void) {
@@ -173,30 +169,4 @@ void MagicUpdateBolt(void) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
-}
-
-// Only one page of its own: the texture is in VRAM by now, so its memory serves as the other.
-void MagicFlipPage(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = effect->frame == 0 ? g_MagicPage : g_MagicTexture;
-    effect->frame ^= 1;
-    if (g_BattleEffectCount < 2) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
-
-void MagicStart(s32 targetMask, s32 caster) {
-    MagicBoltEffect* effect;
-
-    if (!g_BattleEffectOnlyAction) {
-        BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    }
-    BattleEffectRegister(MagicFlipPage);
-    g_MagicTargets = targetMask;
-    BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBolt)];
-    effect->caster = caster;
-    effect->target = g_BattleHitActor;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x56);
 }

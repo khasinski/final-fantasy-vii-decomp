@@ -2,8 +2,6 @@
 
 #include "breath.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicSpawnPath(s32 target, s32 caster);
 
 void MagicStart(s32 targetMask, s32 caster) {

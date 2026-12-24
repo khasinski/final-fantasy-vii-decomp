@@ -5,7 +5,6 @@
 
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
-extern u_long g_MagicTexture[];
 
 void MagicUpdateRoll(void);
 

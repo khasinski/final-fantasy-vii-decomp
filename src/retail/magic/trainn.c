@@ -20,9 +20,6 @@ extern MagicPyramidEffect g_BattleEffectSlots[];
 extern s32 g_MagicPyramid[];
 extern s32 g_MagicTargets;
 extern MagicPyramidEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Two pyramids with three sides grow around the targets, one in the other, turn against each other and fade.
 #define GROW_FRAMES 18

@@ -70,7 +70,8 @@ void MagicDrawBallSparks(void) {
         } else {
             frame -= 35;
             if (frame < 5) {
-                g_MagicBallSparks.color.r = g_MagicBallSparks.color.g = g_MagicBallSparks.color.b = -(frame * 128) / 5 + 128;
+                g_MagicBallSparks.color.r = g_MagicBallSparks.color.g = g_MagicBallSparks.color.b =
+                    -(frame * 128) / 5 + 128;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;

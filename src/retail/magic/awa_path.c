@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "awa.h"
 
-#define FLIGHT_FRAMES 20 // of the bubbles and the beam
 #define STREAM_FRAME 30
 #define HIT_FRAME 60
 #define ATTACK_FRAMES 70
@@ -12,8 +11,8 @@ void MagicDrawBeam(void);
 
 // Bubbles and a beam go from the caster to the target, where a stream of water stands up.
 void MagicUpdatePath(void) {
-    MagicBubbleEffect* effect = CURRENT_EFFECT;
-    MagicBubbleEffect* child;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* child;
     SVECTOR distance;
     s16 angle;
 
@@ -51,7 +50,7 @@ void MagicUpdatePath(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
-        child->phase = child->length = 0;
+        child->look = child->length = 0;
         g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
         g_BattleStageFarColor.b = 32;
         BattleFixedPointRampUpdateInit(0x1000, 10);

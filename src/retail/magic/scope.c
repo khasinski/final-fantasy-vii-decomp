@@ -2,7 +2,6 @@
 #include "scope.h"
 
 extern SVECTOR g_MagicDirection;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets; // not read
 
 void MagicGetTargetCenter(s16 mask, SVECTOR* center);

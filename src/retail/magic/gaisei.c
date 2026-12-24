@@ -276,7 +276,6 @@ extern RECT g_MagicPageArea;
 extern RECT g_MagicPageSource;
 extern RECT g_MagicPicture;
 extern u16 g_MagicPicturePixels[2];
-extern u_long g_MagicTexture[];
 
 #ifdef RETAIL_JP
 #define SHARD_SPEED -200
@@ -298,21 +297,7 @@ void MagicInitShards(void) {
     }
 }
 
-// The shards fall and bounce off the ground.
-void MagicMoveShards(void) {
-    s16 i;
-
-    for (i = 0; i < SHARD_COUNT; i++) {
-        g_MagicShardOffsets[i].vx += g_MagicShardVelocities[i].vx;
-        g_MagicShardOffsets[i].vy += g_MagicShardVelocities[i].vy;
-        g_MagicShardOffsets[i].vz += g_MagicShardVelocities[i].vz;
-        g_MagicShardVelocities[i].vy += 20;
-        if (g_MagicShardOffsets[i].vy > 0) {
-            g_MagicShardOffsets[i].vy = 0;
-            g_MagicShardVelocities[i].vy = -g_MagicShardVelocities[i].vy;
-        }
-    }
-}
+#include "shards_move.c"
 
 #ifndef RETAIL_JP
 void MagicDrawSplash(void) {

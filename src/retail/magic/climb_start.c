@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "climb.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicUpdateAttack(void);
 
 void MagicStart(s32 targets, s32 caster) {

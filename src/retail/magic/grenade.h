@@ -23,6 +23,5 @@ typedef struct {
 
 extern MagicGrenadeEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 #endif

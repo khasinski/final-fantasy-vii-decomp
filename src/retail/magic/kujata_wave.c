@@ -3,7 +3,7 @@
 #include "effect_data.h"
 #include "effect_prims.h"
 
-// The texture is the picture of the ground that MagicDrawGroundWave took.
+// The texture is the picture of the ground that MagicCopyGround took.
 void MagicInitWaveGrid(void) {
     s32 i;
     s32 j;
@@ -88,7 +88,7 @@ void MagicUpdateWave(void) {
 
     if (frame < WAVE_DELAY) {
         if (frame == 0) {
-            MagicDrawGroundWave();
+            MagicCopyGround();
             MagicInitWaveGrid();
         }
     } else {

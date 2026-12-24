@@ -4,19 +4,19 @@
 
 u8 g_HighwayPropPatternCount;
 u8* g_HighwayPropData;
-s16 g_HighwayPropRepeat[10];
+s16 g_HighwayPropRepeat[HIGHWAY_PROP_SCRIPTS];
 u8* g_HighwayPropPatterns[256];
 HighwayPropScript* g_HighwayPropCurrent;
-u16 g_HighwayPropYaw[10];
-u8 g_HighwayPropPatternLen[10];
-u8 g_HighwayPropNeedNext[10];
-HighwayPropScript* g_HighwayPropScripts[10];
-s16 g_HighwayPropRecord[10];
-u16 g_HighwayPropOffset[10];
-u16 g_HighwayPropFlags[10];
-u8 g_HighwayPropPatternPos[10];
-u16 g_HighwayPropPattern[10];
-u16 g_HighwayPropHeight[10];
+u16 g_HighwayPropYaw[HIGHWAY_PROP_SCRIPTS];
+u8 g_HighwayPropPatternLen[HIGHWAY_PROP_SCRIPTS];
+u8 g_HighwayPropNeedNext[HIGHWAY_PROP_SCRIPTS];
+HighwayPropScript* g_HighwayPropScripts[HIGHWAY_PROP_SCRIPTS];
+s16 g_HighwayPropRecord[HIGHWAY_PROP_SCRIPTS];
+u16 g_HighwayPropOffset[HIGHWAY_PROP_SCRIPTS];
+u16 g_HighwayPropFlags[HIGHWAY_PROP_SCRIPTS];
+u8 g_HighwayPropPatternPos[HIGHWAY_PROP_SCRIPTS];
+u16 g_HighwayPropPattern[HIGHWAY_PROP_SCRIPTS];
+u16 g_HighwayPropHeight[HIGHWAY_PROP_SCRIPTS];
 
 #define USE_COURSE_PROPS(course)                                                                                       \
     {                                                                                                                  \
@@ -38,20 +38,20 @@ void HighwayPropsInit(void) {
     s32 i;
 
     if (!g_HighwayArcadeMode) {
-        USE_COURSE_PROPS(0);
+        USE_COURSE_PROPS(HIGHWAY_COURSE_STORY);
     } else {
-        USE_COURSE_PROPS(1);
+        USE_COURSE_PROPS(HIGHWAY_COURSE_ARCADE);
     }
     g_HighwayPropPatternCount = *g_HighwayPropData;
     offset = g_HighwayPropPatternCount + 1;
     for (i = 0; i < g_HighwayPropPatternCount; i++) {
         if (g_HighwayArcadeMode == 0) {
-            g_HighwayPropPatterns[i] =
-                g_HighwayCourses[0].propData + g_HighwayPropData[offset] + (g_HighwayPropData[offset + 1] << 8);
+            g_HighwayPropPatterns[i] = g_HighwayCourses[HIGHWAY_COURSE_STORY].propData + g_HighwayPropData[offset] +
+                                       (g_HighwayPropData[offset + 1] << 8);
         }
         if (g_HighwayArcadeMode == 1) {
-            g_HighwayPropPatterns[i] =
-                g_HighwayCourses[1].propData + g_HighwayPropData[offset] + (g_HighwayPropData[offset + 1] << 8);
+            g_HighwayPropPatterns[i] = g_HighwayCourses[HIGHWAY_COURSE_ARCADE].propData + g_HighwayPropData[offset] +
+                                       (g_HighwayPropData[offset + 1] << 8);
         }
         offset += 2;
     }

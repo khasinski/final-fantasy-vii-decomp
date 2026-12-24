@@ -3,7 +3,6 @@
 
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTarget;
 extern s16* g_MagicPageTask;
 

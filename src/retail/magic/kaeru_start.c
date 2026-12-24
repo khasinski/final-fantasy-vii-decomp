@@ -2,11 +2,7 @@
 #include "kaeru.h"
 
 extern MagicFrogEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
 #define MAX_RADIUS 1266 // of the smoke
-
-void MagicSelectPage(void);
 
 // Sizes the smoke and the circle of stars to the target.
 void MagicBeginAnimation(void) {

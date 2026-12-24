@@ -194,7 +194,6 @@ void MagicDrawBlade(void) {
 
 extern s32 g_MagicTarget;
 extern s16 g_MagicHitFrames[];
-extern u8 g_BattleTargetSlots[];
 
 // Walks through the frames of the hits until there is no target left.
 void MagicUpdateHits(void) {

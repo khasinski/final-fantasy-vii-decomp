@@ -8,7 +8,7 @@ void RotTransSV(SVECTOR* in, SVECTOR* out, long* flag);
 
 // Three balls in a row, then the ring and a shower of sparks and smoke from the target.
 void MagicUpdatePath(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR rotation;
     SVECTOR unused; // the original reserves this space
@@ -38,7 +38,7 @@ void MagicUpdatePath(void) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame == 25) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, AKAO_PAN_CENTER);
     }

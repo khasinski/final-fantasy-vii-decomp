@@ -30,10 +30,6 @@ extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCasterPos;
 extern s32* g_MagicToyModel;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
 
 #define HIT_FRAME 16
 #define TOY_FRAMES 26

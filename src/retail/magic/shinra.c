@@ -27,8 +27,6 @@ extern SVECTOR g_MagicBeamWide[BEAM_VERTICES];
 extern SVECTOR g_MagicBeamVertices[BEAM_VERTICES];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
-extern u_long g_MagicTexture[];
-extern s8 g_BattleMenuLocked;
 
 // A ring that shrinks on the ground under the caster.
 void MagicDrawRing(void) {

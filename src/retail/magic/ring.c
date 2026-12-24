@@ -13,7 +13,7 @@ void MagicDrawRing(void) {
     MATRIX transform;
     MATRIX view;
     VECTOR scale;
-    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     if (effect->frame >= 3) {
         RotMatrixYXZ(&g_MagicRingRotation, &transform);

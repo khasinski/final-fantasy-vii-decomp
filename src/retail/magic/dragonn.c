@@ -29,10 +29,6 @@ extern s32 g_MagicTarget;
 
 extern s32 g_MagicDisc[];
 extern MagicDragonEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-void MagicSelectPage(void);
 
 // Grows, spins and shrinks again. Nothing here starts it.
 void MagicDrawCircle(void) {

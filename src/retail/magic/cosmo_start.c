@@ -17,8 +17,6 @@
 
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
-extern u8 g_BattleMenuLocked;
-extern u_long g_MagicTexture[];
 
 // An orb gathers strength above the caster and sends a beam to the targets, where a pillar of light rises.
 void MagicUpdateAttack(void) {

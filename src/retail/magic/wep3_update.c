@@ -3,7 +3,6 @@
 
 extern SVECTOR g_MagicBurstPos;
 extern MagicWeaponEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 #define FIRE_START 64
 #define FIRE_END 95

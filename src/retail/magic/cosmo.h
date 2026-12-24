@@ -20,8 +20,6 @@ extern MagicCosmoEffect g_BattleEffectSlots[];
 extern MagicCosmoEffect g_BattleDetachedSlots[];
 extern MATRIX g_MagicBurstBasis;
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* matrix);
 void RotTransSV(SVECTOR* in, SVECTOR* out, long* flag);
 
 void MagicDrawFlash(void);

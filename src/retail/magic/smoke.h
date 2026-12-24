@@ -27,6 +27,4 @@ extern MagicSmokeEffect* g_MagicPageTask;
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicNextPuff;
 
-void MagicSelectPage(void);
-
 #endif

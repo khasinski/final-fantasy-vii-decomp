@@ -25,7 +25,7 @@ u_long g_HighwayMusicAddr = HIGHWAY_FILE_ADDR;
 RideModelInfo* g_HighwayModelInfoAddr = (RideModelInfo*)0x8012200C;
 RideTriangle* g_HighwayTrianglesAddr = (RideTriangle*)0x80123104;
 RideTexturedTriangle* g_HighwayTexturedTrisAddr = (RideTexturedTriangle*)0x8018D1CC;
-HighwayCourse g_HighwayCourses[2] = {
+HighwayCourse g_HighwayCourses[NUM_HIGHWAY_COURSES] = {
     {
         (u8*)0x8019023C,
         {
@@ -66,10 +66,10 @@ HighwayCourse g_HighwayCourses[2] = {
 s32* g_HighwayPathLengths = (s32*)0x80196454;
 s32* g_HighwayPathOffsets = (s32*)0x8019647C;
 u8* g_HighwayPathData = (u8*)0x801964A4;
-// No code reads these four. The second one is the start of the file.
+// No code reads these four.
 u8* g_HighwayAssetAddresses[4] = {
     (u8*)0x8019B37C,
-    (u8*)0x80120000,
+    (u8*)HIGHWAY_FILE_ADDR,
     (u8*)0x80195FA0,
     (u8*)0x801A1FA0,
 };
@@ -205,6 +205,7 @@ void HighwayRecordVSync(void) { g_HighwayLastVSync = VSync(1); }
 #define ROAD_EIGHTHS_DEPTH 300
 #define ROAD_NEAR_DEPTH 40 // nearer pieces are not drawn
 #define WALL_NEAR_DEPTH 70
+#define ROAD_ALWAYS_DRAWN_DISTANCE 1000 // nearer segments are drawn even if both edges are outside the picture
 
 #define SET_MAX4(z, a, b, c, d)                                                                                        \
     {                                                                                                                  \
@@ -220,13 +221,15 @@ void HighwayRecordVSync(void) { g_HighwayLastVSync = VSync(1); }
         }                                                                                                              \
     }
 
-// The walls lean outwards by 30.
+// Cross section of the road: the walls lean outwards.
+#define WALL_HEIGHT 90
+#define WALL_LEAN 30
 #define SET_ROAD_EDGES(edge, width)                                                                                    \
     {                                                                                                                  \
         edge[0].vx = -(width >> 1);                                                                                    \
         edge[1].vx = width >> 1;                                                                                       \
-        edge[2].vx = -(width >> 1) - 30;                                                                               \
-        edge[3].vx = (width >> 1) + 30;                                                                                \
+        edge[2].vx = -(width >> 1) - WALL_LEAN;                                                                        \
+        edge[3].vx = (width >> 1) + WALL_LEAN;                                                                         \
     }
 
 // Screen positions of the edges and of the points between them
@@ -351,7 +354,8 @@ void HighwayDrawRoad(HighwayBuffer* db) {
         visLeft = RideSVectorInsidePlanes(&rec->vertices[2]);
         visRight = RideSVectorInsidePlanes(&rec->vertices[3]);
         if (SquareRoot0(rec->vertices[0].vx * rec->vertices[0].vx + rec->vertices[0].vy * rec->vertices[0].vy +
-                        rec->vertices[0].vz * rec->vertices[0].vz) < 1000) {
+                        rec->vertices[0].vz * rec->vertices[0].vz) <
+            ROAD_ALWAYS_DRAWN_DISTANCE) {
             visRight = 1;
         }
         adjacent = i - 1 == last;
@@ -652,55 +656,13 @@ void HighwayInit(void) {
     g_HighwayCameraMatrices->roadEdge[0].vz = 0;
     g_HighwayCameraMatrices->roadEdge[1].vy = 0;
     g_HighwayCameraMatrices->roadEdge[1].vz = 0;
-    g_HighwayCameraMatrices->roadEdge[2].vy = -90;
+    g_HighwayCameraMatrices->roadEdge[2].vy = -WALL_HEIGHT;
     g_HighwayCameraMatrices->roadEdge[2].vz = 0;
-    g_HighwayCameraMatrices->roadEdge[3].vy = -90;
+    g_HighwayCameraMatrices->roadEdge[3].vy = -WALL_HEIGHT;
     g_HighwayCameraMatrices->roadEdge[3].vz = 0;
     for (i = 0; i < LEN(g_HighwayRoad); i++) {
-        g_HighwayRoad[i].attributes[HIGHWAY_WALL_TEXTURE] = i % 8;
+        g_HighwayRoad[i].attributes[HIGHWAY_WALL_TEXTURE] = i % LEN(g_HighwayWallTPage);
         HighwayTrackGenerateSegment();
         g_HighwayTrackSegment++;
     }
 }
-
-void HighwayBuffersInit(void) {
-    SetDefDrawEnv(&g_HighwayBuffers[0].draw, 0, 0, 320, 240);
-    SetDefDispEnv(&g_HighwayBuffers[0].disp, 0, 240, 320, 240);
-    SetDefDrawEnv(&g_HighwayBuffers[1].draw, 0, 240, 320, 240);
-    SetDefDispEnv(&g_HighwayBuffers[1].disp, 0, 0, 320, 240);
-#if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT) && !defined(RETAIL_USA)
-    g_HighwayBuffers[0].disp.screen.y = 24;
-    g_HighwayBuffers[1].disp.screen.y = 24;
-#endif
-    g_HighwayBuffers[0].draw.isbg = 0;
-    g_HighwayBuffers[1].draw.isbg = 0;
-    setRGB0(&g_HighwayBuffers[0].draw, 0, 0, 0);
-    setRGB0(&g_HighwayBuffers[1].draw, 0, 0, 0);
-    SetGeomOffset(160, 120);
-    SetGeomScreen(RIDE_PROJECTION);
-    SetDispMask(1);
-    SetBackColor(0x80, 0x80, 0x80);
-    SetFarColor(0, 0, 0);
-    SetFogNearFar(HIGHWAY_FOG_NEAR, HIGHWAY_FOG_FAR, RIDE_PROJECTION);
-    RidePrimsInit(&g_HighwayBuffers[0].prims);
-    RidePrimsInit(&g_HighwayBuffers[1].prims);
-    RidePrimCursorsReset(&g_HighwayBuffers[0].prims);
-    RidePrimCursorsReset(&g_HighwayBuffers[1].prims);
-    ClearOTagR(g_HighwayBuffers[0].ot, LEN(g_HighwayBuffers[0].ot));
-    ClearOTagR(g_HighwayBuffers[1].ot, LEN(g_HighwayBuffers[1].ot));
-    ClearOTagR(g_HighwayBuffers[0].bgOt, LEN(g_HighwayBuffers[0].bgOt));
-    ClearOTagR(g_HighwayBuffers[1].bgOt, LEN(g_HighwayBuffers[1].bgOt));
-    ClearOTagR(g_HighwayBuffers[0].hudOt, LEN(g_HighwayBuffers[0].hudOt));
-    ClearOTagR(g_HighwayBuffers[1].hudOt, LEN(g_HighwayBuffers[1].hudOt));
-    g_HighwayBufferPtr = &g_HighwayBuffers[0];
-}
-
-// Unused: MINI_Highway does the same itself.
-void HighwayBufferReset(void) {
-    ClearOTagR(g_HighwayBufferPtr->ot, LEN(g_HighwayBufferPtr->ot));
-    ClearOTagR(g_HighwayBufferPtr->bgOt, LEN(g_HighwayBufferPtr->bgOt));
-    ClearOTagR(g_HighwayBufferPtr->hudOt, LEN(g_HighwayBufferPtr->hudOt));
-    RidePrimCursorsReset(&g_HighwayBufferPtr->prims);
-}
-
-#include "../ride_prims.inc"

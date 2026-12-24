@@ -54,7 +54,7 @@ void BattleHitSpriteTick(void) {
     }
 }
 
-// Every other frame a streak and a sprite at a random part of the actor.
+// Every other frame a groundGlow and a sprite at a random part of the actor.
 void BattleHitSpriteBurstTick(void) {
     SVECTOR pos;
     BattleHitSpriteSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].hitSprite;
@@ -65,7 +65,7 @@ void BattleHitSpriteBurstTick(void) {
     }
     if (!(slot->frame & 1)) {
         BattleGetPartPosition(slot->actor, rand() % g_BattleModels[slot->actor].numBones, &pos);
-        BattleSpawnStreakEffect(&pos);
+        BattleSpawnGroundGlow(&pos);
         sprite = &g_BattleDetachedSlots[BattleDetachedRegister(BattleHitSpriteTick)].hitSprite;
         sprite->anim = g_BattleHitSpriteAnims[1];
         sprite->pos = pos;

@@ -29,7 +29,7 @@ void HighwayTexturesInit(void) {
     u_long** tims;
 
     for (i = 0, tims = g_HighwayTimAddr; i < LEN(g_HighwayTimAddr); i++) {
-        HighwayLoadTim(*tims);
+        RideLoadTim(*tims);
         OpenTIM(*tims++);
         ReadTIM(&timimg);
     }
@@ -117,21 +117,7 @@ void HighwayTexturesInit(void) {
     g_HighwayGaugeClut = GetClut(0, 0x1F4);
 }
 
-// Same as JetLoadTim: upload a TIM's image and CLUT to VRAM.
-void HighwayLoadTim(u_long* tim) {
-    TIM_IMAGE timimg;
-
-    OpenTIM(tim);
-
-    while (ReadTIM(&timimg)) {
-        if (timimg.caddr) {
-            LoadImage(timimg.crect, timimg.caddr);
-        }
-        if (timimg.paddr) {
-            LoadImage(timimg.prect, timimg.paddr);
-        }
-    }
-}
+#include "../ride_tim.inc"
 
 #define INIT_ROAD_UV(i, v)                                                                                             \
     {                                                                                                                  \
@@ -252,10 +238,10 @@ void HighwayTrackReset(void) {
 
     HighwayPropsInit();
     if (!g_HighwayArcadeMode) {
-        g_HighwayTrackCommand = g_HighwayCourses[0].trackCommands;
+        g_HighwayTrackCommand = g_HighwayCourses[HIGHWAY_COURSE_STORY].trackCommands;
     }
     if (g_HighwayArcadeMode == 1) {
-        g_HighwayTrackCommand = g_HighwayCourses[1].trackCommands;
+        g_HighwayTrackCommand = g_HighwayCourses[HIGHWAY_COURSE_ARCADE].trackCommands;
     }
     g_HighwayTrackGenYaw = 0;
     g_HighwaySegmentYaw = 0;
@@ -275,10 +261,10 @@ void HighwayTrackReset(void) {
     g_HighwayTrackRollStep = 0;
     g_HighwayTrackRollAcc = 0;
     if (!g_HighwayArcadeMode) {
-        g_HighwayRoadPatterns = g_HighwayCourses[0].roadPatterns;
+        g_HighwayRoadPatterns = g_HighwayCourses[HIGHWAY_COURSE_STORY].roadPatterns;
     }
     if (g_HighwayArcadeMode == 1) {
-        g_HighwayRoadPatterns = g_HighwayCourses[1].roadPatterns;
+        g_HighwayRoadPatterns = g_HighwayCourses[HIGHWAY_COURSE_ARCADE].roadPatterns;
     }
     g_HighwayRoadPatternLen = 0;
     g_HighwayRoadPatternLenCopy = 0;
@@ -306,21 +292,21 @@ void HighwayTrackGenerateSegment(void) {
     s32 roll;
     s32 radius;
     s32 dist;
-    HighwayTrackCommand* p;
+    HighwayTrackCommand* command;
 
     if (g_HighwayTrackNextCommand) {
         g_HighwayTrackRollFrom = g_HighwayTrackRollTo;
         g_HighwayTrackPitchFrom = g_HighwayTrackPitchTo;
-        p = g_HighwayTrackCommand;
-        g_HighwayTrackCmdLeft = p->length;
+        command = g_HighwayTrackCommand;
+        g_HighwayTrackCmdLeft = command->length;
         g_HighwayTrackRollAcc = 0;
         g_HighwayTrackPitchAcc = 0;
-        g_HighwayTrackTurn = p->turn;
-        g_HighwayTrackWidth = p->width;
-        g_HighwayTrackPitchTo = p->pitch;
-        g_HighwayTrackRollTo = p->roll;
-        g_HighwayTrackPattern = p->pattern;
-        radius = p->radius;
+        g_HighwayTrackTurn = command->turn;
+        g_HighwayTrackWidth = command->width;
+        g_HighwayTrackPitchTo = command->pitch;
+        g_HighwayTrackRollTo = command->roll;
+        g_HighwayTrackPattern = command->pattern;
+        radius = command->radius;
         dist = csqrt(((radius * radius) << 12) - 0x400);
         g_HighwayTrackPitchStep = ((g_HighwayTrackPitchTo - g_HighwayTrackPitchFrom) << 16) / g_HighwayTrackCmdLeft;
         g_HighwayTrackRollStep = ((g_HighwayTrackRollTo - g_HighwayTrackRollFrom) << 16) / g_HighwayTrackCmdLeft;
@@ -330,6 +316,8 @@ void HighwayTrackGenerateSegment(void) {
         g_HighwayTrackRadius = radius;
         g_HighwayRoadPatternPos = 0;
         g_HighwayRoadPatternPosCopy = 0;
+        // The data have the number of patterns, a byte with the length of each and two bytes with the place of each, of
+        // which only the lower one is used. The sums stand before the brackets because the code adds in this order.
         g_HighwayRoadPatternLen = (g_HighwayRoadPatterns + g_HighwayTrackPattern)[1];
         g_HighwayRoadPatternLenCopy = (g_HighwayRoadPatterns + g_HighwayTrackPattern)[1];
         g_HighwayRoadPatternCopy = g_HighwayRoadPatternPtr =

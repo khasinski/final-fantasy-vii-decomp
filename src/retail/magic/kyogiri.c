@@ -2,8 +2,6 @@
 #include "kyogiri.h"
 #include "effect_prims.h"
 
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depth, MATRIX* matrix);
-
 extern SpriteAnim g_MagicFirstCut;
 extern SpriteAnim g_MagicSecondCut;
 extern SpriteAnim g_MagicThirdCut;

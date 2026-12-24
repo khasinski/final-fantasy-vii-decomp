@@ -67,12 +67,7 @@ extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
 extern s16* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleTargetSlots[];
 extern u16 g_BattleSennkokuCandidateMask;
-
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-void MagicSelectPage(void);
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 

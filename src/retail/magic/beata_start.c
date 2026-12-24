@@ -9,9 +9,6 @@
 
 extern s32* g_MagicPageTask;
 extern s16 g_MagicFade;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The whole attack: a white flash, the whirl on a dark stage, then all targets are hit.
 void MagicUpdateWind(void) {

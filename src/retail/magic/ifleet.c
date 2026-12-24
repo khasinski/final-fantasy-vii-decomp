@@ -72,8 +72,6 @@ extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
 extern POLY_FT4 g_MagicHeatVeil[2];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
-
 typedef struct {
     VECTOR pos;
     long flag;
@@ -128,7 +126,6 @@ typedef struct {
     long flag;
 } IfleetMouthWork;
 
-extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
 extern SVECTOR g_MagicPlaceAngles;

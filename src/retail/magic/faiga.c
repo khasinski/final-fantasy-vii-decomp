@@ -39,9 +39,6 @@ extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Turns and widens. The rings differ in their model and in their time.
 #define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \

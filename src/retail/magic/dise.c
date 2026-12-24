@@ -53,9 +53,6 @@ extern VECTOR g_MagicForward;
 extern MagicDie g_MagicDice[DICE_COUNT];
 extern SVECTOR g_MagicDicePos[DICE_COUNT]; // pad: not thrown
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 // How long something thrown up takes to come down.
 s32 MagicCountFlightFrames(s32 height, s32 speed, s32 gravity, s32 ground) {
     s32 i;

@@ -63,9 +63,6 @@ enum { ARC_FADE_IN, ARC_HOLD, ARC_SHRINK, ARC_SPARK, ARC_WAIT, ARC_HIT, ARC_END 
 extern MagicArcEffect g_BattleEffectSlots[];
 extern MagicArc g_MagicArcs[];
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 void MagicUpdateArc(void);
 void MagicDrawArc(ArcWork* work, MagicArc* arc, s32 color);
 void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc);

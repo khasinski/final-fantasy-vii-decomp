@@ -30,7 +30,7 @@ static void BattleDrawUnitCursor(s32 actorArg) {
     u8 actor = actorArg;
     BattleModelSub* bone;
 
-    switch (g_BattleModels[actor].animDescOffset) {
+    switch (g_BattleModels[actor].modelId) {
     case 1:
         g_BattleModels[actor].boneTransforms[CURSOR_BONE].trans.vy = -400;
         break;

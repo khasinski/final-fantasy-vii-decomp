@@ -18,15 +18,11 @@ extern SVECTOR g_MagicWeaponEnd;
 extern MagicCatastroEffect* g_MagicRippleEffect;
 extern s32 g_MagicHitCount;
 extern MagicTargetEntry g_MagicTargetOrder[NUM_BATTLE_ACTOR];
-extern u8 g_BattleTargetSlots[NUM_BATTLE_ACTOR];
 extern u8 g_MagicPages[2][PAGE_SIZE];
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicSceneAngles;
 extern MATRIX g_MagicScene;
 extern s16 g_MagicCameraScript[];
-extern u8 g_BattleMenuLocked;
 
-s32 BattleCountSetBits(s32 mask);
 void MagicAddTrail(void);
 void MagicUpdateRipple(void);
 void MagicUpdateBeam(void);

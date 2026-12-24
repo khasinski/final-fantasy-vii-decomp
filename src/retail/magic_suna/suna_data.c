@@ -66,6 +66,6 @@ SpriteAnim* g_MagicAnimations[4] = {
     (SpriteAnim*)&s_SequenceAnim2,
     (SpriteAnim*)&s_SequenceAnim3,
 };
-s16 g_MagicConeLevel = 0;
-VECTOR g_MagicConeScale = {0x1A00, 0x1000, 0x1A00};
-ModelRenderDesc g_MagicCone = {g_SunaConeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
+s16 g_MagicBeamLevel = 0;
+VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
+ModelRenderDesc g_MagicBeam = {g_SunaConeModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};

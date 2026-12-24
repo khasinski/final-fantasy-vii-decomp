@@ -11,8 +11,6 @@
 #define FIRST_HIT_FRAME 20 // then a hit every eight frames
 #define NO_TARGET 255
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
-
 // One comet of the shower, from the sky behind the caster down to its own spot.
 void MagicUpdateComet(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;

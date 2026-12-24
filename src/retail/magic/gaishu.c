@@ -30,7 +30,6 @@ typedef struct {
 extern MagicGlowEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
 
 extern SVECTOR g_MagicDomeRotation;
 extern ModelRenderDesc g_MagicDome;

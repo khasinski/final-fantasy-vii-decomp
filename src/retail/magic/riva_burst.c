@@ -4,23 +4,6 @@
 
 extern s32 g_MagicSphereModel[];
 
-// BattleSetMatrixPosition for the view of the scene.
-MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m) {
-    VECTOR direction;
-    s32 flag;
-
-    SetRotMatrix(&g_MagicView);
-    SetTransMatrix(&g_MagicView);
-    RotTrans(pos, (VECTOR*)m->t, &flag);
-    if (depthBias != 0) {
-        VectorNormal((VECTOR*)m->t, &direction);
-        m->t[0] += (depthBias * direction.vx) >> 12;
-        m->t[1] += (depthBias * direction.vy) >> 12;
-        m->t[2] += (depthBias * direction.vz) >> 12;
-    }
-    return m;
-}
-
 // Every face of the sphere flies off in the direction of its centre.
 void MagicSetupBurst(void) {
     SVECTOR* verts;

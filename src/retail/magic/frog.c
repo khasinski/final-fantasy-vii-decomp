@@ -4,15 +4,12 @@
 #define BEAM_COUNT 4
 #define BEAM_FRAMES 32
 #define CLOUD_FRAME 35
-#define CLOUD_FRAMES 15
 #define HITS_START 45
 #define HITS_END 65
 #define HITS_PER_FRAME 5
 #define CHANGE_FRAME 50
 #define ATTACK_FRAMES 80
 
-extern ModelRenderDesc g_MagicCloud;
-extern SVECTOR g_MagicCloudAngles;
 extern ModelRenderDesc g_MagicBeam;
 extern u_long g_MagicBeamInner[];
 extern u_long g_MagicBeamOuter[];
@@ -21,35 +18,8 @@ extern SVECTOR g_MagicDirection;
 extern s16 g_BattleHitTargetMask;
 extern s16 g_BattleReflectTargetMask;
 
-// A cloud that grows and fades to black.
-void MagicDrawCloud(void) {
-    MATRIX transform;
-    MATRIX rotation;
-    s32 flag;
-    MagicFrogEffect* effect = CURRENT_EFFECT;
-    s16 i;
-
-    for (i = 0; i < 3; i++) {
-        transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;
-    }
-    SetRotMatrix(&g_BattleWorldView.m);
-    SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(&effect->pos, (VECTOR*)transform.t, &flag);
-    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = effect->frame * 1000 + 0x400;
-    RotMatrixYXZ(&g_MagicCloudAngles, &rotation);
-    MulMatrix(&transform, &rotation);
-    SetRotMatrix(&transform);
-    SetTransMatrix(&transform);
-    SetFarColor(0, 0, 0);
-    g_MagicCloud.color = effect->frame * 0x100;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCloud, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        if (effect->frame == CLOUD_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+void MagicDrawSmoke(void);
+void MagicDrawPulse(void);
 
 // Two of the four beams leave smoke at their far end while they swing.
 // Declared to return a value, but never does; as a void function it does not match.
@@ -149,7 +119,7 @@ void MagicUpdatePath(void) {
         }
     }
     if (effect->frame == CLOUD_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
     }
     if (effect->frame == HITS_START) {

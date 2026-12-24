@@ -25,8 +25,6 @@ typedef struct {
 
 #define WRAP ((WrapWork*)0x1F800000)
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
-extern u8 g_MagicTexture[];
 extern u8 g_MagicRingModel[];
 extern u8 g_MagicBackRingModel[];
 extern u8 g_MagicShockModel[];
@@ -39,8 +37,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSource; // pad: size of the caster
 extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
-
-void MagicSelectPage(void);
 
 // Smaller explosions all over the place a meteor fell on.
 void MagicUpdateBlasts(void) {

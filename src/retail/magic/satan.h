@@ -68,7 +68,6 @@ typedef struct {
 extern SatanEffect g_BattleEffectSlots[];
 extern SatanEffect g_BattleDetachedSlots[];
 extern s32 g_dbIndex;
-extern u8 g_BattleMenuLocked;
 extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
 extern s32 g_MagicSpiritCount;
 extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];

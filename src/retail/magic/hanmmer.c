@@ -46,9 +46,6 @@ extern s32 g_MagicHammer[];
 extern BattleSpriteDesc g_MagicDust;
 extern MagicHammerEffect* g_MagicPageTask;
 
-void MagicSelectPage(void);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 // Grows beside the target, then swings down on it.
 void MagicDrawHammer(void) {
     MagicHammerEffect* effect = CURRENT_EFFECT;

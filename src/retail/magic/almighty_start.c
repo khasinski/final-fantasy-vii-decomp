@@ -3,8 +3,6 @@
 
 extern s16 g_BattleReflectTargetMask;
 
-s32 BattleCountSetBits(s32 mask);
-
 void MagicStart(s32 targets, s32 caster) {
     s32 count;
 

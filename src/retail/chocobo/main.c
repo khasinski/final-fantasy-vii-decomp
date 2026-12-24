@@ -150,7 +150,7 @@ void MINI_Chocobo(void) {
         g_ChocoboButtons = InputReadPadsRaw();
         if (g_ChocoboPreviousButtons != g_ChocoboButtons && g_ChocoboPlayerRacing &&
             (g_ChocoboButtons & PAD_SELECT)) {
-            g_ChocoboRacers[0].manualControl = !g_ChocoboRacers[0].manualControl;
+            g_ChocoboRacers[0].autoControl = !g_ChocoboRacers[0].autoControl;
         }
         g_ChocoboDrawStart = VSync(1);
         DrawSync(0);

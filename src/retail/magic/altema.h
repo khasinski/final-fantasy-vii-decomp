@@ -28,7 +28,7 @@ typedef struct {
             s16 growth;
             s16 pad10[2];
             s16 pad14;
-            s16 pad16;
+            s16 unused16; // cleared, never read
         } glow;
         struct {
             s32 color;
@@ -62,7 +62,6 @@ typedef struct {
 
 extern MagicAltemaEffect g_BattleEffectSlots[];
 
-void MagicSelectPage(void);
 void MagicDrawStar(void);
 void MagicDrawRing(void);
 void MagicDrawGlow(void);

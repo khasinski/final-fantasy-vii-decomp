@@ -37,7 +37,7 @@ void MagicTifaCarryTarget(void) {
         point.vx = 0;
         point.vy = 0;
         point.vz = -100;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &point, &g_MagicTifaChargePos);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &point, &g_MagicTifaChargePos);
         if (effect->frame >= 31) {
             if (effect->frame < 36) {
                 g_BattleModels[g_MagicCaster].rootTrans.vy -= effect->riseSpeed;

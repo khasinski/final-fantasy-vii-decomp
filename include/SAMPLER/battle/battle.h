@@ -333,7 +333,7 @@ enum BattleModelDeathType {
 };
 
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     s16 animId;
     s16 queuedActionId;
     s16 scale;

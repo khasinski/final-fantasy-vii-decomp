@@ -2,9 +2,6 @@
 #include "slipl.h"
 
 extern MagicSleepEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicSpawnMoon(s32 target, s32 caster) {
     MagicSleepEffect* effect;

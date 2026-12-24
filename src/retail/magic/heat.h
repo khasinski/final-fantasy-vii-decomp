@@ -16,9 +16,8 @@ typedef struct {
 
 extern MagicHeatEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
-void MagicUpdateFlash(void);
+void MagicDrawFlare(void);
 void MagicDrawOrb(void);
 void MagicDrawSwirl(void);
 void MagicDrawSpark(void);

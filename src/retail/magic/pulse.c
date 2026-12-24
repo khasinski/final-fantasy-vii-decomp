@@ -5,6 +5,10 @@
 #ifndef MAGIC_LIFETIME
 #define MAGIC_LIFETIME 15
 #endif
+#ifndef PULSE_SCALE
+#define PULSE_SCALE 2048
+#define PULSE_GROWTH 600
+#endif
 
 extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPulseRotation;
@@ -17,7 +21,7 @@ void MagicDrawPulse(void) {
     MATRIX rotation;
     s32 flag;
     s16 i;
-    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = CURRENT_EFFECT;
 
     for (i = 0; i < 3; i++) {
         transform.m[0][i] = transform.m[1][i] = transform.m[2][i] = 0;
@@ -25,7 +29,7 @@ void MagicDrawPulse(void) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&effect->pos, (VECTOR*)transform.t, &flag);
-    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = 2048 + effect->frame * 600;
+    transform.m[0][0] = transform.m[1][1] = transform.m[2][2] = PULSE_SCALE + effect->frame * PULSE_GROWTH;
     RotMatrixYXZ(&g_MagicPulseRotation, &rotation);
     MulMatrix(&transform, &rotation);
     SetRotMatrix(&transform);

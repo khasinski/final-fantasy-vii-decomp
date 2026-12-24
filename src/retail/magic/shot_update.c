@@ -3,12 +3,11 @@
 #include "shot.h"
 
 extern s16 g_MagicShotCount;
-extern u_long g_MagicTexture[];
 void MagicDrawSequence(void);
 
 // Twenty frames of flight, then the ring and a shower of small explosions.
 void MagicUpdateShot(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
     MagicShotEffect* child;
     SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in shot_update_triple.c has them
     SVECTOR unused; // the original reserves this space, MagicUpdatePath has it too
@@ -30,7 +29,7 @@ void MagicUpdateShot(void) {
     }
     if (effect->frame == SHOT_FLIGHT) {
         BattleQueueTargetImpact(effect->target);
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, AKAO_PAN_CENTER);
     }

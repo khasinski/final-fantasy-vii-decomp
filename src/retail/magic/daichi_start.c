@@ -2,7 +2,6 @@
 #include "effect.h"
 
 // The start of the two ribbons of light: see daichi.c.
-extern u_long g_MagicTexture[];
 
 void MagicSpawnLight(s32 target, s32 caster);
 

@@ -9,13 +9,12 @@ typedef struct {
     SVECTOR pos;
     SVECTOR angles;
     s16 roll;
-    s16 type;
+    s16 kind;
     s32 pad18[2];
 } MagicBreathEffect;
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 #define PILLAR_FRAMES 28
-#define FLASH_FRAMES 32
 #define BALL_FRAMES 30
 #define DEBRIS_FRAMES 15
 #define BLAST_FRAMES 20
@@ -25,7 +24,7 @@ extern MagicBreathEffect g_BattleEffectSlots[];
 extern MagicBreathEffect g_BattleDetachedSlots[];
 extern s16 g_MagicSparkPictures[PILLAR_FRAMES];
 
-void MagicDrawFlash(void);
+void MagicDrawFlare(void);
 void MagicDrawPillar(void);
 void MagicDrawSpark(void);
 void MagicDrawBall(void);

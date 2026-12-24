@@ -17,10 +17,8 @@ typedef struct {
     s16 pad2[5];
 } MagicTargetResult;
 
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 extern MagicTargetResult g_BattleTargetEffects[];
 extern MagicEraveEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
 extern s32 g_MagicMoveFrames[HIT_COUNT];
@@ -33,8 +31,6 @@ extern SVECTOR g_MagicNextPos; // pad: the yaw there
 extern SVECTOR g_MagicStep;
 extern SVECTOR g_MagicSavedPos;
 extern SVECTOR g_MagicSavedRotation;
-
-void MagicSelectPage(void);
 
 // The place in front of a target.
 s32 MagicFaceTarget(s32 index) {

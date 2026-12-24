@@ -38,19 +38,20 @@ enum ChocoboFieldVars {
 
 enum ChocoboColor { CHOCOBO_YELLOW, CHOCOBO_GREEN, CHOCOBO_BLUE, CHOCOBO_BLACK, CHOCOBO_GOLD, NUM_CHOCOBO_COLORS };
 
-enum ChocoboRaceClass { CHOCOBO_CLASS_C, CHOCOBO_CLASS_B, CHOCOBO_CLASS_A, CHOCOBO_CLASS_S };
+enum ChocoboRaceClass { CHOCOBO_CLASS_C, CHOCOBO_CLASS_B, CHOCOBO_CLASS_A, CHOCOBO_CLASS_S, NUM_CHOCOBO_CLASSES };
 
 enum ChocoboRaceStyle {
-    RACE_STYLE_FOLLOW, // Speeds up to follow the leader.
+    RACE_STYLE_FOLLOW, // Runs at runSpeed to five quarters of it. Its chase of the leader never starts.
     RACE_STYLE_LAST,   // Dashes when it is the last one.
     RACE_STYLE_LEAD,   // Uses two thirds of its stamina from the start.
-    RACE_STYLE_SPURT   // Like the first one, but returns to its own lane for the spurt.
+    RACE_STYLE_SPURT,  // Like RACE_STYLE_FOLLOW, but returns to its own lane faster in the final spurt.
+    NUM_RACE_STYLES
 };
 
 enum ChocoboPersonality {
     PERSONALITY_NORMAL,
     PERSONALITY_LAZY, // Runs slower behind the first two.
-    PERSONALITY_WILD  // Dashes when it is pushed by a disobedient turn, and after the finish.
+    PERSONALITY_WILD  // Dashes when it disobeys the player, and looks like it after the finish.
 };
 
 // What a part of a Japanese name does to its racer, see ChocoboApplyNameEffect.
@@ -114,7 +115,7 @@ typedef struct {
     /* 0x5A */ s16 speedChange; // Percent that targetSpeed gains at each segment, counted down to 0.
     /* 0x5C */ s16 unusedSkill; // An eighth of the intelligence.
     /* 0x5E */ s16 acceleration;
-    /* 0x60 */ s16 manualControl;
+    /* 0x60 */ s16 autoControl; // The bird runs by itself. Select switches it for the player.
     /* 0x62 */ s16 cooperation; // Chance in 64ths that the bird obeys.
     /* 0x64 */ s16 intelligence;
     /* 0x66 */ s16 laneStep; // Largest change of the lane at one segment.
@@ -145,13 +146,14 @@ typedef struct {
     /* 0xA2 */ s16 steadySpeed; // Always runs at runSpeed when it does not dash.
 } Chocobo;
 
-// Green and blue birds each ignore one of the first two, black and gold ones both.
+// SURFACE_CULL_BACK does not change the ground: the back sides of the primitives are not drawn.
+// Green and blue birds each ignore one of the other two, black and gold ones both.
 enum ChocoboSurface { SURFACE_WATER = 1, SURFACE_ROUGH = 2, SURFACE_CULL_BACK = 0x80 };
 
 enum ChocoboSegmentFlags { SEGMENT_BACKDROP = 1, SEGMENT_TINT = 2 };
 
 typedef struct {
-    /* 0x00 */ SVECTOR p0; // pad: number of a sound of the course, or 0
+    /* 0x00 */ SVECTOR p0; // pad: number of a sound of the course, counted from 1, or 0
     /* 0x08 */ SVECTOR p1; // pad: prop whose animation starts, or 0
     /* 0x10 */ s8 event;   // Camera event that the first racer starts, or 0.
     /* 0x11 */ u8 prop;    // Number of the prop that stands here, counted from 1, or 0.
@@ -162,103 +164,6 @@ typedef struct {
     /* 0x16 */ u8 b;
     /* 0x17 */ u8 flags; // enum ChocoboSegmentFlags
 } ChocoboTrackSegment;
-
-// Index of g_ChocoboPrizeNames. CHOCOBO_VAR_PRIZE gets the number of the won prize.
-enum ChocoboPrizeId {
-    PRIZE_SPRINT_SHOES,
-    PRIZE_COUNTER,
-    PRIZE_MAGIC_COUNTER,
-    PRIZE_PRECIOUS_WATCH,
-    PRIZE_CATS_BELL,
-    PRIZE_ENEMY_AWAY,
-    PRIZE_SNEAK_ATTACK,
-    PRIZE_CHOCOBRACELET,
-    PRIZE_ETHER,
-    PRIZE_ELIXIR,
-    PRIZE_HERO_DRINK,
-    PRIZE_BOLT_PLUME,
-    PRIZE_FIRE_FANG,
-    PRIZE_ANTARCTIC_WIND,
-    PRIZE_SWIFT_BOLT,
-    PRIZE_FIRE_VEIL,
-    PRIZE_ICE_CRYSTAL,
-    PRIZE_MEGALIXIR,
-    PRIZE_TURBO_ETHER,
-    PRIZE_POTION,
-    PRIZE_PHOENIX_DOWN,
-    PRIZE_HYPER,
-    PRIZE_TRANQUILIZER,
-    PRIZE_HI_POTION,
-    NUM_CHOCOBO_PRIZES
-};
-
-typedef struct {
-    /* 0x0 */ u8 id;        // enum ChocoboPrizeId
-    /* 0x1 */ u8 bonusOnly; // Needs g_ChocoboBonusFlag.
-    /* 0x2 */ u8 value;     // No code reads it.
-    /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
-} ChocoboPrize;
-
-#define CHOCOBO_SCREEN_DISTANCE 270 // For SetGeomScreen
-
-// The first word of a textured primitive that is drawn in its own colours: a neutral grey and the primitive code.
-#define GREY_PRIM(code) (((code) << 24) | 0x808080)
-
-// Fixed places in RAM. The textures are loaded to the place of the course before it.
-#define CHOCOBO_TRACK_ADDRESS 0x80110000
-#define CHOCOBO_MODEL_ADDRESS 0x80190000
-
-// The packets of the models follow the model file of the course.
-#define COURSE_A_MODELS_SIZE 0x1E800
-#define COURSE_B_MODELS_SIZE 0x1E000
-
-// One pool holds every kind of primitive of the frame.
-typedef union {
-    POLY_FT4 ft4;
-    POLY_FT3 ft3;
-    POLY_G4 g4;
-    POLY_G3 g3;
-    POLY_F4 f4;
-    SPRT sprt;
-    SPRT_16 sprt16;
-} ChocoboPrim;
-
-#define CHOCOBO_BET_COLUMNS 5
-#define CHOCOBO_BET_ROWS 3
-#define CHOCOBO_BET_PANELS 10 // In each class
-#define CHOCOBO_RESULT_PANELS 9
-#define CHOCOBO_PRIMS 2500
-#define CHOCOBO_BACKDROP_PRIMS 250
-
-typedef struct {
-    /* 0x00000 */ OT_TYPE ot[0x1000];
-    /* 0x04000 */ OT_TYPE menuOt[4];
-    /* 0x04010 */ ChocoboPrim prims[CHOCOBO_PRIMS];
-    /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
-    /* 0x1C740 */ POLY_FT4 courseMap;
-    /* 0x1C768 */ u8 unused1[sizeof(POLY_F4)]; // No code uses it: only its size is known.
-    /* 0x1C780 */ POLY_F4 gaugeFill;
-    /* 0x1C798 */ u8 unused2[sizeof(POLY_FT4)]; // The same.
-    /* 0x1C7C0 */ POLY_FT4 gaugeFrame;
-    /* 0x1C7E8 */ OT_TYPE backdropOt[4]; // Drawn before ot.
-    /* 0x1C7F8 */ POLY_G3 backdropPrims[CHOCOBO_BACKDROP_PRIMS];
-    /* 0x1E350 */ POLY_F4 tint; // Transparent colour over the whole screen.
-    /* 0x1E368 */ POLY_FT4 ticketCards[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
-    /* 0x1E5C0 */ POLY_FT4 ticketPairs[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
-    /* 0x1E818 */ POLY_FT4 ticketPrizes[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
-    /* 0x1EA70 */ DRAWENV draw;
-    /* 0x1EACC */ DISPENV disp;
-} ChocoboGpuBuffer;
-
-typedef struct {
-    /* 0x0 */ u8 index;
-    /* 0x1 */ u8 otBits;
-    /* 0x2 */ u8 pad2[2];
-    /* 0x04 */ ChocoboGpuBuffer* cur;
-    /* 0x08 */ u8 pad8[4];
-    /* 0x0C */ DRAWENV draw[2];
-    /* 0xC4 */ DISPENV disp[2];
-} ChocoboDrawState;
 
 enum ChocoboCameraType {
     CAMERA_CHASE = -1,
@@ -277,7 +182,7 @@ typedef struct {
     /* 0x00 */ s8 type;      // enum ChocoboCameraType
     /* 0x01 */ s8 speedMode; // enum ChocoboCameraSpeed
     /* 0x02 */ s16 height;
-    /* 0x04 */ SVECTOR eye;    // pad: first visible segment
+    /* 0x04 */ SVECTOR eye;    // pad: first visible segment; start of a ride. For CAMERA_ORBIT see its case.
     /* 0x0C */ SVECTOR target; // pad: last visible segment
 } ChocoboTrackEvent;
 
@@ -328,11 +233,6 @@ typedef struct {
     u16 uv1, uv3, uv0, uv2;
 } ChocoboCourseSprite;
 
-// Bias that a light adds to the colours of a model.
-typedef struct {
-    s8 r, g, b, pad;
-} ChocoboLight;
-
 // The sky and the distant view.
 typedef struct {
     /* 0x00 */ SVECTOR v[3];
@@ -374,156 +274,52 @@ typedef struct {
     /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
 
-// A ticket of the bet board turns around its vertical axis: one side closes, then the other one opens.
-enum ChocoboTicketPhase {
-    TICKET_HIDDEN,
-    TICKET_FRONT,
-    TICKET_BACK,
-    TICKET_CLOSE_FRONT,
-    TICKET_OPEN_FRONT,
-    TICKET_CLOSE_BACK,
-    TICKET_OPEN_BACK
-};
-
-enum ChocoboTicketRequest {
-    TICKET_REQUEST_NONE,
-    TICKET_REQUEST_SELECT,
-    TICKET_REQUEST_CLEAR,
-    TICKET_REQUEST_DONE = 0xFF
-};
-
-typedef struct {
-    /* 0x0 */ s16 phase; // enum ChocoboTicketPhase
-    /* 0x2 */ u8 width; // 0 to 16
-    /* 0x3 */ u8 prizeVisible;
-    /* 0x4 */ u8 back; // The unselected side is up.
-    /* 0x5 */ u8 request; // enum ChocoboTicketRequest
-    /* 0x6 */ u8 prizeId;
-    /* 0x7 */ u8 prizeGroup;
-} ChocoboBetSlot;
-
-// The two racers of a ticket and its place on the board.
-typedef struct {
-    s16 first;
-    s16 second;
-    s16 column;
-    s16 row;
-} ChocoboBetPair;
-
 // Ranges of the random speeds of the rivals in each class.
 typedef struct {
     s16 dash, dashRange;
     s16 run, runRange;
 } ChocoboClassSpeed;
 
-extern s32 g_ChocoboPreviewPitch;
-extern s32 g_ChocoboPreviewYaw;
-extern s32 g_ChocoboPreviewRoll;
-extern s32 g_ChocoboPreviewX;
-extern s32 g_ChocoboPreviewY;
-extern s32 g_ChocoboPreviewZ;
-extern s32 g_ChocoboPreviewFrame;
-extern POLY_FT3 g_ChocoboDigitPage;
-extern u8* g_ChocoboLightParams;
-extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
-extern ChocoboLight g_ChocoboPlayerLight[NUM_CHOCOBO_COLORS];
-extern ChocoboLight g_ChocoboPlayerLightAlt[NUM_CHOCOBO_COLORS];
-extern u8* g_ChocoboNextPacket;
-extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO];
-extern FieldModelData* g_ChocoboModelData;
-extern s32 g_ChocoboCanSkip;
-extern s32 g_ChocoboLastRacerId;
-extern ChocoboTrackSegment* g_ChocoboSegments;
-
-// The fade subtracts this from the colours of the screen, up to CHOCOBO_FADE_BLACK.
-#define CHOCOBO_FADE_BLACK 0x100
-#define CHOCOBO_FADE_STEP 0x10
-extern s32 g_ChocoboFadeAlpha;
-
-extern MATRIX g_ChocoboWorldMatrix;
-extern s32 g_ChocoboRacerVisible[NUM_CHOCOBO];
-extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
-extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1]; // The last one only carries the camera.
-extern ChocoboDrawState g_ChocoboDrawState;
-extern u32 g_ChocoboButtons; // The first pad in the low half, the second in the high half.
-extern u32 g_ChocoboPreviousButtons;
-extern s32 g_ChocoboFrame;
-extern s32 g_ChocoboFocusRacer; // The camera follows this racer; the bet menu shows it.
-extern s32 g_ChocoboPlayerRacing; // -1, or 0 when the player only bets.
-extern s32 g_ChocoboFadeSpeed;
-extern s32 g_ChocoboRaceTime;   // In frames.
-extern s32 g_ChocoboFinalSpurt; // Set when a racer spurts. No code reads it.
-extern s32 g_ChocoboFinishTime; // Grows by the number of racers that stand still after the finish.
-extern s32 g_ChocoboEventIndex;
-extern ChocoboTrackEvent g_ChocoboEvent;
-extern ChocoboGpuBuffer* g_ChocoboCurBuf;
-extern ChocoboGpuBuffer g_ChocoboBuffers[2];
-extern s32 g_ChocoboDrawCount; // Models in g_ChocoboDrawQueue.
-extern s32 g_ChocoboLastVisibleSegment;
-extern s32 g_ChocoboAnchorRacer; // The camera anchor was last placed at this racer.
-extern s32 g_ChocoboEventRacer; // No code reads it.
-
-// Display lines since the last frame, before and after the wait for the GPU, and at the start of the next frame.
-extern s16 g_ChocoboDrawStart;
-extern s16 g_ChocoboDrawEnd;
-extern s16 g_ChocoboDrawNext;
-
-extern s32 g_ChocoboRaceClass; // enum ChocoboRaceClass
-extern s16 g_ChocoboQueuedEvent;
-extern s32 g_ChocoboRaceStarted; // Set on frame 60.
-extern ChocoboTrack* g_ChocoboTrack;
-extern s32 g_ChocoboAnimationDivisor; // The animation of a runner advances by its speed divided by this.
-extern FieldModel* g_ChocoboDrawQueue[];
-extern s32 g_ChocoboSegCount;
-extern s32 g_ChocoboBonusFlag;
-extern s32 g_ChocoboPrizeIndices[3];
-extern POLY_F4 g_ChocoboFadePoly;
-
-// The race borrows the menu packet workspace for the four AKAO tracks.
-extern u8 g_ChocoboMusic[2][0x4000];
-#define CHOCOBO_MUSIC_RACE (&g_ChocoboMusic[0][0x2000])
-#define CHOCOBO_MUSIC_BET (&g_ChocoboMusic[0][0x3000])
-#define CHOCOBO_MUSIC_WON (&g_ChocoboMusic[1][0]) // Also after a race that the player only watched.
-#define CHOCOBO_MUSIC_LOST (&g_ChocoboMusic[1][0x800])
-
-extern s32 g_ChocoboFirstVisibleSegment;
-extern s32 g_ChocoboPrimCount;
-extern s16 g_ChocoboQueuedRacer;
-extern s32 g_ChocoboEventPending;
-extern s32 g_ChocoboSnapCamera;
-extern s32 g_ChocoboCameraGround; // Height of the course under the focus racer, smoothed.
-extern s32 g_ChocoboFinishCameraRacer;
-extern SVECTOR g_ChocoboEye;
-extern SVECTOR g_ChocoboTarget;
-extern SVECTOR g_ChocoboEyeGoal;
-extern SVECTOR g_ChocoboTargetGoal;
-extern s32 g_ChocoboBetState; // Cleared before the race. No code reads it.
-extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
-extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
-
-#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
-// Six kana without a terminator. The game joins the start of one name and the end of another one;
-// each half also gives the racer an effect.
+// Bias that a light adds to the colours of a model.
 typedef struct {
-    /* 0x0 */ u8 name[6];
-    /* 0x6 */ u8 effects[2]; // enum ChocoboNameEffect
-} ChocoboName;
-#endif
+    s8 r, g, b, pad;
+} ChocoboLight;
+
+// Index of g_ChocoboPrizeNames. CHOCOBO_VAR_PRIZE gets the number of the won prize.
+enum ChocoboPrizeId {
+    PRIZE_SPRINT_SHOES,
+    PRIZE_COUNTER,
+    PRIZE_MAGIC_COUNTER,
+    PRIZE_PRECIOUS_WATCH,
+    PRIZE_CATS_BELL,
+    PRIZE_ENEMY_AWAY,
+    PRIZE_SNEAK_ATTACK,
+    PRIZE_CHOCOBRACELET,
+    PRIZE_ETHER,
+    PRIZE_ELIXIR,
+    PRIZE_HERO_DRINK,
+    PRIZE_BOLT_PLUME,
+    PRIZE_FIRE_FANG,
+    PRIZE_ANTARCTIC_WIND,
+    PRIZE_SWIFT_BOLT,
+    PRIZE_FIRE_VEIL,
+    PRIZE_ICE_CRYSTAL,
+    PRIZE_MEGALIXIR,
+    PRIZE_TURBO_ETHER,
+    PRIZE_POTION,
+    PRIZE_PHOENIX_DOWN,
+    PRIZE_HYPER,
+    PRIZE_TRANQUILIZER,
+    PRIZE_HI_POTION,
+    NUM_CHOCOBO_PRIZES
+};
 
 typedef struct {
-#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
-    ChocoboName names[33];
-#elif defined(RETAIL_PAL_FR)
-    u8 names[39][10];
-#elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-    u8 names[41][8];
-#else
-    u8 names[44][8];
-#endif
-    u16 acos[8192];
-} ChocoboRacerData;
-
-extern ChocoboRacerData g_ChocoboRacerData;
+    /* 0x0 */ u8 id;        // enum ChocoboPrizeId
+    /* 0x1 */ u8 bonusOnly; // Needs g_ChocoboBonusFlag.
+    /* 0x2 */ u8 value;     // No code reads it.
+    /* 0x3 */ u8 exclusive; // A race offers at most one of these, as the rarest prize.
+} ChocoboPrize;
 
 // Each class pool starts with a count. The class C pool changed in translation.
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
@@ -544,26 +340,6 @@ CHOCOBO_POOL_TYPE(B, 15);
 CHOCOBO_POOL_TYPE(C, CHOCOBO_C_PRIZES);
 #undef CHOCOBO_POOL_TYPE
 
-extern ChocoboPrizePoolS g_ChocoboPrizeTableS;
-extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
-extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
-extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
-extern ChocoboPrize* g_ChocoboPrizePtr; // The pool of the class
-extern ChocoboBetSlot g_ChocoboBetSlots[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
-extern ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS];
-extern s32 g_ChocoboBetBlink;
-extern s32 g_ChocoboBetCursorVisible;
-extern s32 g_ChocoboBetColumn;
-extern s32 g_ChocoboBetRow;
-extern RECT g_ChocoboBetScreen;
-extern s32 g_ChocoboResultRows[NUM_CHOCOBO];
-extern s32 g_ChocoboBetCost[4][4]; // For no to three tickets in each class.
-extern SPRT g_ChocoboBetBackground;
-extern SPRT g_ChocoboBetBackgroundRight;
-extern POLY_FT4 g_ChocoboBetPanels[4 * CHOCOBO_BET_PANELS];
-extern POLY_FT4 g_ChocoboResultPanels[4 * CHOCOBO_RESULT_PANELS];
-extern u32* g_ChocoboGilPtr;
-
 #if defined(RETAIL_JP_INT) || defined(RETAIL_JP)
 #define CHOCOBO_PRIZE_STRIDE 16
 #define CHOCOBO_PRIZE_NAME_LEN 9
@@ -578,25 +354,301 @@ extern u32* g_ChocoboGilPtr;
 #define CHOCOBO_PRIZE_NAME_LEN 16
 #endif
 
-extern u8 g_ChocoboPrizeNames[][CHOCOBO_PRIZE_STRIDE];
+// Letters in the name of a racer.
+#define CHOCOBO_NAME_LEN 6
 
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+// Six kana without a terminator. The game joins the start of one name and the end of another one;
+// each half also gives the racer an effect.
+typedef struct {
+    /* 0x0 */ u8 name[CHOCOBO_NAME_LEN];
+    /* 0x6 */ u8 effects[2]; // enum ChocoboNameEffect
+} ChocoboName;
+#endif
+
+typedef struct {
+#if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
+    ChocoboName names[33];
+#elif defined(RETAIL_PAL_FR)
+    u8 names[39][10];
+#elif defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+    u8 names[41][8];
+#else
+    u8 names[44][8];
+#endif
+    u16 acos[8192];
+} ChocoboRacerData;
+
+#define CHOCOBO_BET_COLUMNS 5
+#define CHOCOBO_BET_ROWS 3
+#define CHOCOBO_BET_PANELS 10 // In each class
+#define CHOCOBO_RESULT_PANELS 9
+#define CHOCOBO_BET_PRIZES 3 // Different prizes of a race
+#define CHOCOBO_MAX_BETS 3
+
+// A ticket of the bet board turns around its vertical axis: one side closes, then the other one opens.
+enum ChocoboTicketPhase {
+    TICKET_HIDDEN,
+    TICKET_FRONT,
+    TICKET_BACK,
+    TICKET_CLOSE_FRONT,
+    TICKET_OPEN_FRONT,
+    TICKET_CLOSE_BACK,
+    TICKET_OPEN_BACK
+};
+
+enum ChocoboTicketRequest {
+    TICKET_REQUEST_NONE,
+    TICKET_REQUEST_SELECT,
+    TICKET_REQUEST_CLEAR,
+    TICKET_REQUEST_DONE = 0xFF
+};
+
+typedef struct {
+    /* 0x0 */ s16 phase; // enum ChocoboTicketPhase
+    /* 0x2 */ u8 width; // Half of what is visible, 0 to TICKET_OPEN_WIDTH
+    /* 0x3 */ u8 prizeVisible;
+    /* 0x4 */ u8 back; // The unselected side is up.
+    /* 0x5 */ u8 request; // enum ChocoboTicketRequest
+    /* 0x6 */ u8 prizeId;
+    /* 0x7 */ u8 prizeGroup;
+} ChocoboTicket;
+
+// The two racers of a ticket and its place on the board.
+typedef struct {
+    s16 first;
+    s16 second;
+    s16 column;
+    s16 row;
+} ChocoboBetPair;
+
+// Drawing
+#define CHOCOBO_SCREEN_DISTANCE 270 // For SetGeomScreen
+
+// The first word of a textured primitive that is drawn in its own colours: a neutral grey and the primitive code.
+#define GREY_PRIM(code) (((code) << 24) | 0x808080)
+
+// The primitive codes of the packets that the race and the bet screens fill themselves.
+enum ChocoboPrimCode {
+    PRIM_FT3 = 0x24,
+    PRIM_F4_SEMI = 0x2A,
+    PRIM_FT4 = 0x2C,
+    PRIM_FT4_SEMI = 0x2E,
+    PRIM_SPRT = 0x64,
+    PRIM_SPRT_SEMI = 0x66,
+    PRIM_SPRT_16 = 0x7C
+};
+
+// Initializer of a SPRT in its own colours. It has no texture page: a POLY_FT3 before it sets that.
+#define CHOCOBO_SPRITE(code, x, y, u, v, clut, w, h) {4 << 24, 0x80, 0x80, 0x80, code, x, y, u, v, clut, w, h}
+
+// One pool holds every kind of primitive of the frame.
+typedef union {
+    POLY_FT4 ft4;
+    POLY_FT3 ft3;
+    POLY_G4 g4;
+    POLY_G3 g3;
+    POLY_F4 f4;
+    SPRT sprt;
+    SPRT_16 sprt16;
+} ChocoboPrim;
+
+#define CHOCOBO_PRIMS 2500
+#define CHOCOBO_BACKDROP_PRIMS 250
+
+typedef struct {
+    /* 0x00000 */ OT_TYPE ot[0x1000];
+    /* 0x04000 */ OT_TYPE menuOt[4];
+    /* 0x04010 */ ChocoboPrim prims[CHOCOBO_PRIMS];
+    /* 0x1C6B0 */ POLY_F4 racerMarkers[NUM_CHOCOBO];
+    /* 0x1C740 */ POLY_FT4 courseMap;
+    /* 0x1C768 */ u8 unused1[sizeof(POLY_F4)]; // No code uses it: only its size is known.
+    /* 0x1C780 */ POLY_F4 gaugeFill;
+    /* 0x1C798 */ u8 unused2[sizeof(POLY_FT4)]; // The same.
+    /* 0x1C7C0 */ POLY_FT4 gaugeFrame;
+    /* 0x1C7E8 */ OT_TYPE backdropOt[4]; // Drawn before ot.
+    /* 0x1C7F8 */ POLY_G3 backdropPrims[CHOCOBO_BACKDROP_PRIMS];
+    /* 0x1E350 */ POLY_F4 tint; // Transparent colour over the whole screen.
+    /* 0x1E368 */ POLY_FT4 ticketCards[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1E5C0 */ POLY_FT4 ticketPairs[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1E818 */ POLY_FT4 ticketPrizes[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+    /* 0x1EA70 */ DRAWENV draw;
+    /* 0x1EACC */ DISPENV disp;
+} ChocoboGpuBuffer;
+
+typedef struct {
+    /* 0x0 */ u8 index;
+    /* 0x1 */ u8 otBits;
+    /* 0x2 */ u8 pad2[2];
+    /* 0x04 */ ChocoboGpuBuffer* cur;
+    /* 0x08 */ u8 pad8[4];
+    /* 0x0C */ DRAWENV draw[2];
+    /* 0xC4 */ DISPENV disp[2];
+} ChocoboDrawState;
+
+// Sixteen BGR555 entries per racer, transferred as 32-bit words.
+#define CHOCOBO_CLUT_WORDS 8
+
+// The end and the step of g_ChocoboFadeAlpha.
+#define CHOCOBO_FADE_BLACK 0x100
+#define CHOCOBO_FADE_STEP 0x10
+
+// Fixed places in RAM. The textures are loaded to the place of the course before it.
+#define CHOCOBO_TRACK_ADDRESS 0x80110000
+#define CHOCOBO_MODEL_ADDRESS 0x80190000
+
+// The packets of the models follow the model file of the course.
+#define COURSE_A_MODELS_SIZE 0x1E800
+#define COURSE_B_MODELS_SIZE 0x1E000
+
+// The race borrows the packet memory of the menu for its four AKAO tracks.
+#define CHOCOBO_MUSIC(offset) ((u8*)g_MenuPolyBuffers + (offset))
+#define CHOCOBO_MUSIC_RACE CHOCOBO_MUSIC(0x2000)
+#define CHOCOBO_MUSIC_BET CHOCOBO_MUSIC(0x3000)
+#define CHOCOBO_MUSIC_WON CHOCOBO_MUSIC(0x4000) // Also after a race that the player only watched.
+#define CHOCOBO_MUSIC_LOST CHOCOBO_MUSIC(0x4800)
+
+// race_tables.c
+extern u8* g_ChocoboLightParams;
+extern FieldModelData* g_ChocoboModelData;
+extern ChocoboLight g_ChocoboMountLight[NUM_CHOCOBO];
+extern ChocoboLight g_ChocoboPlayerLight[NUM_CHOCOBO_COLORS];
+extern ChocoboLight g_ChocoboPlayerLightAlt[NUM_CHOCOBO_COLORS];
+extern POLY_FT4 g_ChocoboCourseMapTemplate;
+extern POLY_FT4 g_ChocoboGaugeFrameTemplate;
+extern ChocoboClassSpeed g_ChocoboClassSpeeds[NUM_CHOCOBO_CLASSES];
+
+// camera_goal.c
+extern SVECTOR g_ChocoboEyeGoal;
+extern SVECTOR g_ChocoboTargetGoal;
+extern s32 g_ChocoboEventPending;
+extern ChocoboChaseCamera g_ChocoboChaseCameras[3];
+
+// racer_colors.c
+extern CVECTOR g_ChocoboMarkerColors[NUM_CHOCOBO];
+extern CVECTOR g_ChocoboPlayerMarkerColors[NUM_CHOCOBO_COLORS];
+extern u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
+extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
+
+// hud_tables.c
+extern s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS];
+extern s32 g_ChocoboFinishFrames[NUM_CHOCOBO];
+extern SPRT g_ChocoboSkipSprites[2];
+extern POLY_FT4 g_ChocoboAutoModeSign;
+extern POLY_FT4 g_ChocoboManualModeSign;
+extern s32 g_ChocoboPlaceY[NUM_CHOCOBO];
+
+// bet_tables.c
+extern s32 g_ChocoboBetCost[NUM_CHOCOBO_CLASSES][CHOCOBO_MAX_BETS + 1];
+extern RECT g_ChocoboBetScreen;
+extern s32 g_ChocoboPreviewPitch;
+extern s32 g_ChocoboPreviewYaw;
+extern s32 g_ChocoboPreviewRoll;
+extern POLY_F4 g_ChocoboFadePoly;
+extern s32 g_ChocoboResultRows[NUM_CHOCOBO];
+extern ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS];
+extern SPRT g_ChocoboBetBackground;
+extern SPRT g_ChocoboBetBackgroundRight;
+extern POLY_FT3 g_ChocoboTexturePage;
+extern s32 g_ChocoboPreviewFrame;
+extern POLY_FT4 g_ChocoboBetPanels[NUM_CHOCOBO_CLASSES * CHOCOBO_BET_PANELS];
+extern POLY_FT4 g_ChocoboResultPanels[NUM_CHOCOBO_CLASSES * CHOCOBO_RESULT_PANELS];
+
+// prizes.c
+extern u8 g_ChocoboTeiohName[8];
+extern ChocoboPrizePoolS g_ChocoboPrizeTableS;
+extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
+extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
+extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
+
+// names.c
+extern u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE];
+extern ChocoboRacerData g_ChocoboRacerData;
+
+// gpu_buffer.c
+extern ChocoboDrawState g_ChocoboDrawState;
+
+// The variables from here on have no initial values. ChocoboInit clears the memory between these two marks, which does
+// not hold all of them.
 extern s32 g_ChocoboBssStart;
 extern s32 g_ChocoboBssEnd;
-extern ChocoboClassSpeed g_ChocoboClassSpeeds[4];
-extern u8 g_ChocoboTeiohName[8];
+
+// The frame
+extern ChocoboGpuBuffer g_ChocoboBuffers[2];
+extern ChocoboGpuBuffer* g_ChocoboCurBuf;
+extern s32 g_ChocoboPrimCount;
+extern s32 g_ChocoboFrame;
+extern u32 g_ChocoboButtons; // The first pad in the low half, the second in the high half.
+extern u32 g_ChocoboPreviousButtons;
+extern s32 g_ChocoboFadeAlpha; // Subtracted from the colours of the screen, up to CHOCOBO_FADE_BLACK.
+extern s32 g_ChocoboFadeSpeed;
+// Display lines since the last frame, before and after the wait for the GPU, and at the start of the next frame.
+extern s16 g_ChocoboDrawStart;
+extern s16 g_ChocoboDrawEnd;
+extern s16 g_ChocoboDrawNext; // No code reads it.
+
+// The race
+extern s32 g_ChocoboRaceClass;    // enum ChocoboRaceClass
+extern s32 g_ChocoboPlayerRacing; // -1, or 0 when the player only bets.
+extern s32 g_ChocoboRaceTime;     // In frames.
+extern s32 g_ChocoboRaceStarted;  // Set on frame 60.
+extern s32 g_ChocoboFinalSpurt;   // Set when a racer spurts. No code reads it.
+extern s32 g_ChocoboFinishTime;   // Grows by the number of racers that stand still after the finish.
+extern s32 g_ChocoboCanSkip;      // Set when the second racer has finished.
+extern ChocoboTrack* g_ChocoboTrack;
+extern ChocoboTrackSegment* g_ChocoboSegments; // Of g_ChocoboTrack
+extern s32 g_ChocoboSegCount;
+extern Chocobo g_ChocoboRacers[NUM_CHOCOBO + 1]; // The last one only carries the camera.
+extern s32 g_ChocoboLastRacerId;
+extern s32 g_ChocoboAnimationDivisor; // The animation of a runner advances by its speed divided by this.
+extern s32 g_ChocoboRacerVisible[NUM_CHOCOBO];
+extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
+extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
+extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
 // Cleared before the race. No code reads them.
+extern s32 g_ChocoboBetState;
 extern s16 g_ChocoboState0;
 extern s16 g_ChocoboState1;
 extern s16 g_ChocoboState2;
-extern POLY_FT4 g_ChocoboCourseMapTemplate;
-extern POLY_FT4 g_ChocoboGaugeFrameTemplate;
 
-// Sixteen BGR555 entries per rider, transferred as 32-bit words.
-#define CHOCOBO_CLUT_WORDS 8
-extern u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
-extern u32 g_ChocoboSpecialCluts[4][CHOCOBO_CLUT_WORDS];
-extern CVECTOR g_ChocoboIndicatorColors[NUM_CHOCOBO];
-extern CVECTOR g_ChocoboPlayerColors[NUM_CHOCOBO_COLORS];
+// The models
+extern u8* g_ChocoboNextPacket;
+extern ChocoboLight g_ChocoboLightColors[NUM_CHOCOBO]; // The light of each bird. No code reads it.
+extern FieldModel* g_ChocoboDrawQueue[];
+extern s32 g_ChocoboDrawCount; // Models in g_ChocoboDrawQueue.
+
+// The camera
+extern MATRIX g_ChocoboWorldMatrix;
+extern s32 g_ChocoboFocusRacer;  // The camera follows this racer; the bet menu shows it.
+extern s32 g_ChocoboAnchorRacer; // The camera anchor was last placed at this racer.
+extern s32 g_ChocoboFinishCameraRacer;
+extern s32 g_ChocoboFirstVisibleSegment;
+extern s32 g_ChocoboLastVisibleSegment;
+extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
+extern s32 g_ChocoboSnapCamera;
+extern s32 g_ChocoboCameraGround; // Height of the course under the focus racer, smoothed.
+extern SVECTOR g_ChocoboEye;
+extern SVECTOR g_ChocoboTarget;
+extern ChocoboTrackEvent g_ChocoboEvent;
+// Notes about the events. No code reads them.
+extern s32 g_ChocoboEventIndex;
+extern s32 g_ChocoboEventRacer;
+extern s16 g_ChocoboQueuedEvent;
+extern s16 g_ChocoboQueuedRacer;
+
+// The bets
+extern s32 g_ChocoboBonusFlag;          // Opens the prizes with bonusOnly.
+extern ChocoboPrize* g_ChocoboPrizePtr; // The pool of the class
+extern s32 g_ChocoboPrizeIds[CHOCOBO_BET_PRIZES];
+extern ChocoboTicket g_ChocoboTickets[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
+extern s32 g_ChocoboBetBlink;
+extern s32 g_ChocoboBetCursorVisible;
+extern s32 g_ChocoboBetColumn;
+extern s32 g_ChocoboBetRow;
+extern s32 g_ChocoboPreviewX;
+extern s32 g_ChocoboPreviewY;
+extern s32 g_ChocoboPreviewZ;
+extern u32* g_ChocoboGilPtr;
 
 // bet.c
 void ChocoboBetMenu(void);
@@ -663,15 +715,15 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
 
 // The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
 // their notes make GCC keep the constants of the loop in registers.
-#define SET_LIGHT_CHANNEL(channel, value)                \
-    {                                                    \
-        g_ChocoboLightParams[(channel) * 2] = (value);   \
+#define SET_LIGHT_CHANNEL(channel, value)                       \
+    {                                                           \
+        g_ChocoboLightParams[(channel) * 2] = (value);          \
         g_ChocoboLightParams[(channel) * 2 + 1] = (value) >> 8; \
     }
-#define SET_MODEL_LIGHT(red, green, blue)                \
-    SET_LIGHT_CHANNEL(0, red)                            \
-    SET_LIGHT_CHANNEL(1, green)                          \
-    SET_LIGHT_CHANNEL(2, blue)                           \
+#define SET_MODEL_LIGHT(red, green, blue)                       \
+    SET_LIGHT_CHANNEL(0, red)                                   \
+    SET_LIGHT_CHANNEL(1, green)                                 \
+    SET_LIGHT_CHANNEL(2, blue)                                  \
     g_ChocoboLightParams[6] = KAWAI_LIGHT_ALL
 
 // A coordinate of racer c on its lane at an edge of the course. laneWeight is the share of the side p0 and otherLane
@@ -762,29 +814,5 @@ static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
 #define ADD_PRIM(layer)                                                                                                \
     addPrim(&g_ChocoboCurBuf->ot[layer], &PRIM);                                                                       \
     g_ChocoboPrimCount++
-
-// The primitive codes of the packets that the race and the bet screens fill themselves.
-enum ChocoboPrimCode {
-    PRIM_FT3 = 0x24,
-    PRIM_F4_SEMI = 0x2A,
-    PRIM_FT4 = 0x2C,
-    PRIM_FT4_SEMI = 0x2E,
-    PRIM_SPRT = 0x64,
-    PRIM_SPRT_SEMI = 0x66,
-    PRIM_SPRT_16 = 0x7C
-};
-
-// Initializer of a SPRT in its own colours. It has no texture page: a POLY_FT3 before it sets that.
-#define CHOCOBO_SPRITE(code, x, y, u, v, clut, w, h) {4 << 24, 0x80, 0x80, 0x80, code, x, y, u, v, clut, w, h}
-
-// Display of the race.
-extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
-extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
-extern s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS];
-extern s32 g_ChocoboFinishFrames[NUM_CHOCOBO];
-extern SPRT g_ChocoboSkipSprites[2];
-extern POLY_FT4 g_ChocoboManualSign;
-extern POLY_FT4 g_ChocoboAutoSign;
-extern s32 g_ChocoboPlaceY[NUM_CHOCOBO];
 
 #endif

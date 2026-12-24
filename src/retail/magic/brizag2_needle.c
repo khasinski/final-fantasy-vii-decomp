@@ -10,9 +10,6 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicNeedleWay; // of the sprite
 extern SpriteRenderDesc g_MagicNeedle;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
-
 // Flies on in its direction.
 void MagicDrawNeedle(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;

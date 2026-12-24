@@ -17,9 +17,6 @@ extern SpriteRenderDesc g_MagicKiss;
 extern SVECTOR g_MagicTrailPoints[][TRAIL_CAPACITY];
 extern SpriteRenderDesc g_MagicRing;
 extern MagicGirlEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Only a translucent picture can fade.
 void MagicDrawGlow(void) {

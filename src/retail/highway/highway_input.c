@@ -17,8 +17,7 @@ void HighwayInputReset(void) {
 
 static inline s32 HighwayReadPad(void) {
     if (!g_HighwayInputDisabled) {
-        // The minigames still pass the pad number to the no-argument reader.
-        g_HighwayPadKeys = ((u32 (*)())InputReadPadsRaw)(1);
+        g_HighwayPadKeys = RIDE_READ_PADS();
         return 0;
     }
     g_HighwayPadKeys = 0;
@@ -33,30 +32,7 @@ void HighwayInputUpdate(void) {
     if (!HighwayReadPad()) {
         g_HighwayPadDir = 0;
         g_HighwayPadAction = HIGHWAY_PAD_NONE;
-        if (g_HighwayPadKeys & PAD_LEFT) {
-            g_HighwayPadDir = 4;
-        }
-        if (g_HighwayPadKeys & PAD_RIGHT) {
-            g_HighwayPadDir = 6;
-        }
-        if (g_HighwayPadKeys & PAD_UP) {
-            g_HighwayPadDir = 8;
-            if (g_HighwayPadKeys & PAD_LEFT) {
-                g_HighwayPadDir = 7;
-            }
-            if (g_HighwayPadKeys & PAD_RIGHT) {
-                g_HighwayPadDir = 9;
-            }
-        }
-        if (g_HighwayPadKeys & PAD_DOWN) {
-            g_HighwayPadDir = 2;
-            if (g_HighwayPadKeys & PAD_LEFT) {
-                g_HighwayPadDir = 1;
-            }
-            if (g_HighwayPadKeys & PAD_RIGHT) {
-                g_HighwayPadDir = 3;
-            }
-        }
+        RIDE_SET_PAD_DIR(g_HighwayPadDir, g_HighwayPadKeys);
         if (g_HighwayPadKeys & PAD_SQUARE) {
             g_HighwayPadAction = HIGHWAY_PAD_ATTACK_LEFT;
         }

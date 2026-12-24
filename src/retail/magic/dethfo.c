@@ -26,9 +26,6 @@ extern s32 g_MagicSphere[];
 extern s16 g_MagicSines[1025]; // the first quarter
 extern s32 g_MagicTarget;
 extern MagicDeathEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawSpark(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;

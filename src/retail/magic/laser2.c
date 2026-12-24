@@ -2,7 +2,6 @@
 #include "laser2.h"
 
 extern Laser2BeamEffect g_BattleEffectSlots[];
-extern u8 g_BattleHitActor;
 
 Laser2Trail* MagicAllocLaserTrail(void) {
     s16 i;

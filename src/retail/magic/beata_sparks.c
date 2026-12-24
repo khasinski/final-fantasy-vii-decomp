@@ -13,7 +13,7 @@
 typedef struct {
     s32 life;
     SVECTOR pos;
-    s32 padC[4];
+    s32 unusedC[4]; // only cleared
     s32 drag;
 } MagicSpark;
 
@@ -179,7 +179,7 @@ void MagicInitSparks(void) {
         g_MagicSparks[i].pos.vy = y;
         g_MagicSparks[i].pos.vz = z;
         for (j = 0; j < 4; j++) {
-            g_MagicSparks[i].padC[j] = 0;
+            g_MagicSparks[i].unusedC[j] = 0;
         }
         drag = (x & 0xF) + 86 + (z & 0xF);
         g_MagicSparks[i].drag = drag + (y & 3) * 16;

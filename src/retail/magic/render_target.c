@@ -2,8 +2,6 @@
 #include "effect.h"
 
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
 
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;

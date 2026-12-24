@@ -15,7 +15,6 @@ extern s16 g_MagicCameraScriptB[];
 void MagicBreakGround(void);
 void MagicTurnGround(void);
 void MagicSetShake(s32 height, s32 decay);
-void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 #define EDGE_A ((VECTOR*)0x1F800000)

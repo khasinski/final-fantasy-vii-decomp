@@ -30,7 +30,7 @@ void MagicUpdateHeat(void) {
 #endif
         }
         if (effect->frame == FLASH_START) {
-            BattleEffectRegister(MagicUpdateFlash);
+            BattleEffectRegister(MagicDrawFlare);
         }
         if (effect->frame == STAGE_BRIGHTEN) {
             BattleFixedPointRampUpdateInit(0, 16);

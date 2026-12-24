@@ -11,7 +11,6 @@ typedef struct {
 #define GHOST_COUNT 9
 
 extern s16 g_BattleHitTargetMask;
-extern SVECTOR g_BattleCameraPos;
 extern MagicCutWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
 extern SVECTOR g_MagicCutEye;
@@ -140,17 +139,4 @@ void MagicSpawnGhosts(void) {
             effect->startFrame = EFFECT_DONE;
         }
     }
-}
-
-// How far to move a point to have it that far from another one.
-void MagicGetStretch(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out) {
-    VECTOR delta;
-
-    delta.vx = to->vx - from->vx;
-    delta.vy = to->vy - from->vy;
-    delta.vz = to->vz - from->vz;
-    VectorNormal(&delta, &delta);
-    out->vx = from->vx + ((length * delta.vx) >> 12) - to->vx;
-    out->vy = from->vy + ((length * delta.vy) >> 12) - to->vy;
-    out->vz = from->vz + ((length * delta.vz) >> 12) - to->vz;
 }

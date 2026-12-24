@@ -2,7 +2,6 @@
 #include "sekika.h"
 
 extern MATRIX g_MagicBeamBasis;
-extern u_long g_MagicTexture[];
 
 void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;

@@ -1,7 +1,7 @@
 BattleResultsMain = 0x801B0000; // type:func
 CommitBattleResults = 0x801B0A30; // type:func
 LearnEnemySkills = 0x801B0D08; // type:func
-GiveSharedExp = 0x801B0DB0; // type:func
+GiveReserveExp = 0x801B0DB0; // type:func
 ResetBattleResults = 0x801B0EB8; // type:func
 GivePartyMemberExp = 0x801B0FA4; // type:func
 LoadResultsRow = 0x801B10C8; // type:func

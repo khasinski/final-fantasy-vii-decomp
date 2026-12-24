@@ -321,7 +321,7 @@ void BattleStartEffectWithModel(s32 targetMask, s32 callbackArg) {
     g_BattleModels[EFFECT_MODEL_SLOT].specialFlags |= BATTLE_MODEL_NO_SHADOW;
 }
 
-static void BattleFadeInAfterSummon(void) {
+void BattleFadeInAfterSummon(void) {
     s32 i;
     s16 timer;
 
@@ -330,7 +330,7 @@ static void BattleFadeInAfterSummon(void) {
             for (i = 0; i < NUM_PARTY; i++) {
                 g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
 #ifdef RETAIL
-                if (Savemap.partyID[i] != 0xFF) {
+                if (Savemap.partyID[i] != CHAR_EMPTY) {
                     g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                 }
 #else

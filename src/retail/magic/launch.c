@@ -3,7 +3,6 @@
 #include "effect.h"
 
 void MagicAttachTarget(s32 target, s32 caster);
-extern u_long g_MagicTexture[];
 
 void MagicStart(s32 targetMask, s32 caster) {
 #ifdef MAGIC_LOAD_FIRST

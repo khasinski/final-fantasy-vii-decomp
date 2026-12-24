@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript[];
 
 #define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16)

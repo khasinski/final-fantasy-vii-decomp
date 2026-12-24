@@ -15,9 +15,7 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicLastPos;
 extern SVECTOR g_MagicDirection;
-extern u_long g_MagicTexture[];
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
 void MagicDrawBattleImpact(void);
 
 // A trail at the caster's hand, in the direction his body moves.

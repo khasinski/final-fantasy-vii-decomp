@@ -8,7 +8,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 padC[2];
-    s16 unused10; // set, but nothing reads it
+    s16 unused10; // set for the ball, never read
     s16 size;
     s16 growth; // of the ball and the sparks: how fast they shrink
     s16 step; // of the sparks' growth. Of the ball: its full size
@@ -37,9 +37,6 @@ extern s32 g_MagicBallModel[];
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicTargets;
 extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "toboe.h"
 
-extern u_long g_MagicTexture[];
-
 #define FLIGHT_FRAMES 20
 #define STAR_FRAMES 8
 #define END_FRAME 40

@@ -3,8 +3,6 @@
 #include "effect_data.h"
 
 extern s32 g_dbIndex;
-extern DB g_db[2];
-extern s32* g_BattleStageFirstPart;
 
 extern ModelRenderDesc g_MagicStageModel;
 extern ModelRenderDesc g_MagicPitModel;

@@ -29,8 +29,6 @@ extern SVECTOR g_MagicBurstRotation;
 extern ModelRenderDesc g_MagicBurst;
 
 extern s16 g_MagicHits;
-extern u8 g_BattleTargetSlots[];
-extern u_long g_MagicTexture[];
 
 void MagicDrawFlash(void) {
     MagicDiveEffect* effect = CURRENT_EFFECT;

@@ -46,6 +46,16 @@ void HighwayKawaiModelsInit(void) {
     }
 }
 
+// Add a grey to the colours of a model.
+#define LIGHT_MODEL(model, grey)                                                                                       \
+    {                                                                                                                  \
+        KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, grey);                                                                 \
+        KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, grey);                                                                 \
+        KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, grey);                                                                 \
+        g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;                                                                      \
+        KawaiLightModel(model, g_HighwayKawaiLight);                                                                   \
+    }
+
 void HighwayKawaiModelsUpdate(void) {
     HighwayKawaiState* state;
     s32 i;
@@ -58,20 +68,12 @@ void HighwayKawaiModelsUpdate(void) {
     state = g_HighwayKawaiStates;
     for (i = 0; i < g_HighwayKawai->count; i++, state++) {
         if (state->applyFlash == 1) {
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
-            KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
+            LIGHT_MODEL(&g_HighwayKawaiModels[i], state->flash);
             state->applyFlash = 0;
         }
         if (state->flash > 0) {
             state->flash -= HIGHWAY_FLASH_FADE;
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 0, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 2, state->flash);
-            KAWAI_WRITE_S16(g_HighwayKawaiLight, 4, state->flash);
-            g_HighwayKawaiLight[6] = KAWAI_LIGHT_ALL;
-            KawaiLightModel(&g_HighwayKawaiModels[i], g_HighwayKawaiLight);
+            LIGHT_MODEL(&g_HighwayKawaiModels[i], state->flash);
             if (state->flash < 0) {
                 state->flash = 0;
             }

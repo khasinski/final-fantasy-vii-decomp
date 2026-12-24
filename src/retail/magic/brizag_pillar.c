@@ -1,5 +1,4 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "brizag.h"
 #include "brizag_pillar.h"
 #include "gte_far_color.h"
 
@@ -30,6 +29,11 @@ typedef struct {
 #define COLOR_WORD(color) (*(s32*)&(color))
 
 extern MagicPillarEffect g_BattleEffectSlots[];
+extern SVECTOR g_MagicCenter;
+#ifdef PILLAR_CHANGES_MASKS
+extern u16 g_BattleSennkokuTargetMask;
+extern u16 g_BattleSennkokuCandidateMask;
+#endif
 
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : (value) > (high) ? (high) : (value))
 #define SET_CORNER(to, from)                                                                                           \
@@ -143,6 +147,10 @@ void MagicDrawPillar(void) {
         COLOR_WORD(lower->r1) = COLOR_WORD(work->inner);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
         addPrim(&g_cDb->ot[work->otz >> 2], lower);
+#ifdef PILLAR_CHANGES_MASKS
+        g_BattleSennkokuTargetMask += 2;
+        g_BattleSennkokuCandidateMask += 2;
+#endif
         prim += 2;
     }
     g_MagicPrimBuffer = prim;

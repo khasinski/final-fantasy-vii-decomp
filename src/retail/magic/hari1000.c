@@ -32,7 +32,6 @@ extern s32 g_MagicStarFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicStar;
 extern SVECTOR g_MagicTurn;
 extern VECTOR g_MagicNeedleScale;
-extern u8 g_BattleHitActor;
 extern u_long g_MagicNeedleTexture[];
 extern u_long g_MagicPuffTexture[];
 extern u_long g_MagicCactusTexture[];

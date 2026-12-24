@@ -1,20 +1,20 @@
 # MAGIC/<name>.BIN followed by shared C units in src/retail/magic/.
 aeroga dispatch flip aeroga
-alex alex alex_beams alex_blast alex_jets alex_model alex_morph alex_pit alex_rise alex_rubble alex_shake alex_smoke alex_start alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims render_target_fade script_alex sprite
+alex alex alex_beams alex_blast alex_jets alex_model vertex_morph alex_pit alex_rise alex_rubble alex_shake alex_smoke alex_start alex_sub_pool camera dispatch_data duration kujata_ground_wave model_prims render_target_fade script_alex sprite
 almighty dispatch flip_large almighty almighty_start
 altema dispatch select altema_stars altema_bands altema
 angermax dispatch_data flip_large angermax angermax_start
 antlion anchor36 camera dispatch duration ease_zero model_prims script_antlion kujata_ground_wave antlion_sink render_target_35 antlion_pit antlion_sand antlion_start antlion_vortex
 aqua dispatch select aqua
 atomic endpoints flip atomic atomic_ball atomic_start atomic_light atomic_path
-awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam awa_start pink_sparks awa_path
+awa dispatch endpoints_8 flip impact_1000 beam_spark awa awa_beam spark_beam awa_start pink_sparks awa_path
 ayasii dispatch select kusai
 bacume dispatch endpoints_8 flip bacume_trail bacume_mouth bacume_start bacume_path bacume_spark
-beam select beam_start geometry_272 beam
+beam select beam_start geometry_272 spark_rising beam
 beast select dispatch_null beast
 beat dispatch_data flip_large beat beat_start
 beata dispatch select beata beata_sparks beata_start
-berserk dispatch berserk
+berserk dispatch berserk flip_f000 berserk_start
 bio flip_large pair_position bio bio_start
 bioga1 dispatch flip_texture bioga1 bioga1_start
 bioga2 dispatch flip_texture bioga2 bioga2_start
@@ -25,15 +25,15 @@ boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
 break flip_large break break_start
 brizag dispatch select brizag_falling brizag_burst brizag_ice brizag_spike brizag_spikes brizag_attack brizag_pillar
-brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar brizag2_spikes brizag_spike
+brizag2 dispatch geometry select_brizag2 brizag2_shards world_line brizag_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar brizag2_spikes
 bushin2 dispatch_data flip_table scene_matrix bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool bushin2_scene bushin2_start bushin2_update bushin2_vortex
-carel dispatch flip_large carel carel_start
+carel dispatch flip_large card_sparkle_draw card_sparkle card_sparkle_mixed carel carel_start
 catastro camera dispatch_data duration ease_signed model_prims script catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_caster catastro_start catastro_render_target catastro_line catastro_move catastro_wave
 cbreath endpoints_8 flip impact_1000 cbreath cbreath_start
 chi dispatch_data flip_8000 impact_battle_exact chi
 chikasui dispatch eruption eruption_path eruption_start flip path
-cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view cho_kyu_ring cho_kyu_halo cho_kyu_ball cho_kyu
-climb dispatch_data flip_large climb climb_start
+cho_kyu burst debris dispatch drift_large flare_blue flip hado_start_cho impact_battle_2800 plume shard targets view pulse_wide_20 cho_kyu_halo cho_kyu_ball cho_kyu
+climb dispatch_data flip_large extend_line climb climb_start
 club1 card card_begin card_motion card_trigger dispatch geometry select queik club1_resolve
 club2 card card_begin card_motion club2 club2_ring dispatch geometry select club2_club
 comet comet_body comet_burst comet_crater comet_fall comet_page comet_rock comet_spark comet_start dispatch follow
@@ -44,7 +44,7 @@ daichi dispatch_data flip_large daichi daichi_start
 daionpa dispatch flip pulse jammer_chip jammer_puff daionpa daionpa_wave
 daisenp select daisenp
 deadsef anchor camera dispatch duration ease_zero script_deadsef deadsef_sequence deadsef_prims deadsef_shards deadsef_lights
-death dispatch_data geometry select death death_trail
+death dispatch_data geometry select death death_trail tube_line bone_point death_swing
 debaria select debaria_model dispatch debaria
 debucho camera dispatch_data duration script_alex sprite debucho
 dejon dispatch flip_large dejon dejon_start
@@ -60,7 +60,7 @@ dokufuki breath breath_puff_dark breath_start_mouth flip breath_cloud_dark
 dragonn dispatch select dragonn
 dynamite debris_small dispatch_data flip targets view dynamite dynamite_start
 echoes dispatch flip_large launch_0 echoes
-elecball ball ball_charge ball_hit dispatch flip_f000 pair
+elecball ball_shot ball ball_charge ball_hit dispatch flip_f000 pair
 elevator dispatch flip_large elevator elevator_start
 energy blast debris_long dispatch energy_beam energy_whirl flip impact impact_battle_2800 launch targets view energy hado_flash beam_head
 erave dispatch_data geometry select erave erave_hit
@@ -71,9 +71,9 @@ faiga2 dispatch select model_cue firaga2
 flame flip_large flame flame_start
 flea dispatch select flare_rays flare_sparks flare_spell
 freeze dispatch flip_8000 launch_0 freeze
-frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter frog frog_start frog_smoke
+frog dispatch flip impact_exact_3000 model_prims_plain model_prims_scatter pulse_cloud frog frog_start frog_smoke
 fubuki dispatch flip impact_battle_1000 fubuki
-fullcare dispatch follow fullcare fullcare_start
+fullcare dispatch follow fullcare flip_large_2 fullcare_start
 gaisei debris_small dispatch_data flip model_prims_plain model_prims_scatter targets view gaisei_page gaisei
 gaishu dispatch_data flip gaishu
 garyu dispatch_pair_data garyu_tornado garyu garyu_start select_garyu
@@ -85,9 +85,9 @@ gesui dispatch_pair flip sequence_water wave wave_start_both wave_surface
 goblinp dispatch select goblinp
 gospel camera dispatch_data duration follow script_gospel sprite gospel_dome gospel_hit gospel_particles gospel_rain gospel_start gospel_shafts gospel_discs
 gravide flip_f000 launch_8 gravide
-graviga1 pair_position graviga1 graviga1_start
+graviga1 pair_position graviga1_shot graviga1 flip_fade_f000 graviga1_start
 graviga2 comet_page dispatch model_prims_dark graviga2 graviga2_start
-gravira ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
+gravira ball_shot_dark ball_dark ball_hit_dark dispatch flip_f000 launch_8 pair
 grenade dispatch_data flip_8000 grenade grenade_start
 h_blow dispatch_data flip_large launch_0 h_blow
 hades camera dispatch_data duration ease_zero geometry glow_quads script_hades glow_model hades_models hades_cut_models hades_fade hades_fire hades_fog hades_ingredient hades_pillar_puffs hades_pillars hades_puffs hades_trails hades_wave hades_flow hades_hit hades_pot hades_ribbons hades_sequence hades_smoke hades_spawn_fires hades_trail_prims
@@ -99,10 +99,10 @@ hakugek1 dispatch flip launch targets view white_fang white_fang_attach white_fa
 hakugek2 dispatch flip launch targets view white_fang_attach white_fang_single white_fang_update_single
 hanmmer dispatch select hanmmer
 hari1000 flip targets view hari1000
-harrier dispatch flip harrier
+harrier dispatch flip mgbeam_muzzle harrier
 hatena dispatch select model_flat hatena
-heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle heart1_heal
-heart2 card card_begin card_motion dispatch geometry heart2 heart2_start select
+heart1 card card_begin card_motion card_trigger dispatch geometry select card_sparkle_draw card_sparkle heart1_heal
+heart2 card card_begin card_motion dispatch geometry heart2 dejon_dying heart2_start select
 heatbu dispatch select heatbu
 heist dispatch geometry select heist
 hikari flip impact impact_exact_1800 light
@@ -116,11 +116,11 @@ hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatt
 ifleet camera dispatch_data duration ease script_ifleet sprite ifleet
 ito dispatch flip ito ito_start
 iyashi dispatch_data iyashi
-jaki dispatch_data follow jaki jaki_start
+jaki dispatch_data follow jaki jaki_stage flip_large_2 jaki_start
 jammer dispatch flip launch pulse jammer_chip jammer_puff jammer_update
 jammer2 dispatch flip pulse jammer_chip jammer2_puff jammer_puff jammer2_start jammer2
 jibaku1 flip impact jibaku1
-jibaku2 debris_large dispatch flip shockwave targets view jibaku2 jibaku2_ray jibaku2_start
+jibaku2 debris_large dispatch flip shockwave targets view jibaku2 dust_fading thunder2_spike jibaku2_start
 jibasiri debris_short dispatch flip impact_exact launch path_root quake_crack quake_shockwave sequence_geki shockwave
 jinrai dispatch_data impact_battle_exact_3000 jinrai
 joker1 card card_begin card_motion card_trigger dispatch_data geometry select joker1
@@ -128,36 +128,36 @@ joker2 card card_begin card_motion card_trigger clock_face clock_hand clock_rim 
 kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short fireball_start flip targets view
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start
-kafun flip impact_1800 kafun kafun_start kafun_pollen
+kafun flip impact_1800 kafun beam_spark spark_beam kafun_start kafun_pollen
 kakusan dispatch flip impact_exact_2800 targets view kakusan impact_exact
 kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien
 kinzan dispatch flip path kinzan kinzan_start
-knights anchor_knights camera_knights dispatch duration ease_zero model_prims script_knights shake sprite knights_unit knights_sparkle knights_bone_pos knights_impact_sparks knights_slash_ring kujata_ground_wave sprite_tile knights_draw_tinted knights_target render_target knights_portal knights_debris knights_spark knights_trail knights_model knights_damage knights_model_prims knights_pillar knights_first knights_02 knights_03 knights_04 knights_05 knights_06 knights_07 knights_08 knights_09 knights_10 knights_11 knights_12 knights_arthur_flash knights_spin_ring knights_arthur knights_sequence knights_shatter knights_start knights_tunnel knights_tunnel_start knights_star_circle
+knights anchor_knights camera_knights dispatch duration ease_zero model_prims script_knights shake sprite knights_unit knights_sparkle knights_bone_pos knights_impact_sparks knights_slash_ring kujata_ground_wave sprite_tile knights_draw_tinted knights_target render_target knights_portal knights_debris knights_spark knights_trail knights_model knights_damage knights_model_prims knights_pillar knights_first knights_02 knights_03 knights_04 knights_05 knights_06 knights_07 knights_08 knights_09 knights_10 knights_11 knights_12 knights_arthur_flash knights_spin_ring knights_arthur knights_sequence knights_shatter knights_tunnel knights_tunnel_start knights_start knights_star_circle
 kona dispatch endpoints_9 flip kona kona_start
 konoha dispatch flip konoha
 korosi dispatch geometry select korosi
-koudan1 dispatch flip sequence_koudan shot shot_update
-koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple shot_update_triple
+koudan1 dispatch flip sequence_koudan shot pulse_wide shot_update
+koudan2 dispatch endpoints_8 flip shot_sparks shot_start_triple shot_triple pulse_wide shot_update_triple
 kujata camera dispatch_data duration ease model_prims script shake sprite kujata_spawn_flash kujata_spawn_ice kujata_ice_ring kujata_spawn_pillars kujata_spawn_flames kujata_spawn_bolts kujata_spawn_bolt_flashes kujata_ground_wave kujata_body kujata_start kujata_far_fade kujata_meteors kujata_render_stage kujata_shards kujata_crystal kujata_draw_crystal kujata_ice_burst kujata_main kujata_shard_burst kujata_smoke kujata_sphere kujata_wave kujata_whirl
 kusai dispatch select kusai
 kyogiri flip_large kyogiri kyogiri_start
 lamu camera dispatch_data duration script_lamu lamu_arc lamu_orb lamu
 lasboss camera dispatch duration ease flip_table impact_exact script lasboss lasboss_start
-lasboss2 dispatch flip lasboss2
+lasboss2 dispatch flip scene_matrix lasboss2
 laser dispatch flip_large launch_1 laser
 laser2 dispatch flip impact laser2 laser2_muzzle
 lgirl select lgirl_entry lgirl trail
 lunatic card dispatch_data select lunatic
-lv4jibak dispatch geometry select lv4jibak
+lv4jibak dispatch geometry select lv4jibak tube_line lv4jibak_start
 m_break dispatch_data flip_large launch_0 pair m_break
 magend dispatch flip_8000 launch magend
 magikal dispatch select magikal
 magma dispatch eruption_lava eruption_path_lava eruption_start_lava flip path
 magma2 dispatch eruption_lava_all eruption_path_all eruption_start_all flip
-matra dispatch geometry select_matra matra
-mdance dispatch_data select mdance
+matra dispatch geometry select_matra matra_missile tube_line matra
+mdance dispatch_data select card_sparkle_draw card_sparkle_mixed mdance
 meikyo dispatch_data flip meikyo
 mgbeam dispatch flip mgbeam_muzzle seed_puff mgbeam_ring mgbeam
 minimam dispatch select minimam
@@ -170,42 +170,42 @@ mytyg dispatch select mytyg
 nadare dispatch flip impact_1800 model_prims_plain model_prims_scatter nadare nadare_wave
 nanntoka dispatch select nanntoka_scene nanntoka_start nanntoka_band nanntoka_pieces nanntoka_stars
 napalm blast debris_rocket dispatch flip launch targets view napalm napalm_burst napalm_wave
-netsu dispatch flip heat heat_orb heat_wave impact
+netsu dispatch flip heat flare_short heat_orb heat_wave impact
 night card dispatch geometry glow_quads_night select glow_model wrap_pillar night trail wrap_cylinder
 nonoshi dispatch endpoints_8 flip impact_battle_1000 model_prims_plain model_prims_scatter targets view nonoshi nonoshi_start
 northern cross dispatch flip sequence_north
-odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite odin1 odin1_particle odin1_rain odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_sky odin1_sprite odin1_zoom odin1_morph
-odin2 camera dispatch_data duration script_gospel sprite odin2_sky odin2_body odin2_halves odin2_cut odin2_ride odin2_attack model_prims_uv model_prims_glow
+odin1 camera dispatch_data duration ease_signed script_odin shake_depth sprite vertex_morph odin1_particle odin1_rain odin1_smoke odin1_flash odin1_beam odin1_fade odin1_spear odin1_rider odin1_attack odin1_sky odin1_sprite odin1_zoom odin1_morph
+odin2 camera dispatch_data duration script_gospel sprite view_position odin2_sky odin2_body odin2_halves odin2_cut extend_line odin2_ride odin2_attack model_prims_uv model_prims_glow
 oil dispatch endpoints flip oil oil_start oil_splash jet
 onpa dispatch flip_8000 onpa_star onpa_ring onpa
 onsen dispatch eruption eruption_path_steam eruption_start flip path
 osen dispatch flip impact_battle_exact_1000 scene_matrix osen_impact osen
 otsunami dispatch flip sequence_water wave wave_start wave_surface
 phoenix camera dispatch_data duration ease script sprite phoenix_sparkle model_prims_lit phoenix_blaze phoenix_burst phoenix_embers phoenix_feather phoenix_feathers phoenix_flame phoenix_glow phoenix_halo phoenix_pillar phoenix_rays phoenix_rise phoenix_start phoenix_wave phoenix_render_target phoenix_sequence phoenix_ground
-pink dispatch flip impact_1000 beam_spark pink_beam pink_drop pink_start pink_sparks
+pink dispatch flip impact_1000 beam_spark pink_beam spark_beam_pink pink_drop pink_start pink_sparks
 punch fist fist_launch fist_start flip fist_update
 q_ketsu drain_blood drain_drop flip impact impact_exact
 q_shu drain drain_drop flip impact impact_exact
 quasar dispatch flip impact_exact quasar quasar_start quasar_storm
-queig dispatch select queig_rock queig_dust queig queig_draw queig_draw_all
+queig dispatch select queig_rock queig_wave ground_dust queig_shape queig queig_draw queig_draw_all
 queik dispatch select queik queik_start
-queir dispatch select queir_ground queir
+queir dispatch select queir_ground ground_dust queir
 raise select raise
 rakuseki dispatch flip impact_1800 rakuseki_view rakuseki rakuseki_rocks rakuseki_piece
 ranto dispatch_data flip_8000 ranto
 re_do burst debris dispatch drift flare_blue flip impact_battle_2800 plume ring shard targets view volley re_do_glow re_do
-reazer dispatch geometry select reazer_line reazer_blast reazer_start reazer_tube reazer_bolt
-reiki dispatch flip heat_dark heat_orb_blue heat_wave_blue impact
-reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort reito reito_ice mgbeam_ring reito_start reito_path
+reazer dispatch geometry select tube_line reazer_blast reazer_start reazer_tube reazer_bolt
+reiki dispatch flip heat_dark flare_short_blue heat_orb heat_wave_blue impact
+reito dispatch flip impact_exact_1000 model_prims_plain model_prims_scatter reito_sort mgbeam_muzzle reito reito_ice mgbeam_ring mgbeam_attach reito_start reito_path
 renbaku dispatch select renbaku
 resist flip_large resist resist_start
-riva camera dispatch_data duration ease riva riva_burst riva_sphere script sprite
+riva camera dispatch_data duration ease riva view_position riva_burst riva_sphere script sprite
 rmissile debris_missile dispatch flip impact impact_battle_2800 launch targets view rmissile_whirl rmissile_blast rmissile_attach rmissile_missile
 rocket blast debris_rocket dispatch endpoints_9 flip targets view rocket rocket_burst rocket_start rocket_wave
 rollfire dispatch flip_large rollfire rollfire_start
 s_beam dispatch_data flip_large s_beam_main_ray s_beam_core s_beam_rings s_beam_debris s_beam_sub_ray s_beam_impact s_beam_lock s_beam_spawners s_beam_start
 s_guard dispatch_data flip_large follow s_guard s_guard_start
-saikyo dispatch flip impact_exact_3000 saikyo saikyo_wave saikyo_start saikyo_blast
+saikyo dispatch flip impact_exact_3000 saikyo_chip flare_short_orange shard_fast saikyo_wave saikyo_start saikyo_blast
 sailess dispatch select sailess sailess_start
 satan camera_satan ease_zero geometry script_satan select satan_break satan_ground satan_shards satan_start satan_dispatch satan_find_ground satan_grid satan_scene satan_spirits satan_view satan_seek duration satan_terrain satan_queues
 scope flip targets view scaled_view scope scope_sight
@@ -214,7 +214,7 @@ seald dispatch select seald_model seald
 search flip impact_1800 scaled_view search search_sight
 seed endpoints_8 flip seed_puff seed seed_start
 seija dispatch_data flip_8000 sequence_seija seija_flash seija seija_start seija_sword
-sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika sekika_statue sekika_start sekika_impact sekika_path sekika_sight
+sekika dispatch flip model_prims_plain model_prims_scatter pulse sekika_puff sekika sekika_statue sekika_start sekika_impact sekika_path sekika_sight
 sflea dispatch select flare_veil flare_rays_super flare_disc flare_sparks_super flare_super flare_super_start flare_super_veil
 shaku burst debris dispatch drift flare_red flip hado_glow hado_start hado_update_short impact_battle_2800 plume ring shard targets view volley
 shield fist_launch_shield fist_shield fist_start flip fist_update_shield
@@ -228,32 +228,32 @@ smkball dispatch flip_large smkball smkball_start
 smog2 dispatch flip smog2
 southern cross_south dispatch flip sequence_south
 spade1 card card_begin card_motion dispatch geometry select spade1_trigger
-spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle spade2_heal
+spade2 card card_begin card_motion card_trigger dispatch geometry select card_sparkle_draw card_sparkle spade2_heal
 spark select dispatch_null geometry spark_flash spark spark_thread
-sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl sting_shape render_target_35 model_prims_mirror
+sting anchor36 camera dispatch_pair duration ease_zero model_prims script_antlion shake sprite model_prims_ground sting_jump sting_swirl vertex_morph render_target_35 model_prims_mirror
 stop clock_face clock_hand clock_rim clock_start dispatch select stop_start
 sumi flip sumi sumi_start
-suna flip sequence_suna suna_cone suna_pollen beam_spark suna_start
-tail debris_short dispatch flip sequence_geki tail tail_beam
+suna flip sequence_suna spark_beam_long spark_beam_grains beam_spark suna_start
+tail debris_short dispatch flip sequence_geki dust_fading tail_beam
 tan flip impact_exact_1c00 tan
-tbreath dispatch flip_table impact_exact_3000 targets view tbreath tbreath_blast
+tbreath dispatch flip_table impact_exact_3000 targets view tbreath_bolt flare_short_blue tbreath shard_fast tbreath_blast
 tears dispatch flip_large follow tears tears_start
 threat dispatch flip_large threat_start threat
-thunder2 debris_short dispatch path_9 sequence_geki shockwave tail thunder2_spike flip_fade thunder2_bolt thunder2_start thunder2
+thunder2 debris_short dispatch path_9 sequence_geki shockwave dust_fading thunder2_spike flip_fade thunder2_bolt thunder2_start thunder2
 thundg1 dispatch bolt
-thundg2 bolt_shower dispatch
-tifa dispatch_data geometry variants_combo world_line tifa_poly_g3 tifa_poly_ft tifa_project_tri tifa_transform tifa_hit_fx tifa_shockwave tifa_waterkick tifa_debris tifa_flip trail tifa_arc_trail tifa_hit_burst tifa_render_target tifa_somersault tifa_sweep tifa_trail_draw tifa_waterkick_trail tifa_carry_target tifa_meteodrive tifa_throw_target tifa_final_heaven tifa_heaven_target tifa_meteor_strike tifa_start tifa_sweep2 tifa_dolphin_blow model_extent tifa_heaven_pillar tifa_disc tifa_impact tifa_fall_shell tifa_charge
+thundg2 bolt_shower flip_texture bolt_shower_start dispatch
+tifa dispatch_data geometry variants_combo world_line tifa_poly_g3 tifa_poly_ft tifa_project_tri bone_point tifa_hit_fx tifa_shockwave tifa_waterkick tifa_debris tifa_flip trail tifa_arc_trail tifa_hit_burst tifa_render_target tifa_somersault tifa_sweep tifa_trail_draw tifa_waterkick_trail tifa_carry_target tifa_meteodrive tifa_throw_target tifa_final_heaven tifa_heaven_target tifa_meteor_strike tifa_start tifa_sweep2 tifa_dolphin_blow model_extent tifa_heaven_pillar tifa_disc tifa_impact tifa_fall_shell tifa_charge
 timedmg dispatch timedmg_clock timedmg_start timedmg_mesh timedmg_ring timedmg_ripple
 titan camera dispatch_data duration ease script model_prims_plain_o titan_shards titan_shake titan_start titan_plate titan_render_ground titan_pit
 to_seki dispatch flip_4000 model_prims_plain model_prims_scatter to_seki to_seki_throw
 toboe dispatch flip pulse onpa_ring toboe_star toboe
 todo dispatch select todo
-tornado dispatch launch_90 tornado
+tornado dispatch launch_90 tornado flip_fade_4
 toybox geometry select variants toybox
 trainn dispatch select trainn
-triangle dispatch endpoints flip pulse_16 triangle triangle_flight triangle_start
+triangle dispatch endpoints flip pulse_16 triangle triangle_shape flash_bolt triangle_flight triangle_start
 tsol dispatch_data select tsol
-tsurara dispatch drift_small tsurara_attack tsurara
+tsurara dispatch drift_small flip_fade tsurara tsurara_attack
 tupon camera dispatch_data duration model_prims script_gospel sprite tupon_particles tupon_fade kujata_ground_wave render_target tupon_dust tupon_far_color tupon_spawn_rocks tupon_tube tupon_twin_flare tupon_whirl tupon_debris tupon_fall tupon_flip tupon_sequence tupon_summon
 utagoe dispatch select utagoe_song
 vahamut camera dispatch_data duration ease script shake sprite vahamut_beam vahamut_charge vahamut_sky vahamut_start
@@ -262,9 +262,9 @@ vahamut2 camera dispatch_data duration ease model_prims script shake_depth sprit
 veget flip_large launch_0 veget
 w_wind flip_large w_wind w_wind_start
 wall dispatch flip_large wall wall_start
-wep3 dispatch select geometry_272 wep3_update trail_272 wep3
+wep3 dispatch select geometry_272 wep3 spark_rising wep3_orbs wep3_update trail_272
 wep4 dispatch select wep4 wep4_spray wep4_update wep4_extent
-whirl dispatch launch_90 whirl
+whirl dispatch launch_90 whirl flip_fade_4
 wlaser dispatch flip sequence_geki wlaser
 wpba geometry select weapon_ba weapon_start wpba
 wpbi geometry select weapon weapon_start wpbi
@@ -274,5 +274,5 @@ wpke geometry select weapon weapon_start wpke
 wpsi geometry select weapon_si weapon_start wpsi_trail wpsi wpsi_segment wpsi_ribbon
 wpyu geometry select shuriken weapon_start weapon_yu
 yami dispatch endpoints_9 flip impact_exact yami_puff yami yami_start
-yu_waku dispatch endpoints yu_waku yu_waku_start
+yu_waku dispatch endpoints flip_fade yu_waku yu_waku_start
 zenbaku dispatch select zenbaku

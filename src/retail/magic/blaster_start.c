@@ -10,7 +10,6 @@
 #define ATTACK_FRAMES 80
 
 extern s16 g_MagicPuffAngle;
-extern u_long g_MagicTexture[];
 
 // The caster gathers energy and fires a beam. A blast grows at the target, smokes, and goes off.
 void MagicUpdateAttack(void) {
