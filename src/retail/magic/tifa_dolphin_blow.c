@@ -284,7 +284,7 @@ void MagicTifaDolphinBlow(void) {
         }
     }
     if (effect->hit.frame == 10 || effect->hit.frame == 16) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
         MagicSpawnFootSparkles(1);
     }
     if (effect->hit.frame == 11) {

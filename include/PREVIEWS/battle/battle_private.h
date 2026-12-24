@@ -1961,7 +1961,7 @@ void BattleAdvanceTimers(void);
 void BattleUpdatePartyGauges(void);
 s32 BattleCalcDefPercent(s32);
 void BattleResolveAttackFacing(void);
-u16 BattleGetRndItemIdForSteal(SceneEnemy*, s32, s32, s32);
+u16 BattlePickEnemyItem(SceneEnemy*, s32, s32, s32);
 void BattleAddStringToDisplay(s32, s32, s32, u16*);
 void BattleTransferUnitState(s32 successorSlot, s32 sourceSlot);
 s32 BattleOpcodeGetRndBit(u16);
@@ -2131,7 +2131,7 @@ MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
 void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 void BattleEffectSingleDustCloud(void);
 void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
-void BattleSpawnPartFlickerEffect(s32 actor);
+void BattleSpawnFootDust(s32 actor);
 void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 // battle_hit.c
@@ -2139,7 +2139,7 @@ void BattleShellCasingTick(void);
 void BattleGroundGlowTick(void);
 void BattleMuzzleFlashTick(void);
 void BattleGunFireTick(void);
-void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
+void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void BattleSpawnGunFireAtMuzzle1(s32 attacker, s32 actor, s32 delay, s32 flags);
 void BattleSpawnGunFireAtMuzzle2(s32 attacker, s32 actor, s32 delay, s32 flags);
 void BattleKeyframeParticleTick(void);

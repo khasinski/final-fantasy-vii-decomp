@@ -253,7 +253,7 @@ void BattleResultsMain(void) {
                 g_BattleRewards.gil += g_BattleState.combatant[i + START_ENEMY].gil;
                 g_BattleRewards.ap += enemy->ap;
                 if (!(g_BattleWork.turn[i + START_ENEMY].miscFlags & (BATTLE_MISC_UNSTEALABLE | BATTLE_MISC_MORPHED))) {
-                    drop = BattleGetRndItemIdForSteal(enemy, 0, 0, 0x100); // 0: items to drop
+                    drop = BattlePickEnemyItem(enemy, 0, 0, 0x100); // 0: items to drop
                     if (drop != 0xFFFF) {
                         for (j = 0; j < numItems; j++) {
                             if (g_BattleRewards.items[j].id == drop) {

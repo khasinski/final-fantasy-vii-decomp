@@ -70,8 +70,8 @@ void MagicTifaThrowTarget(void) {
             effect->rotStep = i / 14;
         }
         // Left from debugging: the masks of the battle are overwritten with coordinates.
-        g_BattleSennkokuTargetMask = g_MagicTargetHead.vx;
-        g_BattleSennkokuCandidateMask = g_BattleModels[effect->target].rootTrans.vx;
+        g_BattleTrianglesTested = g_MagicTargetHead.vx;
+        g_BattleTrianglesDrawn = g_BattleModels[effect->target].rootTrans.vx;
         UPDATE_HOLD_POS(point);
         g_MagicTargetMove.vx = g_MagicTifaChargePos.vx - g_MagicTargetHead.vx;
         g_MagicTargetMove.vy = g_MagicTifaChargePos.vy - g_MagicTargetHead.vy;

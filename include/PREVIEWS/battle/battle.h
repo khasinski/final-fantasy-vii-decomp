@@ -466,7 +466,7 @@ typedef struct {
     u16 downedActors;
     u16 aiControlledMask;        // units with UNIT_AI_CONTROLLED
     u16 flags;                   // BattleEventType
-    u16 isMultiBattle;           // number of Battle Square rounds won
+    u16 squareRoundsWon;         // number of Battle Square rounds won
     u16 unitZoneMask[NUM_ZONES]; // set by BattleInitFormation; [1] is the middle in pincer/side attacks
     u8 caitSithRolls[4];         // Dice: packed die values, 2 per byte; Slots: the 3 landed reel symbols
     u8 tifaReels[7];
@@ -824,7 +824,7 @@ typedef struct {
 
     BattleActionEntry currentAction;
     BattleActionEntry actionQueue[64];
-    BattleActionEntry subActionSlots[10];
+    BattleActionEntry delayedActions[10];
     BattleActionEntry postExecAction[2];
     u8 nextOrderToExecute[7];
     u8 nextOrderToAssign[7];

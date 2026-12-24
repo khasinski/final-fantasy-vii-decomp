@@ -732,7 +732,7 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
 
                 if (priority >= PRIORITY_LIMIT) {
                     if (g_BattleWork.turn[unitSlot].atbIncrement == 0) {
-                        g_BattleWork.subActionSlots[unitSlot] = g_BattleWork.currentAction;
+                        g_BattleWork.delayedActions[unitSlot] = g_BattleWork.currentAction;
                         break;
                     }
 
@@ -848,14 +848,14 @@ void BattleAttemptStealFromEnemy(void) {
 
     if (g_CurrentAction->targetEnemyTypeIndex != -1) {
         SceneEnemy* enemy = &g_BattleWork.enemy[g_CurrentAction->targetEnemyTypeIndex];
-        if (BattleGetRndItemIdForSteal(enemy, ITEM_RATE_STEAL, 1, 0) != 0xFFFF &&
+        if (BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 1, 0) != 0xFFFF &&
             !(g_BattleWork.turn[targetSlot].miscFlags & BATTLE_MISC_UNSTEALABLE)) {
             s32 levelDiff = g_CurrentAction->characterLevel + 40 - g_CurrentAction->targetLevel;
             if (g_BattleWork.turn[g_CurrentAction->actorSlot].accessoryEffectId == ACCESSORY_EFFECT_SNEAK_GLOVE &&
                 levelDiff < 100) {
                 levelDiff = 100;
             }
-            itemId = BattleGetRndItemIdForSteal(enemy, ITEM_RATE_STEAL, 0, levelDiff * 512 / 100);
+            itemId = BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 0, levelDiff * 512 / 100);
             if (itemId == 0xFFFF) {
                 textId = BATTLE_TEXT_STEAL_FAILED;
             } else {

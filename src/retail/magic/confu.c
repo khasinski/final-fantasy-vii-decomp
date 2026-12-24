@@ -352,7 +352,7 @@ void MagicUpdateDoll(void) {
         child->radius = effect->radius;
         child->scale = STAR_SCALE;
     }
-    g_BattleSennkokuTargetMask = g_MagicTargetHead.vy;
+    g_BattleTrianglesTested = g_MagicTargetHead.vy;
     effect->frame++;
 }
 

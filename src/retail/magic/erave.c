@@ -138,7 +138,7 @@ void MagicUpdateAttack(void) {
         effect->u.attack.hit++;
     }
     if (effect->frame == g_MagicFlickerFrames[effect->u.attack.flicker]) {
-        BattleSpawnPartFlickerEffect(g_MagicSource);
+        BattleSpawnFootDust(g_MagicSource);
         effect->u.attack.flicker++;
     }
     if (effect->frame == g_MagicSoundFrames[effect->u.attack.sound]) {

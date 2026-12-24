@@ -201,10 +201,10 @@ void MagicTifaFinalHeaven(void) {
         g_BattleEffectSlots[BattleEffectRegister(MagicTifaHeavenTarget)].blast.target = effect->target;
     }
     if (effect->frame == 11 || effect->frame == 69) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
     }
     if (effect->frame >= 82 && effect->frame < 88) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
     }
     if (effect->frame >= 85 && effect->frame < 95) {
         g_BattleWorldView.u.trans.vy = (effect->frame & 1) * 340;

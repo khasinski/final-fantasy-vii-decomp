@@ -24,7 +24,7 @@ extern s32 g_MagicGridCount;
 extern GridFace g_MagicGridFaces[GRID_FACES];
 
 // Masks of the battle. satan counts in them the faces it tests, and the ones it finds under the point.
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
+extern u16 g_BattleTrianglesTested;
+extern u16 g_BattleTrianglesDrawn;
 
 #endif

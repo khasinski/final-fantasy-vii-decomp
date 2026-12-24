@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-extern s16 g_BattleSennkokuTargetMask;
+extern s16 g_BattleTrianglesTested;
 extern CVECTOR g_MagicStageFarColor;
-extern s16 g_BattleSennkokuCandidateMask;
+extern s16 g_BattleTrianglesDrawn;
 
 // The original has the level in a structure: the compiler does not move loads from the slots before a store to it.
 typedef struct {
@@ -18,7 +18,7 @@ typedef struct {
 void MagicHoldTargetMask(void) {
     EffectSlot* slot;
 
-    g_BattleSennkokuTargetMask = 0x140;
+    g_BattleTrianglesTested = 0x140;
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;
         slot->frame++;
@@ -37,7 +37,7 @@ void MagicFadeStageOut(void) {
         }
         fade = slot->frame * FADE_STEP;
         STAGE_FADE = fade;
-        g_BattleSennkokuCandidateMask = fade;
+        g_BattleTrianglesDrawn = fade;
         if (slot->frame >= FADE_FRAMES) {
             slot->startFrame = EFFECT_DONE;
         }

@@ -5,7 +5,7 @@
 #define LIFT_RADIUS 3000
 #define MUZZLES g_BattleModels[4].boneTransforms
 
-void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
+void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void MagicUpdateSplinters(void);
 void MagicUpdateVolley(void);
 
@@ -26,6 +26,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleEffectRegister(MagicUpdateVolley);
     BattleEffectRegister(MagicUpdateSplinters);
-    BattleSpawnSpriteEffect(0, 0, &MUZZLES[19], 1500, 0, VOLLEY_FRAMES);
-    BattleSpawnSpriteEffect(0, 0, &MUZZLES[35], 1500, 0, VOLLEY_FRAMES);
+    BattleSpawnGunFire(0, 0, &MUZZLES[19], 1500, 0, VOLLEY_FRAMES);
+    BattleSpawnGunFire(0, 0, &MUZZLES[35], 1500, 0, VOLLEY_FRAMES);
 }

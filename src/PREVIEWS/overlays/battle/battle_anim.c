@@ -2495,7 +2495,7 @@ u8* data;
                     g_BattleGunMuzzleDepths[SysGetPartyPlayerStructureAddressByPartyId(actor)->weapon.weaponModel &
                                             0xF];
                 depth = work->arg3;
-                BattleSpawnSpriteEffect(g_BattleHitActor, actor, g_BattleWeaponModels[actor].bones, depth, work->arg1,
+                BattleSpawnGunFire(g_BattleHitActor, actor, g_BattleWeaponModels[actor].bones, depth, work->arg1,
                                         work->arg2);
                 break;
             }
@@ -2520,7 +2520,7 @@ u8* data;
                 work->arg1 = READ_U8();
                 work->arg2 = READ_U8();
                 depth = work->arg3;
-                BattleSpawnSpriteEffect(
+                BattleSpawnGunFire(
                     g_BattleHitActor, actor,
                     &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[work->frames]], depth,
                     work->arg1, work->arg2);
@@ -2532,12 +2532,12 @@ u8* data;
                 work->arg1 = READ_U8();
                 work->arg2 = READ_U8();
                 depth = work->arg3;
-                BattleSpawnSpriteEffect(g_BattleHitActor, actor, g_BattleWeaponModels[actor].bones, depth, work->arg1,
+                BattleSpawnGunFire(g_BattleHitActor, actor, g_BattleWeaponModels[actor].bones, depth, work->arg1,
                                         work->arg2);
                 break;
             }
             case ANIM_OP_FOOT_DUST:
-                BattleSpawnPartFlickerEffect(actor);
+                BattleSpawnFootDust(actor);
                 break;
             case ANIM_OP_SPARKLE:
                 work->pos.vx = READ_S16();
