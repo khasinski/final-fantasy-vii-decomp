@@ -4,8 +4,8 @@
 #define COIN_FRAMES 30
 #define COINS_PER_FRAME 3
 #define COINS_END 38
-#define FLASH_RISE 16
-#define FLASH_FALL 55
+#define FLASH_RISE 16 // frames
+#define FLASH_FALL 55 // from this frame on
 #define HIT_FRAME 60
 #define ATTACK_FRAMES 70
 #ifdef RETAIL_JP
@@ -83,7 +83,7 @@ void MagicDrawCoin(void) {
     }
 }
 
-// A golden light flickers while the coins pour out.
+// Coins pour out of the caster while a golden light flickers, which stays longer than they.
 void MagicUpdatePath(void) {
     MagicCoinEffect* effect = CURRENT_EFFECT;
     MagicCoinEffect* coin;

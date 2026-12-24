@@ -9,10 +9,12 @@
 #define BLADE_HIT_ICON 9
 #define ATTACK_FRAMES 40
 
+// How far the blade has faded. Original bug: all blades share it and nothing sets it back, so if there are several
+// targets the later blades fade too early.
 extern s16 g_MagicBladeLevel;
 extern ModelRenderDesc g_MagicBlade;
 
-// Opens up on its way to the target, then fades. Declared to return a value, but never does;
+// Rolls, grows and tilts on its way to the target, then flies on and fades. Declared to return a value, but never does;
 // as a void function it does not match.
 s32 MagicDrawBlade(void) {
     MATRIX matrix;
@@ -62,7 +64,7 @@ void MagicUpdateBlade(void) {
     MagicBladeEffect* child;
     MATRIX matrix;
     SVECTOR offset;
-    SVECTOR velocity; // unused: left over, MagicUpdateHit in tail_beam.c turns the speed of its sparks in it
+    SVECTOR velocity; // unused: left over, MagicUpdateHit in tail_beam.c turns the speed of its spikes in it
     s32 flag;
     s16 i;
 
