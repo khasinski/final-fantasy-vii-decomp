@@ -114,7 +114,7 @@ void SysFadeBgUpdate(void) {
         if (g_FieldState.fadeAdjust == 34) {
             g_FieldState.fadeType = FFT_INSTANT;
             g_VSyncRenderMode = VSYNC_RENDER_NONE;
-            g_BgFadeMode = 0;
+            g_BgFadeMode = FFT_INSTANT;
         }
         SysFadeSetDrawMode(2);
         SysFadeSetPolyMonochrome(16);
@@ -123,7 +123,7 @@ void SysFadeBgUpdate(void) {
         if (g_FieldState.fadeAdjust == 18) {
             g_FieldState.fadeType = FFT_INSTANT;
             g_VSyncRenderMode = VSYNC_RENDER_NONE;
-            g_BgFadeMode = 0;
+            g_BgFadeMode = FFT_INSTANT;
         }
         SysFadeSetDrawMode(2);
         SysFadeSetPolyMonochrome(32);

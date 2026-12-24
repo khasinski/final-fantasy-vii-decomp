@@ -9,7 +9,6 @@
 #define SHOWER_FRAMES 60
 #define COMET_INTERVAL 10
 #define FIRST_HIT_FRAME 20 // then a hit every eight frames
-#define NO_TARGET 255
 
 // One comet of the shower, from the sky behind the caster down to its own spot.
 void MagicUpdateComet(void) {
@@ -88,7 +87,7 @@ void MagicUpdateShower(void) {
         if (frame >= 0) {
             if (frame - FIRST_HIT_FRAME >= 0 && ((frame - FIRST_HIT_FRAME) & 7) == 0) {
                 target = g_BattleTargetSlots[effect->startFrame];
-                if (target != NO_TARGET) {
+                if (target != TARGET_LIST_END) {
                     event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = target;
                     event->u.hit = effect->startFrame;

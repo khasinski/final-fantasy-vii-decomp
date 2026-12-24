@@ -19,8 +19,8 @@
 
 // The rock rises in a cloud of dust, changes its shape and bursts at BREAK_FRAME.
 void DRAW_ROCK(void) {
-    MagicBreakEffect* effect = CURRENT_EFFECT;
-    MagicBreakEffect* child;
+    MagicQuake3Effect* effect = CURRENT_EFFECT;
+    MagicQuake3Effect* child;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
