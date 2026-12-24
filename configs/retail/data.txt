@@ -912,7 +912,6 @@ src/retail/magic_queik/queik_assets.c
 src/retail/magic_sailess/sailess_assets.c
 src/retail/magic_seald/seald_assets.c
 src/retail/magic_trainn/trainn_assets.c
-src/retail/main/sprintf.c
 src/retail/namemenu/namemenu.c
 src/retail/world/world_state.c
 src/retail/main/psxsdk/libspu/s_ini.c
@@ -930,3 +929,4 @@ src/retail/main/psxsdk/libetc/intr_vb.c
 src/retail/main/psxsdk/libetc/intr_dma.c
 src/retail/main/psxsdk/libetc/vmode.c
 src/retail/main/psxsdk/libapi/counter.c
+src/retail/main/psxsdk/libc2/sprintf.c

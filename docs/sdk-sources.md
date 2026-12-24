@@ -21,7 +21,7 @@ rewritten as C.
 
 | File | Library / Object | Provenance |
 |---|---|---|
-| `src/retail/main/sprintf.c` | `libc2` / `SPRINTF.OBJ` | Reuses `src/PREVIEWS/main/psxsdk/libc2/sprintf.c` (existing in repository) |
+| `src/retail/main/psxsdk/libc2/sprintf.c` | `libc2` / `SPRINTF.OBJ` | The file of the PREVIEWS demo in this repository, now shared |
 | `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Adapted from `rage-racer-decomp` (`src/main/PAL/lib/libc/memmove.c`) |
 | `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
 | `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |

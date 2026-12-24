@@ -10214,7 +10214,7 @@
         "g_SnowViewOrigin": "0x80105418"
       }
     },
-    "src/retail/main/sprintf.c": {
+    "src/retail/main/psxsdk/libc2/sprintf.c": {
       "size": 2140,
       "addresses": {
         ".rodata": "0x80010bbc",
@@ -75688,7 +75688,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/main/sprintf.c": [
+    "src/retail/main/psxsdk/libc2/sprintf.c": [
       {
         "section": ".rodata",
         "address": "0x80010bbc",
