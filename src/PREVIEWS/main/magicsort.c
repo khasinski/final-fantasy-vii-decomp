@@ -11,7 +11,7 @@
 #define SORT_GROUP(place) ((place) >> 5)
 #define SORT_POSITION(place) ((place) & 0x1F)
 
-// Order of the groups for each choice in the config menu
+// Place of each group in the list, for each choice in the config menu
 static const u8 g_MagicGroupOrders[][SORT_GROUPS] = {
     {0, 1, 2, 3}, {0, 2, 1, 3}, {2, 0, 1, 3}, {1, 0, 2, 3}, {1, 2, 0, 3}, {2, 1, 0, 3},
 };
@@ -49,7 +49,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
 #ifdef RETAIL_JP
     for (i = 0; i < NUM_MAGICS; i++) {
 #else
-    for (i = 0; i < NUM_MAGICS - 2; i++) { // the last two are empty
+    for (i = 0; i < NUM_MAGICS - 2; i++) { // the last two are empty, their place is 0xFF
 #endif
         grid[g_MagicGroupOrders[order][SORT_GROUP(g_MagicSortPlaces[i])]][SORT_POSITION(g_MagicSortPlaces[i])] = i;
     }

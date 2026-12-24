@@ -986,7 +986,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
-                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 100);
+                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_POTION_HP);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -1001,7 +1001,8 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
-                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 500);
+                    SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row,
+                                             RESTORE_HI_POTION_HP);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -1016,7 +1017,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 if (IsCharacterMpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
                     PlaySfx(SFX_MENU_APPLY);
-                    SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 100);
+                    SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, RESTORE_ETHER_MP);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;

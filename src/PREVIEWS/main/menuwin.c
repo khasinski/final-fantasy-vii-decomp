@@ -343,6 +343,7 @@ u8* str;
             clutY = s_DialogColor + FONT_CLUT_Y;
         } else {
             if (s_DialogColor == 0) {
+                // Bug: str does not advance, so the rest of the text is missing in the dark phase.
                 x += clutX;
                 continue;
             }
@@ -596,7 +597,7 @@ s16 y;
     rect.y = 0;
     rect.w = 255;
     rect.h = 255;
-    SysMenuSetDrawMode(0, 1, (u16)GetTPage(0, 2, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
+    SysMenuSetDrawMode(0, 1, GetTPage(0, 2, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
 }
 
 // Draws a countdown as mm:ss, the colon blinking every second.
@@ -690,7 +691,7 @@ s16 buffer;
     s16 i;
     s32 x;
     s32 y;
-    s32 textBottom;
+    s32 lastLineY;
     s16 half;
 
 #ifdef MENU_LOCALIZED
@@ -714,6 +715,7 @@ s16 buffer;
                 SysMenuDrawDialogTimer(windows[i].numDisplayX, windows[i].numDisplayY, Savemap.countdown_timer_seconds);
                 break;
             case WNDT_NUMERICAL:
+                // The display mode is passed but ignored.
                 SysMenuDrawDialogDigits(windows[i].numDisplayX, windows[i].numDisplayY, windows[i].numDisplayValue,
                                         windows[i].numDisplayLength, windows[i].numDisplayMode);
                 break;
@@ -726,10 +728,10 @@ s16 buffer;
                 s_DialogBlink = 0;
                 s_DialogSemiTrans = (style >> 2) & 1; // style bit 2: semi-transparent text
                 s_DialogCharsLeft = windows[i].stringLength;
-                textBottom =
-                    SysMenuDrawDialogString(8, windows[i].textScrolling + 6, windows[i].width - 3, windows[i].text);
+                lastLineY = SysMenuDrawDialogString(DIALOG_TEXT_X, windows[i].textScrolling + 6, windows[i].width - 3,
+                                                    windows[i].text);
             }
-            if (windows[i].height - 3 < textBottom + 16) {
+            if (windows[i].height - 3 < lastLineY + DIALOG_LINE_HEIGHT) {
                 windows[i].isFull = 1;
             } else {
                 windows[i].isFull = 0;
@@ -751,7 +753,7 @@ s16 buffer;
             env.clip.y = windows[i].y + (s16)(buffer != 0 ? half + 11 : half + 243) - (windows[i].currentHeight >> 1);
             env.clip.w = windows[i].currentWidth - 6;
             env.clip.h = windows[i].currentHeight - 6;
-            env.tpage = 0x5F;
+            env.tpage = MENU_TPAGE(2);
             SetDrawEnv(g_PolyPtr.dr_env, &env);
             AddPrim(ot, g_PolyPtr.dr_env);
             g_PolyPtr.dr_env++;
@@ -781,7 +783,7 @@ s16 buffer;
             SetDefDrawEnv(&env, x, y, windows[i].width, windows[i].height);
             env.isbg = 0;
             env.dfe = 1;
-            env.tpage = 0x5F;
+            env.tpage = MENU_TPAGE(2);
             SetDrawEnv(g_PolyPtr.dr_env, &env);
             AddPrim(ot, g_PolyPtr.dr_env);
             g_MenuWindowSemiTrans = 0;

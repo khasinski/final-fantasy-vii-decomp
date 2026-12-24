@@ -464,7 +464,7 @@ u8 g_NameBuffer[16];
 u8 g_NameLength;
 DRAWENV g_NameDrawEnvs[2];
 DISPENV g_NameDispEnvs[2];
-u_long g_NameFontBackup[FONT_BACKUP_WORDS];
+u_long g_NameAvatarClutBackup[AVATAR_CLUT_BACKUP_WORDS];
 s32 g_NameBufferIndex;
 s32 g_NameFadeState;
 
@@ -551,7 +551,7 @@ static void NameMenuInit(void) {
     if (g_NameCharacter >= 100) {
         g_NameCharacter = NAME_CHOCOBO;
     }
-    SysMenuStoreFontVram(g_NameFontBackup);
+    SysMenuStoreAvatarClutVram(g_NameAvatarClutBackup);
     MENU_LoadTim(g_NamePortraits[g_NameCharacter], 832, 256, 384, 0);
     SetDefaultName();
 }
@@ -916,7 +916,7 @@ static void NameMenuExit(void) {
         Savemap.party[g_NameCharacter].curHP = Savemap.party[g_NameCharacter].hp_base;
         Savemap.party[g_NameCharacter].curMP = Savemap.party[g_NameCharacter].mp_base;
     }
-    SysMenuRestoreFontVram(g_NameFontBackup);
+    SysMenuRestoreAvatarClutVram(g_NameAvatarClutBackup);
 }
 
 void NAMEMENU_Main(s32 character) {

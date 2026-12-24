@@ -20,8 +20,9 @@
 
 #define AKAO_STEREO 0x1
 #define AKAO_MONO 0x2
-#define AKAO_STEREO_CHANNELS 0x4
+#define AKAO_STEREO_CHANNELS 0x4 // stereo with one side of every voice in opposite phase
 
+// AkaoChannel.sfxMask, for the music as well
 #define AKAO_SFX_LEGATO 0x1
 #define AKAO_SFX_LEGATO_PREV 0x2
 #define AKAO_SFX_FULL_LENGTH 0x4
@@ -218,8 +219,8 @@ typedef enum {
     AKAO_CLEAR_SAVED_MUSIC1 = 0xF3,
     AKAO_SAVE_STATE = 0xF4,
     AKAO_RESTORE_STATE = 0xF5,
-    AKAO_STREAM_REVERB_MASK_CLEAR = 0xF8,
-    AKAO_STREAM_REVERB_MASK_RESTORE = 0xF9,
+    AKAO_PLAY_STREAM = 0xF8,
+    AKAO_PLAY_STREAM_REVERB = 0xF9,
     AKAO_STOP_STREAM = 0xFA,
 } AkaoCommands;
 

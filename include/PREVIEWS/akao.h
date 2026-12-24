@@ -8,6 +8,7 @@
 #define AKAO_VOL_MAX 0x7F
 #define AKAO_SUSTAIN_RATE_MAX 0x7F
 
+// First of the two channels of each sound effect slot
 #define AKAO_SFX_SLOT_0 0x30
 #define AKAO_SFX_SLOT_1 0x32
 #define AKAO_SFX_SLOT_2 0x34
@@ -19,17 +20,18 @@
 
 #define AKAO_STEREO 0x1
 #define AKAO_MONO 0x2
-#define AKAO_STEREO_CHANNELS 0x4
+#define AKAO_STEREO_CHANNELS 0x4 // stereo with one side of every voice in opposite phase
 
+// AkaoChannel.sfxMask, for the music as well
 #define AKAO_SFX_LEGATO 0x1
 #define AKAO_SFX_LEGATO_PREV 0x2
 #define AKAO_SFX_FULL_LENGTH 0x4
 
 #define AKAO_CONTROL_PAUSE_MUSIC_UPDATE 0x001
 #define AKAO_CONTROL_PAUSE_SFX 0x002
-#define AKAO_CONTROL_DOUBLE_SPEED 0x004
-#define AKAO_CONTROL_REVERB_ENABLE 0x010
-#define AKAO_CONTROL_STATE_SAVED 0x100
+#define AKAO_CONTROL_FAST_FORWARD 0x004 // twice the updates, each a tick whatever the tempo; nothing sets it
+#define AKAO_CONTROL_REVERB_ENABLE 0x010 // on all voices, whatever the sequences say
+#define AKAO_CONTROL_STATE_SAVED 0x100 // AKAO_SAVE_STATE has sounds in the second set of music channels
 
 #define AKAO_UPDATE_SPU_VOICE (SPU_VOICE_VOLL | SPU_VOICE_VOLR)
 #define AKAO_UPDATE_SPU_ADSR                                                                                           \
@@ -158,10 +160,10 @@ typedef enum {
     AKAO_STOP_ALL_SOUNDS = 0xF1,
     AKAO_CLEAR_SAVED_MUSIC0 = 0xF2,
     AKAO_CLEAR_SAVED_MUSIC1 = 0xF3,
-    AKAO_SAVE_STATE = 0xF4,
+    AKAO_SAVE_STATE = 0xF4, // of the sound effects
     AKAO_RESTORE_STATE = 0xF5,
-    AKAO_STREAM_REVERB_MASK_CLEAR = 0xF8,
-    AKAO_STREAM_REVERB_MASK_RESTORE = 0xF9,
+    AKAO_PLAY_STREAM = 0xF8,
+    AKAO_PLAY_STREAM_REVERB = 0xF9,
     AKAO_STOP_STREAM = 0xFA,
 } AkaoCommands;
 
@@ -190,7 +192,7 @@ typedef struct {
     u16 condition;
     u16 reverbDepthSlideSteps;
     u16 noiseClock;
-    u16 muteMusic;
+    u16 pauseMusic; // set by the sequence, the music is paused after the tick
     u16 beatsPerMeasure;
     u16 beatCur;
     u16 ticksPerBeat;

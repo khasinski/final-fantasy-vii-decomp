@@ -32,8 +32,12 @@
 #define LABEL_SIZE 12
 #define STAT_MAX 255
 #define MAX_LEVEL 99
-#define MAX_HP 10000
-#define MAX_MP 10000
+#define MAX_HP 9999
+#define MAX_MP 999
+#define FULL_HEAL 10000         // more than any HP or MP
+#define MAX_ENTITIES 48         // in the scripts of a map
+#define NUM_SCRIPT_PRIORITIES 8 // of the scripts of an entity
+#define RATE_NORMAL 16          // the gil, encounter and preemptive rates of the party without materia
 
 // Index ranges for spells, summons and enemy skills. The same layout is used by
 // enabledMagic[] slots and by attack ids. Ends are exclusive (start + count).
@@ -108,7 +112,7 @@ typedef enum {
     GAMESTATE_FIELD = 1,
     GAMESTATE_BATTLE = 2,
     GAMESTATE_WORLD = 3, // Also used for snowfield
-    GAMESTATE_BROM = 4,  // Unused?
+    GAMESTATE_BROM = 4,  // handled like a battle
     GAMESTATE_MENU = 5,
     GAMESTATE_HIGHWAY = 6,
     GAMESTATE_CHOCOBO = 7,
@@ -131,12 +135,12 @@ typedef enum {
     VSYNC_RENDER_BATTLE_RESULT,
 } VSyncRenderMode;
 
-// BattleData.flags and g_BattleModeFlags
+// BattleData.flags, g_BattleModeFlags, g_BattleParams.mode and FieldState.battleParamsMode
 typedef enum {
-    EVENT_BATTLE_COUNTDOWN = 0x2,
+    EVENT_BATTLE_COUNTDOWN = 0x2, // the battle ends with the timer; g_BattleParams.mode has it if time ran out
     EVENT_BATTLE_PREEMPTIVE = 0x4,
     EVENT_BATTLE_NO_ESCAPE = 0x8,
-    EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
+    EVENT_BATTLE_NO_MUSIC_SAVE = 0x10, // the victory and game over music do not remember the battle music
     EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
     EVENT_BATTLE_SQUARE = 0x40,
     EVENT_BATTLE_NO_REWARDS = 0x80,
@@ -434,20 +438,30 @@ typedef enum {
     STRING_KEY_ITEM,
 } StringType;
 
+// MenuTable.scrolling
+enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
+
+// MenuTable.wrapModeX and wrapModeY
+enum {
+    WRAP_NONE, // stop at the edge; vertically, scroll the list
+    WRAP_SAME, // back to the other end of the same row or column
+    WRAP_NEXT, // horizontally, go on in the row above or below; vertically like WRAP_SAME
+};
+
 typedef struct {
     s16 colOffset;       // Horizontal scroll offset (left visible column).
     s16 rowOffset;       // Vertical scroll offset (top visible row).
     s16 numTotalColumns; // Total columns in table.
     s16 numTotalRows;    // Total rows in table.
-    s16 scrolling;       // Scroll animation direction / active state (0=idle).
+    s16 scrolling;       // Scroll animation: SCROLL_NONE, SCROLL_UP or SCROLL_DOWN.
     s8 column;           // Selected column index.
     s8 row;              // Selected row index.
     s8 numColumns;       // Visible columns per page.
     s8 numRowsPerPage;   // Visible rows per page.
-    s8 scrollAnimX;      // Horizontal scroll animation pixel offset.
-    s8 scrollAnimY;      // Vertical smooth-scroll animation pixel offset.
-    s8 wrapModeX;        // Horizontal wrap mode (0=clamp, 1=wrap column, 2=wrap row).
-    s8 wrapModeY;        // Vertical scroll/wrap mode (0=scroll, 1/2=wrap, 3+=infinite).
+    s8 scrollAnimX;      // Never set to anything but 0.
+    s8 scrollAnimY;      // Frame of the vertical scroll animation, 0 or negative.
+    s8 wrapModeX;        // What the cursor does at the left and right edge: WRAP_*.
+    s8 wrapModeY;        // The same for the top and bottom edge.
 } MenuTable;
 
 typedef struct {
@@ -472,7 +486,7 @@ typedef struct {
 typedef struct {
     s16 id;
     s16 quantity;
-    u16 enabled;
+    u16 taken; // picked on the results screen
 } BattleItemReward;
 
 typedef struct {
@@ -608,7 +622,7 @@ typedef struct {
     u16 phs_locking_mask;
     u16 phs_visibility_mask;
     u8 pad_10a8[48];
-    u8 battle_speed;
+    u8 battle_speed;     // higher is slower, like the two message speeds
     u8 battle_msg_speed;
     u16 config;
     u8 button_config[16];
@@ -662,7 +676,7 @@ typedef struct {
     u8 id;
     u8 mpCost;
     u8 allAttacksLeft;
-    u8 quadEnabled;
+    u8 quadraLevel; // number of linked Quadra Magic, 0 = none
     u8 quadraAttacksLeft;
     u8 targetFlags;
     u8 menuOptionFlags;
@@ -713,8 +727,8 @@ typedef struct {
 typedef struct {
     u8 id;
     u8 allCount;
-    u8 quadEnabled;
-    u8 quadCount;
+    u8 quadraLevel; // number of linked Quadra Magic
+    u8 quadCount;   // uses in a battle
     u8 costModifier;
 } CurrentCharMagicCommand;
 
@@ -819,9 +833,9 @@ typedef struct {
                           // (women), Escort Guard=0x03D3 (men + Young Cloud).
     u16 elementalMask;    // bit0=Fire,1=Ice,2=Lightning,3=Earth,4=Poison,5=Gravity,
                           // 6=Water,7=Wind,8=Holy,10=Cut,11=Hit,12=Punch,13=Shoot
-    u16 unused3;          // unknown, always 0x00FF
+    u16 unused3;          // unknown, always 0xFF00
     u8 statBonusId[4];    // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
-                          // 4=Dex,5=Lck; unused slot when paired value==0
+                          // 4=Dex,5=Lck; 0xFF = unused
     u8 statBonusValue[4]; // bonus amount; 0 = slot unused
     u16 restrictionMask;  // restriction flags (see ItemRestrictionFlags, 0xFFFE on armor)
     u16 unused4;          // unknown, always 0xFFFF
@@ -843,10 +857,11 @@ typedef struct {
     u8 attackPercent;       // hit rate
     u8 weaponModel;         // lo nibble = model index, hi nibble = animation mod
     u8 alignmentA;          // always 0xFF (alignment padding)
-    u8 soundIdMask;         // mask to reach the high (0x100+) sound-effect ids
+    u8 soundIdMask;         // bit i adds 0x100 to attackSound[i]
     u16 cameraMovementId;   // attack camera; always 0xFFFF
     u16 equipMask;          // equippable-by-character bitmask (see ArmorRecord);
-                            // Cloud weapons add bit9 (Young Cloud) = 0x0201
+                            // Cloud weapons add bit9 (Young Cloud) = 0x0201,
+                            // Masamune = 0x0400 (Sephiroth)
     u16 attackElement;      // 0x0400=Cut,0x0800=Hit,0x1000=Punch,0x2000=Shoot
     u16 unused1;            // unknown, always 0xFFFF
     u8 statBonusId[4];      // stat each slot boosts: 0=Str,1=Vit,2=Mag,3=Spr,
@@ -855,13 +870,14 @@ typedef struct {
     u8 materiaSlot[8];      // one byte per slot; same encoding as ArmorRecord
                             // (5=single/6,7=linked-pair when materiaGrowth!=None;
                             //  1=single/2,3=linked-pair when materiaGrowth==None)
-    u8 attackSound[3];      // sound-effect ids: [0] normal hit (constant per weapon
-                            // class), [1] critical hit, [2] miss (0x2F on firearms,
+    u8 attackSound[3];      // sound-effect ids: [0] normal hit (by weapon class,
+                            // three of them for Barret), [1] critical hit, [2] miss (0x2F on firearms,
                             // else 0x05)
     u8 impactEffect;        // impact-effect id (varies per weapon)
     u16 specialAttackFlags; // always 0xFFFF
-    u16 restrictionMask;    // a set bit forbids: see ItemRestrictionFlags (0xFFF6 base; the
-                            // initial weapons add sell+throw -> 0xFFFF)
+    u16 restrictionMask;    // a set bit forbids: see ItemRestrictionFlags (0xFFF6 if it
+                            // can be sold and thrown, 0xFFFE on gloves and clips: no throwing,
+                            // 0xFFFF on a few: neither)
 } WeaponRecord;
 
 // Kernel accessory record, one per accessory id (g_AccessoryTable).
@@ -881,14 +897,13 @@ typedef struct {
     u16 restrictionMask;  // a set bit forbids: (see ItemRestrictionFlags, 0xFFFE on every accessory)
 } AccessoryRecord;
 
-// Per-character record of KERNEL.BIN section 3 (battle and growth data). The limit commands and HP divisors the
-// limit-break code reads are the third and last fields.
+// Per-character record of KERNEL.BIN section 3 (battle and growth data).
 typedef struct {
     u8 curve[9]; // growth curve ids: str, vit, mag, spr, dex, lck, hp, mp, exp
     u8 unused0;
-    s8 startLevelBias; // 0, -2, -4 ... added to the average party level
+    s8 startLevelBias; // half of it is added to the average level of the others; odd: the field script sets the level
     u8 unused1;
-    u8 limitCmdId[12];   // 3 per limit level; 0x80 + command id, 0xFF none
+    u8 limitCmdId[12];   // 3 per limit level; attack ids from LIMIT_START, 0xFF none
     u16 killsToLevel[2]; // kills that open limit levels 2 and 3, 0xFFFF none
     u16 limitUses[3][2]; // by limit level: uses that teach the next limits, 0xFFFF none
     s32 hpDivisor[4];    // by limit level
@@ -954,7 +969,7 @@ typedef enum {
     MATERIA_EFFECT_HP_ABSORB = 0x2,
     MATERIA_EFFECT_STEAL = 0x8,
     MATERIA_EFFECT_ADDED_CUT = 0x10,
-    MATERIA_EFFECT_POWER = 0xE0, // +10% per step
+    MATERIA_EFFECT_POWER = 0xE0, // MP Turbo: per step +10% power, and +10% MP cost
 } BattleMateriaEffects;
 
 typedef struct {
@@ -966,9 +981,14 @@ typedef struct {
     u8 materiaAttributes[6];
 } MateriaData;
 
+// ActiveCharEnabledCounter.battleCommand of the counters linked to a master materia: a random action of its kind
+#define COUNTER_ANY_COMMAND 0xFD
+#define COUNTER_ANY_MAGIC 0xFE
+#define COUNTER_ANY_SUMMON 0xFF
+
 typedef struct {
     u8 counterType;
-    u8 battleCommand;
+    u8 battleCommand; // command or attack id, or COUNTER_ANY_*
     u8 materiaAttribute;
 } ActiveCharEnabledCounter;
 
@@ -1002,8 +1022,8 @@ typedef enum {
 // Field names and offsets per the "Active Character Data" table in
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
 typedef struct {
-    u8 expRate; // in 1/16, 0 = none
-    u8 coverChance;
+    u8 expRate; // in 1/16, 0 = unchanged
+    u8 coverChance; // percent
     u8 strength;
     u8 vitality;
     u8 magic;
@@ -1042,6 +1062,7 @@ typedef struct {
     u8 encounterDownRate;
     s16 pad2;
     s16 pad3;
+    // added to the rates of the party by SysCalcTotalLureGilPreempVal
     u8 gilBonus;
     u8 encounterRate;
     u8 chocoboChance;
@@ -1399,7 +1420,7 @@ typedef struct {
     // Stores player position when exiting field or jumping between field maps.
     s16 pcPosX;
     s16 pcPosY;
-    s16 pcPosZ;
+    s16 pcPosZ; // Unused.
     // Used by field script opcodes SCR2D, SCRLC, and SCRLA to set target
     // coordinates when scrolling camera.
     s16 cameraScrollTargetX;
@@ -1409,7 +1430,7 @@ typedef struct {
     // collision and interaction radius.
     s16 currentFieldScale;
     // viewOffset* are set by VWOFT opcode which applies viewOffset to
-    // player's Z axis when camera is not scrolling.
+    // Z axis of the player, or of the entity the camera scrolls to.
     u8 viewOffsetNumSteps;
     u8 viewOffsetCurrentStep;
     u8 viewOffsetMode; // enum OffsetMode.
@@ -1437,15 +1458,15 @@ typedef struct {
     u8 menuDisabled; // Set by MENU2.
     u8 reserved0;
     u8 mapJumpDisabled; // Set by MPJPO. Disables gateways to other maps.
-    u8 scrloSet;        // Set by SCRLO. Unused(?)
+    u8 scrloSet;        // Set by SCRLO, never read.
     // Set by MPDSP in field map junbin5. Also set to 1 if
-    // fade.fadeType == FFT_INSTANT_BLACK.
+    // fadeType == FFT_INSTANT_BLACK. Only the dialogs are drawn.
     u8 mpdspSet;
     // Set by MVCAM. Static field map camera is used instead of dynamic movie
     // camera.
     u8 movieCamDisabled;
-    // Set by BGMOVIE. Enables movie camera if movieCamDisabled is not set.
-    // Increases movement speed.
+    // Set by BGMOVIE. The background follows the player during a movie too.
+    // Increases movement speed by half.
     u8 backgroundMovieEnabled;
     // Set by BTLON to disable or enable random encounters.
     u8 battlesDisabled;
@@ -1462,8 +1483,8 @@ typedef struct {
     u8* nextFieldMusic;
     // Set by FADE or NFADE to start fades.
     volatile s16 fadeType; // enum FieldFadeType.
-    volatile s16 fadeAdjust;
-    volatile s16 fadeSpeed;
+    volatile s16 fadeAdjust; // level of the fade; for NFADE the steps done
+    volatile s16 fadeSpeed;  // step of the level; for NFADE the number of steps
     s16 fadeRed;
     s16 fadeGreen;
     s16 fadeBlue;
@@ -1607,7 +1628,11 @@ extern u8 g_MenuDrawModePerString;
 extern u8 g_GilRate;
 extern u8 g_EncounterRate; // Enemy Lure/Away Modifier
 extern u8 g_ChocoboRate;
+// Chance of a preemptive attack; the top bit, of a mastered Pre-Emptive, halves the odds of the bad encounters
 extern u8 g_PreemptiveRate;
+#define PREEMPTIVE_MASTERED_FLAG 0x80
+#define PREEMPTIVE_CHANCE(x) ((x) & 0x7F)
+#define PREEMPTIVE_MASTERED(x) (((x) & PREEMPTIVE_MASTERED_FLAG) != 0)
 extern s32 g_BattleSceneID;
 extern Gpu g_PolyPtr;
 #ifdef RETAIL_JP_INT
@@ -1623,11 +1648,11 @@ extern DRAWENV g_MenuDrawEnvs[2];
 extern u8 g_FieldMusicLock; // set by the opcode MULCK: the other music opcodes do not reach the sound engine
 extern u8 g_DebugStepRequest;
 extern u8 g_MovieLock;
-extern u8 g_EntityToLine[48];
+extern u8 g_EntityToLine[MAX_ENTITIES];
 extern BattleParams g_BattleParams;
-extern u16 g_FieldWaitCounter[48];      // Used by WAIT opcode to pause script
-extern u16 g_SavedFieldScriptPC[48][8]; // Program counters of paused scripts
-extern u8 g_FieldScriptSyncWaitEntity[48][8];
+extern u16 g_FieldWaitCounter[MAX_ENTITIES]; // Used by WAIT opcode to pause script
+extern u16 g_SavedFieldScriptPC[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // Program counters of paused scripts
+extern u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
 extern s8 g_FieldDebugCurPage;
 extern u8 g_DebugActorFlags;
 extern u8 g_WindowCount;
@@ -1642,7 +1667,7 @@ extern AttackData g_AttackTable[];
 extern ItemRecord g_ItemTable[];            // by item id
 extern KernelCharRecord g_CharacterTable[]; // by character id
 extern FieldEntity g_FieldEntity[];
-extern u8 g_FieldModelAnimStatus[16]; // per-model flags, indexed by field model id
+extern u8 g_FieldModelAnimStatus[16]; // enum ModelAnimationStatus, by field model id
 extern u_long g_PartyPortraitClut[];
 extern MovieFrameHeader* g_MovieFrameHeader;
 extern volatile s16 g_RenderBufferIndex; // buffer index, also updated by the VSync callback
@@ -1656,22 +1681,22 @@ extern u8* g_FieldText;
 extern FieldLine g_FieldLines[32];
 extern DRAWENV g_DrawEnvs[2];
 extern DISPENV g_DispEnvs[2];
-extern u8 g_EntityToModel[48]; // entity id -> model id (0xFF: none)
+extern u8 g_EntityToModel[MAX_ENTITIES]; // entity id -> model id (0xFF: none)
 extern s8 g_FieldDebugMenuCursor;
 extern DRAWENV* g_CurrentDrawEnv;
 extern DISPENV* g_CurrentDispEnv;
 extern s8 g_FieldDebugRowCount;
 extern u8 g_FieldEventReinit;            // reset the windows and debug pages at the next field event update
 extern u8 g_CharacterLock;               // mirror of the UC opcode's control-lock flag
-extern u8 g_EntitySplitJoinState[48];    // states for SPLIT and JOIN opcodes
+extern u8 g_EntitySplitJoinState[MAX_ENTITIES]; // states for SPLIT and JOIN opcodes
 extern s16 g_FieldModelEffAnimSpeed[16]; // per-model current animation playback speed
 extern u8 g_BattleScenePackStarts[0x40];
-extern u16 g_FieldScriptPC[48];   // program counters for active entity scripts
+extern u16 g_FieldScriptPC[MAX_ENTITIES]; // program counters for active entity scripts
 extern u8 g_FieldModelAnimId[16]; // per-model default animation id (DFANM)
 extern u8 g_WindowToEntity[4];
 extern WindowData g_WindowData[4];
 
-extern u8 g_FieldScriptSyncState[48][8]; // sync states of entity scripts per
+extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // sync states of entity scripts per
                                          // priority level
 extern FieldModelLoaderData* g_FieldModelLoaderData;
 extern s16 g_VSyncFlag;
@@ -1691,10 +1716,10 @@ extern s16 g_FieldCurrentMap;
 extern s32 g_DebugStepCount;
 extern FadePrims g_FadePrims[2];
 extern MenuTable g_PartyMenuTables[3];
-extern u8 g_FieldScriptPriority[48]; // active scripts execution priority
+extern u8 g_FieldScriptPriority[MAX_ENTITIES]; // active scripts execution priority
 extern FieldState g_FieldState;
 extern u8 g_FieldStepOffset;
-extern u8 g_CharIdToEntity[9];
+extern u8 g_CharIdToEntity[NUM_CHARACTERS];
 extern u8 g_FieldStepId;
 extern FieldEntity* g_pFieldEntity; // loaded field models
 extern volatile s16 g_GameState;
@@ -1718,7 +1743,7 @@ long VectorNormal(VECTOR*, VECTOR*);
 s32 SetGraphDebug(s32);
 
 void SystemError(char c, long n);
-void SysIncSeedForRandom(void);
+void SysNextRndTablePos(void);
 u16 SysRandomTwoBytes(void);
 u8* SysGetKernBattleTextById(s32 textId);
 u8* SysGetKernBattleTextPtr(s32 textId);
@@ -1751,19 +1776,19 @@ void SysMenuSetPoly(void* prim);
 void SysMenuSavePoly(void);
 void SysMenuRestorePoly(void);
 void SysMenuDrawAddWindow(void);
-void SysMenuStoreAvatarVram(u_long* image);
-void SysMenuRestoreAvatarVram(u_long* image);
-void SysMenuStoreFontVram(u_long* image);
-void SysMenuRestoreFontVram(u_long* image);
+void SysMenuStoreFontPageVram(u_long* image);
+void SysMenuRestoreFontPageVram(u_long* image);
+void SysMenuStoreAvatarClutVram(u_long* image);
+void SysMenuRestoreAvatarClutVram(u_long* image);
 void SysMenuLoadPartyPortraits(void);
 void SysMenuDebugMark(s32 color);
 void SysMenuDrawDigitsWithoutLeadingZeroes(/* s32 x, s32 y, u32 value, s32 digits, s32 clutY */); // some pass a 6th
 s32 SysGetSingleStringWidth(unsigned char* str);
-void SysMenuDrawString(s32 x, s32 y, const char*, s32 color); // print FF7 string
+void SysMenuDrawString(s32 x, s32 y, const char* str, s32 color); // print FF7 string
 s32 AkaoExec(void);
 void AkaoPlaySoundEffect(u16 soundId);
 void SysInitRndTablePos(s32 seed);
-void SysInitPlayerStatFromEquip(s32 charId);
+void SysInitPlayerStatFromEquip(s32 partyId);
 void SysInitPlayerStatFromMateria(s32 slot);
 void SysCalcTotalLureGilPreempVal(void);
 s32 SysMenuGetMateriaColor(s32 materiaId);
@@ -1771,7 +1796,7 @@ void SysMenuSetDrawMode(/* s32 dfe, s32 dtd, s32 tpage, RECT* tw */);
 void SysMovieAbortPlay(void);
 s32 SysCdromGetOp(void);
 void* SysMoviePlay(void* buffer, s32 movie);
-void* SysCdromGetPackPointer(void* ptr, s32);
+void* SysCdromGetPackPointer(void* pack, s32 index);
 void SysCdromSetLzsExtract(void* src, void* dst);
 s32 SysCdromContinueLzsExtract(void);
 s32 SysGetSpriteFrame(void* anim, s32 frame);
@@ -1832,17 +1857,17 @@ typedef struct {
 
 extern BattleRewards g_BattleRewards;
 
-// Growth curves are stored as a multiplier and an offset per (stat, tier).
+// Growth curves are stored as a multiplier and an offset per curve (KernelCharRecord.curve) and level bracket.
 typedef struct {
     u8 mul;
     s8 add;
 } StatGrowth;
 
-extern u8 g_StatGrowthRolls[3][12]; // one 12-entry roll table per gauge kind
+extern u8 g_StatGrowthRolls[3][12]; // what a level adds to the primary stats, HP and MP, by RollGrowthRank
 extern StatGrowth g_StatGrowthCurves[][8];
 
 extern s32 g_MovieFromMemory;
 extern s32 g_MovieDrawBackground;
-extern u8 g_BgFadeMode; // screen fade run from the VSync callback, 0 = none
+extern u8 g_BgFadeMode; // FieldFadeType of the fade run from the VSync callback, 0 = none
 
 #endif

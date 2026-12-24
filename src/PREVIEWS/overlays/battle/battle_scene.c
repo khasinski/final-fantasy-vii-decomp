@@ -2522,7 +2522,7 @@ static void BattleLoadGameOverMusic(void) {
 static void BattlePlayLoadedMusic(void) {
     g_BattleGameOverMusicPending = 0;
     g_BattleVictoryMusicPending = 0;
-    g_AkaoCmd.opcode = !(!(g_BattleData.flags & EVENT_BATTLE_SAVE_MUSIC) && !g_AkaoPrevBgmLanes[0].activeMask)
+    g_AkaoCmd.opcode = !(!(g_BattleData.flags & EVENT_BATTLE_NO_MUSIC_SAVE) && !g_AkaoPrevBgmLanes[0].activeMask)
                            ? AKAO_PLAY_MUSIC
                            : AKAO_PLAY_MUSIC_SAVE_CURR;
     g_AkaoCmd.params[0] = (u_long)BATTLE_MUSIC_BUFFER;

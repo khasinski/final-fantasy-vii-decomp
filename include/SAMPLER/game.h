@@ -123,7 +123,7 @@ typedef struct {
 typedef struct {
     s16 id;
     s16 quantity;
-    u16 enabled;
+    u16 taken; // picked on the results screen
 } BattleItemReward;
 
 typedef struct {

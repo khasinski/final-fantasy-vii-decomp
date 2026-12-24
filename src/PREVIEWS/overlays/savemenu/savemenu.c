@@ -133,15 +133,15 @@ void SAVEMENU_Init(u8 standalone) {
     g_SaveStandalone = standalone;
     g_SaveState = SAVE_STATE_SLOT;
     SysMenuSetCursorMovement(&g_SaveMenuTables[SAVE_STATE_SLOT], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
-    SysMenuStoreAvatarVram(g_SaveAvatarVramBackup);
-    SysMenuStoreFontVram(g_SaveFontVramBackup);
+    SysMenuStoreFontPageVram(g_SaveFontVramBackup);
+    SysMenuStoreAvatarClutVram(g_SaveAvatarClutVramBackup);
     SysMenuLoadAvatars();
     SaveInitCardEvents();
 }
 
 static void SaveMenuClose(void) {
-    SysMenuRestoreAvatarVram(g_SaveAvatarVramBackup);
-    SysMenuRestoreFontVram(g_SaveFontVramBackup);
+    SysMenuRestoreFontPageVram(g_SaveFontVramBackup);
+    SysMenuRestoreAvatarClutVram(g_SaveAvatarClutVramBackup);
     SaveCleanupCardEvents();
 }
 

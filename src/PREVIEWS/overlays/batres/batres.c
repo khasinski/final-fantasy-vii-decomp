@@ -403,7 +403,7 @@ static void ResetBattleResults(void) {
     g_BattleRewards.gil = 0;
     for (i = 0; i < LEN(g_BattleRewards.items); i++) {
         g_BattleRewards.items[i].id = -1;
-        g_BattleRewards.items[i].enabled = 0;
+        g_BattleRewards.items[i].taken = 0;
     }
     for (i = 0; i < NUM_PARTY; i++) {
         g_BattleRewards.levels[i].newLimitBreaks = 0;

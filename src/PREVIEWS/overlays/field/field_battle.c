@@ -7,8 +7,6 @@
 // FieldEncounters.rate: the danger grows slower with a higher rate.
 #define ENCOUNTERS_ENABLED(x) ((x) & 1)
 #define ENCOUNTER_RATE(x) (((x) & 0xFF00) >> 8)
-#define PREEMPTIVE_CHANCE(x) ((x) & 0x7F)
-#define PREEMPTIVE_MASTERED(x) (((x) & 0x80) != 0)
 #define ENCOUNTER_PROB(x) ((x) >> 10)
 #define ENCOUNTER_MASTERED_PROB(x) ((x) >> 11) // Half the chance if player has equipped mastered Pre-emptive materia.
 // Encounters that put the party at a disadvantage

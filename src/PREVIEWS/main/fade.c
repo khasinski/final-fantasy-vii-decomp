@@ -2,6 +2,12 @@
 
 #include "main/main_private.h"
 
+// Blending modes of GetTPage
+enum {
+    FADE_ADD = 1,
+    FADE_SUBTRACT = 2,
+};
+
 static void SysFadeSetDrawMode(s32 abr) {
     u16 tpage;
 
@@ -116,7 +122,7 @@ void SysFadeBgUpdate(void) {
             g_VSyncRenderMode = VSYNC_RENDER_NONE;
             g_BgFadeMode = FFT_INSTANT;
         }
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeSetPolyMonochrome(16);
     } else {
         g_FieldState.fadeAdjust++;
@@ -125,7 +131,7 @@ void SysFadeBgUpdate(void) {
             g_VSyncRenderMode = VSYNC_RENDER_NONE;
             g_BgFadeMode = FFT_INSTANT;
         }
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeSetPolyMonochrome(32);
     }
 }
@@ -140,22 +146,23 @@ void SysFadeUpdate(void) {
         g_FieldState.nFadeBlueStart = 0;
         break;
     case FFT_INV4_TO_FIELD_SUB:
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeStepsDec();
         SysFadeSetPolyRgbGradual(256 - g_FieldState.fadeRed, 256 - g_FieldState.fadeGreen, 256 - g_FieldState.fadeBlue);
         break;
     case FFT_FIELD_TO_INV4_SUB:
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeStepsInc();
         SysFadeSetPolyRgbGradual(256 - g_FieldState.fadeRed, 256 - g_FieldState.fadeGreen, 256 - g_FieldState.fadeBlue);
         break;
+    // Bug in the next two: a component of 0 gives 256, which is 0 in a byte, so nothing is subtracted.
     case FFT_INSTANT_INV1_SUB_HOLD_FIELD:
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeStepsDec();
         SysFadeSetPolyRgbDirect(256 - g_FieldState.fadeRed, 256 - g_FieldState.fadeGreen, 256 - g_FieldState.fadeBlue);
         break;
     case FFT_INSTANT_INV1_SUB_HOLD_COLOR:
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeStepsInc();
         SysFadeSetPolyRgbDirect(256 - g_FieldState.fadeRed, 256 - g_FieldState.fadeGreen, 256 - g_FieldState.fadeBlue);
         break;
@@ -166,7 +173,7 @@ void SysFadeUpdate(void) {
             g_VSyncRenderMode = VSYNC_RENDER_NONE;
             break;
         }
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeSetPolyMonochrome(16);
         break;
     case FFT_SYS_FADE_TO_BLACK_MENU:
@@ -176,40 +183,40 @@ void SysFadeUpdate(void) {
             g_VSyncRenderMode = VSYNC_RENDER_NONE;
             break;
         }
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeSetPolyMonochrome(32);
         break;
     case FFT_INSTANT_BLACK:
         g_FieldState.mpdspSet = 1;
         break;
     case FFT_STANDARD_TO_FIELD_ADD:
-        SysFadeSetDrawMode(1);
+        SysFadeSetDrawMode(FADE_ADD);
         SysFadeStepsDec();
         SysFadeSetPolyRgbGradual(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
         break;
     case FFT_FIELD_TO_STANDARD_ADD:
         g_FieldState.mpdspSet = 0;
-        SysFadeSetDrawMode(1);
+        SysFadeSetDrawMode(FADE_ADD);
         SysFadeStepsInc();
         SysFadeSetPolyRgbGradual(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
         break;
     case FFT_INSTANT_STANDARD_ADD_HOLD_FIELD:
-        SysFadeSetDrawMode(1);
+        SysFadeSetDrawMode(FADE_ADD);
         SysFadeStepsDec();
         SysFadeSetPolyRgbDirect(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
         break;
     case FFT_INSTANT_STANDARD_ADD_HOLD_COLOR:
         g_FieldState.mpdspSet = 0;
-        SysFadeSetDrawMode(1);
+        SysFadeSetDrawMode(FADE_ADD);
         SysFadeStepsInc();
         SysFadeSetPolyRgbDirect(g_FieldState.fadeRed, g_FieldState.fadeGreen, g_FieldState.fadeBlue);
         break;
     case FFT_FIELD_TO_STANDARD_ADD_HOLD_COLOR:
-        SysFadeSetDrawMode(1);
+        SysFadeSetDrawMode(FADE_ADD);
         SysFadeSetPolyRgbInterpolate();
         break;
     case FFT_FIELD_TO_STANDARD_SUB_HOLD_COLOR:
-        SysFadeSetDrawMode(2);
+        SysFadeSetDrawMode(FADE_SUBTRACT);
         SysFadeSetPolyRgbInterpolate();
         break;
     }

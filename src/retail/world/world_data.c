@@ -133,10 +133,10 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldBuffers[0].display.screen.h = 224;
 #endif
     if (index >= FIRST_MAP_WITHOUT_PRELOAD) {
-        g_WorldPreloadedModule = 0;
+        g_WorldPreloadedTextures = 0;
     }
-    if (g_WorldPreloadedModule) {
-        WmLzsDecompress((s32*)g_WorldPreloadedModule, (u8*)WORLD_TEXTURES);
+    if (g_WorldPreloadedTextures) {
+        WmLzsDecompress((s32*)g_WorldPreloadedTextures, (u8*)WORLD_TEXTURES);
         WmLoadTxzFile(g_WorldRestFiles[index * 2 + FILE_SECTOR], g_WorldRestFiles[index * 2 + FILE_SIZE],
                       (u_long*)WORLD_REST_DATA, 1);
         while (g_VSyncRenderMode) {
@@ -145,7 +145,7 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
             LoadImage((RECT*)(source + 1), source + 3);
         }
         file = (WorldDataHeader*)(WORLD_REST_DATA + 4);
-        g_WorldPreloadedModule = 0;
+        g_WorldPreloadedTextures = 0;
         DrawSync(0);
         source = SECTION(file, file->rest);
         end = SECTION(source, file->textures);

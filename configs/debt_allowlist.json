@@ -19,7 +19,7 @@
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/main/akao.c": {
-      "count": 4,
+      "count": 2,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/battle/battle_anim.c": {

@@ -6,10 +6,10 @@
 #include <libetc.h>
 
 u32 g_AkaoSoundEvent = 0;
-s32 g_AkaoFrameTimeTotal = 0;
+s32 g_AkaoUpdateTimeTotal = 0; // of the last four calls of AkaoMain, never read
 volatile s16 g_AkaoTransfer = 0; // an SPU transfer is running
-u16 g_AkaoSlideTick = 0;         // slides move on every fourth tick
-s32 g_AkaoInitFlag = 0;
+u16 g_AkaoSlideTick = 0;         // AkaoUpdateGlobalSlides works on every fourth update
+s32 g_AkaoInitFlag = 0; // unused
 
 s32 g_AkaoStreamMask;
 s16 g_AkaoPitchMulMusicSlideSteps;
@@ -27,7 +27,7 @@ u32 g_AkaoMuteMusicMask;
 s32 g_AkaoPitchMulMusic;
 s32 g_AkaoTempoMulMusic;
 s32 g_AkaoControlFlags;
-s32 g_AkaoCommandQueueId;
+s32 g_AkaoCommandQueueCount;
 s32 g_Channel2VoiceMask;
 u16 g_AkaoLastHcount;
 
@@ -61,13 +61,13 @@ void AkaoInitData(void) {
     AkaoChannel* channel;
     u16 i;
 
-    g_AkaoBgmLanes[0].stereoMono = 1;
+    g_AkaoBgmLanes[0].stereoMono = AKAO_STEREO;
     g_AkaoVolMulMusic = AKAO_VOL_MAX << 16;
     g_AkaoCdVol.val = 0x7FFF0000;
-    g_AkaoPrevBgmLanes[1].musicId = 0;
-    g_AkaoPrevBgmLanes[0].musicId = 0;
-    g_AkaoBgmLanes[1].musicId = 0;
-    g_AkaoBgmLanes[0].musicId = 0;
+    g_AkaoPrevBgmLanes[1].musicId = BGM_NONE;
+    g_AkaoPrevBgmLanes[0].musicId = BGM_NONE;
+    g_AkaoBgmLanes[1].musicId = BGM_NONE;
+    g_AkaoBgmLanes[0].musicId = BGM_NONE;
     g_AkaoPrevBgmLanes[1].activeMask = 0;
     g_AkaoPrevBgmLanes[0].activeMask = 0;
     g_AkaoSfxLanes->activeMask = 0;
@@ -106,17 +106,17 @@ void AkaoInitData(void) {
     g_SpuCommonAttr.mvolmode.right = 0;
     g_SpuCommonAttr.cd.volume.right = 0x7FFF;
     g_SpuCommonAttr.cd.volume.left = 0x7FFF;
-    g_SpuCommonAttr.cd.reverb = 0;
-    g_SpuCommonAttr.cd.mix = 1;
+    g_SpuCommonAttr.cd.reverb = SPU_OFF;
+    g_SpuCommonAttr.cd.mix = SPU_ON;
     g_SpuCommonAttr.ext.volume.right = 0;
     g_SpuCommonAttr.ext.volume.left = 0;
-    g_SpuCommonAttr.ext.reverb = 0;
-    g_SpuCommonAttr.ext.mix = 0;
+    g_SpuCommonAttr.ext.reverb = SPU_OFF;
+    g_SpuCommonAttr.ext.mix = SPU_OFF;
     SpuSetCommonAttr(&g_SpuCommonAttr);
     g_AkaoReverbMul = 0;
     g_AkaoLastHcount = 0;
     g_AkaoMutex = 0;
-    g_AkaoCommandQueueId = 0;
+    g_AkaoCommandQueueCount = 0;
     g_AkaoMuteMusicMask = 0;
     g_Channel2VoiceMask = 0;
     g_AkaoControlFlags = 0;
@@ -129,7 +129,7 @@ void AkaoInitData(void) {
         channel->sfxTicks = 0;
         channel->updateFlags = 0;
         channel->voiceAttr.voice_id = i;
-        channel->playingType = 0;
+        channel->playingType = AKAO_MUSIC;
         SpuSetVoiceVolumeAttr(i, 0, 0, 0, 0);
         work->volume = AKAO_VOL_MAX << 16;
     }
@@ -140,10 +140,10 @@ void AkaoInitData(void) {
         channel->volBalanceSlideSteps = 0;
         channel->sfxTicks = 0;
         channel->updateFlags = 0;
-        channel->alternativeChannelId = i;
+        channel->alternativeVoice = i;
         channel->voiceAttr.voice_id = i;
-        channel->playingType = 1;
-        channel->volBalance = 0x7F00;
+        channel->playingType = AKAO_SOUND;
+        channel->volBalance = AKAO_VOL_MAX << 8;
     }
     g_AkaoSfxLanes->tempoUpdate = 1;
     g_AkaoSfxLanes->offMask = 0;

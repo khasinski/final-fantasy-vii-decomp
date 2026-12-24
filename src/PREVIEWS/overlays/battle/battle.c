@@ -352,7 +352,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     s32 i;
 
     g_BattleWork.isQueueExecuting = 0;
-    SysIncSeedForRandom();
+    SysNextRndTablePos();
 
     if (entry->priority >= PRIORITY_AI) {
 #ifdef RETAIL

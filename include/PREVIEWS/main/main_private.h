@@ -4,6 +4,7 @@
 #include <game.h>
 #include "main/sysmenu.h"
 
+// Types of the sections of KERNEL.BIN
 typedef enum {
     KERNEL_COMMAND,
     KERNEL_ATTACK,
@@ -14,24 +15,7 @@ typedef enum {
     KERNEL_ARMOR,
     KERNEL_ACCESSORY,
     KERNEL_MATERIA,
-    KERNEL_DESC_COMMAND,
-    KERNEL_DESC_MAGIC,
-    KERNEL_DESC_ITEM,
-    KERNEL_DESC_WEAPON,
-    KERNEL_DESC_ARMOR,
-    KERNEL_DESC_ACCESSORY,
-    KERNEL_DESC_MATERIA,
-    KERNEL_DESC_KEY_ITEM,
-    KERNEL_NAME_COMMAND,
-    KERNEL_NAME_MAGIC,
-    KERNEL_NAME_ITEM,
-    KERNEL_NAME_WEAPON,
-    KERNEL_NAME_ARMOR,
-    KERNEL_NAME_ACCESSORY,
-    KERNEL_NAME_MATERIA,
-    KERNEL_NAME_KEY_ITEM,
-    KERNEL_TEXT_BATTLE,
-    KERNEL_NAME_SUMMON,
+    KERNEL_TEXT, // all the text sections, in the order of KernelTextBlockID
 } KernelID;
 
 typedef enum {
@@ -69,28 +53,6 @@ extern u16 g_Pad1BattleKeysPrev;
 extern u16 g_Pad1BattleKeysPressed;
 extern u16 g_Pad1BattleKeysRepeat;
 
-// How the menu shows a materia, see SysParseMateriaEquip
-typedef enum {
-    MATERIA_INFO_MAGIC = 1,
-    MATERIA_INFO_SUMMON,
-    MATERIA_INFO_COMMAND,
-    MATERIA_INFO_STAT_PLUS,
-    MATERIA_INFO_MASTER_COMMAND,
-    MATERIA_INFO_MASTER_MAGIC,
-    MATERIA_INFO_MASTER_SUMMON,
-    MATERIA_INFO_ENEMY_SKILL,
-    MATERIA_INFO_GIL_ENCOUNTER,
-    MATERIA_INFO_PRE_EMPTIVE,
-    MATERIA_INFO_MEGA_ALL,
-    MATERIA_INFO_VALUE = 13,
-    MATERIA_INFO_W_COMMAND,
-    MATERIA_INFO_SUPPORT_COUNT,
-    MATERIA_INFO_SUPPORT,
-    MATERIA_INFO_HP_MP_SWAP,
-    MATERIA_INFO_ABILITY,
-    MATERIA_INFO_ATTACK_COMMAND,
-} MateriaInfoType;
-
 extern s32 g_MenuFiles[34];
 extern s32 g_AvatarFiles[30];
 extern s32 g_ClockUnits[6];           // seconds in ten hours, an hour, ten minutes ... a second
@@ -98,16 +60,6 @@ extern u8 g_MateriaRanks[92];         // value of each materia, the lowest is th
 extern s32 g_LevelSnapshotCharIds[8]; // characters SnapshotPartyLevels looks at
 extern u8 g_MateriaColors[];          // CLUT rows
 extern u8 g_MateriaColorIndexes[];    // into g_MateriaColors, by materia type
-// MenuTable.scrolling
-enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
-
-// MenuTable.wrapModeX and wrapModeY
-enum {
-    WRAP_NONE, // stop at the edge; vertically, scroll the list
-    WRAP_SAME, // back to the other end of the same row or column
-    WRAP_NEXT, // horizontally, go on in the row above or below
-};
-
 // Kinds of SysGetPlayerBaseAttackDefense
 enum { EQUIP_ATTACK, EQUIP_DEFENCE, EQUIP_MAGIC_ATTACK, EQUIP_MAGIC_DEFENCE };
 
@@ -121,15 +73,13 @@ extern u8 g_MagicSortPlaces[]; // group and position of each magic, for the menu
 
 extern s32 g_TutorialActive;
 
-// Percent added by materia and points added by equipment/materia live in materia.c (g_StatPercents/g_StatBonuses).
-
 extern DISPENV g_MenuDispEnvs[2]; // active display environments (double-buffered)
 extern s32 g_NextModuleLoc;       // LBA loc for SysLoadNextModule
 extern u_long* g_NextModuleDst;   // RAM address for SysLoadNextModule
 extern s32 g_NextModuleLen;       // byte length for SysLoadNextModule
 extern s32 g_WorldBattleParams;   // battle asked for by the world map: scene id and flags
 #define WORLD_BATTLE_PREEMPTIVE 0x80000000
-#define WORLD_BATTLE_YUFFIE 0x40000000
+#define WORLD_BATTLE_YUFFIE 0x40000000 // a field comes after it, if it is won
 #define WORLD_BATTLE_TIMER_FLAG 0x20000000
 extern u8* g_MenuTutorial;
 
@@ -169,7 +119,7 @@ void SetMem(s32 size);
 #ifdef RETAIL_GAME
 int HandleTitle(void);
 void ENDING_SceaLoop(void);
-s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule);
+s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures);
 #endif
 void HandleNameMenu(s32 charId);
 void HandlePartySelectMenu(s32 mode);

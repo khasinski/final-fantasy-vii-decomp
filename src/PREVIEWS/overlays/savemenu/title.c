@@ -513,8 +513,8 @@ static void TitleInit(void) {
     DrawSync(0);
     SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_TITLE], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0, 0, 1, 0);
     SysMenuStoreCharacterClutToRam(g_SaveCharClutBackup);
-    SysMenuStoreAvatarVram(g_SaveAvatarVramBackup);
-    SysMenuStoreFontVram(g_SaveFontVramBackup);
+    SysMenuStoreFontPageVram(g_SaveFontVramBackup);
+    SysMenuStoreAvatarClutVram(g_SaveAvatarClutVramBackup);
     SysMenuLoadAvatars();
     SaveInitCardEvents();
 }
@@ -910,8 +910,8 @@ static void TitleCleanup(void) {
     SysMenuLoadPartyPortraits();
     SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
     SysMenuLoadCharacterClutFromRam(g_SaveCharClutBackup);
-    SysMenuRestoreAvatarVram(g_SaveAvatarVramBackup);
-    SysMenuRestoreFontVram(g_SaveFontVramBackup);
+    SysMenuRestoreFontPageVram(g_SaveFontVramBackup);
+    SysMenuRestoreAvatarClutVram(g_SaveAvatarClutVramBackup);
     SaveCleanupCardEvents();
     PutDispEnv(g_TitleDispEnv);
     PutDrawEnv(g_TitleDrawEnv);

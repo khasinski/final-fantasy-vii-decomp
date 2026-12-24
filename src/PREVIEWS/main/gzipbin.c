@@ -52,7 +52,7 @@ u32 SysGzipPackDecompressNextBlock(u8* dst) {
 }
 
 #ifndef VERSION_SAMPLER
-// Load kernel section by type.
+// Unpacks the first block of the type and returns its size, -1 if there is none.
 // https://wiki.ffrtt.ru/index.php/FF7/Kernel/Low_level_libraries#BIN-GZIP_Type_Archives
 s32 SysGzipPackDecompressById(u8* src, void* dst, s32 type) {
     u16 zippedSize;

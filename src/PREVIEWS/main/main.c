@@ -26,7 +26,8 @@ typedef enum {
     WORLD_EXIT_TITLE = 2,
 } WorldMapExitAction;
 
-extern s32 g_WorldMapExitAction; // what to do when leaving the world map
+// Where the player comes from, then where they go from the world map. WORLD_EXIT_TITLE before it: a saved game
+extern s32 g_WorldMapExitAction;
 
 #ifdef RETAIL_GAME
 extern Yamada yama_sound_instr_all;
@@ -176,14 +177,14 @@ static void VSyncCallbackFunc(void) {
         break;
     }
     if (!g_BattlePaused && !g_SavemapBusy) {
-        Savemap.game_timer_fraction += 1092; // 65536 / 1092 = ~60
+        Savemap.game_timer_fraction += 1092; // 65536 / 1092 = ~60. BUG: slow on PAL, with 50 frames a second
         if (Savemap.game_timer_fraction >> 16) {
             Savemap.time++;
             Savemap.game_timer_fraction &= 0xFFFF;
         }
         Savemap.countdown_timer_fraction += 1092;
         if (Savemap.countdown_timer_fraction >> 16) {
-            if (!(Savemap.memory_bank_1[95] & 2)) {
+            if (!(Savemap.memory_bank_1[95] & 2)) { // else it counts up
                 if (Savemap.countdown_timer_seconds != 0) {
                     Savemap.countdown_timer_seconds--;
                 }
@@ -319,9 +320,9 @@ void SysInitNewGame(void) {
     Savemap.worldmap_exit_action = WORLD_EXIT_FIELD;
     Savemap.current_module = GAMESTATE_FIELD;
 #ifdef RETAIL_GAME
-    Savemap.current_location_id = 0x74;
+    Savemap.current_location_id = 0x74; // MD1STIN
 #else
-    Savemap.current_location_id = 3;
+    Savemap.current_location_id = 3; // MD1STIN
 #endif
     Savemap.field_x = 0;
     Savemap.field_y = 0;
@@ -470,7 +471,8 @@ void main(void) {
                             }
 #ifdef WORLD_BATTLE_HAS_TIMER
                         } else if ((g_BattleParams.mode & BATTLE_RESULT_DEFEAT) ||
-                                   (!Savemap.countdown_timer_seconds && (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG))) {
+                                   (!Savemap.countdown_timer_seconds &&
+                                    (g_WorldBattleParams & WORLD_BATTLE_TIMER_FLAG))) {
 #else
                         } else if (g_BattleParams.mode & BATTLE_RESULT_DEFEAT) {
 #endif

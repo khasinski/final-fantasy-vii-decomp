@@ -32,6 +32,7 @@
 #define BLEND_ADD_QUARTER 3
 
 #define SWIRL_STRIP_COUNT 3
+// BUG: 224 / 3 leaves a rest, so the last two lines of the picture do not get the transparency bit
 #define SWIRL_STRIP_HEIGHT (DRAW_HEIGHT / SWIRL_STRIP_COUNT)
 #define SWIRL_PIXELS_PER_WORD 2
 #define SWIRL_STRIP_WORD_COUNT (SCREEN_WIDTH * SWIRL_STRIP_HEIGHT / SWIRL_PIXELS_PER_WORD)
@@ -69,11 +70,11 @@ typedef struct {
 
 #define SWIRL_DATA ((SwirlData*)0x8019C000)
 #define SWIRL_PIXEL_BUFFER_A ((u_long*)0x801B8000)
-#define SWIRL_PIXEL_BUFFER_B ((u_long*)0x801B0000)
+#define SWIRL_PIXEL_BUFFER_B ((u_long*)0x801B0000) // its end lies in A; no harm, the strips follow each other
 
-RECT buf_rect = {0, 240, 320, 224};
+RECT g_SwirlRect = {0, SWIRL_DRAW_Y, SCREEN_WIDTH, DRAW_HEIGHT};
 
-static MATRIX transform_matrix;
+static MATRIX g_SwirlMatrix;
 
 static void SysBattleSwirlUpdate(void) {
     int p, flag;
@@ -81,7 +82,7 @@ static void SysBattleSwirlUpdate(void) {
     SwirlPacketBuffer* buf;
     s32 i, j, delta;
 
-    MoveImage(&buf_rect, 0, SWIRL_TEXTURE_Y);
+    MoveImage(&g_SwirlRect, 0, SWIRL_TEXTURE_Y);
     SWIRL_DATA->bufferCounter++;
     buf = &SWIRL_DATA->buffers[SWIRL_DATA->bufferCounter & 1];
     SWIRL_DATA->activeOt = &buf->ot;
@@ -114,10 +115,10 @@ static void SysBattleSwirlUpdate(void) {
         }
     }
 
-    RotMatrix(&SWIRL_DATA->rotation, &transform_matrix);
-    ScaleMatrix(&transform_matrix, &SWIRL_DATA->scale);
-    SetRotMatrix(&transform_matrix);
-    SetTransMatrix(&transform_matrix);
+    RotMatrix(&SWIRL_DATA->rotation, &g_SwirlMatrix);
+    ScaleMatrix(&g_SwirlMatrix, &SWIRL_DATA->scale);
+    SetRotMatrix(&g_SwirlMatrix);
+    SetTransMatrix(&g_SwirlMatrix);
 
     SWIRL_DATA->rotation.vz -= SWIRL_ROTATION_STEP;
     delta = SWIRL_DATA->scaleDelta >> 4;
@@ -163,7 +164,7 @@ void SysBattleSwirlInit(void) {
     g_VSyncRenderMode = VSYNC_RENDER_NONE;
     VSync(0);
 #ifdef RETAIL_SWIRL
-    // Preserve the vertical offset of the display when entering battle from a PAL screen.
+    // A PAL screen starts 24 lines down, and stays there
     GetDispEnv(&SWIRL_DATA->dispEnv);
     screenY = SWIRL_DATA->dispEnv.screen.y > SWIRL_SCREEN_Y_THRESHOLD ? SWIRL_SCREEN_Y_OFFSET : 0;
 #endif

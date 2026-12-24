@@ -6,12 +6,13 @@
 #include <libetc.h>
 
 #include "main/cd.h"
+#include "main/sysmenu.h"
 
 #ifndef DISK_NUMBER_FILE
 #define DISK_NUMBER_FILE "\\MINT\\DISKINFO.CNF;1"
 #endif
 
-#define CD_MAX_RETRIES 16
+#define CD_MAX_RETRIES 16 // BUG: never reached, each new try starts the count at 0 again
 #define CD_TIMEOUT_FRAMES 3600
 #define LZS_CHUNK_SECTORS 9
 
@@ -60,7 +61,7 @@ static s32 s_CdWaitFrames;
 static u32 s_LzsChunkSectors;
 #endif
 
-// Placed in cd.c to preserve original object layout.
+// Clears the memory banks and the clocks, leaves only Cloud in the party
 void SysSavemapReset(void) {
     s32 i;
     u8* bank;
@@ -78,9 +79,9 @@ void SysSavemapReset(void) {
     g_FieldMusicLock = 0;
     g_MovieLock = 0;
     g_BattleLock = 0;
-    Savemap.partyID[0] = 0;
-    Savemap.memory_bank_2[BANK2_FIELD_PARTY] = 0;
-    Savemap.memory_bank_4[BANK4_PLACE_NAME] = 0xFF; // Start of location name.
+    Savemap.partyID[0] = CHAR_CLOUD;
+    Savemap.memory_bank_2[BANK2_FIELD_PARTY] = CHAR_CLOUD;
+    Savemap.memory_bank_4[BANK4_PLACE_NAME] = TEXT_END; // no name
     Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO] = 0xFF; // Menu visibility, 2 bytes.
     Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] = 0xFF;
     Savemap.time = 0;
@@ -267,7 +268,8 @@ void SysCdromStop(void) {
 }
 
 // Waits for the drive after SysCdromStop and returns 0 when a game disc is back, an error code otherwise:
-// 1 read error, 2 disk error, 3 lid open, 4 not a CD-ROM, 5 no disc, 6 no disc number.
+// 1 read error or no file with the disc number, 2 disk error, 3 lid open, 4 not a CD-ROM, 5 no disc or the drive
+// does not start, 6 disc number 0.
 s32 SysCdromRecover(void) {
     u8 result[8];
     CdlLOC loc;
@@ -314,7 +316,7 @@ s32 SysCdromRecover(void) {
         if (result[0] & CdlStatError) {
             return 1;
         }
-        // The second byte is the error code of a failed command (0x40 = invalid command), but errors have returned above
+        // The second byte is the error code of a failed command (0x40 = invalid command), but those returned above
         if (result[1] & 0x40) {
             return 1;
         }
@@ -651,6 +653,7 @@ void SystemLzsDecompress(u8* src, u8* dst) {
             i |= (j & 0xF0) << 4;
             copyEnd = dst + (j & 0x0F) + THRESHOLD + 1;
             copy = &dst[-((dst - dstStart - (i - (N - F))) & (N - 1))];
+            // BUG: may write more than the match is long, when all of it lies before the start
             for (; copy < dstStart; copy++) {
                 *dst++ = 0;
             }

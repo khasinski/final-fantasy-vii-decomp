@@ -159,8 +159,8 @@ static void GrowMaxHp(LevelUpRow* p) {
     next = CalcHpGrowth(p, p->level + 1);
     value = p->stat[ROW_HP] +
             (next - cur) * g_StatGrowthRolls[ROLLS_HP][RollGrowthRank(cur * 100 / p->stat[ROW_HP] - 100)] / 100;
-    if (value > 9999) {
-        value = 9999;
+    if (value > MAX_HP) {
+        value = MAX_HP;
     }
     p->stat[ROW_HP] = value;
 }
@@ -174,8 +174,8 @@ static void GrowMaxMp(LevelUpRow* p) {
     next = CalcMpGrowth(p, p->level + 1);
     value = p->stat[ROW_MP] +
             (next - cur) * g_StatGrowthRolls[ROLLS_MP][RollGrowthRank(cur * 100 / p->stat[ROW_MP] - 100)] / 100;
-    if (value > 999) {
-        value = 999;
+    if (value > MAX_MP) {
+        value = MAX_MP;
     }
     p->stat[ROW_MP] = value;
 }

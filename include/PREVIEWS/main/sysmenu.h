@@ -62,7 +62,7 @@ enum {
 
 #define FONT_GLYPH_SIZE 12
 #define FONT_GLYPHS_PER_ROW 21
-#define FONT_PAGE_V 132 // odd pages start at this texture row
+#define FONT_PAGE_V 132 // lower half of a texture page: font pages 1, 3, 4 and 5 start here
 #define FONT_TPAGE_X 896
 #define FONT_TPAGE2_DX (-64)                        // pages 4 and 5 live in the texture page to the left
 #define FONT_CLUT_Y 496                             // 8 text colours, one per row
@@ -175,6 +175,39 @@ enum {
 #define MATERIA_NONE 0xFF
 #define MAGIC_NONE 0xFF
 #define SPELL_COUNT_INFINITE 0xFF // MagicRecord.allAttacksLeft, quadraAttacksLeft
+
+// Materia slot types of WeaponRecord and ArmorRecord. A linked pair is a left
+// slot followed by a right one.
+typedef enum {
+    SLOT_NONE = 0,
+    SLOT_LINK_LEFT = 2,
+    SLOT_LINK_RIGHT = 3,
+    SLOT_GROWTH = 5, // this and above: slots that let materia grow
+    SLOT_GROWTH_LINK_LEFT = 6,
+    SLOT_GROWTH_LINK_RIGHT = 7,
+} MateriaSlotType;
+
+// g_MateriaInfoType: how the menu shows a materia, see SysParseMateriaEquip
+typedef enum {
+    MATERIA_INFO_MAGIC = 1,
+    MATERIA_INFO_SUMMON,
+    MATERIA_INFO_COMMAND,
+    MATERIA_INFO_STAT_PLUS,
+    MATERIA_INFO_MASTER_COMMAND,
+    MATERIA_INFO_MASTER_MAGIC,
+    MATERIA_INFO_MASTER_SUMMON,
+    MATERIA_INFO_ENEMY_SKILL,
+    MATERIA_INFO_GIL_ENCOUNTER,
+    MATERIA_INFO_PRE_EMPTIVE,
+    MATERIA_INFO_MEGA_ALL,
+    MATERIA_INFO_VALUE = 13,
+    MATERIA_INFO_W_COMMAND,
+    MATERIA_INFO_SUPPORT_COUNT,
+    MATERIA_INFO_SUPPORT,
+    MATERIA_INFO_HP_MP_SWAP,
+    MATERIA_INFO_ABILITY,
+    MATERIA_INFO_ATTACK_COMMAND,
+} MateriaInfoType;
 
 // First weapon that is not the character's any more.
 typedef enum {

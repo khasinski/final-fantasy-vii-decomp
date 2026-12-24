@@ -37,7 +37,7 @@ void SysMenuSetDrawenv(DRAWENV* src, RECT* rect) {
     env.clip.y += rect->y;
     env.clip.w = rect->w;
     env.clip.h = rect->h;
-    env.tpage = 0x3F; // last texture page
+    env.tpage = MENU_TPAGE(1);
     SetDrawEnv(g_PolyPtr.dr_env, &env);
     AddPrim(g_CurrentOT, g_PolyPtr.dr_env);
     g_PolyPtr.dr_env++;
@@ -51,7 +51,7 @@ u8 length;
     g_MenuMaxStringLength = length;
 }
 
-// Width in pixels of a string.
+// Width in pixels of a string. A colour prefix is measured like two glyphs, though it is not drawn.
 s32 SysGetSingleStringWidth(u8* str) {
     s32 width;
     s32 i;
@@ -191,7 +191,7 @@ void SysMenuDrawString(s32 x, s32 y, const char* str, s32 color) {
         return;
     }
     for (i = 0; i < g_MenuMaxStringLength; i++) {
-        ch = (u8)*str;
+        ch = *str;
         if (ch == TEXT_END) {
             break;
         }
@@ -213,7 +213,8 @@ void SysMenuDrawString(s32 x, s32 y, const char* str, s32 color) {
     }
 }
 
-// Draws one 8x8 letter. Kana with a voiced mark are the plain kana plus the mark in the row above.
+// Draws one 8x8 letter. Kana with a voiced (below 0x29) or half-voiced mark (below 0x33) are
+// the plain kana plus the mark in the row above.
 void SysMenuDrawSingleFontLetter(s16 x, s16 y, s32 ch, u8 color) {
     s32 index;
     s32 u;
@@ -339,15 +340,15 @@ void SysMenuDrawHpMpBar(MenuHpMpBar* bar) {
     AddPrim(g_CurrentOT, g_PolyPtr.polyg4++);
 }
 
-void MENU_OutlineRect(s32 x, s32 y, s32 w, s32 h, s32 color) {
+void MENU_OutlineRect(s32 x, s32 y, s32 w, s32 h, s32 brightness) {
     setLineF4(g_PolyPtr.linef4);
     setXY4(g_PolyPtr.linef4, x, y, x + w - 1, y, x + w - 1, y + h - 1, x, y + h - 1);
-    setRGB0(g_PolyPtr.linef4, color, color, color);
+    setRGB0(g_PolyPtr.linef4, brightness, brightness, brightness);
     AddPrim(g_CurrentOT, g_PolyPtr.linef4++);
 
     setLineF2(g_PolyPtr.linef2);
     setXY2(g_PolyPtr.linef2, x, y, x, y + h - 1);
-    setRGB0(g_PolyPtr.linef2, color, color, color);
+    setRGB0(g_PolyPtr.linef2, brightness, brightness, brightness);
     AddPrim(g_CurrentOT, g_PolyPtr.linef2++);
 }
 
@@ -432,7 +433,7 @@ void SysMenuDrawScrollbar(MenuScrollbar* bar) {
     rect.h = bar->track.h;
     SysMenuDrawScrollbarTrack(&rect);
 
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 }
 
 void SysMenuDrawProgressBar(s16 x, s16 y, s16 w, s16 h, u8 r, u8 g, u8 b) {

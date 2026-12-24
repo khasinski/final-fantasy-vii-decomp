@@ -18,7 +18,7 @@
 #define NUM_WORLD_EXITS 64
 
 #ifndef RETAIL                             // see field_files.c
-Yamada g_WorldModuleFile = {733, 0x4469E}; // the world map, which is not on this disc
+Yamada g_WorldTexturesFile = {733, 0x4469E}; // not on this disc
 u32 g_FieldFileInfo[13 * 6] = {
     DISC_FILE(FIELD_STARTMAP_DAT), DISC_FILE(FIELD_STARTMAP_MIM), DISC_FILE(FIELD_STARTMAP_BSX),
     DISC_FILE(FIELD_BLACKBG1_DAT), DISC_FILE(FIELD_BLACKBG1_MIM), DISC_FILE(FIELD_BLACKBG1_BSX),
@@ -113,7 +113,7 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
         SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),
                                FIELD_FILE_SIZE(g_FieldPreloadedMapId, FILE_MIM), FIELD_LOAD_BUFFER, NULL);
     } else {
-        SystemLoadFileBySector(g_WorldModuleFile.loc, g_WorldModuleFile.len, FIELD_LOAD_BUFFER, NULL);
+        SystemLoadFileBySector(g_WorldTexturesFile.loc, g_WorldTexturesFile.len, FIELD_LOAD_BUFFER, NULL);
     }
 #else
     SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),

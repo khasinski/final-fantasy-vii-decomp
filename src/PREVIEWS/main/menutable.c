@@ -137,7 +137,7 @@ void SysMenuHandleButtons(MenuTable* table) {
                     table->column++;
                     if (table->column >= table->numColumns) {
                         table->column = 0;
-                        if (table->row >= table->numColumns) {
+                        if (table->row >= table->numColumns) { // does nothing, the column is 0 already
                             table->column = 0;
                         }
                         table->row++;
@@ -154,6 +154,7 @@ void SysMenuHandleButtons(MenuTable* table) {
                 break;
             }
         } else if (g_Pad0KeysRepeat & PAD_R1) {
+            // Original quirk, for L1 too: a page cut short by the end of the list turns without the sound
             table->rowOffset += table->numRowsPerPage;
             if (table->rowOffset > table->numTotalRows - table->numRowsPerPage) {
                 table->rowOffset = table->numTotalRows - table->numRowsPerPage;

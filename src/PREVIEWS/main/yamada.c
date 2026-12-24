@@ -1,16 +1,17 @@
 //! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
 
+#include <libetc.h>
 #include "main/main_private.h"
 #include "unzip.h"
 
 #define PACK_ADDR ((u8*)0x801B0000)
 #define IMAGE_ADDR ((u8*)0x801C0000)
 #define MODULE_ADDR ((u8*)0x800A0000)
-#define SCRATCHPAD_ADDR 0x1F800000
 #define TIM_HAS_CLUT 8
 
 u8 g_YamadaId[] = {'Y', 'A', 'M', 'A', '@', 'F', 'F', '7'};
-// sectors of the BATTLE and INIT files
+// Sectors and sizes of the INIT and BATTLE files, by YamadaFile. These are not the ones of this disc:
+// SysLoadYamadaTable reads those
 Yamada g_YamadaTable[YAMADA_FILE_NUM] = {
     {501, 2048},
     {502, 40960},
@@ -23,7 +24,7 @@ Yamada g_YamadaTable[YAMADA_FILE_NUM] = {
     {10053, 4096},
     {0, 0},
 };
-// where each KERNEL.BIN section goes, by KernelID
+// where each KERNEL.BIN section before the texts goes, by KernelID
 void* g_KernelDataDst[9] = {
     g_BattleCommandTable, g_AttackTable, g_CharacterTable, Savemap.party, g_ItemTable, g_WeaponTable,
     g_ArmorTable, g_AccessoryTable, g_MateriaData,
@@ -102,7 +103,7 @@ void SysUnpackKernel(void) {
             break;
         }
         size = SysGzipGetSize();
-        if (kind == KERNEL_DESC_COMMAND) {
+        if (kind == KERNEL_TEXT) {
             SysGzipPackDecompressNextBlock(SysKernTextAlloc(size));
         } else if (g_KernelDataDst[kind]) {
             SysGzipPackDecompressNextBlock(g_KernelDataDst[kind]);
@@ -145,11 +146,11 @@ void SysBattleModeReset(void) {
 
 int SysLoadKernel(void) {
 #ifdef RETAIL_JP
-    g_CurrentAction = (struct BattleCurrentAction*)SCRATCHPAD_ADDR;
+    g_CurrentAction = (struct BattleCurrentAction*)getScratchAddr(0);
     g_BattleLoadFlags = 0;
 #else
     SysBattleModeReset();
-    g_CurrentAction = (struct BattleCurrentAction*)SCRATCHPAD_ADDR;
+    g_CurrentAction = (struct BattleCurrentAction*)getScratchAddr(0);
 #endif
     g_FontWidths = g_FontWidthTable;
     SysLoadYamadaTable();
@@ -207,7 +208,7 @@ void SysMemCopy32(void* dst, const void* src, const s32 len) {
     }
 }
 
-// Number of the highest bit set
+// Number of the highest bit set, 0 also if there is none
 s32 SysGetHighestBitNumber(u32 mask) {
     s32 i;
     for (i = 0;; i++) {

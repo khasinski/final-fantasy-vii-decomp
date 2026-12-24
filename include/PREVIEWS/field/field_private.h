@@ -28,9 +28,7 @@
 // The model of an entity that has one
 #define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
 
-// Entities of a map: 48 at most, with 32 scripts each. A script runs on one of 8 priorities.
-#define MAX_ENTITIES 48
-#define NUM_PRIORITIES 8
+// Scripts of an entity. MAX_ENTITIES and NUM_SCRIPT_PRIORITIES are in game.h.
 #define SCRIPTS_PER_ENTITY 32
 
 // Positions have 12 fraction bits, animation frames 4. A turn has 256 steps.
@@ -344,7 +342,7 @@ extern FieldTilemap** g_FieldTilemap;
 extern FieldCamera* g_FieldCamera;
 extern FieldCamera** g_FieldCameraP;
 extern u32 g_FieldFileInfo[]; // sector and size of the three files of each map
-extern Yamada g_WorldModuleFile;
+extern Yamada g_WorldTexturesFile;
 #ifdef RETAIL
 extern DVECTOR g_FieldPlayerScreenPos; // only written
 #endif
@@ -393,7 +391,7 @@ extern char g_DebugMessageBuffer[];
 extern FieldFaceTextureHeader* g_FieldFaceTextureData;
 extern FieldSplashEntry* g_FieldKawaiSplashEntries;
 extern u8* g_FieldModelLoadCursor;
-extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
+extern u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
 extern s32 (*g_FieldOpcodes[256])(void);
 extern char g_FieldDebugDigits[32];
 
