@@ -3,7 +3,8 @@
 
 #include "effect.h"
 
-// The caster rushes at one target after another and strikes each of the five times harder, while the screen is red.
+// The caster rushes at one target after another and strikes five times, with more flying off at
+// each hit, while the screen is red.
 // What flies off a hit is in erave_hit.c.
 #define HIT_COUNT 5
 
@@ -36,7 +37,7 @@ typedef struct {
         } rock;
         struct {
             s32 padC[2];
-            s16 flicker;
+            s16 footDust;
             s16 sound;
             s16 target; // of a hit: which one in the row it is
             s16 hit;    // of a hit: what it does to the target

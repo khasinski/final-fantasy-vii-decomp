@@ -44,7 +44,7 @@ void MagicCopyGround(RECT* source, RECT* area) {
     AddPrim(&g_cDb->otFront[1], &g_MagicStageOffset);
 }
 
-// Shows the picture of the ground in the top left corner of the screen.
+// Shows the picture of the ground in the top left corner of the screen. Not used.
 void MagicDrawPage(void) {
     POLY_FT4* poly = g_BattlePrim;
 

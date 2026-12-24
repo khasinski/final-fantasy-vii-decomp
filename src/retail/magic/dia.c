@@ -2,15 +2,14 @@
 #include "dia.h"
 #include "view.h"
 
-// Shiva's Diamond Dust in its short form: ice gathers around the summon, shoots over the targets
-// and is blown apart.
+// Ice gathers around the caster, shoots over the targets and is blown apart.
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of an icicle: its rotation
-    s16 angle;
+    s16 angle; // of a shard, never read
     s16 variant;
     s16 level;
     s16 distance; // an icicle's

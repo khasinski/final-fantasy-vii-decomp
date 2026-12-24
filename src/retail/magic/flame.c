@@ -9,7 +9,7 @@ extern s32 g_MagicMixedClut;
 extern MagicStreamWork* g_MagicStreamWork;
 extern SVECTOR g_MagicRightMuzzle;
 extern SVECTOR g_MagicLeftMuzzle;
-extern MagicHandWork* g_MagicHandWork;
+extern MagicMuzzleWork* g_MagicMuzzleWork;
 
 void MagicStart(s32 targets, s32 caster) {
     g_MagicStyle = MAGIC_FLAME_RED;
@@ -225,29 +225,29 @@ void MagicUpdateMuzzles(void) {
     if (effect->frame >= 0 && effect->frame < STREAM_FRAMES) {
         BattleComputeRelativeMatrix(&g_BattleWorldView.m,
                                     &g_BattleModels[effect->startFrame].boneTransforms[MUZZLE_BONE].m,
-                                    &g_MagicHandWork->matrix);
-        SetRotMatrix(&g_MagicHandWork->matrix);
-        SetTransMatrix(&g_MagicHandWork->matrix);
-        RotTrans(&g_MagicRightMuzzle, &g_MagicHandWork->right, &g_MagicHandWork->flag);
-        RotTrans(&g_MagicLeftMuzzle, &g_MagicHandWork->left, &g_MagicHandWork->flag);
-        g_MagicHandWork->direction.vx = 0;
-        g_MagicHandWork->direction.vy = effect->angle;
-        g_MagicHandWork->direction.vz = 0;
-        RotMatrixYXZ(&g_MagicHandWork->direction, &g_MagicHandWork->matrix);
-        ApplyMatrixSV(&g_MagicHandWork->matrix, &effect->direction, &g_MagicHandWork->direction);
-        g_MagicHandWork->pos.vx = g_MagicHandWork->right.vx;
-        g_MagicHandWork->pos.vy = g_MagicHandWork->right.vy;
-        g_MagicHandWork->pos.vz = g_MagicHandWork->right.vz;
-        MagicAddFlames(&g_MagicHandWork->pos, &g_MagicHandWork->direction, effect->frame, FLAMES_PER_FRAME);
-        g_MagicHandWork->direction.vx = 0;
-        g_MagicHandWork->direction.vy = -effect->angle;
-        g_MagicHandWork->direction.vz = 0;
-        RotMatrixYXZ(&g_MagicHandWork->direction, &g_MagicHandWork->matrix);
-        ApplyMatrixSV(&g_MagicHandWork->matrix, &effect->direction, &g_MagicHandWork->direction);
-        g_MagicHandWork->pos.vx = g_MagicHandWork->left.vx;
-        g_MagicHandWork->pos.vy = g_MagicHandWork->left.vy;
-        g_MagicHandWork->pos.vz = g_MagicHandWork->left.vz;
-        MagicAddFlames(&g_MagicHandWork->pos, &g_MagicHandWork->direction, effect->frame, FLAMES_PER_FRAME);
+                                    &g_MagicMuzzleWork->matrix);
+        SetRotMatrix(&g_MagicMuzzleWork->matrix);
+        SetTransMatrix(&g_MagicMuzzleWork->matrix);
+        RotTrans(&g_MagicRightMuzzle, &g_MagicMuzzleWork->right, &g_MagicMuzzleWork->flag);
+        RotTrans(&g_MagicLeftMuzzle, &g_MagicMuzzleWork->left, &g_MagicMuzzleWork->flag);
+        g_MagicMuzzleWork->direction.vx = 0;
+        g_MagicMuzzleWork->direction.vy = effect->angle;
+        g_MagicMuzzleWork->direction.vz = 0;
+        RotMatrixYXZ(&g_MagicMuzzleWork->direction, &g_MagicMuzzleWork->matrix);
+        ApplyMatrixSV(&g_MagicMuzzleWork->matrix, &effect->direction, &g_MagicMuzzleWork->direction);
+        g_MagicMuzzleWork->pos.vx = g_MagicMuzzleWork->right.vx;
+        g_MagicMuzzleWork->pos.vy = g_MagicMuzzleWork->right.vy;
+        g_MagicMuzzleWork->pos.vz = g_MagicMuzzleWork->right.vz;
+        MagicAddFlames(&g_MagicMuzzleWork->pos, &g_MagicMuzzleWork->direction, effect->frame, FLAMES_PER_FRAME);
+        g_MagicMuzzleWork->direction.vx = 0;
+        g_MagicMuzzleWork->direction.vy = -effect->angle;
+        g_MagicMuzzleWork->direction.vz = 0;
+        RotMatrixYXZ(&g_MagicMuzzleWork->direction, &g_MagicMuzzleWork->matrix);
+        ApplyMatrixSV(&g_MagicMuzzleWork->matrix, &effect->direction, &g_MagicMuzzleWork->direction);
+        g_MagicMuzzleWork->pos.vx = g_MagicMuzzleWork->left.vx;
+        g_MagicMuzzleWork->pos.vy = g_MagicMuzzleWork->left.vy;
+        g_MagicMuzzleWork->pos.vz = g_MagicMuzzleWork->left.vz;
+        MagicAddFlames(&g_MagicMuzzleWork->pos, &g_MagicMuzzleWork->direction, effect->frame, FLAMES_PER_FRAME);
         effect->angle += effect->turn;
     }
     if (effect->frame == HIT_FRAME) {

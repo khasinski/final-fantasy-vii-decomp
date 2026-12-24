@@ -2,7 +2,7 @@
 // The descriptors and settings of the effect fullcare, after its pictures and models.
 #include "../magic/effect_data.h"
 
-typedef struct MagicSparkWork MagicSparkWork; // of beat.c
+typedef struct MagicSparkWork MagicSparkWork; // of fullcare.c
 
 extern s32 g_FullcareRingModel[];
 extern s32 g_FullcarePillarModel[];

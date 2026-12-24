@@ -146,6 +146,7 @@ void MagicUpdateRibbon(void) {
     s32 i;
 
     if (effect->frame == 0) {
+        // A mistake of the original: only this point is not moved to effect->pos.
         effect->ribbon->points[0].vx = (effect->radius * rcos(effect->angle)) >> 12;
         effect->ribbon->points[0].vy = 0;
         effect->ribbon->points[0].vz = (-effect->radius * rsin(effect->angle)) >> 12;

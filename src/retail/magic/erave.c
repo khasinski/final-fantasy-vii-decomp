@@ -15,7 +15,7 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
 extern s32 g_MagicMoveFrames[HIT_COUNT];
 extern s32 g_MagicHitFrames[HIT_COUNT];
-extern s32 g_MagicFlickerFrames[];
+extern s32 g_MagicFootDustFrames[];
 extern s32 g_MagicSoundFrames[];
 extern s32 g_MagicSounds[];
 extern SVECTOR g_MagicSourcePos;
@@ -129,9 +129,9 @@ void MagicUpdateAttack(void) {
         child->u.attack.hit = g_BattleTargetEffects[effect->u.attack.hit].damage;
         effect->u.attack.hit++;
     }
-    if (effect->frame == g_MagicFlickerFrames[effect->u.attack.flicker]) {
+    if (effect->frame == g_MagicFootDustFrames[effect->u.attack.footDust]) {
         BattleSpawnFootDust(g_MagicSource);
-        effect->u.attack.flicker++;
+        effect->u.attack.footDust++;
     }
     if (effect->frame == g_MagicSoundFrames[effect->u.attack.sound]) {
         BattleGetPartPosition(g_MagicSource, g_BattleModels[g_MagicSource].boneIndices[10], &effect->pos);
@@ -152,7 +152,7 @@ void MagicBeginAnimation(void) {
 
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
-    effect->u.attack.flicker = 0;
+    effect->u.attack.footDust = 0;
     effect->u.attack.sound = 0;
     effect->u.attack.hit = 0;
 }

@@ -39,7 +39,7 @@ void MagicBeginStars(void) {
         stars->pos = effect->pos;
         stars->radius = radius;
     }
-    effect->pos.vy -= 0x2A0;
+    effect->pos.vy -= DESCENT_FRAMES * DESCENT_SPEED;
     effect->angle = (g_BattleModels[g_MagicCaster].rootRot.vy + 0x800) & 0xFFF;
-    effect->rise = RISE_SPEED;
+    effect->descent = DESCENT_SPEED;
 }

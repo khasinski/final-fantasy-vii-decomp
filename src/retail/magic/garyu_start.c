@@ -2,7 +2,6 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
 
-#define PAGE_SIZE 0xE000
 #define FLAG_HIT 0x40
 #ifdef RETAIL_JP
 #define IS_TARGET(i, mask) ((1 << (i)) & g_MagicTargets)

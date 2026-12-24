@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "elevator.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 #include <psxsdk/gtemac.h>
 
@@ -7,7 +8,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    s16 padC[4];
     s16 scale;
     s16 pad16[5];
 } MagicVolleyEffect;
@@ -34,8 +35,8 @@ typedef struct {
 #define WALL_Z_MIN -3499
 #define WALL_Z_MAX 700
 
-#define F3_CODE (0x22 << 24)
-#define G3_CODE (0x32 << 24)
+#define F3_CODE ((PRIM_POLY_F3 | PRIM_TRANS) << 24)
+#define G3_CODE ((PRIM_POLY_G3 | PRIM_TRANS) << 24)
 
 extern MagicVolleyEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSplinterShape[3];
@@ -48,7 +49,7 @@ extern SVECTOR g_MagicEntry;
 extern SVECTOR g_MagicExit;
 extern SVECTOR g_MagicShot;
 extern s32 g_MagicMissed;
-extern s32 g_MagicShotSlope;
+extern s32 g_MagicShotSlope; // twice the way along the shot from the middle of the lift to the gun
 
 void MagicDrawSplinter(MagicSplinter* splinter) {
     long* otz = &SPLINTER_WORK->otz;
@@ -76,7 +77,7 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
         gte_stotz(otz);
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         *(s32*)&poly->r0 = color;
-        *(s32*)poly = 4 << 24;
+        *(s32*)poly = PRIM_LENGTH(4);
         AddPrim(&g_cDb->ot[*otz >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
@@ -162,7 +163,7 @@ void MagicDrawBurst(SVECTOR* pos) {
     }
     poly = g_MagicPrimBuffer;
     for (i = 0; i < BURST_POINTS; i++) {
-        *(s32*)poly = 6 << 24;
+        *(s32*)poly = PRIM_LENGTH(6);
         gte_ldv3(&points[i], &points[(i + 1) & (BURST_POINTS - 1)], &g_MagicOrigin);
         gte_rtpt();
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
@@ -171,8 +172,8 @@ void MagicDrawBurst(SVECTOR* pos) {
         gte_avsz3();
         gte_stotz(&otz);
         *(s32*)&poly->r0 = G3_CODE;
-        *(s32*)&poly->r1 = 0x30000000;
-        *(s32*)&poly->r2 = 0x30808080;
+        *(s32*)&poly->r1 = PRIM_POLY_G3 << 24;
+        *(s32*)&poly->r2 = (PRIM_POLY_G3 << 24) | 0x808080;
         AddPrim(&g_cDb->ot[otz >> 2], poly);
         poly++;
     }

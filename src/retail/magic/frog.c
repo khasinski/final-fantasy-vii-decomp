@@ -17,8 +17,6 @@ extern s32 g_MagicBeamOuter[];
 extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicDirection;
 
-void MagicDrawSmoke(void);
-
 // Two of the four beams leave smoke at their far end while they swing.
 // Declared to return a value, but never does; as a void function it does not match.
 s32 MagicDrawBeam(void) {
