@@ -3,6 +3,11 @@
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
 
+// The macro of gte.h without its temporary "$12", which src needs to match: with that one this file would match too.
+#undef gte_ldlight
+#define gte_ldlight(base, offset)                                                                  \
+    __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)" : : "r"(base), "i"(offset))
+
 #define MINE_CORNERS 6
 #define MINE_FACES 8
 
@@ -91,10 +96,12 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // own instructions (16 to 24 bytes too many).
 //
 // Untested ideas for cleanup (removing the temporary "$12" clobber on gte_ldlight in src/retail/submar/gte.h):
-// - Checking whether a different compiler version (PSYQ 3.5/3.6) or placing SubDrawMines in the same translation unit
-//   as SubDrawTrails/SubDrawModel changes register allocation without a custom clobber.
+// - Placing SubDrawMines in the same translation unit as SubDrawTrails or SubDrawModel.
 // - Checking whether an official PSY-Q SDK macro (e.g. from inline_c.h / inline_o.h / gtemac.h) used in one of the
 //   helper expressions naturally clobbers $12 without altering instructions or $13-$15.
+// Tried later: cc1 2.6.3 (56 lines), and unions with an initializer for the colour, the corners and the range in 44
+// combinations. These change the registers without an instruction more, but none leaves $12 free.
+
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;

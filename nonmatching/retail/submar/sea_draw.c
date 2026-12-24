@@ -8,8 +8,10 @@
 // Untested ideas for cleanup (removing loads.h):
 // - Splitting the inner loop into a static helper taking SeaWork* (so the base pointer is unknown inside the helper
 //   while remaining known for the pre-loop x1 check) without introducing an extra move.
-// - Checking whether a different compiler version (PSYQ 3.5/3.6) or a different SeaWork layout (e.g. putting
-//   x0/x1/z0/z1 in a nested struct or array at a different alignment) avoids combine's known-base OR folding.
+// - A different SeaWork layout (e.g. putting x0/x1/z0/z1 in a nested struct or array at a different alignment).
+// Tried later (points 5 and 6 of loads.h): other compilers (2.6.3: 33 lines without the registers, 2.7.2-cdk: 88,
+// 2.8.1: 102), and the pointer in a union with an initializer from the loop of the colours on, with SEA_WORK before
+// it: 17 lines, no byte too many (measured with gte_lhu for the heights). Both nets of loops match in that form.
 
 #include "../../../src/retail/submar/sea.h"
 
