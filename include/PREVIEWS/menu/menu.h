@@ -35,6 +35,7 @@ typedef enum {
 
 // Entries of KERNEL_TEXT_MENU.
 #define MENU_TEXT_LIMIT 9
+#define MENU_TEXT_ENTER_NAME 10
 #define MENU_TEXT_ELEMENTS 11
 #define MENU_TEXT_SLOTS 0x28
 #define MENU_TEXT_GROWTH 0x29

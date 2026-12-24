@@ -1160,7 +1160,7 @@ static void SysMenuUpdateExpResult(void) {
                             g_ResultSlots[i].materiaIndex++;
                         } else {
                             g_ResultSlots[i].materiaIndex++;
-                            goto nextMateria;
+                            goto nextMateria; // keeps original branch layout
                         }
                     }
                 }
@@ -1173,7 +1173,7 @@ static void SysMenuUpdateExpResult(void) {
                             g_ResultSlots[i].limitIndex++;
                         } else {
                             g_ResultSlots[i].limitIndex++;
-                            goto nextLimit;
+                            goto nextLimit; // keeps original branch layout
                         }
                     }
                 }

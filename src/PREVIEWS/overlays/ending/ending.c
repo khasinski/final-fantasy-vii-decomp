@@ -931,6 +931,7 @@ void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
 
     y = (h != 480) ? 240 : 0;
 
+    // Inline copy of EndingStopDrawing(); calling it directly changes codegen.
     while ((res = BreakDraw()) == -1) {
         VSync(0);
     }

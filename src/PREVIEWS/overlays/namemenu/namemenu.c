@@ -933,7 +933,7 @@ static void NameMenuUpdate(s32 frame) {
         }
         SysMenuDrawSingleLetter(x, 52, 7, g_NameBuffer[i]);
     }
-    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, 10, KERNEL_NAME), TEXT_WHITE);
+    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_ENTER_NAME, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawAvatar2(22, 36, 48, 48, 0, 0, 48, 48, 0, 0);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
