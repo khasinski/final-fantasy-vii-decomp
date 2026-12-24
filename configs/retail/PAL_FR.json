@@ -13550,6 +13550,70 @@
           }
         }
       ]
+    },
+    "src/retail/submar/sea_draw.c": {
+      "size": 1860,
+      "addresses": {
+        ".text": "0x800ac310",
+        "SubSeaTriangle": "0x800aca54",
+        "g_SubBuffer": "0x800ad3cc",
+        "g_SubFov": "0x800ad420",
+        "g_SubMapCells": "0x800b5fd8",
+        "g_SubOt": "0x801b7398",
+        "g_SubPlayer": "0x800ae95c",
+        "g_SubSeaBlend": "0x800aebbc",
+        "g_SubSeaColors": "0x800aeb70",
+        "g_SubSeaLineBytes": "0x800aebb8",
+        "g_SubSeaLineColor": "0x800aeb6c",
+        "g_SubSeaLines": "0x800c5fd8",
+        "g_SubSeaPolyCount": "0x800aebb4",
+        "g_SubSeaPolys": "0x8011e9f8",
+        "g_SubWindowX": "0x800ad47c",
+        "g_SubWindowZ": "0x800ad480"
+      }
+    },
+    "src/retail/submar/floor.c": {
+      "size": 3808,
+      "addresses": {
+        ".text": "0x800a1fb0",
+        "g_SubBuffer": "0x800ad3cc",
+        "g_SubColumnColors": "0x800ad8a4",
+        "g_SubColumnPrims": "0x80157398",
+        "g_SubInvSqrt": "0x800ad620",
+        "g_SubLight": "0x800ad484",
+        "g_SubLightColor": "0x800ad494",
+        "g_SubLightFalloff": "0x800ad7a0",
+        "g_SubLightFar": "0x800ad498",
+        "g_SubLightMinCos": "0x800ad49c",
+        "g_SubMapCells": "0x800b5fd8",
+        "g_SubOt": "0x801b7398",
+        "g_SubPlayer": "0x800ae95c",
+        "g_SubSqrt": "0x800ad4a0",
+        "g_SubWindowX": "0x800ad47c",
+        "g_SubWindowZ": "0x800ad480"
+      }
+    },
+    "src/retail/submar/mines_draw.c": {
+      "size": 1396,
+      "addresses": {
+        ".text": "0x800ab52c",
+        "g_SubBuffer": "0x800ad3cc",
+        "g_SubMapCells": "0x800b5fd8",
+        "g_SubMineColors": "0x800aeafc",
+        "g_SubMineCorners": "0x800aeaac",
+        "g_SubMineCount": "0x800b1ef4",
+        "g_SubMineFaces": "0x800aeadc",
+        "g_SubMinePlaces": "0x801bd004",
+        "g_SubMinePrims": "0x800f78f8",
+        "g_SubOt": "0x801b7398",
+        "g_SubPlayer": "0x800ae95c",
+        "g_SubSonarDist": "0x800aeaa8",
+        "g_SubSonarOn": "0x800aea98",
+        "g_SubSonarRange": "0x800aea9c",
+        "g_SubSonarSpeed": "0x800aeaa4",
+        "g_SubSonarWidth": "0x800aeaa0",
+        "g_SubSqrt": "0x800ad4a0"
+      }
     }
   },
   "effects": {
