@@ -25,7 +25,7 @@ typedef struct {
         } ring;
         struct {
             s16 padC;
-            s16 fall;
+            s16 speedY;
             s32 pad10;
             s16 angleX;
             s16 spinX;

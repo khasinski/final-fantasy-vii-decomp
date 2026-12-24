@@ -1,8 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 #define TARGET_COUNT 10
-#define SCREEN_LINES 166
+#define PICTURE_SIZE 166 // width and lines
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 
 typedef struct {
@@ -119,7 +121,7 @@ s32 MagicSine(s32 angle) {
     return -g_MagicSines[angle - 0x800];
 }
 
-// The texture page, line after line, each moved along a wave.
+// The picture, line after line, each moved along a wave.
 void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
     SPRT* line;
     s32 offset;
@@ -134,9 +136,9 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
     color = (grey << 16) + (grey << 8) + grey;
     x = 77;
     y = 0;
-    uv = 0x3FF00000; // the palette is in the upper half
-    size = (2 << 16) | 166;
-    for (i = 0; i < SCREEN_LINES; i++, line++) {
+    uv = getClut(768, 255) << 16;
+    size = (2 << 16) | PICTURE_SIZE;
+    for (i = 0; i < PICTURE_SIZE; i++, line++) {
         if (amplitude != 0) {
             offset = (amplitude * MagicSine(angle)) >> 12;
             angle += step;
@@ -150,10 +152,10 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
         line->x0 = x + offset;
         *(s32*)&line->w = size;
         setlen(line, 4);
-        setcode(line, 0x66);
+        setcode(line, PRIM_SPRT | PRIM_TRANS);
         addPrim(&g_cDb->ot[4], line);
     }
-    SetDrawMode((DR_MODE*)line, 0, 1, 0xAC, 0);
+    SetDrawMode((DR_MODE*)line, 0, 1, TPAGE(1, 1, 768, 0), 0);
     addPrim(&g_cDb->ot[4], line);
     g_MagicPrimBuffer = (DR_MODE*)line + 1;
 }

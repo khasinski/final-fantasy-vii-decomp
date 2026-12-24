@@ -19,7 +19,7 @@ typedef struct {
     s16 size;
     s16 growth;
     s16 scale; // of the task that opens the rings: the size of the rings that open up
-    s16 fade;
+    s16 shrink; // for each frame; of the task that opens the rings: how fast these grow
     s16 ring;
     s16 pad1A[3];
 } MagicDragonEffect;
@@ -55,7 +55,7 @@ void MagicDrawCircle(void) {
         if (effect->frame < DISC_GROW_FRAMES) {
             effect->scale += effect->growth;
         } else if (effect->frame >= DISC_SHRINK_FRAME) {
-            effect->scale -= effect->fade;
+            effect->scale -= effect->shrink;
         } else {
             effect->scale = effect->size;
         }
@@ -83,7 +83,7 @@ void MagicDrawDisc(void) {
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= DISC_FRAMES) {
@@ -94,7 +94,7 @@ void MagicDrawDisc(void) {
         if (effect->frame < DISC_GROW_FRAMES) {
             effect->scale += effect->growth;
         } else if (effect->frame >= DISC_SHRINK_FRAME) {
-            effect->scale -= effect->fade;
+            effect->scale -= effect->shrink;
         } else {
             effect->scale = effect->size;
         }
@@ -214,7 +214,7 @@ void MagicUpdateRings(void) {
             ring->angle = 0x200;
             ring->spin = effect->spin;
             ring->size = effect->scale;
-            ring->growth = effect->fade;
+            ring->growth = effect->shrink;
             ring->ring = effect->ring - CLOSING_RINGS;
         }
         effect->ring++;
@@ -243,7 +243,7 @@ void MagicSpawnRings(void) {
     rings->ring = 0;
     rings->spin = -0x120;
     rings->growth = 0x155;
-    rings->fade = rings->size / RING_FRAMES;
+    rings->shrink = rings->size / RING_FRAMES;
     disc = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
     disc->pos = rings->pos;
     disc->size = 0x1333;
@@ -251,7 +251,7 @@ void MagicSpawnRings(void) {
     disc->scale = 0;
     disc->spin = 0x20;
     disc->growth = 0x199;
-    disc->fade = disc->size / (DISC_FRAMES - DISC_SHRINK_FRAME);
+    disc->shrink = disc->size / (DISC_FRAMES - DISC_SHRINK_FRAME);
 }
 
 // Only the first target is struck.

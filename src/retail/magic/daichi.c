@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 // Two ribbons of light wind in towards the target along the ground, then up around it, and leave sparkles behind.
 #define RIBBON_LENGTH 21
@@ -17,7 +19,7 @@
 #define SPARKLE_SPREAD 300
 #define HIT_FRAME 15
 
-#define RIBBON_TPAGE 0x2D // at 832, 0 with 16 colours, added to the picture
+#define RIBBON_TPAGE TPAGE(0, 1, 832, 0)
 #define UV(u, v) ((v) << 8 | (u))
 
 // The ribbon's latest points; next is where the coming one goes.
@@ -88,7 +90,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     shade = (level * 0x80) >> 12;
-    g_MagicRibbonWork->color = (0x2E << 24) | (shade << 16) | (shade << 8) | shade;
+    g_MagicRibbonWork->color = FT4_CODE_TRANS | (shade << 16) | (shade << 8) | shade;
     missing = ribbon->count - RIBBON_LENGTH;
     index = (ribbon->next - missing - 1) % RIBBON_LENGTH;
     poly = g_MagicPrimBuffer;
@@ -112,7 +114,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
                         (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicRibbonWork->p,
                         &g_MagicRibbonWork->flag);
         if (!(g_MagicRibbonWork->flag & GTE_CLIP_FLAGS)) {
-            poly->tag = 9 << 24;
+            poly->tag = PRIM_LENGTH(9);
             *(s32*)&poly->r0 = g_MagicRibbonWork->color;
             if (i == 0) {
                 *(u16*)&poly->u0 = UV(64, 63);

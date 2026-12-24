@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "berserk.h"
+#include "effect_data.h"
 
 #define FLAME_FRAMES 22
 #define FACE_FRAMES 17
@@ -53,7 +54,7 @@ void MagicDrawFlame(void) {
 }
 
 void MagicDrawFace(void) {
-    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x8205], {0x80, 0x80, 0x80, 0x2E}, 0, 0};
+    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x8205], {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame & 3;
@@ -74,7 +75,7 @@ void MagicDrawFace(void) {
 
 // Leaves the feet of the target in every direction and rises.
 void MagicDrawSteam(void) {
-    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x825B], {0x80, 0x80, 0x80, 0x2E}, 0, 0};
+    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x825B], {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame;

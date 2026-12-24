@@ -3,7 +3,8 @@
 
 #include "effect.h"
 
-// Confu: a big hammer-headed doll walks up to a single target and hits it, or stars circle over the whole group.
+// Confu: a doll hops to a single target and jumps on its head, or it only shows itself above the targets while stars
+// circle over the one head or fall on the group.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -65,7 +66,7 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetHead;
-extern SVECTOR g_MagicSwing; // how the hit throws the doll back
+extern SVECTOR g_MagicSwing; // how the hit makes the doll tumble, for each frame
 extern s32 g_MagicHopSpeed;
 extern VECTOR g_MagicHopDirection;
 extern s16* g_MagicPageTask;

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 #include "model_prims.h"
+#include "effect_prims.h"
 
 #define CIRCLE_SPARKS 16
 #define STREAKS_PER_FRAME 5
@@ -23,6 +24,7 @@
 #define HALO_FRAMES 40
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
+#define STREAK_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
@@ -135,7 +137,6 @@ void MagicDrawHalo(void) {
     }
 }
 
-// A streak grows from its start in two frames, then its start catches up.
 void MagicDrawStreak(MagicStreak* streak) {
     SVECTOR* points = (SVECTOR*)0x1F800000;
     SVECTOR* end = points + 1;
@@ -169,8 +170,8 @@ void MagicDrawStreak(MagicStreak* streak) {
                         &flag);
     if (!(flag & MODEL_CLIP_FLAGS)) {
         prim->tag = 8 << 24;
-        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = 0x3A000000;
-        PRIM_WORD(prim->r2) = 0x3A606060;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = STREAK_CODE;
+        PRIM_WORD(prim->r2) = STREAK_CODE | 0x606060;
         prim->x0 = prim->x2 + streak->startSide.vx;
         prim->y0 = prim->y2 + streak->startSide.vy;
         prim->x3 = prim->x2 + streak->endSide.vx;

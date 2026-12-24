@@ -13,7 +13,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 pad14[4];
-    s16 index; // of dust: its size
+    s16 index; // of dust: its size; of MagicWaitForFlag: the flag
     s16 pad1E;
 } MagicTornadoEffect;
 
@@ -98,9 +98,10 @@ typedef struct {
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
 
-#define TORNADO_ALTERNATE 0x20000000
-#define TORNADO_IMPACT 0x40000000
+#define TORNADO_CANCELLED 0x20000000
+#define TORNADO_WAITING 0x40000000 // after the first hit, until the second part of the attack starts
 #define TORNADO_DONE 0x80000000
+#define WEAPON_LENGTH 555
 
 #define SMOKE_COUNT 140
 #define WEAPON_MATRIX(slot) (&g_BattleWeaponModels[slot].bones[0].m)

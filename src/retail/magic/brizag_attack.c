@@ -61,7 +61,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-// One target: the ice encloses it and falls apart. More targets: one large block bursts.
+// One target: the ice encloses it and comes apart upwards. More targets: one large block bursts.
 void MagicBeginAttack(void) {
     MagicIceEffect* effect;
     s32 count;

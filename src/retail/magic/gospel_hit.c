@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
+#include "effect_prims.h"
 
 extern SpriteAnim g_MagicBurstFrames;
 extern SpriteRenderDesc g_MagicBurst;
@@ -21,7 +22,7 @@ void MagicDrawBurst(void) {
     SetFarColor(g_MagicBurstFarColors[effect->startFrame].r, g_MagicBurstFarColors[effect->startFrame].g,
                 g_MagicBurstFarColors[effect->startFrame].b);
     DpqColor(&g_MagicBurstColor, fade, (CVECTOR*)&g_MagicBurst.color);
-    g_MagicBurst.color.cd = 0x2E;
+    g_MagicBurst.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -500);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

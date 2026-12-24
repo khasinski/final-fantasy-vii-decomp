@@ -77,7 +77,7 @@ void MagicDrawBall(void) {
     }
 }
 
-// Grows until it reaches the target, then fades.
+// Grows all the time, and fades once it has reached the target.
 void MagicDrawBolt(void) {
     MATRIX matrix;
     MATRIX view;

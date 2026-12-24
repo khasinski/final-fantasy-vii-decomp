@@ -2,11 +2,12 @@
 #define MAGIC_CAREL_H
 
 #include "card_sparkle.h"
+#include "effect_data.h"
 
 // The entries of this overlay differ in the picture, the palette and the sound.
 
-#define SPARK_CLUT(row) (0x7807 + ((row) << 6)) // x 112, y 480 + row
-#define SPARK_TPAGE 0x3A
+#define SPARK_CLUT(row) getClut(112, 480 + (row))
+#define SPARK_TPAGE TPAGE(0, 1, 640, 256)
 
 void MagicUpdateTwoSparkles(void);
 
