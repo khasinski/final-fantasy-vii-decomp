@@ -416,11 +416,9 @@ void BattleDamagePopupTick(void) {
         slot->framesLeft = 11;
         slot->frame = 0;
         SCRATCH_S32(0) = g_BattleModels[slot->actor].boneIndices[0];
-        BattleGetPartPosition(slot->actor, SCRATCH_S32(0),
-                              &g_BattleActorStates[slot->actor].popupBone.trans);
-        g_BattleActorStates[slot->actor].popupBone.rot.vx =
-            g_BattleActorStates[slot->actor].popupBone.rot.vy =
-                g_BattleActorStates[slot->actor].popupBone.rot.vz = 0;
+        BattleGetPartPosition(slot->actor, SCRATCH_S32(0), &g_BattleActorStates[slot->actor].popupBone.trans);
+        g_BattleActorStates[slot->actor].popupBone.rot.vx = g_BattleActorStates[slot->actor].popupBone.rot.vy =
+            g_BattleActorStates[slot->actor].popupBone.rot.vz = 0;
         g_BattleActorStates[slot->actor].popupBone.parentMatrix = &g_BattleStageBones[0].m;
         break;
     case 1:
@@ -428,8 +426,7 @@ void BattleDamagePopupTick(void) {
             slot->id = -1;
             return;
         }
-        RotMatrixYXZ(&g_BattleActorStates[slot->actor].popupBone.rot,
-                     &g_BattleActorStates[slot->actor].popupBone.m);
+        RotMatrixYXZ(&g_BattleActorStates[slot->actor].popupBone.rot, &g_BattleActorStates[slot->actor].popupBone.m);
         BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleActorStates[slot->actor].popupBone);
         SCRATCH_S32(4) = RotTransPers(&g_BattleOrigin, &SCRATCH_S32(1), &SCRATCH_S32(2), &SCRATCH_S32(3));
         slot->screenX = SCRATCH_S32(1);
