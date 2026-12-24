@@ -243,7 +243,7 @@ void _spu_gcSPU(void);
 void _spu_FsetDelayW(void);
 void _spu_FsetDelayR(void);
 void _spu_FwaitFs(void);
-int _spu_t(int arg0, ...);
+int _spu_t(int cmd, ...);
 void _SpuDataCallback(SpuTransferCallbackProc func);
 void _spu_writeByIO(unsigned char* addr, u_long size);
 u_long _SpuSetAnyVoice(long on_off, u_long voice_bit, int lo_reg, int hi_reg);

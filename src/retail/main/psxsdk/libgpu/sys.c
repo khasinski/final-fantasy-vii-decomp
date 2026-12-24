@@ -352,92 +352,91 @@ DRAWENV* GetDrawEnv(DRAWENV* env) {
 }
 
 DISPENV* PutDispEnv(DISPENV* env) {
-    DISPENV* s0 = env;
     long flags;
     u_long cmd;
 
     flags = 0x8000000;
 
     if (*(volatile u_char*)&info.level >= 2) {
-        GPU_printf("PutDispEnv(%08x)...\n", s0);
+        GPU_printf("PutDispEnv(%08x)...\n", env);
     }
 
     if ((u_long)(info.version - 1) < 2) {
-        long r = get_dx(s0);
-        cmd = (((u_short)s0->disp.y & 0xfff) << 12 | (r & 0xfff)) | 0x5000000;
+        long dx = get_dx(env);
+        cmd = (((u_short)env->disp.y & 0xfff) << 12 | (dx & 0xfff)) | 0x5000000;
     } else {
-        cmd = (((u_short)s0->disp.y & 0x3ff) << 10 | ((u_short)s0->disp.x & 0x3ff)) | 0x5000000;
+        cmd = (((u_short)env->disp.y & 0x3ff) << 10 | ((u_short)env->disp.x & 0x3ff)) | 0x5000000;
     }
     gpu->ctl(cmd);
 
-    if (*(u_long*)&info.disp.screen.x != *(u_long*)&s0->screen.x ||
-        *(u_long*)&info.disp.screen.w != *(u_long*)&s0->screen.w) {
+    if (*(u_long*)&info.disp.screen.x != *(u_long*)&env->screen.x ||
+        *(u_long*)&info.disp.screen.w != *(u_long*)&env->screen.w) {
         long left;
         long right;
         long top;
         long bottom;
-        long xa;
+        long screenY;
 
-        s0->pad0 = GetVideoMode();
-        left = s0->screen.x * 10 + 608;
-        xa = s0->screen.y;
-        if (s0->pad0) {
-            top = xa + 19;
+        env->pad0 = GetVideoMode();
+        left = env->screen.x * 10 + 608;
+        screenY = env->screen.y;
+        if (env->pad0) {
+            top = screenY + 19;
         } else {
-            top = xa + 16;
+            top = screenY + 16;
         }
-        right = s0->screen.w != 0 ? left + s0->screen.w * 10 : left + 2560;
-        if (s0->screen.h == 0) {
+        right = env->screen.w != 0 ? left + env->screen.w * 10 : left + 2560;
+        if (env->screen.h == 0) {
             bottom = top + 240;
         } else {
-            bottom = top + s0->screen.h;
+            bottom = top + env->screen.h;
         }
         left = left < 500 ? 500 : (left > 3290 ? 3290 : left);
         right = right < left + 80 ? left + 80 : (right > 3290 ? 3290 : right);
-        top = top < 0 ? 0 : (top > (s0->pad0 ? 310 : 254) ? (s0->pad0 ? 310 : 254) : top);
-        bottom = bottom < top + 1 ? top + 1 : (bottom > (s0->pad0 ? 312 : 256) ? (s0->pad0 ? 312 : 256) : bottom);
+        top = top < 0 ? 0 : (top > (env->pad0 ? 310 : 254) ? (env->pad0 ? 310 : 254) : top);
+        bottom = bottom < top + 1 ? top + 1 : (bottom > (env->pad0 ? 312 : 256) ? (env->pad0 ? 312 : 256) : bottom);
         gpu->ctl(((right & 0xfff) << 12) | 0x6000000 | (left & 0xfff));
         gpu->ctl(((bottom & 0x3ff) << 10) | 0x7000000 | (top & 0x3ff));
     }
 
-    if (*(u_long*)&info.disp.isinter != *(u_long*)&s0->isinter ||
-        *(u_long*)&info.disp.disp.x != *(u_long*)&s0->disp.x ||
-        *(u_long*)&info.disp.disp.w != *(u_long*)&s0->disp.w) {
-        s0->pad0 = GetVideoMode();
-        if (s0->pad0 == 1) {
+    if (*(u_long*)&info.disp.isinter != *(u_long*)&env->isinter ||
+        *(u_long*)&info.disp.disp.x != *(u_long*)&env->disp.x ||
+        *(u_long*)&info.disp.disp.w != *(u_long*)&env->disp.w) {
+        env->pad0 = GetVideoMode();
+        if (env->pad0 == 1) {
             flags |= 8;
         }
-        if (s0->isrgb24 != 0) {
+        if (env->isrgb24 != 0) {
             flags |= 0x10;
         }
-        if (s0->isinter != 0) {
+        if (env->isinter != 0) {
             flags |= 0x20;
         }
         if (*(volatile u_char*)&info.reverse != 0) {
             flags |= 0x80;
         }
-        if (s0->disp.w < 281) {
-        } else if (s0->disp.w < 353) {
+        if (env->disp.w < 281) {
+        } else if (env->disp.w < 353) {
             flags |= 1;
-        } else if (s0->disp.w < 401) {
+        } else if (env->disp.w < 401) {
             flags |= 0x40;
-        } else if (s0->disp.w < 561) {
+        } else if (env->disp.w < 561) {
             flags |= 2;
         } else {
             flags |= 3;
         }
         {
-            long v = s0->disp.h;
-            long t = s0->pad0 ? v < 289 : v < 257;
-            if (!t) {
+            long height = env->disp.h;
+            long fits = env->pad0 ? height < 289 : height < 257;
+            if (!fits) {
                 flags |= 0x24;
             }
         }
         gpu->ctl(flags);
     }
 
-    memcpy((u_char*)&info.disp, (u_char*)s0, 0x14);
-    return s0;
+    memcpy((u_char*)&info.disp, (u_char*)env, 0x14);
+    return env;
 }
 
 
@@ -636,10 +635,10 @@ int _clr(RECT* rect, u32 color) {
 int _dws(RECT* rect, u_long* data) {
     int to_write;
     int size;
-    int var_s0;
-    int var_s4;
+    int rem;
+    int useAltCmd;
 
-    var_s4 = 0;
+    useAltCmd = 0;
     set_alarm();
     rect->w = rect->w < 0 ? 0 : (*(volatile short*)&info.w < rect->w ? *(volatile short*)&info.w : rect->w);
     rect->h = rect->h < 0 ? 0 : (*(volatile short*)&info.h < rect->h ? *(volatile short*)&info.h : rect->h);
@@ -647,7 +646,7 @@ int _dws(RECT* rect, u_long* data) {
     if (to_write <= 0) {
         return -1;
     }
-    var_s0 = to_write % 16;
+    rem = to_write % 16;
     size = to_write / 16;
     while (!(*GPU_STATUS & STATUS_READY_TO_RECEIVE_CMD)) {
         if (get_alarm()) {
@@ -657,11 +656,11 @@ int _dws(RECT* rect, u_long* data) {
 
     *GPU_STATUS = STATUS_READY_TO_RECEIVE_CMD;
     *GPU_DATA = CMD_CLEAR_CACHE;
-    *GPU_DATA = var_s4 ? 0xB0000000 : CMD_COPY_CPU_TO_VRAM;
+    *GPU_DATA = useAltCmd ? 0xB0000000 : CMD_COPY_CPU_TO_VRAM;
     *GPU_DATA = *(s32*)&rect->x;
     *GPU_DATA = *(s32*)&rect->w;
 
-    for (var_s0--; var_s0 != -1; var_s0--) {
+    for (rem--; rem != -1; rem--) {
         *GPU_DATA = *data++;
     }
     if (size) {
@@ -676,7 +675,7 @@ int _dws(RECT* rect, u_long* data) {
 int _drs(RECT* rect, u_long* data) {
     int to_read;
     int size;
-    int var_s0;
+    int rem;
 
     set_alarm();
     rect->w = rect->w < 0 ? 0 : (*(volatile short*)&info.w < rect->w ? *(volatile short*)&info.w : rect->w);
@@ -685,7 +684,7 @@ int _drs(RECT* rect, u_long* data) {
     if (to_read <= 0) {
         return -1;
     }
-    var_s0 = to_read % 16;
+    rem = to_read % 16;
     size = to_read / 16;
     while (!(*GPU_STATUS & STATUS_READY_TO_RECEIVE_CMD)) {
         if (get_alarm()) {
@@ -705,7 +704,7 @@ int _drs(RECT* rect, u_long* data) {
         }
     }
 
-    for (var_s0--; var_s0 != -1; var_s0--) {
+    for (rem--; rem != -1; rem--) {
         *data++ = *GPU_DATA;
     }
 

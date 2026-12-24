@@ -1,7 +1,7 @@
 //! PSYQ=3.5
 #include "libspu_private.h"
 
-int _SpuIsInAllocateArea(unsigned arg0) {
+int _SpuIsInAllocateArea(unsigned addr) {
     int i;
 
     if (_spu_memList == NULL) {
@@ -14,20 +14,20 @@ int _SpuIsInAllocateArea(unsigned arg0) {
         if (_spu_memList[i].addr & 0x40000000) {
             break;
         }
-        if (arg0 <= (_spu_memList[i].addr & 0x0FFFFFFF)) {
+        if (addr <= (_spu_memList[i].addr & 0x0FFFFFFF)) {
             return 1;
         }
-        if (arg0 < (_spu_memList[i].addr & 0x0FFFFFFF) + _spu_memList[i].size) {
+        if (addr < (_spu_memList[i].addr & 0x0FFFFFFF) + _spu_memList[i].size) {
             return 1;
         }
     }
     return 0;
 }
 
-int _SpuIsInAllocateArea_(unsigned arg0) {
+int _SpuIsInAllocateArea_(unsigned addr) {
     int i;
 
-    arg0 <<= _spu_mem_mode_plus;
+    addr <<= _spu_mem_mode_plus;
     if (_spu_memList == NULL) {
         return 0;
     }
@@ -38,10 +38,10 @@ int _SpuIsInAllocateArea_(unsigned arg0) {
         if (_spu_memList[i].addr & 0x40000000) {
             break;
         }
-        if (arg0 <= (_spu_memList[i].addr & 0x0FFFFFFF)) {
+        if (addr <= (_spu_memList[i].addr & 0x0FFFFFFF)) {
             return 1;
         }
-        if (arg0 < (_spu_memList[i].addr & 0x0FFFFFFF) + _spu_memList[i].size) {
+        if (addr < (_spu_memList[i].addr & 0x0FFFFFFF) + _spu_memList[i].size) {
             return 1;
         }
     }
