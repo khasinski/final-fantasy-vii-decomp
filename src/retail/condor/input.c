@@ -171,7 +171,8 @@ static inline void CondorStopSounds(void) {
     CondorStopChannel(CONDOR_SOUND_CHANNEL3);
 }
 
-// Puts the map away and shows a picture in its place. The map turns dark while its colors are gone.
+// Puts a part of the map away and shows the help picture in its place. The map is drawn with the copy of its colors
+// while the first ones change, and the screen is off while the picture is loaded.
 void CondorShowPicture(void) {
     u16 black[0x100];
     s16 i;
@@ -194,15 +195,7 @@ void CondorShowPicture(void) {
     LoadImage(&g_CondorUploadRect, (u_long*)black);
     DrawSync(0);
 
-    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
+    CondorShowMapTiles(CONDOR_MAP_CLUT_COPY_Y, CONDOR_FULL_LIGHT);
     g_CondorSubMode = CONDOR_MODE_PICTURE;
     DrawSync(0);
     VSync(0);
@@ -216,15 +209,7 @@ void CondorShowPicture(void) {
     setRECT(&g_CondorUploadRect, 0, CONDOR_MAP_CLUT_Y, 0x100, 1);
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_HELP_PICTURE + CONDOR_CLUT));
     DrawSync(0);
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
-    CondorSetMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
-    CondorSwapFrame();
-    CondorDrawScene();
+    CondorShowMapTiles(CONDOR_MAP_CLUT_Y, CONDOR_PICTURE_LIGHT);
     VSync(0);
     SetDispMask(1);
 }
@@ -233,8 +218,8 @@ void CondorShowPicture(void) {
 static inline void CondorSendCursor(void) {
     g_CondorCursorSpeed = 1;
     g_CondorCursorMaxSpeed = 16;
-    g_CondorLineStepAbsX = g_CondorLineStepX;
-    g_CondorLineStepAbsY = g_CondorLineStepY;
+    g_CondorCursorStepX = g_CondorLineStepX;
+    g_CondorCursorStepY = g_CondorLineStepY;
 }
 
 // The cursor moves faster while a direction is held.

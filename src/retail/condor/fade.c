@@ -5,8 +5,8 @@
 
 #define CONDOR_MAP_DEPTH (CONDOR_OT_SIZE - 1) // behind everything
 
-// The picture of the map is 0x140 by 0x200 and has a texture page for each 0x100 of it. The page
-// has 256 lines, of which the last ones are used for other things.
+// The map is 0x200 by 0x400 and has a texture page for each 0x100 of it, two beside each other. The tiles in line 0x1F0
+// start a line too early, so that they leave out the last line of the video memory.
 s32 CondorDrawMap(u_long* ot) {
     SPRT_16* tile;
     s32 mode;

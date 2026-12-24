@@ -5,10 +5,10 @@
 // The cursor goes along its line by itself, until it is at the end.
 void CondorStepAutoCursor(void) {
     g_CondorAutoPad = 0;
-    g_CondorLineErrX += g_CondorLineStepAbsX;
-    g_CondorLineErrY += g_CondorLineStepAbsY;
+    g_CondorLineErrX += g_CondorCursorStepX;
+    g_CondorLineErrY += g_CondorCursorStepY;
 
-    if (g_CondorLineStepAbsX == 0) {
+    if (g_CondorCursorStepX == 0) {
         g_CondorLineDx = 0;
     } else if ((g_CondorLineErrX & 0xFF00) != 0) {
         if (g_CondorLineSignX != 0) {
@@ -20,11 +20,11 @@ void CondorStepAutoCursor(void) {
             g_CondorLineDx--;
         } else {
             g_CondorLineErrX = 0;
-            g_CondorLineStepAbsX = 0;
+            g_CondorCursorStepX = 0;
         }
     }
 
-    if (g_CondorLineStepAbsY == 0) {
+    if (g_CondorCursorStepY == 0) {
         g_CondorLineDy = 0;
     } else if ((g_CondorLineErrY & 0xFF00) != 0) {
         if (g_CondorLineSignY != 0) {
@@ -36,7 +36,7 @@ void CondorStepAutoCursor(void) {
             g_CondorLineDy--;
         } else {
             g_CondorLineErrY = 0;
-            g_CondorLineStepAbsY = 0;
+            g_CondorCursorStepY = 0;
         }
     }
 

@@ -30,25 +30,25 @@ static inline void CondorInitChoiceBox(CondorBuffer* buf, s16 bufIdx) {
     SetDrawMode(&box->drMode, 0, 0, tp, 0);
 }
 
-// The texture pages of the map, in pairs from the left.
+// The texture pages of the map from the top, in pairs of the left and the right one.
 static inline void CondorInitMapModes(CondorBuffer* buf) {
     u16 tp;
 
-    tp = GetTPage(1, 0, 0x140, 0);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X, 0);
     SetDrawMode(&buf->drModes[0], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x1C0, 0);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X + 0x80, 0);
     SetDrawMode(&buf->drModes[1], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x140, 0x100);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X, 0x100);
     SetDrawMode(&buf->drModes[2], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x1C0, 0x100);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X + 0x80, 0x100);
     SetDrawMode(&buf->drModes[3], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x240, 0);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X + 0x100, 0);
     SetDrawMode(&buf->drModes[4], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x2C0, 0);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X + 0x180, 0);
     SetDrawMode(&buf->drModes[5], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x240, 0x100);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X + 0x100, 0x100);
     SetDrawMode(&buf->drModes[6], 0, 0, tp, 0);
-    tp = GetTPage(1, 0, 0x2C0, 0x100);
+    tp = GetTPage(1, 0, CONDOR_MAP_VRAM_X + 0x180, 0x100);
     SetDrawMode(&buf->drModes[7], 0, 0, tp, 0);
 }
 
