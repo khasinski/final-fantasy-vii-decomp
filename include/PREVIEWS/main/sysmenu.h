@@ -144,21 +144,6 @@ typedef enum {
     YAMA_SAVEMENU_TITLE,
 } YamadaOvl;
 
-// Materia that the menus treat in a way of their own.
-enum {
-    MATERIA_MP_PLUS = 0x00,
-    MATERIA_HP_PLUS = 0x01,
-    MATERIA_SPEED_PLUS = 0x02,
-    MATERIA_MAGIC_PLUS = 0x03,
-    MATERIA_LUCK_PLUS = 0x04,
-    MATERIA_COVER = 0x10,
-    MATERIA_ENEMY_SKILL = 0x2C,
-    MATERIA_MASTER_COMMAND = 0x30,
-    MATERIA_MASTER_MAGIC = 0x49,
-    MATERIA_BAHAMUT_ZERO = 0x58,
-    MATERIA_MASTER_SUMMON = 0x5A,
-};
-
 typedef struct {
     u8 r;
     u8 g;
