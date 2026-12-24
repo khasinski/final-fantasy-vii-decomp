@@ -58,7 +58,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawBeamEnd);
                 for (i = 0; i < CHUNKS; i++) {
                     part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawChunk)];
-                    part->startFrame = rand() % 10;
+                    part->startFrame = rand() % CHUNK_SHAPES;
                     angle = i * 0x1000 / CHUNKS + rand() % 341;
                     part->pos.vx = rand() % 100 + 400;
                     part->pos.vy = rand() % 1500 - 10000;

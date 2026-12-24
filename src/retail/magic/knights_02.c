@@ -16,7 +16,7 @@ void MagicTriggerSlashRingB(void) {
     TRIGGER_SLASH_RINGS(effect, MagicSpawnSlashRingB);
 }
 
-// The knight rises along a slanted line, then rushes off above.
+// The knight comes from behind the targets, cuts and rushes past the camera.
 void MagicUpdateKnight2(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;

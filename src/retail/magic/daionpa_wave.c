@@ -7,7 +7,7 @@ extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
 
 #ifndef WAVE_FADE
-#define WAVE_FADE 256 // how much darker it is for each step of the level
+#define WAVE_FADE 256 // how much brighter it is for each step of the level
 #define WAVE_OFFSET s32
 #endif
 

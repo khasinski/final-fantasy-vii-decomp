@@ -16,7 +16,7 @@ extern KnightEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSparkLine[3];
 extern KnightModelSparkWork* g_MagicSparkWork;
 
-// A bent white line that spins around a knight while he fades in or out.
+// A bent line, bright in the middle, that spins beside a knight while he fades in or out.
 void MagicDrawKnightSpark(void) {
     KnightEffect* spark = CURRENT_EFFECT;
     s32 bend = (rsin((spark->frame << 12) / SPARK_FRAMES) * 100) >> 12;

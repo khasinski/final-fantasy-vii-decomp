@@ -42,7 +42,7 @@ void MagicDrawPot(void) {
     desc->flags = MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
     desc->color = 0;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     if (slot->frame < POT_FADE_IN) {
         desc->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;

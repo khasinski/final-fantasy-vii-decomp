@@ -91,7 +91,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// Rings that spread above the caster before the blow.
+// Rings that spread above the middle of the field before the blow.
 void MagicDrawFocus(void) {
     SVECTOR rotation;
     MATRIX view;
@@ -150,7 +150,7 @@ void MagicDrawSwirl(void) {
     }
 }
 
-// Stays on when the attack is over: it has a slot of the other list.
+// Flies up and fades. It has a slot of the other list.
 void MagicDrawStone(void) {
     MagicQuakeEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 

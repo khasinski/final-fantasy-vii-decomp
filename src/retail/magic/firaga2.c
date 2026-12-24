@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "model_cue.h"
 
-// A ball of fire shrinks above the targets, drawing in sparks, and bursts into a dome and a ring.
+// A ball of fire shrinks above the targets among flickering sparks and bursts into a dome and a ring.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -10,7 +10,7 @@ typedef struct {
     s16 padC[2];
     s16 unused10; // set for the ball, never read
     s16 size;
-    s16 growth;
+    s16 growth; // of the ball and the sparks: how fast they shrink
     s16 step; // of the sparks' growth. Of the ball: its full size
     s16 pad18[4];
 } MagicFireEffect;
@@ -144,7 +144,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -274,7 +274,7 @@ void MagicStartFire(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (count++ == 0) {
                 target = i;

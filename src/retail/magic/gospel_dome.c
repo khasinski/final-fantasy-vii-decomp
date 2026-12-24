@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
+#include "effect_prims.h"
 
 // The scene gets dark but for a disc on the ground, and a beam of light comes down there.
 #define DARKEN_FRAMES 25
@@ -13,8 +14,8 @@
 #define DOME_SIDES 32
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 166
-#define G4_CODE (0x3A << 24)
-#define F4_CODE (0x2A << 24)
+#define G4_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
+#define F4_CODE ((PRIM_POLY_F4 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR inner[DOME_SIDES];

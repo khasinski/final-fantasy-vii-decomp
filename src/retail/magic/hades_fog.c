@@ -3,7 +3,8 @@
 
 #define SET_FOG_RADIUS(radius) g_MagicFogRadius = (s16)((radius) / 3) * 2 - 100
 
-// The disc of the scene: it spreads over the ground, then the ground shakes, and at last it turns and sinks in.
+// The disc of the scene: it spreads over the ground, then the ground shakes while the disc
+// turns and rises.
 void MagicUpdateFog(void) {
     SVECTOR rot;
     MATRIX mat;

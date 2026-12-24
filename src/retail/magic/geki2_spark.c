@@ -15,6 +15,7 @@ void MagicDrawSpark(void) {
     g_MagicSparkOffset.vy = effect->speed;
     RotMatrixYXZ(&effect->velocity, &matrix);
     SetRotMatrix(&matrix);
+    // A mistake of the original: the position is set only after it has been loaded.
     SetTransMatrix(&matrix);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
