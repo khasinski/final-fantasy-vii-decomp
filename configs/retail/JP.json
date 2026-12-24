@@ -13109,6 +13109,27 @@
         "g_SubWindowX": "0x800acbbc",
         "g_SubWindowZ": "0x800acbc0"
       }
+    },
+    "src/retail/submar/floor.c": {
+      "size": 3808,
+      "addresses": {
+        ".text": "0x800a1f74",
+        "g_SubBuffer": "0x800acb0c",
+        "g_SubColumnColors": "0x800acfe4",
+        "g_SubColumnPrims": "0x8017331c",
+        "g_SubInvSqrt": "0x800acd60",
+        "g_SubLight": "0x800acbc4",
+        "g_SubLightColor": "0x800acbd4",
+        "g_SubLightFalloff": "0x800acee0",
+        "g_SubLightFar": "0x800acbd8",
+        "g_SubLightMinCos": "0x800acbdc",
+        "g_SubMapCells": "0x800b665c",
+        "g_SubOt": "0x801d331c",
+        "g_SubPlayer": "0x800ae014",
+        "g_SubSqrt": "0x800acbe0",
+        "g_SubWindowX": "0x800acbbc",
+        "g_SubWindowZ": "0x800acbc0"
+      }
     }
   },
   "effects": {

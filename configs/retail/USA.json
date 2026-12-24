@@ -7549,6 +7549,27 @@
         "g_SubWindowZ": "0x800ad46c"
       }
     },
+    "src/retail/submar/floor.c": {
+      "size": 3808,
+      "addresses": {
+        ".text": "0x800a1f9c",
+        "g_SubBuffer": "0x800ad3b8",
+        "g_SubColumnColors": "0x800ad890",
+        "g_SubColumnPrims": "0x8015730c",
+        "g_SubInvSqrt": "0x800ad60c",
+        "g_SubLight": "0x800ad470",
+        "g_SubLightColor": "0x800ad480",
+        "g_SubLightFalloff": "0x800ad78c",
+        "g_SubLightFar": "0x800ad484",
+        "g_SubLightMinCos": "0x800ad488",
+        "g_SubMapCells": "0x800b5f4c",
+        "g_SubOt": "0x801b730c",
+        "g_SubPlayer": "0x800ae8d0",
+        "g_SubSqrt": "0x800ad48c",
+        "g_SubWindowX": "0x800ad468",
+        "g_SubWindowZ": "0x800ad46c"
+      }
+    },
     "src/retail/submar/torpedo_sound.c": {
       "size": 692,
       "addresses": {
