@@ -18,6 +18,7 @@
 #endif
 
 #define PUFF_LIFETIME 15
+#define PUFF_BASE_SCALE 0x1900
 
 extern SpriteRenderDesc PUFF_SPRITE;
 extern MATRIX PUFF_MATRIX;
@@ -65,7 +66,7 @@ void PUFF_UPDATE(void) {
             slot->startFrame = EFFECT_DONE;
         }
         if (slot->frame < PUFF_SPAWN_END) {
-            size = 0x1900;
+            size = PUFF_BASE_SCALE;
             if (slot->spawnCount > PUFF_MAX) {
                 slot->spawnCount = PUFF_MAX;
             }

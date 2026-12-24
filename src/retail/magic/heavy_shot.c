@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
-#include "effect_prims.h"
 
 // Heavy Shot (Hvshot): energy gathers at the caster's gun, then hits the target and throws up
 // debris and sparks.
@@ -217,7 +216,7 @@ void MagicUpdatePair(void) {
                     child->target = effect->target;
                     child->caster = effect->caster;
                     BattleAkaoCommand(
-                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                        AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
                 }
                 if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
                     BattleComputeRelativeMatrix(&g_BattleWorldView.m,

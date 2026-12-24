@@ -7,7 +7,7 @@
 #define NAME(name) g_Hikari2##name
 #endif
 
-#define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
+#define TEXTURE_PAGE PAGE(1, 832, 0)
 
 extern SpriteAnim NAME(ImpactExactAnim);
 

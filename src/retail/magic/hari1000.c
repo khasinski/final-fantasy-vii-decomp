@@ -54,7 +54,7 @@ void MagicDrawPuff(void) {
 void MagicSetTurnedMatrix(SVECTOR* pos, s16 scale, s16 angle) {
     MATRIX turn;
     MATRIX matrix = {0};
-    VECTOR direction;
+    VECTOR direction; // computed by VectorNormal below, then unused
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -145,7 +145,7 @@ void MagicUpdatePath(void) {
     SVECTOR offset;
     SVECTOR step;
     MATRIX matrix;
-    s32 flag;
+    long flag;
     s16 angle;
     s16 i;
 
@@ -169,7 +169,7 @@ void MagicUpdatePath(void) {
             offset.vy = (rsin(angle) * i / NEEDLE_COUNT * 320) >> 12;
             offset.vz = rand() % (rcos(i * 0x400 / NEEDLE_COUNT) / 6);
             offset.vz = (rand() & 1) ? offset.vz : -offset.vz;
-            RotTransSV(&offset, &offset, (long*)&flag);
+            RotTransSV(&offset, &offset, &flag);
             child->pos.vx = effect->pos.vx + offset.vx;
             child->pos.vy = effect->pos.vy + offset.vy;
             child->pos.vz = effect->pos.vz + offset.vz;

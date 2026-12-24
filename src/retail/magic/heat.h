@@ -9,7 +9,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR targetCenter; // written by MagicStart, never read
     s16 angle;
     s16 shape;
     u8 pad18[8];
@@ -19,9 +19,6 @@ extern MagicHeatEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
 void MagicDrawOrb(void);
-void MagicDrawSwirl(void);
-void MagicDrawStone(void);
 void MagicDrawWave(void);
-void MagicUpdateHeat(void);
 
 #endif

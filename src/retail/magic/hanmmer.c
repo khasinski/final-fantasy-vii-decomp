@@ -108,7 +108,7 @@ void MagicSpawnHammer(s32 target, s32 caster) {
     }
     effect->angle = 0;
     effect->spin = -0x100;
-    effect->yaw = g_BattleModels[target].rootRot.vy;
+    effect->yaw = MODEL_ROTATION(target)->vy;
     effect->size = 0;
     effect->growth = (radius << 12) / 6000;
     effect->target = target;

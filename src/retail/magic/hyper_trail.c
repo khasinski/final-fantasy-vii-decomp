@@ -99,7 +99,7 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShell)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
-        child->pos.vz = effect->pos.vz;
+        child->pos.vz = effect->pos.vz; // child->caster is left 0 even though MagicDrawShell reads it
         BattlePlaySoundAtActor(0x98, effect->caster, 0);
     }
     if (effect->frame >= BREAK_FRAME && effect->frame < BREAK_FRAME + RING_COUNT * 2 && !(effect->frame % 2)) {

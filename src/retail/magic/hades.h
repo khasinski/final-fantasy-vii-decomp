@@ -144,7 +144,7 @@ typedef struct {
 typedef struct {
     union {
         HadesPuffParticle puffs[HADES_PUFF_POOLS][HADES_PUFF_COUNT]; // one pool for each source of dust
-        HadesFlowParticle flow[1500];
+        HadesFlowParticle flow[HADES_PUFF_POOLS * HADES_PUFF_COUNT];
     } u;
     HadesSmokeParticle smoke[HADES_SMOKE_COUNT];
     HadesBlastParticle blast[BLAST_PARTICLE_COUNT];
@@ -156,7 +156,7 @@ typedef struct {
     SVECTOR velocity;
 } HadesFlowPoint;
 
-// Of the parts that only count frames
+// Sequence driver slot; stores the targets' centre alongside the frame counter.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -298,7 +298,10 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR turn; // vy: the angle about the middle, pad: its change in one frame
+    s16 pad0C;
+    s16 angle; // about the middle
+    s16 pad10;
+    s16 angleStep; // change in one frame
     s16 radius;
     s16 pad16;
     s16 rise;
@@ -364,12 +367,12 @@ extern s32 g_MagicFinished; // negative once the model of Hades is gone
 
 // The places of a point and of the next one in a trail: they go round at the end of the buffer.
 #define TRAIL_STEP(trail, read, next)                                                                                  \
-    if (read >= trail->capacity) {                                                                                     \
-        read = 0;                                                                                                      \
+    if ((read) >= (trail)->capacity) {                                                                                 \
+        (read) = 0;                                                                                                    \
     }                                                                                                                  \
-    next = read + 1;                                                                                                   \
-    if (next >= trail->capacity) {                                                                                     \
-        next = 0;                                                                                                      \
+    (next) = (read) + 1;                                                                                               \
+    if ((next) >= (trail)->capacity) {                                                                                 \
+        (next) = 0;                                                                                                    \
     }
 
 // Projects the two edges of a ribbon at one of its points.
@@ -394,9 +397,6 @@ void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 ra
 void* MagicDrawDiscModel(HadesDrawCtx* ctx, s32 reach);
 void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor);
 void MagicUpdateFire(void);
-void MagicUpdateWave(void);
-void MagicUpdateDisc(void);
-void MagicUpdatePillar(void);
 void MagicUpdatePotFire(void);
 void MagicUpdatePuffs(void);
 void MagicUpdatePillarPuffs(void);

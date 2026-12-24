@@ -170,8 +170,8 @@ void MagicUpdateLightRing(void) {
         return;
     }
 
-    ctx->farColor = *(s32*)&g_MagicRingFarColor;
-    ctx->color = ctx->shaded = *(s32*)&g_MagicRingColor;
+    ctx->farColor = PRIM_WORD(g_MagicRingFarColor);
+    ctx->color = ctx->shaded = PRIM_WORD(g_MagicRingColor);
     cur = ring->tail;
     count = ring->count - 1;
     ctx->v[2] = *ring->entries[cur];

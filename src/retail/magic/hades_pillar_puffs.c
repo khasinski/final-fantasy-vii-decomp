@@ -4,7 +4,7 @@
 #define PUFF_UPDATE MagicUpdatePillarPuffs
 #define PUFF_SPRITE g_MagicPillarPuffSprite
 #define PUFF_MATRIX g_MagicPillarPuffMat
-#define PUFF_GROWTH -8
+#define PUFF_GROWTH (-8)
 #define PUFF_END 36
 #define PUFF_SPAWN_END 20
 #define PUFF_MAX 5

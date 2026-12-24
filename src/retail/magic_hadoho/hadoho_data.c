@@ -18,33 +18,15 @@ static SPRITE_ANIM(2) s_GlowAnim = {
 
 // g_MagicBattleImpactFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_BattleImpactAnim = {
-    SPRITE_ANIM_MARK, 16, {
-        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 0, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 1, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 2, PAGE(1, 960, 0), PALETTE(4)),
-        SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 3, PAGE(1, 960, 0), PALETTE(4)),
-    },
+#include "../magic/anim_battle_impact_16.h"
 };
 
 static SPRITE_ANIM(7) s_DebrisAnim = {
-    SPRITE_ANIM_MARK, 7, {
-        SPRITE_CELL(32, 0, 2, 4, PAGE(1, 768, 0), PALETTE(3)),
-        SPRITE_CELL(32, 0, 2, 5, PAGE(1, 768, 0), PALETTE(3)),
-        SPRITE_CELL(32, 0, 2, 6, PAGE(1, 768, 0), PALETTE(3)),
-        SPRITE_CELL(16, 0, 4, 14, PAGE(1, 768, 0), PALETTE(3)),
-        SPRITE_CELL(16, 0, 5, 14, PAGE(1, 768, 0), PALETTE(3)),
-        SPRITE_CELL(16, 0, 4, 15, PAGE(1, 768, 0), PALETTE(3)),
-        SPRITE_CELL(16, 0, 5, 15, PAGE(1, 768, 0), PALETTE(3)),
-    },
+#include "../magic/anim_debris_7.h"
 };
 
 SPRITE_ANIM(16) g_MagicDriftFrames = {
-    SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(6)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(6)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), PALETTE(6)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 896, 0), PALETTE(6)),
-    },
+#include "../magic/anim_drift_16.h"
 };
 
 s16 g_MagicFlareLevel = 0;

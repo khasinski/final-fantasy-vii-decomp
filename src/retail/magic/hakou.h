@@ -6,7 +6,7 @@
 // A wave of force: it flies to the target with flames on both sides and
 // breaks there into streaks or puffs.
 typedef struct {
-    s16 startFrame;
+    s16 startFrame; // of a spark: the frame index of its sprite
     s16 frame;
     u8 target;
     u8 caster;
