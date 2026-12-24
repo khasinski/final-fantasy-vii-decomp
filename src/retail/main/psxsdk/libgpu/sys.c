@@ -324,9 +324,94 @@ DRAWENV* GetDrawEnv(DRAWENV* env) {
     return env;
 }
 
-#define RECT_EQ(r1, r2)                                                                                                \
-    (((volatile RECT*)r1)->x == r2.x && ((volatile RECT*)r1)->y == r2.y && ((volatile RECT*)r1)->w == r2.w &&          \
-     ((volatile RECT*)r1)->h == r2.h)
+DISPENV* PutDispEnv(DISPENV* env) {
+    DISPENV* s0 = env;
+    long flags;
+    u_long cmd;
+
+    flags = 0x8000000;
+
+    if (*(volatile u_char*)&info.level >= 2) {
+        GPU_printf("PutDispEnv(%08x)...\n", s0);
+    }
+
+    if ((u_long)(info.version - 1) < 2) {
+        long r = get_dx(s0);
+        cmd = (((u_short)s0->disp.y & 0xfff) << 12 | (r & 0xfff)) | 0x5000000;
+    } else {
+        cmd = (((u_short)s0->disp.y & 0x3ff) << 10 | ((u_short)s0->disp.x & 0x3ff)) | 0x5000000;
+    }
+    gpu->ctl(cmd);
+
+    if (*(u_long*)&info.disp.screen.x != *(u_long*)&s0->screen.x ||
+        *(u_long*)&info.disp.screen.w != *(u_long*)&s0->screen.w) {
+        long left;
+        long right;
+        long top;
+        long bottom;
+        long xa;
+
+        s0->pad0 = GetVideoMode();
+        left = s0->screen.x * 10 + 608;
+        xa = s0->screen.y;
+        if (s0->pad0) {
+            top = xa + 19;
+        } else {
+            top = xa + 16;
+        }
+        right = s0->screen.w != 0 ? left + s0->screen.w * 10 : left + 2560;
+        if (s0->screen.h == 0) {
+            bottom = top + 240;
+        } else {
+            bottom = top + s0->screen.h;
+        }
+        left = left < 500 ? 500 : (left > 3290 ? 3290 : left);
+        right = right < left + 80 ? left + 80 : (right > 3290 ? 3290 : right);
+        top = top < 0 ? 0 : (top > (s0->pad0 ? 310 : 254) ? (s0->pad0 ? 310 : 254) : top);
+        bottom = bottom < top + 1 ? top + 1 : (bottom > (s0->pad0 ? 312 : 256) ? (s0->pad0 ? 312 : 256) : bottom);
+        gpu->ctl(((right & 0xfff) << 12) | 0x6000000 | (left & 0xfff));
+        gpu->ctl(((bottom & 0x3ff) << 10) | 0x7000000 | (top & 0x3ff));
+    }
+
+    if (*(u_long*)&info.disp.isinter != *(u_long*)&s0->isinter ||
+        *(u_long*)&info.disp.disp.x != *(u_long*)&s0->disp.x ||
+        *(u_long*)&info.disp.disp.w != *(u_long*)&s0->disp.w) {
+        s0->pad0 = GetVideoMode();
+        if (s0->pad0 == 1) {
+            flags |= 8;
+        }
+        if (s0->isrgb24 != 0) {
+            flags |= 0x10;
+        }
+        if (s0->isinter != 0) {
+            flags |= 0x20;
+        }
+        if (*(volatile u_char*)&info.reverse != 0) {
+            flags |= 0x80;
+        }
+        if (s0->disp.w < 281) {
+        } else if (s0->disp.w < 353) {
+            flags |= 1;
+        } else if (s0->disp.w < 401) {
+            flags |= 0x40;
+        } else if (s0->disp.w < 561) {
+            flags |= 2;
+        } else {
+            flags |= 3;
+        }
+        {
+            long v = s0->disp.h;
+            long t = s0->pad0 ? v < 289 : v < 257;
+            if (!t) {
+                flags |= 0x24;
+            }
+        }
+        gpu->ctl(flags);
+    }
+
+    memcpy((u_char*)&info.disp, (u_char*)s0, 0x14);
+    return s0;
+}
 
 
 DISPENV* GetDispEnv(DISPENV* env) {

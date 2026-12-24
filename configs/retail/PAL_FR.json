@@ -13738,7 +13738,43 @@
             "move_image": "0x80062c5c",
             "g_GpuOtTerm": "0x80062c70",
             "SetDrawEnv": "0x800449bc",
-            "memcpy": "0x80042cbc"
+            "memcpy": "0x80042cbc",
+            "GetVideoMode": "0x8003dab4",
+            "get_dx": "0x80044f20",
+            "get_tw": "0x80044e9c",
+            "get_ce": "0x80044d88",
+            "get_cs": "0x80044cbc",
+            "get_ofs": "0x80044e54",
+            "get_mode": "0x80044c60",
+            "DMA6_BCR": "0x80062c9c",
+            "DMA6_CHCR": "0x80062ca0",
+            "DMA6_MADR": "0x80062c98",
+            "DPCR": "0x80062ca4",
+            "get_alarm": "0x800461e0",
+            "set_alarm": "0x800461ac",
+            "_cwc": "0x80045880",
+            "_param": "0x800458cc",
+            "g_GpuClearEnv": "0x8007067c",
+            "DMA2_BCR": "0x80062c90",
+            "DMA2_CHCR": "0x80062c94",
+            "DMA2_MADR": "0x80062c8c",
+            "GPU_DATA": "0x80062c84",
+            "GPU_STATUS": "0x80062c88",
+            "ctlbuf": "0x800706bc",
+            "_addque2": "0x80045920",
+            "SetIntrMask": "0x8003d138",
+            "_exeque": "0x80045c14",
+            "_qin": "0x80062cb8",
+            "_qout": "0x80062cbc",
+            "_que": "0x8009ae54",
+            "g_GpuAddQueIntr": "0x80062cc0",
+            "g_GpuLastCb": "0x80062ca8",
+            "g_GpuExeQueIntr": "0x80062cc4",
+            "_version": "0x8004634c",
+            "g_GpuSavedIntr": "0x80062cc8",
+            "VSync": "0x8003cdd8",
+            "g_GpuAlarmCount": "0x80062cd0",
+            "g_GpuAlarmEnd": "0x80062ccc"
           },
           "functions": {
             "ResetGraph": [
@@ -13813,6 +13849,122 @@
               2876,
               56
             ],
+            "PutDispEnv": [
+              2932,
+              1060
+            ],
+            "GetDispEnv": [
+              3992,
+              56
+            ],
+            "GetODE": [
+              4048,
+              52
+            ],
+            "SetTexWindow": [
+              4100,
+              60
+            ],
+            "SetDrawArea": [
+              4160,
+              132
+            ],
+            "SetDrawOffset": [
+              4292,
+              68
+            ],
+            "SetPriority": [
+              4360,
+              40
+            ],
+            "SetDrawMode": [
+              4400,
+              88
+            ],
+            "SetDrawEnv": [
+              4488,
+              676
+            ],
+            "get_mode": [
+              5164,
+              92
+            ],
+            "get_cs": [
+              5256,
+              204
+            ],
+            "get_ce": [
+              5460,
+              204
+            ],
+            "get_ofs": [
+              5664,
+              72
+            ],
+            "get_tw": [
+              5736,
+              132
+            ],
+            "get_dx": [
+              5868,
+              188
+            ],
+            "_otc": [
+              6080,
+              232
+            ],
+            "_clr": [
+              6312,
+              544
+            ],
+            "_dws": [
+              6856,
+              596
+            ],
+            "_drs": [
+              7452,
+              668
+            ],
+            "_ctl": [
+              8120,
+              44
+            ],
+            "_cwb": [
+              8188,
+              80
+            ],
+            "_cwc": [
+              8268,
+              76
+            ],
+            "_param": [
+              8344,
+              48
+            ],
+            "_addque": [
+              8392,
+              36
+            ],
+            "_addque2": [
+              8428,
+              756
+            ],
+            "_exeque": [
+              9184,
+              788
+            ],
+            "_reset": [
+              9972,
+              316
+            ],
+            "_sync": [
+              10288,
+              328
+            ],
+            "set_alarm": [
+              10616,
+              52
+            ],
             "GetGraphType": [
               904,
               16
@@ -13820,188 +13972,30 @@
             "GetGraphDebug": [
               920,
               16
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".data": "0x80062bb4",
-            ".text": "0x80043c58",
-            "memcpy": "0x80042cbc",
-            "gpu": "0x80062bac",
-            "get_tw": "0x80044e9c",
-            "get_ce": "0x80044d88",
-            "get_cs": "0x80044cbc",
-            "get_ofs": "0x80044e54",
-            "get_mode": "0x80044c60",
-            "DMA6_BCR": "0x80062c9c",
-            "DMA6_CHCR": "0x80062ca0",
-            "DMA6_MADR": "0x80062c98",
-            "DPCR": "0x80062ca4",
-            "get_alarm": "0x800461e0",
-            "set_alarm": "0x800461ac",
-            "_cwc": "0x80045880",
-            "_param": "0x800458cc",
-            "g_GpuClearEnv": "0x8007067c",
-            "DMA2_BCR": "0x80062c90",
-            "DMA2_CHCR": "0x80062c94",
-            "DMA2_MADR": "0x80062c8c",
-            "GPU_DATA": "0x80062c84",
-            "GPU_STATUS": "0x80062c88",
-            "ctlbuf": "0x800706bc",
-            "_addque2": "0x80045920",
-            "DMACallback": "0x8003d01c",
-            "SetIntrMask": "0x8003d138",
-            "_exeque": "0x80045c14",
-            "_qin": "0x80062cb8",
-            "_qout": "0x80062cbc",
-            "_que": "0x8009ae54",
-            "g_GpuAddQueIntr": "0x80062cc0",
-            "g_GpuLastCb": "0x80062ca8",
-            "g_GpuExeQueIntr": "0x80062cc4",
-            "_version": "0x8004634c",
-            "g_GpuSavedIntr": "0x80062cc8",
-            "gpu_memset": "0x8004642c",
-            "VSync": "0x8003cdd8",
-            "g_GpuAlarmCount": "0x80062cd0",
-            "g_GpuAlarmEnd": "0x80062ccc"
-          },
-          "functions": {
-            "GetDispEnv": [
-              2932,
-              56
-            ],
-            "GetODE": [
-              2988,
-              52
-            ],
-            "SetTexWindow": [
-              3040,
-              60
-            ],
-            "SetDrawArea": [
-              3100,
-              132
-            ],
-            "SetDrawOffset": [
-              3232,
-              68
-            ],
-            "SetPriority": [
-              3300,
-              40
-            ],
-            "SetDrawMode": [
-              3340,
-              88
-            ],
-            "SetDrawEnv": [
-              3428,
-              676
-            ],
-            "get_mode": [
-              4104,
-              92
-            ],
-            "get_cs": [
-              4196,
-              204
-            ],
-            "get_ce": [
-              4400,
-              204
-            ],
-            "get_ofs": [
-              4604,
-              72
-            ],
-            "get_tw": [
-              4676,
-              132
-            ],
-            "get_dx": [
-              4808,
-              188
-            ],
-            "_otc": [
-              5020,
-              232
-            ],
-            "_clr": [
-              5252,
-              544
-            ],
-            "_dws": [
-              5796,
-              596
-            ],
-            "_drs": [
-              6392,
-              668
-            ],
-            "_ctl": [
-              7060,
-              44
-            ],
-            "_cwb": [
-              7128,
-              80
-            ],
-            "_cwc": [
-              7208,
-              76
-            ],
-            "_param": [
-              7284,
-              48
-            ],
-            "_addque": [
-              7332,
-              36
-            ],
-            "_addque2": [
-              7368,
-              756
-            ],
-            "_exeque": [
-              8124,
-              788
-            ],
-            "_reset": [
-              8912,
-              316
-            ],
-            "_sync": [
-              9228,
-              328
-            ],
-            "set_alarm": [
-              9556,
-              52
             ],
             "_status": [
-              4996,
+              6056,
               24
             ],
             "_getctl": [
-              7104,
+              8164,
               24
             ]
           }
         },
         {
           "addresses": {
-            ".text": "0x80043dc4",
+            ".text": "0x800439a0",
             "GPU_DATA": "0x80062c84",
             "GPU_STATUS": "0x80062c88"
           },
           "functions": {
             "_version": [
-              9608,
+              10668,
               224
             ],
             "gpu_memset": [
-              9832,
+              10892,
               44
             ]
           }
