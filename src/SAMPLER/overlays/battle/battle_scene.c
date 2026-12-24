@@ -39,7 +39,7 @@ static void BattleDrawStage(void);
 static void BattleDrawParty(void);
 static void BattleDrawEnemies(void);
 static void BattleDrawWeapon(s16 actor);
-static void BattleModelUpdateAllBonesHeight(s16 actor, s16 height);
+static void BattleModelSetTexturePages(s16 actor, s16 height);
 static void BattleLoadStageTexture(void);
 static void BattleUpdateCameraMatrix(BattleModelSub* view, MATRIX* camera, SVECTOR* cameraPos, SVECTOR* cameraTarget);
 static void BattleCheckPrimOverflow(void);
@@ -439,9 +439,9 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
             g_BattleModels[i].boneIndices[j] = settings->boneIndices[j];
         }
     }
-    BattleModelUpdateAllBonesHeight(0, 0);
-    BattleModelUpdateAllBonesHeight(1, 16);
-    BattleModelUpdateAllBonesHeight(2, 17);
+    BattleModelSetTexturePages(0, 0);
+    BattleModelSetTexturePages(1, 16);
+    BattleModelSetTexturePages(2, 17);
     for (i = 0; i < NUM_PARTY; i++) {
         if (g_BattleData.actors[i].backRow & 1) {
             g_BattlePartyPositions[i].vz += BACK_ROW_DISTANCE;
@@ -534,7 +534,7 @@ static void BattleEnemyModelsUpdateBonesPosClut(void) {
     for (i = 0; i < g_BattleEnemyModelFiles.count; i++) {
         for (id = START_ENEMY; id < NUM_BATTLE_UNIT; id++) {
             if (g_BattleModels[id].modelId == g_BattleEnemyModelFiles.modelIds[i]) {
-                BattleModelUpdateAllBonesHeight(id, i + 18);
+                BattleModelSetTexturePages(id, i + 18);
                 break;
             }
         }
@@ -1158,14 +1158,14 @@ static void BattleDrawWeapon(s16 actor) {
     }
 }
 
-static void BattleModelUpdateAllBonesHeight(s16 actor, s16 height) {
+static void BattleModelSetTexturePages(s16 actor, s16 height) {
     s32 i;
     s32* model;
 
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
         model = g_BattleModels[actor].boneModels[i];
         if (model != NULL) {
-            BattleModelUpdateBoneHeight(model, height);
+            BattleModelAddTexturePage(model, height);
         }
     }
 }

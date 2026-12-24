@@ -74,11 +74,11 @@ s16 BattleModelAnimReadEncryptedRotBits(u8* data, s32* pos, s32 shift) {
 // at 0 the first frame is read in full, the later ones hold changes. Returns the new offset, or 0
 // at the end of the stream.
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim) {
-    u16 size = ((u16*)anim)[1];
-    s32 shift = anim[4];
+    u16 size = ((BattleAnimStream*)anim)->size;
+    s32 shift = ((BattleAnimStream*)anim)->shift;
     s32 i;
 
-    anim += 5;
+    anim = ((BattleAnimStream*)anim)->data;
     if (pos == 0) {
         bones->trans.vx = BattleModelAnimReadBitStream(anim, &pos, 16);
         bones->trans.vy = BattleModelAnimReadBitStream(anim, &pos, 16);

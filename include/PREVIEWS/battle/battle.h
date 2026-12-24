@@ -493,8 +493,6 @@ typedef struct {
 #define CMD_INDEX_MASK 0x3F
 #define CMD_FLAG_MIMED 0x40 // queued by Mime (BattleActionMime)
 
-#define BATTTLE_SCENE 7
-
 typedef struct {
     MATRIX m;
     SVECTOR rot;
@@ -920,7 +918,6 @@ extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 extern s32 g_BattleStartMessage;
 extern BattleData g_BattleData;
 extern u8 g_BattlePartyIDs[]; // copy of Savemap.partyID taken when the battle starts
-// pending battle-start status flags, one bit per entry of battle_start_statuses in batini (bit 4 = full heal)
 extern BattleItemEntry g_BattleItemList[];
 
 // Scratch copy of a party member's save record, taken when g_BattleData.flags bit EVENT_BATTLE_SQUARE is set.

@@ -17,8 +17,8 @@ glabel BattleModelAddPrims
     sw         $ra, -0x20($sp)
     sw         $s7, -0x24($sp)
     sw         $fp, -0x28($sp)
-    lui        $v0, %hi(g_BattleModelPrimCounts)
-    ori        $v0, $v0, %lo(g_BattleModelPrimCounts)
+    lui        $v0, %hi(g_BattleTrianglesTested)
+    ori        $v0, $v0, %lo(g_BattleTrianglesTested)
     lhu        $s7, 0x0($v0)
     lhu        $fp, 0x2($v0)
     lw         $s0, 0x4($a0)
@@ -594,8 +594,8 @@ glabel BattleModelAddPrims
     bnez       $t8, .LBattleModelAddPrims_30
      addi      $t8, $t8, -0x1
 .LBattleModelAddPrims_35:
-    lui        $v0, %hi(g_BattleModelPrimCounts)
-    ori        $v0, $v0, %lo(g_BattleModelPrimCounts)
+    lui        $v0, %hi(g_BattleTrianglesTested)
+    ori        $v0, $v0, %lo(g_BattleTrianglesTested)
     sh         $s7, 0x0($v0)
     sh         $fp, 0x2($v0)
     lw         $fp, -0x28($sp)
@@ -798,7 +798,7 @@ glabel BattleModelFlipR13R23R33
      nop
 endlabel BattleModelFlipR13R23R33
 
-glabel BattleModelUpdateBoneHeight
+glabel BattleModelAddTexturePage
     lw         $v0, 0x0($a0)
     addiu      $a0, $a0, 0x4
     addu       $a0, $a0, $v0
@@ -808,9 +808,13 @@ glabel BattleModelUpdateBoneHeight
     sh         $v0, 0x2($a0)
     jr         $ra
      nop
-endlabel BattleModelUpdateBoneHeight
+endlabel BattleModelAddTexturePage
 
-# Triangles and quads drawn by BattleModelAddPrims, kept among the code
-.globl g_BattleModelPrimCounts
-g_BattleModelPrimCounts:
-    .word 0
+# Counted by BattleModelAddPrims and kept among the code: the triangles it was given and those that passed the
+# clipping. A quad counts as two. Only effects reset them.
+.globl g_BattleTrianglesTested
+g_BattleTrianglesTested:
+    .half 0
+.globl g_BattleTrianglesDrawn
+g_BattleTrianglesDrawn:
+    .half 0
