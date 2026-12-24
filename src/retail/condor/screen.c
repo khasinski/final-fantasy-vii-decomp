@@ -205,7 +205,7 @@ void CondorDrawScene(void) {
     }
     CondorAddMapOffset(2, 4, -CONDOR_VIEW_X, CONDOR_VIEW_Y);
     CondorDrawUnits(g_CondorDrawBuf->ot, g_CondorBufIdx);
-    g_CondorEffectDepth = 0;
+    g_CondorRingDepth = 0;
     CondorDrawRing(g_CondorDrawBuf->ot, g_CondorBufIdx);
     g_CondorDrawBuf->offsets[0].pos[0] = 0;
     g_CondorDrawBuf->offsets[0].pos[1] = g_CondorScreenY;
@@ -217,7 +217,7 @@ void CondorDrawScene(void) {
     CondorAddOffset(&g_CondorDrawBuf->ot[0], &g_CondorDrawBuf->offsets[3]);
     g_CondorDrawBuf->offsets[5].pos[0] = 0;
     g_CondorDrawBuf->offsets[5].pos[1] = g_CondorScreenY - 8;
-    CondorAddOffset(&g_CondorDrawBuf->ot[g_CondorEffectDepth + 32], &g_CondorDrawBuf->offsets[5]);
+    CondorAddOffset(&g_CondorDrawBuf->ot[g_CondorRingDepth + 32], &g_CondorDrawBuf->offsets[5]);
     explosion = g_CondorExplosions;
     poly = g_CondorDrawBuf->explosionPolys;
     for (i = 0; i < CONDOR_EXPLOSIONS; explosion++, i++, poly++) {

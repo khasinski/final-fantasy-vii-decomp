@@ -3,7 +3,7 @@
 
 #include "condor.h"
 
-// Sets the step to a vector with this angle and length.
+// Sets the step to a vector with this angle and length. Here the step is in whole pixels.
 static inline void CondorTurnStep(s32 angle, s16 length) {
     s32 step;
     s32 sine;

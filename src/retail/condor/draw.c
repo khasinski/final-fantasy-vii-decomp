@@ -52,7 +52,7 @@ typedef struct {
     /* 0x8 */ s32 depth;
 } CondorDrawScratch;
 
-#define CONDOR_SCRATCH ((CondorDrawScratch*)0x1F800000)
+#define CONDOR_SCRATCH ((CondorDrawScratch*)getScratchAddr(0))
 
 // Moves a matrix to an offset from the current one, and makes it the current one.
 static inline void CondorUseMatrix(MATRIX* matrix, SVECTOR* offset, s32* flag) {
@@ -257,8 +257,8 @@ void CondorDrawRing(u_long* ot, s32 bufIdx) {
                 CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
                 CondorUseMatrix(turnMatrix, &offset, &flag);
                 depth = CondorDrawUnitMesh(&g_CondorUnitMeshes[i], ot, bufIdx);
-                if (g_CondorEffectDepth < depth) {
-                    g_CondorEffectDepth = depth;
+                if (g_CondorRingDepth < depth) {
+                    g_CondorRingDepth = depth;
                 }
                 PopMatrix();
             }

@@ -283,7 +283,7 @@ s32 CondorLoadTimImage(u32 offset, s32 x, s32 y, s32 clutX, s32 clutY) {
 s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     TIM_IMAGE unused; // the frame of the original has room for one, as in CondorLoadTimImage
 
-    CondorLoadFileLzs(CONDOR_FILE_MAP_LEFT, 0x48000, (u_long*)CONDOR_FILE);
+    CondorLoadFileLzs(CONDOR_FILE_MAP_TOP, 0x48000, (u_long*)CONDOR_FILE);
 
     setRECT(&g_CondorUploadRect, clutX, clutY, 0x100, 1);
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_CLUT));
@@ -297,7 +297,7 @@ s32 CondorLoadMapVram(s32 x, s32 y, s32 clutX, s32 clutY) {
     LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_FILE + CONDOR_PIXELS));
     DrawSync(0);
 
-    CondorLoadFileLzs(CONDOR_FILE_MAP_RIGHT, 0x48000, (u_long*)CONDOR_FILE);
+    CondorLoadFileLzs(CONDOR_FILE_MAP_BOTTOM, 0x48000, (u_long*)CONDOR_FILE);
 
     setRECT(&g_CondorUploadRect, x + 0x100, y, 0x100, 0x200);
     LoadImage(&g_CondorUploadRect, (u_long*)CONDOR_FILE);

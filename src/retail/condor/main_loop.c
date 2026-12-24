@@ -13,7 +13,7 @@ static inline void CondorPlayMusic(s32 index) {
     u32 offset;
 
     offset = CondorAlign(CONDOR_MUSIC_OFFSETS[index]);
-    g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
+    g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
     g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
 }
 
@@ -22,13 +22,13 @@ static inline void CondorPlayBattleMusic(u8* file) {
     u32 offset;
 
     offset = CondorAlign(*(u32*)file);
-    g_AkaoCmd.opcode = CONDOR_SOUND_MUSIC;
+    g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
     g_CondorSoundParam1 = (s32)(file + offset);
 }
 
 static inline void CondorStopScreen(void) {
     DrawSync(0);
-    g_AkaoCmd.opcode = CONDOR_SOUND_STOP_ALL;
+    g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
     AkaoExec();
     SetDispMask(0);
 }
@@ -146,7 +146,7 @@ void CondorRunFrame(s16 input) {
         break;
     default:
         DrawSync(0);
-        g_AkaoCmd.opcode = CONDOR_SOUND_STOP_ALL;
+        g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
         AkaoExec();
         break;
     }

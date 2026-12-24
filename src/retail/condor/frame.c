@@ -30,11 +30,11 @@ void CondorStartDefeat(void) {
     if (g_CondorStageId == CONDOR_LAST_STAGE) {
         file = (u8*)CONDOR_SOUNDS;
         offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_LAST_DEFEAT]);
-        g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
+        g_CondorSoundCmd = AKAO_PLAY_MUSIC;
         g_CondorSoundParam1 = (s32)(file + offset);
     } else {
         offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_DEFEAT]);
-        g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
+        g_CondorSoundCmd = AKAO_PLAY_MUSIC;
         g_CondorSoundParam1 = CONDOR_SOUNDS + offset;
     }
     AkaoExec();
@@ -74,7 +74,7 @@ static inline void CondorStartVictory(void) {
     file = (u8*)CONDOR_SOUNDS;
     g_CondorUploadTextId = CONDOR_TEXT_VICTORY;
     offset = CondorAlign(CONDOR_MUSIC_OFFSETS[CONDOR_MUSIC_VICTORY]);
-    g_CondorSoundCmd = CONDOR_SOUND_MUSIC;
+    g_CondorSoundCmd = AKAO_PLAY_MUSIC;
     g_CondorSoundParam1 = (s32)(file + offset);
     AkaoExec();
     g_CondorSubMode = CONDOR_MODE_VICTORY;
