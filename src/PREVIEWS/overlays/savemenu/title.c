@@ -397,6 +397,7 @@ static s32 SaveWaitHwCardStatus(void) {
     }
 }
 
+// s32 return required for matching codegen (original omitted return type).
 static s32 SaveFetchCardStatus(s32 cardId) {
     s32 chan;
 

@@ -56,7 +56,7 @@ u8 g_FieldModelAnimStatus[16];
 u_long g_PartyPortraitClut[384];
 MovieFrameHeader* g_MovieFrameHeader;
 ResultsExp g_ResultsExp;
-u32 g_ResultsLevelExp[4][12];
+u32 g_ResultsLevelExp[4][12]; // linker-placed alias of g_ResultsExp.levelExp
 volatile s16 g_RenderBufferIndex;
 u8 g_FieldMapVars[256];
 s8 g_MenuPolyBuffers[2][0x3000];

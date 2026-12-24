@@ -892,6 +892,7 @@ static void SysMenuUpdateRewards(void) {
                    g_BattleRewards.items[g_RewardMenuTable.row - 1].id == -1) {
                 g_RewardMenuTable.row += dir;
             }
+            // Original redundant mask kept for matching codegen.
             if (g_Pad0KeysPressed & (g_Pad0KeysPressed & (PAD_CIRCLE | PAD_START))) {
                 if (g_RewardMenuTable.row == REWARD_ROW_TAKE_ALL) {
                     SysMenuSound(SFX_MENU_CURSOR_MOVE);

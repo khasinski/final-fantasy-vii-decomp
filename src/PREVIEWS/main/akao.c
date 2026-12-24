@@ -499,7 +499,7 @@ void AkaoMusicChannelsInit(void) {
             AkaoInstrInit(channel, 0x14);
             channel->volumeLevel = 0x3FFF0000;
             channel->volBalance = 0x4000;
-            channel->volPan = 0x4000;
+            channel->volPan = AKAO_PAN_CENTER << 8;
             channel->drumOffset = (u8*)g_AkaoMusicBuffer;
             channel->fineTuning = 0;
             channel->transpose = 0;
@@ -512,7 +512,7 @@ void AkaoMusicChannelsInit(void) {
             channel->volBalanceSlideSteps = 0;
             channel->volSlideSteps = 0;
             channel->volPanSlideSteps = 0;
-            channel->portamentoSteps = 0;
+            channel->portamentoSteps = 0; // original redundant store kept for matching codegen
             channel->updateFlags = 0;
             channel->loopId = 0;
             channel->sfxMask = 0;
@@ -2712,7 +2712,7 @@ void AkaoMusicUpdatePitchAndVol(AkaoChannel* channel, u32 mask, u16 voice) {
             channel->voiceAttr.vol_l = ((s32)baseVolume * g_AkaoLeftVolumeTable[modulation]) >> 15;
             rightVolume = ((s32)baseVolume * g_AkaoRightVolumeTable[modulation]) >> 15;
             channel->voiceAttr.vol_r = rightVolume;
-            if (mask & 0xAAAAAA) {
+            if (mask & AKAO_VOICES_ODD) {
                 channel->voiceAttr.vol_r = ~rightVolume;
             } else {
                 channel->voiceAttr.vol_l = ~(u16)channel->voiceAttr.vol_l;
@@ -2824,7 +2824,7 @@ void AkaoSoundUpdatePitchAndVol(AkaoChannel* channel, u32 mask) {
             channel->voiceAttr.vol_l = ((s32)baseVolume * g_AkaoLeftVolumeTable[pan]) >> 15;
             rightVolume = ((s32)baseVolume * g_AkaoRightVolumeTable[pan]) >> 15;
             channel->voiceAttr.vol_r = rightVolume;
-            if (mask & 0xAAAAAA) {
+            if (mask & AKAO_VOICES_ODD) {
                 channel->voiceAttr.vol_r = ~rightVolume;
             } else {
                 channel->voiceAttr.vol_l = ~(u16)channel->voiceAttr.vol_l;
@@ -4316,7 +4316,7 @@ static void AkaoOp_C5_NoiseOff(AkaoChannel* track, AkaoChannelConfig* config, u3
 static void AkaoOp_C6_PitchLfoOn(AkaoChannel* track, AkaoChannelConfig* config, u32 mask) {
     if (track->playingType == AKAO_MUSIC) {
         config->pitchLfoMask = mask | config->pitchLfoMask;
-    } else if (!(mask & 0x555555)) {
+    } else if (!(mask & AKAO_VOICES_EVEN)) {
         g_AkaoSfxLanes->pitchLfoMask |= mask;
     }
     AkaoUpdatePitchLfoVoices();

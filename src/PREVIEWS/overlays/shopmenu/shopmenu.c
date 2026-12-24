@@ -1908,6 +1908,7 @@ static inline s32 ShopAdd(s32 a, s32 b) { return a + b; }
 #define SHOP_LIST_INDEX i
 #endif
 
+// s32 return required for matching codegen (original omitted return type).
 static s32 ShopUpdate(s32 frame) {
 #ifdef SHOP_VERTICAL
     s32 optionX;

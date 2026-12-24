@@ -574,6 +574,7 @@ static inline s32 ArrangeRowY(s32 row) { return row * 12 + 6; }
 static inline s32 ArrangeRowY(s32 row) { return row * 12 + 8; }
 #endif
 
+// s32 return required for matching codegen (original omitted return type).
 s32 ITEMMENU_Update(s32 frame) {
     MenuRect panel;
     RECT rect;

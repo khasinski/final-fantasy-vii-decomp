@@ -223,7 +223,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             DsChangeStartFrame();
             if (pad0_raw == PAD_SOFT_RESET) {
                 skip = 1;
-                goto fade_out;
+                goto fade_out; // skips the second wait-for-lid-close loop
             }
             if (pad0_pressed & PAD_ANY_BUTTON) {
                 goto fade_out;
