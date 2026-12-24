@@ -11,18 +11,18 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
+    SVECTOR targetPos; // of the attack: where the target is
     s16 angle;
-    s16 radius;
+    s16 pad16;
     s16 speed;
     s16 kind; // of a sparkle: its picture. Only kind 0 is started, never the splash
     s16 target;
-    s16 caster;
+    s16 pad1E;
 } MagicPowderEffect;
 
 // Slots of their own, laid out like those of the effects.
 typedef struct {
-    s16 state; // 1 while in use, EFFECT_DONE at its end
+    s16 state; // 0 when free, 1 while in use, EFFECT_DONE at its end
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
@@ -39,10 +39,7 @@ extern s16 g_MagicOrbIndex;
 extern s16 g_MagicFlashDone;
 
 void MagicDrawFlash(void);
-void MagicDrawSparkle(void);
-void MagicDrawRing(void);
 void MagicDrawOrb(void);
-void MagicUpdateThread(void);
 void MagicUpdatePath(void);
 s16 MagicAddOrb(void);
 

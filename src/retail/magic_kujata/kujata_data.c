@@ -1,8 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The descriptors and settings of the effect kujata, after its pictures and models.
+// The descriptors and settings of the effect kujata, after its pictures, models and animations.
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
-#include "../magic/effect_prims.h"
 #include "../magic/kujata.h"
 
 #define UV(u, v) ((u) | (v) << 8)
@@ -32,7 +31,7 @@ extern s32 g_KujataSphereCoreModel[];
 extern s32 g_KujataBoltModel[];
 extern u8 g_KujataTexture[];
 
-SpriteAnim* g_MagicSmokeFrames[16] = {
+SpriteAnim* g_MagicSmokeFrames[KUJATA_SMOKE_FRAMES] = {
     &g_KujataSmokeAnim0,
     &g_KujataSmokeAnim1,
     &g_KujataSmokeAnim2,
@@ -56,7 +55,7 @@ ModelRenderDesc g_MagicIceRingModel = {g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0
 MATRIX g_MagicIceRingBase = {IDENTITY_ROTATION, {0, 0, 0}};
 MATRIX g_MagicSpriteMatrix = {0};
 SpriteRenderDesc g_MagicShardGlint = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicStageModel = {NULL, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicPitModel = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
@@ -274,9 +273,9 @@ ModelRenderDesc g_MagicSphereModel = {
 ModelRenderDesc g_MagicSphereCoreModel = {
     g_KujataSphereCoreModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicSphereMatA = {IDENTITY_ROTATION, {0, 0, -5000}};
-MATRIX g_MagicSphereMatB = {IDENTITY_ROTATION, {0, 0, -5000}};
-MATRIX g_MagicSphereCoreMat = {IDENTITY_ROTATION, {0, 0, -5000}};
+MATRIX g_MagicSphereMatA = {IDENTITY_ROTATION, {0, 0, KUJATA_SCENE_Z}};
+MATRIX g_MagicSphereMatB = {IDENTITY_ROTATION, {0, 0, KUJATA_SCENE_Z}};
+MATRIX g_MagicSphereCoreMat = {IDENTITY_ROTATION, {0, 0, KUJATA_SCENE_Z}};
 ScaleWork* g_MagicSphereWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBoltModel = {
     g_KujataBoltModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -285,21 +284,21 @@ ScaleWork* g_MagicBoltWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBoltFlashModel = {
     g_KujataFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KujataWaveGrid* g_MagicWaveGrid = (KujataWaveGrid*)g_KujataTexture;
+KujataWaveGrid* g_MagicWaveGrid = (KujataWaveGrid*)g_KujataTexture; // reuses TIM buffer after VRAM upload
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x400}, {0, 0x400, 0}}, {0, -1250, 0x3000}};
 MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {768, 0, 256, 256};
 s32 g_MagicWaveQuadPage = 0;
 CVECTOR g_MagicWaveColor = {128, 128, 128, 0};
-KujataWaveWork* g_MagicWaveWork = (KujataWaveWork*)getScratchAddr(0);
+ProjectWork* g_MagicWaveWork = (ProjectWork*)getScratchAddr(0);
 KujataFloatWork* g_MagicFloatWork = (KujataFloatWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBodyModel = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
-MATRIX g_MagicBodyMat = {{{0x4000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x6000}}, {0, 0, -5000}};
+MATRIX g_MagicBodyMat = {{{0x4000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x6000}}, {0, 0, KUJATA_SCENE_Z}};
 MATRIX* g_MagicBodyWork = (MATRIX*)getScratchAddr(0);
 CVECTOR g_MagicStageColors[3] = {{0, 48, 128, 0}, {128, 0, 0, 0}, {0, 0, 0, 0}};
-SVECTOR g_MagicBodyStart = {0, 0, -5000};
+SVECTOR g_MagicBodyStart = {0, 0, KUJATA_SCENE_Z};
 KujataBodyStartWork* g_MagicBodyStartWork = (KujataBodyStartWork*)getScratchAddr(0);
 // not used
 char g_MagicUnusedTimPath[] = "j:/data/kujata/kujata2.tim";

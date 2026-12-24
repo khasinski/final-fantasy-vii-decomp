@@ -178,7 +178,7 @@ void MagicEmitInwardRays(void) {
         } else if ((frame -= 30) < 56) {
             rate = 0x400;
         } else if ((frame -= 56) < 37) {
-            rate = 0x400 + ((-0x400 * ((frame << 12) / 37)) >> 12);
+            rate = LERP(0x400, 0, (frame << 12) / 37);
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -241,7 +241,7 @@ void MagicEmitOutwardRays(void) {
             rate = 0x300;
         } else if ((frame -= 132) < 15) {
             t = (frame << 12) / 15;
-            rate = 0x300 + ((-0x300 * t) >> 12);
+            rate = LERP(0x300, 0, t);
         } else {
             effect->startFrame = EFFECT_DONE;
             return;

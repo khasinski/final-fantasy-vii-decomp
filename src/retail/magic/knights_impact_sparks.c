@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "knights.h"
+#include "knights_attack.h"
 
-extern KnightEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicEmber;
 extern SpriteAnim g_MagicEmberFrames;
 

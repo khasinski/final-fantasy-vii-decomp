@@ -6,8 +6,6 @@ extern KnightOrbitWork* g_MagicOrbitWork;
 extern s32 g_MagicOrbitRadius;
 extern s32 g_MagicOrbitAngle;
 
-void MagicTriggerSlashRingA(void);
-
 // The first knight comes on a circle, cuts and leaves on an ellipse.
 void MagicUpdateFirstKnight(void) {
     KnightEffect* effect = CURRENT_EFFECT;

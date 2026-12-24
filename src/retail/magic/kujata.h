@@ -37,12 +37,6 @@ typedef struct {
 } KujataWaveGrid;
 
 typedef struct {
-    s32 otz;
-    long p;
-    long flag;
-} KujataWaveWork;
-
-typedef struct {
     SVECTOR center;
     VECTOR offset;
 } KujataFloatWork;
@@ -57,7 +51,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR rot; // the flames keep their direction here
-    s16 scale;
+    s16 scale;   // of a flame: bounce peak height
     s16 speed;
     s16 pad18[4];
 } KujataEffect;
@@ -172,7 +166,7 @@ extern ModelRenderDesc g_MagicBoltFlashModel;
 extern KujataWaveGrid* g_MagicWaveGrid;
 extern s32 g_MagicWaveQuadPage;
 extern CVECTOR g_MagicWaveColor;
-extern KujataWaveWork* g_MagicWaveWork;
+extern ProjectWork* g_MagicWaveWork;
 extern KujataFloatWork* g_MagicFloatWork;
 extern CVECTOR g_MagicStageColors[3];
 extern SVECTOR g_MagicBodyStart;
@@ -215,7 +209,7 @@ extern MATRIX g_MagicSphereMatA;
 extern MATRIX g_MagicSphereMatB;
 extern MATRIX g_MagicSphereCoreMat;
 extern ScaleWork* g_MagicSphereWork;
-extern u_long g_MagicTimData[];
+extern u_long g_MagicTimData[]; // reused as scratch storage for shard/wave buffers after VRAM upload
 extern s32 g_MagicTargetMask;
 extern s16 g_MagicCamScriptA[];
 extern s16 g_MagicCamScriptB[];

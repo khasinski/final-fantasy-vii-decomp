@@ -63,7 +63,7 @@ void MagicUpdateFallingTarget(void) {
             g_MagicShadowWork->rot.vx = g_MagicShadowWork->rot.vy = g_MagicShadowWork->rot.vz = 0;
             RotMatrixYXZ(&g_MagicShadowWork->rot, &g_MagicShadowWork->mat);
             if (model->shadowOffsetZ == -1) {
-                g_MagicShadowWork->mat.t[0] = g_MagicShadowWork->mat.t[1] = -effect->pos.vy;
+                g_MagicShadowWork->mat.t[0] = g_MagicShadowWork->mat.t[1] = -effect->pos.vy; // original quirk: X gets -vy
                 g_MagicShadowWork->mat.t[2] = 0;
             } else {
                 g_MagicShadowWork->mat.t[0] = model->boneTransforms[0].trans.vx;

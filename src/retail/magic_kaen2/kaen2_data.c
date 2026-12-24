@@ -3,6 +3,7 @@
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
+#include "../magic/kaen2.h"
 
 extern s32 g_Kaen2BallModel1[];
 extern s32 g_Kaen2BallModel2[];
@@ -43,7 +44,7 @@ static SPRITE_ANIM(16) s_BlastAnim1 = {
 
 static SPRITE_ANIM(20) s_DebrisAnim = DEBRIS_ANIM(SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), PALETTE(0));
 
-SpriteRenderDesc g_MagicBlast = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBlast = {NULL, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicBlastFrames[3] = {
     (SpriteAnim*)&s_BlastAnim0,
     (SpriteAnim*)&s_BlastAnim1,
@@ -52,9 +53,9 @@ SpriteAnim* g_MagicBlastFrames[3] = {
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 SVECTOR g_MagicBallRotation = {-0x400, 0, 0};
 VECTOR g_MagicBallScale = {0x800, 0xC00, 0x800};
-ModelRenderDesc g_MagicBall = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicBall = {NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-s32* g_MagicBallModels[8] = {
+s32* g_MagicBallModels[BALL_FRAMES] = {
     g_Kaen2BallModel1, g_Kaen2BallModel2, g_Kaen2BallModel3, g_Kaen2BallModel4, g_Kaen2BallModel5, g_Kaen2BallModel6,
     g_Kaen2BallModel7, g_Kaen2BallModel8,
 };

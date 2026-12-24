@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
-#include "effect_prims.h"
 
 void MagicResetSmoke(void) {
     s32 i;
@@ -31,7 +30,7 @@ void MagicDrawSmoke(void) {
     g_MagicSmokeWork->mat.m[0][0] = g_MagicSmokeWork->mat.m[1][1] = g_MagicSmokeWork->mat.m[2][2] = 0x2800;
     g_MagicSmokeWork->mat.m[0][1] = g_MagicSmokeWork->mat.m[0][2] = g_MagicSmokeWork->mat.m[1][0] =
         g_MagicSmokeWork->mat.m[1][2] = g_MagicSmokeWork->mat.m[2][0] = g_MagicSmokeWork->mat.m[2][1] = 0;
-    *(u32*)&g_MagicSmokeWork->sprite.color = FT4_GREY_TRANS;
+    PRIM_WORD(g_MagicSmokeWork->sprite.color) = FT4_GREY_TRANS;
     g_MagicSmokeWork->sprite.frameIndex = 0;
 
     count = 0;

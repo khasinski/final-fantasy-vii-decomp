@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-#include "effect_prims.h"
 
 #define COIN_FRAMES 30
 #define COINS_PER_FRAME 3

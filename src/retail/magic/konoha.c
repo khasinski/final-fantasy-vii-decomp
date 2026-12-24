@@ -120,7 +120,7 @@ void MagicUpdateAttack(void) {
             leaf->pos.vy = -i * 40;
             leaf->pos.vz = effect->pos.vz;
             leaf->velocity.vx = velocity.vx;
-            leaf->velocity.vy = velocity.vy;
+            leaf->velocity.vy = velocity.vy; // uninitialized in original; overwritten at SCATTER_FRAME before read
             leaf->velocity.vz = velocity.vz;
         }
     }

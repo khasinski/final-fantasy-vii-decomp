@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 #include "effect_data.h"
-#include "effect_prims.h"
 
 // The texture is the picture of the ground that MagicCopyGround took.
 void MagicInitWaveGrid(void) {
@@ -29,7 +28,7 @@ void MagicInitWaveGrid(void) {
             angle = j << 8;
             nextAngle = (j + 1) << 8;
             for (k = 0; k < 2; k++) {
-                *(u32*)&quad->prims[k].tag = PRIM_LENGTH(9);
+                PRIM_WORD(quad->prims[k].tag) = PRIM_LENGTH(9);
                 quad->prims[k].u0 = ((radius * rsin(angle)) >> 12) + 128;
                 quad->prims[k].v0 = ((radius * rcos(angle)) >> 12) + 128;
                 quad->prims[k].u1 = ((radius * rsin(nextAngle)) >> 12) + 128;
@@ -114,7 +113,7 @@ void MagicUpdateWave(void) {
         }
         SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
         DpqColor(&g_MagicWaveColor, g_BattleStageTint.level, &color);
-        *(u32*)&color = (*(u32*)&color & 0xFFFFFF) | PRIM_POLY_FT4 << 24;
+        PRIM_WORD(color) = (PRIM_WORD(color) & 0xFFFFFF) | PRIM_POLY_FT4 << 24;
         SetRotMatrix(&g_MagicView);
         SetTransMatrix(&g_MagicView);
         for (i = 0; i < KUJATA_WAVE_RINGS; i++) {
@@ -127,7 +126,7 @@ void MagicUpdateWave(void) {
                                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
                                 &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
                 if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
-                    *(u32*)&quad->prims[g_MagicWaveQuadPage].r0 = *(u32*)&color;
+                    PRIM_WORD(quad->prims[g_MagicWaveQuadPage].r0) = PRIM_WORD(color);
                     AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
                 }
             }

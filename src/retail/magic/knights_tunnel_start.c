@@ -36,7 +36,7 @@ void MagicDrawTunnelMist(void) {
         SET_GREY(g_MagicMistTile.color, 0x80);
     } else if ((frame -= effect->u.time.hold) < effect->u.time.fadeOut) {
         t = (frame << 12) / effect->u.time.fadeOut;
-        SET_GREY(g_MagicMistTile.color, 0x80 + ((-0x80 * t) >> 12));
+        SET_GREY(g_MagicMistTile.color, LERP(0x80, 0, t));
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -148,8 +148,8 @@ void MagicDrawTunnelPulse(void) {
         size = 0x40;
     } else if ((frame -= PULSE_FADE_IN) < PULSE_FRAMES) {
         t = (frame << 12) / PULSE_FRAMES;
-        size = 0x40 + ((0x10 * t) >> 12);
-        pulse = -0x800 + ((0x1800 * ((rsin(((frame % PULSE_PERIOD) << 12) / PULSE_PERIOD) + 0x1000) / 2)) >> 12);
+        size = LERP(0x40, 0x50, t);
+        pulse = LERP(-0x800, 0x1000, (rsin(((frame % PULSE_PERIOD) << 12) / PULSE_PERIOD) + 0x1000) / 2);
         size = (size * (0x1000 + ((pulse * t) >> 12))) >> 12;
         if (frame < PULSE_FRAMES - PULSE_FADE_OUT) {
             g_MagicPulse.color = 0;

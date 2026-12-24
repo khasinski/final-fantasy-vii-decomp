@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 #include "model_prims.h"
-#include "effect_prims.h"
 
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
@@ -39,7 +38,6 @@ extern s32 g_MagicShardPage;
 extern TILE g_MagicShardTiles[2];
 extern KnightSpinWork* g_MagicShatterWork;
 
-void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim);
 void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);
 
 void MagicInitShards(void) {
@@ -204,7 +202,7 @@ void MagicDrawShatter(void) {
     frame = effect->frame;
     if (frame < 30) {
         MagicShakeShards(&g_MagicShatterWork->mat, frame);
-        *(u32*)&g_MagicShardTiles[g_MagicShardPage].r0 = (PRIM_TILE | PRIM_TRANS) << 24 | 0x808080;
+        PRIM_WORD(g_MagicShardTiles[g_MagicShardPage].r0) = (PRIM_TILE | PRIM_TRANS) << 24 | 0x808080;
     } else if ((frame -= 30) < 45) {
         if (frame == 0) {
             for (i = 0; i < SHARD_COUNT; i++) {

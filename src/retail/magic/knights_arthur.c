@@ -14,8 +14,6 @@ extern MATRIX g_MagicArthurBeamScale;
 extern KnightBeamWork* g_MagicArthurBeamWork;
 extern KnightTrailDesc g_MagicArthurTrail;
 
-void MagicDrawArthurFlash(void);
-
 void MagicSpawnArthurRing(s32 actor) {
     SVECTOR pos;
 
@@ -35,8 +33,8 @@ void MagicDrawArthurBeams(void) {
             (MagicEaseCamera(t, 0x1F0) * 0x400) >> 12;
     } else if ((frame -= 5) < 20) {
         t = (frame << 12) / 20;
-        g_MagicArthurBeamScale.m[0][0] = 0x400 + ((0x7C00 * MagicEaseCamera(t, -0x1F0)) >> 12);
-        g_MagicArthurBeamScale.m[1][1] = 0x400 + ((-0x400 * MagicEaseCamera(t, 0x4FF)) >> 12);
+        g_MagicArthurBeamScale.m[0][0] = LERP(0x400, 0x8000, MagicEaseCamera(t, -0x1F0));
+        g_MagicArthurBeamScale.m[1][1] = LERP(0x400, 0, MagicEaseCamera(t, 0x4FF));
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -84,7 +82,7 @@ s32 MagicUpdateArthur(void) {
                 knight->rot.vy = 0x800;
             }
             t = MagicEaseCamera((frame << 12) / 48, 0x180);
-            knight->pos.vy = 10000 + ((-12000 * t) >> 12);
+            knight->pos.vy = LERP(10000, -2000, t);
             knight->fade = 0x1000 - t;
             knight->scale = t;
         } else if ((frame -= 48) < 18) {

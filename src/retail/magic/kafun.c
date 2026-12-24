@@ -10,7 +10,7 @@ void MagicDrawMist(void) {
     MATRIX matrix = g_MagicIdentity;
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
-    scale.vx = scale.vy = scale.vz = effect->length;
+    scale.vx = scale.vy = scale.vz = effect->length; // uniform mist scale
     ScaleMatrix(&matrix, &scale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -20,7 +20,7 @@ void MagicDrawMist(void) {
     g_MagicMist.color.r = g_MagicMist.color.g = g_MagicMist.color.b = effect->look * 12;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMist, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->angle;
+        effect->pos.vx += effect->angle; // 2D drift step
         effect->pos.vy += effect->angle;
         if (effect->frame < CLOUD_FADE_IN) {
             effect->look++;

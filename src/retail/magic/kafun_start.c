@@ -45,8 +45,8 @@ void MagicUpdateAttack(void) {
         child->pos.vx = 0;
         child->pos.vy = -100;
         child->pos.vz = 2000;
-        child->length = 0xF00;
-        child->angle = 6;
+        child->length = 0xF00; // uniform mist scale
+        child->angle = 6;      // 2D drift step
         child->look = 0;
     }
     if (effect->frame == HIT_FRAME) {

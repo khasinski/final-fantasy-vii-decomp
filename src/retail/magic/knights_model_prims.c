@@ -6,7 +6,7 @@
 
 #define VIEW_WIDTH 320
 #define VIEW_HEIGHT 166
-#define TUNNEL_TPAGE TPAGE(0, 1, 768, 0)
+#define TUNNEL_TPAGE PAGE(1, 768, 0)
 
 #define FLIP_V(poly, field) (poly)->field = ~((poly)->field + 2)
 

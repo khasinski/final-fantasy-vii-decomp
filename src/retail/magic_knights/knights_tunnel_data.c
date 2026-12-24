@@ -41,7 +41,7 @@ ModelRenderDesc g_MagicOutwardRay = {
 KnightSpinWork* g_MagicOutwardRayWork = (KnightSpinWork*)getScratchAddr(0);
 s32 g_MagicOutwardRayRest = 0;
 MagicTileDesc g_MagicMistTile = {
-    0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), {128, 128, 128, PRIM_SPRT}, TPAGE(0, 1, 768, 0), getClut(128, 480),
+    0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), {128, 128, 128, PRIM_SPRT}, PAGE(1, 768, 0), PALETTE(0),
 };
 s32 g_MagicMistScroll = 0;
 ModelRenderDesc g_MagicTunnelGlow = {

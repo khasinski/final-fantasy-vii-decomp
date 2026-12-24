@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect kinzan, after its pictures and models.
+// The animations, descriptors and settings of the effect kinzan, after its pictures.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 static SPRITE_ANIM(4) s_CoinAnim = {
     SPRITE_ANIM_MARK, 4, {

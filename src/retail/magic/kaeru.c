@@ -4,10 +4,12 @@
 
 #define PUFFS_START 18
 #define PUFFS_END 54
+#define PUFF_LAST_FRAME 11
 #define HIT_FRAME 30
 #define SMOKE_FRAMES 60
 #define NOTES_END 21
 #define NOTE_FADE 8 // the frame in which a note begins to fade
+#define NOTE_LAST_FRAME 12
 
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicNote;
@@ -30,7 +32,7 @@ void MagicDrawPuffs(void) {
             index = 0;
         }
     }
-    if (effect->frame >= 11) {
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -54,11 +56,11 @@ void MagicUpdatePuffs(void) {
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
         puffs->firstPuff = index;
         for (i = 0; i < PUFFS_PER_FRAME; i++) {
-            scale = rand() % 4096 + 0x800;
+            scale = rand() % 0x1000 + 0x800;
             g_MagicPuffs[index].vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicPuffs[index].vy = -(rand() % effect->height);
             g_MagicPuffs[index].vz = effect->pos.vz + rand() % effect->width - effect->radius;
-            g_MagicPuffs[index].pad = (effect->scale * scale) >> 12;
+            g_MagicPuffs[index].pad = FIXED_MUL(effect->scale, scale);
             index++;
             if (index >= PUFF_COUNT) {
                 index = 0;
@@ -103,7 +105,7 @@ void MagicDrawNote(void) {
     }
     BattleSetBillboardMatrix(&pos, effect->scale, -(effect->scale >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNote, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 12) {
+    if (effect->frame >= NOTE_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

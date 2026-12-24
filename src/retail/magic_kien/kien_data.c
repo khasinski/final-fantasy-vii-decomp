@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect kien, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/kien.h"
 #include "../magic/slash_anims.h"
 
 extern s32 g_KienBladeModel[];
@@ -23,7 +24,7 @@ static SPRITE_ANIM(8) s_BurstAnim = {
 
 MATRIX g_MagicBurstMatrix = {0};
 SpriteRenderDesc g_MagicBurst = {(SpriteAnim*)&s_BurstAnim, {96, 96, 96, SPRITE_POLY}};
-SpriteAnim* g_MagicAnimations[6] = {
+SpriteAnim* g_MagicAnimations[SLASH_KINDS] = {
     (SpriteAnim*)&s_SequenceAnim0,
     (SpriteAnim*)&s_SequenceAnim1,
     (SpriteAnim*)&s_SequenceAnim2,

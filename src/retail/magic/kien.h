@@ -15,6 +15,8 @@ typedef struct {
     s16 pad1C[2];
 } MagicBladeEffect;
 
+#define SLASH_KINDS 6
+
 extern MagicBladeEffect g_BattleEffectSlots[];
 
 void MagicDrawBurst(void);

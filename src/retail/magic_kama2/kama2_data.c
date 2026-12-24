@@ -12,7 +12,7 @@ static SPRITE_ANIM(8) s_PuffAnim = {
 
 #include "../magic/slash_anims.h"
 
-SpriteRenderDesc g_MagicSequence = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSequence = {NULL, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[5] = {
     (SpriteAnim*)&s_SequenceAnim0,
     (SpriteAnim*)&s_SequenceAnim1,

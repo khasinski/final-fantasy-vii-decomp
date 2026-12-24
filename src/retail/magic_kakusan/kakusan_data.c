@@ -113,7 +113,7 @@ static SPRITE_ANIM(8) s_ImpactExactAnim = {
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s32 g_MagicGlowLevel = 8;
-SpriteRenderDesc g_MagicRay = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicRay = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicRayScale = {0x1000, 0x1000, 0x1000};
 // The pictures of a ray by its age. They count from 1, so the first picture is never seen, and the last
 // number is past the end: it falls on the mark of the next animation, which draws nothing.
@@ -121,7 +121,7 @@ static s16 s_LongRaySteps[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 
 static s16 s_ShortRaySteps[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
 s16* g_MagicRaySteps[2] = {s_LongRaySteps, s_ShortRaySteps};
 SpriteRenderDesc g_MagicFlare = {(SpriteAnim*)&s_FlareAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicMuzzle = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicMuzzle = {NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicMuzzleModels[4] = {
     g_KakusanMuzzleModel1, g_KakusanMuzzleModel2, g_KakusanMuzzleModel3, g_KakusanMuzzleModel4,
 };

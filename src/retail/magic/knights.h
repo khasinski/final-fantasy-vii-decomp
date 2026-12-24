@@ -77,7 +77,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR rot; // of a picture: its velocity
+    SVECTOR rot; // of a picture, ember or sparkle: its velocity
     KnightModel* knight;
     s16 pad18[4];
 } KnightEffect;
@@ -149,8 +149,10 @@ extern void* g_MagicTunnelPrim; // the first two segments of a frame have their 
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
 void MagicGetKnightPart(MATRIX* bone, SVECTOR* pos);
+void MagicInitKnightSkeleton(KnightSkeletonInit* init, KnightModel* knight);
 void MagicDrawKnight(KnightModel* knight);
 void MagicStepKnightSkeleton(KnightModel* knight);
+void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim);
 void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()); // none of their results is used
 void MagicSpawnSwordTrail(KnightModel* knight, s32 duration, KnightTrailDesc* desc);
 void MagicDrawEmber(void);
@@ -188,17 +190,17 @@ void MagicDrawShatter(void);
 // Looks where the targets are and starts a ring of a slash at each of them.
 #define TRIGGER_SLASH_RINGS(effect, spawn)                                                                             \
     if (!g_BattlePaused) {                                                                                             \
-        if (effect->frame == 0) {                                                                                      \
+        if ((effect)->frame == 0) {                                                                                    \
             s32 i;                                                                                                     \
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                   \
                 if ((g_MagicTargets >> i) & 1) {                                                                       \
-                    MagicGetBoneLocalPos(i, FIRST_BONE(i), &g_MagicTargetPos[i]);                   \
+                    MagicGetBoneLocalPos(i, FIRST_BONE(i), &g_MagicTargetPos[i]);                                      \
                 }                                                                                                      \
             }                                                                                                          \
         }                                                                                                              \
         MagicAnimationRegister(g_MagicTargets, 0, 0, spawn);                                                           \
-        if (++effect->frame > 0) {                                                                                     \
-            effect->startFrame = EFFECT_DONE;                                                                          \
+        if (++(effect)->frame > 0) {                                                                                   \
+            (effect)->startFrame = EFFECT_DONE;                                                                        \
         }                                                                                                              \
     }
 

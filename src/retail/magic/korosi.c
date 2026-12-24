@@ -11,7 +11,9 @@
 #define ATTACK_FRAMES 40
 #define SKULL_FADE_IN 6
 #define SKULL_FADE_OUT 17
+#define SKULL_FRAMES 25
 #define SKULL_LEVEL 0x60
+#define STAB_FRAMES 11
 
 typedef struct {
     s16 startFrame;
@@ -55,7 +57,7 @@ void MagicDrawSkull(void) {
         mode++;
     }
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSkull, g_cDb->ot, 12, mode);
-    if (effect->frame >= 25) {
+    if (effect->frame >= SKULL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -69,7 +71,7 @@ void MagicDrawStab(void) {
     g_MagicStab.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStab, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 11) {
+    if (effect->frame >= STAB_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

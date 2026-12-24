@@ -31,7 +31,7 @@ void MagicDrawSlashRing(void) {
     g_MagicRingWork->mat.t[2] = effect->pos.vz;
 
     e = MagicEaseCamera(t, desc->scaleWeight);
-    s = desc->scaleStart + (((desc->scaleEnd - desc->scaleStart) * e) >> 12);
+    s = LERP(desc->scaleStart, desc->scaleEnd, e);
     g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vy = g_MagicRingWork->scale.vz = s;
     ScaleMatrix(&g_MagicRingWork->mat, &g_MagicRingWork->scale);
 

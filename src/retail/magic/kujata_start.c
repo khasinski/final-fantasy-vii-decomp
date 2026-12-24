@@ -7,10 +7,11 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     g_MagicTargetMask = targetMask;
     BattleEntityGetCenter(targetMask, &center);
-    if (center.vz < g_BattleModels[caster].rootTrans.vz) {
+    if (center.vz < MODEL_POS(caster)->vz) {
         g_MagicPlaceAngle.vy = 0x800;
     }
     RotMatrixYXZ(&g_MagicPlaceAngle, &g_MagicPlace);
+    // Reuses TIM upload buffer as scratch storage for shard vectors.
     g_MagicShardBurst = (SVECTOR*)g_MagicTimData;
     g_MagicShardPlaces = (SVECTOR*)g_MagicTimData + KUJATA_SHARDS;
     g_MagicPlace.t[2] = center.vz;

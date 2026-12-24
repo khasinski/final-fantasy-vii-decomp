@@ -36,7 +36,4 @@ extern ModelRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicGlow;
 extern s32* g_MagicBallModels[BALL_FRAMES];
 
-void MagicUpdateFlames(void);
-void MagicDrawBlast(void);
-
 #endif

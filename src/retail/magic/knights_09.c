@@ -128,7 +128,7 @@ void MagicCastKnight9(void) {
             child->path.vy = -child->pos.vy / 30;
             child->path.vz = -child->pos.vz / 30;
         }
-        if (effect->frame >= 30 && effect->frame < 40) {
+        if (effect->frame >= 30 && effect->frame < 40) { // frames 36..39 unreachable (ends at frame 35)
             for (rate = WITH_FRACTION(0x80, effect->frame - 30); rate >= ONE_PIECE; rate -= ONE_PIECE) {
                 child = (KnightShard*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
                 child->pos.vx = rand() % 6000 - 3000;

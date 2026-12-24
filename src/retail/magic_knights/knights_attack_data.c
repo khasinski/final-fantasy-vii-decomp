@@ -13,7 +13,6 @@
 #define KNIGHT_CAM_RELEASE(path, frames) (path) | 11, frames
 
 typedef struct KnightBeamWork KnightBeamWork; // of knights_arthur.c
-typedef struct KnightDebrisWork KnightDebrisWork; // of knights_debris.c
 typedef struct KnightModelSparkWork KnightModelSparkWork; // of knights_spark.c
 typedef struct KnightModelWork KnightModelWork; // of knights_model.c
 typedef struct KnightPillarWork KnightPillarWork; // of knights_pillar.c
@@ -66,7 +65,7 @@ MATRIX g_MagicSpriteMatrix = {0};
 SVECTOR* g_MagicScrollCorners = (SVECTOR*)getScratchAddr(192);
 KnightShardWork* g_MagicShardWork = (KnightShardWork*)getScratchAddr(192);
 KnightShiftWork* g_MagicShiftWork = (KnightShiftWork*)getScratchAddr(192);
-ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicStageModel = {NULL, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};
 POLY_FT4 g_MagicBgPoly = {PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS, 0, 0, 127, 243, 0, 0, 0, 127, 243,
     TPAGE(2, 1, 0, 256), 0, 0, 127, 243, 0, 0, 0, 127, 243, 0};
@@ -214,7 +213,7 @@ ModelRenderDesc g_MagicPillar = {
 };
 MATRIX g_MagicPillarScale = {{{12114, 0, 0}, {0, 12114, 0}, {0, 0, 12114}}, {0, 0, 0}};
 KnightPillarWork* g_MagicPillarWork = (KnightPillarWork*)getScratchAddr(0);
-KnightDebrisWork* g_MagicDebrisWork = (KnightDebrisWork*)getScratchAddr(0);
+ProjectWork* g_MagicDebrisWork = (ProjectWork*)getScratchAddr(0);
 s32 g_MagicDebrisAmount = 0;
 ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
 KnightSpinWork* g_MagicShadowWork = (KnightSpinWork*)getScratchAddr(0);
@@ -222,12 +221,12 @@ SVECTOR g_MagicSparkLine[3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
 KnightModelSparkWork* g_MagicSparkWork = (KnightModelSparkWork*)getScratchAddr(0);
 MATRIX g_MagicIdentity = {IDENTITY_ROTATION, {0, 0, 0}};
 KnightTrailWork* g_MagicTrailWork = (KnightTrailWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicKnightRender = {0, MODEL_DEPTH_CUE, 0, 0x800, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicKnightRender = {NULL, MODEL_DEPTH_CUE, 0, 0x800, TPAGE(0, 1, 0, 0), 0};
 KnightModelWork* g_MagicKnightWork = (KnightModelWork*)getScratchAddr(0);
 s32 g_MagicKnightCount = 0;
 s32 g_MagicTargetCursor = 0;
 SpriteRenderDesc g_MagicEmber = {&g_MagicEmberFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicRingRender = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicRingRender = {NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 KnightRingWork* g_MagicRingWork = (KnightRingWork*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDescA = {g_KnightsRingDescAModel, 10, 0, 4096, 672, 2048, 928, 8192, 767, {0, 0, 0}, -1};
 KnightTrailDesc g_MagicFirstTrail = {{{0, 0, -2000}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
@@ -304,7 +303,7 @@ ModelRenderDesc g_MagicArthurFlash = {
     g_KnightsArthurFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicArthurFlashScale = {{{0x100, 0, 0}, {0, 0x100, 0}, {0, 0, 0x100}}, {0, -120, 0x200}};
-KnightRingDesc g_MagicArthurRing = {g_KnightsRingDesc4Model, 12, 0, 8192, 672, 2048, 928, 0, 0, {0, 0, 1024}};
+KnightRingDesc g_MagicArthurRing = {g_KnightsRingDesc4Model, 12, 0, 8192, 672, 2048, 928, 0, 0, {0, 0, 1024}, 0};
 ModelRenderDesc g_MagicArthurBeam = {
     g_MagicPulseHalo, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

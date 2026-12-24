@@ -30,7 +30,7 @@ s32 MagicUpdateKnight8(void) {
     } else {
         knight->flags |= KNIGHT_IN_VIEW;
     }
-    if (effect->frame == 5) {
+    if (effect->frame == 5) { // original quirk: not guarded by !g_BattlePaused
         MagicSpawnSwordTrail(knight, 46, &g_MagicTrail8A);
         MagicSpawnSwordTrail(knight, 46, &g_MagicTrail8B);
     }

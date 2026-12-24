@@ -22,13 +22,13 @@ static SPRITE_ANIM(7) s_PuffAnim = {
 #include "../magic/shot_spark_anims.h"
 
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSpark = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicSparkAnimations[3] = {
     (SpriteAnim*)&s_SparkAnim0,
     (SpriteAnim*)&s_SparkAnim1,
     (SpriteAnim*)&s_SparkAnim2,
 };
-SpriteRenderDesc g_MagicShot = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicShot = {NULL, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicPulseModel = {
     g_Koudan2HitRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

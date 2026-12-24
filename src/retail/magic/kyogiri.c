@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kyogiri.h"
-#include "effect_prims.h"
 
 extern SpriteAnim g_MagicFirstCut;
 extern SpriteAnim g_MagicSecondCut;

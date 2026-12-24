@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "knights.h"
+#include "knights_attack.h"
 
 #define SPARK_FRAMES 8
 #define LINE_G3_CODE 0x58
-#define LINE_G3_ADD_CODE 0x5A // semi-transparent
+#define LINE_G3_ADD_CODE (LINE_G3_CODE | PRIM_TRANS) // semi-transparent
 
 typedef struct {
     MATRIX m;
@@ -12,7 +12,6 @@ typedef struct {
     long flag;
 } KnightModelSparkWork;
 
-extern KnightEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSparkLine[3];
 extern KnightModelSparkWork* g_MagicSparkWork;
 
@@ -36,9 +35,9 @@ void MagicDrawKnightSpark(void) {
         setlen(line, 7);
         setcode(line, LINE_G3_CODE);
         line->pad = 0x55555555;
-        *(u32*)&line->r0 = LINE_G3_ADD_CODE << 24;
-        *(u32*)&line->r1 = 0x808080;
-        *(u32*)&line->r2 = 0;
+        PRIM_WORD(line->r0) = LINE_G3_ADD_CODE << 24;
+        PRIM_WORD(line->r1) = 0x808080;
+        PRIM_WORD(line->r2) = 0;
 
         addPrim(&g_cDb->ot[g_MagicSparkWork->otz >> 2], line);
         g_BattlePrim = line + 1;

@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "launch.h"
 
-// launch.c with a sound.
+// Registers MagicSpawnPath with a sound (like launch.c, which uses MagicAttachTarget).
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

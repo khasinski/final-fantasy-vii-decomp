@@ -2,6 +2,7 @@
 #include "kaen2.h"
 
 #define BALLS_END 12 // a ball every fourth frame until then
+#define RUBBLE_FRAME 14
 #define HIT_FRAME 15
 #define FLAMES_END 19
 #define ATTACK_FRAMES 40
@@ -70,7 +71,7 @@ void MagicUpdateFlames(void) {
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / BALL_FRAMES;
         BattlePlaySoundAtActor(0x163, effect->caster, 0);
     }
-    if (effect->frame == 14) {
+    if (effect->frame == RUBBLE_FRAME) {
         for (i = 0; i < 8; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             child->pos.vx = effect->velocity.vx + rand() % 400 - 200;

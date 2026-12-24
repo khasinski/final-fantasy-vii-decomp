@@ -16,10 +16,6 @@ extern KnightTurnWork* g_MagicKnight3Work;
 extern s32 g_MagicKnight3Radius;
 extern s32 g_MagicKnight3Angle;
 
-void MagicDrawSparkle(void);
-void MagicDrawSpinRing(void);
-void MagicDrawStarCircle(void);
-
 // Sparks fly from the hand of the knight, then rings and star circles open.
 void MagicCastKnight3(void) {
     KnightEffect* effect = CURRENT_EFFECT;

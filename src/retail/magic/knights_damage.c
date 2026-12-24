@@ -11,7 +11,7 @@ void MagicQueueKnightDamage(void) {
     if (!g_BattlePaused) {
         while (1) {
             target = g_BattleTargetSlots[g_MagicTargetCursor];
-            if (target == 0xFF) {
+            if (target == TARGET_LIST_END) {
                 break;
             }
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);

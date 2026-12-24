@@ -6,12 +6,7 @@ extern s32 g_KonaRingModel[];
 
 // g_MagicOrbFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_OrbAnim = {
-    SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 768, 0), getClut(128, 480)),
-    },
+#include "../magic/anim_orb_16.h"
 };
 
 // g_MagicMoonFrameCount is its number of frames.
@@ -23,21 +18,18 @@ static SPRITE_ANIM(8) s_MoonAnim = {
 
 static SPRITE_ANIM(8) s_SparkleAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 482)),
+        SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(2)),
     },
 };
 
+// unused (only kind 0 is started)
 static SPRITE_ANIM(12) s_SplashAnim = {
-    SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 481)),
-    },
+#include "../magic/anim_sprite_12.h"
 };
 
 s16 g_MagicFlashDone = 0;
 s16 g_MagicFlashLevel = 0;
-SpriteRenderDesc g_MagicSparkle = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSparkle = {NULL, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicSparkleFrames[2] = {(SpriteAnim*)&s_SparkleAnim, (SpriteAnim*)&s_SplashAnim};
 ModelRenderDesc g_MagicRing = {
     g_KonaRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,

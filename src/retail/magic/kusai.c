@@ -5,6 +5,7 @@
 #define PUFFS_PER_FRAME 4
 #define PUFFS_START 2
 #define PUFFS_END 33
+#define PUFF_LAST_FRAME 11
 #define HIT_FRAME 40
 #define ATTACK_FRAMES 48
 
@@ -32,7 +33,7 @@ void MagicDrawPuffs(void) {
             puff = 0;
         }
     }
-    if (effect->frame >= 11) {
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -69,11 +70,7 @@ void MagicUpdateSmoke(void) {
         g_MagicNextPuff = puff;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kien.h"
 
+#define BURST_SCALE 0x1600
+
 extern s32 g_MagicBurstFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicBurst;
 extern MATRIX g_MagicBurstMatrix;
@@ -26,7 +28,7 @@ MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
 void MagicDrawBurst(void) {
     MagicBladeEffect* effect = CURRENT_EFFECT;
 
-    MagicSetTurnedMatrix(&effect->pos, effect->velocity, 0x1600);
+    MagicSetTurnedMatrix(&effect->pos, effect->velocity, BURST_SCALE);
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

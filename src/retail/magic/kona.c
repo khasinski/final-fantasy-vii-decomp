@@ -103,24 +103,24 @@ void MagicDrawRing(void) {
 // An orb with a smaller one that circles around it.
 void MagicDrawOrb(void) {
     SVECTOR pos;
-    MagicOrb* effect = &g_MagicOrbs[g_MagicOrbIndex];
+    MagicOrb* orb = &g_MagicOrbs[g_MagicOrbIndex];
 
-    BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicOrb.frameIndex = effect->picture;
+    BattleSetBillboardMatrix(&orb->pos, 0x2000, 0);
+    g_MagicOrb.frameIndex = orb->picture;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
-    pos.vx = effect->pos.vx + ((rcos(effect->angle) * effect->radius) >> 12);
-    pos.vy = effect->pos.vy + ((rsin(effect->angle) * effect->radius) >> 12);
-    pos.vz = effect->pos.vz;
-    BattleSetBillboardMatrix(&pos, effect->scale, 0);
-    g_MagicMoon.frameIndex = effect->frame % g_MagicMoonFrameCount;
+    pos.vx = orb->pos.vx + ((rcos(orb->angle) * orb->radius) >> 12);
+    pos.vy = orb->pos.vy + ((rsin(orb->angle) * orb->radius) >> 12);
+    pos.vz = orb->pos.vz;
+    BattleSetBillboardMatrix(&pos, orb->scale, 0);
+    g_MagicMoon.frameIndex = orb->frame % g_MagicMoonFrameCount;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMoon, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->pos.vx += effect->velocity.vx;
-        effect->pos.vy += effect->velocity.vy;
-        effect->pos.vz += effect->velocity.vz;
-        effect->angle += 0x100;
-        if (++effect->frame >> 1 == g_MagicOrbFrameCount) {
-            effect->state = EFFECT_DONE;
+        orb->pos.vx += orb->velocity.vx;
+        orb->pos.vy += orb->velocity.vy;
+        orb->pos.vz += orb->velocity.vz;
+        orb->angle += 0x100;
+        if (++orb->frame >> 1 == g_MagicOrbFrameCount) {
+            orb->state = EFFECT_DONE;
         }
     }
 }
@@ -178,12 +178,12 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThread)];
-        child->angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
+        child->angle = ratan2(effect->targetPos.vx - effect->pos.vx, effect->targetPos.vz - effect->pos.vz);
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        distance.vx = effect->velocity.vx - child->pos.vx;
-        distance.vz = effect->velocity.vz - child->pos.vz;
+        distance.vx = effect->targetPos.vx - child->pos.vx;
+        distance.vz = effect->targetPos.vz - child->pos.vz;
         child->speed = SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) / 24;
     }
     if (effect->frame == HIT_FRAME) {
@@ -191,9 +191,9 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == RING_START) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-        child->pos.vx = effect->velocity.vx;
-        child->pos.vy = effect->velocity.vy;
-        child->pos.vz = effect->velocity.vz;
+        child->pos.vx = effect->targetPos.vx;
+        child->pos.vy = effect->targetPos.vy;
+        child->pos.vz = effect->targetPos.vz;
         BattlePlaySoundAtActor(0x19B, effect->target, 0);
     }
     if (++effect->frame == ATTACK_FRAMES) {

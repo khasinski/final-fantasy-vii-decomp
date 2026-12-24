@@ -21,8 +21,8 @@ typedef union {
 #define SHARD_TRANSFORM ((MATRIX*)(SHARD_WORK + 1))
 
 #define SHARD_CODE (MODEL_FT3_CODE | PRIM_TRANS)
-#define SHARD_ICE_CLUT getClut(128, 480)
-#define SHARD_ICE_TPAGE TPAGE(0, 1, 768, 0)
+#define SHARD_ICE_CLUT PALETTE(0)
+#define SHARD_ICE_TPAGE PAGE(1, 768, 0)
 #define SHARD_ICE_COLOR 0x808080
 
 // Moves the corners of a face so that its centre is the origin.

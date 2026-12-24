@@ -31,7 +31,7 @@ void MagicDrawSphere(void) {
         scale = (MagicEaseCamera((frame << 12) / 30, 0x2FF) * 0x1400) >> 12;
     } else {
         frame -= 30;
-        if (frame < 0) {
+        if (frame < 0) { // dead 0-frame hold phase kept for matching
             scale = 0x1400;
         }
     }
