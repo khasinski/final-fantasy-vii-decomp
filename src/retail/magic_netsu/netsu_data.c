@@ -19,6 +19,7 @@ extern s32 g_NetsuSwirlModel3[];
 extern s32 g_NetsuSwirlModel4[];
 extern s32 g_NetsuWaveModel[];
 
+// The "sparks" of heat_wave.c are pieces of stone. It takes one of the first 16, never the last four.
 static SPRITE_ANIM(20) s_SparkAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 960, 0), getClut(128, 484));
 
 // g_MagicImpactFrameCount is its number of frames.
