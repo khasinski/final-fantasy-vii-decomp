@@ -1108,9 +1108,9 @@ static void EndingRemoveNodeFromList(EndingNode* node) {
     next->prev = prev;
 }
 
-void EndingPauseNode(EndingNode* node) { node->state = ENDING_NODE_PAUSED; }
+void EndingPauseNode(EndingNode* node) { node->state = ENDING_NODE_PAUSED; } // unused in the original
 
-void EndingResumeNode(EndingNode* node) { node->state = ENDING_NODE_RUNNING; }
+void EndingResumeNode(EndingNode* node) { node->state = ENDING_NODE_RUNNING; } // unused in the original
 
 void EndingKillNode(EndingNode* node) { node->state = ENDING_NODE_DEAD; }
 
@@ -1183,7 +1183,7 @@ static void EndingSpriteAnimate(EndingSprite* spr) {
         }
 
         SysGetSpriteFrame(spr->anim, spr->frame);
-        spr->delay = g_SpriteFrameHeader[1];
+        spr->delay = ((EndingFrameHeader*)g_SpriteFrameHeader)->delay;
     }
 
     spr->delay--;

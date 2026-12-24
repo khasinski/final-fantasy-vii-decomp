@@ -242,6 +242,8 @@ extern u16 g_AkaoLastHcount;    // VSync(1) horizontal count at the previous Aka
 
 extern AkaoInstrument g_AkaoInstrument[AKAO_INSTR_COUNT];
 extern u8 g_AkaoSpuMallocRec[SPU_MALLOC_RECSIZ * (4 + 1)];
+extern s32 g_AkaoFrameTimeTotal;
+extern u16 g_AkaoSlideTick;
 
 long AkaoMain(void);
 

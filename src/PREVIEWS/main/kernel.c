@@ -32,7 +32,6 @@ static const KernelTextMaps kernel_maps = {
 };
 
 #define END_OF_TEXT 0xFF
-#define TEXT_BACK_REF 0xF9 // copies earlier bytes: 2 bits of length, 6 bits of distance
 #ifdef KERNEL_RETAIL_TEXT
 #define TEXT_LETTER_A g_FFTextLetterOffset
 #define TEXT_DIGIT_0 g_FFTextNumberOffset
@@ -448,7 +447,7 @@ s32 SysResultsExpUpdate(s32 finishAll) {
     }
     for (i = 0; i < NUM_PARTY; i++) {
         id = Savemap.partyID[i];
-        if (id == 0xFF) {
+        if (id == CHAR_EMPTY) {
             g_ResultsExpDoneMask |= 1 << i;
             continue;
         }
@@ -538,8 +537,8 @@ void SysAddBattleEarnedItems(void) {
                 entry = Savemap.inventory[j];
                 if ((entry & ITEM_ID_MASK) == id) {
                     quantity += entry >> 9;
-                    if (quantity > 99) {
-                        quantity = 99;
+                    if (quantity > MAX_INVENTORY_STACK) {
+                        quantity = MAX_INVENTORY_STACK;
                     }
                     Savemap.inventory[j] = id | (quantity << 9);
                     break;

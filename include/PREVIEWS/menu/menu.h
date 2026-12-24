@@ -73,7 +73,6 @@ typedef enum {
 #define MATERIA_ID(materia) ((materia) & 0xFF)
 #define MATERIA_AP(materia) ((u32)(materia) >> 8)
 #define MATERIA_AP_MASTER 0xFFFFFF
-#define ACCESSORY_NONE 0xFF
 #define MATERIA_NONE 0xFF
 #define MAGIC_NONE 0xFF
 

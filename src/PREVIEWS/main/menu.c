@@ -545,7 +545,7 @@ void SysInitPlayerStatFromEquip(s32 charId) {
     s32 magic;
     s32 luck;
 
-    if (Savemap.partyID[charId] == 0xFF) {
+    if (Savemap.partyID[charId] == CHAR_EMPTY) {
         return;
     }
 
@@ -583,7 +583,7 @@ void SysInitPlayerStatFromEquip(s32 charId) {
     SysAddElementalDefense(charId, armor->elementalEffect, armor->elementalMask);
     SysAddStatusProtectBit(charId, armor->statusDefense);
 
-    if (Savemap.party[battleCharId].accessory != 0xFF) {
+    if (Savemap.party[battleCharId].accessory != ACCESSORY_NONE) {
         accessory = SysGetAccessoryAddressById(Savemap.party[battleCharId].accessory);
         for (i = 0; i < 2; i++) {
             SysAddStats(charId, accessory->statBonusId[i], accessory->statBonusValue[i]);
@@ -1182,7 +1182,7 @@ static void SysMenuUpdateExpResult(void) {
                 if (g_ResultSlots[i].materiaIndex <= NUM_MATERIA_ROW) {
                     materiaId = Savemap.party[charId].materia_weapon[g_ResultSlots[i].materiaIndex - 1] & 0xFF;
                 } else {
-                    materiaId = Savemap.party[charId].materia_armor[g_ResultSlots[i].materiaIndex - 9] & 0xFF;
+                    materiaId = Savemap.party[charId].materia_armor[g_ResultSlots[i].materiaIndex - (NUM_MATERIA_ROW + 1)] & 0xFF;
                 }
                 SysMenuDrawMateriaLevelUp(117, y + 4, materiaId);
                 g_ResultSlots[i].materiaTimer--;
@@ -2027,7 +2027,7 @@ void SysMenuTestLauncher(void) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 6; j++) {
                 last = MAX_INVENTORY_COUNT - 1 - i * 6;
-                Savemap.inventory[last - j] = (j + ITEM_POWER_SOURCE) | (MAX_INVENTORY_STACK << 9);
+                Savemap.inventory[last - j] = ITEM_ENTRY(MAX_INVENTORY_STACK, j + ITEM_POWER_SOURCE);
             }
         }
         HandleSaveMenu();
@@ -2092,7 +2092,7 @@ u16 SysMenuSearchItem(s32 item) {
     return ret;
 }
 
-static void SysMenuPlaySfx19F(void) { SysMenuSound(SFX_19F); }
+static void SysMenuPlaySfx19F(void) { SysMenuSound(SFX_19F); } // unused in the original
 
 void SysMenuAddItem(u16 item) {
     s32 id = ITEM_ID(item);

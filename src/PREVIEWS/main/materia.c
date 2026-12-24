@@ -226,7 +226,7 @@ void SysGiveApToEquippedMateria(s16 partyId, u16 ap) {
 
     g_MateriaInfoMode = 0;
     g_MateriaLevelUpMasks[partyId] = 0;
-    if (Savemap.partyID[partyId] == 0xFF) {
+    if (Savemap.partyID[partyId] == CHAR_EMPTY) {
         return;
     }
     party_char = SysGetPartyPlayerStructureAddressByPartyId(partyId);
@@ -309,7 +309,7 @@ void SysCalcTotalLureGilPreempVal(void) {
     Savemap.memory_bank_1[0x7A] &= ~0x80;
 #endif
     for (i = 0; i < NUM_PARTY; i++) {
-        if (Savemap.partyID[i] != 0xFF) {
+        if (Savemap.partyID[i] != CHAR_EMPTY) {
             party_char = SysGetPartyPlayerStructureAddressByPartyId(i);
             g_GilRate += party_char->gilBonus;
             encounterUp += party_char->encounterRate;
@@ -358,7 +358,7 @@ void SysInitPlayerStatFromMateria(s32 slot) {
     u8 partyId;
 
     partyId = slot;
-    if (Savemap.partyID[partyId] == 0xFF) {
+    if (Savemap.partyID[partyId] == CHAR_EMPTY) {
         return;
     }
     slots = GetPartySlotArmorMateriaSlots(partyId);
@@ -1705,30 +1705,30 @@ static s32 SysGetMateriaActivatedStars(u8 materiaId, s32 ap) {
 }
 
 static void SysApplyFieldBonuses(void) {
-    if (g_FieldBonuses[0] > 32) {
-        g_FieldBonuses[0] = 32;
+    if (g_FieldBonuses[FIELD_BONUS_GIL] > 32) {
+        g_FieldBonuses[FIELD_BONUS_GIL] = 32;
     }
-    if (g_FieldBonuses[2] > 32) {
-        g_FieldBonuses[2] = 32;
+    if (g_FieldBonuses[FIELD_BONUS_CHOCOBO] > 32) {
+        g_FieldBonuses[FIELD_BONUS_CHOCOBO] = 32;
     }
-    if (g_FieldBonuses[1] > 255) {
-        g_FieldBonuses[1] = 255;
+    if (g_FieldBonuses[FIELD_BONUS_ENCOUNTER] > 255) {
+        g_FieldBonuses[FIELD_BONUS_ENCOUNTER] = 255;
     }
     if (g_EncounterDownBonus > 255) {
         g_EncounterDownBonus = 255;
     }
-    party_char->gilBonus += g_FieldBonuses[0];
-    party_char->encounterRate += g_FieldBonuses[1];
+    party_char->gilBonus += g_FieldBonuses[FIELD_BONUS_GIL];
+    party_char->encounterRate += g_FieldBonuses[FIELD_BONUS_ENCOUNTER];
     party_char->encounterDownRate += g_EncounterDownBonus;
-    party_char->chocoboChance += g_FieldBonuses[2];
-    party_char->preemptiveChance += g_FieldBonuses[3];
+    party_char->chocoboChance += g_FieldBonuses[FIELD_BONUS_CHOCOBO];
+    party_char->preemptiveChance += g_FieldBonuses[FIELD_BONUS_PREEMPTIVE];
 }
 
 // Works out the final stats from the percentages and the bonuses of equipment and materia
 static void SysCopyBoostedStatToUnitStructure(void) {
     s32 i;
 
-    for (i = 0; i < 11; i++) {
+    for (i = 0; i < STAT_COVER; i++) {
         if (g_StatPercents[i] > 100) {
             g_StatPercents[i] = 100;
         }
@@ -1744,12 +1744,12 @@ static void SysCopyBoostedStatToUnitStructure(void) {
         }
     }
 #endif
-    g_TempStats.strength = g_TempStats.strength + g_TempStats.strength * g_StatPercents[0] / 100 + g_StatBonuses[0];
-    g_TempStats.vitality = g_TempStats.vitality + g_TempStats.vitality * g_StatPercents[1] / 100 + g_StatBonuses[1];
-    g_TempStats.magic = g_TempStats.magic + g_TempStats.magic * g_StatPercents[2] / 100 + g_StatBonuses[2];
-    g_TempStats.spirit = g_TempStats.spirit + g_TempStats.spirit * g_StatPercents[3] / 100 + g_StatBonuses[3];
-    g_TempStats.dexterity = g_TempStats.dexterity + g_TempStats.dexterity * g_StatPercents[4] / 100 + g_StatBonuses[4];
-    g_TempStats.luck = g_TempStats.luck + g_TempStats.luck * g_StatPercents[5] / 100 + g_StatBonuses[5];
+    g_TempStats.strength = g_TempStats.strength + g_TempStats.strength * g_StatPercents[STAT_STRENGTH] / 100 + g_StatBonuses[STAT_STRENGTH];
+    g_TempStats.vitality = g_TempStats.vitality + g_TempStats.vitality * g_StatPercents[STAT_VITALITY] / 100 + g_StatBonuses[STAT_VITALITY];
+    g_TempStats.magic = g_TempStats.magic + g_TempStats.magic * g_StatPercents[STAT_MAGIC] / 100 + g_StatBonuses[STAT_MAGIC];
+    g_TempStats.spirit = g_TempStats.spirit + g_TempStats.spirit * g_StatPercents[STAT_SPIRIT] / 100 + g_StatBonuses[STAT_SPIRIT];
+    g_TempStats.dexterity = g_TempStats.dexterity + g_TempStats.dexterity * g_StatPercents[STAT_DEXTERITY] / 100 + g_StatBonuses[STAT_DEXTERITY];
+    g_TempStats.luck = g_TempStats.luck + g_TempStats.luck * g_StatPercents[STAT_LUCK] / 100 + g_StatBonuses[STAT_LUCK];
     g_TempStats.maxHp = g_TempStats.maxHp + g_TempStats.maxHp * g_StatPercents[STAT_HP] / 100;
     g_TempStats.physAttack = g_TempStats.physAttack + g_TempStats.physAttack * g_StatPercents[STAT_ATTACK] / 100;
     g_TempStats.physDefence = g_TempStats.physDefence + g_TempStats.physDefence * g_StatPercents[STAT_DEFENCE] / 100;
