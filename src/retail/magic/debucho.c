@@ -3,8 +3,8 @@
 #include "summon_camera.h"
 #include "view.h"
 
-// The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops, with a flash, a
-// shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
+// The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops before a black
+// backdrop, with a shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
 
 // The phases of the attack, which begins one frame late.
 #define SHADOW_FRAMES 15
@@ -28,7 +28,7 @@
 
 #define DUST_RADIUS 3500
 #define DUST_FRAMES 16
-#define FLASH_FRAMES 12
+#define BACKDROP_FRAMES 12
 #define SHAKE_FRAMES 30
 #define SHAKE_HEIGHT 500
 
@@ -51,8 +51,8 @@ extern MATRIX g_MagicView;
 extern MagicDebuchoEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteAnim* g_MagicDustFrames[16];
-extern TILE g_MagicFlash[2];
-extern s32 g_MagicFlashIndex;
+extern TILE g_MagicBackdrop[2];
+extern s32 g_MagicBackdropIndex;
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneRotation;
 extern s16 g_MagicCameraNear[];
@@ -204,13 +204,14 @@ void MagicDropModel(void) {
     }
 }
 
-void MagicDrawFlash(void) {
+// Black over the stage and its shadows, behind everything else.
+void MagicDrawBackdrop(void) {
     MagicDebuchoEffect* effect = CURRENT_EFFECT;
 
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicFlash[g_MagicFlashIndex]);
-    g_MagicFlashIndex ^= 1;
+    AddPrim(&g_cDb->ot[0xFFF], &g_MagicBackdrop[g_MagicBackdropIndex]);
+    g_MagicBackdropIndex ^= 1;
     if (!g_BattlePaused) {
-        if (++effect->frame >= FLASH_FRAMES) {
+        if (++effect->frame >= BACKDROP_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -245,7 +246,7 @@ void MagicUpdateDebucho(void) {
         } else if ((frame -= LOAD_FRAMES) < DROP_FRAMES) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDropModel);
-                BattleEffectRegister(MagicDrawFlash);
+                BattleEffectRegister(MagicDrawBackdrop);
             }
         } else if ((frame -= DROP_FRAMES) < LANDED_FRAMES) {
             if (frame >= LANDING_DELAY) {

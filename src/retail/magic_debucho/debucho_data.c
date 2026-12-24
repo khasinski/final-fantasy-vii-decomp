@@ -59,7 +59,7 @@ SpriteAnim* g_MagicDustFrames[16] = {
     &g_DebuchoDustAnim15,
 };
 SpriteRenderDesc g_MagicDust = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-TILE g_MagicFlash[2] = {
+TILE g_MagicBackdrop[2] = {
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
 };
