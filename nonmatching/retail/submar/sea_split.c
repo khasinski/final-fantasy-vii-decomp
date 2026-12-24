@@ -5,6 +5,7 @@
 // lines differ, 39 without the registers. It matches when five variables are tied to registers:
 //     register SeaPoint* part __asm__("$10");  register s32 x __asm__("$12");  and y, z, color in $13, $14, $15.
 // The original probably had such declarations, as SubRotPlayer of the later versions (t4 to t6) and aim.h need them.
+// See docs/submar-exceptions.md.
 //
 // What speaks for that, from the dumps of cc1 2.7.2 (-dr -dl -dg -dS) and the original code:
 // - The allocation takes the lowest register that is free during the life of a variable. Here whole gets t1 as in the
@@ -34,7 +35,6 @@
 //   changes register preference without adding a stack frame.
 #include "../../../src/retail/submar/sea.h"
 
-#define WORD(value) (*(u32*)&(value))
 // Red, green or blue of a corner; 3 is the byte that a primitive has for its command.
 #define RGB(corner, n) (((u8*)&(corner).color)[n])
 

@@ -1,0 +1,85 @@
+# Exceptions in the submarine battle
+
+All functions of `src/retail/submar` match in every version that has them, but seven of them need something that plain
+C does not have: variables tied to registers, a load or a move in inline assembly, or an extra clobber. These are
+temporary. They are allowed only in this module, and each one should go when a form without it is found. What follows
+are conclusions from the bytes, from dumps of cc1 2.7.2 and from the source of GCC 2.7.2; they do not prove what the
+original source looked like.
+
+"Lines" are lines of the disassembly that differ from the original, and in brackets those that are left when the numbers
+of the registers are ignored. The closest forms without the exceptions are in `nonmatching/retail/submar`, with the
+details of what was tried. Where a function has two exceptions, the other one was in place for the count.
+
+## Status
+
+| Function | Exception | Versions | Without it | Status |
+|---|---|---|---|---|
+| `SubDrawSeaFloor` (`sea_draw.c`) | `gte_lh` of `loads.h` | all | 12 lines, 24 bytes too many | open, probably original |
+| `SubDrawSeaFloor` (`sea_draw.c`) | `gte_lhu` of `loads.h` | all | 24 lines (12), size right | open, no evidence |
+| `SubDrawColumns` (`floor.c`) | `gte_lh` of `loads.h` | all | 109 lines (61) | open, probably original |
+| `SubDrawColumns` (`floor.c`) | move of the result in assembly | all | 5 lines | open, no evidence |
+| `SubDrawMines` (`mines_draw.c`) | `"$12"` in `gte_ldlight` of `gte.h` | all | 19 lines (0) | open, no evidence |
+| `SubAimEnemies`, `SubAimTorpedoes` through `SubLengthXZ` (`aim.h`) | 3 variables in `$12` to `$14` | all | 44 (21) and 43 (20) lines | open, probably original |
+| `SubRotPlayer` (`player.c`) | 3 variables in `$12` to `$14` | all but JP | 45 lines (11) | open, probably original |
+| `SubSeaSplit` (`sea_split.c`) | 5 variables in `$10` and `$12` to `$15` | JP only | 177 lines (39) | open, probably original |
+
+"Probably original" means that the compiler cannot be seen to give these bytes from plain C, and that no other code on
+the discs shows how it could.
+
+## `lh` from the scratchpad: `gte_lh`
+
+**In the bytes.** One register holds 0x1F800000. Some signed halfwords at an offset from it are read with `lh`, others
+with `lhu` and two shifts.
+
+**Evidence.**
+- cc1 expands a signed load to `lhu` with two shifts, and only the combine pass joins them to `lh`. It knows the bits of
+  a register that is set once to a constant. For such a base it writes base + offset as base | offset when the two have
+  no bit in common, and that is no address any more. So from 0x1F800000 it gives `lh` only at offset 0.
+- In the 8 versions and the two demos (68,510 functions, 7,609 different ones) these two functions are the only ones
+  with an `lh` at an offset from such a register. All others, in MAGIC, SNOBO, SNOBO2 and SUBMAR, have `lhu` with shifts.
+- There is no second place with such a macro, so its original form is not known.
+
+**Ruled out.**
+- Other types, structures, unions, bit fields, volatile, and the base as a number or as a parameter of an inline function.
+- cc1 2.6.3, 2.7.2-cdk and 2.8.1, and other options.
+- The halfword macros of the SDK: they load into `$12` to `$14`, which these functions do not use for it.
+- The pointer in a union with an initializer. cc1 then does not know the base, and plain C gives every `lh` in the loops
+  of `SubDrawSeaFloor`. The best form needs `SEA_WORK` before the loops and the union behind them, and 17 lines (9) are
+  left, with `gte_lhu` in place. The original sets its register late, which the scheduler does only for one that is set once, so its base was
+  known. Two names for one constant also look less like an author's code than the macro, so the macro stays.
+
+## Heights of the sea floor: `gte_lhu`
+
+The four heights in `SubDrawSeaFloor` are in the order of the macro. Plain loads give the right size, but 24 lines
+differ. Nothing shows that the author had a macro here.
+
+## The result of `SubDrawColumns`
+
+With a plain `return poly` the compiler puts the move of the result into the delay slot of the branch at the start of
+the second loop, where the original has `sll a0,t8,6`. The reorg pass fills that slot from the place the branch goes to.
+Doing the move in assembly keeps it out.
+
+The closest plain form has `z * 64` and the limits of the loop in variables. The slot is then right, and 5 lines are
+left. Ruled out: other types of the result, early returns, `goto`, `while (1)`, a loop that runs once, and an inline
+function.
+
+## `$12` in `SubDrawMines`
+
+The original uses `$12` nowhere in the loop over the mines, and has no
+stack frame for its variables. The compiler takes `$12`, and only the numbers of the registers differ. The macro therefore names `$12` as changed. Ruled out:
+cc1 2.6.3 (56 lines), and 44 combinations of unions for the colour, the corners and the range.
+
+## Variables in fixed registers
+
+**In the bytes.** Variables are in `$12` to `$15`, in `SubSeaSplit` also in `$10`, while lower registers are free. `SubSeaSplit` never touches `$11`.
+
+**Evidence.**
+- The global allocation takes the lowest free register, except for a copy of a register that the source names. A
+  variable in `$12` with free registers below it therefore had its register named, or stood behind variables that the
+  compiler dropped only after the allocation.
+- In all of the discs only these four functions of C have it. The other places are Sony's library, assembly written by
+  hand, and registers named in the text of the GTE macros.
+
+**Ruled out.** cc1 2.7.2-cdk and 2.8.1. With 2.6.3 the two aiming functions come closer (23 lines, 4 without the
+registers), but still differ. For `SubSeaSplit` more than 90 forms of the first block, inline functions, structures,
+unions and other types of the variables, see its draft.

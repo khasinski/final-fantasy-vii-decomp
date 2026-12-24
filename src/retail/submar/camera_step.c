@@ -7,7 +7,7 @@
 void SubStepCamera(void) {
     s32 t = g_SubCamInterp.interpT;
 
-    if (t < 0x1000) {
+    if (t < SUB_ONE) {
         s32 x;
         s32 y;
         s32 z;

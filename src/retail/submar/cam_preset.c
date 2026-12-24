@@ -54,7 +54,7 @@ void SubStartCameraPreset(s32 idx) {
     g_SubCamInterp.srcFov = src;
     dst = preset->fov;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x1000 / 16; // frames
+    g_SubCamInterp.interpStep = SUB_ONE / 16; // frames
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
 

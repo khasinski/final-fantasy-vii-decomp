@@ -17,7 +17,7 @@ void SubRotInView(SVECTOR* rot, MATRIX* mat) {
     entry = SUB_SINCOS(rot->vx);
     cosine = entry >> 16;
     sine = entry & 0xFFFF;
-    gte_ctc2(0x1000, 0);
+    gte_ctc2(SUB_ONE, 0);
     gte_ctc2(0, 1);
     value = (-sine << 16) | cosine;
     gte_ctc2(value, 2);
@@ -38,7 +38,7 @@ void SubRotInView(SVECTOR* rot, MATRIX* mat) {
     gte_mtc2(value, 2);
     gte_mtc2(0, 3);
     gte_mtc2(0, 4);
-    gte_mtc2(0x1000, 5);
+    gte_mtc2(SUB_ONE, 5);
     gte_rtv0();
     gte_rtnext(GTE_RTV1, 0, 1);
     gte_rtnext(GTE_RTV2, 2, 3);
@@ -49,7 +49,7 @@ void SubRotInView(SVECTOR* rot, MATRIX* mat) {
     cosineY = entry >> 16;
     gte_ctc2(cosineY, 0);
     gte_ctc2(sine, 1);
-    gte_ctc2(0x1000, 2);
+    gte_ctc2(SUB_ONE, 2);
     sine = -sine;
     low = sine & 0xFFFF;
     gte_ctc2(low, 3);
@@ -107,7 +107,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
         entry = SUB_SINCOS(g_SubDrawRot.vx);
         cosine = entry >> 16;
         sine = entry & 0xFFFF;
-        gte_ctc2(0x1000, 0);
+        gte_ctc2(SUB_ONE, 0);
         gte_ctc2(0, 1);
         entry = (-sine << 16) | cosine;
         gte_ctc2(entry, 2);
@@ -133,7 +133,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
         gte_mtc2(entry, 2);
         gte_mtc2(0, 3);
         gte_mtc2(0, 4);
-        gte_mtc2(0x1000, 5);
+        gte_mtc2(SUB_ONE, 5);
         gte_rtv0();
         gte_rtnext(GTE_RTV1, 0, 1);
         gte_rtnext(GTE_RTV2, 2, 3);
@@ -148,7 +148,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
         entry >>= 16;
         gte_ctc2(entry, 0);
         gte_ctc2(sine, 1);
-        gte_ctc2(0x1000, 2);
+        gte_ctc2(SUB_ONE, 2);
         sine = -sine;
         sine &= 0xFFFF;
         gte_ctc2(sine, 3);
@@ -241,10 +241,10 @@ void* SubDrawModel(void* pkt, SubModel* model) {
                 colors = &work->colors[i - 1];
                 color0 = work->code | colors->color[0];
                 color1 = colors->color[1];
-                *(u_long*)&poly->r0 = color0;
+                WORD(poly->r0) = color0;
                 color0 = colors->color[2];
-                *(u_long*)&poly->r1 = color1;
-                *(u_long*)&poly->r2 = color0;
+                WORD(poly->r1) = color1;
+                WORD(poly->r2) = color0;
                 gte_mfc2(otz, 7);
                 gte_stline0(poly);
                 if (otz < SUB_OT_LENGTH) {
@@ -252,7 +252,7 @@ void* SubDrawModel(void* pkt, SubModel* model) {
 
                     gte_stpoly12(poly);
                     entry = &work->ot[otz];
-                    *(u_long*)poly = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
+                    poly->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);
                     *entry = SUB_ADDR(poly);
                     poly++;
                 }

@@ -27,8 +27,8 @@ extern void* brizara_buffer_ptr;
 u_long brizara_texture[] = {
 #include "magic_brizara/brizara_texture.inc"
 };
-ModelRenderDesc brizara_spinning_ice_desc = {&brizara_texture[8232], 8, 0, 128, 32, 0};
-ModelRenderDesc brizara_growing_ice_desc = {&brizara_texture[8232], 8, 0, 128, 32, 0};
+ModelRenderDesc brizara_spinning_ice_desc = {&brizara_texture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
+ModelRenderDesc brizara_growing_ice_desc = {&brizara_texture[8232], MODEL_SEMI_TRANS, 0, 128, 32, 0};
 
 static void BrizaraRenderSpinningIce(void) {
     MATRIX* matrix;

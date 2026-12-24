@@ -93,8 +93,8 @@ SpriteAnim* choco0_puff_frames[16] = {
     (SpriteAnim*)choco0_puff_anims[12], (SpriteAnim*)choco0_puff_anims[13],
     (SpriteAnim*)choco0_puff_anims[14], (SpriteAnim*)choco0_puff_anims[15],
 };
-// not used
-u_long choco0_puff_anim2[50] = {
+// 8-frame swirl eye animation (reached via &choco0_puff_frames[16] below).
+u_long choco0_swirl_eye_anim[50] = {
     0x2023, 8,
     0x00010000, 0x00000000, 0xFFE0FFE0, 0x00800000, 0x7D48002F, 0x40404040,
     0x00010000, 0x00000000, 0xFFE0FFE0, 0x00800040, 0x7D48002F, 0x40404040,
@@ -111,22 +111,62 @@ u_long choco0_model[] = {
 SVECTOR choco0_scene_rot = {0, 0, 0, 0};
 SVECTOR choco0_model_pos = {0, 0, -15000, 0};
 s16 choco0_camera_script_a[80] = {
-    129, 0, 0, -15000, 65, 0, -500, 5000, 128, 24, 64, 24,
-    134, 3, 0, 70, 3, 0, 129, 0, 0, 0, 65, -500,
-    -1000, 1000, 66, 20, -800, -1200, 3000, 66, 20, -2000, -1500, 5000,
-    128, 20, 64, 20, 135, 71, 129, 0, 0, 0, 65, -5000,
-    -5000, -5000, 128, 40, 64, 40, 129, 0, -200, -5000, 65, 0,
-    -300, -7000, 128, 50, 64, 50, 129, 0, 0, 0, 65, -10000,
-    -5000, -5000, 128, 15, 64, 15, -1, 0,
+    CAM_SET_POS(CAM_TARGET, 0, 0, -15000),
+    CAM_SET_POS(CAM_EYE, 0, -500, 5000),
+    CAM_HOLD(CAM_TARGET, 24),
+    CAM_HOLD(CAM_EYE, 24),
+    CAM_ATTACH(CAM_TARGET, 3, 0),
+    CAM_ATTACH(CAM_EYE, 3, 0),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -500, -1000, 1000),
+    CAM_MOVE_TO(CAM_EYE, 20, -800, -1200, 3000),
+    CAM_MOVE_TO(CAM_EYE, 20, -2000, -1500, 5000),
+    CAM_HOLD(CAM_TARGET, 20),
+    CAM_HOLD(CAM_EYE, 20),
+    CAM_DETACH(CAM_TARGET),
+    CAM_DETACH(CAM_EYE),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -5000, -5000, -5000),
+    CAM_HOLD(CAM_TARGET, 40),
+    CAM_HOLD(CAM_EYE, 40),
+    CAM_SET_POS(CAM_TARGET, 0, -200, -5000),
+    CAM_SET_POS(CAM_EYE, 0, -300, -7000),
+    CAM_HOLD(CAM_TARGET, 50),
+    CAM_HOLD(CAM_EYE, 50),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -10000, -5000, -5000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_END,
+    0,
 };
 s16 choco0_camera_script_b[74] = {
-    129, 0, 0, -15000, 65, 0, -1000, 5000, 128, 24, 64, 24,
-    134, 3, 0, 70, 3, 0, 129, 0, 0, 1000, 65, -800,
-    -500, 1000, 66, 20, -6000, -500, 2000, 128, 20, 64, 20, 135,
-    71, 129, 0, 0, 0, 65, -2000, -2000, -7000, 128, 40, 64,
-    40, 129, 0, -200, -5000, 65, 0, -300, -7000, 128, 50, 64,
-    50, 129, 0, 0, 0, 65, -10000, -5000, -5000, 128, 15, 64,
-    15, -1,
+    CAM_SET_POS(CAM_TARGET, 0, 0, -15000),
+    CAM_SET_POS(CAM_EYE, 0, -1000, 5000),
+    CAM_HOLD(CAM_TARGET, 24),
+    CAM_HOLD(CAM_EYE, 24),
+    CAM_ATTACH(CAM_TARGET, 3, 0),
+    CAM_ATTACH(CAM_EYE, 3, 0),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 1000),
+    CAM_SET_POS(CAM_EYE, -800, -500, 1000),
+    CAM_MOVE_TO(CAM_EYE, 20, -6000, -500, 2000),
+    CAM_HOLD(CAM_TARGET, 20),
+    CAM_HOLD(CAM_EYE, 20),
+    CAM_DETACH(CAM_TARGET),
+    CAM_DETACH(CAM_EYE),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -2000, -2000, -7000),
+    CAM_HOLD(CAM_TARGET, 40),
+    CAM_HOLD(CAM_EYE, 40),
+    CAM_SET_POS(CAM_TARGET, 0, -200, -5000),
+    CAM_SET_POS(CAM_EYE, 0, -300, -7000),
+    CAM_HOLD(CAM_TARGET, 50),
+    CAM_HOLD(CAM_EYE, 50),
+    CAM_SET_POS(CAM_TARGET, 0, 0, 0),
+    CAM_SET_POS(CAM_EYE, -10000, -5000, -5000),
+    CAM_HOLD(CAM_TARGET, 15),
+    CAM_HOLD(CAM_EYE, 15),
+    CAM_END,
 };
 MATRIX choco0_sprite_matrix = {
     {
@@ -166,6 +206,7 @@ MATRIX choco0_right_eye_matrix = {
     },
     {0},
 };
+// &choco0_puff_frames[16] is choco0_swirl_eye_anim; keeping this expression preserves the relocation symbol.
 SpriteRenderDesc choco0_swirl_eye_desc = {&choco0_puff_frames[16], {128, 128, 128, 44}, 0, 0};
 RECT choco0_clear_rect = {960, 0, 32, 64};
 

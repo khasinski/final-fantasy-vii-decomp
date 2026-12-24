@@ -39,7 +39,7 @@ static void RefrecMainSetup(s32 targetMask, s32 callbackArg);
 u8 refrec_ring_model[] = {
 #include "magic_refrec/refrec_ring_model.inc"
 };
-ModelRenderDesc refrec_ring_desc = {refrec_ring_model, 136, 0, 0, 32, 0};
+ModelRenderDesc refrec_ring_desc = {refrec_ring_model, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 
 void MAGIC_Refrec(s32 targetMask, s32 callbackArg) { RefrecMainSetup(targetMask, callbackArg); }
 

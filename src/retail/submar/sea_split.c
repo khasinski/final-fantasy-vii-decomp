@@ -2,7 +2,7 @@
 
 // SubSeaSplit (JP only, 1612 bytes at 0xc434; the other 7 versions use sea_cut.c instead).
 //
-// Temporary exception (see scratch/fleet/wyjatki.md): five variables are pinned to registers ($10, $12-$15).
+// Temporary exception: five variables are pinned to registers ($10, $12-$15), see docs/submar-exceptions.md.
 // Evidence (inference from cc1 2.7.2 -dr -dl -dg -dS dumps, not certainty):
 // - Without pins, global allocation assigns whole to t1, x..color to t2..t5, and part to a1; the original leaves
 //   t3 ($11) completely unused and places part in t2 ($10) and x..color in t4..t7 ($12..$15), matching the t4..t6
@@ -14,7 +14,6 @@
 
 #include "sea.h"
 
-#define WORD(value) (*(u32*)&(value))
 // Red, green or blue of a corner; 3 is the byte that a primitive has for its command.
 #define RGB(corner, n) (((u8*)&(corner).color)[n])
 
@@ -38,7 +37,9 @@
     LOAD_CORNER(from);                                                                             \
     STORE_CORNER(to)
 
-// The middle of two coordinates. The loops of these three macros keep the scheduler from mixing the steps.
+// The middle of two coordinates. The loops of these three macros keep the scheduler from mixing the steps: 106
+// lines differ without all three, and 16 or more without any one. Closest is all loads outside of the loops, with 3
+// instructions too many.
 #define MIDDLE(to, a, b)                                                                           \
     do {                                                                                           \
         (to) = ((a) + (b)) / 2;                                                                    \

@@ -5,7 +5,7 @@
 
 // Makes the axes of the submarine from its three angles. The rotations are those of SubRotTorpedo.
 #ifdef RETAIL_JP
-void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
+void SubRotPlayer(SVECTOR* rot, SVECTOR* axes) {
     {
         u32 entry;
         u32 sine;
@@ -14,7 +14,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
         entry = SUB_SINCOS(rot->vx);
         cosine = entry >> 16;
         sine = entry & 0xFFFF;
-        gte_ctc2(0x1000, 0);
+        gte_ctc2(SUB_ONE, 0);
         gte_ctc2(0, 1);
         entry = (-sine << 16) | cosine;
         gte_ctc2(entry, 2);
@@ -41,7 +41,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
         gte_mtc2(entry, 2);
         gte_mtc2(0, 3);
         gte_mtc2(0, 4);
-        gte_mtc2(0x1000, 5);
+        gte_mtc2(SUB_ONE, 5);
         gte_rtnext(GTE_RTV1, 0, 1);
         gte_rtnext(GTE_RTV2, 2, 3);
         gte_rtnext("", 4, 5);
@@ -57,7 +57,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
         cosine = entry;
         gte_ctc2(cosine, 0);
         gte_ctc2(sine, 1);
-        gte_ctc2(0x1000, 2);
+        gte_ctc2(SUB_ONE, 2);
         sine = -sine;
         sine &= 0xFFFF;
         gte_ctc2(sine, 3);
@@ -70,15 +70,16 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
 }
 #else
 // The registers are fixed because the later versions have t4 to t6 here and load 0x1000 three times, while the compiler
-// gives free variables the lowest registers that are free (v0, a2 and a3) and shares the constant.
-void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
+// gives free variables the lowest registers that are free (v0, a2 and a3) and shares the constant. Temporary, see
+// docs/submar-exceptions.md.
+void SubRotPlayer(SVECTOR* rot, SVECTOR* axes) {
     register u32 value __asm__("$12");
     register u32 cosine __asm__("$13");
     register u32 sine __asm__("$14");
     value = SUB_SINCOS(rot->vx);
     cosine = value >> 16;
     sine = value & 0xFFFF;
-    value = 0x1000;
+    value = SUB_ONE;
     gte_ctc2(value, 0);
     gte_ctc2(0, 1);
     value = -sine;
@@ -103,7 +104,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
     value = cosine | value;
     gte_mtc2(value, 2);
     gte_mtc2(0, 3);
-    value = 0x1000;
+    value = SUB_ONE;
     gte_mtc2(0, 4);
     gte_mtc2(value, 5);
     gte_rtnext(GTE_RTV1, 0, 1);
@@ -115,7 +116,7 @@ void SubRotPlayer(SVECTOR* rot, MATRIX* axes) {
     sine = value & 0xFFFF;
     gte_ctc2(cosine, 0);
     gte_ctc2(sine, 1);
-    value = 0x1000;
+    value = SUB_ONE;
     gte_ctc2(value, 2);
     sine = -sine;
     sine &= 0xFFFF;
@@ -146,7 +147,7 @@ void SubMovePlayer(void) {
     SVECTOR* rot = &g_SubPlayer.rot;
     SubPlayer* player = &g_SubPlayer;
 
-    SubRotPlayer(rot, (MATRIX*)&player->right);
+    SubRotPlayer(rot, &player->right);
 #ifdef RETAIL_JP
     SubDirection(&player->moveRot, &player->moveDir);
 #else
@@ -222,7 +223,9 @@ void SubMovePlayer(void) {
         s32 angle;
 
         // Runs once: only the end of a loop keeps the sign extensions of moveDir for the GTE behind the stores to the
-        // light; s16 variables, chained assignments, inline functions and loops around other statements all differ.
+        // light. Without it 34 lines differ, not counting the registers; the closest other form, one macro for the
+        // loads and gte_ldir, has 25. s16 variables, chained assignments, inline functions, pointers, volatile and
+        // setVector differ too.
         do {
             s16 dirX = g_SubPlayer.moveDir.vx;
 
@@ -241,8 +244,8 @@ void SubMovePlayer(void) {
         x = 0;
         height = ((SUB_SEA_DEPTH + 16) << 12) - g_SubPlayer.pos.vy;
         dy = height >> 12;
-        angle = -g_SubPlayer.moveRot.vx % 4096;
-        if (angle > 0 && angle < 0x400) {
+        angle = -g_SubPlayer.moveRot.vx % SUB_CIRCLE;
+        if (angle > 0 && angle < SUB_CIRCLE / 4) {
             angle = (s16)SUB_SINCOS(angle);
             if (angle != 0) {
                 angle = height / angle;
@@ -436,10 +439,10 @@ typedef struct {
     (probe).dir.vz = (z)
 
 #define COPY_AXIS(to, from)                                                                        \
-    a = ((s32*)&(from))[0];                                                                        \
-    b = ((s32*)&(from))[1];                                                                        \
-    ((s32*)&(to))[0] = a;                                                                          \
-    ((s32*)&(to))[1] = b
+    a = WORD((from).vx);                                                                           \
+    b = WORD((from).vz);                                                                           \
+    WORD((to).vx) = a;                                                                             \
+    WORD((to).vz) = b
 
 // Takes the column or the row at the border for one outside of the map.
 #define CLAMP_CELL(cell)                                                                           \
@@ -639,16 +642,16 @@ void SubDrawPlayerDepth(void) {
             s32 color;
 
             color = ((depth / 4 << 8) & 0xFF00) | SUB_CODE_LINE_F3;
-            *(u_long*)&((LINE_F3*)prim)->r0 = color;
+            WORD(((LINE_F3*)prim)->r0) = color;
             color = SUB_LINE_END;
             ((LINE_F3*)prim)->pad = color;
             gte_readflg(flag);
             if (flag >= 0) {
                 gte_stline0(prim);
                 gte_readsxy1(xy);
-                *(u_long*)&((LINE_F3*)prim)->x1 = xy;
+                WORD(((LINE_F3*)prim)->x1) = xy;
                 xy = (((u32)xy >> 16) << 16) | (((s16)xy + 2) & 0xFFFF);
-                *(u_long*)&((LINE_F3*)prim)->x2 = xy;
+                WORD(((LINE_F3*)prim)->x2) = xy;
                 gte_readsz12(otz, far);
                 if (otz < far) {
                     far = otz;
@@ -658,14 +661,14 @@ void SubDrawPlayerDepth(void) {
                     break;
                 }
                 entry = &ot[far];
-                *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
+                ((LINE_F3*)prim)->tag = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F3);
                 *entry = SUB_ADDR(prim);
                 prim += sizeof(LINE_F3);
             }
         } else {
             u_long* entry;
 
-            *(u_long*)&((LINE_F2*)prim)->r0 = ((depth / 4 << 8) & 0xFF00) | SUB_CODE_LINE_F2;
+            WORD(((LINE_F2*)prim)->r0) = ((depth / 4 << 8) & 0xFF00) | SUB_CODE_LINE_F2;
             gte_readflg(flag);
             if (flag >= 0) {
                 gte_stline01(prim);
@@ -678,7 +681,7 @@ void SubDrawPlayerDepth(void) {
                     break;
                 }
                 entry = &ot[far];
-                *(u_long*)prim = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F2);
+                ((LINE_F2*)prim)->tag = SUB_ADDR(*entry) | SUB_LENGTH(LINE_F2);
                 *entry = SUB_ADDR(prim);
                 prim += sizeof(LINE_F2);
             }
@@ -752,7 +755,7 @@ void SubStartPlayer(SubPlayerStart* start) {
     g_SubCamInterp.dstFov = dst;
     g_SubCamInterp.diffFov = dst - src;
     g_SubCamInterp.interpT = 0;
-    g_SubCamInterp.interpStep = 0x1000 / 128; // frames
+    g_SubCamInterp.interpStep = SUB_ONE / 128; // frames
     g_SubCamInterp.active = 1;
 
     speed = start->speed;

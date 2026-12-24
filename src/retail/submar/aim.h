@@ -13,7 +13,8 @@ typedef struct {
 
 // The root of the squares that the GTE has for X and Z.
 // The registers are fixed because the original has t4 to t6 here, while the compiler gives a variable the lowest
-// register that is free during its life and nothing in either caller holds a2 to t3.
+// register that is free during its life and nothing in either caller holds a2 to t3. Temporary, see
+// docs/submar-exceptions.md.
 static inline s32 SubLengthXZ(void) {
     register s32 square __asm__("$12");
     register s32 shift __asm__("$13");

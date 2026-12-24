@@ -24,7 +24,7 @@
 // - Results of the GTE go into variables of the root, and some variables have a second use (see their comments).
 //
 // Exception-free draft (plain C loads, no loads.h, no return asm; matched version with temporary exceptions is in
-// src/retail/submar/floor.c — see scratch/fleet/wyjatki.md).
+// src/retail/submar/floor.c, see docs/submar-exceptions.md).
 // Untested ideas for cleanup:
 // - Separating the two z-loops or passing ColumnWork* from a wrapper so the scratchpad base is unknown inside
 //   the loops (producing lh) while keeping lhu+shifts for lightPos/limits.
@@ -117,7 +117,6 @@ typedef struct {
     /* 0x104 */ u32 colors[17];
 } ColumnWork;
 
-#define WORD(value) (*(s32*)&(value))
 
 // Draws the columns that rise from the sea floor around the player: their tops, and the walls down to lower
 // neighbours. The searchlight of the player gives every polygon its colour.
