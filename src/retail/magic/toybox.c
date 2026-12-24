@@ -41,60 +41,14 @@ extern s32* g_MagicPageTask;
         }                                                                                                              \
     }
 
-void MagicDrawHammer(void) {
-    MagicToyEffect* effect = CURRENT_EFFECT;
-    SVECTOR swing;
-    SVECTOR turn;
-    SVECTOR offset;
-    MATRIX matrix;
-    MATRIX yaw;
-    VECTOR scale;
-    s32 i;
-
-    swing.vx = 0;
-    swing.vy = 0;
-    swing.vz = effect->angle;
-    RotMatrix(&swing, &matrix);
-    offset.vx = effect->offset;
-    offset.vy = 0;
-    offset.vz = 0;
-    turn.vx = 0;
-    turn.vy = effect->yaw + 0x400;
-    turn.vz = 0;
-    RotMatrix(&turn, &yaw);
-    MulMatrix0(&yaw, &matrix, &matrix);
-    ApplyMatrix(&yaw, &offset, (VECTOR*)matrix.t);
-    matrix.t[0] += effect->pos.vx;
-    matrix.t[1] += effect->pos.vy - effect->fall;
-    matrix.t[2] += effect->pos.vz;
-    scale.vx = scale.vy = scale.vz = effect->size;
-    ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicHammerModel;
-    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
-    SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->color = 0;
-    SCRATCH_MODEL->tpage = 0;
-    SCRATCH_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= TOY_FRAMES) {
-        effect->startFrame = EFFECT_DONE;
+#define HAMMER_EFFECT MagicToyEffect
+#define HAMMER_MODEL g_MagicHammerModel
+#define HAMMER_HIT()                                                                                                   \
+    {                                                                                                                  \
+        s32 i;                                                                                                         \
+        HIT_TARGETS();                                                                                                 \
     }
-    if (!g_BattlePaused) {
-        if (effect->frame == HIT_FRAME) {
-            HIT_TARGETS();
-        }
-        if (effect->frame >= 10 && effect->frame < 14) {
-            effect->angle += effect->spin;
-        }
-        if (effect->frame < 8) {
-            effect->size += effect->growth;
-        }
-        effect->frame++;
-    }
-}
+#include "hammer.c"
 
 void MagicDrawToy(void) {
     MagicToyEffect* effect = CURRENT_EFFECT;
