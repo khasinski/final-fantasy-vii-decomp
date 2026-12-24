@@ -92,7 +92,7 @@
 // The words of a SnowSprite. g_SnowOt is read again after each of them, so the original wrote plain words here.
 typedef u32 SnowSpriteWords[5];
 
-// The digits of the time from the right, and before, between and after them the word and the two marks.
+// The digits of the time from the right, then the word before them and the two marks between them.
 #define SNOW_TIME_DIGITS \
     s16 g_SnowDigitX[6] = { \
         SNOW_TIME_SHIFT + 86, SNOW_TIME_SHIFT + 78, SNOW_TIME_SHIFT + 64, \

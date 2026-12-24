@@ -13,7 +13,7 @@ typedef struct {
         u8 newCourse; // the last tile was the end of a course
         u8 running;   // the props move
     } flag;
-    /* 0x003 */ u8 branching;
+    /* 0x003 */ u8 branching; // only cleared
     /* 0x004 */ s16 column; // of the checkered tile
     /* 0x006 */ u8 pad006[6];
     /* 0x00C */ u32 checkerColors[2];

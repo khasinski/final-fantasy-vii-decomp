@@ -2,8 +2,8 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
-void SnowPostFallLeft(SnowProp* prop);
-void SnowPostFallRight(SnowProp* prop);
+void SnowPostFallPlusZ(SnowProp* prop);
+void SnowPostFallMinusZ(SnowProp* prop);
 void SnowPost(SnowProp* prop);
 
 SnowPropInit g_SnowPostInit = SNOW_PROP(SNOW_MODEL_POST, 0, 0, SNOW_DRAW_G3, 0x40, 0xC0, 0xA0,
@@ -21,14 +21,15 @@ void SnowPost(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(2, SNOW_SFX_KNOCK_AWAY, 0);
-            prop->init.update = g_SnowTrackYaw & 0x800 ? SnowPostFallLeft : SnowPostFallRight;
+            prop->init.update = g_SnowTrackYaw & 0x800 ? SnowPostFallPlusZ : SnowPostFallMinusZ;
         } else {
             prop->init.update = SnowPropFallen;
         }
     }
 }
 
-void SnowPostFallLeft(SnowProp* prop) {
+// Falls the way the rider goes: in the direction of +Z on these courses, and below in that of -Z.
+void SnowPostFallPlusZ(SnowProp* prop) {
     prop->timer += 8;
     prop->init.rot.vx = prop->init.rot.vx - prop->timer;
     prop->init.rot.pad = 0;
@@ -38,7 +39,7 @@ void SnowPostFallLeft(SnowProp* prop) {
     }
 }
 
-void SnowPostFallRight(SnowProp* prop) {
+void SnowPostFallMinusZ(SnowProp* prop) {
     prop->timer += 8;
     prop->init.rot.vx = prop->timer + prop->init.rot.vx;
     prop->init.rot.pad = 0;

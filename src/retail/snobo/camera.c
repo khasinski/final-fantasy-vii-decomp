@@ -7,7 +7,7 @@ extern s16 g_SnowCameraTargetPitch;
 extern s16 g_SnowCameraPitch;
 extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
-extern SVECTOR g_SnowCamRelPos;
+extern SVECTOR g_SnowCamRelPos; // never read
 extern MATRIX g_SnowTrackMatrix;
 
 // By the state of the rider.
@@ -342,7 +342,7 @@ void SnowFollowCamera(SnowWork* work, s32 mode) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-// Puts the camera on the goal line, across the course from the rider.
+// Puts the camera behind the goal, in the column of the course in which the rider is.
 void SnowPlaceGoalCamera(SnowWork* work) {
     s16 section = g_SnowCourseGoalSec[g_SnowCourseId];
     s16 column;
@@ -390,7 +390,7 @@ void SnowCalcCameraFixed(SnowWork* work) {
 }
 
 #ifdef SNOW_SECOND_COURSE
-// Pulls the camera away from the rider who has reached the goal.
+// Turns the camera around the rider who has reached the goal, closer and lower.
 void SnowCalcReplayCamera(SnowWork* work) {
     s16 speed = g_SnowCamPreset.rot.pad; // kept in the spare half of the rotation
 

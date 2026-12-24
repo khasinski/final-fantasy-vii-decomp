@@ -28,8 +28,9 @@ SnowCourse g_SnowCourses[] = {
 };
 
 // The names of the models that the tiles come from, by the number of the tile. No code uses them, but they explain the
-// tiles: S and W are straight, J is a jump, L and R are bends, B is the fork. The digits are the length, the angle of
-// a bend in degrees and its radius, two for each. A letter for the variant follows.
+// tiles: S and W are straight, J is a jump, B is the fork, L and R are bends, L to the right of the rider and R to the
+// left. The digits are the length, the angle of a bend in degrees and its radius, two for each. A letter for the variant
+// follows.
 char* g_SnowTileNames[] = {
 #ifdef SNOW_SECOND_COURSE
     "B150000N", "J100000A", "J300000A",

@@ -73,6 +73,9 @@ typedef struct {
     s16 large;
 } SnowRollerSpot;
 
+// X in whole world units, as the racers compare it: shifted without the sign.
+#define SNOW_WHOLE_X(x) ((s32)((u32)SNOW_UNITS(x) >> 12))
+
 // The course runs downhill along Z at a constant slope.
 #define SNOW_SLOPE_START 45122
 #define SNOW_SECTION_AT(z) ((((z) >> 12) - SNOW_SLOPE_START) / 1483 + 142)
@@ -92,10 +95,10 @@ void SnowSpawnSnowman(s16 section, SnowKindSpot* spot);
 void SnowSpawnRock(s16 section, SnowKindSpot* spot);
 void SnowSpawnCircler(s16 section, SnowKindSpot* spot);
 void SnowSpawnPost(s16 section, SnowSpot* spot);
-void SnowSpawnSkierAcross(s16 section, SnowSpot* spot);
-void SnowSpawnBoarderAcross(s16 section, SnowSpot* spot);
-void SnowSpawnSkier(s16 section, SnowRacerSpot* spot);
-void SnowSpawnBoarder(s16 section, SnowRacerSpot* spot);
+void SnowSpawnSnowboarderAcross(s16 section, SnowSpot* spot);
+void SnowSpawnSleigherAcross(s16 section, SnowSpot* spot);
+void SnowSpawnSnowboarder(s16 section, SnowRacerSpot* spot);
+void SnowSpawnSleigher(s16 section, SnowRacerSpot* spot);
 void SnowSpawnIcicle(s16 section, SnowIcicleSpot* spot);
 void SnowSpawnHoverer(s16 section, SnowHovererSpot* spot);
 void SnowSpawnRoller(s16 section, SnowRollerSpot* spot);

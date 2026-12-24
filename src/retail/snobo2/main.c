@@ -47,7 +47,7 @@ extern s16 g_SnowPauseChoice;
 
 void SnowLoadRecords(void);
 void SnowStoreRecords(void);
-void SnowUpdateWindPitch(void);
+void SnowUpdateMusicTempo(void);
 #ifdef RETAIL_JP
 void SnowDrawRunMenu(s16 choice);
 void SnowDrawTrialMenu(s16 choice);
@@ -154,7 +154,7 @@ void SnowMainRun(void) {
         }
     }
     if (g_SnowTimeTrial) {
-        SnowUpdateWindPitch();
+        SnowUpdateMusicTempo();
         SnowRecordGhostFrame();
         SnowUpdateGhost();
     }

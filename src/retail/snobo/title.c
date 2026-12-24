@@ -1,6 +1,7 @@
 // The state before the run, which both games have between their other states: states.c of SNOBO and main.c of
 // SNOBO2 include it at its place.
 #include "run.h"
+#include "script.h"
 
 #ifdef SNOW_SECOND_COURSE
 #include "../snobo2/finish.h"
@@ -16,7 +17,7 @@ void SnowMainTitle(void) {
 
 #ifdef SNOW_SECOND_COURSE
     if (g_SnowPressedButtons & SNOW_PAD_START) {
-        SnowPullTrigger(0);
+        SnowPullTrigger(SNOW_TRIGGER_LANDED); // ends the waiting pose
         SNOW_TITLE_TIMER = SNOW_INTRO_FRAMES - 1;
     }
 #endif

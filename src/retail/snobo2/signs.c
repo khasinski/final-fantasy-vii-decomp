@@ -67,6 +67,7 @@ void SnowLeftSign(SnowProp* prop) {
     }
 }
 
+// Falls towards +Z. Left and right signs differ in this, not in the side of the course.
 void SnowLeftSignFall(SnowProp* prop) {
     prop->init.rot.vx -= rsin(prop->phase++ >> 1) >> 2;
     prop->init.rot.pad = 0;
@@ -95,6 +96,7 @@ void SnowRightSign(SnowProp* prop) {
     }
 }
 
+// Falls towards -Z.
 void SnowRightSignFall(SnowProp* prop) {
     prop->init.rot.vx += rsin(prop->phase++ >> 1) >> 2;
     prop->init.rot.pad = 0;

@@ -36,6 +36,6 @@ extern s32 g_SnowPos394[][7];
 extern SnowOffset g_SnowFlagOffsets[4][4];
 extern s16 g_SnowFlagShift[5];
 extern s16 g_SnowFlagShiftIndex;
-extern s16 g_SnowWallHeight[12];
+extern s16 g_SnowMaxHeights[12];
 
 #endif

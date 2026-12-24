@@ -4,7 +4,8 @@
 #include "sections.h"
 
 // Where the sections of the courses place their props, by the number of the section.
-extern SnowSpot g_SnowSkierAcross142[], g_SnowSkierAcross143[], g_SnowBoarderAcross172[], g_SnowBoarderAcross173[];
+extern SnowSpot g_SnowSnowboarderAcross142[], g_SnowSnowboarderAcross143[], g_SnowSleigherAcross172[];
+extern SnowSpot g_SnowSleigherAcross173[];
 extern SnowSpot g_SnowPillars219[], g_SnowPillars221[], g_SnowPillars222[], g_SnowPillars224[], g_SnowPillars225[];
 extern SnowSpot g_SnowPillars226[], g_SnowPillars227[], g_SnowPillars228[], g_SnowPillars229[], g_SnowPosts237[];
 extern SnowSpot g_SnowPosts238[], g_SnowPosts239[], g_SnowPosts240[], g_SnowPosts241[], g_SnowPosts242[];
@@ -53,8 +54,8 @@ extern SnowKindSpot g_SnowBalloons589[], g_SnowBalloons603[], g_SnowBalloons611[
 extern SnowKindSpot g_SnowBalloons627[], g_SnowBalloons634[];
 extern SnowModelSpot g_SnowModels12[], g_SnowModels205[], g_SnowModels206[], g_SnowModels219[], g_SnowModels420[];
 extern SnowModelSpot g_SnowModels421[], g_SnowModels425[], g_SnowModels635[];
-extern SnowRacerSpot g_SnowSkiers149[], g_SnowSkiers150[], g_SnowBoarders179[], g_SnowBoarders180[];
-extern SnowRacerSpot g_SnowBoarders181[];
+extern SnowRacerSpot g_SnowSnowboarders149[], g_SnowSnowboarders150[], g_SnowSleighers179[], g_SnowSleighers180[];
+extern SnowRacerSpot g_SnowSleighers181[];
 extern SnowIcicleSpot g_SnowIcicles493[], g_SnowIcicles494[], g_SnowIcicles495[], g_SnowIcicles496[];
 extern SnowIcicleSpot g_SnowIcicles497[], g_SnowIcicles498[], g_SnowIcicles499[], g_SnowIcicles500[];
 extern SnowIcicleSpot g_SnowIcicles501[], g_SnowIcicles502[], g_SnowIcicles503[], g_SnowIcicles504[];

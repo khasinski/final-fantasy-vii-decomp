@@ -6,8 +6,8 @@ static inline SnowScriptState* SnowRiderState(void) {
     return &g_SnowRider.state;
 }
 
-// A rider below the edge of the wall falls back with at least a set speed.
-static inline void SnowCheckWall(s32 section, s32 start) {
+// Like SnowCheckFall, but every column of the course has its own greatest height, the most in the middle.
+static inline void SnowCheckHeight(s32 section, s32 start) {
     SnowScriptState* state;
     s32 step;
     s32 speed;
@@ -17,7 +17,7 @@ static inline void SnowCheckWall(s32 section, s32 start) {
         if (step >= 0) {
             state = SnowRiderState();
             if (state->bytes[0] != SNOW_STATE_FALL &&
-                (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > g_SnowWallHeight[step]) {
+                (g_SnowRider.ground - g_SnowRider.position.vy) >> 12 > g_SnowMaxHeights[step]) {
                 speed = g_SnowRider.velocity.vy;
                 state->value = SNOW_STATE_FALL;
                 if (speed < 0) {
@@ -256,20 +256,20 @@ void SnowSection391(s32 section, s32 enter) {
 void SnowSection468(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnSnowball(section, 0x600, 0, &g_SnowPos468[0]);
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos468[1]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT, &g_SnowPos468[1]);
     }
 }
 
 void SnowSection470(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnSnowball(section, 0x600, 0, &g_SnowPos470[0]);
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos470[1]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT, &g_SnowPos470[1]);
     }
 }
 
 void SnowSection477(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT | SNOW_BALL_FAST, &g_SnowPos477[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT | SNOW_BALL_FAST, &g_SnowPos477[0]);
     }
 }
 
@@ -281,20 +281,20 @@ void SnowSection478(s32 section, s32 enter) {
 
 void SnowSection483(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos483[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT, &g_SnowPos483[0]);
         SnowSpawnSnowball(section, 0x600, 0, &g_SnowPos483[1]);
     }
 }
 
 void SnowSection484(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT | SNOW_BALL_FAST, &g_SnowPos484[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT | SNOW_BALL_FAST, &g_SnowPos484[0]);
     }
 }
 
 void SnowSection486(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT | SNOW_BALL_FAST, &g_SnowPos486[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT | SNOW_BALL_FAST, &g_SnowPos486[0]);
     }
 }
 
@@ -306,16 +306,16 @@ void SnowSection487(s32 section, s32 enter) {
 
 void SnowSection488(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_LEFT, &g_SnowPos488[0]);
+        SnowSpawnSnowball(section, 0x600, SNOW_BALL_FROM_RIGHT, &g_SnowPos488[0]);
     }
 }
 
 void SnowSection491(s32 section, s32 enter) {
-    SnowCheckWall(section, 60);
+    SnowCheckHeight(section, 60);
 }
 
 void SnowSection492(s32 section, s32 enter) {
-    SnowCheckWall(section, 48);
+    SnowCheckHeight(section, 48);
 }
 
 void SnowSection518(s32 section, s32 enter) {

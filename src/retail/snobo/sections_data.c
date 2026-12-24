@@ -264,8 +264,8 @@ SnowPos g_SnowPos487[1] = {{SNOW_POS(-56346, 141893, -228054)}};
 SnowPos g_SnowPos488[1] = {{SNOW_POS(-57451, 142218, -230881)}};
 SnowPos g_SnowPos489[2] = {{SNOW_POS(-55785, 142482, -230613)}, {SNOW_POS(-55553, 142482, -230381)}};
 
-// Of the wall behind the course, by the column of polygons.
-s16 g_SnowWallHeight[12] = {384, 512, 544, 544, 512, 384, 384, 512, 544, 544, 512, 384};
+// How high above the ground the rider can be in the sections 491 and 492, by the column of polygons in two rows.
+s16 g_SnowMaxHeights[12] = {384, 512, 544, 544, 512, 384, 384, 512, 544, 544, 512, 384};
 
 SnowPos g_SnowPos490[2] = {{SNOW_POS(-53815, 142981, -231274)}, {SNOW_POS(-54901, 142981, -232358)}};
 SnowPos g_SnowPos501[1] = {{SNOW_POS(-45236, 148330, -244574)}};

@@ -122,7 +122,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
         if (rider->y > value) {
             continue;
         }
-        value = delta - prop->init.hitBelow;
+        value = delta - prop->init.highFrom;
         slot = rider->y < value;
         radius = prop->init.hitRadius;
         delta = rider->x - (prop->init.pos.vx >> 12);

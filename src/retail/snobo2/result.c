@@ -50,8 +50,8 @@ void SnowUpdateHud(void) {
     SnowDrawSpeed(g_SnowSpeedDigits, 50, SNOW_CLOCK_Y);
 }
 
-// The faster the rider goes, the higher the wind sounds.
-void SnowUpdateWindPitch(void) {
+// The faster the rider goes, the faster the music plays.
+void SnowUpdateMusicTempo(void) {
     if (!(g_SnowFrameCounter & 0xF)) {
         g_AkaoCmd.opcode = AKAO_SET_TEMPO;
         g_AkaoCmd.params[0] = g_SnowRider.speed >> 5;
