@@ -5,12 +5,12 @@
 #define SUB_TPAGE(info, abr) getTPage((info).mode, abr, (info).pixelRect.x, (info).pixelRect.y)
 
 // Gives the palette to all sprites of a text and joins them to one list.
-#define SUB_INIT_TEXT(text, last, color)                                                           \
+#define SUB_INIT_TEXT(text, last, palette)                                                         \
     for (i = 0; i < (last); i++) {                                                                 \
-        (text)[i].clut = clut + (color);                                                           \
+        (text)[i].clut = clut + (palette);                                                         \
         catPrim(&(text)[i], &(text)[i + 1]);                                                       \
     }                                                                                              \
-    (text)[last].clut = clut + (color);                                                            \
+    (text)[last].clut = clut + (palette);                                                          \
     termPrim(&(text)[last])
 
 // Gives the display its texture pages and palettes, and joins the primitives of every part to a list.
@@ -132,16 +132,16 @@ void SubInitHud(void) {
     MargePrim(&g_SubLeftSignal[0], &g_SubLeftSignal[1]);
     termPrim(&g_SubLeftSignal[0]);
 
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < SUB_TUBES; i++) {
         g_SubTubeLamps[i].clut = clut;
     }
-    for (i = 4; i < 8; i++) {
+    for (i = SUB_TUBES; i < SUB_TUBES * 2; i++) {
         g_SubTubeLamps[i].clut = clut + SUB_CLUT_LAMP;
     }
-    for (i = 0; i < 7; i++) {
+    for (i = 0; i < SUB_TUBES * 2 - 1; i++) {
         catPrim(&g_SubTubeLamps[i], &g_SubTubeLamps[i + 1]);
     }
-    termPrim(&g_SubTubeLamps[7]);
+    termPrim(&g_SubTubeLamps[SUB_TUBES * 2 - 1]);
 
     g_SubHelp.clut = clut + SUB_CLUT_HELP;
 #ifdef RETAIL_JP

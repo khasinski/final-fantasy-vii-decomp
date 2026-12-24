@@ -3,7 +3,7 @@
 #include "submar.h"
 #include "gte.h"
 
-// Moves the camera one step of its way from one preset to the next.
+// Moves the camera one step of the way in g_SubCamInterp, at the end to its goal.
 void SubStepCamera(void) {
     s32 t = g_SubCamInterp.interpT;
 

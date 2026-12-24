@@ -4,7 +4,7 @@
 #include "submar.h"
 #include "gte.h"
 
-// The sea floor is a net of lines, and the squares around the submarine are filled.
+// The sea floor is a net of lines, and the squares near viewPos of the player are filled.
 
 // A corner of the net. The GTE loads x to pad as an SVECTOR.
 typedef struct {
@@ -24,26 +24,26 @@ typedef struct {
     /* 0x008 */ u32 lineColor;
     /* 0x00C */ u32 code;
     /* 0x010 */ s32 flag;
-    /* 0x014 */ s32 pad14[3]; // no version uses this, pad2C and pad208
+    /* 0x014 */ s32 pad14[3]; // no version uses the fields named pad
     /* 0x020 */ s32 xy[3];
     /* 0x02C */ s32 pad2C[5];
     /* 0x040 */ u_long* ot;
     /* 0x044 */ POLY_G3* poly;
     /* 0x048 */ LINE_F3* line;
     /* 0x04C */ s32 otz;
-    /* 0x050 */ s32 maxX; // maxX..level, corner, and corners are only for SubSeaSplit of JP (colors and points are all versions)
+    /* 0x050 */ s32 maxX; // from here to level, corner and corners: only in JP, for SubSeaSplit
     /* 0x054 */ s32 minX;
     /* 0x058 */ s32 maxY;
     /* 0x05C */ s32 minY;
     /* 0x060 */ s32 maxLevel;
     /* 0x064 */ s32 level;
-    /* 0x068 */ s32 near;
+    /* 0x068 */ s32 near; // half the distance of the picture; what is nearer cannot be projected
     /* 0x06C */ SeaPoint* corner; // the first of the triangle that is split next
     /* 0x070 */ u32 colors[SUB_DEPTH_STEPS + 1]; // by the depth
     /* 0x0B4 */ SeaPoint points[4];
     /* 0x0E4 */ SeaPoint corners[12];
-    /* 0x174 */ s16 depths[SUB_MAP_SIDE]; // of the row before
-    /* 0x1F4 */ u32 cut;        // a bit for each point that is too near
+    /* 0x174 */ u16 depths[SUB_MAP_SIDE]; // of the row before
+    /* 0x1F4 */ u32 cut;        // a bit for each point that is too near; from here on not in JP
     /* 0x1F8 */ s32 depth[3];   // of the points in the order of the cutting
     /* 0x204 */ s32 part;
     /* 0x208 */ s32 pad208;
@@ -86,6 +86,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
         work->poly = (poly);                                                                       \
     } while (0)
 
+// Raises "far", the first of three depths, to the largest of them.
 #define MAX_DEPTH(far, z1, z2)                                                                     \
     do {                                                                                           \
         if (far < z1) {                                                                            \

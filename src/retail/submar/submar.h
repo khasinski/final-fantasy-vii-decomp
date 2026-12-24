@@ -22,7 +22,7 @@
 #define SUB_PAL
 #endif
 
-// The picture, and its middle in each of the two buffers.
+// The picture, and the origin of its coordinates in each of the two buffers.
 #define SUB_SCREEN_W 320
 #define SUB_SCREEN_H 240
 #define SUB_CENTER_X 160
@@ -63,6 +63,8 @@
 #define SUB_SEA_HALF 0x800
 #define SUB_SEA_DEPTH 1024
 #define SUB_DEPTH_STEPS 16 // from the surface to the ground
+#define SUB_DEPTH_STEP (SUB_SEA_DEPTH / SUB_DEPTH_STEPS)
+#define SUB_DEPTH_TICK 64  // between two ticks of the lines that show the depth of a submarine
 // A number of squares as a coordinate with its fraction, and whether one is beyond the border.
 #define SUB_CELLS_TO_POS(cells) ((cells) << 18)
 #define SUB_IS_BEYOND(pos) ((u32)((pos) + (SUB_SEA_HALF << 12)) > SUB_SEA_HALF * 2 << 12)
@@ -132,12 +134,13 @@
 // A torpedo tube of either side: a state above the frames that are left.
 #define SUB_TUBE_LOADING 0x10000
 #define SUB_TUBE_READY 0x20000
+#define SUB_TUBE_FRAMES 0xFFFF
 
 // What the player is warned of. No code reads the "BEHIND" bits.
 #ifdef RETAIL_JP
 #define SUB_ALERT_FLOOR_MASK 0x0003
 #define SUB_ALERT_FLOOR_NEAR 0x0001
-#define SUB_ALERT_FLOOR_HIT 0x0002 // or the border of the sea
+#define SUB_ALERT_FLOOR_HIT 0x0002 // or the border of the sea, or the surface
 #define SUB_ALERT_MINE 0x0004
 #define SUB_ALERT_ENEMY_BEHIND 0x0100
 #define SUB_ALERT_TORPEDO_BEHIND 0x0200
@@ -226,7 +229,7 @@ typedef struct {
     /* 0x00 */ VECTOR pos;
     /* 0x10 */ s32 hp;
     /* 0x14 */ SVECTOR rot;
-    /* 0x1C */ s32 speed; // sixteenths of the speeds of the table
+    /* 0x1C */ s32 speed; // the speeds of g_SubSpeeds are sixteenths of it
     /* 0x20 */ s32 camera;
     /* 0x24 */ s32 model;
 } SubPlayerStart;
@@ -277,7 +280,7 @@ enum SubModelNumber {
 #define SUB_ENEMY_PRESENT (SUB_ENEMY_ALIVE | SUB_ENEMY_STOPPED)
 #define SUB_ENEMY_AHEAD 0x04   // before the player
 #define SUB_ENEMY_AIMS 0x08    // the player is before it
-#define SUB_ENEMY_SEEN 0x10
+#define SUB_ENEMY_SEEN 0x10    // within the range of the sonar
 #define SUB_ENEMY_SINKING 0x20
 
 // Shared prefix of SubEnemy and SubPlayer, pointed to by SubTorpedo.target.
@@ -355,17 +358,17 @@ typedef struct {
     /* 0x034 */ SVECTOR turn;
     /* 0x03C */ SVECTOR camTilt; // the camera follows the turns
     /* 0x044 */ SVECTOR camRot;
-    /* 0x04C */ SVECTOR heading;
+    /* 0x04C */ SVECTOR heading; // rot without the roll, for the camera
     /* 0x054 */ SVECTOR pad54; // no code reads or writes it
-    /* 0x05C */ SVECTOR moveRot;
-    /* 0x064 */ SVECTOR moveDir;
+    /* 0x05C */ SVECTOR lightRot; // of the searchlight: it turns with the submarine, but does not pitch
+    /* 0x064 */ SVECTOR lightDir;
     /* 0x06C */ s32 camera;
     /* 0x070 */ s32 farCamera; // SUB_CAMERA_FAR is on
     /* 0x074 */ s32 camDist;
     /* 0x078 */ s32 pad78[4]; // no code reads or writes it
-    /* 0x088 */ SVECTOR viewPos; // the point of the sea floor that it looks at
+    /* 0x088 */ SVECTOR viewPos; // where the searchlight meets the deepest ground
     /* 0x090 */ s32 cell;
-    /* 0x094 */ s32 camMode;
+    /* 0x094 */ s32 camMode; // 0: the camera and the submarine do not lean in turns
     /* 0x098 */ s32 camFixed; // the camera does not pitch with the submarine
     /* 0x09C */ u32 alerts;
 #ifndef RETAIL_JP
@@ -381,7 +384,7 @@ typedef struct {
 typedef struct {
     /* 0x00 */ SVECTOR rot;
     /* 0x08 */ s32 dist;
-    /* 0x0C */ s32 fov;
+    /* 0x0C */ s32 fov; // see g_SubFov
     /* 0x10 */ s32 mode;
     /* 0x14 */ s32 fixed;
     /* 0x18 */ s32 tubeSide;
@@ -418,7 +421,7 @@ typedef struct {
 
 // Shakes the picture. The sizes have 8 bits of fraction, the angles are 4096 to a turn.
 typedef struct {
-    /* 0x00 */ s32 request;
+    /* 0x00 */ s32 request; // no code sets it, hits add to size
     /* 0x04 */ s16 startX; // the angles at the start
     /* 0x06 */ s16 startY;
     /* 0x08 */ s32 startSize;
@@ -432,7 +435,7 @@ typedef struct {
     /* 0x1E */ s16 y;
 } SubShake;
 
-// Where the two pictures have their centre.
+// The origin of the coordinates in the two pictures, see SUB_CENTER_X.
 typedef struct {
     /* 0x0 */ s16 x[2];
     /* 0x4 */ s16 y[2];
@@ -440,7 +443,7 @@ typedef struct {
     /* 0xA */ s16 shakenY;
 } SubScreen;
 
-// Times in frames of the screen.
+// Times in frames of the screen, but for seconds and minutes: both are the whole time that has passed.
 typedef struct {
     /* 0x00 */ s32 start;
     /* 0x04 */ s32 last;
@@ -588,7 +591,7 @@ extern s32 g_SubLevelFiles[SUB_MISSIONS * 2];
 
 // The buttons of the pads. In the last word of the first pad those of g_SubRepeatButtons repeat.
 #define SUB_REPEAT_BUTTONS 5
-#define SUB_REPEAT_DELAY 10 // frames until the first repetition
+#define SUB_REPEAT_DELAY 10 // the first repetition comes in the frame after so many
 extern u16 g_SubPadHeld;
 extern u16 g_SubPadLast;
 extern u16 g_SubPadPressed;
@@ -611,20 +614,21 @@ extern SubTimer g_SubTimer;
 extern s32 g_SubTimeBonus;
 extern s16 g_SubBuffer;
 extern s16 g_SubOtFar;  // where the drawing starts
-extern s16 g_SubOtNear; // and where it ends
+extern s16 g_SubOtNear; // and where it ends; no code reads it
 extern SubScreen g_SubScreen;
 extern MATRIX g_SubZeroMatrix;
 extern VECTOR g_SubAxisX; // all three point to the negative side
 extern VECTOR g_SubAxisY;
 extern VECTOR g_SubAxisZ;
 extern VECTOR g_SubUp;
-extern s32 g_SubFov;
+extern s32 g_SubFov; // the distance of the screen from the eye: the higher, the narrower is the view
 
-// The squares around the player that are drawn: the first and the last one.
+// The squares around viewPos of the player whose columns and filled ground are drawn: the first and the last one.
 extern s16 g_SubWindowX[2];
 extern s16 g_SubWindowZ[2];
 
-// The searchlight of the player: beyond the cone and the distance only the colour of the depth is left.
+// The searchlight of the player: it lights only the columns. Beyond its cone they are black, and
+// beyond its distance they are not drawn.
 typedef struct {
     /* 0x0 */ SVECTOR pos;
     /* 0x8 */ SVECTOR dir;
@@ -716,7 +720,7 @@ extern u_long g_SubAlertOt[SUB_ALERT_LAYERS];
 #ifndef RETAIL_JP
 extern s16 g_SubMarkerSizes[SUB_MARKER_SIZES];
 #endif
-extern LINE_F3 g_SubDepthPrims[2][SUB_ENEMIES * (SUB_SEA_DEPTH / 64 + 2)]; // a line every 64 units
+extern LINE_F3 g_SubDepthPrims[2][SUB_ENEMIES * (SUB_SEA_DEPTH / SUB_DEPTH_TICK + 2)];
 extern LINE_F3 g_SubPlayerDepthPrims[2][32];
 extern LINE_F3 g_SubMarkerPrims[2][SUB_ENEMIES * 2];
 extern POLY_G3 g_SubPlayerPrims[2][SUB_MODEL_POLYS];
@@ -738,7 +742,7 @@ extern SPRT g_SubTubeLamps[SUB_TUBES * 2];
 // The picture of the beam of the right dial.
 typedef struct {
     /* 0x0 */ s32 frame;
-    /* 0x4 */ s32 row;
+    /* 0x4 */ s32 picture; // see g_SubRadarTexture
 } SubRadar;
 
 extern u16 g_SubRadarTexture[6]; // the places of the beam of the right dial
@@ -825,7 +829,7 @@ void SubPlaceMines(s16 count);
 void SubInitTorpedoes(void);
 void SubInitWaypoints(SubWaypoint* wp);
 void SubDrawEnemies(void);
-void* SubDrawModel(void* pkt, SubModel* model);
+POLY_G3* SubDrawModel(POLY_G3* poly, SubModel* model);
 void SubPushTrail(SubTorpedo* torpedo);
 void SubStartCameraPreset(s32 idx);
 void SubSetHudLayer(u32 idx, s32 enable);

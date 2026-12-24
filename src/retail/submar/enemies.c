@@ -79,7 +79,8 @@ void SubAimEnemies(void) {
         (z) = SUB_MAP_SIDE - 1;                                                                    \
     }
 
-// Turns, moves and sinks the enemies, looks where they are from the player, and lets them fire.
+// Turns, moves and sinks the enemies, looks where they are from the player, lets them fire and loads their tubes.
+// Brings the state of the lock on them up to date as the wave of the sonar passes and the time runs out.
 void SubUpdateEnemies(void) {
     SubEnemy* enemy;
     s32 zeros;
@@ -433,12 +434,12 @@ void SubUpdateEnemies(void) {
                 s32 tube = enemy->tubes[i];
 
                 if (tube & SUB_TUBE_LOADING) {
-                    tube &= 0xFFFF;
+                    tube &= SUB_TUBE_FRAMES;
                     tube--;
                     if (tube == 0) {
                         tube = SUB_TUBE_READY;
                     } else {
-                        tube = (tube & 0xFFFF) | SUB_TUBE_LOADING;
+                        tube = (tube & SUB_TUBE_FRAMES) | SUB_TUBE_LOADING;
                     }
                 } else if (!(tube & SUB_TUBE_READY)) {
                     tube = SUB_TUBE_LOADING | SUB_ENEMY_TUBE_TIME;

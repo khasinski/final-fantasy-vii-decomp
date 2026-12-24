@@ -46,12 +46,12 @@ s16 g_SubBuffer = 0;
 s16 g_SubOtFar = SUB_OT_LENGTH - 1;
 s16 g_SubOtNear = 0;
 SubScreen g_SubScreen = {{SUB_CENTER_X, SUB_CENTER_X}, {SUB_SCREEN_H + SUB_CENTER_Y, SUB_CENTER_Y}, 0, 0};
-MATRIX g_SubUnitMatrix = {{{4096, 0, 0}, {0, 4096, 0}, {0, 0, 4096}}, {0, 0, 0}}; // not used
+MATRIX g_SubUnitMatrix = {{{SUB_ONE, 0, 0}, {0, SUB_ONE, 0}, {0, 0, SUB_ONE}}, {0, 0, 0}}; // not used
 MATRIX g_SubZeroMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0}};
 s32 g_SubFov = 128;
-VECTOR g_SubAxisX = {-4096, 0, 0};
-VECTOR g_SubAxisY = {0, -4096, 0};
-VECTOR g_SubAxisZ = {0, 0, -4096};
+VECTOR g_SubAxisX = {-SUB_ONE, 0, 0};
+VECTOR g_SubAxisY = {0, -SUB_ONE, 0};
+VECTOR g_SubAxisZ = {0, 0, -SUB_ONE};
 
 u16 g_SubRepeatTimers[SUB_REPEAT_BUTTONS + 1] = {
     SUB_REPEAT_DELAY, SUB_REPEAT_DELAY, SUB_REPEAT_DELAY, SUB_REPEAT_DELAY, SUB_REPEAT_DELAY,

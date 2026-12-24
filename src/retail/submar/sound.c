@@ -25,14 +25,15 @@
     volSum /= count;                                                                               \
     panSum /= 32;                                                                                  \
     volSum /= SUB_SND_VOL_DIV;                                                                     \
-    if (panSum < -64) {                                                                            \
-        panSum = -64;                                                                              \
+    if (panSum < AKAO_PAN_LEFT - AKAO_PAN_CENTER) {                                                \
+        panSum = AKAO_PAN_LEFT - AKAO_PAN_CENTER;                                                  \
     }                                                                                              \
-    if (panSum >= 64) {                                                                            \
-        panSum = 63;                                                                               \
+    if (panSum > AKAO_PAN_RIGHT - AKAO_PAN_CENTER) {                                               \
+        panSum = AKAO_PAN_RIGHT - AKAO_PAN_CENTER;                                                 \
     }
 
-// Like SubUpdateEnemySound for the torpedoes that move. Only those of the enemies are warned of.
+// Like SubUpdateEnemySound for the torpedoes that move. Only those of the enemies set SUB_ALERT_TORPEDO, but
+// SUB_ALERT_TORPEDO_BEHIND is set by those of the player as well.
 void SubUpdateTorpedoSound(void) {
     s32 i;
     s32 count;
@@ -72,7 +73,7 @@ void SubUpdateTorpedoSound(void) {
 
     if (count != 0) {
         GET_MEANS(panSum, volSum, count);
-        if (volSum >= 128) {
+        if (volSum > AKAO_VOL_MAX) {
             volSum = AKAO_VOL_MAX;
         }
         if (volSum == 0) {
@@ -98,7 +99,8 @@ void SubUpdateTorpedoSound(void) {
     AkaoExec();
 }
 
-// Warns of enemies, and sets the volume and the side of their engines: the nearer they are, the more they count.
+// Warns of the enemies that the sonar has found, and sets the volume and the side of the engines of all: the nearer
+// they are, the more they count.
 void SubUpdateEnemySound(void) {
     s32 count;
     s32 panSum;
@@ -141,7 +143,7 @@ void SubUpdateEnemySound(void) {
 
     volSum += 24;
     panSum += AKAO_PAN_CENTER;
-    if (volSum >= 128) {
+    if (volSum > AKAO_VOL_MAX) {
         volSum = AKAO_VOL_MAX;
     }
 

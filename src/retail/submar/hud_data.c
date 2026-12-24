@@ -165,7 +165,7 @@ SubReadout g_SubSpeedReadout = {
     },
 };
 
-// The band of the compass in two parts, as the texture ends at north, and the frame.
+// The band of the compass in two parts, as the texture ends between north-east and east, and the frame.
 SPRT g_SubCompass[3] = {
     SPRITE(LINKED, OPAQUE, -62, -127, 0x00, 0xF1, 0, 9),
     SPRITE(LINKED, OPAQUE, -62, -127, 0x00, 0xF1, 0, 9),
@@ -269,7 +269,7 @@ SubPrimSpan g_SubHudPrims[SUB_LAYERS] = {
     {&g_SubLeftLamp[0], &g_SubLeftLamp[0]},
     {&g_SubRightSignal[0], &g_SubRightSignal[0]},
     {&g_SubLeftSignal[0], &g_SubLeftSignal[0]},
-    {&g_SubTubeLamps[0], &g_SubTubeLamps[7]},
+    {&g_SubTubeLamps[0], &g_SubTubeLamps[SUB_TUBES * 2 - 1]},
     {&g_SubClock[0], &g_SubClock[5]},
     {NULL, NULL},
     {&g_SubHelp, &g_SubHelp},

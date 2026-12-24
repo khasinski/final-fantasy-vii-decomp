@@ -104,7 +104,8 @@ static inline void DrawCorners(SeaWork* work) {
     ADD_POLY(entry, poly);
 }
 
-// Draws the triangle at SeaWork.corner, or splits it in four if it is too large for the GPU or too near for the GTE.
+// Draws the triangle at SeaWork.corner, or splits it in four if the GTE cannot project it or if it is larger than
+// half of what the GPU can draw (1023 by 511).
 // The corners of the four go one after the other behind those of the triangle, so the array is a stack.
 void SubSeaSplit(void) {
     SeaPoint* whole;
@@ -154,13 +155,14 @@ void SubSeaSplit(void) {
     work->xy[1] = xy1;
     work->xy[2] = xy2;
     SET_RANGE(SCREEN_Y);
-    if (min > 120 || max < -120) {
+    // A bug: the middle of the picture is at SUB_CENTER_Y, so what lies only in its top 30 lines is left out.
+    if (min > SUB_SCREEN_H / 2 || max < -SUB_SCREEN_H / 2) {
         return;
     }
     work->minY = min;
     work->maxY = max;
     SET_RANGE(SCREEN_X);
-    if (min > 160 || max < -160) {
+    if (min > SUB_SCREEN_W / 2 || max < -SUB_SCREEN_W / 2) {
         return;
     }
     work->maxX = max;

@@ -108,7 +108,7 @@ void SubDrawTrails(void) {
     i = 0;
     do {
         *to++ = *from++;
-    } while (i++ < 20);
+    } while (i++ < sizeof(work->heads) / 4);
     {
         u32* from = g_SubTrailShades;
         u32* to = work->tail;

@@ -11,6 +11,7 @@ void SubInitWaypoints(SubWaypoint* wp) {
         next = wp->next.idx;
         wp->pos.vy = SUB_CELLS_TO_POS(wp->pos.vy);
         wp->pos.vz = SUB_CELLS_TO_POS(wp->pos.vz);
+        // A bug: SUB_WAYPOINTS itself passes and gives the address behind the last one.
         if (next > SUB_WAYPOINTS) {
             next = 0;
         }

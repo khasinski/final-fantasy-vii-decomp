@@ -30,7 +30,7 @@ SubModel g_SubModels[4] = {
 };
 
 #ifdef RETAIL_JP
-s32 g_SubSeaMaxLevel = 3; // how often SubSeaSplit divides a triangle
+s32 g_SubSeaMaxLevel = 3; // how often SubSeaSplit divides a triangle at most
 #endif
 u32 g_SubSeaLineColor = 0x001008;
 // The colours of the sea floor from the surface down to the ground, as BGR.

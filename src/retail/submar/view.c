@@ -10,7 +10,7 @@ typedef struct {
 
 #define VIEW_WORK ((ViewWork*)0x1F800000)
 
-// Makes the matrix of the camera from the place of the submarine and leaves its shift in the GTE.
+// Makes the matrix of the camera from the place and the heading of the submarine and leaves it in the GTE.
 void SubUpdateView(void) {
     VIEW_WORK->rot.vx = -g_SubPlayer.camRot.vx - g_SubPlayer.camTilt.vx;
     if (!g_SubPlayer.camFixed) {
@@ -63,7 +63,7 @@ void SubRotMatrix(SVECTOR* rot, MATRIX* mat) {
         gte_mtc2(cosine, 0);
         gte_mtc2(entry, 1);
         gte_rtv0();
-        gte_mtc2(0x10000000, 2);
+        gte_mtc2(SUB_ONE << 16, 2);
         gte_mtc2(0, 3);
         gte_mtc2(sine, 4);
         gte_mtc2(cosine, 5);

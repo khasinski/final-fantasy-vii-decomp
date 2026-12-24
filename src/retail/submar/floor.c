@@ -57,7 +57,7 @@ typedef struct {
     /* 0x084 */ s32 pad84;
     /* 0x088 */ s32 otz;
     /* 0x08C */ u32 code;
-    /* 0x090 */ s32 normal[2]; // an SVECTOR
+    /* 0x090 */ s32 normal[2]; // an SVECTOR that points into the column, as the light does
     /* 0x098 */ u8 pad98[0x14];
     /* 0x0AC */ s16 x;
     /* 0x0AE */ s16 z;
@@ -87,8 +87,8 @@ typedef struct {
     /* 0x104 */ u32 colors[SUB_DEPTH_STEPS + 1];
 } ColumnWork;
 
-// Draws the columns that rise from the sea floor around the player: their tops, and the walls down to lower
-// neighbours. The searchlight of the player gives every polygon its colour.
+// Draws the columns that rise from the sea floor around viewPos of the player: their tops, and the walls down to lower
+// neighbours. The searchlight of the player gives every polygon its colour. Returns the end of the polygons.
 POLY_F4* SubDrawColumns(void) {
     ColumnWork* w;
     s32 x;
@@ -115,7 +115,7 @@ POLY_F4* SubDrawColumns(void) {
     for (x = 0; x < SUB_DEPTH_STEPS + 1; x++) {
         w->colors[x] = g_SubColumnColors[x];
     }
-    w->normal[0] = 0x10000000;
+    w->normal[0] = SUB_ONE << 16;
     w->normal[1] = 0;
 
     cz = (SUB_SEA_HALF - g_SubPlayer.viewPos.vz) / SUB_CELL_SIZE;
@@ -186,7 +186,7 @@ POLY_F4* SubDrawColumns(void) {
                 s32 far;
 
                 depth = cell->mineY;
-                color = w->code | w->colors[depth / 64];
+                color = w->code | w->colors[depth / SUB_DEPTH_STEP];
                 gte_mtc2(color, 6);
                 x0 = x * SUB_CELL_SIZE - SUB_SEA_HALF;
                 x1 = x * SUB_CELL_SIZE - (SUB_SEA_HALF - SUB_CELL_SIZE);
@@ -200,10 +200,10 @@ POLY_F4* SubDrawColumns(void) {
                 gte_lh(dy, w->v, OFFSET_OF(ColumnWork, v[0].vy));
                 gte_lh(dz, w->v, OFFSET_OF(ColumnWork, v[0].vz));
                 dx -= w->lightPos.vx;
-                dx += 32;
+                dx += SUB_CELL_SIZE / 2;
                 dy -= w->lightPos.vy;
                 dz -= w->lightPos.vz;
-                dz -= 32;
+                dz -= SUB_CELL_SIZE / 2;
                 gte_ldir(dx, dy, dz);
                 gte_sqr0();
                 gte_nop();
@@ -340,7 +340,7 @@ POLY_F4* SubDrawColumns(void) {
                         if (w->topY < edge) {
                             w->wallEnd = edge;
                             w->normal[0] = 0;
-                            w->normal[1] = 0x1000;
+                            w->normal[1] = SUB_ONE;
                             w->found = 1;
                             x0 = w->x;
                             x1 = x0 + SUB_CELL_SIZE;
@@ -365,7 +365,7 @@ POLY_F4* SubDrawColumns(void) {
                         if (w->topY < edge) {
                             w->wallEnd = edge;
                             w->normal[0] = 0;
-                            w->normal[1] = 0xF000;
+                            w->normal[1] = -SUB_ONE & 0xFFFF;
                             w->found = 1;
                             x0 = w->x;
                             z0 = w->z;
@@ -389,7 +389,7 @@ POLY_F4* SubDrawColumns(void) {
                         edge = w->leftY;
                         if (w->topY < edge) {
                             w->wallEnd = edge;
-                            w->normal[0] = 0x1000;
+                            w->normal[0] = SUB_ONE;
                             w->normal[1] = 0;
                             w->found = 1;
                             z0 = w->z;
@@ -414,7 +414,7 @@ POLY_F4* SubDrawColumns(void) {
                         edge = w->rightY;
                         if (w->topY < edge) {
                             w->wallEnd = edge;
-                            w->normal[0] = 0xF000;
+                            w->normal[0] = -SUB_ONE & 0xFFFF;
                             w->normal[1] = 0;
                             w->found = 1;
                             x1 = w->x + SUB_CELL_SIZE;
@@ -436,14 +436,14 @@ POLY_F4* SubDrawColumns(void) {
                     continue;
                 }
 
-                // The wall is drawn in pieces that end where the height is a multiple of 64.
+                // The wall is drawn in pieces that end where the height is a multiple of 64, or at its end.
                 y = w->topY;
                 y0 = y;
                 w->v[0].vy = y0;
                 w->v[1].vy = y0;
                 gte_ldv01_at(w);
                 gte_rtpt();
-                step = 64 - (y & 63);
+                step = SUB_DEPTH_STEP - y % SUB_DEPTH_STEP;
                 if (y + step > w->wallEnd) {
                     step = w->wallEnd - y;
                 }
@@ -507,8 +507,8 @@ POLY_F4* SubDrawColumns(void) {
                     if (w->lightFar < (w->dist = square)) {
                         y += step;
                         step = w->wallEnd - y;
-                        if (step > 64) {
-                            step = 64;
+                        if (step > SUB_DEPTH_STEP) {
+                            step = SUB_DEPTH_STEP;
                         }
                         continue;
                     }
@@ -523,8 +523,8 @@ POLY_F4* SubDrawColumns(void) {
                     t0 = w->topZ[0];
                     t1 = w->topZ[1];
                     step = w->wallEnd - y;
-                    if (step > 64) {
-                        step = 64;
+                    if (step > SUB_DEPTH_STEP) {
+                        step = SUB_DEPTH_STEP;
                     }
                     w->v[2].vy = y;
                     w->v[0].vy = y + step;

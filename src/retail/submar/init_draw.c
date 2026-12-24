@@ -3,7 +3,7 @@
 #include "submar.h"
 #include "gte.h"
 
-// Clears the screen, sets up the two buffers and the matrices of the light.
+// Clears the screen, sets up the two buffers and sets the matrices and the colours of the GTE to zero.
 void SubInitDraw(void) {
     RECT rect;
 
