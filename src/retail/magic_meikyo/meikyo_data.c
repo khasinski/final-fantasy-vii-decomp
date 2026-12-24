@@ -5,4 +5,4 @@
 extern SpriteAnim g_MeikyoBallAnim;
 
 SpriteRenderDesc g_MagicBall = {&g_MeikyoBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicMirror = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicMirror = {NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

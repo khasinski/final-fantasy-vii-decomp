@@ -62,7 +62,7 @@ void MagicUpdatePath(void) {
         child->pos.vx += rand() % 800 - 400;
         child->pos.vy += rand() % 800 - 400;
         child->pos.vz += rand() % 800 - 400;
-        child->size = 0x3000;
+        child->size = 0x3000; // original dead write; MagicDrawPuff (seed_puff.c) ignores offset 0x14
         child->depth = -g_BattleModels[g_BattleHitActor].collisionRadius;
     }
     if (effect->frame == BEAM_FRAMES) {

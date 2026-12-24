@@ -7,16 +7,16 @@ extern s32 g_MizufukiFountainModel[];
 // g_MagicImpactExactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactExactAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 960, 0), getClut(128, 488)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 960, 0), getClut(128, 488)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 960, 0), PALETTE(8)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 960, 0), PALETTE(8)),
     },
 };
 
 static SPRITE_ANIM(12) s_JetAnim = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), getClut(128, 480)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 768, 0), PALETTE(0)),
     },
 };
 
@@ -29,25 +29,25 @@ static struct {
 } s_StreamAnim = {
     SPRITE_ANIM_MARK, 16,
     {0, 3, {
-        SPRITE_PLAIN_QUAD(SPRITE_TRANS, -32, -32, 248, 224, PAGE(1, 832, 0), getClut(128, 481), 0, 0),
-        SPRITE_PLAIN_QUAD(SPRITE_TRANS, -32, -32, 248, 224, PAGE(1, 832, 0), getClut(128, 481), 0, 0),
-        SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, PAGE(1, 832, 0), getClut(128, 481), 64, 64, 64, 64),
+        SPRITE_PLAIN_QUAD(SPRITE_TRANS, -32, -32, 248, 224, PAGE(1, 832, 0), PALETTE(1), 0, 0),
+        SPRITE_PLAIN_QUAD(SPRITE_TRANS, -32, -32, 248, 224, PAGE(1, 832, 0), PALETTE(1), 0, 0),
+        SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, PAGE(1, 832, 0), PALETTE(1), 64, 64, 64, 64),
     }},
     {
-        SPRITE_CELL(64, SPRITE_TRANS, 1, 0, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 481)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), getClut(128, 481)),
+        SPRITE_CELL(64, SPRITE_TRANS, 1, 0, PAGE(1, 832, 0), PALETTE(1)),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE(1, 832, 0), PALETTE(1)),
+        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE(1, 832, 0), PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), PALETTE(1)),
     },
 };
 
 static SPRITE_ANIM(12) s_SplashAnim0 = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), getClut(128, 482)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), getClut(128, 482)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(2)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), PALETTE(2)),
     },
 };
 
@@ -60,34 +60,34 @@ static SPRITE_ANIM(8) s_SplashAnim1 = {
 // not used: a small glow
 static SPRITE_ANIM(1) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(16, SPRITE_TRANS, 10, 12, PAGE(1, 768, 0), getClut(128, 485)),
+        SPRITE_CELL(16, SPRITE_TRANS, 10, 12, PAGE(1, 768, 0), PALETTE(5)),
     },
 };
 
 static SPRITE_ANIM(1) s_FoamAnim0 = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 6, PAGE(1, 768, 0), getClut(128, 486)),
+        SPRITE_CELL(32, SPRITE_TRANS, 4, 6, PAGE(1, 768, 0), PALETTE(6)),
     },
 };
 
 // not used: a bubble
 static SPRITE_ANIM(1) s_UnusedAnim2 = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 3, PAGE(1, 768, 0), getClut(128, 483)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 3, PAGE(1, 768, 0), PALETTE(3)),
     },
 };
 
 static SPRITE_ANIM(1) s_FoamAnim1 = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 1, 3, PAGE(1, 768, 0), getClut(128, 484)),
+        SPRITE_CELL(64, SPRITE_TRANS, 1, 3, PAGE(1, 768, 0), PALETTE(4)),
     },
 };
 
-SpriteRenderDesc g_MagicSplash = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSplash = {NULL, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicSplashAnims[2] = {(SpriteAnim*)&s_SplashAnim0, (SpriteAnim*)&s_SplashAnim1};
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicStream = {(SpriteAnim*)&s_StreamAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicFoam = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicFoam = {NULL, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicFoamAnims[2] = {(SpriteAnim*)&s_FoamAnim0, (SpriteAnim*)&s_FoamAnim1};
 SpriteRenderDesc g_MagicDrop = {(SpriteAnim*)&s_FoamAnim1, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicFountainScale = {0x5000, 0x5000, 0x5000};

@@ -2,7 +2,7 @@
 // The animations of the effect meikyo, between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 SPRITE_ANIM(1) g_MeikyoBallAnim = {
     SPRITE_ANIM_MARK, 1, {

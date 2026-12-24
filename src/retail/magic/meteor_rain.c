@@ -15,14 +15,6 @@
 #define LIGHTEN_FRAME 67
 #define ATTACK_FRAMES 75
 
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-    s16 pad0C[5];
-    s16 size;
-} MagicBlast;
-
 #define WRAP ((WrapWork*)0x1F800000)
 
 extern s32 g_MagicRingModel[];
@@ -34,12 +26,12 @@ extern SpriteRenderDesc g_MagicBlastSprite;
 extern BattleSpriteDesc g_MagicGlint;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicSource; // pad: size of the caster
-extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
+extern MagicSprayParticle g_MagicBlasts[][BLAST_COUNT];
 
 // Smaller explosions all over the place a meteor fell on.
 void MagicUpdateBlasts(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
-    MagicBlast* blasts = g_MagicBlasts[effect->index];
+    MagicSprayParticle* blasts = g_MagicBlasts[effect->index];
     s32 size;
     s32 n;
     s32 i;
@@ -302,7 +294,7 @@ void MagicUpdateMeteor(void) {
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
         ring->pos = effect->pos;
         ring->size = ring->growth = (radius << 12) / 2100;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_RAGE_BOMBER);
     }
     if (effect->frame == 7) {
         ring = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlasts)];
@@ -368,7 +360,7 @@ void MagicUpdateMeteorRain(void) {
         BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicSource);
         for (i = 0; i < RAIN_COUNT; i++) {
             target = g_BattleTargetSlots[i];
-            if (target == 255) {
+            if (target == TARGET_LIST_END) {
                 break;
             }
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
@@ -381,10 +373,10 @@ void MagicUpdateMeteorRain(void) {
             child->pos.vy = 0;
             child->pos.vz += rand() % (radius * 2) - radius;
             child->pos.pad = rand() % 9 + (i >> 1) + 1;
-            child->yaw = i;
-            child->spin = target;
+            child->yaw = i;       // MagicUpdateMeteor reads as velocity.vx (blast slot index)
+            child->spin = target; // MagicUpdateMeteor does not read velocity.vy
             child->size = rand() % 768 + 1280;
-            child->wait = 0;
+            child->wait = 0;      // MagicUpdateMeteor reads as index (unused)
         }
     }
     if (effect->frame < 16) {
@@ -399,7 +391,7 @@ void MagicUpdateMeteorRain(void) {
     }
     if (effect->frame >= FIRST_HIT_FRAME && (s16)(effect->frame % 3) == 0) {
         i = g_BattleTargetSlots[effect->index];
-        if (i != 255) {
+        if (i != TARGET_LIST_END) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = i;
             event->u.hit = effect->index;

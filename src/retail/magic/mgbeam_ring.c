@@ -27,7 +27,7 @@ void MagicDrawRing(void) {
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
         effect->frame++;
-        if (effect->frame == 7) {
+        if (effect->frame == FLIGHT_FRAMES - 1) {
             effect->startFrame = EFFECT_DONE;
         }
     }

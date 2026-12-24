@@ -1,13 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jet.h"
 
+#define SPLASH_START_FRAME 6
 #define HIT_FRAME 10
+#define JET_BASE_LENGTH 2800
 #ifdef RETAIL_JP
 #define PATH_FRAMES 15
 #else
 #define PATH_FRAMES 20
-#endif
 #define DROPS_PER_FRAME 10
+#endif
 
 void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
@@ -34,12 +36,12 @@ void MagicUpdatePath(void) {
         path.vy = child->velocity.vy = effect->velocity.vy - effect->pos.vy;
         path.vz = child->velocity.vz = effect->velocity.vz - effect->pos.vz;
         length = SquareRoot0(path.vx * path.vx + path.vy * path.vy + path.vz * path.vz);
-        child->length = (length << 12) / 2800;
+        child->length = (length << 12) / JET_BASE_LENGTH;
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 6 && effect->frame < HIT_FRAME) {
+    if (effect->frame >= SPLASH_START_FRAME && effect->frame < HIT_FRAME) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);

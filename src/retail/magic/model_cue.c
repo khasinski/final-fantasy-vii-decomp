@@ -8,7 +8,7 @@
 #define CUE_VERTEX(n, offset) work->vertices[n] = *MODEL_VERTEX(pool, offset)
 #define CUE_ADD(prim) addPrim(&work->ot[work->otz >> shift], prim)
 
-static ModelFaceFT4* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
+static void* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     POLY_FT3* prim = work->prim;
     s32 count = *list;
@@ -36,16 +36,16 @@ static ModelFaceFT4* AddFacesFT3(ModelCueWork* work, u8* pool, u16* list, s32 de
             gte_lddp(depth);
             gte_dpcs();
             gte_strgb(&prim->r0);
-            setcode(prim, MODEL_FT3_CODE | 2);
+            setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);
             CUE_ADD(prim);
             prim++;
         }
     }
     work->prim = prim;
-    return (ModelFaceFT4*)face;
+    return face;
 }
 
-static ModelFaceG3* AddFacesFT4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
+static void* AddFacesFT4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
     ModelFaceFT4* face = (ModelFaceFT4*)(list + 2);
     POLY_FT4* prim = work->prim;
     s32 count = *list;
@@ -78,16 +78,16 @@ static ModelFaceG3* AddFacesFT4(ModelCueWork* work, u8* pool, u16* list, s32 dep
             gte_lddp(depth);
             gte_dpcs();
             gte_strgb(&prim->r0);
-            setcode(prim, MODEL_FT4_CODE | 2);
+            setcode(prim, MODEL_FT4_CODE | PRIM_TRANS);
             CUE_ADD(prim);
             prim++;
         }
     }
     work->prim = prim;
-    return (ModelFaceG3*)face;
+    return face;
 }
 
-static ModelFaceG4* AddFacesG3(ModelCueWork* work, u8* pool, s32* list, s32 depth) {
+static void* AddFacesG3(ModelCueWork* work, u8* pool, s32* list, s32 depth) {
     ModelFaceG3* face = (ModelFaceG3*)(list + 1);
     POLY_G3* prim = work->prim;
     s32 count = *list;
@@ -114,13 +114,13 @@ static ModelFaceG4* AddFacesG3(ModelCueWork* work, u8* pool, s32* list, s32 dept
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
             setlen(prim, 6);
-            setcode(prim, MODEL_G3_CODE | 2);
+            setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
             CUE_ADD(prim);
             prim++;
         }
     }
     work->prim = prim;
-    return (ModelFaceG4*)face;
+    return face;
 }
 
 static void* AddFacesG4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
@@ -159,7 +159,7 @@ static void* AddFacesG4(ModelCueWork* work, u8* pool, u16* list, s32 depth) {
             gte_dpcs();
             gte_strgb(&prim->r3);
             setlen(prim, 8);
-            setcode(prim, MODEL_G4_CODE | 2);
+            setcode(prim, MODEL_G4_CODE | PRIM_TRANS);
             CUE_ADD(prim);
             prim++;
         }

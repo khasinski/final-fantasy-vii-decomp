@@ -25,8 +25,6 @@ extern VECTOR g_MagicHaloScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicBurst;
 
-void MagicUpdatePair(void);
-
 // The ball that grows at the tip of the weapon, and its halo.
 void MagicDrawBall(void) {
     MagicBreakEffect* effect = CURRENT_EFFECT;
@@ -142,7 +140,7 @@ void MagicUpdatePair(void) {
     } else if (frame < CHARGE_FRAMES) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
-            child->target = effect->target;
+            child->target = effect->target; // original dead write; MagicDrawBall does not read target
             child->caster = effect->caster;
             BattleAkaoCommand(
                 AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
@@ -189,7 +187,7 @@ void MagicUpdatePair(void) {
                 rotation.vz = 0;
                 RotMatrixYXZ(&rotation, &matrix);
                 ApplyMatrixSV(&matrix, &offset, &child->velocity);
-                child->scale = rand() % 2048 + 0x800;
+                child->scale = rand() % 0x800 + 0x800;
                 child->startFrame = rand() % 3;
             }
         }

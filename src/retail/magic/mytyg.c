@@ -11,8 +11,8 @@ typedef struct {
     s16 spinY;
     s16 angleZ;
     s16 spinZ;
-    s16 size;
-    s16 growth;
+    s16 size;   // of the controller: target collision radius
+    s16 growth; // of the controller: target yaw (rootRot.vy)
     s16 target;
     s16 pad1E;
 } MagicShellEffect;
@@ -155,7 +155,7 @@ void MagicUpdateShell(void) {
             child->pos.vz += rand() % width - radius;
             value = rand();
             child->spinX = value % 90 + 50;
-            child->size = ((s16)(value % 4096 + 0x800) * scale) >> 12;
+            child->size = ((s16)(value % 0x1000 + 0x800) * scale) >> 12;
         }
     }
     if (effect->frame > 1 && effect->frame < 19 && effect->frame % 6 == 0) {
@@ -198,7 +198,7 @@ void MagicSpawnShell(s32 target, s32 caster) {
         radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
-    effect->growth = g_BattleModels[target].rootRot.vy;
+    effect->growth = MODEL_ROTATION(target)->vy;
     effect->target = target;
 }
 

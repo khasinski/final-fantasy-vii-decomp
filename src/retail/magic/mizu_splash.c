@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jet.h"
 
-#define DROP_FRAMES 10
-
 void MagicDrawSplash(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
 
@@ -19,12 +17,14 @@ void MagicDrawSplash(void) {
 }
 
 #ifndef RETAIL_JP
+#define DROP_FRAMES 10
+
 // A point of light that slows down.
 void MagicDrawDrop(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     TILE_1* drop;
-    long p;
-    long flag;
+    s32 p;
+    s32 flag;
     s32 depth;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -32,7 +32,7 @@ void MagicDrawDrop(void) {
     drop = g_MagicPrimBuffer;
     SetTile1(drop);
     drop->code = PRIM_TILE_1 | PRIM_TRANS;
-    depth = RotTransPers(&effect->pos, (long*)&drop->x0, &p, &flag);
+    depth = RotTransPers(&effect->pos, (s32*)&drop->x0, &p, &flag);
     if (depth > 0) {
         drop->r0 = drop->g0 = drop->b0 = 0x80;
         AddPrim(&g_cDb->ot[depth >> 2], drop);

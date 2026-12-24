@@ -153,7 +153,7 @@ void MagicDrawShadow(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->step++;
+        effect->step++; // original dead update (copied from MagicDrawRing)
         if (effect->frame < 16) {
             effect->radius += 8;
         }
@@ -252,11 +252,11 @@ void MagicUpdateAttack(void) {
         child->step = distance / 200;
         child->velocity.vx = (rsin(angle) * 200) >> 12;
         child->velocity.vz = (rcos(angle) * 200) >> 12;
-        child->velocity.vy = 1000 / distance;
+        child->velocity.vy = 1000 / distance; // original dead write; MagicDrawSerpent sets pos.vy via rsin
         effect->step = child->step + SERPENT_FRAME;
     }
     if (effect->frame == 34) {
-        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x69);
+        PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, 0x69);
     }
     if (effect->frame == effect->step) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShadow)];
@@ -267,7 +267,7 @@ void MagicUpdateAttack(void) {
         for (i = 0; i < RING_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
             child->pos.vx = effect->velocity.vx;
-            child->pos.vy = effect->velocity.vy;
+            child->pos.vy = effect->velocity.vy; // original dead write; MagicDrawRing uses pos.vy = 0
             child->pos.vz = effect->velocity.vz;
             child->type = rand() % 2;
             child->step = rand() % 4;
@@ -276,7 +276,7 @@ void MagicUpdateAttack(void) {
         }
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x10;
         BattleFixedPointRampUpdateInit(0x1000, 10);
-        PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->velocity), 0x241);
+        PLAY_SOUND_AT(&effect->velocity, AKAO_PLAY_SLOT1, SFX_HIGHWAY_STOP);
     }
     if (effect->frame == effect->step + HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
@@ -285,13 +285,13 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
         BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->type = 0;
-        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x1F);
+        PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, SFX_ETHER);
     }
     if (effect->frame == effect->step + SECOND_PUFFS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
         BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &child->pos);
         child->type = 1;
-        PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 8);
+        PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, SFX_CURA);
     }
     effect->frame++;
     if (effect->frame == effect->step + END_FRAME) {

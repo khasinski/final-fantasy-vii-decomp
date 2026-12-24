@@ -3,7 +3,7 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-// Draws a model as it is: textured faces semi-transparent at half brightness, gouraud faces solid
+// Draws a model as it is: textured faces semi-transparent in their own colours, gouraud faces solid
 // in their own colours. Faces that look away are left out.
 #define FLAT_VERTEX(n, offset) work->vertices[n] = *MODEL_VERTEX(pool, offset)
 #define FLAT_ADD(prim) addPrim(&work->ot[work->otz >> shift], prim)

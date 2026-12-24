@@ -25,8 +25,8 @@ void MagicDrawMissile(void) {
     s32 z;
     s16 i;
 
-    rotation.vx = -1024;
-    rotation.vy = -1024;
+    rotation.vx = -0x400;
+    rotation.vy = -0x400;
     rotation.vz = 0;
     effect = CURRENT_EFFECT;
     RotMatrix(&rotation, &matrix);

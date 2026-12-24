@@ -2,7 +2,7 @@
 // The animations, descriptors and settings of the effect mgbeam, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 extern SpriteAnim g_MgbeamPuffAnim;
 extern s32 g_MgbeamRingModel[];

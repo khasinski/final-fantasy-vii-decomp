@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "matra.h"
-#include "effect_prims.h"
-#include <psxsdk/inline_c.h>
 
 void MagicUpdateMatra(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
@@ -179,7 +177,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicHeldCount = 0;
     g_MagicPhase = MATRA_NEW_ORDER;
     rotation.vx = 0;
-    rotation.vy = g_BattleModels[caster].rootRot.vy;
+    rotation.vy = MODEL_ROTATION(caster)->vy;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     ApplyMatrixLV(&matrix, &g_MagicCasterForward, &g_MagicCasterForward);

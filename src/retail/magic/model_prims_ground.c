@@ -30,7 +30,7 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
     face.list = (s16*)(pool + desc->model[0]);
     SetRotMatrix(world);
     SetTransMatrix(world);
-    for (i = 0; i < desc->model[0] / 8; i++) {
+    for (i = 0; i < desc->model[0] / (s32)sizeof(SVECTOR); i++) {
         RotTrans((SVECTOR*)pool, &flat->world, (long*)&flag);
         pool += sizeof(SVECTOR);
         flat->vertices[i].vx = flat->world.vx;
@@ -63,7 +63,7 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
             }
             if (opz > 0) {
                 gte_avsz3();
-                prim.g3->tag = 6 << 24;
+                prim.g3->tag = PRIM_LENGTH(6);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.g3->x0, &prim.g3->x1, &prim.g3->x2);
@@ -78,7 +78,7 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                     PRIM_WORD(prim.g3->r2) = face.g3->rgb2;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.g3->code |= 2;
+                    prim.g3->code |= PRIM_TRANS;
                 }
                 prim.g3++;
             }
@@ -112,7 +112,7 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                 gte_stsxy(&prim.g4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.g4->tag = 8 << 24;
+                prim.g4->tag = PRIM_LENGTH(8);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 if (desc->color) {
                     gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
@@ -130,7 +130,7 @@ void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                     PRIM_WORD(prim.g4->r3) = face.g4->rgb3;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.g4->code |= 2;
+                    prim.g4->code |= PRIM_TRANS;
                 }
                 prim.g4++;
             }

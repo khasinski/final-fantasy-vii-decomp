@@ -1,7 +1,8 @@
-#ifndef MAGIC_MOD_H
-#define MAGIC_MOD_H
+#ifndef RETAIL_MAGIC_MOD_H
+#define RETAIL_MAGIC_MOD_H
 
 #include "play_sound.h"
+#include "launch.h"
 
 typedef struct {
     s16 startFrame;
@@ -27,12 +28,5 @@ extern MagicSerpentEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTrail[TRAIL_LENGTH];
 extern s32* g_MagicSegmentModels[SEGMENT_COUNT];
 extern s16 g_MagicSegmentScales[SEGMENT_COUNT];
-
-void MagicDrawPuff(void);
-void MagicUpdateAttack(void);
-void MagicDrawSerpent(void);
-void MagicDrawShadow(void);
-void MagicDrawRing(void);
-void MagicUpdatePuffs(void);
 
 #endif

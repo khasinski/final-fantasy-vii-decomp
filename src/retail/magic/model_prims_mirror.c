@@ -3,6 +3,8 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
+#define MIRROR_V_MAX 0xFE
+
 // Mirrors the texture of the flat faces upside down.
 // Without a depth cue the triangles never load desc->color into grey: they use
 // the value left by the last depth-cued face, or whatever was on the stack.
@@ -50,7 +52,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
             }
             if (opz > 0) {
                 gte_avsz3();
-                ft3->tag = 7 << 24;
+                ft3->tag = PRIM_LENGTH(7);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], ft3);
                 gte_stsxy3(&ft3->x0, &ft3->x1, &ft3->x2);
@@ -58,9 +60,9 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                 PRIM_HALF(ft3->u1) = face.ft3->uv1;
                 PRIM_HALF(ft3->u2) = face.ft3->uv2;
                 ft3->tpage = tpage;
-                ft3->v0 = 0xFE - ft3->v0;
-                ft3->v1 = 0xFE - ft3->v1;
-                ft3->v2 = 0xFE - ft3->v2;
+                ft3->v0 = MIRROR_V_MAX - ft3->v0;
+                ft3->v1 = MIRROR_V_MAX - ft3->v1;
+                ft3->v2 = MIRROR_V_MAX - ft3->v2;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft3->grey;
                     grey = MODEL_GREY(MODEL_FT3_CODE, grey);
@@ -77,7 +79,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                     PRIM_WORD(ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    ft3->code |= 2;
+                    ft3->code |= PRIM_TRANS;
                 }
                 ft3++;
             }
@@ -112,17 +114,17 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                 gte_stsxy(&ft4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                ft4->tag = 9 << 24;
+                ft4->tag = PRIM_LENGTH(9);
                 addPrim(&ot[otz >> (14 - shift)], ft4);
                 PRIM_WORD(ft4->u0) = face.ft4->uv0;
                 PRIM_HALF(ft4->u1) = face.ft4->uv1;
                 PRIM_HALF(ft4->u2) = face.ft4->uv2;
                 PRIM_HALF(ft4->u3) = face.ft4->uv3;
                 ft4->tpage = tpage;
-                ft4->v0 = 0xFE - ft4->v0;
-                ft4->v1 = 0xFE - ft4->v1;
-                ft4->v2 = 0xFE - ft4->v2;
-                ft4->v3 = 0xFE - ft4->v3;
+                ft4->v0 = MIRROR_V_MAX - ft4->v0;
+                ft4->v1 = MIRROR_V_MAX - ft4->v1;
+                ft4->v2 = MIRROR_V_MAX - ft4->v2;
+                ft4->v3 = MIRROR_V_MAX - ft4->v3;
                 if (desc->flags & MODEL_DEPTH_CUE) {
                     grey = face.ft4->grey;
                     grey = MODEL_GREY(MODEL_FT4_CODE, grey);
@@ -140,7 +142,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                     PRIM_WORD(ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    ft4->code |= 2;
+                    ft4->code |= PRIM_TRANS;
                 }
                 ft4++;
             }
@@ -170,7 +172,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
             }
             if (opz >= 0) {
                 gte_avsz3();
-                g3->tag = 6 << 24;
+                g3->tag = PRIM_LENGTH(6);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], g3);
                 gte_stsxy3(&g3->x0, &g3->x1, &g3->x2);
@@ -185,7 +187,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                     PRIM_WORD(g3->r2) = face.g3->rgb2;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    g3->code |= 2;
+                    g3->code |= PRIM_TRANS;
                 }
                 g3++;
             }
@@ -220,7 +222,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                 gte_stsxy(&g4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                g4->tag = 8 << 24;
+                g4->tag = PRIM_LENGTH(8);
                 addPrim(&ot[otz >> (14 - shift)], g4);
                 if (desc->color) {
                     gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
@@ -238,7 +240,7 @@ void* MagicAddMirroredPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* 
                     PRIM_WORD(g4->r3) = face.g4->rgb3;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    g4->code |= 2;
+                    g4->code |= PRIM_TRANS;
                 }
                 g4++;
             }

@@ -42,7 +42,7 @@ void MagicUpdateDrops(void) {
     MagicMagendEffect* child;
     SVECTOR rotation;
     MATRIX matrix;
-    long flag;
+    s32 flag;
 
     if (g_BattlePaused) {
         return;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "matra.h"
-#include "effect_prims.h"
-#include <psxsdk/inline_c.h>
+
+void MagicDrawMissile(MagicTubeWork* work);
 
 void MagicDrawBlast(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
@@ -54,16 +54,16 @@ void MagicUpdateMissile(void) {
         missile->speed = state;
         // fall through
     case MISSILE_RISE:
-        step.vx = (missile->speed * missile->side.vx) >> 12;
-        step.vy = (missile->speed * missile->side.vy) >> 12;
-        step.vz = (missile->speed * missile->side.vz) >> 12;
+        step.vx = FIXED_MUL(missile->speed, missile->side.vx);
+        step.vy = FIXED_MUL(missile->speed, missile->side.vy);
+        step.vz = FIXED_MUL(missile->speed, missile->side.vz);
         missile->pos.vx += step.vx;
         missile->pos.vy += step.vy;
         missile->pos.vz += step.vz;
-        read = (rsin((frame + 1) * 170) * missile->swing) >> 12;
-        head.vx = missile->pos.vx + ((read * -missile->direction.vx) >> 12);
-        head.vy = missile->pos.vy + ((read * -missile->direction.vy) >> 12);
-        head.vz = missile->pos.vz + ((read * -missile->direction.vz) >> 12);
+        read = FIXED_MUL(rsin((frame + 1) * 170), missile->swing);
+        head.vx = missile->pos.vx + FIXED_MUL(read, -missile->direction.vx);
+        head.vy = missile->pos.vy + FIXED_MUL(read, -missile->direction.vy);
+        head.vz = missile->pos.vz + FIXED_MUL(read, -missile->direction.vz);
         moved = 1;
         if (frame == 11) {
             missile->state = MISSILE_AIM;
@@ -88,16 +88,16 @@ void MagicUpdateMissile(void) {
         missile->aim.pad = rand() % 8 + 6;
         // fall through
     case MISSILE_HOME:
-        step.vx = (missile->speed * missile->aim.vx) >> 12;
-        step.vy = (missile->speed * missile->aim.vy) >> 12;
-        step.vz = (missile->speed * missile->aim.vz) >> 12;
+        step.vx = FIXED_MUL(missile->speed, missile->aim.vx);
+        step.vy = FIXED_MUL(missile->speed, missile->aim.vy);
+        step.vz = FIXED_MUL(missile->speed, missile->aim.vz);
         missile->pos.vx += step.vx;
         missile->pos.vy += step.vy;
         missile->pos.vz += step.vz;
-        read = (rsin(missile->direction.pad) * missile->swing) >> 12;
-        head.vx = missile->pos.vx + ((read * missile->side.vx) >> 12);
-        head.vy = missile->pos.vy + ((read * missile->side.vy) >> 12);
-        head.vz = missile->pos.vz + ((read * missile->side.vz) >> 12);
+        read = FIXED_MUL(rsin(missile->direction.pad), missile->swing);
+        head.vx = missile->pos.vx + FIXED_MUL(read, missile->side.vx);
+        head.vy = missile->pos.vy + FIXED_MUL(read, missile->side.vy);
+        head.vz = missile->pos.vz + FIXED_MUL(read, missile->side.vz);
         moved = 1;
         missile->speed += missile->acceleration;
         missile->swing += missile->swingGrowth;
@@ -119,7 +119,7 @@ void MagicUpdateMissile(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         if (effect->pos.vy) {
             // The original takes the pan before it sets the position.
-            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), SFX_RAGE_BOMBER);
         }
         child->pos = missile->hit;
         child->size = (missile->goal.pad << 12) / 300;
@@ -269,9 +269,9 @@ void MagicDrawMissile(MagicTubeWork* work) {
     VECTOR scale;
     s32 length = SquareRoot0(work->length) >> 2;
 
-    work->matrix.t[0] += (length * work->direction.vx) >> 12;
-    work->matrix.t[1] += (length * work->direction.vy) >> 12;
-    work->matrix.t[2] += (length * work->direction.vz) >> 12;
+    work->matrix.t[0] += FIXED_MUL(length, work->direction.vx);
+    work->matrix.t[1] += FIXED_MUL(length, work->direction.vy);
+    work->matrix.t[2] += FIXED_MUL(length, work->direction.vz);
     scale.vx = scale.vy = scale.vz = g_MagicMissileSize;
     ScaleMatrix(&work->matrix, &scale);
     CompMatrix(&g_BattleWorldView.m, &work->matrix, &work->view);

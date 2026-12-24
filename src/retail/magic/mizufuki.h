@@ -1,5 +1,5 @@
-#ifndef MAGIC_MIZUFUKI_H
-#define MAGIC_MIZUFUKI_H
+#ifndef RETAIL_MAGIC_MIZUFUKI_H
+#define RETAIL_MAGIC_MIZUFUKI_H
 
 #include "effect.h"
 
@@ -29,10 +29,5 @@ extern MagicWaterEffect g_BattleEffectSlots[];
 extern MagicWaterEffect g_BattleDetachedSlots[];
 
 void MagicDrawSplash(void);
-
-void MagicDrawSpray(void);
-void MagicDrawStream(void);
-void MagicDrawFoam(void);
-void MagicDrawDrop(void);
 
 #endif

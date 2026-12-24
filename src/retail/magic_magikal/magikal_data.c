@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect magikal, after its pictures and models.
+// The animations and descriptors of the effect magikal, after its pictures.
 #include "../magic/effect_data.h"
 
 static SPRITE_ANIM_OF(1, 16) s_BallAnim = {

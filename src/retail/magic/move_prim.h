@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_MOVE_PRIM_H
 
 #include <common.h>
+#include <libgpu.h>
 
 // A DR_MOVE: copies a part of the video memory.
 typedef struct {

@@ -19,5 +19,5 @@ ModelRenderDesc g_MagicMeteorShadow = {
 SpriteRenderDesc g_MagicBurst = {&g_MrainBurstAnim, {104, 104, 104, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBlastSprite = {&g_MrainBurstAnim, {96, 96, 96, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicGlint = {
-    -16, -16, 0, 160, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 640, 256), getClut(112, 488),
+    -16, -16, 0, 160, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, PAGE(1, 640, 256), getClut(112, 488),
 };

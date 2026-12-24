@@ -29,7 +29,7 @@ void MagicUpdateSmoke(void) {
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
         puffs->u.firstPuff = puff;
         for (i = 0; i < PUFFS_PER_FRAME; i++) {
-            scale = rand() % 4096 + 2048;
+            scale = rand() % 0x1000 + 0x800;
             g_MagicPuffs[puff].vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicPuffs[puff].vy = effect->pos.vy - rand() % effect->height + effect->rise;
             g_MagicPuffs[puff].vz = effect->pos.vz + rand() % effect->width - effect->radius;

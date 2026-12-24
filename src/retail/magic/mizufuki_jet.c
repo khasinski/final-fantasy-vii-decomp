@@ -201,7 +201,7 @@ void MagicDrawJet(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        effect->angle += 0x80;
+        effect->angle += 0x80; // original dead update; MagicDrawJet never reads angle
         if (effect->frame == g_MagicFlightFrames) {
             if (effect->target == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
@@ -266,10 +266,10 @@ void MagicUpdateJet(void) {
             child->velocity.vx = effect->velocity.vx;
             child->velocity.vy = effect->velocity.vy;
             child->velocity.vz = effect->velocity.vz;
-            child->type = (5 - effect->frame) * 8 - i;
-            child->angle = rand() % 0x1000;
+            child->type = (5 - effect->frame) * JET_SPRITES - i;
+            child->angle = rand() % 0x1000; // unread by MagicDrawJet
             child->unused = rand() % 2;
-            child->radius = child->type * 20 + rand() % 200;
+            child->radius = child->type * 20 + rand() % 200; // unread by MagicDrawJet
             child->target = i;
         }
     }

@@ -1,6 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
+#define FLIGHT_FRAMES 15
+#define MISSILE_LIFT 50
+#define IMPACT_FRAMES 4
 #define PATH_FRAMES 40
 
 typedef struct {
@@ -38,15 +41,15 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
         child->yaw = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / 15;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / 15;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 15;
-        child->lift = 50;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        child->lift = MISSILE_LIFT;
     }
     if (effect->frame == MISSILE_FRAMES) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame > MISSILE_FRAMES && effect->frame < MISSILE_FRAMES + 4) {
+    if (effect->frame > MISSILE_FRAMES && effect->frame < MISSILE_FRAMES + IMPACT_FRAMES) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
             BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);

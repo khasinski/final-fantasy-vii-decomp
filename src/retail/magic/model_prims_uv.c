@@ -30,7 +30,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     v0 = MODEL_VERTEX(pool, face.ft3->v0);
     v1 = MODEL_VERTEX(pool, face.ft3->v1);
     v2 = MODEL_VERTEX(pool, face.ft3->v2);
-    uvOffset = (desc->clut << 16) | (s16)desc->uvOffset;
+    uvOffset = (desc->clut << 16) | (s16)desc->uvOffset; // (s16) matches lh codegen
     for (i = 0; i < count; i++) {
         gte_ldv3(v0, v1, v2);
         gte_rtpt();

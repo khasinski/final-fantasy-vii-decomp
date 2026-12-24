@@ -3,8 +3,6 @@
 #include "attack_target.h"
 #include "effect_data.h"
 
-#include <magic/magic_private.h>
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -31,12 +29,12 @@ void MagicSpawnSparkles(s16 target, s16 caster) {
 
     effect->target = target;
     effect->part = 0;
-    effect->tpage = TPAGE(0, 1, 640, 256);
+    effect->tpage = PAGE(1, 640, 256);
 }
 
 void MagicStartSparkles(s32 targets, s32 caster) {
     MagicAnimationRegister(targets, caster, BattleCountSetBits(targets) >= 5 ? 10 : 0, MagicSpawnSparkles);
-    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(targets), 8);
+    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(targets), SFX_CURA);
 }
 
 // The moogle: it turns around half way through its dance.

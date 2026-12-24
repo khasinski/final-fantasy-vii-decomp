@@ -7,6 +7,7 @@
 // ones are subtracted from what is behind them.
 #define MODEL_DARKEN 0xE1000240 // draw mode: subtract
 #define MODEL_LIGHTEN 0xE1000220 // draw mode: add, as everything else expects
+#define MODEL_TPAGE_XY_MASK 0x1F // 5-bit texture page X/Y only (narrower than MODEL_TPAGE_MASK)
 #define SET_DRAW_MODE(mode, value)                                                                                     \
     (mode)->tag = PRIM_LENGTH(2);                                                                                      \
     (mode)->code[0] = (value);                                                                                         \
@@ -30,7 +31,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & 0x1F);
+    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_XY_MASK);
 
     // The vertices of the next face are looked up while the GTE is busy.
     v0 = MODEL_VERTEX(pool, face.ft3->v0);

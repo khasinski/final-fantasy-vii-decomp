@@ -85,12 +85,10 @@ extern s16 g_MagicMissileSize;
 extern s16 g_MagicHitCount; // these two are only cleared here, Reazer counts with them
 extern s16 g_MagicHeldCount;
 extern MagicMissile g_MagicMissiles[MISSILE_COUNT];
-extern MagicMatraTarget g_MagicMatraTargets[6];
-extern s32 g_MagicOrder[6];
+extern MagicMatraTarget g_MagicMatraTargets[NUM_ENEMY];
+extern s32 g_MagicOrder[NUM_ENEMY];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
-
-void MagicDrawMissile(MagicTubeWork* work);
 
 void MagicDrawBlast(void);
 void MagicUpdateMissile(void);
