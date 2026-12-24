@@ -5,7 +5,7 @@ extern SpriteRenderDesc g_MagicSpark;
 extern SVECTOR g_MagicSparkOffset;
 extern SVECTOR g_MagicSparkPos;
 
-// A spark that swings about its centre, less and less. Its slot holds the rotation as the velocity,
+// A puff of dust that swings about its centre, less and less. Its slot holds the rotation as the velocity,
 // the turn per frame as the angle and the distance from the centre as the speed.
 void MagicDrawSpark(void) {
     MATRIX matrix;

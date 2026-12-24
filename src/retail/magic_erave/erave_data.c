@@ -19,5 +19,6 @@ SpriteRenderDesc g_MagicRaySprite = {&g_EraveRayAnim, {86, 100, 80, SPRITE_POLY_
 s32 g_MagicMoveFrames[HIT_COUNT] = {-1, 40, 58, 74, 93};
 s32 g_MagicHitFrames[HIT_COUNT] = {36, 50, 66, 89, 109};
 s32 g_MagicFootDustFrames[] = {24, 40, 58, 64, 74, 93, 108, 114, 122, -1};
+// Without an end: after the last sound the first of g_MagicSounds is compared, a frame that never comes.
 s32 g_MagicSoundFrames[] = {31, 36, 50, 66, 80, 89, 105, 109};
 s32 g_MagicSounds[] = {344, 109, 109, 141, 399, 152, 399, 152};
