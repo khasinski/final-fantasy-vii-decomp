@@ -6,27 +6,19 @@
 #define LINE_G3_ADD_CODE 0x5A // semi-transparent
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[6];
-} KnightModelSpark;
-
-typedef struct {
     MATRIX m;
     s32 otz;
     s32 depth;
     s32 flag;
 } KnightModelSparkWork;
 
-extern KnightModelSpark g_BattleEffectSlots[];
+extern KnightEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSparkLine[3];
 extern KnightModelSparkWork* g_MagicSparkWork;
 
 // A bent white line that spins around a knight while he fades in or out.
 void MagicDrawKnightSpark(void) {
-    KnightModelSpark* spark = CURRENT_EFFECT;
+    KnightEffect* spark = CURRENT_EFFECT;
     s32 bend = (rsin((spark->frame << 12) / SPARK_FRAMES) * 100) >> 12;
     LINE_G3* line = g_BattlePrim;
 

@@ -1,12 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
 
-typedef struct {
-    u8 pad0[0x2E];
-    s16 textureOffset; // set by the texture scripts
-    u8 pad30[0x44];
-} MagicActorState;
-
 #define PICTURE_OT_SIZE 0x1000
 
 extern DB g_db[2];
@@ -17,7 +11,6 @@ extern u16 g_MagicPictureOffset[2];
 extern DR_OFFSET g_MagicPictureDrawOffset;
 extern DR_AREA g_MagicPictureArea;
 extern DR_ENV g_MagicPictureEnv; // back to the screen
-extern MagicActorState g_BattleActorStates[];
 
 void* MagicAddModelPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 

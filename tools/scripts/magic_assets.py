@@ -19,8 +19,8 @@ from extract_assets import SIZES, layout_of, place_assets, unit_parts
 from retail_match import map_symbols
 
 VERSIONS = ("USA", "PAL", "PAL_FR", "PAL_DE", "PAL_ES", "JP_INT", "JP")
-LISTING = Path("configs/retail/assets.txt")
-SOURCES = Path("configs/retail/data.txt")
+ASSET_LIST = Path("configs/retail/assets.txt")
+DATA_LIST = Path("configs/retail/data.txt")
 BEGIN = "# Battle effects, written by tools/scripts/magic_assets.py"
 # Type of the C variable and the start of its definition. A shape is a list of vertices.
 TYPES = {
@@ -400,16 +400,16 @@ def main():
     print(f"{len(listing) - 1} rows, {len(sources)} sources")
     if not write:
         return
-    text = LISTING.read_text().split(BEGIN)[0].rstrip("\n")
-    LISTING.write_text(text + "\n\n" + "\n".join(listing) + "\n")
-    known = SOURCES.read_text().splitlines()
+    text = ASSET_LIST.read_text().split(BEGIN)[0].rstrip("\n")
+    ASSET_LIST.write_text(text + "\n\n" + "\n".join(listing) + "\n")
+    known = DATA_LIST.read_text().splitlines()
     for path, source in sources.items():
         Path(path).parent.mkdir(exist_ok=True)
         Path(path).write_text(source)
         if path not in known:
             near = [i for i, line in enumerate(known) if line.startswith(str(Path(path).parent) + "/")]
             known.insert(near[0] if near else len(known), path)
-    SOURCES.write_text("\n".join(known) + "\n")
+    DATA_LIST.write_text("\n".join(known) + "\n")
 
 
 if __name__ == "__main__":

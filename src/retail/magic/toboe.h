@@ -14,6 +14,8 @@ typedef struct {
     s16 pad1A[3];
 } MagicWaveEffect;
 
+#define RING_FRAMES 20 // to the target
+
 extern MagicWaveEffect g_BattleEffectSlots[];
 
 void MagicDrawStar(void);

@@ -1,26 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "card_sparkle.h"
 #include "effect_prims.h"
 
 #define SPAWN_FRAMES 30
 
 #define SCRATCH_SPRITE ((BattleSpriteDesc*)0x1F800000)
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad0C;
-    u8 row; // of the texture, one shape on each
-    s16 clut;
-    s16 scale;
-    s16 target; // of the attack, like the next
-    s16 part;
-    s16 tpage;
-    s16 pad18[4];
-} MagicSparkleEffect;
-
-extern MagicSparkleEffect g_BattleEffectSlots[];
 extern u8 g_MagicSparkleColumns[];
 
 void MagicDrawSparkle(void) {

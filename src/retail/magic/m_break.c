@@ -11,10 +11,7 @@ typedef struct {
     s16 target;
     s16 caster;
     SVECTOR pos;
-    s16 velocityX;
-    s16 velocityY;
-    s16 velocityZ;
-    s16 pad16;
+    SVECTOR velocity;
     s16 scale;
     s16 pad1A[3];
 } MagicBreakEffect;
@@ -28,7 +25,6 @@ extern VECTOR g_MagicHaloScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicBurst;
 
-void BattleComputeRelativeMatrix(MATRIX* camera, MATRIX* local, MATRIX* out);
 void MagicUpdatePair(void);
 
 // The ball that grows at the tip of the weapon, and its halo.
@@ -89,9 +85,9 @@ void MagicDrawSpark(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        effect->pos.vx += effect->velocityX;
-        effect->pos.vy += effect->velocityY;
-        effect->pos.vz += effect->velocityZ;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
     }
 }
 
@@ -113,12 +109,12 @@ void MagicDrawBurst(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        effect->pos.vx += effect->velocityX;
-        effect->pos.vy += effect->velocityY;
-        effect->pos.vz += effect->velocityZ;
-        effect->velocityX = effect->velocityX * 15 >> 4;
-        effect->velocityY = effect->velocityY * 15 >> 4;
-        effect->velocityZ = effect->velocityZ * 15 >> 4;
+        effect->pos.vx += effect->velocity.vx;
+        effect->pos.vy += effect->velocity.vy;
+        effect->pos.vz += effect->velocity.vz;
+        effect->velocity.vx = effect->velocity.vx * 15 >> 4;
+        effect->velocity.vy = effect->velocity.vy * 15 >> 4;
+        effect->velocity.vz = effect->velocity.vz * 15 >> 4;
         if (effect->pos.vy > 0) {
             effect->startFrame = EFFECT_DONE;
         }
@@ -170,9 +166,9 @@ void MagicUpdatePair(void) {
                 child->pos.vx = start.vx;
                 child->pos.vy = start.vy;
                 child->pos.vz = start.vz;
-                child->velocityX = (matrix.t[0] - start.vx) / SPARK_FLIGHT_FRAMES;
-                child->velocityY = (matrix.t[1] - start.vy) / SPARK_FLIGHT_FRAMES;
-                child->velocityZ = (matrix.t[2] - start.vz) / SPARK_FLIGHT_FRAMES;
+                child->velocity.vx = (matrix.t[0] - start.vx) / SPARK_FLIGHT_FRAMES;
+                child->velocity.vy = (matrix.t[1] - start.vy) / SPARK_FLIGHT_FRAMES;
+                child->velocity.vz = (matrix.t[2] - start.vz) / SPARK_FLIGHT_FRAMES;
                 child->startFrame = rand() % 3;
                 child->scale = 0x1000;
             }
@@ -192,7 +188,7 @@ void MagicUpdatePair(void) {
                 rotation.vy = g_BattleModels[effect->caster].rootRot.vy + (rand() & 0x3FF) - 0x200;
                 rotation.vz = 0;
                 RotMatrixYXZ(&rotation, &matrix);
-                ApplyMatrixSV(&matrix, &offset, (SVECTOR*)&child->velocityX);
+                ApplyMatrixSV(&matrix, &offset, &child->velocity);
                 child->scale = rand() % 2048 + 0x800;
                 child->startFrame = rand() % 3;
             }

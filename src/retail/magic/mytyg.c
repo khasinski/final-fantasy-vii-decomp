@@ -17,6 +17,12 @@ typedef struct {
     s16 pad1E;
 } MagicShellEffect;
 
+#define DISC_FRAME 26
+#define SPARKS_END_FRAME 45
+#define HIT_FRAME 48
+#define SHELL_FRAMES 55
+#define MAX_RADIUS 1900
+
 extern MagicShellEffect g_BattleEffectSlots[];
 extern s32 g_MagicDisc[];
 extern s32 g_MagicSphere[];
@@ -142,7 +148,7 @@ void MagicUpdateShell(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame > 0 && effect->frame < 45 && (effect->frame & 1)) {
+    if (effect->frame > 0 && effect->frame < SPARKS_END_FRAME && (effect->frame & 1)) {
         radius = effect->size;
         width = radius * 2;
         scale = (radius << 12) / 350;
@@ -169,7 +175,7 @@ void MagicUpdateShell(void) {
         child->size = 0;
         child->growth = (effect->size << 12) / 2250;
     }
-    if (effect->frame == 26) {
+    if (effect->frame == DISC_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
         child->pos = effect->pos;
         child->angleX = effect->growth;
@@ -177,10 +183,10 @@ void MagicUpdateShell(void) {
         child->size = 0;
         child->growth = (effect->size << 12) / 7000;
     }
-    if (effect->frame == 48) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 55) {
+    if (effect->frame >= SHELL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -193,8 +199,8 @@ void MagicSpawnShell(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > 1900) {
-        radius = 1900;
+    if (radius > MAX_RADIUS) {
+        radius = MAX_RADIUS;
     }
     effect->size = radius;
     effect->growth = g_BattleModels[target].rootRot.vy;

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-#define SCENE_WORK ((MagicSceneWork*)0x1F800000)
-
 // Draws every star as a line back towards the point it came from.
 void MagicAddStars(MagicSceneWork* work, s32 frame) {
     LINE_G2* line;
@@ -35,7 +33,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
             }
             continue;
         }
-        work->vertices[0] = *(SVECTOR*)&g_MagicStars[i];
+        work->vertices[0] = *(SVECTOR*)&g_MagicStars[i]; // x, y, z and the frame at once
         work->distance.vx = work->vertices[3].vx - work->vertices[0].vx;
         work->distance.vy = work->vertices[3].vy - work->vertices[0].vy;
         work->distance.vz = work->vertices[3].vz - work->vertices[0].vz;

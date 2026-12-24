@@ -78,6 +78,28 @@ typedef struct {
     s16 pad14[6];
 } KnightSpriteEffect;
 
+// The slot of an attack, of a knight that is drawn and of a spark of him
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR pos;
+    SVECTOR rot;
+    KnightModel* knight;
+    s16 pad18[4];
+} KnightEffect;
+
+// Scratchpad of the parts that place a model themselves.
+typedef struct {
+    VECTOR scale;
+    MATRIX mat;
+} KnightScaleWork;
+
+typedef struct {
+    SVECTOR rot;
+    VECTOR scale;
+    MATRIX mat;
+} KnightSpinWork;
+
 #define KNIGHTS 13
 
 // Where a knight stands: the scene is seen from eye to target.

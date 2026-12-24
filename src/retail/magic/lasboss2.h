@@ -1,7 +1,7 @@
 #ifndef RETAIL_MAGIC_LASBOSS2_H
 #define RETAIL_MAGIC_LASBOSS2_H
 
-#include "effect.h"
+#include "play_sound.h"
 
 #define STAR_COUNT 100
 
