@@ -1,15 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    s16 pad04[8];
-    KnightModel* knight;
-    s16 pad18[4];
-} KnightStartEffect;
-
-extern KnightStartEffect g_BattleEffectSlots[];
+extern KnightEffect g_BattleEffectSlots[];
 extern s16 g_MagicKnightSwordBones[];
 extern s32 g_MagicKnightParams[];
 extern KnightView g_MagicKnightViews[KNIGHTS];
@@ -23,7 +15,7 @@ void MagicStartKnight(s32* file, KnightModel* knight, void (*update)()) {
     SVECTOR target;
     SVECTOR eye;
     MATRIX look;
-    KnightStartEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(update)];
+    KnightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(update)];
 
     BattleWaitCdrom();
     MagicInitKnightSkeleton((KnightSkeletonInit*)(file + file[1]), knight);

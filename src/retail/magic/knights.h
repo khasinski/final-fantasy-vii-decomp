@@ -69,21 +69,12 @@ typedef struct {
     MATRIX place;
 } KnightModel;
 
-// The slot of a picture that flies away
+// The slot of an attack, of a knight that is drawn, of a spark of him and of a picture that flies away
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14[6];
-} KnightSpriteEffect;
-
-// The slot of an attack, of a knight that is drawn and of a spark of him
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
+    SVECTOR rot; // of a picture: its velocity
     KnightModel* knight;
     s16 pad18[4];
 } KnightEffect;
