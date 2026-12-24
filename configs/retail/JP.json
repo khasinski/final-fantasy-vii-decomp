@@ -13066,9 +13066,9 @@
       }
     },
     "src/retail/main/psxsdk/libgte/cor_05.c": {
-      "size": 156,
+      "size": 496,
       "addresses": {
-        ".text": "0x80039bf0",
+        ".text": "0x80039a9c",
         "Lzc": "0x8003b870",
         "csqrt_1": "0x80039a9c"
       }
