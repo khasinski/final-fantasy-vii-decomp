@@ -2,6 +2,10 @@
 #define RETAIL_MAGIC_VAHAMUT2_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
+#include "render_target.h"
+#include "work_types.h"
 #include "tri_pers3.h"
 
 typedef struct {
@@ -65,22 +69,6 @@ typedef struct {
 } Vahamut2GroundPiece;
 
 typedef struct {
-    SVECTOR rotation;
-    MATRIX matrix;
-} Vahamut2GroundWork;
-
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} Vahamut2ModelWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} Vahamut2ScaleWork;
-
-typedef struct {
     MATRIX matrix;
     VECTOR scale;
     DVECTOR xy[3];
@@ -141,19 +129,16 @@ extern MATRIX g_MagicBeamMatrix;
 extern MATRIX g_MagicPlace;
 extern s32 g_MagicTargets;
 
-extern Vahamut2ScaleWork* g_MagicDiscWork;
+extern ScaleWork* g_MagicDiscWork;
 extern MATRIX g_MagicDiscMat;
 extern ModelRenderDesc g_MagicDiscModel;
 extern MATRIX g_MagicOverlayMat;
 extern ModelRenderDesc g_MagicOverlayModel;
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-s32 MagicEaseCamera(s32 progress, s32 strength);
 s32 MagicFallOffsetX(s32 height);
 void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);
 
 // Parts that the sequence starts
-void MagicCopyGround(void);
 void MagicStartFighter(s32 actor);
 void MagicSpawnSmoke(void);
 void MagicDrawGround(void);

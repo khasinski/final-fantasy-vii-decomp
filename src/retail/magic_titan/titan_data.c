@@ -6,7 +6,7 @@
 #include "../magic/titan.h"
 #include "../magic/titan_shards.h"
 
-typedef struct MagicShakeEffect MagicShakeEffect;
+typedef struct TitanShakeEffect TitanShakeEffect;
 
 extern SpriteAnim g_MagicSparkFrames;
 extern s32 g_TitanPitModel[];
@@ -107,7 +107,7 @@ s16 g_MagicCameraScriptB[] = {
     CAM_HOLD(CAM_EYE, 20),
     CAM_END,
 };
-MagicShakeEffect* g_MagicShakeEffect = 0;
+TitanShakeEffect* g_MagicShakeEffect = 0;
 ModelRenderDesc g_MagicStageModel = {0, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicTopView = {{{0x1000, 0, 0}, {0, 0, -0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};
 MATRIX g_MagicTurnedTopView = {{{-0x1000, 0, 0}, {0, 0, 0x1000}, {0, 0x1000, 0}}, {0, 0, 0}};

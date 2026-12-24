@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "targets.h"
 
 // A scattered beam: twenty flickering rays and a flare at the muzzle, while sparks burst all over the
 // targets.
@@ -44,8 +45,6 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern MATRIX g_MagicBeamMatrix;
 extern s16 g_MagicBeamLength;
-
-void MagicGetTargetCenter(s16 mask, SVECTOR* center);
 
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;

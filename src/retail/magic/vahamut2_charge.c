@@ -4,7 +4,7 @@
 
 extern CVECTOR g_MagicOrbBaseColor;
 extern SpriteRenderDesc g_MagicOrbDesc;
-extern Vahamut2GroundWork* g_MagicOrbWork;
+extern TurnWork* g_MagicOrbWork;
 extern ModelRenderDesc g_MagicBallDesc;
 
 // An orb that lights up on its way to the mouth

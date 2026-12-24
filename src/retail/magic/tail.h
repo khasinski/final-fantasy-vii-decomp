@@ -2,6 +2,7 @@
 #define MAGIC_TAIL_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // One layout for the parts of tail and thunder2; jibaku2 shares the spikes.
 typedef struct {
@@ -27,8 +28,6 @@ typedef struct {
 extern MagicTailEffect g_BattleEffectSlots[];
 extern MagicTailEffect g_BattleDetachedSlots[];
 
-void MagicDrawDebris(void);
 void MagicDrawDust(void);
-void MagicDrawSequence(void);
 
 #endif

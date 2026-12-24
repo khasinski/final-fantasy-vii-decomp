@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_NIGHT_H
 
 #include "effect.h"
+#include "attack_target.h"
+#include "geometry.h"
 #define GLOW_PAD20_SIZE 68
 #define GLOW_PAD_VERTICES_SIZE 80
 #define GLOW_PAD_SHADED_SIZE 4
@@ -33,12 +35,10 @@ extern MagicNightEffect g_BattleEffectSlots[];
 extern s32 g_MagicSoulModel[];
 extern s32 g_MagicPillarModel[];
 extern s32 g_MagicRingModel[];
-extern VECTOR g_MagicForward;
 extern SpriteRenderDesc g_MagicSoul;
 extern SpriteRenderDesc g_MagicSmoke;
 extern MagicTrail g_MagicTrails[SOUL_COUNT];
 extern SVECTOR g_MagicTrailPoints[SOUL_COUNT][20];
-extern s32 g_MagicFirstTarget;
 
 void MagicWrapPillar(void* work);
 

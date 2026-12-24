@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "riva.h"
+#include "summon_camera.h"
 
 extern MATRIX g_MagicScene; // where the scene plays: five steps behind the targets
 extern SVECTOR g_MagicSceneRotation;
@@ -34,7 +35,6 @@ extern BattleModel* g_MagicCasterModel;
 extern BattleModel* g_MagicSummonModel;
 extern s16 g_MagicCameraScript1[];
 extern s16 g_MagicCameraScript2[];
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // A droplet that flies into the sphere on an arc, wobbling.
 void MagicDrawDroplet(void) {

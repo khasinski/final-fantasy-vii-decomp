@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "seija.h"
+#include "hit_draw.h"
 
 #define COPY_POSITION(to, from)                                                                                        \
     (to)->vx = (from)->vx, (to)->vy = (from)->vy, (to)->vz = (from)->vz
@@ -10,8 +11,6 @@ extern SVECTOR g_MagicPoint;
 extern SVECTOR g_MagicCasterPos;
 extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
-
-void MagicDrawSequence(void);
 
 // The caster appears next to one target after the other, facing it, and strikes: fifteen times in all.
 void MagicUpdateSword(void) {

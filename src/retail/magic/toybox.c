@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 // A toy falls on the targets: a hammer that swings from the caster's side, or one of three that
 // drop from above: a weight, a figure and a house. Stars or dust fly off where it lands.
@@ -22,11 +24,9 @@ extern s32 g_MagicHammerModel[];
 extern s32 g_MagicToyModel1[];
 extern s32 g_MagicToyModel2[];
 extern s32 g_MagicToyModel3[];
-extern VECTOR g_MagicForward;
 extern BattleSpriteDesc g_MagicStar;
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCasterPos;
 extern s32* g_MagicToyModel;
 

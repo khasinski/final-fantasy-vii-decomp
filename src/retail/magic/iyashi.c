@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 #include "effect_prims.h"
 
 // Healing Wind (Iyashi): ribbons swirl around the glowing hands of the caster, then sparkles
@@ -52,7 +53,6 @@ typedef struct {
 } MagicRibbon;
 
 extern MagicHealEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern BattleModel* g_MagicCasterModel;
 extern SVECTOR* g_MagicCasterPos;
 extern s32 g_MagicTargets;

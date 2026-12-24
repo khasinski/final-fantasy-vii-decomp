@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,7 +16,6 @@ extern MagicWaveEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
 void MagicDrawWave(void);
-void MagicDrawSequence(void);
 
 // Darken the stage, roll the wave in and splash every target as it passes.
 void MagicUpdateWave(void) {

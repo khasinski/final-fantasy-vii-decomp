@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 #include "effect_data.h"
 
 #include <magic/magic_private.h>
@@ -22,7 +23,6 @@ typedef struct {
 
 extern MagicDanceEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 
 void MagicUpdateMixedSparkles(void);
 

@@ -10,9 +10,6 @@ extern s32 g_MagicTargets;
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
-
 // The whole attack, one act after another
 void MagicUpdateScene(void) {
     VahamutEffect* effect = CURRENT_EFFECT;

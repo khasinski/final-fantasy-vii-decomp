@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_SEED_H
 
 #include "effect.h"
+#include "launch.h"
 
 // Two seeds a frame fly at the target, bounce off and fall to the ground.
 typedef struct {
@@ -20,6 +21,5 @@ typedef struct {
 extern MagicSeedEffect g_BattleEffectSlots[];
 
 void MagicDrawPuff(void);
-void MagicSpawnPath(s32 target, s32 caster);
 
 #endif

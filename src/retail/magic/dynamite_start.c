@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dynamite.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define HOLD_FRAME 17
 #define LIGHT_SOUND_FRAME 42
@@ -12,9 +14,6 @@
 
 extern ModelRenderDesc g_MagicBlast;
 extern s16 g_MagicTargets;
-
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
-void MagicDrawDebris(void);
 
 // The explosion: it swells, turns and fades.
 void MagicDrawBlast(void) {

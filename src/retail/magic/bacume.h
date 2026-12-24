@@ -15,7 +15,7 @@ typedef struct {
     s16 frame;
     SVECTOR from;
     SVECTOR to;
-} MagicTrail;
+} MagicStreak;
 
 // The path from the caster to the target, its mouth, or something that the mouth draws in.
 typedef struct {
@@ -29,10 +29,10 @@ typedef struct {
 } MagicSuctionEffect;
 
 extern MagicSuctionEffect g_BattleEffectSlots[];
-extern MagicTrail g_MagicTrails[TRAIL_COUNT];
+extern MagicStreak g_MagicTrails[TRAIL_COUNT];
 
 s32 MagicDrawTrails(void);
-MagicTrail* MagicAddTrail(void);
+MagicStreak* MagicAddTrail(void);
 void MagicDrawSpark(void);
 void MagicUpdateStreak(void);
 void MagicDrawMouth(void);

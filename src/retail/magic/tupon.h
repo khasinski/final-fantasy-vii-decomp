@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_TUPON_H
 
 #include "effect.h"
+#include "view.h"
+#include "render_target.h"
 
 // The attack turns the battlefield upside down: whatever comes loose drops away from the ground, towards this height.
 #define SKY_HEIGHT -20000
@@ -119,10 +121,8 @@ extern SVECTOR g_MagicAngles; // way the summon faces
 extern u_long g_MagicTextures[]; // later the buffer for the second file and for ordering tables
 
 MagicParticle* MagicAddParticle(MagicParticleTask task);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);
-void MagicCopyGround(void);
 void MagicStartWhiteFade(s32 frames);
 void MagicFadeOutWhite(s32 frames);
 void MagicCycleFarColor(void);

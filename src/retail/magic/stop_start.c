@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "clock.h"
-
-void MagicAttachTarget(s32 target, s32 caster);
+#include "launch.h"
 
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();

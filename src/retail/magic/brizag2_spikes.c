@@ -1,16 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "brizag_spike.h"
 #include "brizag_rounds.h"
-
-extern MagicSpikeEffect g_BattleEffectSlots[];
-
-void MagicDrawSpike(void);
-void MagicDrawFadingSpike(void);
 
 // Six rounds of six spikes. Those of the last three stay until the flash.
 void MagicSpawnSpikes(void) {
-    MagicSpikeEffect* effect;
-    MagicSpikeEffect* child;
+    MagicIceEffect* effect;
+    MagicIceEffect* child;
     s32 step;
     s32 size;
     s32 scale;

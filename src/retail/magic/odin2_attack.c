@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
 #include "move_prim.h"
+#include "summon_camera.h"
 
 extern MagicMovePrim g_MagicPaletteMove;
 extern RECT g_MagicPictureFrom;
@@ -11,7 +12,6 @@ extern s16 g_MagicCameraLeft[];
 extern s16 g_MagicCameraRight[];
 
 void MagicToggleTargets(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicDrawClouds(void);
 void MagicDrawMoon(void);
 void MagicDrawHorizon(void);

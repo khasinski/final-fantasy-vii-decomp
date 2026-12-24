@@ -2,6 +2,9 @@
 #define RETAIL_MAGIC_ALEX_H
 
 #include "vertex_morph.h"
+#include "summon_camera.h"
+#include "render_target.h"
+#include "work_types.h"
 
 typedef struct {
     s16 startFrame;
@@ -26,13 +29,6 @@ typedef struct {
     s16 colorTo; // place in the colours of the beam
     s16 colorFrom;
 } AlexEffect;
-
-// Scratchpad of a piece of the ground.
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} AlexModelWork;
 
 // Moves the renderer to a piece of the ground.
 #define PLACE_PIECE(work)                                                                                              \
@@ -93,10 +89,9 @@ extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
-extern AlexModelWork* g_MagicDebrisWork;
+extern ModelWork* g_MagicDebrisWork;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-void MagicCopyGround(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicClearParticles(void);
 MagicParticle* MagicAddParticle(MagicParticleTask task);
@@ -124,6 +119,5 @@ void MagicRaiseAlexander(void);
 extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
 
 void MagicUpdateAlexander(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

@@ -4,7 +4,7 @@
 extern ModelRenderDesc g_MagicImpactDesc;
 extern SVECTOR g_MagicImpactPos;
 extern ModelRenderDesc g_MagicFallingRockDesc;
-extern Vahamut2ModelWork* g_MagicFallingRockWork;
+extern ModelWork* g_MagicFallingRockWork;
 extern SVECTOR* g_MagicFallWork;
 extern Vahamut2RayWork* g_MagicFallRayWork;
 

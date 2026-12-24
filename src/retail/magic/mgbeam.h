@@ -2,6 +2,7 @@
 #define MAGIC_MGBEAM_H
 
 #include "effect.h"
+#include "launch.h"
 
 // A beam of rings (mgbeam, reito) or streams of shots (harrier) from the caster to the target.
 typedef struct {
@@ -26,6 +27,5 @@ void MagicDrawMuzzle(void);
 void MagicDrawPuff(void);
 void MagicDrawRing(void);
 void MagicUpdatePath(void);
-void MagicAttachTarget(s32 target, s32 caster);
 
 #endif

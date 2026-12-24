@@ -1,19 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
 
-extern MagicSnowEffect g_BattleEffectSlots[];
+extern MagicIceEffect g_BattleEffectSlots[];
 
 extern SpriteRenderDesc g_MagicFlake;
 
 // Eight of them, rising more and more slowly. Nothing starts this.
 void MagicDrawRisingFlakes(void) {
-    MagicSnowEffect* effect = CURRENT_EFFECT;
+    MagicIceEffect* effect = CURRENT_EFFECT;
     s32 i;
     s32 j;
     s32 value;
 
     g_MagicFlake.frameIndex = effect->frame;
-    i = effect->first;
+    i = effect->step;
     for (j = 0; j < 8; j++) {
         value = g_MagicFlakes[i].pos.pad; // the size
         BattleSetBillboardMatrix(&g_MagicFlakes[i].pos, value, -(value >> 3));

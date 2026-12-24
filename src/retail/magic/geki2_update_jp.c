@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "geki2.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 // The first Japanese release. It is a source of its own next to geki2_update.c, because the two attacks share only their
 // frame: this one draws other things, at other times and in another order.
@@ -18,9 +20,6 @@
 void MagicDrawFocus(void);
 void MagicDrawSwirl(void);
 void MagicDrawStone(void);
-void MagicDrawDebris(void);
-void MagicDrawShockwave(void);
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 
 void MagicUpdateQuake(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;

@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_QUAKE_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // The crack that runs along the ground, its dust, or the controller that starts it.
 typedef struct {
@@ -20,8 +21,6 @@ extern MagicQuakeEffect g_BattleEffectSlots[];
 extern MagicQuakeEffect g_BattleDetachedSlots[];
 extern SVECTOR g_MagicPathStart;
 
-void MagicDrawDebris(void);
-void MagicDrawSequence(void);
 void MagicDrawSpike(void);
 void MagicUpdateCrack(void);
 

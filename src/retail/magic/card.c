@@ -1,12 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "attack_target.h"
 
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];
 extern s32 g_MagicTargetMask;
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
 
 // Notes the caster and the first target; MagicBeginAnimation of the effect goes on from there. Not only for the cards:
 // weapon_start.c is the same for the thrown weapons, which have no texture to load here.

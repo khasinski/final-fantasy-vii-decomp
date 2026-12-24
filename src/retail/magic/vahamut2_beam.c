@@ -4,7 +4,7 @@
 extern Vahamut2RayWork* g_MagicRayWork;
 extern s32 g_MagicRayAngle;
 extern ModelRenderDesc g_MagicRingDesc;
-extern Vahamut2ScaleWork* g_MagicRingWork;
+extern ScaleWork* g_MagicRingWork;
 extern ModelRenderDesc g_MagicBeamDesc;
 extern MATRIX g_MagicBeamShape;
 extern MATRIX* g_MagicBeamWork;

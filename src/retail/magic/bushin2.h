@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_BUSHIN2_H
 
 #include "effect.h"
+#include "view.h"
 
 // One layout for the tasks of the attack.
 typedef struct {
@@ -103,6 +104,5 @@ void MagicUpdateBushin(void);
 void MagicUpdateDrops(void);
 void MagicInitDrops(void);
 s16 MagicAddDrop(void);
-MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size);
 
 #endif

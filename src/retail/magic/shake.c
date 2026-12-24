@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "summon_camera.h"
 
 typedef struct {
     s16 startFrame;

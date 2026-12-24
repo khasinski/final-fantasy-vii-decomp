@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
 #include "effect_prims.h"
+#include "summon_camera.h"
 
 #define SPARKLE_STEP 0x100
 
@@ -16,8 +17,6 @@ extern SpriteRenderDesc g_MagicSparkle;
 extern u8 g_MagicSparkleFrames[]; // the sprite's data, with the count at the head
 extern ModelRenderDesc g_MagicSnowflake;
 extern IceWork* g_MagicSnowflakeWork;
-
-s32 MagicEaseCamera(s32 progress, s32 strength);
 
 // The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {

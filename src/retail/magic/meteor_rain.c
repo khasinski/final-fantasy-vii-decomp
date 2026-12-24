@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "meteor_rain.h"
 #include "wrap_cylinder.h"
+#include "attack_target.h"
 
 #define BLAST_COUNT 64
 #define RAIN_COUNT 8
@@ -32,7 +33,6 @@ extern s32 g_MagicPillarModel[];
 extern SpriteRenderDesc g_MagicBlastSprite;
 extern BattleSpriteDesc g_MagicGlint;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSource; // pad: size of the caster
 extern MagicBlast g_MagicBlasts[][BLAST_COUNT];
 

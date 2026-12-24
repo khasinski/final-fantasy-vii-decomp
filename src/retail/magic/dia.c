@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dia.h"
+#include "view.h"
 
 // Shiva's Diamond Dust in its short form: ice gathers around the summon, shoots over the targets
 // and is blown apart.
@@ -55,8 +56,6 @@ extern s16 g_MagicCaster;
 extern SVECTOR g_MagicSource;
 extern SVECTOR g_MagicPushCenter;
 extern MATRIX g_MagicDirection; // from the caster to the targets
-
-void MagicSetViewTransform(SVECTOR* pos, SVECTOR* angles, s16 scale, s32 depth);
 
 void MagicDrawStar(void) {
     MagicDiaEffect* effect = CURRENT_EFFECT;

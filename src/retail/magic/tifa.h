@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_TIFA_H
 
 #include "tifa_effect.h"
+#include "geometry.h"
+#include "attack_target.h"
 
 // A trail keeps 48 points here. One attack uses up to three trails in a row, one for each edge.
 #define TRAIL_CAPACITY 48
@@ -114,7 +116,6 @@ typedef struct {
     SCRATCH_MODEL->tpage = page;                                                                                       \
     SCRATCH_MODEL->clut = palette
 
-extern s32 g_MagicCaster;
 extern s32 g_MagicTargetMask;
 extern SVECTOR g_MagicCasterPos;
 extern SVECTOR g_MagicTifaChargePos; // the fist
@@ -133,7 +134,6 @@ extern SVECTOR g_MagicOuterRing[];
 extern SVECTOR g_MagicInnerRing[];
 
 // The point "in" of a bone, whose matrix leads to the screen, in the battle scene.
-void MagicGetBonePoint(MATRIX* mat, SVECTOR* in, SVECTOR* out);
 // The first goes to g_MagicCircleVerts.
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);

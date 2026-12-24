@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_CLIMB_H
 
 #include "effect.h"
+#include "geometry.h"
+#include "attack_target.h"
 
 // The two ends of the blade at one moment.
 typedef struct {
@@ -37,12 +39,10 @@ typedef struct {
 } MagicFlashWork;
 
 extern MagicClimbEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern s32 g_MagicTargets;
 extern MagicTrailWork* g_MagicTrailWork;
 extern MagicFlashWork* g_MagicFlashWork;
 
-void MagicExtendLine(SVECTOR* a, SVECTOR* b, s32 distance, SVECTOR* out);
 void MagicDrawTrail(void);
 void MagicUpdateTrail(void);
 

@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_BLASTER_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -32,6 +33,5 @@ void MagicDrawSmoke(void);
 void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicDrawBlast(void);
-void MagicDrawBurst(void);
 
 #endif

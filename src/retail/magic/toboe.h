@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_TOBOE_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // A ring of sound, a star, or the controller (onpa, toboe).
 typedef struct {
@@ -21,7 +22,6 @@ extern MagicWaveEffect g_BattleEffectSlots[];
 
 void MagicDrawStar(void);
 void MagicDrawRing(void);
-void MagicDrawPulse(void);
 void MagicUpdateWaves(void);
 void MagicSpawnWaves(s32 target, s32 caster);
 

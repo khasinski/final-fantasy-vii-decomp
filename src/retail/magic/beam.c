@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "beam.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 // Light gathers at the caster, then a beam reaches the target and bursts there.
 typedef struct {
@@ -38,10 +40,7 @@ extern s32 g_MagicBeamOrange[];
 extern s32 g_MagicGlowWhite[];
 extern s32 g_MagicGlowOrange[];
 extern VECTOR g_MagicUp;
-extern VECTOR g_MagicForward;
 extern s32 g_MagicTargets;
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern SVECTOR g_MagicCasterPos; // pad: the caster's
 extern VECTOR g_MagicDirection;

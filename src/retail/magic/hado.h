@@ -2,6 +2,8 @@
 #define MAGIC_HADO_H
 
 #include "effect.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -24,13 +26,8 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter; // the middle of the targets
 extern MATRIX g_MagicBurstBasis;
 
-void MagicGetTargetCenter(s16 mask, SVECTOR* center);
 void MagicUpdateHado(void);
-void MagicDrawBurst(void);
 void MagicDrawGlow(void);
-void MagicDrawPlume(void);
 void MagicDrawVolley(void);
-void MagicDrawFlare(void);
-void MagicDrawDrift(void);
 
 #endif

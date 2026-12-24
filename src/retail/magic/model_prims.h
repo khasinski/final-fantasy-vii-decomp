@@ -69,4 +69,8 @@ typedef union {
 #define MODEL_VERTEX(pool, offset) ((SVECTOR*)((pool) + (offset)))
 #define MODEL_GREY(code, c) (((code) << 24) | ((c) << 16) | ((c) << 8) | (c))
 
+// Adds a model to a list of primitives and returns the end of the buffer. model_prims.c and its variants _lit, _plain
+// and _uv define it, one of them in each overlay.
+void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
+
 #endif

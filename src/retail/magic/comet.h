@@ -2,6 +2,7 @@
 #define MAGIC_COMET_H
 
 #include "effect.h"
+#include "attack_target.h"
 
 // Frames from the sky to the ground
 #ifndef COMET_FRAMES
@@ -22,7 +23,6 @@ typedef struct {
 } MagicCometEffect;
 
 extern MagicCometEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 
 void MagicDrawComet(void);
 void MagicDrawSpark(void);

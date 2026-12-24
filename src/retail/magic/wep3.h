@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_WEP3_H
 
 #include "effect.h"
+#include "attack_target.h"
 
 #define TRAIL_COUNT 8
 #define TRAIL_POINTS 10
@@ -46,7 +47,6 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos; // pad: its radius
 extern VECTOR g_MagicDirection;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 
 void MagicTrailPush(MagicOrbTrail* trail, SVECTOR* point);
 void MagicDrawGlow(void);

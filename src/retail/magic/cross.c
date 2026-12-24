@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "cross.h"
+#include "hit_draw.h"
 
 // How often a flash appears near the end.
 #ifndef CROSS_FLASH_INTERVAL
@@ -26,8 +27,6 @@ extern SpriteRenderDesc g_MagicFallingLight;
 extern ModelRenderDesc g_MagicCrystal;
 extern SVECTOR g_MagicTargetCenter;
 extern s16 g_MagicTargets;
-
-void MagicDrawSequence(void);
 
 // Where a crystal hits the ground: two models that grow and fade for twenty frames.
 void MagicDrawBurst(void) {

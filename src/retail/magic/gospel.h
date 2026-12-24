@@ -2,6 +2,7 @@
 #define MAGIC_GOSPEL_H
 
 #include "effect.h"
+#include "work_types.h"
 
 #define PARTICLE_COUNT 300
 
@@ -23,21 +24,15 @@ typedef struct {
     s16 pad1A[3];
 } MagicGospelEffect;
 
-// The variables of the chunks, shafts and columns of light, in the scratchpad.
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} MagicLightWork;
-
 typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern MagicGospelEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicScene;
 extern s32 g_MagicHitTargets;
-extern MagicLightWork* g_MagicChunkWork;
-extern MagicLightWork* g_MagicShaftWork;
-extern MagicLightWork* g_MagicColumnWork;
+extern ScaleWork* g_MagicChunkWork;
+extern ScaleWork* g_MagicShaftWork;
+extern ScaleWork* g_MagicColumnWork;
 
 #define CHUNK_SHAPES 10
 extern SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES];

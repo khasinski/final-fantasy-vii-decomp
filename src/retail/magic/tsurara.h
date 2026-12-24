@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_TSURARA_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // Icicles fall around the target and burst into chips.
 typedef struct {
@@ -19,7 +20,6 @@ typedef struct {
 extern MagicTsuraraEffect g_BattleEffectSlots[];
 extern MagicTsuraraEffect g_BattleDetachedSlots[];
 
-void MagicDrawDrift(void);
 void MagicDrawChip(void);
 void MagicDrawIcicle(void);
 

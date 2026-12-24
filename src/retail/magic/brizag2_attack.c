@@ -82,8 +82,8 @@ void MagicUpdateAttack(void) {
         child->pos = effect->pos;
         child->pos.vy -= 350;
         child->scale = (effect->scale << 12) / 1100;
-        child->height = -6000;
-        child->fall = 3000;
+        child->length = -6000;
+        child->speed = 3000;
     }
     if (effect->frame == WAVE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];

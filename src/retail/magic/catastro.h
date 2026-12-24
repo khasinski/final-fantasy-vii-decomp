@@ -2,6 +2,7 @@
 #define MAGIC_CATASTRO_H
 
 #include "effect.h"
+#include "attack_target.h"
 
 // The slot of all tasks: models, sprites and the sequence.
 typedef struct {
@@ -21,7 +22,6 @@ typedef struct {
 #define PHASE_LAND 10
 
 extern MagicCatastroEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicBeamStart;
 extern SVECTOR g_MagicBeamEnd;
 extern SVECTOR g_MagicBeamTarget;

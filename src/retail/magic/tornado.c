@@ -9,7 +9,7 @@
 #define TRAIL_POINT ((SVECTOR*)0x1F800000)
 #define TRAIL_ANGLES ((SVECTOR*)0x1F800008)
 
-MagicTrail* MagicAddSpark(void) {
+MagicOrbitLight* MagicAddSpark(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -52,7 +52,7 @@ MagicTrail* MagicAddSpark(void) {
     }
 
 // Moves the spark on, then draws a sprite on each of the last positions.
-void MagicDrawSpark(MagicTrail* trail) {
+void MagicDrawSpark(MagicOrbitLight* trail) {
     SVECTOR* point = TRAIL_POINT;
     SVECTOR* angles = TRAIL_ANGLES;
     MATRIX* rotation = (MATRIX*)0x1F800010;
@@ -92,7 +92,7 @@ void MagicDrawSpark(MagicTrail* trail) {
 }
 
 // The same spiral, drawn as a ribbon that gets brighter towards its head.
-void MagicDrawRibbon(MagicTrail* trail) {
+void MagicDrawRibbon(MagicOrbitLight* trail) {
 #ifdef TORNADO_NO_CLIP
     s32 color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
 #endif
@@ -162,7 +162,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     }
 }
 
-MagicTrail* MagicAddRibbon(void) {
+MagicOrbitLight* MagicAddRibbon(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -256,7 +256,7 @@ void MagicDrawFunnel(void) {
 // Darken the stage, feed the spiral for thirty frames, then let it fade.
 void MagicUpdateTornado(void) {
     MagicTornadoEffect* effect = CURRENT_EFFECT;
-    MagicTrail* trail;
+    MagicOrbitLight* trail;
     s32 frame;
 
     if (g_BattlePaused) {

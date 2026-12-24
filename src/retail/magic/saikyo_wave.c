@@ -6,8 +6,6 @@ extern SVECTOR g_MagicWaveRotation;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
 
-void MagicDrawShard(void);
-
 #define STONE_EFFECT MagicWaveEffect
 #include "stone.c"
 

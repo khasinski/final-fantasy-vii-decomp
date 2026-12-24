@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_CONFU_H
 
 #include "effect.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 // Confu: a doll hops to a single target and jumps on its head, or it only shows itself above the targets while stars
 // circle over the one head or fall on the group.
@@ -60,11 +62,9 @@ extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicStar;
 extern SpriteRenderDesc g_MagicOrbitStar;
 extern SpriteRenderDesc g_MagicFallingStar;
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicSide;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicSwing; // how the hit makes the doll tumble, for each frame
 extern s32 g_MagicHopSpeed;

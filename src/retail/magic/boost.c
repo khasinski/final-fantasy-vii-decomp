@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -14,8 +15,6 @@ typedef struct {
 extern MagicAttackEffect g_BattleEffectSlots[];
 extern SpriteAnim g_MagicSparkFrames;
 extern SpriteRenderDesc g_MagicSpark;
-
-void MagicDrawBattleImpact(void);
 
 void MagicDrawSpark(void) {
     MagicAttackEffect* effect = CURRENT_EFFECT;

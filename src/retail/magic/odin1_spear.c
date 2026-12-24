@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 #include "effect_prims.h"
+#include "summon_camera.h"
 
 typedef struct {
     SVECTOR vector;
@@ -22,8 +23,6 @@ extern SVECTOR g_MagicSpearTrail[2][2]; // where the ends were, by frame
 extern s32 g_MagicSpearTrailStep;
 extern s32 g_MagicSpearHasTrail;
 extern MagicSpearWork* g_MagicSpearWork; // in the scratchpad
-
-s32 MagicEaseCamera(s32 progress, s32 strength);
 
 // In the hand, thrown up out of sight, coming down large and small again, and in the target.
 void MagicDrawSpear(void) {

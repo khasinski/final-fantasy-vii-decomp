@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "geometry.h"
 
 #define STAB_COUNT 3
 #define FIRST_STAB 2
@@ -25,7 +26,6 @@ typedef struct {
 } MagicStabEffect;
 
 extern MagicStabEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicStabOffsets[STAB_COUNT];
 extern SpriteRenderDesc g_MagicSkull;
 extern SpriteRenderDesc g_MagicStab;

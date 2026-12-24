@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
+#include "summon_camera.h"
 
 #define NO_TARGET -1
 
@@ -11,8 +12,6 @@ extern s32 g_MagicMoveSpeed;
 extern s32 g_MagicNextSpeed;
 extern VECTOR g_MagicMoveDirection;
 extern VECTOR g_MagicNextDirection;
-
-s32 MagicEaseCamera(s32 progress, s32 strength);
 
 // Moves the end of the beam over the hit targets, one after the other, and bends its way near each of them.
 s32 MagicMoveBeam(SVECTOR* pos) {

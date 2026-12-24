@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_OSEN_H
 
 #include "effect.h"
+#include "view.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -16,8 +18,5 @@ typedef struct {
 extern MagicShotEffect g_BattleEffectSlots[];
 extern MagicShotEffect g_BattleDetachedSlots[];
 extern s32 g_MagicTargets;
-
-MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size);
-void MagicDrawBattleImpact(void);
 
 #endif

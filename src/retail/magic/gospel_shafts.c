@@ -55,7 +55,6 @@ void MagicDrawChunk(void) {
 
 extern ModelRenderDesc g_MagicShaft;
 
-
 void MagicDrawShaft(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;

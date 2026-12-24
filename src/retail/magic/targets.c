@@ -2,6 +2,7 @@
 
 #include "effect.h"
 #include <libc.h>
+#include "targets.h"
 
 // The middle between the roots of all actors in the mask, which must not be empty.
 void MagicGetTargetCenter(s16 mask, SVECTOR* center) {

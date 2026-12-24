@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "utagoe.h"
+#include "attack_target.h"
 
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
 extern SpriteRenderDesc g_MagicNote;
 

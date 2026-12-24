@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "sldfang.h"
+#include "geometry.h"
 
 #define SPARK_SCALE 0xDDD
 #define HIT_SPARKS 8
 #define BIG_HIT_SPARKS 11
-
-extern VECTOR g_MagicForward;
 
 // Fills the next places of the ring of sparks: they start near the effect and fly back at the attacker.
 #define THROW_SPARKS(number)                                                                                           \

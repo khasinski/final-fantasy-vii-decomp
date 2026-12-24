@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "launch.h"
 
 #ifndef MAGIC_SOURCE_BONE
 #define MAGIC_SOURCE_BONE 0

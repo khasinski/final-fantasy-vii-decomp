@@ -3,8 +3,6 @@
 
 #define STRIKE_FRAMES 10 // until the bolt reaches the target
 
-void MagicDrawShockwave(void);
-
 // Where the bolt strikes moves from the caster to the target and throws up debris.
 void MagicUpdateStrike(void) {
     MagicTailEffect* effect = CURRENT_EFFECT;

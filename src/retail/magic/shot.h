@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_SHOT_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // A glowing ball with a tail, and the ring where it hits (koudan1, koudan2).
 
@@ -24,6 +25,5 @@ typedef struct {
 extern MagicShotEffect g_BattleEffectSlots[];
 
 void MagicDrawShot(void);
-void MagicDrawPulse(void);
 
 #endif

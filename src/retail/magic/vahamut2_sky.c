@@ -6,7 +6,7 @@ extern ModelRenderDesc g_MagicPlanetDesc;
 extern ModelRenderDesc g_MagicStarsDesc;
 extern MATRIX g_MagicStarsMatrix;
 extern MATRIX g_MagicPlanetMatrix;
-extern Vahamut2ModelWork* g_MagicPlanetWork;
+extern ModelWork* g_MagicPlanetWork;
 
 extern TILE g_MagicSkyTiles[2];
 extern POLY_G4 g_MagicSkyUpper[2];

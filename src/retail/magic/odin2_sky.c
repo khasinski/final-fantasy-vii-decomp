@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
 #include "effect_prims.h"
+#include "view.h"
 
 extern SpriteRenderDesc g_MagicClouds;
 extern s32 g_MagicCloudShift;
@@ -11,9 +12,6 @@ extern MATRIX* g_MagicHorizonView; // in the scratchpad
 extern SpriteRenderDesc g_MagicFog;
 extern MATRIX g_MagicFogMatrix;
 extern s32 g_MagicFogShift;
-
-MATRIX* MagicSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 
 // Three sheets side by side that drift to the left.
 void MagicDrawClouds(void) {

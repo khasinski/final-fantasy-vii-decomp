@@ -2,6 +2,7 @@
 #define MAGIC_BIO_H
 
 #include "effect.h"
+#include "vertex_morph.h"
 
 // One layout for the tasks of bio, biora, bioga1 and bioga2.
 typedef struct {

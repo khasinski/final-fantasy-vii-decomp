@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "scope.h"
+#include "targets.h"
 
 extern SVECTOR g_MagicDirection;
 extern s16 g_MagicTargets; // not read
-
-void MagicGetTargetCenter(s16 mask, SVECTOR* center);
 
 // Two pairs of beams swing about the line to the target.
 void MagicUpdateSight(void) {

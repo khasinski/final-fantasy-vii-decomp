@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
+#include "view.h"
 
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim g_MagicSplashFrames;
@@ -7,8 +8,6 @@ extern s16 g_MagicFlashFrames[]; // when to flash, up to -1
 extern TILE g_MagicFlashTiles[2];
 extern s32 g_MagicFlashBuffer;
 extern s32 g_MagicFlashLevel;
-
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 
 void MagicDrawSplash(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;

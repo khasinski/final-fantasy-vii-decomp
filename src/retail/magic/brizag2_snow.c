@@ -1,18 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
 
-extern MagicSnowEffect g_BattleEffectSlots[];
+extern MagicIceEffect g_BattleEffectSlots[];
 
 extern SpriteRenderDesc g_MagicSnow;
 
 // Twenty of them, blown apart. Nothing starts this.
 void MagicDrawSnow(void) {
-    MagicSnowEffect* effect = CURRENT_EFFECT;
+    MagicIceEffect* effect = CURRENT_EFFECT;
     s32 i;
     s32 j;
 
     g_MagicSnow.frameIndex = effect->frame >> 1;
-    i = effect->first;
+    i = effect->step;
     for (j = 0; j < 20; j++) {
         BattleSetBillboardMatrix(&g_MagicFlakes[i].pos, g_MagicFlakes[i].pos.pad, -(g_MagicFlakes[i].pos.pad >> 4));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSnow, g_cDb->ot, 12, g_MagicPrimBuffer);

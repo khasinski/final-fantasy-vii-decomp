@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_VAHAMUT0_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
 #include "sprite_tile.h"
 #include "tri_pers3.h"
 
@@ -215,8 +217,6 @@ extern MATRIX g_MagicColumnCoreMat;
 extern Vahamut0ColumnWork* g_MagicColumnWork;
 
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 zOffset);
-s32 MagicEaseCamera(s32 t, s32 weight);
 MagicParticle* MagicAddParticle(MagicParticleTask task);
 void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POLY_FT4* prim);
 void MagicDrawPlanetA(void);

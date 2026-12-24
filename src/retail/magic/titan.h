@@ -2,6 +2,7 @@
 #define MAGIC_TITAN_H
 
 #include "effect.h"
+#include "vertex_morph.h"
 
 #define PLATE_EDGE 5000 // from the middle of the attack to the edge on which the plate of ground turns
 

@@ -2,6 +2,7 @@
 #define MAGIC_TBREATH_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -23,7 +24,6 @@ extern MagicBreathEffect g_BattleEffectSlots[];
 extern MagicBreathEffect g_BattleDetachedSlots[];
 extern s16 g_MagicSparkPictures[PILLAR_FRAMES];
 
-void MagicDrawFlare(void);
 void MagicDrawPillar(void);
 void MagicDrawSpark(void);
 void MagicDrawBall(void);

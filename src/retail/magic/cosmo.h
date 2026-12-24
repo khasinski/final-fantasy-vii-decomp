@@ -2,6 +2,7 @@
 #define MAGIC_COSMO_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -30,7 +31,5 @@ void MagicDrawStreak(void);
 void MagicDrawCharge(void);
 void MagicDrawSparks(void);
 void MagicDrawRings(void);
-void MagicDrawBurst(void);
-void MagicDrawBattleImpact(void);
 
 #endif

@@ -15,7 +15,7 @@ typedef struct {
     s16 angle;
     s16 head; // where the next position goes
     SVECTOR points[TRAIL_POINTS];
-} MagicTrail;
+} MagicOrbitLight;
 
 typedef struct {
     s16 startFrame;
@@ -27,8 +27,8 @@ typedef struct {
 } MagicTornadoEffect;
 
 extern MagicTornadoEffect g_BattleEffectSlots[];
-extern MagicTrail g_MagicSparks[TRAIL_COUNT];
-extern MagicTrail g_MagicRibbons[TRAIL_COUNT];
+extern MagicOrbitLight g_MagicSparks[TRAIL_COUNT];
+extern MagicOrbitLight g_MagicRibbons[TRAIL_COUNT];
 extern SVECTOR g_MagicCenter;
 extern s32 g_MagicLevel; // 4096 is full brightness
 extern BattleSpriteDesc g_MagicSparkSprite;
@@ -41,7 +41,7 @@ extern MagicTornadoEffect* g_MagicSparkTask;
 extern MagicTornadoEffect* g_MagicRibbonTask;
 extern MagicTornadoEffect* g_MagicFunnelTask;
 
-MagicTrail* MagicAddSpark(void);
-MagicTrail* MagicAddRibbon(void);
+MagicOrbitLight* MagicAddSpark(void);
+MagicOrbitLight* MagicAddRibbon(void);
 
 #endif

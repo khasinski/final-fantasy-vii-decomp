@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
+#include "summon_camera.h"
 
 #define UNITS 0x60        // the two that attack together
 #define HIDDEN_DEPTH 5000 // where they start below the ground
@@ -11,9 +12,6 @@ extern s32 g_MagicLeavingDustRest;
 extern s32 g_MagicFirstDustRest;
 extern s32 g_MagicSecondDustRest;
 extern s16 g_MagicCameraScript[];
-
-void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // A unit that stands in the ground: everything below the ground is pressed flat on it.
 void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {

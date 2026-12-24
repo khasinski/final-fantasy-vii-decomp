@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hmoon.h"
+#include "attack_target.h"
+#include "geometry.h"
 #include "effect_data.h"
 #include "effect_prims.h"
 
@@ -15,9 +17,7 @@
 #define MAX_CASTER_RADIUS 1900
 
 extern SpriteRenderDesc g_MagicDust;
-extern VECTOR g_MagicForward;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern VECTOR g_MagicToCamera;
 extern MATRIX g_MagicFacing;
 

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "titan.h"
 #include "titan_shards.h"
+#include "summon_camera.h"
 
 extern RECT g_MagicGroundRect;
 extern SVECTOR g_MagicFirstGround;
@@ -14,7 +15,6 @@ extern s16 g_MagicCameraScriptB[];
 void MagicBreakGround(void);
 void MagicTurnGround(void);
 void MagicSetShake(s32 height, s32 decay);
-void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 #define EDGE_A ((VECTOR*)0x1F800000)
 #define TOO_LONG(value) ((u32)((value) + 0x4000) > 0x8000)

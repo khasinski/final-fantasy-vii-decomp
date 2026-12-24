@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "death.h"
+#include "attack_target.h"
 
 // The reaper: skulls gather in front of the target, the scythe comes down on it or sweeps over a group (the trail of
 // the blade is in death_swing.c and death_trail.c), and the skulls fly apart.
@@ -40,7 +41,6 @@ typedef struct {
 
 extern MagicDeathEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern s32 g_MagicSkullCursor;
 extern SVECTOR g_MagicSkulls[DEATH_SKULLS]; // pad: size
 extern VECTOR g_MagicDeathDirection;

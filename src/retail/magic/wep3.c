@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 // Rays and rings burst from the weapon, then orbs fly from it to the targets, leave trails and flash.
 #include "wep3.h"
+#include "geometry.h"
 
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteRenderDesc g_MagicOrb;
@@ -8,7 +9,6 @@ extern SpriteRenderDesc g_MagicRay;
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicWaveModel[];
 extern s32 g_MagicRingModel[];
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicUp;
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];

@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jibaku2.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define DEBRIS_COUNT 12
 #define RAY_COUNT 12
@@ -10,10 +12,6 @@
 #define BURN_END 44
 #define HIT_FRAME 40
 #define ATTACK_FRAMES 50
-
-void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
-void MagicDrawDebris(void);
-void MagicDrawShockwave(void);
 
 // The caster crumbles in small bursts, blows up and burns out.
 void MagicUpdateAttack(void) {

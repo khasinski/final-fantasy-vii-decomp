@@ -2,6 +2,7 @@
 
 #include <common.h>
 #include <libgte.h>
+#include "view.h"
 
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicSpriteMatrix;

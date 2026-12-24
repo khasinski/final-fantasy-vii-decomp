@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
-
-void MagicSpawnPath(s32 target, s32 caster);
+#include "launch.h"
 
 // launch.c with a sound.
 void MagicStart(s32 targets, s32 caster) {

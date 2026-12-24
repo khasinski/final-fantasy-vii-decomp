@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nonoshi.h"
+#include "hit_draw.h"
 
 #define FLIGHT_FRAMES 20
 #define CLOSE_FRAME 40 // the letters have closed up
@@ -20,8 +21,6 @@ extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 extern s16 g_MagicLettersDone;
 extern ModelRenderDesc g_MagicLetter;
-
-void MagicDrawBattleImpact(void);
 
 void MagicDrawSmoke(void) {
     MagicCurseEffect* effect = CURRENT_DETACHED;

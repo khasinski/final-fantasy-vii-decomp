@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 // Cait Sith throws up to six dice. They bounce off the ground and off each other until each shows the number that the
 // engine has rolled for it.
@@ -42,14 +44,10 @@ typedef struct {
     VECTOR direction;
 } MagicDie;
 
-
 extern MagicDiceEffect g_BattleEffectSlots[];
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
 extern s32 g_MagicDieModel[];
 extern VECTOR g_MagicDieFaces[];
 extern VECTOR g_MagicUp;
-extern VECTOR g_MagicForward;
 extern MagicDie g_MagicDice[DICE_COUNT];
 extern SVECTOR g_MagicDicePos[DICE_COUNT]; // pad: not thrown
 

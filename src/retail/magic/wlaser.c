@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -18,8 +19,6 @@ extern MagicLaserEffect g_BattleDetachedSlots[];
 extern s32 g_MagicBeamFrameCount;
 extern SpriteRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicBeamRotation;
-
-void MagicDrawSequence(void);
 
 // A flat beam from a gun to the target
 void MagicDrawBeam(void) {
