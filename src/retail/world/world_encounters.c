@@ -128,7 +128,7 @@ s32 WorldSelectBattle(void) {
         if (terrain == 16) {
             terrain = TERRAIN_GRASS;
         }
-        if (terrain == 24) {
+        if (terrain == TERRAIN_QUICKSAND) {
             terrain = TERRAIN_DESERT;
         }
         // From here on, the list of the terrain

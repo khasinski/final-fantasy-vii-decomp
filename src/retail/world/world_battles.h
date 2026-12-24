@@ -4,7 +4,7 @@
 
 #include "world_private.h"
 
-#define NUM_REGIONS 16
+#define NUM_REGIONS 16 // the first messages of the world map have their names in the same order
 #define NUM_REGION_TERRAINS 4
 #define SCENE(id, chance) ((chance) << 10 | (id)) // the chance is out of 64
 #define RARITY(on, rarity) ((rarity) << 8 | (on)) // the higher, the longer it takes until a battle

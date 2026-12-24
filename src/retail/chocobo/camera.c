@@ -306,6 +306,7 @@ void ChocoboUpdateCamera(void) {
     MulMatrix2(&m, &g_ChocoboWorldMatrix);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
+    // The cast reads a wrong vector, but the origin is all zeros.
     RotTrans((SVECTOR*)&pos, (VECTOR*)g_ChocoboWorldMatrix.t, &flag);
     SetRotMatrix(&g_ChocoboWorldMatrix);
     SetTransMatrix(&g_ChocoboWorldMatrix);

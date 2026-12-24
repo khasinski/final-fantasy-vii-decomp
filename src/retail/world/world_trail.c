@@ -83,7 +83,8 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
             WorldSpriteCreate(actor->frame >> 3 ? angle + 0xC00 : angle + 0x400, 0, SPRITE_CHOCOBO_FOOTPRINT, 0);
         }
     } else if (WmIsModelIdInMask(CHARACTER_MASK, actor->model) &&
-               ((terrain & 0xF) == TERRAIN_DESERT || terrain == 28) && (actor->frame == 1 || actor->frame == 8)) {
+               ((terrain & 0xF) == TERRAIN_DESERT || terrain == TERRAIN_QUICKSAND_EDGE) &&
+               (actor->frame == 1 || actor->frame == 8)) {
         EMITTER_SPEED->vx = 0;
         EMITTER_SPEED->vy = 20;
         EMITTER_SPEED->vz = 0;

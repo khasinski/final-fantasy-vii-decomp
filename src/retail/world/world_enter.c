@@ -158,8 +158,8 @@ void WorldPlayerGetOff(void) {
                 WmScriptDisableForPcEntity(1);
             }
         }
-        if (WmGetPcEntityTerrainId() == TERRAIN_NO_LANDING) {
-            WorldStartEvent(EVENT_NO_LANDING);
+        if (WmGetPcEntityTerrainId() == TERRAIN_CRATER) {
+            WorldStartEvent(EVENT_ENTER_CRATER);
         }
     }
 }
@@ -191,7 +191,7 @@ void WorldPlayerEnter(s32 active) {
         } else if (WorldIsInputOn() && !IS_BUTTON_HELD(buttons) && g_WorldEnterHeld > 0 &&
                    g_WorldEnterHeld < SHORT_PRESS &&
                    (!WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) ||
-                    WmGetPcEntityTerrainId() == TERRAIN_UNDERWATER_GATE)) {
+                    WmGetPcEntityTerrainId() == TERRAIN_INLET)) {
             WorldPlayerGetOff();
         } else if (g_WorldEnterState == ENTER_REQUESTED) {
             g_WorldEnterState = ENTER_LEAVES;
