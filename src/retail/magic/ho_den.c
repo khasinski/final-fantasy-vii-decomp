@@ -1,6 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ho_den.h"
 
+#define FLASH_FRAMES 36
+#define BALL_FRAMES 20
+#define BOLT_FRAMES 16
+#define BOLT_FLIGHT 10 // until the bolt reaches the target
+#define BOLT_MODELS 7
+
 extern SpriteRenderDesc g_MagicFlash;
 extern ModelRenderDesc g_MagicBall;
 extern VECTOR g_MagicBallScale;
@@ -10,20 +16,20 @@ extern SVECTOR g_MagicBoltRotation;
 extern u16 g_MagicBoltLevel;
 
 void MagicDrawFlash(void) {
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
     s16 level;
 
-    if (effect->frame < 28) {
+    if (effect->frame < FLASH_FRAMES - 8) {
         level = 8;
     } else {
-        level = 36 - effect->frame;
+        level = FLASH_FRAMES - effect->frame;
     }
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame * 200 + 0x2000), 0);
     g_MagicFlash.frameIndex = effect->frame % 2;
     g_MagicFlash.color.r = g_MagicFlash.color.g = g_MagicFlash.color.b = level << 4;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 36) {
+        if (++effect->frame == FLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -34,7 +40,7 @@ void MagicDrawBall(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     rotation.vx = effect->frame << 6;
     rotation.vy = effect->frame << 7;
@@ -64,21 +70,21 @@ void MagicDrawBall(void) {
     SetTransMatrix(&view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 20) {
+        if (++effect->frame == BALL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Reaches the target after ten frames.
+// Grows until it reaches the target, then fades.
 void MagicDrawBolt(void) {
     MATRIX matrix;
     MATRIX view;
-    MagicBoltEffect* effect = CURRENT_EFFECT;
+    MagicEnergyEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicBoltRotation, &matrix);
     MulMatrix0(&g_MagicBeamBasis, &matrix, &matrix);
-    g_MagicBoltScale.vy = effect->length * effect->frame / 10;
+    g_MagicBoltScale.vy = effect->length * effect->frame / BOLT_FLIGHT;
     ScaleMatrix(&matrix, &g_MagicBoltScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -87,13 +93,13 @@ void MagicDrawBolt(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     g_MagicBolt.color = g_MagicBoltLevel * 16;
-    g_MagicBolt.model = g_MagicBoltModels[effect->frame % BOLT_MODELS_USED];
+    g_MagicBolt.model = g_MagicBoltModels[effect->frame % BOLT_MODELS];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBolt, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame >= 9) {
+        if (effect->frame >= BOLT_FLIGHT - 1) {
             g_MagicBoltLevel--;
         }
-        if (++effect->frame == 16) {
+        if (++effect->frame == BOLT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

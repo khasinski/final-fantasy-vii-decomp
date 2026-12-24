@@ -4,6 +4,10 @@
 
 #define PUFF_COUNT 222
 #define PUFFS_PER_FRAME 4
+#define PUFFS_START 2
+#define PUFFS_END 33
+#define HIT_FRAME 40
+#define ATTACK_FRAMES 48
 
 typedef struct {
     SVECTOR pos;
@@ -11,7 +15,7 @@ typedef struct {
     s16 pad0A[3];
 } MagicPuff;
 
-// Of the attack: the box the puffs rise in. Each frame takes 4 puffs of the pool.
+// Of the attack: the box the puffs rise in. Each frame takes some puffs of the pool.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -66,7 +70,7 @@ void MagicUpdateSmoke(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame >= 2 && effect->frame < 33) {
+    if (effect->frame >= PUFFS_START && effect->frame < PUFFS_END) {
         puff = g_MagicNextPuff;
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
         puffs->firstPuff = puff;
@@ -82,14 +86,14 @@ void MagicUpdateSmoke(void) {
         }
         g_MagicNextPuff = puff;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= 48) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

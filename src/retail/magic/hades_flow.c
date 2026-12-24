@@ -8,6 +8,7 @@
 #define BLAST_FRAMES 29
 #define BLAST_LIFETIME 24 // of one of its particles
 #define START_DELAY 2
+#define PARTICLE_SCALE 6160
 #define FLOW_COLOR(channels) (*(s32*)&(channels) | 0x2E000000) // red and blue of a particle
 
 typedef struct {
@@ -131,7 +132,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
 
 // Sparks that start in a wide ring around the cauldron. Nothing starts them: MagicStartRingSparks is not used.
 void MagicUpdateRingSparks(void) {
-    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
+    EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -147,7 +148,7 @@ void MagicUpdateRingSparks(void) {
     }
     if (!g_BattlePaused) {
         if (slot->frame < FLOW_SPAWN_FRAMES) {
-            s32 scale = 6160;
+            s32 scale = PARTICLE_SCALE;
 
             count = (60 - slot->frame) / 8 + rand() % 6;
             for (i = 0; i < count; i++) {
@@ -183,7 +184,7 @@ void MagicUpdateRingSparks(void) {
 // The blast of steam as Hades attacks.
 void MagicUpdateBlast(void) {
     MATRIX screen;
-    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
+    EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesBlastParticle* particles = g_MagicParticles->blast;
     HadesBlastParticle* p;
     s32 i;
@@ -228,7 +229,7 @@ void MagicUpdateBlast(void) {
             slot->startFrame = EFFECT_DONE;
         }
         if (slot->frame < BLAST_FRAMES) {
-            s32 scale = 6160;
+            s32 scale = PARTICLE_SCALE;
 
             count = (59 - slot->frame) / 6 + rand() % 6;
             if (count < 10) {
@@ -271,7 +272,7 @@ void MagicUpdateBlast(void) {
 
 // Sparks that start anywhere over the stage.
 void MagicUpdateStageSparks(void) {
-    HadesBaseEffect* slot = &CURRENT_EFFECT->base;
+    EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
     HadesFlowParticle* particles = g_MagicParticles->u.flow;
     s32 i;
@@ -285,7 +286,7 @@ void MagicUpdateStageSparks(void) {
     }
     if (!g_BattlePaused) {
         if (slot->frame < FLOW_SPAWN_FRAMES) {
-            s32 scale = 6160;
+            s32 scale = PARTICLE_SCALE;
 
             count = (80 - slot->frame) / 6 + rand() % 6;
             for (i = 0; i < count; i++) {
@@ -315,7 +316,7 @@ void MagicUpdateStageSparks(void) {
 }
 
 void MagicStartRingSparks(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -332,7 +333,7 @@ void MagicStartRingSparks(void) {
 }
 
 void MagicStartBlast(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -350,7 +351,7 @@ void MagicStartBlast(void) {
 
 // Clears the particles of the blast, although the sparks do not use them.
 void MagicStartStageSparks(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     s32 i;
 
     if (!g_BattlePaused) {

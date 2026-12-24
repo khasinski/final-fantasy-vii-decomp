@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
+#include "effect_prims.h"
 
 typedef struct {
     MATRIX matrix;
@@ -54,8 +55,8 @@ void MagicDrawBlade(void) {
         (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicBladeWork->p,
         &g_MagicBladeWork->flag);
     if (!(g_MagicBladeWork->flag & GTE_CLIP_FLAGS)) {
-        poly->tag = 0x08000000;
-        *(u32*)&poly->r0 = *(u32*)&poly->r1 = 0x3A000000;
+        poly->tag = PRIM_LENGTH(8);
+        *(u32*)&poly->r0 = *(u32*)&poly->r1 = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         AddPrim(&g_cDb->otFront[1], poly);
         g_BattlePrim = poly + 1;
     }
@@ -105,7 +106,7 @@ void MagicDrawRay(void) {
         &g_MagicRayCorners[0], &g_MagicRayCorners[1], &g_MagicRayCorners[2], (long*)&poly->x0, (long*)&poly->x1,
         (long*)&poly->x2, &g_MagicRayWork->p, &g_MagicRayWork->flag);
     if (!(g_MagicRayWork->flag & GTE_CLIP_FLAGS)) {
-        poly->tag = 0x06000000;
+        poly->tag = PRIM_LENGTH(6);
         poly->code = 0x32;
         *(u32*)&poly->r2 = *(u32*)&poly->r1 = 0x32000000;
         AddPrim(&g_cDb->otFront[1], poly);

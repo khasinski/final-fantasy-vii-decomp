@@ -304,14 +304,19 @@ typedef struct {
     /* 0xF */ u8 model;
 } ChocoboTrackProp;
 
-// The fourth halfword of each course vertex carries part of the colour data.
+// The place of the pad of a SVECTOR carries part of the colours.
 typedef struct {
-    SVECTOR vertex[3];
+    s16 vx, vy, vz;
+    u16 color;
+} ChocoboCourseVertex;
+
+typedef struct {
+    ChocoboCourseVertex vertex[3];
     u32 color;
 } ChocoboCourseTri;
 
 typedef struct {
-    SVECTOR vertex[4];
+    ChocoboCourseVertex vertex[4];
     u32 color3;
     u32 color0;
 } ChocoboCourseQuad;
@@ -368,10 +373,6 @@ typedef struct {
     /* 0x40 */ ChocoboTrackProp* props;
     /* 0x44 */ ChocoboTrackSound* sounds;
 } ChocoboTrack;
-
-typedef struct {
-    ChocoboPrize* entries;
-} ChocoboPrizePtr;
 
 // A ticket of the bet board turns around its vertical axis: one side closes, then the other one opens.
 enum ChocoboTicketPhase {
@@ -547,7 +548,7 @@ extern ChocoboPrizePoolS g_ChocoboPrizeTableS;
 extern ChocoboPrizePoolA g_ChocoboPrizeTableA;
 extern ChocoboPrizePoolB g_ChocoboPrizeTableB;
 extern ChocoboPrizePoolC g_ChocoboPrizeTableC;
-extern ChocoboPrizePtr g_ChocoboPrizePtr[1];
+extern ChocoboPrize* g_ChocoboPrizePtr; // The pool of the class
 extern ChocoboBetSlot g_ChocoboBetSlots[CHOCOBO_BET_COLUMNS][CHOCOBO_BET_ROWS];
 extern ChocoboBetPair g_ChocoboBetPairs[CHOCOBO_BET_COLUMNS * CHOCOBO_BET_ROWS];
 extern s32 g_ChocoboBetBlink;
@@ -579,11 +580,6 @@ extern u32* g_ChocoboGilPtr;
 
 extern u8 g_ChocoboPrizeNames[][CHOCOBO_PRIZE_STRIDE];
 
-extern const SVECTOR g_ChocoboZeroRot;
-extern const VECTOR g_ChocoboInitPos;
-extern const RECT g_ChocoboClearRect;
-extern const RECT g_ChocoboTextureRect;
-extern const RECT g_ChocoboBackgroundRect;
 extern s32 g_ChocoboBssStart;
 extern s32 g_ChocoboBssEnd;
 extern ChocoboClassSpeed g_ChocoboClassSpeeds[4];
@@ -619,8 +615,8 @@ void ChocoboQueueEvent(s16 id, s16 racer);
 void ChocoboUpdateCameraAndEvents(void);
 void ChocoboUpdateCamera(void);
 void ChocoboStartProp(s16 prop);
-s32 ChocoboCalcAngle(s16 x, s16 y);
-s32 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to);
+s16 ChocoboCalcAngle(s16 x, s16 y);
+s16 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to);
 
 // field_vars.c
 void ChocoboEditFieldVariables(void);
@@ -691,7 +687,20 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
         (point).vz = LANE(segment, vz, otherLane);                                                                     \
     }
 
-// These steps are the same for the racers and for the anchor of the camera. The original has no calls for them.
+// The steps from here to GET_SEGMENT_NORMAL are the same for the racers and for the anchor of the camera. The original
+// has no calls for them.
+
+// The point where the racer enters the next segment and the point one segment further, both on its lane.
+static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
+    s32 n;
+    s32 otherLane;
+
+    otherLane = 256 - c->laneWeight;
+    n = c->nextSegment;
+    SET_LANE_POINT(c->next, n, otherLane);
+    n = (c->nextSegment + 1) % g_ChocoboSegCount;
+    SET_LANE_POINT(*ahead, n, otherLane);
+}
 
 // The unit vector on the ground from racer c to a point.
 #define SET_DIRECTION(dir, point, c)                                                                                   \

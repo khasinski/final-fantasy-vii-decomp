@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_attack.h"
 
-#define HAND_BONE 30
-
 // A shard that flies along `path` and shrinks, or a flash that uses only pos and size.
 typedef struct {
     s16 startFrame;

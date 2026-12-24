@@ -50,7 +50,7 @@ ModelRenderDesc g_MagicBolt = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAG
 SVECTOR g_MagicBoltRotation = {-0x400, 0, 0};
 // not used
 u_long* g_MagicUnusedBoltModels[2] = {g_HoDenUnusedBoltModel1, g_HoDenUnusedBoltModel2};
-u_long* g_MagicBoltModels[BOLT_MODELS] = {
+u_long* g_MagicBoltModels[10] = {
     g_HoDenBoltModel1, g_HoDenBoltModel2, g_HoDenBoltModel3, g_HoDenBoltModel4, g_HoDenBoltModel5, g_HoDenBoltModel6,
     g_HoDenBoltModel7, g_HoDenBoltModel8, g_HoDenBoltModel9, g_HoDenBoltModel10,
 };

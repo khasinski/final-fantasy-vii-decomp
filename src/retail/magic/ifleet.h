@@ -10,7 +10,7 @@ typedef struct {
     VECTOR scale;
 } IfleetRingWork;
 
-// A thing that moves on its own: a spark, a flame of the breath, a ring.
+// A thing that moves on its own: a spark, a puff of smoke, a ring.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -42,7 +42,6 @@ extern SpriteRenderDesc g_MagicFlameDesc;
 extern SpriteAnim* g_MagicFlameAnims[FLAME_FRAMES];
 extern ModelRenderDesc g_MagicRingModel;
 extern IfleetRingWork* g_MagicRingWork;
-extern void* g_BattlePrim;
 extern u_long g_MagicHeatTexture[1];
 
 #endif

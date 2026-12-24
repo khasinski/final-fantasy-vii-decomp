@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_energy/g_MagicTexture.inc"
 };
 
-s32 g_EnergyUnusedModel1[] = {
-#include "magic_energy/g_EnergyUnusedModel1.inc"
+s32 g_EnergyUnusedBallModel[] = {
+#include "magic_energy/g_EnergyUnusedBallModel.inc"
 };
 
 s32 g_MagicBeamModel[] = {

@@ -27,8 +27,8 @@ s32 g_SivaSnowflakeModel[] = {
 #include "magic_siva/g_SivaSnowflakeModel.inc"
 };
 
-s32 g_SivaUnusedModel1[] = {
-#include "magic_siva/g_SivaUnusedModel1.inc"
+s32 g_SivaUnusedSnowflakeModel[] = {
+#include "magic_siva/g_SivaUnusedSnowflakeModel.inc"
 };
 
 s32 g_SivaVeilModel[] = {

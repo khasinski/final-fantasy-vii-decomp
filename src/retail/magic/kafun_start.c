@@ -1,13 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kafun.h"
 
+#define SPAWN_END 25
+#define GRAINS_PER_FRAME 8
+#define IMPACTS_START 33
+#define IMPACTS_END 44
+#define HIT_FRAME 40
+#define ATTACK_FRAMES 50
+
 extern s16 g_MagicConeLevel;
 extern VECTOR g_MagicConeScale;
 extern ModelRenderDesc g_MagicCone;
 extern s16 g_MagicMouthBone;
 extern u_long g_MagicTexture[];
 
-// Eight new grains a frame; ends when the last one is gone.
+// Adds new grains; ends when the last one is gone.
 void MagicUpdatePollen(void) {
     MagicPollenEffect* effect = CURRENT_EFFECT;
     MagicPollen* pollen;
@@ -19,8 +26,8 @@ void MagicUpdatePollen(void) {
         return;
     }
     effect->spread += 8;
-    if (effect->frame >= 1 && effect->frame < 25) {
-        for (i = 0; i < 8; i++) {
+    if (effect->frame >= 1 && effect->frame < SPAWN_END) {
+        for (i = 0; i < GRAINS_PER_FRAME; i++) {
             pollen = MagicAddPollen();
             if (pollen != NULL) {
                 pollen->radius = rand() % 512;
@@ -39,7 +46,7 @@ void MagicUpdatePollen(void) {
             }
         }
     }
-    if (++effect->frame >= 26 && count == 0) {
+    if (++effect->frame > SPAWN_END && count == 0) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -64,13 +71,13 @@ void MagicDrawCone(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->spread += 8;
-        if (effect->frame < 8) {
+        if (effect->frame < CLOUD_FADE_IN) {
             g_MagicConeLevel++;
         }
-        if (effect->frame >= 38) {
+        if (effect->frame >= CLOUD_FADE_OUT) {
             g_MagicConeLevel--;
         }
-        if (++effect->frame == 45) {
+        if (++effect->frame == CLOUD_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -117,10 +124,10 @@ void MagicUpdateAttack(void) {
         child->angle = 6;
         child->level = 0;
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame >= 33 && effect->frame < 44) {
+    if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
             child->pos.vx = effect->velocity.vx + rand() % 1400 - 700;
@@ -128,7 +135,7 @@ void MagicUpdateAttack(void) {
             child->pos.vz = effect->velocity.vz + rand() % 1400 - 700;
         }
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

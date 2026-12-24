@@ -4,7 +4,7 @@
 #include "effect.h"
 #include <psxsdk/inline_c.h>
 
-// The picture of the battle breaks into pieces that fly away, and stars rush past.
+// Stars rush past in space, then the picture of space breaks into pieces that fly away, and the battle comes back.
 #define PIECE_COLUMNS 40
 #define PIECE_ROWS 21
 #define PIECE_TURNS 15

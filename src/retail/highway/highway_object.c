@@ -67,7 +67,7 @@ void HighwayObjectIndexFree(s16 index) {
 }
 
 void HighwayObjectsUpdate(HighwayBuffer* db) {
-    VECTOR unused; // Only the size of the stack frame shows it.
+    VECTOR unused; // Only the size of the stack frame shows it; before or behind the other locals makes no difference.
     HighwayObject* obj;
     HighwayRiderState* state;
     s32 i;

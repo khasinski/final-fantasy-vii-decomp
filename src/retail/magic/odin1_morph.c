@@ -21,7 +21,7 @@ void MagicMorphVertices(MagicVertexList* model, SVECTOR* to, SVECTOR* deltas, s3
 
 // The shell and the core grow dark and turn while they take their other shape.
 void MagicUpdateMorph(void) {
-    MagicOdinEffect* effect = CURRENT_EFFECT;
+    EffectSlot* effect = CURRENT_EFFECT;
     MATRIX* matrix = WORK_MATRIX;
     s32 frame;
     s32 progress;

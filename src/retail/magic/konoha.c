@@ -2,7 +2,6 @@
 #include "effect.h"
 
 #define LEAF_COUNT 60
-#define NUM_BATTLE_ACTOR 10
 
 // Leaves whirl over to the targets, gather there and scatter.
 typedef struct {
@@ -24,11 +23,16 @@ typedef struct {
 #define LEAF_FRAMES 45
 #define FULL_LEVEL 8
 
+#define LEAF_KINDS 3
+#define HIT_FRAME 40
+#define FADE_START 43
+#define ATTACK_FRAMES 50
+
 extern MagicLeafEffect g_BattleEffectSlots[];
 extern s16 g_MagicLeafLevel;
 extern VECTOR g_MagicLeafScale;
 extern ModelRenderDesc g_MagicLeaf;
-extern s32* g_MagicLeafModels[3];
+extern s32* g_MagicLeafModels[LEAF_KINDS];
 extern s32 g_MagicTargets;
 extern u_long g_MagicTexture[];
 
@@ -110,7 +114,7 @@ void MagicUpdateAttack(void) {
         for (i = 0; i < LEAF_COUNT; i++) {
             leaf = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLeaf)];
             leaf->angle = rand() % 4096;
-            leaf->kind = rand() % 3;
+            leaf->kind = rand() % LEAF_KINDS;
             leaf->turn = rand() % 4096;
             leaf->radius = rand() % (3000 - ((rsin(i * 25 + 500) * 2500) >> 12));
             leaf->pos.vx = effect->pos.vx;
@@ -121,7 +125,7 @@ void MagicUpdateAttack(void) {
             leaf->velocity.vz = velocity.vz;
         }
     }
-    if (effect->frame == 40) {
+    if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
@@ -132,10 +136,10 @@ void MagicUpdateAttack(void) {
     if (effect->frame < FULL_LEVEL) {
         g_MagicLeafLevel++;
     }
-    if (effect->frame >= 43) {
+    if (effect->frame >= FADE_START) {
         g_MagicLeafLevel--;
     }
-    if (++effect->frame == 50) {
+    if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }

@@ -47,7 +47,7 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicUpdateAttack(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicOdinEffect* child;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
     s32 angle;
@@ -104,8 +104,8 @@ void MagicUpdateAttack(void) {
         }
     } else if ((frame -= 12) < 18) {
         if (frame == 0) {
-            event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-            event->file = ODIN_IMPACT_FILE;
+            event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+            event->u.file = ODIN_IMPACT_FILE;
             event->buffer = g_MagicTim;
         }
         if (frame == 17) {

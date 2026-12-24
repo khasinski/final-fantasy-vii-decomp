@@ -10,7 +10,7 @@ extern SVECTOR* g_MagicRiderWork; // in the scratchpad
 void MagicUpdateRider(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
 
     if (g_BattlePaused) {
@@ -18,12 +18,12 @@ void MagicUpdateRider(void) {
     }
     frame = effect->frame;
     if (frame == 0) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
         ApplyMatrixSV(&g_MagicStageMatrix, &g_MagicRiderPos, g_MagicRiderWork);
-        event->Pos.vx = g_MagicStageMatrix.t[0] + g_MagicRiderWork->vx;
-        event->Pos.vy = g_MagicStageMatrix.t[1] + g_MagicRiderWork->vy;
-        event->Pos.vz = g_MagicStageMatrix.t[2] + g_MagicRiderWork->vz;
-        event->RotY = g_MagicStageRotation.vy + 0x800;
+        event->pos.vx = g_MagicStageMatrix.t[0] + g_MagicRiderWork->vx;
+        event->pos.vy = g_MagicStageMatrix.t[1] + g_MagicRiderWork->vy;
+        event->pos.vz = g_MagicStageMatrix.t[2] + g_MagicRiderWork->vz;
+        event->u.rotY = g_MagicStageRotation.vy + 0x800;
         g_BattleModels[EFFECT_MODEL_SLOT].colorR = g_BattleModels[EFFECT_MODEL_SLOT].colorG =
             g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0;
     }

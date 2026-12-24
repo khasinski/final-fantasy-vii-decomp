@@ -199,7 +199,7 @@ extern u8 g_BattleTargetSlots[];
 // Walks through the frames of the hits until there is no target left.
 void MagicUpdateHits(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
@@ -212,9 +212,9 @@ void MagicUpdateHits(void) {
         if (g_MagicTarget != NO_TARGET) {
             BattleEffectRegister(MagicDrawBlade);
             MagicSpawnHit(g_MagicTarget);
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = g_MagicTarget;
-            event->hit = effect->startFrame++;
+            event->u.hit = effect->startFrame++;
             BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_BattleModels[g_MagicTarget].rootTrans),
                               0xF);
         } else {

@@ -10,34 +10,34 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from retail import BOOT, address_map
+from retail import BOOT, address_map, named_addresses
 
 SYMBOLS = Path("reference/ff7-decomp/config/symbols.main.us.txt")
 OVERLAYS = 0x800A0000  # the executable lies below
 SDK = range(0x80034000, 0x80048000)
+PLACEHOLDER = re.compile(r"(D|func|jtbl)_[0-9A-Fa-f]{8}")  # made from the address, says nothing about the name
 
 
 def used_names(version):
     """Yield name, address and source of everything that the matched code refers to."""
     for source, unit in json.loads(address_map(version).read_text())["units"].items():
-        for group in unit.get("groups", [unit]):
-            for name, address in group["addresses"].items():
-                if name[0] != ".":
-                    yield name, int(address, 16), source
+        for name, address in named_addresses(unit):
+            yield name, int(address, 16), source
 
 
-def reference_names():
+def reference_names(text):
     """Names by address."""
     names = defaultdict(set)
-    for line in SYMBOLS.read_text().splitlines():
-        if match := re.match(r"\s*(\w+)\s*=\s*(0x\w+)", line):
+    for line in text.splitlines():
+        match = re.match(r"\s*(\w+)\s*=\s*(0x\w+)", line)
+        if match and not PLACEHOLDER.fullmatch(match[1]):
             names[int(match[2], 16)].add(match[1])
     return names
 
 
 def wrong_names():
     """(name, address, names of the reference there, address of the name in the reference) -> sources"""
-    reference = reference_names()
+    reference = reference_names(SYMBOLS.read_text())
     address_of = {name: address for address, names in reference.items() for name in names}
     wrong = defaultdict(set)
     for name, address, source in used_names("USA"):

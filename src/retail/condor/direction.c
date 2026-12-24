@@ -156,7 +156,7 @@ void CondorAngleToVector(s32 angle) {
 s16 CondorCalcDirAngle(SVECTOR* from, SVECTOR* to) {
     SVECTOR step;
 
-    CondorStartLine(from->vx, from->vy + 0x4000, to->vx, to->vy + 0x4000);
+    CondorStartLine(from->vx, from->vy + CONDOR_NAV_BIAS, to->vx, to->vy + CONDOR_NAV_BIAS);
     step.vx = g_CondorLineStepX;
     step.vy = g_CondorLineStepY;
     step.vz = 0;

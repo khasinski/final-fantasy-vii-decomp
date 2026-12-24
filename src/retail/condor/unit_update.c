@@ -13,8 +13,8 @@ void CondorUpdateDeathDissolve(CondorUnit* unit) {
     s32 count;
     CondorFxTri* tri;
 
-    count = g_CondorFxShapes[0].count;
-    tri = g_CondorFxShapes[0].tris;
+    count = g_CondorFxShapes[CONDOR_FX_DYING].count;
+    tri = g_CondorFxShapes[CONDOR_FX_DYING].tris;
     for (i = 0; i < count; i++, tri++) {
         setRGB0(&tri->polys[g_CondorBufIdx], unit->deadTimer, 0, 0);
         setRGB1(&tri->polys[g_CondorBufIdx], unit->deadTimer, 0, 0);
@@ -45,7 +45,7 @@ static inline void CondorUpdateDying(CondorUnit* unit, s32 i) {
             g_CondorSoundId = CONDOR_SOUND_DEATH;
             g_CondorSoundParam1 = CONDOR_PAN(x);
             AkaoExec();
-            CondorBuildUnitMesh(unit, 0);
+            CondorBuildFxMesh(unit, CONDOR_FX_DYING);
             g_CondorDyingActive = 1;
             g_CondorDyingIdx = i;
         }
@@ -80,7 +80,7 @@ s32 CondorUpdateAllUnits(void) {
     s16 y;
 
     enemyY = CONDOR_MAP_HEIGHT;
-    deployY = 0x1E0;
+    deployY = CONDOR_FIRST_DEPLOY_LINE_Y;
     unit = g_CondorUnits;
     for (i = 0; i < CONDOR_FIGHTERS; unit++, i++) {
         if (unit->flags == 0) {
@@ -240,7 +240,7 @@ void CondorStepUnitAnim(CondorUnit* unit) {
     if (unit->frameTimer != CONDOR_ANIM_OVER) {
         data = (u8*)CONDOR_DATA;
         if (unit->frameTimer == 0) {
-            if (CondorReadAnimStep(unit, data) & 0x80) {
+            if (CondorReadAnimStep(unit, data) & CONDOR_STEP_FLASH) {
                 if (!(unit->flash & 0x200)) {
                     light += 16;
                     unit->flash = light;

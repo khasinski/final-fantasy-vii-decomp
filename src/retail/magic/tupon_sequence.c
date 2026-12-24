@@ -1,11 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 
-typedef union {
-    EffectModelStartEvent start;
-    LoadFileEvent load;
-} SequenceEvent;
-
 extern TuponEffect g_BattleEffectSlots[];
 extern s16 g_BattleHitTargetMask;
 extern SVECTOR g_MagicFlarePosA;
@@ -36,7 +31,7 @@ void MagicFlashWhite(void) {
 void MagicUpdateSequence(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     TuponEffect* child;
-    SequenceEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -52,19 +47,19 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnTuponDust);
                 BattleEffectRegister(MagicSpawnTuponWhirl);
-                event = (SequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->load.file = 3;
-                event->load.buffer = g_MagicTextures;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = 3;
+                event->buffer = g_MagicTextures;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21A, 0x21B, 0x21C);
             }
         } else if ((frame -= 50) < 10) {
         } else if ((frame -= 10) < 10) {
             if (frame == 9) {
-                event = (SequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                event->start.Pos.vx = 0;
-                event->start.Pos.vy = SKY_HEIGHT;
-                event->start.Pos.vz = g_MagicPlace.t[2];
-                event->start.RotY = g_MagicAngles.vy + 0x800;
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->pos.vx = 0;
+                event->pos.vy = SKY_HEIGHT;
+                event->pos.vz = g_MagicPlace.t[2];
+                event->u.rotY = g_MagicAngles.vy + 0x800;
                 BattleEffectRegister(MagicShowSummon);
             }
         } else if ((frame -= 10) < 15) {

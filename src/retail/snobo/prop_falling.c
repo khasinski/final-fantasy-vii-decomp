@@ -2,26 +2,27 @@
 #include "props.h"
 #include "sections.h"
 #include "tmd.h"
+#include <libc.h>
 
-s32 rand(void);
 void SnowPropBoulderWait(SnowProp* prop);
 void SnowPropBoulderRoll(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
-void SnowPropBounce(SnowProp* prop);
 
-SnowPropInit g_SnowThrown = SNOW_PROP(0x105, 0x10B, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
+SnowPropInit g_SnowThrown =
+    SNOW_PROP(SNOW_MODEL_WALKER_TURNED, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
+              SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
 SnowPropInit g_SnowIcicle =
     SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
               SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
 s16 g_SnowBallSfxFrame = 0; // when the last thump was played, and how loud
 s16 g_SnowBallSfxVolume = 0;
 s32 g_SnowUnusedBallWord = 0; // no code of any release reads it, so the type is a guess
-SnowPropInit g_SnowBall = SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
-                                    SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
+SnowPropInit g_SnowBall = SNOW_PROP(SNOW_MODEL_BALL, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
+                                    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropBallWait);
 s16 g_SnowBallSpeed[4] = {-16, 16, -20, 20};
 SnowPropInit g_SnowBoulder =
-    SNOW_PROP(0x10E, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
-              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_HIT_FALL, SNOW_STATE_CRASH),
+    SNOW_PROP(SNOW_MODEL_BALL, 0, 0, SNOW_DRAW_G3, 0, 0x80, 0x80,
+              SNOW_HITS(SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK, SNOW_EFFECT_FALL, SNOW_STATE_CRASH),
               SnowPropBoulderWait);
 // The four paths of the boulders.
 SnowPos g_SnowBoulderSpeed[4] = {
@@ -48,17 +49,17 @@ void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity) {
 }
 
 void SnowSpawnIcicle(s16 section, s32 angle, s16 kind, SnowIciclePos* pos) {
-    if (kind & 2) {
+    if (kind & SNOW_ICICLE_FIXED) {
         g_SnowIcicle.update = NULL;
         g_SnowIcicle.hitRadius = 0;
     } else {
         g_SnowIcicle.update = SnowPropIcicleWait;
     }
-    g_SnowIcicle.model = (kind & 1) + 0x10C;
+    g_SnowIcicle.model = (kind & SNOW_ICICLE_LARGE) + SNOW_MODEL_ICICLE;
     g_SnowIcicle.rot.vy = angle;
     g_SnowIcicle.pos.vx = pos->pos.x;
     g_SnowIcicle.pos.vy = pos->pos.y - pos->height;
-    g_SnowIcicle.pos.pad = pos->pos.y + 0x20000;
+    g_SnowIcicle.pos.pad = pos->pos.y + SNOW_UNITS(32);
     g_SnowIcicle.pos.vz = pos->pos.z;
     g_SnowIcicle.param[0] = kind;
     SnowSpawnProp(section, &g_SnowIcicle);
@@ -109,18 +110,18 @@ void SnowPropBallBounce(SnowProp* prop) {
     }
 }
 
-// Snowballs roll across the course from its left (odd kinds) or right side.
+// Snowballs roll across the course from its left or right side, again and again. The kind is a sum of SNOW_BALL_*.
 void SnowSpawnSnowball(s16 section, s32 angle, s16 kind, SnowPos* pos) {
     SnowProp* prop;
     s32 delta;
 
-    delta = kind & 1 ? -0xC0000 : 0xC0000;
+    delta = kind & SNOW_BALL_FROM_LEFT ? -SNOW_UNITS(192) : SNOW_UNITS(192);
     g_SnowBall.rot.vy = angle;
     g_SnowBall.param[0] = delta + pos->x;
-    g_SnowBall.param[1] = pos->y - 0x400000;
+    g_SnowBall.param[1] = pos->y - SNOW_UNITS(1024);
     g_SnowBall.param[2] = delta + pos->z;
-    g_SnowBall.pos.pad = pos->y - 0x80000;
-    g_SnowBall.param[3] = kind & 2 ? 0x68 : 0x90;
+    g_SnowBall.pos.pad = pos->y - SNOW_UNITS(128);
+    g_SnowBall.param[3] = kind & SNOW_BALL_FAST ? 0x68 : 0x90;
     prop = SnowSpawnProp(section, &g_SnowBall);
     delta = g_SnowBallSpeed[kind] << 12;
     prop->velocity.vx = delta;
@@ -133,7 +134,7 @@ void SnowSpawnBoulder(s16 section, s16 path, SnowPos* pos) {
 
     g_SnowBoulder.rot.vy = g_SnowBoulderAngle[path];
     g_SnowBoulder.param[0] = pos->x;
-    g_SnowBoulder.param[1] = pos->y - 0x80000;
+    g_SnowBoulder.param[1] = pos->y - SNOW_UNITS(128);
     g_SnowBoulder.param[2] = pos->z;
     g_SnowBoulder.param[3] = path;
     prop = SnowSpawnProp(section, &g_SnowBoulder);

@@ -15,7 +15,7 @@ extern u16 g_SnowSinCos[4096][2];
 static inline void SnowYawMatrixAt(u16* entry, MATRIX* mat) {
     s32 sinVal = entry[SNOW_SIN];
     s32 cosVal = entry[SNOW_COS];
-    s16* m = (s16*)mat;
+    s16* m = mat->m[0]; // with both indices the camera gets other code
 
     m[1] = 0;
     m[3] = 0;

@@ -1,3 +1,6 @@
+#ifndef MAGIC_BALL_H
+#define MAGIC_BALL_H
+
 #include "effect.h"
 
 // A ball that flies from the caster to the target and what it turns into there.
@@ -23,3 +26,5 @@ void MagicDrawCharge(void);
 void MagicUpdateHit(void);
 void MagicUpdateCharge(void);
 void MagicAttachTarget(s32 target, s32 caster);
+
+#endif

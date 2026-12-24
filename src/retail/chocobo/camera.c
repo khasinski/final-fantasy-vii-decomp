@@ -10,22 +10,6 @@ static inline void SmoothGround(s32 y) {
     g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
 }
 
-// The next segment of the anchor, its way point there and the point one segment further.
-static inline void AdvanceLane(Chocobo* c, s32 id, s32 count, VECTOR* next) {
-    s32 nextId;
-    s32 otherLane;
-    s32 segment;
-
-    nextId = (s16)(id + count) % count;
-    c->segment = c->nextSegment;
-    c->nextSegment = nextId;
-    segment = c->nextSegment;
-    otherLane = 256 - c->laneWeight;
-    SET_LANE_POINT(c->next, segment, otherLane);
-    segment = (c->nextSegment + 1) % g_ChocoboSegCount;
-    SET_LANE_POINT(*next, segment, otherLane);
-}
-
 // Moves the camera anchor, the seventh racer, along the course behind the focused chocobo. It starts the
 // animations of the props and the sounds of the course that it passes.
 void ChocoboUpdateCameraAnchor(s32 followSpeed) {
@@ -36,10 +20,12 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     VECTOR next;
     Chocobo* c = &g_ChocoboRacers[NUM_CHOCOBO];
     ChocoboTrackSegment* seg;
-    s32 i; // Also the height of the course.
+    // The registers show one variable each for the index and the height, and for the segment and the distance.
+    s32 i;
     s32 last;
-    s32 id; // Also the distance to the racer.
+    s32 id;
     s32 trigger;
+    s16 nextId;
 
     seg = &g_ChocoboSegments[c->nextSegment];
     TEST_SEGMENT_EDGE(side, toRacer, seg, c);
@@ -54,7 +40,11 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
                 break;
             }
         }
-        AdvanceLane(c, id, g_ChocoboSegCount, &next);
+        nextId = id + g_ChocoboSegCount;
+        nextId %= g_ChocoboSegCount;
+        c->segment = c->nextSegment;
+        c->nextSegment = nextId;
+        FindWayPoints(c, &next);
         SET_DIRECTION(dir, next, c);
         c->targetHeading.vy = ChocoboCalcAngle(dir.vx, dir.vz);
         trigger = g_ChocoboSegments[c->segment].p1.pad;
@@ -271,8 +261,8 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case CAMERA_FINISH: {
-        // Based at the first position, so that every element starts with the position of its racer. FOCUS.pos would
-        // give the same instructions in another order.
+        // The registers show a pointer variable, and the offsets show that it points to the position of the first racer.
+        // FOCUS.pos gives other registers, and a pointer to the first racer itself gives other offsets.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
         g_ChocoboLastVisibleSegment = 70;
@@ -335,8 +325,8 @@ void ChocoboStartProp(s16 prop) {
 }
 
 // The direction of a unit vector; x and y are in 4096ths.
-inline s32 ChocoboCalcAngle(s16 x, s16 y) {
-    s32 i;
+inline s16 ChocoboCalcAngle(s16 x, s16 y) {
+    u16 i;
 
     if (x >= 0x1000) {
         return 0x400;
@@ -344,14 +334,14 @@ inline s32 ChocoboCalcAngle(s16 x, s16 y) {
     if (x <= -0x1000) {
         return 0xC00;
     }
-    i = (u16)(x + 0x1000) & 0x1FFF;
+    i = (x + 0x1000) & 0x1FFF;
     if (y > 0) {
         return (g_ChocoboRacerData.acos[i] + 0x400) & 0xFFF;
     }
     return (g_ChocoboRacerData.acos[0x2000 - i] + 0xC00) & 0xFFF;
 }
 
-s32 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to) {
+s16 ChocoboCalcAngleToPoint(SVECTOR* from, SVECTOR* to) {
     VECTOR dir;
 
     dir.vx = to->vx - from->vx;

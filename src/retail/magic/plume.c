@@ -2,14 +2,7 @@
 
 #include "effect.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicBurstEffect;
-
-extern MagicBurstEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SVECTOR g_MagicPlumeRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicPlumeModel;
@@ -24,7 +17,7 @@ void MagicDrawPlume(void) {
     MATRIX transform;
     MATRIX view;
     VECTOR scale;
-    MagicBurstEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectPosSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
     RotMatrixYXZ(&g_MagicPlumeRotation, &transform);
     MulMatrix0(&g_MagicBurstBasis, &transform, &transform);

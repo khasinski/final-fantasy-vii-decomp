@@ -334,7 +334,7 @@ void MagicUpdateSiva(void) {
 void MagicUpdateSummon(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     BattleModel* summon = &g_BattleModels[EFFECT_MODEL_SLOT];
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
 
     if (!g_BattlePaused) {
@@ -342,12 +342,12 @@ void MagicUpdateSummon(void) {
         if (frame < SUMMON_WAIT_LENGTH) {
         } else if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);
-                event->Pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
-                event->Pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
-                event->Pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
-                event->RotY = g_MagicSceneRotation.vy + 0x800;
+                event->pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
+                event->pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
+                event->pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy + 0x800;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1800;
             }
             g_MagicSummonOffset.vy = (((frame << 12) / SUMMON_SINK_LENGTH * 2000) >> 12) - 3000;

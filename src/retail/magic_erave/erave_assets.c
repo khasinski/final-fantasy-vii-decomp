@@ -23,8 +23,8 @@ s32 g_EraveRockModel4[] = {
 #include "magic_erave/g_EraveRockModel4.inc"
 };
 
-s32 g_EraveUnusedModel1[] = {
-#include "magic_erave/g_EraveUnusedModel1.inc"
+s32 g_EraveUnusedRimModel[] = {
+#include "magic_erave/g_EraveUnusedRimModel.inc"
 };
 
 s32 g_MagicRingModel[] = {

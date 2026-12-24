@@ -7,13 +7,13 @@
 // over the targets.
 #define SUMMON_ACTOR 3 // the slot of the summon's own model
 #define STAFF_PART 45
-#define GROUND_STEP_COUNT 8 // rests and moves in turn
+#define GROUND_STEP_COUNT 8 // moves and rests in turn
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of an arc: its rotation
+    SVECTOR velocity; // of an arc and a corona: the rotation
     CVECTOR rotation;
     CVECTOR spin;
     s16 size;

@@ -41,9 +41,9 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
     SetGeomOffset(rect->w / 2, rect->h / 2);
 
     if (g_MagicPlaceAngle.vy == 0) {
-        g_MagicPitMat.t[2] = g_MagicPlace.t[2] - 5000;
+        g_MagicPitMat.t[2] = g_MagicPlace.t[2] + KUJATA_SCENE_Z;
     } else {
-        g_MagicPitMat.t[2] = g_MagicPlace.t[2] + 5000;
+        g_MagicPitMat.t[2] = g_MagicPlace.t[2] - KUJATA_SCENE_Z;
     }
     CompMatrix(mat, &g_MagicPitMat, &pit);
     SetRotMatrix(&pit);

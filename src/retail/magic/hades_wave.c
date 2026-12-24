@@ -3,6 +3,9 @@
 
 #define WAVE_HEIGHT 1000
 #define WAVE_RADIUS 3000
+#define WAVE_POINTS 44
+#define WAVE_FRAMES 60
+#define WAVE_STOP 40 // the frame from which the end catches up
 
 extern s32 g_MagicWaveAngles[2];
 
@@ -61,11 +64,11 @@ void MagicUpdateWave(void) {
         MagicAddWaveSegment(ctx, step, count);
         read++;
     }
-    if (slot->frame >= 60) {
+    if (slot->frame >= WAVE_FRAMES) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (slot->frame >= 40) {
+        if (slot->frame >= WAVE_STOP) {
             for (read = 0; read < 2; read++) {
                 trail->tail++;
                 if (trail->tail >= trail->capacity) {
@@ -96,7 +99,7 @@ void MagicSpawnWaves(void) {
                 child->angle = 0;
                 child->index = i;
                 g_MagicRingBufs[i].head = g_MagicRingBufs[i].tail = g_MagicRingBufs[i].count = 0;
-                g_MagicRingBufs[i].capacity = 44;
+                g_MagicRingBufs[i].capacity = WAVE_POINTS;
             }
         }
         if (slot->frame >= g_MagicWaveFrames[1]) {
