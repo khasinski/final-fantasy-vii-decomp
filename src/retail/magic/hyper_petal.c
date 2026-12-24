@@ -3,8 +3,8 @@
 
 #define PETAL_GROW_FRAMES 20 // then it fades
 
-extern SpriteRenderDesc g_MagicSpark;
-extern s32 g_MagicSparkFrames;
+extern SpriteRenderDesc g_MagicPuff;
+extern s32 g_MagicPuffFrames;
 extern SVECTOR g_MagicRingAngles;
 extern ModelRenderDesc g_MagicRing;
 extern s32* g_MagicRingModels[2];
@@ -14,18 +14,18 @@ extern ModelRenderDesc g_MagicShards;
 extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 
-void MagicDrawSpark(void) {
+void MagicDrawPuff(void) {
     MagicBottleEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicSpark.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicPuff.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->angles.vx;
         effect->pos.vy += effect->angles.vy;
         effect->pos.vz += effect->angles.vz;
         effect->frame++;
-        if (effect->frame == g_MagicSparkFrames) {
+        if (effect->frame == g_MagicPuffFrames) {
             effect->startFrame = EFFECT_DONE;
         }
     }

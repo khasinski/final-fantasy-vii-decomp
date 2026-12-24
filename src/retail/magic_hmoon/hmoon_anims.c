@@ -2,7 +2,7 @@
 // Animations of the effect hmoon.
 #include "../magic/effect_data.h"
 
-// not used
+// not used: the whole moon as one sprite
 SPRITE_ANIM(1) g_HmoonUnusedAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -128, -128, 0, 0, PAGE(1, 768, 0), PALETTE(0), 255, 255, 255, 255),

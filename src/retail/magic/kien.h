@@ -7,16 +7,16 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is; of the slash: its rotation
+    SVECTOR velocity; // of the attack: where the target is; of the burst: its rotation
     s16 target;
     s16 caster;
-    s16 animation; // of a spark
+    s16 animation; // of a slash
     s16 heading;
     s16 pad1C[2];
 } MagicBladeEffect;
 
 extern MagicBladeEffect g_BattleEffectSlots[];
 
-void MagicDrawSlash(void);
+void MagicDrawBurst(void);
 
 #endif

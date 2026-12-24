@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kaeru.h"
 
-// Sizes the smoke and the circle of stars to the target.
+// Sizes the smoke and the circle of notes to the target.
 void MagicBeginAnimation(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
-    MagicFrogEffect* stars;
+    MagicFrogEffect* notes;
     s32 radius;
     s16 height;
 
@@ -20,10 +20,10 @@ void MagicBeginAnimation(void) {
     height = effect->pos.vy << 1;
     effect->height = -height;
     effect->scale = (radius << 12) / 450;
-    stars = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStars)];
-    stars->pos = effect->pos;
-    stars->width = radius;
-    stars->radius = (radius << 12) / 1500;
+    notes = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateNotes)];
+    notes->pos = effect->pos;
+    notes->width = radius;
+    notes->radius = (radius << 12) / 1500;
 }
 
 // Only the first target is struck.

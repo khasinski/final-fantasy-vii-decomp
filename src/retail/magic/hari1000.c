@@ -29,8 +29,8 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 
 extern s32 g_MagicPuffFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicPuff;
-extern s32 g_MagicStarFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicStar;
+extern s32 g_MagicDebrisFrameCount; // of its animation
+extern SpriteRenderDesc g_MagicDebris;
 extern SVECTOR g_MagicTurn;
 extern VECTOR g_MagicNeedleScale;
 extern u_long g_MagicNeedleTexture[];
@@ -69,20 +69,20 @@ void MagicSetTurnedMatrix(SVECTOR* pos, s16 scale, s16 angle) {
     SetTransMatrix(&matrix);
 }
 
-// A star that tumbles and falls. The attack starts none.
-void MagicDrawStar(void) {
+// A piece of debris that tumbles and falls. The attack starts none.
+void MagicDrawDebris(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
 
     MagicSetTurnedMatrix(&effect->pos, effect->scale, effect->angle);
-    g_MagicStar.frameIndex = effect->picture;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicDebris.frameIndex = effect->picture;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDebris, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x80;
         effect->velocity.vy += 32;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame >= g_MagicStarFrameCount) {
+        if (++effect->frame >= g_MagicDebrisFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

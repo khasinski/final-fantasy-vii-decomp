@@ -13,7 +13,7 @@ SPRITE_ANIM(3) g_HakouSparkAnim = {
     },
 };
 
-// g_MagicSmokeFrames is its number of frames.
+// g_MagicFlameFrames is its number of frames.
 struct {
     s32 mark;
     s32 frameCount;
@@ -21,7 +21,7 @@ struct {
     SPRITE_FRAME_OF(2) frame1;
     SPRITE_FRAME_OF(1) frame2;
     SPRITE_FRAME_OF(2) frame3to4[2];
-} g_HakouWakeAnim = {
+} g_HakouFlameAnim = {
     SPRITE_ANIM_MARK, 5,
     {0, 3, {
         SPRITE_QUAD(SPRITE_TRANS, -8, -80, 8, 0, TEXTURE_PAGE, PALETTE(0), 16, 16, 88, 87),

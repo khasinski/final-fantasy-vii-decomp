@@ -31,7 +31,7 @@ void MagicInitShards(void);
 void MagicMoveShards(void);
 
 void MagicDrawShards(void);
-void MagicDrawSpark(void);
+void MagicDrawPuff(void);
 void MagicDrawRing(void);
 void MagicDrawPetal(void);
 void MagicDrawShell(void);

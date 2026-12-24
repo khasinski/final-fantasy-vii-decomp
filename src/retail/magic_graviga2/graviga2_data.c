@@ -4,7 +4,7 @@
 
 extern s32 g_Graviga2TunnelModel[];
 extern s32 g_Graviga2SphereModel[];
-extern SpriteAnim g_Graviga2HaloAnim;
+extern SpriteAnim g_Graviga2LightningAnim;
 extern s32 g_Graviga2ShellModel[];
 
 ModelRenderDesc g_MagicTunnel = {
@@ -16,7 +16,7 @@ BattleSpriteDesc g_MagicSpark = {
 };
 CVECTOR g_MagicSparkColor = {128, 128, 128, 0};
 ModelRenderDesc g_MagicSphere = {g_Graviga2SphereModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
-SpriteRenderDesc g_MagicHalo = {&g_Graviga2HaloAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-VECTOR g_MagicHaloScale = {0xD00, 0xD00, 0xD00};
-VECTOR g_MagicHaloMirror = {-0xD00, -0xD00, 0xD00};
+SpriteRenderDesc g_MagicLightning = {&g_Graviga2LightningAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+VECTOR g_MagicLightningScale = {0xD00, 0xD00, 0xD00};
+VECTOR g_MagicLightningMirror = {-0xD00, -0xD00, 0xD00};
 ModelRenderDesc g_MagicShell = {g_Graviga2ShellModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};

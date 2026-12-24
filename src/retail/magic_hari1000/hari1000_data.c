@@ -5,8 +5,8 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-// g_MagicStarFrameCount is its number of frames.
-static SPRITE_ANIM(20) s_StarAnim = {
+// g_MagicDebrisFrameCount is its number of frames.
+static SPRITE_ANIM(20) s_DebrisAnim = {
     SPRITE_ANIM_MARK, 20, {
         SPRITE_CELL(32, SPRITE_TRANS, 0, 4, TEXTURE_PAGE, PALETTE(0)),
         SPRITE_CELL(32, SPRITE_TRANS, 1, 4, TEXTURE_PAGE, PALETTE(0)),
@@ -40,7 +40,7 @@ static SPRITE_ANIM(8) s_PuffAnim = {
 
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {128, 128, 128, SPRITE_POLY}};
 SVECTOR g_MagicTurn = {0, 0, 0};
-SpriteRenderDesc g_MagicStar = {(SpriteAnim*)&s_StarAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 // not used
 s32 g_MagicUnusedLevel = 0;
 VECTOR g_MagicNeedleScale = {0x600, 0x600, 0x600};

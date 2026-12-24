@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kien.h"
 
-extern s32 g_MagicSlashFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicSlash;
-extern MATRIX g_MagicSlashMatrix;
-extern MATRIX g_MagicSlashTurn;
+extern s32 g_MagicBurstFrameCount; // of its animation
+extern SpriteRenderDesc g_MagicBurst;
+extern MATRIX g_MagicBurstMatrix;
+extern MATRIX g_MagicBurstTurn;
 
 // Like a billboard, but turned in the world.
 MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
@@ -13,24 +13,24 @@ MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    RotTrans(pos, (VECTOR*)g_MagicSlashMatrix.t, &flag);
-    g_MagicSlashMatrix.m[0][0] = g_MagicSlashMatrix.m[1][1] = g_MagicSlashMatrix.m[2][2] = scale;
-    MulMatrix(&g_MagicSlashMatrix, &g_BattleWorldView.m);
-    RotMatrixYXZ(&rotation, &g_MagicSlashTurn);
-    MulMatrix(&g_MagicSlashMatrix, &g_MagicSlashTurn);
-    SetRotMatrix(&g_MagicSlashMatrix);
-    SetTransMatrix(&g_MagicSlashMatrix);
-    return &g_MagicSlashMatrix;
+    RotTrans(pos, (VECTOR*)g_MagicBurstMatrix.t, &flag);
+    g_MagicBurstMatrix.m[0][0] = g_MagicBurstMatrix.m[1][1] = g_MagicBurstMatrix.m[2][2] = scale;
+    MulMatrix(&g_MagicBurstMatrix, &g_BattleWorldView.m);
+    RotMatrixYXZ(&rotation, &g_MagicBurstTurn);
+    MulMatrix(&g_MagicBurstMatrix, &g_MagicBurstTurn);
+    SetRotMatrix(&g_MagicBurstMatrix);
+    SetTransMatrix(&g_MagicBurstMatrix);
+    return &g_MagicBurstMatrix;
 }
 
-void MagicDrawSlash(void) {
+void MagicDrawBurst(void) {
     MagicBladeEffect* effect = CURRENT_EFFECT;
 
     MagicSetTurnedMatrix(&effect->pos, effect->velocity, 0x1600);
-    g_MagicSlash.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBurst.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= g_MagicSlashFrameCount) {
+        if (++effect->frame >= g_MagicBurstFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

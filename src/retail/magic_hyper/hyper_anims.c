@@ -16,8 +16,8 @@ SVECTOR g_MagicOuterTo[VERTEX_COUNT] = {
 #include "../magic/hyper_shell_to.h"
 };
 
-// g_MagicSparkFrames is its number of frames.
-SPRITE_ANIM(8) g_HyperSparkAnim = {
+// g_MagicPuffFrames is its number of frames.
+SPRITE_ANIM(8) g_HyperPuffAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(0)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 768, 0), PALETTE(0)),

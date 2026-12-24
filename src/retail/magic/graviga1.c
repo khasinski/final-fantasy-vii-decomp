@@ -18,15 +18,15 @@
 #define CIRCLE_FADE_FRAMES 5
 #define CIRCLE_FRAMES 30
 #define CIRCLE_PULSE_FRAMES 30 // in which a circle widens and narrows once
-#define HALO_FADE_FRAMES 5
-#define HALO_FRAMES 40
+#define LIGHTNING_FADE_FRAMES 5
+#define LIGHTNING_FRAMES 40
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
 #define STREAK_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
-extern SpriteRenderDesc g_MagicHalo;
+extern SpriteRenderDesc g_MagicLightning;
 
 void MagicUpdateBall(void);
 
@@ -107,29 +107,31 @@ void MagicDrawCircle(void) {
     }
 }
 
-// One of the three flickering halos in front of the target.
-void MagicDrawHalo(void) {
+// One of the three flickers of lightning in front of the target.
+void MagicDrawLightning(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix;
     s32 frame;
 
     frame = effect->frame;
-    if (frame < HALO_FADE_FRAMES) {
-        g_MagicHalo.color.r = g_MagicHalo.color.g = g_MagicHalo.color.b = (frame << 7) / HALO_FADE_FRAMES;
-    } else if ((frame -= HALO_FADE_FRAMES) < HALO_FRAMES) {
-        g_MagicHalo.color.r = g_MagicHalo.color.g = g_MagicHalo.color.b = 0x80;
-    } else if ((frame -= HALO_FRAMES) < HALO_FADE_FRAMES) {
-        g_MagicHalo.color.r = g_MagicHalo.color.g = g_MagicHalo.color.b = -(frame << 7) / HALO_FADE_FRAMES + 0x80;
+    if (frame < LIGHTNING_FADE_FRAMES) {
+        g_MagicLightning.color.r = g_MagicLightning.color.g = g_MagicLightning.color.b =
+            (frame << 7) / LIGHTNING_FADE_FRAMES;
+    } else if ((frame -= LIGHTNING_FADE_FRAMES) < LIGHTNING_FRAMES) {
+        g_MagicLightning.color.r = g_MagicLightning.color.g = g_MagicLightning.color.b = 0x80;
+    } else if ((frame -= LIGHTNING_FRAMES) < LIGHTNING_FADE_FRAMES) {
+        g_MagicLightning.color.r = g_MagicLightning.color.g = g_MagicLightning.color.b =
+            -(frame << 7) / LIGHTNING_FADE_FRAMES + 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicHalo.frameIndex = (effect->frame + effect->startFrame) % 12;
+    g_MagicLightning.frameIndex = (effect->frame + effect->startFrame) % 12;
     matrix = BattleSetBillboardMatrix(&effect->pos, effect->size, effect->depth);
     matrix->t[0] += effect->velocity.vx;
     matrix->t[1] += effect->velocity.vy;
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHalo, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -292,21 +294,21 @@ void MagicUpdateAttack(void) {
         child->velocity.vz = 0;
     }
     if (frame == SHOT_FRAMES) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 0;
         child->pos = effect->pos;
         child->velocity.vx = 0;
         child->velocity.vy = -500;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
         child->size = 0x2000;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 2;
         child->pos = effect->pos;
         child->velocity.vx = -300;
         child->velocity.vy = 0;
         child->depth = -g_BattleModels[effect->target].collisionRadius;
         child->size = 0x2000;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHalo)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
         child->startFrame = 4;
         child->pos = effect->pos;
         child->velocity.vx = 300;

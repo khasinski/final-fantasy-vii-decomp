@@ -7,7 +7,7 @@ typedef struct MagicThrownWork MagicThrownWork; // of h_blow.c
 
 extern s32 g_HBlowBurstModel[];
 extern s32 g_HBlowRingModel[];
-extern SpriteAnim g_MagicSmokeFrames;
+extern SpriteAnim g_MagicFlameFrames;
 
 ModelRenderDesc g_MagicBurst = {
     g_HBlowBurstModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
@@ -15,8 +15,8 @@ ModelRenderDesc g_MagicBurst = {
 ScaleWork* g_MagicBurstWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicRing = {g_HBlowRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ScaleWork* g_MagicRingWork = (ScaleWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmoke = {&g_MagicSmokeFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelWork* g_MagicSmokeWork = (ModelWork*)getScratchAddr(0);
+SpriteRenderDesc g_MagicFlame = {&g_MagicFlameFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+ModelWork* g_MagicFlameWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
