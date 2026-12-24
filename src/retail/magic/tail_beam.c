@@ -203,7 +203,7 @@ void MagicUpdateSweep(void) {
         child->velocity.vx = effect->pos.vx;
         child->velocity.vz = effect->pos.vz;
         child->velocity.vy = 0;
-        child->type = effect->frame % 2 + 3;
+        child->type = effect->frame % 2 + 3; // never read by MagicDrawBeam
         effect->pos.vx += effect->velocity.vx;
         if (!(effect->frame & 1)) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];

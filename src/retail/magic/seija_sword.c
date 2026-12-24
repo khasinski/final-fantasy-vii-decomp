@@ -71,6 +71,7 @@ void MagicUpdateSword(void) {
         BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
         child->pos.vy = 0;
         g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
+        // Not a place: g_MagicPoint still holds the speed of the last spark.
         g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_MagicPoint);
         g_AkaoCmd.params[1] = 0x155;
         g_AkaoCmd.params[2] = 0x142;

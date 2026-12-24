@@ -69,7 +69,7 @@ void MagicTifaThrowTarget(void) {
             }
             effect->rotStep = i / 14;
         }
-        // Left from debugging: the masks of the battle are overwritten with coordinates.
+        // Left from debugging: the triangle counters of the battle are overwritten with coordinates.
         g_BattleTrianglesTested = g_MagicTargetHead.vx;
         g_BattleTrianglesDrawn = g_BattleModels[effect->target].rootTrans.vx;
         UPDATE_HOLD_POS(point);

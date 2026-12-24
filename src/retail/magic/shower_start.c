@@ -14,7 +14,7 @@ void MagicUpdateShower(void) {
         return;
     }
     if (effect->frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThread)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateOrbs)];
         child->angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;

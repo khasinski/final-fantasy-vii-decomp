@@ -7,14 +7,14 @@
 
 extern MATRIX g_MagicScene;
 extern SVECTOR g_MagicSceneAngles;
-extern s32 g_MagicLandingDustRest; // of the clouds that are due, for the next frame
-extern s32 g_MagicLeavingDustRest;
+extern s32 g_MagicEmergingDustRest; // of the clouds that are due, for the next frame
+extern s32 g_MagicSinkingDustRest;
 extern s32 g_MagicFirstDustRest;
 extern s32 g_MagicSecondDustRest;
 extern s16 g_MagicCameraScript[];
 
 // A unit that stands in the ground: everything below the ground is pressed flat on it.
-void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {
+void* MagicAddGroundedActor(s32 actor, u_long* ot, s32 shift, void* prim) {
     BattleModel* model = &g_BattleModels[actor];
     ModelRenderDesc desc;
     MATRIX matrix;
@@ -55,7 +55,7 @@ s32 MagicAddDust(SVECTOR* pos, s32 rate) {
 }
 
 // The unit comes up out of the ground in a cloud of dust.
-void MagicDrawLanding(void) {
+void MagicDrawEmerging(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
@@ -70,19 +70,19 @@ void MagicDrawLanding(void) {
                 g_BattleModels[effect->startFrame].specialFlags &= ~BATTLE_MODEL_HIDDEN;
                 g_BattleModels[effect->startFrame].rootTrans.vy = 0;
             }
-            g_MagicLandingDustRest += ONE_PIECE;
-            g_MagicLandingDustRest =
-                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLandingDustRest);
+            g_MagicEmergingDustRest += ONE_PIECE;
+            g_MagicEmergingDustRest =
+                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicEmergingDustRest);
         } else {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddGroundedActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
 // The unit sinks into the ground again.
-void MagicDrawLeaving(void) {
+void MagicDrawSinking(void) {
     MagicStingEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
@@ -93,23 +93,23 @@ void MagicDrawLeaving(void) {
         }
         if (effect->frame < 30) {
             g_BattleModels[effect->startFrame].rootTrans.vy += HIDDEN_DEPTH / 30;
-            g_MagicLeavingDustRest += ONE_PIECE;
-            g_MagicLeavingDustRest =
-                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicLeavingDustRest);
+            g_MagicSinkingDustRest += ONE_PIECE;
+            g_MagicSinkingDustRest =
+                MagicAddDust(&g_BattleModels[effect->startFrame].rootTrans, g_MagicSinkingDustRest);
         } else {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }
-    g_BattlePrim = MagicAddActorShadow(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddGroundedActor(effect->startFrame, g_cDb->ot, 12, g_BattlePrim);
 }
 
-void MagicStartLanding(s32 target, s32 caster) {
-    g_BattleEffectSlots[BattleEffectRegister(MagicDrawLanding)].startFrame = target;
+void MagicStartEmerging(s32 target, s32 caster) {
+    g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmerging)].startFrame = target;
 }
 
-void MagicStartLeaving(s32 target, s32 caster) {
-    g_BattleEffectSlots[BattleEffectRegister(MagicDrawLeaving)].startFrame = target;
+void MagicStartSinking(s32 target, s32 caster) {
+    g_BattleEffectSlots[BattleEffectRegister(MagicDrawSinking)].startFrame = target;
 }
 
 void MagicUpdateFirstDust(void) {
@@ -192,7 +192,7 @@ void MagicUpdateArrival(void) {
             }
         } else if ((frame -= 28) < 15) {
             if (frame == 0) {
-                MagicAnimationRegister(UNITS, 0, 0, MagicStartLanding);
+                MagicAnimationRegister(UNITS, 0, 0, MagicStartEmerging);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x152);
             }
         } else if ((frame -= 15) >= 30) {
@@ -219,7 +219,7 @@ void MagicUpdateDeparture(void) {
             dust = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSecondDust)];
             dust->pos.vx = -2500;
             dust->pos.vz = -3500;
-            MagicAnimationRegister(UNITS, 0, 0, MagicStartLeaving);
+            MagicAnimationRegister(UNITS, 0, 0, MagicStartSinking);
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x278);
         }
         if (effect->frame >= 46) {

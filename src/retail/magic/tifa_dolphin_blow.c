@@ -9,7 +9,7 @@
 #define DOLPHIN_POSES 13
 #define FLASH_COUNT 6
 
-extern SpriteRenderDesc g_MagicRiseSpark;
+extern SpriteRenderDesc g_MagicRisePuff;
 extern s32 g_MagicSplashColumnModel[];
 extern s32 g_MagicSplashCrownModel[];
 extern SVECTOR* g_MagicDolphinFrames[DOLPHIN_POSES]; // the vertices of each pose
@@ -20,7 +20,7 @@ extern s32 g_MagicFlashHeights[FLASH_COUNT];
 void* MagicDrawG3Model(TifaDrawCtx* ctx, s32 depthCue);
 
 // A puff that shoots up from the ground, slows down and fades out.
-void MagicDrawRiseSpark(void) {
+void MagicDrawRisePuff(void) {
     TifaBlowPuff* effect = &CURRENT_EFFECT->puff;
     CVECTOR* color;
     s32 shade;
@@ -36,12 +36,12 @@ void MagicDrawRiseSpark(void) {
     } else {
         shade = 0x80;
     }
-    color = &g_MagicRiseSpark.color;
+    color = &g_MagicRisePuff.color;
     color->b = shade;
     color->g = shade;
     color->r = shade;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, -(effect->scale >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRiseSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRisePuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -256,7 +256,7 @@ void MagicTifaDolphinBlow(void) {
         accel = size * 58 / 256;
         height = size * 300 / 256;
         for (i = 0; i < 18; i++) {
-            spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRiseSpark)];
+            spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRisePuff)];
             spawned->puff.pos.vx = g_MagicBurstPos.vx + rand() % (radius * 2) - radius;
             spawned->puff.pos.vy = -(rand() % height);
             spawned->puff.pos.vz = g_MagicBurstPos.vz + rand() % (radius * 2) - radius;

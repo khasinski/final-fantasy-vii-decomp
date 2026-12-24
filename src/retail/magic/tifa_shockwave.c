@@ -4,7 +4,7 @@
 extern s32 g_MagicShockwaveModel[];
 
 // A ring of light that faces the camera, grows and fades.
-void MagicTifaFlashOrb(void) {
+void MagicTifaFlashRing(void) {
     TifaBlastEffect* effect = &CURRENT_EFFECT->blast;
     MATRIX* m;
     s32 p;

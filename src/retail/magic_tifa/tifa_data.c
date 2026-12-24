@@ -19,7 +19,7 @@ extern SVECTOR g_TifaDolphinVertices12[];
 extern SVECTOR g_TifaDolphinVertices13[];
 extern SpriteAnim g_TifaHitBurstAAnim;
 extern SpriteAnim g_TifaHitBurstBAnim;
-extern SpriteAnim g_TifaRiseSparkAnim;
+extern SpriteAnim g_TifaRisePuffAnim;
 extern s32 g_TifaDebrisModel1[];
 extern s32 g_TifaDebrisModel2[];
 extern s32 g_TifaDebrisModel3[];
@@ -52,7 +52,7 @@ SpriteRenderDesc g_MagicHitBurstB = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRIT
 SpriteRenderDesc g_MagicBlast = {&g_TifaHitBurstBAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s32 g_MagicFlashScales[] = {512, 1280, 4096, 1024, 256};
 s32 g_MagicGlintScales[] = {2560, 4096, 1024};
-SpriteRenderDesc g_MagicRiseSpark = {&g_TifaRiseSparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicRisePuff = {&g_TifaRisePuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 // When the flashes of Dolphin Blow appear, and how high
 s32 g_MagicFlashFrames[6] = {9, 10, 12, 15, 16, 18};
 s32 g_MagicFlashHeights[6] = {-200, -600, -900, -1100, -1500, -2000};

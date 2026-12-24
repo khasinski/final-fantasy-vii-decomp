@@ -47,7 +47,7 @@ void MagicTifaCarryTarget(void) {
                 }
             }
         }
-        // Left from debugging: the masks of the battle are overwritten with coordinates.
+        // Left from debugging: the triangle counters of the battle are overwritten with coordinates.
         g_BattleTrianglesTested = g_MagicTargetHome.vy;
         g_BattleTrianglesDrawn = g_MagicTargetFeet.vy;
         if (effect->frame >= 8) {

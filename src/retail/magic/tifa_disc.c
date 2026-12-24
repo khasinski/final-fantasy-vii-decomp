@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor) {
@@ -29,7 +30,7 @@ void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColo
         setlen(prim, 6);
         *(u32*)&prim->r0 = centerColor;
         *(u32*)&prim->r1 = *(u32*)&prim->r2 = edgeColor;
-        setcode(prim, 0x32);
+        setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
         addPrim(&g_cDb->ot[ctx->otz >> 2], prim);
         prim++;
     }
@@ -68,7 +69,7 @@ void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerCol
         setlen(prim, 8);
         *(u32*)&prim->r0 = *(u32*)&prim->r1 = outerColor;
         *(u32*)&prim->r2 = *(u32*)&prim->r3 = innerColor;
-        setcode(prim, 0x3A);
+        setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
         addPrim(&g_cDb->ot[ctx->otz >> 2], prim);
         prim++;
     }

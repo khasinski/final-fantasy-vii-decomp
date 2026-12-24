@@ -5,7 +5,7 @@
 #include "geometry.h"
 #include "attack_target.h"
 
-// A trail keeps 48 points here. One attack uses up to three trails in a row, one for each edge.
+// A trail keeps 48 points here. One picture takes three trails in a row: the two edges and the middle.
 #define TRAIL_CAPACITY 48
 #define TRAIL_COUNT 8
 #include "trail.h"
@@ -43,7 +43,7 @@ typedef struct {
     u_long* ot;
     s32 otShift;
     void* prim;
-    s32 flags;
+    s32 flags; // DRAW_*
     s32 tpageFlags;
     s32 opz;
     s32 pad20;
@@ -72,6 +72,9 @@ typedef struct {
     u8 padD4[0x48];
     VECTOR direction;
 } TifaDrawCtx;
+
+#define DRAW_BOTH_SIDES 1
+#define DRAW_FADE_TO_GREY 2 // of the face, else to the far colour that is set
 
 #define TIFA_CTX ((TifaDrawCtx*)0x1F800000)
 
@@ -133,7 +136,6 @@ extern SVECTOR g_MagicCircleVerts[];
 extern SVECTOR g_MagicOuterRing[];
 extern SVECTOR g_MagicInnerRing[];
 
-// The point "in" of a bone, whose matrix leads to the screen, in the battle scene.
 // The first goes to g_MagicCircleVerts.
 void MagicBuildCircle(s32 count, s32 radius);
 void MagicBuildCircleTo(s32 count, s32 radius, SVECTOR* out);
@@ -151,7 +153,7 @@ void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerCol
 void MagicDrawHitBurstA(void);
 void MagicDrawHitBurstB(void);
 void MagicDrawFlash(void);
-void MagicTifaFlashOrb(void);
+void MagicTifaFlashRing(void);
 void MagicDrawShockwave(void);
 void MagicTifaThrowTarget(void);
 

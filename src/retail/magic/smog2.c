@@ -8,7 +8,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the cloud: where the target is
-    s16 size;
+    s16 size; // of a puff: which of g_MagicPuffSizes
     s16 kind; // of a wisp: the phase of its curl
     s16 target;
     s16 pad1A[3];
@@ -164,9 +164,9 @@ void MagicUpdateSmog(void) {
             child->velocity.vx = direction.vx / 14;
             child->velocity.vy = direction.vy / 14;
             child->velocity.vz = direction.vz / 14;
-            child->pos.vx = effect->pos.vx + offset.vx * (6 - i);
-            child->pos.vy = effect->pos.vy + offset.vy * (6 - i);
-            child->pos.vz = effect->pos.vz + offset.vz * (6 - i);
+            child->pos.vx = effect->pos.vx + offset.vx * (PUFF_COUNT - i);
+            child->pos.vy = effect->pos.vy + offset.vy * (PUFF_COUNT - i);
+            child->pos.vz = effect->pos.vz + offset.vz * (PUFF_COUNT - i);
             child->size = i;
         }
     }

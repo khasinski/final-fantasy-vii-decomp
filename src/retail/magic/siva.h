@@ -16,7 +16,7 @@
 typedef struct {
     s16 startFrame; // of a block of ice: which one it is
     s16 frame;
-    SVECTOR pos;      // of a block of ice: its rotation
+    SVECTOR pos;      // of a block of ice: its rotation; the glow and the flashes do not read it, they stay at the hand
     SVECTOR velocity; // of a flash: its rotation, of a block of ice: its spin
     MATRIX* matrix;
     s16 size;
@@ -29,7 +29,7 @@ enum { FORCE_FREE, FORCE_FAN, FORCE_PULL, FORCE_WIND, FORCE_SWIRL, FORCE_END = -
 
 typedef struct {
     s16 kind;
-    s16 unused;
+    s16 unused; // only cleared
     SVECTOR pos;
     SVECTOR strength;
 } MagicForce;
@@ -51,9 +51,36 @@ typedef struct {
 typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
-    SVECTOR rotation;
+    SVECTOR rotation; // this and the spin are set, but MagicMoveShards does not turn the shards
     SVECTOR spin;
 } MagicShard;
+
+// A face of the engine's models. It addresses vertices by byte offset into the pool.
+typedef struct {
+    s16 v0, v1, v2;
+    u16 tpage;
+    u32 color; // with the GPU code
+    u32 uv0;   // with the clut
+    u16 uv1;
+    u16 uv2;
+} IceTriangle;
+
+// The faces with four corners follow the triangles.
+typedef struct {
+    s16 v0, v1, v2, v3;
+    u32 color;
+    u32 uv0;
+    u16 uv1;
+    u16 uv2;
+    u16 uv3;
+    u16 tpage;
+} IceQuad;
+
+typedef union {
+    s16* list; // the number of faces, before them
+    IceTriangle* triangle;
+    IceQuad* quad;
+} IceFacePtr;
 
 // Matrices and what they are made of, kept in the scratchpad.
 typedef struct {

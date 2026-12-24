@@ -61,7 +61,7 @@ typedef struct {
     s16 path; // of the spirit; for the glow the growth of its scale
     s16 pad10[2];
     s16 phase; // of the scene or the camera; for MagicWaitScenePart the flag of the scene that it waits for
-    s16 timer; // in the phase; for a spirit its number
+    s16 timer; // in the phase; for a spirit its number, for MagicUpdateSatan the frame at which the scene ends
     s16 pad18[4];
 } SatanEffect;
 
@@ -87,7 +87,7 @@ extern s32 g_MagicFlags;
 extern u8 g_MagicPages[2][0xC000];
 extern u_long g_MagicTimData[];
 
-extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
+extern s32 g_MagicSceneFlipped; // the caster has a turn near 0, as the party usually does
 
 void MagicMoveSpirit(SatanSpirit* spirit);
 void MagicPushQueue(SatanQueue* queue, SVECTOR* item);

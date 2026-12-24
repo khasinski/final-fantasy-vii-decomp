@@ -109,7 +109,7 @@ void MagicUpdatePath(void) {
         child->pos.vx += rand() % 800 - 400;
         child->pos.vy += rand() % 800 - 400;
         child->pos.vz += rand() % 800 - 400;
-        child->shape = 0x3000;
+        child->shape = 0x3000; // never read: a puff has a fixed size
         child->depth = -g_BattleModels[g_BattleHitActor].collisionRadius;
     }
     if (++effect->frame == 40) {

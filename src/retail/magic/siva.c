@@ -60,16 +60,18 @@ extern MagicShard g_MagicShards[];
 // Sets up a shard for every triangle of a model; returns the next free one.
 s32 MagicSetupShards(s32* model, s32 shard) {
     u8* pool = MODEL_POOL(model);
-    s16* face = (s16*)(pool + *model);
+    IceFacePtr face;
     SVECTOR *v0, *v1, *v2;
-    s32 count = *face;
+    s32 count;
     s32 i;
 
-    face += 2;
-    for (i = 0; i < count; i++, face += 10) {
-        v0 = MODEL_VERTEX(pool, face[0]);
-        v1 = MODEL_VERTEX(pool, face[1]);
-        v2 = MODEL_VERTEX(pool, face[2]);
+    face.list = (s16*)(pool + *model);
+    count = *face.list;
+    face.list += 2;
+    for (i = 0; i < count; i++, face.triangle++) {
+        v0 = MODEL_VERTEX(pool, face.triangle->v0);
+        v1 = MODEL_VERTEX(pool, face.triangle->v1);
+        v2 = MODEL_VERTEX(pool, face.triangle->v2);
         g_MagicShards[shard].pos.vx = (v0->vx + v1->vx + v2->vx) / 3;
         g_MagicShards[shard].pos.vy = (v0->vy + v1->vy + v2->vy) / 3;
         g_MagicShards[shard].pos.vz = (v0->vz + v1->vz + v2->vz) / 3;

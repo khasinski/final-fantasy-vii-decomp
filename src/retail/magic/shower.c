@@ -97,7 +97,7 @@ void MagicDrawOrb(void) {
 }
 
 // Stays at the caster and sends an orb a frame towards the target; the direction swings from side to side.
-void MagicUpdateThread(void) {
+void MagicUpdateOrbs(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;
     MagicShowerEffect* child;
     SVECTOR rotation;

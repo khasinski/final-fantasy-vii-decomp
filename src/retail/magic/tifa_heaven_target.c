@@ -50,6 +50,7 @@ void MagicTifaHeavenTarget(void) {
             }
         } else if (effect->rotXVel != 0 && effect->rotZVel != 0) {
             g_BattleModels[effect->target].rootTrans = g_MagicTargetHome;
+            // The highest point of the model is in vx, which this attack does not use; it does not set vy.
             g_BattleModels[effect->target].rootTrans.vy = g_MagicTargetHead.vy;
             g_BattleModels[effect->target].rootRot.vx = 0x800;
             g_BattleModels[effect->target].rootRot.vy = (effect->rotXVel + effect->rotZVel) << 2;
