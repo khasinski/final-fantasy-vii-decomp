@@ -13,9 +13,8 @@ void WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 #define WATER_TERRAINS 0x060400FA
 
 void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
-void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
-void WmApplyModelWater(FieldModel* model, u8* packet);
+void WmUpdateModelPacket(FieldModel* model, u8* packet);
 void WmUpdateModelLighting(FieldModel* model, u8* packet);
 void WmUpdateModelPacket2(FieldModel* model);
 
@@ -223,7 +222,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[6] = 0;
         packet[7] = 0;
         KAWAI_WRITE_S16(packet, 8, -((actor->pos.vy - actor->ground + actor->offsetY) >> 2));
-        WmApplyModelWater(model, packet);
+        WmUpdateModelPacket(model, packet);
         packet[0] = 1;
         packet[1] = 0;
         packet[2] = 0;
@@ -234,7 +233,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[7] = 0;
         packet[8] = 0;
         packet[9] = 0;
-        WmApplyModelWater(model, packet);
+        WmUpdateModelPacket(model, packet);
     }
     if (id == 17 || id == 18 || id == 26 || id == 27 || id == 28 || IS_LATER_SUNKEN(id)) {
         light = 255 - ((m.t[2] - 4000) >> 3);

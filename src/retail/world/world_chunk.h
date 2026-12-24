@@ -29,4 +29,10 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model);
 s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle* last, s16* height,
                       WorldTriangle** triangle, s16* ground, u8 model);
 
+extern WorldChunk* g_WorldChunks;
+extern WorldChunk* g_WorldFreeChunks;
+extern WorldChunk* g_WorldPlayerChunk;
+extern WorldTriangle* g_WorldPlayerTriangle;
+extern WorldChunk* g_WorldWaitingChunks;
+
 #endif

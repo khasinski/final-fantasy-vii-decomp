@@ -3,8 +3,6 @@
 #include "world_probe.h"
 #include <psxsdk/inline_o.h>
 
-#define NUM_COLUMNS 36
-#define NUM_ROWS 28
 #define NUM_SIDES 2
 #define NUM_PROBES (NUM_DIRECTIONS * NUM_STEPS) // of one side
 #define MAX_WAITING 10
@@ -16,26 +14,17 @@
     (probe)->direction = angle
 #define SAME_CHUNK(a, b) ((a)->chunkX == (b)->chunkX && (a)->chunkZ == (b)->chunkZ)
 #define LOOK_AHEAD 8192
-#define BLOCK_LOADING_FRAMES 5
 #define MAX_WAITING_BLOCKS 3
 #define MAX_WAITING_FRAMES 300
 
-extern WorldBlock* g_WorldWaitingBlocks;
-extern s32 g_WorldBlockTimer; // frames until its triangles are unpacked
-extern s32 g_WorldLoadingBlock;
-extern s32 g_WorldWaitingFrames;
 extern s32 g_WorldPaletteDistance;
 extern s32 g_WorldCenterDistance;
-extern WorldChunk* g_WorldChunks;
-extern WorldChunk* g_WorldPlayerChunk;
-extern WorldTriangle* g_WorldPlayerTriangle;
 extern WorldTriangle* g_WorldPlayerDrawnTriangle;
 extern s32 g_WorldBridgeBlocked; // frames left
 extern s32 g_WorldProbeSide;
 extern s32 g_WorldProbeFrames;
 extern VECTOR g_WorldPlayerPosition;
 
-void WmGetPos2FromPcEntity(VECTOR* position);
 void WmQueueBlocksAroundPos(VECTOR* position);
 void WmRequestVisibleChunks(VECTOR* position, s16 angle);
 void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ);
@@ -47,7 +36,6 @@ void WmMovePcEntityByDistance(s32 distance);
 void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle);
 s32 WorldInputHasNoDelay(void);
 void WorldPlayerMoved(void);
-void WmAbortMapLoading(void);
 void WmInitLoadMapFileStruct(void);
 void InitChunkNodePool(void);
 void InitChunkPool(void);
@@ -59,13 +47,12 @@ void BlendActorFacing(s16 direction);
 void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle);
 s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz);
 void WorldFindVisibleChunks(VECTOR* position, s32 angle, s32 (*visible)[5]);
-void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WorldTransformVertices(SVECTOR* vertices, s32 distance);
 void WorldBridgeSwing(s16 chunkX, s16 chunkZ);
 void WorldActorsUpdateInChunk(WorldChunk* chunk);
-void WorldLoadLightMatrix(void);
+void WorldProjectVertices(void);
 void WorldDrawTriangles(WorldTriangle* triangles, WorldTriangle* end, SVECTOR* normals, u_long* prims);
-u_long* WorldAllocPrims(s32 count);
+POLY_GT3* WorldAllocPrims(s32 count);
 
 // Sets a place in front of the player and its four neighbours
 void WmSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, s32 distance) {
@@ -155,15 +142,15 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
     WorldCameraFollow(camera, 0);
     WorldGetCameraTarget(&center);
     WmExtractLoopCoordsTopBottomParts(&center, &centerInChunk, &x, &z);
-    if (x - chunkX > NUM_COLUMNS / 2) {
-        x -= NUM_COLUMNS;
-    } else if (x - chunkX < -NUM_COLUMNS / 2) {
-        x += NUM_COLUMNS;
+    if (x - chunkX > CHUNK_COLUMNS / 2) {
+        x -= CHUNK_COLUMNS;
+    } else if (x - chunkX < -CHUNK_COLUMNS / 2) {
+        x += CHUNK_COLUMNS;
     }
-    if (z - chunkZ > NUM_ROWS / 2) {
-        z -= NUM_ROWS;
-    } else if (z - chunkZ < -NUM_ROWS / 2) {
-        z += NUM_ROWS;
+    if (z - chunkZ > CHUNK_ROWS / 2) {
+        z -= CHUNK_ROWS;
+    } else if (z - chunkZ < -CHUNK_ROWS / 2) {
+        z += CHUNK_ROWS;
     }
     if (x > chunkX) {
         centerInChunk.vx += CHUNK_SIZE;
@@ -233,11 +220,11 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         last->next = chunk;
         last = chunk;
         WorldGetChunkOffset(chunk, chunkX, chunkZ, &dx, &dz);
-        origin.vx = (dx << 13) - centerInChunk.vx;
+        origin.vx = (dx << CHUNK_SHIFT) - centerInChunk.vx;
         origin.vy = -centerInChunk.vy;
-        origin.vz = (dz << 13) - centerInChunk.vz;
+        origin.vz = (dz << CHUNK_SHIFT) - centerInChunk.vz;
         WmSetTranslationVectorInScreenSpace(&origin);
-        WorldTransformVertices(chunk->vertices, WorldGetCameraDistance());
+        WorldTransformVertices(chunk->vertices, WorldGetFogDistance());
         ReadRotMatrix(&m);
         if (next == &waiting[1]) {
             WorldBridgeSwing(chunkX, chunkZ);
@@ -284,7 +271,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         SetRotMatrix(&m);
         WorldActorsUpdateInChunk(chunk);
         WmSetTranslationVectorInScreenSpace(&origin);
-        WorldLoadLightMatrix();
+        WorldProjectVertices();
         WorldDrawTriangles(chunk->triangles, &chunk->triangles[chunk->numTriangles], chunk->normals,
                            WorldAllocPrims(chunk->numTriangles));
     }
@@ -359,14 +346,14 @@ notLoaded:
     chunk = g_WorldChunks;
     while (chunk != NULL) {
         if (WorldGetChunkOffset(chunk, x, z, &dx, &dz) && visible[dz + 2][dx + 2]) {
-            origin.vx = (dx << 13) - centerInChunk.vx;
+            origin.vx = (dx << CHUNK_SHIFT) - centerInChunk.vx;
             origin.vy = -centerInChunk.vy;
-            origin.vz = (dz << 13) - centerInChunk.vz;
+            origin.vz = (dz << CHUNK_SHIFT) - centerInChunk.vz;
             WmSetTranslationVectorInScreenSpace(&origin);
-            WorldTransformVertices(chunk->vertices, WorldGetCameraDistance());
+            WorldTransformVertices(chunk->vertices, WorldGetFogDistance());
             WorldActorsUpdateInChunk(chunk);
             WmSetTranslationVectorInScreenSpace(&origin);
-            WorldLoadLightMatrix();
+            WorldProjectVertices();
             WorldDrawTriangles(chunk->triangles, &chunk->triangles[chunk->numTriangles], chunk->normals,
                                WorldAllocPrims(chunk->numTriangles));
             if (previous != NULL) {
@@ -414,7 +401,7 @@ void InitWorldState(void) {
     g_WorldPlayerReady = 0;
     g_WorldPlayerChunk = NULL;
     g_WorldPlayerTriangle = NULL;
-    g_WorldBlocksLoaded = 1;
+    g_WorldMapLoadingOn = 1;
     g_WorldPlayerStep = 0;
     g_WorldPlayerStepDistance = 0;
     g_WorldBridgeBlocked = 0;
@@ -428,7 +415,7 @@ void WmAbortMapLoading(void) {
     WorldBlock* previous;
     WorldBlock* head;
 
-    g_WorldBlocksLoaded = 0;
+    g_WorldMapLoadingOn = 0;
     if (g_WorldLoadingBlock >= 0) {
         if (g_WorldBlockTimer >= g_WorldFrameSteps * BLOCK_LOADING_FRAMES) {
             previous = NULL;
@@ -458,9 +445,10 @@ void WmAbortMapLoading(void) {
     }
 }
 
-void WorldSetBlocksLoaded(void) { g_WorldBlocksLoaded = 1; }
+void WorldResumeMapLoading(void) { g_WorldMapLoadingOn = 1; }
 
-s32 WorldAreBlocksLoaded(void) { return g_WorldBlocksLoaded; }
+// Never called
+s32 WorldIsMapLoadingOn(void) { return g_WorldMapLoadingOn; }
 
 void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn) {
     VECTOR position;
@@ -477,7 +465,7 @@ void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn) {
     WmSetPcEntityAsActiveEntity();
     WmGetPosFromPcEntity(&position);
     WmGetPos2FromPcEntity(&previous);
-    if (g_WorldBlocksLoaded != 0) {
+    if (g_WorldMapLoadingOn != 0) {
         offset.vx = offset.vy = 0;
         offset.vz = -LOOK_AHEAD;
         WmRotateVectorByYAngle(&offset, -angle);

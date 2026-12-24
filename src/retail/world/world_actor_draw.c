@@ -11,13 +11,8 @@ extern s16 g_WorldPlayerRoll;
 #define TERRAINS_WITH_SHADOW 0x311B6F05
 #define MODELS_PARTY (1 << MODEL_CLOUD | 1 << MODEL_TIFA | 1 << MODEL_CID)
 
-extern s32 g_WorldFallStep;
-extern s32 g_WorldBuggyPitch;
-extern s32 g_WorldBuggyRoll;
-
 extern s32 g_WorldBuggyAnimation;
 
-void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WorldGetGroundNormal(VECTOR* normal);
 void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 animation, s16 frame, SVECTOR* rotation);
 void WorldActorStartSprites(WorldActor* actor, s32 isMoving);
@@ -68,7 +63,7 @@ s32 WmGetHorizonCurveDrop(s32 x, s32 z) {
     gte_stszotz(&depth);
     gte_stsxy2(&screen);
     screenX = screen;
-    depth -= WorldGetCameraDistance();
+    depth -= WorldGetFogDistance();
     depth = depth > 0 ? ((depth * depth) >> 12) + ((screenX * screenX) >> 10) : 0;
     return depth >> 2;
 }
@@ -178,7 +173,7 @@ void WorldActorDraw(WorldActor* actor) {
     x = z = 0;
     rotation.vx = rotation.vy = rotation.vz = 0;
     drop = 0;
-    if (actor->flags & ACTOR_DISABLED && actor == g_WorldPlayer) {
+    if (actor->flags & ACTOR_FLIES && actor == g_WorldPlayer) {
         model->rotationX = g_WorldPlayerTilt - 64;
         model->rotationZ = model->rotationY = 0;
         model->translationX = 0;
@@ -248,7 +243,7 @@ void WorldActorDraw(WorldActor* actor) {
         actor->frameTime %= actor->speed >> 4;
     }
     if (actor->model == MODEL_HIGHWIND) {
-        if (actor->flags & ACTOR_DISABLED) {
+        if (actor->flags & ACTOR_FLIES) {
             actor->speed = DEFAULT_SPEED;
         } else if (actor->speed) {
             actor->speed++;

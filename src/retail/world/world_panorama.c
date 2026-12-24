@@ -9,10 +9,6 @@
 // Corners of the quads. The horizon needs a second one when the end of the texture is on the screen
 enum { LEFT = 0, REPEAT = 2, MIDDLE = 4, RIGHT = 6, METEOR_LEFT = 8, METEOR_RIGHT = 10, NUM_CORNERS = 12 };
 
-extern CVECTOR g_WorldSkyTop;
-extern CVECTOR g_WorldSkyBottom;
-extern POLY_G4 g_WorldSky[2];
-extern DR_MODE g_WorldSkyModes[2];
 extern s32 g_WorldHorizonY;
 extern POLY_FT4 g_WorldHorizon[2][3];
 extern POLY_FT4 g_WorldMeteor[2];
@@ -20,10 +16,7 @@ extern s32 g_WorldMeteorVisible;
 extern s32 g_WorldHorizonScroll;
 extern s32 g_WorldHorizonAngle;
 
-extern WorldLight* g_WorldActiveLight;
-
 OT_TYPE* WorldGetSkyOt(void);
-void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 
 #define SET_CORNERS(poly, left, right)                                                                                 \
     (poly)->x0 = out[left].vx;                                                                                         \
@@ -167,7 +160,7 @@ void WorldHorizonDraw(s16 angle) {
     if (ot == NULL) {
         return;
     }
-    distance = WorldGetCameraDistance();
+    distance = WorldGetFogDistance();
     if (distance == 0) {
         distance = 1;
     }

@@ -3,14 +3,8 @@
 #include "world_chunk.h"
 
 #define BLOCK_DATA 0x80156000
-#define BLOCK_BYTES 0xB800
-#define BLOCK_SECTORS 23
-#define BLOCK_COLUMNS 9
 #define BLOCK_ROWS 7
-#define BLOCK_LOADING_FRAMES 5
 #define MAP_BLOCK_SIZE (4 * CHUNK_SIZE)
-#define CHUNK_COLUMNS 36
-#define CHUNK_ROWS 28
 #define CHUNK_BYTES 0x1200
 #define NUM_BLOCKS 9
 #define NUM_BLOCK_REQUESTS 20
@@ -26,30 +20,16 @@ typedef struct WorldChunkRequest {
 } WorldChunkRequest;
 
 extern s32 g_WorldBlockData;
-extern WorldBlock* g_WorldWaitingBlocks;
-extern WorldBlock* g_WorldLoadedBlocks;
 extern WorldBlock g_WorldBlockRequests[NUM_BLOCK_REQUESTS];
-extern WorldBlock* g_WorldFreeBlockRequests;
-extern WorldBlock* g_WorldWaitingBlockRequests;
-extern s32 g_WorldBlockTimer; // frames until its triangles are unpacked
-extern s32 g_WorldWaitingFrames;
 extern s32 g_WorldFileBlock;
-extern s32 g_WorldLoadingBlock;
-extern s32 g_WorldProgress;
 extern WorldChunkRequest g_WorldChunkRequests[NUM_CHUNK_REQUESTS];
 extern WorldChunkRequest* g_WorldFreeChunkRequests;
 extern WorldChunkRequest* g_WorldWaitingChunkRequests;
-extern s32 g_WorldChunksFilled;
 extern u8 g_WorldChunkData[NUM_CHUNKS][CHUNK_BYTES];
 extern WorldChunk g_WorldChunkPool[NUM_CHUNKS];
-extern WorldChunk* g_WorldFreeChunks;
-extern WorldChunk* g_WorldWaitingChunks;
-extern WorldChunk* g_WorldChunks;
 
-WorldBlock* WmAssignRegionToNode(WorldBlock* request);
 WorldBlock* WorldAllocBlock(void);
 void WmMapLoadFinishedCallback(void);
-void WmRemoveMutexPriority(s16 priority);
 void WmStartLoadingMapFileBlock(WorldBlock* node);
 void WorldRequestChunksOfBlock(WorldBlock* block);
 
