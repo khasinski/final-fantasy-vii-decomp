@@ -196,7 +196,7 @@ typedef struct {
     s16 pad16[3];
     s16 duration;
     s16 delay;
-} TifaBlowPuff;
+} TifaBlowDrop;
 
 // The slot of g_BattleEffectSlots, by task
 typedef union {
@@ -213,7 +213,7 @@ typedef union {
     TifaThrownEffect thrown;
     TifaBlowDolphin dolphin;
     TifaBlowSplash splash;
-    TifaBlowPuff puff;
+    TifaBlowDrop drop;
 } TifaEffect;
 
 extern TifaEffect g_BattleEffectSlots[];

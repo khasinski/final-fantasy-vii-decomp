@@ -6,11 +6,11 @@
 
 #define SHARD g_MagicSealShards[faces]
 #define FADE_FRAMES 8
-#define FRONT_FACES 128 // they are wound the other way round
+#define INNER_FACES 128 // the inner sides, then the outer sides of the same triangles, wound the other way round
 
 extern MagicShard g_MagicSealShards[];
 
-// Every face starts away from the model, somewhere along its normal, and has to get back.
+// Every face starts outside the model, somewhere along its normal, and has to get back.
 static ModelFaceFT4* ScatterFaces(ShatterWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
     s32 i;
@@ -36,7 +36,7 @@ static ModelFaceFT4* ScatterFaces(ShatterWork* work, u8* pool, u16* list) {
         step = distance / FLIGHT_FRAMES;
         OuterProduct12(&work->edges[0], &work->edges[1], &work->normal);
         VectorNormal(&work->normal, &work->normal);
-        if (i < FRONT_FACES) {
+        if (i < INNER_FACES) {
             work->normal.vx = -work->normal.vx;
             work->normal.vy = -work->normal.vy;
             work->normal.vz = -work->normal.vz;
