@@ -541,7 +541,7 @@ void ChocoboDealPrizes(void) {
     g_ChocoboFocusRacer = 0;
 }
 
-// The tickets are squares, on the board and in the textures. The width of a ticket is counted from its middle.
+// The distance of the tickets on the board and the size of their pictures. The width is counted from the middle.
 #define TICKET_SIZE 34
 #define TICKET_OPEN_WIDTH 16
 

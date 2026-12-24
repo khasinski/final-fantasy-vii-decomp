@@ -715,15 +715,15 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
 
 // The light command stores each signed colour bias as a little-endian pair. The braces are part of the match:
 // their notes make GCC keep the constants of the loop in registers.
-#define SET_LIGHT_CHANNEL(channel, value)                \
-    {                                                    \
-        g_ChocoboLightParams[(channel) * 2] = (value);   \
+#define SET_LIGHT_CHANNEL(channel, value)                       \
+    {                                                           \
+        g_ChocoboLightParams[(channel) * 2] = (value);          \
         g_ChocoboLightParams[(channel) * 2 + 1] = (value) >> 8; \
     }
-#define SET_MODEL_LIGHT(red, green, blue)                \
-    SET_LIGHT_CHANNEL(0, red)                            \
-    SET_LIGHT_CHANNEL(1, green)                          \
-    SET_LIGHT_CHANNEL(2, blue)                           \
+#define SET_MODEL_LIGHT(red, green, blue)                       \
+    SET_LIGHT_CHANNEL(0, red)                                   \
+    SET_LIGHT_CHANNEL(1, green)                                 \
+    SET_LIGHT_CHANNEL(2, blue)                                  \
     g_ChocoboLightParams[6] = KAWAI_LIGHT_ALL
 
 // A coordinate of racer c on its lane at an edge of the course. laneWeight is the share of the side p0 and otherLane
