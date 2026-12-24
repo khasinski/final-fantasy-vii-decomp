@@ -573,7 +573,7 @@
         ".bss": "0x80069584",
         ".data": "0x80049040",
         ".rodata": "0x80010300",
-        ".sdata": "0x80062c04",
+        ".sdata": "0x80062bf0",
         ".text": "0x8001cd80",
         "AddPrim": "0x800465cc",
         "GetClut": "0x8004646c",
@@ -5449,7 +5449,7 @@
         ".data": "0x800491ac",
         ".rodata": "0x80010314",
         ".sbss": "0x80062cf0",
-        ".sdata": "0x80062c20",
+        ".sdata": "0x80062c1c",
         ".text": "0x8001f670",
         "AddPrim": "0x800465cc",
         "AkaoExec": "0x8002da28",
@@ -10327,8 +10327,8 @@
     "src/retail/main/psxsdk/libgte/geo_00.c": {
       "size": 204,
       "addresses": {
-        ".text": "0x800398ac",
-        "rsin_tbl": "0x8004aca4"
+        ".data": "0x8004aca4",
+        ".text": "0x800398ac"
       }
     },
     "src/retail/main/psxsdk/libgte/geo_01.c": {
@@ -10356,8 +10356,8 @@
     "src/retail/main/psxsdk/libgte/ratan.c": {
       "size": 384,
       "addresses": {
-        ".text": "0x8003ca54",
-        "ratan_tbl": "0x8004fae8"
+        ".data": "0x8004fae8",
+        ".text": "0x8003ca54"
       }
     },
     "src/retail/main/psxsdk/libetc/pad.c": {
@@ -10681,22 +10681,12 @@
     "src/retail/main/psxsdk/libpress/libpress.c": {
       "size": 1764,
       "addresses": {
+        ".data": "0x8005189c",
         ".rodata": "0x80010b10",
         ".text": "0x80041d4c",
         "DMACallback": "0x8003cf58",
         "ResetCallback": "0x8003cef8",
         "exit": "0x80042b70",
-        "mdec0": "0x800519d4",
-        "mdec1": "0x800519d8",
-        "mdec_coef": "0x80051920",
-        "mdec_d0_bcr": "0x800519a8",
-        "mdec_d0_chcr": "0x800519ac",
-        "mdec_d0_madr": "0x800519a4",
-        "mdec_d1_bcr": "0x800519b4",
-        "mdec_d1_chcr": "0x800519b8",
-        "mdec_d1_madr": "0x800519b0",
-        "mdec_d_pcr": "0x800519dc",
-        "mdec_iq": "0x8005189c",
         "printf": "0x80042c00"
       }
     },
@@ -10782,6 +10772,14 @@
         "t_prim": "0x80070504",
         "tim": "0x800704f8",
         "v_ofs": "0x800704fc"
+      }
+    },
+    "src/retail/main/psxsdk/libgpu/break.c": {
+      "size": 1216,
+      "addresses": {
+        ".data": "0x80062b70",
+        ".text": "0x800482e0",
+        "_CntDrEnv": "0x80095c44"
       }
     },
     "src/retail/main/psxsdk/libcard/card.c": {
@@ -42322,7 +42320,7 @@
       },
       {
         "section": ".sdata",
-        "address": "0x80062c20",
+        "address": "0x80062c1c",
         "objects": [
           [
             0,
@@ -42334,19 +42332,19 @@
           ],
           [
             8,
-            2
-          ],
-          [
-            10,
-            1
-          ],
-          [
-            11,
-            1
+            4
           ],
           [
             12,
-            4
+            2
+          ],
+          [
+            14,
+            1
+          ],
+          [
+            15,
+            1
           ],
           [
             16,
@@ -42354,19 +42352,19 @@
           ],
           [
             20,
-            1
-          ],
-          [
-            21,
-            1
-          ],
-          [
-            22,
-            2
+            4
           ],
           [
             24,
-            4
+            1
+          ],
+          [
+            25,
+            1
+          ],
+          [
+            26,
+            2
           ],
           [
             28,
@@ -42382,6 +42380,10 @@
           ],
           [
             40,
+            4
+          ],
+          [
+            44,
             4
           ]
         ],
@@ -43176,23 +43178,11 @@
       },
       {
         "section": ".sdata",
-        "address": "0x80062c04",
+        "address": "0x80062bf0",
         "objects": [
           [
             0,
-            2
-          ],
-          [
-            2,
-            2
-          ],
-          [
-            4,
-            2
-          ],
-          [
-            6,
-            2
+            8
           ],
           [
             8,
@@ -43208,6 +43198,34 @@
           ],
           [
             20,
+            2
+          ],
+          [
+            22,
+            2
+          ],
+          [
+            24,
+            2
+          ],
+          [
+            26,
+            2
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ],
+          [
+            40,
             4
           ]
         ],
@@ -43293,17 +43311,6 @@
           ],
           [
             36,
-            4
-          ]
-        ],
-        "symbols": {}
-      },
-      {
-        "section": ".sdata",
-        "address": "0x80062bf4",
-        "objects": [
-          [
-            40,
             4
           ]
         ],
@@ -76640,6 +76647,32 @@
         "symbols": {}
       }
     ],
+    "src/retail/main/psxsdk/libgte/geo_00.c": [
+      {
+        "section": ".data",
+        "address": "0x8004aca4",
+        "objects": [
+          [
+            0,
+            2050
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgte/ratan.c": [
+      {
+        "section": ".data",
+        "address": "0x8004fae8",
+        "objects": [
+          [
+            0,
+            2050
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
     "src/retail/main/psxsdk/libcd/event.c": [
       {
         "section": ".rodata",
@@ -76648,6 +76681,31 @@
           [
             0,
             21
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/cdrom.c": [
+      {
+        "section": ".data",
+        "address": "0x800513e8",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
           ]
         ],
         "symbols": {}
@@ -76998,10 +77056,185 @@
         "symbols": {}
       }
     ],
+    "src/retail/main/psxsdk/libcd/c_002.c": [
+      {
+        "section": ".data",
+        "address": "0x8005178c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
     "src/retail/main/psxsdk/libcd/c_003.c": [
       {
         "section": ".data",
         "address": "0x8005179c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_004.c": [
+      {
+        "section": ".data",
+        "address": "0x800517ac",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_005.c": [
+      {
+        "section": ".data",
+        "address": "0x800517bc",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_007.c": [
+      {
+        "section": ".data",
+        "address": "0x800517cc",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_008.c": [
+      {
+        "section": ".data",
+        "address": "0x800517dc",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_009.c": [
+      {
+        "section": ".data",
+        "address": "0x800517ec",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_010.c": [
+      {
+        "section": ".data",
+        "address": "0x800517fc",
         "objects": [
           [
             0,
@@ -77114,6 +77347,35 @@
           [
             72,
             4
+          ],
+          [
+            76,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_015.c": [
+      {
+        "section": ".data",
+        "address": "0x8005185c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
           ]
         ],
         "symbols": {}
@@ -77223,6 +77485,81 @@
           [
             156,
             13
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x8005189c",
+        "objects": [
+          [
+            0,
+            132
+          ],
+          [
+            132,
+            132
+          ],
+          [
+            264,
+            4
+          ],
+          [
+            268,
+            4
+          ],
+          [
+            272,
+            4
+          ],
+          [
+            276,
+            4
+          ],
+          [
+            280,
+            4
+          ],
+          [
+            284,
+            4
+          ],
+          [
+            288,
+            4
+          ],
+          [
+            292,
+            4
+          ],
+          [
+            296,
+            4
+          ],
+          [
+            300,
+            4
+          ],
+          [
+            304,
+            4
+          ],
+          [
+            308,
+            4
+          ],
+          [
+            312,
+            4
+          ],
+          [
+            316,
+            4
+          ],
+          [
+            320,
+            4
           ]
         ],
         "symbols": {}
@@ -77899,6 +78236,35 @@
           [
             284,
             25
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgpu/break.c": [
+      {
+        "section": ".data",
+        "address": "0x80062b70",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
           ]
         ],
         "symbols": {}
