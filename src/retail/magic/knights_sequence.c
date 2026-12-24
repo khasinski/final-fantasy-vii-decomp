@@ -79,6 +79,7 @@ void MagicUpdateKnights(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < 5) {
+            // wait
         } else if ((frame -= 5) < 20) {
             if (frame == 10) {
                 BattleEffectRegister(MagicUpdatePortal);
@@ -126,6 +127,7 @@ void MagicUpdateKnights(void) {
                 LOAD_KNIGHT(1);
             }
         } else if ((frame -= 25) < 5) {
+            // wait
         } else if ((frame -= 5) < 5) {
             if (frame == 0) {
                 START_KNIGHT(MagicUpdateFirstKnight);
@@ -135,6 +137,7 @@ void MagicUpdateKnights(void) {
                 LOAD_KNIGHT(2);
             }
         } else if ((frame -= 49) < 0) {
+            // wait
         } else if ((frame -= 0) < 32) {
             if (frame == 0) {
                 START_KNIGHT(MagicUpdateKnight2);
@@ -169,6 +172,7 @@ void MagicUpdateKnights(void) {
                 LOAD_KNIGHT(5);
             }
         } else if ((frame -= 30) < 0) {
+            // wait
         } else if ((frame -= 0) < 35) {
             if (frame == 0) {
                 START_KNIGHT(MagicUpdateKnight5);
@@ -224,6 +228,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicStartTunnelCore);
             }
         } else if ((frame -= 108) < 0) {
+            // wait
         } else if ((frame -= 0) < 9) {
             if (frame == 0) {
                 START_KNIGHT(MagicUpdateKnight10);
@@ -237,6 +242,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicStartOutwardRays);
             }
         } else if ((frame -= 57) < 0) {
+            // wait
         } else if ((frame -= 0) < 10) {
             if (frame == 0) {
                 START_KNIGHT(MagicUpdateKnight11);
@@ -247,12 +253,14 @@ void MagicUpdateKnights(void) {
                 LOAD_KNIGHT(12);
             }
         } else if ((frame -= 51) < 0) {
+            // wait
         } else if ((frame -= 0) < 11) {
             if (frame == 0) {
                 START_KNIGHT(MagicUpdateKnight12);
                 MagicDelaySounds(30, 0x2CA, 0x2CB, 0);
             }
         } else if ((frame -= 11) < 60) {
+            // wait
         } else if ((frame -= 60) < 15) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2CC);
@@ -260,6 +268,7 @@ void MagicUpdateKnights(void) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2CE);
             }
         } else if ((frame -= 15) < 15) {
+            // wait
         } else if ((frame -= 15) < 15) {
             if (frame == 1) {
                 LOAD_KNIGHT(13);
@@ -270,11 +279,17 @@ void MagicUpdateKnights(void) {
                 MagicDelaySounds(5, 0x2CF, 0x2D0, 0x2D1);
             }
         } else if ((frame -= 48) < 18) {
+            // wait
         } else if ((frame -= 18) < 54) {
+            // wait
         } else if ((frame -= 54) < 10) {
+            // wait
         } else if ((frame -= 10) < 5) {
+            // wait
         } else if ((frame -= 5) < 5) {
+            // wait
         } else if ((frame -= 5) < 5) {
+            // wait
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
                 g_BattleStageTint.level = 0;
@@ -289,7 +304,9 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicDrawShatter);
             }
         } else if ((frame -= 10) < 10) {
+            // wait
         } else if ((frame -= 10) < 10) {
+            // wait
         } else if ((frame -= 10) < 45) {
             if (frame == 10) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2D8);

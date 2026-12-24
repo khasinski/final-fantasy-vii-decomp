@@ -54,11 +54,13 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14C, 0x14D, 0x14E);
             }
         } else if ((frame -= 25) < 20) {
+            // wait
         } else if ((frame -= 20) < 15) {
             if (frame == 10) {
                 MagicSetShake(10, 0);
             }
         } else if ((frame -= 15) < 10) {
+            // wait
         } else if ((frame -= 10) < 10) {
             if (frame == 9) {
                 MagicRenderGround(&g_MagicSecondGround, &g_MagicGroundRect);
@@ -74,13 +76,16 @@ void MagicUpdateSequence(void) {
                 MagicSetShake(0, 0);
             }
         } else if ((frame -= 30) < 5) {
+            // wait
         } else if ((frame -= 5) < 15) {
             if (frame == 0) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14F, 0x150, 0x151);
             }
         } else if ((frame -= 15) < 10) {
+            // wait
         } else if ((frame -= 10) < 5) {
+            // wait
         } else if ((frame -= 5) < 15) {
             if (frame == 0) {
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

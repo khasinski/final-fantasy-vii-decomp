@@ -62,7 +62,6 @@ static void DebugPutString(u8* text) {
 
 // Moves the field to the end of the line
 static void DebugFlushField(void) {
-    s32 unused[1];
     s32 i;
 
     for (i = 0; i < g_DebugFieldLength; i++) {
@@ -72,7 +71,6 @@ static void DebugFlushField(void) {
 
 // Fills the line with what the field lacks to the width
 static void DebugPadOutput(u8 c, s32 width) {
-    s32 unused[1];
     s32 i;
 
     if (!(g_DebugFieldLength < width)) {

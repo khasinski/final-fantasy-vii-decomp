@@ -50,6 +50,7 @@ void MagicUpdateAlexander(void) {
     }
     frame = effect->frame;
     if (frame < START_FRAMES) {
+        // wait
     } else if ((frame -= START_FRAMES) < PIT_FRAMES) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawPit);
@@ -85,6 +86,7 @@ void MagicUpdateAlexander(void) {
             BattleEffectRegister((void (*)(void))MagicSpawnFallingSmoke);
         }
     } else if ((frame -= SMOKE_FRAMES) < WAIT_FRAMES) {
+        // wait
     } else if ((frame -= WAIT_FRAMES) < LANDING_FRAMES) {
         if (frame == 24) {
             // He comes down on his feet: a ring of dust around each of them.

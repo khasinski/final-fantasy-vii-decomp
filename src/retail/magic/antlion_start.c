@@ -28,8 +28,7 @@ void MagicUpdateAntlion(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame < START_DELAY) {
-        } else {
+        if (frame >= START_DELAY) {
             frame -= START_DELAY;
             if (frame < PIT_OPEN_FRAMES) {
                 if (frame == 0) {
@@ -42,11 +41,9 @@ void MagicUpdateAntlion(void) {
                 }
             } else {
                 frame -= PIT_OPEN_FRAMES;
-                if (frame < PIT_STAY_FRAMES) {
-                } else {
+                if (frame >= PIT_STAY_FRAMES) {
                     frame -= PIT_STAY_FRAMES;
-                    if (frame < PIT_CLOSE_FRAMES) {
-                    } else {
+                    if (frame >= PIT_CLOSE_FRAMES) {
                         g_BattleMenuLocked = 0;
                         effect->startFrame = EFFECT_DONE;
                         BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0, 0, 0);

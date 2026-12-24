@@ -117,6 +117,7 @@ void MagicUpdateAttack(void) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x239, 0x23A, 0x23B);
         }
     } else if ((frame -= 50) < 25) {
+        // wait
     } else if ((frame -= 25) < 40) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawHorizon);
@@ -126,6 +127,7 @@ void MagicUpdateAttack(void) {
             child->pos.vz = -904;
         }
     } else if ((frame -= 40) < 20) {
+        // wait
     } else if ((frame -= 20) < WAIT_LENGTH) {
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);

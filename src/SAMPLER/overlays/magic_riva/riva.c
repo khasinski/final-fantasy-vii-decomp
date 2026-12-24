@@ -3950,7 +3950,9 @@ static void RivaAnimationUpdate(void) {
                 event->Pos.vz = rcos(riva_caster_model->rootRot.vy);
             }
         } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
+            // summon appears
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
+            // summon appears
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             if (frame == 0) {
                 g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
@@ -3963,6 +3965,7 @@ static void RivaAnimationUpdate(void) {
                 AkaoExec();
             }
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
+            // wait
         } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderWave)];

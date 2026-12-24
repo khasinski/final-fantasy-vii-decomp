@@ -338,13 +338,16 @@ void MagicUpdateRiva(void) {
                 event->u.rotY = g_MagicSceneRotation.vy + 0x800;
             }
         } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
+            // summon appears
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
+            // summon appears
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xE);
                 BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x11);
             }
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
+            // wait
         } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
             if (frame == 0) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];

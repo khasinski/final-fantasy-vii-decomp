@@ -41,8 +41,8 @@ void AkaoStart(u32* instrAll, u32* instrDat) {
     g_AkaoConfig = (AkaoConfig*)&g_AkaoCommandQueue[AKAO_COMMAND_QUEUE_SIZE];
     g_AkaoSavedConfigs = g_AkaoConfig + 1;
     g_AkaoMusicBuffer = (s32*)(g_AkaoSavedConfigs + 2);
-    g_AkaoEffectsAll = (u16*)((u8*)g_AkaoMusicBuffer + AKAO_MUSIC_SIZE);
-    g_AkaoEffectsAllSeq = (u8*)g_AkaoEffectsAll + AKAO_EFFECTS_SEQ;
+    g_AkaoEffectsAll = (u16*)(g_AkaoMusicBuffer + AKAO_MUSIC_SIZE / sizeof(s32));
+    g_AkaoEffectsAllSeq = (u8*)(g_AkaoEffectsAll + AKAO_EFFECTS_SEQ / sizeof(u16));
 
     SpuInitMalloc(4, g_AkaoSpuMallocRec);
     SpuMallocWithStartAddr(0x77000, 0x2000);

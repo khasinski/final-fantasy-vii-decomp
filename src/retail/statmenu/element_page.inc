@@ -42,7 +42,7 @@ static void DrawElementPage(s32 x, s32 y) {
                         break;
                     }
                 }
-                label = (u8*)g_StatElementNames + index;
+                label = g_StatElementNames[0] + index;
                 if (SysGetSingleStringWidth(label) + labelX > 350) {
                     labelY += PAGE_LINE_HEIGHT;
                     labelX = x + ELEMENT_MARGIN;

@@ -702,7 +702,9 @@ static void Choco0AnimationUpdate(void) {
                               SFX_CHOCO0_RUN_3);
         }
     } else if ((frame -= 20) < 20) {
+        // wait
     } else if ((frame -= 20) < 20) {
+        // wait
     } else if ((frame -= 20) < 20) {
         if (frame == 0) {
             BattleEffectRegister(Choco0RenderBoom);
@@ -724,6 +726,7 @@ static void Choco0AnimationUpdate(void) {
             BattleEffectRegister(Choco0RenderSwirlEyes);
         }
     } else if ((frame -= 25) < 5) {
+        // wait
     } else if ((frame -= 5) < 20) {
         if (frame == 18) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

@@ -111,17 +111,24 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 30) < 15) {
             // Nothing new starts in the next seven acts, only their lengths count.
         } else if ((frame -= 15) < 10) {
+            // wait
         } else if ((frame -= 10) < 15) {
+            // wait
         } else if ((frame -= 15) < 20) {
+            // wait
         } else if ((frame -= 20) < 20) {
+            // wait
         } else if ((frame -= 20) < 20) {
+            // wait
         } else if ((frame -= 20) < 30) {
+            // wait
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnStreaks);
                 BattleEffectRegister(MagicDrawFlareCore);
             }
         } else if ((frame -= 30) < 15) {
+            // wait
         } else if ((frame -= 15) < 90) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnRings);

@@ -51,6 +51,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21A, 0x21B, 0x21C);
             }
         } else if ((frame -= 50) < 10) {
+            // wait
         } else if ((frame -= 10) < 10) {
             if (frame == 9) {
                 event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
@@ -67,6 +68,7 @@ void MagicUpdateSequence(void) {
                 child->velocity = g_MagicFlarePosB;
             }
         } else if ((frame -= 15) < 30) {
+            // wait
         } else if ((frame -= 30) < 35) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21D, 0x21E, 0x21F);
@@ -88,7 +90,9 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnDebrisRocks);
             }
         } else if ((frame -= 30) < 20) {
+            // wait
         } else if ((frame -= 20) < 30) {
+            // wait
         } else if ((frame -= 30) < 35) {
             if (frame == 34) {
                 BattleWaitCdrom();

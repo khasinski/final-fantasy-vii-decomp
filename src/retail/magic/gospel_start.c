@@ -40,8 +40,11 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x242);
             }
         } else if ((frame -= 14) < 8) {
+            // wait
         } else if ((frame -= 8) < 8) {
+            // wait
         } else if ((frame -= 8) < 10) {
+            // wait
         } else if ((frame -= 10) < 25) {
             if (frame == 0) {
                 BattleEffectRegister(MagicUpdateDome);
@@ -52,8 +55,11 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawBeam);
             }
         } else if ((frame -= 10) < 5) {
+            // wait
         } else if ((frame -= 5) < 5) {
+            // wait
         } else if ((frame -= 5) < 20) {
+            // wait
         } else if ((frame -= 20) < 10) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawBeamEnd);
@@ -82,6 +88,7 @@ void MagicUpdateSequence(void) {
                 }
             }
         } else if ((frame -= 10) < 20) {
+            // wait
         } else if ((frame -= 20) < 30) {
             if (frame == 0) {
                 BattleEffectRegister(MagicAddColumns);

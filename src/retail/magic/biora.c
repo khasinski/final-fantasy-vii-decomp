@@ -22,6 +22,7 @@ void MagicDrawBlob(void) {
         g_MagicBlobMatrix.m[0][0] = g_MagicBlobMatrix.m[0][0] * frame / 5;
         g_MagicBlobMatrix.m[1][1] = g_MagicBlobMatrix.m[1][1] * effect->frame / 5;
     } else if ((frame -= 5) < 20) {
+        // wait
     } else if ((frame -= 20) < 5) {
         g_MagicBlobMatrix.m[0][0] = g_MagicBlobMatrix.m[0][0] * (5 - frame) / 5;
         g_MagicBlobMatrix.m[1][1] = g_MagicBlobMatrix.m[1][1] * (5 - frame) / 5;

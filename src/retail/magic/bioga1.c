@@ -27,6 +27,7 @@ void MagicDrawLayer(void) {
         g_MagicLayerMatrix.m[0][0] = g_MagicLayerMatrix.m[0][0] * effect->frame / 5;
         g_MagicLayerMatrix.m[1][1] = g_MagicLayerMatrix.m[1][1] * effect->frame / 5;
     } else if ((frame -= 5) < 20) {
+        // wait
     } else if ((frame -= 20) < 10) {
         g_MagicLayerMatrix.m[0][0] = g_MagicLayerMatrix.m[0][0] * (10 - frame) / 10;
         g_MagicLayerMatrix.m[1][1] = g_MagicLayerMatrix.m[1][1] * (10 - frame) / 10;

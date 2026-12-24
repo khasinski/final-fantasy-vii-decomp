@@ -55,6 +55,7 @@ void MagicUpdateAttack(void) {
                 child->pos.vz = 0;
             }
         } else if ((frame -= 20) < 20) {
+            // wait
         } else if ((frame -= 20) < 15) {
             if (frame == 0) {
                 MagicStartColorLerp(&g_MagicStageColors[1], 5);

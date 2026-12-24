@@ -56,6 +56,7 @@ void MagicUpdateAttack(void) {
     }
     frame = effect->frame;
     if (frame < 5) {
+        // wait
     } else if ((frame -= 5) < 65) {
         if (frame == 0) {
             BattleEffectRegister(MagicDrawSky);
@@ -74,6 +75,7 @@ void MagicUpdateAttack(void) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x253, 0x254, 0x255);
         }
     } else if ((frame -= 65) < 15) {
+        // wait
     } else if ((frame -= 15) < 15) {
         if (frame == 14) {
             BattleEffectRegister(MagicUpdateRider);
@@ -84,6 +86,7 @@ void MagicUpdateAttack(void) {
             BattleEffectRegister(MagicUpdateMist);
         }
     } else if ((frame -= 15) < 15) {
+        // wait
     } else if ((frame -= 15) < 60) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnDust);
@@ -94,7 +97,9 @@ void MagicUpdateAttack(void) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x258, 0x259, 0x25A);
         }
     } else if ((frame -= 15) < 25) {
+        // wait
     } else if ((frame -= 25) < 20) {
+        // wait
     } else if ((frame -= 20) < 12) {
         if (frame == 11) {
             MagicStartZoom(0x80, 0x80, 18);

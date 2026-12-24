@@ -286,7 +286,9 @@ void MagicUpdateSiva(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x264, 0x265, 0x266);
             }
         } else if ((frame -= SNOW_LENGTH) < APPEAR_LENGTH) {
+            // summon appears
         } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
+            // summon appears
         } else if ((frame -= TURN_LENGTH) < CHANT_LENGTH) {
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x267, 0x268);
@@ -297,6 +299,7 @@ void MagicUpdateSiva(void) {
                 BattleEffectRegister(MagicUpdateHandForces);
             }
         } else if ((frame -= REACH_LENGTH) < PAUSE_LENGTH) {
+            // wait
         } else if ((frame -= PAUSE_LENGTH) < GATHER_LENGTH) {
             if (frame == 0) {
                 BattleEffectRegister(MagicUpdateGather);
@@ -340,6 +343,7 @@ void MagicUpdateSummon(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < SUMMON_WAIT_LENGTH) {
+            // wait
         } else if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);

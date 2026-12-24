@@ -633,6 +633,7 @@ void MagicUpdateAttack(void) {
             SPAWN_GLINT(child, pos, placed, flag);
         }
     } else if ((frame -= FIRST_ARC_LENGTH) < PAUSE_LENGTH) {
+        // wait
     } else if ((frame -= PAUSE_LENGTH) < ARCS_LENGTH) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnArcs);
