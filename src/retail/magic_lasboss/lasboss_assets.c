@@ -19,6 +19,6 @@ s32 g_LasbossChargeModel[] = {
 #include "magic_lasboss/g_LasbossChargeModel.inc"
 };
 
-s32 g_LasbossBallModel[] = {
-#include "magic_lasboss/g_LasbossBallModel.inc"
+s32 g_LasbossStarburstModel[] = {
+#include "magic_lasboss/g_LasbossStarburstModel.inc"
 };

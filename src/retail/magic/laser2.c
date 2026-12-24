@@ -63,6 +63,7 @@ void MagicDrawLaserTrails(void) {
     }
 }
 
+// A bug of the original: every target starts this task, and each of them draws and ages all the pieces.
 void MagicUpdateLaserTrails(void) {
     Laser2BeamEffect* effect = CURRENT_EFFECT;
     s16 i;
@@ -117,7 +118,7 @@ void MagicUpdateLaserBeam(void) {
     }
 }
 
-// Fires ten beams that spread to both sides and meet at the target, then shows the hits.
+// Fires ten beams that swing out to both sides and close in on the target, each at another height, then shows the hits.
 void MagicUpdateLaserMain(void) {
     SVECTOR offset;
     SVECTOR targetPos;
@@ -154,7 +155,7 @@ void MagicUpdateLaserMain(void) {
             child->pos.vy = effect->pos.vy + offset.vy;
             child->pos.vz = effect->pos.vz + offset.vz;
             child->velocity.vx = (effect->velocity.vx - child->pos.vx) / FLIGHT_FRAMES;
-            child->velocity.vy = ((s16)(height / BEAM_COUNT) * i - child->pos.vy) / FLIGHT_FRAMES;
+            child->velocity.vy = (height / BEAM_COUNT * i - child->pos.vy) / FLIGHT_FRAMES;
             child->velocity.vz = (effect->velocity.vz - child->pos.vz) / FLIGHT_FRAMES;
             if (!(i & 1)) {
                 child->angle = rand() % 512 - 0x100;
@@ -172,7 +173,7 @@ void MagicUpdateLaserMain(void) {
     }
     if (effect->frame > FLIGHT_FRAMES && effect->frame < 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
-        // original uses g_BattleHitActor instead of effect->target for the bone lookup
+        // Original bug: g_BattleHitActor instead of the target, wrong if several units are hit
         BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;

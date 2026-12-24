@@ -773,7 +773,7 @@ magic_lasboss * @ u_long tim g_MagicTexture
 magic_lasboss * *g_MagicBeam+0x0 s32 model g_LasbossBeamModel
 magic_lasboss * *g_MagicTunnel+0x0 s32 model g_LasbossTunnelModel
 magic_lasboss * *g_MagicCharge+0x0 s32 model g_LasbossChargeModel
-magic_lasboss * *g_MagicBall+0x0 s32 model g_LasbossBallModel
+magic_lasboss * *g_MagicStarburst+0x0 s32 model g_LasbossStarburstModel
 magic_lasboss2 * @ u_long tim g_MagicTexture
 magic_lasboss2 * *g_MagicCore+0x0 s32 model g_Lasboss2CoreModel
 magic_lasboss2 * *g_MagicBlast+0x0 s32 model g_Lasboss2BlastModel

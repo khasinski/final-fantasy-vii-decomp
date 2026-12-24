@@ -6,7 +6,7 @@
 extern s32 g_LasbossPrimBuffer[];
 extern u_long g_LasbossTexture[];
 extern s32 g_LasbossChargeModel[];
-extern s32 g_LasbossBallModel[];
+extern s32 g_LasbossStarburstModel[];
 extern s32 g_LasbossBeamModel[];
 extern s32 g_LasbossTunnelModel[];
 
@@ -24,7 +24,7 @@ static SPRITE_ANIM_OF(1, 4) s_SparkAnim = {
     },
 };
 
-// g_MagicBurstFrameCount is its number of frames.
+// g_MagicBoltFrameCount is its number of frames.
 static struct {
     s32 mark;
     s32 frameCount;
@@ -32,7 +32,7 @@ static struct {
     SPRITE_FRAME_OF(7) frame1;
     SPRITE_FRAME_OF(4) frame2;
     SPRITE_FRAME_OF(5) frame3;
-} s_BurstAnim = {
+} s_BoltAnim = {
     SPRITE_ANIM_MARK, 4,
     {0, 8, {
         SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 0, PAGE(1, 768, 0), PALETTE(0), 32, 32, 32, 32),
@@ -75,7 +75,7 @@ static struct {
     SPRITE_FRAME_OF(4) frame0to4[5];
     SPRITE_FRAME_OF(3) frame5to6[2];
     SPRITE_FRAME_OF(2) frame7;
-} s_ImpactExactAnim = {
+} s_ChargeSparkAnim = {
     SPRITE_ANIM_MARK, 8,
     {
         {0, 4, {
@@ -314,15 +314,15 @@ s16 g_MagicCameraScript[] = {
 // Where the primitives of a frame go, in turn
 void* g_MagicPageTable[2] = {g_LasbossPrimBuffer, g_LasbossTexture};
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicBurst = {(SpriteAnim*)&s_BurstAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ChargeSparkAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBolt = {(SpriteAnim*)&s_BoltAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicCharge = {g_LasbossChargeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicSparkVelocity = {0, 0, -300};
 SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-VECTOR g_MagicBallScale = {0x6000, 0x6000, 0x6000};
-ModelRenderDesc g_MagicBall = {
-    g_LasbossBallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+VECTOR g_MagicStarburstScale = {0x6000, 0x6000, 0x6000};
+ModelRenderDesc g_MagicStarburst = {
+    g_LasbossStarburstModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 VECTOR g_MagicBeamScale = {0x1800, 0x3000, 0x1800};
 SVECTOR g_MagicBeamRotation = {0x400, 0x800, 0};
