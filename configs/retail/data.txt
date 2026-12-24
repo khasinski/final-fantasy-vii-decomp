@@ -916,13 +916,20 @@ src/retail/namemenu/namemenu.c
 src/retail/world/world_state.c
 src/retail/main/psxsdk/libspu/s_ini.c
 src/retail/main/psxsdk/libspu/spu.c
+src/retail/main/psxsdk/libspu/s_si.c
+src/retail/main/psxsdk/libspu/s_sca.c
+src/retail/main/psxsdk/libspu/s_svva.c
 src/retail/main/psxsdk/libspu/s_m.c
 src/retail/main/psxsdk/libspu/s_rmp.c
+src/retail/main/psxsdk/libcd/event.c
 src/retail/main/psxsdk/libcd/sys.c
 src/retail/main/psxsdk/libcd/bios.c
 src/retail/main/psxsdk/libcd/iso9660.c
+src/retail/main/psxsdk/libcd/type.c
+src/retail/main/psxsdk/libcd/c_003.c
 src/retail/main/psxsdk/libcd/c_011.c
 src/retail/main/psxsdk/libcd/cdread.c
+src/retail/main/psxsdk/libpress/libpress.c
 src/retail/main/psxsdk/libetc/vsync.c
 src/retail/main/psxsdk/libetc/intr.c
 src/retail/main/psxsdk/libetc/intr_vb.c
@@ -930,3 +937,6 @@ src/retail/main/psxsdk/libetc/intr_dma.c
 src/retail/main/psxsdk/libetc/vmode.c
 src/retail/main/psxsdk/libapi/counter.c
 src/retail/main/psxsdk/libc2/sprintf.c
+src/retail/main/psxsdk/libgpu/sys.c
+src/retail/main/psxsdk/libgpu/prim.c
+src/retail/main/psxsdk/libgpu/tmd.c
