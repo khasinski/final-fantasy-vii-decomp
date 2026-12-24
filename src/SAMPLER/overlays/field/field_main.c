@@ -139,7 +139,7 @@ void FieldMain(void) {
             FieldEventInit(&g_FieldState, g_FieldEntity, FIELD_SCRIPTS);
             g_FieldEntity[g_PlayerModelId].Dir = g_FieldState.pcDirection;
         } else {
-            g_FieldState.movieCommandState = MOVCMD_DONE;
+            g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         while (SystemCdromReadChain()) {
         }

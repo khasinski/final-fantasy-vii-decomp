@@ -4,22 +4,21 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-struct FieldRain {
+typedef struct {
     SVECTOR p1;
     SVECTOR p2;
     s16 wait;
     s16 rndSeed;
     s16 z;
     s16 render;
-};
+} FieldRain;
 
-struct FieldRain g_FieldRain[64];
+FieldRain g_FieldRain[64];
 u8 g_RainForce;
 
 void FieldRainInit(FieldRenderData* renderData) {
     LINE_F2* line;
     s32 i;
-    s32 adjustedIndex;
 
     for (i = 0; i < LEN(g_FieldRain); i++) {
         g_FieldRain[i].render = 0;
@@ -43,13 +42,12 @@ void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* ra
     int p;
     int flag;
     s32 i;
-    s32 j;
 
     PushMatrix();
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
 
-    for (i = 0, j = 0; i < LEN(g_FieldRain); i++) {
+    for (i = 0; i < LEN(g_FieldRain); i++) {
         if (g_FieldRain[i].render == 1) {
             RotTransPers(&g_FieldRain[i].p1, (int*)&rain->x0, &p, &flag);
             RotTransPers(&g_FieldRain[i].p2, (int*)&rain->x1, &p, &flag);
@@ -92,15 +90,15 @@ void FieldRainUpdate(void) {
                 g_FieldRain[i].wait = 7;
 
                 g_FieldRain[i].p2.vx =
-                    (g_FieldEntity[player].PosX >> 12) + g_RandomTable[g_FieldRain[i].rndSeed & 0xFF] * 12 - 1536;
+                    FROM_FIXED(g_FieldEntity[player].PosX) + g_RandomTable[g_FieldRain[i].rndSeed & 0xFF] * 12 - 1536;
 
                 seed3 = g_FieldRain[i].rndSeed * 3;
-                g_FieldRain[i].p2.vy = (g_FieldEntity[player].PosY >> 12) + g_RandomTable[seed3] * 12 - 1536;
+                g_FieldRain[i].p2.vy = FROM_FIXED(g_FieldEntity[player].PosY) + g_RandomTable[seed3] * 12 - 1536;
 
                 g_FieldRain[i].p1.vx = g_FieldRain[i].p2.vx;
                 g_FieldRain[i].p1.vy = g_FieldRain[i].p2.vy;
 
-                g_FieldRain[i].z = (g_FieldEntity[player].PosZ >> 12) - 768;
+                g_FieldRain[i].z = FROM_FIXED(g_FieldEntity[player].PosZ) - 768;
             } else {
                 g_FieldRain[i].wait = 1;
                 g_FieldRain[i].render = 0;

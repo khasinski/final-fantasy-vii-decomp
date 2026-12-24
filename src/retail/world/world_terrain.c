@@ -18,19 +18,11 @@
 
 #define NUM_ARC_TANGENTS 512 // for the ratios from 0 to 2
 
-enum { TERRAIN_ROPE_BRIDGE = 13, TERRAIN_BRIDGE = 14 };
-
 extern s32 g_WorldChocoboTerrains[5]; // for each kind
 
 s32 WmGetChocoboKind(void);
 
-extern s32 g_WorldCameraDistances[];
-extern s32 g_WorldCameraHeights[];
-extern s32 g_WorldCameraTransitionDistance;
-extern s32 g_WorldCameraPreviousView;
 extern u16 g_WorldArcTangents[NUM_ARC_TANGENTS];
-extern MATRIX g_WorldViewRotation;
-extern MATRIX g_WorldViewOffset;
 extern s16 g_WorldViewPitch;
 
 s16 WmUpdateCameraTransition(void);
@@ -47,21 +39,21 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
         isOnBridge = 1;
     }
     switch (model) {
-    case 0:
-    case 1:
-    case 2:
+    case MODEL_CLOUD:
+    case MODEL_TIFA:
+    case MODEL_CID:
         return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_ON_FOOT);
-    case 4:
+    case MODEL_WILD_CHOCOBO:
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO) && isFree;
         }
         return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO);
-    case 19:
+    case MODEL_CHOCOBO:
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, isOnBridge ? TERRAINS_BRIDGE : TERRAINS_CHOCOBO) && isFree;
         }
         return IS_ONE_OF(ground, !isOnBridge ? g_WorldChocoboTerrains[WmGetChocoboKind()] : TERRAINS_BRIDGE);
-    case 3:
+    case MODEL_HIGHWIND:
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
@@ -69,8 +61,8 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
             return TERRAIN(ground) == 0;
         }
         return 1;
-    case 5:
-        if (WmIsPcEntityPosNeedRecalculation()) {
+    case MODEL_TINY_BRONCO:
+        if (WorldPlayerIsFlying()) {
             if (WorldGetEnterState() == ENTER_LEAVES) {
                 return IS_ONE_OF(ground, TERRAINS_SHALLOW);
             }
@@ -83,27 +75,26 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
             return IS_ONE_OF(ground, TERRAINS_BEACH);
         }
         return IS_ONE_OF(ground, TERRAINS_SHALLOW);
-    case 6:
+    case MODEL_BUGGY:
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
         return IS_ONE_OF(ground, TERRAINS_BUGGY);
-    case 13:
+    case MODEL_SUBMARINE:
         if (WorldGetEnterState() == ENTER_LEAVES) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
         return IS_ONE_OF(ground, TERRAINS_SUBMARINE);
-    case 8:
+    case MODEL_CARGO_SHIP:
         return IS_ONE_OF(ground, TERRAINS_CARGO_SHIP);
-    case 100:
-        return TERRAIN(ground) == 7;
+    case MODEL_ZOLOM:
+        return TERRAIN(ground) == TERRAIN_CANYON;
     }
     return 1;
 }
 
 #define POSITION ((SVECTOR*)0x1F8003F8)
 #define GROUND(triangle) ((triangle)->ground | ((triangle)->flags << 8))
-#define SAME_CHUNK(stored, chunk) (*(s32*)&(stored)->x == *(s32*)&(chunk)->x) // x and z at once
 
 s32 WorldTriangleContains(WorldTriangle* triangle, SVECTOR* position, s32* height);
 
@@ -131,7 +122,8 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
     found = NULL;
     if (last) {
         for (stored = last; stored < &last[NUM_STORED_TRIANGLES] && result <= 0; stored++) {
-            if (stored->tri && SAME_CHUNK(stored, chunk) && WorldTriangleContains(stored->tri, v, &triangleHeight)) {
+            if (stored->tri && CHUNK_POSITION(stored) == CHUNK_POSITION(chunk) &&
+                WorldTriangleContains(stored->tri, v, &triangleHeight)) {
                 result = -1;
                 foundHeight = triangleHeight;
                 foundGround = GROUND(stored->tri);
@@ -146,9 +138,8 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
         for (triangle = chunk->triangles; triangle < &chunk->triangles[chunk->numTriangles]; triangle++) {
             if (WorldTriangleContains(triangle, v, &triangleHeight)) {
                 ground = GROUND(triangle);
-                if (model != 3 && model != 5 && g_WorldMapId != WORLD_MAP_UNDERWATER) {
-                    distance = triangleHeight - previousHeight > 0 ? triangleHeight - previousHeight
-                                                                   : previousHeight - triangleHeight;
+                if (model != MODEL_HIGHWIND && model != MODEL_TINY_BRONCO && g_WorldMapId != WORLD_MAP_UNDERWATER) {
+                    distance = DISTANCE(triangleHeight, previousHeight);
                 } else {
                     distance = triangleHeight;
                 }
@@ -200,7 +191,7 @@ void WorldSetControlMode(s32 mode) {
     g_WorldControlMode = mode;
     if (mode == 1) {
         g_WorldCameraTransitionDistance = g_WorldCameraDistances[g_WorldCameraView];
-        g_WorldCameraTransition = g_WorldCameraHeights[g_WorldCameraView];
+        g_WorldCameraTransitionPitch = g_WorldCameraPitches[g_WorldCameraView];
     }
 }
 

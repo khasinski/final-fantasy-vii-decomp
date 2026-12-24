@@ -6,6 +6,7 @@
 #define PACK_ADDR ((u8*)0x801B0000)
 #define IMAGE_ADDR ((u8*)0x801C0000)
 #define MODULE_ADDR ((u8*)0x800A0000)
+#define SCRATCHPAD_ADDR 0x1F800000
 #define TIM_HAS_CLUT 8
 
 u8 g_YamadaId[] = {'Y', 'A', 'M', 'A', '@', 'F', 'F', '7'};
@@ -52,7 +53,7 @@ void SystemCdWaitCallback(void (*cb)(void)) {
     }
 }
 
-static void SysYamadaNop(void) {}
+static void SysYamadaNop(void) {} // unused in the original
 
 // Reads the file table from INIT/YAMADA.BIN
 void SysLoadYamadaTable(void) {
@@ -144,11 +145,11 @@ void SysBattleModeReset(void) {
 
 int SysLoadKernel(void) {
 #ifdef RETAIL_JP
-    g_CurrentAction = (struct BattleCurrentAction*)0x1F800000;
+    g_CurrentAction = (struct BattleCurrentAction*)SCRATCHPAD_ADDR;
     g_BattleLoadFlags = 0;
 #else
     SysBattleModeReset();
-    g_CurrentAction = (struct BattleCurrentAction*)0x1F800000; // scratchpad
+    g_CurrentAction = (struct BattleCurrentAction*)SCRATCHPAD_ADDR; // scratchpad
 #endif
     g_FontWidths = g_FontWidthTable;
     SysLoadYamadaTable();

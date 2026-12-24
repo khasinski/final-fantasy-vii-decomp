@@ -32,12 +32,12 @@ void WorldEffectStart(WorldActor* actor, s32 effect) {
     case 20:
     case 21:
     case 22:
-        EMITTER_OFFSET->vy = WmGetCameraView() == 0 ? 600 : 300;
+        EMITTER_OFFSET->vy = WmGetCameraView() == VIEW_HIGH ? 600 : 300;
         EMITTER_OFFSET->vz = -200;
         WorldSpriteCreate(actor->angle, 0, effect, 0);
         break;
     case 23:
-        EMITTER_OFFSET->vy = WmGetCameraView() == 0 ? 600 : 300;
+        EMITTER_OFFSET->vy = WmGetCameraView() == VIEW_HIGH ? 600 : 300;
         EMITTER_OFFSET->vz = -200;
         EMITTER_SPEED->vy = 50;
         WorldSpriteCreate(actor->angle, 0, effect, 0);

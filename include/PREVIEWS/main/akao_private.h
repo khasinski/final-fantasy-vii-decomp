@@ -11,6 +11,8 @@
 #define AKAO_NUM_VOICES 24
 #define AKAO_FIRST_SFX_VOICE 16 // sound effects take the last voices from the music
 #define AKAO_NUM_SFX_VOICES 8
+#define AKAO_VOICES_ODD 0xAAAAAA
+#define AKAO_VOICES_EVEN 0x555555
 #define AKAO_STREAM_VOICE 16 // streamed sound, left and right
 
 #define AKAO_VOICES_ALL 0xFFFFFF
@@ -242,6 +244,8 @@ extern u16 g_AkaoLastHcount;    // VSync(1) horizontal count at the previous Aka
 
 extern AkaoInstrument g_AkaoInstrument[AKAO_INSTR_COUNT];
 extern u8 g_AkaoSpuMallocRec[SPU_MALLOC_RECSIZ * (4 + 1)];
+extern s32 g_AkaoFrameTimeTotal;
+extern u16 g_AkaoSlideTick;
 
 long AkaoMain(void);
 

@@ -4,9 +4,9 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-#define STEP_COUNTER 6 // u16 in Savemap.memory_bank_4
-#define BATTLE_PREEMPTIVE 4
-
+// FieldEncounters.rate: the danger grows slower with a higher rate.
+#define ENCOUNTERS_ENABLED(x) ((x) & 1)
+#define ENCOUNTER_RATE(x) (((x) & 0xFF00) >> 8)
 #define PREEMPTIVE_CHANCE(x) ((x) & 0x7F)
 #define PREEMPTIVE_MASTERED(x) (((x) & 0x80) != 0)
 #define ENCOUNTER_PROB(x) ((x) >> 10)
@@ -51,16 +51,16 @@ void FieldBattleCheck(void) {
     if (!Savemap.memory_bank_4[STEP_COUNTER] && Savemap.memory_bank_4[STEP_COUNTER + 1] != 255) {
         Savemap.memory_bank_4[STEP_COUNTER + 1]++;
     }
-    if (!(encTable->enabled & 1) || g_FieldMovieJustStarted || g_FieldState.battlesDisabled) {
+    if (!ENCOUNTERS_ENABLED(encTable->rate) || g_FieldMovieJustStarted || g_FieldState.battlesDisabled) {
         return;
     }
 
-    g_EncounterDanger += g_FieldEntity[g_PlayerModelId].MoveSpeed / ((encTable->enabled & 0xFF00) >> 8);
+    g_EncounterDanger += g_FieldEntity[g_PlayerModelId].MoveSpeed / ENCOUNTER_RATE(encTable->rate);
 
     // Do we get a pre-emptive encounter?
     rand = FieldGetRandomU8FromList();
     if (rand < PREEMPTIVE_CHANCE(g_PreemptiveRate)) {
-        g_BattleModeFlags = BATTLE_PREEMPTIVE;
+        g_BattleModeFlags = EVENT_BATTLE_PREEMPTIVE;
     } else {
         g_BattleModeFlags = 0;
     }

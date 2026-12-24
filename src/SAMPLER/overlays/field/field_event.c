@@ -62,7 +62,7 @@ u8 g_FieldEventWork[52];
 
 void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts) {
     g_pFieldState = fieldState;
-    g_FieldModels = fieldModels;
+    g_pFieldEntity = fieldModels;
     g_FieldScripts = fieldScripts;
     g_FieldDebugErrorShown = 0;
     g_FieldEventReinit = 1;
@@ -80,7 +80,7 @@ void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScrip
         InitFieldDebugPages();
         g_pFieldState->eventCmd = EVTCMD_NONE;
         g_pFieldState->eventCmdParam = 0;
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         g_pFieldState->modelCount = g_FieldScripts->numModels;
         g_pFieldState->pcModelId = 0;
         g_pFieldState->characterLock = 0;
@@ -139,26 +139,26 @@ static void FieldInitDefaultValues(void) {
         g_DebugActorTraced[i] = 0;
     }
     for (i = 0; i < g_FieldScripts->numModels; i++) {
-        g_FieldModels[i].charId = 0;
-        g_FieldModels[i].PosX = 0;
-        g_FieldModels[i].PosY = 0;
-        g_FieldModels[i].PosZ = 0;
-        g_FieldModels[i].PosI = 0;
-        g_FieldModels[i].MoveEndI = 0;
-        g_FieldModels[i].MoveDir = 0;
-        g_FieldModels[i].Dir = 0;
-        g_FieldModels[i].activeAnimId = 0;
-        g_FieldModels[i].animSpeed = 1;
-        g_FieldModels[i].MoveEndX = 0;
-        g_FieldModels[i].MoveEndY = 0;
-        g_FieldModels[i].MoveEndZ = 0;
-        g_FieldModels[i].animCurrentFrame = 0;
-        g_FieldModels[i].animLastFrame = 0;
-        g_FieldModels[i].visible = 0;
-        g_FieldModels[i].MoveSpeed = 1024;
-        g_FieldModels[i].scriptedMoveMode = SMODE_NONE;
-        g_FieldModels[i].ActionArg = 0;
-        g_FieldModels[i].ActionState = ACTION_START;
+        g_pFieldEntity[i].charId = 0;
+        g_pFieldEntity[i].PosX = 0;
+        g_pFieldEntity[i].PosY = 0;
+        g_pFieldEntity[i].PosZ = 0;
+        g_pFieldEntity[i].PosI = 0;
+        g_pFieldEntity[i].MoveEndI = 0;
+        g_pFieldEntity[i].MoveDir = 0;
+        g_pFieldEntity[i].Dir = 0;
+        g_pFieldEntity[i].activeAnimId = 0;
+        g_pFieldEntity[i].animSpeed = 1;
+        g_pFieldEntity[i].MoveEndX = 0;
+        g_pFieldEntity[i].MoveEndY = 0;
+        g_pFieldEntity[i].MoveEndZ = 0;
+        g_pFieldEntity[i].animCurrentFrame = 0;
+        g_pFieldEntity[i].animLastFrame = 0;
+        g_pFieldEntity[i].visible = 0;
+        g_pFieldEntity[i].MoveSpeed = 1024;
+        g_pFieldEntity[i].scriptedMoveMode = SMODE_NONE;
+        g_pFieldEntity[i].ActionArg = 0;
+        g_pFieldEntity[i].ActionState = ACTION_START;
     }
     for (i = 0; i < 32; i++) {
         g_pFieldState->backgroundLayerVisibility[i] = 0;
@@ -254,41 +254,41 @@ done:
             (g_pFieldState->pcModelId != g_EntityToModel[count] || g_pFieldState->characterLock)) {
             switch (g_FieldModelAnimStatus[count]) {
             case ANIMSTATUS_DEFAULT_LOOP:
-                if (g_FieldModels[g_EntityToModel[count]].activeAnimId != g_FieldModelAnimId[count]) {
-                    g_FieldModels[g_EntityToModel[count]].activeAnimId = g_FieldModelAnimId[count];
-                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
-                } else if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
-                           g_FieldModels[g_EntityToModel[count]].animLastFrame) {
-                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                if (g_pFieldEntity[g_EntityToModel[count]].activeAnimId != g_FieldModelAnimId[count]) {
+                    g_pFieldEntity[g_EntityToModel[count]].activeAnimId = g_FieldModelAnimId[count];
+                    g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame = 0;
+                } else if (g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame >=
+                           g_pFieldEntity[g_EntityToModel[count]].animLastFrame) {
+                    g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame = 0;
                 }
                 break;
             case ANIMSTATUS_DEFAULT_HOLD:
-                if (g_FieldModels[g_EntityToModel[count]].activeAnimId != g_FieldModelAnimId[count]) {
-                    g_FieldModels[g_EntityToModel[count]].activeAnimId = g_FieldModelAnimId[count];
-                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                if (g_pFieldEntity[g_EntityToModel[count]].activeAnimId != g_FieldModelAnimId[count]) {
+                    g_pFieldEntity[g_EntityToModel[count]].activeAnimId = g_FieldModelAnimId[count];
+                    g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame = 0;
                 }
                 break;
             case ANIMSTATUS_SCRIPTED_LOOP:
-                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
-                    g_FieldModels[g_EntityToModel[count]].animLastFrame) {
-                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = 0;
+                if (g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame >=
+                    g_pFieldEntity[g_EntityToModel[count]].animLastFrame) {
+                    g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame = 0;
                 }
                 break;
             case ANIMSTATUS_PLAY_ONCE_SYNC:
-                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
-                    g_FieldModels[g_EntityToModel[count]].animLastFrame) {
+                if (g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame >=
+                    g_pFieldEntity[g_EntityToModel[count]].animLastFrame) {
                     g_FieldModelAnimStatus[count] = ANIMSTATUS_PLAY_ONCE_SYNC_DONE;
                 }
                 break;
             case ANIMSTATUS_HOLD_FRAME:
-                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >= g_FieldModelAnimEndFrame[count]) {
-                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame = g_FieldModelAnimEndFrame[count];
+                if (g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame >= g_FieldModelAnimEndFrame[count]) {
+                    g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame = g_FieldModelAnimEndFrame[count];
                 }
                 break;
             case ANIMSTATUS_PLAY_RANGE_SYNC:
-                if (g_FieldModels[g_EntityToModel[count]].animCurrentFrame >= g_FieldModelAnimEndFrame[count] ||
-                    g_FieldModels[g_EntityToModel[count]].animCurrentFrame >=
-                        g_FieldModels[g_EntityToModel[count]].animLastFrame) {
+                if (g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame >= g_FieldModelAnimEndFrame[count] ||
+                    g_pFieldEntity[g_EntityToModel[count]].animCurrentFrame >=
+                        g_pFieldEntity[g_EntityToModel[count]].animLastFrame) {
                     g_FieldModelAnimStatus[count] = ANIMSTATUS_PLAY_ONCE_SYNC_DONE;
                 }
                 break;

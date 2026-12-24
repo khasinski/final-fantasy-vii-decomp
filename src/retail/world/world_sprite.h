@@ -72,7 +72,7 @@ extern WorldSprite* g_WorldFreeSprites;
 extern WorldSprite* g_WorldSprites;
 extern WorldSprite* g_WorldFinishedSprites;
 extern WorldSprite* g_WorldLastFinishedSprite;
-extern s32 g_WorldSpriteTime;
+extern u32 g_WorldSpriteTime;
 extern WorldSpriteKind g_WorldSpriteKinds[];
 extern WorldSpriteFrame g_WorldSpriteFrames[];
 

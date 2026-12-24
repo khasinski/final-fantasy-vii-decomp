@@ -10,9 +10,9 @@ char* g_PatyPortraitFiles[14] = {
     "x:\\master\\menu\\data\\aya.tim",    "x:\\master\\menu\\data\\choco.tim",
 };
 s32 g_PatyCursor; // selected party slot
-u8 g_PatyBuffer[4916];
-u_long g_PatyFontVramBackup[2560];
-u_long g_PatyAvatarVramBackup[3264];
+u8 g_PatyBuffer[4916]; // unused in the original
+u_long g_PatyFontVramBackup[FONT_BACKUP_WORDS];
+u_long g_PatyAvatarVramBackup[AVATAR_BACKUP_WORDS + CLUT_BACKUP_WORDS];
 
 // The portraits of all characters go over the party's portraits and the font.
 void PATYMENU_Init(void) {

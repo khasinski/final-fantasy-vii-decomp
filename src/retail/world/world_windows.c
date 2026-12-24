@@ -8,7 +8,6 @@ extern s16 g_WorldQuestionFirst; // lines which can be chosen
 extern s16 g_WorldQuestionLast;
 extern s16 g_WorldQuestionAnswer;
 
-u32 InputReadPads(void);
 void WmDialog0ResetAndPointerInit(void);
 s32 WmDialogSetAskToShow(u8 window, u8 message, u8 first, u8 last, s16* answer);
 s32 WmDialogSetMessageToShow(u8 window, u8 message);

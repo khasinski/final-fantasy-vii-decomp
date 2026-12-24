@@ -7,8 +7,6 @@
 #define BRIDGE_LENGTH 3500
 #define NUM_BRIDGES 3
 #define SOUND_BRIDGE 203
-#define TERRAIN_BRIDGE 14
-#define NUM_FLAGS 3
 #define CHUNK_VERTICES ((SVECTOR*)0x1F800000) // of the chunk that is being drawn
 
 extern s32 g_WorldBridgeTime;
@@ -24,9 +22,6 @@ extern s16 g_WorldSnowPeriod;
 extern s16 g_WorldSnowDirection;
 
 void WmFadeStartSnow(s32 fade);
-s16 WmGetActiveEntityTotalRot(void);
-s32 WmGetRealCamRot(void);
-void WmSetActiveEntityDirection(s16 direction);
 void WorldActorSetAngle(s16 angle);
 
 void WmSnowReset(s16 flag) {
@@ -74,7 +69,7 @@ s16 WmSnowUpdate(s32 isMoving, s32 leavesFlags) {
             step.vy = 0;
             step.vx = 0;
             step.vz = 300;
-            g_WorldSnowFlag = (g_WorldSnowFlag + 1) % NUM_FLAGS;
+            g_WorldSnowFlag = (g_WorldSnowFlag + 1) % NUM_SNOW_FLAGS;
             WmRotateVectorByYAngle(&step, angle);
             WmGetPosFromPcEntity(&position);
             position.vx = step.vx + position.vx;

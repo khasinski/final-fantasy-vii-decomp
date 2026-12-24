@@ -11,7 +11,7 @@
 #define FieldWindowResetAll WmDialog0ResetAndPointerInit
 #define FieldWindowReset WmDialogReset
 #define FieldWindowSetStateToClose WmDialogSetWindowToCloseIfPossible
-#define FieldDialogSetWindowStyleCbc WmDialogSetModeAndPermanency
+#define FieldDialogSetStyleAndFlags WmDialogSetModeAndPermanency
 #define FieldWindowResetTextAll WmDialogsReset
 #define FieldDialogSetSize WmDialogSetPosAndSize
 #define FieldDialogMove WmDialogAddPos
@@ -32,7 +32,7 @@
 #define FieldDialogCopyTextFromField WmDialogStringOutput
 #define CopyDialogToMapName WorldDialogStoreMapName
 #define SystemMessageSetCharName WmDialogCopyStringIntoCharName
-#define FieldDebugAddParseValueToPage2 WmDialogPrintParam
+#define FieldDebugPrintValue WmDialogPrintParam
 #define FieldEventDebugError WmDialogPrintNoParam
 #define g_FieldText g_WorldDialogText
 #define g_WindowReplaceBank g_WorldDialogReplaceBank

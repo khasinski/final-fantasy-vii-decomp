@@ -95,6 +95,7 @@ enum PadButtons {
 typedef unsigned char ff7s[];
 
 typedef enum {
+    GAMESTATE_NONE = 0, // the game has just started
     GAMESTATE_FIELD = 1,
     GAMESTATE_BATTLE = 2,
     GAMESTATE_WORLD = 3, // Also used for snowfield
@@ -111,6 +112,44 @@ typedef enum {
     GAMESTATE_SNOWBOARD2 = 14,
     GAMESTATE_LOAD_INSTR2 = 16, // Load instrument bank for One-Winged Angel
 } GameState;
+
+// g_VSyncRenderMode: what the VSync callback draws while a module loads
+typedef enum {
+    VSYNC_RENDER_NONE,
+    VSYNC_RENDER_BG_FADE,
+    VSYNC_RENDER_BATTLE,
+    VSYNC_RENDER_SWIRL,
+    VSYNC_RENDER_BATTLE_RESULT,
+} VSyncRenderMode;
+
+// BattleData.flags and g_BattleModeFlags
+typedef enum {
+    EVENT_BATTLE_COUNTDOWN = 0x2,
+    EVENT_BATTLE_PREEMPTIVE = 0x4,
+    EVENT_BATTLE_NO_ESCAPE = 0x8,
+    EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
+    EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
+    EVENT_BATTLE_SQUARE = 0x40,
+    EVENT_BATTLE_NO_REWARDS = 0x80,
+    EVENT_BATTLE_NO_VICTORY_POSE = 0x100,
+} BattleEventType;
+
+// g_FieldPreloadState: the background of the next map is read while the player nears its gateway
+enum { PRELOAD_NONE, PRELOAD_READING, PRELOAD_DONE };
+
+// Parameter of the opcode MGAME
+typedef enum {
+    MINIGAME_HIGHWAY,
+    MINIGAME_CHOCOBO,
+    MINIGAME_SNOWBOARD1,
+    MINIGAME_FORTCONDOR,
+    MINIGAME_SUBMARINE,
+    MINIGAME_JET,
+    MINIGAME_SNOWBOARD2,
+} MinigameId;
+
+// The minigame to start waits in the place of background group 0, which is always visible.
+#define FIELD_MINIGAME(state) (state).backgroundLayerVisibility[0]
 
 typedef enum {
     LABEL_ITEM,
@@ -273,10 +312,10 @@ typedef enum {
 } OffsetMode;
 
 typedef enum {
-    MOVCMD_IDLE,
-    MOVCMD_ACTIVE,
-    MOVCMD_DONE,
-} MovieCommandState;
+    EVTCMDST_IDLE,
+    EVTCMDST_ACTIVE,
+    EVTCMDST_DONE,
+} EventCmdState;
 
 typedef enum {
     WSTYLE_NORMAL,
@@ -1065,12 +1104,12 @@ typedef struct {
 } FieldLine;
 
 typedef struct {
-    s16 KawaiOp1;
-    u16 KawaiOp0;
-    u8* KawaiDataOffset;
-    u8 BlinkOn;
-    u8 KawaiA;
-    u8 KawaiB;
+    s16 kawaiState; // KAWAI_IDLE, KAWAI_REQUESTED or KAWAI_FINISHED
+    u16 KawaiOp0;   // only cleared
+    u8* kawaiParams;
+    u8 blinkOff;
+    u8 blinkTimer; // frames to the next blink
+    u8 KawaiB;     // not used, like KawaiC
     u8 KawaiC;
     s32 PosX;
     s32 PosY;
@@ -1079,7 +1118,7 @@ typedef struct {
     s32 MoveStartY;
     s32 MoveStartZ;
     s8 pad24[8];
-    s32 MoveB;
+    s32 jumpSpeed; // vertical speed at the start of the jump
     s16 MoveSteps;
     s16 MoveStep;
     u8 pad34;
@@ -1103,7 +1142,7 @@ typedef struct {
     s16 OffsetEndZ;
     u16 OffsetSteps;
     u16 OffsetStep;
-    u8 OfsType;
+    u8 OffsetType;
     u8 entityId; // 0x57 - entity model is attached to
     u8 requestPushScript;
     u8 SolidOff;
@@ -1116,13 +1155,13 @@ typedef struct {
     s16 animSpeed;
     s16 animCurrentFrame;
     s16 animLastFrame;
-    u16 charId; // 0x66 - model id
-    s16 ActionArg;
+    u16 charId; // 0x66 - operand of CHAR, never read
+    s16 ActionArg; // walking: radius of the target; on a ladder: 1 = the keys are exchanged
     s16 ActionState;
     u16 SolidRange;
     u16 TalkRange;
     u16 MoveSpeed;
-    u16 PosI;
+    u16 PosI; // triangle of the walkmesh, like MoveEndI
     u16 MoveEndI;
     u16 Pad76;
     s32 MoveEndX;
@@ -1136,7 +1175,7 @@ typedef struct {
     u8 partCount;       // number of model parts
     u8 animationCount;  // number of animations
     u8 modelEntryIndex; // index into FieldModelData->models
-    u8 npcFlag;         // NPC/model type flag?
+    u8 used;            // an entity of the map owns the model; only then it is loaded
     u8 globalModelLoaded;
     s8 globalModelId; // BCX/global model lookup id
 } FieldModelLoaderData;
@@ -1166,7 +1205,7 @@ typedef struct {
 } FieldModelAnimation;
 
 typedef struct {
-    u8 flags;
+    u8 visible;
     u8 boneIndex;
     u8 vertexCount;
     u8 texCoordCount;
@@ -1190,7 +1229,7 @@ typedef struct {
 } FieldModelPart;
 
 typedef struct {
-    u8 flags;     // initialized to 1, later cleared
+    u8 flags; // 1 = visible
     s8 kawaiType; // KAWAI second byte
     u8 boneCount;
     u8 partCount;
@@ -1344,7 +1383,7 @@ typedef struct {
     // world map, or another field map.
     u16 pcPosI;            // Walk mesh triangle id player is inside of.
     s16 pcDirection;       // Direction player is facing.
-    s16 movieCommandState; // enum MovieCommandState.
+    s16 eventCmdState; // enum EventCmdState.
     s16 modelCount;
     s16 pcModelId;
     s16 idleAnimId;
@@ -1362,7 +1401,7 @@ typedef struct {
     // Set by MVCAM. Static field map camera is used instead of dynamic movie
     // camera.
     u8 movieCamDisabled;
-    // Set by BGMOVIE. Enables movie camera if moviecamDisabled is not set.
+    // Set by BGMOVIE. Enables movie camera if movieCamDisabled is not set.
     // Increases movement speed.
     u8 backgroundMovieEnabled;
     // Set by BTLON to disable or enable random encounters.
@@ -1371,13 +1410,13 @@ typedef struct {
     // Each field map has two sets of encounters BTLTB can switch between.
     u8 encounterTableId;
     // Set by BTLMD and BTMD2.
-    u8 battleMode1;
-    u16 battleMode2;
+    u8 defeatAllowed;     // the game goes on after a lost battle
+    u16 battleParamsMode; // for g_BattleParams.mode
     u16 reserved1;
     u8 pad2;
     u8 pad3;
     u8* nextBattleMusic;
-    s32 nextFieldMusic;
+    u8* nextFieldMusic;
     // Set by FADE or NFADE to start fades.
     volatile s16 fadeType; // enum FieldFadeType.
     volatile s16 fadeAdjust;
@@ -1494,7 +1533,7 @@ typedef struct WindowData {
     s16 numDisplayX;
     s16 numDisplayY;
     s16 state; // enum WindowState
-    u16 preventClose;
+    u16 flags;
 } WindowData;
 
 typedef struct {
@@ -1600,7 +1639,7 @@ extern u16 g_FieldPaletteBuffer[64][16];
 extern s8 g_FieldDebugErrorShown;
 extern volatile s16 g_VSyncRenderMode;
 extern s16 g_PlayerModelId;
-extern s16 g_IsFieldLoading;
+extern s16 g_FieldPreloadState;
 extern volatile s16 g_PrevGameState;
 extern u8 g_FieldDebugRunMode;
 extern AkaoCmd g_AkaoCmd;
@@ -1615,7 +1654,7 @@ extern FieldState g_FieldState;
 extern u8 g_FieldStepOffset;
 extern u8 g_CharIdToEntity[9];
 extern u8 g_FieldStepId;
-extern FieldEntity* g_FieldModels; // loaded field models
+extern FieldEntity* g_pFieldEntity; // loaded field models
 extern volatile s16 g_GameState;
 extern u8 g_FieldModelCount; // number of allocated field models
 extern FieldScriptHeader* g_FieldScripts;
