@@ -2,16 +2,16 @@
 #include "lv4jibak.h"
 #include "geometry.h"
 
-#define ARC_MAX_PIECES 32
+#define FUSE_MAX_PIECES 32
 
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
-extern s32 g_MagicArcCount;
+extern s32 g_MagicFuseCount;
 
-// The arc swings around the straight way to the target as a sine wave, first to a random side.
-void MagicStartArc(s32 target, s32 caster) {
-    ArcWork* work = ARC_WORK;
-    MagicArcEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateArc)];
-    MagicArc* arc;
+// The fuse swings around the straight way to the target as a sine wave, first to a random side.
+void MagicStartFuse(s32 target, s32 caster) {
+    FuseWork* work = FUSE_WORK;
+    MagicFuseEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFuse)];
+    MagicFuse* fuse;
     s32 radius;
     s32 random;
     s32 count;
@@ -25,30 +25,30 @@ void MagicStartArc(s32 target, s32 caster) {
     }
     effect->radius = radius;
     effect->size = (radius << 12) / 300;
-    effect->arc = g_MagicArcCount;
+    effect->fuse = g_MagicFuseCount;
     effect->timer = 0;
-    effect->state = ARC_FADE_IN;
+    effect->state = FUSE_FADE_IN;
     effect->target = target;
-    arc = &g_MagicArcs[g_MagicArcCount++];
+    fuse = &g_MagicFuses[g_MagicFuseCount++];
     if (!g_MagicCasterPos.pad) {
         BattleGetPartPosition(caster, FIRST_BONE(caster), &g_MagicCasterPos);
         g_MagicCasterPos.vy = 0;
         g_MagicCasterPos.pad = true;
     }
     random = rand();
-    arc->direction.vx = effect->pos.vx - g_MagicCasterPos.vx;
-    arc->direction.vy = 0;
-    arc->direction.vz = effect->pos.vz - g_MagicCasterPos.vz;
+    fuse->direction.vx = effect->pos.vx - g_MagicCasterPos.vx;
+    fuse->direction.vy = 0;
+    fuse->direction.vz = effect->pos.vz - g_MagicCasterPos.vz;
     if (random & 1) {
-        arc->side.vx = -arc->direction.vz;
-        arc->side.vz = arc->direction.vx;
+        fuse->side.vx = -fuse->direction.vz;
+        fuse->side.vz = fuse->direction.vx;
     } else {
-        arc->side.vx = arc->direction.vz;
-        arc->side.vz = -arc->direction.vx;
+        fuse->side.vx = fuse->direction.vz;
+        fuse->side.vz = -fuse->direction.vx;
     }
-    arc->side.vy = 0;
-    value = VectorNormal(&arc->direction, &arc->direction);
-    VectorNormal(&arc->side, &arc->side);
+    fuse->side.vy = 0;
+    value = VectorNormal(&fuse->direction, &fuse->direction);
+    VectorNormal(&fuse->side, &fuse->side);
     i = SquareRoot0(value);
     work->lastOtz = random % 140 + 200;
     radius /= 3;
@@ -56,17 +56,17 @@ void MagicStartArc(s32 target, s32 caster) {
     work->phase = work->phaseStep = 0x1000 / (random % 12 + 16);
     work->points[0] = g_MagicCasterPos;
     work->points[1] = effect->pos;
-    work->vectors[1].vx = FIXED_MUL(arc->direction.vx, work->lastOtz);
+    work->vectors[1].vx = FIXED_MUL(fuse->direction.vx, work->lastOtz);
     work->vectors[1].vy = 0;
-    work->vectors[1].vz = FIXED_MUL(arc->direction.vz, work->lastOtz);
-    work->vectors[2] = arc->side;
+    work->vectors[1].vz = FIXED_MUL(fuse->direction.vz, work->lastOtz);
+    work->vectors[2] = fuse->side;
     count = i / work->lastOtz + 1;
-    if (count > ARC_MAX_PIECES) {
-        count = ARC_MAX_PIECES;
+    if (count > FUSE_MAX_PIECES) {
+        count = FUSE_MAX_PIECES;
     }
-    arc->count = count;
+    fuse->count = count;
     count++;
-    arc->nodes[0].pos = work->points[0];
+    fuse->nodes[0].pos = work->points[0];
     for (i = 1; i < count; i++) {
         work->points[0].vx += work->vectors[1].vx;
         work->points[0].vz += work->vectors[1].vz;
@@ -74,24 +74,24 @@ void MagicStartArc(s32 target, s32 caster) {
         work->points[2].vx = work->points[0].vx + FIXED_MUL(value, work->vectors[2].vx);
         work->points[2].vy = 0;
         work->points[2].vz = work->points[0].vz + FIXED_MUL(value, work->vectors[2].vz);
-        arc->nodes[i].pos = work->points[2];
-        work->vectors[0].vx = work->points[2].vx - arc->nodes[i - 1].pos.vx;
+        fuse->nodes[i].pos = work->points[2];
+        work->vectors[0].vx = work->points[2].vx - fuse->nodes[i - 1].pos.vx;
         work->vectors[0].vy = 0;
-        work->vectors[0].vz = work->points[2].vz - arc->nodes[i - 1].pos.vz;
+        work->vectors[0].vz = work->points[2].vz - fuse->nodes[i - 1].pos.vz;
         VectorNormal(&work->vectors[0], &work->vectors[0]);
-        arc->nodes[i].angle = MagicGetRotationAxis(&g_MagicForward, &work->vectors[0], &work->vectors[3]);
-        arc->nodes[i].axis = work->vectors[3];
+        fuse->nodes[i].angle = MagicGetRotationAxis(&g_MagicForward, &work->vectors[0], &work->vectors[3]);
+        fuse->nodes[i].axis = work->vectors[3];
         work->phase += work->phaseStep;
     }
-    arc->nodes[0].axis = arc->nodes[1].axis;
-    arc->nodes[0].angle = arc->nodes[1].angle;
+    fuse->nodes[0].axis = fuse->nodes[1].axis;
+    fuse->nodes[0].angle = fuse->nodes[1].angle;
 }
 
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    MagicAnimationRegister(targets, caster, 1, MagicStartArc);
+    MagicAnimationRegister(targets, caster, 1, MagicStartFuse);
     g_MagicCasterPos.pad = false;
-    g_MagicArcCount = 0;
+    g_MagicFuseCount = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x116);
 }

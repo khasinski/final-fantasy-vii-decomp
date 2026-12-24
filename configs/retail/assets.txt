@@ -594,11 +594,11 @@ magic_heist * @ u_long tim g_MagicTexture
 magic_heist * @ s32 model g_MagicHandModel
 magic_heist * @ s32 model g_MagicClockModel
 magic_hikari * @ u_long tim g_MagicTexture
-magic_hikari * @ u_long tim g_MagicFlashTexture
+magic_hikari * @ u_long tim g_MagicImpactTexture
 magic_hikari2 * @ u_long tim g_MagicTexture
-magic_hikari2 * @ u_long tim g_MagicFlashTexture
+magic_hikari2 * @ u_long tim g_MagicImpactTexture
 magic_hikari3 * @ u_long tim g_MagicTexture
-magic_hikari3 * @ u_long tim g_MagicFlashTexture
+magic_hikari3 * @ u_long tim g_MagicImpactTexture
 magic_hiwind * @ u_long tim g_MagicTexture
 magic_hiwind * *g_MagicBomb+0x0 s32 model g_HiwindBombModel
 magic_hiwind * *g_MagicBlast+0x0 s32 model g_HiwindBlastModel
@@ -781,8 +781,8 @@ magic_laser * @ u_long tim g_MagicTexture
 magic_laser2 * @ u_long tim g_MagicTimData
 magic_lgirl * @ u_long tim g_MagicTexture
 magic_lunatic * @ u_long tim g_MagicTexture
-magic_lunatic * @ s32 model g_MagicInnerRing
-magic_lunatic * @ s32 model g_MagicOuterRing
+magic_lunatic * @ s32 model g_MagicInnerFunnel
+magic_lunatic * @ s32 model g_MagicOuterFunnel
 magic_lunatic * @ s32 unit g_MagicEntryData
 magic_lv4jibak * @ u_long tim g_MagicTexture
 magic_m_break * @ s32 unit g_MagicEntryData

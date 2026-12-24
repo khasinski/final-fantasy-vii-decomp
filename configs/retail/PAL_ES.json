@@ -22043,7 +22043,7 @@
           "MagicDrawImpact": "0x801b0124",
           "MagicDrawImpactExact": "0x801b006c",
           "MagicFlipPage": "0x801b0000",
-          "g_MagicFlashTexture": "0x801b4804",
+          "g_MagicImpactTexture": "0x801b4804",
           "g_MagicSavedModelFlags": "0x801d0928",
           "g_MagicTexture": "0x801b072c"
         }
@@ -22100,7 +22100,7 @@
           "MagicFadeIn": "0x801b0120",
           "MagicFadeOut": "0x801b01b4",
           "MagicFlipPage": "0x801b0020",
-          "g_MagicFlashTexture": "0x801b49c0",
+          "g_MagicImpactTexture": "0x801b49c0",
           "g_MagicSavedModelFlags": "0x801d0ae8",
           "g_MagicTexture": "0x801b08e8"
         }
@@ -22157,7 +22157,7 @@
           "MagicFadeIn": "0x801b0120",
           "MagicFadeOut": "0x801b0190",
           "MagicFlipPage": "0x801b0020",
-          "g_MagicFlashTexture": "0x801b4980",
+          "g_MagicImpactTexture": "0x801b4980",
           "g_MagicSavedModelFlags": "0x801d0aa8",
           "g_MagicTexture": "0x801b08a8"
         }
@@ -25680,9 +25680,9 @@
         "size": 3272,
         "addresses": {
           ".text": "0x801b007c",
-          "g_MagicInnerRing": "0x801c8ff8",
+          "g_MagicInnerFunnel": "0x801c8ff8",
           "g_MagicMote": "0x801ca3cc",
-          "g_MagicOuterRing": "0x801c936c",
+          "g_MagicOuterFunnel": "0x801c936c",
           "g_MagicPrimBuffer": "0x801e23d8",
           "g_MagicSwirlSprite": "0x801ca3c0",
           "g_MagicSwirls": "0x801e23ec",
@@ -25719,9 +25719,9 @@
           ".rodata": "0x801b0000",
           ".text": "0x801b04a8",
           "MagicRotateAboutAxis": "0x801b016c",
-          "g_MagicArcs": "0x801cfd40",
+          "g_MagicFuses": "0x801cfd40",
           "g_MagicPrimBuffer": "0x801cfd2c",
-          "g_MagicSpark": "0x801b7d20"
+          "g_MagicPuff": "0x801b7d20"
         }
       },
       "tube_line": {
@@ -25737,9 +25737,9 @@
           ".text": "0x801b128c",
           "MagicGetRotationAxis": "0x801b0090",
           "MagicSelectPage": "0x801b001c",
-          "MagicUpdateArc": "0x801b0574",
-          "g_MagicArcCount": "0x801cfd3c",
-          "g_MagicArcs": "0x801cfd40",
+          "MagicUpdateFuse": "0x801b0574",
+          "g_MagicFuseCount": "0x801cfd3c",
+          "g_MagicFuses": "0x801cfd40",
           "g_MagicCasterPos": "0x801cfd34",
           "g_MagicForward": "0x801b7d00",
           "g_MagicPageTask": "0x801cfd30",

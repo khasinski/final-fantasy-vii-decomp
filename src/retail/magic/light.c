@@ -6,7 +6,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR rotation; // scratch for RotMatrixYXZ when offsetting the flash (MagicDrawImpactExact does not read it)
+    SVECTOR rotation; // of the flash: the way to push it. The light itself takes a place from here, see below
     s16 pad14[3];
     s16 target;
     s16 pad1C[2];
@@ -14,7 +14,7 @@ typedef struct {
 
 extern MagicLightEffect g_BattleEffectSlots[];
 extern s16 g_MagicSavedModelFlags[NUM_BATTLE_ACTOR];
-extern u_long g_MagicFlashTexture[];
+extern u_long g_MagicImpactTexture[];
 
 #define DARKEN_FRAME 2
 #define FADE_IN_FRAME 4
@@ -30,8 +30,9 @@ extern u_long g_MagicFlashTexture[];
 void LIGHT_FADE_IN(s32 frames);
 void LIGHT_FADE_OUT(s32 frames);
 
-// A flash at the caster on a stage that is black for two frames. Then light covers the screen, and as it goes out, the
-// target is hit.
+// A flash at the caster, two frames of a black stage without units. Then light covers the screen, and as it goes out,
+// the target is hit. The flash is pushed towards the place in .rotation, but the original never sets that: it is what
+// the last user of the slot left there.
 void MagicUpdateLight(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* child;
@@ -104,7 +105,7 @@ void MagicAttachLight(s32 target, s32 caster) {
 void MagicStart(s32 targetMask, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleSetLoadTimToVram(g_MagicFlashTexture, 0, 0, 0);
+    BattleSetLoadTimToVram(g_MagicImpactTexture, 0, 0, 0);
     MagicAnimationRegister(targetMask, caster, 4, MagicAttachLight);
     BattlePlaySoundAtActor(0x6B, caster, AKAO_PAN_CENTER);
 }

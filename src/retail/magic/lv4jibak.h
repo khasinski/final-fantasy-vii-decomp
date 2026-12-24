@@ -3,26 +3,26 @@
 
 #include "effect.h"
 
-// An arc of lightning fades in between the caster and each target, then shrinks from the caster's end and discharges at
-// the target.
+// A dark fuse fades in on the ground between the caster and each target. It burns down from the caster's end and goes
+// off in puffs of smoke at the target.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 radius; // of the target; of a spark: its size
-    s16 size;
-    s16 arc;
-    s16 timer; // the frame at which the state ends
+    s16 radius; // of the target; of a puff: its size
+    s16 size;   // of the puffs
+    s16 fuse;   // in g_MagicFuses
+    s16 timer;  // the frame at which the state ends
     s16 state;
     s16 target;
     s16 pad18[4];
-} MagicArcEffect;
+} MagicFuseEffect;
 
 typedef struct {
     SVECTOR pos;
-    VECTOR axis; // turns the cross-section to face along the arc
+    VECTOR axis; // turns the cross-section to face along the fuse
     s32 angle;
-} ArcNode;
+} FuseNode;
 
 typedef struct {
     s32 pad0;
@@ -32,19 +32,19 @@ typedef struct {
     VECTOR direction;
     VECTOR side;
     s32 pad34[2];
-    ArcNode nodes[48];
-} MagicArc;
+    FuseNode nodes[48];
+} MagicFuse;
 
 // Shared by all the functions, in the scratchpad.
 typedef struct {
     s32 pad0;
-    s32 p;
+    long p;
     s32 otz;
-    s32 flag;
+    long flag;
     SVECTOR points[6];
     long corners[4]; // on the screen
     long lastCorners[4];
-    s32 lastOtz; // while an arc is laid out: the length of a segment
+    s32 lastOtz; // while a fuse is laid out: the length of a piece
     s32 amplitude;
     s32 phase;
     s32 pad6C[3];
@@ -53,16 +53,16 @@ typedef struct {
     MATRIX local;
     MATRIX screen;
     VECTOR vectors[4];
-} ArcWork;
+} FuseWork;
 
-#define ARC_WORK ((ArcWork*)0x1F800000)
-#define ARC_WIDTH 26
+#define FUSE_WORK ((FuseWork*)0x1F800000)
+#define FUSE_HALF_WIDTH 26
 
-enum { ARC_FADE_IN, ARC_HOLD, ARC_SHRINK, ARC_SPARK, ARC_WAIT, ARC_HIT, ARC_END };
+enum { FUSE_FADE_IN, FUSE_HOLD, FUSE_BURN, FUSE_BLAST, FUSE_WAIT, FUSE_HIT, FUSE_END };
 
-extern MagicArcEffect g_BattleEffectSlots[];
-extern MagicArc g_MagicArcs[];
+extern MagicFuseEffect g_BattleEffectSlots[];
+extern MagicFuse g_MagicFuses[];
 
-void MagicUpdateArc(void);
+void MagicUpdateFuse(void);
 
 #endif

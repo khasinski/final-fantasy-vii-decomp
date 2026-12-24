@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Moonlight gathers around every target: two rings and a fountain of swirls.
+// Moonlight around every target: a steep and a wide funnel stand on the ground, open at the top, and swirls spread
+// outwards and rise from a circle at its feet.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -12,16 +13,17 @@ typedef struct {
 } MagicMoonEffect;
 
 #define SWIRL_COUNT 100
-#define SWIRL_FRAMES 15
-#define FOUNTAIN_FRAMES 19 // new swirls come up to here
-#define RING_FADE_FRAME 22
-#define RING_FRAMES 30
+#define SWIRL_LAST_FRAME 15
+#define FOUNTAIN_FRAMES 19  // so long new swirls come
+#define SWIRLS_END_FRAME 35 // the last ones are gone
+#define FUNNEL_FADE_FRAME 22
+#define FUNNEL_LAST_FRAME 30
 #define HIT_FRAME 35
-#define ATTACK_FRAMES 40
+#define END_FRAME 40
 
 extern MagicMoonEffect g_BattleEffectSlots[];
-extern s32 g_MagicInnerRing[];
-extern s32 g_MagicOuterRing[];
+extern s32 g_MagicInnerFunnel[];
+extern s32 g_MagicOuterFunnel[];
 extern SpriteRenderDesc g_MagicSwirlSprite;
 extern SpriteRenderDesc g_MagicMote;
 extern s32 g_MagicTargetMask;
@@ -47,7 +49,7 @@ void MagicUpdateSwirls(void) {
                 swirls[i].pos.vz += swirls[i].velocity.vz;
                 swirls[i].velocity.vx -= swirls[i].velocity.vx >> 3;
                 swirls[i].velocity.vz -= swirls[i].velocity.vz >> 3;
-                if (swirls[i].frame >= SWIRL_FRAMES) {
+                if (swirls[i].frame >= SWIRL_LAST_FRAME) {
                     swirls[i].active = 0;
                 }
                 swirls[i].frame++;
@@ -57,7 +59,7 @@ void MagicUpdateSwirls(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame >= HIT_FRAME) {
+    if (effect->frame >= SWIRLS_END_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (effect->frame < FOUNTAIN_FRAMES) {
@@ -89,7 +91,7 @@ void MagicUpdateSwirls(void) {
     effect->frame++;
 }
 
-// Nothing in this effect registers it.
+// A single swirl with a slot of its own. Nothing in this effect registers it.
 void MagicDrawMote(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     u8 grey;
@@ -103,7 +105,7 @@ void MagicDrawMote(void) {
     g_MagicMote.color.r = g_MagicMote.color.g = g_MagicMote.color.b = grey;
     BattleSetBillboardMatrix(&effect->pos, effect->target, -(effect->target >> 3));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMote, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= SWIRL_FRAMES) {
+    if (effect->frame >= SWIRL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -116,7 +118,7 @@ void MagicDrawMote(void) {
     }
 }
 
-void MagicDrawInnerRing(void) {
+void MagicDrawInnerFunnel(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -138,7 +140,7 @@ void MagicDrawInnerRing(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     picture = effect->frame;
-    model->model = g_MagicInnerRing;
+    model->model = g_MagicInnerFunnel;
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->clut = 0;
@@ -147,11 +149,11 @@ void MagicDrawInnerRing(void) {
     SCRATCH_MODEL->tpage = (picture >> 1) | BLEND_ADD;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
-    } else if (effect->frame >= RING_FADE_FRAME) {
-        SCRATCH_MODEL->color = 0x80 - (effect->frame - RING_FADE_FRAME) * 16;
+    } else if (effect->frame >= FUNNEL_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - FUNNEL_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= RING_FRAMES) {
+    if (effect->frame >= FUNNEL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -159,7 +161,7 @@ void MagicDrawInnerRing(void) {
     }
 }
 
-void MagicDrawOuterRing(void) {
+void MagicDrawOuterFunnel(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -181,7 +183,7 @@ void MagicDrawOuterRing(void) {
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
     picture = effect->frame;
-    model->model = g_MagicOuterRing;
+    model->model = g_MagicOuterFunnel;
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->clut = 0;
@@ -190,11 +192,11 @@ void MagicDrawOuterRing(void) {
     SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | BLEND_ADD;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
-    } else if (effect->frame >= RING_FADE_FRAME) {
-        SCRATCH_MODEL->color = 0x80 - (effect->frame - RING_FADE_FRAME) * 16;
+    } else if (effect->frame >= FUNNEL_FADE_FRAME) {
+        SCRATCH_MODEL->color = 0x80 - (effect->frame - FUNNEL_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= RING_FRAMES) {
+    if (effect->frame >= FUNNEL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -212,10 +214,10 @@ void MagicUpdateMoonlight(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == 1) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInnerRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawInnerFunnel)];
         child->pos = effect->pos;
         child->velocity.vx = (effect->velocity.vx << 13) / 750;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOuterRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOuterFunnel)];
         child->pos = effect->pos;
         child->velocity.vx = (effect->velocity.vx << 13) / 350;
     }
@@ -228,7 +230,7 @@ void MagicUpdateMoonlight(void) {
             g_MagicSwirls[effect->target][i].active = 0;
         }
     }
-    if (effect->frame >= ATTACK_FRAMES) {
+    if (effect->frame >= END_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
@@ -273,7 +275,7 @@ void MagicBeginAnimation(void) {
             }
         }
     }
-    if (effect->frame >= ATTACK_FRAMES) {
+    if (effect->frame >= END_FRAME) {
         fade = 0;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         effect->startFrame = EFFECT_DONE;

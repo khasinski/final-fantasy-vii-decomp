@@ -2,30 +2,30 @@
 #include "lv4jibak.h"
 #include <psxsdk/inline_c.h>
 
-extern SpriteRenderDesc g_MagicSpark;
+extern SpriteRenderDesc g_MagicPuff;
 
-// The life of an arc, in frames
-#define ARC_BRIGHT_FRAME 7
-#define ARC_SHRINK_FRAME 11 // from here it loses one piece a frame
-#define ARC_SPARK_FRAMES 4
-#define ARC_WAIT_FRAMES 5
-#define ARC_END_FRAMES 8
+// The life of a fuse, in frames
+#define FUSE_FADE_LAST_FRAME 7
+#define FUSE_HOLD_LAST_FRAME 11 // after it one piece burns away each frame
+#define FUSE_BLAST_FRAMES 4
+#define FUSE_WAIT_FRAMES 5
+#define FUSE_END_FRAMES 8 // with the one of the hit
 
-#define SPIKE_COUNT 40
-#define SPARK_LAST_FRAME 11
+#define SPARK_COUNT 40
+#define PUFF_LAST_FRAME 11
 
-void MagicDrawArc(ArcWork* work, MagicArc* arc, s32 color);
-void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc);
-void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color);
-void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width);
+void MagicDrawFuse(FuseWork* work, MagicFuse* fuse, s32 color);
+void MagicDrawFuseSparks(FuseWork* work, MagicFuse* fuse);
+void MagicDrawFusePiece(FuseWork* work, FuseNode* node, s32 color);
+void MagicProjectFuseNode(FuseWork* work, FuseNode* node, s16 halfWidth);
 
-void MagicDrawSpark(void) {
-    MagicArcEffect* effect = CURRENT_EFFECT;
+void MagicDrawPuff(void) {
+    MagicFuseEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSpark.frameIndex = effect->frame;
+    g_MagicPuff.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->radius, -(effect->radius >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= SPARK_LAST_FRAME) {
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -33,45 +33,45 @@ void MagicDrawSpark(void) {
     }
 }
 
-void MagicUpdateArc(void) {
-    MagicArcEffect* effect = CURRENT_EFFECT;
-    MagicArcEffect* child;
-    MagicArc* arc = &g_MagicArcs[effect->arc];
-    ArcWork* work = ARC_WORK;
+void MagicUpdateFuse(void) {
+    MagicFuseEffect* effect = CURRENT_EFFECT;
+    MagicFuseEffect* child;
+    MagicFuse* fuse = &g_MagicFuses[effect->fuse];
+    FuseWork* work = FUSE_WORK;
     s32 radius;
     s32 scale;
     s32 color;
     s32 i;
 
     switch (effect->state) {
-    case ARC_FADE_IN:
-        arc->first = 0;
+    case FUSE_FADE_IN:
+        fuse->first = 0;
         color = effect->frame * 0x60606;
-        if (effect->frame >= ARC_BRIGHT_FRAME) {
-            effect->state = ARC_HOLD;
+        if (effect->frame >= FUSE_FADE_LAST_FRAME) {
+            effect->state = FUSE_HOLD;
         }
         break;
-    case ARC_HOLD:
+    case FUSE_HOLD:
         color = 0x303030;
-        arc->first = 0;
-        if (effect->frame >= ARC_SHRINK_FRAME) {
-            effect->state = ARC_SHRINK;
+        fuse->first = 0;
+        if (effect->frame >= FUSE_HOLD_LAST_FRAME) {
+            effect->state = FUSE_BURN;
         }
         break;
-    case ARC_SHRINK:
+    case FUSE_BURN:
         color = 0x303030;
-        arc->first = effect->frame - ARC_SHRINK_FRAME;
-        if (arc->count == arc->first) {
-            effect->state = ARC_SPARK;
-            effect->timer = effect->frame + ARC_SPARK_FRAMES;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_RAGE_BOMBER);
+        fuse->first = effect->frame - FUSE_HOLD_LAST_FRAME;
+        if (fuse->count == fuse->first) {
+            effect->state = FUSE_BLAST;
+            effect->timer = effect->frame + FUSE_BLAST_FRAMES;
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
         }
         break;
-    case ARC_SPARK:
+    case FUSE_BLAST:
         if (!g_BattlePaused) {
             radius = effect->radius;
             for (i = 0; i < 2; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
                 child->pos = effect->pos;
                 child->pos.vx += rand() % (radius * 2) - radius;
                 child->pos.vy += rand() % (radius * 2) - radius;
@@ -81,32 +81,32 @@ void MagicUpdateArc(void) {
             }
         }
         if (effect->frame >= effect->timer) {
-            effect->state = ARC_WAIT;
-            effect->timer += ARC_WAIT_FRAMES;
+            effect->state = FUSE_WAIT;
+            effect->timer += FUSE_WAIT_FRAMES;
         }
         break;
-    case ARC_WAIT:
+    case FUSE_WAIT:
         if (effect->frame >= effect->timer) {
-            effect->state = ARC_HIT;
+            effect->state = FUSE_HIT;
         }
         break;
-    case ARC_HIT:
+    case FUSE_HIT:
         if (!g_BattlePaused) {
             BattleQueueTargetImpact(effect->target);
-            effect->state = ARC_END;
-            effect->timer += ARC_END_FRAMES;
+            effect->state = FUSE_END;
+            effect->timer += FUSE_END_FRAMES;
         }
         break;
-    case ARC_END:
+    case FUSE_END:
         if (effect->frame >= effect->timer) {
             effect->startFrame = EFFECT_DONE;
         }
         break;
     }
-    if (arc->count != arc->first) {
-        MagicDrawArc(work, arc, color);
-        if (effect->state == ARC_SHRINK) {
-            MagicDrawArcSpikes(work, arc);
+    if (fuse->count != fuse->first) {
+        MagicDrawFuse(work, fuse, color);
+        if (effect->state == FUSE_BURN) {
+            MagicDrawFuseSparks(work, fuse);
         }
     }
     if (!g_BattlePaused) {
@@ -114,8 +114,8 @@ void MagicUpdateArc(void) {
     }
 }
 
-// Thin triangles shoot upwards and to all sides from where the arc begins now.
-void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
+// Sparks at the burning end: thin dim red triangles that shoot upwards and to all sides.
+void MagicDrawFuseSparks(FuseWork* work, MagicFuse* fuse) {
     POLY_G3* prim;
     s32 length;
     s32 first;
@@ -124,8 +124,8 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
     prim = g_MagicPrimBuffer;
-    first = arc->first;
-    for (i = 0; i < SPIKE_COUNT; i++) {
+    first = fuse->first;
+    for (i = 0; i < SPARK_COUNT; i++) {
         work->vectors[0].vx = rand() % 0x1000 - 0x800;
         work->vectors[0].vy = -(rand() % 0x800);
         work->vectors[0].vz = rand() % 0x1000 - 0x800;
@@ -135,17 +135,17 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
         VectorNormal(&work->vectors[0], &work->vectors[0]);
         VectorNormal(&work->vectors[1], &work->vectors[1]);
         length = rand() % 180 + 400;
-        work->points[0] = arc->nodes[first].pos;
+        work->points[0] = fuse->nodes[first].pos;
         work->points[0].vx += (length * work->vectors[0].vx) >> 12;
         work->points[0].vy += (length * work->vectors[0].vy) >> 12;
         work->points[0].vz += (length * work->vectors[0].vz) >> 12;
         length >>= 3;
-        work->points[1] = arc->nodes[first].pos;
+        work->points[1] = fuse->nodes[first].pos;
         work->points[1].vx += (length * work->vectors[1].vx) >> 12;
         work->points[1].vy += (length * work->vectors[1].vy) >> 12;
         work->points[1].vz += (length * work->vectors[1].vz) >> 12;
-        work->otz = RotTransPers3(&work->points[0], &work->points[1], &arc->nodes[first].pos, (long*)&prim->x0,
-                                  (long*)&prim->x1, (long*)&prim->x2, (long*)&work->p, (long*)&work->flag);
+        work->otz = RotTransPers3(&work->points[0], &work->points[1], &fuse->nodes[first].pos, (long*)&prim->x0,
+                                  (long*)&prim->x1, (long*)&prim->x2, &work->p, &work->flag);
         PRIM_WORD(prim->r0) = 0x02030A;
         PRIM_WORD(prim->r1) = work->vectors[0].vx & 0x1F1F3F;
         PRIM_WORD(prim->r2) = 0x0E0E24;
@@ -157,25 +157,25 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
     g_MagicPrimBuffer = prim;
 }
 
-void MagicDrawArc(ArcWork* work, MagicArc* arc, s32 color) {
-    ArcNode* node;
+void MagicDrawFuse(FuseWork* work, MagicFuse* fuse, s32 color) {
+    FuseNode* node;
     s32 i;
     s32 j;
 
-    MagicProjectArcNode(work, &arc->nodes[arc->first], ARC_WIDTH);
-    for (i = arc->first; i < arc->count; i++) {
+    MagicProjectFuseNode(work, &fuse->nodes[fuse->first], FUSE_HALF_WIDTH);
+    for (i = fuse->first; i < fuse->count; i++) {
         for (j = 0; j < 4; j++) {
             work->lastCorners[j] = work->corners[j];
         }
-        node = &arc->nodes[i + 1];
+        node = &fuse->nodes[i + 1];
         work->lastOtz = work->otz;
-        MagicProjectArcNode(work, node, ARC_WIDTH);
-        MagicDrawArcSegment(work, node, color);
+        MagicProjectFuseNode(work, node, FUSE_HALF_WIDTH);
+        MagicDrawFusePiece(work, node, color);
     }
 }
 
-// The original passes `node`, but the function does not use it.
-void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
+// One piece of the fuse, subtracted from the picture. The original passes `node`, but the function does not use it.
+void MagicDrawFusePiece(FuseWork* work, FuseNode* node, s32 color) {
     DR_MODE* mode;
     POLY_F4* prim;
     s32 otz;
@@ -209,16 +209,16 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
     g_MagicPrimBuffer = mode;
 }
 
-// Projects the four corners of the arc's cross-section at a node.
-void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width) {
+// Projects the four corners of the fuse's cross-section at a node.
+void MagicProjectFuseNode(FuseWork* work, FuseNode* node, s16 halfWidth) {
     MagicRotateAboutAxis(node->angle, &work->local, &node->axis);
     work->local.t[0] = node->pos.vx;
     work->local.t[1] = node->pos.vy;
     work->local.t[2] = node->pos.vz;
-    setVector(&work->points[0], 0, -width, 0);
-    setVector(&work->points[1], width, 0, 0);
-    setVector(&work->points[2], 0, width, 0);
-    setVector(&work->points[3], -width, 0, 0);
+    setVector(&work->points[0], 0, -halfWidth, 0);
+    setVector(&work->points[1], halfWidth, 0, 0);
+    setVector(&work->points[2], 0, halfWidth, 0);
+    setVector(&work->points[3], -halfWidth, 0, 0);
     CompMatrix(&g_BattleWorldView.m, &work->local, &work->screen);
     gte_SetRotMatrix(&work->screen);
     gte_SetTransMatrix(&work->screen);
