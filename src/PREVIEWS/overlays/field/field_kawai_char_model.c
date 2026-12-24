@@ -1141,7 +1141,6 @@ static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
 #define gte_FetchVertex(vertex, xy, z)                                                                                 \
     __asm__ volatile("lw $12, " #xy "(%0);lw $14, " #z "(%0)" : : "r"(vertex) : "$12", "$14")
 #define gte_LoadFetchedVertex() __asm__ volatile("mtc2 $12, $0;mtc2 $14, $1")
-#define gte_rt_nonop() __asm__ volatile(".word 0x4A480012")
 
 // gte_LoadPackedColor, with its instructions split up in three other ways.
 #define gte_LoadPackedRed(color)                                                                                       \
@@ -1228,7 +1227,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 gte_LoadFetchedVertex();
                 output++;
                 i++;
-                gte_rt_nonop();
+                gte_rt_b();
                 gte_FetchVertex(vertex, 8, 12);
                 gte_stMAC2(output, -4);
                 vertex++;
@@ -1246,7 +1245,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 gte_LoadFetchedVertex();
                 output++;
                 i++;
-                gte_rt_nonop();
+                gte_rt_b();
                 gte_FetchVertex(vertex, 8, 12);
                 gte_stMAC3(output, -4);
                 vertex++;

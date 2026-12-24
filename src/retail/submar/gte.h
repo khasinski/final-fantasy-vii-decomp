@@ -3,21 +3,11 @@
 
 #include <common.h>
 #include <libgte.h>
-#include <inline_c.h>
+#include <gte_ext.h>
 
-// What the module needs beside the macros of the SDK, which are in inline_c.h. Each group says why those do not fit.
+// What the module needs beside the macros of the SDK (inline_c.h) and shared helpers (gte_ext.h). Each group says why those do not fit.
 
-// Registers of the GTE by number, from and to registers of the compiler. The SDK moves most of them only through
-// memory. 0 to 5 are the vectors, 9 to 11 are IR1 to IR3, 12 to 14 the places on the screen, 17 to 19 the depths,
-// 25 to 27 are MAC1 to MAC3, and 31 is the number of leading zeros of what gte_ldlzc has set. With ctc2 0 to 4 are the
-// rotation and 8 to 10 the light matrix.
-#define gte_mtc2(value, reg) __asm__ volatile("mtc2 %z0,$" #reg : : "rJ"(value))
-#define gte_ctc2(value, reg) __asm__ volatile("ctc2 %z0,$" #reg : : "rJ"(value))
-#define gte_mfc2(value, reg) __asm__ volatile("mfc2 %0,$" #reg : "=r"(value))
-// The nop is for a value that the next instruction uses.
-#define gte_mfc2_n(value, reg) __asm__ volatile("mfc2 %0,$" #reg "; nop" : "=r"(value))
-
-// The same registers by name.
+// Named GTE register moves (built on gte_mtc2/gte_ctc2/gte_mfc2/gte_mfc2_n from gte_ext.h).
 #define gte_ldir(x, y, z)                                                                          \
     gte_mtc2(x, 9);                                                                                \
     gte_mtc2(y, 10);                                                                               \
@@ -46,7 +36,7 @@
     gte_mfc2(z2, 18);                                                                              \
     gte_mfc2(z3, 19)
 #define gte_readrgb(value) gte_mfc2_n(value, 22)
-#define gte_readside(value) gte_mfc2_n(value, 24)
+#define gte_readside(value) gte_readopz(value)
 #define gte_readzeros(value) gte_mfc2_n(value, 31)
 #define gte_waitzeros(value)                                                                       \
     gte_nop();                                                                                     \
@@ -67,8 +57,9 @@
 // The second and the third place into a triangle; the first is where that of a line is.
 #define gte_stpoly12(poly) __asm__ volatile("swc2 $13,16(%0); swc2 $14,24(%0)" : : "r"(poly) : "memory")
 
-// gte_stsxy3 and gte_stlvnl with places that the compiler addresses. The SDK takes addresses in registers, but the
-// original stores with offsets from the start of the structure.
+// gte_stsxy3, gte_stlvnl and gte_strgb with memory operands the compiler addresses directly (inline_c.h takes a register
+// pointer, which adds an extra address computation).
+#define gte_strgb_m(dst) __asm__ volatile("swc2 $22,%0" : "=m"(dst))
 #define gte_stsxy3_b(xy0, xy1, xy2)                                                                \
     __asm__ volatile("swc2 $12,%0; swc2 $13,%1; swc2 $14,%2" : "=m"(xy0), "=m"(xy1), "=m"(xy2))
 #define gte_stmac(v)                                                                               \

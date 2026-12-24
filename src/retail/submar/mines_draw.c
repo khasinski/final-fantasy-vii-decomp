@@ -196,7 +196,7 @@ void SubDrawMines(void) {
                     prim->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_F3);
                     *entry = SUB_ADDR(prim);
                     prim++;
-                    __asm__ volatile("swc2 $22,%0" : "=m"(prim[-1].r0));
+                    gte_strgb_m(prim[-1].r0);
                 }
             }
         }
