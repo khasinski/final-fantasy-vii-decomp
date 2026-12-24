@@ -10,8 +10,8 @@
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
-extern SpriteAnim g_BerserkFaceAnim;
-extern SpriteAnim g_BerserkSteamAnim;
+extern SpriteAnim g_MagicFaceAnim;
+extern SpriteAnim g_MagicSteamAnim;
 
 void MagicSpawnRage(s32 target, s32 caster);
 
@@ -56,7 +56,7 @@ void MagicDrawFlame(void) {
 }
 
 void MagicDrawFace(void) {
-    SpriteRenderDesc sprite = {&g_BerserkFaceAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
+    SpriteRenderDesc sprite = {&g_MagicFaceAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame & 3;
@@ -77,7 +77,7 @@ void MagicDrawFace(void) {
 
 // Leaves the feet of the target in every direction and rises.
 void MagicDrawSteam(void) {
-    SpriteRenderDesc sprite = {&g_BerserkSteamAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
+    SpriteRenderDesc sprite = {&g_MagicSteamAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame;

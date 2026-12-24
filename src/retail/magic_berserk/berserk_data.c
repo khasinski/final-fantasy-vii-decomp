@@ -6,7 +6,7 @@
 
 extern s32 g_BerserkFlameModel[];
 
-SPRITE_ANIM_OF(4, 4) g_BerserkFaceAnim = {
+SPRITE_ANIM_OF(4, 4) g_MagicFaceAnim = {
     SPRITE_ANIM_MARK, 4, {
         {0, 4, {
             SPRITE_QUAD(SPRITE_TRANS, -128, -128, 0, 0, PAGE(1, 960, 0), PALETTE(1), 128, 128, 128, 128),
@@ -41,7 +41,7 @@ SPRITE_ANIM_OF(4, 4) g_BerserkFaceAnim = {
     },
 };
 
-SPRITE_ANIM(14) g_BerserkSteamAnim = {
+SPRITE_ANIM(14) g_MagicSteamAnim = {
     SPRITE_ANIM_MARK, 14, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(0)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(0)),
