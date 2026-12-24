@@ -350,7 +350,7 @@ void MagicBeginAnimation(void) {
     }
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    if (count == 1 && g_BattleModels[g_MagicCaster].currentActionId != 20) {
+    if (count == 1 && g_BattleModels[g_MagicCaster].currentActionId != CMD_LIMIT) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDeath)];
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[10], &effect->pos);
         radius = g_BattleModels[target].collisionRadius + 224;
