@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jaki.h"
+#include "work_types.h"
 
 #define PARTICLE_COUNT 150
 #define SPAWN_FRAMES 15 // also the frame of the hit
@@ -14,21 +15,6 @@ typedef struct {
     s16 size;
     s16 pad1A;
 } MagicParticle;
-
-// Scratchpad work areas
-typedef struct {
-    MATRIX matrix;
-    VECTOR scale;
-} MagicStreakWork;
-
-#define STREAK_WORK ((MagicStreakWork*)0x1F800000)
-
-typedef struct {
-    SVECTOR vector; // rotation, then velocity
-    MATRIX matrix;
-} MagicSpawnWork;
-
-#define SPAWN_WORK ((MagicSpawnWork*)0x1F800000)
 
 typedef void (*MagicParticleTask)(MagicParticle*);
 
@@ -74,8 +60,8 @@ void MagicDrawSpark(MagicParticle* spark) {
 }
 
 void MagicDrawStreak(MagicParticle* streak) {
-    MATRIX* matrix = &STREAK_WORK->matrix;
-    VECTOR* scale = &STREAK_WORK->scale;
+    MATRIX* matrix = SCRATCH_MATRIX;
+    VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
 
     frame = streak->frame;
@@ -126,8 +112,8 @@ void MagicDrawStreak(MagicParticle* streak) {
 void MagicSpawnParticles(void) {
     MagicJakiEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
-    SVECTOR* vector = &SPAWN_WORK->vector;
-    MATRIX* matrix = &SPAWN_WORK->matrix;
+    SVECTOR* vector = &((TurnWork*)0x1F800000)->rotation; // rotation, then velocity
+    MATRIX* matrix = &((TurnWork*)0x1F800000)->matrix;
     s32 i;
 
     for (i = 0; i < g_MagicSparkCount; i++) {

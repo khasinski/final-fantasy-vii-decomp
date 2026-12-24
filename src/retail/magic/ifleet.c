@@ -4,7 +4,6 @@
 #include "move_prim.h"
 #include "summon_camera.h"
 #include "effect_data.h"
-#include "effect_prims.h"
 
 #define COCOON_VERTICES 202
 #define COCOON_SHAPES 9
@@ -195,7 +194,7 @@ void MagicDrawCocoon(void) {
     SetTransMatrix(scratch);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCocoon, g_cDb->ot, 12, g_BattlePrim);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCocoonGlow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-    BattleAddDrawModePrim((u_long*)&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
+    BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < COCOON_SHAPES * FRAMES_PER_SHAPE) {
@@ -425,7 +424,7 @@ void MagicDrawFlame(void) {
 }
 
 void MagicSpawnFlames(void) {
-    IfleetScaledEffect* effect = (IfleetScaledEffect*)CURRENT_EFFECT;
+    IfleetEffect* effect = CURRENT_EFFECT;
     IfleetScaledEffect* child;
     s32 i;
 
@@ -443,6 +442,8 @@ void MagicSpawnFlames(void) {
         }
     }
 }
+
+#define HEAT_TEX_X 768
 
 // The heat of the fire: for a moment a red copy of the picture lies over the scene, cut into strips that
 // swing sideways.
@@ -465,7 +466,7 @@ void MagicDrawHeat(void) {
                 bottom = j < LEFT_STRIPS - 1 ? (j + 1) * STRIP_HEIGHT : VIEW_HEIGHT;
                 g_MagicStrip->tag = PRIM_LENGTH(9);
                 PRIM_WORD(g_MagicStrip->r0) = FT4_CODE_TRANS | 0x8080FF;
-                g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
+                g_MagicStrip->tpage = TPAGE(2, 0, HEAT_TEX_X, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = 0;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = LEFT_WIDTH;
                 g_MagicStrip->v0 = g_MagicStrip->v1 = top;
@@ -479,7 +480,7 @@ void MagicDrawHeat(void) {
                 bottom = (j + 1) * STRIP_HEIGHT;
                 g_MagicStrip->tag = PRIM_LENGTH(9);
                 PRIM_WORD(g_MagicStrip->r0) = FT4_CODE_TRANS | 0x8080FF;
-                g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
+                g_MagicStrip->tpage = TPAGE(2, 0, HEAT_TEX_X, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = 0;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = RIGHT_WIDTH;
                 g_MagicStrip->v0 = g_MagicStrip->v1 = top + VIEW_HEIGHT;
@@ -493,7 +494,7 @@ void MagicDrawHeat(void) {
                 bottom = j < RIGHT_BOTTOM_STRIPS - 1 ? (j + 1) * STRIP_HEIGHT : BOTTOM_HEIGHT;
                 g_MagicStrip->tag = PRIM_LENGTH(9);
                 PRIM_WORD(g_MagicStrip->r0) = FT4_CODE_TRANS | 0x8080FF;
-                g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
+                g_MagicStrip->tpage = TPAGE(2, 0, HEAT_TEX_X, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = RIGHT_WIDTH;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = RIGHT_WIDTH * 2;
                 g_MagicStrip->v0 = g_MagicStrip->v1 = top + VIEW_HEIGHT;
@@ -502,23 +503,23 @@ void MagicDrawHeat(void) {
                 g_MagicStrip->y2 = g_MagicStrip->y3 = bottom + TOP_HEIGHT;
                 g_MagicStrip++;
             }
-            g_MagicScreenMoves[i][0].to.x = 0x300;
+            g_MagicScreenMoves[i][0].to.x = HEAT_TEX_X;
             g_MagicScreenMoves[i][0].to.y = 0;
             g_MagicScreenMoves[i][0].to.w = 256;
             g_MagicScreenMoves[i][0].to.h = VIEW_HEIGHT;
-            g_MagicScreenMoves[i][1].to.x = 0x300;
+            g_MagicScreenMoves[i][1].to.x = HEAT_TEX_X;
             g_MagicScreenMoves[i][1].to.y = VIEW_HEIGHT;
             g_MagicScreenMoves[i][1].to.w = RIGHT_WIDTH;
             g_MagicScreenMoves[i][1].to.h = TOP_HEIGHT;
             g_MagicScreenMoves[i][1].fromX = LEFT_WIDTH;
-            g_MagicScreenMoves[i][2].to.x = 0x300 + RIGHT_WIDTH;
+            g_MagicScreenMoves[i][2].to.x = HEAT_TEX_X + RIGHT_WIDTH;
             g_MagicScreenMoves[i][2].to.y = VIEW_HEIGHT;
             g_MagicScreenMoves[i][2].to.w = RIGHT_WIDTH;
             g_MagicScreenMoves[i][2].to.h = BOTTOM_HEIGHT;
             g_MagicScreenMoves[i][2].fromX = LEFT_WIDTH;
             g_MagicHeatVeil[i].tag = PRIM_LENGTH(9);
             PRIM_WORD(g_MagicHeatVeil[i].r0) = FT4_CODE_TRANS;
-            g_MagicHeatVeil[i].tpage = TPAGE(2, 1, 768, 0);
+            g_MagicHeatVeil[i].tpage = TPAGE(2, 1, HEAT_TEX_X, 0);
             g_MagicHeatVeil[i].u0 = g_MagicHeatVeil[i].u1 = g_MagicHeatVeil[i].u2 = g_MagicHeatVeil[i].u3 = 255;
             g_MagicHeatVeil[i].v0 = g_MagicHeatVeil[i].v1 = g_MagicHeatVeil[i].v2 = g_MagicHeatVeil[i].v3 = 255;
             g_MagicHeatVeil[i].x0 = g_MagicHeatVeil[i].x2 = 0;
@@ -698,14 +699,14 @@ void MagicDrawRing(void) {
     s = (effect->scale * (((rsin(angle / 4) * 0x3000) >> 12) + 0x1000)) >> 12;
     g_MagicRingWork->scale.vx = g_MagicRingWork->scale.vz = s;
     g_MagicRingWork->scale.vy = effect->scale;
-    RotMatrixYXZ(&effect->velocity, &g_MagicRingWork->mat);
-    g_MagicRingWork->mat.t[0] = effect->pos.vx;
-    g_MagicRingWork->mat.t[1] = effect->pos.vy;
-    g_MagicRingWork->mat.t[2] = effect->pos.vz;
-    ScaleMatrix(&g_MagicRingWork->mat, &g_MagicRingWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicRingWork->mat, &g_MagicRingWork->mat);
-    SetRotMatrix(&g_MagicRingWork->mat);
-    SetTransMatrix(&g_MagicRingWork->mat);
+    RotMatrixYXZ(&effect->velocity, &g_MagicRingWork->matrix);
+    g_MagicRingWork->matrix.t[0] = effect->pos.vx;
+    g_MagicRingWork->matrix.t[1] = effect->pos.vy;
+    g_MagicRingWork->matrix.t[2] = effect->pos.vz;
+    ScaleMatrix(&g_MagicRingWork->matrix, &g_MagicRingWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicRingWork->matrix, &g_MagicRingWork->matrix);
+    SetRotMatrix(&g_MagicRingWork->matrix);
+    SetTransMatrix(&g_MagicRingWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicRingModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

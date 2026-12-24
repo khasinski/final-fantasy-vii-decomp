@@ -14,8 +14,8 @@ typedef struct {
     s16 growth;
     s16 offset;   // from a spike to its target; of the rock that falls: its height, above the ground negative
     s16 speed;    // at which a spike comes closer or the rock falls
-    s16 duration; // of a spike; of the attack of brizag: not 0 when the ice bursts instead of falling apart
-    s16 step;     // round of spikes; of the snow: its first flake
+    s16 duration; // of a spike; of the spike spawner in brizag: not 0 when the ice bursts instead of falling apart
+    s16 step;     // round of spikes; of the snow or flakes: its first flake
     s16 pad1C[2];
 } MagicIceEffect;
 

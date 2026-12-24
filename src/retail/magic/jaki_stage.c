@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jaki.h"
 
-extern s32 g_MagicTargets;
-
 // The light goes out twice, for a moment.
 void MagicUpdateStage(void) {
     MagicJakiEffect* effect = CURRENT_EFFECT;

@@ -5,7 +5,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
+    SVECTOR pos; // of the attack: set to caster's place, unused; of an impact: its place
     SVECTOR targetPos;
     s16 pad14[4];
     s16 target;

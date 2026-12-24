@@ -65,7 +65,7 @@ extern SpriteRenderDesc g_MagicSparkle;
 extern SVECTOR g_MagicSparkleRotation;
 extern BattleSpriteDesc g_MagicShine;
 extern SVECTOR g_MagicRibbonRotation;
-extern u8 g_MagicPages[2][0x10000];
+extern u8 g_MagicPages[2][MAGIC_PAGE_SIZE];
 
 void MagicDrawGlow(void) {
     MATRIX matrix;
@@ -188,7 +188,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
     s32 i;
     s32 otz;
 
-    color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    color = G4_CODE_TRANS;
     if (ribbon->frame <= TRAIL_LENGTH) {
         length = ribbon->frame;
     } else if (ribbon->frame <= RIBBON_FRAMES - TRAIL_LENGTH) {
@@ -295,7 +295,7 @@ void MagicUpdateHeal(void) {
         frame = effect->frame;
         if (frame == 0) {
             BattleAkaoCommand(
-                AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x22);
+                AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x22);
         }
         if (frame == RIBBON_START) {
             BattleEffectRegister(MagicDrawGlow);

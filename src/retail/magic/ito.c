@@ -1,13 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ito.h"
-#include "effect_prims.h"
 
 #define SPIT_FRAMES 10
 #define LINES_FADE 32 // the frame in which the lines begin to fade
 
 extern s32 g_MagicSpitFrameCount;
-extern SpriteRenderDesc g_MagicSpit;
-extern SpriteRenderDesc g_MagicWeb;
 
 void MagicDrawSpit(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;

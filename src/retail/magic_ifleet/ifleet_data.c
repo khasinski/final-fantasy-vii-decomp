@@ -35,7 +35,7 @@ extern SpriteAnim g_IfleetFlameAnim8;
 extern s32 g_IfleetRingModel[];
 extern SpriteAnim g_IfleetBreathAnim;
 
-SVECTOR* g_MagicCocoonSteps = (SVECTOR*)g_IfleetTexture;
+SVECTOR* g_MagicCocoonSteps = (SVECTOR*)g_IfleetTexture; // reuses TIM buffer after VRAM upload
 SVECTOR g_MagicPlaceAngles = {0, 0, 0};
 s16 g_MagicCameraScript1[] = {
     CAM_SET_POS(CAM_EYE, 0, -5000, 5000),
@@ -132,7 +132,7 @@ MATRIX g_MagicShockMat = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicCharge = {g_IfleetChargeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicChargeMat = {{{-0x300, 0, 0}, {0, 0x300, 0}, {0, 0, -0x300}}, {0, -1000, 0}};
 SpriteRenderDesc g_MagicFlameDesc = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicFlameAnims[9] = {
+SpriteAnim* g_MagicFlameAnims[FLAME_FRAMES] = {
     &g_IfleetFlameAnim0,
     &g_IfleetFlameAnim1,
     &g_IfleetFlameAnim2,
@@ -144,7 +144,7 @@ SpriteAnim* g_MagicFlameAnims[9] = {
     &g_IfleetFlameAnim8,
 };
 MATRIX g_MagicFlameMat = {{{0, 0, 0x1000}, {0, 0x1000, 0}, {-0x1000, 0, 0}}, {0, 0, 0}};
-POLY_FT4* g_MagicStripBuffer = (POLY_FT4*)g_IfleetTexture;
+POLY_FT4* g_MagicStripBuffer = (POLY_FT4*)g_IfleetTexture; // reuses TIM buffer after VRAM upload
 RECT g_MagicHeatTextureRect = {1022, 255, 2, 1};
 // Two black texels with the transparency bit
 u_long g_MagicHeatTexture[1] = {0x80008000};
