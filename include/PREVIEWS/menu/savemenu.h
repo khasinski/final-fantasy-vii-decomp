@@ -4,12 +4,6 @@
 #include "menu/menu.h"
 
 typedef enum {
-    MONO = 0,
-    STEREO = 1,
-    VOL_RESET = 2,
-} MenuAudioMode;
-
-typedef enum {
     START_MENU_MODE_SELECT_SLOT = 0,
     START_MENU_MODE_SELECT_FILE = 1,
     START_MENU_MODE_CHECKING_FILES = 2,
@@ -18,13 +12,6 @@ typedef enum {
     START_MENU_MODE_FORMAT_PROMPT = 6,
     START_MENU_MODE_TITLE = 7,
 } StartMenuMode;
-
-typedef enum {
-    TITLE_FADE_DONE = -1,
-    TITLE_FADE_IN = 0,
-    TITLE_FADE_ACTIVE = 1,
-    TITLE_FADE_OUT = 2,
-} TitleFadeState;
 
 typedef enum {
     TITLE_OPTION_NEW_GAME = 0,
@@ -72,13 +59,13 @@ typedef enum {
 
 // g_SaveLabels
 typedef enum {
-    LABEL_LOAD = 0,
+    SAVE_STR_LOAD = 0,
     SAVE_STR_SELECT_SLOT = 1,
     SAVE_STR_SELECT_FILE = 2,
     SAVE_STR_SLOT_1 = 3,
     SAVE_STR_SLOT_2 = 4,
     SAVE_STR_ARE_YOU_SURE = 5,
-    LABEL_LOADING = 6,
+    SAVE_STR_LOADING = 6,
     SAVE_STR_SAVING = 7,
     SAVE_STR_EMPTY = 8,
     SAVE_STR_FILE = 9,

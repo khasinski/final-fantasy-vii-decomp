@@ -13,15 +13,17 @@ import struct
 import subprocess
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import get_ident
 
 from elftools.elf.elffile import ELFFile
 from extract_assets import write_assets
 
 from retail import address_map, effect_units, layout
-from retail_data import match_extra
+from retail_data import listed, match_extra
 
 CONFIG = Path("configs/retail")
 REFERENCE = Path("reference/ff7-decomp")
@@ -266,6 +268,7 @@ class DirectCache:
         self.version = version
         key = hashlib.sha256(text.encode()).hexdigest()
         self.folder = Path(store) / "direct" / key[:2] / key
+        self.name = Path(src).name.encode()
 
     def find(self):
         for entry in self.folder.glob("*.json"):
@@ -274,7 +277,10 @@ class DirectCache:
                 if saved["inputs"] == input_state(
                     [p for p, *_ in saved["inputs"]], self.version
                 ):
-                    return (entry.with_suffix(".o")).read_bytes()
+                    data = entry.with_suffix(".o").read_bytes()
+                    # The debug symbols name the source. One entry once held another file.
+                    if self.name in data:
+                        return data
             except (OSError, ValueError):
                 continue
         return None
@@ -289,7 +295,7 @@ class DirectCache:
         name = hashlib.sha256(state.encode()).hexdigest()[:32]
         self.folder.mkdir(parents=True, exist_ok=True)
         for suffix, data in ((".o", obj.read_bytes()), (".json", state.encode())):
-            temporary = self.folder / f"{name}{suffix}.{os.getpid()}"
+            temporary = self.folder / f"{name}{suffix}.{os.getpid()}.{get_ident()}"
             temporary.write_bytes(data)
             temporary.replace(self.folder / (name + suffix))
 
@@ -337,15 +343,50 @@ def compile_unit(src, version, folder, info, target):
             obj.write_bytes(data)
             return obj
     started = time.time_ns()
-    with obj.with_suffix(".log").open("wb") as log:
-        proc = subprocess.run(
-            ["tools/scripts/cc.sh", src, obj], check=False, env=env, stderr=log
-        )
-        if proc.returncode:
-            raise RuntimeError(f"compiler failed for {src}, see {log.name}")
-    if direct:
-        direct.add(obj, started)
+    # Another run in this worktree may compile the same file, so each works in a folder of its own.
+    with TemporaryDirectory(dir=obj.parent, prefix=".cc-") as private:
+        fresh = Path(private) / obj.name
+        with obj.with_suffix(".log").open("wb") as log:
+            proc = subprocess.run(
+                ["tools/scripts/cc.sh", src, fresh], check=False, env=env, stderr=log
+            )
+            if proc.returncode:
+                raise RuntimeError(f"compiler failed for {src}, see {log.name}")
+        if direct:
+            direct.add(fresh, started)
+        fresh.replace(obj)
     return obj
+
+
+def compile_ahead(plan, discover, sources, version, folder, modules):
+    """Fill the object cache in FF7D_JOBS threads. What fails here is reported by its own turn."""
+    if not os.environ.get("FF7D_OBJ_CACHE", "build/objcache"):
+        return
+    units = [(module_for(Path(s)), Path(s)) for s in sources]
+    effects = effect_units() if discover else plan.get("effects", {})
+    for module, names in effects.items():
+        units += [(module, Path("src/retail/magic") / f"{n}.c") for n in names]
+    data = listed("data.txt") if discover else plan.get("data", {})
+    units += [(module_for(Path(s)), Path(s)) for s in data]
+    groups, seen = {}, set()
+    for module, src in units:
+        if module in modules and src not in seen:
+            seen.add(src)
+            # Units of one effect write the same assets, so they stay in one thread.
+            own = module if src.parts[1:3] != ("retail", "magic") else str(src)
+            groups.setdefault(own, []).append((modules[module], src))
+
+    def work(group):
+        for info, src in group:
+            try:
+                compile_unit(
+                    src, version, folder / "units", info, Path(info["path"]).read_bytes()
+                )
+            except (OSError, RuntimeError, ValueError):
+                pass
+
+    with ThreadPoolExecutor(int(os.environ.get("FF7D_JOBS", 3))) as pool:
+        list(pool.map(work, groups.values()))
 
 
 def check_range(module, start, size, limit, ranges):
@@ -727,6 +768,9 @@ def run(version, manifest, action):
         print(f"Address map: {path}")
         sources = plan["units"]
     prepare_demo_assets(sources, version)
+    compile_ahead(
+        plan, discover_mode, sources, version, folder, manifest["modules"]
+    )
     totals = Counter()
     occupied = {}
     results = []

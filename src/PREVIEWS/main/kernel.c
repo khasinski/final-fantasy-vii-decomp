@@ -32,7 +32,6 @@ static const KernelTextMaps kernel_maps = {
 };
 
 #define END_OF_TEXT 0xFF
-#define TEXT_BACK_REF 0xF9 // copies earlier bytes: 2 bits of length, 6 bits of distance
 #ifdef KERNEL_RETAIL_TEXT
 #define TEXT_LETTER_A g_FFTextLetterOffset
 #define TEXT_DIGIT_0 g_FFTextNumberOffset
@@ -411,7 +410,7 @@ const char* SysKernGetString(s32 type, s32 index, s32 blockOffset) {
 // Reports an error that stops the battle, see SysShowEngineError
 void SysSetEngineErrorCode(s32 errorCode) { g_EngineErrorCode = errorCode; }
 
-// Shows the error on the battle screen, once a battle, until L1+R1+START are held
+// Shows the error on the battle screen, once a battle, until L1+R1+SELECT are held
 void SysShowEngineError(void) {
     if (g_EngineErrorCode >= 0 && !(g_BattleState.cycleFlags & 8)) {
         g_EngineErrorCode |= 0x100;
@@ -448,7 +447,7 @@ s32 SysResultsExpUpdate(s32 finishAll) {
     }
     for (i = 0; i < NUM_PARTY; i++) {
         id = Savemap.partyID[i];
-        if (id == 0xFF) {
+        if (id == CHAR_EMPTY) {
             g_ResultsExpDoneMask |= 1 << i;
             continue;
         }
@@ -538,8 +537,8 @@ void SysAddBattleEarnedItems(void) {
                 entry = Savemap.inventory[j];
                 if ((entry & ITEM_ID_MASK) == id) {
                     quantity += entry >> 9;
-                    if (quantity > 99) {
-                        quantity = 99;
+                    if (quantity > MAX_INVENTORY_STACK) {
+                        quantity = MAX_INVENTORY_STACK;
                     }
                     Savemap.inventory[j] = id | (quantity << 9);
                     break;
@@ -573,6 +572,7 @@ s32 SysGetLimitCmdId(s32 charId, s32 limitIndex) {
 
     cmdId = LIMIT_CMD_NONE;
     if (charId >= 0 && charId < NUM_CHARACTERS) {
+        // Explicit (limitIndex + addr) order required for matching codegen.
         u32 addr = (u32)g_CharacterTable[charId].limitCmdId;
         cmdId = *(u8*)(limitIndex + addr) - LIMIT_START;
     }

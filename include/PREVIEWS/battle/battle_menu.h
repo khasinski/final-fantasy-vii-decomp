@@ -129,7 +129,7 @@ enum {
 #define BANK1_BATTLE_POINTS 0x70
 #define BANK1_ARENA_ROUND 0x74
 
-// SysMenuGetMateriaColorByType
+// SysMenuGetMateriaColor
 enum {
     MATERIA_COLOR_MAGIC = 4,
     MATERIA_COLOR_SUPPORT = 5,

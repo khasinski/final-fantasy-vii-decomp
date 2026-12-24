@@ -63,7 +63,7 @@ Yamada yama_mini_jet = MINIGAME(JET);
 Yamada yama_mini_submar = MINIGAME(SUBMAR);
 Yamada yama_mini_highway = MINIGAME(HIGHWAY);
 
-// by menu id; the two with the same file share a module
+// by menu id; three pairs with the same file share a module (EQIPMENU, FORMMENU, SAVEMENU)
 s32 g_MenuFiles[34] = {
     0, 0,
     WHOLE_SECTORS(ITEMMENU_MNU),

@@ -33,7 +33,6 @@ typedef enum {
 
 #define LIMIT_FINAL 0x200 // the limit learned from a manual
 #define KEY_ITEM_NONE 0xFF
-#define MENU_LOCK_SAVE 0x200
 #define SAVE_CRYSTAL_USED_FLAG 0x1
 #define SAVE_CRYSTAL_USABLE_FLAG 0x2
 
@@ -64,7 +63,6 @@ typedef struct {
     s32 materia[NUM_BACKUP_MATERIA];
 } CharacterBackup;
 
-extern u16 g_MenuLocationFlags;
 
 #ifdef ITEM_ONE_COLUMN
 #define ITEM_COLUMNS 1
@@ -80,7 +78,7 @@ extern u16 g_MenuLocationFlags;
 #define ARRANGE_WIDTH 55
 #define TAB_LABEL_SIZE 8
 #define TAB_WIDTH 56
-#define LIMIT_TEXT_SIZE 40
+#define LIMIT_MANUAL_TEXT_SIZE 40
 #endif
 #define ITEM_ROWS (MAX_INVENTORY_COUNT / ITEM_COLUMNS)
 
@@ -91,7 +89,7 @@ typedef void (*SortSwap)(s32 a, s32 b, u16** items);
 #include "../../../retail/itemmenu/messages.inc"
 #else
 // LimitManualText of each manual, then Cait Sith's answer
-u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
+u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("そうか！　わかったぞ。"),
     _S("良くわからないな……"),
     _S("興味ないな。"),
@@ -182,7 +180,14 @@ u8 g_ItemMenuLabels[][TAB_LABEL_SIZE] = {
     _S(""),
 };
 #endif
-s32 g_ItemMenuFlag = 0;
+s32 g_ItemMenuFlag = 0; // unused in the original
+typedef enum {
+    ITEM_WND_HEADER = 0,
+    ITEM_WND_DESC = 1,
+    ITEM_WND_LIST = 2,
+    ITEM_WND_ARRANGE = 3,
+} ItemMenuWindow;
+
 MenuRect g_ItemMenuWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 364, 24},
@@ -201,7 +206,7 @@ s32 g_ItemMenuPanelSlide; // frames until the party panel is in place
 u8 g_ItemMenuNotificationText[256];
 s32 g_MateriaStealLoot[48];
 
-void PlayItemMenuSfx(u16 soundEffectId) {
+void PlaySfx(u16 soundEffectId) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = soundEffectId;
     g_AkaoCmd.params[1] = soundEffectId;
@@ -257,7 +262,7 @@ static void BuildKeyItemList(void) {
     s32 count;
 
     for (i = 0, count = 0; i < MAX_KEY_ITEMS; i++) {
-        if ((Savemap.memory_bank_1[0x40 + i / 8] >> (i & 7)) & 1) {
+        if ((Savemap.memory_bank_1[BANK1_KEY_ITEMS + i / 8] >> (i & 7)) & 1) {
             g_KeyItemList[count++] = i;
         }
     }
@@ -364,7 +369,7 @@ static s32 CompareItemsByType(s16 slotA, s16 slotB, u16** items) {
 }
 
 // Sort comparator for the "Most" arrange option: orders inventory slots by
-// quantity (high 7 bits) descending, sending empty slots first.
+// quantity (high 7 bits) descending, sending empty slots last.
 static s32 CompareItemsByMost(s16 slotA, s16 slotB, u16** items) {
     s32 qtyA;
     s32 qtyB;
@@ -517,9 +522,9 @@ void ITEMMENU_Init(void) {
     BuildKeyItemList();
 }
 
-static s32 IsCharacterHpFull(s32 charId) { return g_ActiveCharacters[charId].baseHp == g_ActiveCharacters[charId].hp; }
+static s32 IsCharacterHpFull(s32 charId) { return g_ActiveCharacters[charId].maxHp == g_ActiveCharacters[charId].hp; }
 
-static s32 IsCharacterMpFull(s32 charId) { return g_ActiveCharacters[charId].baseMp == g_ActiveCharacters[charId].mp; }
+static s32 IsCharacterMpFull(s32 charId) { return g_ActiveCharacters[charId].maxMp == g_ActiveCharacters[charId].mp; }
 
 // True if the character knows every limit but the one from a manual.
 static s32 HasLearnedAllLimits(s32 charId) {
@@ -540,7 +545,7 @@ static s32 GetItemUseFlagsContext(s32 itemId) {
     s32 flags = SysMenuGetInventoryRestrictionMask(itemId);
     if (itemId != ITEM_TENT) {
         if (itemId == ITEM_SAVE_CRYSTAL) {
-            if (!(Savemap.memory_bank_4[0x60] & SAVE_CRYSTAL_USABLE_FLAG)) {
+            if (!(Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] & SAVE_CRYSTAL_USABLE_FLAG)) {
                 flags |= ITEM_RESTRICT_FIELD;
             }
         }
@@ -569,6 +574,7 @@ static inline s32 ArrangeRowY(s32 row) { return row * 12 + 6; }
 static inline s32 ArrangeRowY(s32 row) { return row * 12 + 8; }
 #endif
 
+// s32 return required for matching codegen (original omitted return type).
 s32 ITEMMENU_Update(s32 frame) {
     MenuRect panel;
     RECT rect;
@@ -603,9 +609,9 @@ s32 ITEMMENU_Update(s32 frame) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(x + 80, i * 56 + 59, i);
-                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+                SysMenuDrawAvatar(x + 22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
                 setRECT(&rect, 0, 0, 256, 256);
-                SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+                SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
         }
         SysMenuSetWindowRect(&panel, x, 50, 170, 171);
@@ -663,15 +669,15 @@ s32 ITEMMENU_Update(s32 frame) {
             SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
         y4 = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row * 12 + 8;
-        SysMenuDrawCursor(g_ItemMenuWindows[3].x - 18, g_ItemMenuWindows[3].y + y4);
+        SysMenuDrawCursor(g_ItemMenuWindows[ITEM_WND_ARRANGE].x - 18, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + y4);
         for (i = 0; i < 8; i++) {
             s32 yy = ArrangeRowY(i);
-            DrawItemLabel(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
+            DrawItemLabel(g_ItemMenuWindows[ITEM_WND_ARRANGE].x + 8, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
                           TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
-        SysMenuDrawWindow(&g_ItemMenuWindows[3]);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
+        SysMenuDrawWindow(&g_ItemMenuWindows[ITEM_WND_ARRANGE]);
         break;
     case ITEMMENU_SCREEN_ARRANGE_CUSTOM:
         if (frame & 2) {
@@ -687,14 +693,14 @@ s32 ITEMMENU_Update(s32 frame) {
     SysMenuDebugMark(8);
 #ifdef ITEM_ONE_COLUMN
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     if (g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column != KEY_ITEMS_MENU_SELECTED) {
         for (i = 0; i < NUM_PARTY; i++) {
             if (Savemap.partyID[i] != CHAR_EMPTY) {
                 SysMenuDrawPartyStatus(80, i * 56 + 59, i);
-                SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, i * 48 + 56, 48, 48, i + 13, 0);
+                SysMenuDrawAvatar(22, i * 56 + 54, 48, 48, 0, PARTY_PORTRAIT_V(i), 48, 48, PARTY_PORTRAIT_CLUT(i), 0);
                 setRECT(&rect, 0, 0, 256, 256);
-                SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+                SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             }
         }
         SysMenuSetWindowRect(&panel, 0, 50, 170, 171);
@@ -706,7 +712,7 @@ s32 ITEMMENU_Update(s32 frame) {
     }
 #ifndef ITEM_ONE_COLUMN
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
 #endif
     setRECT(&rect, 0, 0, 364, 224);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
@@ -826,14 +832,14 @@ s32 ITEMMENU_Update(s32 frame) {
     for (i = 0; i < 3; i++) {
         SysMenuDrawWindow(&g_ItemMenuWindows[i]);
     }
-    if (SysMenuGetMenuListState() != 0) {
+    if (SysMenuGetMenuListState() != MENU_LIST_CLOSED) {
         return;
     }
     SysMenuHandleButtons(&g_ItemMenuWidgets[g_ItemMenuCurrentScreen]);
     switch (g_ItemMenuCurrentScreen) {
     case ITEMMENU_SCREEN_SELECTOR:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
+            PlaySfx(SFX_MENU_CURSOR_MOVE);
             switch (g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column) {
             case USE_ITEM_MENU_SELECTED:
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -850,8 +856,8 @@ s32 ITEMMENU_Update(s32 frame) {
                 break;
             }
         } else if (g_Pad0KeysRepeat & PAD_CROSS) {
-            PlayItemMenuSfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
+            PlaySfx(SFX_MENU_BACK);
+            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
         }
         break;
@@ -868,7 +874,7 @@ s32 ITEMMENU_Update(s32 frame) {
 #ifdef ITEM_ONE_COLUMN
                         case ITEM_EARTH_HARP:
                             // Left over from tests: Cait Sith and Vincent start again with a full limit gauge
-                            PlayItemMenuSfx(SFX_MENU_APPLY);
+                            PlaySfx(SFX_MENU_APPLY);
                             Savemap.party[CHAR_CAITSITH].level = 1;
                             Savemap.party[CHAR_CAITSITH].limit_level = 1;
                             Savemap.party[CHAR_CAITSITH].char_id = CHAR_CAITSITH;
@@ -882,26 +888,26 @@ s32 ITEMMENU_Update(s32 frame) {
                             break;
 #endif
                         case ITEM_SAVE_CRYSTAL:
-                            PlayItemMenuSfx(SFX_MENU_APPLY);
-                            Savemap.memory_bank_4[0x60] |= SAVE_CRYSTAL_USED_FLAG;
+                            PlaySfx(SFX_MENU_APPLY);
+                            Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] |= SAVE_CRYSTAL_USED_FLAG;
                             SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                             SysMenuClose();
                             break;
                         default:
-                            PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
+                            PlaySfx(SFX_MENU_CURSOR_MOVE);
                             g_ItemMenuPanelSlide = ITEM_PANEL_FRAMES;
                             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_ITEM_SELECTED;
                             break;
                         }
                     } else {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
-                PlayItemMenuSfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_SELECTOR;
             }
         }
@@ -914,7 +920,7 @@ s32 ITEMMENU_Update(s32 frame) {
             id = INV_ID(Savemap.inventory[ITEM_CELL(g_ItemMenuWidgets[ITEMMENU_SCREEN_USE])]);
             ch = Savemap.partyID[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row];
             if (ch == CHAR_EMPTY && id != ITEM_MEGALIXIR && id != ITEM_TENT) {
-                PlayItemMenuSfx(SFX_MENU_BAD);
+                PlaySfx(SFX_MENU_BAD);
                 break;
             }
             switch (id) {
@@ -926,7 +932,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     } else {
                         Savemap.party[ch].status_flags = v & ~STATUS_SADNESS;
                     }
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -934,7 +940,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_TRANQUILIZER:
@@ -946,7 +952,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     } else {
                         Savemap.party[ch].status_flags = v | STATUS_SADNESS;
                     }
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -954,7 +960,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_OMNISLASH:
@@ -967,7 +973,7 @@ s32 ITEMMENU_Update(s32 frame) {
             case ITEM_HIGHWIND:
                 if (ch == g_LimitManualOwner[id - ITEM_OMNISLASH]) {
                     if (HasLearnedAllLimits(ch) != 0) {
-                        PlayItemMenuSfx(SFX_MENU_SET);
+                        PlaySfx(SFX_MENU_SET);
                         Savemap.party[g_LimitManualOwner[id - ITEM_OMNISLASH]].limit_learn |= LIMIT_FINAL;
                         SysMenuRemoveItem(id | INV_STACK(1));
                         if ((u16)SysMenuSearchItem(id) == INV_EMPTY) {
@@ -980,7 +986,7 @@ s32 ITEMMENU_Update(s32 frame) {
                         SetNotificationText(
                             g_LimitManualText[(id - ITEM_OMNISLASH) * NUM_LIMIT_MANUAL_TEXTS + LIMIT_MANUAL_TOO_EARLY]);
                         SysMenuRequestAddWindow(g_ItemMenuNotificationText, TEXT_WHITE);
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                 } else {
                     if (ch == CHAR_CAITSITH) {
@@ -991,7 +997,7 @@ s32 ITEMMENU_Update(s32 frame) {
                                                               LIMIT_MANUAL_WRONG_CHARACTER]);
                     }
                     SysMenuRequestAddWindow(g_ItemMenuNotificationText, TEXT_WHITE);
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_POWER_SOURCE:
@@ -1003,48 +1009,48 @@ s32 ITEMMENU_Update(s32 frame) {
                 switch (id) {
                 case ITEM_POWER_SOURCE:
                     if (Savemap.party[ch].strength_bonus >= 255) {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].strength_bonus++;
                     break;
                 case ITEM_GUARD_SOURCE:
                     if (Savemap.party[ch].vitality_bonus >= 255) {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].vitality_bonus++;
                     break;
                 case ITEM_MAGIC_SOURCE:
                     if (Savemap.party[ch].magic_bonus >= 255) {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].magic_bonus++;
                     break;
                 case ITEM_MIND_SOURCE:
                     if (Savemap.party[ch].spirit_bonus >= 255) {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].spirit_bonus++;
                     break;
                 case ITEM_SPEED_SOURCE:
                     if (Savemap.party[ch].dexterity_bonus >= 255) {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].dexterity_bonus++;
                     break;
                 case ITEM_LUCK_SOURCE:
                     if (Savemap.party[ch].luck_bonus >= 255) {
-                        PlayItemMenuSfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                         return;
                     }
                     Savemap.party[ch].luck_bonus++;
                     break;
                 }
-                PlayItemMenuSfx(SFX_MENU_APPLY);
+                PlaySfx(SFX_MENU_APPLY);
                 SysInitPlayerStatFromEquip(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row);
                 SysInitPlayerStatFromMateria((u8)g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row);
                 SysMenuRemoveItem(id | INV_STACK(1));
@@ -1056,7 +1062,7 @@ s32 ITEMMENU_Update(s32 frame) {
             case ITEM_POTION:
                 if (IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 100);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
@@ -1065,13 +1071,13 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_HI_POTION:
                 if (IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 500);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
@@ -1080,13 +1086,13 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_ETHER:
                 if (IsCharacterMpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 100);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
@@ -1095,13 +1101,13 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_TURBO_ETHER:
                 if (IsCharacterMpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
@@ -1110,15 +1116,15 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_PHOENIXDOWN:
                 if (g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp == 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(
                         g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row,
-                        g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].baseHp / 4);
+                        g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].maxHp / 4);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -1126,7 +1132,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_TENT:
@@ -1142,7 +1148,7 @@ s32 ITEMMENU_Update(s32 frame) {
                             SystemMenuAddMpByPartyId(i, 10000);
                         }
                     }
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -1150,13 +1156,13 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_XPOTION:
                 if (IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
@@ -1165,14 +1171,14 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_ELIXIR:
                 if ((IsCharacterHpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0 ||
                      IsCharacterMpFull(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row) == 0) &&
                     g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].hp != 0) {
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SysMenuRemoveItem(id | INV_STACK(1));
@@ -1182,7 +1188,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             case ITEM_MEGALIXIR:
@@ -1198,7 +1204,7 @@ s32 ITEMMENU_Update(s32 frame) {
                             SystemMenuAddMpByPartyId(i, 10000);
                         }
                     }
-                    PlayItemMenuSfx(SFX_MENU_APPLY);
+                    PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
                     if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
@@ -1206,25 +1212,25 @@ s32 ITEMMENU_Update(s32 frame) {
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                     return;
                 } else {
-                    PlayItemMenuSfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
                 break;
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
-            PlayItemMenuSfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
         }
         break;
     case ITEMMENU_SCREEN_KEY_ITEMS:
         if (g_Pad0KeysPressed & PAD_CROSS) {
-            PlayItemMenuSfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_SELECTOR;
         }
         break;
     case ITEMMENU_SCREEN_ARRANGE_SELECT:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
-            PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
-            if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == 0) {
+            PlaySfx(SFX_MENU_CURSOR_MOVE);
+            if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == ITEM_ARRANGE_CUSTOMIZE) {
                 SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, ITEM_COLUMNS, 10,
                                          0, 0, ITEM_COLUMNS, ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
                 g_ItemMenuSwapStep = 0;
@@ -1236,7 +1242,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_SELECTOR;
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
-            PlayItemMenuSfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_SELECTOR;
         }
         break;
@@ -1244,7 +1250,7 @@ s32 ITEMMENU_Update(s32 frame) {
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             switch (g_ItemMenuSwapStep) {
             case 0:
-                PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_ItemMenuSwapColumn = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].column;
                 g_ItemMenuSwapRow = CURSOR_ROW(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM]);
                 g_ItemMenuSwapStep++;
@@ -1253,7 +1259,7 @@ s32 ITEMMENU_Update(s32 frame) {
 #ifdef ITEM_ONE_COLUMN
                 u16* first;
                 u16 item;
-                PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 first = &Savemap.inventory[g_ItemMenuSwapRow];
                 item = *first;
                 *first = Savemap.inventory[CURSOR_ROW(g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM])];
@@ -1264,7 +1270,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 u16 item;
                 s8* column;
                 s32 cell;
-                PlayItemMenuSfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 first = &Savemap.inventory[g_ItemMenuSwapRow * 2 + g_ItemMenuSwapColumn];
                 column = &g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM].column;
                 item = *first;
@@ -1278,7 +1284,7 @@ s32 ITEMMENU_Update(s32 frame) {
             }
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
-            PlayItemMenuSfx(SFX_MENU_BACK);
+            PlaySfx(SFX_MENU_BACK);
             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_SELECTOR;
         }
         break;

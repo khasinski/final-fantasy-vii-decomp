@@ -1,3 +1,6 @@
+#ifndef MAIN_PRIVATE_H
+#define MAIN_PRIVATE_H
+
 #include <game.h>
 #include "main/sysmenu.h"
 
@@ -95,6 +98,19 @@ extern u8 g_MateriaRanks[92];         // value of each materia, the lowest is th
 extern s32 g_LevelSnapshotCharIds[8]; // characters SnapshotPartyLevels looks at
 extern u8 g_MateriaColors[];          // CLUT rows
 extern u8 g_MateriaColorIndexes[];    // into g_MateriaColors, by materia type
+// MenuTable.scrolling
+enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
+
+// MenuTable.wrapModeX and wrapModeY
+enum {
+    WRAP_NONE, // stop at the edge; vertically, scroll the list
+    WRAP_SAME, // back to the other end of the same row or column
+    WRAP_NEXT, // horizontally, go on in the row above or below
+};
+
+// Kinds of SysGetPlayerBaseAttackDefense
+enum { EQUIP_ATTACK, EQUIP_DEFENCE, EQUIP_MAGIC_ATTACK, EQUIP_MAGIC_DEFENCE };
+
 typedef enum {
     MENU_LIST_CLOSED, // only the name of the open menu
     MENU_LIST_OPEN,
@@ -127,19 +143,21 @@ typedef enum {
     STAT_DEFENCE,
     STAT_HP,
     STAT_MP,
-    STAT_10,
+    STAT_EXP,
     STAT_COVER,
     NUM_STATS,
 } StatIndex;
 
-// percent added by materia
-// points added by equipment and materia
+// Percent added by materia and points added by equipment/materia live in materia.c (g_StatPercents/g_StatBonuses).
 
 extern DISPENV g_MenuDispEnvs[2]; // active display environments (double-buffered)
 extern s32 g_NextModuleLoc;       // LBA loc for SysLoadNextModule
-extern u_long* g_NextModuleDst;   // LBA dst for SysLoadNextModule
-extern s32 g_NextModuleLen;       // LBA len for SysLoadNextModule
+extern u_long* g_NextModuleDst;   // RAM address for SysLoadNextModule
+extern s32 g_NextModuleLen;       // byte length for SysLoadNextModule
 extern s32 g_WorldBattleParams;   // battle asked for by the world map: scene id and flags
+#define WORLD_BATTLE_PREEMPTIVE 0x80000000
+#define WORLD_BATTLE_YUFFIE 0x40000000
+#define WORLD_BATTLE_TIMER_FLAG 0x20000000
 extern u8* g_MenuTutorial;
 
 // Entry points of the modules loaded over each other
@@ -174,11 +192,11 @@ void SysUnpackKernel(void);
 void SysUnpackWindow(void);
 void SysMenuInit(void);
 void SysMenuLoadPartyLimits(void);
+void SetMem(s32 size);
 #ifdef RETAIL_GAME
 int HandleTitle(void);
-void SetMem(s32 size);
 void ENDING_SceaLoop(void);
-s32 WORLD_Main(s32* exitAction, s32* fieldId, s32* battleFlags, s32 resume);
+s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule);
 #endif
 void HandleNameMenu(s32 charId);
 void HandlePartySelectMenu(s32 mode);
@@ -209,4 +227,8 @@ void SysAddBattleEarnedItems(void);
 s32 SysResultsExpUpdate(s32 finishAll);
 #ifndef BATTLE_MENU_H
 void SysMenuDrawTexturedRect(s16 x, s16 y, u8 u, u8 v, s16 w, s16 h, s16 clutY, s16 semiTrans);
+#endif
+extern s32 g_FFTextLetterOffset;
+extern s32 g_FFTextNumberOffset;
+s32 BattleCopyMessageWithArgs(u8* dst, const u8* src, const u16* args);
 #endif

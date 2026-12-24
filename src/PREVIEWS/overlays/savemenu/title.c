@@ -95,7 +95,7 @@ MenuRect wnd_slot_window_rect[3] = {
     {0, 0, 364, 64},
 };
 MenuRect wnd_select_slot_rect = {150, 93, 64, 32};
-u8 g_TitleSlotDefault[20] = {
+u8 g_TitleSlotDefault[20] = { // unused in the original
     0, 0, 0, 0, 0, 0, 0, 0, 254, 255, 255, 255, 255, 255, 255, 255, 254, 255, 255, 255,
 };
 #ifdef MENU_LOCALIZED
@@ -103,7 +103,7 @@ u8 g_TitleSlotDefault[20] = {
 u8 g_SaveLevelLabel[8] = _S("Niveau");
 #elif defined(RETAIL_PAL_DE)
 u8 g_SaveLevelLabel[8] = _S("Ebene");
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 u8 g_SaveLevelLabel[8] = _S("Nivel");
 #else
 u8 g_SaveLevelLabel[8] = _S("Level");
@@ -121,13 +121,13 @@ OT_TYPE* g_TitleOrderingTable[2][4];
 MenuTable g_TitleMenuTables[10];
 DRAWENV g_TitleDrawEnv[2];
 DISPENV g_TitleDispEnv[2];
-s32 g_TitleScanCount;
+s32 g_TitleScanCount; // write-only, unused in the original
 s32 g_TitleTimer;
 s32 g_TitleScanInitial;
 s32 g_TitleScanFileIndex;
-u8 g_TitleWork[8];
+u8 g_TitleWork[8]; // unused in the original
 
-static void TitlePlaySfx(u16 soundId) {
+static void PlaySfx(u16 soundId) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = soundId;
     g_AkaoCmd.params[1] = soundId;
@@ -148,7 +148,7 @@ static s32 TitleDoFade(s32 fadeDirection) {
     g_PolyPtr.tile->b0 = g_TitleFadeBrightness;
     AddPrim(g_CurrentOT, g_PolyPtr.tile++);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     g_TitleFadeBrightness += fadeDirection;
     if (g_TitleFadeBrightness < 0) {
         g_TitleFadeBrightness = 0;
@@ -162,20 +162,20 @@ static s32 TitleDoFade(s32 fadeDirection) {
 #ifndef RETAIL_JP
 static void TitleApplySoundMode(s32 mode) {
     switch (mode) {
-    case MONO:
+    case SOUND_MONO:
         g_AkaoCmd.opcode = AKAO_SET_MONO_MODE;
         g_AkaoCmd.params[0] = AKAO_SET_MONO_MODE;
         g_AkaoCmd.params[1] = AKAO_SET_MONO_MODE;
         break;
-    case STEREO:
+    case SOUND_STEREO:
         g_AkaoCmd.opcode = AKAO_SET_STEREO_MODE;
         g_AkaoCmd.params[0] = AKAO_SET_STEREO_MODE;
         g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
         break;
-    case VOL_RESET:
-        g_AkaoCmd.opcode = AKAO_RESET_VOLUME;
-        g_AkaoCmd.params[0] = AKAO_RESET_VOLUME;
-        g_AkaoCmd.params[1] = AKAO_RESET_VOLUME;
+    case SOUND_WIDE:
+        g_AkaoCmd.opcode = AKAO_SET_STEREO_CHANNELS;
+        g_AkaoCmd.params[0] = AKAO_SET_STEREO_CHANNELS;
+        g_AkaoCmd.params[1] = AKAO_SET_STEREO_CHANNELS;
         break;
     }
     AkaoExec();
@@ -196,7 +196,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                         menu->rowOffset--;
                         menu->scrollAnimY = -7;
                         menu->scrolling = 1;
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                     }
                     return;
                 }
@@ -220,7 +220,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                     if (menu->rowOffset < (menu->numTotalRows - menu->numRowsPerPage)) {
                         menu->scrollAnimY = -1;
                         menu->scrolling = 2;
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                     }
                     return;
                 }
@@ -327,7 +327,7 @@ void SaveHandleScrollCursor(MenuTable* menu) {
                 return;
             }
         }
-        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+        PlaySfx(SFX_MENU_CURSOR_MOVE);
     } else {
         switch (menu->scrolling) {
         case 1:
@@ -397,6 +397,7 @@ static s32 SaveWaitHwCardStatus(void) {
     }
 }
 
+// s32 return required for matching codegen (original omitted return type).
 static s32 SaveFetchCardStatus(s32 cardId) {
     s32 chan;
 
@@ -491,11 +492,11 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     }
 
     setRECT(&clipRect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
 #ifdef MENU_LOCALIZED
     SysMenuDrawDigitsWithoutLeadingZeroes(SysGetSingleStringWidth(g_SaveLevelLabel) + 194, y + 28, save->leader_level,
                                           2, TEXT_WHITE);
-    SysMenuDrawSingleFontLetter(338, y + 12, 213, TEXT_WHITE);
+    SysMenuDrawSingleFontLetter(338, y + 12, FONT_TIMES, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(324, y + 11, SysGetHoursFromSeconds(save->time), 2, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(345, y + 11, SysGetMinutesFromSeconds(save->time), 2, TEXT_WHITE);
 #ifdef RETAIL_PAL_FR
@@ -504,7 +505,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     SysMenuDrawDigitsWithoutLeadingZeroes(309, y + 25, save->gil, 7, TEXT_WHITE);
 #endif
     setRECT(&clipRect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
     SysMenuDrawString(189, y + 26, g_SaveLevelLabel, TEXT_CYAN);
     SysMenuDrawString(184, y + 8, save->leader_name, TEXT_WHITE);
     SysMenuDrawString(284, y + 9, g_MenuLabels[LABEL_TIME], TEXT_WHITE);
@@ -522,7 +523,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     SysMenuDrawDigitsWithoutLeadingZeroes(251, y + 30, save->leader_mp_max, 3, TEXT_WHITE);
     SysMenuDrawTexturedRect(240, y + 20, 216, 0, 4, 8, 1, 0);
     SysMenuDrawTexturedRect(240, y + 30, 216, 0, 4, 8, 1, 0);
-    SysMenuDrawSingleFontLetter(338, y + 12, 213, TEXT_WHITE);
+    SysMenuDrawSingleFontLetter(338, y + 12, FONT_TIMES, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(324, y + 11, SysGetHoursFromSeconds(save->time), 2, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(345, y + 11, SysGetMinutesFromSeconds(save->time), 2, TEXT_WHITE);
     SysMenuDraw8widthFont(284, y + 12, g_MenuLabels[LABEL_TIME], TEXT_WHITE);
@@ -534,7 +535,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     SysMenuDraw8widthFont(284, y + 26, g_MenuLabels[LABEL_GIL], TEXT_WHITE);
 
     setRECT(&clipRect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
 #endif
     MENU_SetWindowColors(save->menu_color);
 
@@ -566,7 +567,7 @@ static void TitleInit(void) {
 #endif
 
 static s32 TitleUpdate(s32 counter) {
-    RECT windowRect;
+    MenuRect windowRect;
     RECT clipRect;
     s32 slotIndex;
     s32 formatStatus;
@@ -583,17 +584,17 @@ static s32 TitleUpdate(s32 counter) {
 #endif
 
     if ((g_MenuStartMode < START_MENU_MODE_CHECKING_FILES || g_MenuStartMode == START_MENU_MODE_TITLE) &&
-        g_TitleFadeState != TITLE_FADE_OUT && g_TitleFadeState != TITLE_FADE_IN) {
+        g_TitleFadeState != MENU_FADE_OUT && g_TitleFadeState != MENU_FADE_IN) {
         SaveFetchAllCardStatus(counter);
     }
     SysMenuDebugMark(0x80);
-    if (g_TitleFadeState == TITLE_FADE_IN) {
+    if (g_TitleFadeState == MENU_FADE_IN) {
         if (TitleDoFade(-TITLE_FADE_STEP) == 0) {
-            g_TitleFadeState = TITLE_FADE_ACTIVE;
+            g_TitleFadeState = MENU_FADE_ACTIVE;
         }
-    } else if (g_TitleFadeState == TITLE_FADE_OUT) {
+    } else if (g_TitleFadeState == MENU_FADE_OUT) {
         if (TitleDoFade(TITLE_FADE_STEP) == 255) {
-            g_TitleFadeState = TITLE_FADE_DONE;
+            g_TitleFadeState = MENU_FADE_DONE;
         }
     }
     SysMenuIsWindowActive();
@@ -615,7 +616,7 @@ static s32 TitleUpdate(s32 counter) {
         SysMenuDraw8widthFont(wnd_select_slot_rect.x + 8, wnd_select_slot_rect.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
                               g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);
         setRECT(&clipRect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
         SysMenuDrawWindow(&wnd_select_slot_rect);
 #endif
         break;
@@ -681,15 +682,15 @@ static s32 TitleUpdate(s32 counter) {
         if (g_TitleScanInitial == 0) {
             SysMenuDrawProgressBar(122, 117, (g_TitleScanFileIndex + 1) * 8, 8, red, status, blue);
             setRECT(&clipRect, 0, 0, 255, 255);
-            SysMenuSetDrawMode(0, 1, 0x3F, &clipRect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &clipRect);
         }
         SysMenuSetWindowRect(&windowRect, 112, 109, 140, 24);
         SysMenuDrawWindow(&windowRect);
         break;
     case START_MENU_MODE_LOADING:
-        if (g_TitleFadeState != TITLE_FADE_OUT) {
-            loadingWidth = SysGetSingleStringWidth(g_SaveLabels[LABEL_LOADING]) + 16;
-            SysMenuDrawString(190 - loadingWidth / 2, 115, g_SaveLabels[LABEL_LOADING], TEXT_WHITE);
+        if (g_TitleFadeState != MENU_FADE_OUT) {
+            loadingWidth = SysGetSingleStringWidth(g_SaveLabels[SAVE_STR_LOADING]) + 16;
+            SysMenuDrawString(190 - loadingWidth / 2, 115, g_SaveLabels[SAVE_STR_LOADING], TEXT_WHITE);
             SysMenuSetWindowRect(&windowRect, 182 - loadingWidth / 2, 109, loadingWidth, 24);
             SysMenuDrawWindow(&windowRect);
         }
@@ -731,7 +732,7 @@ static s32 TitleUpdate(s32 counter) {
                             ? 7
                             : 0);
         setRECT(&clipRect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &clipRect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &clipRect);
         SetPolyFT4(g_PolyPtr.ft4);
         g_PolyPtr.ft4->r0 = 96;
         g_PolyPtr.ft4->g0 = 96;
@@ -759,13 +760,13 @@ static s32 TitleUpdate(s32 counter) {
         break;
     }
     if (g_MenuStartMode != START_MENU_MODE_TITLE) {
-        SysMenuDrawString(294, 11, g_SaveLabels[LABEL_LOAD], TEXT_WHITE);
+        SysMenuDrawString(294, 11, g_SaveLabels[SAVE_STR_LOAD], TEXT_WHITE);
         SysMenuSetWindowRect(&windowRect, 278, 5, 86, 24);
         SysMenuDrawWindow(&windowRect);
         SysMenuSetWindowRect(&windowRect, 0, 5, 364, 24);
         SysMenuDrawWindow(&windowRect);
     }
-    if (!(u8)SysMenuIsWindowActive() && g_TitleFadeState == TITLE_FADE_ACTIVE) {
+    if (!(u8)SysMenuIsWindowActive() && g_TitleFadeState == MENU_FADE_ACTIVE) {
         switch (g_MenuStartMode) {
         case START_MENU_MODE_SELECT_SLOT:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
@@ -777,7 +778,7 @@ static s32 TitleUpdate(s32 counter) {
                     break;
                 }
                 if (g_MemCardSlotStatus[slotIndex][CARD_STATUS_INSERTED]) {
-                    TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
                     if (g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED]) {
                         g_MenuStartMode = START_MENU_MODE_FORMAT_PROMPT;
                         SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_FORMAT], 0, 1, 1, 2, 0, 0, 1, 2, 0, 0,
@@ -793,11 +794,11 @@ static s32 TitleUpdate(s32 counter) {
                                                  NUM_SAVE_FILES_PER_CARD, 0, 0, 0, 0, 0);
                     }
                 } else {
-                    TitlePlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                     SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_NO_CARD], 7);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
-                TitlePlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 g_MenuStartMode = START_MENU_MODE_TITLE;
             } else {
                 SysMenuHandleButtons(&g_TitleMenuTables[TITLE_TABLE_SLOTS]);
@@ -809,15 +810,15 @@ static s32 TitleUpdate(s32 counter) {
             if (!g_TitleMenuTables[TITLE_TABLE_FILES].scrollAnimY && !status) {
                 if (g_Pad0KeysPressed & PAD_CIRCLE) {
                     if (SaveSlotPresent(g_TitleMenuTables[TITLE_TABLE_FILES].row +
-                                        g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                                 g_TitleMenuTables[TITLE_TABLE_FILES].rowOffset)) {
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                         g_MenuStartMode = START_MENU_MODE_LOADING;
                         g_TitleTimer = TITLE_TRANSITION_DELAY;
                     } else {
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                 } else if (g_Pad0KeysPressed & PAD_CROSS) {
-                    TitlePlaySfx(SFX_MENU_BACK);
+                    PlaySfx(SFX_MENU_BACK);
                     g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                 }
             }
@@ -838,13 +839,13 @@ static s32 TitleUpdate(s32 counter) {
                     if (status) {
                         g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                         SysMenuRequestAddWindow(g_SaveErrorStrings[SAVE_ERROR_STR_UNREADABLE], 2);
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                     if (g_TitleScanFileIndex == NUM_SAVE_FILES_PER_CARD) {
                         g_TitleScanFileIndex = NUM_SAVE_FILES_PER_CARD - 1;
                         g_MenuStartMode = START_MENU_MODE_CHECKING_WAIT;
                         g_TitleTimer = TITLE_TRANSITION_DELAY;
-                        TitlePlaySfx(SFX_MENU_CONFIRMED);
+                        PlaySfx(SFX_MENU_CONFIRMED);
                     }
                 }
             } else {
@@ -871,18 +872,19 @@ static s32 TitleUpdate(s32 counter) {
             if (status == 0) {
                 if (Savemap.header.checksum != SaveCalcChecksum(sizeof(SaveWork) - 4, &Savemap.header.leader_level)) {
                     g_MenuStartMode = START_MENU_MODE_SELECT_FILE;
-                    TitlePlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                     SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_FILE_RUINED], 0);
                 } else {
-                    TitlePlaySfx(SFX_MEMCARD_LOADED);
-                    g_TitleFadeState = TITLE_FADE_OUT;
+                    PlaySfx(SFX_MEMCARD_LOADED);
+                    g_TitleFadeState = MENU_FADE_OUT;
 #ifndef RETAIL_JP
-                    TitleApplySoundMode(Savemap.config & 3);
+                    TitleApplySoundMode(CONFIG_SOUND(Savemap.config));
 #endif
                 }
             } else {
                 g_MenuStartMode = START_MENU_MODE_SELECT_FILE;
-                TitlePlaySfx(SFX_MENU_BAD);
+                PlaySfx(SFX_MENU_BAD);
+                // Original bug: shows "/15" instead of SAVE_STR_COULD_NOT_LOAD and passes status (1 or 2) as colour.
                 SysMenuRequestAddWindow(g_SaveLabels[SAVE_STR_OF_15], status);
             }
             g_SavemapBusy = 0;
@@ -900,37 +902,37 @@ static s32 TitleUpdate(s32 counter) {
                     if (formatStatus == 1) {
                         g_MemCardSlotStatus[g_TitleMenuTables[TITLE_TABLE_SLOTS].row][CARD_STATUS_UNFORMATTED] = 0;
                         SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_DONE], 7);
-                        TitlePlaySfx(SFX_MEMCARD_LOADED);
+                        PlaySfx(SFX_MEMCARD_LOADED);
                     } else {
                         SysMenuRequestAddWindow(g_SaveFormatStrings[SAVE_FORMAT_STR_FAILED], 7);
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                 } else {
                     g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
-                    TitlePlaySfx(SFX_MENU_BACK);
+                    PlaySfx(SFX_MENU_BACK);
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
-                TitlePlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
             break;
         case START_MENU_MODE_TITLE:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 switch (g_TitleMenuTables[TITLE_TABLE_TITLE].row) {
                 case TITLE_OPTION_NEW_GAME:
-                    TitlePlaySfx(SFX_MEMCARD_LOADED);
+                    PlaySfx(SFX_MEMCARD_LOADED);
                     g_TitleResult = TITLE_RESULT_NEW_GAME;
-                    g_TitleFadeState = TITLE_FADE_OUT;
+                    g_TitleFadeState = MENU_FADE_OUT;
                     break;
                 case TITLE_OPTION_CONTINUE:
                     if (g_MemCardSlotStatus[CARD_SLOT_1][CARD_STATUS_INSERTED] ||
                         g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED]) {
-                        TitlePlaySfx(SFX_MENU_CURSOR_MOVE);
+                        PlaySfx(SFX_MENU_CURSOR_MOVE);
                         SysMenuSetCursorMovement(&g_TitleMenuTables[TITLE_TABLE_SLOTS], 0, 0, 1, 2, 0, 0, 1, 2, 0, 0, 0,
                                                  1, 0);
                         g_MenuStartMode = START_MENU_MODE_SELECT_SLOT;
                     } else {
-                        TitlePlaySfx(SFX_MENU_BAD);
+                        PlaySfx(SFX_MENU_BAD);
                     }
                     break;
                 }
@@ -959,7 +961,7 @@ s32 SAVEMENU_Title(void) {
     s32 ret;
 
     SysMenuCreateDrawenvDispenv(g_TitleDrawEnv, g_TitleDispEnv);
-    g_TitleFadeState = TITLE_FADE_IN;
+    g_TitleFadeState = MENU_FADE_IN;
     TitleInit();
     g_TitleBufferIndex = 0;
     for (i = 0;; i++) {
@@ -970,7 +972,7 @@ s32 SAVEMENU_Title(void) {
         SysMenuSetOtag(g_TitleActiveOT);
         SysMenuDrawAddWindow();
         ret = TitleUpdate(i);
-        if (g_TitleFadeState == TITLE_FADE_DONE) {
+        if (g_TitleFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);

@@ -28,5 +28,15 @@ void FORMMENU_Update(s32 frame);
 int SAVEMENU_HandleSave(s32 counter);
 void PATYMENU_Main(void);
 void BGINMENU_Main(void);
+void NAMEMENU_Main(s32 charId);
+void FORMMENU_Main(s32 request);
+void SHOPMENU_Main(s32 shopId);
+void LIMTMENU_SetPartyLimits(void);
+void ITEMMENU_StealAllMateria(void);
+void ITEMMENU_ReturnStolenMateria(void);
+void ITEMMENU_UnequipCharacterMateria(s32 charId);
+void ITEMMENU_RestoreCharacterMateria(s32 charId);
+void ITEMMENU_BackupCharacterMateria(s32 charId);
+void ITEMMENU_LoadCoinTexture(void);
 
 #endif

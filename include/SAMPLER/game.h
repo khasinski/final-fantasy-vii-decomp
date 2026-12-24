@@ -320,9 +320,9 @@ typedef struct {
 // https://ff7-mods.github.io/ff7-flat-wiki/FF7/Battle/Battle_Mechanics.html
 typedef struct {
     s16 hp;
-    s16 baseHp;
+    s16 maxHp;
     s16 mp;
-    s16 baseMp;
+    s16 maxMp;
     u16 atbTimer;
     u16 limitGauge;
     s16 barrierGauge;

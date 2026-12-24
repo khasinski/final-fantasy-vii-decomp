@@ -40,9 +40,6 @@ struct huft {
     } v;
 };
 
-/* bits in base literal/length lookup table */
-/* bits in base distance lookup table */
-
 static s32 huft_free(huft* t);
 
 /* If BMAX needs to be larger than 16, then h and dr[] should be ulg. */

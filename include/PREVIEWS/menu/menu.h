@@ -2,6 +2,7 @@
 #define MENU_H
 
 #include <game.h>
+#include <savevars.h>
 #include "main/sysmenu.h"
 
 // Colours of the menu fonts (rows of the font CLUT).
@@ -34,6 +35,7 @@ typedef enum {
 
 // Entries of KERNEL_TEXT_MENU.
 #define MENU_TEXT_LIMIT 9
+#define MENU_TEXT_ENTER_NAME 10
 #define MENU_TEXT_ELEMENTS 11
 #define MENU_TEXT_SLOTS 0x28
 #define MENU_TEXT_GROWTH 0x29
@@ -41,11 +43,39 @@ typedef enum {
 #define MENU_TEXT_ALL 0x2D
 
 // SysMenuSetMenuListAnimation states and menu files.
+#define MENU_LIST_CLOSED 0
 #define MENU_LIST_SWITCH 4
 #define MENU_LIST_CLOSE 5
+#define LIMIT_GAUGE_FULL 0xFF
 #define MENU_FILE_MAIN 0
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+} LimitGaugeColor;
+
+enum {
+    LIMIT_COLOR_SADNESS = 0,
+    LIMIT_COLOR_FURY = 2,
+};
 #define MENU_FILE_MATERIA 3
 #define MENU_FILE_EQUIP 4
+#define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
+#define MENU_LOCK_SAVE 0x200
+
+typedef enum {
+    MENU_FADE_DONE = -1,
+    MENU_FADE_IN = 0,
+    MENU_FADE_ACTIVE = 1,
+    MENU_FADE_OUT = 2,
+} MenuFadeState;
+
+#define PARTY_PORTRAIT_V(slot) ((slot) * 48 + 56)
+#define PARTY_PORTRAIT_CLUT(slot) ((slot) + 13)
+#define AVATAR_BACKUP_WORDS 2880
+#define FONT_BACKUP_WORDS 2560
+#define CLUT_BACKUP_WORDS 384
 
 #define INV_ID(item) ((item) & 0x1FF)
 #define INV_COUNT(item) ((item) >> 9)
@@ -55,8 +85,8 @@ typedef enum {
 #define MATERIA_ID(materia) ((materia) & 0xFF)
 #define MATERIA_AP(materia) ((u32)(materia) >> 8)
 #define MATERIA_AP_MASTER 0xFFFFFF
-#define ACCESSORY_NONE 0xFF
 #define MATERIA_NONE 0xFF
+#define MAGIC_NONE 0xFF
 
 // First weapon that is not the character's any more.
 typedef enum {
@@ -167,6 +197,7 @@ extern s32 g_PartyLimitsPending;
 extern s16 g_MateriaMenuUnlocked;
 extern u8 g_MateriaInfoMode;
 extern u8 g_MateriaMenuVisible;
+extern u16 g_MenuLocationFlags;
 
 // The drawing functions keep only the low 16 bits of a coordinate and the low 8 of a
 // texture offset or colour; the menus hand them plain ints.

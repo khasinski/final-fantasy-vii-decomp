@@ -141,15 +141,15 @@ void AkaoOp_CB_SfxReset(AkaoChannel* track);
 void AkaoOp_CC_LegatoOn(AkaoChannel* track);
 void AkaoOp_CD_LegatoOff(AkaoChannel* track);
 void AkaoOp_CE_NoiseSwitch(AkaoChannel* track);
-void AkaoOp_CF_NoiseSwitch(AkaoChannel* track);
+void AkaoOp_CF_NoiseToggleDelayed(AkaoChannel* track);
 void AkaoOp_D0_FullLengthOn(AkaoChannel* track);
 void AkaoOp_D1_FullLengthOff(AkaoChannel* track);
 void AkaoOp_D2_FrequencyModulationSwitch(AkaoChannel* track);
-void AkaoOp_D3_FrequencyModulationSwitch(AkaoChannel* track);
-void AkaoOp_D4_SideChainPlaybackOn(AkaoChannel* track);
-void AkaoOp_D5_SideChainPlaybackOff(AkaoChannel* track);
-void AkaoOp_D6_SideChainPitchVolOn(AkaoChannel* track);
-void AkaoOp_D7_SideChainPitchVolOff(AkaoChannel* track);
+void AkaoOp_D3_FrequencyModulationToggleDelayed(AkaoChannel* track);
+void AkaoOp_D4_SideChainPitchOn(AkaoChannel* track);
+void AkaoOp_D5_SideChainPitchOff(AkaoChannel* track);
+void AkaoOp_D6_SideChainVolOn(AkaoChannel* track);
+void AkaoOp_D7_SideChainVolOff(AkaoChannel* track);
 void AkaoOp_D8_FineTuningAbsolute(AkaoChannel* track);
 void AkaoOp_D9_FineTuningRelative(AkaoChannel* track);
 void AkaoOp_DA_NextNoteLengthRelative(AkaoChannel* track);
@@ -180,10 +180,10 @@ void (*g_AkaoOpcodeHandler[96])() = {
     AkaoOp_BE_PanLfoOff, AkaoOp_BF_ReleaseMode, AkaoOp_C0_TransposeAbsolute, AkaoOp_C1_TransposeRelative,
     AkaoOp_C2_ReverbOn, AkaoOp_C3_ReverbOff, AkaoOp_C4_NoiseOn, AkaoOp_C5_NoiseOff, AkaoOp_C6_PitchLfoOn,
     AkaoOp_C7_PitchLfoOff, AkaoOp_C8_LoopPoint, AkaoOp_C9_LoopReturnTimes, AkaoOp_CA_LoopReturn, AkaoOp_CB_SfxReset,
-    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseSwitch, AkaoOp_D0_FullLengthOn,
-    AkaoOp_D1_FullLengthOff, AkaoOp_D2_FrequencyModulationSwitch, AkaoOp_D3_FrequencyModulationSwitch,
-    AkaoOp_D4_SideChainPlaybackOn, AkaoOp_D5_SideChainPlaybackOff, AkaoOp_D6_SideChainPitchVolOn,
-    AkaoOp_D7_SideChainPitchVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
+    AkaoOp_CC_LegatoOn, AkaoOp_CD_LegatoOff, AkaoOp_CE_NoiseSwitch, AkaoOp_CF_NoiseToggleDelayed, AkaoOp_D0_FullLengthOn,
+    AkaoOp_D1_FullLengthOff, AkaoOp_D2_FrequencyModulationSwitch, AkaoOp_D3_FrequencyModulationToggleDelayed,
+    AkaoOp_D4_SideChainPitchOn, AkaoOp_D5_SideChainPitchOff, AkaoOp_D6_SideChainVolOn,
+    AkaoOp_D7_SideChainVolOff, AkaoOp_D8_FineTuningAbsolute, AkaoOp_D9_FineTuningRelative,
     AkaoOp_DA_NextNoteLengthRelative, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null,
     AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_Null, AkaoOp_E8_Tempo,
     AkaoOp_E9_TempoSlide, AkaoOp_EA_ReverbDepth, AkaoOp_EB_ReverbDepthSlide, AkaoOp_EC_ReverbPan,
@@ -720,12 +720,12 @@ void AkaoMainUpdate(void) {
                 g_AkaoChannelMask <<= 1;
             } while (active);
             AkaoUpdateMusicSlides();
-            if (g_AkaoConfig->timerLower) {
-                if (++g_AkaoConfig->timerLowerCur == g_AkaoConfig->timerLower) {
-                    g_AkaoConfig->timerLowerCur = 0;
-                    if (++g_AkaoConfig->timerUpperCur == g_AkaoConfig->timerUpper) {
-                        g_AkaoConfig->timerUpperCur = 0;
-                        g_AkaoConfig->timerTopCur++;
+            if (g_AkaoConfig->ticksPerBeat) {
+                if (++g_AkaoConfig->tickCur == g_AkaoConfig->ticksPerBeat) {
+                    g_AkaoConfig->tickCur = 0;
+                    if (++g_AkaoConfig->beatCur == g_AkaoConfig->beatsPerMeasure) {
+                        g_AkaoConfig->beatCur = 0;
+                        g_AkaoConfig->measureNumber++;
                     }
                 }
             }
@@ -741,7 +741,7 @@ void AkaoMainUpdate(void) {
             channel = &g_Channels[AKAO_FIRST_SFX_CHANNEL];
             do {
                 if (active & g_AkaoChannelMask) {
-                    if (!(g_AkaoConfig->controlFlags & AKAO_CONTROL_PAUSE_UPDATE) ||
+                    if (!(g_AkaoConfig->controlFlags & AKAO_CONTROL_PAUSE_SFX) ||
                         channel->playingType == AKAO_MENU) {
                         channel->sfxTicks++;
                         length = channel->length - AKAO_LENGTH(1, 1);
@@ -1561,15 +1561,15 @@ void AkaoOp_F2_DrumModeOn(AkaoChannel* track) {
 void AkaoOp_F3_DrumModeOff(AkaoChannel* track) { track->updateFlags &= (u16)~AKAO_UPDATE_DRUM_MODE; }
 
 void AkaoOp_FD_TimeSignature(AkaoChannel* track) {
-    g_AkaoConfig->timerLower = AkaoReadSequenceByte(track);
-    g_AkaoConfig->timerUpper = AkaoReadSequenceByte(track);
-    g_AkaoConfig->timerLowerCur = 0;
-    g_AkaoConfig->timerUpperCur = 0;
+    g_AkaoConfig->ticksPerBeat = AkaoReadSequenceByte(track);
+    g_AkaoConfig->beatsPerMeasure = AkaoReadSequenceByte(track);
+    g_AkaoConfig->tickCur = 0;
+    g_AkaoConfig->beatCur = 0;
 }
 
 void AkaoOp_FE_MeasureNumber(AkaoChannel* track) {
-    g_AkaoConfig->timerTopCur = AkaoReadSequenceByte(track);
-    g_AkaoConfig->timerTopCur |= AkaoReadSequenceByte(track) << 8;
+    g_AkaoConfig->measureNumber = AkaoReadSequenceByte(track);
+    g_AkaoConfig->measureNumber |= AkaoReadSequenceByte(track) << 8;
 }
 
 void AkaoOp_F4_MuteMusic(AkaoChannel* track) { g_AkaoConfig->muteMusic = 1; }
@@ -1588,7 +1588,7 @@ void AkaoOp_CE_NoiseSwitch(AkaoChannel* track) {
     AkaoOp_C4_NoiseOn(track);
 }
 
-void AkaoOp_CF_NoiseSwitch(AkaoChannel* track) {
+void AkaoOp_CF_NoiseToggleDelayed(AkaoChannel* track) {
     u16 delay;
 
     delay = AkaoReadSequenceByte(track);
@@ -1603,7 +1603,7 @@ void AkaoOp_D2_FrequencyModulationSwitch(AkaoChannel* track) {
     AkaoOp_C6_PitchLfoOn(track);
 }
 
-void AkaoOp_D3_FrequencyModulationSwitch(AkaoChannel* track) {
+void AkaoOp_D3_FrequencyModulationToggleDelayed(AkaoChannel* track) {
     u16 delay;
 
     delay = AkaoReadSequenceByte(track);
@@ -1618,13 +1618,13 @@ void AkaoOp_CB_SfxReset(AkaoChannel* track) {
     track->sfxMask &= ~(AKAO_SFX_LEGATO | AKAO_SFX_FULL_LENGTH);
 }
 
-void AkaoOp_D4_SideChainPlaybackOn(AkaoChannel* track) { track->updateFlags |= AKAO_UPDATE_SIDE_CHAIN_PITCH; }
+void AkaoOp_D4_SideChainPitchOn(AkaoChannel* track) { track->updateFlags |= AKAO_UPDATE_SIDE_CHAIN_PITCH; }
 
-void AkaoOp_D5_SideChainPlaybackOff(AkaoChannel* track) { track->updateFlags &= (u16)~AKAO_UPDATE_SIDE_CHAIN_PITCH; }
+void AkaoOp_D5_SideChainPitchOff(AkaoChannel* track) { track->updateFlags &= (u16)~AKAO_UPDATE_SIDE_CHAIN_PITCH; }
 
-void AkaoOp_D6_SideChainPitchVolOn(AkaoChannel* track) { track->updateFlags |= AKAO_UPDATE_SIDE_CHAIN_VOL; }
+void AkaoOp_D6_SideChainVolOn(AkaoChannel* track) { track->updateFlags |= AKAO_UPDATE_SIDE_CHAIN_VOL; }
 
-void AkaoOp_D7_SideChainPitchVolOff(AkaoChannel* track) { track->updateFlags &= (u16)~AKAO_UPDATE_SIDE_CHAIN_VOL; }
+void AkaoOp_D7_SideChainVolOff(AkaoChannel* track) { track->updateFlags &= (u16)~AKAO_UPDATE_SIDE_CHAIN_VOL; }
 
 inline void AkaoOp_A0_FinishChannel(AkaoChannel* track) {
     u32 mask;

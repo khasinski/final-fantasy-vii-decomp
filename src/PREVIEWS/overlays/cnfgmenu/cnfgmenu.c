@@ -5,20 +5,6 @@
 #define NUM_CONFIG_BUTTONS 10 // buttons shown on the controller page
 #define LABEL_LEN 28
 
-// Savemap.config: each setting is a field of two bits, the magic order has three.
-#define CONFIG_SOUND(config) ((config) & 3)
-#define CONFIG_CONTROLLER(config) (((config) >> 2) & 3)
-#define CONFIG_CURSOR(config) (((config) >> 4) & 3)
-#define CONFIG_ATB(config) (((config) >> 6) & 3)
-#define CONFIG_CAMERA(config) (((config) >> 8) & 3)
-#define CONFIG_MAGIC_ORDER(config) (((config) >> 10) & 7)
-
-typedef enum {
-    SOUND_MONO,
-    SOUND_STEREO,
-    SOUND_WIDE,
-} SoundMode;
-
 // The states are also the indices of their cursor tables.
 typedef enum {
     CONFIG_STATE_LIST,
@@ -79,19 +65,29 @@ typedef struct {
 s32 g_ConfigState = -1;
 // by pad bit
 ButtonIcon g_ButtonIcons[NUM_BUTTONS] = {
-    {7, 7}, {5, 7}, {6, 7}, {4, 7}, {3, 10}, {0, 10}, {1, 10}, {2, 10},  {8, 7}, {0, 0}, {0, 0}, {9, 7},
-    {1, 0}, {2, 0}, {4, 0}, {8, 0}, {16, 0}, {32, 0}, {64, 0}, {128, 0}, {0, 1}, {0, 0}, {0, 0}, {0, 8},
+    {7, 7},
+    {5, 7},
+    {6, 7},
+    {4, 7},
+    {3, 10},
+    {0, 10},
+    {1, 10},
+    {2, 10},
+    {8, 7},
+    {0, 0},
+    {0, 0},
+    {9, 7},
 };
+// Pad masks by pad bit; unused in the original.
+u16 g_ButtonMasks[NUM_BUTTONS] = {1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0, 0, 0x800};
 // pad bit of each row of the controller page
 u8 g_ConfigButtons[NUM_CONFIG_BUTTONS] = {5, 6, 4, 7, 2, 3, 0, 1, 8, 11};
 #ifdef CONFIG_LABEL_SIZE
 #include "../../../retail/cnfgmenu/labels.inc"
 // Only the first character of each colour is displayed.
 u8 g_ConfigColorLabels[3][6] = {
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-    {0xC5, 0xFF},
-    {0xC9, 0xFF},
-    {0xB4, 0xFF},
+#if defined(RETAIL_PAL_ES)
+    {0xC5, 0xFF}, {0xC9, 0xFF}, {0xB4, 0xFF},
 #else
     {0xC5, 0xB8, 0xB7, 0xFF},
 #ifdef RETAIL_PAL_FR
@@ -141,11 +137,12 @@ u8 g_ButtonFunctionLabels[NUM_BUTTONS][LABEL_LEN] = {
 u8 g_MagicOrders[6][3] = {
     {0, 1, 2}, {0, 2, 1}, {1, 2}, {1, 0, 2}, {2, 0, 1}, {2, 1},
 };
-MenuRect g_ConfigWindows[3] = {
+MenuRect g_ConfigWindows[2] = {
     {0, 5, 364, 24},
     {0, 29, 364, 195},
-    {26963, 24855, 27041, 255},
 };
+// Unused "under construction" string.
+u8 g_ConfigUnfinishedText[8] = _S("こうじちゅう");
 ConfigPad g_ConfigPad = {0, 0}; // unmapped buttons
 u16 g_ConfigPadPressed = 0;
 s32 g_RequiredButtonFunctions[3] = {4, 5, 6}; // menu, OK and cancel need a button
@@ -176,9 +173,9 @@ static void SetSoundMode(s32 mode) {
         g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
         break;
     case SOUND_WIDE:
-        g_AkaoCmd.opcode = AKAO_RESET_VOLUME;
-        g_AkaoCmd.params[0] = AKAO_RESET_VOLUME;
-        g_AkaoCmd.params[1] = AKAO_RESET_VOLUME;
+        g_AkaoCmd.opcode = AKAO_SET_STEREO_CHANNELS;
+        g_AkaoCmd.params[0] = AKAO_SET_STEREO_CHANNELS;
+        g_AkaoCmd.params[1] = AKAO_SET_STEREO_CHANNELS;
         break;
     }
     AkaoExec();
@@ -310,7 +307,7 @@ static void DrawSettings(void) {
     SysMenuDrawDigitsWithLeadingZeroes(173, y + 146, CONFIG_MAGIC_ORDER(Savemap.config) + 1, 1, TEXT_WHITE);
 #endif
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), &rect);
 #ifdef CONFIG_OWN_POLYS
     SysMenuRestorePoly();
 #endif
@@ -396,7 +393,7 @@ s32 CNFGMENU_Main(s32 frame) {
             SysMenuDrawScrollbarTrack(&rect);
         }
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), &rect);
         SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 165, g_ConfigWindows[1].y + 29, 192, 43);
         SysMenuDrawWindow(&win);
         SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 248, g_ConfigWindows[1].y + 7, 26, 18);
@@ -425,7 +422,7 @@ s32 CNFGMENU_Main(s32 frame) {
             SysMenuDrawCursor(x - 20, y + 10 + (g_ConfigButtonRow - 1) * 18);
         }
         for (i = 0; i < NUM_CONFIG_BUTTONS; i++) {
-            SysMenuDrawSingleFontLetter(x + 34, y + 10 + i * 18, 0xDA, TEXT_CYAN);
+            SysMenuDrawSingleFontLetter(x + 34, y + 10 + i * 18, FONT_ARROW, TEXT_CYAN);
         }
         SysMenuSetWindowRect(&win, x, y, BUTTON_WINDOW_WIDTH, 187);
         y += 6;
@@ -435,7 +432,7 @@ s32 CNFGMENU_Main(s32 frame) {
             DrawButtonIcon(x + 44, y + i * 18, Savemap.button_config[g_ConfigButtons[i]]);
 #ifdef CONFIG_LABEL_SIZE
             setRECT(&rect, 0, 0, 256, 256);
-            SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), &rect);
             SysMenuDrawString(x + 62, y + 4 + i * 18 - 2,
                               g_ButtonFunctionLabels[Savemap.button_config[g_ConfigButtons[i]]], TEXT_YELLOW);
         }
@@ -444,14 +441,14 @@ s32 CNFGMENU_Main(s32 frame) {
                                   g_ButtonFunctionLabels[Savemap.button_config[g_ConfigButtons[i]]], TEXT_YELLOW);
         }
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), &rect);
 #endif
         SysMenuDrawWindow(&win);
         break;
     }
     DrawSettings();
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x1F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), &rect);
     SysMenuStoreWindowColor();
     MENU_SetWindowColors(g_ConfigColors);
     SysMenuSetWindowRect(&win, g_ConfigWindows[1].x + 165, g_ConfigWindows[1].y + 4, 64, 24);
@@ -460,14 +457,14 @@ s32 CNFGMENU_Main(s32 frame) {
     for (i = 0; i < 2; i++) {
         SysMenuDrawWindow(&g_ConfigWindows[i]);
     }
-    if (SysMenuGetMenuListState() == 0) {
+    if (SysMenuGetMenuListState() == MENU_LIST_CLOSED) {
         SysMenuHandleButtons(&g_ConfigMenuTables[g_ConfigState]);
         switch (g_ConfigState) {
         case CONFIG_STATE_LIST:
             if (g_Pad0KeysRepeat & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-                SysMenuLoadMenuFileById(0);
+                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                 break;
             }
             switch (g_ConfigMenuTables[CONFIG_STATE_LIST].row) {
@@ -689,4 +686,4 @@ s32 CNFGMENU_Main(s32 frame) {
     g_ConfigPad.prevHeld = g_ConfigPad.held;
 }
 
-void CNFGMENU_Noop(void) {}
+void CNFGMENU_Exit(void) {}

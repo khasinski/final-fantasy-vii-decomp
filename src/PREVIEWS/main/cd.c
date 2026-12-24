@@ -1,6 +1,7 @@
 //! PSYQ=3.3 COMM=true
 
 #include <game.h>
+#include <savevars.h>
 #include <libcd.h>
 #include <libetc.h>
 
@@ -10,16 +11,12 @@
 #define DISK_NUMBER_FILE "\\MINT\\DISKINFO.CNF;1"
 #endif
 
-extern u8* g_LzsSrc; // next compressed byte of the chunk being extracted
-
 #define CD_MAX_RETRIES 16
 #define CD_TIMEOUT_FRAMES 3600
 #define LZS_CHUNK_SECTORS 9
 
 static void CdPlayErrorSound(u32 soundId);
 static s32 ReadDiskNo(void);
-void CdOpMoviePlay(void); // movie.c
-void CdOpMovieBuffer(void);
 static void CdOpIdle(void);
 static void CdOpSeek(void);
 static void CdOpSeekWait(void);
@@ -47,7 +44,7 @@ void (*g_CdOpHandlers[21])(void) = {
 static CdlATV s_CdVolume;
 static s32 s_LzsSector;
 static s32 s_CdSeekRetries;
-static u8 s_CdBuffer[9 * 2048];
+static u8 s_CdBuffer[LZS_CHUNK_SECTORS * 2048];
 #ifdef CD_SMALL_DATA
 // The timeout counters and chunk length stay in regular BSS after the sector buffer.
 static struct {
@@ -56,7 +53,6 @@ static struct {
 } s_CdTimeout;
 #define s_CdLastVSync s_CdTimeout.lastVSync
 #define s_CdWaitFrames s_CdTimeout.waitFrames
-extern u32 g_LzsChunkSectors;
 #define s_LzsChunkSectors g_LzsChunkSectors
 #else
 static s32 s_CdLastVSync;
@@ -64,17 +60,18 @@ static s32 s_CdWaitFrames;
 static u32 s_LzsChunkSectors;
 #endif
 
+// Placed in cd.c to preserve original object layout.
 void SysSavemapReset(void) {
     s32 i;
     u8* bank;
 
-    for (i = 0; i < 1280; i++) {
+    for (i = 0; i < 5 * 256; i++) {
         Savemap.memory_bank_1[i] = 0;
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
-        Savemap.partyID[i] = 0xFF;
-        Savemap.memory_bank_2[i + 9] = 0xFF;
+        Savemap.partyID[i] = CHAR_EMPTY;
+        Savemap.memory_bank_2[BANK2_PARTY_BACKUP + i] = CHAR_EMPTY;
     }
 
     Savemap.phs_visibility_mask = 1; // Only Cloud is visible.
@@ -82,10 +79,10 @@ void SysSavemapReset(void) {
     g_MovieLock = 0;
     g_BattleLock = 0;
     Savemap.partyID[0] = 0;
-    Savemap.memory_bank_2[9] = 0;
-    Savemap.memory_bank_4[0x68] = 0xFF; // Start of location name.
-    Savemap.memory_bank_1[0x1C] = 0xFF; // Menu visibility, 2 bytes.
-    Savemap.memory_bank_1[0x1D] = 0xFF;
+    Savemap.memory_bank_2[BANK2_PARTY_BACKUP] = 0;
+    Savemap.memory_bank_4[BANK4_PLACE_NAME] = 0xFF; // Start of location name.
+    Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO] = 0xFF; // Menu visibility, 2 bytes.
+    Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] = 0xFF;
     Savemap.time = 0;
     Savemap.countdown_timer_seconds = 0;
     g_FieldState.nFadeRedStart = 0;

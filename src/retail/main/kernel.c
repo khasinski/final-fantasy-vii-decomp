@@ -9,9 +9,7 @@
 
 #define ENEMY_NAME_SIZE 32
 #include "battle/battle_private.h"
-extern s32 g_FFTextLetterOffset;
-extern s32 g_FFTextNumberOffset;
-s32 BattleCopyMessageWithArgs(u8* dst, const u8* src, const u16* args);
+#include "main/main_private.h"
 
 #include "../../PREVIEWS/main/kernel.c"
 #endif

@@ -45,7 +45,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
         }
     }
 #ifdef RETAIL_JP
-    for (i = 0; i < 56; i++) {
+    for (i = 0; i < NUM_MAGICS; i++) {
 #else
     for (i = 0; i < 54; i++) {
 #endif
@@ -88,7 +88,7 @@ void SysSortMagicInUnitStructure(s32 partyId) {
                 n += SUMMON_START;
             }
             if (n == 25 || n == 71) {
-                magic[i].allAttacksLeft = 0;
+                magic[i].quadraAttacksLeft = 0;
             }
         }
     }

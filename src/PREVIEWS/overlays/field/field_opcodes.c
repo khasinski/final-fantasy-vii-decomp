@@ -7062,8 +7062,8 @@ s32 OpcodeFuncChmph(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("chmph", 3);
     }
-    FieldEventWriteMemoryS16(1, 2, (s16)g_AkaoBgmLanes->timerTopCur);
-    FieldEventWriteMemoryU8(2, 3, g_AkaoBgmLanes->timerUpperCur);
+    FieldEventWriteMemoryS16(1, 2, (s16)g_AkaoBgmLanes->measureNumber);
+    FieldEventWriteMemoryU8(2, 3, g_AkaoBgmLanes->beatCur);
     PC_INC(4);
     return 0;
 }

@@ -556,7 +556,7 @@ static void BattleInitCharCmdMenu(s32 unitSlot) {
             }
             if (i < MAGIC_END) {
                 if (!(g_AttackTable[id].targetFlags & TARGET_TOGGLE_MULTIPLE)) {
-                    e->enabledMagic[i].quadraAttacksLeft = 0;
+                    e->enabledMagic[i].allAttacksLeft = 0;
                 }
             }
         }
@@ -716,8 +716,8 @@ static s32 BattleInitApplyStartFX(s32 unitSlot) {
 static void BattleInitCharStats(ActiveCharacterData* character, BattlePartyWork* partyWork, BattleUnit* battleUnit) {
     battleUnit->dexterity = character->dexterity;
     battleUnit->luck = character->luck;
-    battleUnit->maxHP = character->baseHp;
-    battleUnit->maxMP = character->baseMp;
+    battleUnit->maxHP = character->maxHp;
+    battleUnit->maxMP = character->maxMp;
     battleUnit->physAttack = character->physAttack;
     battleUnit->magAttack = character->magAttack;
     battleUnit->physDefence = character->physDefence;
@@ -1076,7 +1076,7 @@ static void BattleInitLoadSceneData(s32 sceneID, void (*cb)(void)) {
     sceneChunkID = sceneID / 4;
     scenePackID = BattleGetScenePackId(sceneChunkID);                       // sector modified based on the Chunk ID
     SystemLoadFileBySector(                                                 // load file from disk
-        SystemGetFileLBA(BATTTLE_SCENE) + scenePackID * SCENE_PACK_SECTORS, // Disk sector where to load the file from
+        SystemGetFileLBA(BATTLE_SCENE) + scenePackID * SCENE_PACK_SECTORS, // Disk sector where to load the file from
         CD_SECTOR_SIZE * SCENE_PACK_SECTORS,                                // Size in bytes to copy
         (u_long*)scenePackBuffer,                                           // Destination
         NULL);

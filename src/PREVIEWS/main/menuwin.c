@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
 
+// Note: also compiled by retail wrappers (includes src/retail/main/dialog.inc).
 #include "main/main_private.h"
 #include "main/sysmenu.h"
 
@@ -22,6 +23,7 @@ s32 g_MenuWindowSemiTrans = 0;
 
 static u8 s_SavedMenuColors[NUM_MENU_COLOR];
 
+// Unused in the original.
 static void SysMenuDrawTexturePreview(void) {
     SetPolyFT4(g_PolyPtr.ft4);
     SetShadeTex(g_PolyPtr.ft4, 1);
@@ -125,6 +127,7 @@ s16 semiTrans;
     g_PolyPtr.ft4++;
 }
 
+// Unused in the original.
 static void SysMenuDrawYellowDot(s16 x, s16 y) {
     SetTile1(g_PolyPtr.tile1);
     g_PolyPtr.tile1->x0 = x;
@@ -154,6 +157,7 @@ s32 color;
     g_PolyPtr.linef2++;
 }
 
+// Unused in the original.
 static void SysMenuDrawLine(s16 x0, s16 y0, s16 x1, s16 y1, s16 isYellow) {
     if (isYellow) {
         SetLineF2(g_PolyPtr.linef2);
@@ -668,6 +672,7 @@ s32 len;
 }
 
 // Draws the open field windows: text first, then the frame behind it, each in its own draw environment.
+// Declared s32 (not void) to match original codegen.
 s32 SystemMenuDrawDialog(windows, count, ot, buffer)
 WindowData* windows;
 s16 count;

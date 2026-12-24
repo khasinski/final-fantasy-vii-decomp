@@ -10,19 +10,13 @@ typedef enum {
     FORM_LIST_STATUS,  // equipment and experience of the chosen character
 } FormList;
 
-typedef enum {
-    FORM_FADE_DONE = -1,
-    FORM_FADE_IN = 0,
-    FORM_FADE_ACTIVE = 1,
-    FORM_FADE_OUT = 2,
-} FormFadeState;
-
 // Rows of g_FormText.
 typedef enum {
     FORM_TEXT_TITLE = 0,
-    FORM_TEXT_NEED_TWO = 1,
-    FORM_TEXT_NEED_THREE = 2,
-    FORM_TEXT_CHANGE_MEMBERS = 4,
+    FORM_TEXT_SPLIT_TWO = 1,
+    FORM_TEXT_SPLIT_THREE = 2,
+    FORM_TEXT_MAKE_TWO = 3,
+    FORM_TEXT_MAKE_THREE = 4,
     FORM_TEXT_PRESS_START = 5,
 } FormText;
 
@@ -99,21 +93,22 @@ char* g_FormPortraitFiles[14] = {
     "x:\\master\\menu\\data\\aya.tim",
     "x:\\master\\menu\\data\\choco.tim",
 };
-MenuRect g_FormWindows[6] = {
-    {278, 5, 86, 24},
-    {60, 104, 152, 192},
+MenuRect g_FormTitleWindow = {278, 5, 86, 24};
+// Command window widths by column count, left over from the status menu (unused).
+s16 g_FormCommandWindowWidths[4] = {60, 104, 152, 192};
+MenuRect g_FormWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 174, 195},
     {174, 29, 190, 56},
     {174, 81, 190, 143},
 };
 // The command window and gauge colors of the status menu, not used here
-MenuRect g_FormCommandWindow[8] = {
+MenuRect g_FormCommandWindow[8] = { // unused in the original
     {0, 0, 0, 56},
     {0, 0, 251, 56},
     {0, 0, 69, 56},
 };
-u8 g_FormGaugeColors[8][3] = {
+u8 g_FormGaugeColors[8][3] = { // unused in the original
     {0, 0, 128},
     {128, 0, 128},
     {128, 0, 0},
@@ -129,7 +124,7 @@ OT_TYPE g_FormOtags[2];
 MenuTable g_FormMenuTables[3];
 DRAWENV g_FormDrawEnv[2];
 DISPENV g_FormDispEnv[2];
-u8 g_FormWorkBuffer[4608];
+u8 g_FormWorkBuffer[4608]; // unused in the original
 u8 g_FormReserve[NUM_CHARACTERS];
 s32 g_FormPickStep;   // 1 when the first character of a swap is chosen
 s32 g_FormStandalone; // opened by a field script, not from the main menu
@@ -139,17 +134,17 @@ u8 g_FormFirstChar;
 u8* g_FormFirstSlot; // entry of the party or of g_FormReserve
 u8 g_FormSecondChar;
 u8* g_FormSecondSlot;
-u8 g_FormWork[16];
-u_long g_FormFontVramBackup[5120];
-u_long g_FormAvatarVramBackup[5760];
-u_long g_FormClutBackup[768];
+u8 g_FormWork[16]; // unused in the original
+u_long g_FormFontVramBackup[FONT_BACKUP_WORDS * 2];
+u_long g_FormAvatarVramBackup[AVATAR_BACKUP_WORDS * 2];
+u_long g_FormClutBackup[CLUT_BACKUP_WORDS * 2];
 s32 g_FormPickedList;
 s32 g_FormBuffer;
 s32 g_FormFadeState;
 s32 g_FormPickedColumn;
 s32 g_FormPickedRow;
 
-static void FormPlaySfx(u16 id) {
+static void PlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = id;
     g_AkaoCmd.params[1] = id;
@@ -172,7 +167,7 @@ static s32 FormDoFade(s32 step) {
     g_PolyPtr.tile->b0 = g_FormFadeLevel;
     AddPrim(g_CurrentOT, g_PolyPtr.tile++);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     g_FormFadeLevel += step;
     if (g_FormFadeLevel < 0) {
         g_FormFadeLevel = 0;
@@ -195,9 +190,9 @@ static void FormDrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
     }
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         if (slots[i] != SLOT_NONE) {
-            if (materia[i].materiaId != 0xFF) {
+            if (materia[i].materiaId != MATERIA_NONE) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
-                                        SysMenuGetMateriaColorByType(materia[i].materiaId), 1);
+                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
             }
             if (slots[i] >= SLOT_GROWTH) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);
@@ -206,10 +201,10 @@ static void FormDrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
             }
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     setRECT(&rect, x - 2, y, 128, 11);
     SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
 }
 
 static void FormDrawEquipment(s32 x, s32 y) {
@@ -255,7 +250,7 @@ static void FormDrawExperience(s32 frame) {
     SysMenuDraw8widthFont(180, 119, SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_NEXT_LEVEL, KERNEL_NAME), TEXT_WHITE);
 #endif
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
     SysMenuDrawString(
         FORM_LABEL_POSITION(labelWidth, SysGetSingleStringWidth(SysKernGetString(KERNEL_TEXT_MENU, MENU_TEXT_LIMIT, KERNEL_NAME))),
@@ -282,7 +277,7 @@ static void FormSelectFirst(void) {
         locked = &Savemap.phs_locking_mask;
         charId = Savemap.partyID[member];
         if ((*locked >> charId) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormFirstChar = charId;
@@ -295,7 +290,7 @@ static void FormSelectFirst(void) {
         reserve = g_FormReserve;
         slot = &reserve[row * NUM_RESERVE_COLUMNS + column];
         if ((Savemap.phs_locking_mask >> *slot) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormFirstChar = *slot;
@@ -324,7 +319,7 @@ static void FormSwapWithSecond(void) {
         locked = &Savemap.phs_locking_mask;
         charId = Savemap.partyID[row];
         if ((*locked >> charId) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormSecondChar = charId;
@@ -335,7 +330,7 @@ static void FormSwapWithSecond(void) {
         slot = &reserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                         g_FormMenuTables[FORM_LIST_RESERVE].column];
         if ((Savemap.phs_locking_mask >> *slot) & 1) {
-            FormPlaySfx(SFX_MENU_BAD);
+            PlaySfx(SFX_MENU_BAD);
             return;
         }
         g_FormSecondChar = *slot;
@@ -439,7 +434,7 @@ static s32 FormIsPartyComplete(void) {
 #define DRAW_PORTRAIT(x, y, size, charId)                                                                              \
     SysMenuDrawAvatar2(x, y, size, size, (charId) >= 5 ? 48 : 0, ((charId) % 5) * 48, 48, 48, charId, 0);              \
     setRECT(&rect, 0, 0, 255, 255);                                                                                    \
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect)
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect)
 
 static inline s32 FormReserveX(s32 column) { return column * 48 + 28; }
 static inline s32 FormReserveY(s32 row) { return row * 46 + 6; }
@@ -459,36 +454,36 @@ void FORMMENU_Update(s32 frame) {
 
     cancelled = 0;
     if (g_FormStandalone != 0) {
-        if (g_FormFadeState == FORM_FADE_IN) {
+        if (g_FormFadeState == MENU_FADE_IN) {
             if (FormDoFade(-15) == 0) {
-                g_FormFadeState = FORM_FADE_ACTIVE;
+                g_FormFadeState = MENU_FADE_ACTIVE;
             }
-        } else if (g_FormFadeState == FORM_FADE_OUT) {
+        } else if (g_FormFadeState == MENU_FADE_OUT) {
             if (FormDoFade(15) == 255) {
-                g_FormFadeState = FORM_FADE_DONE;
+                g_FormFadeState = MENU_FADE_DONE;
             }
         }
     }
-    if ((g_FormStandalone != 0 && g_FormFadeState == FORM_FADE_ACTIVE) ||
-        (SysMenuGetMenuListState() == 0 && g_FormStandalone == 0)) {
+    if ((g_FormStandalone != 0 && g_FormFadeState == MENU_FADE_ACTIVE) ||
+        (SysMenuGetMenuListState() == MENU_LIST_CLOSED && g_FormStandalone == 0)) {
         prevColumn = g_FormMenuTables[g_FormList].column;
         SysMenuHandleButtons(&g_FormMenuTables[g_FormList]);
         switch (g_FormList) {
         case FORM_LIST_PARTY:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                FormPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 FormConfirmSelection();
             } else if (g_Pad0KeysPressed & PAD_RIGHT) {
                 g_FormList = FORM_LIST_RESERVE;
             } else if ((g_Pad0KeysPressed & PAD_CROSS) && g_FormPickStep != 0) {
-                FormPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 g_FormPickStep = 0;
                 cancelled = 1;
             }
             break;
         case FORM_LIST_RESERVE:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                FormPlaySfx(SFX_MENU_CURSOR_MOVE);
+                PlaySfx(SFX_MENU_CURSOR_MOVE);
                 FormConfirmSelection();
             } else if (prevColumn == 0 && (g_Pad0KeysPressed & PAD_LEFT)) {
                 g_FormList = FORM_LIST_PARTY;
@@ -500,7 +495,7 @@ void FORMMENU_Update(s32 frame) {
             break;
         case FORM_LIST_STATUS:
             if (g_Pad0KeysPressed & (PAD_CIRCLE | PAD_CROSS)) {
-                FormPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
                 cancelled = 1;
                 g_FormList = g_FormPrevList;
             }
@@ -510,15 +505,15 @@ void FORMMENU_Update(s32 frame) {
             if (((g_Pad0KeysPressed & PAD_START) || ((g_Pad0KeysPressed & PAD_CROSS) && g_FormPickStep == 0)) &&
                 cancelled == 0) {
                 if (FormIsPartyComplete()) {
-                    FormPlaySfx(SFX_MENU_CURSOR_MOVE);
-                    g_FormFadeState = FORM_FADE_OUT;
+                    PlaySfx(SFX_MENU_CURSOR_MOVE);
+                    g_FormFadeState = MENU_FADE_OUT;
                 } else {
-                    FormPlaySfx(SFX_MENU_BAD);
+                    PlaySfx(SFX_MENU_BAD);
                 }
             }
         } else if ((g_Pad0KeysPressed & PAD_CROSS) && g_FormPickStep == 0 && cancelled == 0) {
             if (!FormIsPartyComplete()) {
-                FormPlaySfx(SFX_MENU_BAD);
+                PlaySfx(SFX_MENU_BAD);
             } else {
                 DrawSync(0);
                 SysMenuLoadParty();
@@ -529,59 +524,59 @@ void FORMMENU_Update(s32 frame) {
                 DrawSync(0);
                 SysMenuRestoreFontVram(g_FormFontVramBackup);
                 DrawSync(0);
-                SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+                SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
                 DrawSync(0);
-                FormPlaySfx(SFX_MENU_BACK);
+                PlaySfx(SFX_MENU_BACK);
             }
         }
     }
     if (g_FormStandalone != 0) {
         SysMenuDebugMark(0x80);
         SysMenuDrawString(FORM_TITLE_X, 11, g_FormText[FORM_TEXT_TITLE], TEXT_WHITE);
-        SysMenuDrawWindow(&g_FormWindows[0]);
+        SysMenuDrawWindow(&g_FormTitleWindow);
         if (frame & 0x80) {
             SysMenuDrawString(16, 11, g_FormText[g_FormPartySize + 1], TEXT_WHITE);
         } else if (g_FormRequest != 0) {
             if (g_FormRequest < 6) {
-                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_NEED_TWO], TEXT_WHITE);
+                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_SPLIT_TWO], TEXT_WHITE);
             } else {
-                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_NEED_THREE], TEXT_WHITE);
+                SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_SPLIT_THREE], TEXT_WHITE);
             }
         } else {
             SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_PRESS_START], TEXT_WHITE);
         }
     } else {
         SysMenuDrawMenuList(g_MenuRenderBufferIndex);
-        SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_CHANGE_MEMBERS], TEXT_WHITE);
+        SysMenuDrawString(16, 11, g_FormText[FORM_TEXT_MAKE_THREE], TEXT_WHITE);
     }
     if (g_FormPickStep != 0) {
         switch (g_FormPickedList) {
         case FORM_LIST_PARTY:
             if (frame & 2) {
-                SysMenuDrawCursor(-3, g_FormWindows[3].y + g_FormPickedRow * 64 + 29);
+                SysMenuDrawCursor(-3, g_FormWindows[1].y + g_FormPickedRow * 64 + 29);
             }
             break;
         case FORM_LIST_RESERVE:
             if (frame & 2) {
-                SysMenuDrawCursor(g_FormPickedColumn * 48 + g_FormWindows[5].x + 9,
-                                  g_FormPickedRow * 46 + g_FormWindows[5].y + 25);
+                SysMenuDrawCursor(g_FormPickedColumn * 48 + g_FormWindows[3].x + 9,
+                                  g_FormPickedRow * 46 + g_FormWindows[3].y + 25);
             }
             break;
         }
     }
     switch (g_FormList) {
     case FORM_LIST_PARTY:
-        SysMenuDrawCursor(0, g_FormWindows[3].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
+        SysMenuDrawCursor(0, g_FormWindows[1].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
         break;
     case FORM_LIST_RESERVE:
-        SysMenuDrawCursor(g_FormMenuTables[FORM_LIST_RESERVE].column * 48 + g_FormWindows[5].x + 12,
-                          g_FormMenuTables[FORM_LIST_RESERVE].row * 46 + g_FormWindows[5].y + 28);
+        SysMenuDrawCursor(g_FormMenuTables[FORM_LIST_RESERVE].column * 48 + g_FormWindows[3].x + 12,
+                          g_FormMenuTables[FORM_LIST_RESERVE].row * 46 + g_FormWindows[3].y + 28);
         charId = g_FormReserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                                g_FormMenuTables[FORM_LIST_RESERVE].column];
         if (charId != CHAR_EMPTY) {
-            SysMenuDrawCharStatus(g_FormWindows[4].x + 82, g_FormWindows[4].y + 8, charId);
+            SysMenuDrawCharStatus(g_FormWindows[2].x + 82, g_FormWindows[2].y + 8, charId);
             if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                DRAW_PORTRAIT(g_FormWindows[4].x + 24, g_FormWindows[4].y + 4, 48, charId);
+                DRAW_PORTRAIT(g_FormWindows[2].x + 24, g_FormWindows[2].y + 4, 48, charId);
             }
         }
         break;
@@ -589,12 +584,12 @@ void FORMMENU_Update(s32 frame) {
         if (g_FormPrevList == FORM_LIST_RESERVE) {
             charId = g_FormReserve[g_FormMenuTables[FORM_LIST_RESERVE].row * NUM_RESERVE_COLUMNS +
                                    g_FormMenuTables[FORM_LIST_RESERVE].column];
-            SysMenuDrawCharStatus(g_FormWindows[4].x + 82, g_FormWindows[4].y + 8, charId);
+            SysMenuDrawCharStatus(g_FormWindows[2].x + 82, g_FormWindows[2].y + 8, charId);
             if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                DRAW_PORTRAIT(g_FormWindows[4].x + 24, g_FormWindows[4].y + 4, 48, charId);
+                DRAW_PORTRAIT(g_FormWindows[2].x + 24, g_FormWindows[2].y + 4, 48, charId);
             }
         } else if (frame & 2) {
-            SysMenuDrawCursor(0, g_FormWindows[3].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
+            SysMenuDrawCursor(0, g_FormWindows[1].y + g_FormMenuTables[FORM_LIST_PARTY].row * 64 + 32);
         }
         FormDrawEquipment(180, 139);
         FormDrawExperience(frame);
@@ -605,7 +600,7 @@ void FORMMENU_Update(s32 frame) {
             for (i = 0; i < NUM_RESERVE_COLUMNS; i++) {
                 charId = g_FormReserve[j * NUM_RESERVE_COLUMNS + i];
                 if (charId != CHAR_EMPTY && SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                    DRAW_PORTRAIT(g_FormWindows[5].x + FormReserveX(i), g_FormWindows[5].y + FormReserveY(j), 40,
+                    DRAW_PORTRAIT(g_FormWindows[3].x + FormReserveX(i), g_FormWindows[3].y + FormReserveY(j), 40,
                                   charId);
                 }
             }
@@ -616,20 +611,20 @@ void FORMMENU_Update(s32 frame) {
             y = k;
             charId = g_BattleCharIdToCharId[Savemap.partyID[k]];
             y <<= 6;
-            SysMenuDrawPartyStatus(84, g_FormWindows[3].y + FormPartyInfoY(y), k);
+            SysMenuDrawPartyStatus(84, g_FormWindows[1].y + FormPartyInfoY(y), k);
             if (SysMenuGetMenuListState() != MENU_LIST_CLOSE) {
-                DRAW_PORTRAIT(20, g_FormWindows[3].y + FormPartyPortraitY(y), 48, charId);
+                DRAW_PORTRAIT(20, g_FormWindows[1].y + FormPartyPortraitY(y), 48, charId);
             }
         }
     }
     for (k = 0; k < 4; k++) {
-        SysMenuDrawWindow(&g_FormWindows[k + 2]);
+        SysMenuDrawWindow(&g_FormWindows[k]);
     }
 }
 
 // Keeps the portrait palettes of the new party and gives the VRAM back.
 static void FormRestoreVram(void) {
-    SysMenuStoreCharacterClutToRam((u_long*)g_PartyPortraitClut);
+    SysMenuStoreCharacterClutToRam(g_PartyPortraitClut);
     SysMenuLoadCharacterClutFromRam(g_FormClutBackup);
     SysMenuRestoreAvatarVram(g_FormAvatarVramBackup);
     SysMenuRestoreFontVram(g_FormFontVramBackup);
@@ -659,10 +654,10 @@ void FORMMENU_Main(s32 request) {
         }
     }
     SysMenuStoreCharacterClutToRam((u_long*)clut);
-    SysMenuLoadCharacterClutFromRam((u_long*)g_PartyPortraitClut);
+    SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     i = 0;
     SysMenuCreateDrawenvDispenv(g_FormDrawEnv, g_FormDispEnv);
-    g_FormFadeState = FORM_FADE_IN;
+    g_FormFadeState = MENU_FADE_IN;
     FORMMENU_Init(1);
     g_FormBuffer = 0;
     while (1) {
@@ -672,7 +667,7 @@ void FORMMENU_Main(s32 request) {
         ClearOTag(g_FormOt, 1);
         SysMenuSetOtag(g_FormOt);
         FORMMENU_Update(i);
-        if (g_FormFadeState == FORM_FADE_DONE) {
+        if (g_FormFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);

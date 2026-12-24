@@ -10,9 +10,9 @@ char* g_PatyPortraitFiles[14] = {
     "x:\\master\\menu\\data\\aya.tim",    "x:\\master\\menu\\data\\choco.tim",
 };
 s32 g_PatyCursor; // selected party slot
-u8 g_PatyBuffer[4916];
-u_long g_PatyFontVramBackup[2560];
-u_long g_PatyAvatarVramBackup[3264];
+u8 g_PatyBuffer[4916]; // unused in the original
+u_long g_PatyFontVramBackup[FONT_BACKUP_WORDS];
+u_long g_PatyAvatarVramBackup[AVATAR_BACKUP_WORDS + CLUT_BACKUP_WORDS];
 
 // The portraits of all characters go over the party's portraits and the font.
 void PATYMENU_Init(void) {
@@ -57,7 +57,7 @@ void PATYMENU_Main(void) {
                                Savemap.partyID[i], 0);
         }
         setRECT(&tw, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &tw);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &tw);
         SysMenuSetWindowRect(&win, 0, i * 56 + 32, 364, 56);
         SysMenuDrawWindow(&win);
     }
@@ -82,11 +82,12 @@ void PATYMENU_Main(void) {
         }
     }
     if (g_Pad0KeysRepeat & PAD_CIRCLE) {
+        // Original debug-menu bug: indexes party[9] without checking CHAR_EMPTY, 9, or 10.
         Savemap.party[Savemap.partyID[g_PatyCursor]].order ^= 1;
     }
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-        SysMenuLoadMenuFileById(0);
+        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+        SysMenuLoadMenuFileById(MENU_FILE_MAIN);
         SysMenuLoadParty();
         g_PartyLimitsPending = 1;
         RestoreVram();

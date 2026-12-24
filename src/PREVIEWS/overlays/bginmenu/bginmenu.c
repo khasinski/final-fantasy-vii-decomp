@@ -55,7 +55,7 @@ void BGINMENU_Main(void) {
     }
 }
 
-void BGINMENU_Noop(void) {}
+void BGINMENU_Exit(void) {}
 
 static s32 CountEquippedMateria(s32 partyIndex) {
     s32 i;

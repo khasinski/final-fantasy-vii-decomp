@@ -33,6 +33,7 @@ s32 EndingOpInitStarfield(void) {
             g_endingStarLines[x][i].r1 = 0xA0;
             g_endingStarLines[x][i].g1 = 0xDC;
             g_endingStarLines[x][i].b1 = 0xFA;
+            // Original sets r0/g0/b0 to 0x10 and immediately overwrites them with 0.
             g_endingStarLines[x][i].r0 = 0x10;
             g_endingStarLines[x][i].g0 = 0x10;
             g_endingStarLines[x][i].b0 = 0x10;
@@ -70,6 +71,7 @@ s32 EndingOpDrawStarfield(void) {
         g_endingCameraZ += 0x10;
     }
 
+    // Original clears vz twice.
     g_endingCamTarget.vx = g_endingCamTarget.vz = 0;
     g_endingCamTarget.vy = 0;
     g_endingCamTarget.vz = 0;

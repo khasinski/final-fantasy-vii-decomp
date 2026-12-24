@@ -26,25 +26,18 @@ typedef enum {
 #define SHIFT_JIS_DIGITS 0x66
 #endif
 
-typedef enum {
-    SAVE_FADE_DONE = -1,
-    SAVE_FADE_IN = 0,
-    SAVE_FADE_ACTIVE = 1,
-    SAVE_FADE_OUT = 2,
-} SaveFadeState;
-
 static s16 SaveCheckFile(s32 saveId);
 
 s32 g_SaveFadeBrightness = 255;
 MenuRect g_SaveSlotWindow = {150, 93, 64, 32};
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 MenuRect g_SaveConfirmWindow = {72, 86, 221, 47};
 #elif defined(MENU_LOCALIZED)
 MenuRect g_SaveConfirmWindow = {82, 86, 201, 47};
 #else
 MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
 #endif
-u8 g_SaveFlags[4] = {0, 0, 0, 0};
+u8 g_SaveFlags[4] = {0, 0, 0, 0}; // unused in the original
 u8 buster_tim[] = {
 #include "savemenu/buster_tim.inc"
 };
@@ -52,7 +45,7 @@ u8 buster_tim[] = {
 u8 g_SaveTitle[20] = _S("Enregistrer");
 #elif defined(RETAIL_PAL_DE)
 u8 g_SaveTitle[12] = _S("Speichern");
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 u8 g_SaveTitle[8] = _S("Guardar");
 #elif defined(MENU_LOCALIZED)
 u8 g_SaveTitle[8] = _S("Save");
@@ -109,8 +102,8 @@ u8 save_icon_tims[] = {
 #include "savemenu/save_icon_tims.inc"
 };
 s32 g_TitleResult;
-u8 g_SaveWork[4];
-s32 g_SaveScanCount;
+u8 g_SaveWork[4]; // unused in the original
+s32 g_SaveScanCount; // write-only, unused in the original
 s32 g_SaveTimer;
 s32 g_SaveScanInitial;
 s32 g_SaveScanFileIndex;
@@ -148,7 +141,7 @@ static s32 SaveMenuDoFade(s32 fadeDirection) {
     g_PolyPtr.tile->b0 = g_SaveFadeBrightness;
     AddPrim(g_CurrentOT, g_PolyPtr.tile++);
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
     g_SaveFadeBrightness += fadeDirection;
     if (g_SaveFadeBrightness < 0) {
         g_SaveFadeBrightness = 0;
@@ -159,7 +152,7 @@ static s32 SaveMenuDoFade(s32 fadeDirection) {
     return g_SaveFadeBrightness;
 }
 
-static void SAVEMENU_Init(u8 standalone) {
+void SAVEMENU_Init(u8 standalone) {
     g_SaveCardWait = 240;
     g_SaveStandalone = standalone;
     g_SaveState = SAVE_STATE_SLOT;
@@ -194,16 +187,16 @@ int SAVEMENU_HandleSave(s32 counter) {
 
     if (g_SaveStandalone == 0) {
         SysMenuDrawMenuList(g_MenuRenderBufferIndex);
-    } else if (g_SaveFadeState == SAVE_FADE_IN) {
+    } else if (g_SaveFadeState == MENU_FADE_IN) {
         if (SaveMenuDoFade(-TITLE_FADE_STEP) == 0) {
-            g_SaveFadeState = SAVE_FADE_ACTIVE;
+            g_SaveFadeState = MENU_FADE_ACTIVE;
         }
-    } else if (g_SaveFadeState == SAVE_FADE_OUT) {
+    } else if (g_SaveFadeState == MENU_FADE_OUT) {
         if (SaveMenuDoFade(TITLE_FADE_STEP) == 255) {
-            g_SaveFadeState = SAVE_FADE_DONE;
+            g_SaveFadeState = MENU_FADE_DONE;
         }
     }
-    if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == SAVE_FADE_ACTIVE)) {
+    if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == MENU_FADE_ACTIVE)) {
         if (!(u8)SysMenuIsWindowActive()) {
             if (g_SaveState >= SAVE_STATE_SLOT && g_SaveState < SAVE_STATE_CHECKING) {
                 SaveFetchAllCardStatus(counter);
@@ -232,7 +225,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         SysMenuDraw8widthFont(g_SaveSlotWindow.x + 8, g_SaveSlotWindow.y + 18, g_SaveLabels[SAVE_STR_SLOT_2],
                               g_MemCardSlotStatus[CARD_SLOT_2][CARD_STATUS_INSERTED] ? TEXT_WHITE : TEXT_GREY);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuDrawWindow(&g_SaveSlotWindow);
 #endif
         break;
@@ -251,7 +244,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         SysMenuDrawCursor(g_SaveConfirmWindow.x + 22,
                           21 + g_SaveConfirmWindow.y + g_SaveMenuTables[SAVE_STATE_CONFIRM].row * 12);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
         SysMenuDrawString(g_SaveConfirmWindow.x + 10, g_SaveConfirmWindow.y + 6, g_SaveLabels[SAVE_STR_CONFIRM_SAVE],
                           TEXT_WHITE);
         SysMenuDrawString(g_SaveConfirmWindow.x + 48, g_SaveConfirmWindow.y + 19, g_SaveLabels[SAVE_STR_YES],
@@ -337,7 +330,7 @@ int SAVEMENU_HandleSave(s32 counter) {
         if (g_SaveScanInitial == 0) {
             SysMenuDrawProgressBar(122, 117, (g_SaveScanFileIndex + 1) * 8, 8, red, green, i);
             setRECT(&rect, 0, 0, 255, 255);
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
         SysMenuSetWindowRect(&win, 112, 109, 140, 24);
         SysMenuDrawWindow(&win);
@@ -384,7 +377,7 @@ int SAVEMENU_HandleSave(s32 counter) {
     SysMenuSetWindowRect(&win, 0, 5, 364, 24);
     SysMenuDrawWindow(&win);
     if (!(g_SaveStandalone == 0 && !SysMenuGetMenuListState()) &&
-        (g_SaveStandalone == 0 || g_SaveFadeState != SAVE_FADE_ACTIVE)) {
+        (g_SaveStandalone == 0 || g_SaveFadeState != MENU_FADE_ACTIVE)) {
         return;
     }
     if ((u8)SysMenuIsWindowActive()) {
@@ -420,13 +413,13 @@ int SAVEMENU_HandleSave(s32 counter) {
             if (g_SaveStandalone != 0) {
                 if (g_Pad0KeysPressed & PAD_CROSS) {
                     PlaySfx(SFX_MENU_BACK);
-                    g_SaveFadeState = SAVE_FADE_OUT;
+                    g_SaveFadeState = MENU_FADE_OUT;
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
                 SaveMenuClose();
-                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
-                SysMenuLoadMenuFileById(0);
+                SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                SysMenuLoadMenuFileById(MENU_FILE_MAIN);
             }
         }
         break;
@@ -561,7 +554,7 @@ s32 SAVEMENU_Main(void) {
 
     SysMenuCreateDrawenvDispenv(g_SaveDrawEnv, g_SaveDispEnv);
     i = 0;
-    g_SaveFadeState = SAVE_FADE_IN;
+    g_SaveFadeState = MENU_FADE_IN;
     SAVEMENU_Init(1);
     g_SaveBufferIndex = 0;
     while (1) {
@@ -572,7 +565,7 @@ s32 SAVEMENU_Main(void) {
         SysMenuSetOtag(g_SaveActiveOT);
         SysMenuDrawAddWindow();
         ret = SAVEMENU_HandleSave(i);
-        if (g_SaveFadeState == SAVE_FADE_DONE) {
+        if (g_SaveFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);
@@ -663,7 +656,7 @@ static s32 IsSameString(u8* a, u8* b) {
 #define SAVE_PREFIX "BESCES-00868FF7-S"
 #elif defined(RETAIL_PAL_DE)
 #define SAVE_PREFIX "BESCES-00869FF7-S"
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
 #define SAVE_PREFIX "BESCES-00900FF7-S"
 #else
 #define SAVE_PREFIX "BISLPS-00700FF7-S"
@@ -964,9 +957,9 @@ static void UpdateSaveHeader(void) {
             CopyName(Savemap.header.leader_name, Savemap.party[id].name);
             Savemap.header.leader_level = Savemap.party[id].level;
             Savemap.header.leader_hp = g_ActiveCharacters[i].hp;
-            Savemap.header.leader_hp_max = g_ActiveCharacters[i].baseHp;
+            Savemap.header.leader_hp_max = g_ActiveCharacters[i].maxHp;
             Savemap.header.leader_mp = g_ActiveCharacters[i].mp;
-            Savemap.header.leader_mp_max = g_ActiveCharacters[i].baseMp;
+            Savemap.header.leader_mp_max = g_ActiveCharacters[i].maxMp;
             break;
         }
     }
@@ -976,7 +969,7 @@ static void UpdateSaveHeader(void) {
     Savemap.header.gil = Savemap.gil;
     Savemap.header.time = Savemap.time;
     SetNameLength(24);
-    CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[104]);
+    CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[BANK4_PLACE_NAME]);
 }
 
 #ifdef RETAIL_JP_INT
