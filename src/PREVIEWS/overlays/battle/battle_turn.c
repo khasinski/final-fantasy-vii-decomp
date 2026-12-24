@@ -154,6 +154,7 @@ void (*g_BattleActionHandlers[31])() = {
     BattleActionFlash, BattleSetupThrowAction, BattleActionManipulate, BattleActionDeathblow, BattleActionMorph,
     BattleSetupCoinThrowAction, BattleActionSetWeaponTargets,
 };
+// See BattleResolveCaitSithSlotsResult. 1 is the Bar
 u8 g_BattleCaitSithSlotCombos[8][3] = {
     {1, 1, 1},
     {0},
@@ -164,7 +165,11 @@ u8 g_BattleCaitSithSlotCombos[8][3] = {
     {5, 5, 5},
     {31, 3},
 };
-u8 g_BattleMultiTargetAnims[8][2] = {{20, 21}, {34, 35}, {36, 37}, {38, 39}, {40, 41}, {42, 43}, {44, 45}, {67, 0}};
+u8 g_BattleMultiTargetAnims[8][2] = {
+    {ANIM_ATTACK, ANIM_ATTACK + 1},       {ANIM_STEAL, ANIM_STEAL + 1}, {ANIM_MUG, ANIM_MUG + 1},
+    {ANIM_SENSE, ANIM_SENSE + 1},         {ANIM_MORPH, ANIM_MORPH + 1}, {ANIM_DEATHBLOW, ANIM_DEATHBLOW + 1},
+    {ANIM_MANIPULATE, ANIM_MANIPULATE + 1}, {67, 0}, // the last one is never read
+};
 u8 g_BattleHitFormulaOpcodeStream[30] = {
     8, 0, 2, 8, 1, 8, 3, 8, 4, 8, 5, 8, 0, 2, 8, 1, 8, 7, 8, 6, 8, 0, 2, 8, 0, 8, 8, 8, 8, 8,
 };
@@ -2567,7 +2572,7 @@ void BattleActionEnemyDeath(void) {
         allowedTargetsMask = BattleOpcodeGetRndBit(g_CurrentAction->allowedTargetsMask);
         g_CurrentAction->allowedTargetsMask = allowedTargetsMask;
         g_CurrentAction->actorSlot = SysGetLsbNumber(allowedTargetsMask);
-        g_CurrentAction->animId = 0x2F;
+        g_CurrentAction->animId = ANIM_KILLED;
     }
 }
 
@@ -2736,7 +2741,7 @@ void BattleActionMime(void) {
 
             if (j == NUM_CHARACTER_LIMITS) {
                 textId = BATTLE_TEXT_CANNOT_MIMIC;
-                animId = 0x35;
+                animId = ANIM_EFFECT_WAIT;
                 g_CurrentAction->displayActionIndex = attackIndex;
                 msgArgs[1] = LIMIT_START + attackIndex;
                 continue;
@@ -2771,7 +2776,7 @@ void BattleActionMime(void) {
     BattleAddStringToDisplay(unitSlot, textId, 1, msgArgs);
 
     if (animId == ANIM_STEP_FORWARD) {
-        BattleQueueActorAnim(0x3B);
+        BattleQueueActorAnim(ANIM_IDLE);
         BattleQueueActorAnim(ANIM_STEP_BACK);
     }
 }
@@ -2811,7 +2816,7 @@ static void BattleSetActionEffect(s32 effectId, s32 effectModifier) {
 
 // change: chance / 4 in the low six bits, kind (inflict, cure, toggle, none) in the top two
 static void BattleSetActionStatusChange(u32 change, s32 statusMask) {
-    u8 unused[8];
+    u8 unused[8]; // the original has a stack frame that nothing uses
     BattleCurrentAction* act = g_CurrentAction;
     s32 kind = change >> 6;
     s32 chance;
@@ -3113,9 +3118,9 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
             }
 
             limitId -= firstLimitId;
-            if (reel && limitId < 7) {
+            if (reel != TIFA_REEL_MISS && limitId < 7) {
                 limitId += ATTACK_ID_TIFA_LIMITS;
-                if (reel >= 2) {
+                if (reel >= TIFA_REEL_YEAH) {
                     limitId |= SEQUENCE_ACTION_CRITICAL;
                 }
 
@@ -3164,7 +3169,8 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
     case ACTION_EFFECT_SWITCH_ROW:
         if (BattleCanChangeRow() && g_CurrentAction->targetSlot < NUM_PARTY) {
             g_CurrentAction->hurtAnimScript =
-                (g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags & UNIT_BACK_ROW) ? 0x32 : 0x31;
+                (g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags & UNIT_BACK_ROW) ? ANIM_TO_FRONT_ROW
+                                                                                                 : ANIM_TO_BACK_ROW;
             g_BattleState.combatant[g_CurrentAction->targetSlot].stateFlags ^= UNIT_BACK_ROW;
         }
         break;
@@ -3543,9 +3549,9 @@ void BattleQueueCurrentAction(s32 targetMask) {
     if (g_CurrentAction->actorSlot >= START_ENEMY && (g_CurrentAction->attackerStatus & STATUS_FROG)) {
 #endif
         if (g_CurrentAction->cmdIndex == CMD_ENEMY_ATTACK && g_CurrentAction->attackEffectId == 0xFF) {
-            entry->animId = 0x14;
+            entry->animId = ANIM_ATTACK;
         } else if (g_CurrentAction->cmdIndex <= CMD_ENEMY_ATTACK) {
-            entry->animId = 0x1D;
+            entry->animId = ANIM_MAGIC;
         }
     }
 
@@ -3846,14 +3852,14 @@ void BattleActionExecute(void) {
             g_CurrentAction->cameraIdMulti = g_CurrentAction->cameraIdSingle;
         }
 
-        if (g_CurrentAction->animId == 0x18) {
-            g_CurrentAction->animId = 0x19;
-        } else if (g_CurrentAction->animId == 0x19) {
-            g_CurrentAction->animId = 0x1A;
-        } else if (g_CurrentAction->animId == 0x1A) {
-            g_CurrentAction->animId = 0x1B;
-        } else if (g_CurrentAction->animId == 0x16) {
-            g_CurrentAction->animId = 0x17;
+        if (g_CurrentAction->animId == ANIM_4X_CUT) {
+            g_CurrentAction->animId = ANIM_4X_CUT_2;
+        } else if (g_CurrentAction->animId == ANIM_4X_CUT_2) {
+            g_CurrentAction->animId = ANIM_4X_CUT_3;
+        } else if (g_CurrentAction->animId == ANIM_4X_CUT_3) {
+            g_CurrentAction->animId = ANIM_4X_CUT_4;
+        } else if (g_CurrentAction->animId == ANIM_2X_CUT) {
+            g_CurrentAction->animId = ANIM_2X_CUT_2;
             g_CurrentAction->sequenceTargetsMask = g_CurrentAction->allowedTargetsMask;
         }
 
@@ -4319,8 +4325,8 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
         target->flags = (target->flags | TARGET_ENTRY_KILL) & ~TARGET_ENTRY_STATUS;
         g_CurrentAction->killedMask |= 1 << targetSlot;
         if (g_CurrentAction->cmdIndex == CMD_FLASH) {
-            if (g_BattleData.actors[targetSlot].deathType < 17) {
-                g_BattleData.actors[targetSlot].deathType = 8;
+            if (g_BattleData.actors[targetSlot].deathType < DEATH_BOSS) {
+                g_BattleData.actors[targetSlot].deathType = DEATH_RISE;
             }
             BattleCreateImpactData(target, DAMAGE_TEXT_DEATH, 0, g_CurrentAction->targetImpactSfxId,
                                    g_CurrentAction->impactEffectId);
@@ -4331,13 +4337,13 @@ static void BattleMainDmgCalculation(s32 sourceSlot, s32 targetSlot) {
 void BattleSelectHurtAnim(s32 isRevived) {
     if (isRevived) {
         if (g_CurrentAction->targetSlot >= START_ENEMY) {
-            g_CurrentAction->hurtAnimScript = 0x39;
+            g_CurrentAction->hurtAnimScript = ANIM_APPEAR;
         }
     } else {
         if (g_CurrentAction->targetStatus & STATUS_STOP) {
-            g_CurrentAction->hurtAnimScript = 0x30;
+            g_CurrentAction->hurtAnimScript = ANIM_HURT_TURN;
         } else if (g_CurrentAction->targetStatus & STATUS_FROG) {
-            g_CurrentAction->hurtAnimScript = 5;
+            g_CurrentAction->hurtAnimScript = ANIM_HURT_FROG;
         } else {
             g_CurrentAction->hurtAnimScript = BattleGetHurtAnimScript();
         }
@@ -4435,16 +4441,16 @@ void BattleQueueFailedAction(s32 textId) {
     // The magic commands have their own animation; the others step forward and back
     switch (g_CurrentAction->cmdIndex) {
     case CMD_MAGIC:
-        animId = 0x38;
+        animId = ANIM_CAST_MAGIC;
         break;
     case CMD_SUMMON:
-        animId = 0x36;
+        animId = ANIM_CAST_SUMMON;
         break;
     case CMD_ENEMY_SKILL:
-        animId = 0x37;
+        animId = ANIM_CAST_ENEMY_SKILL;
         break;
     case CMD_LIMIT:
-        animId = 0x35;
+        animId = ANIM_EFFECT_WAIT;
         break;
     }
 
@@ -4452,7 +4458,7 @@ void BattleQueueFailedAction(s32 textId) {
         BattleQueueActorAnim(animId);
         if (textId != -1) {
             BattleQueueMessage(textId);
-            BattleQueueActorAnim(0x3B);
+            BattleQueueActorAnim(ANIM_IDLE);
         }
         if (animId == ANIM_STEP_FORWARD) {
             BattleQueueActorAnim(ANIM_STEP_BACK);
@@ -5249,7 +5255,7 @@ static s32 BattleUnitGetFirstAffinityIndex(s32 unitSlot, s32 elementMask, s32 st
 
 // Leaves the units with a special affinity in scriptTargetMask
 static void BattleScriptCheckAffinity(s32 unitMask, s32 elementMask, s32 statusMask) {
-    u8 unused[64];
+    u8 unused[64]; // the original has a stack frame that nothing uses
     s32 i;
     s32 affectedMask;
     s32 type;

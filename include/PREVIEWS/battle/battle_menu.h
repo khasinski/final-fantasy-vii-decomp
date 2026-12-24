@@ -146,6 +146,20 @@ enum {
     TARGET_STATUS_CONDITION,
 };
 
+// BattleMenuDrawMpCost
+enum {
+    MP_COST_MAGIC,
+    MP_COST_SUMMON,
+    MP_COST_ENEMY_SKILL,
+};
+
+// Symbols of Tifa's reels, what the attack of the reel does
+enum {
+    TIFA_REEL_MISS, // it is left out
+    TIFA_REEL_HIT,
+    TIFA_REEL_YEAH, // a critical hit
+};
+
 // BattlePlayMenuSound
 enum {
     MENU_SOUND_CURSOR = SFX_MENU_CURSOR_MOVE,

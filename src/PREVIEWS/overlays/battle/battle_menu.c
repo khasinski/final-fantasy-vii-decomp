@@ -592,15 +592,15 @@ void (*g_BattleMenuWidgetClose[NUM_WIDGETS])(void) = {
     BattleMenuLimitClose,        BattleMenuNullClose,         BattleMenuCaitSithSlotsClose, BattleMenuTifaSlotsClose,
     BattleMenuHandicapClose,     BattleMenuNullClose,         BattleMenuNullClose,          BattleMenuNullClose,
 };
-s16 g_BattleMenuWait = 0;
+s16 g_BattleMenuWait = 0; // unused
 s16 g_BattleTargetInvalid = 0;
 s16 g_BattleMenuResetPending = 0;
-u8 g_BattleTargetWork[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+u8 g_BattleTargetWork[8] = {0, 0, 0, 0, 0, 0, 0, 0}; // unused
 s32 g_TargetCursorDrawn = -1;
 s16 g_TargetCursorErase = 0;
 s16 g_BattleMenuBusy = 0;
 u16 g_BattleAmountDivisors[5] = {10000, 1000, 100, 10, 1};
-u8 g_BattleWidgetOrder[8] = {0, 1, 2, 3, 5, 255, 0, 0};
+u8 g_BattleWidgetOrder[8] = {0, 1, 2, 3, 5, 255, 0, 0}; // unused
 s32 g_BattleActionNamePending = 0;
 s32 g_BattleActionNameCommand = 0;
 s32 g_BattleActionNameId = 0;
@@ -616,7 +616,7 @@ u8 g_BattlePauseText[6] = _S("Pause");
 #endif
 u16 g_WCommandFirstActionId = 0;
 u8 g_BattlePrevLimitReadyMask = 0;
-u8* g_BattleBannerFrame280s[4] = {
+u8* g_BattleBannerFrame280s[4] = { // unused
     g_BattleBannerFrame280,
     g_BattleBannerFrame280,
     g_BattleBannerFrame280,
@@ -1180,6 +1180,7 @@ void BattleTargetCursorUpdate(OT_TYPE* ot) {
 
 void BattleMenuResetPrimBuffer(void) { SysMenuSetPoly(g_MenuPolyBuffers); }
 
+// unused
 static void BattleMenuClearBusy(void) { g_BattleMenuBusy = 0; }
 
 // Amount in Gil. "0G" is glued on: the game always throws coins by tens.
@@ -1232,7 +1233,7 @@ static void BattleFormatAmountString(s32 value) {
 // Banner at the top of the screen: the name of an action, a message, or help for the selected entry.
 // The scene's OT is used, so this packs its primitives into the scene's buffer.
 static void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u16 actionId, s32 unused) {
-    u8 buffer[256];
+    u8 buffer[256]; // unused, but the original has room for it on the stack
     s32 x, y;
     u8 tinted;
     s16 i;
@@ -1513,7 +1514,7 @@ void BattleBannerSetMessage(s16 stringId) {
 // A message goes before the name of an action. With help switched on in the config, the entry under the
 // cursor is explained too.
 void BattleBannerUpdate(OT_TYPE* ot) {
-    u8 buffer[264];
+    u8 buffer[264]; // unused, but the original has room for it on the stack
     ActiveCharacterData* units;
     MagicRecord* magic;
     u8* limitIds;
@@ -1649,7 +1650,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                         g_BattleBannerText = SysKernGetString(TEXT_BATTLE, BATTLE_TEXT_ALL_ALLIES, TEXT_NAME);
                     }
                 } else if (g_BattleTargetCursorUnit >= NUM_PARTY) {
-                    g_BattleBannerText = SysKernGetString(TEXT_ENEMY_NAME, g_BattleTargetCursorUnit - 4, TEXT_NAME);
+                    g_BattleBannerText = SysKernGetString(TEXT_ENEMY_NAME, g_BattleTargetCursorUnit - START_ENEMY, TEXT_NAME);
                 } else {
                     g_BattleBannerText =
                         Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_BattleTargetCursorUnit]]].name;
@@ -1783,6 +1784,7 @@ static void BattleMenuDrawFrameWindows(OT_TYPE* ot, s16 id) {
 }
 
 #ifndef TRANSLATED
+// unused
 static void BattleMenuDrawFrameSprites(OT_TYPE* ot, s16 id) {
     s16* data;
     s16 count;
@@ -1903,7 +1905,7 @@ static s32 BattleMenuConfirmAction(void) {
     g_BattleMenuInputLocked = 1;
     g_BattleMenuModalWidgetId = WIDGET_NONE;
     if (g_BattleWidgetState[WIDGET_MANIPULATE] == WIDGET_STATE_OPEN) {
-        unit = g_BattleManipulatedEnemy + 4;
+        unit = g_BattleManipulatedEnemy + START_ENEMY;
         BattleMenuWidgetClose(WIDGET_MANIPULATE);
     }
     if (g_BattleWidgetState[WIDGET_MAGIC] == WIDGET_STATE_OPEN) {
@@ -1943,10 +1945,10 @@ static s32 BattleMenuConfirmAction(void) {
         case SETUP_SIDE_ATTACK_2:
         case SETUP_SIDE_ATTACK_3:
             BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId,
-                                     (g_BattleData.unitZoneMask[g_BattleTargetZone] & 0xF) & g_BattleTargetMask);
+                                     (g_BattleData.unitZoneMask[g_BattleTargetZone] & ALLY_TEAM_MASK) & g_BattleTargetMask);
             break;
         default:
-            BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId, g_BattleTargetMask & 0xF);
+            BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId, g_BattleTargetMask & ALLY_TEAM_MASK);
             break;
         }
         break;
@@ -2104,8 +2106,8 @@ void BattleMenuStatusUpdate(void) {
         active = unit;
         if (active != 0xFF && g_BattleWidgetState[WIDGET_COMMAND] == WIDGET_STATE_CLOSED &&
             g_BattleWidgetState[WIDGET_MANIPULATE] == WIDGET_STATE_CLOSED) {
-            if (active >= 4) {
-                g_BattleManipulatedEnemy = unit - 4;
+            if (active >= START_ENEMY) {
+                g_BattleManipulatedEnemy = unit - START_ENEMY;
                 g_BattleMenuModalWidgetId = WIDGET_MANIPULATE;
                 BattleMenuWidgetOpen(-1, -1, WIDGET_MANIPULATE);
             } else {
@@ -2129,7 +2131,7 @@ void BattleMenuStatusUpdate(void) {
             g_BattleMenuModalWidgetId = WIDGET_NONE;
         }
         if (g_BattleWidgetState[WIDGET_MANIPULATE] != WIDGET_STATE_CLOSED &&
-            (unit == 0xFF || unit != g_BattleManipulatedEnemy + 4)) {
+            (unit == 0xFF || unit != g_BattleManipulatedEnemy + START_ENEMY)) {
             for (i = 1; i < NUM_WIDGETS; i++) {
                 if (g_BattleWidgetState[i] != WIDGET_STATE_CLOSED) {
                     BattleMenuWidgetClose(i);
@@ -3122,6 +3124,7 @@ void BattleMenuInit(void) {
     g_BattleMenuResetPending = 1;
     g_BattleMenuModalWidgetId = WIDGET_NONE;
     BattleMenuCloseAllWidgets();
+    // The original does this, though nothing in between reads the flag
     if (g_BattleMenuResetPending) {
         g_BattleMenuResetPending = 0;
     }

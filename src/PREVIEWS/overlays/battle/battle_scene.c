@@ -1730,7 +1730,7 @@ static void BattleCheckEnd() {
             g_BattleActorStates[i].status = g_BattleData.actors[i].status;
         }
     }
-    if (g_BattleDefeatHandled != BATTLE_END_HANDLED && (g_BattleParams.mode & 1)) {
+    if (g_BattleDefeatHandled != BATTLE_END_HANDLED && (g_BattleParams.mode & BATTLE_RESULT_DEFEAT)) {
         g_BattlePhase = BATTLE_PHASE_ENDED;
         BattleEndPause();
         g_BattleDefeatHandled = BATTLE_END_HANDLED;
@@ -1741,7 +1741,7 @@ static void BattleCheckEnd() {
         BattleLoadGameOverMusic();
         g_BattleGameOverMusicStarted = 1;
     }
-    if (g_BattleEscapeHandled != BATTLE_END_HANDLED && (g_BattleParams.mode & 8)) {
+    if (g_BattleEscapeHandled != BATTLE_END_HANDLED && (g_BattleParams.mode & BATTLE_RESULT_ESCAPED)) {
         for (i = 0; i < NUM_PARTY; i++) {
             g_BattleModels[i].animControlFlags |= ANIM_CTRL_RESTART;
             g_BattleModels[i].animId = g_BattleData.actors[i].idleActionId;
@@ -2606,12 +2606,12 @@ void BattleDebugFillQueue(void) {
         g_BattleActionQueue[4].targetIndex = 8;
         g_BattleActionQueue[5].targetIndex = 10;
         g_BattleActionQueue[0].targetIndex = 0;
-        g_BattleActionQueue[0].animId = 60;
-        g_BattleActionQueue[1].animId = 61;
-        g_BattleActionQueue[2].animId = 62;
-        g_BattleActionQueue[3].animId = 63;
-        g_BattleActionQueue[4].animId = 64;
-        g_BattleActionQueue[5].animId = 71;
+        g_BattleActionQueue[0].animId = ANIM_LIMITS;
+        g_BattleActionQueue[1].animId = ANIM_LIMITS + 1;
+        g_BattleActionQueue[2].animId = ANIM_LIMITS + 2;
+        g_BattleActionQueue[3].animId = ANIM_LIMITS + 3;
+        g_BattleActionQueue[4].animId = ANIM_LIMITS + 4;
+        g_BattleActionQueue[5].animId = ANIM_END_SEQUENCE;
         g_BattleActionQueue[0].actionId = 20;
         g_BattleActionQueue[1].actionId = 20;
         g_BattleActionQueue[2].actionId = 20;

@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
+// The contents of the windows of the battle menu, the reels, and the choice of a target.
 #include "battle/battle_private.h"
 
 static void BattleMenuDrawItemIcon(/* s16 x, s16 y, s32 itemId, s32 semiTrans */);
@@ -736,7 +737,7 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
 
     SysMenuDrawTexturedRect(x + 3, y, 0, 16, 40, 16, 1, 0);
     switch (list) {
-    case 0:
+    case MP_COST_MAGIC:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[MAGIC_START];
         index = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
@@ -747,13 +748,13 @@ static void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
             SysMenuDrawString(x - 5, y + 41, SysKernGetString(TEXT_COMMAND, 14, TEXT_NAME), 7);
         }
         break;
-    case 1:
+    case MP_COST_SUMMON:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
         index = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].summon.row * 2 +
                 g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset * 2;
         break;
-    case 2:
+    case MP_COST_ENEMY_SKILL:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[ENEMY_SKILL_START];
         index = g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.row * 2 +
@@ -836,7 +837,7 @@ void BattleMenuDrawMagic(void) {
             }
         }
     }
-    BattleMenuDrawMpCost(264, 0, 0);
+    BattleMenuDrawMpCost(264, 0, MP_COST_MAGIC);
     BattleMenuSetListClip(WIDGET_MAGIC);
 }
 
@@ -882,7 +883,7 @@ void BattleMenuDrawSummons(void) {
         }
     }
     SysMenuSetDrawMode(0, 1, 0x3E, NULL);
-    BattleMenuDrawMpCost(264, 0, 1);
+    BattleMenuDrawMpCost(264, 0, MP_COST_SUMMON);
     BattleMenuSetListClip(WIDGET_SUMMON);
 }
 
@@ -927,7 +928,7 @@ void BattleMenuDrawEnemySkills(void) {
         }
     }
     SysMenuSetDrawMode(0, 1, 0x3E, NULL);
-    BattleMenuDrawMpCost(264, 0, 2);
+    BattleMenuDrawMpCost(264, 0, MP_COST_ENEMY_SKILL);
     BattleMenuSetListClip(WIDGET_ENEMY_SKILL);
 }
 
@@ -1319,13 +1320,13 @@ void BattleMenuDrawTifaSlots(void) {
     for (i = 0; i < g_TifaReelCount; i++) {
         for (j = 0; j < 5; j++) {
             switch (g_TifaReels[g_TifaReelIds[i]][(j - g_BattleReelPositions[i] / 4) & 0xF]) {
-            case 2:
+            case TIFA_REEL_YEAH:
                 u = 160;
                 break;
-            case 1:
+            case TIFA_REEL_HIT:
                 u = 192;
                 break;
-            case 0:
+            case TIFA_REEL_MISS:
                 u = 224;
                 break;
             }
@@ -1683,7 +1684,20 @@ void BattleMenuSetTargetMask(void) {
 
 #define TARGET_IN_MASK(unit) ((g_BattleTargetMask >> (unit)) & 1)
 
-#define PARTY_UNITS 0xF // units 0-3, the enemies are 4-11
+#define NUM_TARGET_UNITS 12    // more than NUM_BATTLE_ACTOR; the last places never hold a target
+#define TARGET_SEARCH_STEPS 20 // enough to pass every unit
+
+// Where BattleMenuFindTargetInDirection looks
+enum {
+    DIRECTION_UP,
+    DIRECTION_UP_RIGHT,
+    DIRECTION_RIGHT,
+    DIRECTION_DOWN_RIGHT,
+    DIRECTION_DOWN,
+    DIRECTION_DOWN_LEFT,
+    DIRECTION_LEFT,
+    DIRECTION_UP_LEFT,
+};
 
 // Moves on to the next unit that can be a target.
 static void BattleMenuNextTarget(s32 mode) {
@@ -1695,18 +1709,18 @@ static void BattleMenuNextTarget(s32 mode) {
     }
     switch (mode & 3) {
     case TARGET_MODE_ANY:
-        if (g_BattleTargetUnit < START_ENEMY && (mask & PARTY_UNITS)) {
+        if (g_BattleTargetUnit < START_ENEMY && (mask & ALLY_TEAM_MASK)) {
         party:
-            for (i = 0; i < 20; i++) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetUnit = (g_BattleTargetUnit + 1) & 3;
                 if (TARGET_IN_MASK(g_BattleTargetUnit)) {
                     break;
                 }
             }
         } else {
-            for (i = 0; i < 20; i++) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetUnit++;
-                if (g_BattleTargetUnit >= 12) {
+                if (g_BattleTargetUnit >= NUM_TARGET_UNITS) {
                     g_BattleTargetUnit = START_ENEMY;
                 }
                 if (TARGET_IN_MASK(g_BattleTargetUnit)) {
@@ -1714,13 +1728,13 @@ static void BattleMenuNextTarget(s32 mode) {
                 }
             }
             if (!TARGET_IN_MASK(g_BattleTargetUnit)) {
-                goto party;
+                goto party; // no enemy is left: the loop above, as the original has it only once
             }
         }
         break;
     case TARGET_MODE_PARTY:
-        if (mask & PARTY_UNITS) {
-            for (i = 0; i < 20; i++) {
+        if (mask & ALLY_TEAM_MASK) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetUnit = (g_BattleTargetUnit + 1) & 3;
                 if (TARGET_IN_MASK(g_BattleTargetUnit)) {
                     break;
@@ -1729,10 +1743,10 @@ static void BattleMenuNextTarget(s32 mode) {
         }
         break;
     case TARGET_MODE_ENEMY:
-        if (mask & ~PARTY_UNITS) {
-            for (i = 0; i < 20; i++) {
+        if (mask & ~ALLY_TEAM_MASK) {
+            for (i = 0; i < TARGET_SEARCH_STEPS; i++) {
                 g_BattleTargetUnit++;
-                if (g_BattleTargetUnit >= 12) {
+                if (g_BattleTargetUnit >= NUM_TARGET_UNITS) {
                     g_BattleTargetUnit = START_ENEMY;
                 }
                 if (TARGET_IN_MASK(g_BattleTargetUnit)) {
@@ -1813,7 +1827,7 @@ void BattleMenuInitTarget(void) {
         } else {
             g_BattleTargetMode = TARGET_MODE_ANY;
         }
-        g_BattleTargetUnit = g_BattleManipulatedEnemy;
+        g_BattleTargetUnit = g_BattleManipulatedEnemy; // BUG: lacks + START_ENEMY, this is a party member
     }
     if (!TARGET_IN_MASK(g_BattleTargetUnit)) {
         BattleMenuNextTarget(g_BattleTargetMode);
@@ -1824,11 +1838,10 @@ void BattleMenuInitTarget(void) {
 }
 
 // The nearest target on that side of the screen from `unit`, or `unit` itself.
-// direction: 0 = up, then clockwise in steps of 45 degrees
 static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
-    s16 units[12];
-    s16 xs[12];
-    s16 ys[12];
+    s16 units[NUM_TARGET_UNITS];
+    s16 xs[NUM_TARGET_UNITS];
+    s16 ys[NUM_TARGET_UNITS];
     s16 i;
     s16 count;
     s16 x;
@@ -1843,7 +1856,7 @@ static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
     count = 0;
     x = g_modelScreenPos[unit].prevX;
     y = g_modelScreenPos[unit].prevY;
-    for (i = 0; i < 12; i++) {
+    for (i = 0; i < NUM_TARGET_UNITS; i++) {
         if (i == unit) {
             continue;
         }
@@ -1859,28 +1872,28 @@ static s16 BattleMenuFindTargetInDirection(s16 unit, s16 mode, s16 direction) {
         otherX = g_modelScreenPos[i].prevX;
         otherY = g_modelScreenPos[i].prevY;
         switch (direction) {
-        case 0:
+        case DIRECTION_UP:
             inDirection = abs(x - otherX) <= abs(y - otherY) && y >= otherY;
             break;
-        case 4:
+        case DIRECTION_DOWN:
             inDirection = abs(x - otherX) <= abs(y - otherY) && otherY >= y;
             break;
-        case 2:
+        case DIRECTION_RIGHT:
             inDirection = abs(x - otherX) >= abs(y - otherY) && otherX >= x;
             break;
-        case 6:
+        case DIRECTION_LEFT:
             inDirection = abs(x - otherX) >= abs(y - otherY) && x >= otherX;
             break;
-        case 1:
+        case DIRECTION_UP_RIGHT:
             inDirection = y >= otherY && otherX >= x;
             break;
-        case 7:
+        case DIRECTION_UP_LEFT:
             inDirection = y >= otherY && x >= otherX;
             break;
-        case 3:
+        case DIRECTION_DOWN_RIGHT:
             inDirection = otherY >= y && otherX >= x;
             break;
-        case 5:
+        case DIRECTION_DOWN_LEFT:
             inDirection = otherY >= y && x >= otherX;
             break;
         }
@@ -2056,28 +2069,28 @@ void BattleMenuUpdateTarget(void) {
             BattlePlayMenuSound(MENU_SOUND_CURSOR);
             switch (keys) {
             case PAD_UP >> 12:
-                direction = 0;
+                direction = DIRECTION_UP;
                 break;
             case PAD_DOWN >> 12:
-                direction = 4;
+                direction = DIRECTION_DOWN;
                 break;
             case PAD_RIGHT >> 12:
-                direction = 2;
+                direction = DIRECTION_RIGHT;
                 break;
             case PAD_LEFT >> 12:
-                direction = 6;
+                direction = DIRECTION_LEFT;
                 break;
             case (PAD_UP | PAD_RIGHT) >> 12:
-                direction = 1;
+                direction = DIRECTION_UP_RIGHT;
                 break;
             case (PAD_UP | PAD_LEFT) >> 12:
-                direction = 7;
+                direction = DIRECTION_UP_LEFT;
                 break;
             case (PAD_DOWN | PAD_RIGHT) >> 12:
-                direction = 3;
+                direction = DIRECTION_DOWN_RIGHT;
                 break;
             case (PAD_DOWN | PAD_LEFT) >> 12:
-                direction = 5;
+                direction = DIRECTION_DOWN_LEFT;
                 break;
             }
             if (g_BattleMenuTargetFlags & TARGET_ENABLE_SELECTION) {
@@ -2090,11 +2103,11 @@ void BattleMenuUpdateTarget(void) {
         if (g_BattleTargetMask != 0) {
             i = 0;
             while (1) {
-                g_BattleTargetBlinkUnit = (u8)(g_BattleTargetBlinkUnit + 1) % 12;
+                g_BattleTargetBlinkUnit = (u8)(g_BattleTargetBlinkUnit + 1) % NUM_TARGET_UNITS;
                 if (TARGET_IN_MASK(g_BattleTargetBlinkUnit)) {
                     break;
                 }
-                if (++i >= 20) {
+                if (++i >= TARGET_SEARCH_STEPS) {
                     break;
                 }
             }
@@ -2113,14 +2126,14 @@ void BattleMenuUpdateTarget(void) {
             mask &= g_BattleData.unitZoneMask[g_BattleTargetZone];
             break;
         }
-        if (mask & PARTY_UNITS) {
+        if (mask & ALLY_TEAM_MASK) {
             i = 0;
             while (1) {
                 g_BattleTargetBlinkUnit = (g_BattleTargetBlinkUnit + 1) & 3;
                 if ((mask >> g_BattleTargetBlinkUnit) & 1) {
                     break;
                 }
-                if (++i >= 20) {
+                if (++i >= TARGET_SEARCH_STEPS) {
                     break;
                 }
             }
@@ -2139,17 +2152,17 @@ void BattleMenuUpdateTarget(void) {
             mask &= g_BattleData.unitZoneMask[g_BattleTargetZone];
             break;
         }
-        if (mask & ~PARTY_UNITS) {
+        if (mask & ~ALLY_TEAM_MASK) {
             i = 0;
             while (1) {
                 g_BattleTargetBlinkUnit++;
-                if (g_BattleTargetBlinkUnit >= 12) {
+                if (g_BattleTargetBlinkUnit >= NUM_TARGET_UNITS) {
                     g_BattleTargetBlinkUnit = START_ENEMY;
                 }
                 if ((mask >> g_BattleTargetBlinkUnit) & 1) {
                     break;
                 }
-                if (++i >= 20) {
+                if (++i >= TARGET_SEARCH_STEPS) {
                     break;
                 }
             }

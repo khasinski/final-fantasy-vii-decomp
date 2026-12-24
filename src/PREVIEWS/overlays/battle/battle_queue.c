@@ -10,7 +10,7 @@ s32 g_BattleActionQueueIndex;
 
 // Finds the queued spell in the actor's magic, summon or enemy skill list
 void BattleSetEnabledMagicIndex(s32 unitSlot) {
-    s32 unused[1];
+    s32 unused[1]; // the original has a stack frame that nothing uses
     s32 first = 0;
     s32 count = 0;
     s32 i;
@@ -82,8 +82,8 @@ void BattleMorphEnemy(void) {
         return;
     }
 
-    if (g_BattleData.actors[g_CurrentAction->targetSlot].deathType < 17) {
-        g_BattleData.actors[g_CurrentAction->targetSlot].deathType = 7;
+    if (g_BattleData.actors[g_CurrentAction->targetSlot].deathType < DEATH_BOSS) {
+        g_BattleData.actors[g_CurrentAction->targetSlot].deathType = DEATH_MORPH;
     }
 
     BattleQueueEvent(EVENT_QUEUE_VSYNC, g_CurrentAction->actorSlot, VSYNC_EVENT_RECEIVE_ITEM, morphItem);

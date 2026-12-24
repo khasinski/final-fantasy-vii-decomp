@@ -886,6 +886,30 @@ typedef enum {
     ANIM_END_SEQUENCE = 0x47,
 } BattleActionAnim;
 
+// BattleModel.animId of the party's commands, see g_BattleCmdDefaults. The number after each of them, from
+// ANIM_STEAL on also after ANIM_ATTACK, is the animation for several targets (g_BattleMultiTargetAnims).
+typedef enum {
+    ANIM_HURT_FROG = 0x5,
+    ANIM_ATTACK = 0x14,
+    ANIM_SLASH_ALL = 0x15, // or an attack on several targets
+    ANIM_2X_CUT = 0x16,    // two cuts
+    ANIM_2X_CUT_2 = 0x17,
+    ANIM_4X_CUT = 0x18, // four cuts
+    ANIM_4X_CUT_2 = 0x19,
+    ANIM_4X_CUT_3 = 0x1A,
+    ANIM_4X_CUT_4 = 0x1B,
+    ANIM_FLASH = 0x1C,
+    ANIM_MAGIC = 0x1D,
+    ANIM_ENEMY_SKILL = 0x1E,
+    ANIM_SUMMON = 0x1F,
+    ANIM_STEAL = 0x22,
+    ANIM_MUG = 0x24,
+    ANIM_SENSE = 0x26,
+    ANIM_MORPH = 0x28,
+    ANIM_DEATHBLOW = 0x2A,
+    ANIM_MANIPULATE = 0x2C,
+} BattleCommandAnim;
+
 // BattleActor.deathType: how a killed unit leaves the screen. The model file of an enemy has it in the bits
 // DEATH_TYPE_MASK; BattleSpawnEffectByType picks the tick function.
 typedef enum {

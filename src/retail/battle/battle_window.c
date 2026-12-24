@@ -394,7 +394,7 @@ void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
 
     SysMenuDrawTexturedRect(x + 3, y, 0, 16, 40, 16, 1, 0);
     switch (list) {
-    case 0:
+    case MP_COST_MAGIC:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[MAGIC_START];
         index = g_BattleMenuTables[g_BattleMenuPartySlot].magic.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].magic.row * 3 +
@@ -404,13 +404,13 @@ void BattleMenuDrawMpCost(s32 x, s32 y, s32 list) {
             SysMenuDrawString(x - 5, y + 39, SysKernGetString(TEXT_COMMAND, 14, TEXT_NAME), 7);
         }
         break;
-    case 1:
+    case MP_COST_SUMMON:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[SUMMON_START];
         index = g_BattleMenuTables[g_BattleMenuPartySlot].summon.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].summon.row +
                 g_BattleMenuTables[g_BattleMenuPartySlot].summon.rowOffset;
         break;
-    case 2:
+    case MP_COST_ENEMY_SKILL:
         spells = &g_ActiveCharacters[g_BattleMenuPartySlot].enabledMagic[ENEMY_SKILL_START];
         index = g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column +
                 g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.row * 2 +
@@ -494,7 +494,7 @@ void BattleMenuDrawMagic(void) {
             }
         }
     }
-    BattleMenuDrawMpCost(264, 0, 0);
+    BattleMenuDrawMpCost(264, 0, MP_COST_MAGIC);
     BattleMenuSetListClip(WIDGET_MAGIC);
 }
 
@@ -530,7 +530,7 @@ void BattleMenuDrawSummons(void) {
         }
     }
     SysMenuSetDrawMode(0, 1, 0x3E, NULL);
-    BattleMenuDrawMpCost(264, 0, 1);
+    BattleMenuDrawMpCost(264, 0, MP_COST_SUMMON);
     BattleMenuSetListClip(WIDGET_SUMMON);
 }
 
@@ -575,7 +575,7 @@ void BattleMenuDrawEnemySkills(void) {
         }
     }
     SysMenuSetDrawMode(0, 1, 0x3E, NULL);
-    BattleMenuDrawMpCost(264, 0, 2);
+    BattleMenuDrawMpCost(264, 0, MP_COST_ENEMY_SKILL);
     BattleMenuSetListClip(WIDGET_ENEMY_SKILL);
 }
 
@@ -707,7 +707,7 @@ void BattleMenuDrawTargetStatus(void) {
 }
 
 void BattleMenuDrawManipulate(void) {
-    MenuScrollbar bar; // unused
+    MenuScrollbar bar; // unused, but the original has room for it on the stack
     BattleManipulateAttack* attacks;
     MenuTable* table;
     s32 anim;
@@ -970,13 +970,13 @@ void BattleMenuDrawTifaSlots(void) {
     for (i = 0; i < g_TifaReelCount; i++) {
         for (j = 0; j < 5; j++) {
             switch (g_TifaReels[g_TifaReelIds[i]][(j - g_BattleReelPositions[i] / 4) & 0xF]) {
-            case 2:
+            case TIFA_REEL_YEAH:
                 u = 160;
                 break;
-            case 1:
+            case TIFA_REEL_HIT:
                 u = 192;
                 break;
-            case 0:
+            case TIFA_REEL_MISS:
                 u = 224;
                 break;
             }
