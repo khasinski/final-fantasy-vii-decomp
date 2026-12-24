@@ -13,5 +13,5 @@ KawaiTables KAWAI_TABLES = {
     {
 #include "../PREVIEWS/overlays/field/field_kawai_normals.inc"
     },
-    (void*)0x801E01F0, // where FIELD loads the texture data of the faces, not used by the minigames
+    FACE_TEXTURE_DATA, // where FIELD loads the texture data of the faces, not used by the minigames
 };

@@ -28,6 +28,52 @@ typedef struct {
     u16 unused; // always 0
 } WorldSpriteKind;
 
+// Index into g_WorldSpriteKinds. The names say where a sprite is used: the numbers left out are used by no code.
+enum {
+    SPRITE_WASH, // of the Highwind low over water
+    SPRITE_WASH_MIRRORED,
+    SPRITE_FOOTPRINT, // in snow
+    SPRITE_FOOTPRINT_OTHER,
+    SPRITE_CHOCOBO_FOOTPRINT,
+    SPRITE_CHOCOBO_SNOW, // thrown up by its feet
+    SPRITE_CHOCOBO_DUST,
+    SPRITE_GROWING, // rises and grows
+    SPRITE_DESERT_DUST,
+    SPRITE_BRONCO_WAKE,
+    SPRITE_GRASS,
+    SPRITE_CANYON_DUST = 12,
+    SPRITE_CHOCOBO_SPLASH,
+    SPRITE_BUGGY_GRASS,
+    SPRITE_BUGGY_SPLASH,
+    SPRITE_BUGGY_DUST,
+    SPRITE_BUBBLES,
+    SPRITE_SHIP_WAKE,
+    SPRITE_RING = 28,        // 8 parts, one for every eighth of the turn
+    SPRITE_SIDE_ENGINE = 36, // of the Highwind; 3 pictures each, added to the background
+    SPRITE_SIDE_ENGINE_MIRRORED = 39,
+    SPRITE_REAR_ENGINE = 42,
+    SPRITE_SUBMARINE_WAKE = 45, // 4 pictures
+    SPRITE_THROWN = 49,
+    SPRITE_ENGINE_SMOKE = 50, // 6 pictures, subtracted from the background
+    SPRITE_DRIFTING = 56,
+    SPRITE_FRONT_SMALL,
+    SPRITE_FRONT
+};
+
+// Effects that the scripts of the world map start. EFFECT_ABOVE_ is the number of the sprite too.
+enum {
+    EFFECT_RING = 1, // moves outwards on the ground
+    EFFECT_THROWN,   // flies up in any direction and falls
+    EFFECT_DRIFTING, // rises behind the actor
+    EFFECT_FRONT_SMALL,
+    EFFECT_FRONT,
+    EFFECT_GROWING,
+    EFFECT_ABOVE_1 = 20, // stays above the actor
+    EFFECT_ABOVE_2,
+    EFFECT_ABOVE_3,
+    EFFECT_ABOVE_RISING
+};
+
 typedef struct {
     u8 time;  // with FRAME_FIRST
     u8 flags; // blending in the low 2 bits, then a FRAME_ kind
@@ -58,8 +104,8 @@ enum {
 };
 
 typedef struct {
-    s8 model; // which it follows
-    s8 effect;
+    s8 model;    // which it follows
+    s8 effect;   // EFFECT_
     s8 interval; // 0 when it is off
     s8 timer;
 } WorldSmoke;
