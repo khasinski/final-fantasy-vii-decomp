@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_data.h"
 
 #include <magic/magic_private.h>
 
@@ -31,7 +32,7 @@ void MagicSpawnSparkles(s16 target, s16 caster) {
 
     effect->target = target;
     effect->part = 0;
-    effect->tpage = 0x3A;
+    effect->tpage = TPAGE(0, 1, 640, 256);
 }
 
 void MagicStartSparkles(s32 targets, s32 caster) {

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "laser2.h"
+#include "effect_prims.h"
 
 extern Laser2BeamEffect g_BattleEffectSlots[];
 
@@ -52,8 +53,8 @@ void MagicDrawLaserTrails(void) {
             otz = RotAverage4(&v0, &v1, &v2, &v3, (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2,
                               (long*)&poly->x3, &p, &flag);
             if (otz > 0) {
-                poly->code = 0x3A; // POLY_G4, semi-transparent
-                poly->tag = 8 << 24;
+                poly->code = PRIM_POLY_G4 | PRIM_TRANS;
+                poly->tag = PRIM_LENGTH(8);
                 level = 0x80 - g_MagicTrails[i].frame * 16;
                 poly->r0 = poly->r1 = poly->r2 = poly->r3 = 0;
                 poly->g0 = poly->g1 = poly->g2 = poly->g3 = level >> 1;
