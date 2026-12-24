@@ -45,8 +45,8 @@ static SPRITE_ANIM(8) s_ImpactExactAnim = {
 ModelRenderDesc g_MagicDome = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicDomeModels[4] = {g_Geki2DomeModel1, g_Geki2DomeModel2, g_Geki2DomeModel3, g_Geki2DomeModel4};
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR g_MagicSparkOffset = {0, 0, 0};
+SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SVECTOR g_MagicPuffOffset = {0, 0, 0};
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicColumnRotation = {0, 0, 0};
 ModelRenderDesc g_MagicColumn = {g_Geki2ColumnModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
@@ -61,6 +61,7 @@ s32* g_MagicCrackModels[4] = {g_Geki2CrackModel1, g_Geki2CrackModel2, g_Geki2Cra
 SVECTOR g_MagicCrackRotation = {0, 0, 0};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicShockScale = {0x1000, 0x800, 0x1000};
+// The clut is added to that of the faces: the column in the palette of the next row, 481.
 ModelRenderDesc g_MagicShock = {g_Geki2ColumnModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 64};
 SVECTOR g_MagicShockRotation = {0, 0, 0};
 // The last pair is not used: there are RING_COUNT rings.

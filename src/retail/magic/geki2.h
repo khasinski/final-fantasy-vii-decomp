@@ -34,7 +34,7 @@ extern s16 g_MagicTargets;
 
 void MagicDrawDome(void);
 void MagicDrawDust(void);
-void MagicDrawSpark(void);
+void MagicDrawPuff(void);
 void MagicDrawColumn(void);
 void MagicDrawRing(void);
 void MagicDrawCrack(void);

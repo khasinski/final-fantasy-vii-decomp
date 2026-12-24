@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// A wave of force: it flies to the target, tearing up the ground on both sides, and
+// A wave of force: it flies to the target with flames on both sides and
 // breaks there into streaks or puffs.
 typedef struct {
     s16 startFrame;

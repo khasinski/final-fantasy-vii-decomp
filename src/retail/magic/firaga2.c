@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "model_cue.h"
 
-// A ball of fire shrinks above the targets among flickering sparks and bursts into a dome and a ring.
+// A ball of fire shrinks twice above the targets among flickering sparks. Then a dome and a ring spread out.
 typedef struct {
     s16 startFrame;
     s16 frame;
