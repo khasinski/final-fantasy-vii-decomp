@@ -56,7 +56,7 @@ s32 g_MagicSwordPulse = 0;
 MagicRideWork* g_MagicRideWork = (MagicRideWork*)getScratchAddr(0);
 // not used
 RECT g_MagicUnusedPicture = {320, 504, 256, 8};
-RECT g_MagicPictureFrom = {320, 504, 256, 8};
-RECT g_MagicPictureTo = {768, 0, 256, 8};
+RECT g_MagicPalettesFrom = {320, 504, 256, 8};
+RECT g_MagicPalettesTo = {768, 0, 256, 8};
 // not used
 void* g_MagicUnusedWork = (void*)getScratchAddr(0);

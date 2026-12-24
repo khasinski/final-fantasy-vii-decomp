@@ -126,9 +126,9 @@ void MagicDrawCloud(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= CLOUD_FRAMES) {
         effect->startFrame = EFFECT_DONE;
-        if (g_MagicCloudsLeft != 0) {
+        if (g_MagicBreakPending != 0) {
             BattleEffectRegister(MagicDrawBreak);
-            g_MagicCloudsLeft = 0;
+            g_MagicBreakPending = 0;
             MagicCopyScreen(6);
         }
     }

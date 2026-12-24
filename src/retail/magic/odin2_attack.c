@@ -4,8 +4,8 @@
 #include "summon_camera.h"
 
 extern MagicMovePrim g_MagicPaletteMove;
-extern RECT g_MagicPictureFrom; // the palettes of the stage
-extern RECT g_MagicPictureTo;   // their copies, the inverted ones below the others
+extern RECT g_MagicPalettesFrom; // the palettes of the stage
+extern RECT g_MagicPalettesTo;   // their copies, the inverted ones below the others
 extern s16 g_MagicCameraVars[];
 extern u_long g_MagicTim[];
 extern s16 g_MagicCameraLeft[];
@@ -30,17 +30,17 @@ void MagicInvertPalettes(void) {
     u16 grey;
 
     for (i = 0; i < PALETTE_PIXELS; i++) {
-        mask = g_MagicPicture[i] & 0x8000;
-        r = g_MagicPicture[i] & 0x1F;
-        g = (g_MagicPicture[i] >> 5) & 0x1F;
-        b = (g_MagicPicture[i] >> 10) & 0x1F;
+        mask = g_MagicPalettes[i] & 0x8000;
+        r = g_MagicPalettes[i] & 0x1F;
+        g = (g_MagicPalettes[i] >> 5) & 0x1F;
+        b = (g_MagicPalettes[i] >> 10) & 0x1F;
         grey = level = (r * 3 + g * 4 + b + 4) / 8;
         if (grey != 0) {
             grey = 0x1F - level;
         } else if (mask) {
             grey = 0x1F;
         }
-        g_MagicPicture[i] = grey | (mask | (grey << 10) | (grey << 5));
+        g_MagicPalettes[i] = grey | (mask | (grey << 10) | (grey << 5));
     }
 }
 
@@ -99,7 +99,7 @@ void MagicUpdateAttack(void) {
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
             BattleFixedPointRampUpdateInit(0x1000, DARKEN_LENGTH);
-            BattleEnqueueStoreImage(&g_MagicPictureFrom, g_MagicPicture);
+            BattleEnqueueStoreImage(&g_MagicPalettesFrom, g_MagicPalettes);
         }
         if (frame == DARKEN_LENGTH - 1) {
             g_BattleStageHideFlags |= STAGE_HIDE_SCENE | STAGE_HIDE_RAIN;
@@ -134,12 +134,12 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
             BattleFixedPointRampUpdateInit(0, RISE_LENGTH);
-            BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
+            BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
         }
         if (frame == 5) {
             MagicInvertPalettes();
-            g_MagicPictureTo.y += g_MagicPictureTo.h;
-            BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
+            g_MagicPalettesTo.y += g_MagicPalettesTo.h;
+            BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
         }
     } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
         if (frame == 18) {

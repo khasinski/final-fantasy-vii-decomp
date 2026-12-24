@@ -128,7 +128,7 @@ typedef struct {
 
 extern MagicPart g_BattleEffectSlots[];
 extern s32 g_MagicHitTargets;
-extern s32 g_MagicCloudsLeft; // a flag: the first of the two clouds to end starts the break and clears it
+extern s32 g_MagicBreakPending; // the first of the two clouds to end starts the break and clears it
 extern MagicPiece g_MagicPieces[PIECE_ROWS][PIECE_COLUMNS];
 extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
 extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];

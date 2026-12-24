@@ -20,6 +20,6 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicHitTargets = targets;
-    g_MagicActive = g_MagicCloudsLeft = 1;
+    g_MagicActive = g_MagicBreakPending = 1;
     BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x127, 0x128);
 }
