@@ -8,8 +8,8 @@
 
 // A model is the size of its vertex pool, the pool and four face lists. Faces
 // address vertices by their byte offset into the pool. Unlike the engine's
-// BattleModelAddPrims, the compiled renderers of the MAGIC overlays also handle
-// gouraud faces, and ignore the uvOffset and clut of the descriptor.
+// BattleModelAddPrims, the compiled renderers of the MAGIC overlays ignore the
+// uvOffset and clut of the descriptor.
 typedef struct {
     s16 v0, v1, v2;
     u8 grey;

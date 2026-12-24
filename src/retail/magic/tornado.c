@@ -237,7 +237,7 @@ void MagicDrawFunnel(void) {
         scale->vy = 0x1500;
     } else {
         frame -= 15;
-        if (frame < 0) {
+        if (frame < 0) { // never: it was at least 15
             g_MagicFunnel.color = 128;
             scale->vy = scale->vx = scale->vz = 0x1500;
         } else if (frame < 30) {
