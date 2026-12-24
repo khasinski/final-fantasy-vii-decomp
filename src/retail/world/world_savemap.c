@@ -162,7 +162,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
         WmSnowReset(SAVED_NEXT_FLAG);
         if (g_WorldExit == WORLD_EXIT_BATTLE) {
             for (i = 0, flag = (WorldFlag*)SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++) {
-                if (*(s32*)flag != 0) {
+                if (*(s32*)flag != 0) { // x and z are both 0 when there is no flag
                     WmInsertInEntityStructList();
                     WmInitActiveEntityStruct(i + MODEL_FLAG);
                     position.vx = flag->x;

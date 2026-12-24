@@ -11,8 +11,6 @@
 #define NUM_CHUNK_REQUESTS 64
 #define MAX_CHUNK_AGE 150
 
-#define CHUNK_POSITION(chunk) (*(s32*)&(chunk)->x) // x and z together
-
 typedef struct WorldChunkRequest {
     struct WorldChunkRequest* next;
     WorldChunk* chunk;

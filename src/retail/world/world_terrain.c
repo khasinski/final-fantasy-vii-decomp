@@ -95,7 +95,6 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
 
 #define POSITION ((SVECTOR*)0x1F8003F8)
 #define GROUND(triangle) ((triangle)->ground | ((triangle)->flags << 8))
-#define SAME_CHUNK(stored, chunk) (*(s32*)&(stored)->x == *(s32*)&(chunk)->x) // x and z at once
 
 s32 WorldTriangleContains(WorldTriangle* triangle, SVECTOR* position, s32* height);
 
@@ -123,7 +122,8 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
     found = NULL;
     if (last) {
         for (stored = last; stored < &last[NUM_STORED_TRIANGLES] && result <= 0; stored++) {
-            if (stored->tri && SAME_CHUNK(stored, chunk) && WorldTriangleContains(stored->tri, v, &triangleHeight)) {
+            if (stored->tri && CHUNK_POSITION(stored) == CHUNK_POSITION(chunk) &&
+                WorldTriangleContains(stored->tri, v, &triangleHeight)) {
                 result = -1;
                 foundHeight = triangleHeight;
                 foundGround = GROUND(stored->tri);

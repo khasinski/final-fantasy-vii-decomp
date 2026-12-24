@@ -184,6 +184,7 @@ extern WorldActor g_WorldSystemActor; // runs the scripts without a model
 extern WorldActor* g_WorldActors;     // the first of the list
 
 typedef struct {
+    // Bit fields give other code
     s32 x;  // in the low 19 bits, then 5 bits of the model and 8 of the direction
     s32 yz; // z in the low 18 bits
 } WorldSavedActor;
