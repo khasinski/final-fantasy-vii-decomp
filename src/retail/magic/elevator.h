@@ -20,7 +20,7 @@ typedef struct {
 extern SVECTOR g_MagicLiftCenter;
 extern MagicSplinter g_MagicSplinters[SPLINTER_COUNT];
 extern SVECTOR g_MagicGunPos;
-extern s32 g_MagicWallDistance;
+extern s32 g_MagicWallDistance; // from the middle to the gun, squared, less the squared radius of the lift, >> 12
 extern s32 g_MagicGunX;
 extern s32 g_MagicGunZ;
 

@@ -20,7 +20,6 @@ typedef struct {
     s16 pad1E;
 } MagicEmblemEffect;
 
-#define CORNER_COUNT 4
 #define EMBLEM_FRAMES 53
 #define BREAK_FRAME 33 // from here on the emblem is drawn as single faces
 #define HIT_FRAME 44

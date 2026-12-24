@@ -11,10 +11,8 @@ typedef struct {
     SVECTOR velocity;
     s16 angle;
     s16 kind;
-    s16 scale;
-    s16 speed;
-    s16 target;
-    s16 caster;
+    s16 pad18[3];
+    s16 caster; // never read
 } MagicCosmoEffect;
 
 extern MagicCosmoEffect g_BattleEffectSlots[];

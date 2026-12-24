@@ -2,11 +2,9 @@
 #include "deadsef.h"
 #include "summon_camera.h"
 
-#define PARTY 3
 #define DARK_FRAMES 10
 #define LIGHT_FRAME 60
 #define SPLIT_FRAME 200 // from here on the shards are drawn in place of the actor
-#define SHARDS_FRAMES 510
 #define WHITE_FRAME 450 // of the shards
 #define PULSES 3        // of the actor's colour before he splits
 
@@ -54,7 +52,7 @@ void MagicUpdateSequence(void) {
         } else {
             g_BattleModels[DEAD_ACTOR].specialFlags =
                 (g_BattleModels[DEAD_ACTOR].specialFlags & ~BATTLE_MODEL_INACTIVE) | BATTLE_MODEL_HIDDEN;
-            for (i = 0; i < PARTY; i++) {
+            for (i = 0; i < NUM_PARTY; i++) {
                 g_BattleModels[i].specialFlags =
                     (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_INACTIVE) | BATTLE_MODEL_HIDDEN;
             }
@@ -76,7 +74,7 @@ void MagicStart(void) {
     g_MagicLight.vz = g_MagicActorPos.vz;
     g_MagicCameraView.t[2] = g_MagicActorPos.vz;
     BattleEffectRegister(MagicUpdateSequence);
-    for (i = 0; i < PARTY; i++) {
+    for (i = 0; i < NUM_PARTY; i++) {
         g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
     }
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicCameraView, 0);

@@ -176,8 +176,8 @@ void MagicBeginAnimation(void) {
     BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
     effect->frameIndex = 0;
     effect->size = g_BattleModels[g_MagicTarget].collisionRadius + 0x200;
-    if (effect->size > 0x76C) {
-        effect->size = 0x76C;
+    if (effect->size > MAX_TARGET_RADIUS) {
+        effect->size = MAX_TARGET_RADIUS;
     }
     effect->pos.vy = -effect->size;
     explosion = &g_BattleEffectSlots[BattleEffectRegister(MagicStartExplosion)];

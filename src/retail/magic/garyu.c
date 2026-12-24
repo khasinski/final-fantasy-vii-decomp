@@ -354,6 +354,7 @@ void MagicDrawCharge(void) {
     }
 }
 
+// Not used.
 void MagicAddDust(void) {
     MagicBurstEffect* effect;
     MagicTornadoEffect* dust;

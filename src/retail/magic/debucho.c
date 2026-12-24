@@ -5,7 +5,6 @@
 
 // The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops, with a flash, a
 // shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
-#define EFFECT_MODEL 3
 
 // The phases of the attack, which begins one frame late.
 #define SHADOW_FRAMES 15
@@ -92,7 +91,7 @@ void MagicDrawShadow(void) {
     SetRotMatrix(g_MagicShadowView);
     SetTransMatrix(g_MagicShadowView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, (u_long*)g_cDb->otShadow, 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -199,7 +198,7 @@ void MagicDropModel(void) {
     if (g_BattlePaused) {
         return;
     }
-    g_BattleModels[EFFECT_MODEL].rootTrans.vy += FALL_HEIGHT / FALL_FRAMES;
+    g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += FALL_HEIGHT / FALL_FRAMES;
     if (++effect->frame >= FALL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -259,13 +258,13 @@ void MagicUpdateDebucho(void) {
                     }
                 } else if ((frame -= STAY_FRAMES) < FADE_FRAMES) {
                     if (frame == 0) {
-                        g_BattleModels[EFFECT_MODEL].colorR = g_BattleModels[EFFECT_MODEL].colorG =
-                            g_BattleModels[EFFECT_MODEL].colorB = 0;
-                        for (i = 0; i < g_BattleModels[EFFECT_MODEL].numBones; i++) {
-                            g_BattleModels[EFFECT_MODEL].boneFlags[i] |= 8;
+                        g_BattleModels[EFFECT_MODEL_SLOT].colorR = g_BattleModels[EFFECT_MODEL_SLOT].colorG =
+                            g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0;
+                        for (i = 0; i < g_BattleModels[EFFECT_MODEL_SLOT].numBones; i++) {
+                            g_BattleModels[EFFECT_MODEL_SLOT].boneFlags[i] |= MODEL_SEMI_TRANS;
                         }
                     }
-                    g_BattleModels[EFFECT_MODEL].blendAlpha = (frame << 12) / FADE_FRAMES;
+                    g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = (frame << 12) / FADE_FRAMES;
                     if (frame == FADE_FRAMES - 1) {
                         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
                     }

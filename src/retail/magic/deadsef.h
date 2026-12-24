@@ -6,7 +6,8 @@
 // The end of Sephiroth: light breaks out of him (deadsef_lights.c) until he falls apart into the single faces of his
 // model (deadsef_shards.c, deadsef_prims.c). deadsef_sequence.c starts the parts.
 #define DEAD_SHARDS 2428
-#define DEAD_ACTOR 4
+#define DEAD_ACTOR START_ENEMY
+#define SHARDS_FRAMES 510
 
 typedef struct {
     SVECTOR corners[4]; // around the centre
