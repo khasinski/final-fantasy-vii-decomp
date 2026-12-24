@@ -116,7 +116,7 @@ s32 SysMenuDrawSingleLetter(s32 x, s32 y, s32 color, s32 character) {
     switch (*str) {
     case TEXT_COLOR:
         return x;
-    case 0xF9:
+    case TEXT_BACK_REF:
         page = 0;
         v = 0;
         break;

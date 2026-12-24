@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reazer.h"
 
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
-extern void (*g_BattleEffectCallbacks[100])(void);
 extern u8 g_MagicPages[2][0xC000];
 
 // Sends the bolts off one by one, each to a random point about the target.
@@ -107,10 +104,10 @@ void MagicSelectReazerPage(void) {
     if (g_BattleEffectCount < 2) {
         *g_MagicPageTask = EFFECT_DONE;
     }
-    g_BattleSennkokuTargetMask = g_BattleEffectCount;
+    g_BattleTrianglesTested = g_BattleEffectCount;
     for (i = 0; i < 100; i++) {
         if (g_BattleEffectCallbacks[i] != NULL) {
-            g_BattleSennkokuCandidateMask = (g_BattleSennkokuCandidateMask << 8) | i;
+            g_BattleTrianglesDrawn = (g_BattleTrianglesDrawn << 8) | i;
         }
     }
 }

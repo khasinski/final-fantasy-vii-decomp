@@ -2,8 +2,6 @@
 // The random battles of the world map.
 #include "world_battles.h"
 
-#define PARTY_SIZE 3
-#define NO_MEMBER 0xFF
 #define NORMAL_RATE 16
 #define SCENE_MASK 0x3FF
 #define MODELS_WITH_BATTLES (1 << MODEL_CLOUD | 1 << MODEL_TIFA | 1 << MODEL_CID | 1 << MODEL_BUGGY)
@@ -14,17 +12,9 @@ extern s32 g_WorldBattleDanger; // grows until there is a battle
 extern s32 g_WorldEncountersOn;
 
 s32 SysGetPartyLevel(s32 member);
-void WmGetPos2FromPcEntity(VECTOR* position);
-s32 WmGetPcEntityWalkmeshFlag(void);
-s32 WmGetPcEntityWalkmeshKind(void);
-s32 WmGetPcEntityWalkmeshRegion(void);
+u32 WmGetPcEntityWalkmeshFlag(void);
 void WmSetPcEntityPos(VECTOR* position);
 u8* WorldGetAreaName(s16 area);
-s32 WorldIsInputOn(void);
-void WorldStartBattle(s32 battle);
-s32 WorldTrackIsMoving(void);
-
-void WorldResetStepsAfterEntering(void);
 
 void CopyAreaName(s16 area) {
     u8* from;
@@ -84,8 +74,8 @@ s32 WorldAllowsSideAttacks(void) {
     s32 i;
 
     count = 0;
-    for (i = 0; i < PARTY_SIZE; i++) {
-        count += Savemap.partyID[i] != NO_MEMBER;
+    for (i = 0; i < NUM_PARTY; i++) {
+        count += Savemap.partyID[i] != CHAR_EMPTY;
     }
     return count >= 2;
 }
@@ -157,7 +147,8 @@ s32 WorldSelectBattle(void) {
         }
         if (WmRandom() < g_WorldBattleDanger >> 8 && (set->density & 1)) {
             if (WmRandom() < g_WorldYuffieChances[region] &&
-                (WmGetPcEntityTerrainId() == 1 || WmGetPcEntityTerrainId() == 25) && WorldCanMeetYuffie()) {
+                (WmGetPcEntityTerrainId() == TERRAIN_GRASS || WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
+                WorldCanMeetYuffie()) {
                 level = SysGetPartyLevel(0);
                 for (i = 0; i < LEN(g_WorldYuffieBattles); i++) {
                     if (level <= g_WorldYuffieBattles[i].level) {
@@ -169,7 +160,7 @@ s32 WorldSelectBattle(void) {
                 }
                 roll = g_WorldYuffieBattles[i].scene;
                 roll &= 0x3FF;
-                if (WmGetPcEntityTerrainId() == 25) {
+                if (WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) {
                     scene = roll + 1;
                 } else {
                     scene = roll;
@@ -177,7 +168,7 @@ s32 WorldSelectBattle(void) {
                 yuffie = 1;
             } else {
                 g_WorldBattleDanger = 0;
-                if (WmGetPcEntityWalkmeshFlag() && WorldGetChocoboRate() && WmIsPcEntityModelInMask(7)) {
+                if (WmGetPcEntityWalkmeshFlag() && WorldGetChocoboRate() && WmIsPcEntityModelInMask(CHARACTER_MASK)) {
                     roll = (WmRandom() << 12) / WorldGetChocoboRate();
                     sum = set->chocobo[0];
                     if (roll < sum) {

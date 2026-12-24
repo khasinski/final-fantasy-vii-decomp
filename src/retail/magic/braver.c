@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 
-#include "weapon_model.h"
 #include "effect_data.h"
 #include "effect_prims.h"
 

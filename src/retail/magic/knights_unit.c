@@ -1,14 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-typedef struct {
-    u8 pad0[0x2E];
-    s16 textureOffset; // set by the texture scripts
-    u8 pad30[0x44];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
-
 // Every bone of a unit.
 void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim) {
     ModelRenderDesc desc;

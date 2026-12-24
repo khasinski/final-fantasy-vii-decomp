@@ -7,20 +7,15 @@
 #define GROUND_BLOCKED 7
 #define CAIT_SITH 6 // goes first in the lists
 
-extern WorldSavedActor* g_WorldSavedActors;
-extern u8 g_WorldSaveSlots[]; // of the models
-extern s32 g_WorldMutex;      // a bit for each kind of loading
+extern u8 g_WorldSavedSlots[]; // of the models
+extern s32 g_WorldMutex;       // a bit for each kind of loading
 
-void WmAbortMapLoading(void);
 void WmAbortModelLoading(void);
-void WmInitLoadMapFileStruct(void);
-void WmMoveActiveEntityByDistance(s16 direction);
+void WorldActiveActorTurnTo(s16 direction);
 void WmScriptOpcode000Handle(u16 opcode);
 void WmScriptOpcode100Handle(u16 opcode);
 s32 WmScriptOpcode200Handle(u16 opcode);
 s32 WmScriptOpcode300Handle(u16 opcode);
-s32 WmGetPcEntityWalkmeshKind(void);
-s32 WorldIsInputOn(void);
 void WorldStartGroundEvent(s16 kind, s16 group);
 
 void WmScriptRunOne(WorldActor* actor) {
@@ -43,7 +38,7 @@ void WmScriptRunOne(WorldActor* actor) {
             }
         } while (!stops);
     }
-    WmMoveActiveEntityByDistance(actor->direction);
+    WorldActiveActorTurnTo(actor->direction);
     if (actor->collide != NULL && g_WorldScriptSkipsWaits == 0 && WorldIsInputOn() != 0) {
         WorldActorStartScript(actor->collide->model, (InputReadPads() & PAD_CIRCLE) ? 4 : 3);
     }
@@ -68,7 +63,7 @@ void UpdateSurfaceEffect(void) {
         if (g_WorldPlayer->pos.vy - g_WorldPlayer->ground >= 500) {
             return;
         }
-    } else if (g_WorldPlayer->flags & ACTOR_DISABLED) {
+    } else if (g_WorldPlayer->flags & ACTOR_FLIES) {
         return;
     }
     event = WmGetPcEntityWalkmeshKind();
@@ -104,7 +99,7 @@ void SaveActorState(WorldActor* actor) {
     WorldSavedActor* saved;
 
     model = actor->model;
-    slot = g_WorldSaveSlots[model];
+    slot = g_WorldSavedSlots[model];
     if (slot < NUM_SAVED_ACTORS) {
         saved = &g_WorldSavedActors[slot];
         saved->x =
@@ -155,17 +150,17 @@ void WmBuildPartyChangeLists(u32 before, u32 after) {
     u32 changed;
     u32 count;
     s32 member;
-    s32 cid;
+    s32 caitSith;
 
     changed = before & ~after;
     count = 0;
-    cid = 1 << (CAIT_SITH);
+    caitSith = 1 << (CAIT_SITH);
     g_WorldPartyJoined[0] = g_WorldPartyJoined[1] = 0;
     g_WorldPartyLeft[0] = g_WorldPartyLeft[1] = 0;
-    if (changed & cid) {
+    if (changed & caitSith) {
         g_WorldPartyLeft[0] = MODEL_MEMBERS + CAIT_SITH;
         count = 1;
-        changed &= ~cid;
+        changed &= ~caitSith;
     }
     member = 0;
     while (count < LEN(g_WorldPartyLeft)) {
@@ -182,13 +177,13 @@ void WmBuildPartyChangeLists(u32 before, u32 after) {
 
     changed = ~before & after;
     count = 0;
-    if (changed & cid) {
+    if (changed & caitSith) {
         g_WorldPartyJoined[0] = MODEL_MEMBERS + CAIT_SITH;
         count = 1;
-        changed &= ~cid;
+        changed &= ~caitSith;
     }
     member = 0;
-    while (count < LEN(g_WorldPartyLeft)) {
+    while (count < LEN(g_WorldPartyJoined)) {
         if (changed == 0) {
             break;
         }
@@ -235,7 +230,7 @@ void WmRemoveMutexPriority(s16 priority) {
         for (next = 1 << (priority - 1); next && !(next & g_WorldMutex); next >>= 1)
             ;
         if (next == 1 << LOADS_MAP) {
-            WmInitLoadMapFileStruct();
+            WorldResumeMapLoading();
         }
     }
 }

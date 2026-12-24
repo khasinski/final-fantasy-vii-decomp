@@ -150,7 +150,7 @@ void MagicToggleTargets(void) {
 
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((g_MagicTargets >> i) & 1) {
-            g_BattleActorStates[i].flags ^= ACTOR_HOLD;
+            g_BattleActorStates[i].flags ^= ACTOR_FROZEN;
         }
     }
 }

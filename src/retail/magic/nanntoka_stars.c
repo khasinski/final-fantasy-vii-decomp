@@ -23,7 +23,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         if (g_MagicStars[i].frame == 0) {
             continue;
         }
-        g_BattleSennkokuTargetMask++;
+        g_BattleTrianglesTested++; // counts the stars in flight here
         if (g_MagicStars[i].frame < 10) {
             if (!g_BattlePaused) {
                 g_MagicStars[i].x += g_MagicStars[i].speedX;
@@ -68,7 +68,7 @@ void MagicAddStars(MagicSceneWork* work, s32 frame) {
         setlen(line, 4);
         setcode(line, 0x52); // LINE_G2, semi-transparent
         addPrim(&g_cDb->ot[4092], line);
-        g_BattleSennkokuCandidateMask++;
+        g_BattleTrianglesDrawn++; // and those that were drawn
         line++;
     }
     g_MagicPrimBuffer = line;

@@ -1,22 +1,14 @@
+# C files whose code is looked for in the module that their folder is named after.
 src/PREVIEWS/main/akao.c
 src/PREVIEWS/main/akao_init.c
 src/PREVIEWS/main/btlrand.c
-src/PREVIEWS/main/cd.c
 src/PREVIEWS/main/fade.c
-src/PREVIEWS/main/globals.c
 src/PREVIEWS/main/gzipbin.c
 src/PREVIEWS/main/input.c
-src/PREVIEWS/main/kernel.c
-src/PREVIEWS/main/magicsort.c
-src/PREVIEWS/main/main.c
 src/PREVIEWS/main/materia.c
-src/PREVIEWS/main/menu.c
 src/PREVIEWS/main/menudraw.c
 src/PREVIEWS/main/menutable.c
 src/PREVIEWS/main/menuwin.c
-src/PREVIEWS/main/movie.c
-src/PREVIEWS/main/padwork.c
-src/PREVIEWS/main/swirl.c
 src/PREVIEWS/main/unzip.c
 src/PREVIEWS/overlays/battle/battle_anim_read.c
 src/PREVIEWS/overlays/battle/battle_callback.c
@@ -33,7 +25,6 @@ src/retail/brom/brom_jp.c
 src/retail/battle/battle.c
 src/PREVIEWS/overlays/chngmenu/chngmenu.c
 src/PREVIEWS/overlays/cnfgmenu/cnfgmenu.c
-src/PREVIEWS/overlays/dschange/dschange.c
 src/retail/ending/ending_logo.c
 src/PREVIEWS/overlays/eqipmenu/eqipmenu.c
 src/retail/field/field_dialog.c
@@ -52,7 +43,6 @@ src/PREVIEWS/overlays/field/field_event.c
 src/PREVIEWS/overlays/field/field_kawai_char_model.c
 src/PREVIEWS/overlays/field/field_model.c
 src/PREVIEWS/overlays/field/field_model_scale.c
-src/PREVIEWS/overlays/field/field_opcodes.c
 src/PREVIEWS/overlays/formmenu/formmenu.c
 src/PREVIEWS/overlays/magic_barrier/barrier.c
 src/PREVIEWS/overlays/magic_brizad/brizad.c
@@ -68,12 +58,9 @@ src/PREVIEWS/overlays/magic_thunder/thunder.c
 src/PREVIEWS/overlays/magic_thundera/thundera.c
 src/PREVIEWS/overlays/mgicmenu/mgicmenu.c
 src/retail/namemenu/keyboard.c
-src/PREVIEWS/overlays/namemenu/namemenu.c
 src/PREVIEWS/overlays/patymenu/patymenu.c
 src/PREVIEWS/overlays/savemenu/savemenu.c
-src/PREVIEWS/overlays/savemenu/savework.c
 src/retail/savemenu/title.c
-src/PREVIEWS/overlays/savemenu/title.c
 src/PREVIEWS/overlays/shopmenu/shopmenu.c
 src/PREVIEWS/overlays/statmenu/statmenu.c
 src/retail/batini/batini.c
@@ -270,6 +257,10 @@ src/retail/submar/load.c
 src/retail/submar/main.c
 src/retail/submar/map.c
 src/retail/submar/sea_cut.c
+src/retail/submar/sea_split.c
+src/retail/submar/sea_draw.c
+src/retail/submar/floor.c
+src/retail/submar/mines_draw.c
 src/retail/submar/torpedo_fire.c
 src/retail/submar/torpedo_step.c
 src/retail/submar/enemies_init.c
@@ -286,7 +277,6 @@ src/retail/submar/draw_model.c
 src/retail/submar/camera_step.c
 src/retail/submar/torpedo_aim.c
 src/retail/submar/shake.c
-# Retail reference checkout 33ce78c94021b2e1705785347da58a2ca30ba705 (SKIP_ASM)
 src/retail/main/cd.c
 src/retail/main/movie.c
 src/retail/world/world_camera.c

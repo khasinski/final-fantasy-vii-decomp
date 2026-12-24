@@ -9,7 +9,6 @@
 #define SCALED_FROM(size) (g_MagicGroundScale * (size) / 9472) // the sizes belong to a ground scale of 9472
 
 extern s32 g_MagicTargetMask;
-extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicRadius;
 extern s32 g_MagicSparkleMinScale;
 extern s32 g_MagicSparkleMaxScale;

@@ -1359,7 +1359,7 @@
               Hedgehog Pie.
             </p>
             <small class="source"
-              >KERNEL.BIN §4 · rekordy po 92 B<br />src/SAMPLER/overlays/battle/battle.c:816–821</small
+              >KERNEL.BIN §4 · rekordy po 92 B<br />src/SAMPLER/overlays/battle/battle.c · BattleInitMain</small
             >
           </article>
           <article>
@@ -1482,7 +1482,7 @@
               instrukcji nie dowodzi, że każda ucieczka kończy się porażką.
             </p>
             <small class="source"
-              >NRTHMK.ATE +0x25A · NRTHMK.DAT +0x33B, +0x34D, +0x380 · src/PREVIEWS/main/main.c:586</small
+              >NRTHMK.ATE +0x25A · NRTHMK.DAT +0x33B, +0x34D, +0x380 · src/PREVIEWS/main/main.c</small
             >
           </div>
         </div>
@@ -1573,7 +1573,7 @@
               pustą tabelę. Z tych liczb nie wynika stała liczba losowych starć.
             </p>
             <small class="source"
-              >field_battle.c:29–145 · field_opcodes.c:2587, 7166 · field_event.c · g_FieldOpcodes</small
+              >field_battle.c · FieldBattleCheck · field_opcodes.c · field_event.c · g_FieldOpcodes</small
             >
           </div>
           <div>
@@ -1590,7 +1590,7 @@
             </p>
             <small class="source"
               >Zmienione bloki od zera · 4, 71, 123, 124, 203, 238, 245–248 ·
-              include/PREVIEWS/battle/battle.h:335–421</small
+              include/PREVIEWS/battle/battle.h · SceneContainer</small
             >
           </div>
         </div>
@@ -1609,8 +1609,8 @@
           </p>
           <div id="models"></div>
           <small class="source"
-            >src/PREVIEWS/overlays/battle/battle1.c:257–308, 1117, 1294 ·
-            configs/PREVIEWS/overlays/sym.battle.txt:769–770</small
+            >src/PREVIEWS/overlays/battle/battle_scene.c ·
+            configs/PREVIEWS/overlays/sym.battle.txt</small
           >
         </details>
       </section>
@@ -1678,7 +1678,7 @@
             jednak część numerów dynamicznie, więc przeznaczenie obu wpisów pozostaje otwarte.
           </p>
           <small class="source"
-            >SAMPLER · include/SAMPLER/main/main_private.h:95–99 · main/kernel.c:73–90 · main/menu.c:42–55 ·
+            >SAMPLER · include/SAMPLER/main/main_private.h · KernelBattleText · main/kernel.c · SysKernGetString · main/menu.c ·
             alfabet A–Z od B4, a–z od 94</small
           >
         </div>
@@ -1713,8 +1713,8 @@
               etykiety, np. ちから, czyli siła. Wszystkie 13 portretów TIM jest identycznych z finałem.
             </p>
             <small class="source"
-              >PREVIEWS · main/main.c:268–277, 371–415 · overlays/field/field_loop.c:114–135 ·
-              overlays/statmenu/statmenu.c:13–46 · finał src/field/field_loop.c:148–155</small
+              >PREVIEWS · main/main.c · SysInitNewGame · overlays/field/field_loop.c · FieldMainLoop ·
+              overlays/statmenu/statmenu.c · finał ff7-decomp, src/field/field_loop.c:148–155</small
             >
           </div>
           <div>
@@ -1730,8 +1730,8 @@
               zachowanie wewnątrz narzędzia.
             </p>
             <small class="source"
-              >overlays/brom/brom.c · ScenePickerMain · PREVIEWS/main/menu.c:1897–1930 ·
-              SAMPLER/overlays/battle/battle.c:816–821</small
+              >overlays/brom/brom.c · ScenePickerMain · PREVIEWS/main/menu.c · SysMenuTestLauncher ·
+              SAMPLER/overlays/battle/battle.c · BattleInitMain</small
             >
           </div>
         </div>
@@ -1748,7 +1748,7 @@
             </p>
             <small class="source"
               >overlays/field/field_debug.c · InitFieldDebugPages · field_event.c · FieldEventInit /
-              FieldEventUpdate · SAMPLER/field_loop.c:44</small
+              FieldEventUpdate · SAMPLER/field_loop.c · FieldMainLoop</small
             >
           </article>
           <article>
@@ -1760,7 +1760,7 @@
               (sektory 123 000 i 123 600) wypadają wewnątrz US_FFT.MOV. Pozostałe pięć leży wewnątrz US_BUSI.MOV.
             </p>
             <small class="source"
-              >PREVIEWS/main/main.c:23–32, 462–535 · US_FFT od 106 867 · US_BUSI od 124 797 do 136 980</small
+              >PREVIEWS/main/main.c · yama_mini_* · US_FFT od 106 867 · US_BUSI od 124 797 do 136 980</small
             >
           </article>
           <article>
@@ -1773,7 +1773,7 @@
             </p>
             <small class="source"
               >Brak względem finału · ANTLION, BEAM, DIA, STING, WEP3, WEP4 · g_BattleEventFiles w
-              battle1.c</small
+              battle_scene.c</small
             >
           </article>
         </div>
@@ -1792,7 +1792,7 @@
           </p>
           <small class="source"
             >BattleDebugDumpItems 0x800C85A8 · DebugSetPath 0x80013538 · LoadImagePack 0x800A0184 ·
-            src/SAMPLER/overlays/battle/battle3.c:4209, main/yamada.c:27, overlays/brom/brom.c:80</small
+            src/SAMPLER/overlays/battle/battle_sys.c, main/yamada.c, overlays/brom/brom.c</small
           >
         </details>
         <div class="spread block">
@@ -1826,8 +1826,8 @@
               wybranych klatek otwarcia. Nie porównywałem każdej klatki obu filmów.
             </p>
             <small class="source"
-              >SAMPLER/main/movie.c:68–75 · MINT/MOVIE_ID.BIN · struktura MovieInfo w
-              PREVIEWS/main/movie.c:16–34</small
+              >SAMPLER/main/movie.c · g_MovieInfo · MINT/MOVIE_ID.BIN · struktura MovieInfo w
+              PREVIEWS/main/movie.c</small
             >
           </div>
         </div>

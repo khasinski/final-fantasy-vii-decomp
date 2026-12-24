@@ -88,10 +88,10 @@ extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern ModelWork* g_MagicDebrisWork;
-extern s16 g_BattleEffectCount;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
+// Not from view.h: sprite.c has an s32 scale, but alex_blast.c only gives the original code with an s16.
+MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias);
 void MagicClearSubEffects(void);
 AlexSubSlot* MagicNewSubEffect(void (*update)());
 void MagicUpdateSubEffects(void);

@@ -3,8 +3,6 @@
 #include "render_target.h"
 #include "model_prims.h"
 
-extern s32 g_dbIndex;
-
 extern ModelRenderDesc g_MagicStageModel;
 extern TILE g_MagicClearTile;
 extern POLY_FT4 g_MagicBgPoly;

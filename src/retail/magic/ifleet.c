@@ -43,8 +43,6 @@ typedef struct {
 extern ModelRenderDesc g_MagicShell;
 extern SVECTOR g_MagicShellAngles;
 
-void ScaleMatrixL(MATRIX* matrix, VECTOR* scale);
-
 #define CHARGE_VERTICES 137
 
 extern ModelRenderDesc g_MagicCharge;

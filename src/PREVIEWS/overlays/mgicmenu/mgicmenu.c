@@ -32,13 +32,13 @@ typedef enum {
 } MagicMenuWindow;
 
 // Field script variable: bit 0 shows the summon entry, bit 1 the enemy skill entry.
-#define g_MagicTypesShown Savemap.memory_bank_1[75]
+#define g_MagicTypesShown Savemap.memory_bank_1[BANK1_MAGIC_TYPES_SHOWN]
 
 s32 g_MagicMenuState = -1;
 #ifdef MENU_LOCALIZED
 #include "../../../retail/mgicmenu/labels.inc"
 #ifdef MAGIC_OWN_POLYS
-extern u8 g_MagicPolys[2][0x2000];
+extern u8 g_MagicPolys[2][0x2000]; // linker-defined overlay scratch polygon buffer
 #endif
 #else
 #define DrawSupportLabel SysMenuDraw8widthFont
@@ -87,7 +87,7 @@ void MGICMENU_Init(void) {
     SysMenuSetCursorMovement(&g_MagicMenuTables[MENU_ENEMY_SKILL], 0, 0, 2, 7, 0, 0, 2, 12, 0, 0, 2, 0, 0);
     g_MagicMenuState = MENU_TYPE;
     g_MagicPartySlot = g_MenuPartySlot;
-    // All does nothing for spells that cannot switch between one and all targets.
+    // All does nothing for spells that cannot switch between one and all targets (see MateriaClearSingleTargetAll in eqipmenu.c).
     for (j = 0; j < NUM_PARTY; j++) {
         magic = g_ActiveCharacters[j].enabledMagic;
         for (i = 0; i < NUM_MAGICS; i++) {
@@ -182,7 +182,8 @@ s32 MGICMENU_Main(s32 frame) {
                               g_MagicWindows[WND_LIST].y + g_MagicMenuTables[MENU_MAGIC].row * 16 + 11);
         }
         if (magic[idx].id != MAGIC_NONE) {
-            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(KERNEL_TEXT_MAGIC, magic[idx].id, 0),
+            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6,
+                              SysKernGetString(KERNEL_TEXT_MAGIC, magic[idx].id, KERNEL_DESCRIPTION),
                               TEXT_WHITE);
         }
 #ifdef MAGIC_OWN_POLYS
@@ -309,7 +310,8 @@ s32 MGICMENU_Main(s32 frame) {
         idx = g_MagicMenuTables[MENU_SUMMON].column + g_MagicMenuTables[MENU_SUMMON].row * 2 +
               g_MagicMenuTables[MENU_SUMMON].rowOffset * 2;
         if (magic[idx].id != MAGIC_NONE) {
-            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(KERNEL_TEXT_SUMMON, idx, 0),
+            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6,
+                              SysKernGetString(KERNEL_TEXT_SUMMON, idx, KERNEL_DESCRIPTION),
                               TEXT_WHITE);
         }
         DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 142, g_MagicWindows[WND_SUPPORT].y + SUPPORT_HEADER_Y,
@@ -406,7 +408,8 @@ s32 MGICMENU_Main(s32 frame) {
         idx = g_MagicMenuTables[MENU_ENEMY_SKILL].column + g_MagicMenuTables[MENU_ENEMY_SKILL].row * 2 +
               g_MagicMenuTables[MENU_ENEMY_SKILL].rowOffset * 2;
         if (magic[idx].id != MAGIC_NONE) {
-            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6, SysKernGetString(KERNEL_TEXT_ENEMY_SKILL, idx, 0),
+            SysMenuDrawString(16, g_MagicWindows[WND_HELP].y + 6,
+                              SysKernGetString(KERNEL_TEXT_ENEMY_SKILL, idx, KERNEL_DESCRIPTION),
                               TEXT_WHITE);
         }
         DrawSupportLabel(g_MagicWindows[WND_SUPPORT].x + 142, g_MagicWindows[WND_SUPPORT].y + 12,

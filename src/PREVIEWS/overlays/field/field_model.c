@@ -61,6 +61,9 @@ typedef struct {
     u8 light3B;
     u8 animationCount;
 } FieldBsxModel;
+// FieldTdbEntry.type
+enum { TDB_MEMORY, TDB_FACE_TEXTURE, TDB_FACE_PALETTE, TDB_VRAM };
+
 typedef struct {
     u32 type;
     u32 sourceOffset;
@@ -76,7 +79,6 @@ typedef struct {
     u32 pad;
 } FieldTdbHeader;
 
-s32 KawaiLightingApplyToModel(FieldModel* model, u8* params);
 static u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId);
 static u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId);
 static void FieldModelLoadBsxTexToVram(FieldBsxTextures* textures);
@@ -161,7 +163,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
     relocation = (u32)file - 0x80000000;
     modelCount = section->modelCount;
     for (i = 0; i < modelCount; i++) {
-        if (loader[i].npcFlag) {
+        if (loader[i].used) {
             j = 0;
             model = &((FieldBsxModel*)(section + 1))[i];
             entry = &models->models[loader[i].modelEntryIndex];
@@ -226,10 +228,10 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
 
         loaderAddress = (u_long)entry;
         entry = (FieldModelLoaderData*)(i * sizeof(FieldModelLoaderData) + loaderAddress);
-        if (entry->npcFlag) {
+        if (entry->used) {
             modelId = entry->modelEntryIndex;
             nextFree = FieldModelCreatePktsAndScale(&models->models[modelId], nextFree, modelId);
-            if (models->models[modelId].textureFaceId < 33) {
+            if (models->models[modelId].textureFaceId < NUM_FACES) {
                 setRECT(&rect, 320, 480 + modelId, 16, 1);
                 LoadImage(&rect, (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
                                            models->models[modelId].textureFaceId * 32));
@@ -242,30 +244,30 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 4096;
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
-            *(u32*)getScratchAddr(0) = 1;
+            *(u32*)getScratchAddr(0) = ANIM_MOVE_BONES;
             FieldModelAnimCalcMtrxs(&models->models[modelId], &identity, 0, 0);
             params[0] = model->ambientR;
             params[1] = model->ambientG;
             params[2] = model->ambientB;
-            params[3] = model->light1R;
-            params[4] = model->light1G;
-            params[5] = model->light1B;
-            KAWAI_WRITE_S16(params, 12, model->light1X);
-            KAWAI_WRITE_S16(params, 14, model->light1Y);
-            KAWAI_WRITE_S16(params, 16, model->light1Z);
-            params[6] = model->light2R;
-            params[7] = model->light2G;
-            params[8] = model->light2B;
-            KAWAI_WRITE_S16(params, 18, model->light2X);
-            KAWAI_WRITE_S16(params, 20, model->light2Y);
-            KAWAI_WRITE_S16(params, 22, model->light2Z);
-            params[9] = model->light3R;
-            params[10] = model->light3G;
-            params[11] = model->light3B;
-            KAWAI_WRITE_S16(params, 24, model->light3X);
-            KAWAI_WRITE_S16(params, 26, model->light3Y);
-            KAWAI_WRITE_S16(params, 28, model->light3Z);
-            params[30] = 0;
+            params[KAWAI_LIGHT_COLOR(0)] = model->light1R;
+            params[KAWAI_LIGHT_COLOR(0) + 1] = model->light1G;
+            params[KAWAI_LIGHT_COLOR(0) + 2] = model->light1B;
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(0, 0), model->light1X);
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(0, 1), model->light1Y);
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(0, 2), model->light1Z);
+            params[KAWAI_LIGHT_COLOR(1)] = model->light2R;
+            params[KAWAI_LIGHT_COLOR(1) + 1] = model->light2G;
+            params[KAWAI_LIGHT_COLOR(1) + 2] = model->light2B;
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(1, 0), model->light2X);
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(1, 1), model->light2Y);
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(1, 2), model->light2Z);
+            params[KAWAI_LIGHT_COLOR(2)] = model->light3R;
+            params[KAWAI_LIGHT_COLOR(2) + 1] = model->light3G;
+            params[KAWAI_LIGHT_COLOR(2) + 2] = model->light3B;
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(2, 0), model->light3X);
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(2, 1), model->light3Y);
+            KAWAI_WRITE_S16(params, KAWAI_LIGHT_DIR(2, 2), model->light3Z);
+            params[KAWAI_LIGHT_FORCE] = 0;
             KawaiLightingApplyToModel(&models->models[modelId], params);
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);
@@ -311,24 +313,24 @@ static void FieldModelBsxTdbModify(void* data) {
         entries = (FieldTdbEntry*)(header + 1);
         for (i = 0; i < count; i++) {
             switch (entries[i].type) {
-            case 0:
+            case TDB_MEMORY:
                 memcpy(entries[i].target.destination, (u8*)data + entries[i].sourceOffset, entries[i].size);
                 break;
-            case 1:
+            case TDB_FACE_TEXTURE:
                 if (entries[i].target.index < g_FieldFaceTextureData->textureCount) {
                     memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
-                               entries[i].target.index * 512,
-                           (u8*)data + entries[i].sourceOffset, 512);
+                               entries[i].target.index * FACE_TEXTURE_SIZE,
+                           (u8*)data + entries[i].sourceOffset, FACE_TEXTURE_SIZE);
                 }
                 break;
-            case 2:
+            case TDB_FACE_PALETTE:
                 if (entries[i].target.index < g_FieldFaceTextureData->paletteCount) {
                     memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
                                entries[i].target.index * 32,
                            (u8*)data + entries[i].sourceOffset, 32);
                 }
                 break;
-            case 3:
+            case TDB_VRAM:
                 LoadImage(&entries[i].target.rect, (u_long*)((u8*)data + entries[i].sourceOffset));
                 break;
             }
@@ -347,7 +349,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
     modelData->modelCount = 0;
     loaders = (FieldModelLoaderData*)(header + 1);
     for (i = 0; i < header->modelCount; i++) {
-        if (loaders[i].npcFlag) {
+        if (loaders[i].used) {
             loaders[i].modelEntryIndex = modelData->modelCount;
             modelData->modelCount++;
         } else {
@@ -361,7 +363,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
     modelData->reserved2 = NULL;
     buffer += sizeof(FieldModelData) + modelData->modelCount * sizeof(FieldModel);
     for (i = 0; i < header->modelCount; i++) {
-        if (loaders[i].npcFlag) {
+        if (loaders[i].used) {
             if (loaders[i].globalModelId > 0 && loaders[i].globalModelId < 10 && loaders[i].animationCount < 3) {
                 loaders[i].animationCount = 3;
             }
@@ -380,12 +382,13 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
             entry->globalModelId = loaders[i].globalModelId;
             entry->textureFaceId = loaders[i].faceId;
             entry->scale = 4096;
-            partsOffset = loaders[i].boneCount * 4;
+            partsOffset = loaders[i].boneCount * sizeof(FieldModelBone);
             entry->partsOffset = partsOffset;
-            entry->animationOffset = partsOffset + (loaders[i].partCount << 5);
+            entry->animationOffset = partsOffset + loaders[i].partCount * sizeof(FieldModelPart);
             entry->modelData = buffer;
             entry->partMatrices = NULL;
-            buffer += loaders[i].boneCount * 4 + (loaders[i].partCount << 5) + loaders[i].animationCount * 16;
+            buffer += loaders[i].boneCount * sizeof(FieldModelBone) + loaders[i].partCount * sizeof(FieldModelPart) +
+                      loaders[i].animationCount * sizeof(FieldModelAnimation);
         }
     }
     g_FieldModelLoadCursor = NULL;
@@ -394,7 +397,7 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
 
 u8* FieldModelLoadGlobalModels(FieldModelLoaderHeader* header, FieldModelData* modelData, u8* buffer,
                                s32 loadTextures) {
-    FieldModelLzsRequest* request;
+    Yamada* request;
     Yamada* globalModels;
     u32 i;
 
@@ -405,7 +408,7 @@ u8* FieldModelLoadGlobalModels(FieldModelLoaderHeader* header, FieldModelData* m
         buffer = FieldModelLoadBcx(header, modelData, buffer, i);
     }
     if (loadTextures) {
-        SysCdromStartLoadLzs(request->sector, request->size, (u_long*)g_FieldFaceTextureData, NULL);
+        SysCdromStartLoadLzs(request->loc, request->len, (u_long*)g_FieldFaceTextureData, NULL);
         while (SystemCdromReadChain()) {
         }
     }
@@ -432,18 +435,18 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
     u32 (*animationSrc)[4];
     u32 (*animationDst)[4];
 
-    if (entry->npcFlag) {
+    if (entry->used) {
         globalModelId = (s8)entry->globalModelId;
         if (globalModelId >= 1 && globalModelId <= 9) {
             if (!entry->globalModelLoaded) {
                 switch (globalModelId) {
-                case 1:
+                case TDB_FACE_TEXTURE:
                     SysCdromStartLoadLzs(fileInfo[0].loc, fileInfo[0].len, (u_long*)nextFree, NULL);
                     break;
-                case 2:
+                case TDB_FACE_PALETTE:
                     SysCdromStartLoadLzs(fileInfo[1].loc, fileInfo[1].len, (u_long*)nextFree, NULL);
                     break;
-                case 3:
+                case TDB_VRAM:
                     SysCdromStartLoadLzs(fileInfo[2].loc, fileInfo[2].len, (u_long*)nextFree, NULL);
                     break;
                 case 4:

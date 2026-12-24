@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "mizufuki.h"
 
-#ifndef RETAIL_JP
-extern void* g_BattlePrim;
-#endif
 extern SpriteRenderDesc g_MagicStream;
 extern s32 g_MagicStreamFrames;
 extern SpriteRenderDesc g_MagicFoam;

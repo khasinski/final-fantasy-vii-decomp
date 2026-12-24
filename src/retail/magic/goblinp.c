@@ -56,8 +56,6 @@ typedef struct {
     SVECTOR end;
 } MagicSparkWork;
 
-void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
-
 extern SpriteRenderDesc g_MagicHit;
 
 // Of a spark, blue, green and red

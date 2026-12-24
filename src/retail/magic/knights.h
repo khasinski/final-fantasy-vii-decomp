@@ -163,7 +163,6 @@ extern u8 g_MagicLeaders[];
 extern s32 g_MagicTunnelDrawn;
 extern void* g_MagicTunnelPrim; // the first two segments of a frame have their own buffer
 
-s32 RotTransPers3(SVECTOR* v0, SVECTOR* v1, SVECTOR* v2, s32* sxy0, s32* sxy1, s32* sxy2, s32* depth, s32* flag);
 void MagicGetBoneLocalPos(s32 actor, s32 bone, SVECTOR* out);
 s32 MagicGetGroundHeight(s32 distance);
 void MagicGetKnightPart(MATRIX* bone, SVECTOR* pos);

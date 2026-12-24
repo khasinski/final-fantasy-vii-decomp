@@ -14,8 +14,6 @@ typedef struct {
 } WorldTextureAnimations;
 
 #define SCREEN_CENTER_X 160
-#define OT_SKY 2500
-#define MAX_TRIANGLES 0xD00
 
 extern u8 g_WorldKawaiParam0;
 extern OT_TYPE* g_WorldKawaiOt;
@@ -25,12 +23,8 @@ void WmSetRenderBuffers(void);
 extern WorldTextureAnimations g_WorldTextureAnimations; // the frames follow in the same file
 extern DR_MODE g_WorldDrawModes[2];
 
-void* WmGetSkyboxOverlayCurrRenderBuffer(void);
-void* WmGetSkyboxOverlayCurrTextureSettingBuffer(void);
-
-extern WorldBuffer g_WorldBuffers[2];
-
-void WmCreateSkyboxOverlayRenderBuffers(void);
+POLY_G4* WmGetSkyboxOverlayCurrRenderBuffer(void);
+DR_MODE* WmGetSkyboxOverlayCurrTextureSettingBuffer(void);
 
 void WorldPrimitivesInit(void) {
     POLY_GT3* triangle;
@@ -103,5 +97,5 @@ OT_TYPE* WorldGetSkyOt(void) {
     if (!g_WorldSkyVisible) {
         return NULL;
     }
-    return &g_WorldOt[OT_SKY];
+    return &g_WorldOt[WORLD_OT_FAR];
 }

@@ -21,7 +21,7 @@ u8 g_CurrentEntity;
 Gpu g_BattlePolyPtr;
 u8* g_FieldText;
 u8 g_FieldCurrentOpcode;
-FieldEntity* g_FieldModels;
+FieldEntity* g_pFieldEntity;
 u8 g_FieldModelCount;
 FieldScriptHeader* g_FieldScripts;
 FieldState* g_pFieldState;

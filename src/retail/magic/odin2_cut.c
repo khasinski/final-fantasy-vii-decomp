@@ -10,7 +10,6 @@ typedef struct {
 #define CUT_FRAMES 15
 #define GHOST_COUNT 9
 
-extern s16 g_BattleHitTargetMask;
 extern MagicCutWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
 extern SVECTOR g_MagicCutEye;

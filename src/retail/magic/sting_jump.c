@@ -12,7 +12,6 @@ extern s32 g_MagicLeavingDust;
 extern s32 g_MagicFirstDust;
 extern s32 g_MagicSecondDust;
 extern s16 g_MagicCameraScript[];
-extern u8 g_BattleCameraPlacement;
 
 // A unit that stands in the ground: everything below the ground is pressed flat on it.
 void* MagicAddActorShadow(s32 actor, u_long* ot, s32 shift, void* prim) {

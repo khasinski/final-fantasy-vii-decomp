@@ -3,14 +3,6 @@
 
 #define JUMP_HEIGHT 10000
 
-typedef struct {
-    u8 pad0[0xC];
-    u16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
-
 void MagicAddSparkles(void);
 
 // The caster jumps out of the picture, waits there and falls back at the end.

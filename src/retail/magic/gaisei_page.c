@@ -12,7 +12,6 @@ extern DR_ENV g_MagicStageEnv;
 extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
 extern u16 g_MagicOffset[2];
-extern s32 g_dbIndex;
 
 // Draws the ground of the stage into a page of its own, as the texture for the ground that breaks.
 void MagicCopyGround(RECT* source, RECT* area) {

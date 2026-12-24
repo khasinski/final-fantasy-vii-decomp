@@ -11,7 +11,6 @@ typedef struct {
 } MagicZoomEffect;
 
 extern MagicZoomEffect g_BattleEffectSlots[];
-extern s16 g_BattleProjection;
 
 // Moves the projection distance of the camera from one value to another.
 void MagicUpdateZoom(void) {

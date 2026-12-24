@@ -23,6 +23,7 @@ s32 g_MenuWindowSemiTrans = 0;
 
 static u8 s_SavedMenuColors[NUM_MENU_COLOR];
 
+// Unused in the original.
 static void SysMenuDrawTexturePreview(void) {
     SetPolyFT4(g_PolyPtr.ft4);
     SetShadeTex(g_PolyPtr.ft4, 1);
@@ -126,6 +127,7 @@ s16 semiTrans;
     g_PolyPtr.ft4++;
 }
 
+// Unused in the original.
 static void SysMenuDrawYellowDot(s16 x, s16 y) {
     SetTile1(g_PolyPtr.tile1);
     g_PolyPtr.tile1->x0 = x;
@@ -155,6 +157,7 @@ s32 color;
     g_PolyPtr.linef2++;
 }
 
+// Unused in the original.
 static void SysMenuDrawLine(s16 x0, s16 y0, s16 x1, s16 y1, s16 isYellow) {
     if (isYellow) {
         SetLineF2(g_PolyPtr.linef2);

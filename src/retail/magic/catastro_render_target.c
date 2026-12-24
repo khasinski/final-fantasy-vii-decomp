@@ -2,9 +2,6 @@
 #include "catastro.h"
 #include "model_prims.h"
 
-extern s32 g_dbIndex;
-extern s16 g_BattleStageFade;
-
 extern ModelRenderDesc g_MagicStageModel;
 extern MATRIX g_MagicStageMat;
 extern TILE g_MagicClearTile;

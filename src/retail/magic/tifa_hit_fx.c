@@ -7,8 +7,6 @@ extern SpriteRenderDesc g_MagicBlast;
 extern s32 g_MagicFlashScales[];
 extern s32 g_MagicGlintScales[];
 
-void BattleSpawnSparkleEffect(SVECTOR* pos, s32 scaleX, s32 scaleY);
-
 // Two sparkles of the battle at the kicking or the standing foot
 void MagicSpawnFootSparkles(s32 kickingFoot) {
     SVECTOR pos;

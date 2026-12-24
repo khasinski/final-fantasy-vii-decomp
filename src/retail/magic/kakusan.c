@@ -46,8 +46,6 @@ extern SVECTOR g_MagicTargetPos;
 extern MATRIX g_MagicBeamMatrix;
 extern s16 g_MagicBeamLength;
 
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
-
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MATRIX transform;

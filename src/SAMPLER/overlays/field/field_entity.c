@@ -220,7 +220,7 @@ s16 modelId;
             g_FieldEntity[modelId].MoveEndZ =
                 FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[modelId].MoveEndI * 3])
                 << 12;
-            g_FieldEntity[modelId].MoveB = (g_FieldEntity[modelId].MoveEndZ - g_FieldEntity[modelId].MoveStartZ) /
+            g_FieldEntity[modelId].jumpSpeed = (g_FieldEntity[modelId].MoveEndZ - g_FieldEntity[modelId].MoveStartZ) /
                                                g_FieldEntity[modelId].MoveSteps -
                                            ENTITY_GRAVITY * g_FieldEntity[modelId].MoveSteps / 2;
             g_FieldEntity[modelId].MoveStep = 0;
@@ -237,7 +237,7 @@ s16 modelId;
                 FieldCalcLinearStep(g_FieldEntity[modelId].MoveStartY, g_FieldEntity[modelId].MoveEndY,
                                     g_FieldEntity[modelId].MoveSteps, g_FieldEntity[modelId].MoveStep);
             g_FieldEntity[modelId].PosZ =
-                g_FieldEntity[modelId].MoveStep * g_FieldEntity[modelId].MoveB +
+                g_FieldEntity[modelId].MoveStep * g_FieldEntity[modelId].jumpSpeed +
                 g_FieldEntity[modelId].MoveStep * ENTITY_GRAVITY * g_FieldEntity[modelId].MoveStep / 2 +
                 g_FieldEntity[modelId].MoveStartZ;
         }

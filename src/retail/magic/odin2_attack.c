@@ -11,7 +11,6 @@ extern u8 g_MagicTim[];
 extern s16 g_MagicCameraLeft[];
 extern s16 g_MagicCameraRight[];
 
-void BattleEnqueueStoreImage(RECT* rect, void* pixels);
 void MagicToggleTargets(void);
 void MagicDrawClouds(void);
 void MagicDrawMoon(void);

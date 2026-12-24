@@ -16,8 +16,6 @@ extern MagicAttackEffect g_BattleEffectSlots[];
 extern SpriteAnim g_MagicSparkFrames;
 extern SpriteRenderDesc g_MagicSpark;
 
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
-
 void MagicDrawSpark(void) {
     MagicAttackEffect* effect = CURRENT_EFFECT;
 

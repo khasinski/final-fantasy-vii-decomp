@@ -16,8 +16,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicBoltEffect;
 
-void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
-
 // A piece of rock that jumps up and bounces.
 typedef struct {
     s16 bounces; // EFFECT_DONE at the end

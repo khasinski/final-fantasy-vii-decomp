@@ -8,7 +8,6 @@ extern s16 g_MagicFlashFrames[]; // when to flash, up to -1
 extern TILE g_MagicFlashTiles[2];
 extern s32 g_MagicFlashBuffer;
 extern s32 g_MagicFlashLevel;
-extern s16 g_BattleProjection;
 
 void MagicDrawSplash(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;

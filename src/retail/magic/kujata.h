@@ -235,7 +235,6 @@ extern s32 g_MagicTargetMask;
 extern s16 g_MagicCamScriptA[];
 extern s16 g_MagicCamScriptB[];
 
-void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 void MagicUpdateColorLerp(void);
 void MagicStartColorLerp(CVECTOR* target, s32 frames);
 void MagicUpdateRamp(void);

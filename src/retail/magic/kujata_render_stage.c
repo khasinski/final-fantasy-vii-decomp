@@ -3,8 +3,6 @@
 #include "model_prims.h"
 #include "effect_data.h"
 
-extern s32 g_dbIndex;
-
 extern ModelRenderDesc g_MagicStageModel;
 extern ModelRenderDesc g_MagicPitModel;
 extern TILE g_MagicClearTile;

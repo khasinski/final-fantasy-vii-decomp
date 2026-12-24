@@ -166,7 +166,7 @@ void MagicDrawStreak(MagicStreak* streak) {
         return;
     }
     prim = g_MagicPrimBuffer;
-    otz = RotTransPers3(&points[0], &points[1], &points[1], (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x2, &p,
+    otz = RotTransPers3(&points[0], &points[1], &points[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2, &p,
                         &flag);
     if (!(flag & MODEL_CLIP_FLAGS)) {
         prim->tag = 8 << 24;

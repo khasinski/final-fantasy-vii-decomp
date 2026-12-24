@@ -299,7 +299,7 @@ u16 g_BattleLimitReadyMaskCopy;
 u8 g_BattleRenderCounter;
 ModelScreenPos g_modelScreenPos[10];
 ShortVectorXYZ g_BattleEffectModelStartPos;
-u16 g_BattleHitTargetMask;
+s16 g_BattleHitTargetMask;
 u8 g_BattleEffectOnlyAction;
 DB* g_cDb;
 u8 g_BattleTargetSlots[78];
@@ -1860,9 +1860,7 @@ static void BattleProcessEffectEvents(void) {
     }
 }
 
-void BattleModelDeactivate(s32 actorArg) {
-    u8 actor = actorArg;
-
+void BattleModelDeactivate(u8 actor) {
     g_BattleModels[actor].ready = 1;
     g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_LOADED;
     g_BattleActorStates[actor].flags &= ~ACTOR_DYING;

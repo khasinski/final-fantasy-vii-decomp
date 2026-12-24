@@ -11,16 +11,6 @@
 extern void* g_MagicPrimBuffer;
 extern s32* g_MagicPageTask; // the slot of the task that gives the page, see START_PAGE_TASK
 extern CVECTOR g_BattleStageFarColor;
-extern s16 g_BattleDetachedCursor;
-extern SVECTOR g_BattleCameraTarget;
-extern u8 g_BattleStageHideFlags;
-extern SVECTOR g_BattleCameraPos;
-extern u8 g_BattleHitActor;
-extern u8 g_BattleMenuLocked;
-extern u8 g_BattleEffectOnlyAction;
-extern u8 g_BattleTargetSlots[];
-extern void* g_BattleStageFirstPart;
-extern DB g_db[2];
 extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
@@ -75,20 +65,10 @@ typedef struct {
 
 // MagicStart, MagicCardResolve and the callbacks for each target always get (targets or target, caster), also where
 // a function needs only one of them.
-s32 BattleEffectRegister(void (*callback)(void));
-s32 BattleDetachedRegister(void (*callback)(void));
-void BattleFixedPointRampInit(s32 frames);
-void BattleFixedPointRampReconfigure(s32 frames);
 void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattlePlaySoundAtActor(); // called without a prototype
-void BattleWaitCdrom(void);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
-s32 BattleCountSetBits(s32 mask);
-void BattleEnqueueLoadImage(RECT* rect, u_long* image);
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void BattleAddDrawModePrim(u_long* ot, u16 tpage);
+void BattleMatrixOrthonormalize(MATRIX* m);
 u_long* BattleAddScreenFlash(); // called without a prototype
 void MagicFlipPage(void);
 void MagicSelectPage(void);

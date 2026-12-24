@@ -3,8 +3,6 @@
 #include "comet.h"
 #include "launch.h"
 
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*attach)(s32, s32));
-
 void MagicStart(s32 targetMask, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicCaster = caster;

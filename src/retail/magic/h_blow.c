@@ -49,11 +49,8 @@ extern ModelRenderDesc g_MagicShadow;
 extern MATRIX g_MagicShadowMatrix;
 extern MagicThrownWork* g_MagicThrownWork;
 
-void BattleModelDeactivate(u8 actor);
-
 extern MATRIX g_MagicMatrix;
 extern SVECTOR* g_MagicCasterPos;
-extern s16 g_BattleKilledTargetMask;
 
 void MagicDrawBurst(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;

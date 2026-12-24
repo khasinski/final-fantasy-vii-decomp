@@ -107,7 +107,7 @@ void MagicUpdateBeatRush(void) {
         MagicNewTrail(7);
     }
     if (effect->frame == 5 || effect->frame == 12) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
         if (effect->frame == 12) {
             BattleQueueTargetImpact(effect->target);
         }

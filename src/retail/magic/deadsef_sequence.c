@@ -10,13 +10,6 @@
 #define WHITE_FRAME 450 // of the shards
 #define PULSES 3        // of the actor's colour before he splits
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 extern s16 g_MagicCameraScript[];
 extern MATRIX g_MagicCameraView;
 

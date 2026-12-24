@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "weapon_model.h"
+#include "effect.h"
 
 #define CHARGE_FRAMES 22
 #define BURST_FRAMES 7

@@ -11,8 +11,6 @@ extern MATRIX g_MagicGroundMatrix;
 extern ModelRenderDesc g_MagicGround;
 extern ModelRenderDesc g_MagicPit;
 
-void LoadAverageShort12(SVECTOR* v0, SVECTOR* v1, long p0, long p1, SVECTOR* out);
-
 #define RISE_FRAMES 10
 #define WHOLE_FRAMES 15
 #define FADE_STEP 99

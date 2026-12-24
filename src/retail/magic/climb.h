@@ -1,7 +1,7 @@
 #ifndef RETAIL_MAGIC_CLIMB_H
 #define RETAIL_MAGIC_CLIMB_H
 
-#include "weapon_model.h"
+#include "effect.h"
 #include "geometry.h"
 #include "attack_target.h"
 

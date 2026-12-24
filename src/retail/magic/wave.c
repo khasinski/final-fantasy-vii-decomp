@@ -15,7 +15,6 @@ typedef struct {
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
-void BattleQueueTargetImpact(u32 target);
 void MagicDrawWave(void);
 
 // Darken the stage, roll the wave in and splash every target as it passes.
