@@ -19,14 +19,14 @@ s32 g_GrenadeFireShadeModel[] = {
 #include "magic_grenade/g_GrenadeFireShadeModel.inc"
 };
 
-s32 g_GrenadeScorchModel[] = {
-#include "magic_grenade/g_GrenadeScorchModel.inc"
+s32 g_GrenadeBlastWaveModel[] = {
+#include "magic_grenade/g_GrenadeBlastWaveModel.inc"
 };
 
-s32 g_GrenadeFlashModel[] = {
-#include "magic_grenade/g_GrenadeFlashModel.inc"
+s32 g_GrenadeShockwaveModel[] = {
+#include "magic_grenade/g_GrenadeShockwaveModel.inc"
 };
 
-s32 g_GrenadeCoreModel[] = {
-#include "magic_grenade/g_GrenadeCoreModel.inc"
+s32 g_GrenadeGroundGlowModel[] = {
+#include "magic_grenade/g_GrenadeGroundGlowModel.inc"
 };

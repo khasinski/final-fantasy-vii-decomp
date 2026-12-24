@@ -3,23 +3,23 @@
 #include "summon_camera.h"
 #include "launch.h"
 
-// Great Gospel: rain, darkness with a beam of light in it, then shafts and columns of light before the targets are
-// reached.
+// Great Gospel: rain, darkness around a disc of ground with puddles, then the sky opens and shafts of light and angels
+// come out of it. Columns of light fall while the effect reaches the targets.
 
-#define CHUNKS 3
+#define ANGELS 3
 #define FLARES 5
 
 void MagicAddRain(void);
 void MagicUpdateDome(void);
-void MagicDrawBeam(void);
-void MagicDrawBeamEnd(void);
-void MagicDrawChunk(void);
+void MagicDrawPuddles(void); // the puddles, which mirror the sky
+void MagicDrawSky(void); // the whirl of clouds in the sky
+void MagicDrawAngel(void);
 void MagicAddShafts(void);
 void MagicDrawFlare(void);
 void MagicAddColumns(void);
 
-// The rain starts at frame 0, the darkness at 40, the beam at 65, the shafts at 105 and the columns at 135. The other
-// steps of the original have nothing to do.
+// The rain starts at frame 0, the darkness at 40, the puddles at 65, the sky with the angels at 105 and the columns
+// at 135. The other steps of the original have nothing to do.
 void MagicUpdateSequence(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     MagicGospelEffect* part;
@@ -52,7 +52,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 25) < 10) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawBeam);
+                BattleEffectRegister(MagicDrawPuddles);
             }
         } else if ((frame -= 10) < 5) {
             // wait
@@ -62,11 +62,11 @@ void MagicUpdateSequence(void) {
             // wait
         } else if ((frame -= 20) < 10) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawBeamEnd);
-                for (i = 0; i < CHUNKS; i++) {
-                    part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawChunk)];
-                    part->startFrame = rand() % CHUNK_SHAPES;
-                    angle = i * 0x1000 / CHUNKS + rand() % 341;
+                BattleEffectRegister(MagicDrawSky);
+                for (i = 0; i < ANGELS; i++) {
+                    part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawAngel)];
+                    part->startFrame = rand() % ANGEL_SHAPES;
+                    angle = i * 0x1000 / ANGELS + rand() % 341;
                     part->pos.vx = rand() % 100 + 400;
                     part->pos.vy = rand() % 1500 - 10000;
                     part->pos.vz = rand() % 40 - 20;
@@ -112,7 +112,8 @@ extern s16 g_MagicCameraScriptB[];
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);
 
-// The effect flips the pages itself: its frame is the other page.
+// As flip.c, but frame is the page of the last frame, and the effect is over when only this task and
+// MagicUpdateParticles are left.
 void MagicFlipPage(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
 
@@ -130,7 +131,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);
     g_MagicHitTargets = targets;
-    BattleEntityGetCenter(targets, &center);
+    BattleEntityGetCenter(targets, &center); // not used
     g_MagicSceneAngles.vy = g_BattleModels[caster].rootRot.vy + 0x800;
     RotMatrixYXZ(&g_MagicSceneAngles, &g_MagicScene);
     g_MagicScene.t[0] = g_BattleModels[caster].rootTrans.vx;

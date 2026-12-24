@@ -38,7 +38,7 @@ void* MagicAddShardPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buf
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);
 
     ft3 = buffer;
     for (i = 0; i < count; i++) {

@@ -186,11 +186,7 @@ void MagicQueueImpacts(void) {
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->hit;
         if (slot->frame == IMPACT_FRAME) {
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((1 << i) & g_MagicTargets) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
             slot->startFrame = EFFECT_DONE;
         }
         slot->frame++;

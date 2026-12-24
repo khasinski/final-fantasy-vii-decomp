@@ -61,7 +61,7 @@ void MagicDrawBlast(void) {
                 ring->kind = rand() % 7;
             }
         }
-        g_BattleCameraTarget.vy += 32 - (s16)(effect->frame % 2) * 64;
+        g_BattleCameraTarget.vy += 32 - (effect->frame % 2) * 64;
         if (effect->frame >= 15) {
             g_MagicBlastLevel--;
         }

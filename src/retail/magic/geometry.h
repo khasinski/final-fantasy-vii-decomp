@@ -6,7 +6,7 @@
 
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
-// Where the models of thrown and shot things point before MagicGetRotationAxis turns them
+// The way a model faces before MagicRotateAboutAxis turns it
 extern VECTOR g_MagicForward;
 
 // The way from b to the point at the given distance from a, on the line through both

@@ -2,12 +2,17 @@
 
 #include "comet.h"
 
-// Scratchpad work area
-#define COMET_WORLD ((MATRIX*)0x1F800000)
-#define COMET_VIEW ((MATRIX*)0x1F800020)
-#define COMET_SPIN ((MATRIX*)0x1F800040)
-#define COMET_LOCAL_POINT ((SVECTOR*)0x1F800060)
-#define COMET_WORLD_POINT ((VECTOR*)0x1F800068)
+typedef struct {
+    MATRIX world;
+    MATRIX view;
+    MATRIX core;
+    SVECTOR offset; // of a spark from the comet
+    VECTOR pos;
+} CometWork;
+
+#define COMET_SPARKS 3 // a frame
+
+#define WORK ((CometWork*)0x1F800000)
 
 extern ModelRenderDesc g_MagicCometCore;
 extern ModelRenderDesc g_MagicCometTail;
@@ -16,13 +21,13 @@ extern VECTOR g_MagicCometScale;
 extern MATRIX g_MagicCometShadowMatrix;
 extern ModelRenderDesc g_MagicCometShadow;
 
-// Draw the tail along the flight path, the tumbling core and the shadow, then shed
-// three sparks from a ring around the head.
+// Draws the tail along the flight path, the tumbling core and the shadow, then starts three sparks around the tail
+// that close in on the path.
 void MagicDrawComet(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* spark;
-    SVECTOR* local = COMET_LOCAL_POINT;
-    VECTOR* world = COMET_WORLD_POINT;
+    SVECTOR* offset = &WORK->offset;
+    VECTOR* pos = &WORK->pos;
     SVECTOR direction;
     s32 flag;
     s32 angle;
@@ -31,43 +36,43 @@ void MagicDrawComet(void) {
     direction.vx = -effect->velocity.vx;
     direction.vy = -effect->velocity.vy;
     direction.vz = -effect->velocity.vz;
-    BattleMatrixFromDirection(&direction, COMET_WORLD);
-    COMET_WORLD->t[0] = effect->pos.vx;
-    COMET_WORLD->t[1] = effect->pos.vy;
-    COMET_WORLD->t[2] = effect->pos.vz;
-    ScaleMatrix(COMET_WORLD, &g_MagicCometScale);
-    CompMatrix(&g_BattleWorldView.m, COMET_WORLD, COMET_VIEW);
-    SetRotMatrix(COMET_VIEW);
-    SetTransMatrix(COMET_VIEW);
+    BattleMatrixFromDirection(&direction, &WORK->world);
+    WORK->world.t[0] = effect->pos.vx;
+    WORK->world.t[1] = effect->pos.vy;
+    WORK->world.t[2] = effect->pos.vz;
+    ScaleMatrix(&WORK->world, &g_MagicCometScale);
+    CompMatrix(&g_BattleWorldView.m, &WORK->world, &WORK->view);
+    SetRotMatrix(&WORK->view);
+    SetTransMatrix(&WORK->view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometTail, g_cDb->ot, 12, g_MagicPrimBuffer);
-    RotMatrixYXZ(&g_MagicCometRotation, COMET_SPIN);
-    CompMatrix(COMET_VIEW, COMET_SPIN, COMET_SPIN);
-    SetRotMatrix(COMET_SPIN);
+    RotMatrixYXZ(&g_MagicCometRotation, &WORK->core);
+    CompMatrix(&WORK->view, &WORK->core, &WORK->core);
+    SetRotMatrix(&WORK->core);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometCore, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCometShadowMatrix.t[0] = effect->pos.vx;
     g_MagicCometShadowMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicCometShadowMatrix, COMET_VIEW);
-    SetRotMatrix(COMET_VIEW);
-    SetTransMatrix(COMET_VIEW);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicCometShadowMatrix, &WORK->view);
+    SetRotMatrix(&WORK->view);
+    SetTransMatrix(&WORK->view);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCometShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        SetRotMatrix(COMET_WORLD);
-        SetTransMatrix(COMET_WORLD);
-        for (i = 0; i < 3; i++) {
-            angle = i * 4096 / 3 + rand() % 1365;
-            local->vx = (rsin(angle) * 1000) >> 12;
-            local->vy = (rcos(angle) * 1000) >> 12;
-            local->vz = rand() % 1000;
-            RotTrans(local, world, &flag);
+        SetRotMatrix(&WORK->world);
+        SetTransMatrix(&WORK->world);
+        for (i = 0; i < COMET_SPARKS; i++) {
+            angle = i * 4096 / COMET_SPARKS + rand() % (4096 / COMET_SPARKS);
+            offset->vx = (rsin(angle) * 1000) >> 12;
+            offset->vy = (rcos(angle) * 1000) >> 12;
+            offset->vz = rand() % 1000;
+            RotTrans(offset, pos, &flag);
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-            spark->pos.vx = world->vx;
-            spark->pos.vy = world->vy;
-            spark->pos.vz = world->vz;
-            local->vz = 0;
-            ApplyRotMatrix(local, world);
-            spark->velocity.vx = -world->vx / 6;
-            spark->velocity.vy = -world->vy / 6;
-            spark->velocity.vz = -world->vz / 6;
+            spark->pos.vx = pos->vx;
+            spark->pos.vy = pos->vy;
+            spark->pos.vz = pos->vz;
+            offset->vz = 0;
+            ApplyRotMatrix(offset, pos);
+            spark->velocity.vx = -pos->vx / SPARK_FLIGHT_FRAMES;
+            spark->velocity.vy = -pos->vy / SPARK_FLIGHT_FRAMES;
+            spark->velocity.vz = -pos->vz / SPARK_FLIGHT_FRAMES;
         }
         g_MagicCometTail.uvOffset ^= 0x80;
         g_MagicCometRotation.vx += 0x80;

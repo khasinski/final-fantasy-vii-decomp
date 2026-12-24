@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_spell.h"
 
-// Frame the light of the explosion starts to go out.
-#ifndef FLARE_FADE_FRAME
-#define FLARE_FADE_FRAME 16
+#ifndef FLARE_TPAGE
 #define FLARE_TPAGE BLEND_ADD
 #endif
 
@@ -12,7 +10,6 @@ extern s32 g_MagicShellModel[];
 extern SpriteRenderDesc g_MagicBurst;
 
 // Swells and turns, then fades.
-#define FLARE_FADE_FRAMES 8
 #define DRAW_FLARE_LIGHT(function, flareModel, yaw, fadeFrame)                                                         \
     void function(void) {                                                                                              \
         MagicFlareEffect* effect = CURRENT_EFFECT;                                                                     \
@@ -70,7 +67,7 @@ void MagicDrawFlareBurst(void) {
     BattleSetBillboardMatrix(&effect->pos, effect->size, -effect->spin);
     level = 128;
     if (effect->frame >= FLARE_FADE_FRAME) {
-        level -= (effect->frame - FLARE_FADE_FRAME) * 16;
+        level -= (effect->frame - FLARE_FADE_FRAME) * (128 / FLARE_FADE_FRAMES);
     }
     g_MagicBurst.color.r = g_MagicBurst.color.g = g_MagicBurst.color.b = level;
     g_MagicBurst.frameIndex = effect->frameIndex;

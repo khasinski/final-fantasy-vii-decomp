@@ -61,15 +61,15 @@ void MagicInitPortalMesh(void) {
                 quad->polys[k].v3 = ((outer * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
                 quad->polys[k].tpage = TPAGE(2, 2, 832, 0);
                 if (i < PORTAL_RINGS - 1) {
-                    *(u32*)&quad->polys[k].r0 = MESH_COLOR;
-                    *(u32*)&quad->polys[k].r1 = MESH_COLOR;
-                    *(u32*)&quad->polys[k].r2 = MESH_COLOR;
-                    *(u32*)&quad->polys[k].r3 = MESH_COLOR;
+                    PRIM_WORD(quad->polys[k].r0) = MESH_COLOR;
+                    PRIM_WORD(quad->polys[k].r1) = MESH_COLOR;
+                    PRIM_WORD(quad->polys[k].r2) = MESH_COLOR;
+                    PRIM_WORD(quad->polys[k].r3) = MESH_COLOR;
                 } else {
-                    *(u32*)&quad->polys[k].r0 = EDGE_COLOR;
-                    *(u32*)&quad->polys[k].r1 = EDGE_COLOR;
-                    *(u32*)&quad->polys[k].r2 = EDGE_COLOR;
-                    *(u32*)&quad->polys[k].r3 = EDGE_COLOR;
+                    PRIM_WORD(quad->polys[k].r0) = EDGE_COLOR;
+                    PRIM_WORD(quad->polys[k].r1) = EDGE_COLOR;
+                    PRIM_WORD(quad->polys[k].r2) = EDGE_COLOR;
+                    PRIM_WORD(quad->polys[k].r3) = EDGE_COLOR;
                 }
             }
         }
@@ -153,9 +153,9 @@ void MagicUpdatePortal(void) {
                     &g_MagicPortalWork->depth,
                     &g_MagicPortalWork->flag);
                 if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
-                    *(u32*)&quad->polys[g_MagicPortalPage].r0 = *(u32*)&quad->polys[g_MagicPortalPage].r1 =
+                    PRIM_WORD(quad->polys[g_MagicPortalPage].r0) = PRIM_WORD(quad->polys[g_MagicPortalPage].r1) =
                         g_MagicPortalMesh->colors[i];
-                    *(u32*)&quad->polys[g_MagicPortalPage].r2 = *(u32*)&quad->polys[g_MagicPortalPage].r3 =
+                    PRIM_WORD(quad->polys[g_MagicPortalPage].r2) = PRIM_WORD(quad->polys[g_MagicPortalPage].r3) =
                         g_MagicPortalMesh->colors[i + 1];
                     AddPrim(&g_cDb->otShadow, &quad->polys[g_MagicPortalPage]);
                 }
@@ -179,7 +179,7 @@ void MagicUpdatePortal(void) {
                 &g_MagicPortalWork->flag);
             if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
                 fill->tag = PRIM_LENGTH(4);
-                *(u32*)&fill->r0 = PRIM_POLY_F3 << 24;
+                PRIM_WORD(fill->r0) = PRIM_POLY_F3 << 24;
                 AddPrim(&g_cDb->otShadow, fill);
                 fill++;
             }

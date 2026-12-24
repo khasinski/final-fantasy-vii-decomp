@@ -34,7 +34,7 @@ void MagicDrawOrb(void) {
     g_MagicOrb.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = 0x1000 - g_MagicOrbLevel * 128;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicOrb.model = g_MagicOrbModels[(s16)(effect->frame % 10)];
+    g_MagicOrb.model = g_MagicOrbModels[effect->frame % 10];
     g_MagicOrb.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicOrb.color = g_MagicOrbLevel * 8;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);

@@ -4,7 +4,7 @@
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 extern s32 g_Geki2DomeModel1[];
 extern s32 g_Geki2DomeModel2[];
@@ -36,7 +36,7 @@ static SPRITE_ANIM(6) s_StoneAnim = {
 // g_MagicDustFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_DustAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(8), 5, TPAGE(0, 1, 640, 256), getClut(112, 488)),
+        SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(8), 5, PAGE(1, 640, 256), getClut(112, 488)),
     },
 };
 
@@ -69,7 +69,7 @@ static SPRITE_ANIM_OF(1, 4) s_DomeGlowAnim = {
 // g_MagicImpactExactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactExactAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_32(SPRITE_TRANS, 0, TPAGE(0, 1, 768, 256), getClut(112, 504)),
+        SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 768, 256), getClut(112, 504)),
     },
 };
 

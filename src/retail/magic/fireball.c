@@ -3,7 +3,7 @@
 #include "fireball.h"
 
 #ifndef FIREBALL_FRAMES
-#define FIREBALL_FRAMES 45
+#define FIREBALL_FRAMES 45 // of the whole attack; the ball flies for FLIGHT_FRAMES
 #define FIREBALL_DEBRIS 12
 #endif
 #define BURN_START 12

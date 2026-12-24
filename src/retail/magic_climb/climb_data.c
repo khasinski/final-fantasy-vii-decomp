@@ -6,7 +6,7 @@
 extern SpriteAnim g_MagicFlashFrames;
 
 CVECTOR g_MagicTrailColor = {255, 0, 128, 0};
-SVECTOR g_MagicBladeEnds[2] = {{0, 0, 0}, {0, 0, -1000}};
+MagicBladeEdge g_MagicBladeEnds = {{0, 0, 0}, {0, 0, -1000}};
 MagicTrailWork* g_MagicTrailWork = (MagicTrailWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-MagicFlashWork* g_MagicFlashWork = (MagicFlashWork*)getScratchAddr(0);
+VectorWork* g_MagicFlashWork = (VectorWork*)getScratchAddr(0);

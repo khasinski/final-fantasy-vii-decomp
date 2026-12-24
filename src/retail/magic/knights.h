@@ -192,7 +192,7 @@ void MagicDrawShatter(void);
             s32 i;                                                                                                     \
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                   \
                 if ((g_MagicTargets >> i) & 1) {                                                                       \
-                    MagicGetBoneLocalPos(i, FIRST_BONE(i), &g_MagicTargetPos[i]);                   \
+                    MagicGetBoneLocalPos(i, FIRST_BONE(i), &g_MagicTargetPos[i]);                                      \
                 }                                                                                                      \
             }                                                                                                          \
         }                                                                                                              \

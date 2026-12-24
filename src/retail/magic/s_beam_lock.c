@@ -95,7 +95,7 @@ void MagicDrawCrosshair(void) {
     if (!(*flag & GTE_CLIP_FLAGS)) {
         line = g_MagicPrimBuffer;
         *(s32*)line = PRIM_LENGTH(3);
-        *(s32*)&line->r0 = PRIM_LINE_F2 << 24 | 0xFFFFFF;
+        PRIM_WORD(line->r0) = PRIM_LINE_F2 << 24 | 0xFFFFFF;
         line->x0 = line->x1 = screen->vx;
         low = screen->vy - size;
         if (low < 0) {
@@ -110,7 +110,7 @@ void MagicDrawCrosshair(void) {
         AddPrim(&g_cDb->otFront[1], line);
         line++;
         *(s32*)line = PRIM_LENGTH(3);
-        *(s32*)&line->r0 = PRIM_LINE_F2 << 24 | 0xFFFFFF;
+        PRIM_WORD(line->r0) = PRIM_LINE_F2 << 24 | 0xFFFFFF;
         line->y0 = line->y1 = screen->vy;
         low = screen->vx - size;
         if (low < 0) {
@@ -300,7 +300,7 @@ void MagicLockOnTargets(void) {
     AddPrim(&g_cDb->otFront[2], &g_MagicDarkTiles[g_dbIndex]);
     BattleAddDrawModePrim(&g_cDb->otFront[2], BLEND_SUBTRACT);
     if (!g_BattlePaused) {
-        if (g_MagicTargetMask >= (1 << effect->startFrame) && (s16)(effect->frame % 5) == 0) {
+        if (g_MagicTargetMask >= (1 << effect->startFrame) && effect->frame % 5 == 0) {
             while (!((g_MagicTargetMask >> effect->startFrame) & 1)) {
                 effect->startFrame++;
             }

@@ -36,9 +36,9 @@ void MagicDrawKnightSpark(void) {
         setlen(line, 7);
         setcode(line, LINE_G3_CODE);
         line->pad = 0x55555555;
-        *(u32*)&line->r0 = LINE_G3_ADD_CODE << 24;
-        *(u32*)&line->r1 = 0x808080;
-        *(u32*)&line->r2 = 0;
+        PRIM_WORD(line->r0) = LINE_G3_ADD_CODE << 24;
+        PRIM_WORD(line->r1) = 0x808080;
+        PRIM_WORD(line->r2) = 0;
 
         addPrim(&g_cDb->ot[g_MagicSparkWork->otz >> 2], line);
         g_BattlePrim = line + 1;

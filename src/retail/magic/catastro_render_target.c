@@ -10,6 +10,8 @@ extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
 
+// Draws the ground of the stage, seen from above pos, into a part of the video memory. The primitives go into the list
+// in reverse.
 void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     s32 ox;
     s32 oy;

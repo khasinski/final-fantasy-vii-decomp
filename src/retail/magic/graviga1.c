@@ -23,6 +23,20 @@
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
 
+// Work areas in the scratchpad
+typedef struct {
+    SVECTOR line[2]; // its start and its end
+    SVECTOR way;     // from the start to the end
+} MagicStreakWork;
+
+typedef struct {
+    VECTOR direction;
+    SVECTOR normal;
+} MagicNormalWork;
+
+#define STREAK_WORK ((MagicStreakWork*)0x1F800000)
+#define NORMAL_WORK ((MagicNormalWork*)0x1F800000)
+
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicLightning;
@@ -33,7 +47,7 @@ void MagicUpdateBall(void);
 void MagicDrawGlow(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     s32 frame;
-    s32 size;
+    s16 size;
     s32 depth;
 
     frame = effect->frame;
@@ -50,7 +64,7 @@ void MagicDrawGlow(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    depth = BattleSetBillboardMatrix(&effect->pos, (s16)size, effect->depth)->t[2];
+    depth = BattleSetBillboardMatrix(&effect->pos, size, effect->depth)->t[2];
     if (depth > 0) {
         BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
         g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -138,9 +152,9 @@ void MagicDrawLightning(void) {
 
 // Subtracted from the scene, see MagicUpdateStreaks.
 void MagicDrawStreak(MagicStreak* streak) {
-    SVECTOR* points = (SVECTOR*)0x1F800000;
-    SVECTOR* end = points + 1;
-    SVECTOR* side = points + 2;
+    SVECTOR* start = &STREAK_WORK->line[0];
+    SVECTOR* end = &STREAK_WORK->line[1];
+    SVECTOR* way = &STREAK_WORK->way;
     POLY_G4* prim;
     s32 frame;
     s32 otz;
@@ -148,26 +162,26 @@ void MagicDrawStreak(MagicStreak* streak) {
     s32 flag;
 
     end->vx = streak->end.vx;
-    points[0].vx = streak->start.vx;
-    side->vx = end->vx - points[0].vx;
+    start->vx = streak->start.vx;
+    way->vx = end->vx - start->vx;
     end->vy = streak->end.vy;
-    points[0].vy = streak->start.vy;
-    side->vy = end->vy - points[0].vy;
-    side->vz = end->vz = points[0].vz = 0;
+    start->vy = streak->start.vy;
+    way->vy = end->vy - start->vy;
+    way->vz = end->vz = start->vz = 0;
     frame = streak->frame;
     if (frame < STREAK_FRAMES) {
-        end->vx = points[0].vx + side->vx * frame / STREAK_FRAMES;
-        end->vy = points[0].vy + side->vy * frame / STREAK_FRAMES;
+        end->vx = start->vx + way->vx * frame / STREAK_FRAMES;
+        end->vy = start->vy + way->vy * frame / STREAK_FRAMES;
     } else if ((frame -= STREAK_FRAMES) < STREAK_FRAMES) {
-        points[0].vx = points[0].vx + side->vx * frame / STREAK_FRAMES;
-        points[0].vy = points[0].vy + side->vy * frame / STREAK_FRAMES;
+        start->vx = start->vx + way->vx * frame / STREAK_FRAMES;
+        start->vy = start->vy + way->vy * frame / STREAK_FRAMES;
     } else {
         streak->startFrame = EFFECT_DONE;
         return;
     }
     prim = g_MagicPrimBuffer;
-    otz = RotTransPers3(&points[0], &points[1], &points[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2, &p,
-                        &flag);
+    otz = RotTransPers3(&start[0], &start[1], &start[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2,
+                        &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = PRIM_LENGTH(8);
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = G4_CODE_TRANS;
@@ -184,7 +198,7 @@ void MagicDrawStreak(MagicStreak* streak) {
     }
 }
 
-// Returns how many are left.
+// Returns how many there were, with those that ended now.
 s32 MagicDrawStreaks(void) {
     s32 count = 0;
     s32 i;
@@ -201,8 +215,8 @@ s32 MagicDrawStreaks(void) {
 // Lets new streaks start around the target, all of them pointing at it, until the time is over and the last is gone.
 void MagicUpdateStreaks(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
-    VECTOR* direction = (VECTOR*)0x1F800000;
-    SVECTOR* normal = (SVECTOR*)0x1F800010;
+    VECTOR* direction = &NORMAL_WORK->direction;
+    SVECTOR* normal = &NORMAL_WORK->normal;
     MATRIX* matrix;
     s32 near;
     s32 far;
@@ -285,7 +299,7 @@ void MagicUpdateAttack(void) {
         child->depth = 1000;
         child->velocity.vx = child->velocity.vy = child->velocity.vz = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCircle)];
-        child->startFrame = 15;
+        child->startFrame = CIRCLE_PULSE_FRAMES / 2; // wide when the other one is narrow
         child->pos = effect->pos;
         child->depth = 1000;
         child->velocity.vx = 0;

@@ -15,7 +15,7 @@ typedef struct {
 
 typedef struct {
     s16 time;
-    s16 speed;
+    s16 speed; // along z
 } MagicShardStart;
 
 typedef struct {
@@ -33,7 +33,7 @@ extern MagicShard g_MagicShards[DEAD_SHARDS];
 extern SVECTOR g_MagicShardPos[DEAD_SHARDS];
 extern s16 g_MagicShardFade[DEAD_SHARDS];
 extern MagicShardStart g_MagicShardStart[DEAD_SHARDS];
-extern MATRIX g_MagicActorMatrix;
+extern MATRIX g_MagicActorMatrix; // moves all shards along z
 extern SVECTOR g_MagicLight; // where the rays start
 extern SVECTOR g_MagicActorPos;
 

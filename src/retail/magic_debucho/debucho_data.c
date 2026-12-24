@@ -3,7 +3,6 @@
 #include "../magic/effect_data.h"
 #define CAM_NO_PROJECTION
 #include "../magic/camera_script.h"
-#include "../magic/effect_prims.h"
 
 extern s32 g_DebuchoRingModel[];
 extern SpriteAnim g_DebuchoDustAnim0;

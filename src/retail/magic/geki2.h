@@ -7,17 +7,17 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of MagicUpdateQuake: the centre of the targets, not read
     s16 angle;
     s16 kind;
     s16 scale;
     s16 speed;
-    s16 target;
+    s16 target; // never set
     s16 pad1E;
 } MagicQuakeEffect;
 
 extern MagicQuakeEffect g_BattleEffectSlots[];
-extern s32 g_MagicDustFrameCount; // of its animation
+extern s32 g_MagicDustFrameCount; // of the animation of g_MagicDust
 extern VECTOR g_MagicDomeScale;
 extern ModelRenderDesc g_MagicDome;
 extern s32* g_MagicDomeModels[4];

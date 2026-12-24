@@ -24,12 +24,12 @@ void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColo
         gte_rtps();
         gte_stsxy(&ctx->u.fan.curOuterSxy);
 
-        *(s32*)&prim->x0 = ctx->u.fan.centerSxy;
-        *(s32*)&prim->x1 = ctx->u.fan.curOuterSxy;
-        *(s32*)&prim->x2 = ctx->u.fan.prevOuterSxy;
+        PRIM_WORD(prim->x0) = ctx->u.fan.centerSxy;
+        PRIM_WORD(prim->x1) = ctx->u.fan.curOuterSxy;
+        PRIM_WORD(prim->x2) = ctx->u.fan.prevOuterSxy;
         setlen(prim, 6);
-        *(u32*)&prim->r0 = centerColor;
-        *(u32*)&prim->r1 = *(u32*)&prim->r2 = edgeColor;
+        PRIM_WORD(prim->r0) = centerColor;
+        PRIM_WORD(prim->r1) = PRIM_WORD(prim->r2) = edgeColor;
         setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
         addPrim(&g_cDb->ot[ctx->otz >> 2], prim);
         prim++;
@@ -62,13 +62,13 @@ void MagicDrawRingQuad(TifaDrawCtx* ctx, s32 count, u32 outerColor, u32 innerCol
         gte_rtps();
         gte_stsxy(&ctx->u.fan.curInnerSxy);
 
-        *(s32*)&prim->x0 = ctx->u.fan.prevOuterSxy;
-        *(s32*)&prim->x1 = ctx->u.fan.curOuterSxy;
-        *(s32*)&prim->x2 = ctx->u.fan.prevInnerSxy;
-        *(s32*)&prim->x3 = ctx->u.fan.curInnerSxy;
+        PRIM_WORD(prim->x0) = ctx->u.fan.prevOuterSxy;
+        PRIM_WORD(prim->x1) = ctx->u.fan.curOuterSxy;
+        PRIM_WORD(prim->x2) = ctx->u.fan.prevInnerSxy;
+        PRIM_WORD(prim->x3) = ctx->u.fan.curInnerSxy;
         setlen(prim, 8);
-        *(u32*)&prim->r0 = *(u32*)&prim->r1 = outerColor;
-        *(u32*)&prim->r2 = *(u32*)&prim->r3 = innerColor;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = outerColor;
+        PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = innerColor;
         setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
         addPrim(&g_cDb->ot[ctx->otz >> 2], prim);
         prim++;

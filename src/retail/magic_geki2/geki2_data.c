@@ -17,23 +17,23 @@ extern s32 g_Geki2CrackModel4[];
 // A mistake of the original: the 255 of the second stone should be 32, as in the first Japanese release.
 static SPRITE_ANIM(6) s_StoneAnim = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_FRAME(0, -16, -16, 64, 128, PAGE(1, 768, 0), getClut(128, 482), 32, 31, 32, 32),
-        SPRITE_FRAME(0, -16, -16, 96, 128, PAGE(1, 768, 0), getClut(128, 482), 32, 255, 32, 32),
-        SPRITE_CELL(16, 0, 4, 10, PAGE(1, 768, 0), getClut(128, 482)),
-        SPRITE_FRAME(0, -8, -8, 80, 160, PAGE(1, 768, 0), getClut(128, 482), 16, 15, 16, 16),
-        SPRITE_FRAME(0, -8, -8, 64, 176, PAGE(1, 768, 0), getClut(128, 482), 16, 16, 16, 15),
-        SPRITE_FRAME(0, -8, -8, 80, 176, PAGE(1, 768, 0), getClut(128, 482), 16, 15, 16, 15),
+        SPRITE_FRAME(0, -16, -16, 64, 128, PAGE(1, 768, 0), PALETTE(2), 32, 31, 32, 32),
+        SPRITE_FRAME(0, -16, -16, 96, 128, PAGE(1, 768, 0), PALETTE(2), 32, 255, 32, 32),
+        SPRITE_CELL(16, 0, 4, 10, PAGE(1, 768, 0), PALETTE(2)),
+        SPRITE_FRAME(0, -8, -8, 80, 160, PAGE(1, 768, 0), PALETTE(2), 16, 15, 16, 16),
+        SPRITE_FRAME(0, -8, -8, 64, 176, PAGE(1, 768, 0), PALETTE(2), 16, 16, 16, 15),
+        SPRITE_FRAME(0, -8, -8, 80, 176, PAGE(1, 768, 0), PALETTE(2), 16, 15, 16, 15),
     },
 };
 
 // g_MagicDustFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_DustAnim = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 485)),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 64, PAGE(1, 768, 0), getClut(128, 485), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 64, PAGE(1, 768, 0), getClut(128, 485), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 64, PAGE(1, 768, 0), getClut(128, 485), 64, 64, 64, 63),
-        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 64, PAGE(1, 768, 0), getClut(128, 485), 64, 63, 64, 63),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), PALETTE(5)),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 64, PAGE(1, 768, 0), PALETTE(5), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 64, PAGE(1, 768, 0), PALETTE(5), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 128, 64, PAGE(1, 768, 0), PALETTE(5), 64, 64, 64, 63),
+        SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 64, PAGE(1, 768, 0), PALETTE(5), 64, 63, 64, 63),
     },
 };
 

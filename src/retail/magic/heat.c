@@ -36,11 +36,7 @@ void MagicUpdateHeat(void) {
             BattleFixedPointRampUpdateInit(0, 16);
         }
         if (effect->frame == HIT_FRAME) {
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
         }
         if (++effect->frame == ATTACK_FRAMES) {
             effect->startFrame = EFFECT_DONE;

@@ -30,7 +30,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     count = *face.list++;
-    tpage = desc->tpage | (*(u16*)face.list++ & 0x1F);
+    tpage = desc->tpage | (*face.list++ & 0x1F);
 
     // The vertices of the next face are looked up while the GTE is busy.
     v0 = MODEL_VERTEX(pool, face.ft3->v0);

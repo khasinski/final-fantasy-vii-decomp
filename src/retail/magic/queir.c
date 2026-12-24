@@ -78,11 +78,7 @@ void MagicDrawBreakingGround(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame == BREAK_FRAME) {
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((1 << i) & g_MagicTargets) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
         }
         if (++effect->frame < 24) {
             picture = rand() % 4;
@@ -141,11 +137,7 @@ void MagicDrawGround(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame == 18) {
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((1 << i) & g_MagicTargets) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
         }
         effect->frame++;
     }

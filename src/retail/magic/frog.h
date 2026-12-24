@@ -3,24 +3,25 @@
 
 #include "effect.h"
 
-// Four beams swing from the caster to the target and leave smoke there, then a cloud and hits cover its change.
-#define SKY_FADE_FRAMES 10
+// Two beams from the caster to the target, each an outer and an inner model, swing in mirrored ways and leave smoke at
+// their far ends, then a cloud and hits cover the change of the target.
+#define STAGE_FADE_FRAMES 10
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the path: the target's place
-    s16 height; // of a beam: its length in the scale of the model; of the path: how high the hits spread
+    SVECTOR velocity; // of the path: the target's place; of a beam and its smoke, vy: the heading, not read
+    s16 height; // of a beam: its scale lengthwise; of the path: how far around the target the hits spread
     s16 pad16;
-    s16 distance;
-    s16 kind;
+    s16 distance; // of a beam: its length
+    s16 kind; // of a beam: bit 0 the inner model, bit 1 the side; of the smoke: which animation plays
     s16 target;
     s16 pad1E;
 } MagicFrogEffect;
 
 typedef struct {
-    SpriteAnim* list[2]; // rising, fading
+    SpriteAnim* list[2]; // a flash of light, then a cloud that grows and fades
 } MagicSmokeFrames;
 
 extern MagicFrogEffect g_BattleEffectSlots[];

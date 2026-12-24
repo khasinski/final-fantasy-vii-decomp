@@ -50,7 +50,7 @@ void MagicDrawBeam(void) {
         dir.vx = (screen * dir.vx) / otz >> 6;
         dir.vy = (screen * dir.vy) / otz >> 6;
         prim->tag = PRIM_LENGTH(9);
-        *(u32*)&prim->r0 = FT4_GREY_TRANS;
+        PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
         prim->x0 = start.vx + dir.vy;
         prim->y0 = start.vy - dir.vx;
         prim->x1 = start.vx - dir.vy;

@@ -25,7 +25,7 @@ extern SVECTOR g_MagicRingSpin;
 extern VECTOR g_MagicRingOuterScale;
 extern s16 g_MagicRingLevel;
 
-// The orb that grows while streaks fly into it from all sides.
+// The orb that grows while streaks fly into it from all sides, and shrinks again at the end.
 void MagicDrawCharge(void) {
     MATRIX matrix;
     MATRIX view;
@@ -85,7 +85,7 @@ void MagicDrawCharge(void) {
     }
 }
 
-// Three tilted circles of sparks around the orb.
+// Three circles of sparks around the orb, a third of a turn apart, that widen first and then close in on it.
 void MagicDrawSparks(void) {
     MATRIX matrix;
     MATRIX view; // unused: left over, MagicDrawRock in cosmo_rock.c keeps the matrix with the camera in it
@@ -102,11 +102,11 @@ void MagicDrawSparks(void) {
     turn = effect->frame * 128;
     for (i = 0; i < SPARK_CIRCLES; i++) {
         for (j = 0; j < SPARKS; j++) {
-            pos.vx = (rcos(j * 256 + turn) * 600) >> 12;
-            pos.vy = (rsin(j * 256 + turn) * 600) >> 12;
+            pos.vx = (rcos(j * (4096 / SPARKS) + turn) * 600) >> 12;
+            pos.vy = (rsin(j * (4096 / SPARKS) + turn) * 600) >> 12;
             pos.vz = 0;
             rotation.vx = effect->frame * 64;
-            rotation.vy = i * 1365;
+            rotation.vy = i * (4096 / SPARK_CIRCLES);
             rotation.vz = 0;
             RotMatrix(&rotation, &matrix);
             ScaleMatrix(&matrix, &scale);

@@ -13,14 +13,17 @@ typedef struct {
     s16 distance; // in front of the target
     s16 approach; // how much closer to the target a rim or a hand comes in each of the last frames
     s16 scale;
-    s16 growth;
-    s16 maxScale;
-    s16 shrink;
+    s16 growth;   // in a frame; the hand gets smaller by it, and its images larger from one to the next
+    s16 maxScale; // of the images of a hand
+    s16 shrink;   // in each of the last frames
     s16 target;
     s16 pad;
 } MagicClockEffect;
 
 #define HAND_IMAGES 4
+#define FACE_GROWTH_FRAMES 4
+#define RIM_GROWTH_FRAMES 8
+#define HAND_SWEEP_FRAMES 8 // for half a turn
 #define CLOCK_STRIKE_FRAME 25 // the target is hit; the clock turns and shrinks from here on
 #define CLOCK_FRAMES 35
 

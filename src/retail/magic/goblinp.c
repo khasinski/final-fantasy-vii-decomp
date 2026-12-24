@@ -10,13 +10,13 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    s16 size;
-    s16 spread;
+    s16 size;   // the radius of the target; of a star and of the hit: the scale
+    s16 spread; // twice the radius
     s16 drop; // how far below the middle of the target the stars start
-    s16 height;
+    s16 height; // of the space the stars appear in
     s16 length; // of a spark
     s16 speed;  // of a spark
-    s16 kind; // of a star; of a burst: its first spark
+    s16 kind; // of a star: the frame it appeared in; of a burst: its first spark
     s16 pad1A[3];
 } MagicPunchEffect;
 
@@ -37,9 +37,9 @@ extern MagicSpark g_MagicSparks[SPARK_COUNT];
 #define BURSTS_START 8
 #define HIT_FRAME 9
 #define BURSTS_END 11
-#define ATTACK_FRAMES 24
-#define SPARK_FRAMES 8
-#define HIT_FRAMES 11
+#define ATTACK_LAST_FRAME 24
+#define SPARK_LAST_FRAME 8 // black by then
+#define HIT_LAST_FRAME 11  // of the animation
 
 extern SpriteRenderDesc g_MagicStar;
 
@@ -62,7 +62,7 @@ extern SpriteRenderDesc g_MagicHit;
 #define HEAD_COLOR 0x1C1450
 #define TAIL_COLOR 0x6050F0
 
-// Seen for two frames, the second time at half the size.
+// Seen for two frames, the second time at half the size. The second and the fifth star make the screen flash.
 void MagicDrawStar(void) {
     MagicPunchEffect* effect = CURRENT_EFFECT;
     s16 size;
@@ -105,8 +105,8 @@ void MagicDrawSparks(void) {
     prim = g_MagicPrimBuffer;
     fade = effect->frame << 9;
     SetFarColor(0, 0, 0);
-    *(s32*)&work->head = HEAD_COLOR;
-    *(s32*)&work->tail = TAIL_COLOR;
+    PRIM_WORD(work->head) = HEAD_COLOR;
+    PRIM_WORD(work->tail) = TAIL_COLOR;
     DpqColor(&work->head, fade, &work->fadedHead);
     DpqColor(&work->tail, fade, &work->fadedTail);
     work->fadedHead.cd = PRIM_LINE_G2 | PRIM_TRANS;
@@ -118,8 +118,8 @@ void MagicDrawSparks(void) {
         work->otz = RotTransPers(&g_MagicSparks[index].pos, (s32*)&prim->x0, &work->p, &work->flag);
         RotTransPers(&work->end, (s32*)&prim->x1, &work->p, &work->flag);
         setlen(prim, 4);
-        *(s32*)&prim->r0 = *(s32*)&work->fadedHead;
-        *(s32*)&prim->r1 = *(s32*)&work->fadedTail;
+        PRIM_WORD(prim->r0) = PRIM_WORD(work->fadedHead);
+        PRIM_WORD(prim->r1) = PRIM_WORD(work->fadedTail);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
         if (!g_BattlePaused) {
             g_MagicSparks[index].pos.vx += g_MagicSparks[index].velocity.vx;
@@ -132,7 +132,7 @@ void MagicDrawSparks(void) {
         prim++;
     }
     g_MagicPrimBuffer = prim;
-    if (effect->frame >= SPARK_FRAMES) {
+    if (effect->frame >= SPARK_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -146,7 +146,7 @@ void MagicDrawHit(void) {
     g_MagicHit.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= HIT_FRAMES) {
+    if (effect->frame >= HIT_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -157,7 +157,7 @@ void MagicDrawHit(void) {
 void MagicUpdatePunch(void) {
     VECTOR direction;
     VECTOR base;
-    s32 i; // or a size
+    s32 i; // or the scale of a star of full size
     s32 index; // or a random scale
     s32 sum;
     s32 speed; // or the length of the line
@@ -224,13 +224,13 @@ void MagicUpdatePunch(void) {
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicTarget);
     }
-    if (effect->frame >= ATTACK_FRAMES) {
+    if (effect->frame >= ATTACK_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
-// Everything is as large as the target.
+// Everything is measured by the target, up to a limit.
 void MagicBeginAnimation(void) {
     MagicPunchEffect* effect = CURRENT_EFFECT;
     s32 radius;

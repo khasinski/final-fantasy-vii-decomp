@@ -5,10 +5,11 @@
 #define BEAM_FRAMES 100
 #define FLASHES 3
 #define SMOKES 2
-#define DROPS 5
+#define LINES 5
+#define LINE_FRAMES 6 // how long MagicDrawLine shows one
 #define BEAM_LENGTH 12500
 
-#define GROUND 0
+#define BEAM_BEGIN 0 // at the weapon; the lines are placed along the beam
 
 #define RANDOM(min, max) ((max) == (min) ? (max) : rand() % ((max) - (min)) + (min))
 
@@ -26,7 +27,7 @@ void MagicDrawFlash(void);
 void MagicDrawSmoke(void);
 void MagicDrawLine(void);
 
-// The beam grows out of the weapon, then runs over the ground from target to target.
+// The beam leaves the weapon and widens, then its end runs over the ground from target to target.
 void MagicUpdateBeam(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     MagicCatastroEffect* part;
@@ -51,14 +52,14 @@ void MagicUpdateBeam(void) {
             MagicPushWave(&g_MagicBeamEnd);
             for (i = 0; i < FLASHES; i++) {
                 part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
-                random = i * 0x1000 / FLASHES + rand() % 1365;
+                random = i * 0x1000 / FLASHES + rand() % (0x1000 / FLASHES);
                 part->pos.vx = g_MagicBeamEnd.vx + (rsin(random) * 1000 >> 12);
                 part->pos.vy = 0;
                 part->pos.vz = g_MagicBeamEnd.vz + (rcos(random) * 1000 >> 12);
             }
             for (i = 0; i < SMOKES; i++) {
                 part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
-                random = i * 0x1000 / SMOKES + rand() % 2048;
+                random = i * 0x1000 / SMOKES + rand() % (0x1000 / SMOKES);
                 radius = rand() % 700 + 500;
                 part->pos.vx = g_MagicBeamEnd.vx + (rsin(random) * radius >> 12);
                 part->pos.vy = 0;
@@ -82,14 +83,14 @@ void MagicUpdateBeam(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicBeam, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame < CHARGE_FRAMES + BEAM_FRAMES - 6) {
-            for (i = 0; i < DROPS; i++) {
+        if (effect->frame < CHARGE_FRAMES + BEAM_FRAMES - LINE_FRAMES) {
+            for (i = 0; i < LINES; i++) {
                 part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLine)];
                 part->pos.vx = part->velocity.vx = rand() % 3000 - 1500;
                 random = rand() % 1500 + 500;
                 part->pos.vy = RANDOM(1000, BEAM_LENGTH - random);
                 part->pos.vz = part->velocity.vz = 0;
-                part->pos.vy += GROUND;
+                part->pos.vy += BEAM_BEGIN;
                 part->velocity.vy = part->pos.vy + random;
             }
         }

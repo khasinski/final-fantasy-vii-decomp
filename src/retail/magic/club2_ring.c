@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "club2.h"
 
-// The ring a club bursts into.
+// The ring a club bursts into: it widens and flattens.
 void MagicDrawRing(void) {
     MagicClubEffect* effect = &CLUB_EFFECTS[g_BattleEffectCursor];
     SVECTOR rotation;

@@ -232,11 +232,7 @@ void MagicUpdateShape(void) {
     }
     gteMIMefunc(g_MagicVertices, g_MagicShapeChange, SHAPE_VERTICES, effect->size);
     if (effect->frame == CIRCLE_FRAMES) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
         effect->startFrame = EFFECT_DONE;
     }
     effect->size += effect->growth;

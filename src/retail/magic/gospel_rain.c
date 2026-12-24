@@ -7,10 +7,11 @@ extern MATRIX* g_MagicSplashMatrix;
 extern SpriteRenderDesc g_MagicSplash;
 extern SpriteAnim g_MagicSplashFrames;
 
+#define RAIN_RATE (16 * ONE_PIECE) // drops a frame
 #define GROW_FRAMES 22
 #define RAIN_FRAMES 18
 #define STOP_FRAMES 20
-#define G2_CODE ((PRIM_LINE_G2 | PRIM_TRANS) << 24)
+#define G2_CODE_TRANS ((PRIM_LINE_G2 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR next;
@@ -61,8 +62,8 @@ void MagicDrawDrop(MagicParticle* drop) {
                       (long*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
     if (!(g_MagicDropWork->flag & GTE_CLIP_FLAGS)) {
         prim->tag = PRIM_LENGTH(4);
-        *(s32*)&prim->r0 = G2_CODE | 0x202020;
-        *(s32*)&prim->r1 = 0x606060;
+        PRIM_WORD(prim->r0) = G2_CODE_TRANS | 0x202020;
+        PRIM_WORD(prim->r1) = 0x606060;
         AddPrim(&g_cDb->ot[g_MagicDropWork->otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
     }
@@ -86,9 +87,9 @@ void MagicAddRain(void) {
         if (frame < GROW_FRAMES) {
             shift = 0;
             frame = frame * 0x1000 / GROW_FRAMES;
-            rate = frame * 0x1000 >> 12;
+            rate = frame * RAIN_RATE >> 12;
         } else if ((frame -= GROW_FRAMES) < RAIN_FRAMES) {
-            rate = 0x1000;
+            rate = RAIN_RATE;
             shift = 0;
         } else {
             frame -= RAIN_FRAMES;
@@ -98,7 +99,7 @@ void MagicAddRain(void) {
             }
             shift = 1;
             frame = frame * 0x1000 / STOP_FRAMES;
-            rate = (0x1000 - frame) * 0x1000 >> 12;
+            rate = (0x1000 - frame) * RAIN_RATE >> 12;
         }
         for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE;) {
             rate -= ONE_PIECE;

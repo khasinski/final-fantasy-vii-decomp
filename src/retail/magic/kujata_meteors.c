@@ -67,11 +67,11 @@ void MagicDrawMeteorNodes(void) {
             if (!(g_MagicMeteorQuad->flag & GTE_CLIP_FLAGS)) {
                 frame = node->frame;
                 poly->tag = PRIM_LENGTH(9);
-                *(u32*)&poly->r0 = FT4_GREY_TRANS;
-                *(u32*)&poly->u0 = g_MagicMeteorUv[frame].uv0 | (getClut(128, 480) << 16);
-                *(u32*)&poly->u1 = g_MagicMeteorUv[frame].uv1 | (TPAGE(0, 1, 768, 0) << 16);
-                *(u16*)&poly->u2 = g_MagicMeteorUv[frame].uv2;
-                *(u16*)&poly->u3 = g_MagicMeteorUv[frame].uv3;
+                PRIM_WORD(poly->r0) = FT4_GREY_TRANS;
+                PRIM_WORD(poly->u0) = g_MagicMeteorUv[frame].uv0 | (getClut(128, 480) << 16);
+                PRIM_WORD(poly->u1) = g_MagicMeteorUv[frame].uv1 | (TPAGE(0, 1, 768, 0) << 16);
+                PRIM_HALF(poly->u2) = g_MagicMeteorUv[frame].uv2;
+                PRIM_HALF(poly->u3) = g_MagicMeteorUv[frame].uv3;
                 AddPrim(&g_cDb->ot[g_MagicMeteorQuad->otz >> 2], poly);
                 poly++;
             }

@@ -41,11 +41,7 @@ void MagicUpdateAttack(void) {
         child->growth = 0;
     }
     if (effect->frame == 35) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= 32 && effect->frame < 39) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

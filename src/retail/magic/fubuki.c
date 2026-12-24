@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "hit_draw.h"
-#include "effect_prims.h"
 
-// A blizzard: snow streams over the screen, a white cone blows at the target and clouds of
-// snow roll past it.
+// A blizzard: snow streams over the screen, a white cone blows at the target and clouds of snow roll over it from
+// behind, towards the caster.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -26,7 +25,7 @@ typedef struct {
 #define FLAKE_COUNT 400
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 160
-#define FADE_FRAMES 8 // of the fog and the snow, to come and to go
+#define FADE_FRAMES 8 // of the fog and the snow, to come. They go in one less, so their levels end at 1
 #define FOG_FRAME 8
 #define FOG_FRAMES 45
 #define SNOW_FRAMES 50
@@ -73,7 +72,7 @@ void MagicDrawFog(void) {
         if (effect->frame < FADE_FRAMES) {
             g_MagicFogLevel++;
         }
-        if (effect->frame >= FOG_FRAMES - 7) {
+        if (effect->frame >= FOG_FRAMES - FADE_FRAMES + 1) {
             g_MagicFogLevel--;
         }
         if (++effect->frame == FOG_FRAMES) {
@@ -91,7 +90,7 @@ void MagicAddFlakes(s16 level) {
     for (i = 0; i < FLAKE_COUNT; i++) {
         tile = g_BattlePrim;
         tile->code = PRIM_TILE_1 | PRIM_TRANS;
-        *(s32*)tile = PRIM_LENGTH(2);
+        tile->tag = PRIM_LENGTH(2);
         tile->x0 = g_MagicFlakes[i].x;
         tile->y0 = g_MagicFlakes[i].y;
         tile->r0 = grey * 16;
@@ -110,14 +109,14 @@ void MagicDrawSnow(void) {
     MagicAddFlakes(g_MagicSnowLevel);
     if (!g_BattlePaused) {
         for (i = 0; i < FLAKE_COUNT; i++) {
-            speed = (s16)(i % 2) * 2 + 2;
+            speed = i % 2 * 2 + 2;
             g_MagicFlakes[i].x = (g_MagicFlakes[i].x + speed) % SCREEN_WIDTH;
             g_MagicFlakes[i].y = (g_MagicFlakes[i].y + speed) % SCREEN_HEIGHT;
         }
         if (effect->frame < FADE_FRAMES) {
             g_MagicSnowLevel++;
         }
-        if (effect->frame >= SNOW_FRAMES - 7) {
+        if (effect->frame >= SNOW_FRAMES - FADE_FRAMES + 1) {
             g_MagicSnowLevel--;
         }
         if (++effect->frame == SNOW_FRAMES) {
@@ -217,10 +216,10 @@ void MagicUpdateBlizzard(void) {
         BattlePlaySoundAtActor(0xB0, -1, AKAO_PAN_CENTER);
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
-    if (effect->frame >= CLOUDS_START && effect->frame < CLOUDS_END && (s16)(effect->frame % 5) == 0) {
+    if (effect->frame >= CLOUDS_START && effect->frame < CLOUDS_END && effect->frame % 5 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-        child->velocity.vx = (u32)(rsin(g_MagicWindAngle + 0x800) * 15) >> 10;
-        child->velocity.vz = (u32)(rcos(g_MagicWindAngle + 0x800) * 15) >> 10;
+        child->velocity.vx = (rsin(g_MagicWindAngle + 0x800) * 60) >> 12;
+        child->velocity.vz = (rcos(g_MagicWindAngle + 0x800) * 60) >> 12;
         child->pos.vx = effect->velocity.vx - child->velocity.vx * 10;
         child->pos.vy = effect->velocity.vy + 400;
         child->pos.vz = effect->velocity.vz - child->velocity.vz * 10;

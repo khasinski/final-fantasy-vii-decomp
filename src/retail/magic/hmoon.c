@@ -114,13 +114,13 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         // Runs once: the end of the block parts the last word from its store. Without the block the compiler gives
         // clut and tpage each other's registers, or adds the row to tpage one store too late.
         do {
-            *(s32*)&poly->u0 = clut;
-            *(s32*)&poly->u2 = clut + 0x100;
-            *(s32*)&poly->u1 = tpage;
+            PRIM_WORD(poly->u0) = clut;
+            PRIM_WORD(poly->u2) = clut + 0x100;
+            PRIM_WORD(poly->u1) = tpage;
             lowerRight = tpage + 0x100;
         } while (0);
-        *(s32*)&poly->u3 = lowerRight;
-        *(s32*)&poly->r0 = color;
+        PRIM_WORD(poly->u3) = lowerRight;
+        PRIM_WORD(poly->r0) = color;
         setlen(poly, 9);
         if (work->semiTrans) {
             setcode(poly, PRIM_POLY_FT4 | PRIM_TRANS);
@@ -243,11 +243,7 @@ void MagicUpdateMoon(void) {
         fade = STAGE_LEVEL - ((effect->frame - STAGE_FADE_OUT) << 8);
     }
     if (effect->frame == MOON_FRAMES) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;

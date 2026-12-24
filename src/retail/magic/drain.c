@@ -3,7 +3,7 @@
 #include "drain.h"
 
 #define ORB_FLIGHT_FRAMES 20
-#define SWIRLS_END 50 // the orb fades from here on
+#define SWIRLS_END 50 // the orb fades after it
 #define ORB_FADE_STEP 6
 #define BALLS_START 38
 #define BALLS_END 44
@@ -18,7 +18,7 @@
 #define ATTACK_FRAMES 110
 
 #ifndef DRAIN_SOUND
-#define DRAIN_SOUND 0x1F
+#define DRAIN_SOUND SFX_ETHER
 #endif
 
 extern SpriteRenderDesc g_MagicBall;
@@ -71,7 +71,7 @@ void MagicDrawBall(void) {
     }
 }
 
-// The spinning orb over the target. It releases three balls.
+// The spinning orb. It flies to the target, draws in the light and releases three balls.
 void MagicDrawOrb(void) {
     MATRIX world;
     MATRIX view;
@@ -134,7 +134,7 @@ void MagicDrawOrb(void) {
     }
 }
 
-// Send the orb to the target, then hit the target and light up the caster.
+// Send the orb to the target, then light up the caster and hit the target.
 void MagicUpdateDrain(void) {
     MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;

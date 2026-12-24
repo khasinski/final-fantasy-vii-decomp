@@ -10,8 +10,8 @@ typedef struct {
     s16 target;
     s16 caster;
     SVECTOR pos;
-    SVECTOR velocity; // of a circle: its rotation; of lightning: its offset on the screen
-    s16 depth;        // of a circle: its radius
+    SVECTOR velocity; // of a circle: its rotation; of lightning: its offset, across the view
+    s16 depth;        // how far behind its place it is drawn; of a circle: its radius
     s16 size;
     u8 pad[4];
 } MagicGravityEffect;

@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "rising_sparkle.h"
 
-extern s32 g_MagicTargetCount;
-
 #ifndef CURE_SOUND
-#define CURE_SOUND 0x8B
+#define CURE_SOUND SFX_ESUNA
 #endif
 
 void MagicStart(s32 targets, s32 caster) {

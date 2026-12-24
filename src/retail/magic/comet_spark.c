@@ -2,7 +2,7 @@
 
 #include "comet.h"
 
-// A single flickering pixel thrown off by the comet.
+// A single flickering pixel that flies from beside the comet to its path and stays there for two more frames.
 void MagicDrawSpark(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     TILE_1* tile = g_MagicPrimBuffer;
@@ -22,12 +22,12 @@ void MagicDrawSpark(void) {
         g_MagicPrimBuffer = tile + 1;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < 6) {
+        if (effect->frame < SPARK_FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
         }
-        if (++effect->frame >= 8) {
+        if (++effect->frame >= SPARK_FLIGHT_FRAMES + 2) {
             effect->startFrame = EFFECT_DONE;
         }
     }

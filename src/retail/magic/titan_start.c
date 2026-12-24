@@ -154,9 +154,9 @@ void MagicAimStones(void) {
             edges[2].vz >>= 1;
         }
         VectorNormal(&edges[2], &edges[2]);
-        stone->velocity.vx = (u32)(-edges[2].vx * 25) >> 9;
-        stone->velocity.vy = (u32)(-edges[2].vy * 25) >> 9;
-        stone->velocity.vz = (u32)(-edges[2].vz * 25) >> 9;
+        stone->velocity.vx = (-edges[2].vx * 200) >> 12;
+        stone->velocity.vy = (-edges[2].vy * 200) >> 12;
+        stone->velocity.vz = (-edges[2].vz * 200) >> 12;
         stone->fade = 0;
         stone->rotation.vx = stone->rotation.vy = stone->rotation.vz = 0;
         stone->spin.vx = rand() & 0xFF;

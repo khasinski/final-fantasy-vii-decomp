@@ -15,14 +15,9 @@
 #define FAN_OUTER_SPEED 1600
 #define ARC_SHIFT 7 // an arc is an angle of 0x80
 
-typedef struct {
-    SVECTOR grip;
-    SVECTOR tip;
-} MagicDeathArc;
-
 extern SVECTOR g_MagicDeathGrip; // both ends of the blade, in the space of its bone
 extern SVECTOR g_MagicDeathTip;
-extern MagicDeathArc g_MagicDeathArcs[];
+extern MagicBladeEdge g_MagicDeathArcs[];
 
 // After a blade is written: goes on to the next place of the ring, and drops the oldest blade when it is full.
 #define KEEP_BLADE()                                                                                                   \
@@ -119,16 +114,16 @@ void MagicUpdateDeathFan(s32 swinging) {
     SVECTOR grip;
     SVECTOR tip;
     SVECTOR* center;
-    s32 color; // also the angle between two blades
+    MagicTrailColor color; // also the angle between two blades
     s32 write; // also the older of two blades
     s32 read;  // also the newer one
-    s32 count;
+    s32 count; // also the color of the arc before
     s32 step;
     s32 total;
     s32 arcs; // also the share of one arc in the fading
     s32 steps;
     s32 i;
-    s32 j;
+    s32 j; // also how far a color is on its way to the next
 
     MagicGetBonePoint(&g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[DEATH_BLADE_BONE].m, &g_MagicDeathGrip, &grip);
     trail->direction.vx = grip.vx - g_MagicDeathPos.vx;
@@ -175,8 +170,8 @@ void MagicUpdateDeathFan(s32 swinging) {
         if (g_MagicDeathBlades[read].tip.pad == 0) {
             break;
         }
-        g_MagicDeathArcs[0].grip = g_MagicDeathBlades[write].grip;
-        trail->lastGrip = g_MagicDeathArcs[0].grip;
+        g_MagicDeathArcs[0].hilt = g_MagicDeathBlades[write].grip;
+        trail->lastGrip = g_MagicDeathArcs[0].hilt;
         g_MagicDeathArcs[0].tip = g_MagicDeathBlades[write].tip;
         trail->lastTip = g_MagicDeathArcs[0].tip;
         trail->direction.vx = trail->lastGrip.vx - center->vx;
@@ -202,8 +197,8 @@ void MagicUpdateDeathFan(s32 swinging) {
         trail->tipStep = SquareRoot0(trail->tipStep);
         trail->direction = g_MagicDeathBlades[write].direction;
         trail->nextDirection = g_MagicDeathBlades[read].direction;
-        color = MagicGetRotationAxis(&trail->direction, &trail->nextDirection, &trail->axis);
-        steps = color >> ARC_SHIFT;
+        color.word = MagicGetRotationAxis(&trail->direction, &trail->nextDirection, &trail->axis);
+        steps = color.word >> ARC_SHIFT;
         if (steps >= 2) {
             trail->gripRadius = (trail->gripRadius - trail->gripStep) / steps;
             trail->tipRadius = (trail->tipRadius - trail->tipStep) / steps;
@@ -224,18 +219,18 @@ void MagicUpdateDeathFan(s32 swinging) {
                 MagicRotateAboutAxis(i << ARC_SHIFT, &trail->rotation, &trail->axis);
                 ApplyMatrixSV(&trail->rotation, &trail->grip, &trail->grip);
                 ApplyMatrixSV(&trail->rotation, &trail->tip, &trail->tip);
-                g_MagicDeathArcs[i].grip.vx = trail->grip.vx + center->vx;
-                g_MagicDeathArcs[i].grip.vz = trail->grip.vz + center->vz;
+                g_MagicDeathArcs[i].hilt.vx = trail->grip.vx + center->vx;
+                g_MagicDeathArcs[i].hilt.vz = trail->grip.vz + center->vz;
                 g_MagicDeathArcs[i].tip.vx = trail->tip.vx + center->vx;
                 g_MagicDeathArcs[i].tip.vz = trail->tip.vz + center->vz;
-                g_MagicDeathArcs[i].grip.vy = g_MagicDeathArcs[i].tip.vy = trail->grip.vy;
+                g_MagicDeathArcs[i].hilt.vy = g_MagicDeathArcs[i].tip.vy = trail->grip.vy;
                 arcs++;
             }
             steps--;
         } else {
             steps = 0;
         }
-        g_MagicDeathArcs[arcs].grip = g_MagicDeathBlades[read].grip;
+        g_MagicDeathArcs[arcs].hilt = g_MagicDeathBlades[read].grip;
         g_MagicDeathArcs[arcs].tip = g_MagicDeathBlades[read].tip;
         steps += 2;
         g_MagicDeathBlades[write].grip.vx += FIXED_MUL(trail->direction.vx, FAN_INNER_SPEED);
@@ -249,19 +244,19 @@ void MagicUpdateDeathFan(s32 swinging) {
         SetRotMatrix(&g_BattleWorldView.m);
         SetTransMatrix(&g_BattleWorldView.m);
         arcs = 0x1000 / steps;
-        color = trail->colors[TRAIL_LAST_COLOR].word;
+        color.word = trail->colors[TRAIL_LAST_COLOR].word;
         for (i = 1; i < steps; i++) {
             for (j = 0; j < DEATH_POINTS; j++) {
                 trail->lastPoints[j] = trail->points[j];
                 trail->lastDepths[j] = trail->depths[j];
             }
-            MagicProjectDeathPoints(trail, &g_MagicDeathArcs[i].grip, &g_MagicDeathArcs[i].tip);
+            MagicProjectDeathPoints(trail, &g_MagicDeathArcs[i].hilt, &g_MagicDeathArcs[i].tip);
             j = arcs * i;
-            count = color;
+            count = color.word;
             SetFarColor(trail->colors[TRAIL_COLOR].rgb.r, trail->colors[TRAIL_COLOR].rgb.g,
                         trail->colors[TRAIL_COLOR].rgb.b);
-            DpqColor(&trail->colors[TRAIL_LAST_COLOR].rgb, j, (CVECTOR*)&color);
-            MagicAddDeathRibbon(trail, color, count);
+            DpqColor(&trail->colors[TRAIL_LAST_COLOR].rgb, j, &color.rgb);
+            MagicAddDeathRibbon(trail, color.word, count);
         }
     }
 }

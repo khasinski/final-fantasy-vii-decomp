@@ -1,24 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_super.h"
 
-// Covers the stage behind the fighters with one color.
+// Covers the stage behind the fighters with one color, in strips of the width of the screen.
 void MagicDrawVeil(u8 r, u8 g, u8 b) {
     POLY_F4* poly = g_MagicPrimBuffer;
     s32 count = 30;
-    s32 left = 0;
+    s32 left = 0; // the ends of an edge, each with x in the low half and y in the high one
     s32 right = 319;
     s32 height = 6 << 16;
     s32 color = r | (g << 8) | (b << 16);
     s32 i;
 
     for (i = 0; i < count; i++) {
-        *(s32*)&poly->x2 = left;
+        PRIM_WORD(poly->x2) = left;
         left += height;
-        *(s32*)&poly->x3 = right;
+        PRIM_WORD(poly->x3) = right;
         right += height;
-        *(s32*)&poly->x0 = left;
-        *(s32*)&poly->x1 = right;
-        *(s32*)&poly->r0 = color;
+        PRIM_WORD(poly->x0) = left;
+        PRIM_WORD(poly->x1) = right;
+        PRIM_WORD(poly->r0) = color;
         setPolyF4(poly);
         addPrim(&g_cDb->ot[0xFFF], poly);
         poly++;

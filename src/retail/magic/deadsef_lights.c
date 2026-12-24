@@ -2,36 +2,33 @@
 #include "deadsef.h"
 #include "summon_camera.h"
 
-// The light that breaks out of the actor before he falls apart: the screen flashes, rays shine out in all directions
-// and small flashes light up around him. At the end the screen turns white.
+// The light that breaks out of the actor before he falls apart: rays shine out in all directions and small flashes
+// light up around him. The screen flashes until long after that, and at the end it turns white.
 #define LIGHT_FRAMES 140 // of the rays and the flashes
 #define RAY_FADE_FRAMES 20
 #define RAY_STAY_FRAMES 5
 #define FLASH_SPREAD 1600
 #define FLASH_FRAMES 2 // to grow, and again to shrink
 #define WHITE_FRAMES 60
+#define FLICKER_RISE_FRAMES 2
 
 // The timers count in 1/256 (ONE_PIECE): so many rays and flashes come in a frame.
 #define RAYS_PER_FRAME 160
 #define FLASHES_PER_FRAME 128
 
-typedef struct {
-    s32 pad[4];
-    MATRIX matrix;
-} MagicRayWork;
-
 extern s16 g_MagicFlickerFrames[]; // up to -1
 extern ModelRenderDesc g_MagicRayDesc;
 extern MATRIX g_MagicRayView;
 extern MATRIX g_MagicRayScale;
-extern MagicRayWork* g_MagicRayWork;
+extern ScaleWork* g_MagicRayWork; // the scale is not used
 extern s32 g_MagicRayTimer;
 extern s32 g_MagicRayAngle;
 extern ModelRenderDesc g_MagicFlashDesc;
 extern s32 g_MagicFlashTimer;
 extern MagicEffectSlot g_BattleDetachedSlots[];
 
-// The screen flashes white at the listed frames. startFrame counts them.
+// The screen flashes white at the listed frames, which startFrame counts. One that comes while the last flash still
+// fades (105 and 292) only makes that fade longer.
 void MagicUpdateFlicker(void) {
     MagicEffectSlot* effect = CURRENT_EFFECT;
 
@@ -40,9 +37,9 @@ void MagicUpdateFlicker(void) {
             effect->startFrame = 0;
         }
         if (effect->frame == g_MagicFlickerFrames[effect->startFrame]) {
-            BattleFixedPointRampInit(2);
+            BattleFixedPointRampInit(FLICKER_RISE_FRAMES);
         }
-        if (effect->frame == g_MagicFlickerFrames[effect->startFrame] + 2) {
+        if (effect->frame == g_MagicFlickerFrames[effect->startFrame] + FLICKER_RISE_FRAMES) {
             BattleFixedPointRampReconfigure(6);
             effect->startFrame++;
             if (g_MagicFlickerFrames[effect->startFrame] == -1) {
@@ -125,7 +122,7 @@ void MagicDrawFlash(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    BattleSetBillboardMatrix(&effect->pos, (s16)size, 0);
+    BattleSetBillboardMatrix(&effect->pos, (s16)size, 0); // the compiler needs the cast
     g_BattlePrim = BattleModelAddPrims(&g_MagicFlashDesc, &g_cDb->ot[1], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;

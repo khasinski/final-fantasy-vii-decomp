@@ -3,12 +3,13 @@
 
 #include "effect.h"
 
-// The grenade goes off: a flash, a dome of fire that swells and spins, splinters and smoke.
+// The grenade goes off: a shock wave, a dome of fire that swells and spins, a blast wave around it, splinters and
+// smoke.
 typedef struct {
     s16 startFrame; // of a splinter: its picture
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the dome: its angles
+    SVECTOR velocity; // of the dome: its angles; of smoke: its place at the edge of a dome of scale 0x1000
     u8 angleX;        // of a splinter
     u8 angleY;
     u8 angleZ;

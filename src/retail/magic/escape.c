@@ -58,9 +58,9 @@ void MagicCopyScreen(void) {
     RECT right;
 
     left.x = g_cDb->disp.disp.x;
-    right.x = left.x + MIDDLE_X;
+    right.x = left.x + SCREEN_WIDTH / 2;
     left.y = right.y = g_cDb->disp.disp.y;
-    left.w = right.w = MIDDLE_X;
+    left.w = right.w = SCREEN_WIDTH / 2;
     left.h = right.h = SCREEN_HEIGHT;
 
     MoveImage(&left, LEFT_X, LEFT_Y);
@@ -68,8 +68,8 @@ void MagicCopyScreen(void) {
     DrawSync(0);
 }
 
-// Measures the grid over the screen, gives each tile its picture and flight, and prepares a black cover that
-// nothing draws.
+// Takes the units out of the picture, measures the grid over the screen, gives each tile its texture and flight, and
+// prepares a black cover that nothing draws.
 void MagicInitEscape(void) {
     s32 y;
     s32 x;
@@ -92,7 +92,7 @@ void MagicInitEscape(void) {
         for (x = 0; x < TILES_X; x++) {
             // The tiles fly away from the middle of the screen.
             vx = (x - HALF_X) * 2 - 2;
-            vy = (y - 15) * 2 - 2;
+            vy = (y - MIDDLE_Y / TILE_SIZE) * 2 - 2;
             g_MagicEscapeTiles[idx].rot.vx = g_MagicEscapeTiles[idx].rot.vy = g_MagicEscapeTiles[idx].rot.vz = 0;
             g_MagicEscapeTiles[idx].rotVel.vx = (rand() & 0x3FF) - 512;
             g_MagicEscapeTiles[idx].rotVel.vy = (rand() & 0x3FF) - 512;
@@ -248,6 +248,7 @@ void MagicUpdateEscape(void) {
     effect->frame++;
 }
 
+// Neither the stage nor the units are drawn behind the tiles.
 void MagicHideModels(void) {
     EffectSlot* effect = CURRENT_EFFECT;
     s32 i;

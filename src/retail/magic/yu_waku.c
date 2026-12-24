@@ -112,7 +112,7 @@ void MagicDrawHeart(void) {
     scale.vx = scale.vy = scale.vz = effect->scale;
     SET_HEART_TRANSFORM();
     g_MagicHeart.flags = MODEL_DEPTH_CUE;
-    g_MagicHeart.model = g_MagicHeartModels[(s16)(effect->frame % 7)];
+    g_MagicHeart.model = g_MagicHeartModels[effect->frame % 7];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (g_BattlePaused) {
         return;

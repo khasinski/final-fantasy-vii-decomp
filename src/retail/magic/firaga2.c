@@ -9,9 +9,10 @@ typedef struct {
     SVECTOR pos;
     s16 padC[2];
     s16 unused10; // set for the ball, never read
-    s16 size;
-    s16 growth; // of the ball and the sparks: how fast they shrink
-    s16 step; // of the sparks' growth. Of the ball: its full size
+    s16 size;     // of the tasks that start the burst and the sparks: the radius
+    s16 growth;   // of the dome and the ring. Of the ball and a spark: how fast they shrink, of the task that starts
+                  // the sparks: how much larger the new ones are
+    s16 step;     // of the sparks' growth. Of the ball: its full size
     s16 pad18[4];
 } MagicFireEffect;
 
@@ -142,11 +143,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= FIRE_FRAMES) {
         level = 0;

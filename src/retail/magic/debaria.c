@@ -3,9 +3,9 @@
 #include "debaria.h"
 
 // A barrier flashes up in front of the target and shatters.
-#define BARRIER_FRAMES 30
+#define BARRIER_LAST_FRAME 30
 #define HIT_FRAME 22
-#define FLASH_FRAMES 3
+#define FLASH_LAST_FRAME 3
 #define FLASH_DISTANCE 250 // in front of the barrier
 typedef struct {
     s16 startFrame;
@@ -52,7 +52,7 @@ void MagicDrawBarrier(void) {
     SHARD_WORK->scale.vx = SHARD_WORK->scale.vy = SHARD_WORK->scale.vz = effect->size;
     ScaleMatrix(&SHARD_WORK->view, &SHARD_WORK->scale);
     g_MagicPrimBuffer = MagicAddBarrier(SHARD_WORK, effect->frame);
-    if (effect->frame >= BARRIER_FRAMES) {
+    if (effect->frame >= BARRIER_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -104,7 +104,7 @@ void MagicDrawFlash(void) {
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= FLASH_FRAMES) {
+    if (effect->frame >= FLASH_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

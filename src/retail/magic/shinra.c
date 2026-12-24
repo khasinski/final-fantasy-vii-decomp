@@ -183,11 +183,7 @@ void MagicUpdateCannon(void) {
         BattlePlaySoundAtActor(0x176, effect->caster, 0);
     }
     if (effect->frame == 155) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == 185) {
         BattleFixedPointRampUpdateInit(0, 10);

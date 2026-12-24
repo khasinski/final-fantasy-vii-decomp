@@ -10,7 +10,7 @@
 
 // Puts a part somewhere near the body of the target.
 #define PLACE_ON_TARGET(child)                                                                                         \
-    BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &(child)->pos);               \
+    BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &(child)->pos);                                  \
     (child)->pos.vx += rand() % 1000 - 500;                                                                            \
     (child)->pos.vy += rand() % 1000 - 500;                                                                            \
     (child)->pos.vz += rand() % 1000 - 500

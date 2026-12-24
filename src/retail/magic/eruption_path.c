@@ -8,9 +8,10 @@
 #ifndef ERUPTION_FLASH_STEP
 #define ERUPTION_FLASH_STEP 4
 #endif
-#define FLASH_FRAMES 16 // to come and to go
+#define FLASH_FRAMES 16 // to come. To go it takes one less, so the level ends a step above 0
 
-// Start the eruption, tint the screen while it lasts and hit the target near its end.
+// Starts the eruption and hits the target, or all of them, once the last particles are up. Some variants tint the
+// screen and shake the camera.
 void MagicUpdatePath(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
 #ifdef ERUPTION_ALL
@@ -34,11 +35,7 @@ void MagicUpdatePath(void) {
 #endif
         if (effect->frame == SPURT_FRAMES) {
 #ifdef ERUPTION_ALL
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
 #else
             BattleQueueTargetImpact(effect->target);
 #endif

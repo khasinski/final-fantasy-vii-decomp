@@ -99,11 +99,7 @@ void MagicUpdateBlasts(void) {
         }
     }
     if (effect->frame == 37) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= 43) {
         effect->startFrame = EFFECT_DONE;

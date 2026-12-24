@@ -3,7 +3,7 @@
 #include "climb.h"
 #include "effect_prims.h"
 
-#define TRAIL_LIFE 40
+#define TRAIL_LIFE 40 // in edges
 #define SWING_FRAMES 15
 #define EDGES_PER_FRAME 4
 #define BLADE_LENGTH 1000 // every edge of the trail is made this long
@@ -32,7 +32,7 @@ void MagicDrawTrail(void) {
     otz = RotAverage4(&effect->edges[-1].hilt, &effect->edges[-1].tip, &effect->edges->hilt, &effect->edges->tip,
                       (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
-        *(u32*)&prim->tag = PRIM_LENGTH(8);
+        prim->tag = PRIM_LENGTH(8);
         DpqColor(&g_MagicTrailColor, olderLevel, (CVECTOR*)&color);
         PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color | G4_CODE_TRANS;
         DpqColor(&g_MagicTrailColor, newerLevel, (CVECTOR*)&color);
@@ -41,14 +41,14 @@ void MagicDrawTrail(void) {
         g_MagicPrimBuffer = prim + 1;
     }
     if (!g_BattlePaused) {
-        effect->frame += 4;
+        effect->frame += EDGES_PER_FRAME;
         if (effect->frame >= TRAIL_LIFE) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-extern SVECTOR g_MagicBladeEnds[2];
+extern MagicBladeEdge g_MagicBladeEnds;
 extern MagicBladeEdge g_MagicTrail[];
 
 // Adds four edges a frame between the last place of the blade and the present one.
@@ -65,8 +65,8 @@ void MagicUpdateTrail(void) {
                                 &g_MagicTrailWork->matrix);
     SetRotMatrix(&g_MagicTrailWork->matrix);
     SetTransMatrix(&g_MagicTrailWork->matrix);
-    RotTrans(&g_MagicBladeEnds[0], &g_MagicTrailWork->hilt, &g_MagicTrailWork->flag);
-    RotTrans(&g_MagicBladeEnds[1], &g_MagicTrailWork->tip, &g_MagicTrailWork->flag);
+    RotTrans(&g_MagicBladeEnds.hilt, &g_MagicTrailWork->hilt, &g_MagicTrailWork->flag);
+    RotTrans(&g_MagicBladeEnds.tip, &g_MagicTrailWork->tip, &g_MagicTrailWork->flag);
     if (effect->startFrame != 0) {
         g_MagicTrailWork->last.hilt = g_MagicTrail[effect->startFrame - 1].hilt;
         g_MagicTrailWork->last.tip = g_MagicTrail[effect->startFrame - 1].tip;
@@ -145,13 +145,13 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
         BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
                                     &g_MagicFlashWork->matrix);
-        g_MagicFlashWork->pos.vx = 0;
-        g_MagicFlashWork->pos.vy = 0;
-        g_MagicFlashWork->pos.vz = -500;
-        ApplyMatrixSV(&g_MagicFlashWork->matrix, &g_MagicFlashWork->pos, &g_MagicFlashWork->pos);
-        child->pos.vx = g_MagicFlashWork->pos.vx + g_MagicFlashWork->matrix.t[0];
-        child->pos.vy = g_MagicFlashWork->pos.vy + g_MagicFlashWork->matrix.t[1];
-        child->pos.vz = g_MagicFlashWork->pos.vz + g_MagicFlashWork->matrix.t[2];
+        g_MagicFlashWork->vector.vx = 0;
+        g_MagicFlashWork->vector.vy = 0;
+        g_MagicFlashWork->vector.vz = -500;
+        ApplyMatrixSV(&g_MagicFlashWork->matrix, &g_MagicFlashWork->vector, &g_MagicFlashWork->vector);
+        child->pos.vx = g_MagicFlashWork->vector.vx + g_MagicFlashWork->matrix.t[0];
+        child->pos.vy = g_MagicFlashWork->vector.vy + g_MagicFlashWork->matrix.t[1];
+        child->pos.vz = g_MagicFlashWork->vector.vz + g_MagicFlashWork->matrix.t[2];
         child->depthBias = -1000;
         BattleFixedPointRampReconfigure(5);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_SWORD_HIT);

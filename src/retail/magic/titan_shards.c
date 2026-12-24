@@ -9,7 +9,7 @@ extern VECTOR g_MagicShardScale;
     pool = MODEL_POOL(desc->model);                                                                                    \
     face.list = (s16*)(pool + desc->model[0]);                                                                         \
     count = *face.list++;                                                                                              \
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);                                                     \
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);                                                           \
     corners[0] = MODEL_VERTEX(pool, face.ft3->v0);                                                                     \
     corners[1] = MODEL_VERTEX(pool, face.ft3->v1);                                                                     \
     corners[2] = MODEL_VERTEX(pool, face.ft3->v2);                                                                     \

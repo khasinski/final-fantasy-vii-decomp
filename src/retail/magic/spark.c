@@ -308,11 +308,7 @@ void MagicUpdate(void) {
         size = 0xA00;
     }
     if (effect->frame == 75) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= 80) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

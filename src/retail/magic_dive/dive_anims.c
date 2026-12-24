@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations of the effect dive.
+// The two shapes of the burst of the effect dive and its animation.
 #include "../magic/effect_data.h"
 #include "../magic/dive.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 640, 256)
+#define TEXTURE_PAGE PAGE(1, 640, 256)
 #define PALETTE_112(row) getClut(112, 487 + (row))
 
+// The vertices of the burst when it begins...
 SVECTOR g_MagicBurstFrom[BURST_VERTICES] = {
     {0, -1669, -1278}, {0, 0, -4484}, {639, -1669, -1107}, {2242, 0, -3883}, {1107, -1669, -639}, {3883, 0, -2242},
     {1278, -1669, 0}, {4484, 0, 0}, {1107, -1669, 639}, {3883, 0, 2242}, {639, -1669, 1107}, {2242, 0, 3883},
@@ -29,6 +30,7 @@ SVECTOR g_MagicBurstFrom[BURST_VERTICES] = {
     {1180, 0, 2045}, {2045, 0, 1180}, {2361, 0, 0}, {2045, 0, -1180}, {1180, 0, -2045}, {0, 0, -2361},
     {-1180, 0, -2045}, {-2045, 0, -1180}, {0, 0, 0},
 };
+// ...and when it has swollen
 SVECTOR g_MagicBurstTo[BURST_VERTICES] = {
     {0, -8663, -2361}, {0, 0, -4484}, {1180, -8663, -2045}, {2242, 0, -3883}, {2045, -8663, -1180}, {3883, 0, -2242},
     {2361, -8663, 0}, {4484, 0, 0}, {2045, -8663, 1180}, {3883, 0, 2242}, {1180, -8663, 2045}, {2242, 0, 3883},

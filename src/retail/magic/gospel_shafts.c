@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
 
-// After the beam, light comes down in shafts, with bright chunks that circle around the middle and a row of flares in
-// front of the screen. Columns of light end it.
-#define CHUNK_FRAMES 30
+// Light comes down in shafts from the whirl of clouds, angels circle around the middle and a row of lens flares
+// lies over the scene. Columns of light at the ground end it.
+#define ANGEL_FRAMES 30
 #define SHAFT_GROW_FRAMES 5
 #define SHAFT_FADE_FRAMES 5
 #define SHAFTS_FRAMES 20
@@ -14,41 +14,41 @@
 #define COLUMN_WIDTH 0x3000
 #define COLUMNS_FRAMES 15
 
-#define CHUNK_VERTICES 259
+#define ANGEL_VERTICES 259
 
-extern SVECTOR g_MagicChunkVertices[CHUNK_VERTICES];
-extern ModelRenderDesc g_MagicChunk;
+extern SVECTOR g_MagicAngelVertices[ANGEL_VERTICES]; // those in its model
+extern ModelRenderDesc g_MagicAngel;
 
-// The shape changes every frame while the chunk flies around the middle.
-void MagicDrawChunk(void) {
+// It flies around the middle and flaps its wings: every frame it takes the next of the ANGEL_SHAPES.
+void MagicDrawAngel(void) {
     SVECTOR unused = {0, 0, 0, 0}; // the original reserves this space
-    SVECTOR* vertex = g_MagicChunkVertices;
+    SVECTOR* vertex = g_MagicAngelVertices;
     MagicGospelEffect* effect = CURRENT_EFFECT;
     SVECTOR* source;
     s32 i;
 
-    source = g_MagicChunkShapes[effect->startFrame];
-    for (i = 0; i < CHUNK_VERTICES; i++) {
+    source = g_MagicAngelShapes[effect->startFrame];
+    for (i = 0; i < ANGEL_VERTICES; i++) {
         *vertex++ = *source++;
     }
-    RotMatrixYXZ(&effect->angles, &g_MagicChunkWork->matrix);
-    g_MagicChunkWork->matrix.t[0] = effect->pos.vx * rsin(effect->angles.vy) >> 12;
-    g_MagicChunkWork->matrix.t[1] = effect->pos.vy;
-    g_MagicChunkWork->matrix.t[2] = effect->pos.vx * rcos(effect->angles.vy) >> 12;
-    g_MagicChunkWork->scale.vx = g_MagicChunkWork->scale.vy = g_MagicChunkWork->scale.vz = 0x100;
-    ScaleMatrix(&g_MagicChunkWork->matrix, &g_MagicChunkWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicChunkWork->matrix, &g_MagicChunkWork->matrix);
-    SetRotMatrix(&g_MagicChunkWork->matrix);
-    SetTransMatrix(&g_MagicChunkWork->matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicChunk, g_cDb->ot, 12, g_MagicPrimBuffer);
+    RotMatrixYXZ(&effect->angles, &g_MagicAngelWork->matrix);
+    g_MagicAngelWork->matrix.t[0] = effect->pos.vx * rsin(effect->angles.vy) >> 12;
+    g_MagicAngelWork->matrix.t[1] = effect->pos.vy;
+    g_MagicAngelWork->matrix.t[2] = effect->pos.vx * rcos(effect->angles.vy) >> 12;
+    g_MagicAngelWork->scale.vx = g_MagicAngelWork->scale.vy = g_MagicAngelWork->scale.vz = 0x100;
+    ScaleMatrix(&g_MagicAngelWork->matrix, &g_MagicAngelWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicAngelWork->matrix, &g_MagicAngelWork->matrix);
+    SetRotMatrix(&g_MagicAngelWork->matrix);
+    SetTransMatrix(&g_MagicAngelWork->matrix);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicAngel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= CHUNK_FRAMES) {
+        if (effect->frame >= ANGEL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         } else {
             effect->pos.vy += effect->pos.vz;
             effect->angles.vy += effect->spin;
-            effect->startFrame = (effect->startFrame + 1) % CHUNK_SHAPES;
+            effect->startFrame = (effect->startFrame + 1) % ANGEL_SHAPES;
         }
     }
 }
@@ -113,7 +113,7 @@ void MagicAddShafts(void) {
 extern ModelRenderDesc g_MagicFlare;
 extern MATRIX g_MagicFlareMatrix;
 
-// Flies as far as its angles say and fades there.
+// A disc in front of the camera: its place is not turned by the view. It moves by its angles and fades there.
 void MagicDrawFlare(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;

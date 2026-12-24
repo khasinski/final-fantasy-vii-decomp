@@ -9,6 +9,8 @@
 #define COMET_FRAMES 15
 #endif
 
+#define SPARK_FLIGHT_FRAMES 6 // until a spark is on the path of the comet
+
 // One layout for the tasks of comet and cometeo.
 typedef struct {
     // Of the controller of comet: the target; of cometeo: the next entry of the hit list. Of a rock: its bounces.
@@ -17,7 +19,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     u8 angle[4]; // of a rock, 256 to the turn
-    u8 spin[4];
+    u8 spin[4]; // the same in a frame, without a sign
     s16 scale;
     s16 shape;
 } MagicCometEffect;

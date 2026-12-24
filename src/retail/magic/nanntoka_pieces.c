@@ -163,11 +163,11 @@ void MagicAddPieces(MagicSceneWork* work) {
                 gte_ldv0(&work->vertices[3]);
                 gte_rtps();
                 n = g_MagicPieces[i][j].textureLeft;
-                *(u32*)&poly->r0 = 0x808080;
-                *(u32*)&poly->u0 = n;
-                *(u32*)&poly->u1 = g_MagicPieces[i][j].textureRight;
-                *(u32*)&poly->u2 = n + 0x800;
-                *(u32*)&poly->u3 = n + 0x808;
+                PRIM_WORD(poly->r0) = 0x808080;
+                PRIM_WORD(poly->u0) = n;
+                PRIM_WORD(poly->u1) = g_MagicPieces[i][j].textureRight;
+                PRIM_WORD(poly->u2) = n + 0x800;
+                PRIM_WORD(poly->u3) = n + 0x808;
                 gte_stsxy(&poly->x3);
                 setlen(poly, 9);
                 setcode(poly, PRIM_POLY_FT4);

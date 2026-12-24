@@ -116,8 +116,8 @@ typedef struct {
     SetRotMatrix(&(work)->matrix);                                                                                     \
     SetTransMatrix(&(work)->matrix);                                                                                   \
     prim = MagicProjectTriG3();                                                                                        \
-    *(u32*)&(prim)->r0 = innerColor;                                                                                   \
-    *(u32*)&(prim)->r1 = *(u32*)&(prim)->r2 = outerColor
+    PRIM_WORD((prim)->r0) = innerColor;                                                                                \
+    PRIM_WORD((prim)->r1) = PRIM_WORD((prim)->r2) = outerColor
 
 extern Vahamut2Effect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;

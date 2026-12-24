@@ -2,13 +2,13 @@
 
 #include "graviga2.h"
 
-// Demi 3: the air is sucked in from all around, a dark sphere swallows the targets
-// and it bursts in rings of sparks.
+// Demi 3: a dark sphere swallows the targets and sucks in sparks from all around. When it shrinks, the rings of sparks
+// around it are thrown off and dark shock waves spread.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // or the rotation
+    SVECTOR velocity; // of a ring or a shock wave: its rotation
     u8 pad[12];
 } MagicGravityEffect;
 
@@ -25,31 +25,26 @@ typedef struct {
 
 typedef struct {
     SVECTOR point;
-    MATRIX matrix;
-} MagicRingWork;
-
-typedef struct {
-    SVECTOR point;
     SVECTOR rotation;
     MATRIX matrix;
 } MagicSparkWork;
 
 #define TUNNEL_WORK ((MagicTunnelWork*)0x1F800000)
-#define RING_WORK ((MagicRingWork*)0x1F800000)
+#define RING_WORK ((VectorWork*)0x1F800000)
 #define SPARK_WORK ((MagicSparkWork*)0x1F800000)
 
 // Frames of the attack
 #define SPHERE_FRAME 4
 #define TUNNEL_FRAME 10
-#define SHELLS_FRAME 54
+#define SHOCKWAVES_FRAME 54
 #define HIT_FRAME 69
-#define DARK_FRAMES 4
+#define STAGE_FADE_FRAMES 4
 
-// The tunnel and the sphere come, stay and go.
+// The tunnel fades in, stays and fades out; the sphere grows, stays and shrinks.
 #define TUNNEL_IN_FRAMES 15
 #define TUNNEL_FRAMES 30
 #define TUNNEL_OUT_FRAMES 10
-#define SPHERE_FADE_FRAMES 15
+#define SPHERE_GROW_FRAMES 15
 #define SPHERE_FRAMES 35
 #define SPHERE_SCALE 0x3000
 
@@ -60,8 +55,8 @@ typedef struct {
 #define RING_GROW_FRAMES 5
 #define RING_FRAMES 20
 #define RING_COUNT 3
-#define SHELL_FRAMES 15
-#define SHELLS_FRAMES 16
+#define SHOCKWAVE_FRAMES 15
+#define SHOCKWAVES_FRAMES 16
 
 extern MagicGravityEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicTunnel;
@@ -71,10 +66,10 @@ extern CVECTOR g_MagicSparkColor;
 extern ModelRenderDesc g_MagicSphere;
 extern SpriteRenderDesc g_MagicLightning;
 extern VECTOR g_MagicLightningScale;
-extern VECTOR g_MagicLightningMirror;
-extern ModelRenderDesc g_MagicShell;
-extern s32 g_MagicLightningFrames[];
-extern s32 g_MagicDepth;
+extern VECTOR g_MagicLightningTurned; // by half a circle
+extern ModelRenderDesc g_MagicShockwave;
+extern s32 g_MagicLightningFrames[]; // the frameCount of its animation
+extern s32 g_MagicDepth; // brings the sphere forward by its radius
 
 void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 otLen, void* prim);
 
@@ -186,7 +181,7 @@ void MagicDrawThrownSpark(void) {
 void MagicDrawSparkRing(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MagicGravityEffect* spark;
-    SVECTOR* point = &RING_WORK->point;
+    SVECTOR* point = &RING_WORK->vector;
     MATRIX* matrix = &RING_WORK->matrix;
     s32 frame;
     s32 radius;
@@ -195,7 +190,7 @@ void MagicDrawSparkRing(void) {
 
     frame = effect->frame;
     if (frame < RING_GROW_FRAMES) {
-        radius = frame * (RING_RADIUS / RING_GROW_FRAMES);
+        radius = frame * RING_RADIUS / RING_GROW_FRAMES;
     } else if ((frame -= RING_GROW_FRAMES) < RING_FRAMES) {
         radius = RING_RADIUS;
     } else {
@@ -254,6 +249,7 @@ void MagicUpdateSparks(void) {
         return;
     }
     frame = effect->frame;
+    // Sparks are sucked in for 15 frames. When the last ones have arrived, the rings begin.
     if (frame < 15) {
         for (i = 0; i < 2; i++) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSuckedSpark)];
@@ -272,7 +268,7 @@ void MagicUpdateSparks(void) {
             spark->velocity.vy = -point->vy / (SUCK_FADE_FRAMES + SUCK_FRAMES);
             spark->velocity.vz = -point->vz / (SUCK_FADE_FRAMES + SUCK_FRAMES);
         }
-    } else if ((frame -= 15) >= 10) {
+    } else if ((frame -= 15) >= SUCK_FADE_FRAMES + SUCK_FRAMES) {
         for (i = 0; i < RING_COUNT; i++) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkRing)];
             spark->pos = g_MagicCenter;
@@ -293,25 +289,25 @@ void MagicDrawSphere(void) {
     s32 size;
 
     frame = effect->frame;
-    if (frame < SPHERE_FADE_FRAMES) {
-        size = frame * SPHERE_SCALE / SPHERE_FADE_FRAMES;
-    } else if ((frame -= SPHERE_FADE_FRAMES) < SPHERE_FRAMES) {
+    if (frame < SPHERE_GROW_FRAMES) {
+        size = frame * SPHERE_SCALE / SPHERE_GROW_FRAMES;
+    } else if ((frame -= SPHERE_GROW_FRAMES) < SPHERE_FRAMES) {
         size = SPHERE_SCALE;
-    } else if ((frame -= SPHERE_FRAMES) < SPHERE_FADE_FRAMES) {
-        size = -(frame * SPHERE_SCALE) / SPHERE_FADE_FRAMES + SPHERE_SCALE;
+    } else if ((frame -= SPHERE_FRAMES) < SPHERE_GROW_FRAMES) {
+        size = -(frame * SPHERE_SCALE) / SPHERE_GROW_FRAMES + SPHERE_SCALE;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     g_MagicDepth = -(size * 500) >> 12;
-    matrix = BattleSetBillboardMatrix(&effect->pos, (s16)size, g_MagicDepth);
+    matrix = BattleSetBillboardMatrix(&effect->pos, (s16)size, g_MagicDepth); // the compiler needs the cast
     *scaled = *matrix;
     ScaleMatrix(scaled, &g_MagicLightningScale);
     SetRotMatrix(scaled);
     g_MagicLightning.frameIndex = effect->frame % g_MagicLightningFrames[0];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
     *scaled = *matrix;
-    ScaleMatrix(scaled, &g_MagicLightningMirror);
+    ScaleMatrix(scaled, &g_MagicLightningTurned);
     SetRotMatrix(scaled);
     g_MagicLightning.frameIndex = (effect->frame + 5) % g_MagicLightningFrames[0];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
@@ -322,7 +318,7 @@ void MagicDrawSphere(void) {
     }
 }
 
-void MagicDrawShell(void) {
+void MagicDrawShockwave(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = SCRATCH_SCALE;
@@ -330,9 +326,9 @@ void MagicDrawShell(void) {
 
     frame = effect->frame;
     if (frame < 1) {
-        g_MagicShell.color = 0;
-    } else if ((frame -= 1) < SHELL_FRAMES) {
-        g_MagicShell.color = (frame << 12) / SHELL_FRAMES;
+        g_MagicShockwave.color = 0;
+    } else if ((frame -= 1) < SHOCKWAVE_FRAMES) {
+        g_MagicShockwave.color = (frame << 12) / SHOCKWAVE_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -347,27 +343,27 @@ void MagicDrawShell(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-void MagicUpdateShells(void) {
+void MagicAddShockwaves(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
-    MagicGravityEffect* shell;
+    MagicGravityEffect* shockwave;
 
     if (g_BattlePaused) {
         return;
     }
     if (!(effect->frame & 3)) {
-        shell = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShell)];
-        shell->pos = g_MagicCenter;
-        shell->velocity.vx = (rand() & 0x3FF) - 0x200;
-        shell->velocity.vy = 0;
-        shell->velocity.vz = (rand() & 0x3FF) - 0x200;
+        shockwave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
+        shockwave->pos = g_MagicCenter;
+        shockwave->velocity.vx = (rand() & 0x3FF) - 0x200;
+        shockwave->velocity.vy = 0;
+        shockwave->velocity.vz = (rand() & 0x3FF) - 0x200;
     }
-    if (++effect->frame >= SHELLS_FRAMES) {
+    if (++effect->frame >= SHOCKWAVES_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -381,7 +377,7 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
+        BattleFixedPointRampUpdateInit(0x800, STAGE_FADE_FRAMES);
         g_BattleStageTint.color.b = g_BattleStageTint.color.g = g_BattleStageTint.color.r = 0x80;
     }
     if (effect->frame == SPHERE_FRAME) {
@@ -395,8 +391,8 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnel)];
         child->pos = g_MagicCenter;
     }
-    if (effect->frame == SHELLS_FRAME) {
-        BattleEffectRegister(MagicUpdateShells);
+    if (effect->frame == SHOCKWAVES_FRAME) {
+        BattleEffectRegister(MagicAddShockwaves);
     }
     if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

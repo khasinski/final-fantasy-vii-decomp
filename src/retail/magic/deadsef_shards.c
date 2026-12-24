@@ -4,7 +4,7 @@
 
 // Every face of the actor becomes a shard. One after the other, in the order of their z, they come loose, drift
 // along z while they narrow to a streak and turn white, and then fly off along z.
-#define FALL_TIME 40 // of one shard, until it is white
+#define DRIFT_TIME 40 // of one shard, until it is white
 #define LEAVE_TIME 20
 #define ACTOR_LENGTH 3700 // along z
 #define SPLIT_TIME 450 // between the first shard and the last one
@@ -14,14 +14,8 @@ typedef struct {
     s32 flag;
 } MagicSplitWork;
 
-typedef struct {
-    SVECTOR angles; // later the place of a shard relative to the actor
-    VECTOR scale;
-    MATRIX matrix;
-} MagicFallWork;
-
 extern MagicSplitWork* g_MagicSplitWork;
-extern MagicFallWork* g_MagicFallWork;
+extern ModelWork* g_MagicFallWork; // rotation: later the place of a shard relative to the actor
 extern MATRIX* g_MagicActorView;
 extern ModelRenderDesc g_MagicActorDesc;
 
@@ -36,7 +30,7 @@ extern ModelRenderDesc g_MagicActorDesc;
     for (i = 0; i < count; i++) {                                                                                      \
         vertices = &face.kind->v0;                                                                                     \
         for (j = 0; j < numCorners; j++) {                                                                             \
-            RotTrans(MODEL_VERTEX(pool, vertices[j]), &g_MagicSplitWork->world[j], (long*)&g_MagicSplitWork->flag);    \
+            RotTrans(MODEL_VERTEX(pool, vertices[j]), &g_MagicSplitWork->world[j], &g_MagicSplitWork->flag);           \
         }                                                                                                              \
         g_MagicShardPos[index].vx = CENTRE(vx);                                                                        \
         g_MagicShardPos[index].vy = CENTRE(vy);                                                                        \
@@ -96,29 +90,29 @@ void MagicMoveShards(s32 now) {
     s32 j;
     s32 time;
 
-    g_MagicFallWork->angles.vz = g_MagicFallWork->angles.vx = g_MagicFallWork->angles.vy = 0;
-    RotMatrixYXZ(&g_MagicFallWork->angles, &g_MagicFallWork->matrix);
+    g_MagicFallWork->rotation.vz = g_MagicFallWork->rotation.vx = g_MagicFallWork->rotation.vy = 0;
+    RotMatrixYXZ(&g_MagicFallWork->rotation, &g_MagicFallWork->matrix);
     g_MagicFallWork->scale.vz = g_MagicFallWork->scale.vx = g_MagicFallWork->scale.vy = 0x1000;
     ScaleMatrix(&g_MagicFallWork->matrix, &g_MagicFallWork->scale);
     for (i = 0; i < DEAD_SHARDS; i++) {
         time = now - g_MagicShardStart[i].time;
         if (time >= 0) {
-            if (time < FALL_TIME) {
+            if (time < DRIFT_TIME) {
                 g_MagicShardStart[i].speed = (g_MagicShardStart[i].speed * 15 >> 4) - 5;
                 g_MagicShardPos[i].vz += g_MagicShardStart[i].speed;
-                g_MagicFallWork->angles.vx = g_MagicShardPos[i].vx - g_MagicActorPos.vx;
-                g_MagicFallWork->angles.vy = g_MagicShardPos[i].vy - g_MagicActorPos.vy;
-                ApplyMatrixSV(&g_MagicFallWork->matrix, &g_MagicFallWork->angles, &g_MagicFallWork->angles);
-                g_MagicShardPos[i].vx = g_MagicFallWork->angles.vx + g_MagicActorPos.vx;
-                g_MagicShardPos[i].vy = g_MagicFallWork->angles.vy + g_MagicActorPos.vy;
+                g_MagicFallWork->rotation.vx = g_MagicShardPos[i].vx - g_MagicActorPos.vx;
+                g_MagicFallWork->rotation.vy = g_MagicShardPos[i].vy - g_MagicActorPos.vy;
+                ApplyMatrixSV(&g_MagicFallWork->matrix, &g_MagicFallWork->rotation, &g_MagicFallWork->rotation);
+                g_MagicShardPos[i].vx = g_MagicFallWork->rotation.vx + g_MagicActorPos.vx;
+                g_MagicShardPos[i].vy = g_MagicFallWork->rotation.vy + g_MagicActorPos.vy;
                 for (j = 0; j < 4; j++) {
                     g_MagicShards[i].corners[j].vx = g_MagicShards[i].corners[j].vx * 15 >> 4;
                     g_MagicShards[i].corners[j].vy = g_MagicShards[i].corners[j].vy * 15 >> 4;
                 }
                 g_MagicShards[i].corners[0].vz += 20;
                 g_MagicShards[i].corners[2].vz -= 20;
-                g_MagicShardFade[i] = time * 0x1000 / FALL_TIME;
-            } else if ((time -= FALL_TIME) < LEAVE_TIME) {
+                g_MagicShardFade[i] = time * 0x1000 / DRIFT_TIME;
+            } else if ((time -= DRIFT_TIME) < LEAVE_TIME) {
                 g_MagicShardPos[i].vz -= 500;
             } else if (time == LEAVE_TIME) {
                 for (j = 0; j < 4; j++) {

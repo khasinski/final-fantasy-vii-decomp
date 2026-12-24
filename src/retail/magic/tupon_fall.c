@@ -117,7 +117,7 @@ void MagicDrawHoles(void) {
                       (long*)&g_MagicHoleWork->interp, (long*)&g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
             *(u32*)poly = PRIM_LENGTH(5);
-            *(u32*)&poly->r0 = PRIM_POLY_F4 << 24;
+            PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
             AddPrim(&g_cDb->ot[0xFFF], poly);
             poly++;
         }
@@ -126,7 +126,7 @@ void MagicDrawHoles(void) {
                       (long*)&g_MagicHoleWork->interp, (long*)&g_MagicHoleWork->flags);
         if (!(g_MagicHoleWork->flags & GTE_CLIP_FLAGS)) {
             *(u32*)poly = PRIM_LENGTH(5);
-            *(u32*)&poly->r0 = PRIM_POLY_F4 << 24;
+            PRIM_WORD(poly->r0) = PRIM_POLY_F4 << 24;
             AddPrim(&g_cDb->ot[0xFFF], poly);
             poly++;
         }

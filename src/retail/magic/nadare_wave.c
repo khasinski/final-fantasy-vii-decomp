@@ -41,7 +41,7 @@ void MagicDrawWave(void) {
         }
         effect->pos.vz += effect->velocity.vz;
         effect->velocity.vz -= g_MagicSide * 15;
-        g_BattleCameraTarget.vy += 0x40 - (s16)(effect->frame % 2) * 0x80;
+        g_BattleCameraTarget.vy += 0x40 - (effect->frame % 2) * 0x80;
         effect->frame++;
         if (effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -87,11 +87,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame == 90) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {

@@ -126,11 +126,7 @@ void MagicUpdate(void) {
         BattleFixedPointRampUpdateInit(0, 16);
     }
     if (effect->frame == 60) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {

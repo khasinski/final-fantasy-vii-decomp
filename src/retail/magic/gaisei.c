@@ -13,20 +13,20 @@ typedef struct {
     SVECTOR pos;
     SVECTOR velocity;
     s16 pad14[3];
-    s16 type;
-    s16 slot;
+    s16 type; // of a puff: its animation; of the debris: its sprite
+    s16 slot; // the actor that falls
     s16 caster;
 } MagicMeteorEffect;
 
 #define SHARD_COUNT 112
 #define FLIGHT_FRAMES 10
-#define BLAST_FRAMES 15
+#define BLAST_FRAMES 15 // of the glow too
 #define SWELL_FRAMES 30
 #define SPLASH_FRAMES 30
 #define GROUND_FRAMES 50
 #define SHAKE_FRAMES 40
 #define UPDATE_FRAMES 112
-#define TREMOR_FRAMES 6 // while the meteor flies
+#define TREMOR_FRAMES 6 // as the meteor sets off
 
 // Frames of the attack
 #define METEOR_FRAME 32
@@ -39,7 +39,7 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicRestPositions[NUM_BATTLE_ACTOR];
 extern s16 g_MagicNearestVertices[NUM_BATTLE_ACTOR];
-extern s32 g_MagicGroundModel[]; // the shape between the two below
+extern s32 g_MagicGroundModel[]; // its shape moves from g_MagicGroundFrom to g_MagicGroundTo
 
 extern SpriteRenderDesc g_MagicSmoke;
 #ifdef RETAIL_JP
@@ -80,7 +80,7 @@ void MagicDrawSmoke(void) {
     }
 }
 
-// The meteor itself isn't drawn, only the smoke and the debris it leaves.
+// The meteor itself isn't drawn, only the flames, the smoke and the debris it leaves.
 void MagicUpdateMeteor(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     MagicMeteorEffect* child;
@@ -207,13 +207,13 @@ void MagicUpdateFall(void) {
     }
 }
 
-// Finds the vertex of the ground under each actor.
+// Keeps the place of each actor and finds the vertex of the ground nearest to it.
 void MagicFindVertices(void) {
     VECTOR actor;
     VECTOR vertex;
     VECTOR square;
     s32* model = g_MagicGroundModel;
-    s16 count = (s16)model[0] / 8;
+    s16 count = (s16)model[0] / 8; // reads the low half: with MODEL_VERTEX_COUNT it does not match
     SVECTOR* vertices = MODEL_VERTICES(model);
     SVECTOR* ground;
     u32 nearest;
@@ -371,6 +371,7 @@ void MagicDrawGround(void) {
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         g_MagicGround.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+        // Over 0xFF in the first five frames: that runs over into the command, whose lowest bit draws the texture raw.
         g_MagicGround.color = (GROUND_FRAMES - effect->frame) * 0x10;
         RotMatrixYXZ(&g_MagicGroundAngles, &spin);
         RotMatrixX((effect->frame - SWELL_FRAMES) * 400, &spin);
@@ -429,6 +430,7 @@ void MagicDrawGround(void) {
     }
 }
 
+// A white flash of two frames, while the camera shakes evenly for all of SHAKE_FRAMES.
 void MagicDrawFlash(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
 
@@ -439,7 +441,7 @@ void MagicDrawFlash(void) {
         if (g_MagicFlashLevel > 0) {
             g_MagicFlashLevel -= 0x40;
         }
-        g_BattleCameraTarget.vy += 0x20 - (s16)(effect->frame % 2) * 0x40;
+        g_BattleCameraTarget.vy += 0x20 - effect->frame % 2 * 0x40;
         effect->frame++;
         if (effect->frame == SHAKE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -447,7 +449,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-// Less and less while the meteor flies.
+// Less and less in the first frames of the meteor's flight.
 void MagicShakeCamera(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     s32 level;
@@ -455,7 +457,7 @@ void MagicShakeCamera(void) {
 
     if (!g_BattlePaused) {
         level = TREMOR_FRAMES - effect->frame;
-        side = (1 - (s16)(effect->frame % 2) * 2) * 10;
+        side = (1 - effect->frame % 2 * 2) * 10;
         g_BattleCameraTarget.vy += level * side;
         effect->frame++;
         if (effect->frame == TREMOR_FRAMES) {

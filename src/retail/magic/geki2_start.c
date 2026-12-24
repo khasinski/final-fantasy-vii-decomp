@@ -15,7 +15,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
     g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
     g_AkaoCmd.params[1] = 0x173;
-    g_AkaoCmd.params[2] = 0x7C;
+    g_AkaoCmd.params[2] = SFX_EXPLOSION;
     AkaoExec();
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);

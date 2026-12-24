@@ -11,6 +11,7 @@ SpriteRenderDesc g_MagicBurst = {&g_FleaBurstAnim, {128, 128, 128, SPRITE_POLY_T
 SpriteRenderDesc g_MagicFlareGlow = {&g_FleaFlareGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGlint = {&g_FleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSpark = {&g_FleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+// The directions of the sparks. The last four are not used: there are FLARE_BURST_COUNT.
 s16 g_MagicSparkPitch[] = {
     0, -800, -420, 200, -550, 310, 540, -190, -650, 40, -140, 230, -240, 350, -430, 630, -210, -720, 190, 450, -310,
     620, -390, 230, -260, 520, -610, 390, -730, 510, -490, 360, 40, 125, -225, 325, -455, -825, 15, 300, -515, -325,

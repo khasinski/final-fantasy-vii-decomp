@@ -95,11 +95,7 @@ void MagicUpdateHado(void) {
             }
         }
         if (effect->frame == IMPACT_FRAME) {
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    BattleQueueTargetImpact(i);
-                }
-            }
+            HIT_TARGETS();
 #ifndef HADO_LATE_AIM
             BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
 #endif

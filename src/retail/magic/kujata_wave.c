@@ -29,7 +29,7 @@ void MagicInitWaveGrid(void) {
             angle = j << 8;
             nextAngle = (j + 1) << 8;
             for (k = 0; k < 2; k++) {
-                *(u32*)&quad->prims[k].tag = PRIM_LENGTH(9);
+                quad->prims[k].tag = PRIM_LENGTH(9);
                 quad->prims[k].u0 = ((radius * rsin(angle)) >> 12) + 128;
                 quad->prims[k].v0 = ((radius * rcos(angle)) >> 12) + 128;
                 quad->prims[k].u1 = ((radius * rsin(nextAngle)) >> 12) + 128;
@@ -127,7 +127,7 @@ void MagicUpdateWave(void) {
                                 (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
                                 &g_MagicWaveWork->p, &g_MagicWaveWork->flag);
                 if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
-                    *(u32*)&quad->prims[g_MagicWaveQuadPage].r0 = *(u32*)&color;
+                    PRIM_WORD(quad->prims[g_MagicWaveQuadPage].r0) = *(u32*)&color;
                     AddPrim(&g_cDb->ot[g_MagicWaveWork->otz >> 2], &quad->prims[g_MagicWaveQuadPage]);
                 }
             }

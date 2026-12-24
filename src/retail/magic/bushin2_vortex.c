@@ -37,7 +37,7 @@ void MagicDrawVortex(s16 alpha) {
         otz = RotTransPers4(&a, &b, &c, &d, (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p,
                             &flag);
         if (otz > 0) {
-            *(s32*)&prim->tag = PRIM_LENGTH(9);
+            prim->tag = PRIM_LENGTH(9);
             PRIM_WORD(prim->r0) = color | FT4_CODE_TRANS;
             prim->u1 = i * 8 + 8;
             u = i * 8 + 8;

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations of the effect flame.
+// The fire of the effect flame: its animation, its descriptor and the place where it is drawn, in the scratchpad.
 #include "../magic/effect_data.h"
 
 static struct {

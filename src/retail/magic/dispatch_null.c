@@ -3,7 +3,7 @@
 
 void MagicStart(s32 targetMask, s32 caster);
 
-// This overlay has no data of its own to return.
+// For overlays that return a pointer, but have no data of their own.
 void* MagicDispatch(s32 targetMask, s32 caster) {
     MagicStart(targetMask, caster);
     return NULL;

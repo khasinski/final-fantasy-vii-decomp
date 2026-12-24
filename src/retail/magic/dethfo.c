@@ -15,7 +15,7 @@ typedef struct {
     s16 spinY;
     s16 angleZ;
     s16 spinZ;
-    s16 size;
+    s16 size; // in MagicUpdateDeath: the radius of the target
     s16 radius;
     s16 pad1C[2];
 } MagicDeathEffect;
@@ -23,7 +23,7 @@ typedef struct {
 extern MagicDeathEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSphere[];
-extern s16 g_MagicSines[1025]; // the first quarter
+extern s16 g_MagicSineTable[1025]; // the first quarter
 extern s32 g_MagicTarget;
 
 void MagicDrawSpark(void) {
@@ -94,6 +94,7 @@ void MagicDrawSphere(void) {
                 spark->pos.vx += rand() % width - radius;
                 spark->pos.vy += rand() % width - radius;
                 spark->pos.vz += rand() % width - radius;
+                // The cast is needed by the compiler: without it the code differs.
                 spark->size = ((s16)(rand() % 4096 + 0x800) * size) >> 12;
             }
         }
@@ -108,14 +109,14 @@ s32 MagicSine(s32 angle) {
     angle &= 0xFFF;
     if (angle < 0x800) {
         if (angle < 0x400) {
-            return g_MagicSines[angle];
+            return g_MagicSineTable[angle];
         }
-        return g_MagicSines[0x800 - angle];
+        return g_MagicSineTable[0x800 - angle];
     }
     if (angle >= 0xC00) {
-        return -g_MagicSines[0x1000 - angle];
+        return -g_MagicSineTable[0x1000 - angle];
     }
-    return -g_MagicSines[angle - 0x800];
+    return -g_MagicSineTable[angle - 0x800];
 }
 
 // The picture, line after line, each moved along a wave.
@@ -131,9 +132,9 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
 
     line = g_MagicPrimBuffer;
     color = (grey << 16) + (grey << 8) + grey;
-    x = 77;
+    x = (320 - PICTURE_SIZE) / 2;
     y = 0;
-    uv = getClut(768, 255) << 16;
+    uv = PALETTE_256(0) << 16;
     size = (2 << 16) | PICTURE_SIZE;
     for (i = 0; i < PICTURE_SIZE; i++, line++) {
         if (amplitude != 0) {
@@ -143,16 +144,16 @@ void MagicDrawWave(s32 amplitude, s32 step, s32 angle, s32 grey) {
             offset = 0;
         }
         line->y0 = y++;
-        *(s32*)&line->u0 = uv;
+        PRIM_WORD(line->u0) = uv;
         uv += 0x100;
-        *(s32*)&line->r0 = color;
+        PRIM_WORD(line->r0) = color;
         line->x0 = x + offset;
-        *(s32*)&line->w = size;
+        PRIM_WORD(line->w) = size;
         setlen(line, 4);
         setcode(line, PRIM_SPRT | PRIM_TRANS);
         addPrim(&g_cDb->ot[4], line);
     }
-    SetDrawMode((DR_MODE*)line, 0, 1, TPAGE(1, 1, 768, 0), 0);
+    SetDrawMode((DR_MODE*)line, 0, 1, PAGE_256(1, 768, 0), 0);
     addPrim(&g_cDb->ot[4], line);
     g_MagicPrimBuffer = (DR_MODE*)line + 1;
 }

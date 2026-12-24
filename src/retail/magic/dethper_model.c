@@ -5,7 +5,7 @@
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicShards[emblem][faces]
-#define FADE_START 4
+#define FADE_START 4 // frames after the model broke
 
 // Every face flies along its normal.
 #define SET_SHARD()                                                                                                    \
@@ -22,9 +22,9 @@
         SHARD.offset.vx = SHARD.offset.vy = SHARD.offset.vz = 0;                                                       \
         OuterProduct12(&work->edges[0], &work->edges[1], &work->normal);                                               \
         VectorNormal(&work->normal, &work->normal);                                                                    \
-        SHARD.velocity.vx = (u32)(work->normal.vx * 3) >> 5;                                                           \
-        SHARD.velocity.vy = (u32)(work->normal.vy * 3) >> 5;                                                           \
-        SHARD.velocity.vz = (u32)(work->normal.vz * 3) >> 5;                                                           \
+        SHARD.velocity.vx = (work->normal.vx * 384) >> 12;                                                             \
+        SHARD.velocity.vy = (work->normal.vy * 384) >> 12;                                                             \
+        SHARD.velocity.vz = (work->normal.vz * 384) >> 12;                                                             \
     }
 
 #define MOVE_SHARD()                                                                                                   \

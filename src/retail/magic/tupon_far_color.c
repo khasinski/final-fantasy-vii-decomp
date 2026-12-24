@@ -16,7 +16,7 @@ void MagicCycleFarColor(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        t = ((s16)(frame % FAR_COLOR_FRAMES) << 12) / FAR_COLOR_FRAMES;
+        t = ((frame % FAR_COLOR_FRAMES) << 12) / FAR_COLOR_FRAMES;
         from = frame / FAR_COLOR_FRAMES;
         from %= FAR_COLOR_COUNT;
         to = (from + 1) % FAR_COLOR_COUNT;

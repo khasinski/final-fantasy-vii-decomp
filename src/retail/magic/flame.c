@@ -84,7 +84,7 @@ void MagicDrawFlames(void) {
             count++;
         }
     }
-    if (count == 0 && g_BattleEffectCount < 3) {
+    if (count == 0 && g_BattleEffectCount < 3) { // only this task and MagicFlipPage are left
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -97,6 +97,7 @@ void MagicClearFlames(void) {
     }
 }
 
+// Gives NULL when all are in use. MagicAddFlames does not check that: two streams start no more than 144.
 MagicFlame* MagicAddFlame(void) {
     s32 i;
 
@@ -112,7 +113,7 @@ MagicFlame* MagicAddFlame(void) {
 
 void MagicAddFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
     MagicFlame* flame;
-    s32 length;
+    s32 scale; // 0x1000: as far as the target
     s32 i;
 
     for (i = 0; i < count; i++) {
@@ -121,10 +122,10 @@ void MagicAddFlames(SVECTOR* pos, SVECTOR* direction, s32 frame, s32 count) {
         flame->pos.vx = pos->vx + (rand() % 200 - 100);
         flame->pos.vy = pos->vy + (rand() % 200 - 100);
         flame->pos.vz = pos->vz + (rand() % 200 - 100);
-        length = ((rsin((frame << 12) / 6) << 10) >> 12) + 0xE00 + rand() % 0x400;
-        flame->reach.vx = (direction->vx * length) >> 12;
-        flame->reach.vy = (direction->vy * length) >> 12;
-        flame->reach.vz = (direction->vz * length) >> 12;
+        scale = ((rsin((frame << 12) / 6) << 10) >> 12) + 0xE00 + rand() % 0x400;
+        flame->reach.vx = (direction->vx * scale) >> 12;
+        flame->reach.vy = (direction->vy * scale) >> 12;
+        flame->reach.vz = (direction->vz * scale) >> 12;
         flame->height = 0;
         flame->speed = 75;
         flame->lift = -(rand() % 15 + 5);

@@ -1,16 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "flare_spell.h"
 
-#ifndef FLARE_FADE_FRAME
-#define FLARE_FADE_FRAME 16
-#endif
-
 extern s16 g_MagicGlintFrames[];
 extern SpriteRenderDesc g_MagicFlareGlow;
 extern SpriteRenderDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicSpark;
 
-// A disc of red light on the ground.
+// A disc of red light on the ground. Super Flare has MagicDrawFlareDisc instead and never starts it.
 void MagicDrawFlareGlow(void) {
     MagicFlareEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -32,12 +28,12 @@ void MagicDrawFlareGlow(void) {
     SetTransMatrix(&matrix);
     level = 128;
     if (effect->frame >= FLARE_FADE_FRAME) {
-        level -= (effect->frame - FLARE_FADE_FRAME) * 16;
+        level -= (effect->frame - FLARE_FADE_FRAME) * (128 / FLARE_FADE_FRAMES);
     }
     g_MagicFlareGlow.color.r = g_MagicFlareGlow.color.g = g_MagicFlareGlow.color.b = level;
     g_MagicFlareGlow.frameIndex = 0;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlareGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= FLARE_FADE_FRAME + 8) {
+    if (effect->frame >= FLARE_FADE_FRAME + FLARE_FADE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -65,7 +61,7 @@ void MagicDrawFlareGlint(void) {
 
 void MagicDrawFlareSpark(void) {
     MagicFlareSpark* effect = (MagicFlareSpark*)CURRENT_EFFECT;
-    s32 duration = 14;
+    s32 lastFrame = 14;
     s32 level;
     s16 size;
     s32 time;
@@ -80,14 +76,14 @@ void MagicDrawFlareSpark(void) {
         }
         g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = level;
     } else {
-        duration = 7;
+        lastFrame = 7;
         time = effect->frame;
         size = 0x2000 - (time << 9);
         g_MagicSpark.frameIndex = time;
     }
     BattleSetBillboardMatrix(&effect->pos, size, effect->depthBias);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= duration) {
+    if (effect->frame >= lastFrame) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

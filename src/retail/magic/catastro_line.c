@@ -3,21 +3,22 @@
 #include "effect_prims.h"
 
 #define GROW_FRAMES 3
-#define SHRINK_FRAMES 3
+#define BACK_FRAMES 3
 
 typedef struct {
     SVECTOR p0;
     SVECTOR p1;
-    s32 pad[8];
+    MATRIX pad10;
     s32 otz;
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
 } CatastroLineWork;
 
 extern CatastroLineWork* g_MagicLineWork;
 extern MATRIX g_MagicBeamView;
 
-// A white line shoots from its start (pos) to its end (velocity): the head arrives first, then the tail follows.
+// A white line grows from its start (pos) to its end (velocity), then once more from the end back to the start: the
+// tail does not follow the head, as t falls where it should rise.
 void MagicDrawLine(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -34,8 +35,8 @@ void MagicDrawLine(void) {
         g_MagicLineWork->p1.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
     } else {
         frame -= GROW_FRAMES;
-        if (frame < SHRINK_FRAMES) {
-            t = 0x1000 - ((frame << 12) / SHRINK_FRAMES);
+        if (frame < BACK_FRAMES) {
+            t = 0x1000 - ((frame << 12) / BACK_FRAMES);
             g_MagicLineWork->p0.vx = effect->pos.vx + (((effect->velocity.vx - effect->pos.vx) * t) >> 12);
             g_MagicLineWork->p0.vy = effect->pos.vy + (((effect->velocity.vy - effect->pos.vy) * t) >> 12);
             g_MagicLineWork->p0.vz = effect->pos.vz + (((effect->velocity.vz - effect->pos.vz) * t) >> 12);
@@ -48,14 +49,14 @@ void MagicDrawLine(void) {
         }
     }
 
-    line = (LINE_F2*)g_BattlePrim;
+    line = g_BattlePrim;
     SetRotMatrix(&g_MagicBeamView);
     SetTransMatrix(&g_MagicBeamView);
 
     g_MagicLineWork->otz = RotTransPers3(
         &g_MagicLineWork->p0, &g_MagicLineWork->p1, &g_MagicLineWork->p1,
         (long*)&line->x0, (long*)&line->x1, (long*)&line->x1,
-        (long*)&g_MagicLineWork->p, (long*)&g_MagicLineWork->flag
+        &g_MagicLineWork->p, &g_MagicLineWork->flag
     );
 
     if ((g_MagicLineWork->flag & GTE_CLIP_FLAGS) == 0) {

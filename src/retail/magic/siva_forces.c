@@ -80,9 +80,9 @@ void MagicDrawDot(SVECTOR* pos) {
         SetPolyF4(poly);
         setRGB0(poly, 255, 255, 255);
         setSemiTrans(poly, 1);
-        *(s32*)&poly->x1 = *(s32*)&poly->x0 + 2;
-        *(s32*)&poly->x2 = *(s32*)&poly->x0 + 0x20000;
-        *(s32*)&poly->x3 = *(s32*)&poly->x0 + 0x20002;
+        PRIM_WORD(poly->x1) = PRIM_WORD(poly->x0) + 2;
+        PRIM_WORD(poly->x2) = PRIM_WORD(poly->x0) + 0x20000;
+        PRIM_WORD(poly->x3) = PRIM_WORD(poly->x0) + 0x20002;
         AddPrim(&g_cDb->ot[otz >> 2], poly++);
     }
     g_BattlePrim = poly;

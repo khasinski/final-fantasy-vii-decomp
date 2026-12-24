@@ -65,11 +65,11 @@ void MagicBuildWave(void) {
             u0 = u0 * 255 / 8;
             u1 = u1 * 255 / 8;
             for (k = 0; k < 2; k++) {
-                *(u32*)&cell->prims[k].tag = PRIM_LENGTH(12);
-                *(u32*)&cell->prims[k].r0 = PRIM_POLY_GT4 << 24 | 0x808080;
-                *(u32*)&cell->prims[k].r1 = PRIM_POLY_GT4 << 24 | 0x808080;
-                *(u32*)&cell->prims[k].r2 = PRIM_POLY_GT4 << 24 | 0x808080;
-                *(u32*)&cell->prims[k].r3 = PRIM_POLY_GT4 << 24 | 0x808080;
+                cell->prims[k].tag = PRIM_LENGTH(12);
+                PRIM_WORD(cell->prims[k].r0) = PRIM_POLY_GT4 << 24 | 0x808080;
+                PRIM_WORD(cell->prims[k].r1) = PRIM_POLY_GT4 << 24 | 0x808080;
+                PRIM_WORD(cell->prims[k].r2) = PRIM_POLY_GT4 << 24 | 0x808080;
+                PRIM_WORD(cell->prims[k].r3) = PRIM_POLY_GT4 << 24 | 0x808080;
                 cell->prims[k].u0 = u0;
                 cell->prims[k].v0 = i * 8;
                 cell->prims[k].u1 = u1;
@@ -172,9 +172,9 @@ void MagicDrawWave(void) {
                             (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3, &g_MagicWaveWork->depthCue,
                             &g_MagicWaveWork->flag);
             if (!(g_MagicWaveWork->flag & GTE_CLIP_FLAGS)) {
-                *(u32*)&cell->prims[g_MagicWaveBuffer].r0 = *(u32*)&cell->prims[g_MagicWaveBuffer].r1 =
+                PRIM_WORD(cell->prims[g_MagicWaveBuffer].r0) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r1) =
                     *(u32*)&g_MagicWaveGrid->colors[i];
-                *(u32*)&cell->prims[g_MagicWaveBuffer].r2 = *(u32*)&cell->prims[g_MagicWaveBuffer].r3 =
+                PRIM_WORD(cell->prims[g_MagicWaveBuffer].r2) = PRIM_WORD(cell->prims[g_MagicWaveBuffer].r3) =
                     *(u32*)&g_MagicWaveGrid->colors[i + 1];
                 AddPrim(&g_cDb->ot[g_MagicWaveWork->depth >> 2], &cell->prims[g_MagicWaveBuffer]);
             }

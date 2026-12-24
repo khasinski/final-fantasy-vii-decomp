@@ -85,7 +85,7 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
                             (long*)&prim->x2, (long*)&prim->x3, (long*)&p, (long*)&flag);
         if (otz > 0) {
             prim->tag = PRIM_LENGTH(9);
-            *(s32*)&prim->r0 = color;
+            PRIM_WORD(prim->r0) = color;
             prim->u0 = prim->u2 = 0x80;
             prim->u1 = prim->u3 = 0xFF;
             prim->v0 = prim->v1 = i * 127 / BAND_PARTS;

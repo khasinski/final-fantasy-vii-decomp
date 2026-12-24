@@ -48,7 +48,7 @@ void MagicDrawClockFace(void) {
         if (effect->frame == CLOCK_STRIKE_FRAME) {
             BattleQueueTargetImpact(effect->target);
         }
-        if (effect->frame < 4) {
+        if (effect->frame < FACE_GROWTH_FRAMES) {
             effect->scale += effect->growth;
         }
         if (effect->frame >= CLOCK_STRIKE_FRAME) {

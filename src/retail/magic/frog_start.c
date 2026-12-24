@@ -22,7 +22,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattleFixedPointRampUpdateInit(0x1000, SKY_FADE_FRAMES);
+    BattleFixedPointRampUpdateInit(0x1000, STAGE_FADE_FRAMES);
     g_BattleStageTint.color.r = 0x18;
     g_BattleStageTint.color.g = 0x10;
     g_BattleStageTint.color.b = 0;

@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect echoes, after its pictures and models.
+// The animations, descriptors and settings of the effect echoes, after its pictures.
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
+#define TEXTURE_PAGE PAGE(1, 768, 0)
 
 PuffAnim g_MagicPuffFrames = PUFF_ANIM(0, TEXTURE_PAGE, PALETTE(0));
 

@@ -40,7 +40,7 @@ void MagicBuildGround(void) {
             angle = j << 8;
             for (k = 0; k < 2; k++) {
                 tile->prims[k].tag = PRIM_LENGTH(9);
-                *(u32*)&tile->prims[k].r0 = FT4_GREY;
+                PRIM_WORD(tile->prims[k].r0) = FT4_GREY;
                 tile->prims[k].u0 = (radius * rsin(angle) >> 12) + GROUND_CENTER;
                 tile->prims[k].v0 = (radius * rcos(angle) >> 12) + GROUND_CENTER;
                 tile->prims[k].u1 = (radius * rsin(nextAngle) >> 12) + GROUND_CENTER;

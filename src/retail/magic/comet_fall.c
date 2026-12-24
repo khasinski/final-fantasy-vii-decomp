@@ -69,9 +69,9 @@ void MagicUpdateTarget(void) {
     if (frame >= COMET_FRAMES && frame < COMET_FRAMES + BURST_FRAMES) {
         for (i = 0; i < 1; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
-            child->pos.vx = (s16)(effect->pos.vx - 1000) + rand() % 2000;
+            child->pos.vx = effect->pos.vx + (rand() % 2000 - 1000);
             child->pos.vy = -(rand() % 1000);
-            child->pos.vz = (s16)(effect->pos.vz - 1000) + rand() % 2000;
+            child->pos.vz = effect->pos.vz + (rand() % 2000 - 1000);
         }
     }
     if (frame == COMET_FRAMES + BURST_FRAMES) {

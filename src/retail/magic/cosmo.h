@@ -8,9 +8,9 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // of a streak
     s16 angle;
-    s16 kind;
+    s16 kind; // of a rock: its model
     s16 pad18[3];
     s16 caster; // never read
 } MagicCosmoEffect;
@@ -22,7 +22,7 @@ extern MATRIX g_MagicBurstBasis;
 void MagicDrawFlash(void);
 void MagicDrawGlint(void);
 void MagicDrawRock(void);
-void MagicDrawSphere(void);
+void MagicDrawShockwave(void);
 void MagicDrawBeam(void);
 void MagicDrawPillar(void);
 void MagicDrawStreak(void);

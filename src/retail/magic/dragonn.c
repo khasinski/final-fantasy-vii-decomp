@@ -15,10 +15,10 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 spin;
-    s16 size;
+    s16 size; // of the disc: the full one; of the task that starts the rings: that of the closing ones
     s16 growth; // for each frame; of a closing ring: how fast it shrinks
-    s16 scale; // of the task that opens the rings: the size of the rings that open up
-    s16 shrink; // for each frame; of the task that opens the rings: how fast these grow
+    s16 scale; // of the task that starts the rings: the size of those that open up
+    s16 shrink; // for each frame; of the task that starts the rings: how fast the opening ones grow
     s16 ring;
     s16 pad1A[3];
 } MagicDragonEffect;
@@ -197,6 +197,7 @@ void MagicUpdateRings(void) {
     if (g_BattlePaused) {
         return;
     }
+    // After the last ring this reads behind the end of the frames, a mistake of the original without effect.
     if (effect->frame == g_MagicRingFrames[effect->ring] && effect->ring < RING_COUNT) {
         if (effect->ring < CLOSING_RINGS) {
             ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClosingRing)];

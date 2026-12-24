@@ -11,7 +11,7 @@ typedef struct {
     u_long* ot;
     s32 otLen;
     POLY_G3* prim;
-    u32 tpage; // in the upper half
+    u32 tpage; // in the upper half; not read
     s32 opz;
     s32 pad18;
     s32 otz;

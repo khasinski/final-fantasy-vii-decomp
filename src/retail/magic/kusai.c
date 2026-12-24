@@ -69,11 +69,7 @@ void MagicUpdateSmoke(void) {
         g_MagicNextPuff = puff;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

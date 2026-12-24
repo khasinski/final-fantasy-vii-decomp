@@ -133,11 +133,7 @@ void MagicUpdateBreath(void) {
         level = FADE_LEVEL;
     }
     if (effect->frame == IMPACT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame >= BREATH_FRAMES) {
         level = 0;

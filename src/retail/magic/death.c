@@ -2,15 +2,16 @@
 #include "death.h"
 #include "attack_target.h"
 
-// The reaper: smoke gathers in front of the target, the scythe comes down on it or sweeps over a group (the trail of
-// the blade is in death_swing.c and death_trail.c), and the smoke drifts apart.
+// The reaper: smoke gathers where he will stand, the scythe comes down on the target or sweeps over a group (the
+// trail of the blade is in death_swing.c and death_trail.c), and the smoke drifts apart.
 #define REAPER_FRAME 30
 #define PUFFS_END 96
 #define DEATH_FRAMES 103
 #define BRIGHTEN_FRAME 95
 #define DARK_FRAMES 10
 #define DARK_LEVEL 0x800
-#define PUFF_FRAMES 11 // of the animations
+#define PUFF_LAST_FRAME 11 // of the animations
+#define PUFFS_PER_FRAME 4
 #define PUFF_SCALE 0x12AA
 
 // Frames of the reaper himself.
@@ -31,11 +32,11 @@ typedef struct {
     SVECTOR pos;
     s16 angle;
     s16 spin;
-    s16 size;     // of the reaper: how far from the target
-    s16 distance; // from pos. Of the reaper: puffs for each frame
+    s16 size;     // of a puff. MagicUpdateDeath: from the target or the caster to the reaper, nothing reads it
+    s16 distance; // of a puff: from pos. MagicUpdateDeath: how many puffs come in a frame
     s16 fall;
-    s16 speed;
-    s16 index; // first puff. Of the reaper: has a group to hit
+    s16 speed; // of the distance
+    s16 index; // of the first puff. MagicUpdateDeath: the reaper sweeps over a group
     s16 pad1A[3];
 } MagicDeathEffect;
 
@@ -50,7 +51,7 @@ extern SpriteRenderDesc g_MagicPuffOut;
 extern SpriteRenderDesc g_MagicPuffRing;
 extern SpriteRenderDesc g_MagicPuffIn;
 
-// The reaper stands before a single target.
+// The reaper stands before a single target. Unlike the smoke he does not stop while the battle is paused.
 void MagicUpdateDeathOne(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -102,7 +103,7 @@ void MagicUpdateDeathOne(void) {
     effect->frame++;
 }
 
-// He stands before the caster and faces the group.
+// He stands before the caster and faces the group. He does not stop for a pause either.
 void MagicUpdateDeathGroup(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
@@ -135,11 +136,7 @@ void MagicUpdateDeathGroup(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((1 << i) & g_MagicTargets) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_HIT);
     }
     if (effect->frame >= REAPER_FRAMES) {
@@ -171,7 +168,7 @@ void MagicUpdateDeathGroup(void) {
                                                                                                                        \
         desc.frameIndex = effect->frame;                                                                               \
         puff = effect->index;                                                                                          \
-        for (i = 0; i < 4; i++) {                                                                                      \
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {                                                                        \
             if (!g_BattlePaused) {                                                                                     \
                 delta.vx = to.vx - from.vx;                                                                            \
                 delta.vy = to.vy - from.vy;                                                                            \
@@ -187,7 +184,7 @@ void MagicUpdateDeathGroup(void) {
                 puff = 0;                                                                                              \
             }                                                                                                          \
         }                                                                                                              \
-        if (effect->frame >= PUFF_FRAMES) {                                                                            \
+        if (effect->frame >= PUFF_LAST_FRAME) {                                                                        \
             effect->startFrame = EFFECT_DONE;                                                                          \
         }                                                                                                              \
         if (!g_BattlePaused) {                                                                                         \
@@ -221,7 +218,7 @@ void MagicDrawPuffRing(void) {
     pos.vz += effect->pos.vz;
     matrix = BattleSetBillboardMatrix(&pos, effect->size, 0);
     ADD_PUFF(g_MagicPuffRing);
-    if (effect->frame >= PUFF_FRAMES) {
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -263,7 +260,7 @@ void MagicUpdateDeath(void) {
         puff = g_MagicPuffCursor;
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffsIn)].index = puff;
         scale = PUFF_SCALE;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {
             size = rand() % 0x1000 + 0x800;
             g_MagicPuffs[puff].vx = effect->pos.vx + rand() % 1800 - 900;
             g_MagicPuffs[puff].vy = effect->pos.vy - 2650;
@@ -295,8 +292,8 @@ void MagicUpdateDeath(void) {
         puff = g_MagicPuffCursor;
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffsOut)].index = puff;
         scale = PUFF_SCALE;
-        if (++effect->distance >= 5) {
-            effect->distance = 5;
+        if (++effect->distance >= PUFFS_PER_FRAME + 1) { // MagicDrawPuffsOut never draws the fifth
+            effect->distance = PUFFS_PER_FRAME + 1;
         }
         for (i = 0; i < effect->distance; i++) {
             size = rand() % 0xC00 + 0x700;

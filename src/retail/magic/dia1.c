@@ -12,11 +12,13 @@ typedef struct {
     s16 spinX;
     s16 angleZ;
     s16 spinZ;
-    s16 size; // of sparkles: which of them to draw; of the trick: how wide the target is
+    s16 size; // of sparkles and bursts: the first of them to draw; of the trick: how far around the target they appear
     s16 pad1E;
 } MagicGemEffect;
 
 #define SPARKLE_COUNT 200
+#define SPARKLES 4 // that one task draws
+#define BURSTS 2
 #define GEM_FRAMES 30
 #define GEM_FADE_FRAME 24
 #define HIT_FRAME 35
@@ -46,7 +48,7 @@ void MagicDrawSparkles(void) {
     s32 sparkle;
     s32 i;
 
-    DRAW_SPARKLES(g_MagicSparkle, 4);
+    DRAW_SPARKLES(g_MagicSparkle, SPARKLES);
     if (effect->frame >= 2) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -60,7 +62,7 @@ void MagicDrawBursts(void) {
     s32 sparkle;
     s32 i;
 
-    DRAW_SPARKLES(g_MagicBurst, 2);
+    DRAW_SPARKLES(g_MagicBurst, BURSTS);
     if (effect->frame >= 7) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -125,8 +127,8 @@ void MagicUpdateTrick(void) {
     MagicGemEffect* effect;
     MagicGemEffect* child;
     VECTOR direction;
-    s32 value; // which way a gem turns, then the next sparkle
-    s32 range;
+    s32 value; // which way and how fast a gem turns, then the next sparkle
+    s32 range; // the speed of a gem, then half the width
     s32 spin;
     s32 size;
     s32 height;
@@ -169,7 +171,7 @@ void MagicUpdateTrick(void) {
         range = 0x100;
         width = 0x200;
         size = 0x1400;
-        for (i = 0; i < 2; i++) {
+        for (i = 0; i < BURSTS; i++) {
             g_MagicSparkles[value].vx = effect->pos.vx + (rand() % width - range);
             g_MagicSparkles[value].vy = effect->pos.vy + (rand() % width - range);
             g_MagicSparkles[value].vz = effect->pos.vz + (rand() % width - range);
@@ -188,7 +190,7 @@ void MagicUpdateTrick(void) {
         width = range * 2;
         size = 0x1400;
         height = -effect->pos.vy;
-        for (i = 0; i < 4; i++) {
+        for (i = 0; i < SPARKLES; i++) {
             g_MagicSparkles[value].vx = effect->pos.vx + (rand() % width - range);
             g_MagicSparkles[value].vy = effect->pos.vy + rand() % height;
             g_MagicSparkles[value].vz = effect->pos.vz + (rand() % width - range);

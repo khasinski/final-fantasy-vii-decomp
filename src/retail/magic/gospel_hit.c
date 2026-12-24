@@ -2,13 +2,14 @@
 #include "gospel.h"
 #include "effect_prims.h"
 
+#define BURST_COLORS 3
+#define BURST_RANGE 800
+#define HIT_FRAMES 15
+
 extern SpriteAnim g_MagicBurstFrames;
 extern SpriteRenderDesc g_MagicBurst;
 extern CVECTOR g_MagicBurstColor;
-extern CVECTOR g_MagicBurstFarColors[3];
-
-#define BURST_RANGE 800
-#define HIT_FRAMES 15
+extern CVECTOR g_MagicBurstFarColors[BURST_COLORS];
 
 // Rises and takes on one of three colours. startFrame holds which one.
 void MagicDrawBurst(void) {
@@ -19,7 +20,7 @@ void MagicDrawBurst(void) {
     g_MagicBurst.frameIndex = frame;
     SetFarColor(g_MagicBurstFarColors[effect->startFrame].r, g_MagicBurstFarColors[effect->startFrame].g,
                 g_MagicBurstFarColors[effect->startFrame].b);
-    DpqColor(&g_MagicBurstColor, fade, (CVECTOR*)&g_MagicBurst.color);
+    DpqColor(&g_MagicBurstColor, fade, &g_MagicBurst.color);
     g_MagicBurst.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -500);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -41,7 +42,7 @@ void MagicUpdateTarget(void) {
     if (!g_BattlePaused) {
         for (i = 0; i < 1; i++) {
             burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
-            burst->startFrame = rand() % 3;
+            burst->startFrame = rand() % BURST_COLORS;
             burst->pos.vx = effect->pos.vx - (BURST_RANGE - rand() % (BURST_RANGE * 2));
             burst->pos.vy = effect->pos.vy - (BURST_RANGE - rand() % (BURST_RANGE * 2));
             burst->pos.vz = effect->pos.vz - (BURST_RANGE - rand() % (BURST_RANGE * 2));

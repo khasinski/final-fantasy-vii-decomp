@@ -9,14 +9,14 @@
     DpqColor((CVECTOR*)&color, level, (CVECTOR*)&out)
 
 #define SET_SEGMENT(prim, xyA, xyB, lastA, lastB, colorA, colorB, lastColorA, lastColorB)                              \
-    *(s32*)&prim->x0 = xyA;                                                                                            \
-    *(s32*)&prim->x1 = xyB;                                                                                            \
-    *(s32*)&prim->x2 = lastA;                                                                                          \
-    *(s32*)&prim->x3 = lastB;                                                                                          \
-    *(s32*)&prim->r0 = colorA;                                                                                         \
-    *(s32*)&prim->r1 = colorB;                                                                                         \
-    *(s32*)&prim->r2 = lastColorA;                                                                                     \
-    *(s32*)&prim->r3 = lastColorB;                                                                                     \
+    PRIM_WORD(prim->x0) = xyA;                                                                                         \
+    PRIM_WORD(prim->x1) = xyB;                                                                                         \
+    PRIM_WORD(prim->x2) = lastA;                                                                                       \
+    PRIM_WORD(prim->x3) = lastB;                                                                                       \
+    PRIM_WORD(prim->r0) = colorA;                                                                                      \
+    PRIM_WORD(prim->r1) = colorB;                                                                                      \
+    PRIM_WORD(prim->r2) = lastColorA;                                                                                  \
+    PRIM_WORD(prim->r3) = lastColorB;                                                                                  \
     setPolyG4(prim);                                                                                                   \
     setSemiTrans(prim, 1)
 
@@ -138,8 +138,8 @@ void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {
 
     depth = RotTransPers(from, (long*)&prim->x0, &depthCue, &flag);
     RotTransPers(to, (long*)&prim->x1, &depthCue, &flag);
-    *(s32*)&prim->r0 = color;
-    *(s32*)&prim->r1 = color;
+    PRIM_WORD(prim->r0) = color;
+    PRIM_WORD(prim->r1) = color;
     setLineG2(prim);
     setSemiTrans(prim, 1);
     addPrim(&g_cDb->ot[depth >> 2], prim);

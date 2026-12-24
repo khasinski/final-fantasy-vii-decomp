@@ -57,10 +57,10 @@ void MagicDrawDebris(void) {
     u8 v;
 
     if (frame < 5) {
-        *(u32*)&poly->r0 = FT4_GREY;
+        PRIM_WORD(poly->r0) = FT4_GREY;
     } else if ((frame -= 5) < 5) {
         grey = ((0x1000 - (frame << 12) / 5) * 0x80) >> 12;
-        *(u32*)&poly->r0 = FT4_CODE_TRANS | grey | grey << 8 | grey << 16;
+        PRIM_WORD(poly->r0) = FT4_CODE_TRANS | grey | grey << 8 | grey << 16;
     } else {
         effect->size = EFFECT_DONE;
         return;

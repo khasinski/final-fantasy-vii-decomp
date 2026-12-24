@@ -27,10 +27,10 @@ void MagicUpdateMorph(void) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 16; j++) {
                 g_MagicMorphStripes[i][j].tag = PRIM_LENGTH(8);
-                *(u32*)&g_MagicMorphStripes[i][j].r0 = G4_CODE_TRANS | 0xFFC040;
-                *(u32*)&g_MagicMorphStripes[i][j].r1 = 0;
-                *(u32*)&g_MagicMorphStripes[i][j].r2 = G4_CODE_TRANS | 0xFFC040;
-                *(u32*)&g_MagicMorphStripes[i][j].r3 = 0;
+                PRIM_WORD(g_MagicMorphStripes[i][j].r0) = G4_CODE_TRANS | 0xFFC040;
+                PRIM_WORD(g_MagicMorphStripes[i][j].r1) = 0;
+                PRIM_WORD(g_MagicMorphStripes[i][j].r2) = G4_CODE_TRANS | 0xFFC040;
+                PRIM_WORD(g_MagicMorphStripes[i][j].r3) = 0;
                 if (j > 0) {
                     CatPrim(&g_MagicMorphStripes[i][j - 1], &g_MagicMorphStripes[i][j]);
                 }
@@ -71,7 +71,7 @@ void MagicUpdateMorph(void) {
     SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_BattlePrim);
     g_MagicMorphFlashColor.cd = PRIM_TILE;
-    *(s32*)&g_MagicMorphFlash[g_MagicMorphFlashIndex].r0 = *(s32*)&g_MagicMorphFlashColor;
+    PRIM_WORD(g_MagicMorphFlash[g_MagicMorphFlashIndex].r0) = *(s32*)&g_MagicMorphFlashColor;
     AddPrim(&g_cDb->ot[0xFFF], &g_MagicMorphFlash[g_MagicMorphFlashIndex]);
     g_MagicMorphFlashIndex ^= 1;
     if (!g_BattlePaused) {

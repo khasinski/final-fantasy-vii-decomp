@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Animations of the effect garyu.
+// The animation of the smoke of the effect garyu.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
+#define TEXTURE_PAGE PAGE(1, 832, 0)
 
 SPRITE_ANIM(16) g_GaryuSmokeAnim = {
     SPRITE_ANIM_MARK, 16, {

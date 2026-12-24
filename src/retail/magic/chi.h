@@ -14,7 +14,7 @@ typedef struct {
 extern MagicDashEffect g_BattleEffectSlots[];
 
 #define ROUND_COUNT 10
-extern s16 g_MagicRoundFrames[ROUND_COUNT + 2];
+extern s16 g_MagicRoundFrames[ROUND_COUNT + 2]; // the last but one is the end of the last round
 extern s16 g_MagicHitFrames[ROUND_COUNT];
 
 #endif

@@ -67,7 +67,7 @@ void MagicDrawFeather(void) {
             p, flag);
         if (!(*flag & GTE_CLIP_FLAGS)) {
             prim->tag = PRIM_LENGTH(5);
-            *(u32*)&prim->r0 = (PRIM_POLY_F4 | PRIM_TRANS) << 24 | 0x408080;
+            PRIM_WORD(prim->r0) = (PRIM_POLY_F4 | PRIM_TRANS) << 24 | 0x408080;
             AddPrim(&g_cDb->ot[*otz >> 2], prim);
             prim++;
         }

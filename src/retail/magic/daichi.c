@@ -3,35 +3,36 @@
 #include "effect_data.h"
 #include "effect_prims.h"
 
-// Two ribbons of light wind in towards the target along the ground, then up around it, and leave sparkles behind.
+// Two ribbons of light, one each way round, wind in towards the target along the ground, then up around it, and leave
+// sparkles behind.
 #define RIBBON_LENGTH 21
 #define RIBBON_HALF_WIDTH 100
 #define RIBBON_RADIUS 3000
 #define RIBBON_SPEED 83
-#define RIBBON_ARC 128000 // how far a point goes: divided by the radius it is the angle
+#define RIBBON_ARC 128000 // how far a point goes in a step: divided by the radius it is the angle
 
 // A ribbon takes two steps a frame.
 #define CLOSE_STEPS 30
 #define RISE_STEPS 60
 #define RISE_HEIGHT 2000
-#define SHRINK_STEP 40 // of the rise: the ribbon gets shorter from here on
+#define SHRINK_STEP 40 // of the rise: the ribbon gets shorter after it
 
 #define SPARKLE_SPREAD 300
-#define HIT_FRAME 15
+#define HIT_FRAME 15 // the ribbons have closed in
 
-#define RIBBON_TPAGE TPAGE(0, 1, 832, 0)
+#define RIBBON_TPAGE PAGE(1, 832, 0)
 #define UV(u, v) ((v) << 8 | (u))
 
 // The ribbon's latest points; next is where the coming one goes.
 typedef struct {
     s16 next;
-    s16 count;
+    s16 count; // of the quads between them
     SVECTOR points[RIBBON_LENGTH];
 } MagicRibbon;
 
 typedef struct {
     s16 startFrame; // of the attack: its target
-    s16 frame;
+    s16 frame; // of a ribbon: its step
     MagicRibbon* ribbon;
     SVECTOR pos;
     s16 radius;
@@ -76,7 +77,6 @@ void MagicDrawSparkle(void) {
 void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
     POLY_FT4* poly;
     s32 shade;
-    s32 missing;
     s32 index;
     s32 next;
     s32 i;
@@ -85,8 +85,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
     SetTransMatrix(&g_BattleWorldView.m);
     shade = (level * 0x80) >> 12;
     g_MagicRibbonWork->color = FT4_CODE_TRANS | (shade << 16) | (shade << 8) | shade;
-    missing = ribbon->count - RIBBON_LENGTH;
-    index = (ribbon->next - missing - 1) % RIBBON_LENGTH;
+    index = (ribbon->next + RIBBON_LENGTH - ribbon->count - 1) % RIBBON_LENGTH;
     poly = g_MagicPrimBuffer;
     for (i = 0; i < ribbon->count; i++) {
         g_MagicRibbonWork->vertices[0].vx = ribbon->points[index].vx;
@@ -109,24 +108,24 @@ void MagicDrawRibbon(MagicRibbon* ribbon, s32 level) {
                         &g_MagicRibbonWork->flag);
         if (!(g_MagicRibbonWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(9);
-            *(s32*)&poly->r0 = g_MagicRibbonWork->color;
+            PRIM_WORD(poly->r0) = g_MagicRibbonWork->color;
             if (i == 0) {
-                *(u16*)&poly->u0 = UV(64, 63);
-                *(u16*)&poly->u1 = UV(127, 63);
-                *(u16*)&poly->u2 = UV(64, 0);
-                *(u16*)&poly->u3 = UV(127, 0);
+                PRIM_HALF(poly->u0) = UV(64, 63);
+                PRIM_HALF(poly->u1) = UV(127, 63);
+                PRIM_HALF(poly->u2) = UV(64, 0);
+                PRIM_HALF(poly->u3) = UV(127, 0);
             } else if (i == ribbon->count - 1) {
-                *(u16*)&poly->u0 = UV(64, 0);
-                *(u16*)&poly->u1 = UV(127, 0);
-                *(u16*)&poly->u2 = UV(64, 63);
-                *(u16*)&poly->u3 = UV(127, 63);
+                PRIM_HALF(poly->u0) = UV(64, 0);
+                PRIM_HALF(poly->u1) = UV(127, 0);
+                PRIM_HALF(poly->u2) = UV(64, 63);
+                PRIM_HALF(poly->u3) = UV(127, 63);
             } else {
-                *(u16*)&poly->u0 = UV(0, 0);
-                *(u16*)&poly->u1 = UV(63, 0);
-                *(u16*)&poly->u2 = UV(0, 63);
-                *(u16*)&poly->u3 = UV(63, 63);
+                PRIM_HALF(poly->u0) = UV(0, 0);
+                PRIM_HALF(poly->u1) = UV(63, 0);
+                PRIM_HALF(poly->u2) = UV(0, 63);
+                PRIM_HALF(poly->u3) = UV(63, 63);
             }
-            poly->clut = getClut(128, 481);
+            poly->clut = PALETTE(1);
             poly->tpage = RIBBON_TPAGE;
             AddPrim(&g_cDb->ot[g_MagicRibbonWork->otz >> 2], poly);
             poly++;

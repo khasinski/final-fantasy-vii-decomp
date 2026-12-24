@@ -92,13 +92,13 @@ void MagicUpdateQuake(void) {
             child->speed = g_MagicRingScales[i] / 3;
         }
     }
-    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END && effect->frame % 3 == 0) {
+    if (effect->frame >= BREAK_FRAME && effect->frame < SPREAD_END && effect->frame % 3 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawColumn)];
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;
     }
-    if ((u16)effect->frame >= BREAK_FRAME && (u16)effect->frame < SPREAD_END) {
+    if (effect->frame >= BREAK_FRAME && effect->frame < SPREAD_END) {
         radius = effect->frame * 360;
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawStone)];
@@ -161,11 +161,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (effect->frame < SHAKE_FRAMES) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;

@@ -31,7 +31,7 @@ void MagicInitHalves(SVECTOR* pos, s32 slope) {
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
             g_MagicHalves[i][j].tag = PRIM_LENGTH(9);
-            *(u32*)&g_MagicHalves[i][j].r0 = FT4_GREY;
+            PRIM_WORD(g_MagicHalves[i][j].r0) = FT4_GREY;
             g_MagicHalves[i][j].tpage = TPAGE(2, 1, 768, 0);
             g_MagicHalves[i][j].u0 = g_MagicHalves[i][j].u2 = 0;
             g_MagicHalves[i][j].u1 = g_MagicHalves[i][j].u3 = 0xFF;

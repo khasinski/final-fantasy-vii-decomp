@@ -17,7 +17,7 @@
 // Of the flakes
 #define SPAWN_FRAMES 20
 #define FLAKES_PER_FRAME 3
-#define FLAKE_FADE_FRAMES 5
+#define FLAKE_APPEAR_FRAMES 5
 #define SINK_FRAMES 25 // counted from the first flakes, so that all rush at the same time
 #define RUSH_FRAMES 5
 
@@ -57,7 +57,7 @@ typedef struct {
     s32 flag;
 } MagicFlakeWork;
 
-// Scratchpad work areas
+// Scratchpad work area
 #define FLAKE_WORK ((MagicFlakeWork*)0x1F800000)
 
 extern MagicFreezeEffect g_BattleEffectSlots[];
@@ -81,8 +81,8 @@ void MagicDrawFlake(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
-    if (effect->frame < FLAKE_FADE_FRAMES) {
-        g_MagicFlake.color.r = g_MagicFlake.color.g = g_MagicFlake.color.b = (effect->frame << 7) / FLAKE_FADE_FRAMES;
+    if (effect->frame < FLAKE_APPEAR_FRAMES) {
+        g_MagicFlake.color.r = g_MagicFlake.color.g = g_MagicFlake.color.b = (effect->frame << 7) / FLAKE_APPEAR_FRAMES;
     } else {
         g_MagicFlake.color.r = g_MagicFlake.color.g = g_MagicFlake.color.b = 128;
     }

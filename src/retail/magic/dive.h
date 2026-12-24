@@ -23,6 +23,6 @@ extern SVECTOR g_MagicBurstFrom[BURST_VERTICES];
 extern SVECTOR g_MagicBurstTo[BURST_VERTICES];
 
 #define HIT_COUNT 6
-extern s16 g_MagicHitFrames[HIT_COUNT];
+extern s16 g_MagicDiveFrames[HIT_COUNT]; // when each dive begins
 
 #endif

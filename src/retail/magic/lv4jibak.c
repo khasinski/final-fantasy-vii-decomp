@@ -143,9 +143,9 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
         work->points[1].vz += (length * work->vectors[1].vz) >> 12;
         work->otz = RotTransPers3(&work->points[0], &work->points[1], &arc->nodes[first].pos, (long*)&prim->x0,
                                   (long*)&prim->x1, (long*)&prim->x2, (long*)&work->p, (long*)&work->flag);
-        *(s32*)&prim->r0 = 0x02030A;
-        *(s32*)&prim->r1 = work->vectors[0].vx & 0x1F1F3F;
-        *(s32*)&prim->r2 = 0x0E0E24;
+        PRIM_WORD(prim->r0) = 0x02030A;
+        PRIM_WORD(prim->r1) = work->vectors[0].vx & 0x1F1F3F;
+        PRIM_WORD(prim->r2) = 0x0E0E24;
         setPolyG3(prim);
         setSemiTrans(prim, 1);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
@@ -194,7 +194,7 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
         *(long*)&prim->x1 = work->corners[next & 3];
         *(long*)&prim->x2 = work->lastCorners[i];
         *(long*)&prim->x3 = work->lastCorners[next & 3];
-        *(s32*)&prim->r0 = color;
+        PRIM_WORD(prim->r0) = color;
         setPolyF4(prim);
         setSemiTrans(prim, 1);
         addPrim(&g_cDb->ot[otz], prim);

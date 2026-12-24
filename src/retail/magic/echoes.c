@@ -9,7 +9,7 @@ typedef struct {
     s16 startFrame; // of the attack: the target
     s16 frame;
     SVECTOR pos;
-    s16 offsetX;
+    s16 offsetX; // on the screen, from the middle of the target; of the attack: the largest one
     s16 offsetY;
     s16 scale;
     s16 depth;
@@ -81,7 +81,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
 
     effect->startFrame = target;
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
-    effect->offsetX = effect->offsetY = (u32)(g_BattleModels[target].collisionRadius * 3) / 2;
+    effect->offsetX = effect->offsetY = (g_BattleModels[target].collisionRadius * 3) >> 1;
     effect->depth = g_BattleModels[target].collisionRadius * -1;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x134);
 }

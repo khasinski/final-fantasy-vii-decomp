@@ -8,19 +8,19 @@ typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c
 typedef struct MagicDropWork MagicDropWork; // of gospel_rain.c
 
 extern SpriteAnim g_MagicSplashFrames;
-extern s32 g_GospelBeamModel[];
-extern s32 g_GospelBeamEndModel[];
-extern s32 g_GospelChunkModel[];
-extern SVECTOR g_GospelChunkVertices1[];
-extern SVECTOR g_GospelChunkVertices2[];
-extern SVECTOR g_GospelChunkVertices3[];
-extern SVECTOR g_GospelChunkVertices4[];
-extern SVECTOR g_GospelChunkVertices5[];
-extern SVECTOR g_GospelChunkVertices6[];
-extern SVECTOR g_GospelChunkVertices7[];
-extern SVECTOR g_GospelChunkVertices8[];
-extern SVECTOR g_GospelChunkVertices9[];
-extern SVECTOR g_GospelChunkVertices10[];
+extern s32 g_GospelPuddlesModel[];
+extern s32 g_GospelSkyModel[];
+extern s32 g_GospelAngelModel[];
+extern SVECTOR g_GospelAngelVertices1[];
+extern SVECTOR g_GospelAngelVertices2[];
+extern SVECTOR g_GospelAngelVertices3[];
+extern SVECTOR g_GospelAngelVertices4[];
+extern SVECTOR g_GospelAngelVertices5[];
+extern SVECTOR g_GospelAngelVertices6[];
+extern SVECTOR g_GospelAngelVertices7[];
+extern SVECTOR g_GospelAngelVertices8[];
+extern SVECTOR g_GospelAngelVertices9[];
+extern SVECTOR g_GospelAngelVertices10[];
 extern s32 g_GospelShaftModel[];
 extern s32 g_GospelFlareModel[];
 extern SpriteAnim g_MagicBurstFrames;
@@ -41,19 +41,19 @@ MATRIX* g_MagicSplashMatrix = (MATRIX*)getScratchAddr(0);
 MagicDropWork* g_MagicDropWork = (MagicDropWork*)getScratchAddr(0);
 MATRIX g_MagicDomePlace = {IDENTITY_ROTATION, {0, 0, 300}};
 MagicDomeWork* g_MagicDomeWork = (MagicDomeWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicBeam = {g_GospelBeamModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicBeamPlace = {{{0x500, 0, 0}, {0, 0x500, 0}, {0, 0, 0x500}}, {0, 0, 1300}};
-MATRIX* g_MagicBeamMatrix = (MATRIX*)getScratchAddr(0);
-ModelRenderDesc g_MagicBeamEnd = {g_GospelBeamEndModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicBeamEndPlace = {IDENTITY_ROTATION, {0, -10000, 0}};
-MATRIX* g_MagicBeamEndMatrix = (MATRIX*)getScratchAddr(0);
-ModelRenderDesc g_MagicChunk = {g_GospelChunkModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES] = {
-    g_GospelChunkVertices1, g_GospelChunkVertices2, g_GospelChunkVertices3, g_GospelChunkVertices4,
-    g_GospelChunkVertices5, g_GospelChunkVertices6, g_GospelChunkVertices7, g_GospelChunkVertices8,
-    g_GospelChunkVertices9, g_GospelChunkVertices10,
+ModelRenderDesc g_MagicPuddles = {g_GospelPuddlesModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicPuddlesPlace = {{{0x500, 0, 0}, {0, 0x500, 0}, {0, 0, 0x500}}, {0, 0, 1300}};
+MATRIX* g_MagicPuddlesMatrix = (MATRIX*)getScratchAddr(0);
+ModelRenderDesc g_MagicSky = {g_GospelSkyModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicSkyPlace = {IDENTITY_ROTATION, {0, -10000, 0}};
+MATRIX* g_MagicSkyMatrix = (MATRIX*)getScratchAddr(0);
+ModelRenderDesc g_MagicAngel = {g_GospelAngelModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+SVECTOR* g_MagicAngelShapes[ANGEL_SHAPES] = {
+    g_GospelAngelVertices1, g_GospelAngelVertices2, g_GospelAngelVertices3, g_GospelAngelVertices4,
+    g_GospelAngelVertices5, g_GospelAngelVertices6, g_GospelAngelVertices7, g_GospelAngelVertices8,
+    g_GospelAngelVertices9, g_GospelAngelVertices10,
 };
-ScaleWork* g_MagicChunkWork = (ScaleWork*)getScratchAddr(0);
+ScaleWork* g_MagicAngelWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicShaft = {
     g_GospelShaftModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

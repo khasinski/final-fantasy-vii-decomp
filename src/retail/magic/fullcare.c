@@ -14,11 +14,6 @@ typedef struct {
 
 typedef void (*MagicParticleTask)(MagicParticle* spark);
 
-typedef struct {
-    SVECTOR point;
-    MATRIX matrix;
-} MagicSparkWork;
-
 #define PARTICLE_COUNT 200
 #define SPARKS_PER_FRAME 3
 #define SPARKS_FRAMES 20
@@ -55,7 +50,7 @@ extern MATRIX g_MagicRingMatrix;
 extern MATRIX* g_MagicRingWork;
 extern BattleSpriteDesc g_MagicRisingSpark;
 extern BattleSpriteDesc g_MagicCirclingSpark;
-extern MagicSparkWork* g_MagicSparkWork;
+extern VectorWork* g_MagicSparkWork;
 extern ModelRenderDesc g_MagicPillar;
 extern MATRIX g_MagicPillarMatrix;
 extern RECT g_MagicPalette;
@@ -65,7 +60,7 @@ extern MATRIX* g_MagicPillarWork;
 #include "particle_pool.c"
 
 void MagicDrawRing(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     s32 level;
 
     if (effect->frame < RING_FRAMES) {
@@ -91,13 +86,13 @@ void MagicDrawRing(void) {
 }
 
 void MagicOpenRings(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
-    MagicCureEffect* child;
+    EffectPosSlot* effect = CURRENT_EFFECT;
+    EffectPosSlot* child;
 
     if (g_BattlePaused) {
         return;
     }
-    if ((s16)(effect->frame % RING_INTERVAL) == 0) {
+    if (effect->frame % RING_INTERVAL == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos = effect->pos;
     }
@@ -129,7 +124,7 @@ void MagicUpdateRisingSpark(MagicParticle* spark) {
 }
 
 void MagicRaiseSparks(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     MagicParticle* spark;
     s32 radius;
     s32 angle;
@@ -170,13 +165,13 @@ void MagicUpdateCirclingSpark(MagicParticle* spark) {
         return;
     }
     RotMatrixYXZ(&spark->angles, &g_MagicSparkWork->matrix);
-    g_MagicSparkWork->point.vx = spark->radius;
-    g_MagicSparkWork->point.vy = g_MagicSparkWork->point.vz = 0;
-    ApplyMatrixSV(&g_MagicSparkWork->matrix, &g_MagicSparkWork->point, &g_MagicSparkWork->point);
-    g_MagicSparkWork->point.vx += spark->pos.vx;
-    g_MagicSparkWork->point.vy += spark->pos.vy;
-    g_MagicSparkWork->point.vz += spark->pos.vz;
-    BattleSetBillboardMatrix(&g_MagicSparkWork->point, spark->size, 0);
+    g_MagicSparkWork->vector.vx = spark->radius;
+    g_MagicSparkWork->vector.vy = g_MagicSparkWork->vector.vz = 0;
+    ApplyMatrixSV(&g_MagicSparkWork->matrix, &g_MagicSparkWork->vector, &g_MagicSparkWork->vector);
+    g_MagicSparkWork->vector.vx += spark->pos.vx;
+    g_MagicSparkWork->vector.vy += spark->pos.vy;
+    g_MagicSparkWork->vector.vz += spark->pos.vz;
+    BattleSetBillboardMatrix(&g_MagicSparkWork->vector, spark->size, 0);
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicCirclingSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         spark->frame++;
@@ -188,7 +183,7 @@ void MagicUpdateCirclingSpark(MagicParticle* spark) {
 }
 
 void MagicDropSparks(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     MagicParticle* spark;
     s32 radius;
     s32 angle;
@@ -217,7 +212,7 @@ void MagicDropSparks(void) {
 }
 
 void MagicDrawPillar(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 level;
 
@@ -248,16 +243,16 @@ void MagicDrawPillar(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        BattleEnqueueLoadImage(&g_MagicPalette, g_MagicPalettes[effect->frame & 0xF]);
+        BattleEnqueueLoadImage(&g_MagicPalette, g_MagicPalettes[effect->frame & (COLORS - 1)]);
     } else {
-        BattleEnqueueLoadImage(&g_MagicPalette, g_MagicPalettes[g_MagicPausedFrames & 0xF]);
+        BattleEnqueueLoadImage(&g_MagicPalette, g_MagicPalettes[g_MagicPausedFrames & (COLORS - 1)]);
         g_MagicPausedFrames++;
     }
 }
 
 void MagicUpdateTarget(void) {
-    MagicCureEffect* effect = CURRENT_EFFECT;
-    MagicCureEffect* child;
+    EffectPosSlot* effect = CURRENT_EFFECT;
+    EffectPosSlot* child;
 
     if (g_BattlePaused) {
         return;
@@ -285,7 +280,7 @@ void MagicUpdateTarget(void) {
         child->pos = effect->pos;
     }
     if (effect->frame == HIT_FRAME) {
-        BattleQueueTargetImpact(effect->startFrame);
+        BattleQueueTargetImpact(effect->startFrame); // the target, see follow.c
     }
     if (effect->frame == END_FRAME) {
         BattleFixedPointRampUpdateInit(0, DARK_FRAMES);

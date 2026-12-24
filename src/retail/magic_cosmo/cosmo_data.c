@@ -9,7 +9,7 @@ extern s32 g_CosmoRockModel2[];
 extern s32 g_CosmoRockModel3[];
 extern s32 g_CosmoRockModel4[];
 extern s32 g_CosmoBurstModel[];
-extern s32 g_CosmoSphereModel[];
+extern s32 g_CosmoShockwaveModel[];
 extern s32 g_CosmoBeamGlowModel1[];
 extern s32 g_CosmoBeamGlowModel2[];
 extern s32 g_CosmoBeamGlowModel3[];
@@ -42,9 +42,9 @@ SVECTOR g_MagicBurstRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicBurstModel = {
     g_CosmoBurstModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicSphereRotation = {0, 0, 0};
-ModelRenderDesc g_MagicSphere = {
-    g_CosmoSphereModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+SVECTOR g_MagicShockwaveRotation = {0, 0, 0};
+ModelRenderDesc g_MagicShockwave = {
+    g_CosmoShockwaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 s16 g_MagicBeamLevel = 8;
 ModelRenderDesc g_MagicBeam = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};

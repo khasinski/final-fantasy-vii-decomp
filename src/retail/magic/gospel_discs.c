@@ -3,7 +3,7 @@
 #include "effect_prims.h"
 
 #define DISCS_FRAMES 22
-#define DISC_GROW_FRAMES 2
+#define DISC_FRAMES 2 // to its full size, and as many until it is gone
 
 #define DISC_SIDES 16
 
@@ -21,24 +21,24 @@ void MagicDrawDisc(void) {
     s32 i;
 
     frame = effect->frame;
-    if (frame < DISC_GROW_FRAMES) {
-        amount = frame * 0x1000 / DISC_GROW_FRAMES;
+    if (frame < DISC_FRAMES) {
+        amount = frame * 0x1000 / DISC_FRAMES;
         radius = effect->size * amount >> 12;
     } else {
-        frame -= DISC_GROW_FRAMES;
-        if (frame >= DISC_GROW_FRAMES) {
+        frame -= DISC_FRAMES;
+        if (frame >= DISC_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        amount = (frame << 12) >> 1;
+        amount = frame * 0x1000 >> 1;
         radius = effect->size * (0x1000 - amount) >> 12;
     }
     prim = g_MagicPrimBuffer;
     for (i = 0; i < DISC_SIDES; i++) {
         prim->tag = PRIM_LENGTH(6);
-        *(u32*)&prim->r0 = G3_CODE_TRANS | 0xFFFFFF;
-        *(u32*)&prim->r1 = 0;
-        *(u32*)&prim->r2 = 0;
+        PRIM_WORD(prim->r0) = G3_CODE_TRANS | 0xFFFFFF;
+        PRIM_WORD(prim->r1) = 0;
+        PRIM_WORD(prim->r2) = 0;
         prim->x0 = effect->pos.vx;
         prim->y0 = effect->pos.vy;
         angle = i * 0x1000 / DISC_SIDES;

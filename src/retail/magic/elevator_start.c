@@ -3,7 +3,7 @@
 
 #define GUN_Z -4500
 #define LIFT_RADIUS 3000
-#define MUZZLES g_BattleModels[START_ENEMY].boneTransforms
+#define ENEMY_BONES g_BattleModels[START_ENEMY].boneTransforms
 
 void MagicUpdateSplinters(void);
 void MagicUpdateVolley(void);
@@ -25,6 +25,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleEffectRegister(MagicUpdateVolley);
     BattleEffectRegister(MagicUpdateSplinters);
-    BattleSpawnGunFire(0, 0, &MUZZLES[19], 1500, 0, VOLLEY_FRAMES);
-    BattleSpawnGunFire(0, 0, &MUZZLES[35], 1500, 0, VOLLEY_FRAMES);
+    // The guns are two bones of the enemy.
+    BattleSpawnGunFire(0, 0, &ENEMY_BONES[19], 1500, 0, VOLLEY_FRAMES);
+    BattleSpawnGunFire(0, 0, &ENEMY_BONES[35], 1500, 0, VOLLEY_FRAMES);
 }

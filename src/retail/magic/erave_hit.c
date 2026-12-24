@@ -2,11 +2,11 @@
 #include "erave.h"
 
 // What flies off a hit. All of them throw a spray, from the third one on there are rays too, from the fourth one on a
-// ring closes in over the ground, rocks rise and the picture shakes. A miss throws only a spray. That one and
-// the spray of the first hit are small.
+// ring closes in over the ground, rocks rise and the picture shakes. A miss throws only a spray. The spray is
+// small there, at the first hit and at one without damage.
 #define RAYS_FROM_HIT 2
 #define ROCKS_FROM_HIT 3
-#define SPRAY_LENGTH 100
+#define SPRAY_SIZE 100
 #define SPRAY_PER_FRAME 12
 #define SPRAY_FRAMES 15
 #define RAY_COUNT 12
@@ -17,7 +17,8 @@
 #define SHAKE_FRAMES 3
 #define SHAKE_HEIGHT 140
 
-extern MagicSprayParticle g_MagicSprays[HIT_COUNT][SPRAY_LENGTH];
+// velocity.pad of a particle: how much faster it falls with each frame
+extern MagicSprayParticle g_MagicSprays[HIT_COUNT][SPRAY_SIZE];
 extern VECTOR g_MagicRayAxis;
 extern s32* g_MagicRockModels[4];
 extern s32 g_MagicRingModel[];
@@ -34,7 +35,7 @@ void MagicDrawSpray(void) {
     s32 j;
     s32 k;
 
-    for (k = 0; k < SPRAY_LENGTH; k++) {
+    for (k = 0; k < SPRAY_SIZE; k++) {
         if (sprays[k].active) {
             g_MagicSpraySprite.color.r = g_MagicSpraySprite.color.g = g_MagicSpraySprite.color.b =
                 0x80 - (u8)sprays[k].frame * 8;
@@ -63,12 +64,12 @@ void MagicDrawSpray(void) {
     if (effect->frame < 2) {
         size = 0x1800;
         for (i = 0; i < SPRAY_PER_FRAME; i++) {
-            for (j = 0; j < SPRAY_LENGTH; j++) {
+            for (j = 0; j < SPRAY_SIZE; j++) {
                 if (!sprays[j].active) {
                     break;
                 }
             }
-            if (j >= SPRAY_LENGTH) {
+            if (j >= SPRAY_SIZE) {
                 break;
             }
             sprays[j].active = 1;

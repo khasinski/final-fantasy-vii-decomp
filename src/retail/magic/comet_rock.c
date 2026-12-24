@@ -66,6 +66,7 @@ void MagicDrawRock(void) {
             effect->velocity.vx >>= 1;
             effect->velocity.vz >>= 1;
             effect->startFrame++;
+            // BUG: spin has no sign, so a backward one becomes a fast forward one instead of half as fast.
             effect->spin[0] >>= 1;
             effect->spin[1] >>= 1;
             effect->spin[2] >>= 1;

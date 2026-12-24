@@ -12,11 +12,15 @@ typedef struct {
     SVECTOR velocity; // of an icicle: its rotation
     s16 angle; // of a shard, never read
     s16 variant;
-    s16 level;
-    s16 distance; // an icicle's
+    s16 level;    // of the mist: its brightness
+    s16 distance; // of an icicle: from the source
     s16 pad1C;
-    s16 caster;
+    s16 caster; // never read
 } MagicDiaEffect;
+
+#define RAY_FRAMES 15
+#define ICICLE_FRAMES 15
+#define ICICLE_DISTANCE 8000
 
 extern MagicDiaEffect g_BattleEffectSlots[];
 extern MagicDiaEffect g_BattleDetachedSlots[];
@@ -95,7 +99,7 @@ void MagicDrawRay(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == 15) {
+        if (++effect->frame == RAY_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -128,8 +132,8 @@ void MagicDrawIcicle(void) {
     g_MagicIcicle.color = rcos(effect->frame * 68);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicIcicle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->distance -= 533;
-        if (++effect->frame == 15) {
+        effect->distance -= ICICLE_DISTANCE / ICICLE_FRAMES;
+        if (++effect->frame == ICICLE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -213,7 +217,7 @@ void MagicDrawBurst(void) {
     g_MagicBurst.frameIndex = effect->frame;
     if (effect->variant) {
         g_MagicBurst.frameIndex |= SPRITE_CLUT_BIAS;
-        g_MagicBurst.clutBias = 0x40;
+        g_MagicBurst.clutBias = 0x40; // the palette below
     }
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -275,7 +279,7 @@ void MagicDrawCone(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicCone.color = (u32)rsin(effect->frame * 51) >> 1;
+    g_MagicCone.color = (rsin(effect->frame * 51) * 2048) >> 12;
     g_MagicCone.model = g_MagicConeModelA;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCone.model = g_MagicConeModelB;
@@ -304,7 +308,7 @@ void MagicDrawWave(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicWave.color = (u32)rcos(effect->frame * 51) >> 5;
+    g_MagicWave.color = (rcos(effect->frame * 51) * 128) >> 12;
     g_MagicWave.model = g_MagicWaveModelA;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicWave.model = g_MagicWaveModelB;
@@ -376,9 +380,9 @@ void MagicUpdateDia(void) {
         child->pos.vx += offset.vx;
         child->pos.vy += offset.vy;
         child->pos.vz += offset.vz;
-        child->velocity.vx = -offset.vx / 15;
-        child->velocity.vy = -offset.vy / 15;
-        child->velocity.vz = -offset.vz / 15;
+        child->velocity.vx = -offset.vx / RAY_FRAMES;
+        child->velocity.vy = -offset.vy / RAY_FRAMES;
+        child->velocity.vz = -offset.vz / RAY_FRAMES;
     }
     if (effect->frame >= 10 && effect->frame < 25) {
         for (i = 0; i < 4; i++) {
@@ -386,7 +390,7 @@ void MagicUpdateDia(void) {
             child->velocity.vx = rand() % 1600 - 800;
             child->velocity.vy = 0;
             child->velocity.vz = rand() % 4096;
-            child->distance = 8000;
+            child->distance = ICICLE_DISTANCE;
         }
     }
     if (effect->frame >= 60 && effect->frame < 75 && effect->frame % 5 == 0) {
@@ -488,11 +492,7 @@ void MagicUpdateDia(void) {
     }
     if (effect->frame == 80) {
         PLAY_SOUND(AKAO_PLAY_SLOT1, 0, 0); // stops the slot
-        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-            if ((g_MagicTargets >> i) & 1) {
-                BattleQueueTargetImpact(i);
-            }
-        }
+        HIT_TARGETS();
     }
     if (++effect->frame == 90) {
         BattleFixedPointRampUpdateInit(0, 10);
@@ -503,7 +503,7 @@ void MagicUpdateDia(void) {
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR direction;
     MagicDiaEffect* effect;
-    u16 height;
+    s16 height;
 
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
@@ -514,7 +514,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &g_MagicSource);
     BattleEntityGetCenter(targets, &effect->pos);
     direction.vx = effect->pos.vx - g_MagicSource.vx;
-    height = g_MagicSource.vy + 800;
+    height = g_MagicSource.vy + 800; // as if from lower down: the wave goes higher than straight at them
     direction.vy = effect->pos.vy - height;
     direction.vz = effect->pos.vz - g_MagicSource.vz;
     BattleMatrixFromDirection(&direction, &g_MagicDirection);

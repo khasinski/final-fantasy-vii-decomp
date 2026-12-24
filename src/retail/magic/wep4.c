@@ -199,11 +199,11 @@ void MagicDrawGeyser(void) {
         gte_ldv3(&pos[3], &pos[4], &pos[5]);                                                                           \
         gte_rtpt();                                                                                                    \
         gte_stsxy3(&lower->x3, &upper->x0, &upper->x1);                                                                \
-        *(u32*)&upper->r3 = *(u32*)&upper->r2 = *(u32*)&lower->r1 = *(u32*)&lower->r0 = bright;                        \
-        *(u32*)&lower->r3 = *(u32*)&lower->r2 = dark;                                                                  \
-        *(u32*)&upper->r1 = *(u32*)&upper->r0 = 0;                                                                     \
-        *(u32*)&upper->x2 = *(u32*)&lower->x0;                                                                         \
-        *(u32*)&upper->x3 = *(u32*)&lower->x1;                                                                         \
+        PRIM_WORD(upper->r3) = PRIM_WORD(upper->r2) = PRIM_WORD(lower->r1) = PRIM_WORD(lower->r0) = bright;            \
+        PRIM_WORD(lower->r3) = PRIM_WORD(lower->r2) = dark;                                                            \
+        PRIM_WORD(upper->r1) = PRIM_WORD(upper->r0) = 0;                                                               \
+        PRIM_WORD(upper->x2) = PRIM_WORD(lower->x0);                                                                   \
+        PRIM_WORD(upper->x3) = PRIM_WORD(lower->x1);                                                                   \
         setlen(lower, 8);                                                                                              \
         setcode(lower, PRIM_POLY_G4 | PRIM_TRANS);                                                                     \
         addPrim(&g_cDb->ot[otz], lower);                                                                               \

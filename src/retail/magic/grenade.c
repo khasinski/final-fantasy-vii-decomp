@@ -11,7 +11,7 @@
 #define SPLINTERS_FRAMES 6
 #define SMOKE_PER_FRAME 4
 #define SMOKE_FRAMES 15
-#define FLASH_FRAMES 10
+#define SHOCKWAVE_FRAMES 10
 
 // Frames of the attack
 #define BANG_FRAME 40
@@ -19,16 +19,16 @@
 #define HIT_FRAME 65
 
 extern ModelRenderDesc g_MagicFire;
-extern ModelRenderDesc g_MagicFireShade;
-extern ModelRenderDesc g_MagicCore;
-extern VECTOR g_MagicCoreScale;
-extern ModelRenderDesc g_MagicScorch;
-extern MATRIX g_MagicScorchMatrix;
+extern ModelRenderDesc g_MagicFireShade; // a plain dome over the textured one
+extern ModelRenderDesc g_MagicGroundGlow; // a flat disc
+extern VECTOR g_MagicGroundGlowScale;
+extern ModelRenderDesc g_MagicBlastWave;
+extern MATRIX g_MagicBlastWaveMatrix;
 extern SpriteRenderDesc g_MagicSplinter;
 extern SpriteRenderDesc g_MagicSmoke;
-extern u8 g_MagicSmokeFrames[];
-extern ModelRenderDesc g_MagicFlash;
-extern MATRIX g_MagicFlashMatrix;
+extern u8 g_MagicSmokeFrames[]; // the frameCount of its animation
+extern ModelRenderDesc g_MagicShockwave;
+extern MATRIX g_MagicShockwaveMatrix;
 extern s32 g_MagicDomeScale;
 
 void MagicDrawDome(void) {
@@ -39,9 +39,9 @@ void MagicDrawDome(void) {
 
     frame = effect->frame;
     if (frame < DOME_FRAMES / 2) {
-        g_MagicFire.color = g_MagicFireShade.color = g_MagicCore.color = 0;
+        g_MagicFire.color = g_MagicFireShade.color = g_MagicGroundGlow.color = 0;
     } else if ((frame -= DOME_FRAMES / 2) < DOME_FRAMES / 2) {
-        g_MagicFire.color = g_MagicFireShade.color = g_MagicCore.color =
+        g_MagicFire.color = g_MagicFireShade.color = g_MagicGroundGlow.color =
             (frame << 12) / (DOME_FRAMES / 2);
     } else {
         effect->startFrame = EFFECT_DONE;
@@ -60,38 +60,39 @@ void MagicDrawDome(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFire, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFireShade, g_cDb->ot, 12, g_MagicPrimBuffer);
-    ScaleMatrix(matrix, &g_MagicCoreScale);
+    ScaleMatrix(matrix, &g_MagicGroundGlowScale);
     SetRotMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGroundGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->velocity.vy -= 0x40;
     }
 }
 
-void MagicDrawScorch(void) {
+// A ring with a raised edge that runs over the ground ahead of the dome.
+void MagicDrawBlastWave(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame;
 
     frame = effect->frame;
     if (frame < DOME_FRAMES / 2) {
-        g_MagicScorch.color = 0x800;
+        g_MagicBlastWave.color = 0x800;
     } else if ((frame -= DOME_FRAMES / 2) < DOME_FRAMES / 2) {
-        g_MagicScorch.color = (frame << 11) / (DOME_FRAMES / 2) + 0x800;
+        g_MagicBlastWave.color = (frame << 11) / (DOME_FRAMES / 2) + 0x800;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicScorchMatrix.m[0][0] = g_MagicScorchMatrix.m[1][1] = g_MagicScorchMatrix.m[2][2] =
+    g_MagicBlastWaveMatrix.m[0][0] = g_MagicBlastWaveMatrix.m[1][1] = g_MagicBlastWaveMatrix.m[2][2] =
         (effect->frame << 10) / DOME_FRAMES;
-    g_MagicScorchMatrix.t[0] = effect->pos.vx;
-    g_MagicScorchMatrix.t[1] = effect->pos.vy;
-    g_MagicScorchMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicScorchMatrix, matrix);
+    g_MagicBlastWaveMatrix.t[0] = effect->pos.vx;
+    g_MagicBlastWaveMatrix.t[1] = effect->pos.vy;
+    g_MagicBlastWaveMatrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &g_MagicBlastWaveMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicScorch, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlastWave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -106,11 +107,11 @@ void MagicDrawSplinter(void) {
 
     frame = effect->frame;
     if (frame < SPLINTER_FRAMES) {
-        *(s32*)&g_MagicSplinter.color = FT4_GREY;
+        PRIM_WORD(g_MagicSplinter.color) = FT4_GREY;
     } else if ((frame -= SPLINTER_FRAMES) < SPLINTER_FADE_FRAMES) {
         g_MagicSplinter.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         g_MagicSplinter.color.r = g_MagicSplinter.color.g = g_MagicSplinter.color.b =
-            -(frame << 7) / SPLINTER_FADE_FRAMES - 0x80;
+            -(frame << 7) / SPLINTER_FADE_FRAMES + 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -207,9 +208,9 @@ void MagicBlowSmoke(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
         child->pos = effect->pos;
         angle = rand() & 0xFFF;
-        child->velocity.vx = (u32)(rsin(angle) * 0x465) >> 8;
+        child->velocity.vx = (rsin(angle) * 18000) >> 12;
         child->velocity.vy = 0;
-        child->velocity.vz = (u32)(rcos(angle) * 0x465) >> 8;
+        child->velocity.vz = (rcos(angle) * 18000) >> 12;
         child->scale = rand() % 0x800 + 0x1000;
     }
     if (++effect->frame >= SMOKE_FRAMES) {
@@ -217,22 +218,23 @@ void MagicBlowSmoke(void) {
     }
 }
 
-void MagicDrawFlash(void) {
+// A flat ring that spreads and fades. It starts three frames before the fire.
+void MagicDrawShockwave(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
 
-    g_MagicFlash.color = (effect->frame << 12) / FLASH_FRAMES;
-    g_MagicFlashMatrix.m[0][0] = g_MagicFlashMatrix.m[1][1] = g_MagicFlashMatrix.m[2][2] =
-        (effect->frame << 13) / FLASH_FRAMES;
-    g_MagicFlashMatrix.t[0] = effect->pos.vx;
-    g_MagicFlashMatrix.t[1] = effect->pos.vy;
-    g_MagicFlashMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicFlashMatrix, SCRATCH_MATRIX);
+    g_MagicShockwave.color = (effect->frame << 12) / SHOCKWAVE_FRAMES;
+    g_MagicShockwaveMatrix.m[0][0] = g_MagicShockwaveMatrix.m[1][1] = g_MagicShockwaveMatrix.m[2][2] =
+        (effect->frame << 13) / SHOCKWAVE_FRAMES;
+    g_MagicShockwaveMatrix.t[0] = effect->pos.vx;
+    g_MagicShockwaveMatrix.t[1] = effect->pos.vy;
+    g_MagicShockwaveMatrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &g_MagicShockwaveMatrix, SCRATCH_MATRIX);
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= FLASH_FRAMES) {
+        if (++effect->frame >= SHOCKWAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -254,7 +256,7 @@ void MagicUpdateAttack(void) {
         BattleFixedPointRampReconfigure(3);
     }
     if (effect->frame == BANG_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];
         child->pos = effect->pos;
     }
     if (effect->frame == FIRE_FRAME) {
@@ -265,7 +267,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vz = 0;
     }
     if (effect->frame == FIRE_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawScorch)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlastWave)];
         child->pos = effect->pos;
     }
     if (effect->frame == FIRE_FRAME) {

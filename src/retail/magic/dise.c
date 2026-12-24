@@ -66,6 +66,7 @@ extern SVECTOR g_MagicDicePos[DICE_COUNT]; // pad: not thrown
     die->velocity.vx = (s16)(die->velocity.vx / 3) * 2;                                                                \
     die->velocity.vz = (s16)(die->velocity.vz / 3) * 2
 
+// While the battle is paused the dice still push each other away and settle, a mistake of the original.
 void MagicDrawDie(void) {
     SVECTOR rotation;
     MATRIX matrix;
@@ -237,7 +238,7 @@ void MagicDrawDie(void) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->color = level - (effect->frame - DIE_FADE_FRAME) * 16;
     }
-    if (die->face >= 7) {
+    if (die->face >= 7) { // the engine rolls 0 to 5
         SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
@@ -271,7 +272,7 @@ void MagicUpdateAttack(void) {
     if (effect->frame == THROW_FRAME) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[6], &hand);
         yaw = g_BattleModels[g_MagicCaster].rootRot.vy - 350;
-        rolls = *(s32*)g_BattleData.caitSithRolls;
+        rolls = *(s32*)g_BattleData.caitSithRolls; // all at once, four bits for each die
         for (index = i = 0; i < DICE_COUNT; i++) {
             roll = rolls & 0xF;
             rolls >>= 4;
@@ -302,7 +303,7 @@ void MagicUpdateAttack(void) {
                 index++;
             }
         }
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&hand), 0x15);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&hand), SFX_ITEM_THROW);
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
@@ -318,7 +319,7 @@ void MagicBeginAnimation(void) {
     s32 i;
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].state = 0;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)].state = 0; // not read
     for (i = 0; i < DICE_COUNT; i++) {
         g_MagicDicePos[i].pad = 1;
     }

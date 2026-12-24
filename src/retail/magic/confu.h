@@ -15,12 +15,12 @@ typedef struct {
     s16 angle;
     s16 spin;
     s16 size;
-    s16 blink;
+    s16 blink; // in which of four frames it is brighter
     s16 gravity;
     s16 pad1E;
 } MagicStarEffect;
 
-// Stars that turn around a head, and the tasks that throw out stars or dust.
+// Stars that turn around a head, the tasks that throw out stars or dust, and the doll that does not attack.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -28,8 +28,8 @@ typedef struct {
     s16 angle;
     s16 spin;
     s16 radius; // of a star: its size
-    s16 scale;
-    s16 distance;
+    s16 scale; // of what is thrown out
+    s16 distance; // of a star from the middle
     s16 descent;
     s16 pad18[4];
 } MagicOrbitEffect;
@@ -53,14 +53,14 @@ enum { HOP_APPEAR, HOP_DESCEND, HOP_APPROACH, HOP_ATTACK, HOP_BOUNCE, HOP_LEAVE,
 #define STAR_SCALE 0xAAA
 #define STAR_FALL_FRAME 17 // the doll has come down by then
 #define DESCENT_FRAMES 16
-#define DESCENT_SPEED 42 // the doll floats down by this in a frame, and up again when it leaves a group
+#define DESCENT_SPEED 42 // the doll floats down by this in a frame, and up again if it does not attack
 
-extern MagicStarEffect g_BattleEffectSlots[];
+extern MagicStarEffect g_BattleEffectSlots[]; // the tasks with another layout cast their entry
 extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicStar;
 extern SpriteRenderDesc g_MagicOrbitStar;
 extern SpriteRenderDesc g_MagicFallingStar;
-extern VECTOR g_MagicSide;
+extern VECTOR g_MagicDollFront; // MagicBeginDoll turns it to where the caster and the doll face
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern SVECTOR g_MagicTargetHead;

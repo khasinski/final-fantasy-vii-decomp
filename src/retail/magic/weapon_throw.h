@@ -123,8 +123,8 @@ extern VECTOR g_MagicThrowDirection;
 
 // Finds the caster, the target and where the caster looks.
 #define AIM_THROW(rotation, matrix)                                                                                    \
-    BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &g_MagicTargetPos);   \
-    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);             \
+    BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &g_MagicTargetPos);                      \
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);                                \
     g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].rootRot.vy;                                                   \
     rotation.vx = 0;                                                                                                   \
     rotation.vy = g_MagicCasterPos.pad;                                                                                \

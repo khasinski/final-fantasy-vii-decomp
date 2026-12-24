@@ -6,8 +6,8 @@
 #define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
 extern s16 g_MagicRound;
 extern s16 g_MagicHitDelay;
-extern SVECTOR g_MagicTargetPos;
-extern SVECTOR g_MagicBeside;
+extern SVECTOR g_MagicTargetPos; // moved to the place beside the target
+extern SVECTOR g_MagicBeside;    // the same place on the ground
 extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
 extern s16 g_MagicTargets; // never read, like the center
@@ -56,7 +56,7 @@ void MagicUpdateDash(void) {
                               &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBattleImpact)].pos);
         g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
         g_AkaoCmd.params[0] = BattlePositionToStereoPan(&g_MagicBeside);
-        g_AkaoCmd.params[1] = 0x159;
+        g_AkaoCmd.params[1] = SFX_SHURIKEN_HIT;
         g_AkaoCmd.params[2] = 0x142;
         AkaoExec();
         g_MagicRound++;

@@ -38,7 +38,7 @@ static inline void* AddScrolledModel(ModelRenderDesc* desc, ModelPrimPtr prim, s
     pool = MODEL_POOL(desc->model);
     face.list = (s16*)(pool + desc->model[0]);
     face.list++; // no triangles
-    tpage = desc->tpage | (*(u16*)face.list++ & MODEL_TPAGE_MASK);
+    tpage = desc->tpage | (*face.list++ & MODEL_TPAGE_MASK);
     count = *face.list;
     face.list += 2;
     v0 = MODEL_VERTEX(pool, face.ft4->v0);

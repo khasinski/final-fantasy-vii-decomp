@@ -5,7 +5,7 @@
 #define NO_TARGET -1
 
 extern s32 g_MagicBeamStarted;
-extern s32 g_MagicLastTarget;
+extern s32 g_MagicMoveTarget;
 extern s32 g_MagicNextTarget;
 extern s32 g_MagicMoveLeft;
 extern s32 g_MagicMoveSpeed;
@@ -13,7 +13,8 @@ extern s32 g_MagicNextSpeed;
 extern VECTOR g_MagicMoveDirection;
 extern VECTOR g_MagicNextDirection;
 
-// Moves the end of the beam over the hit targets, one after the other, and bends its way near each of them.
+// Moves the end of the beam straight to a target in g_MagicReachTime frames, then bends its way towards the next one
+// for g_MagicBendTime. After the last one it goes straight on.
 s32 MagicMoveBeam(SVECTOR* pos) {
     SVECTOR target;
     s32 ease;
@@ -30,7 +31,7 @@ s32 MagicMoveBeam(SVECTOR* pos) {
         g_MagicBeamStarted++;
     }
     if (g_MagicMoveLeft == 0) {
-        g_MagicLastTarget = g_MagicNextTarget++;
+        g_MagicMoveTarget = g_MagicNextTarget++;
         if (g_MagicHitTargets < (1 << g_MagicNextTarget)) {
             g_MagicNextTarget = NO_TARGET;
         } else {
@@ -38,14 +39,14 @@ s32 MagicMoveBeam(SVECTOR* pos) {
                 g_MagicNextTarget++;
             }
         }
-        BattleGetPartPosition(g_MagicLastTarget, FIRST_BONE(g_MagicLastTarget), &target);
+        BattleGetPartPosition(g_MagicMoveTarget, FIRST_BONE(g_MagicMoveTarget), &target);
         g_MagicMoveDirection.vx = target.vx - pos->vx;
         g_MagicMoveDirection.vy = 0;
         g_MagicMoveDirection.vz = target.vz - pos->vz;
-        g_MagicMoveSpeed = SquareRoot0(VectorNormal(&g_MagicMoveDirection, &g_MagicMoveDirection)) / g_MagicTurnTime;
+        g_MagicMoveSpeed = SquareRoot0(VectorNormal(&g_MagicMoveDirection, &g_MagicMoveDirection)) / g_MagicReachTime;
         g_MagicMoveLeft = g_MagicMoveTime;
     }
-    if (g_MagicMoveLeft > g_MagicStayTime) {
+    if (g_MagicMoveLeft > g_MagicBendTime) {
         pos->vx += g_MagicMoveDirection.vx * g_MagicMoveSpeed >> 12;
         pos->vz += g_MagicMoveDirection.vz * g_MagicMoveSpeed >> 12;
     } else if (g_MagicNextTarget != NO_TARGET) {
@@ -53,8 +54,8 @@ s32 MagicMoveBeam(SVECTOR* pos) {
         g_MagicNextDirection.vx = target.vx - pos->vx;
         g_MagicNextDirection.vy = 0;
         g_MagicNextDirection.vz = target.vz - pos->vz;
-        g_MagicNextSpeed = SquareRoot0(VectorNormal(&g_MagicNextDirection, &g_MagicNextDirection)) / g_MagicStayTime;
-        ease = MagicEaseCamera((g_MagicMoveLeft << 12) / g_MagicStayTime, 0x130);
+        g_MagicNextSpeed = SquareRoot0(VectorNormal(&g_MagicNextDirection, &g_MagicNextDirection)) / g_MagicBendTime;
+        ease = MagicEaseCamera((g_MagicMoveLeft << 12) / g_MagicBendTime, 0x130);
         pos->vx += ((g_MagicMoveDirection.vx * ease + g_MagicNextDirection.vx * (0x1000 - ease)) >> 12) *
                        ((g_MagicMoveSpeed * ease + g_MagicNextSpeed * (0x1000 - ease)) >> 12) >> 12;
         pos->vz += ((g_MagicMoveDirection.vz * ease + g_MagicNextDirection.vz * (0x1000 - ease)) >> 12) *
