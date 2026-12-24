@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-extern s32 g_MagicActive;
+extern s32 g_MagicActive; // set, never read
 
 void MagicUpdateScene(void);
 

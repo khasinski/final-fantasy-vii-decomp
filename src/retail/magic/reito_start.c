@@ -1,11 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "reito.h"
 
-#define FLIGHT_FRAMES 8
 #ifdef RETAIL_JP
-#define ICE_FADE 0xC00
+#define TINT_LEVEL 0xC00
 #else
-#define ICE_FADE 0xB00
+#define TINT_LEVEL 0xB00
 #endif
 
 void MagicStart(s32 targets, s32 caster) {
@@ -16,5 +15,5 @@ void MagicStart(s32 targets, s32 caster) {
     MagicSortShards();
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
     g_BattleStageTint.color.b = 0x40;
-    BattleFixedPointRampUpdateInit(ICE_FADE, 10);
+    BattleFixedPointRampUpdateInit(TINT_LEVEL, 10);
 }

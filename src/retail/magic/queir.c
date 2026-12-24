@@ -342,6 +342,7 @@ void MagicUpdateQuakeAll(void) {
             child->pos = effect->pos;
             child->radius = 0;
             child->growth = (effect->radius + 0x380) / 24;
+            // fall through
         default:
             effect->startFrame = EFFECT_DONE;
             break;

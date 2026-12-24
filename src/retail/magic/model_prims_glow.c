@@ -43,7 +43,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
             }
             if (opz >= 0) {
                 gte_avsz3();
-                prim.g3->tag = 6 << 24;
+                prim.g3->tag = PRIM_LENGTH(6);
                 gte_stotz(&otz);
                 otz -= GLOW_ADVANCE;
                 if (otz < GLOW_NEAREST) {
@@ -63,7 +63,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                     PRIM_WORD(prim.g3->r2) = face.g3->rgb2;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.g3->code |= 2;
+                    prim.g3->code |= PRIM_TRANS;
                 }
                 prim.g3++;
             }
@@ -101,7 +101,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                 if (otz < GLOW_NEAREST) {
                     otz = GLOW_NEAREST;
                 }
-                prim.g4->tag = 8 << 24;
+                prim.g4->tag = PRIM_LENGTH(8);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 if (desc->color) {
                     gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
@@ -120,7 +120,7 @@ static inline void* AddGlowPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, M
                     PRIM_WORD(prim.g4->r3) = face.g4->rgb3;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.g4->code |= 2;
+                    prim.g4->code |= PRIM_TRANS;
                 }
                 prim.g4++;
             }

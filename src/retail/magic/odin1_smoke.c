@@ -16,11 +16,11 @@ typedef struct {
     MATRIX matrix;
 } MagicSmokeWork;
 
-// A jet that turns and is replaced after a few frames.
+// A jet that turns and is replaced after a few particles.
 typedef struct {
     SVECTOR rotation;
     s16 speed;
-    s16 framesLeft;
+    s16 particlesLeft;
 } MagicJet;
 
 extern SpriteAnim g_MagicSmokeFrames;
@@ -89,7 +89,7 @@ void MagicUpdateSwirl(void) {
     }
     if (effect->frame == 0) {
         for (j = 0; j < JET_COUNT; j++) {
-            g_MagicJets[j].framesLeft = 0;
+            g_MagicJets[j].particlesLeft = 0;
         }
         MagicClearParticles();
         BattleEffectRegister(MagicUpdateParticles);
@@ -102,7 +102,7 @@ void MagicUpdateSwirl(void) {
             particle->pos.vx = rand() % 200 - 100;
             particle->pos.vy = rand() % 200 - 2100;
             particle->pos.vz = rand() % 200 - 3100;
-            if (--g_MagicJets[i].framesLeft == -1) {
+            if (--g_MagicJets[i].particlesLeft == -1) {
                 angle = (rand() & 0x7FF) + 1024;
                 angle += g_MagicJetAngle;
                 g_MagicJetAngle = angle;
@@ -110,7 +110,7 @@ void MagicUpdateSwirl(void) {
                 g_MagicJets[i].rotation.vy = 1024;
                 g_MagicJets[i].rotation.vz = rand() % 128 + 384;
                 g_MagicJets[i].speed = rand() % 50 + 100;
-                g_MagicJets[i].framesLeft = rand() % 2 + 3;
+                g_MagicJets[i].particlesLeft = rand() % 2 + 3;
             }
             RotMatrixYXZ(&g_MagicJets[i].rotation, &g_MagicSwirlWork->matrix);
             g_MagicSwirlWork->vector.vx = 0;

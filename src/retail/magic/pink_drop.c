@@ -26,7 +26,7 @@ void MagicDrawDrop(void) {
     }
 }
 
-// Widens on the ground while drops leap out of it.
+// Widens around the target while drops leap out of the ground under it.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;

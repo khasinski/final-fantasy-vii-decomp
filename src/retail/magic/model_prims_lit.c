@@ -44,7 +44,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
             }
             if (opz > 0) {
                 gte_avsz3();
-                prim.ft3->tag = 7 << 24;
+                prim.ft3->tag = PRIM_LENGTH(7);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
@@ -100,7 +100,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.ft4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.ft4->tag = 9 << 24;
+                prim.ft4->tag = PRIM_LENGTH(9);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 PRIM_WORD(prim.ft4->u0) = face.ft4->uv0;
                 PRIM_HALF(prim.ft4->u1) = face.ft4->uv1;

@@ -19,7 +19,7 @@ typedef struct {
 } MagicParticle;
 
 typedef struct {
-    s16 startFrame; // of the whole effect: the target; of a trail: the way it winds; of a shard: its life
+    s16 startFrame; // of the whole effect: the target; of a trail: the way it winds; of a shard: when it begins to fade
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;

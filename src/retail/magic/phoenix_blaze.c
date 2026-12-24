@@ -7,7 +7,8 @@ extern VECTOR g_MagicBirdScale;
 extern SVECTOR g_MagicBirdAngles;
 extern SVECTOR g_MagicBirdStep;
 
-// The bird turns on its way through the sky with four images behind each other.
+// The head stays in its place while the body, four models one behind the other, moves on by 1000 each frame and starts
+// over after its own length. Both roll slowly.
 void MagicDrawBird(void) {
     MATRIX* local = SCRATCH_MATRIX;
     MATRIX* matrix = (MATRIX*)0x1F800020;

@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-
 extern ModelRenderDesc g_MagicShell;
 extern ModelRenderDesc g_MagicCore;
 extern MATRIX g_MagicShellMatrix;
@@ -9,14 +8,14 @@ extern MATRIX g_MagicCoreMatrix;
 extern TILE g_MagicMorphFlash[2]; // by frame
 extern CVECTOR g_MagicMorphFlashColor;
 extern s32 g_MagicMorphFlashIndex;
-extern POLY_G4 g_MagicMorphStripes[4][16];
+extern POLY_G4 g_MagicMorphStripes[4][16]; // made ready, never drawn
 extern SVECTOR g_MagicShellShape[];
 extern SVECTOR g_MagicShellDeltas[];
 extern SVECTOR g_MagicCoreShape[];
 extern SVECTOR g_MagicCoreDeltas[];
 extern s32 g_MagicMorphLevel;
 
-// The shell and the core grow dark and turn while they take their other shape.
+// The shell and the core come out of the dark and turn while they take their other shape.
 void MagicUpdateMorph(void) {
     EffectSlot* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
@@ -27,7 +26,7 @@ void MagicUpdateMorph(void) {
     if (!g_BattlePaused && effect->frame == 0) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 16; j++) {
-                g_MagicMorphStripes[i][j].tag = 8 << 24;
+                g_MagicMorphStripes[i][j].tag = PRIM_LENGTH(8);
                 *(u32*)&g_MagicMorphStripes[i][j].r0 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0xFFC040;
                 *(u32*)&g_MagicMorphStripes[i][j].r1 = 0;
                 *(u32*)&g_MagicMorphStripes[i][j].r2 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0xFFC040;
@@ -71,7 +70,7 @@ void MagicUpdateMorph(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_BattlePrim);
-    g_MagicMorphFlashColor.cd = 0x60;
+    g_MagicMorphFlashColor.cd = PRIM_TILE;
     *(s32*)&g_MagicMorphFlash[g_MagicMorphFlashIndex].r0 = *(s32*)&g_MagicMorphFlashColor;
     AddPrim(&g_cDb->ot[0xFFF], &g_MagicMorphFlash[g_MagicMorphFlashIndex]);
     g_MagicMorphFlashIndex ^= 1;

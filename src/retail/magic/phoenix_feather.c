@@ -55,7 +55,7 @@ void MagicDrawFeather(void) {
             &g_MagicFeatherCorners[3], (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
             (long*)p, (long*)flag);
         if (!(*flag & GTE_CLIP_FLAGS)) {
-            prim->tag = 5 << 24;
+            prim->tag = PRIM_LENGTH(5);
             *(u32*)&prim->r0 = (PRIM_POLY_F4 | PRIM_TRANS) << 24 | 0x408080;
             AddPrim(&g_cDb->ot[*otz >> 2], prim);
             prim++;
