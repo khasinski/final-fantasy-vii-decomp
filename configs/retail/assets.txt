@@ -530,7 +530,7 @@ magic_hades * @ u_long tim g_MagicTexture
 magic_hades * @ s32 model g_MagicBurstModel
 magic_hades * @ s32 model g_MagicPotModel
 magic_hades * @ s32 model g_MagicGlowModel
-magic_hades * @ s32 model g_MagicFogModel
+magic_hades * @ s32 model g_MagicDiscModel
 magic_hades * @ s32 model g_MagicPillarModel
 magic_hades * @ s32 model g_MagicBrewModel
 magic_hades * @ s32 model g_MagicHitModel

@@ -16,7 +16,7 @@ void MagicDrawDisc(void) {
     scale.vx = scale.vy = scale.vz = 0x1000;
     ScaleMatrix(&mat, &scale);
 
-    ctx->model = g_MagicFogModel;
+    ctx->model = g_MagicDiscModel;
     ctx->otShift = 12;
     ctx->ot = g_cDb->ot;
     ctx->prim = g_BattlePrim;

@@ -340,7 +340,7 @@ extern MATRIX g_MagicDiscWorldMat;
 extern MATRIX g_MagicPotMat;
 extern MATRIX g_MagicCauldronMat;
 extern MATRIX g_MagicCauldronWorldMat;
-extern s32 g_MagicFogModel[];
+extern s32 g_MagicDiscModel[];
 extern s32 g_MagicPillarModel[];
 extern s32 g_MagicFireStarts[FIRE_COUNT];
 extern s32 g_MagicFireAngles[FIRE_COUNT];

@@ -28,7 +28,7 @@ void MagicUpdateDisc(void) {
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 
-    ctx->model = g_MagicFogModel;
+    ctx->model = g_MagicDiscModel;
     ctx->otShift = 12;
     ctx->ot = g_cDb->ot;
     ctx->prim = g_BattlePrim;
