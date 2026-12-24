@@ -19,9 +19,9 @@ void MagicUpdateAttack(void) {
         frame = slot->frame;
         if (frame < 5) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = 0x40;
-                g_BattleStageFarColor.g = 0x40;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0x40;
+                g_BattleStageTint.color.g = 0x40;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0xA00, 5);
                 BattleEffectRegister(MagicUpdateRamp);
             }

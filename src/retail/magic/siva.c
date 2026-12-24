@@ -273,7 +273,7 @@ void MagicUpdateSiva(void) {
         frame = effect->frame;
         if (frame < DARKEN_LENGTH) {
             BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         } else if ((frame -= DARKEN_LENGTH) < SNOW_LENGTH) {
             if (frame == 0) {
                 MagicSetForces(g_MagicSnowForces);

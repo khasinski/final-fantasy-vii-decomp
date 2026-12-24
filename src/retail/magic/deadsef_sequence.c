@@ -23,9 +23,9 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < SPLIT_FRAME) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = 0;
-                g_BattleStageFarColor.g = 0;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0;
+                g_BattleStageTint.color.g = 0;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
                 g_BattleActorStates[DEAD_ACTOR].flags |= ACTOR_FROZEN;
                 BattleEffectRegister(MagicUpdateFlicker);

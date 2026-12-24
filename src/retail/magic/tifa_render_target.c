@@ -53,7 +53,7 @@ void MagicRenderGround(RECT* source, RECT* area) {
     TIFA_CTX->flags = 1;
     TIFA_CTX->prim = g_MagicPrimBuffer;
     TIFA_CTX->ot = &g_cDb->otFront[1];
-    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+    SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_MagicPrimBuffer = MagicDrawTexturedModel(TIFA_CTX, 0x100);
     SetGeomOffset(x, y);
     AddPrim(&g_cDb->otFront[1], &g_MagicStageClear);

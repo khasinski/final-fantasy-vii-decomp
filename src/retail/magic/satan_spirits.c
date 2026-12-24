@@ -280,7 +280,7 @@ void MagicRenderGround(RECT* rect) {
     work->flags = GROUND_BOTH_SIDES;
     work->prim = g_MagicPrimBuffer;
     work->ot = (u_long*)&g_cDb->otFront[1];
-    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+    SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     g_MagicPrimBuffer = MagicAddGround(work, 0x200);
     SetGeomOffset(ox, oy);
     AddPrim(&g_cDb->otFront[1], &g_MagicGroundClear);

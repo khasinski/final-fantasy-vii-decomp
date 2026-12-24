@@ -90,8 +90,7 @@ VECTOR g_BattleCameraUp = {0, -4096, 0, 0};
 VECTOR g_BattleWorldScale = {4096, 4096, 4096, 0};
 static DR_MODE* g_BattlePrimEnd0;
 static DR_MODE* g_BattlePrimEnd1;
-CVECTOR g_BattleStageFarColor;
-s16 g_BattleStageFade;
+ColorFade g_BattleStageTint;
 u8 g_BattleActorsReady;
 BattleEnemyModelFiles g_BattleEnemyModelFiles;
 u8 g_BattleVictoryHandled;
@@ -397,11 +396,11 @@ static void BattleInitStageTransforms(void) {
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleModels[i].rootTrans.vx = g_BattleModels[i].rootTrans.vy = g_BattleModels[i].rootTrans.vz = 0;
     }
-    g_BattleStageFarColor.r = 255;
-    g_BattleStageFarColor.g = 255;
-    g_BattleStageFarColor.b = 0;
-    g_BattleStageFade = 0;
-    g_BattleStageFarColor.cd = 31;
+    g_BattleStageTint.color.r = 255;
+    g_BattleStageTint.color.g = 255;
+    g_BattleStageTint.color.b = 0;
+    g_BattleStageTint.level = 0;
+    g_BattleStageTint.color.cd = 31;
 }
 
 static void BattlePlayerModelsUpdateBonesPos(void) {
@@ -992,15 +991,15 @@ static void BattleUpdateScreenPositions(void) {
 static void BattleDrawStage(void) {
     s32 i;
 
-    SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
+    SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);
     RotMatrixYXZ(&g_BattleStageBones[0].rot, &g_BattleStageBones[0].m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(g_BattleStageBones);
     if (g_BattleStageType == STAGE_TYPE_MOVING) {
         g_BattlePrim = BattleModelAddPrims(STAGE_MODEL(1), g_cDb->otStage, 0, g_BattlePrim, MODEL_NO_DEPTH_CUE,
-                                           g_BattleStageFade, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                                           g_BattleStageTint.level, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
         for (i = 2; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageFade,
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageTint.level,
                                     0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
         }
     }
@@ -1008,11 +1007,11 @@ static void BattleDrawStage(void) {
         for (i = 0; i < 17; i++) {
             g_BattlePrim =
                 BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_NO_DEPTH_CUE,
-                                    g_BattleStageFade, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                                    g_BattleStageTint.level, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
         }
         for (i = 17; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageFade,
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageTint.level,
                                     0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
         }
     }
@@ -1020,11 +1019,11 @@ static void BattleDrawStage(void) {
         for (i = 0; i < 10; i++) {
             g_BattlePrim =
                 BattleModelAddPrims(STAGE_MODEL(i), g_cDb->otStage, 0, g_BattlePrim, MODEL_NO_DEPTH_CUE,
-                                    g_BattleStageFade, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
+                                    g_BattleStageTint.level, 0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
         }
         for (i = 10; i < g_BattleStage.header.numOffsets - 1; i++) {
             g_BattlePrim =
-                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageFade,
+                BattleModelAddPrims(STAGE_MODEL(i), g_cDb->ot, 12, g_BattlePrim, MODEL_NO_DEPTH_CUE, g_BattleStageTint.level,
                                     0, &g_BattleStagePolyCount, &g_BattleStageDrawnPolyCount);
         }
     }

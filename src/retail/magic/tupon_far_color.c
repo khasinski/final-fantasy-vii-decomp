@@ -20,11 +20,11 @@ void MagicCycleFarColor(void) {
         from = frame / FAR_COLOR_FRAMES;
         from %= FAR_COLOR_COUNT;
         to = (from + 1) % FAR_COLOR_COUNT;
-        g_BattleStageFarColor.r =
+        g_BattleStageTint.color.r =
             g_MagicFarColors[from].r + (((g_MagicFarColors[to].r - g_MagicFarColors[from].r) * t) >> 12);
-        g_BattleStageFarColor.g =
+        g_BattleStageTint.color.g =
             g_MagicFarColors[from].g + (((g_MagicFarColors[to].g - g_MagicFarColors[from].g) * t) >> 12);
-        g_BattleStageFarColor.b =
+        g_BattleStageTint.color.b =
             g_MagicFarColors[from].b + (((g_MagicFarColors[to].b - g_MagicFarColors[from].b) * t) >> 12);
         effect->frame++;
         if (effect->frame >= 405) {

@@ -449,9 +449,9 @@ void MagicUpdateFreeze(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 128;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 128;
     }
     if (effect->frame == FLAKES_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattlePositionToStereoPan(&g_MagicCenter), 0x1C4, 0x1C5);

@@ -21,8 +21,8 @@ void MagicStart(s32 targets, s32 caster) {
     BattlePlaySoundAtActor(0x118, caster, 0);
 #ifndef RETAIL_JP
     BattleFixedPointRampUpdateInit(0xF00, 10);
-    g_BattleStageFarColor.r = 0;
-    g_BattleStageFarColor.g = ATTACK_GREEN;
-    g_BattleStageFarColor.b = ATTACK_BLUE;
+    g_BattleStageTint.color.r = 0;
+    g_BattleStageTint.color.g = ATTACK_GREEN;
+    g_BattleStageTint.color.b = ATTACK_BLUE;
 #endif
 }

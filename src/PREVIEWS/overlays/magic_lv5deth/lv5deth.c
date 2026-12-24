@@ -32,8 +32,6 @@ typedef struct {
 
 extern Lv5DeathData g_BattleEffectSlots[];
 
-extern CVECTOR g_BattleStageFarColor; // far colour of the battle scene
-
 // Flat 16-point ring of radius 976 lying in the XY plane at z = -21.
 
 static void Lv5DeathMainSetup(s32 targetMask, s32 callbackArg);
@@ -145,7 +143,7 @@ static void Lv5DeathScreenFade(void) {
 
     effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     if (effect->AnimationFrame < FADE_IN_FRAMES) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         farDepth = effect->AnimationFrame * FAR_DEPTH_PER_FRAME;
     } else if (lv5deth_targets_remaining <= 0) {
         if (effect->u.FadeOutStartFrame == 0) {
@@ -161,7 +159,7 @@ static void Lv5DeathScreenFade(void) {
         effect->StartFrame = EFFECT_DONE;
     }
 
-    g_BattleStageFade = farDepth;
+    g_BattleStageTint.level = farDepth;
     if (g_BattlePaused == 0) {
         effect->AnimationFrame++;
     }

@@ -114,9 +114,9 @@ void MagicUpdateBolt(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x800, 4);
     }
     if (effect->frame >= 6 && effect->frame < 26 && (effect->frame - 6) % 4 == 0) {

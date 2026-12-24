@@ -89,9 +89,9 @@ void MagicUpdateBioga(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x800, 5);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0x50;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0x50;
+        g_BattleStageTint.color.b = 0;
     }
     if ((frame = effect->frame - 5) == 0) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x52);

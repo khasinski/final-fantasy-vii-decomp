@@ -443,7 +443,7 @@ void MagicStart(s32 targets, s32 caster) {
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateScene)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targets, &effect->targetPos);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_OUT;

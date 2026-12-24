@@ -301,9 +301,9 @@ void MagicUpdateTarget(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
     }
     if (effect->frame == RINGS_FRAME) {

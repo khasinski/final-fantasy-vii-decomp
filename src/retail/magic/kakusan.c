@@ -279,6 +279,6 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicBeamLength =
         SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
     BattlePlaySoundAtActor(0x131, caster, 0);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0xC00, 10);
 }

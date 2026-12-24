@@ -52,9 +52,9 @@ void MagicUpdateAttack(void) {
         BattleEffectRegister(MagicDrawScreenWave);
 #ifdef RETAIL_JP
         BattleFixedPointRampUpdateInit(0x1000, 10);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = ATTACK_GREEN;
-        g_BattleStageFarColor.b = ATTACK_BLUE;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = ATTACK_GREEN;
+        g_BattleStageTint.color.b = ATTACK_BLUE;
 #endif
 #ifdef ATTACK_WAVE_SOUND
         BattlePlaySoundAtActor(ATTACK_WAVE_SOUND, -1, AKAO_PAN_CENTER);

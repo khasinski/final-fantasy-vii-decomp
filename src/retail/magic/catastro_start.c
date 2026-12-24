@@ -48,9 +48,9 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < PHASE_DRAW) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = 0x40;
-                g_BattleStageFarColor.g = 0x10;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0x40;
+                g_BattleStageTint.color.g = 0x10;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x500, 10);
             }
             if (frame == TRAIL_FRAME) {

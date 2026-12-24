@@ -68,9 +68,9 @@ void MagicUpdateAttack(void) {
         if (frame == 15) {
             BattleEffectRegister(MagicUpdateSwirl);
             BattleFixedPointRampUpdateInit(0xFF0, 110);
-            g_BattleStageFarColor.r = 16;
-            g_BattleStageFarColor.g = 16;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 16;
+            g_BattleStageTint.color.g = 16;
+            g_BattleStageTint.color.b = 0;
         }
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x253, 0x254, 0x255);

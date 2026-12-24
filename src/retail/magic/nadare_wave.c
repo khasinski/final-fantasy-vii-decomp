@@ -118,8 +118,8 @@ void MagicStart(s32 targets, s32 caster) {
     MagicSortShards();
     BattlePlaySoundAtActor(0x18B, caster, AKAO_PAN_CENTER);
 #ifndef RETAIL_JP
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
-    g_BattleStageFarColor.b = 0x40;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
+    g_BattleStageTint.color.b = 0x40;
     BattleFixedPointRampUpdateInit(0xE00, 30);
 #endif
 }

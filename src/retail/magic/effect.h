@@ -10,17 +10,7 @@
 // g_BattleEffectSlots entry.
 extern void* g_MagicPrimBuffer;
 extern s32* g_MagicPageTask; // the slot of the task that gives the page, see START_PAGE_TASK
-extern CVECTOR g_BattleStageFarColor;
 extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
-
-// A colour and how far something has faded to it, 0x1000 = fully.
-typedef struct {
-    CVECTOR color;
-    s16 level;
-} ColorFade;
-
-// Of the stage. Effects that set only the colour call it g_BattleStageFarColor.
-extern ColorFade g_BattleStageTint;
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
 

@@ -532,6 +532,12 @@ typedef void (*BattleFormula)(void);
 
 // damage formulas, indexed by g_CurrentAction->dmgFormulaId
 
+// A colour and how far things fade to it
+typedef struct {
+    CVECTOR color;
+    s16 level; // 0x1000: all the way
+} ColorFade;
+
 extern short g_BattleHopHeights[3][8];
 
 extern BattleSpriteDesc g_BattleSparkleSprite;
@@ -1111,8 +1117,7 @@ extern s32 g_BattleMagicFiles[];
 extern BattleModelSub g_BattleStageBones[1];
 extern s32 g_BattleShadowModel[];
 extern s32 g_BattleCursorModel[];
-extern CVECTOR g_BattleStageFarColor;
-extern s16 g_BattleStageFade;
+extern ColorFade g_BattleStageTint;
 extern u8 g_BattleStageType;
 extern s32 g_BattleStagePolyCount;
 extern s32 g_BattleStageDrawnPolyCount;

@@ -43,9 +43,9 @@ void MagicUpdateAlexander(void) {
         return;
     }
     if (effect->frame == DARKEN_FRAME) {
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x400, 50);
     }
     frame = effect->frame;

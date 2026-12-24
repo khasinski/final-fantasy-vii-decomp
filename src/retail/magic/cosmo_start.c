@@ -106,7 +106,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleMatrixFromDirection(&direction, &g_MagicBurstBasis);
     effect->caster = caster;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 16);
     PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, 0x128);
     PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT1, 0x1AA);

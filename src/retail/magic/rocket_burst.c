@@ -76,9 +76,9 @@ void MagicUpdatePath(void) {
                 child->type = rand() % 7;
             }
             BattleFixedPointRampUpdateInit(0x1000, 10);
-            g_BattleStageFarColor.r = 0x20;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 0x20;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.b = 0;
             BattlePlaySoundAtActor(0x176, effect->target, AKAO_PAN_CENTER);
         }
         effect->frame++;

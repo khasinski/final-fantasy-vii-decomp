@@ -35,9 +35,9 @@ void MagicStart(s32 targets, s32 caster) {
     effect->vel.vz = z;
     effect->vel.vx = (effect->vel.vx - effect->pos.vx) / WALK_STEPS;
     effect->vel.vz = (effect->vel.vz - effect->pos.vz) / WALK_STEPS;
-    g_BattleStageFarColor.g = 0;
-    g_BattleStageFarColor.b = 0;
-    g_BattleStageFarColor.r = 0x60;
+    g_BattleStageTint.color.g = 0;
+    g_BattleStageTint.color.b = 0;
+    g_BattleStageTint.color.r = 0x60;
     BattleFixedPointRampUpdateInit(0x1000, 10);
     g_BattleMenuLocked = 1;
     MagicInitDrops();

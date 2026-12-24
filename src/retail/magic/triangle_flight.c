@@ -119,8 +119,8 @@ void MagicUpdatePath(void) {
         child->angle = 0;
         child->scale = 0x6000;
 #ifndef RETAIL_JP
-        g_BattleStageFarColor.r = 0x20;
-        g_BattleStageFarColor.g = g_BattleStageFarColor.b = 8;
+        g_BattleStageTint.color.r = 0x20;
+        g_BattleStageTint.color.g = g_BattleStageTint.color.b = 8;
         BattleFixedPointRampUpdateInit(0x1000, 20);
 #endif
     }
@@ -134,7 +134,7 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
 #ifdef RETAIL_JP
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x20;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x20;
         BattleFixedPointRampUpdateInit(0x1000, 10);
 #endif
     }

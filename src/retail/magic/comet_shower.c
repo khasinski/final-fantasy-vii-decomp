@@ -82,7 +82,7 @@ void MagicUpdateShower(void) {
     frame = effect->frame;
     if (frame == 0) {
         BattleFixedPointRampUpdateInit(2048, DARKEN_FRAMES);
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     } else {
         frame -= DARKEN_FRAMES;
         if (frame >= 0) {

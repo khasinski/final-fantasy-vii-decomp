@@ -51,8 +51,8 @@ void MagicUpdatePath(void) {
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
         child->look = child->length = 0;
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 32;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 32;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
     if (effect->frame > FLIGHT_FRAMES && effect->frame < FLIGHT_FRAMES * 2) {

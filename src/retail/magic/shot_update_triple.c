@@ -21,7 +21,7 @@ void MagicUpdatePath(void) {
         return;
     }
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
     if (effect->frame < 9 && effect->frame % 3 == 0) {

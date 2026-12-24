@@ -531,6 +531,6 @@ void MagicStart(s32 targets, s32 caster) {
     direction.vy = effect->pos.vy - height;
     direction.vz = effect->pos.vz - g_MagicSource.vz;
     BattleMatrixFromDirection(&direction, &g_MagicDirection);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0xE00, 20);
 }

@@ -960,7 +960,13 @@ typedef struct BattleCurrentAction {
     s32 targetAttackPercent;
 } BattleCurrentAction;
 
-extern s16 g_BattleStageFade;
+// A colour and how far things fade to it
+typedef struct {
+    CVECTOR color;
+    s16 level; // 0x1000: all the way
+} ColorFade;
+
+extern ColorFade g_BattleStageTint;
 extern BattleWork g_BattleWork;
 extern BattleState g_BattleState;
 extern BatresShared g_BatresShared;

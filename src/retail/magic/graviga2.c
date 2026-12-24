@@ -389,7 +389,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
-        g_BattleStageFarColor.b = g_BattleStageFarColor.g = g_BattleStageFarColor.r = 0x80;
+        g_BattleStageTint.color.b = g_BattleStageTint.color.g = g_BattleStageTint.color.r = 0x80;
     }
     if (effect->frame == SPHERE_FRAME) {
         BattleEffectRegister(MagicUpdateSparks);

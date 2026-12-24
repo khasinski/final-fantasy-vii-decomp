@@ -74,7 +74,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleEntityGetCenter(targets, &g_MagicCenter);
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDash)].caster = caster;
-    g_BattleStageFarColor.b = g_BattleStageFarColor.g = 0;
-    g_BattleStageFarColor.r = 0x40;
+    g_BattleStageTint.color.b = g_BattleStageTint.color.g = 0;
+    g_BattleStageTint.color.r = 0x40;
     BattleFixedPointRampUpdateInit(0x1000, 10);
 }

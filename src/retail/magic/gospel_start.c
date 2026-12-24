@@ -31,9 +31,9 @@ void MagicUpdateSequence(void) {
         frame = effect->frame;
         if (frame < 14) {
             if (frame == 0) {
-                g_BattleStageFarColor.r = 0;
-                g_BattleStageFarColor.g = 0;
-                g_BattleStageFarColor.b = 0;
+                g_BattleStageTint.color.r = 0;
+                g_BattleStageTint.color.g = 0;
+                g_BattleStageTint.color.b = 0;
                 BattleFixedPointRampUpdateInit(0x800, 10);
                 BattleEffectRegister(MagicAddRain);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x242);

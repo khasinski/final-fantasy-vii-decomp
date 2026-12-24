@@ -65,8 +65,8 @@ void MagicUpdateAttack(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
-        g_BattleStageFarColor.b = g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.r = 32;
+        g_BattleStageTint.color.b = g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.r = 32;
         BattleFixedPointRampUpdateInit(0x1000, 10);
     }
     if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_FRAME + 15) {

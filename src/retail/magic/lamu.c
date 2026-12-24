@@ -618,9 +618,9 @@ void MagicUpdateAttack(void) {
     if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
             BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
-            g_BattleStageFarColor.r = 0;
-            g_BattleStageFarColor.g = 0;
-            g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = 0;
+            g_BattleStageTint.color.g = 0;
+            g_BattleStageTint.color.b = 0;
         }
     } else if ((frame -= DARKEN_LENGTH) < FIRST_ARC_LENGTH) {
         if (frame == 0) {

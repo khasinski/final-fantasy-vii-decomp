@@ -25,7 +25,7 @@ void MagicUpdateHeat(void) {
             child->pos.vy = -1200;
             child->pos.vz = 0;
 #ifdef HEAT_DARKEN
-            g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
             BattleFixedPointRampUpdateInit(0x1000, 16);
 #endif
         }

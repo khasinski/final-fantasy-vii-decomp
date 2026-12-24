@@ -16,9 +16,9 @@ void MagicUpdateColorLerp(void) {
     }
     SetFarColor(slot->endColor.r, slot->endColor.g, slot->endColor.b);
     DpqColor(&slot->startColor, slot->t, &color);
-    g_BattleStageFarColor.r = color.r;
-    g_BattleStageFarColor.g = color.g;
-    g_BattleStageFarColor.b = color.b;
+    g_BattleStageTint.color.r = color.r;
+    g_BattleStageTint.color.g = color.g;
+    g_BattleStageTint.color.b = color.b;
 }
 
 void MagicStartColorLerp(CVECTOR* target, s32 frames) {
@@ -26,9 +26,9 @@ void MagicStartColorLerp(CVECTOR* target, s32 frames) {
         (KujataColorLerpEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateColorLerp)];
     s32 step = 0x1000 / frames;
 
-    slot->startColor.r = g_BattleStageFarColor.r;
-    slot->startColor.g = g_BattleStageFarColor.g;
-    slot->startColor.b = g_BattleStageFarColor.b;
+    slot->startColor.r = g_BattleStageTint.color.r;
+    slot->startColor.g = g_BattleStageTint.color.g;
+    slot->startColor.b = g_BattleStageTint.color.b;
     slot->endColor = *target;
     slot->t = 0;
     slot->step = step;

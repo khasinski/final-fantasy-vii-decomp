@@ -179,9 +179,9 @@ void MagicUpdateTarget(void) {
     vector = (SVECTOR*)0x1F800000;
     matrix = (MATRIX*)0x1F800008;
     if (effect->frame == 0) {
-        g_BattleStageFarColor.r = 0x80;
-        g_BattleStageFarColor.g = 0x60;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0x80;
+        g_BattleStageTint.color.g = 0x60;
+        g_BattleStageTint.color.b = 0;
         BattleFixedPointRampUpdateInit(0x800, 10);
     }
     if (effect->frame >= TRAIL_START && effect->frame < TRAIL_START + TRAIL_COUNT * TRAIL_STEP &&

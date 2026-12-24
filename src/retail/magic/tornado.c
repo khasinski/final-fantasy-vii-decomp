@@ -275,9 +275,9 @@ void MagicUpdateTornado(void) {
     }
     if (effect->frame == 0) {
         BattleFixedPointRampUpdateInit(0x400, 4);
-        g_BattleStageFarColor.r = 0;
-        g_BattleStageFarColor.g = 0;
-        g_BattleStageFarColor.b = 0;
+        g_BattleStageTint.color.r = 0;
+        g_BattleStageTint.color.g = 0;
+        g_BattleStageTint.color.b = 0;
     }
     frame = effect->frame - 4;
     if (frame >= 0) {

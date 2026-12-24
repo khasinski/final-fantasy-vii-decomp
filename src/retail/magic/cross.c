@@ -207,7 +207,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
     BattlePlaySoundAtActor(0x123, caster, AKAO_PAN_CENTER);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0x1000, 20);
     BattleEffectRegister(MagicFlipPage);
 }

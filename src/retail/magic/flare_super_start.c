@@ -16,6 +16,6 @@ void MagicStart(s32 targets) {
         }
     }
     BattleEffectRegister(MagicUpdateVeil);
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     g_MagicVeil.color.cd = 0;
 }

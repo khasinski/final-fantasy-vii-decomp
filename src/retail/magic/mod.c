@@ -274,7 +274,7 @@ void MagicUpdateAttack(void) {
             child->radius = 0;
             child->angle = i * 0x80;
         }
-        g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0x10;
+        g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x10;
         BattleFixedPointRampUpdateInit(0x1000, 10);
         PLAY_SOUND(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->velocity), 0x241);
     }

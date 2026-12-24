@@ -244,7 +244,7 @@ typedef struct {
     u8 pad1[0x10];
 } BattleScreenRampSlot;
 
-// g_BattleStageFade on its way to a new value, 16.16 fixed point
+// g_BattleStageTint.level on its way to a new value, 16.16 fixed point
 typedef struct {
     s16 id;
     s16 state;

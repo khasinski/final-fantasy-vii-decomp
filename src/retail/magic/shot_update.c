@@ -71,7 +71,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattlePlaySoundAtActor(0x188, caster, AKAO_PAN_CENTER);
 #ifndef RETAIL_JP
     g_MagicShotCount = 0;
-    g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;
+    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     BattleFixedPointRampUpdateInit(0xC00, 10);
 #endif
 }
