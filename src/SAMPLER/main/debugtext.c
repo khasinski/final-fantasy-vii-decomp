@@ -298,7 +298,7 @@ void DebugSetTextPos(s16 x, s16 y) {
     g_DebugTextY = y;
 }
 
-void DebugDrawString(void) {}
+void DebugDrawString(const char* text, s32 unused) {}
 
 void DebugTextInit(void) {}
 

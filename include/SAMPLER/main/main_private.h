@@ -59,7 +59,7 @@ u16 SysGzipGetSize(void);
 
 // debugtext.c
 void DebugSetTextPos(s16 x, s16 y);
-void DebugDrawString(); // BROM passes a text and a 0
+void DebugDrawString(const char* text, s32 unused); // empty in this version
 
 // menu.c
 void SysMenuRunBattleResult(void);
