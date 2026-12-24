@@ -11,7 +11,7 @@ struct {
     s32 frameCount;
     SPRITE_FRAME_OF(4) frame0;
     SPRITE_FRAME_OF(2) frame1to7[7];
-} g_MagicSmokeAnim = {
+} g_MagicBoltAnim = {
     SPRITE_ANIM_MARK, 8,
     {0, 4, {
         SPRITE_QUAD(0, -32, -248, 0, 0, PAGE(2, 768, 0), getClut(128, 480), 64, 64, 0, 0),

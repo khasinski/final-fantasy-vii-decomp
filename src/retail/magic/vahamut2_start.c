@@ -103,7 +103,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 5) < 10) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnSmoke);
+                BattleEffectRegister(MagicSpawnBolts);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
                 event->u.file = DRAGON_FILE_SKY;
                 event->buffer = g_MagicTextures;

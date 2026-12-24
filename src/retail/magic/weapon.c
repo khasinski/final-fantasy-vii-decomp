@@ -2,7 +2,7 @@
 
 #include "weapon.h"
 
-// wpbi and wpke: thirteen weapons with a resource of their own, all of variant 0.
+// wpbi and wpke: thirteen weapons with a resource of their own, all of variant 0. weapon_cu.c adds two more for wpcu.
 
 WEAPON_ENTRY(00, 0)
 WEAPON_ENTRY(01, 0)

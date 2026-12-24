@@ -58,7 +58,7 @@ void MagicDrawSweepTrail(void) {
 }
 
 #ifndef TIFA_FINAL_HEAVEN
-// Beat Rush: three punches, the first and the last with a trail.
+// Beat Rush: three punches. The first has a trail of its own, the other two share one.
 void MagicUpdateBeatRush(void) {
     TifaDrawCtx* ctx;
     TifaHitEffect* effect;

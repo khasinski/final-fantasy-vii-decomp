@@ -183,7 +183,7 @@ typedef struct {
     s16 pad1C[2];
 } TifaBlowSplash;
 
-// A puff that rises around it
+// A drop of water that rises around it
 typedef struct {
     s16 startFrame;
     s16 frame;

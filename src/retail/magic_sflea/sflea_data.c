@@ -8,6 +8,7 @@ extern SpriteAnim g_SfleaGlintAnim;
 
 s16 g_MagicGlintFrames[12] = {7, 5, 3, 1, 0, 0, 1, 2, 3, 4, 6, 7};
 SpriteRenderDesc g_MagicBurst = {&g_SfleaBurstAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+// Only for MagicDrawFlareGlow of flare_sparks.c, which nothing in this effect starts.
 SpriteRenderDesc g_MagicFlareGlow = {&g_SfleaFlareGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGlint = {&g_SfleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSpark = {&g_SfleaGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

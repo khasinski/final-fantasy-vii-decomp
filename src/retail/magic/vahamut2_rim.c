@@ -2,27 +2,27 @@
 #include "vahamut2.h"
 #include "model_prims.h"
 
-extern SpriteRenderDesc g_MagicSmokeSprite;
-extern SpriteAnim g_MagicSmokeAnim;
+extern SpriteRenderDesc g_MagicBoltSprite;
+extern SpriteAnim g_MagicBoltAnim;
 extern SpriteRenderDesc g_MagicDustSprite;
 extern SpriteAnim g_MagicDustAnim;
 
 #define RIM_CORNERS 24
 #define RIM_OFFSET 0x188 // of the first corner of the rim in the vertex pool of the ground
 
-// A cloud of smoke; all end together with the rise of the ground.
-void MagicDrawSmoke(void) {
+// A jagged bolt that stands on the ground. Its page subtracts, so it is dark; all bolts end by the 45th frame.
+void MagicDrawBolt(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 depth = MagicSetSpriteMatrix(&effect->pos, effect->scale, -1000)->t[2];
 
     if (depth > 0) {
         // The draw mode goes to the entry's content instead of its address, so it is lost.
         BattleAddDrawModePrim((u_long*)g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicSmokeSprite.frameIndex = effect->frame;
-        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeSprite, g_cDb->ot, 12, g_BattlePrim);
+        g_MagicBoltSprite.frameIndex = effect->frame;
+        g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBoltSprite, g_cDb->ot, 12, g_BattlePrim);
     }
     if (!g_BattlePaused) {
-        if (++effect->frame >= (u8)g_MagicSmokeAnim.frameCount || effect->frame + effect->startFrame >= 45) {
+        if (++effect->frame >= (u8)g_MagicBoltAnim.frameCount || effect->frame + effect->startFrame >= 45) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -46,8 +46,8 @@ void MagicSetRimPoint(SVECTOR* pos) {
     pos->vz = (from->vz * t + to->vz * rest) >> 12;
 }
 
-// More and more smoke rises from the rim of the ground.
-void MagicSpawnSmoke(void) {
+// More and more bolts stand up from the rim of the ground.
+void MagicSpawnBolts(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     Vahamut2Effect* child;
     s32 frame;
@@ -68,7 +68,7 @@ void MagicSpawnSmoke(void) {
         }
         ADD_FRACTION(rate, effect->frame);
         while (rate >= ONE_PIECE) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
             child->startFrame = effect->frame;
             MagicSetRimPoint(&child->pos);
             child->scale = rand() % 0x1000 + 0x3000;
