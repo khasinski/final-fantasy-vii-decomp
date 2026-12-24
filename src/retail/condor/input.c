@@ -51,7 +51,7 @@ void CondorChooseUnit(void) {
     if (x - g_CondorCamX - half <= 0x40) {
         x = half + g_CondorCamX + 0x40;
     } else if (x + g_CondorBoxW - g_CondorCamX - half >= 0x110) {
-        x = half + (g_CondorCamX + 0x140 - g_CondorBoxW) - 8;
+        x = half + (g_CondorCamX + CONDOR_SCREEN_WIDTH - g_CondorBoxW) - 8;
     }
     goalX = x - (s16)(half + CONDOR_MIDDLE_X);
     goalY = y - (CONDOR_MIDDLE_Y - 0x10);

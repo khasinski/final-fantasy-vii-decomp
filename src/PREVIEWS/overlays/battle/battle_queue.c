@@ -125,7 +125,7 @@ BattleQueueTargetEntry* BattleQueueTargetAlloc(void) {
     return entry;
 }
 
-void BattleDropSupersededQueuedActions(void) {
+void BattleKeepLastTargetKillFlag(void) {
     s32 lastKillRecord[NUM_BATTLE_ACTOR];
     s32 i;
     s32 targetSlot;

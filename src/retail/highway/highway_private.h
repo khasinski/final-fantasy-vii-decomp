@@ -508,7 +508,7 @@ enum HighwaySfxSlot {
     HIGHWAY_SFX_PLAYER_ENGINE = 4,
 };
 
-// Models of g_RideModelTable. The effects of the riders count down to the given model, the others count up from it.
+// Models of g_RideModelTable. The effects of the riders count up to the given model, the others count up from it.
 enum HighwayModelId {
     HIGHWAY_MODEL_NONE = 0x61,           // of nodes that are not drawn or get their model later
     HIGHWAY_MODEL_RIDER_SIZE = 0x81,     // only its radius is used, to see if a rider is on the screen

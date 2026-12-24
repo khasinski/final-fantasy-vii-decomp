@@ -4,7 +4,7 @@
 #undef BOX
 
 u8 g_BattleGlitterFrameU[9] = {0, 32, 64, 96, 128, 160, 192, 224, 0};
-u16 g_BattleGlitterCluts[5] = {30727, 30791, 31047, 30855, 30919};
+u16 g_BattleGlitterCluts[5] = {EFFECT_CLUT(0), EFFECT_CLUT(1), EFFECT_CLUT(5), EFFECT_CLUT(2), EFFECT_CLUT(3)};
 
 void BattleGlitterParticleTick(void) {
     BattleGlitterSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].glitter;

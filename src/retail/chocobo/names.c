@@ -1,6 +1,7 @@
 #include "chocobo_retail.h"
 
-// The prizes in the order of enum ChocoboPrizeId, filled up to CHOCOBO_PRIZE_NAME_LEN letters.
+// The prizes in the order of enum ChocoboPrizeId: JP space-padded to 9 letters in a 16-byte stride,
+// FR/DE/ES space-padded to CHOCOBO_PRIZE_STRIDE - 1 plus terminator, EN 0xFF-padded to CHOCOBO_PRIZE_STRIDE.
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 u8 g_ChocoboPrizeNames[NUM_CHOCOBO_PRIZES][CHOCOBO_PRIZE_STRIDE] = {
     _S("エルメスのくつ　　"),

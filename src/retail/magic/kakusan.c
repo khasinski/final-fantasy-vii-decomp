@@ -249,7 +249,7 @@ void MagicUpdateBeam(void) {
     if (effect->frame == BEAM_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
-                BattleSpawnFloatingIconAtPart(i, 0x3A, 0x1000);
+                BattleSpawnFloatingIconScaled(i, 0x3A, 0x1000);
                 BattleQueueTargetImpact(i);
             }
         }

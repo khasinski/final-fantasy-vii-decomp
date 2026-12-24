@@ -234,7 +234,7 @@ static void* BattleCreateStatusIconPacket(OT_TYPE** ot, SVECTOR* pos, s16 u, s16
 
     SetPolyFT4(poly);
     poly->tpage = 0x3F;
-    poly->clut = GetClut(256, 481);
+    poly->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 1);
     setRGB0(poly, 128, 128, 128);
     RotTrans(pos, (VECTOR*)g_BattleIconMatrix.t, &SCRATCH_S32(2));
     SetRotMatrix(&g_BattleIconMatrix);
@@ -318,7 +318,7 @@ static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 
     for (i = 0; i < 2; i++) {
         SetPolyFT4(polys[i]);
         polys[i]->tpage = 0x3F;
-        polys[i]->clut = GetClut(256, 487);
+        polys[i]->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
         setRGB0(polys[i], 128, 128, 128);
     }
     RotTrans(pos, (VECTOR*)g_BattleIconMatrix.t, &SCRATCH_S32(2));
@@ -382,9 +382,9 @@ static SPRT* BattleAddPopupSprite(u32* ot, s16 x, s32 y, s32 u, u16 v, u16 w, u1
     SetDrawMode(drMode, 1, 0, 31, NULL);
     SetSprt(sprt);
     if (!(flags & DAMAGE_HEAL)) {
-        sprt->clut = GetClut(256, 487);
+        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
     } else {
-        sprt->clut = GetClut(256, 484);
+        sprt->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 4);
     }
     setRGB0(sprt, 128, 128, 128);
     setUV0(sprt, u, v);
@@ -709,7 +709,7 @@ static void BattleDeathShakeTick(void) {
     g_BattleDetachedSlots[slot].modelShake.framesLeft--;
 }
 
-// A boss shakes and flashes for two seconds, then is gone.
+// A boss shakes and flashes for 64 ticks (over 4 seconds at VSync 4), then is gone.
 static void BattleDeathBossStep(u8 slot) {
     s32 actor = g_BattleEffectSlots[slot].death.actor;
 
@@ -754,7 +754,7 @@ void BattleDeathBossTick(void) {
     }
 }
 
-// Morphed into an item: spins, squeezed flat, and turns white.
+// Morphed into an item: spins, squeezed flat, and fades to black.
 static void BattleDeathMorphStep(u8 slot) {
     s32 actor = g_BattleEffectSlots[slot].death.actor;
 
@@ -797,7 +797,7 @@ void BattleDeathMorphTick(void) {
     }
 }
 
-// Killed outright: rises, flat, and turns white.
+// Killed outright: rises, flat, and fades to black.
 static void BattleDeathRiseStep(u8 slot) {
     s32 actor = g_BattleEffectSlots[slot].death.actor;
 
@@ -965,7 +965,7 @@ static void BattleUpdateFrogModel(u8 actor) {
         }
         g_BattleActorStates[actor].flags |= ACTOR_FROG;
         g_BattleActorStates[actor].modelFile = FROG_MODEL_FILE;
-        g_BattleModels[actor].animId = 5;
+        g_BattleModels[actor].animId = ANIM_HURT_FROG;
     } else {
         if (!(g_BattleActorStates[actor].flags & ACTOR_FROG)) {
             return;
@@ -989,9 +989,9 @@ static void BattleUpdateFrogModel(u8 actor) {
     if (actor < START_ENEMY) {
         BattlePlayerInitModelWithSettings(actor);
         if (actor == g_BattleActingSlot) {
-            if (g_BattleModels[actor].animId == 29 || g_BattleModels[actor].animId == 30 ||
-                g_BattleModels[actor].animId == 31 || g_BattleModels[actor].animId == 32 ||
-                g_BattleModels[actor].animId == 33) {
+            if (g_BattleModels[actor].animId == ANIM_MAGIC || g_BattleModels[actor].animId == ANIM_ENEMY_SKILL ||
+                g_BattleModels[actor].animId == ANIM_SUMMON || g_BattleModels[actor].animId == ANIM_USE_ITEM ||
+                g_BattleModels[actor].animId == ANIM_USE_ITEM_ON_ENEMY) {
                 g_BattleModels[actor].ready = 0;
                 g_BattleModels[actor].animId = 16;
             }

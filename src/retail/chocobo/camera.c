@@ -67,13 +67,9 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     MOVE_RACER(c, c->speed);
     GET_SEGMENT_NORMAL(normal, side, toRacer, c);
     if (normal.vy) {
-#define PLANE_HEIGHT(n) \
-    (((g_ChocoboSegments[n].p0.vx - c->pos.vx) * normal.vx + (g_ChocoboSegments[n].p0.vz - c->pos.vz) * normal.vz + \
-      normal.vy * g_ChocoboSegments[n].p0.vy) / \
-     normal.vy)
-        i = PLANE_HEIGHT(g_ChocoboRacers[g_ChocoboFocusRacer].segment);
+        i = CHOCOBO_PLANE_HEIGHT(c, g_ChocoboRacers[g_ChocoboFocusRacer].segment, normal);
         SmoothGround(i);
-        i = PLANE_HEIGHT(c->segment);
+        i = CHOCOBO_PLANE_HEIGHT(c, c->segment, normal);
     } else {
         i = c->pos.vy;
     }
@@ -253,7 +249,7 @@ void ChocoboUpdateCameraAndEvents(void) {
         g_ChocoboFirstVisibleSegment = (FOCUS.segment + n) % g_ChocoboSegCount;
         g_ChocoboLastVisibleSegment = (g_ChocoboFirstVisibleSegment + 120) % g_ChocoboSegCount;
         COPY_POSITION(g_ChocoboEyeGoal, FOCUS.pos);
-        // The eye of the event holds the divisors of the circle here.
+        // eye.vy is the height offset; eye.vx, eye.vz, and eye.pad are the divisors of the circle.
         g_ChocoboEyeGoal.vy += g_ChocoboEvent.eye.vy + rcos(g_ChocoboFrame * 16) / g_ChocoboEvent.eye.vx;
         g_ChocoboEyeGoal.vx -= rcos(g_ChocoboFrame * 16) / g_ChocoboEvent.eye.vz;
         g_ChocoboEyeGoal.vz -= rsin(g_ChocoboFrame * 16) / g_ChocoboEvent.eye.pad;

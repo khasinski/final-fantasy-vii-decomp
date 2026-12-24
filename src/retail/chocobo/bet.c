@@ -766,7 +766,7 @@ void ChocoboBetResult(void) {
     g_AkaoCmd.params[1] = 30;
     AkaoExec();
     ClearImage(&g_ChocoboBetScreen, 0, 0, 0);
-    ChocoboInitMusic();
+    ChocoboInitSound();
     g_ChocoboFadeSpeed = -CHOCOBO_FADE_STEP;
     g_ChocoboFadeAlpha = CHOCOBO_FADE_BLACK - 1;
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
@@ -802,7 +802,7 @@ void ChocoboBetResult(void) {
         for (i = 0; i < NUM_CHOCOBO; i++) {
             for (j = 0; j < NUM_CHOCOBO; j++) {
                 if (g_ChocoboRacers[j].finishPlace == i + 1) {
-                    ChocoboDrawText(g_ChocoboRacers[j].name, 7, 220, g_ChocoboResultRows[i]);
+                    ChocoboDrawText(g_ChocoboRacers[j].name, CHOCOBO_NAME_LEN + 1, 220, g_ChocoboResultRows[i]);
                     *(u32*)&PRIM.ft4.r0 = GREY_PRIM(PRIM_FT4_SEMI);
                     PRIM.ft4.x0 = PRIM.ft4.x2 = 298;
                     PRIM.ft4.x1 = PRIM.ft4.x3 = 298 + 16;

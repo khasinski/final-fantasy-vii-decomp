@@ -541,7 +541,7 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
         }
     }
 
-    BattleDropSupersededQueuedActions();
+    BattleKeepLastTargetKillFlag();
 
     // Record a party member's command (except Mime itself) for Mime to copy
     if (unitSlot < NUM_PARTY && g_CurrentAction->queuedCmdIndex != CMD_MIME &&

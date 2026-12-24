@@ -793,7 +793,7 @@
         "BattleAddStringToDisplay": "0x800b0ffc",
         "BattleAskOtherParty": "0x800a4954",
         "BattleCancelQueuedActions": "0x800b1304",
-        "BattleDropSupersededQueuedActions": "0x800a304c",
+        "BattleKeepLastTargetKillFlag": "0x800a304c",
         "BattleExecFormationAIScripts": "0x800a61d4",
         "BattleGetAttackCommandId": "0x800a4ca8",
         "BattleGetSceneAttackIndex": "0x800b11b4",
@@ -2056,7 +2056,7 @@
         "BattleHitFormulaInit": "0x800ad480",
         "BattleInitCharCmdState": "0x800a4ba4",
         "BattleInitTurnWorkHPMP": "0x800a4480",
-        "BattleInitUnitAction": "0x800b108c",
+        "BattleQueueShowStatus": "0x800b108c",
         "BattleQueueEvent": "0x800a7254",
         "BattleQueueMessage": "0x800b1060",
         "BattleResetReservedItems": "0x800a55bc",
@@ -3010,7 +3010,7 @@
         ".rodata": "0x800a00dc",
         ".text": "0x800a9da8",
         "AkaoExec": "0x8002daa4",
-        "ChocoboInitMusic": "0x800a17f0",
+        "ChocoboInitSound": "0x800a17f0",
         "ClearImage": "0x80043e38",
         "ClearOTagR": "0x80044110",
         "DrawOTag": "0x80044208",
@@ -3171,7 +3171,7 @@
         "ChocoboDrawTrackSegments": "0x800a2b10",
         "ChocoboFollowRacerFrom": "0x800a6bb0",
         "ChocoboInit": "0x800a18bc",
-        "ChocoboInitMusic": "0x800a17f0",
+        "ChocoboInitSound": "0x800a17f0",
         "ChocoboRaceInit": "0x800a1630",
         "ChocoboSetupRacers": "0x800a34bc",
         "ChocoboUpdateCameraAndEvents": "0x800a7cb8",
@@ -11137,7 +11137,7 @@
             "BattleGetPartPosition": "0x800d3994",
             "BattleSpawnKeyframeEffect": "0x800d4c08",
             "g_BattleModels": "0x801518f8",
-            "BattleSpawnFloatingIconAtPart": "0x800d4cbc"
+            "BattleSpawnFloatingIconScaled": "0x800d4cbc"
           },
           "functions": {
             "BattleKeyframeParticleTick": [
@@ -11156,7 +11156,7 @@
               3788,
               180
             ],
-            "BattleSpawnFloatingIconAtPart": [
+            "BattleSpawnFloatingIconScaled": [
               3968,
               144
             ],
@@ -11976,7 +11976,7 @@
             "g_BattleMultiTarget": "0x80103204",
             "g_BattleQueueTargets": "0x800fa9e4",
             "g_BattleTargetActor": "0x800f99fc",
-            "BattleQueue1ClearTargs": "0x800b798c",
+            "BattleSyncActiveCharHpMp": "0x800b798c",
             "g_BattleKeepTargetFacing": "0x801620a4",
             "g_BattleActionTargets": "0x80163cd4",
             "g_BattleTargetSlots": "0x80151804",
@@ -12263,7 +12263,7 @@
               18048,
               552
             ],
-            "BattleQueue1ClearTargs": [
+            "BattleSyncActiveCharHpMp": [
               18600,
               100
             ],
@@ -37817,7 +37817,7 @@
           "BattleActionType05": "0x800a7784",
           "BattleActionUseItem": "0x800a73f8",
           "BattleActionWaitMessages": "0x800a4af4",
-          "BattleApplyKillCountBonus": "0x800ae318",
+          "BattleSetTmpDmgAsKillCount": "0x800ae318",
           "BattleChangeSlownumbToPetrify": "0x800a6d3c",
           "BattleClearStatusBit": "0x800a6cc0",
           "BattleEnableLimitToPlayerResettingBar": "0x800a65b0",

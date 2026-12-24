@@ -395,7 +395,7 @@ void HighwayRiderMove(s32 index) {
                 angle = 0xA00;
             }
             if (g_HighwayPadDir == 2) {
-                angle = 0xC00;
+                angle = DIRECTION_BACK;
             }
             if (g_HighwayPadDir == 3) {
                 angle = 0xE00;
@@ -410,7 +410,7 @@ void HighwayRiderMove(s32 index) {
                 angle = 0x600;
             }
             if (g_HighwayPadDir == 8) {
-                angle = 0x400;
+                angle = DIRECTION_AHEAD;
             }
             if (g_HighwayPadDir == 9) {
                 angle = 0x200;
@@ -584,7 +584,7 @@ void HighwayEnemyMove(s32 index) {
     VECTOR ahead;
     SVECTOR rot;
     SVECTOR aheadRot;
-    u8 hits[6];
+    u8 hits[NUM_HIGHWAY_RIDERS];
     VECTOR unused;
     HighwayRiderState* state;
 
@@ -623,7 +623,7 @@ void HighwayRiderAction(s32 index) {
     VECTOR ahead;
     SVECTOR rot;
     SVECTOR aheadRot;
-    u8 hits[6];
+    u8 hits[NUM_HIGHWAY_RIDERS];
     // Only the stack frame shows it. An array of 24 hits would fill the same place, six hits of 4 bytes give other
     // code.
     VECTOR unused;

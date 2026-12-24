@@ -13,7 +13,7 @@ static u8 s_ShellCasingMesh[] = {
 static u8 s_MuzzleFlashMesh[] = {
 #include "battle/MuzzleFlashMesh.inc"
 };
-ModelRenderDesc g_BattleShellCasingModel = {s_ShellCasingMesh, 128, 0, 0, 32, 0};
+ModelRenderDesc g_BattleShellCasingModel = {s_ShellCasingMesh, MODEL_DEPTH_CUE, 0, 0, 32, 0};
 SVECTOR g_BattleGroundGlowVertex0 = {-1000, 0, -1000, 0};
 SVECTOR g_BattleGroundGlowVertex1 = {1000, 0, -1000, 0};
 SVECTOR g_BattleGroundGlowVertex2 = {-1000, 0, 1000, 0};
@@ -29,13 +29,13 @@ MATRIX g_BattleGroundGlowMatrix = {
 SVECTOR g_BattleGroundGlowRot = {0, 0, 0, 0};
 MATRIX g_BattleMuzzleFlashMatrix = {
     {
-        {4096},
-        {0, 0, 4096},
-        {0, -4096},
+        {FP12_ONE},
+        {0, 0, FP12_ONE},
+        {0, -FP12_ONE},
     },
     {0},
 };
-ModelRenderDesc g_BattleMuzzleFlashModel = {s_MuzzleFlashMesh, 136, 0, 0, 32, 0};
+ModelRenderDesc g_BattleMuzzleFlashModel = {s_MuzzleFlashMesh, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, 32, 0};
 static u8 s_ParticleAnim0[] = {
     35, 32, 0, 0, 8, 0, 0, 0, 0, 0, 1, 0, 0, 3, 0, 0, 240, 255, 240, 255, 0, 0, 0, 0, 60, 0, 7, 120, 32, 32, 32, 31,
     0, 0, 1, 0, 0, 3, 0, 0, 240, 255, 240, 255, 32, 0, 0, 0, 60, 0, 7, 120, 32, 32, 32, 31, 0, 0, 1, 0, 0, 3, 0, 0,
@@ -351,7 +351,7 @@ void BattleGunFireTick(void) {
                     child->depth = slot->depth;
                     if (!(slot->flags & GUN_FIRE_NO_CASINGS)) {
                         child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)].gunFire;
-                        particle = (BattleBounceParticle*)child;
+                        particle = (BattleBounceParticle*)child; // reusing child keeps cc1 register allocation
                         pos = &particle->pos;
                         BattleGetMatrixPosition(slot->matrix, pos);
                         velocity.vx = -60 - (rand() & 0xF);
@@ -518,14 +518,14 @@ void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 
     slot->depthBias = depthBias;
 }
 
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale) {
+void BattleSpawnFloatingIconScaled(s32 actor, s32 iconId, s32 scale) {
     SVECTOR pos;
 
     BattleGetPartPosition(actor, g_BattleModels[actor].boneIndices[0], &pos);
     BattleSpawnKeyframeEffect(&pos, iconId, scale, -g_BattleModels[actor].collisionRadius);
 }
 
-void BattleSpawnFloatingIcon(s32 actor, s32 iconId) { BattleSpawnFloatingIconAtPart(actor, iconId, 0x1000); }
+void BattleSpawnFloatingIcon(s32 actor, s32 iconId) { BattleSpawnFloatingIconScaled(actor, iconId, 0x1000); }
 
 void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias) {
     BattleSpawnKeyframeEffect(pos, iconId, FP12_ONE, depthBias);

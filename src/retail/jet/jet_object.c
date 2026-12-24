@@ -58,7 +58,7 @@ static void JetObjectCreate(s16 x, s16 y, s16 z, s16 type, s16 modelId);
 static void JetObjectDamage(JetObject* object);
 static void JetObjectAwardPoints(JetObject* obj);
 
-const u8 g_JetObjectRotOrder = 0;
+const u8 g_JetObjectRotOrder = RIDE_ROT_YXZ;
 
 void JetObjectsInit(void) {
     JetObject* obj;

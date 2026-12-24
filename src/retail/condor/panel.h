@@ -52,7 +52,7 @@ CONDOR_PANEL_INLINE void CondorSetPanelClut(u16 id, u16 color) {
     count = panel->w * panel->h;
     tile0 = &g_CondorBuffers[0].sprites[panel->firstTile];
     tile1 = &g_CondorBuffers[1].sprites[panel->firstTile];
-    clut = GetClut(0x380, color + 240);
+    clut = GetClut(CONDOR_FRAMES_VRAM_X, color + CONDOR_UI_CLUT_Y);
     for (i = 0; i < count; i++) {
         tile1->clut = clut;
         tile0->clut = clut;

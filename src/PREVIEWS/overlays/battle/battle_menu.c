@@ -1634,7 +1634,7 @@ static void BattleMenuDrawWidgetContents(OT_TYPE* ot, s16 id) {
         BattleMenuDrawSummons();
         break;
     case WIDGET_CHANGE:
-        // grey when the party is attacked from both sides and has no rows
+        // grey when the party is attacked from the side or both sides and has no rows (SETUP_NORMAL..SETUP_BACK_ATTACK allow row changes)
         color = 7;
         setupType = g_BattleData.activeEncounter.setup.type;
         if (setupType < NUM_SETUP) {
@@ -1693,7 +1693,7 @@ static void BattleMenuSetWidgetClip(OT_TYPE* ot, s16 id) {
     g_BattleWidgetDrawEnv.clip.x = g_BattleMenuFrames[id].offsetX + g_BattleMenuFrames[id].x;
     offsetY = g_BattleMenuFrames[id].offsetY;
     y = g_BattleMenuFrames[id].y;
-    g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + 406 : offsetY + y + 166;
+    g_BattleWidgetDrawEnv.clip.y = g_dbIndex == 0 ? y + offsetY + BATTLE_MENU_Y(0) : offsetY + y + BATTLE_MENU_Y(1);
     g_BattleWidgetDrawEnv.clip.w = g_BattleMenuFrames[id].curW;
     if (id != WIDGET_STATUS || (g_Pad0Keys & PAD_SQUARE)) {
         g_BattleWidgetDrawEnv.clip.h = g_BattleMenuFrames[id].curH;
@@ -1797,7 +1797,7 @@ void BattleDrawPauseOverlay(OT_TYPE* ot) {
     s32 half;
 
     SysMenuSetOtag(ot);
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_dbIndex == 0 ? 406 : 166, BATTLE_SCREEN_WIDTH, 74);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, BATTLE_MENU_Y(g_dbIndex), BATTLE_SCREEN_WIDTH, BATTLE_MENU_HEIGHT);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
     SetDrawEnv(g_PolyPtr.dr_env, &g_BattleWidgetDrawEnv);
@@ -1808,7 +1808,7 @@ void BattleDrawPauseOverlay(OT_TYPE* ot) {
     SysMenuDrawString(162 - half, 89, g_BattlePauseText, (g_BattleMenuFrameCount & 0x20) ? 7 : 0);
     SysMenuSetWindowRect(&window, 156 - half, 83, width + 10, 24);
     SysMenuDrawWindow(&window);
-    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_dbIndex == 0 ? 240 : 0, BATTLE_SCREEN_WIDTH, 166);
+    SetDefDrawEnv(&g_BattleWidgetDrawEnv, 0, g_dbIndex == 0 ? 240 : 0, BATTLE_SCREEN_WIDTH, BATTLE_VIEW_HEIGHT);
     g_BattleWidgetDrawEnv.isbg = 0;
     g_BattleWidgetDrawEnv.dfe = 1;
     SetDrawEnv(g_PolyPtr.dr_env, &g_BattleWidgetDrawEnv);
@@ -3044,8 +3044,8 @@ void BattleMenuUpdate(void) {
                         items[g_WCommandFirstListIndex].id = g_WCommandFirstActionId;
                     }
                     items[g_WCommandFirstListIndex].count++;
-                    if (items[g_WCommandFirstListIndex].count >= 100) {
-                        items[g_WCommandFirstListIndex].count = 99;
+                    if (items[g_WCommandFirstListIndex].count >= MAX_INVENTORY_STACK + 1) {
+                        items[g_WCommandFirstListIndex].count = MAX_INVENTORY_STACK;
                     }
                 }
                 BattlePlayMenuSound(MENU_SOUND_BACK);
@@ -3081,5 +3081,5 @@ void BattleMenuInit(void) {
     g_BattlePaused = 0;
     g_SavemapBusy = 0;
     g_BattleMenuLimitReadyMask = g_BattleData.limitReadyMask;
-    g_BattleCursorMemory = (Savemap.config >> 4) & 3;
+    g_BattleCursorMemory = CONFIG_CURSOR(Savemap.config);
 }

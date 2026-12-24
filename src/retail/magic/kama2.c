@@ -47,7 +47,7 @@ void MagicUpdatePath(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        BattleSpawnFloatingIconAtPart(g_BattleHitActor, 9, ICON_SCALE);
+        BattleSpawnFloatingIconScaled(g_BattleHitActor, 9, ICON_SCALE);
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= CUTS_START && effect->frame < HIT_FRAME) {

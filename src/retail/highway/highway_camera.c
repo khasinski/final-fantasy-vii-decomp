@@ -60,7 +60,7 @@ void HighwayCameraInit(void) {
         pan >>= 2;                                                                                                     \
         pan += AKAO_PAN_CENTER;                                                                                        \
         if (pan >= 0x80) {                                                                                             \
-            pan = 0x7F;                                                                                                \
+            pan = AKAO_PAN_RIGHT;                                                                                      \
         }                                                                                                              \
         if (pan < 0) {                                                                                                 \
             pan = 0;                                                                                                   \

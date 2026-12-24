@@ -675,7 +675,7 @@ void ChocoboDrawHud(void);
 
 // init.c
 void ChocoboRaceInit(void);
-void ChocoboInitMusic(void);
+void ChocoboInitSound(void);
 void ChocoboInit(void);
 
 // load.c
@@ -805,6 +805,11 @@ static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
         rel.vz = g_ChocoboSegments[c->nextSegment].p0.vz - g_ChocoboSegments[c->segment].p0.vz;                        \
         OuterProduct12(&rel, &edge, &normal);                                                                          \
     }
+
+#define CHOCOBO_PLANE_HEIGHT(c, n, normal)                                                                             \
+    (((g_ChocoboSegments[n].p0.vx - (c)->pos.vx) * (normal).vx +                                                       \
+      (g_ChocoboSegments[n].p0.vz - (c)->pos.vz) * (normal).vz + (normal).vy * g_ChocoboSegments[n].p0.vy) /           \
+     (normal).vy)
 
 // The next free primitive of the frame, and the step that adds it to a layer of the ordering table.
 #define PRIM g_ChocoboCurBuf->prims[g_ChocoboPrimCount]

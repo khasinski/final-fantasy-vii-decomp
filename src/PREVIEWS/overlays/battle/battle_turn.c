@@ -186,9 +186,9 @@ BattleFormula g_BattleDmgFormulaJmpTbl[32] = {
     BattleLowerFunc14, BattleLowerFunc15, BattleLowerFunc16, BattleLowerFunc17, BattleSetTmpDmgAsDice,
     BattleSetTmpDmgAsNumOfEscapes, BattleSetTmpDmgAsTargHpMinusOne, BattleSetTmpDmgAsPlayTime,
 #ifdef RETAIL
-    BattleApplyKillCountBonus, BattleSetTmpDmgAsMateriaCount, 0, 0,
+    BattleSetTmpDmgAsKillCount, BattleSetTmpDmgAsMateriaCount, 0, 0,
 #else
-    BattleApplyKillCountBonus, 0, 0, 0,
+    BattleSetTmpDmgAsKillCount, 0, 0, 0,
 #endif
 };
 void (*g_BattleStatusChangeHandlers[16])() = {
@@ -5148,7 +5148,7 @@ void BattleSetTmpDmgAsPlayTime(void) {
 }
 
 // 10 HP for each enemy the target has killed; only party members have the count
-void BattleApplyKillCountBonus(void) {
+void BattleSetTmpDmgAsKillCount(void) {
     s32 killCount = 0;
 
     if (g_CurrentAction->targetSlot < NUM_PARTY) {
@@ -5387,7 +5387,7 @@ void BattleUnitClearStatusTimer(s32 unitSlot, s32 statusBit, s32 gained) {
     if (index >= 0) {
         g_BattleWork.turn[unitSlot].statusTimers[index] = 0;
         if ((poseTimers >> index) & 1) {
-            BattleInitUnitAction(unitSlot);
+            BattleQueueShowStatus(unitSlot);
         }
     }
 }
@@ -5455,7 +5455,7 @@ void BattlePostAddDeath(s32 unitSlot, s32 statusBit, s32 gained) {
     }
 
     BattleQueueEvent(EVENT_QUEUE_VSYNC, unitSlot, VSYNC_EVENT_RESET_TURN, 0);
-    BattleInitUnitAction(unitSlot);
+    BattleQueueShowStatus(unitSlot);
     BattleCancelQueuedActions(unitSlot, PRIORITY_COUNTER);
 }
 
@@ -5601,10 +5601,10 @@ void BattlePostChangeManipulate(s32 unitSlot, s32 statusBit, s32 gained) {
             BattleQueueEvent(EVENT_QUEUE_VSYNC, i, VSYNC_EVENT_CHECK_TURN, 0);
         }
     }
-    BattleInitUnitAction(unitSlot);
+    BattleQueueShowStatus(unitSlot);
 }
 
-void BattlePostResetPose(s32 unitSlot, s32 statusBit, s32 gained) { BattleInitUnitAction(unitSlot); }
+void BattlePostResetPose(s32 unitSlot, s32 statusBit, s32 gained) { BattleQueueShowStatus(unitSlot); }
 
 // Runs the gain/loss handler for each status bit that changed since the last call, after
 // stripping a dead unit's statuses. Returns 1 if a handler changed a unit's status again
@@ -6367,7 +6367,7 @@ void BattleAddStringToDisplay(s32 unitSlot, s32 textId, s32 delay, u16* args) {
 
 void BattleQueueMessage(s32 stringId) { BattleActionQueueAdd(BATTLE_UNIT_NONE, QUEUE_ENTRY_MESSAGE, 1, stringId); }
 
-void BattleInitUnitAction(s32 unitSlot) { BattleActionQueueAdd(unitSlot, QUEUE_ENTRY_SHOW_STATUS, 0, 0); }
+void BattleQueueShowStatus(s32 unitSlot) { BattleActionQueueAdd(unitSlot, QUEUE_ENTRY_SHOW_STATUS, 0, 0); }
 
 // A quarter of the HP or less is left
 static s32 BattleUnitIsNearDeath(s32 unitSlot) {
@@ -6675,7 +6675,7 @@ s32 BattleOpcodeLoadVal(s32 index) {
     return header;
 }
 
-// Evaluate the operand at the script cursor without consuming it: run the
+// Evaluate the operand on top of the operand stack without consuming it: run the
 // normal operand fetch, then rewind the stack pointer to where it started so
 // the operand bytes it popped stay available to the next read.
 static s32 BattleOpcodeLoadValWithoutPop(s32 index) {
@@ -7313,7 +7313,7 @@ void BattleTransferUnitState(s32 successorSlot, s32 sourceSlot) {
     }
 
     BattleUnitCalcSpeed(successorSlot);
-    BattleInitUnitAction(successorSlot);
+    BattleQueueShowStatus(successorSlot);
 }
 
 // IDs below 256 are in the kernel's table, the others are the scene's own

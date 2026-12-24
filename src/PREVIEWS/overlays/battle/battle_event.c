@@ -2,8 +2,6 @@
 #include "battle/battle_private.h"
 #include <libetc.h>
 
-#define LONG_AT(shorts) (*(s32*)(shorts))
-
 s32 g_BattleEventWriteIndex = 0;
 s32 g_BattleEventReadIndex = 0;
 BattleScreenRampSlot* g_BattleScreenRamp = 0;
@@ -61,7 +59,7 @@ void BattleFixedPointRampTick(void) {
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
-// Darkens or brightens the screen over `frames` frames.
+// Additive white flash over the screen for `frames` frames.
 void BattleFixedPointRampInit(s32 frames) {
     if (g_BattleScreenRamp == NULL) {
         g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampTick)].screenRamp;
@@ -83,11 +81,11 @@ static void BattleFixedPointRampUpdate(void) {
     s32 framesLeft;
 
     if (g_BattlePaused == 0) {
-        level = LONG_AT(slot->level) + LONG_AT(slot->step);
-        LONG_AT(slot->level) = level;
+        level = slot->level + slot->step;
+        slot->level = level;
         g_BattleStageTint.level = level >> 16;
-        framesLeft = LONG_AT(slot->framesLeft) - 1;
-        LONG_AT(slot->framesLeft) = framesLeft;
+        framesLeft = slot->framesLeft - 1;
+        slot->framesLeft = framesLeft;
         if (framesLeft == 0) {
             g_BattleStageRamp = NULL;
             slot->id = -1;
@@ -104,9 +102,9 @@ void BattleFixedPointRampUpdateInit(s32 target, s32 frames) {
         slot = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampUpdate)].stageRamp;
         level = g_BattleStageTint.level << 16;
         g_BattleStageRamp = slot;
-        LONG_AT(slot->framesLeft) = frames;
-        LONG_AT(slot->level) = level;
-        LONG_AT(slot->step) = ((target << 16) - level) / frames;
+        slot->framesLeft = frames;
+        slot->level = level;
+        slot->step = ((target << 16) - level) / frames;
     }
 }
 

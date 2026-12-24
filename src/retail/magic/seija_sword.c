@@ -47,7 +47,7 @@ void MagicUpdateSword(void) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
         event->target = g_MagicTarget;
         event->u.hit = g_MagicHit;
-        BattleSpawnFloatingIconAtPart(g_MagicTarget, 0x23, 0xC00);
+        BattleSpawnFloatingIconScaled(g_MagicTarget, 0x23, 0xC00);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
         BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &child->pos);
         child->kind = rand() % 3;

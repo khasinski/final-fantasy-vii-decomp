@@ -889,9 +889,7 @@ void ChocoboMoveRacer(s16 id) {
     // The height of the plane of the segment under the racer.
     GET_SEGMENT_NORMAL(normal, edge, rel, c);
     if (normal.vy) {
-        value = ((g_ChocoboSegments[c->segment].p0.vx - c->pos.vx) * normal.vx +
-                 (g_ChocoboSegments[c->segment].p0.vz - c->pos.vz) * normal.vz +
-                 normal.vy * g_ChocoboSegments[c->segment].p0.vy) / normal.vy;
+        value = CHOCOBO_PLANE_HEIGHT(c, c->segment, normal);
     } else {
         value = c->pos.vy;
     }

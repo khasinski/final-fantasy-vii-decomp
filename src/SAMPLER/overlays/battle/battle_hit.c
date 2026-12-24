@@ -165,7 +165,7 @@ void BattleGunFireTick(void) {
                     child->matrix = slot->matrix;
                     child->depth = slot->depth;
                     child = &g_BattleDetachedSlots[BattleDetachedRegister(BattleShellCasingTick)].gunFire;
-                    particle = (BattleBounceParticle*)child;
+                    particle = (BattleBounceParticle*)child; // reusing child keeps cc1 register allocation
                     pos = &particle->pos;
                     BattleGetMatrixPosition(slot->matrix, pos);
                     velocity.vx = -60 - (rand() & 0xF);
