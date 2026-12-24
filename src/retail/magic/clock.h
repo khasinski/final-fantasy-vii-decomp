@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// A face or a hand of the clock that stands in front of a target.
+// The face, a rim or a hand of the clock that stands in front of a target.
 typedef struct {
     s16 startFrame;
     s16 frame;

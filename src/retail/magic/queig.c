@@ -13,7 +13,6 @@ extern s16 g_MagicFlashZ[7];
 extern s16 g_MagicRingFrames[8];
 extern s16 g_MagicRingAngles[8];
 extern s16 g_MagicRingSizes[8];
-extern MagicBreakEffect* g_MagicPageTask;
 
 // A flash on the ground.
 void MagicDrawFlash(void) {
@@ -225,7 +224,7 @@ void MagicUpdateBreak(void) {
     }
 }
 
-void MagicStartBreak(void) {
+void MagicBeginAnimation(void) {
     MagicBreakEffect* effect;
     RockWork* work;
     s32 count;
@@ -271,8 +270,8 @@ void MagicStartBreak(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartBreak);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

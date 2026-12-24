@@ -7,16 +7,7 @@
 #define WAVE_FRAMES 60
 #define WAVE_STOP 40 // the frame from which the end catches up
 
-// Of the lower and of the upper edge.
-typedef struct {
-    s32 color;
-    s32 farColor;
-    s32 color2;
-    s32 farColor2;
-} HadesWaveColors;
-
 extern s32 g_MagicWaveAngles[2];
-extern HadesWaveColors g_MagicWaveColors;
 
 // A curtain of light that runs round the scene. Its end catches up when it stops.
 void MagicUpdateWave(void) {

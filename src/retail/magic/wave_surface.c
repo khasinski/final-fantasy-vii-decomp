@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "effect_prims.h"
 #include <libgpu.h>
 #include <psxsdk/inline_c.h>
 
@@ -40,6 +41,7 @@ s16 MagicWaveHeight(s16 phase, s16 column) {
     return (g_MagicSineTable[256 + column * 96] * height) >> 12;
 }
 
+// The wave as a grid of quads that runs across the battlefield.
 void MagicDrawWave(void) {
     SVECTOR v[4];
     s32 otz;
@@ -82,7 +84,7 @@ void MagicDrawWave(void) {
             gte_avsz4();
             gte_stotz(&otz);
             if (otz > 0) {
-                poly->tag = 9 << 24;
+                poly->tag = PRIM_LENGTH(9);
                 *(u32*)&poly->r0 =
                     g_MagicWaveLevel * 0x010101 + (g_MagicWaveLevel == 128 ? PRIM_POLY_FT4 << 24 : FT4_CODE_TRANS);
                 setUV4(poly, column << 6, line << 6, (column + 1) << 6, line << 6, column << 6, (line + 1) << 6,

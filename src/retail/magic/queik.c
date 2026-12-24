@@ -14,7 +14,7 @@ typedef struct {
 extern MagicQuakeEffect g_BattleEffectSlots[];
 extern s32 g_MagicRocks[];
 
-// Rocks that come out of the ground and go back.
+// Rocks that come out of the ground around the target, hit it and go back.
 void MagicDrawRocks(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -56,6 +56,7 @@ void MagicDrawRocks(void) {
     }
 }
 
+// Rocks around one target, as wide as the target.
 void MagicSpawnRocks(s32 target, s32 caster) {
     MagicQuakeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRocks)];
 

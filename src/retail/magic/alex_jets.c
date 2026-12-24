@@ -40,7 +40,7 @@ void MagicJoltCamera(void) {
     }
 }
 
-// Dust that is thrown up by the feet. It slows down on the ground.
+// Dust that is thrown up by the feet. It rises evenly and slows down to the sides.
 void MagicUpdateDampedSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
 

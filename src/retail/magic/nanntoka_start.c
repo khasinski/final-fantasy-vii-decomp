@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 
-extern MagicSceneEffect* g_MagicPageTask;
 extern s32 g_MagicActive;
 
 void MagicUpdateScene(void);
@@ -17,7 +16,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].scene;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicHitTargets = targets;

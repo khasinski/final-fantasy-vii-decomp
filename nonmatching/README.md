@@ -9,7 +9,7 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   hardware. Difference: the original traps when an `add` overflows, the C wraps. The clip helpers are inline
   functions of their callers. The C `BattleModelFlipR12R22R32` overwrites a0/a1, which the assembly callers
   still need, so use it only with the C callers.
-- `BattleModelFlipR11R21R31.c`, `BattleModelUpdateBoneHeight.c`, `PREVIEWS/main/SysGetSpriteFrame.c`: give the original
+- `BattleModelFlipR11R21R31.c`, `BattleModelAddTexturePage.c`, `PREVIEWS/main/SysGetSpriteFrame.c`: give the original
   bytes, but the first and the last only with variables tied to registers. The originals sit in the middle of
   assembly, or keep their variables among the code, and do not fill the slot after the return.
 - `BattleFlushInstructionCache.c`: **untested**. The originals are 1024 `nop`s and a return, the size of the

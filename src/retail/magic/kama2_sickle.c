@@ -4,7 +4,7 @@
 extern ModelRenderDesc g_MagicSickle;
 extern VECTOR g_MagicSickleScale;
 
-// Half a circle round the middle between the caster and the target.
+// Flies a full circle round the middle between the caster and the target.
 void MagicDrawSickle(void) {
     MATRIX matrix;
     MATRIX view;

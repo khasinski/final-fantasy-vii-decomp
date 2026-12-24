@@ -67,6 +67,7 @@ void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
     }
 }
 
+// Nothing starts this.
 void MagicDrawImpact(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
 

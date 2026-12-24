@@ -11,7 +11,6 @@ typedef struct {
 extern ModelRenderDesc g_MagicKnightRender;
 extern KnightModelWork* g_MagicKnightWork;
 
-s32 BattleModelReadAnimStream(void* bones, s32 cursor, s32 count, s32* animData);
 void MagicDrawKnightSpark(void);
 
 void MagicDrawKnight(KnightModel* knight) {
@@ -84,7 +83,7 @@ void MagicDrawKnight(KnightModel* knight) {
 void MagicStepKnightSkeleton(KnightModel* knight) {
     if (knight->animCursor != -1) {
         knight->animCursor =
-            BattleModelReadAnimStream(knight->bones, knight->animCursor, knight->boneCount, knight->animData);
+            BattleModelReadAnimStream(knight->bones, knight->animCursor, knight->boneCount, (u8*)knight->animData);
         if (knight->animCursor == 0) {
             knight->animCursor = -1;
         }

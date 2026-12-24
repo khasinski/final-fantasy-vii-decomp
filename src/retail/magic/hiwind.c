@@ -43,8 +43,6 @@ extern ModelRenderDesc g_MagicBlast;
 extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
 
-void BattleMatrixOrthonormalize(MATRIX* m);
-
 extern s16 g_MagicHits;
 
 void MagicDrawFlash(void) {

@@ -3,6 +3,7 @@
 
 #include "effect.h"
 
+// A sickle, its puffs and cuts, or the controller.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -23,6 +24,5 @@ extern MagicSickleEffect g_BattleEffectSlots[];
 void MagicDrawPuff(void);
 void MagicDrawSickle(void);
 void MagicDrawSequence(void);
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 
 #endif

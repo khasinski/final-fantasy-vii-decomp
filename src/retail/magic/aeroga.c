@@ -2,14 +2,12 @@
 #include "aeroga.h"
 #include "effect_prims.h"
 
-// Aeroga: spirals of wind close around each target. They are made of short strips that change their colour with age.
+// Aeroga: spirals of wind widen around each target. They are made of short strips that change their colour with age.
 #define STRIP_HALF_HEIGHT 50
 #define SPAWN_FRAMES 16 // a spiral on every second one
 #define FADE_FRAME 45
 #define HIT_FRAME 50
 #define WIND_FRAMES 60
-
-extern MagicStripColor g_MagicStripColors[STRIP_COLORS];
 
 void MagicDrawStrip(MagicStrip* strip) {
     SVECTOR corners[4];
@@ -23,18 +21,18 @@ void MagicDrawStrip(MagicStrip* strip) {
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
-    corners[0].vx = strip->from.vx;
-    corners[0].vy = strip->from.vy - STRIP_HALF_HEIGHT;
-    corners[0].vz = strip->from.vz;
-    corners[1].vx = strip->to.vx;
-    corners[1].vy = strip->to.vy - STRIP_HALF_HEIGHT;
-    corners[1].vz = strip->to.vz;
-    corners[2].vx = strip->from.vx;
-    corners[2].vy = strip->from.vy + STRIP_HALF_HEIGHT;
-    corners[2].vz = strip->from.vz;
-    corners[3].vx = strip->to.vx;
-    corners[3].vy = strip->to.vy + STRIP_HALF_HEIGHT;
-    corners[3].vz = strip->to.vz;
+    corners[0].vx = strip->head.vx;
+    corners[0].vy = strip->head.vy - STRIP_HALF_HEIGHT;
+    corners[0].vz = strip->head.vz;
+    corners[1].vx = strip->tail.vx;
+    corners[1].vy = strip->tail.vy - STRIP_HALF_HEIGHT;
+    corners[1].vz = strip->tail.vz;
+    corners[2].vx = strip->head.vx;
+    corners[2].vy = strip->head.vy + STRIP_HALF_HEIGHT;
+    corners[2].vz = strip->head.vz;
+    corners[3].vx = strip->tail.vx;
+    corners[3].vy = strip->tail.vy + STRIP_HALF_HEIGHT;
+    corners[3].vz = strip->tail.vz;
     poly = g_MagicPrimBuffer;
     depth = RotAverage4(&corners[0], &corners[1], &corners[2], &corners[3], (long*)&poly->x0,
                         (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &p, &flag);
@@ -45,7 +43,7 @@ void MagicDrawStrip(MagicStrip* strip) {
         tail.r = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].r * g_MagicBrightness) >> 1;
         tail.g = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].g * g_MagicBrightness) >> 1;
         tail.b = (g_MagicStripColors[(strip->frame + 1) % STRIP_COLORS].b * g_MagicBrightness) >> 1;
-        poly->tag = 0x08000000;
+        poly->tag = PRIM_LENGTH(8);
         *(u32*)&poly->r0 = *(u32*)&poly->r2 = head.r | code | (head.g << 8) | (head.b << 16);
         *(u32*)&poly->r1 = *(u32*)&poly->r3 = tail.r | code | (tail.g << 8) | (tail.b << 16);
         AddPrim(&g_cDb->ot[depth >> 2], poly);
@@ -101,12 +99,12 @@ void MagicUpdateSpiral(void) {
         to.vz = (rsin(effect->angle) * effect->radius) >> 12;
         strip = MagicAddStrip();
         if (strip != 0) {
-            strip->from.vx = to.vx + effect->pos.vx;
-            strip->from.vy = effect->pos.vy;
-            strip->from.vz = to.vz + effect->pos.vz;
-            strip->to.vx = from.vx + effect->pos.vx;
-            strip->to.vy = effect->pos.vy;
-            strip->to.vz = from.vz + effect->pos.vz;
+            strip->head.vx = to.vx + effect->pos.vx;
+            strip->head.vy = effect->pos.vy;
+            strip->head.vz = to.vz + effect->pos.vz;
+            strip->tail.vx = from.vx + effect->pos.vx;
+            strip->tail.vy = effect->pos.vy;
+            strip->tail.vz = from.vz + effect->pos.vz;
             strip->frame = 1 - i;
         }
     }
@@ -114,8 +112,6 @@ void MagicUpdateSpiral(void) {
         effect->startFrame = EFFECT_DONE;
     }
 }
-
-extern s16 g_MagicSpiralHeights[SPIRAL_COUNT];
 
 // The wind around one target: starts the spirals at different heights and lets all of them fade together.
 void MagicUpdateWind(void) {

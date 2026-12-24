@@ -14,8 +14,6 @@ extern ModelRenderDesc g_MagicShards;
 extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 
-MATRIX* RotMatrixX(long r, MATRIX* m);
-
 void MagicDrawSpark(void) {
     MagicBottleEffect* effect = CURRENT_EFFECT;
 

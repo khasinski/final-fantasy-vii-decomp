@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-extern s32 g_MagicRibbonColor;
-extern s32 g_MagicRibbonFarColor;
 extern CVECTOR g_MagicRingBaseColor;
 extern CVECTOR g_MagicRingFadeColor;
 extern CVECTOR g_MagicRingColor;

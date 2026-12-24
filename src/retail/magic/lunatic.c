@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Moonlight gathers over every target: two rings and a fountain of sparkles.
+// Moonlight gathers around every target: two rings and a fountain of sparkles.
 typedef struct {
     s16 startFrame;
     s16 frame;

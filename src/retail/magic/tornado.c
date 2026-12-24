@@ -162,7 +162,7 @@ void MagicDrawRibbon(MagicTrail* trail) {
     }
 }
 
-MagicTrail* MagicNewRibbon(void) {
+MagicTrail* MagicAddRibbon(void) {
     s32 i;
 
     for (i = 0; i < TRAIL_COUNT; i++) {
@@ -283,7 +283,7 @@ void MagicUpdateTornado(void) {
     if (frame >= 0) {
         if (frame < 30) {
             if (frame % 5 == 0) {
-                trail = MagicNewRibbon();
+                trail = MagicAddRibbon();
                 if (trail != NULL) {
                     trail->radius = rand() % 1000 + 5000;
                     trail->height = 0;

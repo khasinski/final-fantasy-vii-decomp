@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hmoon.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 #define SWIM_IN_FRAMES 13
 #define SWIM_OUT 49 // the frame in which the moon starts to swim out
@@ -18,7 +20,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern VECTOR g_MagicToCamera;
 extern MATRIX g_MagicFacing;
-extern MagicMoonEffect* g_MagicPageTask;
 
 void MagicDrawDust(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
@@ -90,8 +91,8 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     }
     work->vertices[0].vx += sway;
     work->vertices[1].vx += sway;
-    clutBase = 0x78080000;
-    tpageBase = 0x2C00FF;
+    clutBase = getClut(128, 480) << 16;
+    tpageBase = TPAGE(0, 1, 768, 0) << 16 | 0xFF;
     for (i = 0; i < MOON_LINES; i++, poly++) {
         sway = 0;
         if (work->swayWidth != 0) {
@@ -123,9 +124,9 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         *(s32*)&poly->r0 = color;
         setlen(poly, 9);
         if (work->semiTrans) {
-            setcode(poly, 0x2E);
+            setcode(poly, PRIM_POLY_FT4 | PRIM_TRANS);
         } else {
-            setcode(poly, 0x2C);
+            setcode(poly, PRIM_POLY_FT4);
         }
         addPrim(&g_cDb->ot[work->otz >> 2], poly);
     }
@@ -259,7 +260,7 @@ void MagicUpdateMoon(void) {
     effect->frame++;
 }
 
-void MagicStartMoon(void) {
+void MagicBeginAnimation(void) {
     MagicMoonEffect* slots;
     MagicMoonEffect* effect;
     s32 radius;
@@ -279,9 +280,9 @@ void MagicStartMoon(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartMoon);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

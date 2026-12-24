@@ -147,7 +147,7 @@ MATRIX g_MagicFlameMat = {{{0, 0, 0x1000}, {0, 0x1000, 0}, {-0x1000, 0, 0}}, {0,
 POLY_FT4* g_MagicStripBuffer = (POLY_FT4*)g_IfleetTexture;
 RECT g_MagicHeatTextureRect = {1022, 255, 2, 1};
 // Two black texels with the transparency bit
-u16 g_MagicHeatTexture[2] = {0x8000, 0x8000};
+u_long g_MagicHeatTexture[1] = {0x80008000};
 SVECTOR g_MagicIfritPos = {0, 0, 0};
 IfleetFlightWork* g_MagicFlightWork = (IfleetFlightWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFireball = {g_IfleetChargeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

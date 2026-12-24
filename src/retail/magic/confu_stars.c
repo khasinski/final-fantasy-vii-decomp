@@ -3,7 +3,7 @@
 #include "confu.h"
 
 // Stars around the head of one target, or over the whole group.
-void MagicStartStars(void) {
+void MagicBeginStars(void) {
     MagicOrbitEffect* effect;
     MagicOrbitEffect* stars;
     SVECTOR head;

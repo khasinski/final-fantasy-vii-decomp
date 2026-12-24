@@ -6,7 +6,6 @@
 #define CAMERA_ANGLE_MASK 0xFFF
 #define FIRST_CHECKED_BYTE 0x380 // of the memory banks: the part of the world map
 #define NUM_CHECKED_BYTES 0x80
-#define NUM_FLAGS 3
 #define FIELD_AFTER_BATTLE 0x2100
 #define BATTLE_LOADS_FIELD 0x40000000
 #define BATTLE_COUNTDOWN 0x20000000
@@ -30,12 +29,8 @@ enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 158
 #define SAVED_MAP Savemap.memory_bank_4[0xFE]
 #define SAVED_CHECKSUM Savemap.memory_bank_4[0xFF]
 
-#define PARTY_SIZE 3
-#define NO_MEMBER 0xFF
 #define MAP_PARTY (&Savemap.memory_bank_2[9])
-#define IS_IN_PARTY(member)                                                                                            \
-    (Savemap.memory_bank_2[9] == (member) || Savemap.memory_bank_2[10] == (member) ||                                  \
-     Savemap.memory_bank_2[11] == (member))
+#define IS_IN_PARTY(member) (MAP_PARTY[0] == (member) || MAP_PARTY[1] == (member) || MAP_PARTY[2] == (member))
 enum { CLOUD, TIFA = 2, CID = 8 };
 
 typedef struct {
@@ -43,21 +38,18 @@ typedef struct {
     u16 z;
 } WorldFlag; // planted on the snow map to find the way
 
-extern s32 g_WorldCharacterLoading;
-extern s32 g_WorldHighwindRefitted;
 extern s32 g_WorldExit;
 extern s32 g_WorldExitField;
 extern s32 g_WorldExitBattle;
 extern s32 g_WorldCountdownOn;
 
 void WmInitAllEntityStructs(WorldSavedActor* saved);
-s16 WmGetRealCamRot(void);
 void WmBuildPartyChangeLists(u32 before, u32 after);
 s32 WmScriptIsDataInStoreStack(void);
 void WmScriptSetFirstToStoreStack(u8 model);
 void WmSetPcEntityModelId(s8 model);
 void WmSyncPartyMembers(u8* slots, u8* next, s32 notify);
-void WmRandomInit(u32 seed);
+void WmRandomInit(s32 seed);
 void WorldBridgesRestore(u32 state);
 s32 WorldBridgesSave(void);
 void WorldBridgeSetBlocked(s32 blocked);
@@ -66,7 +58,6 @@ s16 WmSnowGetNextFlag(void);
 u8 WmScriptGetTopFromStoreStack(void);
 void WorldActorsSave(void);
 void WorldCountdownReset(void);
-s16 WmGetActiveEntityTotalRot(void);
 
 void WmAbortModelLoading(void) {
     SystemCdromAbortLoading();
@@ -155,7 +146,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
     if ((g_WorldExit == WORLD_EXIT_FIELD && g_WorldExitField == 0) || (u32)(g_WorldExit - WORLD_EXIT_BATTLE) < 2) {
         WmSetCamRot(SAVED_CAMERA & CAMERA_ANGLE_MASK);
     }
-    WmSetCamMode(SAVED_CAMERA >> 14);
+    WmUiMapSetMode(SAVED_CAMERA >> 14);
     WmSyncPartyMembers(&Savemap.memory_bank_2[9], Savemap.partyID, 0);
 #ifdef RETAIL_JP
     WmRandomInit(Savemap.game_timer_fraction);
@@ -170,8 +161,8 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
     } else {
         WmSnowReset(SAVED_NEXT_FLAG);
         if (g_WorldExit == WORLD_EXIT_BATTLE) {
-            for (i = 0, flag = (WorldFlag*)SAVED_FLAGS; i < NUM_FLAGS; i++) {
-                if (*(s32*)flag != 0) {
+            for (i = 0, flag = (WorldFlag*)SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++) {
+                if (*(s32*)flag != 0) { // x and z are both 0 when there is no flag
                     WmInsertInEntityStructList();
                     WmInitActiveEntityStruct(i + MODEL_FLAG);
                     position.vx = flag->x;
@@ -182,7 +173,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
                 flag++;
             }
         } else {
-            for (i = NUM_FLAGS - 1, slot = SAVED_FLAGS + NUM_FLAGS - 1; i >= 0; i--) {
+            for (i = NUM_SNOW_FLAGS - 1, slot = SAVED_FLAGS + NUM_SNOW_FLAGS - 1; i >= 0; i--) {
                 *slot-- = 0;
             }
         }
@@ -198,11 +189,11 @@ void WmWriteSavemap(void) {
     s32 i;
     s32 sum;
 
-    if (WmGetCameraView() == 0 && WmGetWmId() != WORLD_MAP_SNOW) {
+    if (WmGetCameraView() == VIEW_HIGH && WmGetWmId() != WORLD_MAP_SNOW) {
         WmSetCamRot(0);
     }
     SAVED_CAMERA =
-        (WmGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WmGetCameraView() << 12) & 0x3000) | (WmGetCamMode() << 14);
+        (WmGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WmGetCameraView() << 12) & 0x3000) | (WmUiMapGetMode() << 14);
     SAVED_MODEL = WmGetModelIdFromPcEntity();
     if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WmScriptGetTopFromStoreStack() & 0xFF)) {
         SAVED_MODEL = MODEL_HIGHWIND_WITH_CHOCOBO;
@@ -213,7 +204,7 @@ void WmWriteSavemap(void) {
     SAVED_BRIDGE_BLOCKED = WorldBridgeIsBlocked();
     if (SAVED_MAP == WORLD_MAP_SNOW) {
         SAVED_NEXT_FLAG = WmSnowGetNextFlag();
-        for (i = 0, flag = SAVED_FLAGS; i < NUM_FLAGS; i++, flag++) {
+        for (i = 0, flag = SAVED_FLAGS; i < NUM_SNOW_FLAGS; i++, flag++) {
             if (WmSetActiveEntityWithModelId(i + MODEL_FLAG)) {
                 WmGetPosFromActiveEntity(&position);
                 *flag = (u16)position.vx | (position.vz << 16);
@@ -307,8 +298,8 @@ void WorldCountdownReset(void) {
 }
 #endif
 
-void WorldSetMenuToLoad(void) {
-    g_WorldExit = WORLD_EXIT_MENU;
+void WorldExitToTitle(void) {
+    g_WorldExit = WORLD_EXIT_TITLE;
     g_WorldExitField = 0;
     g_WorldExitBattle = 0;
 }
@@ -331,22 +322,22 @@ void WmSyncPartyMembers(u8* slots, u8* next, s32 notify) {
         WmBuildPartyChangeLists(before, after);
     }
     changed = before & ~after;
-    for (i = 0; i < PARTY_SIZE; i++) {
+    for (i = 0; i < NUM_PARTY; i++) {
         mask = 1 << slots[i];
         if (changed & mask) {
-            slots[i] = NO_MEMBER;
+            slots[i] = CHAR_EMPTY;
         }
     }
     changed = ~before & after;
     i = 0;
     for (id = 0; changed != 0; changed = (u32)changed >> 1, id++) {
         if (changed & 1) {
-            for (; i < PARTY_SIZE; i++) {
-                if (slots[i] == NO_MEMBER) {
+            for (; i < NUM_PARTY; i++) {
+                if (slots[i] == CHAR_EMPTY) {
                     break;
                 }
             }
-            if (i >= PARTY_SIZE) {
+            if (i >= NUM_PARTY) {
                 return;
             }
             slots[i++] = id;

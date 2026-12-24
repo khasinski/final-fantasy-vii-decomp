@@ -13,7 +13,7 @@ typedef struct {
 } MagicParticle;
 
 typedef struct {
-    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model
+    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -94,7 +94,6 @@ extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
-extern s16 g_BattleEffectCount;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicCopyGround(void);

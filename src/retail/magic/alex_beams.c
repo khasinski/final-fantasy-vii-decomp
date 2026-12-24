@@ -40,7 +40,7 @@ extern AlexSweepWork* g_MagicSweepWork;
 extern POLY_G3* g_MagicBeamPoly;
 extern POLY_G4* g_MagicFirePoly;
 
-// White, then blue, then black.
+// From white over blue and purple to black.
 s32 MagicCalcBeamColor(s32 t) {
     u8 r;
     u8 g;
@@ -70,8 +70,8 @@ s32 MagicCalcBeamColor(s32 t) {
 // One slice of the beam: a triangle from an eye to the line that the beam swept over the ground.
 void MagicDrawBeam(void) {
     AlexEffect* effect = CURRENT_EFFECT;
-    s32 from;
-    s32 to;
+    s32 atTo;
+    s32 atFrom;
     s32 color;
     s32 t;
     POLY_G3* poly;
@@ -88,15 +88,15 @@ void MagicDrawBeam(void) {
     gte_stotz(&g_MagicBeamWork->otz);
     if (!(g_MagicBeamWork->flag & GTE_CLIP_FLAGS)) {
         t = (effect->frame << 12) / BEAM_FRAMES;
-        from = effect->colorTo + (((0x1000 - effect->colorTo) * t) >> 12);
+        atTo = effect->colorTo + (((0x1000 - effect->colorTo) * t) >> 12);
         t = ((effect->frame + 1) << 12) / BEAM_FRAMES;
-        to = effect->colorFrom + (((0x1000 - effect->colorFrom) * t) >> 12);
-        color = MagicCalcBeamColor(from);
-        to = MagicCalcBeamColor(to);
+        atFrom = effect->colorFrom + (((0x1000 - effect->colorFrom) * t) >> 12);
+        color = MagicCalcBeamColor(atTo);
+        atFrom = MagicCalcBeamColor(atFrom);
         poly = g_MagicBeamPoly;
         *(s32*)&poly->r0 = color | PRIM_G3_BLEND;
         *(s32*)&poly->r1 = color;
-        *(s32*)&poly->r2 = to;
+        *(s32*)&poly->r2 = atFrom;
         poly->tag = PRIM_LENGTH(6);
         AddPrim(&g_cDb->ot[g_MagicBeamWork->otz >> 2], poly);
         g_BattlePrim = g_MagicBeamPoly + 1;
@@ -109,7 +109,8 @@ void MagicDrawBeam(void) {
     }
 }
 
-// The ground burns along the line of the beam: a band that grows and turns red.
+// The ground burns along the line of the beam: a band that grows and turns red. Here state is the frame of the
+// sweep in which it starts, so that the whole line changes at once.
 void MagicDrawGroundFire(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 depth;

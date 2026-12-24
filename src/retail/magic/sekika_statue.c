@@ -8,8 +8,6 @@ extern VECTOR g_MagicStatueScale;
 extern ModelRenderDesc g_MagicStatue;
 extern s32* g_MagicStatueModels[8];
 
-MATRIX* RotMatrixX(long r, MATRIX* m);
-
 // Sparks circle down around the target.
 void MagicUpdateSparks(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;

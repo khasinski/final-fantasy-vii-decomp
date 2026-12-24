@@ -1,4 +1,4 @@
-PlayItemMenuSfx = 0x801D01E8; // type:func
+PlaySfx = 0x801D01E8; // type:func
 ITEMMENU_DrawItemTypeIcon = 0x801D0228; // type:func
 SwapS32 = 0x801D03B4; // type:func
 Quicksort = 0x801D03C8; // type:func

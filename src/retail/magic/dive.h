@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// The caster leaps from target to target, and water bursts where it dives.
+// The caster comes down on one target after another, and a burst swells where he hits.
 typedef struct {
     s16 startFrame;
     s16 frame;

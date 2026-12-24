@@ -4,7 +4,7 @@
 // Frame the light of the explosion starts to go out.
 #ifndef FLARE_FADE_FRAME
 #define FLARE_FADE_FRAME 16
-#define FLARE_TPAGE 0x20
+#define FLARE_TPAGE BLEND_ADD
 #endif
 
 extern s32 g_MagicRaysModel[];
@@ -55,7 +55,7 @@ extern SpriteRenderDesc g_MagicLens;
         }                                                                                                              \
     }
 
-DRAW_FLARE_LIGHT(MagicDrawFlareRays, g_MagicRaysModel, effect->angle + effect->tilt, FLARE_FADE_FRAME)
+DRAW_FLARE_LIGHT(MagicDrawFlareRays, g_MagicRaysModel, effect->angle + effect->phase, FLARE_FADE_FRAME)
 DRAW_FLARE_LIGHT(MagicDrawFlareShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME)
 DRAW_FLARE_LIGHT(MagicDrawFlareOuterShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME + 2)
 

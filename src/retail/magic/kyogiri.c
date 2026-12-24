@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kyogiri.h"
+#include "effect_prims.h"
 
 extern SpriteAnim g_MagicFirstCut;
 extern SpriteAnim g_MagicSecondCut;
@@ -15,7 +16,7 @@ void MagicDrawFlash(void) {
     sprite.frames = effect->frames;
     sprite.frameIndex = 0;
     sprite.color.r = sprite.color.g = sprite.color.b = -(effect->frame << 7) / FLASH_FRAMES + 0x80;
-    sprite.color.cd = 0x2E;
+    sprite.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     scale.vx = scale.vy = scale.vz = effect->startFrame * 0x6FFF / FLASH_COUNT + 0x1000;
     rotation.vx = rotation.vy = 0;
     rotation.vz = effect->startFrame * 256;
@@ -46,14 +47,14 @@ void MagicDrawCut(void) {
     sprite.frameIndex = 0;
     if (effect->frame < 4) {
         sprite.color.r = sprite.color.g = sprite.color.b = effect->frame * 32;
-        sprite.color.cd = 0x2E;
+        sprite.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         BattleSetBillboardMatrix(&effect->pos, (s16)(-(effect->frame * 0x3000) / 4 + 0x4000), effect->depth);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         frame = effect->frame + effect->startFrame;
         if (frame < CUT_FRAMES) {
             sprite.color.r = sprite.color.g = sprite.color.b = 0x80;
-            sprite.color.cd = 0x2E;
+            sprite.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
             BattleSetBillboardMatrix(&effect->pos, 0x1000, effect->depth);
             g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
         } else {

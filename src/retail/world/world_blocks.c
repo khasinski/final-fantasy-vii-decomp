@@ -1,15 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define BLOCK_SIZE 0xB800
-#define BLOCK_SECTORS 23
 #define NUM_LOADED_BLOCKS 4
 
 extern u8 g_WorldMapColumns[]; // in blocks, for each map
 extern u8 g_WorldMapRows[];
-extern s32 g_WorldProgress;
 extern u_long* g_WorldBlockData;
-extern WorldBlock* g_WorldLoadedBlocks;
 
 // Loads the four blocks around the player. Parts of the map change with the progress of the story
 void WorldLoadFirstBlocks(void) {
@@ -51,7 +47,7 @@ void WorldLoadFirstBlocks(void) {
         }
     }
     SystemLoadFileBySector(g_WorldMapQuarters[map * 2 + FILE_SECTOR] + quarter * (NUM_LOADED_BLOCKS * BLOCK_SECTORS),
-                           NUM_LOADED_BLOCKS * BLOCK_SIZE, g_WorldBlockData, NULL);
+                           NUM_LOADED_BLOCKS * BLOCK_BYTES, g_WorldBlockData, NULL);
     while (SystemCdromReadChain()) {
     }
     g_WorldFreeBlocks = &g_WorldBlocks[NUM_LOADED_BLOCKS];

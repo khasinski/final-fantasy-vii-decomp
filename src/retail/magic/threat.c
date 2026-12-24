@@ -19,7 +19,6 @@ typedef struct {
 extern MagicThreatEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicSprite;
 extern s32 g_MagicSpriteFrames; // the count at the head of the sprite's data
-void BattleSpawnFloatingIcon(s16 actor, s16 icon);
 
 void MagicDrawSprite(void) {
     MagicThreatEffect* effect = CURRENT_EFFECT;

@@ -16,8 +16,8 @@ typedef struct {
     s32 otLen;
     void* prim;
     s32 tpage; // in the upper half
-    s32 opz;   // while preparing the faces: how fast they come loose
-    s32 lag;
+    s32 opz;   // while preparing the faces: how late they come loose
+    s32 lag;   // makes the loose faces rise faster
     s32 otz;
     s32 pad20;
     s32 shard; // index of the next face
@@ -34,7 +34,7 @@ typedef struct {
 
 #define ICE_WORK ((MagicIceWork*)0x1F800000)
 
-// A face that comes loose, turns and falls.
+// A face that comes loose, turns and rises.
 typedef struct {
     SVECTOR center; // pad: the frame it comes loose in
     s16 angles[3];
@@ -42,7 +42,7 @@ typedef struct {
     s16 spinX;
     s16 height;
     s16 spinZ;
-    s16 gravity;
+    s16 rise; // for each frame, negative
 } MagicFallingShard;
 
 // A face that flies off along its normal.
@@ -54,6 +54,12 @@ typedef struct {
     s16 drag[3];
     s16 pad16;
 } MagicBurstShard;
+
+// The ice falls apart or bursts, never both at once.
+typedef union {
+    MagicFallingShard falling;
+    MagicBurstShard burst;
+} MagicShard;
 
 typedef struct {
     s16 startFrame;
@@ -70,6 +76,7 @@ typedef struct {
 } MagicIceEffect;
 
 extern s32 g_MagicIce[];
+extern MagicShard g_MagicShards[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 

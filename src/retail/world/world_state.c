@@ -1,21 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-extern s32 g_WorldCameraDistances[];
-extern s32 g_WorldCameraHeights[];
-extern s32 g_WorldCameraTransitionDistance;
-extern s32 g_WorldDiveSpeed;
-
-s32 WmFadeIsStopped(void);
-s32 WmGetPcEntityWalkmeshRegion(void);
 void CopyAreaName(s16 area);
-void WmPrepareForRender(void);
-void WmRemoveMutexPriority(s16 priority);
-void WmSetFadeIn(s32 speed, s32 kind);
-void WmSetPcEntityY(s32 y);
 void WmSyncPartyAndPcModel(void);
 void WmWriteSavemap(void);
-void WorldPrimitivesInit(void);
 
 void WorldUpdateParty(void) {
     if (g_PartyUpdatedByFieldScript == 1) {
@@ -54,15 +42,15 @@ void WmUpdateWorldState(void) {
             }
             if (g_WorldCameraTransitionDistance >= g_WorldCameraDistances[g_WorldCameraView]) {
                 g_WorldCameraTransitionDistance = 0;
-                if (g_WorldCameraTransition == 0) {
+                if (g_WorldCameraTransitionPitch == 0) {
                     g_WorldState = WORLD_STATE_RUNNING;
                 }
             }
         }
-        if (g_WorldCameraTransition != 0) {
-            g_WorldCameraTransition += 3;
-            if (g_WorldCameraTransition >= g_WorldCameraHeights[g_WorldCameraView]) {
-                g_WorldCameraTransition = 0;
+        if (g_WorldCameraTransitionPitch != 0) {
+            g_WorldCameraTransitionPitch += 3;
+            if (g_WorldCameraTransitionPitch >= g_WorldCameraPitches[g_WorldCameraView]) {
+                g_WorldCameraTransitionPitch = 0;
                 if (g_WorldMapId != WORLD_MAP_UNDERWATER) {
                     g_WorldSkyVisible = 1;
                 }
@@ -76,12 +64,12 @@ void WmUpdateWorldState(void) {
         if (WmFadeIsStopped() != 0) {
             CopyAreaName(WmGetPcEntityWalkmeshRegion());
             WmWriteSavemap();
-            WmAddMutexPriority(3);
+            WmAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();
             WorldStopDrawing();
             SysMenuShow(0);
-            WmRemoveMutexPriority(3);
-            WmFadeOut(1, 1);
+            WmRemoveMutexPriority(LOADS_PARTY);
+            WorldSetInputOn(1, INPUT_OFF_MENU);
             WmSyncPartyAndPcModel();
             WorldPrimitivesInit();
             WmPrepareForRender();

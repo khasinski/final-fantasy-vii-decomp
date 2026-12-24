@@ -4,7 +4,7 @@
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 
-// Grows on its way.
+// A ring of sound: it flies to the target and widens on its way.
 void MagicDrawRing(void) {
     MagicWaveEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;

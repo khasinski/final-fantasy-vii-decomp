@@ -28,19 +28,16 @@ extern s32 g_WorldZolomActive;
 extern s32 g_WorldZolomPassed;
 extern WorldStoredTriangle g_WorldZolomTriangles[6];
 
-// Four frames for the head, four for the tail and one for all segments between them
 #define MARSH_MIDDLE 0x23A97
 #define MARSH_MIDDLE_X 0x36000
-#define DRAW_DISTANCE 30000
-#define ZOLOM 100 // among the models
 
 extern s32 g_WorldPlayerTerrain;
 extern s32 g_WorldPlayerModel;
 
-s32 IsChunkLoaded(s32 x, s32 z);
+s32 IsChunkLoaded(s16 x, s16 z);
 void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY);
-s32 WmGetHorizonCurveDrop(s32 x, s32 z);
 
+// Four frames for the head, four for the tail and one for all segments between them
 void WorldZolomInit(void) {
     s32 i;
     s32 j;
@@ -67,7 +64,6 @@ void WorldZolomInit(void) {
     }
 }
 
-// Moves the head one step. It turns towards a chocobo in the marsh, otherwise it wanders
 // Behind the marsh, on the side from which the player comes
 void WorldZolomReset(void) {
     VECTOR position;
@@ -109,6 +105,7 @@ s32 WorldZolomIsNear(void) {
 
 s32 WorldZolomHasPassed(void) { return g_WorldZolomPassed; }
 
+// Moves the head one step. It turns towards a chocobo in the marsh, otherwise it wanders
 void WorldZolomMove(void) {
     SVECTOR step;
     VECTOR player;
@@ -196,7 +193,8 @@ void WmDrawZolomSegments(void) {
                 distance = point->z - origin;
                 if (distance >= -DRAW_DISTANCE && distance <= DRAW_DISTANCE) {
                     GROUND_Z(prim) = distance;
-                    WmDrawGroundQuad(300, 300, point->height - WmGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
+                    WmDrawGroundQuad(300, 300,
+                                     point->height - WmGetHorizonCurveDrop(GROUND_X(prim), GROUND_Z(prim)) * 4,
                                      point->angle + HALF_TURN, prim, 0);
                 }
             }
@@ -218,7 +216,8 @@ void UpdateZolomGroundHeight(WorldChunk* chunk) {
     position.vz = g_WorldZolomHead->z + MAP_Z;
     WmExtractLoopCoordsTopBottomParts(&position, &inChunk, &chunkX, &chunkZ);
     if (chunkX == chunk->x && chunkZ == chunk->z) {
-        hit = WorldFindTriangle(chunk, &inChunk, g_WorldZolomTriangles, &g_WorldZolomHead->height, 0, NULL, ZOLOM);
+        hit =
+            WorldFindTriangle(chunk, &inChunk, g_WorldZolomTriangles, &g_WorldZolomHead->height, 0, NULL, MODEL_ZOLOM);
         g_WorldZolomHit = hit;
         if (hit == 0) {
             g_WorldZolomHead->height = 0;

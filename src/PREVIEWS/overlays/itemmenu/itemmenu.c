@@ -180,7 +180,14 @@ u8 g_ItemMenuLabels[][TAB_LABEL_SIZE] = {
     _S(""),
 };
 #endif
-s32 g_ItemMenuFlag = 0;
+s32 g_ItemMenuFlag = 0; // unused in the original
+typedef enum {
+    ITEM_WND_HEADER = 0,
+    ITEM_WND_DESC = 1,
+    ITEM_WND_LIST = 2,
+    ITEM_WND_ARRANGE = 3,
+} ItemMenuWindow;
+
 MenuRect g_ItemMenuWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 364, 24},
@@ -255,7 +262,7 @@ static void BuildKeyItemList(void) {
     s32 count;
 
     for (i = 0, count = 0; i < MAX_KEY_ITEMS; i++) {
-        if ((Savemap.memory_bank_1[0x40 + i / 8] >> (i & 7)) & 1) {
+        if ((Savemap.memory_bank_1[BANK1_KEY_ITEMS + i / 8] >> (i & 7)) & 1) {
             g_KeyItemList[count++] = i;
         }
     }
@@ -538,7 +545,7 @@ static s32 GetItemUseFlagsContext(s32 itemId) {
     s32 flags = SysMenuGetInventoryRestrictionMask(itemId);
     if (itemId != ITEM_TENT) {
         if (itemId == ITEM_SAVE_CRYSTAL) {
-            if (!(Savemap.memory_bank_4[0x60] & SAVE_CRYSTAL_USABLE_FLAG)) {
+            if (!(Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] & SAVE_CRYSTAL_USABLE_FLAG)) {
                 flags |= ITEM_RESTRICT_FIELD;
             }
         }
@@ -567,6 +574,7 @@ static inline s32 ArrangeRowY(s32 row) { return row * 12 + 6; }
 static inline s32 ArrangeRowY(s32 row) { return row * 12 + 8; }
 #endif
 
+// s32 return required for matching codegen (original omitted return type).
 s32 ITEMMENU_Update(s32 frame) {
     MenuRect panel;
     RECT rect;
@@ -661,15 +669,15 @@ s32 ITEMMENU_Update(s32 frame) {
             SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
         y4 = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row * 12 + 8;
-        SysMenuDrawCursor(g_ItemMenuWindows[3].x - 18, g_ItemMenuWindows[3].y + y4);
+        SysMenuDrawCursor(g_ItemMenuWindows[ITEM_WND_ARRANGE].x - 18, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + y4);
         for (i = 0; i < 8; i++) {
             s32 yy = ArrangeRowY(i);
-            DrawItemLabel(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
+            DrawItemLabel(g_ItemMenuWindows[ITEM_WND_ARRANGE].x + 8, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
                           TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
-        SysMenuDrawWindow(&g_ItemMenuWindows[3]);
+        SysMenuDrawWindow(&g_ItemMenuWindows[ITEM_WND_ARRANGE]);
         break;
     case ITEMMENU_SCREEN_ARRANGE_CUSTOM:
         if (frame & 2) {
@@ -881,7 +889,7 @@ s32 ITEMMENU_Update(s32 frame) {
 #endif
                         case ITEM_SAVE_CRYSTAL:
                             PlaySfx(SFX_MENU_APPLY);
-                            Savemap.memory_bank_4[0x60] |= SAVE_CRYSTAL_USED_FLAG;
+                            Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] |= SAVE_CRYSTAL_USED_FLAG;
                             SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                             SysMenuClose();
@@ -1222,7 +1230,7 @@ s32 ITEMMENU_Update(s32 frame) {
     case ITEMMENU_SCREEN_ARRANGE_SELECT:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
-            if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == 0) {
+            if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == ITEM_ARRANGE_CUSTOMIZE) {
                 SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, ITEM_COLUMNS, 10,
                                          0, 0, ITEM_COLUMNS, ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
                 g_ItemMenuSwapStep = 0;

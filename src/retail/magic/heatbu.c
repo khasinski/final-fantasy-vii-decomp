@@ -48,9 +48,8 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicPuffEffect* g_MagicPageTask;
 
-// Flies to its place in the box, then rises, slows down and fades.
+// Flies to its place in the box. On the way it starts to rise, slows down and fades.
 void MagicDrawPuff(void) {
     MagicPuffEffect* effect = CURRENT_EFFECT;
     u8 level;
@@ -152,7 +151,7 @@ void MagicUpdateBreath(void) {
     effect->frame++;
 }
 
-void MagicBeginBreath(void) {
+void MagicBeginAnimation(void) {
     MagicBreathEffect* effect = (MagicBreathEffect*)CURRENT_EFFECT;
     s32 half;
 
@@ -171,9 +170,9 @@ void MagicBeginBreath(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginBreath);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), BREATH_SOUND);

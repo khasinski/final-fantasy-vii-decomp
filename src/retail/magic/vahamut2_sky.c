@@ -137,7 +137,7 @@ void MagicDrawSky(void) {
     SetRotMatrix(&g_MagicSkyWork->matrix);
     SetTransMatrix(&g_MagicSkyWork->matrix);
     RotTransPers3(&g_MagicHorizonPoint, &g_MagicSkyTopPoint, &g_MagicSkyBottomPoint,
-                  (s32*)&g_MagicSkyWork->xy[0], (s32*)&g_MagicSkyWork->xy[1], (s32*)&g_MagicSkyWork->xy[2],
+                  (long*)&g_MagicSkyWork->xy[0], (long*)&g_MagicSkyWork->xy[1], (long*)&g_MagicSkyWork->xy[2],
                   &g_MagicSkyWork->depth, &g_MagicSkyWork->flag);
     g_MagicSkyUpper[g_MagicSkyPage].y0 = g_MagicSkyUpper[g_MagicSkyPage].y1 = g_MagicSkyWork->xy[1].vy;
     g_MagicSkyUpper[g_MagicSkyPage].y2 = g_MagicSkyUpper[g_MagicSkyPage].y3 = g_MagicSkyWork->xy[0].vy;

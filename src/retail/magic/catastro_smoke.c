@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
-#include "weapon_model.h"
 
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;

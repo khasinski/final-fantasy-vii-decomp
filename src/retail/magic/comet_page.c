@@ -1,18 +1,3 @@
 //! PSYQ=3.3 CC1=2.6.3
-
-#include "flip.h"
-
-extern u8 g_MagicPage[];
-
-// The second page reuses the texture, which is in VRAM by then. Brightens the stage
-// when the spell is over.
-void MagicFlipPage(void) {
-    MagicPageEffect* effect = CURRENT_EFFECT;
-
-    g_MagicPrimBuffer = effect->page == 0 ? g_MagicPage : (u8*)g_MagicTexture;
-    effect->page ^= 1;
-    if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 4);
-        effect->startFrame = EFFECT_DONE;
-    }
-}
+#define MAGIC_PAGE_FADE 4 // frames in which the stage gets its light back at the end
+#include "flip_texture.c"

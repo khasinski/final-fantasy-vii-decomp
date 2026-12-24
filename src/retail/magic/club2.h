@@ -4,8 +4,8 @@
 #include "effect.h"
 #include "card.h"
 
-// The strong form of the Club card: rays leave the card for the target, and clubs fly along them
-// and burst into rings.
+// The strong form of the Club card: rays leave the card for the target, and clubs fly to places
+// around it and burst into rings.
 typedef struct {
     s16 startFrame;
     s16 frame;

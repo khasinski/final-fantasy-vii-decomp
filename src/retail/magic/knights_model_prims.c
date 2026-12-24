@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 #include "model_prims.h"
+#include "effect_data.h"
 #include <psxsdk/inline_o.h>
 
 #define VIEW_WIDTH 320
 #define VIEW_HEIGHT 166
-#define TUNNEL_TPAGE 0x2C
+#define TUNNEL_TPAGE TPAGE(0, 1, 768, 0)
 
 #define FLIP_V(poly, field) (poly)->field = ~((poly)->field + 2)
 

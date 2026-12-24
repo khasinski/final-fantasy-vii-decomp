@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// The effect slot holds the page index independently of the display buffer.
+// The two pages of primitives take turns by this index; select.c goes by the display buffer instead.
 typedef struct {
     s16 startFrame;
     s16 page;

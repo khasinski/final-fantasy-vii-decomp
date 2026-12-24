@@ -4,15 +4,6 @@
 #include <game.h>
 #include "main/sysmenu.h"
 
-// g_VSyncRenderMode: what the VSync callback draws while a module loads
-typedef enum {
-    VSYNC_RENDER_NONE,
-    VSYNC_RENDER_BG_FADE,
-    VSYNC_RENDER_BATTLE,
-    VSYNC_RENDER_SWIRL,
-    VSYNC_RENDER_BATTLE_RESULT,
-} VSyncRenderMode;
-
 typedef enum {
     KERNEL_COMMAND,
     KERNEL_ATTACK,
@@ -107,6 +98,19 @@ extern u8 g_MateriaRanks[92];         // value of each materia, the lowest is th
 extern s32 g_LevelSnapshotCharIds[8]; // characters SnapshotPartyLevels looks at
 extern u8 g_MateriaColors[];          // CLUT rows
 extern u8 g_MateriaColorIndexes[];    // into g_MateriaColors, by materia type
+// MenuTable.scrolling
+enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
+
+// MenuTable.wrapModeX and wrapModeY
+enum {
+    WRAP_NONE, // stop at the edge; vertically, scroll the list
+    WRAP_SAME, // back to the other end of the same row or column
+    WRAP_NEXT, // horizontally, go on in the row above or below
+};
+
+// Kinds of SysGetPlayerBaseAttackDefense
+enum { EQUIP_ATTACK, EQUIP_DEFENCE, EQUIP_MAGIC_ATTACK, EQUIP_MAGIC_DEFENCE };
+
 typedef enum {
     MENU_LIST_CLOSED, // only the name of the open menu
     MENU_LIST_OPEN,
@@ -159,7 +163,7 @@ extern u8* g_MenuTutorial;
 // Entry points of the modules loaded over each other
 void BROM_Main(void);
 void BATTLE_Main(void);
-void FIELD_Init(void);
+void PartyFromSaveToBank2(void);
 void FIELD_Main(void);
 void MINI_Highway(void);
 void MINI_Chocobo(void);

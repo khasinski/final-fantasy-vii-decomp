@@ -10,7 +10,6 @@ extern u8 g_MagicTim[];
 extern s16 g_MagicCameraLeft[];
 extern s16 g_MagicCameraRight[];
 
-void BattleEnqueueStoreImage(RECT* rect, void* pixels);
 void MagicToggleTargets(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicDrawClouds(void);

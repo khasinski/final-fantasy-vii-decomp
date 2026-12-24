@@ -7,7 +7,7 @@
 #ifndef BEAM_FRAMES
 #define BEAM_FRAMES 45
 #endif
-#define BEAM_FADE_FRAMES 8 // at the start; from BEAM_OUT_FRAME on it goes out
+#define BEAM_FADE_FRAMES 8 // to come up; from BEAM_OUT_FRAME on it goes out
 #define BEAM_OUT_FRAME (BEAM_FRAMES - 7)
 
 extern s16 g_MagicBeamLevel;

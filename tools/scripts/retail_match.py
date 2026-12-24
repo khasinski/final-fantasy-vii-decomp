@@ -13,6 +13,7 @@ import struct
 import subprocess
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -486,6 +487,37 @@ def compile_unit(src, version, folder, info, target, plan=None):
     return obj
 
 
+def compile_ahead(plan, discover, sources, version, folder, modules):
+    """Fill the object cache in FF7D_JOBS threads. What fails here is reported by its own turn."""
+    if not os.environ.get("FF7D_OBJ_CACHE", "build/objcache"):
+        return
+    units = [(module_for(Path(s)), Path(s)) for s in sources]
+    effects = effect_units() if discover else plan.get("effects", {})
+    for module, names in effects.items():
+        units += [(module, Path("src/retail/magic") / f"{n}.c") for n in names]
+    data = listed("data.txt") if discover else plan.get("data", {})
+    units += [(module_for(Path(s)), Path(s)) for s in data]
+    groups, seen = {}, set()
+    for module, src in units:
+        if module in modules and src not in seen:
+            seen.add(src)
+            # Units of one effect write the same assets, so they stay in one thread.
+            own = module if src.parts[1:3] != ("retail", "magic") else str(src)
+            groups.setdefault(own, []).append((modules[module], src))
+
+    def work(group):
+        for info, src in group:
+            try:
+                compile_unit(
+                    src, version, folder / "units", info, Path(info["path"]).read_bytes()
+                )
+            except (OSError, RuntimeError, ValueError):
+                pass
+
+    with ThreadPoolExecutor(int(os.environ.get("FF7D_JOBS", 3))) as pool:
+        list(pool.map(work, groups.values()))
+
+
 def check_range(module, start, size, limit, ranges):
     end = start + size
     if (
@@ -903,6 +935,9 @@ def run(version, manifest, action):
                 f" {', '.join(names[:20])}{more}. Run discover if they are new."
             )
     prepare_demo_assets(sources, version)
+    compile_ahead(
+        plan, discover_mode, sources, version, folder, manifest["modules"]
+    )
     totals = Counter()
     occupied = {}
     results = []

@@ -2,12 +2,11 @@
 // The random battles of the world map and the state in front of them.
 #include "world_battles.h"
 
-#define PALETTE_WORDS 0x200
 OT_TYPE* g_WorldOt = NULL;
 s32 g_WorldCenterDistance = 0;
 s32 g_WorldPaletteDistance = 0;
 s32 g_WorldTiltInput = 0;
-s32 g_WorldLoadedRegion = 0;
+struct WorldTriangle* g_WorldPlayerDrawnTriangle = NULL; // only written
 struct WorldTriangle* g_WorldTrackLastTriangle = NULL;
 u32 g_WorldPalettes[PALETTE_WORDS] = {0};
 WorldYuffieBattle g_WorldYuffieBattles[] = {

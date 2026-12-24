@@ -8,7 +8,7 @@ extern ModelRenderDesc g_MagicFireball;
 extern s32* g_MagicFireballModels[];
 extern SpriteRenderDesc g_MagicFireballGlow;
 
-// At the end of its flight the first explosion comes, somewhere near.
+// The ball on its way to the target. When it arrives, an explosion comes somewhere near.
 void MagicDrawFireball(void) {
     MATRIX direction;
     MATRIX world;

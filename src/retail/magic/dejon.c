@@ -12,8 +12,6 @@
 #define DYING_FRAME 20
 #define SPARKLE_RANGE 5000
 
-extern s16 g_BattleHitTargetMask;
-
 #include "dejon_dying.c"
 
 void MagicUpdateAttack(void) {
@@ -46,7 +44,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = 0;
     }
     if (effect->frame == DYING_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargetMask >> i) & 1) {
                 if ((g_BattleHitTargetMask >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDying)];

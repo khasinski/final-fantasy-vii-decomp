@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
-#include "weapon_model.h"
 
 #define PAGE_SIZE 0x8000
 #define HIT_FRAMES 90

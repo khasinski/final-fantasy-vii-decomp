@@ -5,11 +5,10 @@
 
 extern s32 g_MagicLastTarget;
 extern s32 g_MagicDone;
-extern MagicWaveEffect* g_MagicPageTask;
 extern MATRIX g_MagicMatrices[8];
 extern SVECTOR g_MagicBouncePos;
 extern s32 g_MagicTargets;
-extern u8 g_MagicPrims[2][0x10000];
+extern u8 g_MagicPages[2][0x10000];
 
 // The wave goes on from the first target to another.
 void MagicUpdateBounce(void) {
@@ -70,7 +69,7 @@ void MagicBounceTo(s32 target) {
 void MagicFlipPage(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
 
-    g_MagicPrimBuffer = g_MagicPrims[effect->frame];
+    g_MagicPrimBuffer = g_MagicPages[effect->frame];
     effect->frame ^= 1;
     if (g_MagicDone == 1 && g_BattleEffectCount == 0) {
         effect->startFrame = EFFECT_DONE;
@@ -82,7 +81,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 target;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_MagicPageTask = &g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
+    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
     g_MagicDone = 0;
     g_MagicFirst = 1;
     for (target = 0; target < NUM_BATTLE_ACTOR; target++) {

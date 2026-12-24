@@ -115,7 +115,6 @@ extern MagicMatraTarget g_MagicMatraTargets[6];
 extern s32 g_MagicOrder[6];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
-extern MagicMatraEffect* g_MagicPageTask;
 
 void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance);
 void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse);

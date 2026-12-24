@@ -122,10 +122,7 @@ extern SVECTOR g_MagicTargetHome;
 extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicTargetFeet;
 extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
-extern s32* g_MagicFlipSlot;
 extern s32 g_MagicFlashModel[];
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
 extern MagicTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_CAPACITY];
 extern s32 g_MagicNextTrail;
@@ -145,7 +142,6 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count);
 void MagicPushArc(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
 void MagicPushArc2(MagicTrail* trail, SVECTOR* points, SVECTOR* to, SVECTOR* center, s32 angleStep);
-void BattleSpawnPartFlickerEffect(s32 actor);
 void MagicSpawnFootSparkles(s32 kickingFoot);
 // Both draw with the matrix that is set, a disc from g_MagicCircleVerts, a ring between the outer and the inner circle.
 void MagicDrawDiscFan(TifaDrawCtx* ctx, s32 count, u32 centerColor, u32 edgeColor);

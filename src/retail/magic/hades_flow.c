@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
+#include "effect_prims.h"
 
 #define FLOW_PARTICLE_COUNT 430
 #define FLOW_FRAMES 68
@@ -9,7 +10,7 @@
 #define BLAST_LIFETIME 24 // of one of its particles
 #define START_DELAY 2
 #define PARTICLE_SCALE 6160
-#define FLOW_COLOR(channels) (*(s32*)&(channels) | 0x2E000000) // red and blue of a particle
+#define FLOW_COLOR(channels) (*(s32*)&(channels) | FT4_CODE_TRANS) // red and blue of a particle
 
 typedef struct {
     s32 distance[2]; // of the nearest two points
@@ -51,7 +52,7 @@ extern MATRIX g_MagicBlastMat;
     (work)->mat.m[0][1] = (work)->mat.m[0][2] = (work)->mat.m[1][0] = (work)->mat.m[1][2] =                            \
         (work)->mat.m[2][0] = (work)->mat.m[2][1] = 0;                                                                 \
     (work)->desc.frames = &g_MagicFlowFrames;                                                                          \
-    *(s32*)&(work)->desc.color = 0x2E686868;                                                                           \
+    *(s32*)&(work)->desc.color = FT4_CODE_TRANS | 0x686868;                                                            \
     for (i = 0; i < FLOW_POINT_COUNT; i++) {                                                                           \
         (work)->points[i] = g_MagicFlowPoints[i];                                                                      \
     }
@@ -213,8 +214,8 @@ void MagicUpdateBlast(void) {
                 p->vx -= p->vx >> 6;
                 p->vz -= p->vz >> 6;
                 p->scale += p->growth;
-                p->vy += p->lift;
-                p->lift -= p->lift >> 4;
+                p->vy += p->gravity;
+                p->gravity -= p->gravity >> 4;
                 SWING_COLOR(*p);
                 if (p->frame >= BLAST_LIFETIME - 1) {
                     p->active = 0;
@@ -256,7 +257,7 @@ void MagicUpdateBlast(void) {
                 particles[j].vx = (rcos(angle) * speed) >> 12;
                 particles[j].vy = -(rand() % 150 + 400);
                 particles[j].vz = -((rsin(angle) * speed) >> 12);
-                particles[j].lift = rand() % 14 + 28;
+                particles[j].gravity = rand() % 14 + 28;
                 speed = rand() % 6 + 6;
                 particles[j].colorStep = 0x80 / speed;
                 particles[j].red = 0x80;

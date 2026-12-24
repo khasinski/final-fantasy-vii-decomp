@@ -1,14 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-extern MagicFallingShard g_MagicShards[];
-
 void MagicRotateScale(SVECTOR* rotation, MATRIX* matrix, VECTOR* scale);
 
-// The higher a face is, the later it goes.
+// The higher a face is, the sooner it comes loose; the later ones rise faster.
 void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
     MagicIceFace* face = (MagicIceFace*)(list + 1);
     s32 shard = work->shard;
@@ -38,27 +37,27 @@ void* MagicInitFallingFaces(MagicIceWork* work, u8* vertices, s32* list) {
         x /= 3;
         y /= 3;
         z /= 3;
-        g_MagicShards[shard].center.vx = x;
-        g_MagicShards[shard].center.vy = y;
-        g_MagicShards[shard].center.vz = z;
+        g_MagicShards[shard].falling.center.vx = x;
+        g_MagicShards[shard].falling.center.vy = y;
+        g_MagicShards[shard].falling.center.vz = z;
         y += 2200;
         y = (y * y) / rate;
-        g_MagicShards[shard].center.pad = y;
-        g_MagicShards[shard].angles[0] = g_MagicShards[shard].angles[1] = g_MagicShards[shard].angles[2] =
-            g_MagicShards[shard].age = 0;
+        g_MagicShards[shard].falling.center.pad = y;
+        g_MagicShards[shard].falling.angles[0] = g_MagicShards[shard].falling.angles[1] =
+            g_MagicShards[shard].falling.angles[2] = g_MagicShards[shard].falling.age = 0;
         random = rand();
         if (random & 0x800) {
-            g_MagicShards[shard].spinX = (random & 7) * 12;
+            g_MagicShards[shard].falling.spinX = (random & 7) * 12;
         } else {
-            g_MagicShards[shard].spinX = -((random & 7) * 12);
+            g_MagicShards[shard].falling.spinX = -((random & 7) * 12);
         }
-        g_MagicShards[shard].height = 0;
+        g_MagicShards[shard].falling.height = 0;
         if (random & 0x204080) {
-            g_MagicShards[shard].spinZ = ((random >> 3) & 7) * 12;
+            g_MagicShards[shard].falling.spinZ = ((random >> 3) & 7) * 12;
         } else {
-            g_MagicShards[shard].spinZ = -(((random >> 3) & 7) * 12);
+            g_MagicShards[shard].falling.spinZ = -(((random >> 3) & 7) * 12);
         }
-        g_MagicShards[shard].gravity = -((y + lag) * ((random & 3) + 2));
+        g_MagicShards[shard].falling.rise = -((y + lag) * ((random & 3) + 2));
         shard++;
         face++;
     }
@@ -90,8 +89,8 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
     s32 fade;
 
     for (; i < count; i++, shard++, face++) {
-        if (g_MagicShards[shard].age < age + 7) {
-            work->center = g_MagicShards[shard].center;
+        if (g_MagicShards[shard].falling.age < age + 7) {
+            work->center = g_MagicShards[shard].falling.center;
             work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
             work->vertices[0].vx -= work->center.vx;
             work->vertices[0].vy -= work->center.vy;
@@ -107,16 +106,16 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
             work->matrix.t[0] = ((work->center.vx * scale) >> 12) + work->pos.vx;
             work->matrix.t[1] = ((work->center.vy * scale) >> 12) + work->pos.vy;
             work->matrix.t[2] = ((work->center.vz * scale) >> 12) + work->pos.vz;
-            if (g_MagicShards[shard].center.pad < frame) {
-                work->matrix.t[1] = g_MagicShards[shard].height + work->matrix.t[1];
+            if (g_MagicShards[shard].falling.center.pad < frame) {
+                work->matrix.t[1] = g_MagicShards[shard].falling.height + work->matrix.t[1];
                 if (!g_BattlePaused) {
-                    g_MagicShards[shard].angles[0] += g_MagicShards[shard].spinX;
-                    g_MagicShards[shard].angles[2] += g_MagicShards[shard].spinZ;
-                    g_MagicShards[shard].height += g_MagicShards[shard].gravity;
-                    g_MagicShards[shard].age++;
+                    g_MagicShards[shard].falling.angles[0] += g_MagicShards[shard].falling.spinX;
+                    g_MagicShards[shard].falling.angles[2] += g_MagicShards[shard].falling.spinZ;
+                    g_MagicShards[shard].falling.height += g_MagicShards[shard].falling.rise;
+                    g_MagicShards[shard].falling.age++;
                 }
             }
-            MagicRotateScale(g_MagicShards[shard].angles, &work->matrix, &work->scale);
+            MagicRotateScale(g_MagicShards[shard].falling.angles, &work->matrix, &work->scale);
             gte_SetRotMatrix(&work->view);
             gte_ldclmv(&work->matrix.m[0][0]);
             gte_rtir();
@@ -136,10 +135,10 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
             gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
             gte_rtpt();
             setPolyG3(prim);
-            if (age >= g_MagicShards[shard].age) {
+            if (age >= g_MagicShards[shard].falling.age) {
                 fade = 0;
             } else {
-                fade = (g_MagicShards[shard].age - age) * 585;
+                fade = (g_MagicShards[shard].falling.age - age) * 585;
             }
             gte_nclip();
             gte_stopz(&work->opz);
@@ -151,7 +150,7 @@ void* MagicAddFallingFaces(MagicIceWork* work, u8* vertices, s32* list, s32 fram
                 gte_lddp(fade);
                 gte_dpct();
                 gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
-                setcode(prim, 0x32);
+                setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
                 addPrim(&work->ot[work->otz >> shift], prim);
                 prim++;
             }

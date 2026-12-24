@@ -42,5 +42,6 @@ extern SpriteRenderDesc g_MagicFlameDesc;
 extern SpriteAnim* g_MagicFlameAnims[FLAME_FRAMES];
 extern ModelRenderDesc g_MagicRingModel;
 extern IfleetRingWork* g_MagicRingWork;
+extern u_long g_MagicHeatTexture[1];
 
 #endif

@@ -137,7 +137,7 @@ void MagicSpawnTunnel(KnightTunnel* tunnel) {
     g_BattleEffectSlots[BattleEffectRegister(MagicDrawKnightTunnel)].u.tunnel = tunnel;
 }
 
-// A ray that flies out from the middle of the screen and gets shorter.
+// A ray that flies from the edge into the middle of the screen and gets shorter.
 void MagicDrawOutRay(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 t;
@@ -196,7 +196,7 @@ void MagicEmitTunnelRays(void) {
     }
 }
 
-// The same ray in the other direction.
+// A ray that flies from the middle to the edge and gets longer.
 void MagicDrawInRay(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
     s32 t;

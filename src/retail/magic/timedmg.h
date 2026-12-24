@@ -48,8 +48,7 @@ extern VECTOR g_MagicHandScale1;
 extern DVECTOR g_MagicGridPts[RINGS + 1][SEGMENTS];
 extern s32 g_MagicGridDepths[RINGS + 1][SEGMENTS];
 extern DVECTOR g_MagicScreenPos;
-extern u8 g_MagicPrimBuf[2][0x10000];
-extern void* g_MagicPrim;
+extern u8 g_MagicPages[2][0x10000];
 extern s32 g_MagicTargetMask;
 extern u8 g_MagicTimData[];
 
@@ -61,6 +60,5 @@ void MagicUpdateRipple(void);
 void MagicDrawClockRing(void);
 void MagicDrawClockHands(void);
 void MagicUpdateTimeDmg(void);
-void MagicFlipTimeDmgPage(void);
 
 #endif

@@ -28,7 +28,7 @@ extern MagicJammerEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicChip;
 extern SpriteAnim* g_MagicChipFrames[CHIP_KINDS];
 
-// Turns while it flies away.
+// Turns while it flies and fades in its last eight frames.
 void MagicDrawChip(void) {
     MATRIX matrix;
     MATRIX turn;

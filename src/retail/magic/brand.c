@@ -3,7 +3,7 @@
 #include "effect_prims.h"
 
 
-// Three slashes with a flash of the screen after each, smoke, then light that rises from the ground
+// Three slashes with a flash of the screen with each, smoke, then light that rises from the ground
 #define SLASH_FRAME 55 // and every second one after it
 #define SMOKE_FRAME 65
 #define RINGS_FRAME 75
@@ -88,7 +88,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// Rings leap out of the ground and fall back, growing and shrinking on the way.
+// Rings one above the other from the ground up: wider to half the height, then narrower again.
 void MagicSpawnRings(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
     MagicBrandEffect* ring;

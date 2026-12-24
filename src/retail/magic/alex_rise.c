@@ -9,7 +9,7 @@
 #define TOP_HEIGHT 1000
 
 // Alexander rises out of the ground from 20000 below it to 1000 above, and sinks back to it. On the way he grows to
-// his size and his colours appear; then he shakes for a moment.
+// his size and his colours appear; in the last frames before the top he shakes harder and harder.
 void MagicRaiseAlexander(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 frame;

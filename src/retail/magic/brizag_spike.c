@@ -32,7 +32,7 @@ extern s32 g_MagicSpikeModel[];
         effect->length = 0;                                                                                            \
     }
 
-// Pushed in from outside, and gone at once.
+// Pushed in from outside, and gone at once at its end.
 void MagicDrawSpike(void) {
     SVECTOR angles;
     SVECTOR facing; // unused, like `turn`: left over, MagicDrawGem in sailess.c moves its model by them
@@ -47,7 +47,7 @@ void MagicDrawSpike(void) {
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= effect->duration) {
@@ -76,7 +76,7 @@ void MagicDrawFadingSpike(void) {
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = level;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= effect->duration) {
         SCRATCH_MODEL->color = level - (effect->frame - effect->duration) * 21;

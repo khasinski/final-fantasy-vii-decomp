@@ -25,7 +25,6 @@ void MagicCopyTerrainVerts(SVECTOR* src);
 void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
 void MagicInitSatanSpirits(void);
 void MagicInitSatanQueues(void);
-void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
 
 // Stands the models on the face that rises out of the ground; "scale" is the scale of its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {
@@ -51,7 +50,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
         back = g_MagicGroundMatrix.t[2] - GRID_BACK;
         front = g_MagicGroundMatrix.t[2] + GROUND_FRONT;
     }
-    g_BattleSennkokuCandidateMask = g_BattleSennkokuTargetMask = 0;
+    g_BattleTrianglesDrawn = g_BattleTrianglesTested = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         // The root has the layout of a BattleModelSub. Reached as rootTrans of the BattleModel, it gives other code.
         root = (BattleModelSub*)&g_BattleModels[i].stageMatrix;
@@ -205,18 +204,18 @@ void MagicUpdateGround(void) {
     work->model = (s32*)g_MagicTerrainModel;
     work->otLen = 12;
     work->ot = (u_long*)g_cDb->ot;
-    work->prim = g_MagicPrim;
+    work->prim = g_MagicPrimBuffer;
     if (effect->phase < GROUND_BREAK) {
         CompMatrix(&g_BattleWorldView.m, &m, &m);
         SetRotMatrix(&m);
         SetTransMatrix(&m);
         work->flags = GROUND_FADE_TO_GREY;
         work->grey = 0x80808080;
-        g_MagicPrim = MagicAddGround(work, depth);
+        g_MagicPrimBuffer = MagicAddGround(work, depth);
     } else {
         CompMatrix(&g_BattleWorldView.m, &m, &work->view);
         SetFarColor(0, 0, 0);
-        g_MagicPrim = MagicAddShards(work, effect->timer + 4);
+        g_MagicPrimBuffer = MagicAddShards(work, effect->timer + 4);
     }
     MagicPlaceModels(work, modelHeight);
     if (!(g_MagicFlags & SCENE_FLASHED) && !g_BattlePaused) {

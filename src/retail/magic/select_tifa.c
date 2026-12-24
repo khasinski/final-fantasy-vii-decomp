@@ -2,10 +2,10 @@
 #include "tifa.h"
 
 // Gives the page of primitives of this picture; ends as the last effect.
-void MagicTifaFlipPage(void) {
+void MagicSelectPage(void) {
     g_MagicPrimBuffer = (g_dbIndex == 0) ? (g_MagicPrimBase + PRIM_PAGES)
                                          : (g_MagicPrimBase + PRIM_PAGES + PRIM_PAGE_SIZE);
     if (g_BattleEffectCount < 2) {
-        *g_MagicFlipSlot = -1;
+        *g_MagicPageTask = EFFECT_DONE;
     }
 }

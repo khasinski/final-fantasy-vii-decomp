@@ -6,7 +6,8 @@
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicSpriteMatrix;
 
-// Shared variant of Choco0SetSpriteMatrix in the Previews demo.
+// Sets the GTE for a sprite that faces the camera, `depthBias` further away, in the view of the scene. The battle has
+// BattleSetBillboardMatrix for its own view. Choco0SetSpriteMatrix in the Previews demo is another copy.
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias) {
     VECTOR dir;
     s32 flag;

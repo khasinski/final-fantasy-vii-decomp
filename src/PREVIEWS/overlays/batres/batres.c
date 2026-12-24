@@ -5,29 +5,12 @@
 
 #include "battle/battle_private.h"
 #include "main/main_private.h"
+#include "menu/levelup.h"
 
-// A character who gets EXP. The stats are the first six of StatIndex, then ROW_HP and ROW_MP.
-typedef struct {
-    s32 tier; // level bracket, 0..7, indexes the growth curve
-    u8 charId;
-    u8 level;
-    u8 pad0;
-    u8 pad1;
-    u16 baseStat[8];
-    u16 stat[8];
-    u8* curve; // of each stat, and of the EXP
-    u32 expStart;
-    u32 exp;
-    s32 expGain;
-    s32 startLevelExp;
-    s32 nextLevelExp[16];
-    u32 expLevelStart;
-    u32 expLevelEnd;
-} BatresRow;
+typedef LevelUpRow BatresRow;
 
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
-#define LEVEL_BAR_WIDTH 61
 
 // statuses that outlast the battle on the results screen
 #define RESULT_STATUS_MASK (STATUS_DEATH | STATUS_SADNESS | STATUS_FURY | STATUS_FROG | STATUS_SMALL)
@@ -253,7 +236,7 @@ void BattleResultsMain(void) {
                 g_BattleRewards.gil += g_BattleState.combatant[i + START_ENEMY].gil;
                 g_BattleRewards.ap += enemy->ap;
                 if (!(g_BattleWork.turn[i + START_ENEMY].miscFlags & (BATTLE_MISC_UNSTEALABLE | BATTLE_MISC_MORPHED))) {
-                    drop = BattleGetRndItemIdForSteal(enemy, 0, 0, 0x100); // 0: items to drop
+                    drop = BattlePickEnemyItem(enemy, 0, 0, 0x100); // 0: items to drop
                     if (drop != 0xFFFF) {
                         for (j = 0; j < numItems; j++) {
                             if (g_BattleRewards.items[j].id == drop) {

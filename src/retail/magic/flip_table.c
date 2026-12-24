@@ -4,6 +4,7 @@
 
 extern void* g_MagicPageTable[2];
 
+// As flip.c, but the addresses of the pages come from a table.
 void MagicFlipPage(void) {
     MagicPageEffect* effect = CURRENT_EFFECT;
 

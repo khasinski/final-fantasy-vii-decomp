@@ -17,6 +17,7 @@ static void EndingObjInit(EndingObj* parent, EndingObj* child) {
     child->rot.vx = 0;
 }
 
+// Unused in the original.
 static void EndingSetViewMatrix(MATRIX* m, SVECTOR* pos, SVECTOR* rot) {
     VECTOR unused; // Only the size of the stack frame shows it.
 
@@ -76,6 +77,7 @@ static void EndingLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     m->t[2] = -m->t[2];
 }
 
+// Unused in the original.
 static void EndingLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;
@@ -119,6 +121,7 @@ static void EndingLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTO
     gte_stlvnl(m->t);
 }
 
+// Unused in the original.
 static s32 EndingObjUpdateMatrix(EndingObj* obj) {
     s32 flag;
 
@@ -152,7 +155,7 @@ static s32 EndingObjUpdateMatrixYXZ(EndingObj* obj) {
 }
 
 // Writes to `out` the 20.12 step from `obj` toward `target` at `speed`. Returns 1 on the last step (2 units or
-// closer).
+// closer). Unused in the original.
 static s32 EndingObjStepToward(EndingObj* obj, VECTOR* target, VECTOR* out, s32 speed) {
     VECTOR d;
 

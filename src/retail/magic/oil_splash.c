@@ -2,7 +2,6 @@
 #include "jet.h"
 
 extern MagicJetEffect g_BattleDetachedSlots[];
-extern void* g_BattlePrim;
 
 void MagicDrawSplash(void) {
     MagicJetEffect* effect = CURRENT_DETACHED;

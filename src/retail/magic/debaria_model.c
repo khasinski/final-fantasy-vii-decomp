@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "debaria.h"
+#include "effect_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -7,7 +8,7 @@
 
 extern s16 g_MagicShardFade[SHARD_FRAMES];
 
-// Shards near the middle of the barrier break off last and fly slower.
+// The barrier is half a sphere with its rim at z 0: the shards of the middle break off first and fly fastest.
 static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {
     ModelFaceG3* face = (ModelFaceG3*)(list + 1);
     s32 i = 0;
@@ -93,7 +94,7 @@ static ModelFaceG3* AddShards(ShardWork* work, u8* pool, s32* list, s32 frame) {
             gte_lddp(fade);
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
-            setcode(prim, MODEL_G3_CODE | 2);
+            setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }

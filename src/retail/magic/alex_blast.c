@@ -52,7 +52,7 @@ void MagicDrawBlastBall(void) {
     }
 }
 
-// A spike of light that shoots up from the ground and fades.
+// A spike of light that widens to its full width and fades.
 void MagicDrawSpike(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     s32 frame;

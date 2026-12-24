@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
+#include "effect_prims.h"
 
 #define BAND_LINES 170
 #define BAND_WIDTH 320
@@ -31,7 +32,7 @@ void MagicDrawBand(void) {
         *(u32*)&prim->u3 = right + row + 0x10000;
         *(u32*)&prim->r0 = 0x606060;
         setlen(prim, 9);
-        setcode(prim, 0x2E); // POLY_FT4, semi-transparent
+        setcode(prim, PRIM_POLY_FT4 | PRIM_TRANS);
         start += 1 << 16;
         end += 1 << 16;
         addPrim(&g_cDb->ot[4], prim);

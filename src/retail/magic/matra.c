@@ -129,7 +129,7 @@ void MagicUpdateMatra(void) {
     effect->frame++;
 }
 
-void MagicStartMatra(void) {
+void MagicBeginAnimation(void) {
     s32 radius;
     s32 target;
     s32 i;
@@ -160,7 +160,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0; i < MISSILE_COUNT; i++) {
         g_MagicMissiles[i].state = MISSILE_FREE;
@@ -183,6 +183,6 @@ void MagicStart(s32 targets, s32 caster) {
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
     ApplyMatrixLV(&matrix, &g_MagicCasterForward, &g_MagicCasterForward);
-    BattleEffectRegister(MagicStartMatra);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(targets), 0x82);
 }

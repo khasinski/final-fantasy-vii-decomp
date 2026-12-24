@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "antlion.h"
+#include "effect_prims.h"
 
 #define GRAIN_FRAMES 10
 #define GRAIN_FADE_FRAMES 5
@@ -21,7 +22,7 @@ void MagicDrawSandParticle(void) {
         frame -= GRAIN_FRAMES;
         if (frame < GRAIN_FADE_FRAMES) {
             DpqColor(&g_MagicSandColor, (frame << 12) / GRAIN_FADE_FRAMES, (CVECTOR*)&poly->r0);
-            poly->code = 0x2A;
+            poly->code = PRIM_POLY_F4 | PRIM_TRANS;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -31,7 +32,7 @@ void MagicDrawSandParticle(void) {
     SetTransMatrix(&g_MagicView);
     g_MagicSandWork->otz = RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicSandWork->p, &g_MagicSandWork->flag);
     if (!(g_MagicSandWork->flag & GTE_CLIP_FLAGS)) {
-        poly->tag = 0x05000000;
+        poly->tag = PRIM_LENGTH(5);
         x = poly->x0;
         y = poly->y0;
         poly->x2 = x;
@@ -87,7 +88,7 @@ void MagicSpawnSandParticles(void) {
             }
         }
     }
-    g_MagicSandAccum += rate;
+    g_MagicSandAccum += rate; // never read: the grains follow the rate alone
     while (rate >= ONE_PIECE) {
         rate -= ONE_PIECE;
         sand = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSandParticle)];

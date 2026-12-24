@@ -9,7 +9,6 @@
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCaster;
 extern s32 g_MagicFirstTarget;
-extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicRadius;
 extern s32 g_MagicSparkleMinScale;
 extern s32 g_MagicSparkleMaxScale;

@@ -1,10 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "vertex_morph.h"
+#include "odin1.h"
 
 
-extern EffectSlot g_BattleEffectSlots[];
-extern void* g_BattlePrim;
-extern MATRIX g_MagicView;
 extern ModelRenderDesc g_MagicShell;
 extern ModelRenderDesc g_MagicCore;
 extern MATRIX g_MagicShellMatrix;
@@ -13,10 +10,8 @@ extern TILE g_MagicMorphFlash[2]; // by frame
 extern CVECTOR g_MagicMorphFlashColor;
 extern s32 g_MagicMorphFlashIndex;
 extern POLY_G4 g_MagicMorphStripes[4][16];
-extern MagicVertexList g_MagicShellModel;
 extern SVECTOR g_MagicShellShape[];
 extern SVECTOR g_MagicShellDeltas[];
-extern MagicVertexList g_MagicCoreModel;
 extern SVECTOR g_MagicCoreShape[];
 extern SVECTOR g_MagicCoreDeltas[];
 extern s32 g_MagicMorphLevel;

@@ -20,7 +20,7 @@ extern ModelRenderDesc g_MagicShock;
 extern s16 g_MagicRingScales[8];
 extern s16 g_MagicRingHeights[8];
 
-// Stays on when the attack is over: it has a slot of the other list.
+// Flies up and fades. It has a slot of the other list.
 void MagicDrawStone(void) {
     MagicQuakeEffect* effect = CURRENT_DETACHED;
 
@@ -121,7 +121,7 @@ void MagicUpdateQuake(void) {
         BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= SHOCK_START && effect->frame < SHOCK_END && effect->frame % 2 == 0) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
@@ -130,7 +130,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame >= HIT_FRAME && effect->frame < IMPACTS_END) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             for (j = 0; j < 2; j++) {
                 if ((g_MagicTargets >> i) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
@@ -143,7 +143,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame >= HIT_FRAME && effect->frame < SPARKS_END) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
@@ -159,7 +159,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

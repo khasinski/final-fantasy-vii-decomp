@@ -2,7 +2,8 @@
 #include "erave.h"
 
 // What flies off a hit. All of them throw a spray, from the third one on there are rays too, from the fourth one on a
-// ring closes in over the ground, rocks rise and the picture shakes. A miss throws only a small spray.
+// ring closes in over the ground, rocks rise and the picture shakes. A miss throws only a spray. That one and
+// the spray of the first hit are small.
 #define RAYS_FROM_HIT 2
 #define ROCKS_FROM_HIT 3
 #define SPRAY_LENGTH 100
@@ -163,7 +164,7 @@ void MagicDrawRing(void) {
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= RING_FRAMES) {
@@ -203,7 +204,7 @@ void MagicDrawRock(void) {
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= ROCK_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
@@ -214,10 +215,10 @@ void MagicDrawRock(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vy += effect->u.rock.fall;
+        effect->pos.vy += effect->u.rock.speedY;
         effect->u.rock.angleX += effect->u.rock.spinX;
         effect->u.rock.angleZ += effect->u.rock.spinZ;
-        effect->u.rock.fall += effect->u.rock.fall / 7;
+        effect->u.rock.speedY += effect->u.rock.speedY / 7;
         effect->frame++;
     }
 }
@@ -278,7 +279,7 @@ void MagicUpdateHit(void) {
             child->pos.vx = effect->pos.vx + rand() % 1800 - 900;
             child->pos.vy = -(rand() % 780 + 70 + (effect->u.attack.target - 2) * 30);
             child->pos.vz = effect->pos.vz + rand() % 1800 - 900;
-            child->u.rock.fall = -(rand() % 98 + 16 + (effect->u.attack.target - 2) * 10);
+            child->u.rock.speedY = -(rand() % 98 + 16 + (effect->u.attack.target - 2) * 10);
             child->u.rock.angleX = child->u.rock.angleZ = rand() % 0x1000;
             child->u.rock.spinX = rand() % 72 + 96;
             child->u.rock.spinZ = rand() % 128 + 74;

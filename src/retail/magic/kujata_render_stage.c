@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
-
-extern s32 g_dbIndex;
+#include "effect_data.h"
 
 extern ModelRenderDesc g_MagicStageModel;
 extern ModelRenderDesc g_MagicPitModel;
@@ -58,7 +57,7 @@ void MagicRenderStageToRect(MATRIX* mat, RECT* rect) {
         poly->tag = 7 << 24;
         *(u32*)&poly->r0 = 0x26 << 24;
         *(s16*)&poly->u0 = *(s16*)&poly->u1 = *(s16*)&poly->u2 = PIT_UV;
-        poly->tpage = 0x130;
+        poly->tpage = TPAGE(2, 1, 0, 256);
         AddPrim(&g_cDb->otFront[1], poly);
         poly++;
     }

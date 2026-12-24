@@ -79,7 +79,7 @@ void MagicUpdateVeil(void) {
         level = 0x1000;
     }
     if (effect->frame == FADE_FRAMES) {
-        BattleEffectRegister(MagicStartSuperFlare);
+        BattleEffectRegister(MagicBeginSuperFlare);
     }
     if (effect->frame >= FADE_OUT + FADE_FRAMES) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

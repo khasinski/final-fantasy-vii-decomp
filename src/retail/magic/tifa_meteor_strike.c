@@ -78,7 +78,7 @@ void MagicTifaMeteorStrike(void) {
         spawned->fadeStart = 4;
     }
     if (effect->frame == 28 || effect->frame == 58) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
         MagicSpawnFootSparkles(1);
         MagicSpawnFootSparkles(0);
     }

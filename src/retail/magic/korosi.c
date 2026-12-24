@@ -32,7 +32,6 @@ extern SpriteRenderDesc g_MagicStab;
 extern s32 g_MagicTarget;
 extern MATRIX g_MagicFacing;
 extern s32 g_MagicFacingPending;
-extern MagicStabEffect* g_MagicPageTask;
 
 void MagicDrawSkull(void) {
     MagicStabEffect* effect = CURRENT_EFFECT;
@@ -51,7 +50,7 @@ void MagicDrawSkull(void) {
     view = BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     if (view->t[2] > 0) {
         mode = g_MagicPrimBuffer;
-        SetDrawMode(mode, 0, 1, 0x20, 0);
+        SetDrawMode(mode, 0, 1, BLEND_ADD, 0);
         addPrim(&g_cDb->ot[view->t[2] >> 4], mode);
         mode++;
     }
@@ -162,7 +161,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

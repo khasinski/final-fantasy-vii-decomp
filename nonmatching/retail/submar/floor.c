@@ -22,10 +22,17 @@
 // - gte_ldbkdir_3 with three variables that are 0: one becomes a constant, needs a register again and takes s3, which
 //   is why the target saves s3 and never uses it.
 // - Results of the GTE go into variables of the root, and some variables have a second use (see their comments).
+//
+// Exception-free draft (plain C loads, no loads.h, no return asm; matched version with temporary exceptions is in
+// src/retail/submar/floor.c — see scratch/fleet/wyjatki.md).
+// Untested ideas for cleanup:
+// - Separating the two z-loops or passing ColumnWork* from a wrapper so the scratchpad base is unknown inside
+//   the loops (producing lh) while keeping lhu+shifts for lightPos/limits.
+// - Checking whether a different compiler version (PSYQ 3.5/3.6) or different ColumnWork layout / loop condition
+//   prevents reorg.c from hoisting "move v0,t7" into the delay slot at USA 0x800a26b0 without extra nops.
 
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
-#include "loads.h"
 
 #define gte_ldir_m(x, y, z)                                                                        \
     __asm__ volatile("mtc2 %0,$9; mtc2 %1,$10; mtc2 %2,$11" : : "r"(x), "r"(y), "r"(z))
@@ -130,13 +137,13 @@ POLY_F4* SubDrawColumns(void) {
     w->code = 0x2A000000; // POLY_F4, half transparent
     w->ot = g_SubOt[g_SubBuffer];
     poly = (POLY_F4*)g_SubColumnPrims[g_SubBuffer];
+    WORD(w->lightPos.vx) = WORD(g_SubLight.pos.vx);
     WORD(w->lightPos.vz) = WORD(g_SubLight.pos.vz);
     WORD(w->lightDir.vx) = WORD(g_SubLight.dir.vx);
     WORD(w->lightDir.vz) = WORD(g_SubLight.dir.vz);
     WORD(w->lightColor) = WORD(g_SubLightColor);
     w->lightFar = g_SubLightFar;
     w->lightMinCos = g_SubLightMinCos;
-    WORD(w->lightPos.vx) = WORD(g_SubLight.pos.vx);
     for (x = 0; x < 17; x++) {
         w->colors[x] = g_SubColumnColors[x];
     }
@@ -221,9 +228,9 @@ POLY_F4* SubDrawColumns(void) {
                 w->v[3].vx = x1;
                 w->v[3].vy = w->v[2].vy = w->v[1].vy = w->v[0].vy = w->topY;
 
-                gte_lh(dx, w->v, 0);
-                gte_lh(dy, w->v, 2);
-                gte_lh(dz, w->v, 4);
+                dx = w->v[0].vx;
+                dy = w->v[0].vy;
+                dz = w->v[0].vz;
                 dx -= w->lightPos.vx;
                 dx += 32;
                 dy -= w->lightPos.vy;
@@ -495,15 +502,15 @@ POLY_F4* SubDrawColumns(void) {
                     s32 g;
 
                     // The middle of the piece
-                    gte_lh(dx, w->v, 0);
-                    gte_lh(square, w->v, 0x08);
-                    gte_lh(dy, w->v, 2);
+                    dx = w->v[0].vx;
+                    square = w->v[1].vx;
+                    dy = w->v[0].vy;
                     dx += square;
-                    gte_lh(square, w->v, 0x12);
+                    square = w->v[2].vy;
                     dx /= 2;
-                    gte_lh(dz, w->v, 4);
+                    dz = w->v[0].vz;
                     dy += square;
-                    gte_lh(square, w->v, 0x0C);
+                    square = w->v[1].vz;
                     dy /= 2;
                     dz += square;
                     dz /= 2;

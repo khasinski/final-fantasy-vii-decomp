@@ -19,12 +19,10 @@ typedef struct {
     s16 pad16[5];
 } MagicBarrierEffect;
 
-
 extern MagicBarrierEffect g_BattleEffectSlots[];
 extern s32 g_MagicBarrierModel[];
 extern s32 g_MagicFlashModel[];
 extern s32 g_MagicBarrierCount;
-extern s32* g_MagicPageTask;
 
 void MagicDrawBarrier(void) {
     MagicBarrierEffect* effect = CURRENT_EFFECT;
@@ -151,7 +149,7 @@ void MagicStartBarrier(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     MagicAnimationRegister(targets, caster, 3, MagicStartBarrier);
     g_MagicBarrierCount = 0;
 }

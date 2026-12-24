@@ -254,7 +254,6 @@ typedef struct {
     u8 pad[0x10];
 } BattleStageRampSlot;
 
-
 // The pillars of light around a unit that casts
 typedef enum {
     PILLAR_GROW,
@@ -554,15 +553,6 @@ typedef struct {
     s32 x;
     s32 y;
 } BattleImageQueueEntry;
-
-// A weapon file has a single bone.
-typedef struct {
-    s32 animInProgress;
-    s32* boneModels[1];
-    BattleModelSub bones[1];
-    s16 numBones;
-    u8 boneFlags[2]; // ModelRenderFlags
-} BattleWeaponModel;
 
 typedef struct {
     short vx, vy, vz;
@@ -969,7 +959,6 @@ extern const BattleFormula g_BattleHitFormulaJmpTbl[];
 extern BattleFormula g_BattleDmgFormulaJmpTbl[];
 
 extern s32 g_BattleEnemyFiles[];
-extern VECTOR g_BattleCameraUp;
 extern VECTOR g_BattleWorldScale;
 extern s32 g_BattlePlayerFiles[];
 extern SVECTOR g_BattleStatusDigitCorners[2][4];
@@ -1264,7 +1253,6 @@ typedef union {
 
 extern BattleCameraSlot g_BattleCameraSlots[];
 extern s16 g_BattleCameraCursor;
-extern s16 g_BattleReflectTargetMask;
 extern s16 g_BattleCameraScriptId;
 enum BattleEffectModelState {
     EFFECT_MODEL_STARTING = 0,
@@ -1274,7 +1262,6 @@ enum BattleEffectModelState {
 extern u8 g_BattleEffectModelState;
 extern u8 g_BattleModelFadeFrames;
 extern u8 g_BattleCameraVariant;
-extern u8 g_BattleStageHideFlags;
 // Entries of g_BattleModelFiles: the party members, then
 #define ENEMY_MODEL_FILE 3 // three enemy types
 #define FROG_MODEL_FILE 6
@@ -1313,7 +1300,6 @@ extern s16 g_BattleMBarrierTargetMask;
 extern u8 g_BattleBackgroundG;
 extern u8 g_BattleBackgroundR;
 extern u8 g_BattleSetupType;
-extern BattleWeaponModel g_BattleWeaponModels[];
 extern MATRIX g_BattleCameraMatrix;
 extern void (*g_BattleCameraCallbacks[16])(void);
 extern s32 g_BattleFrameScanlines;
@@ -1336,11 +1322,9 @@ typedef struct {
 
 extern BattleQueueTargetEntry g_BattleQueueTargets[0x80];
 extern u8 g_BattleRandomAnimStart;
-extern u8 g_BattleMenuLocked;
 extern s16 g_BattleEffectModelStartRotY;
 extern u8 g_BattleCameraReturning;
 extern s32 g_BattleStartFlag;
-extern SVECTOR g_BattleCameraTarget;
 extern u8 g_BattleMultiTarget;
 extern u8 g_BattlePlayerModelData[];
 extern u8 g_BattleEnemyModelData[];
@@ -1353,8 +1337,6 @@ typedef struct {
 
 #define BONE_ENTRIES(skeleton) ((BattleModelBoneEntry*)(skeleton))
 
-// Effects still declare it with types of their own, so it cannot stand in battle.h yet
-extern BattleActorState g_BattleActorStates[NUM_BATTLE_ACTOR];
 extern u16 g_BattlePresentMaskCopy;
 extern u16 g_BattleLimitReadyMaskCopy;
 extern u8 g_BattleRenderCounter;
@@ -1370,18 +1352,15 @@ typedef struct {
 } ModelScreenPos;
 
 extern ModelScreenPos g_modelScreenPos[10];
-extern u8 g_BattleEffectOnlyAction;
 
 extern s32 g_BattleVsyncCount;
 extern u16 g_BattleTintedCluts[][3][16];
 extern u8 g_BattleCdromBusy;
 extern u8 g_BattleActingSlot;
 extern s16 g_BattleMovementCursor;
-extern s16 g_BattleDetachedCursor;
 extern u8 g_BattleGameOverMusicStarted;
 extern u8 g_BattleCameraHeld;
 extern u8 g_BattleQueue1Index;
-extern void (*g_BattleEffectCallbacks[100])(void);
 extern u8 g_BattleEffectModelNotSummon;
 
 extern BattleMovementSlot g_BattleMovementSlots[10];
@@ -1392,13 +1371,11 @@ extern s16 g_BattleBarrierTargetMask;
 extern u8 g_BattleIdleAnimIds[NUM_BATTLE_ACTOR];
 
 extern BattleActionQueueEntry g_BattleActionQueue[0x40];
-extern s8 g_BattleLimitSideTarget;
 extern u8 g_BattleIndexedImpactCount;
 extern s16 g_BattleStageTimers[];
 extern void (*g_BattleMovementCallbacks[10])(void);
 extern s16 g_BattleMovementCount;
 extern void (*g_BattleDetachedCallbacks[60])(void);
-extern s16 g_BattleDetachedCount;
 typedef enum {
     BATTLE_PHASE_LOAD_ENEMIES,
     BATTLE_PHASE_WAIT_ENEMIES,
@@ -1533,15 +1510,6 @@ typedef struct {
     u8 duration;
 } BattleBannerMessage;
 
-typedef struct {
-    u16 damage;
-    u16 damageFlags;
-    s16 impactSfxId;
-    s16 impactEffectId;
-    u16 extraDataIndex;
-    u16 targetIndex;
-} BattleTargetEffectSettings;
-
 #define NUM_RAIN_DROPS 256
 
 typedef struct {
@@ -1652,13 +1620,9 @@ extern s32 g_BattleStageFiles[];
 extern RECT g_BattleCaitSithClutRect;
 extern BattleModelSub g_BattleStageBones[NUM_BATTLE_ACTOR];
 extern BattleStageFile g_BattleStage;
-extern u8* g_BattleStageFirstPart;
 extern Yamada g_BattleEventFiles[];
 extern u8 g_BattleSequenceImpact;
-extern BattleTargetEffectSettings g_BattleTargetEffects[];
-extern u16 g_BattleHitTargetMask;
 extern u8 g_BattleCoveredActor;
-extern s16 g_BattleKilledTargetMask;
 extern u16 g_BattleStatusChangedMask;
 extern u8 g_BattleKeepTargetFacing;
 extern u8 g_BattleCameraFocusSlot;
@@ -1791,7 +1755,6 @@ extern u8* g_BattleOpeningCameraScripts[];
 extern u8* g_BattleOpeningTargetScripts[];
 extern BattleCameraPosState g_BattleCameraPosStates[4];
 extern BattleCameraTargetState g_BattleCameraTargetStates[4];
-extern u8 g_BattleCameraPlacement;
 
 extern u8 g_BattlePopupHeights[];
 extern SVECTOR* g_BattleStatusIconPos;
@@ -1838,7 +1801,6 @@ typedef struct {
     ModelRenderDesc model;
 } BattleCameraScratch;
 
-extern s32 g_BattleShadowModel[];
 extern u8 g_BattleMenuPartySlot;    // whose turn the menu is for
 extern u8 g_BattleMenuLimitSlot;    // party member that uses the Limit
 extern s16 g_BattleMenuTargetFlags; // TargetFlags
@@ -1961,7 +1923,7 @@ void BattleAdvanceTimers(void);
 void BattleUpdatePartyGauges(void);
 s32 BattleCalcDefPercent(s32);
 void BattleResolveAttackFacing(void);
-u16 BattleGetRndItemIdForSteal(SceneEnemy*, s32, s32, s32);
+u16 BattlePickEnemyItem(SceneEnemy*, s32, s32, s32);
 void BattleAddStringToDisplay(s32, s32, s32, u16*);
 void BattleTransferUnitState(s32 successorSlot, s32 sourceSlot);
 s32 BattleOpcodeGetRndBit(u16);
@@ -2038,7 +2000,6 @@ void BattlePlaySoundAtActor(s32 sound, s16 actor, s32 pan);
 void BattlePlaySoundSlot3(u16 soundId);
 void BattleEnemyInitModelWithSettings(); // u8 actorArg
 void BattleModelResetPose(u8 actor);
-void BattleModelDeactivate(s32 actorArg);
 void BattleModelSetSemiTransparent(s16 actor);
 void BattleModelStartFades(s16 actor);
 void BattleDrawModel(s16 actor);
@@ -2047,9 +2008,7 @@ void BattleUnitInitBonesAndMatrixes(s32 actorArg, void* skeleton, s32 isEnemy);
 void BattlePlaySoundCentered(s32 soundId);
 
 // battle_callback.c
-s32 BattleEffectRegister(void (*callback)(void));
 s32 BattleMovementRegister(void (*callback)(void));
-s32 BattleDetachedRegister(void (*callback)(void));
 s32 BattleCameraRegister(void (*callback)(void));
 void BattleCallbacksReset(void);
 void BattleCameraResetCallbacks(void);
@@ -2115,47 +2074,32 @@ void BattleFlushInstructionCache(void);
 
 // battle_vram.c
 void BattleFlushImageQueue(void);
-void BattleEnqueueStoreImage(RECT* rect, u_long* ptr);
 
 // battle_draw.s
 void BattleModelFlipR11R21R31(void);
 s32 BattleModelAddTexturePage(BattleModelMesh* model, s32 page);
 
-// battle_anim_read.c
-s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim);
-
 // battle_matrix.c
 void BattleSparkleTick(void);
 void BattleSpawnDelayedSparkle(s32 actor, SVECTOR* pos, s32 delay, s32 scaleX, s16 scaleY);
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 void BattleEffectSingleDustCloud(void);
-void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
-void BattleSpawnPartFlickerEffect(s32 actor);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 
 // battle_hit.c
 void BattleShellCasingTick(void);
 void BattleGroundGlowTick(void);
 void BattleMuzzleFlashTick(void);
 void BattleGunFireTick(void);
-void BattleSpawnSpriteEffect(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void BattleSpawnGunFireAtMuzzle1(s32 attacker, s32 actor, s32 delay, s32 flags);
 void BattleSpawnGunFireAtMuzzle2(s32 attacker, s32 actor, s32 delay, s32 flags);
 void BattleKeyframeParticleTick(void);
 void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 depthBias);
-void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale);
 
 // battle_event.c
 s32 BattleEventQueuePop(BattleEvent** args);
-void BattleFixedPointRampReconfigure(s32 frames);
 void BattleTargetImpactTick(void);
 void BattleTargetSequenceTick(void);
 void BattleTrailTick(void);
 void BattleBlinkEffectTick(void);
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
-void BattleFixedPointRampInit(s32 frames);
 void BattleSpawnActorRampEffect(s32 targetMask, s32 delay, s32 interval);
 void BattleSpawnGlobalRampEffect(s32 delay, s32 interval);
 
@@ -2169,9 +2113,6 @@ void BattleSpawnPillar(s32 actor, s32 pillarType);
 void BattleTriggerReflectFlash(s32 actor);
 void BattleTriggerBarrierFlash(s32 actor);
 void BattleTriggerMBarrierFlash(s32 actor);
-
-// battle_view.c
-void BattleLookAt(MATRIX*, SVECTOR*, SVECTOR*, VECTOR*);
 
 // battle_sys.c
 void BattleSetVsyncMode(s8 mode);

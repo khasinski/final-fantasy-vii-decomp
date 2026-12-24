@@ -2,7 +2,7 @@
 #include "effect.h"
 
 // Flakes sink around the target and rush together. In a flash ice closes it in, a pillar grows from the ground among
-// cold puffs, and rings and a wave of cold leave it at the end.
+// cold puffs, a wave of cold runs out, and at the end rings leave it.
 
 // Frames of the attack
 #define DARK_FRAMES 4
@@ -160,7 +160,7 @@ void MagicSpawnFlakes(void) {
     }
 }
 
-// Appears out of a light and fades away.
+// Fades in, stays and fades out.
 void MagicDrawIce(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
     MagicFreezeEffect* effect = CURRENT_EFFECT;

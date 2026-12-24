@@ -24,6 +24,7 @@ extern MagicDriftEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicDrift;
 extern SpriteAnim g_MagicDriftFrames;
 
+// A spark that drifts off until its animation ends.
 void MagicDrawDrift(void) {
 #ifdef DRIFT_ATTACHED
     MagicDriftEffect* effect = CURRENT_EFFECT;

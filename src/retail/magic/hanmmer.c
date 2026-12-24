@@ -37,7 +37,6 @@ typedef struct {
 extern MagicHammerEffect g_BattleEffectSlots[];
 extern s32 g_MagicHammer[];
 extern BattleSpriteDesc g_MagicDust;
-extern MagicHammerEffect* g_MagicPageTask;
 
 #define HAMMER_EFFECT MagicHammerEffect
 #define HAMMER_MODEL g_MagicHammer
@@ -61,7 +60,7 @@ void MagicDrawDust(void) {
     }
 }
 
-// Nine clouds a frame in a ring around the target while the hammer comes down.
+// Nine clouds a frame in a ring around the target once the hammer is down.
 void MagicUpdateDust(void) {
     MagicDustEffect* effect = (MagicDustEffect*)CURRENT_EFFECT;
     MagicDustEffect* dust;
@@ -128,6 +127,6 @@ void MagicSpawnHammer(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     MagicAnimationRegister(targets, caster, 5, MagicSpawnHammer);
 }

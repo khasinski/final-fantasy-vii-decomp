@@ -4,7 +4,6 @@
 extern RECT g_MagicClutRect;
 extern u_long g_MagicClutData[];
 
-void MagicTifaFlipPage(void);
 void MagicUpdateBeatRush(void);
 void MagicUpdateSomersault(void);
 void MagicTifaWaterkick(void);
@@ -61,7 +60,7 @@ void MagicStart(void) {
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
     TifaStartEffect* effect;
 
-    g_MagicFlipSlot = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicTifaFlipPage)];
+    START_PAGE_TASK();
     switch (variant) {
     case 0:
         break;

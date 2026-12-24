@@ -1,7 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
-#define DEBRIS_TPAGE 0x12D
+#define DEBRIS_TPAGE TPAGE(2, 1, 832, 0)
 #define GROUND_RADIUS 0x1200
 #define GROUND_TEXTURE_SIZE 189
 
@@ -31,7 +33,7 @@ s32 MagicGetGroundHeight(s32 distance) {
     s32 inner;
     s32 outer;
 
-    distance /= 48; // a ring is six of these units wide
+    distance /= 48; // a ring is six of these units wide; MagicUpdateFallingTarget has divided already
     ring = distance / 6;
     if (ring < PORTAL_RINGS) {
         inner = g_MagicPortalMesh->verts[ring][0].vy;
@@ -41,7 +43,8 @@ s32 MagicGetGroundHeight(s32 distance) {
     return 0;
 }
 
-// A bit of the ground, with the colours of the stage picture.
+// A bit of the ground, with a texture from the stage picture. The original takes it from the place of the spawner, so
+// that all bits look the same.
 void MagicDrawDebris(void) {
     KnightDebrisEffect* effect = CURRENT_EFFECT;
     POLY_FT4* poly = g_BattlePrim;
@@ -54,10 +57,10 @@ void MagicDrawDebris(void) {
     u8 v;
 
     if (frame < 5) {
-        *(u32*)&poly->r0 = 0x2C808080;
+        *(u32*)&poly->r0 = FT4_GREY;
     } else if ((frame -= 5) < 5) {
         grey = ((0x1000 - (frame << 12) / 5) * 0x80) >> 12;
-        *(u32*)&poly->r0 = 0x2E000000 | grey | grey << 8 | grey << 16;
+        *(u32*)&poly->r0 = FT4_CODE_TRANS | grey | grey << 8 | grey << 16;
     } else {
         effect->size = EFFECT_DONE;
         return;
@@ -69,7 +72,7 @@ void MagicDrawDebris(void) {
         RotTransPers(&effect->pos, (s32*)&poly->x0, &g_MagicDebrisWork->depth, &g_MagicDebrisWork->flag);
     if (!(g_MagicDebrisWork->flag & GTE_CLIP_FLAGS)) {
         size = effect->size;
-        poly->tag = 0x09000000;
+        poly->tag = PRIM_LENGTH(9);
         poly->x2 = x = poly->x0;
         poly->x1 = poly->x3 = x + size;
         poly->y1 = y = poly->y0;

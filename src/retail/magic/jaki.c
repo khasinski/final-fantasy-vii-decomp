@@ -40,8 +40,6 @@ extern s32 g_MagicNextMatrix;
 extern MATRIX g_MagicStreakTurn;
 extern MATRIX g_MagicMatrices[PARTICLE_COUNT];
 
-void BattleMatrixOrthonormalize(MATRIX* matrix);
-
 // Not that of the pool: it counts down.
 void MagicClearParticles(void) {
     s32 i;

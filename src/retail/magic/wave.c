@@ -14,7 +14,6 @@ typedef struct {
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
-void BattleQueueTargetImpact(u32 target);
 void MagicDrawWave(void);
 void MagicDrawSequence(void);
 

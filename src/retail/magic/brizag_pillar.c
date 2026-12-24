@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag_pillar.h"
+#include "effect_prims.h"
 #include "gte_far_color.h"
 
 // An edge of the ring, from the last corner to the next one.
@@ -29,10 +30,6 @@ typedef struct {
 
 extern MagicPillarEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCenter;
-#ifdef PILLAR_CHANGES_MASKS
-extern u16 g_BattleSennkokuTargetMask;
-extern u16 g_BattleSennkokuCandidateMask;
-#endif
 
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : (value) > (high) ? (high) : (value))
 #define SET_CORNER(to, from)                                                                                           \
@@ -131,9 +128,9 @@ void MagicDrawPillar(void) {
         gte_ldrgb(&work->colors[0]);
         gte_lddp(level);
         gte_dpcs();
-        PRIM_WORD(prim->r0) = PRIM_WORD(work->outer) | 0x3A000000;
+        PRIM_WORD(prim->r0) = PRIM_WORD(work->outer) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         PRIM_WORD(prim->r2) = PRIM_WORD(work->inner);
-        PRIM_WORD(lower->r0) = PRIM_WORD(work->inner) | 0x3A000000;
+        PRIM_WORD(lower->r0) = PRIM_WORD(work->inner) | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
         PRIM_WORD(lower->r2) = PRIM_WORD(work->outer);
         gte_strgb(&work->outer);
         gte_SetFarColor(work->colors[3].r, work->colors[3].g, work->colors[3].b);
@@ -146,9 +143,9 @@ void MagicDrawPillar(void) {
         PRIM_WORD(lower->r1) = PRIM_WORD(work->inner);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
         addPrim(&g_cDb->ot[work->otz >> 2], lower);
-#ifdef PILLAR_CHANGES_MASKS
-        g_BattleSennkokuTargetMask += 2;
-        g_BattleSennkokuCandidateMask += 2;
+#ifdef PILLAR_COUNTS_TRIANGLES
+        g_BattleTrianglesTested += 2;
+        g_BattleTrianglesDrawn += 2;
 #endif
         prim += 2;
     }

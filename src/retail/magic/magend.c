@@ -18,8 +18,6 @@ extern s16 g_MagicDone;
 extern SpriteRenderDesc g_MagicDrop;
 extern SVECTOR g_MagicDropSpeed;
 
-void RotTransSV(SVECTOR* in, SVECTOR* out, long* flag);
-
 // Falls to the ground, and goes when the effect is over.
 void MagicDrawDrop(void) {
     MagicMagendEffect* effect = CURRENT_EFFECT;
