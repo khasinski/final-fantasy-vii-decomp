@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "slipl.h"
 
-void MagicSpawnMoon(s32 target, s32 caster) {
+void MagicSpawnStar(s32 target, s32 caster) {
     MagicSleepEffect* effect;
     MagicSleepEffect* sparks;
     SVECTOR unused; // the original reserves this space
@@ -34,6 +34,6 @@ void MagicSpawnMoon(s32 target, s32 caster) {
 void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    MagicAnimationRegister(targets, caster, 1, MagicSpawnMoon);
+    MagicAnimationRegister(targets, caster, 1, MagicSpawnStar);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_SLEEPEL);
 }

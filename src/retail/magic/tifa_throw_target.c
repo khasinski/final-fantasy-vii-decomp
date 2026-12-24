@@ -19,7 +19,7 @@ extern VECTOR g_MagicThrowAxis;
     g_MagicTifaChargePos.vy += ((point).vy - g_MagicTifaChargePos.vy) / 4;                                             \
     g_MagicTifaChargePos.vz += ((point).vz - g_MagicTifaChargePos.vz) / 4
 
-// Meteodrive: turns the target about its feet while its head follows Tifa's arms.
+// Meteodrive: turns the target about its head while its head follows Tifa's arms.
 void MagicTifaThrowTarget(void) {
     SVECTOR point;
     SVECTOR rotated;

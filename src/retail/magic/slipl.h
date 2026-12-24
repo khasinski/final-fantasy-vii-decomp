@@ -24,6 +24,6 @@ extern MagicSleepEffect g_BattleEffectSlots[];
 
 void MagicDrawStar(void);
 void MagicUpdateSparks(void);
-void MagicSpawnMoon(s32 target, s32 caster);
+void MagicSpawnStar(s32 target, s32 caster);
 
 #endif
