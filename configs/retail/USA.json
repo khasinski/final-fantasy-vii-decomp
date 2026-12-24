@@ -24758,7 +24758,7 @@
         "addresses": {
           ".text": "0x801b00bc",
           "g_MagicPrimBuffer": "0x801e3a6c",
-          "g_MagicPuff": "0x801cba10",
+          "g_MagicOrb": "0x801cba10",
           "g_MagicSpark": "0x801cba1c",
           "g_MagicSparkAnimations": "0x801cba28"
         }
@@ -24808,7 +24808,7 @@
         "size": 1844,
         "addresses": {
           ".text": "0x801b07fc",
-          "MagicDrawPuff": "0x801b00bc",
+          "MagicDrawOrb": "0x801b00bc",
           "MagicDrawPulse": "0x801b0684",
           "MagicDrawShot": "0x801b0308",
           "MagicDrawSpark": "0x801b01e4"
@@ -49442,7 +49442,7 @@
         "symbols": {
           "g_ChoKyuBurstModel": "0x801d5328",
           "g_ChoKyuHaloModel": "0x801d50c4",
-          "g_ChoKyuRingModel": "0x801d569c",
+          "g_ChoKyuPulseDiscModel": "0x801d569c",
           "g_ChoKyuShardModel1": "0x801d5870",
           "g_ChoKyuShardModel2": "0x801d5b50",
           "g_ChoKyuShardModel3": "0x801d5fd0",
@@ -59503,7 +59503,7 @@
           ]
         ],
         "symbols": {
-          "g_Koudan1HitRingModel": "0x801cadac"
+          "g_Koudan1PulseDiscModel": "0x801cadac"
         }
       }
     ],
@@ -59627,7 +59627,7 @@
           ]
         ],
         "symbols": {
-          "g_Koudan2HitRingModel": "0x801cb38c"
+          "g_Koudan2PulseDiscModel": "0x801cb38c"
         }
       }
     ],

@@ -241,7 +241,7 @@ magic_cho_kyu * @ s32 model g_MagicShotModel2
 magic_cho_kyu * @ s32 model g_MagicShotModel3
 magic_cho_kyu * *g_MagicHalo+0x0 s32 model g_ChoKyuHaloModel
 magic_cho_kyu * *g_MagicBurstModel+0x0 s32 model g_ChoKyuBurstModel
-magic_cho_kyu * *g_MagicPulseModel+0x0 s32 model g_ChoKyuRingModel
+magic_cho_kyu * *g_MagicPulseModel+0x0 s32 model g_ChoKyuPulseDiscModel
 magic_cho_kyu * *g_MagicShardModels+0x0 s32 model g_ChoKyuShardModel1
 magic_cho_kyu * *g_MagicShardModels+0x4 s32 model g_ChoKyuShardModel2
 magic_cho_kyu * *g_MagicShardModels+0x8 s32 model g_ChoKyuShardModel3
@@ -744,9 +744,9 @@ magic_konoha * *g_MagicLeafModels+0x4 s32 model g_KonohaLeafModel2
 magic_konoha * *g_MagicLeafModels+0x8 s32 model g_KonohaLeafModel3
 magic_korosi * @ u_long tim g_MagicTexture
 magic_koudan1 * @ u_long tim g_MagicTexture
-magic_koudan1 * *g_MagicPulseModel+0x0 s32 model g_Koudan1HitRingModel
+magic_koudan1 * *g_MagicPulseModel+0x0 s32 model g_Koudan1PulseDiscModel
 magic_koudan2 * @ u_long tim g_MagicTexture
-magic_koudan2 * *g_MagicPulseModel+0x0 s32 model g_Koudan2HitRingModel
+magic_koudan2 * *g_MagicPulseModel+0x0 s32 model g_Koudan2PulseDiscModel
 magic_kujata * @ u_long tim g_MagicTimData
 magic_kujata * *g_MagicDomeModel+0x0 s32 model g_KujataDomeModel
 magic_kujata * *g_MagicWhirlModel+0x0 s32 model g_KujataWhirlModel

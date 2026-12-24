@@ -35,8 +35,8 @@ s32 g_ChoKyuBurstModel[] = {
 #include "magic_cho_kyu/g_ChoKyuBurstModel.inc"
 };
 
-s32 g_ChoKyuRingModel[] = {
-#include "magic_cho_kyu/g_ChoKyuRingModel.inc"
+s32 g_ChoKyuPulseDiscModel[] = {
+#include "magic_cho_kyu/g_ChoKyuPulseDiscModel.inc"
 };
 
 s32 g_ChoKyuShardModel1[] = {
