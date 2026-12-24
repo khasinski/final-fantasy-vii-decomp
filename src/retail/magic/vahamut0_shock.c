@@ -38,7 +38,7 @@ void MagicDrawShock(void) {
     }
 }
 
-// The larger shell behind it, added to the picture instead of drawn over it.
+// The larger shell behind it, subtracted from the picture.
 void MagicDrawShockGlow(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 scale = (((effect->frame << 12) / 40) * 0x2000) >> 12;

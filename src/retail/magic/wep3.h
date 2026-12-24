@@ -11,7 +11,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of a ring, vx and vz: angles, vy and pad: how fast they change
+    SVECTOR velocity; // of a sphere, vx and vz: angles, vy and pad: how fast they change
     s16 size;
     s16 growth;
     s16 trail;

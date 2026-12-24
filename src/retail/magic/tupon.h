@@ -128,7 +128,7 @@ void MagicDrawHoles(void);
 void MagicSpawnFallingGround(void);
 void MagicDropTarget(s16 target);
 void MagicShowSummon(void);
-void MagicWhitenSky(void);
+void MagicBlackenSky(void);
 void MagicDrawDebrisModel(MATRIX* mat, s32 index, u16 uvOffset);
 
 #endif
