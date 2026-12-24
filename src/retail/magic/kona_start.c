@@ -45,7 +45,7 @@ s16 MagicAddOrb(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, 0x40);
+    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {

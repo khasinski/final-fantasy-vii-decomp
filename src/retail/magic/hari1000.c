@@ -94,7 +94,7 @@ void MagicDrawStar(void) {
 void MagicDrawNeedle(void) {
     MATRIX matrix;
     MATRIX view;
-    ModelRenderDesc desc = {(s32*)NEEDLE_MODEL, 0, 0, 0x80, 0x20, 0};
+    ModelRenderDesc desc = {(s32*)NEEDLE_MODEL, 0, 0, 0x80, BLEND_ADD, 0};
     SVECTOR rotation;
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     s16 angle;
@@ -213,5 +213,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicNeedleTexture, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicCactusTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnPath);
-    BattlePlaySoundAtActor(0x63, caster, 0x40);
+    BattlePlaySoundAtActor(0x63, caster, AKAO_PAN_CENTER);
 }

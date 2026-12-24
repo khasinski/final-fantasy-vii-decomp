@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "weapon_model.h"
+#include "effect_prims.h"
 
 // Heavy Shot (Hvshot): energy gathers at the caster's gun, then hits the target and throws up
 // debris and sparks.
@@ -127,7 +128,7 @@ void MagicDrawDebris(void) {
     if (effect->frame < PARTICLE_HOLD_FRAMES) {
         g_MagicDebris[effect->startFrame].r = g_MagicDebris[effect->startFrame].g =
             g_MagicDebris[effect->startFrame].b = 128;
-        g_MagicDebris[effect->startFrame].code = 0x2C; // POLY_FT4
+        g_MagicDebris[effect->startFrame].code = PRIM_POLY_FT4;
     } else {
         frame = effect->frame - PARTICLE_HOLD_FRAMES;
         if (frame >= PARTICLE_FADE_FRAMES) {
@@ -136,7 +137,7 @@ void MagicDrawDebris(void) {
         }
         g_MagicDebris[effect->startFrame].r = g_MagicDebris[effect->startFrame].g =
             g_MagicDebris[effect->startFrame].b = -(frame * 128) / PARTICLE_FADE_FRAMES + 128;
-        g_MagicDebris[effect->startFrame].code = 0x2E; // semi-transparent
+        g_MagicDebris[effect->startFrame].code = PRIM_POLY_FT4 | PRIM_TRANS;
     }
     RotMatrixYXZ(&g_MagicDebrisTumble[g_BattleEffectCursor].rot, &matrix);
     scale.vx = scale.vy = scale.vz = effect->scale;

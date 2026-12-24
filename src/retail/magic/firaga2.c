@@ -147,7 +147,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -277,7 +277,7 @@ void MagicStartFire(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (count++ == 0) {
                 target = i;

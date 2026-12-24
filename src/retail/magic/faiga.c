@@ -71,7 +71,7 @@ void MagicSelectPage(void);
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
         SCRATCH_MODEL->uvOffset = 0;                                                                                   \
         SCRATCH_MODEL->color = level;                                                                                  \
-        SCRATCH_MODEL->tpage = 0x20;                                                                                   \
+        SCRATCH_MODEL->tpage = BLEND_ADD;                                                                              \
         SCRATCH_MODEL->clut = 0;                                                                                       \
         if (effect->frame < RING_APPEAR_FRAMES) {                                                                      \
             SCRATCH_MODEL->color = level - (RING_APPEAR_FRAMES - effect->frame) * 9;                                   \
@@ -144,7 +144,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -254,7 +254,7 @@ void MagicStartFire(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (++count == 1) {
                 target = i;

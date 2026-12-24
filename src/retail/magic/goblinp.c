@@ -269,7 +269,7 @@ void MagicStart(s32 targets) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     i = 0;
     count = 0;
-    for (; i < 10; i++) {
+    for (; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             if (++count == 1) {
                 g_MagicTarget = i;

@@ -76,7 +76,7 @@ void MagicInitEscape(void) {
     s32 vx;
     s32 vy;
 
-    for (y = 0; y < 10; y++) {
+    for (y = 0; y < NUM_BATTLE_ACTOR; y++) {
         g_BattleModels[y].specialFlags = (g_BattleModels[y].specialFlags & 0x7F) | BATTLE_MODEL_INACTIVE;
     }
 
@@ -251,7 +251,7 @@ void MagicHideModels(void) {
     s32 i;
 
     g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-    for (i = 0; i < 10; i++) {
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
     }
     effect->startFrame = EFFECT_DONE;

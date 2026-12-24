@@ -12,7 +12,7 @@ void MagicDrawBall(void) {
 
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], BLEND_ADD);
 #endif
         g_MagicBall.frameIndex = effect->frame;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -63,7 +63,7 @@ void MagicDrawBallGlow(void) {
     depth = BattleSetBillboardMatrix(&effect->pos, scale, effect->depthBias)->t[2];
     if (depth > 0) {
 #ifdef BALL_DARK
-        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], 0x20);
+        BattleAddDrawModePrim((u_long*)&g_cDb->ot[depth >> 4], BLEND_ADD);
 #endif
         g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicBallGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     }

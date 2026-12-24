@@ -71,7 +71,7 @@ void MagicUpdateAttack(void) {
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
             }
         }
-        BattlePlaySoundAtActor(0x189, -1, 0x40);
+        BattlePlaySoundAtActor(0x189, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= PUFFS_START && effect->frame < PUFFS_END) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

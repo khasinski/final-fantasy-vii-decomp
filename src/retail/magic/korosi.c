@@ -58,7 +58,7 @@ void MagicDrawSkull(void) {
     view = BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
     if (view->t[2] > 0) {
         mode = g_MagicPrimBuffer;
-        SetDrawMode(mode, 0, 1, 0x20, 0);
+        SetDrawMode(mode, 0, 1, BLEND_ADD, 0);
         addPrim(&g_cDb->ot[view->t[2] >> 4], mode);
         mode++;
     }

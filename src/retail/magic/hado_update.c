@@ -54,7 +54,7 @@ void MagicUpdateHado(void) {
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
-            BattlePlaySoundAtActor(0x174, effect->caster, 0x40);
+            BattlePlaySoundAtActor(0x174, effect->caster, AKAO_PAN_CENTER);
         }
         if (effect->frame == LAUNCH_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPlume)];
@@ -68,7 +68,7 @@ void MagicUpdateHado(void) {
             child->velocity.vx = effect->velocity.vx;
             child->velocity.vy = effect->velocity.vy;
             child->velocity.vz = effect->velocity.vz;
-            BattlePlaySoundAtActor(HADO_LAUNCH_SOUND, effect->caster, 0x40);
+            BattlePlaySoundAtActor(HADO_LAUNCH_SOUND, effect->caster, AKAO_PAN_CENTER);
         }
         if (effect->frame == LAUNCH_FRAME) {
             BattleEffectRegister(MagicDrawFlare);
@@ -101,7 +101,7 @@ void MagicUpdateHado(void) {
                 }
             }
 #ifndef HADO_LATE_AIM
-            BattlePlaySoundAtActor(0xFA, -1, 0x40);
+            BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
 #endif
         }
         if (effect->frame > LAUNCH_FRAME) {

@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hmoon.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 #define SWIM_IN_FRAMES 13
 #define SWIM_OUT 49 // the frame in which the moon starts to swim out
@@ -129,9 +131,9 @@ void MagicAddMoonLines(MagicMoonWork* work) {
         *(s32*)&poly->r0 = color;
         setlen(poly, 9);
         if (work->semiTrans) {
-            setcode(poly, 0x2E);
+            setcode(poly, PRIM_POLY_FT4 | PRIM_TRANS);
         } else {
-            setcode(poly, 0x2C);
+            setcode(poly, PRIM_POLY_FT4);
         }
         addPrim(&g_cDb->ot[work->otz >> 2], poly);
     }

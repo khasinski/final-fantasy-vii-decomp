@@ -256,7 +256,7 @@ void MagicUpdateBeam(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0x95, -1, 0x40);
+        BattlePlaySoundAtActor(0x95, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);

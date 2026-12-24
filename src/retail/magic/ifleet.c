@@ -2,6 +2,8 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "ifleet.h"
 #include "move_prim.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 #define COCOON_VERTICES 202
 #define COCOON_SHAPES 9
@@ -61,7 +63,6 @@ extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 #define STRIP_COUNT (LEFT_STRIPS + RIGHT_TOP_STRIPS + RIGHT_BOTTOM_STRIPS)
 #define FADE_LENGTH 5
 
-#define POLY_FT4_TAG 0x09000000 // nine words
 #define COLOR_WORD(prim) (*(u_long*)&(prim)->r0)
 
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
@@ -472,9 +473,9 @@ void MagicDrawHeat(void) {
             for (j = 0; j < LEFT_STRIPS; j++) {
                 top = j * STRIP_HEIGHT;
                 bottom = j < LEFT_STRIPS - 1 ? (j + 1) * STRIP_HEIGHT : VIEW_HEIGHT;
-                g_MagicStrip->tag = POLY_FT4_TAG;
-                COLOR_WORD(g_MagicStrip) = 0x2E8080FF;
-                g_MagicStrip->tpage = 0x10C;
+                g_MagicStrip->tag = PRIM_LENGTH(9);
+                COLOR_WORD(g_MagicStrip) = FT4_CODE_TRANS | 0x8080FF;
+                g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = 0;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = LEFT_WIDTH;
                 g_MagicStrip->v0 = g_MagicStrip->v1 = top;
@@ -486,9 +487,9 @@ void MagicDrawHeat(void) {
             for (j = 0; j < RIGHT_TOP_STRIPS; j++) {
                 top = j * STRIP_HEIGHT;
                 bottom = (j + 1) * STRIP_HEIGHT;
-                g_MagicStrip->tag = POLY_FT4_TAG;
-                COLOR_WORD(g_MagicStrip) = 0x2E8080FF;
-                g_MagicStrip->tpage = 0x10C;
+                g_MagicStrip->tag = PRIM_LENGTH(9);
+                COLOR_WORD(g_MagicStrip) = FT4_CODE_TRANS | 0x8080FF;
+                g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = 0;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = RIGHT_WIDTH;
                 g_MagicStrip->v0 = g_MagicStrip->v1 = top + VIEW_HEIGHT;
@@ -500,9 +501,9 @@ void MagicDrawHeat(void) {
             for (j = 0; j < RIGHT_BOTTOM_STRIPS; j++) {
                 top = j * STRIP_HEIGHT;
                 bottom = j < RIGHT_BOTTOM_STRIPS - 1 ? (j + 1) * STRIP_HEIGHT : BOTTOM_HEIGHT;
-                g_MagicStrip->tag = POLY_FT4_TAG;
-                COLOR_WORD(g_MagicStrip) = 0x2E8080FF;
-                g_MagicStrip->tpage = 0x10C;
+                g_MagicStrip->tag = PRIM_LENGTH(9);
+                COLOR_WORD(g_MagicStrip) = FT4_CODE_TRANS | 0x8080FF;
+                g_MagicStrip->tpage = TPAGE(2, 0, 768, 0);
                 g_MagicStrip->u0 = g_MagicStrip->u2 = RIGHT_WIDTH;
                 g_MagicStrip->u1 = g_MagicStrip->u3 = RIGHT_WIDTH * 2;
                 g_MagicStrip->v0 = g_MagicStrip->v1 = top + VIEW_HEIGHT;
@@ -525,9 +526,9 @@ void MagicDrawHeat(void) {
             g_MagicScreenMoves[i][2].to.w = RIGHT_WIDTH;
             g_MagicScreenMoves[i][2].to.h = BOTTOM_HEIGHT;
             g_MagicScreenMoves[i][2].fromX = LEFT_WIDTH;
-            g_MagicHeatVeil[i].tag = POLY_FT4_TAG;
-            COLOR_WORD(&g_MagicHeatVeil[i]) = 0x2E000000;
-            g_MagicHeatVeil[i].tpage = 0x12C;
+            g_MagicHeatVeil[i].tag = PRIM_LENGTH(9);
+            COLOR_WORD(&g_MagicHeatVeil[i]) = FT4_CODE_TRANS;
+            g_MagicHeatVeil[i].tpage = TPAGE(2, 1, 768, 0);
             g_MagicHeatVeil[i].u0 = g_MagicHeatVeil[i].u1 = g_MagicHeatVeil[i].u2 = g_MagicHeatVeil[i].u3 = 255;
             g_MagicHeatVeil[i].v0 = g_MagicHeatVeil[i].v1 = g_MagicHeatVeil[i].v2 = g_MagicHeatVeil[i].v3 = 255;
             g_MagicHeatVeil[i].x0 = g_MagicHeatVeil[i].x2 = 0;
