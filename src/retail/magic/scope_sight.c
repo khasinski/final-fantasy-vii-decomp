@@ -2,7 +2,7 @@
 #include "scope.h"
 
 extern SpriteRenderDesc g_MagicFlash;
-extern u_long g_MagicBeamModel[];
+extern s32 g_MagicBeamModel[];
 
 // The two sprite animations of the flash follow the model of the inner beam. They are written relative to it,
 // because only the table below points at them and no code confirms names of their own.

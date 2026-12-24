@@ -11,8 +11,8 @@
 #define ATTACK_FRAMES 80
 
 extern ModelRenderDesc g_MagicBeam;
-extern u_long g_MagicBeamInner[];
-extern u_long g_MagicBeamOuter[];
+extern s32 g_MagicBeamInner[];
+extern s32 g_MagicBeamOuter[];
 extern s16 g_MagicBeamLevel;
 extern SVECTOR g_MagicDirection;
 

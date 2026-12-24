@@ -10,8 +10,8 @@
 
 extern s16 g_MagicBeamLevel;
 extern ModelRenderDesc g_MagicBeam;
-extern u_long g_MagicBeamModel[];
-extern u_long g_MagicBeamWideModel[];
+extern s32 g_MagicBeamModel[];
+extern s32 g_MagicBeamWideModel[];
 
 // One beam: two of them end in a spark where they point. Declared to return a value, but never
 // does; as a void function it does not match.

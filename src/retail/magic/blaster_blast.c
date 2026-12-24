@@ -4,8 +4,8 @@
 #define BLAST_FRAMES 40
 
 extern ModelRenderDesc g_MagicBlast;
-extern u_long g_MagicBlastModel[];
-extern u_long* g_MagicBlastGlowModels[8];
+extern s32 g_MagicBlastModel[];
+extern s32* g_MagicBlastGlowModels[8];
 extern SpriteRenderDesc g_MagicBlastLight;
 
 // The ball of fire at the target swells and shrinks.

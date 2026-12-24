@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_MATRA_H
 
 #include "effect.h"
+#include "tube.h"
 #include <psxsdk/inline_c.h>
 
 // Matra Magic: a swarm of missiles that leave one after another, spread out and home in.
@@ -71,32 +72,6 @@ typedef struct {
     s32 pad10;
 } MagicMatraTarget;
 
-// Work area in the scratchpad: a four-sided tube drawn piece by piece.
-typedef struct {
-    s32 pad00;
-    s32 p;
-    s32 otz;
-    s32 flag;
-    SVECTOR corners[4];
-    SVECTOR from;
-    SVECTOR to;
-    s32 screen[4];
-    s32 lastScreen[4];
-    s32 lastOtz;
-    s32 base;
-    s32 color;
-    s32 lastColor;
-#ifndef TUBE_SHORT
-    s32 pad70[4];
-#endif
-    MATRIX matrix;
-    MATRIX view;
-    VECTOR direction;
-    s32 padD0[3];
-    s32 length; // of the last piece, squared
-    VECTOR axis;
-} MagicTubeWork;
-
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
 extern VECTOR g_MagicForward;
@@ -116,8 +91,6 @@ extern s32 g_MagicOrder[6];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
 
-void MagicProjectTube(MagicTubeWork* work, s32 radius, s32 advance);
-void MagicAddTube(MagicTubeWork* work, s32 step, s32 steps, s32 reverse);
 void MagicDrawMissile(MagicTubeWork* work);
 
 void MagicDrawBlast(void);

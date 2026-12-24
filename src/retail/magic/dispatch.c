@@ -6,7 +6,7 @@ void MagicStart(s32 targetMask, s32 caster);
 
 // The entry point of an overlay, which the battle calls. Some overlays return a block of data of their own.
 #ifdef MAGIC_RETURN_DATA
-extern u8 g_MagicEntryData[];
+extern s32 g_MagicEntryData[];
 
 void* MagicDispatch(s32 targetMask, s32 caster) {
     MagicStart(targetMask, caster);

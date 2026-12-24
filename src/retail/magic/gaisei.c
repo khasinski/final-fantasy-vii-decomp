@@ -36,7 +36,7 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicRestPositions[NUM_BATTLE_ACTOR];
 extern s16 g_MagicNearestVertices[NUM_BATTLE_ACTOR];
-extern s16 g_MagicGroundModel[]; // the shape between the two below
+extern s32 g_MagicGroundModel[]; // the shape between the two below
 
 void MagicDrawDebris(void);
 void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
@@ -212,9 +212,9 @@ void MagicFindVertices(void) {
     VECTOR actor;
     VECTOR vertex;
     VECTOR square;
-    s16* model = g_MagicGroundModel;
-    s16 count = model[0] / 8;
-    SVECTOR* vertices = (SVECTOR*)&model[2];
+    s32* model = g_MagicGroundModel;
+    s16 count = (s16)model[0] / 8;
+    SVECTOR* vertices = (SVECTOR*)(model + 1);
     SVECTOR* ground;
     u32 nearest;
     u32 distance;
@@ -383,7 +383,7 @@ void MagicDrawGround(void) {
             from = g_MagicGroundFrom;
             to = g_MagicGroundTo;
             vertices = g_MagicGroundVertices;
-            count = g_MagicGroundModel[0] / 8;
+            count = (s16)g_MagicGroundModel[0] / 8;
             for (i = 0; i < count; i++) {
                 a = &from[i];
                 b = &to[i];

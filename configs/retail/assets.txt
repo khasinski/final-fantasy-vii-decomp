@@ -491,7 +491,7 @@ magic_geki2 JP *g_MagicShockwave+0x0 s32 model g_Geki2ShockwaveModel
 magic_geki2 JP *g_MagicFocus+0x0 s32 model g_Geki2FocusModel
 magic_gesui * @ u_long tim g_MagicTexture
 magic_goblinp * @ u_long tim g_MagicTexture
-magic_gospel * @ u_long tim g_MagicPages
+magic_gospel * @ u_long tim g_MagicTexture
 magic_gospel * *g_MagicChunk+0x0 s32 model g_GospelChunkModel
 magic_gospel * *g_MagicShaft+0x0 s32 model g_GospelShaftModel
 magic_gospel * *g_MagicBeam+0x0 s32 model g_GospelBeamModel
@@ -846,7 +846,7 @@ magic_mytyg * @ s32 model g_MagicDisc
 magic_mytyg * @ s32 model g_MagicSphere
 magic_nadare * @ u_long tim g_MagicTexture
 magic_nadare * *g_MagicWave+0x0 s32 model g_NadareWaveModel
-magic_nadare * @ s32 model g_MagicIceSize
+magic_nadare * *g_MagicIce+0x0 s32 model g_NadareIceModel
 magic_nanntoka * @ u_long tim g_MagicTexture
 magic_nanntoka * @ s32 model g_MagicPlanetModel
 magic_nanntoka * *g_MagicRockModels+0x0 s32 model g_NanntokaRockModel1

@@ -65,7 +65,7 @@ s32 g_MagicSwirlSide = 0;
 SVECTOR g_MagicSwirlDustAngles = {0, -128, 0};
 VECTOR g_MagicSwirlDustScale = {0x1000, 0x1000, 0xD00};
 ModelRenderDesc g_MagicSwirl = {
-    (s32*)&g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0,
+    g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0,
 };
 // the shape that the model has at first, not read
 SVECTOR* g_MagicSwirlFirstShape = g_StingSwirlFirstShape;

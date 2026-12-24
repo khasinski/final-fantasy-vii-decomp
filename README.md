@@ -200,6 +200,8 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
    the reference checkout. `.venv/bin/python tools/scripts/check_data_names.py` looks at the names in tables of
    pointers, whose bytes are equal whatever the targets are called.
+   `.venv/bin/python tools/scripts/check_magic_declarations.py -v USA` finds variables that the sources of a battle
+   effect, its [extracted content](#extracted-content) included, declare with different types or sizes.
 4. After review, copy the candidate to `configs/retail/USA.json`. The two Spanish profiles use `PAL_ES.json`. Run
    `make VERSION=USA verify` for a fresh build with the saved addresses. Repeat for each affected release. Use
    `report` to update the site from verified outputs.

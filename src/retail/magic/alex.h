@@ -76,7 +76,7 @@ extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
 
 // The pit: the ground sinks from pose to pose. It has its own ordering table and lies behind everything.
-extern MagicVertexList g_MagicPitModel;
+extern s32 g_MagicPitModel[];
 extern SVECTOR* g_MagicPitPoses[PIT_POSES];
 extern SVECTOR g_MagicPitDeltas[];
 extern ModelRenderDesc g_MagicPitModelDesc;

@@ -3,7 +3,7 @@
 
 extern SpriteRenderDesc g_MagicGlint;
 extern ModelRenderDesc g_MagicRock;
-extern u_long* g_MagicRockModels[4];
+extern s32* g_MagicRockModels[4];
 
 // Flashes in the orb where a streak has flown into it.
 void MagicDrawGlint(void) {

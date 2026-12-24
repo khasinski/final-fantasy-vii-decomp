@@ -65,6 +65,9 @@ BUFFERS = {
     ("magic_vahamut0", "g_MagicFile"): 0x20800,
     ("magic_vahamut2", "g_MagicTextures"): 0x10400,
 }
+# What the code calls the start of an asset that is more than that: the first word of a model, which it reads as a
+# variable, and the memory of a picture that it reuses once the picture is in the VRAM. The asset has the other name.
+PARTS = {"g_MagicIceSize", "g_MagicPages"}
 SHAPE = re.compile(r"Vert|Shape|Ground(From|To)|Terrain|Beam(Thin|Wide)|Wave(From|To)$")
 ANIMATION = re.compile(r"Anim$")
 
@@ -203,6 +206,7 @@ class Asset:
         self.kind = kind
         self.sized = sized
         names = overlay.names(at)
+        names = [n for n in names if n not in PARTS] or names
         inside = [n for t in (overlay.code, overlay.pointers) for n in t if at < t[n] < at + size]
         if names:
             self.name = names[0]

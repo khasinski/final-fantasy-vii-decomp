@@ -15,6 +15,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from check_data_names import is_model, shared_addresses, wrong_models
+from check_magic_declarations import declarations, differences
 from check_retail_names import reference_names
 from effect_progress import function_bytes
 from extract_assets import (
@@ -1215,6 +1216,12 @@ class RetailAssetTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lead elsewhere"):
             check("magic_test", "USA", overlays["USA"], versions["USA"], rows[:1])
 
+    def test_name_of_a_part_is_not_the_name_of_the_asset(self):
+        overlay, assets = self.effect()
+        overlay.code["g_MagicPages"] = assets[0].at
+        self.assertEqual(overlay.names(assets[0].at), ["g_MagicPages", "g_MagicTexture"])
+        self.assertEqual(Asset(overlay, "Test", 1, assets[0].at, assets[0].size, "tim", True).name, "g_MagicTexture")
+
     def test_buffer_behind_a_picture(self):
         """The source gives the size of the buffer, and only zeros that nothing covers may follow the picture."""
         overlay, assets = self.effect()
@@ -1383,6 +1390,55 @@ class DataNamesTest(unittest.TestCase):
         for names in (("g_TestBall", "g_TestRing"), ("g_MagicBall", "g_MagicRing")):
             plan = self.plan({names[0]: self.ORIGIN}, {names[1]: self.ORIGIN})
             self.assertEqual(list(shared_addresses(plan)), [("magic_test", hex(self.ORIGIN), list(names))])
+
+
+class MagicDeclarationsTest(unittest.TestCase):
+    TYPES = """
+        typedef long s32;
+        typedef unsigned long u_long;
+        typedef struct { short vx, vy, vz, pad; } SVECTOR;
+        typedef struct { SVECTOR pos; s32* model; } Part;
+        typedef struct { SVECTOR place; s32* shape; } Piece;
+        typedef struct { s32 mark, count; struct { short x; Part quads[1]; } frames[1]; } SpriteAnim;
+        enum { FIRST = 3, SECOND };
+        """
+
+    def compare(self, *sources):
+        """What differs between the declarations of g_Test in some sources."""
+        rows = [row for source in sources for row in declarations(self.TYPES + source)]
+        self.assertEqual({row[0] for row in rows}, {"g_Test"})
+        return differences([row[1:] for row in rows])
+
+    def test_types(self):
+        self.assertEqual(self.compare("extern s32 g_Test[];", "long g_Test[] = {1, 2};"), [])
+        self.assertEqual(self.compare("extern s32 g_Test[];", "u_long g_Test[] = {0};"), ["type"])
+        self.assertEqual(self.compare("extern s32 g_Test;", "s32 g_Test[] = {0};"), ["type"])
+        self.assertEqual(self.compare("extern s32* g_Test[2];", "extern u_long* g_Test[2];"), ["type"])
+        self.assertEqual(self.compare("extern Part g_Test;", "extern Piece g_Test;"), ["name of the type"])
+        self.assertEqual(self.compare("extern Part* g_Test;", "extern struct Part* g_Test;"), ["name of the type"])
+
+    def test_numbers_of_elements(self):
+        self.assertEqual(self.compare("extern s32 g_Test[SECOND];", "s32 g_Test[] = {1, 2, 3, 4};"), [])
+        wrong = ["number of elements"]
+        self.assertEqual(self.compare("extern s32 g_Test[FIRST];", "s32 g_Test[] = {1, 2, 3, 4};"), wrong)
+        self.assertEqual(self.compare("extern s32 g_Test[sizeof(Part) / 4];", "extern s32 g_Test[4];"), wrong)
+        self.assertEqual(self.compare("extern SVECTOR g_Test[2];", "SVECTOR g_Test[] = {1, 2, 3, 4};"), [])
+        self.assertEqual(self.compare("extern SVECTOR g_Test[2];", "SVECTOR g_Test[] = {{1}, {2}, {3}};"), wrong)
+
+    def test_animations(self):
+        """The data has more frames than the type that the code reads."""
+        frames = "struct { s32 mark, count; struct { short x; Part quads[4]; } first; struct { short x; } last; }"
+        self.assertEqual(self.compare("extern SpriteAnim g_Test;", frames + " g_Test = {0};"), [])
+        self.assertEqual(self.compare("extern SpriteAnim g_Test;", "extern s32 g_Test[];"), ["type"])
+
+    def test_bodies_and_assembly_are_skipped(self):
+        source = """
+            static s32 s_Own;
+            __asm__(".word 0");
+            __inline__ s32 Add(s32 a) { if (a) { __asm__ volatile("nop" : : : "$8"); } return a + '}'; }
+            extern s32 g_Test[2] __attribute__((aligned(8)));
+            """
+        self.assertEqual(self.compare(source, "s32 g_Test[] = {1, 2};"), [])
 
 
 class MergeMapsTest(unittest.TestCase):

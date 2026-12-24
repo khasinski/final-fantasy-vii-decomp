@@ -11,6 +11,6 @@ s32 g_NadareWaveModel[] = {
 #include "magic_nadare/g_NadareWaveModel.inc"
 };
 
-s32 g_MagicIceSize[] = {
-#include "magic_nadare/g_MagicIceSize.inc"
+s32 g_NadareIceModel[] = {
+#include "magic_nadare/g_NadareIceModel.inc"
 };

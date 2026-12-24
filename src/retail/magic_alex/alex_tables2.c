@@ -29,7 +29,7 @@ MATRIX g_MagicSpriteMatrix = {0};
 MATRIX g_MagicWaveBaseMat = {{{0, 0, -0x600}, {-0x800, 0, 0}, {0, 0x800, 0}}, {-563, 0, 0x3000}};
 MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {832, 0, 192, 256};
-ModelRenderDesc g_MagicPitModelDesc = {(s32*)&g_MagicPitModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicPitModelDesc = {g_MagicPitModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicPitMatrix = {{{0, 0, 0x1000}, {0, 0x1000, 0}, {-0x1000, 0, 0}}, {0, 0, -1500}};
 SVECTOR* g_MagicPitPoses[PIT_POSES] = {
     g_AlexPitVertices1, g_AlexPitVertices2, g_AlexPitVertices3, g_AlexPitVertices4, g_AlexPitVertices5,

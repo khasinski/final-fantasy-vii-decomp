@@ -12,7 +12,7 @@
 extern SpriteRenderDesc g_MagicRiseSpark;
 extern s32 g_MagicSplashColumnModel[];
 extern s32 g_MagicSplashCrownModel[];
-extern u8* g_MagicDolphinFrames[DOLPHIN_POSES]; // the vertices of each pose
+extern SVECTOR* g_MagicDolphinFrames[DOLPHIN_POSES]; // the vertices of each pose
 extern s32 g_MagicDolphinModel[];
 extern s32 g_MagicFlashFrames[FLASH_COUNT];
 extern s32 g_MagicFlashHeights[FLASH_COUNT];

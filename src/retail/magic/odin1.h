@@ -26,8 +26,8 @@ typedef struct MagicParticle {
 
 extern MagicOdinEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView; // of the scene
-extern MagicVertexList g_MagicShellModel;
-extern MagicVertexList g_MagicCoreModel;
+extern s32 g_MagicShellModel[];
+extern s32 g_MagicCoreModel[];
 
 void MagicStartZoom(s32 from, s32 to, s32 frames);
 

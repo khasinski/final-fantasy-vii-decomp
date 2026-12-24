@@ -3,7 +3,7 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 extern s32 g_MagicPillarCount;
-extern u8 g_MagicTim[];
+extern u_long g_MagicTim[];
 
 void MagicBeginAnimation(void);
 

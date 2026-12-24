@@ -33,7 +33,7 @@ typedef struct {
 
 extern s16 g_MagicLaserDir; // -1 when the target is on the side of the smaller z
 extern Laser2Trail g_MagicTrails[TRAIL_COUNT];
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 
 void MagicDrawMuzzle(void);
 

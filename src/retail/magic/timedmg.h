@@ -50,7 +50,7 @@ extern s32 g_MagicGridDepths[RINGS + 1][SEGMENTS];
 extern DVECTOR g_MagicScreenPos;
 extern u8 g_MagicPages[2][0x10000];
 extern s32 g_MagicTargetMask;
-extern u8 g_MagicTimData[];
+extern u_long g_MagicTimData[];
 
 void MagicProjectClamped(SVECTOR* pos, DVECTOR* out);
 void MagicDrawRippleMesh(s32 x, s32 y);

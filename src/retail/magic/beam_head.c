@@ -13,9 +13,9 @@ extern ModelRenderDesc g_MagicHead;
 extern SpriteRenderDesc g_MagicHeadGlow;
 extern SVECTOR g_MagicHeadRotation;
 extern SVECTOR g_MagicHeadPos;
-extern u_long g_MagicHeadModel1[];
-extern u_long g_MagicHeadModel2[];
-extern u_long g_MagicHeadModel3[];
+extern s32 g_MagicHeadModel1[];
+extern s32 g_MagicHeadModel2[];
+extern s32 g_MagicHeadModel3[];
 
 // The tip of the beam: three models and a glow that move along the beam's axis.
 void MagicDrawBeamHead(void) {

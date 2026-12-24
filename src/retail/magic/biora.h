@@ -5,7 +5,7 @@
 
 #define BLOB_COUNT 4
 
-extern MagicBlobModel* g_MagicBlobModels[BLOB_COUNT];
-extern MagicBlobModel* g_MagicBlobShapes[BLOB_COUNT];
+extern s32* g_MagicBlobModels[BLOB_COUNT];
+extern s32* g_MagicBlobShapes[BLOB_COUNT];
 
 #endif

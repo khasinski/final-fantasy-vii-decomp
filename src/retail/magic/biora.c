@@ -29,9 +29,9 @@ void MagicDrawBlob(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    vertices = g_MagicBlobModels[effect->startFrame]->vertices;
-    shape = g_MagicBlobShapes[effect->startFrame]->vertices;
-    count = g_MagicBlobModels[effect->startFrame]->vertexSize / 8;
+    vertices = (SVECTOR*)(g_MagicBlobModels[effect->startFrame] + 1);
+    shape = (SVECTOR*)(g_MagicBlobShapes[effect->startFrame] + 1);
+    count = g_MagicBlobModels[effect->startFrame][0] / 8;
     for (i = 0; i < count; i++) {
         vertices[i].vx = shape[i].vx + ((rsin(i * 500 + effect->frame * 300) * 50) >> 12);
         vertices[i].vy = shape[i].vy + ((rcos(0) * 0) >> 12);
@@ -39,7 +39,7 @@ void MagicDrawBlob(void) {
     BattleSetMatrixPosition(&effect->pos, 0, &g_MagicBlobMatrix);
     SetRotMatrix(&g_MagicBlobMatrix);
     SetTransMatrix(&g_MagicBlobMatrix);
-    g_MagicBlob.model = (s32*)g_MagicBlobModels[effect->startFrame];
+    g_MagicBlob.model = g_MagicBlobModels[effect->startFrame];
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlob, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;

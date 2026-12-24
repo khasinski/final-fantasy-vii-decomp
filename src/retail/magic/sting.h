@@ -17,7 +17,7 @@ typedef struct {
 extern MagicStingEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicView;
 extern SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1];
-extern MagicVertexList g_MagicSwirlModel; // changes its shape: the vertices move from one table to the next
+extern s32 g_MagicSwirlModel[]; // changes its shape: the vertices move from one table to the next
 
 void* MagicAddGroundedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* world, MATRIX* view);
 void MagicDrawDust(void);

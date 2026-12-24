@@ -50,9 +50,9 @@ MagicSmokeWork* g_MagicMistWork = (MagicSmokeWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicDust = {&g_MagicSmokeFrames, {32, 32, 32, SPRITE_POLY_TRANS}};
 MATRIX g_MagicDustMatrix = {{{0x2000, 0, 0}, {0, 0x2000, 0}, {0, 0, 0x2000}}, {0, 0, 0}};
 MagicSmokeWork* g_MagicDustWork = (MagicSmokeWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicShell = {(s32*)&g_MagicShellModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicShell = {g_MagicShellModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicCore = {
-    (s32*)&g_MagicCoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_MagicCoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicShellMatrix = {IDENTITY_ROTATION, {0, -20000, 0}};
 MATRIX g_MagicCoreMatrix = {IDENTITY_ROTATION, {-100, -19850, 0}};

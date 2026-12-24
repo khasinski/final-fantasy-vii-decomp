@@ -92,7 +92,7 @@ void MagicUpdateAttack(void) {
                 BattleWaitCdrom();
                 parts = (s32*)g_MagicTimData;
                 for (i = 1; i < 3; i++) {
-                    BattleSetLoadTimToVram(&g_MagicTimData[parts[i] * 4], 0, 0, 0);
+                    BattleSetLoadTimToVram(&g_MagicTimData[parts[i]], 0, 0, 0);
                 }
             }
         } else if ((frame -= 25) < 15) {

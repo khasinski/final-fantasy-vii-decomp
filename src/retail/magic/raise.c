@@ -47,7 +47,7 @@ typedef struct {
 #define RAISE_SOUND 0x1A7
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
-extern u8 g_MagicEntryData[];
+extern s32 g_MagicEntryData[];
 extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;

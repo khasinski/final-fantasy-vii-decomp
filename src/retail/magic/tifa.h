@@ -36,7 +36,7 @@ typedef struct {
 } TifaTrailColor;
 
 typedef struct {
-    u8* vertices;
+    SVECTOR* vertices;
     s32* model;
     u_long* ot;
     s32 otShift;

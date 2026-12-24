@@ -103,8 +103,8 @@ void MagicRaiseDust(void) {
     if (!g_BattlePaused) {
         world = &RAISE_WORK->world;
         pos = &RAISE_WORK->pos;
-        points = g_MagicRim.vertices;
-        count = g_MagicRim.count / 8;
+        points = (SVECTOR*)(g_MagicRim + 1);
+        count = g_MagicRim[0] / 8;
         RotMatrixYXZ(&g_MagicDustTilt, &RAISE_WORK->matrix);
         RAISE_WORK->matrix.t[0] = effect->pos.vx;
         RAISE_WORK->matrix.t[1] = effect->pos.vy;
@@ -230,7 +230,7 @@ void MagicBurst(void) {
     long* flag = &BURST_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     MagicTitanEffect* spark;
-    s32* rim = &g_MagicRim.count;
+    s32* rim = g_MagicRim;
     s32 count = *rim / 8;
     SVECTOR* points = (SVECTOR*)(rim + 1);
     s32 i;

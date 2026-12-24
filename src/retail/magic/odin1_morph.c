@@ -55,8 +55,8 @@ void MagicUpdateMorph(void) {
             RotMatrixY(8, &g_MagicShellMatrix);
             RotMatrixY(-8, &g_MagicCoreMatrix);
             *(s32*)&g_MagicMorphFlashColor = 0xFF8000;
-            MagicMorphVertices(&g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas, g_MagicMorphLevel);
-            MagicMorphVertices(&g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas, g_MagicMorphLevel);
+            MagicMorphVertices(g_MagicShellModel, g_MagicShellShape, g_MagicShellDeltas, g_MagicMorphLevel);
+            MagicMorphVertices(g_MagicCoreModel, g_MagicCoreShape, g_MagicCoreDeltas, g_MagicMorphLevel);
         }
     } else {
         effect->startFrame = EFFECT_DONE;
