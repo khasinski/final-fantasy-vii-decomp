@@ -295,7 +295,7 @@ void MagicUpdateMeteor(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShock)];
         child->pos = effect->pos;
         child->size = child->growth = (radius << 12) / 2100;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_RAGE_BOMBER);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_BLAST);
     }
     if (effect->frame == 7) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlasts)];

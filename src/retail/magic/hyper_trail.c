@@ -26,7 +26,7 @@ void MagicDrawTrail(void) {
     SVECTOR offset; // unused: left over, MagicDrawBeam in tail_beam.c gets `direction` from it
     MagicJumpEffect* effect = CURRENT_EFFECT;
 
-    BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[7], &effect->pos);
+    BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_OTHER_HAND], &effect->pos);
     BattleMatrixFromDirection(&g_MagicDirection, &direction);
     RotMatrixYXZ(&g_MagicTrailAngles, &world);
     MulMatrix0(&direction, &world, &world);
@@ -125,7 +125,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == HIT_FRAME) {
         HIT_TARGETS();
-        BattlePlaySoundAtActor(0xFA, effect->caster, 0);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->caster, 0);
     }
     effect->frame++;
     if (effect->frame == ATTACK_FRAMES) {

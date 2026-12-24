@@ -37,7 +37,7 @@ void MagicDrawBurst(void) {
     Bushin2Effect* ray;
     s32 z;
 
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &pos);
+    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HAND], &pos);
     z = pos.vz;
     if (MODEL_ROTATION(g_MagicCaster)->vy == 0) {
         z += 500;
@@ -155,7 +155,7 @@ void MagicUpdateBushin(void) {
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x30);
     }
     if (effect->frame >= WAVE_FRAME && effect->frame < WAVE_FRAME + 10) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[FOOT_BONE], &offset);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_FOOT], &offset);
         MagicSpawnBushinDust(&offset, 100, 100, 1);
     }
     if (effect->frame == TUNNEL_FRAME) {
@@ -191,7 +191,7 @@ void MagicUpdateBushin(void) {
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
         BattleSpawnBlinkEffect(g_BattleWeaponModels[g_MagicCaster].bones, 800, 0x208020, 4,
                                g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[FOOT_BONE], &offset);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_FOOT], &offset);
         MagicSpawnBushinDust(&offset, 200, -100, 4);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {

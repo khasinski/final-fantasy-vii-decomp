@@ -98,7 +98,7 @@ void MagicUpdateLight(void) {
 void MagicAttachLight(s32 target, s32 caster) {
     MagicLightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLight)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     effect->target = target;
 }
 

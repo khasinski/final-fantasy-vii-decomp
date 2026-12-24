@@ -63,7 +63,7 @@ void MagicDrawCracks(void) {
         if (!(g_MagicCrackWork->flag & GTE_CLIP_FLAGS)) {
             poly->tag = PRIM_LENGTH(4);
             PRIM_WORD(poly->r0) = PRIM_BLACK_F3;
-            AddPrim(&g_cDb->ot[0xFFF], poly);
+            AddPrim(OT_BACK, poly);
             poly++;
         }
     }

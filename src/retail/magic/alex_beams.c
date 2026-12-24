@@ -144,7 +144,7 @@ void MagicDrawGroundFire(void) {
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
         PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = color;
         poly->tag = PRIM_LENGTH(8);
-        AddPrim(&g_cDb->ot[0xFFF], poly);
+        AddPrim(OT_BACK, poly);
         g_MagicFirePoly++;
     }
     g_MagicFireWork->verts[0].vz += depth;
@@ -160,7 +160,7 @@ void MagicDrawGroundFire(void) {
         PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = color | G4_CODE_TRANS;
         PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = G4_CODE_TRANS;
         poly->tag = PRIM_LENGTH(8);
-        AddPrim(&g_cDb->ot[0xFFF], poly);
+        AddPrim(OT_BACK, poly);
         g_MagicFirePoly++;
     }
     g_BattlePrim = g_MagicFirePoly;

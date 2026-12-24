@@ -41,7 +41,7 @@ void MagicTifaThrowTarget(void) {
     } else {
         if (effect->frame == 1) {
             UPDATE_HOLD_POS(point);
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[HEAD_BONE],
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[PART_HEAD],
                                   &g_MagicTargetHead);
             g_MagicUpDir.vx = 0;
             g_MagicUpDir.vy = 0x1000;

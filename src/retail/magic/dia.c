@@ -511,7 +511,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDia)];
     effect->caster = caster;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &g_MagicSource);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &g_MagicSource);
     BattleEntityGetCenter(targets, &effect->pos);
     direction.vx = effect->pos.vx - g_MagicSource.vx;
     height = g_MagicSource.vy + 800; // as if from lower down: the wave goes higher than straight at them

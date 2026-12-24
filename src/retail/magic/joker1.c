@@ -48,7 +48,7 @@ void MagicBeginJoker(void) {
 
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateJoker)];
-    BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[HEAD_BONE], &effect->pos);
+    BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[PART_HEAD], &effect->pos);
     effect->facing = MODEL_ROTATION(g_MagicFirstTarget)->vy;
 }
 

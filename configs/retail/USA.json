@@ -16033,7 +16033,7 @@
           "g_MagicPrimBuffer": "0x801d95fc"
         }
       },
-      "brizag_falling": {
+      "brizag_rising": {
         "size": 3540,
         "addresses": {
           ".text": "0x801b0074",
@@ -16100,7 +16100,7 @@
           "g_MagicTim": "0x801b32c8"
         }
       },
-      "brizag_pillar": {
+      "brizag_arc": {
         "size": 2212,
         "addresses": {
           ".text": "0x801b254c",
@@ -16175,7 +16175,7 @@
           "g_MagicWaveModel": "0x801d879c"
         }
       },
-      "brizag2_needle": {
+      "brizag2_plume": {
         "size": 512,
         "addresses": {
           ".text": "0x801b3f24",
@@ -16186,7 +16186,7 @@
           "g_MagicPrimBuffer": "0x801ea264"
         }
       },
-      "brizag2_snow": {
+      "brizag2_dust": {
         "size": 616,
         "addresses": {
           ".text": "0x801b4124",
@@ -16195,7 +16195,7 @@
           "g_MagicDust": "0x801d9210"
         }
       },
-      "brizag2_needles": {
+      "brizag2_plumes": {
         "size": 684,
         "addresses": {
           ".text": "0x801b46e0",
@@ -16255,7 +16255,7 @@
           ".text": "0x801b1b68"
         }
       },
-      "brizag2_flake": {
+      "brizag2_rising_plume": {
         "size": 400,
         "addresses": {
           ".text": "0x801b3d94",
@@ -16273,7 +16273,7 @@
           "g_MagicPrimBuffer": "0x801ea264"
         }
       },
-      "brizag2_pillar": {
+      "brizag2_arc": {
         "size": 2252,
         "addresses": {
           ".text": "0x801b498c",
@@ -16332,7 +16332,7 @@
           "g_MagicRingModelB": "0x801db070"
         }
       },
-      "bushin2_slashes": {
+      "bushin2_rays": {
         "size": 680,
         "addresses": {
           ".text": "0x801b060c",
@@ -20795,7 +20795,7 @@
           "g_MagicWorldMat": "0x801f78d8"
         }
       },
-      "hades_pot_fire": {
+      "hades_chandelier_fire": {
         "size": 1224,
         "addresses": {
           ".text": "0x801b64fc",
@@ -20907,7 +20907,7 @@
           "g_MagicTargets": "0x801f1244"
         }
       },
-      "hades_pot": {
+      "hades_chandelier": {
         "size": 944,
         "addresses": {
           ".text": "0x801b69c4",
@@ -22689,7 +22689,7 @@
           "g_MagicStreakTurn": "0x801b243c"
         }
       },
-      "jaki_stage": {
+      "jaki_flashes": {
         "size": 240,
         "addresses": {
           ".text": "0x801b09f0",
@@ -23211,7 +23211,7 @@
           "g_MagicFirstTarget": "0x801d8260"
         }
       },
-      "clock_face": {
+      "clock_body": {
         "size": 568,
         "addresses": {
           ".text": "0x801b0f9c",
@@ -23229,7 +23229,7 @@
           "g_MagicPrimBuffer": "0x801d8254"
         }
       },
-      "clock_rim": {
+      "clock_dial": {
         "size": 612,
         "addresses": {
           ".text": "0x801b11d4",
@@ -23767,7 +23767,7 @@
           "g_MagicSequence": "0x801c20d4"
         }
       },
-      "kien_slash": {
+      "kien_burst": {
         "size": 424,
         "addresses": {
           ".text": "0x801b006c",
@@ -24344,7 +24344,7 @@
           "g_MagicArthurFlashScale": "0x801ecd84"
         }
       },
-      "knights_spin_ring": {
+      "knights_spin_sphere": {
         "size": 540,
         "addresses": {
           ".text": "0x801b7090",
@@ -24885,7 +24885,7 @@
           "g_MagicFlashModel": "0x801f01d8"
         }
       },
-      "kujata_spawn_ice": {
+      "kujata_spawn_ice_rays": {
         "size": 680,
         "addresses": {
           ".text": "0x801b5ae0",
@@ -24894,7 +24894,7 @@
           "g_MagicView": "0x801f04c8"
         }
       },
-      "kujata_ice_ring": {
+      "kujata_glints": {
         "size": 344,
         "addresses": {
           ".text": "0x801b5edc",
@@ -24927,7 +24927,7 @@
           "g_MagicFlameWork": "0x801f0284"
         }
       },
-      "kujata_spawn_bolts": {
+      "kujata_spawn_rays": {
         "size": 756,
         "addresses": {
           ".text": "0x801b7028",
@@ -24937,7 +24937,7 @@
           "g_MagicView": "0x801f04c8"
         }
       },
-      "kujata_spawn_bolt_flashes": {
+      "kujata_spawn_fire_flashes": {
         "size": 700,
         "addresses": {
           ".text": "0x801b731c",
@@ -24957,7 +24957,7 @@
           "g_MagicWaveRect": "0x801f0374"
         }
       },
-      "kujata_body": {
+      "kujata_shadow": {
         "size": 356,
         "addresses": {
           ".text": "0x801b811c",
@@ -24989,7 +24989,7 @@
           ".text": "0x801b3c60"
         }
       },
-      "kujata_meteors": {
+      "kujata_lightning": {
         "size": 4648,
         "addresses": {
           ".text": "0x801b3de4",
@@ -25137,7 +25137,7 @@
           "g_MagicView": "0x801f04c8"
         }
       },
-      "kujata_sphere": {
+      "kujata_dome": {
         "size": 840,
         "addresses": {
           ".text": "0x801b6ce0",
@@ -25279,7 +25279,7 @@
           ".text": "0x801b1090"
         }
       },
-      "lamu_orb": {
+      "lamu_spark": {
         "size": 784,
         "addresses": {
           ".text": "0x801b13a0"
@@ -26132,7 +26132,7 @@
           "g_MagicPuffFrameCount": "0x801b1b58"
         }
       },
-      "mgbeam_ring": {
+      "mgbeam_bolt": {
         "size": 328,
         "addresses": {
           ".text": "0x801b0294",
@@ -29134,7 +29134,7 @@
           "g_MagicWind": "0x801d4b5c"
         }
       },
-      "mgbeam_ring": {
+      "mgbeam_bolt": {
         "size": 328,
         "addresses": {
           ".text": "0x801b1c2c",
@@ -31820,7 +31820,7 @@
       }
     },
     "magic_stop": {
-      "clock_face": {
+      "clock_body": {
         "size": 568,
         "addresses": {
           ".text": "0x801b0074",
@@ -31838,7 +31838,7 @@
           "g_MagicPrimBuffer": "0x801cb280"
         }
       },
-      "clock_rim": {
+      "clock_dial": {
         "size": 612,
         "addresses": {
           ".text": "0x801b02ac",
@@ -54179,7 +54179,7 @@
         "symbols": {
           "g_Graviga2LightningAnim": "0x801d246c",
           "g_Graviga2ShockwaveModel": "0x801d2594",
-          "g_Graviga2SphereModel": "0x801d1eb0",
+          "g_Graviga2DiscModel": "0x801d1eb0",
           "g_Graviga2TunnelModel": "0x801d2ba8"
         }
       }

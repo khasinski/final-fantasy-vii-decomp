@@ -8,7 +8,7 @@ extern MATRIX g_MagicGlobeMat;
 void MagicDrawBgFlash(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
 
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicBgTiles[g_MagicBgFlip]);
+    AddPrim(OT_BACK, &g_MagicBgTiles[g_MagicBgFlip]);
     g_MagicBgFlip ^= 1;
     if (!g_BattlePaused) {
         effect->frame++;
@@ -77,14 +77,14 @@ void MagicDrawFace(void) {
     SetRotMatrix(&g_MagicFaceMatA);
     SetTransMatrix(&g_MagicFaceMatA);
     g_BattlePrim =
-        MagicAddMorphedPrims(&g_MagicFaceModelA, &g_cDb->ot[0xFFF], 0, g_BattlePrim, g_MagicFaceDeltasA, weight);
+        MagicAddMorphedPrims(&g_MagicFaceModelA, OT_BACK, 0, g_BattlePrim, g_MagicFaceDeltasA, weight);
     g_MagicFaceScale->vx = g_MagicFaceScale->vy = g_MagicFaceScale->vz = scale;
     RotMatrixYXZ(&g_MagicFaceRotB, &g_MagicFaceMatB);
     ScaleMatrix(&g_MagicFaceMatB, g_MagicFaceScale);
     SetRotMatrix(&g_MagicFaceMatB);
     SetTransMatrix(&g_MagicFaceMatB);
     g_BattlePrim =
-        MagicAddMorphedPrims(&g_MagicFaceModelB, &g_cDb->ot[0xFFF], 0, g_BattlePrim, g_MagicFaceDeltasB, weight);
+        MagicAddMorphedPrims(&g_MagicFaceModelB, OT_BACK, 0, g_BattlePrim, g_MagicFaceDeltasB, weight);
     if (!g_BattlePaused) {
         effect->frame++;
     }

@@ -42,11 +42,11 @@ void MagicDrawTunnelMist(void) {
         return;
     }
     g_MagicMistTile.x = g_MagicMistScroll - 0x100;
-    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, &g_cDb->ot[0xFFF], g_BattlePrim);
+    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, OT_BACK, g_BattlePrim);
     g_MagicMistTile.x += 0x100;
-    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, &g_cDb->ot[0xFFF], g_BattlePrim);
+    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, OT_BACK, g_BattlePrim);
     g_MagicMistTile.x += 0x100;
-    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, &g_cDb->ot[0xFFF], g_BattlePrim);
+    g_BattlePrim = MagicAddSpriteTile(&g_MagicMistTile, OT_BACK, g_BattlePrim);
     if (!g_BattlePaused) {
         g_MagicMistScroll = (g_MagicMistScroll + 4) & 0xFF;
         effect->frame++;

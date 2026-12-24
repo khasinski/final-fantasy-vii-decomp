@@ -54,7 +54,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSight)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     MagicGetTargetCenter(targets, &effect->targetPos);
     direction.vx = effect->targetPos.vx - effect->pos.vx;
     direction.vy = effect->targetPos.vy - effect->pos.vy;

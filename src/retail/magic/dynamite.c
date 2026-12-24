@@ -4,7 +4,7 @@
 #define HELD_FRAMES 53
 #define LIGHT_FRAME 25 // of the held stick: its fuse burns from here on
 #define FUSE_SPARKS 10
-#define HAND_BONE(slot) g_BattleModels[slot].boneIndices[6]
+#define HAND_BONE(slot) g_BattleModels[slot].boneIndices[PART_HAND]
 
 extern SVECTOR g_MagicFuseEnd; // of the stick
 extern SVECTOR g_MagicSparkOffset;

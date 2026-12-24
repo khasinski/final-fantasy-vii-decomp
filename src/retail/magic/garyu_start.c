@@ -114,7 +114,7 @@ void MagicUpdateAttack(void) {
                     }
                     LIFT->delay = rand() % 7 + 1;
                     LIFT->wait = 0;
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[HEAD_BONE], &point);
+                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[PART_HEAD], &point);
                     LIFT->ground = point.vy;
                     g_MagicLiftGroups[i].delay = LIFT->delay;
                     g_MagicLiftGroups[i].count = count;

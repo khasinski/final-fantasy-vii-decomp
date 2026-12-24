@@ -67,9 +67,6 @@ extern s16 g_MagicCaster;
 #define TABLE_SIZE 16
 #define ROLL_UPRIGHT (-1) // no roll: the ring stands and faces the caster
 
-#define HAND_BONE 6 // of boneIndices
-#define FOOT_BONE 11
-
 // For each round
 extern s16 g_MagicRoundFrames[TABLE_SIZE];
 extern s16 g_MagicHitFrames[TABLE_SIZE];
