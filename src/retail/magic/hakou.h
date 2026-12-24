@@ -9,7 +9,7 @@ typedef struct {
     s16 startFrame; // of a spark: the frame index of its sprite
     s16 frame;
     u8 target;
-    u8 caster;
+    u8 caster; // of a bounce: the unit it starts from, but nothing reads that
     s16 size;
     SVECTOR pos;
     SVECTOR velocity; // or the rotation

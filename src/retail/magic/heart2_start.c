@@ -8,7 +8,7 @@
 #define SCALED_FROM(size) (g_MagicGroundScale * (size) / 9472) // the sizes belong to a ground scale of 9472
 
 extern s32 g_MagicTargetMask;
-extern s32 g_MagicRadius;
+extern s32 g_MagicRadius; // where the sparkles start, not of the target
 extern s32 g_MagicSparkleMinScale;
 extern s32 g_MagicSparkleMaxScale;
 extern SVECTOR g_MagicCenter;
@@ -66,7 +66,7 @@ void MagicUpdateHeart(void) {
     effect->frame++;
 }
 
-// Fifteen copies of the palette, each turned by one more colour.
+// Makes fifteen copies of the palette, each turned by one more colour, and starts the attack.
 void MagicCardResolve(s32 target, s32 caster) {
     u16* source;
     s32 color;

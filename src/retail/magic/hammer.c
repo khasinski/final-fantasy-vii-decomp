@@ -7,7 +7,7 @@
 #define SWING_END 14
 #define IMPACT_FRAME 16
 
-// Grows beside the target, then swings down on it.
+// Grows in front of the target (toybox: on the side of the caster), then swings down on it.
 void MagicDrawHammer(void) {
     HAMMER_EFFECT* effect = CURRENT_EFFECT;
     SVECTOR swing;

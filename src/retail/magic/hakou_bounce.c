@@ -3,11 +3,11 @@
 
 #define SWING_FRAMES 30 // the caster swings its sword before the wave leaves
 
-extern s32 g_MagicLastTarget;
+extern s32 g_MagicLastTarget; // of the first wave, where the next ones start
 extern s32 g_MagicDone;
 extern MATRIX g_MagicMatrices[8];
 extern SVECTOR g_MagicBouncePos;
-extern s32 g_MagicTargets;
+extern s32 g_MagicTargets; // set, but nothing reads it
 extern u8 g_MagicPages[2][0x10000];
 
 // The wave goes on from the first target to another.
@@ -96,9 +96,9 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicNextMatrix = g_MagicMatrices;
 }
 
-// Goes on to the next target, if there is another one.
-void MagicStartAlternate(s32 targets, s32 lastTarget) {
-    if ((targets >> lastTarget) & 1) {
+// Goes on to all the other enemies at once. If there are none, the caster itself is the target and nothing happens.
+void MagicStartAlternate(s32 targets, s32 caster) {
+    if ((targets >> caster) & 1) {
         g_MagicDone = 1;
         return;
     }

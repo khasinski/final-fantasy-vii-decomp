@@ -120,6 +120,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= BURST_START && effect->frame < SHOOT_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+        // Original bug: g_BattleHitActor instead of the target, wrong if several units are hit
         BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 800 - 400;
         child->pos.vy += rand() % 800 - 400;

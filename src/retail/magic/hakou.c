@@ -2,7 +2,7 @@
 #include "hakou.h"
 #include <psxsdk/inline_o.h>
 
-#define WAKE_FRAMES 10
+#define WAKE_FRAMES 10 // halves of a frame
 #define SPARK_FRAMES 5
 #define WAVE_FADE_FRAMES 4
 #define BURST_FRAMES 8
@@ -30,7 +30,7 @@ extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicFlame;
 extern VECTOR g_MagicFlameScale;
 extern MATRIX* g_MagicFlameMatrix;
-extern u8 g_MagicFlameFrames[];
+extern u8 g_MagicFlameFrames[]; // the frameCount of its animation
 
 // Flames on both sides of the wave.
 void MagicDrawWake(void) {
@@ -229,6 +229,7 @@ void MagicDrawStreaks(void) {
     }
 }
 
+// A ring of light that grows and fades.
 void MagicDrawBurst(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
     s32 frame;
@@ -267,6 +268,7 @@ void MagicUpdateBursts(void) {
     }
 }
 
+// A small ball of light that slows down.
 void MagicDrawPuff(MagicPiece* piece, CVECTOR* color) {
     g_MagicPuff.frameIndex = piece->picture;
     g_MagicPuff.color.r = color->r;

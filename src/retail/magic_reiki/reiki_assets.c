@@ -55,18 +55,18 @@ s32 g_ReikiOrbModel10[] = {
 #include "magic_reiki/g_ReikiOrbModel10.inc"
 };
 
-s32 g_ReikiSwirlModel[] = {
-#include "magic_reiki/g_ReikiSwirlModel.inc"
+s32 g_ReikiRockModel[] = {
+#include "magic_reiki/g_ReikiRockModel.inc"
 };
 
-s32 g_ReikiSwirlModel2[] = {
-#include "magic_reiki/g_ReikiSwirlModel2.inc"
+s32 g_ReikiRockModel2[] = {
+#include "magic_reiki/g_ReikiRockModel2.inc"
 };
 
-s32 g_ReikiSwirlModel3[] = {
-#include "magic_reiki/g_ReikiSwirlModel3.inc"
+s32 g_ReikiRockModel3[] = {
+#include "magic_reiki/g_ReikiRockModel3.inc"
 };
 
-s32 g_ReikiSwirlModel4[] = {
-#include "magic_reiki/g_ReikiSwirlModel4.inc"
+s32 g_ReikiRockModel4[] = {
+#include "magic_reiki/g_ReikiRockModel4.inc"
 };

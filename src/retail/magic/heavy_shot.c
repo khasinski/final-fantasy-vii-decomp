@@ -10,7 +10,7 @@
 #define HIT_LENGTH 7
 #define END_DELAY 15
 
-#define SPARK_FADE_FRAMES 4
+#define SPARK_FADE_IN_FRAMES 4
 #define SPARK_FLIGHT_FRAMES 8
 
 #define PARTICLE_HOLD_FRAMES 14
@@ -92,13 +92,13 @@ void MagicDrawSpark(void) {
     s32 frame;
 
     frame = effect->frame;
-    if (frame < SPARK_FADE_FRAMES) {
+    if (frame < SPARK_FADE_IN_FRAMES) {
         frame *= 32;
         g_MagicSparks[effect->startFrame].r = g_MagicSparks[effect->startFrame].g =
             g_MagicSparks[effect->startFrame].b = frame;
     } else {
-        frame -= SPARK_FADE_FRAMES;
-        if (frame < SPARK_FLIGHT_FRAMES - SPARK_FADE_FRAMES) {
+        frame -= SPARK_FADE_IN_FRAMES;
+        if (frame < SPARK_FLIGHT_FRAMES - SPARK_FADE_IN_FRAMES) {
             g_MagicSparks[effect->startFrame].r = g_MagicSparks[effect->startFrame].g =
                 g_MagicSparks[effect->startFrame].b = 128;
         } else {
@@ -229,6 +229,7 @@ void MagicUpdatePair(void) {
                         rot.vy = (rand() & 0x3FF) - 0x200;
                         rot.vz = 0;
                         RotMatrixYXZ(&rot, &matrix);
+                        // Bug of the original: the charge is at (0, 0, -180), the sparks gather beside it.
                         matrix.t[0] = matrix.t[1] = matrix.t[2] = -180;
                         CompMatrix(&gun, &matrix, &matrix);
                         SetRotMatrix(&matrix);

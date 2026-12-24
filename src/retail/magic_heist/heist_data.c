@@ -3,8 +3,8 @@
 #include "../magic/effect_data.h"
 #include "../magic/heist.h"
 
-// The shapes: eight rings of 16 points and the two centres
-SVECTOR g_MagicFlyShape[SHAPE_VERTICES] = {
+// The shapes of the clock: eight rings of 16 points and the two centres
+SVECTOR g_MagicTriangleShape[SHAPE_VERTICES] = {
     {0, 176, 25}, {95, 176, 25}, {176, 176, 25}, {156, 126, 25}, {125, 51, 25}, {88, -36, 25}, {51, -125, 25},
     {20, -199, 25}, {0, -250, 25}, {-20, -199, 25}, {-51, -125, 25}, {-88, -36, 25}, {-125, 51, 25}, {-156, 126, 25},
     {-176, 176, 25}, {-95, 176, 25},
@@ -39,7 +39,7 @@ SVECTOR g_MagicFlyShape[SHAPE_VERTICES] = {
 
     {0, 0, -61}, {0, 0, 61},
 };
-SVECTOR g_MagicCircleShape[SHAPE_VERTICES] = {
+SVECTOR g_MagicDiamondShape[SHAPE_VERTICES] = {
     {0, 230, 25}, {47, 183, 25}, {115, 115, 25}, {183, 47, 25}, {230, 0, 25}, {183, -47, 25}, {115, -115, 25},
     {47, -183, 25}, {0, -230, 25}, {-47, -183, 25}, {-115, -115, 25}, {-183, -47, 25}, {-230, 0, 25}, {-183, 47, 25},
     {-115, 115, 25}, {-47, 183, 25},
@@ -74,7 +74,7 @@ SVECTOR g_MagicCircleShape[SHAPE_VERTICES] = {
 
     {0, 0, -61}, {0, 0, 61},
 };
-SVECTOR g_MagicEndShape[SHAPE_VERTICES] = {
+SVECTOR g_MagicOctagonShape[SHAPE_VERTICES] = {
     {0, 230, 25}, {95, 230, 25}, {163, 163, 25}, {230, 95, 25}, {230, 0, 25}, {230, -95, 25}, {163, -163, 25},
     {95, -230, 25}, {0, -230, 25}, {-95, -230, 25}, {-163, -163, 25}, {-230, -95, 25}, {-230, 0, 25}, {-230, 95, 25},
     {-163, 163, 25}, {-95, 230, 25},

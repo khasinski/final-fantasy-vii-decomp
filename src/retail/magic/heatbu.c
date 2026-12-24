@@ -7,7 +7,7 @@
 #define BREATH_SOUND 0x165
 #define BREATH_RED 32 // the glow of the stage; without it the stage darkens
 #define FADE_LEVEL 0xA00 // of the stage
-#define BREATH_END_SOUND 0
+#define BREATH_END_SOUND SFX_NULL // silence
 #endif
 
 typedef struct {
@@ -36,9 +36,9 @@ typedef struct {
 #define PUFFS_PER_FRAME 1
 #define FLIGHT_FRAMES 17 // to the place in the box
 #define RISE_START 7
-#define RISE_FRAMES 9 // before it slows down
+#define RISE_FRAMES 9 // to the height of the place, then the speed halves after every frame
 #define GROW_FRAMES 11
-#define PUFF_FADE 10 // the frame in which a puff begins to fade
+#define PUFF_FADE 10 // the last frame in full brightness
 #define FADE_FRAMES 8 // of the stage
 #define IMPACT_FRAME 45
 #define BRIGHTEN_FRAME 47
@@ -49,7 +49,7 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicMouth;
 
-// Flies to its place in the box. On the way it starts to rise, slows down and fades.
+// Flies to its place in the box. On the way it starts to rise, over the height of the place, slows down and fades.
 void MagicDrawPuff(void) {
     MagicPuffEffect* effect = CURRENT_EFFECT;
     u8 level;
@@ -108,7 +108,7 @@ void MagicUpdateBreath(void) {
             puff->velocity.vx = (x - g_MagicMouth.vx) / FLIGHT_FRAMES;
             puff->velocity.vy = (y - g_MagicMouth.vy) / RISE_FRAMES;
             puff->velocity.vz = (z - g_MagicMouth.vz) / FLIGHT_FRAMES;
-            if (puff->velocity.vy > 0) {
+            if (puff->velocity.vy > 0) { // never down, also to a place below the mouth
                 puff->velocity.vy = -puff->velocity.vy;
             }
             puff->scale = 0;

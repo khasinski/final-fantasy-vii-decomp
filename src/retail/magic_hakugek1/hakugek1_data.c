@@ -8,9 +8,9 @@
 #define MODEL(name) g_Hakugek1##name
 #endif
 
-extern s32 MODEL(RingModel)[];
+extern s32 MODEL(ArcModel)[];
 
-static SPRITE_ANIM(3) s_ShardAnim2 = {
+static SPRITE_ANIM(3) s_ShardAnim = {
     SPRITE_ANIM_MARK, 3, {
         SPRITE_CELL(32, 0, 4, 1, PAGE(1, 832, 0), PALETTE(2)),
         SPRITE_FRAME(0, -12, -12, 160, 32, PAGE(1, 832, 0), PALETTE(2), 24, 24, 24, 24),
@@ -18,7 +18,7 @@ static SPRITE_ANIM(3) s_ShardAnim2 = {
     },
 };
 
-static SPRITE_ANIM(3) s_ShardAnim0 = {
+static SPRITE_ANIM(3) s_SparkAnim = {
     SPRITE_ANIM_MARK, 3, {
         SPRITE_FRAME(0, -12, -12, 128, 0, PAGE(1, 832, 0), PALETTE(1), 24, 24, 24, 24),
         SPRITE_FRAME(0, -8, -8, 152, 0, PAGE(1, 832, 0), PALETTE(1), 16, 16, 16, 16),
@@ -43,12 +43,12 @@ static SPRITE_ANIM(8) s_BlastAnim = {
 SpriteRenderDesc g_MagicBlast = {(SpriteAnim*)&s_BlastAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicShard = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicShardAnimations[3] = {
-    (SpriteAnim*)&s_ShardAnim0,
-    (SpriteAnim*)&s_ShardAnim0,
-    (SpriteAnim*)&s_ShardAnim2,
+    (SpriteAnim*)&s_SparkAnim,
+    (SpriteAnim*)&s_SparkAnim,
+    (SpriteAnim*)&s_ShardAnim,
 };
-ModelRenderDesc g_MagicRing = {
-    MODEL(RingModel), MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicArc = {
+    MODEL(ArcModel), MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 ModelRenderDesc g_MagicBurst = {0, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
-s16 g_MagicRingWidths[5] = {0x600, 0xA00, 0xD00, 0xF00, 0x1000};
+s16 g_MagicArcWidths[5] = {0x600, 0xA00, 0xD00, 0xF00, 0x1000};

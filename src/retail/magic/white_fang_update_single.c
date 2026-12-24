@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "white_fang.h"
 
-extern s16 g_MagicRingWidths[5];
+extern s16 g_MagicArcWidths[5];
 
-// Flash on the claw, then one burst with splinters and rings at the target.
+// Flash on the claw, then one burst with splinters and arcs at the target.
 void MagicUpdateFang(void) {
     MagicFangEffect* effect = CURRENT_EFFECT;
     MagicFangEffect* child;
@@ -38,12 +38,12 @@ void MagicUpdateFang(void) {
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz;
         for (i = 0; i < 5; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawArc)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = effect->velocity.vy;
             child->pos.vz = effect->velocity.vz;
             child->pos.vy = (i - 4) * 80;
-            child->width = g_MagicRingWidths[i];
+            child->width = g_MagicArcWidths[i];
             child->velocity.vy = (i - 4) * 10;
             child->angle = rand() % 0x1000;
         }

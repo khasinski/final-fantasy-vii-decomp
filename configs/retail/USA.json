@@ -21451,7 +21451,7 @@
           "g_MagicBurstOuterGlowModel": "0x801d1708",
           "g_MagicBurstOuterModel": "0x801d139c",
           "g_MagicPrimBuffer": "0x801eaa80",
-          "g_MagicRing": "0x801d2a54",
+          "g_MagicArc": "0x801d2a54",
           "g_MagicShard": "0x801d2a3c",
           "g_MagicShardAnimations": "0x801d2a48"
         }
@@ -21469,10 +21469,10 @@
           ".text": "0x801b0d84",
           "MagicDrawBlast": "0x801b04c8",
           "MagicDrawBurst": "0x801b09f0",
-          "MagicDrawRing": "0x801b0878",
+          "MagicDrawArc": "0x801b0878",
           "MagicDrawShard": "0x801b062c",
           "MagicRandomOffset": "0x801b01cc",
-          "g_MagicRingWidths": "0x801d2a74"
+          "g_MagicArcWidths": "0x801d2a74"
         }
       }
     },
@@ -21532,7 +21532,7 @@
           "g_MagicBurstOuterGlowModel": "0x801d15f4",
           "g_MagicBurstOuterModel": "0x801d1288",
           "g_MagicPrimBuffer": "0x801ea96c",
-          "g_MagicRing": "0x801d2940",
+          "g_MagicArc": "0x801d2940",
           "g_MagicShard": "0x801d2928",
           "g_MagicShardAnimations": "0x801d2934"
         }
@@ -21543,10 +21543,10 @@
           ".text": "0x801b0d64",
           "MagicDrawBlast": "0x801b04c8",
           "MagicDrawBurst": "0x801b09e0",
-          "MagicDrawRing": "0x801b0878",
+          "MagicDrawArc": "0x801b0878",
           "MagicDrawShard": "0x801b062c",
           "MagicRandomOffset": "0x801b01cc",
-          "g_MagicRingWidths": "0x801d2960"
+          "g_MagicArcWidths": "0x801d2960"
         }
       }
     },
@@ -21572,7 +21572,7 @@
         "addresses": {
           ".text": "0x801b0074",
           "MagicSelectPage": "0x801b0000",
-          "g_MagicDust": "0x801b1be0",
+          "g_MagicBurst": "0x801b1be0",
           "g_MagicHammer": "0x801b087c",
           "g_MagicPageTask": "0x801c9bf4",
           "g_MagicPrimBuffer": "0x801c9bf0"
@@ -21607,15 +21607,16 @@
           ".text": "0x801b04d8",
           "MagicFlipPage": "0x801b046c",
           "MagicRandomOffset": "0x801b01dc",
-          "g_MagicCactusTexture": "0x801b321c",
+          "g_MagicPuffTexture": "0x801b321c",
           "g_MagicDebris": "0x801b4520",
           "g_MagicDebrisFrameCount": "0x801b4260",
+          "g_MagicNeedleModel": "0x801b1070",
           "g_MagicNeedleScale": "0x801b4530",
           "g_MagicNeedleTexture": "0x801b119c",
           "g_MagicPrimBuffer": "0x801cc540",
           "g_MagicPuff": "0x801b450c",
           "g_MagicPuffFrameCount": "0x801b4448",
-          "g_MagicPuffTexture": "0x801b21dc",
+          "g_MagicDebrisTexture": "0x801b21dc",
           "g_MagicTurn": "0x801b4518"
         }
       }
@@ -21973,17 +21974,17 @@
           ".text": "0x801b048c",
           "MagicGetRotationAxis": "0x801b0074",
           "MagicSelectPage": "0x801b0000",
-          "g_MagicCircleShape": "0x801ba788",
-          "g_MagicEndShape": "0x801bab98",
-          "g_MagicFlyShape": "0x801ba378",
+          "g_MagicDiamondShape": "0x801ba788",
+          "g_MagicOctagonShape": "0x801bab98",
+          "g_MagicTriangleShape": "0x801ba378",
           "g_MagicPageTask": "0x801d2fac",
           "g_MagicPrimBuffer": "0x801d2fa8",
           "g_MagicShapeChange": "0x801d2fb4",
           "g_MagicTargets": "0x801d2fb0",
           "g_MagicTexture": "0x801b1208",
-          "g_MagicThiefModel": "0x801b92d4",
+          "g_MagicClockModel": "0x801b92d4",
           "g_MagicVertices": "0x801b92d8",
-          "g_MagicWingsModel": "0x801b9288"
+          "g_MagicHandModel": "0x801b9288"
         }
       }
     },
@@ -26833,11 +26834,11 @@
           "MagicDrawImpact": "0x801b0430",
           "g_MagicPrimBuffer": "0x801ee21c",
           "g_MagicStone": "0x801d61e4",
-          "g_MagicSwirl": "0x801d61c4",
-          "g_MagicSwirlModels": "0x801d61d4",
-          "g_MagicSwirlScale": "0x801d61b4",
+          "g_MagicRock": "0x801d61c4",
+          "g_MagicRockModels": "0x801d61d4",
+          "g_MagicRockScale": "0x801d61b4",
           "g_MagicWave": "0x801d61f0",
-          "g_MagicWaveGlow": "0x801d6200"
+          "g_MagicWaveShadow": "0x801d6200"
         }
       },
       "impact": {
@@ -29026,11 +29027,11 @@
           "MagicDrawImpact": "0x801b0430",
           "g_MagicPrimBuffer": "0x801ee294",
           "g_MagicStone": "0x801d623c",
-          "g_MagicSwirl": "0x801d621c",
-          "g_MagicSwirlModels": "0x801d622c",
-          "g_MagicSwirlScale": "0x801d6274",
+          "g_MagicRock": "0x801d621c",
+          "g_MagicRockModels": "0x801d622c",
+          "g_MagicRockScale": "0x801d6274",
           "g_MagicWave": "0x801d6248",
-          "g_MagicWaveGlow": "0x801d6258",
+          "g_MagicWaveShadow": "0x801d6258",
           "g_MagicWaveScale": "0x801d6284"
         }
       },
@@ -55239,7 +55240,7 @@
           ]
         ],
         "symbols": {
-          "g_Hakugek1RingModel": "0x801d1e38"
+          "g_Hakugek1ArcModel": "0x801d1e38"
         }
       }
     ],
@@ -55319,7 +55320,7 @@
           ]
         ],
         "symbols": {
-          "g_Hakugek2RingModel": "0x801d1d24"
+          "g_Hakugek2ArcModel": "0x801d1d24"
         }
       }
     ],
@@ -62412,10 +62413,10 @@
           "g_NetsuOrbModel7": "0x801d3fec",
           "g_NetsuOrbModel8": "0x801d4690",
           "g_NetsuOrbModel9": "0x801d4d34",
-          "g_NetsuSwirlModel1": "0x801d5a7c",
-          "g_NetsuSwirlModel2": "0x801d5b40",
-          "g_NetsuSwirlModel3": "0x801d5c58",
-          "g_NetsuSwirlModel4": "0x801d5d6c",
+          "g_NetsuRockModel1": "0x801d5a7c",
+          "g_NetsuRockModel2": "0x801d5b40",
+          "g_NetsuRockModel3": "0x801d5c58",
+          "g_NetsuRockModel4": "0x801d5d6c",
           "g_NetsuWaveModel": "0x801d0eac"
         }
       }
@@ -65198,10 +65199,10 @@
           "g_ReikiOrbModel7": "0x801d4054",
           "g_ReikiOrbModel8": "0x801d46f8",
           "g_ReikiOrbModel9": "0x801d4d9c",
-          "g_ReikiSwirlModel": "0x801d5ae4",
-          "g_ReikiSwirlModel2": "0x801d5ba8",
-          "g_ReikiSwirlModel3": "0x801d5cc0",
-          "g_ReikiSwirlModel4": "0x801d5dd4",
+          "g_ReikiRockModel": "0x801d5ae4",
+          "g_ReikiRockModel2": "0x801d5ba8",
+          "g_ReikiRockModel3": "0x801d5cc0",
+          "g_ReikiRockModel4": "0x801d5dd4",
           "g_ReikiWaveModel": "0x801d0f14"
         }
       }

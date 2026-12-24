@@ -16,7 +16,7 @@ extern SVECTOR g_MagicPillarRotation;
 extern VECTOR g_MagicPillarSize;
 extern ModelRenderDesc g_MagicPillar;
 
-// Lies on the ground, its colours going round.
+// A dark picture on the ground and a glow over it, whose colours go round.
 void MagicDrawGround(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;
     MATRIX view;
@@ -55,7 +55,7 @@ void MagicDrawGround(void) {
     }
 }
 
-// Moves towards the middle in an arc.
+// Moves in an arc to the ground in the middle.
 void MagicDrawSparkle(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;
     SVECTOR pos;

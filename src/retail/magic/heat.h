@@ -4,14 +4,14 @@
 #include "effect.h"
 #include "hit_draw.h"
 
-// The orb over the middle of the battlefield, what rises from the ground, or the controller.
+// The orb or the wave over the middle of the battlefield, what rises from the ground, or the controller.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR targetCenter; // written by MagicStart, never read
-    s16 angle;
-    s16 shape;
+    s16 angle; // of a rock
+    s16 shape; // of a rock or a stone
     u8 pad18[8];
 } MagicHeatEffect;
 

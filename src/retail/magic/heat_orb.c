@@ -10,7 +10,7 @@ extern SpriteRenderDesc g_MagicOrbGlow;
 extern VECTOR g_MagicOrbScale;
 
 #define ORB_FRAMES 30
-#define ORB_FADE 15
+#define ORB_FADE 15 // the frame in which it begins to fade
 
 // The growing orb: a core, an animated shell and a glow. It shakes the camera.
 void MagicDrawOrb(void) {

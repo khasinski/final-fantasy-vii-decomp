@@ -3,11 +3,11 @@
 #include "heat.h"
 
 #define FLASH_START 12
-#define STAGE_BRIGHTEN 28
+#define STAGE_BRIGHTEN 28 // changes nothing without HEAT_DARKEN
 #define HIT_FRAME 35
 #define ATTACK_FRAMES 50
 
-// Raise the orb and the wave, flash the screen and hit every target.
+// Starts the orb and the wave, flashes the screen and hits every target.
 void MagicUpdateHeat(void) {
     MagicHeatEffect* effect = CURRENT_EFFECT;
     MagicHeatEffect* child;
@@ -52,7 +52,8 @@ void MagicStart(s32 targetMask, s32 caster) {
     g_MagicTargets = targetMask;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHeat)];
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleEntityGetCenter(targetMask, &effect->targetCenter); // neither place is used: the wave runs out from the origin
+    // neither place is used: the wave runs out from the origin
+    BattleEntityGetCenter(targetMask, &effect->targetCenter);
 #ifdef HEAT_DARKEN
     BattlePlaySoundAtActor(0x164, caster, 0);
 #endif

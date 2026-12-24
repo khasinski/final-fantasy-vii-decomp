@@ -7,10 +7,10 @@ u_long g_MagicTexture[] = {
 #include "magic_heist/g_MagicTexture.inc"
 };
 
-s32 g_MagicWingsModel[] = {
-#include "magic_heist/g_MagicWingsModel.inc"
+s32 g_MagicHandModel[] = {
+#include "magic_heist/g_MagicHandModel.inc"
 };
 
-s32 g_MagicThiefModel[] = {
-#include "magic_heist/g_MagicThiefModel.inc"
+s32 g_MagicClockModel[] = {
+#include "magic_heist/g_MagicClockModel.inc"
 };

@@ -14,10 +14,10 @@ extern s32 g_ReikiOrbModel7[];
 extern s32 g_ReikiOrbModel8[];
 extern s32 g_ReikiOrbModel9[];
 extern s32 g_ReikiOrbModel10[];
-extern s32 g_ReikiSwirlModel[];
-extern s32 g_ReikiSwirlModel2[];
-extern s32 g_ReikiSwirlModel3[];
-extern s32 g_ReikiSwirlModel4[];
+extern s32 g_ReikiRockModel[];
+extern s32 g_ReikiRockModel2[];
+extern s32 g_ReikiRockModel3[];
+extern s32 g_ReikiRockModel4[];
 extern s32 g_ReikiWaveModel[];
 
 // Pieces of stone. heat_wave.c takes one of the first 16, never the last four.
@@ -34,7 +34,7 @@ static SPRITE_ANIM(1) s_OrbGlowAnim = {
     },
 };
 
-static SPRITE_ANIM_OF(1, 4) s_WaveGlowAnim = {
+static SPRITE_ANIM_OF(1, 4) s_WaveShadowAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {
             SPRITE_QUAD(SPRITE_TRANS, -120, -120, 0, 0, PAGE(2, 960, 0), PALETTE(0), 120, 120, 120, 120),
@@ -55,8 +55,8 @@ s32* g_MagicOrbModels[10] = {
 SpriteRenderDesc g_MagicOrbGlow = {(SpriteAnim*)&s_OrbGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicOrbLevel = 16;
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicSwirl = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicSwirlModels[4] = {g_ReikiSwirlModel, g_ReikiSwirlModel2, g_ReikiSwirlModel3, g_ReikiSwirlModel4};
+ModelRenderDesc g_MagicRock = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
+s32* g_MagicRockModels[4] = {g_ReikiRockModel, g_ReikiRockModel2, g_ReikiRockModel3, g_ReikiRockModel4};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicWave = {g_ReikiWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
-SpriteRenderDesc g_MagicWaveGlow = {(SpriteAnim*)&s_WaveGlowAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicWaveShadow = {(SpriteAnim*)&s_WaveShadowAnim, {128, 128, 128, SPRITE_POLY}};
