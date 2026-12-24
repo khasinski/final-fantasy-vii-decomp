@@ -3,5 +3,4 @@
 #include "retail_files.h"
 
 #define RETAIL_FIELD
-#define DISC_FILE(name) LBA_##name, SIZE_##name
 #include "../../PREVIEWS/overlays/field/field_camera.c"

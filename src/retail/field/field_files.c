@@ -3,7 +3,6 @@
 #include <game.h>
 #include "retail_files.h"
 
-#define DISC_FILE(name) LBA_##name, SIZE_##name
 #define FIELD_MAP(name) DISC_FILE(FIELD_##name##_DAT), DISC_FILE(FIELD_##name##_MIM), DISC_FILE(FIELD_##name##_BSX)
 
 #ifdef RETAIL_JP

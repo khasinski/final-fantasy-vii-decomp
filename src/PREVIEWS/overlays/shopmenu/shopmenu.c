@@ -5,7 +5,7 @@
 #define SHOP_SELL_STEP 48
 #define SHOP_ITEM_NAME_X 48
 #define SHOP_ITEM_COUNT_X 142
-#define SHOP_ITEM_TIMES_X 141
+#define SHOP_ITEM_COLON_X 141
 #define SHOP_ITEM_ICON_X 30
 #define SHOP_OWNED_X 35
 #define SHOP_OWNED_DIGITS 8
@@ -1922,7 +1922,7 @@ static s32 ShopUpdate(s32 frame) {
                     ShopDrawItemIcon(i * 166 + SHOP_ITEM_ICON_X,
                                      j * 16 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 56), id,
                                      0);
-                    SysMenuDrawSingleFontLetter(i * 166 + SHOP_ITEM_TIMES_X,
+                    SysMenuDrawSingleFontLetter(i * 166 + SHOP_ITEM_COLON_X,
                                                 j * 16 +
                                                     ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 60),
                                                 FONT_COLON, color);

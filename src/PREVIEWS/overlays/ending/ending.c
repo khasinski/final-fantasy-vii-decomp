@@ -182,10 +182,13 @@ s16 script_ending_credits[] = {
 #endif
 s32 g_endingOpcodeFirstRun = 1;
 s32 g_endingScriptFrameFinished = 0;
+#ifndef ENDING_FILE
+#define ENDING_FILE(name) DISC_FILE(name)
+#endif
 s32 g_endingFiles[6] = {
-    DISC_FILE(MOVIE_STAFF),
-    DISC_FILE(MOVIE_STAFF2),
-    DISC_FILE(MOVIE_OPENING),
+    ENDING_FILE(MOVIE_STAFF),
+    ENDING_FILE(MOVIE_STAFF2),
+    ENDING_FILE(MOVIE_OPENING),
 };
 s32 g_endingWaitFrames = 0;
 #ifdef RETAIL_ENDING
