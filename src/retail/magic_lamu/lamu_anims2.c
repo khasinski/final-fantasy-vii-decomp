@@ -9,7 +9,7 @@ SPRITE_ANIM(8) g_MagicDustFrames = {
     },
 };
 
-SPRITE_ANIM(4) g_MagicCoronaA = {
+SPRITE_ANIM(4) g_MagicBoltFramesA = {
     SPRITE_ANIM_MARK, 4, {
         SPRITE_FRAME(SPRITE_TRANS, -56, -248, 192, 0, PAGE(1, 896, 0), PALETTE(3), 64, 63, 255, 255),
         SPRITE_FRAME(SPRITE_TRANS, -56, -248, 128, 0, PAGE(1, 896, 0), PALETTE(3), 64, 64, 255, 255),
@@ -18,7 +18,7 @@ SPRITE_ANIM(4) g_MagicCoronaA = {
     },
 };
 
-SPRITE_ANIM(4) g_MagicCoronaB = {
+SPRITE_ANIM(4) g_MagicBoltFramesB = {
     SPRITE_ANIM_MARK, 4, {
         SPRITE_FRAME(SPRITE_TRANS, -56, -248, 192, 0, PAGE(1, 960, 0), PALETTE(5), 64, 63, 255, 255),
         SPRITE_FRAME(SPRITE_TRANS, -56, -248, 128, 0, PAGE(1, 960, 0), PALETTE(5), 64, 64, 255, 255),
@@ -37,7 +37,7 @@ struct {
     SPRITE_FRAME_OF(3) frame8;
     SPRITE_FRAME_OF(2) frame9;
     SPRITE_FRAME_OF(1) frame10;
-} g_MagicOrbFrames = {
+} g_MagicSparkFrames = {
     SPRITE_ANIM_MARK, 11,
     SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(32), -16, -16, 0, 128, PAGE(1, 768, 0), PALETTE(1), 64, 64, 64,
         64),
