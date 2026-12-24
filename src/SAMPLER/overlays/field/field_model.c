@@ -267,7 +267,6 @@ s16 g_FieldSinCosTable[256][2] = {
 void FieldModelLoadBsxTexToVram(FieldModelTexture* textures, u32 count) {
     RECT imageRect;
     RECT clutRect;
-    s32 unused;
     u32 i;
 
     for (i = 0; i < count; i++) {

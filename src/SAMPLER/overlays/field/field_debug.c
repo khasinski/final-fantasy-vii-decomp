@@ -269,7 +269,6 @@ static void FieldDebugRenderPage(s16 pageId) {
 }
 
 static void FieldDebugRenderString(s16 pageId, char* str, s32 x, s32 y) {
-    s32 unused;
     s16 code;
 
     while (*str) {

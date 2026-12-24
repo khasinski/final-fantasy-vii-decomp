@@ -252,19 +252,11 @@
       "count": 1,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
-    "src/SAMPLER/overlays/field/field_bg.c": {
-      "count": 1,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
     "src/SAMPLER/overlays/field/field_camera.c": {
       "count": 2,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },
     "src/SAMPLER/overlays/field/field_debug.c": {
-      "count": 2,
-      "reason": "Unused local variable required to preserve original stack frame size/layout."
-    },
-    "src/SAMPLER/overlays/field/field_model.c": {
       "count": 1,
       "reason": "Unused local variable required to preserve original stack frame size/layout."
     },

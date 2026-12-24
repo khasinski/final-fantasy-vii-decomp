@@ -88,8 +88,6 @@ void FieldBGScrollInit(void) {
 }
 
 void FieldBGScrollUpdate(void) {
-    s32 unused;
-
     switch (g_FieldState.cameraScrollMode) {
     case SCRL_OFF:
     case SCRL_TO_ENTITY_INSTANT:
