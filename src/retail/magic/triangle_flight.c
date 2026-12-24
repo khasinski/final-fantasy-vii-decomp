@@ -71,7 +71,7 @@ void MagicDrawRings(void) {
     }
 }
 
-// The flash in the middle of the rings; it throws a bolt in every frame.
+// The flash in the middle of the rings; it throws a bolt in each of its first twelve frames.
 void MagicDrawFlash(void) {
     MagicTriangleEffect* bolt;
     MagicTriangleEffect* effect = CURRENT_EFFECT;

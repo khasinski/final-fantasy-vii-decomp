@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "toboe.h"
 
-#define FLIGHT_FRAMES 20
 #define STAR_FRAMES 8
 #define END_FRAME 40
 
@@ -24,18 +23,18 @@ void MagicUpdateWaves(void) {
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
-        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
-        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
-        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
+        child->velocity.vx = (effect->velocity.vx - effect->pos.vx) / RING_FRAMES;
+        child->velocity.vy = (effect->velocity.vy - effect->pos.vy) / RING_FRAMES;
+        child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / RING_FRAMES;
         child->scale = 0x800;
     }
-    if (effect->frame == FLIGHT_FRAMES) {
+    if (effect->frame == RING_FRAMES) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = effect->velocity.vy;
         child->pos.vz = effect->velocity.vz;
     }
-    if (effect->frame >= FLIGHT_FRAMES && effect->frame < FLIGHT_FRAMES + STAR_FRAMES) {
+    if (effect->frame >= RING_FRAMES && effect->frame < RING_FRAMES + STAR_FRAMES) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
             child->pos.vx = effect->velocity.vx;
