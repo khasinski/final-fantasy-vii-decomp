@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// A scattered beam: twenty flickering rays and a flare at the muzzle, then sparks all over the
+// A scattered beam: twenty flickering rays and a flare at the muzzle, while sparks burst all over the
 // targets.
 typedef struct {
     s16 startFrame;

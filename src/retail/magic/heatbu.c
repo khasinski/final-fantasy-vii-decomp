@@ -53,7 +53,7 @@ extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
 
-// Flies to its place in the box, then rises, slows down and fades.
+// Flies to its place in the box. On the way it starts to rise, slows down and fades.
 void MagicDrawPuff(void) {
     MagicPuffEffect* effect = CURRENT_EFFECT;
     u8 level;

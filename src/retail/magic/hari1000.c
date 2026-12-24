@@ -139,7 +139,7 @@ void MagicDrawNeedle(void) {
     }
 }
 
-// Thirty needles leave the caster at once, in a cone that is narrow at its tip.
+// Thirty needles leave the caster at once, in a swarm that is long in the middle and thin at its edge.
 void MagicUpdatePath(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     MagicNeedleEffect* child;

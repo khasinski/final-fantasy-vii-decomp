@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
 // One slot for the sparks, the meteors and their spawner.
 typedef struct {
@@ -65,9 +67,9 @@ void MagicDrawMeteorNodes(void) {
             if (!(g_MagicMeteorQuad->flag & GTE_CLIP_FLAGS)) {
                 frame = node->frame;
                 poly->tag = 9 << 24;
-                *(u32*)&poly->r0 = (0x2E << 24) | 0x808080;
-                *(u32*)&poly->u0 = g_MagicMeteorUv[frame].uv0 | (0x7808 << 16);
-                *(u32*)&poly->u1 = g_MagicMeteorUv[frame].uv1 | (0x2C << 16);
+                *(u32*)&poly->r0 = FT4_GREY_TRANS;
+                *(u32*)&poly->u0 = g_MagicMeteorUv[frame].uv0 | (getClut(128, 480) << 16);
+                *(u32*)&poly->u1 = g_MagicMeteorUv[frame].uv1 | (TPAGE(0, 1, 768, 0) << 16);
                 *(u16*)&poly->u2 = g_MagicMeteorUv[frame].uv2;
                 *(u16*)&poly->u3 = g_MagicMeteorUv[frame].uv3;
                 AddPrim(&g_cDb->ot[g_MagicMeteorQuad->otz >> 2], poly);
@@ -88,7 +90,7 @@ void MagicDrawMeteorNodes(void) {
     g_BattlePrim = poly;
 }
 
-// Moves the nodes, the newest first: each takes the place of its parent, and the first of a
+// Swings the nodes, the newest first: each takes over the swing of its parent, a little wider, and the first of a
 // meteor sways at random.
 void MagicMoveMeteorNodes(void) {
     KujataMeteorNode* node = &g_MagicMeteorNodes[g_MagicMeteorNodeCount];

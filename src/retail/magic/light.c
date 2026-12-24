@@ -6,7 +6,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR origin; // turned to face the target. In a flash: its rotation
+    SVECTOR origin; // the point a flash faces, never set. In a flash: its rotation
     s16 pad[3];
     s16 target;
     s16 pad2[2];

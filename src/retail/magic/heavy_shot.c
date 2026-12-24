@@ -4,7 +4,7 @@
 #include "effect_prims.h"
 
 // Heavy Shot (Hvshot): energy gathers at the caster's gun, then hits the target and throws up
-// debris and sparks.
+// debris and dust.
 
 #define CHARGE_FRAME 0
 #define CHARGE_FRAMES 22

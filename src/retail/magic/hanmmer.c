@@ -121,7 +121,7 @@ void MagicDrawDust(void) {
     }
 }
 
-// Nine clouds a frame in a ring around the target while the hammer comes down.
+// Nine clouds a frame in a ring around the target once the hammer is down.
 void MagicUpdateDust(void) {
     MagicDustEffect* effect = (MagicDustEffect*)CURRENT_EFFECT;
     MagicDustEffect* dust;

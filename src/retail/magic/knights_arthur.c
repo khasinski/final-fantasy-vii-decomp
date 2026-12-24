@@ -55,7 +55,7 @@ void MagicDrawArthurBeams(void) {
     }
 }
 
-// King Arthur, the last knight: descends and strikes all targets.
+// King Arthur, the last knight: rises from the depth and strikes all targets.
 s32 MagicUpdateArthur(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightModel* knight = effect->knight;

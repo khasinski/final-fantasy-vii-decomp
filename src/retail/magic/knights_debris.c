@@ -33,7 +33,7 @@ s32 MagicGetGroundHeight(s32 distance) {
     s32 inner;
     s32 outer;
 
-    distance /= 48; // a ring is six of these units wide
+    distance /= 48; // a ring is six of these units wide; MagicUpdateFallingTarget has divided already
     ring = distance / 6;
     if (ring < PORTAL_RINGS) {
         inner = g_MagicPortalMesh->verts[ring][0].vy;
@@ -43,7 +43,8 @@ s32 MagicGetGroundHeight(s32 distance) {
     return 0;
 }
 
-// A bit of the ground, with the colours of the stage picture.
+// A bit of the ground, with a texture from the stage picture. The original takes it from the place of the spawner, so
+// that all bits look the same.
 void MagicDrawDebris(void) {
     KnightDebrisEffect* effect = CURRENT_EFFECT;
     POLY_FT4* poly = g_BattlePrim;

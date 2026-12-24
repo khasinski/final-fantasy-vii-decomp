@@ -724,7 +724,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// A puff of smoke that slows down and falls.
+// A puff of smoke. Its own motion dies down while it is drawn back faster and faster.
 void MagicDrawSmoke(void) {
     IfleetEffect* effect = CURRENT_EFFECT;
 

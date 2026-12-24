@@ -98,8 +98,8 @@ void MagicAddMoonLines(MagicMoonWork* work) {
     }
     work->vertices[0].vx += sway;
     work->vertices[1].vx += sway;
-    clutBase = 0x78080000;
-    tpageBase = 0x2C00FF;
+    clutBase = getClut(128, 480) << 16;
+    tpageBase = TPAGE(0, 1, 768, 0) << 16 | 0xFF;
     for (i = 0; i < MOON_LINES; i++, poly++) {
         sway = 0;
         if (work->swayWidth != 0) {
