@@ -1567,10 +1567,10 @@ class ReleaseTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             source = Path(tmp, "a.c")
 
-            def code(options, release=""):
+            def code(options, release="", demo="PREVIEWS"):
                 source.write_text(options + "int half(int a) { return a / 2; }\n")
                 flags = f"-DRETAIL_{release}" if release else ""
-                env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags, FF7D_OBJ_CACHE="")
+                env = dict(os.environ, FF7D_VERSION=demo, FF7D_CPP_FLAGS=flags, FF7D_OBJ_CACHE="")
                 command = [root / "tools/scripts/cc.sh", source, Path(tmp, "a.o")]
                 subprocess.run(command, env=env, check=True, capture_output=True)
                 return object_code(Path(tmp, "a.o"))[0]
@@ -1582,6 +1582,10 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(code(both, release), plain, release)
             for release in ("JP", "PAL_ES", "PAL_ES_REV1"):
                 self.assertEqual(code(both, release), unoptimized, release)
+            demo = "//! PSYQ=4.0\n//! SAMPLER: PSYQ=4.0 O=0\n"
+            self.assertEqual(code(demo, demo="SAMPLER"), unoptimized)
+            self.assertEqual(code(demo), plain)
+            self.assertEqual(code(demo, "USA", demo="SAMPLER"), plain)
 
     def test_names_of_releases(self):
         """A release that does not exist would be ignored without a word."""
@@ -1594,7 +1598,7 @@ class ReleaseTest(unittest.TestCase):
         for line in (root / "configs/retail/data.txt").read_text().splitlines():
             for place in line.split()[1:] if line[:1] != "#" else ():
                 named.update(place.rpartition("=")[0].split(",") if "=" in place else ())
-        self.assertLessEqual(named, set(BOOT))
+        self.assertLessEqual(named, {*BOOT, "SAMPLER", "PREVIEWS"})
 
 
 class DirectCacheTest(unittest.TestCase):

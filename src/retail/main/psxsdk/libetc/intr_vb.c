@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "common.h"
 #include "psxsdk/types.h"
 #include <libetc.h>

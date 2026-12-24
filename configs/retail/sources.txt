@@ -345,7 +345,6 @@ src/retail/snobo2/finish.c
 src/retail/snobo/draw.c
 src/retail/snobo/rider_model.c
 src/retail/snobo/states.c
-src/retail/main/sprintf.c
 # Library of Sony in the order of the executable. A file whose code fits several places goes beside its neighbours.
 src/retail/main/psxsdk/libspu/s_i.c
 src/retail/main/psxsdk/libspu/s_ini.c
@@ -417,6 +416,7 @@ src/retail/main/psxsdk/libcd/c_015.c
 src/retail/main/psxsdk/libcd/cdread.c
 src/retail/main/psxsdk/libpress/libpress.c
 src/retail/main/psxsdk/libapi/counter.c
+src/retail/main/psxsdk/libc2/sprintf.c
 src/retail/main/psxsdk/libc2/memmove.c
 src/retail/main/psxsdk/libgpu/ext.c
 src/retail/main/psxsdk/libetc/vmode.c

@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "common.h"
 #include "psxsdk/types.h"
 #include <libc.h>
@@ -56,7 +57,12 @@ extern void* startIntrDMA(void);
 
 static IntrEnv intrEnv = {0};
 static IntrTable jtb = {
-    "$Id: intr.c,v 1.73 1995/11/10 05:29:40 suzu Exp $", NULL, setIntr, startIntr, stopIntr, NULL, restartIntr, &intrEnv,
+#ifdef VERSION_SAMPLER
+    "$Id: intr.c,v 1.71 1995/08/29 11:01:44 suzu Exp $",
+#else
+    "$Id: intr.c,v 1.73 1995/11/10 05:29:40 suzu Exp $",
+#endif
+    NULL, setIntr, startIntr, stopIntr, NULL, restartIntr, &intrEnv,
 };
 static IntrTable* jtbp = &jtb;
 static volatile u_short* i_reg = (u_short*)0x1F801070;

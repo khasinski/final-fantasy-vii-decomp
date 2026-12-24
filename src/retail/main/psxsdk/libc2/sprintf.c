@@ -1,4 +1,4 @@
-//! PSYQ=3.5 CC1=2.6.3
+//! PSYQ=3.5
 #include "common.h"
 
 // libc2 sprintf.

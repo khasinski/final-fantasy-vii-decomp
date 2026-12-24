@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libcd_private.h"
 #include <libetc.h>
 
@@ -99,12 +100,14 @@ int cd_read_retry(int mode) {
     return ReadAttr.remaining;
 }
 
+#ifndef VERSION_SAMPLER // added after the library of the sampler
 void CdReadBreak(void) {
     ReadAttr.remaining = 0;
     CdSyncCallback(ReadAttr.sync_callback);
     CdReadyCallback(ReadAttr.ready_callback);
     CdControl(CdlPause, NULL, NULL);
 }
+#endif
 
 int CdRead(int sectors, u_long* buf, int mode) {
     ReadAttr.mode = mode;

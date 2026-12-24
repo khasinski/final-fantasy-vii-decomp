@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 // Provenance: psyz (decomp/src/libgte/ratan.c), see docs/sdk-sources.md.
 
 extern short ratan_tbl[];

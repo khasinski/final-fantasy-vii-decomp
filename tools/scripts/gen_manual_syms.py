@@ -41,6 +41,9 @@ def main() -> int:
     objs = [obj / (str(c.relative_to(src)) + ".o") for c in sorted(src.rglob("*.c"))]
     asm = ROOT / "build" / version / "asm" / version / ("main" if module == "main" else f"overlays/{module}")
     objs += sorted(asm.rglob("*.o"))
+    if module == "main":  # the files of Sony's library are shared with the releases
+        script = (ROOT / "linkers" / version / "main.ld").read_text()
+        objs += [ROOT / o for o in sorted(set(re.findall(r"build/\w+/src/retail/[^ ()]*\.c\.o", script)))]
     text = subprocess.run([nm, *map(str, objs)], capture_output=True, text=True, check=True).stdout
     names = set(re.findall(r"^\s+U (\w+)$", text, re.M))
     common = set(re.findall(r"^\w+ [Cc] (\w+)$", text, re.M))

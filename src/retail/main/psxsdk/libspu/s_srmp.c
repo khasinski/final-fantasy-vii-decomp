@@ -1,4 +1,5 @@
 //! PSYQ=3.5
+//! SAMPLER: PSYQ=3.3
 #include "libspu_private.h"
 
 static inline void copyReverbEntry(char* dst, char* src, size_t size) {
@@ -11,10 +12,17 @@ long SpuSetReverbModeParam(SpuReverbAttr* attr) {
     struct rev_param_entry entry;
     u32 mode;
     u16 cnt;
+#ifdef VERSION_SAMPLER // the older library does not clear wasEnabled
+    int wasEnabled;
+    int clearWorkArea = 0;
+    int setMode = 0;
+    int setDelay = 0;
+#else
     int wasEnabled = 0;
     int setMode = 0;
     int setDelay = 0;
     int clearWorkArea = 0;
+#endif
     int setFeedback = 0;
     u32 mask = attr->mask;
     int setAll = attr->mask == 0;

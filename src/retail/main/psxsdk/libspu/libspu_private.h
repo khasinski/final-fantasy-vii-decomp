@@ -38,6 +38,13 @@
 #define SPU_REV_ATTR_VLIN (1u << 30)
 #define SPU_REV_ATTR_VRIN (1u << 31)
 
+// The most that SpuRead and SpuWrite transfer, in bytes
+#ifdef VERSION_SAMPLER
+#define SPU_MAX_TRANSFER 0x7F000
+#else
+#define SPU_MAX_TRANSFER 0x7EFF0
+#endif
+
 #define DMA_TIMEOUT 0xF00U
 #define DMA_BLOCK_SIZE 64 // in bytes
 

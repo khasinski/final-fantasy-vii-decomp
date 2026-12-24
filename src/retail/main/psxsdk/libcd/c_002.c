@@ -1,4 +1,4 @@
-//! PSYQ=3.5
+//! PSYQ=3.5 COMM=true
 #include "libcd_private.h"
 
 void (*StFunc1)(void), (*StFunc2)(void);

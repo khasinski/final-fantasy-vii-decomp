@@ -24,8 +24,9 @@ Nearly all of the game is C. Still assembly:
   emits, keep variables among the code, or leave wait slots empty that it would fill. The field model functions
   may have been C; what we have for them comes close but is not identical. They are modules
   of their own, the `.s` files next to the C.
-- Sony's library. It is split from the executable at build time; the few parts that had to be C are in
-  `src/<VERSION>/main/psxsdk/`.
+- Sony's assembly in its library, split from the executable at build time. The C files of the library are the ones of
+  the releases, `src/retail/main/psxsdk/`. The library of `SAMPLER` is older: some files have parts for
+  `VERSION_SAMPLER`, and the files that differ too much are still split from the executable.
 
 `KawaiSetColorToPartPktsBelowLvl` (`PREVIEWS`) has a variable tied to a register in two of its loops, because no
 ordinary form was found that gives the same bytes. `KawaiGradientColor` (`PREVIEWS`) names four registers: they carry
