@@ -180,7 +180,7 @@ void MagicDrawRay(void) {
     }
 }
 
-// A ring that tumbles around the weapon, grows and fades.
+// A sphere that tumbles around the weapon, grows and fades.
 void MagicDrawSphere(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

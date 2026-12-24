@@ -21,7 +21,7 @@ static inline s16 CondorCheckNavTri(s16 index, s16 x, s16 y) {
     if (mapY > tri->maxY) {
         return -1;
     }
-    if (CondorPointInTri(tri, x, y) != 0) {
+    if (CondorPointOutsideTri(tri, x, y) != 0) {
         return -1;
     }
     return index;

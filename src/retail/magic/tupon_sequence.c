@@ -114,7 +114,7 @@ void MagicUpdateSequence(void) {
             if (frame == 0) {
                 BattleEffectRegister(MagicSpawnFallingGround);
                 BattleEffectRegister(MagicDrawHoles);
-                BattleEffectRegister(MagicWhitenSky);
+                BattleEffectRegister(MagicBlackenSky);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x223, 0x224, 0x225);
             }
             if (frame == 10 && g_BattleHitTargetMask != 0) {

@@ -5,7 +5,7 @@ extern ModelRenderDesc g_MagicGlobeDesc;
 extern MATRIX g_MagicGlobeMat;
 
 // One colour behind the face
-void MagicDrawBgFlash(void) {
+void MagicDrawFaceBg(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
 
     AddPrim(OT_BACK, &g_MagicBgTiles[g_MagicBgFlip]);

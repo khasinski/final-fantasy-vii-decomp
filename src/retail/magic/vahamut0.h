@@ -225,7 +225,7 @@ void MagicDrawBeamShaft(void);
 void MagicDrawShock(void);
 void MagicDrawShockGlow(void);
 void MagicDrawFace(void);
-void MagicDrawBgFlash(void);
+void MagicDrawFaceBg(void);
 void MagicDrawGleam(void);
 void MagicDrawGlobe(void);
 void MagicDrawColumn(void);

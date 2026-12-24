@@ -28,7 +28,7 @@ static inline s32 CondorAngleOutside(s16 angle, s16 side, s16 otherSide) {
 }
 
 // The result is 0 for a point in the triangle. It looks at the point from two of the corners.
-s16 CondorPointInTri(CondorNavTri* tri, s16 x, s16 y) {
+s16 CondorPointOutsideTri(CondorNavTri* tri, s16 x, s16 y) {
     SVECTOR point;
     SVECTOR* corner;
 
@@ -71,7 +71,7 @@ s16 CondorFindNav(CondorUnit* unit) {
         if (oy < tri->minY || oy > tri->maxY) {
             continue;
         }
-        if (CondorPointInTri(tri, x, y) == 0) {
+        if (CondorPointOutsideTri(tri, x, y) == 0) {
             unit->angle.vx = tri->angleX;
             unit->angle.vz = tri->angleZ;
             return i;

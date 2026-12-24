@@ -165,7 +165,7 @@ void MagicUpdateSequence(void) {
                 event->buffer = g_MagicFile;
                 BattleScreenFlashOut(6);
                 BattleEffectRegister(MagicDrawFace);
-                BattleEffectRegister(MagicDrawBgFlash);
+                BattleEffectRegister(MagicDrawFaceBg);
                 BattleEffectRegister(MagicDrawGleam);
             }
             if (frame == 25) {

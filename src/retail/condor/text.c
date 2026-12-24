@@ -123,7 +123,7 @@ void CondorUploadName(s16 type, s16 index) {
 
     out = 0;
 #ifdef CONDOR_WIDE_TEXT
-    // The word for no unit is there all the time.
+    // The "Yes / No" confirmation prompt is pre-uploaded by CondorUploadYesNo.
     if (type != -1) {
 #else
     if (type == -1) {
