@@ -8,15 +8,6 @@
 #define HAND_BONE 30 // of the third and the ninth knight
 
 typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    KnightModel* knight;
-    s16 pad18[4];
-} KnightEffect;
-
-typedef struct {
     SVECTOR v;
     MATRIX mat;
 } KnightTurnWork;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3
 #include "condor.h"
 
-// Which of the soldiers is in front at an angle.
+// Which of the soldiers is in front at an angle. Without the copy of the parameter the code is another one.
 static inline s16 CondorRingPlace(s16 value) {
     s16 angle;
     s16 place;

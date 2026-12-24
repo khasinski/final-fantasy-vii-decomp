@@ -1,7 +1,7 @@
 #ifndef MAGIC_MOD_H
 #define MAGIC_MOD_H
 
-#include "effect.h"
+#include "play_sound.h"
 
 typedef struct {
     s16 startFrame;
@@ -11,7 +11,7 @@ typedef struct {
     s16 angle;
     s16 type;
     s16 radius;
-    s16 step; // or the frame of arrival
+    s16 step; // or the frame of arrival; of a ring: its picture
     s16 target;
     s16 caster;
 } MagicSerpentEffect;

@@ -1,8 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "props.h"
+#include <libc.h>
 
-s32 rand(void);
 void SnowPropFlyAway(SnowProp* prop);
 void SnowPropFallen(SnowProp* prop);
 
@@ -42,9 +42,7 @@ void SnowPropFlyAway(SnowProp* prop) {
 
 #ifndef SNOW_SECOND_COURSE
 void SnowPropFallen(SnowProp* prop) {
-    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
-        prop->active = 0;
-    }
+    SnowFadeAfterHit(prop);
 }
 
 void SnowPropJumpBob(SnowProp* prop) {

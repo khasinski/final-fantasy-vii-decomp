@@ -1,12 +1,16 @@
+#ifndef MAGIC_ENERGY_H
+#define MAGIC_ENERGY_H
+
 #include "effect.h"
 
+// One layout for the tasks of energy, hado and ho_den.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // the controller keeps the position of the target here
-    s16 angle;
-    s16 shape;
+    SVECTOR velocity; // of the attack: where the target is; of a spark: its rotation
+    s16 angle; // of the debris
+    s16 picture; // of the debris and the sparks
     s16 length;
     s16 unused1A; // set, but nothing reads it
     s16 target;
@@ -25,4 +29,6 @@ void MagicDrawFlash(void);
 void MagicDrawBeam(void);
 void MagicDrawBeamHead(void);
 void MagicUpdateEnergy(void);
-void MagicRandomOffset(s32 base, s32 range, SVECTOR* out);
+void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
+
+#endif

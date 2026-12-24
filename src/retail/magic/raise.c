@@ -22,8 +22,8 @@ typedef struct {
     s16 angle;
     s16 size; // of the smoke: how far it spreads
     s16 growth; // of the smoke: twice as much; of the light: how many extra feathers there are
-    s16 speed;
-    s16 rise;
+    s16 speed; // of a ring: its height
+    s16 rise; // of a ring: how fast it gets flat
     s16 pad16[5];
 } MagicRaiseEffect;
 
@@ -324,7 +324,7 @@ void MagicDrawFeather(void) {
     }
 }
 
-// A ring of light that opens and sinks into the ground.
+// A ring of light that widens, gets flat and fades.
 void MagicDrawRing(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -371,7 +371,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// The stage and everyone but the targets fade out while the angel is there.
+// The stage and all models grow dark. The targets come into sight while the angel is there, the rest at the end.
 void MagicFadeOthers(void) {
     MagicRaiseEffect* effect;
     s32 level;

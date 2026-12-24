@@ -27,7 +27,7 @@ void SnowUpdatePose(void) {
         SnowBlend(g_SnowPoseFrom.values, g_SnowPoseTo.values, g_SnowPose.values, g_SnowScriptData->poseComponents,
                   weight);
 #else
-        SnowBlend(g_SnowPoseFrom.values, g_SnowPoseTo.values, g_SnowPose.values, 57, weight);
+        SnowBlend(g_SnowPoseFrom.values, g_SnowPoseTo.values, g_SnowPose.values, SNOW_POSE_ANGLES, weight);
 #endif
         SnowBlend(&g_SnowOffsetFrom.vx, &g_SnowOffsetTo.vx, &g_SnowOffset.vx, 3, weight);
     }
@@ -48,5 +48,5 @@ void SnowResetScript(void) {
 }
 
 #ifdef SNOW_VARIABLE_POSE
-void SnowPullTrigger(s32 slot) { g_SnowTriggerPending[slot] = 1; }
+void SnowPullTrigger(s32 trigger) { g_SnowTriggerPending[trigger] = 1; }
 #endif

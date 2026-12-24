@@ -6,10 +6,21 @@ extern SpriteRenderDesc g_MagicSpark;
 extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
-extern s32* g_MagicPageTask;
+extern MagicArcEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 void MagicSelectPage(void);
+
+// The life of an arc, in frames
+#define ARC_BRIGHT_FRAME 7
+#define ARC_SHRINK_FRAME 11 // from here it loses one piece a frame
+#define ARC_SPARK_FRAMES 4
+#define ARC_WAIT_FRAMES 5
+#define ARC_END_FRAMES 8
+
+#define TARGET_MAX_RADIUS 1266
+#define ARC_MAX_PIECES 32
+#define SPIKE_COUNT 40
 
 void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color);
 void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width);
@@ -42,23 +53,23 @@ void MagicUpdateArc(void) {
     case ARC_FADE_IN:
         arc->first = 0;
         color = effect->frame * 0x60606;
-        if (effect->frame >= 7) {
+        if (effect->frame >= ARC_BRIGHT_FRAME) {
             effect->state = ARC_HOLD;
         }
         break;
     case ARC_HOLD:
         color = 0x303030;
         arc->first = 0;
-        if (effect->frame >= 11) {
+        if (effect->frame >= ARC_SHRINK_FRAME) {
             effect->state = ARC_SHRINK;
         }
         break;
     case ARC_SHRINK:
         color = 0x303030;
-        arc->first = effect->frame - 11;
+        arc->first = effect->frame - ARC_SHRINK_FRAME;
         if (arc->count == arc->first) {
             effect->state = ARC_SPARK;
-            effect->timer = effect->frame + 4;
+            effect->timer = effect->frame + ARC_SPARK_FRAMES;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
         }
         break;
@@ -77,7 +88,7 @@ void MagicUpdateArc(void) {
         }
         if (effect->frame >= effect->timer) {
             effect->state = ARC_WAIT;
-            effect->timer += 5;
+            effect->timer += ARC_WAIT_FRAMES;
         }
         break;
     case ARC_WAIT:
@@ -89,7 +100,7 @@ void MagicUpdateArc(void) {
         if (!g_BattlePaused) {
             BattleQueueTargetImpact(effect->target);
             effect->state = ARC_END;
-            effect->timer += 8;
+            effect->timer += ARC_END_FRAMES;
         }
         break;
     case ARC_END:
@@ -109,7 +120,7 @@ void MagicUpdateArc(void) {
     }
 }
 
-// Thin triangles shoot out in all directions from where the arc begins now.
+// Thin triangles shoot upwards and to all sides from where the arc begins now.
 void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
     POLY_G3* prim;
     s32 length;
@@ -120,7 +131,7 @@ void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
     SetTransMatrix(&g_BattleWorldView.m);
     prim = g_MagicPrimBuffer;
     first = arc->first;
-    for (i = 0; i < 40; i++) {
+    for (i = 0; i < SPIKE_COUNT; i++) {
         work->vectors[0].vx = rand() % 0x1000 - 0x800;
         work->vectors[0].vy = -(rand() % 0x800);
         work->vectors[0].vz = rand() % 0x1000 - 0x800;
@@ -182,7 +193,7 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
         return;
     }
     mode = g_MagicPrimBuffer;
-    SetDrawMode(mode, 0, 1, 0x20, NULL);
+    SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);
     addPrim(&g_cDb->ot[otz], mode);
     mode++;
     prim = (POLY_F4*)mode;
@@ -198,7 +209,7 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
         addPrim(&g_cDb->ot[otz], prim);
     }
     mode = (DR_MODE*)prim;
-    SetDrawMode(mode, 0, 1, 0x40, NULL);
+    SetDrawMode(mode, 0, 1, BLEND_SUBTRACT, NULL);
     addPrim(&g_cDb->ot[otz], mode);
     mode++;
     g_MagicPrimBuffer = mode;
@@ -227,6 +238,7 @@ void MagicProjectArcNode(ArcWork* work, ArcNode* node, s16 width) {
     gte_stotz(&work->otz);
 }
 
+// Nothing in this effect calls it.
 void MagicDrawLine(ArcWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* prim;
 
@@ -244,7 +256,7 @@ void MagicDrawLine(ArcWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     g_MagicPrimBuffer = prim;
 }
 
-// The arc swings to one side of the straight way to the target, as a sine wave.
+// The arc swings around the straight way to the target as a sine wave, first to a random side.
 void MagicStartArc(s32 target, s32 caster) {
     ArcWork* work = ARC_WORK;
     MagicArcEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateArc)];
@@ -257,8 +269,8 @@ void MagicStartArc(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 0xE0;
-    if (radius > 0x4F2) {
-        radius = 0x4F2;
+    if (radius > TARGET_MAX_RADIUS) {
+        radius = TARGET_MAX_RADIUS;
     }
     effect->radius = radius;
     effect->size = (radius << 12) / 300;
@@ -298,8 +310,8 @@ void MagicStartArc(s32 target, s32 caster) {
     work->vectors[1].vz = (arc->direction.vz * work->lastOtz) >> 12;
     work->vectors[2] = arc->side;
     count = i / work->lastOtz + 1;
-    if (count > 32) {
-        count = 32;
+    if (count > ARC_MAX_PIECES) {
+        count = ARC_MAX_PIECES;
     }
     arc->count = count;
     count++;
@@ -325,7 +337,7 @@ void MagicStartArc(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicStartArc);
     g_MagicCasterPos.pad = false;

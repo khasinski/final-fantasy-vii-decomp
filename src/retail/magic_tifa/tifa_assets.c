@@ -91,8 +91,8 @@ s32 g_MagicHeavenRingModel[] = {
 #include "magic_tifa/g_MagicHeavenRingModel.inc"
 };
 
-s32 g_TifaUnusedModel1[] = {
-#include "magic_tifa/g_TifaUnusedModel1.inc"
+s32 g_TifaUnusedGlareModel[] = {
+#include "magic_tifa/g_TifaUnusedGlareModel.inc"
 };
 
 s32 g_TifaDebrisModel1[] = {

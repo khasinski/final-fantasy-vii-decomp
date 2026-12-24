@@ -12,14 +12,14 @@ s32 CondorUpdatePicture(void) {
         VSync(0);
         SetDispMask(0);
 
-        setRECT(&g_CondorUploadRect, 0x140, 0, 0xA0, 0xDC);
+        setRECT(&g_CondorUploadRect, CONDOR_MAP_VRAM_X, 0, 0xA0, 0xDC);
         g_CondorCamX = g_CondorSavedCamX;
         g_CondorCamY = g_CondorSavedCamY;
-        LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
+        LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_PIXELS));
         DrawSync(0);
 
         setRECT(&g_CondorUploadRect, 0, CONDOR_MAP_CLUT_Y, 0x100, 1);
-        LoadImage(&g_CondorUploadRect, (u32*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
+        LoadImage(&g_CondorUploadRect, (u_long*)(CONDOR_SAVED_PICTURE + CONDOR_CLUT));
         DrawSync(0);
 
         g_CondorSubMode = CONDOR_MODE_BATTLE;

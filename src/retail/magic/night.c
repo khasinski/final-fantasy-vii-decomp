@@ -1,6 +1,27 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "night.h"
 
+// Of the attack
+#define FLASH_FRAME 13
+#define FLASH_FADE_FRAME 15
+#define PILLAR_FRAME 21
+#define SMOKE_FRAME 36
+#define RING_FRAME 50
+#define SMOKE_END_FRAME 57
+#define SOUL_FRAME 60
+#define HIT_FRAME 65 // the rings end
+#define LIGHTEN_FRAME 77
+#define ATTACK_FRAMES 85
+
+#define SOUL_FADE_FRAME 20
+#define SOUL_FRAMES 28
+#define PILLAR_RISE_FRAMES 22
+#define PILLAR_FADE_FRAME 24
+#define PILLAR_FRAMES 36
+
+#define SMOKE_MAX_SPREAD 1266
+#define TARGET_MAX_RADIUS 1900
+
 // The color of a glowing ring runs from one pair to the next during its life.
 #define SET_RING_COLORS(r0, g0, b0, r1, g1, b1)                                                                        \
     work->color.r = r0;                                                                                                \
@@ -10,7 +31,7 @@
     work->farColor.g = g1;                                                                                             \
     work->farColor.b = b1
 
-// A soul that circles up around the pillar and leaves smaller pictures behind.
+// A soul that circles up around the pillar and leaves pictures behind.
 void MagicDrawSoul(void) {
     MagicNightEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -77,7 +98,7 @@ void MagicDrawSoul(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    desc = NIGHT_MODEL;
+    desc = SCRATCH_MODEL;
     desc->model = g_MagicSoulModel;
     desc->flags = MODEL_SEMI_TRANS | MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
@@ -87,8 +108,8 @@ void MagicDrawSoul(void) {
     if (effect->frame < 4) {
         desc->color = 0x1000 - (effect->frame * 0x200);
         level = effect->frame * 14;
-    } else if (effect->frame >= 20) {
-        n = effect->frame - 20;
+    } else if (effect->frame >= SOUL_FADE_FRAME) {
+        n = effect->frame - SOUL_FADE_FRAME;
         desc->color = n * 0x200;
         level = 112 - n * 14;
     } else {
@@ -109,7 +130,7 @@ void MagicDrawSoul(void) {
         n++;
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSoul, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
-    if (effect->frame >= 28) {
+    if (effect->frame >= SOUL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -217,24 +238,24 @@ void MagicDrawPillar(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    NIGHT_MODEL->model = g_MagicPillarModel;
-    NIGHT_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    NIGHT_MODEL->uvOffset = 0;
-    NIGHT_MODEL->color = 128;
-    NIGHT_MODEL->tpage = 0x20;
-    NIGHT_MODEL->clut = 0;
-    if (effect->frame >= 24) {
-        NIGHT_MODEL->color -= (effect->frame - 24) * 10;
+    SCRATCH_MODEL->model = g_MagicPillarModel;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
+    if (effect->frame >= PILLAR_FADE_FRAME) {
+        SCRATCH_MODEL->color -= (effect->frame - PILLAR_FADE_FRAME) * 10;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(NIGHT_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= 36) {
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= PILLAR_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
         effect->angle += effect->spin;
         effect->spin -= effect->spin >> 6;
         effect->width += effect->widthGrowth;
-        if (effect->frame < 22) {
+        if (effect->frame < PILLAR_RISE_FRAMES) {
             effect->height += effect->heightGrowth;
         }
         if (effect->frame == 0) {
@@ -257,31 +278,31 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame >= 13 && effect->frame < 21) {
-        if (effect->frame == 13) {
+    if (effect->frame >= FLASH_FRAME && effect->frame < PILLAR_FRAME) {
+        if (effect->frame == FLASH_FRAME) {
             BattleFixedPointRampInit(1);
         }
-        if (effect->frame == 15) {
+        if (effect->frame == FLASH_FADE_FRAME) {
             BattleFixedPointRampReconfigure(2);
         }
     }
-    if (effect->frame == 21) {
+    if (effect->frame == PILLAR_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos = effect->pos;
         child->pos.vy = 0;
         child->angle = 0;
         child->spin = 0x120;
         child->width = (effect->size << 12) / 655;
-        child->widthGrowth = (child->width >> 1) / 22;
+        child->widthGrowth = (child->width >> 1) / PILLAR_RISE_FRAMES;
         child->height = 0;
         child->heightGrowth = child->width / 3;
         child->heightGrowth /= 11;
     }
-    if (effect->frame >= 36 && effect->frame < 57) {
+    if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_END_FRAME) {
         spread = effect->size / 3 * 2;
         size = spread;
-        if (size > 0x4F2) {
-            size = 0x4F2;
+        if (size > SMOKE_MAX_SPREAD) {
+            size = SMOKE_MAX_SPREAD;
         }
         size <<= 4;
         for (i = 0; i < 2; i++) {
@@ -294,7 +315,7 @@ void MagicUpdateAttack(void) {
             child->growth = (rand() % 3) << 6;
         }
     }
-    if (effect->frame >= 50 && effect->frame < 65 && (effect->frame & 1)) {
+    if (effect->frame >= RING_FRAME && effect->frame < HIT_FRAME && (effect->frame & 1)) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
         child->pos = effect->pos;
         child->angle = rand() % 0x1000;
@@ -309,7 +330,7 @@ void MagicUpdateAttack(void) {
         child->growth = size >> 4;
         child->duration = rand() % 9 + 17;
     }
-    if (effect->frame == 60) {
+    if (effect->frame == SOUL_FRAME) {
         spread = effect->size + (effect->size >> 1);
         for (i = 0; i < SOUL_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSoul)];
@@ -334,11 +355,11 @@ void MagicUpdateAttack(void) {
             g_MagicTrails[i].last = -1;
         }
     }
-    if (effect->frame == 50) {
+    if (effect->frame == RING_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0x16A);
-    } else if (effect->frame == 60) {
+    } else if (effect->frame == SOUL_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x17B);
-    } else if (effect->frame == 85) {
+    } else if (effect->frame == ATTACK_FRAMES) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0);
     }
     if (effect->frame < 6) {
@@ -346,14 +367,14 @@ void MagicUpdateAttack(void) {
         level = effect->frame * 341;
     } else {
         level = 0x800;
-        if (effect->frame >= 77) {
-            level = 0x800 - ((effect->frame - 77) * 0x100);
+        if (effect->frame >= LIGHTEN_FRAME) {
+            level = 0x800 - ((effect->frame - LIGHTEN_FRAME) * 0x100);
         }
     }
-    if (effect->frame == 65) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(g_MagicFirstTarget);
     }
-    if (effect->frame >= 85) {
+    if (effect->frame >= ATTACK_FRAMES) {
         level = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -371,10 +392,10 @@ void MagicBeginAnimation(void) {
     effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
     radius = g_BattleModels[g_MagicFirstTarget].collisionRadius + 0x1B0;
-    if (radius > 0x76C) {
-        radius = 0x76C;
+    if (radius > TARGET_MAX_RADIUS) {
+        radius = TARGET_MAX_RADIUS;
     }
     effect->size = radius;
-    NIGHT_MODEL->model = g_MagicPillarModel;
-    MagicWrapPillar(NIGHT_MODEL);
+    SCRATCH_MODEL->model = g_MagicPillarModel;
+    MagicWrapPillar(SCRATCH_MODEL);
 }

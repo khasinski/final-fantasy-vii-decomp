@@ -23,7 +23,7 @@ void SnowRestorePosition(void) {
 void SnowLoadSegmentOrigin(void) {
     SnowPoint* point = &g_SnowCourse->points[g_SnowSegment];
 
-    g_SnowCamPos.x = point->x;
-    g_SnowCamPos.y = point->y;
-    g_SnowCamPos.z = point->z;
+    g_SnowViewOrigin.x = point->x;
+    g_SnowViewOrigin.y = point->y;
+    g_SnowViewOrigin.z = point->z;
 }

@@ -3,16 +3,17 @@
 
 #include "effect.h"
 
-// The main ray and those from the sides.
+// The slot of the rays, their impacts and what starts them.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[2];
-    s16 depthBias;
+    SVECTOR rot; // or the speed of a piece
+    s16 target;
+    s16 scale; // or the turn of a piece about X
+    s16 depthBias; // or its turn about Y
     s16 pad1A[3];
-} SBeamRayEffect;
+} SBeamEffect;
 
 extern ModelRenderDesc g_MagicBeamModel;
 extern ModelRenderDesc g_MagicCoreModel;

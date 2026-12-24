@@ -40,6 +40,11 @@ def drop_missing(plan, name):
             if source.startswith("src/") and not Path(source).exists():
                 print(f"{name}: dropped {source}, run discover to map its successor")
                 del plan[part][source]
+    for module, units in plan.get("effects", {}).items():
+        for unit in list(units):
+            if not Path(f"src/retail/magic/{unit}.c").exists():
+                print(f"{name}: dropped {module}/{unit}, run discover to map its successor")
+                del units[unit]
 
 
 def main():

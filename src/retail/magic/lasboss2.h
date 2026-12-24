@@ -1,7 +1,7 @@
 #ifndef RETAIL_MAGIC_LASBOSS2_H
 #define RETAIL_MAGIC_LASBOSS2_H
 
-#include "effect.h"
+#include "play_sound.h"
 
 #define STAR_COUNT 100
 
@@ -10,7 +10,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR targetPos; // of the scene
-    s16 kind;
+    s16 kind; // of a cloud and a glow: the picture; of a swirl: how fast it turns
     s16 pad16;
     s16 scale;
     s16 level;

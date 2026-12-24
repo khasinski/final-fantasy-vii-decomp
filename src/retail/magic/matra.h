@@ -11,6 +11,8 @@
 #define MISSILE_UNUSED 6
 #endif
 #define MISSILES_PER_TARGET 8
+#define TARGET_MAX_RADIUS 1266
+#define CASTER_MAX_RADIUS 1900
 
 typedef struct {
     s16 startFrame;
@@ -47,7 +49,7 @@ typedef struct {
     s32 swing;
     s32 acceleration;
     s32 swingGrowth;
-    s32 distance;
+    s32 distance; // to the goal, squared
     s32 held; // of Reazer: frames since the bolt was made to linger
     s32 pad1C[2];
     SVECTOR pos;
@@ -56,7 +58,7 @@ typedef struct {
     VECTOR direction; // pad holds the phase of the swing
     VECTOR side;      // pad holds the speed of the phase
     VECTOR aim;       // pad holds how fast that slows down
-    s32 reach;
+    s32 reach; // how near the goal it counts as a hit, squared
     s32 write;
     s32 read;
     SVECTOR trail[MISSILE_TRAIL]; // pad marks the points in use
@@ -92,11 +94,9 @@ typedef struct {
     MATRIX view;
     VECTOR direction;
     s32 padD0[3];
-    s32 length;
+    s32 length; // of the last piece, squared
     VECTOR axis;
 } MagicTubeWork;
-
-#define MATRA_MODEL ((ModelRenderDesc*)0x1F800000)
 
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
@@ -116,7 +116,7 @@ extern MagicMatraTarget g_MagicMatraTargets[6];
 extern s32 g_MagicOrder[6];
 extern s32 g_MagicOrderIndex;
 extern s32 g_MagicPhase;
-extern s16* g_MagicPageTask;
+extern MagicMatraEffect* g_MagicPageTask;
 extern u_long g_MagicTexture[];
 
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);

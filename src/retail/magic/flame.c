@@ -264,19 +264,23 @@ void MagicUpdateMuzzles(void) {
 }
 
 // A stream from one hand of the caster to a target.
-#define ATTACH_STREAM(function, hand)                                                                                  \
-    void function(s32 target, s32 caster) {                                                                            \
-        SVECTOR targetPos;                                                                                             \
-        SVECTOR pos; /* unused: left over, START_SWEEP in flame_start.c gets the caster in it */                       \
-        MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];                     \
-                                                                                                                       \
-        effect->startFrame = target;                                                                                   \
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &targetPos);                              \
-        BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);                         \
-        effect->direction.vx = targetPos.vx - effect->pos.vx;                                                          \
-        effect->direction.vy = targetPos.vy - effect->pos.vy;                                                          \
-        effect->direction.vz = targetPos.vz - effect->pos.vz;                                                          \
-    }
+static inline void AttachStream(s32 target, s32 caster, s32 hand) {
+    SVECTOR targetPos;
+    SVECTOR pos; // unused: left over, START_SWEEP in flame_start.c gets the caster in it
+    MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
-ATTACH_STREAM(MagicAttachRight, RIGHT_HAND)
-ATTACH_STREAM(MagicAttachLeft, LEFT_HAND)
+    effect->startFrame = target;
+    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &targetPos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);
+    effect->direction.vx = targetPos.vx - effect->pos.vx;
+    effect->direction.vy = targetPos.vy - effect->pos.vy;
+    effect->direction.vz = targetPos.vz - effect->pos.vz;
+}
+
+void MagicAttachRight(s32 target, s32 caster) {
+    AttachStream(target, caster, RIGHT_HAND);
+}
+
+void MagicAttachLeft(s32 target, s32 caster) {
+    AttachStream(target, caster, LEFT_HAND);
+}

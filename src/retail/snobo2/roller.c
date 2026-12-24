@@ -9,10 +9,14 @@ enum { ROLLER_RUNNER, ROLLER_TURN_SHIFT, ROLLER_SPEED_SHIFT };
 void SnowRollerThrown(SnowProp* prop);
 void SnowRoller(SnowProp* prop, SnowDrawWork* work);
 
-SnowPropInit g_SnowRollerInit = SNOW_PROP(0xE9, 0, 0, SNOW_DRAW_G3, 0x60, 0xC0, 0xA0,
-                                          SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowRoller);
-SnowPropInit g_SnowRunnerInit = SNOW_PROP(0xC9, 0xCB, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
-s16 g_SnowRunFrames[6] = {0xCB, 0xCC, 0xCD, 0xCB, 0xCE, 0xCF};
+SnowPropInit g_SnowRollerInit = SNOW_PROP(SNOW_MODEL_ROLLER, 0, 0, SNOW_DRAW_G3, 0x60, 0xC0, 0xA0,
+                                          SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowRoller);
+SnowPropInit g_SnowRunnerInit =
+    SNOW_PROP(SNOW_MODEL_RUNNER, SNOW_MODEL_LEGS, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
+s16 g_SnowRunFrames[6] = {
+    SNOW_MODEL_LEGS, SNOW_MODEL_LEGS + 1, SNOW_MODEL_LEGS + 2,
+    SNOW_MODEL_LEGS, SNOW_MODEL_LEGS + 3, SNOW_MODEL_LEGS + 4,
+};
 
 void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
     SnowProp* ball;
@@ -20,21 +24,21 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
 
     if (!g_SnowTimeTrial) {
         if (spot->large) {
-            g_SnowRollerInit.model = 0xE8;
+            g_SnowRollerInit.model = SNOW_MODEL_ROLLER_LARGE;
             g_SnowRollerInit.hitRadius = 0xA0;
             g_SnowRollerInit.hitAbove = 0x100;
             g_SnowRollerInit.hitBelow = 0xE0;
         } else {
-            g_SnowRollerInit.model = 0xE9;
+            g_SnowRollerInit.model = SNOW_MODEL_ROLLER;
             g_SnowRollerInit.hitRadius = 0x60;
             g_SnowRollerInit.hitAbove = 0xC0;
             g_SnowRollerInit.hitBelow = 0xA0;
         }
-        SnowPlaceInit(&g_SnowRollerInit, section, (SnowSpot*)spot);
+        SnowPlaceInit(&g_SnowRollerInit, section, &spot->spot);
         ball = SnowSpawnPropAs(section, &g_SnowRollerInit, SNOW_PROP_ACTIVE);
-        ball->init.pos.vy += spot->large ? -0x80000 : -0x40000;
-        g_SnowRunnerInit.pos.vy = ball->init.pos.vy + (spot->large ? -0x80000 : -0x40000);
-        g_SnowRunnerInit.rot.vy = spot->angle;
+        ball->init.pos.vy += spot->large ? -SNOW_UNITS(128) : -SNOW_UNITS(64);
+        g_SnowRunnerInit.pos.vy = ball->init.pos.vy + (spot->large ? -SNOW_UNITS(128) : -SNOW_UNITS(64));
+        g_SnowRunnerInit.rot.vy = spot->spot.angle;
         runner = SnowSpawnPropAs(section, &g_SnowRunnerInit, SNOW_PROP_ACTIVE);
         ball->init.param[ROLLER_RUNNER] = (s32)runner;
         ball->init.param[ROLLER_TURN_SHIFT] = spot->turnShift;
@@ -80,7 +84,7 @@ void SnowRoller(SnowProp* prop, SnowDrawWork* work) {
         if (prop->phase++ > SNOW_FADE_DELAY) {
             prop->fade++;
             runner->fade++;
-            if (prop->fade > 30) {
+            if (prop->fade > SNOW_FADE_FRAMES) {
                 prop->active = 0;
                 runner->active = 0;
                 return;
@@ -102,9 +106,9 @@ void SnowRoller(SnowProp* prop, SnowDrawWork* work) {
             runner->velocity.vx = work->mat.t[0] << 12;
             runner->velocity.vy = -0x28000;
             runner->velocity.vz = work->mat.t[2] << 12;
-            runner->init.model = 0xCA;
+            runner->init.model = SNOW_MODEL_RUNNER_THROWN;
             runner->init.update = SnowRollerThrown;
-            runner->init.subModel = 0xD0;
+            runner->init.subModel = SNOW_MODEL_LEGS_THROWN;
             SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
         } else {
             prop->timer = 1;

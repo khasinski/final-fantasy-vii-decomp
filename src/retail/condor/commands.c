@@ -135,8 +135,8 @@ void CondorStartPath(CondorUnit* unit) {
     unit->flash = 0;
 }
 
-// The unit gets the closest target, or the one that the player picks from a few. The status is 2
-// when the player gave up.
+// Lets the player pick one of the units at the goal if there are more. The status is CONDOR_ORDER_CANCELLED when the
+// player gave up.
 static inline void CondorPickTarget(void) {
     CondorFindUnitsAt(&g_CondorGoal);
     if (g_CondorHitCount >= 2) {
@@ -176,7 +176,7 @@ void CondorGiveOrder(s32 index) {
         unit->target = g_CondorSelectedTarget;
         CondorStartPath(unit);
         unit->owner = CONDOR_NO_UNIT;
-        unit->duelStep = 0;
+        unit->duelStep = CONDOR_DUEL_NONE;
         unit->damage = 0;
         unit->unused2F = 0;
         unit->target = CONDOR_NO_UNIT;

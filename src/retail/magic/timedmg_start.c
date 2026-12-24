@@ -1,20 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 pad14[6];
-} TimeDmgMainEffect;
-
-extern TimeDmgMainEffect g_BattleEffectSlots[];
-
 // Darkens the stage, starts the clock and the ripples and hits the target when they end.
 void MagicUpdateTimeDmg(void) {
-    TimeDmgMainEffect* effect = CURRENT_EFFECT;
-    TimeDmgMainEffect* child;
+    TimeDmgEffect* effect = CURRENT_EFFECT;
+    TimeDmgEffect* child;
     s32 i;
 
     if (!g_BattlePaused) {
@@ -45,7 +35,7 @@ void MagicUpdateTimeDmg(void) {
 
 // Follows the target on the screen and gives the other buffer for the primitives; ends as the last effect.
 void MagicFlipTimeDmgPage(void) {
-    TimeDmgMainEffect* effect = CURRENT_EFFECT;
+    TimeDmgEffect* effect = CURRENT_EFFECT;
 
     MagicProjectClamped(&effect->pos, &g_MagicScreenPos);
     g_MagicPrim = g_MagicPrimBuf[effect->frame];
@@ -59,7 +49,7 @@ void MagicFlipTimeDmgPage(void) {
 void MagicStart(s32 targetMask, s32 caster) {
     SVECTOR pos;
     s32 i;
-    TimeDmgMainEffect* child;
+    TimeDmgEffect* child;
 
     BattleSetLoadTimToVram(g_MagicTimData, 0, 0, 0);
     g_MagicTargetMask = targetMask;

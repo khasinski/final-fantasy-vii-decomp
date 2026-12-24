@@ -8,22 +8,22 @@ void SnowCircler(SnowProp* prop);
 void SnowHoverer(SnowProp* prop);
 
 SnowPropInit g_SnowCirclerInit = {
-    0xF5, 0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0x60, 0xC0, 0xA0,
-    SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), {0}, 0, {0}, SnowCircler, {0, 0, 0, 32},
+    SNOW_MODEL_FLYER, 0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0x60, 0xC0, 0xA0,
+    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), {0}, 0, {0}, SnowCircler, {0, 0, 0, 32},
 };
-SnowPropInit g_SnowHovererInit = SNOW_PROP(0xF5, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0x60, 0xC0, 0xA0,
-                                           SNOW_HITS(0, 0, SNOW_HIT_FALL, SNOW_STATE_CRASH), SnowHoverer);
+SnowPropInit g_SnowHovererInit = SNOW_PROP(SNOW_MODEL_FLYER, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0x60, 0xC0, 0xA0,
+                                           SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowHoverer);
 
 void SnowSpawnCircler(s16 section, SnowKindSpot* spot) {
     SnowProp* prop;
 
     if (!g_SnowTimeTrial) {
-        SnowPlaceInit(&g_SnowCirclerInit, section, (SnowSpot*)spot);
+        SnowPlaceInit(&g_SnowCirclerInit, section, &spot->spot);
         prop = SnowSpawnPropAs(section, &g_SnowCirclerInit, SNOW_PROP_ACTIVE);
         prop->bounces = spot->kind;
         prop->init.param[0] = prop->init.pos.vx;
         prop->init.param[1] = prop->init.pos.vz;
-        prop->init.param[2] = prop->init.pos.vy - 0x60000;
+        prop->init.param[2] = prop->init.pos.vy - SNOW_UNITS(96);
     }
 }
 
@@ -90,7 +90,7 @@ void SnowSpawnHoverer(s16 section, SnowHovererSpot* spot) {
     SnowProp* prop;
 
     if (!g_SnowTimeTrial) {
-        SnowPlaceInit(&g_SnowHovererInit, section, (SnowSpot*)spot);
+        SnowPlaceInit(&g_SnowHovererInit, section, &spot->spot);
         prop = SnowSpawnPropAs(section, &g_SnowHovererInit, SNOW_PROP_ACTIVE);
         prop->bounces = spot->phase;
         prop->init.param[3] = spot->spin;

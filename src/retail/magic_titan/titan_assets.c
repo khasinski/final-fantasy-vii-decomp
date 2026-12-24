@@ -23,16 +23,16 @@ s32 g_MagicPlateSize[] = {
 #include "magic_titan/g_MagicPlateSize.inc"
 };
 
-s32 g_MagicCrack[] = {
-#include "magic_titan/g_MagicCrack.inc"
+s32 g_MagicRim[] = {
+#include "magic_titan/g_MagicRim.inc"
 };
 
 s32 g_TitanRockModel[] = {
 #include "magic_titan/g_TitanRockModel.inc"
 };
 
-s32 g_TitanUnusedModel1[] = {
-#include "magic_titan/g_TitanUnusedModel1.inc"
+s32 g_TitanUnusedRockModel[] = {
+#include "magic_titan/g_TitanUnusedRockModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

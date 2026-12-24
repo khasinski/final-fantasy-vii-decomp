@@ -20,8 +20,7 @@ extern SnowMenuItem g_SnowFinishItems[2];
 extern SnowMenuItem g_SnowRunItems[3];
 extern SnowMenuItem g_SnowTrialItems[4];
 extern SnowMenuItem g_SnowGhostItems[3];
-extern SnowPicture g_SnowCoursePictures[];
-extern u32 g_SnowScoreLabels[SNOW_LINES][6]; // two pictures each
+extern u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6]; // two pictures each
 extern u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS];
 
 void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy);
@@ -46,7 +45,7 @@ void SnowDrawTimes(u32 time, s16 x, s16 y) {
     for (i = 0; i < 3; i++) {
         SnowDrawSprite(sprite++, g_SnowRunTimeUv[i], g_SnowRunTimeWh[i], xy + g_SnowTimeX[i]);
     }
-    if (g_SnowCourseIdx) {
+    if (g_SnowCourseChoice) {
         for (i = 0, digits = time >> 4; i < SNOW_TIME_DIGITS; i++, digits >>= 4) {
             SnowDrawSprite(sprite++, (digits & 0xF) * 8, SNOW_DIGIT_SIZE, xy + g_SnowDigitX[i]);
         }
@@ -59,7 +58,7 @@ void SnowDrawTimes(u32 time, s16 x, s16 y) {
     for (i = 0; i < 3; i++) {
         SnowDrawSprite(sprite++, g_SnowBestTimeUv[i], g_SnowBestTimeWh[i], xy + g_SnowTimeX[i]);
     }
-    if ((course = g_SnowCourseIdx) && (digits = g_SnowBestTimes[--course].value >> 4)) {
+    if ((course = g_SnowCourseChoice) && (digits = g_SnowBestTimes[--course].value >> 4)) {
         for (i = 0; i < SNOW_TIME_DIGITS; i++, digits >>= 4) {
             SnowDrawSprite(sprite++, (digits & 0xF) * 8 | 0x7600, SNOW_SMALL_DIGIT_SIZE, xy + g_SnowDigitX[i]);
         }
@@ -287,12 +286,12 @@ void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot) {
 
     if (frame >= 16) {
         panel->value = ((frame - 16) >> 4) + 1;
-        if (panel->value > SNOW_LINES) {
-            panel->value = SNOW_LINES;
+        if (panel->value > SNOW_SCORE_LINES) {
+            panel->value = SNOW_SCORE_LINES;
         }
         for (panel->color = 0; panel->color < panel->value; panel->color++) {
             SnowDrawScoreLine(ot, g_SnowScoreLabels[panel->color],
-                              panel->color == SNOW_BEST_LINE ? g_SnowBestScores[g_SnowCourseIdx - 1]
+                              panel->color == SNOW_SCORE_BEST ? g_SnowBestScores[g_SnowCourseChoice - 1]
                                                              : g_SnowScore[panel->color],
                               SNOW_SCORE_COLOR);
         }
@@ -393,8 +392,8 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
     u32 digits;
 
     lines = (frame - 16) >> 2;
-    if (lines > SNOW_LINES) {
-        lines = SNOW_LINES;
+    if (lines > SNOW_RANKS) {
+        lines = SNOW_RANKS;
     }
     if (lines > 0) {
         level = g_SnowFrameCounter & 0x1F;

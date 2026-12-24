@@ -4,15 +4,15 @@
 #include <libgte.h>
 #include <libgpu.h>
 
-#ifdef SNOW_SECOND_COURSE
-static inline void SnowFillRect(SnowRect* tile, u_long* ot, s32 color, u32 xy, u32 wh) {
+static inline void SnowFillRect(SnowRect* tile, u_long* ot, u32 colorCode, u32 xy, u32 wh) {
     SNOW_SET_TAG(tile, 3);
-    tile->colorCode = color | SNOW_CODE_TILE_SEMI_TRANS;
+    tile->colorCode = colorCode;
     tile->xy = xy;
     tile->wh = wh;
     AddPrim(ot, tile);
 }
 
+#ifdef SNOW_SECOND_COURSE
 // Takes the level away from every color on the screen.
 void SnowDrawFadeToBlack(s32 level, u_long* ot) {
     SnowRect* tile;
@@ -20,9 +20,9 @@ void SnowDrawFadeToBlack(s32 level, u_long* ot) {
 
     level = level | ((level << 16) | (level << 8));
     tile = (SnowRect*)g_SnowPrim;
-    SnowFillRect(tile, ot, level, SNOW_SCREEN_XY, SNOW_SCREEN_WH);
+    SnowFillRect(tile, ot, level | SNOW_CODE_TILE_SEMI_TRANS, SNOW_SCREEN_XY, SNOW_SCREEN_WH);
     mode = (DR_MODE*)(tile + 1);
-    SetDrawMode(mode, 1, 0, SNOW_OLD_GRAPHICS() ? 0x100 : 0x40, NULL);
+    SetDrawMode(mode, 1, 0, getTPage(0, 2, 0, 0), NULL);
     AddPrim(ot, mode);
     g_SnowPrim = (u8*)(mode + 1);
 }
@@ -32,23 +32,13 @@ void SnowDrawFadeToBlack(s32 level, u_long* ot) {
 void SnowDrawFadeToWhite(u32 level, u_long* ot) {
     SnowRect* tile;
     DR_MODE* drMode;
-    u32 tpage;
 
     level |= (level << 16) | (level << 8);
     tile = (SnowRect*)g_SnowPrim;
-    SNOW_SET_TAG(tile, 3);
-    tile->colorCode = level | SNOW_CODE_TILE_SEMI_TRANS;
-    tile->xy = SNOW_SCREEN_XY;
-    tile->wh = SNOW_SCREEN_WH;
-    AddPrim(ot, tile);
+    SnowFillRect(tile, ot, level | SNOW_CODE_TILE_SEMI_TRANS, SNOW_SCREEN_XY, SNOW_SCREEN_WH);
 
     drMode = (DR_MODE*)(tile + 1);
-    if (SNOW_OLD_GRAPHICS()) {
-        tpage = 0x80;
-    } else {
-        tpage = 0x20;
-    }
-    SetDrawMode(drMode, 1, 0, tpage, NULL);
+    SetDrawMode(drMode, 1, 0, getTPage(0, 1, 0, 0), NULL);
     AddPrim(ot, drMode);
     g_SnowPrim = (u8*)(drMode + 1);
 }
@@ -58,10 +48,6 @@ void SnowFillScreen(u32 rgb, u_long* ot) {
     SnowRect* tile;
 
     tile = (SnowRect*)g_SnowPrim;
-    SNOW_SET_TAG(tile, 3);
-    tile->colorCode = (rgb & 0xFFFFFF) | SNOW_CODE_TILE_RAW;
-    tile->xy = SNOW_SCREEN_XY;
-    tile->wh = SNOW_SCREEN_WH;
-    AddPrim(ot, tile);
+    SnowFillRect(tile, ot, (rgb & 0xFFFFFF) | SNOW_CODE_TILE_RAW, SNOW_SCREEN_XY, SNOW_SCREEN_WH);
     g_SnowPrim = (u8*)(tile + 1);
 }

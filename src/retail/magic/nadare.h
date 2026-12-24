@@ -26,8 +26,6 @@ s32 MagicSortShards(void);
 void MagicDropShards(void);
 void MagicDrawIce(void);
 void MagicDrawSnow(void);
-void MagicDrawImpact(void);
-
 void MagicDrawWave(void);
 
 #endif

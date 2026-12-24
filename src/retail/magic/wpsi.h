@@ -1,20 +1,12 @@
 #ifndef MAGIC_WPSI_H
 #define MAGIC_WPSI_H
 
+#include "point_trail.h"
 #include "weapon_throw.h"
 
 #ifndef TRAIL_COUNT
 #define TRAIL_COUNT 2
 #endif
-#define TRAIL_LENGTH 24
-
-// The latest points of something that moves.
-typedef struct {
-    s32 write;
-    s32 read;
-    s32 count;
-    SVECTOR* points[TRAIL_LENGTH];
-} MagicTrail;
 
 // The ribbon turns about its trail, so two of them make a helix.
 typedef struct {
@@ -71,7 +63,6 @@ extern MagicTrailStyle g_MagicTrailStyles[TRAIL_COUNT];
 
 void MagicProjectEdge(MagicTrailWork* work, SVECTOR* left, SVECTOR* right);
 void MagicClearTrails(void);
-void MagicTrailPush(MagicTrail* trail, SVECTOR* point);
 void MagicDrawTrail(void);
 void MagicAddTrailSegment(MagicTrailWork* work, s32 step, s32 count);
 

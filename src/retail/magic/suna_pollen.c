@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "suna.h"
 
-MagicSpark* MagicNewSpark(void);
-
 // The grains circle the axis of the cone while they move along it.
 void MagicDrawPollen(MagicPollenEffect* effect) {
     SVECTOR rotation;

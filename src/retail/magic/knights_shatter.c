@@ -30,17 +30,6 @@ typedef struct {
     u8 data[1]; // vertices, then the number of faces and the faces
 } KnightShardModel;
 
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KnightShardWork;
-
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} KnightShatterWork;
-
 extern EffectSlot g_BattleEffectSlots[];
 extern KnightShardModel g_MagicShardModel;
 extern KnightShardBuffer g_MagicShardBuffer;
@@ -48,12 +37,12 @@ extern KnightShard* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
 extern u32* g_MagicShardColors;
 extern u_long (*g_MagicShardOt)[0x1000];
-extern KnightShardWork* g_MagicShardWaveWork;
-extern KnightShardWork* g_MagicShardFlyWork;
+extern KnightScaleWork* g_MagicShardWaveWork;
+extern KnightScaleWork* g_MagicShardFlyWork;
 extern ModelRenderDesc g_MagicShardRender;
 extern s32 g_MagicShardPage;
 extern TILE g_MagicShardTiles[2];
-extern KnightShatterWork* g_MagicShatterWork;
+extern KnightSpinWork* g_MagicShatterWork;
 
 void* MagicAddUnitPrims(s32 actor, u_long* ot, s32 shift, void* prim);
 void* MagicAddShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, MATRIX* mats, u32* colors);

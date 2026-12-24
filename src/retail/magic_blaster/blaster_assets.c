@@ -83,6 +83,6 @@ s32 g_MagicHitModel[] = {
 #include "magic_blaster/g_MagicHitModel.inc"
 };
 
-s32 g_BlasterUnusedModel1[] = {
-#include "magic_blaster/g_BlasterUnusedModel1.inc"
+s32 g_BlasterUnusedGlowDiscModel[] = {
+#include "magic_blaster/g_BlasterUnusedGlowDiscModel.inc"
 };

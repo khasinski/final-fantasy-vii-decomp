@@ -1,7 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "snow.h"
 #include "prims.h"
-#include "prims.h"
 #include "yaw.h"
 #include <gtemac.h>
 #include <inline_o.h>
@@ -82,9 +81,9 @@ void SnowDrawDebugTri(SnowWork* work, SVECTOR* verts) {
     work->matrix.m[2][2] = cosVal;
 
     point = &course->points[work->words[0].value];
-    work->matrix.t[0] = point->x - g_SnowCamPos.x;
-    work->matrix.t[1] = point->y - g_SnowCamPos.y;
-    work->matrix.t[2] = point->z - g_SnowCamPos.z;
+    work->matrix.t[0] = point->x - g_SnowViewOrigin.x;
+    work->matrix.t[1] = point->y - g_SnowViewOrigin.y;
+    work->matrix.t[2] = point->z - g_SnowViewOrigin.z;
 
     mat = &work->matrix;
     gte_CompMatrix(&g_SnowCamMat, mat, &work->matrix);
