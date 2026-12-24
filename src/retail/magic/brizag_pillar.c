@@ -119,8 +119,8 @@ void MagicDrawPillar(void) {
         gte_rtpt();
         setPolyG4(prim);
         setPolyG4(lower);
-        *(u_long*)&prim->x2 = *(u_long*)&lower->x0;
-        *(u_long*)&prim->x3 = *(u_long*)&lower->x1;
+        PRIM_WORD(prim->x2) = PRIM_WORD(lower->x0);
+        PRIM_WORD(prim->x3) = PRIM_WORD(lower->x1);
         gte_stsxy3(&prim->x0, &prim->x1, &lower->x2);
         gte_avsz3();
         gte_stotz(&work->otz);

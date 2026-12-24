@@ -29,7 +29,7 @@ void MagicDrawDust(void) {
     SetRotMatrix(&g_MagicDustMatrix);
     SetTransMatrix(&g_MagicDustMatrix);
     if (effect->frame >= 4) {
-        *(s32*)&g_MagicDust.r = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
+        PRIM_WORD(g_MagicDust.r) = FT4_GREY_TRANS - (effect->frame - 4) * 0x202020;
     }
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

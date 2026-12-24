@@ -4,7 +4,7 @@
 #include "attack_target.h"
 
 void MagicBeginAnimation(void);
-extern u8 g_BattleEffectSlots[][32];
+extern EffectSlot g_BattleEffectSlots[];
 extern s32 g_MagicTargetMask;
 
 // Notes the caster and the first target; MagicBeginAnimation of the effect goes on from there. Not only for the cards:
