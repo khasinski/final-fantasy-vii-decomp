@@ -97,19 +97,19 @@ void FieldUpdateMovieStream(void) {
     case 0:
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
             SysMoviePlay(g_FieldMovieBuffer, g_FieldState.eventCmdParam);
-            g_FieldState.movieCommandState = MOVCMD_ACTIVE;
+            g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
         }
         if (g_FieldMovieJustStarted == 1) {
             g_FieldMovieJustStarted = 0;
-            g_FieldState.movieCommandState = MOVCMD_DONE;
+            g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         break;
     case 10: // the stream is ready
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
-            g_FieldState.movieCommandState = MOVCMD_DONE;
+            g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         if (g_FieldState.eventCmd == EVTCMD_PLAY_MOVIE) {
-            g_FieldState.movieCommandState = MOVCMD_ACTIVE;
+            g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
             SysMovieStartPlay();
             g_FieldMovieJustStarted = 1;
         }

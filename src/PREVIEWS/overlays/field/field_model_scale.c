@@ -62,7 +62,7 @@ static void FieldModelScalePartVrtxs(FieldModelPart* part, s16 scale, s32 force)
     u8 count;
     u32 i;
 
-    if (!(*(u32*)part->data & 0x1) || force) {
+    if (!(*(u32*)part->data & PART_SCALED) || force) {
         scaleMatrix->m[0][0] = scale;
         scaleMatrix->m[1][1] = scale;
         scaleMatrix->m[2][2] = scale;
@@ -80,7 +80,7 @@ static void FieldModelScalePartVrtxs(FieldModelPart* part, s16 scale, s32 force)
             vertices[i].vy = output->vy;
             vertices[i].vz = output->vz;
         }
-        *(u32*)part->data |= 0x1;
+        *(u32*)part->data |= PART_SCALED;
     }
 }
 

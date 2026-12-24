@@ -47,7 +47,7 @@ s16 g_WindowBufferPos[NUM_WINDOWS];
 
 #ifndef NO_EVENT_DEBUGGER
 #ifdef WORLD_DIALOG
-void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits) {}
+void FieldDebugPrintValue(const char* str, s32 val, s32 digits) {}
 #else
 void FieldDialogStub(void) {}
 
@@ -100,7 +100,7 @@ void FieldWindowReset(s16 window) {
     g_WindowData[window].numDisplayLength = 6;
     g_WindowData[window].numDisplayX = 0;
     g_WindowData[window].numDisplayY = 0;
-    g_WindowData[window].preventClose = 0;
+    g_WindowData[window].flags = 0;
     g_WindowToEntity[window] = NO_ENTITY;
 
     for (i = 0; i < NUM_WINDOW_PARAMS; i++) {
@@ -110,7 +110,7 @@ void FieldWindowReset(s16 window) {
 
     g_WindowWaitTime[window] = 0;
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("mes reset=", window, 1);
+        FieldDebugPrintValue("mes reset=", window, 1);
     }
 }
 
@@ -129,9 +129,9 @@ s32 FieldWindowSetStateToClose(s16 window) {
     return 1;
 }
 
-void FieldDialogSetWindowStyleCbc(s16 window, u8 style, s16 preventClose) {
+void FieldDialogSetStyleAndFlags(s16 window, u8 style, s16 flags) {
     g_WindowData[window].style = style;
-    g_WindowData[window].preventClose = preventClose;
+    g_WindowData[window].flags = flags;
 }
 
 void FieldWindowResetTextAll(void) {
@@ -149,25 +149,25 @@ void FieldWindowResetTextAll(void) {
 void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
     if (x < 8) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("win limit x=", x, 2);
+            FieldDebugPrintValue("win limit x=", x, 2);
         }
         x = 8;
     }
     if (x + width > 312) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("win limit x=", x + width, 3);
+            FieldDebugPrintValue("win limit x=", x + width, 3); // only the text: there is no form for 3 digits
         }
         x = 312 - width;
     }
     if (y < 8) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("win limit y=", y, 2);
+            FieldDebugPrintValue("win limit y=", y, 2);
         }
         y = 8;
     }
     if (y + height > 224) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("win limit y=", y + height, 3);
+            FieldDebugPrintValue("win limit y=", y + height, 3);
         }
         y = 224 - height;
     }
@@ -227,7 +227,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
         }
         break;
     case WSTATE_TXT_DONE:
-        if (!(g_WindowData[window].preventClose & 1) && (g_pFieldState->pressedKeys & PAD_CIRCLE)) {
+        if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN) && (g_pFieldState->pressedKeys & PAD_CIRCLE)) {
             g_WindowData[window].state = WSTATE_CLOSING;
             FieldDialogWindowDecrease(window);
         }
@@ -310,7 +310,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
 
     // Displays all text and pointer for user to choose an option.
     case WSTATE_TXT_DONE:
-        if (!(g_WindowData[window].preventClose & 1)) {
+        if (!(g_WindowData[window].flags & WINDOW_KEEP_OPEN)) {
             g_WindowData[window].pointerEnabled = 1;
 
             if (g_pFieldState->pressedKeysRaw & PAD_UP) {
@@ -390,7 +390,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
 
     if (g_WindowToEntity[window] != NO_ENTITY) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
         return 0;
     }
@@ -431,7 +431,7 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
 static void FieldDialogWindowGrowth(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
         return;
     }
@@ -469,7 +469,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
 
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
         return;
     }
@@ -491,7 +491,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
      * 224-255          2           4               1/2
      */
 
-    if (g_WindowData[window].preventClose & 2) {
+    if (g_WindowData[window].flags & WINDOW_TEXT_AT_ONCE) {
         baseCredit = 256;
         characterCost = 1;
     } else {
@@ -694,7 +694,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                     // First iteration. Fetch and convert the value.
                     value = FieldDialogGetVariableFromBank(window);
                     if (g_DebugLevel & DEBUG_ANY) {
-                        FieldDebugAddParseValueToPage2("mpara=", value, 4);
+                        FieldDebugPrintValue("mpara=", value, 4);
                     }
                     opcode = g_WindowStringPtr[window][1];
                     switch (opcode) {
@@ -739,9 +739,9 @@ static void FieldDialogCopyTextFromField(s16 window) {
                     len = g_WindowStringPtr[window][4];
                     len |= g_WindowStringPtr[window][5] << 8;
                     if (g_DebugLevel & DEBUG_ANY) {
-                        FieldDebugAddParseValueToPage2("gstr=", value, 4);
+                        FieldDebugPrintValue("gstr=", value, 4);
                         if (g_DebugLevel & DEBUG_ANY) {
-                            FieldDebugAddParseValueToPage2("glen=", len, 4);
+                            FieldDebugPrintValue("glen=", len, 4);
                         }
                     }
                     for (i = 0; i < len; i++) {
@@ -831,7 +831,7 @@ end:
 static void DialogScrollText(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
         return;
     }
@@ -846,7 +846,7 @@ static void DialogScrollText(s16 window) {
 static void DialogScrollTextDuringOk(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
         return;
     }
@@ -872,7 +872,7 @@ static void DialogScrollTextDuringOk(s16 window) {
 static void FieldDialogWindowInitNext(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
         return;
     }
@@ -890,7 +890,7 @@ static void FieldDialogWindowInitNext(s16 window) {
 static s32 FieldDialogWindowDecrease(s16 window) {
     if (g_WindowToEntity[window] != g_CurrentEntity) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("mes busy=", window, 1);
+            FieldDebugPrintValue("mes busy=", window, 1);
         }
 #ifdef WORLD_DIALOG
         return 1;

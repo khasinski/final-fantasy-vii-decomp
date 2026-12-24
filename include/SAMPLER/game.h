@@ -191,10 +191,10 @@ typedef enum {
 } ScrollState;
 
 typedef enum {
-    MOVCMD_IDLE,
-    MOVCMD_ACTIVE,
-    MOVCMD_DONE,
-} MovieCommandState;
+    EVTCMDST_IDLE,
+    EVTCMDST_ACTIVE,
+    EVTCMDST_DONE,
+} EventCmdState;
 
 typedef enum {
     WSTYLE_NORMAL,
@@ -345,11 +345,11 @@ typedef struct {
 } FieldCameraRange;
 
 typedef struct {
-    s16 KawaiOp1;
+    s16 kawaiState;
     u16 KawaiOp0;
-    u8* KawaiDataOffset;
-    u8 BlinkOn;
-    u8 KawaiA;
+    u8* kawaiParams;
+    u8 blinkOff;
+    u8 blinkTimer;
     u8 KawaiB;
     u8 KawaiC;
     s32 PosX;
@@ -359,7 +359,7 @@ typedef struct {
     s32 MoveStartY;
     s32 MoveStartZ;
     u8 pad0[8];
-    s32 MoveB; // 0x2C - vertical speed at the start of a jump
+    s32 jumpSpeed; // 0x2C - vertical speed at the start of a jump
     u8 MoveSteps;
     u8 MoveStep;
     u8 pad1;
@@ -405,7 +405,7 @@ typedef struct {
     u16 cameraScrollNumSteps;
     u16 pcPosI;
     s16 pcDirection;
-    s16 movieCommandState;
+    s16 eventCmdState;
     s16 modelCount;
     s16 pcModelId;
     u8 characterLock;
@@ -530,7 +530,7 @@ extern AkaoCmd* g_AkaoCmdPtr;
 #define g_AkaoCmd (*g_AkaoCmdPtr)
 extern u8 g_FieldCurrentOpcode;
 
-extern FieldEntity* g_FieldModels; // loaded field models
+extern FieldEntity* g_pFieldEntity; // loaded field models
 extern u8 g_FieldModelCount;       // number of allocated field models
 extern FieldScriptHeader* g_FieldScripts;
 extern FieldState* g_pFieldState; // points to g_FieldState

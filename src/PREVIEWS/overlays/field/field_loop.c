@@ -8,6 +8,7 @@
 
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
+// The places and texture pages of the MIM and the scanlines are only written.
 u_long* g_MimPaletteData;
 u32 g_MimPaletteBlockSize;
 u16 g_MimPaletteX;
@@ -33,9 +34,10 @@ u32 g_FieldKeyState;
 s32 g_ScanlineBeforeDrawSync;
 s32 g_ScanlineAfterDrawSync;
 
+// Returns nothing, but the code matches only if it is declared to.
 s32 FieldMainLoop(void) {
 #ifndef RETAIL
-    u8 unused[0x100];
+    u8 unused[0x100]; // the stack frame of the demo has room for it
 #endif
     RECT wideTop = {0, 0, 480, 8};
     RECT wideMiddle = {0, 232, 480, 8};
@@ -48,13 +50,13 @@ s32 FieldMainLoop(void) {
 
     g_CameraCenterX = 160;
     g_CameraCenterY = 120;
-    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+    if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         FieldModelLoadAndInit();
     }
     g_WalkmeshTriangles = (SVECTOR*)(*g_FieldWalkmeshP)->data;
     g_WalkmeshAccesses = (FieldWalkmeshAccess*)(g_WalkmeshTriangles + (*g_FieldWalkmeshP)->triangleCount * 3);
     if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_BATTLE &&
-        g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         FieldEntityInitPos();
     }
     FieldBackgroundInitPackets(g_FieldRenderData[0].bg1, g_FieldRenderData[0].bg2, g_FieldRenderData[0].bgAnim,
@@ -68,7 +70,7 @@ s32 FieldMainLoop(void) {
     g_FieldMovieJustEnded = 0;
     g_FieldMoviePlayed = 0;
     g_PlayerSlipDisabled = 0;
-    g_IsFieldLoading = 0;
+    g_FieldPreloadState = 0;
 
     while (1) {
         if (!displayDelay) {
@@ -121,7 +123,7 @@ s32 FieldMainLoop(void) {
             g_FieldState.eventCmd == EVTCMD_SCALE_PARTY_HP || g_FieldState.eventCmd == EVTCMD_MASTER_MATERIA_CHECK ||
             g_FieldState.eventCmd == EVTCMD_ADD_MASTER_MATERIA ||
             g_FieldState.eventCmd == EVTCMD_JENOVA_SYNTH_COPY_LEVELS) {
-            g_GameState = GAMESTATE_MENU_COMMANND;
+            g_GameState = GAMESTATE_MENU_COMMAND;
             StopFieldMapPreload();
             return;
         }
@@ -161,7 +163,7 @@ s32 FieldMainLoop(void) {
         if (!g_FieldMovieJustStarted || g_MovieDrawBackground == 1) {
             AddBackgroundToRender(renderData);
         }
-        HandleKawaiDataInModel(renderData);
+        FieldModelsUpdateAndRender(renderData);
         FieldRainUpdate();
         FieldRainAddToRender(renderData->ot, renderData->rain, &g_FieldCamera->lookAt, &renderData->rainDm);
 #ifdef RETAIL
@@ -216,7 +218,7 @@ s32 FieldMainLoop(void) {
 
 void FieldLoadMimToVram(s32 unused1, void* mimData) {
     RECT rect;
-    u8 unused[40];
+    u8 unused[40]; // room in the stack frame
     u_long* data = mimData;
 
     g_MimPaletteBlockSize = *data++;

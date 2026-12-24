@@ -141,7 +141,7 @@ void WmSetCalculateAllPartsLighting(FieldModel* model) {
         return;
     }
     for (i = 0; i < model->partCount; i++) {
-        part->flags = 1;
+        part->visible = 1;
         part++;
     }
 }

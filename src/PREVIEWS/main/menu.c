@@ -17,12 +17,6 @@
 #undef FONT_TPAGE
 #define FONT_TPAGE(abr) (0x1F | (abr) << 5)
 
-// Inventory entries hold the count over the item id
-#define ITEM_ID(entry) ((entry) & 0x1FF)
-#define ITEM_COUNT(entry) ((entry) >> 9)
-#define ITEM_ENTRY(count, id) (((count) << 9) | (id))
-#define ITEM_EMPTY 0xFFFF
-
 #define STATUS_SADNESS 0x10
 #define STATUS_FURY 0x20
 

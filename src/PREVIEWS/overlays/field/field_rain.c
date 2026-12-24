@@ -4,22 +4,21 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-struct FieldRain {
+typedef struct {
     SVECTOR p1;
     SVECTOR p2;
     s16 wait;
     s16 rndSeed;
     s16 z;
     s16 render;
-};
+} FieldRain;
 
-struct FieldRain g_FieldRain[64];
+FieldRain g_FieldRain[64];
 u8 g_RainForce;
 
 void FieldRainInit(FieldRenderData* renderData) {
     LINE_F2* line;
     s32 i;
-    s32 adjustedIndex;
 
     for (i = 0; i < LEN(g_FieldRain); i++) {
         g_FieldRain[i].render = 0;
@@ -43,13 +42,12 @@ void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* ra
     int p;
     int flag;
     s32 i;
-    s32 j;
 
     PushMatrix();
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
 
-    for (i = 0, j = 0; i < LEN(g_FieldRain); i++) {
+    for (i = 0; i < LEN(g_FieldRain); i++) {
         if (g_FieldRain[i].render == 1) {
             RotTransPers(&g_FieldRain[i].p1, (int*)&rain->x0, &p, &flag);
             RotTransPers(&g_FieldRain[i].p2, (int*)&rain->x1, &p, &flag);

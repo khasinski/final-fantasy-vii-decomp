@@ -3,25 +3,22 @@
 #include <game.h>
 #include <libetc.h>
 #include "field/field_private.h"
+
+// Loads, moves and draws the models of the map, chooses the camera and feeds the movie stream.
+
 #ifndef RETAIL_FIELD
 #include "disc_files.h"
 #endif
-const u32 g_FieldModelLoadOptions = 0x01750600;
+const u32 g_FieldModelLoadOptions = 0x01750600; // only the first byte is read; 0 = the file is in memory already
 
 #define MAX_MODEL_DEPTH 3840 // models farther away are not drawn
 
-Yamada global_model_files[9] = {
-    {DISC_FILE(FIELD_CLOUD_BCX)},
-    {DISC_FILE(FIELD_EARITH_BCX)},
-    {DISC_FILE(FIELD_BALLET_BCX)},
-    {DISC_FILE(FIELD_TIFA_BCX)},
-    {DISC_FILE(FIELD_RED_BCX)},
-    {DISC_FILE(FIELD_CID_BCX)},
-    {DISC_FILE(FIELD_YUFI_BCX)},
-    {DISC_FILE(FIELD_KETCY_BCX)},
-    {DISC_FILE(FIELD_VINCENT_BCX)},
+Yamada g_GlobalModelFiles[9] = {
+    {DISC_FILE(FIELD_CLOUD_BCX)}, {DISC_FILE(FIELD_EARITH_BCX)}, {DISC_FILE(FIELD_BALLET_BCX)},
+    {DISC_FILE(FIELD_TIFA_BCX)},  {DISC_FILE(FIELD_RED_BCX)},    {DISC_FILE(FIELD_CID_BCX)},
+    {DISC_FILE(FIELD_YUFI_BCX)},  {DISC_FILE(FIELD_KETCY_BCX)},  {DISC_FILE(FIELD_VINCENT_BCX)},
 };
-Yamada face_texture_file = {DISC_FILE(FIELD_FIELD_TDB)};
+Yamada g_FaceTextureFile = {DISC_FILE(FIELD_FIELD_TDB)};
 
 FieldRenderData* g_FieldCurrentRenderData;
 volatile s16 g_FieldMoviePlayed;
@@ -38,8 +35,8 @@ void FieldModelLoadAndInit(void) {
     while (SystemCdromReadChain()) {
     }
 
-    FIELD_MODEL_SCRATCH->globalModels = global_model_files;
-    FIELD_MODEL_SCRATCH->faceTexture = (FieldModelLzsRequest*)&face_texture_file;
+    FIELD_MODEL_SCRATCH->globalModels = g_GlobalModelFiles;
+    FIELD_MODEL_SCRATCH->faceTexture = &g_FaceTextureFile;
     g_FieldModelDataEnd =
         FieldModelLoadGlobalModels(g_FieldModelLoaderHeader, g_FieldModelData, g_FieldModelDataEnd, 1);
     g_FieldModelDataEnd = LoadLocalFieldModelAndInitAll(g_FieldModelLoaderHeader, g_FieldModelData,
@@ -60,7 +57,7 @@ void FieldModelLoadAndInit(void) {
     KawaiClearData();
 }
 
-void HandleKawaiDataInModel(FieldRenderData* buf) {
+void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
     SVECTOR pos;
     SVECTOR screenPos;
     MATRIX identity;
@@ -74,7 +71,7 @@ void HandleKawaiDataInModel(FieldRenderData* buf) {
     u32* matrixDst;
 
     g_FieldPrimitiveBufferIndex = g_RenderBufferIndex;
-    g_FieldCurrentRenderData = buf;
+    g_FieldCurrentRenderData = renderData;
     models = (FieldModelLoaderData*)(g_FieldModelLoaderHeader + 1);
 
     for (i = 0; i < g_FieldState.modelCount; i++) {
@@ -142,35 +139,36 @@ void HandleKawaiDataInModel(FieldRenderData* buf) {
     }
 
     for (i = 0; i < g_FieldState.modelCount; i++) {
-        if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].KawaiOp1 == KAWAI_REQUESTED) {
+        if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].kawaiState == KAWAI_REQUESTED) {
             pos.vx = g_FieldEntity[i].PosX >> 12;
             pos.vy = g_FieldEntity[i].PosY >> 12;
             pos.vz = (g_FieldEntity[i].PosZ >> 12) - 10;
             if (FieldCalcWorldToScreenPos(&pos, &screenPos) < MAX_MODEL_DEPTH) {
-                if (KawaiExecute(&g_FieldModelData->models[models[i].modelEntryIndex], g_FieldEntity[i].KawaiDataOffset,
+                if (KawaiExecute(&g_FieldModelData->models[models[i].modelEntryIndex], g_FieldEntity[i].kawaiParams,
                                  models[i].modelEntryIndex, &g_FieldCamera->lookAt) == 1) {
-                    g_FieldEntity[i].KawaiOp1 = KAWAI_FINISHED;
+                    g_FieldEntity[i].kawaiState = KAWAI_FINISHED;
                 }
             }
         }
     }
 
     for (i = 0; i < g_FieldState.modelCount; i++) {
-        if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].BlinkOn != 1) {
-            if (!g_FieldEntity[i].KawaiA) {
+        if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].blinkOff != 1) {
+            if (!g_FieldEntity[i].blinkTimer) {
                 faceParams[0] = 2;
                 blinkRandomIndex = g_BlinkRandomIndex++;
                 faceParams[1] = 2;
                 faceParams[2] = 0;
                 faceParams[3] = i;
-                g_FieldEntity[i].KawaiA = (g_RandomTable[blinkRandomIndex] & 0x1F) + 64;
+                g_FieldEntity[i].blinkTimer = (g_RandomTable[blinkRandomIndex] & 0x1F) + 64;
             } else {
                 faceParams[0] = 1;
                 faceParams[1] = 1;
                 faceParams[2] = 0;
                 faceParams[3] = i;
-                g_FieldEntity[i].KawaiA--;
+                g_FieldEntity[i].blinkTimer--;
             }
+            // Not models[i].modelEntryIndex as above: wrong once an entry of the loader is not used.
             KawaiLoadEyesMouthTexToVram(&g_FieldModelData->models[i], faceParams);
         }
     }
@@ -187,9 +185,9 @@ void FieldCameraAssign(void) {
 }
 
 void FieldUpdateMovieStream(void) {
-    if (g_IsFieldLoading == 1) {
+    if (g_FieldPreloadState == PRELOAD_READING) {
         if (!SystemCdromReadChain()) {
-            g_IsFieldLoading = 2;
+            g_FieldPreloadState = PRELOAD_DONE;
         }
         return;
     }
@@ -197,33 +195,33 @@ void FieldUpdateMovieStream(void) {
         SysMovieAbortPlay();
         g_FieldMovieJustStarted = 0;
         g_FieldMoviePlayed = 0;
-        g_FieldState.movieCommandState = MOVCMD_DONE;
+        g_FieldState.eventCmdState = EVTCMDST_DONE;
         return;
     }
     switch (SystemCdromReadChain()) {
     case 0:
-        if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE && g_FieldState.movieCommandState == MOVCMD_IDLE) {
+        if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE && g_FieldState.eventCmdState == EVTCMDST_IDLE) {
             if (g_FieldModelDataEnd < (u8*)FIELD_LOAD_BUFFER) {
                 SysMoviePlay(g_FieldModelDataEnd, g_FieldState.eventCmdParam);
             } else {
                 SysMoviePlay(FIELD_LOAD_BUFFER, g_FieldState.eventCmdParam);
             }
-            g_FieldState.movieCommandState = MOVCMD_ACTIVE;
+            g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
             g_FieldMoviePlayed = 1;
         }
         if (g_FieldMovieJustStarted == 1) {
             g_FieldMovieJustEnded = 1;
             g_FieldMovieJustStarted = 0;
             g_FieldMoviePlayed = 0;
-            g_FieldState.movieCommandState = MOVCMD_DONE;
+            g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         break;
     case 10: // the stream is ready
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
-            g_FieldState.movieCommandState = MOVCMD_DONE;
+            g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         if (g_FieldState.eventCmd == EVTCMD_PLAY_MOVIE) {
-            g_FieldState.movieCommandState = MOVCMD_ACTIVE;
+            g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
             SysMovieStartPlay();
             g_FieldMovieJustStarted = 1;
         }

@@ -1,15 +1,6 @@
 #include <game.h>
 #include "main/sysmenu.h"
 
-// g_VSyncRenderMode: what the VSync callback draws while a module loads
-typedef enum {
-    VSYNC_RENDER_NONE,
-    VSYNC_RENDER_BG_FADE,
-    VSYNC_RENDER_BATTLE,
-    VSYNC_RENDER_SWIRL,
-    VSYNC_RENDER_BATTLE_RESULT,
-} VSyncRenderMode;
-
 typedef enum {
     KERNEL_COMMAND,
     KERNEL_ATTACK,
@@ -154,7 +145,7 @@ extern u8* g_MenuTutorial;
 // Entry points of the modules loaded over each other
 void BROM_Main(void);
 void BATTLE_Main(void);
-void FIELD_Init(void);
+void PartyFromSaveToBank2(void);
 void FIELD_Main(void);
 void MINI_Highway(void);
 void MINI_Chocobo(void);

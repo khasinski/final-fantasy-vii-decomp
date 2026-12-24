@@ -82,16 +82,6 @@ typedef enum {
     BATTLE_END_SIDE_GONE = 0x20,
 } BattleEndFlags;
 
-// BattleData.flags
-typedef enum {
-    EVENT_BATTLE_COUNTDOWN = 0x2,
-    EVENT_BATTLE_PREEMPTIVE = 0x4,
-    EVENT_BATTLE_NO_ESCAPE = 0x8,
-    EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
-    EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
-    EVENT_BATTLE_SQUARE = 0x40,
-} BattleEventType;
-
 // Battle message IDs, the entries of KERNEL_TEXT_BATTLE_MESSAGES.
 typedef enum {
     BATTLE_TEXT_ALL_ALLIES = 0x05,

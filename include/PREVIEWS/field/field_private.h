@@ -18,6 +18,15 @@
 #define NO_LINE 0xFF
 #define NO_ENTITY 0xFF
 
+// Textures of the faces: two eyes and a mouth for each model.
+#define NUM_FACES 33
+#define NO_FACE_TEXTURE 126
+#define FACE_TEXTURE_SIZE 512
+
+// First word of the data of a model part
+#define PART_SCALED 1
+#define PART_LIT 2
+
 // Bits of g_DebugLevel and g_DebugActorFlags: where the event debugger prints.
 #define DEBUG_PAGE 1   // on the debug pages
 #define DEBUG_WINDOW 2 // in the debug window
@@ -41,8 +50,9 @@
 
 // Savemap.memory_bank_4
 #define REQUESTED_DISC 0
+#define STEP_COUNTER 6 // u16
 #define POS_CURSOR_MODE 30
-#define MATERIA_ADDED 31
+#define MATERIA_NO_ROOM 31 // set by SMTRA: 1 if the materia did not fit
 
 // Savemap.memory_bank_5
 #define IS_RAINING (Savemap.memory_bank_5[131] & 0x80)
@@ -52,6 +62,14 @@
 
 // FieldState.pcPosX: put the player in the middle of the triangle.
 #define NO_POSITION 0x7FFF
+#define NO_CURSOR_POS 0x7FFF // g_PosCursorX and Y: no cursor
+
+// FieldState.currentFieldScale of a map of normal size
+#define FIELD_SCALE_ONE 512
+
+// WindowData.flags
+#define WINDOW_KEEP_OPEN 1
+#define WINDOW_TEXT_AT_ONCE 2
 
 // Priority of the main script of an entity; 0 is the highest.
 #define LOWEST_PRIORITY 7
@@ -144,6 +162,7 @@ typedef struct {
     s16 data[1];
 } FieldTilemap;
 
+// The offsets are those of the demo; the retail game has the arrows in between.
 typedef struct {
     OT_TYPE ot[4096]; // 0x00000: Main scene ordering table
 #ifdef RETAIL
@@ -156,15 +175,15 @@ typedef struct {
     DR_ENV fadeDrenv;  // 0x04194: Screen fade draw environment
     DR_ENV sceneDrenv; // 0x041d4: Main scene draw environment
 
-    DR_ENV bgDrenv3S; // 0x04214: Background layer 3 start env
-    DR_ENV bgDrenv4S; // 0x04254: Background layer 4 start env
-    DR_ENV bgDrenv3E; // 0x04294: Background layer 3 end env
-    DR_ENV bgDrenv4E; // 0x042d4: Background layer 4 end env
+    DR_ENV bgDrenv2S; // 0x04214: Background layer 2 start env
+    DR_ENV bgDrenv3S; // 0x04254: Background layer 3 start env
+    DR_ENV bgDrenv2E; // 0x04294: Background layer 2 end env
+    DR_ENV bgDrenv3E; // 0x042d4: Background layer 3 end env
 
     u8 pad[1536];
 
-    SPRT_16 bg1[2500]; // 0x04914: Background layer 1/2 sprites
-    SPRT bg2[512];     // 0x0e554: Background layer 3/4 sprites
+    SPRT_16 bg1[2500]; // 0x04914: Background layer 0/1 sprites
+    SPRT bg2[512];     // 0x0e554: Background layer 2/3 sprites
 
     FieldBgAnimEntry bgAnim[3012]; // 0x10d54: Background animation data
     DR_MODE bgDm[1700];            // 0x124dc: Background draw mode packets
@@ -193,7 +212,7 @@ typedef enum {
     KAWAI_POINT_LIGHT,
 } KawaiType;
 
-// FieldEntity.KawaiOp1
+// FieldEntity.kawaiState
 enum { KAWAI_IDLE, KAWAI_REQUESTED, KAWAI_FINISHED };
 
 // Options that FieldModelAnimCalcMtrxs takes from the start of the scratchpad.
@@ -213,21 +232,16 @@ typedef struct {
     POLY_FT4 poly[2];
     SVECTOR position;
     s16 effectScale; // abs() divisor, negated bone length
-    s16 flags;       // bitmask
+    s16 visible;     // the bone goes through the water
 } FieldSplashEntry;
 
 // Thirty slots of scratch per model, pointed at by g_FieldKawaiSplashEntries.
 #define FIELD_SPLASH_SLOTS 30
 
-// Staged in scratchpad at 0x1F800004; describes the LZS blob to stream off the CD.
-typedef struct {
-    s32 sector;
-    s32 size;
-} FieldModelLzsRequest;
-
+// What the loader of the models takes from the start of the scratchpad.
 typedef struct {
     Yamada* globalModels;
-    FieldModelLzsRequest* faceTexture;
+    Yamada* faceTexture;
 } FieldModelScratch;
 
 #define FIELD_MODEL_SCRATCH ((FieldModelScratch*)getScratchAddr(0))
@@ -241,7 +255,7 @@ typedef struct {
 } FieldFaceTextureHeader;
 
 typedef struct {
-    s16 enabled;
+    s16 rate; // see ENCOUNTERS_ENABLED and ENCOUNTER_RATE
     s16 standard[6];
     s16 special[4];
     s16 pad;
@@ -290,7 +304,11 @@ extern u8* g_FieldModelDataEnd;
 extern FieldTilemap** g_FieldTilemap;
 extern FieldCamera* g_FieldCamera;
 extern FieldCamera** g_FieldCameraP;
-extern u32 g_FieldFileInfo[13 * 6]; // sector and size of the three files of each map
+extern u32 g_FieldFileInfo[]; // sector and size of the three files of each map
+extern Yamada g_WorldModuleFile;
+#ifdef RETAIL
+extern DVECTOR g_FieldPlayerScreenPos; // only written
+#endif
 
 extern FieldRenderData g_FieldRenderData[2];
 extern FieldTriggers* g_FieldTriggers;
@@ -316,10 +334,10 @@ extern u8 g_EntityForSplitJoin;
 extern SVECTOR* g_WalkmeshTriangles;
 extern FieldWalkmeshAccess* g_WalkmeshAccesses;
 extern DRAWENV g_SceneDrawEnvs[2];
+extern DRAWENV g_BgLayer2StartEnvs[2];
 extern DRAWENV g_BgLayer3StartEnvs[2];
-extern DRAWENV g_BgLayer4StartEnvs[2];
+extern DRAWENV g_BgLayer2EndEnvs[2];
 extern DRAWENV g_BgLayer3EndEnvs[2];
-extern DRAWENV g_BgLayer4EndEnvs[2];
 extern s16 g_PosCursorX;
 extern s16 g_PosCursorY;
 extern s16 g_FieldMovieJustEnded;
@@ -344,9 +362,16 @@ extern char g_FieldDebugDigits[32];
 void SysFadeInitPoly(void);
 void SysFadeCopyScreen(void);
 void SysFadeUpdate(void);
+void SysMenuAddItem(u16 item);
+u16 SysMenuRemoveItem(u16 item);
 u16 SysMenuSearchItem(u16 item);
-void SysMenuRemoveHpByPartyId(s32 partyId, s32 hp);
-void SysMenuRemoveMpByPartyId(s32 partyId, s32 mp);
+void SysMenuRemoveMateria(s32 materia, u8 mode); // empty in the demo, like SysMenuSearchMateria
+u8 SysMenuSearchMateria(s32 materia, u8 mode);
+void SystemMenuAddPartyGold(u32 amount);
+u32 SystemMenuRemovePartyGold(u32 amount);
+s32 SystemMenuGetPartyGold(void);
+void SystemMenuRemoveHpByPartyId(s32 partyId, s32 hp);
+void SystemMenuRemoveMpByPartyId(s32 partyId, s32 mp);
 
 // field_main.c
 void StopFieldMapPreload(void);
@@ -378,7 +403,7 @@ u8 FieldEntityDirByVec(VECTOR* start, VECTOR* target, s32* distance);
 
 // field_camera.c
 void FieldModelLoadAndInit(void);
-void HandleKawaiDataInModel(FieldRenderData* renderData);
+void FieldModelsUpdateAndRender(FieldRenderData* renderData);
 void DebugRunEveryLoop(void);
 void FieldCameraAssign(void);
 void FieldUpdateMovieStream(void);
@@ -400,6 +425,7 @@ void KawaiClearData(void);
 s32 KawaiExecute(FieldModel* model, u8* params, s32 slot, MATRIX* matrix);
 s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params);
 s32 KawaiSetColorToModelPkts(FieldModel* model, u8* params);
+s32 KawaiLightingApplyToModel(FieldModel* model, u8* params);
 
 // field_event.c
 void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts);
@@ -409,7 +435,7 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId);
 
 // field_opcodes.c
 void DebugUpdateActor(s16 pageId, s16 entityId);
-void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits);
+void FieldDebugPrintValue(const char* str, s32 val, s32 digits);
 void FieldEventClearAkaoStruct(void);
 
 // field_dialog.c
@@ -418,12 +444,13 @@ void FieldEventDebugError(const char* errmsg);
 void FieldWindowResetAll(void);
 void FieldWindowReset(s16 window);
 s32 FieldWindowSetStateToClose(s16 window);
-void FieldDialogSetWindowStyleCbc(s16 window, u8 style, s16 preventClose);
+void FieldDialogSetStyleAndFlags(s16 window, u8 style, s16 flags);
 void FieldWindowResetTextAll(void);
 void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height);
 void FieldDialogMove(s16 window, s16 dx, s16 dy);
 void FieldDialogSetWindowHeight(s16 window, s16 height);
 s32 FieldDialogMessageUpdateStates(u8 window, u8 message);
+s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* selectedLine);
 s32 CopyDialogToMapName(s16 stringId);
 void SystemMessageSetCharName(s16 battleCharId, s16 stringId);
 
@@ -441,9 +468,9 @@ s32 SetDebugStrRowColor(s16 pageId, s16 row, u8 color);
 void FieldDebugPageSetColor(s16 pageId, u8 r, u8 g, u8 b);
 void FieldDebugStringCopy(char* dst, const char* src);
 void FieldDebugStringConcat(char* dest, const char* src);
-void FieldDebugStringU8hex(s32 val, char* msgOut);
-void FieldDebugStringU16hex(s32 val, char* msgOut);
-void FieldDebugStringU32hex(s32 val, char* msgOut);
+void FieldDebugStringHex1(s32 val, char* msgOut);
+void FieldDebugStringHex2(s32 val, char* msgOut);
+void FieldDebugStringHex4(s32 val, char* msgOut);
 void FieldDebugIntToString(s32 val, char* msgOut);
 
 typedef struct {
@@ -473,7 +500,7 @@ extern s16 g_CameraScrollTargetX;
 extern s16 g_CameraScrollStartY;
 extern s16 g_CameraScrollTargetY;
 extern s16 g_CameraScrollNumSteps;
-extern FieldBgTile* g_FieldBgLayer3;
+extern FieldBgTile* g_FieldBgBigTiles;
 extern FieldModelLoaderHeader** g_FieldModelsP;
 extern FieldTriggers** g_FieldTriggersP;
 extern FieldScriptHeader** g_FieldScriptsP;
@@ -505,10 +532,10 @@ void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force);
 #define g_DebugActorFlags 0
 #define DebugUpdateActor(page, entity)
 #define DebugPrintOpcode(name, params)
-#define FieldDebugAddParseValueToPage2(text, value, digits)
+#define FieldDebugPrintValue(text, value, digits)
 #define FieldDebugStringCopy(to, from)
 #define FieldDebugStringConcat(to, from)
-#define FieldDebugStringU16hex(value, to)
+#define FieldDebugStringHex2(value, to)
 #define FieldDebugPageSetColor(page, r, g, b)
 #define SetStrToDebugRow(page, row, text)
 #endif

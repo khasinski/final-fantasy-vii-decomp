@@ -4,6 +4,10 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
+#define JUMP_GRAVITY 16000
+#define MAX_TALK_ANGLE 64 // to either side of the direction of the player, 256 to the full turn
+#define NO_TALK 256
+
 static void FieldEntityVectorSub(VECTOR* res, SVECTOR* v1, SVECTOR* v2);
 static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SVECTOR* anchor);
 static s32 FieldEntityCollisionCheck(s16 modelId, VECTOR* pos);
@@ -13,17 +17,18 @@ static void FieldEntityTriggerCheck(FieldEntity* entity, FieldBgTrigger* trigger
 static s32 FieldEntityMove(s16 modelId);
 static s32 FieldEntityAutoMove(FieldEntity* data, s16 targetRadius);
 
+// arcsin(x / 128), 256 to the full turn, for angles up to 45 degrees.
 s16 g_DirAngleTable[130] = {
-    0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11,
-    12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 20, 20, 20, 21, 21,
-    21, 22, 22, 22, 23, 23, 24, 24, 24, 25, 25, 26, 26, 26, 27, 27, 28, 28, 28, 29, 29, 30, 30, 30, 31, 31, 32, 32,
-    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
-    32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
+    0,  0,  1,  1,  1,  2,  2,  2,  3,  3,  3,  4,  4,  4,  4,  5,  5,  5,  6,  6,  6,  7,  7,  7,  8,  8,
+    8,  9,  9,  9,  10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17,
+    17, 17, 18, 18, 18, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 24, 24, 24, 25, 25, 26, 26, 26,
+    27, 27, 28, 28, 28, 29, 29, 30, 30, 30, 31, 31, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
+    32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32,
 };
 
 s16 g_FieldSinCosTable[256][2];
 SVECTOR* g_WalkmeshTriangles;
-u16 g_BlockedTriangle;
+u16 g_BlockedTriangle; // only written, like g_BlockedEdge
 FieldWalkmeshAccess* g_WalkmeshAccesses;
 s16 g_BlockedEdge;
 
@@ -78,6 +83,7 @@ void FieldEntityInitPos(void) {
     }
 }
 
+// Reads the keys from g_FieldState, the parameter is not used.
 static void FieldEntityAddRotate(u32 activeKeys, s16 modelId) {
     if (!g_FieldState.characterLock) {
         if (g_FieldState.activeKeys & PAD_R1) {
@@ -157,7 +163,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
         }
     }
     for (i = 0; i < g_FieldState.modelCount; i++) {
-        switch (g_FieldEntity[i].OfsType) {
+        switch (g_FieldEntity[i].OffsetType) {
         case OMODE_INSTANT:
             break;
         case OMODE_LINEAR:
@@ -168,7 +174,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
             g_FieldEntity[i].OffsetZ = FieldCalcLinearStep(g_FieldEntity[i].OffsetStartZ, g_FieldEntity[i].OffsetEndZ,
                                                            g_FieldEntity[i].OffsetSteps, g_FieldEntity[i].OffsetStep);
             if (g_FieldEntity[i].OffsetStep == g_FieldEntity[i].OffsetSteps) {
-                g_FieldEntity[i].OfsType = OMODE_DONE;
+                g_FieldEntity[i].OffsetType = OMODE_DONE;
             } else {
                 g_FieldEntity[i].OffsetStep++;
             }
@@ -184,7 +190,7 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
             g_FieldEntity[i].OffsetZ = FieldCalcEaseInOut(g_FieldEntity[i].OffsetStartZ, g_FieldEntity[i].OffsetEndZ,
                                                           g_FieldEntity[i].OffsetSteps, g_FieldEntity[i].OffsetStep);
             if (g_FieldEntity[i].OffsetStep == g_FieldEntity[i].OffsetSteps) {
-                g_FieldEntity[i].OfsType = OMODE_DONE;
+                g_FieldEntity[i].OffsetType = OMODE_DONE;
             } else {
                 g_FieldEntity[i].OffsetStep++;
             }
@@ -287,9 +293,9 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                 g_FieldEntity[i].MoveEndZ =
                     FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[i].MoveEndI * 3])
                     << 12;
-                g_FieldEntity[i].MoveB =
+                g_FieldEntity[i].jumpSpeed =
                     (g_FieldEntity[i].MoveEndZ - g_FieldEntity[i].MoveStartZ) / g_FieldEntity[i].MoveSteps -
-                    -16000 * g_FieldEntity[i].MoveSteps / 2;
+                    -JUMP_GRAVITY * g_FieldEntity[i].MoveSteps / 2;
                 g_FieldEntity[i].MoveStep = 0;
                 g_FieldEntity[i].ActionState = ACTION_RUNNING;
             } else {
@@ -302,8 +308,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                                                                 g_FieldEntity[i].MoveSteps, g_FieldEntity[i].MoveStep);
                     g_FieldEntity[i].PosY = FieldCalcLinearStep(g_FieldEntity[i].MoveStartY, g_FieldEntity[i].MoveEndY,
                                                                 g_FieldEntity[i].MoveSteps, g_FieldEntity[i].MoveStep);
-                    g_FieldEntity[i].PosZ = g_FieldEntity[i].MoveStep * g_FieldEntity[i].MoveB +
-                                            g_FieldEntity[i].MoveStep * -16000 * g_FieldEntity[i].MoveStep / 2 +
+                    g_FieldEntity[i].PosZ = g_FieldEntity[i].MoveStep * g_FieldEntity[i].jumpSpeed +
+                                            g_FieldEntity[i].MoveStep * -JUMP_GRAVITY * g_FieldEntity[i].MoveStep / 2 +
                                             g_FieldEntity[i].MoveStartZ;
                 }
             }
@@ -531,7 +537,7 @@ void FieldEntityCheckTalk(void) {
         start.vy = g_FieldEntity[g_PlayerModelId].PosY >> 12;
         start.vz = g_FieldEntity[g_PlayerModelId].PosZ >> 12;
         for (i = 0; i < g_FieldState.modelCount; i++) {
-            diffs[i] = 256;
+            diffs[i] = NO_TALK;
             if (i != g_PlayerModelId && !g_FieldEntity[i].TalkOff) {
                 target.vx = g_FieldEntity[i].PosX >> 12;
                 target.vy = g_FieldEntity[i].PosY >> 12;
@@ -544,13 +550,13 @@ void FieldEntityCheckTalk(void) {
                         diffs[i] = 256 - diffs[i];
                     }
                     if (distance >= g_FieldEntity[i].TalkRange + g_FieldEntity[g_PlayerModelId].SolidRange) {
-                        diffs[i] = 256;
+                        diffs[i] = NO_TALK;
                     }
                 }
             }
         }
         modelId = g_PlayerModelId;
-        bestDiff = 64;
+        bestDiff = MAX_TALK_ANGLE;
         for (i = 0; i < g_FieldState.modelCount; i++) {
             if (diffs[i] < bestDiff) {
                 bestDiff = diffs[i];
@@ -558,8 +564,8 @@ void FieldEntityCheckTalk(void) {
             }
         }
         if (modelId != g_PlayerModelId) {
-            s32 limit = 64;
-            if (bestDiff != limit) {
+            s32 limit = MAX_TALK_ANGLE;
+            if (bestDiff != limit) { // always true here
                 u8 request = 1;
                 g_FieldEntity[modelId].requestTalkScript = request;
             }
