@@ -4,7 +4,7 @@
 #include "../snobo/tmd.h"
 #include <libc.h>
 
-// The racers who hide in snowmen.
+// The racers who hide in igloos.
 enum { AMBUSHER_MARK, AMBUSHER_TABLE, AMBUSHER_CUP };
 
 #define SNOW_SFX_LANDING 0x38

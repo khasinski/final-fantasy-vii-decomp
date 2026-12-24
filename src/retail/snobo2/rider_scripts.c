@@ -115,6 +115,7 @@ SnowCommand g_SnowTifaScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH] = {
         POSE(84, 1, LINEAR), BRANCH(5, 0, 0), POSE(77, 14, LINEAR), POSE(95, 20, EASE_OUT), SET_STATE(SNOW_STATE_IDLE),
         SET_STATE(SNOW_STATE_PUSH),
     },
+    // Never entered; BRANCH(18, ...) aims past the end, so the final SET_STATE(SNOW_STATE_FALL) is unreachable.
     [SNOW_STATE_THROWN] = {
         ON_LANDED(9), JUMP(48, 16), POSE(36, 8, LINEAR), POSE(35, 6, EASE_IN), POSE(34, 1, LINEAR),
         POSE(33, 4, LINEAR), POSE(32, 6, EASE_IN), POSE(31, 4, EASE_OUT), YIELD, SOUND(2, 2, 64), BRANCH(19, 0, 0),
@@ -269,6 +270,7 @@ SnowCommand g_SnowCidScripts[SNOW_SCRIPT_STATES][SNOW_SCRIPT_LENGTH] = {
         POSE(96, 1, LINEAR), BRANCH(5, 0, 0), POSE(91, 16, EASE_IN), POSE(97, 18, EASE_OUT), SET_STATE(SNOW_STATE_IDLE),
         SET_STATE(SNOW_STATE_PUSH),
     },
+    // Never entered; BRANCH(18, ...) aims past the end, so the final SET_STATE(SNOW_STATE_FALL) is unreachable.
     [SNOW_STATE_THROWN] = {
         ON_LANDED(8), JUMP(48, 16), POSE(98, 8, LINEAR), POSE(98, 6, EASE_IN), POSE(98, 10, LINEAR),
         POSE(98, 8, LINEAR), POSE(98, 16, LINEAR), YIELD, SOUND(2, 2, 64), BRANCH(18, 0, 0), POSE(98, 1, LINEAR),

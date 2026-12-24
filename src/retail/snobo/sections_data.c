@@ -50,8 +50,8 @@ SnowPos g_SnowPos26[1] = {{SNOW_POS(-17276, 21616, -29925)}};
 SnowPos g_SnowPos31[2] = {{SNOW_POS(-12716, 24870, -33787)}, {SNOW_POS(-12788, 24870, -34565)}};
 SnowPos g_SnowPos32[3] = {
     {SNOW_POS(-12045, 25023, -34207)},
-    {SNOW_POS(-11607, 25070, -34499)},
-    {SNOW_POS(-11540, 25084, -33994)},
+    {SNOW_POS(-11607, 25070, -34499)}, // not used
+    {SNOW_POS(-11540, 25084, -33994)}, // not used
 };
 SnowPos g_SnowPos40[3] = {
     {SNOW_POS(-3770, 26525, -40014)},
@@ -91,7 +91,7 @@ SnowOffset g_SnowRowTreeOffsets[4][4] = {
     {{915, 66, 554}, {1786, 248, 464}, {2354, 200, 1285}, {1705, 35, 1561}},
     {{2069, 32, 1889}, {966, 297, -605}, {1058, 126, 385}, {2203, 306, 577}},
 };
-s16 g_SnowRowTreeShift[5] = {0, 24, -24, 48, -48};
+s16 g_SnowRowTreeShift[5] = {0, 24, -24, 48, -48}; // last entry not used (index wraps at 4)
 s16 g_SnowRowTreeShiftIndex = 0;
 
 SnowPos g_SnowPos236[1] = {{SNOW_POS(-103648, 107002, -184214)}};
@@ -295,7 +295,7 @@ SnowIciclePos g_SnowPos528[4] = {
     {{SNOW_POS(-58256, 156025, -264282)}, SNOW_UNITS(544)},
     {{SNOW_POS(-58900, 156154, -264876)}, SNOW_UNITS(608)},
     {{SNOW_POS(-59090, 156157, -264132)}, SNOW_UNITS(576)},
-    {{SNOW_POS(-59055, 156158, -264502)}, SNOW_UNITS(592)},
+    {{SNOW_POS(-59055, 156158, -264502)}, SNOW_UNITS(592)}, // not used
 };
 SnowIciclePos g_SnowPos529[3] = {
     {{SNOW_POS(-59917, 156329, -265179)}, SNOW_UNITS(560)},
