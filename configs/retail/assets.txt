@@ -683,8 +683,8 @@ magic_joker1 * @ s32 unit g_MagicEntryData
 magic_joker2 * @ u_long tim g_MagicTexture
 magic_joker2 * @ s32 model g_MagicCardModel
 magic_joker2 * @ s32 model g_MagicClockHandModel
-magic_joker2 * @ s32 model g_MagicClockFaceModel
-magic_joker2 * @ s32 model g_MagicClockRimModel
+magic_joker2 * @ s32 model g_MagicClockBodyModel
+magic_joker2 * @ s32 model g_MagicClockDialModel
 magic_kaen * @ u_long tim g_MagicTexture
 magic_kaen * *g_MagicFireballModels+0x0 s32 model g_KaenFireballModel1
 magic_kaen * *g_MagicFireballModels+0x4 s32 model g_KaenFireballModel2
@@ -1205,8 +1205,8 @@ magic_sting * *g_MagicSwirlShapes+0x14 s16*4 341 g_StingSwirlShape6
 magic_sting * *g_MagicSwirlShapes+0x18 s16*4 341 g_StingSwirlShape7
 magic_stop * @ u_long tim g_MagicTexture
 magic_stop * @ s32 model g_MagicClockHandModel
-magic_stop * @ s32 model g_MagicClockFaceModel
-magic_stop * @ s32 model g_MagicClockRimModel
+magic_stop * @ s32 model g_MagicClockBodyModel
+magic_stop * @ s32 model g_MagicClockDialModel
 magic_sumi * @ u_long tim g_MagicTexture
 magic_suna * *g_MagicBeam+0x0 s32 model g_SunaConeModel
 magic_suna * @ u_long tim g_MagicTexture

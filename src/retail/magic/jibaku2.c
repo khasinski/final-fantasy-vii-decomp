@@ -7,7 +7,7 @@
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[BURST_KINDS];
 
-// Darkens the stage and lights it again.
+// Darkens the stage and lights it again. Its frames also count while the battle is paused.
 void MagicUpdateDarkness(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
@@ -21,16 +21,16 @@ void MagicUpdateDarkness(void) {
     }
 }
 
-// The kind that flies away is larger.
+// The explosions fly away and are larger.
 void MagicDrawBurst(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
-    BattleSetBillboardMatrix(&effect->pos, effect->kind == BURST_FLYING ? 0x3000 : 0x2000, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->kind == BURST_EXPLOSION ? 0x3000 : 0x2000, 0);
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->kind == BURST_FLYING) {
+        if (effect->kind == BURST_EXPLOSION) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;

@@ -26,13 +26,13 @@ extern SVECTOR g_MagicOuterTo[VERTEX_COUNT];
         vertex->vz = a->vz + (b->vz - a->vz) * frame / SHELL_FRAMES;                                                   \
     }
 
-// The shell swells out of shape and breaks.
+// The shell, a flat bell, swells to a tall one and breaks.
 void MagicDrawShell(void) {
     MATRIX world;
     MATRIX spin; // unused: left over, MagicDrawShards in hyper_petal.c turns the shards by it
     MATRIX view;
-    MagicBottleEffect* effect = CURRENT_EFFECT;
-    MagicBottleEffect* shards;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* shards;
     SVECTOR* vertices;
     SVECTOR* from;
     SVECTOR* to;
@@ -68,7 +68,8 @@ void MagicDrawShell(void) {
             shards->pos.vx = effect->pos.vx;
             shards->pos.vy = effect->pos.vy;
             shards->pos.vz = effect->pos.vz;
-            BattlePlaySoundAtActor(0x98, effect->caster, 0); // caster is never set by MagicUpdateAttack (always 0)
+            // Original bug: MagicUpdateAttack does not set the caster here, so the sound comes from actor 0.
+            BattlePlaySoundAtActor(0x98, effect->caster, 0);
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -2,10 +2,10 @@
 
 #include "clock.h"
 
-extern s32 g_MagicClockFaceModel[];
+extern s32 g_MagicClockBodyModel[];
 
 // Grows to its full size in four frames, hits the target at the stroke, then turns on its axis and shrinks.
-void MagicDrawClockFace(void) {
+void MagicDrawClockBody(void) {
     MagicClockEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR heading;
@@ -34,7 +34,7 @@ void MagicDrawClockFace(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    SCRATCH_MODEL->model = g_MagicClockFaceModel;
+    SCRATCH_MODEL->model = g_MagicClockBodyModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
@@ -48,7 +48,7 @@ void MagicDrawClockFace(void) {
         if (effect->frame == CLOCK_STRIKE_FRAME) {
             BattleQueueTargetImpact(effect->target);
         }
-        if (effect->frame < FACE_GROWTH_FRAMES) {
+        if (effect->frame < BODY_GROWTH_FRAMES) {
             effect->scale += effect->growth;
         }
         if (effect->frame >= CLOCK_STRIKE_FRAME) {

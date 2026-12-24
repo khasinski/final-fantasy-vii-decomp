@@ -15,7 +15,7 @@ extern VECTOR g_MagicShardsScale;
 extern SVECTOR g_MagicShardsAngles;
 
 void MagicDrawPuff(void) {
-    MagicBottleEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicPuff.frameIndex = effect->frame;
@@ -35,7 +35,7 @@ void MagicDrawRing(void) {
     MATRIX world;
     MATRIX view;
     VECTOR scale;
-    MagicBottleEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicRingAngles, &world);
     scale.vx = scale.vy = scale.vz = effect->frame * 1200;
@@ -58,11 +58,12 @@ void MagicDrawRing(void) {
     }
 }
 
+// One of eight narrow beams of light that lean to all sides: it gets longer, turns about the y axis and fades.
 void MagicDrawPetal(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
-    MagicBottleEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
 
     g_MagicPetal.color = effect->frame >= PETAL_GROW_FRAMES ? (effect->frame - PETAL_GROW_FRAMES) * 200 : 0;
     angles.vx = effect->angles.vx + ((rsin(effect->frame << 9) << 6) >> 12) * effect->type;
@@ -95,7 +96,7 @@ void MagicDrawShards(void) {
     MATRIX world;
     MATRIX spin;
     MATRIX view;
-    MagicBottleEffect* effect = CURRENT_EFFECT;
+    MagicJumpEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicShardsAngles, &world);
     ScaleMatrix(&world, &g_MagicShardsScale);

@@ -2,12 +2,12 @@
 
 #include "clock.h"
 
-#define RIM_DELAY 3
+#define DIAL_DELAY 3
 
-extern s32 g_MagicClockRimModel[];
+extern s32 g_MagicClockDialModel[];
 
-// Grows a little later than the face. At the end it turns and shrinks with it and moves towards the target.
-void MagicDrawClockRim(void) {
+// Grows a little later than the body. At the end it turns and shrinks with it and moves towards the target.
+void MagicDrawClockDial(void) {
     MagicClockEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR heading;
@@ -16,7 +16,7 @@ void MagicDrawClockRim(void) {
     MATRIX facing;
     VECTOR scale;
 
-    if (effect->frame < RIM_DELAY) {
+    if (effect->frame < DIAL_DELAY) {
         if (!g_BattlePaused) {
             effect->frame++;
         }
@@ -42,7 +42,7 @@ void MagicDrawClockRim(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    SCRATCH_MODEL->model = g_MagicClockRimModel;
+    SCRATCH_MODEL->model = g_MagicClockDialModel;
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 128;
@@ -53,7 +53,7 @@ void MagicDrawClockRim(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < RIM_DELAY + RIM_GROWTH_FRAMES) {
+        if (effect->frame < DIAL_DELAY + DIAL_GROWTH_FRAMES) {
             effect->scale += effect->growth;
         }
         if (effect->frame >= CLOCK_STRIKE_FRAME) {

@@ -23236,7 +23236,7 @@
         "size": 568,
         "addresses": {
           ".text": "0x801b0f9c",
-          "g_MagicClockFaceModel": "0x801bfea4",
+          "g_MagicClockBodyModel": "0x801bfea4",
           "g_MagicPrimBuffer": "0x801d8254"
         }
       },
@@ -23254,7 +23254,7 @@
         "size": 612,
         "addresses": {
           ".text": "0x801b11d4",
-          "g_MagicClockRimModel": "0x801c0148",
+          "g_MagicClockDialModel": "0x801c0148",
           "g_MagicPrimBuffer": "0x801d8254"
         }
       },
@@ -23262,9 +23262,9 @@
         "size": 1320,
         "addresses": {
           ".text": "0x801b17b8",
-          "MagicDrawClockFace": "0x801b0f9c",
+          "MagicDrawClockBody": "0x801b0f9c",
           "MagicDrawClockHand": "0x801b1438",
-          "MagicDrawClockRim": "0x801b11d4"
+          "MagicDrawClockDial": "0x801b11d4"
         }
       },
       "dispatch": {
@@ -31845,7 +31845,7 @@
         "size": 568,
         "addresses": {
           ".text": "0x801b0074",
-          "g_MagicClockFaceModel": "0x801b2ef0",
+          "g_MagicClockBodyModel": "0x801b2ef0",
           "g_MagicPrimBuffer": "0x801cb280"
         }
       },
@@ -31863,7 +31863,7 @@
         "size": 612,
         "addresses": {
           ".text": "0x801b02ac",
-          "g_MagicClockRimModel": "0x801b3194",
+          "g_MagicClockDialModel": "0x801b3194",
           "g_MagicPrimBuffer": "0x801cb280"
         }
       },
@@ -31871,9 +31871,9 @@
         "size": 1320,
         "addresses": {
           ".text": "0x801b0890",
-          "MagicDrawClockFace": "0x801b0074",
+          "MagicDrawClockBody": "0x801b0074",
           "MagicDrawClockHand": "0x801b0510",
-          "MagicDrawClockRim": "0x801b02ac"
+          "MagicDrawClockDial": "0x801b02ac"
         }
       },
       "dispatch": {

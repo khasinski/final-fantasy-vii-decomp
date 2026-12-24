@@ -17,7 +17,8 @@ typedef struct {
 
 extern MagicJokerEffect g_BattleEffectSlots[];
 
-// The effect model appears at the target.
+// The effect model appears at the target. Original bug: while the battle is paused on frame 1, SOUND_FRAME or
+// LEAVE_FRAME, the event or the sound of that frame comes again and again.
 void MagicUpdateJoker(void) {
     MagicJokerEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
