@@ -2,65 +2,65 @@
 #include "brand.h"
 #include "effect_prims.h"
 
-// Three slashes with a flash of the screen with each, smoke, then light that rises from the ground
-#define SLASH_FRAME 55 // and every second one after it
-#define SMOKE_FRAME 65
+// Three bolts of lightning with a flash of the screen with each, sparks, then light that rises from the ground
+#define BOLT_FRAME 55 // and every second one after it
+#define SPARK_FRAME 65
 #define RINGS_FRAME 75
 #define HIT_FRAME 85
 
-#define SLASH_HOLD_FRAMES 5
-#define SLASH_FADE_FRAMES 5
+#define BOLT_HOLD_FRAMES 5
+#define BOLT_FADE_FRAMES 5
 #define RING_FRAMES 8
 #define RING_SPAWN_FRAMES 15
 #define WAVE_HOLD_FRAMES 5
 #define WAVE_FADE_FRAMES 10
 
-extern SpriteAnim g_MagicSmokeA;
-extern u8 g_MagicSmokeFrameCount;
-extern SpriteAnim g_MagicSmokeB;
-extern SpriteRenderDesc g_MagicSlash;
-extern VECTOR g_MagicSlashScale;
-extern SpriteRenderDesc g_MagicSmoke;
+extern SpriteAnim g_MagicSparkA;
+extern u8 g_MagicSparkFrameCount;
+extern SpriteAnim g_MagicSparkB;
+extern SpriteRenderDesc g_MagicBolt;
+extern VECTOR g_MagicBoltScale;
+extern SpriteRenderDesc g_MagicSpark;
 extern ModelRenderDesc g_MagicRing;
 extern ModelRenderDesc g_MagicWave;
 extern MATRIX g_MagicWaveMatrix;
 
-void MagicDrawSlash(void) {
+void MagicDrawBolt(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame = effect->frame;
 
-    if (frame < SLASH_HOLD_FRAMES) {
-        PRIM_WORD(g_MagicSlash.color) = FT4_GREY_TRANS;
-    } else if ((frame -= SLASH_HOLD_FRAMES) < SLASH_FADE_FRAMES) {
-        g_MagicSlash.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
-        g_MagicSlash.color.r = g_MagicSlash.color.g = g_MagicSlash.color.b = -(frame << 7) / SLASH_FADE_FRAMES + 0x80;
+    if (frame < BOLT_HOLD_FRAMES) {
+        PRIM_WORD(g_MagicBolt.color) = FT4_GREY_TRANS;
+    } else if ((frame -= BOLT_HOLD_FRAMES) < BOLT_FADE_FRAMES) {
+        g_MagicBolt.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+        g_MagicBolt.color.r = g_MagicBolt.color.g = g_MagicBolt.color.b = -(frame << 7) / BOLT_FADE_FRAMES + 0x80;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     RotMatrixYXZ(&effect->velocity, matrix);
-    ScaleMatrix(matrix, &g_MagicSlashScale);
+    ScaleMatrix(matrix, &g_MagicBoltScale);
     BattleSetMatrixPosition(&effect->pos, effect->depth, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicSlash.frameIndex = effect->startFrame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSlash, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBolt.frameIndex = effect->startFrame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-void MagicDrawSmoke(void) {
+void MagicDrawSpark(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSmoke.frames = effect->startFrame == 0 ? &g_MagicSmokeA : &g_MagicSmokeB;
-    g_MagicSmoke.frameIndex = effect->frame;
+    g_MagicSpark.frames = effect->startFrame == 0 ? &g_MagicSparkA : &g_MagicSparkB;
+    g_MagicSpark.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, 0x1800, effect->depth);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
-        if (++effect->frame >= g_MagicSmokeFrameCount) {
+        if (++effect->frame >= g_MagicSparkFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -138,8 +138,8 @@ void MagicDrawWave(void) {
     }
 }
 
-#define SPAWN_SLASH(picture, roll)                                                                                     \
-    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSlash)];                                                \
+#define SPAWN_BOLT(picture, roll)                                                                                      \
+    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];                                                 \
     child->startFrame = picture;                                                                                       \
     child->pos.vx = effect->pos.vx;                                                                                    \
     child->pos.vy = 0;                                                                                                 \
@@ -159,27 +159,27 @@ void MagicUpdateBrand(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == SLASH_FRAME) {
-        SPAWN_SLASH(0, -0x100);
+    if (effect->frame == BOLT_FRAME) {
+        SPAWN_BOLT(0, -0x100);
     }
-    if (effect->frame == SLASH_FRAME + 1) {
+    if (effect->frame == BOLT_FRAME + 1) {
         BattleFixedPointRampReconfigure(1);
     }
-    if (effect->frame == SLASH_FRAME + 2) {
-        SPAWN_SLASH(0, 0x100);
+    if (effect->frame == BOLT_FRAME + 2) {
+        SPAWN_BOLT(0, 0x100);
     }
-    if (effect->frame == SLASH_FRAME + 3) {
+    if (effect->frame == BOLT_FRAME + 3) {
         BattleFixedPointRampReconfigure(1);
     }
-    if (effect->frame == SLASH_FRAME + 4) {
-        SPAWN_SLASH(1, 0);
+    if (effect->frame == BOLT_FRAME + 4) {
+        SPAWN_BOLT(1, 0);
     }
-    if (effect->frame == SLASH_FRAME + 5) {
+    if (effect->frame == BOLT_FRAME + 5) {
         BattleFixedPointRampReconfigure(1);
     }
-    if (effect->frame >= SMOKE_FRAME && effect->frame < SMOKE_FRAME + 5) {
+    if (effect->frame >= SPARK_FRAME && effect->frame < SPARK_FRAME + 5) {
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
             child->startFrame = rand() & 1;
             angle = rand() & 0xFFF;
             child->pos.vx = effect->pos.vx + ((rsin(angle) * 400) >> 12);
@@ -221,7 +221,7 @@ void MagicUpdateSounds(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == SLASH_FRAME) {
+    if (effect->frame == BOLT_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x13A);
     } else if (effect->frame == RINGS_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x174);

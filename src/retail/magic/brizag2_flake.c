@@ -5,7 +5,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
 
 extern SpriteRenderDesc g_MagicFlake;
 
-// Eight of them, rising more and more slowly. Nothing starts this.
+// Eight plumes of vapour, rising more and more slowly. Nothing starts this.
 void MagicDrawRisingFlakes(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
     s32 i;

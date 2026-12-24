@@ -10,7 +10,7 @@ extern s32 g_AtomicBallRingModel4[];
 extern s32 g_AtomicBallRingModel5[];
 extern s32 g_AtomicSkyModel[];
 
-// not used
+// not used: a thread of blue lightning
 static SPRITE_ANIM(8) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -128, 0, 0, PAGE(1, 768, 0), PALETTE(0), 32, 32, 128, 128),
@@ -66,7 +66,7 @@ static SPRITE_ANIM(16) s_SparkAnim1 = {
     },
 };
 
-// not used
+// not used: the upper half of s_LightAnim0
 static SPRITE_ANIM_OF(1, 4) s_UnusedAnim2 = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {
@@ -115,7 +115,7 @@ static SPRITE_ANIM(6) s_BoltAnim = {
     },
 };
 
-static SPRITE_ANIM_OF(1, 2) s_SparkleAnim = {
+static SPRITE_ANIM_OF(1, 2) s_OrbAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 2, {
             SPRITE_QUAD(SPRITE_TRANS, -16, -16, 240, 64, PAGE(1, 960, 0), PALETTE(8), 16, 15, 32, 32),
@@ -124,7 +124,7 @@ static SPRITE_ANIM_OF(1, 2) s_SparkleAnim = {
     },
 };
 
-static SPRITE_ANIM(12) s_PuffAnim0 = {
+static SPRITE_ANIM(12) s_BurstAnim0 = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(1)),
@@ -132,7 +132,7 @@ static SPRITE_ANIM(12) s_PuffAnim0 = {
     },
 };
 
-static SPRITE_ANIM(12) s_PuffAnim1 = {
+static SPRITE_ANIM(12) s_BurstAnim1 = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(1)),
@@ -140,7 +140,7 @@ static SPRITE_ANIM(12) s_PuffAnim1 = {
     },
 };
 
-static SPRITE_ANIM(12) s_PuffAnim2 = {
+static SPRITE_ANIM(12) s_BurstAnim2 = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(SPRITE_FLIP_V | SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(1)),
@@ -148,7 +148,7 @@ static SPRITE_ANIM(12) s_PuffAnim2 = {
     },
 };
 
-static SPRITE_ANIM(12) s_PuffAnim3 = {
+static SPRITE_ANIM(12) s_BurstAnim3 = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 0, PAGE(1, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(SPRITE_FLIP_U | SPRITE_FLIP_V | SPRITE_TRANS, 1, PAGE(1, 832, 0), PALETTE(1)),
@@ -156,7 +156,7 @@ static SPRITE_ANIM(12) s_PuffAnim3 = {
     },
 };
 
-static SPRITE_ANIM(16) s_PuffAnim4 = {
+static SPRITE_ANIM(16) s_BurstAnim4 = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(5)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(5)),
@@ -165,20 +165,20 @@ static SPRITE_ANIM(16) s_PuffAnim4 = {
     },
 };
 
-SpriteRenderDesc g_MagicPuff = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicPuffFrames[5] = {
-    (SpriteAnim*)&s_PuffAnim0,
-    (SpriteAnim*)&s_PuffAnim1,
-    (SpriteAnim*)&s_PuffAnim2,
-    (SpriteAnim*)&s_PuffAnim3,
-    (SpriteAnim*)&s_PuffAnim4,
+SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY}};
+SpriteAnim* g_MagicBurstFrames[5] = {
+    (SpriteAnim*)&s_BurstAnim0,
+    (SpriteAnim*)&s_BurstAnim1,
+    (SpriteAnim*)&s_BurstAnim2,
+    (SpriteAnim*)&s_BurstAnim3,
+    (SpriteAnim*)&s_BurstAnim4,
 };
 SpriteRenderDesc g_MagicBolt = {(SpriteAnim*)&s_BoltAnim, {128, 128, 128, SPRITE_POLY}};
 s16 g_MagicBoltOrder[48] = {
     0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5, 0, 1, 2,
     3, 4, 5, 0, 1, 2, 3, 4, 5,
 };
-SpriteRenderDesc g_MagicSparkle = {(SpriteAnim*)&s_SparkleAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicOrb = {(SpriteAnim*)&s_OrbAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicLight = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicLightFrames[2] = {(SpriteAnim*)&s_LightAnim0, (SpriteAnim*)&s_LightAnim1};
 ModelRenderDesc g_MagicBlast = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};

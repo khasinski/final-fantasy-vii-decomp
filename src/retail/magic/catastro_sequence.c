@@ -24,7 +24,7 @@ void MagicPushWave(SVECTOR* pos);
 void MagicDrawGlow(void);
 void MagicDrawFlash(void);
 void MagicDrawSmoke(void);
-void MagicDrawDrop(void);
+void MagicDrawLine(void);
 
 // The beam grows out of the weapon, then runs over the ground from target to target.
 void MagicUpdateBeam(void) {
@@ -84,7 +84,7 @@ void MagicUpdateBeam(void) {
         effect->frame++;
         if (effect->frame < CHARGE_FRAMES + BEAM_FRAMES - 6) {
             for (i = 0; i < DROPS; i++) {
-                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
+                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLine)];
                 part->pos.vx = part->velocity.vx = rand() % 3000 - 1500;
                 random = rand() % 1500 + 500;
                 part->pos.vy = RANDOM(1000, BEAM_LENGTH - random);

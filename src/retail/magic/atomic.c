@@ -3,8 +3,8 @@
 
 #define BOLT_FRAMES 48
 
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim* g_MagicPuffFrames[5];
+extern SpriteRenderDesc g_MagicBurst;
+extern SpriteAnim* g_MagicBurstFrames[5];
 extern SpriteRenderDesc g_MagicBolt;
 extern s16 g_MagicBoltOrder[BOLT_FRAMES];
 
@@ -31,16 +31,16 @@ void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     SetTransMatrix(&matrix);
 }
 
-// The smoke of the bursts on the target.
-void MagicDrawPuff(void) {
+// The bursts of lightning on the target.
+void MagicDrawBurst(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
 
-    BattleSetBillboardMatrix(&effect->pos, effect->kind == LARGE_PUFF ? 0x4000 : 0x2000, 0);
-    g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPuff.frames = g_MagicPuffFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    BattleSetBillboardMatrix(&effect->pos, effect->kind == LARGE_BURST ? 0x4000 : 0x2000, 0);
+    g_MagicBurst.frameIndex = effect->frame;
+    g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == g_MagicPuffFrames[effect->kind]->frameCount) {
+        if (++effect->frame == g_MagicBurstFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

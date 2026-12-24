@@ -11,7 +11,7 @@ struct {
     SPRITE_FRAME_OF(3) frame1;
     SPRITE_FRAME_OF(4) frame2to6[5];
     SPRITE_FRAME_OF(3) frame7;
-} g_Brizag2FlakeAnim = {
+} g_Brizag2VapourAnim = {
     SPRITE_ANIM_MARK, 8,
     {0, 2, {
         SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 160, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 31),
@@ -61,7 +61,7 @@ struct {
     }},
 };
 
-SPRITE_ANIM(8) g_Brizag2SnowAnim = {
+SPRITE_ANIM(8) g_Brizag2DustAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_TRANS, -16, -16, 0, 192, TEXTURE_PAGE, PALETTE(14), 32, 32, 32, 31),
         SPRITE_FRAME(SPRITE_TRANS, -16, -16, 32, 192, TEXTURE_PAGE, PALETTE(14), 32, 32, 32, 31),

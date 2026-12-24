@@ -39,7 +39,7 @@ typedef struct {
 } MagicRainEffect;
 
 extern MagicRainEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicSplash;
+extern SpriteRenderDesc g_MagicDrop;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
 extern MagicDrop g_MagicDrops[DROP_COUNT];
@@ -52,7 +52,7 @@ void MagicDrawDrops(void) {
 
     for (i = 0; i < DROPS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicDrops[drop].pos, g_MagicDrops[drop].scale, -(g_MagicDrops[drop].scale >> 2));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDrop, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
             if (effect->frame < DROP_GROW_FRAMES) {
                 g_MagicDrops[drop].scale += g_MagicDrops[drop].growth;

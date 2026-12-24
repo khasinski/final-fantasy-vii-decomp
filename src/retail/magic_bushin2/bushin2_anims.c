@@ -16,8 +16,8 @@ SPRITE_ANIM(8) g_Bushin2ImpactAnim = {
     },
 };
 
-// g_MagicSparkMaxFrame is its number of frames.
-SPRITE_ANIM(8) g_Bushin2SparkAnim = {
+// g_MagicDustMaxFrame is its number of frames.
+SPRITE_ANIM(8) g_Bushin2DustAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, TPAGE(0, 1, 832, 0), getClut(128, 484)),
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 64, TPAGE(0, 1, 832, 0), getClut(128, 484), 64, 64, 64, 63),

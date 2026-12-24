@@ -27,7 +27,7 @@ void MagicAddTrail(void);
 void MagicUpdateRipple(void);
 void MagicUpdateBeam(void);
 void MagicDrawFlare(void);
-void MagicFadeScreen(void);
+void MagicShakeScreen(void);
 void MagicFadeStage(void);
 void MagicMoveCaster(void);
 
@@ -71,7 +71,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicBeamStart), 0x182);
             }
             if (frame == BEAM_DELAY) {
-                BattleEffectRegister(MagicFadeScreen);
+                BattleEffectRegister(MagicShakeScreen);
             }
             if (frame >= BEAM_DELAY) {
                 frame -= BEAM_DELAY;

@@ -3,13 +3,13 @@
 
 #include "effect.h"
 
-#define LARGE_PUFF 4 // the kind that is drawn twice as large
+#define LARGE_BURST 4 // the kind that is drawn twice as large
 
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is; of a bolt or sparkle: its rotation
+    SVECTOR velocity; // of the attack: where the target is; of a bolt or orb: its rotation
     s16 angle;
     s16 kind;
     s16 scale;
@@ -21,9 +21,9 @@ typedef struct {
 extern MagicAtomicEffect g_BattleEffectSlots[];
 extern MATRIX g_MagicDirection;
 
-void MagicDrawPuff(void);
+void MagicDrawBurst(void);
 void MagicDrawBolt(void);
-void MagicDrawSparkle(void);
+void MagicDrawOrb(void);
 void MagicDrawLight(void);
 void MagicDrawBlast(void);
 void MagicDrawSpark(void);

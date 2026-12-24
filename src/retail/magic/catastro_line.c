@@ -18,7 +18,6 @@ extern CatastroLineWork* g_MagicLineWork;
 extern MATRIX g_MagicBeamView;
 
 // A white line shoots from its start (pos) to its end (velocity): the head arrives first, then the tail follows.
-// Nothing starts this.
 void MagicDrawLine(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

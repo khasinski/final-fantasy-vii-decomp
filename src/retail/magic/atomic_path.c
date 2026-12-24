@@ -3,8 +3,8 @@
 
 #define BALL_FRAME 20
 #define BOLT_FRAME 30
-#define SPARKLE_FRAME 50
-#define SPARKLES 6
+#define ORB_FRAME 50
+#define ORBS 6
 #define HIT_FRAME 90
 #define ATOMIC_FRAMES 100
 
@@ -100,9 +100,9 @@ void MagicUpdatePath(void) {
         child->pos.vz = effect->velocity.vz;
         child->kind = 1;
     }
-    if (effect->frame == SPARKLE_FRAME) {
-        for (i = 0; i < SPARKLES; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
+    if (effect->frame == ORB_FRAME) {
+        for (i = 0; i < ORBS; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = effect->velocity.vy;
             child->pos.vz = effect->velocity.vz;
@@ -112,15 +112,15 @@ void MagicUpdatePath(void) {
             child->scale = rand() % 4 * 512 + 0x1800;
         }
     }
-    if (effect->frame >= SPARKLE_FRAME + 1 && effect->frame < 80) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+    if (effect->frame >= ORB_FRAME + 1 && effect->frame < 80) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         PLACE_ON_TARGET(child);
         child->kind = rand() % 4;
     }
     if (effect->frame >= HIT_FRAME - 3 && effect->frame < HIT_FRAME + 4) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         PLACE_ON_TARGET(child);
-        child->kind = LARGE_PUFF;
+        child->kind = LARGE_BURST;
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);

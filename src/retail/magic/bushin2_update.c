@@ -19,7 +19,6 @@
 #define BURST_FADE_FRAME 32
 #define FLASH_FRAMES 20
 
-#define ROLL_UPRIGHT (-1) // the ring stands instead of being turned
 
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
@@ -117,7 +116,7 @@ void MagicUpdateBushin(void) {
     if (effect->frame >= WALK_FRAME && effect->frame < WALK_FRAME + 3) {
         g_BattleModels[g_MagicCaster].rootTrans.vx += effect->vel.vx;
         g_BattleModels[g_MagicCaster].rootTrans.vz += effect->vel.vz;
-        MagicSpawnBushinSparks(&g_BattleModels[g_MagicCaster].rootTrans, 200, -100, 2);
+        MagicSpawnBushinDust(&g_BattleModels[g_MagicCaster].rootTrans, 200, -100, 2);
     }
     if (effect->frame == WALK_FRAME) {
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x1A);
@@ -158,7 +157,7 @@ void MagicUpdateBushin(void) {
     }
     if (effect->frame >= WAVE_FRAME && effect->frame < WAVE_FRAME + 10) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[WEAPON_HAND], &offset);
-        MagicSpawnBushinSparks(&offset, 100, 100, 1);
+        MagicSpawnBushinDust(&offset, 100, 100, 1);
     }
     if (effect->frame == TUNNEL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnel)];
@@ -194,7 +193,7 @@ void MagicUpdateBushin(void) {
         BattleSpawnBlinkEffect(g_BattleWeaponModels[g_MagicCaster].bones, 800, 0x208020, 4,
                                g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[WEAPON_HAND], &offset);
-        MagicSpawnBushinSparks(&offset, 200, -100, 4);
+        MagicSpawnBushinDust(&offset, 200, -100, 4);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {
         event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
