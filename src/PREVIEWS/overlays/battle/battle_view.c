@@ -85,7 +85,7 @@ void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     m->t[2] = -m->t[2];
 }
 
-// BattleLookAt with the eye's position left as it is.
+// BattleLookAt without the last step: the translation is the rotated position of the eye and not its negative.
 void BattleLookAtNoNegate(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up) {
     VECTOR d;
     VECTOR x;

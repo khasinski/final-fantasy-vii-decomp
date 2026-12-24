@@ -1168,13 +1168,9 @@ static void BattleFormatAmountString(s32 value) {
     g_BattleAmountText[pos++] = CHAR_DIGIT_0;
     g_BattleAmountText[pos++] = CHAR_GIL_1;
     g_BattleAmountText[pos++] = CHAR_GIL_2;
-    g_BattleAmountText[pos] = CHAR_END;
+    g_BattleAmountText[pos] = TEXT_END;
 #endif
 }
-
-#define FONT_CELL 12
-
-#define FONT_COLUMNS 21
 
 // Banner at the top of the screen: the name of an action, a message, or help for the selected entry.
 // The scene's OT is used, so this packs its primitives into the scene's buffer.
@@ -1213,32 +1209,32 @@ static void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u16 actionId, s32 
         switch (command) {
         case 0:
         case CMD_MAGIC:
-            text = SysKernGetString(TEXT_MAGIC, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_MAGIC, actionId, TEXT_NAME);
             break;
         case CMD_SUMMON:
-            text = SysKernGetString(TEXT_SUMMON_ATTACK, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_SUMMON_ATTACK, actionId, TEXT_NAME);
             break;
         case CMD_ITEM:
-            text = SysKernGetString(TEXT_ITEM, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_ITEM, actionId, TEXT_NAME);
             break;
         case CMD_LIMIT:
-            text = SysKernGetString(TEXT_LIMIT, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_LIMIT, actionId, TEXT_NAME);
             break;
         case CMD_ENEMY_SKILL:
-            text = SysKernGetString(TEXT_ENEMY_SKILL, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_ENEMY_SKILL, actionId, TEXT_NAME);
             break;
         case CMD_ENEMY_ATTACK:
-            text = SysKernGetString(TEXT_ENEMY_ATTACK, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_ENEMY_ATTACK, actionId, TEXT_NAME);
             break;
         case CMD_COIN:
             BattleFormatAmountString(actionId);
             text = g_BattleAmountText;
             break;
         case CMD_THROW:
-            text = SysKernGetString(TEXT_ITEM, actionId, TEXT_NAME);
+            text = SysKernGetString(STRING_ITEM, actionId, TEXT_NAME);
             break;
         default:
-            text = SysKernGetString(TEXT_MAGIC, 0, TEXT_NAME);
+            text = SysKernGetString(STRING_MAGIC, 0, TEXT_NAME);
             break;
         }
         break;
@@ -1251,31 +1247,31 @@ static void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u16 actionId, s32 
     pos = 0;
     for (i = 0; i < 256; i++) {
         c = *text;
-        if (c == CHAR_END) {
+        if (c == TEXT_END) {
             break;
         }
-        if (c == CHAR_KANJI_1) {
+        if (c == TEXT_FONT_PAGE1) {
             text++;
-            width = g_FontWidths[*text + 0xE7];
-            pos += width >> 5;
-            pos += width & 0x1F;
-        } else if (c == CHAR_KANJI_2) {
+            width = g_FontWidths[*text + FONT_PAGE1_GLYPHS];
+            pos += FONT_LEFT(width);
+            pos += FONT_ADVANCE(width);
+        } else if (c == TEXT_FONT_PAGE2) {
             text++;
-            width = g_FontWidths[*text + 0x1B9];
-            pos += width >> 5;
-            pos += width & 0x1F;
-        } else if (c == CHAR_KANJI_3) {
+            width = g_FontWidths[*text + FONT_PAGE2_GLYPHS];
+            pos += FONT_LEFT(width);
+            pos += FONT_ADVANCE(width);
+        } else if (c == TEXT_FONT_PAGE3) {
             text++;
-            width = g_FontWidths[*text + 0x2A0];
-            pos += width >> 5;
-            pos += width & 0x1F;
-        } else if (c == CHAR_ATTRIBUTE) {
+            width = g_FontWidths[*text + FONT_PAGE3_GLYPHS];
+            pos += FONT_LEFT(width);
+            pos += FONT_ADVANCE(width);
+        } else if (c == TEXT_COLOR) {
             tinted = 1;
             text++;
         } else {
             width = g_FontWidths[c];
-            pos += width >> 5;
-            pos += width & 0x1F;
+            pos += FONT_LEFT(width);
+            pos += FONT_ADVANCE(width);
         }
         text++;
     }
@@ -1283,54 +1279,54 @@ static void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u16 actionId, s32 
     pos = g_BattleMenuFrames[id].w / 2 - (s16)pos / 2;
     for (i = 0; i < 256; i++) {
         c = *text;
-        if (c == CHAR_END) {
+        if (c == TEXT_END) {
             break;
         }
         switch (c) {
-        case CHAR_KANJI_1:
+        case TEXT_FONT_PAGE1:
             text++;
             c = *text;
-            u = c % FONT_COLUMNS * FONT_CELL;
-            v = c / FONT_COLUMNS * FONT_CELL + 132;
+            u = c % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = c / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
             clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
-            width = g_FontWidths[*text + 0xE7];
-            pos += width >> 5;
-            width &= 0x1F;
+            width = g_FontWidths[*text + FONT_PAGE1_GLYPHS];
+            pos += FONT_LEFT(width);
+            width = FONT_ADVANCE(width);
             advance = width;
             break;
-        case CHAR_KANJI_2:
+        case TEXT_FONT_PAGE2:
             text++;
             c = *text;
-            u = c % FONT_COLUMNS * FONT_CELL;
-            v = c / FONT_COLUMNS * FONT_CELL;
+            u = c % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = c / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-            width = g_FontWidths[*text + 0x1B9];
-            pos += width >> 5;
-            width &= 0x1F;
+            width = g_FontWidths[*text + FONT_PAGE2_GLYPHS];
+            pos += FONT_LEFT(width);
+            width = FONT_ADVANCE(width);
             advance = width;
             break;
-        case CHAR_KANJI_3:
+        case TEXT_FONT_PAGE3:
             text++;
             c = *text;
-            u = c % FONT_COLUMNS * FONT_CELL;
-            v = c / FONT_COLUMNS * FONT_CELL + 132;
+            u = c % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = c / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
             clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
-            width = g_FontWidths[*text + 0x2A0];
-            pos += width >> 5;
-            width &= 0x1F;
+            width = g_FontWidths[*text + FONT_PAGE3_GLYPHS];
+            pos += FONT_LEFT(width);
+            width = FONT_ADVANCE(width);
             advance = width;
             break;
-        case CHAR_ATTRIBUTE:
+        case TEXT_COLOR:
             text += 2;
             continue;
         default:
             c = *text;
-            u = c % FONT_COLUMNS * FONT_CELL;
-            v = c / FONT_COLUMNS * FONT_CELL;
+            u = c % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = c / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
             width = g_FontWidths[*text];
-            pos += width >> 5;
-            width &= 0x1F;
+            pos += FONT_LEFT(width);
+            width = FONT_ADVANCE(width);
             advance = width;
             break;
         }
@@ -1341,8 +1337,8 @@ static void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u16 actionId, s32 
         ((SPRT*)g_BattlePrim)->y0 = textY + y;
         ((SPRT*)g_BattlePrim)->u0 = u;
         ((SPRT*)g_BattlePrim)->v0 = v;
-        ((SPRT*)g_BattlePrim)->w = FONT_CELL;
-        ((SPRT*)g_BattlePrim)->h = FONT_CELL;
+        ((SPRT*)g_BattlePrim)->w = FONT_GLYPH_SIZE;
+        ((SPRT*)g_BattlePrim)->h = FONT_GLYPH_SIZE;
         ((SPRT*)g_BattlePrim)->clut = clut;
         AddPrim(ot, ((SPRT*)g_BattlePrim)++);
         pos += advance;
@@ -1481,7 +1477,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
 
     if (g_BattleBannerActive) {
 #endif
-        g_BattleBannerText = SysKernGetString(TEXT_BATTLE, g_BattleBannerMessageId, TEXT_NAME);
+        g_BattleBannerText = SysKernGetString(STRING_BATTLE_MESSAGE, g_BattleBannerMessageId, TEXT_NAME);
         BattleBannerDraw(ot, WIDGET_BANNER, 0, 0, 0);
     } else if (g_BattleActionNamePending) {
         BattleBannerDraw(ot, WIDGET_ACTION_NAME, g_BattleActionNameCommand, g_BattleActionNameId, 0);
@@ -1497,17 +1493,17 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                          .commandMenu[g_BattleMenuTables[g_BattleMenuPartySlot].command.column * 4 +
                                       g_BattleMenuTables[g_BattleMenuPartySlot].command.row]
                          .id;
-                g_BattleBannerText = SysKernGetString(TEXT_COMMAND, id, TEXT_DESCRIPTION);
+                g_BattleBannerText = SysKernGetString(STRING_COMMAND, id, TEXT_DESCRIPTION);
             }
             break;
         case WIDGET_CHANGE:
             if (g_BattleWidgetState[WIDGET_CHANGE] == WIDGET_STATE_OPEN) {
-                g_BattleBannerText = SysKernGetString(TEXT_COMMAND, CMD_CHANGE, TEXT_DESCRIPTION);
+                g_BattleBannerText = SysKernGetString(STRING_COMMAND, CMD_CHANGE, TEXT_DESCRIPTION);
             }
             break;
         case WIDGET_DEFEND:
             if (g_BattleWidgetState[WIDGET_DEFEND] == WIDGET_STATE_OPEN) {
-                g_BattleBannerText = SysKernGetString(TEXT_COMMAND, CMD_DEFEND, TEXT_DESCRIPTION);
+                g_BattleBannerText = SysKernGetString(STRING_COMMAND, CMD_DEFEND, TEXT_DESCRIPTION);
             }
             break;
         case WIDGET_ITEM:
@@ -1522,8 +1518,8 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                                        g_BattleMenuTables[g_BattleMenuPartySlot].item.column)]
                          .id;
 #endif
-                if (id != 0xFFFF) {
-                    g_BattleBannerText = SysKernGetString(TEXT_ITEM, id, TEXT_DESCRIPTION);
+                if (id != ITEM_NONE) {
+                    g_BattleBannerText = SysKernGetString(STRING_ITEM, id, TEXT_DESCRIPTION);
                 }
             }
             break;
@@ -1535,7 +1531,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                             g_BattleMenuTables[g_BattleMenuPartySlot].magic.column)]
                          .id;
                 if (id != 0xFF) {
-                    g_BattleBannerText = SysKernGetString(TEXT_MAGIC, id, TEXT_DESCRIPTION);
+                    g_BattleBannerText = SysKernGetString(STRING_MAGIC, id, TEXT_DESCRIPTION);
                 }
             }
             break;
@@ -1554,7 +1550,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                          .id;
 #endif
                 if (id != 0xFF) {
-                    g_BattleBannerText = SysKernGetString(TEXT_SUMMON, id, TEXT_DESCRIPTION);
+                    g_BattleBannerText = SysKernGetString(STRING_SUMMON, id, TEXT_DESCRIPTION);
                 }
             }
             break;
@@ -1566,7 +1562,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                             g_BattleMenuTables[g_BattleMenuPartySlot].enemySkill.column)]
                          .id;
                 if (id != 0xFF) {
-                    g_BattleBannerText = SysKernGetString(TEXT_ENEMY_SKILL, id, TEXT_DESCRIPTION);
+                    g_BattleBannerText = SysKernGetString(STRING_ENEMY_SKILL, id, TEXT_DESCRIPTION);
                 }
             }
             break;
@@ -1574,7 +1570,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
             if (g_BattleWidgetState[WIDGET_LIMIT] == WIDGET_STATE_OPEN) {
                 limitIds = g_ActiveCharacters[g_BattleMenuLimitSlot].limits.limitId;
                 id = limitIds[g_BattleMenuTables[g_BattleMenuLimitSlot].limit.row];
-                g_BattleBannerText = SysKernGetString(TEXT_LIMIT, id, TEXT_DESCRIPTION);
+                g_BattleBannerText = SysKernGetString(STRING_LIMIT, id, TEXT_DESCRIPTION);
             }
             break;
         case WIDGET_COIN:
@@ -1584,20 +1580,21 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                          .commandMenu[g_BattleMenuTables[g_BattleMenuPartySlot].command.column * 4 +
                                       g_BattleMenuTables[g_BattleMenuPartySlot].command.row]
                          .id;
-                g_BattleBannerText = SysKernGetString(TEXT_COMMAND, id, TEXT_DESCRIPTION);
+                g_BattleBannerText = SysKernGetString(STRING_COMMAND, id, TEXT_DESCRIPTION);
             }
             break;
         case WIDGET_STATUS:
             if (!g_BattleTargetInvalid && !g_BattleMenuLocked) {
                 if (g_BattleTargetMode & TARGET_MODE_ALL) {
                     if (g_BattleTargetCursorUnit >= NUM_PARTY) {
-                        g_BattleBannerText = SysKernGetString(TEXT_BATTLE, BATTLE_TEXT_ALL_ENEMIES, TEXT_NAME);
+                        g_BattleBannerText =
+                            SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_ALL_ENEMIES, TEXT_NAME);
                     } else {
-                        g_BattleBannerText = SysKernGetString(TEXT_BATTLE, BATTLE_TEXT_ALL_ALLIES, TEXT_NAME);
+                        g_BattleBannerText = SysKernGetString(STRING_BATTLE_MESSAGE, BATTLE_TEXT_ALL_ALLIES, TEXT_NAME);
                     }
                 } else if (g_BattleTargetCursorUnit >= NUM_PARTY) {
                     g_BattleBannerText =
-                        SysKernGetString(TEXT_ENEMY_NAME, g_BattleTargetCursorUnit - START_ENEMY, TEXT_NAME);
+                        SysKernGetString(STRING_ENEMY, g_BattleTargetCursorUnit - START_ENEMY, TEXT_NAME);
                 } else {
                     g_BattleBannerText =
                         Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_BattleTargetCursorUnit]]].name;
@@ -1634,23 +1631,23 @@ static void BattleMenuDrawWidgetContents(OT_TYPE* ot, s16 id) {
         BattleMenuDrawSummons();
         break;
     case WIDGET_CHANGE:
-        // grey when the party is attacked from the side or both sides and has no rows (SETUP_NORMAL..SETUP_BACK_ATTACK allow row changes)
+        // grey in the setups without a change of rows: side attack, pincer, front row only
         color = 7;
         setupType = g_BattleData.activeEncounter.setup.type;
         if (setupType < NUM_SETUP) {
             color = setupType <= SETUP_BACK_ATTACK ? 7 : 0;
         }
 #ifdef JAPANESE
-        SysMenuDraw8widthFont(8, 9, SysKernGetString(TEXT_COMMAND, CMD_CHANGE, TEXT_NAME), color);
+        SysMenuDraw8widthFont(8, 9, SysKernGetString(STRING_COMMAND, CMD_CHANGE, TEXT_NAME), color);
 #else
-        SysMenuDrawString(8, 7, SysKernGetString(TEXT_COMMAND, CMD_CHANGE, TEXT_NAME), color);
+        SysMenuDrawString(8, 7, SysKernGetString(STRING_COMMAND, CMD_CHANGE, TEXT_NAME), color);
 #endif
         break;
     case WIDGET_DEFEND:
 #ifdef JAPANESE
-        SysMenuDraw8widthFont(9, 9, SysKernGetString(TEXT_COMMAND, CMD_DEFEND, TEXT_NAME), 7);
+        SysMenuDraw8widthFont(9, 9, SysKernGetString(STRING_COMMAND, CMD_DEFEND, TEXT_NAME), 7);
 #else
-        SysMenuDrawString(9, 7, SysKernGetString(TEXT_COMMAND, CMD_DEFEND, TEXT_NAME), 7);
+        SysMenuDrawString(9, 7, SysKernGetString(STRING_COMMAND, CMD_DEFEND, TEXT_NAME), 7);
 #endif
         break;
     case WIDGET_LIMIT:
@@ -2093,7 +2090,6 @@ void BattleMenuStatusUpdate(void) {
 
 void BattleMenuStatusClose(void) {}
 
-#define COIN_MAX 600000
 
 void BattleMenuCoinInit(void) {
     g_BattleCoinAmount = Savemap.gil;
@@ -2376,7 +2372,7 @@ void BattleMenuItemUpdate(void) {
             disabled = items[index].restrictionMask & ITEM_RESTRICT_THROW;
         }
         if (!disabled) {
-            if (items[index].id != 0xFFFF) {
+            if (items[index].id != ITEM_NONE) {
                 BattlePlayMenuSound(MENU_SOUND_CURSOR);
                 g_BattleMenuActionId = items[index].id;
                 g_BattleMenuTargetFlags = items[index].targetFlags;
@@ -2384,7 +2380,7 @@ void BattleMenuItemUpdate(void) {
                 BattleMenuInitTarget();
                 g_BattleMenuModalWidgetId = WIDGET_STATUS;
                 g_BattleTargetReturnWidget = WIDGET_ITEM;
-                g_BattleTargetStatusKind = SysKernGetConditionSubmenu(TEXT_ITEM, items[index].id);
+                g_BattleTargetStatusKind = SysKernGetConditionSubmenu(STRING_ITEM, items[index].id);
                 if (g_BattleTargetStatusKind != -1) {
                     BattleMenuWidgetOpen(-1, -1, WIDGET_TARGET_STATUS);
                 }
@@ -2445,7 +2441,7 @@ void BattleMenuMagicUpdate(void) {
                     BattleMenuInitTarget();
                     g_BattleMenuModalWidgetId = WIDGET_STATUS;
                     g_BattleTargetReturnWidget = WIDGET_MAGIC;
-                    g_BattleTargetStatusKind = SysKernGetConditionSubmenu(TEXT_MAGIC, spells[index].id);
+                    g_BattleTargetStatusKind = SysKernGetConditionSubmenu(STRING_MAGIC, spells[index].id);
                     if (g_BattleTargetStatusKind != -1) {
                         BattleMenuWidgetOpen(-1, -1, WIDGET_TARGET_STATUS);
                     }
@@ -3000,7 +2996,7 @@ void BattleMenuUpdate(void) {
                         if (g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
                             ITEM_AT_CURSOR.count--;
                             if (ITEM_AT_CURSOR.count == 0) {
-                                ITEM_AT_CURSOR.id = 0xFFFF;
+                                ITEM_AT_CURSOR.id = ITEM_NONE;
                             }
                         }
                         BattleMenuCommitWCommandPair();
@@ -3009,7 +3005,7 @@ void BattleMenuUpdate(void) {
                     if (g_BattleMenuCursorAction == CURSOR_ACTION_W_ITEM) {
                         ITEM_AT_CURSOR.count--;
                         if (ITEM_AT_CURSOR.count == 0) {
-                            ITEM_AT_CURSOR.id = 0xFFFF;
+                            ITEM_AT_CURSOR.id = ITEM_NONE;
                         }
                     }
                     g_TargetCursorErase = 1;
@@ -3032,7 +3028,7 @@ void BattleMenuUpdate(void) {
                     g_BattleMenuCursorAction == CURSOR_ACTION_THROW) {
                     ITEM_AT_CURSOR.count--;
                     if (ITEM_AT_CURSOR.count == 0) {
-                        ITEM_AT_CURSOR.id = 0xFFFF;
+                        ITEM_AT_CURSOR.id = ITEM_NONE;
                     }
                 }
                 BattleMenuConfirmAction();

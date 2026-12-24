@@ -719,7 +719,7 @@ static void BattleDeathBossStep(u8 slot) {
         g_BattleActorStates[actor].flags &= ~ACTOR_DYING;
         g_BattleModels[actor].ready = 1;
         g_BattleModels[actor].colorR = 0;
-        g_BattleModels[actor].blendAlpha = 0x1000;
+        g_BattleModels[actor].blendAlpha = FP12_ONE;
         BattleModelResetPose(actor);
     } else {
         g_BattleModels[actor].blendAlpha += 32;
@@ -769,8 +769,8 @@ static void BattleDeathMorphStep(u8 slot) {
         g_BattleModels[actor].colorG -= 8;
         g_BattleModels[actor].colorB -= 8;
         g_BattleActorStates[actor].scaleX = 0;
-        g_BattleActorStates[actor].scaleY = 0x1000;
-        g_BattleActorStates[actor].scaleZ = 0x1000;
+        g_BattleActorStates[actor].scaleY = FP12_ONE;
+        g_BattleActorStates[actor].scaleZ = FP12_ONE;
         g_BattleModels[actor].rootRot.vy += 256;
         g_BattleEffectSlots[slot].death.framesLeft--;
     }
@@ -811,8 +811,8 @@ static void BattleDeathRiseStep(u8 slot) {
         g_BattleModels[actor].colorR -= 8;
         g_BattleModels[actor].colorG -= 8;
         g_BattleModels[actor].colorB -= 8;
-        g_BattleActorStates[actor].scaleX = 0x1000;
-        g_BattleActorStates[actor].scaleY = 0x1000;
+        g_BattleActorStates[actor].scaleX = FP12_ONE;
+        g_BattleActorStates[actor].scaleY = FP12_ONE;
         g_BattleActorStates[actor].scaleZ = 0;
         g_BattleModels[actor].rootTrans.vy -= 128;
         g_BattleEffectSlots[slot].death.framesLeft--;
@@ -974,7 +974,7 @@ static void BattleUpdateFrogModel(u8 actor) {
         if (actor < START_ENEMY) {
             g_BattleActorStates[actor].modelFile = actor;
             // BUG: the argument is missing. It works, as `actor` is still in the register of the first argument.
-            BattleRestorePlayerAnimScriptsPtr();
+            BattleRestorePlayerEffectAnims();
         } else {
             g_BattleActorStates[actor].modelFile = 0;
 #ifdef RETAIL

@@ -243,7 +243,7 @@ extern u8 g_BattleTextLength; // characters BattleDrawString and BattleDraw8widt
 extern SPRT g_TargetCursorSprts[];
 extern SPRT g_TargetCursorSaveSprts[];
 extern SPRT g_TargetCursorRestoreSprts[];
-extern s16 g_TargetCursorIcon; // 0 = pointing right, 1 = pointing left, 2 = crossed out
+extern s16 g_TargetCursorIcon; // 0 = pointing left, 1 = pointing right, 2 = crossed out
 extern s16 g_TargetCursorErase;
 
 // Banner

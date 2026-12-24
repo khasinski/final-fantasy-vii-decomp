@@ -131,7 +131,7 @@ void MagicUpdateSequence(void) {
                     }
                 }
                 g_BattleStageTint.level = 0;
-                g_BattleStageHideFlags &= ~STAGE_HIDE_GROUND;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_BACKGROUND;
             }
         } else {
             MagicFadeOutWhite(5);

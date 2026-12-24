@@ -53,7 +53,7 @@ typedef struct {
 
 // For g_BattleStageHideFlags
 #define STAGE_HIDE_SCENE 0x7 // the background, the ground and the other parts
-#define STAGE_HIDE_GROUND 0x4
+#define STAGE_HIDE_BACKGROUND 0x4
 #define STAGE_HIDE_RAIN 0x8
 
 // Sentinel ending g_BattleTargetSlots

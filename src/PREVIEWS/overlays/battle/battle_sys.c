@@ -71,8 +71,8 @@ static void BattleLinkFrameOts(void) {
     g_db[g_dbIndex == 0].otStage[1] = (u_long)&FINISHED_DB->otShadow[0] & 0xFFFFFF;
     g_db[g_dbIndex == 0].otShadow[1] = (u_long)&FINISHED_DB->ot[LEN(g_db[0].ot) - 1] & 0xFFFFFF;
     g_db[g_dbIndex == 0].ot[0] = (u_long)&FINISHED_DB->otFront[LEN(g_db[0].otFront) - 1] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].otFront[0] = (u_long)&FINISHED_DB->otSpare[0] & 0xFFFFFF;
-    g_db[g_dbIndex == 0].otSpare[1] = (u_long)&FINISHED_DB->otScreen[0] & 0xFFFFFF;
+    g_db[g_dbIndex == 0].otFront[0] = (u_long)&FINISHED_DB->otBanner[0] & 0xFFFFFF;
+    g_db[g_dbIndex == 0].otBanner[1] = (u_long)&FINISHED_DB->otScreen[0] & 0xFFFFFF;
 }
 
 // Called on every VSync. When the battle has finished a frame, shows it and starts drawing it. The menu

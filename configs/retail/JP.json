@@ -3103,7 +3103,7 @@
         "BattleModelSetSemiTransparent": "0x800b6788",
         "BattlePlaySoundCentered": "0x800bc1e0",
         "BattlePlayerInitModelWithSettings": "0x800b55d0",
-        "BattleRestorePlayerAnimScriptsPtr": "0x800d0dac",
+        "BattleRestorePlayerEffectAnims": "0x800d0dac",
         "BattleUpdateEnemyAnim": "0x800b976c",
         "BattleUpdateMatrixWithSelfAndParentAndSetToGte": "0x800bb6d4",
         "GetClut": "0x800463d4",
@@ -11476,7 +11476,7 @@
             "BattlePlayerInitModelWithSettings": "0x800b55d0",
             "BattlePlayerModifyDefaultPosByFormation": "0x800b4dc0",
             "BattlePlayerSetDefaultRot": "0x800b4e84",
-            "BattleStorePlayerAnimScriptsPtr": "0x800d0d34",
+            "BattleSavePlayerEffectAnims": "0x800d0d34",
             "g_BattleHomePositions": "0x80163cfc",
             "g_BattleIdleAnimIds": "0x80163800",
             "g_BattlePartyCount": "0x800f9a18",
@@ -11509,7 +11509,7 @@
             "g_BattleMultiTarget": "0x80103284",
             "g_BattleQueueTargets": "0x800faa68",
             "g_BattleTargetActor": "0x800f9a80",
-            "BattleSyncActiveCharHpMp": "0x800b812c",
+            "BattleClearActionTargets": "0x800b812c",
             "g_BattleKeepTargetFacing": "0x80162110",
             "g_BattleActionTargets": "0x80163d3c",
             "g_BattleTargetSlots": "0x80151870",
@@ -11797,7 +11797,7 @@
               17972,
               552
             ],
-            "BattleSyncActiveCharHpMp": [
+            "BattleClearActionTargets": [
               18524,
               100
             ],

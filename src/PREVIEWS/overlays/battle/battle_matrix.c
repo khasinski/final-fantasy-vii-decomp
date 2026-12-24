@@ -7,7 +7,7 @@ MATRIX g_BattleSparkleMatrix = {
     {
         {0},
         {0},
-        {0, 0, 4096},
+        {0, 0, FP12_ONE},
     },
     {0},
 };
