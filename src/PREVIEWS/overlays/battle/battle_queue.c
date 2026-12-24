@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
+// Fills g_BattleActionQueue, what the actors do on the screen, for the action being worked out.
 #include "battle/battle_private.h"
 
 s32 g_BattleActionQueueTargIndex;
@@ -170,7 +171,7 @@ void BattleActionQueueAdd(s32 unitSlot, s32 type, s32 animId, s32 param) {
     entry->type = type;
     entry->animId = animId;
     entry->param = param;
-    entry->cameraId = -1;
+    entry->cameraId = CAM_SCRIPT_IDLE;
     entry->targetIndex = -1;
 }
 
@@ -184,7 +185,7 @@ void BattleSetLastMsgTimeAndSfx(s32 msgDisplayTime, s32 playSfx) {
 
 void BattleClearLastEntryCamera(void) {
     if (g_BattleActionQueueIndex != 0) {
-        g_BattleActionQueue[g_BattleActionQueueIndex - 1].cameraId = -1;
+        g_BattleActionQueue[g_BattleActionQueueIndex - 1].cameraId = CAM_SCRIPT_IDLE;
     }
 }
 
@@ -194,6 +195,7 @@ void BattleActionQueueReset(void) {
     g_BattleActionQueue[0].actorSlot = -1;
 }
 
+// unused
 static void BattleActionQueueDropLast(void) {
     if (g_BattleActionQueueIndex) {
         g_BattleActionQueueIndex--;

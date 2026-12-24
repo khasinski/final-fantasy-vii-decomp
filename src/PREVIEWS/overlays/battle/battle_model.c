@@ -330,7 +330,7 @@ static void BattleFadeInAfterSummon(void) {
             for (i = 0; i < NUM_PARTY; i++) {
                 g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
 #ifdef RETAIL
-                if (Savemap.partyID[i] != 0xFF) {
+                if (Savemap.partyID[i] != CHAR_EMPTY) {
                     g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_INACTIVE;
                 }
 #else

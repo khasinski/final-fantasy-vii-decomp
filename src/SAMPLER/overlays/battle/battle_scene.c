@@ -434,7 +434,7 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
         g_BattleModels[i].shadowScaleX = settings->settings[0];
         g_BattleModels[i].shadowScaleZ = settings->settings[1];
         g_BattleModels[i].shadowOffsetZ = 0;
-        g_BattleModels[i].animDescOffset = settings->animDescOffset;
+        g_BattleModels[i].modelId = settings->modelId;
         for (j = 0; j < 16; j++) {
             g_BattleModels[i].boneIndices[j] = settings->boneIndices[j];
         }
@@ -504,7 +504,7 @@ void BattleParseEnemyModels(void) {
         g_BattleModels[i].shadowScaleX = settings->settings[0];
         g_BattleModels[i].shadowScaleZ = settings->settings[1];
         g_BattleModels[i].shadowOffsetZ = settings->settings[2];
-        g_BattleModels[i].animDescOffset = settings->animDescOffset;
+        g_BattleModels[i].modelId = settings->modelId;
         if (g_BattleModels[i].deathType & DEATH_TYPE_HAS_WEAPON) {
             BattleBoneSetParentMatrix(&g_BattleModels[i].stageMatrix, g_BattleWeaponModels[i].bones);
             BattleGetWeaponBoneNumAndInitBones(
@@ -533,7 +533,7 @@ static void BattleEnemyModelsUpdateBonesPosClut(void) {
 
     for (i = 0; i < g_BattleEnemyModelFiles.count; i++) {
         for (id = START_ENEMY; id < NUM_BATTLE_UNIT; id++) {
-            if (g_BattleModels[id].animDescOffset == g_BattleEnemyModelFiles.modelIds[i]) {
+            if (g_BattleModels[id].modelId == g_BattleEnemyModelFiles.modelIds[i]) {
                 BattleModelUpdateAllBonesHeight(id, i + 18);
                 break;
             }
@@ -769,7 +769,7 @@ static void BattleQueue1UpdateTargMasks(void) {
     }
 }
 
-static void BattleWaitSaveDone(void) {
+static void BattleWaitPauseEnd(void) {
     while (g_SavemapBusy) {
         g_BattleCdromBusy = SystemCdromReadChain();
     }
@@ -813,7 +813,7 @@ void BattleUpdateRender(void) {
     }
     g_BattleRenderCounter++;
     BattleCheckPrimOverflow();
-    BattleWaitSaveDone();
+    BattleWaitPauseEnd();
     g_BattleFrameScanlines = VSync(1);
     BattleFlipDoubleBuffer();
     g_BattleLimitReadyMaskCopy = g_BattleMenuLimitReadyMask;
@@ -888,7 +888,7 @@ static void BattleUpdateScene(void) {
 static void BattleCheckEnd(void) {
     if (g_BattleVictoryHandled != BATTLE_END_HANDLED && g_BattleVictoryPending) {
         g_BattlePhase = BATTLE_PHASE_ENDED;
-        BattlePlaySavemapDoneSound();
+        BattleEndPause();
         g_BattleVictoryHandled = BATTLE_END_HANDLED;
         BattleQueue1CameraInit();
     }
@@ -897,7 +897,7 @@ static void BattleCheckEnd(void) {
     }
     if (g_BattleVictoryHandled != BATTLE_END_HANDLED && (g_BattleEndMode & 1)) {
         g_BattlePhase = BATTLE_PHASE_ENDED;
-        BattlePlaySavemapDoneSound();
+        BattleEndPause();
         g_BattleVictoryHandled = BATTLE_END_HANDLED;
         BattleQueue1CameraInit();
     }

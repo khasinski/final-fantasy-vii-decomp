@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
+// The start of the overlay, the main loop of a battle, and the queue of the commands that the units have been given.
 #include "battle/battle_private.h"
 
 typedef struct {
@@ -204,7 +205,7 @@ void BATTLE_Main(void) {
                 (g_BattleWork.nextOrderToAssign[PRIORITY_REACTION] ==
                  g_BattleWork.nextOrderToExecute[PRIORITY_REACTION])) {
                 s32 enemyMask = g_BattleData.unitPresentMask & prevMask & ENEMY_TEAM_MASK;
-                if ((prevMask & ENEMY_TEAM_MASK) != enemyMask && enemyMask && BattleRunEscapeSequence()) {
+                if ((prevMask & ENEMY_TEAM_MASK) != enemyMask && enemyMask && BattleAskOtherParty()) {
                     break;
                 }
                 prevMask = g_BattleData.unitPresentMask;
@@ -246,33 +247,33 @@ void BATTLE_Main(void) {
 
 const BattleCmdDefault g_BattleCmdDefaults[38] = {
     {0, 0, 0},
-    {0x14, 0x11, 0}, // CMD_ATTACK
+    {0x14, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), 0}, // CMD_ATTACK
     {0x1d, 0, 0}, // CMD_MAGIC
     {0x1f, 0, 0}, // CMD_SUMMON
-    {0x21, 0x37, 0}, // CMD_ITEM
+    {0x21, FORMULA_IDS(3, DMG_FORMULA_ITEM), 0}, // CMD_ITEM
     {0x22, 0, ACTION_NO_DAMAGE | ACTION_STEAL}, // CMD_STEAL
     {0x26, 0, ACTION_NO_DAMAGE | ACTION_LONG_REACH | 0x400}, // CMD_SENSE
-    {0x21, 0x0a, 0}, // CMD_COIN
-    {0x21, 0x09, 0}, // CMD_THROW
-    {0x28, 0xb1, ACTION_MORPH}, // CMD_MORPH
-    {0x2a, 0x11, 0}, // CMD_DEATHBLOW
-    {0x2c, 0x90, 0}, // CMD_MANIPULATE
+    {0x21, FORMULA_IDS(0, DMG_FORMULA_COIN), 0}, // CMD_COIN
+    {0x21, FORMULA_IDS(0, DMG_FORMULA_THROW), 0}, // CMD_THROW
+    {0x28, FORMULA_IDS(11, DMG_FORMULA_PHYSICAL), ACTION_MORPH}, // CMD_MORPH
+    {0x2a, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), 0}, // CMD_DEATHBLOW
+    {0x2c, FORMULA_IDS(9, DMG_FORMULA_NONE), 0}, // CMD_MANIPULATE
     {0, 0, 0}, // CMD_MIME
     {0x1e, 0, 0}, // CMD_ENEMY_SKILL
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0},
-    {0x24, 0x11, ACTION_STEAL}, // CMD_MUG
-    {0, 0x11, ACTION_NO_DAMAGE}, // CMD_CHANGE
+    {0x24, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_STEAL}, // CMD_MUG
+    {0, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_NO_DAMAGE}, // CMD_CHANGE
     {0, 0, 0}, // CMD_DEFEND
     {0, 0, 0}, // CMD_LIMIT
     {0x1d, 0, 0}, // CMD_W_MAGIC
     {0x1f, 0, 0}, // CMD_W_SUMMON
     {0x21, 0, 0}, // CMD_W_ITEM
-    {0x15, 0x11, 0}, // CMD_SLASH_ALL
-    {0x16, 0x11, ACTION_KEEP_CAMERA}, // CMD_2X_CUT
-    {0x1c, 0x11, ACTION_NO_DAMAGE}, // CMD_FLASH
-    {0x18, 0x11, ACTION_KEEP_CAMERA}, // CMD_4X_CUT
+    {0x15, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), 0}, // CMD_SLASH_ALL
+    {0x16, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_KEEP_CAMERA}, // CMD_2X_CUT
+    {0x1c, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_NO_DAMAGE}, // CMD_FLASH
+    {0x18, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_KEEP_CAMERA}, // CMD_4X_CUT
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0},
@@ -280,7 +281,7 @@ const BattleCmdDefault g_BattleCmdDefaults[38] = {
     {0, 0, 0}, // CMD_ENEMY_ATTACK
     {0, 0, 0}, // CMD_SHOW_MESSAGE
     {0, 0, 0}, // CMD_RUN_SCRIPT
-    {0x2e, 0x04, 0}, // CMD_POISON_TICK
+    {0x2e, FORMULA_IDS(0, DMG_FORMULA_MAX_PERCENT), 0}, // CMD_POISON_TICK
     {0, 0, 0}, // CMD_WAIT_MESSAGES
     {0, 0, 0}, // CMD_KO
 };
@@ -500,8 +501,8 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     if (g_BattleWork.turn[unitSlot].miscFlags & BATTLE_MISC_LUCKY7) {
         g_BattleWork.turn[unitSlot].miscFlags &= ~BATTLE_MISC_LUCKY7;
         if (g_BattleWork.turn[unitSlot].prevHP == LUCKY_7777) {
-            g_BattleWork.lucky7777StringID = BATTLE_TEXT_LUCKY_7777;
-            g_BattleWork.lucky7777ActionParam = 47;
+            g_BattleWork.bannerStringId = BATTLE_TEXT_LUCKY_7777;
+            g_BattleWork.bannerFramesLeft = 47;
         }
     }
 

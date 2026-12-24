@@ -259,11 +259,6 @@ s16 g_BattlePartyRotations[9][NUM_PARTY] = {
 s16 g_BattlePairRotations[9][2] = {
     {0}, {0}, {2048, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0, 2048}, {0},
 };
-#ifdef RETAIL
-extern u8 g_BattleEnemyMarkerHidden;
-extern u8 g_BattleEnemyMarkerHiddenOnce;
-#endif
-u16 g_BattleMenuLimitReadyMask;
 AkaoCmd g_BattleMenuSoundCmd;
 DR_MODE* g_BattlePrimEnd0;
 DR_MODE* g_BattlePrimEnd1;
@@ -283,8 +278,8 @@ u8 g_BattleActionTargetCount;
 u8 g_BattlePartyCount;
 BattleTargetEffectSettings g_BattleTargetEffects[78];
 u8 g_BattleGraphReset;
-u8 g_BattleEndMode1Handled;
-u8 g_BattleEndMode8Handled;
+u8 g_BattleDefeatHandled;
+u8 g_BattleEscapeHandled;
 u8 g_BattleBackgroundB;
 BattleImpactData g_BattleImpacts[128];
 s16 g_BattleMBarrierTargetMask;
@@ -419,15 +414,15 @@ void BattleNextStartSeq(void) {
     for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleModels[i].specialFlags = (g_BattleModels[i].specialFlags | BATTLE_MODEL_REMOVED) & ~BATTLE_MODEL_LOADED;
     }
-    BattlePlaySavemapDoneSound();
+    BattleEndPause();
     BattleSetupEnemyModelFiles();
     g_BattleOpeningCamera = NEXT_BATTLE_OPENING_CAMERA;
     g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_OPENING;
     BattleQueue1CameraInit();
     waiting = 1;
     g_BattleVictoryHandled = 0;
-    g_BattleEndMode8Handled = 0;
-    g_BattleEndMode1Handled = 0;
+    g_BattleEscapeHandled = 0;
+    g_BattleDefeatHandled = 0;
     while (waiting) {
         waiting = 1;
         if (!(g_BattleActorStates[4].flags & ACTOR_DYING) && !(g_BattleActorStates[5].flags & ACTOR_DYING) &&
@@ -657,8 +652,8 @@ static void BattleResetState(void) {
 #endif
     g_BattleMenuLocked = 0;
     g_BattleVictoryHandled = 0;
-    g_BattleEndMode8Handled = 0;
-    g_BattleEndMode1Handled = 0;
+    g_BattleEscapeHandled = 0;
+    g_BattleDefeatHandled = 0;
     g_BattleGameOverMusicStarted = 0;
     g_BattleMoveDelay = 0;
     g_BattleLimitReadyMaskCopy = 0;
@@ -988,7 +983,7 @@ void BattlePlayerInitModelWithSettings(u8 actorArg) {
         g_BattleModels[actor].shadowScaleX = settings->settings[0];
         g_BattleModels[actor].shadowScaleZ = settings->settings[1];
         g_BattleModels[actor].shadowOffsetZ = settings->settings[2];
-        g_BattleModels[actor].animDescOffset = settings->animDescOffset;
+        g_BattleModels[actor].modelId = settings->modelId;
         g_BattleActorStates[actor].height = settings->height;
         g_BattleActorStates[actor].approachRange = settings->approachRange;
         g_BattleActorStates[actor].iconHeight = settings->iconHeight;
@@ -1101,8 +1096,8 @@ void BattleEnemyInitModelWithSettings(actorArg) u8 actorArg;
     g_BattleModels[actor].shadowScaleZ = settings->settings[1];
     g_BattleModels[actor].shadowOffsetZ = settings->settings[2];
     g_BattleModels[actor].colorR = g_BattleModels[actor].colorG = g_BattleModels[actor].colorB = 0;
-    g_BattleModels[actor].animDescOffset = g_BattleEnemyModelFiles.modelIds[model - ENEMY_MODEL_FILE];
-    if (settings->animDescOffset != 0) {
+    g_BattleModels[actor].modelId = g_BattleEnemyModelFiles.modelIds[model - ENEMY_MODEL_FILE];
+    if (settings->modelId != 0) {
         g_BattleModels[actor].deathType |= DEATH_TYPE_NO_TURN;
     }
     g_BattleActorStates[actor].height = settings->height;
@@ -1138,7 +1133,7 @@ static void BattleEnemyModelsUpdateBonesPosClut(void) {
 
     for (i = 0; i < g_BattleEnemyModelFiles.count; i++) {
         for (j = START_ENEMY; j < NUM_BATTLE_ACTOR; j++) {
-            if (g_BattleModels[j].animDescOffset == g_BattleEnemyModelFiles.modelIds[i]) {
+            if (g_BattleModels[j].modelId == g_BattleEnemyModelFiles.modelIds[i]) {
                 if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_FINAL) {
                     BattleModelUpdateAllBonesHeight(j, i + 19);
                 } else {
@@ -1569,7 +1564,8 @@ static void BattleQueue1UpdateTargMasks(void) {
     }
 }
 
-static void BattleWaitSaveDone(void) {
+// Holds the frame loop while the player has paused the battle.
+static void BattleWaitPauseEnd(void) {
 #ifdef RETAIL
     volatile s32 waiting; // not used here, see BattleNextStartSeq
 
@@ -1627,7 +1623,7 @@ static void BattleUpdateRender(void) {
     g_BattleVsyncCount = BattleFlipDoubleBuffer();
     SetGeomScreen(g_BattleProjection);
     g_BattleRenderCounter++;
-    BattleWaitSaveDone();
+    BattleWaitPauseEnd();
     BattleCommitScreenPositions();
     g_BattleLimitReadyMaskCopy = g_BattleMenuLimitReadyMask;
 }
@@ -1725,7 +1721,7 @@ static void BattleCheckEnd() {
     if (g_BattleVictoryHandled != BATTLE_END_HANDLED && g_BattleVictoryMusicPending) {
         BattleLoadVictoryMusic();
         g_BattlePhase = BATTLE_PHASE_ENDED;
-        BattlePlaySavemapDoneSound();
+        BattleEndPause();
         g_BattleVictoryHandled = BATTLE_END_HANDLED;
         g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_VICTORY;
         BattleQueue1CameraInit();
@@ -1734,10 +1730,10 @@ static void BattleCheckEnd() {
             g_BattleActorStates[i].status = g_BattleData.actors[i].status;
         }
     }
-    if (g_BattleEndMode1Handled != BATTLE_END_HANDLED && (g_BattleParams.mode & 1)) {
+    if (g_BattleDefeatHandled != BATTLE_END_HANDLED && (g_BattleParams.mode & 1)) {
         g_BattlePhase = BATTLE_PHASE_ENDED;
-        BattlePlaySavemapDoneSound();
-        g_BattleEndMode1Handled = BATTLE_END_HANDLED;
+        BattleEndPause();
+        g_BattleDefeatHandled = BATTLE_END_HANDLED;
         g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_IDLE;
         BattleQueue1CameraInit();
     }
@@ -1745,21 +1741,22 @@ static void BattleCheckEnd() {
         BattleLoadGameOverMusic();
         g_BattleGameOverMusicStarted = 1;
     }
-    if (g_BattleEndMode8Handled != BATTLE_END_HANDLED && (g_BattleParams.mode & 8)) {
+    if (g_BattleEscapeHandled != BATTLE_END_HANDLED && (g_BattleParams.mode & 8)) {
         for (i = 0; i < NUM_PARTY; i++) {
             g_BattleModels[i].animControlFlags |= ANIM_CTRL_RESTART;
             g_BattleModels[i].animId = g_BattleData.actors[i].idleActionId;
             g_BattleModels[i].animControlFlags |= ANIM_CTRL_STATUS_CHANGED;
             g_BattleActorStates[i].status = g_BattleData.actors[i].status;
         }
-        g_BattleEndMode8Handled = BATTLE_END_HANDLED;
+        g_BattleEscapeHandled = BATTLE_END_HANDLED;
         g_BattlePhase = BATTLE_PHASE_ENDED;
-        BattlePlaySavemapDoneSound();
+        BattleEndPause();
         g_BattleActionQueue[g_BattleQueue1Index].cameraId = CAM_SCRIPT_IDLE;
         BattleQueue1CameraInit();
     }
 }
 
+// Place of the unit in g_BattleTargetSlots. BUG: no value for a unit that is not there
 s16 BattleFindTargetIndex(s32 actor) {
     s32 i;
 
@@ -2265,7 +2262,7 @@ void BattleDrawModel(s16 actor) {
         }
         gte_SetRotMatrix(&g_BattleModels[actor].boneTransforms[i].m);
         gte_SetTransMatrix(&g_BattleModels[actor].boneTransforms[i].m);
-        if (g_BattleModels[actor].animDescOffset == 158) {
+        if (g_BattleModels[actor].modelId == 158) {
             desc->flags = g_BattleModels[actor].boneFlags[i] | MODEL_PRIM_PACKET_BITS | MODEL_DEPTH_CUE |
                           MODEL_NO_CULL | MODEL_NO_DEPTH_CUE | MODEL_SEMI_TRANS;
         } else {
@@ -2412,7 +2409,7 @@ static void BattleUpdateUltimaWeaponColor(u8 actor) {
     u32* color;
     s32 i;
 
-    if (g_BattleModels[actor].animDescOffset == 0) {
+    if (g_BattleModels[actor].modelId == 0) {
         if ((SysGetPartyPlayerStructureAddressByPartyId(actor)->weapon.weaponModel & 0xF) == 0xF) {
             g_UltimaWeaponBrightness = BattleMenuGetCloudHpRatio();
             if (g_UltimaWeaponBrightness != g_UltimaWeaponLastBrightness) {
@@ -2587,7 +2584,7 @@ void BattlePlaySoundAtActor(s32 sound, s16 actor, s32 pan) {
     AkaoExec();
 }
 
-// Test actions: party member 1 attacks six times in a row.
+// Test actions: party member 1 attacks six times in a row. unused
 void BattleDebugFillQueue(void) {
     g_BattleActionQueue[0].type = ACTION_ATTACK;
     g_BattleActionQueue[1].type = ACTION_ATTACK;
@@ -2686,6 +2683,7 @@ void BattleDebugFillQueue(void) {
     }
 }
 
+// unused
 static void BattleCheckPrimOverflow(void) {
     if (g_dbIndex == 0) {
         g_BattlePrimEnd0 = g_BattlePrim;

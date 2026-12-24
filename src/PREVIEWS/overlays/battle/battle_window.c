@@ -155,7 +155,7 @@ u8 g_HandicapNames[25][17] = {
 };
 s16 g_HandicapReelPositions[10] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 u8 g_HandicapReelStopped[12] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
-u8 g_ArenaPromptText[3][20] = {
+u8 g_OtherPartyPromptText[3][20] = {
     _S("ほかのパーティーが、きになりますか？"),
     _S("はい"),
     _S("いいえ"),
@@ -1664,10 +1664,10 @@ void BattleHandicapApply(void) {
     g_BattleMenuTables[slot].command.row = 0;
 }
 
-void BattleMenuDrawArenaPrompt(void) {
-    SysMenuDrawString(16, 8, g_ArenaPromptText[0], 7);
-    SysMenuDrawString(111, 28, g_ArenaPromptText[1], 7);
-    SysMenuDrawString(163, 28, g_ArenaPromptText[2], 7);
+void BattleMenuDrawOtherPartyPrompt(void) {
+    SysMenuDrawString(16, 8, g_OtherPartyPromptText[0], 7);
+    SysMenuDrawString(111, 28, g_OtherPartyPromptText[1], 7);
+    SysMenuDrawString(163, 28, g_OtherPartyPromptText[2], 7);
 }
 
 void BattleMenuSetTargetMask(void) {

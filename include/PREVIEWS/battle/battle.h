@@ -279,7 +279,7 @@ typedef struct {
     u16 pad3;
     u16 presentMask;
     u16 scriptSelfMask;
-    u16 scriptOpponentNonPetrifiedMask;
+    u16 scriptTargetMask; // targets of the action that a script queues, at first the living opponents
     u16 scriptAllyAliveMask;
     u16 scriptAllyDeadMask;
     u16 scriptOpponentAliveMask;
@@ -521,7 +521,7 @@ enum BattleModelDeathTypeBits {
 };
 
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     s16 animId;
     s16 queuedActionId;
     s16 scale;
@@ -793,8 +793,8 @@ typedef struct {
     u16 isQueueExecuting;
     u16 currentQueuePriority;
     u16 activeScriptMask;
-    u16 lucky7777StringID;
-    u16 lucky7777ActionParam;
+    u16 bannerStringId;   // message at the top of the screen
+    u16 bannerFramesLeft; // and how long it stays
     u16 turnReadyUnitMask;
     u16 disabledUnitMask;
     u16 imprisonedType;

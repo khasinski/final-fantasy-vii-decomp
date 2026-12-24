@@ -25,8 +25,8 @@ typedef enum {
     WIDGET_ITEM = 5,
     WIDGET_MAGIC = 6,
     WIDGET_SUMMON = 7,
-    WIDGET_ARENA_PROMPT = 9, // Battle Square: yes or no
-    WIDGET_MANIPULATE = 19,  // attacks of the manipulated enemy
+    WIDGET_OTHER_PARTY_PROMPT = 9, // leave the fight to the other party? yes or no
+    WIDGET_MANIPULATE = 19,        // attacks of the manipulated enemy
     WIDGET_COIN = 20,
     WIDGET_TARGET_STATUS = 21, // the party's HP, MP or status while an item or a spell is aimed
     WIDGET_ACTION_NAME = 22,
@@ -125,7 +125,8 @@ enum {
     START_FX_ATTACK_ONLY = 0x20,
 };
 
-// Savemap.memory_bank_1: Battle Points (four bytes) and the round being played
+// Savemap.memory_bank_1: escapes, Battle Points (four bytes) and the round being played
+#define BANK1_ESCAPES 26 // number of battles escaped from, two bytes
 #define BANK1_BATTLE_POINTS 0x70
 #define BANK1_ARENA_ROUND 0x74
 
@@ -225,7 +226,7 @@ typedef struct {
     MenuTable limit;
     MenuTable coin;
     MenuTable handicap;
-    MenuTable arenaPrompt;
+    MenuTable otherPartyPrompt;
     MenuTable unused[22];
     MenuTable manipulate;
 } BattleMenuTables;
@@ -402,7 +403,7 @@ extern u8 g_HandicapPointsText[];
 extern u8 g_HandicapStartText[];
 extern u8 g_HandicapIntroText[2][16];
 extern u8 g_HandicapNames[][17];
-extern u8 g_ArenaPromptText[3][20];
+extern u8 g_OtherPartyPromptText[3][20];
 
 // libgpu and main
 int BreakDraw(void);
@@ -424,7 +425,7 @@ extern s32 g_BattleEventLogCount;
 extern u8 g_BattleVsyncMode;
 
 void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b);
-void BattlePlaySavemapDoneSound(void);
+void BattleEndPause(void);
 void BattleMenuInit(void);
 s16 BattleMenuWidgetGetState(s16 id);
 void BattleMenuWidgetOpen(s16 x, s16 y, s16 id);

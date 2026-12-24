@@ -113,7 +113,7 @@ u8 g_HandicapLongNames[25][31] = {
     _S("“Jaa! Keine Behinderung!!”"),
     _S("“HP wiederhergestellt.”"),
 };
-u8 g_ArenaPromptTexts[3][35] = {
+u8 g_OtherPartyPromptTexts[3][35] = {
     _S("Besorgt um die anderen Mitglieder?"),
     _S("Ja, ein bißchen"),
     _S("Eigentlich nicht"),
@@ -193,7 +193,7 @@ u8 g_HandicapLongNames[25][32] = {
     _S("“Oui ! Aucune !!”"),
     _S("“HP restaurés.”"),
 };
-u8 g_ArenaPromptTexts[3][34] = {
+u8 g_OtherPartyPromptTexts[3][34] = {
     _S("Inquiet pour les autres membres ?"),
     _S("Ouais, un peu"),
     _S("Pas vraiment"),
@@ -268,7 +268,7 @@ u8 g_HandicapLongNames[25][39] = {
     _S("“¡Sííí! ¡No válidos!“!"),
     _S("“PG restaurado.”"),
 };
-u8 g_ArenaPromptTexts[3][36] = {
+u8 g_OtherPartyPromptTexts[3][36] = {
     _S("¿Preocupado por los demás miembros?"),
     _S("Sí, un poco "),
     _S("Realmente no "),
@@ -348,7 +348,7 @@ u8 g_HandicapLongNames[25][32] = {
     _S("Yesss! No handicapp!"),
     _S("HP restored."),
 };
-u8 g_ArenaPromptTexts[3][34] = {
+u8 g_OtherPartyPromptTexts[3][34] = {
     _S("Worried about the other members?"),
     _S("Yeah, a little"),
     _S("Not really"),

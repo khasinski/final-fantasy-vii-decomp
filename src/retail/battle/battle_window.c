@@ -27,11 +27,11 @@
 #endif
 
 #if defined(RETAIL_PAL_DE)
-#define ARENA_PROMPT_SIZE 35
+#define OTHER_PARTY_PROMPT_SIZE 35
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define ARENA_PROMPT_SIZE 36
+#define OTHER_PARTY_PROMPT_SIZE 36
 #else
-#define ARENA_PROMPT_SIZE 34
+#define OTHER_PARTY_PROMPT_SIZE 34
 #endif
 
 #if defined(RETAIL_PAL_DE)
@@ -69,9 +69,9 @@ extern u8 g_HandicapTexts[][HANDICAP_TEXT_SIZE];
 extern u8 g_HandicapLongNames[][HANDICAP_NAME_SIZE];
 
 // The question of the prompt, "yes" and "no"
-extern u8 g_ArenaPromptTexts[][ARENA_PROMPT_SIZE];
+extern u8 g_OtherPartyPromptTexts[][OTHER_PARTY_PROMPT_SIZE];
 
-s32 BattleArenaPromptAnswerWidth(void);
+s32 BattleOtherPartyPromptAnswerWidth(void);
 #define STATUS_UNNAMED                                                                                                 \
     (STATUS_DEATH | STATUS_NEAR_DEATH | STATUS_FROG | STATUS_SMALL | STATUS_SLOW_NUMB | STATUS_BARRIER |               \
      STATUS_M_BARRIER | STATUS_D_SENTENCE | STATUS_MANIPULATE)
@@ -1311,10 +1311,10 @@ void BattleHandicapApply(void) {
     g_BattleMenuTables[slot].command.row = 0;
 }
 
-s32 BattleArenaPromptAnswerWidth(void) { return SysGetSingleStringWidth(g_ArenaPromptTexts[1]); }
+s32 BattleOtherPartyPromptAnswerWidth(void) { return SysGetSingleStringWidth(g_OtherPartyPromptTexts[1]); }
 
-void BattleMenuDrawArenaPrompt(void) {
-    SysMenuDrawString(16, 8, g_ArenaPromptTexts[0], 7);
-    SysMenuDrawString(44, 28, g_ArenaPromptTexts[1], 7);
-    SysMenuDrawString(BattleArenaPromptAnswerWidth() + 76, 28, g_ArenaPromptTexts[2], 7);
+void BattleMenuDrawOtherPartyPrompt(void) {
+    SysMenuDrawString(16, 8, g_OtherPartyPromptTexts[0], 7);
+    SysMenuDrawString(44, 28, g_OtherPartyPromptTexts[1], 7);
+    SysMenuDrawString(BattleOtherPartyPromptAnswerWidth() + 76, 28, g_OtherPartyPromptTexts[2], 7);
 }
