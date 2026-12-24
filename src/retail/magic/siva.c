@@ -2,6 +2,7 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "siva.h"
 #include "model_prims.h"
+#include "summon_camera.h"
 
 #define HAND_PART 47 // of the summon; the next part is the tip of the hand
 
@@ -55,8 +56,6 @@ extern SVECTOR* g_MagicSummonWork;
 extern s32 g_MagicTargets;
 extern MATRIX g_MagicShardMatrices[];
 extern MagicShard g_MagicShards[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Sets up a shard for every triangle of a model; returns the next free one.
 s32 MagicSetupShards(s32* model, s32 shard) {

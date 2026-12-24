@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_BOLT_H
 
 #include "effect.h"
+#include "launch.h"
 
 // A thunderbolt, and what it leaves on the ground.
 typedef struct {
@@ -37,6 +38,5 @@ void MagicDrawBoltSpark(void);
 void MagicDrawBoltRing(void);
 void MagicDrawBoltGround(void);
 void MagicUpdateBolt(void);
-void MagicAttachTarget(s32 target, s32 caster);
 
 #endif

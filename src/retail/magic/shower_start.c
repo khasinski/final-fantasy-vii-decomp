@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "shower.h"
-
-void MagicDrawSequence(void);
+#include "hit_draw.h"
 
 void MagicUpdateShower(void) {
     MagicShowerEffect* effect = CURRENT_EFFECT;

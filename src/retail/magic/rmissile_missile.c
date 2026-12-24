@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "rmissile.h"
-
-void MagicRandomOffset(s32 low, s32 range, SVECTOR* out);
-void MagicDrawDebris(void);
+#include "targets.h"
 
 #include "missile_draw.c"
 

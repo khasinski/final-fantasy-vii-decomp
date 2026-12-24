@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss.h"
+#include "summon_camera.h"
 
 // Of MagicUpdateAttack
 #define CHARGED_FRAME 70 // the charge has its full size, the smoke ends
@@ -31,9 +32,7 @@ extern u16 g_MagicShake;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicCameraRotation;
 extern MATRIX g_MagicCameraMatrix;
-extern u_long g_MagicCameraScript[];
-
-void MagicSpawnCamera(void* script, MATRIX* matrix, s32 caster);
+extern s16 g_MagicCameraScript[];
 
 void MagicDrawBurst(void) {
     MATRIX turn;

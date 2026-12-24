@@ -2,6 +2,7 @@
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "ifleet.h"
 #include "move_prim.h"
+#include "summon_camera.h"
 
 #define COCOON_VERTICES 202
 #define COCOON_SHAPES 9
@@ -134,8 +135,6 @@ extern SVECTOR* g_MagicSmokeWork;
 extern SVECTOR g_MagicSmokeVelocities[SMOKE_COUNT];
 extern SVECTOR g_MagicMouthOffset;
 extern IfleetMouthWork* g_MagicMouthWork;
-
-void MagicSpawnCamera(s16* script, MATRIX* place, s32 actor);
 
 // A yellow spark that slows down.
 void MagicDrawSpark(void) {

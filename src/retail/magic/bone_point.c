@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "geometry.h"
 
 // From the space of a bone, which holds the view, to the battle's.
 void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out) {

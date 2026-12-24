@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
+#include "model_prims.h"
 
 extern s32 g_dbIndex;
 extern s16 g_BattleStageFade;
@@ -11,8 +12,6 @@ extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
-
-extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
 void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     s32 ox;
@@ -33,7 +32,7 @@ void MagicRenderStage(SVECTOR* pos, RECT* rect) {
     g_MagicStageModel.model = g_BattleStageFirstPart;
     g_MagicStageModel.color = g_BattleStageFade;
     SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
-    g_BattlePrim = MagicDrawModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
 
     SetGeomOffset(ox, oy);
 

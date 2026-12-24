@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
+#include "model_prims.h"
 
 #define PICTURE_OT_SIZE 0x1000
 
@@ -10,8 +11,6 @@ extern u16 g_MagicPictureOffset[2];
 extern DR_OFFSET g_MagicPictureDrawOffset;
 extern DR_AREA g_MagicPictureArea;
 extern DR_ENV g_MagicPictureEnv; // back to the screen
-
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 
 // Every bone of a unit, into a table of our own.
 void* MagicAddUnitPrims(s32 actor, u_long** ot, s32 shift, void* prim) {
@@ -31,7 +30,7 @@ void* MagicAddUnitPrims(s32 actor, u_long** ot, s32 shift, void* prim) {
             desc.color = 0;
             desc.tpage = 0x20;
             desc.clut = model->clutOffset;
-            prim = MagicAddModelPrims(&desc, ot, shift, prim);
+            prim = MagicAddModelPrims(&desc, (u_long*)ot, shift, prim);
         }
     }
     return prim;

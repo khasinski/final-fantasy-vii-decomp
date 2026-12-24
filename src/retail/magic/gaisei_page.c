@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gaisei.h"
+#include "model_prims.h"
 
 extern ModelRenderDesc g_MagicStageModel;
 extern SVECTOR g_MagicStageAngles;
@@ -11,8 +12,6 @@ extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
 extern u16 g_MagicOffset[2];
 extern s32 g_dbIndex;
-
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
 // Draws the ground of the stage into a page of its own, as the texture for the ground that breaks.
 void MagicCopyGround(RECT* source, RECT* area) {

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "hit_draw.h"
 
 // A blizzard: snow streams over the screen, a white cone blows at the target and clouds of
 // snow roll past it.
@@ -51,7 +52,6 @@ extern s16 g_MagicWindAngle;
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
 extern MATRIX g_MagicWindMatrix;
 
-void MagicDrawBattleImpact(void);
 void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
 
 void MagicDrawFog(void) {

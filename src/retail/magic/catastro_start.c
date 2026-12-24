@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
 #include "weapon_model.h"
+#include "summon_camera.h"
 
 #define PAGE_SIZE 0x8000
 #define HIT_FRAMES 90
@@ -30,7 +31,6 @@ void MagicDrawFlare(void);
 void MagicFadeScreen(void);
 void MagicFadeStage(void);
 void MagicMoveCaster(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Runs the phases beside MagicMoveCaster, and keeps the start of the beam at the end of the weapon.
 void MagicUpdateSequence(void) {

@@ -2,6 +2,7 @@
 
 #include "effect.h"
 #include <libc.h>
+#include "targets.h"
 
 // The caller supplies a non-empty target mask. Use the root bone of each actor.
 void MagicGetTargetCenter(s16 mask, SVECTOR* center) {

@@ -1,10 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "suna.h"
+#include "hit_draw.h"
 
 extern s16 g_MagicTargets;
 extern u_long g_MagicPuffTexture[];
-
-void MagicDrawSequence(void);
 
 // Blows a cone of pollen over the targets, then puffs rise from them.
 void MagicUpdateAttack(void) {

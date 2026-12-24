@@ -2,6 +2,7 @@
 #define MAGIC_HEAT_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // The orb over the caster, what rises from the ground, or the controller.
 typedef struct {
@@ -17,7 +18,6 @@ typedef struct {
 extern MagicHeatEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
-void MagicDrawFlare(void);
 void MagicDrawOrb(void);
 void MagicDrawSwirl(void);
 void MagicDrawSpark(void);

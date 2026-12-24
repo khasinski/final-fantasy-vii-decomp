@@ -2,6 +2,7 @@
 #define MAGIC_SAIKYO_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -20,7 +21,6 @@ extern MagicWaveEffect g_BattleEffectSlots[];
 extern MagicWaveEffect g_BattleDetachedSlots[];
 
 void MagicDrawChip(void);
-void MagicDrawFlare(void);
 void MagicDrawBlast(void);
 void MagicDrawWave(void);
 

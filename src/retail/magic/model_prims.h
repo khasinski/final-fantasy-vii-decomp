@@ -69,4 +69,8 @@ typedef union {
 #define PRIM_WORD(field) (*(u32*)&(field))
 #define PRIM_HALF(field) (*(u16*)&(field))
 
+// Adds a model to a list of primitives and returns the end of the buffer. model_prims.c and its variants _lit, _plain
+// and _uv define it, one of them in each overlay.
+void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
+
 #endif

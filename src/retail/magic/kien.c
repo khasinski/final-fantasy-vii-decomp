@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kien.h"
+#include "hit_draw.h"
 
 #define FLIGHT_FRAMES 12 // to the target
 #define BLADE_FRAMES 18
@@ -12,7 +13,6 @@ extern s16 g_MagicBladeLevel;
 extern ModelRenderDesc g_MagicBlade;
 
 void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
-void MagicDrawSequence(void);
 
 // Opens up on its way to the target, then fades. Declared to return a value, but never does;
 // as a void function it does not match.

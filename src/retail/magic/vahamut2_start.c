@@ -14,9 +14,6 @@ extern u_long g_MagicTextures[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 
-void MagicSpawnShake(s32 amplitude, s32 delay, s32 frames, s32 mode);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
-
 // Changes a flag of the targets for their flight, and at the second call puts the old flags back.
 void MagicToggleTargetFlags(void) {
     s32 i;

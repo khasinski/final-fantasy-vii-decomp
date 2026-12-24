@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "frog.h"
+#include "hit_draw.h"
 
 #define BEAM_COUNT 4
 #define BEAM_FRAMES 32
@@ -19,7 +20,6 @@ extern s16 g_BattleHitTargetMask;
 extern s16 g_BattleReflectTargetMask;
 
 void MagicDrawSmoke(void);
-void MagicDrawPulse(void);
 
 // Two of the four beams leave smoke at their far end while they swing.
 // Declared to return a value, but never does; as a void function it does not match.

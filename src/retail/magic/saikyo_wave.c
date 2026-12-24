@@ -8,8 +8,6 @@ extern ModelRenderDesc g_MagicWave;
 extern u_long g_MagicWaveModel[];
 extern u_long g_MagicWaveGroundModel[];
 
-void MagicDrawShard(void);
-
 #define STONE_EFFECT MagicWaveEffect
 #include "stone.c"
 

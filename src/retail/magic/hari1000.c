@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "targets.h"
 
 typedef struct {
     s16 startFrame;
@@ -35,8 +36,6 @@ extern VECTOR g_MagicNeedleScale;
 extern u_long g_MagicNeedleTexture[];
 extern u_long g_MagicPuffTexture[];
 extern u_long g_MagicCactusTexture[];
-
-void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 
 void MagicDrawPuff(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;

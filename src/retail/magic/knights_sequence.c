@@ -23,8 +23,6 @@ extern s32 g_MagicTunnelPage;
 extern s16 g_MagicKnightsCamera[];
 
 void BattleFadeInAfterSummon(void);
-void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicLoadKnightFile(s32 file, u_long* dest) {
     BattleEvent* event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);

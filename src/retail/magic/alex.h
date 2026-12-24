@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_ALEX_H
 
 #include "vertex_morph.h"
+#include "summon_camera.h"
+#include "render_target.h"
 
 typedef struct {
     s16 state;
@@ -95,7 +97,6 @@ extern AlexModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-void MagicCopyGround(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicClearSubEffects(void);
 AlexSubSlot* MagicNewSubEffect(void (*update)());
@@ -123,6 +124,5 @@ void MagicRaiseAlexander(void);
 extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
 
 void MagicUpdateAlexander(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 #endif

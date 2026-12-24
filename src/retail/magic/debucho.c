@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
 
 // The summoned fat chocobo falls from the sky: first its shadow grows on the ground, then it drops, with a flash, a
 // shock wave and dust, and the landing shakes the camera. It fades away before the targets are hit.
@@ -57,9 +59,6 @@ extern SVECTOR g_MagicSceneRotation;
 extern s16 g_MagicCameraNear[];
 extern s16 g_MagicCameraFar[];
 extern s32 g_MagicTargets;
-
-void MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The statement macro ends a scheduling region: written out, the arguments of CompMatrix are loaded too early.
 #define INTERPOLATE(value, frame, frames, from, change)                                                                \

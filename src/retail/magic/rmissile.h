@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_RMISSILE_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 // The attack or one of its missiles.
 typedef struct {
@@ -21,7 +22,6 @@ extern MagicMissileEffect g_BattleEffectSlots[];
 extern MagicMissileEffect g_BattleDetachedSlots[];
 
 void MagicUpdateAttack(void);
-void MagicDrawBlast(void);
 void MagicDrawWhirl(void);
 
 #endif

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
+#include "summon_camera.h"
 
 #define ODIN_IMPACT_FILE 2
 
@@ -13,7 +14,6 @@ extern s32 g_MagicBeamAngle;
 extern SVECTOR g_MagicSparkPos[4];
 extern s16 g_MagicSparkScales[4];
 
-void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicDrawSky(void);
 void MagicUpdateRain(void);
 void MagicDrawLightning(void);
@@ -42,8 +42,6 @@ extern SVECTOR g_MagicShellDeltas[];
 extern SVECTOR g_MagicCoreDeltas[];
 extern s16 g_MagicCameraFar[];
 extern s16 g_MagicCameraNear[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The whole attack, one act after another.
 void MagicUpdateAttack(void) {

@@ -2,6 +2,7 @@
 #define MAGIC_KONA_H
 
 #include "effect.h"
+#include "launch.h"
 
 // A thread of orbs flies from the caster to the target, where a ring of powder opens.
 #define ORB_COUNT 150
@@ -43,7 +44,6 @@ void MagicDrawRing(void);
 void MagicDrawOrb(void);
 void MagicUpdateThread(void);
 void MagicUpdatePath(void);
-void MagicSpawnPath(s32 target, s32 caster);
 s16 MagicAddOrb(void);
 
 #endif

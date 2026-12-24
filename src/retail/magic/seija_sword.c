@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "seija.h"
+#include "hit_draw.h"
 
 #define COPY_POSITION(to, from)                                                                                        \
     (to)->vx = (from)->vx, (to)->vy = (from)->vy, (to)->vz = (from)->vz
@@ -13,7 +14,6 @@ extern s16 g_MagicCaster;
 
 void RotMatrixZYX(SVECTOR* rotation, MATRIX* m);
 void BattleSpawnFloatingIconAtPart(s16 actor, s32 icon, s32 scale);
-void MagicDrawSequence(void);
 
 // The caster appears next to one target after the other, facing it, and strikes: fifteen times in all.
 void MagicUpdateSword(void) {

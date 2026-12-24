@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
+#include "summon_camera.h"
+#include "launch.h"
 
 // Great Gospel: rain, darkness with a beam of light in it, then shafts and columns of light before the targets are
 // reached.
@@ -15,7 +17,6 @@ void MagicDrawChunk(void);
 void MagicAddShafts(void);
 void MagicDrawFlare(void);
 void MagicAddColumns(void);
-void MagicAttachTarget(s32 target, s32 caster);
 
 // The rain starts at frame 0, the darkness at 40, the beam at 65, the shafts at 105 and the columns at 135. The other
 // steps of the original have nothing to do.
@@ -103,7 +104,6 @@ extern s16 g_MagicCameraScriptB[];
 
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // The effect flips the pages itself: its frame is the other page.
 void MagicFlipPage(void) {

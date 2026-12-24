@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_SIVA_H
 
 #include "effect.h"
+#include "view.h"
 
 // Shiva: snow drifts in while the summon appears, she gathers cold in her hand and lets it go
 // over the targets, and the ice around them bursts.
@@ -83,7 +84,6 @@ extern SVECTOR g_MagicHandPos;
 extern s32* g_MagicIceModels[ICE_COUNT];
 extern SVECTOR g_MagicIcePositions[ICE_COUNT];
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicApplyForces(MagicParticle* particle);
 s32 MagicUpdateParticles(void);
 void MagicClearParticles(void);

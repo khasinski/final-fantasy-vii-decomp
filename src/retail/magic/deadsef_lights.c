@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "deadsef.h"
+#include "summon_camera.h"
 
 // The light that breaks out of the actor before he falls apart: the stage flickers, rays shine out in all directions
 // and small flashes light up around him. At the end the screen turns white.
@@ -30,8 +31,6 @@ extern s32 g_MagicRayAngle;
 extern ModelRenderDesc g_MagicFlashDesc;
 extern s32 g_MagicFlashTimer;
 extern MagicEffectSlot g_BattleDetachedSlots[];
-
-s32 MagicEaseCamera(s32 progress, s32 power);
 
 // The stage lights up at the listed frames. startFrame counts them.
 void MagicUpdateFlicker(void) {

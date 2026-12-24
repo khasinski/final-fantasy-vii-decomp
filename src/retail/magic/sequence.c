@@ -3,6 +3,7 @@
 #include <common.h>
 #include <battle/battle.h>
 #include <magic/magic_private.h>
+#include "hit_draw.h"
 
 #ifndef SEQUENCE_SCALE
 #define SEQUENCE_SCALE 0x2000

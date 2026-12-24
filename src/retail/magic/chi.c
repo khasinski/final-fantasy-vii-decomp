@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "chi.h"
+#include "hit_draw.h"
 
 #define ATTACK_FRAMES 130
 #define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
@@ -13,7 +14,6 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 
 void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
-void MagicDrawBattleImpact(void);
 
 // The caster is put beside a target, anywhere around it, before every hit.
 void MagicUpdateDash(void) {

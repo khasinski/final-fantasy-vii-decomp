@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
+#include "geometry.h"
 
 // The two ends of the sword; scratchpad work area
 typedef struct {
@@ -36,7 +37,6 @@ extern MATRIX g_MagicShadowMatrix;
 extern ModelRenderDesc g_MagicShadow;
 extern MagicRideWork* g_MagicRideWork; // in the scratchpad
 
-void MagicExtendLine(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
 void* MagicAddGlowPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
 void MagicSpawnGlints(s32 count);
 void MagicSpawnGhosts(void);

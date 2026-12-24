@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan.h"
 #include "satan_grid.h"
+#include "summon_camera.h"
+#include "geometry.h"
 
 #define RISE_FRAMES 16
 #define OPEN_FRAMES 16
@@ -19,8 +21,6 @@ extern SVECTOR g_MagicTerrainDiff[TERRAIN_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
-s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicCopyTerrainVerts(SVECTOR* src);
 void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
 void MagicInitSatanSpirits(void);

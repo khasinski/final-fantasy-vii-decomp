@@ -9,8 +9,6 @@ extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
 extern s16 g_MagicTargets;
 
-void MagicDrawShard(void);
-
 #define STONE_EFFECT MagicBreathEffect
 #include "stone.c"
 

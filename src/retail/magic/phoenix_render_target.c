@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "model_prims.h"
 
 extern s32 g_dbIndex;
 
@@ -12,8 +13,6 @@ extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
-
-extern void* MagicDrawModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
 // Draws the ground of the stage around "pos" from above into the video memory, where MagicDrawGround has its texture.
 void MagicRenderGround(SVECTOR* pos, RECT* rect) {
@@ -43,7 +42,7 @@ void MagicRenderGround(SVECTOR* pos, RECT* rect) {
     SetTransMatrix(mat);
 
     g_MagicStageModel.model = g_BattleStageFirstPart;
-    g_BattlePrim = MagicDrawModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
+    g_BattlePrim = MagicAddModelPrims(&g_MagicStageModel, &g_cDb->otFront[1], 0, g_BattlePrim);
 
     SetGeomOffset(ox, oy);
 

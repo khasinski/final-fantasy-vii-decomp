@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 #ifndef MAGIC_LIFETIME
 #define MAGIC_LIFETIME 15

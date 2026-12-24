@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "geometry.h"
 
 // The way from b to the point at the given distance from a, on the line through both.
 void MagicExtendLine(SVECTOR* a, SVECTOR* b, s32 distance, SVECTOR* out) {

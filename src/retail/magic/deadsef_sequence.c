@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "deadsef.h"
+#include "summon_camera.h"
 
 #define PARTY 3
 #define DARK_FRAMES 10
@@ -18,8 +19,6 @@ typedef struct {
 extern MagicActorState g_BattleActorStates[];
 extern s16 g_MagicCameraScript[];
 extern MATRIX g_MagicCameraView;
-
-void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 void MagicUpdateSequence(void) {
     MagicEffectSlot* effect = CURRENT_EFFECT;

@@ -1,5 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "sting.h"
+#include "view.h"
+#include "render_target.h"
 
 #define SHAPE_FRAMES 4
 #define SWIRL_DISTANCE 1000
@@ -18,9 +20,6 @@ extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
 extern MagicVertexList g_MagicSwirlModel; // changes its shape: the vertices move from one table to the next
 extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
-
-void MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depth);
-void MagicRenderStageToRect(MATRIX* matrix, RECT* screen);
 
 void MagicAddDustSprite(SVECTOR* pos, s32 frame, s16 scale) {
     MagicSetSpriteMatrix(pos, scale, -1000);

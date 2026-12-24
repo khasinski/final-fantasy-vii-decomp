@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "cho_kyu.h"
+#include "hit_draw.h"
 
 #define FIRE_FRAME 20
 #define HIT_FRAME 40
@@ -36,15 +37,8 @@ extern s32 g_MagicShotModel2[];
 extern s32 g_MagicShotModel3[];
 
 void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 icon, s32 depthBias);
-void MagicDrawDebris(void);
-void MagicDrawShard(void);
-void MagicDrawBurst(void);
 void MagicDrawHalo(void);
 void MagicDrawBall(void);
-void MagicDrawPulse(void);
-void MagicDrawPlume(void);
-void MagicDrawFlare(void);
-void MagicDrawDrift(void);
 
 // The shot flies to the targets. It throws up debris while it is above the ground.
 void MagicDrawShot(void) {

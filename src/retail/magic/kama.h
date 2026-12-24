@@ -2,6 +2,7 @@
 #define MAGIC_KAMA_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -22,7 +23,6 @@ extern MagicSickleEffect g_BattleEffectSlots[];
 
 void MagicDrawPuff(void);
 void MagicDrawSickle(void);
-void MagicDrawSequence(void);
 void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 
 #endif

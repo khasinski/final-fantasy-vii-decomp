@@ -3,6 +3,7 @@
 
 #include <common.h>
 #include <battle/battle.h>
+#include "summon_camera.h"
 
 // Camera-specific view of the 32-byte battle effect slot.
 typedef struct {
@@ -18,7 +19,5 @@ typedef struct {
 extern MagicCameraEffect g_BattleEffectSlots[];
 void MagicGetCameraAnchor(s32 actor, s32 part, MATRIX* scene, SVECTOR* pos);
 void MagicUpdateCamera(void);
-s32 MagicReadScriptValue(s16** script);
-s32 MagicEaseCamera(s32 progress, s32 strength);
 
 #endif

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lamu.h"
+#include "summon_camera.h"
 
 // What the functions keep in the scratchpad.
 typedef union {
@@ -90,8 +91,6 @@ extern SVECTOR g_MagicStaffTip;
 extern MagicLamuEffect* g_MagicTargetShake;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos[10];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 void MagicShakeCamera(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;

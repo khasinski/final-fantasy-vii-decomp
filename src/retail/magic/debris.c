@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "hit_draw.h"
 
 #ifndef DEBRIS_SCALE
 #define DEBRIS_SCALE 0x2000

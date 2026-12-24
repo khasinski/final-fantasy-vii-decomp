@@ -6,7 +6,6 @@
 #define QUAKE_FRAMES 30
 #define QUAKE_SOUND 0xFA
 extern s16 g_MagicFlashLevel;
-void MagicDrawShockwave(void);
 #else
 #define QUAKE_FRAMES 35
 #define QUAKE_SOUND 0x14

@@ -2,6 +2,7 @@
 #define MAGIC_BALL_H
 
 #include "effect.h"
+#include "launch.h"
 
 // A ball that flies from the caster to the target and what it turns into there.
 typedef struct {
@@ -25,6 +26,5 @@ void MagicDrawBallSparks(void);
 void MagicDrawCharge(void);
 void MagicUpdateHit(void);
 void MagicUpdateCharge(void);
-void MagicAttachTarget(s32 target, s32 caster);
 
 #endif

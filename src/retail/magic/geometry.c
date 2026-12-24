@@ -2,6 +2,7 @@
 
 #include <common.h>
 #include <libgte.h>
+#include "geometry.h"
 
 #define FIXED_ONE 4096
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)

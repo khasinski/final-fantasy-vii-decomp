@@ -2,6 +2,9 @@
 #define RETAIL_MAGIC_KUJATA_H
 
 #include "effect.h"
+#include "summon_camera.h"
+#include "view.h"
+#include "render_target.h"
 
 typedef struct {
     SVECTOR rot;
@@ -237,12 +240,9 @@ extern MATRIX g_MagicPlace;
 extern s16 g_MagicCamScriptA[];
 extern s16 g_MagicCamScriptB[];
 
-MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
-s32 MagicEaseCamera(s32 progress, s32 strength);
 void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 void MagicUpdateColorLerp(void);
 void MagicStartColorLerp(CVECTOR* target, s32 frames);
-void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicUpdateRamp(void);
 void MagicDrawBody(void);
 void MagicSpawnMeteors(void);
@@ -263,7 +263,6 @@ void MagicSpawnFlames(void);
 void MagicDrawSphere(void);
 void MagicDrawBolt(void);
 void MagicSpawnBolts(void);
-void MagicCopyGround(void);
 void MagicUpdateWave(void);
 void MagicStartFloatOnWave(s16 actor);
 void MagicUpdateIceShard(void);
@@ -275,7 +274,6 @@ void MagicUpdatePillar(void);
 void MagicUpdateFlame(void);
 KujataSmoke* MagicSpawnSmoke(SVECTOR* pos);
 void MagicDrawBoltFlash(void);
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicUpdateAttack(void);
 void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* from, SVECTOR* to,
                               KujataShardUv* uv, s16 t, s16 fade, MATRIX* view, MATRIX* local);
@@ -285,6 +283,5 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
                              s16 fade, MATRIX* view, MATRIX* local);
 void* MagicDrawRingModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, SVECTOR* to, s16 t, MATRIX* view,
                          MATRIX* local, SpriteRenderDesc* sprite);
-void MagicRenderStageToRect(MATRIX* mat, RECT* rect);
 
 #endif

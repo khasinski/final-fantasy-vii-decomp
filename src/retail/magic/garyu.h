@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_GARYU_H
 
 #include "effect.h"
+#include "geometry.h"
 
 // A light at the caster's weapon lets a tornado loose. It runs to the targets, lifts them and drops them again.
 
@@ -125,7 +126,6 @@ extern s32 g_MagicFlashScales[FLASH_FRAMES];
 #define ROCK_KINDS 3
 extern s32* g_MagicRockModels[ROCK_KINDS];
 
-void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out);
 void MagicUpdateTornado(void);
 void MagicDrawSmoke(void);
 void MagicLiftTarget(void);

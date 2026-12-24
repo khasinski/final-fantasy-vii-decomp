@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "model_prims_scatter.h"
 #include "gaisei.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 // A meteor strikes from the caster among the targets. The ground, with the picture of the real one on it, swells, lifts
 // all the actors and bursts into shards, and the actors fall back.
@@ -38,9 +40,6 @@ extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicRestPositions[ACTOR_COUNT];
 extern s16 g_MagicNearestVertices[ACTOR_COUNT];
 extern s16 g_MagicGroundModel[]; // the shape between the two below
-
-void MagicDrawDebris(void);
-void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
 
 extern SpriteRenderDesc g_MagicSmoke;
 #ifdef RETAIL_JP

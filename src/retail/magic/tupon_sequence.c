@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
+#include "summon_camera.h"
 
 extern TuponEffect g_BattleEffectSlots[];
 extern s16 g_BattleHitTargetMask;
@@ -9,8 +10,6 @@ extern s32 g_MagicTargets;
 extern s16 g_MagicSavedHeights[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraVars[];
 extern s16 g_MagicCameraScript[];
-
-void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // One white flash while the world turns over
 void MagicFlashWhite(void) {

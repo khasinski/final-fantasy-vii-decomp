@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "render_target.h"
+#include "model_prims.h"
 
 extern s32 g_dbIndex;
 
@@ -10,8 +12,6 @@ extern DR_ENV g_MagicDrawEnv;
 extern DR_AREA g_MagicDrawArea;
 extern DR_OFFSET g_MagicDrawOffset;
 extern u16 g_MagicDrawOffsetPos[2];
-
-void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
 // Draws the ground of the stage into another part of the video memory, where the effect takes it from as a texture.
 // The primitives go into the list in reverse.

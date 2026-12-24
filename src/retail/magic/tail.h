@@ -2,6 +2,7 @@
 #define MAGIC_TAIL_H
 
 #include "effect.h"
+#include "hit_draw.h"
 
 typedef struct {
     s16 startFrame;
@@ -28,8 +29,6 @@ typedef struct {
 extern MagicTailEffect g_BattleEffectSlots[];
 extern MagicTailEffect g_BattleDetachedSlots[];
 
-void MagicDrawDebris(void);
 void MagicDrawDust(void);
-void MagicDrawSequence(void);
 
 #endif

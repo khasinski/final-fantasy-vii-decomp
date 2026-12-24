@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "triangle.h"
+#include "hit_draw.h"
 
 #ifdef RETAIL_JP
 #define INNER_RING_SCALE 0x3000
@@ -18,7 +19,6 @@ extern s32* g_MagicRingModels[4];
 extern SpriteRenderDesc g_MagicFlash;
 extern s16 g_MagicBoltDirections[12];
 
-void MagicDrawPulse(void);
 void MagicDrawBolt(void);
 void MagicDrawTriangle(void);
 

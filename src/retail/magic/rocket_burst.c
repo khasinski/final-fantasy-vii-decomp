@@ -1,13 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #define FLIGHT_FRAMES 20
 #include "napalm.h"
+#include "targets.h"
+#include "hit_draw.h"
 
 #define LAUNCH_FRAME 10
 #define UPDATE_FRAMES 60
-
-void MagicDrawBlast(void);
-void MagicDrawDebris(void);
-void MagicRandomOffset(s32 low, s32 range, SVECTOR* offset);
 
 void MagicUpdatePath(void) {
     MATRIX unused; // the original reserves this space

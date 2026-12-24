@@ -14,8 +14,6 @@
 
 extern CVECTOR g_MagicTrailColor;
 
-void MagicExtendLine(SVECTOR* from, SVECTOR* to, s32 length, SVECTOR* out);
-
 // The strip between one edge and the one before, darker where it is older.
 void MagicDrawTrail(void) {
     MagicClimbEffect* effect = CURRENT_EFFECT;

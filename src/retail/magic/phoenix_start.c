@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
+#include "summon_camera.h"
 
 #define SUMMON_DISTANCE 5000 // from the targets, on the side of the caster
 
@@ -7,7 +8,6 @@ extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
 
 void MagicUpdateSequence(void);
-void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 
 void MagicInit(s32 targets, s32 caster) {
     SVECTOR center;

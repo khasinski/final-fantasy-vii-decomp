@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lasboss2.h"
+#include "view.h"
 
 extern SpriteRenderDesc g_MagicCloud;
 extern SVECTOR g_MagicCloudRotation;
@@ -61,8 +62,6 @@ extern s16 g_MagicBurstIndex;
 extern s16 g_MagicBurstX[];
 extern s16 g_MagicSavedFlags[10];
 extern s32 g_MagicTargets;
-
-MATRIX* MagicSetSceneMatrix(SVECTOR* pos, SVECTOR* rotation, s16 size);
 
 void MagicDrawCloud(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
