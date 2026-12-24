@@ -25,6 +25,12 @@ typedef struct {
     int (*sync)(int mode);
 } GpuVtable;
 
+/*
+ * SYS.OBJ mixes 2-insn (lui+load) and 3-insn (lui+addiu+load) accesses to the
+ * same fields of info (e.g. info.w in checkRECT vs SetDrawEnv/get_cs/_clr, and
+ * info.version in GetGraphType/PutDispEnv vs get_mode/get_cs); only pending is
+ * always 3-insn, so the remaining mixed fields keep explicit volatile reads.
+ */
 struct Debug {
     u_char version;
     u_char que_enable;
@@ -32,7 +38,7 @@ struct Debug {
     u_char reverse;
     short w;
     short h;
-    int pending;
+    volatile int pending;
     void (*drawSyncCb)();
     DRAWENV draw;
     DISPENV disp;
@@ -56,34 +62,10 @@ typedef struct {
     u_long tag;
 } GpuLastCb;
 
-extern DR_ENV g_GpuClearEnv;
-extern u_char ctlbuf[0x100];
+static DR_ENV g_GpuClearEnv;
+static u_char ctlbuf[0x100];
+/* COMMON symbol in SYS.OBJ (0x8009ad40 in USA); -fno-common would place a definition in .bss. */
 extern volatile GpuQueEntry _que[64];
-extern GpuVtable _gpucb;
-extern GpuVtable* gpu;
-static struct Debug info = {0};
-extern int g_GpuMaxW[];
-extern int g_GpuMaxH[];
-extern u_long move_image[];
-extern u_long g_GpuOtTerm[];
-
-extern volatile u_long* GPU_DATA;
-extern volatile u_long* GPU_STATUS;
-extern volatile u_long* DMA2_MADR;
-extern volatile u_long* DMA2_BCR;
-extern volatile u_long* DMA2_CHCR;
-extern volatile u_long** DMA6_MADR;
-extern volatile u_long* DMA6_BCR;
-extern volatile u_long* DMA6_CHCR;
-extern volatile u_long* DPCR;
-extern volatile GpuLastCb g_GpuLastCb;
-extern volatile int _qin;
-extern volatile int _qout;
-extern int g_GpuAddQueIntr;
-extern int g_GpuExeQueIntr;
-extern int g_GpuSavedIntr;
-extern int g_GpuAlarmEnd;
-extern int g_GpuAlarmCount;
 
 int printf();
 #undef memcpy
@@ -120,6 +102,51 @@ u_long get_mode(int dfe, int dtd, u_short tpage);
 u_long get_tw(RECT* rect);
 u_long get_dx(DISPENV* env);
 
+static GpuVtable _gpucb = {
+    "$Id: sys.c,v 1.115 1995/11/29 08:50:18 suzu Exp $",
+    _addque,
+    _addque2,
+    _clr,
+    _ctl,
+    _cwb,
+    _cwc,
+    _drs,
+    _dws,
+    _exeque,
+    _getctl,
+    _otc,
+    _param,
+    _reset,
+    _status,
+    _sync,
+};
+static GpuVtable* gpu = &_gpucb;
+int (*GPU_printf)() = printf;
+static struct Debug info = {0};
+static int g_GpuMaxW[5] = {1024, 1024, 1024, 1024, 1024};
+static int g_GpuMaxH[5] = {512, 1024, 1024, 512, 1024};
+static u_long move_image[5] = {0x04FFFFFF, 0x80000000, 0, 0, 0};
+static u_long g_GpuOtTerm[5] = {0x04FFFFFF, 0, 0, 0, 0};
+
+static volatile u_long* GPU_DATA = (volatile u_long*)0x1F801810;
+static volatile u_long* GPU_STATUS = (volatile u_long*)0x1F801814;
+static volatile u_long* DMA2_MADR = (volatile u_long*)0x1F8010A0;
+static volatile u_long* DMA2_BCR = (volatile u_long*)0x1F8010A4;
+static volatile u_long* DMA2_CHCR = (volatile u_long*)0x1F8010A8;
+static volatile u_long** DMA6_MADR = (volatile u_long**)0x1F8010E0;
+static volatile u_long* DMA6_BCR = (volatile u_long*)0x1F8010E4;
+static volatile u_long* DMA6_CHCR = (volatile u_long*)0x1F8010E8;
+static volatile u_long* DPCR = (volatile u_long*)0x1F8010F0;
+static volatile GpuLastCb g_GpuLastCb = {0};
+static int g_GpuReserved = 0;
+static volatile int _qin = 0;
+static volatile int _qout = 0;
+static int g_GpuAddQueIntr = 0;
+static int g_GpuExeQueIntr = 0;
+static int g_GpuSavedIntr = 0;
+static int g_GpuAlarmEnd = 0;
+static int g_GpuAlarmCount = 0;
+
 #define GPU_PSX_PTR(x) (u_long*)((u_long)(x) & 0xFFFFFF)
 
 #ifndef CLAMP
@@ -143,13 +170,13 @@ int ResetGraph(int mode) {
         gpu_memset(graphState, 0, sizeof(info));
         ResetCallback();
         GPU_cw(GPU_PSX_PTR(gpu));
-        *(volatile u_char*)graphState = _reset(mode);
+        *graphState = _reset(mode);
         info.que_enable = 1;
-        info.w = g_GpuMaxW[*(volatile u_char*)graphState];
-        info.h = g_GpuMaxH[*(volatile u_char*)graphState];
+        info.w = g_GpuMaxW[*graphState];
+        info.h = g_GpuMaxH[*graphState];
         gpu_memset((u_char*)&info.draw, -1, sizeof(DRAWENV));
         gpu_memset((u_char*)&info.disp, -1, sizeof(DISPENV));
-        return *(volatile u_char*)graphState;
+        return *graphState;
     }
     if (info.level >= 2) {
         GPU_printf("ResetGraph(%d)...\n", mode);
@@ -741,11 +768,11 @@ int _addque2(int (*cb)(u_long, u_long), u_long arg, int size, u_long tag) {
     }
 
     ret = SetIntrMask(0);
-    *(volatile int*)&info.pending = 1;
+    info.pending = 1;
     g_GpuAddQueIntr = ret;
 
     if (*(volatile u_char*)&info.que_enable == 0 ||
-        (_qin == _qout && (*DMA2_CHCR & 0x01000000) == 0 && *(volatile u_long*)&info.drawSyncCb == 0)) {
+        (_qin == _qout && (*DMA2_CHCR & 0x01000000) == 0 && info.drawSyncCb == 0)) {
         do {
         } while ((*GPU_STATUS & 0x04000000) == 0);
 
@@ -813,9 +840,9 @@ int _exeque(void) {
 
     SetIntrMask(g_GpuExeQueIntr);
 
-    if ((_qin == _qout) && ((*DMA2_CHCR & 0x01000000) == 0) && (*(volatile int*)&info.pending != 0) &&
-        (*(volatile u_long*)&info.drawSyncCb != 0)) {
-        *(volatile int*)&info.pending = 0;
+    if ((_qin == _qout) && ((*DMA2_CHCR & 0x01000000) == 0) && (info.pending != 0) &&
+        (info.drawSyncCb != 0)) {
+        info.pending = 0;
         (*(void (* volatile*)())&info.drawSyncCb)();
     }
 
