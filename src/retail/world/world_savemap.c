@@ -147,7 +147,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
         WmSetCamRot(SAVED_CAMERA & CAMERA_ANGLE_MASK);
     }
     WmUiMapSetMode(SAVED_CAMERA >> 14);
-    WmSyncPartyMembers(&Savemap.memory_bank_2[9], Savemap.partyID, 0);
+    WmSyncPartyMembers(MAP_PARTY, Savemap.partyID, 0);
 #ifdef RETAIL_JP
     WmRandomInit(Savemap.game_timer_fraction);
 #else

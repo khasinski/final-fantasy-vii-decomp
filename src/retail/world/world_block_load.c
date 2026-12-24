@@ -565,19 +565,25 @@ void WmLzsDecompress(s32* source, u8* target) {
     }
 }
 
+typedef struct {
+    u16 numTriangles;
+    s16 numVertices;
+    WorldTriangle triangles[1];
+} WorldChunkHeader;
+
 void WmLoadChunkGeometry(WorldChunk* chunk, WorldBlock* node) {
     u32* file;
-    u8* buffer;
+    WorldChunkHeader* header;
     s16 count;
 
     file = (u32*)((node - g_WorldBlocks) * BLOCK_BYTES + g_WorldBlockData);
-    buffer = g_WorldChunkData[chunk - g_WorldChunkPool];
-    WmLzsDecompress((s32*)&file[file[((chunk->z & 3) * 4) | (chunk->x & 3)] >> 2], buffer);
-    chunk->triangles = (WorldTriangle*)(buffer + 4);
-    count = ((u16*)buffer)[0];
+    header = (WorldChunkHeader*)g_WorldChunkData[chunk - g_WorldChunkPool];
+    WmLzsDecompress((s32*)&file[file[((chunk->z & 3) * 4) | (chunk->x & 3)] >> 2], (u8*)header);
+    chunk->triangles = header->triangles;
+    count = header->numTriangles;
     chunk->numTriangles = count;
     chunk->vertices = (SVECTOR*)&chunk->triangles[count];
-    chunk->normals = &chunk->vertices[((s16*)buffer)[1]];
+    chunk->normals = &chunk->vertices[header->numVertices];
 }
 
 // Unpacks the ground of the waiting chunks whose blocks are loaded
@@ -644,7 +650,6 @@ void WorldChunksFill(void) {
 }
 
 // Drops the chunks which have waited for too long and returns the number of the others.
-// The number of vertices holds the age of a chunk without data
 s32 ExpireChunks(void) {
     WorldChunk* chunk;
     WorldChunk* prev;
@@ -659,8 +664,8 @@ s32 ExpireChunks(void) {
     chunk = g_WorldWaitingChunks;
     prev = NULL;
     while (chunk != NULL) {
-        age = chunk->numVertices;
-        chunk->numVertices = age + 1;
+        age = chunk->age;
+        chunk->age = age + 1;
         if ((s16)age >= MAX_CHUNK_AGE) {
             if (prev != NULL) {
                 prev->next = chunk->next;

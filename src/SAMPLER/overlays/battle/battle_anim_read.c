@@ -40,7 +40,7 @@ s32 BattleModelAnimReadRotBits(u8* data, s32* pos) {
         offset = start + 7;
     }
     offset >>= 3;
-    do {
+    do { // keeps bit = start & 7 scheduled before data += offset in cc1 2.6.3
         bit = start & 7;
     } while (0);
     result = 7 - bit;

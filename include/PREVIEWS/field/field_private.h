@@ -205,7 +205,7 @@ typedef struct {
     s16 data[1];
 } FieldTilemap;
 
-// The offsets are those of the demo; the retail game has the arrows in between.
+// The offsets are those of the retail game; the demo leaves out the arrows.
 typedef struct {
     OT_TYPE ot[4096]; // 0x00000: Main scene ordering table
 #ifdef RETAIL

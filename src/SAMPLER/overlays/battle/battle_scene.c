@@ -564,7 +564,7 @@ static void BattleEnemyModelsUpdateBonesPosClut(void) {
 static void BattleModelStartFades(s32 actor) {
     s32 i;
 
-    do {
+    do { // keeps cc1 2.6.3 prologue saves before the actor index shift
         if (g_BattleModels[FADE_ACTOR].animControlFlags & ANIM_CTRL_FADE_OUT) {
             g_BattleModels[FADE_ACTOR].animControlFlags &= ~ANIM_CTRL_FADE_OUT;
             SCRATCH_S32(0) = BattleMovementRegister(BattleModelFadeOutTick);

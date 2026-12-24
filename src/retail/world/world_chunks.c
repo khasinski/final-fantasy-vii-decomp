@@ -175,7 +175,7 @@ WorldChunk* AllocChunk(void) {
     if (chunk != NULL) {
         head = g_WorldWaitingChunks;
         g_WorldWaitingChunks = chunk;
-        chunk->numVertices = 0;
+        chunk->age = 0;
         chunk->next = head;
     }
     return chunk;
