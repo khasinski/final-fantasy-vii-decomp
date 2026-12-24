@@ -3,17 +3,12 @@
 
 #include "knights.h"
 
-// The attacks of the single knights: each flies in, strikes and fades out again.
+// The attacks of the single knights: each comes in, strikes and leaves; most of them fade in and out.
 
 #define HAND_BONE 30 // of the third and the ninth knight
 
 typedef struct {
-    SVECTOR v;
-    MATRIX mat;
-} KnightTurnWork;
-
-typedef struct {
-    SVECTOR v;
+    SVECTOR v; // first the angles, then the place
     VECTOR scale;
     MATRIX mat;
 } KnightOrbitWork;
@@ -26,11 +21,11 @@ void MagicSpawnSlashRing(KnightRingDesc* desc, SVECTOR* pos);
 void MagicDrawArthurFlash(void);
 void MagicTriggerSlashRingA(void);
 void MagicDrawSparkle(void);
-void MagicDrawSpinRing(void);
+void MagicDrawSpinSphere(void);
 void MagicDrawStarCircle(void);
 
-// Puts the knight on a circle in the plane given by orbit; scaleY makes an ellipse of it. The work is read again after
-// every call.
+// Puts the knight on a circle in the plane that the angles in orbit give; scaleY makes an ellipse of it. The work is
+// read again after every call.
 #define PLACE_ON_ORBIT(knight, orbit, work, angle, radius, scaleY, z)                                                  \
     RotMatrixYXZ((orbit), &(work)->mat);                                                                               \
     (work)->v.vx = (rcos(angle) * (radius)) >> 12;                                                                     \

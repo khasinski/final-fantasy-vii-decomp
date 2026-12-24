@@ -1,15 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "beata.h"
 
-// Two walls of wind turn around the targets while sparks fly along with them.
-#define WIND_FRAMES 50
-#define WIND_FADE_FRAME 42
+// A funnel of fire turns around the targets with a cap over it, while sparks fly around them.
+#define WHIRL_FRAMES 50
+#define WHIRL_FADE_FRAME 42
 
-extern s32 g_MagicWallModel[];
-extern s32 g_MagicCoreModel[];
+extern s32 g_MagicFunnelModel[];
+extern s32 g_MagicCapModel[];
 
 // Draws a part of the whirl in the matrix that is set, turns it and fades it out at the end.
-static inline void DrawWind(MagicAeroEffect* effect, s32* model) {
+static inline void DrawWhirl(MagicBetaEffect* effect, s32* model) {
     s16 level;
 
     level = 0x80;
@@ -19,11 +19,11 @@ static inline void DrawWind(MagicAeroEffect* effect, s32* model) {
     SCRATCH_MODEL->color = level;
     SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
-    if (effect->frame >= WIND_FADE_FRAME) {
-        SCRATCH_MODEL->color = level - (effect->frame - WIND_FADE_FRAME) * 16;
+    if (effect->frame >= WHIRL_FADE_FRAME) {
+        SCRATCH_MODEL->color = level - (effect->frame - WHIRL_FADE_FRAME) * 16;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= WIND_FRAMES) {
+    if (effect->frame >= WHIRL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -32,9 +32,9 @@ static inline void DrawWind(MagicAeroEffect* effect, s32* model) {
     }
 }
 
-// The outer wall.
-void MagicDrawWall(void) {
-    MagicAeroEffect* effect = CURRENT_EFFECT;
+// Stands on the ground, wide at the bottom, and narrows to a neck.
+void MagicDrawFunnel(void) {
+    MagicBetaEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -54,12 +54,12 @@ void MagicDrawWall(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DrawWind(effect, g_MagicWallModel);
+    DrawWhirl(effect, g_MagicFunnelModel);
 }
 
-// The inner one, the same with another model.
-void MagicDrawCore(void) {
-    MagicAeroEffect* effect = CURRENT_EFFECT;
+// A shallow dome over the neck of the funnel, the same with another model.
+void MagicDrawCap(void) {
+    MagicBetaEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -79,5 +79,5 @@ void MagicDrawCore(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    DrawWind(effect, g_MagicCoreModel);
+    DrawWhirl(effect, g_MagicCapModel);
 }

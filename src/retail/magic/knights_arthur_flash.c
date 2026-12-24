@@ -2,9 +2,10 @@
 #include "knights_attack.h"
 
 extern ModelRenderDesc g_MagicArthurFlash;
-extern MATRIX g_MagicArthurFlashScale;
+extern MATRIX g_MagicArthurFlashScale; // with the place in front of the camera
 
-// The flash at the blow of King Arthur: a glow that grows, stays and becomes a wide band.
+// The flash at the blow of King Arthur: an upright blade of light, point down, that grows, stays and
+// then widens over the whole screen.
 void MagicDrawArthurFlash(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

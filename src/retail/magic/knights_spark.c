@@ -15,13 +15,13 @@ typedef struct {
 extern SVECTOR g_MagicSparkLine[3];
 extern KnightModelSparkWork* g_MagicSparkWork;
 
-// A bent line, bright in the middle, that spins beside a knight while he fades in or out.
+// A straight line, bright in the middle, that grows, shrinks and spins near a knight while he fades in or out.
 void MagicDrawKnightSpark(void) {
     KnightEffect* spark = CURRENT_EFFECT;
-    s32 bend = (rsin((spark->frame << 12) / SPARK_FRAMES) * 100) >> 12;
+    s32 reach = (rsin((spark->frame << 12) / SPARK_FRAMES) * 100) >> 12;
     LINE_G3* line = g_BattlePrim;
 
-    g_MagicSparkLine[0].vy = -(g_MagicSparkLine[2].vy = bend);
+    g_MagicSparkLine[0].vy = -(g_MagicSparkLine[2].vy = reach);
     RotMatrixYXZ(&spark->rot, &g_MagicSparkWork->m);
     SetRotMatrix(&g_MagicView);
     SetTransMatrix(&g_MagicView);

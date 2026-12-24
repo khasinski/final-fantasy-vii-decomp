@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
-static PuffAnimFull s_StabAnim = PUFF_ANIM_FULL(SPRITE_TRANS, PAGE(1, 832, 0), PALETTE(0));
+static PuffAnimFull s_PuffAnim = PUFF_ANIM_FULL(SPRITE_TRANS, PAGE(1, 832, 0), PALETTE(0));
 
 static SPRITE_ANIM_OF(1, 8) s_SkullAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -21,6 +21,6 @@ static SPRITE_ANIM_OF(1, 8) s_SkullAnim = {
 };
 
 VECTOR g_MagicForward = {0, 0, -0x1000};
-VECTOR g_MagicStabOffsets[3] = {{128, -3078, 0}, {-0x800, 0x800, 0}, {1800, 0x200, 0}};
+VECTOR g_MagicPuffDirections[3] = {{128, -3078, 0}, {-0x800, 0x800, 0}, {1800, 0x200, 0}};
 SpriteRenderDesc g_MagicSkull = {(SpriteAnim*)&s_SkullAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicStab = {(SpriteAnim*)&s_StabAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

@@ -6,7 +6,7 @@
 
 extern s32 g_BerserkFlameModel[];
 
-SPRITE_ANIM_OF(4, 4) g_MagicFaceAnim = {
+SPRITE_ANIM_OF(4, 4) g_MagicCracksAnim = {
     SPRITE_ANIM_MARK, 4, {
         {0, 4, {
             SPRITE_QUAD(SPRITE_TRANS, -128, -128, 0, 0, PAGE(1, 960, 0), PALETTE(1), 128, 128, 128, 128),

@@ -3,17 +3,17 @@
 
 #define FLASH_FRAMES 100
 #define THREAD_FRAMES 32
-#define RING_FRAMES 30
-#define RING_SPAWN_FRAMES 20 // with new sparkles
-#define RING_START 48
+#define DISC_FRAMES 30
+#define DISC_SPAWN_FRAMES 20 // with new sparkles
+#define DISC_START 48
 #define HIT_FRAME 70
 #define ATTACK_FRAMES 80
 
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteAnim* g_MagicSparkleFrames[];
-extern ModelRenderDesc g_MagicRing;
-extern SVECTOR g_MagicRingRotation;
+extern ModelRenderDesc g_MagicGlowDisc;
+extern SVECTOR g_MagicGlowDiscRotation;
 extern s32 g_MagicOrbFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicMoon;
@@ -55,8 +55,9 @@ void MagicDrawSparkle(void) {
     }
 }
 
-// Widens while sparkles appear in a circle around the target, lower and lower.
-void MagicDrawRing(void) {
+// A disc of light at the target that faces the camera, widens and fades. Meanwhile sparkles appear in a circle around
+// the target, lower and lower.
+void MagicDrawGlowDisc(void) {
     MATRIX matrix;
     MATRIX turn;
     s32 flag;
@@ -74,15 +75,15 @@ void MagicDrawRing(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
     matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = effect->frame * 300 + 0x800;
-    RotMatrixYXZ(&g_MagicRingRotation, &turn);
+    RotMatrixYXZ(&g_MagicGlowDiscRotation, &turn);
     MulMatrix(&matrix, &turn);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicRing.color = effect->frame * 128;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicGlowDisc.color = effect->frame * 128;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicGlowDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < RING_SPAWN_FRAMES) {
+        if (effect->frame < DISC_SPAWN_FRAMES) {
             for (i = 0; i < 2; i++) {
                 angle = rand() % 4096;
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
@@ -94,7 +95,7 @@ void MagicDrawRing(void) {
                 child->kind = 0;
             }
         }
-        if (++effect->frame == RING_FRAMES) {
+        if (++effect->frame == DISC_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -189,8 +190,8 @@ void MagicUpdatePath(void) {
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
-    if (effect->frame == RING_START) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+    if (effect->frame == DISC_START) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlowDisc)];
         child->pos.vx = effect->targetPos.vx;
         child->pos.vy = effect->targetPos.vy;
         child->pos.vz = effect->targetPos.vz;

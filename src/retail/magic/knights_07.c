@@ -3,8 +3,8 @@
 
 extern ModelRenderDesc g_MagicCastFlash;
 extern SVECTOR g_MagicCastFlashPos;
-extern ModelRenderDesc g_MagicCastRing;
-extern ScaleWork* g_MagicCastRingWork;
+extern ModelRenderDesc g_MagicCastBurst;
+extern ScaleWork* g_MagicCastBurstWork;
 extern SVECTOR g_MagicKnight7Orbit;
 extern KnightTrailDesc g_MagicTrail7A;
 extern KnightTrailDesc g_MagicTrail7B;
@@ -33,7 +33,8 @@ void MagicDrawCastFlash(void) {
     }
 }
 
-void MagicDrawCastRing(void) {
+// Spikes in all directions that grow and fade out.
+void MagicDrawCastBurst(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
@@ -41,24 +42,24 @@ void MagicDrawCastRing(void) {
         frame -= 10;
         if (frame < 10) {
             if (frame == 0) {
-                g_MagicCastRing.flags |= MODEL_SEMI_TRANS;
+                g_MagicCastBurst.flags |= MODEL_SEMI_TRANS;
             }
-            g_MagicCastRing.color = (frame << 12) / 10;
+            g_MagicCastBurst.color = (frame << 12) / 10;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
     }
-    g_MagicCastRingWork->scale.vx = g_MagicCastRingWork->scale.vy = g_MagicCastRingWork->scale.vz =
+    g_MagicCastBurstWork->scale.vx = g_MagicCastBurstWork->scale.vy = g_MagicCastBurstWork->scale.vz =
         LERP(0, 0x1400, MagicEaseCamera((effect->frame << 12) / 20, 0x2F0));
-    RotMatrixYXZ(&effect->rot, &g_MagicCastRingWork->matrix);
-    g_MagicCastRingWork->matrix.t[0] = g_MagicCastRingWork->matrix.t[1] = g_MagicCastRingWork->matrix.t[2] = 0;
-    ScaleMatrix(&g_MagicCastRingWork->matrix, &g_MagicCastRingWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicCastRingWork->matrix, &g_MagicCastRingWork->matrix);
-    SetRotMatrix(&g_MagicCastRingWork->matrix);
-    SetTransMatrix(&g_MagicCastRingWork->matrix);
+    RotMatrixYXZ(&effect->rot, &g_MagicCastBurstWork->matrix);
+    g_MagicCastBurstWork->matrix.t[0] = g_MagicCastBurstWork->matrix.t[1] = g_MagicCastBurstWork->matrix.t[2] = 0;
+    ScaleMatrix(&g_MagicCastBurstWork->matrix, &g_MagicCastBurstWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicCastBurstWork->matrix, &g_MagicCastBurstWork->matrix);
+    SetRotMatrix(&g_MagicCastBurstWork->matrix);
+    SetTransMatrix(&g_MagicCastBurstWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCastRing, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCastBurst, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         applyVector(&effect->rot, 0, 0, 0, +=); // no spin
         effect->frame++;
@@ -67,15 +68,15 @@ void MagicDrawCastRing(void) {
 
 void MagicCastKnight7(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightEffect* ring;
+    KnightEffect* burst;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
             BattleEffectRegister(MagicDrawCastFlash);
         }
         if (effect->frame == 10) {
-            ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCastRing)];
-            ring->rot.vx = ring->rot.vy = ring->rot.vz = 0;
+            burst = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCastBurst)];
+            burst->rot.vx = burst->rot.vy = burst->rot.vz = 0;
         }
         if (effect->frame == 20) {
             MagicQueueKnightDamage();

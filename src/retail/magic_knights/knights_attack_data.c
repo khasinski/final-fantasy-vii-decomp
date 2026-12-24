@@ -28,12 +28,12 @@ extern s32 g_KnightsPillarModel[];
 extern SpriteAnim g_MagicEmberFrames;
 extern s32 g_KnightsRingDescAModel[];
 extern SpriteAnim g_MagicSparkleFrames;
-extern s32 g_KnightsSpinRingModel[];
+extern s32 g_KnightsSpinSphereModel[];
 extern s32 g_KnightsRingDesc4Model[];
 extern s32 g_KnightsRingDesc5Model[];
 extern s32 g_MagicPulseHalo[];
-extern s32 g_KnightsCastRingModel[];
-extern s32 g_KnightsShardModel[];
+extern s32 g_KnightsCastBurstModel[];
+extern s32 g_KnightsRockModel[];
 extern s32 g_KnightsArthurFlashModel[];
 
 u_long* g_MagicKnightFiles[2] = {g_MagicKnightFileA, g_KnightsKnightFileB};
@@ -216,7 +216,7 @@ KnightPillarWork* g_MagicPillarWork = (KnightPillarWork*)getScratchAddr(0);
 ProjectWork* g_MagicDebrisWork = (ProjectWork*)getScratchAddr(0);
 s32 g_MagicDebrisAmount = 0;
 ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
-KnightSpinWork* g_MagicShadowWork = (KnightSpinWork*)getScratchAddr(0);
+ModelWork* g_MagicShadowWork = (ModelWork*)getScratchAddr(0);
 SVECTOR g_MagicSparkLine[3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
 KnightModelSparkWork* g_MagicSparkWork = (KnightModelSparkWork*)getScratchAddr(0);
 MATRIX g_MagicIdentity = {IDENTITY_ROTATION, {0, 0, 0}};
@@ -226,7 +226,9 @@ KnightModelWork* g_MagicKnightWork = (KnightModelWork*)getScratchAddr(0);
 s32 g_MagicKnightCount = 0;
 s32 g_MagicTargetCursor = 0;
 SpriteRenderDesc g_MagicEmber = {&g_MagicEmberFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicRingRender = {NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicRingRender = {
+    NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+};
 KnightRingWork* g_MagicRingWork = (KnightRingWork*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDescA = {g_KnightsRingDescAModel, 10, 0, 4096, 672, 2048, 928, 8192, 767, {0, 0, 0}, -1};
 KnightTrailDesc g_MagicFirstTrail = {{{0, 0, -2000}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
@@ -234,20 +236,20 @@ KnightOrbitWork* g_MagicOrbitWork = (KnightOrbitWork*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDescB = {g_KnightsRingDescAModel, 20, 0, 4096, 672, 2048, 928, 8192, 767, {0, 0, 0}, -1};
 KnightTrailDesc g_MagicTrail2A = {{{0, 0, -2554}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
 KnightTrailDesc g_MagicTrail2B = {{{0, 0, 0}, {0, 0, 2180}}, {0x80, 0xC0, 0xFF, 0x00}};
-KnightTurnWork* g_MagicKnight2Work = (KnightTurnWork*)getScratchAddr(0);
+VectorWork* g_MagicKnight2Work = (VectorWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicSpinRing = {g_KnightsSpinRingModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-KnightRingWork* g_MagicSpinRingWork = (KnightRingWork*)getScratchAddr(0);
+ModelRenderDesc g_MagicSpinSphere = {g_KnightsSpinSphereModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+KnightRingWork* g_MagicSpinSphereWork = (KnightRingWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicStar = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 KnightOrbitWork* g_MagicStarWork = (KnightOrbitWork*)getScratchAddr(0);
-SVECTOR g_MagicSpinRingPos[4] = {{0, 0, 0}, {1000, 2000, 0}, {0, 2000, -500}, {0, -1000, 1000}};
+SVECTOR g_MagicSpinSpherePos[4] = {{0, 0, 0}, {1000, 2000, 0}, {0, 2000, -500}, {0, -1000, 1000}};
 KnightSparkWork* g_MagicHandSparkWork = (KnightSparkWork*)getScratchAddr(0);
 KnightTrailDesc g_MagicTrail3A = {{{0, 0, -1476}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
 KnightTrailDesc g_MagicTrail3B = {{{0, 0, 0}, {0, 0, 1517}}, {0x80, 0xC0, 0xFF, 0x00}};
-KnightTurnWork* g_MagicKnight3Work = (KnightTurnWork*)getScratchAddr(0);
+VectorWork* g_MagicKnight3Work = (VectorWork*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDesc4 = {g_KnightsRingDesc4Model, 12, 0, 4096, 672, 2048, 928, 0, 0, {0, 0, 1024}, -1};
 KnightTrailDesc g_MagicTrail4 = {{{0, 0, -2129}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
-KnightTurnWork* g_MagicKnight4Work = (KnightTurnWork*)getScratchAddr(0);
+VectorWork* g_MagicKnight4Work = (VectorWork*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDesc5 = {g_KnightsRingDesc5Model, 10, 0, 4096, 672, 2048, 928, 8192, 767, {0, 0, 512}, -1};
 KnightTrailDesc g_MagicTrail5 = {{{0, 0, -2709}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
 // not used
@@ -255,13 +257,13 @@ void* g_MagicUnusedWork = (void*)getScratchAddr(0);
 KnightRingDesc g_MagicRingDesc6A = {g_KnightsRingDesc4Model, 10, 0, 4096, 767, 2048, 928, 0, 0, {0, 0, 512}, -1};
 KnightRingDesc g_MagicRingDesc6B = {g_KnightsRingDesc4Model, 10, 0, 4096, 767, 2048, 928, 0, 0, {0, 0, 1536}, -1};
 KnightTrailDesc g_MagicTrail6 = {{{0, 0, -2007}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
-KnightTurnWork* g_MagicKnight6Work = (KnightTurnWork*)getScratchAddr(0);
+VectorWork* g_MagicKnight6Work = (VectorWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicCastFlash = {
     g_MagicPulseHalo, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicCastFlashPos = {0, 0, 0};
-ModelRenderDesc g_MagicCastRing = {g_KnightsCastRingModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ScaleWork* g_MagicCastRingWork = (ScaleWork*)getScratchAddr(0);
+ModelRenderDesc g_MagicCastBurst = {g_KnightsCastBurstModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ScaleWork* g_MagicCastBurstWork = (ScaleWork*)getScratchAddr(0);
 SVECTOR g_MagicKnight7Orbit = {0x500, -0x400, -128};
 KnightTrailDesc g_MagicTrail7A = {{{0, 0, -591}, {0, 0, 0}}, {0x80, 0xC0, 0xFF, 0x00}};
 KnightTrailDesc g_MagicTrail7B = {{{0, 0, 0}, {0, 0, 567}}, {0x80, 0xC0, 0xFF, 0x00}};
@@ -271,11 +273,11 @@ KnightTrailDesc g_MagicTrail8A = {{{0, 0, -2376}, {0, 0, 0}}, {0x80, 0xC0, 0xFF,
 KnightTrailDesc g_MagicTrail8B = {{{0, 0, 0}, {0, 0, 2296}}, {0x80, 0xC0, 0xFF, 0x00}};
 SVECTOR g_MagicKnight8Path = {0, 0, 0};
 KnightOrbitWork* g_MagicKnight8Work = (KnightOrbitWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicShard = {g_KnightsShardModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-KnightOrbitWork* g_MagicFlyingShardWork = (KnightOrbitWork*)getScratchAddr(0);
-SVECTOR g_MagicShardFrom = {0, -3000, 2000};
-SVECTOR g_MagicShardTo = {0, 0, 0};
-SVECTOR* g_MagicShardVec = (SVECTOR*)getScratchAddr(0);
+ModelRenderDesc g_MagicRock = {g_KnightsRockModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+KnightOrbitWork* g_MagicRockWork = (KnightOrbitWork*)getScratchAddr(0);
+SVECTOR g_MagicRockFrom = {0, -3000, 2000};
+SVECTOR g_MagicRockTo = {0, 0, 0};
+SVECTOR* g_MagicRockVec = (SVECTOR*)getScratchAddr(0);
 ModelRenderDesc g_MagicBurst = {
     g_MagicPulseHalo, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };

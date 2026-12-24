@@ -21,7 +21,7 @@ extern WAVE_OFFSET g_MagicOffsetY;
 // them higher instead of moving the centre of the projection.
 void MagicDrawScreenWave(void) {
     MATRIX matrix;
-    MATRIX view; // unused: left over, MagicDrawBall in lasboss_start.c keeps the matrix with the camera in it
+    MATRIX view; // unused: left over, MagicDrawStarburst in lasboss_start.c keeps the matrix with the camera in it
     SVECTOR rotation;
     MagicJammerEffect* effect = CURRENT_EFFECT;
 

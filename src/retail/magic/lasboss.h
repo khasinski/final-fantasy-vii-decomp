@@ -7,7 +7,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity; // of a burst: its rotation; of the attack: target center (set, unused)
+    SVECTOR velocity; // of a bolt: its rotation; of the attack: target center (set, unused)
     s16 angle;
     s16 pad16;
     s16 scale; // of the smoke: how far it is from the axis

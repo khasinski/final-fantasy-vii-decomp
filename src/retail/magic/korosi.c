@@ -2,18 +2,18 @@
 #include "effect.h"
 #include "geometry.h"
 
-#define STAB_COUNT 3
-#define FIRST_STAB 2
-#define SECOND_STAB 6
-#define THIRD_STAB 9
+#define PUFF_COUNT 3
+#define FIRST_PUFF 2
+#define SECOND_PUFF 6
+#define THIRD_PUFF 9
 #define SKULL_START 12
 #define HIT_FRAME 35
-#define ATTACK_FRAMES 40
+#define ATTACK_LAST_FRAME 40
 #define SKULL_FADE_IN 6
 #define SKULL_FADE_OUT 17
-#define SKULL_FRAMES 25
+#define SKULL_LAST_FRAME 25
 #define SKULL_LEVEL 0x60
-#define STAB_FRAMES 11
+#define PUFF_LAST_FRAME 11
 
 typedef struct {
     s16 startFrame;
@@ -23,20 +23,20 @@ typedef struct {
     s16 width; // this and the next two are set, but nothing reads them
     s16 height;
     s16 depth;
-    s16 stab;
+    s16 puff; // of the attack: the next one
     s16 pad16[5];
-} MagicStabEffect;
+} MagicPuffEffect;
 
-extern MagicStabEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicStabOffsets[STAB_COUNT];
+extern MagicPuffEffect g_BattleEffectSlots[];
+extern VECTOR g_MagicPuffDirections[PUFF_COUNT];
 extern SpriteRenderDesc g_MagicSkull;
-extern SpriteRenderDesc g_MagicStab;
+extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTarget;
 extern MATRIX g_MagicFacing;
 extern s32 g_MagicFacingPending;
 
 void MagicDrawSkull(void) {
-    MagicStabEffect* effect = CURRENT_EFFECT;
+    MagicPuffEffect* effect = CURRENT_EFFECT;
     MATRIX* view;
     DR_MODE* mode; // not set if the target is behind the camera, a bug of the original
     s32 level;
@@ -57,7 +57,7 @@ void MagicDrawSkull(void) {
         mode++;
     }
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSkull, g_cDb->ot, 12, mode);
-    if (effect->frame >= SKULL_FRAMES) {
+    if (effect->frame >= SKULL_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -65,13 +65,13 @@ void MagicDrawSkull(void) {
     }
 }
 
-void MagicDrawStab(void) {
-    MagicStabEffect* effect = CURRENT_EFFECT;
+void MagicDrawPuff(void) {
+    MagicPuffEffect* effect = CURRENT_EFFECT;
 
-    g_MagicStab.frameIndex = effect->frame;
+    g_MagicPuff.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStab, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= STAB_FRAMES) {
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= PUFF_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -79,10 +79,10 @@ void MagicDrawStab(void) {
     }
 }
 
-// Three stabs around the target on the plane that faces the camera, then the skull.
-void MagicUpdateStabs(void) {
-    MagicStabEffect* effect;
-    MagicStabEffect* child;
+// Three puffs of dark red smoke around the target, on an upright plane that faces the camera, then the skull.
+void MagicUpdatePuffs(void) {
+    MagicPuffEffect* effect;
+    MagicPuffEffect* child;
     VECTOR direction;
     VECTOR toCamera;
     VECTOR axis;
@@ -93,7 +93,7 @@ void MagicUpdateStabs(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == FIRST_STAB || effect->frame == SECOND_STAB || effect->frame == THIRD_STAB) {
+    if (effect->frame == FIRST_PUFF || effect->frame == SECOND_PUFF || effect->frame == THIRD_PUFF) {
         if (g_MagicFacingPending) {
             direction.vx = g_BattleCameraPos.vx - effect->pos.vx;
             direction.vy = 0;
@@ -102,11 +102,11 @@ void MagicUpdateStabs(void) {
             MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &toCamera, &axis), &g_MagicFacing, &axis);
             g_MagicFacingPending = 0;
         }
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStab)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
         child->pos = effect->pos;
         distance = rand() % (effect->size >> 1) + (effect->size >> 1);
-        offset.vx = (distance * g_MagicStabOffsets[effect->stab].vx) >> 12;
-        offset.vy = (distance * g_MagicStabOffsets[effect->stab].vy) >> 12;
+        offset.vx = (distance * g_MagicPuffDirections[effect->puff].vx) >> 12;
+        offset.vy = (distance * g_MagicPuffDirections[effect->puff].vy) >> 12;
         offset.vz = 0;
         ApplyMatrixSV(&g_MagicFacing, &offset, &offset);
         child->pos.vx += offset.vx;
@@ -114,9 +114,9 @@ void MagicUpdateStabs(void) {
         child->pos.vz += offset.vz;
         distance = rand() % 2048 + 0xA00;
         child->size = ((effect->size << 12) / 350 * distance) >> 12;
-        effect->stab++;
+        effect->puff++;
     }
-    if (effect->frame == FIRST_STAB) {
+    if (effect->frame == FIRST_PUFF) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A5);
     }
     if (effect->frame == SKULL_START) {
@@ -129,20 +129,20 @@ void MagicUpdateStabs(void) {
         BattleQueueTargetImpact(g_MagicTarget);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A8);
     }
-    if (effect->frame >= ATTACK_FRAMES) {
+    if (effect->frame >= ATTACK_LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
 
 void MagicBeginAnimation(void) {
-    MagicStabEffect* effect;
+    MagicPuffEffect* effect;
     s32 radius;
     s32 i;
 
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStabs)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
     BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
     if (radius > MAX_UNIT_RADIUS_SMALL) {
@@ -150,11 +150,11 @@ void MagicBeginAnimation(void) {
     }
     effect->size = radius;
     effect->width = radius * 2;
-    effect->stab = 0;
+    effect->puff = 0;
     effect->height = -(effect->pos.vy >> 1);
     effect->depth = effect->height * 2;
-    for (i = 0; i < STAB_COUNT; i++) {
-        VectorNormal(&g_MagicStabOffsets[i], &g_MagicStabOffsets[i]);
+    for (i = 0; i < PUFF_COUNT; i++) {
+        VectorNormal(&g_MagicPuffDirections[i], &g_MagicPuffDirections[i]);
     }
 }
 

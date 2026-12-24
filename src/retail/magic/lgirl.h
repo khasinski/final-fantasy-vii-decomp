@@ -20,10 +20,10 @@ typedef struct {
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;    // pad of a kiss: how far it swings up and down, more in every frame
-    SVECTOR center; // pad of a kiss: its speed, which grows too
+    SVECTOR pos;    // pad of a flying heart: how far it swings up and down, more in every frame
+    SVECTOR center; // pad of a flying heart: its speed, which grows too
     s16 size;
-    s16 growth; // of a heart: how large it gets
+    s16 growth; // of a flying heart: in every frame; of the one on a target: how large it gets
     s16 angle;
     s16 turn;
     s16 trail;
@@ -32,7 +32,7 @@ typedef struct {
 
 extern MagicGirlEffect g_BattleEffectSlots[];
 extern MagicPicture g_MagicPicture;
-extern MagicTrail g_MagicTrails[]; // of a kiss: the copies behind it
+extern MagicTrail g_MagicTrails[]; // of the flying heart: the copies behind it
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicSourcePos;
 

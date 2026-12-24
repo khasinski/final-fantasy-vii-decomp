@@ -21,7 +21,7 @@ void MagicSpawnArthurRing(s32 actor) {
     MagicSpawnSlashRing(&g_MagicArthurRing, &pos);
 }
 
-// Two columns of light that become wide and flat.
+// The eyes of King Arthur flash: two round glows that grow and then become a wide, flat streak.
 void MagicDrawArthurBeams(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -98,7 +98,7 @@ s32 MagicUpdateArthur(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        if (effect->frame < 48 || effect->frame >= 48 + 18) {
+        if (effect->frame < 48 || effect->frame >= 48 + 18) { // he stands still while his eyes flash
             MagicStepKnightSkeleton(knight);
         }
         effect->frame++;

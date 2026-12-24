@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-// A star that grows in one frame and fades in two.
-void MagicDrawFlashStar(void) {
+// A white disc that is seen for two frames, in the second half as bright. In the first frame its size is still 0.
+void MagicDrawFlash(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
@@ -36,7 +36,8 @@ void MagicDrawFlashStar(void) {
     }
 }
 
-void MagicSpawnFlashStars(void) {
+// Flashes all over the screen, one in every second frame
+void MagicSpawnFlashes(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 frame;
@@ -47,7 +48,7 @@ void MagicSpawnFlashStars(void) {
             frame -= 10;
             if (frame < 62) {
                 if ((frame & 1) == 0) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlashStar)];
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
                     child->pos.vx = rand() % 400 - 200;
                     child->pos.vy = rand() % 400 - 200;
                     child->scale = rand() % 96 + 32;

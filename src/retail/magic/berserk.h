@@ -3,9 +3,6 @@
 
 #include "effect.h"
 
-// The length of the first stage, here empty.
-#define FADE_IN_FRAMES 0
-
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -20,7 +17,8 @@ typedef struct {
 extern MagicBerserkEffect g_BattleEffectSlots[];
 
 void MagicDrawFlame(void);
-void MagicDrawFace(void);
+void MagicDrawCracks(void);
 void MagicDrawSteam(void);
+void MagicSpawnRage(s32 target, s32 caster);
 
 #endif

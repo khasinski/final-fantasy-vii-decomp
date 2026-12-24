@@ -23,8 +23,8 @@ s32 g_KnightsRayModel[] = {
 #include "magic_knights/g_KnightsRayModel.inc"
 };
 
-s32 g_MagicPulseBall[] = {
-#include "magic_knights/g_MagicPulseBall.inc"
+s32 g_MagicPulseSpikes[] = {
+#include "magic_knights/g_MagicPulseSpikes.inc"
 };
 
 s32 g_MagicPulseHalo[] = {
@@ -55,20 +55,20 @@ s32 g_KnightsArthurFlashModel[] = {
 #include "magic_knights/g_KnightsArthurFlashModel.inc"
 };
 
-s32 g_MagicShardModel[] = {
-#include "magic_knights/g_MagicShardModel.inc"
+s32 g_MagicShatterDomeModel[] = {
+#include "magic_knights/g_MagicShatterDomeModel.inc"
 };
 
-s32 g_KnightsSpinRingModel[] = {
-#include "magic_knights/g_KnightsSpinRingModel.inc"
+s32 g_KnightsSpinSphereModel[] = {
+#include "magic_knights/g_KnightsSpinSphereModel.inc"
 };
 
-s32 g_KnightsCastRingModel[] = {
-#include "magic_knights/g_KnightsCastRingModel.inc"
+s32 g_KnightsCastBurstModel[] = {
+#include "magic_knights/g_KnightsCastBurstModel.inc"
 };
 
-s32 g_KnightsShardModel[] = {
-#include "magic_knights/g_KnightsShardModel.inc"
+s32 g_KnightsRockModel[] = {
+#include "magic_knights/g_KnightsRockModel.inc"
 };
 
 u_long g_MagicKnightFileA[0x8200] = {

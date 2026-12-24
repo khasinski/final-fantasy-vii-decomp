@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
-#define PILLAR_PERIOD 8000
+#define PILLAR_PERIOD 8000 // the height of the model
 #define GROW_FRAMES 30
 #define FLOW_FRAMES 28
 #define FADE_FRAMES 10 // the last of the flow
@@ -19,7 +19,7 @@ extern KnightPillarWork* g_MagicPillarWork;
 
 void* MagicAddScrolledModel(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim, s32 offset, s32 flip);
 
-// A turning pillar grows out of the portal; then copies of it, every other one upside down, move
+// A turning pillar grows out of the portal; then copies of it, every other one with its texture upside down, move
 // upwards and fade at the end.
 void MagicUpdatePillar(void) {
     EffectSlot* effect = CURRENT_EFFECT;

@@ -4,36 +4,39 @@
 
 // Of MagicUpdateAttack
 #define CHARGED_FRAME 70 // the charge has its full size, the smoke ends
-#define BEAM_FRAME 110   // the charge has shrunk again
+#define BEAM_FRAME 110   // the charge, by now a little smaller, disappears
 #define TUNNEL_FRAME 130
 #define TUNNEL_CLOSE_FRAME 170
 #define HIT_FRAME 180
 #define TUNNEL_END_FRAME 190
 #define ATTACK_FRAMES 200
 
-#define TUNNEL_FRAMES 10 // of one piece, then the next one follows
+#define TUNNEL_FRAMES 10 // of two pieces one behind the other, then the next two follow
+// The burst and the beam last until the tunnel begins.
+#define STARBURST_FRAMES (TUNNEL_FRAME - CHARGED_FRAME)
+#define BEAM_FRAMES (TUNNEL_FRAME - BEAM_FRAME)
 
-extern SpriteRenderDesc g_MagicBurst;
-extern s32 g_MagicBurstFrameCount; // of its animation
+extern SpriteRenderDesc g_MagicBolt;
+extern s32 g_MagicBoltFrameCount; // of its animation
 extern ModelRenderDesc g_MagicCharge;
 extern SVECTOR g_MagicSparkVelocity;
 extern SpriteRenderDesc g_MagicSmoke;
 extern s32 g_MagicSmokeFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicDustFrameCount;
-extern VECTOR g_MagicBallScale;
-extern ModelRenderDesc g_MagicBall;
+extern VECTOR g_MagicStarburstScale;
+extern ModelRenderDesc g_MagicStarburst;
 extern VECTOR g_MagicBeamScale;
 extern SVECTOR g_MagicBeamRotation;
 extern ModelRenderDesc g_MagicBeam;
 extern SVECTOR g_MagicTunnelRotation;
 extern ModelRenderDesc g_MagicTunnel;
-extern u16 g_MagicShake;
-extern SVECTOR g_MagicCenter;
+extern s16 g_MagicShake;
+extern SVECTOR g_MagicCenter; // of the targets: set, but nothing reads it
 extern SVECTOR g_MagicCameraRotation;
 extern MATRIX g_MagicCameraMatrix;
 
-void MagicDrawBurst(void) {
+void MagicDrawBolt(void) {
     MATRIX turn;
     MATRIX matrix;
     SVECTOR rotation; // unused: left over, MagicDrawSpike in thunder2_spike.c turns its picture so
@@ -54,16 +57,16 @@ void MagicDrawBurst(void) {
     MulMatrix(&matrix, &turn);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicBurst.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicBolt.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicBolt, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++effect->frame == g_MagicBurstFrameCount) {
+        if (++effect->frame == g_MagicBoltFrameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Grows while it draws in sparks and gives off bursts, then shrinks.
+// Grows while it draws in sparks and gives off lightning, then shrinks a little.
 void MagicDrawCharge(void) {
     SVECTOR rotation;
     SVECTOR pos;
@@ -79,7 +82,7 @@ void MagicDrawCharge(void) {
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < 60) {
+        if (effect->frame < CHARGED_FRAME - SPARK_FRAMES) {
             for (i = 0; i < 2; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
                 child->pos.vx = effect->pos.vx;
@@ -103,7 +106,7 @@ void MagicDrawCharge(void) {
                 pos.vx = effect->pos.vx + ((rcos(angle) * radius) >> 12);
                 pos.vy = effect->pos.vy + ((rsin(angle) * radius) >> 12);
                 pos.vz = effect->pos.vz;
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
                 child->pos.vx = pos.vx;
                 child->pos.vy = pos.vy;
                 child->pos.vz = pos.vz;
@@ -166,7 +169,7 @@ void MagicDrawDust(void) {
     }
 }
 
-void MagicDrawBall(void) {
+void MagicDrawStarburst(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
@@ -176,7 +179,7 @@ void MagicDrawBall(void) {
     rotation.vy = effect->frame << 8;
     rotation.vz = 0;
     RotMatrixYXZ(&rotation, &matrix);
-    ScaleMatrix(&matrix, &g_MagicBallScale);
+    ScaleMatrix(&matrix, &g_MagicStarburstScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
@@ -184,9 +187,9 @@ void MagicDrawBall(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStarburst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 60) {
+        if (++effect->frame == STARBURST_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -237,7 +240,7 @@ void MagicDrawBeam(void) {
             child->pos.vz = effect->pos.vz + effect->frame * 800;
             child->pos.vy = 0;
         }
-        if (++effect->frame == 20) {
+        if (++effect->frame == BEAM_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -279,8 +282,8 @@ void MagicUpdateShake(void) {
     if (effect->frame < CHARGED_FRAME) {
         g_MagicShake++;
     }
-    g_BattleCameraTarget.vy += -(s16)g_MagicShake / 2 + effect->frame % 2 * (s16)g_MagicShake;
-    g_BattleCameraPos.vy += -(s16)g_MagicShake / 2 + effect->frame % 2 * (s16)g_MagicShake;
+    g_BattleCameraTarget.vy += -g_MagicShake / 2 + effect->frame % 2 * g_MagicShake;
+    g_BattleCameraPos.vy += -g_MagicShake / 2 + effect->frame % 2 * g_MagicShake;
     if (++effect->frame == CHARGED_FRAME) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -328,7 +331,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == CHARGED_FRAME) {
         BattleEffectRegister(MagicDrawFlash);
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStarburst)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
@@ -356,7 +359,7 @@ void MagicUpdateAttack(void) {
             child->pos.vz = effect->pos.vz - 6995;
         }
         if (rand() % 2 == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
             child->pos.vx = 1000;
             child->pos.vy = effect->pos.vy + rand() % 1000 - 500;
             child->pos.vz = rand() % 4000 - 2000;

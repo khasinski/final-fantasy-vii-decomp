@@ -16,13 +16,14 @@ void MagicUpdateRamp(void) {
     }
 }
 
-void MagicDrawBody(void) {
+// The shadow of the summon on the ground. MagicRenderStageToRect draws one more into the picture for the wave.
+void MagicDrawSummonShadow(void) {
     KujataEffect* slot = CURRENT_EFFECT;
 
-    CompMatrix(&g_MagicView, &g_MagicBodyMat, g_MagicBodyWork);
-    SetRotMatrix(g_MagicBodyWork);
-    SetTransMatrix(g_MagicBodyWork);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBodyModel, g_cDb->otShadow, 0, g_BattlePrim);
+    CompMatrix(&g_MagicView, &g_MagicSummonShadowMat, g_MagicSummonShadowWork);
+    SetRotMatrix(g_MagicSummonShadowWork);
+    SetTransMatrix(g_MagicSummonShadowWork);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSummonShadowModel, g_cDb->otShadow, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
         if (slot->frame >= 105) {

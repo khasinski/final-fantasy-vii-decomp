@@ -14,7 +14,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     if (!g_BattleEffectOnlyAction) {
         clut = g_MagicClut;
-        // The palette shifted by one more colour in every row.
+        // The palette shifted by one more colour in every row. Nothing uses the result.
         for (shade = 0; shade < SHADE_COUNT; shade++) {
             g_MagicShades[shade][0] = 0;
             for (i = 1; i < 16; i++) {

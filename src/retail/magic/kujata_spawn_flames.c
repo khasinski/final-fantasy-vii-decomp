@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-// A flame that jumps three times, each time more towards the centre, with a trail of smoke.
+// A flame that jumps three times, first in its own direction, then half and at last straight to where the summon will
+// appear, with a trail of smoke.
 void MagicUpdateFlame(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 t;
@@ -19,7 +20,7 @@ void MagicUpdateFlame(void) {
             t = slot->state << 11;
             g_MagicFlameWork->toCenter.vx = -slot->pos.vx;
             g_MagicFlameWork->toCenter.vy = 0;
-            g_MagicFlameWork->toCenter.vz = KUJATA_SCENE_Z - slot->pos.vz;
+            g_MagicFlameWork->toCenter.vz = KUJATA_SUMMON_Z - slot->pos.vz;
             dist = SquareRoot0(VectorNormalS(&g_MagicFlameWork->toCenter, &g_MagicFlameWork->dir));
             dist = (dist * (0x2000 - t)) >> 12;
             slot->rot.vx = (slot->rot.vx * (0x1000 - t) + g_MagicFlameWork->dir.vx * t) >> 12;

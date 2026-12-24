@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "launch.h"
 
-// A thread of orbs flies from the caster to the target, where a ring of powder opens.
+// A thread of orbs flies from the caster to the target, where a disc of light opens and powder sinks around it.
 #define ORB_COUNT 150
 
 typedef struct {
