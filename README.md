@@ -99,14 +99,14 @@ handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libc
 
 | Version | Game C | SDK C | Game ASM | Sony ASM | Data in C | Disc assets |
 |---|---:|---:|---:|---:|---:|---:|
-| `USA` | 3,347,040 B | 61,052 B | 36,208 B | 15,504 B | 1,476,581 B | 23,696,100 B |
-| `JP` | 3,249,488 B | 61,052 B | 36,208 B | 15,488 B | 1,423,761 B | 22,888,060 B |
-| `JP_INT` | 3,309,220 B | 61,052 B | 36,208 B | 15,504 B | 1,467,966 B | 23,696,100 B |
-| `PAL` | 3,348,028 B | 61,052 B | 36,208 B | 15,504 B | 1,476,787 B | 23,696,100 B |
-| `PAL_FR` | 3,350,920 B | 61,052 B | 36,208 B | 15,504 B | 1,483,201 B | 23,696,100 B |
-| `PAL_DE` | 3,351,068 B | 61,052 B | 36,208 B | 15,504 B | 1,478,999 B | 23,696,100 B |
-| `PAL_ES` | 3,351,012 B | 61,052 B | 36,208 B | 15,504 B | 1,481,119 B | 23,696,100 B |
-| `PAL_ES_REV1` | 3,351,012 B | 61,052 B | 36,208 B | 15,504 B | 1,481,119 B | 23,696,100 B |
+| `USA` | 3,347,040 B | 61,052 B | 36,208 B | 15,504 B | 1,476,613 B | 23,696,100 B |
+| `JP` | 3,249,488 B | 61,052 B | 36,208 B | 15,488 B | 1,423,793 B | 22,888,060 B |
+| `JP_INT` | 3,309,220 B | 61,052 B | 36,208 B | 15,504 B | 1,467,998 B | 23,696,100 B |
+| `PAL` | 3,348,028 B | 61,052 B | 36,208 B | 15,504 B | 1,476,819 B | 23,696,100 B |
+| `PAL_FR` | 3,350,920 B | 61,052 B | 36,208 B | 15,504 B | 1,483,233 B | 23,696,100 B |
+| `PAL_DE` | 3,351,068 B | 61,052 B | 36,208 B | 15,504 B | 1,479,031 B | 23,696,100 B |
+| `PAL_ES` | 3,351,012 B | 61,052 B | 36,208 B | 15,504 B | 1,481,151 B | 23,696,100 B |
+| `PAL_ES_REV1` | 3,351,012 B | 61,052 B | 36,208 B | 15,504 B | 1,481,151 B | 23,696,100 B |
 Every file is compared at its address; no complete executable or overlay is linked. The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
