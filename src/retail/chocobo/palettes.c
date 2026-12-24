@@ -3,6 +3,13 @@
 
 #include "chocobo_retail.h"
 
+enum ChocoboSpecialClut {
+    CHOCOBO_CLUT_BLACK = 0,
+    CHOCOBO_CLUT_BLUE = 1,
+    CHOCOBO_CLUT_GREEN = 2,
+    CHOCOBO_CLUT_YELLOW = 3
+};
+
 // Loads the palettes of the racer icons: the usual one of each bird, or the colour of the player's bird and the black
 // one of the special rival.
 void ChocoboLoadRacerPalettes(void) {
@@ -18,17 +25,17 @@ void ChocoboLoadRacerPalettes(void) {
         // Yellow and gold only differ in the marker.
         switch (Savemap.memory_bank_3[CHOCOBO_VAR_COLOR]) {
         case CHOCOBO_GREEN:
-            palette = g_ChocoboSpecialCluts[2];
+            palette = g_ChocoboSpecialCluts[CHOCOBO_CLUT_GREEN];
             break;
         case CHOCOBO_BLUE:
-            palette = g_ChocoboSpecialCluts[1];
+            palette = g_ChocoboSpecialCluts[CHOCOBO_CLUT_BLUE];
             break;
         case CHOCOBO_BLACK:
-            palette = g_ChocoboSpecialCluts[0];
+            palette = g_ChocoboSpecialCluts[CHOCOBO_CLUT_BLACK];
             break;
         case CHOCOBO_YELLOW:
         case CHOCOBO_GOLD:
-            palette = g_ChocoboSpecialCluts[3];
+            palette = g_ChocoboSpecialCluts[CHOCOBO_CLUT_YELLOW];
             break;
         }
         for (i = 0; i < CHOCOBO_CLUT_WORDS; i++) {
@@ -37,7 +44,7 @@ void ChocoboLoadRacerPalettes(void) {
     }
     if (Savemap.memory_bank_3[CHOCOBO_VAR_SPECIAL_RIVAL]) {
         for (i = CHOCOBO_CLUT_WORDS; i < 2 * CHOCOBO_CLUT_WORDS; i++) {
-            colors[i] = g_ChocoboSpecialCluts[0][i - CHOCOBO_CLUT_WORDS];
+            colors[i] = g_ChocoboSpecialCluts[CHOCOBO_CLUT_BLACK][i - CHOCOBO_CLUT_WORDS];
         }
     }
     LoadImage(&rect, colors);

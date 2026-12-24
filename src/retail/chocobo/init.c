@@ -57,7 +57,7 @@ void ChocoboRaceInit(void) {
     g_ChocoboFocusRacer = 0;
 }
 
-void ChocoboInitMusic(void) {
+void ChocoboInitSound(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_FOUR_SOUNDS;
     g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
     g_AkaoCmd.params[4] = 0;

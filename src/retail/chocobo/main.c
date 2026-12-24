@@ -49,7 +49,7 @@ void MINI_Chocobo(void) {
     ChocoboRaceInit();
     ChocoboSetupRacers();
     ChocoboFollowRacerFrom(0, 0, 0);
-    ChocoboInitMusic();
+    ChocoboInitSound();
     g_AkaoCmd.opcode = AKAO_VOLUME_SET;
     g_AkaoCmd.params[0] = AKAO_VOL_MAX;
     AkaoExec();

@@ -21,8 +21,9 @@ SPRT g_ChocoboTopTwoSprites[2] = {
 };
 
 // The two signs of the control mode, see ChocoboDrawHud. They stand below each other in the texture.
+#define CHOCOBO_HUD_TPAGE (512 / 64) // 4-bit, abr=0, x=512, y=0
 #define CONTROL_SIGN(top, clut)                                                                                        \
-    {9 << 24, 0x80, 0x80, 0x80, PRIM_FT4, 248, 170, 0, top, clut, 312, 170, 64, top, 8,                                \
+    {9 << 24, 0x80, 0x80, 0x80, PRIM_FT4, 248, 170, 0, top, clut, 312, 170, 64, top, CHOCOBO_HUD_TPAGE,                \
      248, 226, 0, (top) + 56, 0, 312, 226, 64, (top) + 56, 0}
 
 POLY_FT4 g_ChocoboAutoModeSign = CONTROL_SIGN(0, getClut(512, 128));
