@@ -3,7 +3,6 @@
 
 #define ALL_ENEMIES 0x3F0 // the bits of the actors 4 to 9
 
-#define KUJATA_ACTOR 3 // the model of the summon
 
 // The whole summon, one act after another.
 void MagicUpdateAttack(void) {
@@ -109,7 +108,7 @@ void MagicUpdateAttack(void) {
                 event->pos.vy = g_MagicBodyStartWork->pos.vy;
                 event->pos.vz = g_MagicBodyStartWork->pos.vz;
                 event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
-                g_BattleModels[KUJATA_ACTOR].scale = 0xD00;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0xD00;
             }
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
