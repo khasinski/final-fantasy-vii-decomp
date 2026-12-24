@@ -13792,100 +13792,32 @@
       }
     },
     "src/retail/main/psxsdk/libpress/libpress.c": {
-      "groups": [
-        {
-          "addresses": {
-            ".text": "0x80041d4c",
-            "MDEC_reset": "0x80041fa0",
-            "ResetCallback": "0x8003cef8",
-            "mdec_coef": "0x80051920",
-            "mdec_iq": "0x8005189c",
-            "MDEC_in": "0x800420a8",
-            "DMACallback": "0x8003cf58",
-            "MDEC_out": "0x8004213c",
-            "MDEC_in_sync": "0x800421cc",
-            "MDEC_out_sync": "0x80042264"
-          },
-          "functions": {
-            "DecDCTReset": [
-              0,
-              56
-            ],
-            "DecDCTGetEnv": [
-              56,
-              140
-            ],
-            "DecDCTPutEnv": [
-              196,
-              96
-            ],
-            "DecDCTin": [
-              304,
-              124
-            ],
-            "DecDCTinCallback": [
-              524,
-              36
-            ],
-            "DecDCToutCallback": [
-              560,
-              36
-            ],
-            "DecDCTBufSize": [
-              292,
-              12
-            ],
-            "DecDCTout": [
-              428,
-              32
-            ],
-            "DecDCTinSync": [
-              460,
-              32
-            ],
-            "DecDCToutSync": [
-              492,
-              32
-            ]
-          }
-        },
-        {
-          "addresses": {
-            ".text": "0x80041e54",
-            "MDEC_in_sync": "0x800421cc",
-            "mdec0": "0x800519d4",
-            "mdec_d0_bcr": "0x800519a8",
-            "mdec_d0_chcr": "0x800519ac",
-            "mdec_d0_madr": "0x800519a4",
-            "mdec_d_pcr": "0x800519dc",
-            "MDEC_out_sync": "0x80042264",
-            "mdec_d1_bcr": "0x800519b4",
-            "mdec_d1_chcr": "0x800519b8",
-            "mdec_d1_madr": "0x800519b0",
-            ".rodata": "0x80010b2c",
-            "mdec1": "0x800519d8",
-            "timeout": "0x800422fc"
-          },
-          "functions": {
-            "MDEC_in": [
-              596,
-              148
-            ],
-            "MDEC_out": [
-              744,
-              144
-            ],
-            "MDEC_in_sync": [
-              888,
-              152
-            ],
-            "MDEC_out_sync": [
-              1040,
-              152
-            ]
-          }
-        }
-      ]
+      "size": 1764,
+      "addresses": {
+        ".rodata": "0x80010b10",
+        ".text": "0x80041d4c",
+        "DMACallback": "0x8003cf58",
+        "MDEC_in": "0x800420a8",
+        "MDEC_in_sync": "0x800421cc",
+        "MDEC_out": "0x8004213c",
+        "MDEC_out_sync": "0x80042264",
+        "MDEC_reset": "0x80041fa0",
+        "ResetCallback": "0x8003cef8",
+        "exit": "0x80042b70",
+        "mdec0": "0x800519d4",
+        "mdec1": "0x800519d8",
+        "mdec_coef": "0x80051920",
+        "mdec_d0_bcr": "0x800519a8",
+        "mdec_d0_chcr": "0x800519ac",
+        "mdec_d0_madr": "0x800519a4",
+        "mdec_d1_bcr": "0x800519b4",
+        "mdec_d1_chcr": "0x800519b8",
+        "mdec_d1_madr": "0x800519b0",
+        "mdec_d_pcr": "0x800519dc",
+        "mdec_iq": "0x8005189c",
+        "printf": "0x80042c00",
+        "timeout": "0x800422fc"
+      }
     },
     "src/retail/main/psxsdk/libgpu/ext.c": {
       "size": 592,

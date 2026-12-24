@@ -1,8 +1,5 @@
 //! PSYQ=3.3
 // Provenance: psyz (decomp/src/libpress/libpress.c), see docs/sdk-sources.md.
-// Note: MDEC_reset (264 B) and timeout (308 B) differ by a single WAW load-delay nop
-// not emitted by maspsx after `MDEC_DMA_READ(1, chcr); MDEC_CONTROL(0x60000000);`
-// and are kept in nonmatching/sdk/libpress/libpress_nop.c.
 
 #include <common.h>
 #include <libetc.h>
@@ -13,6 +10,9 @@ typedef struct {
     u_char iq_c[64];
     short dct[64];
 } DECDCTENV;
+
+int printf(const char* fmt, ...);
+void exit(void);
 
 void MDEC_reset(int mode);
 void MDEC_in(u_long* buf, int size);
@@ -34,6 +34,7 @@ extern volatile u32* mdec0;
 extern volatile u32* mdec1;
 extern volatile u32* mdec_d_pcr;
 
+#define MDEC_CONTROL(value) (*mdec1 = (value))
 #define MDEC_COMMAND(value) (*mdec0 = (value))
 #define MDEC_READ_STATUS() (*mdec1)
 #define MDEC_DMA_READ(channel, reg) (*mdec_d##channel##_##reg)
@@ -115,6 +116,30 @@ DecDCCb DecDCToutCallback(DecDCCb cb) {
     return (DecDCCb)DMACallback(1, cb);
 }
 
+void MDEC_reset(int mode) {
+    switch (mode) {
+    case 0:
+        MDEC_CONTROL(0x80000000);
+        MDEC_DMA_WRITE(0, chcr, 0);
+        MDEC_DMA_WRITE(1, chcr, 0);
+        MDEC_CONTROL(0x60000000);
+        MDEC_in((u_long*)mdec_iq, 32);
+        MDEC_in((u_long*)mdec_coef, 32);
+        return;
+    case 1:
+        MDEC_CONTROL(0x80000000);
+        MDEC_DMA_WRITE(0, chcr, 0);
+        MDEC_DMA_WRITE(1, chcr, 0);
+        MDEC_DMA_READ(1, chcr);
+        MDEC_CONTROL(0x60000000);
+        return;
+    default:
+        printf("MDEC_rest:bad option(%d)\n", mode);
+        exit();
+        return;
+    }
+}
+
 void MDEC_in(u_long* buf, int size) {
     MDEC_in_sync();
     MDEC_DMA_ENABLE();
@@ -152,5 +177,24 @@ int MDEC_out_sync(void) {
             return -1;
         }
     }
+    return 0;
+}
+
+static const char timeout_dma[] = "\t DMA=(%d,%d), ADDR=(0x%08x->0x%08x)\n";
+static const char timeout_fifo[] = "\t FIFO=(%d,%d),BUSY=%d,DREQ=(%d,%d),RGB24=%d,STP=%d\n";
+
+int timeout(char* name) {
+    u32 status;
+    printf("%s timeout:\n", name);
+    status = MDEC_READ_STATUS();
+    printf(timeout_dma, (u32)(MDEC_DMA_READ(0, chcr) >> 24) & 1, (u32)(MDEC_DMA_READ(1, chcr) >> 24) & 1,
+           (u32)MDEC_DMA_READ(0, madr), (u32)MDEC_DMA_READ(1, madr));
+    printf(timeout_fifo, (~status >> 31) & 1, (status >> 30) & 1, (status >> 29) & 1, (status >> 28) & 1,
+           (status >> 27) & 1, (status >> 25) & 1, (status >> 23) & 1);
+    MDEC_CONTROL(0x80000000);
+    MDEC_DMA_WRITE(0, chcr, 0);
+    MDEC_DMA_WRITE(1, chcr, 0);
+    MDEC_DMA_READ(1, chcr);
+    MDEC_CONTROL(0x60000000);
     return 0;
 }

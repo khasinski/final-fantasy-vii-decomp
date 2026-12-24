@@ -1604,6 +1604,24 @@ class DirectCacheTest(unittest.TestCase):
 
 
 
+class MaspsxGpTest(unittest.TestCase):
+    def test_load_li_waw_hazard_depends_on_aspsx_version(self):
+        asm_in = "\t.text\n\t.ent f\nf:\n\tlw\t$2,0($2)\n\t#nop\n\tli\t$2,0x60000000\n\tsw\t$2,0($3)\n\t.end f\n"
+        script = str(Path(__file__).resolve().parent / "maspsx_gp.py")
+        p221 = subprocess.run(
+            [sys.executable, script, "--aspsx-version=2.21"],
+            input=asm_in, text=True, capture_output=True, check=True,
+        )
+        p234 = subprocess.run(
+            [sys.executable, script, "--aspsx-version=2.34"],
+            input=asm_in, text=True, capture_output=True, check=True,
+        )
+        lines221 = [l.split("#")[0].strip() for l in p221.stdout.splitlines() if l.split("#")[0].strip()]
+        lines234 = [l.split("#")[0].strip() for l in p234.stdout.splitlines() if l.split("#")[0].strip()]
+        self.assertIn("nop", lines221)
+        self.assertNotIn("nop", lines234)
+
+
 class ReferenceNamesTest(unittest.TestCase):
     def test_placeholder_is_no_name(self):
         names = reference_names("D_80034CF0 = 0x80034CF0;\nfunc_80034D18 = 0x80034D18;\nCdInit = 0x80034D20;\n")
