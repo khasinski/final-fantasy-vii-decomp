@@ -48,6 +48,8 @@ typedef struct {
     /* 0x4368 */ RidePrimBuffer prims;
 } JetBuffer; // size: 0x1265C
 
+#define JET_CAMERA_HEIGHT (-100) // from the track, as the parameter of JetTrackSample
+
 // Speed after the picture has faded in, in 16.16 track points a frame.
 #define JET_START_SPEED 0x4000
 
@@ -143,11 +145,7 @@ typedef union {
     struct {
         /* 0x0 */ s32 reserved0[3];
         /* 0xC */ s32 debrisCount;
-    } explosion;
-    struct {
-        /* 0x0 */ s32 reserved0[3];
-        /* 0xC */ s32 debrisCount;
-    } eruption;
+    } burst; // explosion and eruption
     struct {
         /* 0x0 */ s32 minScore;
     } scoreCheck;
@@ -175,7 +173,6 @@ typedef struct {
     /* 0x1C */ s32 speed;
     /* 0x20 */ char pad20[8];
     /* 0x28 */ union {
-        s32 raw[4];
         struct {
             /* 0x0 */ s32 pathPos; // 16.16: path point index and fraction
             /* 0x4 */ s32 pathEnd;
@@ -222,6 +219,8 @@ typedef struct {
     /* 0x50 */ JetObjectParams params;
 } JetObjectState; // size: 0xA0
 
+#define JET_OBJECTS 100
+
 #define JET_BOX_FACES 6
 
 typedef struct {
@@ -248,7 +247,7 @@ typedef struct {
     /* 0x06 */ s16 : 16;
     /* 0x08 */ s32 pathIndex;
     /* 0x0C */ s32 speed;
-    /* 0x10 */ s32 params[0x14];
+    /* 0x10 */ JetObjectParams params;
 } JetObjectSpawn; // size: 0x60
 
 // XBINADR.BIN: pointers to the xbin streams in the decompressed XBIN2.BIN.
@@ -302,13 +301,26 @@ extern u8 g_JetExit;
 extern SVECTOR g_JetPopupRot;
 extern u16 g_JetSpriteClut[12];
 
-void JetPlaySfx(s16 soundId);
+// jet.c
+u16 MINI_Jet(void);
 void JetDrawObjectAndCheckHit(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object);
-void JetObjectsInit(void);
-void JetBuffersInit(void);
-void JetTrackSample(u32 trackPosition, s32 heightOffset, VECTOR* position, SVECTOR* rotation);
-void JetAudioFadeOut(void);
-void JetObjectsUpdate(JetBuffer* db);
 void JetDrawCartAndProjectBeams(JetBuffer* db, RideNode* node, s16 otIndex, s32 unused, JetObject* object);
+void JetTrackSample(u32 trackPosition, s32 heightOffset, VECTOR* position, SVECTOR* rotation);
+void JetPlaySfx(s16 soundId);
+
+// jet_buffer.c
+void JetBuffersInit(void);
+
+// jet_object.c
+void JetObjectsInit(void);
+void JetObjectsUpdate(JetBuffer* db);
+
+// project.s
+void JetProjectBox(SVECTOR* points, u_long* screen);
+void JetProject3Points(SVECTOR* points, u_long* screen);
+POLY_G3* JetDrawModelTris(RideModelDrawArgs* args);
+POLY_G3* JetDrawModelTrisUI(RideModelDrawArgs* args);
+POLY_G3* JetDrawTriangle(RideTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, RideTriangle* sameTriangle);
+POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
 #endif
