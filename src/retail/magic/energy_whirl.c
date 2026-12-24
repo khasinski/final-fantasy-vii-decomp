@@ -1,21 +1,24 @@
 //! PSYQ=3.3 CC1=2.6.3
 
+#ifndef WHIRL_EFFECT
 #include "energy.h"
+#define WHIRL_EFFECT MagicEnergyEffect
+#endif
 
 extern s16 g_MagicWhirlLevel;
 extern ModelRenderDesc g_MagicWhirl;
 extern s32 g_MagicWhirlModel[];
 extern s32 g_MagicWhirlGlowModel[];
 
-// Two whirls that turn against each other and throw dust while they grow.
+// Two whirls that turn against each other, throw dust while they grow and shake the camera.
 void MagicDrawWhirl(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR rotation;
     SVECTOR unused[3]; // the original reserves this space
     VECTOR scale;
-    MagicEnergyEffect* effect = CURRENT_EFFECT;
-    MagicEnergyEffect* dust;
+    WHIRL_EFFECT* effect = CURRENT_EFFECT;
+    WHIRL_EFFECT* dust;
     s16 radius;
     s16 angle;
     s16 i;
@@ -31,7 +34,9 @@ void MagicDrawWhirl(void) {
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
+#ifndef WHIRL_KEEP_FAR_COLOR
     SetFarColor(0, 0, 0);
+#endif
     g_MagicWhirl.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     g_MagicWhirl.model = g_MagicWhirlModel;
     g_MagicWhirl.color = g_MagicWhirlLevel << 3;

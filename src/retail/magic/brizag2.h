@@ -143,6 +143,5 @@ extern SVECTOR g_MagicCenter;
 void* MagicAddIce(MagicIceWork* work, s32 depth);
 void* MagicAddShards(MagicIceWork* work, s32 depth);
 void MagicInitShards(MagicIceWork* work);
-s32 BattleEntityGetStereoPan(s32 targets);
 
 #endif

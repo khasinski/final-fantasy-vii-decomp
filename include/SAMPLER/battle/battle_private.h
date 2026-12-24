@@ -125,10 +125,10 @@ typedef struct {
 typedef struct {
     s16 id;
     s16 state;
-    s16 repeatsLeft;
+    s16 framesLeft;
     s16 delayLeft;
     u8 pad[0x18];
-} BattleRampRepeatSlot;
+} BattleActionNameSlot;
 
 typedef struct {
     s16 id;
@@ -193,7 +193,7 @@ typedef struct {
     s16 actor;
     u8 pad[0xE];
     void (*spawnCallback)(void);
-} BattleHitFlashSlot;
+} BattlePillarSlot;
 
 typedef struct {
     s16 flags;
@@ -238,7 +238,7 @@ typedef struct {
     s16 pad1;
     SVECTOR pos;
     u8 pad2[0x10];
-} BattleStreakSlot;
+} BattleGroundGlowSlot;
 
 typedef struct {
     s16 bounces;
@@ -305,10 +305,10 @@ typedef struct {
 
 typedef struct {
     s16 id;
-    s16 hitFlashType;
+    s16 pillarType;
     s16 soundId;
     u8 pad[0x1A];
-} BattlePartEffectSlot;
+} BattlePillarStartSlot;
 
 typedef struct {
     s16 id;
@@ -329,7 +329,7 @@ typedef struct {
     s32 pad1;
     u8 scriptPos;
     u8 pad2[7];
-} BattleEffectScriptSlot;
+} BattleTextureScriptSlot;
 
 typedef struct {
     s16 id;
@@ -402,7 +402,7 @@ typedef struct {
     u8 pad[0xE];
     s16 depth;
     void* matrix;
-} BattleSpriteEffectSlot;
+} BattleGunFireSlot;
 
 typedef struct {
     s16 id;
@@ -422,13 +422,13 @@ typedef union {
     BattleDelayedCleanupSlot delayedCleanup;
     BattleBlinkSlot blink;
     BattleActorFlashSlot actorFlash;
-    BattleSpriteEffectSlot spriteEffect;
-    BattleHitFlashSlot hitFlash;
+    BattleGunFireSlot gunFire;
+    BattlePillarSlot pillar;
     BattleHitSpriteSlot hitSprite;
     BattleKeyframeEffectSlot keyframeEffect;
     BattleKeyframeParticleSlot keyframeParticle;
     BattleSparkleSlot sparkle;
-    BattleStreakSlot streak;
+    BattleGroundGlowSlot groundGlow;
     BattleBounceParticle bounceParticle;
     BattleDelaySlot delay;
     BattleMessageSlot message;
@@ -437,9 +437,9 @@ typedef union {
     BattleBandsSlot bands;
     BattleModelScaleSlot modelScale;
     BattleScreenFadeSlot screenFade;
-    BattlePartEffectSlot partEffect;
+    BattlePillarStartSlot pillarStart;
     BattleFacingFlipSlot facingFlip;
-    BattleEffectScriptSlot effectScript;
+    BattleTextureScriptSlot textureScript;
 } BattleDetachedSlot;
 
 typedef union {
@@ -449,7 +449,7 @@ typedef union {
     BattleScreenFadeSlot screenFade;
     BattleFadeSlot fade;
     MagicAnimationData magicAnimation;
-    BattleRampRepeatSlot rampRepeat;
+    BattleActionNameSlot actionName;
     BattleImpactSlot impact;
     BattleTargetEventSlot targetEvent;
     BattleDelayedImpactSlot delayedImpact;
@@ -547,12 +547,12 @@ extern MATRIX g_BattleBurstMatrix;
 extern MATRIX g_BattlePillarGrowMatrix;
 extern s32 g_BattleShellCasingModel[];
 extern s32 g_BattleMuzzleFlashModel[];
-extern SVECTOR g_BattleStreakVertex0;
-extern SVECTOR g_BattleStreakVertex1;
-extern SVECTOR g_BattleStreakVertex2;
-extern SVECTOR g_BattleStreakVertex3;
-extern MATRIX g_BattleStreakMatrix;
-extern SVECTOR g_BattleStreakRot;
+extern SVECTOR g_BattleGroundGlowVertex0;
+extern SVECTOR g_BattleGroundGlowVertex1;
+extern SVECTOR g_BattleGroundGlowVertex2;
+extern SVECTOR g_BattleGroundGlowVertex3;
+extern MATRIX g_BattleGroundGlowMatrix;
+extern SVECTOR g_BattleGroundGlowRot;
 extern MATRIX g_BattleMuzzleFlashMatrix;
 extern u8 g_BattleGlitterFrameU[9]; // texture column of each frame
 extern u16 g_BattleGlitterCluts[5];
@@ -633,7 +633,7 @@ extern BattleEnemyModelFiles g_BattleEnemyModelFiles;
 // Start of a model file's settings. Offsets are from the start of the file, or
 // of the settings, and turned into pointers once the file is loaded.
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     u8 deathType;
     u8 pad;
     u8* animScripts[NUM_PLAYER_ANIM_SCRIPTS];
@@ -643,7 +643,7 @@ typedef struct {
 } BattlePlayerModelSettings;
 
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     u8 deathType;
     u8 pad;
     u8* animScripts[NUM_ENEMY_ANIM_SCRIPTS];
@@ -1319,7 +1319,7 @@ void BattleCameraUpdate(void);
 // battle_anim.c
 void BattleDispatchModelRunMagic(u8 actor);
 void BattleExecuteUnitAnimScript(/* s16 actor, u8** scripts, s32* anims, u8* data */);
-void BattleFixedPointRampSpawnChildEffectsWithFade(void);
+void BattleImpactTick(void);
 void BattleShowMessageTick(void);
 void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor);
 void BattleGetWeaponBoneNumAndInitBones();
@@ -1340,7 +1340,7 @@ s32 BattleCountSetBits(s32 mask);
 // battle_matrix.c
 void BattleEffectSingleDustCloud(void);
 void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
-void BattleSpawnPartFlickerEffect(s32 actor);
+void BattleSpawnFootDust(s32 actor);
 void BattleSpawnDustCloud(SVECTOR* pos, s16 scaleX, s16 scaleY);
 
 // battle_view.c
@@ -1383,6 +1383,6 @@ void BattleMenuDrawManipulate(OT_TYPE* ot);
 void BattleSetVsyncMode(u8 mode);
 int BattleFlipDoubleBuffer(void);
 void BattleEventLogPush(s32 event);
-void BattlePlaySavemapDoneSound(void);
+void BattleEndPause(void);
 
 #endif

@@ -58,7 +58,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawBeamEnd);
                 for (i = 0; i < CHUNKS; i++) {
                     part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawChunk)];
-                    part->startFrame = rand() % 10;
+                    part->startFrame = rand() % CHUNK_SHAPES;
                     angle = i * 0x1000 / CHUNKS + rand() % 341;
                     part->pos.vx = rand() % 100 + 400;
                     part->pos.vy = rand() % 1500 - 10000;
@@ -96,12 +96,10 @@ void MagicUpdateSequence(void) {
 
 #define PAGE_SIZE 0x8000
 
-extern u_long g_MagicTexture[];
 extern u8 g_MagicPages[2][PAGE_SIZE];
 extern SVECTOR g_MagicSceneAngles;
 extern s16 g_MagicCameraScriptA[];
 extern s16 g_MagicCameraScriptB[];
-extern u8 g_BattleMenuLocked;
 
 void MagicClearParticles(void);
 void MagicUpdateParticles(void);

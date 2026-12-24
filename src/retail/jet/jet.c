@@ -35,7 +35,7 @@ u16 g_JetTrackListHead;
 s32 g_JetLaserPitch;
 u_long* g_JetTexAdr[10]; // TEXADR.BIN: TIM pointers into TEX.BIN
 u16 g_JetTriangleListHead;
-s32 g_JetPadDir; // 1..9 keypad layout, 0 = none
+s32 g_JetPadDir; // RIDE_SET_PAD_DIR; no code reads it
 s32 g_JetInputReset;
 s32 g_JetStartHeldFrames;
 RideNode* g_JetPopupNode[1]; // The code reads it like an array.
@@ -94,12 +94,6 @@ u8 g_JetExit;
 SVECTOR g_JetPopupRot;
 u16 g_JetSpriteClut[12];
 void* g_JetScratchpad;
-void* JetDrawModelTris(RideModelDrawArgs* args);
-void JetProject3Points(SVECTOR* points, u_long* screen);
-void JetProjectBox(SVECTOR* points, u_long* screen);
-void* JetDrawModelTrisUI(RideModelDrawArgs* args);
-POLY_G3* JetDrawTriangle(RideTriangle* triangle, POLY_G3* prim, OT_TYPE* ot, RideTriangle* sameTriangle);
-POLY_FT4* JetDrawTrackQuad(SVECTOR* left, POLY_FT4* prim, OT_TYPE* ot, SVECTOR* right);
 
 static void JetDrawEnergyGauge(void);
 static void JetDrawNumber(s32 value, s32 x, s32 y, s16 zeroPad, u16 textureV);
@@ -112,7 +106,6 @@ static void JetSetWorldMatrix(void);
 static void JetQueueTPageResets(void);
 static void JetInitialize(void);
 static void JetSpriteTablesInit(void);
-static void JetLoadTim(u_long* tim);
 static void JetAudioInit(void);
 static void JetAudioUpdateVolumes(void);
 static void JetTrackInit(void);
@@ -709,7 +702,7 @@ static void JetSpriteTablesInit(void) {
 
     for (i = 0, tims = g_JetTexAdr; i < 9; i++) {
         addr = *tims++;
-        JetLoadTim(addr);
+        RideLoadTim(addr);
         OpenTIM(addr);
         ReadTIM(&timimg);
     }
@@ -741,20 +734,7 @@ static void JetSpriteTablesInit(void) {
     g_JetSpriteClut[JET_SPRITE_GAUGE_FRAME] = GetClut(0x60, 0x1E0);
 }
 
-static void JetLoadTim(u_long* tim) {
-    TIM_IMAGE timimg;
-
-    OpenTIM(tim);
-
-    while (ReadTIM(&timimg)) {
-        if (timimg.caddr) {
-            LoadImage(timimg.crect, timimg.caddr);
-        }
-        if (timimg.paddr) {
-            LoadImage(timimg.prect, timimg.paddr);
-        }
-    }
-}
+#include "../ride_tim.inc"
 
 static void JetAudioInit(void) {
     g_AkaoCmd.opcode = AKAO_PLAY_MUSIC;
@@ -778,16 +758,7 @@ static void JetAudioInit(void) {
     AkaoExec();
 }
 
-void JetAudioFadeOut(void) {
-    g_AkaoCmd.opcode = AKAO_VOL_SLIDE_FROM_CURR;
-    g_AkaoCmd.params[0] = 0xF0;
-    g_AkaoCmd.params[1] = 0;
-    AkaoExec();
-    g_AkaoCmd.opcode = AKAO_SLIDE_ALL_VOL_BALANCE;
-    g_AkaoCmd.params[0] = 0xF0;
-    g_AkaoCmd.params[1] = 0;
-    AkaoExec();
-}
+#include "../ride_audio.inc"
 
 // Play a sound in slot 1 or 2, always in the one that was not used last.
 void JetPlaySfx(s16 soundId) {
@@ -864,7 +835,7 @@ static void JetCameraUpdate(void) {
     SVECTOR camRot;
     s32 step;
 
-    JetTrackSample(g_JetCameraPathPos, -0x64, &pos, &rot);
+    JetTrackSample(g_JetCameraPathPos, JET_CAMERA_HEIGHT, &pos, &rot);
     g_JetCameraPathPos += g_JetSpeed;
     g_JetCameraPosCopy.vx = pos.vx;
     g_JetCameraPosCopy.vy = pos.vy;
@@ -914,35 +885,11 @@ static void JetUnusedHook(void) {}
 static void JetInputUpdate(void) {
     u32 pad;
 
-    // JET passes the pad number even though the shared input routine ignores it.
-    pad = ((u32 (*)())InputReadPadsRaw)(1);
+    pad = RIDE_READ_PADS();
     if (g_JetPaused == 0) {
         g_JetPadDir = 0;
         g_JetInputReset = 0;
-        if (pad & PAD_LEFT) {
-            g_JetPadDir = 4;
-        }
-        if (pad & PAD_RIGHT) {
-            g_JetPadDir = 6;
-        }
-        if (pad & PAD_UP) {
-            g_JetPadDir = 8;
-            if (pad & PAD_LEFT) {
-                g_JetPadDir = 7;
-            }
-            if (pad & PAD_RIGHT) {
-                g_JetPadDir = 9;
-            }
-        }
-        if (pad & PAD_DOWN) {
-            g_JetPadDir = 2;
-            if (pad & PAD_LEFT) {
-                g_JetPadDir = 1;
-            }
-            if (pad & PAD_RIGHT) {
-                g_JetPadDir = 3;
-            }
-        }
+        RIDE_SET_PAD_DIR(g_JetPadDir, pad);
         if (g_JetAimMode == 1) {
             if (pad & PAD_DOWN) {
                 g_JetCursorY += 5;

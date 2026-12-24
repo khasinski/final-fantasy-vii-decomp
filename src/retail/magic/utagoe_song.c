@@ -4,11 +4,7 @@
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicNoteEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern SpriteRenderDesc g_MagicNote;
-
-void MagicSelectPage(void);
 
 // A note swings on its way from the mouth to the targets, grows and fades.
 void MagicDrawNote(void) {
@@ -107,7 +103,7 @@ void MagicUpdateSong(void) {
 }
 
 // Waits one frame, then sets the box around the targets.
-void MagicBeginSong(void) {
+void MagicBeginAnimation(void) {
     MagicSongEffect* effect = (MagicSongEffect*)CURRENT_EFFECT;
     s32 half;
 
@@ -126,9 +122,9 @@ void MagicBeginSong(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginSong);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16F);

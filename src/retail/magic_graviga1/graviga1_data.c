@@ -16,7 +16,7 @@ static SPRITE_ANIM(5) s_FlareAnim = {
 
 static SPRITE_ANIM(12) s_HaloAnim = HALO_ANIM(SPRITE_PLAIN_CELL);
 
-SpriteRenderDesc g_MagicFlare = {(SpriteAnim*)&s_FlareAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBall = {(SpriteAnim*)&s_FlareAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 BattleSpriteDesc g_MagicGlow = {
     -64, -64, 0, 64, 127, 127, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 2, 960, 0), getClut(128, 483),
 };

@@ -16,19 +16,18 @@ typedef struct {
 
 #ifdef DRIFT_ATTACHED
 extern MagicDriftEffect g_BattleEffectSlots[];
-extern void* g_MagicPrimBuffer;
 #define DRIFT_BUFFER g_MagicPrimBuffer
 #else
 #define DRIFT_BUFFER g_BattlePrim
 extern MagicDriftEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 #endif
 extern SpriteRenderDesc g_MagicDrift;
 extern SpriteAnim g_MagicDriftFrames;
 
+// A spark that drifts off until its animation ends.
 void MagicDrawDrift(void) {
 #ifdef DRIFT_ATTACHED
-    MagicDriftEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicDriftEffect* effect = CURRENT_EFFECT;
 #else
     MagicDriftEffect* effect = &g_BattleDetachedSlots[g_BattleDetachedCursor];
 #endif

@@ -8,7 +8,7 @@ extern SpriteAnim* g_MagicSparkAnimations[];
 
 // A puff that spreads, brightest halfway.
 void MagicDrawPuff(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, 0);
     g_MagicPuff.frameIndex = effect->picture;
@@ -26,7 +26,7 @@ void MagicDrawPuff(void) {
 }
 
 void MagicDrawSpark(void) {
-    MagicShotEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShotEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
     g_MagicSpark.frameIndex = effect->frame;

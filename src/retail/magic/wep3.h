@@ -48,11 +48,12 @@ extern VECTOR g_MagicDirection;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 
-void MagicSelectPage(void);
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicTrailPush(MagicOrbTrail* trail, SVECTOR* point);
 void MagicDrawGlow(void);
+void MagicDrawFlash(void);
+void MagicDrawOrb(void);
+void MagicDrawWave(void);
+void MagicDrawRay(void);
 void MagicDrawRing(void);
 void MagicDrawSpark(void);
 void MagicUpdateOrb(void);

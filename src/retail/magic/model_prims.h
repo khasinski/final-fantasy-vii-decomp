@@ -5,6 +5,8 @@
 #include <libgpu.h>
 #include <battle/battle.h>
 
+#include "effect_prims.h"
+
 // A model is the size of its vertex pool, the pool and four face lists. Faces
 // address vertices by their byte offset into the pool. Unlike the engine's
 // BattleModelAddPrims, the compiled renderers of the MAGIC overlays also handle

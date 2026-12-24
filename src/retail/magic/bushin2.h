@@ -68,8 +68,6 @@ extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 extern s16 g_MagicDone;
 extern s16 g_MagicCaster;
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
-extern u8 g_BattleMenuLocked;
 
 #define ROUND_COUNT 15
 #define LAST_ROUND (ROUND_COUNT - 1)

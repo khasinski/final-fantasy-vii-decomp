@@ -19,10 +19,6 @@ typedef struct {
 extern MagicPyramidEffect g_BattleEffectSlots[];
 extern s32 g_MagicPyramid[];
 extern s32 g_MagicTargets;
-extern MagicPyramidEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // Two pyramids with three sides grow around the targets, one in the other, turn against each other and fade.
 #define GROW_FRAMES 18
@@ -127,7 +123,7 @@ void MagicDrawInnerPyramid(void) {
     }
 }
 
-void MagicBeginPyramids(void) {
+void MagicBeginAnimation(void) {
     MagicPyramidEffect* effect = CURRENT_EFFECT;
     MagicPyramidEffect* inner;
 
@@ -156,9 +152,9 @@ void MagicBeginPyramids(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginPyramids);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA0);
 }

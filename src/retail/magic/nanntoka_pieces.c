@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "nanntoka.h"
 #include "move_prim.h"
+#include "effect_prims.h"
 
 #define GP0_CLEAR_CACHE 0x01 // in the upper byte of a command
 #define GP0_COPY 0x80000000
@@ -169,7 +170,7 @@ void MagicAddPieces(MagicSceneWork* work) {
                 *(u32*)&poly->u3 = n + 0x808;
                 gte_stsxy(&poly->x3);
                 setlen(poly, 9);
-                setcode(poly, 0x2C); // POLY_FT4
+                setcode(poly, PRIM_POLY_FT4);
                 addPrim(&g_cDb->ot[4], poly);
                 poly++;
             }

@@ -8,15 +8,15 @@
 typedef struct {
     MATRIX m;
     s32 otz;
-    s32 depth;
-    s32 flag;
+    long depth;
+    long flag;
 } KnightModelSparkWork;
 
 extern KnightEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSparkLine[3];
 extern KnightModelSparkWork* g_MagicSparkWork;
 
-// A bent white line that spins around a knight while he fades in or out.
+// A bent line, bright in the middle, that spins beside a knight while he fades in or out.
 void MagicDrawKnightSpark(void) {
     KnightEffect* spark = CURRENT_EFFECT;
     s32 bend = (rsin((spark->frame << 12) / SPARK_FRAMES) * 100) >> 12;
@@ -30,8 +30,8 @@ void MagicDrawKnightSpark(void) {
     SetRotMatrix(&g_MagicSparkWork->m);
     SetTransMatrix(&g_MagicSparkWork->m);
     g_MagicSparkWork->otz = RotTransPers3(
-        &g_MagicSparkLine[0], &g_MagicSparkLine[1], &g_MagicSparkLine[2], (s32*)&line->x0, (s32*)&line->x1,
-        (s32*)&line->x2, &g_MagicSparkWork->depth, &g_MagicSparkWork->flag);
+        &g_MagicSparkLine[0], &g_MagicSparkLine[1], &g_MagicSparkLine[2], (long*)&line->x0, (long*)&line->x1,
+        (long*)&line->x2, &g_MagicSparkWork->depth, &g_MagicSparkWork->flag);
     if (!(g_MagicSparkWork->flag & GTE_CLIP_FLAGS)) {
         setlen(line, 7);
         setcode(line, LINE_G3_CODE);

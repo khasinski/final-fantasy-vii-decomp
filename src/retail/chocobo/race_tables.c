@@ -1,7 +1,7 @@
 #include "chocobo_retail.h"
 
 // Where the parameters of a model command are built.
-u8* g_ChocoboLightParams = (u8*)0x1F800000; // The scratchpad
+u8* g_ChocoboLightParams = (u8*)0x1F800000; // getScratchAddr(0), which GCC does not take as a constant
 // The model file of the course. The packets of the models follow it in RAM.
 FieldModelData* g_ChocoboModelData = (FieldModelData*)CHOCOBO_MODEL_ADDRESS;
 // Signed amounts that are added to the colours of a model: positive tints it, negative darkens it.
@@ -37,7 +37,7 @@ POLY_FT4 g_ChocoboCourseMapTemplate = GAUGE(252, 24, 316, 56, 0, 0, 64, 32);
 POLY_FT4 g_ChocoboGaugeFrameTemplate = GAUGE(20, 120, 36, 216, 236, 159, 251, 255);
 
 // The speeds of the rivals: dash, dashRange, run, runRange.
-ChocoboClassSpeed g_ChocoboClassSpeeds[4] = {
+ChocoboClassSpeed g_ChocoboClassSpeeds[NUM_CHOCOBO_CLASSES] = {
     {2500, 500, 1700, 200}, // Class C
     {3000, 600, 2200, 300}, // Class B
     {3500, 700, 3000, 500}, // Class A

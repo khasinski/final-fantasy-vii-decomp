@@ -12,8 +12,8 @@ typedef struct {
     s16 pad12;
     s16 length;
     s16 speed;
-    s16 duration; // of a spike; here: the ice bursts
-    s16 step;
+    s16 duration; // of a spike; of the attack: not 0 when the ice bursts instead of falling apart
+    s16 step; // of the attack: the round of spikes
     s16 pad1C[2];
 } MagicIceEffect;
 

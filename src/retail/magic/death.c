@@ -2,7 +2,7 @@
 #include "death.h"
 
 // The reaper: skulls gather in front of the target, the scythe comes down on it or sweeps over a group (the trail of
-// the blade is in death_trail.c), and the skulls fly apart.
+// the blade is in death_swing.c and death_trail.c), and the skulls fly apart.
 #define REAPER_FRAME 30
 #define SKULLS_END 96
 #define DEATH_FRAMES 103
@@ -33,14 +33,13 @@ typedef struct {
     s16 spin;
     s16 size;     // of the reaper: how far from the target
     s16 distance; // from pos. Of the reaper: skulls for each frame
-    s16 rise;
+    s16 fall;
     s16 speed;
     s16 index; // first skull. Of the reaper: has a group to hit
     s16 pad1A[3];
 } MagicDeathEffect;
 
 extern MagicDeathEffect g_BattleEffectSlots[];
-extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern s32 g_MagicSkullCursor;
@@ -51,10 +50,6 @@ extern VECTOR g_MagicDeathForward;
 extern SpriteRenderDesc g_MagicSkullOut;
 extern SpriteRenderDesc g_MagicSkullRing;
 extern SpriteRenderDesc g_MagicSkullIn;
-extern s32* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The reaper stands before a single target.
 void MagicUpdateDeathOne(void) {
@@ -90,7 +85,7 @@ void MagicUpdateDeathOne(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
     if (effect->frame == HIT_FRAME) {
-        for (hits = 0, i = 0; i < 10; i++) {
+        for (hits = 0, i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
                 if ((g_BattleHitTargetMask >> i) & 1) {
@@ -141,7 +136,7 @@ void MagicUpdateDeathGroup(void) {
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), SOUND_SWING);
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -203,7 +198,7 @@ void MagicUpdateDeathGroup(void) {
 
 DRAW_SKULLS(MagicDrawSkullsOut, g_MagicSkullOut, g_MagicDeathPos, g_MagicSkulls[skull], 5)
 
-// Circles around the place while it rises.
+// Comes down around the place, further and further out.
 void MagicDrawSkullRing(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -231,7 +226,7 @@ void MagicDrawSkullRing(void) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        effect->pos.vy += effect->rise;
+        effect->pos.vy += effect->fall;
         effect->angle -= effect->spin;
         effect->size += effect->size >> 8;
         effect->distance += effect->speed;
@@ -293,7 +288,7 @@ void MagicUpdateDeath(void) {
             child->spin = rand() % 28 + 32;
             child->size = (scale * size) >> 12;
             child->distance = rand() % 30 + 28;
-            child->rise = rand() % 60 + 220;
+            child->fall = rand() % 60 + 220;
             child->speed = rand() % 15 + 20;
         }
     }
@@ -336,7 +331,7 @@ void MagicUpdateDeath(void) {
     effect->frame++;
 }
 
-void MagicStartDeath(void) {
+void MagicBeginAnimation(void) {
     MagicDeathEffect* effect;
     SVECTOR rotation;
     SVECTOR offset;
@@ -347,7 +342,7 @@ void MagicStartDeath(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (++count == 1) {
                 target = i;
@@ -406,9 +401,9 @@ void MagicStartDeath(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartDeath);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicSkullCursor = 0;

@@ -22,7 +22,7 @@ static SPRITE_ANIM(8) s_BurstAnim2 = {
 #include "../magic/anim_sprite_8.h"
 };
 
-// g_MagicMuzzleFrameCount is its number of frames.
+// g_MagicMuzzleFrames is its number of frames.
 static SPRITE_ANIM(4) s_MuzzleAnim = {
     SPRITE_ANIM_MARK, 4, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 482)),
@@ -30,7 +30,7 @@ static SPRITE_ANIM(4) s_MuzzleAnim = {
 };
 
 SpriteRenderDesc g_MagicMuzzle = {(SpriteAnim*)&s_MuzzleAnim, {128, 128, 128, SPRITE_POLY}};
-SVECTOR g_MagicMuzzleRotation = {0, -0x400, 0};
+SVECTOR g_MagicMuzzleAngles = {0, -0x400, 0};
 VECTOR g_MagicMuzzleScale = {0x1800, 0x1800, 0x1800};
 SpriteRenderDesc g_MagicBurst = {(SpriteAnim*)&s_BurstAnim0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicBurstFrames[3] = {

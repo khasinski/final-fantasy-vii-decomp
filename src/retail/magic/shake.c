@@ -18,9 +18,10 @@ extern MagicShakeEffect g_BattleEffectSlots[];
 #define SHAKE_AXIS vy
 #endif
 
-// Alternate the view offset through rise, hold and fall.
+// Shakes the view: the offset changes its sign in every frame, grows to `strength`, stays and goes back to 0. The other
+// fields are the frames for that.
 void MagicShakeView(void) {
-    MagicShakeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicShakeEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 t;
     s32 offset;

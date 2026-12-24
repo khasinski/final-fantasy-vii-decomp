@@ -90,7 +90,7 @@ void InitFieldDebugPages(void) {
     FieldDebugPageSetHeadRow(DEBUG_PAGE_MENU, 5);
 }
 
-s16 FieldDebugPagesResetPosSize(s16 x, s16 y, s16 width, s16 height) {
+s16 FieldDebugPageOpenFree(s16 x, s16 y, s16 width, s16 height) {
     s16 i;
 
     for (i = 0; i < LEN(g_FieldDebugPages); i++) {
@@ -365,7 +365,7 @@ void FieldDebugPageSetColor(s16 pageId, u8 r, u8 g, u8 b) {
     }
 }
 
-void FieldDebugPageNotInit(s16 pageId) {
+void FieldDebugPageFree(s16 pageId) {
     g_FieldDebugPages[pageId].state = PAGE_FREE;
     g_FieldDebugRedraw = 1;
 }
@@ -416,18 +416,18 @@ void FieldDebugStringPartCopy(char* dst, char* src, s32 len) {
     }
 }
 
-void FieldDebugStringU8hex(s32 val, char* msgOut) {
+void FieldDebugStringHex1(s32 val, char* msgOut) {
     msgOut[1] = '\0';
     msgOut[0] = g_FieldDebugDigits[val & 0xF];
 }
 
-void FieldDebugStringU16hex(s32 val, char* msgOut) {
+void FieldDebugStringHex2(s32 val, char* msgOut) {
     msgOut[2] = '\0';
     msgOut[0] = g_FieldDebugDigits[(val & 0xF0) >> 4];
     msgOut[1] = g_FieldDebugDigits[val & 0xF];
 }
 
-void FieldDebugStringU32hex(s32 val, char* msgOut) {
+void FieldDebugStringHex4(s32 val, char* msgOut) {
     msgOut[4] = '\0';
     msgOut[0] = g_FieldDebugDigits[(val & 0xF000) >> 12];
     msgOut[1] = g_FieldDebugDigits[(val & 0xF00) >> 8];

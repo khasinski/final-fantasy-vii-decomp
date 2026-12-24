@@ -10,12 +10,9 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define MAX_ICE_SIZE 0x66C
 
 extern u8 g_MagicTim[];
-extern MagicIceEffect* g_MagicPageTask;
 
-s32 BattleEntityGetStereoPan(s32 targets);
 void MagicSpawnSpikes(void);
 void MagicDrawPillar(void);
-void MagicSelectPage(void);
 
 // On several targets: pillars of light first.
 void MagicUpdateAttack(void) {
@@ -62,8 +59,8 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-// One target: the ice encloses it and falls apart. More targets: one large block bursts.
-void MagicBeginAttack(void) {
+// One target: the ice encloses it and comes apart upwards. More targets: one large block bursts.
+void MagicBeginAnimation(void) {
     MagicIceEffect* effect;
     s32 count;
     s32 target;
@@ -105,8 +102,8 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
 }

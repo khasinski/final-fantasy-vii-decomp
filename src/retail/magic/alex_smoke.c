@@ -13,7 +13,7 @@ void MagicDrawAlexSmoke(SVECTOR* pos, s32 frame, s16 scale) {
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeDesc, g_cDb->ot, 12, g_BattlePrim);
 }
 
-// Rises while it goes round the middle.
+// Rises while it goes round the middle; vel.vx is the angle of a step.
 void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
     s32 s;
     s32 c;
@@ -33,7 +33,7 @@ void MagicUpdateSwirlSmoke(AlexSubSlot* slot) {
     slot->pos.vz = (-s * slot->pos.vx + c * slot->pos.vz) >> 12;
 }
 
-// Smoke on three sides of the target, more and more of it.
+// Smoke on three sides of the pit, more and more of it.
 void MagicSpawnSwirlSmoke(void) {
     AlexEffect* effect = CURRENT_EFFECT;
     AlexSubSlot* smoke;

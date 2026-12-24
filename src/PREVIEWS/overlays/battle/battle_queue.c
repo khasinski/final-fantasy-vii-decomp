@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
+// Fills g_BattleActionQueue, what the actors do on the screen, for the action being worked out.
 #include "battle/battle_private.h"
 
 s32 g_BattleActionQueueTargIndex;
@@ -9,7 +10,7 @@ s32 g_BattleActionQueueIndex;
 
 // Finds the queued spell in the actor's magic, summon or enemy skill list
 void BattleSetEnabledMagicIndex(s32 unitSlot) {
-    s32 unused[1];
+    s32 unused[1]; // the original has a stack frame that nothing uses
     s32 first = 0;
     s32 count = 0;
     s32 i;
@@ -81,8 +82,8 @@ void BattleMorphEnemy(void) {
         return;
     }
 
-    if (g_BattleData.actors[g_CurrentAction->targetSlot].deathType < 17) {
-        g_BattleData.actors[g_CurrentAction->targetSlot].deathType = 7;
+    if (g_BattleData.actors[g_CurrentAction->targetSlot].deathType < DEATH_BOSS) {
+        g_BattleData.actors[g_CurrentAction->targetSlot].deathType = DEATH_MORPH;
     }
 
     BattleQueueEvent(EVENT_QUEUE_VSYNC, g_CurrentAction->actorSlot, VSYNC_EVENT_RECEIVE_ITEM, morphItem);
@@ -170,7 +171,7 @@ void BattleActionQueueAdd(s32 unitSlot, s32 type, s32 animId, s32 param) {
     entry->type = type;
     entry->animId = animId;
     entry->param = param;
-    entry->cameraId = -1;
+    entry->cameraId = CAM_SCRIPT_IDLE;
     entry->targetIndex = -1;
 }
 
@@ -184,7 +185,7 @@ void BattleSetLastMsgTimeAndSfx(s32 msgDisplayTime, s32 playSfx) {
 
 void BattleClearLastEntryCamera(void) {
     if (g_BattleActionQueueIndex != 0) {
-        g_BattleActionQueue[g_BattleActionQueueIndex - 1].cameraId = -1;
+        g_BattleActionQueue[g_BattleActionQueueIndex - 1].cameraId = CAM_SCRIPT_IDLE;
     }
 }
 
@@ -194,6 +195,7 @@ void BattleActionQueueReset(void) {
     g_BattleActionQueue[0].actorSlot = -1;
 }
 
+// unused
 static void BattleActionQueueDropLast(void) {
     if (g_BattleActionQueueIndex) {
         g_BattleActionQueueIndex--;

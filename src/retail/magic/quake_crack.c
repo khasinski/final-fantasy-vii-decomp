@@ -7,7 +7,7 @@ extern ModelRenderDesc g_MagicSpike;
 
 // A spike of rock that points along the path. The later ones are larger.
 void MagicDrawSpike(void) {
-    MagicQuakeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicQuakeEffect* effect = CURRENT_EFFECT;
     MATRIX direction;
     MATRIX world;
     MATRIX view;
@@ -39,7 +39,7 @@ void MagicDrawSpike(void) {
 
 // Leave a spike, a stone and some dust, and step towards the target.
 void MagicUpdateCrack(void) {
-    MagicQuakeEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
     s16 angle;
 

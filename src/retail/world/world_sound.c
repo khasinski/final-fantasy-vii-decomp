@@ -10,7 +10,6 @@ extern s32 g_WorldMusic[MUSIC_WORDS];
 extern s32 g_WorldMusicTracks[NUM_TRACKS];
 extern s32 g_WorldMusicForced; // starts even when the field left its own
 extern s32 g_WorldMusicTrack;
-extern s32 g_WorldPreviousMusic;
 extern s32 g_WorldAmbientSound;
 
 void WmInitMusicData(WorldDataHeader* file) {
@@ -74,7 +73,7 @@ void WmSetMusicVolume(u32 volume) {
     AkaoExec();
 }
 
-void WorldSetSoundParameter(u32 time, s32 pitch) {
+void WorldSlideSoundPitch(u32 time, s32 pitch) {
     g_AkaoCmd.opcode = AKAO_SLIDE_ALL_PITCH;
     g_AkaoCmd.params[0] = time;
     g_AkaoCmd.params[1] = pitch;

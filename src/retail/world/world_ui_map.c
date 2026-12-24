@@ -94,7 +94,7 @@ void WmUiMapUpdate(s16 heading) {
             addPrim(g_WorldOt, marker);
         }
         addPrim(g_WorldOt, &g_WorldUiMarkerModes[buffer]);
-        if (WmGetCameraView() == 2 || WmGetCameraView() == 3) {
+        if (WmGetCameraView() == VIEW_BEHIND || WmGetCameraView() == VIEW_AIRSHIP) {
             arrow = &g_WorldUiArrows[buffer];
             WmGetPosFromPcEntity(&position);
             arrow->x0 = x + ((g_WorldUiScale * position.vx) >> 15);
@@ -144,14 +144,14 @@ void WmUiMapUpdate(s16 heading) {
     }
 }
 
-void WmSetCamMode(s16 mode) {
+void WmUiMapSetMode(s16 mode) {
     g_WorldUiMode = mode;
     if (WmGetModelIdFromPcEntity() != MODEL_HIGHWIND) {
         g_WorldUiModeSaved = g_WorldUiMode;
     }
 }
 
-s16 WmGetCamMode(void) { return g_WorldUiMode; }
+s16 WmUiMapGetMode(void) { return g_WorldUiMode; }
 
 void WorldMapViewRestore(void) {
     if (g_WorldUiMode == 1) {

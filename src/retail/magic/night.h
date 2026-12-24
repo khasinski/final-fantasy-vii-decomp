@@ -40,8 +40,6 @@ extern MagicTrail g_MagicTrails[SOUL_COUNT];
 extern SVECTOR g_MagicTrailPoints[SOUL_COUNT][20];
 extern s32 g_MagicFirstTarget;
 
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 void MagicWrapPillar(void* work);
 
 void MagicDrawSoul(void);

@@ -13,9 +13,6 @@ extern SpriteRenderDesc g_MagicTunnel;
 extern ModelRenderDesc g_MagicOrb;
 extern s32 g_MagicOrbStep; // only counted
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-void ReadGeomOffset(s32* x, s32* y);
-
 // The first release lets the drops come down from above instead of moving the centre of the projection
 #ifdef RETAIL_JP
 #define DROP_Y -1000
@@ -29,8 +26,8 @@ void MagicDrawDrop(void) {
     MATRIX facing;
     SVECTOR rotation;
 #ifndef RETAIL_JP
-    s32 offsetX;
-    s32 offsetY;
+    long offsetX;
+    long offsetY;
 #endif
     MagicDrop* drop = &g_MagicDrops[g_MagicDropIndex];
 

@@ -57,8 +57,6 @@ extern SVECTOR g_MagicSceneRotation;
 extern s16 g_MagicCameraNear[];
 extern s16 g_MagicCameraFar[];
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
-extern SVECTOR g_BattleCameraPos;
 
 void MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
@@ -69,7 +67,6 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
         value = ((frame) << 12) / (frames);                                                                            \
         value = ((value * (change)) >> 12) + (from);                                                                   \
     } while (0)
-
 
 // The shadow of what is falling: it spreads and darkens, then fades after the fall.
 void MagicDrawShadow(void) {
@@ -276,7 +273,7 @@ void MagicUpdateDebucho(void) {
                 }
             }
         } else {
-            for (i = 0; i < 10; i++) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                 if ((g_MagicTargets >> i) & 1) {
                     BattleQueueTargetImpact(i);
                 }

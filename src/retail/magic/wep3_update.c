@@ -2,8 +2,6 @@
 #include "wep3.h"
 
 extern SVECTOR g_MagicBurstPos;
-extern MagicWeaponEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 
 #define FIRE_START 64
 #define FIRE_END 95
@@ -141,7 +139,7 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     SVECTOR unused; // the original reserves this space
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
@@ -150,9 +148,9 @@ void MagicBegin(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

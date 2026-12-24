@@ -1,32 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
+#include "mgbeam.h"
 
-#define SHOT_FRAMES 8 // to the target
 #define STREAM_COUNT 3
 #define SHOOT_FRAMES 15 // also the frame of the impact
-#define MUZZLE_FRAMES 20
 #define BURST_START 5
 #define SMOKE_START 16
 #define SMOKE_END 19
 #define ATTACK_FRAMES 40
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // of the attack: where the target is
-    s16 pad14[3];
-    s16 kind;
-    s16 target;
-    s16 pad1E;
-} MagicShotEffect;
-
-extern MagicShotEffect g_BattleEffectSlots[];
-extern MATRIX g_MagicShotBasis; // towards the target
-extern s32 g_MagicMuzzleFrameCount; // of its animation
-extern SpriteRenderDesc g_MagicMuzzle;
-extern SVECTOR g_MagicMuzzleRotation;
-extern VECTOR g_MagicMuzzleScale;
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[3];
 extern s16 g_MagicBurstScales[3];
@@ -36,37 +17,11 @@ extern SVECTOR g_MagicShotRotation;
 extern s32 g_MagicShotCore[];
 extern s32 g_MagicShotGlow[];
 
-void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
-
 extern s16 g_MagicBurstAngle;
-extern u8 g_BattleHitActor;
-extern u_long g_MagicTexture[];
-
-void MagicDrawMuzzle(void) {
-    MATRIX matrix;
-    MagicShotEffect* effect = CURRENT_EFFECT;
-
-    RotMatrixYXZ(&g_MagicMuzzleRotation, &matrix);
-    MulMatrix0(&g_MagicShotBasis, &matrix, &matrix);
-    ScaleMatrix(&matrix, &g_MagicMuzzleScale);
-    matrix.t[0] = effect->pos.vx;
-    matrix.t[1] = effect->pos.vy;
-    matrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
-    SetRotMatrix(&matrix);
-    SetTransMatrix(&matrix);
-    g_MagicMuzzle.frameIndex = effect->frame % g_MagicMuzzleFrameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (++effect->frame == MUZZLE_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
 
 // The bursts at the target: kinds 1 and 2 while the shots hit, then kind 0, which drifts away.
 void MagicDrawBurst(void) {
-    MagicShotEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, g_MagicBurstScales[effect->kind], 0);
     g_MagicBurst.frames = g_MagicBurstFrames[effect->kind];
@@ -86,11 +41,11 @@ void MagicDrawBurst(void) {
 
 void MagicDrawShot(void) {
     MATRIX matrix;
-    MATRIX view; // unused: left over, MagicDrawShard in dia.c keeps the matrix with the camera in it
-    MagicShotEffect* effect = CURRENT_EFFECT;
+    MATRIX unused; // the original reserves this space
+    MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);
-    MulMatrix0(&g_MagicShotBasis, &matrix, &matrix);
+    MulMatrix0(&g_MagicHeading, &matrix, &matrix);
     ScaleMatrix(&matrix, &g_MagicShotScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
@@ -107,16 +62,16 @@ void MagicDrawShot(void) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;
         effect->pos.vz += effect->velocity.vz;
-        if (++effect->frame == SHOT_FRAMES) {
+        if (++effect->frame == FLIGHT_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
 // Three spinning streams of shots fly to the target, which bursts into sparks and smoke.
-void MagicUpdateShots(void) {
-    MagicShotEffect* effect = CURRENT_EFFECT;
-    MagicShotEffect* child;
+void MagicUpdatePath(void) {
+    MagicBeamEffect* effect = CURRENT_EFFECT;
+    MagicBeamEffect* child;
     SVECTOR unused; // the original reserves this space
     SVECTOR offset;
     SVECTOR velocity;
@@ -132,11 +87,11 @@ void MagicUpdateShots(void) {
         muzzle.vx = 0;
         muzzle.vy = 0;
         muzzle.vz = 200;
-        g_MagicShotBasis.t[0] = effect->pos.vx;
-        g_MagicShotBasis.t[1] = effect->pos.vy;
-        g_MagicShotBasis.t[2] = effect->pos.vz;
-        SetRotMatrix(&g_MagicShotBasis);
-        SetTransMatrix(&g_MagicShotBasis);
+        g_MagicHeading.t[0] = effect->pos.vx;
+        g_MagicHeading.t[1] = effect->pos.vy;
+        g_MagicHeading.t[2] = effect->pos.vz;
+        SetRotMatrix(&g_MagicHeading);
+        SetTransMatrix(&g_MagicHeading);
         RotTransSV(&muzzle, &effect->pos, &flag);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMuzzle)];
         child->pos.vx = effect->pos.vx;
@@ -144,14 +99,14 @@ void MagicUpdateShots(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (effect->frame < SHOOT_FRAMES) {
-        g_MagicShotBasis.t[0] = effect->pos.vx;
-        g_MagicShotBasis.t[1] = effect->pos.vy;
-        g_MagicShotBasis.t[2] = effect->pos.vz;
-        SetRotMatrix(&g_MagicShotBasis);
-        SetTransMatrix(&g_MagicShotBasis);
-        velocity.vx = (effect->velocity.vx - effect->pos.vx) / SHOT_FRAMES;
-        velocity.vy = (effect->velocity.vy - effect->pos.vy) / SHOT_FRAMES;
-        velocity.vz = (effect->velocity.vz - effect->pos.vz) / SHOT_FRAMES;
+        g_MagicHeading.t[0] = effect->pos.vx;
+        g_MagicHeading.t[1] = effect->pos.vy;
+        g_MagicHeading.t[2] = effect->pos.vz;
+        SetRotMatrix(&g_MagicHeading);
+        SetTransMatrix(&g_MagicHeading);
+        velocity.vx = (effect->velocity.vx - effect->pos.vx) / FLIGHT_FRAMES;
+        velocity.vy = (effect->velocity.vy - effect->pos.vy) / FLIGHT_FRAMES;
+        velocity.vz = (effect->velocity.vz - effect->pos.vz) / FLIGHT_FRAMES;
         for (i = 0; i < STREAM_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShot)];
             offset.vx = rcos((effect->frame << 9) + i * (0x1000 / STREAM_COUNT)) >> 5;
@@ -199,22 +154,11 @@ void MagicUpdateShots(void) {
     }
 }
 
-void MagicSpawnShots(s32 target, s32 caster) {
-    SVECTOR direction;
-    MagicShotEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShots)];
-
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[6], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
-    effect->target = target;
-    direction.vx = (effect->velocity.vx - effect->pos.vx) / SHOT_FRAMES;
-    direction.vy = (effect->velocity.vy - effect->pos.vy) / SHOT_FRAMES;
-    direction.vz = (effect->velocity.vz - effect->pos.vz) / SHOT_FRAMES;
-    BattleMatrixFromDirection(&direction, &g_MagicShotBasis);
-}
+#include "mgbeam_attach.c"
 
 void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    MagicAnimationRegister(targets, caster, 4, MagicSpawnShots);
-    BattlePlaySoundAtActor(0x65, caster, 0x40);
+    MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
+    BattlePlaySoundAtActor(0x65, caster, AKAO_PAN_CENTER);
 }

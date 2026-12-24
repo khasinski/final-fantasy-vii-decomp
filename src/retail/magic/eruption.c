@@ -9,6 +9,7 @@
 
 #define FALL_FRAMES 16
 
+// A free particle, or NULL when all are in use.
 MagicParticle* MagicNewParticle(void) {
     s16 i;
 
@@ -22,7 +23,7 @@ MagicParticle* MagicNewParticle(void) {
     return NULL;
 }
 
-// Draw the particles, throw up new ones at first and let all of them fall.
+// Draws the particles, throws up new ones for SPURT_FRAMES and lets all of them fall. They fade once they come down.
 void MagicDrawEruption(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;

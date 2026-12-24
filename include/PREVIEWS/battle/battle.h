@@ -83,17 +83,11 @@ typedef enum {
     BATTLE_END_SIDE_GONE = 0x20,
 } BattleEndFlags;
 
-// BattleData.flags
+// g_BattleParams.mode once the battle is over (BattleResultsMain). At its start the same word holds BattleEventType.
 typedef enum {
-    EVENT_BATTLE_COUNTDOWN = 0x2,
-    EVENT_BATTLE_PREEMPTIVE = 0x4,
-    EVENT_BATTLE_NO_ESCAPE = 0x8,
-    EVENT_BATTLE_SAVE_MUSIC = 0x10, // remember the battle music under the next one
-    EVENT_BATTLE_NO_VICTORY_MUSIC = 0x20,
-    EVENT_BATTLE_SQUARE = 0x40,
-    EVENT_BATTLE_NO_REWARDS = 0x80,
-    EVENT_BATTLE_NO_VICTORY_POSE = 0x100,
-} BattleEventType;
+    BATTLE_RESULT_DEFEAT = 0x1,
+    BATTLE_RESULT_ESCAPED = 0x8, // the party ran away, or every enemy did
+} BattleResultFlags;
 
 // Battle message IDs, the entries of KERNEL_TEXT_BATTLE_MESSAGES.
 typedef enum {
@@ -282,7 +276,7 @@ typedef struct {
     u16 pad3;
     u16 presentMask;
     u16 scriptSelfMask;
-    u16 scriptOpponentNonPetrifiedMask;
+    u16 scriptTargetMask; // targets of the action that a script queues, at first the living opponents
     u16 scriptAllyAliveMask;
     u16 scriptAllyDeadMask;
     u16 scriptOpponentAliveMask;
@@ -460,7 +454,7 @@ typedef struct {
     u16 downedActors;
     u16 aiControlledMask;        // units with UNIT_AI_CONTROLLED
     u16 flags;                   // BattleEventType
-    u16 isMultiBattle;           // number of Battle Square rounds won
+    u16 squareRoundsWon;         // number of Battle Square rounds won
     u16 unitZoneMask[NUM_ZONES]; // set by BattleInitFormation; [1] is the middle in pincer/side attacks
     u8 caitSithRolls[4];         // Dice: packed die values, 2 per byte; Slots: the 3 landed reel symbols
     u8 tifaReels[7];
@@ -497,6 +491,68 @@ typedef struct {
     MATRIX* parentMatrix;
 } BattleModelSub;
 
+// BattleActorState.animSpeed: how fast the idle animation runs
+typedef enum {
+    ANIM_SPEED_NORMAL,
+    ANIM_SPEED_FAST, // two frames at a time
+    ANIM_SPEED_SLOW, // every other frame
+    ANIM_SPEED_STOPPED,
+} BattleAnimSpeed;
+
+typedef enum {
+    ACTOR_DRAW_LAST = 0x1,     // held by another unit; if it is a party member, the party is drawn after the enemies
+    ACTOR_FROZEN = 0x2,        // the animation stands still; set by effects
+    ACTOR_LINKED_SCRIPT = 0x4, // an enemy running a script another unit gave it
+    ACTOR_HURT = 0x8,
+    ACTOR_KILLED_BY_IMPACT = 0x10,
+    ACTOR_DYING = 0x20, // drawn with scaleX/Y/Z
+    ACTOR_FROG = 0x40,
+    ACTOR_SMALL = 0x80,
+} BattleActorStateFlags;
+
+// Display state of a unit, the part that is not in its BattleModel.
+typedef struct {
+    s32 status;            // BattleStatusFlags on show; follows g_BattleData with the animations
+    u16 cameraScale[4];    // x, y, z scale of camera script offsets, 0x100 = 1
+    s16 flags;             // BattleActorStateFlags
+    s16 cameraViews[2][6]; // x, y, z of the camera, then of its target
+    u16 height;
+    s16 approachRange;
+    u16 iconHeight;
+    s16 attackedAngle; // from the unit towards its attacker
+    s16 textureOffset; // set by the texture scripts
+    s16 cameraHeight;
+    u8 modelFile;       // index into g_BattleModelFiles
+    u8 animSpeed;       // BattleAnimSpeed
+    u8 textureScriptId; // the texture script started last
+    u8 fading;
+    u8 animFrames; // frames of the current animation read so far
+    u8 pad;
+    s16 scaleX;
+    s16 scaleY;
+    s16 scaleZ;
+    s16 actionIndex;
+    BattleModelSub popupBone; // where the damage number stands
+} BattleActorState;
+
+typedef struct {
+    u16 damage;
+    u16 damageFlags;
+    s16 impactSfxId;
+    s16 impactEffectId;
+    u16 extraDataIndex;
+    u16 targetIndex;
+} BattleTargetEffectSettings;
+
+// A weapon file has a single bone.
+typedef struct {
+    s32 animInProgress;
+    s32* boneModels[1];
+    BattleModelSub bones[1];
+    s16 numBones;
+    u8 boneFlags[2]; // ModelRenderFlags
+} BattleWeaponModel;
+
 enum BattleModelSpecialFlags {
     BATTLE_MODEL_NO_CURSOR = 0x1,
     BATTLE_MODEL_INACTIVE = 0x2,
@@ -522,7 +578,7 @@ enum BattleModelDeathTypeBits {
 };
 
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     s16 animId;
     s16 queuedActionId;
     s16 scale;
@@ -774,7 +830,7 @@ typedef struct {
 
     BattleActionEntry currentAction;
     BattleActionEntry actionQueue[64];
-    BattleActionEntry subActionSlots[10];
+    BattleActionEntry delayedActions[10];
     BattleActionEntry postExecAction[2];
     u8 nextOrderToExecute[7];
     u8 nextOrderToAssign[7];
@@ -794,8 +850,8 @@ typedef struct {
     u16 isQueueExecuting;
     u16 currentQueuePriority;
     u16 activeScriptMask;
-    u16 lucky7777StringID;
-    u16 lucky7777ActionParam;
+    u16 bannerStringId;   // message at the top of the screen
+    u16 bannerFramesLeft; // and how long it stays
     u16 turnReadyUnitMask;
     u16 disabledUnitMask;
     u16 imprisonedType;
@@ -909,8 +965,11 @@ extern BattleWork g_BattleWork;
 extern BattleState g_BattleState;
 extern BatresShared g_BatresShared;
 extern DB* g_cDb;
+extern DB g_db[2];
 extern volatile s32 g_dbIndex; // frame buffer being drawn; the menu reads it from the VSync interrupt
 extern s16 g_BattleCurrentTargetMask;
+extern u8 g_BattleHitActor;      // the unit that is hit, CAM_FOCUS_ALL_TARGETS if there are several
+extern u8 g_BattleTargetSlots[]; // the units that are hit in the order of the hits, 0xFF ends the list
 extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 extern s32 g_BattleStartMessage;
 extern BattleData g_BattleData;
@@ -922,6 +981,8 @@ extern SavePartyMember g_BattleSquareSavedMember;
 
 void BattleSetLoadTimToVram(u_long* addr, s16 imgXY, s16 clutX, s16 clutY);
 void BattleEnqueueClearImage(RECT* rect, s32 r, s32 g, s32 b);
+void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
+void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 void* BattleModelAddPrims(ModelRenderDesc*, u_long**, int, void*);
 // Build the model matrix for a battle effect: `scale` goes on the matrix
 // diagonal, `pos` is transformed into view space to become the translation,
@@ -936,6 +997,28 @@ s32 BattleGetTargetRadius(s32 target);
 void BattleAkaoCommand(s32 cmdId, ...);
 void BattleGetPartPosition(s32 actor, s32 bone, SVECTOR* pos);
 SVECTOR* BattleEntityGetCenter(s32 targetMask, SVECTOR* center);
+s32 BattleCountSetBits(s32 mask);
+void BattleWaitCdrom(void);
+void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias);
+void BattleFadeInAfterSummon(void);
+void BattleModelScaleTick(void); // for BattleEffectRegister
+s32 BattleEffectRegister(void (*callback)(void));
+s32 BattleDetachedRegister(void (*callback)(void));
+void BattleModelDeactivate(u8 actor);
+void BattleEnqueueStoreImage(RECT* rect, u_long* ptr);
+s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 pos, s16 numBones, u8* anim);
+MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
+void BattleGetMatrixPosition(MATRIX* m, SVECTOR* pos);
+void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
+void BattleLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* target, VECTOR* up);
+void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
+void BattleSpawnFootDust(s32 actor);
+void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
+void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
+void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale);
+void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
+void BattleFixedPointRampInit(s32 frames);
+void BattleFixedPointRampReconfigure(s32 frames);
 enum BattleEventQueueType {
     BATTLE_EVENT_EFFECT_MODEL_START = 1,
     BATTLE_EVENT_EFFECT_MODEL_END = 2,
@@ -985,6 +1068,30 @@ void BattleInitSetup(s32 sceneID);
 // BATRES entry point, called by BATTLE_Main after the battle ends
 void BattleResultsMain(void);
 
+// The triangles that BattleModelAddPrims was given and those that passed the clipping. A quad counts as two.
+extern u16 g_BattleTrianglesTested;
+extern u16 g_BattleTrianglesDrawn;
+
+extern u8 g_BattleMenuLocked;
+extern u8 g_BattleEffectOnlyAction;
+extern s16 g_BattleHitTargetMask;
+extern s16 g_BattleKilledTargetMask;
+extern s16 g_BattleReflectTargetMask;
+extern u8 g_BattleLimitSideTarget; // for the small waves of Blade Beam, which go on to the other enemies
+extern BattleActorState g_BattleActorStates[NUM_BATTLE_ACTOR];
+extern BattleWeaponModel g_BattleWeaponModels[];
+extern BattleTargetEffectSettings g_BattleTargetEffects[];
+extern s32 g_BattleShadowModel[]; // the round shadow, which many effects draw too
+extern u8* g_BattleStageFirstPart;
+extern u8 g_BattleStageHideFlags;
+extern SVECTOR g_BattleCameraTarget;
+extern VECTOR g_BattleCameraUp;
+extern u8 g_BattleCameraPlacement;
+extern s16 g_BattleDetachedCursor;
+extern s16 g_BattleDetachedCount;
+extern void (*g_BattleEffectCallbacks[100])(void);
+extern SVECTOR g_BattleCameraPos;
+extern s16 g_BattleProjection; // distance of the screen, for SetGeomScreen
 extern BattleWorldView g_BattleWorldView;
 extern short g_BattleEffectCursor;
 extern short g_BattleEffectCount;

@@ -3,7 +3,6 @@
 
 extern SpriteRenderDesc g_MagicSmokeDesc;
 extern MATRIX g_MagicSmokeMat;
-extern s32 g_MagicSmokeColors[16];
 extern RECT g_MagicPaletteRect;
 extern s32 g_MagicBurstModel[];
 
@@ -157,7 +156,7 @@ void MagicDrawBurst(void) {
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = 0x80;
-    desc->tpage = 0x20;
+    desc->tpage = BLEND_ADD;
     desc->clut = 0;
     if (slot->frame >= BURST_FADE) {
         desc->color -= (slot->frame - BURST_FADE) * 21;

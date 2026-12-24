@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gaisei.h"
+#include "effect_data.h"
 
 extern ModelRenderDesc g_MagicStageModel;
 extern SVECTOR g_MagicStageAngles;
@@ -10,9 +11,6 @@ extern DR_ENV g_MagicStageEnv;
 extern DR_AREA g_MagicStageArea;
 extern DR_OFFSET g_MagicStageOffset;
 extern u16 g_MagicOffset[2];
-extern s32* g_BattleStageFirstPart;
-extern s32 g_dbIndex;
-extern DB g_db[2];
 
 void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
 
@@ -47,7 +45,7 @@ void MagicCopyGround(RECT* source, RECT* area) {
     AddPrim(&g_cDb->otFront[1], &g_MagicStageOffset);
 }
 
-// Covers the left part of the screen with the picture of the ground.
+// Shows the picture of the ground in the top left corner of the screen.
 void MagicDrawPage(void) {
     POLY_FT4* poly = g_BattlePrim;
 
@@ -55,7 +53,7 @@ void MagicDrawPage(void) {
     setRGB0(poly, 0x80, 0x80, 0x80);
     setXYWH(poly, 0, 0, 0x60, 0x80);
     setUVWH(poly, 0, 0, 0xC0, 0xFF);
-    poly->tpage = 0x10D;
+    poly->tpage = TPAGE(2, 0, 832, 0);
     AddPrim(&g_cDb->otFront[1], poly);
     g_BattlePrim = poly + 1;
 }

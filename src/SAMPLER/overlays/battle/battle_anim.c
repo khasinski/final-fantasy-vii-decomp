@@ -5,20 +5,20 @@
 #undef BOX
 
 s32 BattleMovementRegister(void (*callback)(void));
-void BattleQueueImpactEffect(s32 target, s32 actor);
+void BattleGrenadeEffect(s32 target, s32 actor);
 static s16 BattleUnitAnimScriptReadU16(s16 actor, u8* script);
 static void BattleResetUnitAnimScript(s16 actor);
 static void BattleKnockbackTick(void);
-static void BattleShakeModelXZTick(void);
-static void BattleModelCurveMoveTick(void);
-static void BattleApplyDelayedActionTick(void);
-static void BattleApplyGatedDelayedTick(void);
-static void BattleFixedPointRampRepeatTick(void);
+static void BattleModelSlideTick(void);
+static void BattleModelHopTick(void);
+static void BattleDelayedSoundTick(void);
+static void BattleDelayedMagicTick(void);
+static void BattleActionNameTick(void);
 void BattleSpawnBurstTrail(s32 actor);
 void BattleSpawnPillarTrail(s32 actor);
-void BattleSpawnSpriteEffect(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
-void BattleSpawnSpriteEffectAtSubModel(s32 target, s32 actor, s32 delay, s32 count);
-void BattleSpawnSpriteEffectAtSubModel2(s32 target, s32 actor, s32 delay, s32 count);
+void BattleSpawnGunFire(s32 target, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 count);
+void BattleSpawnGunFireAtMuzzle1(s32 target, s32 actor, s32 delay, s32 count);
+void BattleSpawnGunFireAtMuzzle2(s32 target, s32 actor, s32 delay, s32 count);
 s32 BattleModelReadAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
 s32 BattleModelReadPackedAnimStream(BattleModelSub* bones, s32 streamPos, s16 numBones, u8* stream);
 void BattleMagicCure(s32 targetMask, s32 callbackArg);
@@ -230,7 +230,7 @@ u8* data;
                     g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
                 work->arg3 =
                     g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
-                work->slot = BattleMovementRegister(BattleShakeModelXZTick);
+                work->slot = BattleMovementRegister(BattleModelSlideTick);
                 g_BattleMovementSlots[work->slot].move.actor = actor;
                 g_BattleMovementSlots[work->slot].move.target = g_BattleCameraFocusSlot;
                 if (g_BattleCameraFocusSlot == actor) {
@@ -252,7 +252,7 @@ u8* data;
                     g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
                 work->arg3 =
                     g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
-                work->slot = BattleMovementRegister(BattleShakeModelXZTick);
+                work->slot = BattleMovementRegister(BattleModelSlideTick);
                 g_BattleMovementSlots[work->slot].move.actor = actor;
                 g_BattleMovementSlots[work->slot].move.target = g_BattleCameraFocusSlot;
                 g_BattleMovementSlots[work->slot].move.stepX =
@@ -274,7 +274,7 @@ u8* data;
                     g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
                 work->arg3 =
                     g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
-                work->slot = BattleMovementRegister(BattleModelCurveMoveTick);
+                work->slot = BattleMovementRegister(BattleModelHopTick);
                 g_BattleMovementSlots[work->slot].move.hopFrame = 0;
                 g_BattleMovementSlots[work->slot].move.actor = actor;
                 g_BattleMovementSlots[work->slot].move.target = g_BattleCameraFocusSlot;
@@ -303,7 +303,7 @@ u8* data;
                 break;
             case ANIM_OP_IMPACT:
                 if (g_BattleMultiTarget == 0) {
-                    work->angle = BattleEffectRegister(BattleFixedPointRampSpawnChildEffectsWithFade);
+                    work->angle = BattleEffectRegister(BattleImpactTick);
                     g_BattleEffectSlots[work->angle].impact.framesLeft = READ_U8();
                     g_BattleEffectSlots[work->angle].impact.target = g_BattleCameraFocusSlot;
                     g_BattleEffectSlots[work->angle].impact.damage =
@@ -349,7 +349,7 @@ u8* data;
             case ANIM_OP_SOUND_DELAYED:
                 SCRATCH_S32(0) = READ_U8();
                 SCRATCH_S32(1) = READ_S16();
-                work->arg1 = BattleDetachedRegister(BattleApplyDelayedActionTick);
+                work->arg1 = BattleDetachedRegister(BattleDelayedSoundTick);
                 g_BattleDetachedSlots[work->arg1].delay.framesLeft = SCRATCH_S32(0);
                 g_BattleDetachedSlots[work->arg1].delay.argument = SCRATCH_S32(1);
                 break;
@@ -384,7 +384,7 @@ u8* data;
                 g_BattleModels[actor].currentActionId = CMD_MAGIC;
                 break;
             case ANIM_OP_IMPACT_EFFECT:
-                BattleQueueImpactEffect(g_BattleCameraFocusSlot, g_BattleActingSlot);
+                BattleGrenadeEffect(g_BattleCameraFocusSlot, g_BattleActingSlot);
                 break;
             case ANIM_OP_MUZZLE_DEPTH:
                 work->arg1 = READ_U8();
@@ -393,22 +393,22 @@ u8* data;
             case ANIM_OP_GUN_FIRE_RIGHT:
                 work->arg1 = READ_U8();
                 work->arg2 = READ_U8();
-                BattleSpawnSpriteEffectAtSubModel(g_BattleCameraFocusSlot, actor, work->arg1, work->arg2);
+                BattleSpawnGunFireAtMuzzle1(g_BattleCameraFocusSlot, actor, work->arg1, work->arg2);
                 break;
             case ANIM_OP_GUN_FIRE_LEFT:
                 work->arg1 = READ_U8();
                 work->arg2 = READ_U8();
-                BattleSpawnSpriteEffectAtSubModel2(g_BattleCameraFocusSlot, actor, work->arg1, work->arg2);
+                BattleSpawnGunFireAtMuzzle2(g_BattleCameraFocusSlot, actor, work->arg1, work->arg2);
                 break;
             case ANIM_OP_GUN_FIRE_WEAPON_DEPTH:
                 work->arg3 = READ_S16();
                 work->arg1 = READ_U8();
                 work->arg2 = READ_U8();
-                BattleSpawnSpriteEffect(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->arg3,
+                BattleSpawnGunFire(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->arg3,
                                         work->arg1, work->arg2);
                 break;
             case ANIM_OP_FOOT_DUST:
-                BattleSpawnPartFlickerEffect(actor);
+                BattleSpawnFootDust(actor);
                 break;
             case ANIM_OP_PILLAR_GROW:
                 BattlePlaySoundCentered(SFX_CAST_MAGIC);
@@ -501,7 +501,7 @@ u8* data;
                 break;
             case ANIM_OP_RUN_MAGIC_DELAYED:
                 work->arg1 = READ_U8();
-                work->arg2 = BattleDetachedRegister(BattleApplyGatedDelayedTick);
+                work->arg2 = BattleDetachedRegister(BattleDelayedMagicTick);
                 g_BattleDetachedSlots[work->arg2].delay.argument = actor;
                 g_BattleDetachedSlots[work->arg2].delay.framesLeft = work->arg1;
                 break;
@@ -514,7 +514,7 @@ u8* data;
                 }
                 break;
             case ANIM_OP_ACTION_NAME_NOW:
-                work->slot = BattleEffectRegister(BattleFixedPointRampRepeatTick);
+                work->slot = BattleEffectRegister(BattleActionNameTick);
                 g_BattleEffectSlots[work->slot].base.framesLeft = 30;
                 break;
             case ANIM_OP_RUN_ITEM:
@@ -579,7 +579,7 @@ static void BattleResetUnitAnimScript(s16 actor) {
 }
 
 // Lands a hit: its flash, damage number, sound, effect and the target's reaction.
-void BattleFixedPointRampSpawnChildEffectsWithFade(void) {
+void BattleImpactTick(void) {
     s32 slot;
     s32 target;
 
@@ -662,7 +662,7 @@ static void BattleKnockbackTick(void) {
     }
 }
 
-static void BattleShakeModelXZTick(void) {
+static void BattleModelSlideTick(void) {
     s32 target;
     s16 actor;
 
@@ -683,7 +683,7 @@ static void BattleShakeModelXZTick(void) {
         g_BattleMovementSlots[g_BattleMovementCursor].move.framesLeft - 1;
 }
 
-static void BattleModelCurveMoveTick(void) {
+static void BattleModelHopTick(void) {
     s32 target;
     s16 actor;
     s32 hopType;
@@ -708,7 +708,7 @@ static void BattleModelCurveMoveTick(void) {
     g_BattleMovementSlots[g_BattleMovementCursor].move.framesLeft--;
 }
 
-static void BattleApplyDelayedActionTick(void) {
+static void BattleDelayedSoundTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft == 0) {
         BattlePlaySoundCentered(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.argument);
         g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
@@ -717,7 +717,7 @@ static void BattleApplyDelayedActionTick(void) {
     g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft--;
 }
 
-static void BattleApplyGatedDelayedTick(void) {
+static void BattleDelayedMagicTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].delay.framesLeft == 0) {
         if (g_BattleCdromBusy == 0) {
             BattleDispatchModelRunMagic(g_BattleDetachedSlots[g_BattleDetachedCursor].delay.argument);
@@ -729,7 +729,7 @@ static void BattleApplyGatedDelayedTick(void) {
 }
 
 // Shows the name of the action until the slot's frames run out.
-static void BattleFixedPointRampRepeatTick(void) {
+static void BattleActionNameTick(void) {
     if (g_BattlePaused) {
         return;
     }

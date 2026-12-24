@@ -2,52 +2,13 @@
 #define FLIGHT_FRAMES 20
 #include "napalm.h"
 
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim* g_MagicPuffAnims[4];
-extern s16 g_MagicPuffSizes[4];
-extern SpriteRenderDesc g_MagicDust;
-extern s32 g_MagicDustFrames;
 extern VECTOR g_MagicMissileScale;
 extern ModelRenderDesc g_MagicMissile;
 extern SVECTOR g_MagicMissileAngles;
 extern SpriteRenderDesc g_MagicFlame;
 
-void MulMatrix0(MATRIX* m0, MATRIX* m1, MATRIX* m2);
-
-void MagicDrawPuff(void) {
-    MagicNapalmEffect* effect = CURRENT_EFFECT;
-
-    BattleSetBillboardMatrix(&effect->pos, g_MagicPuffSizes[effect->type], 0);
-    g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPuff.frames = g_MagicPuffAnims[effect->type];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (!g_BattlePaused) {
-        if (effect->type <= PUFF_LAUNCH) {
-            effect->pos.vx += effect->velocity.vx;
-            effect->pos.vy += effect->velocity.vy;
-            effect->pos.vz += effect->velocity.vz;
-        }
-        effect->frame++;
-        if (effect->frame == g_MagicPuffAnims[effect->type]->frameCount) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-void MagicDrawDust(void) {
-    MagicNapalmEffect* effect = CURRENT_DETACHED;
-
-    BattleSetBillboardMatrix(&effect->pos, 0x1800, 0);
-    g_MagicDust.frameIndex = effect->frame;
-    g_MagicDust.color.r = g_MagicDust.color.g = g_MagicDust.color.b = 0x40 - effect->frame * 4;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
-    if (!g_BattlePaused) {
-        effect->frame++;
-        if (effect->frame >= g_MagicDustFrames) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
+#define PUFF_DRIFTS(type) ((type) <= PUFF_LAUNCH)
+#include "napalm_puff.c"
 
 // A spark that is thrown up and leaves puffs behind.
 void MagicUpdateSpark(void) {

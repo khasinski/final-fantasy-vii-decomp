@@ -11,16 +11,6 @@
 #define RED_FADE_FRAMES 16
 #define RED_END 119
 
-// BattleTargetEffectSettings, with a signed damage
-typedef struct {
-    s16 damage;
-    s16 pad2[5];
-} MagicTargetResult;
-
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
-extern MagicTargetResult g_BattleTargetEffects[];
-extern MagicEraveEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
 extern s32 g_MagicMoveFrames[HIT_COUNT];
@@ -33,8 +23,6 @@ extern SVECTOR g_MagicNextPos; // pad: the yaw there
 extern SVECTOR g_MagicStep;
 extern SVECTOR g_MagicSavedPos;
 extern SVECTOR g_MagicSavedRotation;
-
-void MagicSelectPage(void);
 
 // The place in front of a target.
 s32 MagicFaceTarget(s32 index) {
@@ -142,7 +130,7 @@ void MagicUpdateAttack(void) {
         effect->u.attack.hit++;
     }
     if (effect->frame == g_MagicFlickerFrames[effect->u.attack.flicker]) {
-        BattleSpawnPartFlickerEffect(g_MagicSource);
+        BattleSpawnFootDust(g_MagicSource);
         effect->u.attack.flicker++;
     }
     if (effect->frame == g_MagicSoundFrames[effect->u.attack.sound]) {
@@ -159,7 +147,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
@@ -170,9 +158,9 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets, s32 source) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicSource = source;
 }

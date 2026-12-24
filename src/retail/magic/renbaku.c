@@ -29,11 +29,6 @@ extern SVECTOR g_MagicPathPos;
 extern VECTOR g_MagicFromCamera;
 extern VECTOR g_MagicSideways;
 extern VECTOR g_MagicPathStep;
-extern SVECTOR g_BattleCameraPos;
-extern MagicBlastEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
-void MagicSelectPage(void);
 
 // The puffs are drawn towards the point that moves.
 void MagicDrawPuffs(void) {
@@ -162,7 +157,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;

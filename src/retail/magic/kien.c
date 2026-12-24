@@ -11,10 +11,7 @@
 extern s16 g_MagicBladeLevel;
 extern ModelRenderDesc g_MagicBlade;
 
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 void MagicDrawSequence(void);
-
-extern u_long g_MagicTexture[];
 
 // Opens up on its way to the target, then fades. Declared to return a value, but never does;
 // as a void function it does not match.
@@ -129,5 +126,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnBlade);
-    BattlePlaySoundAtActor(0x67, caster, 0x40);
+    BattlePlaySoundAtActor(0x67, caster, AKAO_PAN_CENTER);
 }

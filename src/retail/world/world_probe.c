@@ -42,9 +42,7 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], 
                     }
                 }
             }
-            isLineFree = probes[i][0].state == PROBE_FREE && probes[i][1].state == PROBE_FREE &&
-                         probes[i][2].state == PROBE_FREE && probes[i][3].state == PROBE_FREE &&
-                         probes[i][4].state == PROBE_FREE;
+            isLineFree = IS_LINE_FREE(probes[i]);
             if (i == 0 && isLineFree) {
                 break;
             }
@@ -67,9 +65,7 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], 
                     }
                 }
             }
-            isLineFree = probes[i][0].state == PROBE_FREE && probes[i][1].state == PROBE_FREE &&
-                         probes[i][2].state == PROBE_FREE && probes[i][3].state == PROBE_FREE &&
-                         probes[i][4].state == PROBE_FREE;
+            isLineFree = IS_LINE_FREE(probes[i]);
             if (i == 0 && isLineFree) {
                 break;
             }

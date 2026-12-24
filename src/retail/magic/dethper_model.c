@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "dethper.h"
+#include "effect_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
@@ -104,9 +105,9 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((MODEL_FT3_CODE | 2) << 24);
+        rgb = (0x808080 - rgb) | ((MODEL_FT3_CODE | PRIM_TRANS) << 24);
     } else {
-        rgb = MODEL_GREY(MODEL_FT3_CODE | 2, 0x80);
+        rgb = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT3*)(list + 2);
     prim = work->prim;
@@ -156,9 +157,9 @@ static ModelFaceG3* AddShardsFT4(ShatterWork* work, u8* pool, u16* list, s32 fra
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((MODEL_FT4_CODE | 2) << 24);
+        rgb = (0x808080 - rgb) | ((MODEL_FT4_CODE | PRIM_TRANS) << 24);
     } else {
-        rgb = MODEL_GREY(MODEL_FT4_CODE | 2, 0x80);
+        rgb = MODEL_GREY(MODEL_FT4_CODE | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT4*)(list + 2);
     prim = work->prim;

@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kaeru.h"
 
-extern MagicFrogEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-
 #define MAX_RADIUS 1266 // of the smoke
-
-void MagicSelectPage(void);
 
 // Sizes the smoke and the circle of stars to the target.
 void MagicBeginAnimation(void) {
@@ -38,7 +33,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

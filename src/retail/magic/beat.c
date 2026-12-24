@@ -43,8 +43,6 @@ extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicSmoke;
 extern MagicDustWork* g_MagicDustWork;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s16 depth, MATRIX* m);
-
 // A ring of light on the target, on a darker stage.
 void MagicDrawRing(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
@@ -172,7 +170,7 @@ void MagicDrawSmoke(void) {
     }
 }
 
-// Smoke spirals up around the target.
+// Smoke spirals up around the target; depth is the radius. Nothing starts this.
 void MagicUpdateSpiral(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     MagicLightEffect* smoke;

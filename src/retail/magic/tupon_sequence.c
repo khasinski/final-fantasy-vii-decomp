@@ -2,7 +2,6 @@
 #include "tupon.h"
 
 extern TuponEffect g_BattleEffectSlots[];
-extern s16 g_BattleHitTargetMask;
 extern SVECTOR g_MagicFlarePosA;
 extern SVECTOR g_MagicFlarePosB;
 extern s32 g_MagicTargets;
@@ -74,7 +73,7 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x21D, 0x21E, 0x21F);
             }
             if (frame == 34) {
-                MagicDrawGroundWave();
+                MagicCopyGround();
             }
         } else if ((frame -= 35) < 15) {
             if (frame == 0) {

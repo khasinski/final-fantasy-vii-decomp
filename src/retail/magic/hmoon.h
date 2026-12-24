@@ -3,15 +3,15 @@
 
 #include "effect.h"
 
-// The light of the full moon: its picture swims in over the caster, sways and swims out again
-// in a ring of dust.
+// The light of the full moon: its picture swims in behind the caster and swims out again, in a ring of dust. It sways
+// only while it swims.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    s16 size; // of the moon: its distance towards the camera
-    s16 scale;
+    s16 size;  // of the dust. Of the moon: how far it stands behind the caster, seen from the camera
+    s16 scale; // of the moon
     s16 pad18[2];
     s16 moonSpawned; // of the controller: set, but nothing reads it
     s16 pad1E;

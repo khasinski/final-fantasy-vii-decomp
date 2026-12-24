@@ -10,7 +10,7 @@ static inline void SmoothGround(s32 y) {
     g_ChocoboCameraGround = (g_ChocoboCameraGround * 7 + y) / 8;
 }
 
-// Moves the camera anchor, the seventh racer, along the course behind the focused chocobo. It starts the
+// Moves the camera anchor, the seventh racer, along the course behind the focus racer. It starts the
 // animations of the props and the sounds of the course that it passes.
 void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     VECTOR side;
@@ -261,8 +261,8 @@ void ChocoboUpdateCameraAndEvents(void) {
         break;
     }
     case CAMERA_FINISH: {
-        // The registers show a pointer variable, and the offsets show that it points to the position of the first racer.
-        // FOCUS.pos gives other registers, and a pointer to the first racer itself gives other offsets.
+        // The original loads the address of the first position before that of g_ChocoboFocusRacer. FOCUS.pos has the
+        // same instructions with the two registers exchanged, in every order of the statements and with inline helpers.
         Chocobo* racers = (Chocobo*)&g_ChocoboRacers[0].pos;
 
         g_ChocoboLastVisibleSegment = 70;
@@ -287,7 +287,7 @@ void ChocoboUpdateCamera(void) {
     VECTOR pos = g_ChocoboCameraOrigin;
     MATRIX m;
     SVECTOR rot = g_ChocoboCameraRotation;
-    int flag;
+    s32 flag;
 #ifdef RETAIL_JP
     ChocoboLookAt(&m, &g_ChocoboEyeGoal, &g_ChocoboTargetGoal);
 #else
@@ -315,10 +315,13 @@ void ChocoboUpdateCamera(void) {
     SetTransMatrix(&g_ChocoboWorldMatrix);
 }
 
-// Starts the animation of a prop, or backwards with 128 added to the number.
+// Added to the number of a prop whose animation runs backwards.
+#define PROP_BACKWARDS 0x80
+
+// Starts the animation of a prop.
 void ChocoboStartProp(s16 prop) {
-    if (prop > 0x80) {
-        g_ChocoboTrack->props[prop - 0x80].step = -1;
+    if (prop > PROP_BACKWARDS) {
+        g_ChocoboTrack->props[prop - PROP_BACKWARDS].step = -1;
     } else {
         g_ChocoboTrack->props[prop].step = 1;
     }

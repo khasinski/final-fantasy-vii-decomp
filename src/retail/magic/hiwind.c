@@ -35,7 +35,6 @@ typedef struct {
 extern MagicBombEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
 extern s16 g_MagicTargets;
-extern s8 g_BattleMenuLocked;
 extern s16 g_MagicFlashLevel;
 extern SpriteRenderDesc g_MagicFlame;
 extern VECTOR g_MagicFlameScale;
@@ -49,11 +48,7 @@ extern ModelRenderDesc g_MagicBlast;
 extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
 
-void BattleMatrixOrthonormalize(MATRIX* m);
-
-extern u8 g_BattleTargetSlots[];
 extern s16 g_MagicHits;
-extern u_long g_MagicTexture[];
 
 void MagicDrawFlash(void) {
     MagicBombEffect* effect = CURRENT_EFFECT;

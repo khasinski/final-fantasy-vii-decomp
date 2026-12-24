@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2
 //! JP: PSYQ=3.3 CC1=2.6.3
 #include "garyu.h"
-#include "weapon_model.h"
 
 #define BURST_COUNT 48
-#define FLASH_FRAMES 4
 #define LIFT_FRAMES 35
 #define DROP_FRAMES 10
 #define MAX_BURST_SIZE 1266
@@ -22,24 +20,7 @@ extern SpriteRenderDesc g_MagicDustSprite;
 extern s32 g_MagicFlashModel[];
 extern s32 g_MagicChargeModel[];
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-
-void MagicGetBonePoint(MATRIX* bone, SVECTOR* point, SVECTOR* out) {
-    SVECTOR offset;
-    MATRIX view;
-    MATRIX matrix;
-
-    offset.vx = bone->t[0] - g_BattleWorldView.m.t[0];
-    offset.vy = bone->t[1] - g_BattleWorldView.m.t[1];
-    offset.vz = bone->t[2] - g_BattleWorldView.m.t[2];
-    TransposeMatrix(&g_BattleWorldView.m, &view);
-    ApplyMatrixSV(&view, &offset, &offset);
-    MulMatrix0(&view, bone, &matrix);
-    ApplyMatrixSV(&matrix, point, out);
-    out->vx += offset.vx;
-    out->vy += offset.vy;
-    out->vz += offset.vz;
-}
+#include "bone_point.c"
 
 // Smoke that the foot of the tornado throws out.
 void MagicDrawSmoke(void) {
@@ -188,11 +169,11 @@ void MagicLiftTarget(void) {
         }
         return;
     }
-    if (g_MagicTornadoFlags & TORNADO_ALTERNATE) {
+    if (g_MagicTornadoFlags & TORNADO_CANCELLED) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    if (g_MagicTornadoFlags & TORNADO_IMPACT) {
+    if (g_MagicTornadoFlags & TORNADO_WAITING) {
         return;
     }
     if (g_MagicLiftGroups[slot].delay > 0) {
@@ -346,7 +327,7 @@ void MagicDrawCharge(void) {
     ScaleMatrix(&matrix, &scale);
     tip.vx = 0;
     tip.vy = 0;
-    tip.vz = -555;
+    tip.vz = -WEAPON_LENGTH;
     MagicGetBonePoint(WEAPON_MATRIX(g_MagicCaster), &tip, &effect->pos);
     BattleSetMatrixPosition(&effect->pos, -(effect->size >> 3), &matrix);
     SetRotMatrix(&matrix);

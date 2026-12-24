@@ -20,9 +20,6 @@
 // The rotation of a MATRIX that turns nothing
 #define IDENTITY_ROTATION {{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}
 
-// The round shadow of the battle module, which many effects draw too
-extern s32 g_BattleShadowModel[];
-
 #define SPRITE_ANIM_MARK 0x2023 // in front of every animation, not read
 
 // Colour codes of a SpriteRenderDesc, POLY_FT4

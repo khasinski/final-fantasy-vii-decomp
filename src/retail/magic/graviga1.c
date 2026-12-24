@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "graviga1.h"
 #include "model_prims.h"
+#include "effect_prims.h"
 
 #define CIRCLE_SPARKS 16
 #define STREAKS_PER_FRAME 5
@@ -23,46 +24,13 @@
 #define HALO_FRAMES 40
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
+#define STREAK_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
-extern SpriteRenderDesc g_MagicFlare;
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicHalo;
 
-// Stays behind the shot for a moment.
-void MagicDrawFlare(void) {
-    MagicGravityEffect* effect = CURRENT_EFFECT;
-    s32 depth = BattleSetBillboardMatrix(&effect->pos, 0x1200, 0)->t[2];
-
-    if (depth > 0) {
-        BattleAddDrawModePrim(&g_cDb->ot[depth >> 4], BLEND_ADD);
-        g_MagicFlare.frameIndex = effect->frame;
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
-    }
-    if (!g_BattlePaused) {
-        if (++effect->frame >= FLARE_FRAMES) {
-            effect->startFrame = EFFECT_DONE;
-        }
-    }
-}
-
-// Flies to the target, leaving flares behind.
-void MagicUpdateShot(void) {
-    MagicGravityEffect* effect = CURRENT_EFFECT;
-    MagicGravityEffect* flare;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    effect->pos.vx += effect->velocity.vx;
-    effect->pos.vy += effect->velocity.vy;
-    effect->pos.vz += effect->velocity.vz;
-    flare = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
-    flare->pos = effect->pos;
-    if (++effect->frame >= SHOT_FRAMES) {
-        effect->startFrame = EFFECT_DONE;
-    }
-}
+void MagicUpdateBall(void);
 
 // The glow at the target: grows, stays, then grows on while it fades.
 void MagicDrawGlow(void) {
@@ -169,7 +137,6 @@ void MagicDrawHalo(void) {
     }
 }
 
-// A streak grows from its start in two frames, then its start catches up.
 void MagicDrawStreak(MagicStreak* streak) {
     SVECTOR* points = (SVECTOR*)0x1F800000;
     SVECTOR* end = points + 1;
@@ -199,12 +166,12 @@ void MagicDrawStreak(MagicStreak* streak) {
         return;
     }
     prim = g_MagicPrimBuffer;
-    otz = RotTransPers3(&points[0], &points[1], &points[1], (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x2, &p,
+    otz = RotTransPers3(&points[0], &points[1], &points[1], (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x2, &p,
                         &flag);
     if (!(flag & MODEL_CLIP_FLAGS)) {
         prim->tag = 8 << 24;
-        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = 0x3A000000;
-        PRIM_WORD(prim->r2) = 0x3A606060;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = STREAK_CODE;
+        PRIM_WORD(prim->r2) = STREAK_CODE | 0x606060;
         prim->x0 = prim->x2 + streak->startSide.vx;
         prim->y0 = prim->y2 + streak->startSide.vy;
         prim->x3 = prim->x2 + streak->endSide.vx;
@@ -302,7 +269,7 @@ void MagicUpdateAttack(void) {
     }
     frame -= STAGE_FADE_FRAMES;
     if (frame == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &child->pos);
         center = effect->pos;
         child->velocity.vx = (center.vx - child->pos.vx) / SHOT_FRAMES;

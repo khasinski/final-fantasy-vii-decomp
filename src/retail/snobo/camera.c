@@ -189,10 +189,11 @@ void SnowSnapCamera(SnowWork* work) {
         }
         speed = g_SnowRider.speed >> 4;
         step = (0x800 - value) & 0xFFF;
-        // Probably a mistake of the original: the second limit starts from the speed again, so the first is lost.
-        // The bytes only show that a branch without effect stood here: it keeps two shifts apart that the compiler
-        // joins in every other form tried. 0x40 is a guess: all values tried from 0x10 to 0x7FF match, "< 4" too.
-        offset = speed > 0x40 ? 0x40 : speed;
+        // The original most probably sets the offset from the speed twice, and a first limit is lost: the two shifts
+        // that widen the speed stay apart only when a branch in between changes the offset (not with an empty branch,
+        // dead code, an inline function or nested macros). The bytes do not show the lost limit (an upper one of 0x40
+        // matches too), so the known one stands here twice.
+        offset = speed < 4 ? 4 : speed;
         offset = speed < 4 ? 4 : speed;
         rot->vy = SnowStepAngle(step, rot->vy, offset);
     }

@@ -7,7 +7,6 @@ extern s16 g_MagicWaveLevel;
 extern ModelRenderDesc g_MagicWave;
 extern s32 g_MagicWaveOuterModel[];
 extern s32 g_MagicWaveInnerModel[];
-extern s16 g_MagicWaveModel[];
 extern SVECTOR g_MagicWaveFrom[];
 extern SVECTOR g_MagicWaveTo[];
 

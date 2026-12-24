@@ -20,7 +20,6 @@ extern s32 g_MagicMuzzleFrames;
 extern ModelRenderDesc g_MagicMuzzleGlow;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
 #define SWEEP_START 0x1000 // from the middle of the targets; the beam ends as far on the other side
 

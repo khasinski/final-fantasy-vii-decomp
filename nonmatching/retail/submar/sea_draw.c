@@ -1,13 +1,17 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// NONMATCHING without inline assembly: SubDrawSeaFloor, open in all 8 versions: 0xc2fc in USA and JP_INT, 0xc310 in the
-// five PAL versions (1860 bytes), 0xbb28 in JP (2316 bytes). With the loads in inline assembly of loads.h no
-// instruction differs in any version, but they are not accepted in src, so this stays a draft. With plain loads in
-// their place 33 lines differ (31 without the registers) and 24 bytes are too many, in USA and in JP. loads.h says what
-// was tried.
+// NONMATCHING (exception-free draft): SubDrawSeaFloor, open in all 8 versions: 0xc2fc in USA and JP_INT, 0xc310 in
+// the five PAL versions (1860 bytes), 0xbb28 in JP (2316 bytes). With plain C loads here, 33 lines differ (31 without
+// the registers) and 24 bytes are too many, in USA and in JP. The matched version using temporary gte_lh/gte_lhu
+// macros is in src/retail/submar/sea_draw.c (see scratch/fleet/wyjatki.md and loads.h for evidence).
+//
+// Untested ideas for cleanup (removing loads.h):
+// - Splitting the inner loop into a static helper taking SeaWork* (so the base pointer is unknown inside the helper
+//   while remaining known for the pre-loop x1 check) without introducing an extra move.
+// - Checking whether a different compiler version (PSYQ 3.5/3.6) or a different SeaWork layout (e.g. putting
+//   x0/x1/z0/z1 in a nested struct or array at a different alignment) avoids combine's known-base OR folding.
 
 #include "../../../src/retail/submar/sea.h"
-#include "loads.h"
 
 // How the sea is drawn: SubMapCell has a depth for each square of the map. The net has a point in the middle of each
 // square, so four neighbours make a square of the net. The function goes over the rows from high Z to low, and in a row
@@ -85,8 +89,8 @@
         u32 color0;                                                                                \
         u32 color1;                                                                                \
                                                                                                    \
-        gte_lhu(color0, work, OFFSET_OF(SeaWork, points[first].y));                                \
-        gte_lhu(color1, work, OFFSET_OF(SeaWork, points[second].y));                               \
+        color0 = (u16)work->points[first].y;                                                       \
+        color1 = (u16)work->points[second].y;                                                      \
         color0 = work->colors[color0 >> 6];                                                        \
         color1 = work->colors[color1 >> 6];                                                        \
         work->points[first].color = color0;                                                        \
@@ -374,11 +378,11 @@ void SubDrawSeaFloor(void) {
         work->depths[1] = y1;
         do {
             gte_ldpoints(work, 0, 1, 2);
-            gte_lh(first, work, OFFSET_OF(SeaWork, z0));
-            gte_lh(last, work, OFFSET_OF(SeaWork, z1));
+            first = work->z0;
+            last = work->z1;
             if (row >= (u32)first && row <= (u32)last) {
-                gte_lh(first, work, OFFSET_OF(SeaWork, x0));
-                gte_lh(last, work, OFFSET_OF(SeaWork, x1));
+                first = work->x0;
+                last = work->x1;
                 if (column >= (u32)first && column <= (u32)last) {
                     DrawSquare(work, corners);
                     NEXT_SQUARE();

@@ -11,10 +11,7 @@ extern s16 g_MagicTarget;
 extern s16 g_MagicCaster;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleTargetSlots[]; // targets in the order they are hit
 
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
 void MagicDrawBattleImpact(void);
 
 // The caster is put beside a target, anywhere around it, before every hit.

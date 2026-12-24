@@ -49,11 +49,9 @@ extern SVECTOR g_MagicConeAngles;
 extern ModelRenderDesc g_MagicCloud;
 extern s16 g_MagicWindAngle;
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
-extern u_long g_MagicTexture[];
 extern MATRIX g_MagicWindMatrix;
 
 void MagicDrawBattleImpact(void);
-void MagicAnimationRegister(s32 targetMask, s32 caster, s32 delay, void (*callback)(s32, s32));
 
 void MagicDrawFog(void) {
     MagicSnowEffect* effect = CURRENT_EFFECT;

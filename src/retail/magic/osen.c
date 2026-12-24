@@ -1,12 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "osen.h"
 #include "screen_wave.h"
+#include "effect_prims.h"
 
 #define SHOT_FRAMES 35
 #define SHOT_FADE_FRAMES 8
 #define VEIL_FRAMES 60
 #define WAVE_FRAMES 50
-#define WAVE_PARTS 8
+#define BAND_PARTS 8
 
 // Of the attack
 #define SHOTS_END_FRAME 12
@@ -22,7 +23,6 @@ extern SpriteRenderDesc g_MagicShot;
 extern u16 g_MagicWaveLevel;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
-extern u8 g_MagicTexture[];
 
 // A picture that turns in front of the whole scene.
 void MagicDrawVeil(void) {
@@ -59,19 +59,19 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
     s32 otz;
     s16 i;
 
-    color = (0x2E << 24) /* POLY_FT4, semi-transparent */ | (level << 16) | (level << 8) | level;
+    color = FT4_CODE_TRANS | (level << 16) | (level << 8) | level;
     tpage = GetTPage(0, 2, 0x380, 0);
     clut = GetClut(0x80, 0x1E3);
     prim = g_MagicPrimBuffer;
-    for (i = 0; i < WAVE_PARTS; i++) {
+    for (i = 0; i < BAND_PARTS; i++) {
         x0 = (rsin(phase + i * step) * width) >> 12;
         x1 = (rsin(phase + (i + 1) * step) * width) >> 12;
         quad[0].vx = x0 - 63;
         quad[1].vx = x0 + 63;
         quad[2].vx = x1 - 63;
         quad[3].vx = x1 + 63;
-        quad[0].vy = quad[1].vy = i * 127 / WAVE_PARTS - 63;
-        quad[2].vy = quad[3].vy = (i + 1) * 127 / WAVE_PARTS - 63;
+        quad[0].vy = quad[1].vy = i * 127 / BAND_PARTS - 63;
+        quad[2].vy = quad[3].vy = (i + 1) * 127 / BAND_PARTS - 63;
         quad[0].vx <<= 3;
         quad[1].vx <<= 3;
         quad[2].vx <<= 3;
@@ -84,12 +84,12 @@ void MagicDrawBand(s16 width, s16 phase, s16 step, s16 level) {
         otz = RotTransPers4(&quad[0], &quad[1], &quad[2], &quad[3], (long*)&prim->x0, (long*)&prim->x1,
                             (long*)&prim->x2, (long*)&prim->x3, (long*)&p, (long*)&flag);
         if (otz > 0) {
-            prim->tag = 9 << 24;
+            prim->tag = PRIM_LENGTH(9);
             *(s32*)&prim->r0 = color;
             prim->u0 = prim->u2 = 0x80;
             prim->u1 = prim->u3 = 0xFF;
-            prim->v0 = prim->v1 = i * 127 / WAVE_PARTS;
-            prim->v2 = prim->v3 = (i + 1) * 127 / WAVE_PARTS;
+            prim->v0 = prim->v1 = i * 127 / BAND_PARTS;
+            prim->v2 = prim->v3 = (i + 1) * 127 / BAND_PARTS;
             prim->tpage = tpage;
             prim->clut = clut;
             addPrim(&g_cDb->ot[otz >> 2], prim);

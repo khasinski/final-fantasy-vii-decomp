@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "catastro.h"
 
-extern s32 g_dbIndex;
-extern DB g_db[2];
-extern void* g_BattleStageFirstPart;
-
 extern ModelRenderDesc g_MagicStageModel;
 extern MATRIX g_MagicStageMat;
 extern TILE g_MagicClearTile;

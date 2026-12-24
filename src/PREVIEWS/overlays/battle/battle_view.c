@@ -2,8 +2,8 @@
 #include "battle/battle_private.h"
 #include <psxsdk/inline_o.h>
 
-// Copies a matrix a member at a time, the rotation by columns.
-static void BattleCopyEffectState(MATRIX* dst, MATRIX* src) {
+// unused. Copies a matrix a member at a time, the rotation by columns.
+static void BattleCopyMatrix(MATRIX* dst, MATRIX* src) {
     dst->m[0][0] = src->m[0][0];
     dst->m[1][0] = src->m[1][0];
     dst->m[2][0] = src->m[2][0];

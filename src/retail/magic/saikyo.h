@@ -18,9 +18,11 @@ typedef struct {
 
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern MagicWaveEffect g_BattleDetachedSlots[];
+extern s32 g_MagicWaveModel[];
+extern s32 g_MagicWaveGroundModel[];
 
 void MagicDrawChip(void);
-void MagicDrawFlash(void);
+void MagicDrawFlare(void);
 void MagicDrawBlast(void);
 void MagicDrawWave(void);
 

@@ -56,7 +56,7 @@ void MagicDrawShard(void) {
     }
 }
 
-// Ten frames of shards.
+// One shard a frame, for ten frames.
 void MagicEmitShards(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightShard* shard;
@@ -111,7 +111,8 @@ void MagicDrawBurst(void) {
     }
 }
 
-// The blow of the ninth knight: shards from the hand, then bursts around the targets.
+// The blow of the ninth knight: shards fall from g_MagicShardFrom, then bursts around the targets. The emitter does not
+// read the place and the path that it gets here.
 void MagicCastKnight9(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     KnightShard* child;

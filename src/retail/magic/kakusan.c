@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// A scattered beam: twenty flickering rays and a flare at the muzzle, then sparks all over the
+// A scattered beam: twenty flickering rays and a flare at the muzzle, while sparks burst all over the
 // targets.
 typedef struct {
     s16 startFrame;
@@ -40,14 +40,12 @@ extern SVECTOR g_MagicMuzzleAngles;
 extern VECTOR g_MagicMuzzleScale;
 extern SpriteRenderDesc g_MagicWave;
 extern SVECTOR g_MagicWaveAngles;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetPos;
 extern MATRIX g_MagicBeamMatrix;
 extern s16 g_MagicBeamLength;
 
 void MagicGetTargetCenter(s16 mask, SVECTOR* center);
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 icon, s32 scale);
 
 void MagicDrawGlow(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
@@ -256,7 +254,7 @@ void MagicUpdateBeam(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0x95, -1, 0x40);
+        BattlePlaySoundAtActor(0x95, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);

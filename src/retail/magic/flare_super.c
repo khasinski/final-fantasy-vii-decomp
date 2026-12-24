@@ -3,7 +3,6 @@
 
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
-extern s16 g_BattleReflectTargetMask;
 
 // The statement macro ends a scheduling region: a plain assignment or an inline function gives one instruction less.
 #define SET_VEIL_LEVEL(level)                                                                                          \
@@ -45,7 +44,7 @@ extern s16 g_BattleReflectTargetMask;
     spark->velocity.vx = (offset.vx - effect->pos.vx) / THROW_FRAMES;                                                  \
     spark->velocity.vy = (offset.vy - effect->pos.vy) / THROW_FRAMES;                                                  \
     spark->velocity.vz = (offset.vz - effect->pos.vz) / THROW_FRAMES;                                                  \
-    spark->roll = 0;                                                                                                   \
+    spark->depthBias = 0;                                                                                              \
     spark->size = rand() % 0x1C00 + 0x400;                                                                             \
     spark->outward = 1
 
@@ -93,7 +92,7 @@ void MagicUpdateSuperFlare(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    // Sparks gather around the target...
+    // Sparks fly from all sides into the target...
     if (effect->frameIndex < FLARE_SPARK_COUNT) {
         spark = (MagicFlareSpark*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareSpark)];
         AIM_SPARK(g_MagicSparkPitch[effect->frameIndex], g_MagicSparkYaw[effect->frameIndex]);
@@ -101,7 +100,7 @@ void MagicUpdateSuperFlare(void) {
         spark->velocity.vx = (effect->pos.vx - offset.vx) / GATHER_FRAMES;
         spark->velocity.vy = (effect->pos.vy - offset.vy) / GATHER_FRAMES;
         spark->velocity.vz = (effect->pos.vz - offset.vz) / GATHER_FRAMES;
-        spark->roll = -(effect->size >> 2);
+        spark->depthBias = -(effect->size >> 2);
         spark->outward = 0;
         effect->frameIndex++;
     }
@@ -166,7 +165,7 @@ void MagicUpdateSuperFlare(void) {
     effect->frame++;
 }
 
-void MagicStartSuperFlare(void) {
+void MagicBeginSuperFlare(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 

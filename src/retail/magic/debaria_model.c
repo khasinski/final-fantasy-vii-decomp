@@ -1,14 +1,14 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "debaria.h"
+#include "effect_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicShards[barrier][faces]
 
-extern s16 g_MagicSines[1025]; // the first quarter
 extern s16 g_MagicShardFade[SHARD_FRAMES];
 
-// Shards near the middle of the barrier break off last and fly slower.
+// The barrier is half a sphere with its rim at z 0: the shards of the middle break off first and fly fastest.
 static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {
     ModelFaceG3* face = (ModelFaceG3*)(list + 1);
     s32 i = 0;
@@ -137,7 +137,7 @@ static ModelFaceG3* AddShards(ShardWork* work, u8* pool, s32* list, s32 frame) {
             gte_lddp(fade);
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
-            setcode(prim, MODEL_G3_CODE | 2);
+            setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }
@@ -147,54 +147,16 @@ static ModelFaceG3* AddShards(ShardWork* work, u8* pool, s32* list, s32 frame) {
     return face;
 }
 
-static s32 GetSine(s16 angle) {
-    s32 sine;
-
-    angle &= 0xFFF;
-    if (angle < 0x800) {
-        if (angle < 0x400) {
-            sine = g_MagicSines[angle];
-        } else {
-            sine = g_MagicSines[0x800 - angle];
-        }
-    } else {
-        if (angle < 0xC00) {
-            sine = -g_MagicSines[angle - 0x800];
-        } else {
-            sine = -g_MagicSines[0x1000 - angle];
-        }
-    }
-    return sine;
-}
-
-static s32 GetCosine(s16 angle) {
-    s32 cosine;
-
-    angle &= 0xFFF;
-    if (angle < 0x800) {
-        if (angle < 0x400) {
-            cosine = g_MagicSines[0x400 - angle];
-        } else {
-            cosine = -g_MagicSines[angle - 0x400];
-        }
-    } else {
-        if (angle < 0xC00) {
-            cosine = -g_MagicSines[0xC00 - angle];
-        } else {
-            cosine = g_MagicSines[angle - 0xC00];
-        }
-    }
-    return cosine;
-}
+#include "sine_table.h" // here, because its functions stand at this place in the overlay
 
 // The same as the RotMatrix of the SDK. The scale is not used.
 void MagicRotMatrix(SVECTOR* angle, MATRIX* matrix, VECTOR* scale) {
-    s32 cosX = GetCosine(angle->vx);
-    s32 cosY = GetCosine(angle->vy);
-    s32 cosZ = GetCosine(angle->vz);
-    s32 sinX = GetSine(angle->vx);
-    s32 sinY = GetSine(angle->vy);
-    s32 sinZ = GetSine(angle->vz);
+    s32 cosX = Cosine(angle->vx);
+    s32 cosY = Cosine(angle->vy);
+    s32 cosZ = Cosine(angle->vz);
+    s32 sinX = Sine(angle->vx);
+    s32 sinY = Sine(angle->vy);
+    s32 sinZ = Sine(angle->vz);
     s32 a = (cosZ * -sinY) >> 12;
     s32 b = (sinZ * -sinY) >> 12;
 

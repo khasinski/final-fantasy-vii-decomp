@@ -66,13 +66,6 @@ extern MagicSandParticle g_MagicStones[STONE_COUNT];
 extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
-extern s16* g_MagicPageTask;
-extern u_long g_MagicTexture[];
-extern u8 g_BattleTargetSlots[];
-extern u16 g_BattleSennkokuCandidateMask;
-
-MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
-void MagicSelectPage(void);
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
 
@@ -313,7 +306,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
         *(s32*)&line->r1 = 0;
         setlen(line, 4);
         addPrim(&g_cDb->ot[work->otz], line);
-        g_BattleSennkokuCandidateMask++; // left from debugging: counts the lines in a mask of the battle
+        g_BattleTrianglesDrawn++; // left from debugging: counts the lines with the triangles
         line++;
     }
     g_MagicPrimBuffer = line;
@@ -860,7 +853,7 @@ void MagicUpdateSandstorm(void) {
     effect->frame++;
 }
 
-void MagicStartSandstorm(void) {
+void MagicBeginAnimation(void) {
     MagicSandEffect* effect;
     s32 i;
 
@@ -888,8 +881,8 @@ void MagicStartSandstorm(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartSandstorm);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

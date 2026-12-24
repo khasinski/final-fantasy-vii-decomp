@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brand.h"
 
-extern u_long g_MagicTexture[];
-
 void MagicSpawnBrand(s32 target, s32 caster);
 void MagicUpdateSounds(void);
 

@@ -6,7 +6,6 @@
 
 typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c
 typedef struct MagicDropWork MagicDropWork; // of gospel_rain.c
-typedef struct MagicLightWork MagicLightWork; // of gospel_shafts.c
 
 extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_GospelBeamModel[];

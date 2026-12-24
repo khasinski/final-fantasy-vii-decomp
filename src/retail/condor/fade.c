@@ -31,9 +31,8 @@ s32 CondorDrawMap(u_long* ot) {
     bottom = 0x100 - (camY & 0xF0);
     fineX = camX & 0xF;
     top = camY & ~0xF;
-    // The first value of rest is not used: the second page computes it again. Certain: the original keeps ~0xF in a
-    // register and reads the camera again below, which a condition with a lost result explains. A guess: that it was
-    // the height of the second page, with the first one rounded up to tiles; other conditions give the same bytes.
+    // This value of rest is not used. The original has ~0xF in a register and reads the camera again below, which fits
+    // a test with ~0xF and two ways out whose result is lost; that it was about the second page is a guess.
     if (((bottom + 0xF) & ~0xF) < 0xE0) {
         rest = 0xE0 - bottom;
     } else {

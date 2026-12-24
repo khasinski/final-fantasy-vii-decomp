@@ -25,6 +25,6 @@ SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SP
 s16 g_MagicStreamLevel = 0;
 s16 g_MagicStreamScale = 0xA00;
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-u16 g_MagicBeamLevel = 0;
+s16 g_MagicBeamLevel = 0;
 VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
 ModelRenderDesc g_MagicBeam = {g_AwaBeamModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};

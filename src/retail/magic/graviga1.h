@@ -3,8 +3,7 @@
 
 #include "effect.h"
 
-// Demi 2: sparks fly to the target, where a halo, circling sparks and streaks of
-// light close in on it.
+// Demi 2: a light flies to the target, where halos flicker, sparks circle and streaks of light close in.
 typedef struct {
     s16 startFrame; // of a halo or a circle: also how far ahead of the others it is
     s16 frame;
@@ -17,7 +16,7 @@ typedef struct {
     u8 pad[4];
 } MagicGravityEffect;
 
-// A streak of light, from the start to the end and back.
+// A streak of light. It grows from the start to the end, then the start catches up.
 typedef struct {
     s16 startFrame;
     s16 frame;

@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect ito, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/ito.h"
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
@@ -19,5 +20,4 @@ static SPRITE_ANIM(2) s_SpitAnim = {
 s16 g_MagicTurn = 1;
 SpriteRenderDesc g_MagicSpit = {(SpriteAnim*)&s_SpitAnim, {96, 96, 96, SPRITE_POLY}};
 SpriteRenderDesc g_MagicWeb = {0, {128, 128, 128, SPRITE_POLY}};
-// The code uses the first 2.
 SpriteAnim* g_MagicWebFrames[3] = {&g_ItoWebAnim0, &g_ItoWebAnim1, &g_ItoWebAnim2};

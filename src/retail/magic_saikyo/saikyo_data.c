@@ -2,6 +2,7 @@
 // Animations, descriptors and settings of the effect saikyo.
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
+#include "../magic/saikyo.h"
 
 extern u_long g_SaikyoBlastModel[];
 extern u_long g_SaikyoBlastModel2[];
@@ -15,7 +16,6 @@ extern u_long g_SaikyoRockModel[];
 extern u_long g_SaikyoRockModel2[];
 extern u_long g_SaikyoRockModel3[];
 extern u_long g_SaikyoRockModel4[];
-extern s32 g_MagicWaveModel[];
 
 static SPRITE_ANIM(1) s_BlastGlowAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -84,7 +84,7 @@ SpriteAnim* g_MagicChipFrames[7] = {
     (SpriteAnim*)&s_ChipAnim5,
     (SpriteAnim*)&s_ChipAnim6,
 };
-s16 g_MagicFlashLevel = 0;
+s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicBlast = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 u_long* g_MagicBlastModels[8] = {
     g_SaikyoBlastModel, g_SaikyoBlastModel2, g_SaikyoBlastModel3, g_SaikyoBlastModel4, g_SaikyoBlastModel5,
@@ -93,8 +93,8 @@ u_long* g_MagicBlastModels[8] = {
 SpriteRenderDesc g_MagicBlastGlow = {(SpriteAnim*)&s_BlastGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBlastLevel = 16;
 SpriteRenderDesc g_MagicImpactExact = {(SpriteAnim*)&s_ImpactExactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicRock = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-u_long* g_MagicRockModels[4] = {g_SaikyoRockModel, g_SaikyoRockModel2, g_SaikyoRockModel3, g_SaikyoRockModel4};
+ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
+u_long* g_MagicShardModels[4] = {g_SaikyoRockModel, g_SaikyoRockModel2, g_SaikyoRockModel3, g_SaikyoRockModel4};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicWave = {
     g_MagicWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,

@@ -6,7 +6,6 @@
 extern VECTOR g_MagicSeedScale;
 extern ModelRenderDesc g_MagicSeed;
 extern ModelRenderDesc g_MagicSeedHalf;
-extern u8 g_BattleHitActor;
 
 void MagicDrawSeed(void) {
     MATRIX matrix;

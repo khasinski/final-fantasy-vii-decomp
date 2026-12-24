@@ -48,19 +48,18 @@ typedef struct {
 
 extern MagicRaiseEffect g_BattleEffectSlots[];
 extern u8 g_MagicEntryData[];
-extern u_long g_MagicTexture[];
 extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;
 extern SpriteRenderDesc g_MagicFeather;
-extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicCaster;
 extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
 extern MagicSavedLook g_MagicSavedLooks[10];
 
-void MagicSelectPage(void);
+#define RING ((ModelRenderDesc*)0x1F800000)
+
 void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);
 
@@ -94,7 +93,7 @@ void MagicDrawSmoke(void) {
     if (g_MagicVariant) {
         g_MagicSmoke.clut = VARIANT_CLUT;
     }
-    effect = (MagicSmokeEffect*)&g_BattleEffectSlots[g_BattleEffectCursor];
+    effect = (MagicSmokeEffect*)CURRENT_EFFECT;
     g_MagicSmoke.u = (effect->frame >> 1) * 32;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -272,7 +271,7 @@ void MagicBeginDeath(void) {
 }
 
 void MagicStartDeath(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleEffectRegister(MagicBeginDeath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
@@ -595,7 +594,7 @@ void MagicBeginRaise(void) {
 }
 
 void MagicStartRaise(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginRaise);
     g_MagicTargets = targets;

@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// Rays of light run in to the middle of the targets, fewer and fewer. Under them a ring opens and a dome of light swells
-// and rises away.
+// Rays of light run in to the middle of the targets, fewer and fewer. There a ring opens and a dome of light swells and
+// rises away.
 #define RAYS_START 20
 #define RAYS_END 80
 #define RAY_FRAMES 10
@@ -30,7 +30,6 @@ typedef struct {
 extern MagicGlowEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
-extern u_long g_MagicTexture[];
 
 extern SVECTOR g_MagicDomeRotation;
 extern ModelRenderDesc g_MagicDome;
@@ -194,7 +193,7 @@ void MagicUpdateGlow(void) {
         child->pos.vz = g_MagicCenter.vz;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);
             }

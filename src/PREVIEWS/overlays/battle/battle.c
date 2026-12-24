@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
+// The start of the overlay, the main loop of a battle, and the queue of the commands that the units have been given.
 #include "battle/battle_private.h"
 
 typedef struct {
@@ -204,7 +205,7 @@ void BATTLE_Main(void) {
                 (g_BattleWork.nextOrderToAssign[PRIORITY_REACTION] ==
                  g_BattleWork.nextOrderToExecute[PRIORITY_REACTION])) {
                 s32 enemyMask = g_BattleData.unitPresentMask & prevMask & ENEMY_TEAM_MASK;
-                if ((prevMask & ENEMY_TEAM_MASK) != enemyMask && enemyMask && BattleRunEscapeSequence()) {
+                if ((prevMask & ENEMY_TEAM_MASK) != enemyMask && enemyMask && BattleAskOtherParty()) {
                     break;
                 }
                 prevMask = g_BattleData.unitPresentMask;
@@ -246,33 +247,33 @@ void BATTLE_Main(void) {
 
 const BattleCmdDefault g_BattleCmdDefaults[38] = {
     {0, 0, 0},
-    {0x14, 0x11, 0}, // CMD_ATTACK
-    {0x1d, 0, 0}, // CMD_MAGIC
-    {0x1f, 0, 0}, // CMD_SUMMON
-    {0x21, 0x37, 0}, // CMD_ITEM
-    {0x22, 0, ACTION_NO_DAMAGE | ACTION_STEAL}, // CMD_STEAL
-    {0x26, 0, ACTION_NO_DAMAGE | ACTION_LONG_REACH | 0x400}, // CMD_SENSE
-    {0x21, 0x0a, 0}, // CMD_COIN
-    {0x21, 0x09, 0}, // CMD_THROW
-    {0x28, 0xb1, ACTION_MORPH}, // CMD_MORPH
-    {0x2a, 0x11, 0}, // CMD_DEATHBLOW
-    {0x2c, 0x90, 0}, // CMD_MANIPULATE
+    {ANIM_ATTACK, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), 0}, // CMD_ATTACK
+    {ANIM_MAGIC, 0, 0}, // CMD_MAGIC
+    {ANIM_SUMMON, 0, 0}, // CMD_SUMMON
+    {ANIM_USE_ITEM_ON_ENEMY, FORMULA_IDS(3, DMG_FORMULA_ITEM), 0}, // CMD_ITEM
+    {ANIM_STEAL, 0, ACTION_NO_DAMAGE | ACTION_STEAL}, // CMD_STEAL
+    {ANIM_SENSE, 0, ACTION_NO_DAMAGE | ACTION_LONG_REACH | 0x400}, // CMD_SENSE
+    {ANIM_USE_ITEM_ON_ENEMY, FORMULA_IDS(0, DMG_FORMULA_COIN), 0}, // CMD_COIN
+    {ANIM_USE_ITEM_ON_ENEMY, FORMULA_IDS(0, DMG_FORMULA_THROW), 0}, // CMD_THROW
+    {ANIM_MORPH, FORMULA_IDS(11, DMG_FORMULA_PHYSICAL), ACTION_MORPH}, // CMD_MORPH
+    {ANIM_DEATHBLOW, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), 0}, // CMD_DEATHBLOW
+    {ANIM_MANIPULATE, FORMULA_IDS(9, DMG_FORMULA_NONE), 0}, // CMD_MANIPULATE
     {0, 0, 0}, // CMD_MIME
-    {0x1e, 0, 0}, // CMD_ENEMY_SKILL
+    {ANIM_ENEMY_SKILL, 0, 0}, // CMD_ENEMY_SKILL
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0},
-    {0x24, 0x11, ACTION_STEAL}, // CMD_MUG
-    {0, 0x11, ACTION_NO_DAMAGE}, // CMD_CHANGE
+    {ANIM_MUG, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_STEAL}, // CMD_MUG
+    {0, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_NO_DAMAGE}, // CMD_CHANGE
     {0, 0, 0}, // CMD_DEFEND
     {0, 0, 0}, // CMD_LIMIT
-    {0x1d, 0, 0}, // CMD_W_MAGIC
-    {0x1f, 0, 0}, // CMD_W_SUMMON
-    {0x21, 0, 0}, // CMD_W_ITEM
-    {0x15, 0x11, 0}, // CMD_SLASH_ALL
-    {0x16, 0x11, ACTION_KEEP_CAMERA}, // CMD_2X_CUT
-    {0x1c, 0x11, ACTION_NO_DAMAGE}, // CMD_FLASH
-    {0x18, 0x11, ACTION_KEEP_CAMERA}, // CMD_4X_CUT
+    {ANIM_MAGIC, 0, 0}, // CMD_W_MAGIC
+    {ANIM_SUMMON, 0, 0}, // CMD_W_SUMMON
+    {ANIM_USE_ITEM_ON_ENEMY, 0, 0}, // CMD_W_ITEM
+    {ANIM_SLASH_ALL, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), 0}, // CMD_SLASH_ALL
+    {ANIM_2X_CUT, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_KEEP_CAMERA}, // CMD_2X_CUT
+    {ANIM_FLASH, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_NO_DAMAGE}, // CMD_FLASH
+    {ANIM_4X_CUT, FORMULA_IDS(1, DMG_FORMULA_PHYSICAL), ACTION_KEEP_CAMERA}, // CMD_4X_CUT
     {0, 0, 0},
     {0, 0, 0},
     {0, 0, 0},
@@ -280,7 +281,7 @@ const BattleCmdDefault g_BattleCmdDefaults[38] = {
     {0, 0, 0}, // CMD_ENEMY_ATTACK
     {0, 0, 0}, // CMD_SHOW_MESSAGE
     {0, 0, 0}, // CMD_RUN_SCRIPT
-    {0x2e, 0x04, 0}, // CMD_POISON_TICK
+    {ANIM_HURT, FORMULA_IDS(0, DMG_FORMULA_MAX_PERCENT), 0}, // CMD_POISON_TICK
     {0, 0, 0}, // CMD_WAIT_MESSAGES
     {0, 0, 0}, // CMD_KO
 };
@@ -500,8 +501,8 @@ void BattleCmdScriptDispatch(BattleActionEntry* entry) {
     if (g_BattleWork.turn[unitSlot].miscFlags & BATTLE_MISC_LUCKY7) {
         g_BattleWork.turn[unitSlot].miscFlags &= ~BATTLE_MISC_LUCKY7;
         if (g_BattleWork.turn[unitSlot].prevHP == LUCKY_7777) {
-            g_BattleWork.lucky7777StringID = BATTLE_TEXT_LUCKY_7777;
-            g_BattleWork.lucky7777ActionParam = 47;
+            g_BattleWork.bannerStringId = BATTLE_TEXT_LUCKY_7777;
+            g_BattleWork.bannerFramesLeft = 47;
         }
     }
 
@@ -731,7 +732,7 @@ s32 BattleExecuteQueuedActions(s32 numPriorities) {
 
                 if (priority >= PRIORITY_LIMIT) {
                     if (g_BattleWork.turn[unitSlot].atbIncrement == 0) {
-                        g_BattleWork.subActionSlots[unitSlot] = g_BattleWork.currentAction;
+                        g_BattleWork.delayedActions[unitSlot] = g_BattleWork.currentAction;
                         break;
                     }
 
@@ -847,14 +848,14 @@ void BattleAttemptStealFromEnemy(void) {
 
     if (g_CurrentAction->targetEnemyTypeIndex != -1) {
         SceneEnemy* enemy = &g_BattleWork.enemy[g_CurrentAction->targetEnemyTypeIndex];
-        if (BattleGetRndItemIdForSteal(enemy, ITEM_RATE_STEAL, 1, 0) != 0xFFFF &&
+        if (BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 1, 0) != 0xFFFF &&
             !(g_BattleWork.turn[targetSlot].miscFlags & BATTLE_MISC_UNSTEALABLE)) {
             s32 levelDiff = g_CurrentAction->characterLevel + 40 - g_CurrentAction->targetLevel;
             if (g_BattleWork.turn[g_CurrentAction->actorSlot].accessoryEffectId == ACCESSORY_EFFECT_SNEAK_GLOVE &&
                 levelDiff < 100) {
                 levelDiff = 100;
             }
-            itemId = BattleGetRndItemIdForSteal(enemy, ITEM_RATE_STEAL, 0, levelDiff * 512 / 100);
+            itemId = BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 0, levelDiff * 512 / 100);
             if (itemId == 0xFFFF) {
                 textId = BATTLE_TEXT_STEAL_FAILED;
             } else {

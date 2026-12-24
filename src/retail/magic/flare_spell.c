@@ -3,9 +3,7 @@
 
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTarget;
-extern s16* g_MagicPageTask;
 
 void MagicStartExplosion(void) {
     MagicFlareEffect* effect;
@@ -25,14 +23,14 @@ void MagicStartExplosion(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareShell)];
         child->pos = ring->pos;
         child->angle = 0;
-        child->tilt = 0;
+        child->phase = 0;
         child->spin = -0x80;
         child->size = 0;
         child->growth = (effect->size << 12) / 17200;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareOuterShell)];
         child->pos = ring->pos;
         child->angle = 0;
-        child->tilt = 0;
+        child->phase = 0;
         child->spin = -0x40;
         child->size = 0;
         child->growth = (effect->size << 12) / 23600;
@@ -40,7 +38,7 @@ void MagicStartExplosion(void) {
         child->pos = ring->pos;
         child->pos.vy = -(effect->size >> 1);
         child->angle = 0;
-        child->tilt = 0;
+        child->phase = 0;
         child->spin = -0x80;
         child->size = 0;
         child->growth = (effect->size << 12) / 18000;
@@ -48,7 +46,7 @@ void MagicStartExplosion(void) {
         child->pos = ring->pos;
         child->pos.vy = -(effect->size >> 1);
         child->angle = 0;
-        child->tilt = 0x200;
+        child->phase = 0x200;
         child->spin = -0x40;
         child->size = 0;
         child->growth = (effect->size << 12) / 19200;
@@ -71,7 +69,7 @@ void MagicUpdateFlare(void) {
     SVECTOR rotation;
     SVECTOR offset;
     MATRIX matrix;
-    s32 radius;
+    s32 radius; // later the index of a spark: with a variable of its own the code differs
     s32 i;
     s16 level;
 
@@ -79,7 +77,7 @@ void MagicUpdateFlare(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    // Sparks gather around the target...
+    // Sparks fly from all sides into the target...
     if (effect->frameIndex < FLARE_SPARK_COUNT) {
         spark = (MagicFlareSpark*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlareSpark)];
         rotation.vx = g_MagicSparkPitch[effect->frameIndex];
@@ -97,7 +95,7 @@ void MagicUpdateFlare(void) {
         spark->velocity.vx = (effect->pos.vx - offset.vx) / 8;
         spark->velocity.vy = (effect->pos.vy - offset.vy) / 8;
         spark->velocity.vz = (effect->pos.vz - offset.vz) / 8;
-        spark->roll = -(effect->size >> 2);
+        spark->depthBias = -(effect->size >> 2);
         spark->outward = 0;
         effect->frameIndex++;
     }
@@ -132,7 +130,7 @@ void MagicUpdateFlare(void) {
             spark->velocity.vx = (offset.vx - effect->pos.vx) / 21;
             spark->velocity.vy = (offset.vy - effect->pos.vy) / 21;
             spark->velocity.vz = (offset.vz - effect->pos.vz) / 21;
-            spark->roll = 0;
+            spark->depthBias = 0;
             spark->size = rand() % 0x1C00 + 0x400;
             spark->outward = 1;
             effect->frameIndex++;
@@ -168,7 +166,7 @@ void MagicUpdateFlare(void) {
     effect->frame++;
 }
 
-void MagicStartFlare(void) {
+void MagicBeginAnimation(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 
@@ -191,9 +189,9 @@ void MagicStart(s32 targets) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
             count++;
             if (count == 1) {
@@ -201,6 +199,6 @@ void MagicStart(s32 targets) {
             }
         }
     }
-    BattleEffectRegister(MagicStartFlare);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x174);
 }

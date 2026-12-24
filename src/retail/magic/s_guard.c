@@ -36,8 +36,6 @@ extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern SpriteRenderDesc g_MagicParticleSprite;
 extern SpriteRenderDesc g_MagicShard;
 
-void BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* matrix);
-
 void MagicDrawParticles(void) {
     MagicGuardEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = (MATRIX*)0x1F800000;

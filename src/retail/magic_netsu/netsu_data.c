@@ -48,7 +48,7 @@ static SPRITE_ANIM_OF(1, 4) s_WaveGlowAnim = {
     },
 };
 
-s16 g_MagicFlashLevel = 0;
+s16 g_MagicFlareLevel = 0;
 ModelRenderDesc g_MagicOrb = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicOrbModels[10] = {
     g_NetsuOrbModel1, g_NetsuOrbModel2, g_NetsuOrbModel3, g_NetsuOrbModel4, g_NetsuOrbModel5, g_NetsuOrbModel6,

@@ -32,7 +32,6 @@ extern s32 g_MagicStarFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicStar;
 extern SVECTOR g_MagicTurn;
 extern VECTOR g_MagicNeedleScale;
-extern u8 g_BattleHitActor;
 extern u_long g_MagicNeedleTexture[];
 extern u_long g_MagicPuffTexture[];
 extern u_long g_MagicCactusTexture[];
@@ -94,7 +93,7 @@ void MagicDrawStar(void) {
 void MagicDrawNeedle(void) {
     MATRIX matrix;
     MATRIX view;
-    ModelRenderDesc desc = {(s32*)NEEDLE_MODEL, 0, 0, 0x80, 0x20, 0};
+    ModelRenderDesc desc = {(s32*)NEEDLE_MODEL, 0, 0, 0x80, BLEND_ADD, 0};
     SVECTOR rotation;
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     s16 angle;
@@ -139,7 +138,7 @@ void MagicDrawNeedle(void) {
     }
 }
 
-// Thirty needles leave the caster at once, in a cone that is narrow at its tip.
+// Thirty needles leave the caster at once, in a swarm that is long in the middle and thin at its edge.
 void MagicUpdatePath(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     MagicNeedleEffect* child;
@@ -213,5 +212,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicNeedleTexture, 0, 0, 0);
     BattleSetLoadTimToVram(g_MagicCactusTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnPath);
-    BattlePlaySoundAtActor(0x63, caster, 0x40);
+    BattlePlaySoundAtActor(0x63, caster, AKAO_PAN_CENTER);
 }

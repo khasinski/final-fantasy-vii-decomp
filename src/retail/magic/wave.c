@@ -14,13 +14,12 @@ typedef struct {
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
 
-void BattleQueueTargetImpact(u32 target);
 void MagicDrawWave(void);
 void MagicDrawSequence(void);
 
 // Darken the stage, roll the wave in and splash every target as it passes.
 void MagicUpdateWave(void) {
-    MagicWaveEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    MagicWaveEffect* effect = CURRENT_EFFECT;
     MagicWaveEffect* splash;
     s16 i;
 

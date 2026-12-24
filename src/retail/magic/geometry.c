@@ -6,9 +6,10 @@
 #define FIXED_ONE 4096
 #define FIXED_MUL(a, b) (((a) * (b)) >> 12)
 
-// The cross product supplies both the rotation axis and the sine of the angle.
+// The angle and the axis of the rotation from one unit vector to another. The cross product gives the axis and the
+// sine.
 s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis) {
-    VECTOR unused; // The original stack frame reserves a further 16 bytes.
+    VECTOR unused; // the original reserves this space
     s32 dot;
     s32 angle;
 
@@ -19,7 +20,7 @@ s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis) {
     return angle;
 }
 
-// Rodrigues' rotation formula. Shift each product before the next multiply.
+// The matrix that turns by `angle` about `axis`, a unit vector (Rodrigues' rotation formula).
 void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis) {
     s32 sine = rsin(angle);
     s32 cosine = rcos(angle);
@@ -42,6 +43,7 @@ void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis) {
     matrix->m[2][2] = zz + FIXED_MUL(FIXED_ONE - zz, cosine);
 }
 
+// Moves the point along the normal onto the plane through `origin`.
 void MagicProjectOntoPlane(SVECTOR* point, SVECTOR* origin, VECTOR* normal) {
     VECTOR delta;
     s32 distance;
@@ -55,7 +57,7 @@ void MagicProjectOntoPlane(SVECTOR* point, SVECTOR* origin, VECTOR* normal) {
     point->vz -= FIXED_MUL(distance, normal->vz);
 }
 
-// Signed distance to the plane along the negative Y axis.
+// How far the plane through `origin` lies above the point (negative: below it).
 s16 MagicVerticalDistance(SVECTOR* point, SVECTOR* origin, VECTOR* normal) {
     VECTOR up;
     s32 start;

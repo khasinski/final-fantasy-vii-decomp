@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// The orb over the caster, what rises from the ground, or the controller.
+// The orb over the middle of the battlefield, what rises from the ground, or the controller.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -16,9 +16,8 @@ typedef struct {
 
 extern MagicHeatEffect g_BattleEffectSlots[];
 extern s16 g_MagicTargets;
-extern u_long g_MagicTexture[];
 
-void MagicUpdateFlash(void);
+void MagicDrawFlare(void);
 void MagicDrawOrb(void);
 void MagicDrawSwirl(void);
 void MagicDrawSpark(void);

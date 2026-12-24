@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "heart2.h"
 
-void BattleModelDeactivate(u8 actor);
-
 #define START_DELAY 90
 #define SPARKLE_SPAWN_FRAMES 30
 #define IMPACT_FRAME 20
@@ -12,33 +10,13 @@ void BattleModelDeactivate(u8 actor);
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCaster;
 extern s32 g_MagicFirstTarget;
-extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicRadius;
 extern s32 g_MagicSparkleMinScale;
 extern s32 g_MagicSparkleMaxScale;
 extern SVECTOR g_MagicCenter;
 extern u16 g_MagicPalette[16];
 
-// The victim shrinks into the light. Then its model is put back in place and switched off.
-void MagicUpdateDying(void) {
-    MagicHeartEffect* effect = CURRENT_EFFECT;
-
-    if (g_BattlePaused) {
-        return;
-    }
-    if (effect->frame >= DYING_FRAMES) {
-        g_BattleModels[effect->target].rootTrans = effect->pos;
-        g_BattleModels[effect->target].scale = effect->scale;
-        BattleModelDeactivate(effect->target);
-        effect->startFrame = EFFECT_DONE;
-        return;
-    }
-    g_BattleModels[effect->target].scale = effect->scale + -effect->scale * effect->frame / DYING_FRAMES;
-    g_BattleModels[effect->target].rootTrans.vx += effect->velocity.vx;
-    g_BattleModels[effect->target].rootTrans.vy += effect->velocity.vy;
-    g_BattleModels[effect->target].rootTrans.vz += effect->velocity.vz;
-    effect->frame++;
-}
+void MagicUpdateDying(void);
 
 void MagicUpdateHeart(void) {
     MagicHeartEffect* effect = CURRENT_EFFECT;

@@ -10,10 +10,7 @@ extern s32 g_MagicLandingDust; // every 256 make a cloud
 extern s32 g_MagicLeavingDust;
 extern s32 g_MagicFirstDust;
 extern s32 g_MagicSecondDust;
-extern u_long g_MagicTexture[];
 extern s16 g_MagicCameraScript[];
-extern u8 g_BattleMenuLocked;
-extern u8 g_BattleCameraPlacement;
 
 void MagicSpawnShake(s32 strength, s32 rise, s32 hold, s32 fall);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);

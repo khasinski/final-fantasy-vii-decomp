@@ -1,7 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
+#include "effect_data.h"
+#include "effect_prims.h"
 
-// The texture is the picture of the ground that MagicDrawGroundWave took.
+// The texture is the picture of the ground that MagicCopyGround took.
 void MagicInitWaveGrid(void) {
     s32 i;
     s32 j;
@@ -27,7 +29,7 @@ void MagicInitWaveGrid(void) {
             angle = j << 8;
             nextAngle = (j + 1) << 8;
             for (k = 0; k < 2; k++) {
-                *(u32*)&quad->prims[k].tag = 0x09000000;
+                *(u32*)&quad->prims[k].tag = PRIM_LENGTH(9);
                 quad->prims[k].u0 = ((radius * rsin(angle)) >> 12) + 128;
                 quad->prims[k].v0 = ((radius * rcos(angle)) >> 12) + 128;
                 quad->prims[k].u1 = ((radius * rsin(nextAngle)) >> 12) + 128;
@@ -36,7 +38,7 @@ void MagicInitWaveGrid(void) {
                 quad->prims[k].v2 = ((outerRadius * rcos(angle)) >> 12) + 128;
                 quad->prims[k].u3 = ((outerRadius * rsin(nextAngle)) >> 12) + 128;
                 quad->prims[k].v3 = ((outerRadius * rcos(nextAngle)) >> 12) + 128;
-                quad->prims[k].tpage = 0x12C;
+                quad->prims[k].tpage = TPAGE(2, 1, 768, 0);
             }
         }
     }
@@ -86,7 +88,7 @@ void MagicUpdateWave(void) {
 
     if (frame < WAVE_DELAY) {
         if (frame == 0) {
-            MagicDrawGroundWave();
+            MagicCopyGround();
             MagicInitWaveGrid();
         }
     } else {
@@ -112,7 +114,7 @@ void MagicUpdateWave(void) {
         }
         SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
         DpqColor(&g_MagicWaveColor, g_BattleStageFade, &color);
-        *(u32*)&color = (*(u32*)&color & 0xFFFFFF) | 0x2C000000;
+        *(u32*)&color = (*(u32*)&color & 0xFFFFFF) | PRIM_POLY_FT4 << 24;
         SetRotMatrix(&g_MagicView);
         SetTransMatrix(&g_MagicView);
         for (i = 0; i < KUJATA_WAVE_RINGS; i++) {

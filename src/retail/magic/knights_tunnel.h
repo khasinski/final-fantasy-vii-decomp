@@ -15,7 +15,7 @@ typedef struct {
     s16 speed;
     s16 startZ;
     s16 segments;
-    s16 style; // KnightTunnelStyle
+    s16 style; // 0 to 2: g_MagicTunnelA, B, C
     s16 startScroll;
 } KnightTunnel;
 

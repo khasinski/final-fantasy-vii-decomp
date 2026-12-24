@@ -7,8 +7,6 @@
 #define HIT_FRAME 78
 #define ATTACK_FRAMES 84
 
-extern MagicAltemaEffect* g_MagicPageTask;
-extern u_long g_MagicTexture[];
 extern s32 g_MagicTargets;
 extern s16 g_MagicStageFade;
 extern s16 g_MagicPatternX[];
@@ -139,7 +137,7 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
         child->u.glow.size = 0;
         child->u.glow.growth = 18;
-        child->u.glow.pad16 = 0;
+        child->u.glow.unused16 = 0;
         bands = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBands)];
         bands->u.bands.color = 0;
         bands->u.bands.colorStep = 0x242424;
@@ -148,15 +146,15 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
     BattleEffectRegister(MagicUpdateAttack);
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x136, 0x137);
 }

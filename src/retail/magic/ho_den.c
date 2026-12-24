@@ -14,7 +14,6 @@ extern ModelRenderDesc g_MagicBolt;
 extern VECTOR g_MagicBoltScale;
 extern SVECTOR g_MagicBoltRotation;
 extern u16 g_MagicBoltLevel;
-extern u_long* g_MagicBoltModels[BOLT_MODELS];
 
 void MagicDrawFlash(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
@@ -77,7 +76,7 @@ void MagicDrawBall(void) {
     }
 }
 
-// Grows until it reaches the target, then fades.
+// Grows all the time, and fades once it has reached the target.
 void MagicDrawBolt(void) {
     MATRIX matrix;
     MATRIX view;

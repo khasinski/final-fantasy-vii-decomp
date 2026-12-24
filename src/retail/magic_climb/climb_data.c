@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect climb, after its pictures and models.
 #include "../magic/effect_data.h"
-#include "../magic/wpsi.h"
-
-typedef struct MagicFlashWork MagicFlashWork; // of climb.c
+#include "../magic/climb.h"
 
 extern SpriteAnim g_MagicFlashFrames;
 

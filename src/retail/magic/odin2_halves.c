@@ -19,7 +19,6 @@ extern s32 g_MagicHalfColor;
 extern s32 g_MagicHalfFade;
 
 void MagicDrawUnitPicture(s32 actor, RECT* rect, SVECTOR* place);
-void BattleModelDeactivate(u8 actor);
 
 // The picture of the target, cut in two along a line.
 void MagicInitHalves(SVECTOR* pos, s32 slope) {

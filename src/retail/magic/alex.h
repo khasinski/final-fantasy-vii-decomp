@@ -1,12 +1,7 @@
 #ifndef RETAIL_MAGIC_ALEX_H
 #define RETAIL_MAGIC_ALEX_H
 
-#include "effect.h"
-
-typedef struct {
-    s32 byteSize;
-    SVECTOR verts[1];
-} AlexVertBuf;
+#include "vertex_morph.h"
 
 typedef struct {
     s16 state;
@@ -18,7 +13,7 @@ typedef struct {
 } AlexSubSlot;
 
 typedef struct {
-    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model
+    s16 state; // EFFECT_DONE ends the effect; of a piece of the ground: its model, of a beam: the eye
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -71,17 +66,15 @@ typedef struct {
 #define SUB_EFFECT_COUNT 200
 
 extern AlexEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
 
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // turned to the targets, behind or before them
 extern SVECTOR g_MagicPlaceAngle;
 extern s32 g_MagicTargets;
-extern u_long g_MagicTexture[];
 extern SVECTOR g_MagicCracks[CRACK_COUNT][3];
 
 // The pit: the ground sinks from pose to pose. It has its own ordering table and lies behind everything.
-extern AlexVertBuf g_MagicPitModel;
+extern MagicVertexList g_MagicPitModel;
 extern SVECTOR* g_MagicPitPoses[PIT_POSES];
 extern SVECTOR g_MagicPitDeltas[];
 extern ModelRenderDesc g_MagicPitModelDesc;
@@ -99,15 +92,9 @@ extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
 extern AlexModelWork* g_MagicDebrisWork;
-extern s16 g_BattleEffectCount;
 
-#define WHITEOUT_FRAMES 12
-extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
-
-void MagicCalcMorphDeltas(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas);
-void MagicApplyMorph(AlexVertBuf* model, SVECTOR* target, SVECTOR* deltas, s32 progress);
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);
-void MagicDrawGroundWave(void);
+void MagicCopyGround(void);
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depthBias); // the scale is s32 in sprite.c
 void MagicClearSubEffects(void);
 AlexSubSlot* MagicNewSubEffect(void (*update)());
@@ -131,6 +118,9 @@ void MagicDrawWhiteout(void);
 void MagicUpdateRubble(void);
 void MagicDrawCracks(void);
 void MagicRaiseAlexander(void);
+#define WHITEOUT_FRAMES 12
+extern SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES];
+
 void MagicUpdateAlexander(void);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 

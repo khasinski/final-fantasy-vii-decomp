@@ -8,8 +8,6 @@ extern VECTOR g_MagicStatueScale;
 extern ModelRenderDesc g_MagicStatue;
 extern s32* g_MagicStatueModels[8];
 
-MATRIX* RotMatrixX(long r, MATRIX* m);
-
 // Sparks circle down around the target.
 void MagicUpdateSparks(void) {
     MagicStoneEffect* effect = CURRENT_EFFECT;
@@ -48,21 +46,7 @@ void MagicInitShards(void) {
     }
 }
 
-// The shards fly up, fall and bounce at the height they started from.
-void MagicMoveShards(void) {
-    s16 i;
-
-    for (i = 0; i < SHARD_COUNT; i++) {
-        g_MagicShardOffsets[i].vx += g_MagicShardVelocities[i].vx;
-        g_MagicShardOffsets[i].vy += g_MagicShardVelocities[i].vy;
-        g_MagicShardOffsets[i].vz += g_MagicShardVelocities[i].vz;
-        g_MagicShardVelocities[i].vy += 20;
-        if (g_MagicShardOffsets[i].vy > 0) {
-            g_MagicShardOffsets[i].vy = 0;
-            g_MagicShardVelocities[i].vy = -g_MagicShardVelocities[i].vy;
-        }
-    }
-}
+#include "shards_move.c"
 
 // The target turns to stone, and the stone breaks.
 void MagicDrawStatue(void) {

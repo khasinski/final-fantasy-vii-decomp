@@ -10,7 +10,6 @@ typedef struct {
 } MagicShakeEffect;
 
 extern MagicShakeEffect g_BattleEffectSlots[];
-extern SVECTOR g_BattleCameraPos;
 extern MagicShakeEffect* g_MagicShakeEffect;
 
 void MagicShakeView(void) {

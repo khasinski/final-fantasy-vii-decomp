@@ -17,7 +17,6 @@ typedef struct {
 extern MagicShotEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicShot;
 extern s16 g_MagicShotScales[];
-extern u8 g_BattleHitActor;
 extern u_long g_MagicShotTexture[];
 extern u_long g_MagicImpactTexture[];
 

@@ -9,12 +9,16 @@
 // Engine services and overlay buffers most effects use. Each unit still lays out its own
 // g_BattleEffectSlots entry.
 extern void* g_MagicPrimBuffer;
+extern s32* g_MagicPageTask; // the slot of the task that gives the page, see START_PAGE_TASK
 extern CVECTOR g_BattleStageFarColor;
-extern s16 g_BattleDetachedCursor;
-extern SVECTOR g_BattleCameraTarget;
-extern u8 g_BattleStageHideFlags;
+extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+// The primitives of an effect are written into two pages in turn. Its first task gives the page of each frame:
+// MagicSelectPage takes the one of the display buffer, MagicFlipPage counts for itself in its own slot.
+#define START_PAGE_TASK()                                                                                              \
+    (g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)])
 
 // Place and turn of a model
 #define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
@@ -59,19 +63,18 @@ typedef struct {
         g_BattleStageFade = level;                                                                                     \
     } while (0)
 
-s32 BattleEffectRegister(void (*callback)(void));
-s32 BattleDetachedRegister(void (*callback)(void));
-void BattleFixedPointRampInit(s32 frames);
-void BattleFixedPointRampReconfigure(s32 frames);
+// MagicStart, MagicCardResolve and the callbacks for each target always get (targets or target, caster), also where
+// a function needs only one of them.
 void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
 void BattlePlaySoundAtActor(); // called without a prototype
-void BattleWaitCdrom(void);
-void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
-void BattleAddDrawModePrim(u_long* ot, u16 tpage);
+void BattleMatrixOrthonormalize(MATRIX* m);
 u_long* BattleAddScreenFlash(); // called without a prototype
 void MagicFlipPage(void);
+void MagicSelectPage(void);
 void MagicDrawImpact(void);
 void MagicDrawImpactExact(void);
+s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
+void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 #endif

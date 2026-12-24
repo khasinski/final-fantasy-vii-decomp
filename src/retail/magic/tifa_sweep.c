@@ -23,19 +23,19 @@ void MagicDrawSweepTrail(void) {
         ctx->center.vx = -170;
         ctx->center.vy = 0;
         ctx->center.vz = SWEEP_DEPTH;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
                             &middlePoints[middle->write]);
         MagicTrailPush(middle, &middlePoints[middle->write]);
         ctx->center.vx = -110;
         ctx->center.vy = -120;
         ctx->center.vz = SWEEP_DEPTH;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
                             &leftPoints[left->write]);
         MagicTrailPush(left, &leftPoints[left->write]);
         ctx->center.vx = -110;
         ctx->center.vy = 120;
         ctx->center.vz = SWEEP_DEPTH;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center,
                             &rightPoints[right->write]);
         MagicTrailPush(right, &rightPoints[right->write]);
     }
@@ -76,7 +76,7 @@ void MagicUpdateBeatRush(void) {
         ctx->center.vx = 0;
         ctx->center.vy = 0;
         ctx->center.vz = -300;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center, &added->hit.pos);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &ctx->center, &added->hit.pos);
         added->hit.pos.vx += rand() % 100 - 50;
         added->hit.pos.vy += rand() % 100 - 50;
         added->hit.pos.vz += rand() % 100 - 50;
@@ -107,7 +107,7 @@ void MagicUpdateBeatRush(void) {
         MagicNewTrail(7);
     }
     if (effect->frame == 5 || effect->frame == 12) {
-        BattleSpawnPartFlickerEffect(g_MagicCaster);
+        BattleSpawnFootDust(g_MagicCaster);
         if (effect->frame == 12) {
             BattleQueueTargetImpact(effect->target);
         }

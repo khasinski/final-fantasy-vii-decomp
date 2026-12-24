@@ -62,7 +62,6 @@ typedef union {
 
 extern SpriteAnim g_MagicSparkFrames;
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
-extern MagicLamuEffect* g_MagicShake;
 extern BattleSpriteDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicArc;
 extern VECTOR g_MagicArcScale;
@@ -72,9 +71,7 @@ extern ModelRenderDesc g_MagicGround;
 extern MATRIX g_MagicGroundMatrix;
 extern SpriteRenderDesc g_MagicOrb;
 extern SVECTOR g_MagicGroundSteps[GROUND_VERTEX_COUNT];
-extern SVECTOR g_BattleCameraPos;
 
-extern u_long g_MagicTexture[];
 extern SpriteAnim g_MagicCoronaA;
 extern SpriteAnim g_MagicCoronaB;
 extern SpriteAnim g_MagicFlashFrames;

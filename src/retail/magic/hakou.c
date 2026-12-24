@@ -33,8 +33,6 @@ extern VECTOR g_MagicSmokeScale;
 extern MATRIX* g_MagicSmokeMatrix;
 extern u8 g_MagicSmokeFrames[];
 
-void BattleMatrixOrthonormalize(MATRIX* m);
-
 // The ground torn up on both sides of the wave.
 void MagicDrawWake(void) {
     SVECTOR left = {0, 0, 0x200};

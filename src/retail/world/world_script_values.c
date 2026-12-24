@@ -20,7 +20,7 @@ enum {
     VALUE_PLAYER_MODEL,
     VALUE_CHOCOBO_RATING,
     VALUE_CHOCOBO_FOUGHT,
-    VALUE_ESCAPED,
+    VALUE_ZOLOM_PASSED,
     VALUE_ANSWER,
     VALUE_GROUND_EVENT,
     VALUE_LEADER,
@@ -64,28 +64,17 @@ typedef struct {
     u16 kind; // the opcode which pushed it: a literal or one of the memory banks
 } WorldScriptValue;
 
-typedef struct {
-    u16 id;
-    u16 start;
-} WorldScriptFunction;
-
-typedef struct {
-    WorldScriptFunction functions[256]; // sorted by the id
-    u16 code[0x3600];
-} WorldScripts;
-
 extern WorldScripts* g_WorldScripts;
 extern WorldScriptValue* g_WorldScriptStack;
 extern WorldScriptValue g_WorldScriptValues[];
 extern u8* g_WorldScriptBanks[4];
 extern u8 g_WorldScriptMemory[64];
 
-s16 WmDialogGetAskResult(void);
 s32 WmGetCamViewAndMode(void);
 s32 WmGetDistanceToActivePoint(VECTOR* position);
 s32 WorldGetChocoboRating(void);
 s32 WorldGetExitField(void);
-s32 WorldGetExitValue(void);
+s32 WorldGetExitKind(void);
 s32 WorldIsChocoboFought(void);
 s32 WorldZolomHasPassed(void);
 
@@ -294,7 +283,7 @@ s32 WmScriptPopStack(void) {
             result = (g_WorldActiveActor->direction >> 4) & 0xFF;
             break;
         case VALUE_ENTER:
-            result = WorldGetExitValue();
+            result = WorldGetExitKind();
             break;
         case VALUE_ENTER_FIELD:
             result = WorldGetExitField();
@@ -314,7 +303,7 @@ s32 WmScriptPopStack(void) {
         case VALUE_CHOCOBO_FOUGHT:
             result = WorldIsChocoboFought();
             break;
-        case VALUE_ESCAPED:
+        case VALUE_ZOLOM_PASSED:
             result = WorldZolomHasPassed();
             break;
         case VALUE_ANSWER:

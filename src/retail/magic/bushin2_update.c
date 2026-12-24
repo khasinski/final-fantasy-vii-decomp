@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
-#include "weapon_model.h"
 
 #define ROUNDS_START 42
 #define WEAPON_HAND 11 // of boneIndices
@@ -19,17 +18,8 @@
 #define BURST_FADE_FRAME 32
 #define FLASH_FRAMES 20
 
-#define ACTOR_HIDDEN 2
-#define ACTOR_VISIBLE_MASK 0xFFFC // for the flags: clears ACTOR_HIDDEN and the bit below it
 #define ROLL_UPRIGHT (-1) // the ring stands instead of being turned
 
-typedef struct {
-    u8 pad0[0xC];
-    s16 flags;
-    u8 padE[0x66];
-} MagicActorState;
-
-extern MagicActorState g_BattleActorStates[];
 extern ModelRenderDesc g_MagicBurst;
 extern s16 g_MagicBurstFade;
 extern s16 g_MagicFlashLevel;
@@ -39,8 +29,6 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicBeside;
 extern s16 g_MagicTargetAngle;
 extern s16 g_MagicTarget;
-
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s16 length, s32 color, s16 fadeFrames, s32 duration);
 
 // Shines below the caster and sends out rays in random directions.
 void MagicDrawBurst(void) {
@@ -116,7 +104,7 @@ void MagicUpdateBushin(void) {
     MATRIX matrix;
     SVECTOR rotation;
     SVECTOR offset;
-    s32 flag;
+    long flag;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* child;
     BattleEvent* event;
@@ -139,10 +127,10 @@ void MagicUpdateBushin(void) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, 0x1A);
     }
     if (effect->frame == 18 || effect->frame == 185 || effect->frame == 245) {
-        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_HIDDEN;
+        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
     }
     if (effect->frame == 60 || effect->frame == 235 || effect->frame == 270) {
-        g_BattleActorStates[g_MagicCaster].flags &= ACTOR_VISIBLE_MASK;
+        g_BattleActorStates[g_MagicCaster].flags &= ~(ACTOR_FROZEN | ACTOR_DRAW_LAST);
     }
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinPillar)];

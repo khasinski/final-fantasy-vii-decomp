@@ -2,8 +2,8 @@
 //! JP: PSYQ=3.3 CC1=2.7.2 UNROLL=true FORCE_ADDR=true
 //! JP_INT,PAL_FR,PAL_DE,PAL_ES: PSYQ=4.0 CC1=2.7.2 O=0 g=false gcoff=false
 
-#include "chocobo_retail.h"
 #include <libetc.h>
+#include "chocobo_retail.h"
 
 #define MODEL_SCALE 640
 
@@ -19,7 +19,7 @@ void ChocoboInitModels(FieldModelData* data, s32 course) {
         g_ChocoboNextPacket = (u8*)(CHOCOBO_MODEL_ADDRESS + COURSE_A_MODELS_SIZE);
     }
     *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
-    *(u32*)getScratchAddr(0x80) = 1;
+    *getScratchAddr(0x80) = 1;
     for (i = 0; i < NUM_CHOCOBO; i++) {
         g_ChocoboRacers[i].mountModel = i;
         model = &data->models[i];

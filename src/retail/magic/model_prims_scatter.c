@@ -77,7 +77,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
             s16 code;
 
             gte_avsz3();
-            prim.ft3->tag = 7 << 24;
+            prim.ft3->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
             addPrim(SCATTER_BUCKET(ot, otz >> (14 - shift)), prim.next);
             gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
@@ -93,7 +93,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
                 PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
             }
             code = prim.ft3->code;
-            prim.ft3->code = desc->flags & MODEL_SEMI_TRANS ? code | 2 : code;
+            prim.ft3->code = desc->flags & MODEL_SEMI_TRANS ? code | PRIM_TRANS : code;
             prim.ft3++;
         }
         face.ft3++;
@@ -134,7 +134,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
         gte_stflg(&flag);
         if (!(flag & MODEL_CLIP_FLAGS)) {
             gte_avsz3();
-            prim.g3->tag = 6 << 24;
+            prim.g3->tag = PRIM_LENGTH(6);
             gte_stotz(&otz);
             addPrim(SCATTER_BUCKET(ot, otz >> (14 - shift)), prim.next);
             gte_stsxy3(&prim.g3->x0, &prim.g3->x1, &prim.g3->x2);
@@ -142,7 +142,7 @@ static inline void* AddScatteredPrims(ModelRenderDesc* desc, ScatterBucket* ot, 
             gte_lddp(desc->color);
             gte_dpct();
             gte_strgb3(&prim.g3->r0, &prim.g3->r1, &prim.g3->r2);
-            prim.g3->code = desc->flags & MODEL_SEMI_TRANS ? MODEL_G3_CODE | 2 : MODEL_G3_CODE;
+            prim.g3->code = desc->flags & MODEL_SEMI_TRANS ? MODEL_G3_CODE | PRIM_TRANS : MODEL_G3_CODE;
             prim.g3++;
         }
         face.g3++;

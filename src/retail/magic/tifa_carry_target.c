@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_target.h"
-#include "weapon_model.h"
 
 // Without the prototype of model_extent.h: the original passes the whole word of g_MagicLinkedModels.
 void MagicGetModelExtent();
@@ -37,7 +36,7 @@ void MagicTifaCarryTarget(void) {
         point.vx = 0;
         point.vy = 0;
         point.vz = -100;
-        MagicTransformPoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &point, &g_MagicTifaChargePos);
+        MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_HAND].m, &point, &g_MagicTifaChargePos);
         if (effect->frame >= 31) {
             if (effect->frame < 36) {
                 g_BattleModels[g_MagicCaster].rootTrans.vy -= effect->riseSpeed;
@@ -49,8 +48,8 @@ void MagicTifaCarryTarget(void) {
             }
         }
         // Left from debugging: the masks of the battle are overwritten with coordinates.
-        g_BattleSennkokuTargetMask = g_MagicTargetHome.vy;
-        g_BattleSennkokuCandidateMask = g_MagicTargetFeet.vy;
+        g_BattleTrianglesTested = g_MagicTargetHome.vy;
+        g_BattleTrianglesDrawn = g_MagicTargetFeet.vy;
         if (effect->frame >= 8) {
             if (effect->frame < 19) {
                 g_BattleModels[effect->target].rootTrans = g_MagicTifaChargePos;

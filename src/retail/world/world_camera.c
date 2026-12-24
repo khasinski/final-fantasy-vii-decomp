@@ -9,18 +9,6 @@
 #define RISE_MAX 256
 
 extern s32 g_WorldBoardingAngle; // of the camera, from half a turn to the left to half a turn to the right
-extern s32 g_WorldCameraDistances[];
-extern s32 g_WorldCameraHeight;
-extern s32 g_WorldCameraHeights[];
-extern s32 g_WorldCameraPreviousView;
-extern s32 g_WorldCameraTransitionDistance;
-extern s32 g_WorldDanceSteps;
-extern s32 g_WorldFogDistance;
-extern s32 g_WorldPreviousMusic;
-extern s32 g_WorldRise; // the way between the ground and the height of the flight
-extern s32 g_WorldRiseSpeed;
-extern MATRIX g_WorldViewOffset;
-extern MATRIX g_WorldViewRotation;
 extern s32 g_WorldTiltOn;
 extern s32 g_WorldTiltMoving;
 extern s32 g_WorldTiltWasOn;
@@ -28,8 +16,6 @@ extern s32 g_WorldTiltAverage;
 extern s32 g_WorldTiltDelay;
 extern s32 g_WorldTiltFrames;
 
-s32 WmGetPcEntityOriginalY(void);
-void WmGetPos2FromPcEntity(VECTOR* position);
 void WmSetPcEntityYAndMarkMoved(s32 y);
 
 void WorldSetPlayerDirection(s16 direction) {
@@ -53,9 +39,9 @@ void UpdateFogRanges(void) {
     g_WorldFogDistance = 5000 - ((g_WorldRise * 2500) >> 8);
 }
 
-s32 WorldGetCameraDistance(void) { return g_WorldFogDistance; }
+s32 WorldGetFogDistance(void) { return g_WorldFogDistance; }
 
-// Moves the camera while the player boards a vehicle or leaves it, and returns its height
+// Moves the camera while the player boards a vehicle or leaves it, and returns its pitch
 s16 WmUpdateCameraTransition(void) {
     VECTOR position;
     VECTOR ground;
@@ -66,7 +52,7 @@ s16 WmUpdateCameraTransition(void) {
     s32 view;
     s32 height;
     s32 distance;
-    s32 nextHeight;
+    s32 nextPitch;
     s32 nextDistance;
 
     if (g_WorldBoarding != 0) {
@@ -112,7 +98,7 @@ s16 WmUpdateCameraTransition(void) {
         } else {
             if (g_WorldBoarding < 0) {
                 WmSetCamView(g_WorldCameraPreviousView);
-                WmFadeOut(0, 2);
+                WorldSetInputOn(0, INPUT_OFF_BOARDING);
             }
             g_WorldBoarding = 0;
         }
@@ -122,17 +108,17 @@ s16 WmUpdateCameraTransition(void) {
     } else {
         view = VIEW_HIGH;
     }
-    height = g_WorldCameraTransition;
+    height = g_WorldCameraTransitionPitch;
     if (height == 0) {
-        height = g_WorldCameraHeights[view] + g_WorldCameraTilt;
+        height = g_WorldCameraPitches[view] + g_WorldCameraTilt;
     }
     if (g_WorldFrameSteps == 1) {
-        nextHeight = ((g_WorldCameraHeight * 7) + height) >> 3;
+        nextPitch = ((g_WorldCameraPitch * 7) + height) >> 3;
     } else {
-        nextHeight = ((g_WorldCameraHeight * 3) + height) >> 2;
+        nextPitch = ((g_WorldCameraPitch * 3) + height) >> 2;
     }
     distance = g_WorldCameraTransitionDistance;
-    g_WorldCameraHeight = nextHeight;
+    g_WorldCameraPitch = nextPitch;
     if (distance == 0) {
         distance = g_WorldCameraDistances[view];
     }
@@ -142,8 +128,7 @@ s16 WmUpdateCameraTransition(void) {
         nextDistance = ((g_WorldCameraDistance * 3) + distance) >> 2;
     }
     g_WorldCameraDistance = nextDistance;
-    return ((((g_WorldGroundHeight >> 5) + 1750) * g_WorldRise) + ((RISE_MAX - g_WorldRise) * g_WorldCameraHeight)) >>
-           8;
+    return ((((g_WorldGroundHeight >> 5) + 1750) * g_WorldRise) + ((RISE_MAX - g_WorldRise) * g_WorldCameraPitch)) >> 8;
 }
 
 void WorldSetBoarding(s32 direction) { g_WorldBoarding = direction; }

@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kona.h"
 
-extern u_long g_MagicTexture[];
-
 // Draws the orbs until the flash is over.
 void MagicUpdateOrbs(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;
@@ -45,7 +43,7 @@ s16 MagicAddOrb(void) {
             return i;
         }
     }
-    BattlePlaySoundAtActor(6, -1, 0x40);
+    BattlePlaySoundAtActor(6, -1, AKAO_PAN_CENTER);
 }
 
 void MagicStart(s32 targets, s32 caster) {

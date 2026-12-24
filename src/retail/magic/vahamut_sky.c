@@ -13,8 +13,8 @@ typedef struct {
 } MagicWaveWork;
 
 extern SpriteRenderDesc* g_MagicSpark;
-extern SpriteAnim g_MagicSparkFrames[];
-extern SpriteAnim g_MagicFirstSparkFrames[];
+extern SpriteAnim g_MagicSparkFrames;
+extern SpriteAnim g_MagicFirstSparkFrames;
 extern SVECTOR g_MagicShape[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeTarget[SHAPE_POINTS];
 extern SVECTOR g_MagicShapeStep[SHAPE_POINTS];
@@ -41,7 +41,7 @@ void MagicDrawSpark(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicSpark->frames = effect->startFrame == 0 ? g_MagicFirstSparkFrames : g_MagicSparkFrames;
+    g_MagicSpark->frames = effect->startFrame == 0 ? &g_MagicFirstSparkFrames : &g_MagicSparkFrames;
     g_MagicSpark->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicSpark->frameIndex = 0;
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);

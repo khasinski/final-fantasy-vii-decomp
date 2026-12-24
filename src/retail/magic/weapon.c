@@ -2,6 +2,8 @@
 
 #include "weapon.h"
 
+// wpbi and wpke: thirteen weapons with a resource of their own, all of variant 0.
+
 WEAPON_ENTRY(00, 0)
 WEAPON_ENTRY(01, 0)
 WEAPON_ENTRY(02, 0)

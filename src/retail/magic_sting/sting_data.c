@@ -8,7 +8,6 @@
 #define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
 #define PALETTE_256(row) getClut(768, 255 + (row))
 
-extern s32 g_MagicSwirlModel[];
 extern SVECTOR g_StingSwirlFirstShape[];
 extern SVECTOR g_StingSwirlShape[];
 extern SVECTOR g_StingSwirlShape2[];
@@ -65,7 +64,9 @@ s32 g_MagicSwirlDust = 0;
 s32 g_MagicSwirlSide = 0;
 SVECTOR g_MagicSwirlDustAngles = {0, -128, 0};
 VECTOR g_MagicSwirlDustScale = {0x1000, 0x1000, 0xD00};
-ModelRenderDesc g_MagicSwirl = {g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0};
+ModelRenderDesc g_MagicSwirl = {
+    (s32*)&g_MagicSwirlModel, MODEL_MIRROR_X | MODEL_DEPTH_CUE, 0, 0x1000, TPAGE(0, 2, 0, 0), 0,
+};
 // the shape that the model has at first, not read
 SVECTOR* g_MagicSwirlFirstShape = g_StingSwirlFirstShape;
 SVECTOR* g_MagicSwirlShapes[SWIRL_SHAPES - 1] = {

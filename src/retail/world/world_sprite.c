@@ -3,10 +3,7 @@
 #include <psxsdk/inline_o.h>
 
 #define MIN(a, b) ((b) < (a) ? (b) : (a))
-#define DRAW_DISTANCE 30000
 
-s32 WmGetRealCamRot(void);
-s32 WmGetHorizonCurveDrop(s32 x, s32 z);
 s16 WorldGetViewPitch(void);
 
 void InitEffectPool(void) {
@@ -168,7 +165,6 @@ void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position,
     }                                                                                                                  \
     prim->r0 = prim->g0 = prim->b0 = sprite->brightness
 
-// Moves the sprites, changes their frames and collects the finished ones
 void WmDrawBillboardSprites(void) {
     VECTOR camera;
     SVECTOR position;
@@ -210,6 +206,7 @@ void WmDrawBillboardSprites(void) {
     }
 }
 
+// Moves the sprites, changes their frames and collects the finished ones
 void WorldSpritesUpdate(void) {
     WorldSprite* sprite;
     WorldSprite* previous;

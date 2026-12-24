@@ -13,10 +13,6 @@ extern SpriteRenderDesc g_MagicStar;
 extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale
 extern MATRIX g_MagicFacing;
-extern SVECTOR g_BattleCameraPos;
-
-s32 MagicGetRotationAxis(VECTOR* from, VECTOR* to, VECTOR* axis);
-void MagicRotateAboutAxis(s32 angle, MATRIX* matrix, VECTOR* axis);
 
 // Four puffs born in the same frame.
 void MagicDrawPuffs(void) {

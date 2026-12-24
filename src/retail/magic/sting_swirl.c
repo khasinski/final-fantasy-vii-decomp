@@ -16,7 +16,6 @@ extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
-extern MagicSwirlModel g_MagicSwirlModel;
 extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
 
 void MagicSetSpriteMatrix(SVECTOR* pos, s16 scale, s32 depth);
@@ -103,9 +102,9 @@ void MagicDrawSwirl(void) {
             amount = frame * 0x1000 / ((SWIRL_SHAPES - 1) * SHAPE_FRAMES);
             step = frame % SHAPE_FRAMES;
             if (step == 0) {
-                MagicStartShape(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas);
+                MagicGetVertexDeltas(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas);
             }
-            MagicBlendShape(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas,
+            MagicMorphVertices(&g_MagicSwirlModel, g_MagicSwirlShapes[frame / SHAPE_FRAMES], g_MagicSwirlDeltas,
                             ((step + 1) << 12) / SHAPE_FRAMES);
             g_MagicSwirl.color = 0x1000 - amount;
             MagicAddSwirlDust();

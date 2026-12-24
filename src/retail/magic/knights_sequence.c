@@ -2,7 +2,8 @@
 #include "knights.h"
 
 enum {
-    KNIGHT_FILE_FIRST = 0xB, // of the 13 knights
+    KNIGHT_FILE_SCENE = 0xB, // textures
+    KNIGHT_FILE_FIRST = 0xC, // of the 13 knights
     KNIGHT_FILE_TEXTURES = 0x19,
 };
 
@@ -22,8 +23,6 @@ extern u8 g_MagicTunnelPrims[2][0x5A00];
 extern s32 g_MagicTunnelPage;
 extern s16 g_MagicKnightsCamera[];
 
-void BattleFadeInAfterSummon(void);
-void BattleEnqueueLoadImage(RECT* rect, u_long* data);
 void MagicSpawnShake(s32 amplitude, s32 end, s32 frames, s32 fade);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
@@ -115,7 +114,7 @@ void MagicUpdateKnights(void) {
                 }
             }
             if (frame == 0) {
-                MagicLoadKnightFile(KNIGHT_FILE_FIRST, g_MagicKnightFileA);
+                MagicLoadKnightFile(KNIGHT_FILE_SCENE, g_MagicKnightFileA);
             }
             if (frame == 28) {
                 BattleWaitCdrom();
@@ -127,7 +126,7 @@ void MagicUpdateKnights(void) {
                 MagicDelaySounds(20, 0x2B4, 0x2B5, 0x2D2);
             }
             if (frame == 1) {
-                LOAD_KNIGHT(2);
+                LOAD_KNIGHT(1);
             }
         } else if ((frame -= 25) < 5) {
         } else if ((frame -= 5) < 5) {
@@ -136,7 +135,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 5) < 49) {
             if (frame == 1) {
-                LOAD_KNIGHT(3);
+                LOAD_KNIGHT(2);
             }
         } else if ((frame -= 49) < 0) {
         } else if ((frame -= 0) < 32) {
@@ -149,7 +148,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicStartTunnelB);
             }
             if (frame == 1) {
-                LOAD_KNIGHT(4);
+                LOAD_KNIGHT(3);
             }
         } else if ((frame -= 27) < 33) {
             if (frame == 0) {
@@ -158,7 +157,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 33) < 11) {
             if (frame == 1) {
-                LOAD_KNIGHT(5);
+                LOAD_KNIGHT(4);
             }
         } else if ((frame -= 11) < 34) {
             if (frame == 0) {
@@ -170,7 +169,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicStartTunnelRays);
             }
             if (frame == 1) {
-                LOAD_KNIGHT(6);
+                LOAD_KNIGHT(5);
             }
         } else if ((frame -= 30) < 0) {
         } else if ((frame -= 0) < 35) {
@@ -180,7 +179,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 35) < 16) {
             if (frame == 1) {
-                LOAD_KNIGHT(7);
+                LOAD_KNIGHT(6);
             }
         } else if ((frame -= 16) < 5) {
             if (frame == 0) {
@@ -192,7 +191,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicStartTunnelMist);
             }
             if (frame == 1) {
-                LOAD_KNIGHT(8);
+                LOAD_KNIGHT(7);
             }
         } else if ((frame -= 37) < 6) {
             if (frame == 0) {
@@ -201,7 +200,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 6) < 58) {
             if (frame == 1) {
-                LOAD_KNIGHT(9);
+                LOAD_KNIGHT(8);
             }
         } else if ((frame -= 58) < 7) {
             if (frame == 0) {
@@ -213,7 +212,7 @@ void MagicUpdateKnights(void) {
                 BattleEffectRegister(MagicStartTunnelPulse);
             }
             if (frame == 1) {
-                LOAD_KNIGHT(10);
+                LOAD_KNIGHT(9);
             }
         } else if ((frame -= 36) < 8) {
             if (frame == 0) {
@@ -222,7 +221,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 8) < 108) {
             if (frame == 1) {
-                LOAD_KNIGHT(11);
+                LOAD_KNIGHT(10);
             }
             if (frame == 0) {
                 BattleEffectRegister(MagicStartTunnelCore);
@@ -235,7 +234,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 9) < 57) {
             if (frame == 1) {
-                LOAD_KNIGHT(12);
+                LOAD_KNIGHT(11);
             }
             if (frame == 0) {
                 BattleEffectRegister(MagicStartInRays);
@@ -248,7 +247,7 @@ void MagicUpdateKnights(void) {
             }
         } else if ((frame -= 10) < 51) {
             if (frame == 1) {
-                LOAD_KNIGHT(13);
+                LOAD_KNIGHT(12);
             }
         } else if ((frame -= 51) < 0) {
         } else if ((frame -= 0) < 11) {
@@ -266,7 +265,7 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 15) < 15) {
         } else if ((frame -= 15) < 15) {
             if (frame == 1) {
-                LOAD_KNIGHT(14);
+                LOAD_KNIGHT(13);
             }
         } else if ((frame -= 15) < 48) {
             if (frame == 0) {

@@ -3,10 +3,13 @@
 #include "camera.h"
 #include <magic/magic_private.h>
 
-// Based on Choco0UpdateCamera in the Previews demo. Each overlay has its
-// own interpreter. Older scripts either end at DETACH or use opcode 8
-// for RELEASE. Projection control usually moves RELEASE to opcode 9.
-// KNIGHTS inserts two arcs before ATTACH, shifting the last four commands.
+// Runs a camera script (camera_script.h): one path for the eye and one for the point it looks at. Choco0UpdateCamera in
+// the Previews demo is an early form of it. Each overlay has its own copy, and the units script_*.c set what differs:
+// - Older scripts end at DETACH (CAM_NO_RELEASE) or have RELEASE as opcode 8 (CAM_NO_PROJECTION). Later ones have the
+//   projection there and RELEASE at 9. KNIGHTS puts two arcs before ATTACH (CAM_ARC), which moves the last four.
+// - CAM_FIXED_EASE: always the same easing. CAM_REPEAT_EASE: the operand counts the sines. Else MagicEaseCamera.
+// - CAM_LOCAL_*: ATTACH and DETACH convert the position between the scene and the actor, so that the camera does not
+//   jump. In the other overlays the old position then counts from the actor.
 #ifdef CAM_ARC
 #define CAM_OP_ARC_TO 6
 #define CAM_OP_REVERSE_ARC_TO 7
@@ -51,9 +54,6 @@ typedef struct {
 #endif
 } MagicCameraPath;
 
-extern SVECTOR g_BattleCameraTarget;
-extern SVECTOR g_BattleCameraPos;
-extern s16 g_BattleProjection;
 extern MagicCameraPath g_MagicEye;
 extern MagicCameraPath g_MagicTarget;
 extern MagicCameraPath* g_MagicPath;
@@ -76,7 +76,6 @@ extern MagicCameraPath* g_MagicOther;
 
 #ifdef CAM_DETACHED
 extern MagicCameraEffect g_BattleDetachedSlots[];
-extern s16 g_BattleDetachedCursor;
 extern s32 g_MagicCameraFlags;
 #endif
 
@@ -140,6 +139,7 @@ void MagicUpdateCamera(void) {
 #endif
     delta = (SVECTOR*)getScratchAddr(0);
 #ifdef CAM_NO_RELEASE
+    // Lamu does not write the view while the battle is paused, just as Odin and Shiva (CAM_RECHECK_PAUSE).
     if (g_BattlePaused) {
         return;
     }
@@ -147,12 +147,12 @@ void MagicUpdateCamera(void) {
 #else
     if (g_BattlePaused == 0) {
 #endif
-        if (effect->animationFrame == 0) {
+        if (effect->started == 0) {
             g_MagicEye.actorIndex = -1;
             g_MagicTarget.actorIndex = -1;
             g_MagicEye.framesLeft = 0;
             g_MagicTarget.framesLeft = 0;
-            effect->animationFrame = 1;
+            effect->started = 1;
         }
         while (g_MagicEye.framesLeft == 0 || g_MagicTarget.framesLeft == 0) {
             command = *effect->script++;

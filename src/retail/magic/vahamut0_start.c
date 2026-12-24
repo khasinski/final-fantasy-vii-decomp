@@ -18,7 +18,6 @@ extern s32 g_MagicTargets;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraPath[];
 
-void BattleEnqueueLoadImage(RECT* rect, u_long* image);
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 
 // Turns the space scene once around the camera before Bahamut appears.
