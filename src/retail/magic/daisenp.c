@@ -120,7 +120,7 @@ void MagicDrawDust(void) {
     }
 }
 
-// Whirls up dust and puffs, darkens the stage and sways along the path when it has several targets.
+// Whirls up dust and puffs, darkens the stage and sways along the path when it wanders.
 void MagicUpdateWind(void) {
     MagicWindEffect* effect;
     MagicWindEffect* child;
@@ -184,7 +184,7 @@ void MagicUpdateWind(void) {
         level = DARK_LEVEL - (effect->frame - BRIGHTEN_FRAME) * (DARK_LEVEL / (WIND_FRAMES - BRIGHTEN_FRAME));
     }
     if (effect->frame == IMPACT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }

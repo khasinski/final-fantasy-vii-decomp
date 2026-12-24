@@ -17,8 +17,8 @@ extern WAVE_OFFSET g_MagicOffsetY;
 #define WAVE_FRAMES 30
 #define WAVE_FADE_FRAMES 8
 
-// Rings that grow in the middle of the screen, wherever the camera looks. The first release puts them higher instead
-// of moving the centre of the projection.
+// Rings that stretch along their axis in the middle of the screen, wherever the camera looks. The first release puts
+// them higher instead of moving the centre of the projection.
 void MagicDrawScreenWave(void) {
     MATRIX matrix;
     MATRIX view; // unused: left over, MagicDrawBall in lasboss_start.c keeps the matrix with the camera in it

@@ -55,7 +55,7 @@ void MagicBeginDoll(void) {
     ApplyMatrixLV(&matrix, &g_MagicSide, &g_MagicSide);
 }
 
-// Variant 0 only shows the stars, any other sends the doll.
+// Variant 0 only shows the stars, with the doll above them; any other sends the doll to the target.
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

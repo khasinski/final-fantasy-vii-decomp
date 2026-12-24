@@ -7,7 +7,7 @@
 
 extern ModelRenderDesc g_MagicFlare;
 
-// Moves the view up and down while the beam burns.
+// Moves the view up and down while the beam burns. Nothing starts this.
 void MagicShakeScreen(void) {
     MagicCatastroEffect* effect = CURRENT_EFFECT;
 

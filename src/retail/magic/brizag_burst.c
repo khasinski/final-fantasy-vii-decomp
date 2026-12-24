@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag.h"
+#include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
@@ -61,7 +62,7 @@ void MagicInitBurst(MagicIceWork* work) {
     ResetSpadStack();
 }
 
-// Fades from the seventh frame on.
+// Fades from frame 7 on.
 void* MagicAddBurstFaces(MagicIceWork* work, u8* vertices, s32* list, s32 frame) {
     s32 shift = 14 - work->otLen;
     s32 shard = work->shard;
@@ -118,7 +119,7 @@ void* MagicAddBurstFaces(MagicIceWork* work, u8* vertices, s32* list, s32 frame)
             gte_dpct();
             gte_strgb3(&prim->r0, &prim->r1, &prim->r2);
             setlen(prim, 6);
-            setcode(prim, 0x32);
+            setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
             addPrim(&work->ot[work->otz >> shift], prim);
             prim++;
         }
