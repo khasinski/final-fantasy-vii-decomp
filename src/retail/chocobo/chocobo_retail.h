@@ -127,7 +127,7 @@ typedef struct {
     /* 0x76 */ s16 animationStep;
     /* 0x78 */ s16 lastAnimation;
     /* 0x7A */ u8 pad7A[2];
-    /* 0x7C */ s16 laneWeight; // Place between the sides p1 (0) and p0 (256) of the course.
+    /* 0x7C */ s16 laneWeight; // Place between the right side p1 (0) and the left side p0 (LANE_SCALE) of the course.
     /* 0x7E */ s16 finished;
     /* 0x80 */ s16 animation; // enum ChocoboAnimation
     /* 0x82 */ s16 rank; // 0 is the leader.
@@ -153,9 +153,9 @@ enum ChocoboSurface { SURFACE_WATER = 1, SURFACE_ROUGH = 2, SURFACE_CULL_BACK = 
 enum ChocoboSegmentFlags { SEGMENT_BACKDROP = 1, SEGMENT_TINT = 2 };
 
 typedef struct {
-    /* 0x00 */ SVECTOR p0; // pad: number of a sound of the course, counted from 1, or 0
-    /* 0x08 */ SVECTOR p1; // pad: prop whose animation starts, or 0
-    /* 0x10 */ s8 event;   // Camera event that the first racer starts, or 0.
+    /* 0x00 */ SVECTOR p0; // Left side. pad: number of a sound of the course, counted from 1, or 0
+    /* 0x08 */ SVECTOR p1; // Right side. pad: prop whose animation starts, see ChocoboStartProp, or 0
+    /* 0x10 */ s8 event;   // Camera event that the first racer starts, counted from 1, or 0.
     /* 0x11 */ u8 prop;    // Number of the prop that stands here, counted from 1, or 0.
     /* 0x12 */ u8 visibleCount;
     /* 0x13 */ s8 surface; // enum ChocoboSurface
@@ -239,7 +239,7 @@ typedef struct {
     /* 0x18 */ u32 rgb[3];
 } ChocoboBackdropTri;
 
-// Sound command that starts when the camera passes a segment.
+// Sound command that starts when the camera passes a segment in a race with the player.
 typedef struct {
     /* 0x0 */ u16 opcode;
     /* 0x2 */ u16 params[6];
@@ -436,10 +436,10 @@ enum ChocoboPrimCode {
     PRIM_SPRT_16 = 0x7C
 };
 
-// Initializer of a SPRT in its own colours. It has no texture page: a POLY_FT3 before it sets that.
+// Initializer of a SPRT in its own colours. It has no texture page: a textured polygon before it sets that.
 #define CHOCOBO_SPRITE(code, x, y, u, v, clut, w, h) {4 << 24, 0x80, 0x80, 0x80, code, x, y, u, v, clut, w, h}
 
-// One pool holds every kind of primitive of the frame.
+// One pool holds the primitives of the course and the HUD, or of the bet screen, whatever their kind.
 typedef union {
     POLY_FT4 ft4;
     POLY_FT3 ft3;
@@ -600,8 +600,9 @@ extern s32 g_ChocoboLastRacerId;
 extern s32 g_ChocoboAnimationDivisor; // The animation of a runner advances by its speed divided by this.
 extern s32 g_ChocoboRacerVisible[NUM_CHOCOBO];
 extern s32 g_ChocoboRacerDepth[NUM_CHOCOBO];
-extern SPRT g_ChocoboPlaceSprites[NUM_CHOCOBO];
-extern SPRT g_ChocoboMountSprites[NUM_CHOCOBO];
+// The birds in the running order
+extern SPRT g_ChocoboFaceSprites[NUM_CHOCOBO];
+extern SPRT g_ChocoboNumberSprites[NUM_CHOCOBO];
 // Cleared before the race. No code reads them.
 extern s32 g_ChocoboBetState;
 extern s16 g_ChocoboState0;
@@ -622,8 +623,9 @@ extern s32 g_ChocoboFinishCameraRacer;
 extern s32 g_ChocoboFirstVisibleSegment;
 extern s32 g_ChocoboLastVisibleSegment;
 extern s32 g_ChocoboChaseCamera; // Index of the chase camera; always 1.
-extern s32 g_ChocoboSnapCamera;
-extern s32 g_ChocoboCameraGround; // Height of the course at the segment of the focus racer, smoothed.
+// The first Japanese version has no smooth camera: it does not use SnapCamera, Eye and Target.
+extern s32 g_ChocoboSnapCamera;   // The eye and the target jump to their goals.
+extern s32 g_ChocoboCameraGround; // Height at the anchor, measured from the segment of the focus racer, smoothed.
 extern SVECTOR g_ChocoboEye;
 extern SVECTOR g_ChocoboTarget;
 extern ChocoboTrackEvent g_ChocoboEvent;
@@ -723,10 +725,14 @@ void ChocoboDrawTrackSegmentRange(s32 start, s32 end);
     SET_LIGHT_CHANNEL(2, blue)                                  \
     g_ChocoboLightParams[6] = KAWAI_LIGHT_ALL
 
+// The laneWeight of the side p0.
+#define LANE_SCALE 256
+
 // A coordinate of racer c on its lane at an edge of the course. laneWeight is the share of the side p0 and otherLane
-// that of p1; together they are 256.
+// that of p1; together they are LANE_SCALE.
 #define LANE(segment, axis, otherLane)                                                                                 \
-    ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * (otherLane)) / 256)
+    ((g_ChocoboSegments[segment].p0.axis * c->laneWeight + g_ChocoboSegments[segment].p1.axis * (otherLane)) /         \
+     LANE_SCALE)
 
 // Sets a point to the place of racer c on its lane at the edge of a segment.
 #define SET_LANE_POINT(point, segment, otherLane)                                                                      \
@@ -744,7 +750,7 @@ static inline void FindWayPoints(Chocobo* c, VECTOR* ahead) {
     s32 n;
     s32 otherLane;
 
-    otherLane = 256 - c->laneWeight;
+    otherLane = LANE_SCALE - c->laneWeight;
     n = c->nextSegment;
     SET_LANE_POINT(c->next, n, otherLane);
     n = (c->nextSegment + 1) % g_ChocoboSegCount;

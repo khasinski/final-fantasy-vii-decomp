@@ -1,7 +1,8 @@
+#include <libetc.h>
 #include "chocobo_retail.h"
 
 // Where the parameters of a model command are built.
-u8* g_ChocoboLightParams = (u8*)0x1F800000; // getScratchAddr(0), which GCC does not take as a constant
+u8* g_ChocoboLightParams = (u8*)getScratchAddr(0);
 // The model file of the course. The packets of the models follow it in RAM.
 FieldModelData* g_ChocoboModelData = (FieldModelData*)CHOCOBO_MODEL_ADDRESS;
 // Signed amounts that are added to the colours of a model: positive tints it, negative darkens it.
@@ -27,14 +28,14 @@ ChocoboLight g_ChocoboPlayerLightAlt[NUM_CHOCOBO_COLORS] = {
 };
 
 // Upright textured rectangle without a primitive code; ChocoboInit sets the code, the palette and the page.
-#define GAUGE(left, top, right, bottom, u, v, uRight, vBottom)                                                         \
+#define HUD_RECT(left, top, right, bottom, u, v, uRight, vBottom)                                                      \
     {0, 0x80, 0x80, 0x80, 0, left, top, u, v, 0, right, top, uRight, v, 0,                                             \
      left, bottom, u, vBottom, 0, right, bottom, uRight, vBottom, 0}
 
 // The map of the course.
-POLY_FT4 g_ChocoboCourseMapTemplate = GAUGE(252, 24, 316, 56, 0, 0, 64, 32);
+POLY_FT4 g_ChocoboCourseMapTemplate = HUD_RECT(252, 24, 316, 56, 0, 0, 64, 32);
 // The frame of the stamina gauge.
-POLY_FT4 g_ChocoboGaugeFrameTemplate = GAUGE(20, 120, 36, 216, 236, 159, 251, 255);
+POLY_FT4 g_ChocoboGaugeFrameTemplate = HUD_RECT(20, 120, 36, 216, 236, 159, 251, 255);
 
 // The speeds of the rivals: dash, dashRange, run, runRange.
 ChocoboClassSpeed g_ChocoboClassSpeeds[NUM_CHOCOBO_CLASSES] = {

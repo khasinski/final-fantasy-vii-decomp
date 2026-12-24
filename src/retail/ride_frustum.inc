@@ -18,7 +18,8 @@ void RideFrustumInit(void) {
     VECTOR bl;
     VECTOR tr;
     VECTOR br;
-    // The corners of the screen at the projection distance
+    // The corners of the screen at the projection distance. The eye of JET looks 40 lines below the middle, but the
+    // height makes no difference for the planes of the sides.
     VECTOR blCorner = {-160, 120, RIDE_PROJECTION, 0};
     VECTOR brCorner = {160, 120, RIDE_PROJECTION, 0};
     VECTOR tlCorner = {-160, -120, RIDE_PROJECTION, 0};
@@ -110,6 +111,8 @@ s32 RideRightPlaneSide(s32 x, s32 y, s32 z) {
            g_RideRightPlaneNormal.vz * (z >> 2) + g_RideRightPlaneDistance;
 }
 
+// The coordinates are divided by four, but not the radius: a sphere up to four times its radius outside counts as
+// inside. The next two functions do the same.
 s32 RideSphereInsidePlanes(VECTOR* center, s16 radius) {
     s32 leftOk;
     s32 sideLeft;

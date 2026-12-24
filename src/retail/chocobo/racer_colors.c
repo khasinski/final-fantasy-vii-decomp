@@ -19,13 +19,13 @@ CVECTOR g_ChocoboPlayerMarkerColors[NUM_CHOCOBO_COLORS] = {
     {255, 255, 60, 0}, // Gold
 };
 
-// The last seven colours are shared by all the icons.
+// The last seven colours are shared by all the faces.
 #define CLUT_PAIR(lo, hi) ((lo) | ((u32)(hi) << 16))
 #define RACER_CLUT(c1, c2, c3, c4, c5, c6, c7, c8) \
     CLUT_PAIR(0, c1), CLUT_PAIR(c2, c3), CLUT_PAIR(c4, c5), CLUT_PAIR(c6, c7), \
     CLUT_PAIR(c8, 0x2F5F), CLUT_PAIR(0x069E, 0x09B6), CLUT_PAIR(0x0910, 0x25BA), CLUT_PAIR(0x4567, 0x7FFF)
 
-// The palettes of the icons of the six birds.
+// The palettes of the faces of the six birds in the HUD.
 u32 g_ChocoboDefaultCluts[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS] = {
     RACER_CLUT(0x4FD3, 0x436B, 0x32A9, 0x3248, 0x25A5, 0x1503, 0x04A3, 0x0841),
     RACER_CLUT(0x7FDB, 0x7F75, 0x6F11, 0x66CC, 0x520A, 0x24A2, 0x1861, 0x0841),

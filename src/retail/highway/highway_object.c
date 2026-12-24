@@ -16,7 +16,8 @@ void HighwayObjectsInit(void) {
     }
 }
 
-// Allocate an object from a spawn template, like JetObjectAlloc.
+// Allocate an object from a spawn template, like JetObjectAlloc. When no place is free the index is
+// never set, an error of the original.
 s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex) {
     s16 index;
     s16 modelId;
@@ -51,7 +52,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
     s32 i;
     u8 order;
     u8 drawMode;
-    u16 otIndex;
+    s16 otIndex;
 
     for (i = 0; i < LEN(g_HighwayObjects); i++) {
         otIndex = 0;
@@ -132,11 +133,13 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
         }
         RIDE_PLACE_OBJECT(obj, order);
         if (!drawMode) {
-            HighwayDrawNode(db, obj->node, (s16)otIndex, 0);
+            HighwayDrawNode(db, obj->node, otIndex, 0);
         }
     }
 }
 
+// 1 in `initialized` means here that the start values are set, in JET (needsInit) that they are still missing. So
+// HighwayObjectsUpdate never sets them for these objects, probably an error of the original.
 HighwayObject* HighwayObjectSpawn(s16 x, s16 y, s16 z, s16 type, s16 modelId) {
     g_HighwayObjectTemplate.position.vx = x;
     g_HighwayObjectTemplate.position.vy = y;

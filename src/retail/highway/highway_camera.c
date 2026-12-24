@@ -59,11 +59,11 @@ void HighwayCameraInit(void) {
         }                                                                                                              \
         pan >>= 2;                                                                                                     \
         pan += AKAO_PAN_CENTER;                                                                                        \
-        if (pan >= 0x80) {                                                                                             \
+        if (pan > AKAO_PAN_RIGHT) {                                                                                    \
             pan = AKAO_PAN_RIGHT;                                                                                      \
         }                                                                                                              \
         if (pan < 0) {                                                                                                 \
-            pan = 0;                                                                                                   \
+            pan = AKAO_PAN_LEFT;                                                                                       \
         }                                                                                                              \
         if (vol[rider] > 90) {                                                                                         \
             vol[rider] = 90;                                                                                           \
@@ -206,7 +206,7 @@ void HighwayCameraUpdate(s32 trackPos) {
             g_HighwayCameraMode = HIGHWAY_CAMERA_FOLLOW;
         }
         if (g_HighwayArcadeMode == 1) {
-            if (g_HighwayCameraEye.vy >= -2899 && g_HighwayBanner == HIGHWAY_BANNER_FINISH) {
+            if (g_HighwayCameraEye.vy >= -2899 && g_HighwayBanner == HIGHWAY_BANNER_GOAL) {
                 g_HighwayOtOffset = 300;
             } else {
                 g_HighwayOtOffset = 0;
@@ -282,7 +282,7 @@ void HighwayCameraSetPath(s32 pathIndex, u8 mode, s32 step) {
     g_HighwayCameraPathPos = 0;
     g_HighwayCameraPathStep = step;
     g_HighwayCameraPath = g_HighwayPath;
-    g_HighwayCameraPathEnd = ((g_HighwayPathLen - 1) << 16) - 1;
+    g_HighwayCameraPathEnd = (g_HighwayPathLen - 1) * RIDE_PATH_POINT - 1;
 }
 
 // Find a path in the data file for HighwayCameraSetPath and HighwayRiderSetPath, like JetObjectPathLoad.
@@ -295,6 +295,7 @@ void HighwayPathLoad(u8 pathIndex) {
     offsets = g_HighwayPathOffsets;
     g_HighwayPathLen = lengths[pathIndex];
     offset = offsets[pathIndex];
+    // The offsets count bytes.
     g_HighwayPath = (SVECTOR*)(g_HighwayPathData + offset);
 }
 

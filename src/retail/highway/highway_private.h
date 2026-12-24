@@ -55,11 +55,11 @@ struct HighwayBuffer {
 
 // Index of g_HighwayGauges: the player and the four people on the truck
 enum HighwayGaugeIndex {
-    HIGHWAY_GAUGE_PLAYER, // at the bottom
-    HIGHWAY_GAUGE_LOWER_LEFT,
-    HIGHWAY_GAUGE_UPPER_RIGHT,
-    HIGHWAY_GAUGE_UPPER_LEFT,
-    HIGHWAY_GAUGE_LOWER_RIGHT,
+    HIGHWAY_GAUGE_PLAYER,      // Cloud, at the bottom
+    HIGHWAY_GAUGE_LOWER_LEFT,  // Barret
+    HIGHWAY_GAUGE_UPPER_RIGHT, // Aerith
+    HIGHWAY_GAUGE_UPPER_LEFT,  // Tifa
+    HIGHWAY_GAUGE_LOWER_RIGHT, // Red XIII
     NUM_HIGHWAY_GAUGES
 };
 
@@ -72,7 +72,7 @@ typedef struct {
     /* 0x4 */ s16 damage; // added up, but not read
     /* 0x6 */ s16 unused6; // only cleared
     /* 0x8 */ u8 flash;
-    /* 0x9 */ u8 iconState; // 1, but now and then 2 for a frame
+    /* 0x9 */ u8 iconState; // the face: 1 with open eyes, now and then 2 with half closed ones for a frame
 } HighwayGauge; // size: 0xA
 
 // Camera matrices and rotations.
@@ -132,7 +132,7 @@ enum HighwayEnemyAiMode {
 
 // Models with bones of H_KAWAI.BIN, index of g_HighwayKawaiModels and g_HighwayKawaiStates. The names follow from the
 // riders that use them. The enemies have three models of each kind, one for each of HIGHWAY_ENEMY0 to HIGHWAY_ENEMY2;
-// the bike shows how an enemy behaves (enum HighwayEnemyAiMode). No code uses number 18.
+// the bike shows how an enemy behaves (enum HighwayEnemyAiMode). The file has 18 models: there is no number 18.
 enum HighwayKawaiModel {
     HIGHWAY_KAWAI_PLAYER = 0,
     HIGHWAY_KAWAI_PLAYER_BIKE = 1,
@@ -171,8 +171,8 @@ typedef struct {
     /* 0x68 */ s32 rearRadius;
     /* 0x6C */ s32 frontRadius;
     /* 0x70 */ char pad70[0x8];
-    /* 0x78 */ s32 steerChance;  // of 4096 per frame
-    /* 0x7C */ s32 acceleration; // for the player the change of tilt per frame
+    /* 0x78 */ s32 steerChance;  // of 4096 per frame; set for the enemies too, but not used
+    /* 0x7C */ s32 acceleration; // for the player the change of tilt per frame; not used for the enemies
     /* 0x80 */ s32 reserved80[2];
     /* 0x88 */ s32 hp;
     /* 0x8C */ s32 maxHp; // not read
@@ -226,7 +226,7 @@ typedef struct {
     /* 0x80 */ s32 chaseChance;    // set like that of the boss, but not used
     /* 0x84 */ s32 maxSteerFrames; // the same
     /* 0x88 */ s32 reserved88[0x1A];
-    /* 0xF0 */ s32 effectTimer; // frames left of the effect model at node 2
+    /* 0xF0 */ s32 effectTimer; // frames left of the effect model at node 2; nothing sets it
     /* 0xF4 */ s32 reservedF4[2];
     /* 0xFC */ s32 direction;
     /* 0x100 */ s32 reserved100;
@@ -309,8 +309,8 @@ typedef struct {
     /* 0x02 */ u16 y;
     /* 0x04 */ u16 barX;
     /* 0x06 */ u16 barY;
-    /* 0x08 */ u8 iconU[4]; // [0] is the frame of the gauge, the others belong to iconState; [3] is never drawn
-    /* 0x0C */ u8 iconV[4];
+    /* 0x08 */ u8 iconU[4]; // [0] is the frame of the gauge, the others are the faces of iconState
+    /* 0x0C */ u8 iconV[4]; // [3], the face with closed eyes, is never drawn
     /* 0x10 */ u8 w;
     /* 0x11 */ u8 h;
     /* 0x12 */ u8 iconSize;
@@ -422,8 +422,8 @@ enum HighwayEventCode {
     HIGHWAY_EVENT_CAMERA_WAIT_NEAR = 19,
     HIGHWAY_EVENT_STORY_ENDING = 20,
     HIGHWAY_EVENT_ARCADE_FINISH = 21,
-    HIGHWAY_EVENT_BANNER1_ON = 22,
-    HIGHWAY_EVENT_BANNER3_ON = 23,
+    HIGHWAY_EVENT_BANNER_READY = 22,
+    HIGHWAY_EVENT_BANNER_GO = 23,
     HIGHWAY_EVENT_BANNER_OFF = 24,
     HIGHWAY_EVENT_BACKDROP3_ON = 25,
     HIGHWAY_EVENT_BACKDROP3_OFF = 26,
@@ -484,7 +484,13 @@ enum HighwayFadeMode {
     HIGHWAY_FADE_OUT = 4,
 };
 
-enum HighwayBanner { HIGHWAY_BANNER_NONE = 0, HIGHWAY_BANNER_1 = 1, HIGHWAY_BANNER_FINISH = 2, HIGHWAY_BANNER_3 = 3 };
+// The words in the pictures
+enum HighwayBanner {
+    HIGHWAY_BANNER_NONE = 0,
+    HIGHWAY_BANNER_READY = 1,
+    HIGHWAY_BANNER_GOAL = 2,
+    HIGHWAY_BANNER_GO = 3,
+};
 
 enum HighwayCameraMode {
     HIGHWAY_CAMERA_OFFSET = 0, // at fixed offsets from the track; not used by the race
@@ -498,21 +504,21 @@ enum HighwayPadAction { HIGHWAY_PAD_NONE, HIGHWAY_PAD_ATTACK_LEFT, HIGHWAY_PAD_A
 // Sound slots of the game. They are not the AKAO slots of the same number.
 enum HighwaySfxSlot {
     HIGHWAY_SFX_CRASH = 1,
-    HIGHWAY_SFX_ACTION = 2, // sword and collisions
+    HIGHWAY_SFX_ACTION = 2, // sword, collisions and the bang of the effect models
     HIGHWAY_SFX_ENEMY_ENGINE = 3,
     HIGHWAY_SFX_PLAYER_ENGINE = 4,
 };
 
 // Models of g_RideModelTable. The effects of the riders count up to the given model, the others count up from it.
 enum HighwayModelId {
-    HIGHWAY_MODEL_NONE = 0x61,           // of nodes that are not drawn or get their model later
+    HIGHWAY_MODEL_PLACEHOLDER = 0x61,    // of nodes that are not drawn or get their model later
     HIGHWAY_MODEL_RIDER_SIZE = 0x81,     // only its radius is used, to see if a rider is on the screen
     HIGHWAY_MODEL_PLAYER_EFFECT = 0x8E,  // last of three
     HIGHWAY_MODEL_ENEMY_EFFECT = 0x94,   // last of three
     HIGHWAY_MODEL_PLAYER_FLICKER = 0x95, // first of three
-    HIGHWAY_MODEL_TRUCK0 = 0x99,         // drawn with the truck
-    HIGHWAY_MODEL_TRUCK1 = 0x9A,
-    HIGHWAY_MODEL_BIKE = 0x9B, // drawn with every bike
+    HIGHWAY_MODEL_TRUCK_BEAMS = 0x99,    // light in front of the truck
+    HIGHWAY_MODEL_TRUCK_WINDOWS = 0x9A,  // half-transparent, on the cab
+    HIGHWAY_MODEL_BIKE_BEAM = 0x9B,      // light in front of every bike
     HIGHWAY_MODEL_BACKDROP2 = 0xA3,
     HIGHWAY_MODEL_BACKDROP1 = 0xA5,
     HIGHWAY_MODEL_BACKDROP3 = 0xA7,
@@ -575,7 +581,7 @@ extern s32 g_HighwayEventIndex;
 extern s32 g_HighwayEndingTimer; // frames since the course ended; fades out and sets g_HighwayExit
 extern HighwayEvent* g_HighwayEvents;
 extern u8 g_HighwayExit;
-extern u8 g_HighwayBanner; // in the middle of the score display, set by race events
+extern u8 g_HighwayBanner; // in the middle of the picture, set by race events; only G-Bike draws it
 extern s32 g_HighwayStoryEnding;
 extern u8 g_HighwayArcadeMode; // Savemap bank 2 [0x73]: Gold Saucer G-Bike, shows score instead of HP bars
 extern s32 g_HighwayInputDisabled;

@@ -20,7 +20,7 @@
 // The labels and icons of the bet menu. The comments tell which numbers and texts of the code they stand next to.
 const SPRT g_ChocoboBetSprites[] = {
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 14, 14, 0, 0, getClut(576, 486), 168, 24), // Heading
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 191, 10, 0, 32, getClut(576, 486), 80, 24), // Heading of the right side
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 191, 10, 0, 32, getClut(576, 486), 80, 24), // The word for the class
 #ifdef CHOCOBO_TRANSLATED
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 40, 136, 31, getClut(576, 486), 64, 10), // Before the speed
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 194, 63, 136, 47, getClut(576, 486), 64, 10), // Before the stamina
@@ -37,9 +37,9 @@ const SPRT g_ChocoboBetSprites[] = {
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 290, 218, 216, 32, getClut(576, 486), 32, 12), // Behind the money
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 256, 192, 184, 240, getClut(576, 487), 26, 16), // "No." before the racer's number
 #ifdef CHOCOBO_TRANSLATED
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 30, 32), // Upper right corner
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 30, 32), // The letter of the class
 #else
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 28, 32), // Upper right corner
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 28, 32), // The letter of the class
 #endif
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 286, 181, 0, 208, getClut(576, 487), 20, 24), // Number of the shown racer
 };
@@ -54,10 +54,13 @@ const SPRT g_ChocoboResultSprites[] = {
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 195, 168, 176, 176, getClut(576, 487), 28, 16), // Fifth place
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 195, 198, 176, 192, getClut(576, 487), 28, 16), // Sixth place
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 20, 10, 0, 64, getClut(576, 486), 144, 24), // Heading
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 220, 37, 0, 88, getClut(576, 488), 24, 16), // Above the name of the first
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 220, 70, 32, 88, getClut(576, 488), 16, 16), // Above the name of the second
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 220, 37, 0, 88, getClut(576, 488), 24, 16), // Crown above the name of the first
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 220, 70, 32, 88, getClut(576, 488), 16, 16), // Crown above that of the second
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 232, 15, 192, 216, getClut(576, 500), 12, 10), // Between both numbers
 };
+
+// The labels, digits and signs of both bet screens.
+#define BET_LABEL_PAGE GetTPage(0, 0, 640, 256)
 
 // Parts of both bet screens. Inline functions would load the buffer address at every use.
 #define BET_BEGIN_FRAME()                                                                                              \
@@ -103,7 +106,7 @@ const SPRT g_ChocoboResultSprites[] = {
         g_ChocoboPreviewX = 320;                                                                                       \
     }
 
-// Before the race: look at the racers and buy up to three tickets. A racing player only sees the board.
+// Before the race: look at the racers and buy up to three tickets. A racing player cannot buy any.
 void ChocoboBetMenu(void) {
     s32 bets[CHOCOBO_MAX_BETS];
     s32 count;
@@ -243,7 +246,7 @@ void ChocoboBetMenu(void) {
             PRIM.ft4 = g_ChocoboBetPanels[g_ChocoboRaceClass * CHOCOBO_BET_PANELS + i];
             ADD_PRIM(4000);
         }
-        g_ChocoboTexturePage.tpage = GetTPage(0, 0, 640, 256);
+        g_ChocoboTexturePage.tpage = BET_LABEL_PAGE;
         PRIM.ft3 = g_ChocoboTexturePage;
         ADD_PRIM(131);
         for (i = 0; i < LEN(g_ChocoboBetSprites) - 1; i++) {
@@ -270,7 +273,7 @@ void ChocoboDrawBetNumber(u32 number, s32 x, s32 y) {
     s32 i;
     s32 digit;
 
-    g_ChocoboTexturePage.tpage = GetTPage(0, 0, 640, 256);
+    g_ChocoboTexturePage.tpage = BET_LABEL_PAGE;
     PRIM.ft3 = g_ChocoboTexturePage;
     ADD_PRIM(61);
 
@@ -330,7 +333,7 @@ void ChocoboDrawBetPreview(s32 racerId) {
 
     animation = racer->personality == PERSONALITY_WILD ? CHOCOBO_ANIM_DASH : CHOCOBO_ANIM_RUN;
     mount = &g_ChocoboModelData->models[racer->mountModel];
-    animations = (FieldModelAnimation*)(mount->modelData + mount->animationOffset);
+    animations = GET_ANIMATIONS(mount);
     // Holding R2 on the first pad hands manual preview controls to the second.
     if (g_ChocoboButtons & PAD_R2) {
         pad = g_ChocoboButtons >> 16;
@@ -674,7 +677,7 @@ void ChocoboDrawBetTickets(s32 betting) {
             }
 
             TICKET(ticketPairs) = TICKET(ticketCards);
-            TICKET(ticketPairs).tpage = GetTPage(0, 0, 640, 256);
+            TICKET(ticketPairs).tpage = BET_LABEL_PAGE;
             TICKET(ticketPairs).clut = getClut(576, 488);
             TICKET(ticketPairs).u0 = TICKET(ticketPairs).u2 = i * TICKET_SIZE;
             TICKET(ticketPairs).u1 = TICKET(ticketPairs).u3 = i * TICKET_SIZE + TICKET_SIZE;
@@ -683,7 +686,7 @@ void ChocoboDrawBetTickets(s32 betting) {
 
             if (g_ChocoboTickets[i][j].prizeVisible) {
                 TICKET(ticketPrizes) = TICKET(ticketCards);
-                TICKET(ticketPrizes).tpage = GetTPage(0, 0, 640, 256);
+                TICKET(ticketPrizes).tpage = BET_LABEL_PAGE;
                 TICKET(ticketPrizes).clut = getClut(576, 489);
                 TICKET(ticketPrizes).u0 = TICKET(ticketPrizes).u2 = 208;
                 TICKET(ticketPrizes).u1 = TICKET(ticketPrizes).u3 = 208 + TICKET_SIZE;
@@ -813,7 +816,7 @@ void ChocoboBetResult(void) {
                     PRIM.ft4.v0 = PRIM.ft4.v1 = 88;
                     PRIM.ft4.v2 = PRIM.ft4.v3 = 88 + 16;
                     PRIM.ft4.clut = getClut(576, 488);
-                    PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
+                    PRIM.ft4.tpage = BET_LABEL_PAGE;
                     setlen(&PRIM.ft4, 9);
                     ADD_PRIM(4000);
                 }
@@ -835,6 +838,7 @@ void ChocoboBetResult(void) {
         }
         if (timer == 115) {
             ChocoboShowTicketPrizes();
+            // The second turn has only begun: back still tells the side before it, which is up on the chosen tickets.
             if (g_ChocoboTickets[g_ChocoboBetColumn][g_ChocoboBetRow].back) {
                 Savemap.memory_bank_3[CHOCOBO_VAR_PRIZE] =
                     g_ChocoboTickets[g_ChocoboBetColumn][g_ChocoboBetRow].prizeId;
@@ -866,7 +870,7 @@ void ChocoboBetResult(void) {
             PRIM.ft4 = g_ChocoboResultPanels[g_ChocoboRaceClass * CHOCOBO_RESULT_PANELS + i];
             ADD_PRIM(4000);
         }
-        g_ChocoboTexturePage.tpage = GetTPage(0, 0, 640, 256);
+        g_ChocoboTexturePage.tpage = BET_LABEL_PAGE;
         g_ChocoboTexturePage.code = PRIM_FT3;
         PRIM.ft3 = g_ChocoboTexturePage;
         ADD_PRIM(31);
@@ -895,7 +899,7 @@ void ChocoboDrawPrizes(void) {
         PRIM.ft4.y0 = PRIM.ft4.y1 = i * 21 + 169;
         PRIM.ft4.x1 = PRIM.ft4.x3 = 15 + 16;
         PRIM.ft4.y2 = PRIM.ft4.y3 = i * 21 + 169 + 16;
-        PRIM.ft4.tpage = GetTPage(0, 0, 640, 256);
+        PRIM.ft4.tpage = BET_LABEL_PAGE;
         PRIM.ft4.clut = getClut(576, 489);
         PRIM.ft4.u0 = PRIM.ft4.u2 = 216;
         PRIM.ft4.u1 = PRIM.ft4.u3 = 216 + 16;

@@ -4,7 +4,7 @@
 // could be a sixth colour of that table.
 s32 g_ChocoboUnusedWord = 0;
 
-// Texture columns of 32 pixels for g_ChocoboPlaceSprites: by the animation of a running racer...
+// Texture columns of 32 pixels for g_ChocoboFaceSprites: by the animation of a running racer...
 #ifdef CHOCOBO_TRANSLATED
 s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS] = {0, 2, 3, 0, 0, 1};
 #else
@@ -13,17 +13,17 @@ s32 g_ChocoboMoodFrames[NUM_CHOCOBO_ANIMS] = {5, 2, 3, 0, 0, 1};
 // ... and by the place of one that has finished.
 s32 g_ChocoboFinishFrames[NUM_CHOCOBO] = {3, 4, 0, 0, 0, 1};
 
-// The 1st- and 2nd-place crowns that blink over the icons of the first two racers when the second one has finished.
-// From then on Start ends the race.
+// The 1st- and 2nd-place crowns that blink over the numbers and faces of the first two racers when the second one has
+// finished. From then on Start ends the race.
 SPRT g_ChocoboTopTwoSprites[2] = {
     CHOCOBO_SPRITE(PRIM_SPRT, 15, 26, 0, 199, getClut(624, 243), 24, 24),
     CHOCOBO_SPRITE(PRIM_SPRT, 53, 34, 24, 199, getClut(624, 244), 24, 24),
 };
 
 // The two signs of the control mode, see ChocoboDrawHud. They stand below each other in the texture.
-#define CHOCOBO_HUD_TPAGE (512 / 64) // 4-bit, abr=0, x=512, y=0
+#define CONTROL_SIGN_TPAGE (512 / 64) // 4-bit, abr=0, x=512, y=0
 #define CONTROL_SIGN(top, clut)                                                                                        \
-    {9 << 24, 0x80, 0x80, 0x80, PRIM_FT4, 248, 170, 0, top, clut, 312, 170, 64, top, CHOCOBO_HUD_TPAGE,                \
+    {9 << 24, 0x80, 0x80, 0x80, PRIM_FT4, 248, 170, 0, top, clut, 312, 170, 64, top, CONTROL_SIGN_TPAGE,               \
      248, 226, 0, (top) + 56, 0, 312, 226, 64, (top) + 56, 0}
 
 POLY_FT4 g_ChocoboAutoModeSign = CONTROL_SIGN(0, getClut(512, 128));

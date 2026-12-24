@@ -159,12 +159,12 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     JetObject* box;
     s16 index;
     s16 modelId;
-    s16 maxX;
     s16 minX;
-    s16 minY;
+    s16 maxX;
     s16 maxY;
-    s16 minZ;
+    s16 minY;
     s16 maxZ;
+    s16 minZ;
 
     if (g_RideObjectCount < LEN(g_JetObjects) - 1) {
         g_RideObjectCount = g_RideObjectCount + 1;
@@ -182,19 +182,19 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
             obj->node = RideNodeAlloc(modelId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
                                       spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
-        minX = g_RideModelInfo[modelId].boundsMin.vx;
         maxX = g_RideModelInfo[modelId].boundsMax.vx;
-        minY = g_RideModelInfo[modelId].boundsMin.vy;
+        minX = g_RideModelInfo[modelId].boundsMin.vx;
         maxY = g_RideModelInfo[modelId].boundsMax.vy;
-        minZ = g_RideModelInfo[modelId].boundsMin.vz;
+        minY = g_RideModelInfo[modelId].boundsMin.vy;
         maxZ = g_RideModelInfo[modelId].boundsMax.vz;
+        minZ = g_RideModelInfo[modelId].boundsMin.vz;
         box = &g_JetObjects[index];
-        setVector(&box->boxPoints[0], (maxX + minX) >> 1, (maxY + minY) >> 1, maxZ);
-        setVector(&box->boxPoints[1], (maxX + minX) >> 1, (maxY + minY) >> 1, minZ);
-        setVector(&box->boxPoints[2], (maxX + minX) >> 1, maxY, (maxZ + minZ) >> 1);
-        setVector(&box->boxPoints[3], (maxX + minX) >> 1, minY, (maxZ + minZ) >> 1);
-        setVector(&box->boxPoints[4], maxX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
-        setVector(&box->boxPoints[5], minX, (maxY + minY) >> 1, (maxZ + minZ) >> 1);
+        setVector(&box->boxPoints[0], (minX + maxX) >> 1, (minY + maxY) >> 1, minZ);
+        setVector(&box->boxPoints[1], (minX + maxX) >> 1, (minY + maxY) >> 1, maxZ);
+        setVector(&box->boxPoints[2], (minX + maxX) >> 1, minY, (minZ + maxZ) >> 1);
+        setVector(&box->boxPoints[3], (minX + maxX) >> 1, maxY, (minZ + maxZ) >> 1);
+        setVector(&box->boxPoints[4], minX, (minY + maxY) >> 1, (minZ + maxZ) >> 1);
+        setVector(&box->boxPoints[5], maxX, (minY + maxY) >> 1, (minZ + maxZ) >> 1);
     }
     return index;
 }
@@ -406,7 +406,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->age = 0;
                 objState->hit = 0;
                 objState->vars.path.pathPos = 0;
-                objState->vars.path.pathEnd = (obj->pathLen - 2) << 16;
+                objState->vars.path.pathEnd = (obj->pathLen - 2) * RIDE_PATH_POINT;
             } else {
                 objState->age++;
             }
@@ -439,7 +439,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->age = 0;
                 objState->hit = 0;
                 objState->vars.path.pathPos = 0;
-                objState->vars.path.pathEnd = (obj->pathLen - 1) << 16;
+                objState->vars.path.pathEnd = (obj->pathLen - 1) * RIDE_PATH_POINT;
             } else {
                 objState->age++;
             }
@@ -465,7 +465,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->age = 0;
                 objState->hit = 0;
                 objState->vars.path.pathPos = 0;
-                objState->vars.path.pathEnd = (obj->pathLen - 1) << 16;
+                objState->vars.path.pathEnd = (obj->pathLen - 1) * RIDE_PATH_POINT;
             } else {
                 objState->age++;
             }
@@ -475,8 +475,8 @@ void JetObjectsUpdate(JetBuffer* db) {
                 break;
             }
             RidePathSample(objState->vars.path.pathPos, obj->path, &obj->position, 0);
-            RidePathSample((objState->vars.path.pathPos + RIDE_PATH_POINT) % ((obj->pathLen - 1) << 16), obj->path,
-                           &next, 0);
+            RidePathSample((objState->vars.path.pathPos + RIDE_PATH_POINT) % ((obj->pathLen - 1) * RIDE_PATH_POINT),
+                           obj->path, &next, 0);
             dx = next.vx - obj->position.vx;
             dy = next.vy - obj->position.vy;
             dz = next.vz - obj->position.vz;
@@ -496,7 +496,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->age = 0;
                 objState->hit = 0;
                 objState->vars.path.pathPos = 0;
-                objState->vars.path.pathEnd = (obj->pathLen - 1) << 16;
+                objState->vars.path.pathEnd = (obj->pathLen - 1) * RIDE_PATH_POINT;
             } else {
                 objState->age++;
             }
@@ -546,7 +546,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                 objState->life = 1;
                 objState->hit = 0;
                 objState->vars.path.pathPos = 0;
-                objState->vars.path.pathEnd = (obj->pathLen - 1) << 16;
+                objState->vars.path.pathEnd = (obj->pathLen - 1) * RIDE_PATH_POINT;
                 obj->rotation.vx = objState->params.spinner.startRot[0];
                 obj->rotation.vy = objState->params.spinner.startRot[1];
                 obj->rotation.vz = objState->params.spinner.startRot[2];
@@ -586,7 +586,7 @@ void JetObjectsUpdate(JetBuffer* db) {
                     (rand() % objState->params.balloon.tiltRange) * 2 - objState->params.balloon.tiltRange - 1;
                 objState->vars.balloon.tilt = 0;
                 objState->vars.balloon.pathPos = 0;
-                objState->vars.balloon.pathEnd = (obj->pathLen - 1) << 16;
+                objState->vars.balloon.pathEnd = (obj->pathLen - 1) * RIDE_PATH_POINT;
                 obj->rotation.vx = 0;
                 obj->rotation.vy = 0;
                 obj->rotation.vz = 0;

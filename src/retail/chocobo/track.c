@@ -80,9 +80,7 @@ typedef union {
 } ChocoboCourseColor;
 
 typedef union {
-    struct {
-        s16 vx, vy;
-    } pos;
+    DVECTOR pos;
     s32 word;
 } ChocoboScreenPos;
 
@@ -244,8 +242,9 @@ static inline s32 ChocoboDrawCourseSprite(ChocoboCourseSprite* source, s32 index
     return 1;
 }
 
-// The command list holds an index (low half) and a type (byte 2) for each primitive. The sign bit starts the next
-// segment.
+// The command list holds an index (low half) and a type (byte 2) for each primitive. The sign bit marks the first one
+// of a segment. Two errors of the game: already the first command moves on to the surface of the next segment, and
+// segments without primitives have no command, so they are not counted and the range ends too late.
 void ChocoboDrawTrackSegmentRange(s32 start, s32 end) {
     s32 count, cull;
     s32 index = g_ChocoboPrimCount;

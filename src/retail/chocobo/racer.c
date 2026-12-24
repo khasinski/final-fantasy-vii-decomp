@@ -204,7 +204,7 @@ void ChocoboSetupRacers(void) {
         c->segment = START_SEGMENT;
         c->nextSegment = START_SEGMENT + 1;
         c->canSpurt = -1;
-        otherLane = 256 - lane;
+        otherLane = LANE_SCALE - lane;
         SET_LANE_POINT(c->pos, c->segment, otherLane);
         c->startPos.vx = c->pos.vx;
         c->startPos.vy = c->pos.vy;
@@ -448,7 +448,7 @@ void ChocoboUpdateRacer(s16 id) {
             case 1:
                 c->animation = CHOCOBO_ANIM_WIN;
                 break;
-            case 6:
+            case NUM_CHOCOBO:
                 c->animation = CHOCOBO_ANIM_LOSE;
                 break;
             default:
@@ -462,7 +462,7 @@ void ChocoboUpdateRacer(s16 id) {
     c->animationTime += c->animationStep;
     c->riderTime += c->animationStep;
     model = &g_ChocoboModelData->models[c->mountModel];
-    animations = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+    animations = GET_ANIMATIONS(model);
     if (c->animationTime >> 8 >= animations[c->animation].frameCount) {
         if (c->lastAnimation != c->animation) {
             c->lastAnimation = c->animation;
@@ -491,6 +491,7 @@ void ChocoboUpdateRacer(s16 id) {
             dir.vx = c->pos.vx - other->pos.vx;
             dir.vy = 0;
             dir.vz = c->pos.vz - other->pos.vz;
+            // Divisors of the push: the faster a racer is, the farther it pushes the other one.
             push = 0x80000 / other->speed;
             VectorNormal(&dir, &dir);
             pushOther = 0x80000 / c->speed;
@@ -501,7 +502,7 @@ void ChocoboUpdateRacer(s16 id) {
                 g_AkaoCmd.opcode = AKAO_SET_VOL_BALANCE_SLOT3;
                 AkaoExec();
                 g_AkaoCmd.opcode = AKAO_PLAY_SLOT3;
-                g_AkaoCmd.params[0] = c->laneWeight / 2; // The place between left and right.
+                g_AkaoCmd.params[0] = c->laneWeight / 2; // Mirrored: the left side gives AKAO_PAN_RIGHT.
                 g_AkaoCmd.params[1] = (rand() & 1) + SFX_CHOCOBO_KWEH; // One of two cries
                 AkaoExec();
             }
@@ -833,7 +834,7 @@ void ChocoboMoveRacer(s16 id) {
         }
     } else {
         c->stuckTime++;
-        otherLane = 256 - c->laneWeight;
+        otherLane = LANE_SCALE - c->laneWeight;
         if (c->stuckTime >= 16 && g_ChocoboRaceStarted && !c->finished) {
             c->segment += 2;
             c->nextSegment += 2;
@@ -908,7 +909,7 @@ void ChocoboFollowRacer(s32 id) {
         c = &g_ChocoboRacers[NUM_CHOCOBO];
         *c = g_ChocoboRacers[id];
         c->laneWeight = MIDDLE_LANE;
-        w = 256 - MIDDLE_LANE;
+        w = LANE_SCALE - MIDDLE_LANE;
         SET_LANE_POINT(c->pos, c->segment, w);
         SET_LANE_POINT(c->next, c->nextSegment, w);
         SET_DIRECTION(dir, c->next, c);
@@ -928,7 +929,7 @@ void ChocoboFollowRacerFrom(s32 id, s32 speed, s32 seg) {
     *c = g_ChocoboRacers[id];
     next = (seg + 1 + g_ChocoboSegCount) % g_ChocoboSegCount;
     c->laneWeight = MIDDLE_LANE;
-    w = 256 - MIDDLE_LANE;
+    w = LANE_SCALE - MIDDLE_LANE;
     c->segment = seg;
     c->speed = speed;
     c->nextSegment = next;

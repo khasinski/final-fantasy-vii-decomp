@@ -306,6 +306,7 @@ void HighwayTrackGenerateSegment(void) {
         g_HighwayTrackPitchTo = command->pitch;
         g_HighwayTrackRollTo = command->roll;
         g_HighwayTrackPattern = command->pattern;
+        // A segment is a chord of the circle; the radius counts segments.
         radius = command->radius;
         dist = csqrt(((radius * radius) << 12) - 0x400);
         g_HighwayTrackPitchStep = ((g_HighwayTrackPitchTo - g_HighwayTrackPitchFrom) << 16) / g_HighwayTrackCmdLeft;

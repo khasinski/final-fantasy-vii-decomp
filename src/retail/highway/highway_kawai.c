@@ -29,8 +29,7 @@ void HighwayKawaiModelsInit(void) {
         }
         count = g_HighwayKawaiModels[i].animationCount;
         for (j = 0; j < count; j++) {
-            g_HighwayKawaiAnim =
-                (FieldModelAnimation*)(g_HighwayKawaiModels[i].modelData + g_HighwayKawaiModels[i].animationOffset) + j;
+            g_HighwayKawaiAnim = &GET_ANIMATIONS(&g_HighwayKawaiModels[i])[j];
             g_HighwayKawaiStates[i].lastFrame[j] = g_HighwayKawaiAnim->frameCount - 1;
         }
         g_HighwayKawaiStates[i].m.t[0] = 0;

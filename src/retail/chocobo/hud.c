@@ -10,7 +10,7 @@ typedef struct {
     s32 place;
 } ChocoboOrder;
 
-// A blinking sign over the icon of the first or second racer. Without a racing player the icons stand lower, and
+// A blinking crown over the face of the first or second racer. Without a racing player the faces stand lower, and
 // further right by the given distance.
 #define ADD_TOP_TWO_SPRITE(index, right)                                                                               \
     {                                                                                                                  \
@@ -63,36 +63,36 @@ void ChocoboDrawHud(void) {
             if (g_ChocoboPlayerRacing) {
                 s32 top;
 
-                g_ChocoboPlaceSprites[i].x0 = i * 40 + 8;
-                g_ChocoboMountSprites[i].x0 = i * 40 + 16;
+                g_ChocoboFaceSprites[i].x0 = i * 40 + 8;
+                g_ChocoboNumberSprites[i].x0 = i * 40 + 16;
                 top = g_ChocoboPlaceY[i];
-                g_ChocoboMountSprites[i].y0 = top;
-                g_ChocoboPlaceSprites[i].y0 = top + 22;
+                g_ChocoboNumberSprites[i].y0 = top;
+                g_ChocoboFaceSprites[i].y0 = top + 22;
             } else {
                 s32 top;
 
-                g_ChocoboPlaceSprites[i].x0 = i * 50 + 16;
-                g_ChocoboMountSprites[i].x0 = i * 50 + 24;
+                g_ChocoboFaceSprites[i].x0 = i * 50 + 16;
+                g_ChocoboNumberSprites[i].x0 = i * 50 + 24;
                 top = g_ChocoboPlaceY[i];
-                g_ChocoboMountSprites[i].y0 = top + 140;
-                g_ChocoboPlaceSprites[i].y0 = top + 162;
+                g_ChocoboNumberSprites[i].y0 = top + 140;
+                g_ChocoboFaceSprites[i].y0 = top + 162;
             }
-            g_ChocoboMountSprites[i].u0 = shown->mountModel * 24 + 48;
-            g_ChocoboMountSprites[i].v0 = 199;
+            g_ChocoboNumberSprites[i].u0 = shown->mountModel * 24 + 48;
+            g_ChocoboNumberSprites[i].v0 = 199;
             if (shown->finished) {
-                g_ChocoboPlaceSprites[i].u0 = g_ChocoboFinishFrames[shown->finishPlace - 1] * 32;
+                g_ChocoboFaceSprites[i].u0 = g_ChocoboFinishFrames[shown->finishPlace - 1] * 32;
             } else {
-                g_ChocoboPlaceSprites[i].u0 = g_ChocoboMoodFrames[shown->animation] * 32;
+                g_ChocoboFaceSprites[i].u0 = g_ChocoboMoodFrames[shown->animation] * 32;
             }
-            g_ChocoboPlaceSprites[i].v0 = 223;
-            g_ChocoboMountSprites[i].clut = getClut(624, 245);
-            g_ChocoboPlaceSprites[i].clut = getClut(624, shown->mountModel + 250);
-            g_ChocoboMountSprites[i].w = g_ChocoboMountSprites[i].h = 24;
-            g_ChocoboPlaceSprites[i].w = g_ChocoboPlaceSprites[i].h = 32;
-            *(u32*)&g_ChocoboMountSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
-            *(u32*)&g_ChocoboPlaceSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
-            setlen(&g_ChocoboMountSprites[i], 4);
-            setlen(&g_ChocoboPlaceSprites[i], 4);
+            g_ChocoboFaceSprites[i].v0 = 223;
+            g_ChocoboNumberSprites[i].clut = getClut(624, 245);
+            g_ChocoboFaceSprites[i].clut = getClut(624, shown->mountModel + 250);
+            g_ChocoboNumberSprites[i].w = g_ChocoboNumberSprites[i].h = 24;
+            g_ChocoboFaceSprites[i].w = g_ChocoboFaceSprites[i].h = 32;
+            *(u32*)&g_ChocoboNumberSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
+            *(u32*)&g_ChocoboFaceSprites[i].r0 = GREY_PRIM(PRIM_SPRT);
+            setlen(&g_ChocoboNumberSprites[i], 4);
+            setlen(&g_ChocoboFaceSprites[i], 4);
         }
     }
     if (g_ChocoboPlayerRacing) {
@@ -104,7 +104,7 @@ void ChocoboDrawHud(void) {
         ADD_PRIM(2);
     }
     for (k = 0; k < NUM_CHOCOBO; k++) {
-        // The original draws both signs once for every racer.
+        // The original draws both crowns once for every racer.
         if (g_ChocoboCanSkip) {
             s32 blink = g_ChocoboFrame & 8;
 
@@ -112,9 +112,9 @@ void ChocoboDrawHud(void) {
             ADD_TOP_TWO_SPRITE(1, 18);
         }
         if (g_ChocoboRaceStarted) {
-            PRIM.sprt = g_ChocoboMountSprites[k];
+            PRIM.sprt = g_ChocoboNumberSprites[k];
             ADD_PRIM(3);
-            PRIM.sprt = g_ChocoboPlaceSprites[k];
+            PRIM.sprt = g_ChocoboFaceSprites[k];
             ADD_PRIM(3);
         }
         racer = &g_ChocoboRacers[k];

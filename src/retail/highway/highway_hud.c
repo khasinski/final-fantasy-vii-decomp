@@ -57,7 +57,7 @@ u8 HighwayDrawFade(HighwayBuffer* db, u8 mode) {
 }
 
 // A hit that empties a gauge or finds it empty does its whole damage to another one of the truck as well.
-// Below 30 points the upper right one loses nothing by its own hits, only by those that are passed on.
+// Below 30 points the upper right one, that of Aerith, loses nothing by its own hits, only by those that are passed on.
 void HighwayGaugeDamage(u8 index, s16 damage) {
     u8 i;
     u8 next;

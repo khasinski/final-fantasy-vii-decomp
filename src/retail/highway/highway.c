@@ -1,6 +1,7 @@
 //! PSYQ=3.3
 
 #include "highway_private.h"
+#include <savevars.h>
 #include "../mini_files.h"
 #include <gtemac.h>
 
@@ -95,12 +96,7 @@ u_long* g_HighwayTimAddr[52] = {
     H_TEX_PICTURE(0x6BF00), H_TEX_PICTURE(0x6C340), H_TEX_PICTURE(0x6C780), H_TEX_PICTURE(0x6CBC0),
 };
 
-// Variables of the field scripts in the savemap, all numbers low byte first
-#define BANK1_HIGHWAY_HP 0x174 // the five gauges
-#define BANK2_HIGHWAY_ARCADE 0x73
-#define BANK3_HIGHWAY_SCORE 0x6B
-#define BANK3_HIGHWAY_HIGH_SCORE 0x6D
-
+// In the order of the characters: Cloud, Barret, Tifa, Aerith, Red XIII.
 #define SAVE_GAUGE(i, gauge)                                                                                           \
     {                                                                                                                  \
         Savemap.memory_bank_1[i++] = g_HighwayGauges[gauge].hp;                                                        \
@@ -422,6 +418,7 @@ void HighwayDrawRoad(HighwayBuffer* db) {
                     uv = &g_HighwayRoadUvEighths[n++];
                     ADD_ROAD_PIECE(uv, MIDPOINT_SXY(0), MIDPOINT_SXY(5), MIDPOINT_SXY(3), MIDPOINT_SXY(7));
                     uv = &g_HighwayRoadUvEighths[n++];
+                    // ADD_ROAD_PIECE, with the colour after the positions, gives other code here.
                     COPY_QUAD_UV(poly, uv);
                     *(u32*)&poly->r0 = code;
                     SET_QUAD_SXY(poly, MIDPOINT_SXY(5), PREVIOUS_SXY(1), MIDPOINT_SXY(7), MIDPOINT_SXY(2));
@@ -626,13 +623,13 @@ void HighwayDrawScore(HighwayBuffer* db) {
     HighwayDrawSprite(db, 2, 0x12, 0x14, 0x6C, 0x14, 0, 0x20, 0x6C, 0x14, 0);
     HighwayDrawNumber(db, g_HighwayScore, 0xF8, 0x1A, 1);
     HighwayDrawSprite(db, 1, 0xC8, 0x14, 0x6D, 0x1B, 0, 0, 0x6D, 0x1B, 0);
-    if (g_HighwayBanner == HIGHWAY_BANNER_1) {
+    if (g_HighwayBanner == HIGHWAY_BANNER_READY) {
         HighwayDrawSprite(db, 1, 0x64, 0x50, 0x76, 0x3A, 0, 0x3C, 0x76, 0x3A, 0);
     }
-    if (g_HighwayBanner == HIGHWAY_BANNER_FINISH) {
+    if (g_HighwayBanner == HIGHWAY_BANNER_GOAL) {
         HighwayDrawSprite(db, 1, 0x64, 0x50, 0x75, 0x38, 0x82, 0x3C, 0x75, 0x38, 0);
     }
-    if (g_HighwayBanner == HIGHWAY_BANNER_3) {
+    if (g_HighwayBanner == HIGHWAY_BANNER_GO) {
         HighwayDrawSprite(db, 1, 0x64, 0x50, 0x73, 0x3E, 0, 0x81, 0x73, 0x3E, 0);
     }
 }

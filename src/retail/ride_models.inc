@@ -26,10 +26,10 @@ RideModel* RideModelBuild(s32 infoIndex) {
     model = RideModelAlloc();
     numTri = g_RideModelInfo[infoIndex].triCount;
     numTexturedTris = g_RideModelInfo[infoIndex].texturedTriCount;
-    model->boundsMinX = g_RideModelInfo[infoIndex].boundsMin.vx;
     model->boundsMaxX = g_RideModelInfo[infoIndex].boundsMax.vx;
-    model->boundsMinZ = g_RideModelInfo[infoIndex].boundsMin.vz;
+    model->boundsMinX = g_RideModelInfo[infoIndex].boundsMin.vx;
     model->boundsMaxZ = g_RideModelInfo[infoIndex].boundsMax.vz;
+    model->boundsMinZ = g_RideModelInfo[infoIndex].boundsMin.vz;
     model->unused2 = 0;
     model->triCount = numTri;
     model->texturedTriCount = numTexturedTris;

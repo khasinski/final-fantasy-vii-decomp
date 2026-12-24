@@ -151,7 +151,7 @@ void HighwayAudioInit(void) {
 }
 
 // The crash and action slots stay busy for the frames of the cooldown. A negative cooldown plays the sound even if the
-// slot is busy.
+// slot is busy, first on the left and at once again in the centre.
 inline void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown) {
     s32 busy;
 
@@ -164,14 +164,14 @@ inline void HighwayPlaySfx(s32 soundId, s32 slot, s32 cooldown) {
     }
     if (slot == HIGHWAY_SFX_CRASH && cooldown < 0) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-        g_AkaoCmd.params[0] = 0;
+        g_AkaoCmd.params[0] = AKAO_PAN_LEFT;
         g_AkaoCmd.params[1] = soundId;
         AkaoExec();
         busy = 0;
     }
     if (slot == HIGHWAY_SFX_ACTION && cooldown < 0) {
         g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-        g_AkaoCmd.params[0] = 0;
+        g_AkaoCmd.params[0] = AKAO_PAN_LEFT;
         g_AkaoCmd.params[1] = soundId;
         AkaoExec();
         busy = 0;
@@ -243,6 +243,7 @@ inline void HighwaySetSlotVolume(s32 volume, u8 slot) {
     AkaoExec();
 }
 
+// The cast is needed: an s16 parameter gives the same code here, but then HighwayCameraUpdate converts the argument.
 void HighwaySetSlotPan(s32 pan, u8 slot) {
     if (slot == HIGHWAY_SFX_CRASH) {
         g_AkaoCmd.opcode = AKAO_SET_PAN_SLOT2;
@@ -294,7 +295,7 @@ void HighwayTrackAdvance(void) {
         HighwaySetSlotVolume(0, HIGHWAY_SFX_PLAYER_ENGINE);                                                            \
     }
 
-// Run the next scripted race event once the track has passed its segment; the list ends with segment 0xFFFF.
+// Run the next scripted race event once the scene has passed its segment; the list ends with segment 0xFFFF.
 void HighwayEventsUpdate(void) {
     HighwayEvent* event;
     HighwayRiderState* state;
@@ -391,14 +392,14 @@ void HighwayEventsUpdate(void) {
                 g_HighwayInputDisabled = 1;
                 g_HighwayArcadeFinish = 1;
                 g_HighwayEndingTimer = 0;
-                g_HighwayBanner = HIGHWAY_BANNER_FINISH;
+                g_HighwayBanner = HIGHWAY_BANNER_GOAL;
             }
             break;
-        case HIGHWAY_EVENT_BANNER1_ON:
-            g_HighwayBanner = HIGHWAY_BANNER_1;
+        case HIGHWAY_EVENT_BANNER_READY:
+            g_HighwayBanner = HIGHWAY_BANNER_READY;
             break;
-        case HIGHWAY_EVENT_BANNER3_ON:
-            g_HighwayBanner = HIGHWAY_BANNER_3;
+        case HIGHWAY_EVENT_BANNER_GO:
+            g_HighwayBanner = HIGHWAY_BANNER_GO;
             break;
         case HIGHWAY_EVENT_BANNER_OFF:
             g_HighwayBanner = HIGHWAY_BANNER_NONE;

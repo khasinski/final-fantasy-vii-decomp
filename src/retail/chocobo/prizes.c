@@ -1,6 +1,6 @@
 #include "chocobo_retail.h"
 
-// The bird of the special rival.
+// The name of the bird of the special rival.
 #if defined(RETAIL_JP) || defined(RETAIL_JP_INT)
 u8 g_ChocoboTeiohName[8] = _S("トウホウフハイ");
 #else

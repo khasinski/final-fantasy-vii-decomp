@@ -7,7 +7,7 @@
 // this code, compiled with different options. One source of each module includes each part:
 //   ride_nodes.inc    jet_node.c     highway_node.c      the models in the scene
 //   ride_models.inc   jet_model.c    highway_model.c     pools of models and triangles
-//   ride_frustum.inc  jet_collide.c  highway_collide.c   what is inside the picture
+//   ride_frustum.inc  jet_collide.c  highway_collide.c   what lies between the sides of the picture
 //   ride_prims.inc    jet_buffer.c   highway_buffer.c    the primitives of a frame
 //   ride_objects.inc  jet_object.c   highway_object.c    the free places in the list of objects
 //   ride_path.inc     jet_object.c   highway_camera.c    places on a path
@@ -16,7 +16,7 @@
 // project.inc is the same for their assembly.
 //
 // jet_private.h and highway_private.h set these parameters before they include this header:
-//   RIDE_HIGHWAY         only set in HIGHWAY, whose copy has a few functions and fields more
+//   RIDE_HIGHWAY         only set in HIGHWAY, whose copy has a few functions and fields more, but no lines
 //   RIDE_NODES           number of nodes
 //   RIDE_MODELS          number of models that fit into the pool
 //   RIDE_MODEL_IDS       number of models in the data file
@@ -129,10 +129,10 @@ typedef struct {
     /* 0x0A */ s16 : 16;
     /* 0x0C */ RideTriangle* tris;
     /* 0x10 */ RideTexturedTriangle* texturedTris;
-    /* 0x14 */ s16 boundsMaxX; // the bounds are not read here, JET takes them from RideModelInfo
-    /* 0x16 */ s16 boundsMinX;
-    /* 0x18 */ s16 boundsMaxZ;
-    /* 0x1A */ s16 boundsMinZ;
+    /* 0x14 */ s16 boundsMinX; // the bounds are not read here, JET takes them from RideModelInfo
+    /* 0x16 */ s16 boundsMaxX;
+    /* 0x18 */ s16 boundsMinZ;
+    /* 0x1A */ s16 boundsMaxZ;
     /* 0x1C */ s16 radius; // only set in HIGHWAY
     /* 0x1E */ s16 : 16;
 } RideModel; // size: 0x20
@@ -162,8 +162,8 @@ typedef struct RideNode {
 typedef struct {
     /* 0x00 */ s16 triCount;
     /* 0x02 */ s16 texturedTriCount;
-    /* 0x04 */ SVECTOR boundsMin;
-    /* 0x0C */ SVECTOR boundsMax;
+    /* 0x04 */ SVECTOR boundsMax;
+    /* 0x0C */ SVECTOR boundsMin;
 #ifdef RIDE_HIGHWAY
     /* 0x14 */ s16 radius;
     /* 0x16 */ s16 : 16;

@@ -13,8 +13,8 @@ static inline void SmoothGround(s32 y) {
 // Moves the camera anchor, the seventh racer, along the course behind the focus racer. It starts the
 // animations of the props and the sounds of the course that it passes.
 void ChocoboUpdateCameraAnchor(s32 followSpeed) {
-    VECTOR side;
-    VECTOR toRacer;
+    VECTOR edge;
+    VECTOR rel;
     VECTOR normal;
     VECTOR dir;
     VECTOR next;
@@ -28,15 +28,15 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     s16 nextId;
 
     seg = &g_ChocoboSegments[c->nextSegment];
-    TEST_SEGMENT_EDGE(side, toRacer, seg, c);
-    if (side.vy >= 0) {
+    TEST_SEGMENT_EDGE(edge, rel, seg, c);
+    if (edge.vy >= 0) {
         c->stuckTime = 0;
         last = c->segment + 60;
         for (i = c->segment; i < last; i++) {
             id = (i + g_ChocoboSegCount) % g_ChocoboSegCount;
             seg = &g_ChocoboSegments[id];
-            TEST_SEGMENT_EDGE(side, toRacer, seg, c);
-            if (side.vy < 0) {
+            TEST_SEGMENT_EDGE(edge, rel, seg, c);
+            if (edge.vy < 0) {
                 break;
             }
         }
@@ -65,7 +65,7 @@ void ChocoboUpdateCameraAnchor(s32 followSpeed) {
     }
     TURN_RACER(c, 8);
     MOVE_RACER(c, c->speed);
-    GET_SEGMENT_NORMAL(normal, side, toRacer, c);
+    GET_SEGMENT_NORMAL(normal, edge, rel, c);
     if (normal.vy) {
         i = CHOCOBO_PLANE_HEIGHT(c, g_ChocoboRacers[g_ChocoboFocusRacer].segment, normal);
         SmoothGround(i);
@@ -106,7 +106,8 @@ void ChocoboQueueEvent(s16 id, s16 racer) {
 
 const VECTOR g_ChocoboCameraUp = {0, 0x1000, 0, 0};
 
-// The matrix of a camera at the eye that looks at the point.
+// The matrix of a camera at the eye that looks at the point. The vector up ends as the y axis of the screen,
+// which points down.
 void ChocoboLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* at) {
     VECTOR dir;
     VECTOR side;
@@ -136,7 +137,7 @@ void ChocoboLookAt(MATRIX* m, SVECTOR* eye, SVECTOR* at) {
     m->t[2] = -dir.vz;
 }
 
-// Puts the anchor at the start of the ride of a new event, and turns to the winner at the finish.
+// Puts the anchor at the start of a new ride or at a new focus racer, and turns to the winner at the finish.
 void ChocoboUpdateEvent(void) {
     s32 speed;
 
@@ -249,7 +250,7 @@ void ChocoboUpdateCameraAndEvents(void) {
         g_ChocoboFirstVisibleSegment = (FOCUS.segment + n) % g_ChocoboSegCount;
         g_ChocoboLastVisibleSegment = (g_ChocoboFirstVisibleSegment + 120) % g_ChocoboSegCount;
         COPY_POSITION(g_ChocoboEyeGoal, FOCUS.pos);
-        // eye.vy is the height offset; eye.vx, eye.vz, and eye.pad are the divisors of the circle.
+        // eye.vy is the height offset. eye.vx divides the up and down movement, eye.vz and eye.pad the circle.
         g_ChocoboEyeGoal.vy += g_ChocoboEvent.eye.vy + rcos(g_ChocoboFrame * 16) / g_ChocoboEvent.eye.vx;
         g_ChocoboEyeGoal.vx -= rcos(g_ChocoboFrame * 16) / g_ChocoboEvent.eye.vz;
         g_ChocoboEyeGoal.vz -= rsin(g_ChocoboFrame * 16) / g_ChocoboEvent.eye.pad;
@@ -315,7 +316,7 @@ void ChocoboUpdateCamera(void) {
 // Added to the number of a prop whose animation runs backwards.
 #define PROP_BACKWARDS 0x80
 
-// Starts the animation of a prop.
+// Starts the animation of a prop. Unlike the member prop of a segment, this number is counted from 0.
 void ChocoboStartProp(s16 prop) {
     if (prop > PROP_BACKWARDS) {
         g_ChocoboTrack->props[prop - PROP_BACKWARDS].step = -1;

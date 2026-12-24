@@ -278,7 +278,7 @@ void ChocoboDrawTrackPropRange(s32 start, s32 end) {
         gte_ldv0(prop);
         gte_rtps();
         model = &g_ChocoboModelData->models[id];
-        animation = (FieldModelAnimation*)(model->modelData + model->animationOffset);
+        animation = GET_ANIMATIONS(model);
         gte_stflg(&flag);
         if (flag < 0) {
             continue;

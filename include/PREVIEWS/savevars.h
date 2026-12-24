@@ -22,15 +22,19 @@
 #define BANK1_CONDOR_LOST 0xAC
 #define BANK1_CONDOR_ENEMIES 0xAF
 #define BANK1_CONDOR_KIND_SET 0xB3
+#define BANK1_HIGHWAY_HP 0x174 // the five gauges, behind the end of the bank: in bank 2 from 0x74, low byte first
 
 #define MATERIA_FOUND_SUMMON 1
 #define MATERIA_FOUND_ENEMY_SKILL 2
 
 // memory_bank_2
 #define BANK2_FIELD_PARTY 9 // 3 bytes: the party of the field scripts
+#define BANK2_HIGHWAY_ARCADE 0x73
 
 // memory_bank_3
 #define BANK3_CHOCOBO_NAME 0 // 6 bytes
+#define BANK3_HIGHWAY_SCORE 0x6B      // low byte first
+#define BANK3_HIGHWAY_HIGH_SCORE 0x6D // low byte first
 #define BANK3_EQUIPMENT_LOCKED 0x6F
 #define EQUIPMENT_LOCKED 1
 

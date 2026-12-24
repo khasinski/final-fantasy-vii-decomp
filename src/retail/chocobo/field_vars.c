@@ -57,7 +57,7 @@ void ChocoboEditFieldVariables(void) {
         }
         g_ChocoboPreviousButtons = g_ChocoboButtons;
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, GetTPage(0, 1, 960, 256), &rect);
+        SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
         DrawOTag(g_ChocoboCurBuf->ot);
     }
 }

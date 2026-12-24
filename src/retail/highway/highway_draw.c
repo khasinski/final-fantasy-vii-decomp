@@ -78,7 +78,7 @@ void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad) 
     s32 remain;
     s32 i;
     u16 startX;
-    s32 w;
+    s32 rightOffset;
     s32 left;
     u8 leading;
 
@@ -101,8 +101,8 @@ void HighwayDrawNumber(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zeroPad) 
         }
         if (zeroPad == 1 || digit || !leading) {
             left = x + i * 12;
-            w = i * 12 + 16;
-            setXY4(poly, left, y, startX + w, y, left, y + 16, startX + w, y + 16);
+            rightOffset = i * 12 + 16;
+            setXY4(poly, left, y, startX + rightOffset, y, left, y + 16, startX + rightOffset, y + 16);
             setRGB0(poly, 0x80, 0x80, 0x80);
             setUV4(poly, digit * 16, 0xC8, digit * 16 + 15, 0xC8, digit * 16, 0xD7, digit * 16 + 15, 0xD7);
             poly->tpage = g_HighwaySpriteTPage[0];
@@ -124,7 +124,7 @@ void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zero
     s32 i;
     u16 startX;
     s32 left;
-    s32 w;
+    s32 rightOffset;
     u8 leading;
 
     startX = x;
@@ -148,12 +148,12 @@ void HighwayDrawNumberSmall(HighwayBuffer* db, s32 value, s32 x, s32 y, s16 zero
             left = x + i * 8;
             poly->x0 = left;
             poly->y0 = y;
-            w = i * 8 + 8;
-            poly->x1 = startX + w;
+            rightOffset = i * 8 + 8;
+            poly->x1 = startX + rightOffset;
             poly->y1 = y;
             poly->x2 = left;
             poly->y2 = y + 16;
-            poly->x3 = startX + w;
+            poly->x3 = startX + rightOffset;
             poly->y3 = y + 16;
             setRGB0(poly, 0x80, 0x80, 0x80);
             setUV4(poly, digit * 8, 0xE0, digit * 8 + 8, 0xE0, digit * 8, 0xEF, digit * 8 + 8, 0xEF);

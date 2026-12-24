@@ -10,8 +10,8 @@ enum ChocoboSpecialClut {
     CHOCOBO_CLUT_YELLOW = 3
 };
 
-// Loads the palettes of the racer icons: the usual one of each bird, or the colour of the player's bird and the black
-// one of the special rival.
+// Loads the palettes of the faces in the HUD: the usual one of each bird, or the colour of the player's bird and the
+// black one of the special rival. The markers of these two get the matching colours.
 void ChocoboLoadRacerPalettes(void) {
     RECT rect = {624, 250, 16, NUM_CHOCOBO};
     u32 colors[NUM_CHOCOBO * CHOCOBO_CLUT_WORDS];
@@ -22,7 +22,7 @@ void ChocoboLoadRacerPalettes(void) {
         colors[i] = g_ChocoboDefaultCluts[i];
     }
     if (g_ChocoboPlayerRacing) {
-        // Yellow and gold only differ in the marker.
+        // The faces of yellow and gold birds are the same.
         switch (Savemap.memory_bank_3[CHOCOBO_VAR_COLOR]) {
         case CHOCOBO_GREEN:
             palette = g_ChocoboSpecialCluts[CHOCOBO_CLUT_GREEN];
