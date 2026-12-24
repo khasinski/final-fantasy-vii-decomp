@@ -21,6 +21,7 @@ typedef struct {
 extern MagicWaveEffect g_BattleEffectSlots[];
 
 void MagicDrawCircle(void);
+void MagicDrawStar(void); // onpa
 void MagicDrawRing(void);
 void MagicUpdateWaves(void);
 void MagicSpawnWaves(s32 target, s32 caster);
