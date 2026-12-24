@@ -3,6 +3,7 @@
 
 #include "effect.h"
 #include "attack_target.h"
+#include "work_types.h"
 
 // Angermax: the weapon glows at each of the hits on the targets, and sparks fly off.
 typedef struct {
@@ -13,7 +14,7 @@ typedef struct {
     CVECTOR color;
     s16 depthBias;
     s16 pad1A[3];
-} MagicSlashEffect;
+} MagicAngermaxEffect;
 
 // Scratchpad work area
 typedef struct {
@@ -22,7 +23,7 @@ typedef struct {
     MATRIX matrix;
 } MagicHitWork;
 
-extern MagicSlashEffect g_BattleEffectSlots[];
+extern MagicAngermaxEffect g_BattleEffectSlots[];
 extern MagicHitWork* g_MagicHitWork;
 extern s32 g_MagicTargets;
 

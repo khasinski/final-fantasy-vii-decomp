@@ -56,7 +56,6 @@ typedef struct {
 #define PIT_OT_BITS 8
 #define PIT_POSES 10
 
-#define ALEX_MODEL 3
 #define ALEX_TARGET_Z 5000 // the middle of the targets in the scene
 #define CRACK_COUNT 100
 #define PARTICLE_COUNT 200

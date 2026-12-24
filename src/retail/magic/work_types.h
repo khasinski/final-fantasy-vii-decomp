@@ -21,4 +21,10 @@ typedef struct {
     MATRIX matrix;
 } ModelWork;
 
+typedef struct {
+    s32 otz;
+    s32 p;
+    s32 flag;
+} ProjectWork;
+
 #endif

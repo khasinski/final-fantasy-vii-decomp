@@ -5,24 +5,17 @@
 
 #define SPARK_FRAMES 5
 #define SPARKS 15
-#define SWING_SOUND_FRAME 8
+#define FIRE_SOUND_FRAME 8
 
 extern ModelRenderDesc g_MagicHit;
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;
 
-// Scratchpad work area of a projection
-typedef struct {
-    s32 otz;
-    s32 p;
-    s32 flag;
-} MagicProjectWork;
-
-extern MagicProjectWork* g_MagicProjectWork;
+extern ProjectWork* g_MagicProjectWork;
 
 // A single frame of light on the target.
 void MagicDrawHit(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+    MagicAngermaxEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x800, effect->depthBias);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHit, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -32,7 +25,7 @@ void MagicDrawHit(void) {
 }
 
 void MagicDrawFlash(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+    MagicAngermaxEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, effect->depthBias);
     g_MagicFlash.frameIndex = effect->frame;
@@ -44,10 +37,10 @@ void MagicDrawFlash(void) {
     }
 }
 
-// One glowing pixel: it fades within five frames while it slows down and drops.
+// A 2x2 glowing spark: it fades within five frames while it slows down and drops.
 void MagicDrawSpark(void) {
     TILE* tile = g_MagicPrimBuffer;
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+    MagicAngermaxEffect* effect = CURRENT_EFFECT;
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
@@ -77,7 +70,7 @@ void MagicDrawSpark(void) {
 
 // A flash somewhere on the target, and sparks that fly the way the caster is facing.
 void MagicSpawnHit(s32 target) {
-    MagicSlashEffect* effect;
+    MagicAngermaxEffect* effect;
     s32 radius;
     s32 half;
     s32 offset;
@@ -128,16 +121,16 @@ extern MATRIX g_MagicFloorMatrix;
 extern SVECTOR g_MagicFloorRotation;
 extern SVECTOR g_MagicTipOffset;
 extern MagicFloorWork* g_MagicFloorWork;
-extern MATRIX g_MagicBladeMatrix;
-extern MATRIX g_MagicBladeEndMatrix;
-extern ModelRenderDesc g_MagicBlade;
-extern ModelRenderDesc g_MagicBladeEnd;
-extern MATRIX* g_MagicBladeWork;
+extern MATRIX g_MagicMuzzleMatrix;
+extern MATRIX g_MagicMuzzleTipMatrix;
+extern ModelRenderDesc g_MagicMuzzle;
+extern ModelRenderDesc g_MagicMuzzleTip;
+extern MATRIX* g_MagicMuzzleWork;
 
 // Nothing starts this. The light on the ground under the tip of the weapon, flickering;
 // startFrame tells whether it is dim.
 void MagicDrawGroundLight(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+    MagicAngermaxEffect* effect = CURRENT_EFFECT;
     MATRIX view;
     s32 p;
     s32 flag;
@@ -176,18 +169,18 @@ void MagicDrawGroundLight(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-// The glow of the weapon and of its tip, for the frame of a hit.
-void MagicDrawBlade(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+// The glow of the gun arm and of its muzzle tip, for the frame of a shot.
+void MagicDrawMuzzleFlash(void) {
+    MagicAngermaxEffect* effect = CURRENT_EFFECT;
 
-    CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicBladeMatrix, g_MagicBladeWork);
-    SetRotMatrix(g_MagicBladeWork);
-    SetTransMatrix(g_MagicBladeWork);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlade, g_cDb->ot, 12, g_MagicPrimBuffer);
-    CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicBladeEndMatrix, g_MagicBladeWork);
-    SetRotMatrix(g_MagicBladeWork);
-    SetTransMatrix(g_MagicBladeWork);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBladeEnd, g_cDb->ot, 12, g_MagicPrimBuffer);
+    CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicMuzzleMatrix, g_MagicMuzzleWork);
+    SetRotMatrix(g_MagicMuzzleWork);
+    SetTransMatrix(g_MagicMuzzleWork);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicMuzzleTipMatrix, g_MagicMuzzleWork);
+    SetRotMatrix(g_MagicMuzzleWork);
+    SetTransMatrix(g_MagicMuzzleWork);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicMuzzleTip, g_cDb->ot, 12, g_MagicPrimBuffer);
     effect->startFrame = EFFECT_DONE;
 }
 
@@ -196,19 +189,19 @@ extern s16 g_MagicHitFrames[];
 
 // Walks through the frames of the hits until there is no target left.
 void MagicUpdateHits(void) {
-    MagicSlashEffect* effect = CURRENT_EFFECT;
+    MagicAngermaxEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == SWING_SOUND_FRAME) {
+    if (effect->frame == FIRE_SOUND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x111);
     }
     if (effect->frame == g_MagicHitFrames[effect->startFrame]) {
         g_MagicTarget = g_BattleTargetSlots[effect->startFrame];
         if (g_MagicTarget != TARGET_LIST_END) {
-            BattleEffectRegister(MagicDrawBlade);
+            BattleEffectRegister(MagicDrawMuzzleFlash);
             MagicSpawnHit(g_MagicTarget);
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = g_MagicTarget;

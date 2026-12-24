@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep4.h"
 
-#define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-
 extern s32 g_MagicImpactTargets;
 
 void MagicUpdate(void) {

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "alex.h"
+#include "work_types.h"
 #include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
@@ -16,12 +17,6 @@
 #define PRIM_G4_BLEND ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 typedef struct {
-    s32 otz;
-    s32 p;
-    s32 flag;
-} AlexBeamWork;
-
-typedef struct {
     SVECTOR verts[4];
     long p;
     long flag;
@@ -34,7 +29,7 @@ typedef struct {
 } AlexSweepWork;
 
 extern SVECTOR g_MagicEyePos[2];
-extern AlexBeamWork* g_MagicBeamWork;
+extern ProjectWork* g_MagicBeamWork;
 extern AlexFireWork* g_MagicFireWork;
 extern AlexSweepWork* g_MagicSweepWork;
 extern POLY_G3* g_MagicBeamPoly;

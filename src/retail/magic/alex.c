@@ -67,9 +67,9 @@ void MagicUpdateAlexander(void) {
             event->u.rotY = g_MagicPlaceAngle.vy + 0x800;
         }
         if (frame == GROUND_FRAMES - 1) {
-            g_BattleModels[ALEX_MODEL].colorR = g_BattleModels[ALEX_MODEL].colorG =
-                g_BattleModels[ALEX_MODEL].colorB = 0;
-            g_BattleModels[ALEX_MODEL].blendAlpha = 0x1000;
+            g_BattleModels[EFFECT_MODEL_SLOT].colorR = g_BattleModels[EFFECT_MODEL_SLOT].colorG =
+                g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0;
+            g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = 0x1000;
             BattleEffectRegister(MagicRaiseAlexander);
         }
     } else if ((frame -= GROUND_FRAMES) < RISE_FRAMES) {

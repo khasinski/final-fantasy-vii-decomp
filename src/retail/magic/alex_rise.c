@@ -21,12 +21,12 @@ void MagicRaiseAlexander(void) {
             frame = effect->frame - FADE_FRAMES;
             t = (frame << 12) / SHAKE_FRAMES;
             if (effect->frame & 1) {
-                g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicPlace.t[2] + ((t * 1000) >> 12);
+                g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicPlace.t[2] + ((t * 1000) >> 12);
             } else {
-                g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicPlace.t[2] - ((t * 1000) >> 12);
+                g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicPlace.t[2] - ((t * 1000) >> 12);
             }
         } else {
-            g_BattleModels[ALEX_MODEL].rootTrans.vz = g_MagicPlace.t[2];
+            g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vz = g_MagicPlace.t[2];
         }
         if (effect->frame < FADE_FRAMES) {
             t = ((effect->frame + 1) << 12) / FADE_FRAMES;
@@ -35,8 +35,8 @@ void MagicRaiseAlexander(void) {
                 t = rsin(t / 4);
             }
             t = 0x1000 - t;
-            g_BattleModels[ALEX_MODEL].scale = ((t * 0x800) >> 12) + 0x800;
-            g_BattleModels[ALEX_MODEL].blendAlpha = 0x1000 - t;
+            g_BattleModels[EFFECT_MODEL_SLOT].scale = ((t * 0x800) >> 12) + 0x800;
+            g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = 0x1000 - t;
         }
         frame = effect->frame;
         if (frame < RISE_FRAMES) {
@@ -46,11 +46,11 @@ void MagicRaiseAlexander(void) {
                 t = rsin(t / 4);
             }
             t = 0x1000 - t;
-            g_BattleModels[ALEX_MODEL].rootTrans.vy = (-(t * (START_DEPTH + TOP_HEIGHT)) >> 12) + START_DEPTH;
+            g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy = (-(t * (START_DEPTH + TOP_HEIGHT)) >> 12) + START_DEPTH;
         } else {
             frame -= RISE_FRAMES;
             if (frame < SETTLE_FRAMES) {
-                g_BattleModels[ALEX_MODEL].rootTrans.vy += TOP_HEIGHT / SETTLE_FRAMES;
+                g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy += TOP_HEIGHT / SETTLE_FRAMES;
             } else {
                 effect->state = EFFECT_DONE;
                 return;

@@ -25,6 +25,13 @@ extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 // Place and turn of a model
 #define MODEL_POS(index) (&g_BattleModels[index].rootTrans)
 #define MODEL_ROTATION(index) (&g_BattleModels[index].rootRot)
+#define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
+
+typedef struct {
+    s16 r;
+    s16 g;
+    s16 b;
+} MagicRgb16;
 
 // An entry of g_BattleEffectSlots for an effect that keeps only the two fields every effect has.
 typedef struct {

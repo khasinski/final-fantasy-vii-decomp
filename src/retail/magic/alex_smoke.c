@@ -143,7 +143,7 @@ void MagicSpawnDebris(void) {
         debris->state = rand() % 3;
         angle = rand() % 0xE00 - 0x300;
         debris->pos.vx = rcos(angle) * 3000 >> 12;
-        debris->pos.vy = rand() % 4000 + (s16)(g_BattleModels[ALEX_MODEL].rootTrans.vy - 7000);
+        debris->pos.vy = rand() % 4000 + (s16)(g_BattleModels[EFFECT_MODEL_SLOT].rootTrans.vy - 7000);
         debris->pos.vz = (rsin(angle) * 1500 >> 12) - 500;
         speed = rand() % 70 + 80;
         debris->vel.vx = speed * rcos(angle) >> 12;

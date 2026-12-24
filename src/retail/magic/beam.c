@@ -32,8 +32,6 @@ typedef struct {
 #define HIT_FRAME 26
 #define ATTACK_FRAMES 40
 
-#define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
-
 extern MagicBeamEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicFlash;
 extern s32 g_MagicBeamWhite[];

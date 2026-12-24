@@ -22,7 +22,6 @@
 #define CALM_FRAME 105
 #define SECOND_HIT_FRAME 110
 #define ATTACK_FRAMES 120
-#define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 void MagicUpdateAttack(void) {
     MagicTornadoEffect* effect;
