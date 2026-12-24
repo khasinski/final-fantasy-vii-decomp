@@ -4,44 +4,28 @@
 #define FALL_FRAMES 30
 #define FALL_HEIGHT 50
 #define NUM_ACTORS 16
-#define BLOCK_BYTES 0xB800
 // The wild one, the one of the player and two more
 #define IS_CHOCOBO(model) ((model) == MODEL_WILD_CHOCOBO || (model) == MODEL_CHOCOBO || (model) == 41 || (model) == 42)
 
 extern WorldActor g_WorldActorPool[NUM_ACTORS];
 extern WorldActor* g_WorldFreeActors;
 extern WorldActor g_WorldPropellers; // of the Highwind
-extern WorldSavedActor* g_WorldSavedActors;
-extern WorldBlock* g_WorldFreeBlockRequests;
-extern WorldBlock* g_WorldLoadedBlocks;
-extern WorldBlock* g_WorldWaitingBlockRequests;
-extern WorldBlock* g_WorldWaitingBlocks;
 extern s32 g_WorldBlockData;
-extern s32 g_WorldBuggyPitch;
-extern s32 g_WorldBuggyRoll;
-extern s32 g_WorldFallStep;
 extern s32 g_WorldFallFrames;
 extern s32 g_WorldFloatDepth; // of a chocobo in the water
-extern WorldChunk* g_WorldPlayerChunk;
-extern WorldTriangle* g_WorldPlayerTriangle;
-extern s32 g_WorldProgress;
 
-void WmApplyModelLightingById(s32 model, s32 light);
 void WmCleanEntityStruct(WorldActor* actor);
 void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect);
 void WmLoopCoordsAroundWorld(VECTOR* position);
 void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
 void WmSetCalculateAllPartsLighting(FieldModel* model);
-void WmUnlinkEntityFromAll(WorldActor* actor);
-s32 WorldIsHighwindDamaged(void);
-void WorldPlayerSetTilt(s16 tilt, s16 turn, s16 roll);
 
 s32 WmReserveMapBuffer(s16 slot) {
     WorldBlock* block;
     WorldBlock* last;
     WorldBlock* previous;
 
-    if (g_WorldBlocksLoaded != 0) {
+    if (g_WorldMapLoadingOn != 0) {
         WmDebugError(14);
     }
     last = NULL;
@@ -379,6 +363,7 @@ s32 WmIsPcEntityModelInMask(s32 mask) {
     return g_WorldPlayer != NULL && g_WorldPlayer->model < 32 ? (mask >> g_WorldPlayer->model) & 1 : 0;
 }
 
+// Never called
 s32 WmIsActiveEntityModelInMask(s32 mask) {
     return g_WorldActiveActor != NULL && g_WorldActiveActor->model < 32 ? (mask >> g_WorldActiveActor->model) & 1 : 0;
 }
@@ -426,7 +411,7 @@ void WmInitActiveEntityStruct(s32 model) {
         case 28:
             break;
         case MODEL_HIGHWIND:
-            if (WorldIsHighwindDamaged() == 0) {
+            if (WorldIsHighwindRefitted() == 0) {
                 g_WorldActiveActor->riding = &g_WorldPropellers;
             }
 
@@ -472,6 +457,7 @@ void WmSetActiveEntityDirectionAndRot(s16 angle) {
     }
 }
 
+// Never called
 void WorldPlayerSetDirectionAndTurn(s16 angle) {
     if (g_WorldPlayer != NULL) {
         g_WorldPlayer->direction = angle;
@@ -496,7 +482,7 @@ void WorldActorSetAngle(s16 angle) {
     }
 }
 
-void WmMoveActorByDistance(WorldActor* actor, s16 direction) {
+void WorldActorTurnTo(WorldActor* actor, s16 direction) {
     s16 straight;
     s16 above;
     s16 below;
@@ -536,9 +522,10 @@ void WmMoveActorByDistance(WorldActor* actor, s16 direction) {
     }
 }
 
-void WmMoveActiveEntityByDistance(s16 direction) { WmMoveActorByDistance(g_WorldActiveActor, direction); }
+void WorldActiveActorTurnTo(s16 direction) { WorldActorTurnTo(g_WorldActiveActor, direction); }
 
-void WorldPlayerTurnTo(s16 direction) { WmMoveActorByDistance(g_WorldPlayer, direction); }
+// Never called
+void WorldPlayerTurnTo(s16 direction) { WorldActorTurnTo(g_WorldPlayer, direction); }
 
 void BlendActorFacing(s16 turn) {
     WorldActor* actor;
@@ -578,7 +565,7 @@ s32 WorldActorIsMoving(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldAc
 
 s32 WmIsPcEntityMoving(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags & ACTOR_MOVED; }
 
-void WorldPlayerSetHidden(s32 hidden) {
+void WorldPlayerSetFlying(s32 hidden) {
     u8 flags;
     WorldActor* player;
 
@@ -586,15 +573,15 @@ void WorldPlayerSetHidden(s32 hidden) {
 
     if (player != NULL) {
         if (hidden) {
-            flags = player->flags | ACTOR_DISABLED;
+            flags = player->flags | ACTOR_FLIES;
         } else {
-            flags = player->flags & ~ACTOR_DISABLED;
+            flags = player->flags & ~ACTOR_FLIES;
         }
         player->flags = flags;
     }
 }
 
-s32 WmIsPcEntityPosNeedRecalculation(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags >> 7; }
+s32 WorldPlayerIsFlying(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags >> 7; }
 
 s32 WmGetPcEntityOriginalY(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->ground; }
 
@@ -672,11 +659,11 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
         }
         g_WorldFloatDepth = 0;
         break;
-    case 25:
+    case TERRAIN_JUNGLE:
         return 0;
     }
-    if (terrain != 1 && terrain != 25) {
-        if (terrain == 4 || terrain == 7) {
+    if (terrain != TERRAIN_GRASS && terrain != TERRAIN_JUNGLE) {
+        if (terrain == 4 || terrain == TERRAIN_CANYON) {
             return -64;
         }
         return 0;
@@ -687,7 +674,7 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
 void WmSetActorPos(WorldActor* actor, VECTOR* position) {
     if (position != NULL && actor != NULL) {
         WmLoopCoordsAroundWorld(position);
-        if (actor->flags & ACTOR_DISABLED) {
+        if (actor->flags & ACTOR_FLIES) {
             actor->pos.vx = position->vx;
             actor->pos.vz = position->vz;
         } else {
@@ -726,7 +713,7 @@ void WorldPlayerSetPosition(VECTOR* position) {
     } else if (terrain == 2 || terrain == 12) {
         g_WorldFallFrames = 0;
     }
-    if (!(g_WorldPlayer->flags & ACTOR_DISABLED) && g_WorldFallFrames) {
+    if (!(g_WorldPlayer->flags & ACTOR_FLIES) && g_WorldFallFrames) {
         g_WorldFallFrames -= g_WorldPlayer->flags & ACTOR_MOVED;
         if (g_WorldFallStep) {
             fell = g_WorldPlayer->pos.vy > g_WorldPlayer->previous.vy;
@@ -766,8 +753,6 @@ void WorldPlayerSetPosition(VECTOR* position) {
     }
 }
 
-// The world has no edges, so the distance is the shorter way around
-
 void WmSetPcEntityY(s32 y) {
     if (g_WorldPlayer) {
         g_WorldPlayer->pos.vy = y;
@@ -781,6 +766,7 @@ void WmSetPcEntityYAndMarkMoved(s32 y) {
     }
 }
 
+// Never called
 void WorldPlayerSetUnused4E(s16 value) {
     if (g_WorldPlayer) {
         g_WorldPlayer->unused4E = value;

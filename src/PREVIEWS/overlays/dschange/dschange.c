@@ -3,6 +3,7 @@
 #include <game.h>
 #include <libcd.h>
 #include <akao.h>
+#include "main/cd.h"
 #include "disc_files.h"
 
 #define PAD_SOFT_RESET (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_SELECT | PAD_START)
@@ -209,7 +210,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             (&db_fadeTile[buf])->x0 = PIC_X;
             (&db_fadeTile[buf])->y0 = HINT_Y;
             (&db_fadeTile[buf])->w = PIC_WIDTH;
-            (&db_fadeTile[buf])->h = 448;
+            (&db_fadeTile[buf])->h = GAMEOVER_END_Y;
             AddPrim(&db_ot[buf], &db_fadeTile[buf]);
             SetDrawMode(&db_drMode[buf], 0, 0, GetTPage(2, 2, 0, 0), NULL);
             AddPrim(&db_ot[buf], &db_drMode[buf]);
@@ -222,7 +223,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
             DsChangeStartFrame();
             if (pad0_raw == PAD_SOFT_RESET) {
                 skip = 1;
-                goto fade_out;
+                goto fade_out; // skips the second wait-for-lid-close loop
             }
             if (pad0_pressed & PAD_ANY_BUTTON) {
                 goto fade_out;

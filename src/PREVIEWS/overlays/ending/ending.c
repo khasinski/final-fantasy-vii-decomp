@@ -931,6 +931,7 @@ void SetGameResolution(s32 w, s32 h, s32 dist, u8 r, u8 g, u8 b) {
 
     y = (h != 480) ? 240 : 0;
 
+    // Inline copy of EndingStopDrawing(); calling it directly changes codegen.
     while ((res = BreakDraw()) == -1) {
         VSync(0);
     }
@@ -1066,6 +1067,7 @@ static void EndingInsertNode(EndingNode* newNode, s16 id, u8 prio, void (*fn)(En
         node = node->next;
     } while (node->next);
 
+    // Tail insertion repeated outside the loop for matching codegen.
     if (prio > node->prio) {
         newNode->id = id;
         newNode->fn = fn;
@@ -1108,9 +1110,9 @@ static void EndingRemoveNodeFromList(EndingNode* node) {
     next->prev = prev;
 }
 
-void EndingPauseNode(EndingNode* node) { node->state = ENDING_NODE_PAUSED; }
+void EndingPauseNode(EndingNode* node) { node->state = ENDING_NODE_PAUSED; } // unused in the original
 
-void EndingResumeNode(EndingNode* node) { node->state = ENDING_NODE_RUNNING; }
+void EndingResumeNode(EndingNode* node) { node->state = ENDING_NODE_RUNNING; } // unused in the original
 
 void EndingKillNode(EndingNode* node) { node->state = ENDING_NODE_DEAD; }
 
@@ -1183,7 +1185,7 @@ static void EndingSpriteAnimate(EndingSprite* spr) {
         }
 
         SysGetSpriteFrame(spr->anim, spr->frame);
-        spr->delay = g_SpriteFrameHeader[1];
+        spr->delay = ((EndingFrameHeader*)g_SpriteFrameHeader)->delay;
     }
 
     spr->delay--;

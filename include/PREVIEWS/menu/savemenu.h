@@ -14,13 +14,6 @@ typedef enum {
 } StartMenuMode;
 
 typedef enum {
-    TITLE_FADE_DONE = -1,
-    TITLE_FADE_IN = 0,
-    TITLE_FADE_ACTIVE = 1,
-    TITLE_FADE_OUT = 2,
-} TitleFadeState;
-
-typedef enum {
     TITLE_OPTION_NEW_GAME = 0,
     TITLE_OPTION_CONTINUE = 1,
 } TitleMenuOption;

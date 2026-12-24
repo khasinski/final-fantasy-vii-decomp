@@ -1,4 +1,4 @@
-LimitPlaySfx = 0x801D002C; // type:func
+PlaySfx = 0x801D002C; // type:func
 LIMTMENU_Init = 0x801D006C; // type:func
 LimitDrawHeader = 0x801D013C; // type:func
 LIMTMENU_Update = 0x801D044C; // type:func

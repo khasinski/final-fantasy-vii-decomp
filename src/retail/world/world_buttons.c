@@ -1,20 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define PAD_L2 0x1
-#define PAD_R2 0x2
-#define PAD_L1 0x4
-#define PAD_R1 0x8
-#define PAD_TRIANGLE 0x10
-#define PAD_CIRCLE 0x20
-#define PAD_CROSS 0x40
-#define PAD_SQUARE 0x80
-#define PAD_SELECT 0x100
-#define PAD_START 0x800
-#define PAD_UP 0x1000
-#define PAD_RIGHT 0x2000
-#define PAD_DOWN 0x4000
-#define PAD_LEFT 0x8000
 #define PAD_ARROWS (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
 
 #define NO_DIRECTION -1
@@ -22,38 +8,30 @@
 
 #define IS_NEW(button) ((buttons & (button)) && !(g_WorldLastButtons & (button)))
 
-enum { TERRAIN_SEA = 3, TERRAIN_BRIDGE = 14, TERRAIN_NO_LANDING = 27 };
-enum { MODELS_WITH_MENU = 0x47, MODEL_SUBMARINE_MASK = 0x2000 };
+enum { MODELS_WITH_MENU = 0x47 };
 
 extern s32 g_WorldPitch;
 extern u32 g_WorldLastButtons;
 extern s16 g_WorldDirection;
 extern s16 g_WorldFlightSpeed;
 
-u32 InputReadPads(void);
 s32 WorldActorIsMoving(void);
-s32 WmSnowUpdate(s32 arrows, s32 circle);
-void WmSetActiveEntityDirection(s16 direction);
+s32 WmSnowUpdate(s32 isMoving, s32 leavesFlags); // returns s16, but the call matches only with s32
 void WmAddToActiveEntityY(s32 y);
-void WorldPlayerSetTilt(s16 pitch, s16 roll, s16 turn);
-void WorldSetSoundParameter(s32 channel, s32 value);
+void WorldSlideSoundPitch(u32 time, s32 pitch);
 void WmSubmarineSubmergeUnderwater(void);
 void WorldBridgePush(s32* x, s32* z);
-void WmMoveActiveEntity(s32 x, s32 z);
 WorldActor* WorldActorCollide(void);
 
-// Moves the player, turns the camera and opens the menu as the buttons say
-enum { INPUT_OFF_CAMERA = 3, INPUT_OFF_CHOCOBO = 6 };
-
 // The reason must be the same one for which the controls were turned off
-void WmFadeOut(s32 on, s32 reason) {
+void WorldSetInputOn(s32 on, s32 reason) {
     VECTOR position;
 
     if (on) {
         if (reason == g_WorldInputReason || g_WorldInputReason == INPUT_OFF_CHOCOBO) {
             g_WorldInputOn = 1;
             WmGetPosFromPcEntity(&position);
-            WorldCameraFollow(&position, reason != INPUT_OFF_CAMERA || g_WorldInputReason == INPUT_OFF_CHOCOBO);
+            WorldCameraFollow(&position, reason != INPUT_OFF_SCRIPT || g_WorldInputReason == INPUT_OFF_CHOCOBO);
         }
     } else {
         g_WorldInputOn = 0;
@@ -63,6 +41,7 @@ void WmFadeOut(s32 on, s32 reason) {
 
 s32 WorldIsInputOn(void) { return g_WorldInputOn; }
 
+// Moves the player, turns the camera and opens the menu as the buttons say
 void WmHandleButtons(void) {
     MATRIX m;
     SVECTOR move;
@@ -123,8 +102,9 @@ void WmHandleButtons(void) {
                     break;
                 }
             }
-            if ((IS_NEW(PAD_L2) || IS_NEW(PAD_R2)) && g_WorldCameraView != VIEW_AIRSHIP && !g_WorldCameraTransition &&
-                g_WorldMapId != WORLD_MAP_UNDERWATER && g_WorldMapId != WORLD_MAP_SNOW) {
+            if ((IS_NEW(PAD_L2) || IS_NEW(PAD_R2)) && g_WorldCameraView != VIEW_AIRSHIP &&
+                !g_WorldCameraTransitionPitch && g_WorldMapId != WORLD_MAP_UNDERWATER &&
+                g_WorldMapId != WORLD_MAP_SNOW) {
                 WmSetCamView(g_WorldCameraView == VIEW_HIGH ? VIEW_BEHIND : VIEW_HIGH);
                 g_WorldScreenTargetShift = g_WorldCameraView == VIEW_HIGH ? 120 : 160;
             }
@@ -333,10 +313,10 @@ void WmHandleButtons(void) {
             if (model == MODEL_BUGGY) {
                 if (buttons & PAD_ARROWS) {
                     if (!(g_WorldLastButtons & PAD_ARROWS)) {
-                        WorldSetSoundParameter(8, 0x20);
+                        WorldSlideSoundPitch(8, 0x20);
                     }
                 } else if (g_WorldLastButtons & PAD_ARROWS) {
-                    WorldSetSoundParameter(8, 0);
+                    WorldSlideSoundPitch(8, 0);
                 }
             }
             if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) && IS_NEW(PAD_CROSS)) {
@@ -348,9 +328,9 @@ void WmHandleButtons(void) {
             }
             if (IS_NEW(PAD_START) || IS_NEW(PAD_SELECT)) {
                 if (g_WorldMapId == WORLD_MAP_OVERWORLD) {
-                    WmSetCamMode((WmGetCamMode() + 1) % 3);
+                    WmUiMapSetMode((WmUiMapGetMode() + 1) % 3);
                 } else {
-                    WmSetCamMode(WmGetCamMode() == 0 ? 2 : 0);
+                    WmUiMapSetMode(WmUiMapGetMode() == 0 ? 2 : 0);
                 }
             }
             if (IS_NEW(PAD_TRIANGLE) && g_WorldState == WORLD_STATE_RUNNING) {
@@ -358,7 +338,7 @@ void WmHandleButtons(void) {
                     WorldStartEvent(6);
                 } else if (WmIsPcEntityModelInMask(MODELS_WITH_MENU) && WmGetPcEntityTerrainId() != TERRAIN_BRIDGE) {
                     WmSetFadeOut(16, 1);
-                    WmFadeOut(0, 1);
+                    WorldSetInputOn(0, INPUT_OFF_MENU);
                     g_WorldState = WORLD_STATE_MENU;
                 }
             }

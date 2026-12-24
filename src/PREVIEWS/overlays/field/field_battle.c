@@ -4,13 +4,20 @@
 #include <libetc.h>
 #include "field/field_private.h"
 
-#define STEP_COUNTER 6 // u16 in Savemap.memory_bank_4
-#define BATTLE_PREEMPTIVE 4
-
+// FieldEncounters.rate: the danger grows slower with a higher rate.
+#define ENCOUNTERS_ENABLED(x) ((x) & 1)
+#define ENCOUNTER_RATE(x) (((x) & 0xFF00) >> 8)
 #define PREEMPTIVE_CHANCE(x) ((x) & 0x7F)
 #define PREEMPTIVE_MASTERED(x) (((x) & 0x80) != 0)
 #define ENCOUNTER_PROB(x) ((x) >> 10)
 #define ENCOUNTER_MASTERED_PROB(x) ((x) >> 11) // Half the chance if player has equipped mastered Pre-emptive materia.
+// Encounters that put the party at a disadvantage
+#define ADD_AMBUSH_PROB(prob, encounter)                                                                               \
+    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {                                                                      \
+        prob += ENCOUNTER_PROB(encounter);                                                                             \
+    } else {                                                                                                           \
+        prob += ENCOUNTER_MASTERED_PROB(encounter);                                                                    \
+    }
 #define ENCOUNTER_ID(x) ((x) & 0x3FF)
 
 static u8 FieldGetRandomU8FromList(void) {
@@ -51,16 +58,16 @@ void FieldBattleCheck(void) {
     if (!Savemap.memory_bank_4[STEP_COUNTER] && Savemap.memory_bank_4[STEP_COUNTER + 1] != 255) {
         Savemap.memory_bank_4[STEP_COUNTER + 1]++;
     }
-    if (!(encTable->enabled & 1) || g_FieldMovieJustStarted || g_FieldState.battlesDisabled) {
+    if (!ENCOUNTERS_ENABLED(encTable->rate) || g_FieldMovieJustStarted || g_FieldState.battlesDisabled) {
         return;
     }
 
-    g_EncounterDanger += g_FieldEntity[g_PlayerModelId].MoveSpeed / ((encTable->enabled & 0xFF00) >> 8);
+    g_EncounterDanger += g_FieldEntity[g_PlayerModelId].MoveSpeed / ENCOUNTER_RATE(encTable->rate);
 
     // Do we get a pre-emptive encounter?
     rand = FieldGetRandomU8FromList();
     if (rand < PREEMPTIVE_CHANCE(g_PreemptiveRate)) {
-        g_BattleModeFlags = BATTLE_PREEMPTIVE;
+        g_BattleModeFlags = EVENT_BATTLE_PREEMPTIVE;
     } else {
         g_BattleModeFlags = 0;
     }
@@ -79,22 +86,14 @@ void FieldBattleCheck(void) {
     prob = 0;
     rand = FieldGetNextRandomU8() >> 2;
     // Back attack 1.
-    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {
-        prob += ENCOUNTER_PROB(encTable->special[0]);
-    } else {
-        prob += ENCOUNTER_MASTERED_PROB(encTable->special[0]);
-    }
+    ADD_AMBUSH_PROB(prob, encTable->special[0]);
     if (rand < prob) {
         g_FieldState.eventCmdParam = ENCOUNTER_ID(encTable->special[0]);
         g_BattleModeFlags = 0;
         return;
     }
     // Back attack 2.
-    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {
-        prob += ENCOUNTER_PROB(encTable->special[1]);
-    } else {
-        prob += ENCOUNTER_MASTERED_PROB(encTable->special[1]);
-    }
+    ADD_AMBUSH_PROB(prob, encTable->special[1]);
     if (rand < prob) {
         g_FieldState.eventCmdParam = ENCOUNTER_ID(encTable->special[1]);
         g_BattleModeFlags = 0;
@@ -107,11 +106,7 @@ void FieldBattleCheck(void) {
         return;
     }
     // Attacked from both sides.
-    if (!PREEMPTIVE_MASTERED(g_PreemptiveRate)) {
-        prob += ENCOUNTER_PROB(encTable->special[3]);
-    } else {
-        prob += ENCOUNTER_MASTERED_PROB(encTable->special[3]);
-    }
+    ADD_AMBUSH_PROB(prob, encTable->special[3]);
     if (rand < prob) {
         g_FieldState.eventCmdParam = ENCOUNTER_ID(encTable->special[3]);
         return;

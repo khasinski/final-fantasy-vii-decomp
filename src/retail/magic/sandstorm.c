@@ -307,7 +307,7 @@ void MagicAddRays(MagicSandWork* work, SVECTOR* pos, s32 count, u8 level) {
         *(s32*)&line->r1 = 0;
         setlen(line, 4);
         addPrim(&g_cDb->ot[work->otz], line);
-        g_BattleSennkokuCandidateMask++; // left from debugging: counts the lines in a mask of the battle
+        g_BattleTrianglesDrawn++; // left from debugging: counts the lines in a mask of the battle
         line++;
     }
     g_MagicPrimBuffer = line;

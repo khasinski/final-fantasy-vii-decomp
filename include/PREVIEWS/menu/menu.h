@@ -2,6 +2,7 @@
 #define MENU_H
 
 #include <game.h>
+#include <savevars.h>
 #include "main/sysmenu.h"
 
 // Colours of the menu fonts (rows of the font CLUT).
@@ -34,6 +35,7 @@ typedef enum {
 
 // Entries of KERNEL_TEXT_MENU.
 #define MENU_TEXT_LIMIT 9
+#define MENU_TEXT_ENTER_NAME 10
 #define MENU_TEXT_ELEMENTS 11
 #define MENU_TEXT_SLOTS 0x28
 #define MENU_TEXT_GROWTH 0x29
@@ -46,6 +48,17 @@ typedef enum {
 #define MENU_LIST_CLOSE 5
 #define LIMIT_GAUGE_FULL 0xFF
 #define MENU_FILE_MAIN 0
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+} LimitGaugeColor;
+
+enum {
+    LIMIT_COLOR_SADNESS = 0,
+    LIMIT_COLOR_FURY = 2,
+};
 #define MENU_FILE_MATERIA 3
 #define MENU_FILE_EQUIP 4
 #define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
@@ -72,7 +85,6 @@ typedef enum {
 #define MATERIA_ID(materia) ((materia) & 0xFF)
 #define MATERIA_AP(materia) ((u32)(materia) >> 8)
 #define MATERIA_AP_MASTER 0xFFFFFF
-#define ACCESSORY_NONE 0xFF
 #define MATERIA_NONE 0xFF
 #define MAGIC_NONE 0xFF
 

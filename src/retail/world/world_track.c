@@ -14,8 +14,6 @@ typedef struct {
 #define TRACK_TERRAINS 0x321B6F83 // a bit for each terrain the track can cross
 #define CHUNK_LOW 10              // vertices on the border of a chunk
 #define CHUNK_HIGH 0x1FF7
-#define WORLD_COLUMNS 36
-#define WORLD_ROWS 28
 #define CAN_CROSS(triangle)                                                                                            \
     (!((triangle)->flags & TRIANGLE_ON_TRACK) && ((triangle)->ground & 0xE0) != 0xE0 &&                                \
      ((TRACK_TERRAINS >> ((triangle)->ground & 0x1F)) & 1))
@@ -49,14 +47,10 @@ extern s16 g_WorldTrackNextZ;
 extern SVECTOR g_WorldTrackNextPosition;
 extern WorldTriangle* g_WorldTrackLastTriangle;
 
-s32 WmGetRealCamRot(void);
-s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
-void WmMoveActiveEntity(s32 x, s32 z);
 s32 WmIsActiveEntityRiding(void);
-void WmUnlinkActiveEntityFromAll(void);
 void WorldActorRemoveRider(void);
 void WorldPlayerStartLeaving(void);
-void WorldSetCameraTransition(s32 height);
+void WorldSetCameraTransitionPitch(s32 height);
 void WorldSetCameraTransitionDistance(s32 distance);
 s32 WmGetTriangleEdgeFacingCamera(WorldTrackPoint* point);
 void GetTriangleCenter(WorldTrackPoint* point, VECTOR* center);
@@ -72,7 +66,7 @@ void WorldTrackInit(void) {
     g_WorldTrackBorder = BORDER_NONE;
     g_WorldTrackChunksEnd = 0;
     g_WorldTrackLastTriangle = 0;
-    g_WorldTrackEvent = 0;
+    g_WorldTrackEvent = TRACK_EVENT_NONE;
     g_WorldTrackState = TRACK_OFF;
     g_WorldTrackUnused2 = 0;
     g_WorldTrackUnused1 = 0;
@@ -165,27 +159,27 @@ s32 WorldTrackCrossEdge(u8 a, u8 b) {
         result = TRACK_NEXT_CHUNK;
         if (fromX < CHUNK_LOW && toX < CHUNK_LOW) {
             if (--g_WorldTrackNextX < 0) {
-                g_WorldTrackNextX = WORLD_COLUMNS - 1;
+                g_WorldTrackNextX = CHUNK_COLUMNS - 1;
             }
             g_WorldTrackNextPosition.vx = CHUNK_HIGH - 1;
             g_WorldTrackNextPosition.vz = (fromZ + toZ) >> 1;
             g_WorldTrackBorder = BORDER_LEFT;
         } else if (fromZ < CHUNK_LOW && toZ < CHUNK_LOW) {
             if (--g_WorldTrackNextZ < 0) {
-                g_WorldTrackNextZ = WORLD_ROWS - 1;
+                g_WorldTrackNextZ = CHUNK_ROWS - 1;
             }
             g_WorldTrackNextPosition.vx = (fromX + toX) >> 1;
             g_WorldTrackNextPosition.vz = CHUNK_HIGH - 1;
             g_WorldTrackBorder = BORDER_TOP;
         } else if (fromX >= CHUNK_HIGH && toX >= CHUNK_HIGH) {
-            if (++g_WorldTrackNextX >= WORLD_COLUMNS) {
+            if (++g_WorldTrackNextX >= CHUNK_COLUMNS) {
                 g_WorldTrackNextX = 0;
             }
             g_WorldTrackNextPosition.vx = CHUNK_LOW;
             g_WorldTrackNextPosition.vz = (fromZ + toZ) >> 1;
             g_WorldTrackBorder = BORDER_RIGHT;
         } else if (fromZ >= CHUNK_HIGH && toZ >= CHUNK_HIGH) {
-            if (++g_WorldTrackNextZ >= WORLD_ROWS) {
+            if (++g_WorldTrackNextZ >= CHUNK_ROWS) {
                 g_WorldTrackNextZ = 0;
             }
             g_WorldTrackNextPosition.vx = (fromX + toX) >> 1;
@@ -464,21 +458,21 @@ void WorldTrackStart(s32 event) {
     model = WmGetModelIdFromActiveEntity();
     index = model == 41 ? 1 : (model == 42) * 2;
     switch (event) {
-    case 1:
+    case TRACK_EVENT_ARRIVES:
         g_WorldTrackPositions[index] = g_WorldTrackEnd;
         g_WorldTrackMoves[index] = MOVE_PLACE | MOVE_NEXT;
         GetTriangleCenter(g_WorldTrackPositions[index], &position);
         WmSetActiveEntityPos(&position);
         break;
-    case 2:
+    case TRACK_EVENT_LEAVES:
         g_WorldTrackPositions[index] = &g_WorldTrack[2] < g_WorldTrackEnd ? &g_WorldTrack[2] : g_WorldTrackEnd;
         g_WorldTrackMoves[index] = MOVE_PLACE | MOVE_FORWARD | MOVE_NEXT;
         GetTriangleCenter(g_WorldTrackPositions[index], &position);
         WmSetActiveEntityPos(&position);
         break;
-    case 3:
+    case TRACK_EVENT_CHOCOBO:
         g_WorldTrackPositions[index] = g_WorldTrack < g_WorldTrackEnd ? g_WorldTrack : g_WorldTrackEnd;
-        WmSetActiveEntityWithModelId(4);
+        WmSetActiveEntityWithModelId(MODEL_WILD_CHOCOBO);
         GetTriangleCenter(g_WorldTrackPositions[index], &position);
         WmSetActiveEntityPos(&position);
         g_WorldTrackMoves[index] = MOVE_PLACE | MOVE_FORWARD | MOVE_NEXT;
@@ -488,13 +482,16 @@ void WorldTrackStart(s32 event) {
 }
 
 void WorldTrackArrive(s32 index) {
-    WmSetActiveEntityWithModelId(g_WorldTrackEvent == 3 ? 4 : index == 1 ? 41 : index == 2 ? 42 : 38);
+    WmSetActiveEntityWithModelId(g_WorldTrackEvent == TRACK_EVENT_CHOCOBO ? MODEL_WILD_CHOCOBO
+                                 : index == 1                             ? 41
+                                 : index == 2                             ? 42
+                                                                          : 38);
     switch (g_WorldTrackEvent) {
-    case 3:
+    case TRACK_EVENT_CHOCOBO:
         WmUnlinkActiveEntityFromAll();
-        g_WorldTrackEvent = 0;
+        g_WorldTrackEvent = TRACK_EVENT_NONE;
         break;
-    case 1:
+    case TRACK_EVENT_ARRIVES:
         if (WmIsActiveEntityRiding()) {
             WmSetActiveEntityAsPcEntity();
             WorldPlayerStartLeaving();
@@ -502,7 +499,7 @@ void WorldTrackArrive(s32 index) {
             WorldActorStartScript(WmGetModelIdFromActiveEntity(), 5);
         }
         break;
-    case 2:
+    case TRACK_EVENT_LEAVES:
         WorldActorRemoveRider();
         WmUnlinkActiveEntityFromAll();
         break;
@@ -521,7 +518,10 @@ void WorldTrackMoveActors(void) {
         if (!g_WorldTrackMoves[i]) {
             continue;
         }
-        WmSetActiveEntityWithModelId(g_WorldTrackEvent == 3 ? 4 : i == 1 ? 41 : i == 2 ? 42 : 38);
+        WmSetActiveEntityWithModelId(g_WorldTrackEvent == TRACK_EVENT_CHOCOBO ? MODEL_WILD_CHOCOBO
+                                     : i == 1                                 ? 41
+                                     : i == 2                                 ? 42
+                                                                              : 38);
         WmGetPosFromActiveEntity(&position);
         if (g_WorldTrackMoves[i] & MOVE_PLACE) {
             if (position.vx == 0 && position.vz == 0) {
@@ -563,9 +563,10 @@ void WorldTrackMoveActors(void) {
             }
             if (!g_WorldTrackMoves[i]) {
                 WorldTrackArrive(i);
-                if (g_WorldTrackEvent == 2 && (i == 2 || (i == 1 && !WmSetActiveEntityWithModelId(42)))) {
-                    WorldSetControlMode(0);
-                    WmFadeOut(1, 5);
+                if (g_WorldTrackEvent == TRACK_EVENT_LEAVES &&
+                    (i == 2 || (i == 1 && !WmSetActiveEntityWithModelId(42)))) {
+                    WorldSetControlMode(CONTROL_PLAYER);
+                    WorldSetInputOn(1, INPUT_OFF_TRACK);
                 }
             }
         }
@@ -578,29 +579,31 @@ void UpdateWorldMode(void) {
         if (g_WorldTrackState == TRACK_FAILED) {
             g_WorldTrackRequested = 0;
             g_WorldTrackState = TRACK_OFF;
-            WmFadeOut(1, 5);
+            WorldSetInputOn(1, INPUT_OFF_TRACK);
         } else if (g_WorldTrackState == TRACK_READY) {
-            WorldSetControlMode(1);
+            WorldSetControlMode(CONTROL_CAMERA_MOVES);
             WorldSetCameraTransitionDistance(6000);
-            WorldSetCameraTransition(1500);
+            WorldSetCameraTransitionPitch(1500);
             WorldStartEvent(8);
             g_WorldTrackRequested = 0;
         }
     }
-    if (g_WorldTrackEvent == 3 && (g_WorldTrackState == TRACK_READY || g_WorldTrackState == TRACK_FAILED) &&
-        !g_WorldTrackMoves[0] && !g_WorldTrackMoves[1]) {
-        WorldTrackStart(3);
+    if (g_WorldTrackEvent == TRACK_EVENT_CHOCOBO &&
+        (g_WorldTrackState == TRACK_READY || g_WorldTrackState == TRACK_FAILED) && !g_WorldTrackMoves[0] &&
+        !g_WorldTrackMoves[1]) {
+        WorldTrackStart(TRACK_EVENT_CHOCOBO);
     }
     WorldTrackMoveActors();
 }
 
-void WorldBridgeSetState(s32 event) { g_WorldTrackEvent = event; }
+void WorldTrackSetEvent(s32 event) { g_WorldTrackEvent = event; }
 
 // 1: ready, -1: there is no way
 s32 WorldTrackGetState(void) { return g_WorldTrackState != TRACK_READY ? -(g_WorldTrackState == TRACK_FAILED) : 1; }
 
 s32 WorldTrackIsMoving(void) { return g_WorldTrackMoves[0] || g_WorldTrackMoves[1] || g_WorldTrackMoves[2]; }
 
+// Never called, so nothing sets g_WorldTrackRequested and that part of UpdateWorldMode does not run
 void WorldTrackRequest(void) {
     g_WorldTrackRequested = 1;
     if (g_WorldTrackState != TRACK_SEARCHING) {

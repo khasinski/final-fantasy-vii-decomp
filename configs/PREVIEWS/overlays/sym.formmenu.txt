@@ -1,4 +1,4 @@
-FormPlaySfx = 0x801D0198; // type:func
+PlaySfx = 0x801D0198; // type:func
 FormDoFade = 0x801D01D8; // type:func
 FormDrawMateriaSlots = 0x801D0350; // type:func
 FormDrawEquipment = 0x801D0560; // type:func

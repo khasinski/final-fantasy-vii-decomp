@@ -82,8 +82,11 @@
     __asm__ volatile("lwc2 $10,4(%0)" : : "r"(v));                                                 \
     __asm__ volatile("lwc2 $11,8(%0)" : : "r"(v))
 #define gte_ldflat(v) __asm__ volatile("lwc2 $9,0(%0); mtc2 $0,$10; lwc2 $11,8(%0)" : : "r"(v))
+// Temporary exception (see scratch/fleet/wyjatki.md): "$12" clobber keeps $12 free in SubDrawMines's loop
+// (used only by SubDrawMines; inference from cc1 2.7.2 dumps, not certainty — see nonmatching/retail/submar/mines_draw.c).
 #define gte_ldlight(base, offset)                                                                  \
-    __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)" : : "r"(base), "i"(offset))
+    __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)"                            \
+                     : : "r"(base), "i"(offset) : "$12")
 
 // Products of matrices. gte_MulMatrix0 of the SDK waits for each column before it starts the next one; here the next
 // product runs while the last one is stored, so the command stands in the middle of the statement. The "B" ones do not

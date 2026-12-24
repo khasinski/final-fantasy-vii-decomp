@@ -33,7 +33,7 @@ typedef struct {
     s32 disc;
     CdlLOC loc;
     size_t sectors;
-    u8 pad[0x10];
+    u8 pad[0x10]; // matches CdlFILE.name layout
     u_long* dst;
     void (*callback)(void);
 } CdRequest;
@@ -48,6 +48,11 @@ s32 SysCdromRecover(void);
 // movie.c
 void SysMovieInit(void);
 void SysMovieLoadMovieSettings(void);
+void CdOpMoviePlay(void);
+void CdOpMovieBuffer(void);
+
+extern u8* g_LzsSrc; // next compressed byte of the chunk being extracted
+extern u32 g_LzsChunkSectors;
 
 void SystemCdromAbortLoading(void);
 void SysSavemapReset(void);

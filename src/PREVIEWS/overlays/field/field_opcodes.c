@@ -6,9 +6,16 @@
 #include <field/field_opcodes.h>
 
 #define GET_PARAM_U8(offset) (*((u8*)g_FieldScripts + g_FieldScriptPC[g_CurrentEntity] + (offset)))
-#define GET_PARAM_S16(value, offset)                                                                                   \
+// Two statements, so only between braces. The value may be signed or not.
+#define GET_PARAM_16(value, offset)                                                                                    \
     value = GET_PARAM_U8(offset);                                                                                      \
     value |= (GET_PARAM_U8((offset) + 1) << 8)
+#define PARAM_16(offset) (GET_PARAM_U8(offset) | (GET_PARAM_U8((offset) + 1) << 8))
+
+// The model of an entity.
+#define THIS_MODEL_ID g_EntityToModel[g_CurrentEntity]
+#define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
+#define THIS_MODEL ENTITY_MODEL(g_CurrentEntity)
 
 #define PC_INC(x) (g_FieldScriptPC[g_CurrentEntity] += (x))
 #define PC_DEC(x) (g_FieldScriptPC[g_CurrentEntity] -= (x))
@@ -16,6 +23,7 @@
 #define GET_PRIORITY(x) (((x) >> 5) & 0x7)
 #define GET_SCRIPTID(x) ((x) & 0x1F)
 
+// The bit goes through two 16 bit variables; "mask |= 1 << charId" only matches in one of the three places.
 #define ADD_PARTY_MEMBER(slot, charId)                                                                                 \
     FIELD_PARTY(slot) = charId;                                                                                        \
     if (charId != CHAR_EMPTY) {                                                                                        \
@@ -60,6 +68,26 @@ enum { TURN_RIGHT, TURN_LEFT, TURN_SHORTEST };
 #define OPCODE_CANIM2 0xB0
 #define OPCODE_CANM_EX2 0xB1
 
+// In the high byte of the keys of KEY!, KEYON and KEYOF: the keys as the player has set them, not the buttons
+#define KEY_MAPPED 2
+
+#define PALETTE_VRAM_Y 480 // the palettes of the map
+#define COLOR_STP 0x8000
+
+// Axes of SHAKE and channels of CHMST
+enum { SHAKE_X = 1, SHAKE_Y = 2 };
+enum { CHMST_MUSIC = 1, CHMST_SOUND = 2 };
+
+// Kinds of LADER. On the flipped ones the keys are exchanged.
+enum { LADDER_VERTICAL, LADDER_VERTICAL_FLIPPED, LADDER_HORIZONTAL, LADDER_HORIZONTAL_FLIPPED };
+
+#define GET_CHAR_ENTITY(entityId, charId)                                                                              \
+    if (charId == CHAR_EMPTY) {                                                                                        \
+        entityId = NO_ENTITY;                                                                                          \
+    } else {                                                                                                           \
+        entityId = g_CharIdToEntity[charId];                                                                           \
+    }
+
 // First parameter of SPCAL.
 enum {
     SPECIAL_ARROW = 0xF5,
@@ -75,7 +103,6 @@ enum {
     SPECIAL_CLEAR_ITEMS
 };
 
-u8 SysMenuSearchMateria(s32 materia, u8 mode);
 static u32 IfCheck(void);
 static u32 If2CheckSigned(void);
 static u32 If2CheckUnsigned(void);
@@ -85,7 +112,7 @@ static s32 FieldEventSetDirByEntityId(s16 entityId);
 static s32 FieldEntityTurnToEntity(s16 entityId);
 static void FieldEventRectClear(RECT* rect);
 static s32 KeyCheck(u16 keys);
-static u32 GetAkaoBlockOffset(s16 akaoId);
+static u32 GetExtraBlockOffset(s16 extraId); // music or tutorial
 static s32 SetAndApplyAkao(void);
 static void PartyReplace(u8* newParty);
 static void PartyFromBank2ToSave(s32 unused);
@@ -114,15 +141,34 @@ u8 g_RandomTable[256] = {
     40,  236, 45,  226, 155, 166, 66,  82,  87,  95,  229, 171, 176, 12,
 };
 
-char g_FieldDebugActorLabel[8];
-u8 g_WindowReplaceBank[NUM_WINDOWS][8];
+u8 g_WindowReplaceBank[NUM_WINDOWS][NUM_WINDOW_PARAMS];
 char g_DebugText[32];
 char g_DebugMessageBuffer[288];
-u16 g_SplitJoinOrigMoveSpeed[24];
+u16 g_SplitJoinOrigMoveSpeed[24]; // by model
 u8 g_EntityForSplitJoin;
-u8 g_FieldSavedScriptIds[48][8];
-u8 g_DebugActorTraced[48];
+u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
+u8 g_DebugActorTraced[MAX_ENTITIES];
 s16 g_LockedMovieFrame;
+
+// The event debugger, up to DebugPrintOpcode
+
+#define ACTOR_PAGE_ON (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE))
+// One finished row of DebugUpdateActor: into the page and into the window, whichever are on
+#define SHOW_ROW(row)                                                                                                  \
+    if (ACTOR_PAGE_ON) {                                                                                               \
+        SetStrToDebugRow(pageId, row, g_DebugText);                                                                    \
+    }                                                                                                                  \
+    if (g_DebugActorFlags & DEBUG_WINDOW) {                                                                            \
+        DebugPrintToFieldWindow(g_DebugText);                                                                          \
+    }
+#define SHOW_ROW_COLOR(row, color)                                                                                     \
+    if (ACTOR_PAGE_ON) {                                                                                               \
+        SetStrToDebugRow(pageId, row, g_DebugText);                                                                    \
+        SetDebugStrRowColor(pageId, row, color);                                                                       \
+    }                                                                                                                  \
+    if (g_DebugActorFlags & DEBUG_WINDOW) {                                                                            \
+        DebugPrintToFieldWindow(g_DebugText);                                                                          \
+    }
 
 #ifndef NO_EVENT_DEBUGGER
 void DebugUpdateActor(s16 pageId, s16 entityId) {
@@ -143,205 +189,142 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
     }
 
     FieldDebugStringConcat(g_DebugText, GET_ENTITY_NAME(entityId));
-    if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-        SetStrToDebugRow(pageId, 0, g_DebugText);
-    }
-    if (g_DebugActorFlags & DEBUG_WINDOW) {
-        DebugPrintToFieldWindow(g_DebugText);
-    }
+    SHOW_ROW(0);
     FieldDebugStringCopy(g_DebugText, "RqLv=");
-    FieldDebugStringU8hex(g_FieldScriptPriority[entityId], g_DebugMessageBuffer);
+    FieldDebugStringHex1(g_FieldScriptPriority[entityId], g_DebugMessageBuffer);
     FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
     FieldDebugStringConcat(g_DebugText, " Tg=");
 
     switch (g_FieldSavedScriptIds[entityId][g_FieldScriptPriority[entityId]]) {
-    case 0:
+    case SCRIPT_MAIN:
         FieldDebugStringConcat(g_DebugText, "dft");
         break;
-    case 1:
+    case SCRIPT_TALK:
         FieldDebugStringConcat(g_DebugText, "tlk");
         break;
-    case 2:
+    case SCRIPT_PUSH:
         FieldDebugStringConcat(g_DebugText, "psh");
         break;
     default:
-        FieldDebugStringU16hex(g_FieldSavedScriptIds[entityId][g_FieldScriptPriority[entityId]], g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_FieldSavedScriptIds[entityId][g_FieldScriptPriority[entityId]], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         break;
     }
 
-    if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-        SetStrToDebugRow(pageId, 1, g_DebugText);
-    }
-    if (g_DebugActorFlags & DEBUG_WINDOW) {
-        DebugPrintToFieldWindow(g_DebugText);
-    }
+    SHOW_ROW(1);
 
     if (g_EntityToModel[entityId] == NO_MODEL) {
         if (g_EntityToLine[entityId] == g_EntityToModel[entityId]) {
             FieldDebugStringCopy(g_DebugText, "Abst");
-            if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
+            if (ACTOR_PAGE_ON) {
                 SetDebugStrRowColor(pageId, 2, 6);
             }
         } else {
             FieldDebugStringCopy(g_DebugText, "line=");
-            FieldDebugStringU16hex(g_EntityToLine[entityId], g_DebugMessageBuffer);
+            FieldDebugStringHex2(g_EntityToLine[entityId], g_DebugMessageBuffer);
             FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
             if (g_FieldLines[g_EntityToLine[entityId]].isActive) {
                 FieldDebugStringConcat(g_DebugText, " on");
             } else {
                 FieldDebugStringConcat(g_DebugText, " off");
             }
-            if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
+            if (ACTOR_PAGE_ON) {
                 SetDebugStrRowColor(pageId, 2, 3);
             }
         }
     } else {
         FieldDebugStringCopy(g_DebugText, "man=");
-        FieldDebugStringU16hex(g_EntityToModel[entityId], g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_EntityToModel[entityId], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " dir=");
-        FieldDebugStringU16hex(g_FieldModels[g_EntityToModel[entityId]].Dir, g_DebugMessageBuffer);
+        FieldDebugStringHex2(ENTITY_MODEL(entityId).Dir, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
+        if (ACTOR_PAGE_ON) {
             SetDebugStrRowColor(pageId, 2, 2);
         }
     }
-    if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-        SetStrToDebugRow(pageId, 2, g_DebugText);
-    }
-    if (g_DebugActorFlags & DEBUG_WINDOW) {
-        DebugPrintToFieldWindow(g_DebugText);
-    }
+    SHOW_ROW(2);
 
     if (g_EntityToModel[entityId] != NO_MODEL) {
         FieldDebugStringCopy(g_DebugText, "X=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].PosX >> 12, g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(ENTITY_MODEL(entityId).PosX), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Y=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].PosY >> 12, g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(ENTITY_MODEL(entityId).PosY), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 3, g_DebugText);
-            SetDebugStrRowColor(pageId, 3, 1);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(3, 1);
         FieldDebugStringCopy(g_DebugText, "Z=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].PosZ >> 12, g_DebugMessageBuffer);
+        FieldDebugStringHex4(FROM_FIXED(ENTITY_MODEL(entityId).PosZ), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " I=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].PosI, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).PosI, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 4, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
-        FieldDebugStringU8hex(g_FieldModelAnimStatus[g_EntityToModel[entityId]], g_DebugText);
+        SHOW_ROW(4);
+        FieldDebugStringHex1(g_FieldModelAnimStatus[g_EntityToModel[entityId]], g_DebugText);
         FieldDebugStringConcat(g_DebugText, "am");
-        FieldDebugStringU16hex(g_FieldModels[g_EntityToModel[entityId]].activeAnimId, g_DebugMessageBuffer);
+        FieldDebugStringHex2(ENTITY_MODEL(entityId).activeAnimId, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, ".");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].animCurrentFrame, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).animCurrentFrame, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, ".");
-        FieldDebugStringU16hex(g_FieldModels[g_EntityToModel[entityId]].animLastFrame, g_DebugMessageBuffer);
+        FieldDebugStringHex2(ENTITY_MODEL(entityId).animLastFrame, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 5, g_DebugText);
-            SetDebugStrRowColor(pageId, 5, 7);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
-        if (g_FieldModels[g_EntityToModel[entityId]].visible) {
+        SHOW_ROW_COLOR(5, 7);
+        if (ENTITY_MODEL(entityId).visible) {
             FieldDebugStringCopy(g_DebugText, "V");
         } else {
             FieldDebugStringCopy(g_DebugText, ".");
         }
-        if (g_FieldModels[g_EntityToModel[entityId]].TalkOff) {
+        if (ENTITY_MODEL(entityId).TalkOff) {
             FieldDebugStringConcat(g_DebugText, ".");
         } else {
             FieldDebugStringConcat(g_DebugText, "T");
         }
-        if (g_FieldModels[g_EntityToModel[entityId]].SolidOff) {
+        if (ENTITY_MODEL(entityId).SolidOff) {
             FieldDebugStringConcat(g_DebugText, ".");
         } else {
             FieldDebugStringConcat(g_DebugText, "S");
         }
         FieldDebugStringConcat(g_DebugText, ":TR");
-        FieldDebugStringU16hex(g_FieldModels[g_EntityToModel[entityId]].TalkRange, g_DebugMessageBuffer);
+        FieldDebugStringHex2(ENTITY_MODEL(entityId).TalkRange, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, ".SR");
-        FieldDebugStringU16hex(g_FieldModels[g_EntityToModel[entityId]].SolidRange, g_DebugMessageBuffer);
+        FieldDebugStringHex2(ENTITY_MODEL(entityId).SolidRange, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 6, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(6);
         FieldDebugStringCopy(g_DebugText, "MS");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].MoveSpeed, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).MoveSpeed, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " AS");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].animSpeed, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).animSpeed, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 7, g_DebugText);
-            SetDebugStrRowColor(pageId, 7, 7);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(7, 7);
     } else if (g_EntityToLine[entityId] != g_EntityToModel[entityId]) {
         FieldDebugStringCopy(g_DebugText, "AX");
-        FieldDebugStringU32hex(g_FieldLines[g_EntityToLine[entityId]].pos.x1, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldLines[g_EntityToLine[entityId]].pos.x1, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " AY");
-        FieldDebugStringU32hex(g_FieldLines[g_EntityToLine[entityId]].pos.y1, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldLines[g_EntityToLine[entityId]].pos.y1, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 3, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(3);
         FieldDebugStringCopy(g_DebugText, "AZ");
-        FieldDebugStringU32hex(g_FieldLines[g_EntityToLine[entityId]].pos.z1, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldLines[g_EntityToLine[entityId]].pos.z1, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 4, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(4);
         FieldDebugStringCopy(g_DebugText, "BX");
-        FieldDebugStringU32hex(g_FieldLines[g_EntityToLine[entityId]].pos.x2, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldLines[g_EntityToLine[entityId]].pos.x2, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " BY");
-        FieldDebugStringU32hex(g_FieldLines[g_EntityToLine[entityId]].pos.y2, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldLines[g_EntityToLine[entityId]].pos.y2, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 5, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(5);
         FieldDebugStringCopy(g_DebugText, "BZ");
-        FieldDebugStringU32hex(g_FieldLines[g_EntityToLine[entityId]].pos.z2, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_FieldLines[g_EntityToLine[entityId]].pos.z2, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 6, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(6);
         SetStrToDebugRow(pageId, 7, "");
-    } else if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
+    } else if (ACTOR_PAGE_ON) {
         SetStrToDebugRow(pageId, 3, "");
         SetStrToDebugRow(pageId, 4, "");
         SetStrToDebugRow(pageId, 5, "");
@@ -350,117 +333,67 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
     }
     if (pageId != DEBUG_PAGE_ACTOR) {
         FieldDebugStringCopy(g_DebugText, "SX");
-        FieldDebugStringU32hex(g_CameraScrollX, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_CameraScrollX, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " SY");
-        FieldDebugStringU32hex(g_CameraScrollY, g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_CameraScrollY, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 8, g_DebugText);
-            SetDebugStrRowColor(pageId, 8, 3);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(8, 3);
         FieldDebugStringCopy(g_DebugText, "B-R    X=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3].vx,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3].vx,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 9, g_DebugText);
-            SetDebugStrRowColor(pageId, 9, 2);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(9, 2);
         FieldDebugStringCopy(g_DebugText, "Y=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3].vy,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3].vy,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Z=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3].vz,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3].vz,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 10, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(10);
         FieldDebugStringCopy(g_DebugText, "R-G    X=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 1].vx,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 1].vx,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 11, g_DebugText);
-            SetDebugStrRowColor(pageId, 11, 4);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(11, 4);
         FieldDebugStringCopy(g_DebugText, "Y=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 1].vy,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 1].vy,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Z=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 1].vz,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 1].vz,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 12, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(12);
         FieldDebugStringCopy(g_DebugText, "G-B    X=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 2].vx,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 2].vx,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 13, g_DebugText);
-            SetDebugStrRowColor(pageId, 13, 3);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(13, 3);
         FieldDebugStringCopy(g_DebugText, "Y=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 2].vy,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 2].vy,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Z=");
-        FieldDebugStringU32hex(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 2].vz,
-                               g_DebugMessageBuffer);
+        FieldDebugStringHex4(g_WalkmeshTriangles[g_FieldEntity[g_FieldState.pcModelId].PosI * 3 + 2].vz,
+                             g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 14, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(14);
         FieldDebugStringCopy(g_DebugText, "Offset X=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].OffsetX, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).OffsetX, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 15, g_DebugText);
-            SetDebugStrRowColor(pageId, 15, 2);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(15, 2);
         FieldDebugStringCopy(g_DebugText, "Y=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].OffsetY, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).OffsetY, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " Z=");
-        FieldDebugStringU32hex(g_FieldModels[g_EntityToModel[entityId]].OffsetZ, g_DebugMessageBuffer);
+        FieldDebugStringHex4(ENTITY_MODEL(entityId).OffsetZ, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 16, g_DebugText);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW(16);
         FieldDebugStringCopy(g_DebugText, "SF");
-        FieldDebugStringU32hex(Savemap.memory_bank_1[0] | (Savemap.memory_bank_1[1] << 8), g_DebugMessageBuffer);
+        FieldDebugStringHex4(Savemap.memory_bank_1[0] | (Savemap.memory_bank_1[1] << 8), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_pFieldState->characterLock) {
             if (g_CharacterLock) {
@@ -474,34 +407,28 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
             FieldDebugStringConcat(g_DebugText, "*");
         }
         FieldDebugStringConcat(g_DebugText, "B");
-        FieldDebugStringU8hex(Savemap.partyID[0], g_DebugMessageBuffer);
+        FieldDebugStringHex1(Savemap.partyID[0], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        FieldDebugStringU8hex(Savemap.partyID[1], g_DebugMessageBuffer);
+        FieldDebugStringHex1(Savemap.partyID[1], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        FieldDebugStringU8hex(Savemap.partyID[2], g_DebugMessageBuffer);
+        FieldDebugStringHex1(Savemap.partyID[2], g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_pFieldState->battlesDisabled) {
             FieldDebugStringConcat(g_DebugText, ">");
         } else {
             FieldDebugStringConcat(g_DebugText, "*");
         }
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 17, g_DebugText);
-            SetDebugStrRowColor(pageId, 17, 6);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(17, 6);
         FieldDebugStringCopy(g_DebugText, "DP ");
-        FieldDebugStringU32hex((u_long)g_FieldModelDataEnd >> 16, g_DebugMessageBuffer);
+        FieldDebugStringHex4((u_long)g_FieldModelDataEnd >> 16, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, " ");
-        FieldDebugStringU32hex((u_long)g_FieldModelDataEnd & 0xFFFF, g_DebugMessageBuffer);
+        FieldDebugStringHex4((u_long)g_FieldModelDataEnd & 0xFFFF, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (g_FieldMusicLock) {
             FieldDebugStringConcat(g_DebugText, "M");
         }
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
+        if (ACTOR_PAGE_ON) {
             SetStrToDebugRow(pageId, 18, g_DebugText);
             if ((u_long)g_FieldModelDataEnd >= (u_long)FIELD_LOAD_BUFFER) {
                 if (Savemap.memory_bank_1[PLAY_FRAMES] & 0x10) {
@@ -510,6 +437,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
                     SetDebugStrRowColor(pageId, 18, 3);
                 }
             }
+            // This always replaces the colour set above: how much is left below FIELD_LOAD_BUFFER
             if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x801ADFFF) {
                 SetDebugStrRowColor(pageId, 18, 5);
             } else if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x801AAFFF) {
@@ -529,11 +457,11 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
         if (g_DebugActorFlags & DEBUG_WINDOW) {
             DebugPrintToFieldWindow(g_DebugText);
         }
-        FieldDebugStringU8hex(FIELD_PARTY(0), g_DebugMessageBuffer);
+        FieldDebugStringHex1(FIELD_PARTY(0), g_DebugMessageBuffer);
         FieldDebugStringCopy(g_DebugText, g_DebugMessageBuffer);
-        FieldDebugStringU8hex(FIELD_PARTY(1), g_DebugMessageBuffer);
+        FieldDebugStringHex1(FIELD_PARTY(1), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
-        FieldDebugStringU8hex(FIELD_PARTY(2), g_DebugMessageBuffer);
+        FieldDebugStringHex1(FIELD_PARTY(2), g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
         if (Savemap.phs_visibility_mask & (1 << CHAR_CLOUD)) {
             FieldDebugStringConcat(g_DebugText, "C");
@@ -590,13 +518,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
         } else {
             FieldDebugStringConcat(g_DebugText, ".");
         }
-        if (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE)) {
-            SetStrToDebugRow(pageId, 19, g_DebugText);
-            SetDebugStrRowColor(pageId, 19, 0);
-        }
-        if (g_DebugActorFlags & DEBUG_WINDOW) {
-            DebugPrintToFieldWindow(g_DebugText);
-        }
+        SHOW_ROW_COLOR(19, 0);
     }
 }
 
@@ -619,10 +541,10 @@ static void DebugPrintOpcode(const char* name, s32 numParams) {
         for (end = left + 1; left != 0; left--) {
             FieldDebugStringCopy(g_DebugText, "arg");
             param = end - left;
-            FieldDebugStringU8hex(param, g_DebugMessageBuffer);
+            FieldDebugStringHex1(param, g_DebugMessageBuffer);
             FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
             FieldDebugStringConcat(g_DebugText, "=");
-            FieldDebugStringU16hex(GET_PARAM_U8(param), g_DebugMessageBuffer);
+            FieldDebugStringHex2(GET_PARAM_U8(param), g_DebugMessageBuffer);
             FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
             if (g_DebugLevel & DEBUG_PAGE) {
                 SetStrToDebugRow(DEBUG_PAGE_WORD, (s16)param, g_DebugText);
@@ -634,18 +556,18 @@ static void DebugPrintOpcode(const char* name, s32 numParams) {
     }
 }
 
-void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits) {
+void FieldDebugPrintValue(const char* str, s32 val, s32 digits) {
     if (!(g_DebugActorFlags & DEBUG_TRACED_ONLY) || g_DebugActorTraced[g_CurrentEntity]) {
         FieldDebugStringCopy(g_DebugText, str);
         switch (digits) {
         case 1:
-            FieldDebugStringU8hex(val, g_DebugMessageBuffer);
+            FieldDebugStringHex1(val, g_DebugMessageBuffer);
             break;
         case 2:
-            FieldDebugStringU16hex(val, g_DebugMessageBuffer);
+            FieldDebugStringHex2(val, g_DebugMessageBuffer);
             break;
         case 4:
-            FieldDebugStringU32hex(val, g_DebugMessageBuffer);
+            FieldDebugStringHex4(val, g_DebugMessageBuffer);
             break;
         default:
             FieldDebugStringCopy(g_DebugMessageBuffer, "");
@@ -662,11 +584,14 @@ void FieldDebugAddParseValueToPage2(const char* str, s32 val, s32 digits) {
 }
 #endif
 
-static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
+// The four functions below reach the operands of an opcode.
+// bankNibble: 1 to 6, the half byte of the bytes 1 to 3 of the opcode that holds the bank; bank 0 is a constant.
+// param: place of the constant, or of the address in the bank.
+static u8 FieldEventReadMemoryU8(s16 bankNibble, s16 param) {
     u8 value;
     u8 bankId;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -688,84 +613,84 @@ static u8 FieldEventReadMemoryU8(s16 bank, s16 offset) {
     }
 
     switch (bankId) {
-    case 0:
-        value = GET_PARAM_U8(offset);
+    case BANK_CONST:
+        value = GET_PARAM_U8(param);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G cons=", value, 2);
+            FieldDebugPrintValue("G cons=", value, 2);
         }
         return value;
-    case 1:
-    case 2: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK1_8:
+    case BANK1_16: {
+        s32 indx = GET_PARAM_U8(param);
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 2);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
     }
-    case 3:
-    case 4: {
-        s32 indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK2_8:
+    case BANK2_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x100;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 2);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
     }
-    case 11:
-    case 12: {
-        s32 indx = GET_PARAM_U8(offset) | 0x200;
+    case BANK3_8:
+    case BANK3_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x200;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 2);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
     }
-    case 13:
-    case 14: {
-        s32 indx = GET_PARAM_U8(offset) | 0x300;
+    case BANK4_8:
+    case BANK4_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x300;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 2);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
     }
-    case 15:
-    case 7: {
-        s32 indx = GET_PARAM_U8(offset) | 0x400;
+    case BANK5_8:
+    case BANK5_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x400;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 2);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 2);
         }
         return value;
     }
-    case 5:
-    case 6: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK_MAP_8:
+    case BANK_MAP_16: {
+        s32 indx = GET_PARAM_U8(param);
         value = g_FieldMapVars[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G mapv=", value, 2);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G mapv=", value, 2);
         }
         return value;
     }
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("G data err=", bankId, 2);
+        FieldDebugPrintValue("G data err=", bankId, 2);
     }
     FieldEventDebugError("Bad Event arg!");
     return 0;
 }
 
-static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
+static void FieldEventWriteMemoryU8(s16 bankNibble, s16 param, u8 value) {
     u8 bankId;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -787,78 +712,78 @@ static void FieldEventWriteMemoryU8(s16 bank, s16 offset, u8 value) {
     }
 
     switch (bankId) {
-    case 1:
-    case 2: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK1_8:
+    case BANK1_16: {
+        s32 indx = GET_PARAM_U8(param);
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 3:
-    case 4: {
-        s32 indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK2_8:
+    case BANK2_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x100;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 11:
-    case 12: {
-        s32 indx = GET_PARAM_U8(offset) | 0x200;
+    case BANK3_8:
+    case BANK3_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x200;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 13:
-    case 14: {
-        s32 indx = GET_PARAM_U8(offset) | 0x300;
+    case BANK4_8:
+    case BANK4_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x300;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 15:
-    case 7: {
-        s32 indx = GET_PARAM_U8(offset) | 0x400;
+    case BANK5_8:
+    case BANK5_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x400;
         Savemap.memory_bank_1[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 5:
-    case 6: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK_MAP_8:
+    case BANK_MAP_16: {
+        s32 indx = GET_PARAM_U8(param);
         g_FieldMapVars[indx] = value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S mapv=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S mapv=", value, 2);
         }
         return;
     }
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("S data err=", bankId, 2);
+        FieldDebugPrintValue("S data err=", bankId, 2);
     }
     FieldEventDebugError("Bad Event arg!");
 }
 
-static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
+static s16 FieldEventReadMemoryS16(s16 bankNibble, s16 param) {
     u8 bankId;
     s16 value;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -880,138 +805,138 @@ static s16 FieldEventReadMemoryS16(s16 bank, s16 offset) {
     }
 
     switch (bankId) {
-    case 0:
-        GET_PARAM_S16(value, offset);
+    case BANK_CONST:
+        GET_PARAM_16(value, param);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G cons=", value, 4);
+            FieldDebugPrintValue("G cons=", value, 4);
         }
         return value;
-    case 1: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK1_8: {
+        s32 indx = GET_PARAM_U8(param);
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
     }
-    case 2: {
-        s32 indx = GET_PARAM_U8(offset);
-        value = Savemap.memory_bank_1[indx];
-        value |= Savemap.memory_bank_1[indx + 1] << 8;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    }
-    case 3: {
-        s32 indx = GET_PARAM_U8(offset) | 0x100;
-        value = Savemap.memory_bank_1[indx];
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    }
-    case 4: {
-        s32 indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK1_16: {
+        s32 indx = GET_PARAM_U8(param);
         value = Savemap.memory_bank_1[indx];
         value |= Savemap.memory_bank_1[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
     }
-    case 11: {
-        s32 indx = GET_PARAM_U8(offset) | 0x200;
+    case BANK2_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x100;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
     }
-    case 12: {
-        s32 indx = GET_PARAM_U8(offset) | 0x200;
-        value = Savemap.memory_bank_1[indx];
-        value |= Savemap.memory_bank_1[indx + 1] << 8;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    }
-    case 13: {
-        s32 indx = GET_PARAM_U8(offset) | 0x300;
-        value = Savemap.memory_bank_1[indx];
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
-        }
-        return value;
-    }
-    case 14: {
-        s32 indx = GET_PARAM_U8(offset) | 0x300;
+    case BANK2_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x100;
         value = Savemap.memory_bank_1[indx];
         value |= Savemap.memory_bank_1[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
     }
-    case 15: {
-        s32 indx = GET_PARAM_U8(offset) | 0x400;
+    case BANK3_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x200;
         value = Savemap.memory_bank_1[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
     }
-    case 7: {
-        s32 indx = GET_PARAM_U8(offset) | 0x400;
+    case BANK3_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x200;
         value = Savemap.memory_bank_1[indx];
         value |= Savemap.memory_bank_1[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G glov=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
         }
         return value;
     }
-    case 5: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK4_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x300;
+        value = Savemap.memory_bank_1[indx];
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
+        }
+        return value;
+    }
+    case BANK4_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x300;
+        value = Savemap.memory_bank_1[indx];
+        value |= Savemap.memory_bank_1[indx + 1] << 8;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
+        }
+        return value;
+    }
+    case BANK5_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x400;
+        value = Savemap.memory_bank_1[indx];
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
+        }
+        return value;
+    }
+    case BANK5_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x400;
+        value = Savemap.memory_bank_1[indx];
+        value |= Savemap.memory_bank_1[indx + 1] << 8;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G glov=", value, 4);
+        }
+        return value;
+    }
+    case BANK_MAP_8: {
+        s32 indx = GET_PARAM_U8(param);
         value = g_FieldMapVars[indx];
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G mapv=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G mapv=", value, 4);
         }
         return value;
     }
-    case 6: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK_MAP_16: {
+        s32 indx = GET_PARAM_U8(param);
         value = g_FieldMapVars[indx];
         value |= g_FieldMapVars[indx + 1] << 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("G indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("G mapv=", value, 4);
+            FieldDebugPrintValue("G indx=", indx, 4);
+            FieldDebugPrintValue("G mapv=", value, 4);
         }
         return value;
     }
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("G data err=", bankId, 2);
+        FieldDebugPrintValue("G data err=", bankId, 2);
     }
     FieldEventDebugError("Bad Event arg!");
     return 0;
 }
 
-static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
+static void FieldEventWriteMemoryS16(s16 bankNibble, s16 param, s16 value) {
     u8 bankId;
 
-    switch (bank) {
+    switch (bankNibble) {
     case 1:
         bankId = GET_PARAM_U8(1) >> 4;
         break;
@@ -1033,123 +958,123 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
     }
 
     switch (bankId) {
-    case 1: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK1_8: {
+        s32 indx = GET_PARAM_U8(param);
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 2: {
-        s32 indx = GET_PARAM_U8(offset);
-        Savemap.memory_bank_1[indx] = (u8)value;
-        Savemap.memory_bank_1[indx + 1] = value >> 8;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 4);
-        }
-        return;
-    }
-    case 3: {
-        s32 indx = GET_PARAM_U8(offset) | 0x100;
-        Savemap.memory_bank_1[indx] = (u8)value;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
-        }
-        return;
-    }
-    case 4: {
-        s32 indx = GET_PARAM_U8(offset) | 0x100;
+    case BANK1_16: {
+        s32 indx = GET_PARAM_U8(param);
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 4);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 4);
         }
         return;
     }
-    case 11: {
-        s32 indx = GET_PARAM_U8(offset) | 0x200;
+    case BANK2_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x100;
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 12: {
-        s32 indx = GET_PARAM_U8(offset) | 0x200;
-        Savemap.memory_bank_1[indx] = (u8)value;
-        Savemap.memory_bank_1[indx + 1] = value >> 8;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 4);
-        }
-        return;
-    }
-    case 13: {
-        s32 indx = GET_PARAM_U8(offset) | 0x300;
-        Savemap.memory_bank_1[indx] = (u8)value;
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
-        }
-        return;
-    }
-    case 14: {
-        s32 indx = GET_PARAM_U8(offset) | 0x300;
+    case BANK2_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x100;
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 4);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 4);
         }
         return;
     }
-    case 15: {
-        s32 indx = GET_PARAM_U8(offset) | 0x400;
+    case BANK3_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x200;
         Savemap.memory_bank_1[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
         }
         return;
     }
-    case 7: {
-        s32 indx = GET_PARAM_U8(offset) | 0x400;
+    case BANK3_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x200;
         Savemap.memory_bank_1[indx] = (u8)value;
         Savemap.memory_bank_1[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S glov=", value, 4);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 4);
         }
         return;
     }
-    case 5: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK4_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x300;
+        Savemap.memory_bank_1[indx] = (u8)value;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
+        }
+        return;
+    }
+    case BANK4_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x300;
+        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx + 1] = value >> 8;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 4);
+        }
+        return;
+    }
+    case BANK5_8: {
+        s32 indx = GET_PARAM_U8(param) | 0x400;
+        Savemap.memory_bank_1[indx] = (u8)value;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 2);
+        }
+        return;
+    }
+    case BANK5_16: {
+        s32 indx = GET_PARAM_U8(param) | 0x400;
+        Savemap.memory_bank_1[indx] = (u8)value;
+        Savemap.memory_bank_1[indx + 1] = value >> 8;
+        if (g_DebugLevel & DEBUG_ANY) {
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S glov=", value, 4);
+        }
+        return;
+    }
+    case BANK_MAP_8: {
+        s32 indx = GET_PARAM_U8(param);
         g_FieldMapVars[indx] = (u8)value;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S mapv=", value, 2);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S mapv=", value, 2);
         }
         return;
     }
-    case 6: {
-        s32 indx = GET_PARAM_U8(offset);
+    case BANK_MAP_16: {
+        s32 indx = GET_PARAM_U8(param);
         g_FieldMapVars[indx] = (u8)value;
         g_FieldMapVars[indx + 1] = value >> 8;
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("S indx=", indx, 4);
-            FieldDebugAddParseValueToPage2("S mapv=", value, 4);
+            FieldDebugPrintValue("S indx=", indx, 4);
+            FieldDebugPrintValue("S mapv=", value, 4);
         }
         return;
     }
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("S data err=", bankId, 2);
+        FieldDebugPrintValue("S data err=", bankId, 2);
     }
     FieldEventDebugError("Bad Event arg!");
 }
@@ -1159,7 +1084,7 @@ static void FieldEventWriteMemoryS16(s16 bank, s16 offset, s16 value) {
 // 0C 0D 1A 1B 1C 1D 1E 1F 44 46 4C 4E BE
 s32 OpcodeFuncBad(void) {
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugStringU16hex(g_FieldCurrentOpcode, g_DebugMessageBuffer);
+        FieldDebugStringHex2(g_FieldCurrentOpcode, g_DebugMessageBuffer);
         FieldDebugStringConcat(g_DebugMessageBuffer, "???");
         DebugPrintOpcode(g_DebugMessageBuffer, 8);
         FieldDebugPageSetColor(DEBUG_PAGE_WORD, 0x7F, 0, 0);
@@ -1169,40 +1094,19 @@ s32 OpcodeFuncBad(void) {
     return 1;
 }
 
-/**
- @brief Opcode 0x5F - **WAIT1* - Wait 1 frame
-
- Memory layout:
-
- | 0x5F |
- @details
- Waits one frame and returns 1
- @note
- This does not emit a debug message.
+/*
+ * Field-script opcode WAIT1 (0x5F): wait one frame
  */
 s32 OpcodeFuncWait1(void) {
     PC_INC(1);
     return 1;
 }
 
-/**
- * @brief Opcode 0x24 - **WAIT** - Wait
+/*
+ * Field-script opcode WAIT (0x24): wait a number of frames
  *
- * Memory layout:
- *
- * | 0x24 | A |
- *
- * - const UShort A: Amount (number of frames) to wait.
- * @details
- * g_FieldWaitCounter[g_CurrentEntity] == 0 by default. The opcode then
- * sets it to how many frames to wait before returning 1, which halts
- * execution of the script until next frame.
- *
- * If parameter == 0, the opcode behaves the same way as NOP.
- *
- * The opcode is then called once per frame, decrementing the counter until it
- * reaches 1, at which point it's set to 0 and 0 is returned, which
- * tells the script parser to continue executing next opcode.
+ * The counter of the entity is 0 at first. The opcode sets it and returns 1, which stops the script until the next
+ * frame; then it counts down once per frame, and at 1 the script goes on. With 0 frames it behaves like WAIT1.
  */
 s32 OpcodeFuncWait(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -1210,9 +1114,9 @@ s32 OpcodeFuncWait(void) {
     }
 
     if (g_FieldWaitCounter[g_CurrentEntity] == 0) {
-        GET_PARAM_S16(g_FieldWaitCounter[g_CurrentEntity], 1);
+        GET_PARAM_16(g_FieldWaitCounter[g_CurrentEntity], 1);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("wait_st=", g_FieldWaitCounter[g_CurrentEntity], 4);
+            FieldDebugPrintValue("wait_st=", g_FieldWaitCounter[g_CurrentEntity], 4);
         }
         if (g_FieldWaitCounter[g_CurrentEntity] == 0) {
             PC_INC(3);
@@ -1223,7 +1127,7 @@ s32 OpcodeFuncWait(void) {
 
     if (g_FieldWaitCounter[g_CurrentEntity] == 1) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("wait_end=", 1, 4);
+            FieldDebugPrintValue("wait_end=", 1, 4);
         }
         g_FieldWaitCounter[g_CurrentEntity] = 0;
         PC_INC(3);
@@ -1231,7 +1135,7 @@ s32 OpcodeFuncWait(void) {
     }
 
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("wait=", g_FieldWaitCounter[g_CurrentEntity], 4);
+        FieldDebugPrintValue("wait=", g_FieldWaitCounter[g_CurrentEntity], 4);
     }
 
     g_FieldWaitCounter[g_CurrentEntity]--;
@@ -1298,21 +1202,21 @@ s32 OpcodeFuncSetx(void) {
     offset = GET_PARAM_U8(3) + FieldEventReadMemoryS16(2, 3);
     value = FieldEventReadMemoryU8(4, 5);
     switch (bank) {
-    case 15:
+    case BANK5_8:
         offset += 256;
-    case 13:
+    case BANK4_8:
         offset += 256;
-    case 11:
+    case BANK3_8:
         offset += 256;
-    case 3:
+    case BANK2_8:
         offset += 256;
-    case 1:
+    case BANK1_8:
         if (offset >= 1280) {
             offset = 1279;
         }
         Savemap.memory_bank_1[offset] = value;
         break;
-    case 5:
+    case BANK_MAP_8:
         if (offset >= 256) {
             offset = 255;
         }
@@ -1333,22 +1237,23 @@ s32 OpcodeFuncGetx(void) {
     }
     bank = GET_PARAM_U8(1) >> 4;
     offset = GET_PARAM_U8(3) + FieldEventReadMemoryS16(2, 3);
+    // Any other bank leaves the value unset
     switch (bank) {
-    case 15:
+    case BANK5_8:
         offset += 256;
-    case 13:
+    case BANK4_8:
         offset += 256;
-    case 11:
+    case BANK3_8:
         offset += 256;
-    case 3:
+    case BANK2_8:
         offset += 256;
-    case 1:
+    case BANK1_8:
         if (offset >= 1280) {
             offset = 1279;
         }
         value = Savemap.memory_bank_1[offset];
         break;
-    case 5:
+    case BANK_MAP_8:
         if (offset >= 256) {
             offset = 255;
         }
@@ -1377,19 +1282,19 @@ s32 OpcodeFuncSrchx(void) {
     end = GET_PARAM_U8(4) + FieldEventReadMemoryS16(3, 7);
     value = FieldEventReadMemoryU8(4, 9);
     switch (bank) {
-    case 15:
+    case BANK5_8:
         start += 256;
         end += 256;
-    case 13:
+    case BANK4_8:
         start += 256;
         end += 256;
-    case 11:
+    case BANK3_8:
         start += 256;
         end += 256;
-    case 3:
+    case BANK2_8:
         start += 256;
         end += 256;
-    case 1:
+    case BANK1_8:
         if (start >= 1280) {
             start = 1279;
         }
@@ -1404,7 +1309,7 @@ s32 OpcodeFuncSrchx(void) {
             }
         }
         break;
-    case 5:
+    case BANK_MAP_8:
         if (start >= 256) {
             start = 255;
         }
@@ -1466,17 +1371,17 @@ s32 OpcodeFuncLine(void) {
     }
 
     g_EntityToLine[g_CurrentEntity] = g_FieldLineCount;
-    GET_PARAM_S16(value, 1);
+    GET_PARAM_16(value, 1);
     g_FieldLines[g_FieldLineCount].pos.x1 = value;
-    GET_PARAM_S16(value, 3);
+    GET_PARAM_16(value, 3);
     g_FieldLines[g_FieldLineCount].pos.y1 = value;
-    GET_PARAM_S16(value, 5);
+    GET_PARAM_16(value, 5);
     g_FieldLines[g_FieldLineCount].pos.z1 = value;
-    GET_PARAM_S16(value, 7);
+    GET_PARAM_16(value, 7);
     g_FieldLines[g_FieldLineCount].pos.x2 = value;
-    GET_PARAM_S16(value, 9);
+    GET_PARAM_16(value, 9);
     g_FieldLines[g_FieldLineCount].pos.y2 = value;
-    GET_PARAM_S16(value, 11);
+    GET_PARAM_16(value, 11);
     g_FieldLines[g_FieldLineCount].pos.z2 = value;
     g_FieldLines[g_FieldLineCount].isActive = 1;
     g_FieldLines[g_FieldLineCount].entityId = g_CurrentEntity;
@@ -1542,13 +1447,13 @@ s32 OpcodeFuncIf(void) {
     }
     if (IfCheck()) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("if=true", 0, 0);
+            FieldDebugPrintValue("if=true", 0, 0);
         }
         // If comparison is true, continue executing next opcode.
         PC_INC(6);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("if=false", 0, 0);
+            FieldDebugPrintValue("if=false", 0, 0);
         }
         // If comparison is false, jump number of bytes give in last parameter
         // from last parameter.
@@ -1572,65 +1477,69 @@ s32 OpcodeFuncLif(void) {
     }
     if (IfCheck()) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("lif=true", 0, 0);
+            FieldDebugPrintValue("lif=true", 0, 0);
         }
         PC_INC(7);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("lif=false", 0, 0);
+            FieldDebugPrintValue("lif=false", 0, 0);
         }
-        GET_PARAM_S16(param, 5);
+        GET_PARAM_16(param, 5);
         PC_INC(param + 5);
     }
     return 0;
 }
+
+// The comparison of all IF opcodes. IF2U compares as u16, but its bits are taken as in IF2.
+#define CHECK_CONDITION(result, ope, a, b, cast)                                                                       \
+    switch (ope) {                                                                                                     \
+    case IF_EQ:                                                                                                        \
+        result = (cast)(a) == (cast)(b);                                                                               \
+        break;                                                                                                         \
+    case IF_NOT_EQ:                                                                                                    \
+        result = (cast)(a) != (cast)(b);                                                                               \
+        break;                                                                                                         \
+    case IF_GT:                                                                                                        \
+        result = (cast)(a) > (cast)(b);                                                                                \
+        break;                                                                                                         \
+    case IF_LT:                                                                                                        \
+        result = (cast)(a) < (cast)(b);                                                                                \
+        break;                                                                                                         \
+    case IF_GTE:                                                                                                       \
+        result = (cast)(a) >= (cast)(b);                                                                               \
+        break;                                                                                                         \
+    case IF_LTE:                                                                                                       \
+        result = (cast)(a) <= (cast)(b);                                                                               \
+        break;                                                                                                         \
+    case IF_AND:                                                                                                       \
+        result = (a) & (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_XOR:                                                                                                       \
+        result = (a) ^ (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_OR:                                                                                                        \
+        result = (a) | (b);                                                                                            \
+        break;                                                                                                         \
+    case IF_BIT:                                                                                                       \
+        result = (a) & (1 << (b));                                                                                     \
+        break;                                                                                                         \
+    case IF_NOT_BIT:                                                                                                   \
+        result = (a) & (1 << (b));                                                                                     \
+        result = result < 1;                                                                                           \
+        break;                                                                                                         \
+    default:                                                                                                           \
+        if (g_DebugLevel & DEBUG_ANY) {                                                                                \
+            FieldDebugPrintValue("ope err=", ope, 2);                                                                  \
+        }                                                                                                              \
+        break;                                                                                                         \
+    }
 
 static u32 IfCheck(void) {
     u8 ope;
     u8 result;
 
     ope = GET_PARAM_U8(4);
-    switch (ope) {
-    case IF_EQ:
-        result = FieldEventReadMemoryU8(1, 2) == FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_NOT_EQ:
-        result = FieldEventReadMemoryU8(1, 2) != FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_GT:
-        result = FieldEventReadMemoryU8(1, 2) > FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_LT:
-        result = FieldEventReadMemoryU8(1, 2) < FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_GTE:
-        result = FieldEventReadMemoryU8(1, 2) >= FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_LTE:
-        result = FieldEventReadMemoryU8(1, 2) <= FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_AND:
-        result = FieldEventReadMemoryU8(1, 2) & FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_XOR:
-        result = FieldEventReadMemoryU8(1, 2) ^ FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_OR:
-        result = FieldEventReadMemoryU8(1, 2) | FieldEventReadMemoryU8(2, 3);
-        break;
-    case IF_BIT:
-        result = FieldEventReadMemoryU8(1, 2) & (1 << FieldEventReadMemoryU8(2, 3));
-        break;
-    case IF_NOT_BIT:
-        result = FieldEventReadMemoryU8(1, 2) & (1 << FieldEventReadMemoryU8(2, 3));
-        result = result < 1;
-        break;
-    default:
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("ope err=", ope, 2);
-        }
-        break;
-    }
+    CHECK_CONDITION(result, ope, FieldEventReadMemoryU8(1, 2), FieldEventReadMemoryU8(2, 3), u8);
     return result;
 }
 
@@ -1645,12 +1554,12 @@ s32 OpcodeFuncIf2(void) {
     }
     if (If2CheckSigned() != 0) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("if2=true", 0, 0);
+            FieldDebugPrintValue("if2=true", 0, 0);
         }
         PC_INC(8);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("if2=false", 0, 0);
+            FieldDebugPrintValue("if2=false", 0, 0);
         }
         PC_INC(GET_PARAM_U8(7) + 7);
     }
@@ -1670,65 +1579,26 @@ s32 OpcodeFuncLif2(void) {
     }
     if (If2CheckSigned() != 0) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("lif2=true", 0, 0);
+            FieldDebugPrintValue("lif2=true", 0, 0);
         }
         PC_INC(9);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("lif2=false", 0, 0);
+            FieldDebugPrintValue("lif2=false", 0, 0);
         }
-        GET_PARAM_S16(param, 7);
+        GET_PARAM_16(param, 7);
         PC_INC(param + 7);
     }
     return 0;
 }
 
+// Only the low byte of the result counts: a bit above 7 is never seen by &, ^, | and the bit tests
 static u32 If2CheckSigned(void) {
     u8 ope;
     u8 result;
 
     ope = GET_PARAM_U8(6);
-    switch (ope) {
-    case IF_EQ:
-        result = FieldEventReadMemoryS16(1, 2) == FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_NOT_EQ:
-        result = FieldEventReadMemoryS16(1, 2) != FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_GT:
-        result = FieldEventReadMemoryS16(1, 2) > FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_LT:
-        result = FieldEventReadMemoryS16(1, 2) < FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_GTE:
-        result = FieldEventReadMemoryS16(1, 2) >= FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_LTE:
-        result = FieldEventReadMemoryS16(1, 2) <= FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_AND:
-        result = FieldEventReadMemoryS16(1, 2) & FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_XOR:
-        result = FieldEventReadMemoryS16(1, 2) ^ FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_OR:
-        result = FieldEventReadMemoryS16(1, 2) | FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_BIT:
-        result = FieldEventReadMemoryS16(1, 2) & (1 << FieldEventReadMemoryS16(2, 4));
-        break;
-    case IF_NOT_BIT:
-        result = FieldEventReadMemoryS16(1, 2) & (1 << FieldEventReadMemoryS16(2, 4));
-        result = result < 1;
-        break;
-    default:
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("ope err=", ope, 2);
-        }
-        break;
-    }
+    CHECK_CONDITION(result, ope, FieldEventReadMemoryS16(1, 2), FieldEventReadMemoryS16(2, 4), s16);
     return result;
 }
 
@@ -1743,12 +1613,12 @@ s32 OpcodeFuncIf2u(void) {
     }
     if (If2CheckUnsigned()) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("if2=true", 0, 0);
+            FieldDebugPrintValue("if2=true", 0, 0);
         }
         PC_INC(8);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("if2=false", 0, 0);
+            FieldDebugPrintValue("if2=false", 0, 0);
         }
         PC_INC(GET_PARAM_U8(7) + 7);
     }
@@ -1768,14 +1638,14 @@ s32 OpcodeFuncLif2u(void) {
     }
     if (If2CheckUnsigned() != 0) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("lif2=true", 0, 0);
+            FieldDebugPrintValue("lif2=true", 0, 0);
         }
         PC_INC(9);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("lif2=false", 0, 0);
+            FieldDebugPrintValue("lif2=false", 0, 0);
         }
-        GET_PARAM_S16(param, 7);
+        GET_PARAM_16(param, 7);
         PC_INC(param + 7);
     }
     return 0;
@@ -1786,47 +1656,7 @@ static u32 If2CheckUnsigned(void) {
     u8 result;
 
     ope = GET_PARAM_U8(6);
-    switch (ope) {
-    case IF_EQ:
-        result = (u16)FieldEventReadMemoryS16(1, 2) == (u16)FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_NOT_EQ:
-        result = (u16)FieldEventReadMemoryS16(1, 2) != (u16)FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_GT:
-        result = (u16)FieldEventReadMemoryS16(1, 2) > (u16)FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_LT:
-        result = (u16)FieldEventReadMemoryS16(1, 2) < (u16)FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_GTE:
-        result = (u16)FieldEventReadMemoryS16(1, 2) >= (u16)FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_LTE:
-        result = (u16)FieldEventReadMemoryS16(1, 2) <= (u16)FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_AND:
-        result = FieldEventReadMemoryS16(1, 2) & FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_XOR:
-        result = FieldEventReadMemoryS16(1, 2) ^ FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_OR:
-        result = FieldEventReadMemoryS16(1, 2) | FieldEventReadMemoryS16(2, 4);
-        break;
-    case IF_BIT:
-        result = FieldEventReadMemoryS16(1, 2) & (1 << FieldEventReadMemoryS16(2, 4));
-        break;
-    case IF_NOT_BIT:
-        result = FieldEventReadMemoryS16(1, 2) & (1 << FieldEventReadMemoryS16(2, 4));
-        result = result < 1;
-        break;
-    default:
-        if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("ope err=", ope, 2);
-        }
-        break;
-    }
+    CHECK_CONDITION(result, ope, FieldEventReadMemoryS16(1, 2), FieldEventReadMemoryS16(2, 4), u16);
     return result;
 }
 
@@ -1841,7 +1671,7 @@ s32 OpcodeFuncKeyEx(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("key!", 3);
     }
-    if (GET_PARAM_U8(2) & 2) {
+    if (GET_PARAM_U8(2) & KEY_MAPPED) {
         return KeyCheck((u16)g_pFieldState->activeKeys);
     }
     return KeyCheck((u16)g_pFieldState->activeKeysRaw);
@@ -1856,7 +1686,7 @@ s32 OpcodeFuncKeyon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("keyon", 3);
     }
-    if (GET_PARAM_U8(2) & 2) {
+    if (GET_PARAM_U8(2) & KEY_MAPPED) {
         return KeyCheck((u16)g_pFieldState->pressedKeys);
     }
     return KeyCheck((u16)g_pFieldState->pressedKeysRaw);
@@ -1871,7 +1701,7 @@ s32 OpcodeFuncKeyof(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("keyof", 3);
     }
-    if (GET_PARAM_U8(2) & 2) {
+    if (GET_PARAM_U8(2) & KEY_MAPPED) {
         return KeyCheck((u16)g_pFieldState->releasedKeys);
     }
     return KeyCheck((u16)g_pFieldState->releasedKeysRaw);
@@ -1880,19 +1710,19 @@ s32 OpcodeFuncKeyof(void) {
 static s32 KeyCheck(u16 keys) {
     u16 param;
 
-    GET_PARAM_S16(param, 1);
+    GET_PARAM_16(param, 1);
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("key now=", keys, 4);
-        FieldDebugAddParseValueToPage2("key chk=", param, 4);
+        FieldDebugPrintValue("key now=", keys, 4);
+        FieldDebugPrintValue("key chk=", param, 4);
     }
     if (keys & param) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("key=true", 0, 0);
+            FieldDebugPrintValue("key=true", 0, 0);
         }
         PC_INC(4);
     } else {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("key=false", 0, 0);
+            FieldDebugPrintValue("key=false", 0, 0);
         }
         PC_INC(GET_PARAM_U8(3) + 3);
     }
@@ -1931,11 +1761,7 @@ s32 OpcodeFuncPreq(void) {
         DebugPrintOpcode("preq", 2);
     }
     charId = FIELD_PARTY(GET_PARAM_U8(1));
-    if (charId == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[charId];
-    }
+    GET_CHAR_ENTITY(entityId, charId);
     return FieldEventRequest(REQUEST_NO_WAIT, entityId, GET_PRIORITY(GET_PARAM_U8(2)), GET_SCRIPTID(GET_PARAM_U8(2)));
 }
 
@@ -1947,11 +1773,7 @@ s32 OpcodeFuncPrqsw(void) {
         DebugPrintOpcode("prqsw", 2);
     }
     charId = FIELD_PARTY(GET_PARAM_U8(1));
-    if (charId == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[charId];
-    }
+    GET_CHAR_ENTITY(entityId, charId);
     return FieldEventRequest(REQUEST_WAIT_START, entityId, GET_PRIORITY(GET_PARAM_U8(2)),
                              GET_SCRIPTID(GET_PARAM_U8(2)));
 }
@@ -1964,11 +1786,7 @@ s32 OpcodeFuncPrqew(void) {
         DebugPrintOpcode("prqew", 2);
     }
     charId = FIELD_PARTY(GET_PARAM_U8(1));
-    if (charId == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[charId];
-    }
+    GET_CHAR_ENTITY(entityId, charId);
     return FieldEventRequest(REQUEST_WAIT_END, entityId, GET_PRIORITY(GET_PARAM_U8(2)), GET_SCRIPTID(GET_PARAM_U8(2)));
 }
 
@@ -1979,7 +1797,7 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
 
     if (target == NO_ENTITY) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("rqew=no one", 0, 0);
+            FieldDebugPrintValue("rqew=no one", 0, 0);
         }
         PC_INC(3);
         return 0;
@@ -1989,7 +1807,7 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
         FieldDebugStringCopy(g_DebugMessageBuffer, "rq=");
         FieldDebugStringConcat(g_DebugMessageBuffer, GET_ENTITY_NAME(target));
         FieldDebugStringConcat(g_DebugMessageBuffer, "/");
-        FieldDebugAddParseValueToPage2(g_DebugMessageBuffer, scriptId, 2);
+        FieldDebugPrintValue(g_DebugMessageBuffer, scriptId, 2);
     }
 
     switch (type) {
@@ -2001,12 +1819,12 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
             switch (g_FieldScriptSyncState[target][priority]) {
             case SYNC_WAITING:
                 if (g_DebugLevel & DEBUG_ANY) {
-                    FieldDebugAddParseValueToPage2("rqew=wait", 0, 0);
+                    FieldDebugPrintValue("rqew=wait", 0, 0);
                 }
                 return 1;
             case SYNC_DONE:
                 if (g_DebugLevel & DEBUG_ANY) {
-                    FieldDebugAddParseValueToPage2("rqew=end", 0, 0);
+                    FieldDebugPrintValue("rqew=end", 0, 0);
                 }
                 g_FieldScriptSyncState[target][priority] = SYNC_NONE;
                 g_FieldScriptSyncWaitEntity[target][priority] = NO_ENTITY;
@@ -2022,13 +1840,13 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
         case REQUEST_NO_WAIT:
             PC_INC(3);
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("rq=skip", 0, 0);
+                FieldDebugPrintValue("rq=skip", 0, 0);
             }
             return 0;
         case REQUEST_WAIT_START:
         case REQUEST_WAIT_END:
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("rqw=busy", 0, 0);
+                FieldDebugPrintValue("rqw=busy", 0, 0);
             }
             return 1;
         }
@@ -2040,27 +1858,29 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
             case REQUEST_NO_WAIT:
                 PC_INC(3);
                 if (g_DebugLevel & DEBUG_ANY) {
-                    FieldDebugAddParseValueToPage2("rq=skip", 0, 0);
+                    FieldDebugPrintValue("rq=skip", 0, 0);
                 }
                 return 0;
             case REQUEST_WAIT_START:
             case REQUEST_WAIT_END:
                 if (g_DebugLevel & DEBUG_ANY) {
-                    FieldDebugAddParseValueToPage2("rqw=busy", 0, 0);
+                    FieldDebugPrintValue("rqw=busy", 0, 0);
                 }
                 return 1;
             }
             return 1;
         }
         scriptOffset = scriptId * 2;
-        entityDataSize = target * 64;
+        entityDataSize = target * ENTITY_SCRIPTS_SIZE;
         extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
 
+        // The names of the entities take 8 bytes each. As a product, here and below, the additions come in another
+        // order.
         GET_FIELD_SCRIPT_OFFSET(g_SavedFieldScriptPC[target][priority], scriptOffset,
                                 entityDataSize + (g_FieldScripts->numEntities << 3), extrasHeaderSize);
 
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("rq=send", 0, 0);
+            FieldDebugPrintValue("rq=send", 0, 0);
         }
 
         switch (type) {
@@ -2085,7 +1905,7 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
 
         extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
         scriptOffset = scriptId * 2;
-        entityDataSize = target * 64;
+        entityDataSize = target * ENTITY_SCRIPTS_SIZE;
 
         GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[target], scriptOffset,
                                 entityDataSize + (g_FieldScripts->numEntities << 3), extrasHeaderSize);
@@ -2093,12 +1913,12 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
         g_FieldScriptPriority[target] = priority;
 
         if (g_EntityToModel[target] != NO_MODEL) {
-            g_FieldModels[g_EntityToModel[target]].scriptedMoveMode = SMODE_NONE;
+            ENTITY_MODEL(target).scriptedMoveMode = SMODE_NONE;
         }
         g_FieldWaitCounter[target] = 0;
 
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("rq=send", 0, 0);
+            FieldDebugPrintValue("rq=send", 0, 0);
         }
 
         switch (type) {
@@ -2114,14 +1934,14 @@ static s32 FieldEventRequest(s16 type, u8 target, u8 priority, u8 scriptId) {
         return 1;
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("rqw=busy*", 0, 0);
+        FieldDebugPrintValue("rqw=busy*", 0, 0);
     }
     return 1;
 }
 
 s32 OpcodeFuncRet(void) {
     u16* fieldScriptPC;
-    u16 (*savedPC)[8];
+    u16 (*savedPC)[NUM_PRIORITIES];
     u16* savedRow;
     u16 scriptPc;
     u32 entity;
@@ -2155,6 +1975,7 @@ s32 OpcodeFuncRet(void) {
         g_FieldScriptPriority[g_CurrentEntity]++;
         entity = g_CurrentEntity;
 
+        // The addresses spelled out: as indexes the operands of the two additions change places
         activePcSlot = (u16*)((entity * sizeof(*fieldScriptPC)) + (u_long)fieldScriptPC);
         loopSavedRow = (u16*)((entity * sizeof(*savedPC)) + (u_long)savedPC);
         nextPc = loopSavedRow[g_FieldScriptPriority[entity]];
@@ -2165,7 +1986,7 @@ s32 OpcodeFuncRet(void) {
 
     g_SavedFieldScriptPC[g_CurrentEntity][g_FieldScriptPriority[g_CurrentEntity]] = 0;
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("ret=", g_FieldScriptPriority[g_CurrentEntity], 2);
+        FieldDebugPrintValue("ret=", g_FieldScriptPriority[g_CurrentEntity], 2);
     }
     return 0;
 }
@@ -2191,15 +2012,15 @@ s32 OpcodeFuncRetto(void) {
         g_SavedFieldScriptPC[g_CurrentEntity][g_FieldScriptPriority[g_CurrentEntity]] = 0;
     }
     g_FieldSavedScriptIds[g_CurrentEntity][priority] = scriptId;
-    scriptId *= 2;
     extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
 
-    GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[g_CurrentEntity], scriptId,
-                            (g_FieldScripts->numEntities * 8) + (g_CurrentEntity * 64), extrasHeaderSize);
+    GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[g_CurrentEntity], scriptId * 2,
+                            (g_FieldScripts->numEntities * ENTITY_NAME_SIZE) + (g_CurrentEntity * ENTITY_SCRIPTS_SIZE),
+                            extrasHeaderSize);
 
     g_FieldScriptPriority[g_CurrentEntity] = priority;
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("ret=", g_FieldScriptPriority[g_CurrentEntity], 2);
+        FieldDebugPrintValue("ret=", g_FieldScriptPriority[g_CurrentEntity], 2);
     }
     return 0;
 }
@@ -2218,7 +2039,7 @@ s32 OpcodeFuncLback(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("lback", 2);
     }
-    GET_PARAM_S16(param, 1);
+    GET_PARAM_16(param, 1);
     PC_DEC(param);
     return 1;
 }
@@ -2237,7 +2058,7 @@ s32 OpcodeFuncLskip(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("lskip", 2);
     }
-    GET_PARAM_S16(param, 1);
+    GET_PARAM_16(param, 1);
     PC_INC(param + 1);
     return 0;
 }
@@ -2250,22 +2071,22 @@ s32 OpcodeFuncMjump(void) {
     switch (g_pFieldState->eventCmd) {
     case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_FIELD_MAP_CHANGE;
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
-        GET_PARAM_S16(g_pFieldState->eventCmdParam, 1);
-        GET_PARAM_S16(g_pFieldState->pcPosX, 3);
-        GET_PARAM_S16(g_pFieldState->pcPosY, 5);
-        GET_PARAM_S16(g_pFieldState->pcPosI, 7);
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+        GET_PARAM_16(g_pFieldState->eventCmdParam, 1);
+        GET_PARAM_16(g_pFieldState->pcPosX, 3);
+        GET_PARAM_16(g_pFieldState->pcPosY, 5);
+        GET_PARAM_16(g_pFieldState->pcPosI, 7);
         g_pFieldState->pcDirection = GET_PARAM_U8(9);
         return 1;
     case EVTCMD_FIELD_MAP_CHANGE:
-        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
             PC_INC(10);
             g_pFieldState->eventCmd = EVTCMD_NONE;
             return 0;
         }
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("evt cmd=", g_pFieldState->eventCmd, 2);
+        FieldDebugPrintValue("evt cmd=", g_pFieldState->eventCmd, 2);
     }
     return 1;
 }
@@ -2274,7 +2095,7 @@ s32 OpcodeFuncPmjmp(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("pmjmp", 8);
     }
-    GET_PARAM_S16(g_FieldPreloadMapId, 1);
+    GET_PARAM_16(g_FieldPreloadMapId, 1);
     PC_INC(3);
     return 0;
 }
@@ -2283,7 +2104,7 @@ s32 OpcodeFuncPmjmp2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("pmjmp", 8);
     }
-    if (g_IsFieldLoading == 2) {
+    if (g_FieldPreloadState == PRELOAD_DONE) {
         PC_INC(1);
         return 0;
     }
@@ -2298,17 +2119,17 @@ s32 OpcodeFuncMgame(void) {
     switch (g_pFieldState->eventCmd) {
     case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_LOAD_MINIGAME;
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         // Set field map and PC position the minigame will exit to once it's done
-        GET_PARAM_S16(g_pFieldState->eventCmdParam, 1);
-        GET_PARAM_S16(g_pFieldState->pcPosX, 3);
-        GET_PARAM_S16(g_pFieldState->pcPosY, 5);
-        GET_PARAM_S16(g_pFieldState->pcPosI, 7);
+        GET_PARAM_16(g_pFieldState->eventCmdParam, 1);
+        GET_PARAM_16(g_pFieldState->pcPosX, 3);
+        GET_PARAM_16(g_pFieldState->pcPosY, 5);
+        GET_PARAM_16(g_pFieldState->pcPosI, 7);
         g_pFieldState->pcDirection = GET_PARAM_U8(9);
-        g_pFieldState->backgroundLayerVisibility[0] = GET_PARAM_U8(10); // Minigame id
+        FIELD_MINIGAME(*g_pFieldState) = GET_PARAM_U8(10);
         return 1;
     case EVTCMD_LOAD_MINIGAME:
-        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
             PC_INC(11);
             g_pFieldState->eventCmd = EVTCMD_NONE;
             return 0;
@@ -2328,14 +2149,14 @@ s32 OpcodeFuncBatle(void) {
         FieldWindowResetTextAll();
         g_pFieldState->eventCmd = EVTCMD_ENTERING_BATTLE;
         g_pFieldState->eventCmdParam = FieldEventReadMemoryS16(2, 2);
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
         return 1;
     case EVTCMD_ENTERING_BATTLE:
-        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
             PC_INC(4);
             g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->movieCommandState = MOVCMD_IDLE;
+            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
             return 0;
         }
         break;
@@ -2364,6 +2185,7 @@ s32 OpcodeFuncAkao(void) {
     g_AkaoCmd.params[1] = FieldEventReadMemoryS16(2, 6);
     g_AkaoCmd.params[2] = FieldEventReadMemoryS16(3, 8);
     g_AkaoCmd.params[3] = FieldEventReadMemoryS16(4, 10);
+    // The bank is in the last half byte, the one before is not used
     g_AkaoCmd.params[4] = FieldEventReadMemoryS16(6, 12);
     AkaoExec();
     PC_INC(14);
@@ -2380,6 +2202,7 @@ s32 OpcodeFuncAkao2(void) {
     g_AkaoCmd.params[1] = FieldEventReadMemoryS16(2, 7);
     g_AkaoCmd.params[2] = FieldEventReadMemoryS16(3, 9);
     g_AkaoCmd.params[3] = FieldEventReadMemoryS16(4, 11);
+    // The bank is in the last half byte, the one before is not used
     g_AkaoCmd.params[4] = FieldEventReadMemoryS16(6, 13);
     AkaoExec();
     PC_INC(15);
@@ -2449,26 +2272,26 @@ static s32 SetAndApplyAkao(void) {
     if (g_FieldMusicLock == 0) {
         akaoId = GET_PARAM_U8(1);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("music=", akaoId, 2);
+            FieldDebugPrintValue("music=", akaoId, 2);
         }
-        g_AkaoCmd.params[0] = (u_long)((u8*)g_FieldScripts + GetAkaoBlockOffset(akaoId));
-        g_pFieldState->nextFieldMusic = g_AkaoCmd.params[0];
+        g_AkaoCmd.params[0] = (u_long)((u8*)g_FieldScripts + GetExtraBlockOffset(akaoId));
+        g_pFieldState->nextFieldMusic = (u8*)g_AkaoCmd.params[0];
         AkaoExec();
     }
     PC_INC(2);
     return 0;
 }
 
-static u32 GetAkaoBlockOffset(s16 akaoId) {
-    u_long akaoData;
-    u32 akaoOffset;
+static u32 GetExtraBlockOffset(s16 extraId) {
+    u_long entry;
+    u32 offset;
 
-    akaoData = akaoId * 4 + g_FieldScripts->numEntities * 8 + (u_long)g_FieldScripts;
-    akaoOffset = ((u8*)akaoData)[sizeof(FieldScriptHeader)];
-    akaoOffset |= ((u8*)akaoData)[sizeof(FieldScriptHeader) + 1] << 8;
-    akaoOffset |= ((u8*)akaoData)[sizeof(FieldScriptHeader) + 2] << 16;
-    akaoOffset |= ((u8*)akaoData)[sizeof(FieldScriptHeader) + 3] << 24;
-    return akaoOffset;
+    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + (u_long)g_FieldScripts;
+    offset = ((u8*)entry)[sizeof(FieldScriptHeader)];
+    offset |= ((u8*)entry)[sizeof(FieldScriptHeader) + 1] << 8;
+    offset |= ((u8*)entry)[sizeof(FieldScriptHeader) + 2] << 16;
+    offset |= ((u8*)entry)[sizeof(FieldScriptHeader) + 3] << 24;
+    return offset;
 }
 
 s32 OpcodeFuncBmusc(void) {
@@ -2480,11 +2303,11 @@ s32 OpcodeFuncBmusc(void) {
     if (g_FieldMusicLock == 0) {
         akaoId = GET_PARAM_U8(1);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("bmusic=", akaoId, 2);
+            FieldDebugPrintValue("bmusic=", akaoId, 2);
         }
-        g_pFieldState->nextBattleMusic = (u8*)g_FieldScripts + GetAkaoBlockOffset(akaoId);
+        g_pFieldState->nextBattleMusic = (u8*)g_FieldScripts + GetExtraBlockOffset(akaoId);
     } else {
-        g_pFieldState->nextBattleMusic = 0;
+        g_pFieldState->nextBattleMusic = NULL;
     }
     PC_INC(2);
     return 0;
@@ -2499,11 +2322,11 @@ s32 OpcodeFuncFmusc(void) {
     if (g_FieldMusicLock == 0) {
         akaoId = GET_PARAM_U8(1);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("bmusic=", akaoId, 2);
+            FieldDebugPrintValue("bmusic=", akaoId, 2);
         }
-        g_pFieldState->nextFieldMusic = (s32)((u8*)g_FieldScripts + GetAkaoBlockOffset(akaoId));
+        g_pFieldState->nextFieldMusic = (u8*)g_FieldScripts + GetExtraBlockOffset(akaoId);
     } else {
-        g_pFieldState->nextFieldMusic = 0;
+        g_pFieldState->nextFieldMusic = NULL;
     }
     PC_INC(2);
     return 0;
@@ -2519,23 +2342,23 @@ s32 OpcodeFuncTutor(void) {
     if (g_pFieldState->eventCmd == EVTCMD_NONE) {
         g_pFieldState->eventCmd = EVTCMD_PARTY_MENU;
         g_pFieldState->eventCmdParam = 1; // Tells party menu module to start tutorial.
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
         tutorialId = GET_PARAM_U8(1);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("data=", tutorialId, 2);
+            FieldDebugPrintValue("data=", tutorialId, 2);
         }
-        g_MenuTutorial = (GetAkaoBlockOffset(tutorialId) + (u8*)g_FieldScripts);
+        g_MenuTutorial = (GetExtraBlockOffset(tutorialId) + (u8*)g_FieldScripts);
         return 1;
     }
 
     if (g_pFieldState->eventCmd == EVTCMD_PARTY_MENU) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("evt result=", g_pFieldState->movieCommandState, 2);
+            FieldDebugPrintValue("evt result=", g_pFieldState->eventCmdState, 2);
         }
-        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
             g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->movieCommandState = MOVCMD_IDLE;
+            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
             PC_INC(2);
             return 0;
         }
@@ -2584,7 +2407,7 @@ s32 OpcodeFuncScrlo(void) {
  * on first execution it stores the requested disc number and switches the
  * field loop into the disc-change step (EVTCMD_CD_CHANGE), then keeps
  * returning 1 (opcode not finished) until the loop reports the swap is done
- * (MOVCMD_DONE). Only then does the script advance past the opcode.
+ * (EVTCMDST_DONE). Only then does the script advance past the opcode.
  */
 s32 OpcodeFuncDskcg(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2596,7 +2419,7 @@ s32 OpcodeFuncDskcg(void) {
         Savemap.memory_bank_4[REQUESTED_DISC] = GET_PARAM_U8(1);
         return 1;
     case EVTCMD_CD_CHANGE:
-        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
             g_pFieldState->eventCmd = EVTCMD_NONE;
             PC_INC(2);
             return 0;
@@ -2657,7 +2480,7 @@ s32 OpcodeFuncGmovr(void) {
         DebugPrintOpcode("gmovr", 0);
     }
     g_pFieldState->eventCmd = EVTCMD_GAME_OVER;
-    g_pFieldState->movieCommandState = MOVCMD_IDLE;
+    g_pFieldState->eventCmdState = EVTCMDST_IDLE;
     return 1;
 }
 
@@ -2668,14 +2491,14 @@ s32 OpcodeFuncGmovr(void) {
  * assigned (g_EntityToModel entry != NO_MODEL) it becomes the new player model.
  */
 s32 OpcodeFuncCc(void) {
-    u8 charId;
+    u8 entityId;
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("cc", 1);
     }
-    charId = GET_PARAM_U8(1);
-    if (g_EntityToModel[charId] != NO_MODEL) {
-        g_pFieldState->pcModelId = g_EntityToModel[charId];
+    entityId = GET_PARAM_U8(1);
+    if (g_EntityToModel[entityId] != NO_MODEL) {
+        g_pFieldState->pcModelId = g_EntityToModel[entityId];
     }
     PC_INC(2);
     return 0;
@@ -2692,10 +2515,10 @@ s32 OpcodeFuncChar(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("char", 1);
     }
-    g_EntityToModel[g_CurrentEntity] = g_FieldModelCount++;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].charId = GET_PARAM_U8(1);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].visible = 1;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].entityId = g_CurrentEntity;
+    THIS_MODEL_ID = g_FieldModelCount++;
+    THIS_MODEL.charId = GET_PARAM_U8(1);
+    THIS_MODEL.visible = 1;
+    THIS_MODEL.entityId = g_CurrentEntity;
     PC_INC(2);
     return 0;
 }
@@ -2714,11 +2537,10 @@ s32 OpcodeFuncDfanm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("dfanm", 2);
     }
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
-        g_FieldModelAnimId[g_EntityToModel[g_CurrentEntity]] = GET_PARAM_U8(1);
-        g_FieldModelEffAnimSpeed[g_EntityToModel[g_CurrentEntity]] =
-            g_FieldModelBaseAnimSpeed[g_EntityToModel[g_CurrentEntity]] / GET_PARAM_U8(2);
-        modelIdx = g_EntityToModel[g_CurrentEntity];
+    if (THIS_MODEL_ID != NO_MODEL) {
+        g_FieldModelAnimId[THIS_MODEL_ID] = GET_PARAM_U8(1);
+        g_FieldModelEffAnimSpeed[THIS_MODEL_ID] = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / GET_PARAM_U8(2);
+        modelIdx = THIS_MODEL_ID;
         if (g_FieldModelAnimStatus[modelIdx] == ANIMSTATUS_HOLD_FRAME) {
             g_FieldModelAnimStatus[modelIdx] = ANIMSTATUS_DEFAULT_LOOP;
         }
@@ -2736,13 +2558,13 @@ s32 OpcodeFuncCcanm(void) {
         DebugPrintOpcode("ccanm", 3);
     }
     switch (GET_PARAM_U8(3)) {
-    case 0:
+    case ANIM_STAND:
         g_pFieldState->idleAnimId = GET_PARAM_U8(1);
         break;
-    case 1:
+    case ANIM_WALK:
         g_pFieldState->walkAnimId = GET_PARAM_U8(1);
         break;
-    case 2:
+    case ANIM_RUN:
         g_pFieldState->runAnimId = GET_PARAM_U8(1);
         break;
     }
@@ -2761,15 +2583,13 @@ static void StartModelAnimation(void) {
     FieldModelAnimation* anims;
     FieldModel* model;
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed =
-        g_FieldModelBaseAnimSpeed[g_EntityToModel[g_CurrentEntity]] / GET_PARAM_U8(2);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+    THIS_MODEL.activeAnimId = GET_PARAM_U8(1);
+    THIS_MODEL.animSpeed = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / GET_PARAM_U8(2);
+    THIS_MODEL.animCurrentFrame = 0;
 
-    model = &g_FieldModelData->models[g_FieldModelLoaderData[g_EntityToModel[g_CurrentEntity]].modelEntryIndex];
+    model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
     anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame =
-        anims[g_FieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId].frameCount - 1;
+    THIS_MODEL.animLastFrame = anims[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
 }
 
 /*
@@ -2783,25 +2603,25 @@ s32 OpcodeFuncAnime(void) {
         DebugPrintOpcode("anime", 2);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(3);
         return 0;
     }
 
-    switch (g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]]) {
+    switch (g_FieldModelAnimStatus[THIS_MODEL_ID]) {
     case ANIMSTATUS_DEFAULT_LOOP:
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_HOLD_FRAME:
         StartModelAnimation();
         if (g_FieldCurrentOpcode == OPCODE_ANIME2) {
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_THEN_RESET;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_RESET;
             PC_INC(3);
             return 0;
         }
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_SYNC;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_SYNC;
         break;
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_DEFAULT_LOOP;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;
         PC_INC(3);
         return 0;
     }
@@ -2818,25 +2638,25 @@ s32 OpcodeFuncAnimEx(void) {
         DebugPrintOpcode("anim!", 2);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(3);
         return 0;
     }
 
-    switch (g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]]) {
+    switch (g_FieldModelAnimStatus[THIS_MODEL_ID]) {
     case ANIMSTATUS_DEFAULT_LOOP:
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_HOLD_FRAME:
         StartModelAnimation();
         if (g_FieldCurrentOpcode == OPCODE_ANIM_EX2) {
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_THEN_HOLD;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_HOLD;
             PC_INC(3);
             return 0;
         }
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_SYNC;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_SYNC;
         break;
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_HOLD_FRAME;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_HOLD_FRAME;
         PC_INC(3);
         return 0;
     }
@@ -2854,41 +2674,40 @@ s32 OpcodeFuncCanim(void) {
         DebugPrintOpcode("canim", 4);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(5);
         return 0;
     }
 
-    switch (g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]]) {
+    switch (g_FieldModelAnimStatus[THIS_MODEL_ID]) {
     case ANIMSTATUS_DEFAULT_LOOP:
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_HOLD_FRAME: {
         speed = GET_PARAM_U8(4);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed =
-            g_FieldModelBaseAnimSpeed[g_EntityToModel[g_CurrentEntity]] / speed;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 16 * (GET_PARAM_U8(2) / speed);
+        THIS_MODEL.activeAnimId = GET_PARAM_U8(1);
+        THIS_MODEL.animSpeed = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / speed;
+        THIS_MODEL.animCurrentFrame = ANIM_SPEED_ONE * (GET_PARAM_U8(2) / speed);
 
-        model = &g_FieldModelData->models[g_FieldModelLoaderData[g_EntityToModel[g_CurrentEntity]].modelEntryIndex];
+        model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
         anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-        animationLastFrame = anims[g_FieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId].frameCount - 1;
+        animationLastFrame = anims[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
         requestedLastFrame = GET_PARAM_U8(3) / speed;
         if (animationLastFrame < requestedLastFrame) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame = animationLastFrame;
+            THIS_MODEL.animLastFrame = animationLastFrame;
         } else {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame = requestedLastFrame;
+            THIS_MODEL.animLastFrame = requestedLastFrame;
         }
 
         if (g_FieldCurrentOpcode == OPCODE_CANIM2) {
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_THEN_RESET;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_RESET;
             PC_INC(5);
             return 0;
         }
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_SYNC;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_SYNC;
         break;
     }
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_DEFAULT_LOOP;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;
         PC_INC(5);
         return 0;
     }
@@ -2906,41 +2725,40 @@ s32 OpcodeFuncCanmEx(void) {
         DebugPrintOpcode("canm!", 4);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(5);
         return 0;
     }
 
-    switch (g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]]) {
+    switch (g_FieldModelAnimStatus[THIS_MODEL_ID]) {
     case ANIMSTATUS_DEFAULT_LOOP:
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_HOLD_FRAME: {
         speed = GET_PARAM_U8(4);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(1);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed =
-            g_FieldModelBaseAnimSpeed[g_EntityToModel[g_CurrentEntity]] / speed;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 16 * GET_PARAM_U8(2);
+        THIS_MODEL.activeAnimId = GET_PARAM_U8(1);
+        THIS_MODEL.animSpeed = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / speed;
+        THIS_MODEL.animCurrentFrame = ANIM_SPEED_ONE * GET_PARAM_U8(2);
 
-        model = &g_FieldModelData->models[g_FieldModelLoaderData[g_EntityToModel[g_CurrentEntity]].modelEntryIndex];
+        model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
         animations = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-        animationLastFrame = animations[g_FieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId].frameCount - 1;
+        animationLastFrame = animations[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
         requestedLastFrame = GET_PARAM_U8(3) / speed;
         if (animationLastFrame < requestedLastFrame) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame = animationLastFrame;
+            THIS_MODEL.animLastFrame = animationLastFrame;
         } else {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame = requestedLastFrame;
+            THIS_MODEL.animLastFrame = requestedLastFrame;
         }
 
         if (g_FieldCurrentOpcode == OPCODE_CANM_EX2) {
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_THEN_HOLD;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_HOLD;
             PC_INC(5);
             return 0;
         }
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_PLAY_ONCE_SYNC;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_SYNC;
         break;
     }
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_HOLD_FRAME;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_HOLD_FRAME;
         PC_INC(5);
         return 0;
     }
@@ -2952,18 +2770,18 @@ s32 OpcodeFuncAnimw(void) {
         DebugPrintOpcode("animw", 0);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(1);
         return 0;
     }
 
-    switch (g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]]) {
+    switch (g_FieldModelAnimStatus[THIS_MODEL_ID]) {
     case ANIMSTATUS_PLAY_ONCE_SYNC:
     case ANIMSTATUS_PLAY_ONCE_THEN_RESET:
     case ANIMSTATUS_PLAY_ONCE_THEN_HOLD:
         return 1;
     case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_DEFAULT_LOOP;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;
         break;
     }
 
@@ -2976,76 +2794,73 @@ s32 OpcodeFuncAnimb(void) {
         DebugPrintOpcode("animb", 0);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame =
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame >> 4;
-        g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_HOLD_FRAME;
+    if (THIS_MODEL_ID != NO_MODEL) {
+        THIS_MODEL.animLastFrame = THIS_MODEL.animCurrentFrame >> ANIM_FRAME_SHIFT;
+        g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_HOLD_FRAME;
     }
     PC_INC(1);
     return 0;
 }
 
+// Frames of the current animation of a model. Needs entryId, model and anims.
+#define SET_LAST_FRAME(modelId)                                                                                        \
+    entryId = g_FieldModelLoaderData[modelId].modelEntryIndex;                                                         \
+    model = &g_FieldModelData->models[entryId];                                                                        \
+    anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);                                         \
+    g_pFieldEntity[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1
+
+// Starts walking or running: the animation from its first frame, at normal speed.
+#define START_ANIM(entity, modelId, animId)                                                                            \
+    (entity).activeAnimId = animId;                                                                                    \
+    g_pFieldEntity[modelId].animSpeed = ANIM_SPEED_ONE;                                                                \
+    g_pFieldEntity[modelId].animCurrentFrame = 0;                                                                      \
+    SET_LAST_FRAME(modelId)
+
 s32 OpcodeFuncMove(void) {
     FieldEntity* entity;
     FieldModel* model;
     FieldModelAnimation* anims;
-    s32 modelEntryId;
+    s32 entryId;
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("move", 5);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(6);
         return 0;
     }
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].DirLock = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
-    entity = &g_FieldModels[g_EntityToModel[g_CurrentEntity]];
+    THIS_MODEL.ActionArg = 0;
+    THIS_MODEL.DirLock = 0;
+    THIS_MODEL.MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    THIS_MODEL.MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
+    entity = &THIS_MODEL;
     if (g_pFieldState->currentFieldScale * 3 < entity->MoveSpeed) {
         if (entity->activeAnimId != ANIM_RUN) {
-            entity->activeAnimId = ANIM_RUN;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed = 16;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
-
-            modelEntryId = g_FieldModelLoaderData[g_EntityToModel[g_CurrentEntity]].modelEntryIndex;
-            model = &g_FieldModelData->models[modelEntryId];
-            anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame =
-                anims[g_FieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId].frameCount - 1;
+            START_ANIM(*entity, THIS_MODEL_ID, ANIM_RUN);
         }
     } else {
         if (entity->activeAnimId != ANIM_WALK) {
-            entity->activeAnimId = ANIM_WALK;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed = 16;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
-
-            modelEntryId = g_FieldModelLoaderData[g_EntityToModel[g_CurrentEntity]].modelEntryIndex;
-            model = &g_FieldModelData->models[modelEntryId];
-            anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame =
-                anims[g_FieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId].frameCount - 1;
+            START_ANIM(*entity, THIS_MODEL_ID, ANIM_WALK);
         }
     }
-    g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_SCRIPTED_LOOP;
+    g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_SCRIPTED_LOOP;
 
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState) {
+    if (THIS_MODEL.scriptedMoveMode == SMODE_WALK) {
+        switch (THIS_MODEL.ActionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_DEFAULT_LOOP;
+            THIS_MODEL.scriptedMoveMode = SMODE_NONE;
+            THIS_MODEL.ActionState = ACTION_START;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;
             PC_INC(6);
             return 0;
         }
     }
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+    THIS_MODEL.scriptedMoveMode = SMODE_WALK;
+    THIS_MODEL.ActionState = ACTION_START;
     return 1;
 }
 
@@ -3054,29 +2869,29 @@ s32 OpcodeFuncFmove(void) {
         DebugPrintOpcode("fmove", 5);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(6);
         return 0;
     }
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].DirLock = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
+    THIS_MODEL.ActionArg = 0;
+    THIS_MODEL.DirLock = 0;
+    THIS_MODEL.MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    THIS_MODEL.MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
 
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState) {
+    if (THIS_MODEL.scriptedMoveMode == SMODE_WALK) {
+        switch (THIS_MODEL.ActionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+            THIS_MODEL.scriptedMoveMode = SMODE_NONE;
+            THIS_MODEL.ActionState = ACTION_START;
             PC_INC(6);
             return 0;
         }
     }
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+    THIS_MODEL.scriptedMoveMode = SMODE_WALK;
+    THIS_MODEL.ActionState = ACTION_START;
     return 1;
 }
 
@@ -3085,30 +2900,30 @@ s32 OpcodeFuncCmove(void) {
         DebugPrintOpcode("cmove", 5);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(6);
         return 0;
     }
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].DirLock = 1;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 2) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 4) << 12;
+    THIS_MODEL.ActionArg = 0;
+    THIS_MODEL.DirLock = 1;
+    THIS_MODEL.MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 2));
+    THIS_MODEL.MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 4));
 
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState) {
+    if (THIS_MODEL.scriptedMoveMode == SMODE_WALK) {
+        switch (THIS_MODEL.ActionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].DirLock = 0;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+            THIS_MODEL.DirLock = 0;
+            THIS_MODEL.scriptedMoveMode = SMODE_NONE;
+            THIS_MODEL.ActionState = ACTION_START;
             PC_INC(6);
             return 0;
         }
     }
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+    THIS_MODEL.scriptedMoveMode = SMODE_WALK;
+    THIS_MODEL.ActionState = ACTION_START;
     return 1;
 }
 
@@ -3117,8 +2932,8 @@ s32 OpcodeFuncFcfix(void) {
         DebugPrintOpcode("fcfix", 1);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].DirLock = GET_PARAM_U8(1);
+    if (THIS_MODEL_ID != NO_MODEL) {
+        THIS_MODEL.DirLock = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
@@ -3129,29 +2944,29 @@ s32 OpcodeFuncJump(void) {
         DebugPrintOpcode("jump", 8);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(11);
         return 0;
     }
 
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_JUMP) {
-        switch (g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState) {
+    if (THIS_MODEL.scriptedMoveMode == SMODE_JUMP) {
+        switch (THIS_MODEL.ActionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+            THIS_MODEL.scriptedMoveMode = SMODE_NONE;
+            THIS_MODEL.ActionState = ACTION_START;
             PC_INC(11);
             return 0;
         }
     }
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_JUMP;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 3) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 5) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndI = FieldEventReadMemoryS16(3, 7);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveSteps = FieldEventReadMemoryS16(4, 9);
+    THIS_MODEL.scriptedMoveMode = SMODE_JUMP;
+    THIS_MODEL.ActionState = ACTION_START;
+    THIS_MODEL.MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+    THIS_MODEL.MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+    THIS_MODEL.MoveEndI = FieldEventReadMemoryS16(3, 7);
+    THIS_MODEL.MoveSteps = FieldEventReadMemoryS16(4, 9);
     return 1;
 }
 
@@ -3162,21 +2977,21 @@ s32 OpcodeFuncLader(void) {
         DebugPrintOpcode("lader", 8);
     }
 
-    modelId = g_EntityToModel[g_CurrentEntity];
+    modelId = THIS_MODEL_ID;
     if (modelId == NO_MODEL) {
         PC_INC(15);
         return 0;
     }
 
-    switch (g_FieldModels[modelId].scriptedMoveMode) {
+    switch (g_pFieldEntity[modelId].scriptedMoveMode) {
     case SMODE_LADDER_V:
     case SMODE_LADDER_H:
-        switch (g_FieldModels[modelId].ActionState) {
+        switch (g_pFieldEntity[modelId].ActionState) {
         case ACTION_RUNNING:
             return 1;
         case ACTION_DONE:
-            g_FieldModels[modelId].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+            g_pFieldEntity[modelId].scriptedMoveMode = SMODE_NONE;
+            THIS_MODEL.ActionState = ACTION_START;
             PC_INC(15);
             return 0;
         }
@@ -3184,41 +2999,38 @@ s32 OpcodeFuncLader(void) {
     }
 
     switch (GET_PARAM_U8(11)) {
-    case 0:
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
+    case LADDER_VERTICAL:
+        THIS_MODEL.scriptedMoveMode = SMODE_LADDER_V;
+        THIS_MODEL.ActionArg = 0;
         break;
-    case 1:
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_V;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 1;
+    case LADDER_VERTICAL_FLIPPED:
+        THIS_MODEL.scriptedMoveMode = SMODE_LADDER_V;
+        THIS_MODEL.ActionArg = 1;
         break;
-    case 2:
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 0;
+    case LADDER_HORIZONTAL:
+        THIS_MODEL.scriptedMoveMode = SMODE_LADDER_H;
+        THIS_MODEL.ActionArg = 0;
         break;
-    case 3:
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_LADDER_H;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = 1;
+    case LADDER_HORIZONTAL_FLIPPED:
+        THIS_MODEL.scriptedMoveMode = SMODE_LADDER_H;
+        THIS_MODEL.ActionArg = 1;
         break;
     }
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndX = FieldEventReadMemoryS16(1, 3) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndY = FieldEventReadMemoryS16(2, 5) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndZ = FieldEventReadMemoryS16(3, 7) << 12;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndI = FieldEventReadMemoryS16(4, 9);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId = GET_PARAM_U8(12);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed =
-        g_FieldModelBaseAnimSpeed[g_EntityToModel[g_CurrentEntity]] / GET_PARAM_U8(14);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+    THIS_MODEL.ActionState = ACTION_START;
+    THIS_MODEL.MoveEndX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+    THIS_MODEL.MoveEndY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+    THIS_MODEL.MoveEndZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
+    THIS_MODEL.MoveEndI = FieldEventReadMemoryS16(4, 9);
+    THIS_MODEL.activeAnimId = GET_PARAM_U8(12);
+    THIS_MODEL.animSpeed = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / GET_PARAM_U8(14);
+    THIS_MODEL.animCurrentFrame = 0;
     {
-        FieldModel* entry =
-            &g_FieldModelData->models[g_FieldModelLoaderData[g_EntityToModel[g_CurrentEntity]].modelEntryIndex];
+        FieldModel* entry = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
         FieldModelAnimation* anims = (FieldModelAnimation*)(entry->modelData + entry->animationOffset);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].animLastFrame =
-            anims[g_FieldEntity[g_EntityToModel[g_CurrentEntity]].activeAnimId].frameCount - 1;
+        THIS_MODEL.animLastFrame = anims[g_FieldEntity[THIS_MODEL_ID].activeAnimId].frameCount - 1;
     }
-    g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_DEFAULT_LOOP;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir = GET_PARAM_U8(13);
+    g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;
+    THIS_MODEL.Dir = GET_PARAM_U8(13);
     return 1;
 }
 
@@ -3228,11 +3040,7 @@ s32 OpcodeFuncPmova(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("pmova", 1);
     }
-    if (FIELD_PARTY(GET_PARAM_U8(1)) == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[FIELD_PARTY(GET_PARAM_U8(1))];
-    }
+    GET_CHAR_ENTITY(entityId, FIELD_PARTY(GET_PARAM_U8(1)));
     return FieldMoveToEntityUpdate(entityId);
 }
 
@@ -3244,60 +3052,53 @@ s32 OpcodeFuncMova(void) {
 }
 
 static s32 FieldMoveToEntityUpdate(u8 entityId) {
-    FieldModel* entry;
-    FieldModel* models;
+    FieldModel* model;
     FieldModelAnimation* anims;
     s32 entryId;
     u8 modelId;
     u8 targetModelId;
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL || (targetModelId = g_EntityToModel[entityId]) == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL || (targetModelId = g_EntityToModel[entityId]) == NO_MODEL) {
         PC_INC(2);
         return 0;
     }
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionArg = g_FieldModels[targetModelId].SolidRange;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].DirLock = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndX = g_FieldModels[g_EntityToModel[entityId]].PosX;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveEndY = g_FieldModels[g_EntityToModel[entityId]].PosY;
+    THIS_MODEL.ActionArg = g_pFieldEntity[targetModelId].SolidRange;
+    THIS_MODEL.DirLock = 0;
+    THIS_MODEL.MoveEndX = ENTITY_MODEL(entityId).PosX;
+    THIS_MODEL.MoveEndY = ENTITY_MODEL(entityId).PosY;
 
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode == SMODE_WALK) {
-        switch (g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState) {
+    if (THIS_MODEL.scriptedMoveMode == SMODE_WALK) {
+        switch (THIS_MODEL.ActionState) {
         case ACTION_RUNNING:
-            if (g_pFieldState->currentFieldScale * 3 < g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveSpeed) {
-                if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_RUN) {
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_RUN;
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed = 16;
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+            if (g_pFieldState->currentFieldScale * 3 < THIS_MODEL.MoveSpeed) {
+                if (THIS_MODEL.activeAnimId != ANIM_RUN) {
+                    THIS_MODEL.activeAnimId = ANIM_RUN;
+                    THIS_MODEL.animSpeed = ANIM_SPEED_ONE;
+                    THIS_MODEL.animCurrentFrame = 0;
 
-                    modelId = g_EntityToModel[g_CurrentEntity];
-                    entryId = g_FieldModelLoaderData[modelId].modelEntryIndex;
-                    entry = &g_FieldModelData->models[entryId];
-                    anims = (FieldModelAnimation*)(entry->modelData + entry->animationOffset);
-                    g_FieldModels[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1;
+                    modelId = THIS_MODEL_ID;
+                    SET_LAST_FRAME(modelId);
                 }
-            } else if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId != ANIM_WALK) {
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].activeAnimId = ANIM_WALK;
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].animSpeed = 16;
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].animCurrentFrame = 0;
+            } else if (THIS_MODEL.activeAnimId != ANIM_WALK) {
+                THIS_MODEL.activeAnimId = ANIM_WALK;
+                THIS_MODEL.animSpeed = ANIM_SPEED_ONE;
+                THIS_MODEL.animCurrentFrame = 0;
 
-                modelId = g_EntityToModel[g_CurrentEntity];
-                entryId = g_FieldModelLoaderData[modelId].modelEntryIndex;
-                entry = &g_FieldModelData->models[entryId];
-                anims = (FieldModelAnimation*)(entry->modelData + entry->animationOffset);
-                g_FieldModels[modelId].animLastFrame = anims[g_FieldEntity[modelId].activeAnimId].frameCount - 1;
+                modelId = THIS_MODEL_ID;
+                SET_LAST_FRAME(modelId);
             }
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_SCRIPTED_LOOP;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_SCRIPTED_LOOP;
             return 1;
         case ACTION_DONE:
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModelAnimStatus[g_EntityToModel[g_CurrentEntity]] = ANIMSTATUS_DEFAULT_LOOP;
+            THIS_MODEL.scriptedMoveMode = SMODE_NONE;
+            g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_DEFAULT_LOOP;
             PC_INC(2);
             return 0;
         }
     }
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].scriptedMoveMode = SMODE_WALK;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].ActionState = ACTION_START;
+    THIS_MODEL.scriptedMoveMode = SMODE_WALK;
+    THIS_MODEL.ActionState = ACTION_START;
     return 1;
 }
 
@@ -3314,11 +3115,7 @@ s32 OpcodeFuncPdira(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("pdira", 1);
     }
-    if (FIELD_PARTY(GET_PARAM_U8(1)) == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[FIELD_PARTY(GET_PARAM_U8(1))];
-    }
+    GET_CHAR_ENTITY(entityId, FIELD_PARTY(GET_PARAM_U8(1)));
     return FieldEventSetDirByEntityId(entityId);
 }
 
@@ -3327,22 +3124,22 @@ static s32 FieldEventSetDirByEntityId(s16 entityId) {
     VECTOR target;
     s32 distance;
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL || g_EntityToModel[entityId] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL || g_EntityToModel[entityId] == NO_MODEL) {
         PC_INC(2);
         return 0;
     }
-    start.vx = g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosX >> 12;
-    start.vy = g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosY >> 12;
-    start.vz = g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosZ >> 12;
-    target.vx = g_FieldModels[g_EntityToModel[entityId]].PosX >> 12;
-    target.vy = g_FieldModels[g_EntityToModel[entityId]].PosY >> 12;
-    target.vz = g_FieldModels[g_EntityToModel[entityId]].PosZ >> 12;
+    start.vx = FROM_FIXED(THIS_MODEL.PosX);
+    start.vy = FROM_FIXED(THIS_MODEL.PosY);
+    start.vz = FROM_FIXED(THIS_MODEL.PosZ);
+    target.vx = FROM_FIXED(ENTITY_MODEL(entityId).PosX);
+    target.vy = FROM_FIXED(ENTITY_MODEL(entityId).PosY);
+    target.vz = FROM_FIXED(ENTITY_MODEL(entityId).PosZ);
     if (start.vx == target.vx && start.vy == target.vy) {
         start.vx++;
     }
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir = FieldEntityDirByVec(&start, &target, &distance);
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_INSTANT;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep = 0;
+    THIS_MODEL.Dir = FieldEntityDirByVec(&start, &target, &distance);
+    THIS_MODEL.TurnType = OMODE_INSTANT;
+    THIS_MODEL.TurnStep = 0;
     PC_INC(2);
     return 1;
 }
@@ -3360,11 +3157,7 @@ s32 OpcodeFuncPtura(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("ptura", 3);
     }
-    if (FIELD_PARTY(GET_PARAM_U8(1)) == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[FIELD_PARTY(GET_PARAM_U8(1))];
-    }
+    GET_CHAR_ENTITY(entityId, FIELD_PARTY(GET_PARAM_U8(1)));
     return FieldEntityTurnToEntity(entityId);
 }
 
@@ -3377,60 +3170,56 @@ static s32 FieldEntityTurnToEntity(s16 entityId) {
     s16 end;
     s16 begin;
 
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL || g_EntityToModel[entityId] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL || g_EntityToModel[entityId] == NO_MODEL) {
         PC_INC(4);
         return 0;
     }
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType == OMODE_DONE) {
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_INSTANT;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep = 0;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = 0;
+    if (THIS_MODEL.TurnType == OMODE_DONE) {
+        THIS_MODEL.TurnType = OMODE_INSTANT;
+        THIS_MODEL.TurnStep = 0;
+        THIS_MODEL.TurnSteps = 0;
         PC_INC(4);
         return 0;
     }
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep == 0 ||
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType != OMODE_SMOOTH ||
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps != GET_PARAM_U8(2)) {
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStart = g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_SMOOTH;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = GET_PARAM_U8(2);
-        start.vx = g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosX >> 12;
-        start.vy = g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosY >> 12;
-        start.vz = g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosZ >> 12;
-        target.vx = g_FieldModels[g_EntityToModel[entityId]].PosX >> 12;
-        target.vy = g_FieldModels[g_EntityToModel[entityId]].PosY >> 12;
-        target.vz = g_FieldModels[g_EntityToModel[entityId]].PosZ >> 12;
+    if (THIS_MODEL.TurnStep == 0 || THIS_MODEL.TurnType != OMODE_SMOOTH || THIS_MODEL.TurnSteps != GET_PARAM_U8(2)) {
+        THIS_MODEL.TurnStart = THIS_MODEL.Dir;
+        THIS_MODEL.TurnType = OMODE_SMOOTH;
+        THIS_MODEL.TurnSteps = GET_PARAM_U8(2);
+        start.vx = FROM_FIXED(THIS_MODEL.PosX);
+        start.vy = FROM_FIXED(THIS_MODEL.PosY);
+        start.vz = FROM_FIXED(THIS_MODEL.PosZ);
+        target.vx = FROM_FIXED(ENTITY_MODEL(entityId).PosX);
+        target.vy = FROM_FIXED(ENTITY_MODEL(entityId).PosY);
+        target.vz = FROM_FIXED(ENTITY_MODEL(entityId).PosZ);
         if (start.vx == target.vx && start.vy == target.vy) {
             start.vx++;
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd = FieldEntityDirByVec(&start, &target, &distance);
+        THIS_MODEL.TurnEnd = FieldEntityDirByVec(&start, &target, &distance);
         switch (GET_PARAM_U8(3)) {
         case TURN_SHORTEST:
-            end = g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd;
-            begin = g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStart;
+            end = THIS_MODEL.TurnEnd;
+            begin = THIS_MODEL.TurnStart;
             diff = end - begin;
             magnitude = diff;
             if (diff < 0) {
                 magnitude = ~diff + 1;
             }
-            if (magnitude >= 129) {
+            if (magnitude > FULL_TURN / 2) {
                 if (end > begin) {
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd = end - 256;
+                    THIS_MODEL.TurnEnd = end - FULL_TURN;
                 } else {
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd = end + 256;
+                    THIS_MODEL.TurnEnd = end + FULL_TURN;
                 }
             }
             break;
         case TURN_LEFT:
-            if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir <
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd) {
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd -= 256;
+            if (THIS_MODEL.Dir < THIS_MODEL.TurnEnd) {
+                THIS_MODEL.TurnEnd -= FULL_TURN;
             }
             break;
         case TURN_RIGHT:
-            if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd <
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir) {
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd += 256;
+            if (THIS_MODEL.TurnEnd < THIS_MODEL.Dir) {
+                THIS_MODEL.TurnEnd += FULL_TURN;
             }
             break;
         }
@@ -3439,7 +3228,7 @@ static s32 FieldEntityTurnToEntity(s16 entityId) {
 }
 
 s32 OpcodeFuncOfst(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             switch (GET_PARAM_U8(3)) {
             case OMODE_INSTANT:
@@ -3454,26 +3243,20 @@ s32 OpcodeFuncOfst(void) {
             }
         }
 
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetStep = 0;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetSteps = FieldEventReadMemoryS16(4, 10);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetEndX = FieldEventReadMemoryS16(1, 4);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetEndY = FieldEventReadMemoryS16(2, 6);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetEndZ = FieldEventReadMemoryS16(3, 8);
+        THIS_MODEL.OffsetStep = 0;
+        THIS_MODEL.OffsetSteps = FieldEventReadMemoryS16(4, 10);
+        THIS_MODEL.OffsetEndX = FieldEventReadMemoryS16(1, 4);
+        THIS_MODEL.OffsetEndY = FieldEventReadMemoryS16(2, 6);
+        THIS_MODEL.OffsetEndZ = FieldEventReadMemoryS16(3, 8);
 
-        if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].OfsType = GET_PARAM_U8(3)) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetStartX =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetX;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetStartY =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetY;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetStartZ =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetZ;
+        if (THIS_MODEL.OffsetType = GET_PARAM_U8(3)) {
+            THIS_MODEL.OffsetStartX = THIS_MODEL.OffsetX;
+            THIS_MODEL.OffsetStartY = THIS_MODEL.OffsetY;
+            THIS_MODEL.OffsetStartZ = THIS_MODEL.OffsetZ;
         } else {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetX =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetEndX;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetY =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetEndY;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetZ =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetEndZ;
+            THIS_MODEL.OffsetX = THIS_MODEL.OffsetEndX;
+            THIS_MODEL.OffsetY = THIS_MODEL.OffsetEndY;
+            THIS_MODEL.OffsetZ = THIS_MODEL.OffsetEndZ;
         }
     }
     PC_INC(12);
@@ -3484,15 +3267,14 @@ s32 OpcodeFuncOfstw(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("ofstw", 0);
     }
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(1);
         return 0;
     }
-    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].OfsType == OMODE_INSTANT ||
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OfsType == OMODE_DONE) {
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OfsType = OMODE_INSTANT;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetStep = 0;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].OffsetSteps = 0;
+    if (THIS_MODEL.OffsetType == OMODE_INSTANT || THIS_MODEL.OffsetType == OMODE_DONE) {
+        THIS_MODEL.OffsetType = OMODE_INSTANT;
+        THIS_MODEL.OffsetStep = 0;
+        THIS_MODEL.OffsetSteps = 0;
         PC_INC(1);
         return 0;
     }
@@ -3500,7 +3282,7 @@ s32 OpcodeFuncOfstw(void) {
 }
 
 s32 OpcodeFuncTurnw(void) {
-    if (g_EntityToModel[g_CurrentEntity] == NO_MODEL) {
+    if (THIS_MODEL_ID == NO_MODEL) {
         PC_INC(1);
         return 0;
     }
@@ -3508,14 +3290,14 @@ s32 OpcodeFuncTurnw(void) {
         DebugPrintOpcode("turnw", 0);
     }
 
-    switch (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType) {
+    switch (THIS_MODEL.TurnType) {
     case OMODE_INSTANT:
         PC_INC(1);
         return 0;
     case OMODE_DONE:
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_INSTANT;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep = 0;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = 0;
+        THIS_MODEL.TurnType = OMODE_INSTANT;
+        THIS_MODEL.TurnStep = 0;
+        THIS_MODEL.TurnSteps = 0;
         PC_INC(1);
         return 0;
     default:
@@ -3526,7 +3308,7 @@ s32 OpcodeFuncTurnw(void) {
 s32 OpcodeFuncTurn(void) {
     s16 end;
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             switch (GET_PARAM_U8(5)) {
             case OMODE_LINEAR:
@@ -3537,24 +3319,22 @@ s32 OpcodeFuncTurn(void) {
                 break;
             }
         }
-        if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType == OMODE_DONE) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_INSTANT;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep = 0;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = 0;
+        if (THIS_MODEL.TurnType == OMODE_DONE) {
+            THIS_MODEL.TurnType = OMODE_INSTANT;
+            THIS_MODEL.TurnStep = 0;
+            THIS_MODEL.TurnSteps = 0;
             PC_INC(6);
             return 0;
         }
         end = FieldEventReadMemoryS16(2, 2);
-        if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep != 0 &&
-            end == g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd &&
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType == GET_PARAM_U8(5) &&
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps == GET_PARAM_U8(4)) {
+        if (THIS_MODEL.TurnStep != 0 && end == THIS_MODEL.TurnEnd && THIS_MODEL.TurnType == GET_PARAM_U8(5) &&
+            THIS_MODEL.TurnSteps == GET_PARAM_U8(4)) {
             return 1;
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStart = g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = GET_PARAM_U8(5);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = GET_PARAM_U8(4);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd = end;
+        THIS_MODEL.TurnStart = THIS_MODEL.Dir;
+        THIS_MODEL.TurnType = GET_PARAM_U8(5);
+        THIS_MODEL.TurnSteps = GET_PARAM_U8(4);
+        THIS_MODEL.TurnEnd = end;
     } else {
         PC_INC(6);
         return 0;
@@ -3565,7 +3345,7 @@ s32 OpcodeFuncTurn(void) {
 s32 OpcodeFuncTurnr(void) {
     s16 diff;
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             switch (GET_PARAM_U8(5)) {
             case OMODE_LINEAR:
@@ -3585,47 +3365,41 @@ s32 OpcodeFuncTurnr(void) {
             }
         }
 
-        if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType == OMODE_DONE) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_INSTANT;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep = 0;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = 0;
+        if (THIS_MODEL.TurnType == OMODE_DONE) {
+            THIS_MODEL.TurnType = OMODE_INSTANT;
+            THIS_MODEL.TurnStep = 0;
+            THIS_MODEL.TurnSteps = 0;
             PC_INC(6);
             return 0;
         }
-        if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep == 0 ||
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType != GET_PARAM_U8(5) ||
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps != GET_PARAM_U8(4)) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStart =
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = GET_PARAM_U8(5);
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnSteps = GET_PARAM_U8(4);
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd = FieldEventReadMemoryU8(2, 2);
+        if (THIS_MODEL.TurnStep == 0 || THIS_MODEL.TurnType != GET_PARAM_U8(5) ||
+            THIS_MODEL.TurnSteps != GET_PARAM_U8(4)) {
+            THIS_MODEL.TurnStart = THIS_MODEL.Dir;
+            THIS_MODEL.TurnType = GET_PARAM_U8(5);
+            THIS_MODEL.TurnSteps = GET_PARAM_U8(4);
+            THIS_MODEL.TurnEnd = FieldEventReadMemoryU8(2, 2);
             switch (GET_PARAM_U8(3)) {
             case TURN_SHORTEST:
-                diff = g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd -
-                       g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStart;
+                diff = THIS_MODEL.TurnEnd - THIS_MODEL.TurnStart;
                 if (diff < 0) {
                     diff = ~diff + 1;
                 }
                 if (diff >= 129) {
-                    if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd >
-                        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStart) {
-                        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd -= 256;
+                    if (THIS_MODEL.TurnEnd > THIS_MODEL.TurnStart) {
+                        THIS_MODEL.TurnEnd -= 256;
                         return 1;
                     }
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd += 256;
+                    THIS_MODEL.TurnEnd += 256;
                 }
                 break;
             case TURN_LEFT:
-                if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir <
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd) {
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd -= 256;
+                if (THIS_MODEL.Dir < THIS_MODEL.TurnEnd) {
+                    THIS_MODEL.TurnEnd -= 256;
                 }
                 break;
             case TURN_RIGHT:
-                if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd <
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir) {
-                    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnEnd += 256;
+                if (THIS_MODEL.TurnEnd < THIS_MODEL.Dir) {
+                    THIS_MODEL.TurnEnd += 256;
                 }
                 break;
             }
@@ -3638,13 +3412,13 @@ s32 OpcodeFuncTurnr(void) {
 }
 
 s32 OpcodeFuncDir(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("dir", 2);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].Dir = FieldEventReadMemoryU8(2, 2);
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnType = OMODE_INSTANT;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TurnStep = 0;
+        THIS_MODEL.Dir = FieldEventReadMemoryU8(2, 2);
+        THIS_MODEL.TurnType = OMODE_INSTANT;
+        THIS_MODEL.TurnStep = 0;
         PC_INC(3);
         return 1;
     }
@@ -3653,60 +3427,55 @@ s32 OpcodeFuncDir(void) {
 }
 
 s32 OpcodeFuncSlidr(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("slidR", 2);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].SolidRange =
-            FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.SolidRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / 512;
     }
     PC_INC(3);
     return 0;
 }
 
 s32 OpcodeFuncSldr2(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("sldR2", 3);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].SolidRange =
-            FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.SolidRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
     }
     PC_INC(4);
     return 0;
 }
 
 s32 OpcodeFuncTalkr(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("talkR", 2);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TalkRange =
-            FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.TalkRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / 512;
     }
     PC_INC(3);
     return 0;
 }
 
 s32 OpcodeFuncTlkr2(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("tlkR2", 3);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].TalkRange =
-            FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.TalkRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
     }
     PC_INC(4);
     return 0;
 }
 
 s32 OpcodeFuncMsped(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("msped", 3);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].MoveSpeed =
-            FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.MoveSpeed = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
     }
     PC_INC(4);
     return 0;
@@ -3716,13 +3485,13 @@ s32 OpcodeFuncAsped(void) {
     s16 speed;
     u8 modelId;
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("asped", 3);
         }
         speed = FieldEventReadMemoryS16(2, 2);
-        modelId = g_EntityToModel[g_CurrentEntity];
-        g_FieldModels[modelId].animSpeed = speed;
+        modelId = THIS_MODEL_ID;
+        g_pFieldEntity[modelId].animSpeed = speed;
         g_FieldModelBaseAnimSpeed[modelId] = speed;
     }
     PC_INC(4);
@@ -3736,7 +3505,7 @@ s32 OpcodeFuncGtdir(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("gtdir", 3);
         }
-        FieldEventWriteMemoryU8(2, 3, g_FieldModels[g_EntityToModel[entityId]].Dir);
+        FieldEventWriteMemoryU8(2, 3, ENTITY_MODEL(entityId).Dir);
     }
     PC_INC(4);
     return 0;
@@ -3755,7 +3524,7 @@ s32 OpcodeFuncPgtdr(void) {
                 if (g_DebugLevel & DEBUG_ANY) {
                     DebugPrintOpcode("pgtdr", 3);
                 }
-                FieldEventWriteMemoryU8(2, 3, g_FieldModels[g_EntityToModel[entityId]].Dir);
+                FieldEventWriteMemoryU8(2, 3, ENTITY_MODEL(entityId).Dir);
             }
         }
     }
@@ -3770,7 +3539,7 @@ s32 OpcodeFuncGetai(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("getai", 3);
         }
-        FieldEventWriteMemoryS16(2, 3, g_FieldModels[g_EntityToModel[entityId]].PosI);
+        FieldEventWriteMemoryS16(2, 3, ENTITY_MODEL(entityId).PosI);
     }
     PC_INC(4);
     return 0;
@@ -3783,8 +3552,8 @@ s32 OpcodeFuncGetaxy(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("getaxy", 4);
         }
-        FieldEventWriteMemoryS16(1, 3, (g_FieldModels[g_EntityToModel[entityId]].PosX << 4) >> 16);
-        FieldEventWriteMemoryS16(2, 4, (g_FieldModels[g_EntityToModel[entityId]].PosY << 4) >> 16);
+        FieldEventWriteMemoryS16(1, 3, FIXED_TO_S16(ENTITY_MODEL(entityId).PosX));
+        FieldEventWriteMemoryS16(2, 4, FIXED_TO_S16(ENTITY_MODEL(entityId).PosY));
     }
     PC_INC(5);
     return 0;
@@ -3797,10 +3566,10 @@ s32 OpcodeFuncAxyzi(void) {
         DebugPrintOpcode("axyzi", 7);
     }
     if (g_EntityToModel[entityId] != NO_MODEL) {
-        FieldEventWriteMemoryS16(1, 4, (g_FieldModels[g_EntityToModel[entityId]].PosX << 4) >> 16);
-        FieldEventWriteMemoryS16(2, 5, (g_FieldModels[g_EntityToModel[entityId]].PosY << 4) >> 16);
-        FieldEventWriteMemoryS16(3, 6, (g_FieldModels[g_EntityToModel[entityId]].PosZ << 4) >> 16);
-        FieldEventWriteMemoryS16(4, 7, g_FieldModels[g_EntityToModel[entityId]].PosI);
+        FieldEventWriteMemoryS16(1, 4, FIXED_TO_S16(ENTITY_MODEL(entityId).PosX));
+        FieldEventWriteMemoryS16(2, 5, FIXED_TO_S16(ENTITY_MODEL(entityId).PosY));
+        FieldEventWriteMemoryS16(3, 6, FIXED_TO_S16(ENTITY_MODEL(entityId).PosZ));
+        FieldEventWriteMemoryS16(4, 7, ENTITY_MODEL(entityId).PosI);
     }
     PC_INC(8);
     return 0;
@@ -3819,10 +3588,10 @@ s32 OpcodeFuncPxyzi(void) {
         if (charId < NUM_CHARACTERS) {
             entityId = g_CharIdToEntity[charId];
             if (g_EntityToModel[entityId] != NO_MODEL) {
-                FieldEventWriteMemoryS16(1, 4, (g_FieldModels[g_EntityToModel[entityId]].PosX << 4) >> 16);
-                FieldEventWriteMemoryS16(2, 5, (g_FieldModels[g_EntityToModel[entityId]].PosY << 4) >> 16);
-                FieldEventWriteMemoryS16(3, 6, (g_FieldModels[g_EntityToModel[entityId]].PosZ << 4) >> 16);
-                FieldEventWriteMemoryS16(4, 7, g_FieldModels[g_EntityToModel[entityId]].PosI);
+                FieldEventWriteMemoryS16(1, 4, FIXED_TO_S16(ENTITY_MODEL(entityId).PosX));
+                FieldEventWriteMemoryS16(2, 5, FIXED_TO_S16(ENTITY_MODEL(entityId).PosY));
+                FieldEventWriteMemoryS16(3, 6, FIXED_TO_S16(ENTITY_MODEL(entityId).PosZ));
+                FieldEventWriteMemoryS16(4, 7, ENTITY_MODEL(entityId).PosI);
             }
         }
     }
@@ -3830,17 +3599,8 @@ s32 OpcodeFuncPxyzi(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0xA4 - **VISI** - Set model visibility
- *
- * Memory layout:
- *
- * | 0xA4 | S |
- *
- * - const UByte S: Visibility switch. 0 hides the model, non-zero shows it.
- * @details
- * Sets the visibility of the model bound to the entity currently running the
- * script. Does nothing if the entity has no model attached.
+/*
+ * Field-script opcode VISI (0xA4): show the model of the entity, or hide it with 0
  */
 s32 OpcodeFuncVisi(void) {
     u8 modelId;
@@ -3848,26 +3608,16 @@ s32 OpcodeFuncVisi(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("visi", 1);
     }
-    modelId = g_EntityToModel[g_CurrentEntity];
+    modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
-        g_FieldModels[modelId].visible = GET_PARAM_U8(1);
+        g_pFieldEntity[modelId].visible = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
 }
 
-/**
- * @brief Opcode 0x7E - **TLKON** - Set talkability
- *
- * Memory layout:
- *
- * | 0x7E | S |
- *
- * - const UByte S: Talk switch. 0 makes the model talkable, non-zero disables
- * talking to it.
- * @details
- * Sets whether the model bound to the entity currently running the script can
- * be talked to. Does nothing if the entity has no model attached.
+/*
+ * Field-script opcode TLKON (0x7E): 0 lets the player talk to the model of the entity, anything else does not
  */
 s32 OpcodeFuncTlkon(void) {
     u8 modelId;
@@ -3875,49 +3625,49 @@ s32 OpcodeFuncTlkon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("tlkon", 1);
     }
-    modelId = g_EntityToModel[g_CurrentEntity];
+    modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
-        g_FieldModels[modelId].TalkOff = GET_PARAM_U8(1);
+        g_pFieldEntity[modelId].TalkOff = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
 }
 
 s32 OpcodeFuncXyzi(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyzi", 8);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosX = FieldEventReadMemoryS16(1, 3) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosY = FieldEventReadMemoryS16(2, 5) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosZ = FieldEventReadMemoryS16(3, 7) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosI = FieldEventReadMemoryS16(4, 9);
+        THIS_MODEL.PosX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        THIS_MODEL.PosY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        THIS_MODEL.PosZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
+        THIS_MODEL.PosI = FieldEventReadMemoryS16(4, 9);
     }
     PC_INC(11);
     return 1;
 }
 
 s32 OpcodeFuncXyz(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyz", 8);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosX = FieldEventReadMemoryS16(1, 3) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosY = FieldEventReadMemoryS16(2, 5) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosZ = FieldEventReadMemoryS16(3, 7) << 12;
+        THIS_MODEL.PosX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        THIS_MODEL.PosY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        THIS_MODEL.PosZ = TO_FIXED(FieldEventReadMemoryS16(3, 7));
     }
     PC_INC(9);
     return 1;
 }
 
 s32 OpcodeFuncXyi(void) {
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
+    if (THIS_MODEL_ID != NO_MODEL) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("xyi", 8);
         }
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosX = FieldEventReadMemoryS16(1, 3) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosY = FieldEventReadMemoryS16(2, 5) << 12;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].PosI = FieldEventReadMemoryS16(3, 7);
+        THIS_MODEL.PosX = TO_FIXED(FieldEventReadMemoryS16(1, 3));
+        THIS_MODEL.PosY = TO_FIXED(FieldEventReadMemoryS16(2, 5));
+        THIS_MODEL.PosI = FieldEventReadMemoryS16(3, 7);
     }
     PC_INC(9);
     return 1;
@@ -4005,10 +3755,10 @@ s32 OpcodeFuncWsize(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wsize", 8);
     }
-    x = GET_PARAM_U8(2) | (GET_PARAM_U8(3) << 8);
-    y = GET_PARAM_U8(4) | (GET_PARAM_U8(5) << 8);
-    width = GET_PARAM_U8(6) | (GET_PARAM_U8(7) << 8);
-    height = GET_PARAM_U8(8) | (GET_PARAM_U8(9) << 8);
+    x = PARAM_16(2);
+    y = PARAM_16(4);
+    width = PARAM_16(6);
+    height = PARAM_16(8);
     FieldDialogSetSize(GET_PARAM_U8(1), x, y, width, height);
     PC_INC(10);
     return 0;
@@ -4018,7 +3768,7 @@ s32 OpcodeFuncWrow(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrow", 2);
     }
-    FieldDialogSetWindowHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) << 4) | 9);
+    FieldDialogSetWindowHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) * ROW_HEIGHT) | WINDOW_BORDER);
     PC_INC(3);
     return 0;
 }
@@ -4027,8 +3777,7 @@ s32 OpcodeFuncWmove(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmove", 8);
     }
-    FieldDialogMove(GET_PARAM_U8(1), (s16)(GET_PARAM_U8(2) | (GET_PARAM_U8(3) << 8)),
-                    (s16)(GET_PARAM_U8(4) | (GET_PARAM_U8(5) << 8)));
+    FieldDialogMove(GET_PARAM_U8(1), (s16)PARAM_16(2), (s16)PARAM_16(4));
     PC_INC(6);
     return 0;
 }
@@ -4057,28 +3806,19 @@ s32 OpcodeFuncWmode(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmode", 3);
     }
-    FieldDialogSetWindowStyleCbc(GET_PARAM_U8(1), GET_PARAM_U8(2), GET_PARAM_U8(3));
+    FieldDialogSetStyleAndFlags(GET_PARAM_U8(1), GET_PARAM_U8(2), GET_PARAM_U8(3));
     PC_INC(4);
     return 0;
 }
 
-/**
- * @brief Opcode 0x8F - **AND** - Bitwise AND (8-bit)
- *
- * Memory layout:
- *
- * | 0x8F | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains an operand of the bitwise AND and receives the
- * result.
- * - const UByte Oper: The second operand of the bitwise AND.
- * @details
- * Performs a bitwise AND operation between "Dest" and "Oper" and stores the
- * result back into "Dest". If the Source Bank is 0 then the "Oper" is the
- * operand to AND with. If the Source Bank is an 8 bit bank, then the "Oper" is
- * the address in that bank where the operand is.
+/*
+ * Arithmetic. The parameters of AND to DEC2! are one byte with the banks of Dest (high half) and Oper (low half), the
+ * address of Dest, and Oper. With bank 0 Oper is the value itself, 16 bits long in the opcodes for 16 bits; with any
+ * other bank it is an address there. The opcodes with one operand have the bank of Dest in the low half and no Oper.
+ */
+
+/*
+ * Field-script opcode AND (0x8F): Dest &= Oper, 8 bits
  */
 s32 OpcodeFuncAnd(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4089,25 +3829,8 @@ s32 OpcodeFuncAnd(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x90 - **AND2** - Bitwise AND (16-bit)
- *
- * Memory layout:
- *
- * | 0x90 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank, or zero if "Oper" is specified as a literal
- * value.
- * - const UByte Dest: Address containing an operand of the bitwise AND, and
- * that which receives the result.
- * - const UShort Oper: 16-bit operand of the bitwise AND, or address of the
- * second operand, if S is non-zero.
- * @details
- * Performs a bitwise AND operation between  "Dest"  and "Oper" and stores the
- * result back into  "Dest" . If the Source Bank is 0 then the "Oper" is the
- * operand to AND with. If the Source Bank is a 16-bit bank, then the "Oper" is
- * the address in that bank where the operand is.
+/*
+ * Field-script opcode AND2 (0x90): Dest &= Oper, 16 bits
  */
 s32 OpcodeFuncAnd2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4118,24 +3841,8 @@ s32 OpcodeFuncAnd2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x91 - **OR** - Bitwise OR (8-bit)
- *
- * Memory layout:
- *
- * | 0x91 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: S: Source bank
- * - const UByte Dest: Contains an operand of the bitwise OR and receives the
- * result.
- * - const UByte Oper: The second operand of the bitwise OR.
- * @details
- * Performs a bitwise OR operation between "Dest" and "Oper" and stores the
- * result back into "Dest". If the Source Bank is 0 then the "Oper" is the
- * operand to OR with. If the Source Bank
- * is an 8 bit bank, then the "Oper" is the address in that bank where
- * the operand is.
+/*
+ * Field-script opcode OR (0x91): Dest |= Oper, 8 bits
  */
 s32 OpcodeFuncOr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4146,25 +3853,8 @@ s32 OpcodeFuncOr(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x92 - **OR2** - Bitwise OR (16-bit)
- *
- * Memory layout:
- *
- * | 0x92 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank, or zero if "Oper" is specified as a literal
- * value.
- * - const UByte Dest: Address containing an operand of the bitwise OR, and that
- * which receives the result.
- * - const UShort Oper: 16-bit operand of the bitwise OR, or address of the
- * second operand, if S is non-zero
- * @details
- * Performs a bitwise OR operation between  "Dest"  and "Oper" and stores the
- * result back into  "Dest" . If the Source Bank is 0 then "Oper" is the operand
- * to OR with. If the Source Bank is a 16-bit bank, then the "Oper" is the
- * address in that bank where the operand is.
+/*
+ * Field-script opcode OR2 (0x92): Dest |= Oper, 16 bits
  */
 s32 OpcodeFuncOr2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4175,23 +3865,8 @@ s32 OpcodeFuncOr2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x93 - **XOR** - Bitwise XOR (8-bit)
- *
- * Memory layout:
- *
- * | 0x93 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains an operand of the bitwise XOR and receives the
- * result.
- * - const UByte Oper: The second operand of the bitwise XOR.
- * @details
- * Performs a bitwise XOR operation between "Dest" and "Oper" and stores the
- * result back into "Dest". If the Source Bank is 0 then the Operis the operand
- * to XOR with. If the Source Bank is an 8 bit bank, then the "Oper" is the
- * address in that bank where the operand is.
+/*
+ * Field-script opcode XOR (0x93): Dest ^= Oper, 8 bits
  */
 s32 OpcodeFuncXor(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4202,25 +3877,8 @@ s32 OpcodeFuncXor(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x94 - **XOR2** - Bitwise XOR (16-bit)
- *
- * Memory layout:
- *
- * | 0x94 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank, or zero if "Oper" is specified as a literal
- * value.
- * - const UByte Dest: Address containing an operand of the bitwise XOR, and
- * that which receives the result.
- * - const UShort Oper: 16-bit operand of the bitwise XOR, or address of the
- * second operand, if S is non-zero.
- * @details
- * Performs a bitwise XOR operation between  "Dest"  and "Oper" and stores the
- * result back into  "Dest" . If the Source Bank is 0 then the "Oper" is the
- * operand to XOR with. If the Source Bank is a 16-bit bank, then the "Oper" is
- * the address in that bank where the operand is.
+/*
+ * Field-script opcode XOR2 (0x94): Dest ^= Oper, 16 bits
  */
 s32 OpcodeFuncXor2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4231,23 +3889,8 @@ s32 OpcodeFuncXor2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x85 - **PLUS** - Addition (8-bit)
- *
- * Memory layout:
- *
- * | 0x85 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is added.
- * - const UByte Oper: The operand, added to the destination.
- * @details
- * Adds two numbers together and stores the result back into  "Dest" . The
- * result of the addition wraps around into the range of 0-255. If the Source
- * Bank is 0 then the "Oper" is added to the destination value. If the Source
- * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode PLUS (0x85): Dest += Oper, 8 bits, wraps around
  */
 s32 OpcodeFuncPlus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4258,22 +3901,8 @@ s32 OpcodeFuncPlus(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x76 - **PLUS!** - Saturated Addition (8-bit)
- *
- * Memory layout:
- *
- * | 0x76 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is added.
- * - const UByte Oper: The operand, added to the destination.
- * @details
- * Adds two numbers together and stores the result back into "Dest". The result
- * of the addition is capped at 255. If the Source Bank is 0 then the "Oper" is
- * added to the destination value. If the Source Bank is an 8 bit bank, then the
- * "Oper" is the address in that bank where the operand is.
+/*
+ * Field-script opcode PLUS! (0x76): Dest += Oper, 8 bits, stops at 255
  */
 s32 OpcodeFuncPlusEx(void) {
     s16 sum;
@@ -4290,23 +3919,8 @@ s32 OpcodeFuncPlusEx(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x86 - **PLUS2** - Addition (16-bit)
- *
- * Memory layout:
- *
- * | 0x86 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is added.
- * - const SWord Oper: The operand, added to the destination.
- * @details
- * Adds two numbers together and stores the result back into  "Dest" . The
- * result of the addition wraps around into the 16-bit range. If the Source Bank
- * is 0 then the "Oper" is added to the destination value. If the
- * Source Bank is an 16 bit bank, then the "Oper" is the address in that bank
- * where the operand is.
+/*
+ * Field-script opcode PLUS2 (0x86): Dest += Oper, 16 bits, wraps around
  */
 s32 OpcodeFuncPlus2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4317,24 +3931,10 @@ s32 OpcodeFuncPlus2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x77 - **PLS2!** - Saturated Addition (16-bit)
+/*
+ * Field-script opcode PLS2! (0x77): Dest += Oper, 16 bits, stops at 32767
  *
- * Memory layout:
- *
- * | 0x77 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is added.
- * - const SWord Oper: The operand, added to the destination
- * @details
- * Adds two numbers together and stores the result back into "Dest" The result
- * of the addition is capped at 32767. The result is not capped at the negative
- * end, however (-32768), so adding two large negative numbers together will
- * still produce wrap-around. If the Source Bank is 0 then the "Oper" is added
- * to the destination value. If the Source Bank is an 16 bit bank, then the
- * "Oper" is the address in that bank where the operand is.
+ * There is no limit at the other end: the sum of two large negative numbers wraps around.
  */
 s32 OpcodeFuncPls2Ex(void) {
     s32 sum;
@@ -4351,24 +3951,8 @@ s32 OpcodeFuncPls2Ex(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x87 - **MINUS** - Subtraction (8-bit)
- *
- * Memory layout:
- *
- * | 0x87 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * subtracted.
- * - const UByte Oper: The operand to be subtracted from the destination.
- * @details
- * Subtracts two numbers and stores the result back into  "Dest" . The result of
- * the subtraction wraps around into the range of 0-255. If the Source Bank is 0
- * then the "Oper" is subtracted from the destination value. If the Source Bank
- * is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MINUS (0x87): Dest -= Oper, 8 bits, wraps around
  */
 s32 OpcodeFuncMinus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4379,23 +3963,8 @@ s32 OpcodeFuncMinus(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x78 - **MINS!** - Saturated Subtraction (8-bit)
- *
- * Memory layout:
- *
- * | 0x78 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * subtracted.
- * - const UByte Oper: The operand to be subtracted from the destination.
- * @details
- * Subtracts "Oper" from "Dest" and stores the result back into "Dest". The
- * result of the subtraction is capped at 0. If the Source Bank is 0 then the
- * "Oper" is subtracted from the destination value. If the Source Bank is an 8
- * bit bank, then the "Oper" is the address in that bank where the operand is.
+/*
+ * Field-script opcode MINS! (0x78): Dest -= Oper, 8 bits, stops at 0
  */
 s32 OpcodeFuncMinsEx(void) {
     s16 differ;
@@ -4412,24 +3981,8 @@ s32 OpcodeFuncMinsEx(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x88 - **MINS2** - Subtraction (16-bit)
- *
- * Memory layout:
- *
- * | 0x88 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * subtracted.
- * - const SWord Oper: The operand to be subtracted from the destination.
- * @details
- * Subtracts two numbers and stores the result back into "Dest". The result of
- * the subtraction wraps around into the 16-bit range. If the Source Bank is 0
- * then the "Oper" is subtracted from the destination value. If the Source Bank
- * is an 16 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MINS2 (0x88): Dest -= Oper, 16 bits, wraps around
  */
 s32 OpcodeFuncMins2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4440,25 +3993,10 @@ s32 OpcodeFuncMins2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x79 - **MNS2!** - Saturated Subtraction (16-bit)
+/*
+ * Field-script opcode MNS2! (0x79): Dest -= Oper, 16 bits
  *
- * Memory layout:
- *
- * | 0x79 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * subtracted.
- * - const SWord Oper: The operand to be subtracted from the destination.
- * @details
- * Subtracts "Oper" from "Dest" and stores the result back into "Dest". The
- * result was meant to be capped at -32768, but the comparison lacks the sign:
- * every result up to 32767 becomes -32768. If the Source Bank is 0 then
- * the "Oper" is subtracted from the destination value. If the Source Bank is an
- * 16 bit bank, then the "Oper" is the address in that bank where the operand
- * is.
+ * Bug: it was meant to stop at -32768, but the comparison lacks the sign, so every result up to 32767 becomes -32768.
  */
 s32 OpcodeFuncMns2Ex(void) {
     s32 differ;
@@ -4475,24 +4013,8 @@ s32 OpcodeFuncMns2Ex(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x89 - **MUL** - Multiplication (8-bit)
- *
- * Memory layout:
- *
- * | 0x89 | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * multiplied.
- * - const UByte Oper: The operand, which is multiplied with the destination.
- * @details
- * Multiplies two numbers together and stores the result back into "Dest". The
- * result of the multiplication wraps around into the range of 0-255. If the Source Bank is 0 then
- * the the value "Oper" is multiplied with the destination value. If the Source
- * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MUL (0x89): Dest *= Oper, 8 bits, wraps around
  */
 s32 OpcodeFuncMul(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4503,24 +4025,8 @@ s32 OpcodeFuncMul(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8A - **MUL2** - Multiplication (16-bit)
- *
- * Memory layout:
- *
- * | 0x8A | D/S | Dest | Oper |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: The destination variable, to which the operand is
- * multiplied.
- * - const SWord Oper: The operand, which is multiplied with the destination.
- * @details
- * Multiplies two numbers together and stores the result back into "Dest". The
- * result of the multiplication wraps around into the 16-bit range. If the Source Bank is 0 then
- * the the value "Oper" is multiplied with the destination value. If the Source
- * Bank is an 8 bit bank, then the "Oper" is the address in that bank where the
- * operand is.
+/*
+ * Field-script opcode MUL2 (0x8A): Dest *= Oper, 16 bits, wraps around
  */
 s32 OpcodeFuncMul2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4531,23 +4037,8 @@ s32 OpcodeFuncMul2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8B - **DIV** - Division (8-bit)
- *
- * Memory layout:
- *
- * | 0x8B | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * quotient.
- * - const UByte Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the result back into "Dest". The result of
- * the division is rounded towards zero to the nearest integer. If the Source
- * Bank is 0 then the "Den" is the denominator. If the Source Bank is an 8 bit
- * bank, then the "Den" is the address in that bank where the denominator is.
+/*
+ * Field-script opcode DIV (0x8B): Dest /= Oper, 8 bits, rounded towards 0
  */
 s32 OpcodeFuncDiv(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4558,24 +4049,8 @@ s32 OpcodeFuncDiv(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8C - **DIV2** - Division (16-bit)
- *
- * Memory layout:
- *
- * | 0x8C | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * quotient.
- * - const UByte Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the result back into "Dest". The
- * result of the division is rounded towards zero to the nearest integer. If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is an
- * 8 bit bank, then the "Den" is the address in that bank where the denominator
- * is.
+/*
+ * Field-script opcode DIV2 (0x8C): Dest /= Oper, 16 bits, rounded towards 0
  */
 s32 OpcodeFuncDiv2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4586,23 +4061,8 @@ s32 OpcodeFuncDiv2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8D - **REMAI** - Modulus (8-bit)
- *
- * Memory layout:
- *
- * | 0x8D | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * remainder.
- * - const UByte Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the remainder back into "Dest". If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is an
- * 8 bit bank, then the "Den" is the address in that bank where the denominator
- * is.
+/*
+ * Field-script opcode REMAI (0x8D): Dest %= Oper, 8 bits
  */
 s32 OpcodeFuncRemai(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4613,23 +4073,8 @@ s32 OpcodeFuncRemai(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x8E - **REMA2** - Modulus (16-bit)
- *
- * Memory layout:
- *
- * | 0x8E | D/S | Dest | Den |
- *
- * - const Bit[4] D: Destination bank
- * - const Bit[4] S: Source bank
- * - const UByte Dest: Contains the nominator of the division and receives the
- * remainder.
- * - const SWord Den: The denominator of the division.
- * @details
- * Divides "Dest" by "Den" and stores the remainder back into "Dest". If the
- * Source Bank is 0 then the "Den" is the denominator. If the Source Bank is an
- * 16 bit bank, then the "Den" is the address in that bank where the denominator
- * is.
+/*
+ * Field-script opcode REMA2 (0x8E): Dest %= Oper, 16 bits
  */
 s32 OpcodeFuncRema2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4640,20 +4085,10 @@ s32 OpcodeFuncRema2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x95 - **INC** - Increment (8-bit)
+/*
+ * Field-script opcode INC (0x95): Dest++, 8 bits, wraps around
  *
- * Memory layout:
- *
- * | 0x95 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Increments the 8-bit value found at bank B, address A. If the value is 0xFF,
- * it will roll over to 0x00. If you specify a 16-bit bank, only the lower byte
- * will be incremented, and if the lower byte is 0xFF, the higher byte will be
- * unaffected whilst the lower byte will return to 0x00.
+ * In a bank for 16 bits only the low byte changes.
  */
 s32 OpcodeFuncInc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4664,18 +4099,8 @@ s32 OpcodeFuncInc(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x7A - **INC!** - Saturated Increment (8-bit)
- *
- * Memory layout:
- *
- * | 0x7A | 0/D | Dest |
- *
- * - const Bit[4] D: Destination bank
- * - const UByte Dest: The destination address in the bank where the variable is
- * incremented.
- * @details
- * Increments the value in "Dest" by 1. The result is capped at 255.
+/*
+ * Field-script opcode INC! (0x7A): Dest++, 8 bits, stops at 255
  */
 s32 OpcodeFuncIncEx(void) {
     s16 result;
@@ -4692,18 +4117,8 @@ s32 OpcodeFuncIncEx(void) {
     return 0;
 }
 
-/**
- * @brief Opcode  0x96 - **INC2** - Increment (16-bit)
- *
- * Memory layout:
- *
- * | 0x96 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Increments the 16-bit value found at bank B, address A. If the value is
- * 0xFFFF, it will roll over to 0x0000.
+/*
+ * Field-script opcode INC2 (0x96): Dest++, 16 bits, wraps around
  */
 s32 OpcodeFuncInc2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4714,19 +4129,8 @@ s32 OpcodeFuncInc2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode  0x7B - **INC2!** - Saturated Increment (16-bit)
- *
- * Memory layout:
- *
- * | 0x7B | 0/D | Dest |
- *
- * - const UByte B: Destination bank.
- * - const UByte Dest: The destination address in the bank where the variable is
- * incremented.
- * @details
- * Increments the value in "Dest" by 1. The result is capped at
- * 32767.
+/*
+ * Field-script opcode INC2! (0x7B): Dest++, 16 bits, stops at 32767
  */
 s32 OpcodeFuncInc2Ex(void) {
     s32 sum;
@@ -4743,20 +4147,10 @@ s32 OpcodeFuncInc2Ex(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x97 - **DEC** - Decrement (8-bit)
+/*
+ * Field-script opcode DEC (0x97): Dest--, 8 bits, wraps around
  *
- * Memory layout:
- *
- * | 0x97 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Decrements the 8-bit value found at bank B, address A. If the value is
- * 0x00, it will roll over to 0xFF. If you specify a 16-bit bank, only the
- * lower byte will be decremented, and if the lower byte is 0x00, the higher
- * byte will be unaffected whilst the lower byte will return to 0xFF.
+ * In a bank for 16 bits only the low byte changes.
  */
 s32 OpcodeFuncDec(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4767,18 +4161,8 @@ s32 OpcodeFuncDec(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x7C - **DEC!** - Saturated Decrement (8-bit)
- *
- * Memory layout:
- *
- * | 0x7C | 0/D | Dest |
- *
- * - const UByte B: Destination bank.
- * - const UByte Dest: The destination address in the bank where the variable is
- * deccremented.
- * @details
- * Decreases the value in "Dest" by 1. The result is capped at 0.
+/*
+ * Field-script opcode DEC! (0x7C): Dest--, 8 bits, stops at 0
  */
 s32 OpcodeFuncDecEx(void) {
     s16 differ;
@@ -4795,18 +4179,8 @@ s32 OpcodeFuncDecEx(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x98 - **DEC2** - Decrement (16-bit)
- *
- * Memory layout:
- *
- * | 0x98 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Address.
- * @details
- * Decrements the 16-bit value found at bank B, address A. If the value is
- * 0x0000, it will roll over to 0xFFFF.
+/*
+ * Field-script opcode DEC2 (0x98): Dest--, 16 bits, wraps around
  */
 s32 OpcodeFuncDec2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4817,19 +4191,10 @@ s32 OpcodeFuncDec2(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x7D - **DEC2!** - Saturated Decrement (16-bit)
+/*
+ * Field-script opcode DEC2! (0x7D): Dest--, 16 bits
  *
- * Memory layout:
- *
- * | 0x7D | 0/D | Dest |
- *
- * - const Bit[4] D: Destination bank
- * - const UByte Dest: The destination address in the bank where the variable is
- * Decremented.
- * @details
- * Decreases the value in "Dest" by 1. The result was meant to be capped at
- * -32768, but the comparison lacks the sign: every result becomes -32768.
+ * Bug: it was meant to stop at -32768, but the comparison lacks the sign, so every result becomes -32768.
  */
 s32 OpcodeFuncDec2Ex(void) {
     s32 result;
@@ -4846,18 +4211,10 @@ s32 OpcodeFuncDec2Ex(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x99 - **RANDM** - Random
+/*
+ * Field-script opcode RANDM (0x99): a random byte into Dest
  *
- * Memory layout:
- *
- * | 0x99 | B | A |
- *
- * - const UByte B: Destination bank.
- * - const UByte A: Destination address.
- * @details
- * Places a random 8-bit value into the destination bank and address specified.
- * If you specify a 16-bit bank, only the lower byte is randomised.
+ * In a bank for 16 bits only the low byte changes.
  */
 s32 OpcodeFuncRandm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4869,20 +4226,10 @@ s32 OpcodeFuncRandm(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x7F - **RDMSD** - Seed Random Generator
+/*
+ * Field-script opcode RDMSD (0x7F): seed the random numbers of RANDM
  *
- * Memory layout:
- *
- * | 0x7F | B | S |
- *
- * - const UByte B: Bank in which the seed value is stored, or zero if S is
- * specified as a literal value.
- * - const UByte A: Destination address.
- * @details
- * Seeds the random number generator used by RANDOM. The lower four bits of the
- * arguments are used as the seed value by altering the offset used to take a
- * value from the table of pseudo-random numbers.
+ * The low four bits of the seed change the place where the table of random numbers is read.
  */
 s32 OpcodeFuncRdmsd(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4948,12 +4295,12 @@ s32 OpcodeFuncPmvie(void) {
     }
     switch (g_pFieldState->eventCmd) {
     case EVTCMD_LOAD_MOVIE:
-        switch (g_pFieldState->movieCommandState) {
-        case MOVCMD_ACTIVE:
+        switch (g_pFieldState->eventCmdState) {
+        case EVTCMDST_ACTIVE:
             break;
-        case MOVCMD_DONE:
+        case EVTCMDST_DONE:
             g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->movieCommandState = MOVCMD_IDLE;
+            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
             PC_INC(2);
             return 0;
         }
@@ -4961,7 +4308,7 @@ s32 OpcodeFuncPmvie(void) {
     case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_LOAD_MOVIE;
         g_pFieldState->eventCmdParam = GET_PARAM_U8(1);
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         break;
     }
     return 1;
@@ -4979,12 +4326,12 @@ s32 OpcodeFuncMovie(void) {
     }
     switch (g_pFieldState->eventCmd) {
     case EVTCMD_PLAY_MOVIE:
-        switch (g_pFieldState->movieCommandState) {
-        case MOVCMD_ACTIVE:
+        switch (g_pFieldState->eventCmdState) {
+        case EVTCMDST_ACTIVE:
             return 1;
-        case MOVCMD_DONE:
+        case EVTCMDST_DONE:
             g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->movieCommandState = MOVCMD_IDLE;
+            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
             PC_INC(1);
             return 0;
         }
@@ -4994,7 +4341,7 @@ s32 OpcodeFuncMovie(void) {
         return 0;
     case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_PLAY_MOVIE;
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         break;
     }
     return 1;
@@ -5073,11 +4420,7 @@ s32 OpcodeFuncScrlp(void) {
         DebugPrintOpcode("scrlp", 0);
     }
     charId = FIELD_PARTY(GET_PARAM_U8(4));
-    if (charId == CHAR_EMPTY) {
-        entityId = NO_ENTITY;
-    } else {
-        entityId = g_CharIdToEntity[charId];
-    }
+    GET_CHAR_ENTITY(entityId, charId);
     if (g_EntityToModel[entityId] != NO_MODEL) {
         g_pFieldState->cameraScrollMode = GET_PARAM_U8(5);
         g_pFieldState->cameraScrollTargetId = g_EntityToModel[entityId];
@@ -5155,7 +4498,7 @@ s32 OpcodeFuncStpal(void) {
         DebugPrintOpcode("stpal", 4);
     }
     FieldEventRectClear(&rect);
-    rect.y = FieldEventReadMemoryU8(1, 2) + 480;
+    rect.y = FieldEventReadMemoryU8(1, 2) + PALETTE_VRAM_Y;
     rect.x = 0;
     rect.w = GET_PARAM_U8(4) + 1;
     rect.h = 1;
@@ -5171,7 +4514,7 @@ s32 OpcodeFuncStpls(void) {
         DebugPrintOpcode("stpls", 4);
     }
     FieldEventRectClear(&rect);
-    rect.y = GET_PARAM_U8(1) + 480;
+    rect.y = GET_PARAM_U8(1) + PALETTE_VRAM_Y;
     rect.x = GET_PARAM_U8(3);
     rect.w = GET_PARAM_U8(4) + 1;
     rect.h = 1;
@@ -5187,7 +4530,7 @@ s32 OpcodeFuncLdpal(void) {
         DebugPrintOpcode("ldpal", 4);
     }
     FieldEventRectClear(&rect);
-    rect.y = FieldEventReadMemoryU8(2, 3) + 480;
+    rect.y = FieldEventReadMemoryU8(2, 3) + PALETTE_VRAM_Y;
     rect.x = 0;
     rect.w = GET_PARAM_U8(4) + 1;
     rect.h = 1;
@@ -5203,7 +4546,7 @@ s32 OpcodeFuncLdpls(void) {
         DebugPrintOpcode("ldpls", 4);
     }
     FieldEventRectClear(&rect);
-    rect.y = GET_PARAM_U8(2) + 480;
+    rect.y = GET_PARAM_U8(2) + PALETTE_VRAM_Y;
     rect.x = GET_PARAM_U8(3);
     rect.w = GET_PARAM_U8(4) + 1;
     rect.h = 1;
@@ -5264,6 +4607,7 @@ s32 OpcodeFuncRtpal(void) {
     src = FieldEventReadMemoryU8(1, 3);
     dst = FieldEventReadMemoryU8(2, 4);
     rotation = FieldEventReadMemoryU8(4, 5);
+    // Bug: "end" is the count already, so both loops copy one colour too many
     for (srcIndex = 0, dstIndex = rotation; dstIndex <= end; srcIndex++, dstIndex++) {
         g_FieldPaletteBuffer[dst][dstIndex] = g_FieldPaletteBuffer[src][srcIndex];
     }
@@ -5288,6 +4632,7 @@ s32 OpcodeFuncRtpal2(void) {
     start = FieldEventReadMemoryU8(1, 5);
     rotation = FieldEventReadMemoryU8(2, 6);
     end += start;
+    // Bug: one colour too many as in RTPAL, and the first loop writes from "rotation", not "start + rotation"
     for (srcIndex = start, dstIndex = rotation; dstIndex <= end; srcIndex++, dstIndex++) {
         g_FieldPaletteBuffer[dst][dstIndex] = g_FieldPaletteBuffer[src][srcIndex];
     }
@@ -5297,6 +4642,22 @@ s32 OpcodeFuncRtpal2(void) {
     PC_INC(8);
     return 0;
 }
+
+#define SIGN_EXTEND(delta)                                                                                             \
+    if (delta & 0x80) {                                                                                                \
+        delta ^= 0xFF00;                                                                                               \
+    }
+#define CLAMP_COLOR(color)                                                                                             \
+    if (color > 31) {                                                                                                  \
+        color = 31;                                                                                                    \
+    }                                                                                                                  \
+    if (color < 0) {                                                                                                   \
+        color = 0;                                                                                                     \
+    }
+#define LIMIT_COLOR(color)                                                                                             \
+    if (color >= 32) {                                                                                                 \
+        color = 31;                                                                                                    \
+    }
 
 s32 OpcodeFuncAdpal(void) {
     s16 i, count;
@@ -5314,42 +4675,21 @@ s32 OpcodeFuncAdpal(void) {
     blueDelta = FieldEventReadMemoryU8(3, 6);
     greenDelta = FieldEventReadMemoryU8(4, 7);
     redDelta = FieldEventReadMemoryU8(5, 8);
-    if (blueDelta & 0x80) {
-        blueDelta ^= 0xFF00;
-    }
-    if (greenDelta & 0x80) {
-        greenDelta ^= 0xFF00;
-    }
-    if (redDelta & 0x80) {
-        redDelta ^= 0xFF00;
-    }
+    SIGN_EXTEND(blueDelta);
+    SIGN_EXTEND(greenDelta);
+    SIGN_EXTEND(redDelta);
     for (i = 0; i < count; i++) {
         color = g_FieldPaletteBuffer[src][i];
         red = (color & 0x1F) + redDelta;
-        if (red > 31) {
-            red = 31;
-        }
-        if (red < 0) {
-            red = 0;
-        }
+        CLAMP_COLOR(red);
         green = ((color >> 5) & 0x1F) + greenDelta;
-        if (green > 31) {
-            green = 31;
-        }
-        if (green < 0) {
-            green = 0;
-        }
+        CLAMP_COLOR(green);
         blue = ((color >> 10) & 0x1F) + blueDelta;
-        if (blue > 31) {
-            blue = 31;
-        }
-        if (blue < 0) {
-            blue = 0;
-        }
-        g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & 0x8000);
+        CLAMP_COLOR(blue);
+        g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
         if (g_FieldPaletteBuffer[dst][i] == 0) {
             if (color) {
-                g_FieldPaletteBuffer[dst][i] = 0x8000;
+                g_FieldPaletteBuffer[dst][i] = COLOR_STP;
             }
         }
     }
@@ -5374,43 +4714,22 @@ s32 OpcodeFuncAdpal2(void) {
     blueDelta = FieldEventReadMemoryU8(2, 7);
     greenDelta = FieldEventReadMemoryU8(3, 8);
     redDelta = FieldEventReadMemoryU8(4, 9);
-    if (blueDelta & 0x80) {
-        blueDelta ^= 0xFF00;
-    }
-    if (greenDelta & 0x80) {
-        greenDelta ^= 0xFF00;
-    }
-    if (redDelta & 0x80) {
-        redDelta ^= 0xFF00;
-    }
+    SIGN_EXTEND(blueDelta);
+    SIGN_EXTEND(greenDelta);
+    SIGN_EXTEND(redDelta);
     count += start;
     for (i = start; i < count; i++) {
         color = g_FieldPaletteBuffer[src][i];
         red = (color & 0x1F) + redDelta;
-        if (red > 31) {
-            red = 31;
-        }
-        if (red < 0) {
-            red = 0;
-        }
+        CLAMP_COLOR(red);
         green = ((color >> 5) & 0x1F) + greenDelta;
-        if (green > 31) {
-            green = 31;
-        }
-        if (green < 0) {
-            green = 0;
-        }
+        CLAMP_COLOR(green);
         blue = ((color >> 10) & 0x1F) + blueDelta;
-        if (blue > 31) {
-            blue = 31;
-        }
-        if (blue < 0) {
-            blue = 0;
-        }
-        g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & 0x8000);
+        CLAMP_COLOR(blue);
+        g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
         if (g_FieldPaletteBuffer[dst][i] == 0) {
             if (color) {
-                g_FieldPaletteBuffer[dst][i] = 0x8000;
+                g_FieldPaletteBuffer[dst][i] = COLOR_STP;
             }
         }
     }
@@ -5443,18 +4762,12 @@ s32 OpcodeFuncMppal(void) {
             green = (greenScale * green) >> 7;
             blue = (color >> 9) & 0x3F;
             blue = (blueScale * blue) >> 7;
-            if (blue >= 32) {
-                blue = 31;
-            }
-            if (green >= 32) {
-                green = 31;
-            }
-            if (red >= 32) {
-                red = 31;
-            }
-            g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & 0x8000);
+            LIMIT_COLOR(blue);
+            LIMIT_COLOR(green);
+            LIMIT_COLOR(red);
+            g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
             if (!g_FieldPaletteBuffer[dst][i]) {
-                g_FieldPaletteBuffer[dst][i] = 0x8000;
+                g_FieldPaletteBuffer[dst][i] = COLOR_STP;
             }
         }
     }
@@ -5489,18 +4802,12 @@ s32 OpcodeFuncMppal2(void) {
             green = (greenScale * green) >> 7;
             blue = (color >> 9) & 0x3F;
             blue = (blueScale * blue) >> 7;
-            if (blue >= 32) {
-                blue = 31;
-            }
-            if (green >= 32) {
-                green = 31;
-            }
-            if (red >= 32) {
-                red = 31;
-            }
-            g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & 0x8000);
+            LIMIT_COLOR(blue);
+            LIMIT_COLOR(green);
+            LIMIT_COLOR(red);
+            g_FieldPaletteBuffer[dst][i] = (blue << 10) | (green << 5) | red | (color & COLOR_STP);
             if (!g_FieldPaletteBuffer[dst][i]) {
-                g_FieldPaletteBuffer[dst][i] = 0x8000;
+                g_FieldPaletteBuffer[dst][i] = COLOR_STP;
             }
         }
     }
@@ -5529,11 +4836,11 @@ s32 OpcodeFuncPc(void) {
     for (i = 0; i < NUM_PARTY; i++) {
         if (FIELD_PARTY(i) == charId) {
             if (i != 0) {
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].visible = 0;
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].SolidOff = 1;
-                g_FieldModels[g_EntityToModel[g_CurrentEntity]].TalkOff = 1;
+                THIS_MODEL.visible = 0;
+                THIS_MODEL.SolidOff = 1;
+                THIS_MODEL.TalkOff = 1;
             } else {
-                g_pFieldState->pcModelId = g_EntityToModel[g_CurrentEntity];
+                g_pFieldState->pcModelId = THIS_MODEL_ID;
             }
 
             PC_INC(2);
@@ -5543,9 +4850,9 @@ s32 OpcodeFuncPc(void) {
 
     g_CharIdToEntity[charId] = g_CurrentEntity;
 
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].visible = 0;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].SolidOff = 1;
-    g_FieldModels[g_EntityToModel[g_CurrentEntity]].TalkOff = 1;
+    THIS_MODEL.visible = 0;
+    THIS_MODEL.SolidOff = 1;
+    THIS_MODEL.TalkOff = 1;
 
     PC_INC(2);
     return 0;
@@ -5574,7 +4881,7 @@ s32 OpcodeFuncPrtyp(void) {
             ADD_PARTY_MEMBER(i, charId);
 
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("p+ ef=", g_CharIdToEntity[charId], 2);
+                FieldDebugPrintValue("p+ ef=", g_CharIdToEntity[charId], 2);
             }
             PC_INC(2);
             SetPcModel();
@@ -5585,7 +4892,7 @@ s32 OpcodeFuncPrtyp(void) {
 
     ADD_PARTY_MEMBER(2, charId);
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("p+ lf=", g_CharIdToEntity[charId], 2);
+        FieldDebugPrintValue("p+ lf=", g_CharIdToEntity[charId], 2);
     }
     PC_INC(2);
     SetPcModel();
@@ -5667,6 +4974,8 @@ s32 OpcodeFuncGptye(void) {
     return 0;
 }
 
+// The party: the savemap has one, the scripts another one in bank 2 (FIELD_PARTY). These functions keep them the same.
+
 // Partial replace of bank 2 party with newParty.
 // Any free slots in newParty are taken up by members of bank 2 party.
 // The result is then transferred to main party in save.
@@ -5723,7 +5032,7 @@ static void PartyCompare(u8* party1, u8* party2, u8* party2Only, u8* party1Only)
     for (i = 0; i < NUM_PARTY; i++) {
         for (j = 0; j < NUM_PARTY; j++) {
             if (party2[i] == party1[j]) {
-                goto foundInParty1;
+                goto foundInParty1; // a break and a test of j give other code, here and below
             }
         }
         party2Only[k++] = party2[i];
@@ -5756,7 +5065,7 @@ static void PartyFromBank2ToSave(s32 unused) {
 
 // Transfers party from save to bank 2 while preserving order in bank 2 of
 // characters existing in both parties.
-void FIELD_Init(void) {
+void PartyFromSaveToBank2(void) {
     u8 notInBank2[NUM_PARTY];
     u8 notInSave[NUM_PARTY];
 
@@ -5805,7 +5114,7 @@ s32 OpcodeFuncPrtyq(void) {
     for (i = 0; i < NUM_PARTY; i++) {
         if (FIELD_PARTY(i) == charId) {
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("prty=TRUE", 0, 0);
+                FieldDebugPrintValue("prty=TRUE", 0, 0);
             }
             PC_INC(3);
             return 0;
@@ -5813,7 +5122,7 @@ s32 OpcodeFuncPrtyq(void) {
     }
 
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("prty=FALSE", 0, 0);
+        FieldDebugPrintValue("prty=FALSE", 0, 0);
     }
     PC_INC(GET_PARAM_U8(2) + 2);
     return 0;
@@ -5826,14 +5135,14 @@ s32 OpcodeFuncMembq(void) {
 
     if ((1 << GET_PARAM_U8(1)) & Savemap.phs_visibility_mask) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("memb=TRUE", 0, 0);
+            FieldDebugPrintValue("memb=TRUE", 0, 0);
         }
         PC_INC(3);
         return 0;
     }
 
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("memb=FALSE", 0, 0);
+        FieldDebugPrintValue("memb=FALSE", 0, 0);
     }
     PC_INC(GET_PARAM_U8(2) + 2);
     return 0;
@@ -5889,8 +5198,8 @@ s32 OpcodeFuncSolid(void) {
         DebugPrintOpcode("solid", 1);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].SolidOff = GET_PARAM_U8(1);
+    if (THIS_MODEL_ID != NO_MODEL) {
+        THIS_MODEL.SolidOff = GET_PARAM_U8(1);
     }
     PC_INC(2);
     return 0;
@@ -5922,6 +5231,7 @@ s32 OpcodeFuncVwoft(void) {
 s32 OpcodeFuncJoin(void) {
     s16 i;
     s16 partyChar2, partyChar3;
+    s16 done2, done3;
     s16 charId;
     s16 pcEntity;
 
@@ -5931,18 +5241,18 @@ s32 OpcodeFuncJoin(void) {
     g_EntityForSplitJoin = g_CurrentEntity;
     partyChar2 = FIELD_PARTY(1);
     if (partyChar2 != CHAR_EMPTY) {
-        partyChar2 = FieldEventJoinSet(g_CharIdToEntity[partyChar2], GET_PARAM_U8(1));
+        done2 = FieldEventJoinSet(g_CharIdToEntity[partyChar2], GET_PARAM_U8(1));
     } else {
-        partyChar2 = 1;
+        done2 = 1;
     }
     partyChar3 = FIELD_PARTY(2);
     if (partyChar3 != CHAR_EMPTY) {
-        partyChar3 = FieldEventJoinSet(g_CharIdToEntity[partyChar3], GET_PARAM_U8(1));
+        done3 = FieldEventJoinSet(g_CharIdToEntity[partyChar3], GET_PARAM_U8(1));
     } else {
-        partyChar3 = 1;
+        done3 = 1;
     }
 
-    if (partyChar2 && partyChar3) {
+    if (done2 && done3) {
         for (i = 0; i < NUM_PARTY; i++) {
             charId = FIELD_PARTY(i);
             if (charId == CHAR_EMPTY) {
@@ -5950,7 +5260,7 @@ s32 OpcodeFuncJoin(void) {
             }
             g_EntitySplitJoinState[g_CharIdToEntity[charId]] = SPLIT_JOIN_NONE;
             if (i == 0 && g_CharIdToEntity[charId] != NO_ENTITY) {
-                g_FieldModels[g_EntityToModel[g_CharIdToEntity[charId]]].SolidOff = 0;
+                g_pFieldEntity[g_EntityToModel[g_CharIdToEntity[charId]]].SolidOff = 0;
             }
         }
         g_pFieldState->characterLock = g_CharacterLock;
@@ -5964,9 +5274,9 @@ s32 OpcodeFuncJoin(void) {
         pcEntity = g_CharIdToEntity[FIELD_PARTY(0)];
         if (pcEntity != NO_ENTITY) {
             g_EntitySplitJoinState[pcEntity] = SPLIT_JOIN_MOVE;
-            g_FieldModels[g_EntityToModel[pcEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[pcEntity]].ActionState = ACTION_START;
-            g_FieldModels[g_EntityToModel[pcEntity]].SolidOff = 1;
+            ENTITY_MODEL(pcEntity).scriptedMoveMode = SMODE_NONE;
+            ENTITY_MODEL(pcEntity).ActionState = ACTION_START;
+            ENTITY_MODEL(pcEntity).SolidOff = 1;
         }
     }
     return 1;
@@ -5974,7 +5284,7 @@ s32 OpcodeFuncJoin(void) {
 
 s32 OpcodeFuncSplit(void) {
     s16 i;
-    s16 partyChar2, partyChar3;
+    s16 partyChar2, partyChar3; // later: this member is done. Variables of their own, as in JOIN, give other registers
     s16 charId;
     s16 pcEntity;
 
@@ -5998,6 +5308,7 @@ s32 OpcodeFuncSplit(void) {
                                FieldEventReadMemoryS16(5, 11), FieldEventReadMemoryU8(6, 13), GET_PARAM_U8(14));
     }
 
+    // From here on as in JOIN, except for the size of the opcode
     if (partyChar2 && partyChar3) {
         for (i = 0; i < NUM_PARTY; i++) {
             charId = FIELD_PARTY(i);
@@ -6006,7 +5317,7 @@ s32 OpcodeFuncSplit(void) {
             }
             g_EntitySplitJoinState[g_CharIdToEntity[charId]] = SPLIT_JOIN_NONE;
             if (i == 0 && g_CharIdToEntity[charId] != NO_ENTITY) {
-                g_FieldModels[g_EntityToModel[g_CharIdToEntity[charId]]].SolidOff = 0;
+                g_pFieldEntity[g_EntityToModel[g_CharIdToEntity[charId]]].SolidOff = 0;
             }
         }
         g_pFieldState->characterLock = g_CharacterLock;
@@ -6020,9 +5331,9 @@ s32 OpcodeFuncSplit(void) {
         pcEntity = g_CharIdToEntity[FIELD_PARTY(0)];
         if (pcEntity != NO_ENTITY) {
             g_EntitySplitJoinState[pcEntity] = SPLIT_JOIN_MOVE;
-            g_FieldModels[g_EntityToModel[pcEntity]].scriptedMoveMode = SMODE_NONE;
-            g_FieldModels[g_EntityToModel[pcEntity]].ActionState = ACTION_START;
-            g_FieldModels[g_EntityToModel[pcEntity]].SolidOff = 1;
+            ENTITY_MODEL(pcEntity).scriptedMoveMode = SMODE_NONE;
+            ENTITY_MODEL(pcEntity).ActionState = ACTION_START;
+            ENTITY_MODEL(pcEntity).SolidOff = 1;
         }
     }
     return 1;
@@ -6038,10 +5349,10 @@ static s32 FieldEventJoinSet(s16 entityId, s16 speed) {
     }
     pcEntity = g_CharIdToEntity[FIELD_PARTY(0)];
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("join p0=", pcEntity, 2);
+        FieldDebugPrintValue("join p0=", pcEntity, 2);
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("join p1=", entityId, 2);
+        FieldDebugPrintValue("join p1=", entityId, 2);
     }
     if (pcEntity == NO_ENTITY || entityId == NO_ENTITY) {
         return 1;
@@ -6049,32 +5360,32 @@ static s32 FieldEventJoinSet(s16 entityId, s16 speed) {
 
     switch (g_EntitySplitJoinState[entityId]) {
     case SPLIT_JOIN_NONE:
-        start.vx = g_FieldModels[g_EntityToModel[entityId]].PosX >> 12;
-        start.vy = g_FieldModels[g_EntityToModel[entityId]].PosY >> 12;
-        start.vz = g_FieldModels[g_EntityToModel[entityId]].PosZ >> 12;
-        target.vx = g_FieldModels[g_EntityToModel[pcEntity]].PosX >> 12;
-        target.vy = g_FieldModels[g_EntityToModel[pcEntity]].PosY >> 12;
-        target.vz = g_FieldModels[g_EntityToModel[pcEntity]].PosZ >> 12;
-        FieldEventSplitJoinSetTurn(entityId, g_FieldModels[g_EntityToModel[entityId]].Dir,
+        start.vx = FROM_FIXED(ENTITY_MODEL(entityId).PosX);
+        start.vy = FROM_FIXED(ENTITY_MODEL(entityId).PosY);
+        start.vz = FROM_FIXED(ENTITY_MODEL(entityId).PosZ);
+        target.vx = FROM_FIXED(ENTITY_MODEL(pcEntity).PosX);
+        target.vy = FROM_FIXED(ENTITY_MODEL(pcEntity).PosY);
+        target.vz = FROM_FIXED(ENTITY_MODEL(pcEntity).PosZ);
+        FieldEventSplitJoinSetTurn(entityId, ENTITY_MODEL(entityId).Dir,
                                    FieldEntityDirByVec(&start, &target, &distance));
         g_EntitySplitJoinState[entityId] = SPLIT_JOIN_TURN;
         break;
     case SPLIT_JOIN_MOVE:
         if (FieldEventSplitJoinEndMove(entityId)) {
-            g_FieldModels[g_EntityToModel[entityId]].SolidOff = 1;
-            g_FieldModels[g_EntityToModel[entityId]].TalkOff = 1;
-            g_FieldModels[g_EntityToModel[entityId]].visible = 0;
+            ENTITY_MODEL(entityId).SolidOff = 1;
+            ENTITY_MODEL(entityId).TalkOff = 1;
+            ENTITY_MODEL(entityId).visible = 0;
             g_EntitySplitJoinState[entityId] = SPLIT_JOIN_DONE;
             return 1;
         }
         break;
     case SPLIT_JOIN_TURN:
         if (FieldEventSplitJoinEndTurn(entityId)) {
-            FieldEventSplitJoinSetMove(entityId, g_FieldModels[g_EntityToModel[pcEntity]].PosX >> 12,
-                                       g_FieldModels[g_EntityToModel[pcEntity]].PosY >> 12, speed, 0);
+            FieldEventSplitJoinSetMove(entityId, FROM_FIXED(ENTITY_MODEL(pcEntity).PosX),
+                                       FROM_FIXED(ENTITY_MODEL(pcEntity).PosY), speed, 0);
             g_EntitySplitJoinState[entityId] = SPLIT_JOIN_MOVE;
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("end setmove", 0, 0);
+                FieldDebugPrintValue("end setmove", 0, 0);
             }
         }
         break;
@@ -6086,7 +5397,7 @@ static s32 FieldEventJoinSet(s16 entityId, s16 speed) {
 
 static s32 FieldEventSplitSet(s16 entityId, s16 x, s16 y, u8 direction, s16 speed) {
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("split p1=", entityId, 2);
+        FieldDebugPrintValue("split p1=", entityId, 2);
     }
     if (entityId == NO_ENTITY) {
         return 1;
@@ -6099,9 +5410,9 @@ static s32 FieldEventSplitSet(s16 entityId, s16 x, s16 y, u8 direction, s16 spee
         break;
     case SPLIT_JOIN_MOVE:
         if (FieldEventSplitJoinEndMove(entityId)) {
-            g_FieldModels[g_EntityToModel[entityId]].SolidOff = 0;
-            g_FieldModels[g_EntityToModel[entityId]].TalkOff = 0;
-            FieldEventSplitJoinSetTurn(entityId, g_FieldModels[g_EntityToModel[entityId]].Dir, direction);
+            ENTITY_MODEL(entityId).SolidOff = 0;
+            ENTITY_MODEL(entityId).TalkOff = 0;
+            FieldEventSplitJoinSetTurn(entityId, ENTITY_MODEL(entityId).Dir, direction);
             g_EntitySplitJoinState[entityId] = SPLIT_JOIN_TURN;
         }
         break;
@@ -6121,7 +5432,7 @@ static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 speed, s1
     VECTOR start, target;
     s32 distance;
     FieldModel* model;
-    s32 modelEntryId;
+    s32 entryId;
     FieldModelAnimation* anims;
     s16 pcEntity;
 
@@ -6134,73 +5445,57 @@ static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 speed, s1
     }
 
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("set move x=", x, 4);
+        FieldDebugPrintValue("set move x=", x, 4);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("set move y=", y, 4);
+            FieldDebugPrintValue("set move y=", y, 4);
         }
     }
-    g_FieldModels[g_EntityToModel[entityId]].visible = 1;
-    g_FieldModels[g_EntityToModel[entityId]].SolidOff = 1;
-    g_FieldModels[g_EntityToModel[entityId]].TalkOff = 1;
+    ENTITY_MODEL(entityId).visible = 1;
+    ENTITY_MODEL(entityId).SolidOff = 1;
+    ENTITY_MODEL(entityId).TalkOff = 1;
     if (copyPcPos) {
-        g_FieldModels[g_EntityToModel[entityId]].PosX = g_FieldModels[g_EntityToModel[pcEntity]].PosX;
-        g_FieldModels[g_EntityToModel[entityId]].PosY = g_FieldModels[g_EntityToModel[pcEntity]].PosY;
-        g_FieldModels[g_EntityToModel[entityId]].PosZ = g_FieldModels[g_EntityToModel[pcEntity]].PosZ;
-        g_FieldModels[g_EntityToModel[entityId]].PosI = g_FieldModels[g_EntityToModel[pcEntity]].PosI;
+        ENTITY_MODEL(entityId).PosX = ENTITY_MODEL(pcEntity).PosX;
+        ENTITY_MODEL(entityId).PosY = ENTITY_MODEL(pcEntity).PosY;
+        ENTITY_MODEL(entityId).PosZ = ENTITY_MODEL(pcEntity).PosZ;
+        ENTITY_MODEL(entityId).PosI = ENTITY_MODEL(pcEntity).PosI;
     }
-    g_FieldModels[g_EntityToModel[entityId]].ActionArg = 0;
-    g_FieldModels[g_EntityToModel[entityId]].DirLock = 0;
-    g_FieldModels[g_EntityToModel[entityId]].MoveEndX = x << 12;
-    g_FieldModels[g_EntityToModel[entityId]].MoveEndY = y << 12;
-    g_SplitJoinOrigMoveSpeed[g_EntityToModel[entityId]] = g_FieldModels[g_EntityToModel[entityId]].MoveSpeed;
-    start.vx = g_FieldModels[g_EntityToModel[entityId]].PosX >> 12;
-    start.vy = g_FieldModels[g_EntityToModel[entityId]].PosY >> 12;
-    start.vz = g_FieldModels[g_EntityToModel[entityId]].PosZ >> 12;
+    ENTITY_MODEL(entityId).ActionArg = 0;
+    ENTITY_MODEL(entityId).DirLock = 0;
+    ENTITY_MODEL(entityId).MoveEndX = TO_FIXED(x);
+    ENTITY_MODEL(entityId).MoveEndY = TO_FIXED(y);
+    g_SplitJoinOrigMoveSpeed[g_EntityToModel[entityId]] = ENTITY_MODEL(entityId).MoveSpeed;
+    start.vx = FROM_FIXED(ENTITY_MODEL(entityId).PosX);
+    start.vy = FROM_FIXED(ENTITY_MODEL(entityId).PosY);
+    start.vz = FROM_FIXED(ENTITY_MODEL(entityId).PosZ);
     target.vx = x;
     target.vy = y;
-    target.vz = g_FieldModels[g_EntityToModel[entityId]].PosZ >> 12;
+    target.vz = FROM_FIXED(ENTITY_MODEL(entityId).PosZ);
     FieldEntityDirByVec(&start, &target, &distance);
 
-    g_FieldModels[g_EntityToModel[entityId]].MoveSpeed = (distance << 8) / speed;
-    if (g_FieldModels[g_EntityToModel[entityId]].MoveSpeed > 1536) {
-        if (g_FieldModels[g_EntityToModel[entityId]].activeAnimId != ANIM_RUN) {
-            g_FieldModels[g_EntityToModel[entityId]].activeAnimId = ANIM_RUN;
-            g_FieldModels[g_EntityToModel[entityId]].animSpeed = 16;
-            g_FieldModels[g_EntityToModel[entityId]].animCurrentFrame = 0;
-
-            modelEntryId = g_FieldModelLoaderData[g_EntityToModel[entityId]].modelEntryIndex;
-            model = &g_FieldModelData->models[modelEntryId];
-            anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-            g_FieldModels[g_EntityToModel[entityId]].animLastFrame =
-                anims[g_FieldEntity[g_EntityToModel[entityId]].activeAnimId].frameCount - 1;
+    ENTITY_MODEL(entityId).MoveSpeed = (distance << 8) / speed;
+    if (ENTITY_MODEL(entityId).MoveSpeed > 1536) {
+        if (ENTITY_MODEL(entityId).activeAnimId != ANIM_RUN) {
+            START_ANIM(ENTITY_MODEL(entityId), g_EntityToModel[entityId], ANIM_RUN);
         }
-    } else if (g_FieldModels[g_EntityToModel[entityId]].activeAnimId != ANIM_WALK) {
-        g_FieldModels[g_EntityToModel[entityId]].activeAnimId = ANIM_WALK;
-        g_FieldModels[g_EntityToModel[entityId]].animSpeed = 16;
-        g_FieldModels[g_EntityToModel[entityId]].animCurrentFrame = 0;
-
-        modelEntryId = g_FieldModelLoaderData[g_EntityToModel[entityId]].modelEntryIndex;
-        model = &g_FieldModelData->models[modelEntryId];
-        anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-        g_FieldModels[g_EntityToModel[entityId]].animLastFrame =
-            anims[g_FieldEntity[g_EntityToModel[entityId]].activeAnimId].frameCount - 1;
+    } else if (ENTITY_MODEL(entityId).activeAnimId != ANIM_WALK) {
+        START_ANIM(ENTITY_MODEL(entityId), g_EntityToModel[entityId], ANIM_WALK);
     }
     g_FieldModelAnimStatus[g_EntityToModel[entityId]] = ANIMSTATUS_SCRIPTED_LOOP;
-    g_FieldModels[g_EntityToModel[entityId]].scriptedMoveMode = SMODE_WALK;
-    g_FieldModels[g_EntityToModel[entityId]].ActionState = ACTION_START;
+    ENTITY_MODEL(entityId).scriptedMoveMode = SMODE_WALK;
+    ENTITY_MODEL(entityId).ActionState = ACTION_START;
 }
 
 static s32 FieldEventSplitJoinEndMove(s16 entityId) {
-    if (g_FieldModels[g_EntityToModel[entityId]].ActionState != ACTION_DONE) {
+    if (ENTITY_MODEL(entityId).ActionState != ACTION_DONE) {
         return 0;
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("end move", 0, 0);
+        FieldDebugPrintValue("end move", 0, 0);
     }
-    g_FieldModels[g_EntityToModel[entityId]].scriptedMoveMode = SMODE_NONE;
-    g_FieldModels[g_EntityToModel[entityId]].ActionState = ACTION_START;
+    ENTITY_MODEL(entityId).scriptedMoveMode = SMODE_NONE;
+    ENTITY_MODEL(entityId).ActionState = ACTION_START;
     g_FieldModelAnimStatus[g_EntityToModel[entityId]] = ANIMSTATUS_DEFAULT_LOOP;
-    g_FieldModels[g_EntityToModel[entityId]].MoveSpeed = g_SplitJoinOrigMoveSpeed[g_EntityToModel[entityId]];
+    ENTITY_MODEL(entityId).MoveSpeed = g_SplitJoinOrigMoveSpeed[g_EntityToModel[entityId]];
     return 1;
 }
 
@@ -6208,27 +5503,27 @@ static void FieldEventSplitJoinSetTurn(s16 entityId, u8 startDirection, u8 endDi
     s16 start, end, diff;
 
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("set turn=", endDirection, 2);
+        FieldDebugPrintValue("set turn=", endDirection, 2);
     }
     if (g_EntityToModel[entityId] == NO_MODEL) {
         return;
     }
-    g_FieldModels[g_EntityToModel[entityId]].TurnStart = startDirection;
-    g_FieldModels[g_EntityToModel[entityId]].TurnType = OMODE_SMOOTH;
-    g_FieldModels[g_EntityToModel[entityId]].TurnStep = 0;
-    g_FieldModels[g_EntityToModel[entityId]].TurnSteps = 16;
-    g_FieldModels[g_EntityToModel[entityId]].TurnEnd = endDirection;
-    end = g_FieldModels[g_EntityToModel[entityId]].TurnEnd;
-    start = g_FieldModels[g_EntityToModel[entityId]].TurnStart;
+    ENTITY_MODEL(entityId).TurnStart = startDirection;
+    ENTITY_MODEL(entityId).TurnType = OMODE_SMOOTH;
+    ENTITY_MODEL(entityId).TurnStep = 0;
+    ENTITY_MODEL(entityId).TurnSteps = 16;
+    ENTITY_MODEL(entityId).TurnEnd = endDirection;
+    end = ENTITY_MODEL(entityId).TurnEnd;
+    start = ENTITY_MODEL(entityId).TurnStart;
     diff = end - start;
     if (diff < 0) {
         diff = ~diff + 1;
     }
-    if (diff >= 129) {
+    if (diff > FULL_TURN / 2) {
         if (end > start) {
-            g_FieldModels[g_EntityToModel[entityId]].TurnEnd = end - 256;
+            ENTITY_MODEL(entityId).TurnEnd = end - FULL_TURN;
         } else {
-            g_FieldModels[g_EntityToModel[entityId]].TurnEnd = end + 256;
+            ENTITY_MODEL(entityId).TurnEnd = end + FULL_TURN;
         }
     }
 }
@@ -6237,13 +5532,13 @@ static s32 FieldEventSplitJoinEndTurn(s16 entityId) {
     if (g_EntityToModel[entityId] == NO_MODEL) {
         return 1;
     }
-    if (g_FieldModels[g_EntityToModel[entityId]].TurnType == OMODE_DONE) {
+    if (ENTITY_MODEL(entityId).TurnType == OMODE_DONE) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("end turn", 0, 0);
+            FieldDebugPrintValue("end turn", 0, 0);
         }
-        g_FieldModels[g_EntityToModel[entityId]].TurnType = OMODE_INSTANT;
-        g_FieldModels[g_EntityToModel[entityId]].TurnStep = 0;
-        g_FieldModels[g_EntityToModel[entityId]].TurnSteps = 0;
+        ENTITY_MODEL(entityId).TurnType = OMODE_INSTANT;
+        ENTITY_MODEL(entityId).TurnStep = 0;
+        ENTITY_MODEL(entityId).TurnSteps = 0;
         return 1;
     }
     return 0;
@@ -6336,8 +5631,7 @@ s32 OpcodeFuncIdlck(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("idlck", 3);
     }
-    lockId = GET_PARAM_U8(1);
-    lockId |= GET_PARAM_U8(2) << 8;
+    GET_PARAM_16(lockId, 1);
     byteIndex = lockId / 8;
     bitIndex = lockId % 8;
     if (GET_PARAM_U8(3)) {
@@ -6395,14 +5689,14 @@ s32 OpcodeFuncShake(void) {
         DebugPrintOpcode("shake", 7);
     }
     axisMask = GET_PARAM_U8(3);
-    if (axisMask & 1) {
+    if (axisMask & SHAKE_X) {
         g_pFieldState->shakeX.enabled = 1;
         g_pFieldState->shakeX.amplitude = FieldEventReadMemoryU8(1, 4);
         g_pFieldState->shakeX.numStepsPerSegment = FieldEventReadMemoryU8(2, 5);
     } else {
         g_pFieldState->shakeX.enabled = 0;
     }
-    if (axisMask & 2) {
+    if (axisMask & SHAKE_Y) {
         g_pFieldState->shakeY.enabled = 1;
         g_pFieldState->shakeY.amplitude = FieldEventReadMemoryU8(3, 6);
         g_pFieldState->shakeY.numStepsPerSegment = FieldEventReadMemoryU8(4, 7);
@@ -6422,7 +5716,7 @@ s32 OpcodeFuncStitm(void) {
     item = FieldEventReadMemoryU8(2, 4) << 9;
     item |= FieldEventReadMemoryS16(1, 2);
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("S item=", item, 4);
+        FieldDebugPrintValue("S item=", item, 4);
     }
     SysMenuAddItem(item);
     PC_INC(5);
@@ -6438,7 +5732,7 @@ s32 OpcodeFuncDlitm(void) {
     item = FieldEventReadMemoryU8(2, 4) << 9;
     item |= FieldEventReadMemoryS16(1, 2);
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("G item=", item, 4);
+        FieldDebugPrintValue("G item=", item, 4);
     }
     SysMenuRemoveItem(item);
     PC_INC(5);
@@ -6453,12 +5747,12 @@ s32 OpcodeFuncCkitm(void) {
     }
     item = SysMenuSearchItem(FieldEventReadMemoryS16(1, 2));
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("C item=", item, 4);
+        FieldDebugPrintValue("C item=", item, 4);
     }
-    if (item == 0xFFFF) {
+    if (item == ITEM_EMPTY) {
         item = 0;
     }
-    FieldEventWriteMemoryU8(2, 4, item >> 9);
+    FieldEventWriteMemoryU8(2, 4, ITEM_COUNT(item));
     PC_INC(5);
     return 0;
 }
@@ -6480,7 +5774,7 @@ s32 OpcodeFuncSpcal(void) {
         }
 #ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 512; i++) {
-            SysMenuRemoveItem((u16)i | (99 << 9));
+            SysMenuRemoveItem(ITEM_ENTRY(MAX_INVENTORY_STACK, (u16)i));
         }
 #endif
         PC_INC(2);
@@ -6521,7 +5815,7 @@ s32 OpcodeFuncSpcal(void) {
         }
 #ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 512; i++) {
-            SysMenuAddItem((u16)i | (99 << 9));
+            SysMenuAddItem(ITEM_ENTRY(MAX_INVENTORY_STACK, (u16)i));
         }
 #endif
         PC_INC(2);
@@ -6555,23 +5849,24 @@ s32 OpcodeFuncSpcal(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("pname", 8);
         }
+        // Bug: byte 4, the address in the bank, is not read; the name goes to the start of the bank.
         name = GetCharacterName(FieldEventReadMemoryU8(3, 3));
         nameLength = GET_PARAM_U8(5);
         bankOffset = 0;
         switch (GET_PARAM_U8(2) & 0xF) {
-        case 15:
+        case BANK5_8:
             bankOffset += 256;
-        case 13:
+        case BANK4_8:
             bankOffset += 256;
-        case 11:
+        case BANK3_8:
             bankOffset += 256;
-        case 3:
+        case BANK2_8:
             bankOffset += 256;
         }
         for (i = 0; i < nameLength; i++) {
             Savemap.memory_bank_1[bankOffset + i] = *name++;
         }
-        Savemap.memory_bank_1[bankOffset + i] = 0xFF;
+        Savemap.memory_bank_1[bankOffset + i] = TEXT_END;
         PC_INC(6);
         return 0;
     case SPECIAL_ARROW:
@@ -6641,9 +5936,9 @@ s32 OpcodeFuncSmtra(void) {
     materia |= FieldEventReadMemoryU8(3, 5) << 16;
     materia |= FieldEventReadMemoryU8(4, 6) << 24;
     if (SysMenuAddMateria(materia) == -1) {
-        Savemap.memory_bank_4[MATERIA_ADDED] = 0;
+        Savemap.memory_bank_4[MATERIA_NO_ROOM] = 0;
     } else {
-        Savemap.memory_bank_4[MATERIA_ADDED] = 1;
+        Savemap.memory_bank_4[MATERIA_NO_ROOM] = 1;
     }
     PC_INC(7);
     return 0;
@@ -6686,14 +5981,14 @@ s32 OpcodeFuncMenu(void) {
         DebugPrintOpcode("menu", 3);
     }
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("evt cmd=", g_pFieldState->eventCmd, 2);
+        FieldDebugPrintValue("evt cmd=", g_pFieldState->eventCmd, 2);
     }
 
-    wait = 1; // the script stays here until the menu is closed
+    wait = 1; // the script stays here until the menu is closed. The code of JP_INT needs the variable.
     if (g_pFieldState->eventCmd == EVTCMD_NONE) {
         g_pFieldState->eventCmd = GET_PARAM_U8(2);
         g_pFieldState->eventCmdParam = FieldEventReadMemoryU8(2, 3);
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
         g_FieldEventReinit = 1;
         if (g_pFieldState->eventCmd == EVTCMD_PARTY_MENU && g_pFieldState->eventCmdParam == 0) {
             PC_INC(4);
@@ -6703,18 +5998,18 @@ s32 OpcodeFuncMenu(void) {
 
     if (g_pFieldState->eventCmd == GET_PARAM_U8(2)) {
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugAddParseValueToPage2("evt result=", g_pFieldState->movieCommandState, 1);
+            FieldDebugPrintValue("evt result=", g_pFieldState->eventCmdState, 1);
         }
-        if (g_pFieldState->movieCommandState == MOVCMD_DONE) {
+        if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
             PC_INC(4);
             g_pFieldState->eventCmd = EVTCMD_NONE;
-            g_pFieldState->movieCommandState = MOVCMD_IDLE;
-            FIELD_Init();
+            g_pFieldState->eventCmdState = EVTCMDST_IDLE;
+            PartyFromSaveToBank2();
             return 0;
         }
     } else if (GET_PARAM_U8(2) == EVTCMD_ABORT_MOVIE && g_pFieldState->eventCmd == EVTCMD_PLAY_MOVIE) {
         g_pFieldState->eventCmd = GET_PARAM_U8(2);
-        g_pFieldState->movieCommandState = MOVCMD_IDLE;
+        g_pFieldState->eventCmdState = EVTCMDST_IDLE;
     }
     return wait;
 }
@@ -6767,34 +6062,16 @@ s32 OpcodeFuncMpra2(void) {
     window = GET_PARAM_U8(2);
     id = FieldEventReadMemoryU8(1, 3);
     g_WindowReplaceBank[window][id] = GET_PARAM_U8(1) & 0xF;
-    g_WindowReplaceBankAddr[window][id] = GET_PARAM_U8(4);
-    g_WindowReplaceBankAddr[window][id] |= GET_PARAM_U8(5) << 8;
+    GET_PARAM_16(g_WindowReplaceBankAddr[window][id], 4);
     PC_INC(6);
     return 0;
 }
 
-/**
- * @brief Opcode 0xD4 - **SIN** - sine
+/*
+ * Field-script opcode SIN (0xD4): Dest = (sin(angle) * factor + addend) / 4096
  *
- * Memory layout:
- *
- * | 0xD4 | B1 / B2 | B3 / B4 | D | M | A | S |
- *
- * - const Bit[4] B1: Destination bank.
- * - const Bit[4] B2: Bank to retrieve M, or zero if M is specified as a literal
- * value.
- * - const Bit[4] B3: Bank to retrieve A, or zero if A is specified as a literal
- * value.
- * - const Bit[4] B4: Bank to retrieve S, or zero if S is specified as a literal
- * value.
- * - const UByte D: Destination address.
- * - const UByte M: Multiplicand, or address to retrieve value if B2 is
- * non-zero.
- * - const UByte A: Addition, or address to retrieve value if B3 is non-zero.
- * - const UByte S: Variable for sin angle, or source address to retrieve value
- * if B4 is non-zero.
- * @details
- * Destination = (SIN(angle) * multiplicand + addition) / 4096.
+ * Two bytes with the banks of the angle, the factor, the addend and Dest, then the three operands with 16 bits each
+ * and the address of Dest. The full turn is 4096.
  */
 s32 OpcodeFuncSin(void) {
     s32 result;
@@ -6813,28 +6090,10 @@ s32 OpcodeFuncSin(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0xD5 - **COS** - cosine
+/*
+ * Field-script opcode COS (0xD5): Dest = (cos(angle) * factor + addend) / 4096
  *
- * Memory layout:
- *
- * | 0xD5 | B1 / B2 | B3 / B4 | D | M | A | S |
- *
- * - const Bit[4] B1: Destination bank.
- * - const Bit[4] B2: Bank to retrieve M, or zero if M is specified as a literal
- * value.
- * - const Bit[4] B3: Bank to retrieve A, or zero if A is specified as a literal
- * value.
- * - const Bit[4] B4: Bank to retrieve S, or zero if S is specified as a literal
- * value.
- * - const UByte D: Destination address.
- * - const UByte M: Multiplicand, or address to retrieve value if B2 is
- * non-zero.
- * - const UByte A: Addition, or address to retrieve value if B3 is non-zero.
- * - const UByte S: Variable for cos angle, or source address to retrieve value
- * if B4 is non-zero.
- * @details
- * Destination = (COS(angle) * multiplicand + addition) / 4096.
+ * The parameters are those of SIN.
  */
 s32 OpcodeFuncCos(void) {
     s32 result;
@@ -6870,9 +6129,9 @@ static void SystemRestoreParty(void) {
 
     SystemRefreshParty();
     for (i = 0; i < NUM_PARTY; i++) {
-        SystemMenuAddHpByPartyId(i, 10000);
-        SystemMenuAddMpByPartyId(i, 10000);
-        if (Savemap.partyID[i] != CHAR_EMPTY && g_BattleCharIdToCharId[Savemap.partyID[i]] <= 8) {
+        SystemMenuAddHpByPartyId(i, MAX_HP);
+        SystemMenuAddMpByPartyId(i, MAX_MP);
+        if (Savemap.partyID[i] != CHAR_EMPTY && g_BattleCharIdToCharId[Savemap.partyID[i]] < NUM_CHARACTERS) {
             Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[i]]].status_flags = 0;
         }
     }
@@ -6916,12 +6175,26 @@ s32 OpcodeFuncHmpmx(void) {
     }
     SystemRefreshParty();
     for (i = 0; i < NUM_PARTY; i++) {
-        SystemMenuAddHpByPartyId(i, 10000);
-        SystemMenuAddMpByPartyId(i, 10000);
+        SystemMenuAddHpByPartyId(i, MAX_HP);
+        SystemMenuAddMpByPartyId(i, MAX_MP);
     }
     PC_INC(1);
     return 0;
 }
+
+// Changes the HP or MP of a member of the party of the field, if it is in the party of the savemap too.
+// From the third line on "partyId" is the character: a second variable gives other registers.
+#define CHANGE_POINTS(function)                                                                                        \
+    SystemRefreshParty();                                                                                              \
+    partyId = GET_PARAM_U8(2);                                                                                         \
+    if (FIELD_PARTY(partyId) != CHAR_EMPTY) {                                                                          \
+        partyId = FIELD_PARTY(partyId);                                                                                \
+        for (i = 0; i < NUM_PARTY; i++) {                                                                              \
+            if (Savemap.partyID[i] == partyId) {                                                                       \
+                function(i, FieldEventReadMemoryS16(2, 3));                                                            \
+            }                                                                                                          \
+        }                                                                                                              \
+    }
 
 s32 OpcodeFuncMpPlus(void) {
     s32 partyId;
@@ -6930,16 +6203,7 @@ s32 OpcodeFuncMpPlus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mp+", 4);
     }
-    SystemRefreshParty();
-    partyId = GET_PARAM_U8(2);
-    if (FIELD_PARTY(partyId) != CHAR_EMPTY) {
-        partyId = FIELD_PARTY(partyId);
-        for (i = 0; i < NUM_PARTY; i++) {
-            if (Savemap.partyID[i] == partyId) {
-                SystemMenuAddMpByPartyId(i, FieldEventReadMemoryS16(2, 3));
-            }
-        }
-    }
+    CHANGE_POINTS(SystemMenuAddMpByPartyId);
     PC_INC(5);
     return 0;
 }
@@ -6951,16 +6215,7 @@ s32 OpcodeFuncMpMinus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("mp-", 4);
     }
-    SystemRefreshParty();
-    partyId = GET_PARAM_U8(2);
-    if (FIELD_PARTY(partyId) != CHAR_EMPTY) {
-        partyId = FIELD_PARTY(partyId);
-        for (i = 0; i < NUM_PARTY; i++) {
-            if (Savemap.partyID[i] == partyId) {
-                SysMenuRemoveMpByPartyId(i, FieldEventReadMemoryS16(2, 3));
-            }
-        }
-    }
+    CHANGE_POINTS(SystemMenuRemoveMpByPartyId);
     PC_INC(5);
     return 0;
 }
@@ -6972,16 +6227,7 @@ s32 OpcodeFuncHpPlus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("hp+", 4);
     }
-    SystemRefreshParty();
-    partyId = GET_PARAM_U8(2);
-    if (FIELD_PARTY(partyId) != CHAR_EMPTY) {
-        partyId = FIELD_PARTY(partyId);
-        for (i = 0; i < NUM_PARTY; i++) {
-            if (Savemap.partyID[i] == partyId) {
-                SystemMenuAddHpByPartyId(i, FieldEventReadMemoryS16(2, 3));
-            }
-        }
-    }
+    CHANGE_POINTS(SystemMenuAddHpByPartyId);
     PC_INC(5);
     return 0;
 }
@@ -6993,39 +6239,15 @@ s32 OpcodeFuncHpMinus(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("hp-", 4);
     }
-    SystemRefreshParty();
-    partyId = GET_PARAM_U8(2);
-    if (FIELD_PARTY(partyId) != CHAR_EMPTY) {
-        partyId = FIELD_PARTY(partyId);
-        for (i = 0; i < NUM_PARTY; i++) {
-            if (Savemap.partyID[i] == partyId) {
-                SysMenuRemoveHpByPartyId(i, FieldEventReadMemoryS16(2, 3));
-            }
-        }
-    }
+    CHANGE_POINTS(SystemMenuRemoveHpByPartyId);
     PC_INC(5);
     return 0;
 }
 
-/**
- * @brief Opcode 0x39 - **GOLDU** - Gold Up
+/*
+ * Field-script opcode GOLD+ (0x39): add gil, up to 0xFFFFFFFF
  *
- * Memory layout:
- *
- * | 0x39 | 0 | A |
- *
- * Increase by a constant amount:
- * - const UByte 0: Zero.
- * - const ULong A: Amount to increase.
- *
- * Increase by an amount found in memory:
- * - const Bit[4] B: Source bank.
- * - const UByte A: Source address.
- * - const UByte[3] 0: Three zero bytes.
- * @details
- * Increases the amount of gil by a constant amount, or by an amount found in
- * the source bank B and address A. The total gil is capped above by 0xFFFFFFFF;
- * attempts to increment further will fail.
+ * One byte with the banks of the low and the high half of the amount, then the two halves.
  */
 s32 OpcodeFuncGoldPlus(void) {
     u32 gold;
@@ -7040,25 +6262,10 @@ s32 OpcodeFuncGoldPlus(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x3A - **GOLDD** - Gold Down
+/*
+ * Field-script opcode GOLD- (0x3A): take gil, down to 0
  *
- * Memory layout:
- *
- * | 0x3A | 0 | A |
- *
- * Decrease by a constant amount:
- * - const UByte 0: Zero.
- * - const ULong A: Amount to decrease
- *
- * Decrease by an amount found in memory:
- * - const Bit[4] B: Source bank.
- * - const UByte A: Source address.
- * - const UByte[3] 0: Three zero bytes.
- * @details
- * Decreases the amount of gil by a constant amount, or by an amount found in
- * the source bank B and address A. The total gil is capped below by 0; attempts
- * to decrement further will fail.
+ * The parameters are those of GOLD+.
  */
 s32 OpcodeFuncGoldMinus(void) {
     u32 gold;
@@ -7073,22 +6280,10 @@ s32 OpcodeFuncGoldMinus(void) {
     return 0;
 }
 
-/**
- * @brief Opcode 0x3B - **CHGLD** - Change Gold
+/*
+ * Field-script opcode CHGLD (0x3B): store the amount of gil
  *
- * Memory layout:
- *
- * | 0x3B | B1 / B2 | A1 | A2 |
- *
- * - const Bit[4] B1: Destination bank 1.
- * - const Bit[4] B2: Destination bank 2.
- * - const UByte A1: Destination address 1.
- * - const UByte A2: Destination address 2.
- * @details
- * Copies the amount of gil the party has into the destination addresses.
- * As the gil amount is a four-byte value, the arguments require two destination
- * addresses to place two two-byte values into. Address 1 takes the lower two
- * bytes of the gil amount, while address 2 takes the higher two bytes.
+ * One byte with the banks for the low and the high half, then the two addresses.
  */
 s32 OpcodeFuncChgld(void) {
     u32 partyGold;
@@ -7108,7 +6303,7 @@ s32 OpcodeFuncChmph(void) {
         DebugPrintOpcode("chmph", 3);
     }
     FieldEventWriteMemoryS16(1, 2, (s16)g_AkaoBgmLanes->measureNumber);
-    FieldEventWriteMemoryU8(2, 3, *(u8*)&g_AkaoBgmLanes->beatCur);
+    FieldEventWriteMemoryU8(2, 3, g_AkaoBgmLanes->beatCur);
     PC_INC(4);
     return 0;
 }
@@ -7119,9 +6314,9 @@ s32 OpcodeFuncChmst(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("chmst", 2);
     }
-    mask = g_AkaoBgmLanes[0].activeMask != 0;
+    mask = g_AkaoBgmLanes->activeMask != 0; // CHMST_MUSIC
     if (g_AkaoSfxLanes->activeMask) {
-        mask |= 2;
+        mask |= CHMST_SOUND;
     }
     FieldEventWriteMemoryU8(2, 2, mask);
     PC_INC(3);
@@ -7183,8 +6378,8 @@ s32 OpcodeFuncBtlmd(void) {
         DebugPrintOpcode("btlmd", 2);
     }
 
-    g_pFieldState->battleMode2 = GET_PARAM_U8(1);
-    g_pFieldState->battleMode1 = GET_PARAM_U8(2);
+    g_pFieldState->battleParamsMode = GET_PARAM_U8(1);
+    g_pFieldState->defeatAllowed = GET_PARAM_U8(2);
 
     PC_INC(3);
     return 0;
@@ -7195,10 +6390,8 @@ s32 OpcodeFuncBtmd2(void) {
         DebugPrintOpcode("btmd2", 2);
     }
 
-    g_pFieldState->battleMode2 = GET_PARAM_U8(1);
-    g_pFieldState->battleMode2 |= GET_PARAM_U8(2) << 8;
-    g_pFieldState->battleMode1 = GET_PARAM_U8(3);
-    g_pFieldState->battleMode1 |= GET_PARAM_U8(4) << 8;
+    GET_PARAM_16(g_pFieldState->battleParamsMode, 1);
+    GET_PARAM_16(g_pFieldState->defeatAllowed, 3); // the high byte is lost: the field has only 8 bits
 
     PC_INC(5);
     return 0;
@@ -7233,9 +6426,9 @@ s32 OpcodeFuncBlink(void) {
         DebugPrintOpcode("blink", 8);
     }
 
-    modelId = g_EntityToModel[g_CurrentEntity];
+    modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
-        g_FieldModels[modelId].BlinkOn = GET_PARAM_U8(1);
+        g_pFieldEntity[modelId].blinkOff = GET_PARAM_U8(1);
     }
 
     PC_INC(2);
@@ -7254,23 +6447,24 @@ s32 OpcodeFuncKawai(void) {
     }
 
     size = GET_PARAM_U8(1);
-    modelId = g_EntityToModel[g_CurrentEntity];
+    modelId = THIS_MODEL_ID;
     if (modelId != NO_MODEL) {
         kawaiType = GET_PARAM_U8(2);
         g_FieldModelData->models[g_FieldModelLoaderData[modelId].modelEntryIndex].kawaiType = kawaiType;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiOp1 = KAWAI_REQUESTED;
+        THIS_MODEL.kawaiState = KAWAI_REQUESTED;
         type = kawaiType;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiOp0 = 0;
-        g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiDataOffset = &GET_PARAM_U8(3);
+        THIS_MODEL.KawaiOp0 = 0;
+        THIS_MODEL.kawaiParams = &GET_PARAM_U8(3);
     }
 
+    // Bug: without a model type is not set and THIS_MODEL is not a model.
     if (type == KAWAI_EYES_MOUTH) {
-        params = g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiDataOffset;
+        params = THIS_MODEL.kawaiParams;
         if (params[0] == 1 && params[1] == params[0] && params[2] == 0) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].BlinkOn = 0;
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiA = 0;
+            THIS_MODEL.blinkOff = 0;
+            THIS_MODEL.blinkTimer = 0;
         } else {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].BlinkOn = 1;
+            THIS_MODEL.blinkOff = 1;
         }
     }
 
@@ -7283,9 +6477,9 @@ s32 OpcodeFuncKawiw(void) {
         DebugPrintOpcode("kawiw", 0);
     }
 
-    if (g_EntityToModel[g_CurrentEntity] != NO_MODEL) {
-        if (g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiOp1 != KAWAI_REQUESTED) {
-            g_FieldModels[g_EntityToModel[g_CurrentEntity]].KawaiOp1 = KAWAI_IDLE;
+    if (THIS_MODEL_ID != NO_MODEL) {
+        if (THIS_MODEL.kawaiState != KAWAI_REQUESTED) {
+            THIS_MODEL.kawaiState = KAWAI_IDLE;
             PC_INC(1);
             return 0;
         }

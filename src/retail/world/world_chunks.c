@@ -3,24 +3,14 @@
 
 #define HALF_VIEW 0x380 // angle
 #define MAX_WAITING_CHUNKS 16
-#define CHUNK_COLUMNS 36
-#define CHUNK_ROWS 28
-#define BLOCK_COLUMNS 9
 
-extern WorldChunk* g_WorldChunks;
-extern WorldChunk* g_WorldFreeChunks;
-extern WorldChunk* g_WorldWaitingChunks;
-extern WorldBlock* g_WorldFreeBlockRequests;
 extern VECTOR g_WorldCameraTarget;
 extern s32 g_WorldCameraMoving;
-extern s32 g_WorldChunksFilled;
 
 WorldChunk* AllocChunk(void);
 s32 ExpireChunks(void);
 s32 IsRegionLoading(s16 id);
-WorldBlock* WmAssignRegionToNode(WorldBlock* request);
 WorldBlock* WmGetElementWithBlockIdAndSetItFirst(s16 id);
-void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WorldActorsForgetChunk(s16 x, s16 z);
 void WorldRequestChunk(WorldChunk* chunk);
 
@@ -232,7 +222,7 @@ void WmLoopCoordsAroundWorld(VECTOR* position) {
 
 // The camera follows the player at once or, after a change of the vehicle, slowly
 void WorldCameraFollow(VECTOR* position, s32 mode) {
-    if (WmGetCameraView() != VIEW_BEHIND) {
+    if (WorldGetControlMode() != CONTROL_CAMERA_FIXED) {
         if (mode < 0) {
             g_WorldCameraMoving = 0;
         } else if (g_WorldChunksFilled != 0) {
@@ -266,14 +256,16 @@ void WorldGetCameraTarget(VECTOR* position) {
     }
 }
 
+// Never called
 void WorldGetCameraTargetInChunk(SVECTOR* inChunk) {
     if (inChunk != NULL) {
         WmExtractLoopCoordsTopBottomParts(&g_WorldCameraTarget, inChunk, NULL, NULL);
     }
 }
 
+// Never called
 void WorldSetCameraTranslation(SVECTOR* position) {
-    if (WmGetCameraView() != VIEW_BEHIND) {
+    if (WorldGetControlMode() != CONTROL_CAMERA_FIXED) {
         WmSetTranslationVectorInScreenSpace(position);
     }
 }

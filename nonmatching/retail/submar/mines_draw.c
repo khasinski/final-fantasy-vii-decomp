@@ -89,6 +89,12 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 // nothing shows which or where. The branch would be made up only for the register, so it is not used in src.
 // In code that stays, gte_stflg, gte_stszotz and the gte_ReadGeomScreen and gte_FlipTRX of other SDK headers show their
 // own instructions (16 to 24 bytes too many).
+//
+// Untested ideas for cleanup (removing the temporary "$12" clobber on gte_ldlight in src/retail/submar/gte.h):
+// - Checking whether a different compiler version (PSYQ 3.5/3.6) or placing SubDrawMines in the same translation unit
+//   as SubDrawTrails/SubDrawModel changes register allocation without a custom clobber.
+// - Checking whether an official PSY-Q SDK macro (e.g. from inline_c.h / inline_o.h / gtemac.h) used in one of the
+//   helper expressions naturally clobbers $12 without altering instructions or $13-$15.
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {
     MineWork* work = MINE_WORK;

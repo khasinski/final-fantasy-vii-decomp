@@ -323,7 +323,7 @@ glabel WorldDrawTriangles
 endlabel WorldDrawTriangles
 
 # Tells whether a point is inside of a triangle, and the height there
-glabel WorldTriangleGetHeight
+glabel WorldTriangleContains
     lw         $t2, 0x0($a0)
     lui        $t7, 0x1F80
     sll        $t2, $t2, 3
@@ -362,7 +362,7 @@ glabel WorldTriangleGetHeight
     lh         $t5, 0x4($t2)
     mfc2       $t7, $26
     lh         $t6, 0x4($t1)
-    bgtz       $t7, .LWorldTriangleGetHeight_3
+    bgtz       $t7, .LWorldTriangleContains_3
      subu       $t3, $t3, $t4
     subu       $t5, $t5, $t6
     ctc2       $t3, $0
@@ -381,7 +381,7 @@ glabel WorldTriangleGetHeight
     lh         $t5, 0x4($t0)
     mfc2       $t7, $26
     lh         $t6, 0x4($t2)
-    bgtz       $t7, .LWorldTriangleGetHeight_3
+    bgtz       $t7, .LWorldTriangleContains_3
      subu       $t3, $t3, $t4
     subu       $t5, $t5, $t6
     ctc2       $t3, $0
@@ -399,7 +399,7 @@ glabel WorldTriangleGetHeight
     .word 0x4B70000C # op
     mfc2       $t3, $26
     nop
-    bgtz       $t3, .LWorldTriangleGetHeight_3
+    bgtz       $t3, .LWorldTriangleContains_3
      nop
     lh         $t3, 0x0($t1)
     lh         $t4, 0x0($t0)
@@ -429,7 +429,7 @@ glabel WorldTriangleGetHeight
     mfc2       $t3, $26
     nop
     sra        $t3, $t3, 8
-    beqz       $t3, .LWorldTriangleGetHeight_1
+    beqz       $t3, .LWorldTriangleContains_1
      nop
     lh         $t4, 0x2($t0)
     nop
@@ -460,9 +460,9 @@ glabel WorldTriangleGetHeight
     addu       $t7, $t7, $t2
     nop
     div        $zero, $t7, $t3
-    bgez       $zero, .LWorldTriangleGetHeight_2
+    bgez       $zero, .LWorldTriangleContains_2
      nop
-.LWorldTriangleGetHeight_1:
+.LWorldTriangleContains_1:
     lh         $t3, 0x2($t0)
     lh         $t4, 0x2($t1)
     lh         $t5, 0x2($t2)
@@ -470,14 +470,14 @@ glabel WorldTriangleGetHeight
     addu       $t3, $t3, $t5
     ori        $t4, $zero, 0x3
     div        $zero, $t3, $t4
-.LWorldTriangleGetHeight_2:
+.LWorldTriangleContains_2:
     mflo       $t7
     sw         $t7, 0x0($a2)
     ori        $v0, $zero, 0x1
     jr         $ra
      nop
-.LWorldTriangleGetHeight_3:
+.LWorldTriangleContains_3:
     addu       $v0, $zero, $zero
     jr         $ra
      nop
-endlabel WorldTriangleGetHeight
+endlabel WorldTriangleContains
