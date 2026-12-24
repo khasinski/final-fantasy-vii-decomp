@@ -94,7 +94,7 @@ The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL`
 `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
 Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
 as C or as one of the handwritten modules in `configs/retail/assembly.txt`. All C code of Sony's PsyQ library in the
-EXE (`src/retail/main/psxsdk/`, 80 files) also matches; [their origin](docs/sdk-sources.md) is listed. Only Sony's
+EXE (`src/retail/main/psxsdk/`, 82 files) also matches; [their origin](docs/sdk-sources.md) is listed. Only Sony's
 handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libcard` and BIOS stubs) remains outside C.
 
 | Version | Game C | SDK C | Game ASM | Sony ASM | Data in C | Disc assets |

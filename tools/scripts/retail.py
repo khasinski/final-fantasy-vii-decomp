@@ -92,7 +92,13 @@ def read_directory(f):
 
 def scan():
     paths = {}
-    for path in sorted((ROOT / "disc").glob("**/*")):
+    disc_root = ROOT / "disc"
+    candidates = []
+    if disc_root.is_dir():
+        for dirpath, _, filenames in os.walk(disc_root, followlinks=True):
+            for name in filenames:
+                candidates.append(Path(dirpath) / name)
+    for path in sorted(candidates):
         if (
             path.suffix.lower() != ".bin"
             or "extracted" in path.parts
