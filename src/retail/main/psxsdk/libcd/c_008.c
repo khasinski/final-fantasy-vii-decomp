@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "libcd_private.h"
+#include "cd_registers.h"
 
 // Free `count` sectors of the ring, the id and type of each header are cleared in one write.
 int init_ring_status(s32 start, u32 count) {

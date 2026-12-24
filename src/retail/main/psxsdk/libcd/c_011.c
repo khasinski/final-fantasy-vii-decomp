@@ -34,6 +34,7 @@ static volatile u_long* dma_madr5 = (u_long*)0x1F8010D0;
 static volatile u_long* i_reg = (u_long*)0x1F801070;
 static volatile u_long* i_mask = (u_long*)0x1F801074;
 static s32 debug_cause = 0; // why the last interrupt ended
+static s32 unused = 0;
 
 void mem2mem(u_long* dst, u_long* src, u32 num, u32 last);
 void dma_execute(s32 channel, void* address, u32 blocks, u32 words, u32 control, u_char interrupt, u32 unused);

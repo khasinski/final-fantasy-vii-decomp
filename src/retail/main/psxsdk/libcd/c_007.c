@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "libcd_private.h"
+#include "cd_registers.h"
 
 // Give the sectors of a frame back to the ring. `base` is the address that StGetNext returned.
 u_long StFreeRing(u_long* base) {

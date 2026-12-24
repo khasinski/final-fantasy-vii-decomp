@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "libcd_private.h"
+#include "cd_registers.h"
 
 CdlLOC previous_frame_location;
 s32 next_frameid;

@@ -922,12 +922,21 @@ src/retail/main/psxsdk/libspu/s_svva.c
 src/retail/main/psxsdk/libspu/s_m.c
 src/retail/main/psxsdk/libspu/s_rmp.c
 src/retail/main/psxsdk/libcd/event.c
+src/retail/main/psxsdk/libcd/cdrom.c 0x80051598 JP=0x80051360 JP_INT=0x800513E8 PAL=0x80051468 PAL_DE=0x80051510 PAL_FR=0x80051550 PAL_ES=0x80051504
 src/retail/main/psxsdk/libcd/sys.c
 src/retail/main/psxsdk/libcd/bios.c
 src/retail/main/psxsdk/libcd/iso9660.c
 src/retail/main/psxsdk/libcd/type.c
+src/retail/main/psxsdk/libcd/c_002.c 0x8005193C JP=0x80051704 JP_INT=0x8005178C PAL=0x8005180C PAL_DE=0x800518B4 PAL_FR=0x800518F4 PAL_ES=0x800518A8
 src/retail/main/psxsdk/libcd/c_003.c
+src/retail/main/psxsdk/libcd/c_004.c 0x8005195C JP=0x80051724 JP_INT=0x800517AC PAL=0x8005182C PAL_DE=0x800518D4 PAL_FR=0x80051914 PAL_ES=0x800518C8
+src/retail/main/psxsdk/libcd/c_005.c 0x8005196C JP=0x80051734 JP_INT=0x800517BC PAL=0x8005183C PAL_DE=0x800518E4 PAL_FR=0x80051924 PAL_ES=0x800518D8
+src/retail/main/psxsdk/libcd/c_007.c 0x8005197C JP=0x80051744 JP_INT=0x800517CC PAL=0x8005184C PAL_DE=0x800518F4 PAL_FR=0x80051934 PAL_ES=0x800518E8
+src/retail/main/psxsdk/libcd/c_008.c 0x8005198C JP=0x80051754 JP_INT=0x800517DC PAL=0x8005185C PAL_DE=0x80051904 PAL_FR=0x80051944 PAL_ES=0x800518F8
+src/retail/main/psxsdk/libcd/c_009.c 0x8005199C JP=0x80051764 JP_INT=0x800517EC PAL=0x8005186C PAL_DE=0x80051914 PAL_FR=0x80051954 PAL_ES=0x80051908
+src/retail/main/psxsdk/libcd/c_010.c 0x800519AC JP=0x80051774 JP_INT=0x800517FC PAL=0x8005187C PAL_DE=0x80051924 PAL_FR=0x80051964 PAL_ES=0x80051918
 src/retail/main/psxsdk/libcd/c_011.c
+src/retail/main/psxsdk/libcd/c_015.c 0x80051A0C JP=0x800517D4 JP_INT=0x8005185C PAL=0x800518DC PAL_DE=0x80051984 PAL_FR=0x800519C4 PAL_ES=0x80051978
 src/retail/main/psxsdk/libcd/cdread.c
 src/retail/main/psxsdk/libpress/libpress.c
 src/retail/main/psxsdk/libetc/vsync.c
@@ -940,3 +949,4 @@ src/retail/main/psxsdk/libc2/sprintf.c
 src/retail/main/psxsdk/libgpu/sys.c
 src/retail/main/psxsdk/libgpu/prim.c
 src/retail/main/psxsdk/libgpu/tmd.c
+src/retail/main/psxsdk/libgpu/break.c

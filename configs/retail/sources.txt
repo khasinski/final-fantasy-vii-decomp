@@ -423,5 +423,6 @@ src/retail/main/psxsdk/libetc/vmode.c
 src/retail/main/psxsdk/libgpu/sys.c
 src/retail/main/psxsdk/libgpu/prim.c
 src/retail/main/psxsdk/libgpu/tmd.c
+src/retail/main/psxsdk/libgpu/break.c
 src/retail/main/psxsdk/libcard/card.c
 src/retail/main/psxsdk/libcard/init.c

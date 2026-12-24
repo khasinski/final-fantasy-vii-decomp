@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "libcd_private.h"
+#include "cd_registers.h"
 
 // Count the free sectors of the ring and the ones that wait for StGetNext.
 void StRingStatus(short* free, short* filled) {

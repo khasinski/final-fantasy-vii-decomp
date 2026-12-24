@@ -1,5 +1,6 @@
 //! PSYQ=3.5
 #include "libcd_private.h"
+#include "cd_registers.h"
 
 u_long StGetNext(u_long** addr, u_long** header) {
     volatile StHEADER* ptr;

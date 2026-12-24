@@ -1,5 +1,6 @@
 //! PSYQ=3.5 COMM=true
 #include "libcd_private.h"
+#include "cd_registers.h"
 
 void (*StFunc1)(void), (*StFunc2)(void);
 
