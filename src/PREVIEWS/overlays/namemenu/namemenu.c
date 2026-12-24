@@ -472,38 +472,13 @@ u8 g_NameFontBackup[FONT_BACKUP_WORDS * sizeof(u_long)];
 s32 g_NameBufferIndex;
 s32 g_NameFadeState;
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
-// Covers the screen with the fade tile and steps its level; returns the new level.
-static s32 NameMenuDoFade(s32 step) {
-    RECT rect;
-
-    setTile(g_PolyPtr.tile);
-    SetSemiTrans(g_PolyPtr.tile, 1);
-    g_PolyPtr.tile->x0 = 0;
-    g_PolyPtr.tile->y0 = 0;
-    g_PolyPtr.tile->w = 384;
-    g_PolyPtr.tile->h = 232;
-    g_PolyPtr.tile->r0 = g_NameFadeLevel;
-    g_PolyPtr.tile->g0 = g_NameFadeLevel;
-    g_PolyPtr.tile->b0 = g_NameFadeLevel;
-    AddPrim(g_CurrentOT, g_PolyPtr.tile++);
-    setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
-    g_NameFadeLevel += step;
-    if (g_NameFadeLevel < 0) {
-        g_NameFadeLevel = 0;
-    }
-    if (g_NameFadeLevel > 255) {
-        g_NameFadeLevel = 255;
-    }
-    return g_NameFadeLevel;
-}
+#define MenuDoFade NameMenuDoFade
+#define g_MenuFadeLevel g_NameFadeLevel
+#include "../menu_fade.inc"
+#undef g_MenuFadeLevel
+#undef MenuDoFade
 
 // Test data: 99 of every item, every materia and all characters in the PHS.
 // Writes 256 words from Savemap.materia, running past materia[200] through

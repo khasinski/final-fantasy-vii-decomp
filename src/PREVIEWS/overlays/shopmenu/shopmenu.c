@@ -1407,12 +1407,7 @@ u_long g_ShopClutBackup[384];
 s32 g_ShopQuantity;
 s32 g_ShopPanelSlide; // frames until the sell window is in place
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
 static void ShopDrawItemIcon(x, y, itemId, color)
 s16 x;
@@ -1484,56 +1479,15 @@ static s32 ShopAbs(s32 x) {
 #undef MateriaDrawStats
 #undef MateriaDrawInfo
 
-// Darkens the screen by the fade level and moves the level by step. Returns the
-// new level, 0 (clear) to 255 (black).
-static s32 ShopDoFade(s32 step) {
-    RECT rect;
+#define MenuDoFade ShopDoFade
+#define g_MenuFadeLevel g_ShopFadeLevel
+#include "../menu_fade.inc"
+#undef g_MenuFadeLevel
+#undef MenuDoFade
 
-    setTile(g_PolyPtr.tile);
-    SetSemiTrans(g_PolyPtr.tile, 1);
-    g_PolyPtr.tile->x0 = 0;
-    g_PolyPtr.tile->y0 = 0;
-    g_PolyPtr.tile->w = 384;
-    g_PolyPtr.tile->h = 232;
-    g_PolyPtr.tile->r0 = g_ShopFadeLevel;
-    g_PolyPtr.tile->g0 = g_ShopFadeLevel;
-    g_PolyPtr.tile->b0 = g_ShopFadeLevel;
-    AddPrim(g_CurrentOT, g_PolyPtr.tile++);
-    setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x5F, &rect);
-    g_ShopFadeLevel += step;
-    if (g_ShopFadeLevel < 0) {
-        g_ShopFadeLevel = 0;
-    }
-    if (g_ShopFadeLevel >= 256) {
-        g_ShopFadeLevel = 255;
-    }
-    return g_ShopFadeLevel;
-}
-
-// Draws the empty materia slots of a weapon or armor.
-static void ShopDrawMateriaSlots(s32 x, s32 y, u8* slots) {
-    RECT rect;
-    s32 i;
-
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE && (slots[i] == SLOT_LINK_RIGHT || slots[i] == SLOT_GROWTH_LINK_RIGHT)) {
-            SysMenuDrawTexturedRect(x + i * 16 - 8, y, 112, 48, 16, 16, 1, 0);
-        }
-    }
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE) {
-            if (slots[i] >= SLOT_GROWTH) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);
-            } else {
-                SysMenuDrawTexturedRect(x + i * 16, y, 112, 32, 16, 16, 1, 0);
-            }
-        }
-    }
-    setRECT(&rect, x - 2, y, 128, 11);
-    SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, 0x1F, NULL);
-}
+#define DrawEmptySlots ShopDrawMateriaSlots
+#include "../empty_slots.inc"
+#undef DrawEmptySlots
 
 // Counts the materia of one kind in the inventory.
 static s32 ShopCountOwnedMateria(s32 id) {

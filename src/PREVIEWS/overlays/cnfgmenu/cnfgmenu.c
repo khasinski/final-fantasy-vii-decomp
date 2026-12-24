@@ -153,33 +153,9 @@ u8 g_ConfigPolys[2][0x3500];
 #endif
 u8 g_ConfigColors[NUM_MENU_COLOR];
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
-static void SetSoundMode(s32 mode) {
-    switch (mode) {
-    case SOUND_MONO:
-        g_AkaoCmd.opcode = AKAO_SET_MONO_MODE;
-        g_AkaoCmd.params[0] = AKAO_SET_MONO_MODE;
-        g_AkaoCmd.params[1] = AKAO_SET_MONO_MODE;
-        break;
-    case SOUND_STEREO:
-        g_AkaoCmd.opcode = AKAO_SET_STEREO_MODE;
-        g_AkaoCmd.params[0] = AKAO_SET_STEREO_MODE;
-        g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
-        break;
-    case SOUND_WIDE:
-        g_AkaoCmd.opcode = AKAO_SET_STEREO_CHANNELS;
-        g_AkaoCmd.params[0] = AKAO_SET_STEREO_CHANNELS;
-        g_AkaoCmd.params[1] = AKAO_SET_STEREO_CHANNELS;
-        break;
-    }
-    AkaoExec();
-}
+#include "../sound_mode.inc"
 
 // Pad bit of the first button down, 255 for none.
 static u8 GetPressedButton(u16 pad) {

@@ -144,68 +144,17 @@ s32 g_FormFadeState;
 s32 g_FormPickedColumn;
 s32 g_FormPickedRow;
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
-// Darkens the screen by the fade level and moves the level by step. Returns the
-// new level, 0 (clear) to 255 (black).
-static s32 FormDoFade(s32 step) {
-    RECT rect;
+#define MenuDoFade FormDoFade
+#define g_MenuFadeLevel g_FormFadeLevel
+#include "../menu_fade.inc"
+#undef g_MenuFadeLevel
+#undef MenuDoFade
 
-    setTile(g_PolyPtr.tile);
-    SetSemiTrans(g_PolyPtr.tile, 1);
-    g_PolyPtr.tile->x0 = 0;
-    g_PolyPtr.tile->y0 = 0;
-    g_PolyPtr.tile->w = 384;
-    g_PolyPtr.tile->h = 232;
-    g_PolyPtr.tile->r0 = g_FormFadeLevel;
-    g_PolyPtr.tile->g0 = g_FormFadeLevel;
-    g_PolyPtr.tile->b0 = g_FormFadeLevel;
-    AddPrim(g_CurrentOT, g_PolyPtr.tile++);
-    setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
-    g_FormFadeLevel += step;
-    if (g_FormFadeLevel < 0) {
-        g_FormFadeLevel = 0;
-    }
-    if (g_FormFadeLevel >= 256) {
-        g_FormFadeLevel = 255;
-    }
-    return g_FormFadeLevel;
-}
-
-// Draws the materia slots of a weapon or armor with the materia in them.
-static void FormDrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
-    RECT rect;
-    s32 i;
-
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE && (slots[i] == SLOT_LINK_RIGHT || slots[i] == SLOT_GROWTH_LINK_RIGHT)) {
-            SysMenuDrawTexturedRect(x + i * 16 - 8, y, 112, 48, 16, 16, 1, 0);
-        }
-    }
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE) {
-            if (materia[i].materiaId != MATERIA_NONE) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
-                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
-            }
-            if (slots[i] >= SLOT_GROWTH) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);
-            } else {
-                SysMenuDrawTexturedRect(x + i * 16, y, 112, 32, 16, 16, 1, 0);
-            }
-        }
-    }
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
-    setRECT(&rect, x - 2, y, 128, 11);
-    SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
-}
+#define DrawMateriaSlots FormDrawMateriaSlots
+#include "../materia_slots.inc"
+#undef DrawMateriaSlots
 
 static void FormDrawEquipment(s32 x, s32 y) {
     SavePartyMember* party = Savemap.party;
