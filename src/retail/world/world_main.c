@@ -437,7 +437,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* flags, s32 preloadedModule) {
         WmAbortMapLoadingWrapper();
         WorldGetExit(source, entrance, flags);
         if (*source == WORLD_EXIT_BATTLE) {
-            WmAddMutexPriority(3);
+            WmAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();
         }
         WorldStopSounds();

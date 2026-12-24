@@ -144,13 +144,11 @@ void WorldActorDraw(WorldActor* actor) {
     if (actor->animation != 0) {
         animation = actor->animation < 0 ? 0 : actor->animation;
     } else {
-        x = actor->pos.vx - actor->previous.vx > 0 ? actor->pos.vx - actor->previous.vx
-                                                   : actor->previous.vx - actor->pos.vx;
+        x = DISTANCE(actor->pos.vx, actor->previous.vx);
         if (x >= WORLD_WIDTH / 2) {
             x = WORLD_WIDTH - x;
         }
-        offset = actor->pos.vz - actor->previous.vz > 0 ? actor->pos.vz - actor->previous.vz
-                                                        : actor->previous.vz - actor->pos.vz;
+        offset = DISTANCE(actor->pos.vz, actor->previous.vz);
         if (offset >= WORLD_HEIGHT / 2) {
             offset = WORLD_HEIGHT - offset;
         }

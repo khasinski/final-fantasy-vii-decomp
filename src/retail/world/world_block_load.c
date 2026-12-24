@@ -2,7 +2,6 @@
 // Reads the blocks of the map from the disc and unpacks the chunks in them.
 #include "world_chunk.h"
 
-#define BLOCK_DATA 0x80156000
 #define BLOCK_ROWS 7
 #define MAP_BLOCK_SIZE (4 * CHUNK_SIZE)
 #define CHUNK_BYTES 0x1200
@@ -36,7 +35,7 @@ void WorldRequestChunksOfBlock(WorldBlock* block);
 void WmInitLoadMapFileStruct(void) {
     s16 i;
 
-    g_WorldBlockData = BLOCK_DATA;
+    g_WorldBlockData = WORLD_BLOCK_DATA;
     for (i = 0; i < NUM_BLOCKS - 1; i++) {
         g_WorldBlocks[i].next = &g_WorldBlocks[i + 1];
     }
@@ -252,7 +251,7 @@ void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
     if (g_WorldBlockTimer != 0 || g_WorldWaitingBlockRequests == NULL) {
         return;
     }
-    if (WmAddMutexPriority(0) == 0) {
+    if (WmAddMutexPriority(LOADS_MAP) == 0) {
         return;
     }
     bestPrevious = NULL;
@@ -403,7 +402,7 @@ void UpdateRegionLoad(void) {
 void WmMapLoadFinishedCallback(void) {
     if (g_WorldLoadingBlock >= 0) {
         g_WorldBlockTimer = (g_WorldFrameSteps * BLOCK_LOADING_FRAMES) - 1;
-        WmRemoveMutexPriority(0);
+        WmRemoveMutexPriority(LOADS_MAP);
     }
 }
 

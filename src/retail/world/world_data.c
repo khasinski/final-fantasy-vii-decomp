@@ -1,10 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define WORLD_TEXTURES 0x80117000 // unpacked from the copy which the field loaded in advance
-#define WORLD_DATA 0x8013A7CC     // the packed file goes to the same place, after its size
-#define WORLD_REST_DATA 0x80190000
-#define WORLD_REST_TARGET 0x8013A800
 #define FIRST_MAP_WITHOUT_PRELOAD 11
 #define ANIMATION_WORDS 0x3800
 #ifdef RETAIL_JP

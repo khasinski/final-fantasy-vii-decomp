@@ -185,7 +185,8 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
     WmSetModelTransformMatrix(model, rotation, &m, id == WmGetModelIdFromPcEntity());
     terrain = actor != NULL ? actor->walkmesh & 0x1F : 0;
     model->kawaiType = KAWAI_NONE;
-    if (((WATER_TERRAINS >> terrain) & 1 && WmGetWmId() != 2 && id != 3 && id != 25) || IS_ALWAYS_WET(id)) {
+    if (((WATER_TERRAINS >> terrain) & 1 && WmGetWmId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND && id != 25) ||
+        IS_ALWAYS_WET(id)) {
         model->kawaiType = KAWAI_WATER;
     }
     if (actor != NULL && actor->kawaiType == KAWAI_WATER && model->kawaiType <= 0) {
@@ -195,8 +196,10 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         actor->kawaiType = model->kawaiType;
     }
     if (model->kawaiType > 0) {
-        if (model->kawaiType == 4 || model->kawaiType == 8 || model->kawaiType == 9 || model->kawaiType == 11 ||
-            model->kawaiType == 12) {
+        if (model->kawaiType == KAWAI_COLOR_BELOW_LEVEL || model->kawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
+            model->kawaiType == KAWAI_SPLASH || model->kawaiType == KAWAI_COLOR_GRADIENT ||
+            model->kawaiType == KAWAI_WATER) {
+            // These effects need the parts in the space of the model
             identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 0x1000;
             identity.t[0] = identity.t[1] = identity.t[2] = 0;
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =

@@ -138,9 +138,8 @@ s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle*
         for (triangle = chunk->triangles; triangle < &chunk->triangles[chunk->numTriangles]; triangle++) {
             if (WorldTriangleContains(triangle, v, &triangleHeight)) {
                 ground = GROUND(triangle);
-                if (model != 3 && model != 5 && g_WorldMapId != WORLD_MAP_UNDERWATER) {
-                    distance = triangleHeight - previousHeight > 0 ? triangleHeight - previousHeight
-                                                                   : previousHeight - triangleHeight;
+                if (model != MODEL_HIGHWIND && model != MODEL_TINY_BRONCO && g_WorldMapId != WORLD_MAP_UNDERWATER) {
+                    distance = DISTANCE(triangleHeight, previousHeight);
                 } else {
                     distance = triangleHeight;
                 }

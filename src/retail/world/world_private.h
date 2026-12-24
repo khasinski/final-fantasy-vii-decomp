@@ -6,7 +6,17 @@
 #include <libgpu.h>
 #include <libgte.h>
 
+// The memory of the world map. The textures are only there until they are in the video memory; the packets of the
+// models take their place.
+#define WORLD_TEXTURES 0x80117000 // unpacked from the copy which the field loaded in advance
+#define WORLD_MODEL_PACKETS 0x80117000
+#define WORLD_DATA 0x8013A7CC                      // the file read from the disc, which begins with its size
+#define WORLD_REST_TARGET 0x8013A800               // the models
 #define WORLD_CHARACTER_FILE ((u_long*)0x8014A600) // the model of the leader is unpacked here
+#define WORLD_CHARACTER_PACKETS ((u8*)0x8014FC00)
+#define WORLD_BLOCK_DATA 0x80156000
+#define WORLD_REST_DATA 0x80190000 // the rest of the file, when the field loaded the textures
+#define WORLD_PACKETS_END ((u8*)0x801BD7FF)
 
 typedef struct {
     struct WorldTriangle* tri;
@@ -51,7 +61,16 @@ enum {
 #define NUM_VEHICLE_MODELS 32 // the masks of the models have a bit for each of them
 #define NUM_WORLD_MODELS 43
 #define MODEL_MEMBERS 32 // the members of the party
-enum { KAWAI_NONE = -1, KAWAI_LIGHT = 2, KAWAI_WATER = 12 };
+// WorldActor.kawaiType, the numbers of the effects in the model engine of the field
+enum {
+    KAWAI_NONE = -1,
+    KAWAI_LIGHT = 2,
+    KAWAI_COLOR_BELOW_LEVEL = 4,
+    KAWAI_COLOR_FADE_BELOW_LEVEL = 8,
+    KAWAI_SPLASH = 9,
+    KAWAI_COLOR_GRADIENT = 11,
+    KAWAI_WATER = 12
+};
 // What comes before or after the map. Before it, WORLD_EXIT_TITLE means that a saved game was loaded.
 enum { WORLD_EXIT_FIELD, WORLD_EXIT_BATTLE, WORLD_EXIT_TITLE };
 // g_WorldControlMode

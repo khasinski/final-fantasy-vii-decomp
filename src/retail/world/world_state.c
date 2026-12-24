@@ -64,11 +64,11 @@ void WmUpdateWorldState(void) {
         if (WmFadeIsStopped() != 0) {
             CopyAreaName(WmGetPcEntityWalkmeshRegion());
             WmWriteSavemap();
-            WmAddMutexPriority(3);
+            WmAddMutexPriority(LOADS_PARTY);
             WorldUpdateParty();
             WorldStopDrawing();
             SysMenuShow(0);
-            WmRemoveMutexPriority(3);
+            WmRemoveMutexPriority(LOADS_PARTY);
             WorldSetInputOn(1, INPUT_OFF_MENU);
             WmSyncPartyAndPcModel();
             WorldPrimitivesInit();
