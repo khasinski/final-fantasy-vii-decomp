@@ -32,7 +32,7 @@ struct Debug {
     u_char reverse;
     short w;
     short h;
-    u8 unk8[4];
+    int pending;
     void (*drawSyncCb)();
     DRAWENV draw;
     DISPENV disp;
@@ -370,6 +370,45 @@ void SetDrawMode(DR_MODE* p, int dfe, int dtd, int tpage, RECT* tw) {
     p->code[1] = get_tw(tw);
 }
 
+static __inline__ long Min(long value, long limit) {
+    return value > limit ? limit : value;
+}
+
+void SetDrawEnv(DR_ENV* dr_env, DRAWENV* env) {
+    u_long* packet = (u_long*)dr_env;
+    long count;
+    RECT clear;
+
+    packet[1] = get_cs(env->clip.x, env->clip.y);
+    packet[2] = get_ce(env->clip.w + env->clip.x - 1, env->clip.y + env->clip.h - 1);
+    packet[3] = get_ofs(env->ofs[0], env->ofs[1]);
+    packet[4] = get_mode(env->dfe, env->dtd, env->tpage);
+    packet[5] = get_tw(&env->tw);
+    packet[6] = 0xE6000000;
+    count = 7;
+    if (env->isbg != 0) {
+        clear.x = env->clip.x;
+        clear.y = env->clip.y;
+        clear.w = env->clip.w;
+        clear.h = env->clip.h;
+        clear.w = clear.w < 0 ? 0 : Min(clear.w, *(volatile short*)&info.w - 1);
+        clear.h = clear.h < 0 ? 0 : Min(clear.h, *(volatile short*)&info.h - 1);
+        if ((clear.x & 0x3F) != 0 || (clear.w & 0x3F) != 0) {
+            clear.x -= env->ofs[0];
+            clear.y -= env->ofs[1];
+            packet[count++] = 0x60000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            packet[count++] = *(u_long*)&clear.x;
+            packet[count++] = *(u_long*)&clear.w;
+            clear.x += env->ofs[0];
+            clear.y += env->ofs[1];
+        } else {
+            packet[count++] = 0x02000000 | (env->b0 << 16) | (env->g0 << 8) | env->r0;
+            packet[count++] = *(u_long*)&clear.x;
+            packet[count++] = *(u_long*)&clear.w;
+        }
+    }
+    ((u_char*)packet)[3] = count - 1;
+}
 
 u_long get_mode(int dfe, int dtd, u_short tpage) {
     u_long version = *(volatile u_char*)&info.version;
@@ -380,7 +419,23 @@ u_long get_mode(int dfe, int dtd, u_short tpage) {
     }
 }
 
-#define GPU_MIN(a, b) ((a) < (b) ? (a) : (b))
+u_long get_cs(short x, short y) {
+    x = x < 0 ? 0 : Min(x, *(volatile short*)&info.w - 1);
+    y = y < 0 ? 0 : Min(y, *(volatile short*)&info.h - 1);
+    if ((u_long)(*(volatile u_char*)&info.version - 1) < 2) {
+        return 0xE3000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    }
+    return 0xE3000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+}
+
+u_long get_ce(short x, short y) {
+    x = x < 0 ? 0 : Min(x, *(volatile short*)&info.w - 1);
+    y = y < 0 ? 0 : Min(y, *(volatile short*)&info.h - 1);
+    if ((u_long)(*(volatile u_char*)&info.version - 1) < 2) {
+        return 0xE4000000 | ((y & 0xFFF) << 12) | (x & 0xFFF);
+    }
+    return 0xE4000000 | ((y & 0x3FF) << 10) | (x & 0x3FF);
+}
 
 
 
@@ -434,6 +489,34 @@ int _otc(u_long* ot, int n) {
     return n;
 }
 
+
+int _clr(RECT* rect, u32 color) {
+    rect->w = rect->w < 0 ? 0 : Min(rect->w, *(volatile short*)&info.w - 1);
+    rect->h = rect->h < 0 ? 0 : Min(rect->h, *(volatile short*)&info.h - 1);
+    if ((rect->x & 0x3F) != 0 || (rect->w & 0x3F) != 0) {
+        u_long* restore = &g_GpuClearEnv.code[7];
+        g_GpuClearEnv.tag = ((u_long)restore & 0xFFFFFF) | 0x07000000;
+        g_GpuClearEnv.code[0] = 0xE3000000;
+        g_GpuClearEnv.code[1] = 0xE4FFFFFF;
+        g_GpuClearEnv.code[2] = 0xE5000000;
+        g_GpuClearEnv.code[3] = 0xE6000000;
+        g_GpuClearEnv.code[4] = 0x60000000 | (color & 0xFFFFFF);
+        g_GpuClearEnv.code[5] = *(u_long*)&rect->x;
+        g_GpuClearEnv.code[6] = *(u_long*)&rect->w;
+        *restore = 0x03FFFFFF;
+        g_GpuClearEnv.code[8] = 0xE3000000 | _param(3);
+        g_GpuClearEnv.code[9] = 0xE4000000 | _param(4);
+        g_GpuClearEnv.code[10] = 0xE5000000 | _param(5);
+    } else {
+        g_GpuClearEnv.tag = 0x04FFFFFF;
+        g_GpuClearEnv.code[0] = 0xE6000000;
+        g_GpuClearEnv.code[1] = 0x02000000 | (color & 0xFFFFFF);
+        g_GpuClearEnv.code[2] = *(u_long*)&rect->x;
+        g_GpuClearEnv.code[3] = *(u_long*)&rect->w;
+    }
+    _cwc((u_long*)&g_GpuClearEnv);
+    return 0;
+}
 
 int _dws(RECT* rect, u_long* data) {
     int to_write;
