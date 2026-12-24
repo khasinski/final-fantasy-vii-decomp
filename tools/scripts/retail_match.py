@@ -209,6 +209,25 @@ def infer(text, relocs, target, origin, gp, offset_in_object=0):
     }
 
 
+def infer_beside(code, neighbours, target, info, gp, ranges):
+    """Place a whole object directly behind the file in front of it in sources.txt, or in front of the next one.
+
+    Small library functions often have equal instructions, or too few for a search. The linker of Sony kept the
+    order of the objects, which leaves one place."""
+    text, relocs, _ = code
+    before, after = neighbours
+    starts = [before[1]] if before else []
+    if after:
+        starts.append(after[0] - len(text))
+    for start in starts:
+        try:
+            check_range("main", start, len(text), len(target), ranges)
+            return infer(text, relocs, target[start : start + len(text)], info["origin"] + start, gp)
+        except ValueError:
+            continue
+    raise ValueError("does not fit beside its neighbours")
+
+
 def link(obj, entry, output_path=None, *, check_rodata=False):
     """Link the code of an object at the addresses of a map entry and return it.
 
@@ -944,6 +963,64 @@ def not_in_maps(files, plans):
     return {part: names for part, names in missing.items() if names}
 
 
+def place_beside(pending, sources, plan, manifest, occupied, totals, results):
+    """Whole objects of the libraries that the search did not find. Repeated, because each one can lead to the next."""
+    info = manifest["modules"]["main"]
+    target = load_module(info)
+    spans = {}
+    for source, entry in plan["units"].items():
+        if "psxsdk" in Path(source).parts:
+            start = int(entry["addresses"][".text"], 16) - info["origin"]
+            spans[source] = start, start + entry["size"]
+    ranges = occupied.setdefault("main", [])
+    order = [source for source in sources if "psxsdk" in Path(source).parts]
+    found = True
+    while found:
+        found = False
+        for item in list(pending):
+            source, obj, _ = item
+            if source not in order:
+                continue
+            i = order.index(source)
+            neighbours = [
+                spans.get(order[k]) if 0 <= k < len(order) else None for k in (i - 1, i + 1)
+            ]
+            code = object_code(obj)
+            try:
+                entry = infer_beside(code, neighbours, target, info, manifest["gp"], ranges)
+                start = int(entry["addresses"][".text"], 16) - info["origin"]
+                size = entry["size"]
+                if link(obj, entry) != target[start : start + size]:
+                    continue
+                check_jump_tables(
+                    jump_tables(obj), [(0, size)], entry["addresses"], target, info["origin"]
+                )
+            except ValueError:
+                continue
+            pending.remove(item)
+            found = True
+            spans[source] = start, start + size
+            ranges.append(spans[source])
+            plan["units"][source] = entry
+            totals["main"] += size
+            results.append(matched_file(source, "main", start, size, code[2], size))
+
+
+def matched_file(source, module, start, length, functions, size):
+    """Index symbols within a full match for source navigation. Count the bytes once."""
+    return {
+        "source": source,
+        "module": module,
+        "offset": hex(start),
+        "bytes": length,
+        "symbols": {
+            name: [off, n]
+            for name, (off, n) in sorted(functions.items(), key=lambda item: item[1])
+            if off + n <= size
+        },
+    }
+
+
 def run(version, manifest, action):
     folder = Path("build") / version
     reviewed = address_map(version)
@@ -1031,23 +1108,11 @@ def run(version, manifest, action):
             plan["units"][source] = entry
         length = disc_size(info, start, size)
         totals[module] += length
-        # Index symbols within a full match for source navigation. Count the bytes once.
         funcs = (code if discover_mode else object_code(obj))[2]
-        results.append(
-            {
-                "source": source,
-                "module": module,
-                "offset": hex(start),
-                "bytes": length,
-                "symbols": {
-                    name: [off, n]
-                    for name, (off, n) in sorted(
-                        funcs.items(), key=lambda item: item[1]
-                    )
-                    if off + n <= size
-                },
-            }
-        )
+        results.append(matched_file(source, module, start, length, funcs, size))
+
+    if discover_mode:
+        place_beside(pending, sources, plan, manifest, occupied, totals, results)
 
     # Full sections always take precedence, regardless of source order.
     for source, obj, entry in pending:

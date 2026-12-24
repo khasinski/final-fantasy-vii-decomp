@@ -92,7 +92,8 @@ make diff FUNC=BattleDrawModel                     # compare one function, instr
 The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
 `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
 Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
-as C or as one of the handwritten modules in `configs/retail/assembly.txt`. Sony's library in the EXE is not covered.
+as C or as one of the handwritten modules in `configs/retail/assembly.txt`. Of Sony's library in the EXE, the files in
+`src/retail/main/psxsdk` are covered; [their origin](docs/sdk-sources.md) is listed.
 Every file is compared at its address; no complete executable or overlay is linked. The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
@@ -198,6 +199,9 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    the existing coverage. A file that is missing did not match. Discovery prefers complete object sections. Where a
    section differs, it looks for unique aligned ELF functions of at least 32 bytes. Both need at least 24 fixed bytes
    before relocation. An effect only matches as a complete file.
+   Many files of Sony's library are too short or too similar for that search. `sources.txt` has them in the order of
+   the executable, and a complete file that was not found is tried directly behind the file in front of it, or in
+   front of the next one.
 3. Read the lines `Contradiction in the names`: the bytes are equal, but the code uses a name for another address than
    that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
    the reference checkout. `.venv/bin/python tools/scripts/check_data_names.py` looks at the names in tables of

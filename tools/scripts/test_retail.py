@@ -67,6 +67,7 @@ from retail_match import (
     fixed_bytes,
     function_addresses,
     infer,
+    infer_beside,
     infer_whole,
     jump_tables,
     link,
@@ -263,6 +264,29 @@ class RetailTests(unittest.TestCase):
             infer(source, rel, target, 0x800A0000, 0)
         with self.assertRaisesRegex(ValueError, "unpaired"):
             infer(source[4:8], [(0, 6, 1, "x", 0)], target, 0x800A0000, 0)
+
+    def test_library_file_beside_its_neighbours(self):
+        # The same function three times: only the place beside a neighbour tells them apart.
+        text = struct.pack("<8I", *range(1, 7), 0x03E00008, 0)
+        code = (text, [], {"f": (0, 32)})
+        first = 0x800  # behind the header of the executable
+        target = bytes(first) + text * 3 + bytes(32)
+
+        def place(before, after, taken=()):
+            neighbours = [n and (first + n[0], first + n[1]) for n in (before, after)]
+            ranges = [(first + a, first + b) for a, b in taken]
+            entry = infer_beside(code, neighbours, target, {"origin": 0x80010000}, 0, ranges)
+            return entry["addresses"][".text"]
+
+        self.assertEqual(place((0, 32), None), "0x80010820")
+        self.assertEqual(place(None, (96, 128)), "0x80010840")
+        for args in (
+            (None, None),
+            ((64, 96), None),  # other instructions behind it
+            ((0, 32), None, [(32, 64)]),  # taken by another file
+        ):
+            with self.assertRaisesRegex(ValueError, "beside"):
+                place(*args)
 
     def test_function_filter(self):
         body = bytes(range(32))
