@@ -18,7 +18,7 @@ extern MagicDustEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicDust;
 extern MATRIX g_MagicDustMatrix;
 
-// Dust that shoots up from the ground, slows down and fades from its fourth frame on.
+// Dust that shoots up from the ground, slows down and fades in its last frames.
 void MagicDrawDust(void) {
     MagicDustEffect* effect = CURRENT_EFFECT;
 

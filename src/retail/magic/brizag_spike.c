@@ -6,7 +6,7 @@
 
 extern s32 g_MagicSpikeModel[];
 
-// The spike points at the target and stands back from it by its length.
+// The spike points at the target and is still `length` away from it.
 #define PLACE_SPIKE()                                                                                                  \
     angles.vx = effect->angles[0];                                                                                     \
     angles.vy = effect->angles[1];                                                                                     \

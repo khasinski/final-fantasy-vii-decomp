@@ -1,6 +1,6 @@
 // Included by bushin2_pool.c and pink_start.c.
 
-// Draws the drops until the flash is over.
+// Draws the drops until the attack is over.
 void MagicUpdateDrops(void) {
     EffectPosSlot* effect = (EffectPosSlot*)CURRENT_EFFECT;
     MagicDrop* drop = g_MagicDrops;
