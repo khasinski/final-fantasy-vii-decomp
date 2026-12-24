@@ -180,7 +180,7 @@ u8 g_ItemMenuLabels[][TAB_LABEL_SIZE] = {
     _S(""),
 };
 #endif
-s32 g_ItemMenuFlag = 0;
+s32 g_ItemMenuFlag = 0; // unused in the original
 MenuRect g_ItemMenuWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 364, 24},
@@ -1222,7 +1222,7 @@ s32 ITEMMENU_Update(s32 frame) {
     case ITEMMENU_SCREEN_ARRANGE_SELECT:
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
-            if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == 0) {
+            if (g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row == ITEM_ARRANGE_CUSTOMIZE) {
                 SysMenuSetCursorMovement(&g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_CUSTOM], 0, 0, ITEM_COLUMNS, 10,
                                          0, 0, ITEM_COLUMNS, ITEM_ROWS, 0, 0, ITEM_COLUMNS == 1 ? 0 : 2, 0, 0);
                 g_ItemMenuSwapStep = 0;

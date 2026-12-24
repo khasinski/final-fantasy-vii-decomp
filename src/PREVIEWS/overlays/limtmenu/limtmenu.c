@@ -37,7 +37,7 @@ extern u8 g_LimitLevelLabel[];
 #define LIMIT_CONFIRM_NEXT_X 14
 #endif
 
-s32 g_LimitFlag = 0;
+s32 g_LimitFlag = 0; // unused in the original
 // by limit command id
 AttackData g_LimitAttackData[128] = {
     {255, 255, 0, 255, 0, -1, {50, 50}, 19, 0, 17, 48, 255, 255, 255, 255, 0xFFFFFFFF, 0, 65535},
@@ -169,7 +169,7 @@ AttackData g_LimitAttackData[128] = {
     {255, 255, 255, 255, 65535, -1, {65535, 65535}, 255, 255, 255, 255, 255, 255, 255, 255, 0xFFFFFFFF, 65535, 65535},
     {255, 255, 255, 255, 65535, -1, {65535, 65535}, 255, 255, 255, 255, 255, 255, 255, 255, 0xFFFFFFFF, 65535, 65535},
 };
-u8 g_LimitEmptyText[4] = {255, 0, 0, 0};
+u8 g_LimitEmptyText[4] = {255, 0, 0, 0}; // unused in the original
 #ifdef LIMIT_TEXT_SIZE
 #include "../../../retail/limtmenu/labels.inc"
 #else

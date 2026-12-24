@@ -470,7 +470,7 @@ SavePartyMember g_InitialCharacters[12] = {
         0xFFFFFFFF,
     },
 };
-u8 g_NameEmptyText[4] = {255, 0, 0, 0};
+u8 g_NameEmptyText[4] = {255, 0, 0, 0}; // unused in the original
 s32 g_CheatMagicMateria[21] = {
     49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 64, 65, 68, 69, 70, 71, 72,
 };

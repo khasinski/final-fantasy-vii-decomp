@@ -106,7 +106,7 @@ u8 g_EquipText[24][14] = {
     _S("うんこ"),
 };
 #endif
-s32 g_EquipColor[3] = {0, 0, 0xFF00};
+s32 g_EquipColor[3] = {0, 0, 0xFF00}; // unused in the original
 MenuRect g_EquipWindows[5] = {
     {0, 5, 364, 56},
     {0, 61, 364, 24},
@@ -205,13 +205,13 @@ u8 g_MateriaInfoBuffer[128];
 MenuTable g_MateriaMenuTables[16];
 #endif
 s32 g_MateriaPartySlot;
-u8 g_MateriaWork[4];
+u8 g_MateriaWork[4]; // unused in the original
 s32 g_MateriaSelectedId;
 s32 g_MateriaFrame;
 SavePartyMember* g_MateriaParty;
 ActiveCharCommandMenu* g_MateriaCommands;
 MenuScrollbar g_MateriaScrollbar;
-u8 g_MateriaBuffer[32916];
+u8 g_MateriaBuffer[32916]; // unused in the original
 
 static void EquipPlaySfx(u16 id) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
@@ -287,6 +287,7 @@ static void EquipBuildItemList(s32 kind) {
             item = Savemap.inventory[i];
             if (item != INV_EMPTY) {
                 id = INV_ID(item);
+                // Original checks +64 instead of NUM_ACCESSORIES (32); harmless for valid item ids.
                 if (id >= INV_TYPE_ACCESSORY_START && id < INV_TYPE_ACCESSORY_START + 64) {
                     id -= INV_TYPE_ACCESSORY_START;
                     if ((g_AccessoryTable[id].equipMask >> Savemap.partyID[g_EquipPartySlot]) & 1) {
@@ -677,8 +678,8 @@ s32 EQIPMENU_Update(s32 frame) {
                     g_EquipChanged = 1;
                     equipmentValue += INV_TYPE_WEAPON_START;
                     item += INV_TYPE_WEAPON_START;
-                    for (n = 0; n < 8; n++) {
-                        if (slots[n] == 0 && chars[id].materia_weapon[n] != MATERIA_EMPTY) {
+                    for (n = 0; n < NUM_MATERIA_ROW; n++) {
+                        if (slots[n] == SLOT_NONE && chars[id].materia_weapon[n] != MATERIA_EMPTY) {
                             SysResetObtainedMateria();
                             SysAddMateriaReplacingLowest(chars[id].materia_weapon[n]);
                             SysResetObtainedMateria();
@@ -694,8 +695,8 @@ s32 EQIPMENU_Update(s32 frame) {
                     equipmentValue += INV_TYPE_ARMOR_START;
                     item += INV_TYPE_ARMOR_START;
                     slots = GetPartySlotArmorMateriaSlots(g_EquipPartySlot);
-                    for (n = 0; n < 8; n++) {
-                        if (slots[n] == 0 && chars[id].materia_armor[n] != MATERIA_EMPTY) {
+                    for (n = 0; n < NUM_MATERIA_ROW; n++) {
+                        if (slots[n] == SLOT_NONE && chars[id].materia_armor[n] != MATERIA_EMPTY) {
                             SysResetObtainedMateria();
                             SysAddMateriaReplacingLowest(chars[id].materia_armor[n]);
                             SysResetObtainedMateria();
@@ -814,7 +815,7 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
     SysMenuDrawTexturedRect(x + 21, y + 18, 216, 0, 4, 8, 1, 0);
 }
 
-static void MateriaSwapBounds(s32* a, s32* b) {
+static void SwapU16(s32* a, s32* b) {
     s32 t = *a;
 
     *a = *b;
@@ -864,8 +865,8 @@ static s32 MateriaQuicksort(s32* items, u32 count, SortCmp cmp, SortSwap swap) {
             j--;
         }
         if (lo < j && i < count && j - lo < count - i) {
-            MateriaSwapBounds(&j, &count);
-            MateriaSwapBounds(&lo, &i);
+            SwapU16(&j, &count);
+            SwapU16(&lo, &i);
         }
         if (j > lo) {
             lows[depth] = lo;
@@ -885,7 +886,7 @@ static s32 MateriaQuicksort(s32* items, u32 count, SortCmp cmp, SortSwap swap) {
     return 1;
 }
 
-static void MateriaSwap(s32* a, s32* b) {
+static void SwapS32(s32* a, s32* b) {
     s32 t = *a;
 
     *a = *b;
@@ -939,17 +940,19 @@ static s32 MateriaSign(s32 x) {
     return 0;
 }
 
+#define SORT_KEY_EMPTY_SLOT 20000
+
 static s32 MateriaCompareByType(s16 a, s16 b, s32** items) {
     s16 typeA;
     s16 typeB;
 
     if ((*items)[a] == MATERIA_EMPTY) {
-        typeA = 20000;
+        typeA = SORT_KEY_EMPTY_SLOT;
     } else {
         typeA = SysMenuGetMateriaColor((*items)[a]);
     }
     if ((*items)[b] == MATERIA_EMPTY) {
-        typeB = 20000;
+        typeB = SORT_KEY_EMPTY_SLOT;
     } else {
         typeB = SysMenuGetMateriaColor((*items)[b]);
     }
@@ -965,7 +968,7 @@ typedef s16 MateriaSortIndex;
 #endif
 
 static void MateriaSwapSlots(MateriaSortIndex a, MateriaSortIndex b, s32** items) {
-    MateriaSwap(&(*items)[a], &(*items)[b]);
+    SwapS32(&(*items)[a], &(*items)[b]);
 }
 
 static void MateriaArrange(s32 mode) {
@@ -1826,7 +1829,7 @@ s32 MATERIA_Update(s32 frame) {
                 slots = GetPartySlotArmorMateriaSlots(g_MateriaPartySlot);
                 break;
             }
-            if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != 0 && locked == 0) {
+            if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != SLOT_NONE && locked == 0) {
                 MateriaPlaySfx(SFX_MENU_CURSOR_MOVE);
                 g_MateriaState = MATERIA_STATE_INVENTORY;
             } else {
@@ -1839,7 +1842,7 @@ s32 MATERIA_Update(s32 frame) {
             switch (g_MateriaMenuTables[MATERIA_STATE_SLOT].row) {
             case MATERIA_SLOTS_WEAPON:
                 slots = GetPartySlotWeaponMateriaSlots(g_MateriaPartySlot);
-                if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != 0 && locked == 0) {
+                if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != SLOT_NONE && locked == 0) {
                     s32 m =
                         g_MateriaParty[g_MateriaCharId].materia_weapon[g_MateriaMenuTables[MATERIA_STATE_SLOT].column];
                     if (m != MATERIA_EMPTY) {
@@ -1864,7 +1867,7 @@ s32 MATERIA_Update(s32 frame) {
                 break;
             case MATERIA_SLOTS_ARMOR:
                 slots = GetPartySlotArmorMateriaSlots(g_MateriaPartySlot);
-                if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != 0 && locked == 0) {
+                if (slots[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] != SLOT_NONE && locked == 0) {
                     s32 m =
                         g_MateriaParty[g_MateriaCharId].materia_armor[g_MateriaMenuTables[MATERIA_STATE_SLOT].column];
                     if (m != MATERIA_EMPTY) {
@@ -1999,7 +2002,7 @@ s32 MATERIA_Update(s32 frame) {
             case 2:
 #endif
                 MateriaPlaySfx(SFX_MENU_EQUIP);
-                for (i = 0; i < 8; i++) {
+                for (i = 0; i < NUM_MATERIA_ROW; i++) {
                     m = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_MateriaPartySlot]]].materia_weapon[i];
                     if (m != MATERIA_EMPTY && m != SysMenuAddMateria(m)) {
                         Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_MateriaPartySlot]]].materia_weapon[i] =

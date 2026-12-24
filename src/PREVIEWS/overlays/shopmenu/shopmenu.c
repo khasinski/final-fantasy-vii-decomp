@@ -1226,7 +1226,7 @@ u8 g_ShopMateriaDiscardText[3][16] = {
     _S("はい"),
     _S("いいえ"),
 };
-u8 g_ShopMateriaLockedText[16] = _S("セフィロス「・・・・・・」");
+u8 g_ShopMateriaLockedText[16] = _S("セフィロス「・・・・・・」"); // unused in the original
 #include "../materia_labels.inc"
 #endif
 #undef g_MateriaText
@@ -1372,7 +1372,7 @@ ShopPrices* g_ShopPrices;
 s32 g_ShopId;
 s32 g_ShopTitleId;
 s32 g_ShopMessageSet;
-s32 g_ShopFlag;
+s32 g_ShopFlag; // write-only, unused in the original
 s32 g_ShopFadeState;
 s32 g_ShopBuffer;
 OT_TYPE* g_ShopOt;
@@ -1382,7 +1382,7 @@ DRAWENV g_ShopDrawEnv[2];
 DISPENV g_ShopDispEnv[2];
 MenuTable g_ShopMenuTables[10]; // by ShopState
 MenuScrollbar g_ShopScrollbar;
-u8 g_ShopWork[16];
+u8 g_ShopWork[16]; // unused in the original
 u_long g_ShopFontVramBackup[FONT_BACKUP_WORDS];
 u_long g_ShopAvatarVramBackup[AVATAR_BACKUP_WORDS];
 u_long g_ShopClutBackup[384];
@@ -2003,7 +2003,7 @@ static s32 ShopUpdate(s32 frame) {
             }
         }
         g_ShopScrollbar.visibleRows = 10;
-        g_ShopScrollbar.totalRows = 200;
+        g_ShopScrollbar.totalRows = MAX_MATERIA_COUNT;
         g_ShopScrollbar.topRow = g_ShopMenuTables[SHOP_STATE_SELL_MATERIA].rowOffset;
         g_ShopScrollbar.track.x = 352;
         g_ShopScrollbar.track.y = 97;
@@ -2307,7 +2307,7 @@ static s32 ShopUpdate(s32 frame) {
         setRECT(&rect, 0, 5, 364, 219);
         SysMenuSetDrawenv(&g_ShopDrawEnv[g_ShopBuffer], &rect);
         g_ShopScrollbar.visibleRows = 10;
-        g_ShopScrollbar.totalRows = 160;
+        g_ShopScrollbar.totalRows = MAX_INVENTORY_COUNT / 2;
         g_ShopScrollbar.topRow = g_ShopMenuTables[SHOP_STATE_SELL_ITEM].rowOffset;
         g_ShopScrollbar.track.x = 352;
         g_ShopScrollbar.track.y = 53;
@@ -2533,8 +2533,8 @@ static s32 ShopUpdate(s32 frame) {
         if (g_Pad0KeysPressed & PAD_CIRCLE) {
             PlaySfx(SFX_MENU_CURSOR_MOVE);
             if (SHOP_CHOICE(SHOP_STATE_SELL) != 0) {
-                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1, 200, 0, 0, 0,
-                                         0, 0);
+                SysMenuSetCursorMovement(&g_ShopMenuTables[SHOP_STATE_SELL_MATERIA], 0, 0, 1, 10, 0, 0, 1,
+                                         MAX_MATERIA_COUNT, 0, 0, 0, 0, 0);
                 g_ShopState = SHOP_STATE_SELL_MATERIA;
             } else {
                 g_ShopState = SHOP_STATE_SELL_ITEM;

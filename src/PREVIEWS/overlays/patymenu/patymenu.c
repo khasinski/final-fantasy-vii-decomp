@@ -10,7 +10,7 @@ char* g_PatyPortraitFiles[14] = {
     "x:\\master\\menu\\data\\aya.tim",    "x:\\master\\menu\\data\\choco.tim",
 };
 s32 g_PatyCursor; // selected party slot
-u8 g_PatyBuffer[4916];
+u8 g_PatyBuffer[4916]; // unused in the original
 u_long g_PatyFontVramBackup[FONT_BACKUP_WORDS];
 u_long g_PatyAvatarVramBackup[AVATAR_BACKUP_WORDS + CLUT_BACKUP_WORDS];
 

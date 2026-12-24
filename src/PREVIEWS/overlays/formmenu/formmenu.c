@@ -103,12 +103,12 @@ MenuRect g_FormWindows[4] = {
     {174, 81, 190, 143},
 };
 // The command window and gauge colors of the status menu, not used here
-MenuRect g_FormCommandWindow[8] = {
+MenuRect g_FormCommandWindow[8] = { // unused in the original
     {0, 0, 0, 56},
     {0, 0, 251, 56},
     {0, 0, 69, 56},
 };
-u8 g_FormGaugeColors[8][3] = {
+u8 g_FormGaugeColors[8][3] = { // unused in the original
     {0, 0, 128},
     {128, 0, 128},
     {128, 0, 0},
@@ -124,7 +124,7 @@ OT_TYPE g_FormOtags[2];
 MenuTable g_FormMenuTables[3];
 DRAWENV g_FormDrawEnv[2];
 DISPENV g_FormDispEnv[2];
-u8 g_FormWorkBuffer[4608];
+u8 g_FormWorkBuffer[4608]; // unused in the original
 u8 g_FormReserve[NUM_CHARACTERS];
 s32 g_FormPickStep;   // 1 when the first character of a swap is chosen
 s32 g_FormStandalone; // opened by a field script, not from the main menu
@@ -134,7 +134,7 @@ u8 g_FormFirstChar;
 u8* g_FormFirstSlot; // entry of the party or of g_FormReserve
 u8 g_FormSecondChar;
 u8* g_FormSecondSlot;
-u8 g_FormWork[16];
+u8 g_FormWork[16]; // unused in the original
 u_long g_FormFontVramBackup[FONT_BACKUP_WORDS * 2];
 u_long g_FormAvatarVramBackup[AVATAR_BACKUP_WORDS * 2];
 u_long g_FormClutBackup[CLUT_BACKUP_WORDS * 2];

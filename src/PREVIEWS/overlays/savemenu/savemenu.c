@@ -37,7 +37,7 @@ MenuRect g_SaveConfirmWindow = {82, 86, 201, 47};
 #else
 MenuRect g_SaveConfirmWindow = {104, 86, 156, 47};
 #endif
-u8 g_SaveFlags[4] = {0, 0, 0, 0};
+u8 g_SaveFlags[4] = {0, 0, 0, 0}; // unused in the original
 u8 buster_tim[] = {
 #include "savemenu/buster_tim.inc"
 };
@@ -102,8 +102,8 @@ u8 save_icon_tims[] = {
 #include "savemenu/save_icon_tims.inc"
 };
 s32 g_TitleResult;
-u8 g_SaveWork[4];
-s32 g_SaveScanCount;
+u8 g_SaveWork[4]; // unused in the original
+s32 g_SaveScanCount; // write-only, unused in the original
 s32 g_SaveTimer;
 s32 g_SaveScanInitial;
 s32 g_SaveScanFileIndex;

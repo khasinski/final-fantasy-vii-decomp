@@ -95,7 +95,7 @@ MenuRect wnd_slot_window_rect[3] = {
     {0, 0, 364, 64},
 };
 MenuRect wnd_select_slot_rect = {150, 93, 64, 32};
-u8 g_TitleSlotDefault[20] = {
+u8 g_TitleSlotDefault[20] = { // unused in the original
     0, 0, 0, 0, 0, 0, 0, 0, 254, 255, 255, 255, 255, 255, 255, 255, 254, 255, 255, 255,
 };
 #ifdef MENU_LOCALIZED
@@ -121,11 +121,11 @@ OT_TYPE* g_TitleOrderingTable[2][4];
 MenuTable g_TitleMenuTables[10];
 DRAWENV g_TitleDrawEnv[2];
 DISPENV g_TitleDispEnv[2];
-s32 g_TitleScanCount;
+s32 g_TitleScanCount; // write-only, unused in the original
 s32 g_TitleTimer;
 s32 g_TitleScanInitial;
 s32 g_TitleScanFileIndex;
-u8 g_TitleWork[8];
+u8 g_TitleWork[8]; // unused in the original
 
 static void PlaySfx(u16 soundId) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
