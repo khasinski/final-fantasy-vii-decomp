@@ -21,7 +21,8 @@ typedef struct {
 #define SCREEN_H 240
 #define HALF_W (SCREEN_W / 2)
 #define HALF_H (SCREEN_H / 2)
-#define BUFFER_1_Y 232 // where the second frame buffer starts, below the 232 lines of the first
+#define VIEW_H 232        // lines of the screen that show the map
+#define BUFFER_1_Y VIEW_H // where the second frame buffer starts, right below the first
 
 // Moves the drawing offset of one layer, with the shaking of the screen, for one of the two frame buffers.
 #define MOVE_LAYER(envs, buffer, data, packet, x, y)                                                                   \
@@ -52,8 +53,8 @@ s16 g_FieldBgAnimatedDrawModeCount;
 
 void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntry* anim, DR_MODE* mode) {
     s16* record;
-    FieldBgTile16* layer1;
-    FieldBgAnimatedTile16* layer2;
+    FieldBgTile16* layer0;
+    FieldBgAnimatedTile16* layer1;
     u16* texturePages;
     u16 spriteCount = 0;
     u16 largeSpriteCount = 0;
@@ -62,7 +63,7 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
     g_FieldBgSpriteToDrawModeOffset = 0;
     g_FieldBgAnimatedDrawModeCount = 0;
     record = (*g_FieldTilemap)->data;
-    layer1 = (FieldBgTile16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer1Offset);
+    layer0 = (FieldBgTile16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer0Offset);
     texturePages = (u16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->texturePageOffset);
     for (;; record += 3) {
         s32 type = record[0];
@@ -75,48 +76,48 @@ void FieldBackgroundInitPackets(SPRT_16* sprite16, SPRT* sprite, FieldBgAnimEntr
             g_FieldBgSpriteToDrawModeOffset++;
             mode++;
         } else {
-            for (count = record[2]; count; layer1++, sprite16++, anim++, --count, spriteCount++) {
+            for (count = record[2]; count; layer0++, sprite16++, anim++, --count, spriteCount++) {
                 SetSprt16(sprite16);
                 SetShadeTex(sprite16, 1);
                 SetSemiTrans(sprite16, 0);
                 setRGB0(sprite16, 128, 128, 128);
-                setXY0(sprite16, layer1->x, layer1->y);
-                setUV0(sprite16, layer1->u, layer1->v);
-                sprite16->clut = layer1->clut;
+                setXY0(sprite16, layer0->x, layer0->y);
+                setUV0(sprite16, layer0->u, layer0->v);
+                sprite16->clut = layer0->clut;
             }
         }
     }
     g_FieldBgSpriteToDrawModeOffset = spriteCount - g_FieldBgSpriteToDrawModeOffset;
 
-    layer2 = (FieldBgAnimatedTile16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer2Offset);
+    layer1 = (FieldBgAnimatedTile16*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer1Offset);
     for (;; record += 3) {
         s32 type = record[0];
         if (type == BG_RECORD_END) {
             record++;
             break;
         }
-        for (count = record[2]; count; --count, layer2++, sprite16++, anim++, spriteCount++) {
-            SetDrawMode(mode, 0, 1, layer2->tpage, NULL);
+        for (count = record[2]; count; --count, layer1++, sprite16++, anim++, spriteCount++) {
+            SetDrawMode(mode, 0, 1, layer1->tpage, NULL);
             g_FieldBgAnimatedDrawModeCount++;
             SetSprt16(sprite16);
             SetShadeTex(sprite16, 1);
             mode++;
-            if (!(layer2->parameter & BG_SEMI_TRANS)) {
+            if (!(layer1->parameter & BG_SEMI_TRANS)) {
                 SetSemiTrans(sprite16, 0);
             } else {
                 SetSemiTrans(sprite16, 1);
             }
             // The texture is drawn unshaded, so the color can keep the depth.
-            setRGB0(sprite16, layer2->depth, layer2->depth >> 8, 128);
-            setXY0(sprite16, layer2->tile.x, layer2->tile.y);
-            setUV0(sprite16, layer2->tile.u, layer2->tile.v);
-            sprite16->clut = layer2->tile.clut;
-            anim->parameter = layer2->parameter;
-            anim->state = layer2->state;
+            setRGB0(sprite16, layer1->depth, layer1->depth >> 8, 128);
+            setXY0(sprite16, layer1->tile.x, layer1->tile.y);
+            setUV0(sprite16, layer1->tile.u, layer1->tile.v);
+            sprite16->clut = layer1->tile.clut;
+            anim->parameter = layer1->parameter;
+            anim->state = layer1->state;
         }
     }
     g_FieldBg16SpriteCount = spriteCount;
-    g_FieldBgBigTiles = (FieldBgTile*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layer3Offset);
+    g_FieldBgBigTiles = (FieldBgTile*)((u8*)*g_FieldTilemap + (*g_FieldTilemap)->layers23Offset);
 
     for (;; record += 3) {
         s32 type = record[0];
@@ -341,7 +342,7 @@ s32 FieldCalcEaseInOut(s32 start, s32 target, s32 duration, s32 step) {
     u8 angle;
     s32 delta;
 
-    angle = (step << 12) / duration / 32 + 128;
+    angle = (step << 12) / duration / 32 + FULL_TURN / 2;
     delta = target - start;
     start += (FieldEntityGetDirVectorY(angle) + 4096) * delta / 8192;
     return start;
@@ -622,6 +623,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             case OMODE_INSTANT:
                 break;
             case OMODE_LINEAR:
+                // viewOffset is a u16, but the code cuts it to a byte.
                 g_FieldState.viewOffset =
                     (u8)FieldCalcLinearStep(g_FieldState.viewOffsetStart, g_FieldState.viewOffsetTarget,
                                             g_FieldState.viewOffsetNumSteps, g_FieldState.viewOffsetCurrentStep);
@@ -645,7 +647,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             pos.vx = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosX) + g_FieldEntity[g_PlayerModelId].OffsetX;
             pos.vy = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosY) + g_FieldEntity[g_PlayerModelId].OffsetY;
             pos.vz = FROM_FIXED(g_FieldEntity[g_PlayerModelId].PosZ) + g_FieldEntity[g_PlayerModelId].OffsetZ +
-                     ((g_FieldState.currentFieldScale * 128) >> 9);
+                     ((g_FieldState.currentFieldScale * 128) >> 9); // 9 bits: FIELD_SCALE_ONE is 512
             FieldCalcWorldToScreenPos(&pos, &screenPos);
             g_PosCursorX = screenPos.vx + g_CameraCenterX;
             g_PosCursorY = screenPos.vy + g_CameraCenterY;
@@ -701,15 +703,15 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             g_FieldBgSourceOffsets.layer01.vx =
                 screenPos.vx + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
             g_FieldBgSourceOffsets.layer01.vy =
-                screenPos.vy + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+                screenPos.vy + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             g_FieldBgSourceOffsets.layer2.vx =
                 layer2ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
             g_FieldBgSourceOffsets.layer2.vy =
-                layer2ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+                layer2ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             g_FieldBgSourceOffsets.layer3.vx =
                 layer3ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
             g_FieldBgSourceOffsets.layer3.vy =
-                layer3ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+                layer3ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             return;
         }
         layer2ParallaxScrollX = ((-g_CameraScrollX * g_FieldTriggers->layer2ParallaxFactorX) >> 8) +
@@ -760,15 +762,15 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
         g_FieldBgSourceOffsets.layer01.vx =
             SCREEN_W - g_CameraScrollX - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
         g_FieldBgSourceOffsets.layer01.vy =
-            BUFFER_1_Y - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            VIEW_H - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         g_FieldBgSourceOffsets.layer2.vx =
             layer2ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
         g_FieldBgSourceOffsets.layer2.vy =
-            layer2ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            layer2ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         g_FieldBgSourceOffsets.layer3.vx =
             layer3ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
         g_FieldBgSourceOffsets.layer3.vy =
-            layer3ParallaxScrollY + BUFFER_1_Y - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            layer3ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         return;
     }
     if (g_FieldState.movieCamDisabled == 1) {

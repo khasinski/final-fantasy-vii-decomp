@@ -1925,7 +1925,7 @@ static s32 ShopUpdate(s32 frame) {
                     SysMenuDrawSingleFontLetter(i * 166 + SHOP_ITEM_TIMES_X,
                                                 j * 16 +
                                                     ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 60),
-                                                FONT_TIMES, color);
+                                                FONT_COLON, color);
                     SysMenuDrawDigitsWithoutLeadingZeroes(
                         i * 166 + SHOP_ITEM_COUNT_X,
                         j * 16 + ShopAdd(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].scrollAnimY * 4, 59), count, 3, color);

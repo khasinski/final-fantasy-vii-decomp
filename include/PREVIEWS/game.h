@@ -1484,7 +1484,7 @@ typedef struct {
     u16 layer2ScrollYSpeed;
     u16 layer3ScrollXSpeed;
     u16 layer3ScrollYSpeed;
-    // Can be overridden by BGPDH.
+    // Can be overridden by BGDPH.
     u16 layer3Depth; // Default: 1.
     u16 layer2Depth; // Default: 4095.
     // Bit fields that define which walk mesh triangles
@@ -1610,8 +1610,7 @@ extern s32 g_BattleLoadFlags;
 extern OT_TYPE* g_CurrentOT;
 extern struct BattleCurrentAction* g_CurrentAction;
 extern DRAWENV g_MenuDrawEnvs[2];
-extern u8 g_FieldMusicLock; // MUSIC/FMUSC skip the sound engine while nonzero
-                            // (set by the MULCK opcode)
+extern u8 g_FieldMusicLock; // set by the opcode MULCK: the other music opcodes do not reach the sound engine
 extern u8 g_DebugStepRequest;
 extern u8 g_MovieLock;
 extern u8 g_EntityToLine[48];

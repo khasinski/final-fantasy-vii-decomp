@@ -8,7 +8,7 @@
 
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
-// The places and texture pages of the MIM and the scanlines are only written.
+// The place and size of the palette, the texture pages and the scanlines are only written.
 u_long* g_MimPaletteData;
 u32 g_MimPaletteBlockSize;
 u16 g_MimPaletteX;
@@ -70,7 +70,7 @@ s32 FieldMainLoop(void) {
     g_FieldMovieJustEnded = 0;
     g_FieldMoviePlayed = 0;
     g_PlayerSlipDisabled = 0;
-    g_FieldPreloadState = 0;
+    g_FieldPreloadState = PRELOAD_NONE;
 
     while (1) {
         if (!displayDelay) {

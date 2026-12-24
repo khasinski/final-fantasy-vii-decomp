@@ -789,7 +789,7 @@ void BattleMenuDrawItems(void) {
 
             BattleMenuDrawItemIcon(47, anim * 4 + iconY, items[index].id, 0);
             y = i * 16 + 8;
-            SysMenuDrawSingleFontLetter(183, anim * 4 + y, FONT_TIMES, color);
+            SysMenuDrawSingleFontLetter(183, anim * 4 + y, FONT_COLON, color);
             SysMenuDrawDigitsWithoutLeadingZeroes(189, anim * 4 + y, items[index].count, 2, color);
         }
     }
@@ -855,7 +855,7 @@ void BattleMenuDrawItems(void) {
                 s32 y = i * 16 + 8;
 
                 BattleMenuDrawItemIcon(j * 154 + 22, offsetY + iconY, items[index].id, 0);
-                SysMenuDrawSingleFontLetter(j * 154 + 128, offsetY + y, FONT_TIMES, color);
+                SysMenuDrawSingleFontLetter(j * 154 + 128, offsetY + y, FONT_COLON, color);
                 SysMenuDrawDigitsWithoutLeadingZeroes(j * 154 + 134, offsetY + y, items[index].count, 2, color);
             }
         }

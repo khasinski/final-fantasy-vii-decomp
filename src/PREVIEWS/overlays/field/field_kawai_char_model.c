@@ -131,8 +131,6 @@ enum { KAWAI_START, KAWAI_RUN, KAWAI_STOP };
     direction.m[2][2] = KAWAI_READ_S16(params, KAWAI_LIGHT_DIR(2, 2));                                                 \
     direction.t[0] = direction.t[1] = direction.t[2] = 0
 
-#define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))
-#define KAWAI_LIGHT_ALL 1 // in KAWAI_PART_FLAGS: also the packets that are in no ordering table
 #define KAWAI_PART_LEVEL (*(s16*)getScratchAddr(129))
 #define KAWAI_GRADIENT_FLAGS (*getScratchAddr(251))
 // The other values of the FieldKawaiGradient being applied.
@@ -386,15 +384,15 @@ s32 KawaiExecute(FieldModel* model, u8* params, s32 slot, MATRIX* matrix) {
         }
         if (state->modelParams[slot][0] == KAWAI_RUN) {
             g_KawaiPointLightState[slot] = POINT_LIGHT_ON;
-            lightParams[0] = 1;
+            lightParams[0] = KAWAI_RUN;
         } else if (g_KawaiPointLightState[slot] == POINT_LIGHT_OFF) {
             g_KawaiPointLightState[slot] = POINT_LIGHT_INIT;
-            lightParams[0] = 0;
+            lightParams[0] = KAWAI_START;
         } else if (g_KawaiPointLightState[slot] == POINT_LIGHT_INIT) {
             g_KawaiPointLightState[slot] = POINT_LIGHT_ON;
             state->modelParams[slot][0] = KAWAI_RUN;
             state->modelParams[slot][1] = slot;
-            lightParams[0] = 1;
+            lightParams[0] = KAWAI_RUN;
         }
         lightParams[1] = slot;
         KAWAI_WRITE_S16(lightParams, 2, matrix->m[0][0]);
@@ -894,7 +892,7 @@ s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params) {
     u_long* image;
     s32 textureIndex;
 
-    slot = params[3];
+    slot = params[3]; // number of the model, though compared with the number of faces
     if (slot < NUM_FACES) {
         textureIndex = params[0];
         image = (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->texturesOffset +
@@ -931,6 +929,7 @@ s32 KawaiLightingApplyToModel(FieldModel* model, u8* params) {
 
     parts = (FieldModelPart*)(model->modelData + model->partsOffset);
     partMatrices = model->partMatrices;
+    // The casts are needed for the same code, here and in KawaiGradientColor.
     gte_SetBackColor((s32)params[0], (s32)params[1], (s32)params[2]);
     KAWAI_LOAD_LIGHTS(params, color, direction);
     force = params[KAWAI_LIGHT_FORCE];
@@ -1116,6 +1115,9 @@ static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
 #define gte_gpl0_nonop() __asm__ volatile(".word 0x4BA0003E")
 // $7 is not touched; without it in the list the compiler gives other registers to the counters.
 #define gte_stRGB2(dst, offs) __asm__ volatile("swc2 $22, %1(%0)" : : "r"(dst), "i"(offs) : "$7", "memory")
+
+// The effects below read packets and polygons as words: a polygon has the indices of its corners, then one colour or a
+// colour for each corner; the first colour of a packet is at byte 4 and shares its word with the code, byte 7.
 
 // The packet was put into the ordering table this frame.
 #define IS_PACKET_LINKED(packet) (*(u32*)(packet) << 8)
@@ -1532,7 +1534,7 @@ static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, 
                 code = packets[7];
                 if (flags & LEVEL_PER_VERTEX) {
                     // Pinned, here and for the quads below: otherwise output, source and j share out $8 to $10 in
-                    // another order, however they are declared or set
+                    // another order, however they are declared or set. The casts of j are needed too.
                     register u8* output __asm__("$9");
                     u8* source;
 
@@ -2123,7 +2125,7 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
                     gte_stsz(&otz[0]);
                     v.vx = 0;
                     v.vy = 0;
-                    v.vz = ~entry->effectScale;
+                    v.vz = ~entry->boneLength;
                     gte_ldv0(&v);
                     gte_rtps();
                     gte_stsv(tip);
@@ -2151,6 +2153,7 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
                         if (size < 8) {
                             size = 8;
                         }
+                        // Written this way for the same code: entry->poly[buffer].x0 adds in another order.
                         (buffer + entry->poly)->x0 = xy.vx - size / 2;
                         entry->poly[buffer].y0 = xy.vy - size / 2;
                         entry->poly[buffer].x1 = xy.vx - size / 2 + size;
@@ -2174,7 +2177,7 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
                         s32 depth, scale;
 
                         depth = (otz[0] + otz[1]) >> 1;
-                        scale = entry->effectScale;
+                        scale = entry->boneLength;
                         depth -= scale;
                         if (depth > 0) {
                             ratio *= scale; // nothing uses it afterwards
@@ -2208,7 +2211,7 @@ static void KawaiInitSplashPkts(FieldModel* model, s32 slot) {
     u16 clut, tpage;
     s32 i, last;
 
-    entries = g_FieldKawaiSplashEntries + slot * FIELD_SPLASH_SLOTS;
+    entries = &g_FieldKawaiSplashEntries[slot * FIELD_SPLASH_SLOTS];
     clut = getClut(704, 432);
     tpage = getTPage(1, 0, 704, 256);
     bones = (FieldModelBone*)model->modelData;
@@ -2231,7 +2234,7 @@ static void KawaiInitSplashPkts(FieldModel* model, s32 slot) {
         setVector(&entry->position, 0, 0, 0);
         setSemiTrans(&entry->poly[0], 1);
         setSemiTrans(&entry->poly[1], 1);
-        entry->effectScale = -bones[i].length;
+        entry->boneLength = -bones[i].length;
         entry->visible = 0;
     }
 }
@@ -2717,6 +2720,7 @@ static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
             if (KAWAI_GRADIENT_FLAGS & GRADIENT_VIEW) {
                 gte_CompMatrix(model->partMatrices, &model->partMatrices[parts[i].boneIndex], matrix);
             } else {
+                // Word by word: assigning the MATRIX gives other code.
                 s32* src = (s32*)&model->partMatrices[parts[i].boneIndex];
                 KAWAI_MATRIX_WORDS->w[0] = src[0];
                 KAWAI_MATRIX_WORDS->w[1] = src[1];
@@ -2897,6 +2901,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
     r = KAWAI_GRADIENT_R << 4;
     g = KAWAI_GRADIENT_G << 4;
     b = KAWAI_GRADIENT_B << 4;
+    // The casts here and to s16 below are needed for the same code.
     gte_SetFarColor((s32)KAWAI_GRADIENT_TARGET_R, (s32)KAWAI_GRADIENT_TARGET_G, (s32)KAWAI_GRADIENT_TARGET_B);
     counts = *(u32*)&part->polyGT4Count;
     count = counts & 0xFF;

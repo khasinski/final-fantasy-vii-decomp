@@ -694,7 +694,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 id = INV_ID(item);
                 color = (GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD) == 0 ? TEXT_WHITE : TEXT_GREY;
                 ITEMMENU_DrawItemTypeIcon(196, k * 16 + ItemRowY(w, 56), id, 0);
-                SysMenuDrawSingleFontLetter(319, k * 16 + ItemRowY(w, 60), FONT_TIMES, color);
+                SysMenuDrawSingleFontLetter(319, k * 16 + ItemRowY(w, 60), FONT_COLON, color);
                 SysMenuDrawDigitsWithoutLeadingZeroes(320, k * 16 + ItemRowY(w, 59), count, 3, color);
             }
         }
@@ -722,7 +722,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     id = INV_ID(item);
                     color = (GetItemUseFlagsContext(id) & ITEM_RESTRICT_FIELD) == 0 ? TEXT_WHITE : TEXT_GREY;
                     ITEMMENU_DrawItemTypeIcon(j * 166 + 30, k * 16 + ItemRowY(w, 56), id, 0);
-                    SysMenuDrawSingleFontLetter(j * 166 + 141, k * 16 + ItemRowY(w, 60), FONT_TIMES, color);
+                    SysMenuDrawSingleFontLetter(j * 166 + 141, k * 16 + ItemRowY(w, 60), FONT_COLON, color);
                     SysMenuDrawDigitsWithoutLeadingZeroes(j * 166 + 142, k * 16 + ItemRowY(w, 59), count, 3, color);
                 }
             }

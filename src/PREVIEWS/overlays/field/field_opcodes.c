@@ -14,7 +14,6 @@
 
 // The model of an entity.
 #define THIS_MODEL_ID g_EntityToModel[g_CurrentEntity]
-#define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
 #define THIS_MODEL ENTITY_MODEL(g_CurrentEntity)
 
 #define PC_INC(x) (g_FieldScriptPC[g_CurrentEntity] += (x))
@@ -59,7 +58,7 @@ typedef enum {
 // How FieldEventRequest waits for the script of the other entity.
 enum { REQUEST_NO_WAIT = 1, REQUEST_WAIT_START, REQUEST_WAIT_END };
 
-// Direction parameter of the turn opcodes.
+// Direction parameter of the turn opcodes, named as the debugger prints it. TURN_RIGHT makes the angle larger.
 enum { TURN_RIGHT, TURN_LEFT, TURN_SHORTEST };
 
 // Opcodes that share a function with the one that waits for the animation.
@@ -150,7 +149,7 @@ u8 g_FieldSavedScriptIds[MAX_ENTITIES][NUM_PRIORITIES];
 u8 g_DebugActorTraced[MAX_ENTITIES];
 s16 g_LockedMovieFrame;
 
-// The event debugger, up to DebugPrintOpcode
+// The event debugger, up to FieldDebugPrintValue
 
 #define ACTOR_PAGE_ON (g_DebugCtrlPageOn | (g_DebugActorFlags & DEBUG_PAGE))
 // One finished row of DebugUpdateActor: into the page and into the window, whichever are on
@@ -430,7 +429,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
         }
         if (ACTOR_PAGE_ON) {
             SetStrToDebugRow(pageId, 18, g_DebugText);
-            if ((u_long)g_FieldModelDataEnd >= (u_long)FIELD_LOAD_BUFFER) {
+            if (g_FieldModelDataEnd >= (u8*)FIELD_LOAD_BUFFER) {
                 if (Savemap.memory_bank_1[PLAY_FRAMES] & 0x10) {
                     SetDebugStrRowColor(pageId, 18, 5);
                 } else {
@@ -438,17 +437,17 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
                 }
             }
             // This always replaces the colour set above: how much is left below FIELD_LOAD_BUFFER
-            if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x801ADFFF) {
+            if (g_FieldModelDataEnd >= (u8*)0x801AE000) {
                 SetDebugStrRowColor(pageId, 18, 5);
-            } else if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x801AAFFF) {
+            } else if (g_FieldModelDataEnd >= (u8*)0x801AB000) {
                 SetDebugStrRowColor(pageId, 18, 4);
-            } else if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x801A7FFF) {
+            } else if (g_FieldModelDataEnd >= (u8*)0x801A8000) {
                 SetDebugStrRowColor(pageId, 18, 1);
-            } else if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x801A3FFF) {
+            } else if (g_FieldModelDataEnd >= (u8*)0x801A4000) {
                 SetDebugStrRowColor(pageId, 18, 3);
-            } else if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x8019FFFF) {
+            } else if (g_FieldModelDataEnd >= (u8*)0x801A0000) {
                 SetDebugStrRowColor(pageId, 18, 2);
-            } else if ((u_long)g_FieldModelDataEnd > (u_long)(void*)0x80197FFF) {
+            } else if (g_FieldModelDataEnd >= (u8*)0x80198000) {
                 SetDebugStrRowColor(pageId, 18, 0);
             } else {
                 SetDebugStrRowColor(pageId, 18, 7);
@@ -1455,7 +1454,7 @@ s32 OpcodeFuncIf(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("if=false", 0, 0);
         }
-        // If comparison is false, jump number of bytes give in last parameter
+        // If comparison is false, jump number of bytes given in last parameter
         // from last parameter.
         PC_INC(GET_PARAM_U8(5) + 5);
     }
@@ -2283,14 +2282,14 @@ static s32 SetAndApplyAkao(void) {
 }
 
 static u32 GetExtraBlockOffset(s16 extraId) {
-    u_long entry;
+    u8* entry;
     u32 offset;
 
-    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + (u_long)g_FieldScripts;
-    offset = ((u8*)entry)[sizeof(FieldScriptHeader)];
-    offset |= ((u8*)entry)[sizeof(FieldScriptHeader) + 1] << 8;
-    offset |= ((u8*)entry)[sizeof(FieldScriptHeader) + 2] << 16;
-    offset |= ((u8*)entry)[sizeof(FieldScriptHeader) + 3] << 24;
+    entry = extraId * 4 + g_FieldScripts->numEntities * ENTITY_NAME_SIZE + (u8*)g_FieldScripts;
+    offset = entry[sizeof(FieldScriptHeader)];
+    offset |= entry[sizeof(FieldScriptHeader) + 1] << 8;
+    offset |= entry[sizeof(FieldScriptHeader) + 2] << 16;
+    offset |= entry[sizeof(FieldScriptHeader) + 3] << 24;
     return offset;
 }
 
@@ -2369,9 +2368,9 @@ s32 OpcodeFuncTutor(void) {
 /*
  * Field-script opcode MULCK (0xF5): set the music lock.
  *
- * While g_FieldMusicLock is nonzero the MUSIC/FMUSC opcodes skip handing the
- * song to the sound engine, so the field music stays as it is until a later
- * MULCK 0 (or a reset) clears it again.
+ * While g_FieldMusicLock is nonzero MUSIC, MUSVT, MUSVM and CMUSC do not reach
+ * the sound engine, and BMUSC and FMUSC clear the next song instead of setting
+ * it. MULCK 0 (or a reset) ends this.
  */
 s32 OpcodeFuncMulck(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2416,7 +2415,7 @@ s32 OpcodeFuncDskcg(void) {
     switch (g_pFieldState->eventCmd) {
     case EVTCMD_NONE:
         g_pFieldState->eventCmd = EVTCMD_CD_CHANGE;
-        Savemap.memory_bank_4[REQUESTED_DISC] = GET_PARAM_U8(1);
+        Savemap.memory_bank_4[BANK4_DISC_NUMBER] = GET_PARAM_U8(1);
         return 1;
     case EVTCMD_CD_CHANGE:
         if (g_pFieldState->eventCmdState == EVTCMDST_DONE) {
@@ -2508,8 +2507,8 @@ s32 OpcodeFuncCc(void) {
  * Field-script opcode CHAR: attach a field model to the current entity.
  *
  * Allocates the next model slot (g_FieldModelCount) for the executing entity,
- * records the mapping in g_EntityToModel and initializes the model with the
- * model id from the opcode operand and the owning entity id.
+ * records the mapping in g_EntityToModel and initializes the model. The operand
+ * goes to charId, which nothing reads.
  */
 s32 OpcodeFuncChar(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -3202,7 +3201,7 @@ static s32 FieldEntityTurnToEntity(s16 entityId) {
             diff = end - begin;
             magnitude = diff;
             if (diff < 0) {
-                magnitude = ~diff + 1;
+                magnitude = ~diff + 1; // "-diff" does not match, here and in the other turns
             }
             if (magnitude > FULL_TURN / 2) {
                 if (end > begin) {
@@ -3384,22 +3383,22 @@ s32 OpcodeFuncTurnr(void) {
                 if (diff < 0) {
                     diff = ~diff + 1;
                 }
-                if (diff >= 129) {
+                if (diff > FULL_TURN / 2) {
                     if (THIS_MODEL.TurnEnd > THIS_MODEL.TurnStart) {
-                        THIS_MODEL.TurnEnd -= 256;
+                        THIS_MODEL.TurnEnd -= FULL_TURN;
                         return 1;
                     }
-                    THIS_MODEL.TurnEnd += 256;
+                    THIS_MODEL.TurnEnd += FULL_TURN;
                 }
                 break;
             case TURN_LEFT:
                 if (THIS_MODEL.Dir < THIS_MODEL.TurnEnd) {
-                    THIS_MODEL.TurnEnd -= 256;
+                    THIS_MODEL.TurnEnd -= FULL_TURN;
                 }
                 break;
             case TURN_RIGHT:
                 if (THIS_MODEL.TurnEnd < THIS_MODEL.Dir) {
-                    THIS_MODEL.TurnEnd += 256;
+                    THIS_MODEL.TurnEnd += FULL_TURN;
                 }
                 break;
             }
@@ -3431,7 +3430,7 @@ s32 OpcodeFuncSlidr(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("slidR", 2);
         }
-        THIS_MODEL.SolidRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.SolidRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(3);
     return 0;
@@ -3442,7 +3441,7 @@ s32 OpcodeFuncSldr2(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("sldR2", 3);
         }
-        THIS_MODEL.SolidRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.SolidRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(4);
     return 0;
@@ -3453,7 +3452,7 @@ s32 OpcodeFuncTalkr(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("talkR", 2);
         }
-        THIS_MODEL.TalkRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.TalkRange = FieldEventReadMemoryU8(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(3);
     return 0;
@@ -3464,7 +3463,7 @@ s32 OpcodeFuncTlkr2(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("tlkR2", 3);
         }
-        THIS_MODEL.TalkRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.TalkRange = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(4);
     return 0;
@@ -3475,7 +3474,7 @@ s32 OpcodeFuncMsped(void) {
         if (g_DebugLevel & DEBUG_ANY) {
             DebugPrintOpcode("msped", 3);
         }
-        THIS_MODEL.MoveSpeed = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / 512;
+        THIS_MODEL.MoveSpeed = FieldEventReadMemoryS16(2, 2) * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
     }
     PC_INC(4);
     return 0;
@@ -4229,7 +4228,7 @@ s32 OpcodeFuncRandm(void) {
 /*
  * Field-script opcode RDMSD (0x7F): seed the random numbers of RANDM
  *
- * The low four bits of the seed change the place where the table of random numbers is read.
+ * The low four bits of the seed set the step between two numbers that are read from the table.
  */
 s32 OpcodeFuncRdmsd(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -4935,7 +4934,7 @@ s32 OpcodeFuncPrtye(void) {
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
-        newParty[i] = (&GET_PARAM_U8(1))[i];
+        newParty[i] = GET_PARAM_U8(1 + i);
     }
 
     PartyReplace(newParty);
@@ -5087,7 +5086,6 @@ static void PartyRemove(u8* party, u8* toRemove) {
 }
 
 // Adds characters from toAdd to the first free slots in party.
-// Does not use force freed slots.
 static void PartyAdd(u8* party, u8* toAdd) {
     s32 i, j;
 
@@ -5713,7 +5711,7 @@ s32 OpcodeFuncStitm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("stitm", 4);
     }
-    item = FieldEventReadMemoryU8(2, 4) << 9;
+    item = INV_STACK(FieldEventReadMemoryU8(2, 4));
     item |= FieldEventReadMemoryS16(1, 2);
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugPrintValue("S item=", item, 4);
@@ -5729,7 +5727,7 @@ s32 OpcodeFuncDlitm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("dlitm", 4);
     }
-    item = FieldEventReadMemoryU8(2, 4) << 9;
+    item = INV_STACK(FieldEventReadMemoryU8(2, 4));
     item |= FieldEventReadMemoryS16(1, 2);
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugPrintValue("G item=", item, 4);
@@ -5749,10 +5747,10 @@ s32 OpcodeFuncCkitm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugPrintValue("C item=", item, 4);
     }
-    if (item == ITEM_EMPTY) {
+    if (item == INV_EMPTY) {
         item = 0;
     }
-    FieldEventWriteMemoryU8(2, 4, ITEM_COUNT(item));
+    FieldEventWriteMemoryU8(2, 4, INV_COUNT(item));
     PC_INC(5);
     return 0;
 }
@@ -5774,7 +5772,7 @@ s32 OpcodeFuncSpcal(void) {
         }
 #ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 512; i++) {
-            SysMenuRemoveItem(ITEM_ENTRY(MAX_INVENTORY_STACK, (u16)i));
+            SysMenuRemoveItem(INV_ENTRY(MAX_INVENTORY_STACK, (u16)i));
         }
 #endif
         PC_INC(2);
@@ -5815,7 +5813,7 @@ s32 OpcodeFuncSpcal(void) {
         }
 #ifndef NO_EVENT_DEBUGGER
         for (i = 0; i < 512; i++) {
-            SysMenuAddItem(ITEM_ENTRY(MAX_INVENTORY_STACK, (u16)i));
+            SysMenuAddItem(INV_ENTRY(MAX_INVENTORY_STACK, (u16)i));
         }
 #endif
         PC_INC(2);
@@ -6183,7 +6181,7 @@ s32 OpcodeFuncHmpmx(void) {
 }
 
 // Changes the HP or MP of a member of the party of the field, if it is in the party of the savemap too.
-// From the third line on "partyId" is the character: a second variable gives other registers.
+// After the second assignment "partyId" is the character: a second variable gives other registers.
 #define CHANGE_POINTS(function)                                                                                        \
     SystemRefreshParty();                                                                                              \
     partyId = GET_PARAM_U8(2);                                                                                         \

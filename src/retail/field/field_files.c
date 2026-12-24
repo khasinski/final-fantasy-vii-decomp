@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Where the files of every field map are on the disc. The first 64 maps are the exits to the world map.
+// Where the files of every field map are on the disc. Map 0 is a dummy, maps 1 to 64 are the exits to the world map.
 #include <game.h>
 #include "retail_files.h"
 

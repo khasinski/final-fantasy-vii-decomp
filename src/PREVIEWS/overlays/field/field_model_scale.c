@@ -29,7 +29,7 @@ void FieldModelScaleModel(FieldModel* model, s16 scale, s32 force) {
     gte_SetRotMatrix(scaleMatrix);
     gte_SetTransMatrix(scaleMatrix);
     bones = (FieldModelBone*)model->modelData;
-    count = (u8)(model->boneCount / 3);
+    count = model->boneCount / 3;
     for (i = 0; i < count; i++) {
         input->vx = bones[i * 3].length;
         input->vy = bones[i * 3 + 1].length;

@@ -159,10 +159,6 @@ enum {
 // Texture page of the menu font and icons with a blending mode
 #define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
 
-#define INV_ID(item) ((item) & 0x1FF)
-#define INV_COUNT(item) ((item) >> 9)
-#define INV_STACK(count) ((count) << 9)
-#define INV_EMPTY 0xFFFF
 #define MATERIA_EMPTY (-1)
 #define MATERIA_ID(materia) ((materia) & 0xFF)
 #define MATERIA_AP(materia) ((u32)(materia) >> 8)
@@ -207,7 +203,7 @@ typedef enum {
 // Letters of the 8x8 font.
 #define FONT_PLUS 0xB3
 #define FONT_PERCENT 0xD3
-#define FONT_TIMES 0xD5
+#define FONT_COLON 0xD5
 #define FONT_ARROW 0xDA
 #define FONT_MINUS 0xE1
 

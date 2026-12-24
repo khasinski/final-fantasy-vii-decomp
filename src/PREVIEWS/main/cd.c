@@ -71,7 +71,7 @@ void SysSavemapReset(void) {
 
     for (i = 0; i < NUM_PARTY; i++) {
         Savemap.partyID[i] = CHAR_EMPTY;
-        Savemap.memory_bank_2[BANK2_PARTY_BACKUP + i] = CHAR_EMPTY;
+        Savemap.memory_bank_2[BANK2_FIELD_PARTY + i] = CHAR_EMPTY;
     }
 
     Savemap.phs_visibility_mask = 1; // Only Cloud is visible.
@@ -79,7 +79,7 @@ void SysSavemapReset(void) {
     g_MovieLock = 0;
     g_BattleLock = 0;
     Savemap.partyID[0] = 0;
-    Savemap.memory_bank_2[BANK2_PARTY_BACKUP] = 0;
+    Savemap.memory_bank_2[BANK2_FIELD_PARTY] = 0;
     Savemap.memory_bank_4[BANK4_PLACE_NAME] = 0xFF; // Start of location name.
     Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO] = 0xFF; // Menu visibility, 2 bytes.
     Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] = 0xFF;

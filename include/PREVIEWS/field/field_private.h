@@ -1,6 +1,8 @@
 #ifndef FIELD_PRIVATE_H
 #define FIELD_PRIVATE_H
 #include <game.h>
+#include <kawai.h>
+#include <savevars.h>
 #include "main/cd.h"
 #include "main/sysmenu.h"
 
@@ -10,6 +12,7 @@
 
 #define GET_ENTITY_NAME(entityId) ((char*)g_FieldScripts + sizeof(FieldScriptHeader) + (entityId) * ENTITY_NAME_SIZE)
 
+// Reads two bytes. The addresses are added as numbers, additions to a pointer do not match.
 #define GET_FIELD_SCRIPT_OFFSET(dst, scriptOffset, entityDataOffset, extrasHeaderSize)                                 \
     (dst) = *((u8*)((scriptOffset) + (entityDataOffset) + (extrasHeaderSize) + (u_long)g_FieldScripts) +               \
               sizeof(FieldScriptHeader));                                                                              \
@@ -21,6 +24,9 @@
 #define NO_MODEL 0xFF
 #define NO_LINE 0xFF
 #define NO_ENTITY 0xFF
+
+// The model of an entity that has one
+#define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
 
 // Entities of a map: 48 at most, with 32 scripts each. A script runs on one of 8 priorities.
 #define MAX_ENTITIES 48
@@ -40,7 +46,20 @@
 #define NO_FACE_TEXTURE 126
 #define FACE_TEXTURE_SIZE 512
 
-// First word of the data of a model part
+// globalModelId of the models that are read from their own files, in the order of g_GlobalModelFiles; 0 = none of them
+enum {
+    GLOBAL_MODEL_CLOUD = 1,
+    GLOBAL_MODEL_AERITH,
+    GLOBAL_MODEL_BARRET,
+    GLOBAL_MODEL_TIFA,
+    GLOBAL_MODEL_RED,
+    GLOBAL_MODEL_CID,
+    GLOBAL_MODEL_YUFFIE,
+    GLOBAL_MODEL_CAITSITH,
+    GLOBAL_MODEL_VINCENT,
+};
+
+// First word of the data of a model part; the vertices follow
 #define PART_SCALED 1
 #define PART_LIT 2
 
@@ -58,7 +77,7 @@
 #define DEBUG_TRACED_ONLY 4 // only for the actors marked in g_DebugActorTraced
 
 // Savemap.memory_bank_2: the party of the field scripts, CHAR_EMPTY where there is nobody.
-#define FIELD_PARTY(slot) Savemap.memory_bank_2[9 + (slot)]
+#define FIELD_PARTY(slot) Savemap.memory_bank_2[BANK2_FIELD_PARTY + (slot)]
 #define CHAR_FORCE_EMPTY 0xFE // slot that PRTYE leaves free
 
 // Savemap.memory_bank_1
@@ -70,10 +89,8 @@
 #define COUNTDOWN_MINUTES 21
 #define COUNTDOWN_SECONDS 22
 #define COUNTDOWN_FRAMES 23
-#define MENU_LOCKS 31
 
 // Savemap.memory_bank_4
-#define REQUESTED_DISC 0
 #define STEP_COUNTER 6 // u16
 #define POS_CURSOR_MODE 30
 #define MATERIA_NO_ROOM 31 // set by SMTRA: 1 if the materia did not fit
@@ -135,7 +152,7 @@ typedef enum {
 } FieldDebugRunMode;
 
 // Banks of the script variables, two to a parameter byte. The savemap has five banks of 256 bytes, each with a number
-// for 8 and one for 16 bits; the variables of the map are lost when it is left. The opcodes SETX, GETX and SEARCHX take
+// for 8 and one for 16 bits; the variables of the map are lost when it is left. The opcodes SETX, GETX and SRCHX take
 // only the numbers for 8 bits.
 typedef enum {
     BANK_CONST, // the parameter is the value
@@ -198,10 +215,10 @@ typedef struct {
 } FieldBgAnimEntry;
 
 typedef struct {
-    u32 layer1Offset;
+    u32 layer0Offset;
     u32 texturePageOffset;
-    u32 layer2Offset;
-    u32 layer3Offset;
+    u32 layer1Offset;
+    u32 layers23Offset;
     s16 data[1];
 } FieldTilemap;
 
@@ -236,31 +253,11 @@ typedef struct {
     LINE_F2 rain[64]; // 0x1749c: Rain line primitives
 } FieldRenderData;
 
-// Effects of the KAWAI opcode, in the order of kawai_ops.
-typedef enum {
-    KAWAI_NONE = -1,
-    KAWAI_EYES_MOUTH,
-    KAWAI_TRANSPARENCY,
-    KAWAI_COLOR,
-    KAWAI_CUSTOM_LIGHT,
-    KAWAI_COLOR_BELOW_LEVEL,
-    KAWAI_LIGHTING,
-    KAWAI_COLOR_FADE,
-    KAWAI_CUSTOM_LIGHTING,
-    KAWAI_COLOR_FADE_BELOW_LEVEL,
-    KAWAI_SPLASH,
-    KAWAI_PART_ATTRIBUTE,
-    KAWAI_COLOR_GRADIENT,
-    KAWAI_CLIP_PLANE,
-    KAWAI_POINT_LIGHT,
-} KawaiType;
-
 // FieldEntity.kawaiState
 enum { KAWAI_IDLE, KAWAI_REQUESTED, KAWAI_FINISHED };
 
-// Options that FieldModelAnimCalcMtrxs takes from the start of the scratchpad.
-#define ANIM_MOVE_BONES 1
-#define ANIM_TURN_MODEL 2
+// Last parameter of the KAWAI effects that go through the parts of a model, kept in the scratchpad for them.
+#define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))
 
 // g_KawaiPointLightState
 typedef enum {
@@ -269,13 +266,12 @@ typedef enum {
     POINT_LIGHT_ON,
 } KawaiPointLightState;
 
-// One per-bone slot for the waterline effect: a pair of blending textured quads plus the
-// per-bone vector and scale used to displace them.
+// The splash of one bone where it goes through the water: a semi-transparent quad for each frame buffer.
 typedef struct {
     POLY_FT4 poly[2];
-    SVECTOR position;
-    s16 effectScale; // abs() divisor, negated bone length
-    s16 visible;     // the bone goes through the water
+    SVECTOR position; // where the bone crosses the surface
+    s16 boneLength;   // FieldModelBone.length with the sign changed
+    s16 visible;      // the bone goes through the water
 } FieldSplashEntry;
 
 // Thirty slots of scratch per model, pointed at by g_FieldKawaiSplashEntries.

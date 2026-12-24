@@ -27,7 +27,7 @@
 #define MATERIA_FOUND_ENEMY_SKILL 2
 
 // memory_bank_2
-#define BANK2_PARTY_BACKUP 9 // 3 bytes
+#define BANK2_FIELD_PARTY 9 // 3 bytes: the party of the field scripts
 
 // memory_bank_3
 #define BANK3_CHOCOBO_NAME 0 // 6 bytes

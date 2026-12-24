@@ -7,9 +7,6 @@
 #define FieldModelScaleAnimTranslat KawaiScaleAnimationTranslations
 #include "../PREVIEWS/overlays/field/field_model_scale.c"
 
-// Seventh byte of the parameters of KawaiLightModel. KawaiLightPart finds it in the scratchpad.
-#define KAWAI_PART_FLAGS (*(s32*)getScratchAddr(128))
-
 // Adds a colour to the own colours of the model.
 s32 KawaiLightModel(FieldModel* model, u8* params) {
     FieldModelPart* parts;

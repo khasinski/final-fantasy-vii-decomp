@@ -35,7 +35,7 @@ void FieldRainInit(FieldRenderData* renderData) {
         renderData->rain[i].b0 = 16;
     }
 
-    SetDrawMode(&renderData->rainDm, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, NULL);
+    SetDrawMode(&renderData->rainDm, 0, 0, GetTPage(0, 1, 0, 0), NULL);
 }
 
 void FieldRainAddToRender(u_long* ot, LINE_F2* rain, MATRIX* matrix, DR_MODE* rainDm) {
