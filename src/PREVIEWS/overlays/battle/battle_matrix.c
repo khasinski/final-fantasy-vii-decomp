@@ -90,6 +90,7 @@ static void BattleEffectDustClouds(void) {
     slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].sparkle;
     actor = slot->id;
     bone = (&g_BattleModels[actor].boneIndices[11])[slot->frame & 1];
+    // No effect, but the original has it: without it the code differs.
     actor++;
     actor--;
     if (bone != 0xFF) {
@@ -198,7 +199,7 @@ MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 depthBias) {
     return &g_BattleBillboardMatrix;
 }
 
-static void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
+void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
     DR_MODE* dr_mode;
 
     dr_mode = g_BattlePrim;

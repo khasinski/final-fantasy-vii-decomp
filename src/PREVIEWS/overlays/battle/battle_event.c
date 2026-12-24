@@ -148,7 +148,7 @@ void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void
     slot->Callback = func;
 }
 
-static s32 BattleCountSetBits(s32 mask) {
+s32 BattleCountSetBits(s32 mask) {
     s32 count;
     s32 i;
 
@@ -286,11 +286,7 @@ void BattleTargetImpactTick(void) {
     }
 }
 
-void BattleSpawnActorRampEffect(targetMask, delay, interval)
-s32 targetMask;
-s16 delay;
-s16 interval;
-{
+void BattleSpawnActorRampEffect(s32 targetMask, s32 delay, s32 interval) {
     BattleTargetEventSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleTargetImpactTick)].targetEvent;
     slot->cursor = 0;
     slot->targetMask = targetMask;
@@ -322,10 +318,7 @@ void BattleTargetSequenceTick(void) {
     }
 }
 
-void BattleSpawnGlobalRampEffect(delay, interval)
-s16 delay;
-s16 interval;
-{
+void BattleSpawnGlobalRampEffect(s32 delay, s32 interval) {
     BattleTargetEventSlot* slot;
 
     slot = &g_BattleEffectSlots[BattleEffectRegister(BattleTargetSequenceTick)].targetEvent;
@@ -447,13 +440,7 @@ void BattleBlinkEffectTick(void) {
 }
 
 // The top byte of `color` turns the rounding off.
-void BattleSpawnBlinkEffect(bone, length, color, fadeFrames, duration)
-BattleModelSub* bone;
-s16 length;
-u32 color;
-s32 fadeFrames;
-s32 duration;
-{
+void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration) {
     BattleBlinkSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleBlinkEffectTick)].blink;
 
     slot->id = color >> 24;

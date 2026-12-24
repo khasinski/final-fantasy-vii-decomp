@@ -4,8 +4,8 @@
 static s32 BattleGetNextEventQueueIndex(s32 idx);
 
 static BattleCallbackEvent g_BattleCallbackEvent[NUM_EVENT_QUEUES][BATTLE_EVENT_QUEUE_SIZE];
-static s32 g_BattlePartyEventReadIdx[NUM_EVENT_QUEUES];
-static s32 g_BattlePartyEventWriteIdx[6];
+static s32 g_BattleEventQueueReadIdx[NUM_EVENT_QUEUES];
+static s32 g_BattleEventQueueWriteIdx[6];
 
 // Random number from 1 to 100
 static s32 BattleGetRnd164(void) { return (((SysRandomTwoBytes() & 0xFFFF) * 99) / 0xFFFF) + 1; }
@@ -192,13 +192,13 @@ void BattleEventQueueInit(void) {
         for (j = 0; j < BATTLE_EVENT_QUEUE_SIZE; j++) {
             g_BattleCallbackEvent[i][j].unitSlot = 0xFF;
         }
-        g_BattlePartyEventReadIdx[i] = 0;
-        g_BattlePartyEventWriteIdx[i] = 0;
+        g_BattleEventQueueReadIdx[i] = 0;
+        g_BattleEventQueueWriteIdx[i] = 0;
     }
 }
 
 void BattleQueueEvent(s32 queue, s32 unitSlot, s32 callbackId, s32 param) {
-    s32 idx = g_BattlePartyEventWriteIdx[queue];
+    s32 idx = g_BattleEventQueueWriteIdx[queue];
     BattleCallbackEvent* event = &g_BattleCallbackEvent[queue][idx];
 
     if (event->unitSlot != 0xFF) {
@@ -207,7 +207,7 @@ void BattleQueueEvent(s32 queue, s32 unitSlot, s32 callbackId, s32 param) {
     event->param = param;
     event->callbackId = callbackId;
     event->unitSlot = unitSlot;
-    g_BattlePartyEventWriteIdx[queue] = BattleGetNextEventQueueIndex(idx);
+    g_BattleEventQueueWriteIdx[queue] = BattleGetNextEventQueueIndex(idx);
 }
 
 void BattleProcessEventQueue(s32 queue) {
@@ -215,7 +215,7 @@ void BattleProcessEventQueue(s32 queue) {
     s32 idx;
     s32 unitSlot;
 
-    idx = g_BattlePartyEventReadIdx[queue];
+    idx = g_BattleEventQueueReadIdx[queue];
     event = &g_BattleCallbackEvent[queue][idx];
     while (event->unitSlot != 0xFF) {
         unitSlot = event->unitSlot;
@@ -249,6 +249,6 @@ void BattleProcessEventQueue(s32 queue) {
         event->unitSlot = 0xFF;
         idx = BattleGetNextEventQueueIndex(idx);
         event = &g_BattleCallbackEvent[queue][idx];
-        g_BattlePartyEventReadIdx[queue] = idx;
+        g_BattleEventQueueReadIdx[queue] = idx;
     }
 }
