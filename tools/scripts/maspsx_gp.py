@@ -61,6 +61,22 @@ def process_lines(self):
     return out
 
 
+_orig_loads = maspsx.line_loads_from_reg
+
+
+def line_loads_from_reg(line: str, r_source: str, loads_to_reg=False) -> bool:
+    if _orig_loads(line, r_source, loads_to_reg=loads_to_reg):
+        return True
+    # ASPSX <= 2.21 (nop_lw_lw=True) also emits a load-delay nop when a load to
+    # $r is immediately followed by li/lui overwriting the same $r (R3000 WAW hazard).
+    if loads_to_reg:
+        s = maspsx.strip_comments(line)
+        if re.match(rf"^(?:li|lui)\s+{re.escape(r_source)}\s*,", s):
+            return True
+    return False
+
+
+maspsx.line_loads_from_reg = line_loads_from_reg
 maspsx.MaspsxProcessor.preprocess_lines = preprocess_lines
 maspsx.MaspsxProcessor.process_lines = process_lines
 sys.argv[0] = str(MASPSX / "maspsx.py")

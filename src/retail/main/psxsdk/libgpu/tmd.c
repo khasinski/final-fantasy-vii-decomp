@@ -2,27 +2,9 @@
 // Provenance: psyz (decomp/src/libgpu/tmd.c), see docs/sdk-sources.md.
 
 #include <common.h>
+#include <libc.h>
 #include <libgte.h>
 #include <libgpu.h>
-
-int printf(const char* fmt, ...);
-
-typedef struct {
-    int vert;
-    int nvert;
-    int norm;
-    int nnorm;
-    int prim;
-    int nprim;
-    int scaling;
-} TmdObj;
-
-typedef struct {
-    int id;
-    int flags;
-    int nobj;
-    TmdObj obj[1];
-} TMD;
 
 extern unsigned int* tim;
 extern u_long* v_ofs;
@@ -149,9 +131,6 @@ int get_tmd_addr(TMD* tmd, int objid, u_long** t_prim_out, u_long** v_ofs_out, u
     *t_prim_out = (u_long*)((unsigned char*)obj + obj[objid].prim);
     return obj[objid].nprim;
 }
-
-#undef memset
-void* memset(void* dst, int val, int len);
 
 int unpack_packet(u_long* prim, TMD_PRIM* p) {
     u_char* s = (u_char*)prim;
