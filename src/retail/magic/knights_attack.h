@@ -5,6 +5,8 @@
 
 // The attacks of the single knights: each flies in, strikes and fades out again.
 
+#define HAND_BONE 30 // of the third and the ninth knight
+
 typedef struct {
     SVECTOR v;
     MATRIX mat;

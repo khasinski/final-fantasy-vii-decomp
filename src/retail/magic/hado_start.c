@@ -2,10 +2,6 @@
 
 #include "hado.h"
 
-#ifndef HADO_BONE
-#define HADO_BONE 8 // where the caster gathers the energy
-#endif
-
 // Aim from the caster at the middle of the targets and darken the stage.
 void MagicStart(s32 targetMask, s32 caster) {
     MagicHadoEffect* effect;
@@ -22,9 +18,9 @@ void MagicStart(s32 targetMask, s32 caster) {
     forward.vz = direction.vz = g_MagicCenter.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicBurstBasis);
     VectorNormal(&forward, &forward);
-    effect->velocity.vx = (forward.vx * 600) >> 12;
-    effect->velocity.vy = (forward.vy * 600) >> 12;
-    effect->velocity.vz = (forward.vz * 600) >> 12;
+    effect->velocity.vx = (forward.vx * VOLLEY_SPEED) >> 12;
+    effect->velocity.vy = (forward.vy * VOLLEY_SPEED) >> 12;
+    effect->velocity.vz = (forward.vz * VOLLEY_SPEED) >> 12;
     effect->caster = caster;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_BattleStageFarColor.r = g_BattleStageFarColor.g = g_BattleStageFarColor.b = 0;

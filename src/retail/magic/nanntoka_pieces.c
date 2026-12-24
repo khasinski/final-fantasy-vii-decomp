@@ -5,7 +5,7 @@
 #define GP0_CLEAR_CACHE 0x01 // in the upper byte of a command
 #define GP0_COPY 0x80000000
 
-// Keeps the picture of the battle beside the texture pages. Its right quarter does not fit there and goes below the
+// Keeps the picture of the screen beside the texture pages. Its right quarter does not fit there and goes below the
 // rest, in three parts.
 void MagicCopyScreen(s32 otz) {
     MagicMovePrim* prim = g_MagicPrimBuffer;

@@ -15,13 +15,6 @@
 #define PASS_FRAMES 20
 #define LEAVE_FRAMES 45
 
-typedef struct {
-    s16 pad[2];
-    SVECTOR pos;
-    s16 padC[2];
-    s16 direction;
-} MagicSummonEvent;
-
 extern SVECTOR g_BattleCameraPos;
 extern SVECTOR g_MagicGroundCenter; // vy: how far above it the picture is taken
 extern RECT g_MagicGroundRect;
@@ -47,7 +40,7 @@ void MagicAddWaves(void);
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* added;
-    MagicSummonEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -84,11 +77,11 @@ void MagicUpdateSequence(void) {
                 added->pos.vz = 0;
             }
             if (frame == PILLAR_FRAMES - 1) {
-                event = (MagicSummonEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 event->pos.vx = g_MagicLocal.t[0];
                 event->pos.vy = -1000;
                 event->pos.vz = g_MagicLocal.t[2];
-                event->direction = g_MagicAngles.vy ^ 0x800;
+                event->u.rotY = g_MagicAngles.vy ^ 0x800;
             }
         } else if ((frame -= PILLAR_FRAMES) < RISE_FRAMES) {
             if (frame == 0) {
@@ -101,7 +94,8 @@ void MagicUpdateSequence(void) {
             if (frame < 15) {
                 // The camera rides on the bird.
                 BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                            &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[SEAT_BONE].m, &g_MagicWork->matrix);
+                                            &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[SEAT_BONE].m,
+                                            &g_MagicWork->matrix);
                 SetRotMatrix(&g_MagicLocal);
                 SetTransMatrix(&g_MagicWork->matrix);
                 RotTrans(&g_MagicSeat[0], &g_MagicWork->world, (long*)&g_MagicWork->flag);

@@ -1,11 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jibaku2.h"
 
+#define SMOKE_FRAMES 24
+#define SMOKE_PICTURES 8
+
 extern SpriteRenderDesc g_MagicBurst;
-extern SpriteAnim* g_MagicBurstFrames[7];
+extern SpriteAnim* g_MagicBurstFrames[BURST_KINDS];
 extern SpriteRenderDesc g_MagicSmoke;
 
-void MagicDrawDarkness(void) {
+// Darkens the stage and lights it again.
+void MagicUpdateDarkness(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
     if (effect->frame == 0) {
@@ -44,8 +48,8 @@ void MagicDrawSmoke(void) {
     s16 scale;
 
     picture = effect->frame;
-    if (picture >= 8) {
-        picture = 7;
+    if (picture >= SMOKE_PICTURES) {
+        picture = SMOKE_PICTURES - 1;
     }
     scale = effect->frame * 192 + 0x2000;
     BattleSetBillboardMatrix(&effect->pos, scale, 0);
@@ -53,7 +57,7 @@ void MagicDrawSmoke(void) {
     g_MagicSmoke.color.r = g_MagicSmoke.color.g = g_MagicSmoke.color.b = 96 - effect->frame * 4;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == 24) {
+        if (++effect->frame == SMOKE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

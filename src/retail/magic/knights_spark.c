@@ -1,6 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights.h"
 
+#define SPARK_FRAMES 8
+#define LINE_G3_CODE 0x58
+#define LINE_G3_ADD_CODE 0x5A // semi-transparent
+
 typedef struct {
     MATRIX m;
     s32 otz;
@@ -15,7 +19,7 @@ extern KnightModelSparkWork* g_MagicSparkWork;
 // A bent white line that spins around a knight while he fades in or out.
 void MagicDrawKnightSpark(void) {
     KnightEffect* spark = CURRENT_EFFECT;
-    s32 bend = (rsin((spark->frame << 12) / 8) * 100) >> 12;
+    s32 bend = (rsin((spark->frame << 12) / SPARK_FRAMES) * 100) >> 12;
     LINE_G3* line = g_BattlePrim;
 
     g_MagicSparkLine[0].vy = -(g_MagicSparkLine[2].vy = bend);
@@ -30,9 +34,9 @@ void MagicDrawKnightSpark(void) {
         (s32*)&line->x2, &g_MagicSparkWork->depth, &g_MagicSparkWork->flag);
     if (!(g_MagicSparkWork->flag & GTE_CLIP_FLAGS)) {
         setlen(line, 7);
-        setcode(line, 0x58);
+        setcode(line, LINE_G3_CODE);
         line->pad = 0x55555555;
-        *(u32*)&line->r0 = 0x5A000000;
+        *(u32*)&line->r0 = LINE_G3_ADD_CODE << 24;
         *(u32*)&line->r1 = 0x808080;
         *(u32*)&line->r2 = 0;
 
@@ -40,7 +44,7 @@ void MagicDrawKnightSpark(void) {
         g_BattlePrim = line + 1;
     }
     if (!g_BattlePaused) {
-        if (++spark->frame >= 8) {
+        if (++spark->frame >= SPARK_FRAMES) {
             spark->startFrame = EFFECT_DONE;
         } else {
             spark->rot.vz += rand() % 0x400 + 0x200;

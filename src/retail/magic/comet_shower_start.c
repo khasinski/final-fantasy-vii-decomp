@@ -16,6 +16,6 @@ void MagicStart(s32 targetMask, s32 caster) {
     if (!g_BattleEffectOnlyAction) {
         BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     }
-    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShower)].state = 0;
+    g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShower)].startFrame = 0;
     BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, BattleEntityGetStereoPan(targetMask), 0x94, 0x19C);
 }

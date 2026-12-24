@@ -13,38 +13,26 @@ import struct
 from collections import defaultdict
 from pathlib import Path
 
-from retail import BOOT, address_map
+from extract_assets import COLOURED_FACES, FACES, skip_faces
+
+from retail import BOOT, address_map, named_addresses
 from retail_match import module_for
 
 MODEL_NAME = re.compile(r"g_\w+Model\d*")
-# Size of a face and its number of corners, for each list behind the vertices
-ENGINE_FACES = ((16, 3), (20, 4), (20, 3), (24, 4))
-ICE_FACES = ((20, 3), (24, 4))  # the blocks of ice of magic_siva, see siva_models.c
-VERTEX_SIZE = 8
 # Behind these addresses lie the modules that the executable and the battle load, each with its own names
 LOADED = {"main": 0x800A0000, "battle": 0x801B0000}
 
 
-def model_size(data, start, lists):
-    """Size of the model at an offset, or None. It is the size of the vertices, the vertices and lists of faces."""
+def is_model(data, start):
+    """Whether a model lies at an offset: the size of the vertices, the vertices and the lists of faces."""
     try:
         (vertices,) = struct.unpack_from("<I", data, start)
-        at = start + 4 + vertices
-        if not vertices or vertices % VERTEX_SIZE:
-            return None
-        for size, corners in lists:
-            (count,) = struct.unpack_from("<h", data, at)
-            at += 4
-            if count < 0:
-                return None
-            for _ in range(count):
-                for corner in struct.unpack_from(f"<{corners}h", data, at):
-                    if corner % VERTEX_SIZE or not 0 <= corner < vertices:
-                        return None
-                at += size
-        return at - start
+        if not vertices or vertices % 8:
+            return False
+        ends = [skip_faces(data, start + 4 + vertices, vertices, lists) for lists in (FACES, COLOURED_FACES)]
+        return any(end is not None for end in ends)
     except struct.error:  # beyond the end of the module
-        return None
+        return False
 
 
 def data_names(plan):
@@ -66,10 +54,9 @@ def code_names(plan):
     for module, effect in plan.get("effects", {}).items():
         units += [(module, unit) for unit in effect.values()]
     for module, unit in units:
-        for group in unit.get("groups", [unit]):
-            for name, address in group["addresses"].items():
-                if name[0] != "." and name != "_gp":
-                    yield module, name, int(address, 16)
+        for name, address in named_addresses(unit):
+            if name != "_gp":
+                yield module, name, int(address, 16)
 
 
 def wrong_models(plan, images):
@@ -79,7 +66,7 @@ def wrong_models(plan, images):
             data, origin = images[module]
             if address < origin:  # a model of another module
                 continue
-            if not any(model_size(data, address - origin, lists) for lists in (ENGINE_FACES, ICE_FACES)):
+            if not is_model(data, address - origin):
                 yield module, name, hex(address)
 
 

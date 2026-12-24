@@ -16,8 +16,6 @@ extern VECTOR g_MagicCometScale;
 extern MATRIX g_MagicCometShadowMatrix;
 extern ModelRenderDesc g_MagicCometShadow;
 
-void MagicDrawSpark(void);
-
 // Draw the tail along the flight path, the tumbling core and the shadow, then shed
 // three sparks from a ring around the head.
 void MagicDrawComet(void) {
@@ -76,7 +74,7 @@ void MagicDrawComet(void) {
         g_MagicCometRotation.vy += 0x100;
         g_MagicCometRotation.vz += 0x180;
         if (++effect->frame >= COMET_FRAMES) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

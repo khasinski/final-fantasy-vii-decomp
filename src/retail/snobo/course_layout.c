@@ -28,6 +28,6 @@ u8 g_SnowSectionFlags[] = {
 #include SNOW_ASSET(g_SnowSectionFlags)
 };
 
-u8 g_SnowSectionZones[] = {
-#include SNOW_ASSET(g_SnowSectionZones)
+u8 g_SnowSectionTilesAhead[] = {
+#include SNOW_ASSET(g_SnowSectionTilesAhead)
 };

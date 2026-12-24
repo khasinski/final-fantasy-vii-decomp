@@ -28,7 +28,7 @@ void MagicDrawSpark(void) {
             effect->pos.vz += effect->velocity.vz;
         }
         if (++effect->frame >= 8) {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
         }
     }
 }

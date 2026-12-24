@@ -40,7 +40,7 @@ void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);
 void MagicUpdateSequence(void) {
     MagicSpriteEffect* effect = CURRENT_EFFECT;
     MagicSpriteEffect* flare;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s32 frame;
 
     BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleWeaponModels[g_MagicCaster].bones[0].m,
@@ -81,9 +81,9 @@ void MagicUpdateSequence(void) {
             if (frame >= BEAM_DELAY) {
                 frame -= BEAM_DELAY;
                 if (frame % HIT_INTERVAL == HIT_INTERVAL / 2 && g_MagicHitCount < NUM_BATTLE_ACTOR) {
-                    event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+                    event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = g_MagicTargetOrder[g_MagicHitCount].target;
-                    event->hit = g_MagicTargetOrder[g_MagicHitCount].hit;
+                    event->u.hit = g_MagicTargetOrder[g_MagicHitCount].hit;
                     g_MagicHitCount++;
                 }
             }

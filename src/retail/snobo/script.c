@@ -2,13 +2,12 @@
 
 #include <game.h>
 #include <akao.h>
+#include "rider.h"
 #include "script.h"
 
 extern u8 g_SnowLoopStart[4];
 extern u8 g_SnowLoopCount[4];
 extern u8 g_SnowTriggerTarget[4];
-extern u8 g_SnowBranch;
-extern u8 g_SnowScriptFlag;
 
 void SnowUpdatePose(void);
 #ifdef SNOW_VARIABLE_POSE
@@ -23,8 +22,8 @@ void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
 
-    // The original jumps over the trigger block to the scan. With the block in the loop, in an inline function or
-    // behind a second test GCC never puts it there.
+    // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
+    // the block there, and the flag leaves instructions that the original does not have.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];

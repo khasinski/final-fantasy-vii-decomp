@@ -109,7 +109,7 @@ void MagicDrawHit(void) {
 void MagicUpdateLaser(void) {
     SVECTOR offset; // the original reserves this space
     MATRIX matrix; // the original reserves this space
-    VECTOR muzzle; // no longer set: the flash appears at a random place
+    VECTOR muzzle; // a bug of the original: never set, the flash appears where the stack says
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
 

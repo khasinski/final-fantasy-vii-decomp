@@ -31,7 +31,7 @@
     work->farColor.g = g1;                                                                                             \
     work->farColor.b = b1
 
-// A soul that circles up around the pillar and leaves smaller pictures behind.
+// A soul that circles up around the pillar and leaves pictures behind.
 void MagicDrawSoul(void) {
     MagicNightEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

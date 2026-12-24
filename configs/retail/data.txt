@@ -894,6 +894,7 @@ src/retail/snobo2/sections_data.c
 src/retail/snobo2/racers.c
 src/retail/snobo2/signs.c
 src/retail/snobo2/post.c
+src/retail/snobo2/prop_icicle.c
 src/retail/snobo2/flyers.c
 src/retail/snobo2/hopper.c
 src/retail/snobo2/snowman_racers.c

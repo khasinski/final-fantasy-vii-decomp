@@ -9,14 +9,14 @@ snobo * + s32 601 g_SnowSectionModels
 snobo * + s32*3 601 g_SnowSectionOrigins
 snobo * + s16 601 g_SnowSectionHeadings
 snobo * + u8 601 g_SnowSectionFlags
-snobo * + u8 601 g_SnowSectionZones
+snobo * + u8 601 g_SnowSectionTilesAhead
 snobo2 * @ s16*200,u32*49,u8*288 58 g_SnowTiles
 snobo2 * + u8 636 g_SnowSectionTiles
 snobo2 * + s32 636 g_SnowSectionModels
 snobo2 * + s32*3 636 g_SnowSectionOrigins
 snobo2 * + s16 636 g_SnowSectionHeadings
 snobo2 * + u8 636 g_SnowSectionFlags
-snobo2 * + u8 636 g_SnowSectionZones
+snobo2 * + u8 636 g_SnowSectionTilesAhead
 
 # The poses of the riders and where they move the body, and the skeletons
 snobo JP @ s32*29 209 g_SnowPoses
@@ -46,6 +46,7 @@ submar * *g_SubModels+0x4 u32 104 g_SubSmallFaces
 submar * *g_SubModels+0x38 u32*3 104 g_SubSmallColors3
 submar * *g_SubModels+0x18 u32*3 104 g_SubSmallColors1
 submar * *g_SubModels+0x8 u32*3 104 g_SubSmallColors0
+
 # Battle effects, written by tools/scripts/magic_assets.py
 magic_alex * @ u_long tim g_MagicTexture
 magic_alex * @ u_long tim g_MagicBeamTexture
@@ -186,7 +187,7 @@ magic_blaster * *g_MagicBlastGlowModels+0x14 s32 model g_BlasterBlastGlowModel6
 magic_blaster * *g_MagicBlastGlowModels+0x18 s32 model g_BlasterBlastGlowModel7
 magic_blaster * *g_MagicBlastGlowModels+0x1c s32 model g_BlasterBlastGlowModel8
 magic_blaster * @ s32 model g_MagicHitModel
-magic_blaster * + s32 model g_BlasterUnusedModel1
+magic_blaster * + s32 model g_BlasterUnusedGlowDiscModel
 magic_blaver * @ s32 896 g_MagicEntryData
 magic_blaver * @ u_long tim g_MagicTexture
 magic_boost * @ u_long tim g_MagicTexture
@@ -210,7 +211,7 @@ magic_brizag2 * @ s32 model g_MagicWaveModel
 magic_bushin2 * @ u_long tim g_MagicTexture
 magic_bushin2 * *g_MagicRingModelA+0x0 s32 model g_Bushin2RingAModel
 magic_bushin2 * *g_MagicRingModelB+0x0 s32 model g_Bushin2RingBModel
-magic_bushin2 * + s32 model g_Bushin2UnusedModel1
+magic_bushin2 * + s32 model g_Bushin2UnusedRingModel
 magic_bushin2 * *g_MagicBeamModel+0x0 s32 model g_Bushin2BeamModel
 magic_bushin2 * *g_MagicHitModel+0x0 s32 model g_Bushin2HitModel
 magic_bushin2 * + s32 model g_Bushin2UnusedModel
@@ -386,7 +387,7 @@ magic_dynamite * @ s32 2180 g_MagicEntryData
 magic_echoes * @ u_long tim g_MagicTexture
 magic_elecball * @ u_long tim g_MagicTexture
 magic_energy * @ u_long tim g_MagicTexture
-magic_energy * + s32 model g_EnergyUnusedModel1
+magic_energy * + s32 model g_EnergyUnusedBallModel
 magic_energy * @ s32 model g_MagicBeamModel
 magic_energy * @ s32 model g_MagicBeamGlowModel
 magic_energy * @ s32 model g_MagicHeadModel1
@@ -400,7 +401,7 @@ magic_erave * *g_MagicRockModels+0x0 s32 model g_EraveRockModel1
 magic_erave * *g_MagicRockModels+0x4 s32 model g_EraveRockModel2
 magic_erave * *g_MagicRockModels+0x8 s32 model g_EraveRockModel3
 magic_erave * *g_MagicRockModels+0xc s32 model g_EraveRockModel4
-magic_erave * + s32 model g_EraveUnusedModel1
+magic_erave * + s32 model g_EraveUnusedRimModel
 magic_erave * @ s32 model g_MagicRingModel
 magic_erave * @ s32 5491 g_MagicEntryData
 magic_esna * @ u_long tim g_MagicTexture
@@ -461,7 +462,7 @@ magic_gas * *g_MagicFireballModels+0x1c s32 model g_GasFireballModel8
 magic_geki1 * @ u_long tim g_MagicTexture
 magic_geki1 * *g_MagicSpike+0x0 s32 model g_Geki1SpikeModel
 magic_geki2 !JP @ u_long tim g_MagicTexture
-magic_geki2 !JP + s32 model g_Geki2UnusedModel1
+magic_geki2 !JP + s32 model g_Geki2UnusedCylinderModel
 magic_geki2 !JP *g_MagicDomeModels+0x0 s32 model g_Geki2DomeModel1
 magic_geki2 !JP *g_MagicDomeModels+0x4 s32 model g_Geki2DomeModel2
 magic_geki2 !JP *g_MagicDomeModels+0x8 s32 model g_Geki2DomeModel3
@@ -535,7 +536,7 @@ magic_hades * @ s32 model g_MagicBrewModel
 magic_hades * @ s32 model g_MagicHitModel
 magic_hades * @ s32 unit g_MagicEntryData
 magic_hado * @ u_long tim g_MagicTexture
-magic_hado * + s32 model g_HadoUnusedModel1
+magic_hado * + s32 model g_HadoUnusedBallModel
 magic_hado * @ s32 model g_MagicBeamModel
 magic_hado * @ s32 model g_MagicBeamGlowModel
 magic_hado * @ s32 model g_MagicHeadModel1
@@ -573,8 +574,8 @@ magic_hakugek2 * @ s32 model g_MagicBurstInnerModel
 magic_hakugek2 * *g_MagicRing+0x0 s32 model g_Hakugek2RingModel
 magic_hakugek2 * @ s32 model g_MagicBurstInnerGlowModel
 magic_hanmmer * @ s32 model g_MagicHammer
-magic_hari1000 !JP 0x801b1070 s32 model g_Hari1000UnusedModel1
-magic_hari1000 JP 0x801b0f10 s32 model g_Hari1000UnusedModel1
+magic_hari1000 !JP 0x801b1070 s32 model g_Hari1000NeedleModel
+magic_hari1000 JP 0x801b0f10 s32 model g_Hari1000NeedleModel
 magic_hari1000 * @ u_long tim g_MagicNeedleTexture
 magic_hari1000 * @ u_long tim g_MagicPuffTexture
 magic_hari1000 * @ u_long tim g_MagicCactusTexture
@@ -719,8 +720,8 @@ magic_kien * *g_MagicBlade+0x0 s32 model g_KienBladeModel
 magic_kinzan * @ u_long tim g_MagicTexture
 magic_knights * *g_MagicPillar+0x0 s32 model g_KnightsPillarModel
 magic_knights * *g_MagicTunnelA+0x0 s32 model g_KnightsTunnelAModel
-magic_knights * + s32 model g_KnightsUnusedModel1
-magic_knights * + s32 model g_KnightsUnusedModel2
+magic_knights * + s32 model g_KnightsUnusedSquareAModel
+magic_knights * + s32 model g_KnightsUnusedSquareBModel
 magic_knights * *g_MagicOutRay+0x0 s32 model g_KnightsOutRayModel
 magic_knights * @ s32 model g_MagicPulseBall
 magic_knights * @ s32 model g_MagicPulseHalo
@@ -761,7 +762,7 @@ magic_kyogiri * @ s32 878 g_MagicData
 magic_kyogiri * @ u_long tim g_MagicTexture
 magic_lamu * @ u_long tim g_MagicTexture
 magic_lamu * *g_MagicStone+0x0 s32 model g_LamuStoneModel
-magic_lamu * + s32 model g_LamuUnusedModel1
+magic_lamu * + s32 model g_LamuUnusedStoneModel
 magic_lamu * *g_MagicGround+0x0 s32 model g_LamuGroundModel
 magic_lamu * *g_MagicGroundShapes+0x0 s16*4 136 g_LamuGroundShape1
 magic_lamu * *g_MagicGroundShapes+0x4 s16*4 136 g_LamuGroundShape2
@@ -860,7 +861,7 @@ magic_napalm * + s32 model g_MagicWaveToModel
 magic_napalm * @ s32 model g_MagicWaveModel
 magic_napalm * @ s32 model g_MagicWaveInnerModel
 magic_napalm * @ s32 model g_MagicWaveOuterModel
-magic_napalm * + s32 model g_NapalmUnusedModel3
+magic_napalm * + s32 model g_NapalmUnusedBurstModel
 magic_napalm * *g_MagicBlast+0x0 s32 model g_NapalmBlastModel
 magic_netsu * @ u_long tim g_MagicTexture
 magic_netsu * *g_MagicWave+0x0 s32 model g_NetsuWaveModel
@@ -894,7 +895,7 @@ magic_northern * @ u_long tim g_MagicTexture
 magic_northern * *g_MagicCrystal+0x0 s32 model g_NorthernCrystalModel
 magic_northern * @ s32 model g_MagicBurstGlowModel
 magic_northern * @ s32 model g_MagicBurstModel
-magic_northern * + s32 model g_NorthernUnusedModel1
+magic_northern * + s32 model g_NorthernUnusedGlowDiscModel
 magic_odin1 * @ u_long tim g_MagicTim
 magic_odin1 * @ s32 model g_MagicShellModel
 magic_odin1 * @ s32 model g_MagicCoreModel
@@ -963,7 +964,7 @@ magic_quasar * *g_MagicRockModels+0xc s32 model g_QuasarRockModel4
 magic_quasar * *g_MagicRockModels+0x10 s32 model g_QuasarRockModel5
 magic_quasar * *g_MagicRockModels+0x14 s32 model g_QuasarRockModel6
 magic_quasar * *g_MagicRing+0x0 s32 model g_QuasarRingModel
-magic_quasar * + s32 model g_QuasarUnusedModel1
+magic_quasar * + s32 model g_QuasarUnusedGlowDiscModel
 magic_queig * @ u_long tim g_MagicTexture
 magic_queig * *g_MagicRingModels+0x0 s32 model g_QueigRingModel
 magic_queig * *g_MagicRingModels+0x4 s32 model g_QueigRingModel2
@@ -1039,7 +1040,7 @@ magic_riva * *g_MagicWave+0x0 s32 model g_RivaWaveModel
 magic_riva * *g_MagicWaveBack+0x0 s32 model g_RivaWaveBackModel
 magic_riva * *g_MagicPulse+0x0 s32 model g_RivaPulseModel
 magic_riva * *g_MagicTidalWave+0x0 s32 model g_RivaTidalWaveModel
-magic_riva * + s16*4 480 g_RivaUnusedShape1
+magic_riva * + s16*4 480 g_RivaUnusedTidalRestShape
 magic_riva * *g_MagicTidalShapes+0x0 s16*4 480 g_RivaTidalShape
 magic_riva * *g_MagicTidalShapes+0x4 s16*4 480 g_RivaTidalShape2
 magic_riva * *g_MagicTidalShapes+0x8 s16*4 480 g_RivaTidalShape3
@@ -1098,8 +1099,8 @@ magic_satan * @ s32 model g_MagicTerrainModel
 magic_satan * + s32 model g_MagicTerrainBentModel
 magic_satan * + s32 model g_MagicTerrainRestModel
 magic_scope * @ u_long tim g_MagicTexture
-magic_scope * @ s32 model g_MagicBeamOuter
-magic_scope * @ s32 model g_MagicBeamInner
+magic_scope * @ s32 model g_MagicBeamWideModel
+magic_scope * @ s32 model g_MagicBeamModel
 magic_sdust * @ u_long tim g_MagicTexture
 magic_sdust * @ s32 model g_MagicBannerModel
 magic_sdust * @ s32 model g_MagicRingModel
@@ -1162,7 +1163,7 @@ magic_siva * *g_MagicIceModels+0x4 s32 model g_SivaIceModel2
 magic_siva * *g_MagicIceModels+0x8 s32 model g_SivaIceModel3
 magic_siva * *g_MagicIceModels+0xc s32 model g_SivaIceModel4
 magic_siva * *g_MagicSnowflake+0x0 s32 model g_SivaSnowflakeModel
-magic_siva * + s32 model g_SivaUnusedModel1
+magic_siva * + s32 model g_SivaUnusedSnowflakeModel
 magic_siva * *g_MagicVeil+0x0 s32 model g_SivaVeilModel
 magic_siva * *g_MagicGlow+0x0 s32 model g_SivaGlowModel
 magic_siva * *g_MagicFlash+0x0 s32 model g_SivaFlashModel
@@ -1175,7 +1176,7 @@ magic_slipl * @ s32 model g_MagicMoon
 magic_slow * @ u_long tim g_MagicTexture
 magic_slow * @ s32 model g_MagicClock
 magic_slow * @ s32 model g_MagicClosedClock
-magic_slow * + s16*4 274 g_SlowUnusedShape1
+magic_slow * + s16*4 274 g_SlowUnusedClosedShape
 magic_slow * @ s16*4 274 g_MagicOpenShape
 magic_slow * @ s16*4 274 g_MagicFlatShape
 magic_slow * *g_MagicHand+0x0 s32 model g_SlowHandModel
@@ -1185,7 +1186,7 @@ magic_southern * @ u_long tim g_MagicTexture
 magic_southern * *g_MagicCrystal+0x0 s32 model g_SouthernCrystalModel
 magic_southern * @ s32 model g_MagicBurstGlowModel
 magic_southern * @ s32 model g_MagicBurstModel
-magic_southern * + s32 model g_SouthernUnusedModel1
+magic_southern * + s32 model g_SouthernUnusedGlowDiscModel
 magic_spade1 * @ u_long tim g_MagicTexture
 magic_spade1 * @ s32 model g_MagicCardModel
 magic_spade2 * @ u_long tim g_MagicTexture
@@ -1268,7 +1269,7 @@ magic_tifa * @ s32 model g_MagicSplashCrownModel
 magic_tifa * @ s32 model g_MagicSplashColumnModel
 magic_tifa * @ s32 model g_MagicHeavenPillarModel
 magic_tifa * @ s32 model g_MagicHeavenRingModel
-magic_tifa * + s32 model g_TifaUnusedModel1
+magic_tifa * + s32 model g_TifaUnusedGlareModel
 magic_tifa * *g_MagicDebrisModels+0x0 s32 model g_TifaDebrisModel1
 magic_tifa * *g_MagicDebrisModels+0x4 s32 model g_TifaDebrisModel2
 magic_tifa * *g_MagicDebrisModels+0x8 s32 model g_TifaDebrisModel3
@@ -1280,9 +1281,9 @@ magic_titan * @ s32 model g_MagicStoneModel
 magic_titan * @ s16*4 101 g_MagicStoneVertices
 magic_titan * *g_MagicPit+0x0 s32 model g_TitanPitModel
 magic_titan * @ s32 model g_MagicPlateSize
-magic_titan * @ s32 model g_MagicCrack
+magic_titan * @ s32 model g_MagicRim
 magic_titan * *g_MagicRock+0x0 s32 model g_TitanRockModel
-magic_titan * + s32 model g_TitanUnusedModel1
+magic_titan * + s32 model g_TitanUnusedRockModel
 magic_titan * @ s32 18875 g_MagicEntryData
 magic_to_seki * @ u_long tim g_MagicTexture
 magic_to_seki * *g_MagicStone+0x0 s32 model g_ToSekiStoneModel

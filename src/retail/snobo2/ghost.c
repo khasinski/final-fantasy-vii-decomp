@@ -30,7 +30,7 @@ static inline void SnowCopyWords(s32* dst, s32* src, s32 count) {
 
 // Keeps the run that has just ended as the best one.
 void SnowSaveGhost(void) {
-    SnowGhost* ghost = &g_SnowGhosts[g_SnowCourseIdx];
+    SnowGhost* ghost = &g_SnowGhosts[g_SnowCourseChoice];
 
     ghost->valid = 1;
     ghost->frameCount = g_SnowGhosts[0].frame;
@@ -44,7 +44,7 @@ void SnowRecordGhostFrame(void) {
     SnowGhostFrame* frame;
     s32 value;
 
-    if (g_SnowCourseIdx && g_SnowRunActive && (value = g_SnowGhosts[0].frame) < SNOW_GHOST_FRAMES) {
+    if (g_SnowCourseChoice && g_SnowRunActive && (value = g_SnowGhosts[0].frame) < SNOW_GHOST_FRAMES) {
         frame = &g_SnowGhosts[0].frames[value];
         g_SnowGhosts[0].frame = value + 1;
         value = g_SnowRider.position.vx;
@@ -96,10 +96,10 @@ void SnowUpdateGhost(void) {
     s32 style;
     s32 value; // the frame, then a coordinate
 
-    if (!g_SnowCourseIdx) {
+    if (!g_SnowCourseChoice) {
         return;
     }
-    ghost = &g_SnowGhosts[g_SnowCourseIdx];
+    ghost = &g_SnowGhosts[g_SnowCourseChoice];
     if (!ghost->valid) {
         return;
     }
@@ -119,11 +119,11 @@ void SnowUpdateGhost(void) {
     SnowYawMatrixAt(g_SnowSinCos[((data->heading[0] << 8) | data->heading[1]) & 0xFFF], &work->matrix2);
     MulMatrix0(&work->matrix, &work->matrix2, &work->matrix);
     value = (data->x[0] << 24) | (data->x[1] << 16) | (data->x[2] << 8);
-    work->matrix.t[0] = (value >> 12) - g_SnowCamPos.x;
+    work->matrix.t[0] = (value >> 12) - g_SnowViewOrigin.x;
     value = (data->y[0] << 24) | (data->y[1] << 16) | (data->y[2] << 8);
-    work->matrix.t[1] = (value >> 12) - g_SnowCamPos.y;
+    work->matrix.t[1] = (value >> 12) - g_SnowViewOrigin.y;
     value = (data->z[0] << 24) | (data->z[1] << 16) | (data->z[2] << 8);
-    work->matrix.t[2] = (value >> 12) - g_SnowCamPos.z;
+    work->matrix.t[2] = (value >> 12) - g_SnowViewOrigin.z;
     CompMatrix(&g_SnowCamMat, &work->matrix, &work->matrix);
 #ifdef RETAIL_JP
     SnowQueueGhost(&work->matrix, g_SnowGhostStyle);

@@ -8,7 +8,8 @@ extern ModelRenderDesc g_MagicRockShadow;
 extern s32 g_MagicRockModel[];
 extern s32 g_MagicRockModel2[];
 
-// A tumbling chunk of rock that bounces twice and fades out.
+// A tumbling chunk of rock that bounces twice and fades out. `startFrame` counts the bounces, `frame` the frames since
+// the second one.
 void MagicDrawRock(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MATRIX m;
@@ -20,7 +21,7 @@ void MagicDrawRock(void) {
     } else {
         g_MagicRock.model = g_MagicRockModel2;
     }
-    if (effect->state < 2) { // how often it bounced
+    if (effect->startFrame < 2) {
         g_MagicRock.flags = MODEL_DEPTH_CUE;
         g_MagicRock.color = 0;
     } else {
@@ -49,9 +50,9 @@ void MagicDrawRock(void) {
     SetTransMatrix(&m);
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRockShadow, g_cDb->otShadow, 1, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->state >= 2) {
+        if (effect->startFrame >= 2) {
             if (++effect->frame >= 8) {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
                 return;
             }
         }
@@ -64,7 +65,7 @@ void MagicDrawRock(void) {
             effect->velocity.vy = -effect->velocity.vy / 4;
             effect->velocity.vx >>= 1;
             effect->velocity.vz >>= 1;
-            effect->state++;
+            effect->startFrame++;
             effect->spin.r >>= 1;
             effect->spin.g >>= 1;
             effect->spin.b >>= 1;

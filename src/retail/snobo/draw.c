@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "draw.h"
+#include "models.h"
 #include "prims.h"
 #include "tmd.h"
 #include "yaw.h"
@@ -7,7 +8,7 @@
 #include <inline_o.h>
 
 // A tile whose last row is nearer than this is drawn in triangles, a farther one in quads.
-#define SNOW_NEAR 0x1000
+#define SNOW_NEAR_DEPTH 0x1000
 #define SNOW_LAST_ROW_MIDDLE (SNOW_TILE_VERTS - SNOW_ROW + SNOW_ROW / 2)
 // The first course tests only one bit, although it always passes 0.
 #ifdef SNOW_SECOND_COURSE
@@ -18,11 +19,6 @@
 // The colors of the tiles carry the code of a shaded triangle. This bit makes it the code of a quad.
 #define SNOW_QUAD_CODE 0x08000000
 #define SNOW_FENCE_POSTS 6
-#ifdef SNOW_SECOND_COURSE
-#define SNOW_POST_MODEL 0xAF
-#else
-#define SNOW_POST_MODEL 0xE6
-#endif
 
 typedef struct {
     u32 tag;
@@ -39,10 +35,6 @@ typedef union {
         u8 r, g, b, code;
     } rgb;
 } SnowPacked;
-
-#if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
-extern s16 g_SnowCheckered;
-#endif
 
 // The two colors of the squares on every course. The upper byte is the code of a flat triangle.
 u32 g_SnowCheckerColors[7][2] = {
@@ -102,9 +94,9 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     work->riderSegment = g_SnowSegment;
     work->ot = g_SnowOt;
     work->prim = (u_long*)g_SnowPrim;
-    work->origin.x = g_SnowCamPos.x;
-    work->origin.y = g_SnowCamPos.y;
-    work->origin.z = g_SnowCamPos.z;
+    work->origin.x = g_SnowViewOrigin.x;
+    work->origin.y = g_SnowViewOrigin.y;
+    work->origin.z = g_SnowViewOrigin.z;
     segment = g_SnowSegment - behind;
     courseId = g_SnowCourseId;
     if (segment < 0) {
@@ -125,8 +117,8 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     work->point = &work->course->points[work->segment];
     SnowSetupSegMatrix(work);
     SnowTransformSegVerts(work);
-    // Inside an outer loop GCC gives the first test of the tiles left the registers of the later ones and merges the
-    // two, which the original does not do.
+    // The original has a jump here too: in a loop of any form, even one that runs once, GCC gives the first test of the
+    // tiles left the registers of the later ones and merges the two.
 drawBranch:
     SnowDrawTile(work);
     SnowNoteDrawnTile(work);
@@ -281,7 +273,7 @@ void SnowDrawTile(SnowDrawWork* work) {
     u32* polys;
 
     if (!SNOW_IS_CHECKERED(work)) {
-        if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR) {
+        if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR_DEPTH) {
             SnowShadedTriangle* prim = (SnowShadedTriangle*)work->prim;
 
             s32 a, b, c;
@@ -581,10 +573,11 @@ void SnowQueueTileModels(SnowDrawWork* work) {
                 work->mat.t[0] += work->local.t[0];
                 work->mat.t[1] += work->local.t[1];
                 work->mat.t[2] += work->local.t[2];
+                // Like SnowQueueModel, which takes the address of the matrix and gives other code here.
                 item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 item->mat = work->mat;
                 item->xformMode = SNOW_XFORM_FULL;
-                item->objIdx = SNOW_POST_MODEL;
+                item->objIdx = SNOW_MODEL_FENCE_POST;
                 item->drawMode = SNOW_DRAW_FT3;
                 item->flags = 0;
             }

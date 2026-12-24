@@ -8,13 +8,14 @@
 #define COMET_FRAMES 15
 #endif
 
-// The slot of every part of comet and cometeo.
+// One layout for the tasks of comet and cometeo.
 typedef struct {
-    s16 state; // of the falling comet: the target; of a rock: how often it bounced; of the shower: the next target
-    s16 frame; // of a rock: since the second bounce
+    // Of the controller of comet: the target; of cometeo: the next entry of the hit list. Of a rock: its bounces.
+    s16 startFrame;
+    s16 frame;
     SVECTOR pos;
     SVECTOR velocity;
-    CVECTOR rotation; // 256 to the turn
+    CVECTOR rotation; // of a rock, 256 to the turn
     CVECTOR spin;
     s16 scale;
     s16 shape;
@@ -24,6 +25,7 @@ extern MagicCometEffect g_BattleEffectSlots[];
 extern s32 g_MagicCaster;
 
 void MagicDrawComet(void);
+void MagicDrawSpark(void);
 void MagicDrawCrater(void);
 void MagicDrawRock(void);
 void MagicDrawBurst(void);

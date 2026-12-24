@@ -360,7 +360,7 @@ void MagicUpdateMeteor(void) {
 void MagicUpdateMeteorRain(void) {
     MagicMeteorEffect* effect;
     MagicMeteorRing* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s32 target;
     s32 radius;
     s32 i; // or the size of the caster, or the target hit now
@@ -441,9 +441,9 @@ void MagicUpdateMeteorRain(void) {
     if (effect->frame >= FIRST_HIT_FRAME && (s16)(effect->frame % 3) == 0) {
         i = g_BattleTargetSlots[effect->index];
         if (i != 255) {
-            event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+            event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = i;
-            event->hit = effect->index;
+            event->u.hit = effect->index;
             effect->index++;
         }
     }

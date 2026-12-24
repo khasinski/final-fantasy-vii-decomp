@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "knights.h"
+#include "knights_attack.h"
 
 typedef struct {
     SVECTOR rot;
@@ -8,7 +8,6 @@ typedef struct {
     MATRIX m;
 } KnightModelWork;
 
-extern KnightEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicKnightRender;
 extern KnightModelWork* g_MagicKnightWork;
 

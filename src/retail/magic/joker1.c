@@ -9,28 +9,33 @@ typedef struct {
     s16 pad0E[9];
 } MagicJokerEffect;
 
+#define SOUND_FRAME 17
+#define LEAVE_FRAME 32
+#define HIT_FRAME 36
+#define ATTACK_FRAMES 50
+
 extern MagicJokerEffect g_BattleEffectSlots[];
 extern s32 g_MagicFirstTarget;
 
 // The effect model appears at the target.
 void MagicUpdateJoker(void) {
     MagicJokerEffect* effect = CURRENT_EFFECT;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
 
     if (effect->frame == 1) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->facing;
-    } else if (effect->frame == 17) {
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->facing;
+    } else if (effect->frame == SOUND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x1A4);
-    } else if (effect->frame == 32) {
+    } else if (effect->frame == LEAVE_FRAME) {
         BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
     }
-    if (effect->frame >= 50) {
+    if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame == 36) {
+        if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(g_MagicFirstTarget);
         }
         effect->frame++;

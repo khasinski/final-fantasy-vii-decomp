@@ -31,7 +31,8 @@ typedef struct {
 #define SNOW_SEMI_TRANS 0x02000000 // in the code of a primitive
 #define SNOW_TMD_RELOCATED 0x80000000
 
-typedef void (*SnowTmdDrawFunc)(SnowTmdCtx* ctx, void* prims, s32 count);
+// Takes the work area, the triangles in the format of the function and their number.
+typedef void (*SnowTmdDrawFunc)();
 extern SnowTmdDrawFunc g_SnowTmdDrawFuncs[];
 
 void SnowDrawTmdObject(SnowTmdCtx* ctx);
@@ -297,8 +298,8 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
 }
 
 SnowTmdDrawFunc g_SnowTmdDrawFuncs[4] = {
-    (SnowTmdDrawFunc)SnowDrawTmdG3,
-    (SnowTmdDrawFunc)SnowDrawTmdG3Fog,
-    (SnowTmdDrawFunc)SnowDrawTmdFt3,
-    (SnowTmdDrawFunc)SnowDrawTmdG3SemiTrans,
+    [SNOW_DRAW_G3] = SnowDrawTmdG3,
+    [SNOW_DRAW_G3_FOG] = SnowDrawTmdG3Fog,
+    [SNOW_DRAW_FT3] = SnowDrawTmdFt3,
+    [SNOW_DRAW_G3_SEMI_TRANS] = SnowDrawTmdG3SemiTrans,
 };

@@ -67,7 +67,7 @@ void MagicUpdateFog(void) {
 
 // The disc of the scene and the dust around it.
 void MagicSpawnMist(void) {
-    HadesBaseEffect* slot;
+    EffectSlot* slot;
     HadesEffect* child;
     s32 i;
 

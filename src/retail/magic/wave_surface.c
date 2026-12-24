@@ -8,13 +8,7 @@
 #define WAVE_COLUMNS 16
 #define WAVE_CELL 1000
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    u8 pad[28];
-} MagicWaveEffect;
-
-extern MagicWaveEffect g_BattleEffectSlots[];
+extern EffectSlot g_BattleEffectSlots[];
 extern s16 g_MagicWaveDirection; // 1 or -1 along z
 extern s16 g_MagicWaveLevel;     // brightness, 128 draws opaque
 extern s16 g_MagicWaveSpeed;
@@ -49,7 +43,7 @@ s16 MagicWaveHeight(s16 phase, s16 column) {
 void MagicDrawWave(void) {
     SVECTOR v[4];
     s32 otz;
-    MagicWaveEffect* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
     POLY_FT4* poly;
     u16 clut;
     u16 tpage;

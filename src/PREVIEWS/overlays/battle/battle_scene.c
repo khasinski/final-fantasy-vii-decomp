@@ -1803,7 +1803,7 @@ static void BattleInitImpactSlot(s32 target, s32 slot) {
 }
 
 static void BattleProcessEffectEvents(void) {
-    s16* event;
+    BattleEvent* event;
     s32 actor;
     s32 damaged;
     s32 type;
@@ -1819,30 +1819,30 @@ static void BattleProcessEffectEvents(void) {
             break;
         case BATTLE_EVENT_TARGET_IMPACT:
         case BATTLE_EVENT_TARGET_IMPACT_2:
-            actor = event[0];
+            actor = event->target;
             g_BattleSequenceImpact = 0;
             BattleSpawnTargetImpact(actor);
             g_BattleModels[actor].animControlFlags |= ANIM_CTRL_STATUS_CHANGED;
             g_BattleActorStates[actor].status = g_BattleActionTargets[BattleFindTargetIndex(actor)].status;
             break;
         case BATTLE_EVENT_TARGET_DAMAGE:
-            damaged = event[0];
+            damaged = event->target;
             g_BattleSequenceImpact = 0;
             BattleSpawnTargetImpact(damaged);
             break;
         case BATTLE_EVENT_TARGET_SEQUENCE:
             g_BattleSequenceImpact = 1;
-            actor = event[0];
-            BattleSpawnIndexedImpact(actor, event[8]);
+            actor = event->target;
+            BattleSpawnIndexedImpact(actor, event->u.hit);
             g_BattleModels[actor].animControlFlags |= ANIM_CTRL_STATUS_CHANGED;
             g_BattleActorStates[actor].status = g_BattleActionTargets[BattleFindTargetIndex(actor)].status;
             g_BattleIndexedImpactCount++;
             break;
         case BATTLE_EVENT_EFFECT_MODEL_START:
-            g_BattleEffectModelStartPos.vx = event[2];
-            g_BattleEffectModelStartPos.vy = event[3];
-            g_BattleEffectModelStartPos.vz = event[4];
-            g_BattleEffectModelStartRotY = event[8];
+            g_BattleEffectModelStartPos.vx = event->pos.vx;
+            g_BattleEffectModelStartPos.vy = event->pos.vy;
+            g_BattleEffectModelStartPos.vz = event->pos.vz;
+            g_BattleEffectModelStartRotY = event->u.rotY;
             BattleEffectRegister(BattleEffectModelTick);
             g_BattleEffectModelState = EFFECT_MODEL_STARTING;
             break;
@@ -1850,13 +1850,13 @@ static void BattleProcessEffectEvents(void) {
             g_BattleEffectModelState = EFFECT_MODEL_ENDING;
             break;
         case BATTLE_EVENT_TARGET_REFLECT:
-            actor = event[0];
+            actor = event->target;
             BattleTriggerReflectFlash(actor);
             g_BattleModels[actor].ready = 1;
             break;
         case BATTLE_EVENT_LOAD_FILE:
-            SysCdromStartLoadLzs(g_BattleEventFiles[event[8]].loc, g_BattleEventFiles[event[8]].len, *(void**)&event[6],
-                                 NULL);
+            SysCdromStartLoadLzs(g_BattleEventFiles[event->u.file].loc, g_BattleEventFiles[event->u.file].len,
+                                 event->buffer, NULL);
             BattleCdromReadChain();
             break;
         }

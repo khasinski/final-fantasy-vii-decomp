@@ -170,7 +170,7 @@ void MagicDrawArc(void) {
     glint->pos.vy = placed->vy;                                                                                        \
     glint->pos.vz = placed->vz
 
-// Arcs in every direction, and a glint near by every fourth frame.
+// An arc in every frame, tilted at random by up to 45 degrees, and a glint near by every fourth frame.
 void MagicSpawnArcs(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
@@ -398,7 +398,7 @@ void MagicDrawDischarge(void) {
     s32 frame = effect->frame;
     s32 size;
     s32 color;
-    s32 redBlue;
+    s32 red;
     s32 green;
 
     if (frame < DISCHARGE_GROW_FRAMES) {
@@ -408,8 +408,8 @@ void MagicDrawDischarge(void) {
         size = 0x2000;
         color = frame * -255 / DISCHARGE_FADE_FRAMES + 255;
         green = color << 8;
-        redBlue = color | 0x32000000;
-        color = green | redBlue;
+        red = color | 0x32000000;
+        color = green | red;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -605,7 +605,7 @@ void MagicSetTargetShake(s32 distance) {
 void MagicUpdateAttack(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     SVECTOR* pos;
     VECTOR* placed;
     s32 flag;
@@ -663,11 +663,11 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             MagicSetShake(0);
             BattleFixedPointRampReconfigure(10);
-            event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->Pos.vx = g_MagicScene.t[0];
-            event->Pos.vy = g_MagicSource->vy;
-            event->Pos.vz = g_MagicScene.t[2];
-            event->RotY = g_MagicSceneRotation.vy ^ 0x800;
+            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+            event->pos.vx = g_MagicScene.t[0];
+            event->pos.vy = g_MagicSource->vy;
+            event->pos.vz = g_MagicScene.t[2];
+            event->u.rotY = g_MagicSceneRotation.vy ^ 0x800;
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x140, 0x141, 0x142);
         }
         if (frame == 10) {

@@ -12,7 +12,7 @@ typedef struct {
     s16 radius;
     s16 unused; // set, but nothing reads it
     s16 type; // or the place of a sprite in the jet, which gives its size
-    s16 target;
+    s16 target; // of a sprite in the jet: its number in the frame
     s16 pad1E;
 } MagicWaterEffect;
 

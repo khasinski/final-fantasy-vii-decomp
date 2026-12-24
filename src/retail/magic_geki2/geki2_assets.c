@@ -72,8 +72,8 @@ u_long g_MagicTexture[] = {
 #include "magic_geki2/g_MagicTexture.inc"
 };
 
-s32 g_Geki2UnusedModel1[] = {
-#include "magic_geki2/g_Geki2UnusedModel1.inc"
+s32 g_Geki2UnusedCylinderModel[] = {
+#include "magic_geki2/g_Geki2UnusedCylinderModel.inc"
 };
 
 s32 g_Geki2DomeModel1[] = {

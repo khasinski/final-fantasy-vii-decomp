@@ -52,7 +52,7 @@ void MagicUpdateComet(void) {
             child->spin.g = (rand() & 63) - 32;
             child->spin.b = (rand() & 63) - 32;
             child->scale = rand() % 3584 + 512;
-            child->state = 0;
+            child->startFrame = 0;
             child->shape = rand() & 1;
         }
     }
@@ -65,7 +65,7 @@ void MagicUpdateComet(void) {
         }
     }
     if (effect->frame == COMET_FRAMES + BURST_FRAMES) {
-        effect->state = EFFECT_DONE;
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
@@ -74,7 +74,7 @@ void MagicUpdateComet(void) {
 void MagicUpdateShower(void) {
     MagicCometEffect* effect = CURRENT_EFFECT;
     MagicCometEffect* child;
-    TargetSequenceEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 target;
 
@@ -89,12 +89,12 @@ void MagicUpdateShower(void) {
         frame -= DARKEN_FRAMES;
         if (frame >= 0) {
             if (frame - FIRST_HIT_FRAME >= 0 && ((frame - FIRST_HIT_FRAME) & 7) == 0) {
-                target = g_BattleTargetSlots[effect->state];
+                target = g_BattleTargetSlots[effect->startFrame];
                 if (target != NO_TARGET) {
-                    event = (TargetSequenceEvent*)BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+                    event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
                     event->target = target;
-                    event->hit = effect->state;
-                    effect->state++;
+                    event->u.hit = effect->startFrame;
+                    effect->startFrame++;
                 }
             }
             if (frame < SHOWER_FRAMES) {
@@ -105,7 +105,7 @@ void MagicUpdateShower(void) {
                     child->pos.vz = g_MagicCenter.vz + rand() % 6000 - 3000;
                 }
             } else {
-                effect->state = EFFECT_DONE;
+                effect->startFrame = EFFECT_DONE;
             }
         }
     }

@@ -13,6 +13,9 @@ extern ModelRenderDesc g_MagicWave;
 extern WAVE_OFFSET g_MagicOffsetX; // the centre of the projection, to put it back
 extern WAVE_OFFSET g_MagicOffsetY;
 
+#define WAVE_FRAMES 30
+#define WAVE_FADE_FRAMES 8
+
 #ifdef RETAIL_JP
 #define WAVE_TILT 0x420
 #define WAVE_Y -400
@@ -51,13 +54,13 @@ void MagicDrawScreenWave(void) {
     SetGeomOffset(g_MagicOffsetX, g_MagicOffsetY);
 #endif
     if (!g_BattlePaused) {
-        if (effect->frame < 8) {
+        if (effect->frame < WAVE_FADE_FRAMES) {
             g_MagicWaveLevel++;
         }
-        if (effect->frame >= 23) {
+        if (effect->frame >= WAVE_FRAMES - WAVE_FADE_FRAMES + 1) {
             g_MagicWaveLevel--;
         }
-        if (++effect->frame == 30) {
+        if (++effect->frame == WAVE_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

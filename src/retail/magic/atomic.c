@@ -14,7 +14,7 @@ void MulMatrix0(MATRIX* a, MATRIX* b, MATRIX* out);
 void MagicSetSpriteMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     MATRIX turn;
     MATRIX matrix;
-    SVECTOR unused[2]; // the original reserves this space
+    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c gets it from `pos`
     s32 flag;
     s16 i;
 

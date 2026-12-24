@@ -120,7 +120,7 @@ void MagicUpdateArc(void) {
     }
 }
 
-// Thin triangles shoot out in all directions from where the arc begins now.
+// Thin triangles shoot upwards and to all sides from where the arc begins now.
 void MagicDrawArcSpikes(ArcWork* work, MagicArc* arc) {
     POLY_G3* prim;
     s32 length;
@@ -193,7 +193,7 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
         return;
     }
     mode = g_MagicPrimBuffer;
-    SetDrawMode(mode, 0, 1, 0x20, NULL);
+    SetDrawMode(mode, 0, 1, BLEND_ADD, NULL);
     addPrim(&g_cDb->ot[otz], mode);
     mode++;
     prim = (POLY_F4*)mode;
@@ -209,7 +209,7 @@ void MagicDrawArcSegment(ArcWork* work, ArcNode* node, s32 color) {
         addPrim(&g_cDb->ot[otz], prim);
     }
     mode = (DR_MODE*)prim;
-    SetDrawMode(mode, 0, 1, 0x40, NULL);
+    SetDrawMode(mode, 0, 1, BLEND_SUBTRACT, NULL);
     addPrim(&g_cDb->ot[otz], mode);
     mode++;
     g_MagicPrimBuffer = mode;
@@ -256,7 +256,7 @@ void MagicDrawLine(ArcWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     g_MagicPrimBuffer = prim;
 }
 
-// The arc swings to one side of the straight way to the target, as a sine wave.
+// The arc swings around the straight way to the target as a sine wave, first to a random side.
 void MagicStartArc(s32 target, s32 caster) {
     ArcWork* work = ARC_WORK;
     MagicArcEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateArc)];

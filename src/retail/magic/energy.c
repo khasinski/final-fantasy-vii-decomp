@@ -54,7 +54,7 @@ void MagicUpdateEnergy(void) {
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz;
-        child->shape = 0;
+        child->picture = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         child->pos.vx = effect->velocity.vx;
         child->pos.vy = -300;
@@ -65,7 +65,7 @@ void MagicUpdateEnergy(void) {
             child->pos.vz = effect->velocity.vz;
             child->pos.vy = 0;
             MagicRandomOffset(-250, 100, &child->velocity);
-            child->shape = rand() % 7;
+            child->picture = rand() % 7;
         }
         BattlePlaySoundAtActor(ENERGY_SOUND, effect->target, AKAO_PAN_CENTER);
     }

@@ -35,7 +35,7 @@ void MagicDrawCrater(void) {
             g_MagicCrater.color = fade * 4096 / CRATER_FADE_FRAMES;
             SetFarColor(0, 0, 0);
         } else {
-            effect->state = EFFECT_DONE;
+            effect->startFrame = EFFECT_DONE;
             return;
         }
     }

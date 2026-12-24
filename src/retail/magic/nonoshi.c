@@ -120,7 +120,7 @@ void MagicDrawShards(void) {
     }
 }
 
-// A letter flies to the target; the letters circle there and close up. The last one breaks.
+// A letter flies to the target; the letters circle there and close up. When the last one has done so, all break.
 void MagicDrawLetter(void) {
     MATRIX view;
     VECTOR scale;

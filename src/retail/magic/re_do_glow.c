@@ -4,19 +4,12 @@
 
 #define GLOW_FRAMES 40
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    u8 pad[20];
-} MagicGlowEffect;
-
-extern MagicGlowEffect g_BattleEffectSlots[];
+extern EffectPosSlot g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicGlow;
 
 // A flickering ball of light that swells and shrinks over half a sine.
 void MagicDrawGlow(void) {
-    MagicGlowEffect* effect = CURRENT_EFFECT;
+    EffectPosSlot* effect = CURRENT_EFFECT;
     s16 scale = rsin(effect->frame * 51) >> 5;
 
     scale = scale * 128 + 4096;

@@ -13,7 +13,7 @@ typedef struct {
     s16 size; // of the moon: its distance towards the camera
     s16 scale;
     s16 pad18[2];
-    s16 moonSpawned;
+    s16 moonSpawned; // of the controller: set, but nothing reads it
     s16 pad1E;
 } MagicMoonEffect;
 
@@ -33,7 +33,7 @@ typedef struct {
 
 #define MOON_WORK ((MagicMoonWork*)0x1F800000)
 #define MOON_LINES 255
-#define DUST_COUNT 16
+#define DUST_COUNT 16 // clouds in a frame
 
 extern MagicMoonEffect g_BattleEffectSlots[];
 

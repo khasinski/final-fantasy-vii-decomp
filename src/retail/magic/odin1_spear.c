@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
+#include "effect_prims.h"
 
 typedef struct {
     SVECTOR vector;
@@ -143,9 +144,9 @@ void MagicDrawSpear(void) {
             (long*)&poly->x0, (long*)&poly->x1, (long*)&poly->x2, (long*)&poly->x3, &g_MagicSpearWork->p,
             &g_MagicSpearWork->flag);
         if (!(g_MagicSpearWork->flag & GTE_CLIP_FLAGS)) {
-            poly->tag = 0x08000000;
-            *(u32*)&poly->r0 = *(u32*)&poly->r1 = 0x3A000000;
-            *(u32*)&poly->r2 = *(u32*)&poly->r3 = 0x3A400080;
+            poly->tag = PRIM_LENGTH(8);
+            *(u32*)&poly->r0 = *(u32*)&poly->r1 = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+            *(u32*)&poly->r2 = *(u32*)&poly->r3 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0x400080;
             AddPrim(&g_cDb->ot[g_MagicSpearWork->depth >> 2], poly);
             g_BattlePrim = poly + 1;
         }

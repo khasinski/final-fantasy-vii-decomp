@@ -175,7 +175,7 @@ s16 CondorFindInReach(CondorUnit* self, s16 start, s16 end) {
     return best;
 }
 
-// Counts the units in the way of a new soldier.
+// Counts the units in the way of a new soldier, which takes a place of 28 by 22 whatever its kind is.
 void CondorCountOverlaps(CondorUnit* self, s16 start, s16 end) {
     CondorUnit* other;
     s32 halfWidth;

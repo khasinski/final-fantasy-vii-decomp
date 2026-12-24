@@ -108,16 +108,16 @@ void MagicStartSparkles(s32 targets, s32 caster) {
 // The moogle: it turns around half way through its dance.
 void MagicUpdateDancer(void) {
     MagicDanceEffect* effect;
-    EffectModelStartEvent* event;
+    BattleEvent* event;
 
     if (g_BattlePaused) {
         return;
     }
     effect = CURRENT_EFFECT;
     if (effect->frame == APPEAR_FRAME) {
-        event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-        event->Pos = effect->pos;
-        event->RotY = effect->angle + 0x800;
+        event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+        event->pos = effect->pos;
+        event->u.rotY = effect->angle + 0x800;
     }
     // its steps
     if (effect->frame == 21 || effect->frame == 29 || effect->frame == 37 || effect->frame == 44 ||

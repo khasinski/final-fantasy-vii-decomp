@@ -1,6 +1,19 @@
 # Drawing routines of the motorcycle game. Four of them are never called: HighwayDrawBackdropGT3, HighwayDrawDepthGT3,
 # HighwayProject3Points and HighwayCopyQuadUVs.
 # Conventions, names and shared macros: src/retail/project.inc.
+#
+# The code lies between the initialized data of kawai_tables.c and that of highway.c, not with the rest of the code.
+# Signs of handwritten code, explained in project.inc:
+#
+#   routine                  bytes  trap  $at  GTE  slot
+#   HighwayDrawModelTris       300     5    2  6/8     2
+#   HighwayDrawBackdropTris    220     3    2  4/4     0
+#   HighwayDrawBackdropGT3     188     1    2  3/3     0
+#   HighwayDrawBackdropFT3     180     1    2  3/3     1
+#   HighwayDrawDepthGT3        216     2    2  3/3     2
+#   HighwayDrawDepthFT3        200     2    2  3/3     2
+#   HighwayProject3Points       56     0    0  0/1     0  no sign of its own, see project.inc
+#   HighwayCopyQuadUVs         124     4    0    -     1
 .include "macro.inc"
 .include "src/retail/project.inc"
 

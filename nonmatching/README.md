@@ -26,9 +26,6 @@ matched.** Files are `<VERSION>/<module>/<function>.c`.
   GTE was modelled as a hash of its registers, not as real arithmetic. `FieldModelAnimCalcMtrxs` (PREVIEWS) gives
   the original bytes, but only with every variable tied to a register, so it is not what anybody wrote. In SAMPLER the
   same function is ordinary C.
-- `retail/magic/`: functions of the battle effects that are written but do not give the original bytes yet, or whose
-  symbols no verified unit confirms. None of them is in `effects.txt`. The comment at the head of a file says what
-  still differs: `hmoon_lines`.
 - `retail/submar/`: the four functions of the submarine game that are still open. `SubDrawColumns` (`floor.c`),
   `SubDrawMines` (`mines_draw.c`) and `SubDrawSeaFloor` (`sea_draw.c`) are open in all versions, `SubSeaSplit`
   (`sea_split.c`) only in the first Japanese one. Two of the drafts load through `asm` (`loads.h`): nothing shows

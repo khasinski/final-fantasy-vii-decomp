@@ -28,6 +28,11 @@ typedef struct {
 #define POLLEN_FRAMES 25 // the life of a grain
 #define FLIGHT_FRAMES 20 // to the target
 
+// The mist and the cone appear and vanish together.
+#define CLOUD_FADE_IN 8
+#define CLOUD_FADE_OUT 38
+#define CLOUD_FRAMES 45
+
 extern MagicPollenEffect g_BattleEffectSlots[];
 extern MagicPollen g_MagicPollen[POLLEN_COUNT];
 

@@ -58,7 +58,7 @@ void MagicTurnSpace(s32 frame) {
 void MagicUpdateSequence(void) {
     Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
     Vahamut0Clouds* child;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 i;
 
@@ -69,8 +69,8 @@ void MagicUpdateSequence(void) {
             // not yet
         } else if ((frame -= 5) < 30) {
             if (frame == 0) {
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = VAHAMUT0_FILE_PLANETS;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_PLANETS;
                 event->buffer = g_MagicFile;
             }
             if (frame == 28) {
@@ -144,8 +144,8 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicDrawShockGlow);
             }
             if (frame == 35) {
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = VAHAMUT0_FILE_FACE;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_FACE;
                 event->buffer = g_MagicFaceFile;
             }
             if (frame == 46) {
@@ -157,8 +157,8 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 55) < 70) {
             if (frame == 0) {
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = VAHAMUT0_FILE_FLASH;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_FLASH;
                 event->buffer = g_MagicFile;
                 BattleFixedPointRampReconfigure(6);
                 BattleEffectRegister(MagicDrawFace);
@@ -173,8 +173,8 @@ void MagicUpdateSequence(void) {
                 BattleSetLoadTimToVram(FILE_PART(g_MagicFile, 1), 0, 0, 0);
             }
             if (frame == 57) {
-                event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                event->file = VAHAMUT0_FILE_BLAST;
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_BLAST;
                 event->buffer = g_MagicFile;
             }
             if (frame == 10) {
@@ -243,7 +243,7 @@ void MagicUpdateSequence(void) {
 void MagicMoveSummon(void) {
     Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[EFFECT_MODEL_SLOT];
-    EffectModelStartEvent* event;
+    BattleEvent* event;
     s32 frame;
     s32 flight;
     s32 t;
@@ -254,12 +254,12 @@ void MagicMoveSummon(void) {
             // not there yet
         } else if ((frame -= 264) < 25) {
             if (frame == 0) {
-                event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->angles);
-                event->Pos.vx = g_MagicSummonWork->angles.vx + g_MagicPlace.t[0];
-                event->Pos.vy = g_MagicSummonWork->angles.vy + g_MagicPlace.t[1];
-                event->Pos.vz = g_MagicSummonWork->angles.vz + g_MagicPlace.t[2];
-                event->RotY = g_MagicPlaceAngle.vy;
+                event->pos.vx = g_MagicSummonWork->angles.vx + g_MagicPlace.t[0];
+                event->pos.vy = g_MagicSummonWork->angles.vy + g_MagicPlace.t[1];
+                event->pos.vz = g_MagicSummonWork->angles.vz + g_MagicPlace.t[2];
+                event->u.rotY = g_MagicPlaceAngle.vy;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x10;
             }
             g_MagicSummonWork->angles.vx = g_MagicSummonWork->angles.vz = 0;

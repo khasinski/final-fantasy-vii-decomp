@@ -76,7 +76,7 @@ void MagicSpawnPillars(void) {
         slot->frame++;
         if (slot->frame >= 30) {
             slot->state = EFFECT_DONE;
-            slot->rot.vy += 0x40;
+            slot->rot.vy += 0x40; // without effect: the slot is done
         }
     }
 }

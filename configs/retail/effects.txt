@@ -25,7 +25,7 @@ boost dispatch_data impact_battle_exact boost
 brand dispatch_data flip_large brand brand_start
 break flip_large break break_start
 brizag dispatch select brizag_falling brizag_burst brizag_ice brizag_spike brizag_spikes brizag_attack brizag_pillar
-brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_spike brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar brizag2_spikes
+brizag2 dispatch geometry select_brizag2 brizag2_shards brizag2_ice brizag2_wave brizag2_needle brizag2_snow brizag2_needles brizag2_attack brizag2_start brizag2_begin brizag2_faces brizag2_shard_faces brizag2_flake brizag2_flare brizag2_pillar brizag2_spikes brizag_spike
 bushin2 dispatch_data flip_table scene_matrix bushin2_rings bushin2_slashes bushin2_impacts bushin2_sparks bushin2_pillars bushin2_pool bushin2_scene bushin2_start bushin2_update bushin2_vortex
 carel dispatch flip_large carel carel_start
 catastro camera dispatch_data duration ease_signed model_prims script catastro_beam catastro_smoke catastro_trail catastro_sequence catastro_caster catastro_start catastro_render_target catastro_line catastro_move catastro_wave
@@ -109,7 +109,7 @@ hikari flip impact impact_exact_1800 light
 hikari2 dispatch fade_blue flip impact_1800 impact_exact_1800 light_fade
 hikari3 dispatch fade_red flip impact_1800 impact_exact_1800 light_fade
 hiwind dispatch_data flip impact_3000 hiwind
-hmoon dispatch_data geometry select hmoon hmoon_start
+hmoon dispatch_data geometry select hmoon
 ho_den dispatch flip impact launch ho_den ho_den_start beam_head_long
 hvshot dispatch_data flip_large heavy_shot launch_0 pair
 hyper dispatch_data flip impact_battle_exact model_prims_plain model_prims_scatter hyper hyper_petal hyper_trail hyper_shell
@@ -129,7 +129,7 @@ kaen debris_mixed dispatch endpoints_8 explosion fireball_flight fireball_short 
 kaen2 debris_mixed dispatch flip launch targets view kaen2 kaen2_ball
 kaeru dispatch geometry select kaeru kaeru_start
 kafun flip impact_1800 kafun kafun_start kafun_pollen
-kakusan dispatch flip impact_exact_2800 targets view impact_exact_2000 kakusan
+kakusan dispatch flip impact_exact_2800 targets view kakusan impact_exact
 kama dispatch endpoints flip kama kama_puff kama_sickle kama_start sequence_kama
 kama2 endpoints_6 flip kama2 kama2_sickle kama_puff kama_start sequence_kama
 kien flip sequence_kama kien_slash kien

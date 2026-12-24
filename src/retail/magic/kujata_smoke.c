@@ -45,7 +45,7 @@ void MagicDrawSmoke(void) {
             g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmokeWork->sprite, g_cDb->ot, 12, g_BattlePrim);
             if (!g_BattlePaused) {
                 smoke->frame++;
-                if (smoke->frame >= 16) {
+                if (smoke->frame >= KUJATA_SMOKE_FRAMES) {
                     smoke->active = 0;
                 }
                 smoke->pos.vy -= 50;

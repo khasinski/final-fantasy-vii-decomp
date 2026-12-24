@@ -341,11 +341,12 @@ void MagicDrawStars(void) {
     }
 }
 
-// The stage and all models are hidden while the sky gathers and bursts; then the flight through space.
+// The sky gathers and bursts, then follows the flight through space. The stage and all models are hidden
+// from the start of the sky to the end of the flight.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
     MagicSceneEffect* child;
-    LoadFileEvent* event;
+    BattleEvent* event;
     s16 i;
     SVECTOR unused[6]; // the original reserves this space
 
@@ -359,8 +360,8 @@ void MagicUpdateScene(void) {
             g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
         }
         // The pictures of the flight are loaded while the sky gathers.
-        event = (LoadFileEvent*)BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-        event->file = FLIGHT_PICTURES_FILE;
+        event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+        event->u.file = FLIGHT_PICTURES_FILE;
         event->buffer = g_MagicTexture;
     }
     if (effect->frame == GATHER_FRAME) {

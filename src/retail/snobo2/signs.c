@@ -18,7 +18,7 @@ SnowPropInit g_SnowLeftSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200,
 SnowPropInit g_SnowRightSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
                                              SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowRightSign);
 SnowPropInit g_SnowModelInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
-SnowPropInit g_SnowPillarInit = SNOW_PROP(0xF0, 0, 0, SNOW_DRAW_G3, 0x80, 0x170, 0x140,
+SnowPropInit g_SnowPillarInit = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0x80, 0x170, 0x140,
                                           SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowRockInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0x200, 0x1E0,
                                         SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
@@ -49,8 +49,8 @@ void SnowBonusStars(SnowProp* prop) {
 
 void SnowSpawnLeftSign(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
-        g_SnowLeftSignInit.model = spot->kind + 0xAE;
-        SnowPlaceInit(&g_SnowLeftSignInit, section, (SnowSpot*)spot);
+        g_SnowLeftSignInit.model = spot->kind + SNOW_MODEL_SIGN;
+        SnowPlaceInit(&g_SnowLeftSignInit, section, &spot->spot);
         SnowSpawnPropAs(section, &g_SnowLeftSignInit, SNOW_PROP_ACTIVE);
     }
 }
@@ -77,8 +77,8 @@ void SnowLeftSignFall(SnowProp* prop) {
 
 void SnowSpawnRightSign(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
-        g_SnowRightSignInit.model = spot->kind + 0xAE;
-        SnowPlaceInit(&g_SnowRightSignInit, section, (SnowSpot*)spot);
+        g_SnowRightSignInit.model = spot->kind + SNOW_MODEL_SIGN;
+        SnowPlaceInit(&g_SnowRightSignInit, section, &spot->spot);
         SnowSpawnPropAs(section, &g_SnowRightSignInit, SNOW_PROP_ACTIVE);
     }
 }
@@ -106,7 +106,7 @@ void SnowRightSignFall(SnowProp* prop) {
 void SnowSpawnModel(s16 section, SnowModelSpot* spot) {
     g_SnowModelInit.model = spot->model;
     g_SnowModelInit.subModel = spot->subModel;
-    SnowPlaceInit(&g_SnowModelInit, section, (SnowSpot*)spot);
+    SnowPlaceInit(&g_SnowModelInit, section, &spot->spot);
     SnowSpawnPropAs(section, &g_SnowModelInit, SNOW_PROP_ACTIVE);
 }
 
@@ -120,13 +120,13 @@ void SnowSpawnPillar(s16 section, SnowSpot* spot) {
 void SnowSpawnRock(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
         if (spot->kind) {
-            g_SnowRockInit.model = 0xF2;
+            g_SnowRockInit.model = SNOW_MODEL_ROCK_LARGE;
             g_SnowRockInit.hitRadius = 0x100;
         } else {
-            g_SnowRockInit.model = 0xF3;
+            g_SnowRockInit.model = SNOW_MODEL_ROCK;
             g_SnowRockInit.hitRadius = 0xC0;
         }
-        SnowPlaceInit(&g_SnowRockInit, section, (SnowSpot*)spot);
+        SnowPlaceInit(&g_SnowRockInit, section, &spot->spot);
         SnowSpawnPropAs(section, &g_SnowRockInit, SNOW_PROP_ACTIVE);
     }
 }

@@ -25,7 +25,7 @@ void MagicDrawFlare(void) {
     }
 }
 
-// Rises, then opens and throws the storm and ten bolts at the targets.
+// Rises, then opens: the storm starts here, and ten bolts shoot towards the targets.
 void MagicDrawOrb(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
     MagicQuasarEffect* child;

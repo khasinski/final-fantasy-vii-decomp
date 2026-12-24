@@ -131,7 +131,7 @@ void MagicDrawCharge(void) {
     }
 }
 
-// Rises in a spiral around the effect.
+// Rises in a widening spiral around the caster.
 void MagicDrawSmoke(void) {
     SVECTOR pos;
     MagicLasbossEffect* effect = CURRENT_EFFECT;
