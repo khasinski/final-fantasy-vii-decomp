@@ -386,7 +386,7 @@ void MagicBeginAnimation(void) {
     MagicRingEffect* effect;
 
     g_BattleEffectSlots[g_BattleEffectCursor].startFrame = EFFECT_DONE;
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicCasterPos);
+    BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), &g_MagicCasterPos);
     slots = g_BattleEffectSlots;
     effect = &slots[BattleEffectRegister(MagicUpdateAttack)];
     BattleEntityGetCenter(g_MagicTargets, &effect->pos);

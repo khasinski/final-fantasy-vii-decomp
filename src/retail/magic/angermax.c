@@ -76,7 +76,7 @@ void MagicSpawnHit(s32 target) {
     s32 offset;
     s32 i;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicHitWork->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &g_MagicHitWork->pos);
     radius = g_BattleModels[target].collisionRadius;
     offset = rand();
     half = radius / 2;
@@ -196,7 +196,7 @@ void MagicUpdateHits(void) {
         return;
     }
     if (effect->frame == FIRE_SOUND_FRAME) {
-        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x111);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x111);
     }
     if (effect->frame == g_MagicHitFrames[effect->startFrame]) {
         g_MagicTarget = g_BattleTargetSlots[effect->startFrame];
@@ -206,8 +206,7 @@ void MagicUpdateHits(void) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
             event->target = g_MagicTarget;
             event->u.hit = effect->startFrame++;
-            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&g_BattleModels[g_MagicTarget].rootTrans),
-                              0xF);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(MODEL_POS(g_MagicTarget)), 0xF);
         } else {
             BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0);
             effect->startFrame = EFFECT_DONE;

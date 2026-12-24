@@ -53,7 +53,7 @@ void MagicUpdateBreath(void) {
 void MagicUpdatePath(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;
-    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its drops by them
     SVECTOR distance;
     MATRIX matrix;
     s16 angle;

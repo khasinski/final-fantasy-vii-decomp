@@ -17,7 +17,7 @@ void MagicDrawStrip(MagicStrip* strip) {
     long flag;
     POLY_G4* poly;
     s32 depth;
-    u32 code = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+    u32 code = G4_CODE_TRANS;
 
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
@@ -153,7 +153,7 @@ void MagicUpdateWind(void) {
 void MagicSpawnWind(s32 target, s32 caster) {
     MagicWindEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateWind)];
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->target);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->target);
     effect->targetIndex = target;
     BattlePlaySoundAtActor(0xA3, target, AKAO_PAN_CENTER);
 }

@@ -81,7 +81,7 @@ void MagicBeginAnimation(void) {
     ICE_WORK->lag = 12;
     if (count == 1) {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSpikes)];
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         effect->scale = g_BattleModels[target].collisionRadius + 0x100;
         if (effect->scale > MAX_ICE_SIZE) {
             effect->scale = MAX_ICE_SIZE;

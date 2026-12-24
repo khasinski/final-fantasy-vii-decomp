@@ -99,7 +99,7 @@ void MagicUpdateHit(void) {
     if (effect->frame == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBall)];
         BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[BALL_PART], &child->pos);
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &pos);
         child->velocity.vx = (pos.vx - child->pos.vx) / 8;
         child->velocity.vy = (pos.vy - child->pos.vy) / 8;
         child->velocity.vz = (pos.vz - child->pos.vz) / 8;
@@ -107,12 +107,12 @@ void MagicUpdateHit(void) {
     }
     if (effect->frame == 8) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallGlow)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x4B);
     }
     if (effect->frame == 8) {
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &pos);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallRing)];
         child->pos = pos;
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
@@ -126,7 +126,7 @@ void MagicUpdateHit(void) {
     }
     if (effect->frame == 8) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallSparks)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
     }
     if (effect->frame == 8) {

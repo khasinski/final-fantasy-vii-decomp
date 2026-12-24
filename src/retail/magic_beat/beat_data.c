@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect beat, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/work_types.h"
 
-typedef struct MagicGlintWork MagicGlintWork; // of beat.c
 typedef struct MagicSparkWork MagicSparkWork; // of beat.c
 
 extern s32 g_BeatRingModel[];
@@ -16,4 +16,4 @@ SpriteRenderDesc g_MagicSpark = {&g_BeatSparkAnim, {128, 128, 128, SPRITE_POLY_T
 MagicSparkWork* g_MagicSparkWork = (MagicSparkWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicGlint = {&g_BeatGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-MagicGlintWork* g_MagicGlintWork = (MagicGlintWork*)getScratchAddr(0);
+TurnWork* g_MagicGlintWork = (TurnWork*)getScratchAddr(0);

@@ -14,7 +14,6 @@
 #define FIRE_NEAR_DEPTH 100
 #define FIRE_FAR_DEPTH 1000
 #define PRIM_G3_BLEND ((PRIM_POLY_G3 | PRIM_TRANS) << 24)
-#define PRIM_G4_BLEND ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR verts[4];
@@ -144,7 +143,7 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->flag);
     if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
         poly = g_MagicFirePoly;
-        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = PRIM_G4_BLEND;
+        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = G4_CODE_TRANS;
         PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = color;
         poly->tag = PRIM_LENGTH(8);
         AddPrim(&g_cDb->ot[0xFFF], poly);
@@ -160,8 +159,8 @@ void MagicDrawGroundFire(void) {
                   &g_MagicFireWork->flag);
     if (!(g_MagicFireWork->flag & GTE_CLIP_FLAGS)) {
         poly = g_MagicFirePoly;
-        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = color | PRIM_G4_BLEND;
-        PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = PRIM_G4_BLEND;
+        PRIM_WORD(poly->r0) = PRIM_WORD(poly->r1) = color | G4_CODE_TRANS;
+        PRIM_WORD(poly->r2) = PRIM_WORD(poly->r3) = G4_CODE_TRANS;
         poly->tag = PRIM_LENGTH(8);
         AddPrim(&g_cDb->ot[0xFFF], poly);
         g_MagicFirePoly++;

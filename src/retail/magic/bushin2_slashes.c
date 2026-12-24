@@ -7,7 +7,7 @@
 void MagicDrawBushinSlashA(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX mat;
-    MATRIX turn; // unused: left over, MagicDrawRing in cho_kyu_ring.c turns its model by it
+    MATRIX turn; // unused: left over from a model-drawing template
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);
@@ -32,7 +32,7 @@ void MagicDrawBushinSlashA(void) {
 void MagicDrawBushinSlashB(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX mat;
-    MATRIX turn; // unused: left over, MagicDrawRing in cho_kyu_ring.c turns its model by it
+    MATRIX turn; // unused: left over from a model-drawing template
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);

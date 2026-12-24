@@ -17,7 +17,7 @@ void MagicDrawSandParticle(void) {
     u16 y;
 
     if (frame < GRAIN_FRAMES) {
-        PRIM_WORD(poly->r0) = *(s32*)&g_MagicSandColor;
+        PRIM_WORD(poly->r0) = PRIM_WORD(g_MagicSandColor);
     } else {
         frame -= GRAIN_FRAMES;
         if (frame < GRAIN_FADE_FRAMES) {

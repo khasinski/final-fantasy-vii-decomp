@@ -10,7 +10,7 @@
 
 // Puts a part somewhere near the body of the target.
 #define PLACE_ON_TARGET(child)                                                                                         \
-    BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &(child)->pos);               \
+    BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &(child)->pos);                                  \
     (child)->pos.vx += rand() % 1000 - 500;                                                                            \
     (child)->pos.vy += rand() % 1000 - 500;                                                                            \
     (child)->pos.vz += rand() % 1000 - 500
@@ -24,7 +24,7 @@ void MagicUpdatePath(void) {
     MagicAtomicEffect* other;
     SVECTOR distance;
     SVECTOR offset;
-    SVECTOR velocity; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns the velocity with them
+    SVECTOR velocity; // unused, like `matrix`: left over from MagicUpdatePath in seed.c (which holds the velocity and rotates spawn offsets with `matrix`)
     MATRIX matrix;
     s32 flag;
     s16 i;

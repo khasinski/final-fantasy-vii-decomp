@@ -153,7 +153,7 @@ void MagicUpdateBolt(void) {
             for (target = 0; target < NUM_BATTLE_ACTOR; target++) {
                 if ((g_MagicTargets >> target) & 1) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltSpark)];
-                    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
+                    BattleGetPartPosition(target, FIRST_BONE(target), &child->pos);
                     child->pos.vx += rand() % 2400 - 1200;
                     child->pos.vy += rand() % 2400 - 1200;
                     child->pos.vz += rand() % 2400 - 1200;

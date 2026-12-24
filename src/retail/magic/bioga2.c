@@ -64,7 +64,7 @@ void MagicUpdateBubbles(void) {
     if (frame < 25) {
         if (!(frame & 1)) {
             bubbles = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBubbles)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &bubbles->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &bubbles->pos);
             bubbles->pos.vx += rand() % 1000 - 500;
             bubbles->pos.vy += rand() % 1000 - 500;
             bubbles->pos.vz += rand() % 1000 - 500;

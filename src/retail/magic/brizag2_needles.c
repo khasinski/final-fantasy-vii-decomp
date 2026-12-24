@@ -4,7 +4,7 @@
 extern MagicNeedleEffect g_BattleEffectSlots[];
 void MagicDrawNeedle(void);
 
-// Eight every frame, all over the upper half of the target.
+// Eight per frame on frames 1..9, scattered over the upper hemisphere above the target's XZ.
 void MagicSpawnNeedles(void) {
     VECTOR direction;
     MagicNeedleEffect* effect = CURRENT_EFFECT;
