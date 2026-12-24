@@ -3,7 +3,6 @@
 src/retail/batini/batini_tables.c 0x801B003C
 src/retail/batini/batini.c
 src/retail/batres/batres.c
-src/retail/batres/batres_jp.c
 src/retail/battle/battle_anim.c
 src/retail/battle/battle_camera.c
 src/retail/battle/battle_files.c
