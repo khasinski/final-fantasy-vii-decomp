@@ -1,5 +1,5 @@
-// The primitives of a frame. Included by jet/jet_buffer.c and highway/highway.c, see ride.h. Only the buffer of JET has
-// room for lines.
+// The primitives of a frame. Included by jet/jet_buffer.c and highway/highway_buffer.c, see ride.h. Only the
+// buffer of JET has room for lines.
 
 // Tag every primitive of the pools with its type and length.
 void RidePrimsInit(RidePrimBuffer* prims) {

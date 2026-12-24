@@ -85,7 +85,7 @@ void HighwayObjectsUpdate(HighwayBuffer* db) {
         order = 2;
         drawMode = 0;
         switch (obj->type) {
-        case HIGHWAY_OBJECT_SMOKE:
+        case HIGHWAY_OBJECT_TRAIL:
             state = &g_HighwayRiders[obj->riderIndex].state;
             if (!obj->initialized) {
                 obj->initialized = 1;

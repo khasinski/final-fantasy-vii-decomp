@@ -10,7 +10,7 @@ enum JetObjectType {
     JET_OBJ_ROTATOR = 0,          // rotates at a fixed per-axis rate, optionally moving along its path
     JET_OBJ_FLYER = 1,            // follows its path, turned to face along it
     JET_OBJ_BALLOON = 2,          // rises along its path, leaning to a random tilt
-    JET_OBJ_STARFIELD = 3,        // follows the camera, drawn behind everything
+    JET_OBJ_STARFIELD = 3,        // follows the camera, sorted 1000 slots farther than its depth
     JET_OBJ_STALACTITE = 4,       // hangs still, then falls
     JET_OBJ_SPINNER = 5,          // follows its path, spinning at a fixed rate
     JET_OBJ_FLIP_UNUSED = 7,      // same behaviour as JET_OBJ_FLIP; not used by the ride
@@ -26,7 +26,7 @@ enum JetObjectType {
     JET_OBJ_TRIGGERED = 17,       // waits at its path start until a track segment, then follows the path once
     JET_OBJ_INCOMING = 100,       // flies at the camera; costs 5 points unless shot in time
     JET_OBJ_IMPACT_BURST = 201,   // spawns an impact every frame for 20 frames
-    JET_OBJ_IMPACT = 202,         // spawned where a shot lands
+    JET_OBJ_IMPACT = 202,         // drifts and spins for 50 frames, at an object that was hit or destroyed
     JET_OBJ_FRAGMENT = 203,       // flung fast out of a destroyed target for 50 frames
     JET_OBJ_STATIC = 230,         // stays where it spawned; can be shot
     JET_OBJ_SCORE_CHECK = 250,    // ends the ride below a score threshold
@@ -158,7 +158,6 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
     JetObject* parentObj;
     JetObject* box;
     s16 index;
-    s32 rawId;
     s16 modelId;
     s16 maxX;
     s16 minX;
@@ -172,16 +171,15 @@ static s16 JetObjectAlloc(JetObject* spawn, s16 parentIndex) {
         index = JetObjectIndexAlloc();
         g_JetObjects[index] = *spawn;
         obj = &g_JetObjects[index];
-        rawId = spawn->state.modelId;
-        modelId = rawId;
+        modelId = spawn->state.modelId;
         obj->active = 1;
         obj->index = index;
         if (parentIndex == 0) {
-            obj->node = RideNodeAlloc(rawId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
+            obj->node = RideNodeAlloc(modelId, 0, 0, 1, &g_RideRootNode, spawn->position.vx, spawn->position.vy,
                                       spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         } else {
             parentObj = &g_JetObjects[parentIndex];
-            obj->node = RideNodeAlloc(rawId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
+            obj->node = RideNodeAlloc(modelId, 0, 0, 1, parentObj->node, spawn->position.vx, spawn->position.vy,
                                       spawn->position.vz, spawn->rotation.vx, spawn->rotation.vy, spawn->rotation.vz);
         }
         minX = g_RideModelInfo[modelId].boundsMin.vx;

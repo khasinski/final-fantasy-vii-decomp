@@ -83,7 +83,8 @@ typedef struct {
     /* 0x20 */ CVECTOR c2;
 } RideTriangle; // size: 0x24
 
-// HIGHWAY draws these with HighwayDrawDepthFT3. The words with the texture go to the packet as they are.
+// Only HIGHWAY draws these, with HighwayDrawDepthFT3 and HighwayDrawBackdropFT3. The words with the texture go to the
+// packet as they are.
 typedef struct {
     /* 0x00 */ SVECTOR v0;
     /* 0x08 */ SVECTOR v1;
@@ -95,7 +96,7 @@ typedef struct {
 } RideTexturedTriangle; // size: 0x28
 
 typedef struct {
-    /* 0x00 */ s16 polyCount;
+    /* 0x00 */ s16 polyCount; // of both kinds; not read
     /* 0x02 */ s16 unused2; // only cleared
     /* 0x04 */ s16 triCount;
     /* 0x06 */ s16 texturedTriCount;
@@ -103,11 +104,11 @@ typedef struct {
     /* 0x0A */ s16 : 16;
     /* 0x0C */ RideTriangle* tris;
     /* 0x10 */ RideTexturedTriangle* texturedTris;
-    /* 0x14 */ s16 boundsMaxX;
+    /* 0x14 */ s16 boundsMaxX; // the bounds are not read here, JET takes them from RideModelInfo
     /* 0x16 */ s16 boundsMinX;
     /* 0x18 */ s16 boundsMaxZ;
     /* 0x1A */ s16 boundsMinZ;
-    /* 0x1C */ s16 radius;
+    /* 0x1C */ s16 radius; // only set in HIGHWAY
     /* 0x1E */ s16 : 16;
 } RideModel; // size: 0x20
 
