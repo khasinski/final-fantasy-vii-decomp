@@ -668,7 +668,7 @@ magic_jammer * @ u_long tim g_MagicTexture
 magic_jammer * *g_MagicPulseModel+0x0 s32 model g_JammerPulseModel
 magic_jammer2 * @ u_long tim g_MagicTexture
 magic_jammer2 * *g_MagicPulseModel+0x0 s32 model g_Jammer2PulseModel
-magic_jammer2 * *g_MagicWave+0x0 s32 model g_Jammer2RingModel
+magic_jammer2 * *g_MagicWave+0x0 s32 model g_Jammer2WaveModel
 magic_jibaku1 * @ u_long tim g_MagicTexture
 magic_jibaku2 * @ u_long tim g_MagicTexture
 magic_jibaku2 * *g_MagicShockwave+0x0 s32 model g_Jibaku2ShockwaveModel

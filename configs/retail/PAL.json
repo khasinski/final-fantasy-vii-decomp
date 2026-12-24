@@ -22720,7 +22720,7 @@
           "MagicClearParticles": "0x801b0028",
           "MagicFlipPage": "0x801b0ae0",
           "MagicUpdateParticles": "0x801b00c4",
-          "MagicUpdateStage": "0x801b09f0",
+          "MagicUpdateFlashes": "0x801b09f0",
           "g_MagicSparkCount": "0x801d3744",
           "g_MagicStreakCount": "0x801d3748",
           "g_MagicTargets": "0x801d374c",
@@ -57377,7 +57377,7 @@
         ],
         "symbols": {
           "g_Jammer2PulseModel": "0x801d10c4",
-          "g_Jammer2RingModel": "0x801d1298"
+          "g_Jammer2WaveModel": "0x801d1298"
         }
       }
     ],

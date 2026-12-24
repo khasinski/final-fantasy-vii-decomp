@@ -3,7 +3,6 @@
 
 #define SPLASH_START_FRAME 6
 #define HIT_FRAME 10
-#define JET_BASE_LENGTH 2800
 #ifdef RETAIL_JP
 #define PATH_FRAMES 15
 #else

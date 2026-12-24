@@ -7,7 +7,7 @@
 #define HIT_FRAME 60
 #define ATTACK_FRAMES 70
 
-// Rings fly from the caster to the targets, then every target gives off puffs.
+// Rings fly from the caster to the middle of the targets, then glints and puffs or bursts light up around each target.
 void MagicUpdateAttack(void) {
     SVECTOR offset;
     SVECTOR rotation;

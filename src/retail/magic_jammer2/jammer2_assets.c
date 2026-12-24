@@ -11,6 +11,6 @@ s32 g_Jammer2PulseModel[] = {
 #include "magic_jammer2/g_Jammer2PulseModel.inc"
 };
 
-s32 g_Jammer2RingModel[] = {
-#include "magic_jammer2/g_Jammer2RingModel.inc"
+s32 g_Jammer2WaveModel[] = {
+#include "magic_jammer2/g_Jammer2WaveModel.inc"
 };

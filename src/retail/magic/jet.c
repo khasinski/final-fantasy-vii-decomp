@@ -6,7 +6,8 @@ extern VECTOR g_MagicJetScale;
 extern SVECTOR g_MagicJetRotation;
 extern s16 g_MagicJetFrame;
 
-// The jet shoots out towards the target, then thins away.
+// The jet shoots out towards the target, then thins away. The model is 2150 long and `length` made for 2800, so it
+// comes near the target only with the fifth quarter, at frame 4.
 void MagicDrawJet(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;

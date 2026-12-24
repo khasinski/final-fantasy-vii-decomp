@@ -69,7 +69,7 @@ void MagicUpdatePath(void) {
         path.vy = child->velocity.vy = effect->velocity.vy - effect->pos.vy;
         path.vz = child->velocity.vz = effect->velocity.vz - effect->pos.vz;
         length = SquareRoot0(path.vx * path.vx + path.vy * path.vy + path.vz * path.vz);
-        child->length = (length << 12) / 2800;
+        child->length = (length << 12) / JET_BASE_LENGTH;
     }
     if (effect->frame == PUDDLE_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuddle)];

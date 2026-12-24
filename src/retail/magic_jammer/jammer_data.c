@@ -7,7 +7,11 @@
 extern s32 g_JammerPulseModel[];
 
 SpriteRenderDesc g_MagicPuff = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicPuffAnims[PUFF_KINDS] = {(SpriteAnim*)&s_PuffAnim0, (SpriteAnim*)&s_PuffAnim1, (SpriteAnim*)&s_PuffAnim2};
+SpriteAnim* g_MagicPuffAnims[PUFF_KINDS] = {
+    (SpriteAnim*)&s_GlintAnim0,
+    (SpriteAnim*)&s_GlintAnim1,
+    (SpriteAnim*)&s_GlintAnim2,
+};
 ModelRenderDesc g_MagicPulseModel = {
     g_JammerPulseModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
