@@ -2,8 +2,7 @@
 #include "effect.h"
 #include "attack_target.h"
 
-// Death, Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings a model along: the reaper of
-// Death or the angel of the others.
+// Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings an angel model along.
 
 typedef struct {
     s16 startFrame;
@@ -50,30 +49,30 @@ extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel come
 extern MagicSavedLook g_MagicSavedLooks[10];
 
 
-void MagicStartDeath(s32 targets, s32 caster);
 void MagicStartRaise(s32 targets, s32 caster);
+void MagicStartArise(s32 targets, s32 caster);
 
-void* MagicDeath(s32 targets, s32 caster) {
+void* MagicRaise(s32 targets, s32 caster) {
     g_MagicVariant = 0;
-    MagicStartDeath(targets, caster);
+    MagicStartRaise(targets, caster);
     return g_MagicEntryData;
 }
 
 void* MagicArise(s32 targets, s32 caster) {
     g_MagicVariant = 0;
-    MagicStartRaise(targets, caster);
+    MagicStartArise(targets, caster);
     return g_MagicEntryData;
 }
 
 void* MagicAngelWhisper(s32 targets, s32 caster) {
     g_MagicVariant = 1;
-    MagicStartRaise(targets, caster);
+    MagicStartArise(targets, caster);
     return g_MagicEntryData;
 }
 
 void* MagicEnemyRaise(s32 targets, s32 caster) {
     g_MagicVariant = 1;
-    MagicStartDeath(targets, caster);
+    MagicStartRaise(targets, caster);
     return g_MagicEntryData;
 }
 
@@ -123,7 +122,7 @@ void MagicDrawVapour(void) {
     }
 }
 
-void MagicUpdateReaper(void) {
+void MagicUpdateRaiseModel(void) {
     MagicRaiseEffect* effect = CURRENT_EFFECT;
     BattleEvent* event;
     s32 i;
@@ -211,7 +210,7 @@ void MagicSpawnVapour(void) {
     effect->frame++;
 }
 
-void MagicBeginDeath(void) {
+void MagicBeginRaise(void) {
     MagicRaiseEffect* effect;
     MagicRaiseEffect* child;
     SVECTOR head;
@@ -230,7 +229,7 @@ void MagicBeginDeath(void) {
     }
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateReaper)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRaiseModel)];
     if (count == 1) {
         BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[PART_HEAD], &head);
@@ -256,9 +255,9 @@ void MagicBeginDeath(void) {
     effect->rise = 42;
 }
 
-void MagicStartDeath(s32 targets, s32 caster) {
+void MagicStartRaise(s32 targets, s32 caster) {
     START_PAGE_TASK();
-    BattleEffectRegister(MagicBeginDeath);
+    BattleEffectRegister(MagicBeginRaise);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x17E);
@@ -530,7 +529,7 @@ void MagicUpdateRaiseOther(void) {
     effect->frame++;
 }
 
-void MagicBeginRaise(void) {
+void MagicBeginArise(void) {
     MagicRaiseEffect* effect;
     s32 count;
     s32 i;
@@ -572,10 +571,10 @@ void MagicBeginRaise(void) {
     BattleEffectRegister(MagicFadeOthers);
 }
 
-void MagicStartRaise(s32 targets, s32 caster) {
+void MagicStartArise(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginRaise);
+    BattleEffectRegister(MagicBeginArise);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

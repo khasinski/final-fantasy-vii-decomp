@@ -64,7 +64,7 @@ void MagicDrawFlash(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-// A ring on the ground; it opens, turns and closes again.
+// A vertical ray around the target; it widens, turns and narrows again.
 void MagicDrawRay(void) {
     SVECTOR rotation;
     SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
