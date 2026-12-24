@@ -45,7 +45,7 @@ void MagicUpdateAttack(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnSpikes)];
         child->pos = effect->pos;
         child->scale = effect->scale;
-        child->burst = 1;
+        child->duration = 1;
         child->step = 0;
         BattleAkaoCommand(AKAO_PLAY_SLOT2, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     }
@@ -89,7 +89,7 @@ void MagicBeginAttack(void) {
             effect->scale = MAX_ICE_SIZE;
         }
         effect->step = 0;
-        effect->burst = 0;
+        effect->duration = 0;
         MagicInitFalling(ICE_WORK);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     } else {
