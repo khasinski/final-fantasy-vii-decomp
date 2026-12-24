@@ -43,9 +43,9 @@ void MagicTifaFinalHeaven(void) {
     effect = &CURRENT_EFFECT->blast;
     if (effect->frame == 0) {
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicTifaChargeOrb)];
-        added->blast.scale = 0;
-        added->blast.scaleVel = 150;
-        added->blast.rotY = 0;
+        added->orb.scale = 0;
+        added->orb.step = 150;
+        added->orb.angle = 0;
         MagicBuildCircle(CIRCLE_POINTS, 0x400);
     }
     if (effect->frame == 12) {
@@ -138,8 +138,8 @@ void MagicTifaFinalHeaven(void) {
     }
     if (effect->frame == 85) {
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
-        added->blast.pos = effect->pos;
-        added->blast.scale = (effect->scale * 0x3000) / 1000;
+        added->hit.pos = effect->pos;
+        added->hit.scale = (effect->scale * 0x3000) / 1000;
     }
     if (effect->frame == 89) {
         added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeavenPillar)];
@@ -189,7 +189,7 @@ void MagicTifaFinalHeaven(void) {
         }
     }
     if (effect->frame == 89) {
-        g_BattleEffectSlots[BattleEffectRegister(MagicTifaHeavenTarget)].blast.target = effect->target;
+        g_BattleEffectSlots[BattleEffectRegister(MagicTifaHeavenTarget)].thrown.target = effect->target;
     }
     if (effect->frame == 11 || effect->frame == 69) {
         BattleSpawnFootDust(g_MagicCaster);

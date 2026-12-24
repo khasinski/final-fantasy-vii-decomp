@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
+#include "effect_prims.h"
 
 // One segment of a trail with a bright middle line between two edges. It takes on the far colour towards its end.
 void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
@@ -31,7 +32,7 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     *(s32*)&prim->r2 = prevEdge;
     *(s32*)&prim->r3 = prevMiddle;
     setlen(prim, 8);
-    setcode(prim, 0x3A);
+    setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
     addPrim(&g_cDb->ot[depth], prim);
     prim++;
     *(s32*)&prim->x0 = ctx->sxy2;
@@ -43,13 +44,13 @@ void MagicAddBladeSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     *(s32*)&prim->r2 = prevMiddle;
     *(s32*)&prim->r3 = prevEdge;
     setlen(prim, 8);
-    setcode(prim, 0x3A);
+    setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
     addPrim(&g_cDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;
 }
 
-// The same for a trail of a single colour between its two edges.
+// The same for a trail of a single colour between its two edges. Nothing calls it.
 void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     POLY_G4* prim;
     s32 color;
@@ -73,7 +74,7 @@ void MagicAddRibbonSegment(TifaDrawCtx* ctx, s32 step, s32 count) {
     *(s32*)&prim->r2 = prevColor;
     *(s32*)&prim->r3 = prevColor;
     setlen(prim, 8);
-    setcode(prim, 0x3A);
+    setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
     addPrim(&g_cDb->ot[depth], prim);
     prim++;
     g_MagicPrimBuffer = prim;

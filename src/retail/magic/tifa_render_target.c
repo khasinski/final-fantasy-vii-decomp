@@ -50,7 +50,7 @@ void MagicRenderGround(RECT* source, RECT* area) {
     SetTransMatrix(&matrix);
     TIFA_CTX->model = g_BattleStageFirstPart;
     TIFA_CTX->otShift = 0;
-    TIFA_CTX->flags = 1;
+    TIFA_CTX->flags = DRAW_BOTH_SIDES;
     TIFA_CTX->prim = g_MagicPrimBuffer;
     TIFA_CTX->ot = &g_cDb->otFront[1];
     SetFarColor(g_BattleStageTint.color.r, g_BattleStageTint.color.g, g_BattleStageTint.color.b);

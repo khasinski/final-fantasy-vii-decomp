@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa_attack.h"
+#include "effect_prims.h"
 
 // Discs that fly from a hit in all directions and become smaller.
 void MagicDrawHitSparks(void) {
@@ -96,7 +97,7 @@ void MagicDrawHitRay(void) {
         *(u32*)&prim->r0 = 0xA08080;
         *(u32*)&prim->r2 = *(u32*)&prim->r1 = 0x40404;
         setlen(prim, 6);
-        setcode(prim, 0x32);
+        setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
         addPrim(&g_cDb->ot[otz >> 2], prim);
         prim++;
     }

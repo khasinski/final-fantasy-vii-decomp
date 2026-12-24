@@ -19,7 +19,7 @@ SPRITE_ANIM(8) g_TifaHitBurstBAnim = {
     },
 };
 
-SPRITE_ANIM(1) g_TifaRiseSparkAnim = {
+SPRITE_ANIM(1) g_TifaRisePuffAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -24, -24, 128, 128, PAGE(1, 832, 0), PALETTE(9), 48, 48, 48, 48),
     },
