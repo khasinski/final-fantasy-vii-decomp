@@ -70,6 +70,7 @@
 #define CONDOR_NO_TEXT -1 // for g_CondorUploadTextId
 #define CONDOR_NO_UNIT 0xFF // in the target, the owner and the weapon of a unit
 #define CONDOR_NEEDS_ROOM 0x80 // with the slot for CondorInitUnit, behind the fighters
+#define CONDOR_SLOT_MASK 0x7F
 #define CONDOR_NO_SLOT 0xFFFF // no place in g_CondorUnits is free
 #define CONDOR_NO_POPUP 0xFF
 #define CONDOR_NO_EXPLOSION 0xFF // in the step of a free place
@@ -109,6 +110,7 @@ enum CondorKind {
 };
 
 enum CondorAi {
+    CONDOR_AI_NONE = 0,
     CONDOR_AI_FIGHT = 1,
     CONDOR_AI_SHOOT = 2, // a soldier that throws at what comes near
     CONDOR_AI_ROLL = 3,  // a machine
@@ -222,6 +224,7 @@ enum CondorSubMode {
 
 // What the pad moves, in g_CondorUiState.
 enum CondorUi {
+    CONDOR_UI_NONE = 0,
     CONDOR_UI_MAP = 1,
     CONDOR_UI_COMMANDS = 2,
     CONDOR_UI_GOAL = 3
@@ -281,7 +284,14 @@ enum CondorLight {
 #define CONDOR_PICTURE_LIGHT 160 // of the help picture
 #define CONDOR_LIGHT_STEP 16
 
+#define CONDOR_MAP_WIDTH 0x200
+#define CONDOR_SCREEN_WIDTH 320
+#define CONDOR_SCREEN_HEIGHT 240
 #define CONDOR_MAP_VRAM_X 0x140 // where the picture of the map is in the video memory
+#define CONDOR_FX_VRAM_X 0x340
+#define CONDOR_FRAMES_VRAM_X 0x380
+#define CONDOR_PANELS_VRAM_X 0x3C0
+#define CONDOR_UI_CLUT_Y 0xF0
 
 // The lines of the video memory with the colors of the map. The copy is used while the first one changes.
 #define CONDOR_MAP_CLUT_Y 0x1F0
@@ -1178,6 +1188,12 @@ static inline void CondorPlayMenuSound(s32 sound) {
     g_AkaoCmd.opcode = command;                                                                    \
     g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;                                                       \
     g_AkaoCmd.params[1] = 0;                                                                       \
+    AkaoExec()
+
+#define CONDOR_STOP_SOUND_CHANNEL(command)                                                         \
+    g_CondorSoundCmd = command;                                                                    \
+    g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;                                                       \
+    g_CondorSoundId = 0;                                                                           \
     AkaoExec()
 
 // Changes the light of the map in both buffers.

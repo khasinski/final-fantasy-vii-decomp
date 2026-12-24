@@ -40,4 +40,15 @@ static inline u16 CondorReadAnimStep(CondorUnit* unit, u8* data) {
     return step;
 }
 
+static inline void CondorStepAllUnitAnims(void) {
+    CondorUnit* unit;
+    s32 i;
+
+    for (unit = g_CondorUnits, i = 0; i < CONDOR_FIGHTERS; i++, unit++) {
+        if (unit->flags != 0) {
+            CondorStepUnitAnim(unit);
+        }
+    }
+}
+
 #endif

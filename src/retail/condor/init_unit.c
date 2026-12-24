@@ -129,8 +129,8 @@ s16 CondorInitUnit(CondorUnit* unit, CondorSpawn* spawn, s32 slot, CondorPoint* 
     unit->width = kind->width;
     unit->height = kind->height;
     setVector(&unit->angle, 0, 0, 0);
-    index = slot & 0x7F;
-    if ((slot & 0x7F) < CONDOR_FIGHTERS || (slot & CONDOR_NEEDS_ROOM)) {
+    index = slot & CONDOR_SLOT_MASK;
+    if ((slot & CONDOR_SLOT_MASK) < CONDOR_FIGHTERS || (slot & CONDOR_NEEDS_ROOM)) {
         CondorCountOverlaps(unit, 0, CONDOR_FIGHTERS - 1);
         if (g_CondorHitCount != 0) {
             return 1;

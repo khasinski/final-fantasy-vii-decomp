@@ -44,7 +44,7 @@ void CondorChooseUnitAction(CondorUnit* unit, s32 index) {
     CondorSavePlace(unit);
     if (unit->owner == CONDOR_NO_UNIT) {
         switch (unit->aiType) {
-        case 0:
+        case CONDOR_AI_NONE:
             break;
         case CONDOR_AI_FIGHT:
             CondorUpdateFighterUnit(unit);

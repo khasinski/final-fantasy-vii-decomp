@@ -165,10 +165,7 @@ void CondorStartProjectile(CondorUnit* owner, CondorUnit* unit) {
         unit->pos.vy -= 16;
         unit->view.vy -= 16;
         x = unit->pos.vx;
-        g_AkaoCmd.opcode = CONDOR_SOUND_CHANNEL3;
-        g_AkaoCmd.params[0] = CONDOR_PAN_MIDDLE;
-        g_AkaoCmd.params[1] = 0;
-        AkaoExec();
+        CONDOR_STOP_CHANNEL(CONDOR_SOUND_CHANNEL3);
         g_CondorSoundCmd = CONDOR_SOUND_CHANNEL3;
         g_AkaoCmd.params[1] = CONDOR_SOUND_ARROW;
         g_AkaoCmd.params[0] = CONDOR_PAN(x);

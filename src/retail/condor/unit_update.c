@@ -7,7 +7,7 @@ s16 CondorCanFight(CondorUnit* unit) {
     return CondorIsFighter(unit);
 }
 
-// The shape of a dead unit gets redder as it goes away.
+// The red glow of a dead unit fades out as deadTimer counts down from 0x50 to 0.
 void CondorUpdateDeathDissolve(CondorUnit* unit) {
     s32 i;
     s32 count;
@@ -23,14 +23,7 @@ void CondorUpdateDeathDissolve(CondorUnit* unit) {
 }
 
 void CondorUpdateUnitAnims(void) {
-    CondorUnit* unit;
-    s32 i;
-
-    for (unit = g_CondorUnits, i = 0; i < CONDOR_FIGHTERS; i++, unit++) {
-        if (unit->flags != 0) {
-            CondorStepUnitAnim(unit);
-        }
-    }
+    CondorStepAllUnitAnims();
 }
 
 // Lets a dead unit go away, when no other one is doing so. The battle is won when it was the commander.

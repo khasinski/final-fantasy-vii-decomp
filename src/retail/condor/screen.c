@@ -133,7 +133,7 @@ void CondorDrawScene(void) {
     } else {
         CondorSetPanelImage(CONDOR_PANEL_CURSOR, 0x20, 0x30);
         switch (g_CondorUiState) {
-        case 0:
+        case CONDOR_UI_NONE:
             break;
         case CONDOR_UI_MAP:
             if (g_CondorOutcome != 0 || g_CondorSubMode == CONDOR_MODE_CONFIRM ||

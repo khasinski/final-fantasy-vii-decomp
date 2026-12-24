@@ -149,8 +149,9 @@ void CondorDrawUnits(u_long* ot, s32 bufIdx) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     for (i = 0, unit = g_CondorUnits; i < CONDOR_FIGHTERS; i++, unit++) {
-        if (unit->flags != 0 && g_CondorDrawnCamY + 240 >= unit->pos.vy && unit->pos.vy >= g_CondorDrawnCamY &&
-            g_CondorDrawnCamX + 320 >= unit->pos.vx && unit->pos.vx >= g_CondorCamX) {
+        if (unit->flags != 0 && g_CondorDrawnCamY + CONDOR_SCREEN_HEIGHT >= unit->pos.vy &&
+            unit->pos.vy >= g_CondorDrawnCamY && g_CondorDrawnCamX + CONDOR_SCREEN_WIDTH >= unit->pos.vx &&
+            unit->pos.vx >= g_CondorCamX) {
             PushMatrix();
             CondorPoseUnit(unit, bodyMatrix, turnMatrix, &angle, &flag);
             CondorUseMatrix(turnMatrix, &offset, &flag);
@@ -294,7 +295,7 @@ void CondorDrawDeployLine(void) {
     if (g_CondorDeployLineLight != 0) {
         g_CondorDeployLineLight -= 2;
         g_CondorDrawBuf->deployLine.x0 = -CONDOR_VIEW_X;
-        g_CondorDrawBuf->deployLine.x1 = 512;
+        g_CondorDrawBuf->deployLine.x1 = CONDOR_MAP_WIDTH;
         if (g_CondorBattleState == CONDOR_BATTLE_PLACING) {
             g_CondorDrawBuf->deployLine.y0 = g_CondorDrawBuf->deployLine.y1 = CONDOR_PLACING_LINE_Y - CONDOR_VIEW_Y - 2;
         } else {

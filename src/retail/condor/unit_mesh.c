@@ -20,7 +20,7 @@ void CondorBuildFxMesh(CondorUnit* unit, s16 mesh) {
     CondorShapeTri* shape;
     CondorFileVec* verts;
     POLY_GT3* poly;
-    u16* data;
+    u16* data; // 4-byte shape header: u8 triCount, u8 pad, u16 vertsOffset (stepping u16* matches cc1)
     s32 offset;
     u8* start;
     CondorShapeFile* file;
@@ -66,7 +66,7 @@ void CondorShowUnitFrame(CondorUnit* unit) {
     CondorShapeTri* shape;
     CondorFileVec* verts;
     POLY_G3* poly;
-    u16* data;
+    u16* data; // 4-byte shape header: u8 triCount, u8 pad, u16 vertsOffset
     s32 offset;
     u8* start;
     CondorShapeFile* file;

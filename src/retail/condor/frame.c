@@ -1,4 +1,5 @@
 //! PSYQ=3.3
+#include "anim_step.h"
 #include "music.h"
 
 // A frame of the battle, and how it ends.
@@ -119,10 +120,7 @@ void CondorSwapFrame(void) {
 static inline void CondorTryRing(void) {
     if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
         if (g_CondorAllyCount <= CONDOR_ALLIES) {
-            g_CondorSoundCmd = CONDOR_SOUND_CHANNEL2;
-            g_CondorSoundParam1 = CONDOR_PAN_MIDDLE;
-            g_CondorSoundId = 0;
-            AkaoExec();
+            CONDOR_STOP_SOUND_CHANNEL(CONDOR_SOUND_CHANNEL2);
             if (CondorOpenRing() == 1) {
                 CondorChangeLight(CONDOR_LIGHT_FULL);
                 g_CondorPauseFlag = 0;
@@ -135,15 +133,7 @@ static inline void CondorTryRing(void) {
 
 // While the player places soldiers they only move on the spot.
 static inline void CondorMoveOnTheSpot(void) {
-    CondorUnit* unit;
-    s32 i;
-
-    unit = g_CondorUnits;
-    for (i = 0; i < CONDOR_FIGHTERS; i++, unit++) {
-        if (unit->flags != 0) {
-            CondorStepUnitAnim(unit);
-        }
-    }
+    CondorStepAllUnitAnims();
 }
 
 // One side has won when the other one has no units and, for the player, no money for a new one.
