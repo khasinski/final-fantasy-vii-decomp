@@ -1310,50 +1310,50 @@ void BattleDrawString(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 color) {
     if (text != NULL) {
         for (i = 0; i < g_BattleTextLength; i++) {
             c = *text;
-            if (c == CHAR_END) {
+            if (c == TEXT_END) {
                 break;
             }
             switch (c) {
-            case CHAR_KANJI_1:
+            case TEXT_FONT_PAGE1:
                 text++;
-                u = *text % FONT_COLUMNS * FONT_CELL;
-                v = *text / FONT_COLUMNS * FONT_CELL + 132;
+                u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+                v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
                 clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
                 advance = g_FontWidths[*text + 0xE7];
                 break;
-            case CHAR_KANJI_2:
+            case TEXT_FONT_PAGE2:
                 text++;
-                u = *text % FONT_COLUMNS * FONT_CELL;
-                v = *text / FONT_COLUMNS * FONT_CELL;
+                u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+                v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
                 advance = g_FontWidths[*text + 0x1B9];
                 break;
-            case CHAR_KANJI_3:
+            case TEXT_FONT_PAGE3:
                 text++;
-                u = *text % FONT_COLUMNS * FONT_CELL;
-                v = *text / FONT_COLUMNS * FONT_CELL + 132;
+                u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+                v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
                 clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
                 advance = g_FontWidths[*text + 0x2A0];
                 break;
-            case CHAR_KANJI_4:
+            case TEXT_FONT_PAGE4:
                 text++;
-                u = *text % FONT_COLUMNS * FONT_CELL;
-                v = *text / FONT_COLUMNS * FONT_CELL;
+                u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+                v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
                 advance = g_FontWidths[*text + 0x372];
                 break;
-            case CHAR_KANJI_5:
+            case TEXT_FONT_PAGE5:
                 text++;
-                u = *text % FONT_COLUMNS * FONT_CELL;
-                v = *text / FONT_COLUMNS * FONT_CELL;
+                u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+                v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
                 advance = g_FontWidths[*text + 0x444];
                 break;
             default:
-                u = c % FONT_COLUMNS * FONT_CELL;
-                v = c / FONT_COLUMNS * FONT_CELL;
+                u = c % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+                v = c / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
                 clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
-                if (*text == CHAR_SPACE) {
+                if (*text == GLYPH_SPACE) {
                     advance = g_FontWidths[0xB0];
                 } else {
                     advance = g_FontWidths[*text];
@@ -1366,8 +1366,8 @@ void BattleDrawString(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 color) {
             g_BattlePolyPtr.sprt->y0 = y;
             g_BattlePolyPtr.sprt->u0 = u;
             g_BattlePolyPtr.sprt->v0 = v;
-            g_BattlePolyPtr.sprt->w = FONT_CELL;
-            g_BattlePolyPtr.sprt->h = FONT_CELL;
+            g_BattlePolyPtr.sprt->w = FONT_GLYPH_SIZE;
+            g_BattlePolyPtr.sprt->h = FONT_GLYPH_SIZE;
             g_BattlePolyPtr.sprt->clut = clut;
             AddPrim(ot, g_BattlePolyPtr.sprt++);
             text++;
@@ -1391,7 +1391,7 @@ void BattleDraw8widthFont(OT_TYPE* ot, s16 x, s16 y, u8* text, u8 clutRow) {
     }
     for (i = 0; i < g_BattleTextLength; i++) {
         c = *text;
-        if (c == CHAR_END) {
+        if (c == TEXT_END) {
             break;
         }
         if (c < CHAR_FIRST_HALF_VOICED) {
@@ -1500,19 +1500,19 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
     pos = 0;
     start = text;
     for (i = 0; i < w; i++) {
-        if (*text == CHAR_END) {
+        if (*text == TEXT_END) {
             break;
         }
-        if (*text == CHAR_KANJI_1) {
+        if (*text == TEXT_FONT_PAGE1) {
             text++;
             pos += g_FontWidths[*text + 0xE7];
-        } else if (*text == CHAR_KANJI_2) {
+        } else if (*text == TEXT_FONT_PAGE2) {
             text++;
             pos += g_FontWidths[*text + 0x1B9];
-        } else if (*text == CHAR_KANJI_3) {
+        } else if (*text == TEXT_FONT_PAGE3) {
             text++;
             pos += g_FontWidths[*text + 0x2A0];
-        } else if (*text == CHAR_SPACE) {
+        } else if (*text == GLYPH_SPACE) {
             pos += g_FontWidths[0xB0];
         } else {
             pos += g_FontWidths[*text];
@@ -1523,36 +1523,36 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
     pos = g_BattleMenuFrames[id].w / 2 - pos / 2;
     textY = 10;
     for (i = 0; i < w; i++) {
-        if (*text == CHAR_END) {
+        if (*text == TEXT_END) {
             break;
         }
         switch (*text) {
-        case CHAR_KANJI_1:
+        case TEXT_FONT_PAGE1:
             text++;
-            u = *text % FONT_COLUMNS * FONT_CELL;
-            v = *text / FONT_COLUMNS * FONT_CELL + 132;
+            u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
             clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
             advance = g_FontWidths[*text + 0xE7];
             break;
-        case CHAR_KANJI_2:
+        case TEXT_FONT_PAGE2:
             text++;
-            u = *text % FONT_COLUMNS * FONT_CELL;
-            v = *text / FONT_COLUMNS * FONT_CELL;
+            u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
             advance = g_FontWidths[*text + 0x1B9];
             break;
-        case CHAR_KANJI_3:
+        case TEXT_FONT_PAGE3:
             text++;
-            u = *text % FONT_COLUMNS * FONT_CELL;
-            v = *text / FONT_COLUMNS * FONT_CELL + 132;
+            u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE + FONT_PAGE_V;
             clut = GetClut(MENU_CLUT_X + 16, color + FONT_CLUT_Y);
             advance = g_FontWidths[*text + 0x2A0];
             break;
         default:
-            u = *text % FONT_COLUMNS * FONT_CELL;
-            v = *text / FONT_COLUMNS * FONT_CELL;
+            u = *text % FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
+            v = *text / FONT_GLYPHS_PER_ROW * FONT_GLYPH_SIZE;
             clut = GetClut(MENU_CLUT_X, color + FONT_CLUT_Y);
-            if (*text == CHAR_SPACE) {
+            if (*text == GLYPH_SPACE) {
                 advance = g_FontWidths[0xB0];
             } else {
                 advance = g_FontWidths[*text];
@@ -1566,8 +1566,8 @@ void BattleBannerDraw(OT_TYPE* ot, s16 id, u8 command, u8 actionId, s32 unused) 
         ((SPRT*)g_BattlePrim)->y0 = textY + y;
         ((SPRT*)g_BattlePrim)->u0 = u;
         ((SPRT*)g_BattlePrim)->v0 = v;
-        ((SPRT*)g_BattlePrim)->w = FONT_CELL;
-        ((SPRT*)g_BattlePrim)->h = FONT_CELL;
+        ((SPRT*)g_BattlePrim)->w = FONT_GLYPH_SIZE;
+        ((SPRT*)g_BattlePrim)->h = FONT_GLYPH_SIZE;
         ((SPRT*)g_BattlePrim)->clut = clut;
         AddPrim(ot, ((SPRT*)g_BattlePrim)++);
         pos += advance;
@@ -3140,7 +3140,7 @@ static void BattleMenuNextTarget(s32 mode) {
         if (g_BattleTargetMask == 0) {
             break;
         }
-        if ((g_BattleTargetUnit < NUM_PARTY && (g_BattleTargetMask & PARTY_UNIT_MASK)) ||
+        if ((g_BattleTargetUnit < NUM_PARTY && (g_BattleTargetMask & PARTY_TEAM_MASK)) ||
             (g_BattleTargetUnit >= NUM_PARTY && !(g_BattleTargetMask & ENEMY_UNIT_MASK))) {
             do {
                 g_BattleTargetUnit = (g_BattleTargetUnit + 1) % NUM_PARTY;
@@ -3154,7 +3154,7 @@ static void BattleMenuNextTarget(s32 mode) {
         }
         break;
     case TARGET_MODE_PARTY:
-        if (g_BattleTargetMask & PARTY_UNIT_MASK) {
+        if (g_BattleTargetMask & PARTY_TEAM_MASK) {
             do {
                 g_BattleTargetUnit = (g_BattleTargetUnit + 1) % NUM_PARTY;
             } while (!TARGET_IN_MASK(g_BattleTargetUnit));
@@ -3246,7 +3246,7 @@ static void BattleMenuUpdateTarget(void) {
         }
         break;
     case TARGET_MODE_ALL_PARTY:
-        if (g_BattleTargetMask & PARTY_UNIT_MASK) {
+        if (g_BattleTargetMask & PARTY_TEAM_MASK) {
             do {
                 g_BattleTargetBlinkUnit = (g_BattleTargetBlinkUnit + 1) % NUM_PARTY;
             } while (!TARGET_IN_MASK(g_BattleTargetBlinkUnit));
@@ -3328,7 +3328,7 @@ static s32 BattleMenuConfirmAction(void) {
         break;
     case TARGET_MODE_ALL_PARTY:
         BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId,
-                                 g_BattleTargetMask & PARTY_UNIT_MASK, g_BattleTargetCountActive,
+                                 g_BattleTargetMask & PARTY_TEAM_MASK, g_BattleTargetCountActive,
                                  g_BattleMenuListIndex);
         break;
     case TARGET_MODE_ALL_ENEMIES:
@@ -3380,7 +3380,7 @@ void BattleMenuUpdate(void) {
         }
         break;
     case TARGET_MODE_PARTY:
-        if (!(g_BattleTargetMask & PARTY_UNIT_MASK)) {
+        if (!(g_BattleTargetMask & PARTY_TEAM_MASK)) {
             g_BattleTargetInvalid = 1;
         }
         break;

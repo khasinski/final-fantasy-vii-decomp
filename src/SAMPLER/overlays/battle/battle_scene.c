@@ -7,9 +7,6 @@
 #define ENEMY_FILE(actor) g_BattleModelFiles[g_BattleEnemyModelFiles.enemies[(actor) - START_ENEMY].modelIndex]
 extern s32 g_BattleStartFlag;
 
-void BattleInitDisplay(s32 w, s32 h, s32 projection, s32 r, s32 g, s32 b);
-void BattleSetLoadTextureToVram(u32* tim, s16 page);
-void BattleBannerUpdate(u32* ot);
 void BattleEnemyPlayInitAnims(void);
 static void BattleResetDisplay(void);
 // Defined further down
@@ -147,7 +144,7 @@ void BattleNormalStartSeq(void) {
     BattleInitStage();
     BattleResetDisplay();
     BattleResetState();
-    while (g_VSyncRenderMode != 0) {
+    while (g_VSyncRenderMode != VSYNC_RENDER_NONE) {
     }
     VSync(0);
     SetDispMask(0);
@@ -222,8 +219,8 @@ void BattleStartMenu(void) {
     g_BattleLoadVsyncMode = 4;
     BattleSetVsyncMode(4);
     BattleMenuInit();
-    BattleMenuWidgetOpen(-1, -1, 0);
-    g_VSyncRenderMode = 2;
+    BattleMenuWidgetOpen(-1, -1, WIDGET_STATUS);
+    g_VSyncRenderMode = VSYNC_RENDER_BATTLE;
 }
 
 static void BattleLoadSeffectsFinish(void) { BattleSetLoadTimToVram(BATTLE_LOAD_BUFFER, 0, 0, 0); }
@@ -549,7 +546,8 @@ static void BattleEnemyModelsUpdateBonesPosClut(void) {
                 break;
             }
         }
-        BattleSetLoadTextureToVram(MODEL_FILE_TEXTURE(i + ENEMY_MODEL_FILE), i + 18);
+        // the code needs the cast, the parameter is an s32
+        BattleSetLoadTextureToVram(MODEL_FILE_TEXTURE(i + ENEMY_MODEL_FILE), (s16)(i + 18));
     }
     for (i = START_ENEMY; i < g_BattleEnemyModelFiles.enemyCount + START_ENEMY; i++) {
         id = g_BattleEnemyModelFiles.enemies[i - START_ENEMY].modelIndex;
@@ -817,7 +815,7 @@ void BattleUpdateRender(void) {
     BattleUpdateUnits();
     BattleUpdateIdleAnims();
     BattleAddSemiTransMode(2);
-    BattleBannerUpdate((u32*)g_cDb->otBanner);
+    BattleBannerUpdate((OT_TYPE*)g_cDb->otBanner);
     if (!g_BattleGraphReset) {
         ResetGraph(1);
         g_BattleGraphReset = 1;
@@ -1182,9 +1180,9 @@ static void BattleModelSetTexturePages(s16 actor, s16 page) {
 }
 
 static void BattleLoadStageTexture(void) {
-    s32* data = (s32*)BATTLE_LOAD_BUFFER;
+    BattleStageFile* file = (BattleStageFile*)BATTLE_LOAD_BUFFER;
 
-    BattleSetLoadTimToVram((u_long*)((u8*)data + data[data[0]]), 0, 0, 0);
+    BattleSetLoadTimToVram((u_long*)(file->bytes + file->header.offsets[file->header.numOffsets - 1]), 0, 0, 0);
 }
 
 void BattleUnitInitBonesAndMatrixes(s16 actor, void* skeleton) {
@@ -1195,7 +1193,7 @@ void BattleUnitInitBonesAndMatrixes(s16 actor, void* skeleton) {
 
 void BattleBoneSetParentMatrix(MATRIX* parent, BattleModelSub* bone) { bone->parentMatrix = parent; }
 
-// Restarts the camera scripts, with another variant than the last time more often than not.
+// Restarts the camera scripts. The frame counter picks one of three variants or, one time in four, keeps the last one.
 void BattleQueue1CameraInit(void) {
     u8 variant;
 

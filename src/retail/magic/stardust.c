@@ -841,7 +841,7 @@ void MagicUpdateStardust(void) {
             event->u.hit = effect->target;
             effect->target++;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicSpawnHits)];
-            BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(target, FIRST_BONE(target), &child->pos);
             child->size = g_BattleModels[target].collisionRadius;
         }
     }
@@ -849,7 +849,7 @@ void MagicUpdateStardust(void) {
         fade = 0;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), 0);
+        BattleAkaoCommand(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(&effect->pos), SFX_NULL);
     }
     g_BattleStageTint.level = fade;
     effect->frame++;

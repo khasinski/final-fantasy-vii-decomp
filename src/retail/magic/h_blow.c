@@ -214,7 +214,7 @@ void MagicUpdateThrown(void) {
     g_MagicThrownWork->offset.vx = effect->offset.vx;
     g_MagicThrownWork->offset.vy = effect->offset.vy;
     g_MagicThrownWork->offset.vz = effect->offset.vz;
-    RotMatrixYXZ(&g_BattleModels[g_MagicTarget].rootRot, &g_MagicThrownWork->matrix);
+    RotMatrixYXZ(MODEL_ROTATION(g_MagicTarget), &g_MagicThrownWork->matrix);
     ApplyMatrixSV(&g_MagicThrownWork->matrix, &g_MagicThrownWork->offset, &g_MagicThrownWork->offset);
     g_BattleModels[g_MagicTarget].rootTrans.vx =
         effect->pos.vx - g_MagicThrownWork->offset.vx + effect->offset.vx;
@@ -249,7 +249,7 @@ void MagicUpdateBlow(void) {
     if (effect->frame == BLOW_FRAME) {
         // The root has the layout of a BattleModelSub. Reached as rootRot of the BattleModel, it gives other code.
         RotMatrixYXZ(&((BattleModelSub*)&g_BattleModels[g_MagicCaster].stageMatrix)->rot, &g_MagicMatrix);
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], g_MagicCasterPos);
+        BattleGetPartPosition(g_MagicCaster, FIRST_BONE(g_MagicCaster), g_MagicCasterPos);
         g_MagicMatrix.t[0] = g_MagicCasterPos->vx;
         g_MagicMatrix.t[1] = 0;
         g_MagicMatrix.t[2] = g_MagicCasterPos->vz;
@@ -269,7 +269,7 @@ void MagicUpdateBlow(void) {
     }
     if (effect->frame == BLOW_FRAME) {
         if ((g_BattleKilledTargetMask >> g_MagicTarget) & 1) {
-            BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &center);
+            BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &center);
             g_MagicTargetRoot = g_BattleModels[g_MagicTarget].rootTrans;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateThrown)];
             child->pos = g_BattleModels[g_MagicTarget].rootTrans;

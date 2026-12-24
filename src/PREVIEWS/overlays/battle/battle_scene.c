@@ -37,7 +37,7 @@ static void BattleModelFadeOutTick(void);
 static void BattleModelFadeInTick(void);
 static void BattleInitModelsAnimAndColor(s32 first, s32 end);
 static void BattleQueue1InitPlayAnim(void);
-static void BattleSyncActiveCharHpMp(void);
+static void BattleClearActionTargets(void);
 static void BattleQueue1AddNewTarg(void);
 static void BattleQueue1UpdateTargMasks(void);
 static void BattleUpdateRender(void);
@@ -497,8 +497,8 @@ static void BattleStartMenu(void) {
     g_BattleLoadVsyncMode = 4;
     BattleSetVsyncMode(4);
     BattleMenuInit();
-    BattleMenuWidgetOpen(-1, -1, 0);
-    g_VSyncRenderMode = 2;
+    BattleMenuWidgetOpen(-1, -1, WIDGET_STATUS);
+    g_VSyncRenderMode = VSYNC_RENDER_BATTLE;
 }
 
 static void BattleLoadStage(void) {
@@ -514,7 +514,7 @@ static void BattleLoadStage(void) {
 }
 
 // The enemy model files are read one after another into a work buffer. Each
-// read's callback unpacks the file and starts the next read.
+// read's callback loads the texture, copies the model and starts the next read.
 static void BattleLoadFirstEnemy(void) {
     SysCdromStartLoadLzs(g_BattleEnemyFiles[g_BattleEnemyModelFiles.modelIds[0] * 2 + FILE_SECTOR],
                          g_BattleEnemyFiles[g_BattleEnemyModelFiles.modelIds[0] * 2 + FILE_SIZE], BATTLE_UNPACK_BUFFER,
@@ -886,7 +886,7 @@ static void BattlePlayerModelsUpdateBonesPos(void) {
             for (j = 0; j < LEN(settings->textureScripts); j++) {
                 settings->textureScripts[j] += (s32)g_BattleModelFiles[i]->settings;
             }
-            BattleStorePlayerAnimScriptsPtr(i);
+            BattleSavePlayerEffectAnims(i);
         }
     }
     BattlePlayerInitModelWithSettings(0);
@@ -1142,7 +1142,7 @@ static void BattleEnemyModelsUpdateBonesPosClut(void) {
             }
         }
     }
-    g_BattleModels[3].clutOffset = 9 * CLUT_ROW;
+    g_BattleModels[EFFECT_MODEL_SLOT].clutOffset = 9 * CLUT_ROW;
     if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_FINAL) {
         g_BattleModels[4].clutOffset = 0;
     } else {
@@ -1167,8 +1167,9 @@ void BattleModelResetPose(u8 actor) {
     g_BattleModels[actor].rootTrans.vx = g_BattleHomePositions[actor].vx;
     g_BattleModels[actor].rootTrans.vy = g_BattleHomePositions[actor].vy;
     g_BattleModels[actor].rootTrans.vz = g_BattleHomePositions[actor].vz;
-    g_BattleModels[actor].scale = 0x1000;
-    g_BattleActorStates[actor].scaleX = g_BattleActorStates[actor].scaleY = g_BattleActorStates[actor].scaleZ = 0x1000;
+    g_BattleModels[actor].scale = FP12_ONE;
+    g_BattleActorStates[actor].scaleX = g_BattleActorStates[actor].scaleY = g_BattleActorStates[actor].scaleZ =
+        FP12_ONE;
     g_BattleActorStates[actor].flags = 0;
     g_BattleActorStates[actor].status = 0;
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
@@ -1207,6 +1208,7 @@ static void BattleLoadEnemyTexture(s32 slot) {
     }
     for (i = START_ENEMY; i < g_BattleEnemyModelFiles.enemyCount + START_ENEMY; i++) {
         if (g_BattleEnemyModelFiles.enemies[i - START_ENEMY].modelIndex == slot + ENEMY_MODEL_FILE) {
+            // MODEL_FILE_TEXTURE(data) in two steps, the macro gives other code
             offset = data[0] * sizeof(u32);
             BattleStoreUnitClut((u_long*)((u8*)data + *(u32*)((u8*)data + offset)), i);
         }
@@ -1268,7 +1270,7 @@ void BattleModelStartFades(s16 actor) {
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepR = g_BattleModels[actor].colorR / g_BattleModelFadeFrames;
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepG = g_BattleModels[actor].colorG / g_BattleModelFadeFrames;
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepB = g_BattleModels[actor].colorB / g_BattleModelFadeFrames;
-        g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepAlpha = 0x1000 / g_BattleModelFadeFrames;
+        g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepAlpha = FP12_ONE / g_BattleModelFadeFrames;
         BattleModelSetSemiTransparent(actor);
     }
     if (g_BattleModels[actor].animControlFlags & ANIM_CTRL_FADE_IN) {
@@ -1276,11 +1278,11 @@ void BattleModelStartFades(s16 actor) {
         SCRATCH_S32(0) = BattleMovementRegister(BattleModelFadeInTick);
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.actor = actor;
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.framesLeft = g_BattleModelFadeFrames;
-        g_BattleModels[actor].blendAlpha = 0x1000;
+        g_BattleModels[actor].blendAlpha = FP12_ONE;
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepR = g_BattleModels[actor].colorR / g_BattleModelFadeFrames;
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepG = g_BattleModels[actor].colorG / g_BattleModelFadeFrames;
         g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepB = g_BattleModels[actor].colorB / g_BattleModelFadeFrames;
-        g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepAlpha = 0x1000 / g_BattleModelFadeFrames;
+        g_BattleMovementSlots[SCRATCH_S32(0)].modelFade.stepAlpha = FP12_ONE / g_BattleModelFadeFrames;
         if (actor == EFFECT_MODEL_SLOT) {
             g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_HIDDEN;
             BattleModelSetSemiTransparent(EFFECT_MODEL_SLOT);
@@ -1358,8 +1360,8 @@ static void BattleInitModelsAnimAndColor(s32 first, s32 end) {
         g_BattleModels[i].animControlFlags = 0;
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_RESTART;
         g_BattleModels[i].animId = 0;
-        g_BattleModels[i].scale = 0x1000;
-        g_BattleActorStates[i].scaleX = g_BattleActorStates[i].scaleY = g_BattleActorStates[i].scaleZ = 0x1000;
+        g_BattleModels[i].scale = FP12_ONE;
+        g_BattleActorStates[i].scaleX = g_BattleActorStates[i].scaleY = g_BattleActorStates[i].scaleZ = FP12_ONE;
         g_BattleModels[i].ready = 1;
         g_BattleActorStates[i].animSpeed = ANIM_SPEED_NORMAL;
     }
@@ -1455,7 +1457,7 @@ void BattleQueue1Execute(void) {
                     if (g_BattleActionTargetCount == 1) {
                         g_BattleCameraFocusSlot = g_BattleTargetActor = g_BattleHitActor =
                             CURRENT_QUEUE_TARGET.targetSlot;
-                        if (CURRENT_QUEUE_TARGET.hurtAnimScript == 9) {
+                        if (CURRENT_QUEUE_TARGET.hurtAnimScript == ANIM_COVER) {
                             g_BattleTargetActor = CURRENT_QUEUE_TARGET.sourceSlot;
                         }
                         g_BattleMultiTarget = 0;
@@ -1496,10 +1498,10 @@ static void BattleQueue1InitPlayAnim(void) {
     g_BattleIndexedImpactCount = 0;
     g_BattleKeepTargetFacing = 0;
     g_BattleActorStates[g_BattleActingSlot].actionIndex = g_BattleActionQueue[g_BattleQueue1Index].param;
-    BattleSyncActiveCharHpMp();
+    BattleClearActionTargets();
 }
 
-static void BattleSyncActiveCharHpMp(void) {
+static void BattleClearActionTargets(void) {
     s32 i;
 
     for (i = 0; i < LEN(g_BattleTargetSlots); i++) {
@@ -1589,7 +1591,7 @@ static void BattleUpdateRender(void) {
     ClearOTag((u_long*)g_cDb->otShadow, LEN(g_cDb->otShadow));
     ClearOTagR((u_long*)g_cDb->ot, LEN(g_cDb->ot));
     ClearOTagR((u_long*)g_cDb->otFront, LEN(g_cDb->otFront));
-    ClearOTag((u_long*)g_cDb->otSpare, LEN(g_cDb->otSpare));
+    ClearOTag((u_long*)g_cDb->otBanner, LEN(g_cDb->otBanner));
     ClearOTag((u_long*)g_cDb->otScreen, LEN(g_cDb->otScreen));
     g_BattlePrim = g_dbIndex == 0 ? (DR_MODE*)BATTLE_PRIMS_0 : (DR_MODE*)BATTLE_PRIMS_1;
     BattleAddSemiTransMode(1);
@@ -1608,13 +1610,13 @@ static void BattleUpdateRender(void) {
     }
     BattleFrameUpdate();
     BattleAddSemiTransMode(2);
-    BattleBannerUpdate((u_long*)g_cDb->otSpare);
+    BattleBannerUpdate((u_long*)g_cDb->otBanner);
     if (g_BattleGraphReset == 0) {
         ResetGraph(1);
         g_BattleGraphReset = 1;
     }
     if (g_BattleData.flags & EVENT_BATTLE_COUNTDOWN) {
-        BattleDrawCountdownTimer(g_cDb->otSpare, 16, 16, Savemap.countdown_timer_seconds);
+        BattleDrawCountdownTimer(g_cDb->otBanner, 16, 16, Savemap.countdown_timer_seconds);
     }
     g_BattleFrameScanlines = VSync(1);
     BattleFlushImageQueue();
@@ -1979,7 +1981,7 @@ static void BattleDrawStage(void) {
     layout = (BattleStageLayout*)(g_BattleStage.bytes + g_BattleStage.header.offsets[0]);
     switch (layout->type) {
     case STAGE_TYPE_MOVING:
-        if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
+        if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
             BattleUpdateStageJolt();
             BattleDrawStagePart(1, g_cDb->ot, 12, 0);
             BattleDrawStagePart(5, g_cDb->ot, 12, 0);
@@ -1989,7 +1991,7 @@ static void BattleDrawStage(void) {
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
-            if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
+            if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
                 RotMatrixYXZ(&g_BattleStageBones[1].rot, &g_BattleStageBones[1].m);
                 BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[1]);
                 BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
@@ -2007,11 +2009,11 @@ static void BattleDrawStage(void) {
         }
         break;
     case STAGE_TYPE_TURNING:
-        if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
+        if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
             BattleDrawStagePart(1, g_cDb->otStage, 0, 0);
         }
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
-            if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
+            if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
                 BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
                 BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
                 BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
@@ -2032,7 +2034,7 @@ static void BattleDrawStage(void) {
         g_BattleStageFirstPart = STAGE_MODEL(1);
         break;
     case STAGE_TYPE_NORMAL:
-        if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
+        if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
             BattleDrawStagePart(1, g_cDb->otStage, 0, 0);
             for (i = 5; i < layout->firstPart; i++) {
                 BattleDrawStagePart(i, g_cDb->otStage, 0, 0);
@@ -2040,7 +2042,7 @@ static void BattleDrawStage(void) {
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
-            if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
+            if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
                 BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
                 BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
                 BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
@@ -2091,13 +2093,13 @@ static void BattleDrawStage(void) {
         }
         break;
     case STAGE_TYPE_SPINNING:
-        if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
+        if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
             BattleDrawStagePart(1, g_cDb->otBackground, 3, 0);
             BattleDrawStagePart(5, g_cDb->otBackground, 3, 0);
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
-            if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
+            if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
                 BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
                 RotMatrixYXZ(&g_BattleStageBones[4].rot, &g_BattleStageBones[4].m);
                 BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleStageBones[4]);
@@ -2122,7 +2124,7 @@ static void BattleDrawStage(void) {
         }
         break;
     case STAGE_TYPE_NORMAL_SORTED:
-        if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
+        if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
             BattleDrawStagePart(1, g_cDb->ot, 12, 0);
             for (i = 5; i < layout->firstPart; i++) {
                 BattleDrawStagePart(i, g_cDb->ot, 12, 0);
@@ -2130,7 +2132,7 @@ static void BattleDrawStage(void) {
         }
         g_BattleStageFirstPart = STAGE_MODEL(1);
         if (!(g_BattleStageHideFlags & STAGE_HIDE_PARTS)) {
-            if (!(g_BattleStageHideFlags & STAGE_HIDE_GROUND)) {
+            if (!(g_BattleStageHideFlags & STAGE_HIDE_BACKGROUND)) {
                 BattleDrawStagePart(2, g_cDb->otBackground, 4, 0);
                 BattleDrawStagePart(3, g_cDb->otBackground, 4, 0);
                 BattleDrawStagePart(4, g_cDb->otBackground, 4, 0);
@@ -2307,7 +2309,7 @@ void BattleDrawModel(s16 actor) {
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(MODEL_ROOT(g_BattleModels[actor]));
     BattleUpdateMatrixWithScaleAndSetToGte(&MODEL_ROOT(g_BattleModels[actor])->m, SCRATCH_VECTOR);
     SCRATCH_S32(0) = g_BattleModels[actor].shadowScaleX;
-    SCRATCH_S32(1) = 0x1000;
+    SCRATCH_S32(1) = FP12_ONE;
     SCRATCH_S32(2) = g_BattleModels[actor].shadowScaleZ;
     RotMatrixYXZ(&shadow->rot, &shadow->m);
     BattleUpdateMatrixWithSelfAndParentAndSetToGte(shadow);
@@ -2481,9 +2483,9 @@ void BattleQueue1CameraInit(void) {
             g_BattleCameraTargetStates[1].cursor = g_BattleCameraTargetStates[2].cursor =
                 g_BattleCameraTargetStates[3].cursor = 0xFF;
     BattleCameraResetCallbacks();
-    if (g_BattleCameraVariant != 3) {
+    if (g_BattleCameraVariant != CAMERA_VARIANT_RETURN) {
         variant = g_BattleRenderCounter & 3;
-        if (variant != 3) {
+        if (variant != CAMERA_VARIANT_RETURN) {
             g_BattleCameraVariant = variant;
         }
     }
@@ -2582,7 +2584,7 @@ void BattlePlaySoundAtActor(s32 sound, s16 actor, s32 pan) {
     AkaoExec();
 }
 
-// Test actions: party member 1 attacks six times in a row. unused
+// Test actions: party member 1 uses five Limits in a row. unused
 void BattleDebugFillQueue(void) {
     g_BattleActionQueue[0].type = QUEUE_ENTRY_ACTION;
     g_BattleActionQueue[1].type = QUEUE_ENTRY_ACTION;
@@ -2610,12 +2612,12 @@ void BattleDebugFillQueue(void) {
         g_BattleActionQueue[3].animId = ANIM_LIMITS + 3;
         g_BattleActionQueue[4].animId = ANIM_LIMITS + 4;
         g_BattleActionQueue[5].animId = ANIM_END_SEQUENCE;
-        g_BattleActionQueue[0].actionId = 20;
-        g_BattleActionQueue[1].actionId = 20;
-        g_BattleActionQueue[2].actionId = 20;
-        g_BattleActionQueue[3].actionId = 20;
-        g_BattleActionQueue[4].actionId = 20;
-        g_BattleActionQueue[5].actionId = 20;
+        g_BattleActionQueue[0].actionId = CMD_LIMIT;
+        g_BattleActionQueue[1].actionId = CMD_LIMIT;
+        g_BattleActionQueue[2].actionId = CMD_LIMIT;
+        g_BattleActionQueue[3].actionId = CMD_LIMIT;
+        g_BattleActionQueue[4].actionId = CMD_LIMIT;
+        g_BattleActionQueue[5].actionId = CMD_LIMIT;
         g_BattleActionQueue[0].attackEffectId = 30;
         g_BattleActionQueue[1].attackEffectId = 30;
         g_BattleActionQueue[2].attackEffectId = 30;

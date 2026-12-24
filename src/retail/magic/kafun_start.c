@@ -70,7 +70,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     s16 i;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[g_MagicMouthBone], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     for (i = 0; i < SPARK_COUNT; i++) {
         g_MagicSparks[i].active = 0;

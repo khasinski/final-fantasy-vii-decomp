@@ -161,6 +161,7 @@ static void BattleLoadEffectModel(void) {
     }
     BattleUnitInitBonesAndMatrixes(EFFECT_MODEL_SLOT,
                                    g_BattleEffectModel->bytes + header->offsets[EFFECT_MODEL_SKELETON]);
+    // offsets[1] is an address by now, so this adds the base a second time and reads the wrong place
     settings = (BattleEffectModelSettings*)(g_BattleEffectModel->bytes + header->offsets[1]);
     g_BattleModels[EFFECT_MODEL_SLOT].collisionRadius = settings->collisionRadius;
     g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleX = settings->shadowScaleX;

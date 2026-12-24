@@ -42,7 +42,7 @@ void MagicUpdateSmoke(void) {
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->u.target);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xB1);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_MINI);
     }
     if (effect->frame >= ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -55,10 +55,10 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
     s32 radius;
     s32 half;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->width = radius * 2;

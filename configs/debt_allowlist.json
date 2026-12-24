@@ -54,10 +54,6 @@
       "count": 4,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
-    "src/SAMPLER/overlays/battle/battle_scene.c": {
-      "count": 1,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
     "src/SAMPLER/overlays/field/field_bg.c": {
       "count": 3,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."

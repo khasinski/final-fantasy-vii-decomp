@@ -224,14 +224,14 @@ void MagicUpdateSweep(void) {
         child->type = 5;
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &pos);
                 distance = pos.vx - effect->pos.vx;
                 if (distance < 0) {
                     distance = -distance;
                 }
                 if (distance < 600) {
                     child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateHit)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->velocity);
+                    BattleGetPartPosition(i, FIRST_BONE(i), &child->velocity);
                     child->target = i;
                     command = &g_AkaoCmd;
                     command->opcode = AKAO_PLAY_SLOT1;

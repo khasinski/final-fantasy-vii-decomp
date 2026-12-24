@@ -28,7 +28,7 @@ void MagicStartLeft(s32 targets, s32 caster) {
         g_MagicTargets = targets;                                                                                      \
         BattleEntityGetCenter(targets, &direction);                                                                    \
         direction.vy = -500;                                                                                           \
-        BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &pos);                                    \
+        BattleGetPartPosition(caster, FIRST_BONE(caster), &pos);                                    \
         direction.vx -= pos.vx;                                                                                        \
         direction.vy -= pos.vy;                                                                                        \
         direction.vz -= pos.vz;                                                                                        \

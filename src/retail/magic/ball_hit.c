@@ -103,13 +103,13 @@ void MagicUpdateHit(void) {
         child->velocity.vx = (pos.vx - child->pos.vx) / 8;
         child->velocity.vy = (pos.vy - child->pos.vy) / 8;
         child->velocity.vz = (pos.vz - child->pos.vz) / 8;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x50);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIDE);
     }
     if (effect->frame == 8) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBallGlow)];
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         child->depthBias = -g_BattleModels[effect->target].collisionRadius;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x4B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_GRAVIRA);
     }
     if (effect->frame == 8) {
         BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &pos);

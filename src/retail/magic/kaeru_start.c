@@ -10,10 +10,10 @@ void MagicBeginAnimation(void) {
 
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     radius = g_BattleModels[g_MagicTarget].collisionRadius + 224;
-    if (radius > MAX_TARGET_RADIUS_SMALL) {
-        radius = MAX_TARGET_RADIUS_SMALL;
+    if (radius > MAX_UNIT_RADIUS_SMALL) {
+        radius = MAX_UNIT_RADIUS_SMALL;
     }
     effect->radius = radius;
     effect->width = effect->radius << 1;
@@ -43,5 +43,5 @@ void MagicStart(s32 targets, s32 caster) {
     }
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9B);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_FROG_SONG);
 }

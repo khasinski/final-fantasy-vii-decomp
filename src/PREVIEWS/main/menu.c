@@ -2095,8 +2095,6 @@ void SysMenuAddItem(u16 item) {
     }
 }
 
-#define MATERIA_COLOR_SUMMON 10
-
 // Returns -1, or the materia if there is no room for it
 s32 SysMenuAddMateria(s32 materia) {
     s32 i;

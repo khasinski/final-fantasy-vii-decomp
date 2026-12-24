@@ -305,7 +305,7 @@ void CondorDrawDeployLine(void) {
         g_CondorDrawBuf->deployLine.g0 = 0;
         g_CondorDrawBuf->deployLine.b0 = 0;
         AddPrim(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], &g_CondorDrawBuf->deployLine);
-        SetDrawMode(&g_CondorDrawBuf->panelMode, 0, 0, GetTPage(0, 1, 0x340, 0), NULL);
+        SetDrawMode(&g_CondorDrawBuf->panelMode, 0, 0, GetTPage(0, 1, CONDOR_FX_VRAM_X, 0), NULL);
         AddPrim(&g_CondorDrawBuf->ot[CONDOR_OT_SIZE - 2], &g_CondorDrawBuf->panelMode);
     }
 }

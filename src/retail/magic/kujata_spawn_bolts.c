@@ -24,14 +24,14 @@ void MagicDrawBolt(void) {
         }
     }
 
-    RotMatrixYXZ(&slot->rot, &g_MagicBoltWork->mat);
-    g_MagicBoltWork->mat.t[0] = (slot->pos.vx * g_MagicBoltSpread) >> 12;
-    g_MagicBoltWork->mat.t[1] = 0;
-    g_MagicBoltWork->mat.t[2] = ((slot->pos.vz * g_MagicBoltSpread) >> 12) + KUJATA_SCENE_Z;
-    CompMatrix(&g_MagicView, &g_MagicBoltWork->mat, &g_MagicBoltWork->mat);
-    ScaleMatrix(&g_MagicBoltWork->mat, &g_MagicBoltWork->scale);
-    SetRotMatrix(&g_MagicBoltWork->mat);
-    SetTransMatrix(&g_MagicBoltWork->mat);
+    RotMatrixYXZ(&slot->rot, &g_MagicBoltWork->matrix);
+    g_MagicBoltWork->matrix.t[0] = (slot->pos.vx * g_MagicBoltSpread) >> 12;
+    g_MagicBoltWork->matrix.t[1] = 0;
+    g_MagicBoltWork->matrix.t[2] = ((slot->pos.vz * g_MagicBoltSpread) >> 12) + KUJATA_SCENE_Z;
+    CompMatrix(&g_MagicView, &g_MagicBoltWork->matrix, &g_MagicBoltWork->matrix);
+    ScaleMatrix(&g_MagicBoltWork->matrix, &g_MagicBoltWork->scale);
+    SetRotMatrix(&g_MagicBoltWork->matrix);
+    SetTransMatrix(&g_MagicBoltWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicBoltModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {

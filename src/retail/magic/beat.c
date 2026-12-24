@@ -37,7 +37,7 @@ extern SpriteRenderDesc g_MagicSpark;
 extern MagicSparkWork* g_MagicSparkWork;
 extern SpriteRenderDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicBurst;
-extern TurnWork* g_MagicGlintWork;
+extern VectorWork* g_MagicGlintWork;
 
 // A ring of light on the target, on a darker stage.
 void MagicDrawRing(void) {
@@ -215,14 +215,14 @@ void MagicUpdateLight(void) {
         for (i = 0; i < GLINT_COUNT; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
             child->pos = effect->pos;
-            g_MagicGlintWork->rotation.vx = 0;
-            g_MagicGlintWork->rotation.vy = rand() & 0xFFF;
-            g_MagicGlintWork->rotation.vz = -(rand() % 256 + 0x200);
-            RotMatrixYXZ(&g_MagicGlintWork->rotation, &g_MagicGlintWork->matrix);
-            g_MagicGlintWork->rotation.vx = rand() % 200 + 300;
-            g_MagicGlintWork->rotation.vy = 0;
-            g_MagicGlintWork->rotation.vz = 0;
-            ApplyMatrixSV(&g_MagicGlintWork->matrix, &g_MagicGlintWork->rotation, &child->u.velocity);
+            g_MagicGlintWork->vector.vx = 0;
+            g_MagicGlintWork->vector.vy = rand() & 0xFFF;
+            g_MagicGlintWork->vector.vz = -(rand() % 256 + 0x200);
+            RotMatrixYXZ(&g_MagicGlintWork->vector, &g_MagicGlintWork->matrix);
+            g_MagicGlintWork->vector.vx = rand() % 200 + 300;
+            g_MagicGlintWork->vector.vy = 0;
+            g_MagicGlintWork->vector.vz = 0;
+            ApplyMatrixSV(&g_MagicGlintWork->matrix, &g_MagicGlintWork->vector, &child->u.velocity);
         }
         BattleQueueTargetImpact(effect->startFrame);
         effect->startFrame = EFFECT_DONE;

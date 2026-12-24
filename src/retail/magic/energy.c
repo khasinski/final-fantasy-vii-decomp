@@ -83,7 +83,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicEnergyEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateEnergy)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[6], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     direction.vx = effect->velocity.vx - effect->pos.vx;
     direction.vy = effect->velocity.vy - effect->pos.vy;
     direction.vz = effect->velocity.vz - effect->pos.vz;

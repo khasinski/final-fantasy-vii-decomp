@@ -105,5 +105,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextPuff = 0;
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA2);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_BAD_BREATH);
 }

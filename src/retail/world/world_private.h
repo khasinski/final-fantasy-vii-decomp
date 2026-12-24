@@ -108,7 +108,7 @@ enum {
     FUNCTION_LEFT        // the player got off
 };
 // More functions of the system
-enum { EVENT_HIGHWIND_MENU = 6, EVENT_ZOLOM_BITES, EVENT_TRACK_READY, EVENT_NO_LANDING };
+enum { EVENT_HIGHWIND_INSIDE = 6, EVENT_ZOLOM_BITES, EVENT_TRACK_READY, EVENT_ENTER_CRATER };
 
 typedef struct {
     s16 script;
@@ -178,9 +178,11 @@ enum {
     TERRAIN_SNOW = 10,
     TERRAIN_BRIDGE = 13,
     TERRAIN_ROPE_BRIDGE = 14, // swings
-    TERRAIN_UNDERWATER_GATE = 18,
+    TERRAIN_INLET = 18, // where the submarine is boarded and left
+    TERRAIN_QUICKSAND = 24,
     TERRAIN_JUNGLE = 25,
-    TERRAIN_NO_LANDING = 27
+    TERRAIN_CRATER = 27, // the Highwind flies in, nobody can get off
+    TERRAIN_QUICKSAND_EDGE = 28
 };
 
 #define CHUNK_SHIFT 13

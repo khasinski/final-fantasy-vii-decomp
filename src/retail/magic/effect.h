@@ -6,6 +6,7 @@
 #include <battle/battle.h>
 #include <magic/magic_private.h>
 #include "effect_prims.h"
+#include "work_types.h"
 
 // Engine services and overlay buffers most effects use. Each unit still lays out its own
 // g_BattleEffectSlots entry.
@@ -52,6 +53,23 @@ typedef struct {
     u8 pad;
 } MagicSavedLook;
 
+// The two ends of a blade at one moment
+typedef struct {
+    SVECTOR hilt;
+    SVECTOR tip;
+} MagicBladeEdge;
+
+// A tile of a surface whose neighbours share their corners, with a primitive for each display buffer
+typedef struct {
+    SVECTOR* corners[4];
+    POLY_FT4 prims[2];
+} MagicTileFT4;
+
+typedef struct {
+    SVECTOR* corners[4];
+    POLY_GT4 prims[2];
+} MagicTileGT4;
+
 // An entry of g_BattleEffectSlots for an effect that keeps only the two fields every effect has.
 typedef struct {
     s16 startFrame;
@@ -67,9 +85,20 @@ typedef struct {
     s16 pad0C[10];
 } EffectPosSlot;
 
-// The largest collision radius of a target that an effect grows with, and the one for the narrower things (2/3).
-#define MAX_TARGET_RADIUS 1900
-#define MAX_TARGET_RADIUS_SMALL 1266
+// VectorNormal takes no longer ones: they are halved until they fit.
+#define TOO_LONG_TO_NORMALIZE(x) ((u32)((x) + 0x4000) > 0x8000)
+
+#define HIT_TARGETS()                                                                                                  \
+    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {                                                                           \
+        if ((1 << i) & g_MagicTargets) {                                                                               \
+            BattleQueueTargetImpact(i);                                                                                \
+        }                                                                                                              \
+    }
+
+// The largest collision radius of a target or the caster that an effect grows with, and the one for the narrower
+// things (2/3).
+#define MAX_UNIT_RADIUS 1900
+#define MAX_UNIT_RADIUS_SMALL 1266
 
 // Things that come at so many a frame, in 1/256 pieces. Of a rate that is not whole the fraction makes one more in
 // some of the frames. The loop behind it starts a piece for each ONE_PIECE in the rate.
@@ -79,7 +108,7 @@ typedef struct {
 
 // For g_BattleStageHideFlags
 #define STAGE_HIDE_SCENE 0x7 // the background, the ground and the other parts
-#define STAGE_HIDE_GROUND 0x4
+#define STAGE_HIDE_BACKGROUND 0x4
 #define STAGE_HIDE_RAIN 0x8
 
 // Sentinel ending g_BattleTargetSlots

@@ -108,7 +108,7 @@ void MagicUpdateLaser(void) {
 void MagicSpawnLaser(s32 target, s32 caster) {
     MagicLaserEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLaser)];
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->to);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->to);
     effect->target = target;
     effect->caster = caster;
 }

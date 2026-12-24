@@ -5,7 +5,7 @@
 // Finds the commands for the current unit. No unit gets the commands 1 and 4, which only close the menu.
 void CondorSetupCommands(void) {
     switch (g_CondorUnits[g_CondorCurUnit].aiType) {
-    case 0:
+    case CONDOR_AI_NONE:
         g_CondorCmdCount = 1;
         g_CondorCmd0 = CONDOR_COMMAND_REMOVE;
         break;

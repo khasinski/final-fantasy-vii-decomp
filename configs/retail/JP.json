@@ -3103,7 +3103,7 @@
         "BattleModelSetSemiTransparent": "0x800b6788",
         "BattlePlaySoundCentered": "0x800bc1e0",
         "BattlePlayerInitModelWithSettings": "0x800b55d0",
-        "BattleRestorePlayerAnimScriptsPtr": "0x800d0dac",
+        "BattleRestorePlayerEffectAnims": "0x800d0dac",
         "BattleUpdateEnemyAnim": "0x800b976c",
         "BattleUpdateMatrixWithSelfAndParentAndSetToGte": "0x800bb6d4",
         "GetClut": "0x800463d4",
@@ -11476,7 +11476,7 @@
             "BattlePlayerInitModelWithSettings": "0x800b55d0",
             "BattlePlayerModifyDefaultPosByFormation": "0x800b4dc0",
             "BattlePlayerSetDefaultRot": "0x800b4e84",
-            "BattleStorePlayerAnimScriptsPtr": "0x800d0d34",
+            "BattleSavePlayerEffectAnims": "0x800d0d34",
             "g_BattleHomePositions": "0x80163cfc",
             "g_BattleIdleAnimIds": "0x80163800",
             "g_BattlePartyCount": "0x800f9a18",
@@ -11509,7 +11509,7 @@
             "g_BattleMultiTarget": "0x80103284",
             "g_BattleQueueTargets": "0x800faa68",
             "g_BattleTargetActor": "0x800f9a80",
-            "BattleSyncActiveCharHpMp": "0x800b812c",
+            "BattleClearActionTargets": "0x800b812c",
             "g_BattleKeepTargetFacing": "0x80162110",
             "g_BattleActionTargets": "0x80163d3c",
             "g_BattleTargetSlots": "0x80151870",
@@ -11797,7 +11797,7 @@
               17972,
               552
             ],
-            "BattleSyncActiveCharHpMp": [
+            "BattleClearActionTargets": [
               18524,
               100
             ],
@@ -31180,6 +31180,7 @@
         "addresses": {
           ".rodata": "0x801b0000",
           ".text": "0x801b002c",
+          "g_MagicBoltAnim": "0x801d1060",
           "g_MagicBoltGround": "0x801d3c60",
           "g_MagicBoltGroundMatrix": "0x801d3c70",
           "g_MagicBoltMatrix": "0x801d3be4",
@@ -31201,6 +31202,7 @@
         "addresses": {
           ".rodata": "0x801b0000",
           ".text": "0x801b002c",
+          "g_MagicBoltAnim": "0x801d109c",
           "g_MagicBoltGround": "0x801d1e50",
           "g_MagicBoltGroundMatrix": "0x801d1e60",
           "g_MagicBoltMatrix": "0x801d1db8",
@@ -31215,8 +31217,7 @@
           "g_MagicScreenBoltOtherFrames": "0x801d1844",
           "g_MagicShadowMatrix": "0x801d1df8",
           "g_MagicTargetCenter": "0x801d1e84",
-          "g_MagicTargets": "0x801d1e80",
-          "g_MagicTexture": "0x801b0fdc"
+          "g_MagicTargets": "0x801d1e80"
         }
       },
       "flip_texture": {
@@ -67137,7 +67138,9 @@
             52
           ]
         ],
-        "symbols": {}
+        "symbols": {
+          "g_MagicBoltAnim": "0x801d1060"
+        }
       }
     ],
     "src/retail/magic_thundg1/thundg1_anims2.c": [
@@ -67250,7 +67253,9 @@
             52
           ]
         ],
-        "symbols": {}
+        "symbols": {
+          "g_MagicBoltAnim": "0x801d109c"
+        }
       }
     ],
     "src/retail/magic_thundg2/thundg2_anims2.c": [

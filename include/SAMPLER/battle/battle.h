@@ -23,22 +23,6 @@
 #define NUM_COMMANDS 32
 #define NUM_DESCRIPTIONS (0x630 / 2)
 
-// ItemRestrictionFlags kept in BattleItemEntry.restrictionMask; field use doesn't apply in battle
-
-// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/BattleFlags.cs#L4
-
-// attackEffectId of a summon (currentActionId 3), named after its MAGIC/*.BIN.
-
-// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/BattleType.cs#L3
-
-// Battle message IDs, the entries of KERNEL_TEXT_BATTLE_MESSAGES.
-
-// Used to index BattleTurnWork.statusTimers; g_StatusBitTable[index] is the bit
-// number (0-31) of the BattleUnit.status flag that timer belongs to, and also
-// used to index g_StatusTimerInitValues
-
-// Used to index BattleTurnWork.statMults
-
 typedef enum {
     AFFINITY_DEATH = 0x1,
     AFFINITY_SURE_HIT = 0x2,
@@ -85,7 +69,7 @@ typedef struct {
     u16 accuracy;
     u16 evade;
     s16 backRow;
-    u16 limitSpeedFlag; // the gauge fills faster while a limit is ready
+    u16 limitSpeedFlag; // bit 0: the next fill of the gauge is faster, set when a limit becomes ready
     u16 animId;
     s32 events; // UnitEventFlags
     u32 status; // UnitStatusFlags
@@ -136,13 +120,6 @@ typedef struct {
     u16 cycleFlags;
     BattlePendingActions pending;
 } BattleState;
-
-// Enemy HP carried over between battles. The setup restores it when
-// setupFlags & 4 is set. This is probably used in the Bizarro-Sephiroth fight
-// where the party can be split up into up to 3 groups and take turns fighting
-
-// The results summary and the saved enemy HP use the same memory; these share the
-// same memory region and are accessed differently depending on the battle setup flags
 
 // https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/CameraPlacementData.cs
 typedef struct {
@@ -263,15 +240,11 @@ typedef struct {
 #define KERNEL_FIELD(table, i, field)                                                                                  \
     KERNEL_AT(__typeof__(g_KernelData.table[0].field), table, i, OFFSET_OF(__typeof__(g_KernelData.table[0]), field))
 
-// https://github.com/petfriendamy/ff7-scarlet/blob/main/src/Shared/DataParser.cs
-
 typedef struct {
     s16 charId;
     u16 idleAnimId;
     u16 backRow;
 } BattleActor;
-
-// An enemy of the encounter
 
 typedef struct {
     BattleActor actors[NUM_PARTY];
@@ -287,16 +260,6 @@ typedef struct {
     u16 pad2;
     s16* descriptionOffsets;
 } BattleData;
-
-// Action entry.
-// Entries reach g_BattleWork.actionQueue (a 64-slot priority table) through BattleScheduleAction,
-// either directly (BattleQueueImmediateAction) or via the g_BattlePendingActions ring
-// (BattleQueuePendingAction). BattleBattleActionQueueExecute drains the table in priority
-// order into BattleCmdScriptDispatch, which runs the command as a byte-coded sequence
-// of opcodes (g_BattleCmdOpcodeOffs/g_BattleCmdOpcodeStream/cmdOpcodeHandlerJmpTbl), not a single switch on
-// cmdIndex. Full writeup: ff7-re/reference/BATTLE_COMMAND_QUEUE.md
-
-// BattleActionEntry.cmdIndex bits
 
 typedef struct {
     MATRIX m;
@@ -467,7 +430,7 @@ typedef struct {
 } BattleSpriteDesc;
 
 /* one battle-usable item in the in-battle item list (built from the inventory
-   by BATINI; counts are committed back when the battle ends) */
+   by BattleInitMain; counts are committed back when the battle ends) */
 typedef struct {
     u16 id;
     u8 count;
@@ -475,8 +438,6 @@ typedef struct {
     u8 restrictionMask;
     u8 pad;
 } BattleItemEntry; /* size: 0x6 */
-
-// Written by BattleInitEnemyUnits, seems to track attacks usable by enemies under manipulation
 
 extern BattleState g_BattleState;
 extern BattleData g_BattleData;
@@ -501,8 +462,6 @@ MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void* BattleSpriteAnimAdd(SpriteRenderDesc* desc, u_long** ot, int otLen, void* prim);
 void* BattleEffectSpriteAdd(BattleSpriteDesc* desc, u_long** ot, int otLen, void* prim);
 
-// Returns a scale derived from the target's model size.
-
 void BattleGetPartPosition(s32 actor, s32 bone, SVECTOR* pos);
 SVECTOR* BattleEntityGetCenter(s32 targetMask, SVECTOR* center);
 enum BattleEventQueueType {
@@ -516,10 +475,6 @@ s16* BattleEventQueuePush(s32 type);
 void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void (*func)(s32, s32));
 
 void BattleResetReservedItems(void);
-
-// BATINI entry points, called by BATTLE_Main after loading the overlay
-
-// BATRES entry point, called by BATTLE_Main after the battle ends
 
 extern BattleWeaponModel g_BattleWeaponModels[];
 extern SVECTOR g_BattleCameraTarget;

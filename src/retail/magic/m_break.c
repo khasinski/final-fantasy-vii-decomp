@@ -145,7 +145,7 @@ void MagicUpdatePair(void) {
             child->target = effect->target;
             child->caster = effect->caster;
             BattleAkaoCommand(
-                AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
+                AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
         }
         if (frame < 14) {
             BattleComputeRelativeMatrix(
@@ -181,7 +181,7 @@ void MagicUpdatePair(void) {
         if (frame < 3) {
             for (i = 0; i < 20; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
-                BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
                 offset.vx = offset.vy = 0;
                 offset.vz = -300 - rand() % 500;
                 rotation.vx = (rand() & 0x3FF) - 0x200;

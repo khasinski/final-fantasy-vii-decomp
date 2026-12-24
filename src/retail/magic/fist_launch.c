@@ -9,7 +9,7 @@
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicFistEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFists)];
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->caster = caster;
     effect->target = target;
 }

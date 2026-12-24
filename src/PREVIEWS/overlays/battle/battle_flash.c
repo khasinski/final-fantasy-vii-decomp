@@ -101,7 +101,7 @@ void BattleActorFlashTick(void) {
     SetTransMatrix(&m);
     frame = slot->frame;
     if (frame < 4) {
-        color = 0x1000 - (frame << 12) / 4;
+        color = FP12_ONE - (frame << 12) / 4;
     } else if ((frame -= 4) < 8) {
         color = 0;
     } else if ((frame -= 8) < 4) {
@@ -162,7 +162,7 @@ void BattlePillarGrowTick(void) {
     BattlePillarSlot* slot;
 
     slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
-    g_BattlePillarGrowMatrix.m[1][1] = rsin(slot->frame << 7) + 0x1000;
+    g_BattlePillarGrowMatrix.m[1][1] = rsin(slot->frame << 7) + FP12_ONE;
     g_BattlePillarGrowMatrix.m[0][0] = g_BattlePillarGrowMatrix.m[2][2] = slot->frame * 1024;
     if (slot->frame < 8) {
         g_BattlePillarDesc.color = 0;
@@ -210,10 +210,10 @@ void BattlePillarShrinkTick(void) {
     BattlePillarSlot* slot;
 
     slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
-    g_BattlePillarShrinkMatrix.m[1][1] = rsin((14 - slot->frame) << 7) + 0x1000;
+    g_BattlePillarShrinkMatrix.m[1][1] = rsin((14 - slot->frame) << 7) + FP12_ONE;
     g_BattlePillarShrinkMatrix.m[0][0] = g_BattlePillarShrinkMatrix.m[2][2] = (14 - slot->frame) * 1024;
     if (slot->frame < 8) {
-        g_BattlePillarDesc.color = -(slot->frame << 12) / 8 + 0x1000;
+        g_BattlePillarDesc.color = -(slot->frame << 12) / 8 + FP12_ONE;
     } else {
         g_BattlePillarDesc.color = (slot->frame - 8) * 512;
     }
@@ -241,7 +241,7 @@ void BattleSparkTick(void) {
     s32 arc;
 
     spark = &g_BattleDetachedSlots[g_BattleDetachedCursor].spark;
-    progress = 0x1000 - (spark->frame << 12) / 8;
+    progress = FP12_ONE - (spark->frame << 12) / 8;
     arc = rsin(progress / 2);
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);
@@ -287,12 +287,12 @@ void BattleSparkShowerTick(void) {
 // Starts a pillar every four frames.
 void BattlePillarRepeatTick(void) {
     BattlePillarSlot* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].pillar;
-    BattlePillarSlot* flash;
+    BattlePillarSlot* pillar;
 
     if (g_BattlePaused == 0) {
         if (!(slot->frame & 3)) {
-            flash = &g_BattleDetachedSlots[BattleDetachedRegister(slot->spawnCallback)].pillar;
-            flash->pos = slot->pos;
+            pillar = &g_BattleDetachedSlots[BattleDetachedRegister(slot->spawnCallback)].pillar;
+            pillar->pos = slot->pos;
         }
         if (++slot->frame == 13) {
             slot->id = -1;

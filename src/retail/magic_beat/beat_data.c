@@ -16,4 +16,4 @@ SpriteRenderDesc g_MagicSpark = {&g_BeatSparkAnim, {128, 128, 128, SPRITE_POLY_T
 MagicSparkWork* g_MagicSparkWork = (MagicSparkWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicGlint = {&g_BeatGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-TurnWork* g_MagicGlintWork = (TurnWork*)getScratchAddr(0);
+VectorWork* g_MagicGlintWork = (VectorWork*)getScratchAddr(0);

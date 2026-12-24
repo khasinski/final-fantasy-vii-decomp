@@ -27,9 +27,9 @@ void MagicUpdateMorph(void) {
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 16; j++) {
                 g_MagicMorphStripes[i][j].tag = PRIM_LENGTH(8);
-                *(u32*)&g_MagicMorphStripes[i][j].r0 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0xFFC040;
+                *(u32*)&g_MagicMorphStripes[i][j].r0 = G4_CODE_TRANS | 0xFFC040;
                 *(u32*)&g_MagicMorphStripes[i][j].r1 = 0;
-                *(u32*)&g_MagicMorphStripes[i][j].r2 = (PRIM_POLY_G4 | PRIM_TRANS) << 24 | 0xFFC040;
+                *(u32*)&g_MagicMorphStripes[i][j].r2 = G4_CODE_TRANS | 0xFFC040;
                 *(u32*)&g_MagicMorphStripes[i][j].r3 = 0;
                 if (j > 0) {
                     CatPrim(&g_MagicMorphStripes[i][j - 1], &g_MagicMorphStripes[i][j]);

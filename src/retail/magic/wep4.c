@@ -30,7 +30,7 @@ void MagicThrowTarget(void) {
         g_MagicSavedFlags[id] = g_BattleModels[id].specialFlags;
         g_BattleModels[id].specialFlags |= BATTLE_MODEL_NO_SHADOW | BATTLE_MODEL_NO_CURSOR;
         MagicGetModelExtent(id, &effect->velocity.vx, &offset.vx);
-        BattleGetPartPosition(id, g_BattleModels[id].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(id, FIRST_BONE(id), &effect->pos);
         effect->size = rand() % 180 + 168;
         effect->speed = rand() % 208 + 150;
         effect->kind = -(rand() % 200 + 550);

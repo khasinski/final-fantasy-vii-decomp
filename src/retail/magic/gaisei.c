@@ -22,6 +22,7 @@ typedef struct {
 #define FLIGHT_FRAMES 10
 #define BLAST_FRAMES 15
 #define SWELL_FRAMES 30
+#define SPLASH_FRAMES 30
 #define GROUND_FRAMES 50
 #define SHAKE_FRAMES 40
 #define UPDATE_FRAMES 112
@@ -222,8 +223,8 @@ void MagicFindVertices(void) {
     s16 i;
 
     for (slot = 0; slot < NUM_BATTLE_ACTOR; slot++) {
-        copyVector(&g_MagicRestPositions[slot], &g_BattleModels[slot].rootTrans);
-        copyVector(&actor, &g_BattleModels[slot].rootTrans);
+        copyVector(&g_MagicRestPositions[slot], MODEL_POS(slot));
+        copyVector(&actor, MODEL_POS(slot));
         nearest = -1;
         found = 0;
         actor.vx -= g_MagicCenter.vx;
@@ -306,7 +307,7 @@ void MagicDrawSplash(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     if (effect->frame >= 23) {
-        g_MagicSplash.color = (SWELL_FRAMES - effect->frame) * 12;
+        g_MagicSplash.color = (SPLASH_FRAMES - effect->frame) * 12;
         g_MagicSplash.flags = MODEL_SEMI_TRANS;
     }
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSplash, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -335,7 +336,7 @@ void MagicDrawSplash(void) {
             }
         }
         effect->frame++;
-        if (effect->frame == SWELL_FRAMES) {
+        if (effect->frame == SPLASH_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -519,7 +520,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEnqueueLoadImage(&g_MagicPicture, g_MagicPicturePixels);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
     BattleEntityGetCenter(targets, &g_MagicCenter);
     g_MagicCenter.vx = 0;
     g_MagicPagePos.vx = 0;

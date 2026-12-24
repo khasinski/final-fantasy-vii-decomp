@@ -23,7 +23,7 @@ void MagicTifaHeavenTarget(void) {
         SAVE_TARGET(effect->target);
         LIFT_TARGET(effect->target, i)
         MagicGetModelExtent(effect->target, &g_MagicTargetHead.vx, &g_MagicTargetFeet.vx);
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &g_MagicTargetCenter);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &g_MagicTargetCenter);
         effect->rotXVel = rand() % 180 + 168;
         effect->rotZVel = rand() % 208 + 150;
         effect->velY = -(rand() % 100 + 650);

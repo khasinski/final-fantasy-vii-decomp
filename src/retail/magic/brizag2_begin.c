@@ -15,5 +15,5 @@ void MagicBeginAnimation(void) {
     effect->pos.vy = -0x600;
     effect->scale = 0x900;
     g_MagicCenter = effect->pos;
-    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(g_MagicTargets), 0xA3);
+    BattleAkaoCommand(AKAO_PLAY_SLOT1, BattleEntityGetStereoPan(g_MagicTargets), SFX_BLIZZAGA_2);
 }

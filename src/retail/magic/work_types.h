@@ -21,6 +21,24 @@ typedef struct {
     MATRIX matrix;
 } ModelWork;
 
+// The same with the matrix first
+typedef struct {
+    MATRIX matrix;
+    VECTOR scale;
+} MatrixScaleWork;
+
+typedef struct {
+    SVECTOR rotation;
+    MATRIX matrix;
+    VECTOR scale;
+} PieceWork;
+
+// A vector and the matrix that turns it: first the angles, then the direction
+typedef struct {
+    SVECTOR vector;
+    MATRIX matrix;
+} VectorWork;
+
 typedef struct {
     s32 otz;
     s32 p;

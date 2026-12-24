@@ -60,12 +60,12 @@ void MagicDrawRocks(void) {
 void MagicSpawnRocks(s32 target, s32 caster) {
     MagicQuakeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRocks)];
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->pos.vy = 0;
     effect->radius = 0;
     effect->growth = g_BattleModels[target].collisionRadius + 224;
-    if (effect->growth > MAX_TARGET_RADIUS) {
-        effect->growth = MAX_TARGET_RADIUS;
+    if (effect->growth > MAX_UNIT_RADIUS) {
+        effect->growth = MAX_UNIT_RADIUS;
     }
     effect->growth /= 8;
     effect->target = target;

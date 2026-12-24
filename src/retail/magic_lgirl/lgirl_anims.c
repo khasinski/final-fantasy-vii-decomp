@@ -2,8 +2,7 @@
 // The animations of the effect lgirl, between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
-#define PALETTE_256(row) getClut(768, 255 + (row))
+#define TEXTURE_PAGE PAGE_256(1, 768, 0)
 
 SPRITE_ANIM_OF(1, 13) g_LgirlGirlAnim = {
     SPRITE_ANIM_MARK, 1, {

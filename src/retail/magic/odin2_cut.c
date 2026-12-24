@@ -1,16 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin2.h"
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR vector;
-    MATRIX matrix;
-} MagicCutWork;
-
 #define CUT_FRAMES 15
 #define GHOST_COUNT 9
 
-extern MagicCutWork* g_MagicCutWork;
+extern VectorWork* g_MagicCutWork;
 extern SVECTOR g_MagicCutTarget;
 extern SVECTOR g_MagicCutEye;
 extern SpriteAnim g_MagicGlintFrames;
@@ -43,7 +37,7 @@ void MagicCutTargets(void) {
         } else {
             BattleQueueTargetImpact(effect->startFrame);
         }
-        BattleGetPartPosition(effect->startFrame, g_BattleModels[effect->startFrame].boneIndices[0], &g_MagicCutTarget);
+        BattleGetPartPosition(effect->startFrame, FIRST_BONE(effect->startFrame), &g_MagicCutTarget);
         g_MagicCutWork->vector.vx = rand() % 1024 - 512;
         g_MagicCutWork->vector.vy = 0x400;
         g_MagicCutWork->vector.vz = -(rand() & 0x7FF);

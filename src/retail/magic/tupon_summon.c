@@ -135,7 +135,7 @@ void MagicFlySummonPast(void) {
     }
 }
 
-// Fades the sky to white and then hides the ground of the stage.
+// Fades the sky to white and then hides the background of the stage.
 void MagicWhitenSky(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 progress;
@@ -150,7 +150,7 @@ void MagicWhitenSky(void) {
         g_MagicSkyFlip ^= 1;
     } else {
         effect->startFrame = EFFECT_DONE;
-        g_BattleStageHideFlags |= STAGE_HIDE_GROUND;
+        g_BattleStageHideFlags |= STAGE_HIDE_BACKGROUND;
         return;
     }
     if (!g_BattlePaused) {

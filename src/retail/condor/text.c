@@ -87,7 +87,7 @@ void CondorUpdateUnitCounts(void) {
     digits[1] = CondorNextDigit(1);
     CondorCopyDigit(digits[0], 0);
     CondorCopyDigit(digits[1], 1);
-    setRECT(&g_CondorUploadRect, 0x3C8, 16, 4, 8);
+    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X + 8, 16, 4, 8);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
 
@@ -100,7 +100,7 @@ void CondorUpdateUnitCounts(void) {
     digits[1] = CondorNextDigit(1);
     CondorCopyDigit(digits[0], 0);
     CondorCopyDigit(digits[1], 1);
-    setRECT(&g_CondorUploadRect, 0x3C8, 40, 4, 8);
+    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X + 8, 40, 4, 8);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
 }
@@ -133,7 +133,7 @@ void CondorUploadName(s16 type, s16 index) {
                 g_CondorImage[out++] = CONDOR_TEXTS[src][i][j];
             }
         }
-        CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
+        CondorUploadImage(&g_CondorNameRect, g_CondorImage, CONDOR_FRAMES_VRAM_X + 0x2A, 3, 22, 16);
         DrawSync(0);
     } else {
 #endif
@@ -152,7 +152,7 @@ void CondorUploadName(s16 type, s16 index) {
                 digits[0] = 0;
             }
         }
-        // Six names below each other, and then the next column.
+        // Six names below each other, and then the next column. With two indexes the copies below give other code.
         i = type / 6;
         src = i * 8 + type % 6 * 512;
         for (i = 0; i < 16; i++) {
@@ -163,7 +163,7 @@ void CondorUploadName(s16 type, s16 index) {
             g_CondorImage[out++] = *(CONDOR_BIG_DIGITS[0] + digits[1] + i * 32);
             g_CondorImage[out++] = 0;
         }
-        CondorUploadImage(&g_CondorNameRect, g_CondorImage, 0x3AA, 3, 22, 16);
+        CondorUploadImage(&g_CondorNameRect, g_CondorImage, CONDOR_FRAMES_VRAM_X + 0x2A, 3, 22, 16);
         DrawSync(0);
     }
 }
@@ -230,7 +230,7 @@ void CondorDrawUnitHpText(void) {
     for (i = 0; i < 10; i++) {
         CondorCopyPointDigit(digits[i], i);
     }
-    setRECT(&g_CondorUploadRect, 0x3C0, 0xD0, 0x20, 0x10);
+    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xD0, 0x20, 0x10);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
     CondorUploadName(g_CondorUnits[g_CondorCurUnit].type, g_CondorCurUnit);
@@ -307,7 +307,7 @@ void CondorDrawFunds(CondorUnitKind* kind) {
     for (i = 0; i < 4 + CONDOR_GIL_GLYPHS; i++) {
         CondorCopyFundsGlyph(glyphs[i], i + 123, 10);
     }
-    setRECT(&g_CondorUploadRect, 0x3E0, 0xC0, 20, 32);
+    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X + 0x20, 0xC0, 20, 32);
     LoadImage(&g_CondorUploadRect, g_CondorFundsImage);
     DrawSync(0);
 }
@@ -348,8 +348,8 @@ void CondorDrawKindInfo(s16 type) {
     s32 i;
 
     CondorUploadImage(&g_CondorPortraitRect,
-                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9), 0x3C0,
-                      0xC0, 64, 32);
+                      (u32*)CONDOR_PORTRAITS + (u16)(portraits[type * 2] * 2 | portraits[type * 2 + 1] << 9),
+                      CONDOR_PANELS_VRAM_X, 0xC0, 64, 32);
     DrawSync(0);
     for (i = 0; i < 0x200; i++) {
         g_CondorImage[i] = 0;
@@ -412,7 +412,7 @@ void CondorDrawKindInfo(s16 type) {
             CondorCopyInfoGlyph(glyphs[i], i + 192, 6);
         }
     }
-    setRECT(&g_CondorUploadRect, 0x3D8, 0xC0, 12, 48);
+    setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X + 0x18, 0xC0, 12, 48);
     LoadImage(&g_CondorUploadRect, g_CondorImage);
     DrawSync(0);
     CondorDrawFunds(kind);

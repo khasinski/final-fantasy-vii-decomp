@@ -389,14 +389,16 @@ typedef struct {
     u8 pad[0x1A];
 } BattlePillarStartSlot;
 
+#define KEYFRAME_MIRROR 0x100 // with the number of a keyframe effect: mirrored
+
 typedef struct {
     s16 id;
     u8 pad0[6];
     s16 actor;
     u8 pad1[0xA];
-    s32 iconId;
+    s32 iconId; // keyframe effect, and KEYFRAME_MIRROR
     u8 pad2[8];
-} BattleFacingFlipSlot;
+} BattleHitIconSlot;
 
 typedef struct {
     s16 id;
@@ -449,7 +451,7 @@ typedef struct {
     s16 impactIndex;
     s16 targetIndex;
     u8 pad1[0x14];
-} BattleDelayedCleanupSlot;
+} BattleImpactCommitSlot;
 
 // One piece of a trail: a quad between this edge and the next one, both fading out
 typedef struct BattleTrailSlot {
@@ -494,14 +496,14 @@ typedef struct {
     s16 flags; // number of frames, and GUN_FIRE_NO_CASINGS
     u8 pad[0xE];
     s16 depth;
-    void* matrix;
+    MATRIX* matrix;
 } BattleGunFireSlot;
 
 typedef union {
     BattleDetachedHeader base;
     BattleDamagePopupSlot damagePopup;
     BattleModelShakeSlot modelShake;
-    BattleDelayedCleanupSlot delayedCleanup;
+    BattleImpactCommitSlot impactCommit;
     BattleBlinkSlot blink;
     BattleTrailSlot trail;
     BattleActorFlashSlot actorFlash;
@@ -519,7 +521,7 @@ typedef union {
     BattleModelScaleSlot modelScale;
     BattleScreenFadeSlot screenFade;
     BattlePillarStartSlot pillarStart;
-    BattleFacingFlipSlot facingFlip;
+    BattleHitIconSlot hitIcon;
     BattleTextureScriptSlot textureScript;
 } BattleDetachedSlot;
 
@@ -889,6 +891,8 @@ typedef enum {
 #define MAX_DEFENCE 512
 #define STATUS_BIT_PETRIFY 14
 #define STATUS_BIT_D_SENTENCE 21
+#define COIN_MAX 600000 // gil of one Coin command
+
 #define ITEM_RATE_DROP 0 // top bits of SceneEnemy.dropItemRates
 #define ITEM_RATE_STEAL 0x80
 
@@ -1130,6 +1134,8 @@ extern BattleEvent g_BattleEventArgs[16];
 extern BattleTrailEdge g_BattleTrailHistory[2];
 extern EffectModel* g_BattleEffectModel;
 extern u8 g_BattleActorsReady;
+#define ATB_FULL 0xFFFF // atbGauge, atbTimer
+
 #define NUM_PLAYER_ANIM_SCRIPTS 74
 #define NUM_ENEMY_ANIM_SCRIPTS 32
 
@@ -1217,7 +1223,7 @@ typedef struct {
     s32 y;
     s16 pad0;
     s16 pad1;
-    u8 isTarget; // the actor is the attacked unit
+    u8 focused; // the actor is the unit in focus (CAM_POS_FOLLOW_FOCUS)
     u8 pad2[0xF];
 } BattleCameraFollowSlot;
 
@@ -1526,7 +1532,7 @@ typedef union {
 // The first model of a stage file is replaced by this
 typedef struct {
     u8 type;      // BattleStageType
-    u8 firstPart; // parts before this one belong to the background
+    u8 firstPart; // the ground is part 1 and those from 5 up to this one, the background parts 2 to 4
 } BattleStageLayout;
 
 enum BattleStageType {
@@ -1535,13 +1541,13 @@ enum BattleStageType {
     STAGE_TYPE_ELEVATOR, // the walls of the shaft scroll upwards
     STAGE_TYPE_TURNING,
     STAGE_TYPE_SPINNING,
-    STAGE_TYPE_NORMAL_SORTED, // the background is sorted with the units
+    STAGE_TYPE_NORMAL_SORTED, // the ground is sorted with the units
 };
 
 enum BattleStageHideFlags {
     STAGE_HIDE_PARTS = 0x1,
-    STAGE_HIDE_BACKGROUND = 0x2,
-    STAGE_HIDE_GROUND = 0x4,
+    STAGE_HIDE_GROUND = 0x2,
+    STAGE_HIDE_BACKGROUND = 0x4, // parts 2 to 4
     STAGE_HIDE_RAIN = 0x8,
 };
 
@@ -1759,9 +1765,11 @@ extern BattleBannerMessage g_BattleMessageQueue[64];
 extern MATRIX g_BattleIconMatrix;
 extern SVECTOR g_BattleStatusIconCorners[4];
 
-// The effects that bring a model of their own, besides the summons. The number
-// is counted separately for each command.
+// Values of attackEffectId that the engine treats in a special way: most bring a model of their own.
+// The number is counted separately for each command.
 enum BattleModelEffect {
+    LIMIT_EFFECT_BLADE_BEAM = 2,
+    LIMIT_EFFECT_OMNISLASH = 6,
     LIMIT_EFFECT_MOG_DANCE = 57,
     LIMIT_EFFECT_TOY_SOLDIER = 58,
     LIMIT_EFFECT_DEATH = 61,
@@ -1775,6 +1783,12 @@ enum BattleModelEffect {
     MAGIC_EFFECT_ARAISE = 8,
     MAGIC_EFFECT_CONFU = 12,
     MAGIC_EFFECT_DEATH = 24,
+    MAGIC_EFFECT_ESCAPE = 25,
+    MAGIC_EFFECT_FAIGA = 29, // these five have another file for several targets
+    MAGIC_EFFECT_BRIZAGA = 32,
+    MAGIC_EFFECT_THUNDAGA = 35,
+    MAGIC_EFFECT_BIOGA = 41,
+    MAGIC_EFFECT_GRAVIGA = 44,
     ITEM_EFFECT_DEATH = 24,
     ITEM_EFFECT_CONFU = 29,
 };
@@ -1808,7 +1822,7 @@ extern u8 g_BattlePartyScriptOverride[12];
 
 // battle_turn.c
 extern u16 g_BattleTimeStopped;
-extern u8 g_BattleStartFXFlags; // statuses to give at the start of the battle, by battle_start_statuses of batini
+extern u8 g_BattleStartFXFlags; // START_FX_*, applied at the start of the battle by batini
 extern u8 g_BattleItemMenuRowCount;
 extern void (*g_BattleActionHandlers[31])();
 
@@ -1855,7 +1869,7 @@ typedef struct {
 } AnimScriptWork;
 
 extern s32 (*const g_BattleRndMasterJmpTbl[3])(s32);
-extern void MAGIC_SummonEffect(s32 targetMask, s16 caster); // of the file loaded last;
+extern void MAGIC_SummonEffect(s32 targetMask, s16 caster); // of the file loaded last
 
 // battle.c
 void BattleCmdScriptDispatch(BattleActionEntry*);
@@ -2069,12 +2083,12 @@ void BattleGrenadeEffect(s32 targetMask, s16 actor);
 void BattleImpactTick(void);
 void BattleApplyImpactReaction(void);
 void BattleSetPlayerEffectAnims(u8 actor, s32* offsets);
-void BattleRestorePlayerAnimScriptsPtr(); // no prototype: BattleUpdateFrogModel calls it without an argument
+void BattleRestorePlayerEffectAnims(); // no prototype: BattleUpdateFrogModel calls it without an argument
 void BattleInitMagicCastEffect(void);
 void BattleLoadOverlaySector(s32 loc, s32 len);
 void BattleDispatchModelRunMagic(u8 actor);
 void BattleApplyToggleFlag(void);
-void BattleStorePlayerAnimScriptsPtr(u8 actor);
+void BattleSavePlayerEffectAnims(u8 actor);
 void BattleGetModelBoneNumAndInitBones(s16* count, u16* data, s16 actor);
 void BattleGetWeaponBoneNumAndInitBones(s16* count, u16* data, s16 actor);
 

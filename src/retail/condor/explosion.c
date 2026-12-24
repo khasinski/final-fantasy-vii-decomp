@@ -39,7 +39,7 @@
             explosion->step++;                                                                     \
             explosion->timer = frames[explosion->step * CONDOR_FRAME_NUMBERS + 1] - 1;             \
             explosion->image = frames[explosion->step * CONDOR_FRAME_NUMBERS + 2];                 \
-            poly->clut = GetClut(0x340, clutY);                                                    \
+            poly->clut = GetClut(CONDOR_FX_VRAM_X, clutY);                                         \
         } else {                                                                                   \
             explosion->timer--;                                                                    \
         }                                                                                          \
@@ -49,11 +49,11 @@
         }                                                                                          \
         if (blend == CONDOR_ADDED) {                                                               \
             SetSemiTrans(poly, 1);                                                                 \
-            poly->tpage = GetTPage(0, 1, 0x340, 0);                                                \
+            poly->tpage = GetTPage(0, 1, CONDOR_FX_VRAM_X, 0);                                     \
         }                                                                                          \
         if (blend == CONDOR_ADDED_THIN) {                                                          \
             SetSemiTrans(poly, 1);                                                                 \
-            poly->tpage = GetTPage(0, 3, 0x340, 0);                                                \
+            poly->tpage = GetTPage(0, 3, CONDOR_FX_VRAM_X, 0);                                     \
         }                                                                                          \
         CONDOR_PUT_BLAST(poly, explosion, top);                                                    \
         AddPrim(&g_CondorDrawBuf->ot[0], poly);                                                    \
@@ -95,7 +95,7 @@ void CondorDrawExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     u32 step;
     u16 z;
 
-    CONDOR_STEP_BLAST(poly, explosion, 0xF1, 0);
+    CONDOR_STEP_BLAST(poly, explosion, CONDOR_UI_CLUT_Y + 1, 0);
     if (explosion->step == 12) {
         CONDOR_HURT_AROUND(blast, explosion, 64);
     }
@@ -123,7 +123,7 @@ void CondorDrawSmallExplosion(POLY_FT4* poly, CondorExplosion* explosion) {
     u32 step;
     u16 z;
 
-    CONDOR_STEP_BLAST(poly, explosion, 0xF3, 0x40);
+    CONDOR_STEP_BLAST(poly, explosion, CONDOR_UI_CLUT_Y + 3, 0x40);
     if (explosion->step == 10) {
         CONDOR_HURT_AROUND(blast, explosion, 32);
     }

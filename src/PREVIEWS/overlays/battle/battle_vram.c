@@ -101,7 +101,7 @@ static void BattleSetLoadTextureToVram(u_long* addr, s32 pageStep) {
     }
 }
 
-void BattleSetLoadTimToVram(u_long* addr, s16 imgXY, s16 clutX, s16 clutY) {
+void BattleSetLoadTimToVram(u_long* addr, s16 pageStep, s16 clutX, s16 clutY) {
     BattleSetLoadClutToVram(addr, clutX, clutY);
-    BattleSetLoadTextureToVram(addr, imgXY);
+    BattleSetLoadTextureToVram(addr, pageStep);
 }

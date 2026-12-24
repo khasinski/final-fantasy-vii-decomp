@@ -52,7 +52,7 @@ void BattleGlitterTick(void) {
     }
 }
 
-// BattleGlitterTick with particles of every kind.
+// BattleGlitterTick where every particle takes one of three pictures and of five palettes at random.
 void BattleMixedGlitterTick(void) {
     BattleGlitterSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].glitter;
     BattleGlitterSlot* particle;

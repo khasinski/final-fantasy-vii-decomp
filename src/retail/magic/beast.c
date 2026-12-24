@@ -283,8 +283,8 @@ void MagicUpdateSparks(void) {
     if (effect->frame == 0) {
         count = rand() % 2 + 5;
         radius = effect->size + 0xE0;
-        if (radius > MAX_TARGET_RADIUS_SMALL) {
-            radius = MAX_TARGET_RADIUS_SMALL;
+        if (radius > MAX_UNIT_RADIUS_SMALL) {
+            radius = MAX_UNIT_RADIUS_SMALL;
         }
         spread = radius * 2;
         size = (effect->size << 12) / 1300;

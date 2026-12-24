@@ -29,13 +29,13 @@ void MagicUpdateShot(void) {
     if (effect->frame == SHOT_FLIGHT) {
         BattleQueueTargetImpact(effect->target);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         BattlePlaySoundAtActor(0x189, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 19 && effect->frame < 28) {
         for (i = 0; i < 3; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSequence)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->pos.vx += rand() % 1600 - 800;
             child->pos.vy += rand() % 1600 - 800;
             child->pos.vz += rand() % 1600 - 800;
@@ -56,7 +56,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicShotEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShot)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
 #ifndef RETAIL_JP
     g_MagicShotCount++;

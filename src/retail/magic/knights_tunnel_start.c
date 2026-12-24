@@ -6,10 +6,10 @@
 extern MagicTileDesc g_MagicMistTile;
 extern s32 g_MagicMistScroll;
 extern ModelRenderDesc g_MagicTunnelGlow;
-extern KnightScaleWork* g_MagicTunnelGlowWork;
+extern ScaleWork* g_MagicTunnelGlowWork;
 extern ModelRenderDesc g_MagicTunnelCoreA;
 extern ModelRenderDesc g_MagicTunnelCoreB;
-extern KnightScaleWork* g_MagicTunnelCoreWork;
+extern ScaleWork* g_MagicTunnelCoreWork;
 extern ModelRenderDesc* g_MagicTunnelCore;
 extern ModelRenderDesc g_MagicPulse;
 extern KnightSpinWork* g_MagicPulseWork;
@@ -71,14 +71,14 @@ void MagicDrawTunnelGlow(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    g_MagicTunnelGlowWork->mat = g_MagicView;
+    g_MagicTunnelGlowWork->matrix = g_MagicView;
     g_MagicTunnelGlowWork->scale.vx = g_MagicTunnelGlowWork->scale.vy = g_MagicTunnelGlowWork->scale.vz = 0x300;
-    ScaleMatrix(&g_MagicTunnelGlowWork->mat, &g_MagicTunnelGlowWork->scale);
-    g_MagicTunnelGlowWork->mat.t[0] = 0;
-    g_MagicTunnelGlowWork->mat.t[1] = TUNNEL_CENTER_Y;
-    g_MagicTunnelGlowWork->mat.t[2] = TUNNEL_CENTER_Z;
-    SetRotMatrix(&g_MagicTunnelGlowWork->mat);
-    SetTransMatrix(&g_MagicTunnelGlowWork->mat);
+    ScaleMatrix(&g_MagicTunnelGlowWork->matrix, &g_MagicTunnelGlowWork->scale);
+    g_MagicTunnelGlowWork->matrix.t[0] = 0;
+    g_MagicTunnelGlowWork->matrix.t[1] = TUNNEL_CENTER_Y;
+    g_MagicTunnelGlowWork->matrix.t[2] = TUNNEL_CENTER_Z;
+    SetRotMatrix(&g_MagicTunnelGlowWork->matrix);
+    SetTransMatrix(&g_MagicTunnelGlowWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicTunnelGlow, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -110,14 +110,14 @@ void MagicDrawTunnelCore(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    RotMatrixYXZ(&core->rot, &g_MagicTunnelCoreWork->mat);
+    RotMatrixYXZ(&core->rot, &g_MagicTunnelCoreWork->matrix);
     g_MagicTunnelCoreWork->scale.vx = g_MagicTunnelCoreWork->scale.vy = g_MagicTunnelCoreWork->scale.vz = 0x300;
-    ScaleMatrix(&g_MagicTunnelCoreWork->mat, &g_MagicTunnelCoreWork->scale);
-    g_MagicTunnelCoreWork->mat.t[0] = effect->u.pos.vx;
-    g_MagicTunnelCoreWork->mat.t[1] = effect->u.pos.vy;
-    g_MagicTunnelCoreWork->mat.t[2] = effect->u.pos.vz;
-    SetRotMatrix(&g_MagicTunnelCoreWork->mat);
-    SetTransMatrix(&g_MagicTunnelCoreWork->mat);
+    ScaleMatrix(&g_MagicTunnelCoreWork->matrix, &g_MagicTunnelCoreWork->scale);
+    g_MagicTunnelCoreWork->matrix.t[0] = effect->u.pos.vx;
+    g_MagicTunnelCoreWork->matrix.t[1] = effect->u.pos.vy;
+    g_MagicTunnelCoreWork->matrix.t[2] = effect->u.pos.vz;
+    SetRotMatrix(&g_MagicTunnelCoreWork->matrix);
+    SetTransMatrix(&g_MagicTunnelCoreWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(g_MagicTunnelCore, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {

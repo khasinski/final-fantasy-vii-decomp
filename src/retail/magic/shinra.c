@@ -156,7 +156,7 @@ void MagicUpdateCannon(void) {
         return;
     }
     if (effect->frame == 40) {
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(effect->caster, FIRST_BONE(effect->caster), &effect->pos);
         effect->pos.vy -= 200;
         effect->yaw = ratan2(g_MagicTargetPos.vx - effect->pos.vx, g_MagicTargetPos.vz - effect->pos.vz);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];

@@ -58,7 +58,7 @@ void MagicUpdateAttack(void) {
         }
         if (effect->frame == SPRAY_FLIGHT) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->size = 0;
         }
         if (++effect->frame == 40) {
@@ -83,7 +83,7 @@ void MagicUpdateAttack(void) {
         }
         if (effect->frame == 8) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
         }
         if (++effect->frame == 40) {
             effect->startFrame = EFFECT_DONE;
@@ -97,7 +97,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR center;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &center);
+    BattleGetPartPosition(target, FIRST_BONE(target), &center);
     switch (g_MagicVariant) {
     case INK_SPRAY:
         effect->velocity.vx = (center.vx - effect->pos.vx) / SPRAY_FLIGHT;

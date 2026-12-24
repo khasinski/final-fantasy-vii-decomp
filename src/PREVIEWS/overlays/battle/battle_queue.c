@@ -77,7 +77,7 @@ void BattleMorphEnemy(void) {
 
     enemyTypeIndex = g_BattleData.activeEncounter.formation[g_CurrentAction->targetSlot - START_ENEMY].enemyTypeIndex;
     morphItem = g_BattleWork.enemy[enemyTypeIndex].morphItem;
-    if (morphItem == 0xFFFF) {
+    if (morphItem == ITEM_NONE) {
         return;
     }
 

@@ -62,7 +62,7 @@ void MagicUpdateShots(void) {
     }
     if (effect->frame >= 11 && effect->frame < 20) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += -400 + rand() % 800;
         child->pos.vy += -400 + rand() % 800;
         child->pos.vz += -400 + rand() % 800;
@@ -78,7 +78,7 @@ void MagicSpawnShots(s32 target, s32 caster) {
     SVECTOR to;
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &to);
+    BattleGetPartPosition(target, FIRST_BONE(target), &to);
     effect->velocity.vx = (to.vx - effect->pos.vx) / FLIGHT_FRAMES;
     effect->velocity.vy = (to.vy - effect->pos.vy) / FLIGHT_FRAMES;
     effect->velocity.vz = (to.vz - effect->pos.vz) / FLIGHT_FRAMES;

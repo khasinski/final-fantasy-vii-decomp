@@ -255,8 +255,8 @@ void CondorInitBattle(void) {
     setRECT(&g_CondorBuffers[0].disp.screen, 0, CONDOR_SCREEN_TOP, 0x100, 0xD8);
     setRECT(&g_CondorBuffers[1].disp.screen, 0, CONDOR_SCREEN_TOP, 0x100, 0xD8);
 
-    page = GetTPage(0, 0, 0x3C0, 0);
-    clut = GetClut(0x3C0, 0xF0);
+    page = GetTPage(0, 0, CONDOR_PANELS_VRAM_X, 0);
+    clut = GetClut(CONDOR_PANELS_VRAM_X, CONDOR_UI_CLUT_Y);
     g_CondorDrawBuf = &g_CondorBuffers[1];
     CondorInitBufPrims(&g_CondorBuffers[0], page, clut, 0);
     CondorInitBufPrims(&g_CondorBuffers[1], page, clut, 1);

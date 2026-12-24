@@ -175,7 +175,7 @@ void MagicUpdateLaserMain(void) {
     }
     if (effect->frame > FLIGHT_FRAMES && effect->frame < 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 1000 - 500;
         child->pos.vy += rand() % 1000 - 500;
         child->pos.vz += rand() % 1000 - 500;
@@ -189,7 +189,7 @@ void MagicSpawnLaserTarget(s32 target, s32 caster) {
     Laser2BeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLaserMain)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &child->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &child->velocity);
     child->target = target;
     if (child->pos.vz > child->velocity.vz) {
         g_MagicLaserDir = -1;

@@ -289,7 +289,7 @@ void MagicUpdateRiva(void) {
         frame = effect->frame;
         if (frame < GATHER_LENGTH) {
             if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x13);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, SFX_LEVIATHAN_APPEAR);
             }
             if (effect->frame == 15) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
@@ -343,8 +343,8 @@ void MagicUpdateRiva(void) {
             // summon appears
         } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
             if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xE);
-                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x11);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, SFX_LEVIATHAN_WAVE);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, SFX_LEVIATHAN_ROAR);
             }
         } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
             // wait
@@ -386,7 +386,7 @@ void MagicUpdateRiva(void) {
                 for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
                     if ((g_MagicTargets >> i) & 1) {
                         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpray)];
-                        BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                        BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                         rnd = (rand() & 0x3FF) + 0x600;
                         angle = g_MagicCasterModel->rootRot.vy;
                         angle += rnd;

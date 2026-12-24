@@ -35,9 +35,6 @@ typedef struct {
 #define WALL_Z_MIN -3499
 #define WALL_Z_MAX 700
 
-#define F3_CODE ((PRIM_POLY_F3 | PRIM_TRANS) << 24)
-#define G3_CODE ((PRIM_POLY_G3 | PRIM_TRANS) << 24)
-
 extern MagicVolleyEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicSplinterShape[3];
 extern SpriteRenderDesc g_MagicFlash;
@@ -72,12 +69,12 @@ void MagicDrawSplinter(MagicSplinter* splinter) {
     gte_stflg(flag);
     if (!(*flag & GTE_CLIP_FLAGS)) {
         color = (splinter->life << 7) / SPLINTER_FRAMES;
-        color = F3_CODE | (color << 16) | (color << 8) | color;
+        color = F3_CODE_TRANS | (color << 16) | (color << 8) | color;
         gte_avsz3();
         gte_stotz(otz);
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
         *(s32*)&poly->r0 = color;
-        *(s32*)poly = PRIM_LENGTH(4);
+        poly->tag = PRIM_LENGTH(4);
         AddPrim(&g_cDb->ot[*otz >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }
@@ -163,7 +160,7 @@ void MagicDrawBurst(SVECTOR* pos) {
     }
     poly = g_MagicPrimBuffer;
     for (i = 0; i < BURST_POINTS; i++) {
-        *(s32*)poly = PRIM_LENGTH(6);
+        poly->tag = PRIM_LENGTH(6);
         gte_ldv3(&points[i], &points[(i + 1) & (BURST_POINTS - 1)], &g_MagicOrigin);
         gte_rtpt();
         gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
@@ -171,7 +168,7 @@ void MagicDrawBurst(SVECTOR* pos) {
         gte_stflg(&flag);
         gte_avsz3();
         gte_stotz(&otz);
-        *(s32*)&poly->r0 = G3_CODE;
+        *(s32*)&poly->r0 = G3_CODE_TRANS;
         *(s32*)&poly->r1 = PRIM_POLY_G3 << 24;
         *(s32*)&poly->r2 = (PRIM_POLY_G3 << 24) | 0x808080;
         AddPrim(&g_cDb->ot[otz >> 2], poly);

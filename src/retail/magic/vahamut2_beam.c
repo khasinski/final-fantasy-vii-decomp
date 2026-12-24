@@ -37,8 +37,8 @@ void MagicDrawRay(void) {
             }
         }
     }
-    ADD_RAY(g_MagicRayWork, ray, prim, (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808080,
-            (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x808040);
+    ADD_RAY(g_MagicRayWork, ray, prim, G3_CODE_TRANS | 0x808080,
+            G3_CODE_TRANS | 0x808040);
     AddPrim(&g_cDb->ot[(g_MagicRayWork->otz >> 2) - 32], prim);
     if (!g_BattlePaused) {
         ray->frame++;

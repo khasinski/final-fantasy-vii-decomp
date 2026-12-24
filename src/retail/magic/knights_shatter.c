@@ -5,7 +5,6 @@
 
 #define SHARD_COUNT 273
 #define SHARD_ROWS 25
-#define OUT_OF_RANGE(x) ((u32)((x) + 0x4000) > 0x8000)
 
 // One face of the wall that breaks.
 typedef struct {
@@ -33,8 +32,8 @@ extern KnightPiece* g_MagicShards;
 extern MATRIX* g_MagicShardMats;
 extern u32* g_MagicShardColors;
 extern u_long (*g_MagicShardOt)[0x1000];
-extern KnightScaleWork* g_MagicShardWaveWork;
-extern KnightScaleWork* g_MagicShardFlyWork;
+extern ScaleWork* g_MagicShardWaveWork;
+extern ScaleWork* g_MagicShardFlyWork;
 extern ModelRenderDesc g_MagicShardRender;
 extern s32 g_MagicShardPage;
 extern TILE g_MagicShardTiles[2];
@@ -80,7 +79,9 @@ void MagicInitShards(void) {
         edgeB.vy = b->vy - c->vy;
         edgeB.vz = b->vz - c->vz;
         OuterProduct0(&edgeA, &edgeB, &normal);
-        while (OUT_OF_RANGE(normal.vx) || OUT_OF_RANGE(normal.vy) || OUT_OF_RANGE(normal.vz)) {
+        while (TOO_LONG_TO_NORMALIZE(normal.vx) ||
+               TOO_LONG_TO_NORMALIZE(normal.vy) ||
+               TOO_LONG_TO_NORMALIZE(normal.vz)) {
             normal.vx >>= 1;
             normal.vy >>= 1;
             normal.vz >>= 1;
@@ -101,7 +102,7 @@ void MagicInitShards(void) {
         shard->shrink = rand() % 20 + 4;
         shard++;
         face += 8;
-        g_MagicShardColors[i] = (PRIM_POLY_F3 | PRIM_TRANS) << 24 | 0xFFFFFF;
+        g_MagicShardColors[i] = F3_CODE_TRANS | 0xFFFFFF;
     }
 }
 
@@ -120,14 +121,14 @@ void MagicShakeShards(MATRIX* view, s32 frame) {
                 shard->size -= shard->shrink;
             }
         }
-        RotMatrix(&shard->rot, &g_MagicShardWaveWork->mat);
-        g_MagicShardWaveWork->mat.t[0] = shard->pos.vx;
-        g_MagicShardWaveWork->mat.t[1] = shard->pos.vy;
-        g_MagicShardWaveWork->mat.t[2] = shard->pos.vz;
+        RotMatrix(&shard->rot, &g_MagicShardWaveWork->matrix);
+        g_MagicShardWaveWork->matrix.t[0] = shard->pos.vx;
+        g_MagicShardWaveWork->matrix.t[1] = shard->pos.vy;
+        g_MagicShardWaveWork->matrix.t[2] = shard->pos.vz;
         g_MagicShardWaveWork->scale.vx = g_MagicShardWaveWork->scale.vy = 0x1000;
         g_MagicShardWaveWork->scale.vz = shard->size;
-        ScaleMatrix(&g_MagicShardWaveWork->mat, &g_MagicShardWaveWork->scale);
-        CompMatrix(view, &g_MagicShardWaveWork->mat, mat);
+        ScaleMatrix(&g_MagicShardWaveWork->matrix, &g_MagicShardWaveWork->scale);
+        CompMatrix(view, &g_MagicShardWaveWork->matrix, mat);
     }
 }
 
@@ -154,23 +155,23 @@ void MagicFlyShards(MATRIX* view, s32 frame, s32 scale) {
                 age = frame - (SHARD_ROWS - shard->row);
                 if (age < 30) {
                     color = 0xFF - (age << 8) / 30;
-                    code = (color << 8) | (PRIM_POLY_F3 | PRIM_TRANS) << 24;
+                    code = (color << 8) | F3_CODE_TRANS;
                     color = color | code | (color << 16);
                 } else {
-                    color = (PRIM_POLY_F3 | PRIM_TRANS) << 24;
+                    color = F3_CODE_TRANS;
                 }
                 g_MagicShardColors[i] = color;
             }
         }
-        RotMatrix(&shard->rot, &g_MagicShardFlyWork->mat);
-        g_MagicShardFlyWork->mat.t[0] = shard->pos.vx;
-        g_MagicShardFlyWork->mat.t[1] = shard->pos.vy;
-        g_MagicShardFlyWork->mat.t[2] = shard->pos.vz;
+        RotMatrix(&shard->rot, &g_MagicShardFlyWork->matrix);
+        g_MagicShardFlyWork->matrix.t[0] = shard->pos.vx;
+        g_MagicShardFlyWork->matrix.t[1] = shard->pos.vy;
+        g_MagicShardFlyWork->matrix.t[2] = shard->pos.vz;
         g_MagicShardFlyWork->scale.vx = (shard->size * scale) >> 12;
         g_MagicShardFlyWork->scale.vy = scale;
         g_MagicShardFlyWork->scale.vz = scale;
-        ScaleMatrix(&g_MagicShardFlyWork->mat, &g_MagicShardFlyWork->scale);
-        CompMatrix(view, &g_MagicShardFlyWork->mat, mat);
+        ScaleMatrix(&g_MagicShardFlyWork->matrix, &g_MagicShardFlyWork->scale);
+        CompMatrix(view, &g_MagicShardFlyWork->matrix, mat);
     }
 }
 

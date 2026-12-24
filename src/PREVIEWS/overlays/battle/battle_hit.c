@@ -209,9 +209,9 @@ s8* g_BattleKeyframeScripts[72] = {
 };
 MATRIX g_BattleParticleMatrix = {
     {
-        {4096},
-        {0, 4096},
-        {0, 0, 4096},
+        {FP12_ONE},
+        {0, FP12_ONE},
+        {0, 0, FP12_ONE},
     },
     {0},
 };
@@ -378,7 +378,7 @@ void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth
 
     slot->attacker = attacker;
     slot->actor = actor;
-    slot->matrix = bone;
+    slot->matrix = &bone->m;
     slot->depth = depth;
     slot->delay = delay;
     slot->flags = flags;
@@ -427,7 +427,7 @@ void BattleKeyframeParticleTick(void) {
         *m = g_BattleParticleMatrix;
         RotMatrixZ(0x200, m);
     }
-    if (p->flags & 0x100) {
+    if (p->flags & KEYFRAME_MIRROR) {
         m->m[0][0] = -m->m[0][0];
         m->m[0][1] = -m->m[0][1];
         m->m[0][2] = -m->m[0][2];
@@ -452,7 +452,7 @@ void BattleSpawnKeyframeParticle(s8* key, SVECTOR* pos, BattleKeyframeEffectSlot
     p = &g_BattleDetachedSlots[BattleDetachedRegister(BattleKeyframeParticleTick)].keyframeParticle;
     p->pos = *pos;
     p->flags = (*key++ - 1) | parent->flags;
-    if (parent->flags & 0x100) {
+    if (parent->flags & KEYFRAME_MIRROR) {
         p->offsetX = (-(*key++ << 3) * parent->scale) >> 12;
     } else {
         p->offsetX = ((*key++ << 3) * parent->scale) >> 12;
@@ -525,7 +525,7 @@ void BattleSpawnFloatingIconScaled(s32 actor, s32 iconId, s32 scale) {
     BattleSpawnKeyframeEffect(&pos, iconId, scale, -g_BattleModels[actor].collisionRadius);
 }
 
-void BattleSpawnFloatingIcon(s32 actor, s32 iconId) { BattleSpawnFloatingIconScaled(actor, iconId, 0x1000); }
+void BattleSpawnFloatingIcon(s32 actor, s32 iconId) { BattleSpawnFloatingIconScaled(actor, iconId, FP12_ONE); }
 
 void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias) {
     BattleSpawnKeyframeEffect(pos, iconId, FP12_ONE, depthBias);

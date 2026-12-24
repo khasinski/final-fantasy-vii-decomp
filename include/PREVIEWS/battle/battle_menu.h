@@ -98,7 +98,7 @@ typedef enum {
     HANDICAP_NO_COMMAND_MATERIA,
     HANDICAP_NO_MATERIA,
     HANDICAP_NO_ACCESSORY,
-    HANDICAP_ATTACK_ONLY,
+    HANDICAP_NO_ITEM_COMMAND,
     HANDICAP_HALF_DEFENCE,
     HANDICAP_HALF_ATTACK,
     HANDICAP_HALF_DEXTERITY,
@@ -123,21 +123,12 @@ enum {
     START_FX_POISON = 0x04,
     START_FX_FROG = 0x08,
     START_FX_RESTORE_HP = 0x10,
-    START_FX_ATTACK_ONLY = 0x20,
+    START_FX_NO_ITEM_COMMAND = 0x20,
 };
 
 // Savemap.memory_bank_1: Battle Points (four bytes) and the round being played
 #define BANK1_BATTLE_POINTS 0x70
 #define BANK1_ARENA_ROUND 0x74
-
-// SysMenuGetMateriaColor
-enum {
-    MATERIA_COLOR_MAGIC = 4,
-    MATERIA_COLOR_SUPPORT = 5,
-    MATERIA_COLOR_COMMAND = 8,
-    MATERIA_COLOR_INDEPENDENT = 9,
-    MATERIA_COLOR_SUMMON = 10,
-};
 
 // g_BattleTargetStatusKind
 enum {
@@ -171,23 +162,10 @@ enum {
 #define NUM_CAIT_SITH_REELS 3
 #define NUM_TIFA_REELS 7 // one per limit break
 
-#define SOUND_REEL_SPIN 0x1D3
-#define SOUND_REEL_STOP 0x1E3
+#define SOUND_REEL_SPIN SFX_SLOT_SPIN
+#define SOUND_REEL_STOP SFX_1E3
 
-// SysKernGetString: kinds of text, and which half of the entry
-typedef enum {
-    TEXT_MAGIC,
-    TEXT_SUMMON,
-    TEXT_ENEMY_SKILL,
-    TEXT_LIMIT,
-    TEXT_ITEM,
-    TEXT_COMMAND,
-    TEXT_SUMMON_ATTACK,
-    TEXT_ENEMY_NAME,
-    TEXT_BATTLE,
-    TEXT_ENEMY_ATTACK,
-} BattleTextType;
-
+// SysKernGetString: which half of the entry
 #define TEXT_DESCRIPTION 0
 #define TEXT_NAME 8
 
@@ -195,18 +173,8 @@ typedef enum {
 #define CHAR_DIGIT_0 0x33
 #define CHAR_GIL_1 0x0C // katakana "giru"
 #define CHAR_GIL_2 0x8A
-#define CHAR_ATTRIBUTE 0xF8 // the next byte is an attribute of the text
-#define CHAR_KANJI_1 0xFA   // the next byte is a character of the second to fourth font page
-#define CHAR_KANJI_2 0xFB
-#define CHAR_KANJI_3 0xFC
-#define CHAR_END 0xFF
 
 #define CONFIG_BATTLE_HELP 0x4000 // Savemap.config
-
-// CLUT row (y) of the menu texture's palettes; column x of the frame buffer
-#define MENU_CLUT_X 256
-#define MENU_CLUT_Y 480
-#define FONT_CLUT_Y 496
 
 typedef struct {
     s16 left;
@@ -332,7 +300,7 @@ extern DR_ENV g_TargetCursorDrEnvs[];
 extern DR_ENV g_TargetCursorSaveDrEnvs[];
 extern DR_ENV g_TargetCursorSaveWrapDrEnvs[];
 extern DR_ENV g_TargetCursorRestoreDrEnvs[];
-extern s16 g_TargetCursorIcon; // 0 = pointing right, 1 = pointing left, 2 = crossed out
+extern s16 g_TargetCursorIcon; // 0 = pointing left, 1 = pointing right, 2 = crossed out
 extern s32 g_TargetCursorDrawn;
 extern s16 g_TargetCursorErase;
 extern s32 g_TargetCursorSavedX;

@@ -10,7 +10,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateQuake)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
     g_AkaoCmd.opcode = AKAO_PLAY_TWO_SOUNDS;
     g_AkaoCmd.params[0] = AKAO_PAN_CENTER;

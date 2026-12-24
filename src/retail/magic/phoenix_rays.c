@@ -64,8 +64,8 @@ void MagicDrawRay(void) {
     gte_stotz(interpolation);
     if (!(*flag & GTE_CLIP_FLAGS)) {
         poly->tag = PRIM_LENGTH(6);
-        *(u32*)&poly->r0 = *(u32*)&poly->r1 = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0x1010;
-        *(u32*)&poly->r2 = (PRIM_POLY_G3 | PRIM_TRANS) << 24 | 0xFFFFFF;
+        *(u32*)&poly->r0 = *(u32*)&poly->r1 = G3_CODE_TRANS | 0x1010;
+        *(u32*)&poly->r2 = G3_CODE_TRANS | 0xFFFFFF;
         AddPrim(&g_cDb->ot[*depth >> 2], poly);
         g_MagicPrimBuffer = poly + 1;
     }

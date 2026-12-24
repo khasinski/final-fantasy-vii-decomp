@@ -47,7 +47,7 @@ static inline void CondorUploadChanges(void) {
     s16 textId;
 
     if (g_CondorUploadPopups != 0) {
-        g_CondorUploadRect.x = 0x3C0;
+        g_CondorUploadRect.x = CONDOR_PANELS_VRAM_X;
         g_CondorUploadRect.y = 0xB0;
         g_CondorUploadRect.w = 0x40;
         g_CondorUploadPopups = 0;
@@ -57,7 +57,7 @@ static inline void CondorUploadChanges(void) {
 
     textId = g_CondorUploadTextId;
     if (textId != CONDOR_NO_TEXT) {
-        setRECT(&g_CondorUploadRect, 0x3C0, 0xE0, 0x40, 0x10);
+        setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xE0, 0x40, 0x10);
         if (textId < 16) {
             LoadImage(&g_CondorUploadRect, CONDOR_TEXTS[textId][0]);
         } else {
@@ -116,7 +116,7 @@ void CondorSwapFrame(void) {
     CondorUpdateColorQueue();
 }
 
-// Opens the ring if there is room for another soldier.
+// Opens the ring. The test lets a full team of CONDOR_ALLIES through too.
 static inline void CondorTryRing(void) {
     if (g_CondorSubMode == CONDOR_MODE_BATTLE && g_CondorNotice == 0) {
         if (g_CondorAllyCount <= CONDOR_ALLIES) {

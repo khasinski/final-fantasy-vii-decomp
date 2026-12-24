@@ -270,7 +270,7 @@ static inline void AttachStream(s32 target, s32 caster, s32 hand) {
     MagicStreamEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStream)];
 
     effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &targetPos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &targetPos);
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[hand], &effect->pos);
     effect->direction.vx = targetPos.vx - effect->pos.vx;
     effect->direction.vy = targetPos.vy - effect->pos.vy;

@@ -5,6 +5,7 @@
 #include "effect.h"
 
 #define PILLAR_COUNT 18
+#define PILLAR_SPAWN_FRAMES 4 // the start frames in g_MagicPillars are below this
 #define PILLAR_PALETTES 8
 
 // Part of a ring around the middle of the targets. It grows along its arc, then turns, and fades.

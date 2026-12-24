@@ -498,6 +498,6 @@ void MagicAttachTarget(s32 target, s32 caster) {
 
     g_MagicTarget = target;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFreeze)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicCenter);
+    BattleGetPartPosition(target, FIRST_BONE(target), &g_MagicCenter);
     effect->pos = g_MagicCenter;
 }

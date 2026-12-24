@@ -112,7 +112,7 @@ void MagicUpdateAttack(void) {
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicBlastEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->velocity);
     effect->target = target;
     effect->caster = caster;
 }

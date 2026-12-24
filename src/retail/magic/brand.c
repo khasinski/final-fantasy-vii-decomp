@@ -211,7 +211,7 @@ void MagicSpawnBrand(s32 target, s32 caster) {
     MagicBrandEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBrand)];
 
     effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->depth = -g_BattleModels[target].collisionRadius;
 }
 

@@ -173,11 +173,11 @@ void MagicBeginAnimation(void) {
     effect = CURRENT_EFFECT;
     effect->startFrame = EFFECT_DONE;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateFlare)];
-    BattleGetPartPosition(g_MagicTarget, g_BattleModels[g_MagicTarget].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(g_MagicTarget, FIRST_BONE(g_MagicTarget), &effect->pos);
     effect->frameIndex = 0;
     effect->size = g_BattleModels[g_MagicTarget].collisionRadius + 0x200;
-    if (effect->size > MAX_TARGET_RADIUS) {
-        effect->size = MAX_TARGET_RADIUS;
+    if (effect->size > MAX_UNIT_RADIUS) {
+        effect->size = MAX_UNIT_RADIUS;
     }
     effect->pos.vy = -effect->size;
     explosion = &g_BattleEffectSlots[BattleEffectRegister(MagicStartExplosion)];

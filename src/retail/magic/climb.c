@@ -34,7 +34,7 @@ void MagicDrawTrail(void) {
     if (!(flag & GTE_CLIP_FLAGS)) {
         *(u32*)&prim->tag = PRIM_LENGTH(8);
         DpqColor(&g_MagicTrailColor, olderLevel, (CVECTOR*)&color);
-        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color | G4_CODE_TRANS;
         DpqColor(&g_MagicTrailColor, newerLevel, (CVECTOR*)&color);
         PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
@@ -154,14 +154,14 @@ void MagicUpdateAttack(void) {
         child->pos.vz = g_MagicFlashWork->pos.vz + g_MagicFlashWork->matrix.t[2];
         child->depthBias = -1000;
         BattleFixedPointRampReconfigure(5);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x12);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_SWORD_HIT);
     }
     if (effect->frame == TRAIL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTrail)];
         child->startFrame = 0;
     }
     if (effect->frame == SWING_SOUND_FRAME) {
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans), 0x1B);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), SFX_SWORD_CRIT);
     }
     if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

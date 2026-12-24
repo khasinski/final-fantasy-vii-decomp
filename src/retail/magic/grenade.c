@@ -2,13 +2,7 @@
 #include "grenade.h"
 #include "effect_prims.h"
 
-typedef struct {
-    SVECTOR angles;
-    MATRIX matrix;
-    VECTOR scale;
-} MagicSplinterWork;
-
-#define SPLINTER_WORK ((MagicSplinterWork*)0x1F800000)
+#define SPLINTER_WORK ((PieceWork*)0x1F800000)
 #define SMOKE_POS ((SVECTOR*)0x1F800000)
 #define DOME_FRAMES 20
 #define SPLINTER_FRAMES 10
@@ -105,7 +99,7 @@ void MagicDrawScorch(void) {
 
 void MagicDrawSplinter(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
-    SVECTOR* angles = &SPLINTER_WORK->angles;
+    SVECTOR* angles = &SPLINTER_WORK->rotation;
     MATRIX* matrix = &SPLINTER_WORK->matrix;
     VECTOR* scale = &SPLINTER_WORK->scale;
     s32 frame;
@@ -159,7 +153,7 @@ void MagicThrowSplinters(void) {
     if (g_BattlePaused) {
         return;
     }
-    angles = &SPLINTER_WORK->angles;
+    angles = &SPLINTER_WORK->rotation;
     matrix = &SPLINTER_WORK->matrix;
     for (i = 0; i < SPLINTERS_PER_FRAME; i++) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplinter)];

@@ -116,7 +116,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == CLOUD_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
     }
     if (effect->frame == HITS_START) {
         BattlePlaySoundAtActor(0x134, effect->target, AKAO_PAN_CENTER);
@@ -124,7 +124,7 @@ void MagicUpdatePath(void) {
     if (effect->frame >= HITS_START && effect->frame < HITS_END) {
         for (i = 0; i < HITS_PER_FRAME; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             offset.vy = rand() % effect->height;
             offset.vx = offset.vz = 0;
             rotation.vx = rand() % 4096;

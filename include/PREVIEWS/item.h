@@ -7,6 +7,7 @@
 #define INV_STACK(count) ((count) << 9)
 #define INV_ENTRY(count, id) (INV_STACK(count) | (id))
 #define INV_EMPTY 0xFFFF
+#define ITEM_NONE 0xFFFF // no item, where the id stands alone
 
 #define RESTORE_POTION_HP 100
 #define RESTORE_HI_POTION_HP 500

@@ -255,7 +255,7 @@ void MagicUpdatePair(void) {
                             slot = BattleEffectRegister(MagicDrawDebris);
                             child = &g_BattleEffectSlots[slot];
                             BattleGetPartPosition(effect->target,
-                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                                                  FIRST_BONE(effect->target), &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -100 - rand() % 200;
                             rot.vx = (rand() & 0x7FF) - 0x400;
@@ -275,7 +275,7 @@ void MagicUpdatePair(void) {
                         for (i = 0; i < HIT_SPARK_COUNT; i++) {
                             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSpark)];
                             BattleGetPartPosition(effect->target,
-                                                  g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                                                  FIRST_BONE(effect->target), &child->pos);
                             offset.vx = offset.vy = 0;
                             offset.vz = -500 - rand() % 300;
                             rot.vx = (rand() & 0x7FF) - 0x400;

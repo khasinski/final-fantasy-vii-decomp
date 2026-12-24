@@ -17,6 +17,13 @@
 #endif
 #define PALETTE(row) getClut(128, PALETTE_ROW + (row))
 
+// The same for textures of 256 colours, whose palettes lie elsewhere
+#ifndef PALETTE_256_ROW
+#define PALETTE_256_ROW 255
+#endif
+#define PAGE_256(blend, x, y) TPAGE(1, blend, x, y)
+#define PALETTE_256(row) getClut(768, PALETTE_256_ROW + (row))
+
 // The rotation of a MATRIX that turns nothing
 #define IDENTITY_ROTATION {{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}
 

@@ -55,7 +55,7 @@ void MagicDrawUnitPicture(s32 actor, RECT* rect, SVECTOR* place) {
     SetDrawOffset(&g_MagicPictureDrawOffset, g_MagicPictureOffset);
     AddPrim(&g_MagicPictureOt[PICTURE_OT_SIZE - 2], &g_MagicPictureDrawOffset);
     ReadGeomOffset(&offsetX, &offsetY);
-    matrix = &g_BattleModels[actor].boneTransforms[g_BattleModels[actor].boneIndices[0]].m;
+    matrix = &g_BattleModels[actor].boneTransforms[FIRST_BONE(actor)].m;
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     place->vz = RotTransPers(&g_MagicPictureCenter, (long*)&place->vx, &p, &flag);

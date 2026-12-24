@@ -31,7 +31,7 @@ void MagicSpawnTargetBeam(s32 index, s32 arg) {
     SBeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainImpact)];
 
     if ((g_MagicTargetMask >> index) & 1) {
-        BattleGetPartPosition(index, g_BattleModels[index].boneIndices[0], &child->pos);
+        BattleGetPartPosition(index, FIRST_BONE(index), &child->pos);
         child->pos.vy = 0;
         child->depthBias = g_BattleModels[index].collisionRadius;
         child->target = index;

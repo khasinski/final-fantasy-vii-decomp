@@ -93,7 +93,7 @@ void MagicUpdateBlasts(void) {
         ADD_PUFFS(4352, 0x700);
         g_MagicNextPuff = index;
         if ((effect->frame & 1) == 0) {
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x7C);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_EXPLOSION);
         }
     }
     if (effect->frame == 44) {

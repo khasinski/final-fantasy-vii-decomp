@@ -1401,7 +1401,7 @@ void BattleRunCameraScripts(s16 scriptId, s16 attackEffectId) {
     if (g_BattleVictoryHandled == BATTLE_END_HANDLED) {
         g_BattleCameraReturning = 1;
         BattleApplyCameraVariant(g_BattleCameraVariant);
-    } else if (g_BattleMenuModalWidgetId == 0) {
+    } else if (g_BattleMenuModalWidgetId == WIDGET_STATUS) {
         BattleUpdateReturnCamera();
     } else {
         switch (scriptId) {

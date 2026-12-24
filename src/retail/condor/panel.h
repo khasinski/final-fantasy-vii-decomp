@@ -9,7 +9,7 @@
 #define CONDOR_PANEL_INLINE extern inline
 #endif
 
-// Draws a panel at a place of the map, or where it was before.
+// Draws a panel at a place of the map, or where it was before. With an offset the place counts from there.
 CONDOR_PANEL_INLINE void CondorDrawPanel(u16 id, u16 x, u16 y) {
     u_long* ot;
     CondorPanel* panel;

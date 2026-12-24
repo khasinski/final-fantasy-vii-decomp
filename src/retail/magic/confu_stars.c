@@ -24,7 +24,7 @@ void MagicBeginStars(void) {
     effect->startFrame = EFFECT_DONE;
     effect = (MagicOrbitEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGroup)];
     if (count == 1) {
-        BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[HEAD_BONE], &head);
         radius = 0x460;
         effect->pos.vy = head.vy - 0x1C0;

@@ -9,8 +9,6 @@ s32 BattleCheckActionBlocked(void);
 #define BACKLOG_RUNNING 1 // a turn is being carried out
 #define BACKLOG_WAITING 2 // and another one is waiting
 
-#define TEXT_BACK_REF 0xF9 // the next byte tells which earlier bytes of the text are repeated
-
 typedef void (*BattleEventHandler)();
 extern u16 g_PartyAIScripts[];
 extern const u8 g_StatusBitTable[16];
@@ -497,7 +495,7 @@ void BattleVSyncUpdate(void) {
             turnWork = &g_BattleWork.turn[i];
             atbIncrement = turnWork->atbIncrement;
             atbGauge = turnWork->atbGauge;
-            if (atbGauge == 0xFFFF) {
+            if (atbGauge == ATB_FULL) {
                 continue;
             }
 
@@ -510,12 +508,12 @@ void BattleVSyncUpdate(void) {
             }
 
             atbGauge += atbIncrement;
-            if (atbGauge > 0xFFFF) {
-                atbGauge = 0xFFFF;
+            if (atbGauge > ATB_FULL) {
+                atbGauge = ATB_FULL;
             }
 
             turnWork->atbGauge = atbGauge;
-            if (atbGauge != 0xFFFF) {
+            if (atbGauge != ATB_FULL) {
                 continue;
             }
 
@@ -1196,7 +1194,7 @@ static void BattleRefreshCmdMenu(s32 unitSlot, u32 status) {
         s32 id = cmd[i].id;
         u8 optionFlags;
 
-        if (id == 0xFF) {
+        if (id == CMD_NONE) {
             continue;
         }
 
@@ -1226,7 +1224,7 @@ static void BattleRefreshCmdMenu(s32 unitSlot, u32 status) {
             break;
         case CMD_ITEM:
         case CMD_W_ITEM:
-            if (g_BattleStartFXFlags & START_FX_ATTACK_ONLY) {
+            if (g_BattleStartFXFlags & START_FX_NO_ITEM_COMMAND) {
                 optionFlags |= MENU_OPTION_DISABLED;
             }
             break;
@@ -1358,7 +1356,7 @@ void BattleProcessIncomingItems(void) {
                     break;
                 }
 
-                if (list[i].id == 0xFFFF && firstEmptySlot == -1) {
+                if (list[i].id == ITEM_NONE && firstEmptySlot == -1) {
                     firstEmptySlot = i;
                 }
             }
@@ -1395,7 +1393,7 @@ void BattleProcessIncomingItems(void) {
     }
 }
 
-// Returns 0xFFFF when nothing can be thrown or the picked item isn't a weapon
+// Returns ITEM_NONE when nothing can be thrown or the picked item isn't a weapon
 static s32 BattlePickRandomThrowItem(void) {
     u16 list[MAX_INVENTORY_COUNT];
     s32 count;
@@ -1405,12 +1403,12 @@ static s32 BattlePickRandomThrowItem(void) {
     s32 id;
     s32 flags;
 
-    itemId = 0xFFFF;
+    itemId = ITEM_NONE;
     count = 0;
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         id = g_BattleItemList[i].id;
         flags = g_BattleItemList[i].restrictionMask;
-        if (id != 0xFFFF && !(flags & (ITEM_RESTRICT_SELL | ITEM_RESTRICT_THROW))) {
+        if (id != ITEM_NONE && !(flags & (ITEM_RESTRICT_SELL | ITEM_RESTRICT_THROW))) {
             list[count] = id;
             count++;
         }
@@ -1564,7 +1562,7 @@ s32 BattleCopyMessageWithArgs(u8* dst, const u8* src, const u16* args) {
         value = *src++;
         len++;
         *dst++ = value;
-        if (value == CHAR_END) {
+        if (value == TEXT_END) {
             break;
         }
         if (value == TEXT_BACK_REF) {
@@ -1604,7 +1602,7 @@ static s32 BattleAddMessageToStringBuffer(u8* src, u16* args) {
     while (1) {
         value = *src++;
         buf[len++] = value;
-        if (value == CHAR_END) {
+        if (value == TEXT_END) {
             break;
         }
         if (value == TEXT_BACK_REF) {
@@ -1623,12 +1621,12 @@ static s32 BattleAddMessageToStringBuffer(u8* src, u16* args) {
         }
     }
 #endif
-    if (g_BattleStringBufferPos + len > 0x800) {
+    if (g_BattleStringBufferPos + len > LEN(g_BattleStringBuffer)) {
         g_BattleStringBufferPos = 0;
     }
     slot = g_BattleStringSlot++;
     g_BattleStringOffsets[slot] = g_BattleStringBufferPos;
-    g_BattleStringSlot &= 0x3F;
+    g_BattleStringSlot &= LEN(g_BattleStringOffsets) - 1;
     for (i = 0; i < len; i++) {
         g_BattleStringBuffer[g_BattleStringBufferPos + i] = buf[i];
     }
@@ -1754,7 +1752,7 @@ void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer) {
 
         BattleRunUnitScript(victimSlot, AI_SCRIPT_KO, PRIORITY_REACTION);
 
-        // Queue the default KO action only if the KO script did something, or there was no action at all
+        // The default KO action follows only if the KO script queued something, or no action killed the unit
         if ((g_BattleWork.nextOrderToAssign[PRIORITY_REACTION] != nextAssignedOrder) || (byTimer != 0)) {
             if (!(g_BattleState.combatant[victimSlot].stateFlags & UNIT_DEATH_IMMUNE)) {
                 g_BattleState.scriptTargetMask = 1 << victimSlot;
@@ -1778,13 +1776,13 @@ static void BattleSetPartyScriptOverride(s32 charId, s32 scriptIndex) {
 }
 
 static u16 BattleGetItemFromSlot(s32 itemIndex) {
-    u16 itemId = 0xFFFF;
+    u16 itemId = ITEM_NONE;
 
     if (g_BattleItemList[itemIndex].count != 0) {
         g_BattleItemList[itemIndex].count--;
         itemId = g_BattleItemList[itemIndex].id;
         if (g_BattleItemList[itemIndex].count == 0) {
-            g_BattleItemList[itemIndex].id = 0xFFFF;
+            g_BattleItemList[itemIndex].id = ITEM_NONE;
             g_BattleItemList[itemIndex].restrictionMask = ITEM_RESTRICT_BATTLE | ITEM_RESTRICT_THROW;
         }
         g_BattleItemListDirty = -1;
@@ -1813,7 +1811,7 @@ void BattleEnableLimitToPlayerResettingBar(s32 unitSlot, s32 param) {
 void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param) {
     BattleTurnOrderRemove(unitSlot);
     if ((g_BattleWork.activeUnitCmdMask >> unitSlot) & 1) {
-        if (g_BattleWork.turn[unitSlot].atbGauge == 0xFFFF) {
+        if (g_BattleWork.turn[unitSlot].atbGauge == ATB_FULL) {
             BattleTurnOrderAdd(unitSlot);
             return;
         }
@@ -1868,12 +1866,12 @@ void BattleUnitSetManipulated(s32 unitSlot, s32 isManipulated) {
 // Does nothing if player has no eligible items to steal
 void BattleUnitStealRndPartyItem(s32 unitSlot, s32 param) {
     s32 count = 0;
-    u16 itemId = 0xFFFF;
+    u16 itemId = ITEM_NONE;
     s32 n;
     s32 i;
 
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
-        if (g_BattleItemList[i].id != 0xFFFF && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL)) {
+        if (g_BattleItemList[i].id != ITEM_NONE && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL)) {
             count++;
         }
     }
@@ -1885,14 +1883,14 @@ void BattleUnitStealRndPartyItem(s32 unitSlot, s32 param) {
     // Walk the eligible list and pick the n-th item
     n = g_BattleWork.frameRnd % count;
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
-        if (g_BattleItemList[i].id != 0xFFFF && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL) &&
+        if (g_BattleItemList[i].id != ITEM_NONE && !(g_BattleItemList[i].restrictionMask & ITEM_RESTRICT_SELL) &&
             --n < 0) {
             itemId = BattleGetItemFromSlot(i);
             break;
         }
     }
 
-    if (itemId != 0xFFFF) {
+    if (itemId != ITEM_NONE) {
         BattleQueueEvent(EVENT_QUEUE_FRAME, unitSlot, FRAME_EVENT_ITEM_STOLEN, itemId);
     }
 }
@@ -2128,11 +2126,11 @@ void BattleSetupThrowAction(void) {
     s32 id;
     s32 weapon;
 
-    if (g_CurrentAction->relativeActionIndex == 0xFFFF) {
+    if (g_CurrentAction->relativeActionIndex == ITEM_NONE) {
         g_CurrentAction->relativeActionIndex = BattlePickRandomThrowItem() & 0xFFFF;
     }
     id = g_CurrentAction->relativeActionIndex;
-    if (id != 0xFFFF) {
+    if (id != ITEM_NONE) {
         g_CurrentAction->absoluteActionIndex = id;
         g_CurrentAction->displayActionIndex = g_CurrentAction->relativeActionIndex;
         g_CurrentAction->attackEffectId = g_CurrentAction->relativeActionIndex - INV_TYPE_WEAPON_START;
@@ -2152,7 +2150,7 @@ void BattleSetupCoinThrowAction(void) {
     s32 i;
 
     // no fixed amount: enough to kill the strongest enemy when split between all of them
-    if (g_CurrentAction->relativeActionIndex == 0xFFFF) {
+    if (g_CurrentAction->relativeActionIndex == ITEM_NONE) {
         s32 highestHp = 0;
         s32 numEnemies = 0;
 
@@ -2172,8 +2170,8 @@ void BattleSetupCoinThrowAction(void) {
         cost = highestHp * numEnemies * 10;
     }
 
-    if (cost > 600000) {
-        cost = 600000;
+    if (cost > COIN_MAX) {
+        cost = COIN_MAX;
     }
 
     if (!(g_CurrentAction->actionFlags & ACTION_MIMED)) {
@@ -3000,7 +2998,7 @@ s32 BattleApplyActionEffect(s32 effectPhase) {
         }
         break;
     case ACTION_EFFECT_STEAL_ITEM:
-        if (g_BattleState.combatant[actor].stolenItem == 0xFFFF && g_CurrentAction->targetSlot < NUM_PARTY) {
+        if (g_BattleState.combatant[actor].stolenItem == ITEM_NONE && g_CurrentAction->targetSlot < NUM_PARTY) {
             BattleQueueEvent(EVENT_QUEUE_VSYNC, actor, VSYNC_EVENT_STEAL_PARTY_ITEM, 0);
         }
 
@@ -4083,7 +4081,6 @@ const s32 g_BattleOpposedStatuses[2][2] = {
 
 // Kinds of BattleAddPendingAbsorb
 #define ABSORB_MP 1
-
 #define ABSORB_HP 2
 
 // Does everything one hit of the current action does to a target
@@ -4714,7 +4711,8 @@ void BattleApplyDamageAndChargeLimitGauge(void) {
     g_CurrentAction->partyWork->limitBar = limitBar;
 }
 
-// Drains the target; BattleActionExecute gives the sum to the source after all the hits
+// Notes what the source drains, no more than the target had; BattleActionExecute gives it the sum after
+// all the hits
 void BattleAddPendingAbsorb(s32 sourceSlot, s32 targetSlot, s32 amount, s32 kinds) {
     s32 isHeal = g_CurrentAction->damageFlags & DAMAGE_HEAL;
 
@@ -4793,7 +4791,7 @@ void BattleDmgFormulaRun(void) {
 }
 
 void BattleSetFormulaAndBaseDmg(void) {
-    // Effects of the damage formulas A0-A9
+    // Effects of the damage formulas A0-A8
     static const u8 specialFormulaEffectIds[] = {
         ACTION_EFFECT_STATUS_COUNT,
         ACTION_EFFECT_NEAR_DEATH,
@@ -5446,9 +5444,9 @@ void BattlePostAddDeath(s32 unitSlot, s32 statusBit, s32 gained) {
         }
 
         stolenItem = g_BattleState.combatant[unitSlot].stolenItem;
-        if (stolenItem != 0xFFFF) {
+        if (stolenItem != ITEM_NONE) {
             s16 strArg = stolenItem;
-            g_BattleState.combatant[unitSlot].stolenItem = 0xFFFF;
+            g_BattleState.combatant[unitSlot].stolenItem = ITEM_NONE;
             BattleQueueEvent(EVENT_QUEUE_VSYNC, g_CurrentAction->actorSlot, VSYNC_EVENT_RECEIVE_ITEM, stolenItem);
             BattleAddStringToDisplay(BATTLE_UNIT_NONE, BATTLE_TEXT_RECEIVED_ITEM, 1, &strArg);
         }
@@ -5696,7 +5694,7 @@ s32 BattleGetStatusProtectionMask(s32 unitSlot, s32 inAction, s32 isRevive) {
         statusProtectionMask |= ~STATUS_IMPRISONED;
     }
 
-    // Haste and Slow cancel each other, so locking one locks both
+    // Haste and Slow replace each other, so locking one locks both
     if (statusProtectionMask & (STATUS_HASTE | STATUS_SLOW)) {
         statusProtectionMask |= (STATUS_HASTE | STATUS_SLOW);
     }
@@ -6332,10 +6330,10 @@ static s32 BattleUnitIsOnPartyTeam(s32 unitSlot) {
 }
 
 // Rolls for each of the enemy's four items whose rate has the given kind (ITEM_RATE_STEAL or ITEM_RATE_DROP)
-// until one is successful. Returns 0xFFFF if none is
+// until one is successful. Returns ITEM_NONE if none is
 u16 BattlePickEnemyItem(SceneEnemy* enemyArg, s32 rateKind, s32 guaranteed, s32 rateScale) {
     SceneEnemy* enemy = enemyArg; // the original has this copy too, it orders the first moves
-    u16 itemId = 0xFFFF;
+    u16 itemId = ITEM_NONE;
     s32 i;
 
     for (i = 0; i < LEN(enemy->dropItemIDs); i++) {
@@ -6857,7 +6855,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             BattleOpcodeStoreVal(g_BattleScriptVm->opcode);
             break;
 
-        case 2: // Invalid opcode; falls through to end
+        case 2: // Invalid opcode; does nothing
             break;
 
         case 3: // 3X: math on the top two values (X = 7 is unary)
@@ -6937,7 +6935,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
             }
             break;
 
-        case 6: // 60 b|bb|bbb: push a 1, 2, or 3 byte constant
+        case 6: // 60 b, 61 bb, 62 bbb: push a 1, 2, or 3 byte constant
             value = 0;
             g_BattleScriptVm->var[0][0] = 0;
             switch (g_BattleScriptVm->opcodeParam) {
@@ -7128,7 +7126,7 @@ void BattleOpcodeCycle(s32 unitSlot, u8* script, s32 presetIdx) {
                     BattleAddMessageToStringBuffer(&g_BattleScript[g_BattleScriptVm->pc], g_BattleState.messageArgs);
 
                 BattleQueueOpcodeAction(g_BattleScriptVm->unitSlot, CMD_SHOW_MESSAGE, BATTLE_STRING(msgId));
-                while ((data = g_BattleScript[g_BattleScriptVm->pc++]) != CHAR_END) {
+                while ((data = g_BattleScript[g_BattleScriptVm->pc++]) != TEXT_END) {
                     // these control codes are followed by 2 operand bytes
                     if (data >= BATTLE_MSG_ARG_START && data <= BATTLE_MSG_ARG_END) {
                         g_BattleScriptVm->pc += 2;

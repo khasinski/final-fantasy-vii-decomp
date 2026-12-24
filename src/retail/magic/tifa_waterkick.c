@@ -44,7 +44,7 @@ void MagicTifaWaterkick(void) {
         ctx->center.vz = 0;
         MagicGetBonePoint(&g_BattleModels[g_MagicCaster].boneTransforms[TIFA_KICKING_FOOT].m, &ctx->center,
                           &g_MagicBurstPos);
-        BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &effect->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &effect->pos);
         effect->pos.vy = g_MagicBurstPos.vy - 320;
         spawned = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSparks)];
         spawned->sparks.pos = effect->pos;

@@ -105,7 +105,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame >= 9 && effect->frame < 28) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
-        BattleGetPartPosition(effect->target, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+        BattleGetPartPosition(effect->target, FIRST_BONE(g_BattleHitActor), &child->pos);
         child->pos.vx += rand() % 800 - 400;
         child->pos.vy += rand() % 800 - 400;
         child->pos.vz += rand() % 800 - 400;

@@ -124,7 +124,7 @@ enum UnitAnimOp {
     ANIM_OP_END_2 = 0xFF,
 };
 
-static s16 BattleUnitAnimScriptReadU16(s16 actor, u8* script);
+static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script);
 static void BattleModelGoHome(u8 actor);
 static void BattleHoldCameraTick(void);
 static void BattleResetUnitAnimScript(s16 actor);
@@ -1694,7 +1694,7 @@ static void BattleWeaponReadAnimIntoMatrix(s16 actor, s16 numBones, u8* anim) {
 
 #define READ_U8() (work->script[g_BattleModels[actor].scriptPc++])
 
-#define READ_S16() BattleUnitAnimScriptReadU16(actor, work->script)
+#define READ_S16() BattleUnitAnimScriptReadS16(actor, work->script)
 
 // Runs the script of a unit up to its next animation or wait, then reads the next animation frame.
 void BattleExecuteUnitAnimScript(actor, scripts, anims, data)
@@ -2785,7 +2785,7 @@ void BattleReadUnitAnimFrame(s16 actor, s32* anims, u8* data) {
     }
 }
 
-static s16 BattleUnitAnimScriptReadU16(s16 actor, u8* script) {
+static s16 BattleUnitAnimScriptReadS16(s16 actor, u8* script) {
     u32 low;
 
     low = script[g_BattleModels[actor].scriptPc++];
@@ -2899,13 +2899,13 @@ static void BattleStartPillarTick(void) {
     g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
 }
 
-static void BattleApplyFacingFlipTick(void) {
+static void BattleHitIconTick(void) {
     if (g_modelScreenPos[g_BattleActingSlot].prevX <
-        g_modelScreenPos[g_BattleDetachedSlots[g_BattleDetachedCursor].facingFlip.actor].prevX) {
-        g_BattleDetachedSlots[g_BattleDetachedCursor].facingFlip.iconId |= 0x100;
+        g_modelScreenPos[g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor].prevX) {
+        g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId |= KEYFRAME_MIRROR;
     }
-    BattleSpawnFloatingIcon(g_BattleDetachedSlots[g_BattleDetachedCursor].facingFlip.actor,
-                            g_BattleDetachedSlots[g_BattleDetachedCursor].facingFlip.iconId);
+    BattleSpawnFloatingIcon(g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.actor,
+                            g_BattleDetachedSlots[g_BattleDetachedCursor].hitIcon.iconId);
     g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
 }
 
@@ -2926,9 +2926,9 @@ static void BattleDelayedFlashTick(void) {
 
 static void BattleResetModelScale(s16 actor) {
     BattleActorState* unit = &g_BattleActorStates[actor];
-    unit->scaleZ = 0x1000;
-    unit->scaleY = 0x1000;
-    g_BattleActorStates[actor].scaleX = 0x1000;
+    unit->scaleZ = FP12_ONE;
+    unit->scaleY = FP12_ONE;
+    g_BattleActorStates[actor].scaleX = FP12_ONE;
     g_BattleActorStates[actor].flags |= ACTOR_DYING;
 }
 
@@ -3069,26 +3069,27 @@ static void BattleTextureScriptTick(void) {
     }
 }
 
-static void BattleEffectDelayedCleanupTick(void) {
-    switch (g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.state) {
+// Shows the new HP and MP three frames after the hit.
+static void BattleImpactCommitTick(void) {
+    switch (g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.state) {
     case 0:
-        g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.framesLeft = 3;
-        g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.state++;
+        g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.framesLeft = 3;
+        g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.state++;
     case 1:
-        if (g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.framesLeft == 0) {
+        if (g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.framesLeft == 0) {
             g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
-            BattleCommitImpactHpMp(g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.targetIndex,
-                                   g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.impactIndex);
+            BattleCommitImpactHpMp(g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.targetIndex,
+                                   g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.impactIndex);
         }
-        g_BattleDetachedSlots[g_BattleDetachedCursor].delayedCleanup.framesLeft--;
+        g_BattleDetachedSlots[g_BattleDetachedCursor].impactCommit.framesLeft--;
         break;
     }
 }
 
 // MBarrier wins when a target is under both barriers.
 static void BattleStartBarrierFlash(void) {
-    if ((g_BattleMBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].death.actor) & 1) {
-        BattleTriggerMBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].death.actor);
+    if ((g_BattleMBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].impact.target) & 1) {
+        BattleTriggerMBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].impact.target);
     } else if ((g_BattleBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].impact.target) & 1) {
         BattleTriggerBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].impact.target);
     }
@@ -3105,10 +3106,10 @@ static void BattleImpactDamageTick(void) {
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags;
             g_BattleDetachedSlots[slot].damagePopup.damage = g_BattleEffectSlots[g_BattleEffectCursor].impact.damage;
             g_BattleDetachedSlots[slot].damagePopup.actor = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
-            slot = BattleDetachedRegister(BattleEffectDelayedCleanupTick);
-            g_BattleDetachedSlots[slot].delayedCleanup.targetIndex =
+            slot = BattleDetachedRegister(BattleImpactCommitTick);
+            g_BattleDetachedSlots[slot].impactCommit.targetIndex =
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.targetIndex;
-            g_BattleDetachedSlots[slot].delayedCleanup.impactIndex =
+            g_BattleDetachedSlots[slot].impactCommit.impactIndex =
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.extraDataIndex;
         }
         g_BattleEffectSlots[g_BattleEffectCursor].impact.id = -1;
@@ -3132,10 +3133,10 @@ void BattleImpactTick(void) {
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags;
             g_BattleDetachedSlots[slot].damagePopup.damage = g_BattleEffectSlots[g_BattleEffectCursor].impact.damage;
             g_BattleDetachedSlots[slot].damagePopup.actor = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
-            slot = BattleDetachedRegister(BattleEffectDelayedCleanupTick);
-            g_BattleDetachedSlots[slot].delayedCleanup.targetIndex =
+            slot = BattleDetachedRegister(BattleImpactCommitTick);
+            g_BattleDetachedSlots[slot].impactCommit.targetIndex =
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.targetIndex;
-            g_BattleDetachedSlots[slot].delayedCleanup.impactIndex =
+            g_BattleDetachedSlots[slot].impactCommit.impactIndex =
                 g_BattleEffectSlots[g_BattleEffectCursor].impact.extraDataIndex;
         }
         BattleApplyImpactReaction();
@@ -3160,10 +3161,10 @@ void BattleApplyImpactReaction(void) {
         }
     }
     if ((u8)g_BattleEffectSlots[g_BattleEffectCursor].impact.effectId != 0xFF) {
-        slot = BattleDetachedRegister(BattleApplyFacingFlipTick);
-        g_BattleDetachedSlots[slot].facingFlip.actor = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
+        slot = BattleDetachedRegister(BattleHitIconTick);
+        g_BattleDetachedSlots[slot].hitIcon.actor = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
         SCRATCH_S32(0) = slot;
-        g_BattleDetachedSlots[slot].facingFlip.iconId = g_BattleEffectSlots[g_BattleEffectCursor].impact.effectId;
+        g_BattleDetachedSlots[slot].hitIcon.iconId = g_BattleEffectSlots[g_BattleEffectCursor].impact.effectId;
     }
     attacker = g_BattleEffectSlots[g_BattleEffectCursor].impact.attacker;
     target = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
@@ -3185,7 +3186,7 @@ void BattleApplyImpactReaction(void) {
             g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].ready = 0;
             if (g_BattleData.activeEncounter.setup.stageID == STAGE_ID_FINAL &&
                 ((g_BattleIndexedImpactCount == 0xF &&
-                  g_BattleModels[g_BattleActingSlot].attackEffectId == 6 && // BUSHIN2.BIN
+                  g_BattleModels[g_BattleActingSlot].attackEffectId == LIMIT_EFFECT_OMNISLASH &&
                   g_BattleModels[g_BattleActingSlot].currentActionId == CMD_LIMIT) ||
                  g_BattleHitActor == START_ENEMY)) {
                 g_BattleModels[g_BattleEffectSlots[g_BattleEffectCursor].impact.target].animId = 1;
@@ -3505,7 +3506,7 @@ void BattleSetPlayerEffectAnims(u8 actor, s32* offsets) {
     }
 }
 
-void BattleStorePlayerAnimScriptsPtr(u8 actor) {
+void BattleSavePlayerEffectAnims(u8 actor) {
     s32 i;
 
     for (i = 0; i < NUM_EFFECT_ANIMS; i++) {
@@ -3515,7 +3516,7 @@ void BattleStorePlayerAnimScriptsPtr(u8 actor) {
     }
 }
 
-void BattleRestorePlayerAnimScriptsPtr(actor) u8 actor;
+void BattleRestorePlayerEffectAnims(actor) u8 actor;
 {
     s32 i;
 
@@ -3572,7 +3573,7 @@ void BattleDispatchModelRunMagic(u8 actor) {
     switch (g_BattleModels[actor].currentActionId) {
     case CMD_MAGIC:
         if (g_BattleMultiTarget == 0) {
-            if (g_BattleModels[actor].attackEffectId == 25) {
+            if (g_BattleModels[actor].attackEffectId == MAGIC_EFFECT_ESCAPE) {
                 g_BattleModels[0].ready = 1;
                 g_BattleModels[1].ready = 1;
                 g_BattleModels[2].ready = 1;
@@ -3581,19 +3582,19 @@ void BattleDispatchModelRunMagic(u8 actor) {
             return;
         }
         switch (g_BattleModels[actor].attackEffectId) {
-        case 41:
+        case MAGIC_EFFECT_BIOGA:
             MAGIC_Bioga2(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 44:
+        case MAGIC_EFFECT_GRAVIGA:
             MAGIC_Graviga2(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 35:
+        case MAGIC_EFFECT_THUNDAGA:
             MAGIC_Thundaga2(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 32:
+        case MAGIC_EFFECT_BRIZAGA:
             MAGIC_Brizaga2(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
-        case 29:
+        case MAGIC_EFFECT_FAIGA:
             MAGIC_Faiga2(g_BattleCurrentTargetMask, g_BattleActingSlot);
             break;
         default:
@@ -3605,7 +3606,7 @@ void BattleDispatchModelRunMagic(u8 actor) {
         g_BattleEnemySkillEntries[g_BattleModels[actor].attackEffectId](g_BattleCurrentTargetMask, g_BattleActingSlot);
         break;
     case CMD_LIMIT:
-        if (g_BattleModels[actor].attackEffectId == 2) {
+        if (g_BattleModels[actor].attackEffectId == LIMIT_EFFECT_BLADE_BEAM) {
             if (g_BattleActingSlot == g_BattleQueueTargets[2].targetSlot) {
                 g_BattleLimitSideTarget = 0;
             } else {
@@ -3668,23 +3669,23 @@ static void BattleLoadActionEffect(u8 actor) {
             BattleLoadOverlaySector(g_BattleMagicFiles[file].loc, g_BattleMagicFiles[file].len);
         } else {
             switch (g_BattleModels[actor].attackEffectId) {
-            case 29:
+            case MAGIC_EFFECT_FAIGA:
                 BattleLoadOverlaySector(g_BattleMagicFiles[MAGIC_FILE_FAIGA2].loc,
                                         g_BattleMagicFiles[MAGIC_FILE_FAIGA2].len);
                 break;
-            case 41:
+            case MAGIC_EFFECT_BIOGA:
                 BattleLoadOverlaySector(g_BattleMagicFiles[MAGIC_FILE_BIOGA2].loc,
                                         g_BattleMagicFiles[MAGIC_FILE_BIOGA2].len);
                 break;
-            case 44:
+            case MAGIC_EFFECT_GRAVIGA:
                 BattleLoadOverlaySector(g_BattleMagicFiles[MAGIC_FILE_GRAVIGA2].loc,
                                         g_BattleMagicFiles[MAGIC_FILE_GRAVIGA2].len);
                 break;
-            case 32:
+            case MAGIC_EFFECT_BRIZAGA:
                 BattleLoadOverlaySector(g_BattleMagicFiles[MAGIC_FILE_BRIZAG2].loc,
                                         g_BattleMagicFiles[MAGIC_FILE_BRIZAG2].len);
                 break;
-            case 35:
+            case MAGIC_EFFECT_THUNDAGA:
                 BattleLoadOverlaySector(g_BattleMagicFiles[MAGIC_FILE_THUNDG2].loc,
                                         g_BattleMagicFiles[MAGIC_FILE_THUNDG2].len);
                 break;

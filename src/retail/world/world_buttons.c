@@ -251,7 +251,7 @@ void WmHandleButtons(void) {
                 if (g_WorldCameraView == VIEW_AIRSHIP && !strafe) {
                     WmGetPosFromPcEntity(&position);
                     if (((buttons & PAD_UP) && position.vy > 500 && g_WorldCanRise &&
-                         WmGetPcEntityTerrainId() != TERRAIN_NO_LANDING) ||
+                         WmGetPcEntityTerrainId() != TERRAIN_CRATER) ||
                         position.vy > g_WorldFlightCeiling) {
                         pitch = 10;
                         WmAddToActiveEntityY(-(g_WorldFrameSteps * 50));
@@ -333,7 +333,7 @@ void WmHandleButtons(void) {
             }
             if (IS_NEW(PAD_TRIANGLE) && g_WorldState == WORLD_STATE_RUNNING) {
                 if (model == MODEL_HIGHWIND) {
-                    WorldStartEvent(EVENT_HIGHWIND_MENU);
+                    WorldStartEvent(EVENT_HIGHWIND_INSIDE);
                 } else if (WmIsPcEntityModelInMask(MODELS_WITH_MENU) &&
                            WmGetPcEntityTerrainId() != TERRAIN_ROPE_BRIDGE) {
                     WmSetFadeOut(16, FADE_BLACK);

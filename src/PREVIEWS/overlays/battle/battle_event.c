@@ -59,7 +59,7 @@ void BattleFixedPointRampTick(void) {
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
-// Additive white flash over the screen for `frames` frames.
+// Brightens the screen to white over `frames` frames. It stays white until BattleFixedPointRampReconfigure.
 void BattleFixedPointRampInit(s32 frames) {
     if (g_BattleScreenRamp == NULL) {
         g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampTick)].screenRamp;
@@ -168,7 +168,7 @@ SVECTOR* BattleEntityGetCenter(s32 targetMask, SVECTOR* center) {
     BattleModelSub* root;
 
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        root = (BattleModelSub*)&g_BattleModels[i].stageMatrix;
+        root = MODEL_ROOT(g_BattleModels[i]);
         if ((targetMask >> i) & 1) {
             if (root->trans.vx < minX) {
                 minX = root->trans.vx;

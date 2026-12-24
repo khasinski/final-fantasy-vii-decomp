@@ -207,12 +207,12 @@ void MagicUpdateAttack(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vx += rand() % 800 - 400;
                 child->pos.vy += rand() % 800 - 400;
                 child->pos.vz += rand() % 800 - 400;
                 child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vx += rand() % 1200 - 600;
                 child->pos.vy += rand() % 1200 - 600;
                 child->pos.vz += rand() % 1200 - 600;

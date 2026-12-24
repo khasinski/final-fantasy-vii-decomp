@@ -73,7 +73,7 @@ void MagicDrawEdge(void) {
     if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = PRIM_LENGTH(8);
         DpqColor(&g_MagicEdgeColor, fadeFrom, (CVECTOR*)&color);
-        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        *(u32*)&prim->r0 = *(u32*)&prim->r1 = color | G4_CODE_TRANS;
         DpqColor(&g_MagicEdgeColor, fadeTo, (CVECTOR*)&color);
         *(u32*)&prim->r2 = *(u32*)&prim->r3 = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);

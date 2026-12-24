@@ -150,7 +150,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(caster, FIRST_BONE(caster), &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
     BattlePlaySoundAtActor(0x68, caster, AKAO_PAN_CENTER);
 }

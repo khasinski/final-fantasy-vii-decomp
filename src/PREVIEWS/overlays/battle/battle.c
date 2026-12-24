@@ -223,7 +223,7 @@ void BATTLE_Main(void) {
         sceneId = 0xFFFF;
         if (!(g_BattleState.cycleFlags &
               (BATTLE_END_DEFEAT | BATTLE_END_ESCAPED | BATTLE_END_ESCAPE_EFFECT | BATTLE_END_TIME_OUT))) {
-            sceneId = g_BattleData.activeEncounter.setup.nextStageID;
+            sceneId = g_BattleData.activeEncounter.setup.nextSceneID;
             if (g_BattleData.flags & EVENT_BATTLE_SQUARE) {
                 sceneId = BattleSquareSelectNextScene();
             }
@@ -817,7 +817,7 @@ void BattleCmdScriptInitTbl(void) {
     next = 0;
     delim = CMD_OPCODE_DELIM;
     out = g_BattleCmdOpcodeOffs;
-    for (; i < 109; i++) {
+    for (; i < LEN(g_BattleCmdOpcodeStream); i++) {
         if (i == next) {
             *out++ = i;
         }
@@ -848,7 +848,7 @@ void BattleAttemptStealFromEnemy(void) {
 
     if (g_CurrentAction->targetEnemyTypeIndex != -1) {
         SceneEnemy* enemy = &g_BattleWork.enemy[g_CurrentAction->targetEnemyTypeIndex];
-        if (BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 1, 0) != 0xFFFF &&
+        if (BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 1, 0) != ITEM_NONE &&
             !(g_BattleWork.turn[targetSlot].miscFlags & BATTLE_MISC_UNSTEALABLE)) {
             s32 levelDiff = g_CurrentAction->characterLevel + 40 - g_CurrentAction->targetLevel;
             if (g_BattleWork.turn[g_CurrentAction->actorSlot].accessoryEffectId == ACCESSORY_EFFECT_SNEAK_GLOVE &&
@@ -856,7 +856,7 @@ void BattleAttemptStealFromEnemy(void) {
                 levelDiff = 100;
             }
             itemId = BattlePickEnemyItem(enemy, ITEM_RATE_STEAL, 0, levelDiff * 512 / 100);
-            if (itemId == 0xFFFF) {
+            if (itemId == ITEM_NONE) {
                 textId = BATTLE_TEXT_STEAL_FAILED;
             } else {
                 BattleQueueEvent(EVENT_QUEUE_VSYNC, g_CurrentAction->actorSlot, VSYNC_EVENT_RECEIVE_ITEM, itemId);

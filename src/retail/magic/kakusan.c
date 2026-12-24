@@ -224,7 +224,7 @@ void MagicUpdateBeam(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpactExact)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
 #ifdef RETAIL_JP
                 child->pos.vx += rand() % 1400 - 700;
                 child->pos.vy += rand() % 1400 - 700;

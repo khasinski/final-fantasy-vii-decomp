@@ -455,7 +455,7 @@ static void BattleLoadEffectModel(void) {
         g_BattleModels[EFFECT_MODEL_SLOT].shadowScaleZ = 0;
 #endif
         g_BattleModels[EFFECT_MODEL_SLOT].deathType = 0;
-        g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
+        g_BattleModels[EFFECT_MODEL_SLOT].scale = FP12_ONE;
         g_BattleActorStates[EFFECT_MODEL_SLOT].animSpeed = ANIM_SPEED_NORMAL;
         g_BattleActorStates[EFFECT_MODEL_SLOT].cameraHeight = 0;
         g_BattleActorStates[EFFECT_MODEL_SLOT].cameraScale[0] = 448;

@@ -24,6 +24,11 @@ extern SVECTOR g_MagicDeathPos;
 
 enum { TRAIL_DARK, TRAIL_COLOR, TRAIL_LAST_COLOR };
 
+typedef union {
+    CVECTOR rgb;
+    s32 word;
+} MagicTrailColor;
+
 // Works out the trail between two blades, in the scratchpad.
 typedef struct {
     s32 pad0;
@@ -39,7 +44,7 @@ typedef struct {
     s32 lastPoints[10];
     s32 lastDepths[10];
     s32 lastDepth;
-    s32 colors[3]; // of the oldest blade, of this one and of the one before
+    MagicTrailColor colors[3]; // of the oldest blade, of this one and of the one before
     s32 gripRadius;
     s32 tipRadius;
     s32 gripStep;

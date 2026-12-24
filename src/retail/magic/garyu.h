@@ -80,15 +80,6 @@ typedef struct {
     s16 pad1E;
 } MagicLiftEffect;
 
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 size;
-} MagicTornadoParticle;
-
 // The targets that share the place of another one move with it.
 typedef struct {
     s16 delay; // -1 for the ones that follow

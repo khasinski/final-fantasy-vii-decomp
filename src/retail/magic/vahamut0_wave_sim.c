@@ -6,15 +6,10 @@
 #define WAVE_RINGS 32
 #define WAVE_SIDES 16
 
-typedef struct {
-    SVECTOR* corners[4];
-    POLY_GT4 prims[2]; // one for each frame buffer
-} Vahamut0WaveCell;
-
 // The shock wave is a disc of rings. All vertices of a ring have the same height.
 typedef struct {
     SVECTOR verts[WAVE_RINGS + 1][WAVE_SIDES];
-    Vahamut0WaveCell cells[WAVE_RINGS][WAVE_SIDES];
+    MagicTileGT4 cells[WAVE_RINGS][WAVE_SIDES];
     s32 heights[WAVE_RINGS + 1];
     s32 vels[WAVE_RINGS + 1];
     CVECTOR colors[WAVE_RINGS + 1];
@@ -44,7 +39,7 @@ void MagicBuildWave(void) {
     s32 vEnd;
     u16 u0;
     u16 u1;
-    Vahamut0WaveCell* cell;
+    MagicTileGT4* cell;
 
     g_MagicWaveGrid = (Vahamut0WaveGrid*)&g_MagicParticles[PARTICLE_COUNT];
     for (i = 0; i < WAVE_RINGS; i++) {
@@ -147,7 +142,7 @@ void MagicPushWave(s32 impulse) {
 // A wave of the ground around the hit that rises once and falls back.
 void MagicDrawWave(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
-    Vahamut0WaveCell* cell;
+    MagicTileGT4* cell;
     POLY_GT4* prim;
     s32 i;
     s32 j;

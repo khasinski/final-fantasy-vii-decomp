@@ -20,12 +20,6 @@ typedef struct {
     s16 pad12[7];
 } MagicBraverEffect;
 
-// The two ends of the blade on one frame.
-typedef struct {
-    SVECTOR hilt;
-    SVECTOR tip;
-} MagicBladeEdge;
-
 extern MagicBraverEffect g_BattleEffectSlots[];
 extern s32 g_MagicTrailIndex;
 extern MagicBladeEdge g_MagicTrail[TRAIL_LENGTH];
@@ -147,9 +141,9 @@ void MagicUpdatePair(void) {
         }
         if (effect->frame == HIT_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->target, FIRST_BONE(effect->target), &child->pos);
             child->depthBias = -g_BattleModels[effect->target].collisionRadius;
-            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), 0x1B);
+            BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_SWORD_CRIT);
             BattleQueueTargetImpact(effect->target);
             BattleFixedPointRampInit(1);
         }

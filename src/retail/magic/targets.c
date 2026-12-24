@@ -14,7 +14,7 @@ void MagicGetTargetCenter(s16 mask, SVECTOR* center) {
     sum.vx = sum.vy = sum.vz = 0;
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((mask >> i) & 1) {
-            BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &pos);
+            BattleGetPartPosition(i, FIRST_BONE(i), &pos);
             sum.vx += pos.vx;
             sum.vy += pos.vy;
             sum.vz += pos.vz;

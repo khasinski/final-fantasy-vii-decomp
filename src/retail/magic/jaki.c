@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jaki.h"
-#include "work_types.h"
 
 #define PARTICLE_COUNT 150
 #define SPAWN_FRAMES 15 // also the frame of the hit
@@ -112,8 +111,8 @@ void MagicDrawStreak(MagicParticle* streak) {
 void MagicSpawnParticles(void) {
     MagicJakiEffect* effect = CURRENT_EFFECT;
     MagicParticle* particle;
-    SVECTOR* vector = &((TurnWork*)0x1F800000)->rotation; // rotation, then velocity
-    MATRIX* matrix = &((TurnWork*)0x1F800000)->matrix;
+    SVECTOR* vector = &((VectorWork*)0x1F800000)->vector; // rotation, then velocity
+    MATRIX* matrix = &((VectorWork*)0x1F800000)->matrix;
     s32 i;
 
     for (i = 0; i < g_MagicSparkCount; i++) {

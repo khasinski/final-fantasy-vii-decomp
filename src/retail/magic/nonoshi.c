@@ -198,7 +198,7 @@ void MagicUpdatePath(void) {
     if (effect->frame > CLOSE_FRAME && effect->frame < HIT_FRAME - 2) {
         for (i = 0; i < 2; i++) {
             child = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawBattleImpact)];
-            BattleGetPartPosition(effect->pitch, g_BattleModels[g_BattleHitActor].boneIndices[0], &child->pos);
+            BattleGetPartPosition(effect->pitch, FIRST_BONE(g_BattleHitActor), &child->pos);
             child->pos.vx += rand() % 1000 - 500;
             child->pos.vy += rand() % 1000 - 500;
             child->pos.vz += rand() % 1000 - 500;

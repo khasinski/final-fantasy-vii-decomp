@@ -633,7 +633,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             g_BattleCameraSlots[scratch->value].follow.z = BattleCameraReadS16(scratch->sequence, variant);
             g_BattleCameraSlots[scratch->value].follow.framesLeft = NEXT_POS_BYTE;
             g_BattleCameraSlots[scratch->value].follow.variant = variant;
-            g_BattleCameraSlots[scratch->value].follow.isTarget = 0;
+            g_BattleCameraSlots[scratch->value].follow.focused = 0;
             break;
         case CAM_POS_FOLLOW_FOCUS:
             scratch->value = BattleCameraRegister(BattleCameraFollowTick);
@@ -645,7 +645,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             g_BattleCameraSlots[scratch->value].follow.z = BattleCameraReadS16(scratch->sequence, variant);
             g_BattleCameraSlots[scratch->value].follow.framesLeft = NEXT_POS_BYTE;
             g_BattleCameraSlots[scratch->value].follow.variant = variant;
-            g_BattleCameraSlots[scratch->value].follow.isTarget = 1;
+            g_BattleCameraSlots[scratch->value].follow.focused = 1;
             break;
         case CAM_POS_FOLLOW_ACTOR:
             scratch->value = BattleCameraRegister(BattleCameraFollowTick);
@@ -657,7 +657,7 @@ static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s1
             g_BattleCameraSlots[scratch->value].follow.z = BattleCameraReadS16(scratch->sequence, variant);
             g_BattleCameraSlots[scratch->value].follow.framesLeft = NEXT_POS_BYTE;
             g_BattleCameraSlots[scratch->value].follow.variant = variant;
-            g_BattleCameraSlots[scratch->value].follow.isTarget = 0;
+            g_BattleCameraSlots[scratch->value].follow.focused = 0;
             break;
         case CAM_POS_MOVE_TO:
             slot = &g_BattleCameraSlots[BattleCameraRegister(BattleCameraMoveTick)].move;
@@ -1047,7 +1047,7 @@ static void BattleCameraFollowTick(void) {
     CAMERA_SCRATCH(y) = (s16)g_BattleCameraSlots[g_BattleCameraCursor].follow.y;
     CAMERA_SCRATCH(z) = g_BattleCameraSlots[g_BattleCameraCursor].follow.z;
     BattleCameraScaleOffset(CAMERA_SCRATCH(argument), g_BattleCameraSlots[g_BattleCameraCursor].follow.variant,
-                            g_BattleCameraSlots[g_BattleCameraCursor].follow.isTarget);
+                            g_BattleCameraSlots[g_BattleCameraCursor].follow.focused);
     g_BattleCameraPosStates[CAMERA_SCRATCH(variant)].x = pos.vx + CAMERA_SCRATCH(x);
     g_BattleCameraPosStates[CAMERA_SCRATCH(variant)].y = pos.vy + CAMERA_SCRATCH(y);
     g_BattleCameraPosStates[CAMERA_SCRATCH(variant)].z = pos.vz + CAMERA_SCRATCH(z);
@@ -1269,7 +1269,7 @@ static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused) {
     u32 scale;
 
     scale = g_BattleActorStates[actor].cameraScale[0];
-    if (g_BattleModels[actor].scale < 0x1000) {
+    if (g_BattleModels[actor].scale < FP12_ONE) {
         scale >>= 1;
         if ((s32)scale < 0x100) {
             scale = 0x100;
@@ -1277,7 +1277,7 @@ static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused) {
     }
     CAMERA_SCRATCH(x) = (s32)(scale * CAMERA_SCRATCH(x)) >> 8;
     scale = g_BattleActorStates[actor].cameraScale[1];
-    if (g_BattleModels[actor].scale < 0x1000) {
+    if (g_BattleModels[actor].scale < FP12_ONE) {
         scale >>= 1;
         if ((s32)scale < 0x100) {
             scale = 0x100;
@@ -1285,7 +1285,7 @@ static void BattleCameraScaleOffset(s16 actor, u8 variant, u8 focused) {
     }
     CAMERA_SCRATCH(y) = (s32)(scale * CAMERA_SCRATCH(y)) >> 8;
     scale = g_BattleActorStates[actor].cameraScale[2];
-    if (g_BattleModels[actor].scale < 0x1000) {
+    if (g_BattleModels[actor].scale < FP12_ONE) {
         scale >>= 1;
         if ((s32)scale < 0x100) {
             scale = 0x100;

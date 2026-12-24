@@ -306,14 +306,6 @@ typedef struct {
     s32 scriptUnitVars[NUM_BATTLE_ACTOR][32];
 } BattleState;
 
-typedef struct {
-    s32 displayExp[4];
-    s32 exp[4];
-    s32 levelExp[4][12];
-    u8 expFrac[4];
-    u8 startLevel[4];
-} BatresSummary;
-
 // Enemy HP carried over between battles. BattleInitMain restores it when
 // BATTLE_MODE_KEEP_ENEMY_HP is set: the party is split up into up to 3 groups that
 // take turns fighting, probably against Bizarro-Sephiroth
@@ -326,14 +318,14 @@ typedef struct {
 // The results summary and the saved enemy HP use the same memory; these share the
 // same memory region and are accessed differently depending on the battle setup flags
 typedef union {
-    BatresSummary summary;
+    ResultsExp summary;
     BattleSavedEnemyHP savedEnemyHP;
 } BatresShared;
 
 // https://github.com/petfriendamy/ff7-scarlet/blob/main/src/SceneEditor/BattleSetupData.cs
 typedef struct {
     /* 0x00 0x80163614 */ u16 stageID; // load STAGE/ files
-    /* 0x02 0x80163616 */ u16 nextStageID;
+    /* 0x02 0x80163616 */ u16 nextSceneID;
     /* 0x04 0x80163618 */ s16 escapeCounter;
     /* 0x06 0x8016361A */ s16 pad;
     /* 0x08 0x8016361C */ u16 battleSquareSceneIDs[4];
@@ -604,7 +596,7 @@ typedef struct {
     u8 colorR;
     u8 colorG;
     u8 colorB;
-    u8 boneIndices[16]; // [0] root, [11] and [12] feet
+    u8 boneIndices[16]; // [0] root, [6] and [7] hands, [11] and [12] feet
 
     u8 scriptEnabled;
     u8 scriptPc;
@@ -629,7 +621,7 @@ typedef struct {
     OT_TYPE otShadow[2];        // shadows and blending modes
     OT_TYPE otFront[9];         // numbers and flashes over the scene
     OT_TYPE otBackground[0x10]; // far part of the stage
-    OT_TYPE otSpare[2];         // joined into the frame OT in BattleDrawScene
+    OT_TYPE otBanner[2];        // message at the top and countdown timer
     OT_TYPE otScreen[2];        // fades and bands over everything
 } DB;
 

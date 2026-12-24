@@ -203,7 +203,7 @@ void MagicCardSequence(void) {
             BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x1D6);
         }
         if (effect->frame == CARD_STRIKE_FRAME) {
-            BattleGetPartPosition(g_MagicFirstTarget, g_BattleModels[g_MagicFirstTarget].boneIndices[0], &effect->pos);
+            BattleGetPartPosition(g_MagicFirstTarget, FIRST_BONE(g_MagicFirstTarget), &effect->pos);
             direction.vx = effect->pos.vx - g_BattleCameraPos.vx;
             direction.vy = 0;
             direction.vz = effect->pos.vz - g_BattleCameraPos.vz;

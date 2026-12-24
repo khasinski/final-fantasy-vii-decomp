@@ -159,6 +159,15 @@ enum {
 // Texture page of the menu font and icons with a blending mode
 #define MENU_TPAGE(abr) (0x1F | ((abr) << 5))
 
+// SysMenuGetMateriaColor
+enum {
+    MATERIA_COLOR_MAGIC = 4,
+    MATERIA_COLOR_SUPPORT = 5,
+    MATERIA_COLOR_COMMAND = 8,
+    MATERIA_COLOR_INDEPENDENT = 9,
+    MATERIA_COLOR_SUMMON = 10,
+};
+
 #define MATERIA_EMPTY (-1)
 #define MATERIA_ID(materia) ((materia) & 0xFF)
 #define MATERIA_AP(materia) ((u32)(materia) >> 8)

@@ -25,11 +25,6 @@ typedef struct {
     VECTOR normal;
 } KujataNormalWork;
 
-typedef struct {
-    SVECTOR* corners[4];
-    POLY_FT4 prims[2]; // one for each page
-} KujataWaveQuad;
-
 #define KUJATA_SCENE_Z -5000 // where the targets are in the scene
 #define KUJATA_WAVE_RINGS 32
 #define KUJATA_WAVE_SECTORS 16
@@ -38,7 +33,7 @@ typedef struct {
 // The ground as rings around the centre of the targets.
 typedef struct {
     SVECTOR verts[KUJATA_WAVE_RINGS + 1][KUJATA_WAVE_SECTORS];
-    KujataWaveQuad quads[KUJATA_WAVE_RINGS][KUJATA_WAVE_SECTORS];
+    MagicTileFT4 quads[KUJATA_WAVE_RINGS][KUJATA_WAVE_SECTORS];
 } KujataWaveGrid;
 
 typedef struct {
@@ -56,11 +51,6 @@ typedef struct {
     VECTOR pos;
     long flag;
 } KujataBodyStartWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} KujataShardWork;
 
 typedef struct {
     s16 state;
@@ -204,15 +194,15 @@ extern SVECTOR* g_MagicShardOrigins; // where they are in the trails
 extern u16* g_MagicShardUvs;         // of the ice, three (KujataShardUv) for each
 extern u16 g_MagicShardUvBase[][3];
 extern DVECTOR g_MagicShardSpans[4]; // written, never read
-extern KujataShardWork* g_MagicIceShardWork;
+extern ScaleWork* g_MagicIceShardWork;
 extern ModelRenderDesc g_MagicIceShardModel;
-extern KujataShardWork* g_MagicBoltWork;
+extern ScaleWork* g_MagicBoltWork;
 extern ModelRenderDesc g_MagicBoltModel;
 extern s32 g_MagicBoltSpread;
 extern ModelRenderDesc g_MagicWhirlModel;
-extern KujataShardWork* g_MagicWhirlWork;
+extern ScaleWork* g_MagicWhirlWork;
 extern ModelRenderDesc g_MagicPillarModel;
-extern KujataShardWork* g_MagicPillarWork;
+extern ScaleWork* g_MagicPillarWork;
 extern s32 g_MagicSmokeNext;
 extern KujataSmoke g_MagicSmoke[KUJATA_SMOKE_COUNT];
 extern KujataSmokeWork* g_MagicSmokeWork;
@@ -224,7 +214,7 @@ extern ModelRenderDesc g_MagicSphereCoreModel;
 extern MATRIX g_MagicSphereMatA;
 extern MATRIX g_MagicSphereMatB;
 extern MATRIX g_MagicSphereCoreMat;
-extern KujataShardWork* g_MagicSphereWork;
+extern ScaleWork* g_MagicSphereWork;
 extern u_long g_MagicTimData[];
 extern s32 g_MagicTargetMask;
 extern s16 g_MagicCamScriptA[];

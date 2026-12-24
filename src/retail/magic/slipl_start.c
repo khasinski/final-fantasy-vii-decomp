@@ -8,12 +8,12 @@ void MagicSpawnMoon(s32 target, s32 caster) {
     s32 value;
 
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMoon)];
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->spin = effect->angle = 0;
     effect->pos.vy -= effect->pos.vy >> 1;
     effect->radius = (u16)g_BattleModels[target].collisionRadius * 2;
-    if (effect->radius > MAX_TARGET_RADIUS) {
-        effect->radius = MAX_TARGET_RADIUS;
+    if (effect->radius > MAX_UNIT_RADIUS) {
+        effect->radius = MAX_UNIT_RADIUS;
     }
     value = (s16)(effect->radius / 38);
     effect->radiusStep = value > 0 ? value : 1;
@@ -35,5 +35,5 @@ void MagicStart(s32 targets, s32 caster) {
     START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicSpawnMoon);
-    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x49);
+    BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), SFX_SLEEPEL);
 }

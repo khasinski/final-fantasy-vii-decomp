@@ -257,7 +257,7 @@ void MagicBeginAnimation(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargetMask) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMoonlight)];
-                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
                 child->pos.vy = 0;
                 child->velocity.vx = g_BattleModels[i].collisionRadius + 300;
                 child->target = i;
@@ -286,7 +286,7 @@ void MagicBeginAnimation(void) {
         fade = 0;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         effect->startFrame = EFFECT_DONE;
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), 0);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), SFX_NULL);
     }
     g_BattleStageTint.level = fade;
     effect->frame++;

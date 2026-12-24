@@ -343,10 +343,10 @@ void MagicStartClub(s32 target, s32 caster) {
     SVECTOR head; // unused: left over, MagicCardResolve in dia1.c gets the height of its effect from it
     s32 radius;
 
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 0x2A0;
-    if (radius > MAX_TARGET_RADIUS) {
-        radius = MAX_TARGET_RADIUS;
+    if (radius > MAX_UNIT_RADIUS) {
+        radius = MAX_UNIT_RADIUS;
     }
     effect->size = radius;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[10], &g_MagicCardOrigin);

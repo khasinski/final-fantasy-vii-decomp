@@ -80,7 +80,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicEchoEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePuffs)];
 
     effect->startFrame = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->offsetX = effect->offsetY = (u32)(g_BattleModels[target].collisionRadius * 3) / 2;
     effect->depth = g_BattleModels[target].collisionRadius * -1;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x134);
