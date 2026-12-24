@@ -3,10 +3,10 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_ShieldFistModel[] = {
-#include "magic_shield/g_ShieldFistModel.inc"
+s32 g_ShieldDiscModel[] = {
+#include "magic_shield/g_ShieldDiscModel.inc"
 };
 
-s32 g_ShieldFistModel2[] = {
-#include "magic_shield/g_ShieldFistModel2.inc"
+s32 g_ShieldDiscModel2[] = {
+#include "magic_shield/g_ShieldDiscModel2.inc"
 };

@@ -24,11 +24,11 @@ extern VECTOR g_MagicBurstScale;
 extern s32 g_MagicBurstModel[];
 extern s32 g_MagicBurstGlowModel[];
 extern SpriteRenderDesc g_MagicFallingLight;
-extern ModelRenderDesc g_MagicCrystal;
+extern ModelRenderDesc g_MagicStar;
 extern SVECTOR g_MagicTargetCenter;
 extern s16 g_MagicTargets;
 
-// Where a crystal hits the ground: two models that grow and fade for twenty frames.
+// Where a star hits the ground: two models that grow and fade for twenty frames.
 void MagicDrawBurst(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
@@ -89,8 +89,8 @@ void MagicDrawFallingLight(void) {
     }
 }
 
-// A crystal on the same path, tumbling.
-void MagicDrawCrystal(void) {
+// A spiky 3D star on the same path, tumbling.
+void MagicDrawStar(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
     MagicCrossEffect* burst;
     VECTOR scale;
@@ -117,7 +117,7 @@ void MagicDrawCrystal(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrystal, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += FALL_HEIGHT / FALL_FRAMES;
         effect->angle += 64 - effect->kind * 128;
@@ -131,7 +131,7 @@ void MagicDrawCrystal(void) {
     }
 }
 
-// Lights and crystals rain down around the middle of the targets while small flashes surround each of them. Larger ones
+// Lights and spiky stars rain down around the middle of the targets while small flashes surround each of them. Larger ones
 // come with the hit.
 void MagicUpdateCross(void) {
     MagicCrossEffect* effect = CURRENT_EFFECT;
@@ -154,7 +154,7 @@ void MagicUpdateCross(void) {
         }
     }
     if (effect->frame >= 15 && effect->frame < 30 && effect->frame % 2 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
         child->pos.vx = g_MagicTargetCenter.vx;
         child->pos.vy = -FALL_HEIGHT;
         child->pos.vz = g_MagicTargetCenter.vz;

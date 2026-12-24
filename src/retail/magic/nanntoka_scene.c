@@ -3,31 +3,31 @@
 
 // Of the scene
 #define HIDE_BATTLE_FRAME 23
-#define PLANET_FRAME 90
+#define QUESTION_FRAME 90
 #define RETURN_FRAME 225
 #define HIT_FRAME 250
 #define SCENE_FRAMES 255
 
-#define PLANET_FRAMES 135
+#define QUESTION_FRAMES 135
 #define ROCK_FRAMES 65
-#define CLOUD_FRAMES 201
-#define STAR_GROW_FRAMES 20
-#define STAR_SHRINK_FRAME 30
-#define STAR_FRAMES 50
+#define STARFIELD_FRAMES 201
+#define WIPE_GROW_FRAMES 20
+#define WIPE_SHRINK_FRAME 30
+#define WIPE_FRAMES 50
 
-extern s32 g_MagicPlanetModel[];
+extern s32 g_MagicQuestionModel[];
 extern s32* g_MagicRockModels[];
-extern s32 g_MagicCloudModel[];
-extern s32 g_MagicStarModel[];
+extern s32 g_MagicStarfieldModel[];
+extern s32 g_MagicWipeFanModel[];
 
 void MagicDrawBreak(void);
 void MagicCopyScreen(s32 otz);
 
-void MagicDrawPlanet(void) {
+void MagicDrawQuestion(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR scale;
-    MagicPlanetEffect* effect = &CURRENT_EFFECT->planet;
+    MagicQuestionEffect* effect = &CURRENT_EFFECT->question;
 
     angles.vx = 0x400;
     angles.vy = effect->angle;
@@ -40,14 +40,14 @@ void MagicDrawPlanet(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicPlanetModel;
+    SCRATCH_MODEL->model = g_MagicQuestionModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= PLANET_FRAMES) {
+    if (effect->frame >= QUESTION_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -100,11 +100,11 @@ void MagicDrawRock(void) {
     }
 }
 
-void MagicDrawCloud(void) {
+void MagicDrawStarfield(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR scale;
-    MagicCloudEffect* effect = &CURRENT_EFFECT->cloud;
+    MagicStarfieldEffect* effect = &CURRENT_EFFECT->starfield;
 
     angles.vx = 0;
     angles.vy = effect->yaw;
@@ -117,14 +117,14 @@ void MagicDrawCloud(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicCloudModel;
+    SCRATCH_MODEL->model = g_MagicStarfieldModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x30;
     SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= CLOUD_FRAMES) {
+    if (effect->frame >= STARFIELD_FRAMES) {
         effect->startFrame = EFFECT_DONE;
         if (g_MagicBreakPending != 0) {
             BattleEffectRegister(MagicDrawBreak);
@@ -139,11 +139,11 @@ void MagicDrawCloud(void) {
     }
 }
 
-void MagicDrawStar(void) {
+void MagicDrawWipeFan(void) {
     SVECTOR angles;
     MATRIX matrix;
     VECTOR scale;
-    MagicStarEffect* effect = &CURRENT_EFFECT->star;
+    MagicWipeFanEffect* effect = &CURRENT_EFFECT->wipe;
 
     angles.vx = 0;
     angles.vy = 0;
@@ -156,31 +156,31 @@ void MagicDrawStar(void) {
     ScaleMatrix(&matrix, &scale);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicStarModel;
+    SCRATCH_MODEL->model = g_MagicWipeFanModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
     SCRATCH_MODEL->tpage = 0;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= STAR_FRAMES) {
+    if (effect->frame >= WIPE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (effect->frame < STAR_GROW_FRAMES) {
+        if (effect->frame < WIPE_GROW_FRAMES) {
             effect->scale += effect->growth;
         }
-        if (effect->frame == STAR_SHRINK_FRAME) {
-            effect->growth = effect->scale / STAR_GROW_FRAMES;
+        if (effect->frame == WIPE_SHRINK_FRAME) {
+            effect->growth = effect->scale / WIPE_GROW_FRAMES;
         }
-        if (effect->frame > STAR_SHRINK_FRAME) {
+        if (effect->frame > WIPE_SHRINK_FRAME) {
             effect->scale -= effect->growth;
         }
         effect->frame++;
     }
 }
 
-// The course of the attack: the light, then space with its clouds, rocks and the planet, and back to the battle.
+// The course of the attack: the wipe fan, then space with its starfields, rocks and the question mark, and back to the battle.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = &CURRENT_EFFECT->scene;
     MagicPart* part;
@@ -188,10 +188,10 @@ void MagicUpdateScene(void) {
 
     if (!g_BattlePaused) {
         switch (effect->step) {
-        case SCENE_STAR:
-            part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
-            part->star.scale = 0;
-            part->star.growth = 163;
+        case SCENE_WIPE:
+            part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWipeFan)];
+            part->wipe.scale = 0;
+            part->wipe.growth = 163;
             effect->step++;
             break;
         case SCENE_LEAVE_BATTLE:
@@ -202,24 +202,24 @@ void MagicUpdateScene(void) {
                 }
             }
             if (effect->frame == HIDE_BATTLE_FRAME + 1) {
-                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-                part->cloud.pos.vx = 0;
-                part->cloud.pos.vy = -1140;
-                part->cloud.pos.vz = 19400;
-                part->cloud.roll = 0x100;
-                part->cloud.rollTurn = 4;
-                part->cloud.yaw = 0;
-                part->cloud.yawTurn = 6;
-                part->cloud.scale = 0xE66;
-                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
-                part->cloud.pos.vx = 0;
-                part->cloud.pos.vy = -1120;
-                part->cloud.pos.vz = 19100;
-                part->cloud.roll = 0;
-                part->cloud.rollTurn = 3;
-                part->cloud.yaw = 0;
-                part->cloud.yawTurn = 4;
-                part->cloud.scale = 0xD99;
+                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStarfield)];
+                part->starfield.pos.vx = 0;
+                part->starfield.pos.vy = -1140;
+                part->starfield.pos.vz = 19400;
+                part->starfield.roll = 0x100;
+                part->starfield.rollTurn = 4;
+                part->starfield.yaw = 0;
+                part->starfield.yawTurn = 6;
+                part->starfield.scale = 0xE66;
+                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStarfield)];
+                part->starfield.pos.vx = 0;
+                part->starfield.pos.vy = -1120;
+                part->starfield.pos.vz = 19100;
+                part->starfield.roll = 0;
+                part->starfield.rollTurn = 3;
+                part->starfield.yaw = 0;
+                part->starfield.yawTurn = 4;
+                part->starfield.scale = 0xD99;
                 effect->step++;
             }
             break;
@@ -271,15 +271,15 @@ void MagicUpdateScene(void) {
                 effect->step++;
             }
             break;
-        case SCENE_PLANET:
-            if (effect->frame == PLANET_FRAME) {
-                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPlanet)];
-                part->planet.pos.vx = -200;
-                part->planet.pos.vy = -40;
-                part->planet.pos.vz = 0x200;
-                part->planet.angle = -0x400;
-                part->planet.turn = 17;
-                part->planet.scale = 0xB60;
+        case SCENE_QUESTION:
+            if (effect->frame == QUESTION_FRAME) {
+                part = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawQuestion)];
+                part->question.pos.vx = -200;
+                part->question.pos.vy = -40;
+                part->question.pos.vz = 0x200;
+                part->question.angle = -0x400;
+                part->question.turn = 17;
+                part->question.scale = 0xB60;
                 effect->step++;
             }
             break;

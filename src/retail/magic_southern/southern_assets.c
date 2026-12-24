@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_southern/g_MagicTexture.inc"
 };
 
-s32 g_SouthernCrystalModel[] = {
-#include "magic_southern/g_SouthernCrystalModel.inc"
+s32 g_SouthernStarModel[] = {
+#include "magic_southern/g_SouthernStarModel.inc"
 };
 
 s32 g_MagicBurstGlowModel[] = {

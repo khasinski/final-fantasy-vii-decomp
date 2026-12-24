@@ -21,7 +21,7 @@ typedef struct {
 #define BUBBLE_COUNT 16
 
 extern MagicCharmEffect g_BattleEffectSlots[];
-extern s32 g_MagicHeartOutline[];
+extern s32 g_MagicHeartGlowSphere[];
 extern s32 g_MagicBubbleFrameCount;
 extern SpriteRenderDesc g_MagicBubble;
 extern SpriteRenderDesc g_MagicStar;
@@ -107,7 +107,7 @@ void MagicDrawHeart(void) {
     SET_HEART_TRANSFORM();
     SetFarColor(0, 0, 0);
     g_MagicHeart.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    g_MagicHeart.model = g_MagicHeartOutline;
+    g_MagicHeart.model = g_MagicHeartGlowSphere;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     scale.vx = scale.vy = scale.vz = effect->scale;
     SET_HEART_TRANSFORM();

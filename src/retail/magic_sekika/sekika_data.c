@@ -20,7 +20,7 @@ SPRITE_ANIM(12) g_SekikaBeamImpactAnim1 = {
 #include "../magic/anim_sprite_12.h"
 };
 
-static SPRITE_ANIM(6) s_PuffAnim0 = {
+static SPRITE_ANIM(6) s_FlareAnim0 = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 483)),
         SPRITE_CELL(64, SPRITE_TRANS, 0, 1, PAGE(1, 896, 0), getClut(128, 483)),
@@ -28,7 +28,7 @@ static SPRITE_ANIM(6) s_PuffAnim0 = {
     },
 };
 
-static SPRITE_ANIM(6) s_PuffAnim1 = {
+static SPRITE_ANIM(6) s_FlareAnim1 = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_ROW_64(SPRITE_TRANS | SPRITE_PALETTE(1), 0, PAGE(1, 896, 0), getClut(128, 484)),
         SPRITE_CELL(64, SPRITE_TRANS | SPRITE_PALETTE(1), 0, 1, PAGE(1, 896, 0), getClut(128, 484)),
@@ -36,7 +36,7 @@ static SPRITE_ANIM(6) s_PuffAnim1 = {
     },
 };
 
-static SPRITE_ANIM(6) s_PuffAnim2 = {
+static SPRITE_ANIM(6) s_FlareAnim2 = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_ROW_64(SPRITE_TRANS | SPRITE_PALETTE(2), 0, PAGE(1, 896, 0), getClut(128, 485)),
         SPRITE_CELL(64, SPRITE_TRANS | SPRITE_PALETTE(2), 0, 1, PAGE(1, 896, 0), getClut(128, 485)),
@@ -53,7 +53,7 @@ static SPRITE_ANIM(8) s_SparkAnim = {
 
 SpriteRenderDesc g_MagicBeamImpact = {0, {96, 96, 96, SPRITE_POLY}};
 SpriteRenderDesc g_MagicPuff = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteAnim* g_MagicPuffAnims[3] = {(SpriteAnim*)&s_PuffAnim0, (SpriteAnim*)&s_PuffAnim1, (SpriteAnim*)&s_PuffAnim2};
+SpriteAnim* g_MagicPuffAnims[3] = {(SpriteAnim*)&s_FlareAnim0, (SpriteAnim*)&s_FlareAnim1, (SpriteAnim*)&s_FlareAnim2};
 SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicPulseModel = {

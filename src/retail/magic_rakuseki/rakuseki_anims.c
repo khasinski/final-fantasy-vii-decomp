@@ -3,7 +3,7 @@
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
-extern s32 g_RakusekiPieceModel[];
+extern s32 g_RakusekiBoulderModel[];
 extern s32 g_RakusekiPieceModel2[];
 extern s32 g_RakusekiPieceModel3[];
 extern s32 g_RakusekiPieceModel4[];
@@ -50,7 +50,7 @@ static SPRITE_ANIM(20) s_PebbleAnim = {
 SpriteRenderDesc g_MagicPebble = {(SpriteAnim*)&s_PebbleAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicPieceScale = {0x1800, 0x1800, 0x1800};
-ModelRenderDesc g_MagicPiece = {g_RakusekiPieceModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicPiece = {g_RakusekiBoulderModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicPieceModels[4] = {
     g_RakusekiPieceModel2, g_RakusekiPieceModel3, g_RakusekiPieceModel4, g_RakusekiPieceModel5,
 };

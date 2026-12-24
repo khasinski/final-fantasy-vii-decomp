@@ -30,9 +30,9 @@ void MagicAddFeathers(void);
 void MagicRaiseModel(void);
 void MagicDrawHalo(void);
 void MagicDrawBurst(void);
-void MagicDrawGlow(void);
+void MagicDrawRainbowRing(void);
 void MagicAddRays(void);
-void MagicDrawBird(void);
+void MagicDrawTunnel(void);
 void MagicAddLights(void);
 
 // Runs the summon: each part starts what belongs to it in its first frame.
@@ -126,7 +126,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= BURST_FRAMES) < GLOW_FRAMES) {
             if (frame == 0) {
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRainbowRing)];
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
                 added->pos.vz = 0;
@@ -138,7 +138,7 @@ void MagicUpdateSequence(void) {
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
                 added->pos.vz = -1000;
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBird)];
+                added = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTunnel)];
                 added->pos.vx = 0;
                 added->pos.vy = -3000;
                 added->pos.vz = 14000;

@@ -23,12 +23,12 @@ s32 g_TuponDebrisModel3[] = {
 #include "magic_tupon/g_TuponDebrisModel3.inc"
 };
 
-s32 g_TuponGlobeModel[] = {
-#include "magic_tupon/g_TuponGlobeModel.inc"
+s32 g_TuponSkyDiscModel[] = {
+#include "magic_tupon/g_TuponSkyDiscModel.inc"
 };
 
-s32 g_TuponDustModel[] = {
-#include "magic_tupon/g_TuponDustModel.inc"
+s32 g_TuponSpiralModel[] = {
+#include "magic_tupon/g_TuponSpiralModel.inc"
 };
 
 s32 g_TuponWhirlModel[] = {

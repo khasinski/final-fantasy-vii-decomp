@@ -18,7 +18,7 @@ extern s32 g_TbreathRockModel[];
 extern s32 g_TbreathRockModel2[];
 extern s32 g_TbreathRockModel3[];
 extern s32 g_TbreathRockModel4[];
-extern s32 g_MagicBlastDome[];
+extern s32 g_MagicBlastUpperRing[];
 
 static SPRITE_ANIM(7) s_PebbleAnim = {
 #include "../magic/anim_stone_7.h"
@@ -146,7 +146,7 @@ void* g_MagicPageTable[2] = {g_TbreathPage, g_MagicTexture};
 SpriteRenderDesc g_MagicBolt = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteAnim* g_MagicBoltAnims[2] = {(SpriteAnim*)&s_BoltAnim0, (SpriteAnim*)&s_BoltAnim1};
 s16 g_MagicFlareLevel = 0;
-ModelRenderDesc g_MagicPillar = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicBurst = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicPillarGlow = {(SpriteAnim*)&s_PillarGlowAnim, {128, 128, 128, SPRITE_POLY}};
 SpriteRenderDesc g_MagicSpark = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicSparkAnims[2] = {(SpriteAnim*)&s_SparkAnim0, (SpriteAnim*)&s_SparkAnim1};
@@ -166,5 +166,5 @@ ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicShardModels[4] = {g_TbreathRockModel, g_TbreathRockModel2, g_TbreathRockModel3, g_TbreathRockModel4};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_PebbleAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicBlast = {
-    g_MagicBlastDome, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+    g_MagicBlastUpperRing, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

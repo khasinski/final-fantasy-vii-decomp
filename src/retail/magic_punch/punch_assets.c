@@ -3,10 +3,10 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_PunchFistModel[] = {
-#include "magic_punch/g_PunchFistModel.inc"
+s32 g_PunchSpikedBallModel[] = {
+#include "magic_punch/g_PunchSpikedBallModel.inc"
 };
 
-s32 g_PunchFistModel2[] = {
-#include "magic_punch/g_PunchFistModel2.inc"
+s32 g_PunchSpikedBallModel2[] = {
+#include "magic_punch/g_PunchSpikedBallModel2.inc"
 };

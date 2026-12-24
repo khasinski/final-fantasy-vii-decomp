@@ -10,10 +10,10 @@ extern u_long g_MagicTim[];
 extern s32 g_MagicMorphLevel;
 extern s32 g_MagicBladeTilt;
 extern s32 g_MagicBeamAngle;
-extern SVECTOR g_MagicSparkPos[4];
-extern s16 g_MagicSparkScales[4];
+extern SVECTOR g_MagicRingPos[4];
+extern s16 g_MagicRingScales[4];
 
-void MagicDrawSky(void);
+void MagicDrawPortal(void);
 void MagicUpdateRain(void);
 void MagicDrawLightning(void);
 void MagicUpdateSwirl(void);
@@ -25,8 +25,8 @@ void MagicUpdateMorph(void);
 void MagicDrawBlade(void);
 void MagicUpdateFade(void);
 void MagicDrawRay(void);
-void MagicDrawSpark(void);
-void MagicDrawPillar(void);
+void MagicDrawRing(void);
+void MagicDrawShockwave(void);
 void MagicDrawGlare(void);
 void MagicDrawSplash(void);
 
@@ -59,7 +59,7 @@ void MagicUpdateAttack(void) {
         // wait
     } else if ((frame -= 5) < 65) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawSky);
+            BattleEffectRegister(MagicDrawPortal);
             BattleEffectRegister(MagicUpdateRain);
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawLightning)];
             child->startFrame = 0;
@@ -160,17 +160,17 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= 15) < 10) {
         if (frame == 0) {
             for (i = 0; i < 4; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-                child->pos = g_MagicSparkPos[i];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+                child->pos = g_MagicRingPos[i];
                 child->rotation.vx = 0;
                 child->rotation.vy = rand() & 0xFFF;
                 child->rotation.vz = 0;
-                child->scale = g_MagicSparkScales[i];
+                child->scale = g_MagicRingScales[i];
             }
         }
     } else if ((frame -= 10) < 30) {
         if (frame == 0) {
-            BattleEffectRegister(MagicDrawPillar);
+            BattleEffectRegister(MagicDrawShockwave);
             g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlare)].pos = effect->pos;
             for (i = 0; i < 20; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSplash)];

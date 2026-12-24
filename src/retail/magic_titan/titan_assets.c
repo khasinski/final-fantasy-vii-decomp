@@ -7,8 +7,8 @@ u_long g_MagicTextures[] = {
 #include "magic_titan/g_MagicTextures.inc"
 };
 
-s32 g_MagicStoneModel[] = {
-#include "magic_titan/g_MagicStoneModel.inc"
+s32 g_MagicGroundModel[] = {
+#include "magic_titan/g_MagicGroundModel.inc"
 };
 
 SVECTOR g_MagicStoneVertices[] = {
@@ -19,12 +19,12 @@ s32 g_TitanPitModel[] = {
 #include "magic_titan/g_TitanPitModel.inc"
 };
 
-s32 g_MagicPlateSize[] = {
-#include "magic_titan/g_MagicPlateSize.inc"
+s32 g_MagicPlateModel[] = {
+#include "magic_titan/g_MagicPlateModel.inc"
 };
 
-s32 g_MagicRim[] = {
-#include "magic_titan/g_MagicRim.inc"
+s32 g_MagicHoleModel[] = {
+#include "magic_titan/g_MagicHoleModel.inc"
 };
 
 s32 g_TitanRockModel[] = {

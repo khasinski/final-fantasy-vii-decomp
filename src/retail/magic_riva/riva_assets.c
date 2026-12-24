@@ -19,8 +19,8 @@ s32 g_RivaWaveBackModel[] = {
 #include "magic_riva/g_RivaWaveBackModel.inc"
 };
 
-s32 g_RivaPulseModel[] = {
-#include "magic_riva/g_RivaPulseModel.inc"
+s32 g_RivaSeaModel[] = {
+#include "magic_riva/g_RivaSeaModel.inc"
 };
 
 s32 g_RivaTidalWaveModel[] = {

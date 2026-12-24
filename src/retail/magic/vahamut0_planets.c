@@ -2,9 +2,9 @@
 #include "vahamut0.h"
 
 // Moves up to its place at the side of the picture and stays there.
-void MagicDrawPlanetA(void) {
+void MagicDrawCrescent(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
-    MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetAPos, 0x2800, 0);
+    MATRIX* mat = MagicSetSpriteMatrix(&g_MagicCrescentPos, 0x2800, 0);
     s32 frame = effect->frame;
     s32 t;
 
@@ -25,16 +25,16 @@ void MagicDrawPlanetA(void) {
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetAModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCrescentModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-// The same for the second, larger and slower planet
-void MagicDrawPlanetB(void) {
+// The same for the sun glow behind the lens flares
+void MagicDrawSunGlow(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
-    MATRIX* mat = MagicSetSpriteMatrix(&g_MagicPlanetBPos, 0x3000, 0);
+    MATRIX* mat = MagicSetSpriteMatrix(&g_MagicSunGlowPos, 0x3000, 0);
     s32 frame = effect->frame;
     s32 t;
 
@@ -55,7 +55,7 @@ void MagicDrawPlanetB(void) {
 
     SetRotMatrix(mat);
     SetTransMatrix(mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetBModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSunGlowModel, &g_cDb->ot[0xFFC], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -115,11 +115,11 @@ void MagicSpawnPlanets(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            BattleEffectRegister(MagicDrawPlanetA);
+            BattleEffectRegister(MagicDrawCrescent);
             g_MagicPlanetStage++;
         }
         if (effect->frame == 6) {
-            BattleEffectRegister(MagicDrawPlanetB);
+            BattleEffectRegister(MagicDrawSunGlow);
             g_MagicPlanetStage++;
         }
         if (effect->frame == 23) {

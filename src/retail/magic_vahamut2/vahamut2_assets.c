@@ -43,16 +43,16 @@ s32 g_Vahamut2RockModel3[] = {
 #include "magic_vahamut2/g_Vahamut2RockModel3.inc"
 };
 
-s32 g_Vahamut2FlareGlowModel[] = {
-#include "magic_vahamut2/g_Vahamut2FlareGlowModel.inc"
+s32 g_Vahamut2FlareTubeModel[] = {
+#include "magic_vahamut2/g_Vahamut2FlareTubeModel.inc"
 };
 
-s32 g_Vahamut2PlanetModel[] = {
-#include "magic_vahamut2/g_Vahamut2PlanetModel.inc"
+s32 g_Vahamut2TerrainPatchModel[] = {
+#include "magic_vahamut2/g_Vahamut2TerrainPatchModel.inc"
 };
 
-s32 g_Vahamut2DiscModel[] = {
-#include "magic_vahamut2/g_Vahamut2DiscModel.inc"
+s32 g_Vahamut2SkyPlaneModel[] = {
+#include "magic_vahamut2/g_Vahamut2SkyPlaneModel.inc"
 };
 
 s32 g_Vahamut2RingModel[] = {

@@ -76,13 +76,13 @@ void MagicSpawnDebrisRocks(void) {
 }
 
 // The turning globe behind the scene while the world is upside down
-void MagicDrawSpinGlobe(void) {
+void MagicDrawSkyDisc(void) {
     TuponEffect* effect = CURRENT_EFFECT;
 
     CompMatrix(&g_MagicView, &g_MagicGlobeMat, g_MagicGlobeWork);
     SetRotMatrix(g_MagicGlobeWork);
     SetTransMatrix(g_MagicGlobeWork);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGlobeModel, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSkyDiscModel, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 120) {

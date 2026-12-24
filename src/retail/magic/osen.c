@@ -6,12 +6,12 @@
 #define SHOT_FRAMES 35
 #define SHOT_FADE_FRAMES 8
 #define VEIL_FRAMES 60
-#define WAVE_FRAMES 50
+#define TUNNEL_FRAMES 50
 #define BAND_PARTS 8
 
 // Of the attack
 #define SHOTS_END_FRAME 12
-#define WAVE_FRAME 30
+#define TUNNEL_FRAME 30
 #define IMPACT_END_FRAME 40
 #define HIT_FRAME 80
 #define ATTACK_FRAMES 100
@@ -20,9 +20,9 @@ extern SpriteRenderDesc g_MagicVeil;
 extern s16 g_MagicVeilLevel;
 extern s32 g_MagicShotFrameCount; // of its animation
 extern SpriteRenderDesc g_MagicShot;
-extern u16 g_MagicWaveLevel;
-extern VECTOR g_MagicWaveScale;
-extern ModelRenderDesc g_MagicWave;
+extern u16 g_MagicTunnelLevel;
+extern VECTOR g_MagicTunnelScale;
+extern ModelRenderDesc g_MagicTunnel;
 
 // A picture that turns in front of the whole scene.
 void MagicDrawVeil(void) {
@@ -125,8 +125,8 @@ void MagicDrawShot(void) {
     }
 }
 
-// Waves that rise in front of the camera.
-void MagicDrawWave(void) {
+// Spinning tunnel in front of the camera.
+void MagicDrawTunnel(void) {
     MagicShotEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
     MATRIX facing; // unused: left over, MagicDrawDrop in bushin2_scene.c turns its model by it
@@ -140,30 +140,30 @@ void MagicDrawWave(void) {
     ReadGeomOffset((long*)&x, (long*)&y);
     SetGeomOffset(160, 100);
 #endif
-    g_MagicWaveScale.vy = effect->frame * 300 + 0x2000;
+    g_MagicTunnelScale.vy = effect->frame * 300 + 0x2000;
     rotation.vx = WAVE_TILT;
     rotation.vy = effect->frame << 4;
     rotation.vz = 0;
     RotMatrix(&rotation, &matrix);
-    ScaleMatrix(&matrix, &g_MagicWaveScale);
+    ScaleMatrix(&matrix, &g_MagicTunnelScale);
     matrix.t[0] = 0;
     matrix.t[1] = WAVE_Y;
     matrix.t[2] = 8000;
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    g_MagicWave.color = g_MagicWaveLevel * 16;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicTunnel.color = g_MagicTunnelLevel * 16;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicTunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
 #ifndef RETAIL_JP
     SetGeomOffset(x, y);
 #endif
     if (!g_BattlePaused) {
         if (effect->frame < 8) {
-            g_MagicWaveLevel++;
+            g_MagicTunnelLevel++;
         }
-        if (effect->frame >= WAVE_FRAMES - 7) {
-            g_MagicWaveLevel--;
+        if (effect->frame >= TUNNEL_FRAMES - 7) {
+            g_MagicTunnelLevel--;
         }
-        if (++effect->frame == WAVE_FRAMES) {
+        if (++effect->frame == TUNNEL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -203,7 +203,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 30 + offset.vz;
         child->phase = 50;
     }
-    if (effect->frame > WAVE_FRAME && effect->frame < IMPACT_END_FRAME) {
+    if (effect->frame > TUNNEL_FRAME && effect->frame < IMPACT_END_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
@@ -219,15 +219,15 @@ void MagicUpdateAttack(void) {
             }
         }
     }
-    if (effect->frame == WAVE_FRAME) {
+    if (effect->frame == TUNNEL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawVeil)];
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 2000;
         child->velocity.vx = child->velocity.vy = child->velocity.vz = 0;
     }
-    if (effect->frame == WAVE_FRAME) {
-        BattleEffectRegister(MagicDrawWave);
+    if (effect->frame == TUNNEL_FRAME) {
+        BattleEffectRegister(MagicDrawTunnel);
     }
     if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

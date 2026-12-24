@@ -5,7 +5,7 @@
 #include "../magic/riva.h"
 
 extern s32 g_MagicSphereModel[];
-extern s32 g_RivaPulseModel[];
+extern s32 g_RivaSeaModel[];
 extern s32 g_RivaWaveModel[];
 extern s32 g_RivaWaveBackModel[];
 extern s32 g_RivaTidalWaveModel[];
@@ -94,8 +94,8 @@ BattleSpriteDesc g_MagicSplash = {
     -24, -24, 128, 0, 48, 48, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 896, 0), getClut(128, 483),
 };
 MATRIX g_MagicSplashMatrix = {0};
-ModelRenderDesc g_MagicPulse = {g_RivaPulseModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicPulseMatrix = {IDENTITY_ROTATION, {0, -200, 0}};
+ModelRenderDesc g_MagicSea = {g_RivaSeaModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicSeaMatrix = {IDENTITY_ROTATION, {0, -200, 0}};
 ModelRenderDesc g_MagicWave = {g_RivaWaveModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicWaveBack = {g_RivaWaveBackModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicWaveRotation1 = {0, 0, 0};

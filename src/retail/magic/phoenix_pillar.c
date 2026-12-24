@@ -53,7 +53,7 @@ void MagicDrawPillar(void) {
     SetRotMatrix(view);
     SetTransMatrix(view);
     SetFarColor(0, 0, 0);
-    g_MagicPillar.model = g_MagicPillarInside;
+    g_MagicPillar.model = g_MagicPillarOutside;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     back = effect->frame;
     rotation->vy = -(back << 7);
@@ -61,7 +61,7 @@ void MagicDrawPillar(void) {
     ScaleMatrix(matrix, scale);
     MulMatrix0(&g_MagicView, matrix, view);
     SetRotMatrix(view);
-    g_MagicPillar.model = g_MagicPillarOutside;
+    g_MagicPillar.model = g_MagicPillarInside;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;

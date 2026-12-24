@@ -254,7 +254,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
     return smooth.next;
 }
 
-void* MagicAddSkyPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
+void* MagicAddPortalPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer) {
     ModelPrimPtr prim;
 
     prim.next = buffer;

@@ -8,7 +8,7 @@ extern SVECTOR g_MagicDustRotation;
 extern SVECTOR g_MagicDustTilt;
 extern VECTOR g_MagicDustScale;
 extern ModelRenderDesc g_MagicRock;
-extern MATRIX g_MagicRimMatrix;
+extern MATRIX g_MagicBurstMatrix;
 extern SVECTOR g_MagicPlateAngles;
 extern MATRIX g_MagicHoleMatrix;
 extern ModelRenderDesc g_MagicPlate;
@@ -97,8 +97,8 @@ void MagicRaiseDust(void) {
     if (!g_BattlePaused) {
         world = &RAISE_WORK->world;
         pos = &RAISE_WORK->pos;
-        points = MODEL_VERTICES(g_MagicRim);
-        count = MODEL_VERTEX_COUNT(g_MagicRim);
+        points = MODEL_VERTICES(g_MagicHoleModel);
+        count = MODEL_VERTEX_COUNT(g_MagicHoleModel);
         RotMatrixYXZ(&g_MagicDustTilt, &RAISE_WORK->matrix);
         RAISE_WORK->matrix.t[0] = effect->pos.vx;
         RAISE_WORK->matrix.t[1] = effect->pos.vy;
@@ -224,15 +224,15 @@ void MagicBurst(void) {
     long* flag = &BURST_WORK->flag;
     MagicTitanEffect* effect = CURRENT_EFFECT;
     MagicTitanEffect* puff;
-    s32* rim = g_MagicRim;
+    s32* rim = g_MagicHoleModel;
     s32 count = MODEL_VERTEX_COUNT(rim);
     SVECTOR* points = MODEL_VERTICES(rim);
     s32 i;
 
-    g_MagicRimMatrix.t[0] = effect->pos.vx;
-    g_MagicRimMatrix.t[1] = effect->pos.vy;
-    g_MagicRimMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_MagicView, &g_MagicRimMatrix, &BURST_WORK->matrix);
+    g_MagicBurstMatrix.t[0] = effect->pos.vx;
+    g_MagicBurstMatrix.t[1] = effect->pos.vy;
+    g_MagicBurstMatrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_MagicView, &g_MagicBurstMatrix, &BURST_WORK->matrix);
     SetRotMatrix(&BURST_WORK->matrix);
     SetTransMatrix(&BURST_WORK->matrix);
     for (i = 0; i < 30; i++) {

@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_tail/g_MagicTexture.inc"
 };
 
-s32 g_TailRingModel[] = {
-#include "magic_tail/g_TailRingModel.inc"
+s32 g_TailFunnelModel[] = {
+#include "magic_tail/g_TailFunnelModel.inc"
 };
 
 s32 g_TailMuzzleGlowModel[] = {

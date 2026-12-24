@@ -31,8 +31,8 @@ s32 g_ReDoRingModel[] = {
 #include "magic_re_do/g_ReDoRingModel.inc"
 };
 
-s32 g_ReDoBurstModel[] = {
-#include "magic_re_do/g_ReDoBurstModel.inc"
+s32 g_ReDoShockRingModel[] = {
+#include "magic_re_do/g_ReDoShockRingModel.inc"
 };
 
 s32 g_ReDoShardModel[] = {

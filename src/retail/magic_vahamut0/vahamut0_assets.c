@@ -27,12 +27,12 @@ s32 g_Vahamut0CloudBModel[] = {
 #include "magic_vahamut0/g_Vahamut0CloudBModel.inc"
 };
 
-s32 g_Vahamut0PlanetAModel[] = {
-#include "magic_vahamut0/g_Vahamut0PlanetAModel.inc"
+s32 g_Vahamut0CrescentModel[] = {
+#include "magic_vahamut0/g_Vahamut0CrescentModel.inc"
 };
 
-s32 g_Vahamut0PlanetBModel[] = {
-#include "magic_vahamut0/g_Vahamut0PlanetBModel.inc"
+s32 g_Vahamut0SunGlowModel[] = {
+#include "magic_vahamut0/g_Vahamut0SunGlowModel.inc"
 };
 
 s32 g_Vahamut0StreakModel[] = {

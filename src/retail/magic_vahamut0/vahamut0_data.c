@@ -11,8 +11,8 @@ typedef struct Vahamut0WaveWork Vahamut0WaveWork; // of vahamut0_wave_sim.c
 extern s32 g_Vahamut0CloudAModel[];
 extern s32 g_Vahamut0CloudBModel[];
 extern s32 g_Vahamut0SkyModel[];
-extern s32 g_Vahamut0PlanetAModel[];
-extern s32 g_Vahamut0PlanetBModel[];
+extern s32 g_Vahamut0CrescentModel[];
+extern s32 g_Vahamut0SunGlowModel[];
 extern SpriteAnim g_Vahamut0LensFlareAnim0;
 extern SpriteAnim g_Vahamut0LensFlareAnim1;
 extern SpriteAnim g_Vahamut0LensFlareAnim2;
@@ -178,14 +178,14 @@ MagicTileDesc g_MagicNebulaTiles[3] = {
 };
 DVECTOR g_MagicNebulaPos[3] = {{200, 900}, {800, 500}, {500, 100}};
 Vahamut0StarWork* g_MagicStarWork = (Vahamut0StarWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicPlanetAModel = {
-    g_Vahamut0PlanetAModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicCrescentModel = {
+    g_Vahamut0CrescentModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicPlanetAPos = {0, 0, 0};
-ModelRenderDesc g_MagicPlanetBModel = {
-    g_Vahamut0PlanetBModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+SVECTOR g_MagicCrescentPos = {0, 0, 0};
+ModelRenderDesc g_MagicSunGlowModel = {
+    g_Vahamut0SunGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicPlanetBPos = {0, 0, 0};
+SVECTOR g_MagicSunGlowPos = {0, 0, 0};
 Vahamut0LensFlare g_MagicLensFlares[5] = {{1, 2000}, {2, 1500}, {4, 1000}, {3, 500}, {4, 200}};
 SpriteRenderDesc g_MagicLensFlareSprite = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 CVECTOR g_MagicLensFlareColor = {128, 128, 128, SPRITE_POLY_TRANS};

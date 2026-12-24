@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_quasar/g_MagicTexture.inc"
 };
 
-s32 g_MagicStormVeilModel[] = {
-#include "magic_quasar/g_MagicStormVeilModel.inc"
+s32 g_MagicStormStarModel[] = {
+#include "magic_quasar/g_MagicStormStarModel.inc"
 };
 
 s32 g_QuasarStormModel[] = {

@@ -8,7 +8,7 @@ extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicRay;
 extern s32 g_MagicGlowModel[];
 extern s32 g_MagicWaveModel[];
-extern s32 g_MagicRingModel[];
+extern s32 g_MagicSphereModel[];
 extern VECTOR g_MagicUp;
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
@@ -181,7 +181,7 @@ void MagicDrawRay(void) {
 }
 
 // A ring that tumbles around the weapon, grows and fades.
-void MagicDrawRing(void) {
+void MagicDrawSphere(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -205,7 +205,7 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->model = g_MagicSphereModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;

@@ -11,24 +11,24 @@ s32 g_NapalmMissileModel[] = {
 #include "magic_napalm/g_NapalmMissileModel.inc"
 };
 
-s32 g_MagicWaveFromModel[] = {
-#include "magic_napalm/g_MagicWaveFromModel.inc"
+s32 g_MagicExplosionFromModel[] = {
+#include "magic_napalm/g_MagicExplosionFromModel.inc"
 };
 
-s32 g_MagicWaveToModel[] = {
-#include "magic_napalm/g_MagicWaveToModel.inc"
+s32 g_MagicExplosionToModel[] = {
+#include "magic_napalm/g_MagicExplosionToModel.inc"
 };
 
-s32 g_MagicWaveModel[] = {
-#include "magic_napalm/g_MagicWaveModel.inc"
+s32 g_MagicExplosionModel[] = {
+#include "magic_napalm/g_MagicExplosionModel.inc"
 };
 
-s32 g_MagicWaveInnerModel[] = {
-#include "magic_napalm/g_MagicWaveInnerModel.inc"
+s32 g_MagicExplosionCrownModel[] = {
+#include "magic_napalm/g_MagicExplosionCrownModel.inc"
 };
 
-s32 g_MagicWaveOuterModel[] = {
-#include "magic_napalm/g_MagicWaveOuterModel.inc"
+s32 g_MagicExplosionDiscModel[] = {
+#include "magic_napalm/g_MagicExplosionDiscModel.inc"
 };
 
 s32 g_NapalmUnusedBurstModel[] = {

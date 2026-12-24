@@ -2,7 +2,7 @@
 // The animations, descriptors and settings of the effect northern, after its pictures and models.
 #include "../magic/effect_data.h"
 
-extern s32 g_NorthernCrystalModel[];
+extern s32 g_NorthernStarModel[];
 
 static SPRITE_ANIM(1) s_FallingLightAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -68,4 +68,4 @@ SpriteAnim* g_MagicAnimations[6] = {
 };
 ModelRenderDesc g_MagicBurst = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicFallingLight = {(SpriteAnim*)&s_FallingLightAnim, {96, 96, 96, SPRITE_POLY}};
-ModelRenderDesc g_MagicCrystal = {g_NorthernCrystalModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicStar = {g_NorthernStarModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

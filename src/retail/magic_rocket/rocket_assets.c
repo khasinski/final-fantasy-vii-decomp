@@ -11,24 +11,24 @@ s32 g_RocketMissileModel[] = {
 #include "magic_rocket/g_RocketMissileModel.inc"
 };
 
-s32 g_MagicWaveFromModel[] = {
-#include "magic_rocket/g_MagicWaveFromModel.inc"
+s32 g_MagicExplosionFromModel[] = {
+#include "magic_rocket/g_MagicExplosionFromModel.inc"
 };
 
-s32 g_MagicWaveToModel[] = {
-#include "magic_rocket/g_MagicWaveToModel.inc"
+s32 g_MagicExplosionToModel[] = {
+#include "magic_rocket/g_MagicExplosionToModel.inc"
 };
 
-s32 g_MagicWaveModel[] = {
-#include "magic_rocket/g_MagicWaveModel.inc"
+s32 g_MagicExplosionModel[] = {
+#include "magic_rocket/g_MagicExplosionModel.inc"
 };
 
-s32 g_MagicWaveInnerModel[] = {
-#include "magic_rocket/g_MagicWaveInnerModel.inc"
+s32 g_MagicExplosionCrownModel[] = {
+#include "magic_rocket/g_MagicExplosionCrownModel.inc"
 };
 
-s32 g_MagicWaveOuterModel[] = {
-#include "magic_rocket/g_MagicWaveOuterModel.inc"
+s32 g_MagicExplosionDiscModel[] = {
+#include "magic_rocket/g_MagicExplosionDiscModel.inc"
 };
 
 s32 g_RocketBlastModel[] = {

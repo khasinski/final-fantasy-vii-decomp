@@ -59,7 +59,7 @@ void MagicUpdatePath(void) {
             BattleQueueTargetImpact(effect->target);
         }
         if (effect->frame == LAUNCH_FRAME + FLIGHT_FRAMES) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawExplosion)];
             child->pos.vx = effect->velocity.vx;
             child->pos.vy = 0;
             child->pos.vz = effect->velocity.vz;

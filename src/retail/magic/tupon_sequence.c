@@ -105,7 +105,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 35) < 25) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawSpinGlobe);
+                BattleEffectRegister(MagicDrawSkyDisc);
             }
             if (frame == 23) {
                 BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);

@@ -5,7 +5,7 @@
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 extern s32 g_PinkBeamModel[];
-extern s32 g_PinkRingModel[];
+extern s32 g_PinkDiscModel[];
 
 // The "sparks" of pink_sparks.c are balls here, and bubbles in awa.
 static SPRITE_ANIM(1) s_BallAnim = {
@@ -40,7 +40,7 @@ VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
 ModelRenderDesc g_MagicBeam = {g_PinkBeamModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicDropSprite = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicDropFrames[2] = {(SpriteAnim*)&s_DiscAnim, (SpriteAnim*)&s_HeartAnim};
-ModelRenderDesc g_MagicRing = {
-    g_PinkRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicDisc = {
+    g_PinkDiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
-SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
+SVECTOR g_MagicDiscRotation = {-0x400, 0, 0};

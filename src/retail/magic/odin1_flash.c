@@ -1,33 +1,33 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "odin1.h"
 
-extern ModelRenderDesc g_MagicSpark;
-extern ModelRenderDesc g_MagicPillar;
-extern MATRIX g_MagicPillarMatrix;
+extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicShockwave;
+extern MATRIX g_MagicShockwaveMatrix;
 extern ModelRenderDesc g_MagicGlare;
-extern ModelRenderDesc g_MagicSky;
-extern MATRIX g_MagicSkyMatrix;
-extern MATRIX* g_MagicSkyView;
+extern ModelRenderDesc g_MagicPortal;
+extern MATRIX g_MagicPortalMatrix;
+extern MATRIX* g_MagicPortalView;
 
-void* MagicAddSkyPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
+void* MagicAddPortalPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
-#define SPARK_WORK ((MatrixScaleWork*)0x1F800000)
+#define RING_WORK ((MatrixScaleWork*)0x1F800000)
 
-// Grows, rises and turns; dark at both ends.
-void MagicDrawSpark(void) {
-    VECTOR* scale = &SPARK_WORK->scale;
-    MATRIX* matrix = &SPARK_WORK->matrix;
+// Ring band that grows, rises and turns; dark at both ends.
+void MagicDrawRing(void) {
+    VECTOR* scale = &RING_WORK->scale;
+    MATRIX* matrix = &RING_WORK->matrix;
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 5) {
-        g_MagicSpark.color = -(frame << 12) / 5 + 0x1000;
+        g_MagicRing.color = -(frame << 12) / 5 + 0x1000;
     } else {
         frame -= 5;
         if (frame < 0) {
-            g_MagicSpark.color = 0;
+            g_MagicRing.color = 0;
         } else if (frame < 5) {
-            g_MagicSpark.color = (frame << 12) / 5;
+            g_MagicRing.color = (frame << 12) / 5;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -43,7 +43,7 @@ void MagicDrawSpark(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->rotation.vy += 128;
@@ -51,18 +51,18 @@ void MagicDrawSpark(void) {
     }
 }
 
-void MagicDrawPillar(void) {
+void MagicDrawShockwave(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 phase;
 
     if (frame < 5) {
-        g_MagicPillar.color = 0;
+        g_MagicShockwave.color = 0;
     } else {
         frame -= 5;
         if (frame < 10) {
-            g_MagicPillar.color = (frame << 12) / 10;
+            g_MagicShockwave.color = (frame << 12) / 10;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -70,12 +70,12 @@ void MagicDrawPillar(void) {
     }
     phase = (effect->frame << 12) / 15;
     phase = phase / 4;
-    g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] =
+    g_MagicShockwaveMatrix.m[0][0] = g_MagicShockwaveMatrix.m[1][1] = g_MagicShockwaveMatrix.m[2][2] =
         rsin(phase) * 3;
-    CompMatrix(&g_MagicView, &g_MagicPillarMatrix, matrix);
+    CompMatrix(&g_MagicView, &g_MagicShockwaveMatrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicShockwave, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -106,8 +106,8 @@ void MagicDrawGlare(void) {
     }
 }
 
-// The sky comes up over the stage and goes back down.
-void MagicDrawSky(void) {
+// The dark circular portal opens behind Odin and closes again.
+void MagicDrawPortal(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 ratio;
@@ -131,12 +131,12 @@ void MagicDrawSky(void) {
             }
         }
     }
-    g_MagicSkyMatrix.m[0][0] = g_MagicSkyMatrix.m[1][1] = g_MagicSkyMatrix.m[2][2] = scale;
-    CompMatrix(&g_MagicView, &g_MagicSkyMatrix, g_MagicSkyView);
-    SetRotMatrix(g_MagicSkyView);
-    SetTransMatrix(g_MagicSkyView);
+    g_MagicPortalMatrix.m[0][0] = g_MagicPortalMatrix.m[1][1] = g_MagicPortalMatrix.m[2][2] = scale;
+    CompMatrix(&g_MagicView, &g_MagicPortalMatrix, g_MagicPortalView);
+    SetRotMatrix(g_MagicPortalView);
+    SetTransMatrix(g_MagicPortalView);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = MagicAddSkyPrims(&g_MagicSky, (u_long*)g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = MagicAddPortalPrims(&g_MagicPortal, (u_long*)g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

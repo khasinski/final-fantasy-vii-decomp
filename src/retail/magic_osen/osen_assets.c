@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_osen/g_MagicTexture.inc"
 };
 
-s32 g_OsenWaveModel[] = {
-#include "magic_osen/g_OsenWaveModel.inc"
+s32 g_OsenTunnelModel[] = {
+#include "magic_osen/g_OsenTunnelModel.inc"
 };

@@ -22,7 +22,7 @@ typedef struct {
 
 extern MagicSleepEffect g_BattleEffectSlots[];
 
-void MagicDrawMoon(void);
+void MagicDrawStar(void);
 void MagicUpdateSparks(void);
 void MagicSpawnMoon(s32 target, s32 caster);
 

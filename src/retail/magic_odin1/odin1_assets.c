@@ -15,16 +15,16 @@ s32 g_MagicCoreModel[] = {
 #include "magic_odin1/g_MagicCoreModel.inc"
 };
 
-s32 g_Odin1SparkModel[] = {
-#include "magic_odin1/g_Odin1SparkModel.inc"
+s32 g_Odin1RingModel[] = {
+#include "magic_odin1/g_Odin1RingModel.inc"
 };
 
 s32 g_Odin1GlareModel[] = {
 #include "magic_odin1/g_Odin1GlareModel.inc"
 };
 
-s32 g_Odin1PillarModel[] = {
-#include "magic_odin1/g_Odin1PillarModel.inc"
+s32 g_Odin1ShockwaveModel[] = {
+#include "magic_odin1/g_Odin1ShockwaveModel.inc"
 };
 
 SVECTOR g_MagicShellShape[] = {
@@ -35,8 +35,8 @@ SVECTOR g_MagicCoreShape[] = {
 #include "magic_odin1/g_MagicCoreShape.inc"
 };
 
-s32 g_Odin1SkyModel[] = {
-#include "magic_odin1/g_Odin1SkyModel.inc"
+s32 g_Odin1PortalModel[] = {
+#include "magic_odin1/g_Odin1PortalModel.inc"
 };
 
 s32 g_Odin1SpearModel[] = {

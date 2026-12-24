@@ -5,7 +5,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
-extern s32 g_SouthernCrystalModel[];
+extern s32 g_SouthernStarModel[];
 
 static SPRITE_ANIM(1) s_FallingLightAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -48,4 +48,4 @@ SpriteAnim* g_MagicAnimations[6] = {
 };
 ModelRenderDesc g_MagicBurst = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicFallingLight = {(SpriteAnim*)&s_FallingLightAnim, {96, 96, 96, SPRITE_POLY}};
-ModelRenderDesc g_MagicCrystal = {g_SouthernCrystalModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicStar = {g_SouthernStarModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

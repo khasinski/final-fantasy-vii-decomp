@@ -22,8 +22,8 @@ extern ModelRenderDesc g_MagicSky;
 extern SVECTOR g_MagicSkyAngle;
 extern ModelRenderDesc g_MagicGlow;
 extern ModelRenderDesc g_MagicRing;
-extern ModelRenderDesc g_MagicWave;
-extern MagicWaveWork* g_MagicWaveWork;
+extern ModelRenderDesc g_MagicBurstSphere;
+extern MagicWaveWork* g_MagicBurstSphereWork;
 extern SpriteAnim* g_MagicBlastFrames[];
 extern SpriteRenderDesc g_MagicBlast;
 
@@ -230,30 +230,30 @@ void MagicDrawRing(void) {
     }
 }
 
-void MagicDrawWave(void) {
+void MagicDrawBurstSphere(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < 15) {
         SetFarColor(255, 128, 0);
-        g_MagicWave.color = -(frame << 12) / 15 + 0x1000;
+        g_MagicBurstSphere.color = -(frame << 12) / 15 + 0x1000;
     } else if ((frame -= 15) < 10) {
         SetFarColor(0, 0, 0);
-        g_MagicWave.color = (frame << 12) / 10;
+        g_MagicBurstSphere.color = (frame << 12) / 10;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
-    MagicSetRotation(&effect->rot, &g_MagicWaveWork->matrix);
-    g_MagicWaveWork->matrix.t[0] = effect->pos.vx;
-    g_MagicWaveWork->matrix.t[1] = effect->pos.vy;
-    g_MagicWaveWork->matrix.t[2] = effect->pos.vz;
-    g_MagicWaveWork->scale.vx = g_MagicWaveWork->scale.vy = g_MagicWaveWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicWaveWork->matrix, &g_MagicWaveWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicWaveWork->matrix, &g_MagicWaveWork->matrix);
-    SetRotMatrix(&g_MagicWaveWork->matrix);
-    SetTransMatrix(&g_MagicWaveWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_BattlePrim);
+    MagicSetRotation(&effect->rot, &g_MagicBurstSphereWork->matrix);
+    g_MagicBurstSphereWork->matrix.t[0] = effect->pos.vx;
+    g_MagicBurstSphereWork->matrix.t[1] = effect->pos.vy;
+    g_MagicBurstSphereWork->matrix.t[2] = effect->pos.vz;
+    g_MagicBurstSphereWork->scale.vx = g_MagicBurstSphereWork->scale.vy = g_MagicBurstSphereWork->scale.vz = effect->scale;
+    ScaleMatrix(&g_MagicBurstSphereWork->matrix, &g_MagicBurstSphereWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicBurstSphereWork->matrix, &g_MagicBurstSphereWork->matrix);
+    SetRotMatrix(&g_MagicBurstSphereWork->matrix);
+    SetTransMatrix(&g_MagicBurstSphereWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicBurstSphere, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->scale += effect->growth;
         effect->growth = effect->growth * 15 >> 4;

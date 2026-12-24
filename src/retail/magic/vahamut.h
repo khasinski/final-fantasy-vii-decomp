@@ -32,7 +32,7 @@ void MagicDrawCharge(void);
 void MagicSpawnChargeLines(void);
 void MagicDrawBeam(void);
 void MagicSpawnBlasts(void);
-void MagicDrawWave(void);
+void MagicDrawBurstSphere(void);
 void MagicDrawRing(void);
 void MagicDrawGlow(void);
 

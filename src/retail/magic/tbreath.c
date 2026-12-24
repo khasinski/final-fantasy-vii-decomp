@@ -1,12 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tbreath.h"
 
-extern ModelRenderDesc g_MagicPillar;
-extern s32 g_MagicPillarOuter[];
-extern s32 g_MagicPillarInner[];
+extern ModelRenderDesc g_MagicBurst;
+extern s32 g_MagicBurstDomeModel[];
+extern s32 g_MagicBurstRingModel[];
 extern SpriteRenderDesc g_MagicPillarGlow;
 extern s32 g_MagicPillarLevel;
-extern VECTOR g_MagicPillarScale;
+extern VECTOR g_MagicBurstScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteAnim* g_MagicSparkAnims[2];
 extern ModelRenderDesc g_MagicBall;
@@ -19,7 +19,7 @@ extern VECTOR g_MagicBallScale;
 
 void MagicDrawBolt(void);
 
-void MagicDrawPillar(void) {
+void MagicDrawBurst(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
@@ -29,19 +29,19 @@ void MagicDrawPillar(void) {
     angles.vx = angles.vz = 0;
     angles.vy = effect->frame << 6;
     RotMatrixYXZ(&angles, &world);
-    g_MagicPillarScale.vx = g_MagicPillarScale.vy = g_MagicPillarScale.vz = effect->frame * 600;
-    ScaleMatrix(&world, &g_MagicPillarScale);
+    g_MagicBurstScale.vx = g_MagicBurstScale.vy = g_MagicBurstScale.vz = effect->frame * 600;
+    ScaleMatrix(&world, &g_MagicBurstScale);
     world.t[0] = effect->pos.vx;
     world.t[1] = effect->pos.vy;
     world.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicPillar.color = g_MagicPillarLevel * 0x80 / 8;
-    g_MagicPillar.model = g_MagicPillarOuter;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicPillar.model = g_MagicPillarInner;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBurst.color = g_MagicPillarLevel * 0x80 / 8;
+    g_MagicBurst.model = g_MagicBurstDomeModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBurst.model = g_MagicBurstRingModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->frame % 2 * 0x400 + 0x1000), 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPillarGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {

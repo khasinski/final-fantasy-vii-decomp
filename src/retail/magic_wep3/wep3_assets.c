@@ -15,6 +15,6 @@ s32 g_MagicWaveModel[] = {
 #include "magic_wep3/g_MagicWaveModel.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_wep3/g_MagicRingModel.inc"
+s32 g_MagicSphereModel[] = {
+#include "magic_wep3/g_MagicSphereModel.inc"
 };

@@ -15,14 +15,14 @@ s32 g_MagicSpiritModel[] = {
 #include "magic_satan/g_MagicSpiritModel.inc"
 };
 
-s32 g_MagicTerrainModel[] = {
-#include "magic_satan/g_MagicTerrainModel.inc"
+s32 g_MagicSkullModel[] = {
+#include "magic_satan/g_MagicSkullModel.inc"
 };
 
-s32 g_MagicTerrainOpenModel[] = {
-#include "magic_satan/g_MagicTerrainOpenModel.inc"
+s32 g_MagicSkullOpenModel[] = {
+#include "magic_satan/g_MagicSkullOpenModel.inc"
 };
 
-s32 g_MagicTerrainRestModel[] = {
-#include "magic_satan/g_MagicTerrainRestModel.inc"
+s32 g_MagicSkullRestModel[] = {
+#include "magic_satan/g_MagicSkullRestModel.inc"
 };

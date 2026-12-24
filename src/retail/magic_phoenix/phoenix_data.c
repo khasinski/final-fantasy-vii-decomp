@@ -12,10 +12,10 @@ typedef struct MagicWork MagicWork;
 extern u_long g_MagicTextures[];
 extern SpriteAnim g_MagicSparkleFrames;
 extern SpriteAnim g_PhoenixBallAnim;
-extern s32 g_MagicPillarInside[];
-extern s32 g_PhoenixGlowModel[];
-extern s32 g_PhoenixBirdModel[];
-extern s32 g_PhoenixBirdHeadModel[];
+extern s32 g_MagicPillarOutside[];
+extern s32 g_PhoenixRainbowRingModel[];
+extern s32 g_PhoenixTunnelInnerModel[];
+extern s32 g_PhoenixTunnelOuterModel[];
 extern SpriteAnim g_PhoenixLightAnim;
 extern s32 g_PhoenixHaloModel[];
 
@@ -80,24 +80,24 @@ s16 g_MagicCameraScriptB[] = {
 MATRIX g_MagicSpriteMatrix = {0};
 SpriteRenderDesc g_MagicSparkle = {&g_MagicSparkleFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBall = {&g_PhoenixBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicPillar = {g_MagicPillarInside, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicPillar = {g_MagicPillarOutside, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicEmber = {&g_PhoenixBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicFeatherCorners[4] = {{-100, -1000, 0}, {100, -1000, 0}, {-100, 0, 0}, {100, 0, 0}};
 // not used
 CVECTOR g_MagicFeatherColor = {128, 128, 64, PRIM_POLY_F4 | PRIM_TRANS};
 s32 g_MagicFeatherAngle = 0;
-ModelRenderDesc g_MagicGlow = {
-    g_PhoenixGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicRainbowRing = {
+    g_PhoenixRainbowRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ModelRenderDesc g_MagicBird = {
-    g_PhoenixBirdModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicTunnelInner = {
+    g_PhoenixTunnelInnerModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ModelRenderDesc g_MagicBirdHead = {
-    g_PhoenixBirdHeadModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicTunnelOuter = {
+    g_PhoenixTunnelOuterModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-VECTOR g_MagicBirdScale = {0x4000, 0x4000, 0x6000};
-SVECTOR g_MagicBirdAngles = {-128, 0, 0};
-SVECTOR g_MagicBirdStep = {0, 0, 0x600};
+VECTOR g_MagicTunnelScale = {0x4000, 0x4000, 0x6000};
+SVECTOR g_MagicTunnelAngles = {-128, 0, 0};
+SVECTOR g_MagicTunnelStep = {0, 0, 0x600};
 SVECTOR g_MagicRayPoints[3] = {{-50, -3000, 0}, {50, -3000, 0}, {0, 0, 0}};
 s32 g_MagicRayAngle = 0;
 SpriteRenderDesc g_MagicLight = {&g_PhoenixLightAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

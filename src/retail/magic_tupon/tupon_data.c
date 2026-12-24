@@ -11,7 +11,7 @@ typedef struct TuponHoleWork TuponHoleWork;
 typedef struct TuponTubeDrawWork TuponTubeDrawWork;
 typedef struct TuponTubeSwayWork TuponTubeSwayWork;
 
-extern s32 g_TuponDustModel[];
+extern s32 g_TuponSpiralModel[];
 extern s32 g_TuponWhirlModel[];
 extern s32 g_TuponFlareModel[];
 extern SpriteAnim g_TuponCloudAnim0;
@@ -33,7 +33,7 @@ extern SpriteAnim g_TuponCloudAnim15;
 extern s32 g_TuponDebrisModel[];
 extern s32 g_TuponDebrisModel2[];
 extern s32 g_TuponDebrisModel3[];
-extern s32 g_TuponGlobeModel[];
+extern s32 g_TuponSkyDiscModel[];
 
 MATRIX g_MagicPlace = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
@@ -109,8 +109,8 @@ CVECTOR g_MagicFarColors[6] = {
     {0, 144, 144, 0},
     {160, 0, 160, 0},
 };
-ModelRenderDesc g_MagicDustModel = {
-    g_TuponDustModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicSpiralModel = {
+    g_TuponSpiralModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ModelWork* g_MagicDustWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicWhirlModel = {
@@ -158,7 +158,7 @@ RECT g_MagicWaveRect = {896, 0, 128, 127};
 ModelRenderDesc g_MagicDebrisModel = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicDebrisModels[3] = {g_TuponDebrisModel, g_TuponDebrisModel2, g_TuponDebrisModel3};
 ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicGlobeModel = {g_TuponGlobeModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicSkyDiscModel = {g_TuponSkyDiscModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGlobeMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, -20000, 7000}};
 MATRIX* g_MagicGlobeWork = (MATRIX*)getScratchAddr(0);
 TuponFlipWork* g_MagicFlipWork = (TuponFlipWork*)getScratchAddr(0);

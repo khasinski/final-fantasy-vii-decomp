@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_q_shu/g_MagicTexture.inc"
 };
 
-s32 g_QShuOrbModel[] = {
-#include "magic_q_shu/g_QShuOrbModel.inc"
+s32 g_QShuCapModel[] = {
+#include "magic_q_shu/g_QShuCapModel.inc"
 };

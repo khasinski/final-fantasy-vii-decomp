@@ -15,14 +15,14 @@ enum { GROUND_RISE, GROUND_GLOW, GROUND_OPEN, GROUND_SPIRITS, GROUND_BREAK, GROU
 
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
-extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];
-extern SVECTOR g_MagicTerrainOpen[TERRAIN_VERTICES]; // the face with its mouth open
-extern SVECTOR g_MagicTerrainDiff[TERRAIN_VERTICES];
+extern SVECTOR g_MagicSkullRest[TERRAIN_VERTICES];
+extern SVECTOR g_MagicSkullOpen[TERRAIN_VERTICES]; // the face with its mouth open
+extern SVECTOR g_MagicSkullDiff[TERRAIN_VERTICES];
 extern RECT g_MagicGroundRect;
 extern s16 g_MagicCameraScript[];
 
-void MagicCopyTerrainVerts(SVECTOR* src);
-void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
+void MagicCopySkullVerts(SVECTOR* src);
+void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out);
 void MagicInitSatanSpirits(void);
 void MagicInitSatanQueues(void);
 
@@ -37,7 +37,7 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
     BattleModelSub* root;
     SVECTOR* pos;
 
-    work->model = g_MagicTerrainModel;
+    work->model = g_MagicSkullModel;
     work->flags = g_MagicSceneFlipped;
     if (g_MagicSceneFlipped) {
         left = g_MagicGroundMatrix.t[0] - GRID_LEFT;
@@ -137,8 +137,8 @@ void MagicUpdateGround(void) {
                 PLAY_TARGET_SOUND(331);
             }
             weight = effect->timer << 8;
-            MagicCopyTerrainVerts(g_MagicTerrainRest);
-            gteMIMefunc(g_MagicTerrainVerts, g_MagicTerrainDiff, TERRAIN_VERTICES, weight);
+            MagicCopySkullVerts(g_MagicSkullRest);
+            gteMIMefunc(g_MagicSkullVerts, g_MagicSkullDiff, TERRAIN_VERTICES, weight);
             if (effect->timer < OPEN_FRAMES) {
                 break;
             }
@@ -201,7 +201,7 @@ void MagicUpdateGround(void) {
     scale.vx = scale.vz = 0x1000;
     scale.vy = height;
     ScaleMatrix(&m, &scale);
-    work->model = g_MagicTerrainModel;
+    work->model = g_MagicSkullModel;
     work->otLen = 12;
     work->ot = (u_long*)g_cDb->ot;
     work->prim = g_MagicPrimBuffer;
@@ -335,12 +335,12 @@ void MagicInitSatanScene(void) {
         g_MagicModelFlags[i] = g_BattleModels[i].specialFlags;
     }
     work = (GroundWork*)0x1F800000;
-    work->model = g_MagicTerrainModel;
+    work->model = g_MagicSkullModel;
     MagicSortGround(work);
-    MagicDiffTerrainVerts(MODEL_VERTICES(g_MagicTerrainModel), g_MagicTerrainOpen, g_MagicTerrainDiff);
+    MagicDiffSkullVerts(MODEL_VERTICES(g_MagicSkullModel), g_MagicSkullOpen, g_MagicSkullDiff);
     MagicInitSatanSpirits();
     MagicInitSatanQueues();
-    work->ot = (u_long*)g_MagicTerrainOpen;
+    work->ot = (u_long*)g_MagicSkullOpen;
     MagicBreakGround(work);
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicGroundMatrix, g_MagicCasterIndex);
 }

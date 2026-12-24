@@ -10,7 +10,7 @@
 #define GRID_SQUARE 512
 #define GRID_LEFT 2184
 #define GRID_BACK 3696
-#define GRID_FACES 1042 // 2 * 521 faces of g_MagicTerrainModel (440 FT3 + 81 FT4)
+#define GRID_FACES 1042 // 2 * 521 faces of g_MagicSkullModel (440 FT3 + 81 FT4)
 #define GRID_END ((GridFace*)1)
 
 typedef struct GridFace {

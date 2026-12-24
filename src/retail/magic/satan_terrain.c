@@ -2,15 +2,15 @@
 #include "satan.h"
 #include "satan_ground.h"
 
-void MagicCopyTerrainVerts(SVECTOR* src) {
+void MagicCopySkullVerts(SVECTOR* src) {
     s32 i;
 
     for (i = 0; i < TERRAIN_VERTICES; i++) {
-        g_MagicTerrainVerts[i] = src[i];
+        g_MagicSkullVerts[i] = src[i];
     }
 }
 
-void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
+void MagicDiffSkullVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
     s32 i;
 
     for (i = 0; i < TERRAIN_VERTICES; i++) {
@@ -23,7 +23,7 @@ void MagicDiffTerrainVerts(SVECTOR* a, SVECTOR* b, SVECTOR* out) {
 void MagicDrawSatanTerrain(void) {
     ModelRenderDesc* desc = SCRATCH_MODEL;
 
-    desc->model = g_MagicTerrainModel;
+    desc->model = g_MagicSkullModel;
     desc->flags = MODEL_DEPTH_CUE;
     desc->uvOffset = 0;
     desc->color = 0;
@@ -33,7 +33,7 @@ void MagicDrawSatanTerrain(void) {
 }
 
 void MagicDrawSatanTerrainCustom(GroundWork* work, s32 depth) {
-    work->model = g_MagicTerrainModel;
+    work->model = g_MagicSkullModel;
     work->otLen = 12;
     work->flags = 0;
     work->ot = g_cDb->ot;

@@ -54,5 +54,5 @@ SpriteRenderDesc g_MagicFlame = {(SpriteAnim*)&s_FlameAnim, {128, 128, 128, SPRI
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {g_RocketBlastModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-s16 g_MagicWaveLevel = 8;
-ModelRenderDesc g_MagicWave = {g_MagicWaveModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
+s16 g_MagicExplosionLevel = 8;
+ModelRenderDesc g_MagicExplosion = {g_MagicExplosionModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};

@@ -4,7 +4,7 @@
 extern SpriteRenderDesc g_MagicSpark;
 extern ModelRenderDesc g_MagicPillar;
 extern SVECTOR g_MagicPillarRotation;
-extern s32 g_MagicInnerPillar[];
+extern s32 g_MagicPillarFan[];
 extern s32 g_MagicOuterPillar[];
 
 void MagicDrawSpark(void) {
@@ -44,7 +44,7 @@ void MagicDrawPillar(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicPillar.color = effect->frame * 409;
-    g_MagicPillar.model = g_MagicInnerPillar;
+    g_MagicPillar.model = g_MagicPillarFan;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicPillar.model = g_MagicOuterPillar;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);

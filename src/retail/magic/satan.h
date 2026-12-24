@@ -71,8 +71,8 @@ extern SatanQueue g_MagicQueues[SATAN_SPIRITS];
 extern s32 g_MagicSpiritCount;
 extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
 extern SatanPath g_MagicPaths[SATAN_SPIRITS];
-extern s32 g_MagicTerrainModel[];
-extern SVECTOR g_MagicTerrainVerts[TERRAIN_VERTICES];
+extern s32 g_MagicSkullModel[];
+extern SVECTOR g_MagicSkullVerts[TERRAIN_VERTICES];
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCasterIndex;
 // Flags of the scene, for g_MagicFlags. The camera and the functions that wait see them too.

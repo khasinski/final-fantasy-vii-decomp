@@ -6,7 +6,7 @@ extern VECTOR g_MagicStormScale;
 extern ModelRenderDesc g_MagicStorm;
 extern s32* g_MagicStormModels[10];
 extern s32 g_MagicStormGlowModel[];
-extern s32 g_MagicStormVeilModel[];
+extern s32 g_MagicStormStarModel[];
 
 // Puts the storm at the effect, turned by "rotation".
 #define SET_STORM_VIEW()                                                                                               \
@@ -50,7 +50,7 @@ void MagicDrawStorm(void) {
     SetFarColor(0, 0, 0);
     g_MagicStorm.color = 0x1000 - g_MagicStormLevel * 0x200;
     g_MagicStorm.flags = MODEL_DEPTH_CUE;
-    g_MagicStorm.model = g_MagicStormVeilModel;
+    g_MagicStorm.model = g_MagicStormStarModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicStorm, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 8) {

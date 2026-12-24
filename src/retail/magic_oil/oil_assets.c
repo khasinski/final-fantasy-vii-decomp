@@ -11,34 +11,34 @@ s32 g_OilJetModel[] = {
 #include "magic_oil/g_OilJetModel.inc"
 };
 
-s32 g_OilPuddleModel1[] = {
-#include "magic_oil/g_OilPuddleModel1.inc"
+s32 g_OilFlameModel1[] = {
+#include "magic_oil/g_OilFlameModel1.inc"
 };
 
-s32 g_OilPuddleModel2[] = {
-#include "magic_oil/g_OilPuddleModel2.inc"
+s32 g_OilFlameModel2[] = {
+#include "magic_oil/g_OilFlameModel2.inc"
 };
 
-s32 g_OilPuddleModel3[] = {
-#include "magic_oil/g_OilPuddleModel3.inc"
+s32 g_OilFlameModel3[] = {
+#include "magic_oil/g_OilFlameModel3.inc"
 };
 
-s32 g_OilPuddleModel4[] = {
-#include "magic_oil/g_OilPuddleModel4.inc"
+s32 g_OilFlameModel4[] = {
+#include "magic_oil/g_OilFlameModel4.inc"
 };
 
-s32 g_OilPuddleModel5[] = {
-#include "magic_oil/g_OilPuddleModel5.inc"
+s32 g_OilFlameModel5[] = {
+#include "magic_oil/g_OilFlameModel5.inc"
 };
 
-s32 g_OilPuddleModel6[] = {
-#include "magic_oil/g_OilPuddleModel6.inc"
+s32 g_OilFlameModel6[] = {
+#include "magic_oil/g_OilFlameModel6.inc"
 };
 
-s32 g_OilPuddleModel7[] = {
-#include "magic_oil/g_OilPuddleModel7.inc"
+s32 g_OilFlameModel7[] = {
+#include "magic_oil/g_OilFlameModel7.inc"
 };
 
-s32 g_OilPuddleModel8[] = {
-#include "magic_oil/g_OilPuddleModel8.inc"
+s32 g_OilFlameModel8[] = {
+#include "magic_oil/g_OilFlameModel8.inc"
 };
