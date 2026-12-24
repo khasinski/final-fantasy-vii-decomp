@@ -67,7 +67,7 @@ void DRAW_ROCK(void) {
         ROCK_WORK->view = g_BattleWorldView.m;
         ROCK_WORK->scale.vx = ROCK_WORK->scale.vy = ROCK_WORK->scale.vz = size;
         ROCK_WORK->pos = effect->pos;
-        g_MagicPrimBuffer = MagicAddRock(ROCK_WORK, effect->frame - BREAK_FRAME);
+        g_MagicPrimBuffer = MagicAddShards(ROCK_WORK, effect->frame - BREAK_FRAME);
     }
     if (effect->frame >= LAST_FRAME) {
         effect->startFrame = EFFECT_DONE;

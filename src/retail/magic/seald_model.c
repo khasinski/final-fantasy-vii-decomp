@@ -94,15 +94,9 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
             SHARD.offset.vy -= SHARD.velocity.vy;
             SHARD.offset.vz -= SHARD.velocity.vz;
         }
-        work->vertices[0].vx += x;
-        work->vertices[0].vy += y;
-        work->vertices[0].vz += z;
-        work->vertices[1].vx += x;
-        work->vertices[1].vy += y;
-        work->vertices[1].vz += z;
-        work->vertices[2].vx += x;
-        work->vertices[2].vy += y;
-        work->vertices[2].vz += z;
+        MOVE_VERTEX(0);
+        MOVE_VERTEX(1);
+        MOVE_VERTEX(2);
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setPolyFT3(prim);

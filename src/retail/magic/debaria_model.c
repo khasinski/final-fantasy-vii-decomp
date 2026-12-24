@@ -22,37 +22,16 @@ static ModelFaceG3* BreakFaces(ShardWork* work, u8* pool, s32* list) {
     s32 z;
 
     for (; i < count; faces++, face++, i++) {
-        vertex = MODEL_VERTEX(pool, (u16)face->v0);
-        x = vertex->vx;
-        y = vertex->vy;
-        z = vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v1);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        vertex = MODEL_VERTEX(pool, (u16)face->v2);
-        x += vertex->vx;
-        y += vertex->vy;
-        z += vertex->vz;
-        SHARD.center.vx = x / 3;
-        SHARD.center.vy = y / 3;
+        FACE_SUM_3(face);
+        SHARD.pos.vx = x / 3;
+        SHARD.pos.vy = y / 3;
         z /= 3;
-        SHARD.center.vz = z;
+        SHARD.pos.vz = z;
         z = z * z / falloff;
-        SHARD.center.pad = 10 - z;
-        SHARD.angle.vx = SHARD.angle.vy = SHARD.angle.vz = SHARD.angle.pad = 0;
+        SHARD.pos.pad = 10 - z;
+        SHARD.rotation.vx = SHARD.rotation.vy = SHARD.rotation.vz = SHARD.rotation.pad = 0;
         random = rand();
-        if (random & 0x800) {
-            SHARD.spinX = (random & 7) * 12;
-        } else {
-            SHARD.spinX = -((random & 7) * 12);
-        }
-        SHARD.distance = 0;
-        if (random & 0x204080) {
-            SHARD.spinZ = ((random >> 3) & 7) * 12;
-        } else {
-            SHARD.spinZ = -(((random >> 3) & 7) * 12);
-        }
+        SET_SPIN(SHARD, random, 12);
         SHARD.speed = (z + 8) * ((random & 3) + 8);
     }
     work->faces = faces;
@@ -80,53 +59,31 @@ static ModelFaceG3* AddShards(ShardWork* work, u8* pool, s32* list, s32 frame) {
     s32 fade;
 
     for (; i < count; i++, faces++, face++) {
-        if (SHARD.angle.pad < SHARD_FRAMES && SHARD.center.pad < frame) {
-            work->center = SHARD.center;
-            work->vertices[0] = *MODEL_VERTEX(pool, (u16)face->v0);
-            work->vertices[0].vx -= work->center.vx;
-            work->vertices[0].vy -= work->center.vy;
-            work->vertices[0].vz -= work->center.vz;
-            work->vertices[1] = *MODEL_VERTEX(pool, (u16)face->v1);
-            work->vertices[1].vx -= work->center.vx;
-            work->vertices[1].vy -= work->center.vy;
-            work->vertices[1].vz -= work->center.vz;
-            work->vertices[2] = *MODEL_VERTEX(pool, (u16)face->v2);
-            work->vertices[2].vx -= work->center.vx;
-            work->vertices[2].vy -= work->center.vy;
-            work->vertices[2].vz -= work->center.vz;
-            work->local.t[0] = work->center.vx;
-            work->local.t[1] = work->center.vy;
-            work->local.t[2] = work->center.vz;
-            if (SHARD.center.pad < frame) {
-                work->local.t[2] = SHARD.distance + work->local.t[2];
+        if (SHARD.rotation.pad < SHARD_FRAMES && SHARD.pos.pad < frame) {
+            work->middle = SHARD.pos;
+            SET_VERTEX(0, face->v0);
+            SET_VERTEX(1, face->v1);
+            SET_VERTEX(2, face->v2);
+            work->local.t[0] = work->middle.vx;
+            work->local.t[1] = work->middle.vy;
+            work->local.t[2] = work->middle.vz;
+            if (SHARD.pos.pad < frame) {
+                work->local.t[2] = SHARD.height + work->local.t[2];
                 if (!g_BattlePaused) {
-                    SHARD.angle.vx += SHARD.spinX;
-                    SHARD.angle.vz += SHARD.spinZ;
-                    SHARD.distance += SHARD.speed;
-                    SHARD.angle.pad++;
+                    SHARD.rotation.vx += SHARD.spinX;
+                    SHARD.rotation.vz += SHARD.spinZ;
+                    SHARD.height += SHARD.speed;
+                    SHARD.rotation.pad++;
                 }
             }
-            MagicRotMatrix(&SHARD.angle, &work->local, &work->scale);
-            gte_SetRotMatrix(&work->view);
-            gte_ldclmv(&work->local.m[0][0]);
-            gte_rtir();
-            gte_stclmv(&work->local.m[0][0]);
-            gte_ldclmv(&work->local.m[0][1]);
-            gte_rtir();
-            gte_stclmv(&work->local.m[0][1]);
-            gte_ldclmv(&work->local.m[0][2]);
-            gte_rtir();
-            gte_stclmv(&work->local.m[0][2]);
-            gte_SetTransMatrix(&work->view);
-            gte_ldlv0(&work->local.t);
-            gte_rt();
-            gte_stlvl(&work->local.t);
+            MagicRotMatrix(&SHARD.rotation, &work->local, &work->scale);
+            gte_CompMatrix(&work->view, &work->local, &work->local);
             gte_SetRotMatrix(&work->local);
             gte_SetTransMatrix(&work->local);
             gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
             gte_rtpt();
             setPolyG3(prim);
-            fade = g_MagicShardFade[SHARD.angle.pad];
+            fade = g_MagicShardFade[SHARD.rotation.pad];
             gte_nclip();
             gte_stopz(&work->opz);
             gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);

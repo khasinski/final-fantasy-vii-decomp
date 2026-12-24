@@ -2,21 +2,11 @@
 #define MAGIC_SATAN_GROUND_H
 
 #include "effect.h"
-#include "model_prims.h"
+#include "shards.h"
 
 // The piece of ground that rises under the targets as a face and breaks up.
 #define SHARD_FADE_START 4
 #define SHARD_LIFE 12
-
-// One face of the ground, thrown up on its own.
-typedef struct {
-    SVECTOR pos;      // pad: when it goes, the lower the later
-    SVECTOR rotation; // pad: how long it has been flying
-    s16 spinX;
-    s16 height;
-    s16 spinZ;
-    s16 speed;
-} MagicShard;
 
 #define GROUND_BOTH_SIDES 1
 #define GROUND_FADE_TO_GREY 2 // else to the far colour

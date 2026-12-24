@@ -2,7 +2,7 @@
 #define MAGIC_QUEIG_H
 
 #include "effect.h"
-#include "model_prims.h"
+#include "shards.h"
 
 #define ROCK_RADIUS 1450
 
@@ -24,16 +24,6 @@ typedef struct {
 } MagicBreakEffect;
 
 #define ROCK_VERTICES 97
-
-// One face of the rock, falling on its own.
-typedef struct {
-    SVECTOR pos;      // pad: when it goes, the higher the later
-    SVECTOR rotation; // pad: how long it has been falling
-    s16 spinX;
-    s16 height;
-    s16 spinZ;
-    s16 speed;
-} MagicShard;
 
 // The renderer's variables, in the scratchpad.
 typedef struct {
@@ -70,7 +60,7 @@ extern SVECTOR g_MagicRockChange[ROCK_VERTICES];
 extern s32 g_MagicTargets;
 
 void MagicBreakRock(RockWork* work);
-void* MagicAddRock(RockWork* work, s32 frame);
+void* MagicAddShards(RockWork* work, s32 frame);
 void MagicDrawWave(void);
 void MagicDrawDust(void);
 void MagicSetRockShape(SVECTOR* shape);

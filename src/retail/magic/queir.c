@@ -72,7 +72,7 @@ void MagicDrawBreakingGround(void) {
         GROUND_WORK->prim = g_MagicPrimBuffer;
         GROUND_WORK->view = g_BattleWorldView.m;
         GROUND_WORK->pos = effect->pos;
-        g_MagicPrimBuffer = MagicAddGround(GROUND_WORK, effect->frame - 28);
+        g_MagicPrimBuffer = MagicAddShards(GROUND_WORK, effect->frame - 28);
     }
     if (effect->frame >= 74) {
         effect->startFrame = EFFECT_DONE;

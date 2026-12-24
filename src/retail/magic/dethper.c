@@ -28,7 +28,6 @@ typedef struct {
 #define CORNERS_FRAMES 50 // until the last one is gone
 #define CORNER_CLIMB_FRAMES 17
 #define FADE_FRAMES 8
-#define MAX_RADIUS 1266
 
 extern MagicEmblemEffect g_BattleEffectSlots[];
 extern s32 g_MagicEmblemModel[];
@@ -91,7 +90,7 @@ void MagicDrawEmblem(void) {
         SHATTER_WORK->ot = g_cDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
         SHATTER_WORK->emblem = effect->emblem;
-        g_MagicPrimBuffer = MagicAddBrokenModel(SHATTER_WORK, effect->frame - BREAK_FRAME);
+        g_MagicPrimBuffer = MagicAddShards(SHATTER_WORK, effect->frame - BREAK_FRAME);
     }
     if (effect->frame >= EMBLEM_FRAMES) {
         effect->startFrame = EFFECT_DONE;
@@ -259,8 +258,8 @@ void MagicStartEmblem(s32 target, s32 caster) {
     emblem = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmblem)];
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &emblem->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
-    if (radius > MAX_RADIUS) {
-        radius = MAX_RADIUS;
+    if (radius > MAX_TARGET_RADIUS_SMALL) {
+        radius = MAX_TARGET_RADIUS_SMALL;
     }
     emblem->distance = radius;
     emblem->spin = 0x30;

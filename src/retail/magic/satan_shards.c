@@ -6,12 +6,6 @@
 
 #define SHARD g_MagicShards[faces]
 
-#define SET_VERTEX(n, offset)                                                                                          \
-    work->vertices[n] = *MODEL_VERTEX(pool, (u16)(offset));                                                            \
-    work->vertices[n].vx -= work->middle.vx;                                                                           \
-    work->vertices[n].vy -= work->middle.vy;                                                                           \
-    work->vertices[n].vz -= work->middle.vz
-
 #define MOVE_SHARD()                                                                                                   \
     work->matrix.t[0] = work->middle.vx;                                                                               \
     work->matrix.t[1] = work->middle.vy + SHARD.height;                                                                \
@@ -154,15 +148,5 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
     return face;
 }
 
-void* MagicAddShards(GroundWork* work, s32 frame) {
-    u8* pool = MODEL_POOL(work->model);
-    void* list = pool + *work->model;
-
-    work->tpage = *(u32*)list & 0xFFFF0000;
-    work->faces = 0;
-    SetSpadStack(SPAD_STACK);
-    list = AddShardsFT3(work, pool, list, frame);
-    AddShardsFT4(work, pool, list, frame);
-    ResetSpadStack();
-    return work->prim;
-}
+#define SHARDS_WORK GroundWork
+#include "shards_add.c"
