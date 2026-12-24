@@ -205,7 +205,7 @@ s16 g_MagicKnightsCamera[] = {
 };
 KnightPortalMesh* g_MagicPortalMesh = (KnightPortalMesh*)g_MagicKnightFileA; // until the second file is loaded
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x400}, {0, 0x400, 0}}, {0, 0, 0x1800}};
-MATRIX g_MagicWaveMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {832, 0, 196, 196};
 s32 g_MagicPortalPage = 0;
 KnightPortalWork* g_MagicPortalWork = (KnightPortalWork*)getScratchAddr(0);
@@ -220,7 +220,7 @@ ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_D
 KnightSpinWork* g_MagicShadowWork = (KnightSpinWork*)getScratchAddr(0);
 SVECTOR g_MagicSparkLine[3] = {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}};
 KnightModelSparkWork* g_MagicSparkWork = (KnightModelSparkWork*)getScratchAddr(0);
-MATRIX g_MagicIdentity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicIdentity = {IDENTITY_ROTATION, {0, 0, 0}};
 KnightTrailWork* g_MagicTrailWork = (KnightTrailWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicKnightRender = {0, MODEL_DEPTH_CUE, 0, 0x800, TPAGE(0, 1, 0, 0), 0};
 KnightModelWork* g_MagicKnightWork = (KnightModelWork*)getScratchAddr(0);

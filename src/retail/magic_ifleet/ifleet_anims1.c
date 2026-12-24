@@ -2,9 +2,6 @@
 // Animations of the effect ifleet.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SPRITE_ANIM(1) g_IfleetFlameAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -8, -24, 0, 0, PAGE(1, 768, 0), PALETTE(0), 128, 127, 32, 31),

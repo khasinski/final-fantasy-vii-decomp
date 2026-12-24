@@ -2,8 +2,6 @@
 // Animations of the effect cosmo.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 SPRITE_ANIM(1) g_CosmoSparkAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(32, SPRITE_TRANS, 5, 6, PAGE(1, 896, 0), getClut(128, 489)),

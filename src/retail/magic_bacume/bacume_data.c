@@ -1,16 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect bacume, after its pictures and models.
+#define PALETTE_ROW 496
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 832, 0)
-#define PALETTE(row) getClut(128, 496 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 832, 0)
 
 extern s32 g_BacumeMouthModel[];
 
 static SPRITE_ANIM(2) s_SparkAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_CELL(32, 0, 0, 0, PAGE, PALETTE(0)),
-        SPRITE_FRAME(0, -8, -8, 40, 8, PAGE, PALETTE(0), 16, 16, 16, 16),
+        SPRITE_CELL(32, 0, 0, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_FRAME(0, -8, -8, 40, 8, TEXTURE_PAGE, PALETTE(0), 16, 16, 16, 16),
     },
 };
 

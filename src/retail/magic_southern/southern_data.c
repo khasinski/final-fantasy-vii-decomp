@@ -1,15 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations and descriptors of the effect southern.
+#define PALETTE_ROW 485
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 960, 0)
-#define PALETTE(row) getClut(128, 485 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
 extern s32 g_SouthernCrystalModel[];
 
 static SPRITE_ANIM(1) s_FallingLightAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 0, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 

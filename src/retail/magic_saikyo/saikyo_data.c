@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect saikyo.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
 
 extern u_long g_SaikyoBlastModel[];
 extern u_long g_SaikyoBlastModel2[];

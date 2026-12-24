@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect laser2, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 SPRITE_ANIM(4) g_MagicMuzzleFrames = {
     SPRITE_ANIM_MARK, 4, {
         SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 480)),

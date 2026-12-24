@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect fubuki, after its pictures and models.
+#define PALETTE_ROW 482
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 482 + (row))
 
 extern s32 g_FubukiConeModel[];
 extern s32 g_FubukiCloudModel[];

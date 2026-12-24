@@ -114,7 +114,7 @@ ModelRenderDesc g_MagicCocoon = {g_IfleetCocoonModel, MODEL_DEPTH_CUE, 0, 0, TPA
 ModelRenderDesc g_MagicCocoonGlow = {
     g_IfleetCocoonGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicCocoonMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicCocoonMat = {IDENTITY_ROTATION, {0, 0, 0}};
 SVECTOR* g_MagicCocoonShapes[9] = {
     g_IfleetCocoonShape1, g_IfleetCocoonShape2, g_IfleetCocoonShape3, g_IfleetCocoonShape4, g_IfleetCocoonShape5,
     g_IfleetCocoonShape6, g_IfleetCocoonShape7, g_IfleetCocoonShape8, g_IfleetCocoonShape9,
@@ -122,13 +122,13 @@ SVECTOR* g_MagicCocoonShapes[9] = {
 ModelRenderDesc g_MagicPillarModel = {
     g_IfleetPillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicPillarMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicPillarMat = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicShell = {g_IfleetShellModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicShellAngles = {0, 0, 0};
 ModelRenderDesc g_MagicShockModel = {
     g_IfleetShockModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicShockMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicShockMat = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicCharge = {g_IfleetChargeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicChargeMat = {{{-0x300, 0, 0}, {0, 0x300, 0}, {0, 0, -0x300}}, {0, -1000, 0}};
 SpriteRenderDesc g_MagicFlameDesc = {0, {128, 128, 128, SPRITE_POLY_TRANS}};

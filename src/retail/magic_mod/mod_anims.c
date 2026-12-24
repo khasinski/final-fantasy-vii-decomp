@@ -2,8 +2,6 @@
 // Data of the effect mod between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 SPRITE_ANIM(4) g_ModRingAnim0 = {
     SPRITE_ANIM_MARK, 4, {
         SPRITE_FRAME(SPRITE_TRANS | SPRITE_PALETTE(1), -8, -240, 48, 0, PAGE(1, 960, 0), getClut(128, 483), 16, 16, 240,

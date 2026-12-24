@@ -6,8 +6,7 @@
 #define MODEL(name) g_ReDo##name
 #endif
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 extern s32 MODEL(ShardModel)[];
 extern s32 MODEL(ShardModel2)[];
@@ -18,8 +17,8 @@ extern s32 MODEL(RingModel)[];
 
 static SPRITE_ANIM(2) s_GlowAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE, PALETTE(0)),
-        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 

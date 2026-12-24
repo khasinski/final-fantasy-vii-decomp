@@ -95,7 +95,7 @@ BattleSpriteDesc g_MagicSplash = {
 };
 MATRIX g_MagicSplashMatrix = {0};
 ModelRenderDesc g_MagicPulse = {g_RivaPulseModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicPulseMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, -200, 0}};
+MATRIX g_MagicPulseMatrix = {IDENTITY_ROTATION, {0, -200, 0}};
 ModelRenderDesc g_MagicWave = {g_RivaWaveModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicWaveBack = {g_RivaWaveBackModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicWaveRotation1 = {0, 0, 0};

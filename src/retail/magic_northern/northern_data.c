@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect northern, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_NorthernCrystalModel[];
 
 static SPRITE_ANIM(1) s_FallingLightAnim = {

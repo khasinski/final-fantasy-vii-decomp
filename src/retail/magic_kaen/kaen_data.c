@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_KaenFireballModel1[];
 extern s32 g_KaenFireballModel2[];
 extern s32 g_KaenFireballModel3[];

@@ -45,11 +45,11 @@ s16 g_MagicPathB[] = {
 #include "../magic/vahamut2_camera.h"
 };
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x800}, {0, 0x400, 0}}, {0, 0, 0x2000}};
-MATRIX g_MagicWaveMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {896, 0, 128, 256};
 MATRIX* g_MagicPieceWork = (MATRIX*)getScratchAddr(192);
 ModelRenderDesc g_MagicGroundDesc = {g_MagicGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicGroundMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 Vahamut2GroundWork* g_MagicGroundWork = (Vahamut2GroundWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmokeSprite = {&g_Vahamut2SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDustSprite = {&g_Vahamut2DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}, 0, 512};

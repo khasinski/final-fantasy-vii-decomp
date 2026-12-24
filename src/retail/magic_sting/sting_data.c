@@ -5,8 +5,8 @@
 #include "../magic/effect_prims.h"
 #include "../magic/sting.h"
 
-#define PAGE TPAGE(1, 1, 768, 0)
-#define PALETTE(row) getClut(768, 255 + (row))
+#define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
+#define PALETTE_256(row) getClut(768, 255 + (row))
 
 extern s32 g_MagicSwirlModel[];
 extern SVECTOR g_StingSwirlFirstShape[];
@@ -20,13 +20,13 @@ extern SVECTOR g_StingSwirlShape7[];
 
 SPRITE_ANIM(16) g_MagicDustFrames = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(0, 0, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 1, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 2, PAGE, PALETTE(0)),
-        SPRITE_FRAME(0, -32, -32, 0, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
-        SPRITE_FRAME(0, -32, -32, 64, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
-        SPRITE_FRAME(0, -32, -32, 128, 192, PAGE, PALETTE(0), 64, 64, 64, 62),
-        SPRITE_FRAME(0, -32, -32, 192, 192, PAGE, PALETTE(0), 64, 63, 64, 62),
+        SPRITE_ROW_64(0, 0, TEXTURE_PAGE, PALETTE_256(0)),
+        SPRITE_ROW_64(0, 1, TEXTURE_PAGE, PALETTE_256(0)),
+        SPRITE_ROW_64(0, 2, TEXTURE_PAGE, PALETTE_256(0)),
+        SPRITE_FRAME(0, -32, -32, 0, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 62),
+        SPRITE_FRAME(0, -32, -32, 64, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 62),
+        SPRITE_FRAME(0, -32, -32, 128, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 62),
+        SPRITE_FRAME(0, -32, -32, 192, 192, TEXTURE_PAGE, PALETTE_256(0), 64, 63, 64, 62),
     },
 };
 

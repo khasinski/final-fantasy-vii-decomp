@@ -3,8 +3,8 @@
 #include "../magic/effect_data.h"
 #include "../magic/dive.h"
 
-#define PAGE TPAGE(0, 1, 640, 256)
-#define PALETTE(row) getClut(112, 487 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 640, 256)
+#define PALETTE_112(row) getClut(112, 487 + (row))
 
 SVECTOR g_MagicBurstFrom[BURST_VERTICES] = {
     {0, -1669, -1278}, {0, 0, -4484}, {639, -1669, -1107}, {2242, 0, -3883}, {1107, -1669, -639}, {3883, 0, -2242},
@@ -56,6 +56,6 @@ SVECTOR g_MagicBurstTo[BURST_VERTICES] = {
 
 SPRITE_ANIM(8) g_MagicDrops = {
     SPRITE_ANIM_MARK, 8, {
-        SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(7), 2, PAGE, PALETTE(0)),
+        SPRITE_ROW_32(SPRITE_TRANS | SPRITE_PALETTE(7), 2, TEXTURE_PAGE, PALETTE_112(0)),
     },
 };

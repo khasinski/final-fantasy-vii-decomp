@@ -2,8 +2,6 @@
 // Data of the effect odin1 between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 // not used
 static SPRITE_ANIM(16) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 16, {

@@ -1,10 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect tail.
+#define PALETTE_ROW 483
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 483 + (row))
 
 extern s32 g_TailBeamModel[];
 extern s32 g_TailRingModel[];

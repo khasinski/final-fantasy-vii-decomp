@@ -24,7 +24,7 @@ s16 g_MagicCameraScript[] = {
 };
 AntlionPitMesh* g_MagicPitMesh = g_AntlionPitMeshData;
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x800}, {0, 0x400, 0}}, {0, 0, 0x2000}};
-MATRIX g_MagicWaveMat = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {896, 0, 128, 255};
 s32 g_MagicPitBuffer = 0;
 AntlionPitWork* g_MagicPitWork = (AntlionPitWork*)getScratchAddr(0);
@@ -42,4 +42,4 @@ CVECTOR g_MagicSandColor = {128, 128, 64, 40};
 AntlionSandWork* g_MagicSandWork = (AntlionSandWork*)getScratchAddr(0);
 s32 g_MagicSandAccum = 0;
 // not used
-MATRIX g_MagicUnusedMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicUnusedMatrix = {IDENTITY_ROTATION, {0, 0, 0}};

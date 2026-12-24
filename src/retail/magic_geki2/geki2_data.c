@@ -3,8 +3,6 @@
 #ifndef RETAIL_JP // the first release has geki2_data_jp.c
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern u_long g_Geki2DomeModel1[];
 extern u_long g_Geki2DomeModel2[];
 extern u_long g_Geki2DomeModel3[];

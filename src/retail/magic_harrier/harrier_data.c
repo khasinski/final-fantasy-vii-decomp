@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect harrier, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 static SPRITE_ANIM(16) s_BurstAnim0 = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 768, 0), getClut(128, 480)),

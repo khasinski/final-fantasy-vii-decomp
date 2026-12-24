@@ -3,9 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_LasbossPrimBuffer[];
 extern u_long g_LasbossTexture[];
 extern s32 g_LasbossChargeModel[];

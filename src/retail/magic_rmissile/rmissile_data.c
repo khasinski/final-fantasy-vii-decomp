@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations, descriptors and settings of the effect rmissile.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 481 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 extern s32 g_RmissileBlastModel[];
 extern s32 g_MagicWhirlModel[];
@@ -15,12 +15,12 @@ SPRITE_ANIM(3) g_MagicFlameFrames = {
 
 static SPRITE_ANIM(6) s_SmokeAnim = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_CELL(32, SPRITE_TRANS, 0, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 1, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 2, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 3, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 4, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 5, 1, PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 1, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 2, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 3, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 4, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 5, 1, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 

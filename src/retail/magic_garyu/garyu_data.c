@@ -19,7 +19,7 @@ SVECTOR g_MagicSwaySpeed = {0, 0, 0};
 MagicSwayWork* g_MagicSwayWork = (MagicSwayWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedWork = (void*)getScratchAddr(0);
-MATRIX g_MagicTornadoMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicTornadoMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SpriteRenderDesc g_MagicSmokeSprite = {&g_GaryuSmokeAnim, {80, 80, 80, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicBurstSprite = {&g_GaryuSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDustSprite = {&g_GaryuSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect seija.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
 
 SPRITE_ANIM(8) g_SeijaSequenceAnim0 = {
 #include "../magic/anim_sprite_8_2.h"

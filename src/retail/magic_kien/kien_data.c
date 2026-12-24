@@ -3,9 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/slash_anims.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_KienBladeModel[];
 
 static SPRITE_ANIM(6) s_SequenceAnim5 = {

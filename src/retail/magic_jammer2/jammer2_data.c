@@ -3,9 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/jammer_anims.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_Jammer2PulseModel[];
 extern s32 g_Jammer2RingModel[];
 

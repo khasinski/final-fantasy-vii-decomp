@@ -2,9 +2,6 @@
 // Data of the effect night between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SPRITE_ANIM(9) g_NightSmokeAnim = {
     SPRITE_ANIM_MARK, 9, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 192, 64, PAGE(1, 832, 0), PALETTE(1), 64, 63, 64, 63),

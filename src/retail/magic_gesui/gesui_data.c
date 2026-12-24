@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect gesui, after its pictures and models. otsunami has the same.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 static SPRITE_ANIM(12) s_SequenceAnim0 = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 832, 0), getClut(128, 481)),

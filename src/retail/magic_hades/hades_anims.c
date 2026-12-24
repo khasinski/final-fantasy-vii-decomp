@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect hades.
+#define PALETTE_ROW 483
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 483 + (row))
 
 SPRITE_ANIM(8) g_HadesFireAnim = {
     SPRITE_ANIM_MARK, 8, {

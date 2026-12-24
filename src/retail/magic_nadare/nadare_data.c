@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect nadare, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_NadareIceModel[]; // g_MagicIceSize of the code
 extern s32 g_NadareWaveModel[];
 

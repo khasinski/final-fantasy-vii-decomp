@@ -12,7 +12,7 @@ ModelRenderDesc g_MagicMeteor = {
 };
 SVECTOR g_MagicHaloRotation = {0, 0, 0};
 VECTOR g_MagicMeteorScale = {0xA00, 0xA00, 0xA00};
-MATRIX g_MagicShadowMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicShadowMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicMeteorShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };

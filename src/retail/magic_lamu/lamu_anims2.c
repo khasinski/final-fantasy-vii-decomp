@@ -2,8 +2,6 @@
 // Data of the effect lamu between its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 SPRITE_ANIM(8) g_MagicSparkFrames = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), getClut(128, 484)),

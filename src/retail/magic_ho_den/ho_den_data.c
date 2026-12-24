@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect ho_den, after its pictures and models.
+#define PALETTE_ROW 483
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 483 + (row))
 
 extern s32 g_HoDenBallModel[];
 extern u_long g_HoDenUnusedBoltModel1[];

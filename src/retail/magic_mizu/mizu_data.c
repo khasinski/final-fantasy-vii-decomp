@@ -2,8 +2,6 @@
 // The animations, descriptors and settings of the effect mizu, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_MizuJetModel[];
 
 static SPRITE_ANIM(12) s_SplashAnim0 = {

@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect cbreath, after its pictures and models.
+#define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 960, 0)
-#define PALETTE(row) getClut(128, 482 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
 extern s32 g_CbreathTubeModel[];
 extern s32 g_CbreathRingModel[];
@@ -11,10 +11,10 @@ extern s32 g_CbreathRingModel[];
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_ImpactAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE, PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 
