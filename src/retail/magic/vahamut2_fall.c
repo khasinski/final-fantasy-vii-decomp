@@ -80,7 +80,7 @@ void MagicSpawnFallingRocks(void) {
             child->pos.vz = rand() % 4000 - 2000;
             child->velocity.vy = rand() % 100;
             child->scale = rand() % 496 + 80;
-            *(u32*)&child->spin = rand() & 0xFFFFFF;
+            *(u32*)&child->spin = rand() & 0xFFFFFF; // rand has 15 bits: z starts at 0
         }
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;

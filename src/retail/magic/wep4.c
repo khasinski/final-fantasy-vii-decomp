@@ -97,7 +97,7 @@ void MagicDrawRock(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicRockModels[effect->kind];
@@ -151,7 +151,7 @@ void MagicDrawGeyser(void) {
     scale.vx = scale.vz = effect->size;
     scale.vy = effect->kind;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicGeyserModel;
@@ -186,8 +186,8 @@ void MagicDrawGeyser(void) {
     pos[2].vy = pos[3].vy = 0;                                                                                         \
     pos[4].vy = pos[5].vy = effect->pos.vy - height;                                                                   \
     pos[0].vz = pos[1].vz = pos[2].vz = pos[3].vz = pos[4].vz = pos[5].vz = effect->pos.vz;                            \
-    SetRotMatrix(&g_BattleWorldView);                                                                                  \
-    SetTransMatrix(&g_BattleWorldView);                                                                                \
+    SetRotMatrix(&g_BattleWorldView.m);                                                                                \
+    SetTransMatrix(&g_BattleWorldView.m);                                                                              \
     lower = g_MagicPrimBuffer;                                                                                         \
     upper = lower + 1;                                                                                                 \
     gte_ldv3(&pos[0], &pos[1], &pos[2]);                                                                               \

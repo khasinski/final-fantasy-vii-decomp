@@ -57,6 +57,7 @@ void MagicAddSparks(void) {
     }
 }
 
+// The slot's velocity.vx is the part that the flat shape still has in the ground, velocity.vy its next step.
 // The ground swells, then a quarter of its stones comes loose in each of four frames; they fall back to the ground,
 // stay there and fade.
 void MagicBreakGround(void) {
@@ -83,7 +84,7 @@ void MagicBreakGround(void) {
         g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim);
     } else if ((frame -= WHOLE_FRAMES) < 60) {
         SetFarColor(0, 0, 0);
-        g_BattlePrim = MagicAddBouncingShards(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim, matrix, g_MagicStones);
+        g_BattlePrim = MagicAddLandingShards(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim, matrix, g_MagicStones);
         SetRotMatrix(matrix);
         SetTransMatrix(matrix);
         g_BattlePrim = BattleModelAddPrims(&g_MagicPit, &g_cDb->ot[4095], 0, g_BattlePrim);

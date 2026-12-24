@@ -61,7 +61,7 @@ void MagicUpdateSong(void) {
             note->pos = g_MagicMouth;
             note->pos.pad = 0;
             x = effect->pos.vx + rand() % effect->width - effect->radius;
-            y = effect->pos.vy - rand() % effect->height + effect->rise;
+            y = effect->pos.vy - rand() % effect->height + effect->bottom;
             z = effect->pos.vz + rand() % effect->width - effect->radius;
             path.vx = x - g_MagicMouth.vx;
             path.vy = y - g_MagicMouth.vy;
@@ -116,9 +116,9 @@ void MagicBeginAnimation(void) {
     effect->width = 5120;
     effect->scale = 2621;
     half = -(effect->pos.vy >> 1);
-    effect->rise = half;
+    effect->bottom = half;
     effect->height = half * 3;
-    effect->rise <<= 1;
+    effect->bottom <<= 1;
 }
 
 void MagicStart(s32 targets, s32 caster) {

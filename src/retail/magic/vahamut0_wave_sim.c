@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 #include "effect_prims.h"
+#include "effect_data.h"
 
 #define WAVE_RINGS 32
 #define WAVE_SIDES 16
@@ -82,8 +83,8 @@ void MagicBuildWave(void) {
                 cell->prims[k].v2 = vEnd * 2;
                 cell->prims[k].u3 = u1;
                 cell->prims[k].v3 = vEnd * 2;
-                cell->prims[k].tpage = 0xAE;
-                cell->prims[k].clut = 0x3FB0;
+                cell->prims[k].tpage = TPAGE(1, 1, 896, 0);
+                cell->prims[k].clut = getClut(768, 254);
             }
         }
     }
@@ -123,7 +124,7 @@ void MagicStepWave(void) {
         }
 
         g_MagicWaveGrid->vels[i] += 1500;
-        g_MagicWaveGrid->vels[i] += (MagicEaseCamera(rsin(i * 32 + 1024), -960) * 5000) >> 12;
+        g_MagicWaveGrid->vels[i] += (MagicEaseCamera(rsin(i * 32 + 1024), -0x3C0) * 5000) >> 12;
 
         if (-g_MagicWaveGrid->verts[i][0].vy < 500) {
             p = 0x1000 + ((g_MagicWaveGrid->verts[i][0].vy << 12) / 500);

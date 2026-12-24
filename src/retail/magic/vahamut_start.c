@@ -13,13 +13,13 @@ extern s16 g_MagicPathB[];
 // The whole attack, one act after another
 void MagicUpdateScene(void) {
     VahamutEffect* effect = CURRENT_EFFECT;
-    VahamutEffect* wave;
+    VahamutEffect* wave; // also the beam
     VahamutEffect* child;
     BattleEvent* event;
     s32 frame;
     s32 i;
 
-    CompMatrix(&g_BattleWorldView, &g_MagicPlace, &g_MagicView);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < 10) {

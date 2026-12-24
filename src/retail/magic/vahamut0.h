@@ -6,6 +6,7 @@
 #include "view.h"
 #include "sprite_tile.h"
 #include "tri_pers3.h"
+#include "work_types.h"
 
 // The slot of every part of the effect. Some parts have a view of their own.
 typedef struct {
@@ -29,13 +30,6 @@ typedef struct {
 
 // How long the sky, the stars and the clouds of the scene in space are drawn
 #define SPACE_FRAMES 550
-
-
-// Scratchpad of the effects that place a model themselves.
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} Vahamut0ModelWork;
 
 typedef struct {
     VECTOR scale;
@@ -102,26 +96,15 @@ typedef struct {
 } Vahamut0LensFlare;
 
 typedef struct {
-    SVECTOR angles;
-    VECTOR scale;
-    MATRIX mat;
-} Vahamut0GleamWork;
-
-typedef struct {
     s32 unused00[10];
     s32 flag;
 } Vahamut0ColumnWork;
-
-typedef struct {
-    SVECTOR angles;
-    MATRIX mat;
-} Vahamut0TurnWork;
 
 // The pool of the rays and the smoke of the blast. Its records are laid out like the slots of the effect.
 #define PARTICLE_COUNT 500
 
 typedef Vahamut0Effect MagicParticle;
-typedef void (*MagicParticleTask)(void*);
+typedef void (*MagicParticleTask)(MagicParticle*);
 
 // The effect loads its parts one after another into the same buffers. A file is a list of
 // offsets in words, then the parts.
@@ -139,7 +122,7 @@ extern ModelRenderDesc g_MagicCloudAModel;
 extern ModelRenderDesc g_MagicCloudBModel;
 extern VECTOR g_MagicCloudAScale;
 extern VECTOR g_MagicCloudBScale;
-extern Vahamut0ModelWork* g_MagicCloudWork;
+extern ScaleWork* g_MagicCloudWork;
 extern MagicTileDesc g_MagicStarTile;
 extern MagicTileDesc g_MagicNebulaTiles[3];
 extern DVECTOR g_MagicNebulaPos[3];
@@ -160,8 +143,8 @@ extern CVECTOR g_MagicLensFlareColor;
 extern SpriteAnim* g_MagicLensFlareAnims[4];
 extern SVECTOR g_MagicLensFlarePos;
 extern MATRIX* g_MagicLensFlareWork;
-extern ModelRenderDesc g_MagicBeamModel;
-extern Vahamut0ModelWork* g_MagicBeamWork;
+extern ModelRenderDesc g_MagicStreakModel;
+extern ScaleWork* g_MagicStreakWork;
 extern SVECTOR g_MagicFlarePos;
 extern ModelRenderDesc g_MagicFlareModel;
 extern ModelRenderDesc g_MagicRingModel;
@@ -182,10 +165,10 @@ extern SVECTOR g_MagicMouthRot;
 extern Vahamut0ShaftWork* g_MagicShaftWork;
 extern ModelRenderDesc g_MagicShockModel;
 extern SVECTOR g_MagicShockRot;
-extern Vahamut0ModelWork* g_MagicShockWork;
+extern ScaleWork* g_MagicShockWork;
 extern ModelRenderDesc g_MagicShockGlowModel;
 extern SVECTOR g_MagicShockGlowRot;
-extern Vahamut0ModelWork* g_MagicShockGlowWork;
+extern ScaleWork* g_MagicShockGlowWork;
 extern TILE g_MagicBgTiles[2];
 extern s32 g_MagicBgFlip;
 extern ModelRenderDesc g_MagicFaceModelA;
@@ -198,13 +181,13 @@ extern VECTOR* g_MagicFaceScale;
 extern u8* g_MagicFaceDeltasA;
 extern u8* g_MagicFaceDeltasB;
 extern ModelRenderDesc g_MagicGleamModel;
-extern Vahamut0GleamWork* g_MagicGleamWork;
+extern ModelWork* g_MagicGleamWork;
 extern ModelRenderDesc g_MagicHitFlashModel;
 extern SVECTOR g_MagicHitFlashPos;
 extern ModelRenderDesc g_MagicDomeModel;
-extern Vahamut0ModelWork* g_MagicDomeWork;
+extern ScaleWork* g_MagicDomeWork;
 extern ModelRenderDesc g_MagicWaveRingModel;
-extern Vahamut0ModelWork* g_MagicWaveRingWork;
+extern ScaleWork* g_MagicWaveRingWork;
 extern ModelRenderDesc g_MagicRayModel;
 extern MATRIX g_MagicRayMat;
 extern MATRIX* g_MagicRayWork;
@@ -221,8 +204,8 @@ MagicParticle* MagicAddParticle(MagicParticleTask task);
 void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POLY_FT4* prim);
 void MagicDrawPlanetA(void);
 void MagicDrawPlanetB(void);
-void MagicDrawPlanetC(void);
-void MagicUpdateBeam(void);
+void MagicDrawLensFlares(void);
+void MagicUpdateStreak(void);
 void MagicUpdateRing(void);
 void MagicUpdateSpark(void);
 
@@ -233,7 +216,7 @@ void MagicDrawClouds(void);
 void MagicDrawSkyModel(void);
 void MagicDrawStars(void);
 void MagicSpawnPlanets(void);
-void MagicSpawnBeams(void);
+void MagicSpawnStreaks(void);
 void MagicDrawFlareCore(void);
 void MagicSpawnRings(void);
 void MagicDrawMouthGlow(void);

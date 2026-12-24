@@ -4,6 +4,7 @@
 #include "effect.h"
 #include "view.h"
 #include "render_target.h"
+#include "work_types.h"
 
 // The attack turns the battlefield upside down: whatever comes loose drops away from the ground, towards this height.
 #define SKY_HEIGHT -20000
@@ -55,17 +56,6 @@ typedef struct {
     s32 pad10[4];
 } TuponFadeEffect;
 
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} TuponDebrisWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX mat;
-} TuponWhirlWork;
-
 // Applies the sine ease-in `count` times to a 0..0x1000 progress value.
 static inline s32 TuponEase(s32 t, s32 count) {
     s32 i;
@@ -88,7 +78,7 @@ static inline s32 TuponEaseOut(s32 t, s32 count) {
     return t;
 }
 
-typedef void (*MagicParticleTask)(void*);
+typedef void (*MagicParticleTask)(MagicParticle*);
 
 extern MagicParticle g_MagicParticles[PARTICLE_COUNT];
 extern MagicParticleTask g_MagicParticleTasks[PARTICLE_COUNT];
@@ -99,16 +89,16 @@ extern ModelRenderDesc g_MagicFlareModel;
 extern SVECTOR g_MagicOriginPos;
 extern ModelRenderDesc g_MagicDebrisModel;
 extern s32* g_MagicDebrisModels[];
-extern TuponDebrisWork* g_MagicDebrisWork;
+extern ModelWork* g_MagicDebrisWork;
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicGlobeMat;
 extern MATRIX* g_MagicGlobeWork;
 extern ModelRenderDesc g_MagicGlobeModel;
 extern CVECTOR g_MagicFarColors[];
 extern ModelRenderDesc g_MagicDustModel;
-extern TuponDebrisWork* g_MagicDustWork;
+extern ModelWork* g_MagicDustWork;
 extern ModelRenderDesc g_MagicWhirlModel;
-extern TuponWhirlWork* g_MagicWhirlWork;
+extern ScaleWork* g_MagicWhirlWork;
 extern SpriteAnim* g_MagicRockFrames[16];
 extern SpriteRenderDesc g_MagicRockSprite;
 extern SVECTOR* g_MagicRockPos;

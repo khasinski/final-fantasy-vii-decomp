@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "timedmg.h"
+#include "effect_data.h"
 
 #define SCREEN_RIGHT 319
 #define SCREEN_BOTTOM 166 // above the menu
@@ -7,7 +8,7 @@
 // The copy of the screen in the video memory
 #define COPY_X 0x300
 #define COPY_Y 0
-#define COPY_TPAGE 0x10C // 16 bit colours
+#define COPY_TPAGE TPAGE(2, 0, COPY_X, COPY_Y) // 16 bit colours
 
 // The place of the target on the screen, moved so far inwards that the whole disc stays in the picture
 void MagicProjectClamped(SVECTOR* pos, DVECTOR* out) {

@@ -10,7 +10,7 @@
 typedef struct {
     s16 startFrame;
     s16 frame;
-    SVECTOR pos;
+    SVECTOR pos; // pad: the way the soldier faces
     s16 speedX;
     s16 pad0E;
     s16 speedZ;

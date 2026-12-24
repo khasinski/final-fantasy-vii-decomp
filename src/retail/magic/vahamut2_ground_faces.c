@@ -53,7 +53,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
         gte_stflg(&g_MagicFaceWork->flag);
         if (!(g_MagicFaceWork->flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            prim.ft3->tag = 7 << 24;
+            prim.ft3->tag = PRIM_LENGTH(7);
             gte_stotz(&g_MagicFaceWork->otz);
             addPrim(&ot[g_MagicFaceWork->otz >> (14 - shift)], prim.next);
             gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
@@ -97,7 +97,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
             gte_stsxy3(&prim.ft4->x0, &prim.ft4->x1, &prim.ft4->x2);
             gte_ldv0(&g_MagicFaceWork->corners[3]);
             gte_rtps();
-            prim.ft4->tag = 9 << 24;
+            prim.ft4->tag = PRIM_LENGTH(9);
             prim.ft4->tpage = tpage;
             grey = face.ft4->grey;
             grey = grey | (grey << 8) | (grey << 16);

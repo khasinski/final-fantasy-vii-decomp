@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "wep3.h"
 
-// Orbs fly to the weapon and leave trails, then rays and rings burst from the target.
+// The parts that start others: the orbs from the weapon to the targets, and the rays around the weapon.
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 

@@ -6,6 +6,6 @@
 extern SpriteAnim g_TimedmgHandAnim;
 
 MATRIX g_MagicRingMat = {{{0x400, 0, 0}, {0, 0x400, 0}, {0, 0, 0x400}}, {0, 0, 0}};
-TimeDmgSpriteDesc g_MagicHandDesc = {&g_TimedmgHandAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicHandDesc = {&g_TimedmgHandAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicHandScale0 = {0x400, 0x400, 0x400};
 VECTOR g_MagicHandScale1 = {0x400, 0x300, 0x400};

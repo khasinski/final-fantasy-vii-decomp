@@ -19,7 +19,6 @@ extern SVECTOR g_MagicSkyTopPoint;
 extern SVECTOR g_MagicSkyBottomPoint;
 extern Vahamut2SkyWork* g_MagicSkyWork;
 
-
 // Darkens the sky of this page by three quarters of the fade.
 #define FADE_SKY(fade)                                                                                                 \
     fade = (fade * 0xC00) >> 12;                                                                                       \

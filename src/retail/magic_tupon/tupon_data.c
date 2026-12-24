@@ -3,15 +3,13 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 #include "../magic/effect_prims.h"
+#include "../magic/tupon.h"
 
-typedef struct TuponDebrisWork TuponDebrisWork;
-typedef struct TuponFadeEffect TuponFadeEffect;
 typedef struct TuponFlipWork TuponFlipWork;
 typedef struct TuponGrainWork TuponGrainWork;
 typedef struct TuponHoleWork TuponHoleWork;
 typedef struct TuponTubeDrawWork TuponTubeDrawWork;
 typedef struct TuponTubeSwayWork TuponTubeSwayWork;
-typedef struct TuponWhirlWork TuponWhirlWork;
 
 extern s32 g_TuponDustModel[];
 extern s32 g_TuponWhirlModel[];
@@ -36,7 +34,6 @@ extern s32 g_TuponDebrisModel[];
 extern s32 g_TuponDebrisModel2[];
 extern s32 g_TuponDebrisModel3[];
 extern s32 g_TuponGlobeModel[];
-extern SpriteAnim g_MagicSmokeAnim;
 
 MATRIX g_MagicPlace = {0};
 SVECTOR g_MagicAngles = {0, 0, 0};
@@ -115,11 +112,11 @@ CVECTOR g_MagicFarColors[6] = {
 ModelRenderDesc g_MagicDustModel = {
     g_TuponDustModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-TuponDebrisWork* g_MagicDustWork = (TuponDebrisWork*)getScratchAddr(0);
+ModelWork* g_MagicDustWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicWhirlModel = {
     g_TuponWhirlModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-TuponWhirlWork* g_MagicWhirlWork = (TuponWhirlWork*)getScratchAddr(0);
+ScaleWork* g_MagicWhirlWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlareModel = {
     g_TuponFlareModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -160,14 +157,14 @@ MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {896, 0, 128, 127};
 ModelRenderDesc g_MagicDebrisModel = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicDebrisModels[3] = {g_TuponDebrisModel, g_TuponDebrisModel2, g_TuponDebrisModel3};
-TuponDebrisWork* g_MagicDebrisWork = (TuponDebrisWork*)getScratchAddr(0);
+ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicGlobeModel = {g_TuponGlobeModel, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicGlobeMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, -20000, 7000}};
 MATRIX* g_MagicGlobeWork = (MATRIX*)getScratchAddr(0);
 TuponFlipWork* g_MagicFlipWork = (TuponFlipWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmokeDescA = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicSmokeDescB = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-TuponDebrisWork* g_MagicFallWork = (TuponDebrisWork*)getScratchAddr(0);
+ModelWork* g_MagicFallWork = (ModelWork*)getScratchAddr(0);
 s32 g_MagicHoleCount = 0;
 TuponHoleWork* g_MagicHoleWork = (TuponHoleWork*)getScratchAddr(0);
 TuponGrainWork* g_MagicGrainWork = (TuponGrainWork*)getScratchAddr(0);
@@ -179,7 +176,7 @@ MATRIX* g_MagicBoneWork = (MATRIX*)getScratchAddr(0);
 SVECTOR g_MagicPassAngles = {0, 0, 0};
 s32 g_MagicPassAnimPos = 0;
 SVECTOR g_MagicPassStart = {7000, 1500, 20000};
-SVECTOR g_MagicPassNear = {0, 1800, 20000};
+SVECTOR g_MagicPassMiddle = {0, 1800, 20000};
 SVECTOR g_MagicPassEnd = {-8000, 2100, 20000};
 TILE g_MagicSkyTiles[2] = {
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE | PRIM_TRANS, 0, 0, 320, 166},

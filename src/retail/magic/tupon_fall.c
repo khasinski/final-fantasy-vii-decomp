@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tupon.h"
 #include "effect_prims.h"
+#include "effect_data.h"
 
 #define MAX_HOLES 250
 #define HOLE_CORNERS 6
@@ -29,7 +30,7 @@ typedef struct {
 } TuponHoleWork;
 
 extern TuponEffect g_BattleEffectSlots[];
-extern TuponDebrisWork* g_MagicFallWork;
+extern ModelWork* g_MagicFallWork;
 extern TuponHoleWork* g_MagicHoleWork;
 extern TuponGrainWork* g_MagicGrainWork;
 extern s32 g_MagicHoleCount;
@@ -65,17 +66,17 @@ s32 MagicDrawSubSmokeB(MagicParticle* effect) {
 void MagicUpdateFallingGround(MagicParticle* effect) {
     MagicParticle* smoke;
 
-    g_MagicFallWork->rot.vx = effect->rotX << 4;
-    g_MagicFallWork->rot.vy = effect->rotY << 4;
-    g_MagicFallWork->rot.vz = effect->rotZ << 4;
-    RotMatrixYXZ(&g_MagicFallWork->rot, &g_MagicFallWork->mat);
-    g_MagicFallWork->mat.t[0] = effect->pos.vx;
-    g_MagicFallWork->mat.t[1] = effect->pos.vy;
-    g_MagicFallWork->mat.t[2] = effect->pos.vz;
+    g_MagicFallWork->rotation.vx = effect->rotX << 4;
+    g_MagicFallWork->rotation.vy = effect->rotY << 4;
+    g_MagicFallWork->rotation.vz = effect->rotZ << 4;
+    RotMatrixYXZ(&g_MagicFallWork->rotation, &g_MagicFallWork->matrix);
+    g_MagicFallWork->matrix.t[0] = effect->pos.vx;
+    g_MagicFallWork->matrix.t[1] = effect->pos.vy;
+    g_MagicFallWork->matrix.t[2] = effect->pos.vz;
     g_MagicFallWork->scale.vx = g_MagicFallWork->scale.vy = g_MagicFallWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicFallWork->mat, &g_MagicFallWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicFallWork->mat, &g_MagicFallWork->mat);
-    MagicDrawDebrisModel(&g_MagicFallWork->mat, effect->startFrame, effect->uvOffset);
+    ScaleMatrix(&g_MagicFallWork->matrix, &g_MagicFallWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicFallWork->matrix, &g_MagicFallWork->matrix);
+    MagicDrawDebrisModel(&g_MagicFallWork->matrix, effect->startFrame, effect->uvOffset);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->velocity.vy;
         if (effect->pos.vy <= SKY_HEIGHT) {
@@ -156,7 +157,7 @@ void MagicUpdateGrain(MagicParticle* effect) {
         poly->corners[1].uv = effect->uvOffset + 1;
         poly->corners[2].uv = effect->uvOffset + 0x100;
         poly->corners[3].uv = effect->uvOffset + 1;
-        poly->corners[1].attribute = 0x12E;
+        poly->corners[1].attribute = TPAGE(2, 1, 896, 0);
         AddPrim(&g_cDb->ot[g_MagicGrainWork->depth >> 2], poly);
         g_BattlePrim = poly + 1;
     }
@@ -184,7 +185,7 @@ void MagicSpawnFallingGround(void) {
 
     if (!g_BattlePaused) {
         for (i = 0; i < 5; i++) {
-            piece = MagicAddParticle((MagicParticleTask)MagicUpdateFallingGround);
+            piece = MagicAddParticle(MagicUpdateFallingGround);
             piece->startFrame = rand() % 3;
             angle = rand() & 0xFFF;
             radius = rand() % 7000 + 3000;
@@ -194,7 +195,7 @@ void MagicSpawnFallingGround(void) {
             piece->pos.vy = 0;
             piece->velocity.vy = 0;
             piece->pos.vz = z + SUMMON_DISTANCE;
-            *(s32*)&piece->rotX = rand() & 0xFFFFFF;
+            *(s32*)&piece->rotX = rand() & 0xFFFFFF; // rand has 15 bits: rotZ starts at 0
             piece->scale = rand() % 0x600 + 0x100;
             piece->uvOffset = (u8)((x + 10000) / 250) | ((u8)((z + 10000) / 250) << 8);
             radius = (piece->scale * 625) >> 9;

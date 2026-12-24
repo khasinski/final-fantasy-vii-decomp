@@ -22,7 +22,7 @@ typedef struct {
     SVECTOR pos;
     s16 radius;
     s16 width;
-    s16 rise;
+    s16 bottom; // of the box, below pos
     s16 height;
     s16 scale;
     s16 pad16[5];

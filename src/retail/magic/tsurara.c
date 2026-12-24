@@ -7,6 +7,7 @@ extern SpriteRenderDesc g_MagicChip;
 extern SpriteAnim* g_MagicChipFrames[];
 extern MATRIX g_MagicChipMatrix;
 
+// The scale has no effect: RotMatrixYXZ sets the whole rotation part anew.
 MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     long flag;
     s16 i;

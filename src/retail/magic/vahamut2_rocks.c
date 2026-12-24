@@ -102,7 +102,7 @@ void MagicSpawnRocks(void) {
             child->velocity.vy = 0;
             child->velocity.vz = (speed * rcos(angle)) >> 12;
             child->scale = rand() % 256 + 0x100;
-            *(u32*)&child->spin = rand() & 0xFFFFFF;
+            *(u32*)&child->spin = rand() & 0xFFFFFF; // rand has 15 bits: z starts at 0
             child->fade = fade;
         }
         effect->frame++;

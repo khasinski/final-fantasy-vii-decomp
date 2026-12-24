@@ -124,16 +124,16 @@ void MagicDrawGleam(void) {
     }
 
     frame = (effect->frame << 12) / 10;
-    g_MagicGleamWork->angles.vx = 0;
-    g_MagicGleamWork->angles.vy = 0;
-    g_MagicGleamWork->angles.vz = (frame * 0x600) >> 12;
-    RotMatrixYXZ(&g_MagicGleamWork->angles, &g_MagicGleamWork->mat);
-    g_MagicGleamWork->mat.t[0] = 0;
-    g_MagicGleamWork->mat.t[1] = -296;
-    g_MagicGleamWork->mat.t[2] = 0x1000;
-    ScaleMatrix(&g_MagicGleamWork->mat, &g_MagicGleamWork->scale);
-    SetRotMatrix(&g_MagicGleamWork->mat);
-    SetTransMatrix(&g_MagicGleamWork->mat);
+    g_MagicGleamWork->rotation.vx = 0;
+    g_MagicGleamWork->rotation.vy = 0;
+    g_MagicGleamWork->rotation.vz = (frame * 0x600) >> 12;
+    RotMatrixYXZ(&g_MagicGleamWork->rotation, &g_MagicGleamWork->matrix);
+    g_MagicGleamWork->matrix.t[0] = 0;
+    g_MagicGleamWork->matrix.t[1] = -296;
+    g_MagicGleamWork->matrix.t[2] = 0x1000;
+    ScaleMatrix(&g_MagicGleamWork->matrix, &g_MagicGleamWork->scale);
+    SetRotMatrix(&g_MagicGleamWork->matrix);
+    SetTransMatrix(&g_MagicGleamWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGleamModel, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -146,7 +146,7 @@ void MagicDrawGlobe(void) {
     s32 frame = effect->frame;
 
     if (frame < 45) {
-        s32 s = ((MagicEaseCamera((frame << 12) / 45, -752) * 992) >> 12) + 16;
+        s32 s = ((MagicEaseCamera((frame << 12) / 45, -0x2F0) * 992) >> 12) + 16;
         g_MagicGlobeMat.m[2][2] = s;
         g_MagicGlobeMat.m[1][1] = s;
         g_MagicGlobeMat.m[0][0] = s;

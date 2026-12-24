@@ -23,14 +23,14 @@ void MagicDrawShock(void) {
     frame = (effect->frame << 12) / 30;
     scale = (frame * 0x1800) >> 12;
     g_MagicShockWork->scale.vx = g_MagicShockWork->scale.vy = g_MagicShockWork->scale.vz = scale;
-    RotMatrixYXZ(&g_MagicShockRot, &g_MagicShockWork->mat);
-    g_MagicShockWork->mat.t[0] = 0;
-    g_MagicShockWork->mat.t[1] = -3536;
-    g_MagicShockWork->mat.t[2] = -3536;
-    ScaleMatrix(&g_MagicShockWork->mat, &g_MagicShockWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicShockWork->mat, &g_MagicShockWork->mat);
-    SetRotMatrix(&g_MagicShockWork->mat);
-    SetTransMatrix(&g_MagicShockWork->mat);
+    RotMatrixYXZ(&g_MagicShockRot, &g_MagicShockWork->matrix);
+    g_MagicShockWork->matrix.t[0] = 0;
+    g_MagicShockWork->matrix.t[1] = -3536;
+    g_MagicShockWork->matrix.t[2] = -3536;
+    ScaleMatrix(&g_MagicShockWork->matrix, &g_MagicShockWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicShockWork->matrix, &g_MagicShockWork->matrix);
+    SetRotMatrix(&g_MagicShockWork->matrix);
+    SetTransMatrix(&g_MagicShockWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShockModel, &g_cDb->ot[0xFF9], 0, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -44,14 +44,14 @@ void MagicDrawShockGlow(void) {
     s32 scale = (((effect->frame << 12) / 40) * 0x2000) >> 12;
 
     g_MagicShockGlowWork->scale.vx = g_MagicShockGlowWork->scale.vy = g_MagicShockGlowWork->scale.vz = scale;
-    RotMatrixYXZ(&g_MagicShockGlowRot, &g_MagicShockGlowWork->mat);
-    g_MagicShockGlowWork->mat.t[0] = 0;
-    g_MagicShockGlowWork->mat.t[1] = -3536;
-    g_MagicShockGlowWork->mat.t[2] = -3536;
-    ScaleMatrix(&g_MagicShockGlowWork->mat, &g_MagicShockGlowWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicShockGlowWork->mat, &g_MagicShockGlowWork->mat);
-    SetRotMatrix(&g_MagicShockGlowWork->mat);
-    SetTransMatrix(&g_MagicShockGlowWork->mat);
+    RotMatrixYXZ(&g_MagicShockGlowRot, &g_MagicShockGlowWork->matrix);
+    g_MagicShockGlowWork->matrix.t[0] = 0;
+    g_MagicShockGlowWork->matrix.t[1] = -3536;
+    g_MagicShockGlowWork->matrix.t[2] = -3536;
+    ScaleMatrix(&g_MagicShockGlowWork->matrix, &g_MagicShockGlowWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicShockGlowWork->matrix, &g_MagicShockGlowWork->matrix);
+    SetRotMatrix(&g_MagicShockGlowWork->matrix);
+    SetTransMatrix(&g_MagicShockGlowWork->matrix);
     SetFarColor(0, 0, 0);
     BattleAddDrawModePrim(&g_cDb->ot[0xFFA], BLEND_ADD);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShockGlowModel, &g_cDb->ot[0xFFA], 0, g_BattlePrim);
