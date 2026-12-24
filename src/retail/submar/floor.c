@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 // SubDrawColumns matches with two temporary exceptions: gte_lh of loads.h, which says why, and the move of the result
-// in assembly at the end. The closest form without them is nonmatching/retail/submar/floor.c.
+// in assembly at the end, see docs/submar-exceptions.md. The closest form without them is
+// nonmatching/retail/submar/floor.c.
 // What decided the rest, perhaps of use elsewhere:
 // - FORCE_ADDR, and loads of the GTE at an offset of the scratchpad ("i") in place of an address ("m").
 // - gte_ldv1_2: two statements that both compute the address, so that cc1 moves it out of the loops.
@@ -614,7 +615,8 @@ POLY_F4* SubDrawColumns(void) {
     }
     // Temporary exception: emitting the return move via asm prevents GCC 2.7.2
     // reorg.c from hoisting "move v0,t7" into the delay slot of the second z-loop entry (USA 0x800a26b0), so it
-    // instead fills that slot with "sll a0,t8,6" as in the original (inference from reorg.c, not certainty).
+    // instead fills that slot with "sll a0,t8,6" as in the original (inference from reorg.c, not certainty). See
+    // docs/submar-exceptions.md.
     {
         POLY_F4* ret;
         __asm__ volatile("move %0,%1" : "=r"(ret) : "r"(poly));

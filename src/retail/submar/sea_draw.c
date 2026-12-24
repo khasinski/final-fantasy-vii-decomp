@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true FORCE_ADDR=true
 
-// SubDrawSeaFloor matches with a temporary exception: the halfword loads of loads.h, which says why. The closest form
-// without it is nonmatching/retail/submar/sea_draw.c.
+// SubDrawSeaFloor matches with a temporary exception: the halfword loads of loads.h, which says why, and
+// docs/submar-exceptions.md. The closest form without it is nonmatching/retail/submar/sea_draw.c.
 
 #include "sea.h"
 #include "loads.h"

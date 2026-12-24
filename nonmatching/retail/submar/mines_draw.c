@@ -3,7 +3,8 @@
 #include "../../../src/retail/submar/submar.h"
 #include "../../../src/retail/submar/gte.h"
 
-// The macro of gte.h without its temporary "$12", which src needs to match: with that one this file would match too.
+// The macro of gte.h without its temporary "$12", which src needs to match (see
+// docs/submar-exceptions.md): with that one this file would match too.
 #undef gte_ldlight
 #define gte_ldlight(base, offset)                                                                  \
     __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)" : : "r"(base), "i"(offset))

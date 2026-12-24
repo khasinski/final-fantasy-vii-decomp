@@ -2,7 +2,7 @@
 
 // SubSeaSplit (JP only, 1612 bytes at 0xc434; the other 7 versions use sea_cut.c instead).
 //
-// Temporary exception: five variables are pinned to registers ($10, $12-$15).
+// Temporary exception: five variables are pinned to registers ($10, $12-$15), see docs/submar-exceptions.md.
 // Evidence (inference from cc1 2.7.2 -dr -dl -dg -dS dumps, not certainty):
 // - Without pins, global allocation assigns whole to t1, x..color to t2..t5, and part to a1; the original leaves
 //   t3 ($11) completely unused and places part in t2 ($10) and x..color in t4..t7 ($12..$15), matching the t4..t6

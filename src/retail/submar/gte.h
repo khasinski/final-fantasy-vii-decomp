@@ -83,7 +83,7 @@
     __asm__ volatile("lwc2 $11,8(%0)" : : "r"(v))
 #define gte_ldflat(v) __asm__ volatile("lwc2 $9,0(%0); mtc2 $0,$10; lwc2 $11,8(%0)" : : "r"(v))
 // Temporary exception: the "$12" keeps $12 free in the loop of SubDrawMines, the only user. This is a conclusion from
-// dumps of cc1 2.7.2 and not certain, see nonmatching/retail/submar/mines_draw.c.
+// dumps of cc1 2.7.2 and not certain, see docs/submar-exceptions.md.
 #define gte_ldlight(base, offset)                                                                  \
     __asm__ volatile("lwc2 $9,%1(%0); lwc2 $10,%1(%0); lwc2 $11,%1(%0)"                            \
                      : : "r"(base), "i"(offset) : "$12")

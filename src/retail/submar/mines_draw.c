@@ -38,7 +38,7 @@ extern POLY_F3 g_SubMinePrims[2][SUB_MINES * MINE_FACES];
 
 // SubDrawMines matches with a temporary exception: gte_ldlight of gte.h also names $12 as changed. The original leaves
 // $12 free in the loop over the mines, and the compiler does not. nonmatching/retail/submar/mines_draw.c has the form
-// without it and what was tried.
+// without it, and docs/submar-exceptions.md what was tried.
 
 // Draws the mines that the wave of the sonar reaches now, and those that explode.
 void SubDrawMines(void) {

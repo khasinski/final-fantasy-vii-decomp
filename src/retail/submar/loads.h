@@ -2,7 +2,8 @@
 #define RETAIL_SUBMAR_LOADS_H
 
 // Temporary exception: halfword loads in inline assembly for SubDrawSeaFloor
-// (sea_draw.c) and SubDrawColumns (floor.c). Closest exception-free drafts: nonmatching/retail/submar/.
+// (sea_draw.c) and SubDrawColumns (floor.c), see docs/submar-exceptions.md. The closest forms without it are in
+// nonmatching/retail/submar.
 //
 // Why these bytes do not come out of C, as far as it is known:
 // - cc1 2.7.2 turns the load of a signed halfword at an offset into lh only when it does not know the bits of the

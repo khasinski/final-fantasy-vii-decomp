@@ -70,7 +70,8 @@ void SubRotPlayer(SVECTOR* rot, SVECTOR* axes) {
 }
 #else
 // The registers are fixed because the later versions have t4 to t6 here and load 0x1000 three times, while the compiler
-// gives free variables the lowest registers that are free (v0, a2 and a3) and shares the constant.
+// gives free variables the lowest registers that are free (v0, a2 and a3) and shares the constant. Temporary, see
+// docs/submar-exceptions.md.
 void SubRotPlayer(SVECTOR* rot, SVECTOR* axes) {
     register u32 value __asm__("$12");
     register u32 cosine __asm__("$13");
