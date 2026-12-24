@@ -7,7 +7,7 @@
 #include <libgpu.h>
 
 #define DMA_ENABLE 0x01000000
-#define DMA_CHOPPING 0x700
+#define DMA_SYNC_CHOPPING 0x700 // D_CHCR bits 8-10: chopping enable (bit 8) and sync mode (bits 9-10)
 #define DMA_CHAIN 0x01000401
 #define END_OF_LIST 0xFFFFFF
 #define GPU_IDLE 0x04000000
@@ -34,7 +34,7 @@ u_long* BreakDraw(void) {
     if (!(*dma_chcr & DMA_ENABLE)) {
         return 0;
     }
-    if ((*dma_chcr & DMA_CHOPPING) >> 8 != 4) {
+    if ((*dma_chcr & DMA_SYNC_CHOPPING) >> 8 != 4) {
         return (u_long*)-1;
     }
     *dma_chcr &= ~DMA_ENABLE;

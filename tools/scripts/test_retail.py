@@ -559,6 +559,9 @@ table:
             names = local_names(obj)
             self.assertIn("own", names)
             self.assertNotIn("shared", names)
+            # A static variable must also not inherit a candidate address from another file's global of the same name.
+            places = known_places(obj, None, {"shared": {0x80010000}, "own": {0x80020000}})
+            self.assertEqual(places[".data"], {0: {0x80010000}})
 
     def test_pointer_to_other_contents(self):
         """The bytes of a pointer are equal also if the string that it leads to is another one."""

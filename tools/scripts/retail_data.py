@@ -185,11 +185,12 @@ def known_places(obj, unit, common):
     """
     places = {}
     sections, references = read_object(obj.read_bytes())
+    local = local_names(obj)
     for section, _, _, names, starts in sections:
         found = {
             offset: set(common[name])
             for name, offset in names.items()
-            if name in common
+            if name in common and name not in local
         }
         for group in unit.get("groups", [unit]) if unit else []:
             if section not in group["addresses"]:
