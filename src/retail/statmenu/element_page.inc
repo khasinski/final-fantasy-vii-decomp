@@ -1,6 +1,5 @@
 #define NUM_ELEMENT_EFFECTS 4
 #define NUM_STATUS_EFFECTS 2
-#define STATUS_UNUSED 19 // the status without a name
 #define PAGE_LINE_HEIGHT 14
 
 // The names of the elements (page 1) and of the statuses (page 2). White: the equipment has the effect of the row.

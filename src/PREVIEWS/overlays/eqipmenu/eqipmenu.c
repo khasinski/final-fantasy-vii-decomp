@@ -632,7 +632,7 @@ s32 EQIPMENU_Update(s32 frame) {
                     g_MenuPartySlot = g_EquipPartySlot;
                 } else {
                     EquipPlaySfx(SFX_MENU_BACK);
-                    SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                    SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                     SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                 }
             } else if (g_Pad0KeysPressed & PAD_CIRCLE) {
@@ -668,7 +668,7 @@ s32 EQIPMENU_Update(s32 frame) {
             break;
         case EQUIP_STATE_LIST:
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                EquipPlaySfx(SFX_1BF);
+                EquipPlaySfx(SFX_MENU_EQUIP);
                 g_EquipState = EQUIP_STATE_SLOT;
                 item = g_EquipItemList[CURSOR_ROW(g_EquipMenuTables[EQUIP_STATE_LIST])];
                 switch (g_EquipMenuTables[EQUIP_STATE_SLOT].row) {
@@ -1847,7 +1847,7 @@ s32 MATERIA_Update(s32 frame) {
                     if (m != MATERIA_EMPTY) {
                         row = SysMenuAddMateria(m);
                         if (row == -1) {
-                            MateriaPlaySfx(SFX_1BF);
+                            MateriaPlaySfx(SFX_MENU_EQUIP);
                             g_MateriaParty[g_MateriaCharId]
                                 .materia_weapon[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] = MATERIA_EMPTY;
                             SysInitPlayerStatFromEquip(g_MateriaPartySlot);
@@ -1872,7 +1872,7 @@ s32 MATERIA_Update(s32 frame) {
                     if (m != MATERIA_EMPTY) {
                         row = SysMenuAddMateria(m);
                         if (row == -1) {
-                            MateriaPlaySfx(SFX_1BF);
+                            MateriaPlaySfx(SFX_MENU_EQUIP);
                             g_MateriaParty[g_MateriaCharId]
                                 .materia_armor[g_MateriaMenuTables[MATERIA_STATE_SLOT].column] = MATERIA_EMPTY;
                             SysInitPlayerStatFromEquip(g_MateriaPartySlot);
@@ -1892,7 +1892,7 @@ s32 MATERIA_Update(s32 frame) {
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
             MateriaPlaySfx(SFX_MENU_BACK);
-            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
             MATERIA_Exit();
         } else if (g_Pad0KeysPressed & PAD_SQUARE) {
@@ -1906,7 +1906,7 @@ s32 MATERIA_Update(s32 frame) {
     case MATERIA_STATE_INVENTORY:
         if (g_MateriaMenuTables[MATERIA_STATE_INVENTORY].scrolling == 0) {
             if (g_Pad0KeysPressed & PAD_CIRCLE) {
-                MateriaPlaySfx(SFX_1BF);
+                MateriaPlaySfx(SFX_MENU_EQUIP);
                 switch (g_MateriaMenuTables[MATERIA_STATE_SLOT].row) {
                 case MATERIA_SLOTS_WEAPON:
                     m = g_MateriaParty[g_MateriaCharId].materia_weapon[g_MateriaMenuTables[MATERIA_STATE_SLOT].column];
@@ -2000,7 +2000,7 @@ s32 MATERIA_Update(s32 frame) {
                 break;
             case 2:
 #endif
-                MateriaPlaySfx(SFX_1BF);
+                MateriaPlaySfx(SFX_MENU_EQUIP);
                 for (i = 0; i < 8; i++) {
                     m = Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_MateriaPartySlot]]].materia_weapon[i];
                     if (m != MATERIA_EMPTY && m != SysMenuAddMateria(m)) {

@@ -882,7 +882,7 @@ s32 ITEMMENU_Update(s32 frame) {
                         case ITEM_SAVE_CRYSTAL:
                             PlaySfx(SFX_MENU_APPLY);
                             Savemap.memory_bank_4[0x60] |= SAVE_CRYSTAL_USED_FLAG;
-                            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+                            SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                             SysMenuClose();
                             break;

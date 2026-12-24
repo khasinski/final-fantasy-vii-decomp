@@ -274,9 +274,9 @@ void WorldActorDraw(WorldActor* actor) {
         rotation.vz = -360;
     }
     WmRotateVectorByYAngle(&rotation, actor->angle + actor->turn + WorldGetCameraRoll() * 4);
-    shadow->pad1 = x + rotation.vx;
+    GROUND_X(shadow) = x + rotation.vx;
     actor->drawnGround = actor->ground - drop;
-    shadow->pad2 = z + rotation.vz;
+    GROUND_Z(shadow) = z + rotation.vz;
 }
 
 void WorldGetBuggyTilt(SVECTOR* rotation) {

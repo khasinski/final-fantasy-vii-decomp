@@ -93,6 +93,10 @@ typedef struct WorldActor {
     /* 0x90 */ POLY_FT4 shadow[2];
 } WorldActor; // size: 0xE0
 
+// Where a quad lies on the ground, from the camera. The packet has room for it after the texture coordinates
+#define GROUND_X(quad) ((quad)->pad1)
+#define GROUND_Z(quad) ((quad)->pad2)
+
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 #define DISTANCE(a, b) ((a) - (b) > 0 ? (a) - (b) : (b) - (a))
 #define FULL_TURN 0x1000

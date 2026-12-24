@@ -3,20 +3,11 @@
 
 // The portraits on the developers' drive, no longer used
 char* g_PatyPortraitFiles[14] = {
-    "x:\\master\\menu\\data\\cloud.tim",
-    "x:\\master\\menu\\data\\barre.tim",
-    "x:\\master\\menu\\data\\tifa.tim",
-    "x:\\master\\menu\\data\\earith.tim",
-    "x:\\master\\menu\\data\\red.tim",
-    "x:\\master\\menu\\data\\yufi.tim",
-    "x:\\master\\menu\\data\\ketc.tim",
-    "x:\\master\\menu\\data\\bins.tim",
-    "x:\\master\\menu\\data\\cido.tim",
-    "x:\\master\\menu\\data\\pcloud.tim",
-    "x:\\master\\menu\\data\\pcefi.tim",
-    "x:\\master\\menu\\data\\aya.tim",
-    "x:\\master\\menu\\data\\aya.tim",
-    "x:\\master\\menu\\data\\choco.tim",
+    "x:\\master\\menu\\data\\cloud.tim",  "x:\\master\\menu\\data\\barre.tim", "x:\\master\\menu\\data\\tifa.tim",
+    "x:\\master\\menu\\data\\earith.tim", "x:\\master\\menu\\data\\red.tim",   "x:\\master\\menu\\data\\yufi.tim",
+    "x:\\master\\menu\\data\\ketc.tim",   "x:\\master\\menu\\data\\bins.tim",  "x:\\master\\menu\\data\\cido.tim",
+    "x:\\master\\menu\\data\\pcloud.tim", "x:\\master\\menu\\data\\pcefi.tim", "x:\\master\\menu\\data\\aya.tim",
+    "x:\\master\\menu\\data\\aya.tim",    "x:\\master\\menu\\data\\choco.tim",
 };
 s32 g_PatyCursor; // selected party slot
 u8 g_PatyBuffer[4916];
@@ -56,9 +47,9 @@ void PATYMENU_Main(void) {
     SysMenuDrawCursor(16, g_PatyCursor * 56 + 52);
     for (i = 0; i < NUM_PARTY; i++) {
         if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
-            SysMenuDrawString(160, i * 56 + 56, Savemap.party[Savemap.partyID[i]].name, 7);
+            SysMenuDrawString(160, i * 56 + 56, Savemap.party[Savemap.partyID[i]].name, TEXT_WHITE);
         } else {
-            SysMenuDrawDigitsWithoutLeadingZeroes(160, i * 56 + 56, Savemap.partyID[i], 5, 7);
+            SysMenuDrawDigitsWithoutLeadingZeroes(160, i * 56 + 56, Savemap.partyID[i], 5, TEXT_WHITE);
         }
         if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
             SysMenuDrawAvatar2(((Savemap.party[Savemap.partyID[i]].order ^ 1) & 1) * 24 + 80, i * 56 + 36, 48, 48,
