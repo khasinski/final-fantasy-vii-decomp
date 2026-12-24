@@ -47,6 +47,14 @@
 //    and only the combine pass joins them to lh. With a known base it depends on the bits: base 0x1F800000 gives lh only
 //    at 0, base 0x1F800004 at 4 and 6 but not at 2, base 0x1F800002 at 2 and 6 but not at 4. Probably combine writes
 //    base + offset as base | offset when the two have no bit in common, which is no address any more.
+// 5. The other discs. In all modules of the 8 versions and the two demos, each function that reads signed halfwords at
+//    an offset from a register that is only ever 0x1F800000 has lhu with shifts alone (MAGIC, SNOBO, SNOBO2, SUBMAR).
+//    Only SubDrawSeaFloor and SubDrawColumns have lh. No other place shows what the macro looked like.
+// 6. A base in a union with an initializer: cc1 adds a clobber that leaves no instruction, and then does not know the
+//    base any more. That gives every lh in the loops of SubDrawSeaFloor from plain C. But the test of x1 is lh too, and
+//    "lui s0" goes to the start of the function: sched.c (birthing_insn_p) puts it late, as the original has it, only
+//    for a register that is set once. A register that is set once to the constant is known in the whole function, so
+//    these lh are no plain loads in C from s0 with this compiler.
 //
 // What this says about the original:
 // - SubDrawSeaFloor: with "work++; work--;" the loops have every lh, and with SET_COLORS in a do while (0) the
