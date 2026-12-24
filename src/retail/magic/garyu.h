@@ -117,7 +117,6 @@ extern SVECTOR g_MagicSavedRot[TARGET_COUNT];
 extern u8 g_MagicSavedFlags[TARGET_COUNT];
 extern MagicLiftGroup g_MagicLiftGroups[TARGET_COUNT];
 extern u8* g_MagicPages; // two pages, allocated by the start of the effect
-extern s32* g_MagicPageTask;
 
 #define FLASH_FRAMES 4
 extern s32 g_MagicFlashScales[FLASH_FRAMES];

@@ -51,7 +51,6 @@ extern VECTOR g_MagicDeathForward;
 extern SpriteRenderDesc g_MagicSkullOut;
 extern SpriteRenderDesc g_MagicSkullRing;
 extern SpriteRenderDesc g_MagicSkullIn;
-extern s32* g_MagicPageTask;
 
 // The reaper stands before a single target.
 void MagicUpdateDeathOne(void) {
@@ -403,7 +402,7 @@ void MagicStartDeath(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartDeath);
     g_MagicTargets = targets;

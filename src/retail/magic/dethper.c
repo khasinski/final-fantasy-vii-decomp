@@ -38,7 +38,6 @@ extern VECTOR g_MagicEmblemFront;
 extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
 extern s32 g_MagicEmblemCount;
-extern s32* g_MagicPageTask;
 
 void MagicDrawEmblem(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;
@@ -286,7 +285,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 6, MagicStartEmblem);
     g_MagicEmblemCount = 0;

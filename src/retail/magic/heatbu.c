@@ -48,7 +48,6 @@ extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicPuffEffect* g_MagicPageTask;
 
 // Flies to its place in the box, then rises, slows down and fades.
 void MagicDrawPuff(void) {
@@ -171,7 +170,7 @@ void MagicBeginBreath(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginBreath);
     g_MagicTargets = targets;

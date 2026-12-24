@@ -29,7 +29,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCasterPos;
 extern s32* g_MagicToyModel;
-extern s32* g_MagicPageTask;
 
 #define HIT_FRAME 16
 #define TOY_FRAMES 26
@@ -283,7 +282,7 @@ START_TOY(MagicStartToy2, g_MagicToyModel2, 0x1124, 2300, 1400, 0x39DF, 211)
 START_TOY(MagicStartToy3, g_MagicToyModel3, 0x1200, 1400, 900, 0x2924, 150)
 
 void MagicStartVariant(s32 targets, s32 caster, s32 variant) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     g_MagicCaster = caster;

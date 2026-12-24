@@ -45,7 +45,6 @@ extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetPos; // pad: the target's radius
 extern SVECTOR g_MagicCasterPos; // pad: the caster's
 extern VECTOR g_MagicDirection;
-extern s32* g_MagicPageTask;
 
 void MagicDrawSpark(void);
 
@@ -292,7 +291,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;

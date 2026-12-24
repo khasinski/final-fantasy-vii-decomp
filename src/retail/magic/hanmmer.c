@@ -44,7 +44,6 @@ typedef struct {
 extern MagicHammerEffect g_BattleEffectSlots[];
 extern s32 g_MagicHammer[];
 extern BattleSpriteDesc g_MagicDust;
-extern MagicHammerEffect* g_MagicPageTask;
 
 // Grows beside the target, then swings down on it.
 void MagicDrawHammer(void) {
@@ -185,6 +184,6 @@ void MagicSpawnHammer(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     MagicAnimationRegister(targets, caster, 5, MagicSpawnHammer);
 }

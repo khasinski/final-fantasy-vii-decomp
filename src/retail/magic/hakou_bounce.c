@@ -5,7 +5,6 @@
 
 extern s32 g_MagicLastTarget;
 extern s32 g_MagicDone;
-extern MagicWaveEffect* g_MagicPageTask;
 extern MATRIX g_MagicMatrices[8];
 extern SVECTOR g_MagicBouncePos;
 extern s32 g_MagicTargets;
@@ -82,7 +81,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 target;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_MagicPageTask = &g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
+    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
     g_MagicDone = 0;
     g_MagicFirst = 1;
     for (target = 0; target < NUM_BATTLE_ACTOR; target++) {

@@ -9,6 +9,7 @@
 // Engine services and overlay buffers most effects use. Each unit still lays out its own
 // g_BattleEffectSlots entry.
 extern void* g_MagicPrimBuffer;
+extern s32* g_MagicPageTask; // the slot of the task that gives the page, see START_PAGE_TASK
 extern CVECTOR g_BattleStageFarColor;
 extern s16 g_BattleDetachedCursor;
 extern SVECTOR g_BattleCameraTarget;
@@ -23,6 +24,11 @@ extern DB g_db[2];
 extern u_long g_MagicTexture[]; // the pictures the effect loads into VRAM
 
 #define CURRENT_EFFECT (&g_BattleEffectSlots[g_BattleEffectCursor])
+
+// The primitives of an effect are written into two pages in turn. Its first task gives the page of each frame:
+// MagicSelectPage takes the one of the display buffer, MagicFlipPage counts for itself in its own slot.
+#define START_PAGE_TASK()                                                                                              \
+    (g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)])
 
 // Place and turn of a model
 #define MODEL_POS(index) (&g_BattleModels[index].rootTrans)

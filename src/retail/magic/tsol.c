@@ -27,7 +27,6 @@ extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;
 extern MATRIX g_MagicMatrix;
 extern MATRIX g_MagicView;
-extern MagicSoldierEffect* g_MagicPageTask;
 
 void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
@@ -152,7 +151,7 @@ void MagicBeginMarch(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleEffectRegister(MagicBeginMarch);
     g_MagicTargets = targets;
     g_MagicCaster = caster;

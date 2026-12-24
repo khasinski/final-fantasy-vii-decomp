@@ -36,7 +36,6 @@ extern s32 g_MagicDomeModel[];
 extern s32 g_MagicBallModel[];
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
@@ -301,7 +300,7 @@ void MagicStartFire(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartFire);
     g_MagicTargets = targets;

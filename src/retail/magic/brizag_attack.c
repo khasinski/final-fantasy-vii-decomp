@@ -10,7 +10,6 @@ extern MagicIceEffect g_BattleEffectSlots[];
 #define MAX_ICE_SIZE 0x66C
 
 extern u8 g_MagicTim[];
-extern MagicIceEffect* g_MagicPageTask;
 
 s32 BattleEntityGetStereoPan(s32 targets);
 void MagicSpawnSpikes(void);
@@ -104,7 +103,7 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;

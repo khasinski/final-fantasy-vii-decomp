@@ -60,8 +60,6 @@ void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 
 extern SpriteRenderDesc g_MagicHit;
 
-extern MagicPunchEffect* g_MagicPageTask;
-
 // Of a spark, blue, green and red
 #define HEAD_COLOR 0x1C1450
 #define TAIL_COLOR 0x6050F0
@@ -262,7 +260,7 @@ void MagicStart(s32 targets) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     i = 0;
     count = 0;

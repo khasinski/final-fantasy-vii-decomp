@@ -4,7 +4,6 @@
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
-extern MagicNoteEffect* g_MagicPageTask;
 extern SpriteRenderDesc g_MagicNote;
 
 // A note swings on its way from the mouth to the targets, grows and fades.
@@ -123,7 +122,7 @@ void MagicBeginSong(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginSong);
     g_MagicTargets = targets;

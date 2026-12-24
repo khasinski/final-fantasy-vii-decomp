@@ -38,7 +38,6 @@ extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 
 // Turns and widens. The rings differ in their model and in their time.
 #define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \
@@ -287,7 +286,7 @@ void MagicStartFire(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartFire);
     g_MagicTargets = targets;

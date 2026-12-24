@@ -55,5 +55,5 @@ SPRITE_ANIM(4) g_HakouBurstAnim = {
 };
 
 s32 g_MagicLastTarget = 0;
-void* g_MagicPageTask = 0;
+s32* g_MagicPageTask = 0;
 s32 g_MagicDone = 0;

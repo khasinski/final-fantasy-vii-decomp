@@ -37,7 +37,6 @@ extern VECTOR g_MagicPathSide;
 extern VECTOR g_MagicPathStep;
 
 extern VECTOR g_MagicPathDirection;
-extern MagicWindEffect* g_MagicPageTask;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicDustSprite;
 
@@ -263,7 +262,7 @@ void MagicStartWind(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicStartWind);
     g_MagicTargets = targets;

@@ -7,7 +7,6 @@
 #endif
 
 extern u8 g_MagicPages[2][MAGIC_PAGE_STRIDE];
-extern s32* g_MagicPageTask;
 
 void MagicSelectPage(void) {
     g_MagicPrimBuffer = g_dbIndex == 0 ? g_MagicPages[0] : g_MagicPages[1];

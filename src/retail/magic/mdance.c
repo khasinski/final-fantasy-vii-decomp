@@ -22,7 +22,6 @@ typedef struct {
 extern MagicDanceEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
-extern MagicDanceEffect* g_MagicPageTask;
 
 void MagicUpdateMixedSparkles(void);
 
@@ -86,7 +85,7 @@ void MagicBeginDance(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleEffectRegister(MagicBeginDance);
     g_MagicTargets = targets;
     g_MagicCaster = caster;

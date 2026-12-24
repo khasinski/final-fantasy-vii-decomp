@@ -8,7 +8,6 @@
 extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
-extern MagicArcEffect* g_MagicPageTask;
 
 // The arc swings around the straight way to the target as a sine wave, first to a random side.
 void MagicStartArc(s32 target, s32 caster) {
@@ -91,7 +90,7 @@ void MagicStartArc(s32 target, s32 caster) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 1, MagicStartArc);
     g_MagicCasterPos.pad = false;

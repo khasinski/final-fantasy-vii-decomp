@@ -23,7 +23,6 @@ extern SpriteRenderDesc g_MagicSmoke;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextPuff;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: scale
-extern MagicBlastEffect* g_MagicPageTask;
 
 // Draws the puffs of one blast. "last" is the last picture of the animation.
 #define DRAW_PUFFS(name, desc, last)                                                                                   \
@@ -127,7 +126,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;

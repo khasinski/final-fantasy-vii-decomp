@@ -16,7 +16,6 @@ extern SpriteRenderDesc g_MagicGlow;
 extern SpriteRenderDesc g_MagicKiss;
 extern SVECTOR g_MagicTrailPoints[][TRAIL_CAPACITY];
 extern SpriteRenderDesc g_MagicRing;
-extern MagicGirlEffect* g_MagicPageTask;
 
 // Only a translucent picture can fade.
 void MagicDrawGlow(void) {
@@ -237,7 +236,7 @@ void MagicSpawnKiss(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicSpawnKiss);
     g_MagicTargets = targets;

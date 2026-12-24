@@ -4,7 +4,6 @@
 #define FIRST_BONE(slot) g_BattleModels[slot].boneIndices[0]
 
 extern s32 g_MagicImpactTargets;
-extern MagicEruptionEffect* g_MagicPageTask;
 
 void MagicUpdate(void) {
     MagicEruptionEffect* effect;
@@ -202,7 +201,7 @@ void MagicBegin(void) {
 void MagicStart(s32 targets, s32 caster) {
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBegin);
     g_MagicImpactTargets = targets;

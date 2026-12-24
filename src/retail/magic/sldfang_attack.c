@@ -5,7 +5,6 @@
 #define WIDEST_DUST 1900
 #define SET_COLOR(color, red, green, blue) (color).r = red, (color).g = green, (color).b = blue
 
-extern void* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicNextSpark;
@@ -159,7 +158,7 @@ void MagicStartVariant(s32 targets, s32 caster, s32 big) {
     s32 found;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTextures, 0, 0, 0);
     g_MagicTargets = targets;
     for (i = 0, found = 0; i < NUM_BATTLE_ACTOR; i++) {

@@ -7,7 +7,6 @@
 #define HIT_FRAME 78
 #define ATTACK_FRAMES 84
 
-extern MagicAltemaEffect* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s16 g_MagicStageFade;
 extern s16 g_MagicPatternX[];
@@ -153,7 +152,7 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAttack);
     g_MagicTargets = targets;

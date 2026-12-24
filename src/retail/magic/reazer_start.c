@@ -105,7 +105,7 @@ void MagicSelectReazerPage(void) {
 
     g_MagicPrimBuffer = g_dbIndex == 0 ? g_MagicPages[0] : g_MagicPages[1];
     if (g_BattleEffectCount < 2) {
-        *(s32*)g_MagicPageTask = EFFECT_DONE;
+        *g_MagicPageTask = EFFECT_DONE;
     }
     g_BattleSennkokuTargetMask = g_BattleEffectCount;
     for (i = 0; i < 100; i++) {
@@ -119,7 +119,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)];
+    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectReazerPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {

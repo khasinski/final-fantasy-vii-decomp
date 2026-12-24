@@ -43,7 +43,6 @@ extern SpriteRenderDesc g_MagicSplash;
 extern s32 g_MagicTargets;
 extern s32 g_MagicNextDrop;
 extern MagicDrop g_MagicDrops[DROP_COUNT];
-extern MagicRainEffect* g_MagicPageTask;
 
 // The drops of one frame. Each grows to its size and shrinks away.
 void MagicDrawDrops(void) {
@@ -160,7 +159,7 @@ void MagicBeginRain(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginRain);
     g_MagicTargets = targets;

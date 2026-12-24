@@ -57,7 +57,7 @@ void MagicStartDoll(void) {
 
 // Variant 0 only shows the stars, any other sends the doll.
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     if (variant != 0) {
         BattleEffectRegister(MagicStartDoll);
