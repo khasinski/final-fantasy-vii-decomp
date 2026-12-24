@@ -1892,7 +1892,7 @@ void BattleClearLastEntryCamera(void);
 // battle_turn.c
 void BattleQueuePendingAction(s16, s16, s16, u16);
 void BattleRunFrameIfActionQueued(void);
-void BattleCommitImpactHpMp(s32 unused, s16 index);
+void BattleCommitImpactHpMp(s32 targetIndex, s16 index);
 s32 BattleSquareSelectNextScene(void);
 s32 BattleAskOtherParty(void);
 u8 BattleSetModelRootBone(s32 unitSlot, s32 boneIndex);
