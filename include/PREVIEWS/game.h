@@ -1517,8 +1517,8 @@ extern s32 g_BattleCharIdToCharId[14];
 extern u8 g_MenuColors[NUM_MENU_COLOR]; // 4 corners x RGB
 extern FieldModelData* g_FieldModelData;
 extern volatile u8 g_BattlePaused;
-// Set while a memory-card transfer is in flight and the savemap must not be
-// touched; battle code spin-waits on it.
+// Set while time stands still: during a transfer from or to the memory card, when
+// the savemap must not be touched, and while the player has paused a battle.
 extern volatile u8 g_SavemapBusy;
 extern s32 g_MemcardInitialized;
 extern u8 g_MenuDrawModePerString;

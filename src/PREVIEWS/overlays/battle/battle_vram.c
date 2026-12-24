@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// Transfers to and from the video memory, collected during a frame and carried out at its end.
 #include "battle/battle_private.h"
 
 BattleImageQueueEntry* g_BattleImageQueueEnd = g_BattleImageQueue;
@@ -22,6 +23,7 @@ void BattleEnqueueStoreImage(RECT* rect, u_long* ptr) {
     g_BattleImageQueueEnd++;
 }
 
+// unused
 static void BattleEnqueueMoveImage(RECT* rect, s32 x, s32 y) {
     g_BattleImageQueueEnd->method = QUEUE_MOVE_IMAGE;
     g_BattleImageQueueEnd->rect = rect;
@@ -30,6 +32,7 @@ static void BattleEnqueueMoveImage(RECT* rect, s32 x, s32 y) {
     g_BattleImageQueueEnd++;
 }
 
+// BUG: the colour is ignored, BattleFlushImageQueue always clears to black
 void BattleEnqueueClearImage(RECT* rect, s32 r, s32 g, s32 b) {
     g_BattleImageQueueEnd->method = QUEUE_CLEAR_IMAGE;
     g_BattleImageQueueEnd->rect = rect;
@@ -58,6 +61,7 @@ void BattleFlushImageQueue(void) {
     g_BattleImageQueueEnd = g_BattleImageQueue;
 }
 
+// unused
 static void BattleResetImageQueue(void) { g_BattleImageQueueEnd = g_BattleImageQueue; }
 
 static void BattleSetLoadClutToVram(u_long* addr, s16 x, s16 y) {

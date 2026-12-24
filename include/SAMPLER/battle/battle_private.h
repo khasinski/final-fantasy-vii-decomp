@@ -633,7 +633,7 @@ extern BattleEnemyModelFiles g_BattleEnemyModelFiles;
 // Start of a model file's settings. Offsets are from the start of the file, or
 // of the settings, and turned into pointers once the file is loaded.
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     u8 deathType;
     u8 pad;
     u8* animScripts[NUM_PLAYER_ANIM_SCRIPTS];
@@ -643,7 +643,7 @@ typedef struct {
 } BattlePlayerModelSettings;
 
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     u8 deathType;
     u8 pad;
     u8* animScripts[NUM_ENEMY_ANIM_SCRIPTS];
@@ -1383,6 +1383,6 @@ void BattleMenuDrawManipulate(OT_TYPE* ot);
 void BattleSetVsyncMode(u8 mode);
 int BattleFlipDoubleBuffer(void);
 void BattleEventLogPush(s32 event);
-void BattlePlaySavemapDoneSound(void);
+void BattleEndPause(void);
 
 #endif

@@ -748,6 +748,7 @@ typedef enum {
     EVENT_QUEUE_VSYNC, // BattleVSyncUpdate
     EVENT_QUEUE_FRAME, // BattleFrameUpdate
     EVENT_QUEUE_MAIN,  // BATTLE_Main
+    NUM_EVENT_QUEUES,
 } BattleEventQueue;
 
 typedef enum {
@@ -843,6 +844,30 @@ typedef enum {
     ANIM_END_SEQUENCE = 0x47,
 } BattleActionAnim;
 
+// BattleModel.animId of the party's commands, see g_BattleCmdDefaults. The number after each of them, from
+// ANIM_STEAL on also after ANIM_ATTACK, is the animation for several targets (g_BattleMultiTargetAnims).
+typedef enum {
+    ANIM_HURT_FROG = 0x5,
+    ANIM_ATTACK = 0x14,
+    ANIM_SLASH_ALL = 0x15, // or an attack on several targets
+    ANIM_2X_CUT = 0x16,    // two cuts
+    ANIM_2X_CUT_2 = 0x17,
+    ANIM_4X_CUT = 0x18, // four cuts
+    ANIM_4X_CUT_2 = 0x19,
+    ANIM_4X_CUT_3 = 0x1A,
+    ANIM_4X_CUT_4 = 0x1B,
+    ANIM_FLASH = 0x1C,
+    ANIM_MAGIC = 0x1D,
+    ANIM_ENEMY_SKILL = 0x1E,
+    ANIM_SUMMON = 0x1F,
+    ANIM_STEAL = 0x22,
+    ANIM_MUG = 0x24,
+    ANIM_SENSE = 0x26,
+    ANIM_MORPH = 0x28,
+    ANIM_DEATHBLOW = 0x2A,
+    ANIM_MANIPULATE = 0x2C,
+} BattleCommandAnim;
+
 // BattleActor.deathType: how a killed unit leaves the screen. The model file of an enemy has it in the bits
 // DEATH_TYPE_MASK; BattleSpawnEffectByType picks the tick function.
 typedef enum {
@@ -868,7 +893,8 @@ typedef enum {
 #define MAX_DEFENCE 512
 #define STATUS_BIT_PETRIFY 14
 #define STATUS_BIT_D_SENTENCE 21
-#define ITEM_RATE_STEAL 0x80 // top bits of SceneEnemy.dropItemRates: 0 = dropped
+#define ITEM_RATE_DROP 0 // top bits of SceneEnemy.dropItemRates
+#define ITEM_RATE_STEAL 0x80
 
 // BATINI, BATRES and CO.BIN are read to the first and unpacked to the second. Files that are unpacked while
 // they are read, and the effects, only need the second.
@@ -896,6 +922,26 @@ typedef enum {
     MENU_LIST_DISABLED_SUMMON = 0x10 << MENU_LIST_SUMMON,
     MENU_LIST_DISABLED_ENEMY_SKILL = 0x10 << MENU_LIST_ENEMY_SKILL,
 } BattleMenuListFlags;
+
+// AttackData.damageCalcID and g_CurrentAction->formulaIds: the script of the hit roll (g_BattleHitFormulaOffs)
+// and the damage formula
+#define FORMULA_IDS(hit, damage) ((hit) << 4 | (damage))
+
+// Places in g_BattleDmgFormulaJmpTbl. g_BattleFormulaModifierFlagsTable gives access to 16 more.
+typedef enum {
+    DMG_FORMULA_NONE,
+    DMG_FORMULA_PHYSICAL,
+    DMG_FORMULA_MAGICAL,
+    DMG_FORMULA_CURRENT_PERCENT, // of the target's HP or MP
+    DMG_FORMULA_MAX_PERCENT,
+    DMG_FORMULA_CURE,
+    DMG_FORMULA_FIXED,
+    DMG_FORMULA_ITEM,
+    DMG_FORMULA_FULL_CURE,
+    DMG_FORMULA_THROW,
+    DMG_FORMULA_COIN,
+    DMG_FORMULA_SPECIAL = 0x10,
+} BattleDmgFormulaId;
 
 extern u8 g_BattleFormulaModifierFlagsTable[16];
 
@@ -1047,8 +1093,8 @@ typedef struct {
 extern BattleCallbackEvent g_BattleCallbackEvent[][128];
 
 extern u8 g_BattleHitFormulaOpcodeStream[];
-extern s32 g_BattlePartyEventReadIdx[];
-extern s32 g_BattlePartyEventWriteIdx[];
+extern s32 g_BattleEventQueueReadIdx[];
+extern s32 g_BattleEventQueueWriteIdx[];
 extern s32 g_BattleHitFormulaOffs[];
 extern s32 g_BattlePassFlags;
 extern u16 g_BattlePassTargetMasks[];
@@ -1075,7 +1121,7 @@ extern u8 g_BattleActorsReady;
 // Model file of a party member or enemy. Offsets are from the start of the
 // file, or of the settings, and turned into pointers once the file is loaded.
 typedef struct {
-    s16 animDescOffset;
+    s16 modelId;
     u8 deathType;
     u8 pad0;
     u16 collisionRadius;
@@ -1219,8 +1265,8 @@ typedef struct {
 extern BattleImpactData g_BattleImpacts[128];
 extern u8 g_BattleTargetActor;
 extern u8 g_BattleGraphReset;
-extern u8 g_BattleEndMode1Handled;
-extern u8 g_BattleEndMode8Handled;
+extern u8 g_BattleDefeatHandled;
+extern u8 g_BattleEscapeHandled;
 // g_BattleWaitFlags: what the battle has to wait for
 #define BATTLE_WAIT_SCRIPT 1 // a script of a unit or of the camera has set toggle 0 of g_BattleEffectToggles
 #define BATTLE_WAIT_MESSAGE 2
@@ -1332,6 +1378,8 @@ typedef enum {
     BATTLE_PHASE_NEXT_INTRO,
 } BattlePhase;
 extern u8 g_BattlePhase;
+extern u8 g_BattleEnemyMarkerHidden; // retail only
+extern u8 g_BattleEnemyMarkerHiddenOnce;
 extern u8 g_BattlePartyCount;
 extern ShortVectorXYZ g_BattleEffectModelStartPos;
 extern ShortVectorXYZ g_BattleHomePositions[];
@@ -1826,7 +1874,7 @@ void BattleQueuePendingAction(s16, s16, s16, u16);
 void BattleRunFrameIfActionQueued(void);
 void BattleCommitImpactHpMp(s32 unused, s16 index);
 s32 BattleSquareSelectNextScene(void);
-s32 BattleRunEscapeSequence(void);
+s32 BattleAskOtherParty(void);
 u8 BattleSetModelRootBone(s32 unitSlot, s32 boneIndex);
 void BattleRefreshMenu(s32 unitSlot, s32 menuType);
 void BattleProcessIncomingItems(void);
@@ -1873,7 +1921,7 @@ void BattleAdvanceTimers(void);
 void BattleUpdatePartyGauges(void);
 s32 BattleCalcDefPercent(s32);
 void BattleResolveAttackFacing(void);
-u16 BattleGetRndItemIdForSteal(void*, s32, s32, s32);
+u16 BattleGetRndItemIdForSteal(SceneEnemy*, s32, s32, s32);
 void BattleAddStringToDisplay(s32, s32, s32, u16*);
 void BattleTransferUnitState(s32 successorSlot, s32 sourceSlot);
 s32 BattleOpcodeGetRndBit(u16);
@@ -2121,7 +2169,7 @@ void BattleHandicapResetInput(void);
 void BattleHandicapLoadReel(void);
 s32 BattleHandicapIsReelStopped(void);
 void BattleMenuDrawHandicap(void);
-void BattleMenuDrawArenaPrompt(void);
+void BattleMenuDrawOtherPartyPrompt(void);
 void BattleMenuSetTargetMask(void);
 void BattleMenuInitTarget(void);
 void BattleMenuUpdateTarget(void);
