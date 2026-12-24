@@ -115,7 +115,7 @@ static s32 KeyCheck(u16 keys);
 static u32 GetExtraBlockOffset(s16 extraId); // music or tutorial
 static s32 SetAndApplyAkao(void);
 static void PartyReplace(u8* newParty);
-static void PartyFromBank2ToSave(s32 unused);
+static void PartyFromBank2ToSave(s32 changed);
 static void PartyRemove(u8* party, u8* toRemove);
 static void PartyAdd(u8* party, u8* toAdd);
 static s32 FieldEventJoinSet(s16 entityId, s16 speed);
@@ -5053,7 +5053,7 @@ static void PartyCompare(u8* party1, u8* party2, u8* party2Only, u8* party1Only)
 
 // Transfers party from bank 2 to save while preserving order in save of
 // characters existing in both parties.
-static void PartyFromBank2ToSave(s32 unused) {
+static void PartyFromBank2ToSave(s32 changed) {
     u8 notInSave[NUM_PARTY];
     u8 notInBank2[NUM_PARTY];
 

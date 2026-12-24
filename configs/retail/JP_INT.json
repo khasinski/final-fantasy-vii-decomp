@@ -6230,6 +6230,7 @@
       "size": 440,
       "addresses": {
         ".text": "0x800a6968",
+        "SnowCopyPose": "0x800a6af8",
         "g_SnowCurves": "0x800d71ac",
         "g_SnowOffset": "0x80102840",
         "g_SnowOffsetFrom": "0x800ffb04",
@@ -6268,6 +6269,7 @@
       "addresses": {
         ".data": "0x800dba88",
         ".text": "0x800aae1c",
+        "SnowDrawTmdObject": "0x800aafe8",
         "g_SnowTmdQueue": "0x80101194",
         "g_SnowTmdQueueCount": "0x80102954"
       }
@@ -6279,6 +6281,7 @@
         ".text": "0x800a6d28",
         "MulMatrix0": "0x8003a5d4",
         "RotMatrixYXZ": "0x8003c054",
+        "SnowDrawPlayerShadow": "0x800a6f2c",
         "SnowDrawRiderModel": "0x800a8e20",
         "SnowUpdateSlideSfx": "0x800a8cb4",
         "g_SnowBranch": "0x800ffc28",
@@ -6303,6 +6306,8 @@
       "addresses": {
         ".text": "0x800abf74",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropBounce": "0x800ac218",
+        "SnowPropIglooFade": "0x800ac2a8",
         "SnowSpawnThrown": "0x800ad2c0",
         "g_SnowPropSlot": "0x80100f30",
         "g_SnowProps": "0x800ffdb0",
@@ -6316,6 +6321,7 @@
         ".data": "0x800dbd20",
         ".text": "0x800ac86c",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropFloat": "0x800ac950",
         "g_SnowBalloonCount": "0x801027c0",
         "g_SnowHitSection": "0x80101190",
         "rsin": "0x800398ac"
@@ -6325,7 +6331,8 @@
       "size": 176,
       "addresses": {
         ".text": "0x800ac7bc",
-        "SnowPlaySfx": "0x800a1300"
+        "SnowPlaySfx": "0x800a1300",
+        "SnowPropObstacleFade": "0x800ac820"
       }
     },
     "src/retail/snobo/prop_row_tree.c": {
@@ -6333,6 +6340,8 @@
       "addresses": {
         ".text": "0x800ac9dc",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropRowTreeFade": "0x800acab8",
+        "SnowPropRowTreeFall": "0x800aca48",
         "rsin": "0x800398ac"
       }
     },
@@ -6341,6 +6350,8 @@
       "addresses": {
         ".text": "0x800aba64",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropFallen": "0x800abb94",
+        "SnowPropFlyAway": "0x800abafc",
         "g_SnowCurSec": "0x8010281c",
         "g_SnowHitSection": "0x80101190",
         "rand": "0x80042be0"
@@ -6352,6 +6363,9 @@
         ".text": "0x800ac2f4",
         "ApplyMatrixLV": "0x8003a9bc",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropCrystalFade": "0x800ac518",
+        "SnowPropCrystalFly": "0x800ac458",
+        "SnowSplitCrystal": "0x800ac598",
         "g_SnowPropSlot": "0x80100f30",
         "g_SnowProps": "0x800ffdb0",
         "g_SnowSinCos": "0x8004bae8"
@@ -6363,6 +6377,15 @@
         ".data": "0x800dbdbc",
         ".text": "0x800acb04",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropHitSpinFly": "0x800accfc",
+        "SnowPropHopWait": "0x800ad068",
+        "SnowPropWalkBlock": "0x800ad174",
+        "SnowPropWalkBounce": "0x800acb04",
+        "SnowPropWalkPatrol": "0x800ace88",
+        "SnowPropWalkTurnDir": "0x800acc24",
+        "SnowPropWalkTurnHop": "0x800acf80",
+        "SnowPropWalkTurnWait": "0x800ad1bc",
+        "SnowPropWalkerFade": "0x800acde4",
         "g_SnowCurSec": "0x8010281c",
         "g_SnowHitSection": "0x80101190",
         "g_SnowRider": "0x800db1d4"
@@ -6373,6 +6396,9 @@
       "addresses": {
         ".text": "0x800abce4",
         "SnowPlaySfx": "0x800a1300",
+        "SnowPropFigureFade": "0x800abdfc",
+        "SnowPropSway": "0x800abe74",
+        "SnowPropWobble": "0x800abd74",
         "rsin": "0x800398ac"
       }
     },
@@ -6478,7 +6504,8 @@
         "g_SnowWarningSign": "0x800dbf84",
         "g_SnowWarningSignModel": "0x800dbfcc",
         "g_SnowWarningSignPosA": "0x800ffd44",
-        "g_SnowWarningSignPosB": "0x800ffd50"
+        "g_SnowWarningSignPosB": "0x800ffd50",
+        "SnowSpawnTreeRow": "0x800b18b0"
       }
     },
     "src/retail/snobo/sections_cliff.c": {
@@ -6743,7 +6770,13 @@
         "g_SnowTimeTrial": "0x80105374",
         "g_SnowTimerRunning": "0x80105368",
         "g_SnowTitleView": "0x80103944",
-        "g_SnowViewOrigin": "0x80106a30"
+        "g_SnowViewOrigin": "0x80106a30",
+        "SnowMainFadeIn": "0x800a0654",
+        "SnowMainGoal": "0x800a0fc0",
+        "SnowMainInit": "0x800a05fc",
+        "SnowMainRun": "0x800a0910",
+        "SnowMainTitle": "0x800a06cc",
+        "SnowUpdatePause": "0x800a0c44"
       }
     },
     "src/retail/snobo2/physics.c": {
@@ -6837,6 +6870,8 @@
       "addresses": {
         ".data": "0x800e0100",
         ".text": "0x800b33b0",
+        "SnowFlyerHit": "0x800b361c",
+        "SnowFlyerLeave": "0x800b36f0",
         "SnowPlaySfx": "0x800a1c4c",
         "g_SnowPropSlot": "0x801050c0",
         "g_SnowProps": "0x80103f40",
@@ -6851,6 +6886,10 @@
       "addresses": {
         ".data": "0x800dfe6c",
         ".text": "0x800b198c",
+        "SnowHopperHit": "0x800b1c34",
+        "SnowHopperJump": "0x800b1ba4",
+        "SnowHopperThrown": "0x800b1c90",
+        "SnowHopperWait": "0x800b1b18",
         "SnowPlaySfx": "0x800a1c4c",
         "SnowPropFallen": "0x800b4380",
         "g_SnowPropSlot": "0x801050c0",
@@ -6890,6 +6929,7 @@
       "size": 388,
       "addresses": {
         ".text": "0x800a7d00",
+        "SnowCopyPose": "0x800a7e40",
         "g_SnowCurves": "0x800d1d54",
         "g_SnowOffset": "0x80106a24",
         "g_SnowOffsetFrom": "0x80103ce4",
@@ -6929,6 +6969,7 @@
       "addresses": {
         ".data": "0x800dfa10",
         ".text": "0x800acf48",
+        "SnowDrawTmdObject": "0x800ad114",
         "g_SnowTmdQueue": "0x80105388",
         "g_SnowTmdQueueCount": "0x80105354"
       }
@@ -6937,6 +6978,8 @@
       "size": 1204,
       "addresses": {
         ".text": "0x800ac538",
+        "SnowDrawDot": "0x800ac980",
+        "SnowDrawOutline": "0x800ac8cc",
         "g_SnowPrim": "0x8010535c"
       }
     },
@@ -6957,6 +7000,7 @@
         ".text": "0x800a80b8",
         "MulMatrix0": "0x8003a5d4",
         "RotMatrixYXZ": "0x8003c054",
+        "SnowDrawPlayerShadow": "0x800a82e4",
         "SnowDrawRiderModel": "0x800aa3f8",
         "SnowUpdateSlideSfx": "0x800aa28c",
         "g_SnowBranch": "0x80103e20",
@@ -6984,6 +7028,8 @@
       "addresses": {
         ".data": "0x800e0070",
         ".text": "0x800b2d28",
+        "SnowCactusFallMinusZ": "0x800b2f6c",
+        "SnowCactusFallPlusZ": "0x800b2f2c",
         "SnowPlaySfx": "0x800a1c4c",
         "SnowPropFallen": "0x800b4380",
         "g_SnowPropSlot": "0x801050c0",
@@ -7000,6 +7046,8 @@
         ".text": "0x800b2fac",
         "SnowPlaySfx": "0x800a1c4c",
         "SnowPropFadeOut": "0x800b3328",
+        "SnowPropIcicleDrop": "0x800b3268",
+        "SnowPropIcicleWait": "0x800b3190",
         "SquareRoot0": "0x80039d94",
         "g_SnowCurSec": "0x80106a00",
         "g_SnowPropSlot": "0x801050c0",
@@ -7029,6 +7077,7 @@
         ".data": "0x800dfcb0",
         ".text": "0x800afd34",
         "SnowPlaySfx": "0x800a1c4c",
+        "SnowPropBounce": "0x800b01a4",
         "SnowPropFallen": "0x800b4380",
         "SnowSpawnAmbusher": "0x800b0234",
         "SnowSpawnHiddenRacer": "0x800b0ca8",
@@ -7054,7 +7103,8 @@
         "g_SnowProps": "0x80103f40",
         "g_SnowSectionOrigins": "0x800c5a4c",
         "g_SnowTimeTrial": "0x80105374",
-        "rsin": "0x800398ac"
+        "rsin": "0x800398ac",
+        "SnowPropFloat": "0x800b203c"
       }
     },
     "src/retail/snobo2/prop_obstacle.c": {
@@ -7072,6 +7122,7 @@
         ".text": "0x800adb90",
         "SnowPlaySfx": "0x800a1c4c",
         "SnowPropFallen": "0x800b4380",
+        "SnowPropFlyAway": "0x800addb4",
         "g_SnowCurSec": "0x80106a00",
         "g_SnowHitSection": "0x80105344",
         "g_SnowPropSlot": "0x801050c0",
@@ -7087,6 +7138,8 @@
         ".text": "0x800ade4c",
         "SnowPlaySfx": "0x800a1c4c",
         "SnowPropFallen": "0x800b4380",
+        "SnowPropSway": "0x800ae0f0",
+        "SnowPropWobble": "0x800ae068",
         "g_SnowPropSlot": "0x801050c0",
         "g_SnowProps": "0x80103f40",
         "g_SnowSectionOrigins": "0x800c5a4c",
@@ -7099,8 +7152,21 @@
       "addresses": {
         ".data": "0x800dfaf8",
         ".text": "0x800ae144",
+        "SnowLostBoardFall": "0x800ae850",
         "SnowPlaySfx": "0x800a1c4c",
         "SnowPropFallen": "0x800b4380",
+        "SnowRacerLeave": "0x800ae980",
+        "SnowSleigherAcross": "0x800af210",
+        "SnowSleigherCrash": "0x800af390",
+        "SnowSleigherRace": "0x800afa0c",
+        "SnowSleigherSlip": "0x800afba0",
+        "SnowSleigherTumble": "0x800af5a4",
+        "SnowSnowboarderAcross": "0x800ae35c",
+        "SnowSnowboarderCrash": "0x800ae4dc",
+        "SnowSnowboarderRace": "0x800aec74",
+        "SnowSnowboarderSlip": "0x800aee64",
+        "SnowSnowboarderTumble": "0x800ae558",
+        "SnowStuckSnowboarder": "0x800ae8ec",
         "g_SnowCurSec": "0x80106a00",
         "g_SnowPropSlot": "0x801050c0",
         "g_SnowProps": "0x80103f40",
@@ -7118,6 +7184,7 @@
         "ApplyMatrix": "0x8003b0b4",
         "ApplyMatrixSV": "0x8003b104",
         "SnowPlaySfx": "0x800a1c4c",
+        "SnowRollerThrown": "0x800b18e4",
         "g_SnowCurSec": "0x80106a00",
         "g_SnowHitSection": "0x80105344",
         "g_SnowPropSlot": "0x801050c0",
@@ -7446,7 +7513,11 @@
         "g_SnowProps": "0x80103f40",
         "g_SnowSectionOrigins": "0x800c5a4c",
         "g_SnowTimeTrial": "0x80105374",
-        "rsin": "0x800398ac"
+        "rsin": "0x800398ac",
+        "SnowSpeedUpBanner": "0x800b2314",
+        "SnowTimeAttackBanner": "0x800b21c4",
+        "SnowTreeFallMinusZ": "0x800b27b8",
+        "SnowTreeFallPlusZ": "0x800b2558"
       }
     },
     "src/retail/snobo2/igloo_racers.c": {
@@ -7464,7 +7535,14 @@
         "g_SnowProps": "0x80103f40",
         "g_SnowRider": "0x800dde24",
         "g_SnowSinCos": "0x8004bae8",
-        "rand": "0x80042be0"
+        "rand": "0x80042be0",
+        "SnowAmbusherAim": "0x800b0740",
+        "SnowAmbusherCup": "0x800b0a9c",
+        "SnowAmbusherLeave": "0x800b0918",
+        "SnowAmbusherMark": "0x800b0700",
+        "SnowAmbusherStand": "0x800b0840",
+        "SnowAmbusherTable": "0x800b0970",
+        "SnowHiddenRacerRun": "0x800b0f9c"
       }
     },
     "src/retail/snobo2/spray.c": {
@@ -9571,6 +9649,7 @@
         "SnowDrawSky": "0x800a6e18",
         "SnowFollowTrack": "0x800a4870",
         "SnowLoadSegmentOrigin": "0x800a2560",
+        "SnowMoveRider": "0x800a19c4",
         "SnowNormalToAngles": "0x800a5a9c",
         "SnowPlaneHeight": "0x800a58f0",
         "SnowRecordGhostFrame": "0x800a29bc",
@@ -9605,6 +9684,7 @@
       "size": 324,
       "addresses": {
         ".text": "0x800a633c",
+        "SnowCalcRunScore": "0x800a637c",
         "g_SnowBalloonCount": "0x801027c0",
         "g_SnowBalloonScore": "0x801027a0",
         "g_SnowCrashCount": "0x801027cc",
@@ -9658,7 +9738,13 @@
         ".text": "0x800a36c4",
         "ApplyMatrixLV": "0x8003a9bc",
         "ApplyMatrixSV": "0x8003b104",
+        "SnowEnterNextCourse": "0x800a41dc",
+        "SnowEnterNextTile": "0x800a3cb4",
+        "SnowFindSurfacePoly": "0x800a39cc",
         "SnowHandleCollision": "0x800a8b68",
+        "SnowHitTrackSide": "0x800a4488",
+        "SnowTransformToSegment": "0x800a38cc",
+        "SnowTurnFromSide": "0x800a45ac",
         "g_SnowCourse": "0x801028d4",
         "g_SnowCourseId": "0x801028e0",
         "g_SnowCourses": "0x800d37d4",
@@ -9757,7 +9843,13 @@
         ".text": "0x800a4870",
         "ApplyMatrixLV": "0x8003a9bc",
         "ApplyMatrixSV": "0x8003b104",
+        "SnowEnterNextCourse": "0x800a53a0",
+        "SnowEnterNextTile": "0x800a4e60",
+        "SnowFindSurfacePoly": "0x800a4b78",
         "SnowHandleCollision": "0x800aa140",
+        "SnowHitTrackSide": "0x800a56b8",
+        "SnowTransformToSegment": "0x800a4a78",
+        "SnowTurnFromSide": "0x800a5744",
         "g_SnowCourse": "0x80106ac8",
         "g_SnowCourseId": "0x80106ad4",
         "g_SnowCourses": "0x800c820c",
@@ -9778,6 +9870,14 @@
         ".data": "0x800b83fc",
         ".text": "0x800a32c8",
         "SnowDispatchEvent": "0x800b3afc",
+        "SnowDrawTile": "0x800a3ae4",
+        "SnowNoteDrawnTile": "0x800a3674",
+        "SnowQueueTileModels": "0x800a4494",
+        "SnowSetupSegMatrix": "0x800a370c",
+        "SnowSubdivideRow": "0x800a4338",
+        "SnowTransformSegVerts": "0x800a4180",
+        "SnowTransformSegVertsStitch": "0x800a39ac",
+        "SnowTriggerSegmentEvents": "0x800a47d0",
         "SnowUpdateProps": "0x800b3ba4",
         "g_SnowCamMat": "0x801069cc",
         "g_SnowCheckered": "0x80103954",
@@ -9907,6 +10007,14 @@
         ".data": "0x800bfee4",
         ".text": "0x800a212c",
         "SnowDispatchEvent": "0x800bc51c",
+        "SnowDrawTile": "0x800a2934",
+        "SnowNoteDrawnTile": "0x800a24c4",
+        "SnowQueueTileModels": "0x800a32e8",
+        "SnowSetupSegMatrix": "0x800a255c",
+        "SnowSubdivideRow": "0x800a318c",
+        "SnowTransformSegVerts": "0x800a2fd4",
+        "SnowTransformSegVertsStitch": "0x800a27fc",
+        "SnowTriggerSegmentEvents": "0x800a3624",
         "SnowUpdateProps": "0x800bc5bc",
         "g_SnowCamMat": "0x801027f4",
         "g_SnowCourse": "0x801028d4",
@@ -9996,7 +10104,12 @@
         "g_SnowTiles": "0x800c000c",
         "g_SnowTimerRunning": "0x801027a4",
         "g_SnowTitleView": "0x800ff770",
-        "g_SnowViewOrigin": "0x8010284c"
+        "g_SnowViewOrigin": "0x8010284c",
+        "SnowMainFadeOut": "0x800a0eb0",
+        "SnowMainFinish": "0x800a0dc0",
+        "SnowMainGoal": "0x800a0cdc",
+        "SnowMainRun": "0x800a0820",
+        "SnowMainTitle": "0x800a05fc"
       }
     },
     "src/retail/main/psxsdk/libspu/s_ini.c": {
@@ -77279,6 +77392,597 @@
         "symbols": {
           ".text": "0x80042c10"
         }
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/s_si.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800104fc",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            15
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/s_sca.c": [
+      {
+        "section": ".rodata",
+        "address": "0x8001052c",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            32
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80038e6c"
+        }
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/s_svva.c": [
+      {
+        "section": ".rodata",
+        "address": "0x8001056c",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            28
+          ]
+        ],
+        "symbols": {
+          ".text": "0x80039288"
+        }
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/event.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010650",
+        "objects": [
+          [
+            0,
+            21
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/type.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010aac",
+        "objects": [
+          [
+            0,
+            6
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_003.c": [
+      {
+        "section": ".data",
+        "address": "0x8005179c",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libpress/libpress.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010b10",
+        "objects": [
+          [
+            0,
+            28
+          ],
+          [
+            28,
+            16
+          ],
+          [
+            44,
+            16
+          ],
+          [
+            60,
+            40
+          ],
+          [
+            100,
+            56
+          ],
+          [
+            156,
+            13
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgpu/sys.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010c98",
+        "objects": [
+          [
+            0,
+            52
+          ],
+          [
+            52,
+            32
+          ],
+          [
+            84,
+            20
+          ],
+          [
+            104,
+            24
+          ],
+          [
+            128,
+            44
+          ],
+          [
+            172,
+            20
+          ],
+          [
+            192,
+            28
+          ],
+          [
+            220,
+            20
+          ],
+          [
+            240,
+            20
+          ],
+          [
+            260,
+            12
+          ],
+          [
+            272,
+            20
+          ],
+          [
+            292,
+            4
+          ],
+          [
+            296,
+            12
+          ],
+          [
+            308,
+            12
+          ],
+          [
+            320,
+            12
+          ],
+          [
+            332,
+            12
+          ],
+          [
+            344,
+            24
+          ],
+          [
+            368,
+            24
+          ],
+          [
+            392,
+            20
+          ],
+          [
+            412,
+            24
+          ],
+          [
+            436,
+            24
+          ],
+          [
+            460,
+            52
+          ],
+          [
+            512,
+            24
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80062a08",
+        "objects": [
+          [
+            0,
+            64
+          ],
+          [
+            64,
+            4
+          ],
+          [
+            68,
+            4
+          ],
+          [
+            72,
+            4
+          ],
+          [
+            76,
+            4
+          ],
+          [
+            80,
+            4
+          ],
+          [
+            84,
+            4
+          ],
+          [
+            88,
+            92
+          ],
+          [
+            180,
+            4
+          ],
+          [
+            184,
+            4
+          ],
+          [
+            188,
+            4
+          ],
+          [
+            192,
+            4
+          ],
+          [
+            196,
+            4
+          ],
+          [
+            200,
+            20
+          ],
+          [
+            220,
+            20
+          ],
+          [
+            240,
+            8
+          ],
+          [
+            248,
+            4
+          ],
+          [
+            252,
+            4
+          ],
+          [
+            256,
+            4
+          ],
+          [
+            260,
+            20
+          ],
+          [
+            280,
+            4
+          ],
+          [
+            284,
+            4
+          ],
+          [
+            288,
+            4
+          ],
+          [
+            292,
+            4
+          ],
+          [
+            296,
+            4
+          ],
+          [
+            300,
+            4
+          ],
+          [
+            304,
+            4
+          ],
+          [
+            308,
+            4
+          ],
+          [
+            312,
+            4
+          ],
+          [
+            316,
+            4
+          ],
+          [
+            320,
+            4
+          ],
+          [
+            324,
+            4
+          ],
+          [
+            328,
+            4
+          ],
+          [
+            332,
+            4
+          ],
+          [
+            336,
+            4
+          ],
+          [
+            340,
+            4
+          ],
+          [
+            344,
+            4
+          ],
+          [
+            348,
+            4
+          ],
+          [
+            352,
+            4
+          ],
+          [
+            356,
+            4
+          ]
+        ],
+        "symbols": {
+          ".rodata": "0x80010c98",
+          "_addque": "0x80045838",
+          "_addque2": "0x8004585c",
+          "_clr": "0x80045018",
+          "_ctl": "0x80045728",
+          "_cwb": "0x8004576c",
+          "_cwc": "0x800457bc",
+          "_drs": "0x8004548c",
+          "_dws": "0x80045238",
+          "_exeque": "0x80045b50",
+          "_getctl": "0x80045754",
+          "_otc": "0x80044f30",
+          "_param": "0x80045808",
+          "_reset": "0x80045e64",
+          "_status": "0x80044f18",
+          "_sync": "0x80045fa0",
+          "printf": "0x80042c00"
+        }
+      }
+    ],
+    "src/retail/main/psxsdk/libgpu/prim.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010eb0",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            40,
+            24
+          ],
+          [
+            64,
+            16
+          ],
+          [
+            80,
+            24
+          ],
+          [
+            104,
+            12
+          ],
+          [
+            116,
+            12
+          ],
+          [
+            128,
+            28
+          ],
+          [
+            156,
+            28
+          ],
+          [
+            184,
+            12
+          ],
+          [
+            196,
+            12
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libgpu/tmd.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010f80",
+        "objects": [
+          [
+            0,
+            12
+          ],
+          [
+            12,
+            12
+          ],
+          [
+            24,
+            16
+          ],
+          [
+            40,
+            20
+          ],
+          [
+            60,
+            40
+          ],
+          [
+            100,
+            24
+          ],
+          [
+            124,
+            24
+          ],
+          [
+            148,
+            24
+          ],
+          [
+            172,
+            8
+          ],
+          [
+            180,
+            8
+          ],
+          [
+            188,
+            8
+          ],
+          [
+            196,
+            8
+          ],
+          [
+            204,
+            4
+          ],
+          [
+            208,
+            4
+          ],
+          [
+            212,
+            8
+          ],
+          [
+            220,
+            8
+          ],
+          [
+            228,
+            8
+          ],
+          [
+            236,
+            8
+          ],
+          [
+            244,
+            8
+          ],
+          [
+            252,
+            8
+          ],
+          [
+            260,
+            4
+          ],
+          [
+            264,
+            4
+          ],
+          [
+            268,
+            8
+          ],
+          [
+            276,
+            8
+          ],
+          [
+            284,
+            25
+          ]
+        ],
+        "symbols": {}
       }
     ]
   }

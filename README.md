@@ -93,8 +93,20 @@ make diff FUNC=BattleDrawModel                     # compare one function, instr
 The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
 `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
 Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
-as C or as one of the handwritten modules in `configs/retail/assembly.txt`. Of Sony's library in the EXE, the files in
-`src/retail/main/psxsdk` are covered; [their origin](docs/sdk-sources.md) is listed.
+as C or as one of the handwritten modules in `configs/retail/assembly.txt`. All C code of Sony's PsyQ library in the
+EXE (`src/retail/main/psxsdk/`, 79 files) also matches; [their origin](docs/sdk-sources.md) is listed. Only Sony's
+handwritten assembly (`2mbyte.obj`, `libgte` GTE routines, `libpress` VLC, `libcard` and BIOS stubs) remains outside C.
+
+| Version | Game C | SDK C | Game ASM | Sony ASM | Data in C | Disc assets |
+|---|---:|---:|---:|---:|---:|---:|
+| `USA` | 3,347,040 B | 61,052 B | 36,208 B | 15,504 B | 1,476,581 B | 23,696,100 B |
+| `JP` | 3,249,488 B | 61,052 B | 36,208 B | 15,488 B | 1,423,761 B | 22,888,060 B |
+| `JP_INT` | 3,309,220 B | 61,052 B | 36,208 B | 15,504 B | 1,467,966 B | 23,696,100 B |
+| `PAL` | 3,348,028 B | 61,052 B | 36,208 B | 15,504 B | 1,476,787 B | 23,696,100 B |
+| `PAL_FR` | 3,350,920 B | 61,052 B | 36,208 B | 15,504 B | 1,483,201 B | 23,696,100 B |
+| `PAL_DE` | 3,351,068 B | 61,052 B | 36,208 B | 15,504 B | 1,478,999 B | 23,696,100 B |
+| `PAL_ES` | 3,351,012 B | 61,052 B | 36,208 B | 15,504 B | 1,481,119 B | 23,696,100 B |
+| `PAL_ES_REV1` | 3,351,012 B | 61,052 B | 36,208 B | 15,504 B | 1,481,119 B | 23,696,100 B |
 Every file is compared at its address; no complete executable or overlay is linked. The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 

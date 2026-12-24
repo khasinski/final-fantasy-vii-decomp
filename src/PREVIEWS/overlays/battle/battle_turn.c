@@ -328,7 +328,7 @@ static void BattleReplaceTargetHurtAnim(s32 targetSlot, s32 oldAnim, s32 newAnim
 }
 
 // Shows a party member's HP and MP as they were right after the hit
-void BattleCommitImpactHpMp(s32 unused, s16 index) {
+void BattleCommitImpactHpMp(s32 targetIndex, s16 index) {
     u32 targetSlot;
 
     if (index < 0) {

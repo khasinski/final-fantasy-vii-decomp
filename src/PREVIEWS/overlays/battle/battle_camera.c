@@ -10,10 +10,10 @@
 #define NEXT_TARGET_BYTE (scratch->sequence[g_BattleCameraTargetStates[variant].cursor++])
 
 static void BattleApplyCameraVariant(s16 variant);
-static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 scriptId);
+static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s16 scriptId);
 static void BattleCameraOrbitTick(void);
 static void BattleCameraMoveToBone(s16 actor, u8 variant, u8* sequence, u8 focused);
-static void BattleExecuteCameraTargetScript(u8 variant, s16 unused, s16 scriptId);
+static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 scriptId);
 static s16 BattleCameraReadS16(u8* sequence, u8 variant);
 static s16 BattleCameraTargetReadS16(u8* sequence, u8 variant);
 static void BattleCameraFollowTick(void);
@@ -436,7 +436,7 @@ static void BattleApplyCameraVariant(s16 variant) {
     g_BattleCameraTarget.vz = g_BattleCameraTargetStates[variant].z;
 }
 
-static void BattleExecuteCameraPositionScript(u8 variant, s16 unused, s16 scriptId) {
+static void BattleExecuteCameraPositionScript(u8 variant, s16 attackEffectId, s16 scriptId) {
     BattleCameraMoveSlot* slot;
     BattleCameraInterpreterScratch* scratch;
     u8** sequences;
@@ -791,7 +791,7 @@ static void BattleCameraTargetMoveToBone(s16 actor, u8 variant, u8* sequence) {
     slot->variant = variant;
 }
 
-static void BattleExecuteCameraTargetScript(u8 variant, s16 unused, s16 scriptId) {
+static void BattleExecuteCameraTargetScript(u8 variant, s16 attackEffectId, s16 scriptId) {
     BattleCameraMoveSlot* slot;
     BattleCameraInterpreterScratch* scratch;
     u8** sequences;
