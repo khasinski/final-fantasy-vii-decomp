@@ -98,10 +98,10 @@ void MagicDrawCrystal(void) {
             BattleQueueTargetImpact(effect->index);
         }
         if (effect->frame == BREAK_FRAME - 2) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (effect->frame == BREAK_FRAME - 1) {
-            BattleFixedPointRampReconfigure(4);
+            BattleScreenFlashOut(4);
         }
         effect->angle += effect->spin;
         effect->frame++;

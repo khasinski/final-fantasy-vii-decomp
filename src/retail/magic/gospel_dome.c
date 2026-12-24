@@ -45,7 +45,7 @@ void MagicDrawDome(s32 color, s32 scale) {
     s32 i;
 
     CompMatrix(&g_MagicView, &g_MagicDomePlace, &g_MagicDomeWork->matrix);
-    BattleMatrixOrthonormalize(&g_MagicDomeWork->matrix);
+    BattleMatrixBillboardY(&g_MagicDomeWork->matrix);
     g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = scale;
     ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
     SetRotMatrix(&g_MagicDomeWork->matrix);

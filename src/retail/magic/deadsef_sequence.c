@@ -23,7 +23,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageTint.color.r = 0;
                 g_BattleStageTint.color.g = 0;
                 g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
+                BattleStartStageFade(0x400, DARK_FRAMES);
                 g_BattleActorStates[DEAD_ACTOR].flags |= ACTOR_FROZEN;
                 BattleEffectRegister(MagicUpdateFlicker);
                 g_BattleModels[DEAD_ACTOR].colorR = 0xFF;

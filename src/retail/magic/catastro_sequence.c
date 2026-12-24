@@ -43,7 +43,7 @@ void MagicUpdateBeam(void) {
             BattleEffectRegister(MagicDrawGlow);
         }
         CompMatrix(&g_BattleWeaponModels[g_MagicCaster].bones[0].m, &g_MagicChargePlace, &g_MagicBeamView);
-        BattleMatrixOrthonormalize(&g_MagicBeamView);
+        BattleMatrixBillboardY(&g_MagicBeamView);
         g_MagicBeamScale.vx = frame * 0xD00 / CHARGE_FRAMES;
         ScaleMatrix(&g_MagicBeamView, &g_MagicBeamScale);
     } else if ((frame -= CHARGE_FRAMES) < BEAM_FRAMES) {
@@ -72,7 +72,7 @@ void MagicUpdateBeam(void) {
         g_MagicBeamScale.vx = 0xD00;
         g_MagicBeamScale.vy = length * 0x1000 / BEAM_LENGTH;
         CompMatrix(&g_BattleWorldView.m, &g_MagicBeamPlace, &g_MagicBeamView);
-        BattleMatrixOrthonormalize(&g_MagicBeamView);
+        BattleMatrixBillboardY(&g_MagicBeamView);
         ScaleMatrix(&g_MagicBeamView, &g_MagicBeamScale);
     } else {
         effect->startFrame = EFFECT_DONE;

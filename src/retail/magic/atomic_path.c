@@ -38,7 +38,7 @@ void MagicUpdatePath(void) {
         child->pos.vy = 0;
         child->pos.vz = 0;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x1000, 20);
+        BattleStartStageFade(0x1000, 20);
     }
     if (effect->frame == BALL_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
@@ -125,7 +125,7 @@ void MagicUpdatePath(void) {
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
         BattlePlaySoundAtActor(0xFA, effect->target, 0);
-        BattleFixedPointRampUpdateInit(0, 20);
+        BattleStartStageFade(0, 20);
     }
     if (++effect->frame == ATOMIC_FRAMES) {
         effect->startFrame = EFFECT_DONE;

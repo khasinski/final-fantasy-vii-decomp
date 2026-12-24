@@ -113,7 +113,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageTint.color.r = 0;
                 g_BattleStageTint.color.g = 0;
                 g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0x800, 25);
+                BattleStartStageFade(0x800, 25);
             }
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x288, 0x289, 0x28A);
@@ -156,7 +156,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnShafts);
             }
             if (frame == 80) {
-                BattleFixedPointRampInit(10);
+                BattleScreenFlashIn(10);
             }
             if (frame == 90) {
                 g_BattleStageTint.level = 0;
@@ -170,7 +170,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 100) < 55) {
             if (frame == 0) {
-                BattleFixedPointRampReconfigure(15);
+                BattleScreenFlashOut(15);
                 BattleEffectRegister(MagicDrawTerrainPatch);
                 BattleEffectRegister(MagicDrawSky);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28B, 0x28C, 0x28D);
@@ -201,7 +201,7 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnFallRays);
             }
             if (frame == 20) {
-                BattleFixedPointRampInit(10);
+                BattleScreenFlashIn(10);
             }
             if (frame == 39) {
                 g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
@@ -212,7 +212,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 40) < 1) {
             if (frame == 0) {
-                BattleFixedPointRampReconfigure(10);
+                BattleScreenFlashOut(10);
             }
         } else {
             ((void (*)())SysNop)(g_BattleModels[4].specialFlags); // left from debugging

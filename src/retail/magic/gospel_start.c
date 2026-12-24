@@ -35,7 +35,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageTint.color.r = 0;
                 g_BattleStageTint.color.g = 0;
                 g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0x800, 10);
+                BattleStartStageFade(0x800, 10);
                 BattleEffectRegister(MagicAddRain);
                 BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x242);
             }
@@ -48,7 +48,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 10) < 25) {
             if (frame == 0) {
                 BattleEffectRegister(MagicUpdateDome);
-                BattleFixedPointRampUpdateInit(0, 25);
+                BattleStartStageFade(0, 25);
             }
         } else if ((frame -= 25) < 10) {
             if (frame == 0) {

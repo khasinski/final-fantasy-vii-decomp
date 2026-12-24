@@ -26,14 +26,14 @@ void MagicUpdateHeat(void) {
             child->pos.vz = 0;
 #ifdef HEAT_DARKEN
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-            BattleFixedPointRampUpdateInit(0x1000, 16);
+            BattleStartStageFade(0x1000, 16);
 #endif
         }
         if (effect->frame == FLASH_START) {
             BattleEffectRegister(MagicDrawFlare);
         }
         if (effect->frame == STAGE_BRIGHTEN) {
-            BattleFixedPointRampUpdateInit(0, 16);
+            BattleStartStageFade(0, 16);
         }
         if (effect->frame == HIT_FRAME) {
             HIT_TARGETS();

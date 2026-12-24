@@ -23,8 +23,8 @@ extern u_long g_MagicFlashTexture[];
 #define LIGHT_FRAMES 40
 
 #ifndef LIGHT_FADE_IN
-#define LIGHT_FADE_IN BattleFixedPointRampInit
-#define LIGHT_FADE_OUT BattleFixedPointRampReconfigure
+#define LIGHT_FADE_IN BattleScreenFlashIn
+#define LIGHT_FADE_OUT BattleScreenFlashOut
 #endif
 
 void LIGHT_FADE_IN(s32 frames);

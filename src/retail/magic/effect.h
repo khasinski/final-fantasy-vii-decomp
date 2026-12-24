@@ -135,10 +135,10 @@ typedef struct {
 
 // MagicStart, MagicCardResolve and the callbacks for each target always get (targets or target, caster), also where
 // a function needs only one of them.
-void BattleFixedPointRampUpdateInit(s32 level, s32 frames);
+void BattleStartStageFade(s32 level, s32 frames);
 void BattlePlaySoundAtActor(); // called without a prototype
 void BattleMatrixFromDirection(SVECTOR* direction, MATRIX* m);
-void BattleMatrixOrthonormalize(MATRIX* m);
+void BattleMatrixBillboardY(MATRIX* m);
 u_long* BattleAddScreenFlash(); // called without a prototype
 void MagicFlipPage(void);
 void MagicSelectPage(void);

@@ -13,10 +13,10 @@ void MagicUpdateDarkness(void) {
 
     if (effect->frame == 0) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x1000, DARKEN_RAMP_FRAMES);
+        BattleStartStageFade(0x1000, DARKEN_RAMP_FRAMES);
     }
     if (++effect->frame == DARKEN_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, DARKEN_RAMP_FRAMES);
+        BattleStartStageFade(0, DARKEN_RAMP_FRAMES);
         effect->startFrame = EFFECT_DONE;
     }
 }

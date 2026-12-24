@@ -75,7 +75,7 @@ void MagicDrawCharge(void) {
         g_MagicCharge.flags = MODEL_SEMI_TRANS;
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCharge, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (frame == CHARGE_FRAMES - 1) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
             effect->startFrame = EFFECT_DONE;
         }
     } else {
@@ -250,7 +250,7 @@ void MagicUpdatePair(void) {
                 frame -= CHARGE_FRAMES;
                 if (frame < HIT_LENGTH) {
                     if (frame == 0) {
-                        BattleFixedPointRampReconfigure(2);
+                        BattleScreenFlashOut(2);
                         BattleQueueTargetImpact(effect->target);
                         for (i = 0; i < DEBRIS_COUNT; i++) {
                             slot = BattleEffectRegister(MagicDrawDebris);

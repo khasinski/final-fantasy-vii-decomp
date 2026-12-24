@@ -145,5 +145,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattlePlaySoundAtActor(0x16E, caster, AKAO_PAN_CENTER);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
     g_BattleStageTint.color.b = 0x40;
-    BattleFixedPointRampUpdateInit(0x1000, 10);
+    BattleStartStageFade(0x1000, 10);
 }

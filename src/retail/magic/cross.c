@@ -191,7 +191,7 @@ void MagicUpdateCross(void) {
         }
     }
     if (++effect->frame == CROSS_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 20);
+        BattleStartStageFade(0, 20);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -206,6 +206,6 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
     BattlePlaySoundAtActor(0x123, caster, AKAO_PAN_CENTER);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 20);
+    BattleStartStageFade(0x1000, 20);
     BattleEffectRegister(MagicFlipPage);
 }

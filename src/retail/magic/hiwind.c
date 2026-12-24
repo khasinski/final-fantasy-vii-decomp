@@ -68,7 +68,7 @@ void MagicDrawFlame(void) {
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
-    BattleMatrixOrthonormalize(&view);
+    BattleMatrixBillboardY(&view);
     ScaleMatrix(&view, &g_MagicFlameScale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);

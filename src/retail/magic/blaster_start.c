@@ -67,7 +67,7 @@ void MagicUpdateAttack(void) {
         child->pos.vz = effect->velocity.vz;
         g_BattleStageTint.color.b = g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.r = 32;
-        BattleFixedPointRampUpdateInit(0x1000, 10);
+        BattleStartStageFade(0x1000, 10);
     }
     if (effect->frame >= SPARK_FRAME && effect->frame < SPARK_FRAME + 15) {
         for (i = 0; i < 2; i++) {
@@ -104,7 +104,7 @@ void MagicUpdateAttack(void) {
         BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }

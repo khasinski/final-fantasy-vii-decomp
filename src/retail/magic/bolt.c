@@ -53,7 +53,7 @@ void MagicUpdateBolt(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x800, 4);
+        BattleStartStageFade(0x800, 4);
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 0;
@@ -111,7 +111,7 @@ void MagicUpdateBolt(void) {
         child->pos.vz = effect->pos.vz;
     }
     if (frame == 30) {
-        BattleFixedPointRampUpdateInit(0, 4);
+        BattleStartStageFade(0, 4);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

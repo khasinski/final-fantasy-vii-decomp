@@ -72,7 +72,7 @@ void MagicUpdatePath(void) {
             BattleQueueTargetImpact(effect->target);
         }
         if (++effect->frame == 70) {
-            BattleFixedPointRampUpdateInit(0, 10);
+            BattleStartStageFade(0, 10);
             effect->startFrame = EFFECT_DONE;
         }
     }

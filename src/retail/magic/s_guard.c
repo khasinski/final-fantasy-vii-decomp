@@ -199,7 +199,7 @@ void MagicUpdateTarget(void) {
         g_BattleStageTint.color.r = 0x80;
         g_BattleStageTint.color.g = 0x60;
         g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x800, 10);
+        BattleStartStageFade(0x800, 10);
     }
     if (effect->frame >= TRAIL_START && effect->frame < TRAIL_START + TRAIL_COUNT * TRAIL_STEP &&
         (effect->frame - TRAIL_START) % TRAIL_STEP == 0) {
@@ -235,7 +235,7 @@ void MagicUpdateTarget(void) {
         BattleQueueTargetImpact(effect->startFrame);
     }
     if (effect->frame == BURST_FRAME) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

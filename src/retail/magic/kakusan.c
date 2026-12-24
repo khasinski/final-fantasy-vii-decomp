@@ -264,7 +264,7 @@ void MagicUpdateBeam(void) {
         BattlePlaySoundAtActor(0x95, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 20);
+        BattleStartStageFade(0, 20);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -287,5 +287,5 @@ void MagicStart(s32 targets, s32 caster) {
         SquareRoot0(direction.vx * direction.vx + direction.vy * direction.vy + direction.vz * direction.vz);
     BattlePlaySoundAtActor(0x131, caster, 0);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0xC00, 10);
+    BattleStartStageFade(0xC00, 10);
 }

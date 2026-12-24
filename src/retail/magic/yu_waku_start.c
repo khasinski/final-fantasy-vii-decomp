@@ -9,5 +9,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_BattleStageTint.color.r = 0x40;
     g_BattleStageTint.color.g = 0x20;
     g_BattleStageTint.color.b = 0x60;
-    BattleFixedPointRampUpdateInit(0x1000, 10);
+    BattleStartStageFade(0x1000, 10);
 }

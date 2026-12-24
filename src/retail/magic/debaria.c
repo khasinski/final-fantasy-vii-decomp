@@ -109,10 +109,10 @@ void MagicDrawFlash(void) {
     }
     if (!g_BattlePaused) {
         if (effect->frame == 1) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (effect->frame == 2) {
-            BattleFixedPointRampReconfigure(1);
+            BattleScreenFlashOut(1);
         }
         effect->frame++;
     }

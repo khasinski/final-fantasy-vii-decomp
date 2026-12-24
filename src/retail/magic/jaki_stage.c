@@ -12,15 +12,15 @@ void MagicUpdateFlashes(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x241);
     }
     if (effect->frame == 25) {
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x189);
     } else if (effect->frame == 26) {
-        BattleFixedPointRampReconfigure(5);
+        BattleScreenFlashOut(5);
     } else if (effect->frame == 30) {
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x189);
     } else if (effect->frame == 31) {
-        BattleFixedPointRampReconfigure(10);
+        BattleScreenFlashOut(10);
     }
     if (effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

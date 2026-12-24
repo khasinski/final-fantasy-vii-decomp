@@ -175,18 +175,18 @@ void MagicDrawBall(void) {
         switch (effect->frame) {
         case 2:
         case 6:
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
             effect->size -= effect->growth;
             break;
         case 3:
-            BattleFixedPointRampReconfigure(2);
+            BattleScreenFlashOut(2);
             effect->size -= effect->growth;
             break;
         case 4:
             effect->size = effect->step;
             break;
         case 7:
-            BattleFixedPointRampReconfigure(4);
+            BattleScreenFlashOut(4);
             effect->size -= effect->growth;
             break;
         case 0:

@@ -19,10 +19,10 @@ void MagicUpdateWind(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampInit(10);
+        BattleScreenFlashIn(10);
     }
     if (effect->frame == WIND_FRAME) {
-        BattleFixedPointRampReconfigure(36);
+        BattleScreenFlashOut(36);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWall)];
         child->pos = effect->pos;
         child->angle = 0;

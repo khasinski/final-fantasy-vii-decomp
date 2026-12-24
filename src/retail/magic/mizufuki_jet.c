@@ -292,7 +292,7 @@ void MagicUpdateJet(void) {
     }
     effect->frame++;
     if (effect->frame == JET_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -324,5 +324,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicLaunch);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0xC00, 10);
+    BattleStartStageFade(0xC00, 10);
 }

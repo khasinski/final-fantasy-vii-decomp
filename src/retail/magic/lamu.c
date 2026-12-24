@@ -140,7 +140,7 @@ void MagicDrawArc(void) {
     WORK->matrix.t[2] = g_MagicSource->vz;
     CompMatrix(&g_MagicScene, &WORK->matrix, &WORK->matrix);
     CompMatrix(&g_BattleWorldView.m, &WORK->matrix, &WORK->matrix);
-    BattleMatrixOrthonormalize(&WORK->matrix);
+    BattleMatrixBillboardY(&WORK->matrix);
     ScaleMatrix(&WORK->matrix, &g_MagicArcScale);
     SetRotMatrix(&WORK->matrix);
     SetTransMatrix(&WORK->matrix);
@@ -445,7 +445,7 @@ void MagicDrawCorona(void) {
     matrix->t[2] = g_MagicSource->vz;
     CompMatrix(&g_MagicScene, matrix, matrix);
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
-    BattleMatrixOrthonormalize(matrix);
+    BattleMatrixBillboardY(matrix);
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
@@ -617,7 +617,7 @@ void MagicUpdateAttack(void) {
     frame = effect->frame;
     if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
-            BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
+            BattleStartStageFade(0x800, DARKEN_LENGTH);
             g_BattleStageTint.color.r = 0;
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
@@ -655,12 +655,12 @@ void MagicUpdateAttack(void) {
             MagicSetShake(10);
         }
         if (frame == END_QUAKE_LENGTH - 1) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
     } else if ((frame -= END_QUAKE_LENGTH) < SUMMON_LENGTH) {
         if (frame == 0) {
             MagicSetShake(0);
-            BattleFixedPointRampReconfigure(10);
+            BattleScreenFlashOut(10);
             event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
             event->pos.vx = g_MagicScene.t[0];
             event->pos.vy = g_MagicSource->vy;
@@ -718,7 +718,7 @@ void MagicUpdateAttack(void) {
             }
         }
     } else {
-        BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
+        BattleStartStageFade(0, DARKEN_LENGTH);
         g_BattleStageHideFlags = 0;
         effect->startFrame = EFFECT_DONE;
     }

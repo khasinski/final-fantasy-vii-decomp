@@ -268,12 +268,12 @@ void MagicUpdate(void) {
         sweep->velocity.vy = sweep->velocity.vz = 0;
         PLAY_SOUND(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x173);
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0xC00, 10);
+        BattleStartStageFade(0xC00, 10);
     }
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {
         effect->startFrame = EFFECT_DONE;
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
     }
 }
 

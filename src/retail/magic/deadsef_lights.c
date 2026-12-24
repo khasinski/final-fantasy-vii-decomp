@@ -37,10 +37,10 @@ void MagicUpdateFlicker(void) {
             effect->startFrame = 0;
         }
         if (effect->frame == g_MagicFlickerFrames[effect->startFrame]) {
-            BattleFixedPointRampInit(FLICKER_RISE_FRAMES);
+            BattleScreenFlashIn(FLICKER_RISE_FRAMES);
         }
         if (effect->frame == g_MagicFlickerFrames[effect->startFrame] + FLICKER_RISE_FRAMES) {
-            BattleFixedPointRampReconfigure(6);
+            BattleScreenFlashOut(6);
             effect->startFrame++;
             if (g_MagicFlickerFrames[effect->startFrame] == -1) {
                 effect->startFrame = EFFECT_DONE;

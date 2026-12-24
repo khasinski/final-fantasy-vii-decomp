@@ -45,7 +45,7 @@ void MagicUpdateShot(void) {
     if (++effect->frame == 40) {
 #ifndef RETAIL_JP
         if (--g_MagicShotCount == 0) {
-            BattleFixedPointRampUpdateInit(0, 10);
+            BattleStartStageFade(0, 10);
         }
 #endif
         effect->startFrame = EFFECT_DONE;
@@ -71,6 +71,6 @@ void MagicStart(s32 targetMask, s32 caster) {
 #ifndef RETAIL_JP
     g_MagicShotCount = 0;
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0xC00, 10);
+    BattleStartStageFade(0xC00, 10);
 #endif
 }

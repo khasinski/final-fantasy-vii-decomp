@@ -39,7 +39,7 @@ void MagicUpdateSword(void) {
         COPY_POSITION(MODEL_POS(effect->caster), &g_MagicCasterPos);
         setVector(MODEL_ROTATION(effect->caster), 0, angle, 0);
         g_MagicHitDelay = g_MagicHitFrames[g_MagicHit] - g_MagicJumpFrames[g_MagicHit];
-        BattleSpawnBlinkEffect(
+        BattleSpawnTrail(
             &g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]], 200, 0x208020,
             4, g_MagicJumpFrames[g_MagicHit + 1] - g_MagicJumpFrames[g_MagicHit]);
     }
@@ -80,7 +80,7 @@ void MagicUpdateSword(void) {
         g_MagicHit++;
     }
     if (++effect->frame == 170) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }

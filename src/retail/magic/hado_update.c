@@ -74,7 +74,7 @@ void MagicUpdateHado(void) {
             BattleEffectRegister(MagicDrawFlare);
         }
         if (effect->frame == BRIGHTEN_FRAME) {
-            BattleFixedPointRampUpdateInit(0, 16);
+            BattleStartStageFade(0, 16);
         }
         if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

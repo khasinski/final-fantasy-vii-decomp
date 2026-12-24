@@ -127,7 +127,7 @@ void MagicUpdateQuake(void) {
     }
     if (effect->frame == HIT_FRAME) {
         HIT_TARGETS();
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

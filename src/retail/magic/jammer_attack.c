@@ -51,7 +51,7 @@ void MagicUpdateAttack(void) {
     if (effect->frame == WAVE_FRAME) {
         BattleEffectRegister(MagicDrawScreenWave);
 #ifdef RETAIL_JP
-        BattleFixedPointRampUpdateInit(0x1000, 10);
+        BattleStartStageFade(0x1000, 10);
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = ATTACK_GREEN;
         g_BattleStageTint.color.b = ATTACK_BLUE;
@@ -103,7 +103,7 @@ void MagicUpdateAttack(void) {
         }
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }

@@ -106,7 +106,7 @@ static void HvshotRenderCharge(void) {
         hvshot_charge_desc.flags = MODEL_SEMI_TRANS;
         g_BattlePrim = BattleModelAddPrims2(&hvshot_charge_desc, g_cDb->ot, 12, g_BattlePrim);
         if (frame == CHARGE_LENGTH - 1) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
             effect->StartFrame = EFFECT_DONE;
         }
     } else {
@@ -282,7 +282,7 @@ static void HvshotAnimationUpdate(void) {
                 frame -= CHARGE_LENGTH;
                 if (frame < HIT_LENGTH) {
                     if (frame == 0) {
-                        BattleFixedPointRampReconfigure(2);
+                        BattleScreenFlashOut(2);
                         *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
                         for (i = 0; i < DEBRIS_COUNT; i++) {
                             slot = BattleEffectRegister(HvshotRenderDebris);

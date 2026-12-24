@@ -757,7 +757,7 @@ void MagicUpdateAttack(void) {
     frame = effect->frame;
     if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
-            BattleFixedPointRampUpdateInit(0x400, DARKEN_LENGTH);
+            BattleStartStageFade(0x400, DARKEN_LENGTH);
             g_BattleStageTint.color.r = 0x80;
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
@@ -839,7 +839,7 @@ void MagicUpdateAttack(void) {
             BattleEffectRegister(MagicDrawHeat);
         }
     } else {
-        BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
+        BattleStartStageFade(0, DARKEN_LENGTH);
         g_BattleStageHideFlags = 0;
         effect->startFrame = EFFECT_DONE;
     }

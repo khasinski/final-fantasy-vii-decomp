@@ -178,10 +178,10 @@ static void BlaverAnimationUpdate(void) {
             child->DepthBias = -g_BattleModels[effect->TargetIndex].collisionRadius;
             BattlePlaySoundCentered(SFX_SWORD_CRIT);
             *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = effect->TargetIndex;
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (effect->AnimationFrame == HIT_FRAME + 1) {
-            BattleFixedPointRampReconfigure(1);
+            BattleScreenFlashOut(1);
         }
         if (effect->AnimationFrame == HIT_FRAME + 1) {
             effect->StartFrame = EFFECT_DONE;

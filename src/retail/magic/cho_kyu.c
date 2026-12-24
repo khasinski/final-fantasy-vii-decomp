@@ -200,7 +200,7 @@ void MagicUpdateHado(void) {
         BattleEffectRegister(MagicDrawFlare);
     }
     if (effect->frame == BRIGHTEN_FRAME) {
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (effect->frame >= HIT_FRAME - 3 && effect->frame < HIT_FRAME + 4) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

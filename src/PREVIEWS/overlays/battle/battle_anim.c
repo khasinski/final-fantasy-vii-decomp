@@ -2197,10 +2197,10 @@ u8* data;
                 SCRATCH_S32(4) = READ_U8();
                 SCRATCH_S32(5) = ((u8)SCRATCH_S32(2) << 10) | ((u8)SCRATCH_S32(6) << 5) | (u8)SCRATCH_S32(7);
                 if (SCRATCH_S32(0) == 0xFF) {
-                    BattleSpawnBlinkEffect(MODEL_ROOT(g_BattleModels[actor]), SCRATCH_S32(1), SCRATCH_S32(5),
+                    BattleSpawnTrail(MODEL_ROOT(g_BattleModels[actor]), SCRATCH_S32(1), SCRATCH_S32(5),
                                            SCRATCH_S32(3), SCRATCH_S32(4));
                 } else {
-                    BattleSpawnBlinkEffect(&g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)], SCRATCH_S32(1),
+                    BattleSpawnTrail(&g_BattleModels[actor].boneTransforms[SCRATCH_S32(0)], SCRATCH_S32(1),
                                            SCRATCH_S32(5), SCRATCH_S32(3), SCRATCH_S32(4));
                 }
                 break;
@@ -2295,13 +2295,13 @@ u8* data;
             case ANIM_OP_IMPACT:
                 g_BattleImpactNoDamage = 0;
                 SCRATCH_S32(0) = READ_U8();
-                BattleSpawnActorRampEffect(g_BattleCurrentTargetMask, SCRATCH_S32(0), 1);
+                BattleScheduleTargetImpacts(g_BattleCurrentTargetMask, SCRATCH_S32(0), 1);
                 break;
             case ANIM_OP_IMPACT_SEQUENCE:
                 g_BattleImpactNoDamage = 0;
                 SCRATCH_S32(0) = READ_U8();
                 SCRATCH_S32(1) = READ_U8();
-                BattleSpawnGlobalRampEffect(SCRATCH_S32(0), SCRATCH_S32(1));
+                BattleScheduleTargetSequence(SCRATCH_S32(0), SCRATCH_S32(1));
                 break;
             case ANIM_OP_IMPACT_NO_DAMAGE:
                 g_BattleImpactNoDamage = 1;
@@ -2312,7 +2312,7 @@ u8* data;
                     break;
                 }
 #endif
-                BattleSpawnActorRampEffect(g_BattleCurrentTargetMask, SCRATCH_S32(0), 1);
+                BattleScheduleTargetImpacts(g_BattleCurrentTargetMask, SCRATCH_S32(0), 1);
                 break;
             case ANIM_OP_DIE_IF_KILLED:
                 if (g_BattleSequenceImpact == 0) {
@@ -2911,7 +2911,7 @@ static void BattleHitIconTick(void) {
 
 void BattleGrenadeEffect(s32 targetMask, s16 actor) {
     BattlePlaySoundAtActor(SFX_GRENADE, actor, 0);
-    BattleSpawnActorRampEffect(targetMask, 1, 1);
+    BattleScheduleTargetImpacts(targetMask, 1, 1);
     BattleSpawnFloatingIcon(g_BattleHitActor, 0x2C);
 }
 

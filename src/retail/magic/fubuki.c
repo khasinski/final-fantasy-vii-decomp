@@ -239,7 +239,7 @@ void MagicUpdateBlizzard(void) {
     }
     if (++effect->frame == BLIZZARD_FRAMES) {
         g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -262,5 +262,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnBlizzard);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 5);
+    BattleStartStageFade(0x1000, 5);
 }

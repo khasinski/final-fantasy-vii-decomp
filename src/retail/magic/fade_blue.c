@@ -30,7 +30,7 @@ void MagicFadeIn(s16 frames) {
     BattleEffectRegister(MagicDrawFade);
 #ifdef FADE_STAGE
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(4096, 15);
+    BattleStartStageFade(4096, 15);
 #endif
 }
 
@@ -38,6 +38,6 @@ void MagicFadeOut(s16 frames) {
     g_MagicFadeLevel = 255;
     g_MagicFadeStep = -(255 / frames);
 #ifdef FADE_STAGE
-    BattleFixedPointRampUpdateInit(0, 15);
+    BattleStartStageFade(0, 15);
 #endif
 }

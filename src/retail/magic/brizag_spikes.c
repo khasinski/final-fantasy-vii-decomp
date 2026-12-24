@@ -51,9 +51,9 @@ void MagicSpawnSpikes(void) {
         effect->step = ++step;
     }
     if (effect->frame == FLASH_FRAME) {
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
     } else if (effect->frame == 26) {
-        BattleFixedPointRampReconfigure(4);
+        BattleScreenFlashOut(4);
 #ifndef SPIKES_ONLY
         child =
             &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawRisingIce)];

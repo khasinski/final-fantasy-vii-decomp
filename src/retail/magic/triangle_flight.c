@@ -121,7 +121,7 @@ void MagicUpdatePath(void) {
 #ifndef RETAIL_JP
         g_BattleStageTint.color.r = 0x20;
         g_BattleStageTint.color.g = g_BattleStageTint.color.b = 8;
-        BattleFixedPointRampUpdateInit(0x1000, 20);
+        BattleStartStageFade(0x1000, 20);
 #endif
     }
     if (effect->frame == 38) {
@@ -135,7 +135,7 @@ void MagicUpdatePath(void) {
         child->pos.vz = effect->velocity.vz;
 #ifdef RETAIL_JP
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x20;
-        BattleFixedPointRampUpdateInit(0x1000, 10);
+        BattleStartStageFade(0x1000, 10);
 #endif
     }
     if (effect->frame == 60) {
@@ -170,7 +170,7 @@ void MagicUpdatePath(void) {
     }
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }

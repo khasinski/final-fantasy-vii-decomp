@@ -447,7 +447,7 @@ void MagicUpdateFreeze(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
+        BattleStartStageFade(0x400, DARK_FRAMES);
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 128;
@@ -487,7 +487,7 @@ void MagicUpdateFreeze(void) {
         BattleQueueTargetImpact(g_MagicTarget);
     }
     if (effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, DARK_FRAMES);
+        BattleStartStageFade(0, DARK_FRAMES);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

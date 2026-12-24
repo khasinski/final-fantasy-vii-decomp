@@ -139,7 +139,7 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame == SCREEN_FLASH_FRAME) {
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
     }
     if (effect->frame == FLASH_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlash)];
@@ -153,7 +153,7 @@ void MagicUpdateAttack(void) {
         child->pos.vy = g_MagicFlashWork->vector.vy + g_MagicFlashWork->matrix.t[1];
         child->pos.vz = g_MagicFlashWork->vector.vz + g_MagicFlashWork->matrix.t[2];
         child->depthBias = -1000;
-        BattleFixedPointRampReconfigure(5);
+        BattleScreenFlashOut(5);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_SWORD_HIT);
     }
     if (effect->frame == TRAIL_FRAME) {

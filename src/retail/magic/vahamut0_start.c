@@ -76,7 +76,7 @@ void MagicUpdateSequence(void) {
                 BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[3]], &g_MagicFile[g_MagicFile[3] + 2]);
             }
             if (frame == 0) {
-                BattleFixedPointRampInit(25);
+                BattleScreenFlashIn(25);
             }
             if (frame == 29) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
@@ -90,7 +90,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 30) < 20) {
             if (frame == 5) {
-                BattleFixedPointRampReconfigure(15);
+                BattleScreenFlashOut(15);
             }
             if (frame == 0) {
                 child = (Vahamut0Clouds*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
@@ -152,7 +152,7 @@ void MagicUpdateSequence(void) {
                 event->buffer = g_MagicFaceFile;
             }
             if (frame == 46) {
-                BattleFixedPointRampInit(6);
+                BattleScreenFlashIn(6);
             }
             if (frame == 52) {
                 BattleWaitCdrom();
@@ -163,7 +163,7 @@ void MagicUpdateSequence(void) {
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
                 event->u.file = VAHAMUT0_FILE_FLASH;
                 event->buffer = g_MagicFile;
-                BattleFixedPointRampReconfigure(6);
+                BattleScreenFlashOut(6);
                 BattleEffectRegister(MagicDrawFace);
                 BattleEffectRegister(MagicDrawBgFlash);
                 BattleEffectRegister(MagicDrawGleam);
@@ -188,7 +188,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
                 g_BattleStageTint.level = 0;
                 g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
-                BattleFixedPointRampUpdateInit(0x1000, 10);
+                BattleStartStageFade(0x1000, 10);
                 for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
                     g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
                 }
@@ -216,13 +216,13 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnRays);
             }
             if (frame == 60) {
-                BattleFixedPointRampInit(15);
+                BattleScreenFlashIn(15);
             }
             if (frame == 0) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AE, 0x2AF, 0x2B0);
             }
         } else {
-            BattleFixedPointRampReconfigure(15);
+            BattleScreenFlashOut(15);
             g_BattleStageTint.level = 0;
             g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

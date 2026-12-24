@@ -167,10 +167,10 @@ void MagicUpdate(void) {
         }
     }
     if (effect->frame == 124) {
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
     }
     if (effect->frame == 125) {
-        BattleFixedPointRampReconfigure(4);
+        BattleScreenFlashOut(4);
     }
     if (effect->frame == 1) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicCasterPos), 0x18C);

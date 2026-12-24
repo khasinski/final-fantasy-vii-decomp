@@ -26,10 +26,10 @@ void MagicUpdateWave(void) {
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-            BattleFixedPointRampUpdateInit(4096, 4);
+            BattleStartStageFade(4096, 4);
         }
         if (effect->frame == 20) {
-            BattleFixedPointRampUpdateInit(0, 8);
+            BattleStartStageFade(0, 8);
         }
         if (effect->frame == 0) {
             BattleEffectRegister(MagicDrawWave);

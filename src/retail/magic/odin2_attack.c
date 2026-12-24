@@ -98,7 +98,7 @@ void MagicUpdateAttack(void) {
             g_BattleStageTint.color.r = 0;
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
-            BattleFixedPointRampUpdateInit(0x1000, DARKEN_LENGTH);
+            BattleStartStageFade(0x1000, DARKEN_LENGTH);
             BattleEnqueueStoreImage(&g_MagicPalettesFrom, g_MagicPalettes);
         }
         if (frame == DARKEN_LENGTH - 1) {
@@ -135,7 +135,7 @@ void MagicUpdateAttack(void) {
     } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
         if (frame == 0) {
             g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
-            BattleFixedPointRampUpdateInit(0, RISE_LENGTH);
+            BattleStartStageFade(0, RISE_LENGTH);
             BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
         }
         if (frame == 5) {

@@ -6,10 +6,10 @@ void MagicUpdateRamp(void) {
 
     if (!g_BattlePaused) {
         if (slot->frame == 0) {
-            BattleFixedPointRampInit(7);
+            BattleScreenFlashIn(7);
         }
         if (slot->frame == 12) {
-            BattleFixedPointRampReconfigure(10);
+            BattleScreenFlashOut(10);
             slot->state = EFFECT_DONE;
         }
         slot->frame++;

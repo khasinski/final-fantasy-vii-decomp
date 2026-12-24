@@ -53,7 +53,7 @@ void MagicDrawWake(void) {
     matrix->t[1] = effect->pos.vy;
     matrix->t[2] = effect->pos.vz + side->vx;
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
-    BattleMatrixOrthonormalize(matrix);
+    BattleMatrixBillboardY(matrix);
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
@@ -65,7 +65,7 @@ void MagicDrawWake(void) {
     matrix->t[1] = effect->pos.vy;
     matrix->t[2] = effect->pos.vz - side->vx;
     CompMatrix(&g_BattleWorldView.m, matrix, matrix);
-    BattleMatrixOrthonormalize(matrix);
+    BattleMatrixBillboardY(matrix);
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
@@ -312,7 +312,7 @@ void MagicDrawFlame(void) {
     g_MagicFlameMatrix->t[1] = effect->pos.vy;
     g_MagicFlameMatrix->t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, g_MagicFlameMatrix, g_MagicFlameMatrix);
-    BattleMatrixOrthonormalize(g_MagicFlameMatrix);
+    BattleMatrixBillboardY(g_MagicFlameMatrix);
     ScaleMatrix(g_MagicFlameMatrix, &g_MagicFlameScale);
     SetRotMatrix(g_MagicFlameMatrix);
     SetTransMatrix(g_MagicFlameMatrix);

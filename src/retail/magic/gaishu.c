@@ -173,7 +173,7 @@ void MagicUpdateGlow(void) {
         child->pos.vz = g_MagicCenter.vz;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 0x40;
-        BattleFixedPointRampUpdateInit(0x1000, STAGE_FADE_FRAMES);
+        BattleStartStageFade(0x1000, STAGE_FADE_FRAMES);
     }
     if (effect->frame >= RAYS_START && effect->frame < RAYS_END) {
         for (i = 0; i < (RAYS_END - effect->frame) / 10; i++) {
@@ -197,7 +197,7 @@ void MagicUpdateGlow(void) {
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;
-        BattleFixedPointRampUpdateInit(0, STAGE_FADE_FRAMES);
+        BattleStartStageFade(0, STAGE_FADE_FRAMES);
     }
 }
 

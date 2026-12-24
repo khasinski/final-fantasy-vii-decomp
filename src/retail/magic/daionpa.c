@@ -20,7 +20,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEntityGetCenter(targets, &effect->velocity);
     BattlePlaySoundAtActor(0x118, caster, 0);
 #ifndef RETAIL_JP
-    BattleFixedPointRampUpdateInit(0xF00, 10);
+    BattleStartStageFade(0xF00, 10);
     g_BattleStageTint.color.r = 0;
     g_BattleStageTint.color.g = ATTACK_GREEN;
     g_BattleStageTint.color.b = ATTACK_BLUE;

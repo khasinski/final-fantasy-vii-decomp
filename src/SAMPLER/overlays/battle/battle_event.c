@@ -32,7 +32,7 @@ s32 BattleEventQueuePop(s16** args) {
     return type;
 }
 
-void BattleFixedPointRampTick(void) {
+void BattleScreenFlashTick(void) {
     BattleScreenRampSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].screenRamp;
     s32 level;
     u8 grey;
@@ -56,17 +56,17 @@ void BattleFixedPointRampTick(void) {
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
-// The screen turns white over `frames` frames and stays so until BattleFixedPointRampReconfigure.
-void BattleFixedPointRampInit(s32 frames) {
+// The screen turns white over `frames` frames and stays so until BattleScreenFlashOut.
+void BattleScreenFlashIn(s32 frames) {
     if (g_BattleScreenRamp == NULL) {
-        g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampTick)].screenRamp;
+        g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleScreenFlashTick)].screenRamp;
         g_BattleScreenRamp->level = 0;
         g_BattleScreenRamp->step = 0x10000 / frames;
     }
 }
 
 // Brings the screen back to normal over `frames` frames.
-void BattleFixedPointRampReconfigure(s32 frames) {
+void BattleScreenFlashOut(s32 frames) {
     if (g_BattleScreenRamp != NULL) {
         g_BattleScreenRamp->step = -g_BattleScreenRamp->level / frames;
     }

@@ -323,15 +323,15 @@ void BattleSpawnPillar(s32 actor, s32 pillarType) {
     }
 }
 
-static void BattleFixedPointRampEffectTick(void) {
+static void BattleQuickScreenFlashTick(void) {
     BattleDetachedHeader* slot = &g_BattleDetachedSlots[g_BattleDetachedCursor].base;
 
     if (g_BattlePaused == 0) {
         if (slot->state == 0) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (slot->state == 2) {
-            BattleFixedPointRampReconfigure(1);
+            BattleScreenFlashOut(1);
             slot->id = -1;
         }
         slot->state++;
@@ -339,4 +339,4 @@ static void BattleFixedPointRampEffectTick(void) {
 }
 
 // unused
-static void BattleSpawnFixedPointRampEffect(void) { BattleEffectRegister(BattleFixedPointRampEffectTick); }
+static void BattleSpawnFixedPointRampEffect(void) { BattleEffectRegister(BattleQuickScreenFlashTick); }

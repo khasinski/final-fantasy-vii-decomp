@@ -1023,9 +1023,9 @@ void BattleSpawnFootDust(s32 actor);
 void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
 void BattleSpawnFloatingIconScaled(s32 actor, s32 iconId, s32 scale);
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
-void BattleFixedPointRampInit(s32 frames);
-void BattleFixedPointRampReconfigure(s32 frames);
+void BattleSpawnTrail(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
+void BattleScreenFlashIn(s32 frames);
+void BattleScreenFlashOut(s32 frames);
 enum BattleEventQueueType {
     BATTLE_EVENT_EFFECT_MODEL_START = 1,
     BATTLE_EVENT_EFFECT_MODEL_END = 2,

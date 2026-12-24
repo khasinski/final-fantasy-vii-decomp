@@ -152,7 +152,7 @@ void MagicUpdatePath(void) {
         event->target = effect->target;
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, STAGE_FADE_FRAMES);
+        BattleStartStageFade(0, STAGE_FADE_FRAMES);
         effect->startFrame = EFFECT_DONE;
     }
 }

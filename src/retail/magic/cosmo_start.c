@@ -75,7 +75,7 @@ void MagicUpdateAttack(void) {
         HIT_TARGETS();
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 12);
+        BattleStartStageFade(0, 12);
         g_BattleMenuLocked = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -98,7 +98,7 @@ void MagicStart(s32 targets, s32 caster) {
     effect->caster = caster;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 16);
+    BattleStartStageFade(0x1000, 16);
     PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT2, 0x128);
     PLAY_SOUND_AT(&effect->pos, AKAO_PLAY_SLOT1, 0x1AA);
     g_BattleMenuLocked = 1;

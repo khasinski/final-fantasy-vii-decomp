@@ -18,5 +18,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_AkaoCmd.params[2] = SFX_EXPLOSION;
     AkaoExec();
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 16);
+    BattleStartStageFade(0x1000, 16);
 }

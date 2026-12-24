@@ -52,7 +52,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageTint.color.r = 0x40;
                 g_BattleStageTint.color.g = 0x10;
                 g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0x500, 10);
+                BattleStartStageFade(0x500, 10);
             }
             if (frame == TRAIL_FRAME) {
                 BattleEffectRegister(MagicAddTrail);

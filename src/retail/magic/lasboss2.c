@@ -417,7 +417,7 @@ void MagicUpdateScene(void) {
             g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
             g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_IN;
         }
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (effect->frame == HIT_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -443,7 +443,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
     BattleEntityGetCenter(targets, &effect->targetPos);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 16);
+    BattleStartStageFade(0x1000, 16);
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleModels[i].animControlFlags |= ANIM_CTRL_FADE_OUT;
     }

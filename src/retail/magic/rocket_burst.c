@@ -75,7 +75,7 @@ void MagicUpdatePath(void) {
                 MagicRandomOffset(-250, 100, &child->velocity);
                 child->type = rand() % 7;
             }
-            BattleFixedPointRampUpdateInit(0x1000, 10);
+            BattleStartStageFade(0x1000, 10);
             g_BattleStageTint.color.r = 0x20;
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
@@ -83,7 +83,7 @@ void MagicUpdatePath(void) {
         }
         effect->frame++;
         if (effect->frame == UPDATE_FRAMES) {
-            BattleFixedPointRampUpdateInit(0, 10);
+            BattleStartStageFade(0, 10);
             effect->startFrame = EFFECT_DONE;
         }
     }

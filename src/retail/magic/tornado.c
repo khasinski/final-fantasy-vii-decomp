@@ -287,7 +287,7 @@ void MagicUpdateTornado(void) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x400, 4);
+        BattleStartStageFade(0x400, 4);
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 0;

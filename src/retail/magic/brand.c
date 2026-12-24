@@ -148,7 +148,7 @@ void MagicDrawWave(void) {
     child->velocity.vy = 0;                                                                                            \
     child->velocity.vz = roll;                                                                                         \
     child->depth = effect->depth;                                                                                      \
-    BattleFixedPointRampInit(1);
+    BattleScreenFlashIn(1);
 
 void MagicUpdateBrand(void) {
     MagicBrandEffect* effect = CURRENT_EFFECT;
@@ -163,19 +163,19 @@ void MagicUpdateBrand(void) {
         SPAWN_BOLT(0, -0x100);
     }
     if (effect->frame == BOLT_FRAME + 1) {
-        BattleFixedPointRampReconfigure(1);
+        BattleScreenFlashOut(1);
     }
     if (effect->frame == BOLT_FRAME + 2) {
         SPAWN_BOLT(0, 0x100);
     }
     if (effect->frame == BOLT_FRAME + 3) {
-        BattleFixedPointRampReconfigure(1);
+        BattleScreenFlashOut(1);
     }
     if (effect->frame == BOLT_FRAME + 4) {
         SPAWN_BOLT(1, 0);
     }
     if (effect->frame == BOLT_FRAME + 5) {
-        BattleFixedPointRampReconfigure(1);
+        BattleScreenFlashOut(1);
     }
     if (effect->frame >= SPARK_FRAME && effect->frame < SPARK_FRAME + 5) {
         for (i = 0; i < 3; i++) {

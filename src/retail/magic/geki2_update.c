@@ -167,7 +167,7 @@ void MagicUpdateQuake(void) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
     }
     if (effect->frame == BRIGHTEN_FRAME) {
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

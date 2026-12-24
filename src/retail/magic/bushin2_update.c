@@ -189,7 +189,7 @@ void MagicUpdateBushin(void) {
         MODEL_ROTATION(g_MagicCaster)->vy = g_MagicTargetAngle;
         MODEL_ROTATION(g_MagicCaster)->vz = 0;
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
-        BattleSpawnBlinkEffect(g_BattleWeaponModels[g_MagicCaster].bones, 800, 0x208020, 4,
+        BattleSpawnTrail(g_BattleWeaponModels[g_MagicCaster].bones, 800, 0x208020, 4,
                                g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[FOOT_BONE], &offset);
         MagicSpawnBushinDust(&offset, 200, -100, 4);

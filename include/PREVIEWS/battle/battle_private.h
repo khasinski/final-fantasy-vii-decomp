@@ -2122,9 +2122,9 @@ s32 BattleEventQueuePop(BattleEvent** args);
 void BattleTargetImpactTick(void);
 void BattleTargetSequenceTick(void);
 void BattleTrailTick(void);
-void BattleBlinkEffectTick(void);
-void BattleSpawnActorRampEffect(s32 targetMask, s32 delay, s32 interval);
-void BattleSpawnGlobalRampEffect(s32 delay, s32 interval);
+void BattleTrailSpawnerTick(void);
+void BattleScheduleTargetImpacts(s32 targetMask, s32 delay, s32 interval);
+void BattleScheduleTargetSequence(s32 delay, s32 interval);
 
 // battle_flash.c
 void BattleActorFlashTick(void);

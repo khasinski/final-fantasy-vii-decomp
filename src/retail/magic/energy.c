@@ -74,7 +74,7 @@ void MagicUpdateEnergy(void) {
     }
     if (++effect->frame == 45) {
         effect->startFrame = EFFECT_DONE;
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
     }
 }
 
@@ -90,6 +90,6 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     effect->target = target;
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0xC00, 10);
+    BattleStartStageFade(0xC00, 10);
     BattlePlaySoundAtActor(0xFA, caster, AKAO_PAN_CENTER);
 }

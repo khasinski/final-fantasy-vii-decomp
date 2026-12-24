@@ -261,7 +261,7 @@ void MagicUpdateTarget(void) {
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x800, DARK_FRAMES);
+        BattleStartStageFade(0x800, DARK_FRAMES);
     }
     if (effect->frame == RINGS_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicOpenRings)];
@@ -283,7 +283,7 @@ void MagicUpdateTarget(void) {
         BattleQueueTargetImpact(effect->startFrame); // the target, see follow.c
     }
     if (effect->frame == END_FRAME) {
-        BattleFixedPointRampUpdateInit(0, DARK_FRAMES);
+        BattleStartStageFade(0, DARK_FRAMES);
     }
     if (effect->frame == END_FRAME) {
         effect->startFrame = EFFECT_DONE;
