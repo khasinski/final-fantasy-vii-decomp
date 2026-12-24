@@ -17,6 +17,6 @@ typedef struct {
 extern SnowFinish g_SnowFinish;
 extern u8 g_SnowRunEnded; // the rider has passed the goal
 
-void SnowDrawFinishBanner(s32 frame);
+void SnowDrawCourseRecordBanner(s32 frame);
 
 #endif

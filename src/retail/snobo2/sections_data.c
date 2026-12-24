@@ -4,14 +4,14 @@
 
 // Where the props of the second game stand, and the functions that place them.
 
-// Used by the signs of the bonus.
-SnowPropInit g_SnowSparkleInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
+// Has no model: it only keeps "TIME ATTACK!" or "SPEED UP!" on the screen for a while.
+SnowPropInit g_SnowBannerInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
                                            SNOW_HITS_TOUCH_ONLY, NULL);
 
 // The angle and the place in the section, then what the kind of the prop needs.
-SnowKindSpot g_SnowBalloons3[1] = {{0x800, 767, 119, -254, SNOW_BALLOON_RING}};
+SnowKindSpot g_SnowBalloons3[1] = {{0x800, 767, 119, -254, SNOW_BALLOON_TIME_TRIAL}};
 SnowModelSpot g_SnowModels12[1] = {{0x400, 0, 0, 0, 0xEB, 0xF7}};
-SnowKindSpot g_SnowBalloons12[1] = {{0xC00, 0, 0, -768, SNOW_BALLOON_STARS}};
+SnowKindSpot g_SnowBalloons12[1] = {{0xC00, 0, 0, -768, SNOW_BALLOON_SPEED_UP}};
 SnowKindSpot g_SnowBalloons18[1] = {{0xC00, -1025, -693, -768, SNOW_BALLOON_3_POINTS}};
 SnowKindSpot g_SnowBalloons22[1] = {{0xBE4, -235, 155, -768, SNOW_BALLOON_1_POINT}};
 SnowKindSpot g_SnowBalloons29[1] = {{0x855, 720, 179, -701, SNOW_BALLOON_1_POINT}};
@@ -96,7 +96,7 @@ SnowModelSpot g_SnowModels206[1] = {{0xF3F, 40, 9, -126, 0xEE, 0xF8}};
 SnowModelSpot g_SnowModels219[1] = {{0, 0, 0, 0, 0xEC, 0xF7}};
 SnowKindSpot g_SnowBalloons219[1] = {{0x800, 772, 140, -1278, SNOW_BALLOON_3_POINTS}};
 SnowSpot g_SnowPillars219[1] = {{0, 768, 513, -1025}};
-SnowKindSpot g_SnowTrialBalloons219[1] = {{0x800, 768, 0, 0, SNOW_BALLOON_STARS}};
+SnowKindSpot g_SnowTrialBalloons219[1] = {{0x800, 768, 0, 0, SNOW_BALLOON_SPEED_UP}};
 SnowSpot g_SnowPillars221[1] = {{0, 384, 380, -769}};
 SnowKindSpot g_SnowBalloons221[1] = {{0x800, 769, 119, -257, SNOW_BALLOON_1_POINT}};
 SnowSpot g_SnowPillars222[1] = {{0, 1160, 380, -769}};
@@ -204,7 +204,7 @@ SnowKindSpot g_SnowBalloons418[1] = {{0x1156, -281, 117, 1044, SNOW_BALLOON_1_PO
 SnowModelSpot g_SnowModels420[1] = {{0x956, 0, 0, 0, 0xEF, 0xF7}};
 SnowModelSpot g_SnowModels421[1] = {{0xB3E, 136, 10, 43, 0xEE, 0xF8}};
 SnowModelSpot g_SnowModels425[1] = {{0x800, 0, 0, 0, 0xED, 0xF7}};
-SnowKindSpot g_SnowBalloons425[1] = {{0x1000, -768, 0, 0, SNOW_BALLOON_STARS}};
+SnowKindSpot g_SnowBalloons425[1] = {{0x1000, -768, 0, 0, SNOW_BALLOON_SPEED_UP}};
 SnowKindSpot g_SnowBalloons431[2] = {
     {0x1239, -299, 119, 752, SNOW_BALLOON_1_POINT},
     {0x1239, 290, 511, 1245, SNOW_BALLOON_1_POINT},

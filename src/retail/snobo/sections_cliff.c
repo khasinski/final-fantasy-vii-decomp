@@ -215,7 +215,7 @@ void SnowSection490(s32 section, s32 enter) {
 
 void SnowSection501(s32 section, s32 enter) {
     if (enter && g_SnowTotalScore > 80) {
-        SnowSpawnBalloon(section, 0x785, &g_SnowPos501[0], SNOW_BALLOON_RING);
+        SnowSpawnBalloon(section, 0x785, &g_SnowPos501[0], SNOW_BALLOON_TIME_TRIAL);
     }
 }
 

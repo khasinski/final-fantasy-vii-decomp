@@ -8,7 +8,7 @@
 #include "../snobo/snow.h"
 #include "../snobo/yaw.h"
 
-// A course begins its trial with a balloon of stars once its best time is faster than this, with a decimal digit in
+// A course begins its trial with a balloon that speeds the rider up once its best time is faster than this, with a decimal digit in
 // every four bits.
 #ifdef SNOW_PAL
 #define SNOW_TRIAL_TIME1 0x1180000

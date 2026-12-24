@@ -14,13 +14,14 @@
 // On the first course every kind of prop has its own copy of the function that does so, called ...Fade or Fallen. On
 // the second one all of them use SnowPropFallen.
 
-// The kinds of balloons. The first game has no stars, and there the ring gives no points.
+// The kinds of balloons: red, blue, green, yellow and gray. The first game has no gray ones, and there a yellow one
+// gives no points and does nothing else.
 enum {
     SNOW_BALLOON_1_POINT,
     SNOW_BALLOON_3_POINTS,
     SNOW_BALLOON_5_POINTS,
-    SNOW_BALLOON_RING, // starts a time trial
-    SNOW_BALLOON_STARS // the slope pushes twice as much
+    SNOW_BALLOON_TIME_TRIAL, // starts a time trial
+    SNOW_BALLOON_SPEED_UP // the slope pushes twice as much
 };
 
 // Every kind of balloon has its own CLUT. The upper half of the flags of a balloon makes it transparent.

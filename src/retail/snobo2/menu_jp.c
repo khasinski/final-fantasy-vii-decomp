@@ -207,7 +207,7 @@ void SnowDrawGhostMenu(s16 choice) {
     addPrim(&g_SnowOt[1], mode);                                                                                       \
     g_SnowPrim = (u8*)(mode + 1)
 
-void SnowDrawBonusRing(u32 frame) {
+void SnowDrawTimeAttackBanner(u32 frame) {
     SnowSprite* sprite;
     SnowDrawMode* mode;
     u32 level = frame & 0xF;
@@ -219,7 +219,7 @@ void SnowDrawBonusRing(u32 frame) {
     SNOW_DRAW_SIGN(level, 0xFFC8FFA2, 0x79C00000, 0x003100BC);
 }
 
-void SnowDrawFinishBanner(u32 frame) {
+void SnowDrawCourseRecordBanner(u32 frame) {
     SnowSprite* sprite;
     SnowDrawMode* mode;
     u32 level = frame & 0xF;
@@ -231,7 +231,7 @@ void SnowDrawFinishBanner(u32 frame) {
     SNOW_DRAW_SIGN(level, 0xFFCBFF92, 0x79C03200, 0x004A00E6);
 }
 
-void SnowDrawBonusStars(u32 frame) {
+void SnowDrawSpeedUpBanner(u32 frame) {
     SnowSprite* sprite;
     SnowDrawMode* mode;
     u32 level = frame & 0xF;
@@ -243,13 +243,13 @@ void SnowDrawBonusStars(u32 frame) {
     SNOW_DRAW_SIGN(level, 0xFFC6FFA6, 0x7A408000, 0x002400B4);
 }
 
-void SnowDrawCoursePicture(s32 course) {
+void SnowDrawRankPicture(s32 rank) {
     SnowPicture* picture;
     SnowSprite* sprite;
     SnowDrawMode* mode;
 
     sprite = (SnowSprite*)g_SnowPrim;
-    picture = &g_SnowCoursePictures[course];
+    picture = &g_SnowRankPictures[rank];
     SNOW_SET_TAG(sprite, 4);
     sprite->colorCode = 0x65000000;
     sprite->xy = picture->xy;

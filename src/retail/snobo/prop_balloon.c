@@ -12,8 +12,8 @@ u16 g_SnowBalloonPoints[6] = {1, 3, 5};
 
 #ifdef SNOW_SECOND_COURSE
 // Both take a section, which the original leaves out here. They stay in any section.
-void SnowSpawnBonusRing();
-void SnowSpawnBonusStars();
+void SnowSpawnTimeAttackBanner();
+void SnowSpawnSpeedUpBanner();
 #endif
 void SnowPropFloat(SnowProp* prop);
 
@@ -41,12 +41,12 @@ void SnowPropBalloonCollect(SnowProp* prop) {
         prop->active = 0;
         SnowPlaySfx(3, SNOW_SFX_BALLOON, 0);
         switch (prop->init.param[0]) {
-            case SNOW_BALLOON_RING:
-                SnowSpawnBonusRing();
+            case SNOW_BALLOON_TIME_TRIAL:
+                SnowSpawnTimeAttackBanner();
                 g_SnowTimeTrial = 1;
                 break;
-            case SNOW_BALLOON_STARS:
-                SnowSpawnBonusStars();
+            case SNOW_BALLOON_SPEED_UP:
+                SnowSpawnSpeedUpBanner();
                 g_SnowDoublePush = 1;
                 break;
             default:
