@@ -4,6 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
+// A ring of sound, a star, or the controller (onpa, toboe).
 typedef struct {
     s16 startFrame;
     s16 frame;

@@ -34,8 +34,6 @@ void MagicDrawSplash(void);
 #define ODIN_DISTANCE 3400
 
 extern SVECTOR g_MagicStageRotation;
-extern MagicVertexList g_MagicShellModel;
-extern MagicVertexList g_MagicCoreModel;
 extern SVECTOR g_MagicShellShape[];
 extern SVECTOR g_MagicCoreShape[];
 extern SVECTOR g_MagicShellDeltas[];

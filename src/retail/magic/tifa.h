@@ -123,7 +123,6 @@ extern SVECTOR g_MagicTargetHome;
 extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicTargetFeet;
 extern u8* g_MagicPrimBase; // the pages of primitives lie behind the textures
-extern s32* g_MagicFlipSlot;
 extern s32 g_MagicFlashModel[];
 extern u16 g_BattleSennkokuTargetMask;
 extern u16 g_BattleSennkokuCandidateMask;

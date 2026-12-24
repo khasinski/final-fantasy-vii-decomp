@@ -2,7 +2,7 @@
 
 #include "camera.h"
 
-// Convert a bone position from battle space into the summon's local space.
+// The place of a bone of an actor, or of the actor itself when `part` is -1, in the space of the scene.
 void MagicGetCameraAnchor(s32 actor, s32 part, MATRIX* scene, SVECTOR* pos) {
     MATRIX inverse;
 

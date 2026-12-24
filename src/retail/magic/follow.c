@@ -13,6 +13,7 @@ typedef struct {
 extern MagicTargetEffect g_BattleEffectSlots[];
 void MagicUpdateTarget(void);
 
+// Starts the attack on one target with its number, where other effects have startFrame, and its place.
 void MagicAttachTarget(s32 target, s32 caster) {
     MagicTargetEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateTarget)];
 

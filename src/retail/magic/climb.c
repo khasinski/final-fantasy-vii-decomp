@@ -1,11 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "climb.h"
+#include "effect_prims.h"
 
 #define TRAIL_LIFE 40
 #define SWING_FRAMES 15
 #define EDGES_PER_FRAME 4
-#define BLADE_LENGTH 1000 // from the far end of the blade to where the trail starts
+#define BLADE_LENGTH 1000 // every edge of the trail is made this long
 #define SCREEN_FLASH_FRAME 36 // the whole screen turns white
 #define FLASH_FRAME 37
 #define TRAIL_FRAME 56
@@ -17,8 +18,8 @@ extern CVECTOR g_MagicTrailColor;
 // The strip between one edge and the one before, darker where it is older.
 void MagicDrawTrail(void) {
     MagicClimbEffect* effect = CURRENT_EFFECT;
-    s32 newLevel = ((effect->frame + 1) << 12) / TRAIL_LIFE;
-    s32 oldLevel = (effect->frame << 12) / TRAIL_LIFE;
+    s32 olderLevel = ((effect->frame + 1) << 12) / TRAIL_LIFE;
+    s32 newerLevel = (effect->frame << 12) / TRAIL_LIFE;
     POLY_G4* prim;
     s32 otz;
     s32 p;
@@ -31,10 +32,10 @@ void MagicDrawTrail(void) {
     otz = RotAverage4(&effect->edges[-1].hilt, &effect->edges[-1].tip, &effect->edges->hilt, &effect->edges->tip,
                       (s32*)&prim->x0, (s32*)&prim->x1, (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
-        *(u32*)&prim->tag = 0x08000000;
-        DpqColor(&g_MagicTrailColor, newLevel, (CVECTOR*)&color);
-        *(s32*)&prim->r0 = *(s32*)&prim->r1 = color | 0x3A000000;
-        DpqColor(&g_MagicTrailColor, oldLevel, (CVECTOR*)&color);
+        *(u32*)&prim->tag = PRIM_LENGTH(8);
+        DpqColor(&g_MagicTrailColor, olderLevel, (CVECTOR*)&color);
+        *(s32*)&prim->r0 = *(s32*)&prim->r1 = color | (PRIM_POLY_G4 | PRIM_TRANS) << 24;
+        DpqColor(&g_MagicTrailColor, newerLevel, (CVECTOR*)&color);
         *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
         AddPrim(&g_cDb->ot[otz >> 2], prim);
         g_MagicPrimBuffer = prim + 1;
@@ -47,19 +48,7 @@ void MagicDrawTrail(void) {
     }
 }
 
-// Scratchpad work area
-typedef struct {
-    MagicBladeEdge last;
-    MagicBladeEdge edge;
-    SVECTOR extra;
-    VECTOR hilt;
-    VECTOR tip;
-    MATRIX matrix;
-    s32 flag;
-} MagicTrailWork;
-
 extern SVECTOR g_MagicBladeEnds[2];
-extern MagicTrailWork* g_MagicTrailWork;
 extern MagicBladeEdge g_MagicTrail[];
 
 // Adds four edges a frame between the last place of the blade and the present one.
@@ -123,15 +112,8 @@ void MagicUpdateTrail(void) {
     }
 }
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR pos;
-    MATRIX matrix;
-} MagicFlashWork;
-
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;
-extern MagicFlashWork* g_MagicFlashWork;
 
 // A gleam on the blade before the swing.
 void MagicDrawFlash(void) {

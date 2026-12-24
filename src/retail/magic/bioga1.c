@@ -8,7 +8,7 @@ extern SVECTOR* g_MagicDomeFrames[16];
 extern ModelRenderDesc g_MagicDome;
 extern MATRIX g_MagicDomeMatrix;
 
-// Four layers of gas, each swaying out of step with the others.
+// One of the four layers of gas, which sway out of step with each other.
 void MagicDrawLayer(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
     MagicVertexList* model;

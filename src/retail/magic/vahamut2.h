@@ -6,6 +6,7 @@
 #include "view.h"
 #include "render_target.h"
 #include "work_types.h"
+#include "tri_pers3.h"
 
 typedef struct {
     u8 x;
@@ -135,7 +136,6 @@ extern ModelRenderDesc g_MagicDiscModel;
 extern MATRIX g_MagicOverlayMat;
 extern ModelRenderDesc g_MagicOverlayModel;
 
-POLY_G3* MagicProjectTriG3(void);
 s32 MagicFallOffsetX(s32 height);
 void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);
 

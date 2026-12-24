@@ -5,8 +5,6 @@ extern SpriteRenderDesc g_MagicStone;
 extern SVECTOR g_MagicWaveRotation;
 extern VECTOR g_MagicWaveScale;
 extern ModelRenderDesc g_MagicWave;
-extern u_long g_MagicWaveModel[];
-extern u_long g_MagicWaveGroundModel[];
 
 #define STONE_EFFECT MagicWaveEffect
 #include "stone.c"

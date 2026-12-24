@@ -4,6 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
+// One layout for the parts of tail and thunder2; jibaku2 shares the spikes.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -17,7 +18,6 @@ typedef struct {
 } MagicTailEffect;
 
 #define CURRENT_DETACHED (&g_BattleDetachedSlots[g_BattleDetachedCursor])
-#define DUST_FRAMES 24
 #define SPIKE_FRAMES 8
 #define SPIKE_COUNT 12
 #define BEAM_FRAMES 4

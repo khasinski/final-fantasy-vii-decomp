@@ -47,7 +47,7 @@ void MagicDrawClockRim(void) {
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 128;
-    SCRATCH_MODEL->tpage = 32;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= CLOCK_FRAMES) {

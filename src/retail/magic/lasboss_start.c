@@ -32,7 +32,6 @@ extern u16 g_MagicShake;
 extern SVECTOR g_MagicCenter;
 extern SVECTOR g_MagicCameraRotation;
 extern MATRIX g_MagicCameraMatrix;
-extern s16 g_MagicCameraScript[];
 
 void MagicDrawBurst(void) {
     MATRIX turn;

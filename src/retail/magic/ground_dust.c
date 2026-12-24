@@ -9,8 +9,8 @@ typedef struct {
     s16 pad0C[3];
     s16 picture; // its column in the texture
     s16 size;
-    s16 speed; // upwards
-    s16 lift;
+    s16 speed; // negative: upwards
+    s16 brake; // comes to the speed in each frame
     s16 pad1A[3];
 } MagicDustEffect;
 
@@ -18,6 +18,7 @@ extern MagicDustEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicDust;
 extern MATRIX g_MagicDustMatrix;
 
+// Dust that shoots up from the ground, slows down and fades from its fourth frame on.
 void MagicDrawDust(void) {
     MagicDustEffect* effect = CURRENT_EFFECT;
 
@@ -33,7 +34,7 @@ void MagicDrawDust(void) {
     g_MagicPrimBuffer = BattleEffectSpriteAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += effect->speed;
-        effect->speed += effect->lift;
+        effect->speed += effect->brake;
         if (++effect->frame >= 8) {
             effect->startFrame = EFFECT_DONE;
         }

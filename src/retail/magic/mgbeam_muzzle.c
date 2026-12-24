@@ -6,6 +6,7 @@ extern s32 g_MagicMuzzleFrames;
 extern SVECTOR g_MagicMuzzleAngles;
 extern VECTOR g_MagicMuzzleScale;
 
+// The flash where the beam leaves the caster, turned to the target.
 void MagicDrawMuzzle(void) {
     MATRIX matrix;
     MagicBeamEffect* effect = CURRENT_EFFECT;

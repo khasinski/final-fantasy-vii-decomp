@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "attack_target.h"
 
-// The card's trick: diamonds spray out of the target and bounce over the ground among sparkles.
+// The card's trick: diamonds spray out above the target and bounce over the ground among sparkles.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -92,7 +92,7 @@ void MagicDrawGem(void) {
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= GEM_FADE_FRAME) {
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;

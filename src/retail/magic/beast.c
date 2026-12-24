@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
@@ -17,8 +18,8 @@ typedef struct {
     s16 delay;
     s16 angle;
     s16 spin;
-    s16 size;   // of the source: the scale of the rings
-    s16 growth; // of the source: their spread in height
+    s16 size;   // of the attack: how far from the middle the rings hang
+    s16 growth; // of the attack: their spread in height
     s16 waited;
     s16 index;
 } MagicRingEffect;
@@ -72,7 +73,6 @@ extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicRingCount;
 extern SVECTOR g_MagicRingTilts[16];
 extern s32 g_MagicSoundPlayed;
-extern s32* g_MagicPageTask;
 
 static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
@@ -110,10 +110,10 @@ static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
                     gte_lddp(work->dark);
                     gte_dpcs();
                     gte_strgb(&prim->r0);
-                    setcode(prim, MODEL_FT3_CODE | 2);
+                    setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);
                 } else {
                     PRIM_WORD(prim->r0) = PRIM_WORD(work->tinted);
-                    setcode(prim, MODEL_FT3_CODE | 2);
+                    setcode(prim, MODEL_FT3_CODE | PRIM_TRANS);
                 }
                 addPrim(&work->ot[work->otz >> shift], prim);
                 prim++;
@@ -266,6 +266,7 @@ void MagicDrawRing(void) {
     }
 }
 
+// Sparks around a place. Nothing starts this.
 void MagicUpdateSparks(void) {
     MagicRingEffect* effect;
     MagicRingEffect* child;
@@ -380,7 +381,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicRingEffect* slots;
     MagicRingEffect* effect;
 
@@ -395,9 +396,9 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicRingCount = 0;

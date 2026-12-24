@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "attack_target.h"
+#include "effect_data.h"
 
 #include <magic/magic_private.h>
 
@@ -22,7 +23,6 @@ typedef struct {
 
 extern MagicDanceEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern MagicDanceEffect* g_MagicPageTask;
 
 void MagicUpdateMixedSparkles(void);
 
@@ -31,7 +31,7 @@ void MagicSpawnSparkles(s16 target, s16 caster) {
 
     effect->target = target;
     effect->part = 0;
-    effect->tpage = 0x3A;
+    effect->tpage = TPAGE(0, 1, 640, 256);
 }
 
 void MagicStartSparkles(s32 targets, s32 caster) {
@@ -71,7 +71,7 @@ void MagicUpdateDancer(void) {
     effect->frame++;
 }
 
-void MagicBeginDance(void) {
+void MagicBeginAnimation(void) {
     MagicDanceEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
@@ -86,8 +86,8 @@ void MagicBeginDance(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
-    BattleEffectRegister(MagicBeginDance);
+    START_PAGE_TASK();
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

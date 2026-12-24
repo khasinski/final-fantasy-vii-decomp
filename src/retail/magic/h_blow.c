@@ -12,7 +12,7 @@
 #define THROWN_FRAMES 20
 #define SMOKE_SPAWN_FRAMES 5
 
-// The blow throws up a burst, smoke and three rings behind it. A target that it kills flies away.
+// The blow throws up a burst, smoke and three rings one behind the other. A target that it kills flies away.
 typedef struct {
     s16 startFrame; // of the trail of rings: how many there are
     s16 frame;
@@ -239,7 +239,7 @@ void MagicUpdateThrown(void) {
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_MagicPrimBuffer);
 }
 
-// Throws the target away if it is dead.
+// Starts the parts of the blow, and throws the target away if it is dead.
 void MagicUpdateBlow(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
     MagicBlowEffect* child;

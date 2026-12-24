@@ -1,6 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
-#include "work_types.h"
 
 // After the beam, light comes down in shafts, with bright chunks that circle around the middle and a row of flares in
 // front of the screen. Columns of light end it.
@@ -18,7 +17,6 @@
 #define CHUNK_VERTICES 259
 
 extern SVECTOR g_MagicChunkVertices[CHUNK_VERTICES];
-extern ScaleWork* g_MagicChunkWork;
 extern ModelRenderDesc g_MagicChunk;
 
 // The shape changes every frame while the chunk flies around the middle.
@@ -56,8 +54,6 @@ void MagicDrawChunk(void) {
 }
 
 extern ModelRenderDesc g_MagicShaft;
-extern ScaleWork* g_MagicShaftWork;
-
 
 void MagicDrawShaft(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
@@ -117,7 +113,7 @@ void MagicAddShafts(void) {
 extern ModelRenderDesc g_MagicFlare;
 extern MATRIX g_MagicFlareMatrix;
 
-// Flies the way of its angles and fades there.
+// Flies as far as its angles say and fades there.
 void MagicDrawFlare(void) {
     MagicGospelEffect* effect = CURRENT_EFFECT;
     s32 frame;
@@ -151,7 +147,6 @@ void MagicDrawFlare(void) {
 }
 
 extern ModelRenderDesc g_MagicColumn;
-extern ScaleWork* g_MagicColumnWork;
 extern s32 g_MagicColumnAngle;
 
 void MagicDrawColumn(void) {

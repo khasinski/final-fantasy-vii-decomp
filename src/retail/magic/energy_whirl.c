@@ -10,7 +10,7 @@ extern ModelRenderDesc g_MagicWhirl;
 extern s32 g_MagicWhirlModel[];
 extern s32 g_MagicWhirlGlowModel[];
 
-// Two whirls that turn against each other and throw dust while they grow.
+// Two whirls that turn against each other, throw dust while they grow and shake the camera.
 void MagicDrawWhirl(void) {
     MATRIX world;
     MATRIX view;

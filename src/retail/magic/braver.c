@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "weapon_model.h"
+#include "effect_data.h"
 #include "effect_prims.h"
 
 // Braver: the blade flashes, leaves a trail on its way down, and hits one target.
@@ -97,9 +98,9 @@ void MagicDrawTrail(void) {
                 *(u16*)&prim->u1 = 0x50C0;
                 *(u16*)&prim->u2 = 0x0080;
                 *(u16*)&prim->u3 = 0x00C0;
-                prim->clut = 0x7888;
+                prim->clut = getClut(128, 482);
                 *(u32*)&prim->r0 = FT4_GREY_TRANS;
-                prim->tpage = 0x2D;
+                prim->tpage = TPAGE(0, 1, 832, 0);
                 AddPrim(&g_cDb->ot[otz >> 2], prim);
                 g_MagicPrimBuffer = prim + 1;
             }

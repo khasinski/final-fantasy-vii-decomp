@@ -11,7 +11,7 @@ extern s16 g_MagicFlashLevel;
 #define QUAKE_SOUND 0x14
 #endif
 
-// Start the crack at the caster and shake the camera once it has reached the target.
+// Start the crack at the caster and shake the camera while it arrives at the target.
 void MagicUpdatePath(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;

@@ -66,7 +66,6 @@ extern MagicSandParticle g_MagicStones[STONE_COUNT];
 extern MagicSandParticle g_MagicPuffs[PUFF_COUNT];
 extern MagicSandParticle g_MagicSpecks[SPECK_COUNT];
 extern s32 g_MagicRandomIndex;
-extern s16* g_MagicPageTask;
 extern u16 g_BattleSennkokuCandidateMask;
 
 #define NEXT_INDEX() (g_MagicRandomIndex = (g_MagicRandomIndex + 1) & 0xFF)
@@ -855,7 +854,7 @@ void MagicUpdateSandstorm(void) {
     effect->frame++;
 }
 
-void MagicStartSandstorm(void) {
+void MagicBeginAnimation(void) {
     MagicSandEffect* effect;
     s32 i;
 
@@ -883,8 +882,8 @@ void MagicStartSandstorm(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartSandstorm);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

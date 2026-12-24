@@ -33,7 +33,7 @@ void MagicUpdateSequence(void) {
                 g_BattleStageFarColor.g = 0;
                 g_BattleStageFarColor.b = 0;
                 BattleFixedPointRampUpdateInit(0x400, DARK_FRAMES);
-                g_BattleActorStates[DEAD_ACTOR].flags |= 2;
+                g_BattleActorStates[DEAD_ACTOR].flags |= ACTOR_FROZEN;
                 BattleEffectRegister(MagicUpdateFlicker);
                 g_BattleModels[DEAD_ACTOR].colorR = 0xFF;
                 g_BattleModels[DEAD_ACTOR].colorG = 0xFF;
@@ -47,7 +47,7 @@ void MagicUpdateSequence(void) {
             if (frame == SPLIT_FRAME - 1) {
                 MagicSplitActor();
                 g_BattleModels[DEAD_ACTOR].specialFlags |= BATTLE_MODEL_INACTIVE;
-                g_BattleActorStates[DEAD_ACTOR].flags &= ~2;
+                g_BattleActorStates[DEAD_ACTOR].flags &= ~ACTOR_FROZEN;
             }
             g_BattleModels[DEAD_ACTOR].blendAlpha =
                 (u32)((rsin((frame << 12) * PULSES / SPLIT_FRAME + 0xC00) + 0x1000) / 2) >> 1;

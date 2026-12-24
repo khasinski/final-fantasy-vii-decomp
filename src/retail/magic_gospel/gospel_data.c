@@ -2,7 +2,6 @@
 // The descriptors and settings of the effect gospel, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/gospel.h"
-#include "../magic/work_types.h"
 #include "../magic/camera_script.h"
 
 typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c

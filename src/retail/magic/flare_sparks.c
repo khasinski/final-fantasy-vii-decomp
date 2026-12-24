@@ -84,7 +84,7 @@ void MagicDrawFlareSpark(void) {
         size = 0x2000 - (time << 9);
         g_MagicSpark.frameIndex = time;
     }
-    BattleSetBillboardMatrix(&effect->pos, size, effect->roll);
+    BattleSetBillboardMatrix(&effect->pos, size, effect->depthBias);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= duration) {
         effect->startFrame = EFFECT_DONE;

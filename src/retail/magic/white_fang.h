@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "targets.h"
 
-// White Fang (hakugek1, hakugek2).
+// White Fang (hakugek1, hakugek2): the controller, a glint, a shard, a ring or a burst.
 typedef struct {
     s16 startFrame;
     s16 frame;

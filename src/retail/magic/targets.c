@@ -4,7 +4,7 @@
 #include <libc.h>
 #include "targets.h"
 
-// The caller supplies a non-empty target mask. Use the root bone of each actor.
+// The middle between the roots of all actors in the mask, which must not be empty.
 void MagicGetTargetCenter(s16 mask, SVECTOR* center) {
     VECTOR sum;
     SVECTOR pos;
@@ -26,6 +26,7 @@ void MagicGetTargetCenter(s16 mask, SVECTOR* center) {
     center->vz = sum.vz / count;
 }
 
+// A vector along the y axis, `length` long give or take `spread`, tilted at random by up to 35 degrees about x and z.
 void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset) {
     SVECTOR displacement;
     SVECTOR angles;

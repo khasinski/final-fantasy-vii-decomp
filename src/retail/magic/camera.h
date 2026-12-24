@@ -8,11 +8,11 @@
 // Camera-specific view of the 32-byte battle effect slot.
 typedef struct {
     s16 startFrame;
-    s16 animationFrame;
+    s16 started; // 0 until the two paths are cleared
     SVECTOR pos;
     s16* script;
-    MATRIX* scene;
-    s16 actor;
+    MATRIX* scene; // NULL: the script uses the places of the battle
+    s16 actor; // stands for actor 0 of the script
     u8 pad16[10];
 } MagicCameraEffect;
 

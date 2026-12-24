@@ -2,7 +2,7 @@
 #include "effect.h"
 #include "targets.h"
 
-// A scattered beam: twenty flickering rays and a flare at the muzzle, then sparks all over the
+// A scattered beam: twenty flickering rays and a flare at the muzzle, while sparks burst all over the
 // targets.
 typedef struct {
     s16 startFrame;
@@ -255,7 +255,7 @@ void MagicUpdateBeam(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        BattlePlaySoundAtActor(0x95, -1, 0x40);
+        BattlePlaySoundAtActor(0x95, -1, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         BattleFixedPointRampUpdateInit(0, 20);

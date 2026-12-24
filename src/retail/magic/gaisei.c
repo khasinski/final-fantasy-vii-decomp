@@ -43,14 +43,8 @@ extern s16 g_MagicGroundModel[]; // the shape between the two below
 
 extern SpriteRenderDesc g_MagicSmoke;
 #ifdef RETAIL_JP
-typedef struct {
-    SpriteAnim* anims[2];
-} MagicSmokeAnims;
-
-extern MagicSmokeAnims g_MagicSmokeAnims;
 #define SMOKE_ANIMS smoke.anims
 #else
-extern SpriteAnim* g_MagicSmokeAnims[2];
 #define SMOKE_ANIMS g_MagicSmokeAnims
 #endif
 extern SVECTOR g_MagicBlastAngles;

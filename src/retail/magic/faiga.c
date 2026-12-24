@@ -1,17 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 
-// A ball of fire flickers over the targets while flames gather around it, then three rings of
-// fire spread out one inside the other.
+// A ball of fire flickers over the targets, then three rings of fire spread out one inside the other. Flames burn all
+// around meanwhile.
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 angle;
     s16 phase;
-    s16 spin; // of a ring. Of the ball: how far it leans
+    s16 spin; // of a ring. Of the ball: how far it is pulled towards the camera
     s16 size;
-    s16 growth;
+    s16 growth; // of the ball: how fast it shrinks
     s16 step; // of the flames' growth. Of the ball: its full size
     s16 pad18[4];
 } MagicFireEffect;
@@ -31,14 +31,12 @@ typedef struct {
 #define MAX_RADIUS 1900
 #define GROUP_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerModel[];
 extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 
 // Turns and widens. The rings differ in their model and in their time.
 #define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \
@@ -68,7 +66,7 @@ extern s32* g_MagicPageTask;
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;                                                                       \
         SCRATCH_MODEL->uvOffset = 0;                                                                                   \
         SCRATCH_MODEL->color = level;                                                                                  \
-        SCRATCH_MODEL->tpage = 0x20;                                                                                   \
+        SCRATCH_MODEL->tpage = BLEND_ADD;                                                                              \
         SCRATCH_MODEL->clut = 0;                                                                                       \
         if (effect->frame < RING_APPEAR_FRAMES) {                                                                      \
             SCRATCH_MODEL->color = level - (RING_APPEAR_FRAMES - effect->frame) * 9;                                   \
@@ -141,7 +139,7 @@ void MagicUpdateFire(void) {
         level = DARK_LEVEL;
     }
     if (effect->frame == HIT_FRAME) {
-        for (i = 0; i < 10; i++) {
+        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
                 BattleQueueTargetImpact(i);
             }
@@ -242,7 +240,7 @@ void MagicUpdateFlames(void) {
     effect->frame++;
 }
 
-void MagicStartFire(void) {
+void MagicBeginAnimation(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
@@ -251,7 +249,7 @@ void MagicStartFire(void) {
     s32 count;
     s32 i;
 
-    for (i = 0, count = 0; i < 10; i++) {
+    for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((1 << i) & g_MagicTargets) {
             if (++count == 1) {
                 target = i;
@@ -287,9 +285,9 @@ void MagicStartFire(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartFire);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8E);
 }

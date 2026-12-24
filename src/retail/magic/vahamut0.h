@@ -4,6 +4,8 @@
 #include "effect.h"
 #include "summon_camera.h"
 #include "view.h"
+#include "sprite_tile.h"
+#include "tri_pers3.h"
 
 // The slot of every part of the effect. Some parts have a view of their own.
 typedef struct {
@@ -96,19 +98,6 @@ typedef struct {
 } Vahamut0StarWork;
 
 typedef struct {
-    s16 x;
-    s16 y;
-    u8 u;
-    u8 pad05;
-    u8 v;
-    u8 pad07;
-    s32 wh;
-    u32 rgbCode;
-    u16 tpage;
-    u16 clut;
-} MagicTileDesc;
-
-typedef struct {
     s16 anim;     // from 1
     s16 distance; // along the axis of the flare
 } Vahamut0LensFlare;
@@ -177,7 +166,6 @@ extern ModelRenderDesc g_MagicRingModel;
 extern MATRIX g_MagicRingMat;
 extern MATRIX* g_MagicRingWork;
 extern s32 g_MagicRingAccum;
-extern SVECTOR g_MagicTriVerts[3];
 extern ModelRenderDesc g_MagicGlowModel;
 extern MATRIX g_MagicGlowMat;
 extern SVECTOR g_MagicGlowPos;
@@ -227,8 +215,6 @@ extern MATRIX g_MagicColumnCoreMat;
 extern Vahamut0ColumnWork* g_MagicColumnWork;
 
 void* MagicAddMorphedPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, u8* deltas, s32 weight);
-void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim);
-POLY_G3* MagicProjectTriG3(void);
 Vahamut0Effect* MagicSubEffectAlloc(void (*fn)(void*));
 void* MagicAddProjectedSprite(SpriteRenderDesc* desc, u_long* ot, s32 shift, POLY_FT4* prim);
 void MagicDrawPlanetA(void);

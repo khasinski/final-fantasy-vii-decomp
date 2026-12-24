@@ -18,7 +18,6 @@ extern VECTOR g_MagicSwirlDustScale;
 extern ModelRenderDesc g_MagicSwirl;
 extern SVECTOR g_MagicSwirlAngles;
 extern VECTOR g_MagicSwirlScale;
-extern MagicVertexList g_MagicSwirlModel; // changes its shape: the vertices move from one table to the next
 extern SVECTOR g_MagicSwirlDeltas[SWIRL_VERTICES];
 
 void MagicAddDustSprite(SVECTOR* pos, s32 frame, s16 scale) {

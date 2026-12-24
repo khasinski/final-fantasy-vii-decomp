@@ -9,6 +9,8 @@ s32 BattleDetachedRegister(void (*callback)(void));
 s32 BattleEffectRegister(void (*callback)(void));
 #endif
 
+// Starts a camera script. Its places are in the space of `scene`, or of the battle when that is NULL; `actor` is the
+// one that the script calls actor 0.
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor) {
 #ifdef CAM_DETACHED
     MagicCameraEffect* effect = &g_BattleDetachedSlots[BattleDetachedRegister(MagicUpdateCamera)];

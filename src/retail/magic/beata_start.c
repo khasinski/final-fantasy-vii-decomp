@@ -7,7 +7,6 @@
 #define BRIGHTEN_FRAME 64
 #define ATTACK_FRAMES 72
 
-extern s32* g_MagicPageTask;
 extern s16 g_MagicFade;
 
 // The whole attack: a white flash, the whirl on a dark stage, then all targets are hit.
@@ -66,7 +65,7 @@ void MagicUpdateWind(void) {
     effect->frame++;
 }
 
-void MagicStartWind(void) {
+void MagicBeginAnimation(void) {
     MagicAeroEffect* effect;
     MagicAeroEffect* slots;
 
@@ -80,9 +79,9 @@ void MagicStartWind(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartWind);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8C);
 }

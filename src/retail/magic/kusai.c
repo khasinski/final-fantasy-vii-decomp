@@ -17,6 +17,7 @@ typedef struct {
 extern s32 g_MagicTargets;
 extern MagicPuff g_MagicPuffs[PUFF_COUNT];
 
+// The puffs that were born in the same frame.
 void MagicDrawPuffs(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;
     s32 puff;
@@ -39,6 +40,7 @@ void MagicDrawPuffs(void) {
     }
 }
 
+// Fills the box around the targets with puffs and hits the targets after the last ones.
 void MagicUpdateSmoke(void) {
     MagicSmokeEffect* effect;
     MagicSmokeEffect* puffs;
@@ -79,7 +81,8 @@ void MagicUpdateSmoke(void) {
     effect->frame++;
 }
 
-void MagicBeginSmoke(void) {
+// Puts the box around the middle of the targets.
+void MagicBeginAnimation(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;
     s32 half;
 
@@ -93,13 +96,13 @@ void MagicBeginSmoke(void) {
     half = -(effect->pos.vy >> 1);
     effect->rise = half;
     effect->height = half * 3;
-    effect->rise <<= 1;
+    effect->rise <<= 1; // the original doubles it in place, after the height
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginSmoke);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextPuff = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA2);

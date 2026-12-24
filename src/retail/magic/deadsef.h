@@ -23,7 +23,7 @@ typedef struct {
     SVECTOR pos;
     SVECTOR angles;
     s16 size;
-    s16 spin;
+    s16 offset; // of a ray: from the light to where it starts
     s16 pad18[4];
 } MagicEffectSlot;
 

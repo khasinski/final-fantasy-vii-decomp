@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "attack_target.h"
+#include "effect_prims.h"
 
 // Healing Wind (Iyashi): ribbons swirl around the glowing hands of the caster, then sparkles
 // circle every target.
@@ -187,7 +188,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
     s32 i;
     s32 otz;
 
-    color = 0x3A000000; // POLY_G4, semi-transparent
+    color = (PRIM_POLY_G4 | PRIM_TRANS) << 24;
     if (ribbon->frame <= TRAIL_LENGTH) {
         length = ribbon->frame;
     } else if (ribbon->frame <= RIBBON_FRAMES - TRAIL_LENGTH) {
@@ -221,7 +222,7 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
         if (otz > 0) {
             *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
             color += 0x101010;
-            prim->tag = 0x08000000;
+            prim->tag = PRIM_LENGTH(8);
             *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
             AddPrim(&g_cDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;

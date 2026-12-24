@@ -2,6 +2,7 @@
 
 #include "card.h"
 
+// Starts the sequence of the card and the task that waits for its end.
 void MagicBeginAnimation(void) {
     SVECTOR pos;
     MagicCardEffect* effect;

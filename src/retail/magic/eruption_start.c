@@ -7,6 +7,7 @@
 #define ERUPTION_SOUND 0x10B
 #endif
 
+// One eruption for each target, or with ERUPTION_ALL a single one for all of them.
 void MagicStart(s32 targetMask, s32 caster) {
     s16 i;
 

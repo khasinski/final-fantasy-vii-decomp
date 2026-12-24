@@ -12,7 +12,7 @@ extern VECTOR g_MagicOrbScale;
 #define ORB_FRAMES 30
 #define ORB_FADE 15
 
-// The growing orb: a dark core, an animated shell and a glow. It shakes the camera.
+// The growing orb: a core, an animated shell and a glow. It shakes the camera.
 void MagicDrawOrb(void) {
     MATRIX world;
     MATRIX view;

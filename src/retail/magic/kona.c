@@ -55,7 +55,7 @@ void MagicDrawPuff(void) {
     }
 }
 
-// Widens while puffs come out of its edge.
+// Widens while puffs appear in a circle around the target, lower and lower.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;
@@ -100,7 +100,7 @@ void MagicDrawRing(void) {
     }
 }
 
-// An orb with a smaller one around it.
+// An orb with a smaller one that circles around it.
 void MagicDrawOrb(void) {
     SVECTOR pos;
     MagicOrb* effect = &g_MagicOrbs[g_MagicOrbIndex];

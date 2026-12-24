@@ -4,7 +4,7 @@
 extern ModelRenderDesc g_MagicArthurFlash;
 extern MATRIX g_MagicArthurFlashScale;
 
-// The flash before the blow of King Arthur: a glow that grows, stays and becomes a wide band.
+// The flash at the blow of King Arthur: a glow that grows, stays and becomes a wide band.
 void MagicDrawArthurFlash(void) {
     KnightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;

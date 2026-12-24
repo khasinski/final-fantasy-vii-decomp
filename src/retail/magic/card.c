@@ -5,16 +5,15 @@
 
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];
-extern s32* g_MagicPageTask;
-#ifndef MAGIC_WEAPON
-#endif
 extern s32 g_MagicTargetMask;
 
+// Notes the caster and the first target; MagicBeginAnimation of the effect goes on from there. Not only for the cards:
+// weapon_start.c is the same for the thrown weapons, which have no texture to load here.
 void MagicStart(s32 targetMask, s32 caster) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = (s32*)g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
 #ifndef MAGIC_WEAPON
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
 #endif

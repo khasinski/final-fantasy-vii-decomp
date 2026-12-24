@@ -4,16 +4,15 @@
 #include "weapon_model.h"
 
 #define PAGE_SIZE 0xE000
-#define FLAG_LOADED 0x40
+#define FLAG_HIT 0x40
 #ifdef RETAIL_JP
 #define IS_TARGET(i, mask) ((1 << (i)) & g_MagicTargets)
 #else
 #define IS_TARGET(i, mask) (mask = 1 << (i), g_MagicTargets & mask)
 #endif
-#define FLAG_LOADED_ALTERNATE 0x80
+#define FLAG_ENDED 0x80
 #define LIFT ((MagicLiftEffect*)child)
 #define FLASH ((MagicFlashEffect*)child)
-#define WEAPON_LENGTH 555
 
 // Frames of the attack
 #define CHARGE_FRAME 24
@@ -43,7 +42,7 @@ void MagicUpdateAttack(void) {
     s32 j;
     s32 k;
 
-    if (g_MagicTornadoFlags & TORNADO_IMPACT) {
+    if (g_MagicTornadoFlags & TORNADO_WAITING) {
         return;
     }
     if (g_BattlePaused) {
@@ -79,7 +78,7 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == WIND_FRAME) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0x182);
-    } else if (effect->frame == CALM_FRAME || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
+    } else if (effect->frame == CALM_FRAME || (g_MagicTornadoFlags & TORNADO_CANCELLED)) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, AKAO_PAN_CENTER, 0);
     }
     if (effect->frame == TORNADO_FRAME) {
@@ -135,23 +134,23 @@ void MagicUpdateAttack(void) {
                 BattleQueueTargetImpact(i);
             }
         }
-        g_MagicTornadoFlags = TORNADO_IMPACT | FLAG_LOADED;
+        g_MagicTornadoFlags = TORNADO_WAITING | FLAG_HIT;
     }
-    if (effect->frame == SECOND_HIT_FRAME && !(g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
+    if (effect->frame == SECOND_HIT_FRAME && !(g_MagicTornadoFlags & TORNADO_CANCELLED)) {
         for (i = 0; i < TARGET_COUNT; i++) {
             if (IS_TARGET(i, mask)) {
                 BattleQueueTargetImpact(i);
             }
         }
     }
-    if (effect->frame >= ATTACK_FRAMES || (g_MagicTornadoFlags & TORNADO_ALTERNATE)) {
+    if (effect->frame >= ATTACK_FRAMES || (g_MagicTornadoFlags & TORNADO_CANCELLED)) {
         effect->startFrame = EFFECT_DONE;
-        g_MagicTornadoFlags |= TORNADO_DONE | FLAG_LOADED_ALTERNATE | FLAG_LOADED;
+        g_MagicTornadoFlags |= TORNADO_DONE | FLAG_ENDED | FLAG_HIT;
     }
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     s32 i;
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
@@ -178,7 +177,8 @@ void MagicWaitForFlag(void) {
     }
 }
 
-void MagicFlipPage(void) {
+// MagicSelectPage, but it ends with the tornado and not as the last effect.
+void MagicSelectTornadoPage(void) {
     g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
     if (g_MagicTornadoFlags < 0) {
         *g_MagicPageTask = EFFECT_DONE;
@@ -187,10 +187,10 @@ void MagicFlipPage(void) {
 
 void MagicStart(s32 targets, s32 caster) {
     g_MagicPages = (u8*)g_MagicTexture;
-    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
+    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectTornadoPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_LOADED;
-    BattleEffectRegister(MagicBeginAttack);
+    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_HIT;
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicTornadoFlags = 0;
@@ -198,10 +198,10 @@ void MagicStart(s32 targets, s32 caster) {
 
 // The second mask. An attack at the caster itself ends the tornado.
 void MagicStartAlternate(s32 targets, s32 caster) {
-    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_LOADED_ALTERNATE;
-    g_MagicTornadoFlags &= ~TORNADO_IMPACT;
+    g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_ENDED;
+    g_MagicTornadoFlags &= ~TORNADO_WAITING;
     if (targets == (1 << caster)) {
-        g_MagicTornadoFlags |= TORNADO_ALTERNATE;
+        g_MagicTornadoFlags |= TORNADO_CANCELLED;
     }
     g_MagicTargets = targets;
     g_MagicCaster = caster;

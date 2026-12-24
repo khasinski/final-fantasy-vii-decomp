@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
-// The orb over the caster, what rises from the ground, or the controller.
+// The orb over the middle of the battlefield, what rises from the ground, or the controller.
 typedef struct {
     s16 startFrame;
     s16 frame;

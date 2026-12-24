@@ -2,7 +2,7 @@
 
 #include "matra.h"
 
-// Draws a line between two points of the battle scene. Nothing calls it.
+// Draws a translucent line between two points of the battlefield. Nothing calls it.
 void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 color) {
     LINE_G2* line;
 
@@ -14,7 +14,7 @@ void MagicAddWorldLine(MagicTubeWork* work, SVECTOR* from, SVECTOR* to, s32 colo
     *(s32*)&line->r0 = color;
     *(s32*)&line->r1 = color;
     setlen(line, 4);
-    line->code = 0x52;
+    line->code = 0x52; // LINE_G2, translucent
     addPrim(&g_cDb->ot[work->otz >> 2], line);
     line++;
     g_MagicPrimBuffer = line;

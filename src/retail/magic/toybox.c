@@ -29,7 +29,6 @@ extern SpriteRenderDesc g_MagicDust;
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCasterPos;
 extern s32* g_MagicToyModel;
-extern s32* g_MagicPageTask;
 
 #define HIT_FRAME 16
 #define TOY_FRAMES 26
@@ -211,7 +210,7 @@ BURST(MagicUpdateStars, MagicDrawStar, 14, effect->angle - effect->spin + rand()
 
 BURST(MagicUpdateDust, MagicDrawDust, 6, effect->spin + rand() % (effect->angle - effect->spin + 100))
 
-void MagicStartHammer(void) {
+void MagicBeginHammer(void) {
     MagicToyEffect* slots;
     MagicToyEffect* effect;
     SVECTOR center;
@@ -250,7 +249,7 @@ void MagicStartHammer(void) {
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0xA4);
 }
 
-#define START_TOY(function, toy, toySize, outer, inner, dustSize, speed)                                               \
+#define BEGIN_TOY(function, toy, toySize, outer, inner, dustSize, speed)                                               \
     void function(void) {                                                                                              \
         MagicToyEffect* slots;                                                                                         \
         MagicToyEffect* effect;                                                                                        \
@@ -276,29 +275,29 @@ void MagicStartHammer(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x85);                            \
     }
 
-START_TOY(MagicStartToy1, g_MagicToyModel1, 0x19E7, 2600, 1700, 0x39DF, 211)
+BEGIN_TOY(MagicBeginToy1, g_MagicToyModel1, 0x19E7, 2600, 1700, 0x39DF, 211)
 
-START_TOY(MagicStartToy2, g_MagicToyModel2, 0x1124, 2300, 1400, 0x39DF, 211)
+BEGIN_TOY(MagicBeginToy2, g_MagicToyModel2, 0x1124, 2300, 1400, 0x39DF, 211)
 
-START_TOY(MagicStartToy3, g_MagicToyModel3, 0x1200, 1400, 900, 0x2924, 150)
+BEGIN_TOY(MagicBeginToy3, g_MagicToyModel3, 0x1200, 1400, 900, 0x2924, 150)
 
 void MagicStartVariant(s32 targets, s32 caster, s32 variant) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     switch (variant) {
     case 0:
-        BattleEffectRegister(MagicStartHammer);
+        BattleEffectRegister(MagicBeginHammer);
         break;
     case 1:
-        BattleEffectRegister(MagicStartToy1);
+        BattleEffectRegister(MagicBeginToy1);
         break;
     case 2:
-        BattleEffectRegister(MagicStartToy2);
+        BattleEffectRegister(MagicBeginToy2);
         break;
     case 3:
-        BattleEffectRegister(MagicStartToy3);
+        BattleEffectRegister(MagicBeginToy3);
         break;
     }
 }

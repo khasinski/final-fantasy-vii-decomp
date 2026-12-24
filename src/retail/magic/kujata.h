@@ -4,7 +4,7 @@
 #include "effect.h"
 #include "summon_camera.h"
 #include "view.h"
-#include "render_target.h"
+#include "ground_wave.h"
 
 typedef struct {
     SVECTOR rot;
@@ -184,10 +184,6 @@ extern KujataNormalWork* g_MagicNormalWork;
 extern SpriteRenderDesc g_MagicIceRingSprite;
 extern SpriteRenderDesc g_MagicShardGlint;
 extern ModelRenderDesc g_MagicBoltFlashModel;
-extern MATRIX g_MagicWaveBaseMat;
-extern MATRIX g_MagicWaveMat;
-extern SVECTOR g_MagicPlaceAngle;
-extern RECT g_MagicWaveRect;
 extern KujataWaveGrid* g_MagicWaveGrid;
 extern s32 g_MagicWaveQuadPage;
 extern CVECTOR g_MagicWaveColor;
@@ -236,7 +232,6 @@ extern MATRIX g_MagicSphereCoreMat;
 extern KujataShardWork* g_MagicSphereWork;
 extern u8 g_MagicTimData[];
 extern s32 g_MagicTargetMask;
-extern MATRIX g_MagicPlace;
 extern s16 g_MagicCamScriptA[];
 extern s16 g_MagicCamScriptB[];
 

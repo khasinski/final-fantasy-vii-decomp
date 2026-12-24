@@ -86,7 +86,7 @@ void MagicDrawSpirit(void) {
         light = 64;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicTrailSprite.color.r = g_MagicTrailSprite.color.g = g_MagicTrailSprite.color.b = light;
     item = trail->tail;
     size = 8000;
@@ -97,7 +97,7 @@ void MagicDrawSpirit(void) {
         g_MagicTrailSprite.frameIndex = i * 2;
         BattleSetBillboardMatrix(trail->items[item], size, -(size >> 4));
         item++;
-        g_MagicPrim = BattleSpriteAnimAdd(&g_MagicTrailSprite, g_cDb->ot, 12, g_MagicPrim);
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicTrailSprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     }
     if (effect->frame >= 55) {
         effect->state = EFFECT_DONE;
@@ -220,10 +220,10 @@ void MagicDrawGlows(void) {
     // The original copies the whole vector, pad included, and so runs into the scale.
     *(VECTOR*)m.t = left;
     SetTransMatrix(&m);
-    g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     *(VECTOR*)m.t = right;
     SetTransMatrix(&m);
-    g_MagicPrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrim);
+    g_MagicPrimBuffer = BattleModelAddPrims(desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->state = EFFECT_DONE;
     }
@@ -278,10 +278,10 @@ void MagicRenderGround(RECT* rect) {
     work->model = g_BattleStageFirstPart;
     work->otLen = 0;
     work->flags = GROUND_BOTH_SIDES;
-    work->prim = g_MagicPrim;
+    work->prim = g_MagicPrimBuffer;
     work->ot = (u_long*)&g_cDb->otFront[1];
     SetFarColor(g_BattleStageFarColor.r, g_BattleStageFarColor.g, g_BattleStageFarColor.b);
-    g_MagicPrim = MagicAddGround(work, 0x200);
+    g_MagicPrimBuffer = MagicAddGround(work, 0x200);
     SetGeomOffset(ox, oy);
     AddPrim(&g_cDb->otFront[1], &g_MagicGroundClear);
     SetDrawArea(&g_MagicDrawArea, rect);

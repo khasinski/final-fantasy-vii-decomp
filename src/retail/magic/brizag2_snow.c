@@ -5,7 +5,7 @@ extern MagicIceEffect g_BattleEffectSlots[];
 
 extern SpriteRenderDesc g_MagicSnow;
 
-// Twenty of them, blown apart.
+// Twenty of them, blown apart. Nothing starts this.
 void MagicDrawSnow(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
     s32 i;

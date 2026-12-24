@@ -4,29 +4,31 @@
 #include "../magic/camera_script.h"
 #include "../magic/hades.h"
 
+#define COLOR_WORD(r, g, b, code) ((code) << 24 | (b) << 16 | (g) << 8 | (r))
+
 extern SpriteAnim g_HadesFireAnim;
 extern SpriteAnim g_MagicFlowFrames;
 
 MATRIX g_MagicStageMat = {0};
 MATRIX g_MagicFogMat = {0};
 SVECTOR g_MagicStageRot = {0, 0, 0};
-CVECTOR g_MagicSmokeColors[16] = {
-    {112, 32, 64, SPRITE_POLY_TRANS},
-    {36, 32, 64, SPRITE_POLY_TRANS},
-    {16, 32, 48, SPRITE_POLY_TRANS},
-    {62, 34, 80, SPRITE_POLY_TRANS},
-    {64, 32, 112, SPRITE_POLY_TRANS},
-    {0, 64, 64, SPRITE_POLY_TRANS},
-    {64, 16, 96, SPRITE_POLY_TRANS},
-    {48, 8, 18, SPRITE_POLY_TRANS},
-    {62, 46, 72, SPRITE_POLY_TRANS},
-    {52, 0, 100, SPRITE_POLY_TRANS},
-    {101, 42, 64, SPRITE_POLY_TRANS},
-    {96, 16, 48, SPRITE_POLY_TRANS},
-    {64, 36, 100, SPRITE_POLY_TRANS},
-    {50, 0, 100, SPRITE_POLY_TRANS},
-    {102, 64, 134, SPRITE_POLY_TRANS},
-    {58, 48, 112, SPRITE_POLY_TRANS},
+s32 g_MagicSmokeColors[16] = {
+    COLOR_WORD(112, 32, 64, SPRITE_POLY_TRANS),
+    COLOR_WORD(36, 32, 64, SPRITE_POLY_TRANS),
+    COLOR_WORD(16, 32, 48, SPRITE_POLY_TRANS),
+    COLOR_WORD(62, 34, 80, SPRITE_POLY_TRANS),
+    COLOR_WORD(64, 32, 112, SPRITE_POLY_TRANS),
+    COLOR_WORD(0, 64, 64, SPRITE_POLY_TRANS),
+    COLOR_WORD(64, 16, 96, SPRITE_POLY_TRANS),
+    COLOR_WORD(48, 8, 18, SPRITE_POLY_TRANS),
+    COLOR_WORD(62, 46, 72, SPRITE_POLY_TRANS),
+    COLOR_WORD(52, 0, 100, SPRITE_POLY_TRANS),
+    COLOR_WORD(101, 42, 64, SPRITE_POLY_TRANS),
+    COLOR_WORD(96, 16, 48, SPRITE_POLY_TRANS),
+    COLOR_WORD(64, 36, 100, SPRITE_POLY_TRANS),
+    COLOR_WORD(50, 0, 100, SPRITE_POLY_TRANS),
+    COLOR_WORD(102, 64, 134, SPRITE_POLY_TRANS),
+    COLOR_WORD(58, 48, 112, SPRITE_POLY_TRANS),
 };
 HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT] = {
     {{-2000, 1000, -2400}, {-8000, -1000, -9000}},
@@ -50,11 +52,11 @@ HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT] = {
     {{-400, -2400, -1900}, {2000, -4000, -8000}},
     {{500, -1900, -3000}, {-3000, -2000, -9000}},
 };
-CVECTOR g_MagicHitColors[4] = {
-    {64, 16, 16, SPRITE_POLY_TRANS},
-    {48, 16, 32, SPRITE_POLY_TRANS},
-    {32, 16, 48, SPRITE_POLY_TRANS},
-    {16, 16, 64, SPRITE_POLY_TRANS},
+s32 g_MagicHitColors[4] = {
+    COLOR_WORD(64, 16, 16, SPRITE_POLY_TRANS),
+    COLOR_WORD(48, 16, 32, SPRITE_POLY_TRANS),
+    COLOR_WORD(32, 16, 48, SPRITE_POLY_TRANS),
+    COLOR_WORD(16, 16, 64, SPRITE_POLY_TRANS),
 };
 s16 g_MagicCameraScript[] = {
     CAM_SET_POS(CAM_TARGET, 0, 0, 0),
@@ -111,8 +113,7 @@ SpriteRenderDesc g_MagicFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_P
 MATRIX g_MagicFireMat = {0};
 s32 g_MagicFireStarts[FIRE_COUNT] = {2, 8, 13, 17};
 s32 g_MagicWaveAngles[2] = {0x400, 0xC00};
-// Of the lower and of the upper edge: colour and far colour
-CVECTOR g_MagicWaveColors[4] = {{0, 0, 0, 0}, {104, 104, 168, 0}, {0, 0, 0, 0}, {0, 0, 0, 0}};
+HadesWaveColors g_MagicWaveColors = {0, COLOR_WORD(104, 104, 168, 0), 0, 0};
 s32 g_MagicWaveFrames[2] = {20, 20};
 SpriteRenderDesc g_MagicMistSprite = {&g_MagicFlowFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicMistMat = {0};
@@ -131,8 +132,8 @@ s32 g_MagicIngredientZ[FIRE_COUNT] = {-880, 880, 0, 0};
 s32 g_MagicIngredientPulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
 SpriteRenderDesc g_MagicIngredientSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicIngredientMat = {0};
-CVECTOR g_MagicRibbonColor = {104, 104, 104, 0};
-CVECTOR g_MagicRibbonFarColor = {2, 2, 48, 0};
+s32 g_MagicRibbonColor = COLOR_WORD(104, 104, 104, 0);
+s32 g_MagicRibbonFarColor = COLOR_WORD(2, 2, 48, 0);
 CVECTOR g_MagicRingBaseColor = {255, 255, 255, 0};
 CVECTOR g_MagicRingFadeColor = {0, 0, 64, 0};
 CVECTOR g_MagicRingColor = {255, 255, 255, 0};

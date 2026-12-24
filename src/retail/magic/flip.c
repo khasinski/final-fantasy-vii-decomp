@@ -12,6 +12,7 @@
 
 extern u8 g_MagicPages[2][MAGIC_PAGE_STRIDE];
 
+// Gives the effect the page for the primitives of this frame, and ends when nothing else of the effect is left.
 void MagicFlipPage(void) {
     MagicPageEffect* effect = CURRENT_EFFECT;
 

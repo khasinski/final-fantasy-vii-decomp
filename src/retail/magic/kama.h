@@ -4,6 +4,7 @@
 #include "effect.h"
 #include "hit_draw.h"
 
+// A sickle, its puffs and cuts, or the controller.
 typedef struct {
     s16 startFrame;
     s16 frame;

@@ -1,10 +1,13 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "vahamut0.h"
+#include "sprite_tile.h"
+#include "effect_prims.h"
 
+// Adds a sprite and its texture page, which a SPRT does not hold: the mode comes later into the list, so it is drawn
+// first.
 void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim) {
     DR_MODE* drMode;
 
-    *(u32*)prim = 0x04000000;
+    *(u32*)prim = PRIM_LENGTH(4);
     *(u32*)&prim->r0 = desc->rgbCode;
     *(s32*)&prim->x0 = *(s32*)&desc->x;
     prim->u0 = desc->u;
