@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-extern SBeamEffect g_BattleEffectSlots[];
-
 void MagicDrawBeamCore(void) {
     SBeamEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
