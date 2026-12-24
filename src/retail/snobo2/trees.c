@@ -8,15 +8,15 @@ void SnowDrawTimeAttackBanner(s32 frame);
 void SnowDrawSpeedUpBanner(s32 frame);
 void SnowTimeAttackBanner(SnowProp* prop);
 void SnowSpeedUpBanner(SnowProp* prop);
-void SnowLeftSignFall(SnowProp* prop);
-void SnowRightSignFall(SnowProp* prop);
-void SnowLeftSign(SnowProp* prop);
-void SnowRightSign(SnowProp* prop);
+void SnowTreeFallPlusZ(SnowProp* prop);
+void SnowTreeFallMinusZ(SnowProp* prop);
+void SnowTreePlusZ(SnowProp* prop);
+void SnowTreeMinusZ(SnowProp* prop);
 
-SnowPropInit g_SnowLeftSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
-                                            SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowLeftSign);
-SnowPropInit g_SnowRightSignInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
-                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowRightSign);
+SnowPropInit g_SnowTreePlusZInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                            SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowTreePlusZ);
+SnowPropInit g_SnowTreeMinusZInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0x40, 0x200, 0x1C0,
+                                             SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowTreeMinusZ);
 SnowPropInit g_SnowModelInit = SNOW_PROP(0, 0, 0, SNOW_DRAW_FT3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), NULL);
 SnowPropInit g_SnowPillarInit = SNOW_PROP(SNOW_MODEL_PILLAR, 0, 0, SNOW_DRAW_G3, 0x80, 0x170, 0x140,
                                           SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
@@ -47,19 +47,19 @@ void SnowSpeedUpBanner(SnowProp* prop) {
     }
 }
 
-void SnowSpawnLeftSign(s16 section, SnowKindSpot* spot) {
+void SnowSpawnTreePlusZ(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
-        g_SnowLeftSignInit.model = spot->kind + SNOW_MODEL_SIGN;
-        SnowPlaceInit(&g_SnowLeftSignInit, section, &spot->spot);
-        SnowSpawnPropAs(section, &g_SnowLeftSignInit, SNOW_PROP_ACTIVE);
+        g_SnowTreePlusZInit.model = spot->kind + SNOW_MODEL_TREE;
+        SnowPlaceInit(&g_SnowTreePlusZInit, section, &spot->spot);
+        SnowSpawnPropAs(section, &g_SnowTreePlusZInit, SNOW_PROP_ACTIVE);
     }
 }
 
-void SnowLeftSign(SnowProp* prop) {
+void SnowTreePlusZ(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            prop->init.update = SnowLeftSignFall;
+            prop->init.update = SnowTreeFallPlusZ;
             SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
@@ -67,8 +67,8 @@ void SnowLeftSign(SnowProp* prop) {
     }
 }
 
-// Falls towards +Z. Left and right signs differ in this, not in the side of the course.
-void SnowLeftSignFall(SnowProp* prop) {
+// Falls towards +Z. The two kinds of trees differ in this, not in the side of the course.
+void SnowTreeFallPlusZ(SnowProp* prop) {
     prop->init.rot.vx -= rsin(prop->phase++ >> 1) >> 2;
     prop->init.rot.pad = 0;
     if (prop->init.rot.vx < -0x480) {
@@ -76,19 +76,19 @@ void SnowLeftSignFall(SnowProp* prop) {
     }
 }
 
-void SnowSpawnRightSign(s16 section, SnowKindSpot* spot) {
+void SnowSpawnTreeMinusZ(s16 section, SnowKindSpot* spot) {
     if (!g_SnowTimeTrial) {
-        g_SnowRightSignInit.model = spot->kind + SNOW_MODEL_SIGN;
-        SnowPlaceInit(&g_SnowRightSignInit, section, &spot->spot);
-        SnowSpawnPropAs(section, &g_SnowRightSignInit, SNOW_PROP_ACTIVE);
+        g_SnowTreeMinusZInit.model = spot->kind + SNOW_MODEL_TREE;
+        SnowPlaceInit(&g_SnowTreeMinusZInit, section, &spot->spot);
+        SnowSpawnPropAs(section, &g_SnowTreeMinusZInit, SNOW_PROP_ACTIVE);
     }
 }
 
-void SnowRightSign(SnowProp* prop) {
+void SnowTreeMinusZ(SnowProp* prop) {
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            prop->init.update = SnowRightSignFall;
+            prop->init.update = SnowTreeFallMinusZ;
             SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
         } else {
             prop->init.update = SnowPropFallen;
@@ -97,7 +97,7 @@ void SnowRightSign(SnowProp* prop) {
 }
 
 // Falls towards -Z.
-void SnowRightSignFall(SnowProp* prop) {
+void SnowTreeFallMinusZ(SnowProp* prop) {
     prop->init.rot.vx += rsin(prop->phase++ >> 1) >> 2;
     prop->init.rot.pad = 0;
     if (prop->init.rot.vx > 0x480) {

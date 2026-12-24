@@ -18,7 +18,7 @@
 #endif
 // The colors of the tiles carry the code of a shaded triangle. This bit makes it the code of a quad.
 #define SNOW_QUAD_CODE 0x08000000
-#define SNOW_FENCE_POSTS 6
+#define SNOW_SIDE_TREES 6
 
 typedef struct {
     u32 tag;
@@ -47,11 +47,11 @@ u32 g_SnowCheckerColors[7][2] = {
 #endif
 };
 
-// Vertices of a tile with a post, at both sides of the course.
+// Vertices of a tile with a tree, at both sides of the course.
 #ifdef SNOW_SECOND_COURSE
-s16 g_SnowFencePosts[SNOW_FENCE_POSTS] = {7, 13, 21, 27, 35, 41};
+s16 g_SnowSideTrees[SNOW_SIDE_TREES] = {7, 13, 21, 27, 35, 41};
 #else
-s16 g_SnowFencePosts[SNOW_FENCE_POSTS] = {0, 14, 28, 13, 27, 41};
+s16 g_SnowSideTrees[SNOW_SIDE_TREES] = {0, 14, 28, 13, 27, 41};
 #endif
 
 void SnowDispatchEvent(); // takes a halfword, but the original passes the whole word
@@ -175,7 +175,7 @@ drawBranch:
     SnowUpdateProps(work);
 }
 
-// Remembers the tile for its models, posts and events.
+// Remembers the tile for its models, trees and events.
 void SnowNoteDrawnTile(SnowDrawWork* work) {
     SnowDrawnTile* drawn = &g_SnowDrawnTiles[work->tileCount];
 
@@ -538,7 +538,7 @@ static inline void SnowQueueSubModel(s32 model) {
 }
 
 // Queues the models that belong to the drawn tiles. Tiles without any get a
-// row of posts at each side.
+// row of trees at each side.
 void SnowQueueTileModels(SnowDrawWork* work) {
     SnowDrawnTile* drawn;
     SVECTOR* vert;
@@ -561,8 +561,8 @@ void SnowQueueTileModels(SnowDrawWork* work) {
             work->local.t[0] = work->mat.t[0];
             work->local.t[1] = work->mat.t[1];
             work->local.t[2] = work->mat.t[2];
-            for (i = 0; i < SNOW_FENCE_POSTS; i++) {
-                vert = &drawn->tile->verts[g_SnowFencePosts[i]];
+            for (i = 0; i < SNOW_SIDE_TREES; i++) {
+                vert = &drawn->tile->verts[g_SnowSideTrees[i]];
                 work->vector.vx = vert->vx;
                 work->vector.vy = vert->vy;
                 work->vector.vz = vert->vz;
@@ -577,7 +577,7 @@ void SnowQueueTileModels(SnowDrawWork* work) {
                 item = &g_SnowTmdQueue[g_SnowTmdQueueCount++];
                 item->mat = work->mat;
                 item->xformMode = SNOW_XFORM_FULL;
-                item->objIdx = SNOW_MODEL_FENCE_POST;
+                item->objIdx = SNOW_MODEL_SIDE_TREE;
                 item->drawMode = SNOW_DRAW_FT3;
                 item->flags = 0;
             }

@@ -4,28 +4,28 @@
 #include "run_time.h"
 
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_SNOWMAN_VEL_X -0x1260
-#define SNOW_SNOWMAN_VEL_Z -0x1A40
-#define SNOW_SNOWMAN_AFTER_HIT SnowPropFallen
+#define SNOW_IGLOO_VEL_X -0x1260
+#define SNOW_IGLOO_VEL_Z -0x1A40
+#define SNOW_IGLOO_AFTER_HIT SnowPropFallen
 #else
-#define SNOW_SNOWMAN_VEL_X -0x24C0
-#define SNOW_SNOWMAN_VEL_Z -0x3480
-#define SNOW_SNOWMAN_AFTER_HIT SnowPropSnowmanFade
+#define SNOW_IGLOO_VEL_X -0x24C0
+#define SNOW_IGLOO_VEL_Z -0x3480
+#define SNOW_IGLOO_AFTER_HIT SnowPropIglooFade
 #endif
 
-void SNOW_SNOWMAN_AFTER_HIT(SnowProp* prop);
+void SNOW_IGLOO_AFTER_HIT(SnowProp* prop);
 void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity);
 
-// A snowman breaks into three pieces and may have something inside.
-void SnowPropSnowman(SnowProp* prop) {
+// An igloo breaks into three pieces and may have something inside.
+void SnowPropIgloo(SnowProp* prop) {
     SnowProp* piece;
 
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             SnowPlaySfx(3, SNOW_SFX_PROP_HIT, 0);
-            prop->velocity.vx = SNOW_SNOWMAN_VEL_X;
-            prop->velocity.vz = SNOW_SNOWMAN_VEL_Z;
+            prop->velocity.vx = SNOW_IGLOO_VEL_X;
+            prop->velocity.vz = SNOW_IGLOO_VEL_Z;
             prop->velocity.vy = -0x24000;
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropBounce;
@@ -46,16 +46,16 @@ void SnowPropSnowman(SnowProp* prop) {
                     piece->init.model = prop->init.model + 2;
 #ifdef SNOW_SECOND_COURSE
                     switch (prop->init.param[0]) {
-                    case SNOW_SNOWMAN_AMBUSHER:
+                    case SNOW_IGLOO_AMBUSHER:
                         SnowSpawnAmbusher(prop);
                         break;
-                    case SNOW_SNOWMAN_THROWN_RACER:
+                    case SNOW_IGLOO_THROWN_RACER:
                         SnowSpawnThrownRacer(prop);
                         break;
-                    case SNOW_SNOWMAN_RUNNER_LEFT:
+                    case SNOW_IGLOO_RUNNER_LEFT:
                         SnowSpawnHiddenRacer(prop, 0);
                         break;
-                    case SNOW_SNOWMAN_RUNNER_RIGHT:
+                    case SNOW_IGLOO_RUNNER_RIGHT:
                         SnowSpawnHiddenRacer(prop, 1);
                         break;
                     }
@@ -68,7 +68,7 @@ void SnowPropSnowman(SnowProp* prop) {
                 }
             }
         } else {
-            prop->init.update = SNOW_SNOWMAN_AFTER_HIT;
+            prop->init.update = SNOW_IGLOO_AFTER_HIT;
         }
     }
 }
@@ -87,7 +87,7 @@ void SnowPropBounce(SnowProp* prop) {
 }
 
 #ifndef SNOW_SECOND_COURSE
-void SnowPropSnowmanFade(SnowProp* prop) {
+void SnowPropIglooFade(SnowProp* prop) {
     SnowFadeAfterHit(prop);
 }
 #endif

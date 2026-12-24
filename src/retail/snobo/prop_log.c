@@ -1,7 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 
-void SnowPropSignHit(SnowProp* prop) {
+void SnowPropLogHit(SnowProp* prop) {
     if (prop->timer) {
         if (prop->timer++ > SNOW_FADE_DELAY) {
             if (prop->fade++ > SNOW_FADE_FRAMES) {

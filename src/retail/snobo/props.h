@@ -169,9 +169,9 @@ static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
 void SnowPropBounce(SnowProp* prop);
 void SnowPropFadeOut(SnowProp* prop);
 void SnowPropIcicleWait(SnowProp* prop);
-void SnowPropMoogleIdle(SnowProp* prop);
+void SnowPropFigureIdle(SnowProp* prop);
 void SnowPropObstacle(SnowProp* prop);
-void SnowPropSnowman(SnowProp* prop);
+void SnowPropIgloo(SnowProp* prop);
 void SnowPropSway(SnowProp* prop);
 void SnowPropWobble(SnowProp* prop);
 

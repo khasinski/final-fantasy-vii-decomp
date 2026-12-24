@@ -6468,7 +6468,7 @@
         "g_SnowViewOrigin": "0x80102918"
       }
     },
-    "src/retail/snobo/prop_snowman.c": {
+    "src/retail/snobo/prop_igloo.c": {
       "size": 896,
       "addresses": {
         ".text": "0x800a7654",
@@ -6498,7 +6498,7 @@
         "SnowPlaySfx": "0x800a1308"
       }
     },
-    "src/retail/snobo/prop_row_flag.c": {
+    "src/retail/snobo/prop_row_tree.c": {
       "size": 296,
       "addresses": {
         ".text": "0x800a80bc",
@@ -6516,7 +6516,7 @@
         "rand": "0x80042cb8"
       }
     },
-    "src/retail/snobo/prop_tree.c": {
+    "src/retail/snobo/prop_crystal.c": {
       "size": 1224,
       "addresses": {
         ".text": "0x800a79d4",
@@ -6538,7 +6538,7 @@
         "g_SnowRider": "0x800dcf44"
       }
     },
-    "src/retail/snobo/prop_moogle.c": {
+    "src/retail/snobo/prop_figure.c": {
       "size": 484,
       "addresses": {
         ".text": "0x800a73c4",
@@ -6546,7 +6546,7 @@
         "rsin": "0x8003995c"
       }
     },
-    "src/retail/snobo/prop_sign.c": {
+    "src/retail/snobo/prop_log.c": {
       "size": 172,
       "addresses": {
         ".text": "0x800a75a8",
@@ -7149,7 +7149,7 @@
         "g_SnowViewOrigin": "0x80106ad0"
       }
     },
-    "src/retail/snobo2/post.c": {
+    "src/retail/snobo2/cactus.c": {
       "size": 644,
       "addresses": {
         ".data": "0x800e0110",
@@ -7193,7 +7193,7 @@
         "SnowPlaySfx": "0x800a1c3c"
       }
     },
-    "src/retail/snobo2/prop_snowman.c": {
+    "src/retail/snobo2/prop_igloo.c": {
       "size": 1280,
       "addresses": {
         ".data": "0x800dfd50",
@@ -7250,7 +7250,7 @@
         "g_SnowTimeTrial": "0x80105414"
       }
     },
-    "src/retail/snobo2/prop_moogle.c": {
+    "src/retail/snobo2/prop_figure.c": {
       "size": 760,
       "addresses": {
         ".data": "0x800dfb50",
@@ -7602,7 +7602,7 @@
         "g_SnowTimerRunning": "0x80105408"
       }
     },
-    "src/retail/snobo2/signs.c": {
+    "src/retail/snobo2/trees.c": {
       "size": 3068,
       "addresses": {
         ".data": "0x800dffa8",
@@ -7619,7 +7619,7 @@
         "rsin": "0x8003995c"
       }
     },
-    "src/retail/snobo2/snowman_racers.c": {
+    "src/retail/snobo2/igloo_racers.c": {
       "size": 4044,
       "addresses": {
         ".data": "0x800dfd98",
@@ -76295,7 +76295,7 @@
         }
       }
     ],
-    "src/retail/snobo2/signs.c": [
+    "src/retail/snobo2/trees.c": [
       {
         "section": ".data",
         "address": "0x800dffa8",
@@ -76328,7 +76328,7 @@
         }
       }
     ],
-    "src/retail/snobo2/post.c": [
+    "src/retail/snobo2/cactus.c": [
       {
         "section": ".data",
         "address": "0x800e0110",
@@ -76391,7 +76391,7 @@
         }
       }
     ],
-    "src/retail/snobo2/snowman_racers.c": [
+    "src/retail/snobo2/igloo_racers.c": [
       {
         "section": ".data",
         "address": "0x800dfd98",
@@ -76415,7 +76415,7 @@
         }
       }
     ],
-    "src/retail/snobo2/prop_snowman.c": [
+    "src/retail/snobo2/prop_igloo.c": [
       {
         "section": ".data",
         "address": "0x800dfd50",
@@ -76430,7 +76430,7 @@
         }
       }
     ],
-    "src/retail/snobo2/prop_moogle.c": [
+    "src/retail/snobo2/prop_figure.c": [
       {
         "section": ".data",
         "address": "0x800dfb50",

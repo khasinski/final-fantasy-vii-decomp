@@ -2,15 +2,15 @@
 #include "props.h"
 #include "yaw.h"
 
-// A part of the tree and a work area behind it, in the scratchpad.
-#define SNOW_SPLIT_TREE ((SnowProp*)((u8*)SNOW_SCRATCH + 0x98))
+// A part of the crystals and a work area behind it, in the scratchpad.
+#define SNOW_SPLIT_CRYSTAL ((SnowProp*)((u8*)SNOW_SCRATCH + 0x98))
 
-void SnowPropTreeFly(SnowProp* prop);
-void SnowPropTreeFade(SnowProp* prop);
-void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowWork* work);
+void SnowPropCrystalFly(SnowProp* prop);
+void SnowPropCrystalFade(SnowProp* prop);
+void SnowSplitCrystal(SnowProp* tree, u16 turn, s32 angle, SnowWork* work);
 
-// Moves the color of the tree halfway to white and back in 32 frames.
-static inline void SnowPulseTree(SnowProp* prop) {
+// Moves the color of the crystals halfway to white and back in 32 frames.
+static inline void SnowPulseCrystal(SnowProp* prop) {
     s32 phase = prop->phase++ & 0x1F;
 
     if (phase > 0x10) {
@@ -19,32 +19,32 @@ static inline void SnowPulseTree(SnowProp* prop) {
     prop->init.drawFlags = phase << 7;
 }
 
-// A hit tree breaks into three parts. One flies the way of the rider and the others to both sides of it.
-void SnowPropTree(SnowProp* prop) {
+// Hit crystals break into three parts. One flies the way of the rider and the others to both sides of it.
+void SnowPropCrystal(SnowProp* prop) {
     SnowProp* half;
-    SnowPulseTree(prop);
+    SnowPulseCrystal(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, SNOW_SFX_TREE, 0);
+            SnowPlaySfx(3, SNOW_SFX_CRYSTAL, 0);
             prop->velocity.vy = -0x20000;
-            prop->init.update = SnowPropTreeFly;
+            prop->init.update = SnowPropCrystalFly;
             prop->velocity.vx = prop->hitVx >> 1;
             prop->velocity.vz = prop->hitVz >> 1;
             prop->init.model++;
-            half = SNOW_SPLIT_TREE;
+            half = SNOW_SPLIT_CRYSTAL;
             *half = *prop;
             half->init.model++;
-            SnowSplitTree(half, 0, -0x300, (SnowWork*)(half + 1));
-            SnowSplitTree(half, 0x800, 0x300, (SnowWork*)(half + 1));
+            SnowSplitCrystal(half, 0, -0x300, (SnowWork*)(half + 1));
+            SnowSplitCrystal(half, 0x800, 0x300, (SnowWork*)(half + 1));
         } else {
-            prop->init.update = SnowPropTreeFade;
+            prop->init.update = SnowPropCrystalFade;
         }
     }
 }
 
-void SnowPropTreeFly(SnowProp* prop) {
-    SnowPulseTree(prop);
+void SnowPropCrystalFly(SnowProp* prop) {
+    SnowPulseCrystal(prop);
     prop->init.pos.vy += prop->velocity.vy;
     if (prop->init.pos.vy > SNOW_PROP_GROUND(prop)) {
         prop->active = 0;
@@ -60,17 +60,17 @@ void SnowPropTreeFly(SnowProp* prop) {
     }
 }
 
-void SnowPropTreeFade(SnowProp* prop) {
+void SnowPropCrystalFade(SnowProp* prop) {
     if (prop->timer++ > SNOW_FADE_DELAY) {
         if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;
             return;
         }
     }
-    SnowPulseTree(prop);
+    SnowPulseCrystal(prop);
 }
 
-void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowWork* work) {
+void SnowSplitCrystal(SnowProp* tree, u16 turn, s32 angle, SnowWork* work) {
     SnowProp* half = SnowAllocProp();
 
     if (half) {
@@ -84,18 +84,18 @@ void SnowSplitTree(SnowProp* tree, u16 turn, s32 angle, SnowWork* work) {
     }
 }
 
-void SnowPropTreeSway(SnowProp* prop) {
-    SnowPulseTree(prop);
+void SnowPropCrystalSway(SnowProp* prop) {
+    SnowPulseCrystal(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
-            SnowPlaySfx(3, SNOW_SFX_TREE, 0);
+            SnowPlaySfx(3, SNOW_SFX_CRYSTAL, 0);
             prop->velocity.vy = -0x20000;
-            prop->init.update = SnowPropTreeFly;
+            prop->init.update = SnowPropCrystalFly;
             prop->velocity.vx = prop->hitVx >> 1;
             prop->velocity.vz = prop->hitVz >> 1;
         } else {
-            prop->init.update = SnowPropTreeFade;
+            prop->init.update = SnowPropCrystalFade;
         }
     }
 }

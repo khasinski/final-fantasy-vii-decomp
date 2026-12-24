@@ -1,18 +1,18 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections_data.h"
 
-extern SnowPos g_SnowArchPosA, g_SnowArchPosB;
+extern SnowPos g_SnowWarningSignPosA, g_SnowWarningSignPosB;
 extern SnowPos g_SnowBalloonPosA, g_SnowBalloonPosB, g_SnowBalloonPosC, g_SnowBalloonPosD;
-extern SnowPos g_SnowMooglePosA, g_SnowMooglePosB;
-extern SnowPos g_SnowFlagPos;
+extern SnowPos g_SnowFigurePosA, g_SnowFigurePosB;
+extern SnowPos g_SnowRowTreePos;
 
-static inline void SnowSpawnRowFlag(s16 section, s32 angle, SnowPos* pos) {
-    g_SnowRowFlag.model = SNOW_MODEL_ROW_FLAG;
-    g_SnowRowFlag.rot.vy = angle;
-    g_SnowRowFlag.pos.vx = pos->x;
-    g_SnowRowFlag.pos.vy = pos->y;
-    g_SnowRowFlag.pos.vz = pos->z;
-    SnowSpawnProp(section, &g_SnowRowFlag);
+static inline void SnowSpawnRowTree(s16 section, s32 angle, SnowPos* pos) {
+    g_SnowRowTree.model = SNOW_MODEL_ROW_TREE;
+    g_SnowRowTree.rot.vy = angle;
+    g_SnowRowTree.pos.vx = pos->x;
+    g_SnowRowTree.pos.vy = pos->y;
+    g_SnowRowTree.pos.vz = pos->z;
+    SnowSpawnProp(section, &g_SnowRowTree);
 }
 
 void SnowSection8(s32 section, s32 enter) {
@@ -41,8 +41,8 @@ void SnowSection26(s32 section, s32 enter) {
 
 void SnowSection31(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE, 0x43A, &g_SnowPos31[0]);
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE, 0x43A, &g_SnowPos31[1]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE, 0x43A, &g_SnowPos31[0]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE, 0x43A, &g_SnowPos31[1]);
     }
 }
 
@@ -55,15 +55,15 @@ void SnowSection32(s32 section, s32 enter) {
 void SnowSection40(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x41D, &g_SnowPos40[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE, 0x41D, &g_SnowPos40[1]);
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE, 0x41D, &g_SnowPos40[2]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE, 0x41D, &g_SnowPos40[1]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE, 0x41D, &g_SnowPos40[2]);
     }
 }
 
 void SnowSection48(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE, 0x48D, &g_SnowPos48[0]);
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE, 0x48D, &g_SnowPos48[1]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE, 0x48D, &g_SnowPos48[0]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE, 0x48D, &g_SnowPos48[1]);
         SnowSpawnBalloon(section, 0x48D, &g_SnowPos48[2], SNOW_BALLOON_1_POINT);
     }
 }
@@ -88,25 +88,25 @@ void SnowSection66(s32 section, s32 enter) {
 
 void SnowSection73(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE + 1, 0xE3A, &g_SnowPos73[0]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE + 1, 0xE3A, &g_SnowPos73[0]);
     }
 }
 
 void SnowSection74(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE + 1, 0xD1C, &g_SnowPos74[0]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE + 1, 0xD1C, &g_SnowPos74[0]);
     }
 }
 
 void SnowSection75(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE + 1, 0xC00, &g_SnowPos75[0]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE + 1, 0xC00, &g_SnowPos75[0]);
     }
 }
 
 void SnowSection76(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnLoose(section, SNOW_MODEL_MOOGLE + 1, 0xAE5, &g_SnowPos76[0]);
+        SnowSpawnLoose(section, SNOW_MODEL_FIGURE + 1, 0xAE5, &g_SnowPos76[0]);
     }
 }
 
@@ -161,12 +161,12 @@ void SnowSection156(s32 section, s32 enter) {
 
 void SnowSection161(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnArch(section, 0xA00, &g_SnowPos161[0]);
-        SnowSpawnArch(section, 0xA00, &g_SnowPos161[1]);
+        SnowSpawnWarningSign(section, 0xA00, &g_SnowPos161[0]);
+        SnowSpawnWarningSign(section, 0xA00, &g_SnowPos161[1]);
     }
 }
 
-// The rider hits the arch when jumping at the wrong height.
+// The rider hits the arch of snow when jumping at the wrong height.
 void SnowSection163(s32 section, s32 enter) {
     s32 height;
 
@@ -193,10 +193,10 @@ void SnowSection173(s32 section, s32 enter) {
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
-        g_SnowArchPosA.x = (origin->x - 0x25A) << 12;
-        g_SnowArchPosA.y = (origin->y + 2) << 12;
-        g_SnowArchPosA.z = (origin->z - 0x1BA) << 12;
-        SnowSpawnArch(section, 0xA00, &g_SnowArchPosA);
+        g_SnowWarningSignPosA.x = (origin->x - 0x25A) << 12;
+        g_SnowWarningSignPosA.y = (origin->y + 2) << 12;
+        g_SnowWarningSignPosA.z = (origin->z - 0x1BA) << 12;
+        SnowSpawnWarningSign(section, 0xA00, &g_SnowWarningSignPosA);
     }
 }
 
@@ -205,10 +205,10 @@ void SnowSection177(s32 section, s32 enter) {
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
-        g_SnowArchPosB.x = (origin->x + 0x6C1) << 12;
-        g_SnowArchPosB.y = (origin->y + 2) << 12;
-        g_SnowArchPosB.z = (origin->z - 0xADB) << 12;
-        SnowSpawnArch(section, 0xA00, &g_SnowArchPosB);
+        g_SnowWarningSignPosB.x = (origin->x + 0x6C1) << 12;
+        g_SnowWarningSignPosB.y = (origin->y + 2) << 12;
+        g_SnowWarningSignPosB.z = (origin->z - 0xADB) << 12;
+        SnowSpawnWarningSign(section, 0xA00, &g_SnowWarningSignPosB);
     }
 }
 
@@ -265,12 +265,12 @@ void SnowSection175(s32 section, s32 enter) {
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
-        g_SnowMooglePosA.x = (origin->x + 0xD0) << 12;
-        g_SnowMooglePosA.y = (origin->y - 0x133) << 12;
-        g_SnowMooglePosA.z = (origin->z - 0x7AC) << 12;
-        SnowSpawnBalloon(section, 0xA00, &g_SnowMooglePosA, SNOW_BALLOON_3_POINTS);
-        g_SnowMooglePosA.y = (origin->y + 0x14D) << 12;
-        SnowSpawnMoogle(section, SNOW_MODEL_MOOGLE + 1, 0xA00, &g_SnowMooglePosA);
+        g_SnowFigurePosA.x = (origin->x + 0xD0) << 12;
+        g_SnowFigurePosA.y = (origin->y - 0x133) << 12;
+        g_SnowFigurePosA.z = (origin->z - 0x7AC) << 12;
+        SnowSpawnBalloon(section, 0xA00, &g_SnowFigurePosA, SNOW_BALLOON_3_POINTS);
+        g_SnowFigurePosA.y = (origin->y + 0x14D) << 12;
+        SnowSpawnFigure(section, SNOW_MODEL_FIGURE + 1, 0xA00, &g_SnowFigurePosA);
     }
 }
 
@@ -279,31 +279,31 @@ void SnowSection199(s32 section, s32 enter) {
 
     if (enter) {
         origin = &g_SnowSectionOrigins[section];
-        g_SnowMooglePosB.x = (origin->x + 0xD0) << 12;
-        g_SnowMooglePosB.y = (origin->y - 0x173) << 12;
-        g_SnowMooglePosB.z = (origin->z - 0x7AC) << 12;
-        SnowSpawnBalloon(section, 0xA00, &g_SnowMooglePosB, SNOW_BALLOON_5_POINTS);
-        g_SnowMooglePosB.y = (origin->y + 0x14D) << 12;
-        SnowSpawnMoogle(section, SNOW_MODEL_MOOGLE + 1, 0xA00, &g_SnowMooglePosB);
+        g_SnowFigurePosB.x = (origin->x + 0xD0) << 12;
+        g_SnowFigurePosB.y = (origin->y - 0x173) << 12;
+        g_SnowFigurePosB.z = (origin->z - 0x7AC) << 12;
+        SnowSpawnBalloon(section, 0xA00, &g_SnowFigurePosB, SNOW_BALLOON_5_POINTS);
+        g_SnowFigurePosB.y = (origin->y + 0x14D) << 12;
+        SnowSpawnFigure(section, SNOW_MODEL_FIGURE + 1, 0xA00, &g_SnowFigurePosB);
     }
 }
 
-void SnowSpawnFlagRow(s32 section) {
+void SnowSpawnTreeRow(s32 section) {
     SnowPoint* origin = &g_SnowSectionOrigins[section];
-    SnowOffset* offset = g_SnowFlagOffsets[section & 3];
+    SnowOffset* offset = g_SnowRowTreeOffsets[section & 3];
     s32 shift;
     s16 angle;
     s32 i;
 
     for (i = 3; i != -1; i--) {
-        shift = g_SnowFlagShift[g_SnowFlagShiftIndex];
-        g_SnowFlagPos.x = (offset->x + origin->x + shift) << 12;
-        g_SnowFlagPos.y = (offset->y + origin->y) << 12;
-        g_SnowFlagPos.z = (offset->z + origin->z + shift) << 12;
+        shift = g_SnowRowTreeShift[g_SnowRowTreeShiftIndex];
+        g_SnowRowTreePos.x = (offset->x + origin->x + shift) << 12;
+        g_SnowRowTreePos.y = (offset->y + origin->y) << 12;
+        g_SnowRowTreePos.z = (offset->z + origin->z + shift) << 12;
         angle = i & 1 ? 0xD80 : 0xE80;
-        SnowSpawnRowFlag(section, angle, &g_SnowFlagPos);
-        if (++g_SnowFlagShiftIndex >= 4) {
-            g_SnowFlagShiftIndex = 0;
+        SnowSpawnRowTree(section, angle, &g_SnowRowTreePos);
+        if (++g_SnowRowTreeShiftIndex >= 4) {
+            g_SnowRowTreeShiftIndex = 0;
         }
         offset++;
     }
@@ -312,63 +312,63 @@ void SnowSpawnFlagRow(s32 section) {
 void SnowSection236(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x600, &g_SnowPos236[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnFlagRow(section);
+        SnowSpawnTreeRow(section);
     }
 }
 
 void SnowSection239(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x600, &g_SnowPos239[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnFlagRow(section);
+        SnowSpawnTreeRow(section);
     }
 }
 
 void SnowSection243(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x600, &g_SnowPos243[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnFlagRow(section);
+        SnowSpawnTreeRow(section);
     }
 }
 
 void SnowSection248(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x600, &g_SnowPos248[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnFlagRow(section);
+        SnowSpawnTreeRow(section);
     }
 }
 
 void SnowSection252(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x600, &g_SnowPos252[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnFlagRow(section);
+        SnowSpawnTreeRow(section);
     }
 }
 
 void SnowSection256(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0x600, &g_SnowPos256[0], SNOW_BALLOON_1_POINT);
-        SnowSpawnFlagRow(section);
+        SnowSpawnTreeRow(section);
     }
 }
 
 void SnowSection265(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnJumper(section, SNOW_MODEL_MOOGLE + 2, 0xA00, &g_SnowPos265[0]);
-        SnowSpawnJumper(section, SNOW_MODEL_MOOGLE + 2, 0xA00, &g_SnowPos265[1]);
+        SnowSpawnJumper(section, SNOW_MODEL_FIGURE + 2, 0xA00, &g_SnowPos265[0]);
+        SnowSpawnJumper(section, SNOW_MODEL_FIGURE + 2, 0xA00, &g_SnowPos265[1]);
         SnowSpawnBalloon(section, 0xA00, &g_SnowPos265[2], SNOW_BALLOON_1_POINT);
     }
 }
 
 void SnowSection269(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnJumper(section, SNOW_MODEL_MOOGLE + 2, 0xDC5, &g_SnowPos269[0]);
+        SnowSpawnJumper(section, SNOW_MODEL_FIGURE + 2, 0xDC5, &g_SnowPos269[0]);
     }
 }
 
 void SnowSection270(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnJumper(section, SNOW_MODEL_MOOGLE + 2, 0xE45, &g_SnowPos270[0]);
-        SnowSpawnJumper(section, SNOW_MODEL_MOOGLE + 2, 0xE45, &g_SnowPos270[1]);
+        SnowSpawnJumper(section, SNOW_MODEL_FIGURE + 2, 0xE45, &g_SnowPos270[0]);
+        SnowSpawnJumper(section, SNOW_MODEL_FIGURE + 2, 0xE45, &g_SnowPos270[1]);
         SnowSpawnBalloon(section, 0xE28, &g_SnowPos270[2], SNOW_BALLOON_3_POINTS);
     }
 }
@@ -509,8 +509,8 @@ void SnowSection380(s32 section, s32 enter) {
 
 void SnowSection383(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowman(section, 0x98E, &g_SnowPos383[0]);
-        SnowSpawnSnowman(section, 0x98E, &g_SnowPos383[1]);
+        SnowSpawnIgloo(section, 0x98E, &g_SnowPos383[0]);
+        SnowSpawnIgloo(section, 0x98E, &g_SnowPos383[1]);
     }
 }
 
@@ -523,8 +523,8 @@ void SnowSection384(s32 section, s32 enter) {
 
 void SnowSection393(s32 section, s32 enter) {
     if (enter) {
-        SnowSpawnSnowman(section, 0x98E, &g_SnowPos393[0]);
-        SnowSpawnSnowman(section, 0x98E, &g_SnowPos393[1]);
+        SnowSpawnIgloo(section, 0x98E, &g_SnowPos393[0]);
+        SnowSpawnIgloo(section, 0x98E, &g_SnowPos393[1]);
     }
 }
 
