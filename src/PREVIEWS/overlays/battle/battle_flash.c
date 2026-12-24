@@ -16,7 +16,7 @@ s32 g_BattleMBarrierModel[] = {
 s32 g_BattleReflectModel[] = {
 #include "battle/BattleReflectModel.inc"
 };
-ModelRenderDesc g_BattleBarrierDesc = {0, 136, 0, 0, 32, 0};
+ModelRenderDesc g_BattleBarrierDesc = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, 32, 0};
 s32 g_BattleBurstModel[51] = {
     64, -18022400, 65286, -131072, 65412, -17957114, 0, -65660, 0, -17957080, 65411, -65644, 65474, -17956989, 65320,
     -65598, 65428, 3866624, 6, 524344, 48, 2068315758, -2139161008, 8421440, 3670056, 3145760, 2068315758,
@@ -31,7 +31,7 @@ s32 g_BattlePillarModel[59] = {
     8421438, 2097192, 3145784, 2064121600, -12681216, 8421438, 1048600, 2097192, 2064121600, -12681216, 8421438, 0,
     0, 8227, 1, 65536, 512, -2031648, 12583040, 2013724730, 1061175360,
 };
-ModelRenderDesc g_BattlePillarDesc = {0, 136, 0, 0, 32, 0};
+ModelRenderDesc g_BattlePillarDesc = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, 32, 0};
 MATRIX g_BattlePillarGrowMatrix = {
     {
         {0},

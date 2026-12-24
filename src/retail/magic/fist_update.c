@@ -36,7 +36,7 @@ void MagicUpdateFists(void) {
     }
     if (effect->frame == g_MagicFlightTime) {
         BattleEffectRegister(MagicFlashScreen);
-        BattleSpawnFloatingIconAtPart(effect->target, FIST_HIT_ICON, 0x1000);
+        BattleSpawnFloatingIconScaled(effect->target, FIST_HIT_ICON, 0x1000);
         BattleQueueTargetImpact(effect->target);
         BattlePlaySoundAtActor(0x14, effect->target, 0);
     }

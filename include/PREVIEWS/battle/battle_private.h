@@ -248,9 +248,9 @@ typedef struct {
 typedef struct {
     s16 id;
     s16 state;
-    s16 level[2]; // these three are longs
-    s16 step[2];
-    s16 framesLeft[2];
+    s32 level;
+    s32 step;
+    s32 framesLeft;
     u8 pad[0x10];
 } BattleStageRampSlot;
 
@@ -1866,7 +1866,7 @@ void BattleApplyMateriaEffects(s32 effects);
 // battle_queue.c
 void BattleMorphEnemy(void);
 void BattleSetEnabledMagicIndex(s32 unitSlot);
-void BattleDropSupersededQueuedActions(void);
+void BattleKeepLastTargetKillFlag(void);
 void BattleQueueActorAnim(s32 animId);
 s32 BattleGetHurtAnimScript(void);
 void BattleAddSequenceAction(s32 actionIndex);
@@ -1922,7 +1922,7 @@ void BattleSetTmpDmgAsMaxHpMinusCurrentHp(void);
 void BattleSetTmpDmgAsDice(void);
 void BattleSetTmpDmgAsTargHpMinusOne(void);
 void BattleSetTmpDmgAsPlayTime(void);
-void BattleApplyKillCountBonus(void);
+void BattleSetTmpDmgAsKillCount(void);
 void BattleCalcAffinityFlags(void);
 s32 BattleProcessStatusChanges(void);
 s32 BattleGetStatusProtectionMask(s32 unitSlot, s32 inAction, s32 isRevive);

@@ -3089,8 +3089,8 @@ static void BattleEffectDelayedCleanupTick(void) {
 static void BattleStartBarrierFlash(void) {
     if ((g_BattleMBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].death.actor) & 1) {
         BattleTriggerMBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].death.actor);
-    } else if ((g_BattleBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].death.actor) & 1) {
-        BattleTriggerBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].death.actor);
+    } else if ((g_BattleBarrierTargetMask >> g_BattleEffectSlots[g_BattleEffectCursor].impact.target) & 1) {
+        BattleTriggerBarrierFlash(g_BattleEffectSlots[g_BattleEffectCursor].impact.target);
     }
 }
 

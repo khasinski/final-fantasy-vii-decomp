@@ -202,7 +202,7 @@ void BattleInitSetup(s32 sceneID) {
     BattleUpdateUnitMasks();
     for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
         g_BattleWork.turn[i].atbGauge = (SysGetRandomByteRange(0x40) + 0x80) << 8;
-        BattleInitUnitAction(i);
+        BattleQueueShowStatus(i);
     }
 }
 
@@ -410,7 +410,7 @@ static void BattleInitPlayer(void) {
                 g_BattleWork.turn[i].limitSpeedFlag &= ~1; // the ATB gauge does not run faster yet
             }
             if (unit->status != 0) {
-                BattleInitUnitAction(i);
+                BattleQueueShowStatus(i);
             }
             enemySkillMateria = BattleGetEquipEnemySkillMask(member);
             party->enemySkillMateriaData = enemySkillMateria;
@@ -472,7 +472,7 @@ static void BattleInitPartyFromSavemap(void) {
                     BattleInitCharCmdMenu(i);
                     BattleInitCharCmdState(i);
                     if (BattleInitApplyStartFX(i) == 0) {
-                        BattleInitUnitAction(i);
+                        BattleQueueShowStatus(i);
                     }
                     break;
                 }

@@ -116,10 +116,10 @@ static POLY_FT4* BattleAddPopupSprite(u_long* ot, s16 x, s16 y, s16 u, u16 v, u1
 
     SetPolyFT4(poly);
     poly->tpage = 31;
-    if (!(flags & 1)) {
-        poly->clut = GetClut(256, 487);
+    if (!(flags & DAMAGE_HEAL)) {
+        poly->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 7);
     } else {
-        poly->clut = GetClut(256, 484);
+        poly->clut = GetClut(MENU_CLUT_X, MENU_CLUT_Y + 4);
     }
     setRGB0(poly, 128, 128, 128);
     setUVWH(poly, u, v, w, h);

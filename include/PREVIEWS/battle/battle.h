@@ -624,13 +624,13 @@ typedef struct {
 typedef struct {
     DRAWENV draw;
     DISPENV disp;
-    u_long* ot[0x1000];         // the scene, by depth
-    u_long* otStage[2];         // ground of the stage
-    u_long* otShadow[2];        // shadows and blending modes
-    u_long* otFront[9];         // numbers and flashes over the scene
-    u_long* otBackground[0x10]; // far part of the stage
-    u_long* otSpare[2];         // nothing uses it
-    u_long* otScreen[2];        // fades and bands over everything
+    OT_TYPE ot[0x1000];         // the scene, by depth
+    OT_TYPE otStage[2];         // ground of the stage
+    OT_TYPE otShadow[2];        // shadows and blending modes
+    OT_TYPE otFront[9];         // numbers and flashes over the scene
+    OT_TYPE otBackground[0x10]; // far part of the stage
+    OT_TYPE otSpare[2];         // joined into the frame OT in BattleDrawScene
+    OT_TYPE otScreen[2];        // fades and bands over everything
 } DB;
 
 typedef struct {
@@ -1030,7 +1030,7 @@ void BattleSpawnSparkleEffect(SVECTOR* pos, s16 scaleX, s16 scaleY);
 void BattleSpawnFootDust(s32 actor);
 void BattleSpawnGunFire(s32 attacker, s32 actor, BattleModelSub* bone, s16 depth, s32 delay, s32 flags);
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId);
-void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale);
+void BattleSpawnFloatingIconScaled(s32 actor, s32 iconId, s32 scale);
 void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
 void BattleFixedPointRampInit(s32 frames);
 void BattleFixedPointRampReconfigure(s32 frames);
@@ -1071,7 +1071,7 @@ void BattleCmdScriptInitTbl(void);
 void BattleHitFormulaInit(void);
 void BattleEventQueueInit(void);
 void BattleResetReservedItems(void);
-void BattleInitUnitAction(s32 unitSlot);
+void BattleQueueShowStatus(s32 unitSlot);
 void BattleEnableLimitToPlayerWithSpeed(s32 unitSlot);
 
 s8* BattleGetStringPtrFromStringBuffer(s32 slot);

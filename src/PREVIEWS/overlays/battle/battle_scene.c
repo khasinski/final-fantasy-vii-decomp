@@ -37,7 +37,7 @@ static void BattleModelFadeOutTick(void);
 static void BattleModelFadeInTick(void);
 static void BattleInitModelsAnimAndColor(s32 first, s32 end);
 static void BattleQueue1InitPlayAnim(void);
-static void BattleQueue1ClearTargs(void);
+static void BattleSyncActiveCharHpMp(void);
 static void BattleQueue1AddNewTarg(void);
 static void BattleQueue1UpdateTargMasks(void);
 static void BattleUpdateRender(void);
@@ -1496,10 +1496,10 @@ static void BattleQueue1InitPlayAnim(void) {
     g_BattleIndexedImpactCount = 0;
     g_BattleKeepTargetFacing = 0;
     g_BattleActorStates[g_BattleActingSlot].actionIndex = g_BattleActionQueue[g_BattleQueue1Index].param;
-    BattleQueue1ClearTargs();
+    BattleSyncActiveCharHpMp();
 }
 
-static void BattleQueue1ClearTargs(void) {
+static void BattleSyncActiveCharHpMp(void) {
     s32 i;
 
     for (i = 0; i < LEN(g_BattleTargetSlots); i++) {

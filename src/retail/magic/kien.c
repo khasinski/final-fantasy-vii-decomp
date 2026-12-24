@@ -96,7 +96,7 @@ void MagicUpdateBlade(void) {
         child->caster = effect->caster;
     }
     if (effect->frame == HIT_FRAME) {
-        BattleSpawnFloatingIconAtPart(effect->target, 9, 0x1000);
+        BattleSpawnFloatingIconScaled(effect->target, 9, 0x1000);
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= SLASHES_START && effect->frame < HIT_FRAME) {

@@ -23,7 +23,7 @@ typedef struct {
 
 void SysMenuInitBattleResult(void);
 void BattleQueuePendingAction();
-void BattleQueue1ClearTargs(void);
+void BattleSyncActiveCharHpMp(void);
 static void BattleTurnOrderAdd(s32 unitSlot);
 static void BattleEnableLimitToPlayerWithSpeed();
 static void BattleResultsMain(void);
@@ -140,7 +140,7 @@ void BATTLE_Main(void) {
         } else if (!(g_BattleData.unitPresentMask & ENEMY_TEAM_MASK)) {
             g_BattleState.cycleFlags |= BATTLE_END_SIDE_GONE;
         }
-        BattleQueue1ClearTargs();
+        BattleSyncActiveCharHpMp();
     }
     BattleResultsMain();
     g_GameState = 1;
@@ -289,7 +289,7 @@ u16 menuIndex;
     BattleTurnOrderRemove(unitSlot);
 }
 
-void BattleQueue1ClearTargs(void) {
+void BattleSyncActiveCharHpMp(void) {
     s32 i;
     ActiveCharacterData* character;
 
@@ -862,7 +862,7 @@ static void BattleInitMain(void) {
         g_ActiveCharacters[i].atbTimer = g_BattleState.units[i].atbGauge;
     }
     BattleUpdateUnitMasks();
-    BattleQueue1ClearTargs();
+    BattleSyncActiveCharHpMp();
     g_BattleAtbPaused = 0;
     g_BattleFlags = 0;
 }

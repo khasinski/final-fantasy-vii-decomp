@@ -39,7 +39,7 @@ static void BattleDrawStage(void);
 static void BattleDrawParty(void);
 static void BattleDrawEnemies(void);
 static void BattleDrawWeapon(s16 actor);
-static void BattleModelSetTexturePages(s16 actor, s16 height);
+static void BattleModelSetTexturePages(s16 actor, s16 page);
 static void BattleLoadStageTexture(void);
 static void BattleUpdateCameraMatrix(BattleModelSub* view, MATRIX* camera, SVECTOR* cameraPos, SVECTOR* cameraTarget);
 static void BattleCheckPrimOverflow(void);
@@ -1157,14 +1157,14 @@ static void BattleDrawWeapon(s16 actor) {
     }
 }
 
-static void BattleModelSetTexturePages(s16 actor, s16 height) {
+static void BattleModelSetTexturePages(s16 actor, s16 page) {
     s32 i;
     s32* model;
 
     for (i = 0; i < g_BattleModels[actor].numBones; i++) {
         model = g_BattleModels[actor].boneModels[i];
         if (model != NULL) {
-            BattleModelAddTexturePage(model, height);
+            BattleModelAddTexturePage(model, page);
         }
     }
 }
