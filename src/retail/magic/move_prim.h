@@ -13,7 +13,7 @@ typedef struct {
     RECT to;
 } MagicMovePrim;
 
-// The library function sets the length and the commands only, and takes nothing else.
+// The library function sets the length and the commands only. It ignores its other arguments, so they are left out.
 #define SET_MOVE_PRIM(prim) ((void (*)(MagicMovePrim*))SetDrawMove)(prim)
 
 #endif

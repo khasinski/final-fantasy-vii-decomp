@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_mod/g_MagicTexture.inc"
 };
 
-s32 g_ModSegmentModel1[] = {
-#include "magic_mod/g_ModSegmentModel1.inc"
+s32 g_ModSkullModel[] = {
+#include "magic_mod/g_ModSkullModel.inc"
 };
 
 s32 g_ModSegmentModel2[] = {
@@ -75,20 +75,20 @@ s32 g_ModHeadModel3[] = {
 #include "magic_mod/g_ModHeadModel3.inc"
 };
 
-s32 g_ModHeadLightsModel1[] = {
-#include "magic_mod/g_ModHeadLightsModel1.inc"
+s32 g_ModTongueModel1[] = {
+#include "magic_mod/g_ModTongueModel1.inc"
 };
 
-s32 g_ModHeadLightsModel2[] = {
-#include "magic_mod/g_ModHeadLightsModel2.inc"
+s32 g_ModTongueModel2[] = {
+#include "magic_mod/g_ModTongueModel2.inc"
 };
 
-s32 g_ModHeadLightsModel3[] = {
-#include "magic_mod/g_ModHeadLightsModel3.inc"
+s32 g_ModTongueModel3[] = {
+#include "magic_mod/g_ModTongueModel3.inc"
 };
 
-s32 g_ModShadowModel[] = {
-#include "magic_mod/g_ModShadowModel.inc"
+s32 g_ModGlowModel[] = {
+#include "magic_mod/g_ModGlowModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

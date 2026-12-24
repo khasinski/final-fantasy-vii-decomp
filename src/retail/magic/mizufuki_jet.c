@@ -8,6 +8,7 @@ extern SpriteAnim* g_MagicFoamAnims[2];
 
 extern SpriteRenderDesc g_MagicDrop;
 
+#define HIT_FRAME 55
 #ifdef RETAIL_JP
 #define SPLASH_END 18
 #else
@@ -18,6 +19,7 @@ extern VECTOR g_MagicFountainScale;
 extern ModelRenderDesc g_MagicFountain;
 extern s16 g_MagicFountainLevel;
 extern SpriteRenderDesc g_MagicJet;
+// Original bug: each target of the attack overwrites them, while sprites to the one before may still fly.
 extern s16 g_MagicFlightFrames;
 extern s16 g_MagicTarget;
 
@@ -71,7 +73,7 @@ void MagicDrawStream(void) {
     }
 }
 
-// Foam spirals up around the fountain.
+// A small glow or a bubble that spirals up around the fountain.
 void MagicDrawFoam(void) {
     SVECTOR pos;
     MagicWaterEffect* effect = CURRENT_EFFECT;
@@ -93,7 +95,7 @@ void MagicDrawFoam(void) {
     }
 }
 
-// Falls in an arc, at full brightness for 12 frames and then darker.
+// A bubble that is thrown up and outwards, at full brightness for 13 frames and then darker.
 void MagicDrawDrop(void) {
     MagicWaterEffect* effect = CURRENT_EFFECT;
     s16 frame = effect->frame;
@@ -119,6 +121,7 @@ void MagicDrawDrop(void) {
     }
 }
 
+// The water turns on the ground, and streams and bubbles rise from it.
 void MagicDrawFountain(void) {
     SVECTOR angles;
     MATRIX view;
@@ -172,7 +175,7 @@ void MagicDrawFountain(void) {
         if (effect->frame < 16) {
             g_MagicFountainLevel++;
         }
-        if (effect->frame >= 30) {
+        if (effect->frame >= 30) { // original bug: once less than up, a level of 1 stays
             g_MagicFountainLevel--;
         }
         effect->frame++;
@@ -195,6 +198,7 @@ void MagicDrawJet(void) {
     MagicWaterEffect* child;
     MagicWaterEffect* effect = CURRENT_EFFECT;
 
+    // the cast is needed by the compiler
     BattleSetBillboardMatrix(&effect->pos, (s16)(effect->type * 200 + 0x1000), 0);
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicJet, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
@@ -254,7 +258,7 @@ void MagicUpdateJet(void) {
         child->pos.vy = effect->pos.vy;
         child->pos.vz = effect->pos.vz;
     }
-    if (effect->frame < 5) {
+    if (effect->frame < JET_SPAWN_FRAMES) {
         for (i = 0; i < JET_SPRITES; i++) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawJet)];
             child->pos.vx = effect->pos.vx;
@@ -266,14 +270,14 @@ void MagicUpdateJet(void) {
             child->velocity.vx = effect->velocity.vx;
             child->velocity.vy = effect->velocity.vy;
             child->velocity.vz = effect->velocity.vz;
-            child->type = (5 - effect->frame) * JET_SPRITES - i;
+            child->type = (JET_SPAWN_FRAMES - effect->frame) * JET_SPRITES - i;
             child->angle = rand() % 0x1000; // unread by MagicDrawJet
             child->unused = rand() % 2;
             child->radius = child->type * 20 + rand() % 200; // unread by MagicDrawJet
             child->target = i;
         }
     }
-    if (effect->frame == 55) {
+    if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
     }
     if (effect->frame >= 10 && effect->frame < SPLASH_END) {

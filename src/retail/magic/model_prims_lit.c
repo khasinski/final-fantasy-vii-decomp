@@ -3,8 +3,8 @@
 #include "model_prims.h"
 #include <psxsdk/inline_o.h>
 
-// Draws only the textured faces. A lit model is blended into the far colour by the colour
-// of the descriptor.
+// Draws only the textured faces and never makes them translucent. With MODEL_DEPTH_CUE desc->color blends the grey
+// level of a face into the far colour, without it desc->color is the grey level of the quads.
 static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, ModelPrimPtr prim) {
     s32 flag;
     s32 opz;
@@ -65,7 +65,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                         PRIM_WORD(prim.ft3->r0) = rgb;
                     }
                 } else {
-                    // rgb is not set here, unlike below: it has the value of the last cued face, or none.
+                    // An original bug: rgb is not set, unlike below. It has what is left on the stack.
                     PRIM_WORD(prim.ft3->r0) = MODEL_GREY(PRIM_POLY_FT3, rgb);
                 }
                 prim.ft3++;

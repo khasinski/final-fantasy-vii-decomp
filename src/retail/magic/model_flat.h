@@ -14,7 +14,7 @@ typedef struct {
     s32 pad18;
     s32 otz;
     s32 pad20;
-    s32 faces; // looked at so far
+    s32 faces; // looked at so far; nothing reads it
     SVECTOR vertices[4];
 } ModelFlatWork;
 

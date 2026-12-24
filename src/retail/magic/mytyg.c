@@ -24,7 +24,7 @@ typedef struct {
 
 extern MagicShellEffect g_BattleEffectSlots[];
 extern s32 g_MagicDisc[];
-extern s32 g_MagicSphere[];
+extern s32 g_MagicStarburst[];
 extern BattleSpriteDesc g_MagicSpark;
 
 // The disc opens in front of the target.
@@ -73,7 +73,8 @@ void MagicDrawDisc(void) {
     }
 }
 
-void MagicDrawSphere(void) {
+// Eight long spikes that shoot out of the target, spin and fade.
+void MagicDrawStarburst(void) {
     MagicShellEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -92,7 +93,7 @@ void MagicDrawSphere(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicSphere;
+    SCRATCH_MODEL->model = g_MagicStarburst;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
@@ -159,7 +160,7 @@ void MagicUpdateShell(void) {
         }
     }
     if (effect->frame > 1 && effect->frame < 19 && effect->frame % 6 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStarburst)];
         child->pos = effect->pos;
         child->angleX = 0;
         child->spinX = rand() % 48 + 100;

@@ -24,6 +24,7 @@ typedef struct {
 #define JET_FRAMES 70
 #define JET_SPRITE_FRAMES 20 // at most
 #define JET_SPRITES 8        // a frame
+#define JET_SPAWN_FRAMES 5
 
 extern MagicWaterEffect g_BattleEffectSlots[];
 extern MagicWaterEffect g_BattleDetachedSlots[];

@@ -8,8 +8,8 @@
 
 // A model is the size of its vertex pool, the pool and four face lists. Faces
 // address vertices by their byte offset into the pool. Unlike the engine's
-// BattleModelAddPrims, the compiled renderers of the MAGIC overlays ignore the
-// uvOffset and clut of the descriptor.
+// BattleModelAddPrims, the renderers of the MAGIC overlays ignore the uvOffset
+// and clut of the descriptor, all but model_prims_uv.c.
 typedef struct {
     s16 v0, v1, v2;
     u8 grey;
@@ -64,7 +64,7 @@ typedef union {
 #define MODEL_GREY(code, c) (((code) << 24) | ((c) << 16) | ((c) << 8) | (c))
 
 // Adds a model to a list of primitives and returns the end of the buffer. model_prims.c and its variants _lit, _plain
-// and _uv define it, one of them in each overlay.
+// and _uv define it; an overlay has at most one of them.
 void* MagicAddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer);
 
 #endif
