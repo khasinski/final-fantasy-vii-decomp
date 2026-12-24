@@ -3,7 +3,7 @@
 #include <libgte.h>
 #include "common.h"
 
-u_long g_MagicTim[] = {
+u_long g_MagicTim[0x8100] = {
 #include "magic_odin1/g_MagicTim.inc"
 };
 

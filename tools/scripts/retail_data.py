@@ -757,7 +757,12 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                     if first == offset and places.get(name, origin + start) != origin + start:
                         raise ValueError(f"{src}: {name} was extracted from another place")
                 ranges_in = [(a, b) for a, b, _ in extracted]
+                starts_with_asset = any(a == offset for a, _ in ranges_in)
                 for asset, at, length in split_assets(offset, size, ranges_in):
+                    kind = "assets" if asset else "data"
+                    # The code loads other files over some pictures, so the array is longer than its content
+                    if not asset and starts_with_asset and not any(linked[at : at + length]):
+                        kind = "buffers"
                     rows.append(
                         {
                             "source": str(src),
@@ -765,13 +770,13 @@ def match_data(version, manifest, plan, discover, folder, ranges, common):
                             "offset": hex(base + at),
                             "bytes": length,
                             "section": group["section"],
-                            "asset": asset,
+                            "kind": kind,
                         }
                     )
-    kinds = {False: [], True: []}
+    kinds = {"data": [], "assets": [], "buffers": []}
     for row in rows:
-        kinds[row.pop("asset")].append(row)
-    return kinds[False], kinds[True]
+        kinds[row.pop("kind")].append(row)
+    return kinds
 
 
 def alignment(ranges, variables, target):
@@ -837,12 +842,13 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
     report = {
         "assembly": match_assembly(version, manifest, plan, discover, folder, ranges)
     }
-    report["data"], report["assets"] = match_data(
-        version, manifest, plan, discover, folder, ranges, common
-    )
+    report |= match_data(version, manifest, plan, discover, folder, ranges, common)
     for name, rows in report.items():
         size = sum(row["bytes"] for row in rows)
-        what = "assets extracted from the disc" if name == "assets" else name
+        what = {
+            "assets": "assets extracted from the disc",
+            "buffers": "zeros behind an asset in the same variable",
+        }.get(name, name)
         print(f"{version}: {size} bytes of {what}, not in the total of C code.")
     if discover:  # modules without matched C have no hash yet
         for source in [*plan["assembly"], *plan["data"]]:
@@ -850,7 +856,7 @@ def match_extra(version, manifest, plan, discover, folder, occupied, results):
             plan["modules"][module] = manifest["modules"][module]["sha1"]
     report["alignment"] = []
     for module, free in sorted(ranges.items()):
-        rows = [*report["data"], *report["assets"]]
+        rows = [*report["data"], *report["assets"], *report["buffers"]]
         rows = [row for row in rows if row["module"] == module]
         variables = {int(row["offset"], 16) + row["bytes"] for row in rows}
         target = Path(manifest["modules"][module]["path"]).read_bytes()
