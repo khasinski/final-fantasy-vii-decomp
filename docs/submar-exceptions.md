@@ -51,7 +51,8 @@ with `lhu` and two shifts.
 ## Heights of the sea floor: `gte_lhu`
 
 The four heights in `SubDrawSeaFloor` are in the order of the macro. Plain loads give the right size, but 24 lines
-differ. Nothing shows that the author had a macro here.
+differ. Nothing shows that the author had a macro here. 40 minutes of the permuter gave no usable form: its only step
+forward stores the pointer to the work area in the pointer to the cells.
 
 ## The result of `SubDrawColumns`
 
@@ -60,8 +61,11 @@ the second loop, where the original has `sll a0,t8,6`. The reorg pass fills that
 Doing the move in assembly keeps it out.
 
 The closest plain form has `z * 64` and the limits of the loop in variables. The slot is then right, and 5 lines are
-left. Ruled out: other types of the result, early returns, `goto`, `while (1)`, a loop that runs once, and an inline
-function.
+left. Another form has the right size and order, but `$2` and `$3` are swapped in 8 lines; the permuter ends there as
+well after 40 minutes. In the original the limit of the loop has one register before and after its sign extension, so
+it was probably no variable that is set in both places. The variables of the function used again for the limits, in 203
+combinations, do not help. Ruled out as well: other types of the result, early returns, `goto`, `while (1)`, a loop that
+runs once, and an inline function.
 
 ## `$12` in `SubDrawMines`
 
