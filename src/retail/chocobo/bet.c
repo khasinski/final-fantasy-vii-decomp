@@ -35,7 +35,7 @@ const SPRT g_ChocoboBetSprites[] = {
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 295, 48, 216, 48, getClut(576, 486), 24, 12), // Behind the speed
 #endif
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 290, 218, 216, 32, getClut(576, 486), 32, 12), // Behind the money
-    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 256, 192, 184, 240, getClut(576, 487), 26, 16), // Before the racer's number
+    CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 256, 192, 184, 240, getClut(576, 487), 26, 16), // "No." before the racer's number
 #ifdef CHOCOBO_TRANSLATED
     CHOCOBO_SPRITE(PRIM_SPRT_SEMI, 276, 10, 80, 32, getClut(576, 491), 30, 32), // Upper right corner
 #else

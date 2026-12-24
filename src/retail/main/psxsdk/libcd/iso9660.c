@@ -58,7 +58,7 @@ CdlFILE* CdSearchFile(CdlFILE* fp, const char* name) {
         nameEnd = buf;
         while (*pathPtr != '\\') {
             if (!*pathPtr) {
-                goto out;
+                break;
             }
             *nameEnd++ = *pathPtr++;
         }
@@ -73,7 +73,6 @@ CdlFILE* CdSearchFile(CdlFILE* fp, const char* name) {
             break;
         }
     }
-out:
     if (i >= CdlMAXLEVEL) {
         if (CD_debug > 0) {
             printf("%s: path level (%d) error\n", name, i);

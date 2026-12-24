@@ -37,6 +37,7 @@ typedef union {
 } SnowPacked;
 
 // The two colors of the squares on every course. The upper byte is the code of a flat triangle.
+// SNOBO2 only has 5 courses, so its last two rows are not used.
 u32 g_SnowCheckerColors[7][2] = {
 #ifdef SNOW_SECOND_COURSE
     {0x20F8E8E0, 0x20F0C8B0}, {0x20F8E8E0, 0x20F0C8B0}, {0x20E0F8E0, 0x20B0F0B0}, {0x20E0F8E0, 0x20B0F0B0},

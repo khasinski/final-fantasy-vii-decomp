@@ -19,7 +19,7 @@
     SetTransMatrix(&view);                                                                                             \
     MagicDrawVortex(g_MagicPillarAlpha)
 
-// Two cylinders turn around the caster, one inside the other, and throw out sparks.
+// Two cylinders turn around the caster, one inside the other, and throw out dust.
 void MagicDrawBushinPillar(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
     MATRIX local;

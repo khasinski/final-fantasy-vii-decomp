@@ -235,12 +235,6 @@ void mem2mem(u_long* dst, u_long* src, u32 num, u32 last) {
     }
 }
 
-// Read a register after a write to be sure that the write has arrived.
-#define READ_BACK(reg) \
-    do {               \
-        last = (reg);  \
-    } while (0)
-
 // Start the DMA of a channel. `interrupt`: ask for an interrupt at its end.
 void dma_execute(s32 channel, void* address, u32 blocks, u32 words, u32 control, u_char interrupt, u32 unused) {
     s32 i;
@@ -260,12 +254,13 @@ void dma_execute(s32 channel, void* address, u32 blocks, u32 words, u32 control,
         mask = ((u_char*)dma_icr)[2];
         mask |= 1 << channel;
         ((u_char*)dma_icr)[2] = mask;
+        last = *dma_icr;
     } else {
         mask = ((u_char*)dma_icr)[2];
         mask &= ~(1 << channel);
         ((u_char*)dma_icr)[2] = mask;
+        last = *dma_icr;
     }
-    READ_BACK(*dma_icr);
     value = channel << 2;
     value = value + 3;
     enable = 1;
@@ -279,5 +274,5 @@ void dma_execute(s32 channel, void* address, u32 blocks, u32 words, u32 control,
     while (!(*cd_index & 0x40)) {
     }
     *reg = control;
-    READ_BACK(*reg);
+    last = *reg;
 }

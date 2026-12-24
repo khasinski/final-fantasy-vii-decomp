@@ -78,7 +78,7 @@ CdlCB CdReadyCallback(CdlCB func) {
     return prev;
 }
 
-static inline int cd_cw(u8 com, u8* param, u_char* result, s32 arg3) {
+static inline int cd_cw(u8 com, u8* param, u_char* result, s32 noWait) {
     CdlCB old = CD_cbsync;
     int count = 4;
 
@@ -90,7 +90,7 @@ static inline int cd_cw(u8 com, u8* param, u_char* result, s32 arg3) {
         if (param == NULL || takes_position[com] == 0 ||
             !CD_cw(CdlSetloc, param, result, 0)) {
             CD_cbsync = old;
-            if (!CD_cw(com, param, result, arg3)) {
+            if (!CD_cw(com, param, result, noWait)) {
                 return 0;
             }
         }

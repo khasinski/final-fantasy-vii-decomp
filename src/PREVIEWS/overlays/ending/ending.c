@@ -465,7 +465,7 @@ void ENDING_Loop(s32 isEndCredits) {
             if (!isEndCredits) {
                 if (g_endingPad0KeysPressed &
                     (PAD_START | PAD_SELECT | PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS | PAD_SQUARE)) {
-                    goto fade_out;
+                    goto fade_out; // exits both outer and inner loops on button press
                 }
             }
         }
