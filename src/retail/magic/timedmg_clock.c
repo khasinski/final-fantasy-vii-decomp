@@ -2,12 +2,10 @@
 #include "timedmg.h"
 #include "effect_prims.h"
 
-extern EffectSlot g_BattleEffectSlots[];
-
 // The two hands in front of the target: the long one turns a sixteenth of a circle a frame, the short one twelve
 // times slower.
 void MagicDrawClockHands(void) {
-    EffectSlot* effect = CURRENT_EFFECT;
+    TimeDmgEffect* effect = CURRENT_EFFECT;
     MATRIX* mat = (MATRIX*)0x1F800000;
     SVECTOR* rot = (SVECTOR*)0x1F800020;
     s32 frame = effect->frame;

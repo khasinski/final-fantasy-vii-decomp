@@ -1,21 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot; // or the speed of a piece
-    s16 target;
-    s16 scale; // or the turn of a piece about X
-    s16 depthBias; // or its turn about Y
-    s16 pad1A[3];
-} SBeamImpactEffect;
-
-extern SBeamImpactEffect g_BattleEffectSlots[];
+extern SBeamEffect g_BattleEffectSlots[];
 
 void MagicDrawBeamFlash(void) {
-    SBeamImpactEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* effect = CURRENT_EFFECT;
     s32 t = (effect->frame << 12) / 10;
     s32 s;
 
@@ -39,8 +28,8 @@ void MagicDrawBeamFlash(void) {
 
 // The beam, and where it hits: the core, rings, pieces and a flash on the ground.
 void MagicDrawMainImpact(void) {
-    SBeamImpactEffect* effect = CURRENT_EFFECT;
-    SBeamImpactEffect* child;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
     SVECTOR* vector;
     MATRIX* matrix;
     s32 i;

@@ -276,13 +276,13 @@ void MagicDrawMissile(MagicTubeWork* work) {
     CompMatrix(&g_BattleWorldView, &work->matrix, &work->view);
     gte_SetRotMatrix(&work->view);
     gte_SetTransMatrix(&work->view);
-    MATRA_MODEL->model = g_MagicMissileModel;
-    MATRA_MODEL->flags = MODEL_DEPTH_CUE;
-    MATRA_MODEL->uvOffset = 0;
-    MATRA_MODEL->color = 0;
-    MATRA_MODEL->tpage = 0;
-    MATRA_MODEL->clut = 0;
-    g_MagicPrimBuffer = BattleModelAddPrims(MATRA_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    SCRATCH_MODEL->model = g_MagicMissileModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 }
 
 #include "matra_line.h"
@@ -423,8 +423,8 @@ void MagicStartMatra(void) {
         target = g_MagicMatraTargets[i].target;
         BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &g_MagicMatraTargets[i].pos);
         radius = g_BattleModels[target].collisionRadius + 0x8C;
-        if (radius > 0x4F2) {
-            radius = 0x4F2;
+        if (radius > TARGET_MAX_RADIUS) {
+            radius = TARGET_MAX_RADIUS;
         }
         g_MagicMatraTargets[i].pos.pad = radius;
         g_MagicMatraTargets[i].launched = 0;
@@ -433,8 +433,8 @@ void MagicStartMatra(void) {
     BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicOrigin);
     g_MagicOrigin.pad = g_BattleModels[g_MagicCaster].collisionRadius;
     g_MagicOriginSize = g_MagicOrigin.pad + 0x1F4;
-    if (g_MagicOriginSize > 0x76C) {
-        g_MagicOriginSize = 0x76C;
+    if (g_MagicOriginSize > CASTER_MAX_RADIUS) {
+        g_MagicOriginSize = CASTER_MAX_RADIUS;
     }
 }
 
@@ -444,7 +444,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0; i < MISSILE_COUNT; i++) {
         g_MagicMissiles[i].state = MISSILE_FREE;

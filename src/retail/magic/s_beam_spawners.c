@@ -1,23 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "s_beam.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR rot;
-    s16 target;
-    s16 scale;
-    s16 depthBias;
-    s16 pad1A[3];
-} SBeamSpawnEffect;
-
-extern SBeamSpawnEffect g_BattleEffectSlots[];
+extern SBeamEffect g_BattleEffectSlots[];
 
 void MagicSpawnSubBeams(void) {
-    SBeamSpawnEffect* effect = CURRENT_EFFECT;
-    SBeamSpawnEffect* beam;
-    SBeamSpawnEffect* flash;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* beam;
+    SBeamEffect* flash;
 
     if (!g_BattlePaused) {
         if ((s16)(effect->frame % 3) == 0) {
@@ -41,7 +30,7 @@ void MagicSpawnSubBeams(void) {
 }
 
 void MagicSpawnTargetBeam(s32 index, s32 arg) {
-    SBeamSpawnEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainImpact)];
+    SBeamEffect* child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMainImpact)];
 
     if ((g_MagicTargetMask >> index) & 1) {
         BattleGetPartPosition(index, g_BattleModels[index].boneIndices[0], &child->pos);
@@ -59,8 +48,8 @@ void MagicSpawnTargetBeam(s32 index, s32 arg) {
 
 // The whole attack: the sight first, then a beam on every target and smaller ones around them.
 void MagicUpdateSBeam(void) {
-    SBeamSpawnEffect* effect = CURRENT_EFFECT;
-    SBeamSpawnEffect* child;
+    SBeamEffect* effect = CURRENT_EFFECT;
+    SBeamEffect* child;
 
     if (!g_BattlePaused) {
         if (effect->frame == 18) {

@@ -5,7 +5,7 @@
 #define ENERGY_SOUND 0x164
 #endif
 
-// Fire the beam, then raise the whirl, the dome and the debris where it lands.
+// Fires the beam, then raises the whirl, the dome and the debris where it lands.
 void MagicUpdateEnergy(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;
     MagicEnergyEffect* child;

@@ -1,7 +1,7 @@
 #ifndef MAGIC_MOD_H
 #define MAGIC_MOD_H
 
-#include "effect.h"
+#include "play_sound.h"
 
 typedef struct {
     s16 startFrame;
