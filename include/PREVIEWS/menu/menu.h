@@ -2,6 +2,7 @@
 #define MENU_H
 
 #include <game.h>
+#include <savevars.h>
 #include "main/sysmenu.h"
 
 // Colours of the menu fonts (rows of the font CLUT).

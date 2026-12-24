@@ -30,13 +30,6 @@ typedef enum {
 } ShopCommand;
 
 typedef enum {
-    SHOP_FADE_DONE = -1,
-    SHOP_FADE_IN = 0,
-    SHOP_FADE_ACTIVE = 1,
-    SHOP_FADE_OUT = 2,
-} ShopFadeState;
-
-typedef enum {
     SHOP_ENTRY_ITEM,
     SHOP_ENTRY_MATERIA,
     SHOP_ENTRY_NONE,
@@ -1390,8 +1383,8 @@ DISPENV g_ShopDispEnv[2];
 MenuTable g_ShopMenuTables[10]; // by ShopState
 MenuScrollbar g_ShopScrollbar;
 u8 g_ShopWork[16];
-u_long g_ShopFontVramBackup[2560];
-u_long g_ShopAvatarVramBackup[2880];
+u_long g_ShopFontVramBackup[FONT_BACKUP_WORDS];
+u_long g_ShopAvatarVramBackup[AVATAR_BACKUP_WORDS];
 u_long g_ShopClutBackup[384];
 s32 g_ShopQuantity;
 s32 g_ShopPanelSlide; // frames until the sell window is in place
@@ -1907,13 +1900,13 @@ static s32 ShopUpdate(s32 frame) {
     s32 i, j, k, off, top, row, id, owned, equipped, rows, x, y, color, type, growth, count;
     const char* name;
 
-    if (g_ShopFadeState == SHOP_FADE_IN) {
+    if (g_ShopFadeState == MENU_FADE_IN) {
         if (ShopDoFade(-10) == 0) {
-            g_ShopFadeState = SHOP_FADE_ACTIVE;
+            g_ShopFadeState = MENU_FADE_ACTIVE;
         }
-    } else if (g_ShopFadeState == SHOP_FADE_OUT) {
+    } else if (g_ShopFadeState == MENU_FADE_OUT) {
         if (ShopDoFade(10) == 255) {
-            g_ShopFadeState = SHOP_FADE_DONE;
+            g_ShopFadeState = MENU_FADE_DONE;
         }
     }
     g_MateriaInfo = g_ShopMateriaInfo = g_ShopMateriaInfoBuffer;
@@ -2371,7 +2364,7 @@ static s32 ShopUpdate(s32 frame) {
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, 0x3F, &rect);
     SysMenuDrawWindow(&g_ShopWindows[0]);
-    if (g_ShopFadeState != SHOP_FADE_ACTIVE) {
+    if (g_ShopFadeState != MENU_FADE_ACTIVE) {
         return;
     }
     SysMenuHandleButtons(&g_ShopMenuTables[g_ShopState]);
@@ -2399,11 +2392,11 @@ static s32 ShopUpdate(s32 frame) {
                 break;
             case SHOP_COMMAND_EXIT:
                 PlaySfx(SFX_MENU_CURSOR_MOVE);
-                g_ShopFadeState = SHOP_FADE_DONE;
+                g_ShopFadeState = MENU_FADE_DONE;
                 break;
             }
         } else if (g_Pad0KeysPressed & PAD_CROSS) {
-            g_ShopFadeState = SHOP_FADE_OUT;
+            g_ShopFadeState = MENU_FADE_OUT;
             PlaySfx(SFX_MENU_BACK);
         }
         break;
@@ -2568,7 +2561,7 @@ void SHOPMENU_Main(s32 shopId) {
 
     SysMenuCreateDrawenvDispenv(g_ShopDrawEnv, g_ShopDispEnv);
     ShopOpen(shopId);
-    g_ShopFadeState = SHOP_FADE_IN;
+    g_ShopFadeState = MENU_FADE_IN;
     ShopInit();
     frame = 0;
     g_ShopBuffer = 0;
@@ -2579,7 +2572,7 @@ void SHOPMENU_Main(s32 shopId) {
         ClearOTag(g_ShopOt, 1);
         SysMenuSetOtag(g_ShopOt);
         ShopUpdate(frame);
-        if (g_ShopFadeState == SHOP_FADE_DONE) {
+        if (g_ShopFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);

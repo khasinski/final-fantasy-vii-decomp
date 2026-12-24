@@ -2,6 +2,7 @@
 
 #include "main/main_private.h"
 #include "main/cd.h"
+#include <savevars.h>
 #include "unzip.h"
 #include <kernel.h>
 #include <libapi.h>
@@ -302,7 +303,7 @@ static void InitFieldFromSavemap(void) {
 }
 
 void SysInitNewGame(void) {
-    Savemap.memory_bank_4[0] = 1;
+    Savemap.memory_bank_4[BANK4_DISC_NUMBER] = 1;
     Savemap.worldmap_exit_action = 0;
     Savemap.current_module = GAMESTATE_FIELD;
 #ifdef RETAIL_GAME
@@ -374,9 +375,9 @@ void main(void) {
         }
         SysMenuLoadPartyLimits();
         while (1) {
-            if (Savemap.memory_bank_4[0] != SYS_GetDiskNo()) {
+            if (Savemap.memory_bank_4[BANK4_DISC_NUMBER] != SYS_GetDiskNo()) {
                 SysCdromLoadFile(yama_field_dschange.loc, yama_field_dschange.len, MODULE_ADDR, NULL);
-                if (DSCHANGE_WaitDiskLoop(Savemap.memory_bank_4[0]) == 1) {
+                if (DSCHANGE_WaitDiskLoop(Savemap.memory_bank_4[BANK4_DISC_NUMBER]) == 1) {
                     g_FieldState.eventCmd = EVTCMD_NONE;
 #ifdef RETAIL_GAME
                     SysCdromShutdown();
@@ -398,9 +399,9 @@ void main(void) {
                     break;
                 case GAMESTATE_BATTLE:
                 case GAMESTATE_BROM:
-                    Savemap.memory_bank_1[24] += 1;
-                    if (!Savemap.memory_bank_1[24]) {
-                        Savemap.memory_bank_1[25] += 1;
+                    Savemap.memory_bank_1[BANK1_BATTLES_LO] += 1;
+                    if (!Savemap.memory_bank_1[BANK1_BATTLES_LO]) {
+                        Savemap.memory_bank_1[BANK1_BATTLES_HI] += 1;
                     }
                     if (g_PartyUpdatedByFieldScript == 1) {
                         SysMenuLoadParty();
@@ -420,9 +421,9 @@ void main(void) {
                             g_NextModuleLen = yama_field_field.len;
                             RunBattle();
                             if (g_BattleParams.mode & 8) {
-                                Savemap.memory_bank_1[26] += 1;
-                                if (!Savemap.memory_bank_1[26]) {
-                                    Savemap.memory_bank_1[27] += 1;
+                                Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] += 1;
+                                if (!Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO]) {
+                                    Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] += 1;
                                 }
                             }
                         }
@@ -451,9 +452,9 @@ void main(void) {
                         g_NextModuleLen = yama_world_world.len;
                         RunBattle();
                         if (g_BattleParams.mode & 8) {
-                            Savemap.memory_bank_1[26] += 1;
-                            if (!Savemap.memory_bank_1[26]) {
-                                Savemap.memory_bank_1[27] += 1;
+                            Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO] += 1;
+                            if (!Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_LO]) {
+                                Savemap.memory_bank_1[BANK1_BATTLE_ESCAPES_HI] += 1;
                             }
 #ifdef WORLD_BATTLE_HAS_TIMER
                         } else if (g_BattleParams.mode & 1 ||
@@ -578,9 +579,9 @@ void main(void) {
                     g_GameState = GAMESTATE_FIELD;
                     break;
                 case GAMESTATE_CHANGE_DISK:
-                    if (Savemap.memory_bank_4[0] != SYS_GetDiskNo()) {
+                    if (Savemap.memory_bank_4[BANK4_DISC_NUMBER] != SYS_GetDiskNo()) {
                         SysCdromLoadFile(yama_field_dschange.loc, yama_field_dschange.len, MODULE_ADDR, NULL);
-                        if (DSCHANGE_WaitDiskLoop(Savemap.memory_bank_4[0]) == 1) {
+                        if (DSCHANGE_WaitDiskLoop(Savemap.memory_bank_4[BANK4_DISC_NUMBER]) == 1) {
                             g_FieldState.eventCmd = EVTCMD_TITLE_SCREEN;
                             break;
                         }

@@ -32,7 +32,7 @@ typedef enum {
 } MagicMenuWindow;
 
 // Field script variable: bit 0 shows the summon entry, bit 1 the enemy skill entry.
-#define g_MagicTypesShown Savemap.memory_bank_1[75]
+#define g_MagicTypesShown Savemap.memory_bank_1[BANK1_MAGIC_TYPES_SHOWN]
 
 s32 g_MagicMenuState = -1;
 #ifdef MENU_LOCALIZED

@@ -244,7 +244,7 @@ static void LimitDrawHeader(s32 frame) {
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(186, 14, g_LimitLevelLabel, TEXT_WHITE);
 #endif
-    charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]];
+    charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]; // u8 load needed for matching codegen
     if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {
         r = g_LimitGaugeColors[(frame >> 1) & 7].r;
         g = g_LimitGaugeColors[(frame >> 1) & 7].g;
@@ -267,7 +267,7 @@ static void LimitDrawHeader(s32 frame) {
     SysMenuDraw8widthFont(250, 43, g_LimitText[LIMIT_TEXT_CHECK], TEXT_WHITE);
     SysMenuDraw8widthFont(186, 16, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
-    SysMenuDrawProgressBar(203, 26, Savemap.party[charId].limit_charge * 61 / 256, 6, r, g, b);
+    SysMenuDrawProgressBar(203, 26, Savemap.party[charId].limit_charge * LEVEL_BAR_WIDTH / 256, 6, r, g, b);
     SysMenuDrawTexturedRect(202, 25, 136, 8, 64, 8, 7, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(
         LIMIT_LEVEL_X, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1, TEXT_WHITE);

@@ -26,13 +26,6 @@ typedef enum {
 #define SHIFT_JIS_DIGITS 0x66
 #endif
 
-typedef enum {
-    SAVE_FADE_DONE = -1,
-    SAVE_FADE_IN = 0,
-    SAVE_FADE_ACTIVE = 1,
-    SAVE_FADE_OUT = 2,
-} SaveFadeState;
-
 static s16 SaveCheckFile(s32 saveId);
 
 s32 g_SaveFadeBrightness = 255;
@@ -194,16 +187,16 @@ int SAVEMENU_HandleSave(s32 counter) {
 
     if (g_SaveStandalone == 0) {
         SysMenuDrawMenuList(g_MenuRenderBufferIndex);
-    } else if (g_SaveFadeState == SAVE_FADE_IN) {
+    } else if (g_SaveFadeState == MENU_FADE_IN) {
         if (SaveMenuDoFade(-TITLE_FADE_STEP) == 0) {
-            g_SaveFadeState = SAVE_FADE_ACTIVE;
+            g_SaveFadeState = MENU_FADE_ACTIVE;
         }
-    } else if (g_SaveFadeState == SAVE_FADE_OUT) {
+    } else if (g_SaveFadeState == MENU_FADE_OUT) {
         if (SaveMenuDoFade(TITLE_FADE_STEP) == 255) {
-            g_SaveFadeState = SAVE_FADE_DONE;
+            g_SaveFadeState = MENU_FADE_DONE;
         }
     }
-    if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == SAVE_FADE_ACTIVE)) {
+    if (!SysMenuGetMenuListState() || (g_SaveStandalone && g_SaveFadeState == MENU_FADE_ACTIVE)) {
         if (!(u8)SysMenuIsWindowActive()) {
             if (g_SaveState >= SAVE_STATE_SLOT && g_SaveState < SAVE_STATE_CHECKING) {
                 SaveFetchAllCardStatus(counter);
@@ -384,7 +377,7 @@ int SAVEMENU_HandleSave(s32 counter) {
     SysMenuSetWindowRect(&win, 0, 5, 364, 24);
     SysMenuDrawWindow(&win);
     if (!(g_SaveStandalone == 0 && !SysMenuGetMenuListState()) &&
-        (g_SaveStandalone == 0 || g_SaveFadeState != SAVE_FADE_ACTIVE)) {
+        (g_SaveStandalone == 0 || g_SaveFadeState != MENU_FADE_ACTIVE)) {
         return;
     }
     if ((u8)SysMenuIsWindowActive()) {
@@ -420,7 +413,7 @@ int SAVEMENU_HandleSave(s32 counter) {
             if (g_SaveStandalone != 0) {
                 if (g_Pad0KeysPressed & PAD_CROSS) {
                     PlaySfx(SFX_MENU_BACK);
-                    g_SaveFadeState = SAVE_FADE_OUT;
+                    g_SaveFadeState = MENU_FADE_OUT;
                 }
             } else if (g_Pad0KeysPressed & PAD_CROSS) {
                 PlaySfx(SFX_MENU_BACK);
@@ -561,7 +554,7 @@ s32 SAVEMENU_Main(void) {
 
     SysMenuCreateDrawenvDispenv(g_SaveDrawEnv, g_SaveDispEnv);
     i = 0;
-    g_SaveFadeState = SAVE_FADE_IN;
+    g_SaveFadeState = MENU_FADE_IN;
     SAVEMENU_Init(1);
     g_SaveBufferIndex = 0;
     while (1) {
@@ -572,7 +565,7 @@ s32 SAVEMENU_Main(void) {
         SysMenuSetOtag(g_SaveActiveOT);
         SysMenuDrawAddWindow();
         ret = SAVEMENU_HandleSave(i);
-        if (g_SaveFadeState == SAVE_FADE_DONE) {
+        if (g_SaveFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);
@@ -976,7 +969,7 @@ static void UpdateSaveHeader(void) {
     Savemap.header.gil = Savemap.gil;
     Savemap.header.time = Savemap.time;
     SetNameLength(24);
-    CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[104]);
+    CopyName(Savemap.header.place_name, &Savemap.memory_bank_4[BANK4_PLACE_NAME]);
 }
 
 #ifdef RETAIL_JP_INT

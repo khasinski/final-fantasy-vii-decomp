@@ -1,7 +1,5 @@
 //! PSYQ=3.3 CC1=2.7.2
 #include "menu/menu.h"
-
-#define EQUIPMENT_LOCKED 1 // Savemap.memory_bank_3[0x6F]: the party can't change its equipment
 #define MAX_EQUIP_ITEMS 48
 #define NUM_GROWTH_TEXTS 4 // the row after them is for an unknown growth
 #define MAGIC_NONE 0xFF
@@ -614,12 +612,12 @@ s32 EQIPMENU_Update(s32 frame) {
             if (g_Pad0KeysRepeat & PAD_L1) {
                 do {
                     if (--g_EquipPartySlot < 0) {
-                        g_EquipPartySlot = 2;
+                        g_EquipPartySlot = NUM_PARTY - 1;
                     }
                 } while (Savemap.partyID[g_EquipPartySlot] == CHAR_EMPTY);
             } else if (g_Pad0KeysRepeat & PAD_R1) {
                 do {
-                    if (++g_EquipPartySlot >= 3) {
+                    if (++g_EquipPartySlot >= NUM_PARTY) {
                         g_EquipPartySlot = 0;
                     }
                 } while (Savemap.partyID[g_EquipPartySlot] == CHAR_EMPTY);
@@ -637,7 +635,7 @@ s32 EQIPMENU_Update(s32 frame) {
                 }
             } else if (g_Pad0KeysPressed & PAD_CIRCLE) {
                 EquipBuildItemList(g_EquipMenuTables[EQUIP_STATE_SLOT].row);
-                if (g_EquipItemCount == 0 || (Savemap.memory_bank_3[0x6F] & EQUIPMENT_LOCKED)) {
+                if (g_EquipItemCount == 0 || (Savemap.memory_bank_3[BANK3_EQUIPMENT_LOCKED] & EQUIPMENT_LOCKED)) {
                     EquipPlaySfx(SFX_MENU_BAD);
                 } else {
                     EquipPlaySfx(SFX_MENU_CURSOR_MOVE);
@@ -654,7 +652,7 @@ s32 EQIPMENU_Update(s32 frame) {
                 SysMenuSetMenuListAnimation(MENU_LIST_SWITCH, MENU_FILE_MATERIA);
                 SysMenuLoadMenuFileById(MENU_FILE_MATERIA);
                 g_MenuPartySlot = g_EquipPartySlot;
-            } else if ((g_Pad0KeysRepeat & PAD_TRIANGLE) && !(Savemap.memory_bank_3[0x6F] & EQUIPMENT_LOCKED) &&
+            } else if ((g_Pad0KeysRepeat & PAD_TRIANGLE) && !(Savemap.memory_bank_3[BANK3_EQUIPMENT_LOCKED] & EQUIPMENT_LOCKED) &&
                        g_EquipMenuTables[EQUIP_STATE_SLOT].row == EQUIP_KIND_ACCESSORY) {
                 EquipPlaySfx(SFX_MENU_BACK);
                 if (chars[id].accessory != ACCESSORY_NONE) {
@@ -1287,7 +1285,7 @@ static void MateriaDrawSlots(s32 x, s32 y, u8* slots, Materia* materia) {
     }
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         if (slots[i] != SLOT_NONE) {
-            if (materia[i].materiaId != 0xFF) {
+            if (materia[i].materiaId != MATERIA_NONE) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
                                         SysMenuGetMateriaColor(materia[i].materiaId), 1);
             }
@@ -1653,7 +1651,7 @@ s32 MATERIA_Update(s32 frame) {
     if ((frame & 0xFF) == 0) {
         MateriaIdle();
     }
-    locked = Savemap.memory_bank_3[0x6F] & EQUIPMENT_LOCKED;
+    locked = Savemap.memory_bank_3[BANK3_EQUIPMENT_LOCKED] & EQUIPMENT_LOCKED;
     g_MateriaInfo = g_MateriaMenuInfo = g_MateriaInfoBuffer;
     for (i = 0; i < 0x80; i++) {
         // Each iteration overwrites the low byte of the cursor directly after the buffer.
@@ -1738,13 +1736,13 @@ s32 MATERIA_Update(s32 frame) {
             do {
                 g_MateriaPartySlot--;
                 if (g_MateriaPartySlot < 0) {
-                    g_MateriaPartySlot = 2;
+                    g_MateriaPartySlot = NUM_PARTY - 1;
                 }
             } while (Savemap.partyID[g_MateriaPartySlot] == CHAR_EMPTY);
         } else if (g_Pad0KeysRepeat & PAD_R1) {
             do {
                 g_MateriaPartySlot++;
-                if (g_MateriaPartySlot >= 3) {
+                if (g_MateriaPartySlot >= NUM_PARTY) {
                     g_MateriaPartySlot = 0;
                 }
             } while (Savemap.partyID[g_MateriaPartySlot] == CHAR_EMPTY);

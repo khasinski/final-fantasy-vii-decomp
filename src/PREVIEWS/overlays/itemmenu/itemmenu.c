@@ -255,7 +255,7 @@ static void BuildKeyItemList(void) {
     s32 count;
 
     for (i = 0, count = 0; i < MAX_KEY_ITEMS; i++) {
-        if ((Savemap.memory_bank_1[0x40 + i / 8] >> (i & 7)) & 1) {
+        if ((Savemap.memory_bank_1[BANK1_KEY_ITEMS + i / 8] >> (i & 7)) & 1) {
             g_KeyItemList[count++] = i;
         }
     }
@@ -538,7 +538,7 @@ static s32 GetItemUseFlagsContext(s32 itemId) {
     s32 flags = SysMenuGetInventoryRestrictionMask(itemId);
     if (itemId != ITEM_TENT) {
         if (itemId == ITEM_SAVE_CRYSTAL) {
-            if (!(Savemap.memory_bank_4[0x60] & SAVE_CRYSTAL_USABLE_FLAG)) {
+            if (!(Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] & SAVE_CRYSTAL_USABLE_FLAG)) {
                 flags |= ITEM_RESTRICT_FIELD;
             }
         }
@@ -881,7 +881,7 @@ s32 ITEMMENU_Update(s32 frame) {
 #endif
                         case ITEM_SAVE_CRYSTAL:
                             PlaySfx(SFX_MENU_APPLY);
-                            Savemap.memory_bank_4[0x60] |= SAVE_CRYSTAL_USED_FLAG;
+                            Savemap.memory_bank_4[BANK4_SAVE_CRYSTAL_FLAGS] |= SAVE_CRYSTAL_USED_FLAG;
                             SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, MENU_FILE_MAIN);
                             SysMenuLoadMenuFileById(MENU_FILE_MAIN);
                             SysMenuClose();

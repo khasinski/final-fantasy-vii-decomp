@@ -17,7 +17,7 @@
 
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
-#define BAR_WIDTH 61
+#define BAR_WIDTH LEVEL_BAR_WIDTH
 
 typedef enum {
     KEYBOARD_HIRAGANA,
@@ -43,13 +43,6 @@ typedef enum {
     NAME_COMMAND_DEFAULT,
     NUM_NAME_COMMANDS,
 } NameCommand;
-
-typedef enum {
-    FADE_DONE = -1,
-    FADE_IN,
-    FADE_NONE,
-    FADE_OUT,
-} FadeState;
 
 // A character being levelled up. Stats 0..5 are the primary stats, 6 is HP
 // and 7 is MP, in SavePartyMember order.
@@ -493,7 +486,7 @@ u8 g_NameBuffer[16];
 u8 g_NameLength;
 DRAWENV g_NameDrawEnvs[2];
 DISPENV g_NameDispEnvs[2];
-u8 g_NameFontBackup[10240];
+u8 g_NameFontBackup[FONT_BACKUP_WORDS * sizeof(u_long)];
 s32 g_NameBufferIndex;
 s32 g_NameFadeState;
 
@@ -730,16 +723,16 @@ static void NameMenuUpdate(s32 frame) {
     s32 color;
 #endif
 
-    if (g_NameFadeState == FADE_IN) {
+    if (g_NameFadeState == MENU_FADE_IN) {
         if (NameMenuDoFade(-10) == 0) {
-            g_NameFadeState = FADE_NONE;
+            g_NameFadeState = MENU_FADE_ACTIVE;
         }
-    } else if (g_NameFadeState == FADE_OUT) {
+    } else if (g_NameFadeState == MENU_FADE_OUT) {
         if (NameMenuDoFade(10) == 255) {
-            g_NameFadeState = FADE_DONE;
+            g_NameFadeState = MENU_FADE_DONE;
         }
     }
-    if (g_NameFadeState == FADE_NONE) {
+    if (g_NameFadeState == MENU_FADE_ACTIVE) {
         i = g_NameMenuTables[g_NameMenuTable].column;
         SysMenuHandleButtons(&g_NameMenuTables[g_NameMenuTable]);
         if (g_Pad0KeysRepeat & PAD_L1) {
@@ -833,11 +826,11 @@ static void NameMenuUpdate(s32 frame) {
                             Savemap.party[g_NameCharacter].name[i] = NAME_END;
                         } else {
                             for (; i < CHOCOBO_NAME_LEN; i++) {
-                                Savemap.memory_bank_3[i] = g_NameBuffer[i];
+                                Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = g_NameBuffer[i];
                             }
-                            Savemap.memory_bank_3[i] = NAME_END;
+                            Savemap.memory_bank_3[BANK3_CHOCOBO_NAME + i] = NAME_END;
                         }
-                        g_NameFadeState = FADE_OUT;
+                        g_NameFadeState = MENU_FADE_OUT;
                     }
                     break;
                 case NAME_COMMAND_DEFAULT:
@@ -969,7 +962,7 @@ void NAMEMENU_Main(s32 character) {
 
     SysMenuCreateDrawenvDispenv(g_NameDrawEnvs, g_NameDispEnvs);
     g_NameCharacter = character;
-    g_NameFadeState = FADE_IN;
+    g_NameFadeState = MENU_FADE_IN;
     frame = 0;
     NameMenuInit();
     g_NameBufferIndex = 0;
@@ -980,7 +973,7 @@ void NAMEMENU_Main(s32 character) {
         ClearOTag(g_NameOT, 1);
         SysMenuSetOtag(g_NameOT);
         NameMenuUpdate(frame);
-        if (g_NameFadeState == FADE_DONE) {
+        if (g_NameFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);
@@ -1046,7 +1039,7 @@ void JoinParty(SavePartyMember* member) {
     }
     level /= n;
     if (bias & 1) {
-        level = Savemap.memory_bank_1[2];
+        level = Savemap.memory_bank_1[BANK1_JOIN_LEVEL];
     } else {
         level += (s8)bias / 2;
     }

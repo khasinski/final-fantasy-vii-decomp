@@ -1,6 +1,7 @@
 //! PSYQ=3.3 COMM=true
 
 #include <game.h>
+#include <savevars.h>
 #include <libcd.h>
 #include <libetc.h>
 
@@ -69,13 +70,13 @@ void SysSavemapReset(void) {
     s32 i;
     u8* bank;
 
-    for (i = 0; i < 1280; i++) {
+    for (i = 0; i < 5 * 256; i++) {
         Savemap.memory_bank_1[i] = 0;
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
         Savemap.partyID[i] = CHAR_EMPTY;
-        Savemap.memory_bank_2[i + 9] = CHAR_EMPTY;
+        Savemap.memory_bank_2[BANK2_PARTY_BACKUP + i] = CHAR_EMPTY;
     }
 
     Savemap.phs_visibility_mask = 1; // Only Cloud is visible.
@@ -83,10 +84,10 @@ void SysSavemapReset(void) {
     g_MovieLock = 0;
     g_BattleLock = 0;
     Savemap.partyID[0] = 0;
-    Savemap.memory_bank_2[9] = 0;
-    Savemap.memory_bank_4[0x68] = 0xFF; // Start of location name.
-    Savemap.memory_bank_1[0x1C] = 0xFF; // Menu visibility, 2 bytes.
-    Savemap.memory_bank_1[0x1D] = 0xFF;
+    Savemap.memory_bank_2[BANK2_PARTY_BACKUP] = 0;
+    Savemap.memory_bank_4[BANK4_PLACE_NAME] = 0xFF; // Start of location name.
+    Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO] = 0xFF; // Menu visibility, 2 bytes.
+    Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] = 0xFF;
     Savemap.time = 0;
     Savemap.countdown_timer_seconds = 0;
     g_FieldState.nFadeRedStart = 0;

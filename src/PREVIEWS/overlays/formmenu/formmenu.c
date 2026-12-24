@@ -10,13 +10,6 @@ typedef enum {
     FORM_LIST_STATUS,  // equipment and experience of the chosen character
 } FormList;
 
-typedef enum {
-    FORM_FADE_DONE = -1,
-    FORM_FADE_IN = 0,
-    FORM_FADE_ACTIVE = 1,
-    FORM_FADE_OUT = 2,
-} FormFadeState;
-
 // Rows of g_FormText.
 typedef enum {
     FORM_TEXT_TITLE = 0,
@@ -142,9 +135,9 @@ u8* g_FormFirstSlot; // entry of the party or of g_FormReserve
 u8 g_FormSecondChar;
 u8* g_FormSecondSlot;
 u8 g_FormWork[16];
-u_long g_FormFontVramBackup[5120];
-u_long g_FormAvatarVramBackup[5760];
-u_long g_FormClutBackup[768];
+u_long g_FormFontVramBackup[FONT_BACKUP_WORDS * 2];
+u_long g_FormAvatarVramBackup[AVATAR_BACKUP_WORDS * 2];
+u_long g_FormClutBackup[CLUT_BACKUP_WORDS * 2];
 s32 g_FormPickedList;
 s32 g_FormBuffer;
 s32 g_FormFadeState;
@@ -197,7 +190,7 @@ static void FormDrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
     }
     for (i = 0; i < NUM_MATERIA_ROW; i++) {
         if (slots[i] != SLOT_NONE) {
-            if (materia[i].materiaId != 0xFF) {
+            if (materia[i].materiaId != MATERIA_NONE) {
                 SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
                                         SysMenuGetMateriaColor(materia[i].materiaId), 1);
             }
@@ -461,17 +454,17 @@ void FORMMENU_Update(s32 frame) {
 
     cancelled = 0;
     if (g_FormStandalone != 0) {
-        if (g_FormFadeState == FORM_FADE_IN) {
+        if (g_FormFadeState == MENU_FADE_IN) {
             if (FormDoFade(-15) == 0) {
-                g_FormFadeState = FORM_FADE_ACTIVE;
+                g_FormFadeState = MENU_FADE_ACTIVE;
             }
-        } else if (g_FormFadeState == FORM_FADE_OUT) {
+        } else if (g_FormFadeState == MENU_FADE_OUT) {
             if (FormDoFade(15) == 255) {
-                g_FormFadeState = FORM_FADE_DONE;
+                g_FormFadeState = MENU_FADE_DONE;
             }
         }
     }
-    if ((g_FormStandalone != 0 && g_FormFadeState == FORM_FADE_ACTIVE) ||
+    if ((g_FormStandalone != 0 && g_FormFadeState == MENU_FADE_ACTIVE) ||
         (SysMenuGetMenuListState() == MENU_LIST_CLOSED && g_FormStandalone == 0)) {
         prevColumn = g_FormMenuTables[g_FormList].column;
         SysMenuHandleButtons(&g_FormMenuTables[g_FormList]);
@@ -513,7 +506,7 @@ void FORMMENU_Update(s32 frame) {
                 cancelled == 0) {
                 if (FormIsPartyComplete()) {
                     PlaySfx(SFX_MENU_CURSOR_MOVE);
-                    g_FormFadeState = FORM_FADE_OUT;
+                    g_FormFadeState = MENU_FADE_OUT;
                 } else {
                     PlaySfx(SFX_MENU_BAD);
                 }
@@ -664,7 +657,7 @@ void FORMMENU_Main(s32 request) {
     SysMenuLoadCharacterClutFromRam(g_PartyPortraitClut);
     i = 0;
     SysMenuCreateDrawenvDispenv(g_FormDrawEnv, g_FormDispEnv);
-    g_FormFadeState = FORM_FADE_IN;
+    g_FormFadeState = MENU_FADE_IN;
     FORMMENU_Init(1);
     g_FormBuffer = 0;
     while (1) {
@@ -674,7 +667,7 @@ void FORMMENU_Main(s32 request) {
         ClearOTag(g_FormOt, 1);
         SysMenuSetOtag(g_FormOt);
         FORMMENU_Update(i);
-        if (g_FormFadeState == FORM_FADE_DONE) {
+        if (g_FormFadeState == MENU_FADE_DONE) {
             break;
         }
         DrawSync(0);

@@ -3,6 +3,7 @@
 #include <game.h>
 #include <libcd.h>
 #include <akao.h>
+#include "main/cd.h"
 #include "disc_files.h"
 
 #define PAD_SOFT_RESET (PAD_L2 | PAD_R2 | PAD_L1 | PAD_R1 | PAD_SELECT | PAD_START)
