@@ -7,7 +7,7 @@ extern s16 g_SnowCameraTargetPitch;
 extern s16 g_SnowCameraPitch;
 extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
-extern SVECTOR g_SnowCamRelPos;
+extern SVECTOR g_SnowCamRelPos; // never read
 extern MATRIX g_SnowTrackMatrix;
 
 // By the state of the rider.

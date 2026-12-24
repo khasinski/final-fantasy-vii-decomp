@@ -1,19 +1,17 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "system.h"
+#include <game.h>
 #include <libetc.h>
 #include "tmd.h"
 
 #define SNOW_TEXTURE_BUFFER 0x80120000
 extern u32 g_SnowPrevButtons;
-extern u32 g_SnowRepeatButtons;
+extern u32 g_SnowRepeatButtons; // never read
 extern s32 g_SnowRepeatTimer;
 extern u_long g_SnowOtBuffers[2][SNOW_OT_SIZE];
 extern u8 g_SnowPrimBuffers[2][0xD000];
 extern s16 g_SnowPrimCount;
 
-u32 InputReadPadsRaw(s32 id);
-void SysCdromStartLoadLzs(s32 sector, s32 size, u32 dst, void (*callback)(void));
-s32 SystemCdromReadChain(void);
 void SnowRelocateTmd(SnowTmdHeader* model);
 
 void SnowReadPad(void) {
@@ -21,7 +19,8 @@ void SnowReadPad(void) {
     u32 prev;
 
     g_SnowPrevButtons = g_SnowButtons;
-    buttons = InputReadPadsRaw(0);
+    // The original passes the number of a pad, but the function takes no parameter and returns the keys of both.
+    buttons = ((u32 (*)(s32))InputReadPadsRaw)(0);
     prev = g_SnowPrevButtons;
     g_SnowButtons = buttons;
     g_SnowPressedButtons = (prev ^ buttons) & buttons;
@@ -49,14 +48,14 @@ void SnowLoadTextures(void) {
         OpenTIM((u_long*)(g_SnowTextureOffsets[i] + SNOW_TEXTURE_BUFFER));
         ReadTIM(&tim);
         LoadImage(tim.prect, tim.paddr);
-#ifdef SNOW_SECOND_COURSE
-        LoadImage(tim.crect, tim.caddr);
-    }
-#else
-        if (tim.crect) {
+#ifndef SNOW_SECOND_COURSE
+        if (tim.crect)
+#endif
+        {
             LoadImage(tim.crect, tim.caddr);
         }
     }
+#ifndef SNOW_SECOND_COURSE
     DrawSync(0);
 #endif
     DrawSync(0);

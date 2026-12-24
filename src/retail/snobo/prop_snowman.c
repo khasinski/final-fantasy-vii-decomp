@@ -60,7 +60,7 @@ void SnowPropSnowman(SnowProp* prop) {
                         break;
                     }
 #else
-                    if ((g_SnowRunTime.value & 0xF0000) == 0x70000) {
+                    if (g_SnowRunTime.digits.seconds == 7) {
                         SnowSpawnThrown(prop->section, g_SnowRider.heading + 0x800, &prop->init.pos,
                                         &prop->velocity);
                     }

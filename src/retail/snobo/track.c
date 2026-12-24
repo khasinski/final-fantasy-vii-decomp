@@ -315,7 +315,8 @@ s32 SnowLeaveTrack(SnowTrackWork* work) {
     return SNOW_TRACK_OUTSIDE;
 }
 
-// Bounces the rider off the side of the course. A slow one just stops.
+// Bounces the rider off the side of the course. A slow one just stops. The original passes both positions as well, but
+// nothing reads them.
 #ifdef SNOW_SECOND_COURSE
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     s32 impact;
