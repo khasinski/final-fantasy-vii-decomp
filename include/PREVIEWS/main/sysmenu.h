@@ -67,6 +67,9 @@ enum {
 #define FONT_TPAGE2_DX (-64)                        // pages 4 and 5 live in the texture page to the left
 #define FONT_CLUT_Y 496                             // 8 text colours, one per row
 #define FONT_TPAGE(x) ((((x) & 0x3FF) >> 6) | 0x30) // 4bpp, additive, y 256
+#define LEVEL_BAR_WIDTH 61
+#define TEXT_BACK_REF 0xF9 // copies earlier bytes: 2 bits of length, 6 bits of distance
+#define ACCESSORY_NONE 0xFF
 
 // g_FontWidths packs the blank columns before a glyph and its advance.
 #define FONT_LEFT(w) ((w) >> 5)

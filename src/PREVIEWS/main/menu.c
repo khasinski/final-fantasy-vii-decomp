@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.7.2 G=8 COMM=true
 
 #include "game.h"
+#include <savevars.h>
 #include "main/main_private.h"
 #include "main/cd.h"
 #include "menu/menu_overlays.h"
@@ -450,9 +451,6 @@ u16 SysMenuGetInventoryRestrictionMask(s32 itemId) {
     return g_AccessoryTable[itemId - INV_TYPE_ACCESSORY_START].restrictionMask;
 }
 
-// Kinds of SysGetPlayerBaseAttackDefense
-enum { EQUIP_ATTACK, EQUIP_DEFENCE, EQUIP_MAGIC_ATTACK, EQUIP_MAGIC_DEFENCE };
-
 s32 SysGetPlayerBaseAttackDefense(s32 partyId, s32 kind, s32 fallback) {
     s32 charId;
 
@@ -544,7 +542,7 @@ void SysInitPlayerStatFromEquip(s32 charId) {
     s32 magic;
     s32 luck;
 
-    if (Savemap.partyID[charId] == 0xFF) {
+    if (Savemap.partyID[charId] == CHAR_EMPTY) {
         return;
     }
 
@@ -582,7 +580,7 @@ void SysInitPlayerStatFromEquip(s32 charId) {
     SysAddElementalDefense(charId, armor->elementalEffect, armor->elementalMask);
     SysAddStatusProtectBit(charId, armor->statusDefense);
 
-    if (Savemap.party[battleCharId].accessory != 0xFF) {
+    if (Savemap.party[battleCharId].accessory != ACCESSORY_NONE) {
         accessory = SysGetAccessoryAddressById(Savemap.party[battleCharId].accessory);
         for (i = 0; i < 2; i++) {
             SysAddStats(charId, accessory->statBonusId[i], accessory->statBonusValue[i]);
@@ -894,6 +892,7 @@ static void SysMenuUpdateRewards(void) {
                    g_BattleRewards.items[g_RewardMenuTable.row - 1].id == -1) {
                 g_RewardMenuTable.row += dir;
             }
+            // Original redundant mask kept for matching codegen.
             if (g_Pad0KeysPressed & (g_Pad0KeysPressed & (PAD_CIRCLE | PAD_START))) {
                 if (g_RewardMenuTable.row == REWARD_ROW_TAKE_ALL) {
                     SysMenuSound(SFX_MENU_CURSOR_MOVE);
@@ -1159,7 +1158,7 @@ static void SysMenuUpdateExpResult(void) {
                             g_ResultSlots[i].materiaIndex++;
                         } else {
                             g_ResultSlots[i].materiaIndex++;
-                            goto nextMateria;
+                            goto nextMateria; // keeps original branch layout
                         }
                     }
                 }
@@ -1172,7 +1171,7 @@ static void SysMenuUpdateExpResult(void) {
                             g_ResultSlots[i].limitIndex++;
                         } else {
                             g_ResultSlots[i].limitIndex++;
-                            goto nextLimit;
+                            goto nextLimit; // keeps original branch layout
                         }
                     }
                 }
@@ -1181,7 +1180,7 @@ static void SysMenuUpdateExpResult(void) {
                 if (g_ResultSlots[i].materiaIndex <= NUM_MATERIA_ROW) {
                     materiaId = Savemap.party[charId].materia_weapon[g_ResultSlots[i].materiaIndex - 1] & 0xFF;
                 } else {
-                    materiaId = Savemap.party[charId].materia_armor[g_ResultSlots[i].materiaIndex - 9] & 0xFF;
+                    materiaId = Savemap.party[charId].materia_armor[g_ResultSlots[i].materiaIndex - (NUM_MATERIA_ROW + 1)] & 0xFF;
                 }
                 SysMenuDrawMateriaLevelUp(117, y + 4, materiaId);
                 g_ResultSlots[i].materiaTimer--;
@@ -1578,11 +1577,11 @@ static void SysMenuDrawMainMenu(s32 frame) {
     if (g_PartyLimitsPending) {
         SysMenuLoadPartyLimits();
     }
-    g_MenuVisibleMask = Savemap.memory_bank_1[28];
-    g_MenuVisibleMask |= Savemap.memory_bank_1[29] << 8;
-    g_MenuLockedMask = Savemap.memory_bank_1[30];
-    g_MenuLockedMask |= Savemap.memory_bank_1[31] << 8;
-    if (Savemap.memory_bank_3[111] & 1) {
+    g_MenuVisibleMask = Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO];
+    g_MenuVisibleMask |= Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] << 8;
+    g_MenuLockedMask = Savemap.memory_bank_1[BANK1_MENU_LOCKED_LO];
+    g_MenuLockedMask |= Savemap.memory_bank_1[BANK1_MENU_LOCKED_HI] << 8;
+    if (Savemap.memory_bank_3[BANK3_EQUIPMENT_LOCKED] & EQUIPMENT_LOCKED) {
         g_MenuLockedMask |= (1 << (YAMA_ITEMMENU - 1)) | (1 << (YAMA_LIMTMENU - 1));
     }
     if (SysMenuGetMenuListState() == MENU_LIST_OPEN && g_MainMenuState == MAIN_MENU_OPEN) {
@@ -1706,7 +1705,7 @@ static void SysMenuDrawMainMenu(s32 frame) {
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     SysMenuDrawMenuList(g_MenuRenderBufferIndex);
     y = 284 - g_MenuSlideFrame * 84 / SLIDE_FRAMES;
-    SysMenuDrawString(192, y + 6, &Savemap.memory_bank_4[104], COLOR_WHITE); // name of the place
+    SysMenuDrawString(192, y + 6, &Savemap.memory_bank_4[BANK4_PLACE_NAME], COLOR_WHITE); // name of the place
     SysMenuSetWindowRect(&win, 184, y, 180, 24);
     SysMenuDrawWindow(&win);
     x = 462 - g_MenuSlideFrame * 184 / SLIDE_FRAMES;
@@ -1772,7 +1771,7 @@ static void SysMenuDrawMainMenu(s32 frame) {
                 g = 32;
                 b = 80;
             }
-            SysMenuDrawProgressBar(x + 203, slotY + 49, Savemap.party[charId].limit_charge * 61 / 256, 6, r, g, b);
+            SysMenuDrawProgressBar(x + 203, slotY + 49, Savemap.party[charId].limit_charge * LEVEL_BAR_WIDTH / 256, 6, r, g, b);
             SysMenuDrawTexturedRect(x + 202, slotY + 27, 136, 8, 64, 8, COLOR_WHITE, 0);
             SysMenuDrawTexturedRect(x + 202, slotY + 48, 136, 8, 64, 8, COLOR_WHITE, 0);
 #ifdef RESULT_JAPANESE
@@ -1839,7 +1838,7 @@ s32 SysMenuShow(u8* tutorial) {
         TutorialInit(tutorial);
         g_TutorialActive = 1;
     }
-    if ((i = Savemap.memory_bank_1[28]) & (1 << (YAMA_EQIPMENU_MATERIA - 1))) {
+    if ((i = Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO]) & (1 << (YAMA_EQIPMENU_MATERIA - 1))) {
         g_MateriaMenuVisible = 1;
     } else {
         g_MateriaMenuVisible = 0;
@@ -2026,7 +2025,7 @@ void SysMenuTestLauncher(void) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 6; j++) {
                 last = MAX_INVENTORY_COUNT - 1 - i * 6;
-                Savemap.inventory[last - j] = (j + ITEM_POWER_SOURCE) | (MAX_INVENTORY_STACK << 9);
+                Savemap.inventory[last - j] = ITEM_ENTRY(MAX_INVENTORY_STACK, j + ITEM_POWER_SOURCE);
             }
         }
         HandleSaveMenu();
@@ -2038,8 +2037,8 @@ void SysMenuTestLauncher(void) {
         }
         HandleNameMenu(100);
     } else {
-        Savemap.memory_bank_1[28] = 0xFF;
-        Savemap.memory_bank_1[29] = 0xFF;
+        Savemap.memory_bank_1[BANK1_MENU_VISIBLE_LO] = 0xFF;
+        Savemap.memory_bank_1[BANK1_MENU_VISIBLE_HI] = 0xFF;
         SysMenuShow(NULL);
     }
 }
@@ -2091,7 +2090,7 @@ u16 SysMenuSearchItem(s32 item) {
     return ret;
 }
 
-static void SysMenuPlaySfx19F(void) { SysMenuSound(SFX_19F); }
+static void SysMenuPlaySfx19F(void) { SysMenuSound(SFX_19F); } // unused in the original
 
 void SysMenuAddItem(u16 item) {
     s32 id = ITEM_ID(item);
@@ -2118,10 +2117,6 @@ void SysMenuAddItem(u16 item) {
     }
 }
 
-// memory_bank_1[75]: materia that was found once
-#define MATERIA_FOUND_SUMMON 1
-#define MATERIA_FOUND_ENEMY_SKILL 2
-
 #define MATERIA_ENEMY_SKILL 44
 #define MATERIA_COLOR_SUMMON 10
 
@@ -2133,10 +2128,10 @@ s32 SysMenuAddMateria(s32 materia) {
         if (Savemap.materia[i] == -1) {
             Savemap.materia[i] = materia;
             if (SysMenuGetMateriaColor(materia & 0xFF) == MATERIA_COLOR_SUMMON) {
-                Savemap.memory_bank_1[75] |= MATERIA_FOUND_SUMMON;
+                Savemap.memory_bank_1[BANK1_MAGIC_TYPES_SHOWN] |= MATERIA_FOUND_SUMMON;
             }
             if ((materia & 0xFF) == MATERIA_ENEMY_SKILL) {
-                Savemap.memory_bank_1[75] |= MATERIA_FOUND_ENEMY_SKILL;
+                Savemap.memory_bank_1[BANK1_MAGIC_TYPES_SHOWN] |= MATERIA_FOUND_ENEMY_SKILL;
             }
             return -1;
         }
@@ -2163,10 +2158,10 @@ void SysAddMateriaReplacingLowest(s32 materia) {
         if (Savemap.materia[i] == -1) {
             Savemap.materia[i] = materia;
             if (SysMenuGetMateriaColor(materiaId) == MATERIA_COLOR_SUMMON) {
-                Savemap.memory_bank_1[75] |= MATERIA_FOUND_SUMMON;
+                Savemap.memory_bank_1[BANK1_MAGIC_TYPES_SHOWN] |= MATERIA_FOUND_SUMMON;
             }
             if (materiaId == MATERIA_ENEMY_SKILL) {
-                Savemap.memory_bank_1[75] |= MATERIA_FOUND_ENEMY_SKILL;
+                Savemap.memory_bank_1[BANK1_MAGIC_TYPES_SHOWN] |= MATERIA_FOUND_ENEMY_SKILL;
             }
             SysPushObtainedMateria(materiaId);
             return;
