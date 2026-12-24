@@ -2,7 +2,7 @@
 // The descriptors and settings of the effect meikyo, after its pictures and models.
 #include "../magic/effect_data.h"
 
-extern SpriteAnim g_MeikyoGlintAnim;
+extern SpriteAnim g_MeikyoBallAnim;
 
-SpriteRenderDesc g_MagicGlint = {&g_MeikyoGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBall = {&g_MeikyoBallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicMirror = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

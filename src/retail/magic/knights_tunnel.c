@@ -2,7 +2,6 @@
 #include "knights_tunnel.h"
 
 #define TUNNEL_VERTS 288
-#define TUNNEL_LENGTH 2462 // of one segment
 
 typedef struct {
     CVECTOR color;

@@ -2,13 +2,13 @@
 // The descriptors and settings of the effect mrain, after its pictures and models.
 #include "../magic/effect_data.h"
 
-extern s32 g_MrainMeteorHaloModel[];
-extern s32 g_MrainMeteorModel[];
+extern s32 g_MrainMeteorRockModel[];
+extern s32 g_MrainMeteorFlameModel[];
 extern SpriteAnim g_MrainBurstAnim;
 
-ModelRenderDesc g_MagicMeteorRock = {g_MrainMeteorHaloModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
+ModelRenderDesc g_MagicMeteorRock = {g_MrainMeteorRockModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 0, 0, 0), 0};
 ModelRenderDesc g_MagicMeteorFlame = {
-    g_MrainMeteorModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_MrainMeteorFlameModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicRockRotation = {0, 0, 0};
 VECTOR g_MagicMeteorScale = {0xA00, 0xA00, 0xA00};

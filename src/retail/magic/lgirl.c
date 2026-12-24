@@ -2,23 +2,23 @@
 #include "lgirl.h"
 
 #define KISS_COPIES 6 // points of its trail
-#define GLOW_FADE_FRAME 42
-#define GLOW_FRAMES 50
+#define GIRL_FADE_FRAME 42
+#define GIRL_FRAMES 50
 
 // Of the attack
-#define GLOW_FRAME 6
+#define GIRL_FRAME 6
 #define KISS_FRAME 14
-#define RING_FRAME 30
+#define HEART_FRAME 30
 #define HIT_FRAME 55
 #define ATTACK_FRAMES 60
 
-extern SpriteRenderDesc g_MagicGlow;
+extern SpriteRenderDesc g_MagicGirl;
 extern SpriteRenderDesc g_MagicKiss;
 extern SVECTOR g_MagicTrailPoints[][TRAIL_CAPACITY];
-extern SpriteRenderDesc g_MagicRing;
+extern SpriteRenderDesc g_MagicHeart;
 
 // Only a translucent picture can fade.
-void MagicDrawGlow(void) {
+void MagicDrawGirl(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;
     s32 translucent;
     u8 level;
@@ -26,26 +26,26 @@ void MagicDrawGlow(void) {
     s32 i;
 
     if (effect->frame < 8) {
-        g_MagicGlow.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+        g_MagicGirl.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         translucent = 1;
         level = effect->frame * 16;
-    } else if (effect->frame >= GLOW_FADE_FRAME) {
-        g_MagicGlow.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+    } else if (effect->frame >= GIRL_FADE_FRAME) {
+        g_MagicGirl.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         translucent = 1;
-        level = 0x80 - (effect->frame - GLOW_FADE_FRAME) * 16;
+        level = 0x80 - (effect->frame - GIRL_FADE_FRAME) * 16;
     } else {
-        g_MagicGlow.color.cd = PRIM_POLY_FT4;
+        g_MagicGirl.color.cd = PRIM_POLY_FT4;
         translucent = 0;
         level = 0x80;
     }
-    g_MagicGlow.color.r = g_MagicGlow.color.g = g_MagicGlow.color.b = level;
+    g_MagicGirl.color.r = g_MagicGirl.color.g = g_MagicGirl.color.b = level;
     count = g_MagicPicture.quadCount;
     for (i = 0; i < count; i++) {
         g_MagicPicture.quads[i].translucent = (g_MagicPicture.quads[i].translucent & ~1) | translucent;
     }
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGlow, g_cDb->ot, 12, g_MagicPrimBuffer);
-    if (effect->frame >= GLOW_FRAMES) {
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicGirl, g_cDb->ot, 12, g_MagicPrimBuffer);
+    if (effect->frame >= GIRL_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
@@ -149,7 +149,8 @@ void MagicDrawKiss(void) {
     }
 }
 
-void MagicDrawRing(void) {
+// The kiss arrives: a heart that grows on the target and fades.
+void MagicDrawHeart(void) {
     MagicGirlEffect* effect = CURRENT_EFFECT;
     u8 level;
 
@@ -158,9 +159,9 @@ void MagicDrawRing(void) {
     } else {
         level = 0x80;
     }
-    g_MagicRing.color.r = g_MagicRing.color.g = g_MagicRing.color.b = level;
+    g_MagicHeart.color.r = g_MagicHeart.color.g = g_MagicHeart.color.b = level;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHeart, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -181,8 +182,8 @@ void MagicUpdateKiss(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == GLOW_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];
+    if (effect->frame == GIRL_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGirl)];
         child->pos = g_MagicSourcePos;
         child->size = 0xC00;
     }
@@ -203,10 +204,10 @@ void MagicUpdateKiss(void) {
         g_MagicTrails[0].length = KISS_COPIES;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicSourcePos), 0x10D);
     }
-    if (effect->frame == RING_FRAME) {
+    if (effect->frame == HEART_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((1 << i) & g_MagicTargets) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHeart)];
                 BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
                 child->size = 0;
                 child->growth = 0x4B00;

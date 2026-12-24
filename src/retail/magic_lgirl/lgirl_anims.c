@@ -5,7 +5,7 @@
 #define TEXTURE_PAGE TPAGE(1, 1, 768, 0)
 #define PALETTE_256(row) getClut(768, 255 + (row))
 
-SPRITE_ANIM_OF(1, 13) g_LgirlGlowAnim = {
+SPRITE_ANIM_OF(1, 13) g_LgirlGirlAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 13, {
             SPRITE_QUAD(SPRITE_TRANS, -64, -128, 64, 0, TEXTURE_PAGE, PALETTE_256(0), 64, 64, 64, 64),

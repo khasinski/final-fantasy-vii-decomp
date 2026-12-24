@@ -2,8 +2,8 @@
 #include "lasboss2.h"
 #include "view.h"
 
-extern SpriteRenderDesc g_MagicCloud;
-extern SVECTOR g_MagicCloudRotation;
+extern SpriteRenderDesc g_MagicBackdrop;
+extern SVECTOR g_MagicBackdropRotation;
 extern ModelRenderDesc g_MagicBlast;
 extern SVECTOR g_MagicBlastRotation;
 extern ModelRenderDesc g_MagicCore;
@@ -24,7 +24,7 @@ extern SpriteRenderDesc g_MagicGalaxy;
 extern SVECTOR g_MagicGalaxyRotation;
 extern SpriteRenderDesc g_MagicPlanet;
 extern SVECTOR g_MagicPlanetRotation;
-extern SpriteAnim* g_MagicCloudFrames[2];
+extern SpriteAnim* g_MagicBackdropFrames[2];
 extern SpriteAnim* g_MagicGlowFrames[2];
 
 #ifdef RETAIL_JP
@@ -39,7 +39,7 @@ extern SpriteAnim* g_MagicGlowFrames[2];
     (effect)->pos.vz = z
 
 // Of MagicUpdateScene
-#define GATHER_FRAME 10 // the battle disappears, the clouds of the sky gather
+#define SPACE_FRAME 10 // the battle disappears, two pictures of planets appear
 #define CORE_FRAME 40
 #define FLASH_FRAME 180
 #define FLIGHT_FRAME 200
@@ -62,13 +62,13 @@ extern s16 g_MagicBurstX[];
 extern s16 g_MagicSavedFlags[10];
 extern s32 g_MagicTargets;
 
-void MagicDrawCloud(void) {
+void MagicDrawBackdrop(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
 
-    MagicSetSceneMatrix(&effect->pos, &g_MagicCloudRotation, 0x1000);
-    g_MagicCloud.color.r = g_MagicCloud.color.g = g_MagicCloud.color.b = effect->level << 3;
-    g_MagicCloud.frames = g_MagicCloudFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCloud, g_cDb->ot, 12, g_MagicPrimBuffer);
+    MagicSetSceneMatrix(&effect->pos, &g_MagicBackdropRotation, 0x1000);
+    g_MagicBackdrop.color.r = g_MagicBackdrop.color.g = g_MagicBackdrop.color.b = effect->level << 3;
+    g_MagicBackdrop.frames = g_MagicBackdropFrames[effect->kind];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBackdrop, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < 16) {
             effect->level++;
@@ -323,8 +323,8 @@ void MagicDrawStars(void) {
     }
 }
 
-// The sky gathers and bursts, then follows the flight through space. The stage and all models are hidden
-// from the start of the sky to the end of the flight.
+// Two planets appear and a swirl between them bursts, then follows the flight through space. The stage and all models
+// are hidden from the planets to the end of the flight.
 void MagicUpdateScene(void) {
     MagicSceneEffect* effect = CURRENT_EFFECT;
     MagicSceneEffect* child;
@@ -335,23 +335,23 @@ void MagicUpdateScene(void) {
     if (g_BattlePaused) {
         return;
     }
-    if (effect->frame == GATHER_FRAME) {
+    if (effect->frame == SPACE_FRAME) {
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
             g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
         }
-        // The pictures of the flight are loaded while the sky gathers.
+        // The pictures of the flight are loaded meanwhile.
         event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
         event->u.file = FLIGHT_PICTURES_FILE;
         event->buffer = g_MagicTexture;
     }
-    if (effect->frame == GATHER_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+    if (effect->frame == SPACE_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBackdrop)];
         SET_POSITION(child, -1600, -800, SCENE_FAR);
         child->kind = 0;
         child->level = 0;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBackdrop)];
         SET_POSITION(child, 320, -1150, SCENE_FAR);
         child->kind = 1;
         child->level = 0;
