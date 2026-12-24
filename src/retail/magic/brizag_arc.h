@@ -1,6 +1,6 @@
 // The arcs of brizag and brizag2: flat bands of light around the targets, much longer than they are high
-#ifndef MAGIC_BRIZAG_PILLAR_H
-#define MAGIC_BRIZAG_PILLAR_H
+#ifndef MAGIC_BRIZAG_ARC_H
+#define MAGIC_BRIZAG_ARC_H
 
 #include "effect.h"
 
