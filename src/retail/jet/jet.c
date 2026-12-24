@@ -129,8 +129,8 @@ static Yamada g_JetAssetFiles[4] = {
     MINI_DISC_FILE(XBIN2_BIN),
 };
 // The first two are set again at the start of the game, but no code reads them.
-static s32 g_JetInitialVolume0 = 0x7F;
-static s32 g_JetInitialVolume1 = 0x7F;
+static s32 g_JetInitialVolume0 = AKAO_VOL_MAX;
+static s32 g_JetInitialVolume1 = AKAO_VOL_MAX;
 static s32 g_JetTrackVolume = 0; // of the wheels on the track, silent below JET_START_SPEED
 static s32 g_JetLaserVolume = 0;
 // No code reads the first two.
@@ -625,15 +625,15 @@ static void JetInitialize(void) {
     s32 i;
 
     g_JetInitMarker = 0;
-    g_JetScratchpad = getScratchAddr(0);
-    g_JetScratchBase = getScratchAddr(0);
+    g_JetScratchpad = JET_SCRATCHPAD;
+    g_JetScratchBase = JET_SCRATCHPAD;
     g_JetPaused = 0;
-    g_JetWorldMatrix = (MATRIX*)getScratchAddr(4);
-    g_JetViewMatrix = (MATRIX*)getScratchAddr(12);
-    g_JetScratch50 = getScratchAddr(20);
-    g_JetScratch58 = getScratchAddr(22);
-    g_JetScratch60 = getScratchAddr(24);
-    g_JetScratch64 = getScratchAddr(25);
+    g_JetWorldMatrix = &JET_SCRATCHPAD->worldMatrix;
+    g_JetViewMatrix = &JET_SCRATCHPAD->viewMatrix;
+    g_JetScratch50 = JET_SCRATCHPAD->area50;
+    g_JetScratch58 = JET_SCRATCHPAD->area58;
+    g_JetScratch60 = &JET_SCRATCHPAD->area60;
+    g_JetScratch64 = &JET_SCRATCHPAD->area64;
     g_JetViewMatrix->m[0][0] = 0x1000;
     g_JetViewMatrix->m[0][1] = 0;
     g_JetViewMatrix->m[0][2] = 0;
@@ -669,8 +669,8 @@ static void JetInitialize(void) {
     g_JetPopupRot.vy = 0;
     g_JetPopupRot.vz = 0;
     g_JetSfxChannel = 0;
-    g_JetInitialVolume0 = 0x7F;
-    g_JetInitialVolume1 = 0x7F;
+    g_JetInitialVolume0 = AKAO_VOL_MAX;
+    g_JetInitialVolume1 = AKAO_VOL_MAX;
     g_JetTrackVolume = 0;
     g_JetLaserVolume = 0;
     g_JetPopupTimer = 0;
