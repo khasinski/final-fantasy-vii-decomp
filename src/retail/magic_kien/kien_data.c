@@ -13,16 +13,16 @@ static SPRITE_ANIM(6) s_SequenceAnim5 = {
     },
 };
 
-// g_MagicSlashFrameCount is its number of frames.
-static SPRITE_ANIM(8) s_SlashAnim = {
+// g_MagicBurstFrameCount is its number of frames.
+static SPRITE_ANIM(8) s_BurstAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 2, PAGE(1, 832, 0), PALETTE(1)),
         SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 3, PAGE(1, 832, 0), PALETTE(1)),
     },
 };
 
-MATRIX g_MagicSlashMatrix = {0};
-SpriteRenderDesc g_MagicSlash = {(SpriteAnim*)&s_SlashAnim, {96, 96, 96, SPRITE_POLY}};
+MATRIX g_MagicBurstMatrix = {0};
+SpriteRenderDesc g_MagicBurst = {(SpriteAnim*)&s_BurstAnim, {96, 96, 96, SPRITE_POLY}};
 SpriteAnim* g_MagicAnimations[6] = {
     (SpriteAnim*)&s_SequenceAnim0,
     (SpriteAnim*)&s_SequenceAnim1,

@@ -21,7 +21,7 @@ BattleSpriteDesc g_MagicDebris[3] = {
     {-12, -12, 152, 32, 24, 24, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 768, 0), getClut(128, 481)},
     {-8, -8, 144, 56, 16, 16, 128, 128, 128, SPRITE_POLY, TPAGE(0, 1, 768, 0), getClut(128, 481)},
 };
-BattleSpriteDesc g_MagicDust[3] = {
+BattleSpriteDesc g_MagicHitSparks[3] = {
     {-16, -16, 128, 0, 32, 32, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
     {-12, -12, 128, 32, 24, 24, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},
     {-8, -8, 128, 56, 16, 16, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 0), getClut(128, 480)},

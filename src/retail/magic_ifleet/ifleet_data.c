@@ -33,7 +33,7 @@ extern SpriteAnim g_IfleetFlameAnim6;
 extern SpriteAnim g_IfleetFlameAnim7;
 extern SpriteAnim g_IfleetFlameAnim8;
 extern s32 g_IfleetRingModel[];
-extern SpriteAnim g_IfleetSmokeAnim;
+extern SpriteAnim g_IfleetBreathAnim;
 
 SVECTOR* g_MagicCocoonSteps = (SVECTOR*)g_IfleetTexture;
 SVECTOR g_MagicPlaceAngles = {0, 0, 0};
@@ -159,8 +159,8 @@ ModelRenderDesc g_MagicRingModel = {g_IfleetRingModel, MODEL_SEMI_TRANS | MODEL_
 // not used
 MATRIX g_MagicUnusedRingMatrix = {0};
 IfleetRingWork* g_MagicRingWork = (IfleetRingWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmoke = {&g_IfleetSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR* g_MagicSmokeWork = (SVECTOR*)getScratchAddr(0);
-SVECTOR g_MagicSmokeVelocities[2] = {{-10, 0, -10}, {20, 0, -30}};
+SpriteRenderDesc g_MagicBreath = {&g_IfleetBreathAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SVECTOR* g_MagicBreathWork = (SVECTOR*)getScratchAddr(0);
+SVECTOR g_MagicBreathVelocities[2] = {{-10, 0, -10}, {20, 0, -30}};
 SVECTOR g_MagicMouthOffset = {0, 150, 0};
 IfleetMouthWork* g_MagicMouthWork = (IfleetMouthWork*)getScratchAddr(0);

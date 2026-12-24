@@ -6,11 +6,11 @@
 #define PUFFS_END 54
 #define HIT_FRAME 30
 #define SMOKE_FRAMES 60
-#define STARS_END 21
-#define STAR_FADE 8 // the frame in which a star begins to fade
+#define NOTES_END 21
+#define NOTE_FADE 8 // the frame in which a note begins to fade
 
 extern SpriteRenderDesc g_MagicPuff;
-extern SpriteRenderDesc g_MagicStar;
+extern SpriteRenderDesc g_MagicNote;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale
 extern MATRIX g_MagicFacing;
 
@@ -78,8 +78,8 @@ void MagicUpdatePuffs(void) {
     effect->frame++;
 }
 
-void MagicDrawStar(void) {
-    MagicStarEffect* effect = (MagicStarEffect*)CURRENT_EFFECT;
+void MagicDrawNote(void) {
+    MagicNoteEffect* effect = (MagicNoteEffect*)CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR pos;
     MATRIX matrix;
@@ -98,11 +98,11 @@ void MagicDrawStar(void) {
     pos.vy += effect->pos.vy;
     pos.vz += effect->pos.vz;
     frame = effect->frame;
-    if (frame >= STAR_FADE) {
-        g_MagicStar.color.r = g_MagicStar.color.g = g_MagicStar.color.b = 0x80 - (frame - STAR_FADE) * 32;
+    if (frame >= NOTE_FADE) {
+        g_MagicNote.color.r = g_MagicNote.color.g = g_MagicNote.color.b = 0x80 - (frame - NOTE_FADE) * 32;
     }
     BattleSetBillboardMatrix(&pos, effect->scale, -(effect->scale >> 2));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicNote, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -113,10 +113,10 @@ void MagicDrawStar(void) {
     }
 }
 
-// Stars go round in a circle that faces the camera.
-void MagicUpdateStars(void) {
+// Musical notes go round in a circle that faces the camera.
+void MagicUpdateNotes(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
-    MagicStarEffect* star;
+    MagicNoteEffect* note;
     VECTOR direction;
     VECTOR toCamera;
     VECTOR axis;
@@ -127,15 +127,15 @@ void MagicUpdateStars(void) {
     VectorNormal(&direction, &toCamera);
     MagicRotateAboutAxis(MagicGetRotationAxis(&g_MagicForward, &toCamera, &axis), &g_MagicFacing, &axis);
     if (!g_BattlePaused) {
-        if (effect->frame > 0 && effect->frame < STARS_END) {
-            star = (MagicStarEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
-            star->pos = effect->pos;
-            star->scale = effect->radius;
-            star->angle = (7 - (effect->frame & 7)) << 9;
-            star->spin = 0x60;
-            star->distance = star->distanceStep = effect->width >> 2;
+        if (effect->frame > 0 && effect->frame < NOTES_END) {
+            note = (MagicNoteEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawNote)];
+            note->pos = effect->pos;
+            note->scale = effect->radius;
+            note->angle = (7 - (effect->frame & 7)) << 9;
+            note->spin = 0x60;
+            note->distance = note->distanceStep = effect->width >> 2;
         }
-        if (effect->frame >= STARS_END) {
+        if (effect->frame >= NOTES_END) {
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

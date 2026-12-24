@@ -13,7 +13,7 @@ struct {
     SPRITE_FRAME_OF(4) frame4to7[4];
     SPRITE_FRAME_OF(3) frame8;
     SPRITE_FRAME_OF(2) frame9;
-} g_MagicSmokeFrames = {
+} g_MagicFlameFrames = {
     SPRITE_ANIM_MARK, 10,
     {0, 2, {
         SPRITE_QUAD(0, -16, -32, 0, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),

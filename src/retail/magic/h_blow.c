@@ -10,9 +10,9 @@
 #define RING_INTERVAL 3
 #define RING_FRAMES 10
 #define THROWN_FRAMES 20
-#define SMOKE_SPAWN_FRAMES 5
+#define FLAME_SPAWN_FRAMES 5
 
-// The blow throws up a burst, smoke and three rings one behind the other. A target that it kills flies away.
+// The blow throws up a burst, flames and three rings one behind the other. A target that it kills flies away.
 typedef struct {
     s16 startFrame; // of the trail of rings: how many there are
     s16 frame;
@@ -33,11 +33,11 @@ extern ModelRenderDesc g_MagicBurst;
 extern ScaleWork* g_MagicBurstWork;
 extern ModelRenderDesc g_MagicRing;
 extern ScaleWork* g_MagicRingWork;
-extern SpriteRenderDesc g_MagicSmoke;
-extern ModelWork* g_MagicSmokeWork;
-extern SpriteAnim g_MagicSmokeFrames;
+extern SpriteRenderDesc g_MagicFlame;
+extern ModelWork* g_MagicFlameWork;
+extern SpriteAnim g_MagicFlameFrames;
 
-#define SMOKE_RATE 0x200 // a frame, in 1/256
+#define FLAME_RATE 0x200 // a frame, in 1/256
 
 // Scratchpad work area
 typedef struct {
@@ -142,40 +142,40 @@ void MagicUpdateRings(void) {
     effect->frame++;
 }
 
-void MagicDrawSmoke(void) {
+void MagicDrawFlame(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSmokeWork->rotation.vx = effect->rotation.vx;
-    g_MagicSmokeWork->rotation.vy = 0;
-    g_MagicSmokeWork->rotation.vz = 0;
-    RotMatrixYXZ(&g_MagicSmokeWork->rotation, &g_MagicSmokeWork->matrix);
-    RotMatrixZ(effect->rotation.vz, &g_MagicSmokeWork->matrix);
-    g_MagicSmokeWork->matrix.t[0] = effect->pos.vx;
-    g_MagicSmokeWork->matrix.t[1] = effect->pos.vy;
-    g_MagicSmokeWork->matrix.t[2] = effect->pos.vz;
-    g_MagicSmokeWork->scale.vx = g_MagicSmokeWork->scale.vy = g_MagicSmokeWork->scale.vz = effect->scale;
-    ScaleMatrix(&g_MagicSmokeWork->matrix, &g_MagicSmokeWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicSmokeWork->matrix, &g_MagicSmokeWork->matrix);
-    SetRotMatrix(&g_MagicSmokeWork->matrix);
-    SetTransMatrix(&g_MagicSmokeWork->matrix);
-    g_MagicSmoke.frameIndex = effect->frame;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicFlameWork->rotation.vx = effect->rotation.vx;
+    g_MagicFlameWork->rotation.vy = 0;
+    g_MagicFlameWork->rotation.vz = 0;
+    RotMatrixYXZ(&g_MagicFlameWork->rotation, &g_MagicFlameWork->matrix);
+    RotMatrixZ(effect->rotation.vz, &g_MagicFlameWork->matrix);
+    g_MagicFlameWork->matrix.t[0] = effect->pos.vx;
+    g_MagicFlameWork->matrix.t[1] = effect->pos.vy;
+    g_MagicFlameWork->matrix.t[2] = effect->pos.vz;
+    g_MagicFlameWork->scale.vx = g_MagicFlameWork->scale.vy = g_MagicFlameWork->scale.vz = effect->scale;
+    ScaleMatrix(&g_MagicFlameWork->matrix, &g_MagicFlameWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicFlameWork->matrix, &g_MagicFlameWork->matrix);
+    SetRotMatrix(&g_MagicFlameWork->matrix);
+    SetTransMatrix(&g_MagicFlameWork->matrix);
+    g_MagicFlame.frameIndex = effect->frame;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame >= (u8)g_MagicSmokeFrames.frameCount) {
+        if (++effect->frame >= (u8)g_MagicFlameFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicSpawnSmoke(void) {
+void MagicSpawnFlames(void) {
     MagicBlowEffect* effect = CURRENT_EFFECT;
     MagicBlowEffect* child;
     s32 angle;
     s32 rate;
 
     if (!g_BattlePaused) {
-        for (rate = WITH_FRACTION(SMOKE_RATE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSmoke)];
+        for (rate = WITH_FRACTION(FLAME_RATE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlame)];
             angle = rand() & 0xFFF;
             child->pos.vx = (rsin(angle) * 100) >> 12;
             child->pos.vy = ((rcos(angle) * 100) >> 12) - 500;
@@ -185,7 +185,7 @@ void MagicSpawnSmoke(void) {
             child->rotation.vz = angle;
             child->scale = 0x2000;
         }
-        if (++effect->frame >= SMOKE_SPAWN_FRAMES) {
+        if (++effect->frame >= FLAME_SPAWN_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -261,7 +261,7 @@ void MagicUpdateBlow(void) {
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(g_MagicCasterPos), 0x163);
     }
     if (effect->frame == BLOW_FRAME) {
-        BattleEffectRegister(MagicSpawnSmoke);
+        BattleEffectRegister(MagicSpawnFlames);
     }
     if (effect->frame == BLOW_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRings)];

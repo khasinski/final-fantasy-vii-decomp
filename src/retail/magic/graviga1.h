@@ -3,14 +3,14 @@
 
 #include "effect.h"
 
-// Demi 2: a dark ball flies to the target, where halos flicker, sparks circle and dark streaks close in.
+// Demi 2: a dark ball flies to the target, where lightning flickers, sparks circle and dark streaks close in.
 typedef struct {
-    s16 startFrame; // of a halo or a circle: also how far ahead of the others it is
+    s16 startFrame; // of lightning or a circle: also how far ahead of the others it is
     s16 frame;
     s16 target;
     s16 caster;
     SVECTOR pos;
-    SVECTOR velocity; // of a circle: its rotation; of a halo: its offset on the screen
+    SVECTOR velocity; // of a circle: its rotation; of lightning: its offset on the screen
     s16 depth;        // of a circle: its radius
     s16 size;
     u8 pad[4];

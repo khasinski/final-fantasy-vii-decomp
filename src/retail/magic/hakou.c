@@ -8,7 +8,7 @@
 #define WAVE_FADE_FRAMES 4
 #define BURST_FRAMES 8
 #define BURST_SPAWN_FRAMES 6
-#define SMOKE_SPAWN_FRAMES 25
+#define FLAME_SPAWN_FRAMES 25
 #define STREAK_LENGTH 3 // frames of its flight
 
 // Scratchpad work area
@@ -28,12 +28,12 @@ extern SVECTOR g_MagicSparkRotation;
 extern ModelRenderDesc g_MagicWave;
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteRenderDesc g_MagicPuff;
-extern SpriteRenderDesc g_MagicSmoke;
-extern VECTOR g_MagicSmokeScale;
-extern MATRIX* g_MagicSmokeMatrix;
-extern u8 g_MagicSmokeFrames[];
+extern SpriteRenderDesc g_MagicFlame;
+extern VECTOR g_MagicFlameScale;
+extern MATRIX* g_MagicFlameMatrix;
+extern u8 g_MagicFlameFrames[];
 
-// The ground torn up on both sides of the wave.
+// Flames on both sides of the wave.
 void MagicDrawWake(void) {
     SVECTOR left = {0, 0, 0x200};
     SVECTOR right = {0, 0, -0x200};
@@ -303,45 +303,45 @@ void MagicDrawPuffs(void) {
     }
 }
 
-void MagicDrawSmoke(void) {
+void MagicDrawFlame(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
 
-    RotMatrixYXZ(&effect->velocity, g_MagicSmokeMatrix);
-    g_MagicSmokeMatrix->t[0] = effect->pos.vx;
-    g_MagicSmokeMatrix->t[1] = effect->pos.vy;
-    g_MagicSmokeMatrix->t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, g_MagicSmokeMatrix, g_MagicSmokeMatrix);
-    BattleMatrixOrthonormalize(g_MagicSmokeMatrix);
-    ScaleMatrix(g_MagicSmokeMatrix, &g_MagicSmokeScale);
-    SetRotMatrix(g_MagicSmokeMatrix);
-    SetTransMatrix(g_MagicSmokeMatrix);
-    g_MagicSmoke.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSmoke, g_cDb->ot, 12, g_BattlePrim);
+    RotMatrixYXZ(&effect->velocity, g_MagicFlameMatrix);
+    g_MagicFlameMatrix->t[0] = effect->pos.vx;
+    g_MagicFlameMatrix->t[1] = effect->pos.vy;
+    g_MagicFlameMatrix->t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, g_MagicFlameMatrix, g_MagicFlameMatrix);
+    BattleMatrixOrthonormalize(g_MagicFlameMatrix);
+    ScaleMatrix(g_MagicFlameMatrix, &g_MagicFlameScale);
+    SetRotMatrix(g_MagicFlameMatrix);
+    SetTransMatrix(g_MagicFlameMatrix);
+    g_MagicFlame.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++effect->frame >= g_MagicSmokeFrames[0]) {
+        if (++effect->frame >= g_MagicFlameFrames[0]) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-void MagicUpdateSmoke(void) {
+void MagicSpawnFlames(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
-    MagicWaveEffect* smoke;
+    MagicWaveEffect* flame;
     s32 angle;
     s32 i;
 
     if (!g_BattlePaused) {
         for (i = 0; i < 4; i++) {
-            smoke = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawSmoke)];
+            flame = &g_BattleDetachedSlots[BattleDetachedRegister(MagicDrawFlame)];
             angle = effect->velocity.vy + (i << 10);
-            smoke->pos.vx = effect->pos.vx + ((rcos(angle) * 200) >> 12);
-            smoke->pos.vy = 0;
-            smoke->pos.vz = effect->pos.vz - ((rsin(angle) * 200) >> 12);
-            smoke->velocity.vx = 0;
-            smoke->velocity.vy = angle;
-            smoke->velocity.vz = 0x200;
+            flame->pos.vx = effect->pos.vx + ((rcos(angle) * 200) >> 12);
+            flame->pos.vy = 0;
+            flame->pos.vz = effect->pos.vz - ((rsin(angle) * 200) >> 12);
+            flame->velocity.vx = 0;
+            flame->velocity.vy = angle;
+            flame->velocity.vz = 0x200;
         }
-        if (++effect->frame >= SMOKE_SPAWN_FRAMES) {
+        if (++effect->frame >= FLAME_SPAWN_FRAMES) {
             effect->startFrame = EFFECT_DONE;
             return;
         }

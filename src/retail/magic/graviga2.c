@@ -75,11 +75,11 @@ extern SVECTOR g_MagicTunnelRotation;
 extern BattleSpriteDesc g_MagicSpark;
 extern CVECTOR g_MagicSparkColor;
 extern ModelRenderDesc g_MagicSphere;
-extern SpriteRenderDesc g_MagicHalo;
-extern VECTOR g_MagicHaloScale;
-extern VECTOR g_MagicHaloMirror;
+extern SpriteRenderDesc g_MagicLightning;
+extern VECTOR g_MagicLightningScale;
+extern VECTOR g_MagicLightningMirror;
 extern ModelRenderDesc g_MagicShell;
-extern s32 g_MagicHaloFrames[];
+extern s32 g_MagicLightningFrames[];
 extern s32 g_MagicDepth;
 
 void* MagicAddDarkModel(ModelRenderDesc* desc, u_long* ot, s32 otLen, void* prim);
@@ -312,15 +312,15 @@ void MagicDrawSphere(void) {
     g_MagicDepth = -(size * 500) >> 12;
     matrix = BattleSetBillboardMatrix(&effect->pos, (s16)size, g_MagicDepth);
     *scaled = *matrix;
-    ScaleMatrix(scaled, &g_MagicHaloScale);
+    ScaleMatrix(scaled, &g_MagicLightningScale);
     SetRotMatrix(scaled);
-    g_MagicHalo.frameIndex = effect->frame % g_MagicHaloFrames[0];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHalo, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
+    g_MagicLightning.frameIndex = effect->frame % g_MagicLightningFrames[0];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
     *scaled = *matrix;
-    ScaleMatrix(scaled, &g_MagicHaloMirror);
+    ScaleMatrix(scaled, &g_MagicLightningMirror);
     SetRotMatrix(scaled);
-    g_MagicHalo.frameIndex = (effect->frame + 5) % g_MagicHaloFrames[0];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicHalo, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
+    g_MagicLightning.frameIndex = (effect->frame + 5) % g_MagicLightningFrames[0];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicLightning, &g_cDb->ot[-1], 12, g_MagicPrimBuffer);
     SetRotMatrix(matrix);
     g_MagicPrimBuffer = MagicAddDarkModel(&g_MagicSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
