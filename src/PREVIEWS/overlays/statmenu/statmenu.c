@@ -6,12 +6,7 @@
 #define NUM_STATUSES 27
 #define STATUS_UNUSED 19 // STATUS_DUAL, which has no name in the menu
 
-typedef struct {
-    u8 r;
-    u8 g;
-    u8 b;
-} GaugeColor;
-
+// Linker-defined overlay scratch polygon buffer (shares unused overlay RAM).
 #ifdef STAT_SEPARATE_PAGES
 #ifdef STAT_POLYS_FOR_IMMUNITIES
 extern u8 g_StatStatusPolys[2][0x2000];
@@ -56,7 +51,7 @@ MenuRect g_CommandWindow[8] = {
     {0, 0, 251, 56},
     {0, 0, 69, 56},
 };
-GaugeColor g_LimitGaugeColors[8] = {
+LimitGaugeColor g_LimitGaugeColors[8] = {
     {0, 0, 128}, {128, 0, 128}, {128, 0, 0}, {128, 64, 0}, {128, 128, 0}, {64, 128, 0}, {0, 128, 0}, {0, 128, 128},
 };
 MenuTable g_StatMenuTables[3];
@@ -305,13 +300,13 @@ static void DrawLimitAndExp(s32 frame) {
         g = g_LimitGaugeColors[(frame >> 1) & 7].g;
         b = g_LimitGaugeColors[(frame >> 1) & 7].b;
     } else if (Savemap.party[id].status_flags & STATUS_SADNESS) {
-        r = g_LimitGaugeColors[0].r;
-        g = g_LimitGaugeColors[0].g;
-        b = g_LimitGaugeColors[0].b;
+        r = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].r;
+        g = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].g;
+        b = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].b;
     } else if (Savemap.party[id].status_flags & STATUS_FURY) {
-        r = g_LimitGaugeColors[2].r;
-        g = g_LimitGaugeColors[2].g;
-        b = g_LimitGaugeColors[2].b;
+        r = g_LimitGaugeColors[LIMIT_COLOR_FURY].r;
+        g = g_LimitGaugeColors[LIMIT_COLOR_FURY].g;
+        b = g_LimitGaugeColors[LIMIT_COLOR_FURY].b;
     } else {
         r = 128;
         g = 32;

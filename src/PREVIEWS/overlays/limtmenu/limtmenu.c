@@ -24,10 +24,6 @@ typedef enum {
     LIMIT_TEXT_CHECK_HELP = 13,
 } LimitText;
 
-typedef struct {
-    u8 r, g, b;
-} LimitGaugeColor;
-
 #ifdef LIMIT_TEXT_SIZE
 extern u8 g_LimitLevelLabel[];
 #else
@@ -250,13 +246,13 @@ static void LimitDrawHeader(s32 frame) {
         g = g_LimitGaugeColors[(frame >> 1) & 7].g;
         b = g_LimitGaugeColors[(frame >> 1) & 7].b;
     } else if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-        r = g_LimitGaugeColors[0].r;
-        g = g_LimitGaugeColors[0].g;
-        b = g_LimitGaugeColors[0].b;
+        r = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].r;
+        g = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].g;
+        b = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].b;
     } else if (Savemap.party[charId].status_flags & STATUS_FURY) {
-        r = g_LimitGaugeColors[2].r;
-        g = g_LimitGaugeColors[2].g;
-        b = g_LimitGaugeColors[2].b;
+        r = g_LimitGaugeColors[LIMIT_COLOR_FURY].r;
+        g = g_LimitGaugeColors[LIMIT_COLOR_FURY].g;
+        b = g_LimitGaugeColors[LIMIT_COLOR_FURY].b;
     } else {
         r = 128;
         g = 32;

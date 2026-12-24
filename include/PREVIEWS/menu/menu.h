@@ -48,6 +48,17 @@ typedef enum {
 #define MENU_LIST_CLOSE 5
 #define LIMIT_GAUGE_FULL 0xFF
 #define MENU_FILE_MAIN 0
+
+typedef struct {
+    u8 r;
+    u8 g;
+    u8 b;
+} LimitGaugeColor;
+
+enum {
+    LIMIT_COLOR_SADNESS = 0,
+    LIMIT_COLOR_FURY = 2,
+};
 #define MENU_FILE_MATERIA 3
 #define MENU_FILE_EQUIP 4
 #define MENU_TPAGE(abr) (0x1F | ((abr) << 5))

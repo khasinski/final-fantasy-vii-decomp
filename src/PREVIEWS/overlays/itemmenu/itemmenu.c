@@ -181,6 +181,13 @@ u8 g_ItemMenuLabels[][TAB_LABEL_SIZE] = {
 };
 #endif
 s32 g_ItemMenuFlag = 0; // unused in the original
+typedef enum {
+    ITEM_WND_HEADER = 0,
+    ITEM_WND_DESC = 1,
+    ITEM_WND_LIST = 2,
+    ITEM_WND_ARRANGE = 3,
+} ItemMenuWindow;
+
 MenuRect g_ItemMenuWindows[4] = {
     {0, 5, 364, 24},
     {0, 29, 364, 24},
@@ -661,15 +668,15 @@ s32 ITEMMENU_Update(s32 frame) {
             SysMenuDrawCursor(g_ItemMenuWidgets[ITEMMENU_SCREEN_SELECTOR].column * TAB_WIDTH + 8, 12);
         }
         y4 = g_ItemMenuWidgets[ITEMMENU_SCREEN_ARRANGE_SELECT].row * 12 + 8;
-        SysMenuDrawCursor(g_ItemMenuWindows[3].x - 18, g_ItemMenuWindows[3].y + y4);
+        SysMenuDrawCursor(g_ItemMenuWindows[ITEM_WND_ARRANGE].x - 18, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + y4);
         for (i = 0; i < 8; i++) {
             s32 yy = ArrangeRowY(i);
-            DrawItemLabel(g_ItemMenuWindows[3].x + 8, g_ItemMenuWindows[3].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
+            DrawItemLabel(g_ItemMenuWindows[ITEM_WND_ARRANGE].x + 8, g_ItemMenuWindows[ITEM_WND_ARRANGE].y + yy, g_ItemMenuLabels[NUM_ITEM_TABS + i],
                           TEXT_WHITE);
         }
         setRECT(&rect, 0, 0, 256, 256);
         SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
-        SysMenuDrawWindow(&g_ItemMenuWindows[3]);
+        SysMenuDrawWindow(&g_ItemMenuWindows[ITEM_WND_ARRANGE]);
         break;
     case ITEMMENU_SCREEN_ARRANGE_CUSTOM:
         if (frame & 2) {

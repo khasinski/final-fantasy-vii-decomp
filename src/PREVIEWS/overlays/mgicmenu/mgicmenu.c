@@ -38,7 +38,7 @@ s32 g_MagicMenuState = -1;
 #ifdef MENU_LOCALIZED
 #include "../../../retail/mgicmenu/labels.inc"
 #ifdef MAGIC_OWN_POLYS
-extern u8 g_MagicPolys[2][0x2000];
+extern u8 g_MagicPolys[2][0x2000]; // linker-defined overlay scratch polygon buffer
 #endif
 #else
 #define DrawSupportLabel SysMenuDraw8widthFont
@@ -87,7 +87,7 @@ void MGICMENU_Init(void) {
     SysMenuSetCursorMovement(&g_MagicMenuTables[MENU_ENEMY_SKILL], 0, 0, 2, 7, 0, 0, 2, 12, 0, 0, 2, 0, 0);
     g_MagicMenuState = MENU_TYPE;
     g_MagicPartySlot = g_MenuPartySlot;
-    // All does nothing for spells that cannot switch between one and all targets.
+    // All does nothing for spells that cannot switch between one and all targets (see MateriaClearSingleTargetAll in eqipmenu.c).
     for (j = 0; j < NUM_PARTY; j++) {
         magic = g_ActiveCharacters[j].enabledMagic;
         for (i = 0; i < NUM_MAGICS; i++) {
