@@ -71,6 +71,7 @@ void BattleBackdropDraw(s32 enable) {
         offset = g_BattleBackdropOffsetPrims;
         SetDrawOffset(&offset[*dbIndex], (u16*)g_BattleBackdropOffset);
         AddPrim(&ot[*dbIndex], &offset[*dbIndex]);
+        // the address of ot[*dbIndex]; the compiler adds in another order if it is written so
         BattleEventLogPush((s32)ot - -(*dbIndex * 4));
     }
 }
@@ -463,8 +464,8 @@ void BattleBuildPositionGrid(void) {
     }
     minX = minZ = 30000;
     maxX = maxZ = -30000;
-    for (i = 0; i < 9; i++) {
-        if ((g_BattleTargetMask >> i) & 1) {
+    for (i = 0; i < NUM_BATTLE_UNIT; i++) {
+        if (TARGET_IN_MASK(i)) {
             x = g_BattleHomePositions[i].vx;
             z = g_BattleHomePositions[i].vz;
             if (maxZ < z) {
@@ -486,7 +487,7 @@ void BattleBuildPositionGrid(void) {
     maxZ /= 9;
     maxX /= 9;
     for (i = 0; i < NUM_BATTLE_UNIT; i++) {
-        if ((g_BattleTargetMask >> i) & 1) {
+        if (TARGET_IN_MASK(i)) {
             z = g_BattleHomePositions[i].vz;
             x = g_BattleHomePositions[i].vx;
             z = (s16)(z - minZ) / maxZ;

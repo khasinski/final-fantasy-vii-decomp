@@ -19,7 +19,7 @@ u8 g_BattleLimitBarColors[8][3] = {
     {0, 128},
     {0, 128, 128},
 };
-u8 g_BattleTimesText[4] = {175, CHAR_END, 0, 0};
+u8 g_BattleTimesText[4] = {175, TEXT_END, 0, 0};
 u8 g_BattleLimitTintHeights[4] = {24, 40, 56, 32};
 s16 g_BattleStatusBlinkTimers[3];
 u8 g_BattleHpBarModes[12];

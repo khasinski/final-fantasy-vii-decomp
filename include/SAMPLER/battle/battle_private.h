@@ -7,27 +7,6 @@
 
 #define BATTLE_EVENT_QUEUE_SIZE 32
 
-// Battle timers
-// The timer accumulators are fixed-point values: the low *_FRAC_BITS bits are a fraction
-// carried to the next update, the rest is whole ticks. Status timers count down one per
-// tick. The HP change uses the same split, giving whole HP.
-// See the Battle Mechanics FAQ for more details.
-
-// Timer accumulators are double buffered: BattleAdvanceTimers adds into the current set
-// from the VSync interrupt, while BattleProcessTimers (BATTLE_Main) flips the index and
-// consumes the other set, so an interrupt arriving mid-consume never loses an update.
-// volatile: shared with the interrupt handler, so it must be re-read from memory.
-
-// Added to on every VSync by BattleAdvanceTimers.
-// Var timers scale with the Battle Speed setting and Haste/Slow, const timers only
-// with Haste/Slow, and the global timer only counts down Stop.
-
-// Fractions carried over between BattleProcessTimers calls
-
-// low nibble of a stack entry's header byte; also the width of memory reads/writes
-
-// Kind of a VM stack entry: the high nibble of its header byte
-
 // BattleActionQueueEntry.type
 typedef enum {
     QUEUE_ENTRY_END = -1,
@@ -490,8 +469,6 @@ typedef struct BattleTileSheet {
     u16 tpage;
 } BattleTileSheet;
 
-// XYZ coordinates followed by three unknown values.
-
 typedef enum {
     CMD_NONE = 0x00,
     CMD_ATTACK = 0x01,
@@ -504,33 +481,6 @@ typedef enum {
     CMD_LIMIT = 0x14,  // takes the place of CMD_ATTACK while a limit is ready
     CMD_ENEMY_ATTACK = 0x15,
 } BattleCommand;
-
-// Menus refreshed on demand by BattleRefreshMenu
-typedef enum {
-    MENU_LIST_COMMAND,
-    MENU_LIST_MAGIC,
-    MENU_LIST_SUMMON,
-    MENU_LIST_ENEMY_SKILL,
-} BattleMenuList;
-
-// BattleTurnWork.menuListFlags: lower nibble is used as "refresh"
-// flags, while the upper nibble is used as "disabled" flags
-typedef enum {
-    MENU_LIST_DIRTY_COMMAND = 1 << MENU_LIST_COMMAND,
-    MENU_LIST_DIRTY_MAGIC = 1 << MENU_LIST_MAGIC,
-    MENU_LIST_DIRTY_SUMMON = 1 << MENU_LIST_SUMMON,
-    MENU_LIST_DIRTY_ENEMY_SKILL = 1 << MENU_LIST_ENEMY_SKILL,
-    MENU_LIST_DISABLED_COMMAND = 0x10 << MENU_LIST_COMMAND, // unused
-    MENU_LIST_DISABLED_MAGIC = 0x10 << MENU_LIST_MAGIC,
-    MENU_LIST_DISABLED_SUMMON = 0x10 << MENU_LIST_SUMMON,
-    MENU_LIST_DISABLED_ENEMY_SKILL = 0x10 << MENU_LIST_ENEMY_SKILL,
-} BattleMenuListFlags;
-
-typedef void (*BattleFormula)(void);
-
-// hit formulas, indexed by g_BattleHitFormulaOpcodeStream opcodes
-
-// damage formulas, indexed by g_CurrentAction->dmgFormulaId
 
 // A colour and how far things fade to it
 typedef struct {
@@ -576,16 +526,9 @@ extern s16 g_AtbBarPulseColor;
 extern s16 g_AtbBarPulseValue;
 extern s16 g_ActiveCharsHPMPInited;
 
-// write cursor into the shared script buffer
-// slot cursor, wraps at 0x40
-
 extern s16 g_BattleMenuModalWidgetId; // btlmenu_activeWindowId
 
-// Frame count since the battle started, incremented once per BattleUpdateRender call
-// polled by a tight wait loop
-
 extern s32 g_BattleIncomingItemWriteIdx;
-// ring buffer, see BattleReleaseUnitReservedItems
 
 typedef struct {
     s16 unitSlot;
@@ -615,8 +558,6 @@ typedef struct {
 } BattleCallbackEvent;
 
 extern u8 g_BattleWidgetState[];
-
-// btlmenu_cursorMemory
 
 typedef struct {
     s16 modelIndex; // into g_BattleModelFiles
@@ -686,9 +627,6 @@ typedef union {
     u8 bytes[0x80C];
 } BattleWeaponFile;
 extern BattleWeaponFile g_BattlePlayerWeaponData[NUM_PARTY];
-
-// numOffsets offsets follow the first word: skeleton, settings, animations of
-// the body and the weapon, the enemy's weapon and the texture as the last one.
 
 typedef enum {
     BATTLE_PHASE_LOAD_ENEMIES,
@@ -887,11 +825,9 @@ extern s16 g_BattleMenuResetPending;
 extern u8 g_BattlePrevLimitReadyMask; // btlmenu_prevLimitReadyMask
 
 extern ModelScreenPos g_modelScreenPos[NUM_BATTLE_UNIT];
-// +1 per mime action queues, -1 per dispatch; turn counter waits for 0
 
 extern u8 g_BattleCdromBusy;
 extern s32 g_BattleEventLog[];
-// g_BattleModels[EFFECT_MODEL_SLOT].clutOffset under its own symbol
 
 extern s16 g_BattleMovementCursor;
 extern s8 g_BattleLoadVsyncMode;
@@ -904,8 +840,6 @@ extern BattleDetachedSlot g_BattleDetachedSlots[60];
 extern u8 g_BattleScreenFadeActive;
 extern BattleEffectSlot g_BattleEffectSlots[100];
 
-// suspicious, very likely part of a struct
-
 extern void (*g_BattleMovementCallbacks[9])(void);
 extern s16 g_BattleMovementCount;
 
@@ -917,19 +851,9 @@ extern u16 g_BattleScreenFadeG;
 
 extern u16 g_BattleScreenFadeR;
 
-// When BattleApplyActionEffect runs during an action
-
-// BattleCmdScriptDispatch's opcode handlers
-
-/* State of the battle-script VM interpreted by BattleOpcodeCycle. Operands are
-   fetched from the script buffer g_BattleScript at `pc` and evaluated on `stack`,
-   which grows downwards: a push predecrements `sp` before storing, a pop reads
-   at `sp` then postincrements it. Instructions address two operand slots by
-   index, hence the [2] arrays. */
-
-// Used for selecting an action with auto-battle units
-
 void BattleTurnOrderPass(void);
+void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b);
+void BattleSetLoadTextureToVram(u_long* addr, s32 pageStep);
 
 // Damage and effect of the current action on each unit
 typedef struct {

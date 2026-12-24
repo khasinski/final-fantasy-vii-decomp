@@ -56,7 +56,7 @@ void BattleFixedPointRampTick(void) {
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
-// Additive white flash over the screen for `frames` frames.
+// The screen turns white over `frames` frames and stays so until BattleFixedPointRampReconfigure.
 void BattleFixedPointRampInit(s32 frames) {
     if (g_BattleScreenRamp == NULL) {
         g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampTick)].screenRamp;

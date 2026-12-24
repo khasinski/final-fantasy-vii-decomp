@@ -101,24 +101,9 @@ enum {
     BATTLE_TEXT_USES_LEFT = 0x2D,
 };
 
-// Character codes
+// Character codes, the others are in main/sysmenu.h
 #define CHAR_FIRST_HALF_VOICED 0x29 // kana with a voicing mark come first, then those with the round mark
 #define CHAR_FIRST_UNVOICED 0x33
-#define CHAR_SPACE 0x3F
-#define CHAR_KANJI_1 0xFA // the next byte is a character of the second to sixth font page
-#define CHAR_KANJI_2 0xFB
-#define CHAR_KANJI_3 0xFC
-#define CHAR_KANJI_4 0xFD
-#define CHAR_KANJI_5 0xFE
-#define CHAR_END 0xFF
-
-// CLUT row (y) of the menu texture's palettes; column x of the frame buffer
-#define MENU_CLUT_X 256
-#define MENU_CLUT_Y 480
-#define FONT_CLUT_Y 496
-
-#define FONT_CELL 12
-#define FONT_COLUMNS 21
 
 typedef struct {
     s16 left;
@@ -232,7 +217,6 @@ extern u8 g_BattleTargetCountHeights[2];
 // The target cursor
 extern u16 g_BattleTargetMask; // units that can be picked
 #define TARGET_IN_MASK(unit) ((g_BattleTargetMask >> (unit)) & 1)
-#define PARTY_UNIT_MASK 7
 #define ENEMY_UNIT_MASK 0xFFF8
 extern s32 g_BattleTargetMode;
 extern s32 g_BattleTargetUnit;
@@ -291,13 +275,9 @@ extern s16 g_BattleStatusBlinkTimers[3];
 extern u8 g_BattleMenuFlag;
 extern s32 g_BattleDebugDumpFrames;
 
-// added to the colour every frame
-
-// Events for the VSync interrupt
+// Debug log, never read
 extern s32 g_BattleEventVectorCount;
 extern BattleEventVector g_BattleEventVectors[];
-
-// main
 
 extern u16 g_Pad1BattleKeysPressed;
 extern u16 g_Pad1BattleKeysRepeat;
@@ -316,6 +296,7 @@ extern s16 g_BattleLimitCount;
 extern BattleManipulateAttack g_BattleManipulateAttacks[256];
 
 // battle_menu.c
+void BattleBannerUpdate(OT_TYPE* ot);
 void BattleDrawHpMpBar(OT_TYPE* ot, MenuHpMpBar* bar);
 void BattleDrawScrollbar(OT_TYPE* ot, MenuScrollbar* bar);
 

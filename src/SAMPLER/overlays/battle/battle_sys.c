@@ -61,6 +61,7 @@ static void BattleTriggerSoundCommand(u16 command) {
     AkaoExec();
 }
 
+// The battle goes on if the player has paused it: g_SavemapBusy is the pause flag of the battle.
 void BattleEndPause(void) {
     if (g_SavemapBusy) {
         BattleTriggerSoundCommand(AKAO_RESUME_ALL);
