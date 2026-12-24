@@ -43876,7 +43876,7 @@
           "EndingOpStopSpriteTask": "0x800a2248",
           "EndingOpWaitCdIdle": "0x800a1fa4",
           "EndingOpWaitCdIdle2": "0x800a20d4",
-          "EndingOpWaitCdState8": "0x800a23f8",
+          "EndingOpWaitMoviePlaying": "0x800a23f8",
           "EndingOpWaitFrames": "0x800a21cc",
           "EndingOpWaitMovieFrame": "0x800a2420"
         }
