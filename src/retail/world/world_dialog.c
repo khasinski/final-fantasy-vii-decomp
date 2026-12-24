@@ -3,7 +3,7 @@
 #define WORLD_DIALOG
 #define NUM_WINDOWS 1
 #define NUM_WINDOW_PARAMS 4
-#define NUMBER_LENGTH 8
+#define WINDOW_BUFFER_LENGTH 8
 #if !defined(RETAIL_JP) && !defined(RETAIL_JP_INT)
 #define NAME_LENGTH 9
 #endif

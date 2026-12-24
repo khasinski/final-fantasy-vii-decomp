@@ -87,8 +87,8 @@ void WmUiMapUpdate(s16 heading) {
             }
             WmGetPosFromActiveEntity(&position);
             marker = &g_WorldUiMarkers[buffer][i];
-            marker->x0 = x + ((g_WorldUiScale * position.vx) >> 15) - 4;
-            marker->y0 = y + ((g_WorldUiScale * position.vz) >> 15) - 4;
+            marker->x0 = x + ((g_WorldUiScale * position.vx) >> BLOCK_SHIFT) - 4;
+            marker->y0 = y + ((g_WorldUiScale * position.vz) >> BLOCK_SHIFT) - 4;
             time = VSync(-1) + i * 4;
             blink = (i ? time >> 1 : time) & 16;
             time = g_WorldUiScale > SMALL_SCALE ? blink * 2 + 4 : blink + 4;
@@ -99,8 +99,8 @@ void WmUiMapUpdate(s16 heading) {
         if (WmGetCameraView() == VIEW_BEHIND || WmGetCameraView() == VIEW_AIRSHIP) {
             arrow = &g_WorldUiArrows[buffer];
             WmGetPosFromPcEntity(&position);
-            arrow->x0 = x + ((g_WorldUiScale * position.vx) >> 15);
-            arrow->y0 = y + ((g_WorldUiScale * position.vz) >> 15);
+            arrow->x0 = x + ((g_WorldUiScale * position.vx) >> BLOCK_SHIFT);
+            arrow->y0 = y + ((g_WorldUiScale * position.vz) >> BLOCK_SHIFT);
             corner.vx = corner.vy = 0;
             corner.vz = heading;
             RotMatrix(&corner, &m);

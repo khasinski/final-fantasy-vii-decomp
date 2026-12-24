@@ -2177,8 +2177,8 @@ void SysMenuRemoveMateria(void) {}
 
 void SysMenuSearchMateria(void) {}
 
-// Unused in the original.
-static s32 SysGetLeaderLevel(void) { return Savemap.party[CHAR_CLOUD].level; }
+// Always Cloud, whoever leads the party. Only the retail world map calls it.
+static s32 SysGetCloudLevel(void) { return Savemap.party[CHAR_CLOUD].level; }
 
 // Returns the materia slots of the armor worn in a party slot, (u8*)0xFF if the slot is empty
 u8* GetPartySlotArmorMateriaSlots(s32 partyId) {

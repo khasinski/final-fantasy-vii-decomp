@@ -5,9 +5,9 @@
 #include "world_chunk.h"
 
 #define NUM_DIRECTIONS 8
-#define NUM_STEPS 5
+#define NUM_PLACES 5 // the place itself and its four neighbours
 
-enum { PROBE_WAITING = 1, PROBE_FREE, PROBE_BLOCKED, PROBE_OUTSIDE };
+enum { PROBE_WAITING = 1, PROBE_FREE, PROBE_BLOCKED, PROBE_SKIPPED };
 
 typedef struct {
     /* 0x00 */ VECTOR position;
@@ -17,16 +17,16 @@ typedef struct {
     /* 0x20 */ s16 chunkX;
     /* 0x22 */ s16 chunkZ;
     /* 0x24 */ s16 state;
-    /* 0x26 */ s16 direction;
+    /* 0x26 */ s16 turn; // from the way the player wants to go
     /* 0x28 */ s16 height;
     /* 0x2A */ s16 ground;
     /* 0x2C */ s32 unused;
 } WorldProbe; // size: 0x30
 
-#define IS_LINE_FREE(line)                                                                                             \
-    ((line)[0].state == PROBE_FREE && (line)[1].state == PROBE_FREE && (line)[2].state == PROBE_FREE &&                \
-     (line)[3].state == PROBE_FREE && (line)[4].state == PROBE_FREE)
+#define IS_ALL_FREE(probe)                                                                                             \
+    ((probe)[0].state == PROBE_FREE && (probe)[1].state == PROBE_FREE && (probe)[2].state == PROBE_FREE &&             \
+     (probe)[3].state == PROBE_FREE && (probe)[4].state == PROBE_FREE)
 
-WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], s16 chunkX, s16 chunkZ);
+WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_PLACES], s16 chunkX, s16 chunkZ);
 
 #endif

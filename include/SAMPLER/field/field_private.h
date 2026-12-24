@@ -332,8 +332,8 @@ typedef struct {
     u8 g;
     u8 b;
     u8 pad;
-    s16 rowCount;
-    s16 headRow;
+    s16 nextRow;   // where AddStrNextDebugRow writes
+    s16 cursorRow; // from 1; 0 = none, the row written last is marked
     char text[16][16];
     u8 state;
 } FieldDebugPage; /* size = 0x112 */

@@ -77,11 +77,7 @@ extern DISPENV g_MenuDispEnvs[2]; // active display environments (double-buffere
 extern s32 g_NextModuleLoc;       // LBA loc for SysLoadNextModule
 extern u_long* g_NextModuleDst;   // RAM address for SysLoadNextModule
 extern s32 g_NextModuleLen;       // byte length for SysLoadNextModule
-extern s32 g_WorldBattleParams;   // battle asked for by the world map: scene id and flags
-#define WORLD_BATTLE_PREEMPTIVE 0x80000000
-#define WORLD_BATTLE_YUFFIE 0x40000000 // a field comes after it, if it is won
-#define WORLD_BATTLE_TIMER_FLAG 0x20000000
-extern u8* g_MenuTutorial;
+extern s32 g_WorldBattleParams;   // battle asked for by the world map: scene id and WORLD_BATTLE_ flags
 
 // Entry points of the modules loaded over each other
 void BROM_Main(void);

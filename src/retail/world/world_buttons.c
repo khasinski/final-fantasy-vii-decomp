@@ -2,7 +2,6 @@
 #include "world_private.h"
 
 #define NO_DIRECTION -1
-#define QUARTER_TURN 0x400
 
 #define IS_NEW(button) ((buttons & (button)) && !(g_WorldLastButtons & (button)))
 
@@ -113,11 +112,11 @@ void WmHandleButtons(void) {
             g_WorldDirection = NO_DIRECTION;
             if (buttons & PAD_LEFT) {
                 moveX = -speed;
-                g_WorldDirection = -QUARTER_TURN;
+                g_WorldDirection = -FULL_TURN / 4;
             }
             if (buttons & PAD_RIGHT) {
                 moveX = speed;
-                g_WorldDirection = QUARTER_TURN;
+                g_WorldDirection = FULL_TURN / 4;
             }
             if (buttons & PAD_UP) {
                 if (g_WorldDirection == NO_DIRECTION) {
@@ -151,6 +150,8 @@ void WmHandleButtons(void) {
                 if (g_WorldMapId == WORLD_MAP_SNOW) {
                     g_WorldCameraTargetAngle += WmSnowUpdate(buttons & PAD_ARROWS, IS_NEW(PAD_CIRCLE));
                 } else if (!strafe) {
+                    // The bits of PAD_L1 and PAD_LEFT, then of PAD_R1 and PAD_RIGHT. Left and right change places
+                    // on the way back
                     shoulder = buttons >> 2;
                     shoulder &= 1;
                     turn = (g_WorldCameraView == VIEW_BEHIND && g_WorldMapId != WORLD_MAP_UNDERWATER &&

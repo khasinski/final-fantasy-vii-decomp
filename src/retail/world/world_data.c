@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define FIRST_MAP_WITHOUT_PRELOAD 11
+#define FIRST_FILE_WITHOUT_PRELOAD 11 // under water and the snow
 #define ANIMATION_WORDS 0x3800
 #ifdef RETAIL_JP
 #define SCRIPT_WORDS 0x1E00
@@ -9,7 +9,7 @@
 #define SCRIPT_WORDS 0x1C00
 #endif
 #define NUM_WATER_PALETTES 16
-#define LOAD_TRIES 10000
+#define LOAD_TRIES 10000 // vertical syncs
 
 #if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) ||               \
     defined(RETAIL_PAL_ES_REV1)
@@ -26,10 +26,10 @@ extern POLY_GT3* g_WorldTriangles;
 extern POLY_GT3* g_WorldNextTriangle;
 extern s32 g_WorldUnusedState; // only cleared
 
-void WmLzsDecompress(s32* source, u8* target);
+void WmLzsDecompress(u32* source, u8* target);
 void WmInitMusicData(WorldDataHeader* file);
 void WmInitModelVariablesAndArray(void);
-void WorldModelsLoad(s16 file);
+void WorldModelsLoad(s16 set);
 void WorldPaletteInit(void);
 void WorldPaletteUpdate(s32 row);
 
@@ -52,6 +52,7 @@ void WmSetRenderBuffers(void) {
 
 s32 WmGetCurrRenderBufferId(void) { return g_WorldBufferIndex; }
 
+// Bug: without enough room the result is not set
 POLY_GT3* WorldAllocPrims(s32 count) {
     POLY_GT3* first;
     POLY_GT3* next;
@@ -132,11 +133,11 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldBuffers[1].display.screen.h = 224;
     g_WorldBuffers[0].display.screen.h = 224;
 #endif
-    if (index >= FIRST_MAP_WITHOUT_PRELOAD) {
+    if (index >= FIRST_FILE_WITHOUT_PRELOAD) {
         g_WorldPreloadedTextures = 0;
     }
     if (g_WorldPreloadedTextures) {
-        WmLzsDecompress((s32*)g_WorldPreloadedTextures, (u8*)WORLD_TEXTURES);
+        WmLzsDecompress((u32*)g_WorldPreloadedTextures, (u8*)WORLD_TEXTURES);
         WmLoadTxzFile(g_WorldRestFiles[index * 2 + FILE_SECTOR], g_WorldRestFiles[index * 2 + FILE_SIZE],
                       (u_long*)WORLD_REST_DATA, 1);
         while (g_VSyncRenderMode) {
@@ -147,9 +148,9 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
         file = (WorldDataHeader*)(WORLD_REST_DATA + 4);
         g_WorldPreloadedTextures = 0;
         DrawSync(0);
-        source = SECTION(file, file->rest);
-        end = SECTION(source, file->textures);
-        for (target = (u32*)WORLD_REST_TARGET; source < end;) {
+        source = SECTION(file, file->models);
+        end = SECTION(source, file->textures); // a little too far, the offset is from the header
+        for (target = (u32*)WORLD_MODELS; source < end;) {
             *target++ = *source++;
         }
     } else {
@@ -173,7 +174,7 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
         g_WorldTextureAnimations[i] = *source++;
     }
     if (g_WorldMapId >= WORLD_MAP_UNDERWATER) {
-        g_WorldTextureAnimations[0] = 0;
+        g_WorldTextureAnimations[0] = 0; // their number
     }
     source = SECTION(file, file->scripts);
     for (i = 0; i < SCRIPT_WORDS; i++) {
@@ -210,14 +211,14 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldCameraRotation = 0;
     g_WorldCameraAngle = 0;
     g_WorldCameraTargetAngle = 0;
-    g_WorldGroundHeight = 0;
+    g_WorldCameraTargetHeight = 0;
     g_WorldCameraTilt = 0;
     g_WorldTrackLastTriangle = NULL;
     g_WorldCameraZoomSpeed = 0;
     g_WorldCameraTiltSpeed = 0;
     g_WorldCameraTurnSpeed = 0;
     g_WorldPlayerDirection = 0;
-    g_WorldDanceSteps = 0;
+    g_WorldSkippedBattleFrames = 0;
     g_WorldChocoboKind = 0;
     g_WorldFogDistance = 5000;
     g_WorldShaking = 0;

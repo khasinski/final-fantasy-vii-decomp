@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_chunk.h"
 #include "../kawai_model.h"
 #include <psxsdk/inline_o.h>
 
@@ -13,7 +13,7 @@ s32 WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 
 void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
-void WmUpdateModelPacket(FieldModel* model, u8* packet);
+void WmClipModelByPlane(FieldModel* model, u8* packet);
 void WmUpdateModelLighting(FieldModel* model, u8* packet);
 void WmUpdateModelPacket2(FieldModel* model);
 
@@ -50,7 +50,7 @@ void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s3
     s32 otz;
 
     position.vx = GROUND_X(prim);
-    position.vy = -g_WorldGroundHeight;
+    position.vy = -g_WorldCameraTargetHeight;
     position.vz = GROUND_Z(prim);
     WmSetTranslationVectorInViewSpace(&position);
     v[1].vx = v[3].vx = halfX;
@@ -88,7 +88,7 @@ void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s3
         minz2 = sz1;
     }
     sz0 = minz2 >> 4;
-    if (sz0 >= 0 && sz0 < 0x1000) {
+    if (sz0 >= 0 && sz0 < WORLD_OT_SIZE) {
         addPrim(&g_WorldOt[sz0], prim);
     }
 }
@@ -144,12 +144,12 @@ void WmShowAllModelParts(FieldModel* model) {
     }
 }
 
-// Models 29 and 30 came after the first release
+// Ruby Weapon and Emerald Weapon came after the first release
 #ifdef RETAIL_JP
 #define IS_ALWAYS_CLIPPED(model) 0
 #define IS_LATER_SUNKEN(model) 0
 #else
-#define IS_ALWAYS_CLIPPED(model) ((model) == 29)
+#define IS_ALWAYS_CLIPPED(model) ((model) == MODEL_RUBY_WEAPON)
 #define IS_LATER_SUNKEN(model) ((model) == MODEL_EMERALD_WEAPON)
 #endif
 
@@ -182,7 +182,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         id = actor->model;
     }
     WmSetModelTransformMatrix(model, rotation, &m, id == WmGetModelIdFromPcEntity());
-    terrain = actor != NULL ? actor->walkmesh & 0x1F : 0;
+    terrain = actor != NULL ? TERRAIN(actor->walkmesh) : 0;
     model->kawaiType = KAWAI_NONE;
     if (((TERRAINS_HIDING_FEET >> terrain) & 1 && WmGetWmId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND &&
          id != MODEL_NEVER_SINKS) ||
@@ -216,16 +216,15 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         WmCalculateBoneMatrixes(model, &m, animation, frame);
     }
     if (actor != NULL && model->kawaiType == KAWAI_CLIP_PLANE) {
+        // KAWAI_START in the first slot: the normal of the plane, which is the ground, and its distance
         packet[0] = 0;
         packet[1] = 0;
-        packet[2] = 0;
-        packet[3] = 0;
-        packet[4] = 1;
-        packet[5] = 0;
-        packet[6] = 0;
-        packet[7] = 0;
+        KAWAI_WRITE_S16(packet, 2, 0);
+        KAWAI_WRITE_S16(packet, 4, 1);
+        KAWAI_WRITE_S16(packet, 6, 0);
         KAWAI_WRITE_S16(packet, 8, -((actor->pos.vy - actor->ground + actor->offsetY) >> 2));
-        WmUpdateModelPacket(model, packet);
+        WmClipModelByPlane(model, packet);
+        // KAWAI_RUN
         packet[0] = 1;
         packet[1] = 0;
         packet[2] = 0;
@@ -236,9 +235,10 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[7] = 0;
         packet[8] = 0;
         packet[9] = 0;
-        WmUpdateModelPacket(model, packet);
+        WmClipModelByPlane(model, packet);
     }
     if (id == 17 || id == 18 || id == 26 || id == 27 || id == 28 || IS_LATER_SUNKEN(id)) {
+        // Under water: darker far away, lit from above
         light = 255 - ((m.t[2] - 4000) >> 3);
         if (light < 0) {
             light = 0;
@@ -257,24 +257,15 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[9] = 0;
         packet[10] = 0;
         packet[11] = 0;
-        packet[12] = 0;
-        packet[13] = 0;
-        packet[14] = 0;
-        packet[15] = 0xF0;
-        packet[16] = 0;
-        packet[17] = 0;
-        packet[18] = 0;
-        packet[19] = 0;
-        packet[20] = 0;
-        packet[21] = 0;
-        packet[22] = 0;
-        packet[23] = 0;
-        packet[24] = 0;
-        packet[25] = 0;
-        packet[26] = 0;
-        packet[27] = 0;
-        packet[28] = 0;
-        packet[29] = 0;
+        KAWAI_WRITE_S16(packet, 12, 0);
+        KAWAI_WRITE_S16(packet, 14, -4096);
+        KAWAI_WRITE_S16(packet, 16, 0);
+        KAWAI_WRITE_S16(packet, 18, 0);
+        KAWAI_WRITE_S16(packet, 20, 0);
+        KAWAI_WRITE_S16(packet, 22, 0);
+        KAWAI_WRITE_S16(packet, 24, 0);
+        KAWAI_WRITE_S16(packet, 26, 0);
+        KAWAI_WRITE_S16(packet, 28, 0);
         WmUpdateModelLighting(model, packet);
         WmSetGteColourSettings();
     }

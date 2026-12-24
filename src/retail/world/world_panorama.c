@@ -6,7 +6,8 @@
 #define TEXTURE_WIDTH 256
 #define HORIZON_DISTANCE 0x4000
 
-// Corners of the quads. The horizon draws two quads, or a third when the texture wraps twice on screen
+// Upper corners of the quads, the lower one follows each. The horizon draws two quads, or a third when the texture
+// wraps twice on screen
 enum { LEFT = 0, REPEAT = 2, MIDDLE = 4, RIGHT = 6, METEOR_LEFT = 8, METEOR_RIGHT = 10, NUM_CORNERS = 12 };
 
 extern s32 g_WorldHorizonY;
@@ -63,7 +64,7 @@ void WmUpdateSkyboxOverlayVertexes(s16 angle) {
     sky = &g_WorldSky[WmGetCurrRenderBufferId()];
     v.vx = 0;
     v.vz = -HORIZON_DISTANCE;
-    v.vy = -g_WorldGroundHeight;
+    v.vy = -g_WorldCameraTargetHeight;
     WmRotateVectorByYAngle(&v, -angle);
     WmSetTranslationVectorInViewSpace(&v);
     v.vx = v.vy = v.vz = 0;
@@ -76,7 +77,7 @@ void WmUpdateSkyboxOverlayVertexes(s16 angle) {
     rotation.vz = WorldGetCameraRoll();
     RotMatrix(&rotation, &m);
     SetRotMatrix(&m);
-    out.vx = 160;
+    out.vx = SCREEN_WIDTH / 2;
     out.vz = 0;
     out.vy = y;
     TransMatrix(&m, &out);

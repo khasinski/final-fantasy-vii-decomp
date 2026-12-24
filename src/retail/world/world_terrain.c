@@ -10,13 +10,10 @@
 #define TERRAINS_SUBMARINE 0x4048008
 #define TERRAINS_CARGO_SHIP 0x4040008
 
-#define NUM_ARC_TANGENTS 512 // for the ratios from 0 to 2
-
 extern s32 g_WorldChocoboTerrains[5]; // for each kind
 
 s32 WmGetChocoboKind(void);
 
-extern u16 g_WorldArcTangents[NUM_ARC_TANGENTS];
 extern s16 g_WorldViewPitch;
 
 s16 WmUpdateCameraTransition(void);
@@ -93,7 +90,8 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
 s32 WorldTriangleContains(WorldTriangle* triangle, SVECTOR* position, s32* height);
 
 // Finds the triangle under a model, first among the last ones it stood on. Of a few it takes the nearest
-// in height, for what flies and under water the lowest
+// in height, for what flies and under water the lowest. If one of the last ones is there, but the model
+// may not stand on it, the chunk is not searched. Without any triangle height and ground get undefined values
 s32 WorldFindTriangle(WorldChunk* chunk, SVECTOR* position, WorldStoredTriangle* last, s16* height,
                       WorldTriangle** outTriangle, s16* outGround, u8 model) {
     s32 triangleHeight;
@@ -223,7 +221,7 @@ void WmCalcViewMatrix(s16 angle) {
     RotTrans(&rotation, &out, &value);
     offset.vx = 0;
     offset.vy = 0;
-    value = out.vy * 16 - g_WorldGroundHeight;
+    value = out.vy * 16 - g_WorldCameraTargetHeight;
     offset.vz = g_WorldCameraDistance;
     TransMatrix(&g_WorldViewOffset, &offset);
     value = value * 256 / (out.vz * 16);
@@ -243,7 +241,7 @@ void WmCalcViewMatrix(s16 angle) {
     MulMatrix0(&roll, &view, &g_WorldViewRotation);
 }
 
-// Moves the origin to a point given relative to the player
+// Moves the origin to a point given relative to the target of the camera. The height of the point is not used
 void WmSetTranslationVectorInViewSpace(SVECTOR* point) {
     MATRIX matrix;
     SVECTOR ground;
@@ -251,7 +249,7 @@ void WmSetTranslationVectorInViewSpace(SVECTOR* point) {
     s32 flag;
 
     ground = *point;
-    ground.vy = -g_WorldGroundHeight;
+    ground.vy = -g_WorldCameraTargetHeight;
     SetRotMatrix(&g_WorldViewRotation);
     SetTransMatrix(&g_WorldViewOffset);
     RotTrans(&ground, &out, &flag);

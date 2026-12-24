@@ -37,7 +37,7 @@ typedef struct {
 #define SPRITE_DEPTH(sprite) ((sprite).r0 + ((sprite).g0 << 8))
 
 // Tile parameter
-#define BG_GROUP (NUM_BG_GROUPS - 1) // index into FieldState.backgroundLayerVisibility, 0 is always visible
+#define BG_GROUP (NUM_BG_GROUPS - 1) // index into FieldState.backgroundGroupStates, 0 is always visible
 #define BG_SEMI_TRANS 0x80
 
 // field_entity.c returns s16; the result is used as s32 here.
@@ -310,7 +310,7 @@ void AddBackgroundToRender(OT_TYPE* ot, SPRT_16* bg1, FieldBgAnimEntry* bgAnim, 
                         depth = SPRITE_DEPTH(bg1[index]);
                         addPrim(&ot[depth], &bg1[index]);
                         addPrim(&ot[depth], &bgDm[index + g_FieldBgSpriteToDrawModeOffset]);
-                    } else if (g_FieldState.backgroundLayerVisibility[group] & bgAnim[index].state) {
+                    } else if (g_FieldState.backgroundGroupStates[group] & bgAnim[index].state) {
                         depth = SPRITE_DEPTH(bg1[index]);
                         addPrim(&ot[depth], &bg1[index]);
                         addPrim(&ot[depth], &bgDm[index + g_FieldBgSpriteToDrawModeOffset]);

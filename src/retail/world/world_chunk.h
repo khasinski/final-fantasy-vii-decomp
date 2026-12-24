@@ -9,12 +9,14 @@ typedef struct WorldTriangle {
     u8 ground; // terrain in the low 5 bits, script above
     u8 uvs[6];
     u8 texture;
-    u8 flags;
+    u8 flags; // bit 0 belongs to the texture, then 5 bits of the region, TRIANGLE_ON_TRACK, tracks of chocobos
 } WorldTriangle; // size: 0xC
+
+#define TRIANGLE_ON_TRACK 0x40 // of WorldTriangle.flags
 
 // Parts of WorldTriangle.ground
 #define TERRAIN(ground) ((ground) & 0x1F)
-#define SCRIPT(ground) ((ground) & 0xE0) // SCRIPT_BLOCKED: only what flies and the submarine get there
+#define SCRIPT(ground) ((ground) & 0xE0) // SCRIPT_BLOCKED: nobody gets off there, except from the Tiny Bronco
 #define SCRIPT_BLOCKED 0xE0
 #define IS_ONE_OF(ground, terrains) (((terrains) >> TERRAIN(ground)) & 1)
 #define TERRAINS_CHOCOBO 0x321B6F83 // of the wild one, a bit for each terrain

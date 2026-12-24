@@ -28,7 +28,8 @@ typedef struct {
     u16 unused; // always 0
 } WorldSpriteKind;
 
-// Index into g_WorldSpriteKinds. The names say where a sprite is used: the numbers left out are used by no code.
+// Index into g_WorldSpriteKinds. The names say where a sprite is used. 20 to 23 are EFFECT_ABOVE_1 to
+// EFFECT_ABOVE_RISING, the other numbers left out are used by no code.
 enum {
     SPRITE_WASH, // of the Highwind low over water
     SPRITE_WASH_MIRRORED,
@@ -63,8 +64,8 @@ enum {
 // Effects that the scripts of the world map start. EFFECT_ABOVE_ is the number of the sprite too.
 enum {
     EFFECT_RING = 1, // moves outwards on the ground
-    EFFECT_THROWN,   // flies up in any direction and falls
-    EFFECT_DRIFTING, // rises behind the actor
+    EFFECT_THROWN,   // flies up near the actor and falls, sideways only along the x axis
+    EFFECT_DRIFTING, // rises behind the actor, then sinks
     EFFECT_FRONT_SMALL,
     EFFECT_FRONT,
     EFFECT_GROWING,
@@ -96,17 +97,18 @@ enum { FRAME_FIRST = 0x80 };
 enum {
     FRAME_GROW = 4,
     FRAME_LIGHT_UP = 8,
-    FRAME_FALL = 12,
+    FRAME_FALL = 12, // jumps up first; no frame has it
     FRAME_FADE_FAST = 16,
     FRAME_FADE = 20,
-    FRAME_PULSE = 24,
+    FRAME_REPEAT = 24, // starts again without end; the size grows to 32
     FRAME_KIND = 0x1C
 };
 
+// An effect which starts again and again at the place of a model
 typedef struct {
-    s8 model;    // which it follows
+    s8 model;
     s8 effect;   // EFFECT_
-    s8 interval; // 0 when it is off
+    s8 interval; // frames, 0 when it is off
     s8 timer;
 } WorldSmoke;
 

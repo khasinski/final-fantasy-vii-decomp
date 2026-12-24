@@ -6,7 +6,7 @@
 
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY);
 
-// The place and size of the palette, the texture pages and the scanlines are only written.
+// The rectangle of the palette, the texture pages and the scanlines are only written.
 u_long* g_MimPaletteData;
 u32 g_MimPaletteBlockSize;
 u16 g_MimPaletteX;
@@ -35,7 +35,7 @@ s32 g_ScanlineAfterDrawSync;
 // Returns nothing, but the code matches only if it is declared to.
 s32 FieldMainLoop(void) {
 #ifndef RETAIL
-    u8 unused[0x100]; // the stack frame of the demo has room for it
+    u8 unused[0x100]; // room in the stack frame, not in the releases after the first
 #endif
     RECT wideTop = {0, 0, 480, 8};
     RECT wideMiddle = {0, 232, 480, 8};
@@ -51,7 +51,7 @@ s32 FieldMainLoop(void) {
     if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         FieldModelLoadAndInit();
     }
-    g_WalkmeshTriangles = (SVECTOR*)(*g_FieldWalkmeshP)->data;
+    g_WalkmeshTriangles = (*g_FieldWalkmeshP)->triangles;
     g_WalkmeshAccesses = (FieldWalkmeshAccess*)(g_WalkmeshTriangles + (*g_FieldWalkmeshP)->triangleCount * 3);
     if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_BATTLE &&
         g_PrevGameState != GAMESTATE_MENU_COMMAND) {
@@ -66,7 +66,7 @@ s32 FieldMainLoop(void) {
     displayDelay = 1;
     g_FieldMoviePlaying = 0;
     g_FieldMovieJustEnded = 0;
-    g_FieldMoviePlayed = 0;
+    g_FieldMovieLoaded = 0;
     g_PlayerSlipDisabled = 0;
     g_FieldPreloadState = PRELOAD_NONE;
 
@@ -134,7 +134,7 @@ s32 FieldMainLoop(void) {
             return;
         }
 #if defined(RETAIL) || defined(RETAIL_JP)
-        if ((g_FieldKeyState & PAD_TRIANGLE) && !g_FieldState.menuDisabled && !g_FieldMoviePlayed &&
+        if ((g_FieldKeyState & PAD_TRIANGLE) && !g_FieldState.menuDisabled && !g_FieldMovieLoaded &&
             !g_FieldMoviePlaying) {
             g_GameState = GAMESTATE_MENU;
             g_FieldState.eventCmd = EVTCMD_PARTY_MENU;
@@ -230,7 +230,7 @@ void FieldLoadMimToVram(s32 unused1, void* mimData) {
     g_MimImage1BlockSize = *data++;
     g_MimImage1X = *data;
     g_MimImage1Y = *data++ >> 16;
-    g_MimImage1Width = *(u16*)data * 2;
+    g_MimImage1Width = (u16)*data * 2;
     g_MimImage1Height = *data++ >> 16;
     g_MimImage1Data = data;
     data += g_MimImage1BlockSize / 4 - 3;
@@ -238,11 +238,11 @@ void FieldLoadMimToVram(s32 unused1, void* mimData) {
     g_MimImage2BlockSize = *data++;
     g_MimImage2X = *data;
     g_MimImage2Y = *data++ >> 16;
-    g_MimImage2Width = *(u16*)data * 2;
+    g_MimImage2Width = (u16)*data * 2;
     g_MimImage2Height = *data++ >> 16;
     g_MimImage2Data = data;
 
-    setRECT(&rect, 0, 480, 256, 16);
+    setRECT(&rect, 0, PALETTE_VRAM_Y, 256, 16);
     DrawSync(0);
     LoadImage(&rect, g_MimPaletteData);
     DrawSync(0);
@@ -256,6 +256,7 @@ void FieldLoadMimToVram(s32 unused1, void* mimData) {
     DrawSync(0);
 }
 
+// The parameters are not used.
 static u32 FieldButtonsUpdate(s16* scrollX, s16* scrollY) {
     FieldState* state = &g_FieldState;
 

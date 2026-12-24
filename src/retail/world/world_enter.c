@@ -10,7 +10,7 @@
 #endif
 #define TERRAINS_BRONCO_STOPS 0x70
 #define TERRAINS_BUGGY_STOPS 0x221B0F83
-#define ANIMATION_CHOCOBO_LEAVES 2
+#define ANIMATION_ON_CHOCOBO 2 // of the rider who gets off, until the script changes it
 
 #define NUM_STORED_MODELS 8
 
@@ -18,7 +18,7 @@ extern u8 g_WorldStoredModels[NUM_STORED_MODELS]; // of the player before gettin
 extern u8* g_WorldStoredModelsEnd;
 extern s32 g_WorldBroncoFlies;
 extern s32 g_WorldEnterState;
-extern s32 g_WorldEnterDelay;
+extern s32 g_WorldEnterDelay; // always 0
 extern s32 g_WorldEnterHeld; // frames for which the button is held
 
 void WorldSetBoarding(s32 boarding);
@@ -50,7 +50,8 @@ void WorldPlayerEnterInit(void) {
     g_WorldEnterHeld = 0;
 }
 
-// Moves the player away from the vehicle, to the side unless it is a ship. No distance: a usual one
+// Moves the player away from the vehicle: 300 to the side, or forward from the Tiny Bronco and the submarine.
+// Only these use the distance, 0 is a usual one
 void WmMovePcEntityByDistance(s32 distance) {
     SVECTOR step;
     s32 model;
@@ -87,7 +88,7 @@ void WmScriptSetFirstToStoreStack(u8 model) { g_WorldStoredModels[0] = model; }
 
 s32 WmScriptIsDataInStoreStack(void) { return g_WorldStoredModels < g_WorldStoredModelsEnd; }
 
-// Gets on the active actor
+// Gets on the active actor, or takes off with the Tiny Bronco
 void WorldPlayerBoard(void) {
     VECTOR position;
 
@@ -228,7 +229,7 @@ void WorldPlayerEnter(s32 active) {
                         if (model < MODEL_FIRST_CHOCOBO) {
                             WmSetActiveEntityAsPcEntity();
                         }
-                        WmSetActiveEntityAnimId(ANIMATION_CHOCOBO_LEAVES);
+                        WmSetActiveEntityAnimId(ANIMATION_ON_CHOCOBO);
                         WmSetActiveEntityDirectionAndRot(direction);
                         PlayMusicTrack(MUSIC_OVERWORLD);
                         WorldSetInputOn(0, INPUT_OFF_CHOCOBO);
@@ -241,9 +242,9 @@ void WorldPlayerEnter(s32 active) {
                         WorldStoreChocoboPosition(&position);
                     } else {
                         WmInsertInEntityStructList();
-                        rider = WmScriptPopFromStoreStack() & 0xFF;
+                        rider = WmScriptPopFromStoreStack();
                         if (WorldModelIsChocobo(rider)) {
-                            WmInitActiveEntityStruct(WmScriptGetTopFromStoreStack() & 0xFF);
+                            WmInitActiveEntityStruct(WmScriptGetTopFromStoreStack());
                             WmSetActiveEntityAsPcEntity();
                             WmInsertInEntityStructList();
                             WmInitActiveEntityStruct(rider);

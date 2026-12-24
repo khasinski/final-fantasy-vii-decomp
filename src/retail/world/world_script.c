@@ -5,7 +5,7 @@
 
 enum {
     SCRIPT_ADD_ACTOR = 0x300,
-    SCRIPT_SELECT_PLAYER = 0x302,
+    SCRIPT_SET_PLAYER = 0x302, // the active actor becomes the player
     SCRIPT_SET_SPEED = 0x303,
     SCRIPT_SET_DIRECTION = 0x304,
     SCRIPT_SET_WAIT = 0x305,
@@ -39,7 +39,7 @@ enum {
     SCRIPT_SHOW_MESSAGE = 0x325,
     SCRIPT_SHOW_QUESTION = 0x326,
     SCRIPT_WAIT_ANSWER = 0x327,
-    SCRIPT_SET_FACING = 0x328,
+    SCRIPT_SET_WALK_DIRECTION = 0x328, // the actor looks where it did
     SCRIPT_SET_CAMERA_TILT_SPEED = 0x329,
     SCRIPT_SET_CAMERA_ZOOM_SPEED = 0x32A,
     SCRIPT_SET_ENCOUNTERS = 0x32B,
@@ -49,7 +49,7 @@ enum {
     SCRIPT_SET_CAMERA_ANGLE = 0x32F,
     SCRIPT_SELECT_ACTOR = 0x330,
     SCRIPT_GET_OFF = 0x331,
-    SCRIPT_START_TRACK_EVENT = 0x332,
+    SCRIPT_SEND_CHOCOBO_AWAY = 0x332,
     SCRIPT_FACE_ACTOR = 0x333,
     SCRIPT_WAIT_CALLED = 0x334,
     SCRIPT_LEAVE_VEHICLE = 0x335,
@@ -57,7 +57,7 @@ enum {
     SCRIPT_SET_BRONCO_FLIES = 0x337,
     SCRIPT_SHOW_ACTOR = 0x338,
     SCRIPT_HIDE_ACTOR = 0x339,
-    SCRIPT_SET_FALL_SPEED = 0x33A,
+    SCRIPT_SET_RISE_SPEED = 0x33A,
     SCRIPT_FADE_OUT = 0x33B,
     SCRIPT_LEAVE_UNDERWATER = 0x33C,
     SCRIPT_REQUEST_FIELD = 0x33D,
@@ -104,7 +104,7 @@ void WorldPlaySound(u32 sound);
 void WorldZolomStart(void);
 void WorldStartCountdown(s32 seconds);
 void WorldEnterField(s32 field);
-void WmRequestFieldLoad(s32 field);
+void WorldRestartFromField(s32 field);
 void WmSetCamViewAndMode(s32 view);
 void WorldPlayerLeaveVehicle(void);
 void WorldTrackSetEvent(s32 event);
@@ -160,7 +160,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->riding = actor;
         g_WorldActiveActor->flags |= ACTOR_VISIBLE;
         break;
-    case SCRIPT_SELECT_PLAYER:
+    case SCRIPT_SET_PLAYER:
         WmSetActiveEntityAsPcEntity();
         WorldSetPlayerDirection(g_WorldPlayer->direction);
         break;
@@ -182,13 +182,13 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->flags &= ~ACTOR_FAST;
         break;
     case SCRIPT_SET_DIRECTION:
-        g_WorldActiveActor->facing = g_WorldActiveActor->direction = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
+        g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
         if (g_WorldActiveActor == g_WorldPlayer) {
             WorldSetPlayerDirection(g_WorldActiveActor->direction);
         }
         break;
-    case SCRIPT_SET_FACING:
-        g_WorldActiveActor->facing = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
+    case SCRIPT_SET_WALK_DIRECTION:
+        g_WorldActiveActor->walkDirection = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
         break;
     case SCRIPT_FACE_ACTOR:
         actor = g_WorldActiveActor;
@@ -208,7 +208,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_FACE_POINT:
         value = WmScriptPopStack();
         if (value >= 0 && value < NUM_WORLD_POINTS) {
-            g_WorldActiveActor->facing = g_WorldActiveActor->direction =
+            g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction =
                 WmGetRotBetweenPoints(&g_WorldActiveActor->pos, &g_WorldScriptPoints[value]);
         }
         break;
@@ -263,8 +263,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_SET_OFFSET:
         g_WorldActiveActor->offsetY = WmScriptPopStack();
         break;
-    case SCRIPT_SET_FALL_SPEED:
-        g_WorldActiveActor->fallSpeed = WmScriptPopStack();
+    case SCRIPT_SET_RISE_SPEED:
+        g_WorldActiveActor->riseSpeed = WmScriptPopStack();
         g_WorldActiveActor->flags |= ACTOR_FLIES;
         break;
     case SCRIPT_SET_HEIGHT:
@@ -372,7 +372,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         WorldEnterField((WmScriptPopStack() << 8) | second);
         break;
     case SCRIPT_REQUEST_FIELD:
-        WmRequestFieldLoad(WmScriptPopStack());
+        WorldRestartFromField(WmScriptPopStack());
         break;
     case SCRIPT_SET_MAP_VIEW:
         WmSetCamViewAndMode(WmScriptPopStack());
@@ -396,7 +396,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             g_WorldActiveActor->flags |= ACTOR_IGNORED;
         }
         break;
-    case SCRIPT_START_TRACK_EVENT:
+    case SCRIPT_SEND_CHOCOBO_AWAY:
         g_WorldActiveActor->flags |= ACTOR_IGNORED;
         WorldTrackSetEvent(TRACK_EVENT_CHOCOBO);
         break;
@@ -409,13 +409,13 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         WmApplyModelLightingById(MODEL_CHOCOBO, value);
         break;
     case SCRIPT_SET_SUBMARINE_COLOR:
-        WmApplyModelLightingById(MODEL_SUBMARINE, WmScriptPopStack() + 5);
+        WmApplyModelLightingById(MODEL_SUBMARINE, WmScriptPopStack() + 5); // after those of the chocobos
         break;
     case SCRIPT_FACE_LIGHT:
         if (g_WorldActiveActor != NULL) {
             WorldLightSelect(WmScriptPopStack(), -1);
             WmGetPosFromActiveEntity(&position);
-            g_WorldActiveActor->facing = g_WorldActiveActor->direction = g_WorldActiveActor->angle =
+            g_WorldActiveActor->walkDirection = g_WorldActiveActor->direction = g_WorldActiveActor->angle =
                 WorldGetDirectionToLight(&position);
             g_WorldActiveActor->turn = 0;
         }
@@ -443,7 +443,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_PLAY_MUSIC:
         WorldSetMusicForced(1);
         value = WmScriptPopStack();
-        PlayMusicTrack(value);
+        PlayMusicTrack(value); // Bug: 0 reads the word before g_WorldMusicTracks, but no script passes it
         if (value) {
             WorldSetMusicForced(0);
         }
@@ -470,6 +470,8 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         second = WmScriptPopStack();
         WmDialogSetAskToShowForId0(WmScriptPopStack(), second, third);
         break;
+    // Bug: the next four move the script of the active actor back, not the running one. They differ only when the
+    // script has selected another actor in the same frame
     case SCRIPT_WAIT_ANSWER:
         if (WmDialogGetAskResult() < 0 && !g_WorldScriptSkipsWaits) {
             g_WorldActiveActor->script--;
@@ -536,10 +538,10 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
             speed <<= 4;
         }
         step.vz = speed;
-        WmRotateVectorByYAngle(&step, g_WorldActiveActor->facing);
+        WmRotateVectorByYAngle(&step, g_WorldActiveActor->walkDirection);
         WmMoveActiveEntity(step.vx, step.vz);
         g_WorldActiveActor->offsetY -= g_WorldActiveActor->sinkSpeed;
-        g_WorldActiveActor->pos.vy += g_WorldActiveActor->fallSpeed;
+        g_WorldActiveActor->pos.vy += g_WorldActiveActor->riseSpeed;
         return g_WorldScriptActor->waitFrames != 0;
     }
     return 0;

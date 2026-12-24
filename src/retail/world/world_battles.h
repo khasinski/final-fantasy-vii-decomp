@@ -10,7 +10,7 @@
 #define RARITY(on, rarity) ((rarity) << 8 | (on)) // the higher, the longer it takes until a battle
 
 typedef struct {
-    u16 level; // highest one of the leader for this battle
+    u16 level; // of Cloud, the highest one for this battle
     u16 scene;
 } WorldYuffieBattle;
 
@@ -21,11 +21,11 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ u16 rarity; // RARITY
-    /* 0x02 */ u16 normal[6];
-    /* 0x0E */ u16 backAttack[2];
+    /* 0x02 */ u16 normal[6];     // SCENE, also those below
+    /* 0x0E */ u16 backAttack[2]; // half the chance with a mastered Pre-emptive, also for the pincer
     /* 0x12 */ u16 sideAttack;
     /* 0x14 */ u16 pincer;
-    /* 0x16 */ u16 chocobo[4];
+    /* 0x16 */ u16 chocobo[4]; // out of 64 with a g_ChocoboRate of 16, the chances grow with it
     /* 0x1E */ u16 unused;
 } WorldBattles; // size: 0x20
 

@@ -185,7 +185,6 @@ static void SysMenuDrawLine(s16 x0, s16 y0, s16 x1, s16 y1, s16 isYellow) {
 }
 
 #define DIALOG_TEXT_X 8
-#define DIALOG_LINE_HEIGHT 16
 
 // Draws dialog text and returns the y of its last line.
 #ifdef MENU_LOCALIZED

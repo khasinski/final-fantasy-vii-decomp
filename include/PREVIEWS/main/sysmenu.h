@@ -53,6 +53,8 @@ enum {
     TEXT_ATTR_FIXED_PITCH = 0xE9,
 };
 
+#define DIALOG_LINE_HEIGHT 16
+
 // First glyph of each font page in g_FontWidths.
 #define FONT_PAGE1_GLYPHS 231
 #define FONT_PAGE2_GLYPHS 441
@@ -80,6 +82,8 @@ enum {
 #define MENU_TPAGE_Y 256
 #define MENU_CLUT_X 256
 #define MENU_CLUT_Y 480
+
+extern u8* g_MenuTutorial; // tutorial script of the map that the menu runs
 
 // menuwin.c
 void SysMenuDrawColoredRect(RECT* rect, u8 r, u8 g, u8 b);

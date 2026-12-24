@@ -2,8 +2,8 @@
 #include "world_private.h"
 #include <psxsdk/inline_o.h>
 
-#define TILT_ON 0x80
-#define TILT_DELAY 15
+#define TILT_ON 0x80 // of the average, which reaches 256
+#define TILT_DELAY 15 // frames
 #define TILT_STEP 5
 #define TILT_MAX 350
 #define RISE_MAX 256
@@ -16,7 +16,7 @@ extern s32 g_WorldTiltAverage;
 extern s32 g_WorldTiltDelay;
 extern s32 g_WorldTiltFrames;
 
-void WmSetPcEntityYAndMarkMoved(s32 y);
+void WorldPlayerSetY(s32 y);
 
 void WorldSetPlayerDirection(s16 direction) {
     g_WorldPlayerDirection = direction - HALF_TURN + g_WorldCameraTargetAngle;
@@ -24,7 +24,7 @@ void WorldSetPlayerDirection(s16 direction) {
 
 s32 WorldInputHasNoDelay(void) { return !g_WorldInputDelay; }
 
-// The camera, its distance and the fog follow the height of the vehicle
+// The middle of the screen, the distances of the screen and the camera, and the fog follow the height of the vehicle
 void UpdateFogRanges(void) {
     s32 level;
 
@@ -41,16 +41,16 @@ void UpdateFogRanges(void) {
 
 s32 WorldGetFogDistance(void) { return g_WorldFogDistance; }
 
-// Moves the camera while the player boards a vehicle or leaves it, and returns its pitch
+// Moves the vehicle and the camera while it takes off or lands. Returns the pitch of the camera
 s16 WmUpdateCameraTransition(void) {
     VECTOR position;
-    VECTOR ground;
+    VECTOR previous;
     s32 step;
     s32 rate;
-    s32 y;
+    s32 ground;
     s32 target;
     s32 view;
-    s32 height;
+    s32 pitch;
     s32 distance;
     s32 nextPitch;
     s32 nextDistance;
@@ -83,15 +83,15 @@ s16 WmUpdateCameraTransition(void) {
             }
             UpdateFogRanges();
             WmGetPosFromPcEntity(&position);
-            WmGetPos2FromPcEntity(&ground);
-            y = WmGetPcEntityOriginalY();
+            WmGetPos2FromPcEntity(&previous);
+            ground = WmGetPcEntityOriginalY();
             if (g_WorldBoarding > 0) {
                 target = g_WorldFlightCeiling;
             } else {
-                target = ground.vy;
+                target = previous.vy;
             }
-            target = ((target - y) * g_WorldRise) >> 8;
-            WmSetPcEntityYAndMarkMoved(y + target);
+            target = ((target - ground) * g_WorldRise) >> 8;
+            WorldPlayerSetY(ground + target);
             if ((u32)g_WorldCameraPreviousView < VIEW_BEHIND) {
                 g_WorldCameraTargetAngle = (g_WorldRise * g_WorldBoardingAngle) >> 8;
             }
@@ -108,14 +108,14 @@ s16 WmUpdateCameraTransition(void) {
     } else {
         view = VIEW_HIGH;
     }
-    height = g_WorldCameraTransitionPitch;
-    if (height == 0) {
-        height = g_WorldCameraPitches[view] + g_WorldCameraTilt;
+    pitch = g_WorldCameraTransitionPitch;
+    if (pitch == 0) {
+        pitch = g_WorldCameraPitches[view] + g_WorldCameraTilt;
     }
     if (g_WorldFrameSteps == 1) {
-        nextPitch = ((g_WorldCameraPitch * 7) + height) >> 3;
+        nextPitch = ((g_WorldCameraPitch * 7) + pitch) >> 3;
     } else {
-        nextPitch = ((g_WorldCameraPitch * 3) + height) >> 2;
+        nextPitch = ((g_WorldCameraPitch * 3) + pitch) >> 2;
     }
     distance = g_WorldCameraTransitionDistance;
     g_WorldCameraPitch = nextPitch;
@@ -128,14 +128,16 @@ s16 WmUpdateCameraTransition(void) {
         nextDistance = ((g_WorldCameraDistance * 3) + distance) >> 2;
     }
     g_WorldCameraDistance = nextDistance;
-    return ((((g_WorldGroundHeight >> 5) + 1750) * g_WorldRise) + ((RISE_MAX - g_WorldRise) * g_WorldCameraPitch)) >> 8;
+    return ((((g_WorldCameraTargetHeight >> 5) + 1750) * g_WorldRise) +
+            ((RISE_MAX - g_WorldRise) * g_WorldCameraPitch)) >> 8;
 }
 
 void WorldSetBoarding(s32 direction) { g_WorldBoarding = direction; }
 
 s32 WorldGetBoarding(void) { return g_WorldBoarding; }
 
-// Puts the position of the model into its matrix
+// Makes the matrix of a model from its position and rotation. The player is drawn twice as near for
+// g_WorldSkippedBattleFrames
 void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer) {
     MATRIX local;
     VECTOR trans;
@@ -148,12 +150,12 @@ void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, 
     RotMatrixY(rotation->vy, &local);
     MulMatrix0(&g_WorldViewRotation, &local, m);
     SetRotMatrix(&g_WorldViewRotation);
-    if (g_WorldDanceSteps > 0 && isPlayer) {
+    if (g_WorldSkippedBattleFrames > 0 && isPlayer) {
         trans.vx = g_WorldViewOffset.t[0] / 8;
         trans.vy = g_WorldViewOffset.t[1] / 8;
         trans.vz = g_WorldViewOffset.t[2] / 8;
-        g_WorldDanceSteps--;
-        if (g_WorldDanceSteps == 0) {
+        g_WorldSkippedBattleFrames--;
+        if (g_WorldSkippedBattleFrames == 0) {
             PlayMusicTrack(g_WorldPreviousMusic);
         }
     } else {
@@ -173,7 +175,8 @@ void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, 
     TransMatrix(m, &trans);
 }
 
-// Tilts the camera when the input (set by WorldDrawTriangles in world_terrain_draw.s) has been on for a while, and back when it is off
+// Tilts the camera when the ground hides the player for a while, and back when it does not. WorldDrawTriangles sets the
+// input for a near triangle across the middle of the screen
 void WorldCameraUpdateTilt(void) {
     if (g_WorldState == WORLD_STATE_RUNNING && g_WorldMapId != WORLD_MAP_UNDERWATER) {
         g_WorldTiltAverage = (g_WorldTiltAverage * 7 + (g_WorldTiltInput << 8)) >> 3;

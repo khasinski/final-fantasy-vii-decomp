@@ -1,9 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The sprites of the Midgar Zolom.
+// The Midgar Zolom: its way through the marsh, its sprites and the bite.
 #include "world_chunk.h"
 
 #define NUM_SEGMENTS 12
-#define SEGMENT_SIZE 15
+#define SEGMENT_SIZE 15 // from the first to the last texel of a picture
 
 typedef struct {
     u16 x;
@@ -23,21 +23,22 @@ extern s16 g_WorldZolomAngle;
 extern POLY_FT4 g_WorldZolomPrims[2][NUM_SEGMENTS];
 extern s16 g_WorldZolomTurnFrames;
 extern s16 g_WorldZolomTurn;
-extern s32 g_WorldZolomHit;
+extern s32 g_WorldZolomHit; // the head is over the marsh
 extern s32 g_WorldZolomActive;
 extern s32 g_WorldZolomSide; // of the marsh, on which the player came in: 1 for the larger x
 extern WorldStoredTriangle g_WorldZolomTriangles[NUM_STORED_TRIANGLES];
 
-#define MARSH_MIDDLE 0x23A97
 #define MARSH_MIDDLE_X 0x36000
+#define MARSH_MIDDLE_Z 0x23A97
 
-extern s32 g_WorldPlayerTerrain;
+extern s32 g_WorldPlayerTerrain; // of the last frame
 extern s32 g_WorldPlayerModel;
 
 s32 IsChunkLoaded(s16 x, s16 z);
 void WmDrawGroundQuad(s16 halfX, s16 halfZ, s16 y, s16 angle, POLY_FT4* prim, s32 offsetY);
 
-// Four frames for the head, four for the tail and one for all segments between them
+// The first segment is the end of the tail, the last one is the head. Four pictures for the tail
+// and four for the head; the segments between them all have the first one of the head
 void WorldZolomInit(void) {
     s32 i;
     s32 j;
@@ -70,7 +71,7 @@ void WorldZolomReset(void) {
     WorldZolomPoint* point;
 
     WmGetPosFromPcEntity(&position);
-    if (position.vz <= MARSH_MIDDLE) {
+    if (position.vz <= MARSH_MIDDLE_Z) {
         for (point = g_WorldZolomTrail; point < &g_WorldZolomTrail[TRAIL_SIZE]; point++) {
             point->x = 8200;
             point->z = 25400;
@@ -185,7 +186,7 @@ void WmDrawZolomSegments(void) {
             point -= TRAIL_SIZE;
         }
         if (IsChunkLoaded((point->x >> CHUNK_SHIFT) + (MAP_X >> CHUNK_SHIFT),
-                          (point->z >> CHUNK_SHIFT) | (MAP_Z >> CHUNK_SHIFT))) {
+                          (point->z >> CHUNK_SHIFT) + (MAP_Z >> CHUNK_SHIFT))) {
             origin = camera.vx - MAP_X;
             distance = point->x - origin;
             if (distance >= -DRAW_DISTANCE && distance <= DRAW_DISTANCE) {
@@ -217,8 +218,8 @@ void UpdateZolomGroundHeight(WorldChunk* chunk) {
     position.vz = g_WorldZolomHead->z + MAP_Z;
     WmExtractLoopCoordsTopBottomParts(&position, &inChunk, &chunkX, &chunkZ);
     if (chunkX == chunk->x && chunkZ == chunk->z) {
-        hit =
-            WorldFindTriangle(chunk, &inChunk, g_WorldZolomTriangles, &g_WorldZolomHead->height, 0, NULL, MODEL_ZOLOM);
+        hit = WorldFindTriangle(chunk, &inChunk, g_WorldZolomTriangles, &g_WorldZolomHead->height, NULL, NULL,
+                                MODEL_ZOLOM);
         g_WorldZolomHit = hit;
         if (hit == 0) {
             g_WorldZolomHead->height = 0;
@@ -233,7 +234,7 @@ void WmUpdateZolom(void) {
 
     WmGetPosFromPcEntity(&position);
     if (WorldZolomIsNear()) {
-        if (g_WorldZolomHit == 0) { // outside the marsh
+        if (g_WorldZolomHit == 0) { // outside the marsh, it goes back
             g_WorldZolomHead->x = (g_WorldZolomHead->x * 63 + 10000) >> 6;
             g_WorldZolomHead->z = (g_WorldZolomHead->z * 63 + 15000) >> 6;
             g_WorldZolomAngle = g_WorldZolomHead->angle + HALF_TURN;
@@ -249,7 +250,7 @@ void WmUpdateZolom(void) {
         }
         WmDrawZolomSegments();
     }
-    terrain = WmGetPcEntityTerrainId() & 0x1F;
+    terrain = TERRAIN(WmGetPcEntityTerrainId());
     model = WmGetModelIdFromPcEntity();
     if (model != g_WorldPlayerModel) {
         terrain = g_WorldPlayerTerrain;

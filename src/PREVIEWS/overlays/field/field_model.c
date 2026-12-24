@@ -127,6 +127,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
 
     fileInfo = FIELD_MODEL_SCRATCH->globalModels;
     file = data;
+    // The first byte: read the file named in the scratchpad; 0 = data is that file already
     if (*(u8*)options) {
         SysCdromStartLoadLzs(fileInfo->loc, fileInfo->len, (u_long*)file, NULL);
         while (SystemCdromReadChain()) {
@@ -235,7 +236,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             if (models->models[modelId].textureFaceId < NUM_FACES) {
                 setRECT(&rect, 320, 480 + modelId, 16, 1);
                 LoadImage(&rect, (u_long*)((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
-                                           models->models[modelId].textureFaceId * 32));
+                                           models->models[modelId].textureFaceId * FACE_PALETTE_SIZE));
                 params[0] = 0;
                 params[1] = 0;
                 params[2] = 0;
@@ -273,15 +274,15 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);
             KAWAI_WRITE_S16(params, 4, 0);
-            params[6] = 1;
-            KawaiSetColorToModelPkts(&models->models[modelId], params);
+            params[6] = KAWAI_LIGHT_ALL;
+            KawaiAddColorToModel(&models->models[modelId], params);
             bufferIndex = &g_FieldPrimitiveBufferIndex;
             *bufferIndex ^= 1;
             KAWAI_WRITE_S16(params, 0, 0);
             KAWAI_WRITE_S16(params, 2, 0);
             KAWAI_WRITE_S16(params, 4, 0);
-            params[6] = 1;
-            KawaiSetColorToModelPkts(&models->models[modelId], params);
+            params[6] = KAWAI_LIGHT_ALL;
+            KawaiAddColorToModel(&models->models[modelId], params);
             *bufferIndex ^= 1;
         }
     }
@@ -327,8 +328,8 @@ static void FieldModelBsxTdbModify(void* data) {
             case TDB_FACE_PALETTE:
                 if (entries[i].target.index < g_FieldFaceTextureData->paletteCount) {
                     memcpy((u8*)g_FieldFaceTextureData + g_FieldFaceTextureData->palettesOffset +
-                               entries[i].target.index * 32,
-                           (u8*)data + entries[i].sourceOffset, 32);
+                               entries[i].target.index * FACE_PALETTE_SIZE,
+                           (u8*)data + entries[i].sourceOffset, FACE_PALETTE_SIZE);
                 }
                 break;
             case TDB_VRAM:
@@ -439,7 +440,7 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
     u32 (*animationDst)[4];
 
     if (entry->used) {
-        globalModelId = (s8)entry->globalModelId;
+        globalModelId = entry->globalModelId;
         if (globalModelId >= GLOBAL_MODEL_CLOUD && globalModelId <= GLOBAL_MODEL_VINCENT) {
             if (!entry->globalModelLoaded) {
                 switch (globalModelId) {
@@ -474,7 +475,7 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
                 while (SystemCdromReadChain()) {
                 }
                 for (i = 0; i < header->modelCount; i++) {
-                    if ((s8)loader[i].globalModelId == globalModelId) {
+                    if (loader[i].globalModelId == globalModelId) {
                         loader[i].globalModelLoaded = 1;
                     }
                 }
@@ -518,8 +519,9 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
                 return (u8*)source;
             }
             for (existingIndex = 0; existingIndex < modelIndex; existingIndex++) {
-                if ((s8)loader[existingIndex].globalModelId == globalModelId) {
+                if (loader[existingIndex].globalModelId == globalModelId) {
                     model = &models->models[loader[modelIndex].modelEntryIndex];
+                    // Bug: this should be the modelEntryIndex, which is lower if a model before it is not used.
                     source = &models->models[existingIndex];
                     bones = (u32*)model->modelData;
                     copyCount = source->boneCount;

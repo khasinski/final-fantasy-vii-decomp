@@ -166,7 +166,7 @@ static void FieldInitDefaultValues(void) {
         g_pFieldEntity[i].ActionState = ACTION_START;
     }
     for (i = 0; i < NUM_BG_GROUPS; i++) {
-        g_pFieldState->backgroundLayerVisibility[i] = 0;
+        g_pFieldState->backgroundGroupStates[i] = 0;
     }
 }
 

@@ -4,7 +4,7 @@
 
 #define NUM_SAVED_ACTORS 6
 #define FIRST_GROUND_EVENT 3
-#define GROUND_BLOCKED 7
+#define GROUND_BLOCKED 7 // SCRIPT_BLOCKED of the triangle, shifted down
 
 extern u8 g_WorldSavedSlots[]; // of the models
 extern s32 g_WorldMutex;       // a bit for each kind of loading
@@ -143,7 +143,7 @@ void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
         actor->turn = 0;
         actor->direction = direction;
         actor->angle = direction;
-        actor->facing = direction;
+        actor->walkDirection = direction;
     }
 }
 

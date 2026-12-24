@@ -5,7 +5,7 @@ typedef struct {
     u32 offset; // of the first frame
     u16 size;   // of one frame
     u8 frames;
-    u8 speed; // vertical syncs per frame
+    u8 duration; // of one frame, in vertical syncs
 } WorldTextureAnimation;
 
 typedef struct {
@@ -13,9 +13,15 @@ typedef struct {
     WorldTextureAnimation items[1];
 } WorldTextureAnimations;
 
+typedef struct {
+    u32 size; // in bytes, with this header
+    RECT rect;
+    u_long data[1];
+} WorldImage;
+
 #define SCREEN_CENTER_X 160
 
-extern u8 g_WorldKawaiParam0;
+extern u8 g_WorldKawaiParam0; // only written
 extern OT_TYPE* g_WorldKawaiOt;
 
 void WmSetRenderBuffers(void);
@@ -62,7 +68,7 @@ void WmPrepareForRender(void) {
 void WmRenderAll(s16 frames) {
     s32 far = WORLD_OT_FAR;
     u32 i;
-    u32* image;
+    WorldImage* image;
     s32 skip;
     u32* base;
     WorldTextureAnimation* animation;
@@ -75,12 +81,12 @@ void WmRenderAll(s16 frames) {
     VSync(1);
     animation = g_WorldTextureAnimations.items;
     for (i = 0; i < g_WorldTextureAnimations.count; i++) {
-        skip = (animation->size >> 2) * (VSync(-1) / animation->speed % animation->frames);
+        skip = (animation->size >> 2) * (VSync(-1) / animation->duration % animation->frames);
         base = (u32*)&g_WorldTextureAnimations + skip;
         // Offsets are in bytes; adding a word index to the pointer gives another order of instructions
-        image = (u32*)((animation->offset >> 2) * 4 + (u32)base);
+        image = (WorldImage*)((animation->offset >> 2) * 4 + (u32)base);
         animation++;
-        LoadImage((RECT*)(image + 1), (u_long*)(image + 3));
+        LoadImage(&image->rect, image->data);
     }
     DrawSync(0);
     VSync(frames - (frames == 1));

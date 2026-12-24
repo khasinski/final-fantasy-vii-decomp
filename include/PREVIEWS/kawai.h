@@ -20,7 +20,7 @@ typedef enum {
     KAWAI_POINT_LIGHT,
 } KawaiType;
 
-// Last parameter of the effects that go through the parts of a model: also the packets that are in no ordering table.
+// Last parameter of KAWAI_COLOR, KAWAI_COLOR_FADE and KawaiLightModel: also the packets that are in no ordering table.
 #define KAWAI_LIGHT_ALL 1
 
 // What the bone transforms apply besides the rotation of the bones, taken from the first word of the scratchpad.

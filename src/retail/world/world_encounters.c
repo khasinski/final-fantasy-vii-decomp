@@ -3,18 +3,18 @@
 #include "world_battles.h"
 #include <battle/battle.h>
 #include <savevars.h>
+#include <main/sysmenu.h>
 
 #define SCENE_MASK 0x3FF
 #define PLACE_NAME (0x300 + BANK4_PLACE_NAME) // from the first memory bank
-#define PLACE_NAME_LENGTH 24
-#define MODELS_WITH_BATTLES (1 << MODEL_CLOUD | 1 << MODEL_TIFA | 1 << MODEL_CID | 1 << MODEL_BUGGY)
+#define MODELS_WITH_BATTLES (CHARACTER_MASK | 1 << MODEL_BUGGY)
 #define SAVED_RATING Savemap.memory_bank_4[0xFC]
 #define LAST_BATTLE (*(u16*)&Savemap.memory_bank_4[0xB4])
-extern s32 g_WorldBattleSteps;  // negative for a while after entering
+extern s32 g_WorldBattleSteps;  // frames of movement since the last check, negative for a while after entering
 extern s32 g_WorldBattleDanger; // grows until there is a battle
 extern s32 g_WorldEncountersOn;
 
-s32 SysGetPartyLevel(s32 member);
+s32 SysGetCloudLevel(s32 unused); // always the level of Cloud, even when somebody else leads
 u32 WmGetPcEntityWalkmeshFlag(void);
 void WmSetPcEntityPos(VECTOR* position);
 u8* WorldGetAreaName(s16 area);
@@ -28,7 +28,7 @@ void CopyAreaName(s16 area) {
     u8 character;
 
     from = WorldGetAreaName(area);
-    terminator = 0xFF;
+    terminator = TEXT_END;
     // memory_bank_4 gives other code
     bank = Savemap.memory_bank_1;
     to = bank + PLACE_NAME;
@@ -36,7 +36,7 @@ void CopyAreaName(s16 area) {
     do {
         character = *from++;
         *to++ = character;
-    } while (character != terminator && (s32)to < (s32)end);
+    } while (character != terminator && (s32)to < (s32)end); // pointers would compare unsigned
 }
 
 void WorldSetChocoboRating(s32 rating) { SAVED_RATING = rating; }
@@ -65,7 +65,8 @@ s32 WorldGetPreemptiveRate(void) {
     return rate;
 }
 
-s32 WorldHasLessBackAttacks(void) { return g_PreemptiveRate >> 7; }
+// Also fewer pincer attacks
+s32 WorldHasLessBackAttacks(void) { return PREEMPTIVE_MASTERED(g_PreemptiveRate); }
 
 s32 WorldGetChocoboRate(void) { return g_ChocoboRate; }
 
@@ -97,6 +98,8 @@ void WorldEncounterDelay(void) { g_WorldBattleSteps = -30; }
 
 void WorldSetEncounters(s32 on) { g_WorldEncountersOn = on; }
 
+// Returns the scene with the flags of WORLD_BATTLE_ (main_private.h), or -1. The sums of the chances also hold the
+// numbers of the scenes, so each chance is a little higher, by less than 1 of 64
 s32 WorldSelectBattle(void) {
     WorldBattles* set;
     s32 terrain;
@@ -146,14 +149,14 @@ s32 WorldSelectBattle(void) {
         rarity = set->rarity >> 8;
         if (rarity) {
             g_WorldBattleDanger += (WorldGetEncounterRate() << 10) / rarity;
-        } else {
+        } else { // no battles here, but the first check on a terrain with some may well start one
             g_WorldBattleDanger += 0x7FFF;
         }
         if (WmRandom() < g_WorldBattleDanger >> 8 && (set->rarity & 1)) {
             if (WmRandom() < g_WorldYuffieChances[region] &&
                 (WmGetPcEntityTerrainId() == TERRAIN_FOREST || WmGetPcEntityTerrainId() == TERRAIN_JUNGLE) &&
                 WorldCanMeetYuffie()) {
-                level = SysGetPartyLevel(0);
+                level = SysGetCloudLevel(0);
                 for (i = 0; i < LEN(g_WorldYuffieBattles); i++) {
                     if (level <= g_WorldYuffieBattles[i].level) {
                         break;

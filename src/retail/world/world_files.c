@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Where the files of the world map are on the disc.
+// Where the files of the world map are on the disc: sector and size of each.
 #include "world_private.h"
 #include "retail_files.h"
 

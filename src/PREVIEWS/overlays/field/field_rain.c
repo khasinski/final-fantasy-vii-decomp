@@ -5,11 +5,11 @@
 #include "field/field_private.h"
 
 typedef struct {
-    SVECTOR p1;
+    SVECTOR p1; // upper end
     SVECTOR p2;
-    s16 wait;
-    s16 rndSeed;
-    s16 z;
+    s16 framesLeft;  // of the fall; gives the height too
+    s16 randomIndex; // in g_RandomTable
+    s16 z;           // height of p2 when no frames are left
     s16 render;
 } FieldRain;
 
@@ -22,8 +22,8 @@ void FieldRainInit(FieldRenderData* renderData) {
 
     for (i = 0; i < LEN(g_FieldRain); i++) {
         g_FieldRain[i].render = 0;
-        g_FieldRain[i].rndSeed = i * 4;
-        g_FieldRain[i].wait = i % 8;
+        g_FieldRain[i].randomIndex = i * 4;
+        g_FieldRain[i].framesLeft = i % 8;
 
         line = &renderData->rain[i];
 
@@ -81,37 +81,37 @@ void FieldRainUpdate(void) {
     player = g_PlayerModelId;
 
     for (i = 0; i < LEN(g_FieldRain); i++) {
-        if (g_FieldRain[i].wait == 0) {
+        if (g_FieldRain[i].framesLeft == 0) {
             if (i < limit) {
-                u8 seed3;
+                u8 randomIndexY;
 
                 g_FieldRain[i].render = 1;
-                g_FieldRain[i].rndSeed++;
-                g_FieldRain[i].wait = 7;
+                g_FieldRain[i].randomIndex++;
+                g_FieldRain[i].framesLeft = 7;
 
-                g_FieldRain[i].p2.vx =
-                    FROM_FIXED(g_FieldEntity[player].PosX) + g_RandomTable[g_FieldRain[i].rndSeed & 0xFF] * 12 - 1536;
+                g_FieldRain[i].p2.vx = FROM_FIXED(g_FieldEntity[player].PosX) +
+                                       g_RandomTable[g_FieldRain[i].randomIndex & 0xFF] * 12 - 1536;
 
-                seed3 = g_FieldRain[i].rndSeed * 3;
-                g_FieldRain[i].p2.vy = FROM_FIXED(g_FieldEntity[player].PosY) + g_RandomTable[seed3] * 12 - 1536;
+                randomIndexY = g_FieldRain[i].randomIndex * 3;
+                g_FieldRain[i].p2.vy = FROM_FIXED(g_FieldEntity[player].PosY) + g_RandomTable[randomIndexY] * 12 - 1536;
 
                 g_FieldRain[i].p1.vx = g_FieldRain[i].p2.vx;
                 g_FieldRain[i].p1.vy = g_FieldRain[i].p2.vy;
 
                 g_FieldRain[i].z = FROM_FIXED(g_FieldEntity[player].PosZ) - 768;
             } else {
-                g_FieldRain[i].wait = 1;
+                g_FieldRain[i].framesLeft = 1;
                 g_FieldRain[i].render = 0;
             }
         }
 
-        g_FieldRain[i].p2.vz = g_FieldRain[i].z + (g_FieldRain[i].wait & 7) * 128;
+        g_FieldRain[i].p2.vz = g_FieldRain[i].z + (g_FieldRain[i].framesLeft & 7) * 128;
 
-        vz = (g_FieldRain[i].wait & 7) * 128;
+        vz = (g_FieldRain[i].framesLeft & 7) * 128;
         vz += 256;
 
         g_FieldRain[i].p1.vz = g_FieldRain[i].z + vz;
 
-        g_FieldRain[i].wait--;
+        g_FieldRain[i].framesLeft--;
     }
 }

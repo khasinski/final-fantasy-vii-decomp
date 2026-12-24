@@ -4,14 +4,14 @@
 #include <psxsdk/inline_o.h>
 
 #define NUM_SIDES 2
-#define NUM_PROBES (NUM_DIRECTIONS * NUM_STEPS) // of one side
+#define NUM_PROBES (NUM_DIRECTIONS * NUM_PLACES) // of one side
 #define MAX_WAITING 10
 #define PROBE_START(probe, angle)                                                                                      \
     WmExtractLoopCoordsTopBottomParts(&(probe)->position, &(probe)->inChunk, &(probe)->chunkX, &(probe)->chunkZ);      \
     (probe)->state = PROBE_WAITING;                                                                                    \
     (probe)->height = 0;                                                                                               \
     (probe)->triangle = NULL;                                                                                          \
-    (probe)->direction = angle
+    (probe)->turn = angle
 #define SAME_CHUNK(a, b) ((a)->chunkX == (b)->chunkX && (a)->chunkZ == (b)->chunkZ)
 #define LOOK_AHEAD 8192
 #define MAX_WAITING_BLOCKS 3
@@ -21,8 +21,8 @@ extern s32 g_WorldPaletteDistance;
 extern s32 g_WorldCenterDistance;
 extern WorldTriangle* g_WorldPlayerDrawnTriangle;
 extern s32 g_WorldBridgeBlocked; // frames left
-extern s32 g_WorldProbeSide;
-extern s32 g_WorldProbeFrames;
+extern s32 g_WorldProbeSide;   // to which the player turns first when the way is not free
+extern s32 g_WorldProbeFrames; // since the side changed
 extern VECTOR g_WorldPlayerPosition;
 
 void WmQueueBlocksAroundPos(VECTOR* position);
@@ -42,8 +42,8 @@ void InitChunkPool(void);
 void WorldPlayerShow(void);
 void WorldPlayerHide(void);
 void WorldPlayerSetPosition(VECTOR* position);
-void WmSetPcEntityTerrainData(s16 ground);
-void WorldActorBlendTurn(s16 direction);
+void WmSetPcEntityTerrainData(s16 walkmesh);
+void WorldActorBlendTurn(s16 turn);
 void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle);
 s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz);
 void WorldFindVisibleChunks(VECTOR* position, s32 angle, s32 (*visible)[5]);
@@ -54,7 +54,7 @@ void WorldProjectVertices(void);
 void WorldDrawTriangles(WorldTriangle* triangles, WorldTriangle* end, SVECTOR* normals, u_long* prims);
 POLY_GT3* WorldAllocPrims(s32 count);
 
-// Sets a place in front of the player and its four neighbours
+// Sets the place to which the move leads after a turn, and its four neighbours
 void WmSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, s32 distance) {
     MATRIX m;
     VECTOR position;
@@ -85,9 +85,9 @@ void WmSetMapPosAndNeighbors(WorldProbe* probes, SVECTOR* moved, SVECTOR* turn, 
     PROBE_START(&probes[4], turn->vy);
 }
 
-// Moves the player to the nearest free place, then draws the ground around the camera
+// Moves the player to the first free place, with the smallest turn, and draws the ground around the camera
 void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
-    WorldProbe probes[NUM_SIDES][NUM_DIRECTIONS][NUM_STEPS];
+    WorldProbe probes[NUM_SIDES][NUM_DIRECTIONS][NUM_PLACES];
     WorldProbe* waiting[MAX_WAITING];
     SVECTOR moved;
     SVECTOR turn;
@@ -174,12 +174,12 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         shift = 1;
     }
     step = (0x500 << shift) >> 3;
-    for (probe = probes[0][0]; probe < probes[1][0]; probe += NUM_STEPS) {
+    for (probe = probes[0][0]; probe < probes[1][0]; probe += NUM_PLACES) {
         WmSetMapPosAndNeighbors(probe, &moved, &turn, distance);
         turn.vy += step;
     }
     turn.vy = 0;
-    for (probe = probes[1][0]; probe < probes[2][0]; probe += NUM_STEPS) {
+    for (probe = probes[1][0]; probe < probes[2][0]; probe += NUM_PLACES) {
         WmSetMapPosAndNeighbors(probe, &moved, &turn, distance);
         turn.vy -= step;
     }
@@ -260,10 +260,10 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
                 }
             }
         }
-        for (probe = probes[0][0]; probe < probes[2][0]; probe += NUM_STEPS) {
-            for (found = probe; found < probe + NUM_STEPS; found++) {
+        for (probe = probes[0][0]; probe < probes[2][0]; probe += NUM_PLACES) {
+            for (found = probe; found < probe + NUM_PLACES; found++) {
                 if (found->chunkX == x && found->chunkZ == z && found->state == PROBE_WAITING) {
-                    found->state = PROBE_OUTSIDE;
+                    found->state = PROBE_SKIPPED;
                 }
             }
         }
@@ -276,8 +276,8 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
                            WorldAllocPrims(chunk->numTriangles));
     }
 
-    for (probe = probes[g_WorldProbeSide][0]; probe < probes[g_WorldProbeSide][0] + NUM_PROBES; probe += NUM_STEPS) {
-        if (IS_LINE_FREE(probe)) {
+    for (probe = probes[g_WorldProbeSide][0]; probe < probes[g_WorldProbeSide][0] + NUM_PROBES; probe += NUM_PLACES) {
+        if (IS_ALL_FREE(probe)) {
             break;
         }
     }
@@ -294,12 +294,12 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
         g_WorldPlayerChunk = probe->chunk;
         g_WorldPlayerTriangle = probe->triangle;
         g_WorldPlayerDrawnTriangle = probe->triangle;
-        WorldActorBlendTurn(probe->direction);
+        WorldActorBlendTurn(probe->turn);
     } else if (g_WorldProbeFrames >= 8) {
-        // Nothing free on this side for a while, try the other one
+        // Nothing free on this side: try the other one, but do not change the side again within 8 frames
         for (probe = *probes[!g_WorldProbeSide]; probe < probes[!g_WorldProbeSide][0] + NUM_PROBES;
-             probe += NUM_STEPS) {
-            if (IS_LINE_FREE(probe)) {
+             probe += NUM_PLACES) {
+            if (IS_ALL_FREE(probe)) {
                 break;
             }
         }
@@ -316,7 +316,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
             g_WorldPlayerChunk = probe->chunk;
             g_WorldPlayerTriangle = probe->triangle;
             g_WorldPlayerDrawnTriangle = probe->triangle;
-            WorldActorBlendTurn(probe->direction);
+            WorldActorBlendTurn(probe->turn);
             g_WorldProbeFrames = 0;
             g_WorldProbeSide = !g_WorldProbeSide;
         }
@@ -409,7 +409,7 @@ void WorldMapLoadingInit(void) {
 
 void WmAbortMapLoadingWrapper(void) { WmAbortMapLoading(); }
 
-// Gives up the block which is being read, unless it has already arrived
+// Stops the loading and gives up the block which is being read, unless it has already arrived
 void WmAbortMapLoading(void) {
     WorldBlock* block;
     WorldBlock* previous;
@@ -417,7 +417,7 @@ void WmAbortMapLoading(void) {
 
     g_WorldMapLoadingOn = 0;
     if (g_WorldLoadingBlock >= 0) {
-        if (g_WorldBlockTimer >= g_WorldFrameSteps * BLOCK_LOADING_FRAMES) {
+        if (g_WorldBlockTimer >= g_WorldFrameSteps * BLOCK_PAUSE) {
             previous = NULL;
             SystemCdromAbortLoading();
             block = g_WorldWaitingBlocks;
@@ -489,7 +489,7 @@ void WmUpdateStreamingAndPlayer(s16 angle, s32 isDrawn) {
         UpdateRegionLoad();
         WorldChunksFill();
 #if defined(RETAIL_USA) || defined(RETAIL_JP)
-        // The screen fades and the player waits for the disc when it has not kept up for so many frames
+        // The screen fades and the player waits when too many blocks have been missing for so many frames
         frames = g_WorldWaitingFrames;
         g_WorldWaitingFrames = (WmGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
         if (frames < MAX_WAITING_FRAMES) {

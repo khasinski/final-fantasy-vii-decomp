@@ -11,8 +11,8 @@ extern WorldFadePrim g_WorldFadePrims[2][NUM_FADES];
 extern DR_MODE g_WorldFadeModes[2][NUM_FADES];
 extern s32 g_WorldFadeSteps[NUM_FADES];
 extern s32 g_WorldFadeLevels[NUM_FADES];
-extern s32 g_WorldFadeTargets[NUM_FADES];
-extern s32 g_WorldFadeTimers[NUM_FADES];
+extern s32 g_WorldFadeMaxima[NUM_FADES]; // the highest levels; the way back ends at 0
+extern s32 g_WorldFadeTimers[NUM_FADES]; // frames until a layer of snow fades out
 
 void WmFadeOutSnow(s32 layer);
 
@@ -47,9 +47,9 @@ void WmFadeInit(void) {
     }
     g_WorldFadeSteps[FADE_SCREEN] = g_WorldFadeSteps[FADE_SNOW1] = g_WorldFadeSteps[FADE_SNOW2] = 0;
     g_WorldFadeTimers[FADE_SCREEN] = g_WorldFadeTimers[FADE_SNOW1] = g_WorldFadeTimers[FADE_SNOW2] = 0;
-    g_WorldFadeTargets[FADE_SCREEN] = g_WorldFadeLevels[FADE_SCREEN] = 255;
+    g_WorldFadeMaxima[FADE_SCREEN] = g_WorldFadeLevels[FADE_SCREEN] = 255;
     g_WorldFadeLevels[FADE_SNOW1] = g_WorldFadeLevels[FADE_SNOW2] = 0;
-    g_WorldFadeTargets[FADE_SNOW1] = g_WorldFadeTargets[FADE_SNOW2] = 128;
+    g_WorldFadeMaxima[FADE_SNOW1] = g_WorldFadeMaxima[FADE_SNOW2] = 128;
 }
 
 void WmFadeRender(void) {
@@ -68,8 +68,8 @@ void WmFadeRender(void) {
             if (g_WorldFadeLevels[i] <= 0) {
                 g_WorldFadeLevels[i] = 0;
                 g_WorldFadeSteps[i] = 0;
-            } else if (g_WorldFadeLevels[i] >= g_WorldFadeTargets[i]) {
-                g_WorldFadeLevels[i] = g_WorldFadeTargets[i];
+            } else if (g_WorldFadeLevels[i] >= g_WorldFadeMaxima[i]) {
+                g_WorldFadeLevels[i] = g_WorldFadeMaxima[i];
                 g_WorldFadeSteps[i] = 0;
             }
         }
@@ -104,7 +104,7 @@ void WmSetFadeIn(s32 speed, s32 kind) {
 void WmSetFadeOut(s32 speed, s32 kind) {
     s32 i;
 
-    if (g_WorldFadeLevels[FADE_SCREEN] < g_WorldFadeTargets[FADE_SCREEN]) {
+    if (g_WorldFadeLevels[FADE_SCREEN] < g_WorldFadeMaxima[FADE_SCREEN]) {
         g_WorldFadeSteps[FADE_SCREEN] = speed;
         for (i = 0; i < 2; i++) {
             SetDrawMode(&g_WorldFadeModes[i][FADE_SCREEN], 0, 1, getTPage(0, kind == FADE_BLACK ? 2 : 1, 384, 256),
@@ -115,6 +115,6 @@ void WmSetFadeOut(s32 speed, s32 kind) {
     }
 }
 
-void WmFadeInSnow(s32 layer) { g_WorldFadeSteps[layer] = (g_WorldFadeLevels[layer] < g_WorldFadeTargets[layer]) << 4; }
+void WmFadeInSnow(s32 layer) { g_WorldFadeSteps[layer] = (g_WorldFadeLevels[layer] < g_WorldFadeMaxima[layer]) << 4; }
 
 void WmFadeOutSnow(s32 layer) { g_WorldFadeSteps[layer] = g_WorldFadeLevels[layer] > 0 ? -16 : 0; }

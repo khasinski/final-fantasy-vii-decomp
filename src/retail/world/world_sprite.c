@@ -171,7 +171,7 @@ void WorldSpritesDraw(void) {
     SVECTOR rotation;
     MATRIX flat;
     MATRIX facing;
-    MATRIX turned;
+    MATRIX turned; // never used
     WorldSprite* sprite;
     s32 dx;
     s32 dy;
@@ -186,7 +186,7 @@ void WorldSpritesDraw(void) {
     WorldGetCameraTarget(&camera);
     for (sprite = g_WorldSprites; sprite != NULL; sprite = sprite->next) {
         dx = sprite->position.vx - camera.vx;
-        dy = sprite->position.vy - g_WorldGroundHeight;
+        dy = sprite->position.vy - g_WorldCameraTargetHeight;
         dz = sprite->position.vz - camera.vz;
         if (dx > -DRAW_DISTANCE && dx < DRAW_DISTANCE && dz > -DRAW_DISTANCE && dz < DRAW_DISTANCE) {
             position.vx = dx;
@@ -253,7 +253,7 @@ void WorldSpritesUpdate(void) {
             case FRAME_FADE:
                 DARKEN(8);
                 break;
-            case FRAME_PULSE:
+            case FRAME_REPEAT:
                 size = frame->height;
                 frame->width = frame->height = frame->width < 32 ? (frame->width & 15 ? size + 3 : size - 5) : size;
                 break;
@@ -261,7 +261,7 @@ void WorldSpritesUpdate(void) {
         }
         if (--sprite->frameTime == 0) {
             if ((sprite->frameTime = g_WorldSpriteFrames[++sprite->frame].time) & FRAME_FIRST) {
-                if ((frame->flags & FRAME_KIND) == FRAME_PULSE) {
+                if ((frame->flags & FRAME_KIND) == FRAME_REPEAT) {
                     while (!((sprite->frameTime = g_WorldSpriteFrames[--sprite->frame].time) & FRAME_FIRST)) {
                     }
                     sprite->frameTime &= ~FRAME_FIRST;

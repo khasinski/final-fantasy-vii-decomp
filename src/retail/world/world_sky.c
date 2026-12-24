@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The darker and bluer palettes for the fog under water, made from the one of the ground.
+// The darker and bluer palettes for the fog under water, made from the one of the ground. Also the rest of the fade.
 #include "world_private.h"
 
 #define PALETTE_SIZE 256

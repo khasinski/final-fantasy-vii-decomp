@@ -11,16 +11,10 @@
 #define KAWAI_PART_LIGHT 2
 
 typedef struct {
-    u8 modelCount;
+    u8 modelCount; // only written
     u8 unused;
     u8 modelParams[15][2];
 } FieldKawaiState;
-
-typedef struct {
-    FieldKawaiState state;
-    u8 params[32];
-    u32 data[16][15];
-} FieldKawaiWorkspace;
 
 typedef struct {
     s16 r;
@@ -90,7 +84,7 @@ typedef struct {
     s16 g;
     s16 b;
     s16 waitFrames;
-    s16 radius;
+    s16 radius; // reach of the light; the shifts give the size of the orbit
     s16 xShift;
     s16 yShift;
     s16 zShift;
@@ -98,11 +92,29 @@ typedef struct {
     s16 zOffset;
 } FieldKawaiPointLight;
 
+// What an effect keeps for a model from its KAWAI_START on.
+typedef union {
+    FieldKawaiColorFade colorFade;
+    FieldKawaiColorFadeBelowLvl colorFadeBelowLvl;
+    FieldKawaiLighting lighting;
+    FieldKawaiGradient gradient;
+    FieldKawaiSplash splash;
+    FieldKawaiPointLight pointLight;
+    KawaiClipPlane clipPlane;
+    u32 words[15];
+} FieldKawaiData;
+
+typedef struct {
+    FieldKawaiState state;
+    u8 params[32];
+    FieldKawaiData data[16];
+} FieldKawaiWorkspace;
+
 // First parameter of the effects that run for several frames.
 enum { KAWAI_START, KAWAI_RUN, KAWAI_STOP };
 
 // Flags of the effects below a level, in KAWAI_PART_FLAGS.
-#define LEVEL_PER_VERTEX 1  // compare every vertex, not the average of the polygon
+#define LEVEL_PER_VERTEX 1  // compare every vertex, not the average, of a polygon with a colour for each corner
 #define LEVEL_ALL_PACKETS 2 // also the packets that are in no ordering table
 #define LEVEL_ALONG_Y 4     // the level is a y, not a z
 
@@ -151,10 +163,13 @@ enum { KAWAI_START, KAWAI_RUN, KAWAI_STOP };
 #define GRADIENT_AXIS_Z 8
 #define GRADIENT_VIEW 0x10
 
+// The packet is in an ordering table. Those that are not drawn keep only their length in the top byte of the tag.
+#define IS_PACKET_LINKED(packet) (*(u32*)(packet) << 8)
+
 typedef s32 (*FieldKawaiHandler)(FieldModel* model, u8* params);
 
 static s32 KawaiSetModelTransparency(FieldModel* model, u8* params);
-static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b);
+static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b);
 static void KawaiSetColorToPartPktsBelowLvl(FieldModelPart* part, s16 r, s16 g, s16 b);
 static void KawaiSetLightingToPartPkts(FieldModelPart* part, s16* light);
 static s32 KawaiSetCustomLightToModelPkts(FieldModel* model, u8* params);
@@ -183,7 +198,7 @@ extern KawaiClippedVertex* clipped_verts;
 static FieldKawaiHandler kawai_handlers[14] = {
     KawaiLoadEyesMouthTexToVram,
     KawaiSetModelTransparency,
-    KawaiSetColorToModelPkts,
+    KawaiAddColorToModel,
     KawaiSetCustomLightToModelPkts,
     KawaiSetColorToPktsBelowLvl,
     KawaiSetLightingToModelPkts,
@@ -200,7 +215,7 @@ u8 g_FieldPrimitiveBufferIndex = 0;
 // Not used
 u8 g_KawaiParam0 = 12;
 u8 g_KawaiParam1 = 14;
-FieldRenderData* g_FieldCurrentRenderData = 0;
+FieldRenderData* g_FieldCurrentRenderData = NULL;
 FieldKawaiHandler* kawai_ops = kawai_handlers;
 s16 g_FieldSinCosTable[256][2] = {
 #include "field_kawai_sin_cos.inc"
@@ -209,7 +224,8 @@ SVECTOR normal_table[240] = {
 #include "field_kawai_normals.inc"
 };
 FieldFaceTextureHeader* g_FieldFaceTextureData = FACE_TEXTURE_DATA;
-// Pictures of the eyes and the mouth of every face, 126 = NO_FACE_TEXTURE
+// Pictures of the eyes and the mouth of every face, 126 = NO_FACE_TEXTURE, an empty one. The last row is for models
+// without a face. The mouth of face 4 is one picture too far, 38 and 39 for 37 and 38, but all three are empty.
 u8 eye_tex_ids[34][7] = {
     {126, 0, 1, 2, 3, 4, 7},
     {126, 8, 9, 10, 11, 12, 15},
@@ -268,8 +284,8 @@ FieldKawaiWorkspace kawai_work = {
     },
 };
 KawaiClippedVertex* clipped_verts = KAWAI_CLIPPED_VERTICES;
-FieldSplashEntry* g_FieldKawaiSplashEntries = 0;
-u8* g_FieldModelLoadCursor = 0;
+FieldSplashEntry* g_FieldKawaiSplashEntries = NULL;
+u8* g_FieldModelLoadCursor = NULL;
 
 void KawaiClearData(void) {
     s32 count;
@@ -442,6 +458,7 @@ static s32 KawaiSetCustomLightToModelPkts(FieldModel* model, u8* params) {
     return 1;
 }
 
+// The tests of the tag should be IS_PACKET_LINKED: a tag is never 0, so the packets that are not drawn are lit too.
 static void KawaiSetVertexColorFromLighting(FieldModelPart* part) {
     u8* packets;
     SVECTOR* normalTable;
@@ -454,6 +471,7 @@ static void KawaiSetVertexColorFromLighting(FieldModelPart* part) {
     if (g_FieldPrimitiveBufferIndex) {
         packets += part->packetBufferSize;
     }
+    // The numbers of the polygons are bytes and read four at a time, here and in the other effects.
     counts = *(u32*)&part->polyGT4Count;
     count = counts & 0xFF;
     for (i = 0; i < count; i++, packets += sizeof(POLY_GT4), polygons += sizeof(FieldModelPolyGT4)) {
@@ -556,7 +574,8 @@ static void KawaiSetVertexColorFromLighting(FieldModelPart* part) {
 
 #endif
 #ifndef KAWAI_PART
-s32 KawaiSetColorToModelPkts(FieldModel* model, u8* params) {
+// Adds a colour to the own colours of the model.
+s32 KawaiAddColorToModel(FieldModel* model, u8* params) {
     FieldModelPart* parts;
     u32 i, count;
     s16 r, g, b;
@@ -568,12 +587,12 @@ s32 KawaiSetColorToModelPkts(FieldModel* model, u8* params) {
     b = KAWAI_READ_S16(params, 4);
     KAWAI_PART_FLAGS = params[6];
     for (i = 0; i < count; i++) {
-        KawaiSetColorToPartPkts(&parts[i], r, g, b);
+        KawaiAddColorToPart(&parts[i], r, g, b);
     }
     return 1;
 }
 
-static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
+static void KawaiAddColorToPart(FieldModelPart* part, s16 r, s16 g, s16 b) {
     u8* packets;
     u8* polygons;
     u32 i, counts, count;
@@ -734,7 +753,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_GT4), polygons += sizeof(FieldModelPolyGT4)) {
             POLY_GT4* polyGT4 = (POLY_GT4*)packets;
             FieldModelPolyGT4* source = (FieldModelPolyGT4*)polygons;
-            if (polyGT4->tag << 8) {
+            if (IS_PACKET_LINKED(polyGT4)) {
                 code = getcode(polyGT4);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->colors[0]);
@@ -760,7 +779,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_GT3), polygons += sizeof(FieldModelPolyGT3)) {
             POLY_GT3* polyGT3 = (POLY_GT3*)packets;
             FieldModelPolyGT3* source = (FieldModelPolyGT3*)polygons;
-            if (polyGT3->tag << 8) {
+            if (IS_PACKET_LINKED(polyGT3)) {
                 code = getcode(polyGT3);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->colors[0]);
@@ -782,7 +801,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_FT4), polygons += sizeof(FieldModelPolyFT4)) {
             POLY_FT4* polyFT4 = (POLY_FT4*)packets;
             FieldModelPolyFT4* source = (FieldModelPolyFT4*)polygons;
-            if (polyFT4->tag << 8) {
+            if (IS_PACKET_LINKED(polyFT4)) {
                 code = getcode(polyFT4);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->color);
@@ -796,7 +815,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_FT3), polygons += sizeof(FieldModelPolyFT3)) {
             POLY_FT3* polyFT3 = (POLY_FT3*)packets;
             FieldModelPolyFT3* source = (FieldModelPolyFT3*)polygons;
-            if (polyFT3->tag << 8) {
+            if (IS_PACKET_LINKED(polyFT3)) {
                 code = getcode(polyFT3);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->color);
@@ -811,7 +830,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_F3), polygons += sizeof(FieldModelPolyF3)) {
             POLY_F3* polyF3 = (POLY_F3*)packets;
             FieldModelPolyF3* source = (FieldModelPolyF3*)polygons;
-            if (polyF3->tag << 8) {
+            if (IS_PACKET_LINKED(polyF3)) {
                 code = getcode(polyF3);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->color);
@@ -825,7 +844,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_F4), polygons += sizeof(FieldModelPolyF4)) {
             POLY_F4* polyF4 = (POLY_F4*)packets;
             FieldModelPolyF4* source = (FieldModelPolyF4*)polygons;
-            if (polyF4->tag << 8) {
+            if (IS_PACKET_LINKED(polyF4)) {
                 code = getcode(polyF4);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->color);
@@ -839,7 +858,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_G3), polygons += sizeof(FieldModelPolyG3)) {
             POLY_G3* polyG3 = (POLY_G3*)packets;
             FieldModelPolyG3* source = (FieldModelPolyG3*)polygons;
-            if (polyG3->tag << 8) {
+            if (IS_PACKET_LINKED(polyG3)) {
                 code = getcode(polyG3);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->colors[0]);
@@ -861,7 +880,7 @@ static void KawaiSetColorToPartPkts(FieldModelPart* part, s16 r, s16 g, s16 b) {
         for (i = 0; i < count; i++, packets += sizeof(POLY_G4), polygons += sizeof(FieldModelPolyG4)) {
             POLY_G4* polyG4 = (POLY_G4*)packets;
             FieldModelPolyG4* source = (FieldModelPolyG4*)polygons;
-            if (polyG4->tag << 8) {
+            if (IS_PACKET_LINKED(polyG4)) {
                 code = getcode(polyG4);
                 gte_LoadMAC(rOffset, gOffset, bOffset);
                 gte_ldcv(&source->colors[0]);
@@ -1119,8 +1138,6 @@ static s32 KawaiSetColorToPktsBelowLvl(FieldModel* model, u8* params) {
 // The effects below read packets and polygons as words: a polygon has the indices of its corners, then one colour or a
 // colour for each corner; the first colour of a packet is at byte 4 and shares its word with the code, byte 7.
 
-// The packet was put into the ordering table this frame.
-#define IS_PACKET_LINKED(packet) (*(u32*)(packet) << 8)
 #define AVERAGE_LEVEL4(levels, indices)                                                                                \
     (((levels)[(indices) & 0xFF] + (levels)[((indices) >> 8) & 0xFF] + (levels)[((indices) >> 16) & 0xFF] +            \
       (levels)[(indices) >> 24]) /                                                                                     \
@@ -1648,7 +1665,7 @@ static s32 KawaiFadeModelColor(FieldModel* model, u8* params) {
     FieldKawaiColorFade* fade;
     s32 finished;
 
-    fade = (FieldKawaiColorFade*)kawai_work.data[params[1]];
+    fade = &kawai_work.data[params[1]].colorFade;
     switch (params[0]) {
     case KAWAI_START:
         fade->r = KAWAI_READ_S16(params, 2);
@@ -1670,7 +1687,7 @@ static s32 KawaiFadeModelColor(FieldModel* model, u8* params) {
         KAWAI_WRITE_S16(colorParams, 2, fade->g);
         KAWAI_WRITE_S16(colorParams, 4, fade->b);
         colorParams[6] = fade->flags;
-        KawaiSetColorToModelPkts(model, colorParams);
+        KawaiAddColorToModel(model, colorParams);
         if (!fade->finished) {
             fade->r += fade->stepR;
             if ((fade->stepR >= 0 && fade->r >= fade->targetR) || (fade->stepR < 0 && fade->r <= fade->targetR)) {
@@ -1699,7 +1716,7 @@ static s32 KawaiFadeModelColor(FieldModel* model, u8* params) {
 
 static s32 KawaiSetCustomLighting(FieldModel* model, u8* params) {
     u8* lightParams;
-    FieldKawaiLighting* lighting = (FieldKawaiLighting*)kawai_work.data[params[1]];
+    FieldKawaiLighting* lighting = &kawai_work.data[params[1]].lighting;
 
     switch (params[0]) {
     case KAWAI_START:
@@ -1757,7 +1774,7 @@ static s32 KawaiSetCustomLighting(FieldModel* model, u8* params) {
 static s32 KawaiColorFadeBelowLvl(FieldModel* model, u8* params) {
     u8* colorParams;
     s32 finished;
-    FieldKawaiColorFadeBelowLvl* fade = (FieldKawaiColorFadeBelowLvl*)kawai_work.data[params[1]];
+    FieldKawaiColorFadeBelowLvl* fade = &kawai_work.data[params[1]].colorFadeBelowLvl;
 
     switch (params[0]) {
     case KAWAI_START:
@@ -1819,7 +1836,7 @@ static s32 KawaiColorFadeBelowLvl(FieldModel* model, u8* params) {
 
 static s32 KawaiSetLightingToModelPkts(FieldModel* model, u8* params) {
     u32 i;
-    s16 light[4];
+    s16 light[4]; // position and reach
     MATRIX* color;
     MATRIX* partMatrices = model->partMatrices;
     FieldModelPart* parts = (FieldModelPart*)(model->modelData + model->partsOffset);
@@ -1857,6 +1874,7 @@ static s32 KawaiSetLightingToModelPkts(FieldModel* model, u8* params) {
     return 1;
 }
 
+// The tests of the tag are always true, as in KawaiSetVertexColorFromLighting.
 static void KawaiSetLightingToPartPkts(FieldModelPart* part, s16* light) {
     MATRIX* matrix;
     VECTOR* transformed;
@@ -2064,7 +2082,7 @@ static void KawaiSetLightingToPartPkts(FieldModelPart* part, s16* light) {
 
 static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
     s32 slot = params[1];
-    FieldKawaiSplash* splash = (FieldKawaiSplash*)kawai_work.data[slot];
+    FieldKawaiSplash* splash = &kawai_work.data[slot].splash;
 
     switch (params[0]) {
     case KAWAI_START:
@@ -2087,7 +2105,9 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
         KAWAI_WRITE_S16(colorParams, 6, splash->level);
         colorParams[8] = splash->flags;
         KawaiSetColorToPktsBelowLvl(model, colorParams);
-        if (g_FieldEntity[slot].activeAnimId) { // no splashes while standing
+        // No splashes while standing. The slot is the number of the model, not of the entity: the wrong entity is asked
+        // once an entry of the loader is not used.
+        if (g_FieldEntity[slot].activeAnimId != ANIM_STAND) {
             MATRIX m;
             SVECTOR v;
             DVECTOR xy;
@@ -2125,12 +2145,13 @@ static s32 KawaiSetSplashToPktsBelowLvl(FieldModel* model, u8* params) {
                     gte_stsz(&otz[0]);
                     v.vx = 0;
                     v.vy = 0;
-                    v.vz = ~entry->boneLength;
+                    v.vz = ~entry->boneLength; // FieldModelBone.length - 1
                     gte_ldv0(&v);
                     gte_rtps();
                     gte_stsv(tip);
                     gte_stsz(&otz[1]);
-                    // The bone goes through the water: the splash is where it crosses the surface.
+                    // The bone goes through the water or ends less than 1/8 of its length before it: the splash is
+                    // where its line crosses the surface.
                     if (tip->vz != base->vz &&
                         (u32)(ratio = ((splash->level - base->vz) << 12) / (tip->vz - base->vz)) < 4608) {
                         s16 size;
@@ -2263,7 +2284,7 @@ static s32 KawaiClipByPlane(FieldModel* model, u8* params) {
     KawaiClipPlane* plane;
     MATRIX* partMatrices;
 
-    plane = (KawaiClipPlane*)kawai_work.data[params[1]];
+    plane = &kawai_work.data[params[1]].clipPlane;
     switch (params[0]) {
     case KAWAI_START: {
         u32 i;
@@ -2416,6 +2437,7 @@ static void KawaiRenderClippedPart(FieldModelPart* part, SVECTOR* normal, MATRIX
     data = part->data + 4;
     count = part->vertexCount;
     vertices = clipped_verts;
+    // This normal is not turned to +z, see KawaiClipByPlane: the side to keep has a negative z.
     reverse = !normal->vx && !normal->vy && normal->vz == -4096;
     for (i = 0; i < count; i++) {
         gte_ldv0(data);
@@ -2670,15 +2692,10 @@ static void KawaiRenderClippedPart(FieldModelPart* part, SVECTOR* normal, MATRIX
 
 #endif
 #ifndef KAWAI_PART
-typedef struct {
-    s32 w[8];
-} MatrixWords;
-#define KAWAI_MATRIX_WORDS ((MatrixWords*)getScratchAddr(0))
-
 #define gte_LoadTranslation(x, y, z) __asm__ volatile("ctc2 %0, $5;ctc2 %1, $6;ctc2 %2, $7" : : "r"(x), "r"(y), "r"(z))
 
 static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
-    FieldKawaiGradient* gradient = (FieldKawaiGradient*)kawai_work.data[params[1]];
+    FieldKawaiGradient* gradient = &kawai_work.data[params[1]].gradient;
 
     switch (params[0]) {
     case KAWAI_START:
@@ -2721,15 +2738,16 @@ static s32 KawaiDirectionalColorGradient(FieldModel* model, u8* params) {
                 gte_CompMatrix(model->partMatrices, &model->partMatrices[parts[i].boneIndex], matrix);
             } else {
                 // Word by word: assigning the MATRIX gives other code.
+                s32* dst = (s32*)matrix;
                 s32* src = (s32*)&model->partMatrices[parts[i].boneIndex];
-                KAWAI_MATRIX_WORDS->w[0] = src[0];
-                KAWAI_MATRIX_WORDS->w[1] = src[1];
-                KAWAI_MATRIX_WORDS->w[2] = src[2];
-                KAWAI_MATRIX_WORDS->w[3] = src[3];
-                KAWAI_MATRIX_WORDS->w[4] = src[4];
-                KAWAI_MATRIX_WORDS->w[5] = src[5];
-                KAWAI_MATRIX_WORDS->w[6] = src[6];
-                KAWAI_MATRIX_WORDS->w[7] = src[7];
+                dst[0] = src[0];
+                dst[1] = src[1];
+                dst[2] = src[2];
+                dst[3] = src[3];
+                dst[4] = src[4];
+                dst[5] = src[5];
+                dst[6] = src[6];
+                dst[7] = src[7];
             }
             switch (KAWAI_GRADIENT_FLAGS & GRADIENT_AXIS) {
             case GRADIENT_AXIS_X:
@@ -2811,7 +2829,7 @@ typedef struct {
 #define gte_LoadOneVertex(v)                                                                                           \
     __asm__ volatile("lw $12, 0(%0);lw $13, 4(%0);ctc2 $12, $0;ctc2 $13, $1" : : "r"(v) : "$12", "$13")
 
-// One asm statement each, where gte.h has one per register.
+// gte_ldIR3x and gte_ldMACx are one asm statement each, where gte.h has one per register.
 #define gte_ldIR3x(r, g, b) __asm__ volatile("mtc2 %0, $9;mtc2 %1, $10;mtc2 %2, $11" : : "r"(r), "r"(g), "r"(b))
 #define gte_stIR3x(r, g, b)                                                                                            \
     gte_mfc2(r, 9);                                                                                                    \
@@ -2824,6 +2842,8 @@ typedef struct {
     __asm__ volatile("srl $12, %0, 16;andi $12, $12, 0xFF;mtc2 $12, $11" : : "r"(color) : "$12")
 #define gte_intpl_op() __asm__ volatile("nop;nop;.word 0x4A980011")
 
+// For polygons with one colour. A bug of the original: the caller takes this number, -2 to 2, for a coordinate.
+// Where it is 0 the polygon keeps its colour, the others are coloured as if they were near the coordinate 0.
 #define SUM_INSIDE3(vertices, indices)                                                                                 \
     ((vertices)[(indices) & 0xFF].inside + (vertices)[((indices) >> 8) & 0xFF].inside +                                \
      (vertices)[((indices) >> 16) & 0xFF].inside - 2)
@@ -3127,7 +3147,7 @@ static void KawaiGradientColor(FieldModelPart* part) {
 enum { POINT_LIGHT_WAIT, POINT_LIGHT_TURN1, POINT_LIGHT_BREAK, POINT_LIGHT_TURN2 };
 
 static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params) {
-    FieldKawaiPointLight* light = (FieldKawaiPointLight*)kawai_work.data[params[1]];
+    FieldKawaiPointLight* light = &kawai_work.data[params[1]].pointLight;
 
     switch (params[0]) {
     case KAWAI_START: {
@@ -3151,7 +3171,7 @@ static s32 KawaiAnimatedPointLight(FieldModel* model, u8* params) {
         light->zShift = 5;
         light->zPhaseShift = 0;
         light->zOffset = 0;
-        // The orbit depends on the model, which is told by the size of its parts.
+        // Orbit, speed and reach depend on the model, which is told by the size of its parts.
         if (model->partCount == 1) {
             if (parts[0].vertexCount == 54 && parts[0].polyG4Count == 48) {
                 light->phaseStep = 32;

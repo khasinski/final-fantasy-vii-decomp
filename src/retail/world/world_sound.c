@@ -4,23 +4,22 @@
 #include <akao.h>
 
 #define MUSIC_WORDS 0x2000
-#define NUM_TRACKS 7
 
-extern s32 g_WorldMusic[MUSIC_WORDS];
-extern s32 g_WorldMusicTracks[NUM_TRACKS];
-extern s32 g_WorldMusicForced; // starts even when the field left its own
+extern u32 g_WorldMusic[MUSIC_WORDS];
+extern s32 g_WorldMusicTracks[NUM_WORLD_TRACKS];
+extern s32 g_WorldMusicForced; // without it PlayMusicTrack only stores the track
 extern s32 g_WorldMusicTrack;
 extern s32 g_WorldAmbientSound;
 
 void WmInitMusicData(WorldDataHeader* file) {
-    s32* music;
+    u32* music;
     s32 i;
 
-    music = (s32*)SECTION(file, file->music[0]);
+    music = SECTION(file, file->music[0]);
     for (i = 0; i < MUSIC_WORDS; i++) {
         g_WorldMusic[i] = music[i];
     }
-    for (i = 0; i < NUM_TRACKS; i++) {
+    for (i = 0; i < NUM_WORLD_TRACKS; i++) {
         g_WorldMusicTracks[i] = (s32)&g_WorldMusic[(file->music[i] - file->music[0]) >> 2];
     }
     g_WorldMusicForced = 0;
@@ -34,9 +33,11 @@ void PlayMusicTrack(s32 track) {
 
     if (g_WorldMusicForced) {
         g_AkaoCmd.opcode =
-            track != 1 ? g_WorldMusicTrack == 1 ? AKAO_PLAY_MUSIC_SAVE_CURR : AKAO_PLAY_MUSIC : AKAO_FADE_PLAY_MUSIC;
+            track != MUSIC_OVERWORLD
+                ? g_WorldMusicTrack == MUSIC_OVERWORLD ? AKAO_PLAY_MUSIC_SAVE_CURR : AKAO_PLAY_MUSIC
+                : AKAO_FADE_PLAY_MUSIC;
         g_AkaoCmd.params[0] = g_WorldMusicTracks[track - 1];
-        g_AkaoCmd.params[1] = 4;
+        g_AkaoCmd.params[1] = 4; // steps of the fade for each voice
         AkaoExec();
     }
     previous = g_WorldMusicTrack;
@@ -80,6 +81,7 @@ void WorldSlideSoundPitch(u32 time, s32 pitch) {
     AkaoExec();
 }
 
+// Starts a sound unless one with the same or a higher number plays. The negative number stops it
 void ToggleAmbientSound(s32 sound) {
     if (g_WorldAmbientSound < sound) {
         g_AkaoCmd.opcode = AKAO_PLAY_SOUND;

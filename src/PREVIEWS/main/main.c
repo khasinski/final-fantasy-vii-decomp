@@ -20,14 +20,7 @@
 #define INSTR_DAT_ADDR ((u_long*)0x801BC800)
 #define NEXT_MODULE_PACKED_ADDR ((u_long*)0x801C0000)
 
-typedef enum {
-    WORLD_EXIT_FIELD = 0,
-    WORLD_EXIT_BATTLE = 1,
-    WORLD_EXIT_TITLE = 2,
-} WorldMapExitAction;
-
-// Where the player comes from, then where they go from the world map. WORLD_EXIT_TITLE before it: a saved game
-extern s32 g_WorldMapExitAction;
+extern s32 g_WorldMapExitAction; // WorldMapExitAction
 
 #ifdef RETAIL_GAME
 extern Yamada yama_sound_instr_all;
@@ -184,7 +177,7 @@ static void VSyncCallbackFunc(void) {
         }
         Savemap.countdown_timer_fraction += 1092;
         if (Savemap.countdown_timer_fraction >> 16) {
-            if (!(Savemap.memory_bank_1[95] & 2)) { // else it counts up
+            if (!(Savemap.memory_bank_1[BANK1_COUNTDOWN] & 2)) { // else it counts up
                 if (Savemap.countdown_timer_seconds != 0) {
                     Savemap.countdown_timer_seconds--;
                 }

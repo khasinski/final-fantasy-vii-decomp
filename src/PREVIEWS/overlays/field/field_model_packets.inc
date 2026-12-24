@@ -40,7 +40,7 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
 
     textures = (u32*)(part->data + part->texturesOffset);
     texCoords = (u16*)(part->data + part->texCoordsOffset);
-    if (relocate) {
+    if (relocate) { // 0 in all calls
         part->data = (u8*)(part + 1);
     }
     part->packets = nextFree;

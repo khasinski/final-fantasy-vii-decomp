@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
+#include "world_chunk.h"
 #include "world_sprite.h"
 #include <psxsdk/inline_o.h>
 
-#define CHOCOBO_TRACK_TERRAINS 0x01110701
+#define CHOCOBO_TRACK_TERRAINS 0x01110701 // where its feet throw up dust or snow, a bit for each terrain
 
 void WorldGetBuggyTilt(SVECTOR* rotation);
 
@@ -21,7 +22,7 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
 
     angle = actor->angle + (s16)actor->turn;
     EMITTER_ANGLE = angle;
-    terrain = actor->walkmesh & 0x1F;
+    terrain = TERRAIN(actor->walkmesh);
     *EMITTER_POSITION = actor->previous;
     EMITTER_SPEED->vx = EMITTER_SPEED->vy = EMITTER_SPEED->vz = 0;
     EMITTER_OFFSET->vx = EMITTER_OFFSET->vy = EMITTER_OFFSET->vz = 0;
@@ -60,30 +61,32 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
                 EMITTER_POSITION->vx -= EMITTER_SPEED->vx * 4;
                 EMITTER_POSITION->vy = actor->ground;
                 EMITTER_POSITION->vz -= EMITTER_SPEED->vz * 4;
-                WorldSpriteCreate(0, 0x700, SPRITE_WASH, 0);
-                WorldSpriteCreate(0, 0x900, SPRITE_WASH_MIRRORED, 0);
+                WorldSpriteCreate(0, HALF_TURN - 0x100, SPRITE_WASH, 0);
+                WorldSpriteCreate(0, HALF_TURN + 0x100, SPRITE_WASH_MIRRORED, 0);
             }
         }
     } else if (isMoving && WorldModelIsChocobo(actor->model) && (actor->frame == 2 || actor->frame == 14) &&
-               (CHOCOBO_TRACK_TERRAINS >> terrain) & 1) {
+               IS_ONE_OF(terrain, CHOCOBO_TRACK_TERRAINS)) {
         EMITTER_SPEED->vx = actor->pos.vx - actor->previous.vx;
         EMITTER_SPEED->vy = 100;
         EMITTER_SPEED->vz = actor->pos.vz - actor->previous.vz;
         EMITTER_POSITION->vx -= EMITTER_SPEED->vx;
         EMITTER_POSITION->vy += 100;
         EMITTER_POSITION->vz -= EMITTER_SPEED->vz;
-        WorldSpriteCreate(0, 0x800, terrain == TERRAIN_SNOW ? SPRITE_CHOCOBO_SNOW : SPRITE_CHOCOBO_DUST, 50);
+        WorldSpriteCreate(0, HALF_TURN, terrain == TERRAIN_SNOW ? SPRITE_CHOCOBO_SNOW : SPRITE_CHOCOBO_DUST, 50);
     } else if (terrain == TERRAIN_SNOW && WmGetWmId() != WORLD_MAP_SNOW && isMoving) {
         if (WmIsModelIdInMask(CHARACTER_MASK, actor->model) && (actor->frame == 1 || actor->frame == 8)) {
             EMITTER_OFFSET->vz = 40;
-            WorldSpriteCreate(actor->frame >> 3 ? angle + 0x400 : angle + 0xC00, 0,
+            WorldSpriteCreate(actor->frame >> 3 ? angle + FULL_TURN / 4 : angle + FULL_TURN * 3 / 4, 0,
                               actor->frame >> 3 ? SPRITE_FOOTPRINT : SPRITE_FOOTPRINT_OTHER, 0);
         } else if (WorldModelIsChocobo(actor->model) && (actor->frame == 1 || actor->frame == 13)) {
             EMITTER_OFFSET->vz = 120;
-            WorldSpriteCreate(actor->frame >> 3 ? angle + 0xC00 : angle + 0x400, 0, SPRITE_CHOCOBO_FOOTPRINT, 0);
+            WorldSpriteCreate(actor->frame >> 3 ? angle + FULL_TURN * 3 / 4 : angle + FULL_TURN / 4, 0,
+                              SPRITE_CHOCOBO_FOOTPRINT, 0);
         }
     } else if (WmIsModelIdInMask(CHARACTER_MASK, actor->model) &&
-               ((terrain & 0xF) == TERRAIN_DESERT || terrain == TERRAIN_QUICKSAND_EDGE) &&
+               ((terrain & 0xF) == TERRAIN_DESERT || // or TERRAIN_QUICKSAND
+                terrain == TERRAIN_QUICKSAND_EDGE) &&
                (actor->frame == 1 || actor->frame == 8)) {
         EMITTER_SPEED->vx = 0;
         EMITTER_SPEED->vy = 20;
@@ -104,7 +107,7 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
         if (isMoving && (actor->frame == 1 || actor->frame == 8)) {
             EMITTER_SPEED->vx = actor->pos.vx - actor->previous.vx;
             EMITTER_SPEED->vz = actor->pos.vz - actor->previous.vz;
-            WorldSpriteCreate(0, 0x800, SPRITE_MARSH, 0);
+            WorldSpriteCreate(0, HALF_TURN, SPRITE_MARSH, 0);
         }
     } else if (isMoving && WorldModelIsChocobo(actor->model) && terrain >= TERRAIN_SEA && terrain <= TERRAIN_MARSH &&
                (actor->frame == 1 || actor->frame == 13)) {
@@ -115,7 +118,7 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
             EMITTER_POSITION->vy += 300;
             WorldSpriteCreate(0, 0, SPRITE_BUGGY_FOREST, 0);
         } else if (actor->frame % 3 == 0) {
-            kind = terrain == 4 ? SPRITE_BUGGY_SPLASH : SPRITE_BUGGY_DUST;
+            kind = terrain == TERRAIN_FORD ? SPRITE_BUGGY_SPLASH : SPRITE_BUGGY_DUST;
             EMITTER_SPEED->vy = 20;
             EMITTER_OFFSET->vy = 100;
             EMITTER_OFFSET->vz = -300;

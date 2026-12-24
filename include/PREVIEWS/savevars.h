@@ -13,8 +13,10 @@
 #define BANK1_MENU_VISIBLE_HI 29
 #define BANK1_MENU_LOCKED_LO 30
 #define BANK1_MENU_LOCKED_HI 31
+#define MENU_PHS_AND_SAVE 0x300 // bits of the two words above
 #define BANK1_KEY_ITEMS 0x40
 #define BANK1_MAGIC_TYPES_SHOWN 75 // bit 0: summon, bit 1: enemy skill
+#define BANK1_COUNTDOWN 95         // the world map sets 1 when it starts one; bit 1: counts up
 // What the field scripts and CONDOR tell each other
 #define BANK1_CONDOR_STAGE 0xA9
 #define BANK1_CONDOR_ALLIES 0xAA
@@ -41,6 +43,7 @@
 // memory_bank_4
 #define BANK4_DISC_NUMBER 0
 #define BANK4_SAVE_CRYSTAL_FLAGS 0x60
-#define BANK4_PLACE_NAME 104 // 24 bytes
+#define BANK4_PLACE_NAME 104
+#define PLACE_NAME_LENGTH 24 // with the end mark
 
 #endif

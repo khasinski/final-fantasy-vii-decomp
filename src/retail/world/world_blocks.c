@@ -17,8 +17,8 @@ void WorldLoadFirstBlocks(void) {
     s32 j;
 
     WmGetPosFromPcEntity(&position);
-    x = (position.vx - 0x4000) >> 15;
-    z = (position.vz - 0x4000) >> 15;
+    x = (position.vx - BLOCK_SIZE / 2) >> BLOCK_SHIFT;
+    z = (position.vz - BLOCK_SIZE / 2) >> BLOCK_SHIFT;
     map = WmGetWmId();
     if (map == WORLD_MAP_UNDERWATER) {
         x -= 3;

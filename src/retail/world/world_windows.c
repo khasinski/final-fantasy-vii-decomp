@@ -2,8 +2,8 @@
 // The only window of the world map.
 #include "world_private.h"
 #include <main/sysmenu.h>
+#include "field/field_private.h"
 
-#define NO_ENTITY 0xFF
 extern s16 g_WorldQuestionFirst; // lines which can be chosen
 extern s16 g_WorldQuestionLast;
 extern s16 g_WorldQuestionAnswer;
@@ -59,6 +59,7 @@ void WmDialogUpdate(void) {
     if (g_WindowData[0].state == WSTATE_INIT) {
         return;
     }
+    // Unlike in the field the raw keys follow the configuration of the buttons too
     buttons = InputReadPads();
     field = g_pFieldState;
     lastRaw = field->activeKeysRaw;

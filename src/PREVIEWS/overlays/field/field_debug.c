@@ -16,14 +16,14 @@ typedef struct {
     u8 g;
     u8 b;
     u8 pad;
-    s16 rowCount;
-    s16 headRow;
+    s16 nextRow;   // where AddStrNextDebugRow writes
+    s16 cursorRow; // from 1; 0 = none, the row written last is marked
     char text[24][14];
     u8 rowColor[24];
     u8 state;
 } FieldDebugPage; /* size = 0x17A */
 
-static void FieldDebugPageSetHeadRow(s16 pageId, s16 row);
+static void FieldDebugPageSetCursorRow(s16 pageId, s16 row);
 static void FieldDebugPageHide(s16 pageId);
 
 // Next free primitives of the buffer being filled.
@@ -45,7 +45,7 @@ s16 g_FieldDebugRTiles;
 s16 g_FieldDebugRDm;
 u32 g_FieldDebugOt[2][NUM_DEBUG_PAGES + 1];
 u16 g_FieldDebugCluts[8];
-s16 g_FieldDebugTransp;
+s16 g_FieldDebugTransp; // background of the pages: 1 = semi-transparent, 2 = opaque, 0 and 3 = none
 
 void FieldDebugInitBuffers(void) {
     s32 unused[8]; // room in the stack frame
@@ -122,12 +122,12 @@ void InitFieldDebugPages(void) {
     g_DebugLevel = 0;
     g_DebugStepRequest = 0;
     g_FieldDebugCurPage = DEBUG_PAGE_MENU;
-    FieldDebugPageSetHeadRow(DEBUG_PAGE_MENU, 4);
+    FieldDebugPageSetCursorRow(DEBUG_PAGE_MENU, 4);
 }
 
 // Nothing calls this function, nor FieldDebugPageAddPos, FieldDebugPageAddSize, FieldDebugPageIsRender,
-// AddColorStrNextDebugRow, FieldDebugPageFree, FieldDebugTranspSwitch, FieldDebugStringSize and
-// FieldDebugStringPartCopy.
+// FieldDebugRender, AddColorStrNextDebugRow, FieldDebugPageFree, FieldDebugTranspSwitch, FieldDebugStringSize,
+// FieldDebugStringPartCopy and FieldDebugIntToString. So the pages are never drawn.
 s16 FieldDebugPageOpenFree(s16 x, s16 y, s16 width, s16 height) {
     s16 i;
 
@@ -186,8 +186,8 @@ void FieldDebugPageResetStrings(s16 pageId) {
     g_FieldDebugPages[pageId].r = 7;
     g_FieldDebugPages[pageId].g = 15;
     g_FieldDebugPages[pageId].b = 31;
-    g_FieldDebugPages[pageId].headRow = 0;
-    g_FieldDebugPages[pageId].rowCount = 0;
+    g_FieldDebugPages[pageId].cursorRow = 0;
+    g_FieldDebugPages[pageId].nextRow = 0;
     g_FieldDebugPages[pageId].state = PAGE_SHOWN;
     g_FieldDebugRedraw = 1;
 }
@@ -227,13 +227,13 @@ void FieldDebugRenderPage(s16 pageId) {
          y < g_FieldDebugPages[pageId].y + g_FieldDebugPages[pageId].height - 8; i++, y += 10) {
         FieldDebugRenderString(pageId, i, g_FieldDebugPages[pageId].text[i], g_FieldDebugPages[pageId].x + 2, y);
     }
-    if (g_FieldDebugPages[pageId].headRow) {
+    if (g_FieldDebugPages[pageId].cursorRow) {
         CUR_LINE->x0 = g_FieldDebugPages[pageId].x + 2;
-        CUR_LINE->y0 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10 + 10;
+        CUR_LINE->y0 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10 + 10;
         CUR_LINE->x1 = g_FieldDebugPages[pageId].x - 2 + g_FieldDebugPages[pageId].width;
-        CUR_LINE->y1 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10 + 10;
+        CUR_LINE->y1 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10 + 10;
         CUR_LINE->x2 = g_FieldDebugPages[pageId].x - 2 + g_FieldDebugPages[pageId].width;
-        CUR_LINE->y2 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10;
+        CUR_LINE->y2 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10;
         CUR_LINE->r0 = g_FieldDebugPages[pageId].r | 0x3F;
         CUR_LINE->g0 = g_FieldDebugPages[pageId].g >> 1;
         CUR_LINE->b0 = g_FieldDebugPages[pageId].b;
@@ -241,11 +241,11 @@ void FieldDebugRenderPage(s16 pageId) {
         g_FieldDebugRLines++;
 
         CUR_LINE->x0 = g_FieldDebugPages[pageId].x + 2;
-        CUR_LINE->y0 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10 + 10;
+        CUR_LINE->y0 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10 + 10;
         CUR_LINE->x1 = g_FieldDebugPages[pageId].x + 2;
-        CUR_LINE->y1 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10;
+        CUR_LINE->y1 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10;
         CUR_LINE->x2 = g_FieldDebugPages[pageId].x - 2 + g_FieldDebugPages[pageId].width;
-        CUR_LINE->y2 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10;
+        CUR_LINE->y2 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10;
         CUR_LINE->r0 = (g_FieldDebugPages[pageId].r * 4) | 0x7F;
         CUR_LINE->g0 = g_FieldDebugPages[pageId].g | 0x3F;
         CUR_LINE->b0 = (g_FieldDebugPages[pageId].b * 2) | 0x3F;
@@ -253,7 +253,7 @@ void FieldDebugRenderPage(s16 pageId) {
         g_FieldDebugRLines++;
 
         CUR_TILE->x0 = g_FieldDebugPages[pageId].x + 2;
-        CUR_TILE->y0 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].headRow - 1) * 10;
+        CUR_TILE->y0 = g_FieldDebugPages[pageId].y + (g_FieldDebugPages[pageId].cursorRow - 1) * 10;
         CUR_TILE->w = g_FieldDebugPages[pageId].width - 4;
         CUR_TILE->h = 10;
         CUR_TILE->r0 = (g_FieldDebugPages[pageId].r * 2) | 0x7F;
@@ -262,8 +262,8 @@ void FieldDebugRenderPage(s16 pageId) {
         addPrim(&g_FieldDebugOt[g_FieldDebugRb][pageId], CUR_TILE);
         g_FieldDebugRTiles++;
     } else {
-        if (g_FieldDebugPages[pageId].rowCount) {
-            i = g_FieldDebugPages[pageId].rowCount - 1;
+        if (g_FieldDebugPages[pageId].nextRow) {
+            i = g_FieldDebugPages[pageId].nextRow - 1;
         } else {
             i = (g_FieldDebugPages[pageId].height + 2) / 10 - 1;
         }
@@ -415,10 +415,10 @@ void FieldDebugRenderString(s16 pageId, s16 row, char* str, s32 x, s32 y) {
 }
 
 s32 AddStrNextDebugRow(s16 pageId, const char* msg) {
-    FieldDebugStringCopy(g_FieldDebugPages[pageId].text[g_FieldDebugPages[pageId].rowCount], msg);
-    g_FieldDebugPages[pageId].rowCount++;
-    if (g_FieldDebugPages[pageId].rowCount > (g_FieldDebugPages[pageId].height - 8) / 10) {
-        g_FieldDebugPages[pageId].rowCount = 0;
+    FieldDebugStringCopy(g_FieldDebugPages[pageId].text[g_FieldDebugPages[pageId].nextRow], msg);
+    g_FieldDebugPages[pageId].nextRow++;
+    if (g_FieldDebugPages[pageId].nextRow > (g_FieldDebugPages[pageId].height - 8) / 10) {
+        g_FieldDebugPages[pageId].nextRow = 0;
     }
     g_FieldDebugRedraw = 1;
     return 1;
@@ -428,11 +428,11 @@ s32 AddColorStrNextDebugRow(s32 pageId, const char* msg, u8 color) {
     s16 page;
 
     page = pageId;
-    FieldDebugStringCopy(g_FieldDebugPages[page].text[g_FieldDebugPages[page].rowCount], msg);
-    g_FieldDebugPages[page].rowColor[g_FieldDebugPages[page].rowCount] = color;
-    g_FieldDebugPages[page].rowCount++;
-    if (g_FieldDebugPages[page].rowCount > (g_FieldDebugPages[page].height - 8) / 10) {
-        g_FieldDebugPages[page].rowCount = 0;
+    FieldDebugStringCopy(g_FieldDebugPages[page].text[g_FieldDebugPages[page].nextRow], msg);
+    g_FieldDebugPages[page].rowColor[g_FieldDebugPages[page].nextRow] = color;
+    g_FieldDebugPages[page].nextRow++;
+    if (g_FieldDebugPages[page].nextRow > (g_FieldDebugPages[page].height - 8) / 10) {
+        g_FieldDebugPages[page].nextRow = 0;
     }
     g_FieldDebugRedraw = 1;
     return 1;
@@ -449,8 +449,8 @@ s32 SetDebugStrRowColor(s16 pageId, s16 row, u8 color) {
     return 1;
 }
 
-static void FieldDebugPageSetHeadRow(s16 pageId, s16 row) {
-    g_FieldDebugPages[pageId].headRow = row;
+static void FieldDebugPageSetCursorRow(s16 pageId, s16 row) {
+    g_FieldDebugPages[pageId].cursorRow = row;
     g_FieldDebugRedraw = 1;
 }
 

@@ -20,7 +20,7 @@
                sizeof(FieldScriptHeader) + 1)                                                                          \
              << 8
 
-// "Nothing here" in the g_EntityToModel, g_EntityToLine and g_CharIdToEntity tables.
+// "Nothing here" in the tables g_EntityToModel, g_EntityToLine, g_CharIdToEntity and g_WindowToEntity.
 #define NO_MODEL 0xFF
 #define NO_LINE 0xFF
 #define NO_ENTITY 0xFF
@@ -43,8 +43,9 @@
 #define NUM_FACES 33
 #define NO_FACE_TEXTURE 126
 #define FACE_TEXTURE_SIZE 512
+#define FACE_PALETTE_SIZE 32
 
-// globalModelId of the models that are read from their own files, in the order of g_GlobalModelFiles; 0 = none of them
+// globalModelId of the models that are read from their own files, in the order of g_GlobalModelFiles
 enum {
     GLOBAL_MODEL_CLOUD = 1,
     GLOBAL_MODEL_AERITH,
@@ -61,10 +62,10 @@ enum {
 #define PART_SCALED 1
 #define PART_LIT 2
 
-// Text windows, in pixels: rows of text and the frame around them; where a window has to stay
-#define ROW_HEIGHT 16
+// Text windows, in pixels: the frame around the rows of DIALOG_LINE_HEIGHT; where a window has to stay
 #define WINDOW_BORDER 9
 #define WINDOW_MIN_POS 8
+#define WINDOW_MIN_SIZE 8 // while it opens and closes
 #define WINDOW_MAX_X 312
 #define WINDOW_MAX_Y 224
 
@@ -76,7 +77,7 @@ enum {
 
 // Savemap.memory_bank_2: the party of the field scripts, CHAR_EMPTY where there is nobody.
 #define FIELD_PARTY(slot) Savemap.memory_bank_2[BANK2_FIELD_PARTY + (slot)]
-#define CHAR_FORCE_EMPTY 0xFE // slot that PRTYE leaves free
+#define CHAR_FORCE_EMPTY 0xFE // slot that PRTYE and SPTYE leave free
 
 // Savemap.memory_bank_1
 #define PLAY_HOURS 16
@@ -98,6 +99,7 @@ enum {
 
 // FieldGateway.fieldMapId of an unused gateway.
 #define NO_GATEWAY 0x7FFF
+#define NO_BG_GROUP 0xFF // FieldBgTrigger.backgroundGroupId of an unused trigger
 
 // FieldState.pcPosX: put the player in the middle of the triangle.
 #define NO_POSITION 0x7FFF
@@ -142,7 +144,7 @@ typedef enum {
     NUM_DEBUG_PAGES
 } FieldDebugPageId;
 
-// g_FieldDebugRunMode, numbered as the rows of the debug menu.
+// g_FieldDebugRunMode, numbered as the rows of the debug menu, from 1.
 typedef enum {
     DEBUG_RUN_GO = 3,
     DEBUG_RUN_STOP,
@@ -220,7 +222,7 @@ typedef struct {
     s16 data[1];
 } FieldTilemap;
 
-// The offsets are those of the retail game; the demo leaves out the arrows.
+// The offsets are those with the arrows, which the demo and the first release do not have.
 typedef struct {
     OT_TYPE ot[4096]; // 0x00000: Main scene ordering table
 #ifdef RETAIL
@@ -307,12 +309,12 @@ typedef struct {
 typedef struct {
     u16 triangleCount;
     u16 pad;
-    u8 data[1];
+    SVECTOR triangles[1];
     /*
     SVECTOR triangles[triangleCount][3];
     FieldWalkmeshAccess[triangleCount];
     */
-} FieldWalkmesh; // data offset: 0x04
+} FieldWalkmesh;
 
 typedef struct {
     FieldScriptHeader* scripts;
@@ -326,11 +328,12 @@ typedef struct {
 
 // Files of a map in g_FieldFileInfo.
 enum { FILE_DAT, FILE_MIM, FILE_BSX };
-#define FIELD_FILE_SECTOR(map, file) g_FieldFileInfo[(map) * 6 + (file) * 2]
-#define FIELD_FILE_SIZE(map, file) g_FieldFileInfo[(map) * 6 + (file) * 2 + 1]
+#define FIELD_FILE_SECTOR(map, file) g_FieldFileInfo[(map) * 6 + (file) * 2 + FILE_SECTOR]
+#define FIELD_FILE_SIZE(map, file) g_FieldFileInfo[(map) * 6 + (file) * 2 + FILE_SIZE]
 
 #define FIELD_DAT ((u8*)0x80115000)
 #define FIELD_DAT_HEADER ((FieldDatHeader*)(FIELD_DAT - sizeof(FieldDatHeader)))
+#define PALETTE_VRAM_Y 480 // the palettes of the map
 // MIM during map loading then face textures after the MIM is uploaded.
 #define FIELD_TEXTURE_BUFFER ((void*)0x80128000)
 // Shared by map preloads, BSX staging, and movie playback.
@@ -351,7 +354,7 @@ extern FieldRenderData g_FieldRenderData[2];
 extern FieldTriggers* g_FieldTriggers;
 extern FieldEncounters* g_FieldEncounters;
 extern FieldEncounters** g_FieldEncountersP;
-extern volatile s16 g_FieldMoviePlayed;
+extern volatile s16 g_FieldMovieLoaded; // 1 from the loading of a movie to its end
 extern s32 g_CameraCenterX;
 extern s32 g_CameraCenterY;
 extern s16 g_CameraScrollX;
@@ -402,7 +405,7 @@ void SysFadeUpdate(void);
 void SysMenuAddItem(u16 item);
 u16 SysMenuRemoveItem(u16 item);
 u16 SysMenuSearchItem(u16 item);
-void SysMenuRemoveMateria(s32 materia, u8 mode); // empty in the demo, like SysMenuSearchMateria
+void SysMenuRemoveMateria(s32 materia, u8 mode); // empty, like SysMenuSearchMateria
 u8 SysMenuSearchMateria(s32 materia, u8 mode);
 void SystemMenuAddPartyGold(u32 amount);
 u32 SystemMenuRemovePartyGold(u32 amount);
@@ -461,7 +464,7 @@ void FieldBattleCheck(void);
 void KawaiClearData(void);
 s32 KawaiExecute(FieldModel* model, u8* params, s32 slot, MATRIX* matrix);
 s32 KawaiLoadEyesMouthTexToVram(FieldModel* model, u8* params);
-s32 KawaiSetColorToModelPkts(FieldModel* model, u8* params);
+s32 KawaiAddColorToModel(FieldModel* model, u8* params);
 s32 KawaiLightingApplyToModel(FieldModel* model, u8* params);
 
 // field_event.c
@@ -524,13 +527,14 @@ typedef struct {
     u8 state;
 } FieldBgTile;
 
-typedef struct FieldBgSourceOffsets {
+// The right and the bottom edge of the visible part of the layers, in their own coordinates
+typedef struct FieldBgViewEnds {
     DVECTOR layer01;
     DVECTOR layer2;
     DVECTOR layer3;
-} FieldBgSourceOffsets;
+} FieldBgViewEnds;
 
-extern FieldBgSourceOffsets g_FieldBgSourceOffsets;
+extern FieldBgViewEnds g_FieldBgViewEnds;
 extern s16 g_CameraScrollCurrentStep;
 extern s16 g_CameraScrollStartX;
 extern s16 g_CameraScrollTargetX;
@@ -544,7 +548,6 @@ extern FieldScriptHeader** g_FieldScriptsP;
 extern u8 g_RandomTableStep;
 extern u8 g_RandomTableIndex;
 extern s8 g_DebugLastActor;
-extern u8* g_MenuTutorial;
 extern u8 g_EncounterRandomIndex;
 extern s16 g_PrevEncounterId;
 

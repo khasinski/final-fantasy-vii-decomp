@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_chunk.h"
 
-#define FALL_FRAMES 30
-#define FALL_HEIGHT 50
+#define HEIGHT_FRAMES 30
+#define MIN_HEIGHT_CHANGE 50
 #define NUM_ACTORS 16
 #define IS_CHOCOBO(model)                                                                                              \
     ((model) == MODEL_WILD_CHOCOBO || (model) == MODEL_CHOCOBO || (model) == MODEL_FIRST_CHOCOBO ||                    \
@@ -11,8 +11,8 @@
 extern WorldActor g_WorldActorPool[NUM_ACTORS];
 extern WorldActor* g_WorldFreeActors;
 extern WorldActor g_WorldPropellers; // of the Highwind
-extern s32 g_WorldFallFrames;
-extern s32 g_WorldFloatDepth; // of a chocobo in the water
+extern s32 g_WorldHeightFrames;
+extern s32 g_WorldFloatDepth; // of a chocobo in the water, 0 or less
 
 void WmCleanEntityStruct(WorldActor* actor);
 void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect);
@@ -20,7 +20,7 @@ void WmLoopCoordsAroundWorld(VECTOR* position);
 void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
 void WmShowAllModelParts(FieldModel* model);
 
-// Forgets the blocks from slot on and returns their memory
+// Forgets the loaded blocks from slot on and all that wait, and returns the memory from slot on
 u8* WmReserveMapBuffer(s16 slot) {
     WorldBlock* block;
     WorldBlock* last;
@@ -114,7 +114,7 @@ void WmInitAllEntityStructs(WorldSavedActor* saved) {
     WorldPlayerSetTilt(0, 0, 0);
     g_WorldSavedActors = saved;
     g_WorldBuggyPitch = g_WorldBuggyRoll = 0;
-    g_WorldFallStep = g_WorldFallFrames = g_WorldFloatDepth = 0;
+    g_WorldHeightStep = g_WorldHeightFrames = g_WorldFloatDepth = 0;
 }
 
 WorldActor* WmInsertInEntityStructList(void) {
@@ -147,7 +147,7 @@ void WorldActorsResetKawai(void) {
 void WmCleanEntityStruct(WorldActor* actor) {
     WorldActor** word;
 
-    actor->kawaiType = KAWAI_NONE;
+    actor->kawaiType = KAWAI_NONE; // lost: the loop sets it to 0
 
     for (word = &actor->collide; word < (WorldActor**)(actor + 1); word++) {
         *word = NULL;
@@ -200,7 +200,7 @@ void WmUnlinkEntityFromAll(WorldActor* actor) {
         other->next = NULL;
     }
     model = WmGetModelDataByModelId(actor->model);
-    if (model != NULL && (s8)model->kawaiType == KAWAI_CLIP_PLANE) {
+    if (model != NULL && model->kawaiType == KAWAI_CLIP_PLANE) {
         WmShowAllModelParts(model);
         actor->kawaiType = KAWAI_NONE;
     }
@@ -251,7 +251,7 @@ void WorldPlayerLeaveVehicle(void) {
         rider->pos = g_WorldPlayer->pos;
         rider->previous = g_WorldPlayer->previous;
         rider->direction = g_WorldPlayer->direction;
-        rider->facing = g_WorldPlayer->facing;
+        rider->walkDirection = g_WorldPlayer->walkDirection;
         rider->angle = g_WorldPlayer->angle;
         turn = g_WorldPlayer->turn;
         rider->flags |= ACTOR_VISIBLE;
@@ -277,7 +277,7 @@ void WorldActorPutDownRider(void) {
         rider->pos = g_WorldActiveActor->pos;
         rider->previous = g_WorldActiveActor->previous;
         rider->direction = g_WorldActiveActor->direction;
-        rider->facing = g_WorldActiveActor->facing;
+        rider->walkDirection = g_WorldActiveActor->walkDirection;
         rider->angle = g_WorldActiveActor->angle;
         turn = g_WorldActiveActor->turn;
         rider->flags |= ACTOR_VISIBLE;
@@ -359,7 +359,7 @@ s32 WmGetModelIdFromActiveEntity(void) { return g_WorldActiveActor != NULL ? g_W
 
 s32 WmGetModelIdFromPcEntity(void) { return g_WorldPlayer != NULL ? g_WorldPlayer->model : 0; }
 
-// Every caller passes the model, which is not used
+// The model is not used: the only caller has made its actor the active one
 WorldActor* WmGetActiveEntity(s32 model) { return g_WorldActiveActor; }
 
 s32 WmIsPcEntityModelInMask(s32 mask) {
@@ -414,7 +414,7 @@ void WmInitActiveEntityStruct(s32 model) {
         case MODEL_TINY_BRONCO:
         case MODEL_SUBMARINE:
         case 28:
-            break;
+            break; // rect stays without values, but no shadow of these is drawn
         case MODEL_HIGHWIND:
             if (WorldIsHighwindRefitted() == 0) {
                 g_WorldActiveActor->riding = &g_WorldPropellers;
@@ -430,14 +430,14 @@ void WmInitActiveEntityStruct(s32 model) {
             rect.w = 15;
             rect.h = 15;
             rect.y = 0;
-            g_WorldActiveActor->speed = 128;
+            g_WorldActiveActor->frameDuration = 4 * DEFAULT_FRAME_DURATION;
             break;
         case MODEL_ULTIMATE_WEAPON:
             rect.y = 56;
             rect.w = 23;
             rect.h = 47;
             rect.x = 0;
-            g_WorldActiveActor->speed = 32;
+            g_WorldActiveActor->frameDuration = DEFAULT_FRAME_DURATION;
             break;
         case MODEL_WILD_CHOCOBO:
             WmApplyModelLightingById(MODEL_WILD_CHOCOBO, 0);
@@ -447,7 +447,7 @@ void WmInitActiveEntityStruct(s32 model) {
             rect.y = 56;
             rect.w = 15;
             rect.h = 15;
-            g_WorldActiveActor->speed = 32;
+            g_WorldActiveActor->frameDuration = DEFAULT_FRAME_DURATION;
         }
         WmCreateShadowPacket(g_WorldActiveActor->shadow, &rect);
         WmRestoreEntityPosAndDirFromSavemap(g_WorldActiveActor);
@@ -457,7 +457,7 @@ void WmInitActiveEntityStruct(s32 model) {
 void WmSetActiveEntityDirectionAndRot(s16 angle) {
     if (g_WorldActiveActor != NULL) {
         g_WorldActiveActor->direction = angle;
-        g_WorldActiveActor->facing = angle;
+        g_WorldActiveActor->walkDirection = angle;
         g_WorldActiveActor->turn = 0;
     }
 }
@@ -466,7 +466,7 @@ void WmSetActiveEntityDirectionAndRot(s16 angle) {
 void WorldPlayerSetDirectionAndTurn(s16 angle) {
     if (g_WorldPlayer != NULL) {
         g_WorldPlayer->direction = angle;
-        g_WorldPlayer->facing = angle;
+        g_WorldPlayer->walkDirection = angle;
         g_WorldPlayer->turn = 0;
     }
 }
@@ -474,7 +474,7 @@ void WorldPlayerSetDirectionAndTurn(s16 angle) {
 void WmSetActiveEntityDirection(s16 angle) {
     if (g_WorldActiveActor != NULL) {
         g_WorldActiveActor->direction = angle;
-        g_WorldActiveActor->facing = angle;
+        g_WorldActiveActor->walkDirection = angle;
     }
 }
 
@@ -482,15 +482,15 @@ void WorldActorSetAngle(s16 angle) {
     if (g_WorldActiveActor != NULL) {
         g_WorldActiveActor->direction = angle;
         g_WorldActiveActor->angle = angle;
-        g_WorldActiveActor->facing = angle;
+        g_WorldActiveActor->walkDirection = angle;
         g_WorldActiveActor->turn = 0;
     }
 }
 
 void WorldActorTurnTo(WorldActor* actor, s16 direction) {
     s16 straight;
-    s16 above;
-    s16 below;
+    s16 toLower;
+    s16 toHigher;
     s16 target;
     u32 angle;
 
@@ -502,16 +502,17 @@ void WorldActorTurnTo(WorldActor* actor, s16 direction) {
         target = direction + FULL_TURN;
     }
     straight = actor->angle - target > 0 ? actor->angle - target : target - actor->angle;
-    above = abs(actor->angle - target + FULL_TURN);
-    below =
+    // The ways to the same direction one turn lower and one turn higher
+    toLower = abs(actor->angle - target + FULL_TURN);
+    toHigher =
         actor->angle - target - FULL_TURN > 0 ? actor->angle - target - FULL_TURN : FULL_TURN - (actor->angle - target);
-    if (straight > above) {
-        if (above > below) {
+    if (straight > toLower) {
+        if (toLower > toHigher) {
             target += FULL_TURN;
         } else {
             target -= FULL_TURN;
         }
-    } else if (below < straight) {
+    } else if (toHigher < straight) {
         target += FULL_TURN;
     }
     if (g_WorldFrameSteps == 1) {
@@ -586,7 +587,7 @@ void WorldPlayerSetFlying(s32 flies) {
     }
 }
 
-s32 WorldPlayerIsFlying(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags >> 7; }
+s32 WorldPlayerIsFlying(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->flags & ACTOR_FLIES) != 0; }
 
 s32 WmGetPcEntityOriginalY(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->ground; }
 
@@ -624,7 +625,7 @@ void WmSetPcEntityTerrainData(s16 walkmesh) {
     }
 }
 
-s32 WmGetPcEntityTerrainId(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->walkmesh & 0x1F; }
+s32 WmGetPcEntityTerrainId(void) { return g_WorldPlayer == NULL ? 0 : TERRAIN(g_WorldPlayer->walkmesh); }
 
 s32 WmGetPcEntityWalkmeshRegion(void) { return g_WorldPlayer == NULL ? 0 : (g_WorldPlayer->walkmesh >> 9) & 0x1F; }
 
@@ -634,7 +635,7 @@ s32 WmGetPcEntityWalkmeshKind(void) { return g_WorldPlayer == NULL ? 0 : (g_Worl
 
 s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
     s32 id = model & 0xFF;
-    s32 terrain = walkmesh & 0x1F;
+    s32 terrain = TERRAIN(walkmesh);
     s32 target;
 
     switch (id) {
@@ -654,7 +655,7 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
                 }
                 return g_WorldFloatDepth;
             }
-            target = (terrain == 4 || terrain == 6) ? -50 : -250;
+            target = (terrain == TERRAIN_FORD || terrain == 6) ? -50 : -250;
             if (target < g_WorldFloatDepth) {
                 g_WorldFloatDepth -= 10;
             } else if (g_WorldFloatDepth < target - 20) {
@@ -668,7 +669,7 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
         return 0;
     }
     if (terrain != TERRAIN_FOREST && terrain != TERRAIN_JUNGLE) {
-        if (terrain == 4 || terrain == TERRAIN_MARSH) {
+        if (terrain == TERRAIN_FORD || terrain == TERRAIN_MARSH) {
             return -64;
         }
         return 0;
@@ -704,57 +705,59 @@ void WmSetPcEntityPosAndAltPos(VECTOR* position) {
     }
 }
 
-// Moves the player. In a forest and for FALL_FRAMES moves after it the height changes step by step, at a growing speed
+// Moves the player. In a forest and for HEIGHT_FRAMES moves after it a change of the height by more than
+// MIN_HEIGHT_CHANGE, up or down, is made step by step, each twice as large as the last one
 void WorldPlayerSetPosition(VECTOR* position) {
     s32 terrain;
     s32 height;
-    s32 fell;
-    s32 landed;
+    s32 isHigher;
+    s32 isNotHigher;
 
     terrain = WmGetPcEntityTerrainId();
     WmSetActorPos(g_WorldPlayer, position);
     if (terrain == TERRAIN_FOREST || terrain == TERRAIN_JUNGLE) {
-        g_WorldFallFrames = FALL_FRAMES;
+        g_WorldHeightFrames = HEIGHT_FRAMES;
     } else if (terrain == 2 || terrain == 12) {
-        g_WorldFallFrames = 0;
+        g_WorldHeightFrames = 0;
     }
-    if (!(g_WorldPlayer->flags & ACTOR_FLIES) && g_WorldFallFrames) {
-        g_WorldFallFrames -= g_WorldPlayer->flags & ACTOR_MOVED;
-        if (g_WorldFallStep) {
-            fell = g_WorldPlayer->pos.vy > g_WorldPlayer->previous.vy;
-            if (g_WorldFallStep > 0 ? (landed = g_WorldPlayer->pos.vy <= g_WorldPlayer->previous.vy) != 0 : fell) {
-                g_WorldFallStep = 0;
+    if (!(g_WorldPlayer->flags & ACTOR_FLIES) && g_WorldHeightFrames) {
+        g_WorldHeightFrames -= g_WorldPlayer->flags & ACTOR_MOVED;
+        if (g_WorldHeightStep) {
+            isHigher = g_WorldPlayer->pos.vy > g_WorldPlayer->previous.vy;
+            if (g_WorldHeightStep > 0 ? (isNotHigher = g_WorldPlayer->pos.vy <= g_WorldPlayer->previous.vy) != 0
+                                    : isHigher) {
+                g_WorldHeightStep = 0;
                 g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy;
             } else if (g_WorldPlayer->flags & ACTOR_MOVED) {
                 if (g_WorldPlayer->pos.vy > g_WorldPlayer->previous.vy) {
-                    if (g_WorldFallStep < g_WorldPlayer->pos.vy - g_WorldPlayer->previous.vy) {
-                        g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy + g_WorldFallStep;
-                        g_WorldFallStep *= 2;
+                    if (g_WorldHeightStep < g_WorldPlayer->pos.vy - g_WorldPlayer->previous.vy) {
+                        g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy + g_WorldHeightStep;
+                        g_WorldHeightStep *= 2;
                     } else {
-                        g_WorldFallStep = 0;
+                        g_WorldHeightStep = 0;
                     }
-                } else if (g_WorldPlayer->pos.vy - g_WorldPlayer->previous.vy < g_WorldFallStep) {
-                    g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy + g_WorldFallStep;
-                    g_WorldFallStep *= 2;
+                } else if (g_WorldPlayer->pos.vy - g_WorldPlayer->previous.vy < g_WorldHeightStep) {
+                    g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy + g_WorldHeightStep;
+                    g_WorldHeightStep *= 2;
                 } else {
-                    g_WorldFallStep = 0;
+                    g_WorldHeightStep = 0;
                 }
             } else {
                 g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy;
             }
         } else {
             height = g_WorldPlayer->pos.vy - g_WorldPlayer->previous.vy;
-            if (height < -FALL_HEIGHT) {
+            if (height < -MIN_HEIGHT_CHANGE) {
                 g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy;
-                g_WorldFallStep = -1;
-            } else if (height > FALL_HEIGHT) {
+                g_WorldHeightStep = -1;
+            } else if (height > MIN_HEIGHT_CHANGE) {
                 g_WorldPlayer->pos.vy = g_WorldPlayer->previous.vy;
-                g_WorldFallStep = 1;
+                g_WorldHeightStep = 1;
             }
         }
     } else {
-        g_WorldFallStep = 0;
-        g_WorldFallFrames = 0;
+        g_WorldHeightStep = 0;
+        g_WorldHeightFrames = 0;
     }
 }
 
@@ -764,7 +767,7 @@ void WmSetPcEntityY(s32 y) {
     }
 }
 
-void WmSetPcEntityYAndMarkMoved(s32 y) {
+void WorldPlayerSetY(s32 y) {
     if (g_WorldPlayer != NULL) {
         g_WorldPlayer->pos.vy = y;
         g_WorldPlayer->flags |= ACTOR_Y_SET;

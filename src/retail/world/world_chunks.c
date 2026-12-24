@@ -59,7 +59,7 @@ void WorldFindVisibleChunks(VECTOR* position, s32 angle, s32 (*visible)[5]) {
     }
 }
 
-// Gets the way from a chunk to another one, around the world. Returns whether they are at most two chunks apart
+// Gets the way from x, z to the chunk, around the world. Returns whether they are at most two chunks apart
 s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz) {
     s32 nearby;
     s32 distanceZ;
@@ -84,7 +84,7 @@ s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz) {
     return nearby;
 }
 
-// Asks for the ground which the camera sees and which is not loaded yet
+// Asks for the ground which the camera sees and which is neither loaded nor waiting
 void WmRequestVisibleChunks(VECTOR* position, s16 angle) {
     s32 visible[5][5];
     s16 chunkX;
@@ -148,7 +148,7 @@ void WmRequestVisibleChunks(VECTOR* position, s16 angle) {
     }
 }
 
-// Returns a free chunk, or the one that has been loaded for the longest time
+// Moves a free chunk, or the one that has not been drawn for the longest time, to the waiting ones
 WorldChunk* AllocChunk(void) {
     WorldChunk* chunk;
     WorldChunk* previous;
@@ -220,7 +220,7 @@ void WmLoopCoordsAroundWorld(VECTOR* position) {
     }
 }
 
-// The camera follows the player at once or, after a change of the vehicle, slowly
+// The camera follows the player: at once (mode -1), slowly until it has caught up (1), or as before (0)
 void WorldCameraFollow(VECTOR* position, s32 mode) {
     if (WorldGetControlMode() != CONTROL_CAMERA_FIXED) {
         if (mode < 0) {

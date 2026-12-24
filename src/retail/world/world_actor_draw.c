@@ -1,15 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "world_private.h"
+#include "world_chunk.h"
 #include <psxsdk/inline_o.h>
-
-#define DEFAULT_SPEED 0x20
 
 extern s16 g_WorldPlayerTilt;
 extern s16 g_WorldPlayerTurn;
 extern s16 g_WorldPlayerRoll;
-// The ground that is flat enough
+// None of those where the feet are hidden: water, forests and the marsh
 #define TERRAINS_WITH_SHADOW 0x311B6F05
-#define MODELS_PARTY (1 << MODEL_CLOUD | 1 << MODEL_TIFA | 1 << MODEL_CID)
 
 extern s32 g_WorldBuggyAnimation;
 
@@ -45,7 +42,8 @@ void WorldPlayerSetTilt(s16 tilt, s16 turn, s16 roll) {
     g_WorldPlayerRoll = roll;
 }
 
-// How far the ground at a place goes down behind the horizon
+// How much lower a place beyond the fog distance is drawn, as if the world were round.
+// x and z are from the camera target
 s32 WmGetHorizonCurveDrop(s32 x, s32 z) {
     SVECTOR position = {0, 0, 0, 0};
     s32 depth;
@@ -75,7 +73,7 @@ s32 WmGetBuggyMoveAnimationId(u8* frame) {
     terrain = WmGetPcEntityTerrainId();
     switch (g_WorldBuggyAnimation) {
     case 1:
-        if (terrain == 11) {
+        if (terrain == TERRAIN_RIVERSIDE) {
             g_WorldBuggyAnimation = 2;
         }
         break;
@@ -85,7 +83,7 @@ s32 WmGetBuggyMoveAnimationId(u8* frame) {
         }
         break;
     case 3:
-        if (terrain != 4 && terrain != 11) {
+        if (terrain != TERRAIN_FORD && terrain != TERRAIN_RIVERSIDE) {
             g_WorldBuggyAnimation = 4;
         }
         break;
@@ -112,13 +110,14 @@ void WorldActorDraw(WorldActor* actor) {
     FieldModel* model;
     FieldModel* rider;
     POLY_FT4* shadow;
-    s32 distance;
+    s32 squaredDistance;
     s32 drop;
     s32 x;
     s32 z;
     s32 offset;
     s16 animation;
 
+    // The test for NULL comes too late
     if (actor->flags & ACTOR_HIDDEN) {
         actor->flags &= ~ACTOR_VISIBLE;
     }
@@ -138,7 +137,7 @@ void WorldActorDraw(WorldActor* actor) {
             return;
         }
     }
-    distance = 0;
+    squaredDistance = 0;
     if (actor->animation != 0) {
         animation = actor->animation < 0 ? 0 : actor->animation;
     } else {
@@ -150,16 +149,16 @@ void WorldActorDraw(WorldActor* actor) {
         if (offset >= WORLD_HEIGHT / 2) {
             offset = WORLD_HEIGHT - offset;
         }
-        distance = x * x + offset * offset;
-        animation = distance >= 100;
+        squaredDistance = x * x + offset * offset;
+        animation = squaredDistance >= 100;
         if (actor->model == MODEL_BUGGY) {
-            actor->speed = (actor == g_WorldPlayer) * DEFAULT_SPEED;
-            animation = distance ? WmGetBuggyMoveAnimationId(&actor->frame) : 0;
-        } else if (WmIsModelIdInMask(0x2000, actor->model)) {
-            actor->speed = distance > 0 ? DEFAULT_SPEED : 0;
+            actor->frameDuration = (actor == g_WorldPlayer) * DEFAULT_FRAME_DURATION;
+            animation = squaredDistance ? WmGetBuggyMoveAnimationId(&actor->frame) : 0;
+        } else if (WmIsModelIdInMask(MODEL_SUBMARINE_MASK, actor->model)) {
+            actor->frameDuration = squaredDistance > 0 ? DEFAULT_FRAME_DURATION : 0;
         }
     }
-    model->kawaiType = -1;
+    model->kawaiType = KAWAI_NONE;
     if (animation >= model->animationCount) {
         animation = model->animationCount - 1;
     }
@@ -173,7 +172,7 @@ void WorldActorDraw(WorldActor* actor) {
         model->rotationX = g_WorldPlayerTilt - 64;
         model->rotationZ = model->rotationY = 0;
         model->translationX = 0;
-        model->translationY = (actor->pos.vy - g_WorldGroundHeight) / 4;
+        model->translationY = (actor->pos.vy - g_WorldCameraTargetHeight) / 4;
         model->translationZ = 0;
         rotation.vy = g_WorldPlayerTurn + actor->angle + actor->turn;
         rotation.vz = g_WorldPlayerRoll;
@@ -196,7 +195,7 @@ void WorldActorDraw(WorldActor* actor) {
         if (actor != g_WorldPlayer) {
             drop = WmGetHorizonCurveDrop(x, z);
         }
-        offset = actor->pos.vy - g_WorldGroundHeight + actor->offsetY;
+        offset = actor->pos.vy - g_WorldCameraTargetHeight + actor->offsetY;
         model->translationY = (offset - drop) / 4;
         model->rotationX = 192;
         model->rotationY = (actor->angle + (s16)actor->turn) >> 4;
@@ -234,26 +233,26 @@ void WorldActorDraw(WorldActor* actor) {
         }
     }
     WorldActorStartSprites(actor, actor->flags & ACTOR_MOVED);
-    if (actor->speed >> 4) {
-        actor->frame += (actor->frameTime += g_WorldFrameSteps) / (actor->speed >> 4);
-        actor->frameTime %= actor->speed >> 4;
+    if (actor->frameDuration >> 4) {
+        actor->frame += (actor->frameTime += g_WorldFrameSteps) / (actor->frameDuration >> 4);
+        actor->frameTime %= actor->frameDuration >> 4;
     }
     if (actor->model == MODEL_HIGHWIND) {
         if (actor->flags & ACTOR_FLIES) {
-            actor->speed = DEFAULT_SPEED;
-        } else if (actor->speed) {
-            actor->speed++;
+            actor->frameDuration = DEFAULT_FRAME_DURATION;
+        } else if (actor->frameDuration) {
+            actor->frameDuration++;
         }
-        if (distance >= 200 && actor->riding != NULL) {
+        if (squaredDistance >= 200 && actor->riding != NULL) {
             if (++actor->riding->frame >= GET_ANIMATIONS(rider)->frameCount) {
                 actor->riding->frame = 0;
             }
         }
     } else if (actor->model == MODEL_TINY_BRONCO) {
         if (actor == g_WorldPlayer) {
-            actor->speed = DEFAULT_SPEED;
-        } else if (actor->speed) {
-            actor->speed++;
+            actor->frameDuration = DEFAULT_FRAME_DURATION;
+        } else if (actor->frameDuration) {
+            actor->frameDuration++;
         }
     }
     shadow = &actor->shadow[WmGetCurrRenderBufferId()];
@@ -288,9 +287,9 @@ void WorldActorDrawGroundShadow(WorldActor* actor) {
     if (!(actor->flags & ACTOR_VISIBLE)) {
         return;
     }
-    if ((WmIsModelIdInMask(MODELS_PARTY, actor->model) && (actor->animation < 2 || actor->animation > 5) ||
+    if ((WmIsModelIdInMask(CHARACTER_MASK, actor->model) && (actor->animation < 2 || actor->animation > 5) ||
          WorldModelIsChocobo(actor->model)) &&
-        (actor != g_WorldPlayer || g_WorldFallStep == 0) && (TERRAINS_WITH_SHADOW >> (actor->walkmesh & 0x1F) & 1)) {
+        (actor != g_WorldPlayer || g_WorldHeightStep == 0) && IS_ONE_OF(actor->walkmesh, TERRAINS_WITH_SHADOW)) {
         WorldActorDrawShadow(actor);
     } else if (actor->model == MODEL_HIGHWIND || actor->model == MODEL_ULTIMATE_WEAPON) {
         WorldActorDrawShadow(actor);

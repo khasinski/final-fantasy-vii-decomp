@@ -599,6 +599,8 @@ static s32 FieldEntityAutoMove(FieldEntity* data, s16 targetRadius) {
     return 1;
 }
 
+// Goes from triangle to triangle to testPoint and sets its height. Returns 0 if the way is open; else 8 or -8, the turn
+// that brings the direction testProbe closer to the closed edge, to be subtracted from MoveDir.
 static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* testProbe, VECTOR* blockedEdge) {
     VECTOR* vectors = (VECTOR*)getScratchAddr(0);
     s16 access;
@@ -685,7 +687,7 @@ static s32 FieldEntityMove(s16 modelId) {
     s32 leftCorrection, rightCorrection, headCorrection;
     s32 headContact, leftContact, rightContact;
     s32 finalCorrection;
-    s32 absNx, absNy;
+    s32 slopeCosX, slopeCosY;
     u32 i;
 
     triangleId = g_FieldEntity[modelId].PosI;
@@ -722,13 +724,14 @@ static s32 FieldEntityMove(s16 modelId) {
     if (vectors[2].vz < -4096) {
         vectors[2].vz = -4096;
     }
-    absNx = vectors[2].vx;
+    // The steps are shorter on a slope
+    slopeCosX = vectors[2].vx;
     if (vectors[2].vx < 0) {
-        absNx = -vectors[2].vx;
+        slopeCosX = -vectors[2].vx;
     }
-    absNy = vectors[2].vy;
+    slopeCosY = vectors[2].vy;
     if (vectors[2].vy < 0) {
-        absNy = -vectors[2].vy;
+        slopeCosY = -vectors[2].vy;
     }
     i = 0;
     while (1) {
@@ -742,8 +745,8 @@ static s32 FieldEntityMove(s16 modelId) {
             break;
         }
 
-        vectors[3].vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].MoveDir) * absNx / 4096;
-        vectors[3].vy = -(FieldEntityGetDirVectorY(g_FieldEntity[modelId].MoveDir) * absNy) / 4096;
+        vectors[3].vx = FieldEntityGetDirVectorX(g_FieldEntity[modelId].MoveDir) * slopeCosX / 4096;
+        vectors[3].vy = -(FieldEntityGetDirVectorY(g_FieldEntity[modelId].MoveDir) * slopeCosY) / 4096;
         vectors[3].vx = g_FieldEntity[modelId].MoveSpeed * vectors[3].vx / 256;
         vectors[3].vy = g_FieldEntity[modelId].MoveSpeed * vectors[3].vy / 256;
         vectors[3].vx = g_FieldEntity[modelId].PosX + vectors[3].vx;
@@ -806,6 +809,7 @@ static s32 FieldEntityMove(s16 modelId) {
         }
     }
 
+    // Bug: PosI changes even if the step is not taken below
     finalCorrection = FieldEntityWalkmeshCross(&g_FieldEntity[modelId].PosI, &vectors[3], &vectors[5], &vectors[0]);
     if (modelId == g_PlayerModelId && !g_FieldState.characterLock) {
         g_PlayerSlipDisabled = FieldEntityLineCheck(&g_FieldEntity[modelId], g_FieldLines, &vectors[3]);
@@ -877,9 +881,11 @@ static s32 FieldEntityCollisionCheck(s16 modelId, VECTOR* pos) {
     return result;
 }
 
+// Returns the square of the distance, or -1 if the nearest point of the line is not between its ends.
 static s32 FieldEntitySqrDistToLine(LinePos* pos, VECTOR* from, VECTOR* nearest) {
     s32 dist;
 
+    // First the way from the first end to the second, in 1/256
     dist = -256 *
            ((pos->x1 - from->vx) * (pos->x2 - pos->x1) + (pos->y1 - from->vy) * (pos->y2 - pos->y1) +
             (pos->z1 - from->vz) * (pos->z2 - pos->z1)) /
@@ -939,6 +945,7 @@ static s32 FieldEntityLineCheck(FieldEntity* entity, FieldLine* lines, VECTOR* p
                     lines->across = 1;
                 }
                 if (from->vx == nearest->vx && from->vy == nearest->vy) {
+                    // proximityAngle keeps its old value
                     lines->requestPushScript = 1;
                     lines->isOnLine = 1;
                 } else {
@@ -1034,7 +1041,7 @@ static void FieldEntityGatewayCheck(FieldEntity* entity, FieldGateway* gateways,
 }
 
 static s16 FieldEntityBgTriggerActivate(FieldBgTrigger* trigger, u8 behaviour) {
-    u8 frameBit;
+    u8 frameMask;
     s16 changed;
 
     changed = 0;
@@ -1042,20 +1049,20 @@ static s16 FieldEntityBgTriggerActivate(FieldBgTrigger* trigger, u8 behaviour) {
     case TRIGGER_SHOW:
     case TRIGGER_SHOW_ON_LINE:
     case TRIGGER_SHOW_BEHIND:
-        frameBit = 1 << trigger->backgroundFrameId;
-        if (!(g_FieldState.backgroundLayerVisibility[trigger->backgroundGroupId] & frameBit)) {
+        frameMask = 1 << trigger->backgroundFrameId;
+        if (!(g_FieldState.backgroundGroupStates[trigger->backgroundGroupId] & frameMask)) {
             changed = 1;
         }
-        g_FieldState.backgroundLayerVisibility[trigger->backgroundGroupId] |= frameBit;
+        g_FieldState.backgroundGroupStates[trigger->backgroundGroupId] |= frameMask;
         break;
     case TRIGGER_HIDE:
     case TRIGGER_HIDE_ON_LINE:
     case TRIGGER_HIDE_BEHIND:
-        frameBit = ~(1 << trigger->backgroundFrameId);
-        if ((g_FieldState.backgroundLayerVisibility[trigger->backgroundGroupId] | frameBit) == 0xFF) {
+        frameMask = ~(1 << trigger->backgroundFrameId);
+        if ((g_FieldState.backgroundGroupStates[trigger->backgroundGroupId] | frameMask) == 0xFF) {
             changed = 1;
         }
-        g_FieldState.backgroundLayerVisibility[trigger->backgroundGroupId] &= frameBit;
+        g_FieldState.backgroundGroupStates[trigger->backgroundGroupId] &= frameMask;
         break;
     }
     return changed;
@@ -1073,7 +1080,7 @@ static void FieldEntityTriggerCheck(FieldEntity* entity, FieldBgTrigger* trigger
     from->vz = FROM_FIXED(entity->PosZ);
 
     for (i = 0; i < LEN(g_FieldTriggers->triggers); i++, triggers++) {
-        if (triggers->backgroundGroupId != 0xFF) {
+        if (triggers->backgroundGroupId != NO_BG_GROUP) {
             distanceSq = FieldEntitySqrDistToLine(&triggers->pos, from, nearest);
             if (distanceSq != -1 && distanceSq < entity->SolidRange * entity->SolidRange) {
                 if (from->vx == nearest->vx && from->vy == nearest->vy) {
@@ -1107,7 +1114,7 @@ void FieldEntityBgTriggerInit(FieldBgTrigger* triggers) {
     s32 i;
 
     for (i = 0; i < LEN(g_FieldTriggers->triggers); i++, triggers++) {
-        if (triggers->backgroundGroupId != 0xFF) {
+        if (triggers->backgroundGroupId != NO_BG_GROUP) {
             switch (triggers->behaviour) {
             case TRIGGER_SHOW:
             case TRIGGER_SHOW_ON_LINE:

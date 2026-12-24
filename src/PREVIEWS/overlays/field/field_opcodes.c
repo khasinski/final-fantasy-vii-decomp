@@ -55,22 +55,27 @@ typedef enum {
 } IfOps;
 // clang-format on
 
-// How FieldEventRequest waits for the script of the other entity.
+// How FieldEventRequest waits for the script of the other entity. REQUEST_WAIT_START waits only while the priority is
+// in use; if a higher one runs there, the request is queued and the caller goes on before the script has started.
+// All three wait while nobody has fetched the end of an earlier REQUEST_WAIT_END.
 enum { REQUEST_NO_WAIT = 1, REQUEST_WAIT_START, REQUEST_WAIT_END };
 
 // Direction parameter of the turn opcodes, named as the debugger prints it. TURN_RIGHT makes the angle larger.
 enum { TURN_RIGHT, TURN_LEFT, TURN_SHORTEST };
 
-// Opcodes that share a function with the one that waits for the animation.
+// These do not wait for the end of the animation. Each shares its function with one that does: ANIME1 (0xA3),
+// ANIM!2 (0xBA), CANIM2 (0xBB) and CANM!2 (0xBC).
 #define OPCODE_ANIME2 0xAE
-#define OPCODE_ANIM_EX2 0xAF
-#define OPCODE_CANIM2 0xB0
-#define OPCODE_CANM_EX2 0xB1
+#define OPCODE_ANIM_EX1 0xAF
+#define OPCODE_CANIM1 0xB0
+#define OPCODE_CANM_EX1 0xB1
 
 // In the high byte of the keys of KEY!, KEYON and KEYOF: the keys as the player has set them, not the buttons
 #define KEY_MAPPED 2
 
-#define PALETTE_VRAM_Y 480 // the palettes of the map
+// The five banks lie one after another
+#define SAVE_BANKS_SIZE (5 * LEN(Savemap.memory_bank_1))
+
 #define COLOR_STP 0x8000
 
 // Axes of SHAKE and channels of CHMST
@@ -117,12 +122,12 @@ static void PartyReplace(u8* newParty);
 static void PartyFromBank2ToSave(s32 changed);
 static void PartyRemove(u8* party, u8* toRemove);
 static void PartyAdd(u8* party, u8* toAdd);
-static s32 FieldEventJoinUpdate(s16 entityId, s16 speed);
-static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 speed);
+static s32 FieldEventJoinUpdate(s16 entityId, s16 numSteps);
+static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 numSteps);
 static s32 FieldEventSplitJoinEndMove(s16 entityId);
 static void FieldEventSplitJoinSetTurn(s16 entityId, u8 startDirection, u8 endDirection);
 static s32 FieldEventSplitJoinEndTurn(s16 entityId);
-static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 speed, s16 copyPcPos);
+static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 numSteps, s16 copyPcPos);
 
 char g_FieldDebugWordLabel[8] = "Word:";
 u8 g_RandomTable[256] = {
@@ -521,7 +526,7 @@ void DebugUpdateActor(s16 pageId, s16 entityId) {
     }
 }
 
-// Shows the name of the opcode and its first numParams bytes.
+// Shows the name of the opcode and the first numParams bytes behind its number.
 static void DebugPrintOpcode(const char* name, s32 numParams) {
     s32 param;
     s32 end;
@@ -546,7 +551,7 @@ static void DebugPrintOpcode(const char* name, s32 numParams) {
             FieldDebugStringHex2(GET_PARAM_U8(param), g_DebugMessageBuffer);
             FieldDebugStringConcat(g_DebugText, g_DebugMessageBuffer);
             if (g_DebugLevel & DEBUG_PAGE) {
-                SetStrToDebugRow(DEBUG_PAGE_WORD, (s16)param, g_DebugText);
+                SetStrToDebugRow(DEBUG_PAGE_WORD, param, g_DebugText);
             }
             if (g_DebugLevel & DEBUG_WINDOW) {
                 DebugPrintToFieldWindow(g_DebugText);
@@ -1189,6 +1194,8 @@ s32 OpcodeFunc2byte(void) {
     return 0;
 }
 
+// Writes a byte at an address with an offset. Bug, also in GETX: the offset is at byte 4 and the value at byte 6, but
+// both are read one byte too early, so the address is a part of the offset and byte 6 is not used.
 s32 OpcodeFuncSetx(void) {
     s16 offset;
     u8 bank;
@@ -1210,14 +1217,14 @@ s32 OpcodeFuncSetx(void) {
     case BANK2_8:
         offset += 256;
     case BANK1_8:
-        if (offset >= 1280) {
-            offset = 1279;
+        if (offset >= SAVE_BANKS_SIZE) {
+            offset = SAVE_BANKS_SIZE - 1;
         }
         Savemap.memory_bank_1[offset] = value;
         break;
     case BANK_MAP_8:
-        if (offset >= 256) {
-            offset = 255;
+        if (offset >= LEN(g_FieldMapVars)) {
+            offset = LEN(g_FieldMapVars) - 1;
         }
         g_FieldMapVars[offset] = value;
         break;
@@ -1247,14 +1254,14 @@ s32 OpcodeFuncGetx(void) {
     case BANK2_8:
         offset += 256;
     case BANK1_8:
-        if (offset >= 1280) {
-            offset = 1279;
+        if (offset >= SAVE_BANKS_SIZE) {
+            offset = SAVE_BANKS_SIZE - 1;
         }
         value = Savemap.memory_bank_1[offset];
         break;
     case BANK_MAP_8:
-        if (offset >= 256) {
-            offset = 255;
+        if (offset >= LEN(g_FieldMapVars)) {
+            offset = LEN(g_FieldMapVars) - 1;
         }
         value = g_FieldMapVars[offset];
         break;
@@ -1265,6 +1272,8 @@ s32 OpcodeFuncGetx(void) {
     return 0;
 }
 
+// Looks for a byte from one offset to another, both included. The result is -1 or the place counted from the start of
+// bank 1 (of the variables of the map for BANK_MAP_8), not from the address.
 s32 OpcodeFuncSrchx(void) {
     s16 end;
     s16 start;
@@ -1294,11 +1303,11 @@ s32 OpcodeFuncSrchx(void) {
         start += 256;
         end += 256;
     case BANK1_8:
-        if (start >= 1280) {
-            start = 1279;
+        if (start >= SAVE_BANKS_SIZE) {
+            start = SAVE_BANKS_SIZE - 1;
         }
-        if (end >= 1280) {
-            end = 1279;
+        if (end >= SAVE_BANKS_SIZE) {
+            end = SAVE_BANKS_SIZE - 1;
         }
         for (i = start; i <= end; i++) {
             if (Savemap.memory_bank_1[i] == value) {
@@ -1309,11 +1318,11 @@ s32 OpcodeFuncSrchx(void) {
         }
         break;
     case BANK_MAP_8:
-        if (start >= 256) {
-            start = 255;
+        if (start >= LEN(g_FieldMapVars)) {
+            start = LEN(g_FieldMapVars) - 1;
         }
-        if (end >= 256) {
-            end = 255;
+        if (end >= LEN(g_FieldMapVars)) {
+            end = LEN(g_FieldMapVars) - 1;
         }
         for (i = start; i <= end; i++) {
             if (g_FieldMapVars[i] == value) {
@@ -1419,7 +1428,7 @@ s32 OpcodeFuncLinon(void) {
 }
 
 /*
- * Field-script opcode SLIP: Enables or disables slipping along a line
+ * Field-script opcode SLIP: Enables (0) or disables (1) slipping along a line
  *
  * Slipping allows the player to slide along a wall when running
  * against it instead of stopping. The wall must previously have a
@@ -1489,7 +1498,8 @@ s32 OpcodeFuncLif(void) {
     return 0;
 }
 
-// The comparison of all IF opcodes. IF2U compares as u16, but its bits are taken as in IF2.
+// The comparison of all IF opcodes. IF2U compares as u16, but its bits are taken as in IF2. An unknown operator leaves
+// the result unset.
 #define CHECK_CONDITION(result, ope, a, b, cast)                                                                       \
     switch (ope) {                                                                                                     \
     case IF_EQ:                                                                                                        \
@@ -1591,7 +1601,8 @@ s32 OpcodeFuncLif2(void) {
     return 0;
 }
 
-// Only the low byte of the result counts: a bit above 7 is never seen by &, ^, | and the bit tests
+// Bug, also in If2CheckUnsigned: only the low byte of the result counts, a bit above 7 is never seen by &, ^, | and
+// the bit tests
 static u32 If2CheckSigned(void) {
     u8 ope;
     u8 result;
@@ -1662,7 +1673,7 @@ static u32 If2CheckUnsigned(void) {
 /*
  * Field-script opcode KEY!: Key check
  *
- * Jumps ahead given number of bytes if given key(s) are not active.
+ * Jumps ahead given number of bytes if none of the given keys is active.
  * All key opcodes only check the lower half word which contains the keys
  * for controller 1.
  */
@@ -1990,6 +2001,8 @@ s32 OpcodeFuncRet(void) {
     return 0;
 }
 
+// Ends the running scripts up to a priority and starts another script there. Bug: the loop stops one priority early, so
+// an entity that waits with REQEW for the script at priority - 1 is not released.
 s32 OpcodeFuncRetto(void) {
     s16 scriptId;
     u8 priority;
@@ -2264,8 +2277,7 @@ s32 OpcodeFuncCmusc(void) {
 }
 
 static s32 SetAndApplyAkao(void) {
-    // Indexes into AKAO block of field file which contains the list of music
-    // tracks available for current field.
+    // Index of the song among the extra blocks of the script file, which are the songs and tutorials of the map.
     u8 akaoId;
 
     if (g_FieldMusicLock == 0) {
@@ -2321,7 +2333,7 @@ s32 OpcodeFuncFmusc(void) {
     if (g_FieldMusicLock == 0) {
         akaoId = GET_PARAM_U8(1);
         if (g_DebugLevel & DEBUG_ANY) {
-            FieldDebugPrintValue("bmusic=", akaoId, 2);
+            FieldDebugPrintValue("bmusic=", akaoId, 2); // bug: the text is that of BMUSC
         }
         g_pFieldState->nextFieldMusic = (u8*)g_FieldScripts + GetExtraBlockOffset(akaoId);
     } else {
@@ -2402,11 +2414,10 @@ s32 OpcodeFuncScrlo(void) {
 /*
  * Field-script opcode DSKCG: request a disc change.
  *
- * Runs as a small state machine on the field main-loop step:
- * on first execution it stores the requested disc number and switches the
- * field loop into the disc-change step (EVTCMD_CD_CHANGE), then keeps
- * returning 1 (opcode not finished) until the loop reports the swap is done
- * (EVTCMDST_DONE). Only then does the script advance past the opcode.
+ * On first execution it stores the requested disc number and sets
+ * EVTCMD_CD_CHANGE, with which the field loop ends and main loads the
+ * disc-change screen, unless the disc is in the drive already. The opcode
+ * returns 1 (not finished) until main reports the end (EVTCMDST_DONE).
  */
 s32 OpcodeFuncDskcg(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2432,8 +2443,8 @@ s32 OpcodeFuncDskcg(void) {
 /*
  * Field-script opcode UC: lock or unlock player control.
  *
- * A nonzero operand freezes the player character; on unlock the
- * player's model goes back to its default animation.
+ * 1 takes the player character away from the player, 0 gives it back; then
+ * the player's model goes back to its default animation.
  */
 s32 OpcodeFuncUc(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2538,7 +2549,7 @@ s32 OpcodeFuncDfanm(void) {
     }
     if (THIS_MODEL_ID != NO_MODEL) {
         g_FieldModelAnimId[THIS_MODEL_ID] = GET_PARAM_U8(1);
-        g_FieldModelEffAnimSpeed[THIS_MODEL_ID] = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / GET_PARAM_U8(2);
+        g_FieldModelDefaultAnimSpeed[THIS_MODEL_ID] = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / GET_PARAM_U8(2);
         modelIdx = THIS_MODEL_ID;
         if (g_FieldModelAnimStatus[modelIdx] == ANIMSTATUS_HOLD_FRAME) {
             g_FieldModelAnimStatus[modelIdx] = ANIMSTATUS_DEFAULT_LOOP;
@@ -2551,6 +2562,7 @@ s32 OpcodeFuncDfanm(void) {
 /*
  * Field-script opcode CCANM: set one of the player animation ids
  * (0: idle, 1: walk, 2: run) used while the player controls a model.
+ * The second operand is not used.
  */
 s32 OpcodeFuncCcanm(void) {
     if (g_DebugLevel & DEBUG_ANY) {
@@ -2628,7 +2640,8 @@ s32 OpcodeFuncAnime(void) {
 }
 
 /*
- * Field-script opcode ANIM!1/ANIM!2: like ANIME1/ANIME2 but the model
+ * Field-script opcode ANIM!1/ANIM!2: like ANIME2/ANIME1 (here number 1 is the
+ * one that lets the script continue) but the model
  * keeps holding the last frame once the animation completes instead of
  * returning to its default animation.
  */
@@ -2647,7 +2660,7 @@ s32 OpcodeFuncAnimEx(void) {
     case ANIMSTATUS_SCRIPTED_LOOP:
     case ANIMSTATUS_HOLD_FRAME:
         StartModelAnimation();
-        if (g_FieldCurrentOpcode == OPCODE_ANIM_EX2) {
+        if (g_FieldCurrentOpcode == OPCODE_ANIM_EX1) {
             g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_HOLD;
             PC_INC(3);
             return 0;
@@ -2685,7 +2698,7 @@ s32 OpcodeFuncCanim(void) {
         speed = GET_PARAM_U8(4);
         THIS_MODEL.activeAnimId = GET_PARAM_U8(1);
         THIS_MODEL.animSpeed = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / speed;
-        THIS_MODEL.animCurrentFrame = ANIM_SPEED_ONE * (GET_PARAM_U8(2) / speed);
+        THIS_MODEL.animCurrentFrame = (GET_PARAM_U8(2) / speed) << ANIM_FRAME_SHIFT;
 
         model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
         anims = GET_ANIMATIONS(model);
@@ -2697,7 +2710,7 @@ s32 OpcodeFuncCanim(void) {
             THIS_MODEL.animLastFrame = requestedLastFrame;
         }
 
-        if (g_FieldCurrentOpcode == OPCODE_CANIM2) {
+        if (g_FieldCurrentOpcode == OPCODE_CANIM1) {
             g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_RESET;
             PC_INC(5);
             return 0;
@@ -2736,7 +2749,8 @@ s32 OpcodeFuncCanmEx(void) {
         speed = GET_PARAM_U8(4);
         THIS_MODEL.activeAnimId = GET_PARAM_U8(1);
         THIS_MODEL.animSpeed = g_FieldModelBaseAnimSpeed[THIS_MODEL_ID] / speed;
-        THIS_MODEL.animCurrentFrame = ANIM_SPEED_ONE * GET_PARAM_U8(2);
+        // Bug: not divided by the speed, unlike the last frame and the first one of CANIM
+        THIS_MODEL.animCurrentFrame = GET_PARAM_U8(2) << ANIM_FRAME_SHIFT;
 
         model = &g_FieldModelData->models[g_FieldModelLoaderData[THIS_MODEL_ID].modelEntryIndex];
         animations = GET_ANIMATIONS(model);
@@ -2748,7 +2762,7 @@ s32 OpcodeFuncCanmEx(void) {
             THIS_MODEL.animLastFrame = requestedLastFrame;
         }
 
-        if (g_FieldCurrentOpcode == OPCODE_CANM_EX2) {
+        if (g_FieldCurrentOpcode == OPCODE_CANM_EX1) {
             g_FieldModelAnimStatus[THIS_MODEL_ID] = ANIMSTATUS_PLAY_ONCE_THEN_HOLD;
             PC_INC(5);
             return 0;
@@ -2801,7 +2815,7 @@ s32 OpcodeFuncAnimb(void) {
     return 0;
 }
 
-// Frames of the current animation of a model. Needs entryId, model and anims.
+// Last frame of the current animation of a model. Needs entryId, model and anims.
 #define SET_LAST_FRAME(modelId)                                                                                        \
     entryId = g_FieldModelLoaderData[modelId].modelEntryIndex;                                                         \
     model = &g_FieldModelData->models[entryId];                                                                        \
@@ -3039,6 +3053,7 @@ s32 OpcodeFuncPmova(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("pmova", 1);
     }
+    // Bug, also in PDIRA, PTURA and PXYZI: nobody looks for NO_ENTITY, which is past the end of g_EntityToModel
     GET_CHAR_ENTITY(entityId, FIELD_PARTY(GET_PARAM_U8(1)));
     return FieldMoveToEntityUpdate(entityId);
 }
@@ -3180,6 +3195,8 @@ static s32 FieldEntityTurnToEntity(s16 entityId) {
         PC_INC(4);
         return 0;
     }
+    // Bug, also in TURN and TURNR: TurnStep is not set back, so a turn that replaces an unfinished one starts in the
+    // middle
     if (THIS_MODEL.TurnStep == 0 || THIS_MODEL.TurnType != OMODE_SMOOTH || THIS_MODEL.TurnSteps != GET_PARAM_U8(2)) {
         THIS_MODEL.TurnStart = THIS_MODEL.Dir;
         THIS_MODEL.TurnType = OMODE_SMOOTH;
@@ -3767,7 +3784,7 @@ s32 OpcodeFuncWrow(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wrow", 2);
     }
-    FieldDialogSetWindowHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) * ROW_HEIGHT) | WINDOW_BORDER);
+    FieldDialogSetWindowHeight(GET_PARAM_U8(1), (GET_PARAM_U8(2) * DIALOG_LINE_HEIGHT) | WINDOW_BORDER);
     PC_INC(3);
     return 0;
 }
@@ -3776,7 +3793,7 @@ s32 OpcodeFuncWmove(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("wmove", 8);
     }
-    FieldDialogMove(GET_PARAM_U8(1), (s16)PARAM_16(2), (s16)PARAM_16(4));
+    FieldDialogMove(GET_PARAM_U8(1), PARAM_16(2), PARAM_16(4));
     PC_INC(6);
     return 0;
 }
@@ -4243,7 +4260,7 @@ s32 OpcodeFuncBgon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgon", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
     PC_INC(4);
     return 0;
 }
@@ -4252,7 +4269,7 @@ s32 OpcodeFuncBgoff(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgoff", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
     PC_INC(4);
     return 0;
 }
@@ -4261,16 +4278,17 @@ s32 OpcodeFuncBgclr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgclr", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(2, 2)] = 0;
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] = 0;
     PC_INC(3);
     return 0;
 }
 
+// BGROL and BGROL2 shift, they do not rotate: past either end nothing of the group is shown.
 s32 OpcodeFuncBgrol(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(2, 2)] <<= 1;
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] <<= 1;
     PC_INC(3);
     return 0;
 }
@@ -4279,7 +4297,7 @@ s32 OpcodeFuncBgrol2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(2, 2)] >>= 1;
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] >>= 1;
     PC_INC(3);
     return 0;
 }
@@ -4420,6 +4438,7 @@ s32 OpcodeFuncScrlp(void) {
     }
     charId = FIELD_PARTY(GET_PARAM_U8(4));
     GET_CHAR_ENTITY(entityId, charId);
+    // Bug: NO_ENTITY is not tested, it reads behind the end of the table.
     if (g_EntityToModel[entityId] != NO_MODEL) {
         g_pFieldState->cameraScrollMode = GET_PARAM_U8(5);
         g_pFieldState->cameraScrollTargetId = g_EntityToModel[entityId];
@@ -4752,6 +4771,8 @@ s32 OpcodeFuncMppal(void) {
     blueScale = FieldEventReadMemoryU8(3, 6);
     greenScale = FieldEventReadMemoryU8(4, 7);
     redScale = FieldEventReadMemoryU8(5, 8);
+    // The components are doubled, so a scale of 64 changes nothing.
+    // Bug: the masks of green and blue also take in the highest bit of the component below. MPPAL2 has the same.
     for (i = 0; i < count; i++) {
         color = g_FieldPaletteBuffer[src][i];
         if (color) {
@@ -5051,7 +5072,7 @@ static void PartyCompare(u8* party1, u8* party2, u8* party2Only, u8* party1Only)
 }
 
 // Transfers party from bank 2 to save while preserving order in save of
-// characters existing in both parties.
+// characters existing in both parties. The parameter is not used.
 static void PartyFromBank2ToSave(s32 changed) {
     u8 notInSave[NUM_PARTY];
     u8 notInBank2[NUM_PARTY];
@@ -5160,6 +5181,7 @@ s32 OpcodeFuncMmbPlusMinus(void) {
         Savemap.phs_visibility_mask |= 1 << charId;
     } else {
         Savemap.phs_visibility_mask &= ~(1 << charId);
+        // Unlike PRTYM this does not change the party of the savemap.
         for (i = 0; i < NUM_PARTY; i++) {
             if (FIELD_PARTY(i) == charId) {
                 FIELD_PARTY(i) = CHAR_EMPTY;
@@ -5207,7 +5229,7 @@ s32 OpcodeFuncVwoft(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("vwoft", 6);
     }
-    if (!GET_PARAM_U8(6)) {
+    if (GET_PARAM_U8(6) == OMODE_INSTANT) {
         g_pFieldState->viewOffset = FieldEventReadMemoryS16(1, 2);
         g_pFieldState->viewOffsetNumSteps = 0;
         g_pFieldState->viewOffsetCurrentStep = 0;
@@ -5256,6 +5278,7 @@ s32 OpcodeFuncJoin(void) {
             if (charId == CHAR_EMPTY) {
                 continue;
             }
+            // Bug: NO_ENTITY is not tested, it writes behind the end of the table.
             g_EntitySplitJoinState[g_CharIdToEntity[charId]] = SPLIT_JOIN_NONE;
             if (i == 0 && g_CharIdToEntity[charId] != NO_ENTITY) {
                 g_pFieldEntity[g_EntityToModel[g_CharIdToEntity[charId]]].SolidOff = 0;
@@ -5337,7 +5360,7 @@ s32 OpcodeFuncSplit(void) {
     return 1;
 }
 
-static s32 FieldEventJoinUpdate(s16 entityId, s16 speed) {
+static s32 FieldEventJoinUpdate(s16 entityId, s16 numSteps) {
     VECTOR start, target;
     s32 distance;
     s16 pcEntity;
@@ -5380,7 +5403,7 @@ static s32 FieldEventJoinUpdate(s16 entityId, s16 speed) {
     case SPLIT_JOIN_TURN:
         if (FieldEventSplitJoinEndTurn(entityId)) {
             FieldEventSplitJoinSetMove(entityId, FROM_FIXED(ENTITY_MODEL(pcEntity).PosX),
-                                       FROM_FIXED(ENTITY_MODEL(pcEntity).PosY), speed, 0);
+                                       FROM_FIXED(ENTITY_MODEL(pcEntity).PosY), numSteps, 0);
             g_EntitySplitJoinState[entityId] = SPLIT_JOIN_MOVE;
             if (g_DebugLevel & DEBUG_ANY) {
                 FieldDebugPrintValue("end setmove", 0, 0);
@@ -5393,7 +5416,7 @@ static s32 FieldEventJoinUpdate(s16 entityId, s16 speed) {
     return 0;
 }
 
-static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 speed) {
+static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 numSteps) {
     if (g_DebugLevel & DEBUG_ANY) {
         FieldDebugPrintValue("split p1=", entityId, 2);
     }
@@ -5403,7 +5426,7 @@ static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 s
 
     switch (g_EntitySplitJoinState[entityId]) {
     case SPLIT_JOIN_NONE:
-        FieldEventSplitJoinSetMove(entityId, x, y, speed, 1);
+        FieldEventSplitJoinSetMove(entityId, x, y, numSteps, 1);
         g_EntitySplitJoinState[entityId] = SPLIT_JOIN_MOVE;
         break;
     case SPLIT_JOIN_MOVE:
@@ -5426,7 +5449,7 @@ static s32 FieldEventSplitUpdate(s16 entityId, s16 x, s16 y, u8 direction, s16 s
     return 0;
 }
 
-static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 speed, s16 copyPcPos) {
+static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 numSteps, s16 copyPcPos) {
     VECTOR start, target;
     s32 distance;
     FieldModel* model;
@@ -5470,7 +5493,7 @@ static void FieldEventSplitJoinSetMove(s16 entityId, s16 x, s16 y, s16 speed, s1
     target.vz = FROM_FIXED(ENTITY_MODEL(entityId).PosZ);
     FieldEntityDirByVec(&start, &target, &distance);
 
-    ENTITY_MODEL(entityId).MoveSpeed = (distance << 8) / speed;
+    ENTITY_MODEL(entityId).MoveSpeed = (distance << 8) / numSteps;
     if (ENTITY_MODEL(entityId).MoveSpeed > 1536) {
         if (ENTITY_MODEL(entityId).activeAnimId != ANIM_RUN) {
             START_ANIM(ENTITY_MODEL(entityId), g_EntityToModel[entityId], ANIM_RUN);
@@ -5622,16 +5645,16 @@ s32 OpcodeFuncFadew(void) {
 }
 
 s32 OpcodeFuncIdlck(void) {
-    s16 lockId;
+    s16 triangleId;
     s16 byteIndex;
     s16 bitIndex;
 
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("idlck", 3);
     }
-    GET_PARAM_16(lockId, 1);
-    byteIndex = lockId / 8;
-    bitIndex = lockId % 8;
+    GET_PARAM_16(triangleId, 1);
+    byteIndex = triangleId / 8;
+    bitIndex = triangleId % 8;
     if (GET_PARAM_U8(3)) {
         g_pFieldState->blockedAccesses[byteIndex] |= 1 << bitIndex;
     } else {
@@ -5967,6 +5990,7 @@ s32 OpcodeFuncCmtra(void) {
     materia |= FieldEventReadMemoryU8(2, 5) << 8;
     materia |= FieldEventReadMemoryU8(3, 6) << 16;
     materia |= FieldEventReadMemoryU8(4, 7) << 24;
+    // SysMenuSearchMateria is empty, so the result is undefined.
     FieldEventWriteMemoryU8(6, 9, SysMenuSearchMateria(materia, GET_PARAM_U8(8)));
     PC_INC(10);
     return 0;
@@ -6290,8 +6314,8 @@ s32 OpcodeFuncChgld(void) {
         DebugPrintOpcode("chgld", 3);
     }
     partyGold = SystemMenuGetPartyGold();
-    FieldEventWriteMemoryS16(1, 2, (u16)partyGold);
-    FieldEventWriteMemoryS16(2, 3, (u16)(partyGold >> 16));
+    FieldEventWriteMemoryS16(1, 2, partyGold);
+    FieldEventWriteMemoryS16(2, 3, partyGold >> 16);
     PC_INC(4);
     return 0;
 }
@@ -6300,7 +6324,7 @@ s32 OpcodeFuncChmph(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("chmph", 3);
     }
-    FieldEventWriteMemoryS16(1, 2, (s16)g_AkaoBgmLanes->measureNumber);
+    FieldEventWriteMemoryS16(1, 2, g_AkaoBgmLanes->measureNumber);
     FieldEventWriteMemoryU8(2, 3, g_AkaoBgmLanes->beatCur);
     PC_INC(4);
     return 0;
@@ -6362,6 +6386,7 @@ s32 OpcodeFuncWnumb(void) {
     }
 
     window = GET_PARAM_U8(2);
+    // Bug: without a cast to u16 a low half from 0x8000 on sets all bits of the high half.
     value = FieldEventReadMemoryS16(1, 3);
     value |= FieldEventReadMemoryS16(2, 5) << 16;
     g_WindowData[window].numDisplayValue = value;

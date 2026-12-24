@@ -3,7 +3,7 @@
 #define KAWAI_PART KAWAI_PART_MODEL
 #define KawaiLightingApplyToModel WmCalculateModelLighting
 #define KawaiLightingApplyToPolyColor WmCalculatePartLighting
-#define KawaiClipByPlane WmUpdateModelPacket
+#define KawaiClipByPlane WmClipModelByPlane
 #define KawaiRenderClippedPart WmUpdatePacketForModelPartWithMatrixes
 #define clipped_verts g_WorldKawaiClippedVertices
 #define kawai_work g_WorldKawaiWork

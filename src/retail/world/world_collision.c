@@ -14,7 +14,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk);
 
 extern u8 g_WorldModelShapes[NUM_COLLIDING_MODELS][8]; // a bit for each part of the ground a model stands on
 
-// 0: apart, 1: they touch, 2: they touch, but the first moves away
+// 0: apart, 1: they touch, 2: they touch, but the first one's last step brought it no nearer
 s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
     s32 result;
     s32 dx;
@@ -57,6 +57,8 @@ s32 WorldActorsCollide(WorldActor* actor, WorldActor* other) {
     return result;
 }
 
+// Always looks at the active actor, not at the parameter. The search ends at the first one that touches it,
+// even if that one is not returned because the actor moves away from it
 WorldActor* FindCollidingActor(WorldActor* actor) {
     WorldActor* other;
     s32 result;

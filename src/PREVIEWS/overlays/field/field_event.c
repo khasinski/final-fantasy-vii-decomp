@@ -20,6 +20,8 @@ static void DrawPositionCursor(OT_TYPE* ot);
 #define ERROR_EVENT_TOO_OLD 11
 #define ERROR_TOO_NEW 12
 
+#define OPCODES_PER_UPDATE 8 // that an entity runs at most before it is the turn of the next one
+
 // upper and lower case hex digits
 char g_FieldDebugDigits[32] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F',
@@ -257,7 +259,7 @@ static void FieldInitDefaultValues(void) {
         g_pFieldEntity[i].OffsetSteps = 0;
         g_pFieldEntity[i].OffsetStep = 0;
         g_pFieldEntity[i].OffsetType = OMODE_INSTANT;
-        g_pFieldEntity[i].activeAnimId = 0;
+        g_pFieldEntity[i].activeAnimId = ANIM_STAND;
         g_pFieldEntity[i].animSpeed = ANIM_SPEED_ONE;
         g_pFieldEntity[i].MoveEndX = 0;
         g_pFieldEntity[i].MoveEndY = 0;
@@ -276,18 +278,18 @@ static void FieldInitDefaultValues(void) {
         g_pFieldEntity[i].DirLock = 0;
         g_pFieldEntity[i].SolidRange = 30 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
         g_pFieldEntity[i].TalkRange = 80 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
-        g_FieldModelAnimId[i] = 0;
+        g_FieldModelAnimId[i] = ANIM_STAND;
         g_FieldModelAnimStatus[i] = ANIMSTATUS_DEFAULT_LOOP;
         g_FieldModelBaseAnimSpeed[i] = ANIM_SPEED_ONE;
-        g_FieldModelEffAnimSpeed[i] = ANIM_SPEED_ONE;
+        g_FieldModelDefaultAnimSpeed[i] = ANIM_SPEED_ONE;
         g_pFieldEntity[i].kawaiState = KAWAI_IDLE;
         g_pFieldEntity[i].KawaiOp0 = 0;
-        g_pFieldEntity[i].kawaiParams = 0;
+        g_pFieldEntity[i].kawaiParams = NULL;
         g_pFieldEntity[i].blinkOff = 0;
         g_pFieldEntity[i].blinkTimer = 0;
     }
-    for (i = 0; i < LEN(g_pFieldState->backgroundLayerVisibility); i++) {
-        g_pFieldState->backgroundLayerVisibility[i] = 0;
+    for (i = 0; i < LEN(g_pFieldState->backgroundGroupStates); i++) {
+        g_pFieldState->backgroundGroupStates[i] = 0;
     }
     for (i = 0; i < LEN(g_pFieldState->blockedAccesses); i++) {
         g_pFieldState->blockedAccesses[i] = 0;
@@ -320,7 +322,7 @@ static void FieldInitDefaultValues(void) {
     }
     g_EntityForSplitJoin = NO_ENTITY;
     g_PosCursorDisabled = 0;
-    Savemap.memory_bank_1[BANK1_MENU_LOCKED_HI] |= 3; // Locks PHS and save menus
+    Savemap.memory_bank_1[BANK1_MENU_LOCKED_HI] |= MENU_PHS_AND_SAVE >> 8;
 }
 
 static void FieldEventRunInit(void) {
@@ -471,8 +473,8 @@ static void FieldEventOpcodeCycle(void) {
         }
     }
 
-    // Loop through all entities in field map and execute up to 8 opcodes of
-    // each entity's active script.
+    // Loop through all entities in field map and execute up to
+    // OPCODES_PER_UPDATE opcodes of each entity's active script.
     count = g_FieldScripts->numEntities;
     do {
         if (g_CurrentEntity >= g_FieldScripts->numEntities) {
@@ -483,10 +485,10 @@ static void FieldEventOpcodeCycle(void) {
         }
 
         // Skip entities involved in a split or join animation
-        // (g_EntitySplitJoinState) except the entity they're
-        // splitting from or joining to (g_EntityForSplitJoin).
+        // (g_EntitySplitJoinState) except the entity whose script
+        // runs the opcode SPLIT or JOIN (g_EntityForSplitJoin).
         if (g_EntitySplitJoinState[g_CurrentEntity] == SPLIT_JOIN_NONE || g_EntityForSplitJoin == g_CurrentEntity) {
-            for (j = 8; j != 0; j--) {
+            for (j = OPCODES_PER_UPDATE; j != 0; j--) {
                 if (IS_STEPPING(g_DebugLevel)) {
                     for (i = 1; i < 9; i++) {
                         SetStrToDebugRow(DEBUG_PAGE_WORD, i, "");
@@ -497,13 +499,14 @@ static void FieldEventOpcodeCycle(void) {
                 // Script can yield early if opcode returns 1.
                 if (g_FieldOpcodes[g_FieldCurrentOpcode]()) {
                     if (IS_STEPPING(g_DebugLevel)) {
+                        // Bug: g_DebugStepCount goes on, the next entity gets fewer steps.
                         g_CurrentEntity++;
                         goto done; // exits both the opcode and entity loops in step mode
                     }
                     break;
                 }
                 if (IS_STEPPING(g_DebugLevel)) {
-                    if (++g_DebugStepCount >= 8) {
+                    if (++g_DebugStepCount >= OPCODES_PER_UPDATE) {
                         g_DebugStepCount = 0;
                         g_CurrentEntity++;
                     }
@@ -540,7 +543,7 @@ static void FieldUpdateAnimationState(void) {
             case ANIMSTATUS_DEFAULT_LOOP:
                 if (ENTITY_MODEL(i).activeAnimId != g_FieldModelAnimId[g_EntityToModel[i]]) {
                     ENTITY_MODEL(i).activeAnimId = g_FieldModelAnimId[g_EntityToModel[i]];
-                    ENTITY_MODEL(i).animSpeed = g_FieldModelEffAnimSpeed[g_EntityToModel[i]];
+                    ENTITY_MODEL(i).animSpeed = g_FieldModelDefaultAnimSpeed[g_EntityToModel[i]];
                     ENTITY_MODEL(i).animCurrentFrame = 0;
                     modelEntryId = g_FieldModelLoaderData[g_EntityToModel[i]].modelEntryIndex;
                     model = &g_FieldModelData->models[modelEntryId];
@@ -622,7 +625,7 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
 
     // Only request script if active script has lower priority.
     if (g_FieldScriptPriority[entityId] > priority) {
-        // Entity is busy waiting for another script to return.
+        // Another entity still waits for the end of a script on this priority (REQEW, PRQEW).
         if (g_FieldScriptSyncState[entityId][priority] != SYNC_NONE) {
             return g_FieldScriptSyncState[entityId][priority];
         }
@@ -643,14 +646,14 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
             g_FieldScriptPC[entityId] = offset;
             g_FieldScriptPriority[entityId] = priority;
 
-            // Clear running animation if entity has a model.
+            // End the scripted movement of the model; only a walk also loses its animation.
             if (g_EntityToModel[entityId] != NO_MODEL) {
-                if (g_pFieldEntity[g_EntityToModel[entityId]].scriptedMoveMode == SMODE_WALK) {
-                    g_pFieldEntity[g_EntityToModel[entityId]].activeAnimId = 0;
-                    g_pFieldEntity[g_EntityToModel[entityId]].animCurrentFrame = 0;
-                    g_pFieldEntity[g_EntityToModel[entityId]].animLastFrame = 0;
+                if (ENTITY_MODEL(entityId).scriptedMoveMode == SMODE_WALK) {
+                    ENTITY_MODEL(entityId).activeAnimId = ANIM_STAND;
+                    ENTITY_MODEL(entityId).animCurrentFrame = 0;
+                    ENTITY_MODEL(entityId).animLastFrame = 0;
                 }
-                g_pFieldEntity[g_EntityToModel[entityId]].scriptedMoveMode = SMODE_NONE;
+                ENTITY_MODEL(entityId).scriptedMoveMode = SMODE_NONE;
             }
 
             g_FieldWaitCounter[entityId] = 0;

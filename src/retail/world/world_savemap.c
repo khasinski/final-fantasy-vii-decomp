@@ -3,27 +3,24 @@
 #include "world_private.h"
 #include <savevars.h>
 
-#define MENU_PHS_AND_SAVE 0x300 // entries of the menu, locked again when the player leaves the map
 #define CAMERA_ANGLE_MASK 0xFFF
 #define FIRST_CHECKED_BYTE 0x380 // of the memory banks: the part of the world map
 #define NUM_CHECKED_BYTES 0x80
-#define FIELD_AFTER_BATTLE 0x2100
-#define BATTLE_LOADS_FIELD 0x40000000
-#define BATTLE_COUNTDOWN 0x20000000
+#define FIELD_AFTER_BATTLE 0x2100 // for WmSetFieldToLoad
 
 enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
 enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 1580, PROGRESS_REFITTED = 1620 };
 
 #define PROGRESS (*(u16*)Savemap.memory_bank_1)
 #define MENU_LOCKED (*(u16*)&Savemap.memory_bank_1[BANK1_MENU_LOCKED_LO])
-#define COUNTDOWN_ON Savemap.memory_bank_1[0x5F]
+#define COUNTDOWN_ON Savemap.memory_bank_1[BANK1_COUNTDOWN]
 #define ULTIMATE_WEAPON_DEFEATED (Savemap.memory_bank_1[0x7A] & 1)
 
 // Memory bank 4 ends with the state of the world map
 #define CRATER_CHANGED (Savemap.memory_bank_4[0x86] & 0x10)
 #define SAVED_FLAGS ((s32*)&Savemap.memory_bank_4[0xE8])
 #define SAVED_BRIDGES (*(s32*)&Savemap.memory_bank_4[0xF4])
-#define SAVED_CAMERA (*(u16*)&Savemap.memory_bank_4[0xF8]) // angle, view and mode
+#define SAVED_CAMERA (*(u16*)&Savemap.memory_bank_4[0xF8]) // angle, view, mode of the small map
 #define SAVED_BRIDGE_BLOCKED (*(u16*)&Savemap.memory_bank_4[0xB6])
 #define SAVED_NEXT_FLAG Savemap.memory_bank_4[0xFB]
 #define SAVED_MODEL Savemap.memory_bank_4[0xFD]
@@ -52,7 +49,7 @@ void WmSyncPartyMembers(u8* slots, u8* next, s32 notify);
 void WmRandomInit(s32 seed);
 void WorldBridgesRestore(u32 state);
 s32 WorldBridgesSave(void);
-void WorldBridgeSetBlocked(s32 blocked);
+void WorldBridgeSetBlocked(s32 frames);
 void WmSnowReset(s16 flag);
 s16 WmSnowGetNextFlag(void);
 u8 WmScriptGetTopFromStoreStack(void);
@@ -195,7 +192,7 @@ void WmWriteSavemap(void) {
     SAVED_CAMERA =
         (WmGetRealCamRot() & CAMERA_ANGLE_MASK) | ((WmGetCameraView() << 12) & 0x3000) | (WmUiMapGetMode() << 14);
     SAVED_MODEL = WmGetModelIdFromPcEntity();
-    if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WmScriptGetTopFromStoreStack() & 0xFF)) {
+    if (SAVED_MODEL == MODEL_HIGHWIND && WorldModelIsChocobo(WmScriptGetTopFromStoreStack())) {
         SAVED_MODEL = MODEL_HIGHWIND_WITH_CHOCOBO;
     }
     WorldActorsSave();
@@ -220,7 +217,7 @@ void WmWriteSavemap(void) {
     SAVED_CHECKSUM = -sum;
 }
 
-// Tells the caller of the module where the player goes
+// Tells the caller of the module where the player goes, locks the menu entries again and saves the state of the map
 void WorldGetExit(s32* exit, s32* field, s32* battle) {
     if (exit != NULL) {
         *exit = g_WorldExit;
@@ -235,7 +232,7 @@ void WorldGetExit(s32* exit, s32* field, s32* battle) {
         s32 flags = g_WorldExitBattle;
 
         if (g_WorldCountdownOn) {
-            flags |= BATTLE_COUNTDOWN;
+            flags |= WORLD_BATTLE_TIMER_FLAG;
         }
         *battle = flags;
 #endif
@@ -261,7 +258,8 @@ void WorldRestoreVehicle(void) {
     }
 }
 
-// The low byte tells which of the two entrances of the field is taken
+// The high byte is the number of the entrance, from 1, and bit 0 tells which of its two places is taken.
+// Bug: a number below 0x100, as for diving, reads behind the table. No field is loaded then, the map starts again
 void WmSetFieldToLoad(s32 field) {
     WorldEntrance* entrance;
 
@@ -276,7 +274,7 @@ void WmSetFieldToLoad(s32 field) {
 }
 
 void WorldSetBattleToLoad(s32 battle) {
-    if (battle & BATTLE_LOADS_FIELD) {
+    if (battle & WORLD_BATTLE_YUFFIE) {
         WmSetFieldToLoad(FIELD_AFTER_BATTLE);
     }
     g_WorldExit = WORLD_EXIT_BATTLE;

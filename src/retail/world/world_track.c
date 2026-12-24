@@ -17,10 +17,9 @@ typedef struct {
     (!((triangle)->flags & TRIANGLE_ON_TRACK) && SCRIPT((triangle)->ground) != SCRIPT_BLOCKED &&                       \
      IS_ONE_OF((triangle)->ground, TERRAINS_CHOCOBO))
 
-enum { TRIANGLE_ON_TRACK = 0x40 };
 enum { EDGE_01 = 1, EDGE_12 = 2, EDGE_20 = 4, EDGE_ALL = 7 };
 enum { TRACK_OFF, TRACK_SEARCHING, TRACK_READY, TRACK_FAILED };
-enum { BORDER_NONE, BORDER_LEFT, BORDER_TOP, BORDER_RIGHT, BORDER_BOTTOM };
+enum { BORDER_BLOCKED = -1, BORDER_NONE, BORDER_LEFT, BORDER_TOP, BORDER_RIGHT, BORDER_BOTTOM };
 enum { MOVE_NEXT = 1, MOVE_FORWARD = 2, MOVE_PLACE = 4, MOVE_WALK = 8 };
 enum { TRACK_EXTENDED, TRACK_BLOCKED, TRACK_NEXT_CHUNK, TRACK_COMPLETE, TRACK_IMPOSSIBLE };
 
@@ -29,8 +28,6 @@ extern WorldTrackPoint* g_WorldTrackCurrent;
 extern WorldChunk* g_WorldTrackChunks[20]; // where the track has been
 extern WorldChunk** g_WorldTrackChunksEnd;
 extern s32 g_WorldTrackRequested;
-extern s32 g_WorldTrackUnused1; // only cleared
-extern s32 g_WorldTrackUnused2;
 extern WorldTrackPoint* g_WorldTrackEnd;
 extern s32 g_WorldTrackState;
 extern s32 g_WorldTrackAroundCrater;
@@ -44,7 +41,7 @@ extern s32 g_WorldTrackBorder; // the track waits for a chunk behind this border
 extern s16 g_WorldTrackNextX;
 extern s16 g_WorldTrackNextZ;
 extern SVECTOR g_WorldTrackNextPosition;
-extern WorldTriangle* g_WorldTrackLastTriangle;
+extern WorldTriangle* g_WorldTrackLastTriangle; // cleared when it is drawn
 
 s32 WorldActorHasRider(void);
 void WorldActorRemoveRider(void);
@@ -67,9 +64,7 @@ void WorldTrackInit(void) {
     g_WorldTrackLastTriangle = 0;
     g_WorldTrackEvent = TRACK_EVENT_NONE;
     g_WorldTrackState = TRACK_OFF;
-    g_WorldTrackUnused2 = 0;
-    g_WorldTrackUnused1 = 0;
-    g_WorldTrackPositions[0] = 0;
+    g_WorldTrackPositions[0] = g_WorldTrackPositions[1] = g_WorldTrackPositions[2] = NULL;
     g_WorldTrackRequested = 0;
 }
 
@@ -211,7 +206,8 @@ s32 WorldTrackPrefersFirstEdge(u8 a, u8 b, u8 c) {
            EDGE_DISTANCE(b, c, vx, x) + EDGE_DISTANCE(b, c, vz, z);
 }
 
-// Tries the edges of the last triangle, the best one first, and goes back when there is no way
+// Tries the edges of the last triangle, the best one first, and goes back when there is no way. The track is complete
+// when the next chunk or, away from the crater, the last triangle has not been drawn since the last call
 void WorldTrackExtend(void) {
     WorldTriangle* triangle;
     s32 edge;
@@ -352,7 +348,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
                 WmDebugError(0x49);
             }
         } else {
-            g_WorldTrackBorder = -1;
+            g_WorldTrackBorder = BORDER_BLOCKED;
         }
     }
 }
@@ -367,6 +363,7 @@ void WorldTrackEnterChunk(WorldChunk* chunk) {
         angle = FULL_TURN - angle;                                                                                     \
     }
 
+// Starts a new track at a triangle, unless one is being searched
 void WorldTrackFind(WorldChunk* chunk, WorldTriangle* triangle) {
     VECTOR position;
 
@@ -540,7 +537,7 @@ void WorldTrackMoveActors(void) {
                     g_WorldTrackTargets[i].vx = (next.vx + g_WorldTrackTargets[i].vx) >> 1;
                     g_WorldTrackTargets[i].vz = (next.vz + g_WorldTrackTargets[i].vz) >> 1;
                 }
-                g_WorldTrackDirections[i] = (s16)WmGetRotBetweenPoints(&position, &g_WorldTrackTargets[i]);
+                g_WorldTrackDirections[i] = WmGetRotBetweenPoints(&position, &g_WorldTrackTargets[i]);
                 g_WorldTrackDistances[i] = 0x7FFF;
             }
             step.vx = step.vy = 0;
@@ -598,7 +595,7 @@ void WorldTrackRun(void) {
 
 void WorldTrackSetEvent(s32 event) { g_WorldTrackEvent = event; }
 
-// 1: ready, -1: there is no way
+// 1: ready, -1: there is no way, 0: still searching or not started
 s32 WorldTrackGetState(void) { return g_WorldTrackState != TRACK_READY ? -(g_WorldTrackState == TRACK_FAILED) : 1; }
 
 s32 WorldTrackIsMoving(void) { return g_WorldTrackMoves[0] || g_WorldTrackMoves[1] || g_WorldTrackMoves[2]; }

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The state and the tables of the model renderer, which the world map shares with the field.
+// The state of the model renderer and its tables, which are the same as those of the field.
 #include "world_private.h"
 
 u8 g_WorldKawaiBufferIndex[1] = {0};

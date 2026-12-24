@@ -13,6 +13,7 @@ typedef struct {
 } WorldDebugText;
 
 s32 g_WorldScreenDistance = 400;
+// Never used
 WorldDebugText g_WorldDebugText = {{0, 0}, 12, 34, {"SCR-H", "FROM ", "JUMP ", "OLD  ", "NEW  "}};
 // A bit for each terrain on which a chocobo of the kind can walk
 s32 g_WorldChocoboTerrains[] = {0x321B6F83, 0x321B6F87, 0x321B6FF3, 0x325B7FF7, 0x375B7FFF};
@@ -41,7 +42,7 @@ u8 g_WorldModelShapes[NUM_COLLIDING_MODELS][8] = {
     {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
     {0x00, 0x00, 0x00, 0x18, 0x18, 0x00, 0x00, 0x00}, {0x00, 0x00, 0x18, 0x3C, 0x3C, 0x18, 0x00, 0x00},
 };
-// Place of each model in the saved game
+// Place of each model in the saved game. Some share one: the model is saved with the position
 u8 g_WorldSavedSlots[NUM_MAP_MODELS] = {
     0,         0,         0,         3,         1,         2,         3,         NOT_SAVED, NOT_SAVED, NOT_SAVED,
     5,         5,         NOT_SAVED, 4,         NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, NOT_SAVED, 2,
@@ -216,26 +217,27 @@ WorldSpriteFrame g_WorldSpriteFrames[] = {
     {FRAME_FIRST | 20, 1, 48, 48, 192, 64, 223, 95, 0x7D4C},
     {20, 1, 48, 48, 224, 64, 255, 95, 0x7D4C},
     {40, FRAME_FADE_FAST | 1, 48, 48, 192, 96, 223, 127, 0x7D4C},
-    {FRAME_FIRST | 1, FRAME_PULSE | 1, 16, 16, 112, 96, 143, 127, 0x7D4D},
-    {1, FRAME_PULSE | 1, 16, 16, 144, 96, 175, 127, 0x7D4D},
-    {1, FRAME_PULSE | 1, 16, 16, 112, 128, 143, 159, 0x7D4D},
-    {1, FRAME_PULSE | 1, 16, 16, 144, 128, 175, 159, 0x7D4D},
-    {FRAME_FIRST | 2, FRAME_PULSE | 1, 32, 32, 224, 224, 255, 255, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 192, 224, 223, 255, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 224, 192, 255, 223, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 192, 192, 223, 223, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 224, 160, 255, 191, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 192, 160, 223, 191, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 224, 128, 255, 159, 0x7D4E},
-    {2, FRAME_PULSE | 1, 32, 32, 192, 128, 223, 159, 0x7D4E},
+    {FRAME_FIRST | 1, FRAME_REPEAT | 1, 16, 16, 112, 96, 143, 127, 0x7D4D},
+    {1, FRAME_REPEAT | 1, 16, 16, 144, 96, 175, 127, 0x7D4D},
+    {1, FRAME_REPEAT | 1, 16, 16, 112, 128, 143, 159, 0x7D4D},
+    {1, FRAME_REPEAT | 1, 16, 16, 144, 128, 175, 159, 0x7D4D},
+    {FRAME_FIRST | 2, FRAME_REPEAT | 1, 32, 32, 224, 224, 255, 255, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 192, 224, 223, 255, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 224, 192, 255, 223, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 192, 192, 223, 223, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 224, 160, 255, 191, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 192, 160, 223, 191, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 224, 128, 255, 159, 0x7D4E},
+    {2, FRAME_REPEAT | 1, 32, 32, 192, 128, 223, 159, 0x7D4E},
     {FRAME_FIRST | 0, 0, 0, 0, 0, 0, 0, 0, 0x0},
 };
-// Colors which are added to those of the models
+// Colors which are added to those of the models: for five kinds of chocobos, then for two of the submarine
 SVECTOR g_WorldModelColors[] = {
     {50, 50, -30, 0},  {-30, 50, -30, 0},  {-30, 50, 50, 0},  {-80, -80, -80, 0},
     {69, 17, -147, 0}, {0, -255, -255, 0}, {-17, -15, 10, 0},
 };
-// Number of each model among those in the memory, -1 is not there. A line for each set (g_WorldModelSet)
+// Number of each model among those in the memory, from 1; -1 is not there. The leaders (0) have files of their own.
+// A line for each set (g_WorldModelSet)
 s8 g_WorldModelNumbers[][NUM_MAP_MODELS] = {
     {0, 0,  0,  -1, 1,  2,  3,  9,  -1, -1, -1, -1, 5,  -1, 8,  6,
      7, -1, -1, -1, -1, -1, -1, -1, 4,  10, -1, -1, -1, -1, -1, -1},
@@ -284,13 +286,26 @@ s8 g_WorldModelNumbers[][NUM_MAP_MODELS] = {
     {0,  0,  0,  -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
      -1, -1, -1, -1, -1, 1,  2,  3,  -1, -1, -1, -1, -1, -1, -1, -1},
 };
-// The terrains to which the four lists of battles of a region belong
+// The terrains to which the four lists of battles of a region belong. Where the grass comes again, the list is not used
 u8 g_WorldBattleTerrains[][NUM_REGION_TERRAINS] = {
-    {0, 9, 0, 17},  {0, 0, 0, 17}, {0, 9, 1, 17}, {0, 20, 0, 17}, {0, 9, 8, 17},  {0, 0, 25, 17},
-    {0, 9, 19, 17}, {0, 0, 1, 17}, {0, 0, 1, 17}, {0, 9, 14, 17}, {0, 9, 25, 17}, {0, 10, 9, 17},
-    {0, 9, 25, 17}, {0, 0, 8, 11}, {0, 0, 8, 0},  {0, 0, 1, 0},
+    {TERRAIN_GRASS, 9, TERRAIN_GRASS, 17},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_GRASS, 17},
+    {TERRAIN_GRASS, 9, TERRAIN_FOREST, 17},
+    {TERRAIN_GRASS, 20, TERRAIN_GRASS, 17},
+    {TERRAIN_GRASS, 9, TERRAIN_DESERT, 17},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_JUNGLE, 17},
+    {TERRAIN_GRASS, 9, 19, 17},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_FOREST, 17},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_FOREST, 17},
+    {TERRAIN_GRASS, 9, TERRAIN_ROPE_BRIDGE, 17},
+    {TERRAIN_GRASS, 9, TERRAIN_JUNGLE, 17},
+    {TERRAIN_GRASS, TERRAIN_SNOW, 9, 17},
+    {TERRAIN_GRASS, 9, TERRAIN_JUNGLE, 17},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_DESERT, TERRAIN_RIVERSIDE},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_DESERT, TERRAIN_GRASS},
+    {TERRAIN_GRASS, TERRAIN_GRASS, TERRAIN_FOREST, TERRAIN_GRASS},
 };
-// Out of 256 battles in the forests of a region, how many are with Yuffie
+// Out of 256 battles in the forests and jungles of a region, how many are with Yuffie
 u8 g_WorldYuffieChances[] = {
 #ifdef RETAIL_JP
     0, 0, 16, 0, 0, 16, 0, 64, 32, 0, 32, 0, 32, 0, 0, 32,

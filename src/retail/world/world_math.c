@@ -8,7 +8,6 @@
 
 extern s32 g_WorldRandomIndex;
 extern u8 g_WorldRandom[NUM_RANDOM];
-extern u16 g_WorldArcTangents[];
 
 void WmRandomTwiddle(void) {
     s32 i;
@@ -35,7 +34,7 @@ void WmRandomInit(s32 seed) {
         }
         values[i] = value;
     }
-    values[16] = (values[16] << 23) ^ (values[0] >> 9) ^ values[0xF];
+    values[16] = (values[16] << 23) ^ (values[0] >> 9) ^ values[15];
     for (i = 17; i < NUM_RANDOM; i++) {
         values[i] = (values[i - 17] << 23) ^ (values[i - 16] >> 9) ^ values[i - 1];
     }
@@ -57,7 +56,7 @@ s32 WmRandom(void) {
     return g_WorldRandom[g_WorldRandomIndex];
 }
 
-// The world has no edges, so the distance is the shorter way around
+// The sum of the distances along the axes. The world has no edges, so each is the shorter way around
 s32 WmGetDistanceBetweenPoints(VECTOR* a, VECTOR* b) {
     s32 dx;
     s32 dy;

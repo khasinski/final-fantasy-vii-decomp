@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define FIRST_FRAME (-15) // the script and the camera settle before the player gets control
+#define FIRST_FRAME (-15) // the scripts and the camera settle before the picture is shown
 
 #ifdef RETAIL_JP
 #define STORY_STAGE() WorldGetDataFile()
@@ -12,7 +12,7 @@
 #endif
 
 #define DIVE_SPEED 20
-#define DANCE_STEPS 30
+#define SKIPPED_BATTLE_FRAMES 30 // the player is drawn twice as near, then the music of before returns
 
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];
@@ -94,7 +94,8 @@ void WmSubmarineSubmergeUnderwater(void) {
     WmSetFadeOut(16, FADE_BLACK);
 }
 
-void WmRequestFieldLoad(s32 field) {
+// Starts the map again, as if the player came from this field
+void WorldRestartFromField(s32 field) {
     WmSetFieldToLoad(field);
     g_WorldState = WORLD_STATE_FIELD;
 }
@@ -127,7 +128,7 @@ void WorldStartBattle(s32 scene) {
             WorldSetBattleToLoad(scene);
             return;
         }
-        g_WorldDanceSteps = DANCE_STEPS;
+        g_WorldSkippedBattleFrames = SKIPPED_BATTLE_FRAMES;
         WorldResetStepsAfterEntering();
     }
 }
@@ -362,17 +363,18 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
             g_WorldTiltInput = 0;
             WmPrepareEntities();
             WmGetPosFromPcEntity(&position);
-            difference = DISTANCE(position.vy, g_WorldGroundHeight);
+            difference = DISTANCE(position.vy, g_WorldCameraTargetHeight);
             if (g_WorldControlMode != CONTROL_CAMERA_FIXED) {
                 if (WmIsPcEntityMoving() || difference > 200) {
-                    target = (g_WorldGroundHeight * 7 + position.vy) >> 3;
+                    target = (g_WorldCameraTargetHeight * 7 + position.vy) >> 3;
                 } else if (difference > 50) {
-                    target = position.vy <= g_WorldGroundHeight ? g_WorldGroundHeight - 50 : g_WorldGroundHeight + 50;
+                    target = position.vy <= g_WorldCameraTargetHeight ? g_WorldCameraTargetHeight - 50
+                                                                      : g_WorldCameraTargetHeight + 50;
                 } else {
                     target = position.vy;
                 }
                 value = target;
-                g_WorldGroundHeight = value;
+                g_WorldCameraTargetHeight = value;
             }
             WmHandleButtons();
             WorldCameraTurn();
@@ -397,7 +399,7 @@ s32 WORLD_Main(s32* source, s32* entrance, s32* battle, s32 preloadedTextures) {
                 if (!g_WorldCanRise && !g_WorldBoarding) {
                     if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK)) {
                         WmSetPcEntityY(ground > SEA_LEVEL ? SEA_LEVEL : ground);
-                    } else if (WmGetModelIdFromPcEntity() == MODEL_HIGHWIND || height < 2000) {
+                    } else if (WmGetModelIdFromPcEntity() == MODEL_HIGHWIND || height < OVERWORLD_CEILING) {
                         WmSetPcEntityY(ground);
                     } else {
                         WorldPlayerStepBack();

@@ -46,6 +46,7 @@ MESSAGE(44, _S("\xEA\xE7\xA7Fais gaffe.\xA8"))
 MESSAGE(45, _S("\xEC\xE7\xA7Voyons\xA9devrais-je :\xA8\xE7          Renvoyer le Chocobo à l'écurie.\xE7          Le libérer."))
 MESSAGE(46, _S("\xEC\xE7\xA7Au revoir. Prends soin de toi.\xA8"))
 MESSAGE(47, _S("\xF2\xE7\xA7Bon, Chocobo, je vais\xA9\xA8\xE7          Te renvoyer à l'écurie.\xE7          Te libérer."))
+// Not the words of Cid as in the other languages: the second window of 57
 MESSAGE(48, _S("Un buggy peut traverser\xE7\xFE\xD5des rivières au cours bas et des déserts.\xFE\xD9\xE7Tu peux même entrer à Costa del Sol\xE7ou à Junon si tu demandes au \xA7Cargo\xA8 de te\xE7prendre en stop."))
 MESSAGE(49, _S("\xEA\xE7\xA7\xA9Je dois d'abord m'occuper d'elle.\xA8"))
 MESSAGE(50, _S("\xEC\xE7\xA7Je ne peux pas me contenter\xE7    de l'abandonner comme ça\xA9\xA8"))

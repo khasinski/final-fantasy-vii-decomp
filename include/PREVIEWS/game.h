@@ -126,6 +126,18 @@ typedef enum {
     GAMESTATE_LOAD_INSTR2 = 16, // Load instrument bank for One-Winged Angel
 } GameState;
 
+// Where the player comes from, then where they go from the world map. WORLD_EXIT_TITLE before it: a saved game
+typedef enum {
+    WORLD_EXIT_FIELD,
+    WORLD_EXIT_BATTLE,
+    WORLD_EXIT_TITLE,
+} WorldMapExitAction;
+
+// The battle asked for by the world map: a scene and these flags
+#define WORLD_BATTLE_PREEMPTIVE 0x80000000
+#define WORLD_BATTLE_YUFFIE 0x40000000 // a field comes after it, if it is won
+#define WORLD_BATTLE_TIMER_FLAG 0x20000000 // the countdown of the world map goes on in it
+
 // g_VSyncRenderMode: what the VSync callback draws while a module loads
 typedef enum {
     VSYNC_RENDER_NONE,
@@ -147,7 +159,7 @@ typedef enum {
     EVENT_BATTLE_NO_VICTORY_POSE = 0x100,
 } BattleEventType;
 
-// g_FieldPreloadState: the background of the next map is read while the player nears its gateway
+// g_FieldPreloadState: the background of the map behind the nearest gateway is read ahead
 enum { PRELOAD_NONE, PRELOAD_READING, PRELOAD_DONE };
 
 // Parameter of the opcode MGAME
@@ -162,7 +174,7 @@ typedef enum {
 } MinigameId;
 
 // The minigame to start waits in the place of background group 0, which is always visible.
-#define FIELD_MINIGAME(state) (state).backgroundLayerVisibility[0]
+#define FIELD_MINIGAME(state) (state).backgroundGroupStates[0]
 
 typedef enum {
     LABEL_ITEM,
@@ -361,7 +373,7 @@ typedef enum {
 } WindowState;
 
 typedef enum {
-    ANIMSTATUS_DEFAULT_LOOP,         // Loop and track animId/effAnimSpeed.
+    ANIMSTATUS_DEFAULT_LOOP,         // Loop the default animation (DFANM).
     ANIMSTATUS_SCRIPTED_LOOP,        // Loop current requested animation without
                                      // re-tracking defaults.
     ANIMSTATUS_PLAY_ONCE_SYNC,       // Blocking one-shot.
@@ -1112,8 +1124,8 @@ typedef struct {
 
 typedef struct {
     s32 x;
-    s32 z;
     s32 y;
+    s32 z;
     s32 type;
 } FieldArrow;
 
@@ -1153,8 +1165,8 @@ typedef struct {
     u8 requestTalkScript;
     u8 touchOn;
     u8 touchOff;
-    u8 proximityAngle;
-    u8 isOnLine;
+    u8 proximityAngle; // direction from the player to the nearest point of the line
+    u8 isOnLine;       // the player is near the line and moves towards it
     u8 slipDisabled;
     u8 pad;
 } FieldLine;
@@ -1216,7 +1228,7 @@ typedef struct {
     s16 ActionState;
     u16 SolidRange;
     u16 TalkRange;
-    u16 MoveSpeed;
+    u16 MoveSpeed; // 256 = 1 unit per frame
     u16 PosI; // triangle of the walkmesh, like MoveEndI
     u16 MoveEndI;
     u16 Pad76;
@@ -1421,8 +1433,7 @@ typedef struct {
     s16 pcPosX;
     s16 pcPosY;
     s16 pcPosZ; // Unused.
-    // Used by field script opcodes SCR2D, SCRLC, and SCRLA to set target
-    // coordinates when scrolling camera.
+    // Set by SCR2D, SCR2DC and SCR2DL: target coordinates of the camera scroll.
     s16 cameraScrollTargetX;
     s16 cameraScrollTargetY;
     s16 cameraScrollTargetZ; // Unused.
@@ -1510,7 +1521,7 @@ typedef struct {
     // Set by SHAKE to enable a randomized camera shake effect.
     FieldShakeData shakeX;
     FieldShakeData shakeY;
-    // Set by BGSCR. Affects parallax effect on camera movements.
+    // Set by BGSCR. The layers move on their own, in 1/16 pixels per frame.
     u16 layer2ScrollXSpeed;
     u16 layer2ScrollYSpeed;
     u16 layer3ScrollXSpeed;
@@ -1518,11 +1529,11 @@ typedef struct {
     // Can be overridden by BGDPH.
     u16 layer3Depth; // Default: 1.
     u16 layer2Depth; // Default: 4095.
-    // Bit fields that define which walk mesh triangles
-    // the player can't travel between. IDLCK can override the accesses.
+    // One bit for each walk mesh triangle that can't be entered. Set by IDLCK.
     u8 blockedAccesses[64];
-    // Bit fields. Set by BGON, BGOFF, BGCLR, BGROL, and BGROL2.
-    u8 backgroundLayerVisibility[64];
+    // A bit for each state of a background group that is shown. Set by BGON, BGOFF, BGCLR, BGROL, BGROL2 and the
+    // triggers of the map.
+    u8 backgroundGroupStates[64];
     u16 pad6; // Necessary with 4 byte alignment?
 } FieldState;
 
@@ -1682,14 +1693,14 @@ extern FieldLine g_FieldLines[32];
 extern DRAWENV g_DrawEnvs[2];
 extern DISPENV g_DispEnvs[2];
 extern u8 g_EntityToModel[MAX_ENTITIES]; // entity id -> model id (0xFF: none)
-extern s8 g_FieldDebugMenuCursor;
+extern s8 g_FieldDebugMenuCursor; // only written, like g_FieldDebugRowCount
 extern DRAWENV* g_CurrentDrawEnv;
 extern DISPENV* g_CurrentDispEnv;
 extern s8 g_FieldDebugRowCount;
 extern u8 g_FieldEventReinit;            // reset the windows and debug pages at the next field event update
 extern u8 g_CharacterLock;               // mirror of the UC opcode's control-lock flag
 extern u8 g_EntitySplitJoinState[MAX_ENTITIES]; // states for SPLIT and JOIN opcodes
-extern s16 g_FieldModelEffAnimSpeed[16]; // per-model current animation playback speed
+extern s16 g_FieldModelDefaultAnimSpeed[16]; // per-model speed of the default animation (DFANM)
 extern u8 g_BattleScenePackStarts[0x40];
 extern u16 g_FieldScriptPC[MAX_ENTITIES]; // program counters for active entity scripts
 extern u8 g_FieldModelAnimId[16]; // per-model default animation id (DFANM)

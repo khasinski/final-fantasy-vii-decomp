@@ -2,7 +2,6 @@
 // Reads the blocks of the map from the disc and unpacks the chunks in them.
 #include "world_chunk.h"
 
-#define MAP_BLOCK_SIZE (4 * CHUNK_SIZE)
 #define CHUNK_BYTES 0x1200
 #define NUM_BLOCKS 9
 #define NUM_BLOCK_REQUESTS 20
@@ -73,7 +72,8 @@ s16 WmGetBlockIdByXZForPlanet(s16 x, s16 z) {
     return column + row * BLOCK_COLUMNS;
 }
 
-// Asks for the blocks around a position which are neither loaded nor waiting
+// Asks for the blocks around a position which are neither loaded nor waiting. The division rounds towards 0,
+// so the blocks beyond the west and north edges are left out
 void WmQueueBlocksAroundPos(VECTOR* position) {
     s32 x0;
     s32 z0;
@@ -87,10 +87,10 @@ void WmQueueBlocksAroundPos(VECTOR* position) {
     WorldBlock* block;
     WorldBlock* last;
 
-    x0 = (position->vx - MAP_BLOCK_SIZE / 2) / MAP_BLOCK_SIZE;
-    z0 = (position->vz - MAP_BLOCK_SIZE / 2) / MAP_BLOCK_SIZE;
-    x1 = (position->vx + MAP_BLOCK_SIZE / 2) / MAP_BLOCK_SIZE;
-    z1 = (position->vz + MAP_BLOCK_SIZE / 2) / MAP_BLOCK_SIZE;
+    x0 = (position->vx - BLOCK_SIZE / 2) / BLOCK_SIZE;
+    z0 = (position->vz - BLOCK_SIZE / 2) / BLOCK_SIZE;
+    x1 = (position->vx + BLOCK_SIZE / 2) / BLOCK_SIZE;
+    z1 = (position->vz + BLOCK_SIZE / 2) / BLOCK_SIZE;
     requests = NULL;
     for (z = z0; z <= z1; z++) {
         for (x = x0; x <= x1; x++) {
@@ -163,7 +163,8 @@ void WmQueueBlocksAroundPos(VECTOR* position) {
     }
 }
 
-// Finds a place for the block and puts the request into the queue. Returns the next request of the list
+// Finds a place for the block and puts the request into the queue, or drops it when there is none.
+// Returns the next request of the list
 WorldBlock* WmAssignRegionToNode(WorldBlock* request) {
     WorldBlock* block; // then the next request: they share a register
     s16 index;
@@ -184,7 +185,8 @@ WorldBlock* WmAssignRegionToNode(WorldBlock* request) {
     return block;
 }
 
-// Returns a free block, or the one that has not been used for the longest time
+// Moves a free block, or the one that has not been used for the longest time, to the waiting ones.
+// Never takes the only loaded one
 WorldBlock* WorldAllocBlock(void) {
     WorldBlock* node;
     WorldBlock* prev;
@@ -231,7 +233,8 @@ void WorldLoadRequestedBlock(WorldBlock* request, WorldBlock* previous) {
     request->next = head;
 }
 
-// The number of the block is divided by 4 instead of BLOCK_COLUMNS, so the distance is not the real one
+// The distance is not the real one: the number of the block is divided by 4 instead of BLOCK_COLUMNS,
+// and its column and row are compared with those of a chunk
 void WmLoadClosestMapFileBlock(s16 chunkX, s16 chunkZ) {
     WorldBlock* node;
     WorldBlock* prev;
@@ -351,21 +354,21 @@ void WmStartLoadingMapFileBlock(WorldBlock* node) {
     SystemLoadFileBySector(g_WorldMapFiles[map * 2 + FILE_SECTOR] + block * BLOCK_SECTORS, BLOCK_BYTES,
                            (u_long*)(node->index * BLOCK_BYTES + g_WorldBlockData), WmMapLoadFinishedCallback);
     SystemCdromReadChain();
-    g_WorldBlockTimer = g_WorldFrameSteps * BLOCK_LOADING_FRAMES;
+    g_WorldBlockTimer = g_WorldFrameSteps * BLOCK_PAUSE;
     g_WorldLoadingBlock = node->index;
 }
 
-// Moves a block which has arrived to the loaded ones
+// Moves a block which has arrived to the loaded ones and counts the pause before the next one
 void UpdateRegionLoad(void) {
     WorldBlock* node;
     WorldBlock* prev;
     WorldBlock* head;
     s32 tick;
 
-    if (g_WorldBlockTimer >= g_WorldFrameSteps * BLOCK_LOADING_FRAMES) {
+    if (g_WorldBlockTimer >= g_WorldFrameSteps * BLOCK_PAUSE) {
         SystemCdromReadChain();
     }
-    if (g_WorldBlockTimer < g_WorldFrameSteps * BLOCK_LOADING_FRAMES && g_WorldLoadingBlock >= 0) {
+    if (g_WorldBlockTimer < g_WorldFrameSteps * BLOCK_PAUSE && g_WorldLoadingBlock >= 0) {
         node = g_WorldWaitingBlocks;
         prev = NULL;
         while (node != NULL) {
@@ -391,14 +394,14 @@ void UpdateRegionLoad(void) {
     }
     tick = 0;
     if (g_WorldBlockTimer != 0) {
-        tick = g_WorldBlockTimer < g_WorldFrameSteps * BLOCK_LOADING_FRAMES;
+        tick = g_WorldBlockTimer < g_WorldFrameSteps * BLOCK_PAUSE;
     }
     g_WorldBlockTimer -= tick;
 }
 
 void WmMapLoadFinishedCallback(void) {
     if (g_WorldLoadingBlock >= 0) {
-        g_WorldBlockTimer = (g_WorldFrameSteps * BLOCK_LOADING_FRAMES) - 1;
+        g_WorldBlockTimer = (g_WorldFrameSteps * BLOCK_PAUSE) - 1;
         WmRemoveMutexPriority(LOADS_MAP);
     }
 }
@@ -511,7 +514,8 @@ void WorldRequestChunksOfBlock(WorldBlock* block) {
     }
 }
 
-void WmLzsDecompress(s32* source, u8* target) {
+// The end is one byte too early: when the last item is a literal, it is lost
+void WmLzsDecompress(u32* source, u8* target) {
     u8* in;
     s32 count;
     s32 flags;
@@ -577,7 +581,7 @@ void WmLoadChunkGeometry(WorldChunk* chunk, WorldBlock* node) {
 
     file = (u32*)((node - g_WorldBlocks) * BLOCK_BYTES + g_WorldBlockData);
     header = (WorldChunkHeader*)g_WorldChunkData[chunk - g_WorldChunkPool];
-    WmLzsDecompress((s32*)&file[file[((chunk->z & 3) * 4) | (chunk->x & 3)] >> 2], (u8*)header);
+    WmLzsDecompress(SECTION(file, file[((chunk->z & 3) * 4) | (chunk->x & 3)]), (u8*)header);
     chunk->triangles = header->triangles;
     count = header->numTriangles;
     chunk->numTriangles = count;
@@ -585,7 +589,8 @@ void WmLoadChunkGeometry(WorldChunk* chunk, WorldBlock* node) {
     chunk->normals = &chunk->vertices[header->numVertices];
 }
 
-// Unpacks the ground of the waiting chunks whose blocks are loaded
+// Unpacks the ground of the requested chunks: all of them at the first call, then one at each. The first call
+// never ends if the block of one is not loaded
 void WorldChunksFill(void) {
     WorldChunk* chunk;
     WorldChunk* prev;

@@ -398,7 +398,7 @@ typedef struct {
     s16 ActionArg;
     s16 ActionState;
     u16 SolidRange;
-    u16 MoveSpeed;
+    u16 MoveSpeed; // 256 = 1 unit per frame
     u16 PosI;
     u16 MoveEndI;
     s32 MoveEndX;
@@ -441,7 +441,7 @@ typedef struct {
     u32 pressedKeys;
     u32 releasedKeys;
     s16 currentMovieFrame;
-    u8 backgroundLayerVisibility[64];
+    u8 backgroundGroupStates[64];
 } FieldState;
 
 typedef struct {

@@ -60,8 +60,8 @@ void FieldArrowsAddToRender(FieldRenderData* renderData, MATRIX* matrix, FieldGa
         for (i = 0; i < LEN(g_FieldTriggers->arrows); i++) {
             if (g_FieldTriggers->arrows[i].type != ARROW_NONE) {
                 pos.vx = g_FieldTriggers->arrows[i].x;
-                pos.vy = g_FieldTriggers->arrows[i].z;
-                pos.vz = g_FieldTriggers->arrows[i].y;
+                pos.vy = g_FieldTriggers->arrows[i].y;
+                pos.vz = g_FieldTriggers->arrows[i].z;
                 RotTransPers(&pos, (int*)&pos, &p, &flag);
                 setUV0(&renderData->arrows[i + NUM_GATEWAYS], ARROW_U(g_FieldArrowTick), ARROW_V);
                 renderData->arrows[i + NUM_GATEWAYS].x0 = pos.vx - 7;

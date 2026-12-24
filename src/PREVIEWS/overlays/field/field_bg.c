@@ -21,8 +21,10 @@ typedef struct {
 #define SCREEN_H 240
 #define HALF_W (SCREEN_W / 2)
 #define HALF_H (SCREEN_H / 2)
-#define VIEW_H 232        // lines of the screen that show the map
-#define BUFFER_1_Y VIEW_H // where the second frame buffer starts, right below the first
+// The map is drawn on the lines 8 to 231 of a frame buffer.
+#define VIEW_H 224
+#define VIEW_BOTTOM 232
+#define BUFFER_1_Y 232 // where the second frame buffer starts
 
 // Moves the drawing offset of one layer, with the shaking of the screen, for one of the two frame buffers.
 #define MOVE_LAYER(envs, buffer, data, packet, x, y)                                                                   \
@@ -34,14 +36,14 @@ typedef struct {
 #define SPRITE_DEPTH(sprite) ((sprite).r0 + ((sprite).g0 << 8))
 
 // Tile parameter
-#define BG_GROUP 0x3F // index into FieldState.backgroundLayerVisibility, 0 is always visible
+#define BG_GROUP 0x3F // index into FieldState.backgroundGroupStates, 0 is always visible
 #define BG_SEMI_TRANS 0x80
 
 // field_entity.c returns s16; the result is used as s32 here.
 s32 FieldEntityGetDirVectorY(u8 angle);
 
 u8 g_RandomTable[256];
-s32 g_PlayerScreenDepth;
+s32 g_PlayerScreenDepth; // only written
 DRAWENV g_SceneDrawEnvs[2];
 DRAWENV g_BgLayer2StartEnvs[2];
 DRAWENV g_BgLayer3StartEnvs[2];
@@ -198,10 +200,10 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
         }
         if (type == BG_RECORD_DRAW_MODE) {
             addPrim(&renderData->ot[LEN(renderData->ot) - 1], &renderData->bgDm[data[1]]);
-        } else if (g_FieldBgSourceOffsets.layer01.vy - 256 < type && type < g_FieldBgSourceOffsets.layer01.vy) {
+        } else if (g_FieldBgViewEnds.layer01.vy - 256 < type && type < g_FieldBgViewEnds.layer01.vy) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (g_FieldBgSourceOffsets.layer01.vx - (SCREEN_W + 16) < renderData->bg1[index].x0 &&
-                    renderData->bg1[index].x0 < g_FieldBgSourceOffsets.layer01.vx) {
+                if (g_FieldBgViewEnds.layer01.vx - (SCREEN_W + 16) < renderData->bg1[index].x0 &&
+                    renderData->bg1[index].x0 < g_FieldBgViewEnds.layer01.vx) {
                     addPrim(&renderData->ot[LEN(renderData->ot) - 1], &renderData->bg1[index]);
                 }
             }
@@ -215,10 +217,10 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
             data++;
             break;
         }
-        if (g_FieldBgSourceOffsets.layer01.vy - 256 < type && type < g_FieldBgSourceOffsets.layer01.vy) {
+        if (g_FieldBgViewEnds.layer01.vy - 256 < type && type < g_FieldBgViewEnds.layer01.vy) {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (g_FieldBgSourceOffsets.layer01.vx - (SCREEN_W + 16) < renderData->bg1[index].x0 &&
-                    renderData->bg1[index].x0 < g_FieldBgSourceOffsets.layer01.vx) {
+                if (g_FieldBgViewEnds.layer01.vx - (SCREEN_W + 16) < renderData->bg1[index].x0 &&
+                    renderData->bg1[index].x0 < g_FieldBgViewEnds.layer01.vx) {
                     group = renderData->bgAnim[index].parameter & BG_GROUP;
                     if (!group) {
                         depth = SPRITE_DEPTH(renderData->bg1[index]);
@@ -226,7 +228,7 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                         addPrim(&renderData->ot[depth], &renderData->bgDm[index - g_FieldBgSpriteToDrawModeOffset]);
                     } else {
                         s32 state = renderData->bgAnim[index].state;
-                        if (g_FieldState.backgroundLayerVisibility[group] & state) {
+                        if (g_FieldState.backgroundGroupStates[group] & state) {
                             depth = SPRITE_DEPTH(renderData->bg1[index]);
                             addPrim(&renderData->ot[depth], &renderData->bg1[index]);
                             addPrim(&renderData->ot[depth], &renderData->bgDm[index - g_FieldBgSpriteToDrawModeOffset]);
@@ -251,17 +253,17 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                     &renderData->bgDm[data[1] + g_FieldBgAnimatedDrawModeCount]);
         } else {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (renderData->bg2[index].x0 <= g_FieldBgSourceOffsets.layer2.vx - (SCREEN_W + 32) ||
-                    renderData->bg2[index].x0 >= g_FieldBgSourceOffsets.layer2.vx) {
-                    if (renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer2.vx - HALF_W) {
+                if (renderData->bg2[index].x0 <= g_FieldBgViewEnds.layer2.vx - (SCREEN_W + 32) ||
+                    renderData->bg2[index].x0 >= g_FieldBgViewEnds.layer2.vx) {
+                    if (renderData->bg2[index].x0 < g_FieldBgViewEnds.layer2.vx - HALF_W) {
                         renderData->bg2[index].x0 += g_FieldTriggers->layer2AnimWidth;
                     } else {
                         renderData->bg2[index].x0 -= g_FieldTriggers->layer2AnimWidth;
                     }
                 }
-                if (renderData->bg2[index].y0 <= g_FieldBgSourceOffsets.layer2.vy - 256 ||
-                    renderData->bg2[index].y0 >= g_FieldBgSourceOffsets.layer2.vy) {
-                    if (renderData->bg2[index].y0 < g_FieldBgSourceOffsets.layer2.vy - 112) {
+                if (renderData->bg2[index].y0 <= g_FieldBgViewEnds.layer2.vy - (VIEW_H + 32) ||
+                    renderData->bg2[index].y0 >= g_FieldBgViewEnds.layer2.vy) {
+                    if (renderData->bg2[index].y0 < g_FieldBgViewEnds.layer2.vy - VIEW_H / 2) {
                         renderData->bg2[index].y0 += g_FieldTriggers->layer2AnimHeight;
                     } else {
                         renderData->bg2[index].y0 -= g_FieldTriggers->layer2AnimHeight;
@@ -272,7 +274,7 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                     addPrim(&renderData->ot[g_FieldState.layer2Depth], &renderData->bg2[index]);
                 } else {
                     s32 state = renderData->bgAnim[index + g_FieldBg16SpriteCount].state;
-                    if (g_FieldState.backgroundLayerVisibility[group] & state) {
+                    if (g_FieldState.backgroundGroupStates[group] & state) {
                         addPrim(&renderData->ot[g_FieldState.layer2Depth], &renderData->bg2[index]);
                     }
                 }
@@ -293,30 +295,30 @@ void AddBackgroundToRender(FieldRenderData* renderData) {
                     &renderData->bgDm[data[1] + g_FieldBgAnimatedDrawModeCount]);
         } else {
             for (index = data[1], count = data[2]; count != 0; index++, count--) {
-                if (renderData->bg2[index].x0 <= g_FieldBgSourceOffsets.layer3.vx - (SCREEN_W + 32) ||
-                    renderData->bg2[index].x0 >= g_FieldBgSourceOffsets.layer3.vx) {
-                    if (renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer3.vx - HALF_W) {
+                if (renderData->bg2[index].x0 <= g_FieldBgViewEnds.layer3.vx - (SCREEN_W + 32) ||
+                    renderData->bg2[index].x0 >= g_FieldBgViewEnds.layer3.vx) {
+                    if (renderData->bg2[index].x0 < g_FieldBgViewEnds.layer3.vx - HALF_W) {
                         renderData->bg2[index].x0 += g_FieldTriggers->layer3AnimWidth;
                     } else {
                         renderData->bg2[index].x0 -= g_FieldTriggers->layer3AnimWidth;
                     }
                 }
-                if (renderData->bg2[index].y0 <= g_FieldBgSourceOffsets.layer3.vy - 256 ||
-                    renderData->bg2[index].y0 >= g_FieldBgSourceOffsets.layer3.vy) {
-                    if (renderData->bg2[index].y0 < g_FieldBgSourceOffsets.layer3.vy - 112) {
+                if (renderData->bg2[index].y0 <= g_FieldBgViewEnds.layer3.vy - (VIEW_H + 32) ||
+                    renderData->bg2[index].y0 >= g_FieldBgViewEnds.layer3.vy) {
+                    if (renderData->bg2[index].y0 < g_FieldBgViewEnds.layer3.vy - VIEW_H / 2) {
                         renderData->bg2[index].y0 += g_FieldTriggers->layer3AnimHeight;
                     } else {
                         renderData->bg2[index].y0 -= g_FieldTriggers->layer3AnimHeight;
                     }
                 }
-                if (g_FieldBgSourceOffsets.layer3.vx - (SCREEN_W + 32) < renderData->bg2[index].x0 &&
-                    renderData->bg2[index].x0 < g_FieldBgSourceOffsets.layer3.vx) {
+                if (g_FieldBgViewEnds.layer3.vx - (SCREEN_W + 32) < renderData->bg2[index].x0 &&
+                    renderData->bg2[index].x0 < g_FieldBgViewEnds.layer3.vx) {
                     group = renderData->bgAnim[index + g_FieldBg16SpriteCount].parameter & BG_GROUP;
                     if (!group) {
                         addPrim(&renderData->ot[g_FieldState.layer3Depth], &renderData->bg2[index]);
                     } else {
                         s32 state = renderData->bgAnim[index + g_FieldBg16SpriteCount].state;
-                        if (g_FieldState.backgroundLayerVisibility[group] & state) {
+                        if (g_FieldState.backgroundGroupStates[group] & state) {
                             addPrim(&renderData->ot[g_FieldState.layer3Depth], &renderData->bg2[index]);
                         }
                     }
@@ -362,6 +364,7 @@ s32 FieldCalcWorldToScreenPos(SVECTOR* worldPos, SVECTOR* screenPos) {
     return ret;
 }
 
+// Bug: with an amplitude above 128 the products do not fit into the s16 and the direction can be wrong.
 void FieldBGShakeUpdate(FieldShakeData* data) {
     if (data->enabled == 1) {
         if (!data->segmentActive) {
@@ -663,6 +666,7 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             FieldCalcPointOnLine(g_FieldTriggers, &screenPos);
             g_PosCursorX -= screenPos.vx;
             g_PosCursorY -= screenPos.vy;
+            // Layers 2 and 3 follow the camera by a factor, 256 = as far as it moves, and scroll on their own (BGSCR).
             layer2ParallaxScrollX = ((screenPos.vx * g_FieldTriggers->layer2ParallaxFactorX) >> 8) +
                                     (g_FieldTriggers->layer2ScrollPhaseX >> 4);
             layer2ParallaxScrollY = ((screenPos.vy * g_FieldTriggers->layer2ParallaxFactorY) >> 8) +
@@ -700,18 +704,18 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
             }
             g_CameraScrollX = -screenPos.vx;
             g_CameraScrollY = -screenPos.vy;
-            g_FieldBgSourceOffsets.layer01.vx =
+            g_FieldBgViewEnds.layer01.vx =
                 screenPos.vx + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-            g_FieldBgSourceOffsets.layer01.vy =
-                screenPos.vy + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
-            g_FieldBgSourceOffsets.layer2.vx =
+            g_FieldBgViewEnds.layer01.vy =
+                screenPos.vy + VIEW_BOTTOM - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            g_FieldBgViewEnds.layer2.vx =
                 layer2ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-            g_FieldBgSourceOffsets.layer2.vy =
-                layer2ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
-            g_FieldBgSourceOffsets.layer3.vx =
+            g_FieldBgViewEnds.layer2.vy =
+                layer2ParallaxScrollY + VIEW_BOTTOM - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            g_FieldBgViewEnds.layer3.vx =
                 layer3ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-            g_FieldBgSourceOffsets.layer3.vy =
-                layer3ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+            g_FieldBgViewEnds.layer3.vy =
+                layer3ParallaxScrollY + VIEW_BOTTOM - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
             return;
         }
         layer2ParallaxScrollX = ((-g_CameraScrollX * g_FieldTriggers->layer2ParallaxFactorX) >> 8) +
@@ -759,18 +763,18 @@ void FieldBGUpdateDrawenv(FieldRenderData* renderData) {
                        g_CameraCenterX - g_FieldCamera->offset.vx - layer3ParallaxScrollX,
                        g_CameraCenterY + g_FieldCamera->offset.vy - layer3ParallaxScrollY);
         }
-        g_FieldBgSourceOffsets.layer01.vx =
+        g_FieldBgViewEnds.layer01.vx =
             SCREEN_W - g_CameraScrollX - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-        g_FieldBgSourceOffsets.layer01.vy =
-            VIEW_H - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
-        g_FieldBgSourceOffsets.layer2.vx =
+        g_FieldBgViewEnds.layer01.vy =
+            VIEW_BOTTOM - g_CameraScrollY - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+        g_FieldBgViewEnds.layer2.vx =
             layer2ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-        g_FieldBgSourceOffsets.layer2.vy =
-            layer2ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
-        g_FieldBgSourceOffsets.layer3.vx =
+        g_FieldBgViewEnds.layer2.vy =
+            layer2ParallaxScrollY + VIEW_BOTTOM - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+        g_FieldBgViewEnds.layer3.vx =
             layer3ParallaxScrollX + SCREEN_W - g_CameraCenterX - g_FieldState.shakeX.currentOffset;
-        g_FieldBgSourceOffsets.layer3.vy =
-            layer3ParallaxScrollY + VIEW_H - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
+        g_FieldBgViewEnds.layer3.vy =
+            layer3ParallaxScrollY + VIEW_BOTTOM - g_CameraCenterY - g_FieldState.shakeY.currentOffset;
         return;
     }
     if (g_FieldState.movieCamDisabled == 1) {

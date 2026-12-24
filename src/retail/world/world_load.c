@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Loads the models: one of the leader, a set for each state of the map, and the other members when they are needed.
+// Loads the models: one of the leader and a set for each state of the map. Nothing loads those of the other members.
 #include "world_private.h"
 #include "../kawai_model.h"
 
 #define NOT_LOADED -1
 #define MEMBERS_FILE 3      // follows those of the leaders
-#define FIRST_MEMBER 13     // the numbers from here on are of the members
+#define FIRST_MEMBER 13     // in g_WorldModelIndexes, the first model in the file of the members
 #define MODEL_TRANSPARENT 24
 #define CLEAR_LIGHT()                                                                                                  \
     KAWAI_WRITE_S16(packet, 0, 0);                                                                                     \
@@ -14,14 +14,14 @@
     packet[6] = KAWAI_LIGHT_ALL
 
 typedef struct {
-    /* 0x00 */ u32 size;
-    /* 0x04 */ u32 file;     // offsets from here
+    /* 0x00 */ u32 count;    // of the offsets
+    /* 0x04 */ u32 models;   // offsets from here
     /* 0x08 */ u32 textures; // a size, then the images
     /* 0x0C */ FieldModelFile header;
 } WorldModelPack;
 
 #define CHARACTER_FILE ((WorldModelPack*)WORLD_CHARACTER_FILE)
-#define MODEL_FILE ((FieldModelFile*)WORLD_REST_TARGET)
+#define MODEL_FILE ((FieldModelFile*)WORLD_MODELS)
 
 extern WorldModelPack* g_WorldMemberModels;
 extern u8* g_WorldMemberPackets;
@@ -105,7 +105,7 @@ void WmCalculateBonesAndLighting(FieldModel* model) {
     KAWAI_WRITE_S16(packet, 24, -2920);
     KAWAI_WRITE_S16(packet, 26, -1474);
     KAWAI_WRITE_S16(packet, 28, -2484);
-    packet[30] = 0;
+    packet[KAWAI_LIGHT_FORCE] = 0;
     WmCalculateModelLighting(model, packet);
     CLEAR_LIGHT();
     WmApplyModelLightingToPacket(model, packet);
@@ -132,7 +132,7 @@ void WmLoadPcCharModelFile(s16 model) {
 void WmLoadPcCharModelIntoMemory(void) {
     FieldModel* model;
 
-    WmLoadTexturesToVram((WorldTextures*)((u32*)CHARACTER_FILE + (CHARACTER_FILE->textures >> 2) + 1));
+    WmLoadTexturesToVram((WorldTextures*)SECTION(&CHARACTER_FILE->models, CHARACTER_FILE->textures));
     model = CHARACTER_FILE->header.models;
     WmLoadModelPacketAndScale(model, WORLD_CHARACTER_PACKETS, 0);
     WmCalculateBonesAndLighting(model);

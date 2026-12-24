@@ -1,10 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-// In the snow storm the player turns around and leaves flags. The rope bridges swing.
+// In the snow storm gusts turn the camera, and the player leaves flags. The rope bridges swing.
 #include "world_private.h"
 #include <psxsdk/inline_o.h>
 
 #define BRIDGE_HEIGHT 20000 // of the point the bridge hangs from
-#define BRIDGE_LENGTH 3500
+#define BRIDGE_REACH 3500 // from the middle, along both axes; the player does not swing farther away
 #define NUM_BRIDGES 3
 #define SOUND_BRIDGE 203
 #define CHUNK_VERTICES ((SVECTOR*)0x1F800000) // of the chunk that is being drawn
@@ -15,7 +15,7 @@ extern s32 g_WorldBridgePushZ;
 
 extern WorldBridge g_WorldBridges[NUM_BRIDGES];
 extern s16 g_WorldSnowFlag; // the next to leave
-extern s16 g_WorldSnowTurn;
+extern s16 g_WorldSnowTurn; // of the camera in each frame of a gust
 extern s16 g_WorldSnowTimer;
 extern s16 g_WorldSnowGustTime; // at the end of the timer
 extern s16 g_WorldSnowPeriod;   // only written
@@ -122,7 +122,7 @@ void WorldBridgeSwing(s16 chunkX, s16 chunkZ) {
 
     bridge = WorldBridgeFind(chunkX, chunkZ);
     if (bridge && bridge->swing) {
-        time = (g_WorldBridgeTime++ << 6) & 0xFFF;
+        time = (g_WorldBridgeTime++ << 6) & (FULL_TURN - 1);
         rotation.vx = 0;
         rotation.vy = bridge->angle;
         rotation.vz = (bridge->swing * rsin(time)) >> 17;
@@ -157,9 +157,9 @@ void WorldBridgeSwing(s16 chunkX, s16 chunkZ) {
             g_WorldBridgePushZ = push.vz;
         } else {
             swing =
-                BRIDGE_LENGTH - DISTANCE(v.vx, bridge->x) - DISTANCE(v.vz, bridge->z) < 0
+                BRIDGE_REACH - DISTANCE(v.vx, bridge->x) - DISTANCE(v.vz, bridge->z) < 0
                     ? 0
-                    : (bridge->swing * (BRIDGE_LENGTH - DISTANCE(v.vx, bridge->x) - DISTANCE(v.vz, bridge->z))) >> 12;
+                    : (bridge->swing * (BRIDGE_REACH - DISTANCE(v.vx, bridge->x) - DISTANCE(v.vz, bridge->z))) >> 12;
             rotation.vx = 0;
             rotation.vy = bridge->angle;
             rotation.vz = (swing * rcos(time)) >> 16;

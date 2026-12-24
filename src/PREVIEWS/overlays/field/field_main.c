@@ -14,7 +14,7 @@
     g_VSyncFlag = 0;                                                                                                   \
     g_VSyncRenderMode = VSYNC_RENDER_BG_FADE
 
-// Map 0 is a dummy, maps 1 to 64 are the exits to the world map
+// Retail: map 0 is a dummy, maps 1 to 64 are the exits to the world map
 #define NUM_WORLD_EXITS 64
 
 #ifndef RETAIL                             // see field_files.c
@@ -94,7 +94,7 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
         }
     }
 
-    if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE || g_FieldMoviePlayed == 1 ||
+    if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE || g_FieldMovieLoaded == 1 ||
         g_FieldState.eventCmd == EVTCMD_ENTERING_BATTLE) {
         StopFieldMapPreload();
         return;
@@ -281,7 +281,7 @@ void FIELD_Main(void) {
                 StopFieldMapPreload();
             }
 #if defined(RETAIL) || defined(RETAIL_JP)
-            if ((u16)g_FieldCurrentMap - 1U < NUM_WORLD_EXITS) {
+            if (g_FieldCurrentMap >= 1 && g_FieldCurrentMap <= NUM_WORLD_EXITS) {
                 g_GameState = GAMESTATE_WORLD;
                 START_BG_FADE(FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE);
                 break;

@@ -40,7 +40,7 @@ enum {
     SCRIPT_DISTANCE_TO_LIGHT = 0x18,
     SCRIPT_DISTANCE_TO_MODEL = 0x19,
     SCRIPT_DISTANCE_TO_POINT = 0x1A,
-    SCRIPT_DIRECTION_TO_LIGHT = 0x1B, // not in the original release
+    SCRIPT_DIRECTION_TO_LIGHT = 0x1B, // not in the first release
     SCRIPT_MULTIPLY = 0x30,
     SCRIPT_ADD = 0x40,
     SCRIPT_SUBTRACT = 0x41,
@@ -180,6 +180,7 @@ void WorldActorStartFunction(s32 function) {
     }
 }
 
+// Bug: when the model is not on the map, the actor that was active before runs its script
 void WorldActorStartScript(s32 model, s32 function) {
     s32 priority;
     s32 modelBits;
@@ -374,7 +375,8 @@ void WmScriptWriteBank(s32 value) {
     g_WorldScriptStack++;
 }
 
-// Operators of the scripts. The result replaces the operands on the stack.
+// Operators of the scripts. The result replaces the operands on the stack. Only SCRIPT_STORE leaves a second value
+// behind it, until the next SCRIPT_CLEAR
 void WmScriptOpcode000Handle(u16 opcode) {
     VECTOR position;
     WorldActor* actor;
@@ -460,7 +462,7 @@ void WmScriptOpcode000Handle(u16 opcode) {
         break;
     case SCRIPT_DISTANCE_TO_MODEL:
         actor = g_WorldActiveActor;
-        g_WorldScriptStack->value = 0;
+        g_WorldScriptStack->value = 0; // Bug: above the operand, which stays as the result when there is no such actor
         if (WmSetActiveEntityWithModelId(WmScriptPopStack())) {
             g_WorldScriptStack->value = WmGetDistanceBetweenPoints(&g_WorldActiveActor->pos, &actor->pos) >> 4;
         }

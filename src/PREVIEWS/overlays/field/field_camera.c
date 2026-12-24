@@ -21,7 +21,7 @@ Yamada g_GlobalModelFiles[9] = {
 Yamada g_FaceTextureFile = {DISC_FILE(FIELD_FIELD_TDB)};
 
 FieldRenderData* g_FieldCurrentRenderData;
-volatile s16 g_FieldMoviePlayed;
+volatile s16 g_FieldMovieLoaded;
 u8 g_BlinkRandomIndex;
 
 void FieldModelLoadAndInit(void) {
@@ -123,6 +123,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
         if (models[i].modelEntryIndex == NO_MODEL) {
             continue;
         }
+        // Without the offset, unlike above: near the limit a model can be drawn with the matrices of an older frame.
         pos.vx = FROM_FIXED(g_FieldEntity[i].PosX);
         pos.vy = FROM_FIXED(g_FieldEntity[i].PosY);
         pos.vz = FROM_FIXED(g_FieldEntity[i].PosZ) - 10;
@@ -157,6 +158,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
 
     for (i = 0; i < g_FieldState.modelCount; i++) {
         if (models[i].modelEntryIndex != NO_MODEL && g_FieldEntity[i].blinkOff != 1) {
+            // Both eyes, the mouth and the model. The eyes: 1 open, 2 closed for one frame.
             if (!g_FieldEntity[i].blinkTimer) {
                 faceParams[0] = 2;
                 blinkRandomIndex = g_BlinkRandomIndex++;
@@ -197,7 +199,7 @@ void FieldUpdateMovieStream(void) {
     if (g_FieldState.eventCmd == EVTCMD_ABORT_MOVIE) {
         SysMovieAbortPlay();
         g_FieldMoviePlaying = 0;
-        g_FieldMoviePlayed = 0;
+        g_FieldMovieLoaded = 0;
         g_FieldState.eventCmdState = EVTCMDST_DONE;
         return;
     }
@@ -210,12 +212,12 @@ void FieldUpdateMovieStream(void) {
                 SysMoviePlay(FIELD_LOAD_BUFFER, g_FieldState.eventCmdParam);
             }
             g_FieldState.eventCmdState = EVTCMDST_ACTIVE;
-            g_FieldMoviePlayed = 1;
+            g_FieldMovieLoaded = 1;
         }
         if (g_FieldMoviePlaying == 1) {
             g_FieldMovieJustEnded = 1;
             g_FieldMoviePlaying = 0;
-            g_FieldMoviePlayed = 0;
+            g_FieldMovieLoaded = 0;
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         break;

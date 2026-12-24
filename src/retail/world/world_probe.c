@@ -1,19 +1,20 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_probe.h"
 
-#define MAX_STEP_HEIGHT 200
+#define MAX_STEP_HEIGHT 200 // when getting off a chocobo
 
 WorldStoredTriangle* WorldPlayerGetTriangles(void);
 
-// Fills the places inside a chunk. Returns the first one that waits for another chunk
-WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], s16 chunkX, s16 chunkZ) {
+// Fills the places inside a chunk, up to the first direction when that one is free.
+// Returns the first one that waits for another chunk
+WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_PLACES], s16 chunkX, s16 chunkZ) {
     VECTOR player;
     WorldProbe* waiting;
     s32 model;
     WorldStoredTriangle* triangles;
     WorldProbe* probe;
     s32 i;
-    s32 isLineFree;
+    s32 isFree;
 
     waiting = NULL;
     WmGetPosFromPcEntity(&player);
@@ -22,7 +23,7 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], 
     i = 0;
     if (WorldGetEnterState() == ENTER_LEAVES && WorldIsPlayerOnChocobo()) {
         do {
-            for (probe = probes[i]; probe < &probes[i][NUM_STEPS]; probe++) {
+            for (probe = probes[i]; probe < &probes[i][NUM_PLACES]; probe++) {
                 if (probe->state == PROBE_WAITING) {
                     if (probe->chunkX == chunkX && probe->chunkZ == chunkZ) {
                         probe->chunk = chunk;
@@ -42,14 +43,14 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], 
                     }
                 }
             }
-            isLineFree = IS_LINE_FREE(probes[i]);
-            if (i == 0 && isLineFree) {
+            isFree = IS_ALL_FREE(probes[i]);
+            if (i == 0 && isFree) {
                 break;
             }
         } while (++i < NUM_DIRECTIONS);
     } else {
         do {
-            for (probe = probes[i]; probe < &probes[i][NUM_STEPS]; probe++) {
+            for (probe = probes[i]; probe < &probes[i][NUM_PLACES]; probe++) {
                 if (probe->state == PROBE_WAITING) {
                     if (probe->chunkX == chunkX && probe->chunkZ == chunkZ) {
                         probe->chunk = chunk;
@@ -65,8 +66,8 @@ WorldProbe* WorldProbeChunk(WorldChunk* chunk, WorldProbe (*probes)[NUM_STEPS], 
                     }
                 }
             }
-            isLineFree = IS_LINE_FREE(probes[i]);
-            if (i == 0 && isLineFree) {
+            isFree = IS_ALL_FREE(probes[i]);
+            if (i == 0 && isFree) {
                 break;
             }
         } while (++i < NUM_DIRECTIONS);

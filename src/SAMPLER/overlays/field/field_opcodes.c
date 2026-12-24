@@ -2166,7 +2166,7 @@ s32 OpcodeFuncBgon(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgon", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] |= 1 << FieldEventReadMemoryU8(2, 3);
     PC_INC(4);
     return 0;
 }
@@ -2175,7 +2175,7 @@ s32 OpcodeFuncBgoff(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgoff", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(1, 2)] &= ~(1 << FieldEventReadMemoryU8(2, 3));
     PC_INC(4);
     return 0;
 }
@@ -2184,7 +2184,7 @@ s32 OpcodeFuncBgclr(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgclr", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(2, 2)] = 0;
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] = 0;
     PC_INC(3);
     return 0;
 }
@@ -2193,7 +2193,7 @@ s32 OpcodeFuncBgrol(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(2, 2)] <<= 1;
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] <<= 1;
     PC_INC(3);
     return 0;
 }
@@ -2202,7 +2202,7 @@ s32 OpcodeFuncBgrol2(void) {
     if (g_DebugLevel & DEBUG_ANY) {
         DebugPrintOpcode("bgrol", 3);
     }
-    g_pFieldState->backgroundLayerVisibility[FieldEventReadMemoryU8(2, 2)] >>= 1;
+    g_pFieldState->backgroundGroupStates[FieldEventReadMemoryU8(2, 2)] >>= 1;
     PC_INC(3);
     return 0;
 }

@@ -28,7 +28,8 @@ void WorldStopDrawing(void) {
     }
 }
 
-// Ends the movement of the camera at the start, opens the menu, dives and leaves the map
+// Shows the picture after the first frames, opens the menu, dives and leaves the map. The movement of the camera in
+// WORLD_STATE_STARTING never runs, because the count from FIRST_FRAME goes on to WORLD_STATE_RUNNING at once
 void WmUpdateWorldState(void) {
     VECTOR position;
 

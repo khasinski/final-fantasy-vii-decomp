@@ -17,8 +17,9 @@
 #ifndef NAME_LENGTH
 #define NAME_LENGTH 6
 #endif
-#ifndef NUMBER_LENGTH
-#define NUMBER_LENGTH 16
+// Of a number or a string that is put into the text, with its end mark
+#ifndef WINDOW_BUFFER_LENGTH
+#define WINDOW_BUFFER_LENGTH 16
 #endif
 
 static void PlayWindowPointerClickSound(void);
@@ -51,7 +52,7 @@ s16 g_WindowExtraRows[NUM_WINDOWS];
 s16 g_WindowWaitTime[NUM_WINDOWS];
 s16 g_WindowTextBudget[NUM_WINDOWS];
 s16 g_WindowFastForwardLevel[NUM_WINDOWS];
-u8 g_WindowBuffer[NUM_WINDOWS][NUMBER_LENGTH];
+u8 g_WindowBuffer[NUM_WINDOWS][WINDOW_BUFFER_LENGTH];
 s16 g_WindowBufferPos[NUM_WINDOWS];
 
 #ifndef NO_EVENT_DEBUGGER
@@ -228,7 +229,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
     case WSTATE_WAIT_ROW:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].currentRow ==
-                (g_WindowData[window].height - WINDOW_BORDER) / ROW_HEIGHT - 1 + g_WindowExtraRows[window]) {
+                (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
                 g_WindowData[window].textScrolling -= 2;
                 g_WindowExtraRows[window]++;
@@ -249,7 +250,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
-            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * ROW_HEIGHT + 17;
+            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * DIALOG_LINE_HEIGHT + 17;
             g_WindowData[window].textScrolling -= 2;
         }
         break;
@@ -309,7 +310,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
     case WSTATE_WAIT_ROW:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             if (g_WindowData[window].currentRow ==
-                (g_WindowData[window].height - WINDOW_BORDER) / ROW_HEIGHT - 1 + g_WindowExtraRows[window]) {
+                (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_SCROLL_ROW;
                 g_WindowData[window].textScrolling -= 2;
                 g_WindowExtraRows[window]++;
@@ -342,7 +343,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
             }
 
             g_WindowData[window].pointerX = 5;
-            g_WindowData[window].pointerY = *selectedLine * ROW_HEIGHT + 6;
+            g_WindowData[window].pointerY = *selectedLine * DIALOG_LINE_HEIGHT + 6;
 
             // User has pressed OK to choose an option.
             if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
@@ -360,7 +361,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
-            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * ROW_HEIGHT + 17;
+            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * DIALOG_LINE_HEIGHT + 17;
             g_WindowData[window].textScrolling -= 2;
         }
         break;
@@ -405,11 +406,11 @@ static s32 FieldDialogWindowInit(s16 window, s16 stringId) {
     g_WindowToEntity[window] = g_CurrentEntity;
     g_WindowData[window].currentWidth = g_WindowData[window].width / 4;
     g_WindowData[window].currentHeight = g_WindowData[window].height / 4;
-    if (g_WindowData[window].currentHeight < 8) {
-        g_WindowData[window].currentHeight = 8;
+    if (g_WindowData[window].currentHeight < WINDOW_MIN_SIZE) {
+        g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
     }
-    if (g_WindowData[window].currentWidth < 8) {
-        g_WindowData[window].currentWidth = 8;
+    if (g_WindowData[window].currentWidth < WINDOW_MIN_SIZE) {
+        g_WindowData[window].currentWidth = WINDOW_MIN_SIZE;
     }
 
     g_WindowData[window].text = g_WindowString[window];
@@ -440,16 +441,16 @@ static void FieldDialogWindowGrowth(s16 window) {
     }
 
     g_WindowData[window].currentWidth += g_WindowData[window].width / 4;
-    if (g_WindowData[window].currentWidth < 8) {
-        g_WindowData[window].currentWidth = 8;
+    if (g_WindowData[window].currentWidth < WINDOW_MIN_SIZE) {
+        g_WindowData[window].currentWidth = WINDOW_MIN_SIZE;
     }
     if (g_WindowData[window].width < g_WindowData[window].currentWidth) {
         g_WindowData[window].currentWidth = g_WindowData[window].width;
     }
 
     g_WindowData[window].currentHeight += g_WindowData[window].height / 4;
-    if (g_WindowData[window].currentHeight < 8) {
-        g_WindowData[window].currentHeight = 8;
+    if (g_WindowData[window].currentHeight < WINDOW_MIN_SIZE) {
+        g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
     }
     if (g_WindowData[window].height < g_WindowData[window].currentHeight) {
         g_WindowData[window].currentHeight = g_WindowData[window].height;
@@ -536,7 +537,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
         // If we have, set state to WSTATE_WAIT_ROW.
         case TEXT_NEWLINE:
             if (g_WindowData[window].currentRow ==
-                (g_WindowData[window].height - WINDOW_BORDER) / ROW_HEIGHT - 1 + g_WindowExtraRows[window]) {
+                (g_WindowData[window].height - WINDOW_BORDER) / DIALOG_LINE_HEIGHT - 1 + g_WindowExtraRows[window]) {
                 g_WindowData[window].state = WSTATE_WAIT_ROW;
                 g_WindowFastForwardLevel[window] = 1;
                 g_WindowTextBudget[window] = 0;
@@ -633,7 +634,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
         case TEXT_PARTY2:
         case TEXT_PARTY3:
             value = FIELD_PARTY(*g_WindowStringPtr[window] - TEXT_PARTY1);
-            // Empty party slot. Write 6 ellipsis characters in place of name.
+            // Empty party slot. Write NAME_LENGTH ellipsis characters in place of name.
             if (value == CHAR_EMPTY) {
                 if (g_WindowNameCopyCount[window] >= NAME_LENGTH) {
                     g_WindowStringPtr[window]++;
@@ -661,7 +662,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
             }
             continue;
 
-        // Opcode prefix.
+        // Prefix of the commands and of the characters of the fifth font page.
         case TEXT_FONT_PAGE5:
             g_WindowString[window][g_WindowData[window].stringByteLength] = *g_WindowStringPtr[window];
             g_WindowStringPtr[window]++;
@@ -685,7 +686,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowTextBudget[window] = 0;
                 break;
 
-            // Copy an integer from a memory bank.
+            // Copy a variable of the window, see MPARA and MPRA2.
             case TEXT_CMD_DECIMAL:
             case TEXT_CMD_HEX:
             case TEXT_CMD_DECIMAL_PAD:
@@ -714,7 +715,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                     }
                     g_WindowBufferPos[window]++;
                 } else if (g_WindowBuffer[window][g_WindowBufferPos[window]] == TEXT_END ||
-                           g_WindowBufferPos[window] >= NUMBER_LENGTH) {
+                           g_WindowBufferPos[window] >= WINDOW_BUFFER_LENGTH) {
                     // Last converted character has been copied.
                     g_WindowStringPtr[window] += 2;
                     g_WindowBufferPos[window] = -1;
@@ -745,6 +746,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                             FieldDebugPrintValue("glen=", len, 4);
                         }
                     }
+                    // Bug: nothing keeps a longer string from running past the buffer
                     for (i = 0; i < len; i++) {
                         g_WindowBuffer[window][i] = Savemap.memory_bank_1[value + i];
                     }
@@ -782,7 +784,8 @@ static void FieldDialogCopyTextFromField(s16 window) {
                 g_WindowData[window].stringByteLength++;
                 continue;
 
-            // Wait until g_WindowWaitTime reaches 0 before resuming.
+            // Wait until g_WindowWaitTime reaches 0 before resuming. These bytes are counted but not written:
+            // SystemMenuDrawDialog sets the count back to what it has drawn.
             case TEXT_CMD_WAIT:
                 g_WindowData[window].state = WSTATE_PAUSE_TXT;
                 g_WindowStringPtr[window]++;
@@ -836,7 +839,7 @@ static void DialogScrollText(s16 window) {
         return;
     }
 
-    if (g_WindowData[window].textScrolling & (ROW_HEIGHT - 1)) {
+    if (g_WindowData[window].textScrolling & (DIALOG_LINE_HEIGHT - 1)) {
         g_WindowData[window].textScrolling -= 2;
     } else {
         g_WindowData[window].state = WSTATE_TXT;
@@ -893,19 +896,20 @@ static s32 FieldDialogWindowDecrease(s16 window) {
 #endif
     }
 
-    if (g_WindowData[window].currentWidth >= 8) {
+    if (g_WindowData[window].currentWidth >= WINDOW_MIN_SIZE) {
         g_WindowData[window].currentWidth -= g_WindowData[window].width / 4;
     } else {
-        g_WindowData[window].currentWidth = 8;
+        g_WindowData[window].currentWidth = WINDOW_MIN_SIZE;
     }
 
-    if (g_WindowData[window].currentHeight >= 8) {
+    if (g_WindowData[window].currentHeight >= WINDOW_MIN_SIZE) {
         g_WindowData[window].currentHeight -= g_WindowData[window].height / 4;
     } else {
-        g_WindowData[window].currentHeight = 8;
+        g_WindowData[window].currentHeight = WINDOW_MIN_SIZE;
     }
 
-    if (g_WindowData[window].currentWidth < 9 && g_WindowData[window].currentHeight < 9) {
+    if (g_WindowData[window].currentWidth <= WINDOW_MIN_SIZE &&
+        g_WindowData[window].currentHeight <= WINDOW_MIN_SIZE) {
         g_WindowData[window].stringLength = 0;
         g_WindowData[window].state = WSTATE_INIT;
         g_WindowToEntity[window] = NO_ENTITY;
@@ -1058,7 +1062,7 @@ static void ConvertHexToString(u16 value, u8* dst) {
     dst[i + 1] = TEXT_END;
 }
 
-// Copies a field string into the map name that the menu shows.
+// Copies a field string into the map name that the menu shows. Returns 0 if the map has no text.
 s32 CopyDialogToMapName(s16 stringId) {
     s16 i;
     s16 j;
@@ -1148,7 +1152,7 @@ s32 CopyDialogToMapName(s16 stringId) {
             continue;
         }
         break;
-    } while (i < 23);
+    } while (i < PLACE_NAME_LENGTH - 1); // Bug: with a pair in the last two bytes the end mark goes behind the name
 
     Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_END;
     return 1;
