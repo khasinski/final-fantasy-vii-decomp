@@ -29,6 +29,7 @@ rewritten as C.
 | `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | `parasite-eve-decomp` (`src/main/psyq/libgte/fog_02.c`) |
 | `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (100%) | `ridge-racer-type-4-decomp` (`src/main/PAL/psyq/libgte/gtecord.c`) |
 | `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
+| `src/retail/main/psxsdk/libgpu/break.c` | `libgpu` / `BREAK.OBJ` (100%) | Written for this repository from the disassembly |
 | `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
 | `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |
 | `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`) and `rage-racer-decomp` (`src/main/PAL/lib/libgpu/`) |
@@ -60,6 +61,13 @@ project was read to understand the code; nothing was copied from a project witho
 
 Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls of the BIOS (`A07`-`A91`, `C57`-`C173`,
 `L10`), 16 bytes each, and the corrections of the kernel in `libcard` (`PATCH.OBJ`, `END.OBJ`).
+
+Every streaming object of `libcd` (`CDROM.OBJ`, `C_002.OBJ` to `C_015.OBJ`) has its own copy of the four pointers to the
+registers of the drive, used or not; `cd_registers.h` defines them.
+
+Two tables are not in C and are not listed as matched: the one that the variable length decoder of `libpress` reads
+(`TABLE.OBJ`, 69,632 bytes) and the ones that the assembly of `libgte` reads (`CSTBL.OBJ`, 16,384 bytes, and smaller
+ones, 1,602 bytes).
 
 ## The demos
 
