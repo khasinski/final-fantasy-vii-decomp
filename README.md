@@ -262,6 +262,8 @@ The rows of the battle effects, below the last heading of the list, and `src/ret
 are generated: `tools/scripts/magic_assets.py build/maps --write` reads one map per release (`build/maps/USA.json` and so
 on, copies of the `candidate.json` that `discover` writes). It recognizes the content by its own header where no matched
 code or data lies, and names it after the variable of the code. Run it again after such a variable got another name.
+Some pictures lie at the start of a larger buffer that the code fills later. There the C gives the size, and the zeros
+behind the picture are counted on their own, as `buffers`.
 
 The number of matched bytes is unsuitable as a percentage of the executable code.
 
