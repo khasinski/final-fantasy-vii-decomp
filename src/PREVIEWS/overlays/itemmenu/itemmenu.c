@@ -82,8 +82,6 @@ typedef struct {
 #endif
 #define ITEM_ROWS (MAX_INVENTORY_COUNT / ITEM_COLUMNS)
 
-typedef s32 (*SortCmp)(s32 a, s32 b, u16** items);
-typedef void (*SortSwap)(s32 a, s32 b, u16** items);
 
 #ifdef ITEM_ONE_COLUMN
 #include "../../../retail/itemmenu/messages.inc"
@@ -206,12 +204,7 @@ s32 g_ItemMenuPanelSlide; // frames until the party panel is in place
 u8 g_ItemMenuNotificationText[256];
 s32 g_MateriaStealLoot[48];
 
-void PlaySfx(u16 soundEffectId) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = soundEffectId;
-    g_AkaoCmd.params[1] = soundEffectId;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
 // Draws the icon of the kind of item (sword, armor...).
 void ITEMMENU_DrawItemTypeIcon(x, y, itemId, color)
@@ -271,76 +264,8 @@ static void BuildKeyItemList(void) {
     }
 }
 
-static void SwapS32(s32* left, s32* right) {
-    s32 valRight = *right;
-    s32 valLeft = *left;
-    *left = valRight;
-    *right = valLeft;
-}
-
-// Sorts count entries with the two callbacks. The bounds of the parts still to
-// be sorted are on a stack; the smaller part is done first. Returns 0 if the
-// stack overflows.
-static s32 Quicksort(u16* items, u32 count, SortCmp cmp, SortSwap swap) {
-    u32 lows[64];
-    u32 highs[64];
-    u32 lo;
-    u32 i;
-    u32 j;
-    u32 depth;
-
-    if (count < 2) {
-        return 1;
-    }
-    depth = 0;
-    lows[0] = 0;
-    highs[0] = count - 1;
-    while (depth != -1) {
-        lo = lows[depth];
-        i = lo + 1;
-        j = highs[depth];
-        count = j;
-        while (i < j) {
-            while (cmp(i, lo, &items) <= 0) {
-                i++;
-                if (i >= j) {
-                    break;
-                }
-            }
-            while (j >= i && cmp(lo, j, &items) <= 0) {
-                j--;
-            }
-            if (i < j) {
-                swap(i++, j--, &items);
-            }
-        }
-        if (cmp(lo, j, &items) > 0) {
-            swap(lo, j, &items);
-        }
-        if (j > lo) {
-            j--;
-        }
-        if (lo < j && i < count && j - lo < count - i) {
-            SwapS32(&j, &count);
-            SwapS32(&lo, &i);
-        }
-        if (j > lo) {
-            lows[depth] = lo;
-            highs[depth] = j;
-            depth++;
-        }
-        if (count > i) {
-            lows[depth] = i;
-            highs[depth] = count;
-            depth++;
-        }
-        if (depth >= 64) {
-            return 0;
-        }
-        depth--;
-    }
-    return 1;
-}
+typedef u16 SortItem;
+#include "../quicksort.inc"
 
 static void SwapU16(u16* left, u16* right) {
     u16 valRight = *right;

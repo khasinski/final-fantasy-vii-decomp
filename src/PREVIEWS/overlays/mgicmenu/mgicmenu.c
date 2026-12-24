@@ -68,12 +68,7 @@ s32 g_MagicPartySlot; // who casts
 s32 g_MagicTargetAll; // the spell goes to the whole party
 MenuScrollbar g_MagicScrollbar;
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
 void MGICMENU_Init(void) {
     s32 i;

@@ -120,37 +120,13 @@ s32 g_SaveCardWait; // frames in which a missing card may still be found
 SaveHeader g_SaveHeaders[NUM_SAVE_FILES_PER_CARD];
 s32 g_SaveSlot;
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
-static s32 SaveMenuDoFade(s32 fadeDirection) {
-    RECT rect;
-
-    setTile(g_PolyPtr.tile);
-    SetSemiTrans(g_PolyPtr.tile, 1);
-    g_PolyPtr.tile->x0 = 0;
-    g_PolyPtr.tile->y0 = 0;
-    g_PolyPtr.tile->w = 384;
-    g_PolyPtr.tile->h = 232;
-    g_PolyPtr.tile->r0 = g_SaveFadeBrightness;
-    g_PolyPtr.tile->g0 = g_SaveFadeBrightness;
-    g_PolyPtr.tile->b0 = g_SaveFadeBrightness;
-    AddPrim(g_CurrentOT, g_PolyPtr.tile++);
-    setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
-    g_SaveFadeBrightness += fadeDirection;
-    if (g_SaveFadeBrightness < 0) {
-        g_SaveFadeBrightness = 0;
-    }
-    if (g_SaveFadeBrightness > 255) {
-        g_SaveFadeBrightness = 255;
-    }
-    return g_SaveFadeBrightness;
-}
+#define MenuDoFade SaveMenuDoFade
+#define g_MenuFadeLevel g_SaveFadeBrightness
+#include "../menu_fade.inc"
+#undef g_MenuFadeLevel
+#undef MenuDoFade
 
 void SAVEMENU_Init(u8 standalone) {
     g_SaveCardWait = 240;
