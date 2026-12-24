@@ -20,7 +20,7 @@ u8* g_AkaoEffectsAllSeq;
 u32 g_AkaoSoundEvent;
 
 u16 g_AkaoLengthTable[11] = {49344, 24672, 12336, 6168, 3084, 1542, 771, 8224, 4112, 2056, 1028};
-u8 g_AkaoDummyStopSequence[] = {160, 0, 0, 0};
+u8 g_AkaoDummyStopSequence[] = {AKAO_OP_FINISH_CHANNEL, 0, 0, 0};
 s32 g_AkaoCommandQueueId = 0;
 
 void AkaoInitData(void);

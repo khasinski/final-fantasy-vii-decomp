@@ -13,8 +13,8 @@
 #define ROW_H 56        // party member window
 #define OT_SIZE 20
 
-// Texture page of the font and window textures, by semi-transparency rate
-#define FONT_TPAGE(abr) (0x1F | (abr) << 5)
+// Texture page of the menu/window/portrait textures, by semi-transparency rate
+#define MENU_TPAGE_ABR(abr) (MENU_TPAGE | (abr) << 5)
 
 // Text colours: rows of the font CLUTs
 enum {
@@ -174,7 +174,7 @@ static void SysMenuUpdateRewards(void) {
         setRGB0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], g_MenuFadeLevel, g_MenuFadeLevel, g_MenuFadeLevel);
         AddPrim(g_MenuOT, &g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, FONT_TPAGE(2), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(2), &rect);
         if (g_MenuFadeLevel >= 256 && g_BattleResultState == RESULT_FADE_OUT) {
             g_MenuFadeLevel = 255;
             g_BattleResultState = RESULT_LAST_FRAME;
@@ -208,7 +208,7 @@ static void SysMenuUpdateRewards(void) {
         }
     }
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, FONT_TPAGE(2), &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(2), &rect);
     SysMenuDrawString(32, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL_WON), COLOR_WHITE);
     SysMenuDrawString(200, 38, SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_GIL), COLOR_WHITE);
     if (g_RewardMenuHasItems) {
@@ -286,7 +286,7 @@ static void SysMenuUpdateExpResult(void) {
     SysMenuDrawDigitsWithoutLeadingZeroes(g_MenuSlideFrame * 176 / SLIDE_FRAMES + 111, 40, g_BattleRewards.ap, 7,
                                           COLOR_WHITE);
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, GetTPage(0, 1, 960, 256), &rect);
+    SysMenuSetDrawMode(0, 1, GetTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y), &rect);
     SysMenuDrawString(16, 44 - g_MenuSlideFrame * 32 / SLIDE_FRAMES,
                       SysKernGetString(STRING_BATTLE_MESSAGE, RESULT_TEXT_TITLE_EXP), COLOR_WHITE);
     SysMenuDrawString(222 - g_MenuSlideFrame * 184 / SLIDE_FRAMES, 37,
@@ -322,7 +322,7 @@ static void SysMenuUpdateExpResult(void) {
         SysMenuDrawDigitsWithoutLeadingZeroes(288, y + 36, g_BattleRewards.levels[i].xpNextLevel, 7, color);
         SysMenuDrawDigitsWithoutLeadingZeroes(145, y + 36, Savemap.party[Savemap.partyID[i]].level, 2, color);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, FONT_TPAGE(1), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(1), &rect);
         s_RewardTimer = 100;
         switch (i) {
         case 0:
@@ -336,7 +336,7 @@ static void SysMenuUpdateExpResult(void) {
             break;
         }
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, FONT_TPAGE(3), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(3), &rect);
         SysMenuSetWindowRect(&win, 0, y, SCREEN_W, ROW_H);
         SysMenuDrawWindow(&win);
     }
@@ -434,7 +434,7 @@ void SysMenuDrawBattleResult(void) {
         setRGB0(&g_MenuFadeTiles[g_MenuRenderBufferIndex], g_MenuFadeLevel, g_MenuFadeLevel, g_MenuFadeLevel);
         AddPrim(g_MenuOT, &g_MenuFadeTiles[g_MenuRenderBufferIndex]);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, FONT_TPAGE(2), &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE_ABR(2), &rect);
         g_BattleResultState = RESULT_END;
         break;
     }
@@ -459,8 +459,8 @@ void SysMenuInitBattleResult(void) {
     g_MenuDrawEnvs[0].dfe = 1;
     g_MenuDrawEnvs[0].isbg = 1;
     PutDrawEnv(&g_MenuDrawEnvs[0]);
-    SetDefDrawEnv(&g_MenuDrawEnvs[0], 0, 8, 384, 224);
-    SetDefDrawEnv(&g_MenuDrawEnvs[1], 0, 240, 384, 224);
+    SetDefDrawEnv(&g_MenuDrawEnvs[0], 0, 8, 384, SCREEN_H);
+    SetDefDrawEnv(&g_MenuDrawEnvs[1], 0, 240, 384, SCREEN_H);
     SetDefDispEnv(&g_MenuDispEnvs[0], 0, 232, 384, 240);
     SetDefDispEnv(&g_MenuDispEnvs[1], 0, 0, 384, 240);
     g_MenuDrawEnvs[0].isbg = g_MenuDrawEnvs[1].isbg = 1;
@@ -468,7 +468,7 @@ void SysMenuInitBattleResult(void) {
     g_MenuDrawEnvs[0].dtd = g_MenuDrawEnvs[1].dtd = 1;
     setRGB0(&g_MenuDrawEnvs[0], 0, 0, 0);
     setRGB0(&g_MenuDrawEnvs[1], 0, 0, 0);
-    g_MenuDrawEnvs[0].tpage = g_MenuDrawEnvs[1].tpage = getTPage(0, 1, 960, 256);
+    g_MenuDrawEnvs[0].tpage = g_MenuDrawEnvs[1].tpage = getTPage(0, 1, MENU_TPAGE_X, MENU_TPAGE_Y);
     PutDispEnv(&g_MenuDispEnvs[g_MenuRenderBufferIndex]);
     PutDrawEnv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex]);
     g_MenuOT = g_BattleResultOTs[g_MenuRenderBufferIndex];

@@ -45,7 +45,7 @@ void BattleMenuLimitInit(void);
 void BattleMenuLimitUpdate(void);
 void BattleMenuLimitClose(void);
 
-ActiveCharacterData g_ActiveCharacters[3];
+ActiveCharacterData g_ActiveCharacters[NUM_PARTY];
 volatile s32 g_dbIndex;
 ModelScreenPos g_modelScreenPos[NUM_BATTLE_UNIT];
 void* g_BattlePrim;
@@ -1878,7 +1878,7 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                                   (g_BattleMenuTables[g_BattleMenuPartySlot].item.row * 2 +
                                    g_BattleMenuTables[g_BattleMenuPartySlot].item.column)]
                      .id;
-            if (id != 0xFFFF) {
+            if (id != ITEM_NONE) {
                 g_BattleBannerText = SysKernGetDescription(STRING_ITEM, id);
             } else {
                 g_BattleBannerText = SysKernGetDescription(STRING_COMMAND, 0);
@@ -2258,7 +2258,7 @@ static void BattleMenuInitTarget(void) {
         if (g_BattleTargetMask == 0 || TARGET_IN_MASK(g_BattleTargetUnit)) {
             break;
         }
-        g_BattleTargetUnit = (g_BattleTargetUnit + 1) % 9;
+        g_BattleTargetUnit = (g_BattleTargetUnit + 1) % NUM_BATTLE_UNIT;
     }
     g_BattleTargetBlinkUnit = g_BattleTargetUnit;
     g_BattleTargetCursorUnit = g_BattleTargetUnit;
@@ -2683,7 +2683,7 @@ void BattleMenuItemUpdate(void) {
                 g_BattleMenuInputLocked = 1;
                 index = table->column + table->row * 2 + table->rowOffset * 2;
                 item = &items[index];
-                if (item->id != 0xFFFF) {
+                if (item->id != ITEM_NONE) {
                     BattlePlayMenuSound(MENU_SOUND_CURSOR);
                     g_BattleMenuActionId = item->id;
                     g_BattleMenuTargetFlags = item->targetFlags;
@@ -3147,7 +3147,7 @@ static void BattleMenuNextTarget(s32 mode) {
             } while (!TARGET_IN_MASK(g_BattleTargetUnit));
         } else {
             do {
-                if (++g_BattleTargetUnit >= 9) {
+                if (++g_BattleTargetUnit >= NUM_BATTLE_UNIT) {
                     g_BattleTargetUnit = NUM_PARTY;
                 }
             } while (!TARGET_IN_MASK(g_BattleTargetUnit));
@@ -3164,7 +3164,7 @@ static void BattleMenuNextTarget(s32 mode) {
         mask = g_BattleTargetMask;
         if (mask & ENEMY_UNIT_MASK) {
             do {
-                if (++g_BattleTargetUnit >= 9) {
+                if (++g_BattleTargetUnit >= NUM_BATTLE_UNIT) {
                     g_BattleTargetUnit = NUM_PARTY;
                 }
             } while (!((mask >> g_BattleTargetUnit) & 1));
@@ -3240,7 +3240,7 @@ static void BattleMenuUpdateTarget(void) {
     case TARGET_MODE_ALL:
         if (g_BattleTargetMask != 0) {
             do {
-                g_BattleTargetBlinkUnit = (g_BattleTargetBlinkUnit + 1) % 9;
+                g_BattleTargetBlinkUnit = (g_BattleTargetBlinkUnit + 1) % NUM_BATTLE_UNIT;
             } while (!TARGET_IN_MASK(g_BattleTargetBlinkUnit));
             g_BattleTargetCursorUnit = g_BattleTargetBlinkUnit;
         }
@@ -3258,7 +3258,7 @@ static void BattleMenuUpdateTarget(void) {
         if (targets & ENEMY_UNIT_MASK) {
             mask = targets;
             do {
-                if (++g_BattleTargetBlinkUnit >= 9) {
+                if (++g_BattleTargetBlinkUnit >= NUM_BATTLE_UNIT) {
                     g_BattleTargetBlinkUnit = NUM_PARTY;
                 }
             } while (!((mask >> g_BattleTargetBlinkUnit) & 1));
@@ -3400,7 +3400,7 @@ void BattleMenuUpdate(void) {
                     if (g_BattleMenuCommandId == CMD_ITEM) {
                         ITEM_AT_CURSOR.count--;
                         if (ITEM_AT_CURSOR.count == 0) {
-                            ITEM_AT_CURSOR.id = 0xFFFF;
+                            ITEM_AT_CURSOR.id = ITEM_NONE;
                         }
                     }
                     BattleMenuConfirmAction();

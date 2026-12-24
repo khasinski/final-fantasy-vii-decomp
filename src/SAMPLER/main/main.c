@@ -7,19 +7,13 @@
 #include <libapi.h>
 #include <libetc.h>
 #include <libspu.h>
+#include "disc_files.h"
 
-#define LBA_FIELD 2264 // NARITA/FIELD.BIN
 #define FIELD_SIZE 33438
-#define INSTR_ALL_SIZE 480640
-#define INSTR_DAT_SIZE 8192
-#define SOUND_EFFECT_SIZE 32768
 
 #define INSTR_ALL_ADDR ((void*)0x800F0000)
 #define INSTR_DAT_ADDR ((void*)0x801B8000)
 #define SOUND_EFFECT_ADDR ((void*)0x801B0000)
-
-// g_BattleMode.flags
-#define BATTLE_MODE_QUIT 1
 
 void _96_init(void);
 s32 LoadExec(char* name, u32 stack, u32 stackSize);
@@ -29,7 +23,7 @@ void ClearFieldMemory(void);
 
 // Loads the field and runs it until a battle starts
 static void HandleField(void) {
-    SystemLoadFileBySector(LBA_FIELD, FIELD_SIZE, IMAGE_ADDR, NULL);
+    SystemLoadFileBySector(LBA_NARITA_FIELD_BIN, FIELD_SIZE, IMAGE_ADDR, NULL);
     while (SystemCdromReadChain()) {
     }
     Unzip(IMAGE_ADDR, MODULE_ADDR);
@@ -79,13 +73,13 @@ void main(void) {
 
     SysInitBase(160, 120, 128, 0);
     SysCdromInit();
-    SystemLoadFileBySector(LBA_SOUND_INSTR_ALL, INSTR_ALL_SIZE, INSTR_ALL_ADDR, NULL);
+    SystemLoadFileBySector(LBA_SOUND_INSTR_ALL, SIZE_SOUND_INSTR_ALL, INSTR_ALL_ADDR, NULL);
     while (SystemCdromReadChain()) {
     }
-    SystemLoadFileBySector(LBA_SOUND_EFFECT, SOUND_EFFECT_SIZE, SOUND_EFFECT_ADDR, NULL);
+    SystemLoadFileBySector(LBA_SOUND_EFFECT, SIZE_SOUND_EFFECT, SOUND_EFFECT_ADDR, NULL);
     while (SystemCdromReadChain()) {
     }
-    SystemLoadFileBySector(LBA_SOUND_INSTR_DAT, INSTR_DAT_SIZE, INSTR_DAT_ADDR, NULL);
+    SystemLoadFileBySector(LBA_SOUND_INSTR_DAT, SIZE_SOUND_INSTR_DAT, INSTR_DAT_ADDR, NULL);
     while (SystemCdromReadChain()) {
     }
     AkaoStart(INSTR_ALL_ADDR, INSTR_DAT_ADDR);
@@ -111,8 +105,8 @@ void main(void) {
                 g_GameState = GAMESTATE_FIELD;
                 break;
             }
-        } while (!(g_BattleMode.flags & BATTLE_MODE_QUIT) && g_FieldState.eventCmd != EVTCMD_GAME_OVER);
-    } while (!(g_BattleMode.flags & BATTLE_MODE_QUIT) && g_FieldState.eventCmd != EVTCMD_GAME_OVER);
+        } while (!(g_BattleMode.flags & BATTLE_LOST) && g_FieldState.eventCmd != EVTCMD_GAME_OVER);
+    } while (!(g_BattleMode.flags & BATTLE_LOST) && g_FieldState.eventCmd != EVTCMD_GAME_OVER);
     // back to the menu of the disc
     g_AkaoCmd.opcode = AKAO_STOP_MUSIC;
     AkaoExec();

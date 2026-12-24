@@ -68,9 +68,21 @@ s32 g_BattleFiles[17][2] = {
     {DISC_FILE(BATDAT_ROD_LZS)},
     {DISC_FILE(BATDAT_SEFFECT_LZS)},
 };
-s32 g_BattleStageFiles[6] = {5055, 135469, 5122, 111327, 5177, 121231};
-s32 g_BattlePlayerFiles[6] = {5309, 33981, 5326, 36383, 5344, 36930};
-s32 g_BattleWeaponFiles[6] = {5363, 595, 5364, 1180, 5365, 940};
+s32 g_BattleStageFiles[6] = {
+    DISC_FILE(BATDAT_STAGE4_LZS),
+    DISC_FILE(BATDAT_STAGE3_LZS),
+    DISC_FILE(BATDAT_STAGE5_LZS),
+};
+s32 g_BattlePlayerFiles[6] = {
+    DISC_FILE(BATDAT_CLOUD_LZS),
+    DISC_FILE(BATDAT_BARRETT_LZS),
+    DISC_FILE(BATDAT_EARITH_LZS),
+};
+s32 g_BattleWeaponFiles[6] = {
+    DISC_FILE(BATDAT_SWORD_LZS),
+    DISC_FILE(BATDAT_GUN_LZS),
+    DISC_FILE(BATDAT_ROD_LZS),
+};
 s32 g_BattleEnemyFiles[14] = {
     DISC_FILE(BATDAT_HOUND_LZS),
     DISC_FILE(BATDAT_HEI_LZS),
@@ -309,7 +321,7 @@ static void BattleLoadThirdWeapon(void) {
 }
 
 static void BattleLoadSeffects(void) {
-    SysCdromStartLoadLzs(LBA_SEFFECT, 37205, BATTLE_LOAD_BUFFER, BattleLoadSeffectsFinish);
+    SysCdromStartLoadLzs(LBA_BATDAT_SEFFECT_LZS, SIZE_BATDAT_SEFFECT_LZS, BATTLE_LOAD_BUFFER, BattleLoadSeffectsFinish);
 }
 
 void BattleLoadFirstPlayer(void) {
@@ -1234,7 +1246,7 @@ static void BattleDrawStageBackground(u8 off) { BattleBackdropDraw(off == 0); }
 
 static void BattleOverrideFirstAction(void) {
     if (g_BattleActionQueue[0].actorSlot == 2) {
-        g_BattleActionQueue[0].animId = 36;
+        g_BattleActionQueue[0].animId = ANIM_LIMITS;
         g_BattleActionQueue[0].actionId = CMD_LIMIT;
         g_BattleActionQueue[0].attackEffectId = 0;
         g_BattleActionQueue[0].cameraId = 50;

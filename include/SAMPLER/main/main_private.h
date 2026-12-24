@@ -6,15 +6,6 @@
 #define IMAGE_ADDR ((u8*)0x80180000)
 #define MODULE_ADDR ((u8*)0x800A0000)
 
-// g_VSyncRenderMode: what the VSync callback draws while a module loads
-typedef enum {
-    VSYNC_RENDER_NONE,
-    VSYNC_RENDER_FIELD,
-    VSYNC_RENDER_BATTLE,
-    VSYNC_RENDER_SWIRL,
-    VSYNC_RENDER_BATTLE_RESULT,
-} VSyncRenderMode;
-
 // font widths, from WINDOW.BIN
 
 typedef struct {

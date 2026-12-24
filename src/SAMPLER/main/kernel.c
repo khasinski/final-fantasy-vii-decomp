@@ -13,18 +13,18 @@ typedef struct {
     s32 length;
 } TextTable;
 
-u8 g_MagicNames[63][8];
-u8 g_SummonNames[20][10];
-u8 g_EnemySkillNames[24][8];
+u8 g_MagicNames[NUM_MAGICS][8];
+u8 g_SummonNames[NUM_SUMMONS][10];
+u8 g_EnemySkillNames[NUM_ENEMY_SKILLS][8];
 u8 g_LimitNames[64][16];
 u8 g_CommandNames[24][8];
-u8 g_SummonAttackNames[20][16];
+u8 g_SummonAttackNames[NUM_SUMMONS][16];
 
 // First AttackRecord of each kind
-static const s32 s_AttackStart[] = {0, 63, 83, 107};
+static const s32 s_AttackStart[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, LIMIT_START};
 
 // First description of each string type
-static const s16 s_DescriptionStart[] = {0, 63, 83, 107, 256, 768};
+static const s16 s_DescriptionStart[] = {MAGIC_START, SUMMON_START, ENEMY_SKILL_START, LIMIT_START, 256, 768};
 
 static u8 g_BattleTextBuffer[0x40];
 

@@ -363,7 +363,7 @@ void AkaoUpdatePitchAndVol(void) {
         }
     }
 
-    musicVolume = (g_AkaoConfig->volMulMusic >> 16) & 0x7F;
+    musicVolume = (g_AkaoConfig->volMulMusic >> 16) & AKAO_VOL_MAX;
     active = ((g_AkaoConfig->sfxActiveMask & AKAO_VOICES_SFX) ^ AKAO_VOICES_ALL) & g_AkaoConfig->activeMask;
     if (active) {
         channel = g_Channels;

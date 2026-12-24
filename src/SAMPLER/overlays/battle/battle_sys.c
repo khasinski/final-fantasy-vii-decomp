@@ -141,7 +141,7 @@ void BattleInitDisplay(s32 w, s32 h, s32 screenZ, u8 r, u8 g, u8 b) {
     InitGeom();
     SetGeomOffset(w / 2, h / 2);
     SetGeomScreen(screenZ);
-    SetDefDrawEnv(&g_db[0].draw, 0, 0, 320, 472);
+    SetDefDrawEnv(&g_db[0].draw, 0, 0, BATTLE_SCREEN_WIDTH, 472);
     g_db[0].draw.isbg = 1;
     g_db[0].draw.dfe = 1;
     PutDrawEnv(&g_db[0].draw);

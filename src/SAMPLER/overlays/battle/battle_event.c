@@ -129,7 +129,7 @@ SVECTOR* BattleEntityGetCenter(s32 targetMask, SVECTOR* center) {
     BattleModelSub* root;
 
     for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-        root = (BattleModelSub*)&g_BattleModels[i].stageMatrix;
+        root = MODEL_ROOT(g_BattleModels[i]);
         if ((targetMask >> i) & 1) {
             if (root->trans.vx < minX) {
                 minX = root->trans.vx;

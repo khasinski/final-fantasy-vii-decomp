@@ -522,13 +522,13 @@ u8* data;
                     g_BattleModels[g_BattleCameraFocusSlot].ready = 1;
                 } else {
                     switch (g_BattleModels[actor].attackEffectId) {
-                    case 0:
+                    case ITEM_POTION:
                         BattleMagicCure(g_BattleCurrentTargetMask, g_BattleActingSlot);
                         break;
-                    case 1:
+                    case ITEM_HI_POTION:
                         BattleMagicCure2(g_BattleCurrentTargetMask, g_BattleActingSlot);
                         break;
-                    case 3:
+                    case ITEM_ETHER:
                         BattleItemEther(g_BattleCurrentTargetMask, g_BattleActingSlot);
                         break;
                     }
@@ -587,7 +587,7 @@ void BattleImpactTick(void) {
         return;
     }
     if (g_BattleEffectSlots[g_BattleEffectCursor].impact.framesLeft == 0) {
-        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags & 2) {
+        if (g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags & DAMAGE_CRITICAL) {
             slot = BattleMovementRegister(BattleKnockbackTick);
             g_BattleMovementSlots[slot].knockback.actor = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
             g_BattlePrim = BattleAddScreenFlash(250, 250, 250);
@@ -618,7 +618,7 @@ void BattleImpactTick(void) {
         if (g_BattleEffectSlots[g_BattleEffectCursor].impact.attacker !=
             g_BattleEffectSlots[g_BattleEffectCursor].impact.target) {
             target = g_BattleEffectSlots[g_BattleEffectCursor].impact.target;
-            if ((g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags & 1) && target < START_ENEMY) {
+            if ((g_BattleEffectSlots[g_BattleEffectCursor].impact.damageFlags & DAMAGE_HEAL) && target < START_ENEMY) {
                 g_BattleModels[target].animId = g_BattleIdleAnimIds[target];
             } else {
                 g_BattleModels[target].animId = g_BattleModels[target].queuedActionId;

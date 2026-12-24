@@ -12,9 +12,6 @@ extern s16 g_BattleSelectableMask;
 // Messages of BattleBannerSetMessage
 #define BATTLE_TEXT_DEFEAT 8
 #define BATTLE_TEXT_STOPPED 42
-// g_VSyncRenderMode
-#define VSYNC_RENDER_NONE 0
-#define VSYNC_RENDER_BATTLE_RESULT 4
 // g_BattleImpactSfxId and g_BattleImpactEffectId, both -1 if none
 typedef struct {
     s32 sfxId;
@@ -143,7 +140,7 @@ void BATTLE_Main(void) {
         BattleSyncActiveCharHpMp();
     }
     BattleResultsMain();
-    g_GameState = 1;
+    g_GameState = GAMESTATE_FIELD;
 }
 
 // Called at every VSync
@@ -357,7 +354,7 @@ u8 unitSlot;
 
 void BattleTurnOrderRemove(s32 unitSlot) { BattleListRemove(unitSlot, g_BattleTurnOrder, 16); }
 
-void BattleEnableLimitToPlayerWithoutSpeed(unitSlot)
+void BattleDisableLimitForPlayer(unitSlot)
 u8 unitSlot;
 {
     s32 i = 0;
@@ -719,7 +716,7 @@ static void BattleInitMain(void) {
         u8 partyId = Savemap.partyID[i];
 
         if (partyId != 0xFF) {
-            for (j = 0; j < 3; j++) {
+            for (j = 0; j < NUM_PARTY; j++) {
                 SavePartyMember* member = &Savemap.party[j];
                 u16 charId = partyId;
 
@@ -1265,6 +1262,7 @@ static void BattleExecuteAction(BattlePendingAction* action) {
     formula = FORMULA_PHYSICAL;
     BattleProcessEventQueue(EVENT_QUEUE_FRAME);
     attackEffectId = 0;
+    // Cast forces cc1 to share a single base pointer for both stores
     ((BattleImpactIds*)&g_BattleImpactSfxId)->sfxId = -1;
     ((BattleImpactIds*)&g_BattleImpactSfxId)->effectId = -1;
     g_BattleAttackInfo.targetFlags = 0;

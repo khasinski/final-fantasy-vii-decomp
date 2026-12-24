@@ -3,8 +3,6 @@
 #include "main/main_private.h"
 #include <libetc.h>
 
-// for the low byte of SysRandomTwoBytes
-
 u8 g_KernRndTable[256] = {
     99, 6, 240, 35, 248, 229, 168, 1, 193, 174, 127, 72, 123, 177, 220, 9, 34, 109, 125, 238, 157, 88, 213, 85, 36,
     57, 122, 223, 142, 84, 108, 27, 192, 11, 208, 67, 216, 154, 71, 93, 33, 2, 23, 75, 219, 17, 175, 112, 205, 77,
@@ -21,7 +19,7 @@ u8 g_KernRndTable[256] = {
 u16 g_UnitBits[12] = {1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048};
 
 static u8 g_KernRndTablePos;
-static u8 g_KernRndTablePos2;
+static u8 g_KernRndTablePos2; // for the low byte of SysRandomTwoBytes
 
 u8 SysGetRandomByteFromTable(void) { return g_KernRndTable[g_KernRndTablePos++]; }
 

@@ -941,7 +941,7 @@ static u32 KawaiColorBelowLevelAdd(u32 color, s32 r, s32 g, s32 b) {
     return color;
 }
 
-// Loads the pictures of the eyes and of the mouth. The two lowest bytes of faces pick the eyes, the third one
+// Loads the pictures of the eyes and of the mouth. The lowest byte of faces picks the eyes, the third byte
 // the mouth.
 void KawaiLoadEyesMouthTexToVram(s32 modelId, u32 faces) {
     s32 textureId;
@@ -1330,7 +1330,7 @@ static void KawaiLightingApplyToPart(FieldModelPart* part) {
     }
 }
 
-// Multiplies the source colours of the model by that of g_KawaiState, 256 for no change.
+// Multiplies the source colours of the model by that of g_KawaiState (u8 0..255 scaled by 1/256).
 void KawaiScaleColorToModel(FieldModel* model) {
     u32 i;
 

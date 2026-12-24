@@ -523,6 +523,15 @@ extern u8 g_FieldScriptSyncState[48][8]; // sync states of entity scripts per
 extern u8 g_FieldEventReinit;
 extern u16 g_FieldPaletteBuffer[64][16];
 
+// g_VSyncRenderMode: what the VSync callback draws while a module loads
+typedef enum {
+    VSYNC_RENDER_NONE,
+    VSYNC_RENDER_FIELD,
+    VSYNC_RENDER_BATTLE,
+    VSYNC_RENDER_SWIRL,
+    VSYNC_RENDER_BATTLE_RESULT,
+} VSyncRenderMode;
+
 extern volatile s16 g_VSyncRenderMode;
 
 // the command is reached through a pointer

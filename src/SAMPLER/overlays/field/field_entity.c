@@ -11,7 +11,7 @@ static s32 FieldEntityCalculateZ(VECTOR* edge1, VECTOR* edge2, VECTOR* point, SV
 static void FieldEntityMove(s16 modelId);
 static s32 FieldEntityWalkmeshCross(u16* triangleId, VECTOR* testPoint, VECTOR* testProbe, VECTOR* blockedEdge);
 
-FieldModelData* g_FieldModelData = (void*)0x801C0000;
+FieldModelData* g_FieldModelData = FIELD_MODELS;
 void* g_FieldMovieBuffer = (void*)0x80110000;
 u16 g_DirAngleTable[214] = {
     0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11,

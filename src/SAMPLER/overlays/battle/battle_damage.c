@@ -8,7 +8,7 @@ static s32 g_BattleEventQueueReadIdx[NUM_EVENT_QUEUES];
 static s32 g_BattleEventQueueWriteIdx[6];
 
 // Random number from 1 to 100
-static s32 BattleGetRnd164(void) { return (((SysRandomTwoBytes() & 0xFFFF) * 99) / 0xFFFF) + 1; }
+static s32 BattleGetRndPercent(void) { return (((SysRandomTwoBytes() & 0xFFFF) * 99) / 0xFFFF) + 1; }
 
 // Takes away up to 1/16 of a value
 static s32 BattleApplyRndModifier(s32 value) { return value * (((u8)SysGetRandomByteFromTable() >> 4) + 0xF0) / 256; }
@@ -18,7 +18,7 @@ static s32 BattleRollCriticalHit(s32 attacker, s32 target) {
     BattleUnit* targetUnit = &g_BattleState.units[target];
     s32 chance = attackerUnit->level - targetUnit->level + (u8)(attackerUnit->luck / 5);
 
-    return chance >= BattleGetRnd164();
+    return chance >= BattleGetRndPercent();
 }
 
 s32 BattleRollPhysicalHit(s32 attacker, s32 target) {
@@ -45,7 +45,7 @@ s32 BattleRollPhysicalHit(s32 attacker, s32 target) {
         targetEvade = targetUnit->evade;
     }
     chance = accuracy + attackerEvade - targetEvade;
-    roll = BattleGetRnd164();
+    roll = BattleGetRndPercent();
     if (roll < chance && BattleRollCriticalHit(attacker, target)) {
         g_BattleHitFlags |= HIT_CRITICAL;
     }
@@ -55,7 +55,7 @@ s32 BattleRollPhysicalHit(s32 attacker, s32 target) {
 s32 BattleRollMagicalHit(s32 attacker, s32 target, s32 attackId) {
     s32 accuracy = g_KernelData.attacks[attackId].accuracy;
     s32 levels = g_BattleState.units[attacker].level - g_BattleState.units[target].level / 2;
-    s32 roll = BattleGetRnd164();
+    s32 roll = BattleGetRndPercent();
 
     if (g_BattleAttackInfo.affinity & AFFINITY_ALWAYS_HITS) {
         return 1;
@@ -225,14 +225,14 @@ void BattleProcessEventQueue(s32 queue) {
             case VSYNC_EVENT_DIED:
                 if (unitSlot < NUM_PARTY) {
                     BattleTurnOrderRemove(unitSlot);
-                    BattleEnableLimitToPlayerWithoutSpeed(unitSlot);
+                    BattleDisableLimitForPlayer(unitSlot);
                     g_BattleData.limitReadyMask &= ~g_UnitBits[unitSlot];
                     g_ActiveCharacters[unitSlot].limitGauge = 0;
                 }
                 break;
             case VSYNC_EVENT_RESET_LIMIT:
                 if (unitSlot < NUM_PARTY) {
-                    BattleEnableLimitToPlayerWithoutSpeed(unitSlot);
+                    BattleDisableLimitForPlayer(unitSlot);
                     g_BattleData.limitReadyMask &= ~g_UnitBits[unitSlot];
                     g_ActiveCharacters[unitSlot].limitGauge = 0;
                 }

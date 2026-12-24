@@ -123,7 +123,7 @@ void FieldMain(void) {
             g_FadeType = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
             g_FadeLevel = 0;
             g_VSyncFlag = 0;
-            g_VSyncRenderMode = 1;
+            g_VSyncRenderMode = VSYNC_RENDER_FIELD;
         }
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldFileSet, FILE_MIM), FIELD_FILE_SIZE(g_FieldFileSet, FILE_MIM),
                              FIELD_MIM, NULL);
@@ -162,7 +162,7 @@ void FieldMain(void) {
             do {
             } while (g_VSyncRenderMode);
         } else {
-            g_VSyncRenderMode = 0;
+            g_VSyncRenderMode = VSYNC_RENDER_NONE;
         }
         FieldLoadMimToVram(0, FIELD_MIM);
         FieldMainLoop();
