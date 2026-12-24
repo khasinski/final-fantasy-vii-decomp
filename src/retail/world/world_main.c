@@ -14,7 +14,6 @@
 
 #define DIVE_SPEED 20
 #define DANCE_STEPS 30
-#define SEA_LEVEL (-3000)
 
 extern FieldScriptHeader g_WorldMessages[];
 extern u32 g_WorldScript[];

@@ -52,7 +52,7 @@ s32 WmIsTerrainPassableByModel(s32 ground, u8 model) {
             return IS_ONE_OF(ground, TERRAINS_LANDING) && isFree;
         }
         if (g_WorldBoarding < 0) {
-            return TERRAIN(ground) == 0;
+            return TERRAIN(ground) == TERRAIN_GRASS;
         }
         return 1;
     case MODEL_TINY_BRONCO:
