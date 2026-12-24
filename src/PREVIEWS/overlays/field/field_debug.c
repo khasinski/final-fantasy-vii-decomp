@@ -69,7 +69,7 @@ void FieldDebugInitBuffers(void) {
     }
 
     for (i = 0; i < LEN(g_FieldDebugCluts); i++) {
-        g_FieldDebugCluts[i] = getClut(256, 487 - i);
+        g_FieldDebugCluts[i] = getClut(MENU_CLUT_X, MENU_CLUT_Y + 7 - i);
     }
 
     for (i = 0; i < LEN(g_FieldDebugTiles[0]); i++) {
@@ -84,7 +84,7 @@ void FieldDebugInitBuffers(void) {
         setLineF3(&g_FieldDebugLines[1][i]);
     }
 
-    tpage = getTPage(0, 0, 960, 256);
+    tpage = getTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
 
     for (i = 0; i < LEN(g_FieldDebugModes[0]); i++) {
         SetDrawMode(&g_FieldDebugModes[0][i], 0, 0, tpage, NULL);
@@ -125,7 +125,8 @@ void InitFieldDebugPages(void) {
     FieldDebugPageSetHeadRow(DEBUG_PAGE_MENU, 4);
 }
 
-// Nothing calls this function, nor FieldDebugPageFree, FieldDebugTranspSwitch, FieldDebugStringSize and
+// Nothing calls this function, nor FieldDebugPageAddPos, FieldDebugPageAddSize, FieldDebugPageIsRender,
+// AddColorStrNextDebugRow, FieldDebugPageFree, FieldDebugTranspSwitch, FieldDebugStringSize and
 // FieldDebugStringPartCopy.
 s16 FieldDebugPageOpenFree(s16 x, s16 y, s16 width, s16 height) {
     s16 i;
@@ -360,13 +361,13 @@ void FieldDebugRenderString(s16 pageId, s16 row, char* str, s32 x, s32 y) {
             code = 0x3F;
             break;
         case ':':
-            code = 0xD5;
+            code = FONT_COLON;
             break;
         case '.':
             code = 0xB2;
             break;
         case '+':
-            code = 0xB3;
+            code = FONT_PLUS;
             break;
         case '/':
             code = 0xD4;

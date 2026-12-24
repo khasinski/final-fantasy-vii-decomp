@@ -13,8 +13,8 @@ s32 WmGetModelTotalRenderPacketSize(FieldModel* model) {
     s32 size;
     u32 i;
 
-    size = model->boneCount * 32;
-    part = (FieldModelPart*)(model->partsOffset + (u_long)model->modelData);
+    size = model->boneCount * sizeof(MATRIX);
+    part = (FieldModelPart*)(model->partsOffset + model->modelData);
     for (i = 0; i < model->partCount; i++) {
         size += part->packetBufferSize * 2;
         part++;

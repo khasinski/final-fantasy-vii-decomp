@@ -73,7 +73,7 @@ void WmUpdateWorldState(void) {
             WmSyncPartyAndPcModel();
             WorldPrimitivesInit();
             WmPrepareForRender();
-            WmSetFadeIn(16, 1);
+            WmSetFadeIn(16, FADE_BLACK);
             g_WorldState = WORLD_STATE_RUNNING;
         }
         break;
@@ -98,7 +98,7 @@ void WmUpdateWorldState(void) {
                     g_WorldSkyVisible = 1;
                 }
                 g_WorldState = WORLD_STATE_RUNNING;
-                WmSetFadeIn(16, 1);
+                WmSetFadeIn(16, FADE_BLACK);
             }
         }
         break;

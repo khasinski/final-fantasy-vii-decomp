@@ -455,7 +455,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
 #ifdef MENU_LOCALIZED
     SysMenuDrawDigitsWithoutLeadingZeroes(SysGetSingleStringWidth(g_SaveLevelLabel) + 194, y + 28, save->leader_level,
                                           2, TEXT_WHITE);
-    SysMenuDrawSingleFontLetter(338, y + 12, FONT_TIMES, TEXT_WHITE);
+    SysMenuDrawSingleFontLetter(338, y + 12, FONT_COLON, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(324, y + 11, SysGetHoursFromSeconds(save->time), 2, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(345, y + 11, SysGetMinutesFromSeconds(save->time), 2, TEXT_WHITE);
 #ifdef RETAIL_PAL_FR
@@ -482,7 +482,7 @@ void SaveDrawSlot(s32 x, s32 y, s32 slotIndex) {
     SysMenuDrawDigitsWithoutLeadingZeroes(251, y + 30, save->leader_mp_max, 3, TEXT_WHITE);
     SysMenuDrawTexturedRect(240, y + 20, 216, 0, 4, 8, 1, 0);
     SysMenuDrawTexturedRect(240, y + 30, 216, 0, 4, 8, 1, 0);
-    SysMenuDrawSingleFontLetter(338, y + 12, FONT_TIMES, TEXT_WHITE);
+    SysMenuDrawSingleFontLetter(338, y + 12, FONT_COLON, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(324, y + 11, SysGetHoursFromSeconds(save->time), 2, TEXT_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(345, y + 11, SysGetMinutesFromSeconds(save->time), 2, TEXT_WHITE);
     SysMenuDraw8widthFont(284, y + 12, g_MenuLabels[LABEL_TIME], TEXT_WHITE);

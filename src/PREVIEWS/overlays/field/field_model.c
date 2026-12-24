@@ -125,7 +125,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
     u32 relocation;
     u_long loaderAddress;
 
-    fileInfo = *(Yamada**)params;
+    fileInfo = FIELD_MODEL_SCRATCH->globalModels;
     file = data;
     if (*(u8*)options) {
         SysCdromStartLoadLzs(fileInfo->loc, fileInfo->len, (u_long*)file, NULL);
@@ -154,7 +154,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
     }
     section = (FieldBsxSection*)((u8*)file + file->sectionOffset);
     textures = (FieldBsxTextures*)((u8*)section + section->texturesOffset);
-    if (((u32*)textures)[1] & 0xFFFFFF00) {
+    if (textures->tdbOffsetHigh || textures->tdbOffsetLow) {
         FieldModelBsxTdbModify((u8*)textures + ((textures->tdbOffsetHigh << 16) | textures->tdbOffsetLow));
     }
     FieldModelLoadBsxTexToVram(textures);
@@ -226,6 +226,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
         FieldModelLoaderData* entry = loader;
         model = &((FieldBsxModel*)workspaceEnd)[i];
 
+        // "&loader[i]" does not match
         loaderAddress = (u_long)entry;
         entry = (FieldModelLoaderData*)(i * sizeof(FieldModelLoaderData) + loaderAddress);
         if (entry->used) {
@@ -244,7 +245,7 @@ u8* LoadLocalFieldModelAndInitAll(FieldModelLoaderHeader* header, FieldModelData
             identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 4096;
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
-            *(u32*)getScratchAddr(0) = ANIM_MOVE_BONES;
+            *(u32*)getScratchAddr(0) = KAWAI_MOVE_BONES;
             FieldModelAnimCalcMtrxs(&models->models[modelId], &identity, 0, 0);
             params[0] = model->ambientR;
             params[1] = model->ambientG;
@@ -364,7 +365,8 @@ u8* FieldModelStructInit(FieldModelLoaderHeader* header, FieldModelData* modelDa
     buffer += sizeof(FieldModelData) + modelData->modelCount * sizeof(FieldModel);
     for (i = 0; i < header->modelCount; i++) {
         if (loaders[i].used) {
-            if (loaders[i].globalModelId > 0 && loaders[i].globalModelId < 10 && loaders[i].animationCount < 3) {
+            if (loaders[i].globalModelId >= GLOBAL_MODEL_CLOUD && loaders[i].globalModelId <= GLOBAL_MODEL_VINCENT &&
+                loaders[i].animationCount < 3) {
                 loaders[i].animationCount = 3;
             }
             entry = &modelData->models[loaders[i].modelEntryIndex];
@@ -417,6 +419,7 @@ u8* FieldModelLoadGlobalModels(FieldModelLoaderHeader* header, FieldModelData* m
 
 static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* models, u8* nextFree, u32 modelIndex) {
     FieldModelLoaderData* loader = (FieldModelLoaderData*)(header + 1);
+    // "&loader[modelIndex]" does not match
     FieldModelLoaderData* entry = (FieldModelLoaderData*)(modelIndex * sizeof(FieldModelLoaderData) + (u32)loader);
     Yamada* fileInfo = FIELD_MODEL_SCRATCH->globalModels;
     s32 globalModelId;
@@ -437,34 +440,34 @@ static u8* FieldModelLoadBcx(FieldModelLoaderHeader* header, FieldModelData* mod
 
     if (entry->used) {
         globalModelId = (s8)entry->globalModelId;
-        if (globalModelId >= 1 && globalModelId <= 9) {
+        if (globalModelId >= GLOBAL_MODEL_CLOUD && globalModelId <= GLOBAL_MODEL_VINCENT) {
             if (!entry->globalModelLoaded) {
                 switch (globalModelId) {
-                case TDB_FACE_TEXTURE:
+                case GLOBAL_MODEL_CLOUD:
                     SysCdromStartLoadLzs(fileInfo[0].loc, fileInfo[0].len, (u_long*)nextFree, NULL);
                     break;
-                case TDB_FACE_PALETTE:
+                case GLOBAL_MODEL_AERITH:
                     SysCdromStartLoadLzs(fileInfo[1].loc, fileInfo[1].len, (u_long*)nextFree, NULL);
                     break;
-                case TDB_VRAM:
+                case GLOBAL_MODEL_BARRET:
                     SysCdromStartLoadLzs(fileInfo[2].loc, fileInfo[2].len, (u_long*)nextFree, NULL);
                     break;
-                case 4:
+                case GLOBAL_MODEL_TIFA:
                     SysCdromStartLoadLzs(fileInfo[3].loc, fileInfo[3].len, (u_long*)nextFree, NULL);
                     break;
-                case 5:
+                case GLOBAL_MODEL_RED:
                     SysCdromStartLoadLzs(fileInfo[4].loc, fileInfo[4].len, (u_long*)nextFree, NULL);
                     break;
-                case 6:
+                case GLOBAL_MODEL_CID:
                     SysCdromStartLoadLzs(fileInfo[5].loc, fileInfo[5].len, (u_long*)nextFree, NULL);
                     break;
-                case 7:
+                case GLOBAL_MODEL_YUFFIE:
                     SysCdromStartLoadLzs(fileInfo[6].loc, fileInfo[6].len, (u_long*)nextFree, NULL);
                     break;
-                case 8:
+                case GLOBAL_MODEL_CAITSITH:
                     SysCdromStartLoadLzs(fileInfo[7].loc, fileInfo[7].len, (u_long*)nextFree, NULL);
                     break;
-                case 9:
+                case GLOBAL_MODEL_VINCENT:
                     SysCdromStartLoadLzs(fileInfo[8].loc, fileInfo[8].len, (u_long*)nextFree, NULL);
                     break;
                 }

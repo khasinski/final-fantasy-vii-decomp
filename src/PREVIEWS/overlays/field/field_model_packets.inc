@@ -1,5 +1,12 @@
-// The packets of a model, for FIELD and the KAWAI renderer of CHOCOBO and HIGHWAY.
+// The packets of a model, for FIELD and the KAWAI renderer of CHOCOBO, HIGHWAY and WORLD.
 // The caller declares the functions, in FIELD as static.
+
+// Low six bits of the description of a texture. The eyes and mouths of the models lie side by side in the video memory,
+// where KawaiLoadEyesMouthTexToVram puts them.
+enum { MODEL_TEXTURE_EYES, MODEL_TEXTURE_MOUTH, MODEL_TEXTURE_SHARED_PALETTE };
+#define MODEL_TEXTURE_KIND 0x3F
+// Flags of a textured polygon, next to the number of its texture and the blending mode
+#define MODEL_POLY_SEMI_TRANS 0x10
 
 u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId) {
     FieldModelPart* parts;
@@ -17,7 +24,7 @@ u8* FieldModelCreatePktsAndScale(FieldModel* model, u8* nextFree, s32 modelId) {
 
 u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate, s32 modelId) {
     u8* textureFlags;
-    u32* polygons;
+    u32* polygons; // indices of the corners, colours, then indices into texCoords
     u8* packets;
     u32 buffer;
     u32 i;
@@ -69,15 +76,15 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             *(u16*)&poly->u3 = texCoords[uvIndices >> 24];
             flags = *textureFlags++;
             texture = textures[flags & 0xF];
-            paletteOffset = (texture & 0x3F) == 2 ? 0 : modelId;
+            paletteOffset = (texture & MODEL_TEXTURE_KIND) == MODEL_TEXTURE_SHARED_PALETTE ? 0 : modelId;
             poly->clut = getClut(((texture >> 16) & 0x3F) * 16, ((texture & 0x7FC00000) >> 22) + paletteOffset);
             poly->tpage =
                 getTPage((texture & 0xC0) >> 6, flags >> 5, (texture & 0xF00) >> 2, ((texture >> 12) & 0x1) * 256);
-            mode = texture & 0x3F;
-            if (mode == 0) {
+            mode = texture & MODEL_TEXTURE_KIND;
+            if (mode == MODEL_TEXTURE_EYES) {
                 uOffset = uOffset4;
                 vOffset = vOffset4;
-            } else if (mode == 1) {
+            } else if (mode == MODEL_TEXTURE_MOUTH) {
                 uOffset = uOffset8;
                 vOffset = vOffset8;
             } else {
@@ -92,7 +99,7 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             poly->v2 += vOffset;
             poly->u3 += uOffset;
             poly->v3 += vOffset;
-            if (flags & 0x10) {
+            if (flags & MODEL_POLY_SEMI_TRANS) {
                 setcode(poly, 0x3E);
             }
         }
@@ -114,15 +121,15 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             *(u16*)&poly->u2 = texCoords[(uvIndices & 0xFF0000) >> 16];
             flags = *textureFlags++;
             texture = textures[flags & 0xF];
-            paletteOffset = (texture & 0x3F) == 2 ? 0 : modelId;
+            paletteOffset = (texture & MODEL_TEXTURE_KIND) == MODEL_TEXTURE_SHARED_PALETTE ? 0 : modelId;
             poly->clut = getClut(((texture >> 16) & 0x3F) * 16, ((texture & 0x7FC00000) >> 22) + paletteOffset);
             poly->tpage =
                 getTPage((texture & 0xC0) >> 6, flags >> 5, (texture & 0xF00) >> 2, ((texture >> 12) & 0x1) * 256);
-            mode = texture & 0x3F;
-            if (mode == 0) {
+            mode = texture & MODEL_TEXTURE_KIND;
+            if (mode == MODEL_TEXTURE_EYES) {
                 uOffset = uOffset4;
                 vOffset = vOffset4;
-            } else if (mode == 1) {
+            } else if (mode == MODEL_TEXTURE_MOUTH) {
                 uOffset = uOffset8;
                 vOffset = vOffset8;
             } else {
@@ -135,7 +142,7 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             poly->v1 += vOffset;
             poly->u2 += uOffset;
             poly->v2 += vOffset;
-            if (flags & 0x10) {
+            if (flags & MODEL_POLY_SEMI_TRANS) {
                 setcode(poly, 0x36);
             }
         }
@@ -156,15 +163,15 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             *(u16*)&poly->u3 = texCoords[uvIndices >> 24];
             flags = *textureFlags++;
             texture = textures[flags & 0xF];
-            paletteOffset = (texture & 0x3F) == 2 ? 0 : modelId;
+            paletteOffset = (texture & MODEL_TEXTURE_KIND) == MODEL_TEXTURE_SHARED_PALETTE ? 0 : modelId;
             poly->clut = getClut(((texture >> 16) & 0x3F) * 16, ((texture & 0x7FC00000) >> 22) + paletteOffset);
             poly->tpage =
                 getTPage((texture & 0xC0) >> 6, flags >> 5, (texture & 0xF00) >> 2, ((texture >> 12) & 0x1) * 256);
-            mode = texture & 0x3F;
-            if (mode == 0) {
+            mode = texture & MODEL_TEXTURE_KIND;
+            if (mode == MODEL_TEXTURE_EYES) {
                 uOffset = uOffset4;
                 vOffset = vOffset4;
-            } else if (mode == 1) {
+            } else if (mode == MODEL_TEXTURE_MOUTH) {
                 uOffset = uOffset8;
                 vOffset = vOffset8;
             } else {
@@ -179,7 +186,7 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             poly->v2 += vOffset;
             poly->u3 += uOffset;
             poly->v3 += vOffset;
-            if (flags & 0x10) {
+            if (flags & MODEL_POLY_SEMI_TRANS) {
                 setcode(poly, 0x2E);
             }
         }
@@ -199,15 +206,15 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             *(u16*)&poly->u2 = texCoords[(uvIndices & 0xFF0000) >> 16];
             flags = *textureFlags++;
             texture = textures[flags & 0xF];
-            paletteOffset = (texture & 0x3F) == 2 ? 0 : modelId;
+            paletteOffset = (texture & MODEL_TEXTURE_KIND) == MODEL_TEXTURE_SHARED_PALETTE ? 0 : modelId;
             poly->clut = getClut(((texture >> 16) & 0x3F) * 16, ((texture & 0x7FC00000) >> 22) + paletteOffset);
             poly->tpage =
                 getTPage((texture & 0xC0) >> 6, flags >> 5, (texture & 0xF00) >> 2, ((texture >> 12) & 0x1) * 256);
-            mode = texture & 0x3F;
-            if (mode == 0) {
+            mode = texture & MODEL_TEXTURE_KIND;
+            if (mode == MODEL_TEXTURE_EYES) {
                 uOffset = uOffset4;
                 vOffset = vOffset4;
-            } else if (mode == 1) {
+            } else if (mode == MODEL_TEXTURE_MOUTH) {
                 uOffset = uOffset8;
                 vOffset = vOffset8;
             } else {
@@ -220,7 +227,7 @@ u8* FieldModelCreatePktsForPart(FieldModelPart* part, u8* nextFree, s32 relocate
             poly->v1 += vOffset;
             poly->u2 += uOffset;
             poly->v2 += vOffset;
-            if (flags & 0x10) {
+            if (flags & MODEL_POLY_SEMI_TRANS) {
                 setcode(poly, 0x26);
             }
         }

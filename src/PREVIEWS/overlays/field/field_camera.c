@@ -96,10 +96,11 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
             identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 4096;
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
                 identity.m[2][1] = identity.t[0] = identity.t[1] = identity.t[2] = 0;
-            *getScratchAddr(0) = ANIM_MOVE_BONES | ANIM_TURN_MODEL;
+            *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
             FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &identity,
                                     g_FieldEntity[i].activeAnimId,
                                     g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
+            // A copy of the struct does not match
             matrixDst = (u32*)g_FieldModelData->models[models[i].modelEntryIndex].partMatrices;
             matrixSrc = (u32*)&g_FieldCamera->lookAt;
             matrixDst[0] = matrixSrc[0];
@@ -111,7 +112,7 @@ void FieldModelsUpdateAndRender(FieldRenderData* renderData) {
             matrixDst[6] = matrixSrc[6];
             matrixDst[7] = matrixSrc[7];
         } else {
-            *getScratchAddr(0) = ANIM_MOVE_BONES | ANIM_TURN_MODEL;
+            *getScratchAddr(0) = KAWAI_MOVE_BONES | KAWAI_PLACE_MODEL;
             FieldModelAnimCalcMtrxs(&g_FieldModelData->models[models[i].modelEntryIndex], &g_FieldCamera->lookAt,
                                     g_FieldEntity[i].activeAnimId,
                                     g_FieldEntity[i].animCurrentFrame >> ANIM_FRAME_SHIFT);
@@ -201,7 +202,7 @@ void FieldUpdateMovieStream(void) {
         return;
     }
     switch (SystemCdromReadChain()) {
-    case 0:
+    case CDOP_IDLE:
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE && g_FieldState.eventCmdState == EVTCMDST_IDLE) {
             if (g_FieldModelDataEnd < (u8*)FIELD_LOAD_BUFFER) {
                 SysMoviePlay(g_FieldModelDataEnd, g_FieldState.eventCmdParam);
@@ -218,7 +219,7 @@ void FieldUpdateMovieStream(void) {
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         break;
-    case 10: // the stream is ready
+    case CDOP_MOVIE_READY:
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MOVIE) {
             g_FieldState.eventCmdState = EVTCMDST_DONE;
         }

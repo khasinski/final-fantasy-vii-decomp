@@ -11,7 +11,7 @@ extern s16 g_WorldQuestionAnswer;
 void WmDialog0ResetAndPointerInit(void);
 s32 WmDialogSetAskToShow(u8 window, u8 message, u8 first, u8 last, s16* answer);
 s32 WmDialogSetMessageToShow(u8 window, u8 message);
-void WmDialogSetModeAndPermanency(s16 window, s16 mode, s16 permanent);
+void WmDialogSetModeAndPermanency(s16 window, s16 mode, s16 permanent); // the mode is u8 there, but the call differs
 void WmDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height);
 s32 WmDialogSetWindowToCloseIfPossible(s16 window);
 
@@ -19,12 +19,12 @@ void WmDialogsInit(FieldScriptHeader* scripts) {
     g_WindowToEntity[0] = NO_ENTITY;
     g_CurrentEntity = NO_ENTITY;
     g_FieldScripts = scripts;
-    scripts->stringOffset = 8;
+    scripts->stringOffset = 8; // the messages follow the two words of g_WorldMessages
     WmDialog0ResetAndPointerInit();
     g_pFieldState = &g_FieldState;
 }
 
-void WmDialogSetMessageToShowForId0(u8 message) {
+void WmDialogSetMessageToShowForId0(s16 message) {
     if (g_WindowData[0].state == WSTATE_INIT) {
         g_WorldQuestionLast = 0;
         g_WorldQuestionFirst = 0;
@@ -32,7 +32,7 @@ void WmDialogSetMessageToShowForId0(u8 message) {
     }
 }
 
-void WmDialogSetAskToShowForId0(s32 message, s16 first, s16 last) {
+void WmDialogSetAskToShowForId0(s16 message, s16 first, s16 last) {
     if (g_WindowData[0].state == WSTATE_INIT) {
         g_WorldQuestionFirst = first;
         g_WorldQuestionLast = last;
@@ -85,4 +85,4 @@ void WmDialogSetPosAndSizeForId0(RECT* window) {
     }
 }
 
-void WmDialogSetModeAndPermanencyForId0(s16 mode, s16 permanent) { WmDialogSetModeAndPermanency(0, mode, permanent); }
+void WmDialogSetModeAndPermanencyForId0(s32 mode, s32 permanent) { WmDialogSetModeAndPermanency(0, mode, permanent); }

@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 // What the world map takes over from the saved game and leaves there, and where the player goes from here.
 #include "world_private.h"
+#include <savevars.h>
 
-#define NO_BATTLES_MASK 0x300
+#define MENU_PHS_AND_SAVE 0x300 // entries of the menu, locked again when the player leaves the map
 #define CAMERA_ANGLE_MASK 0xFFF
 #define FIRST_CHECKED_BYTE 0x380 // of the memory banks: the part of the world map
 #define NUM_CHECKED_BYTES 0x80
@@ -14,7 +15,7 @@ enum { MODEL_HIGHWIND_WITH_CHOCOBO = 43 };
 enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 1580, PROGRESS_REFITTED = 1620 };
 
 #define PROGRESS (*(u16*)Savemap.memory_bank_1)
-#define WORLD_FLAGS (*(u16*)&Savemap.memory_bank_1[0x1E])
+#define MENU_LOCKED (*(u16*)&Savemap.memory_bank_1[BANK1_MENU_LOCKED_LO])
 #define COUNTDOWN_ON Savemap.memory_bank_1[0x5F]
 #define ULTIMATE_WEAPON_DEFEATED (Savemap.memory_bank_1[0x7A] & 1)
 
@@ -29,9 +30,8 @@ enum { PROGRESS_LEFT_MIDGAR = 1000, PROGRESS_AIRSHIP = 1200, PROGRESS_LATE = 158
 #define SAVED_MAP Savemap.memory_bank_4[0xFE]
 #define SAVED_CHECKSUM Savemap.memory_bank_4[0xFF]
 
-#define MAP_PARTY (&Savemap.memory_bank_2[9])
+#define MAP_PARTY (&Savemap.memory_bank_2[BANK2_FIELD_PARTY])
 #define IS_IN_PARTY(member) (MAP_PARTY[0] == (member) || MAP_PARTY[1] == (member) || MAP_PARTY[2] == (member))
-enum { CLOUD, TIFA = 2, CID = 8 };
 
 typedef struct {
     u16 x;
@@ -142,7 +142,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
         g_WorldExitField = 0;
     }
     view = (SAVED_CAMERA >> 12) & 3;
-    WmSetCamView(view < 3 ? view : 0);
+    WmSetCamView(view < VIEW_AIRSHIP ? view : VIEW_HIGH);
     if ((g_WorldExit == WORLD_EXIT_FIELD && g_WorldExitField == 0) || (u32)(g_WorldExit - WORLD_EXIT_BATTLE) < 2) {
         WmSetCamRot(SAVED_CAMERA & CAMERA_ANGLE_MASK);
     }
@@ -157,7 +157,7 @@ void WmReadSavemap(s32* exit, s32* field, s32 isNotSnow) {
     WorldBridgeSetBlocked(SAVED_BRIDGE_BLOCKED);
     WmInitAllEntityStructs((WorldSavedActor*)&Savemap.memory_bank_4[0xB8]);
     if (isNotSnow) {
-        WORLD_FLAGS &= ~NO_BATTLES_MASK;
+        MENU_LOCKED &= ~MENU_PHS_AND_SAVE;
     } else {
         WmSnowReset(SAVED_NEXT_FLAG);
         if (g_WorldExit == WORLD_EXIT_BATTLE) {
@@ -240,7 +240,7 @@ void WorldGetExit(s32* exit, s32* field, s32* battle) {
         *battle = flags;
 #endif
     }
-    WORLD_FLAGS |= NO_BATTLES_MASK;
+    MENU_LOCKED |= MENU_PHS_AND_SAVE;
     WmWriteSavemap();
 }
 
@@ -346,9 +346,9 @@ void WmSyncPartyMembers(u8* slots, u8* next, s32 notify) {
 }
 
 s32 WmGetPcCharModelIdFromParty(void) {
-    if (!IS_IN_PARTY(CLOUD)) {
-        if (!IS_IN_PARTY(TIFA)) {
-            return IS_IN_PARTY(CID) ? MODEL_CID : MODEL_CLOUD;
+    if (!IS_IN_PARTY(CHAR_CLOUD)) {
+        if (!IS_IN_PARTY(CHAR_TIFA)) {
+            return IS_IN_PARTY(CHAR_CID) ? MODEL_CID : MODEL_CLOUD;
         }
         return MODEL_TIFA;
     }

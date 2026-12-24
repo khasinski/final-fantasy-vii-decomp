@@ -1,14 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define PAD_ARROWS (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)
-
 #define NO_DIRECTION -1
 #define QUARTER_TURN 0x400
 
 #define IS_NEW(button) ((buttons & (button)) && !(g_WorldLastButtons & (button)))
 
-enum { MODELS_WITH_MENU = 0x47 };
+#define MODELS_WITH_MENU (CHARACTER_MASK | 1 << MODEL_BUGGY)
 
 extern s32 g_WorldPitch;
 extern u32 g_WorldLastButtons;
@@ -23,7 +21,7 @@ void WmSubmarineSubmergeUnderwater(void);
 void WorldBridgePush(s32* x, s32* z);
 WorldActor* WorldActorCollide(void);
 
-// The reason must be the same one for which the controls were turned off
+// The reason must be the same one for which the controls were turned off, unless it was INPUT_OFF_CHOCOBO
 void WorldSetInputOn(s32 on, s32 reason) {
     VECTOR position;
 
@@ -328,16 +326,17 @@ void WmHandleButtons(void) {
             }
             if (IS_NEW(PAD_START) || IS_NEW(PAD_SELECT)) {
                 if (g_WorldMapId == WORLD_MAP_OVERWORLD) {
-                    WmUiMapSetMode((WmUiMapGetMode() + 1) % 3);
+                    WmUiMapSetMode((WmUiMapGetMode() + 1) % (UI_MAP_OFF + 1));
                 } else {
-                    WmUiMapSetMode(WmUiMapGetMode() == 0 ? 2 : 0);
+                    WmUiMapSetMode(WmUiMapGetMode() == UI_MAP_SMALL ? UI_MAP_OFF : UI_MAP_SMALL);
                 }
             }
             if (IS_NEW(PAD_TRIANGLE) && g_WorldState == WORLD_STATE_RUNNING) {
                 if (model == MODEL_HIGHWIND) {
-                    WorldStartEvent(6);
-                } else if (WmIsPcEntityModelInMask(MODELS_WITH_MENU) && WmGetPcEntityTerrainId() != TERRAIN_BRIDGE) {
-                    WmSetFadeOut(16, 1);
+                    WorldStartEvent(EVENT_HIGHWIND_MENU);
+                } else if (WmIsPcEntityModelInMask(MODELS_WITH_MENU) &&
+                           WmGetPcEntityTerrainId() != TERRAIN_ROPE_BRIDGE) {
+                    WmSetFadeOut(16, FADE_BLACK);
                     WorldSetInputOn(0, INPUT_OFF_MENU);
                     g_WorldState = WORLD_STATE_MENU;
                 }
@@ -346,17 +345,17 @@ void WmHandleButtons(void) {
                 WmRandom();
             }
             g_WorldLastButtons = buttons;
-            if (WmGetPcEntityTerrainId() == TERRAIN_BRIDGE) {
+            if (WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
                 WorldBridgePush(&moveX, &moveZ);
             }
             if (model == MODEL_TINY_BRONCO) {
-                ToggleAmbientSound(moveX | moveZ ? 0x1ED : -0x1ED);
+                ToggleAmbientSound(moveX | moveZ ? SOUND_TINY_BRONCO : -SOUND_TINY_BRONCO);
             }
             WmMoveActiveEntity(moveX, moveZ);
             WorldActorCollide();
         }
     }
-    if (!g_WorldInputOn && WmGetPcEntityTerrainId() == TERRAIN_BRIDGE) {
+    if (!g_WorldInputOn && WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
         WorldBridgePush(&moveX, &moveZ);
         WmMoveActiveEntity(moveX, moveZ);
         WorldActorCollide();

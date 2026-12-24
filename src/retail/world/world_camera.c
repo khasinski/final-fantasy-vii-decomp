@@ -173,7 +173,7 @@ void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, 
     TransMatrix(m, &trans);
 }
 
-// Tilts the camera when the input has been on for a while, and back when it is off
+// Tilts the camera when the input has been on for a while, and back when it is off. Nothing turns the input on
 void WorldCameraUpdateTilt(void) {
     if (g_WorldState == WORLD_STATE_RUNNING && g_WorldMapId != WORLD_MAP_UNDERWATER) {
         g_WorldTiltAverage = (g_WorldTiltAverage * 7 + (g_WorldTiltInput << 8)) >> 3;

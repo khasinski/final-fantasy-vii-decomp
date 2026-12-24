@@ -12,6 +12,13 @@ typedef struct WorldTriangle {
     u8 flags;
 } WorldTriangle; // size: 0xC
 
+// Parts of WorldTriangle.ground
+#define TERRAIN(ground) ((ground) & 0x1F)
+#define SCRIPT(ground) ((ground) & 0xE0) // SCRIPT_BLOCKED: only what flies and the submarine get there
+#define SCRIPT_BLOCKED 0xE0
+#define IS_ONE_OF(ground, terrains) (((terrains) >> TERRAIN(ground)) & 1)
+#define TERRAINS_CHOCOBO 0x321B6F83 // of the wild one, a bit for each terrain
+
 typedef struct WorldChunk {
     /* 0x00 */ struct WorldChunk* next;
     /* 0x04 */ WorldTriangle* triangles;
@@ -23,7 +30,6 @@ typedef struct WorldChunk {
     /* 0x16 */ s16 age; // frames spent waiting for its block to load
 } WorldChunk; // size: 0x18
 
-#define NUM_STORED_TRIANGLES 6
 #define CHUNK_POSITION(chunk) (*(s32*)&(chunk)->x) // x and z in one word, also of a WorldStoredTriangle
 
 s32 WmIsTerrainPassableByModel(s32 ground, u8 model);

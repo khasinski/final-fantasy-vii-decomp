@@ -334,7 +334,7 @@ void WorldPlayerMove(VECTOR* start, VECTOR* camera, VECTOR* end, s16 angle) {
 notLoaded:
     if (position == NULL) {
         WorldPlayerStepBack();
-        if (WmGetPcEntityTerrainId() == 14) {
+        if (WmGetPcEntityTerrainId() == TERRAIN_ROPE_BRIDGE) {
             g_WorldBridgeBlocked = 5;
         }
     }
@@ -393,7 +393,7 @@ void WorldBridgeSetBlocked(s32 frames) { g_WorldBridgeBlocked = frames; }
 
 void WorldPlayerMoved(void) {}
 
-void InitWorldState(void) {
+void WorldMapLoadingInit(void) {
     WmInitLoadMapFileStruct();
     InitChunkNodePool();
     InitChunkPool();
@@ -402,7 +402,7 @@ void InitWorldState(void) {
     g_WorldPlayerChunk = NULL;
     g_WorldPlayerTriangle = NULL;
     g_WorldMapLoadingOn = 1;
-    g_WorldPlayerStep = 0;
+    g_WorldPlayerStep = STEP_NONE;
     g_WorldPlayerStepDistance = 0;
     g_WorldBridgeBlocked = 0;
 }
@@ -489,7 +489,7 @@ void WmUpdateStreamingAndCamera(s16 angle, s32 isDrawn) {
         UpdateRegionLoad();
         WorldChunksFill();
 #if defined(RETAIL_USA) || defined(RETAIL_JP)
-        // The game stops with a message when the disc cannot keep up for five seconds
+        // The screen fades and the player waits for the disc when it has not kept up for so many frames
         frames = g_WorldWaitingFrames;
         g_WorldWaitingFrames = (WmGetNumberOfMapToLoad() >= MAX_WAITING_BLOCKS) ? g_WorldWaitingFrames + 1 : 0;
         if (frames < MAX_WAITING_FRAMES) {

@@ -535,20 +535,20 @@ void SysAddBattleEarnedItems(void) {
         if (id < MATERIA_ID_START) {
             for (j = 0; j < MAX_INVENTORY_COUNT; j++) {
                 entry = Savemap.inventory[j];
-                if (ITEM_ID(entry) == id) {
-                    quantity += ITEM_COUNT(entry);
+                if (INV_ID(entry) == id) {
+                    quantity += INV_COUNT(entry);
                     if (quantity > MAX_INVENTORY_STACK) {
                         quantity = MAX_INVENTORY_STACK;
                     }
-                    Savemap.inventory[j] = ITEM_ENTRY(quantity, id);
+                    Savemap.inventory[j] = INV_ENTRY(quantity, id);
                     break;
                 }
-                if (entry == ITEM_EMPTY && freeSlot == -1) {
+                if (entry == INV_EMPTY && freeSlot == -1) {
                     freeSlot = j;
                 }
             }
             if (j == MAX_INVENTORY_COUNT && freeSlot != -1) {
-                Savemap.inventory[freeSlot] = ITEM_ENTRY(quantity, id);
+                Savemap.inventory[freeSlot] = INV_ENTRY(quantity, id);
             }
         } else {
             // scans 0x100 slots, past MAX_MATERIA_COUNT (200)

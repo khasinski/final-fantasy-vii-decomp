@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define CHUNK_MASK 0x1FFF
+#define CHUNK_MASK (CHUNK_SIZE - 1)
 
 enum {
     SCRIPT_ADD_ACTOR = 0x300,
@@ -87,10 +87,9 @@ enum {
     SCRIPT_START_COUNTDOWN = 0x355
 };
 
-void WmScriptPushToStoreStack(u8 value);
+void WmScriptPushToStoreStack(u8 model);
 void WmSetActivePointMeshCoords(u32 x, u32 z);
 void WmSetActivePointCoordsInMesh(s32 x, s32 z);
-// The definitions of these take u8 or s16. The calls match only if the arguments are not converted.
 void WmSetActivePointColour(s32 r, s32 g, s32 b);
 void WorldLightSetRange(s32 distance);
 void WorldLightSetRadius(s32 distance);
@@ -108,12 +107,12 @@ void WorldEnterField(s32 field);
 void WmRequestFieldLoad(s32 field);
 void WmSetCamViewAndMode(s32 view);
 void WorldPlayerLeaveVehicle(void);
-void WorldTrackSetEvent(s32 state);
-void WorldSetBroncoFlies(s32 mode);
+void WorldTrackSetEvent(s32 event);
+void WorldSetBroncoFlies(s32 flies);
 void WorldSetChocoboKind(s32 kind);
 void WmSetWorldProgress(s32 progress);
-void WorldEffectStart(WorldActor* actor, s32 kind);
-void WorldSmokeStart(s32 slot, s32 model, s32 kind, s32 interval);
+void WorldEffectStart(WorldActor* actor, s32 effect);
+void WorldSmokeStart(s32 slot, s32 model, s32 effect, s32 interval);
 void WorldSmokeStop(s32 slot);
 void WorldSetMeteorVisible(s32 on);
 void WmDialogSetPosAndSizeForId0(RECT* window);
@@ -123,7 +122,7 @@ void WmDialogSetAskToShowForId0(s16 message, s16 first, s16 last);
 s32 WmDialogSetWindowWithId0ToClose(void);
 s32 WmDialogIsWindowWithId0Showing(void);
 s32 WorldTrackGetState(void);
-void WorldTrackStart(s32 track);
+void WorldTrackStart(s32 event);
 
 // Runs one of the commands 0x300 to 0x355 of the scripts; returns 1 when the script has to wait
 s32 WmScriptOpcode300Handle(u16 opcode) {
@@ -146,7 +145,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         if (!WmSetActiveEntityWithModelId(value)) {
             WmInsertInEntityStructList();
             WmInitActiveEntityStruct(value);
-            WorldActorStartScript(value, 0);
+            WorldActorStartScript(value, FUNCTION_START);
         }
         break;
     case SCRIPT_RIDE_ACTOR:
@@ -183,13 +182,13 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         g_WorldActiveActor->flags &= ~ACTOR_FAST;
         break;
     case SCRIPT_SET_DIRECTION:
-        g_WorldActiveActor->facing = g_WorldActiveActor->direction = (WmScriptPopStack() << 4) & 0xFFF;
+        g_WorldActiveActor->facing = g_WorldActiveActor->direction = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
         if (g_WorldActiveActor == g_WorldPlayer) {
             WorldSetPlayerDirection(g_WorldActiveActor->direction);
         }
         break;
     case SCRIPT_SET_FACING:
-        g_WorldActiveActor->facing = (WmScriptPopStack() << 4) & 0xFFF;
+        g_WorldActiveActor->facing = (WmScriptPopStack() << 4) & (FULL_TURN - 1);
         break;
     case SCRIPT_FACE_ACTOR:
         actor = g_WorldActiveActor;
@@ -357,7 +356,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         break;
     case SCRIPT_START_BATTLE:
         WorldSetMusicForced(1);
-        PlayMusicTrack(4);
+        PlayMusicTrack(MUSIC_BATTLE);
         WorldStartBattle(WmScriptPopStack());
         break;
 #ifndef RETAIL_JP // the first release has no countdown
@@ -407,10 +406,10 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_SET_CHOCOBO_KIND:
         value = WmScriptPopStack();
         WorldSetChocoboKind(value);
-        WmApplyModelLightingById(0x13, value);
+        WmApplyModelLightingById(MODEL_CHOCOBO, value);
         break;
     case SCRIPT_SET_SUBMARINE_COLOR:
-        WmApplyModelLightingById(0xD, WmScriptPopStack() + 5);
+        WmApplyModelLightingById(MODEL_SUBMARINE, WmScriptPopStack() + 5);
         break;
     case SCRIPT_FACE_LIGHT:
         if (g_WorldActiveActor != NULL) {

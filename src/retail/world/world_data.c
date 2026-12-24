@@ -21,7 +21,7 @@ extern u32 g_WorldTextureAnimations[ANIMATION_WORDS];
 extern u32 g_WorldScript[SCRIPT_WORDS];
 extern struct WorldTriangle* g_WorldTrackLastTriangle;
 extern s32 g_WorldBufferIndex;
-extern u8 g_WorldKawaiBufferIndex; // the same for the functions which draw models
+extern u8 g_WorldKawaiBufferIndex[1]; // the same for the functions which draw models
 extern POLY_GT3* g_WorldTriangles;
 extern POLY_GT3* g_WorldNextTriangle;
 extern s32 g_WorldUnusedState; // only cleared
@@ -33,7 +33,7 @@ void WorldModelsLoad(s16 file);
 void WorldPaletteInit(void);
 void WorldPaletteUpdate(s32 row);
 
-// The code of the error went to the screen of the developers
+// Does nothing in the releases
 void WmDebugError(s32 code) {}
 
 void WmSetRenderBuffers(void) {
@@ -47,7 +47,7 @@ void WmSetRenderBuffers(void) {
     g_WorldBuffer = &g_WorldBuffers[index];
     g_WorldTriangles = triangles;
     g_WorldNextTriangle = triangles;
-    g_WorldKawaiBufferIndex = g_WorldBufferIndex;
+    g_WorldKawaiBufferIndex[0] = g_WorldBufferIndex;
 }
 
 s32 WmGetCurrRenderBufferId(void) { return g_WorldBufferIndex; }

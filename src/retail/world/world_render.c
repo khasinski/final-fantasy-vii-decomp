@@ -56,7 +56,7 @@ void WmPrepareForRender(void) {
     }
     g_WorldKawaiParam0 = 12;
     g_WorldKawaiOt = g_WorldOt;
-    ClearOTagR(g_WorldOt, 0x1000);
+    ClearOTagR(g_WorldOt, WORLD_OT_SIZE);
 }
 
 void WmRenderAll(s16 frames) {

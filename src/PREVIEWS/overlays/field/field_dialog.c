@@ -14,7 +14,6 @@
     str += g_FieldText[(id) * 2 + 2];                                                                                  \
     str += g_FieldText[(id) * 2 + 3] << 8
 
-#define MAP_NAME 104 // offset of the map name in memory bank 4
 #ifndef NAME_LENGTH
 #define NAME_LENGTH 6
 #endif
@@ -250,7 +249,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
-            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * 16 + 17;
+            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * ROW_HEIGHT + 17;
             g_WindowData[window].textScrolling -= 2;
         }
         break;
@@ -343,7 +342,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
             }
 
             g_WindowData[window].pointerX = 5;
-            g_WindowData[window].pointerY = *selectedLine * 16 + 6;
+            g_WindowData[window].pointerY = *selectedLine * ROW_HEIGHT + 6;
 
             // User has pressed OK to choose an option.
             if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
@@ -361,7 +360,7 @@ s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* se
     case WSTATE_PAUSE_TXT_SCROLL_UNTIL_OK:
         if (g_pFieldState->pressedKeys & PAD_CIRCLE) {
             g_WindowData[window].state = WSTATE_SCROLL_TXT_WHILE_OK;
-            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * 16 + 17;
+            g_WindowTotalRowsHeight[window] = g_WindowData[window].currentRow * ROW_HEIGHT + 17;
             g_WindowData[window].textScrolling -= 2;
         }
         break;
@@ -837,7 +836,7 @@ static void DialogScrollText(s16 window) {
         return;
     }
 
-    if (g_WindowData[window].textScrolling & 0xF) {
+    if (g_WindowData[window].textScrolling & (ROW_HEIGHT - 1)) {
         g_WindowData[window].textScrolling -= 2;
     } else {
         g_WindowData[window].state = WSTATE_TXT;
@@ -916,6 +915,7 @@ static s32 FieldDialogWindowDecrease(s16 window) {
     return 0;
 }
 
+// The banks of the savemap follow each other, 0x100 bytes each: all are reached from the first.
 static u16 FieldDialogGetVariableFromBank(s16 window) {
     u16 value;
     u16 offset;
@@ -1071,6 +1071,7 @@ s32 CopyDialogToMapName(s16 stringId) {
         return 0;
     }
 
+    // FIND_STRING, with the counters set in between
     str = g_FieldText;
     j = 0;
     i = 0;
@@ -1085,25 +1086,25 @@ s32 CopyDialogToMapName(s16 stringId) {
 #ifdef RETAIL
         case TEXT_COMMA_SPACE:
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_COMMA;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_COMMA;
             i++;
-            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_SPACE;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_SPACE;
             i++;
             continue;
 
         case TEXT_PERIOD_QUOTE:
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_PERIOD;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_PERIOD;
             i++;
-            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_QUOTE;
             i++;
             continue;
 
         case TEXT_ELLIPSIS_QUOTE:
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_ELLIPSIS;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_ELLIPSIS;
             i++;
-            Savemap.memory_bank_4[MAP_NAME + i] = TEXT_QUOTE;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_QUOTE;
             i++;
             continue;
 
@@ -1117,13 +1118,14 @@ s32 CopyDialogToMapName(s16 stringId) {
         case TEXT_CAITSITH:
         case TEXT_VINCENT:
         case TEXT_CID:
+            // the cast is needed for the same code
             charName = GetCharacterName((s16)(*str - TEXT_CLOUD)) + j;
             if (*charName == TEXT_END || j >= NAME_LENGTH) {
                 str++;
                 j = 0;
             } else {
                 j++;
-                Savemap.memory_bank_4[MAP_NAME + i] = *charName;
+                Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = *charName;
                 i++;
             }
             continue;
@@ -1135,20 +1137,20 @@ s32 CopyDialogToMapName(s16 stringId) {
         case TEXT_FONT_PAGE5:
             value = *str;
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = value;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = value;
             i++;
 
         default:
             value = *str;
             str++;
-            Savemap.memory_bank_4[MAP_NAME + i] = value;
+            Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = value;
             i++;
             continue;
         }
         break;
     } while (i < 23);
 
-    Savemap.memory_bank_4[MAP_NAME + i] = TEXT_END;
+    Savemap.memory_bank_4[BANK4_PLACE_NAME + i] = TEXT_END;
     return 1;
 }
 

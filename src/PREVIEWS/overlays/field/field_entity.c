@@ -80,23 +80,20 @@ void FieldEntityInitPos(void) {
         g_FieldEntity[g_PlayerModelId].PosI = g_FieldState.pcPosI;
         if (g_FieldState.pcPosX == NO_POSITION) {
             g_FieldEntity[g_PlayerModelId].PosX =
-                ((g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3].vx +
-                  g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1].vx +
-                  g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2].vx) /
-                 3)
-                << 12;
+                TO_FIXED((g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3].vx +
+                          g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1].vx +
+                          g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2].vx) /
+                         3);
             g_FieldEntity[g_PlayerModelId].PosY =
-                ((g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3].vy +
-                  g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1].vy +
-                  g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2].vy) /
-                 3)
-                << 12;
+                TO_FIXED((g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3].vy +
+                          g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1].vy +
+                          g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2].vy) /
+                         3);
             g_FieldEntity[g_PlayerModelId].PosZ =
-                ((g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3].vz +
-                  g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1].vz +
-                  g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2].vz) /
-                 3)
-                << 12;
+                TO_FIXED((g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3].vz +
+                          g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 1].vz +
+                          g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3 + 2].vz) /
+                         3);
         } else {
             g_FieldEntity[g_PlayerModelId].PosX = TO_FIXED(g_FieldState.pcPosX);
             g_FieldEntity[g_PlayerModelId].PosY = TO_FIXED(g_FieldState.pcPosY);
@@ -107,9 +104,8 @@ void FieldEntityInitPos(void) {
             point.vx = g_FieldState.pcPosX;
             point.vy = g_FieldState.pcPosY;
             g_FieldEntity[g_PlayerModelId].PosZ =
-                FieldEntityCalculateZ(&edge1, &edge2, &point,
-                                      &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3])
-                << 12;
+                TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
+                                               &g_WalkmeshTriangles[g_FieldEntity[g_PlayerModelId].PosI * 3]));
         }
         g_FieldEntity[g_PlayerModelId].SolidRange = (34 * g_FieldState.currentFieldScale) >> 9;
         g_FieldEntity[g_PlayerModelId].MoveSpeed = g_FieldState.currentFieldScale << 10 >> 9;
@@ -330,8 +326,8 @@ void FieldEntityMovementUpdate(u32 activeKeys) {
                 point.vx = g_FieldEntity[i].MoveEndX / 4096;
                 point.vy = g_FieldEntity[i].MoveEndY / 4096;
                 g_FieldEntity[i].MoveEndZ =
-                    FieldEntityCalculateZ(&edge1, &edge2, &point, &g_WalkmeshTriangles[g_FieldEntity[i].MoveEndI * 3])
-                    << 12;
+                    TO_FIXED(FieldEntityCalculateZ(&edge1, &edge2, &point,
+                                                   &g_WalkmeshTriangles[g_FieldEntity[i].MoveEndI * 3]));
                 g_FieldEntity[i].jumpSpeed =
                     (g_FieldEntity[i].MoveEndZ - g_FieldEntity[i].MoveStartZ) / g_FieldEntity[i].MoveSteps -
                     -JUMP_GRAVITY * g_FieldEntity[i].MoveSteps / 2;
@@ -499,8 +495,8 @@ void FieldEntityCheckTalk(void) {
                     start.vz - target.vz < 256) {
                     diffs[i] =
                         (g_FieldEntity[g_PlayerModelId].Dir - FieldEntityDirByVec(&start, &target, &distance)) & 0xFF;
-                    if (diffs[i] > 128) {
-                        diffs[i] = 256 - diffs[i];
+                    if (diffs[i] > FULL_TURN / 2) {
+                        diffs[i] = FULL_TURN - diffs[i];
                     }
                     if (distance >= g_FieldEntity[i].TalkRange + g_FieldEntity[g_PlayerModelId].SolidRange) {
                         diffs[i] = NO_TALK;
@@ -546,13 +542,13 @@ u8 FieldEntityDirByVec(VECTOR* start, VECTOR* target, s32* distance) {
             if (dy > 0) {
                 angle = g_DirAngleTable[dy];
             } else {
-                angle = 256 - g_DirAngleTable[-dy];
+                angle = FULL_TURN - g_DirAngleTable[-dy];
             }
         } else {
             if (dy > 0) {
-                angle = 128 - g_DirAngleTable[dy];
+                angle = FULL_TURN / 2 - g_DirAngleTable[dy];
             } else {
-                angle = g_DirAngleTable[-dy] + 128;
+                angle = g_DirAngleTable[-dy] + FULL_TURN / 2;
             }
         }
     } else {
@@ -560,13 +556,13 @@ u8 FieldEntityDirByVec(VECTOR* start, VECTOR* target, s32* distance) {
             if (dx > 0) {
                 angle = 64 - g_DirAngleTable[dx];
             } else {
-                angle = 128 - (64 - g_DirAngleTable[-dx]);
+                angle = FULL_TURN / 2 - (64 - g_DirAngleTable[-dx]);
             }
         } else {
             if (dx > 0) {
-                angle = 256 - (64 - g_DirAngleTable[dx]);
+                angle = FULL_TURN - (64 - g_DirAngleTable[dx]);
             } else {
-                angle = 64 - g_DirAngleTable[-dx] + 128;
+                angle = 64 - g_DirAngleTable[-dx] + FULL_TURN / 2;
             }
         }
     }

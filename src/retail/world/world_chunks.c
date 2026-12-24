@@ -65,16 +65,16 @@ s32 WorldGetChunkOffset(WorldChunk* chunk, s16 x, s16 z, s16* dx, s16* dz) {
     s32 distanceZ;
 
     *dx = (u16)chunk->x - x;
-    if (*dx > 18) {
-        *dx -= 36;
-    } else if (*dx < -18) {
-        *dx += 36;
+    if (*dx > CHUNK_COLUMNS / 2) {
+        *dx -= CHUNK_COLUMNS;
+    } else if (*dx < -CHUNK_COLUMNS / 2) {
+        *dx += CHUNK_COLUMNS;
     }
     *dz = (u16)chunk->z - z;
-    if (*dz > 14) {
-        *dz -= 28;
-    } else if (*dz < -14) {
-        *dz += 28;
+    if (*dz > CHUNK_ROWS / 2) {
+        *dz -= CHUNK_ROWS;
+    } else if (*dz < -CHUNK_ROWS / 2) {
+        *dz += CHUNK_ROWS;
     }
     nearby = 0;
     if (abs(*dx) < 3) {
@@ -115,15 +115,15 @@ void WmRequestVisibleChunks(VECTOR* position, s16 angle) {
                 if (visible[z][x] != 0) {
                     cx = (x + (u16)chunkX) - 2;
                     if (cx < 0) {
-                        cx = (x + (u16)chunkX) + 34;
-                    } else if (cx >= 36) {
-                        cx = (x + (u16)chunkX) - 38;
+                        cx = (x + (u16)chunkX) - 2 + CHUNK_COLUMNS;
+                    } else if (cx >= CHUNK_COLUMNS) {
+                        cx = (x + (u16)chunkX) - 2 - CHUNK_COLUMNS;
                     }
                     cz = ((u16)z + (u16)chunkZ) - 2;
                     if (cz < 0) {
-                        cz = ((u16)z + (u16)chunkZ) + 26;
-                    } else if (cz >= 28) {
-                        cz = ((u16)z + (u16)chunkZ) - 30;
+                        cz = ((u16)z + (u16)chunkZ) - 2 + CHUNK_ROWS;
+                    } else if (cz >= CHUNK_ROWS) {
+                        cz = ((u16)z + (u16)chunkZ) - 2 - CHUNK_ROWS;
                     }
                     chunk = AllocChunk();
                     if (chunk != NULL) {

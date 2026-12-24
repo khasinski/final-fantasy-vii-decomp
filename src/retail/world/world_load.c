@@ -1,19 +1,17 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Loads the models: one of the leader, a set for each state of the map, and the other members when they are needed.
 #include "world_private.h"
+#include "../kawai_model.h"
 
 #define NOT_LOADED -1
 #define MEMBERS_FILE 3      // follows those of the leaders
-#define FIRST_MEMBER 13     // numbers above are of the members
-#define FIRST_LIT_MEMBER 41 // these get a light of their own
+#define FIRST_MEMBER 13     // the numbers from here on are of the members
 #define MODEL_TRANSPARENT 24
-#define PACKET ((u8*)0x1F800000)
-#define PACKET_BONES (*(s32*)0x1F800000)
 #define CLEAR_LIGHT()                                                                                                  \
     KAWAI_WRITE_S16(packet, 0, 0);                                                                                     \
     KAWAI_WRITE_S16(packet, 2, 0);                                                                                     \
     KAWAI_WRITE_S16(packet, 4, 0);                                                                                     \
-    packet[6] = 1
+    packet[6] = KAWAI_LIGHT_ALL
 
 typedef struct {
     u8 count;
@@ -34,7 +32,7 @@ extern WorldModelPack* g_WorldMemberModels;
 extern u8* g_WorldMemberPackets;
 extern s8 g_WorldModelIndexes[NUM_WORLD_MODELS];
 extern s8 g_WorldModelsUnpacked[NUM_WORLD_MODELS];
-extern s8 g_WorldModelNumbers[][NUM_VEHICLE_MODELS]; // for each set
+extern s8 g_WorldModelNumbers[][NUM_MAP_MODELS]; // for each set
 extern s32 g_WorldModelSet;
 extern s32 g_WorldModelsReady;
 extern s32 g_WorldMembersReady;
@@ -46,7 +44,7 @@ extern u8 g_WorldKawaiBufferIndex[1];
 extern void* g_WorldKawaiClippedVertices;
 extern u8 g_WorldClippedVertices[];
 
-void WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
+s32 WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void WmCalculateModelLighting(FieldModel* model, u8* packet);
 s32 WmGetModelTotalRenderPacketSize(FieldModel* model);
@@ -54,9 +52,9 @@ u8* WmLoadModelPacketAndScale(FieldModel* model, u8* packets, s32 index);
 void WmLoadPcCharModelFile(s16 model);
 void WmPackModelLoadFileCallback(void);
 void WmPcCharModelLoadFileCallback(void);
-s32 WmReserveMapBuffer(s16 slot);
+u8* WmReserveMapBuffer(s16 slot);
 void WmUpdatePartTransparency(FieldModelPart* part, s32 on);
-s32 WorldHasVehicles(void);
+s32 WorldHasMembers(void);
 
 void WmInitModelVariablesAndArray(void) {
     s32 i;
@@ -88,9 +86,9 @@ void WmCalculateBonesAndLighting(FieldModel* model) {
     m.m[0][0] = m.m[1][1] = m.m[2][2] = 0x1000;
     m.t[0] = m.t[1] = m.t[2] = 0;
     m.m[0][1] = m.m[0][2] = m.m[1][0] = m.m[1][2] = m.m[2][0] = m.m[2][1] = 0;
-    PACKET_BONES = 1;
+    PACKET_BONES = KAWAI_MOVE_BONES;
     WmCalculateBoneMatrixes(model, &m, 0, 0);
-    // Three colours, then the background, then the directions
+    // The background, the colours of three lights, then their directions
     packet[0] = 64;
     packet[1] = 64;
     packet[2] = 64;
@@ -168,7 +166,7 @@ void WmLoadModelPacketsForSet(s16 set) {
     for (i = 0; i < MODEL_FILE->count; i++) {
         packets = WmLoadModelPacketAndScale(&MODEL_FILE->models[i], packets, i);
     }
-    for (i = MODEL_HIGHWIND; i < NUM_VEHICLE_MODELS; i++) {
+    for (i = MODEL_HIGHWIND; i < NUM_MAP_MODELS; i++) {
         index = g_WorldModelNumbers[g_WorldModelSet][i];
         g_WorldModelIndexes[i] = index;
         if (index >= 0 && i == MODEL_TRANSPARENT) {
@@ -205,11 +203,12 @@ void WmLoadPackModelsIntoMemory(void) {
     s32 offset;
 
     g_WorldMembersReady = 1;
+    // An index gives the sum in the other order
     offset = ((pack->textures >> 2) << 2) + 4;
     g_WorldMemberPackets = (u8*)(offset + (s32)pack);
     for (i = MODEL_MEMBERS; i < NUM_WORLD_MODELS; i++) {
         g_WorldModelIndexes[i] = i - MODEL_MEMBERS + FIRST_MEMBER;
-        if (g_WorldModelIndexes[i] >= 0 && i >= FIRST_LIT_MEMBER && i < NUM_WORLD_MODELS) {
+        if (g_WorldModelIndexes[i] >= 0 && i >= MODEL_FIRST_CHOCOBO && i < NUM_WORLD_MODELS) {
             WmApplyModelLightingById(i, 0);
         }
     }
@@ -242,7 +241,7 @@ void WorldUpdateLoading(void) {
     if (g_WorldCharacterLoading) {
         SystemCdromReadChain();
     }
-    if (g_WorldMembersReady && WorldHasVehicles() == 0) {
+    if (g_WorldMembersReady && WorldHasMembers() == 0) {
         WorldMembersRemove();
     }
     if (g_WorldMapDelay && --g_WorldMapDelay == 0) {
@@ -260,14 +259,14 @@ FieldModel* WmGetModelDataByModelId(s16 id) {
     if (g_WorldModelIndexes[id] < 0) {
         if (id < MODEL_HIGHWIND) {
             WmLoadPcCharModelFile(id);
-        } else if (id < NUM_VEHICLE_MODELS) {
+        } else if (id < NUM_MAP_MODELS) {
             return NULL;
         }
     }
     if (id < MODEL_HIGHWIND) {
         return g_WorldCharacterReady ? CHARACTER_FILE->header.models : NULL;
     }
-    if (id < NUM_VEHICLE_MODELS) {
+    if (id < NUM_MAP_MODELS) {
         return g_WorldModelsReady ? &MODEL_FILE->models[g_WorldModelIndexes[id] - 1] : NULL;
     }
     if (g_WorldMembersReady) {
@@ -278,7 +277,7 @@ FieldModel* WmGetModelDataByModelId(s16 id) {
                 WmDebugError(8);
             }
             g_WorldMemberPackets = WmLoadModelPacketAndScale(model, g_WorldMemberPackets, index);
-            if (id < FIRST_LIT_MEMBER) {
+            if (id < MODEL_FIRST_CHOCOBO) {
                 WmCalculateBonesAndLighting(model);
             }
             g_WorldModelsUnpacked[id] = 1;

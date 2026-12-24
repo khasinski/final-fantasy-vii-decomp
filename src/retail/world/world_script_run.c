@@ -5,7 +5,6 @@
 #define NUM_SAVED_ACTORS 6
 #define FIRST_GROUND_EVENT 3
 #define GROUND_BLOCKED 7
-#define CAIT_SITH 6 // goes first in the lists
 
 extern u8 g_WorldSavedSlots[]; // of the models
 extern s32 g_WorldMutex;       // a bit for each kind of loading
@@ -40,7 +39,8 @@ void WmScriptRunOne(WorldActor* actor) {
     }
     WorldActiveActorTurnTo(actor->direction);
     if (actor->collide != NULL && g_WorldScriptSkipsWaits == 0 && WorldIsInputOn() != 0) {
-        WorldActorStartScript(actor->collide->model, (InputReadPads() & PAD_CIRCLE) ? 4 : 3);
+        WorldActorStartScript(actor->collide->model,
+                              (InputReadPads() & PAD_CIRCLE) ? FUNCTION_TOUCHED_OK : FUNCTION_TOUCHED);
     }
 }
 
@@ -53,13 +53,14 @@ void WmScriptRunAll(void) {
     }
 }
 
-void UpdateSurfaceEffect(void) {
+// Starts the script of the ground below the player, who is sent back where it is blocked
+void WorldUpdateGroundEvent(void) {
     s32 event;
 
     if (g_WorldScriptSkipsWaits != 0 || (g_WorldPlayer->flags & ACTOR_HIDDEN)) {
         return;
     }
-    if (WmIsPcEntityModelInMask(1 << MODEL_SUBMARINE) != 0) {
+    if (WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) != 0) {
         if (g_WorldPlayer->pos.vy - g_WorldPlayer->ground >= 500) {
             return;
         }
@@ -72,7 +73,7 @@ void UpdateSurfaceEffect(void) {
             g_WorldPlayerEvent = event;
             WorldStartGroundEvent(event - FIRST_GROUND_EVENT, 0);
         }
-        if (event == GROUND_BLOCKED && WmIsPcEntityModelInMask(1 << MODEL_SUBMARINE) == 0) {
+        if (event == GROUND_BLOCKED && WmIsPcEntityModelInMask(MODEL_SUBMARINE_MASK) == 0) {
             WorldPlayerStepBack();
         }
     } else {
@@ -146,6 +147,7 @@ void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor) {
     }
 }
 
+// Cait Sith goes first in the lists
 void WmBuildPartyChangeLists(u32 before, u32 after) {
     u32 changed;
     u32 count;
@@ -154,11 +156,11 @@ void WmBuildPartyChangeLists(u32 before, u32 after) {
 
     changed = before & ~after;
     count = 0;
-    caitSith = 1 << (CAIT_SITH);
+    caitSith = 1 << CHAR_CAITSITH;
     g_WorldPartyJoined[0] = g_WorldPartyJoined[1] = 0;
     g_WorldPartyLeft[0] = g_WorldPartyLeft[1] = 0;
     if (changed & caitSith) {
-        g_WorldPartyLeft[0] = MODEL_MEMBERS + CAIT_SITH;
+        g_WorldPartyLeft[0] = MODEL_MEMBERS + CHAR_CAITSITH;
         count = 1;
         changed &= ~caitSith;
     }
@@ -178,7 +180,7 @@ void WmBuildPartyChangeLists(u32 before, u32 after) {
     changed = ~before & after;
     count = 0;
     if (changed & caitSith) {
-        g_WorldPartyJoined[0] = MODEL_MEMBERS + CAIT_SITH;
+        g_WorldPartyJoined[0] = MODEL_MEMBERS + CHAR_CAITSITH;
         count = 1;
         changed &= ~caitSith;
     }

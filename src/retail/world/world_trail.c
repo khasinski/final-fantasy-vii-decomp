@@ -50,7 +50,8 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
             WorldSpriteCreate(heading, 0, SPRITE_REAR_ENGINE + jet, 0);
             WorldSpriteCreate(heading, 0, SPRITE_ENGINE_SMOKE + smoke, 0);
         }
-        if (terrain >= 3 && terrain <= 7 && actor->pos.vy < actor->ground + 1000 && actor->frame % 3 == 0) {
+        if (terrain >= TERRAIN_SEA && terrain <= TERRAIN_MARSH && actor->pos.vy < actor->ground + 1000 &&
+            actor->frame % 3 == 0) {
             EMITTER_OFFSET->vx = EMITTER_OFFSET->vy = EMITTER_OFFSET->vz = 0;
             EMITTER_SPEED->vx = (actor->pos.vx - actor->previous.vx) >> 1;
             EMITTER_SPEED->vy = 50;
@@ -95,23 +96,23 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
             WorldSpriteCreate(angle, 0, SPRITE_BRONCO_WAKE, 0);
         }
     } else if (isMoving && (WmIsModelIdInMask(CHARACTER_MASK, actor->model) || WorldModelIsChocobo(actor->model)) &&
-               (terrain == TERRAIN_GRASS || terrain == TERRAIN_JUNGLE) && actor->frame % 3 == 0) {
+               (terrain == TERRAIN_FOREST || terrain == TERRAIN_JUNGLE) && actor->frame % 3 == 0) {
         EMITTER_POSITION->vy += 300;
-        WorldSpriteCreate(angle, 0, SPRITE_GRASS, 0);
-    } else if (WmIsModelIdInMask(CHARACTER_MASK, actor->model) && terrain == TERRAIN_CANYON) {
+        WorldSpriteCreate(angle, 0, SPRITE_FOREST, 0);
+    } else if (WmIsModelIdInMask(CHARACTER_MASK, actor->model) && terrain == TERRAIN_MARSH) {
         if (isMoving && (actor->frame == 1 || actor->frame == 8)) {
             EMITTER_SPEED->vx = actor->pos.vx - actor->previous.vx;
             EMITTER_SPEED->vz = actor->pos.vz - actor->previous.vz;
-            WorldSpriteCreate(0, 0x800, SPRITE_CANYON_DUST, 0);
+            WorldSpriteCreate(0, 0x800, SPRITE_MARSH, 0);
         }
-    } else if (isMoving && WorldModelIsChocobo(actor->model) && terrain >= 3 && terrain <= 7 &&
+    } else if (isMoving && WorldModelIsChocobo(actor->model) && terrain >= TERRAIN_SEA && terrain <= TERRAIN_MARSH &&
                (actor->frame == 1 || actor->frame == 13)) {
         EMITTER_OFFSET->vz = -100;
         WorldSpriteCreate(angle, 0, SPRITE_CHOCOBO_SPLASH, 0);
     } else if (isMoving && actor->model == MODEL_BUGGY) {
-        if ((terrain == TERRAIN_GRASS || terrain == TERRAIN_JUNGLE) && actor->frame % 3 == 0) {
+        if ((terrain == TERRAIN_FOREST || terrain == TERRAIN_JUNGLE) && actor->frame % 3 == 0) {
             EMITTER_POSITION->vy += 300;
-            WorldSpriteCreate(0, 0, SPRITE_BUGGY_GRASS, 0);
+            WorldSpriteCreate(0, 0, SPRITE_BUGGY_FOREST, 0);
         } else if (actor->frame % 3 == 0) {
             kind = terrain == 4 ? SPRITE_BUGGY_SPLASH : SPRITE_BUGGY_DUST;
             EMITTER_SPEED->vy = 20;
@@ -147,12 +148,12 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
             WorldSpriteCreate(0, 0, kind, 10);
         }
 #ifdef RETAIL_JP // here the bubbles do not depend on the model
-    } else if (isMoving && WmGetWmId() == 2 && (actor->frame & 7) == 0) {
+    } else if (isMoving && WmGetWmId() == WORLD_MAP_UNDERWATER && (actor->frame & 7) == 0) {
         EMITTER_OFFSET->vy = 200;
         EMITTER_OFFSET->vz = -400;
         EMITTER_SPEED->vy = 50;
         WorldSpriteCreate(angle, angle, SPRITE_BUBBLES, 0);
-    } else if (isMoving && actor->model == MODEL_SUBMARINE && WmGetWmId() == 0) {
+    } else if (isMoving && actor->model == MODEL_SUBMARINE && WmGetWmId() == WORLD_MAP_OVERWORLD) {
         EMITTER_OFFSET->vy = 240;
         EMITTER_OFFSET->vz = -500;
         WorldSpriteCreate(angle, 0, SPRITE_SUBMARINE_WAKE + (g_WorldSpriteTime & 3), 0);
@@ -162,12 +163,12 @@ void WorldActorStartSprites(WorldActor* actor, s32 isMoving) {
 #else
     } else if (isMoving) {
         if (actor->model == MODEL_SUBMARINE) {
-            if (WmGetWmId() == 2 && (actor->frame & 7) == 0) {
+            if (WmGetWmId() == WORLD_MAP_UNDERWATER && (actor->frame & 7) == 0) {
                 EMITTER_OFFSET->vy = 200;
                 EMITTER_OFFSET->vz = -400;
                 EMITTER_SPEED->vy = 50;
                 WorldSpriteCreate(angle, angle, SPRITE_BUBBLES, 0);
-            } else if (WmGetWmId() == 0) {
+            } else if (WmGetWmId() == WORLD_MAP_OVERWORLD) {
                 EMITTER_OFFSET->vy = 240;
                 EMITTER_OFFSET->vz = -500;
                 WorldSpriteCreate(angle, 0, SPRITE_SUBMARINE_WAKE + (g_WorldSpriteTime & 3), 0);

@@ -25,20 +25,21 @@ void WmSetGteColourSettings(void) {
     SetFarColor(0, 0, 0);
 }
 
-void WorldLightSelect(u32 index, s32 kind) {
+// The light which the functions below change. -1 leaves it on or off as it is
+void WorldLightSelect(u32 index, s32 on) {
     WorldLight* light;
 
     if (index < NUM_WORLD_LIGHTS) {
         light = &g_WorldLights[index];
         g_WorldActiveLight = light;
-        if (kind != -1) {
-            light->color.cd = kind;
+        if (on != -1) {
+            light->color.cd = on;
         }
     }
 }
 
 void WmSetActivePointMeshCoords(u32 x, u32 z) {
-    if (g_WorldActiveLight != NULL && x < WORLD_WIDTH >> CHUNK_SHIFT && z < WORLD_HEIGHT >> CHUNK_SHIFT) {
+    if (g_WorldActiveLight != NULL && x < CHUNK_COLUMNS && z < CHUNK_ROWS) {
         g_WorldActiveLight->position.vx &= CHUNK_SIZE - 1;
         g_WorldActiveLight->position.vz &= CHUNK_SIZE - 1;
         g_WorldActiveLight->position.vx |= x << CHUNK_SHIFT;
@@ -55,7 +56,7 @@ void WmSetActivePointCoordsInMesh(s32 x, s32 z) {
     }
 }
 
-void WmSetActivePointColour(u8 r, u8 g, u8 b) {
+void WmSetActivePointColour(s32 r, s32 g, s32 b) {
     if (g_WorldActiveLight != NULL) {
         g_WorldActiveLight->color.r = r;
         g_WorldActiveLight->color.g = g;
@@ -75,7 +76,7 @@ void WorldLightSetRadius(s32 distance) {
     }
 }
 
-void WmSetActivePointSkyColour(u8 r, u8 g, u8 b) {
+void WmSetActivePointSkyColour(s32 r, s32 g, s32 b) {
     if (g_WorldActiveLight != NULL) {
         g_WorldActiveLight->skyTop.r = r;
         g_WorldActiveLight->skyTop.g = g;
@@ -83,7 +84,7 @@ void WmSetActivePointSkyColour(u8 r, u8 g, u8 b) {
     }
 }
 
-void WorldLightSetSkyBottom(u8 r, u8 g, u8 b) {
+void WorldLightSetSkyBottom(s32 r, s32 g, s32 b) {
     if (g_WorldActiveLight != NULL) {
         g_WorldActiveLight->skyBottom.r = r;
         g_WorldActiveLight->skyBottom.g = g;

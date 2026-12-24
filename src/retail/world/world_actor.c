@@ -4,13 +4,13 @@
 #define FALL_FRAMES 30
 #define FALL_HEIGHT 50
 #define NUM_ACTORS 16
-// The wild one, the one of the player and two more
-#define IS_CHOCOBO(model) ((model) == MODEL_WILD_CHOCOBO || (model) == MODEL_CHOCOBO || (model) == 41 || (model) == 42)
+#define IS_CHOCOBO(model)                                                                                              \
+    ((model) == MODEL_WILD_CHOCOBO || (model) == MODEL_CHOCOBO || (model) == MODEL_FIRST_CHOCOBO ||                    \
+     (model) == MODEL_SECOND_CHOCOBO)
 
 extern WorldActor g_WorldActorPool[NUM_ACTORS];
 extern WorldActor* g_WorldFreeActors;
 extern WorldActor g_WorldPropellers; // of the Highwind
-extern s32 g_WorldBlockData;
 extern s32 g_WorldFallFrames;
 extern s32 g_WorldFloatDepth; // of a chocobo in the water
 
@@ -20,7 +20,8 @@ void WmLoopCoordsAroundWorld(VECTOR* position);
 void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
 void WmSetCalculateAllPartsLighting(FieldModel* model);
 
-s32 WmReserveMapBuffer(s16 slot) {
+// Forgets the blocks from slot on and returns their memory
+u8* WmReserveMapBuffer(s16 slot) {
     WorldBlock* block;
     WorldBlock* last;
     WorldBlock* previous;
@@ -199,7 +200,7 @@ void WmUnlinkEntityFromAll(WorldActor* actor) {
         other->next = NULL;
     }
     model = WmGetModelDataByModelId(actor->model);
-    if (model != NULL && (s8)model->kawaiType == KAWAI_WATER) {
+    if (model != NULL && (s8)model->kawaiType == KAWAI_CLIP_PLANE) {
         WmSetCalculateAllPartsLighting(model);
         actor->kawaiType = KAWAI_NONE;
     }
@@ -215,9 +216,11 @@ void WmInsertStructInEntityStructList(WorldActor* actor) {
     }
 }
 
-s32 WorldHasVehicles(void) {
+// Is there a member of the party besides the leader, or one of the two chocobos that came with them?
+s32 WorldHasMembers(void) {
     WorldActor* actor;
-    for (actor = g_WorldActors; actor != NULL && actor->model < NUM_VEHICLE_MODELS; actor = actor->next)
+
+    for (actor = g_WorldActors; actor != NULL && actor->model < MODEL_MEMBERS; actor = actor->next)
         ;
     return actor != NULL;
 }
@@ -360,15 +363,17 @@ s32 WmGetModelIdFromPcEntity(void) { return g_WorldPlayer != NULL ? g_WorldPlaye
 WorldActor* WmGetActiveEntity(s32 model) { return g_WorldActiveActor; }
 
 s32 WmIsPcEntityModelInMask(s32 mask) {
-    return g_WorldPlayer != NULL && g_WorldPlayer->model < 32 ? (mask >> g_WorldPlayer->model) & 1 : 0;
+    return g_WorldPlayer != NULL && g_WorldPlayer->model < NUM_MAP_MODELS ? (mask >> g_WorldPlayer->model) & 1 : 0;
 }
 
 // Never called
 s32 WmIsActiveEntityModelInMask(s32 mask) {
-    return g_WorldActiveActor != NULL && g_WorldActiveActor->model < 32 ? (mask >> g_WorldActiveActor->model) & 1 : 0;
+    return g_WorldActiveActor != NULL && g_WorldActiveActor->model < NUM_MAP_MODELS
+               ? (mask >> g_WorldActiveActor->model) & 1
+               : 0;
 }
 
-s32 WmIsModelIdInMask(s32 mask, u8 model) { return model >= 32 ? 0 : (mask >> model) & 1; }
+s32 WmIsModelIdInMask(s32 mask, u8 model) { return model >= NUM_MAP_MODELS ? 0 : (mask >> model) & 1; }
 
 s32 WorldIsPlayerOnChocobo(void) {
     s32 isChocobo;
@@ -565,14 +570,14 @@ s32 WorldActorIsMoving(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldAc
 
 s32 WmIsPcEntityMoving(void) { return g_WorldPlayer == NULL ? 0 : g_WorldPlayer->flags & ACTOR_MOVED; }
 
-void WorldPlayerSetFlying(s32 hidden) {
+void WorldPlayerSetFlying(s32 flies) {
     u8 flags;
     WorldActor* player;
 
     player = g_WorldPlayer;
 
     if (player != NULL) {
-        if (hidden) {
+        if (flies) {
             flags = player->flags | ACTOR_FLIES;
         } else {
             flags = player->flags & ~ACTOR_FLIES;
@@ -638,7 +643,7 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
     case MODEL_SUBMARINE:
         return -240;
     case MODEL_CHOCOBO:
-        if ((terrain >= 3 && terrain <= 6) || terrain == 26) {
+        if ((terrain >= TERRAIN_SEA && terrain <= 6) || terrain == 26) {
             if (g_WorldPlayer->flags & ACTOR_MOVED) {
                 if (g_WorldFloatDepth >= 0) {
                     return g_WorldFloatDepth;
@@ -659,11 +664,11 @@ s32 WmGetModelYOffset(s32 walkmesh, s32 model) {
         }
         g_WorldFloatDepth = 0;
         break;
-    case TERRAIN_JUNGLE:
+    case MODEL_NEVER_SINKS:
         return 0;
     }
-    if (terrain != TERRAIN_GRASS && terrain != TERRAIN_JUNGLE) {
-        if (terrain == 4 || terrain == TERRAIN_CANYON) {
+    if (terrain != TERRAIN_FOREST && terrain != TERRAIN_JUNGLE) {
+        if (terrain == 4 || terrain == TERRAIN_MARSH) {
             return -64;
         }
         return 0;
@@ -699,7 +704,7 @@ void WmSetPcEntityPosAndAltPos(VECTOR* position) {
     }
 }
 
-// Moves the player. Near a bridge or a beach the height changes step by step, at a growing speed
+// Moves the player. In a forest and for FALL_FRAMES moves after it the height changes step by step, at a growing speed
 void WorldPlayerSetPosition(VECTOR* position) {
     s32 terrain;
     s32 height;
@@ -708,7 +713,7 @@ void WorldPlayerSetPosition(VECTOR* position) {
 
     terrain = WmGetPcEntityTerrainId();
     WmSetActorPos(g_WorldPlayer, position);
-    if (terrain == 1 || terrain == 25) {
+    if (terrain == TERRAIN_FOREST || terrain == TERRAIN_JUNGLE) {
         g_WorldFallFrames = FALL_FRAMES;
     } else if (terrain == 2 || terrain == 12) {
         g_WorldFallFrames = 0;

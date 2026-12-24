@@ -5,8 +5,6 @@
 #include "field/field_private.h"
 #include <field/field_opcodes.h>
 
-#define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
-
 static void FieldEventOpcodeCycle(void);
 static void FieldUpdateAnimationState(void);
 static void FieldInitDefaultValues(void);
@@ -322,7 +320,7 @@ static void FieldInitDefaultValues(void) {
     }
     g_EntityForSplitJoin = NO_ENTITY;
     g_PosCursorDisabled = 0;
-    Savemap.memory_bank_1[MENU_LOCKS] |= 3; // Locks PHS and save menus
+    Savemap.memory_bank_1[BANK1_MENU_LOCKED_HI] |= 3; // Locks PHS and save menus
 }
 
 static void FieldEventRunInit(void) {
@@ -350,7 +348,7 @@ static void FieldEventRunInit(void) {
         while ((g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]]) != 0) {
             g_FieldOpcodes[g_FieldCurrentOpcode]();
         }
-        // Advance PC to the start of the next script.
+        // The main script goes on behind the RET.
         g_FieldScriptPC[g_CurrentEntity]++;
     }
     g_CurrentEntity = 0;
@@ -686,11 +684,11 @@ static void ResetPositionCursorPrimitives(void) {
     setSemiTrans(&g_PosCursorPrims[1], 0);
     setShadeTex(&g_PosCursorPrims[0], 1);
     setShadeTex(&g_PosCursorPrims[1], 1);
-    tpage = getTPage(0, 0, 960, 256);
+    tpage = getTPage(0, 0, MENU_TPAGE_X, MENU_TPAGE_Y);
     g_PosCursorPrims[1].tpage = tpage;
     g_PosCursorPrims[0].tpage = tpage;
-    g_PosCursorPrims[1].clut = getClut(256, 481);
-    g_PosCursorPrims[0].clut = getClut(256, 481);
+    g_PosCursorPrims[1].clut = getClut(MENU_CLUT_X, MENU_CLUT_Y + 1);
+    g_PosCursorPrims[0].clut = getClut(MENU_CLUT_X, MENU_CLUT_Y + 1);
     g_PosCursorPrims[0].r0 = 0;
     g_PosCursorPrims[1].r0 = 0;
     g_PosCursorPrims[0].g0 = 0;

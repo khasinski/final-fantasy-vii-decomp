@@ -1697,14 +1697,16 @@ static void SysMenuDrawMainMenu(s32 frame) {
 #if defined(RETAIL_PAL_ES)
     // The Spanish clock omits seconds.
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 45, 172, SysGetHoursFromSeconds(Savemap.time), 2, COLOR_WHITE);
-    SysMenuDrawSingleFontLetter(x + 58, 173, 213, Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
+    SysMenuDrawSingleFontLetter(x + 58, 173, FONT_COLON,
+                                Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(x + 64, 172, SysGetMinutesFromSeconds(Savemap.time), 2, COLOR_WHITE);
 #else
     SysMenuDrawDigitsWithoutLeadingZeroes(x + 31, 172, SysGetHoursFromSeconds(Savemap.time), 2, COLOR_WHITE);
-    SysMenuDrawSingleFontLetter(x + 44, 173, 213, Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
+    SysMenuDrawSingleFontLetter(x + 44, 173, FONT_COLON,
+                                Savemap.game_timer_fraction >= 0x8000 ? COLOR_GREY : COLOR_WHITE);
     SysMenuDrawDigitsWithLeadingZeroes(x + 50, 172, SysGetMinutesFromSeconds(Savemap.time), 2, COLOR_WHITE);
 #ifdef MENU_LOCALIZED
-    SysMenuDrawSingleFontLetter(x + 62, 173, 213, COLOR_WHITE);
+    SysMenuDrawSingleFontLetter(x + 62, 173, FONT_COLON, COLOR_WHITE);
 #endif
     SysMenuDrawDigitsWithLeadingZeroes(x + 67, 172, SysGetSecondsFromSeconds(Savemap.time), 2, COLOR_WHITE);
 #endif
@@ -2001,7 +2003,7 @@ void SysMenuTestLauncher(void) {
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 6; j++) {
                 last = MAX_INVENTORY_COUNT - 1 - i * 6;
-                Savemap.inventory[last - j] = ITEM_ENTRY(MAX_INVENTORY_STACK, j + ITEM_POWER_SOURCE);
+                Savemap.inventory[last - j] = INV_ENTRY(MAX_INVENTORY_STACK, j + ITEM_POWER_SOURCE);
             }
         }
         HandleSaveMenu();
@@ -2020,7 +2022,7 @@ void SysMenuTestLauncher(void) {
 }
 
 // Takes a number of one item out of the inventory. Returns the entry taken, or
-// ITEM_EMPTY if there is none
+// INV_EMPTY if there is none
 u16 SysMenuRemoveItem(u16 item) {
     s32 id;
     u16 ret;
@@ -2029,19 +2031,19 @@ u16 SysMenuRemoveItem(u16 item) {
     u16 entry;
     s32 have;
 
-    id = ITEM_ID(item);
-    ret = ITEM_EMPTY;
-    count = ITEM_COUNT(item);
+    id = INV_ID(item);
+    ret = INV_EMPTY;
+    count = INV_COUNT(item);
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         entry = Savemap.inventory[i];
-        if (entry != ITEM_EMPTY && id == ITEM_ID(entry)) {
-            have = ITEM_COUNT(entry);
+        if (entry != INV_EMPTY && id == INV_ID(entry)) {
+            have = INV_COUNT(entry);
             if (count < have) {
-                ret = ITEM_ENTRY(count, item);
-                Savemap.inventory[i] = ITEM_ENTRY(have - count, id);
+                ret = INV_ENTRY(count, item);
+                Savemap.inventory[i] = INV_ENTRY(have - count, id);
             } else {
                 ret = entry;
-                Savemap.inventory[i] = ITEM_EMPTY;
+                Savemap.inventory[i] = INV_EMPTY;
             }
             return ret;
         }
@@ -2049,17 +2051,17 @@ u16 SysMenuRemoveItem(u16 item) {
     return ret;
 }
 
-// Returns the inventory entry of an item, or ITEM_EMPTY
+// Returns the inventory entry of an item, or INV_EMPTY
 u16 SysMenuSearchItem(s32 item) {
     u16 ret;
     s32 i;
     u16 entry;
 
-    item = ITEM_ID(item);
-    ret = ITEM_EMPTY;
+    item = INV_ID(item);
+    ret = INV_EMPTY;
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         entry = Savemap.inventory[i];
-        if (entry != ITEM_EMPTY && item == ITEM_ID(entry)) {
+        if (entry != INV_EMPTY && item == INV_ID(entry)) {
             return entry;
         }
     }
@@ -2069,24 +2071,24 @@ u16 SysMenuSearchItem(s32 item) {
 static void SysMenuPlaySfx19F(void) { SysMenuSound(SFX_19F); } // unused in the original
 
 void SysMenuAddItem(u16 item) {
-    s32 id = ITEM_ID(item);
-    s32 count = ITEM_COUNT(item);
+    s32 id = INV_ID(item);
+    s32 count = INV_COUNT(item);
     s32 i;
     u16 entry;
 
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
         entry = Savemap.inventory[i];
-        if (entry != ITEM_EMPTY && id == ITEM_ID(entry)) {
-            count += ITEM_COUNT(entry);
+        if (entry != INV_EMPTY && id == INV_ID(entry)) {
+            count += INV_COUNT(entry);
             if (count > MAX_INVENTORY_STACK) {
                 count = MAX_INVENTORY_STACK;
             }
-            Savemap.inventory[i] = ITEM_ENTRY(count, id);
+            Savemap.inventory[i] = INV_ENTRY(count, id);
             return;
         }
     }
     for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
-        if (Savemap.inventory[i] == ITEM_EMPTY) {
+        if (Savemap.inventory[i] == INV_EMPTY) {
             Savemap.inventory[i] = item;
             return;
         }
