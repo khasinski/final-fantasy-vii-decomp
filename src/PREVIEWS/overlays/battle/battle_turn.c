@@ -1,6 +1,8 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 #include "battle/battle_private.h"
 
+s32 BattleCheckActionBlocked(void);
+
 // g_BattleBacklogState
 #define BACKLOG_RUNNING 1 // a turn is being carried out
 #define BACKLOG_WAITING 2 // and another one is waiting
@@ -1754,6 +1756,7 @@ void BattleProcessUnitKilled(s32 attackerSlot, s32 victimSlot, s32 byTimer) {
         if ((g_BattleWork.nextOrderToAssign[PRIORITY_REACTION] != nextAssignedOrder) || (byTimer != 0)) {
             if (!(g_BattleState.combatant[victimSlot].stateFlags & UNIT_DEATH_IMMUNE)) {
                 g_BattleState.scriptTargetMask = 1 << victimSlot;
+                // The original has no declaration here either: the slot is passed without a conversion to s16
                 BattleQueueOpcodeAction(victimSlot, CMD_KO, 0);
             }
             clearKillMark = 1;

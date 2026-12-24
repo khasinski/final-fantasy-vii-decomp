@@ -448,4 +448,59 @@ void BattleBannerSetMessage(s16 stringId);
 void BattleDrawCountdownTimer(OT_TYPE* ot, s32 x, s32 y, s32 seconds);
 void BattleHandicapApply(void);
 
+void BattleDrawEnemyMarker(s32 unit);        // retail only
+s32 BattleOtherPartyPromptAnswerWidth(void); // translations only
+
+// Functions of the widgets, see g_BattleMenuWidgetInit
+void BattleMenuManipulateInit(void);
+void BattleMenuManipulateUpdate(void);
+void BattleMenuManipulateClose(void);
+void BattleMenuNullInit(void);
+void BattleMenuNullClose(void);
+void BattleMenuNullUpdate(void);
+void BattleMenuTargetStatusInit(void);
+void BattleMenuTargetStatusUpdate(void);
+void BattleMenuTargetStatusClose(void);
+void BattleMenuStatusInit(void);
+void BattleMenuStatusUpdate(void);
+void BattleMenuStatusClose(void);
+void BattleMenuCoinInit(void);
+void BattleMenuCoinUpdate(void);
+void BattleMenuCoinClose(void);
+void BattleMenuCommandInit(void);
+void BattleMenuCommandUpdate(void);
+void BattleMenuCommandClose(void);
+void BattleMenuItemInit(void);
+void BattleMenuItemUpdate(void);
+void BattleMenuItemClose(void);
+void BattleMenuMagicInit(void);
+void BattleMenuMagicUpdate(void);
+void BattleMenuMagicClose(void);
+void BattleMenuChangeInit(void);
+void BattleMenuChangeUpdate(void);
+void BattleMenuChangeClose(void);
+void BattleMenuDefendInit(void);
+void BattleMenuDefendUpdate(void);
+void BattleMenuDefendClose(void);
+void BattleMenuSummonInit(void);
+void BattleMenuSummonUpdate(void);
+void BattleMenuSummonClose(void);
+void BattleMenuEnemySkillInit(void);
+void BattleMenuEnemySkillUpdate(void);
+void BattleMenuEnemySkillClose(void);
+void BattleMenuLimitInit(void);
+void BattleMenuLimitUpdate(void);
+void BattleMenuLimitClose(void);
+void BattleMenuTifaSlotsInit(void);
+void BattleMenuTifaSlotsUpdate(void);
+void BattleMenuTifaSlotsClose(void);
+void BattleMenuCaitSithSlotsInit(void);
+void BattleMenuCaitSithSlotsUpdate(void);
+void BattleMenuCaitSithSlotsClose(void);
+void BattleMenuHandicapInit(void);
+void BattleMenuHandicapUpdate(void);
+void BattleMenuHandicapClose(void);
+void BattleMenuOtherPartyPromptInit(void);
+void BattleMenuOtherPartyPromptUpdate(void);
+
 #endif

@@ -34,63 +34,9 @@
 #define ITEM_AT_CURSOR items[table->column + table->row * 2 + table->rowOffset * 2]
 #endif
 
-
-void BattleDrawEnemyMarker(s32 unit);
-s32 BattleOtherPartyPromptAnswerWidth(void);
-
 extern u8 g_BattleGilText[]; // of the translation
 
 static void BattleMenuWidgetClose(s16 id);
-void BattleMenuManipulateInit(void);
-void BattleMenuManipulateUpdate(void);
-void BattleMenuManipulateClose(void);
-void BattleMenuNullInit(void);
-void BattleMenuNullClose(void);
-void BattleMenuNullUpdate(void);
-void BattleMenuTargetStatusInit(void);
-void BattleMenuTargetStatusUpdate(void);
-void BattleMenuTargetStatusClose(void);
-void BattleMenuStatusInit(void);
-void BattleMenuStatusUpdate(void);
-void BattleMenuStatusClose(void);
-void BattleMenuCoinInit(void);
-void BattleMenuCoinUpdate(void);
-void BattleMenuCoinClose(void);
-void BattleMenuCommandInit(void);
-void BattleMenuCommandUpdate(void);
-void BattleMenuCommandClose(void);
-void BattleMenuItemInit(void);
-void BattleMenuItemUpdate(void);
-void BattleMenuItemClose(void);
-void BattleMenuMagicInit(void);
-void BattleMenuMagicUpdate(void);
-void BattleMenuMagicClose(void);
-void BattleMenuChangeInit(void);
-void BattleMenuChangeUpdate(void);
-void BattleMenuChangeClose(void);
-void BattleMenuDefendInit(void);
-void BattleMenuDefendUpdate(void);
-void BattleMenuDefendClose(void);
-void BattleMenuSummonInit(void);
-void BattleMenuSummonUpdate(void);
-void BattleMenuSummonClose(void);
-void BattleMenuEnemySkillInit(void);
-void BattleMenuEnemySkillUpdate(void);
-void BattleMenuEnemySkillClose(void);
-void BattleMenuLimitInit(void);
-void BattleMenuLimitUpdate(void);
-void BattleMenuLimitClose(void);
-void BattleMenuTifaSlotsInit(void);
-void BattleMenuTifaSlotsUpdate(void);
-void BattleMenuTifaSlotsClose(void);
-void BattleMenuCaitSithSlotsInit(void);
-void BattleMenuCaitSithSlotsUpdate(void);
-void BattleMenuCaitSithSlotsClose(void);
-void BattleMenuHandicapInit(void);
-void BattleMenuHandicapUpdate(void);
-void BattleMenuHandicapClose(void);
-void BattleMenuOtherPartyPromptInit(void);
-void BattleMenuOtherPartyPromptUpdate(void);
 
 u8 g_BattleItemListDirty;
 u8 g_BattleMenuPartySlot;
@@ -1650,7 +1596,8 @@ void BattleBannerUpdate(OT_TYPE* ot) {
                         g_BattleBannerText = SysKernGetString(TEXT_BATTLE, BATTLE_TEXT_ALL_ALLIES, TEXT_NAME);
                     }
                 } else if (g_BattleTargetCursorUnit >= NUM_PARTY) {
-                    g_BattleBannerText = SysKernGetString(TEXT_ENEMY_NAME, g_BattleTargetCursorUnit - START_ENEMY, TEXT_NAME);
+                    g_BattleBannerText =
+                        SysKernGetString(TEXT_ENEMY_NAME, g_BattleTargetCursorUnit - START_ENEMY, TEXT_NAME);
                 } else {
                     g_BattleBannerText =
                         Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_BattleTargetCursorUnit]]].name;
@@ -1945,10 +1892,12 @@ static s32 BattleMenuConfirmAction(void) {
         case SETUP_SIDE_ATTACK_2:
         case SETUP_SIDE_ATTACK_3:
             BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId,
-                                     (g_BattleData.unitZoneMask[g_BattleTargetZone] & ALLY_TEAM_MASK) & g_BattleTargetMask);
+                                     (g_BattleData.unitZoneMask[g_BattleTargetZone] & ALLY_TEAM_MASK) &
+                                         g_BattleTargetMask);
             break;
         default:
-            BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId, g_BattleTargetMask & ALLY_TEAM_MASK);
+            BattleQueuePendingAction(unit, g_BattleMenuCommandId, g_BattleMenuActionId,
+                                     g_BattleTargetMask & ALLY_TEAM_MASK);
             break;
         }
         break;
