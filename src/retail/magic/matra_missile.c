@@ -17,8 +17,8 @@ void MagicDrawBlast(void) {
     }
 }
 
-// One missile: it leaves the caster to a random side in an arc, aims at its target and homes in with a swing, and drags
-// a tube behind it.
+// One missile: it leaves the caster to a random side in an arc, aims at a random point about its target and homes in
+// with a swing, and drags a tube behind it.
 void MagicUpdateMissile(void) {
     MagicMatraEffect* effect = CURRENT_EFFECT;
     MagicTubeWork* work = TUBE_WORK;
@@ -33,7 +33,7 @@ void MagicUpdateMissile(void) {
     VECTOR unused3; // the original reserves this space
     MATRIX matrix;
     s16 state;
-    s32 moved;
+    s32 moved; // then the number of pieces of the tube
     s32 write; // or an angle, or a distance
     s32 read;  // or the present swing
     s32 n;
@@ -118,8 +118,8 @@ void MagicUpdateMissile(void) {
         missile->speed = frame;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         if (effect->pos.vy) {
-            // The original takes the pan before it sets the position.
-            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), SFX_RAGE_BOMBER);
+            // Original bug: takes the pan before the position is set
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
         }
         child->pos = missile->hit;
         child->size = (missile->goal.pad << 12) / 300;

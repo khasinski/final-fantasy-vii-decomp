@@ -2,7 +2,7 @@
 #include "effect.h"
 
 #define CHARGE_FRAMES 22
-#define BURST_FRAMES 7
+#define BURST_FRAMES 7 // only the first three throw sprites
 #define SPARK_FLIGHT_FRAMES 8
 
 typedef struct {
@@ -25,7 +25,8 @@ extern VECTOR g_MagicHaloScale;
 extern SpriteRenderDesc g_MagicSpark;
 extern SpriteRenderDesc g_MagicBurst;
 
-// The ball that grows at the tip of the weapon, and its halo.
+// The ball that grows at the caster's gun, and its halo: the same model again, larger, translucent and turning the
+// other way.
 void MagicDrawBall(void) {
     MagicBreakEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -65,7 +66,7 @@ void MagicDrawBall(void) {
     }
 }
 
-// Sparks fly into the ball.
+// A spark drawn towards the ball.
 void MagicDrawSpark(void) {
     MagicBreakEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -89,7 +90,7 @@ void MagicDrawSpark(void) {
     }
 }
 
-// The same sprites burst from the target.
+// The same sprites burst from the target, away from the caster.
 void MagicDrawBurst(void) {
     MagicBreakEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -136,7 +137,7 @@ void MagicUpdatePair(void) {
     }
     frame = effect->frame;
     if (frame < 0) {
-        // the second one of the pair waits
+        // would wait, but nothing starts it below 0
     } else if (frame < CHARGE_FRAMES) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
@@ -145,7 +146,7 @@ void MagicUpdatePair(void) {
             BattleAkaoCommand(
                 AKAO_PLAY_SOUND, BattlePositionToStereoPan(MODEL_POS(effect->caster)), 0x28);
         }
-        if (frame < 14) {
+        if (frame < CHARGE_FRAMES - SPARK_FLIGHT_FRAMES) {
             BattleComputeRelativeMatrix(
                 &g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m, &weapon);
             for (i = 0; i < 2; i++) {
@@ -156,6 +157,7 @@ void MagicUpdatePair(void) {
                 rotation.vy = (rand() & 0x3FF) - 0x200;
                 rotation.vz = 0;
                 RotMatrixYXZ(&rotation, &matrix);
+                // Original bug: the ball is at (0, 0, -180), the sparks gather beside it.
                 matrix.t[0] = matrix.t[1] = matrix.t[2] = -180;
                 CompMatrix(&weapon, &matrix, &matrix);
                 SetRotMatrix(&matrix);

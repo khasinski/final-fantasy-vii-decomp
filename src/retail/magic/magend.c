@@ -18,7 +18,7 @@ extern s16 g_MagicDone;
 extern SpriteRenderDesc g_MagicDrop;
 extern SVECTOR g_MagicDropSpeed;
 
-// Falls to the ground, and goes when the effect is over.
+// A small ball of light: rises, falls to the ground, and goes at the latest when the effect is over.
 void MagicDrawDrop(void) {
     MagicMagendEffect* effect = CURRENT_EFFECT;
 
@@ -36,7 +36,7 @@ void MagicDrawDrop(void) {
     }
 }
 
-// A drop flies up from the caster in every frame.
+// A drop flies up from the caster in every frame, always towards +Z, wherever the target is.
 void MagicUpdateDrops(void) {
     MagicMagendEffect* effect = CURRENT_EFFECT;
     MagicMagendEffect* child;
