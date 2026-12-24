@@ -13660,6 +13660,102 @@
         "Lzc": "0x8003b98c",
         "csqrt_1": "0x80039bb8"
       }
+    },
+    "src/retail/main/psxsdk/libpress/libpress.c": {
+      "groups": [
+        {
+          "addresses": {
+            ".text": "0x80041e08",
+            "MDEC_reset": "0x8004205c",
+            "ResetCallback": "0x8003cf8c",
+            "mdec_coef": "0x800519a0",
+            "mdec_iq": "0x8005191c",
+            "MDEC_in": "0x80042164",
+            "DMACallback": "0x8003cfec",
+            "MDEC_out": "0x800421f8",
+            "MDEC_in_sync": "0x80042288",
+            "MDEC_out_sync": "0x80042320"
+          },
+          "functions": {
+            "DecDCTReset": [
+              0,
+              56
+            ],
+            "DecDCTGetEnv": [
+              56,
+              140
+            ],
+            "DecDCTPutEnv": [
+              196,
+              96
+            ],
+            "DecDCTin": [
+              304,
+              124
+            ],
+            "DecDCTinCallback": [
+              524,
+              36
+            ],
+            "DecDCToutCallback": [
+              560,
+              36
+            ],
+            "DecDCTBufSize": [
+              292,
+              12
+            ],
+            "DecDCTout": [
+              428,
+              32
+            ],
+            "DecDCTinSync": [
+              460,
+              32
+            ],
+            "DecDCToutSync": [
+              492,
+              32
+            ]
+          }
+        },
+        {
+          "addresses": {
+            ".text": "0x80041f10",
+            "MDEC_in_sync": "0x80042288",
+            "mdec0": "0x80051a54",
+            "mdec_d0_bcr": "0x80051a28",
+            "mdec_d0_chcr": "0x80051a2c",
+            "mdec_d0_madr": "0x80051a24",
+            "mdec_d_pcr": "0x80051a5c",
+            "MDEC_out_sync": "0x80042320",
+            "mdec_d1_bcr": "0x80051a34",
+            "mdec_d1_chcr": "0x80051a38",
+            "mdec_d1_madr": "0x80051a30",
+            ".rodata": "0x80010b2c",
+            "mdec1": "0x80051a58",
+            "timeout": "0x800423b8"
+          },
+          "functions": {
+            "MDEC_in": [
+              596,
+              148
+            ],
+            "MDEC_out": [
+              744,
+              144
+            ],
+            "MDEC_in_sync": [
+              888,
+              152
+            ],
+            "MDEC_out_sync": [
+              1040,
+              152
+            ]
+          }
+        }
+      ]
     }
   },
   "effects": {
