@@ -87,8 +87,7 @@ segments:
       - [0x15F4, .rodata, ../../retail/main/psxsdk/libcd/event]
       - [0x160C, .rodata, ../../retail/main/psxsdk/libcd/c_011]
       - [0x1624, .rodata, ../../retail/main/psxsdk/libpress/libpress]
-      - [0x16D0, rodata, rodata_80010ED0]
-      - [0x1704, .rodata, ../../retail/main/psxsdk/libgpu/sys]
+      - [0x16D0, .rodata, ../../retail/main/psxsdk/libgpu/sys]
       - [0x18E8, .rodata, ../../retail/main/psxsdk/libgpu/prim]
       - [0x19B8, .rodata, ../../retail/main/psxsdk/libgpu/tmd]
       - [0x1AF0, rodata, rodata_800112F0]
@@ -260,8 +259,7 @@ segments:
       - [0x2FFE4, data, psxsdk_8003F7E4]
       - [0x2FFF4, .data, ../../retail/main/psxsdk/libcd/c_011]
       - [0x30040, data, psxsdk_8003F840]
-      - [0x412A0, .data, ../../retail/main/psxsdk/libgpu/sys]
-      - [0x41320, data, psxsdk_80050B20]
+      - [0x41258, .data, ../../retail/main/psxsdk/libgpu/sys]
       - [0x413C0, .data, ../../retail/main/psxsdk/libetc/vmode]
       - [0x413C4, data, psxsdk_80050BC4]
       - [0x414A0, .sdata, swirl]
@@ -298,6 +296,7 @@ segments:
       - { type: .bss, vram: 0x8005B564, name: ../../retail/main/psxsdk/libcd/bios }
       - { type: .bss, vram: 0x8005B588, name: ../../retail/main/psxsdk/libcd/c_011 }
       - { type: .bss, vram: 0x8005B58C, name: ../../retail/main/psxsdk/libcd/c_004 }
-      - { type: bss, vram: 0x8005B594, name: psxsdk_8005B594 }
+      - { type: .bss, vram: 0x8005B594, name: ../../retail/main/psxsdk/libgpu/sys }
+      - { type: bss, vram: 0x8005B6D4, name: psxsdk_8005B6D4 }
 
   - [0x41574]

@@ -93,8 +93,7 @@ segments:
       - [0x12E4, .rodata, ../../retail/main/psxsdk/libcd/cdread]
       - [0x1328, .rodata, ../../retail/main/psxsdk/libpress/libpress]
       - [0x13D4, .rodata, ../../retail/main/psxsdk/libc2/sprintf]
-      - [0x14B0, rodata, rodata_80010CB0]
-      - [0x14E4, .rodata, ../../retail/main/psxsdk/libgpu/sys]
+      - [0x14B0, .rodata, ../../retail/main/psxsdk/libgpu/sys]
       - [0x16C8, .rodata, ../../retail/main/psxsdk/libgpu/prim]
       - [0x1798, .rodata, ../../retail/main/psxsdk/libgpu/tmd]
       - [0x18D0, asm, psxsdk/2mbyte]
@@ -300,9 +299,8 @@ segments:
       - [0x531FC, .data, ../../retail/main/psxsdk/libapi/counter]
       - [0x53214, data, psxsdk_80062A14]
       - [0x53220, .data, ../../retail/main/psxsdk/libetc/vmode]
-      - [0x53224, data, psxsdk_80062A24]
-      - [0x5326C, .data, ../../retail/main/psxsdk/libgpu/sys]
-      - [0x532EC, data, psxsdk_80062AEC]
+      - [0x53224, .data, ../../retail/main/psxsdk/libgpu/sys]
+      - [0x5338C, data, psxsdk_80062B8C]
       - [0x533B0, .sdata, swirl]
       - [0x533B8, .sdata, btlrand]
       - [0x533BC, .sdata, kernel]
@@ -335,6 +333,7 @@ segments:
       - { type: .bss, vram: 0x8006E9A0, name: ../../retail/main/psxsdk/libcd/iso9660 }
       - { type: .bss, vram: 0x80070DA0, name: ../../retail/main/psxsdk/libcd/c_004 }
       - { type: .bss, vram: 0x80070DA8, name: ../../retail/main/psxsdk/libcd/c_011 }
-      - { type: bss, vram: 0x80070DAC, name: psxsdk }
+      - { type: .bss, vram: 0x80070DAC, name: ../../retail/main/psxsdk/libgpu/sys }
+      - { type: bss, vram: 0x80070EEC, name: psxsdk_80070EEC }
 
   - [0x5347C]
