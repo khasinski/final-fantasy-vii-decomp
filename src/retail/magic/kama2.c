@@ -12,7 +12,8 @@
 #define HIT_FRAME 17
 #define ATTACK_FRAMES 40
 
-// The sickles fly in a circle from the caster to the target and back, every other one the other way round.
+// The sickles fly in a circle from the caster to the target and back. Of several every other one goes the other way
+// round.
 void MagicUpdatePath(void) {
     MagicSickleEffect* effect = CURRENT_EFFECT;
     MagicSickleEffect* child;
@@ -47,6 +48,7 @@ void MagicUpdatePath(void) {
         }
     }
     if (effect->frame == HIT_FRAME) {
+        // Original bug, also below: g_BattleHitActor instead of the target, wrong if several units are hit
         BattleSpawnFloatingIconScaled(g_BattleHitActor, 9, ICON_SCALE);
         BattleQueueTargetImpact(effect->target);
     }

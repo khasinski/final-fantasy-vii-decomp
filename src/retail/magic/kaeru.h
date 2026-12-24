@@ -11,7 +11,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 radius; // of the smoke. Of the circle of notes: the scale of a note
-    s16 width;  // of the smoke. Of the circle of notes: its radius
+    s16 width;  // of the smoke. Of the circle of notes: four times the way a note moves outwards in a frame
     s16 height;
     s16 pad12;
     s16 scale; // of the puffs

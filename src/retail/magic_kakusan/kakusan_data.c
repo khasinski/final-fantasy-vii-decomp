@@ -22,14 +22,14 @@ static SPRITE_ANIM(3) s_GlowAnim = {
     },
 };
 
-// g_MagicWaveFrameCount is its number of frames.
+// g_MagicLineFrameCount is its number of frames.
 static struct {
     s32 mark;
     s32 frameCount;
     SPRITE_FRAME_OF(3) frame0;
     SPRITE_FRAME_OF(4) frame1to2[2];
     SPRITE_FRAME_OF(3) frame3to5[3];
-} s_WaveAnim = {
+} s_LineAnim = {
     SPRITE_ANIM_MARK, 6,
     {0, 3, {
         SPRITE_QUAD(SPRITE_TRANS, 0, -16, 0, 64, PAGE(1, 896, 0), PALETTE(0), 64, 64, 32, 32),
@@ -69,7 +69,7 @@ static struct {
     },
 };
 
-SPRITE_ANIM(16) g_MagicLongRay = {
+SPRITE_ANIM(16) g_MagicShortDashes = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -8, 0, 0, 0, PAGE(1, 960, 0), PALETTE(2), 16, 16, 32, 32),
         SPRITE_FRAME(SPRITE_TRANS, -8, 0, 16, 0, PAGE(1, 960, 0), PALETTE(2), 16, 16, 64, 64),
@@ -90,7 +90,7 @@ SPRITE_ANIM(16) g_MagicLongRay = {
     },
 };
 
-SPRITE_ANIM(8) g_MagicShortRay = {
+SPRITE_ANIM(8) g_MagicLongDashes = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_FRAME(SPRITE_TRANS, -8, 0, 64, 0, PAGE(1, 960, 0), PALETTE(3), 16, 16, 80, 80),
         SPRITE_FRAME(SPRITE_TRANS, -8, 0, 80, 0, PAGE(1, 960, 0), PALETTE(3), 16, 16, 80, 80),
@@ -117,9 +117,9 @@ SpriteRenderDesc g_MagicRay = {NULL, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicRayScale = {0x1000, 0x1000, 0x1000};
 // The pictures of a ray by its age. They count from 1, so the first picture is never seen, and the last
 // number is past the end: it falls on the mark of the next animation, which draws nothing.
-static s16 s_LongRaySteps[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 15, 16};
-static s16 s_ShortRaySteps[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
-s16* g_MagicRaySteps[2] = {s_LongRaySteps, s_ShortRaySteps};
+static s16 s_ShortDashSteps[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 15, 16};
+static s16 s_LongDashSteps[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
+s16* g_MagicRaySteps[2] = {s_ShortDashSteps, s_LongDashSteps};
 SpriteRenderDesc g_MagicFlare = {(SpriteAnim*)&s_FlareAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicMuzzle = {NULL, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicMuzzleModels[4] = {
@@ -128,5 +128,5 @@ s32* g_MagicMuzzleModels[4] = {
 s16 g_MagicMuzzleLevel = 8;
 SVECTOR g_MagicMuzzleAngles = {0, 0, 0};
 VECTOR g_MagicMuzzleScale = {0x800, 0x800, 0x800};
-SpriteRenderDesc g_MagicWave = {(SpriteAnim*)&s_WaveAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR g_MagicWaveAngles = {0, -0x400, 0};
+SpriteRenderDesc g_MagicLine = {(SpriteAnim*)&s_LineAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SVECTOR g_MagicLineAngles = {0, -0x400, 0};

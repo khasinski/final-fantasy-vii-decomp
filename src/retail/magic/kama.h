@@ -12,7 +12,7 @@ typedef struct {
     SVECTOR turn; // of the attack: where the target is
     s16 pad14;
     s16 phase;
-    s16 phaseStep; // of a cut (MagicDrawSequence): its picture
+    s16 phaseStep; // of a cut (MagicDrawSequence): its animation
     s16 radius;
     s16 target;
     s16 pad1E;

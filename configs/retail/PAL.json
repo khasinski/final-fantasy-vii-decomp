@@ -23606,7 +23606,7 @@
           "g_MagicFlare": "0x801d1884",
           "g_MagicGlow": "0x801d1810",
           "g_MagicGlowLevel": "0x801d181c",
-          "g_MagicLongRay": "0x801d14ec",
+          "g_MagicShortDashes": "0x801d14ec",
           "g_MagicMuzzle": "0x801d1890",
           "g_MagicMuzzleAngles": "0x801d18b4",
           "g_MagicMuzzleLevel": "0x801d18b0",
@@ -23616,13 +23616,13 @@
           "g_MagicRay": "0x801d1820",
           "g_MagicRayScale": "0x801d182c",
           "g_MagicRaySteps": "0x801d187c",
-          "g_MagicShortRay": "0x801d1674",
+          "g_MagicLongDashes": "0x801d1674",
           "g_MagicTargetPos": "0x801e98ec",
           "g_MagicTargets": "0x801e98e8",
           "g_MagicTexture": "0x801b1324",
-          "g_MagicWave": "0x801d18cc",
-          "g_MagicWaveAngles": "0x801d18d8",
-          "g_MagicWaveFrameCount": "0x801d1340"
+          "g_MagicLine": "0x801d18cc",
+          "g_MagicLineAngles": "0x801d18d8",
+          "g_MagicLineFrameCount": "0x801d1340"
         }
       }
     },
