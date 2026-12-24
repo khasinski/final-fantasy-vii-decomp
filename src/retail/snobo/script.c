@@ -24,6 +24,8 @@ void SnowRunScript(void) {
 
     // The original jumps over the trigger block to the scan: of all forms tried only a goto and a loop with a flag put
     // the block there, and the flag leaves instructions that the original does not have.
+    // A plain loop with break gives the same bytes only behind a dead block that has a loop itself, such as
+    // if (0) { while (1) {} }: perhaps the original had debugging code switched off here.
     goto search;
 trigger:
     g_SnowScriptIndex = g_SnowTriggerTarget[i];
