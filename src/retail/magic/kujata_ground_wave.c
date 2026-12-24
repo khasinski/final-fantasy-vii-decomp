@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "kujata.h"
+#include "ground_wave.h"
 
 // Takes the picture of the ground around the middle of the scene, which may be turned by half a circle.
 void MagicCopyGround(void) {

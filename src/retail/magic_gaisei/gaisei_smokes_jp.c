@@ -2,9 +2,10 @@
 // The animations of the two kinds of smoke. The first Japanese release has the table in front of the code.
 #ifdef RETAIL_JP
 #include "../magic/effect_data.h"
+#include "../magic/gaisei.h"
 
 extern SpriteAnim g_GaiseiSmokeAnim0;
 extern SpriteAnim g_GaiseiSmokeAnim1;
 
-SpriteAnim* g_MagicSmokeAnims[2] = {&g_GaiseiSmokeAnim0, &g_GaiseiSmokeAnim1};
+MagicSmokeAnims g_MagicSmokeAnims = {{&g_GaiseiSmokeAnim0, &g_GaiseiSmokeAnim1}};
 #endif

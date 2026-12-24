@@ -40,12 +40,6 @@ typedef struct {
     s16 pad16[5];
 } MagicRibbonEffect;
 
-// The start of the sparkle's animation.
-typedef struct {
-    s32 partCount;
-    u8 frameCount;
-} MagicSparkleAnim;
-
 // The renderer's variables, in the scratchpad.
 typedef struct {
     SVECTOR vertices[4];
@@ -56,7 +50,7 @@ typedef struct {
 } MagicRibbonWork;
 
 extern MagicRibbonEffect g_BattleEffectSlots[];
-extern MagicSparkleAnim g_MagicSparkles;
+extern SpriteAnim g_MagicSparkles;
 extern s32 g_MagicRibbonCount;
 extern SpriteRenderDesc g_MagicSparkle;
 extern MagicRibbonWork* g_MagicRibbonWork;
@@ -72,7 +66,7 @@ void MagicDrawSparkle(void) {
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= g_MagicSparkles.frameCount) {
+        if (effect->frame >= (u8)g_MagicSparkles.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }

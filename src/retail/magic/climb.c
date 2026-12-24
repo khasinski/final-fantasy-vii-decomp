@@ -50,19 +50,7 @@ void MagicDrawTrail(void) {
     }
 }
 
-// Scratchpad work area
-typedef struct {
-    MagicBladeEdge last;
-    MagicBladeEdge edge;
-    SVECTOR extra;
-    VECTOR hilt;
-    VECTOR tip;
-    MATRIX matrix;
-    s32 flag;
-} MagicTrailWork;
-
 extern SVECTOR g_MagicBladeEnds[2];
-extern MagicTrailWork* g_MagicTrailWork;
 extern MagicBladeEdge g_MagicTrail[];
 
 // Adds four edges a frame between the last place of the blade and the present one.
@@ -126,15 +114,8 @@ void MagicUpdateTrail(void) {
     }
 }
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR pos;
-    MATRIX matrix;
-} MagicFlashWork;
-
 extern SpriteRenderDesc g_MagicFlash;
 extern SpriteAnim g_MagicFlashFrames;
-extern MagicFlashWork* g_MagicFlashWork;
 
 // A gleam on the blade before the swing.
 void MagicDrawFlash(void) {

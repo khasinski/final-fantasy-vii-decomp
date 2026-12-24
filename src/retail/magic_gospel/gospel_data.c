@@ -4,11 +4,8 @@
 #include "../magic/gospel.h"
 #include "../magic/camera_script.h"
 
-typedef struct MagicChunkWork MagicChunkWork; // of gospel_shafts.c
-typedef struct MagicColumnWork MagicColumnWork; // of gospel_shafts.c
 typedef struct MagicDomeWork MagicDomeWork; // of gospel_dome.c
 typedef struct MagicDropWork MagicDropWork; // of gospel_rain.c
-typedef struct MagicShaftWork MagicShaftWork; // of gospel_shafts.c
 
 extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_GospelBeamModel[];
@@ -56,11 +53,11 @@ SVECTOR* g_MagicChunkShapes[CHUNK_SHAPES] = {
     g_GospelChunkVertices5, g_GospelChunkVertices6, g_GospelChunkVertices7, g_GospelChunkVertices8,
     g_GospelChunkVertices9, g_GospelChunkVertices10,
 };
-MagicChunkWork* g_MagicChunkWork = (MagicChunkWork*)getScratchAddr(0);
+MagicLightWork* g_MagicChunkWork = (MagicLightWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicShaft = {
     g_GospelShaftModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MagicShaftWork* g_MagicShaftWork = (MagicShaftWork*)getScratchAddr(0);
+MagicLightWork* g_MagicShaftWork = (MagicLightWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlare = {
     g_GospelFlareModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -68,7 +65,7 @@ MATRIX g_MagicFlareMatrix = {0};
 ModelRenderDesc g_MagicColumn = {
     g_GospelShaftModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MagicColumnWork* g_MagicColumnWork = (MagicColumnWork*)getScratchAddr(0);
+MagicLightWork* g_MagicColumnWork = (MagicLightWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicBurst = {&g_MagicBurstFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 CVECTOR g_MagicBurstColor = {128, 128, 128, 0};
 CVECTOR g_MagicBurstFarColors[3] = {{128, 64, 64, 0}, {64, 128, 64, 0}, {64, 64, 128, 0}};

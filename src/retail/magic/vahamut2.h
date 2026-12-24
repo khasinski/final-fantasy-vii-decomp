@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_VAHAMUT2_H
 
 #include "effect.h"
+#include "tri_pers3.h"
 
 typedef struct {
     u8 x;
@@ -149,7 +150,6 @@ extern ModelRenderDesc g_MagicOverlayModel;
 
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 s32 MagicEaseCamera(s32 progress, s32 strength);
-POLY_G3* MagicProjectTriG3(void);
 s32 MagicFallOffsetX(s32 height);
 void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* buffer, MATRIX* matrix);
 

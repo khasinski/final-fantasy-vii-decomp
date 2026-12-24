@@ -90,7 +90,7 @@ s16 g_MagicCameraScript2[] = {
     CAM_HOLD(CAM_TARGET, 20),
     CAM_END,
 };
-void* g_MagicShake = 0;
+MagicLamuEffect* g_MagicShake = 0;
 BattleSpriteDesc g_MagicGlint = {
     -16, -16, 0, 0, 31, 31, 128, 128, 128, SPRITE_POLY_TRANS, TPAGE(0, 1, 768, 256), getClut(112, 500),
 };

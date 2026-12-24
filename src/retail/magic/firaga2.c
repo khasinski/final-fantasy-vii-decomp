@@ -30,7 +30,6 @@ typedef struct {
 #define FIRE_FRAMES 66
 #define FIRE_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicDomeModel[];
 extern s32 g_MagicBallModel[];

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "vahamut0.h"
+#include "tri_pers3.h"
 
 POLY_G3* MagicProjectTriG3(void) {
     POLY_G3* prim = g_BattlePrim;

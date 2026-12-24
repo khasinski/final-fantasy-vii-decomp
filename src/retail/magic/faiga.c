@@ -31,7 +31,6 @@ typedef struct {
 #define MAX_RADIUS 1900
 #define GROUP_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerModel[];
 extern s32 g_MagicRingModel[];

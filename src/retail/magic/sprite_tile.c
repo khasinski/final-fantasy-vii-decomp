@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "vahamut0.h"
+#include "sprite_tile.h"
 
 void* MagicAddSpriteTile(MagicTileDesc* desc, u_long* ot, SPRT* prim) {
     DR_MODE* drMode;

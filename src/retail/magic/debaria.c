@@ -21,7 +21,6 @@ typedef struct {
     s16 pad16[5];
 } MagicBarrierEffect;
 
-
 extern MagicBarrierEffect g_BattleEffectSlots[];
 extern s32 g_MagicBarrierModel[];
 extern s32 g_MagicFlashModel[];
