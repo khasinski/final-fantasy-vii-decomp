@@ -38,6 +38,8 @@ def module_for(src):
             return "savemenu" if src.stem == "title" else src.stem
         if src.stem in ("batini", "batres"):
             return src.stem
+    if "psxsdk" in src.parts:
+        return "main"
     return src.parent.name
 
 
@@ -445,7 +447,8 @@ def compile_unit(src, version, folder, info, target, plan=None):
     if not src.is_file():
         raise RuntimeError(f"{src} does not exist. If the map of {version} still names it, run discover.")
     module = module_for(src)
-    obj = folder / module / (src.name + ".o")
+    obj_name = f"{src.parent.name}_{src.name}.o" if "psxsdk" in src.parts else f"{src.name}.o"
+    obj = folder / module / obj_name
     if module.startswith("magic_"):
         listing = Path("configs/PREVIEWS/assets.txt").read_text().splitlines()
         rows = effect_assets(listing, module, version)

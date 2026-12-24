@@ -13746,6 +13746,12 @@
           }
         }
       ]
+    },
+    "src/retail/main/psxsdk/libc2/memmove.c": {
+      "size": 108,
+      "addresses": {
+        ".text": "0x8004348c"
+      }
     }
   },
   "effects": {

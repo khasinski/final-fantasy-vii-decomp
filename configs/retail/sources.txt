@@ -346,3 +346,4 @@ src/retail/snobo/draw.c
 src/retail/snobo/rider_model.c
 src/retail/snobo/states.c
 src/retail/main/sprintf.c
+src/retail/main/psxsdk/libc2/memmove.c
