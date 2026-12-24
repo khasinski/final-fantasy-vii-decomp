@@ -3,7 +3,8 @@
 
 #include "snow.h"
 
-// Every state of the rider has a script of up to 64 commands. The targets of jumps are numbers of commands.
+// Every state of the rider has a script of up to 64 commands. The targets in commands are numbers of commands. Half of
+// the scripts are empty, because there are only SNOW_STATE_COUNT states.
 #define SNOW_SCRIPT_STATES 64
 #define SNOW_SCRIPT_LENGTH 64
 
@@ -28,7 +29,7 @@ enum {
 // How a pose turns into the next one.
 enum { SNOW_CURVE_LINEAR, SNOW_CURVE_EASE_IN_OUT, SNOW_CURVE_EASE_IN, SNOW_CURVE_EASE_OUT, SNOW_CURVE_COUNT };
 
-// What interrupts a script.
+// What interrupts a script: the rider touches the ground, or has stopped spinning.
 enum { SNOW_TRIGGER_LANDED, SNOW_TRIGGER_STRAIGHT };
 
 // The buttons a script can wait for.

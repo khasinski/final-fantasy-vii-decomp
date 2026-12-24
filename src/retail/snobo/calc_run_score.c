@@ -2,7 +2,7 @@
 #include "run.h"
 #include "run_time.h"
 
-// Before the first fork, because the balloons at the start of the last courses depend on the score.
+// Before the first fork, because the balloons at the start of some later courses depend on the score.
 #define SNOW_SCORE_SECTION 278
 
 extern s16 g_SnowTechScore;

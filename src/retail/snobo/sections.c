@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections_data.h"
+#include "tile.h"
 
 extern SnowPos g_SnowWarningSignPosA, g_SnowWarningSignPosB;
 extern SnowPos g_SnowBalloonPosA, g_SnowBalloonPosB, g_SnowBalloonPosC, g_SnowBalloonPosD;
@@ -173,7 +174,7 @@ void SnowSection163(s32 section, s32 enter) {
     if (enter) {
         SnowSpawnBalloon(section, 0xA00, &g_SnowPos163[0], SNOW_BALLOON_5_POINTS);
     }
-    if (section == g_SnowCurSec && (u32)((u16)g_SnowPolyIdx - 24) < 24 &&
+    if (section == g_SnowCurSec && g_SnowPolyIdx >= 2 * SNOW_ROW_POLYS && g_SnowPolyIdx < 4 * SNOW_ROW_POLYS &&
         g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH && g_SnowRider.state.bytes[0] != SNOW_STATE_CRASH_BACK) {
         height = (g_SnowRider.ground - g_SnowRider.position.vy) >> 12;
         if (height >= 80) {

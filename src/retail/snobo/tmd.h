@@ -44,11 +44,11 @@ typedef struct {
     /* 0x004 */ s32 objIdx;
     /* 0x008 */ u_long* ot;
     /* 0x00C */ u32 drawMode;
-    /* 0x010 */ u32 flags; // the depth cue, the CLUT or the semitransparency, after the way of drawing
+    /* 0x010 */ u32 flags; // after the way of drawing: how much white, the CLUT and bits of the code, or how to mix
     /* 0x014 */ u32 xy[SNOW_TMD_VERTICES];
     /* 0x164 */ u32 z[SNOW_TMD_VERTICES];
     /* 0x2B4 */ u8 pad2B4[8];
-    /* 0x2BC */ s32 otz;
+    /* 0x2BC */ s32 otz; // before that the facing of the triangle
     /* 0x2C0 */ u8 pad2C0[0xC];
     /* 0x2CC */ void* prim;
 } SnowTmdCtx;
@@ -56,7 +56,7 @@ typedef struct {
 // How a model is drawn.
 enum {
     SNOW_DRAW_G3,
-    SNOW_DRAW_G3_FOG,
+    SNOW_DRAW_G3_GLOW, // mixed with white, as much as the flags say
     SNOW_DRAW_FT3,
     SNOW_DRAW_G3_SEMI_TRANS
 };

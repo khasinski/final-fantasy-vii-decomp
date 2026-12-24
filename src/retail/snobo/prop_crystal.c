@@ -2,12 +2,17 @@
 #include "props.h"
 #include "yaw.h"
 
-// A part of the crystals and a work area behind it, in the scratchpad.
-#define SNOW_SPLIT_CRYSTAL ((SnowProp*)0x1F800098)
+// In the scratchpad while crystals break.
+typedef struct {
+    SnowProp part;
+    SnowWork work;
+} SnowCrystalWork;
+
+#define SNOW_CRYSTAL_WORK ((SnowCrystalWork*)0x1F800098)
 
 void SnowPropCrystalFly(SnowProp* prop);
 void SnowPropCrystalFade(SnowProp* prop);
-void SnowSplitCrystal(SnowProp* tree, u16 turn, s32 angle, SnowWork* work);
+void SnowSplitCrystal(SnowProp* part, u16 turn, s32 angle, SnowWork* work);
 
 // Moves the color of the crystals halfway to white and back in 32 frames.
 static inline void SnowPulseCrystal(SnowProp* prop) {
@@ -19,9 +24,10 @@ static inline void SnowPulseCrystal(SnowProp* prop) {
     prop->init.drawFlags = phase << 7;
 }
 
-// Hit crystals break into three parts. One flies the way of the rider and the others to both sides of it.
+// Crystals hit at speed break into three parts. One flies the way of the rider and the others to both sides of it.
 void SnowPropCrystal(SnowProp* prop) {
-    SnowProp* half;
+    SnowCrystalWork* split;
+
     SnowPulseCrystal(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
@@ -32,11 +38,11 @@ void SnowPropCrystal(SnowProp* prop) {
             prop->velocity.vx = prop->hitVx >> 1;
             prop->velocity.vz = prop->hitVz >> 1;
             prop->init.model++;
-            half = SNOW_SPLIT_CRYSTAL;
-            *half = *prop;
-            half->init.model++;
-            SnowSplitCrystal(half, 0, -0x300, (SnowWork*)(half + 1));
-            SnowSplitCrystal(half, 0x800, 0x300, (SnowWork*)(half + 1));
+            split = SNOW_CRYSTAL_WORK;
+            split->part = *prop;
+            split->part.init.model++;
+            SnowSplitCrystal(&split->part, 0, -0x300, &split->work);
+            SnowSplitCrystal(&split->part, 0x800, 0x300, &split->work);
         } else {
             prop->init.update = SnowPropCrystalFade;
         }
@@ -70,21 +76,22 @@ void SnowPropCrystalFade(SnowProp* prop) {
     SnowPulseCrystal(prop);
 }
 
-void SnowSplitCrystal(SnowProp* tree, u16 turn, s32 angle, SnowWork* work) {
-    SnowProp* half = SnowAllocProp();
+// Places a copy of a part, turned around, that flies off at an angle to it.
+void SnowSplitCrystal(SnowProp* part, u16 turn, s32 angle, SnowWork* work) {
+    SnowProp* piece = SnowAllocProp();
 
-    if (half) {
-        *half = *tree;
-        half->init.rot.pad = 0;
-        half->init.rot.vy = turn + half->init.rot.vy;
+    if (piece) {
+        *piece = *part;
+        piece->init.rot.pad = 0;
+        piece->init.rot.vy = turn + piece->init.rot.vy;
         SnowYawMatrix(angle, &work->matrix);
-        ApplyMatrixLV(&work->matrix, &tree->velocity, &work->vector);
-        half->velocity.vx = work->vector.vx;
-        half->velocity.vz = work->vector.vz;
+        ApplyMatrixLV(&work->matrix, &part->velocity, &work->vector);
+        piece->velocity.vx = work->vector.vx;
+        piece->velocity.vz = work->vector.vz;
     }
 }
 
-void SnowPropCrystalSway(SnowProp* prop) {
+void SnowPropSmallCrystal(SnowProp* prop) {
     SnowPulseCrystal(prop);
     if (prop->hitFlags) {
         if (prop->hitFlags & SNOW_HIT_FAST) {

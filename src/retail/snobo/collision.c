@@ -15,7 +15,7 @@
 #define CRASH SNOW_STATE_CRASH
 #define FALL SNOW_STATE_FALL
 #define BACK SNOW_STATE_CRASH_BACK
-#define FAST SNOW_STATE_CRASH_FAST
+#define SPIN SNOW_STATE_CRASH_SPIN
 #define IGNORED NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE, NONE
 u8 g_SnowCollisionTable[SNOW_STATE_COUNT * 9] = {
     IGNORED,
@@ -41,8 +41,8 @@ u8 g_SnowCollisionTable[SNOW_STATE_COUNT * 9] = {
     IGNORED,
     IGNORED,
     BUMP, BUMP, CRASH, BUMP, BUMP, BACK, BUMP, BUMP, BACK, // SNOW_STATE_CROUCH
-    FALL, FALL, CRASH, FAST, FAST, BACK, BACK, BACK, BACK, // SNOW_STATE_SPIN_LEFT
-    FALL, FALL, CRASH, FAST, FAST, BACK, BACK, BACK, BACK,
+    FALL, FALL, CRASH, SPIN, SPIN, BACK, BACK, BACK, BACK, // SNOW_STATE_SPIN_LEFT
+    FALL, FALL, CRASH, SPIN, SPIN, BACK, BACK, BACK, BACK,
     IGNORED,
     IGNORED,
     IGNORED,
@@ -95,7 +95,8 @@ void SnowHandleCollision(SnowRider* rider, s32 impact) {
         rider->velocity.vz -= rider->velocity.vz >> 2;
         break;
     case SNOW_STATE_TUMBLE_LEFT:
-        if ((s16)(g_SnowPolyIdx % 12) >= 7) {
+        // Bug: triangle 6 is on the left half as well, as SnowUpdateProps has it, but tumbles to the left.
+        if ((s16)(g_SnowPolyIdx % SNOW_ROW_POLYS) >= 7) {
             nextState++;
         }
         /* fallthrough */
@@ -136,8 +137,8 @@ void SnowUpdateSlideSfx(SnowRider* rider) {
 
     if (sfx != 0) {
         vol = rider->speed >> 3;
-        if (vol >= 128) {
-            vol = 127;
+        if (vol > AKAO_VOL_MAX) {
+            vol = AKAO_VOL_MAX;
         }
         if (vol != g_SnowSlideVolume) {
 #ifdef SNOW_SECOND_COURSE

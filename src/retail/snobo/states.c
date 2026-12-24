@@ -99,7 +99,7 @@ void SnowMainGoal(void) {
     g_SnowButtons = 0;
     SnowStepRun(1, 1);
     if (g_SnowCurSec == g_SnowCourseGoalSec[g_SnowCourseId]) {
-        if (g_SnowPolyIdx >= 60) {
+        if (g_SnowPolyIdx >= SNOW_TILE_POLYS - SNOW_ROW_POLYS) {
             switch (g_SnowRider.state.bytes[0]) {
             case SNOW_STATE_IDLE:
             case SNOW_STATE_TURN_LEFT:

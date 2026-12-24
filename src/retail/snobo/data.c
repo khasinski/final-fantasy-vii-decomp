@@ -44,10 +44,11 @@ DISPENV g_SnowDispEnv[2] = {SNOW_DISP_ENV(240), SNOW_DISP_ENV(0)};
 u16 g_SnowSpeedDigits = 0;
 #endif
 s16 g_SnowUnusedMode = 0; // no code uses this halfword, but the code of SNOBO reads the next one as an s16
-// How the camera moves in a run, see SnowUpdateCamera. The second course always asks for mode 0 and leaves this unused.
+// How the camera moves in a run, see SnowUpdateCamera. The second game always asks for mode 0 and leaves this unused.
 s16 g_SnowCameraMode = 0;
 
-// The first segment of every course and the one with the goal, counted through all the courses.
+// The first and the last segment of every course, counted through all the courses. A course without a fork ends with
+// the goal.
 #ifdef SNOW_SECOND_COURSE
 s16 g_SnowCourseFirstSec[6] = {0, 8, 206, 215, 421, 0};
 s16 g_SnowCourseGoalSec[8] = {300, 350, 500, 400, 450, 550, 600}; // left from the first game
@@ -81,7 +82,7 @@ s16 g_SnowGhostStyle = 1;
 #endif
 #else
 s32 g_SnowBgmOffset = 0;
-s32 g_SnowAmbienceOffset = 0x1C;
+s32 g_SnowAmbienceOffset = 0x1C; // not used in the first game
 #endif
 
 RECT g_SnowScreens = {0, 0, 320, 480};

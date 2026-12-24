@@ -3,12 +3,12 @@
 
 #include "../snobo/run_time.h"
 
-// One frame of a recorded run, with the high byte of every number first.
+// One frame of a recorded run, with the high byte of every number first. The positions go without the lowest byte.
 typedef struct {
     u8 x[3];
     u8 y[3];
     u8 z[3];
-    u8 pitch[2];
+    u8 pitch[2]; // this and the roll come from the tilt of the rider, where only the Y changes: always 0
     u8 heading[2];
     u8 roll[2];
 } SnowGhostFrame;

@@ -78,7 +78,7 @@ void SnowPropFloat(SnowProp* prop) {
             return;
         }
     }
-    prop->init.model = (((u16)prop->timer++ >> 3) & 3) + SNOW_MODEL_BALLOON;
+    prop->init.model = ((prop->timer++ >> 3) & 3) + SNOW_MODEL_BALLOON;
     prop->init.pos.vy += prop->velocity.vy;
     prop->velocity.vy -= 2048;
 }

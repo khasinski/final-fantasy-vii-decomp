@@ -2,11 +2,12 @@
 #define RETAIL_SNOW_SECTIONS_H
 
 #include "fall.h"
+#include "prims.h"
 #include "props.h"
 #include "snow.h"
 #include <libgpu.h>
 
-// What a section of the course places when the rider reaches it for the first time.
+// What a section of the course places when it is drawn for the first time in a run.
 
 typedef struct {
     SnowPos pos; // of the ground below
@@ -35,7 +36,7 @@ void SnowSpawnTreeRow(s32 section);
 static inline void SnowSpawnBalloon(s16 section, s32 angle, SnowPos* pos, s32 kind) {
     g_SnowBalloon.param[0] = kind;
     g_SnowBalloon.model = SNOW_MODEL_BALLOON;
-    g_SnowBalloon.drawFlags = getClut(0, kind + SNOW_BALLOON_CLUT_Y) + SNOW_BALLOON_SEMI_TRANS;
+    g_SnowBalloon.drawFlags = getClut(0, kind + SNOW_BALLOON_CLUT_Y) + SNOW_SEMI_TRANS;
     g_SnowBalloon.rot.vy = angle;
     g_SnowBalloon.pos.vx = pos->x;
     g_SnowBalloon.pos.vy = pos->y - SNOW_UNITS(160);
@@ -153,7 +154,9 @@ static inline void SnowSpawnWalker(s16 section, s32 angle, s32* route) {
     prop->velocity.pad = route[7];
 }
 
-// A route holds the start (x, y, z), the turning point (x, z) and the speed (x, z).
+// A route holds the start (x, y, z), the X where the walk ends, the Z that the rider has to pass before it begins and
+// the speed (x, z). It never begins if the rider is slow there. The compiler needs an array here and for the walkers:
+// with a struct it stores the start in another order.
 static inline void SnowSpawnPatrol(s16 section, s32 angle, s32* route) {
     SnowProp* prop;
 

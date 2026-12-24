@@ -5,7 +5,7 @@
 #include <inline_o.h>
 #include <gtemac.h>
 
-// Work area in the scratchpad. The offsets are the ones of SNOBO up to the length.
+// Work area in the scratchpad. The offsets are the ones of SNOBO up to the length, and then of SNOBO2.
 typedef struct {
     /* 0x000 */ SnowJoint bones[SNOW_BONE_COUNT];
     /* 0x17C */ SVECTOR ends[SNOW_BONE_COUNT];
@@ -34,21 +34,21 @@ typedef struct {
 #else
 // The models of the rider and the board, from the first one that is drawn.
 SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT] = {
-    {14, SNOW_DRAW_FT3, 2, 1},
-    {13, SNOW_DRAW_G3, 14, 13},
-    {12, SNOW_DRAW_G3, 0, -1},
-    {11, SNOW_DRAW_G3, 1, 0},
-    {0, SNOW_DRAW_G3, 2, 1},
-    {4, SNOW_DRAW_G3, 5, 4},
-    {2, SNOW_DRAW_G3, 9, 8},
-    {3, SNOW_DRAW_G3, 6, 5},
-    {1, SNOW_DRAW_G3, 10, 9},
-    {10, SNOW_DRAW_G3, 12, 11},
-    {7, SNOW_DRAW_G3, 16, 15},
-    {9, SNOW_DRAW_G3, 13, 12},
-    {6, SNOW_DRAW_G3, 17, 16},
-    {8, SNOW_DRAW_G3, 14, 13},
-    {5, SNOW_DRAW_G3, 18, 17},
+    {14, SNOW_DRAW_FT3, SNOW_BONE_HEAD, SNOW_BONE_CHEST},
+    {13, SNOW_DRAW_G3, SNOW_BONE_FOOT_1, SNOW_BONE_SHIN_1},
+    {12, SNOW_DRAW_G3, SNOW_BONE_HIPS, -1},
+    {11, SNOW_DRAW_G3, SNOW_BONE_CHEST, SNOW_BONE_HIPS},
+    {0, SNOW_DRAW_G3, SNOW_BONE_HEAD, SNOW_BONE_CHEST},
+    {4, SNOW_DRAW_G3, SNOW_BONE_UPPER_ARM_1, SNOW_BONE_SHOULDER_1},
+    {2, SNOW_DRAW_G3, SNOW_BONE_UPPER_ARM_2, SNOW_BONE_SHOULDER_2},
+    {3, SNOW_DRAW_G3, SNOW_BONE_FOREARM_1, SNOW_BONE_UPPER_ARM_1},
+    {1, SNOW_DRAW_G3, SNOW_BONE_FOREARM_2, SNOW_BONE_UPPER_ARM_2},
+    {10, SNOW_DRAW_G3, SNOW_BONE_THIGH_1, SNOW_BONE_HIP_1},
+    {7, SNOW_DRAW_G3, SNOW_BONE_THIGH_2, SNOW_BONE_HIP_2},
+    {9, SNOW_DRAW_G3, SNOW_BONE_SHIN_1, SNOW_BONE_THIGH_1},
+    {6, SNOW_DRAW_G3, SNOW_BONE_SHIN_2, SNOW_BONE_THIGH_2},
+    {8, SNOW_DRAW_G3, SNOW_BONE_FOOT_1, SNOW_BONE_SHIN_1},
+    {5, SNOW_DRAW_G3, SNOW_BONE_FOOT_2, SNOW_BONE_SHIN_2},
 };
 
 #define SNOW_SKELETON(work) g_SnowBones
@@ -59,10 +59,10 @@ SnowBodyPart g_SnowBodyParts[SNOW_PART_COUNT] = {
 
 static inline void SnowTurnZ(SnowModelWork* work, s16 angle) {
     s16* p = (s16*)g_SnowSinCos[angle & 0xFFF];
-    s16 sinVal = p[0];
-    s16 cosVal = p[1];
+    s16 sinVal = p[SNOW_SIN];
+    s16 cosVal = p[SNOW_COS];
 
-    p = (s16*)&work->turn;
+    p = work->turn.m[0];
     p[2] = 0;
     p[5] = 0;
     p[6] = 0;
@@ -76,10 +76,10 @@ static inline void SnowTurnZ(SnowModelWork* work, s16 angle) {
 
 static inline void SnowTurnX(SnowModelWork* work, s16 angle) {
     s16* p = (s16*)g_SnowSinCos[angle & 0xFFF];
-    s16 sinVal = p[0];
-    s16 cosVal = p[1];
+    s16 sinVal = p[SNOW_SIN];
+    s16 cosVal = p[SNOW_COS];
 
-    p = (s16*)&work->axis;
+    p = work->axis.m[0];
     p[0] = 0x1000;
     p[1] = 0;
     p[2] = 0;
@@ -148,7 +148,7 @@ static inline void SnowTurnBones(SnowModelWork* work) {
         if (SNOW_BONE_PARENT(bone) >= 0) {
             gte_MulMatrix0(&work->bones[SNOW_BONE_PARENT(bone)], joint, joint);
         }
-        if (!bone->fixed) {
+        if (!bone->last) {
             gte_MulMatrix0(joint, SNOW_BONE_BASE(bone), &work->mat);
             gte_SetRotMatrix(&work->mat);
             work->length.vz = SNOW_BONE_LENGTH(bone);

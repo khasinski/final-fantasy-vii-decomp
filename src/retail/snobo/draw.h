@@ -14,7 +14,7 @@ typedef struct {
         u8 running;   // the props move
     } flag;
     /* 0x003 */ u8 branching; // only cleared
-    /* 0x004 */ s16 column; // of the checkered tile
+    /* 0x004 */ s16 column; // counts the vertices of a row of the checkered tile
     /* 0x006 */ u8 pad006[6];
     /* 0x00C */ u32 checkerColors[2];
     /* 0x014 */ s32 facing; // negative for a triangle that is seen from behind
@@ -25,7 +25,7 @@ typedef struct {
     /* 0x02A */ u8 pad02A[4];
     /* 0x02E */ s16 tilesLeft;
     /* 0x030 */ s16 branchTilesLeft;
-    /* 0x032 */ s16 riderCourse;
+    /* 0x032 */ s16 riderCourse; // this and the next one are never read
     /* 0x034 */ s16 riderSegment;
     /* 0x036 */ s16 tileCount;
     /* 0x038 */ SnowCourse* course;
@@ -44,7 +44,7 @@ typedef struct {
     } u;
     /* 0x368 */ u32 stitchSz[2 * SNOW_ROW - 1];
     /* 0x39C */ u_long* ot;
-    /* 0x3A0 */ u_long* prim;
+    /* 0x3A0 */ void* prim;
     /* 0x3A4 */ SVECTOR vector;
 } SnowDrawWork;
 

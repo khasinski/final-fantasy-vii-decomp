@@ -16,7 +16,7 @@ void SnowLoadRecords(void) {
         time.bytes.byte2 = saved->times[course][2];
         time.bytes.byte3 = saved->times[course][3];
         g_SnowBestTimes[course] = time;
-        g_SnowBestScores[course] = *(saved->scores + course);
+        g_SnowBestScores[course] = *(saved->scores + course); // an index adds the two in another order
     }
     for (course = 0; course < SNOW_COURSES; course++) {
         g_SnowRecords[course][0] = g_SnowBestTimes[course];
@@ -37,11 +37,11 @@ void SnowStoreRecords(void) {
         saved->times[course][1] = time.bytes.byte1;
         saved->times[course][2] = time.bytes.byte2;
         saved->times[course][3] = time.bytes.byte3;
-        *(saved->scores + course) = g_SnowBestScores[course];
+        *(saved->scores + course) = g_SnowBestScores[course]; // see SnowLoadRecords
     }
 }
 
-// Ends a scored run.
+// Keeps the best time and the best points of a run that is no trial.
 void SnowRecordRun(void) {
     s32 course = g_SnowCourseChoice - 1;
 
@@ -53,7 +53,7 @@ void SnowRecordRun(void) {
     }
 }
 
-// Ends a time trial. Returns the place of the time among the best ones.
+// Puts the time of a trial among the best ones. Returns its place from 0, or SNOW_RANKS if it is slower than all.
 s32 SnowRecordTrial(void) {
     s32 rank;
     s32 i;

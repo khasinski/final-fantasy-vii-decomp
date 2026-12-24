@@ -57,8 +57,8 @@ SnowRiderState g_SnowRiderStates[SNOW_STATE_COUNT] = {
     [SNOW_STATE_FALL] = SnowStateFall,
     [SNOW_STATE_CRASH_BACK] = SnowStateCrash,
     [SNOW_STATE_DOWN] = SnowStateDown,
-    [SNOW_STATE_CRASH_FAST] = SnowStateCrash,
-    [SNOW_STATE_DOWN_FAST] = SnowStateDown,
+    [SNOW_STATE_CRASH_SPIN] = SnowStateCrash,
+    [SNOW_STATE_DOWN_FALL] = SnowStateDown,
     [SNOW_STATE_READY] = SnowStateReady,
     [SNOW_STATE_TURN_LEFT] = SnowStateTurnLeft,
     [SNOW_STATE_TURN_RIGHT] = SnowStateTurnRight,
@@ -99,7 +99,7 @@ s16 g_SnowShadowHeights[SNOW_STATE_COUNT] = {
     [SNOW_STATE_CRASH] = 4,
     [SNOW_STATE_FALL] = 64,
     [SNOW_STATE_CRASH_BACK] = 4,
-    [SNOW_STATE_CRASH_FAST] = 4,
+    [SNOW_STATE_CRASH_SPIN] = 4,
     [SNOW_STATE_TURN_LEFT] = 64,
     [SNOW_STATE_TURN_RIGHT] = 64,
     [SNOW_STATE_CROUCH] = 64,
@@ -133,7 +133,7 @@ void SnowDrawRider(SVECTOR* position, SnowWork* work, s32 update, s32 shadow) {
             g_SnowScriptFlag = 0;
             g_SnowPoseFramesLeft = 0;
             g_SnowRider.flags = 0;
-            for (i = 0; i < 4; i++) {
+            for (i = 0; i < LEN(g_SnowTriggerEnabled); i++) {
                 g_SnowTriggerEnabled[i] = 0;
                 g_SnowTriggerPending[i] = 0;
             }
@@ -160,7 +160,8 @@ void SnowDrawRider(SVECTOR* position, SnowWork* work, s32 update, s32 shadow) {
     }
 }
 
-// Shows a shadow on the ground while the rider is high above it.
+// Shows a shadow on the ground while the rider is high above it. The original writes the matrix of the
+// heading over that of the slope instead of multiplying them, so the shadow always lies level.
 void SnowDrawPlayerShadow(SnowWork* work) {
     s16 h;
     s16 minH;

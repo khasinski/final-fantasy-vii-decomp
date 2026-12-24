@@ -10,11 +10,10 @@
 // A faster rider knocks the prop away, and tumbles instead of crashing above the second limit.
 #define SNOW_FAST_HIT_SPEED 0x100
 #define SNOW_TUMBLE_SPEED 0x280
-#define SNOW_ROW_POLYS 12 // in a row across the course
 
 void SnowRestorePosition(void);
 
-// The second course rotates its props in the X, Y, Z order, and lets some of them
+// The second game rotates its props in the X, Y, Z order, and lets some of them
 // stay after their section is passed.
 #ifdef SNOW_SECOND_COURSE
 #define SnowRotateProp RotMatrix
@@ -108,7 +107,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
         switch (g_SnowRider.state.bytes[0]) {
         case SNOW_STATE_CRASH:
         case SNOW_STATE_CRASH_BACK:
-        case SNOW_STATE_CRASH_FAST:
+        case SNOW_STATE_CRASH_SPIN:
             if (g_SnowRider.stateTicks < 8) {
                 continue;
             }
@@ -152,7 +151,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
             if (value == SNOW_EFFECT_FALL) {
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
                 if (g_SnowRider.state.bytes[0] >= SNOW_STATE_FALL &&
-                    g_SnowRider.state.bytes[0] <= SNOW_STATE_DOWN_FAST) {
+                    g_SnowRider.state.bytes[0] <= SNOW_STATE_DOWN_FALL) {
 #else
                 if (g_SnowRider.state.bytes[0] == SNOW_STATE_FALL) {
 #endif
@@ -183,7 +182,7 @@ void SnowUpdateProps(SnowDrawWork* work) {
 }
 
 #ifdef SNOW_SECOND_COURSE
-// What was hit lies there for a while and fades away.
+// What was hit stays for a while, then it blinks and goes.
 void SnowPropFallen(SnowProp* prop) {
     SnowFadeAfterHit(prop);
 }

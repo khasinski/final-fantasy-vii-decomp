@@ -4,7 +4,7 @@
 #include "../snobo/tile.h"
 
 void SnowSection3(s32 section, s32 enter) {
-    if (enter && g_SnowBestScores[2] >= 70) {
+    if (enter && g_SnowBestScores[2] >= SNOW_OPENING_SCORE) {
         SnowSpawnBalloon(section, g_SnowBalloons3);
     }
 }

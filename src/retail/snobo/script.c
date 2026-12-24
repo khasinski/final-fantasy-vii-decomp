@@ -16,8 +16,8 @@ void SnowBeginPose(s32 frames, s32 curve);
 void SnowBeginPose(s32 step, s32 frames, s32 curve);
 #endif
 
-// The first armed event with a pending signal interrupts the current wait.
-// The landing test in SnowUpdateJump signals slot zero.
+// Runs the script of the state while no pose is on its way, and moves the pose. The first armed trigger with a pending
+// signal interrupts the pose and lets the script go on at its target.
 void SnowRunScript(void) {
     s32 i;
     const u8* cmd;
@@ -122,7 +122,8 @@ s32 SnowScriptJump(const u8* cmd) {
 
     SNOW_RIDER_GRAVITY(&g_SnowRider) = 4096;
     g_SnowRider.airborneTicks = 1;
-    // Only the original JP release keeps the same multiplier in both overlays.
+    // The scripts of the later releases mostly have half the numbers of the first one. Only the second game makes up
+    // for it here, so the jumps of the first game are half as strong there.
 #ifdef SNOW_VARIABLE_POSE
     g_SnowRider.velocity.vy = -strength * 512;
 #else
@@ -166,7 +167,7 @@ s32 SnowScriptSetFlag(const u8* cmd) {
 }
 
 s32 SnowScriptSound(const u8* cmd) {
-    // The script encodes the sound channel starting at 1.
+    // The channels count from 1.
     g_AkaoCmd.opcode = AKAO_PLAY_SLOT2 - 1 + cmd[1];
     g_AkaoCmd.params[0] = cmd[3];
     g_AkaoCmd.params[1] = g_SnowSounds[cmd[2]];

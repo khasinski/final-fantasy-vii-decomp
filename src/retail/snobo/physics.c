@@ -58,7 +58,7 @@ void SnowUpdateRiderPhysics(SnowRider* rider, SnowWork* work) {
             rider->velocity.vz = velocityZ;
 #endif
             if (!(rider->state.bytes[0] >= SNOW_STATE_JUMP && rider->state.bytes[0] <= SNOW_STATE_TRICK) &&
-                (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY)) {
+                (g_SnowSurfaceType & SNOW_SURFACE_RAMP)) {
                 SNOW_RIDER_GRAVITY(rider) = 0;
                 rider->velocity.vy = rider->speed;
             }

@@ -1,8 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 
+#include <game.h>
+#include <akao.h>
 #include "snow.h"
 
-// The blend factor is fixed point, with 4096 representing the target pose.
+// Mixes two rows of numbers. A weight of 4096 gives the second one.
 static inline void SnowBlend(s16* from, s16* to, s16* dst, s32 count, s32 weight) {
     while (--count != -1) {
         *dst = *from + (((*to - *from) * weight) >> 12);
@@ -12,6 +14,7 @@ static inline void SnowBlend(s16* from, s16* to, s16* dst, s32 count, s32 weight
     }
 }
 
+// Moves the pose and the offset of the body one frame nearer to the next ones.
 void SnowUpdatePose(void) {
     s32 weight;
 
@@ -33,6 +36,7 @@ void SnowUpdatePose(void) {
     }
 }
 
+// The curves of a movement: they take and return a part of 4096.
 s32 SnowLinear(s32 t) { return t; }
 
 s32 SnowEaseInOut(s32 t) { return (rsin((t >> 2) * 2 - 1024) + 4096) >> 1; }
@@ -41,10 +45,11 @@ s32 SnowEaseIn(s32 t) { return 4096 - rsin((t >> 2) + 1024); }
 
 s32 SnowEaseOut(s32 t) { return -rsin((t >> 2) + 2048); }
 
+// Ends the movement of the pose and forgets the sound of the board. SnowDrawRider resets the script itself.
 void SnowResetScript(void) {
     g_SnowPoseFramesLeft = 0;
     g_SnowSlideSound = 0;
-    g_SnowSlideVolume = 127;
+    g_SnowSlideVolume = AKAO_VOL_MAX;
 }
 
 #ifdef SNOW_VARIABLE_POSE

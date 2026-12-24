@@ -8,14 +8,14 @@
 #define SNOW_EVENT_WORDS 151
 #endif
 
-// Initialization clears four "seen" flags at a time. The handlers receive
-// the event number and a flag indicating its first invocation.
+// Which sections of the course have been drawn since the start of the run, cleared four at a time. The handler of a
+// section takes its number and a flag for the first time.
 typedef union {
     u32 words[SNOW_EVENT_WORDS];
     u8 seen[SNOW_EVENT_WORDS * 4];
 } SnowEventFlags;
 
-typedef void (*SnowEventHandler)(s16 id, s32 first);
+typedef void (*SnowEventHandler)(s32 section, s32 first);
 extern SnowEventFlags g_SnowEventFlags;
 extern SnowEventHandler g_SnowHandlers[];
 
@@ -29,15 +29,16 @@ void SnowResetEvents(void) {
     g_SnowHitSection = 0;
 }
 
-void SnowDispatchEvent(s16 id) {
+// Called for every section that is drawn.
+void SnowDispatchEvent(s16 section) {
     s32 first = 0;
 
-    if (!g_SnowEventFlags.seen[id]) {
+    if (!g_SnowEventFlags.seen[section]) {
         first = 1;
-        g_SnowEventFlags.seen[id] = 1;
+        g_SnowEventFlags.seen[section] = 1;
     }
-    if (g_SnowHandlers[id]) {
-        g_SnowHandlers[id](id, first);
+    if (g_SnowHandlers[section]) {
+        g_SnowHandlers[section](section, first);
     }
 }
 

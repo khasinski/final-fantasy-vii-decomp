@@ -12,7 +12,7 @@ SnowPropInit g_SnowBalloonInit =
 void SnowSpawnBalloon(s16 section, SnowKindSpot* spot) {
     if (spot->kind == SNOW_BALLOON_SPEED_UP || !g_SnowTimeTrial) {
         g_SnowBalloonInit.param[0] = spot->kind;
-        g_SnowBalloonInit.drawFlags = (u16)getClut(0, spot->kind + SNOW_BALLOON_CLUT_Y) | SNOW_BALLOON_SEMI_TRANS;
+        g_SnowBalloonInit.drawFlags = (u16)getClut(0, spot->kind + SNOW_BALLOON_CLUT_Y) | SNOW_SEMI_TRANS;
         SnowPlaceInit(&g_SnowBalloonInit, section, &spot->spot);
         g_SnowBalloonInit.pos.vy -= SNOW_UNITS(192);
         SnowSpawnPropAs(section, &g_SnowBalloonInit, SNOW_PROP_ACTIVE);

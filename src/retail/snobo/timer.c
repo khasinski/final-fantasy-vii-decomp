@@ -10,7 +10,7 @@
 #define SNOW_TIMER_STEP
 #endif
 
-// The powers of two, with a decimal digit in every four bits.
+// The powers of two, with a decimal digit in every four bits. The last two have too many digits and are missing.
 u16 g_SnowBitTable[16] = {
     0x0001, 0x0002, 0x0004, 0x0008, 0x0016, 0x0032, 0x0064, 0x0128,
     0x0256, 0x0512, 0x1024, 0x2048, 0x4096, 0x8192,
@@ -119,7 +119,7 @@ u16 SnowAddBcd(u16 lhs, u16 rhs) {
     for (shift = 0; shift <= 12; shift += 4) {
         u16 digit = ((lhs >> shift) & 15) + ((rhs >> shift) & 15) + carry;
         if (digit >= 10) {
-            digit += (u16)-10;
+            digit -= 10;
             carry = 1;
         } else {
             carry = 0;

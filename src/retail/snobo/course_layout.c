@@ -24,6 +24,7 @@ s16 g_SnowSectionHeadings[] = {
 #include SNOW_ASSET(g_SnowSectionHeadings)
 };
 
+// SNOW_SEGMENT_*. One segment of the first game also has 0x40, which no code reads.
 u8 g_SnowSectionFlags[] = {
 #include SNOW_ASSET(g_SnowSectionFlags)
 };

@@ -6,18 +6,20 @@
 
 #define SNOW_CAM_WORK ((SnowWork*)SNOW_SCRATCH)
 
+// In g_SnowCamRig the angles of the camera and the point it turns around. In a preset the angles to reach, from the
+// direction of the course, and where the camera sees that point.
 typedef struct {
     SVECTOR rot;
     SVECTOR offset;
 } SnowCamRig;
 
 #ifdef SNOW_SECOND_COURSE
-#define SNOW_STEEP_PITCH 0x20
+#define SNOW_FIXED_PITCH 0x20
 #else
-#define SNOW_STEEP_PITCH 0x40
+#define SNOW_FIXED_PITCH 0x40
 #endif
 
-// How the camera turns in a state of the rider.
+// How the camera turns in a state of the rider. A state without an entry keeps the angle.
 enum {
     SNOW_CAMERA_KEEP,
     SNOW_CAMERA_BEHIND_RIDER,
@@ -29,11 +31,11 @@ extern SnowCamRig g_SnowCamPreset;
 extern SnowCamRig g_SnowDefaultCamPreset;
 extern u8 g_SnowCameraTurns[];
 
-extern s16 g_SnowSegYaw; // of the current segment
+extern s16 g_SnowSegYaw; // heading of the current segment
 
 void SnowCalcCameraFixed(SnowWork* work);
 #ifdef SNOW_SECOND_COURSE
-void SnowCalcReplayCamera(SnowWork* work);
+void SnowCalcFinishCamera(SnowWork* work);
 #else
 void SnowPlaceGoalCamera(SnowWork* work);
 void SnowUpdateCamLookAt(SnowWork* work);

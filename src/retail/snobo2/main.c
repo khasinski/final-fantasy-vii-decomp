@@ -19,7 +19,7 @@
 #define SNOW_PAD_CHOOSE (SNOW_PAD_START | SNOW_PAD_CIRCLE)
 #endif
 
-// The best time on the first course that shows the third ghost, with a decimal digit in every four bits.
+// The slowest best time on the first course that shows the third ghost, with a decimal digit in every four bits.
 #if defined(SNOW_PAL)
 #define SNOW_THIRD_GHOST_TIME 0x0104FFFF
 #elif defined(RETAIL_JP_INT)
@@ -28,16 +28,12 @@
 #define SNOW_THIRD_GHOST_TIME 0x0053FFFF
 #endif
 
-// The characters who can ride, by their numbers in the save map.
-#define SNOW_SAVED_TIFA 2
-#define SNOW_SAVED_CID 8
-
 // What the pause shows.
 enum {
     SNOW_PAUSE_RUN,
-    SNOW_PAUSE_TRIAL, // has the options above the other choices
+    SNOW_PAUSE_TRIAL, // has the options above the other choices, in the first release the ghosts
     SNOW_PAUSE_GHOST,
-    SNOW_PAUSE_SURFACE, // not in the first release
+    SNOW_PAUSE_SURFACE, // this and the next one are not in the first release
     SNOW_PAUSE_OPTIONS
 };
 
@@ -77,10 +73,10 @@ void MINI_Snobo2(void) {
     g_SnowMainState = SnowMainInit;
 #ifndef RETAIL_JP
     switch (g_SnowSavedRecords.rider) {
-    case SNOW_SAVED_TIFA:
+    case CHAR_TIFA:
         g_SnowRiderKind = SNOW_RIDER_TIFA;
         break;
-    case SNOW_SAVED_CID:
+    case CHAR_CID:
         g_SnowRiderKind = SNOW_RIDER_CID;
         break;
     default:
@@ -161,6 +157,8 @@ void SnowMainRun(void) {
     if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_GOAL) {
         g_SnowTimerRunning = 0;
         g_SnowFinish.timer = 0;
+        // The original compares before SnowFinishRunTime makes the time exact, which only makes it shorter. A record by
+        // less than a frame goes into the list but gets no banner.
         g_SnowFinish.newRecord = g_SnowTimeTrial && g_SnowBestTimes[course = g_SnowCourseChoice - 1].value &&
                                  g_SnowRunTime.value < g_SnowBestTimes[course].value;
         SnowFinishRunTime();
@@ -400,6 +398,8 @@ void SnowMainGoal(void) {
     SnowRunFrameActive();
     g_SnowFinish.timer++;
     if (g_SnowRider.state.bytes[0] == SNOW_STATE_STAND) {
+        // Meant for the counter of SnowCalcFinishCamera, which is in g_SnowCamPreset. It does no harm: every run begins
+        // with a fresh copy of the preset, and nothing reads this halfword.
         g_SnowCamRig.rot.pad = 0;
         SnowCalcRunScore();
         g_SnowMainState = SnowMainFinish;

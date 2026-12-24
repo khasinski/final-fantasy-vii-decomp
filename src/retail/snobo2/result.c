@@ -92,10 +92,12 @@ void SnowCalcRunScore(void) {
     g_SnowScore[SNOW_SCORE_TOTAL] = g_SnowScore[SNOW_SCORE_TECHNIQUE] + score + balloons;
 }
 
-// The ranks for the points of a run have the names of their pictures, but the one for all the points says "COOL!". The
-// Japanese pictures say "passed" for GOOD, "do your best" for AWFUL and scold for BAD.
-// The Japanese versions have one more limit for each course, and a rank of its own for all the points
-// (in the first one on every course but one, in the international one only on the last course).
+// The ranks are the numbers of g_SnowRankPictures. Those of a trial come first, one for each limit. Those for the
+// points of a run have the names of their pictures, but the one for all the points says "COOL!".
+// The Japanese versions have one more limit for each course, and its picture, which scolds, stands for BAD too. The
+// others say "passed" for GOOD, "do your best" for AWFUL and "never reached before" for all the points. For these the
+// first release shows the best rank of a trial on the second course, and the international one has another picture on
+// the last course.
 #ifdef RETAIL_JP
 #define SNOW_RANK_LIMITS 9
 #define SNOW_RANK_PERFECT (g_SnowCourseChoice != 2 ? 9 : 0)
@@ -156,7 +158,7 @@ s32 SnowGetRank(void) {
 #endif
             return SNOW_RANK_PERFECT;
         }
-        if (value >= 70) {
+        if (value >= SNOW_OPENING_SCORE) {
             return SNOW_RANK_GOOD;
         }
         if (value >= 30) {

@@ -2,8 +2,8 @@
 #include "assets.h"
 #include "rider_model.h"
 
-// The skeletons of the riders. Their rotations come from the disc. The later releases keep them apart from the
-// links between the bones, the first game has both in one table.
+// The skeletons of the riders. Their rotations come from the disc. The later releases of SNOBO2 keep them apart from
+// the links between the bones. SNOBO and the first release of SNOBO2 have both in one table.
 
 #ifdef SNOW_VARIABLE_POSE
 SnowJoint g_SnowCloudJoints[SNOW_CLOUD_BONES][SNOW_BONE_JOINTS] = {
@@ -19,9 +19,9 @@ SnowJoint g_SnowCidJoints[SNOW_CID_BONES][SNOW_BONE_JOINTS] = {
 };
 
 #define NONE -1
-#define BONE(rider, bone, begin, parent, length, fixed)                                                                \
+#define BONE(rider, bone, begin, parent, length, last)                                                                 \
     [bone] = {&g_Snow##rider##Joints[bone][0], &g_Snow##rider##Joints[bone][1], &g_Snow##rider##Joints[bone][2],       \
-              begin, parent, length, fixed}
+              begin, parent, length, last}
 
 SnowBone g_SnowCloudBones[SNOW_CLOUD_BONES] = {
     BONE(Cloud, SNOW_BONE_HIPS, NONE, NONE, 58, 0),

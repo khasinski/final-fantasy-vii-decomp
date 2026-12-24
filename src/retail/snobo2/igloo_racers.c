@@ -3,11 +3,10 @@
 #include "../snobo/draw.h"
 #include "../snobo/tmd.h"
 #include <libc.h>
+#include <sfx.h>
 
 // The racers who hide in igloos.
 enum { AMBUSHER_MARK, AMBUSHER_TABLE, AMBUSHER_CUP };
-
-#define SNOW_SFX_LANDING 0x38
 
 s16 SnowRunFrame(s32 step);
 void SnowSleigherTumble(SnowProp* prop);
@@ -20,14 +19,15 @@ void SnowAmbusherCup(SnowProp* prop);
 void SnowHiddenRacerRun(SnowProp* prop, SnowDrawWork* work);
 void SnowHiddenRacerFly(SnowProp* prop);
 
-SnowPropInit g_SnowAmbusherInit = SNOW_PROP_TILTED(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
-                                                   SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), -170, NULL);
+SnowPropInit g_SnowAmbusherInit =
+    SNOW_PROP_TILTED(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_EFFECT_FALL), SNOW_SLOPE_TILT, NULL);
 SnowPropInit g_SnowThrownRacerInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SNOWBOARDER, SNOW_MODEL_LEGS_THROWN, 0, SNOW_DRAW_G3, 0x40, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), -170, SnowSleigherTumble);
+                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSleigherTumble);
 SnowPropInit g_SnowHiddenRacerInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SNOWBOARDER, SNOW_MODEL_LEGS_THROWN, 0, SNOW_DRAW_G3, 0x40, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowHiddenRacerFly);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowHiddenRacerFly);
 
 // A racer without an igloo around him, with his mark, his table and his cup.
 void SnowSpawnAmbusher(SnowProp* prop) {
@@ -52,8 +52,8 @@ void SnowSpawnAmbusher(SnowProp* prop) {
     g_SnowAmbusherInit.model = SNOW_MODEL_TABLE;
     g_SnowAmbusherInit.subModel = 0;
     g_SnowAmbusherInit.pos.vx = prop->init.pos.vx;
-    g_SnowAmbusherInit.pos.vy = prop->init.pos.vy - 0x22000;
-    g_SnowAmbusherInit.pos.vz = prop->init.pos.vz - 0x80000;
+    g_SnowAmbusherInit.pos.vy = prop->init.pos.vy - SNOW_UNITS(34);
+    g_SnowAmbusherInit.pos.vz = prop->init.pos.vz - SNOW_UNITS(128);
     g_SnowAmbusherInit.update = NULL;
     part = SnowSpawnPropAs(prop->section, &g_SnowAmbusherInit, SNOW_PROP_ACTIVE);
     racer->init.param[AMBUSHER_TABLE] = (s32)part;
@@ -181,7 +181,7 @@ void SnowAmbusherCup(SnowProp* prop) {
     prop->init.pos.vz -= 0x4000;
     prop->velocity.vy += SNOW_GRAVITY;
     y = prop->velocity.vy + prop->init.pos.vy;
-    ground = SNOW_SLOPE_Y(prop->init.pos.vz) + 32;
+    ground = SNOW_SLOPE_Y(prop->init.pos.vz) + 32; // the original forgets SNOW_UNITS, so this is next to nothing
     if (y > ground) {
         y = ground;
         prop->init.update = SnowPropFallen;
@@ -237,7 +237,7 @@ void SnowHiddenRacerFly(SnowProp* prop) {
         prop->phase = 0;
         prop->timer = 0;
         prop->init.update = SnowHiddenRacerRun;
-        SnowPlaySfx(3, SNOW_SFX_LANDING, 0);
+        SnowPlaySfx(3, SFX_CLICK, 0);
         return;
     }
     prop->init.pos.vy = y;
@@ -293,6 +293,7 @@ void SnowHiddenRacerRun(SnowProp* prop, SnowDrawWork* work) {
         value = (u32)value >> 12;
         if ((u32)(value - SNOW_WHOLE_X(-66144)) > 2912) {
             prop->phase = 1;
+            // The original overwrites these two models right below.
             prop->init.model = SNOW_MODEL_RUNNER_LEAVES;
             prop->init.subModel = SNOW_MODEL_RUNNER_LEAVES_2;
         }

@@ -1,4 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include <game.h>
+#include <akao.h>
 #include "sections.h"
 #include "../snobo/tmd.h"
 
@@ -29,24 +31,24 @@ void SnowSleigherWait(SnowProp* prop);
 
 SnowPropInit g_SnowSnowboarderAcrossInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SNOWBOARDER, SNOW_MODEL_SNOWBOARDER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSnowboarderAcrossWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSnowboarderAcrossWait);
 SnowPropInit g_SnowStuckSnowboarderInit =
     SNOW_PROP_TILTED(SNOW_MODEL_STUCK, 0, 0, SNOW_DRAW_G3, 0x40, 0x40, 0x40,
-                     SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), -170, SnowStuckSnowboarder);
+                     SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowStuckSnowboarder);
 u16 g_SnowStuckSnowboarderModels[4] = {SNOW_MODEL_STUCK, SNOW_MODEL_STUCK + 1, SNOW_MODEL_STUCK, SNOW_MODEL_STUCK + 2};
 SnowPropInit g_SnowSnowboarderInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SNOWBOARDER, SNOW_MODEL_SNOWBOARDER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSnowboarderWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSnowboarderWait);
 SnowPropInit g_SnowSleigherAcrossInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SLEIGHER, SNOW_MODEL_SLEIGHER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSleigherAcrossWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSleigherAcrossWait);
 SnowPropInit g_SnowLostSleighInit =
     SNOW_PROP(SNOW_MODEL_LOST_SLEIGH, 0, 0, SNOW_DRAW_G3, 0, 0, 0, SNOW_HITS(0, 0, 0, 0), SnowLostSleighFall);
 SnowPropInit g_SnowSleigherInit =
     SNOW_PROP_TILTED(SNOW_MODEL_SLEIGHER, SNOW_MODEL_SLEIGHER_2, 0, SNOW_DRAW_G3, 0, 0x80, 0x60,
-                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), -170, SnowSleigherWait);
+                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SNOW_SLOPE_TILT, SnowSleigherWait);
 
-// Starts when the rider comes near, at half the speed of the rider down the course.
+// Starts when the rider comes near, at half the speed of the rider down the course, but at least 8 units a frame.
 static inline void SnowStartAcross(SnowProp* prop, s32 sleigh) {
     s32 speed;
 
@@ -242,7 +244,7 @@ void SnowSnowboarderTumble(SnowProp* prop) {
         SnowSpawnPropAs(SNOW_SECTION_AT(prop->init.pos.vz), &g_SnowStuckSnowboarderInit, SNOW_PROP_ACTIVE);
         ahead = prop->init.pos.vz - g_SnowRider.position.vz;
         if ((u32)((ahead >> 12) - 1) < 0xFFF) {
-            SnowPlaySfx(4, SNOW_SFX_THUD, 127 - (ahead >> 17));
+            SnowPlaySfx(4, SNOW_SFX_THUD, AKAO_VOL_MAX - (ahead >> 17));
         }
     }
     prop->init.pos.vy = y;
@@ -289,6 +291,8 @@ void SnowRacerLeave(SnowProp* prop) {
         return;
     }
 #ifdef SNOW_JAPAN
+    // The original forgets the sleighers here, who turn into snowboarders. The other releases have this in
+    // SnowSnowboarderAcross.
     prop->init.model = SNOW_MODEL_SNOWBOARDER_THROWN;
     prop->init.subModel = SNOW_MODEL_SNOWBOARDER_THROWN_2;
 #endif
@@ -449,7 +453,7 @@ void SnowSleigherTumble(SnowProp* prop) {
         prop->init.subModel = 0;
         prop->init.hitRadius = 0x40;
         prop->init.pos.vy = ground;
-        prop->init.rot.vx = -0xAA;
+        prop->init.rot.vx = SNOW_SLOPE_TILT;
         prop->init.rot.vy = 0;
         prop->init.rot.pad = 0;
         prop->init.hitAbove = prop->init.highFrom = 0x40;
@@ -458,7 +462,7 @@ void SnowSleigherTumble(SnowProp* prop) {
         prop->section = SNOW_SECTION_AT(prop->init.pos.vz);
         ahead = prop->init.pos.vz - g_SnowRider.position.vz;
         if ((u32)((ahead >> 12) - 1) < 0xFFF) {
-            SnowPlaySfx(4, SNOW_SFX_THUD, 127 - (ahead >> 17));
+            SnowPlaySfx(4, SNOW_SFX_THUD, AKAO_VOL_MAX - (ahead >> 17));
         }
     } else {
         prop->init.pos.vy = y;
@@ -470,9 +474,7 @@ void SnowSleigherTumble(SnowProp* prop) {
 }
 
 void SnowLostSleighFall(SnowProp* prop) {
-    if (prop->timer++ > SNOW_FADE_DELAY && prop->fade++ > SNOW_FADE_FRAMES) {
-        prop->active = 0;
-    }
+    SnowFadeAfterHit(prop);
     prop->init.rot.pad = 0;
     prop->init.pos.vx += prop->velocity.vx;
     prop->velocity.vy += SNOW_GRAVITY;

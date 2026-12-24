@@ -5,7 +5,8 @@
 
 // Where the texts of the menus are, which depends on how long they are in each language.
 
-// The signs of the course: a place on the screen, a place in the texture page and a size, all of them packed.
+// The signs that appear in a run: a place on the screen, a place in the texture page with the CLUT and a size, each of
+// them packed.
 #if defined(RETAIL_PAL_DE)
 #define SNOW_TIME_ATTACK_XY 0xFFC8FFA4
 #define SNOW_TIME_ATTACK_WH 0x003000B8
@@ -36,8 +37,8 @@
 #define SNOW_SPEED_UP_WH 0x002400B4
 #endif
 
-// The translated signs share a texture page of their own, and the lines of the menus leave room for accents.
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(SNOW_SPANISH)
+// The translated signs have 16 colors instead of 256, and the lines of the menus leave room for accents.
+#ifdef SNOW_TRANSLATED
 #define SNOW_SIGN_MODE 0xE1000418
 #define SNOW_COURSE_RECORD_UV 0x79C14000
 #define SNOW_MENU_LINE 14
@@ -49,7 +50,7 @@
 #define SNOW_MENU_TOP 6
 #endif
 
-// How wide the menus are.
+// How wide the texts of the menus are.
 #if defined(RETAIL_PAL_DE)
 #define SNOW_FINISH_WIDTH 48
 #define SNOW_PAUSE_WIDTH 48

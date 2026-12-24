@@ -6,7 +6,7 @@
 
 // What the states of both games call to move and draw a run. The work areas are in the scratchpad.
 
-// Draws the course as smooth snow or as a checkerboard. The first course has only the snow. The first release of the
+// Draws the course as smooth snow or as a checkerboard. The first game has only the snow. The first release of the
 // second one shows every trial on the checkerboard and passes a whole word, although the function takes a byte. In the
 // later ones the player chooses between them, and the function looks for itself.
 #ifndef SNOW_SECOND_COURSE
@@ -19,11 +19,11 @@ void SnowDrawCourse(s32 checkered, s32 behind, s32 count);
 void SnowDrawCourse(s32 behind, s32 count);
 #define SNOW_DRAW_COURSE SnowDrawCourse
 #endif
-void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, void* work);
+void SnowCalcSurfaceNormal(s32 segment, s32 poly, SVECTOR* normal, SnowWork* work);
 void SnowDrawFadeToWhite(u32 level, u_long* ot);
-void SnowDrawRider(SVECTOR* position, void* work, s32 update, s32 shadow);
-void SnowDrawWake(SnowRider* rider, MATRIX* camera, void* work, s32 moving);
-void SnowUpdateRiderPhysics(SnowRider* rider, void* work);
+void SnowDrawRider(SVECTOR* position, SnowWork* work, s32 update, s32 shadow);
+void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving);
+void SnowUpdateRiderPhysics(SnowRider* rider, SnowWork* work);
 void SnowCalcRunScore(void);
 
 // The states of the main loop, in their order.
@@ -33,8 +33,8 @@ void SnowMainRun(void);
 void SnowMainGoal(void);
 void SnowMainFinish(void);
 
-// Where the rider is drawn: whole world units from the origin of the current segment. An inline function would get the
-// address in a register, which the original does not use.
+// Where the rider is drawn: whole world units from g_SnowViewOrigin. An inline function would get the address in a
+// register, which the original does not use.
 #define SNOW_PLACE_RIDER(view)                                                                                         \
     (view).vx = (g_SnowRider.position.vx >> 12) - g_SnowViewOrigin.x;                                                  \
     (view).vy = (g_SnowRider.position.vy >> 12) - g_SnowViewOrigin.y;                                                  \
@@ -44,7 +44,7 @@ extern RECT g_SnowScreens; // both frame buffers
 extern SVECTOR g_SnowTitleView;
 extern SVECTOR g_SnowRunView;
 
-// The board lies on the slope of the ground, and level in the air.
+// The slope of the ground, or level in the air. Only the shadow takes it, and loses it: see SnowDrawPlayerShadow.
 static inline void SnowUpdateTargetTilt(s32 airborneTicks) {
     if (airborneTicks > 8) {
         g_SnowRider.targetTilt.vz = 0;

@@ -7,11 +7,11 @@
 #include "../snobo/run.h"
 #include "finish.h"
 #include "ghost.h"
-#include "menu_ids.h"
+#include "menu.h"
 #include "records.h"
 #include <libgpu.h>
 
-// Four seconds.
+// Four seconds from the goal.
 #ifdef SNOW_PAL
 #define SNOW_FINISH_FRAMES 200
 #else
@@ -19,7 +19,7 @@
 #endif
 
 #define SNOW_PAD_CONFIRM (SNOW_PAD_START | SNOW_PAD_CROSS | SNOW_PAD_CIRCLE)
-#define SNOW_SFX_FINISH 0x1B9
+#define SNOW_SFX_NEW_RECORD 0x1B9
 
 #ifdef RETAIL_JP
 #define SNOW_KEEPS_GHOST() (!g_SnowFinish.newRank || !g_SnowGhosts[g_SnowCourseChoice].valid)
@@ -28,14 +28,14 @@
 #define SnowDrawFinishMenu(choice) SnowDrawMenu(SNOW_MENU_FINISH, choice)
 #endif
 
-void SnowDrawScore(void* panel, s32 frame, u_long* ot);
+void SnowDrawScore(SnowPanel* panel, s32 frame, u_long* ot);
 void SnowDrawRecords(s32 course, s32 newRank, s32 frame);
 #ifdef RETAIL_JP
 void SnowDrawFinishMenu(s16 choice);
 #endif
 void SnowDrawRankPicture(s32 rank);
 void SnowDrawFadeToBlack(s32 level, u_long* ot);
-void SnowRunFrameReplay(void);
+void SnowRunFrameFinish(void);
 void SnowStartFadeOut(void);
 void SnowSaveGhost(void);
 void SnowMainRestart(void);
@@ -54,7 +54,7 @@ void SnowMainFinish(void) {
 
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    SnowRunFrameReplay();
+    SnowRunFrameFinish();
 
     if (g_SnowFinish.timer++ > SNOW_FINISH_FRAMES) {
         g_SnowFinish.timer = 0;
@@ -69,10 +69,10 @@ void SnowMainFinish(void) {
 
 // Shows the points of the run. The rider cheers, is glad, does not care, is sad or gets angry.
 void SnowMainScore(void) {
-    SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
+    SnowDrawScore(SNOW_PANEL, g_SnowFinish.timer, &g_SnowOt[1]);
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    SnowRunFrameReplay();
+    SnowRunFrameFinish();
     if (g_SnowFinish.timer++ >= 80) {
         g_SnowRider.state.value =
             g_SnowScore[SNOW_SCORE_TOTAL] < 100
@@ -92,11 +92,11 @@ void SnowMainScore(void) {
 void SnowMainRecords(void) {
     SnowDrawRecords(g_SnowCourseChoice - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     if (g_SnowFinish.newRecord && g_SnowFinish.timer == 0) {
-        SnowPlaySfx(4, SNOW_SFX_FINISH, 0x7F);
+        SnowPlaySfx(4, SNOW_SFX_NEW_RECORD, AKAO_VOL_MAX);
     }
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    SnowRunFrameReplay();
+    SnowRunFrameFinish();
     if (++g_SnowFinish.timer > 36) {
         s32 state;
 
@@ -140,14 +140,14 @@ void SnowMainMenu(void) {
     if (g_SnowTimeTrial) {
         SnowDrawRecords(g_SnowCourseChoice - 1, g_SnowFinish.newRank, g_SnowFinish.timer);
     } else {
-        SnowDrawScore(SNOW_SCRATCH, g_SnowFinish.timer, &g_SnowOt[1]);
+        SnowDrawScore(SNOW_PANEL, g_SnowFinish.timer, &g_SnowOt[1]);
     }
     // The rider doesn't see the buttons.
     g_SnowFinish.held = g_SnowButtons;
     g_SnowFinish.pressed = g_SnowPressedButtons;
     g_SnowPressedButtons = 0;
     g_SnowButtons = 0;
-    SnowRunFrameReplay();
+    SnowRunFrameFinish();
     g_SnowPressedButtons = g_SnowFinish.pressed;
     g_SnowButtons = g_SnowFinish.held;
     if (g_SnowPressedButtons & SNOW_PAD_CONFIRM) {

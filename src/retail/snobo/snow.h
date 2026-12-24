@@ -23,11 +23,11 @@ enum {
     SNOW_STATE_TUMBLE_LEFT,
     SNOW_STATE_TUMBLE_RIGHT,
     SNOW_STATE_CRASH,
-    SNOW_STATE_FALL, // rolls over until the ride is slow, after a crash or over the edge of the course
+    SNOW_STATE_FALL, // rolls over until the ride is slow, after a crash or from too high above the ground
     SNOW_STATE_CRASH_BACK,
-    SNOW_STATE_DOWN, // after the crash
-    SNOW_STATE_CRASH_FAST,
-    SNOW_STATE_DOWN_FAST,
+    SNOW_STATE_DOWN, // lies in the snow after SNOW_STATE_CRASH_BACK
+    SNOW_STATE_CRASH_SPIN, // hits the side of the course while spinning
+    SNOW_STATE_DOWN_FALL,  // lies in the snow after SNOW_STATE_FALL or SNOW_STATE_CRASH_SPIN
     SNOW_STATE_READY,
     SNOW_STATE_TURN_LEFT,
     SNOW_STATE_TURN_RIGHT,
@@ -39,7 +39,7 @@ enum {
     SNOW_STATE_SPIN_RIGHT,
     SNOW_STATE_RISE, // at once, after a slow crash
     SNOW_STATE_THROWN, // a jump that ends in a crash, which nothing enters
-    // After the goal of the second course.
+    // After the goal of the second game.
     SNOW_STATE_CHEER,
     SNOW_STATE_TURN_TO_STOP,
     SNOW_STATE_SAD,
@@ -60,7 +60,7 @@ enum {
     SNOW_SFX_PROP_HIT = 0xF0,
     SNOW_SFX_BALLOON = 0xF9,
     SNOW_SFX_SLIDE_BARE = 0x105, // on ground that throws up no snow
-    SNOW_SFX_KNOCK_AWAY = 0x10C, // a prop hit at speed flies off, or the rider leaves the course
+    SNOW_SFX_KNOCK_AWAY = 0x10C, // a prop hit at speed flies off, or the rider falls from too high
     SNOW_SFX_SLIDE_FALL = 0x10F, // the rider rolling over the snow
     SNOW_SFX_BUMP = 0x135,
     SNOW_SFX_CRYSTAL = 0x189,
@@ -85,14 +85,14 @@ typedef struct {
     /* 0x14 */ s16 speed; // along the ground
     /* 0x16 */ s16 pad16;
     /* 0x18 */ s32 ground; // height of the course below the rider
-    /* 0x1C */ s32 surface;
+    /* 0x1C */ s32 surface; // never written, a negative one would let the rider fall through the ground
     /* 0x20 */ s32 pad20;
     /* 0x24 */ VECTOR position;
     /* 0x34 */ VECTOR velocity; // see SNOW_RIDER_GRAVITY
     /* 0x44 */ VECTOR direction; // of the velocity, never read
     /* 0x54 */ u8 pad54[8];
-    /* 0x5C */ SVECTOR targetTilt;
-    /* 0x64 */ SVECTOR tilt;
+    /* 0x5C */ SVECTOR targetTilt; // of the ground, see SnowUpdateTargetTilt
+    /* 0x64 */ SVECTOR tilt; // only Y changes: how far the rider turns out of the heading in a sharp turn
     /* 0x6C */ SVECTOR normal; // of the ground, and the shift that makes slopes gentler
     /* 0x74 */ s16 pitch; // only cleared
     /* 0x76 */ s16 heading;
@@ -112,10 +112,10 @@ typedef struct {
 
 typedef struct {
     /* 0x00 */ s16 segmentCount;
-    /* 0x02 */ u8 closed; // the rider cannot enter it
-    /* 0x03 */ u8 previous; // courses joined to this one, SNOW_NO_COURSE for none
-    /* 0x04 */ u8 next;
-    /* 0x05 */ u8 nextBranch;
+    /* 0x02 */ u8 closed; // the rider cannot enter it, only in the second game
+    /* 0x03 */ u8 previous; // the course before this one, SNOW_NO_COURSE for none
+    /* 0x04 */ u8 next; // after a fork, to the right of the rider, 0 without a fork
+    /* 0x05 */ u8 nextBranch; // to the left
     /* 0x06 */ u8 pad06[2];
     /* 0x08 */ u8* tiles;
     /* 0x0C */ u8* flags;
@@ -128,17 +128,17 @@ typedef struct {
 #define SNOW_NO_COURSE 0xFF
 
 // Flags of a segment.
-#define SNOW_SEGMENT_SLIPPERY 1
+#define SNOW_SEGMENT_RAMP 1 // a fast jump becomes a trick, as on SNOW_SURFACE_RAMP
 #define SNOW_SEGMENT_FOG 2
 #define SNOW_SEGMENT_QUIET 4 // the music fades away
-#define SNOW_SEGMENT_STEEP 8 // the camera looks down
+#define SNOW_SEGMENT_FIXED_PITCH 8 // the camera does not follow the slope up and down
 #define SNOW_SEGMENT_NO_SPRAY 0x10
 #define SNOW_SEGMENT_KEEPS_GROUND 0x20 // the board follows the ground instead of leaving it
 #define SNOW_SEGMENT_GOAL 0x80
 
 // Bits of the surface of a polygon.
 #define SNOW_SURFACE_NO_SPRAY 4
-#define SNOW_SURFACE_SLIPPERY 8
+#define SNOW_SURFACE_RAMP 8 // before a ledge
 
 #define SNOW_PAD_L2 1
 #define SNOW_PAD_R2 2
@@ -185,7 +185,7 @@ typedef struct {
 
 typedef u8 SnowCommand[4];
 
-// JP embeds both pose tables. Later SNOBO2 loads the layout with the script.
+// The later releases of SNOBO2 have three riders, each with poses and scripts of its own. Elsewhere only Cloud rides.
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 #define SNOW_VARIABLE_POSE
 typedef struct {
@@ -263,7 +263,7 @@ extern VECTOR g_SnowSavedPosition; // before the last step
 extern s16 g_SnowRunActive;        // the clock and the props move
 extern s16 g_SnowPaused;
 extern s16 g_SnowCrashCount;
-extern s16 g_SnowHitSection; // where a prop was hit last
+extern s16 g_SnowHitSection; // where a prop was hit whose balloons then fly off, 0 for none
 extern s16 g_SnowTrackYaw;
 extern SnowPoint g_SnowSectionOrigins[]; // of the segments of all courses
 // What is drawn is relative to this point: the origin of the current segment, or the camera at the goal of the first
@@ -289,8 +289,8 @@ void SnowReadPad(void);
 void SnowStartRun(s32 courseId, s32 segment, s32 state);
 
 // The run.
-extern s16 g_SnowBalloonCount; // points of the balloons on the first course
-extern s16 g_SnowBalloonScore; // the same for the total, and on the second course while riding
+extern s16 g_SnowBalloonCount; // points of the balloons in the first game
+extern s16 g_SnowBalloonScore; // the same for the total, and in the second game while riding
 extern u16 g_SnowSpeedDigits;  // km/h for the display, with a decimal digit in every four bits
 extern s16 g_SnowCloudTimer; // frames up to the next cloud of snow
 extern s16 g_SnowGhostStyle; // the ghost to race, or whether to show one at all
@@ -309,11 +309,11 @@ void SnowMainLeave(void);
 
 // The rider.
 extern SVECTOR g_SnowLocal; // the rider on the current tile
-extern SVECTOR g_SnowRiderView; // the rider from the camera, while a run ends
+extern SVECTOR g_SnowRiderView; // where the rider is drawn while a run ends, see SNOW_PLACE_RIDER
 extern s16 g_SnowLoopDepth;
 extern s16 g_SnowRiderKind; // SNOW_RIDER_*
 extern s16 g_SnowScriptIndex;
-extern s16 g_SnowDoublePush; // the bonus of the stars: the slope pushes twice as much
+extern s16 g_SnowDoublePush; // the bonus of SNOW_BALLOON_SPEED_UP: the slope pushes twice as much
 extern u8 g_SnowSurfaceType;
 extern u8 g_SnowTriggerEnabled[4];
 s32 SnowPlaneHeight(SVECTOR* p, SVECTOR* v0, SVECTOR* v1, SVECTOR* v2);

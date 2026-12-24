@@ -2,13 +2,13 @@
 #include "track.h"
 #include <inline_o.h>
 
-// What the zones around a tile lead to. Left and right are those of the rider, whose right is towards smaller X in a
-// tile.
+// What becomes of a move, see g_SnowZoneHandlers. Left and right are those of the rider, whose right is towards smaller
+// X in a tile.
 enum {
     SNOW_TRACK_INSIDE,
     SNOW_TRACK_OUTSIDE,
 #ifdef SNOW_SECOND_COURSE
-    SNOW_TRACK_END,
+    SNOW_TRACK_END, // of the last tile of a course
     SNOW_TRACK_RIGHT_CLOSED,
     SNOW_TRACK_LEFT_CLOSED
 #else
@@ -18,7 +18,7 @@ enum {
 #endif
 };
 
-// What the rider does in the zones of a tile: four rows of four, two of them outside the course.
+// What a rider in a zone of a tile does. There are four rows of four zones, and only the middle ones are on the tile.
 enum {
     STAY,
     NEXT,
@@ -31,7 +31,7 @@ enum {
     LEAVE
 };
 
-// By the kind of the tile. The first column is at the right side of the rider.
+// By the kind of the tile. The first row is before the tile, the first column at the right side of the rider.
 u8 g_SnowTileZones[4 * 16] = {
     BACK, BACK, BACK, BACK,
     LEAVE, STAY, STAY, LEAVE,
@@ -61,7 +61,8 @@ void SnowTransformToSegment(SnowTrackWork* work, s16 segment);
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous);
 s32 SnowTurnFromSide(SnowTrackWork* work);
 
-// Keeps the rider on the course after a move. A move that leaves it is undone.
+// Keeps the rider on the course after a move. A move that leaves it is undone. The limit of the tries never works,
+// because every call begins with none.
 void SnowFollowTrack(VECTOR* position, VECTOR* previous) {
     SnowTrackWork* work = SNOW_TRACK_WORK;
     SVECTOR* limits;
@@ -315,8 +316,8 @@ s32 SnowLeaveTrack(SnowTrackWork* work) {
     return SNOW_TRACK_OUTSIDE;
 }
 
-// Bounces the rider off the side of the course. A slow one just stops. The original passes both positions as well, but
-// nothing reads them.
+// Bounces the rider off the side of the course. One who is slow or pushes just stops, except at the goal of the first
+// game. The original passes both positions as well, but nothing reads them.
 #ifdef SNOW_SECOND_COURSE
 void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
     s32 impact;
@@ -361,7 +362,7 @@ void SnowHitTrackSide(SnowTrackWork* work, VECTOR* position, VECTOR* previous) {
 }
 #endif
 
-// Mirrors the velocity at the direction of the course and returns the turn.
+// Mirrors the velocity at the side of the course, or at a line across it where the way is closed, and returns the turn.
 s32 SnowTurnFromSide(SnowTrackWork* work) {
     s32 angle;
     s32 turn;
@@ -392,7 +393,8 @@ s32 SnowTurnFromSide(SnowTrackWork* work) {
     return turn;
 }
 
-s32 (*g_SnowZoneHandlers[9])(SnowTrackWork* work) = {
+// What a zone does, in the order of the enum above. They return SNOW_TRACK_*.
+s32 (*g_SnowZoneHandlers[LEAVE + 1])(SnowTrackWork* work) = {
     SnowStayOnTile,
     SnowEnterNextTile,
     SnowEnterPreviousTile,

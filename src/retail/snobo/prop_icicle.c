@@ -2,12 +2,13 @@
 #include "props.h"
 #include "tmd.h"
 
-// The first course keeps the kind of the icicle, the second one only whether it is large.
+// The first game keeps the kind of the icicle, the second one only whether it is large.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_ICICLE_IS_LARGE(prop) ((prop)->init.param[0])
 #define SNOW_LARGE_ICICLE_RADIUS 0x180
 #else
-#define SNOW_ICICLE_IS_LARGE(prop) ((prop)->init.param[0] & 1)
+#include "sections.h"
+#define SNOW_ICICLE_IS_LARGE(prop) ((prop)->init.param[0] & SNOW_ICICLE_LARGE)
 #define SNOW_LARGE_ICICLE_RADIUS 0x60
 #endif
 
@@ -36,7 +37,7 @@ void SnowPropIcicleWait(SnowProp* prop) {
 void SnowPropIcicleDrop(SnowProp* prop) {
 #ifndef SNOW_SECOND_COURSE
     if (prop->timer++ < 8) {
-        prop->init.drawMode = SNOW_DRAW_G3_FOG;
+        prop->init.drawMode = SNOW_DRAW_G3_GLOW;
         prop->init.drawFlags = (8 - prop->timer) << 7;
     } else {
         prop->init.drawMode = SNOW_DRAW_G3;

@@ -3,13 +3,13 @@
 #include "menu_texts.h"
 #include "../snobo/region.h"
 
-// Where the signs, pictures and digits of the menus are on the screen and in the textures.
+// Where the pictures and characters of the menus are in the textures and on the screen, and the texts that change.
 
 #define UV(u, v) (((v) << 8) | (u))
 #define UV_CLUT(u, v, clut) (((clut) << 16) | UV(u, v))
-#define MENU_CLUT 0x7840
 
 // By the rank from SnowGetRank: those of a trial from the best one, then those for the points of a run.
+// In the Japanese releases the last one of a trial is also the worst one of a run.
 #define PICTURE(x, y, u, v, clut, w, h, page) \
     {SNOW_PAIR(x, y), UV_CLUT(u, v, clut), SNOW_PAIR(w, h), 0xE1000400 | (page)}
 SnowPicture g_SnowRankPictures[] = {
@@ -44,10 +44,10 @@ SnowPicture g_SnowRankPictures[] = {
 };
 
 #ifdef RETAIL_JP
-#define PLACE(x, y, u, v, w, h) SNOW_PAIR(x, y), UV_CLUT(u, v, MENU_CLUT), SNOW_PAIR(w, h)
+#define PLACE(x, y, u, v, w, h) SNOW_PAIR(x, y), UV_CLUT(u, v, SNOW_MENU_CLUT), SNOW_PAIR(w, h)
 
 // The digits of a time from the last one, and the label with the two separators.
-s16 g_SnowDigitX[7] = {94, 86, 78, 64, 56, 42, 34};
+s16 g_SnowDigitX[SNOW_TIME_DIGITS] = {94, 86, 78, 64, 56, 42, 34};
 u16 g_SnowRunTimeUv[3] = {UV(96, 0), UV(80, 0), UV(84, 0)};
 u32 g_SnowRunTimeWh[3] = {SNOW_PAIR(30, 11), SNOW_PAIR(4, 11), SNOW_PAIR(6, 11)};
 u16 g_SnowTimeX[3] = {0, 51, 72};
@@ -75,7 +75,7 @@ SnowMenuItem g_SnowGhostItems[3] = {
     {PLACE(-27, 8, 46, 84, 50, 12)},
 };
 
-// The name of every line and the word after its points.
+// The name of every line, and the most points that it can have, which stand after its points.
 u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6] = {
     {PLACE(-73, -56, 0, 24, 56, 12), PLACE(22, -56, 104, 12, 24, 11)},
     {PLACE(-73, -42, 56, 24, 34, 11), PLACE(22, -42, 104, 12, 24, 11)},
@@ -83,7 +83,7 @@ u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6] = {
     {PLACE(-73, -10, 46, 36, 44, 11), PLACE(22, -10, 104, 48, 24, 11)},
     {PLACE(-73, 8, 56, 72, 66, 11), PLACE(22, 8, 104, 48, 24, 11)},
 };
-u8 g_SnowRecordDigitX[7] = {60, 52, 44, 30, 22, 8, 0};
+u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS] = {60, 52, 44, 30, 22, 8, 0};
 #else
 
 // The times as text: characters from 0x10 are large digits, and '-' and 0x1F stand for a missing time.
@@ -91,25 +91,23 @@ u8 g_SnowRunTimeText[] = "\x20\x20\x1A\x20\x20\x1B\x20\x20\x20";
 u8 g_SnowNoRunTimeText[] = "\x1F\x1F\x1A\x1F\x1F\x1B\x1F\x1F\x1F";
 u8 g_SnowBestTimeText[] = "  '  \"   ";
 u8 g_SnowNoBestTimeText[] = "--'--\"---";
-// SnowDrawSpeed and SnowDrawRecords write the digits and the letter of the course into the first two.
+// SnowDrawSpeed writes its digits into the first one, and SnowDrawRecords the letter of the course and the times into
+// the next two.
 u8 g_SnowSpeedText[] = TEXT_SPEED;
 u8 g_SnowRecordTitle[] = TEXT_RECORD;
 u8 g_SnowRecordText[] = "00'00\"000";
 u8 g_SnowNoRecordText[] = "--'--\"---";
 
+// The Y of the lines of the score.
 s16 g_SnowScoreLines[SNOW_SCORE_LINES] = {-48, -36, -24, -8, 8};
 
 #ifndef SNOW_PAL
 // Left from the first release, which draws the records with it.
-u8 g_SnowRecordDigitX[7] = {60, 52, 44, 30, 22, 8, 0};
-#endif
-
-#if defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_DE) || defined(SNOW_SPANISH)
-#define SNOW_TRANSLATED
+u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS] = {60, 52, 44, 30, 22, 8, 0};
 #endif
 
 // The characters from 0x10 on. The European releases have accents from 0x28 on.
-#define GLYPH(u, v, w, h) {UV_CLUT(u, v, MENU_CLUT), SNOW_PAIR(w, h)}
+#define GLYPH(u, v, w, h) {UV_CLUT(u, v, SNOW_MENU_CLUT), SNOW_PAIR(w, h)}
 #define NO_GLYPH GLYPH(0, 0, 0, 0)
 SnowGlyph g_SnowGlyphs[] = {
     GLYPH(0, 0, 8, 11),     // large 0
@@ -200,7 +198,7 @@ SnowGlyph g_SnowGlyphs[] = {
     NO_GLYPH,
     GLYPH(80, 40, 7, 9),    // >
     GLYPH(100, 31, 8, 9),   // ?
-    GLYPH(120, 31, 8, 0),   // @
+    GLYPH(120, 31, 8, 0),   // @ is a blank as wide as a digit
     GLYPH(0, 22, 8, 9),     // A
     GLYPH(8, 22, 8, 9),     // B
     GLYPH(16, 22, 8, 9),    // C

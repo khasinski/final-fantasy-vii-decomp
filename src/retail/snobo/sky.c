@@ -10,7 +10,7 @@ typedef struct {
     /* 0x08 */ s32 bottomColor;
 } SnowSkyBand;
 
-// The second course has no clouds. The later releases fill the screen above the bands with one color.
+// The second game has no clouds. The later releases fill the screen above the bands with one color.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_SKY_BANDS 3
 #define SNOW_FOG_COLOR 0x60F0A050
@@ -39,7 +39,7 @@ static inline u16 SnowSignAngle(s16 angle) {
     return angle;
 }
 
-// From the horizon up.
+// From the lowest band up.
 SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
 #ifdef SNOW_SECOND_COURSE
     {0, 32, 0x38E0E0E0, 0x38FFFFFF},
@@ -49,7 +49,7 @@ SnowSkyBand g_SnowSkyBands[SNOW_SKY_BANDS] = {
 };
 
 // Fills the screen behind the course: a single color in the fog, otherwise bands that follow the pitch of the camera.
-// On the first course clouds in front of them turn with the camera.
+// In the first game clouds in front of them turn with the camera.
 void SnowDrawSky(void) {
     u_long* ot = &g_SnowOt[SNOW_OT_SIZE - 1];
     u8* prim = g_SnowPrim;
@@ -92,7 +92,7 @@ void SnowDrawSky(void) {
         SnowSprite* cloud = (SnowSprite*)prim;
 
         SNOW_SET_TAG(cloud, 4);
-        cloud->colorCode = 0x65000000;
+        cloud->colorCode = SNOW_SPRITE_RAW;
         cloud->xy = SNOW_PAIR(x, horizon);
         cloud->uvClut = u | 0x78000000;
         cloud->wh = SNOW_PAIR(SNOW_CLOUD_SIZE, SNOW_CLOUD_HEIGHT);
@@ -107,7 +107,7 @@ void SnowDrawSky(void) {
         addPrim(ot, prim);
         prim += sizeof(SnowDrawMode);
         x += SNOW_CLOUD_SIZE;
-        if (x >= 160) {
+        if (x >= SNOW_RIGHT) {
             break;
         }
         u += SNOW_CLOUD_SIZE;

@@ -28,7 +28,6 @@ typedef struct {
     /* 0x1A */ u16 pad1A;
 } SnowTmdFt3;
 
-#define SNOW_SEMI_TRANS 0x02000000 // in the code of a primitive
 #define SNOW_TMD_RELOCATED 0x80000000
 
 // Takes the work area, the triangles in the format of the function and their number.
@@ -37,7 +36,7 @@ extern SnowTmdDrawFunc g_SnowTmdDrawFuncs[];
 
 void SnowDrawTmdObject(SnowTmdCtx* ctx);
 
-// Offsets in this TMD variant are relative to the object table.
+// Turns the offsets from the table of objects into pointers, only once for a file.
 void SnowRelocateTmd(SnowTmdHeader* model) {
     SnowTmdObj* obj;
     s32 count;
@@ -88,7 +87,8 @@ void* SnowDrawTmdQueue(SnowTmdHeader* tmdData, u_long* ot, void* primBuf) {
     return ctx->prim;
 }
 
-// Transforms the vertices of a model and draws its triangles, all in the same way.
+// Transforms the vertices of a model and draws its triangles, all in the same way. A model with more vertices than the
+// work area holds is left out.
 void SnowDrawTmdObject(SnowTmdCtx* ctx) {
     SnowTmdHeader* hdr;
     SnowTmdObj* obj;
@@ -121,6 +121,7 @@ void SnowDrawTmdObject(SnowTmdCtx* ctx) {
         xyDst += 3;
         gte_stsz3c(zDst);
     }
+    // The original reads only the low half of the way of drawing.
     g_SnowTmdDrawFuncs[(u16)ctx->drawMode](ctx, obj->prims.prims, obj->nPrims);
 }
 
@@ -162,7 +163,7 @@ void SnowDrawTmdG3(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     ctx->prim = prim;
 }
 
-void SnowDrawTmdG3Fog(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
+void SnowDrawTmdG3Glow(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
     u32* xyBuf;
     u32* zBuf;
     SnowShadedTriangle* prim;
@@ -299,7 +300,7 @@ void SnowDrawTmdG3SemiTrans(SnowTmdCtx* ctx, SnowTmdG3* tmd, s32 count) {
 
 SnowTmdDrawFunc g_SnowTmdDrawFuncs[4] = {
     [SNOW_DRAW_G3] = SnowDrawTmdG3,
-    [SNOW_DRAW_G3_FOG] = SnowDrawTmdG3Fog,
+    [SNOW_DRAW_G3_GLOW] = SnowDrawTmdG3Glow,
     [SNOW_DRAW_FT3] = SnowDrawTmdFt3,
     [SNOW_DRAW_G3_SEMI_TRANS] = SnowDrawTmdG3SemiTrans,
 };

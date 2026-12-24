@@ -3,8 +3,9 @@
 
 #include "../snobo/region.h"
 
-// The texts of the menus. The characters are the ones of g_SnowGlyphs: those below '0' are words and signs. In the
-// European releases '(', ')', '*' and '+' put an accent on the letter before them, and '#' is "100" in all of them.
+// The texts of the menus. The characters are the ones of g_SnowGlyphs: those below '0' are large digits, words and
+// signs. In the European releases '(', ')', '*' and '+' put an accent on the letter before them, and '#' is "100" in
+// all of them.
 #if defined(RETAIL_PAL_DE)
 #define TEXT_BEST "BESTER"
 #define TEXT_AGAIN "WEITER"
@@ -97,7 +98,7 @@
 #endif
 
 // The label of the best time in a run is a picture, or the word of the score in the translated releases.
-#if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(SNOW_SPANISH)
+#ifdef SNOW_TRANSLATED
 #define TEXT_BEST_TIME TEXT_BEST
 #else
 #define TEXT_BEST_TIME "\x1E"

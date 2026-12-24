@@ -12,7 +12,7 @@ void SnowSpawnIcicle(s16 section, SnowIcicleSpot* spot) {
         g_SnowIcicleInit.param[0] = spot->large;
         g_SnowIcicleInit.model = spot->large ? SNOW_MODEL_ICE_ORB : SNOW_MODEL_ICICLE;
         g_SnowIcicleInit.pos.pad = g_SnowIcicleInit.pos.vy;
-        g_SnowIcicleInit.pos.vy -= spot->height << 12;
+        g_SnowIcicleInit.pos.vy -= SNOW_UNITS(spot->height);
         SnowSpawnPropAs(section, &g_SnowIcicleInit, SNOW_PROP_ACTIVE);
     }
 }

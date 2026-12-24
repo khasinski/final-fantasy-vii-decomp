@@ -9,8 +9,8 @@ void SnowPropBoulderRoll(SnowProp* prop);
 void SnowPropBallWait(SnowProp* prop);
 
 SnowPropInit g_SnowThrown =
-    SNOW_PROP(SNOW_MODEL_WALKER_TURNED, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
-              SNOW_HITS(0, 0, 0, 0), SnowPropBounce);
+    SNOW_PROP(SNOW_MODEL_WALKER_EYES_OPEN, SNOW_MODEL_LEGS_JUMP, 0, SNOW_DRAW_G3, 0, 0, 0,
+              SNOW_HITS(0, 0, 0, 0), SnowPropFlyApart);
 SnowPropInit g_SnowIcicle =
     SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0, 0, 0,
               SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH_BACK), SnowPropIcicleWait);
@@ -32,7 +32,7 @@ SnowPos g_SnowBoulderSpeed[4] = {
     {-19509, 12611, -83833},
 };
 s16 g_SnowBoulderAngle[4] = {0x478, -8, 0x378, 0xF8};
-u16 g_SnowBoulderDelays[2] = {128, 152};
+u16 g_SnowBoulderFrames[2] = {128, 152}; // how long a boulder rolls, for each pair of paths
 u16 g_SnowBoulderSpin[4] = {0x48, 0x48, 0x60, 0x60};
 
 void SnowSpawnThrown(s16 section, s32 angle, VECTOR* pos, VECTOR* velocity) {
@@ -154,7 +154,7 @@ void SnowPropBoulderWait(SnowProp* prop) {
         prop->init.pos.vx = prop->init.param[0];
         prop->init.pos.vy = prop->init.param[1];
         prop->init.pos.vz = prop->init.param[2];
-        prop->timer = g_SnowBoulderDelays[prop->init.param[3] >> 1];
+        prop->timer = g_SnowBoulderFrames[prop->init.param[3] >> 1];
         prop->fade = 0;
         prop->init.update = SnowPropBoulderRoll;
     }

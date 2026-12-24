@@ -3,19 +3,19 @@
 #include "course_layout.h"
 #include "yaw.h"
 
+// Left over: nothing sets the targets, and only SnowUpdateCameraAngles reads the angles.
 extern s16 g_SnowCameraTargetPitch;
 extern s16 g_SnowCameraPitch;
 extern s16 g_SnowCameraTargetYaw;
 extern s16 g_SnowCameraYaw;
-extern SVECTOR g_SnowCamRelPos; // never read
-extern MATRIX g_SnowTrackMatrix;
+extern MATRIX g_SnowTrackMatrix; // never read
 
-// By the state of the rider.
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 #define SNOW_CRASH_CAMERA SNOW_CAMERA_ALONG_COURSE
 #else
 #define SNOW_CRASH_CAMERA SNOW_CAMERA_BEHIND_RIDER
 #endif
+// By the state of the rider.
 u8 g_SnowCameraTurns[SNOW_STATE_COUNT] = {
     [SNOW_STATE_IDLE] = SNOW_CAMERA_BEHIND_RIDER,
     [SNOW_STATE_PUSH] = SNOW_CAMERA_BEHIND_RIDER,
@@ -30,7 +30,7 @@ u8 g_SnowCameraTurns[SNOW_STATE_COUNT] = {
     [SNOW_STATE_FALL] = SNOW_CAMERA_ALONG_COURSE,
 #ifndef RETAIL_JP
     [SNOW_STATE_CRASH_BACK] = SNOW_CAMERA_ALONG_COURSE,
-    [SNOW_STATE_CRASH_FAST] = SNOW_CAMERA_ALONG_COURSE,
+    [SNOW_STATE_CRASH_SPIN] = SNOW_CAMERA_ALONG_COURSE,
 #endif
     [SNOW_STATE_TURN_LEFT] = SNOW_CAMERA_BEHIND_RIDER,
     [SNOW_STATE_TURN_RIGHT] = SNOW_CAMERA_BEHIND_RIDER,
@@ -40,16 +40,16 @@ u8 g_SnowCameraTurns[SNOW_STATE_COUNT] = {
 };
 
 #ifndef SNOW_SECOND_COURSE
-// Vertices of the last row of a tile, the ones at the sides moved into the course.
+// For every column of a tile the vertex of its last row on the side towards the middle.
 s16 g_SnowGoalVerts[6] = {43, 44, 45, 45, 46, 47};
 #endif
 
 s32 SnowCalcCourseHeading(SVECTOR* position, SnowTile* tile);
 void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work);
-void SnowSnapCamera(SnowWork* work);
+void SnowTurnCamera(SnowWork* work);
 void SnowFollowCamera(SnowWork* work, s32 mode);
 
-// Moves the angles of the camera a part of the way to those they should have.
+// Moves the pitch an eighth and the yaw a quarter of the way to the target.
 void SnowUpdateCameraAngles(void) {
     s32 delta;
     s32 step;
@@ -79,7 +79,8 @@ void SnowUpdateCameraAngles(void) {
     }
 }
 
-// Finds out where the course leads and moves the camera. Without a mode the camera stays behind the rider.
+// Finds out where the course leads and moves the camera. Mode 0, the only one in use, keeps it behind the rider. Mode 1
+// turns it to the angle of the preset from the course, and any other mode is like 0 at the place of the preset.
 void SnowUpdateCamera(s32 mode) {
     SnowTile* tile = &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment]];
 
@@ -91,10 +92,12 @@ void SnowUpdateCamera(s32 mode) {
     if (mode) {
         SnowFollowCamera(SNOW_CAM_WORK, mode);
     } else {
-        SnowSnapCamera(SNOW_CAM_WORK);
+        SnowTurnCamera(SNOW_CAM_WORK);
     }
 }
 
+// Sets the point around which the camera turns: the rider, but at the height of the course, or 64 below a rider who is
+// higher up. A point in the middle of the course is worked out as well, which nothing uses.
 void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
     s16 seg;
     s32 curve;
@@ -104,7 +107,6 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
     s32 endY;
     s32 angle;
     s32 targetY;
-    s32 maxY;
 
     seg = g_SnowSegment;
     curve = tile->curve;
@@ -151,13 +153,14 @@ void SnowCalcCameraTarget(SVECTOR* localPos, SnowTile* tile, SnowWork* work) {
     if (targetY > endY) {
         targetY = endY;
     }
-    g_SnowCamRelPos.vy = targetY;
-    g_SnowCamRelPos.vx = (g_SnowRider.position.vx >> 12) - g_SnowViewOrigin.x;
-    g_SnowCamRelPos.vz = (g_SnowRider.position.vz >> 12) - g_SnowViewOrigin.z;
+    g_SnowCamRig.offset.vy = targetY;
+    g_SnowCamRig.offset.vx = (g_SnowRider.position.vx >> 12) - g_SnowViewOrigin.x;
+    g_SnowCamRig.offset.vz = (g_SnowRider.position.vz >> 12) - g_SnowViewOrigin.z;
 }
 
-// Keeps the camera behind the rider.
-void SnowSnapCamera(SnowWork* work) {
+// Turns the camera in steps until it is behind the rider, at most 45 degrees off the course. The place and the angles
+// are those of g_SnowDefaultCamPreset.
+void SnowTurnCamera(SnowWork* work) {
     s32 value;
     s32 offset;
     s16 step;
@@ -197,8 +200,8 @@ void SnowSnapCamera(SnowWork* work) {
         offset = speed < 4 ? 4 : speed;
         rot->vy = SnowStepAngle(step, rot->vy, offset);
     }
-    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_STEEP) {
-        value = SNOW_STEEP_PITCH;
+    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_FIXED_PITCH) {
+        value = SNOW_FIXED_PITCH;
     } else if (g_SnowRider.airborneTicks > 8) {
         value = 0x80;
     } else {
@@ -231,7 +234,7 @@ void SnowSnapCamera(SnowWork* work) {
     gte_ldv0(&work->local);
     gte_rtps();
     gte_stsxy(&work->words[0].screen);
-    // Keep the rider in the lower half of the screen.
+    // Pull the rider back between the middle of the screen and 64 lines below it.
     value = work->words[0].screen.vy;
     if (value < 0) {
         value = -value;
@@ -243,6 +246,7 @@ void SnowSnapCamera(SnowWork* work) {
     g_SnowCamMat.t[1] += value;
 }
 
+// The same with the place and the angles of g_SnowCamPreset, for the modes that nothing uses.
 void SnowFollowCamera(SnowWork* work, s32 mode) {
     s16 yaw;
     s16 value;
@@ -288,8 +292,8 @@ void SnowFollowCamera(SnowWork* work, s32 mode) {
             rot->vy = SnowStepAngle(yaw, rot->vy, value);
         }
     }
-    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_STEEP) {
-        pitch = SNOW_STEEP_PITCH;
+    if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_FIXED_PITCH) {
+        pitch = SNOW_FIXED_PITCH;
     } else if (g_SnowRider.airborneTicks > 8) {
         pitch = 0x80;
     } else {
@@ -328,7 +332,7 @@ void SnowFollowCamera(SnowWork* work, s32 mode) {
     gte_ldv0(&work->local);
     gte_rtps();
     gte_stsxy(&work->words[0].screen);
-    // Keep the rider in the lower half of the screen.
+    // Pull the rider back between the middle of the screen and 64 lines below it.
     shift = work->words[0].screen.vy;
     if ((s16)shift < 0) {
         shift = -shift;
@@ -368,6 +372,7 @@ void SnowPlaceGoalCamera(SnowWork* work) {
 }
 #endif
 
+// Puts the camera at once where the preset says, with the angle from the direction of the segment.
 void SnowCalcCameraFixed(SnowWork* work) {
     u16 yaw = g_SnowSegYaw;
 
@@ -391,8 +396,8 @@ void SnowCalcCameraFixed(SnowWork* work) {
 
 #ifdef SNOW_SECOND_COURSE
 // Turns the camera around the rider who has reached the goal, closer and lower.
-void SnowCalcReplayCamera(SnowWork* work) {
-    s16 speed = g_SnowCamPreset.rot.pad; // kept in the spare half of the rotation
+void SnowCalcFinishCamera(SnowWork* work) {
+    s16 speed = g_SnowCamPreset.rot.pad; // kept in the spare halfword of the angles
 
     if (g_SnowCamPreset.rot.pad < 0x40) {
         speed++;
@@ -408,7 +413,7 @@ void SnowCalcReplayCamera(SnowWork* work) {
     SnowCalcCameraFixed(work);
 }
 #else
-// Turns the camera to the rider.
+// Turns the camera, which stays where it is, to the rider.
 void SnowUpdateCamLookAt(SnowWork* work) {
     s32 dx;
     s32 dz;

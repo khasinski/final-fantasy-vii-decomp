@@ -4,7 +4,7 @@
 u8* SnowDrawOutline(SnowPanel* panel, u8* prim, u_long* ot);
 u8* SnowDrawDot(SnowPanel* panel, u8* prim, u_long* ot);
 
-// The frame of a panel, drawn from the middle outwards while it opens.
+// The frame of a panel and its dark blue ground, which grow from the middle outwards while it opens.
 void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot) {
     u8* prim;
     SnowRect* rect;
@@ -81,7 +81,7 @@ void SnowDrawPanel(SnowPanel* panel, s32 scale, u_long* ot) {
     prim = SnowDrawDot(panel, prim, ot);
     rect = (SnowRect*)prim;
     SNOW_SET_TAG(rect, 3);
-    rect->colorCode = 0x62402020;
+    rect->colorCode = SNOW_CODE_TILE_SEMI_TRANS | 0x402020;
     rect->xy = SNOW_PAIR(x + 1, y + 1);
     rect->wh = SNOW_PAIR(right - x, bottom - y);
     addPrim(ot, rect);
@@ -94,10 +94,10 @@ u8* SnowDrawOutline(SnowPanel* panel, u8* prim, u_long* ot) {
 
     SNOW_SET_TAG(line, 6);
     line->colorCode = panel->value | 0x4C000000;
-    line->xy[0] = (panel->points[0].vy << 16) | (u16)panel->points[0].vx;
-    line->xy[1] = (panel->points[1].vy << 16) | (u16)panel->points[1].vx;
-    line->xy[2] = (panel->points[2].vy << 16) | (u16)panel->points[2].vx;
-    line->xy[3] = (panel->points[3].vy << 16) | (u16)panel->points[3].vx;
+    line->xy[0] = SNOW_PAIR(panel->points[0].vx, panel->points[0].vy);
+    line->xy[1] = SNOW_PAIR(panel->points[1].vx, panel->points[1].vy);
+    line->xy[2] = SNOW_PAIR(panel->points[2].vx, panel->points[2].vy);
+    line->xy[3] = SNOW_PAIR(panel->points[3].vx, panel->points[3].vy);
     line->end = 0x55555555;
     addPrim(ot, line);
     return (u8*)(line + 1);
@@ -108,7 +108,7 @@ u8* SnowDrawDot(SnowPanel* panel, u8* prim, u_long* ot) {
 
     SNOW_SET_TAG(dot, 2);
     dot->colorCode = panel->value | 0x68000000;
-    dot->xy = (panel->points[0].vy << 16) | (u16)panel->points[0].vx;
+    dot->xy = SNOW_PAIR(panel->points[0].vx, panel->points[0].vy);
     addPrim(ot, dot);
     return (u8*)(dot + 1);
 }

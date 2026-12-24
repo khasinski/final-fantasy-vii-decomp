@@ -1,7 +1,8 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "run.h"
 
-// One frame of a run. The first argument moves the rider, the second one draws the course.
+// One frame at the goal, where the camera stays and only turns to the rider. The first argument moves the rider, the
+// second one draws the course.
 void SnowStepRun(s32 move, s32 draw) {
     SVECTOR verts[3];
     SnowTile* tile;

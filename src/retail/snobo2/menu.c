@@ -14,26 +14,33 @@ extern u8 g_SnowRecordText[];
 extern u8 g_SnowNoRecordText[];
 extern SnowGlyph g_SnowGlyphs[];
 
+#define SNOW_HUD_COLOR 0x808080
+#define SNOW_LARGE_ZERO 0x10 // the first glyph
+
+// By the address, because an index gives other code.
+#define SNOW_GLYPH(code) ((SnowGlyph*)(((code) - SNOW_LARGE_ZERO) * sizeof(SnowGlyph) + (u8*)g_SnowGlyphs))
+
 void SnowDrawText(u8* text, s32 x, s32 y, s32 color);
 
 void SnowWriteDigits(u8* dst, u32 value, s32 zero);
 
 void SnowDrawTimes(SnowTime time, s16 x, s16 y) {
-    SnowDrawText("\x1C", x, y, 0x808080);
-    SnowDrawText(TEXT_BEST_TIME, x + SNOW_BEST_LABEL_X, y + 14, 0x808080);
+    SnowDrawText("\x1C", x, y, SNOW_HUD_COLOR);
+    SnowDrawText(TEXT_BEST_TIME, x + SNOW_BEST_LABEL_X, y + 14, SNOW_HUD_COLOR);
     x += SNOW_TIMES_X;
     if (g_SnowCourseChoice) {
-        SnowWriteDigits(g_SnowRunTimeText, time.value, 0x10);
-        SnowDrawText(g_SnowRunTimeText, x, y, 0x808080);
+        SnowWriteDigits(g_SnowRunTimeText, time.value, SNOW_LARGE_ZERO);
+        SnowDrawText(g_SnowRunTimeText, x, y, SNOW_HUD_COLOR);
     } else {
-        SnowDrawText(g_SnowNoRunTimeText, x, y, 0x808080);
+        SnowDrawText(g_SnowNoRunTimeText, x, y, SNOW_HUD_COLOR);
     }
+    // Before the choice of a course the original reads what is in front of the table, and does not use it.
     time = g_SnowBestTimes[g_SnowCourseChoice - 1];
     if (g_SnowCourseChoice && time.value) {
         SnowWriteDigits(g_SnowBestTimeText, time.value, '0');
-        SnowDrawText(g_SnowBestTimeText, x, y + 14, 0x808080);
+        SnowDrawText(g_SnowBestTimeText, x, y + 14, SNOW_HUD_COLOR);
     } else {
-        SnowDrawText(g_SnowNoBestTimeText, x, y + 14, 0x808080);
+        SnowDrawText(g_SnowNoBestTimeText, x, y + 14, SNOW_HUD_COLOR);
     }
 }
 
@@ -54,21 +61,22 @@ void SnowDrawSpeed(u16 speed, s16 x, s16 y) {
     s32 shift;
 
     for (i = SNOW_SPEED_DIGIT, shift = 8; i < SNOW_SPEED_DIGIT + 3; i++, shift -= 4) {
-        g_SnowSpeedText[i] = ((speed >> shift) & 0xF) + 0x10;
+        g_SnowSpeedText[i] = ((speed >> shift) & 0xF) + SNOW_LARGE_ZERO;
     }
     for (i = SNOW_SPEED_DIGIT; i < SNOW_SPEED_DIGIT + 2; i++) {
-        if (g_SnowSpeedText[i] != 0x10) {
+        if (g_SnowSpeedText[i] != SNOW_LARGE_ZERO) {
             break;
         }
         g_SnowSpeedText[i] = '@';
     }
 #ifdef RETAIL_PAL_DE
-    SnowDrawText("GESCHWINDIGKEIT", x - 6, y, 0x808080);
+    SnowDrawText("GESCHWINDIGKEIT", x - 6, y, SNOW_HUD_COLOR);
 #endif
-    SnowDrawText(g_SnowSpeedText, x + SNOW_SPEED_X, y + SNOW_SPEED_Y, 0x808080);
+    SnowDrawText(g_SnowSpeedText, x + SNOW_SPEED_X, y + SNOW_SPEED_Y, SNOW_HUD_COLOR);
 }
 
-// The lines of the menus. A run without a trial has no options, and the last ghost only comes after a fast time.
+// The lines of the menus. A run without a trial has no options, and the last ghost only comes after a fast time on
+// the first course.
 u8* g_SnowFinishTexts[2] = {TEXT_AGAIN, TEXT_EXIT};
 u8* g_SnowPauseTexts[4] = {TEXT_OPTION, TEXT_CONTINUE, TEXT_RETRY, TEXT_EXIT};
 u8* g_SnowGhostTexts[4] = {TEXT_OFF, TEXT_BOARD, TEXT_SLEIGH, "? ? ?"};
@@ -95,6 +103,7 @@ void SnowDrawMenu(s32 id, s32 choice) {
     s32 level;
     s32 chosen;
 
+    // Here and below the compiler needs the counter with a sign, though only its lowest bits count.
     level = (s16)g_SnowFrameCounter << menu->pulse;
     level &= 0x1F;
     x = menu->x - (menu->width >> 1);
@@ -105,7 +114,7 @@ void SnowDrawMenu(s32 id, s32 choice) {
     level = level * 2 + 0x60;
     chosen = SNOW_GREY(level);
     for (i = 0; i < menu->count; i++, y += SNOW_MENU_LINE) {
-        SnowDrawText(menu->items[i], x, y, i == choice ? chosen : 0x505050);
+        SnowDrawText(menu->items[i], x, y, i == choice ? chosen : SNOW_ITEM_COLOR);
     }
     SnowDrawText(">", x - 9, choice * SNOW_MENU_LINE + menu->y, chosen);
     SNOW_PANEL->x = -(menu->width + 32) / 2;
@@ -146,7 +155,7 @@ static inline u32 SnowSignColor(s32 frame) {
 
 void SnowDrawTimeAttackBanner(s32 frame) {
     frame = SnowSignColor(frame);
-    SnowDrawSign(frame, SNOW_TIME_ATTACK_XY, 0x79C00000, SNOW_TIME_ATTACK_WH);
+    SnowDrawSign(frame, SNOW_TIME_ATTACK_XY, SNOW_TIME_ATTACK_UV, SNOW_TIME_ATTACK_WH);
 }
 
 void SnowDrawCourseRecordBanner(s32 frame) {
@@ -156,7 +165,7 @@ void SnowDrawCourseRecordBanner(s32 frame) {
 
 void SnowDrawSpeedUpBanner(s32 frame) {
     frame = SnowSignColor(frame);
-    SnowDrawSign(frame, SNOW_SPEED_UP_XY, 0x7A408000, SNOW_SPEED_UP_WH);
+    SnowDrawSign(frame, SNOW_SPEED_UP_XY, SNOW_SPEED_UP_UV, SNOW_SPEED_UP_WH);
 }
 
 void SnowDrawRankPicture(s32 rank) {
@@ -167,7 +176,7 @@ void SnowDrawRankPicture(s32 rank) {
     sprite = (SnowSprite*)g_SnowPrim;
     picture = &g_SnowRankPictures[rank];
     SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = 0x65000000;
+    sprite->colorCode = SNOW_SPRITE_RAW;
     sprite->xy = picture->xy;
     sprite->uvClut = picture->uvClut;
     sprite->wh = picture->wh;
@@ -316,7 +325,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
 }
 
 #ifdef SNOW_PAL
-#define SNOW_IS_ACCENT(c) ((c) >= 40 && (c) < 44)
+#define SNOW_IS_ACCENT(c) ((c) >= '(' && (c) <= '+')
 
 // The accents are glyphs of their own, drawn above the letter before them.
 void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
@@ -335,10 +344,10 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
             if (SNOW_IS_ACCENT(c)) {
                 top = y - 3;
                 left = x - ((u8)glyph->wh >> 1) - 2;
-                glyph = (SnowGlyph*)((code - 0x10) * sizeof(SnowGlyph) + (u8*)g_SnowGlyphs);
+                glyph = SNOW_GLYPH(code);
             } else {
                 left = x;
-                glyph = (SnowGlyph*)((code - 0x10) * sizeof(SnowGlyph) + (u8*)g_SnowGlyphs);
+                glyph = SNOW_GLYPH(code);
                 top = y;
                 x = left + (u8)glyph->wh - 1;
             }
@@ -371,7 +380,7 @@ void SnowDrawText(u8* text, s32 x, s32 y, s32 color) {
         } else {
             word = 0x04000000;
             *(u32*)sprite = word;
-            glyph = (SnowGlyph*)((code - 0x10) * sizeof(SnowGlyph) + (u8*)g_SnowGlyphs);
+            glyph = SNOW_GLYPH(code);
             sprite->colorCode = color | 0x64000000;
             word = SNOW_PAIR(x, y);
             sprite->xy = word;

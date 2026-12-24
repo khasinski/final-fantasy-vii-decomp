@@ -6,7 +6,8 @@
 
 #define SNOW_SPRAY_COUNT 8
 
-// Snow thrown up by the board. It drifts away from the rider while it grows and fades.
+// Snow thrown up by the board. It would drift away from the rider while it grows and fades, but nothing draws or moves
+// it: see SnowDrawSpray.
 typedef struct {
     /* 0x00 */ s32 active;
     /* 0x04 */ s16 x;
@@ -178,7 +179,7 @@ void SnowDrawSpray(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving)
 }
 #endif
 
-// Draws the cloud of snow behind the board. It gets lighter with the speed and is gone once the rider is in the air.
+// Draws the cloud of snow at the board. It gets lighter with the speed and is gone once the rider is in the air.
 void SnowDrawWake(SnowRider* rider, MATRIX* camera, SnowWork* work, s32 moving) {
     SnowSprayQuad* quad;
     s32 level;

@@ -28,7 +28,7 @@ void SnowPropIgloo(SnowProp* prop) {
             prop->velocity.vz = SNOW_IGLOO_VEL_Z;
             prop->velocity.vy = -0x24000;
             prop->init.hitRadius = 0;
-            prop->init.update = SnowPropBounce;
+            prop->init.update = SnowPropFlyApart;
             prop->init.model++;
             piece = SnowAllocProp();
             if (piece) {
@@ -73,7 +73,7 @@ void SnowPropIgloo(SnowProp* prop) {
     }
 }
 
-void SnowPropBounce(SnowProp* prop) {
+void SnowPropFlyApart(SnowProp* prop) {
     if (prop->timer++ > 40) {
         if (prop->fade++ > SNOW_FADE_FRAMES) {
             prop->active = 0;

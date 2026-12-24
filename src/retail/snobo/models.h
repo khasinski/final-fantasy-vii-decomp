@@ -76,7 +76,7 @@ enum {
     SNOW_MODEL_ICE_ROCK = 0x103,
     // The walkers are moogles, a head and the rest of the body with the legs.
     SNOW_MODEL_WALKER = 0x104,
-    SNOW_MODEL_WALKER_TURNED = 0x105, // after the first turn or a hit
+    SNOW_MODEL_WALKER_EYES_OPEN = 0x105, // after a hit, or after a look at another one who was hit
     SNOW_MODEL_LEGS_STAND = 0x106, // and four more phases of a walk
     SNOW_MODEL_LEGS_JUMP = 0x10B,
     SNOW_MODEL_STALACTITE = 0x10C,

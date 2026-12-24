@@ -10,7 +10,7 @@
 // A tile whose last row is nearer than this is drawn in triangles, a farther one in quads.
 #define SNOW_NEAR_DEPTH 0x1000
 #define SNOW_LAST_ROW_MIDDLE (SNOW_TILE_VERTS - SNOW_ROW + SNOW_ROW / 2)
-// The first course tests only one bit, although it always passes 0.
+// The first game tests only one bit, although it always passes 0.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_IS_CHECKERED(work) ((work)->checkered)
 #else
@@ -67,7 +67,7 @@ void SnowSubdivideRow(SnowDrawWork* work);
 void SnowQueueTileModels(SnowDrawWork* work);
 void SnowTriggerSegmentEvents(SnowDrawWork* work);
 
-// Draws the tiles around the rider, starting some tiles behind him. Where the
+// Draws the tiles around the rider, starting some tiles further back. Where the
 // course splits, the tiles of both branches are drawn.
 #if defined(SNOW_SECOND_COURSE) && !defined(RETAIL_JP)
 void SnowDrawCourse(s32 behind, s16 count) {
@@ -94,7 +94,7 @@ void SnowDrawCourse(u8 checkered, s32 behind, s16 count) {
     work->riderCourse = g_SnowCourseId;
     work->riderSegment = g_SnowSegment;
     work->ot = g_SnowOt;
-    work->prim = (u_long*)g_SnowPrim;
+    work->prim = g_SnowPrim;
     work->origin.x = g_SnowViewOrigin.x;
     work->origin.y = g_SnowViewOrigin.y;
     work->origin.z = g_SnowViewOrigin.z;
@@ -170,7 +170,7 @@ drawBranch:
             goto drawBranch;
         }
     }
-    g_SnowPrim = (u8*)work->prim;
+    g_SnowPrim = work->prim;
     SnowQueueTileModels(work);
     SnowTriggerSegmentEvents(work);
     SnowUpdateProps(work);
@@ -275,7 +275,7 @@ void SnowDrawTile(SnowDrawWork* work) {
 
     if (!SNOW_IS_CHECKERED(work)) {
         if (work->u.sz[SNOW_LAST_ROW_MIDDLE] < SNOW_NEAR_DEPTH) {
-            SnowShadedTriangle* prim = (SnowShadedTriangle*)work->prim;
+            SnowShadedTriangle* prim = work->prim;
 
             s32 a, b, c;
             u32 depth;
@@ -313,9 +313,9 @@ void SnowDrawTile(SnowDrawWork* work) {
                     }
                 }
             }
-            work->prim = (u_long*)prim;
+            work->prim = prim;
         } else {
-            SnowGradient* prim = (SnowGradient*)work->prim;
+            SnowGradient* prim = work->prim;
             s32 a, b, c, d;
             u32 depth;
 
@@ -361,10 +361,10 @@ void SnowDrawTile(SnowDrawWork* work) {
                     a++;
                 }
             } while (a < SNOW_TILE_VERTS - SNOW_ROW - 1);
-            work->prim = (u_long*)prim;
+            work->prim = prim;
         }
     } else {
-        SnowCheckerPrim* prim = (SnowCheckerPrim*)work->prim;
+        SnowCheckerPrim* prim = work->prim;
         s32 a, b, c, d;
         u32 depth;
 
@@ -417,11 +417,12 @@ void SnowDrawTile(SnowDrawWork* work) {
                 }
             }
         }
-        work->prim = (u_long*)prim;
+        work->prim = prim;
     }
 }
 
-// The same for the first tile, which has no row to take over. The light comes from the tile before it.
+// Transforms the vertices of the first tile that is drawn, which has no row to take over. Only the colors of its first
+// row come from the tile before it.
 void SnowTransformSegVerts(SnowDrawWork* work) {
     u32* sxyDst;
     u32* szDst;

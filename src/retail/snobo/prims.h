@@ -21,7 +21,7 @@ typedef struct {
 } SnowSprite;
 
 typedef struct {
-    u32 colorCode; // the code only in the first one
+    u32 colorCode; // only the code of the first one counts
     u32 xy;
 } SnowShadedPoint;
 
@@ -61,8 +61,11 @@ extern DR_MODE g_SnowHudMode;
 #define SNOW_SCREEN_XY SNOW_PAIR(-160, -120)
 #define SNOW_SCREEN_WH SNOW_PAIR(320, 240)
 
+#define SNOW_SEMI_TRANS 0x02000000 // in the code of a primitive
+
 // Codes in the upper byte of the color of a rectangle.
 #define SNOW_CODE_TILE_RAW 0x61000000
 #define SNOW_CODE_TILE_SEMI_TRANS 0x62000000
+#define SNOW_SPRITE_RAW 0x65000000
 
 #endif

@@ -1,6 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
+#include <game.h>
+#include <akao.h>
 #include "sections.h"
 #include "../snobo/tmd.h"
+
+#define SNOW_BANNER_FRAMES 60
 
 extern SnowPropInit g_SnowBannerInit;
 
@@ -30,7 +34,7 @@ void SnowSpawnTimeAttackBanner(s16 section) {
 
 void SnowTimeAttackBanner(SnowProp* prop) {
     SnowDrawTimeAttackBanner(prop->timer);
-    if (prop->timer++ > SNOW_FADE_DELAY) {
+    if (prop->timer++ > SNOW_BANNER_FRAMES) {
         prop->active = 0;
     }
 }
@@ -42,7 +46,7 @@ void SnowSpawnSpeedUpBanner(s16 section) {
 
 void SnowSpeedUpBanner(SnowProp* prop) {
     SnowDrawSpeedUpBanner(prop->timer);
-    if (prop->timer++ > SNOW_FADE_DELAY) {
+    if (prop->timer++ > SNOW_BANNER_FRAMES) {
         prop->active = 0;
     }
 }
@@ -60,7 +64,7 @@ void SnowTreePlusZ(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowTreeFallPlusZ;
-            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, AKAO_VOL_MAX);
         } else {
             prop->init.update = SnowPropFallen;
         }
@@ -89,7 +93,7 @@ void SnowTreeMinusZ(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowTreeFallMinusZ;
-            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 127);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, AKAO_VOL_MAX);
         } else {
             prop->init.update = SnowPropFallen;
         }

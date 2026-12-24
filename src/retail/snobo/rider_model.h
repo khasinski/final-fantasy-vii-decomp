@@ -25,7 +25,7 @@ typedef struct {
     /* 0x0C */ s16 begin;  // bone it begins at, or -1
     /* 0x0E */ s16 parent; // bone it turns with, or -1
     /* 0x10 */ s16 length;
-    /* 0x12 */ s16 fixed; // has no length of its own
+    /* 0x12 */ s16 last;   // no bone begins at its end, which is not worked out
 } SnowBone;
 
 #define SNOW_BONE_BASE(bone) ((bone)->base)
@@ -39,7 +39,7 @@ typedef struct {
     /* 0x00 */ SnowJoint base; // from the bone to its length, extra is the bone it begins at, or -1
     /* 0x14 */ SnowJoint rest; // extra is the bone it turns with, or -1
     /* 0x28 */ SnowJoint axes; // extra is the length
-    /* 0x3C */ s16 fixed;      // has no length of its own
+    /* 0x3C */ s16 last;       // no bone begins at its end, which is not worked out
     /* 0x3E */ s16 pad3E;
 } SnowBone;
 

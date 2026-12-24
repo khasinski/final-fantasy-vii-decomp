@@ -11,8 +11,8 @@
 // A prop that has been hit stays for a second and then blinks for half a second (at 60 frames).
 #define SNOW_FADE_DELAY 60
 #define SNOW_FADE_FRAMES 30
-// On the first course every kind of prop has its own copy of the function that does so, called ...Fade or Fallen. On
-// the second one all of them use SnowPropFallen.
+// In the first game most kinds of props have their own copy of the function that does so, called ...Fade or Fallen. In
+// the second one many of them share SnowPropFallen.
 
 // The kinds of balloons: red, blue, green, yellow and gray. The first game has no gray ones, and there a yellow one
 // gives no points and does nothing else.
@@ -26,7 +26,6 @@ enum {
 
 // Every kind of balloon has its own CLUT. The upper half of the flags of a balloon makes it transparent.
 #define SNOW_BALLOON_CLUT_Y 0x1F0
-#define SNOW_BALLOON_SEMI_TRANS 0x02000000
 
 typedef struct {
     s32 x, y, z; // world units in 20.12, whole ones are in SnowPoint
@@ -37,11 +36,11 @@ typedef struct {
 
 // Instead of a state of the rider in a prop.
 #define SNOW_EFFECT_FALL 0x80 // the rider tumbles, or crashes at a low speed
-#define SNOW_EFFECT_STOP 0x81 // the rider crashes and loses most of the speed
+#define SNOW_EFFECT_STOP 0x81 // the rider crashes and loses most of the speed, only in the second game
 #define SNOW_EFFECT_PASS 0xFF // the rider only touches the prop
 
 struct SnowProp;
-// Takes the prop, and on the second course the work area as well.
+// Takes the prop, and in the second game the work area as well.
 typedef void (*SnowPropUpdate)();
 
 // The part of a prop that is copied from its template.
@@ -55,7 +54,7 @@ typedef struct {
     /* 0x10 */ s16 hitRadius; // 0 for props that cannot be hit
     /* 0x12 */ s16 hitAbove; // how high the rider can be and still hit it
     /* 0x14 */ s16 highFrom; // the height from which the rider counts as high for hitState
-    /* 0x16 */ u8 hitState[4]; // new rider state by speed and height, 0 for none
+    /* 0x16 */ u8 hitState[4]; // new rider state by speed and height, 0 only stops the rider
     /* 0x1A */ SVECTOR rot;    // pad is set while the matrix is up to date
     /* 0x22 */ s16 pad22;
     /* 0x24 */ VECTOR pos; // in 20.12, see SNOW_PROP_GROUND
@@ -166,7 +165,7 @@ static inline SnowProp* SnowSpawnProp(s16 section, SnowPropInit* init) {
 }
 #endif
 
-void SnowPropBounce(SnowProp* prop);
+void SnowPropFlyApart(SnowProp* prop);
 void SnowPropFadeOut(SnowProp* prop);
 void SnowPropIcicleWait(SnowProp* prop);
 void SnowPropFigureIdle(SnowProp* prop);

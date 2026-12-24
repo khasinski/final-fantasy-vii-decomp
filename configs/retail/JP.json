@@ -9755,7 +9755,7 @@
       "addresses": {
         ".text": "0x800a1558",
         "SetSp": "0x800428b0",
-        "SnowCalcReplayCamera": "0x800a658c",
+        "SnowCalcFinishCamera": "0x800a658c",
         "SnowCalcSurfaceNormal": "0x800a5830",
         "SnowDrawCourse": "0x800a3010",
         "SnowDrawRider": "0x800a7e04",
@@ -9779,7 +9779,7 @@
         "g_SnowGroundVerts": "0x800d5a54",
         "g_SnowLocal": "0x800fac44",
         "g_SnowPolyIdx": "0x800faae8",
-        "g_SnowReplayRiderView": "0x800d5a4c",
+        "g_SnowFinishRiderView": "0x800d5a4c",
         "g_SnowRider": "0x800d30d0",
         "g_SnowRiderView": "0x800d5a40",
         "g_SnowRunActive": "0x800fac50",
@@ -12691,7 +12691,7 @@
             "SnowCalcCameraTarget": "0x800a4a90",
             "SnowCalcCourseHeading": "0x800a481c",
             "SnowFollowCamera": "0x800a50b8",
-            "SnowSnapCamera": "0x800a4d3c",
+            "SnowTurnCamera": "0x800a4d3c",
             "g_SnowCourse": "0x801054a0",
             "g_SnowLocal": "0x801054b0",
             "g_SnowSegYaw": "0x801053e4",
@@ -12713,7 +12713,6 @@
           "addresses": {
             ".text": "0x800a4824",
             "ApplyMatrixSV": "0x8003b07c",
-            "g_SnowCamRelPos": "0x801026c8",
             "g_SnowCourse": "0x801054a0",
             "g_SnowCurveAngle": "0x801054a8",
             "g_SnowRider": "0x800ddda0",
@@ -12748,7 +12747,7 @@
               620,
               684
             ],
-            "SnowSnapCamera": [
+            "SnowTurnCamera": [
               1304,
               892
             ],
@@ -13131,7 +13130,7 @@
             "SnowCalcCameraTarget": "0x800a598c",
             "SnowCalcCourseHeading": "0x800a5718",
             "SnowFollowCamera": "0x800a5fb4",
-            "SnowSnapCamera": "0x800a5c38",
+            "SnowTurnCamera": "0x800a5c38",
             "g_SnowCourse": "0x800fabf8",
             "g_SnowLocal": "0x800fac44",
             "g_SnowSegYaw": "0x800fab38",
@@ -13153,7 +13152,6 @@
           "addresses": {
             ".text": "0x800a5720",
             "ApplyMatrixSV": "0x8003b07c",
-            "g_SnowCamRelPos": "0x800f7e44",
             "g_SnowCourse": "0x800fabf8",
             "g_SnowCurveAngle": "0x800fac00",
             "g_SnowRider": "0x800d30d0",
@@ -13182,7 +13180,7 @@
               620,
               684
             ],
-            "SnowSnapCamera": [
+            "SnowTurnCamera": [
               1304,
               892
             ],
@@ -13194,7 +13192,7 @@
               3304,
               388
             ],
-            "SnowCalcReplayCamera": [
+            "SnowCalcFinishCamera": [
               3692,
               168
             ]
@@ -13778,7 +13776,7 @@
             "SnowMainScore": "0x800a0fc0",
             "SnowRecordRun": "0x800a2040",
             "SnowRecordTrial": "0x800a20d8",
-            "SnowRunFrameReplay": "0x800a16b8",
+            "SnowRunFrameFinish": "0x800a16b8",
             "g_SnowButtons": "0x800f94bc",
             "g_SnowFinish": "0x800f7a90",
             "g_SnowMainState": "0x800d5a88",
@@ -71310,7 +71308,7 @@
         "symbols": {
           "SnowPropBalloonBob": "0x800ac860",
           "SnowPropCrystal": "0x800ac2e8",
-          "SnowPropCrystalSway": "0x800ac6f8",
+          "SnowPropSmallCrystal": "0x800ac6f8",
           "SnowPropFigureIdle": "0x800abcd8",
           "SnowPropIgloo": "0x800abf68",
           "SnowPropLogHit": "0x800abebc",
@@ -72309,7 +72307,7 @@
         "symbols": {
           "SnowDrawTmdFt3": "0x800ab594",
           "SnowDrawTmdG3": "0x800ab148",
-          "SnowDrawTmdG3Fog": "0x800ab344",
+          "SnowDrawTmdG3Glow": "0x800ab344",
           "SnowDrawTmdG3SemiTrans": "0x800ab7d8"
         }
       }
@@ -72397,7 +72395,7 @@
         "symbols": {
           "SnowPropBallWait": "0x800bce00",
           "SnowPropBoulderWait": "0x800adc14",
-          "SnowPropBounce": "0x800ac20c",
+          "SnowPropFlyApart": "0x800ac20c",
           "SnowPropIcicleWait": "0x800bcd24"
         }
       }
@@ -72585,7 +72583,7 @@
         "symbols": {
           "SnowDrawTmdFt3": "0x800ae064",
           "SnowDrawTmdG3": "0x800adc18",
-          "SnowDrawTmdG3Fog": "0x800ade14",
+          "SnowDrawTmdG3Glow": "0x800ade14",
           "SnowDrawTmdG3SemiTrans": "0x800ae2a8"
         }
       }

@@ -49,7 +49,7 @@
 #define SNOW_TUMBLE_VELOCITY(speed) ((speed) >> 1)
 #endif
 
-extern u8 g_SnowCrashVariant; // how the rider lies after a crash
+extern u8 g_SnowCrashVariant; // how the rider gets up after a crash, for g_SnowBranch
 #ifdef SNOW_SECOND_COURSE
 // A plain halfword elsewhere. SnowStateTurnToStop reads it like the member of a structure.
 typedef struct {
@@ -122,7 +122,7 @@ static inline void SnowCopyUprightPose(void) {
 
 // Leans into the turn while the button is held and rises again after it. How far the rider leans decides how fast the
 // ride turns, and L1 and R1 allow a lean four times as far. The pose stops at the normal lean, beyond it the whole
-// rider tilts.
+// rider turns further than the ride.
 static inline void SnowTurn(SnowRider* rider, s32 init, SnowWork* work, s32 right) {
     s32 lean;
     s32 step;
@@ -210,10 +210,10 @@ void SnowStateTurnRight(SnowRider* rider, s32 init, SnowWork* work) {
 
 s32 SnowChooseJump(SnowRider* rider) {
     if (rider->speed > 1024) {
-        if (g_SnowSurfaceType & SNOW_SURFACE_SLIPPERY) {
+        if (g_SnowSurfaceType & SNOW_SURFACE_RAMP) {
             return SNOW_STATE_TRICK;
         }
-        if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_SLIPPERY) {
+        if (g_SnowCourse->flags[g_SnowSegment] & SNOW_SEGMENT_RAMP) {
             return SNOW_STATE_TRICK;
         }
     }
@@ -365,7 +365,7 @@ void SnowStateDown(SnowRider* rider, s32 init) {
     }
 }
 
-// Gets up after a crash. Up skips the rest of the script and pushes off at once.
+// Gets up after a crash. With Up held at the BRANCH of the script the rider pushes off next.
 void SnowStateRise(SnowRider* rider, s32 init) {
     if (init) {
         rider->velocity.vz = 0;

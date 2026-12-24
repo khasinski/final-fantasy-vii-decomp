@@ -48,7 +48,7 @@ void SnowSpawnRoller(s16 section, SnowRollerSpot* spot) {
 }
 
 inline s16 SnowRunFrame(s32 step) {
-    return g_SnowRunFrames[step % 6];
+    return g_SnowRunFrames[step % LEN(g_SnowRunFrames)];
 }
 
 // Turns the vector of the work area around Y. The result goes to the
@@ -81,6 +81,8 @@ void SnowRoller(SnowProp* prop, SnowDrawWork* work) {
 
     runner = SNOW_PART(prop, ROLLER_RUNNER);
     if (prop->timer) {
+        // The original counts the delay in the phase of the swing, so the ball now swings twice as fast. It blinks at
+        // once if it has been there for a second.
         if (prop->phase++ > SNOW_FADE_DELAY) {
             prop->fade++;
             runner->fade++;

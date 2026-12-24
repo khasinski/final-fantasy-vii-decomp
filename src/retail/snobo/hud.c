@@ -7,7 +7,6 @@
 #include <libgpu.h>
 
 #define SNOW_SPRITE_TAG 0x04000000
-#define SNOW_SPRITE_RAW 0x65000000
 #define SNOW_HUD_CLUT 0x78400000
 #define SNOW_DIGIT_WIDTH 8
 #define SNOW_DIGIT_HEIGHT 11
@@ -113,7 +112,7 @@ SNOW_TIME_DIGITS;
 #endif
 
 #ifdef SNOW_PAL
-SnowTime SnowTickTimer(SnowTime time, s32 step); // the length of a frame
+SnowTime SnowTickTimer(SnowTime time, u16 step); // the step is the length of a frame
 #else
 SnowTime SnowTickTimer(SnowTime time);
 #endif
@@ -200,7 +199,7 @@ void SnowDrawPauseSign(void) {
     AddPrim(g_SnowOt, prim);
     prim += 5;
     prim[0] = 0x03000000;
-    prim[1] = 0x62000000;
+    prim[1] = SNOW_CODE_TILE_SEMI_TRANS;
     prim[2] = SNOW_SCREEN_XY;
     prim[3] = SNOW_SCREEN_WH;
     AddPrim(g_SnowOt, prim);

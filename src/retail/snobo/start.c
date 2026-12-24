@@ -10,14 +10,12 @@
 #include "../snobo2/records.h"
 #endif
 
-#define SNOW_OPENING_SCORE 70
-
 s32 SnowFindSurfacePoly();
 void SnowClearSpray(void);
 void SnowResetEvents(void);
 void SnowClearProps(void);
 
-// Puts the rider in the middle of a segment. The first course starts the music here too.
+// Puts the rider in the middle of a segment. The first game starts the music here too.
 void SnowStartRun(s32 courseId, s32 segment, s32 state) {
     SVECTOR local;
     s32 heading;

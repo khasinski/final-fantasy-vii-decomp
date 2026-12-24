@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
+#include <akao.h>
 
 void SnowPropRowTreeFall(SnowProp* prop);
 void SnowPropRowTreeFade(SnowProp* prop);
@@ -9,7 +10,7 @@ void SnowPropRowTree(SnowProp* prop) {
         if (prop->hitFlags & SNOW_HIT_FAST) {
             prop->init.hitRadius = 0;
             prop->init.update = SnowPropRowTreeFall;
-            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, 0x7F);
+            SnowPlaySfx(1, SNOW_SFX_KNOCK_AWAY, AKAO_VOL_MAX);
         } else {
             prop->init.update = SnowPropRowTreeFade;
         }

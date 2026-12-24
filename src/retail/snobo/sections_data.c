@@ -3,11 +3,11 @@
 #include "sections_data.h"
 #include "tmd.h"
 
-// The props of the first course: what they are like, where they stand and which function places them.
+// The props of the first game: what they are like, where they stand and which function places them.
 
 void SnowPropLogHit(SnowProp* prop);
 void SnowPropCrystal(SnowProp* prop);
-void SnowPropCrystalSway(SnowProp* prop);
+void SnowPropSmallCrystal(SnowProp* prop);
 void SnowPropBalloonBob(SnowProp* prop);
 void SnowPropRowTree(SnowProp* prop);
 void SnowPropWalkBounce(SnowProp* prop);
@@ -21,10 +21,10 @@ SnowPropInit g_SnowLog = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xA0, 0x40, 0,
                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH, SNOW_STATE_CRASH), SnowPropLogHit);
 SnowPropInit g_SnowIgloo = SNOW_PROP(SNOW_MODEL_IGLOO, 0, 0, SNOW_DRAW_G3, 0x1A0, 0xE0, 0xC0,
                                        SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropIgloo);
-SnowPropInit g_SnowCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x40, 0x140, 0x100,
+SnowPropInit g_SnowCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_GLOW, 0x40, 0x140, 0x100,
                                     SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystal);
-SnowPropInit g_SnowSmallCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_FOG, 0x28, 0x140, 0x100,
-                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropCrystalSway);
+SnowPropInit g_SnowSmallCrystal = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3_GLOW, 0x28, 0x140, 0x100,
+                                         SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowPropSmallCrystal);
 SnowPropInit g_SnowRock = SNOW_PROP(0, 0, 0, SNOW_DRAW_G3, 0xD0, 0x80, 0x40,
                                     SNOW_HITS(0, 0, SNOW_STATE_CRASH_BACK, SNOW_STATE_CRASH), SnowPropObstacle);
 SnowPropInit g_SnowPillar = SNOW_PROP(SNOW_MODEL_ICE_ROCK, 0, 0, SNOW_DRAW_G3, 0xC0, 0x1C0, 0x1A0,
@@ -84,14 +84,15 @@ SnowPos g_SnowPos148[1] = {{SNOW_POS(-31102, 69424, -86965)}};
 SnowPos g_SnowPos156[1] = {{SNOW_POS(-39818, 75946, -95682)}};
 SnowPos g_SnowPos161[2] = {{SNOW_POS(-43634, 77528, -100746)}, {SNOW_POS(-44886, 77528, -99505)}};
 SnowPos g_SnowPos163[1] = {{SNOW_POS(-46908, 77921, -102772)}};
-// Four trees stand in a row across the course, and the next rows are moved a little.
+// Every section with trees has four of them, at one of four sets of places by the number of the section.
 SnowOffset g_SnowRowTreeOffsets[4][4] = {
     {{712, 64, 370}, {2150, 196, 1105}, {1680, 296, 104}, {1426, 108, 844}},
     {{1457, 45, 1214}, {603, 111, 10}, {2866, 367, 915}, {1971, 197, 922}},
     {{915, 66, 554}, {1786, 248, 464}, {2354, 200, 1285}, {1705, 35, 1561}},
     {{2069, 32, 1889}, {966, 297, -605}, {1058, 126, 385}, {2203, 306, 577}},
 };
-s16 g_SnowRowTreeShift[5] = {0, 24, -24, 48, -48}; // last entry not used (index wraps at 4)
+// Moves the trees across the course. A section takes exactly the first four, so it is the same in every section.
+s16 g_SnowRowTreeShift[5] = {0, 24, -24, 48, -48};
 s16 g_SnowRowTreeShiftIndex = 0;
 
 SnowPos g_SnowPos236[1] = {{SNOW_POS(-103648, 107002, -184214)}};
@@ -264,7 +265,8 @@ SnowPos g_SnowPos487[1] = {{SNOW_POS(-56346, 141893, -228054)}};
 SnowPos g_SnowPos488[1] = {{SNOW_POS(-57451, 142218, -230881)}};
 SnowPos g_SnowPos489[2] = {{SNOW_POS(-55785, 142482, -230613)}, {SNOW_POS(-55553, 142482, -230381)}};
 
-// How high above the ground the rider can be in the sections 491 and 492, by the column of polygons in two rows.
+// How high above the ground the rider can be in the last two rows of polygons of the sections 492 to 498, by the
+// column. The section 491 has a limit only in its last row and takes the first half.
 s16 g_SnowMaxHeights[12] = {384, 512, 544, 544, 512, 384, 384, 512, 544, 544, 512, 384};
 
 SnowPos g_SnowPos490[2] = {{SNOW_POS(-53815, 142981, -231274)}, {SNOW_POS(-54901, 142981, -232358)}};
@@ -369,7 +371,8 @@ SECTION(525); SECTION(526); SECTION(527); SECTION(528); SECTION(529); SECTION(53
 SECTION(533); SECTION(534); SECTION(535); SECTION(536); SECTION(557); SECTION(558); SECTION(559); SECTION(560);
 SECTION(561);
 
-// The PAL releases have an empty place for the last sections as well.
+// There are 601 sections. Outside the PAL releases the file of the program ends with the last section that has a
+// function, and the places of the others lie behind it.
 #ifdef SNOW_PAL
 #define SNOW_HANDLER_COUNT 601
 #else

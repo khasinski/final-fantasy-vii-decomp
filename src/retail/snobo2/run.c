@@ -5,8 +5,9 @@
 extern SVECTOR g_SnowGroundVerts[3];
 extern SVECTOR* g_SnowTileEdge;
 
-extern SVECTOR g_SnowReplayRiderView;
+extern SVECTOR g_SnowFinishRiderView;
 
+// A frame after the goal or while the picture fades out, without the pause.
 void SnowRunFrameActive(void) {
     SnowSavePosition();
     if (g_SnowRunActive) {
@@ -32,21 +33,22 @@ void SnowRunFrameActive(void) {
     }
 }
 
-void SnowRunFrameReplay(void) {
+// A frame after the rider has stopped behind the goal, with the camera going around. Nothing is played again.
+void SnowRunFrameFinish(void) {
     if (g_SnowRunActive) {
         SnowMoveRider();
     }
 
-    SNOW_PLACE_RIDER(g_SnowReplayRiderView);
+    SNOW_PLACE_RIDER(g_SnowFinishRiderView);
 
-    SnowCalcReplayCamera(SNOW_SCRATCH);
+    SnowCalcFinishCamera(SNOW_SCRATCH);
     SNOW_DRAW_COURSE(1, g_SnowCourse->tilesAhead[g_SnowSegment] + 1);
     if (g_SnowRunActive) {
         SnowUpdateCameraAngles();
     }
 
     g_SnowSavedSp = SetSp(SNOW_SCRATCH_STACK);
-    SnowDrawRider(&g_SnowReplayRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
+    SnowDrawRider(&g_SnowFinishRiderView, SNOW_SCRATCH, g_SnowRunActive, 1);
     SetSp(g_SnowSavedSp);
 
     SnowDrawSky();
@@ -56,7 +58,7 @@ void SnowRunFrameReplay(void) {
     }
 }
 
-// Moves the rider for one frame.
+// Moves the rider and the camera for one frame and finds the ground below the rider.
 void SnowMoveRider(void) {
     SnowTile* tile;
     s32 i;

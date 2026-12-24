@@ -2,6 +2,9 @@
 #include "sections.h"
 #include "../snobo/tmd.h"
 
+// A circler flies around X and Z. The phase of both kinds is in bounces.
+enum { FLYER_X, FLYER_Z, FLYER_Y, FLYER_SPIN };
+
 s32 SnowFlyerHit(SnowProp* prop);
 void SnowFlyerLeave(SnowProp* prop);
 void SnowCircler(SnowProp* prop);
@@ -9,7 +12,7 @@ void SnowHoverer(SnowProp* prop);
 
 SnowPropInit g_SnowCirclerInit = {
     SNOW_MODEL_FLYER, 0, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0, 0x60, 0xC0, 0xA0,
-    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), {0}, 0, {0}, SnowCircler, {0, 0, 0, 32},
+    SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), {0}, 0, {0}, SnowCircler, {[FLYER_SPIN] = 32},
 };
 SnowPropInit g_SnowHovererInit = SNOW_PROP(SNOW_MODEL_FLYER, 0, 0, SNOW_DRAW_G3_SEMI_TRANS, 0x60, 0xC0, 0xA0,
                                            SNOW_HITS(0, 0, SNOW_EFFECT_FALL, SNOW_STATE_CRASH), SnowHoverer);
@@ -21,9 +24,9 @@ void SnowSpawnCircler(s16 section, SnowKindSpot* spot) {
         SnowPlaceInit(&g_SnowCirclerInit, section, &spot->spot);
         prop = SnowSpawnPropAs(section, &g_SnowCirclerInit, SNOW_PROP_ACTIVE);
         prop->bounces = spot->kind;
-        prop->init.param[0] = prop->init.pos.vx;
-        prop->init.param[1] = prop->init.pos.vz;
-        prop->init.param[2] = prop->init.pos.vy - SNOW_UNITS(96);
+        prop->init.param[FLYER_X] = prop->init.pos.vx;
+        prop->init.param[FLYER_Z] = prop->init.pos.vz;
+        prop->init.param[FLYER_Y] = prop->init.pos.vy - SNOW_UNITS(96);
     }
 }
 
@@ -32,12 +35,12 @@ void SnowCircler(SnowProp* prop) {
 
     if (!SnowFlyerHit(prop)) {
         angle = (prop->phase << 5) + prop->bounces;
-        prop->init.pos.vx = rsin(angle) * 0x1C0 + prop->init.param[0];
-        prop->init.pos.vz = rcos(angle) * 0x1C0 + prop->init.param[1];
+        prop->init.pos.vx = rsin(angle) * 0x1C0 + prop->init.param[FLYER_X];
+        prop->init.pos.vz = rcos(angle) * 0x1C0 + prop->init.param[FLYER_Z];
         prop->init.pos.vy = 0;
         prop->init.rot.vy += 0x20;
         prop->init.rot.pad = 0;
-        prop->init.pos.vy = (rsin((prop->phase << 6) + prop->bounces) << 6) + prop->init.param[2];
+        prop->init.pos.vy = (rsin((prop->phase << 6) + prop->bounces) << 6) + prop->init.param[FLYER_Y];
         prop->phase++;
     }
 }
@@ -68,21 +71,17 @@ inline s32 SnowFlyerHit(SnowProp* prop) {
 
 // Spins faster and faster while it rises.
 void SnowFlyerLeave(SnowProp* prop) {
-    if (prop->timer++ > SNOW_FADE_DELAY) {
-        if (prop->fade++ > SNOW_FADE_FRAMES) {
-            prop->active = 0;
-        }
-    }
+    SnowFadeAfterHit(prop);
     prop->init.pos.vx += prop->velocity.vx;
     prop->init.pos.vz += prop->velocity.vz;
     prop->velocity.vy -= 0xC00;
     prop->init.pos.vy = prop->velocity.vy + prop->init.pos.vy;
     prop->init.rot.pad = 0;
-    prop->init.rot.vy += prop->init.param[3];
-    if (prop->init.param[3] < 0) {
-        prop->init.param[3] -= 4;
+    prop->init.rot.vy += prop->init.param[FLYER_SPIN];
+    if (prop->init.param[FLYER_SPIN] < 0) {
+        prop->init.param[FLYER_SPIN] -= 4;
     } else {
-        prop->init.param[3] += 4;
+        prop->init.param[FLYER_SPIN] += 4;
     }
 }
 
@@ -93,15 +92,15 @@ void SnowSpawnHoverer(s16 section, SnowHovererSpot* spot) {
         SnowPlaceInit(&g_SnowHovererInit, section, &spot->spot);
         prop = SnowSpawnPropAs(section, &g_SnowHovererInit, SNOW_PROP_ACTIVE);
         prop->bounces = spot->phase;
-        prop->init.param[3] = spot->spin;
-        prop->init.param[2] = prop->init.pos.vy - (spot->height << 12);
+        prop->init.param[FLYER_SPIN] = spot->spin;
+        prop->init.param[FLYER_Y] = prop->init.pos.vy - (spot->height << 12);
     }
 }
 
 void SnowHoverer(SnowProp* prop) {
     if (!SnowFlyerHit(prop)) {
-        prop->init.pos.vy = (rsin((prop->phase++ << 5) + prop->bounces) << 5) + prop->init.param[2];
+        prop->init.pos.vy = (rsin((prop->phase++ << 5) + prop->bounces) << 5) + prop->init.param[FLYER_Y];
         prop->init.rot.pad = 0;
-        prop->init.rot.vy += prop->init.param[3];
+        prop->init.rot.vy += prop->init.param[FLYER_SPIN];
     }
 }

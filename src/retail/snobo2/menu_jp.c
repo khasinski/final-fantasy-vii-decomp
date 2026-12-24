@@ -1,12 +1,10 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "menu.h"
 
-#define SNOW_TIME_DIGITS 7
 #define SNOW_DIGIT_SIZE 0x000B0008
 #define SNOW_SMALL_DIGIT_SIZE 0x00090008
-#define SNOW_CLUT 0x78400000
-#define SNOW_CURSOR 0x78402478
-#define SNOW_ITEM_COLOR 0x505050
+#define SNOW_CLUT (SNOW_MENU_CLUT << 16)
+#define SNOW_CURSOR (SNOW_CLUT | 0x2478)
 #define SNOW_SCORE_COLOR 0x808080
 #define SNOW_RECORD_COLOR 0x707070
 
@@ -20,33 +18,32 @@ extern SnowMenuItem g_SnowFinishItems[2];
 extern SnowMenuItem g_SnowRunItems[3];
 extern SnowMenuItem g_SnowTrialItems[4];
 extern SnowMenuItem g_SnowGhostItems[3];
-extern u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6]; // two pictures each
+extern u32 g_SnowScoreLabels[SNOW_SCORE_LINES][6]; // a name and the most points: XY, UV with the CLUT, size
 extern u8 g_SnowRecordDigitX[SNOW_TIME_DIGITS];
 
 void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy);
 void SnowDrawPicture(u32 color, u32 xy, u32 uvClut, u32 wh);
 void SnowDrawPictureAlone(u32 color, u32 xy, u32 uvClut, u32 wh);
-void SnowDrawScoreLine(u_long* ot, u32* pictures, s32 points, u32 color);
+void SnowDrawScoreLine(u_long* ot, u32* pictures, u32 points, u32 color);
 
-// Takes the text mode after the pictures.
+// Adds the mode for the pictures before it. The last one added to an entry of the table is drawn first.
 #define SNOW_END_TEXT(prim, ot)                                                                                        \
-    *(DR_MODE*)(prim) = g_SnowHudMode;                                                                           \
+    *(DR_MODE*)(prim) = g_SnowHudMode;                                                                                 \
     addPrim(ot, prim);                                                                                                 \
     g_SnowPrim = (u8*)((DR_MODE*)(prim) + 1)
 
-void SnowDrawTimes(u32 time, s16 x, s16 y) {
+void SnowDrawTimes(SnowTime time, s16 x, s16 y) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
     s32 xy;
     s32 i;
     s32 digits;
-    s32 course;
 
     xy = SNOW_PAIR(x, y);
     for (i = 0; i < 3; i++) {
         SnowDrawSprite(sprite++, g_SnowRunTimeUv[i], g_SnowRunTimeWh[i], xy + g_SnowTimeX[i]);
     }
     if (g_SnowCourseChoice) {
-        for (i = 0, digits = time >> 4; i < SNOW_TIME_DIGITS; i++, digits >>= 4) {
+        for (i = 0, digits = time.value >> 4; i < SNOW_TIME_DIGITS; i++, digits >>= 4) {
             SnowDrawSprite(sprite++, (digits & 0xF) * 8, SNOW_DIGIT_SIZE, xy + g_SnowDigitX[i]);
         }
     } else {
@@ -54,11 +51,11 @@ void SnowDrawTimes(u32 time, s16 x, s16 y) {
             SnowDrawSprite(sprite++, 0x2470, SNOW_DIGIT_SIZE, xy + g_SnowDigitX[i]);
         }
     }
-    xy = ((y << 16) + (14 << 16)) | (u16)x;
+    xy = SNOW_PAIR(x, y + 14);
     for (i = 0; i < 3; i++) {
         SnowDrawSprite(sprite++, g_SnowBestTimeUv[i], g_SnowBestTimeWh[i], xy + g_SnowTimeX[i]);
     }
-    if ((course = g_SnowCourseChoice) && (digits = g_SnowBestTimes[--course].value >> 4)) {
+    if (g_SnowCourseChoice && (digits = g_SnowBestTimes[g_SnowCourseChoice - 1].value >> 4)) {
         for (i = 0; i < SNOW_TIME_DIGITS; i++, digits >>= 4) {
             SnowDrawSprite(sprite++, (digits & 0xF) * 8 | 0x7600, SNOW_SMALL_DIGIT_SIZE, xy + g_SnowDigitX[i]);
         }
@@ -72,16 +69,16 @@ void SnowDrawTimes(u32 time, s16 x, s16 y) {
 
 void SnowDrawSprite(SnowSprite* sprite, u32 uv, u32 wh, u32 xy) {
     SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = 0x65000000;
+    sprite->colorCode = SNOW_SPRITE_RAW;
     sprite->uvClut = uv | SNOW_CLUT;
     sprite->wh = wh;
     sprite->xy = xy;
     addPrim(&g_SnowOt[1], sprite);
 }
 
-static inline void SnowPutDigit(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
+static inline void SnowPutSprite(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
     SNOW_SET_TAG(prim, 4);
-    prim->colorCode = 0x65000000;
+    prim->colorCode = SNOW_SPRITE_RAW;
     prim->xy = xy;
     prim->uvClut = uv | SNOW_CLUT;
     prim->wh = wh;
@@ -89,7 +86,7 @@ static inline void SnowPutDigit(SnowSprite* prim, u32 xy, u32 wh, u16 uv) {
 }
 
 // Three packed digits without the leading zeros, between the two parts of the label.
-void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
+void SnowDrawSpeed(u16 speed, s16 x, s16 y) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
     s32 xy;
     s16 shift;
@@ -97,19 +94,19 @@ void SnowDrawSpeed(u16 speed, s32 x, s32 y) {
     s32 digit;
 
     xy = SNOW_PAIR(x, y);
-    SnowPutDigit(sprite++, xy, 0x000B0026, 0xC40);
+    SnowPutSprite(sprite++, xy, 0x000B0026, 0xC40);
     xy += 38;
     started = 0;
     for (shift = 8; shift > 0; shift -= 4) {
         digit = (speed >> shift) & 0xF;
         if (started || digit) {
-            SnowPutDigit(sprite++, xy, SNOW_DIGIT_SIZE, digit * 8);
+            SnowPutSprite(sprite++, xy, SNOW_DIGIT_SIZE, digit * 8);
             started = 1;
         }
         xy += 8;
     }
-    SnowPutDigit(sprite++, xy, SNOW_DIGIT_SIZE, (speed & 0xF) * 8);
-    SnowPutDigit(sprite++, xy + 10, 0x000B001E, 0xC00);
+    SnowPutSprite(sprite++, xy, SNOW_DIGIT_SIZE, (speed & 0xF) * 8);
+    SnowPutSprite(sprite++, xy + 10, 0x000B001E, 0xC00);
     SNOW_END_TEXT(sprite, &g_SnowOt[1]);
 }
 
@@ -207,7 +204,7 @@ void SnowDrawGhostMenu(s16 choice) {
     addPrim(&g_SnowOt[1], mode);                                                                                       \
     g_SnowPrim = (u8*)(mode + 1)
 
-void SnowDrawTimeAttackBanner(u32 frame) {
+void SnowDrawTimeAttackBanner(s32 frame) {
     SnowSprite* sprite;
     SnowDrawMode* mode;
     u32 level = frame & 0xF;
@@ -216,10 +213,10 @@ void SnowDrawTimeAttackBanner(u32 frame) {
         level = 16 - level;
     }
     level = level * 16 + 0x40;
-    SNOW_DRAW_SIGN(level, 0xFFC8FFA2, 0x79C00000, 0x003100BC);
+    SNOW_DRAW_SIGN(level, 0xFFC8FFA2, SNOW_TIME_ATTACK_UV, 0x003100BC);
 }
 
-void SnowDrawCourseRecordBanner(u32 frame) {
+void SnowDrawCourseRecordBanner(s32 frame) {
     SnowSprite* sprite;
     SnowDrawMode* mode;
     u32 level = frame & 0xF;
@@ -231,7 +228,7 @@ void SnowDrawCourseRecordBanner(u32 frame) {
     SNOW_DRAW_SIGN(level, 0xFFCBFF92, 0x79C03200, 0x004A00E6);
 }
 
-void SnowDrawSpeedUpBanner(u32 frame) {
+void SnowDrawSpeedUpBanner(s32 frame) {
     SnowSprite* sprite;
     SnowDrawMode* mode;
     u32 level = frame & 0xF;
@@ -240,7 +237,7 @@ void SnowDrawSpeedUpBanner(u32 frame) {
         level = 16 - level;
     }
     level = level * 16 + 0x40;
-    SNOW_DRAW_SIGN(level, 0xFFC6FFA6, 0x7A408000, 0x002400B4);
+    SNOW_DRAW_SIGN(level, 0xFFC6FFA6, SNOW_SPEED_UP_UV, 0x002400B4);
 }
 
 void SnowDrawRankPicture(s32 rank) {
@@ -251,7 +248,7 @@ void SnowDrawRankPicture(s32 rank) {
     sprite = (SnowSprite*)g_SnowPrim;
     picture = &g_SnowRankPictures[rank];
     SNOW_SET_TAG(sprite, 4);
-    sprite->colorCode = 0x65000000;
+    sprite->colorCode = SNOW_SPRITE_RAW;
     sprite->xy = picture->xy;
     sprite->uvClut = picture->uvClut;
     sprite->wh = picture->wh;
@@ -264,14 +261,14 @@ void SnowDrawRankPicture(s32 rank) {
     g_SnowPrim = (u8*)(mode + 1);
 }
 
-// Darkens the whole screen.
+// Darkens the whole screen. Nothing calls it.
 void SnowDrawShade(u_long* ot) {
     SnowRect* rect = (SnowRect*)g_SnowPrim;
 
     SNOW_SET_TAG(rect, 3);
-    rect->colorCode = 0x62000000;
-    rect->xy = SNOW_PAIR(-160, -120);
-    rect->wh = SNOW_PAIR(320, 240);
+    rect->colorCode = SNOW_CODE_TILE_SEMI_TRANS;
+    rect->xy = SNOW_SCREEN_XY;
+    rect->wh = SNOW_SCREEN_WH;
     addPrim(ot, rect);
     rect++;
     *(DR_MODE*)rect = g_SnowHudMode;
@@ -319,7 +316,7 @@ typedef union {
     DVECTOR point;
 } SnowScreenXY;
 
-void SnowDrawScoreLine(u_long* ot, u32* pictures, s32 points, u32 color) {
+void SnowDrawScoreLine(u_long* ot, u32* pictures, u32 points, u32 color) {
     SnowSprite* sprite;
     s32 i;
     u32 digit;
@@ -342,7 +339,7 @@ void SnowDrawScoreLine(u_long* ot, u32* pictures, s32 points, u32 color) {
     xy.word = pictures[0];
     xy.point.vx += 70;
     for (i = 8; i >= 0; i -= 4, xy.point.vx += 8) {
-        digit = ((u32)points >> i) & 0xF;
+        digit = (points >> i) & 0xF;
         if (digit || !leading || i == 0) {
             SNOW_SET_TAG(sprite, 4);
             sprite->colorCode = color;
@@ -447,6 +444,7 @@ void SnowDrawRecords(s32 course, s32 newRank, s32 frame) {
     }
 }
 
+// Leaves the mode to the caller.
 void SnowDrawPictureAlone(u32 color, u32 xy, u32 uvClut, u32 wh) {
     SnowSprite* sprite = (SnowSprite*)g_SnowPrim;
 

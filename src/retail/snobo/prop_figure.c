@@ -1,7 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "props.h"
 
-// The figure of kind 2 sways. The first course knows the kind only by the model.
+// The figure of kind 2 sways. The first game knows the kind only by the model.
 #ifdef SNOW_SECOND_COURSE
 #define SNOW_FIGURE_KIND(prop) ((prop)->init.param[0])
 #define SNOW_FIGURE_AFTER_HIT SnowPropFallen

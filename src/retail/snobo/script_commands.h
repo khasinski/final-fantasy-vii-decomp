@@ -1,6 +1,8 @@
 #ifndef RETAIL_SNOW_SCRIPT_COMMANDS_H
 #define RETAIL_SNOW_SCRIPT_COMMANDS_H
 
+#include <game.h>
+#include <akao.h>
 #include "script.h"
 
 // The commands as the tables of the scripts write them.
@@ -14,9 +16,9 @@
 #define YIELD {SNOW_SCRIPT_YIELD}
 #define SET_STATE(state) {SNOW_SCRIPT_SET_STATE, state}
 #define JUMP(strength, frames) {SNOW_SCRIPT_JUMP, strength, frames} // nothing reads the frames
-#define WAIT_RELEASED(button) {SNOW_SCRIPT_WAIT_BUTTON, SNOW_BUTTON_##button, 1}
+#define WAIT_RELEASED(button) {SNOW_SCRIPT_WAIT_BUTTON, SNOW_BUTTON_##button, 1} // 0 waits for the button instead
 #define BRANCH(first, second, third) {SNOW_SCRIPT_BRANCH, first, second, third} // by g_SnowBranch, on for 0
 #define SET_FLAG(value) {SNOW_SCRIPT_SET_FLAG, value}
-#define SOUND(channel, sound, pan) {SNOW_SCRIPT_SOUND, channel, sound, pan}
+#define SOUND(channel, sound) {SNOW_SCRIPT_SOUND, channel, sound, AKAO_PAN_CENTER} // sound: index in g_SnowSounds
 
 #endif

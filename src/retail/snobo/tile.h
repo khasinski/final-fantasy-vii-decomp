@@ -8,6 +8,7 @@
 #define SNOW_ROW 7
 #define SNOW_TILE_VERTS (SNOW_ROW * SNOW_ROW)
 #define SNOW_TILE_POLYS 72
+#define SNOW_ROW_POLYS 12 // in a row across the course
 
 // The spare halfword of the vertices holds what the collision code needs:
 // vertices 0 to 2 the X limits between the columns of zones, 3 to 5 the Z
@@ -42,7 +43,7 @@ typedef struct {
 extern SnowTile g_SnowTiles[];
 extern SnowCourse g_SnowCourses[];
 
-// The first row of a tile takes its heights from the last row of the tile before it.
+// The first row of a tile takes its heights from the last row of the tile before it, except at the start of a course.
 static inline SVECTOR* SnowPreviousRow(SnowTile* tile) {
     if (g_SnowSegment > 0) {
         return &g_SnowTiles[g_SnowCourse->tiles[g_SnowSegment - 1]].verts[SNOW_TILE_VERTS - SNOW_ROW];

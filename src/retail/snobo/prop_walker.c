@@ -58,7 +58,7 @@ void SnowPropHitSpinFly(SnowProp* prop) {
         prop->velocity.vx = prop->hitVx;
         prop->velocity.vz = prop->hitVz;
         SnowPlaySfx(3, SNOW_SFX_BUMP, 0);
-        prop->init.model = SNOW_MODEL_WALKER_TURNED;
+        prop->init.model = SNOW_MODEL_WALKER_EYES_OPEN;
         prop->init.subModel = SNOW_MODEL_LEGS_JUMP;
         g_SnowHitSection = prop->section;
     }
@@ -79,7 +79,7 @@ void SnowPropWalkerFade(SnowProp* prop) {
     SnowFadeAfterHit(prop);
 }
 
-// Starts once the rider has passed the turning point.
+// Starts once the rider has passed the Z of the route, see SnowPatrolRoute.
 void SnowPropWalkWait(SnowProp* prop) {
     if (g_SnowRider.position.vz < prop->init.param[1]) {
         if (g_SnowRider.speed > 0x200) {
@@ -167,7 +167,7 @@ void SnowPropWalkTurnWait(SnowProp* prop) {
     } else if (t >= -0xB3) {
         prop->init.subModel = SNOW_MODEL_LEGS_STAND;
     } else {
-        prop->init.model = SNOW_MODEL_WALKER_TURNED;
+        prop->init.model = SNOW_MODEL_WALKER_EYES_OPEN;
         prop->init.param[2] = 0xC;
         prop->init.update = SnowPropWalkTurnHop;
     }

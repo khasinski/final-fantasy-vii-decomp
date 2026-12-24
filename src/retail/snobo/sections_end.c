@@ -1,5 +1,6 @@
 //! PSYQ=3.6 CC1=2.6.3 COMM=true
 #include "sections_data.h"
+#include "tile.h"
 
 // A function, because the original keeps this address in a register instead of using the variable directly.
 static inline SnowScriptState* SnowRiderState(void) {
@@ -311,11 +312,11 @@ void SnowSection488(s32 section, s32 enter) {
 }
 
 void SnowSection491(s32 section, s32 enter) {
-    SnowCheckHeight(section, 60);
+    SnowCheckHeight(section, SNOW_TILE_POLYS - SNOW_ROW_POLYS);
 }
 
 void SnowSection492(s32 section, s32 enter) {
-    SnowCheckHeight(section, 48);
+    SnowCheckHeight(section, SNOW_TILE_POLYS - 2 * SNOW_ROW_POLYS);
 }
 
 void SnowSection518(s32 section, s32 enter) {

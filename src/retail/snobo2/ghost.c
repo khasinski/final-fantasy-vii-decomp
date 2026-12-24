@@ -9,11 +9,9 @@
 #ifdef RETAIL_JP
 #define SNOW_GHOST_BYTES 0x20000
 #define SNOW_GHOST_SHOWN() (g_SnowGhostStyle < 2)
-#define SNOW_GHOST_MODEL(style) (style)
 #else
 #define SNOW_GHOST_BYTES 0x1A000
 #define SNOW_GHOST_SHOWN() (g_SnowGhostStyle)
-#define SNOW_GHOST_MODEL(style) ((style) - 1)
 #endif
 
 #define SNOW_GHOST_WORK ((SnowWork*)SNOW_SCRATCH)
@@ -94,7 +92,7 @@ static inline void SnowQueueGhost(MATRIX* mat, s32 kind) {
     second->flags = 0;
 }
 
-// Draws the rider of the best run where he was at this moment.
+// Draws the rider of the best run at the place of this moment.
 void SnowUpdateGhost(void) {
     SnowWork* work;
     SVECTOR unused; // the original reserves this space, though the angles are in the work area
