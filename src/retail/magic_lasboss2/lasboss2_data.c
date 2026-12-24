@@ -89,7 +89,7 @@ static SPRITE_ANIM_OF(1, 4) s_GlowAnim1 = {
     },
 };
 
-static SPRITE_ANIM_OF(1, 30) s_CloudAnim0 = {
+static SPRITE_ANIM_OF(1, 30) s_BackdropAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         {0, 30, {
             SPRITE_QUAD(SPRITE_TRANS, 0, 0, 0, 96, PAGE_256(1, 768, 0), PALETTE_256(0), 32, 32, 32, 32),
@@ -126,7 +126,7 @@ static SPRITE_ANIM_OF(1, 30) s_CloudAnim0 = {
     },
 };
 
-static SPRITE_ANIM_OF(1, 18) s_CloudAnim1 = {
+static SPRITE_ANIM_OF(1, 18) s_BackdropAnim1 = {
     SPRITE_ANIM_MARK, 1, {
         {0, 18, {
             SPRITE_QUAD(SPRITE_TRANS, 0, 0, 96, 0, PAGE_256(1, 768, 0), PALETTE_256(0), 32, 32, 32, 32),
@@ -172,9 +172,9 @@ static SPRITE_ANIM_OF(1, 14) s_PlanetAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicCloud = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-SVECTOR g_MagicCloudRotation = {0, 0, 0};
-SpriteAnim* g_MagicCloudFrames[2] = {(SpriteAnim*)&s_CloudAnim0, (SpriteAnim*)&s_CloudAnim1};
+SpriteRenderDesc g_MagicBackdrop = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+SVECTOR g_MagicBackdropRotation = {0, 0, 0};
+SpriteAnim* g_MagicBackdropFrames[2] = {(SpriteAnim*)&s_BackdropAnim0, (SpriteAnim*)&s_BackdropAnim1};
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
 ModelRenderDesc g_MagicBlast = {
     g_Lasboss2BlastModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,

@@ -4,7 +4,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 896, 0)
 
-extern SpriteAnim g_LgirlGlowAnim;
+extern SpriteAnim g_LgirlGirlAnim;
 
 static SPRITE_ANIM(1) s_KissAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -12,6 +12,6 @@ static SPRITE_ANIM(1) s_KissAnim = {
     },
 };
 
-SpriteRenderDesc g_MagicGlow = {&g_LgirlGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicGirl = {&g_LgirlGirlAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicKiss = {(SpriteAnim*)&s_KissAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicRing = {(SpriteAnim*)&s_KissAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicHeart = {(SpriteAnim*)&s_KissAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
