@@ -7,16 +7,16 @@
 typedef struct {
     SVECTOR from;
     SVECTOR to;
-} MagicPillarEdge;
+} MagicArcEdge;
 
 typedef struct {
     SVECTOR angles;
     SVECTOR segmentAngles;
     MATRIX view;
     MATRIX segment;
-    MagicPillarEdge middle;
-    MagicPillarEdge top;
-    MagicPillarEdge bottom;
+    MagicArcEdge middle;
+    MagicArcEdge top;
+    MagicArcEdge bottom;
     CVECTOR colors[4]; // of the outer edges and of the middle, with their far colors
     CVECTOR outer;
     CVECTOR inner;
@@ -24,11 +24,11 @@ typedef struct {
     s32 otz;
     s32 padA4;
     VECTOR corner;
-} MagicPillarWork;
+} MagicArcWork;
 
-#define PILLAR_WORK ((MagicPillarWork*)0x1F800000)
+#define ARC_WORK ((MagicArcWork*)0x1F800000)
 
-extern MagicPillarEffect g_BattleEffectSlots[];
+extern MagicArcEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicCenter;
 
 #define CLAMP(value, low, high) ((value) < (low) ? (low) : (value) > (high) ? (high) : (value))
@@ -37,18 +37,20 @@ extern SVECTOR g_MagicCenter;
     (to).vy = (from).vy;                                                                                               \
     (to).vz = (from).vz
 
-static inline void MagicFadePillar(MagicPillarWork* work, s32 level) {
+static inline void MagicFadeArc(MagicArcWork* work, s32 level) {
     SetFarColor(0, 0, 0);
     DpqColor3(&work->colors[0], &work->colors[1], &work->colors[2], level, &work->colors[0], &work->colors[1],
               &work->colors[2]);
     DpqColor(&work->colors[3], level, &work->colors[3]);
 }
 
-// Part of a ring of light around the middle of the targets. It grows, turns and fades towards its ends.
-void MagicDrawPillar(void) {
-    MagicPillarWork* work = PILLAR_WORK;
+// Part of a ring of light around the middle of the targets. It grows, then turns, and is darker towards its ends.
+// Original bug: `level` passes 0x1000 in the middle while the number of segments is odd, and the last corner is one
+// step short of the color of the first.
+void MagicDrawArc(void) {
+    MagicArcWork* work = ARC_WORK;
     POLY_G4* prim = g_MagicPrimBuffer;
-    MagicPillarEffect* effect = CURRENT_EFFECT;
+    MagicArcEffect* effect = CURRENT_EFFECT;
     s32 level;
     s32 segments;
     s32 half;
@@ -76,16 +78,16 @@ void MagicDrawPillar(void) {
     work->bottom.to.vx = effect->radius - effect->taper;
     work->bottom.to.vy = effect->halfHeight;
     work->bottom.to.vz = 0;
-    PRIM_WORD(work->colors[0]) = g_MagicPillarColors[effect->palette];
-    PRIM_WORD(work->colors[1]) = g_MagicPillarColors[effect->palette + 1];
-    PRIM_WORD(work->colors[2]) = g_MagicPillarColors[effect->palette + 2];
-    PRIM_WORD(work->colors[3]) = g_MagicPillarColors[effect->palette + 3];
+    PRIM_WORD(work->colors[0]) = g_MagicArcColors[effect->palette];
+    PRIM_WORD(work->colors[1]) = g_MagicArcColors[effect->palette + 1];
+    PRIM_WORD(work->colors[2]) = g_MagicArcColors[effect->palette + 2];
+    PRIM_WORD(work->colors[3]) = g_MagicArcColors[effect->palette + 3];
     if (effect->frame >= effect->fadeStart) {
         level = 0x1000 / effect->fadeFrames * (effect->frame - effect->fadeStart);
-        MagicFadePillar(work, level);
+        MagicFadeArc(work, level);
     } else if (effect->frame < 6) {
         level = 0x1000 - effect->frame * 682;
-        MagicFadePillar(work, level);
+        MagicFadeArc(work, level);
     }
     work->outer = work->colors[0];
     work->inner = work->colors[2];
@@ -143,7 +145,7 @@ void MagicDrawPillar(void) {
         PRIM_WORD(lower->r1) = PRIM_WORD(work->inner);
         addPrim(&g_cDb->ot[work->otz >> 2], prim);
         addPrim(&g_cDb->ot[work->otz >> 2], lower);
-#ifdef PILLAR_COUNTS_TRIANGLES
+#ifdef ARC_COUNTS_TRIANGLES
         g_BattleTrianglesTested += 2;
         g_BattleTrianglesDrawn += 2;
 #endif

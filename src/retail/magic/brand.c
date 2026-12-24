@@ -2,8 +2,8 @@
 #include "brand.h"
 #include "effect_prims.h"
 
-// Three bolts of lightning with a flash of the screen with each, sparks, then light that rises from the ground
-#define BOLT_FRAME 55 // and every second one after it
+// The screen flashes with each of the three bolts.
+#define BOLT_FRAME 55 // of the first one, the others follow after 2 and 4 frames
 #define SPARK_FRAME 65
 #define RINGS_FRAME 75
 #define HIT_FRAME 85
@@ -16,7 +16,7 @@
 #define WAVE_FADE_FRAMES 10
 
 extern SpriteAnim g_MagicSparkA;
-extern u8 g_MagicSparkFrameCount;
+extern u8 g_MagicSparkFrameCount; // low byte of the count of g_MagicSparkA, B has as many
 extern SpriteAnim g_MagicSparkB;
 extern SpriteRenderDesc g_MagicBolt;
 extern VECTOR g_MagicBoltScale;

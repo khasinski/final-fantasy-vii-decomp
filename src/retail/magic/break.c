@@ -1,16 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "break.h"
 
-// A whirl turns around the target, a pillar stands up in it, and a ring runs away over the ground.
-#define PILLAR_FRAME 15
+// A whirl turns around the target, a rock appears in it, and a ring runs away over the ground.
+#define ROCK_FRAME 15
 #define HIT_FRAME 20
 
-#define WHIRL_FRAMES 15
+#define WHIRL_HOLD_FRAMES 15
 #define WHIRL_FADE_FRAMES 10
-#define WHIRL_LENGTH (WHIRL_FRAMES + WHIRL_FADE_FRAMES)
-#define PILLAR_FADE_IN 5
-#define PILLAR_HOLD_FRAMES 15
-#define PILLAR_FADE_OUT 10
+#define WHIRL_FRAMES (WHIRL_HOLD_FRAMES + WHIRL_FADE_FRAMES)
+#define ROCK_FADE_IN 5
+#define ROCK_HOLD_FRAMES 15
+#define ROCK_FADE_OUT 10
 #define RING_FRAMES 20
 
 typedef struct {
@@ -19,24 +19,24 @@ typedef struct {
     SVECTOR pos;
     s16 radius;
     s16 padE[9];
-} MagicPillarEffect;
+} MagicBreakEffect;
 
-extern MagicPillarEffect g_BattleEffectSlots[];
+extern MagicBreakEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicWhirlRotation;
 extern ModelRenderDesc g_MagicWhirl;
-extern ModelRenderDesc g_MagicPillar;
-extern MATRIX g_MagicPillarMatrix;
+extern ModelRenderDesc g_MagicRock;
+extern MATRIX g_MagicRockMatrix;
 extern MATRIX g_MagicRingMatrix;
 extern ModelRenderDesc g_MagicRing;
 
 void MagicDrawWhirl(void) {
-    MagicPillarEffect* effect = CURRENT_EFFECT;
+    MagicBreakEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
 
-    scale->vx = scale->vz = ((effect->frame * 0x350 / WHIRL_LENGTH + 0x100) * effect->radius) >> 12;
-    scale->vy = ((effect->frame * 0x380 / WHIRL_LENGTH) * effect->radius) >> 12;
+    scale->vx = scale->vz = ((effect->frame * 0x350 / WHIRL_FRAMES + 0x100) * effect->radius) >> 12;
+    scale->vy = ((effect->frame * 0x380 / WHIRL_FRAMES) * effect->radius) >> 12;
     if (scale->vx > 0x7FFF) {
         scale->vz = 0x7FFF; // the original leaves vx as it is
     }
@@ -44,10 +44,10 @@ void MagicDrawWhirl(void) {
         scale->vy = 0x7FFF;
     }
     frame = effect->frame;
-    if (frame < WHIRL_FRAMES) {
+    if (frame < WHIRL_HOLD_FRAMES) {
         g_MagicWhirl.color = 0x80;
     } else {
-        frame -= WHIRL_FRAMES;
+        frame -= WHIRL_HOLD_FRAMES;
         if (frame < WHIRL_FADE_FRAMES) {
             g_MagicWhirl.color = -(frame << 7) / WHIRL_FADE_FRAMES + 0x80;
         } else {
@@ -70,27 +70,27 @@ void MagicDrawWhirl(void) {
     }
 }
 
-void MagicDrawPillar(void) {
-    MagicPillarEffect* effect = CURRENT_EFFECT;
+void MagicDrawRock(void) {
+    MagicBreakEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     VECTOR* scale = SCRATCH_SCALE;
     s32 frame;
     s32 size;
 
     frame = effect->frame;
-    if (frame < PILLAR_FADE_IN) {
-        g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-        g_MagicPillar.color = -(frame << 12) / PILLAR_FADE_IN + 0x1000;
+    if (frame < ROCK_FADE_IN) {
+        g_MagicRock.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+        g_MagicRock.color = -(frame << 12) / ROCK_FADE_IN + 0x1000;
     } else {
-        frame -= PILLAR_FADE_IN;
-        if (frame < PILLAR_HOLD_FRAMES) {
-            g_MagicPillar.flags = MODEL_DEPTH_CUE;
-            g_MagicPillar.color = 0;
+        frame -= ROCK_FADE_IN;
+        if (frame < ROCK_HOLD_FRAMES) {
+            g_MagicRock.flags = MODEL_DEPTH_CUE;
+            g_MagicRock.color = 0;
         } else {
-            frame -= PILLAR_HOLD_FRAMES;
-            if (frame < PILLAR_FADE_OUT) {
-                g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-                g_MagicPillar.color = (frame << 12) / PILLAR_FADE_OUT;
+            frame -= ROCK_HOLD_FRAMES;
+            if (frame < ROCK_FADE_OUT) {
+                g_MagicRock.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+                g_MagicRock.color = (frame << 12) / ROCK_FADE_OUT;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -102,20 +102,20 @@ void MagicDrawPillar(void) {
         size = 0x7FFF;
     }
     scale->vx = scale->vy = scale->vz = size;
-    g_MagicPillarMatrix.t[0] = effect->pos.vx;
-    g_MagicPillarMatrix.t[2] = effect->pos.vz;
-    CompMatrix(&g_BattleWorldView.m, &g_MagicPillarMatrix, matrix);
+    g_MagicRockMatrix.t[0] = effect->pos.vx;
+    g_MagicRockMatrix.t[2] = effect->pos.vz;
+    CompMatrix(&g_BattleWorldView.m, &g_MagicRockMatrix, matrix);
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
 void MagicDrawRing(void) {
-    MagicPillarEffect* effect = CURRENT_EFFECT;
+    MagicBreakEffect* effect = CURRENT_EFFECT;
     MATRIX* matrix = SCRATCH_MATRIX;
     s32 frame;
     s32 size;
@@ -146,9 +146,9 @@ void MagicDrawRing(void) {
     }
 }
 
-void MagicUpdatePillar(void) {
-    MagicPillarEffect* effect = CURRENT_EFFECT;
-    MagicPillarEffect* child;
+void MagicUpdateBreak(void) {
+    MagicBreakEffect* effect = CURRENT_EFFECT;
+    MagicBreakEffect* child;
 
     if (g_BattlePaused) {
         return;
@@ -160,8 +160,8 @@ void MagicUpdatePillar(void) {
         child->pos.vz = effect->pos.vz;
         child->radius = effect->radius;
     }
-    if (effect->frame == PILLAR_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+    if (effect->frame == ROCK_FRAME) {
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->pos.vz;
@@ -183,8 +183,8 @@ void MagicUpdatePillar(void) {
     effect->frame++;
 }
 
-void MagicSpawnPillar(s32 target, s32 caster) {
-    MagicPillarEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePillar)];
+void MagicSpawnBreak(s32 target, s32 caster) {
+    MagicBreakEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBreak)];
 
     effect->startFrame = target;
     effect->radius = BattleGetTargetRadius(target) / 2;

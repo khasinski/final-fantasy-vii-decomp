@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-extern void MagicDrawImpact(void);
-
 // One hit sprite a frame, somewhere on the target.
 void MagicSpawnHitSprites(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;

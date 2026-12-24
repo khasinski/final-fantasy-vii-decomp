@@ -3,27 +3,27 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 
-extern SpriteRenderDesc g_MagicFlake;
+extern SpriteRenderDesc g_MagicRisingPlume;
 
 // Eight plumes of vapour, rising more and more slowly. Nothing starts this.
-void MagicDrawRisingFlakes(void) {
+void MagicDrawRisingPlumes(void) {
     MagicIceEffect* effect = CURRENT_EFFECT;
     s32 i;
     s32 j;
     s32 value;
 
-    g_MagicFlake.frameIndex = effect->frame;
+    g_MagicRisingPlume.frameIndex = effect->frame;
     i = effect->step;
     for (j = 0; j < 8; j++) {
-        value = g_MagicFlakes[i].pos.pad; // the size
-        BattleSetBillboardMatrix(&g_MagicFlakes[i].pos, value, -(value >> 3));
-        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlake, g_cDb->ot, 12, g_MagicPrimBuffer);
+        value = g_MagicPuffs[i].pos.pad; // the size
+        BattleSetBillboardMatrix(&g_MagicPuffs[i].pos, value, -(value >> 3));
+        g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicRisingPlume, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (!g_BattlePaused) {
-            value = g_MagicFlakes[i].rise;
-            g_MagicFlakes[i].pos.vy += value;
-            g_MagicFlakes[i].rise = value - (value >> 4);
+            value = g_MagicPuffs[i].rise;
+            g_MagicPuffs[i].pos.vy += value;
+            g_MagicPuffs[i].rise = value - (value >> 4);
         }
-        if (++i >= FLAKE_COUNT) {
+        if (++i >= PUFF_COUNT) {
             i = 0;
         }
     }

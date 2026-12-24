@@ -7,8 +7,7 @@
 // A face of the ice that flies away on its own.
 typedef struct {
     SVECTOR center;
-    s16 angles[3];
-    s16 done;
+    SVECTOR angles; // pad: 1 when it is not drawn any more
     SVECTOR spin;
     SVECTOR offset;
     s16 velocity[3];
@@ -21,8 +20,8 @@ typedef struct {
     u_long** ot;
     s32 otLen;
     void* prim;
-    s32 depthCue;
-    s32 tpage; // in the upper half
+    s32 depthCue; // always 0, not read
+    s32 tpage;    // in the upper half
     s32 opz;
     s32 pad1C;
     s32 otz;
@@ -38,18 +37,16 @@ typedef struct {
     s32 padA4[4];
     SVECTOR center; // of the burst
     SVECTOR vertices[4];
-    SVECTOR origin;
+    SVECTOR origin; // the center of the shard that is drawn
 } MagicIceWork;
 
 #define ICE_WORK ((MagicIceWork*)0x1F800000)
 
-#define FLAKE_COUNT 222
+#define PUFF_COUNT 222
 
-typedef struct {
-    u16 count;
-    u16 tpage;
-} MagicFaceList;
-
+// The faces of a model stand in four lists, in this order. In front of each is the number of its faces, in the first
+// list with the texture page in the upper half. The layout is that of the faces in model_prims.h, but this code reads
+// the offsets of the vertices unsigned and the shade as one halfword.
 typedef struct {
     u16 vertices[3];
     u16 shade; // the upper byte: bits of the primitive's code
@@ -82,28 +79,27 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    union {
-        VECTOR direction;
-        s16 params[8]; // of the spawner; [2]: size
-    } u;
+    VECTOR direction;
     s16 scale;
     s16 speed;
-} MagicNeedleEffect;
+} MagicPlumeEffect;
 
-#define FLARE_PARTS 10 // each: sprite, place on the line, size
+// Each has three words: its sprite, its place on the line (0x1000: the end) and its size. The code of the loop needs a
+// flat array.
+#define FLARE_PARTS 10
 
 typedef struct {
-    SVECTOR pos;
-    s16 velocity[3];
-    s16 rise;
-} MagicFlake;
+    SVECTOR pos;     // pad: the size
+    s16 velocity[3]; // of dust
+    s16 rise;        // of a plume
+} MagicPuff;
 
-extern s32 g_MagicCrystal[];
+extern s32 g_MagicIceBasin[];
 extern s32 g_MagicRock[];
-extern MagicShard g_MagicCrystalShards[];
+extern MagicShard g_MagicBasinShards[];
 extern MagicShard g_MagicRockShards[];
 extern s32 g_MagicFlareParts[FLARE_PARTS * 3];
-extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
+extern MagicPuff g_MagicPuffs[PUFF_COUNT]; // nothing fills them
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 

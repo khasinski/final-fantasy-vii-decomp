@@ -5,7 +5,7 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-// The first 128 faces are wound the other way.
+// The first 128 faces are the inside of the ice: their normals point inwards and are turned round, so that all fly out.
 void* MagicInitBurstFaces(MagicIceWork* work, u8* vertices, s32* list) {
     MagicIceFace* face = (MagicIceFace*)(list + 1);
     s32 count = *list;

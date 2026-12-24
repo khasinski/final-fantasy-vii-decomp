@@ -27,13 +27,14 @@ void MagicAddFlare(SVECTOR* from, SVECTOR* to, u8 level) {
         g_MagicFlareSprites[g_MagicFlareParts[i]].r = g_MagicFlareSprites[g_MagicFlareParts[i]].g =
             g_MagicFlareSprites[g_MagicFlareParts[i]].b = level;
         part = g_MagicFlareParts[i + 2];
+        // the cast is needed by the compiler
         BattleSetBillboardMatrix(&pos, (s16)part, -(part >> 4));
         g_MagicPrimBuffer =
             BattleEffectSpriteAdd(&g_MagicFlareSprites[g_MagicFlareParts[i]], g_cDb->ot, 12, g_MagicPrimBuffer);
     }
 }
 
-// From the crystal towards the camera. The line turns and rises.
+// From the middle of the targets towards the camera. The far end of the line swings round and rises.
 void MagicDrawFlare(void) {
     SVECTOR angles;
     SVECTOR to;

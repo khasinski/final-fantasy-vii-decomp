@@ -2,12 +2,12 @@
 
 #include "bolt.h"
 
-#define RING_SPIN 0 // the ring does not turn
+#define SPHERE_SPIN 0 // the sphere does not turn
 
-extern ModelRenderDesc g_MagicBoltRing;
+extern ModelRenderDesc g_MagicBoltSphere;
 
-// A ring of lightning that grows for 23 frames. Its texture has sixteen frames of 128x64 on two pages.
-void MagicDrawBoltRing(void) {
+// A sphere of lightning that grows for 23 frames. Its texture has sixteen frames of 128x64 on two pages.
+void MagicDrawBoltSphere(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
@@ -15,16 +15,16 @@ void MagicDrawBoltRing(void) {
     s16 cell = effect->frame & 15;
     s32 frame = cell;
 
-    g_MagicBoltRing.uvOffset = (frame & 1) << 7 | (cell >> 1 & 3) << 14;
-    g_MagicBoltRing.tpage = cell >> 3 | BLEND_ADD;
+    g_MagicBoltSphere.uvOffset = (frame & 1) << 7 | (cell >> 1 & 3) << 14;
+    g_MagicBoltSphere.tpage = cell >> 3 | BLEND_ADD;
     scale.vx = scale.vy = scale.vz = effect->frame * 0x2800 / 23;
     frame = effect->frame;
     if (frame < 15) {
-        g_MagicBoltRing.color = 128;
+        g_MagicBoltSphere.color = 128;
     } else {
         frame -= 15;
         if (frame < 8) {
-            g_MagicBoltRing.color = -(frame * 128) / 8 + 128;
+            g_MagicBoltSphere.color = -(frame * 128) / 8 + 128;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
@@ -38,11 +38,11 @@ void MagicDrawBoltRing(void) {
     CompMatrix(&g_BattleWorldView.m, &m, &m);
     SetRotMatrix(&m);
     SetTransMatrix(&m);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBoltSphere, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        effect->rotation.vx += RING_SPIN;
-        effect->rotation.vy += RING_SPIN;
-        effect->rotation.vz += RING_SPIN;
+        effect->rotation.vx += SPHERE_SPIN;
+        effect->rotation.vy += SPHERE_SPIN;
+        effect->rotation.vz += SPHERE_SPIN;
         effect->frame++;
     }
 }

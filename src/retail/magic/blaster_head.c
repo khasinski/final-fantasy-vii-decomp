@@ -11,7 +11,7 @@ extern s32 g_MagicHeadModel1[];
 extern s32 g_MagicHeadModel2[];
 extern s32 g_MagicHeadModel3[];
 
-// The tip of the beam. It leaves smoke on its way to the target.
+// The tip of the beam. It leaves rings of smoke on its way to the target.
 void MagicDrawBeamHead(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
     MagicBlastEffect* smoke;

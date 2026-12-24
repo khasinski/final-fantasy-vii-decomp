@@ -4,19 +4,18 @@
 
 extern MagicIceEffect g_BattleEffectSlots[];
 #define SPIKES_FRAME 20
-#define STAGE_FADE_FRAMES 10
 #define ATTACK_FRAMES 50
 #define MAX_ICE_SIZE 0x66C
 
 extern u_long g_MagicTim[];
 
 void MagicSpawnSpikes(void);
-void MagicDrawPillar(void);
+void MagicDrawArc(void);
 
-// On several targets: pillars of light first.
+// On several targets: arcs of light around them first, then the spikes.
 void MagicUpdateAttack(void) {
     MagicIceEffect* effect;
-    MagicPillarEffect* pillar;
+    MagicArcEffect* arc;
     MagicIceEffect* child;
     s32 i;
 
@@ -24,17 +23,17 @@ void MagicUpdateAttack(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame < PILLAR_SPAWN_FRAMES) {
-        for (i = 0; i < PILLAR_COUNT; i++) {
-            if (effect->frame == g_MagicPillars[i].startFrame) {
-                pillar = (MagicPillarEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 0);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 1);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 2);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 3);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 4);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 5);
-                COPY_EFFECT_WORD(pillar, &g_MagicPillars[i], 6);
+    if (effect->frame < ARC_SPAWN_FRAMES) {
+        for (i = 0; i < ARC_COUNT; i++) {
+            if (effect->frame == g_MagicArcs[i].startFrame) {
+                arc = (MagicArcEffect*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawArc)];
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 0);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 1);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 2);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 3);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 4);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 5);
+                COPY_EFFECT_WORD(arc, &g_MagicArcs[i], 6);
             }
         }
     }

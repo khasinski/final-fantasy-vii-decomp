@@ -17,7 +17,7 @@
     CompMatrix(&g_BattleWorldView.m, &local, &view);                                                                   \
     SetRotMatrix(&view);                                                                                               \
     SetTransMatrix(&view);                                                                                             \
-    MagicDrawVortex(g_MagicPillarAlpha)
+    MagicDrawVortex(g_MagicPillarLevel)
 
 // Two cylinders turn around the caster, one inside the other, and throw out dust.
 void MagicDrawBushinPillar(void) {
@@ -36,7 +36,7 @@ void MagicDrawBushinPillar(void) {
             MagicSpawnBushinDust(&effect->pos, 600, -100, 4);
         }
         if (effect->frame >= PILLAR_FADE_FRAME) {
-            g_MagicPillarAlpha -= 16;
+            g_MagicPillarLevel -= 16;
         }
         if (++effect->frame == PILLAR_FRAMES) {
             effect->startFrame = EFFECT_DONE;

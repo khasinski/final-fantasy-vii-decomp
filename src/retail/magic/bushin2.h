@@ -9,11 +9,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR vel; // or a rotation
+    SVECTOR vel; // or a rotation, or a step of the walk
     s16 duration; // or an angle, or how slowly a ring grows
     s16 pad16;
     s16 scale;
-    s16 fade; // or how far a ring has grown, in per cent
+    s16 fade; // or how far a ring has grown, see MagicDrawBushinRingA
     s16 target;
     s16 pad1E;
 } Bushin2Effect;
@@ -23,7 +23,7 @@ extern Bushin2Effect g_BattleEffectSlots[];
 #define TARGET_DISTANCE 1500 // of the caster, from the edge of the target
 #define DROP_COUNT 200
 
-// The drops have slots of their own.
+// The "drops" of drop_pool.c are streaks of light here. They have slots of their own.
 typedef struct {
     s16 startFrame; // 1 while in use, EFFECT_DONE at its end
     s16 frame;
@@ -39,18 +39,18 @@ extern ModelRenderDesc g_MagicRingModelA;
 extern ModelRenderDesc g_MagicRingModelB;
 extern ModelRenderDesc g_MagicBeamModel;
 extern VECTOR g_MagicBeamScale;
-extern SVECTOR g_MagicSlashRotA;
-extern VECTOR g_MagicSlashScaleA;
-extern ModelRenderDesc g_MagicSlashModelA;
-extern SVECTOR g_MagicSlashRotB;
-extern VECTOR g_MagicSlashScaleB;
-extern ModelRenderDesc g_MagicSlashModelB;
+extern SVECTOR g_MagicRayRotA;
+extern VECTOR g_MagicRayScaleA;
+extern ModelRenderDesc g_MagicRayModelA;
+extern SVECTOR g_MagicRayRotB;
+extern VECTOR g_MagicRayScaleB;
+extern ModelRenderDesc g_MagicRayModelB;
 extern ModelRenderDesc g_MagicHitModel;
 extern SpriteRenderDesc g_MagicDustDesc;
 extern s32 g_MagicDustMaxFrame;
 extern SVECTOR g_MagicPillarRot;
 extern VECTOR g_MagicPillarScale;
-extern s32 g_MagicPillarAlpha;
+extern s32 g_MagicPillarLevel;
 extern SVECTOR g_MagicWaveRotA;
 extern VECTOR g_MagicWaveScaleA;
 extern ModelRenderDesc g_MagicWaveModelA;
@@ -65,24 +65,29 @@ extern s16 g_MagicCaster;
 #define ROUND_COUNT 15
 #define LAST_ROUND (ROUND_COUNT - 1)
 #define TABLE_SIZE 16
-#define ROLL_UPRIGHT (-1) // the ring stands instead of being turned
+#define ROLL_UPRIGHT (-1) // no roll: the ring stands and faces the caster
+
+#define HAND_BONE 6 // of boneIndices
+#define FOOT_BONE 11
+
+// For each round
 extern s16 g_MagicRoundFrames[TABLE_SIZE];
 extern s16 g_MagicHitFrames[TABLE_SIZE];
 extern s16 g_MagicRingScales[TABLE_SIZE];
 extern s16 g_MagicRingRolls[TABLE_SIZE];
 extern s16 g_MagicHitScales[TABLE_SIZE];
 extern s16 g_MagicHitDurations[TABLE_SIZE];
-extern s16 g_MagicBeamCounts[TABLE_SIZE];
+extern s16 g_MagicBeamCounts[TABLE_SIZE]; // half of them, but all for the last round
 extern s16 g_MagicWaveScales[TABLE_SIZE];
 extern MagicRgb16 g_MagicStageColors[ROUND_COUNT];
 
-void MagicDrawVortex(s16 alpha);
+void MagicDrawVortex(s16 level);
 void MagicSpawnBushinDust(SVECTOR* pos, s16 speed, s16 velY, s16 count);
 void MagicDrawBushinRingA(void);
 void MagicDrawBushinRingB(void);
 void MagicDrawBushinBeam(void);
-void MagicDrawBushinSlashA(void);
-void MagicDrawBushinSlashB(void);
+void MagicDrawBushinRayA(void);
+void MagicDrawBushinRayB(void);
 void MagicDrawDrop(void);
 void MagicDrawTunnel(void);
 void MagicDrawOrb(void);

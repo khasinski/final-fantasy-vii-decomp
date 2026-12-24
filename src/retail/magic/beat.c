@@ -6,7 +6,7 @@
 // The value on the way from one to the other, after some of the frames.
 #define LERP_FRAMES(from, to, frame, frames) ((from) + ((to) - (from)) * (frame) / (frames))
 
-// Of the ring
+// Of the pillar
 #define FADE_IN 15
 #define SHINE 25
 #define FADE_OUT 15
@@ -32,15 +32,15 @@ typedef struct {
 extern u8 g_MagicGlintFrameCount;
 extern SpriteAnim g_MagicBurstA;
 extern SpriteAnim g_MagicBurstB;
-extern ModelRenderDesc g_MagicRing;
+extern ModelRenderDesc g_MagicPillar;
 extern SpriteRenderDesc g_MagicSpark;
 extern MagicSparkWork* g_MagicSparkWork;
 extern SpriteRenderDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicBurst;
 extern VectorWork* g_MagicGlintWork;
 
-// A ring of light on the target, on a darker stage.
-void MagicDrawRing(void) {
+// A pillar of light on the target, while the stage is darker.
+void MagicDrawPillar(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
@@ -48,27 +48,27 @@ void MagicDrawRing(void) {
         if (frame == 0) {
             BattleFixedPointRampUpdateInit(0x800, FADE_IN);
         }
-        g_MagicRing.color = LERP_FRAMES(0x1000, 0x800, frame, FADE_IN);
+        g_MagicPillar.color = LERP_FRAMES(0x1000, 0x800, frame, FADE_IN);
     } else if ((frame -= FADE_IN) < SHINE) {
-        g_MagicRing.color = 0x800;
+        g_MagicPillar.color = 0x800;
     } else if ((frame -= SHINE) < FADE_OUT) {
         if (frame == 0) {
             BattleFixedPointRampUpdateInit(0, FADE_OUT);
         }
-        g_MagicRing.color = LERP_FRAMES(0x800, 0x1000, frame, FADE_OUT);
+        g_MagicPillar.color = LERP_FRAMES(0x800, 0x1000, frame, FADE_OUT);
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
     }
     BattleSetBillboardMatrix(&effect->pos, 0x800, effect->depth);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
 }
 
-// Drops from above onto the target while it turns.
+// Falls onto the target from above, turning.
 void MagicDrawSpark(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
@@ -132,7 +132,7 @@ void MagicSpawnSparks(void) {
     }
 }
 
-// Thrown up where the target is hit.
+// Thrown up and outwards from the target when it is hit.
 void MagicDrawGlint(void) {
     MagicLightEffect* effect = CURRENT_EFFECT;
 
@@ -162,6 +162,7 @@ void MagicDrawBurst(void) {
     g_MagicBurst.frameIndex = effect->frame;
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBurst, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
+        // The number of frames is read as a byte, as in g_MagicGlintFrameCount.
         if (++effect->frame >= (u8)g_MagicBurst.frames->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
@@ -200,7 +201,7 @@ void MagicUpdateLight(void) {
         return;
     }
     if (effect->frame == LIGHT_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = 0;
         child->pos.vz = effect->pos.vz;

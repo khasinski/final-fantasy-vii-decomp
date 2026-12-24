@@ -2,7 +2,7 @@
 #include "brizag2.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
-extern s32 g_MagicPillarCount;
+extern s32 g_MagicArcCount; // not read
 extern u_long g_MagicTim[];
 
 void MagicBeginAnimation(void);
@@ -12,5 +12,5 @@ void MagicStart(s32 targets) {
     BattleSetLoadTimToVram(g_MagicTim, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
-    g_MagicPillarCount = 0;
+    g_MagicArcCount = 0;
 }

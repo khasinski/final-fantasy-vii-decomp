@@ -2,7 +2,8 @@
 
 #include "breath.h"
 
-// A cloud around the target. The first kind is smaller and darkens what is behind it.
+// A cloud around the target. The first kind darkens what is behind it. The second has pictures of half the size
+// and is drawn at a larger scale.
 void MagicDrawCloud(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MATRIX* view = BattleSetBillboardMatrix(&effect->pos, effect->shape == 0 ? 0x2000 : 0x3000, 0);

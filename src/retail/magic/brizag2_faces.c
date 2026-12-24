@@ -5,13 +5,13 @@
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
 
-void* MagicAddTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
+void* MagicAddTexturedTriangles(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
     MagicTexturedTriangle* face = (MagicTexturedTriangle*)(list + 1);
     s32 i;
     POLY_FT3* prim = work->prim;
     s32 shift = 14 - work->otLen;
     s32 grey;
-    s32 count = list->count;
+    s32 count = (u16)*list;
 
     for (i = 0; i < count; i++, face++) {
         work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
@@ -44,13 +44,13 @@ void* MagicAddTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList*
     return face;
 }
 
-void* MagicAddTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
+void* MagicAddTexturedQuads(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
     MagicTexturedQuad* face = (MagicTexturedQuad*)(list + 1);
     s32 i;
     POLY_FT4* prim = work->prim;
     s32 shift = 14 - work->otLen;
     s32 grey;
-    s32 count = list->count;
+    s32 count = (u16)*list;
 
     for (i = 0; i < count; i++, face++) {
         work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
@@ -88,12 +88,12 @@ void* MagicAddTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* lis
     return face;
 }
 
-void* MagicAddShadedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
+void* MagicAddShadedTriangles(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
     MagicShadedTriangle* face = (MagicShadedTriangle*)(list + 1);
     s32 i;
     POLY_G3* prim = work->prim;
     s32 shift = 14 - work->otLen;
-    s32 count = *(s32*)list;
+    s32 count = *list;
 
     for (i = 0; i < count; i++, face++) {
         work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
@@ -121,12 +121,12 @@ void* MagicAddShadedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList* l
     return face;
 }
 
-void* MagicAddShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
+void* MagicAddShadedQuads(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
     MagicShadedQuad* face = (MagicShadedQuad*)(list + 1);
     s32 i;
     POLY_G4* prim = work->prim;
     s32 shift = 14 - work->otLen;
-    s32 count = list->count;
+    s32 count = (u16)*list;
 
     for (i = 0; i < count; i++, face++) {
         work->vertices[0] = *MODEL_VERTEX(vertices, face->vertices[0]);
@@ -165,9 +165,9 @@ void* MagicAddShadedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* list,
 void* MagicAddIce(MagicIceWork* work, s32 depth) {
     s32* model = work->model;
     u8* vertices = MODEL_POOL(model);
-    MagicFaceList* list = (MagicFaceList*)(vertices + *model);
+    s32* list = (s32*)(vertices + *model);
 
-    work->tpage = *(s32*)list & 0xFFFF0000;
+    work->tpage = *list & 0xFFFF0000;
     SetSpadStack(SPAD_STACK);
     list = MagicAddTexturedTriangles(work, vertices, list, depth);
     list = MagicAddTexturedQuads(work, vertices, list, depth);

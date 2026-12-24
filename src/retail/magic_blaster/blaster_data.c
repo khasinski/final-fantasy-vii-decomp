@@ -3,8 +3,8 @@
 #define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
-extern s32 g_BlasterShellModel[];
-extern s32 g_BlasterHitModel[];
+extern s32 g_BlasterRingModel[];
+extern s32 g_BlasterSmokeRingModel[];
 extern s32 g_BlasterBeamModel[];
 extern s32 g_BlasterBlastGlowModel1[];
 extern s32 g_BlasterBlastGlowModel2[];
@@ -23,14 +23,14 @@ static SPRITE_ANIM(2) s_CoreLightAnim = {
     },
 };
 
-static SPRITE_ANIM(8) s_PuffAnim0 = {
+static SPRITE_ANIM(8) s_SparkAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 4, PAGE(1, 960, 0), PALETTE(4)),
         SPRITE_HALF_ROW_32(SPRITE_TRANS, 4, 5, PAGE(1, 960, 0), PALETTE(4)),
     },
 };
 
-static SPRITE_ANIM(16) s_PuffAnim1 = {
+static SPRITE_ANIM(16) s_PuffAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(0)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(0)),
@@ -40,20 +40,21 @@ static SPRITE_ANIM(16) s_PuffAnim1 = {
 };
 
 SpriteRenderDesc g_MagicPuff = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicPuffFrames[2] = {(SpriteAnim*)&s_PuffAnim0, (SpriteAnim*)&s_PuffAnim1};
+SpriteAnim* g_MagicPuffFrames[2] = {(SpriteAnim*)&s_SparkAnim, (SpriteAnim*)&s_PuffAnim};
 // not used
 s32 g_MagicUnusedLevel = 0;
-SVECTOR g_MagicShellRotation = {0, 0, 0};
-ModelRenderDesc g_MagicShell = {g_BlasterShellModel, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
+SVECTOR g_MagicRingRotation = {0, 0, 0};
+ModelRenderDesc g_MagicRing = {g_BlasterRingModel, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicCoreLevel = 0;
 ModelRenderDesc g_MagicCore = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicCoreLight = {(SpriteAnim*)&s_CoreLightAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+// MagicDrawHit puts g_MagicHitModel in the place of this model.
 ModelRenderDesc g_MagicHit = {
-    g_BlasterHitModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_BlasterSmokeRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicSmokeRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicSmoke = {
-    g_BlasterHitModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_BlasterSmokeRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 s16 g_MagicBeamLevel = 8;
 ModelRenderDesc g_MagicBeam = {

@@ -49,7 +49,7 @@ void MagicUpdateBreath(void) {
     }
 }
 
-// Breathe at the target and circle it with clouds when the breath arrives.
+// Breathe at the target. While the puffs arrive, two clouds a frame: one on an upright circle around it, one at random.
 void MagicUpdatePath(void) {
     MagicBreathEffect* effect = CURRENT_EFFECT;
     MagicBreathEffect* child;

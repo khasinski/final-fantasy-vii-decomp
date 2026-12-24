@@ -10,7 +10,7 @@ SPRITE_ANIM(1) g_BeamBallAnim = {
     },
 };
 
-SPRITE_ANIM(16) g_BeamFlashAnim = {
+SPRITE_ANIM(16) g_BeamBurstAnim = {
     SPRITE_ANIM_MARK, 16, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, PAGE_256(1, 768, 0), PALETTE_256(0), 64, 63, 64, 63),
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 0, PAGE_256(1, 768, 0), PALETTE_256(0), 64, 63, 64, 63),

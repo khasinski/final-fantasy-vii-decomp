@@ -8,10 +8,10 @@
 extern SpriteAnim g_Brizag2VapourAnim;
 extern SpriteAnim g_Brizag2DustAnim;
 
-s32 g_MagicPillarColors[4 * PILLAR_PALETTES] = {
+s32 g_MagicArcColors[4 * ARC_PALETTES] = {
 #include "../magic/brizag_pillar_colors.h"
 };
-MagicPillarEffect g_MagicPillars[PILLAR_COUNT] = {
+MagicArcEffect g_MagicArcs[ARC_COUNT] = {
     {0, 0, -1500, 2600, 72, 2, 1, 12, 72, 38, 30, 8, 2700, 200, 18, 4},
     {1, 0, -1250, 2800, 56, 2, 1, 16, 56, 40, 32, 8, 2600, 220, 20, 8},
     {1, 0, -1800, 1800, 56, 2, 1, 22, 56, 42, 34, 8, 2550, 290, 28, 4},
@@ -54,9 +54,9 @@ s32 g_MagicFlareParts[FLARE_PARTS * 3] = {
     6, 0x640, 0x1220,
     7, 0x200, 0x1000,
 };
-VECTOR g_MagicNeedleWay = {0, -0x1000, 0};
-SpriteRenderDesc g_MagicFlake = {&g_Brizag2VapourAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicNeedle = {&g_Brizag2VapourAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSnow = {&g_Brizag2DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+VECTOR g_MagicPlumeWay = {0, -0x1000, 0};
+SpriteRenderDesc g_MagicRisingPlume = {&g_Brizag2VapourAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPlume = {&g_Brizag2VapourAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicDust = {&g_Brizag2DustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 
 #include "../magic/brizag_spike_tables.h"

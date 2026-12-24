@@ -1,16 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "blaster.h"
 
-#define SHELL_FRAMES 20
+#define RING_FRAMES 20
 #define CORE_FRAMES 30
 #define CORE_SHRINK_FRAME 23
 #define SMOKE_FRAMES 10
 
 extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim* g_MagicPuffFrames[2];
-extern SVECTOR g_MagicShellRotation;
-extern VECTOR g_MagicShellScale;
-extern ModelRenderDesc g_MagicShell;
+extern SpriteAnim* g_MagicPuffFrames[PUFF_KINDS];
+extern SVECTOR g_MagicRingRotation;
+extern VECTOR g_MagicRingScale;
+extern ModelRenderDesc g_MagicRing;
 extern s16 g_MagicCoreLevel;
 extern ModelRenderDesc g_MagicCore;
 extern VECTOR g_MagicCoreScale;
@@ -22,16 +22,16 @@ extern s32 g_MagicHitModel[];
 extern SVECTOR g_MagicSmokeRotation;
 extern ModelRenderDesc g_MagicSmoke;
 
-// The first kind rises and spreads.
+// A spark or a cloud of the explosion
 void MagicDrawPuff(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
-    BattleSetBillboardMatrix(&effect->pos, effect->kind == 0 ? 0x4000 : 0x5000, 0);
+    BattleSetBillboardMatrix(&effect->pos, effect->kind == PUFF_SPARK ? 0x4000 : 0x5000, 0);
     g_MagicPuff.frameIndex = effect->frame;
     g_MagicPuff.frames = g_MagicPuffFrames[effect->kind];
     g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->kind == 0) {
+        if (effect->kind == PUFF_SPARK) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vz += effect->velocity.vz;
             effect->pos.vy -= 100;
@@ -42,25 +42,25 @@ void MagicDrawPuff(void) {
     }
 }
 
-// Closes in on the caster while the energy gathers.
-void MagicDrawShell(void) {
+// A flat ring that closes in on the core while the energy gathers.
+void MagicDrawRing(void) {
     MATRIX view;
     MATRIX matrix;
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
-    RotMatrixYXZ(&g_MagicShellRotation, &matrix);
-    g_MagicShellScale.vx = g_MagicShellScale.vy = g_MagicShellScale.vz = 0x4000 - effect->frame * 800;
-    ScaleMatrix(&matrix, &g_MagicShellScale);
+    RotMatrixYXZ(&g_MagicRingRotation, &matrix);
+    g_MagicRingScale.vx = g_MagicRingScale.vy = g_MagicRingScale.vz = 0x4000 - effect->frame * 800;
+    ScaleMatrix(&matrix, &g_MagicRingScale);
     matrix.t[0] = effect->pos.vx;
     matrix.t[1] = effect->pos.vy;
     matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicShell.color = effect->frame * 6;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicShell, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicRing.color = effect->frame * 6;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (++effect->frame == SHELL_FRAMES) {
+        if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -123,7 +123,7 @@ void MagicDrawCore(void) {
     }
 }
 
-// Two frames of light when the blast goes off: the hit, then the whole screen.
+// Two frames of light when the blast goes off: a cross, then the whole screen.
 void MagicDrawHit(void) {
     MagicBlastEffect* effect = CURRENT_EFFECT;
 
@@ -146,7 +146,7 @@ void MagicDrawHit(void) {
     effect->frame++;
 }
 
-// Left behind by the head of the beam. Shrinks and fades.
+// A ring of smoke that the head of the beam leaves behind. Shrinks and fades.
 void MagicDrawSmoke(void) {
     MATRIX matrix;
     MATRIX view;

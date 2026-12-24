@@ -11,8 +11,8 @@ s32 g_BreakWhirlModel[] = {
 #include "magic_break/g_BreakWhirlModel.inc"
 };
 
-s32 g_BreakPillarModel[] = {
-#include "magic_break/g_BreakPillarModel.inc"
+s32 g_BreakRockModel[] = {
+#include "magic_break/g_BreakRockModel.inc"
 };
 
 s32 g_BreakRingModel[] = {

@@ -12,7 +12,7 @@ extern SVECTOR g_MagicBurstRotation;
 extern MATRIX g_MagicBurstBasis;
 extern ModelRenderDesc g_MagicBurstModel;
 
-// A ball of light that grows and fades to black.
+// A flat ring that stands across the direction of g_MagicBurstBasis. It grows and fades: black from frame 16 on.
 void MagicDrawBurst(void) {
     MATRIX transform;
     MATRIX view;

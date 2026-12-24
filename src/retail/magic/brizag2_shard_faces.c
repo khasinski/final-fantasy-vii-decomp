@@ -17,23 +17,23 @@
     work->matrix.t[1] = work->origin.vy + shard->offset.vy;                                                            \
     work->matrix.t[2] = work->origin.vz + shard->offset.vz;                                                            \
     if (!g_BattlePaused) {                                                                                             \
-        shard->angles[0] += shard->spin.vx;                                                                            \
-        shard->angles[2] += shard->spin.vz;                                                                            \
+        shard->angles.vx += shard->spin.vx;                                                                            \
+        shard->angles.vz += shard->spin.vz;                                                                            \
         shard->offset.vx += shard->velocity[0];                                                                        \
         shard->offset.vy += shard->velocity[1];                                                                        \
         shard->offset.vz += shard->velocity[2];                                                                        \
         shard->velocity[1] += shard->gravity;                                                                          \
         shard->gravity += shard->gravity >> 4;                                                                         \
     }                                                                                                                  \
-    RotMatrix((SVECTOR*)shard->angles, &work->matrix);                                                                 \
+    RotMatrix(&shard->angles, &work->matrix);                                                                          \
     CompMatrix(&work->view, &work->matrix, &work->matrix);                                                             \
     gte_SetRotMatrix(&work->matrix);                                                                                   \
     gte_SetTransMatrix(&work->matrix)
 
 // A face that comes too close is not drawn any more. MagicAddShards passes `depth` to its four functions like
 // MagicAddIce, but only the functions of brizag2_faces.c use it.
-void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
-    s32 count = list->count;
+void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
+    s32 count = (u16)*list;
     s32 shift = 14 - work->otLen;
     MagicTexturedTriangle* face = (MagicTexturedTriangle*)(list + 1);
     MagicShard* shard = work->shards;
@@ -41,7 +41,7 @@ void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFace
     POLY_FT3* prim = work->prim;
 
     for (i = 0; i < count; i++, face++, shard++) {
-        if (!shard->done) {
+        if (!shard->angles.pad) {
             work->origin = shard->center;
             LOAD_VERTEX(0);
             LOAD_VERTEX(1);
@@ -55,7 +55,7 @@ void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFace
             PRIM_WORD(prim->u0) = face->uv0;
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
-                shard->done = 1;
+                shard->angles.pad = 1;
             } else {
                 gte_nclip();
                 PRIM_HALF(prim->u2) = face->uv2;
@@ -75,8 +75,8 @@ void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFace
     return face;
 }
 
-void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
-    s32 count = *(s32*)list;
+void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
+    s32 count = *list;
     s32 shift = 14 - work->otLen;
     MagicTexturedQuad* face = (MagicTexturedQuad*)(list + 1);
     MagicShard* shard = work->shards;
@@ -84,7 +84,7 @@ void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList
     POLY_FT4* prim = work->prim;
 
     for (i = 0; i < count; i++, face++, shard++) {
-        if (!shard->done) {
+        if (!shard->angles.pad) {
             work->origin = shard->center;
             LOAD_VERTEX(0);
             LOAD_VERTEX(1);
@@ -99,7 +99,7 @@ void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList
             PRIM_WORD(prim->u0) = face->uv0;
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
-                shard->done = 1;
+                shard->angles.pad = 1;
             } else {
                 gte_nclip();
                 PRIM_HALF(prim->u2) = face->uv2;
@@ -123,8 +123,8 @@ void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList
     return face;
 }
 
-void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
-    s32 count = *(s32*)list;
+void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
+    s32 count = *list;
     s32 shift = 14 - work->otLen;
     MagicShadedTriangle* face = (MagicShadedTriangle*)(list + 1);
     MagicShard* shard = work->shards;
@@ -132,7 +132,7 @@ void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceLi
     POLY_G3* prim = work->prim;
 
     for (i = 0; i < count; i++, face++, shard++) {
-        if (!shard->done) {
+        if (!shard->angles.pad) {
             work->origin = shard->center;
             LOAD_VERTEX(0);
             LOAD_VERTEX(1);
@@ -147,7 +147,7 @@ void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceLi
             setcode(prim, PRIM_POLY_G3 | PRIM_TRANS);
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
-                shard->done = 1;
+                shard->angles.pad = 1;
             } else {
                 gte_nclip();
                 gte_stopz(&work->opz);
@@ -166,8 +166,8 @@ void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceLi
     return face;
 }
 
-void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* list, s32 depth) {
-    s32 count = *(s32*)list;
+void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, s32* list, s32 depth) {
+    s32 count = *list;
     s32 shift = 14 - work->otLen;
     MagicShadedQuad* face = (MagicShadedQuad*)(list + 1);
     MagicShard* shard = work->shards;
@@ -175,7 +175,7 @@ void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* 
     POLY_G4* prim = work->prim;
 
     for (i = 0; i < count; i++, face++, shard++) {
-        if (!shard->done) {
+        if (!shard->angles.pad) {
             work->origin = shard->center;
             LOAD_VERTEX(0);
             LOAD_VERTEX(1);
@@ -192,7 +192,7 @@ void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* 
             setcode(prim, PRIM_POLY_G4 | PRIM_TRANS);
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
-                shard->done = 1;
+                shard->angles.pad = 1;
             } else {
                 gte_nclip();
                 gte_stopz(&work->opz);
@@ -217,9 +217,9 @@ void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* 
 void* MagicAddShards(MagicIceWork* work, s32 depth) {
     s32* model = work->model;
     u8* vertices = MODEL_POOL(model);
-    MagicFaceList* list = (MagicFaceList*)(vertices + *model);
+    s32* list = (s32*)(vertices + *model);
 
-    work->tpage = *(s32*)list & 0xFFFF0000;
+    work->tpage = *list & 0xFFFF0000;
     SetSpadStack(SPAD_STACK);
     list = MagicAddTexturedTriangleShards(work, vertices, list, depth);
     list = MagicAddTexturedQuadShards(work, vertices, list, depth);
