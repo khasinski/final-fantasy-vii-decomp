@@ -21,7 +21,7 @@ static void* BattleAddRainDrop(OT_TYPE** ot);
 #ifdef RETAIL
 extern u8 g_BattleEnemyMarkerHidden;
 #endif
-u8 g_BattleStatusTints[11][4] = {
+BattleStatusTint g_BattleStatusTints[11] = {
     {0},
     {1, 0, 255},
     {1, 255, 112, 173},
@@ -128,35 +128,35 @@ void BattleDrawUnitMarkers(u8 actor) {
 static s32 BattleGetStatusTint(u8 actor) {
     g_BattleModels[actor].specialFlags |= BATTLE_MODEL_PULSE_TINT;
     if (g_BattleActorStates[actor].status & STATUS_SLOW_NUMB) {
-        return 10;
+        return TINT_SLOW_NUMB;
     }
     if (g_BattleActorStates[actor].status & STATUS_PETRIFY) {
-        return 5;
+        return TINT_PETRIFY;
     }
     if (g_BattleActorStates[actor].status & STATUS_POISON) {
-        return 1;
+        return TINT_POISON;
     }
     if (g_BattleActorStates[actor].status & STATUS_BERSERK) {
-        return 3;
+        return TINT_BERSERK;
     }
     if (g_BattleActorStates[actor].status & STATUS_PEERLESS) {
-        return 6;
+        return TINT_PEERLESS;
     }
     if (g_BattleActorStates[actor].status & STATUS_DARKNESS) {
-        return 8;
+        return TINT_DARKNESS;
     }
     if (g_BattleActorStates[actor].status & STATUS_REGEN) {
-        return 9;
+        return TINT_REGEN;
     }
     if (g_BattleActorStates[actor].status & STATUS_MANIPULATE) {
-        return 7;
+        return TINT_MANIPULATE;
     }
     g_BattleModels[actor].specialFlags &= ~BATTLE_MODEL_PULSE_TINT;
-    return 0;
+    return TINT_NONE;
 }
 
 static void BattleSetModelTint(s32 actor, s32 tint) {
-    switch (g_BattleStatusTints[tint][0]) {
+    switch (g_BattleStatusTints[tint].mode) {
     case 0:
         g_BattleModels[actor].blendAlpha = 0;
         break;
@@ -167,9 +167,9 @@ static void BattleSetModelTint(s32 actor, s32 tint) {
         g_BattleModels[actor].blendAlpha = 0xC00;
         break;
     }
-    g_BattleModels[actor].colorR = g_BattleStatusTints[tint][1];
-    g_BattleModels[actor].colorG = g_BattleStatusTints[tint][2];
-    g_BattleModels[actor].colorB = g_BattleStatusTints[tint][3];
+    g_BattleModels[actor].colorR = g_BattleStatusTints[tint].r;
+    g_BattleModels[actor].colorG = g_BattleStatusTints[tint].g;
+    g_BattleModels[actor].colorB = g_BattleStatusTints[tint].b;
     g_BattleModels[actor].pulsePhase = 0;
 }
 
@@ -373,14 +373,14 @@ static POLY_FT4* BattleCreateStatusDigitsPackets(OT_TYPE** ot, SVECTOR* pos, u8 
     return polys[1];
 }
 
-// flags: 1 = green, for healing
+// Green when `flags` has DAMAGE_HEAL
 static SPRT* BattleAddPopupSprite(u32* ot, s16 x, s32 y, s32 u, u16 v, u16 w, u16 h, s32 flags) {
     DR_MODE* drMode = g_BattlePrim;
     SPRT* sprt = (SPRT*)(drMode + 20); // 20 whole DR_MODEs: the original wastes the room of 19
 
     SetDrawMode(drMode, 1, 0, 31, NULL);
     SetSprt(sprt);
-    if (!(flags & 1)) {
+    if (!(flags & DAMAGE_HEAL)) {
         sprt->clut = GetClut(256, 487);
     } else {
         sprt->clut = GetClut(256, 484);
@@ -415,22 +415,22 @@ void BattleDamagePopupTick(void) {
         slot->state = 1;
         slot->framesLeft = 11;
         slot->frame = 0;
-        SCRATCH_S32(0) = g_BattleModels[slot->actor.value].boneIndices[0];
-        BattleGetPartPosition(slot->actor.value, SCRATCH_S32(0),
-                              &g_BattleActorStates[slot->actor.value].popupBone.trans);
-        g_BattleActorStates[slot->actor.value].popupBone.rot.vx =
-            g_BattleActorStates[slot->actor.value].popupBone.rot.vy =
-                g_BattleActorStates[slot->actor.value].popupBone.rot.vz = 0;
-        g_BattleActorStates[slot->actor.value].popupBone.parentMatrix = &g_BattleStageBones[0].m;
+        SCRATCH_S32(0) = g_BattleModels[slot->actor].boneIndices[0];
+        BattleGetPartPosition(slot->actor, SCRATCH_S32(0),
+                              &g_BattleActorStates[slot->actor].popupBone.trans);
+        g_BattleActorStates[slot->actor].popupBone.rot.vx =
+            g_BattleActorStates[slot->actor].popupBone.rot.vy =
+                g_BattleActorStates[slot->actor].popupBone.rot.vz = 0;
+        g_BattleActorStates[slot->actor].popupBone.parentMatrix = &g_BattleStageBones[0].m;
         break;
     case 1:
         if (slot->framesLeft == 0) {
             slot->id = -1;
             return;
         }
-        RotMatrixYXZ(&g_BattleActorStates[slot->actor.value].popupBone.rot,
-                     &g_BattleActorStates[slot->actor.value].popupBone.m);
-        BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleActorStates[slot->actor.value].popupBone);
+        RotMatrixYXZ(&g_BattleActorStates[slot->actor].popupBone.rot,
+                     &g_BattleActorStates[slot->actor].popupBone.m);
+        BattleUpdateMatrixWithSelfAndParentAndSetToGte(&g_BattleActorStates[slot->actor].popupBone);
         SCRATCH_S32(4) = RotTransPers(&g_BattleOrigin, &SCRATCH_S32(1), &SCRATCH_S32(2), &SCRATCH_S32(3));
         slot->screenX = SCRATCH_S32(1);
         slot->baseY = SCRATCH_S32(1) >> 16;
@@ -477,7 +477,7 @@ static void BattleDrawDamagePopup(s16 x, s16 y, s16 number, s16 height, s16 flag
         break;
     }
     offset = SCRATCH_S32(2) * 4;
-    if (flags & 4) {
+    if (flags & DAMAGE_MP) {
         // "MP"
         g_BattlePrim = BattleAddPopupSprite((u32*)g_cDb->otFront + 1, slot->screenX + offset + 1,
                                             (s16)(slot->screenY + 6), 128, 147, 15, 5, flags);
@@ -975,6 +975,7 @@ static void BattleUpdateFrogModel(u8 actor) {
         g_BattleActorStates[actor].flags &= ~ACTOR_FROG;
         if (actor < START_ENEMY) {
             g_BattleActorStates[actor].modelFile = actor;
+            // BUG: the argument is missing. It works, as `actor` is still in the register of the first argument.
             BattleRestorePlayerAnimScriptsPtr();
         } else {
             g_BattleActorStates[actor].modelFile = 0;

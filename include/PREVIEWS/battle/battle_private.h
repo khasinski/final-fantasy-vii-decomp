@@ -254,15 +254,6 @@ typedef struct {
     u8 pad[0x10];
 } BattleStageRampSlot;
 
-typedef struct {
-    u16 lo;
-    s16 hi;
-} BattlePopupActorParts;
-typedef union {
-    u8* ptr;
-    s32 value;
-    BattlePopupActorParts unk;
-} BattlePopupActor;
 
 // The pillars of light around a unit that casts
 typedef enum {
@@ -293,7 +284,7 @@ typedef struct {
 } BattleSparkSlot;
 
 typedef struct {
-    s16 flags;
+    s16 flags; // -1 frees the slot
     s16 frame;
     SVECTOR pos;
     s8* script;
@@ -305,7 +296,7 @@ typedef struct {
 } BattleKeyframeEffectSlot;
 
 typedef struct {
-    s16 flags;
+    s16 flags; // -1 frees the slot
     s16 frame;
     SVECTOR pos;
     u8 pad0[6];
@@ -339,7 +330,7 @@ typedef struct {
 } BattleGroundGlowSlot;
 
 typedef struct {
-    s16 bounces;
+    s16 bounces; // -1 frees the slot
     s16 pad0;
     s16 pad1;
     s16 actor;
@@ -420,6 +411,7 @@ typedef struct {
     u8 pad2[7];
 } BattleTextureScriptSlot;
 
+// The start of every slot; an id of -1 frees it
 typedef struct {
     s16 id;
     s16 state;
@@ -435,7 +427,7 @@ typedef struct {
     s16 baseY;
     s16 frame;
     s16 damage;
-    BattlePopupActor actor;
+    s32 actor;
     s32 damageFlags;
     u8 pad[8];
 } BattleDamagePopupSlot;
@@ -976,7 +968,27 @@ extern ShortVectorXYZ g_BattlePartyPositions[9][NUM_PARTY];
 extern ShortVectorXYZ g_BattlePairPositions[9][2];
 extern s16 g_BattlePartyRotations[9][NUM_PARTY];
 extern s16 g_BattlePairRotations[9][2];
-extern u8 g_BattleStatusTints[][4];
+typedef struct {
+    u8 mode; // blends the model with the colour: 0 = no, 1 = half, 2 = three quarters
+    u8 r;
+    u8 g;
+    u8 b;
+} BattleStatusTint;
+
+// g_BattleStatusTints; the entries 2 and 4 are not used
+typedef enum {
+    TINT_NONE = 0,
+    TINT_POISON = 1,
+    TINT_BERSERK = 3,
+    TINT_PETRIFY = 5,
+    TINT_PEERLESS = 6,
+    TINT_MANIPULATE = 7,
+    TINT_DARKNESS = 8,
+    TINT_REGEN = 9,
+    TINT_SLOW_NUMB = 10,
+} BattleTint;
+
+extern BattleStatusTint g_BattleStatusTints[];
 extern u8 g_BattleBandFadeOut[2];
 extern u8 g_BattleBandSolid[2];
 extern u8 g_BattleBandFadeIn[2];
@@ -1229,6 +1241,7 @@ typedef struct {
 } BattleCameraOrbitSlot;
 
 typedef union {
+    BattleDetachedHeader base;
     BattleCameraMoveSlot move;
     BattleCameraFollowSlot follow;
     BattleCameraOrbitSlot orbit;
@@ -1494,7 +1507,8 @@ extern BattleScriptVm* g_BattleScriptVm;
 
 extern u8 g_BattleItemListDirty;
 
-void BattleExecuteUnitAnimScript(); // s16 actor, u8** scripts, s32* animations, u8* file
+// s16 actor, u8** scripts, s32* animations, u8* file. With a prototype the callers would convert the actor.
+void BattleExecuteUnitAnimScript();
 extern u8 g_BattlePlayerWeaponData[NUM_PARTY][0x100C];
 void SysMemCopy(void* dst, const void* src, u32 size);
 
@@ -2071,7 +2085,7 @@ void BattleGrenadeEffect(s32 targetMask, s16 actor);
 void BattleImpactTick(void);
 void BattleApplyImpactReaction(void);
 void BattleSetPlayerEffectAnims(u8 actor, s32* offsets);
-void BattleRestorePlayerAnimScriptsPtr();
+void BattleRestorePlayerAnimScriptsPtr(); // no prototype: BattleUpdateFrogModel calls it without an argument
 void BattleInitMagicCastEffect(void);
 void BattleLoadOverlaySector(s32 loc, s32 len);
 void BattleDispatchModelRunMagic(u8 actor);
@@ -2123,10 +2137,10 @@ void BattleTargetImpactTick(void);
 void BattleTargetSequenceTick(void);
 void BattleTrailTick(void);
 void BattleBlinkEffectTick(void);
-void BattleSpawnBlinkEffect();
+void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration);
 void BattleFixedPointRampInit(s32 frames);
-void BattleSpawnActorRampEffect();
-void BattleSpawnGlobalRampEffect();
+void BattleSpawnActorRampEffect(s32 targetMask, s32 delay, s32 interval);
+void BattleSpawnGlobalRampEffect(s32 delay, s32 interval);
 
 // battle_flash.c
 void BattleActorFlashTick(void);
