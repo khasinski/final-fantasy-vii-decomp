@@ -38,7 +38,7 @@ static void MabariaMainSetup(s32 targetMask, s32 callbackArg);
 u8 mabaria_model[] = {
 #include "magic_mabaria/mabaria_model.inc"
 };
-ModelRenderDesc mabaria_model_desc = {mabaria_model, 136, 0, 0, 32, 0};
+ModelRenderDesc mabaria_model_desc = {mabaria_model, MODEL_DEPTH_CUE | MODEL_SEMI_TRANS, 0, 0, 32, 0};
 
 void MAGIC_MBarrier(s32 targetMask, s32 callbackArg) { MabariaMainSetup(targetMask, callbackArg); }
 

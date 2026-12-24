@@ -61,7 +61,7 @@ MATRIX thunder_model_matrix = {
     },
     {0},
 };
-ModelRenderDesc thunder_model_desc = {thunder_model, 8, 0, 128, 32, 0};
+ModelRenderDesc thunder_model_desc = {thunder_model, MODEL_SEMI_TRANS, 0, 128, 32, 0};
 SpriteRenderDesc thunder_impact_desc = {thunder_impact_frames, {128, 128, 128, 44}, 0, 0};
 SpriteRenderDesc thunder_spark_desc = {thunder_spark_frames, {128, 128, 128, 44}, 0, 0};
 u8 thunder_unused[4];
