@@ -4,7 +4,7 @@
 extern KnightRingDesc g_MagicRingDesc6A;
 extern KnightRingDesc g_MagicRingDesc6B;
 extern KnightTrailDesc g_MagicTrail6;
-extern KnightTurnWork* g_MagicKnight6Work;
+extern VectorWork* g_MagicKnight6Work;
 
 void MagicSpawnSlashRing6(s32 actor) {
     SVECTOR pos;
@@ -51,16 +51,16 @@ s32 MagicUpdateKnight6(void) {
             return;
         }
         ease = MagicEaseCamera((effect->frame << 12) / 48, 0x1C0);
-        g_MagicKnight6Work->v.vx = 0x100;
-        g_MagicKnight6Work->v.vy = 0x100;
-        g_MagicKnight6Work->v.vz = 0;
-        RotMatrixYXZ(&g_MagicKnight6Work->v, &g_MagicKnight6Work->mat);
-        g_MagicKnight6Work->v.vx = g_MagicKnight6Work->v.vy = 0;
-        g_MagicKnight6Work->v.vz = LERP(-2000, 12000, ease);
-        ApplyMatrixSV(&g_MagicKnight6Work->mat, &g_MagicKnight6Work->v, &g_MagicKnight6Work->v);
-        knight->pos.vx = g_MagicKnight6Work->v.vx - 1500;
-        knight->pos.vy = g_MagicKnight6Work->v.vy;
-        knight->pos.vz = g_MagicKnight6Work->v.vz + 10000;
+        g_MagicKnight6Work->vector.vx = 0x100;
+        g_MagicKnight6Work->vector.vy = 0x100;
+        g_MagicKnight6Work->vector.vz = 0;
+        RotMatrixYXZ(&g_MagicKnight6Work->vector, &g_MagicKnight6Work->matrix);
+        g_MagicKnight6Work->vector.vx = g_MagicKnight6Work->vector.vy = 0;
+        g_MagicKnight6Work->vector.vz = LERP(-2000, 12000, ease);
+        ApplyMatrixSV(&g_MagicKnight6Work->matrix, &g_MagicKnight6Work->vector, &g_MagicKnight6Work->vector);
+        knight->pos.vx = g_MagicKnight6Work->vector.vx - 1500;
+        knight->pos.vy = g_MagicKnight6Work->vector.vy;
+        knight->pos.vz = g_MagicKnight6Work->vector.vz + 10000;
         MagicStepKnightSkeleton(knight);
         effect->frame++;
     }

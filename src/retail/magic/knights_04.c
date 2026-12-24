@@ -3,7 +3,7 @@
 
 extern KnightRingDesc g_MagicRingDesc4;
 extern KnightTrailDesc g_MagicTrail4;
-extern KnightTurnWork* g_MagicKnight4Work;
+extern VectorWork* g_MagicKnight4Work;
 extern s32 g_MagicKnight4Radius;
 extern s32 g_MagicKnight4Angle;
 
@@ -69,17 +69,17 @@ s32 MagicUpdateKnight4(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicKnight4Work->v.vx = 0;
-        g_MagicKnight4Work->v.vy = -0x480;
-        g_MagicKnight4Work->v.vz = 0;
-        RotMatrixYXZ(&g_MagicKnight4Work->v, &g_MagicKnight4Work->mat);
-        g_MagicKnight4Work->v.vx = (rcos(g_MagicKnight4Angle) * g_MagicKnight4Radius) >> 12;
-        g_MagicKnight4Work->v.vy = (rsin(g_MagicKnight4Angle) * g_MagicKnight4Radius) >> 12;
-        g_MagicKnight4Work->v.vz = 0;
-        ApplyMatrixSV(&g_MagicKnight4Work->mat, &g_MagicKnight4Work->v, &g_MagicKnight4Work->v);
-        knight->pos.vx = g_MagicKnight4Work->v.vx;
-        knight->pos.vy = g_MagicKnight4Work->v.vy - 1000;
-        knight->pos.vz = g_MagicKnight4Work->v.vz + 10000;
+        g_MagicKnight4Work->vector.vx = 0;
+        g_MagicKnight4Work->vector.vy = -0x480;
+        g_MagicKnight4Work->vector.vz = 0;
+        RotMatrixYXZ(&g_MagicKnight4Work->vector, &g_MagicKnight4Work->matrix);
+        g_MagicKnight4Work->vector.vx = (rcos(g_MagicKnight4Angle) * g_MagicKnight4Radius) >> 12;
+        g_MagicKnight4Work->vector.vy = (rsin(g_MagicKnight4Angle) * g_MagicKnight4Radius) >> 12;
+        g_MagicKnight4Work->vector.vz = 0;
+        ApplyMatrixSV(&g_MagicKnight4Work->matrix, &g_MagicKnight4Work->vector, &g_MagicKnight4Work->vector);
+        knight->pos.vx = g_MagicKnight4Work->vector.vx;
+        knight->pos.vy = g_MagicKnight4Work->vector.vy - 1000;
+        knight->pos.vz = g_MagicKnight4Work->vector.vz + 10000;
         MagicStepKnightSkeleton(knight);
         effect->frame++;
     }

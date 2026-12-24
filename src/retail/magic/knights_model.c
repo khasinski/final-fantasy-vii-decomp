@@ -52,13 +52,13 @@ void MagicDrawKnight(KnightModel* knight) {
     g_MagicKnightRender.color = knight->fade;
     for (i = 0; i < knight->boneCount; i++) {
         RotMatrixYXZ(&knight->bones[i].rot, &g_MagicKnightWork->m);
-        g_MagicKnightWork->m.t[0] = knight->bones[i].offset.vx;
-        g_MagicKnightWork->m.t[1] = knight->bones[i].offset.vy;
-        g_MagicKnightWork->m.t[2] = knight->bones[i].offset.vz;
+        g_MagicKnightWork->m.t[0] = knight->bones[i].trans.vx;
+        g_MagicKnightWork->m.t[1] = knight->bones[i].trans.vy;
+        g_MagicKnightWork->m.t[2] = knight->bones[i].trans.vz;
         if (i == 0) {
             CompMatrix(&g_MagicKnightWork->body, &g_MagicKnightWork->m, &knight->bones[0].m);
         } else {
-            CompMatrix(knight->bones[i].parent, &g_MagicKnightWork->m, &knight->bones[i].m);
+            CompMatrix(knight->bones[i].parentMatrix, &g_MagicKnightWork->m, &knight->bones[i].m);
         }
         g_MagicKnightRender.model = knight->boneModels[i];
         if (g_MagicKnightRender.model != NULL) {
@@ -98,9 +98,9 @@ void MagicInitKnightSkeleton(KnightSkeletonInit* init, KnightModel* knight) {
 
     count = knight->boneCount = init->boneCount + 1;
     for (i = 0; i < count; i++) {
-        knight->bones[i].parent = &knight->bones[bone->parent].m;
-        knight->bones[i].offset.vx = knight->bones[i].offset.vy = 0;
-        knight->bones[i].offset.vz = knight->boneLens[bone->parent];
+        knight->bones[i].parentMatrix = &knight->bones[bone->parent].m;
+        knight->bones[i].trans.vx = knight->bones[i].trans.vy = 0;
+        knight->bones[i].trans.vz = knight->boneLens[bone->parent];
         knight->boneLens[i] = bone->length;
         model = bone->model & 0x7FFFFFFF;
         if (model != 0) {

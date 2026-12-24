@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "knights_attack.h"
 
-// A shard that flies along `path` and shrinks, or a flash that uses only pos and size.
+// A rock that flies along `path` and shrinks, or a flash that uses only pos and size. knights_attack.h declares
+// the slots as KnightEffect, hence the casts.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -11,79 +12,79 @@ typedef struct {
     CVECTOR spin;
     s16 size;
     s16 pad1E;
-} KnightShard;
+} KnightRock;
 
-extern ModelRenderDesc g_MagicShard;
-extern KnightOrbitWork* g_MagicFlyingShardWork;
-extern SVECTOR g_MagicShardFrom;
-extern SVECTOR g_MagicShardTo;
-extern SVECTOR* g_MagicShardVec;
+extern ModelRenderDesc g_MagicRock;
+extern KnightOrbitWork* g_MagicRockWork;
+extern SVECTOR g_MagicRockFrom;
+extern SVECTOR g_MagicRockTo;
+extern SVECTOR* g_MagicRockVec;
 extern ModelRenderDesc g_MagicBurst;
 extern SVECTOR g_MagicKnight9Orbit;
 extern KnightTrailDesc g_MagicTrail9A;
 extern KnightTrailDesc g_MagicTrail9B;
 extern KnightOrbitWork* g_MagicKnight9Work;
 
-void MagicDrawShard(void) {
-    KnightShard* shard = (KnightShard*)CURRENT_EFFECT;
-    s32 t = (shard->frame << 12) / 30;
+void MagicDrawRock(void) {
+    KnightRock* rock = (KnightRock*)CURRENT_EFFECT;
+    s32 t = (rock->frame << 12) / 30;
     s32 ease;
 
     ease = MagicEaseCamera(t, 0x1E0);
-    g_MagicFlyingShardWork->v.vx = shard->angle.r << 4;
-    g_MagicFlyingShardWork->v.vy = shard->angle.g << 4;
-    g_MagicFlyingShardWork->v.vz = shard->angle.b << 4;
-    RotMatrixYXZ(&g_MagicFlyingShardWork->v, &g_MagicFlyingShardWork->mat);
-    g_MagicFlyingShardWork->mat.t[0] = shard->pos.vx + ((shard->path.vx * ease) >> 12);
-    g_MagicFlyingShardWork->mat.t[1] = shard->pos.vy + ((shard->path.vy * ease) >> 12);
-    g_MagicFlyingShardWork->mat.t[2] = shard->pos.vz + ((shard->path.vz * ease) >> 12);
+    g_MagicRockWork->v.vx = rock->angle.r << 4;
+    g_MagicRockWork->v.vy = rock->angle.g << 4;
+    g_MagicRockWork->v.vz = rock->angle.b << 4;
+    RotMatrixYXZ(&g_MagicRockWork->v, &g_MagicRockWork->mat);
+    g_MagicRockWork->mat.t[0] = rock->pos.vx + ((rock->path.vx * ease) >> 12);
+    g_MagicRockWork->mat.t[1] = rock->pos.vy + ((rock->path.vy * ease) >> 12);
+    g_MagicRockWork->mat.t[2] = rock->pos.vz + ((rock->path.vz * ease) >> 12);
     ease = MagicEaseCamera(t, -0x1E0);
-    g_MagicFlyingShardWork->scale.vx = g_MagicFlyingShardWork->scale.vy = g_MagicFlyingShardWork->scale.vz =
-        (shard->size * LERP(0x1000, 0, ease)) >> 12;
-    ScaleMatrix(&g_MagicFlyingShardWork->mat, &g_MagicFlyingShardWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicFlyingShardWork->mat, &g_MagicFlyingShardWork->mat);
-    SetRotMatrix(&g_MagicFlyingShardWork->mat);
-    SetTransMatrix(&g_MagicFlyingShardWork->mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicShard, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicRockWork->scale.vx = g_MagicRockWork->scale.vy = g_MagicRockWork->scale.vz =
+        (rock->size * LERP(0x1000, 0, ease)) >> 12;
+    ScaleMatrix(&g_MagicRockWork->mat, &g_MagicRockWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicRockWork->mat, &g_MagicRockWork->mat);
+    SetRotMatrix(&g_MagicRockWork->mat);
+    SetTransMatrix(&g_MagicRockWork->mat);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicRock, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
-        if (++shard->frame >= 30) {
-            shard->startFrame = EFFECT_DONE;
+        if (++rock->frame >= 30) {
+            rock->startFrame = EFFECT_DONE;
             return;
         }
-        shard->angle.r += shard->spin.r;
-        shard->angle.g += shard->spin.g;
-        shard->angle.b += shard->spin.b;
+        rock->angle.r += rock->spin.r;
+        rock->angle.g += rock->spin.g;
+        rock->angle.b += rock->spin.b;
     }
 }
 
-// One shard a frame, for ten frames.
-void MagicEmitShards(void) {
+// One rock a frame, for ten frames.
+void MagicEmitRocks(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightShard* shard;
+    KnightRock* rock;
     s32 rate;
     s32 length;
 
     if (!g_BattlePaused) {
         for (rate = WITH_FRACTION(ONE_PIECE, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
-            shard = (KnightShard*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawShard)];
-            g_MagicShardVec->vx = rand() % 8000 - 4000;
-            g_MagicShardVec->vy = 0;
-            g_MagicShardVec->vz = rand() % 8000 - 4000;
-            shard->pos.vx = g_MagicShardFrom.vx + g_MagicShardVec->vx;
-            shard->pos.vy = g_MagicShardFrom.vy;
-            shard->pos.vz = g_MagicShardFrom.vz + g_MagicShardVec->vz;
-            g_MagicShardVec->vx = g_MagicShardTo.vx - g_MagicShardFrom.vx;
-            g_MagicShardVec->vy = g_MagicShardTo.vy - g_MagicShardFrom.vy;
-            g_MagicShardVec->vz = g_MagicShardTo.vz - g_MagicShardFrom.vz;
+            rock = (KnightRock*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawRock)];
+            g_MagicRockVec->vx = rand() % 8000 - 4000;
+            g_MagicRockVec->vy = 0;
+            g_MagicRockVec->vz = rand() % 8000 - 4000;
+            rock->pos.vx = g_MagicRockFrom.vx + g_MagicRockVec->vx;
+            rock->pos.vy = g_MagicRockFrom.vy;
+            rock->pos.vz = g_MagicRockFrom.vz + g_MagicRockVec->vz;
+            g_MagicRockVec->vx = g_MagicRockTo.vx - g_MagicRockFrom.vx;
+            g_MagicRockVec->vy = g_MagicRockTo.vy - g_MagicRockFrom.vy;
+            g_MagicRockVec->vz = g_MagicRockTo.vz - g_MagicRockFrom.vz;
             length = rand() % 0x400 + 0x1400;
-            shard->path.vx = (g_MagicShardVec->vx * length) >> 12;
-            shard->path.vy = (g_MagicShardVec->vy * length) >> 12;
-            shard->path.vz = (g_MagicShardVec->vz * length) >> 12;
-            *(s32*)&shard->angle = rand() & 0xFFFFFF; // all three angles at once
-            shard->spin.r = rand() % 4 - 2;
-            shard->spin.g = rand() % 4 - 2;
-            shard->spin.b = rand() % 4 - 2;
-            shard->size = rand() % 0x1000 + 0x2000;
+            rock->path.vx = (g_MagicRockVec->vx * length) >> 12;
+            rock->path.vy = (g_MagicRockVec->vy * length) >> 12;
+            rock->path.vz = (g_MagicRockVec->vz * length) >> 12;
+            *(s32*)&rock->angle = rand() & 0xFFFFFF; // rand() has only 15 bits: the third angle starts at 0
+            rock->spin.r = rand() % 4 - 2;
+            rock->spin.g = rand() % 4 - 2;
+            rock->spin.b = rand() % 4 - 2;
+            rock->size = rand() % 0x1000 + 0x2000;
         }
         if (++effect->frame >= 10) {
             effect->startFrame = EFFECT_DONE;
@@ -92,7 +93,7 @@ void MagicEmitShards(void) {
 }
 
 void MagicDrawBurst(void) {
-    KnightShard* burst = (KnightShard*)CURRENT_EFFECT;
+    KnightRock* burst = (KnightRock*)CURRENT_EFFECT;
     s32 frame = burst->frame;
     s32 scale;
 
@@ -104,23 +105,23 @@ void MagicDrawBurst(void) {
         burst->startFrame = EFFECT_DONE;
         return;
     }
-    MagicSetSpriteMatrix(&burst->pos, (s16)scale, -500);
+    MagicSetSpriteMatrix(&burst->pos, (s16)scale, -500); // the cast is needed by the compiler
     g_BattlePrim = BattleModelAddPrims(&g_MagicBurst, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         burst->frame++;
     }
 }
 
-// The blow of the ninth knight: shards fall from g_MagicShardFrom, then bursts around the targets. The emitter does not
-// read the place and the path that it gets here.
+// The blow of the ninth knight: rocks fall from g_MagicRockFrom, then bursts around the middle of the scene. The
+// emitter does not read the place and the path that it gets here.
 void MagicCastKnight9(void) {
     KnightEffect* effect = CURRENT_EFFECT;
-    KnightShard* child;
+    KnightRock* child;
     s32 rate;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            child = (KnightShard*)&g_BattleEffectSlots[BattleEffectRegister(MagicEmitShards)];
+            child = (KnightRock*)&g_BattleEffectSlots[BattleEffectRegister(MagicEmitRocks)];
             child->pos.vx = effect->pos.vx * 2;
             child->pos.vy = effect->pos.vy * 2;
             child->pos.vz = effect->pos.vz * 2;
@@ -130,7 +131,7 @@ void MagicCastKnight9(void) {
         }
         if (effect->frame >= 30 && effect->frame < 40) { // frames 36..39 unreachable (ends at frame 35)
             for (rate = WITH_FRACTION(0x80, effect->frame - 30); rate >= ONE_PIECE; rate -= ONE_PIECE) {
-                child = (KnightShard*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+                child = (KnightRock*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
                 child->pos.vx = rand() % 6000 - 3000;
                 child->pos.vy = 0;
                 child->pos.vz = rand() % 6000 - 3000;

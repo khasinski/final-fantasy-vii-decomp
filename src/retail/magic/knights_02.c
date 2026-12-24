@@ -4,7 +4,7 @@
 extern KnightRingDesc g_MagicRingDescB;
 extern KnightTrailDesc g_MagicTrail2A;
 extern KnightTrailDesc g_MagicTrail2B;
-extern KnightTurnWork* g_MagicKnight2Work;
+extern VectorWork* g_MagicKnight2Work;
 
 void MagicSpawnSlashRingB(s32 actor) {
     MagicSpawnSlashRing(&g_MagicRingDescB, &g_MagicTargetPos[actor]);
@@ -66,11 +66,11 @@ void MagicUpdateKnight2(void) {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicKnight2Work->v.vx = 0x380;
-        g_MagicKnight2Work->v.vy = 0x800;
-        g_MagicKnight2Work->v.vz = 0x800;
-        RotMatrixYXZ(&g_MagicKnight2Work->v, &g_MagicKnight2Work->mat);
-        ApplyMatrixSV(&g_MagicKnight2Work->mat, &effect->pos, &knight->pos);
+        g_MagicKnight2Work->vector.vx = 0x380;
+        g_MagicKnight2Work->vector.vy = 0x800;
+        g_MagicKnight2Work->vector.vz = 0x800;
+        RotMatrixYXZ(&g_MagicKnight2Work->vector, &g_MagicKnight2Work->matrix);
+        ApplyMatrixSV(&g_MagicKnight2Work->matrix, &effect->pos, &knight->pos);
         applyVector(&knight->pos, 0, -500, 10000, +=);
         MagicStepKnightSkeleton(knight);
         effect->frame++;

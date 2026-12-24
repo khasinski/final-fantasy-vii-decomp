@@ -18,10 +18,10 @@ extern MovedModelRenderDesc g_MagicTunnelC;
 extern SVECTOR g_MagicTunnelOffsets[TUNNEL_FACES];
 extern KnightTunnelWork* g_MagicTunnelWork;
 extern ModelRenderDesc g_MagicInwardRay;
-extern KnightSpinWork* g_MagicInwardRayWork;
+extern ModelWork* g_MagicInwardRayWork;
 extern s32 g_MagicInwardRayRest;
 extern ModelRenderDesc g_MagicOutwardRay;
-extern KnightSpinWork* g_MagicOutwardRayWork;
+extern ModelWork* g_MagicOutwardRayWork;
 extern s32 g_MagicOutwardRayRest;
 
 void* MagicAddShiftedModel(MovedModelRenderDesc* desc, u_long* ot, s32 shift, void* prim);
@@ -142,21 +142,21 @@ void MagicDrawInwardRay(void) {
     s32 t;
     s32 distance;
 
-    g_MagicInwardRayWork->rot.vx = 0;
-    g_MagicInwardRayWork->rot.vy = 0;
-    g_MagicInwardRayWork->rot.vz = effect->angle;
-    RotMatrixYXZ(&g_MagicInwardRayWork->rot, &g_MagicInwardRayWork->mat);
+    g_MagicInwardRayWork->rotation.vx = 0;
+    g_MagicInwardRayWork->rotation.vy = 0;
+    g_MagicInwardRayWork->rotation.vz = effect->angle;
+    RotMatrixYXZ(&g_MagicInwardRayWork->rotation, &g_MagicInwardRayWork->matrix);
     t = 0x1000 - MagicEaseCamera((effect->frame << 12) / 10, 0x4E0);
     distance = (effect->distance * t) >> 12;
-    g_MagicInwardRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
-    g_MagicInwardRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
-    g_MagicInwardRayWork->mat.t[2] = TUNNEL_CENTER_Z;
+    g_MagicInwardRayWork->matrix.t[0] = -((distance * rsin(effect->angle)) >> 12);
+    g_MagicInwardRayWork->matrix.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
+    g_MagicInwardRayWork->matrix.t[2] = TUNNEL_CENTER_Z;
     g_MagicInwardRayWork->scale.vx = 0x20;
     g_MagicInwardRayWork->scale.vy = (t << 8) >> 12;
     g_MagicInwardRayWork->scale.vz = 0;
-    ScaleMatrix(&g_MagicInwardRayWork->mat, &g_MagicInwardRayWork->scale);
-    SetRotMatrix(&g_MagicInwardRayWork->mat);
-    SetTransMatrix(&g_MagicInwardRayWork->mat);
+    ScaleMatrix(&g_MagicInwardRayWork->matrix, &g_MagicInwardRayWork->scale);
+    SetRotMatrix(&g_MagicInwardRayWork->matrix);
+    SetTransMatrix(&g_MagicInwardRayWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicInwardRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {
@@ -201,22 +201,22 @@ void MagicDrawOutwardRay(void) {
     s32 t;
     s32 distance;
 
-    g_MagicOutwardRayWork->rot.vx = 0;
-    g_MagicOutwardRayWork->rot.vy = 0;
-    g_MagicOutwardRayWork->rot.vz = effect->angle;
-    RotMatrixYXZ(&g_MagicOutwardRayWork->rot, &g_MagicOutwardRayWork->mat);
+    g_MagicOutwardRayWork->rotation.vx = 0;
+    g_MagicOutwardRayWork->rotation.vy = 0;
+    g_MagicOutwardRayWork->rotation.vz = effect->angle;
+    RotMatrixYXZ(&g_MagicOutwardRayWork->rotation, &g_MagicOutwardRayWork->matrix);
     t = (effect->frame << 12) / 10;
     t = MagicEaseCamera(t, -0x4E0);
     distance = (effect->distance * t) >> 12;
-    g_MagicOutwardRayWork->mat.t[0] = -((distance * rsin(effect->angle)) >> 12);
-    g_MagicOutwardRayWork->mat.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
-    g_MagicOutwardRayWork->mat.t[2] = TUNNEL_CENTER_Z;
+    g_MagicOutwardRayWork->matrix.t[0] = -((distance * rsin(effect->angle)) >> 12);
+    g_MagicOutwardRayWork->matrix.t[1] = ((distance * rcos(effect->angle)) >> 12) + TUNNEL_CENTER_Y;
+    g_MagicOutwardRayWork->matrix.t[2] = TUNNEL_CENTER_Z;
     g_MagicOutwardRayWork->scale.vx = 0x20;
     g_MagicOutwardRayWork->scale.vy = (t << 8) >> 12;
     g_MagicOutwardRayWork->scale.vz = 0;
-    ScaleMatrix(&g_MagicOutwardRayWork->mat, &g_MagicOutwardRayWork->scale);
-    SetRotMatrix(&g_MagicOutwardRayWork->mat);
-    SetTransMatrix(&g_MagicOutwardRayWork->mat);
+    ScaleMatrix(&g_MagicOutwardRayWork->matrix, &g_MagicOutwardRayWork->scale);
+    SetRotMatrix(&g_MagicOutwardRayWork->matrix);
+    SetTransMatrix(&g_MagicOutwardRayWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicOutwardRay, &g_cDb->ot[0xFFD], 0, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 10) {

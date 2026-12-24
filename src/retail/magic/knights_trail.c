@@ -37,10 +37,10 @@ void MagicDrawSwordTrail(void) {
     KnightTrailDesc* desc = effect->desc;
     KnightModel* knight = effect->knight;
     POLY_G4* poly;
-    s32 near;
-    s32 far;
-    s32 nearPart;
-    s32 farPart;
+    s32 length0; // from the hand to each end
+    s32 length1;
+    s32 part0;
+    s32 part1;
     s32 lastT;
     s32 t;
     s32 i;
@@ -62,13 +62,13 @@ void MagicDrawSwordTrail(void) {
     g_MagicTrailWork->ends[1].vy = g_MagicTrailWork->dir.vy;
     g_MagicTrailWork->ends[1].vz = g_MagicTrailWork->dir.vz;
 
-    near = (abs(desc->ends[0].vz) * knight->scale) >> 12;
-    far = (abs(desc->ends[1].vz) * knight->scale) >> 12;
-    if (near + far != 0) {
-        nearPart = abs((near << 12) / (near + far));
-        farPart = abs((far << 12) / (near + far));
+    length0 = (abs(desc->ends[0].vz) * knight->scale) >> 12;
+    length1 = (abs(desc->ends[1].vz) * knight->scale) >> 12;
+    if (length0 + length1 != 0) {
+        part0 = abs((length0 << 12) / (length0 + length1));
+        part1 = abs((length1 << 12) / (length0 + length1));
     } else {
-        nearPart = farPart = 0;
+        part0 = part1 = 0;
     }
 
     g_MagicTrailWork->lastEdge[0] = effect->ends[0];
@@ -93,27 +93,27 @@ void MagicDrawSwordTrail(void) {
             g_MagicTrailWork->edge[1].vy = LERP(effect->ends[1].vy, g_MagicTrailWork->ends[1].vy, t);
             g_MagicTrailWork->edge[1].vz = LERP(effect->ends[1].vz, g_MagicTrailWork->ends[1].vz, t);
             g_MagicTrailWork->pivot.vx =
-                (g_MagicTrailWork->edge[0].vx * farPart + g_MagicTrailWork->edge[1].vx * nearPart) >> 12;
+                (g_MagicTrailWork->edge[0].vx * part1 + g_MagicTrailWork->edge[1].vx * part0) >> 12;
             g_MagicTrailWork->pivot.vy =
-                (g_MagicTrailWork->edge[0].vy * farPart + g_MagicTrailWork->edge[1].vy * nearPart) >> 12;
+                (g_MagicTrailWork->edge[0].vy * part1 + g_MagicTrailWork->edge[1].vy * part0) >> 12;
             g_MagicTrailWork->pivot.vz =
-                (g_MagicTrailWork->edge[0].vz * farPart + g_MagicTrailWork->edge[1].vz * nearPart) >> 12;
+                (g_MagicTrailWork->edge[0].vz * part1 + g_MagicTrailWork->edge[1].vz * part0) >> 12;
 
             g_MagicTrailWork->dir.vx = g_MagicTrailWork->edge[0].vx - g_MagicTrailWork->pivot.vx;
             g_MagicTrailWork->dir.vy = g_MagicTrailWork->edge[0].vy - g_MagicTrailWork->pivot.vy;
             g_MagicTrailWork->dir.vz = g_MagicTrailWork->edge[0].vz - g_MagicTrailWork->pivot.vz;
             VectorNormal(&g_MagicTrailWork->dir, &g_MagicTrailWork->dir);
-            g_MagicTrailWork->edge[0].vx = g_MagicTrailWork->pivot.vx + ((near * g_MagicTrailWork->dir.vx) >> 12);
-            g_MagicTrailWork->edge[0].vy = g_MagicTrailWork->pivot.vy + ((near * g_MagicTrailWork->dir.vy) >> 12);
-            g_MagicTrailWork->edge[0].vz = g_MagicTrailWork->pivot.vz + ((near * g_MagicTrailWork->dir.vz) >> 12);
+            g_MagicTrailWork->edge[0].vx = g_MagicTrailWork->pivot.vx + ((length0 * g_MagicTrailWork->dir.vx) >> 12);
+            g_MagicTrailWork->edge[0].vy = g_MagicTrailWork->pivot.vy + ((length0 * g_MagicTrailWork->dir.vy) >> 12);
+            g_MagicTrailWork->edge[0].vz = g_MagicTrailWork->pivot.vz + ((length0 * g_MagicTrailWork->dir.vz) >> 12);
 
             g_MagicTrailWork->dir.vx = g_MagicTrailWork->edge[1].vx - g_MagicTrailWork->pivot.vx;
             g_MagicTrailWork->dir.vy = g_MagicTrailWork->edge[1].vy - g_MagicTrailWork->pivot.vy;
             g_MagicTrailWork->dir.vz = g_MagicTrailWork->edge[1].vz - g_MagicTrailWork->pivot.vz;
             VectorNormal(&g_MagicTrailWork->dir, &g_MagicTrailWork->dir);
-            g_MagicTrailWork->edge[1].vx = g_MagicTrailWork->pivot.vx + ((far * g_MagicTrailWork->dir.vx) >> 12);
-            g_MagicTrailWork->edge[1].vy = g_MagicTrailWork->pivot.vy + ((far * g_MagicTrailWork->dir.vy) >> 12);
-            g_MagicTrailWork->edge[1].vz = g_MagicTrailWork->pivot.vz + ((far * g_MagicTrailWork->dir.vz) >> 12);
+            g_MagicTrailWork->edge[1].vx = g_MagicTrailWork->pivot.vx + ((length1 * g_MagicTrailWork->dir.vx) >> 12);
+            g_MagicTrailWork->edge[1].vy = g_MagicTrailWork->pivot.vy + ((length1 * g_MagicTrailWork->dir.vy) >> 12);
+            g_MagicTrailWork->edge[1].vz = g_MagicTrailWork->pivot.vz + ((length1 * g_MagicTrailWork->dir.vz) >> 12);
 
             g_MagicTrailWork->otz = RotAverage4(
                 &g_MagicTrailWork->lastEdge[0], &g_MagicTrailWork->lastEdge[1], &g_MagicTrailWork->edge[0],

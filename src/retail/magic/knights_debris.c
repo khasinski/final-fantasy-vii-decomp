@@ -7,7 +7,7 @@
 #define GROUND_TEXTURE_SIZE 189
 
 typedef struct {
-    s16 size; // also startFrame / EFFECT_DONE sentinel
+    s16 size; // in pixels; EFFECT_DONE at the end, in the place of startFrame
     s16 frame;
     SVECTOR pos;
     SVECTOR vel;
@@ -20,13 +20,14 @@ extern KnightDebrisEffect g_BattleEffectSlots[];
 extern ProjectWork* g_MagicDebrisWork;
 extern s32 g_MagicDebrisAmount;
 
-// The height of the sunken ground at a distance from its centre.
+// The height of the sunken ground at a distance from its centre. Original bug: MagicUpdateFallingTarget has divided the
+// distance by 48 already, so that every target sinks as if it stood in the middle.
 s32 MagicGetGroundHeight(s32 distance) {
     s32 ring;
     s32 inner;
     s32 outer;
 
-    distance /= 48; // a ring is six of these units wide; MagicUpdateFallingTarget has divided already
+    distance /= 48; // a ring is six of these units wide
     ring = distance / 6;
     if (ring < PORTAL_RINGS) {
         inner = g_MagicPortalMesh->verts[ring][0].vy;
@@ -116,7 +117,7 @@ void MagicSpawnDebris(void) {
             rate -= ONE_PIECE;
             debris = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDebris)];
             debris->size = (rand() & 1) + 1;
-            angle = rand() & 0x7FF;
+            angle = rand() & 0x7FF; // original quirk: half a turn, so all bits start on the side of positive x
             radius = ((MagicEaseCamera(rand() & 0xFFF, 0x1FF) * 0x800) >> 12) + 0x800;
             radius = (radius * GROUND_RADIUS) >> 12;
             debris->pos.vx = (rsin(angle) * radius) >> 12;

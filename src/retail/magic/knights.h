@@ -10,27 +10,14 @@
 #define PORTAL_SECTORS 32
 #define LERP(from, to, t) ((from) + ((((to) - (from)) * (t)) >> 12))
 
-// One quad of the portal, with a primitive for each of the two pages.
-typedef struct {
-    SVECTOR* corners[4];
-    POLY_GT4 polys[2];
-} KnightPortalQuad;
-
 // The ground around the knights: rings of vertices that sink and drag the picture of the stage with them.
 typedef struct {
     SVECTOR verts[PORTAL_RINGS + 1][PORTAL_SECTORS];
-    KnightPortalQuad quads[PORTAL_RINGS][PORTAL_SECTORS];
+    MagicTileGT4 quads[PORTAL_RINGS][PORTAL_SECTORS];
     u32 colors[PORTAL_RINGS + 1];
 } KnightPortalMesh;
 
 #define KNIGHT_BONES 50
-
-typedef struct {
-    MATRIX m;
-    SVECTOR rot;
-    SVECTOR offset; // from the end of the parent
-    MATRIX* parent;
-} KnightBone;
 
 typedef struct {
     s16 parent;
@@ -39,7 +26,7 @@ typedef struct {
 } KnightBoneInit;
 
 typedef struct {
-    s16 boneCount;
+    s16 boneCount; // without the first one, the root
     s16 pad02;
     KnightBoneInit bones[1];
 } KnightSkeletonInit;
@@ -52,11 +39,11 @@ typedef struct {
     s16 flags;
     s16 pad02;
     u8 pad04[0x20];
-    SVECTOR rot; // or the point to look at, see aim
+    SVECTOR rot; // or the point or the direction to look at, see aim
     SVECTOR pos;
     u8 pad34[4];
     SVECTOR scenePos;
-    KnightBone bones[KNIGHT_BONES];
+    BattleModelSub bones[KNIGHT_BONES]; // each begins at the end of its parent
     SVECTOR tilt;
     s16 boneLens[KNIGHT_BONES];
     s32* boneModels[KNIGHT_BONES];
@@ -82,12 +69,6 @@ typedef struct {
     s16 pad18[4];
 } KnightEffect;
 
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} KnightSpinWork;
-
 #define KNIGHTS 13
 
 // Where a knight stands: the scene is seen from eye to target.
@@ -107,11 +88,11 @@ typedef struct {
     s16 duration;
     s16 scaleStart;
     s16 scaleEnd;
-    s16 scaleWeight;
+    s16 scaleEase; // this and the other two: a strength for MagicEaseCamera
     s16 pad0C;
-    s16 colorWeight;
+    s16 colorEase;
     s16 rotYEnd;
-    s16 rotYWeight;
+    s16 rotYEase;
     SVECTOR baseRot;
     s16 unused1C; // -1 for all but Arthur
     s16 pad1E;
@@ -121,13 +102,13 @@ typedef struct {
     SVECTOR rot;
     VECTOR scale;
     MATRIX mat;
-    MATRIX baseMat;
+    MATRIX baseMat; // of a spin sphere these two are swapped: this one is drawn
 } KnightRingWork;
 
 // Added to the texture offset of a model with MODEL_FLIP_V: 2 for v, as FLIP_V in knights_model_prims.c does
 #define FLIP_V_OFFSET 0x200
 
-// Everything in the tunnel is drawn around this point in front of the camera.
+// The rays, the pulse and the core in the tunnel are drawn around this point in front of the camera.
 #define TUNNEL_CENTER_Y -37
 #define TUNNEL_CENTER_Z 0x200
 
@@ -139,8 +120,8 @@ extern ModelRenderDesc g_MagicRingRender;
 extern MATRIX g_MagicView;
 extern MATRIX g_MagicPlace; // of the whole scene on the battlefield
 extern KnightModel g_MagicKnightModels[2];
-extern s16 g_MagicHiddenUnits;
-extern s16 g_MagicFollowers; // targets that move with another one
+extern s16 g_MagicFallingUnits; // the targets and their followers
+extern s16 g_MagicFollowers; // units at the place of a target, which move with it
 extern u8 g_MagicSavedFlags[];
 extern u8 g_MagicLeaders[];
 extern s32 g_MagicTunnelDrawn;

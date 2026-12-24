@@ -5,7 +5,7 @@
 #define TEXTURE_CENTER 0x60 // also the radius of the picture
 #define TEXTURE_RING 6      // the width of a ring in the picture
 #define RING_WIDTH 288
-#define EDGE_COLOR (PRIM_POLY_GT4 << 24 | 0x202020)
+#define EDGE_COLOR (PRIM_POLY_GT4 << 24 | 0x202020) // never seen: MagicUpdatePortal sets all colours anew
 #define SECTOR_ANGLE 0x80
 #define PORTAL_EDGE 4560
 
@@ -22,7 +22,7 @@ extern s32 g_MagicPortalPage;
 extern KnightPortalWork* g_MagicPortalWork;
 
 void MagicInitPortalMesh(void) {
-    KnightPortalQuad* quad;
+    MagicTileGT4* quad;
     s32 i;
     s32 j;
     s32 k;
@@ -48,26 +48,26 @@ void MagicInitPortalMesh(void) {
             angle = j * SECTOR_ANGLE;
             nextAngle = next * SECTOR_ANGLE;
             for (k = 0; k < 2; k++) {
-                quad->polys[k].tag = PRIM_LENGTH(12);
-                quad->polys[k].u0 = ((radius * rsin(angle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].v0 = ((radius * rcos(angle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].u1 = ((radius * rsin(nextAngle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].v1 = ((radius * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].u2 = ((outer * rsin(angle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].v2 = ((outer * rcos(angle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].u3 = ((outer * rsin(nextAngle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].v3 = ((outer * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
-                quad->polys[k].tpage = TPAGE(2, 2, 832, 0);
+                quad->prims[k].tag = PRIM_LENGTH(12);
+                quad->prims[k].u0 = ((radius * rsin(angle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].v0 = ((radius * rcos(angle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].u1 = ((radius * rsin(nextAngle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].v1 = ((radius * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].u2 = ((outer * rsin(angle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].v2 = ((outer * rcos(angle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].u3 = ((outer * rsin(nextAngle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].v3 = ((outer * rcos(nextAngle)) >> 12) + TEXTURE_CENTER;
+                quad->prims[k].tpage = TPAGE(2, 2, 832, 0);
                 if (i < PORTAL_RINGS - 1) {
-                    PRIM_WORD(quad->polys[k].r0) = GT4_GREY;
-                    PRIM_WORD(quad->polys[k].r1) = GT4_GREY;
-                    PRIM_WORD(quad->polys[k].r2) = GT4_GREY;
-                    PRIM_WORD(quad->polys[k].r3) = GT4_GREY;
+                    PRIM_WORD(quad->prims[k].r0) = GT4_GREY;
+                    PRIM_WORD(quad->prims[k].r1) = GT4_GREY;
+                    PRIM_WORD(quad->prims[k].r2) = GT4_GREY;
+                    PRIM_WORD(quad->prims[k].r3) = GT4_GREY;
                 } else {
-                    PRIM_WORD(quad->polys[k].r0) = EDGE_COLOR;
-                    PRIM_WORD(quad->polys[k].r1) = EDGE_COLOR;
-                    PRIM_WORD(quad->polys[k].r2) = EDGE_COLOR;
-                    PRIM_WORD(quad->polys[k].r3) = EDGE_COLOR;
+                    PRIM_WORD(quad->prims[k].r0) = EDGE_COLOR;
+                    PRIM_WORD(quad->prims[k].r1) = EDGE_COLOR;
+                    PRIM_WORD(quad->prims[k].r2) = EDGE_COLOR;
+                    PRIM_WORD(quad->prims[k].r3) = EDGE_COLOR;
                 }
             }
         }
@@ -85,7 +85,8 @@ void MagicInitPortalMesh(void) {
     }
 }
 
-// The ground is deepest in the middle and gets darker outwards. At last it is all black.
+// The ground is deepest in the middle and gets darker outwards. Only the outer edge, the last entry of the colours,
+// always keeps its full grey.
 void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
     s32 ratio = (depth << 12) / 2500;
     s32 i;
@@ -105,6 +106,7 @@ void MagicUpdatePortalHeight(s32 depth, s32 innerGrey, s32 outerGrey) {
     }
 }
 
+// In the first 40 frames the ground sinks, then a black disc covers it for 30. In the last 40 nothing is drawn.
 void MagicUpdatePortal(void) {
     EffectSlot* effect = CURRENT_EFFECT;
     s32 frame;
@@ -112,7 +114,7 @@ void MagicUpdatePortal(void) {
     s32 i;
     s32 j;
     s32 ease;
-    KnightPortalQuad* quad;
+    MagicTileGT4* quad;
     POLY_F3* fill;
 
     total = effect->frame;
@@ -146,16 +148,16 @@ void MagicUpdatePortal(void) {
                 quad = &g_MagicPortalMesh->quads[i][j];
                 g_MagicPortalWork->otz = RotAverage4(
                     quad->corners[0], quad->corners[1], quad->corners[2], quad->corners[3],
-                    (s32*)&quad->polys[g_MagicPortalPage].x0, (s32*)&quad->polys[g_MagicPortalPage].x1,
-                    (s32*)&quad->polys[g_MagicPortalPage].x2, (s32*)&quad->polys[g_MagicPortalPage].x3,
+                    (s32*)&quad->prims[g_MagicPortalPage].x0, (s32*)&quad->prims[g_MagicPortalPage].x1,
+                    (s32*)&quad->prims[g_MagicPortalPage].x2, (s32*)&quad->prims[g_MagicPortalPage].x3,
                     &g_MagicPortalWork->depth,
                     &g_MagicPortalWork->flag);
                 if (!(g_MagicPortalWork->flag & GTE_CLIP_FLAGS)) {
-                    PRIM_WORD(quad->polys[g_MagicPortalPage].r0) = PRIM_WORD(quad->polys[g_MagicPortalPage].r1) =
+                    PRIM_WORD(quad->prims[g_MagicPortalPage].r0) = PRIM_WORD(quad->prims[g_MagicPortalPage].r1) =
                         g_MagicPortalMesh->colors[i];
-                    PRIM_WORD(quad->polys[g_MagicPortalPage].r2) = PRIM_WORD(quad->polys[g_MagicPortalPage].r3) =
+                    PRIM_WORD(quad->prims[g_MagicPortalPage].r2) = PRIM_WORD(quad->prims[g_MagicPortalPage].r3) =
                         g_MagicPortalMesh->colors[i + 1];
-                    AddPrim(&g_cDb->otShadow, &quad->polys[g_MagicPortalPage]);
+                    AddPrim(&g_cDb->otShadow, &quad->prims[g_MagicPortalPage]);
                 }
             }
         }

@@ -723,7 +723,7 @@ magic_knights * *g_MagicTunnelA+0x0 s32 model g_KnightsTunnelAModel
 magic_knights * + s32 model g_KnightsUnusedSquareAModel
 magic_knights * + s32 model g_KnightsUnusedSquareBModel
 magic_knights * *g_MagicInwardRay+0x0 s32 model g_KnightsRayModel
-magic_knights * @ s32 model g_MagicPulseBall
+magic_knights * @ s32 model g_MagicPulseSpikes
 magic_knights * @ s32 model g_MagicPulseHalo
 magic_knights * *g_MagicTunnelGlow+0x0 s32 model g_KnightsTunnelGlowModel
 magic_knights * *g_MagicTunnelCoreB+0x0 s32 model g_KnightsTunnelCoreBModel
@@ -731,10 +731,10 @@ magic_knights * *g_MagicRingDesc4+0x0 s32 model g_KnightsRingDesc4Model
 magic_knights * *g_MagicRingDescA+0x0 s32 model g_KnightsRingDescAModel
 magic_knights * *g_MagicRingDesc5+0x0 s32 model g_KnightsRingDesc5Model
 magic_knights * *g_MagicArthurFlash+0x0 s32 model g_KnightsArthurFlashModel
-magic_knights * @ s32 model g_MagicShardModel
-magic_knights * *g_MagicSpinRing+0x0 s32 model g_KnightsSpinRingModel
-magic_knights * *g_MagicCastRing+0x0 s32 model g_KnightsCastRingModel
-magic_knights * *g_MagicShard+0x0 s32 model g_KnightsShardModel
+magic_knights * @ s32 model g_MagicShatterDomeModel
+magic_knights * *g_MagicSpinSphere+0x0 s32 model g_KnightsSpinSphereModel
+magic_knights * *g_MagicCastBurst+0x0 s32 model g_KnightsCastBurstModel
+magic_knights * *g_MagicRock+0x0 s32 model g_KnightsRockModel
 magic_knights * @ u_long pages g_MagicKnightFileA
 magic_kona * @ u_long tim g_MagicTexture
 magic_kona * *g_MagicRing+0x0 s32 model g_KonaRingModel

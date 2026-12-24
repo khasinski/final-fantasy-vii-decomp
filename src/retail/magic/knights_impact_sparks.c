@@ -26,6 +26,7 @@ void MagicDrawEmber(void) {
     }
 }
 
+// Three embers at each target. They fly away from the origin, turned at random by up to 22.5 degrees about each axis.
 void MagicSpawnImpactSparks(SVECTOR* origin) {
     SVECTOR pos;
     SVECTOR rot;
@@ -46,6 +47,7 @@ void MagicSpawnImpactSparks(SVECTOR* origin) {
                     diff.vy = pos.vy - origin->vy;
                     diff.vz = pos.vz - origin->vz;
                     VectorNormalS(&diff, &pos);
+                    // the direction, now as a velocity
                     pos.vx >>= 4;
                     pos.vy >>= 4;
                     pos.vz >>= 4;
@@ -60,7 +62,7 @@ void MagicSpawnImpactSparks(SVECTOR* origin) {
     }
 }
 
-// Fades the stage for one frame and brings it back in seven.
+// A flash: the screen gets white in one frame and is back to normal in seven.
 void MagicStepRamp(void) {
     KnightEffect* effect = CURRENT_EFFECT;
 
