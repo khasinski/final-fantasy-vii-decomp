@@ -20,3 +20,5 @@ static SPRITE_ANIM(8) s_PuffAnim = {
 };
 
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&s_PuffAnim, {128, 128, 128, SPRITE_POLY}};
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedPuffWord = 0;

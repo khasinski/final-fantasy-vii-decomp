@@ -57,3 +57,5 @@ s32* g_MagicPieceModels[4] = {
     g_RakusekiPieceModel2, g_RakusekiPieceModel3, g_RakusekiPieceModel4, g_RakusekiPieceModel5,
 };
 SpriteRenderDesc g_MagicShadow = {(SpriteAnim*)&s_ShadowAnim, {128, 128, 128, SPRITE_POLY}};
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedPieceWord = 0;
