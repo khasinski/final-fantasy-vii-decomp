@@ -35,12 +35,6 @@ typedef struct {
     s16 pad1A[3];
 } MagicDrop;
 
-typedef struct {
-    s16 r;
-    s16 g;
-    s16 b;
-} MagicStageColor;
-
 extern ModelRenderDesc g_MagicRingModelA;
 extern ModelRenderDesc g_MagicRingModelB;
 extern ModelRenderDesc g_MagicBeamModel;
@@ -80,7 +74,7 @@ extern s16 g_MagicHitScales[TABLE_SIZE];
 extern s16 g_MagicHitDurations[TABLE_SIZE];
 extern s16 g_MagicBeamCounts[TABLE_SIZE];
 extern s16 g_MagicWaveScales[TABLE_SIZE];
-extern MagicStageColor g_MagicStageColors[ROUND_COUNT];
+extern MagicRgb16 g_MagicStageColors[ROUND_COUNT];
 
 void MagicDrawVortex(s16 alpha);
 void MagicSpawnBushinDust(SVECTOR* pos, s16 speed, s16 velY, s16 count);

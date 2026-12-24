@@ -266,7 +266,7 @@ void WmHandleButtons(void) {
                         pitch = 10;
                         WmAddToActiveEntityY(-(g_WorldFrameSteps * 30));
                     }
-                    if ((buttons & PAD_DOWN) && position.vy < -3000) {
+                    if ((buttons & PAD_DOWN) && position.vy < SEA_LEVEL) {
                         pitch = -10;
                         WmAddToActiveEntityY(g_WorldFrameSteps * 30);
                     }

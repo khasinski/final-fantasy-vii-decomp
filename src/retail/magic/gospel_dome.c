@@ -14,7 +14,6 @@
 #define DOME_SIDES 32
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 166
-#define G4_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 #define F4_CODE ((PRIM_POLY_F4 | PRIM_TRANS) << 24)
 
 typedef struct {
@@ -72,7 +71,7 @@ void MagicDrawDome(s32 color, s32 radius) {
             depthOt = &g_cDb->ot[depth >> 2];
             BattleAddDrawModePrim(depthOt, BLEND_ADD);
             wall->tag = PRIM_LENGTH(8);
-            *(u32*)&wall->r0 = *(u32*)&wall->r1 = color | G4_CODE;
+            *(u32*)&wall->r0 = *(u32*)&wall->r1 = color | G4_CODE_TRANS;
             *(u32*)&wall->r2 = *(u32*)&wall->r3 = 0;
             AddPrim(depthOt, wall);
             side = (POLY_F4*)(wall + 1);
@@ -127,7 +126,7 @@ void MagicDrawDome(s32 color, s32 radius) {
             (long*)&wall->x3, &g_MagicDomeWork->p, &g_MagicDomeWork->flag);
         if (!(g_MagicDomeWork->flag & GTE_CLIP_FLAGS)) {
             wall->tag = PRIM_LENGTH(8);
-            *(u32*)&wall->r0 = *(u32*)&wall->r1 = G4_CODE;
+            *(u32*)&wall->r0 = *(u32*)&wall->r1 = G4_CODE_TRANS;
             *(u32*)&wall->r2 = *(u32*)&wall->r3 = color;
             AddPrim(ot, wall);
             side = (POLY_F4*)(wall + 1);

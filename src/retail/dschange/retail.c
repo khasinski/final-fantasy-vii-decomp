@@ -3,8 +3,7 @@
 #include "disc_files.h"
 #include "retail_files.h"
 
-#undef DISC_FILE
-#define DISC_FILE(name) LBA_##name##_LZS, SIZE_##name##_LZS
+#define DSCHANGE_FILE(name) DISC_FILE(name##_LZS)
 #if defined(RETAIL_PAL_DE)
 #define LBA_MOVIE_DISK1_LZS LBA_MOVIE_G_DISK1_LZS
 #define SIZE_MOVIE_DISK1_LZS SIZE_MOVIE_G_DISK1_LZS

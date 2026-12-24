@@ -4,15 +4,7 @@
 #define FADE_OUT 85
 #define FADE_FRAMES 8
 
-// What the fighters looked like before the effect.
-typedef struct {
-    s16 blendAlpha;
-    s16 pulsePhase;
-    u8 r, g, b;
-    u8 pad;
-} MagicSavedColor;
-
-extern MagicSavedColor g_MagicSavedColors[NUM_BATTLE_ACTOR];
+extern MagicSavedLook g_MagicSavedColors[NUM_BATTLE_ACTOR];
 
 // Turns the stage and the fighters black for the time of the effect.
 void MagicUpdateVeil(void) {
@@ -41,9 +33,9 @@ void MagicUpdateVeil(void) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             g_MagicSavedColors[i].blendAlpha = g_BattleModels[i].blendAlpha;
             g_MagicSavedColors[i].pulsePhase = g_BattleModels[i].pulsePhase;
-            g_MagicSavedColors[i].r = g_BattleModels[i].colorR;
-            g_MagicSavedColors[i].g = g_BattleModels[i].colorG;
-            g_MagicSavedColors[i].b = g_BattleModels[i].colorB;
+            g_MagicSavedColors[i].colorR = g_BattleModels[i].colorR;
+            g_MagicSavedColors[i].colorG = g_BattleModels[i].colorG;
+            g_MagicSavedColors[i].colorB = g_BattleModels[i].colorB;
             g_BattleModels[i].specialFlags |= BATTLE_MODEL_NO_CURSOR;
             g_BattleModels[i].blendAlpha = 0;
             g_BattleModels[i].colorR = g_BattleModels[i].colorG = g_BattleModels[i].colorB = 0;
@@ -86,9 +78,9 @@ void MagicUpdateVeil(void) {
             g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_CURSOR;
             g_BattleModels[i].blendAlpha = g_MagicSavedColors[i].blendAlpha;
             g_BattleModels[i].pulsePhase = g_MagicSavedColors[i].pulsePhase;
-            g_BattleModels[i].colorR = g_MagicSavedColors[i].r;
-            g_BattleModels[i].colorG = g_MagicSavedColors[i].g;
-            g_BattleModels[i].colorB = g_MagicSavedColors[i].b;
+            g_BattleModels[i].colorR = g_MagicSavedColors[i].colorR;
+            g_BattleModels[i].colorG = g_MagicSavedColors[i].colorG;
+            g_BattleModels[i].colorB = g_MagicSavedColors[i].colorB;
         }
         level = 0;
         effect->startFrame = EFFECT_DONE;

@@ -106,7 +106,7 @@ s16 g_MagicWaveScales[TABLE_SIZE] = {
     0, 0, 0, 0, 0x4000, 0x6000, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0x7F00, 0,
 };
 // The last two are never read: the scene is hidden from the last round but one.
-MagicStageColor g_MagicStageColors[ROUND_COUNT] = {
+MagicRgb16 g_MagicStageColors[ROUND_COUNT] = {
     {32, 96, 96},
     {96, 96, 16},
     {96, 16, 96},

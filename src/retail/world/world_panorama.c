@@ -6,7 +6,7 @@
 #define TEXTURE_WIDTH 256
 #define HORIZON_DISTANCE 0x4000
 
-// Corners of the quads. The horizon needs a second one when the end of the texture is on the screen
+// Corners of the quads. The horizon draws two quads, or a third when the texture wraps twice on screen
 enum { LEFT = 0, REPEAT = 2, MIDDLE = 4, RIGHT = 6, METEOR_LEFT = 8, METEOR_RIGHT = 10, NUM_CORNERS = 12 };
 
 extern s32 g_WorldHorizonY;

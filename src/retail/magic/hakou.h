@@ -30,7 +30,6 @@ typedef struct {
 #define PUFF_FRAMES 15
 #define FLIGHT_FRAMES 8 // to the target
 #define HIT_END 20      // the last frame of a flight and its hit
-#define FIRST_BONE(actor) g_BattleModels[actor].boneIndices[0]
 
 extern MagicWaveEffect g_BattleEffectSlots[];
 extern MagicWaveEffect g_BattleDetachedSlots[];

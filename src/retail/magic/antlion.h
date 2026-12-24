@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_ANTLION_H
 
 #include "effect.h"
+#include "work_types.h"
 #include "summon_camera.h"
 #include "render_target.h"
 
@@ -36,12 +37,6 @@ typedef struct {
     VECTOR scale;
     CVECTOR color;
 } AntlionPitWork;
-
-typedef struct {
-    SVECTOR rot;
-    VECTOR scale;
-    MATRIX mat;
-} AntlionShadowWork;
 
 typedef struct {
     SVECTOR pos;

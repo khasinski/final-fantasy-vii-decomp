@@ -232,6 +232,7 @@ enum { WAIT_OFF, WAIT_START, WAIT_BLINKING, WAIT_STILL, WAIT_END }; // of the si
 #define WORLD_OT_SIZE 0x1000
 #define WORLD_OT_FAR 2500
 #define DRAW_DISTANCE 30000
+#define SEA_LEVEL (-3000)
 #define MAX_TRIANGLES 0xD00 // of one frame
 #define PALETTE_WORDS 0x200
 

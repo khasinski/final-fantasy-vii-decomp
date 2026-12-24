@@ -11,8 +11,8 @@ extern s32 MODEL(WhirlModel)[]; // g_MagicWhirlModel of the code
 
 static SPRITE_ANIM(2) s_FlashAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE(1, 768, 0), getClut(128, 480)),
-        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE(1, 768, 0), getClut(128, 480)),
+        SPRITE_CELL(64, SPRITE_TRANS, 2, 0, PAGE(1, 768, 0), PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 3, 0, PAGE(1, 768, 0), PALETTE(0)),
     },
 };
 
@@ -25,23 +25,23 @@ static SPRITE_ANIM(8) s_BattleImpactAnim = {
 
 static SPRITE_ANIM(7) s_DebrisAnim = {
     SPRITE_ANIM_MARK, 7, {
-        SPRITE_CELL(32, 0, 2, 4, PAGE(1, 768, 0), getClut(128, 483)),
-        SPRITE_CELL(32, 0, 2, 5, PAGE(1, 768, 0), getClut(128, 483)),
-        SPRITE_CELL(32, 0, 2, 6, PAGE(1, 768, 0), getClut(128, 483)),
-        SPRITE_CELL(16, 0, 4, 14, PAGE(1, 768, 0), getClut(128, 483)),
-        SPRITE_CELL(16, 0, 5, 14, PAGE(1, 768, 0), getClut(128, 483)),
-        SPRITE_CELL(16, 0, 4, 15, PAGE(1, 768, 0), getClut(128, 483)),
-        SPRITE_CELL(16, 0, 5, 15, PAGE(1, 768, 0), getClut(128, 483)),
+        SPRITE_CELL(32, 0, 2, 4, PAGE(1, 768, 0), PALETTE(3)),
+        SPRITE_CELL(32, 0, 2, 5, PAGE(1, 768, 0), PALETTE(3)),
+        SPRITE_CELL(32, 0, 2, 6, PAGE(1, 768, 0), PALETTE(3)),
+        SPRITE_CELL(16, 0, 4, 14, PAGE(1, 768, 0), PALETTE(3)),
+        SPRITE_CELL(16, 0, 5, 14, PAGE(1, 768, 0), PALETTE(3)),
+        SPRITE_CELL(16, 0, 4, 15, PAGE(1, 768, 0), PALETTE(3)),
+        SPRITE_CELL(16, 0, 5, 15, PAGE(1, 768, 0), PALETTE(3)),
     },
 };
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_ImpactAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 486)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), getClut(128, 486)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), getClut(128, 486)),
-        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 896, 0), getClut(128, 486)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(6)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), PALETTE(6)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE(1, 896, 0), PALETTE(6)),
+        SPRITE_ROW_64(SPRITE_TRANS, 3, PAGE(1, 896, 0), PALETTE(6)),
     },
 };
 

@@ -3,8 +3,8 @@
 #include "../magic/effect_data.h"
 #include "../magic/alex.h"
 #include "../magic/effect_prims.h"
+#include "../magic/work_types.h"
 
-typedef struct AlexBeamWork AlexBeamWork; // of alex_beams.c
 typedef struct AlexFireWork AlexFireWork; // of alex_beams.c
 typedef struct AlexJetWork AlexJetWork; // of alex_jets.c
 typedef struct AlexSweepWork AlexSweepWork; // of alex_beams.c
@@ -65,7 +65,7 @@ SpriteRenderDesc g_MagicSmokeDesc2 = {&g_MagicSmokeAnim, {64, 64, 128, SPRITE_PO
 SVECTOR g_MagicMouthPos = {0, -4200, 2500};
 AlexJetWork* g_MagicJetWork = (AlexJetWork*)getScratchAddr(0);
 SVECTOR g_MagicEyePos[2] = {{-200, -4200, 2500}, {200, -4200, 2500}};
-AlexBeamWork* g_MagicBeamWork = (AlexBeamWork*)getScratchAddr(0);
+ProjectWork* g_MagicBeamWork = (ProjectWork*)getScratchAddr(0);
 AlexFireWork* g_MagicFireWork = (AlexFireWork*)getScratchAddr(0);
 AlexSweepWork* g_MagicSweepWork = (AlexSweepWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicBallModel = {

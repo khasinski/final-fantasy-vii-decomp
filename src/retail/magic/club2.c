@@ -345,8 +345,8 @@ void MagicStartClub(s32 target, s32 caster) {
 
     BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
     radius = g_BattleModels[target].collisionRadius + 0x2A0;
-    if (radius > 0x76C) {
-        radius = 0x76C;
+    if (radius > MAX_TARGET_RADIUS) {
+        radius = MAX_TARGET_RADIUS;
     }
     effect->size = radius;
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[10], &g_MagicCardOrigin);

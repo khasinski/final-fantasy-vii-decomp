@@ -21,15 +21,6 @@ typedef struct {
     s16 fadeFrame;
 } MagicEruptionEffect;
 
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity;
-    s16 pad14;
-    s16 size;
-} MagicSprayParticle;
-
 extern MagicEruptionEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetPos;
 extern SVECTOR g_MagicCasterPos;

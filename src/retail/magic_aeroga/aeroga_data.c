@@ -5,7 +5,7 @@
 
 s16 g_MagicBrightness = 16;
 s16 g_MagicFinished = 0;
-MagicStripColor g_MagicStripColors[STRIP_COLORS] = {
+MagicRgb16 g_MagicStripColors[STRIP_COLORS] = {
     {31, 3, 3},
     {31, 16, 6},
     {31, 31, 11},

@@ -14,7 +14,7 @@
 #endif
 #define SHOP_ITEM_NAME_X 44
 #define SHOP_ITEM_COUNT_X 146
-#define SHOP_ITEM_TIMES_X 145
+#define SHOP_ITEM_COLON_X 145
 #define SHOP_ITEM_ICON_X 26
 #define SHOP_SELL_STEP 40
 

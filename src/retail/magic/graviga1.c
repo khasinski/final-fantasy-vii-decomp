@@ -22,7 +22,6 @@
 #define LIGHTNING_FRAMES 40
 #define STREAK_FRAMES 2 // to its full length, and as many until it is gone
 #define STREAKS_FRAMES 40 // in which new ones start
-#define STREAK_CODE ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 extern BattleSpriteDesc g_MagicGlow;
 extern BattleSpriteDesc g_MagicSpark;
@@ -171,8 +170,8 @@ void MagicDrawStreak(MagicStreak* streak) {
                         &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {
         prim->tag = PRIM_LENGTH(8);
-        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = STREAK_CODE;
-        PRIM_WORD(prim->r2) = STREAK_CODE | 0x606060;
+        PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = PRIM_WORD(prim->r3) = G4_CODE_TRANS;
+        PRIM_WORD(prim->r2) = G4_CODE_TRANS | 0x606060;
         prim->x0 = prim->x2 + streak->cornerA.vx;
         prim->y0 = prim->y2 + streak->cornerA.vy;
         prim->x3 = prim->x2 + streak->cornerB.vx;

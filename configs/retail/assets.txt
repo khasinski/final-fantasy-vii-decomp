@@ -73,8 +73,8 @@ magic_altema * @ s32 model g_MagicRingModel
 magic_altema * @ s32 model g_MagicGlowModel
 magic_angermax * @ u_long tim g_MagicTexture
 magic_angermax * *g_MagicHit+0x0 s32 model g_AngermaxHitModel
-magic_angermax * *g_MagicBladeEnd+0x0 s32 model g_AngermaxBladeEndModel
-magic_angermax * *g_MagicBlade+0x0 s32 model g_AngermaxBladeModel
+magic_angermax * *g_MagicMuzzleTip+0x0 s32 model g_AngermaxBladeEndModel
+magic_angermax * *g_MagicMuzzle+0x0 s32 model g_AngermaxBladeModel
 magic_angermax * @ s32 unit g_MagicEntryData
 magic_antlion * @ u_long tim g_MagicTimData
 magic_aqua * @ u_long tim g_MagicTexture

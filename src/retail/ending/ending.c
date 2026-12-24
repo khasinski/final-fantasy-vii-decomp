@@ -3,7 +3,7 @@
 #include "retail_files.h"
 
 #define RETAIL_ENDING_FILES
-#define DISC_FILE(name) LBA_##name##_BIN, SIZE_##name##_BIN
+#define ENDING_FILE(name) DISC_FILE(name##_BIN)
 
 // JP still has the credits of the demo
 #ifndef RETAIL_JP

@@ -17,16 +17,7 @@
 #define SHAKE_FRAMES 3
 #define SHAKE_HEIGHT 140
 
-typedef struct {
-    s16 active;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR velocity; // pad: gravity
-    s16 pad14;
-    s16 size;
-} MagicSpray;
-
-extern MagicSpray g_MagicSprays[HIT_COUNT][SPRAY_LENGTH];
+extern MagicSprayParticle g_MagicSprays[HIT_COUNT][SPRAY_LENGTH];
 extern VECTOR g_MagicRayAxis;
 extern s32* g_MagicRockModels[4];
 extern s32 g_MagicRingModel[];
@@ -35,7 +26,7 @@ extern SpriteRenderDesc g_MagicRaySprite;
 
 void MagicDrawSpray(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
-    MagicSpray* sprays = g_MagicSprays[effect->u.attack.target];
+    MagicSprayParticle* sprays = g_MagicSprays[effect->u.attack.target];
     s32 angle;
     s32 speed;
     s32 size;

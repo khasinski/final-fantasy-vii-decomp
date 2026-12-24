@@ -21,14 +21,7 @@ extern s32 g_Club2SwirlModel10[];
 extern SpriteAnim g_Club2RayAnim;
 extern SpriteAnim g_Club2ThinRayAnim;
 
-static struct {
-    s32 mark;
-    s32 frameCount;
-    SPRITE_FRAME_OF(1) frame0;
-    SPRITE_FRAME_OF(4) frame1to3[3];
-    SPRITE_FRAME_OF(6) frame4;
-    SPRITE_FRAME_OF(10) frame5;
-} s_SparkAnim = {
+static SparkAnim6 s_SparkAnim = {
 #include "../magic/anim_spark_6.h"
 };
 

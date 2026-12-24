@@ -9,7 +9,7 @@
 
 extern AntlionEffect g_BattleEffectSlots[];
 extern ModelRenderDesc g_MagicShadow;
-extern AntlionShadowWork* g_MagicShadowWork;
+extern ModelWork* g_MagicShadowWork;
 extern SVECTOR g_MagicSinkRot;
 extern AntlionSinkWork* g_MagicSinkWork;
 
@@ -19,23 +19,23 @@ void MagicUpdateSinkingModel(BattleModel* model, AntlionEffect* effect) {
     if (effect->specialFlags & BATTLE_MODEL_NO_SHADOW) {
         return;
     }
-    g_MagicShadowWork->rot.vx = g_MagicShadowWork->rot.vy = g_MagicShadowWork->rot.vz = 0;
-    RotMatrixYXZ(&g_MagicShadowWork->rot, &g_MagicShadowWork->mat);
+    g_MagicShadowWork->rotation.vx = g_MagicShadowWork->rotation.vy = g_MagicShadowWork->rotation.vz = 0;
+    RotMatrixYXZ(&g_MagicShadowWork->rotation, &g_MagicShadowWork->matrix);
     if (model->shadowOffsetZ == -1) {
-        g_MagicShadowWork->mat.t[0] = g_MagicShadowWork->mat.t[1] = -effect->pos.vy;
-        g_MagicShadowWork->mat.t[2] = 0;
+        g_MagicShadowWork->matrix.t[0] = g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
+        g_MagicShadowWork->matrix.t[2] = 0;
     } else {
-        g_MagicShadowWork->mat.t[0] = model->boneTransforms[0].trans.vx;
-        g_MagicShadowWork->mat.t[1] = -effect->pos.vy;
-        g_MagicShadowWork->mat.t[2] = model->boneTransforms[0].trans.vz + model->shadowOffsetZ;
+        g_MagicShadowWork->matrix.t[0] = model->boneTransforms[0].trans.vx;
+        g_MagicShadowWork->matrix.t[1] = -effect->pos.vy;
+        g_MagicShadowWork->matrix.t[2] = model->boneTransforms[0].trans.vz + model->shadowOffsetZ;
     }
     g_MagicShadowWork->scale.vx = model->shadowScaleX;
     g_MagicShadowWork->scale.vy = 0;
     g_MagicShadowWork->scale.vz = model->shadowScaleZ;
-    ScaleMatrix(&g_MagicShadowWork->mat, &g_MagicShadowWork->scale);
-    CompMatrix(&model->stageMatrix, &g_MagicShadowWork->mat, &g_MagicShadowWork->mat);
-    SetRotMatrix(&g_MagicShadowWork->mat);
-    SetTransMatrix(&g_MagicShadowWork->mat);
+    ScaleMatrix(&g_MagicShadowWork->matrix, &g_MagicShadowWork->scale);
+    CompMatrix(&model->stageMatrix, &g_MagicShadowWork->matrix, &g_MagicShadowWork->matrix);
+    SetRotMatrix(&g_MagicShadowWork->matrix);
+    SetTransMatrix(&g_MagicShadowWork->matrix);
     BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_ADD);
     g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
     BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
