@@ -8,7 +8,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     SVECTOR velocity; // of the path: the target's place
-    s16 scale; // of a beam or a puff
+    s16 scale; // of a beam; a puff sets it, but does not use it
     s16 angle;
     s16 radius; // of a beam: its length
     s16 type;

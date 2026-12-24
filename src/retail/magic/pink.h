@@ -1,9 +1,8 @@
 #ifndef RETAIL_MAGIC_PINK_H
 #define RETAIL_MAGIC_PINK_H
 
-#include "effect.h"
+#include "beam_spark.h"
 
-#define SPARK_COUNT 200
 #define DROP_COUNT 150
 
 // Frames of the attack: the beam reaches the targets, rings open under them, then they are hit.
@@ -23,13 +22,6 @@
 #define DROP_FADE_FRAMES 8
 #define RING_FRAMES 40
 #define RING_DROP_FRAMES 20 // a drop leaps out in each
-
-typedef struct {
-    s16 active;
-    s16 radius;
-    s16 angle;
-    s16 frame;
-} MagicSpark;
 
 // Slots of their own, laid out like those of the effects.
 typedef struct {
@@ -56,7 +48,6 @@ typedef struct {
 } MagicBeamEffect;
 
 extern MagicBeamEffect g_BattleEffectSlots[];
-extern MagicSpark g_MagicSparks[SPARK_COUNT];
 extern MagicDrop g_MagicDrops[DROP_COUNT];
 extern s16 g_MagicDropIndex;
 

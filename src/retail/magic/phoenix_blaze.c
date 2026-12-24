@@ -14,7 +14,7 @@ void MagicDrawBird(void) {
     MATRIX* body = (MATRIX*)0x1F800040;
     VECTOR* step = (VECTOR*)0x1F800060;
     SVECTOR* rotation = (SVECTOR*)0x1F800070;
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 angle;
     s32 headAngle;

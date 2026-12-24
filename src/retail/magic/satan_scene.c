@@ -2,17 +2,15 @@
 #include "satan.h"
 #include "satan_grid.h"
 
-#define SINK_FRAMES 16
-#define BEND_FRAMES 16
-#define SINK_SPEED 219
-#define SUNK_HEIGHT 3510  // about SINK_FRAMES * SINK_SPEED
+#define RISE_FRAMES 16
+#define OPEN_FRAMES 16
+#define RISE_SPEED 219
+#define FULL_HEIGHT 3510  // about RISE_FRAMES * RISE_SPEED
 #define GROUND_FRONT 3416 // from the middle, like GRID_LEFT and GRID_BACK
 
-// What the ground does, one after the other.
-enum { GROUND_SINK, GROUND_GLOW, GROUND_BEND, GROUND_SPIRITS, GROUND_RISE, GROUND_BREAK, GROUND_END };
+// What the ground does, one after the other. On the caster alone it breaks up right after the glow.
+enum { GROUND_RISE, GROUND_GLOW, GROUND_OPEN, GROUND_SPIRITS, GROUND_BREAK, GROUND_GONE, GROUND_END };
 
-extern SatanEffect g_BattleEffectSlots[];
-extern SatanEffect g_BattleDetachedSlots[];
 extern SVECTOR g_MagicModelPos[NUM_BATTLE_ACTOR];
 extern u8 g_MagicModelFlags[NUM_BATTLE_ACTOR];
 extern SVECTOR g_MagicTerrainRest[TERRAIN_VERTICES];
@@ -29,14 +27,14 @@ void MagicInitSatanSpirits(void);
 void MagicInitSatanQueues(void);
 void gteMIMefunc(SVECTOR* vertices, SVECTOR* diff, s32 count, s32 weight);
 
-// Stands the models on the ground, which is scaled in its height.
+// Stands the models on the face that rises out of the ground; "scale" is the scale of its height.
 void MagicPlaceModels(GroundWork* work, s32 scale) {
     s32 left;
     s32 right;
     s32 back;
     s32 front;
     s32 i;
-    s32 depth;
+    s32 lift;
     BattleModelSub* root;
     SVECTOR* pos;
 
@@ -62,9 +60,9 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
             MagicFindGround(work, pos);
             if (work->found) {
                 work->point.vy = g_MagicModelPos[i].vy;
-                depth = (MagicVerticalDistance(&work->point, &work->corner, &work->normal) * scale) >> 12;
-                g_BattleModels[i].rootTrans.vy = g_MagicModelPos[i].vy - depth;
-                if (depth) {
+                lift = (MagicVerticalDistance(&work->point, &work->corner, &work->normal) * scale) >> 12;
+                g_BattleModels[i].rootTrans.vy = g_MagicModelPos[i].vy - lift;
+                if (lift) {
                     g_BattleModels[i].specialFlags |= BATTLE_MODEL_NO_SHADOW;
                 } else if (!(g_MagicModelFlags[i] & BATTLE_MODEL_NO_SHADOW)) {
                     g_BattleModels[i].specialFlags &= ~BATTLE_MODEL_NO_SHADOW;
@@ -76,7 +74,8 @@ void MagicPlaceModels(GroundWork* work, s32 scale) {
 
 #define PLAY_SOUND(sound) BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargetMask), sound)
 
-// The ground under the targets: sinks, bends, throws out the spirits, and rises until it breaks.
+// The ground under the targets rises as a huge face: its eyes flash, its mouth opens and lets out the spirits, and
+// it breaks into shards while the models on it come down again.
 void MagicUpdateGround(void) {
     SVECTOR rotation; // unused: left over, MagicRenderGround in satan_spirits.c turns the ground by it
     MATRIX m;
@@ -90,15 +89,15 @@ void MagicUpdateGround(void) {
     s32 weight;
 
     switch (effect->phase) {
-    case GROUND_SINK:
-        height = effect->timer * SINK_SPEED;
-        modelHeight = (effect->timer + 1) * SINK_SPEED;
+    case GROUND_RISE:
+        height = effect->timer * RISE_SPEED;
+        modelHeight = (effect->timer + 1) * RISE_SPEED;
         depth = effect->timer << 8;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
                 PLAY_SOUND(332);
             }
-            if (effect->timer < SINK_FRAMES) {
+            if (effect->timer < RISE_FRAMES) {
                 break;
             }
             effect->phase = GROUND_GLOW;
@@ -108,7 +107,7 @@ void MagicUpdateGround(void) {
         }
         // fallthrough
     case GROUND_GLOW:
-        height = modelHeight = SUNK_HEIGHT;
+        height = modelHeight = FULL_HEIGHT;
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 4) {
@@ -123,16 +122,16 @@ void MagicUpdateGround(void) {
             }
             if (effect->timer >= 32) {
                 if (g_MagicFlags & SCENE_ON_CASTER) {
-                    effect->phase = GROUND_RISE;
+                    effect->phase = GROUND_BREAK;
                 } else {
-                    effect->phase = GROUND_BEND;
+                    effect->phase = GROUND_OPEN;
                 }
                 effect->timer = 0;
             }
         }
         break;
-    case GROUND_BEND:
-        height = modelHeight = SUNK_HEIGHT;
+    case GROUND_OPEN:
+        height = modelHeight = FULL_HEIGHT;
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 1) {
@@ -141,7 +140,7 @@ void MagicUpdateGround(void) {
             weight = effect->timer << 8;
             MagicCopyTerrainVerts(g_MagicTerrainRest);
             gteMIMefunc(g_MagicTerrainVerts, g_MagicTerrainDiff, TERRAIN_VERTICES, weight);
-            if (effect->timer < BEND_FRAMES) {
+            if (effect->timer < OPEN_FRAMES) {
                 break;
             }
             effect->phase = GROUND_SPIRITS;
@@ -151,7 +150,7 @@ void MagicUpdateGround(void) {
         }
         // fallthrough
     case GROUND_SPIRITS:
-        height = modelHeight = SUNK_HEIGHT;
+        height = modelHeight = FULL_HEIGHT;
         depth = 0x1000;
         if (!g_BattlePaused) {
             if (effect->timer == 0) {
@@ -161,13 +160,13 @@ void MagicUpdateGround(void) {
                 BattleEffectRegister(MagicThrowSpirits);
             }
             if (effect->timer >= 70) {
-                effect->phase = GROUND_RISE;
+                effect->phase = GROUND_BREAK;
                 effect->timer = 0;
             }
         }
         break;
-    case GROUND_RISE:
-        height = SUNK_HEIGHT;
+    case GROUND_BREAK:
+        height = FULL_HEIGHT;
         modelHeight = height - (effect->timer + 1) * 109;
         if (modelHeight < 0) {
             modelHeight = 0;
@@ -177,12 +176,12 @@ void MagicUpdateGround(void) {
                 PLAY_SOUND(338);
             }
             if (effect->timer >= 33) {
-                effect->phase = GROUND_BREAK;
+                effect->phase = GROUND_GONE;
                 effect->timer = 0;
             }
         }
         break;
-    case GROUND_BREAK:
+    case GROUND_GONE:
         height = modelHeight = depth = 0;
         if (g_BattlePaused) {
             break;
@@ -207,7 +206,7 @@ void MagicUpdateGround(void) {
     work->otLen = 12;
     work->ot = (u_long*)g_cDb->ot;
     work->prim = g_MagicPrim;
-    if (effect->phase < GROUND_RISE) {
+    if (effect->phase < GROUND_BREAK) {
         CompMatrix(&g_BattleWorldView.m, &m, &m);
         SetRotMatrix(&m);
         SetTransMatrix(&m);

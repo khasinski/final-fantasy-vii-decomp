@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "satan_ground.h"
 #include "spad_stack.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicShards[faces]
@@ -54,7 +55,7 @@ static void* AddShardsFT3(GroundWork* work, u8* pool, u16* list, s32 frame) {
                 code = MODEL_FT3_CODE;
             } else {
                 depth = (SHARD.rotation.pad - SHARD_FADE_START) << 9;
-                code = MODEL_FT3_CODE | 2;
+                code = MODEL_FT3_CODE | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
             if (work->flag & MODEL_CLIP_FLAGS) {
@@ -118,7 +119,7 @@ static void* AddShardsFT4(GroundWork* work, u8* pool, u16* list, s32 frame) {
                 code = MODEL_FT4_CODE;
             } else {
                 depth = (SHARD.rotation.pad - SHARD_FADE_START) << 9;
-                code = MODEL_FT4_CODE | 2;
+                code = MODEL_FT4_CODE | PRIM_TRANS;
             }
             gte_stflg(&work->flag);
             if (work->flag & MODEL_CLIP_FLAGS) {

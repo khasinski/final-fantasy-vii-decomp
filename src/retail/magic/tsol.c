@@ -19,7 +19,7 @@ typedef struct {
 
 extern MagicSoldierEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicSpark;
-extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the row of the texture and the frame
+extern s32 g_MagicSparkStates[SPARK_COUNT]; // 0: over, 1: not begun, else the column of the texture and the frame
 extern s32 g_MagicSparkOffsets[SPARK_COUNT];
 extern MATRIX g_MagicSparkMatrix;
 extern s32 g_MagicTargets;
@@ -31,7 +31,7 @@ extern MATRIX g_MagicView;
 
 void BattleSpawnFloatingIcon(s32 target, s32 icon);
 
-// The sparks at the gun: each begins by chance and shows two pictures.
+// The sparks at the gun: each begins by chance and shows one picture for two frames.
 void MagicDrawSparks(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     MATRIX matrix;
@@ -121,7 +121,7 @@ void MagicUpdateSoldier(void) {
     effect->frame++;
 }
 
-// Puts the soldier beside the caster, with the way to the targets.
+// Puts the soldier in front of the caster, with the way to the targets.
 void MagicBeginMarch(void) {
     MagicSoldierEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;

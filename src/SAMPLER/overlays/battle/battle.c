@@ -234,7 +234,7 @@ void BattleUpdateUnits(void) {
         character = &g_ActiveCharacters[i];
         animId = unit->animId;
         nearDeath = character->hp * 4;
-        nearDeath = nearDeath < character->baseHp;
+        nearDeath = nearDeath < character->maxHp;
         if (character->hp == 0) {
             animId = ANIM_DEAD;
         } else if (animId == ANIM_READY) {
@@ -296,9 +296,9 @@ void BattleQueue1ClearTargs(void) {
     for (i = 0; i < NUM_PARTY; i++) {
         character = &g_ActiveCharacters[i];
         character->hp = g_BattleState.units[i].curHP;
-        character->baseHp = g_BattleState.units[i].maxHP;
+        character->maxHp = g_BattleState.units[i].maxHP;
         character->mp = g_BattleState.units[i].curMP;
-        character->baseMp = g_BattleState.units[i].maxMP;
+        character->maxMp = g_BattleState.units[i].maxMP;
     }
 }
 

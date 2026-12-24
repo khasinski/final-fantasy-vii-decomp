@@ -124,3 +124,5 @@ SVECTOR g_MagicBurstRotation = {-0x200, 0, 0};
 RotationWork* g_MagicBurstsWork = (RotationWork*)getScratchAddr(0);
 SVECTOR g_MagicFingerOffset = {0, 0, -0x400};
 MATRIX* g_MagicFingerWork = (MATRIX*)getScratchAddr(0);
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedFingerWord = 0;

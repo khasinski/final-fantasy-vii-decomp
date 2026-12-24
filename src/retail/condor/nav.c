@@ -125,12 +125,8 @@ s16 CondorSlideAlongEdge(CondorUnit* unit) {
     s16 angle;
 
     tri = &g_CondorNav.tris[unit->navTri];
-    now.vx = unit->view.vx;
-    now.vy = unit->view.vy;
-    now.vz = 0;
-    before.vx = g_CondorPrevView.vx;
-    before.vy = g_CondorPrevView.vy;
-    before.vz = 0;
+    setVector(&now, unit->view.vx, unit->view.vy, 0);
+    setVector(&before, g_CondorPrevView.vx, g_CondorPrevView.vy, 0);
     edge = CondorFindEdge(tri);
     switch (edge) {
     case 1:

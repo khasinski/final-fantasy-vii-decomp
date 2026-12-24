@@ -25,8 +25,8 @@ void MagicSpawnCamera(void* script, MATRIX* view, s32 target);
 // Titan breaks through the ground, comes out of the pit, lifts the ground under the enemies and turns it over.
 // The acts without code only let the time pass.
 void MagicUpdateSequence(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* added;
+    MagicTitanEffect* effect = CURRENT_EFFECT;
+    MagicTitanEffect* added;
     BattleEvent* event;
     s32 frame;
     s32 i;
@@ -208,7 +208,7 @@ void MagicAimPieces(void) {
     }
 }
 
-// Looks from the side of the caster at the middle of the targets.
+// Places the scene 3000 before the middle of the targets, on the side of the caster.
 void MagicInit(s32 targets, s32 caster) {
     SVECTOR center;
     MATRIX unused[2]; // the original reserves this space

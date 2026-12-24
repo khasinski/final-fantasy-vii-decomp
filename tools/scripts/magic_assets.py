@@ -15,7 +15,7 @@ from collections import Counter
 from functools import cache
 from pathlib import Path
 
-from extract_assets import SIZES, layout_of, place_assets, unit_parts
+from extract_assets import SIZES, layout_of, place_assets
 from retail_match import map_symbols
 
 VERSIONS = ("USA", "PAL", "PAL_FR", "PAL_DE", "PAL_ES", "JP_INT", "JP")
@@ -54,6 +54,17 @@ RECOGNIZED = {
     "g_TifaUnusedModel1": "g_TifaUnusedGlareModel",  # the same bytes as g_Odin1GlareModel
     "g_TitanUnusedModel1": "g_TitanUnusedRockModel",  # the picture of g_TitanRockModel, the faces of other rocks
 }
+# Pictures that lie at the start of a larger buffer, with its size: the code loads other files over them,
+# in antlion it builds the mesh of the pit there. The rest is zero on the disc.
+WIDTHS = {"u_long": 4, "s32": 4, "SVECTOR": 8, "u8": 1}
+BUFFERS = {
+    ("magic_antlion", "g_MagicTimData"): 0x30120,
+    ("magic_knights", "g_MagicKnightFileA"): 0x20800,
+    ("magic_odin1", "g_MagicTim"): 0x20400,
+    ("magic_vahamut", "g_MagicTexture"): 0x20400,
+    ("magic_vahamut0", "g_MagicFile"): 0x20800,
+    ("magic_vahamut2", "g_MagicTextures"): 0x10400,
+}
 SHAPE = re.compile(r"Vert|Shape|Ground(From|To)|Terrain|Beam(Thin|Wide)|Wave(From|To)$")
 ANIMATION = re.compile(r"Anim$")
 
@@ -65,13 +76,6 @@ def measure(kind, data, at):
     except (ValueError, struct.error):
         return 0
     return size if at + size <= len(data) else 0
-
-
-def parts_of(data, at):
-    try:
-        return unit_parts(data, at)
-    except (ValueError, struct.error):
-        return ()
 
 
 class Overlay:
@@ -139,32 +143,15 @@ def find_assets(overlay):
         near = [a for a, _ in overlay.taken if a > at] + [s for s in overlay.stops if s > at]
         return min([*near, end + -end % 4])
 
-    units = []
-    at = 0
-    while at < end:
-        parts = parts_of(data, at) if overlay.free(at, at + 12) else ()
-        if parts and overlay.free(at, at + parts[-1] + 4):
-            size = measure("unit", data, at)
-            if size:
-                claim(at, size, "unit", True)
-            else:
-                units.append(at)
-            at += parts[-1] + 4
-        else:
-            at += 4
-    for kind in ("pages", "tim", "model"):
+    for kind in ("unit", "pages", "tim", "model"):
         at = 0
         while at < end:
             size = measure(kind, data, at) if overlay.free(at, at + 12) else 0
-            inside = any(u <= at < u + parts_of(data, u)[-1] for u in units)
-            if size and not inside and overlay.free(at, at + size):
+            if size and overlay.free(at, at + size):
                 claim(at, size, kind, True)
                 at += size + -size % 4
             else:
                 at += 4
-    for at in units:
-        last = at + parts_of(data, at)[-1]
-        claim(at, next_thing(last) - at, "unit", False)
     for at in sorted(overlay.stops):
         if at >= end or at % 4 or not overlay.names(at) or not overlay.free(at, at + 4):
             continue
@@ -173,7 +160,8 @@ def find_assets(overlay):
             continue  # a function without a source
         for kind, pattern in (("shape", SHAPE), ("animation", ANIMATION)):
             if pattern.search(name):
-                claim(at, next_thing(at) - at, kind, False)
+                sized = kind in SIZES
+                claim(at, measure(kind, data, at) if sized else next_thing(at) - at, kind, sized)
                 break
     # A shape that nothing uses is as long as the used one next to it
     for at, size in list(left_over(overlay)):
@@ -291,7 +279,9 @@ def rows_of(module, versions, everyone):
 def definitions(module, assets):
     lines = []
     for asset in assets:
-        lines += [f"{TYPES[asset.kind][1]} {asset.name}[] = {{", f'#include "{module}/{asset.name}.inc"', "};", ""]
+        buffer = BUFFERS.get((module, asset.name))
+        length = f"{buffer // WIDTHS[TYPES[asset.kind][1]]:#x}" if buffer else ""
+        lines += [f"{TYPES[asset.kind][1]} {asset.name}[{length}] = {{", f'#include "{module}/{asset.name}.inc"', "};", ""]
     return lines[:-1]
 
 
@@ -336,6 +326,11 @@ def check(module, version, overlay, assets, rows):
     if listed != found or len({name for name, *_ in listed}) != len(listed):
         wrong = [pair for pair in zip(listed, found) if pair[0] != pair[1]]
         raise ValueError(f"{module} {version}: the rows lead elsewhere: {wrong[:3]}")
+    for asset in assets:
+        end = asset.at + BUFFERS.get((module, asset.name), asset.size)
+        behind = asset.at + asset.size
+        if end > behind and (any(overlay.data[behind:end]) or not overlay.free(behind, end)):
+            raise ValueError(f"{module} {version}: {asset.name} is not a buffer up to {end:#x}")
     spans = sorted(overlay.taken)
     for (_, end), (start, _) in zip(spans, spans[1:]):
         if start < end and any(a <= start < a + n for _, a, n in found):

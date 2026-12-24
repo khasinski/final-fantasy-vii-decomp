@@ -20,7 +20,7 @@ void MagicSelectPage(void) {
     }
 }
 
-// Turns the chip in the plane of the screen.
+// Turns the chip in the plane of the screen. The scale has no effect: RotMatrixYXZ writes over it.
 MATRIX* MagicSetChipMatrix(SVECTOR* pos, SVECTOR* rotation, s16 scale) {
     long flag;
     s16 i;

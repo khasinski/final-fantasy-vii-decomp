@@ -15,7 +15,7 @@ typedef struct {
     s16 startFrame; // of a block of ice: which one it is
     s16 frame;
     SVECTOR pos;      // of a block of ice: its rotation
-    SVECTOR velocity; // of a flash: its rotation
+    SVECTOR velocity; // of a flash: its rotation, of a block of ice: its spin
     MATRIX* matrix;
     s16 size;
     s16 shard; // the first of a block of ice

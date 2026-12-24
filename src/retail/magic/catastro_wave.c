@@ -158,7 +158,7 @@ void MagicPushWave(SVECTOR* pos) {
 // The piece of ground that the beam can push down. It shows the finished picture, taken from the video memory.
 void MagicUpdateRipple(void) {
     RECT screen = {0x380, 0, 0x80, 0x100};
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     SVECTOR unused; // the original reserves this space
 
     if (effect->frame == 0) {

@@ -7,7 +7,7 @@ extern MagicWork* g_MagicWaveWork;
 extern SpriteRenderDesc g_MagicWave;
 
 void MagicDrawWave(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
 
     RotMatrixYXZ(&g_MagicWaveAngles, &g_MagicWaveWork->matrix);
     g_MagicWaveWork->matrix.t[0] = 0;
@@ -32,8 +32,8 @@ void MagicDrawWave(void) {
 
 // Two a frame, out of a ring.
 void MagicAddWaves(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
-    MagicSpriteEffect* wave;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* wave;
     s32 count;
     s32 angle;
 

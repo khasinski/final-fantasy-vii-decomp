@@ -1,18 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut0.h"
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR rotA;
-    SVECTOR rotB;
-    s16 pad14[6];
-} Vahamut0Clouds;
-
 #define CLOUD_A_SPIN 0
 #define CLOUD_B_SPIN -4
 
-// Draws the two turning shells of clouds. They fade out while the planets are in view.
+// Draws the two turning shells of clouds. They are hidden for 90 frames and fade in again while the planets pass.
 void MagicDrawClouds(void) {
     Vahamut0Clouds* effect = (Vahamut0Clouds*)CURRENT_EFFECT;
     s32 frame = effect->frame;

@@ -10,8 +10,8 @@ typedef struct {
     SVECTOR pos;
     s16 radius;
     s16 width;
+    s16 bottom; // of the box, below pos
     s16 height;
-    s16 depth;
     s16 size;
     s16 pad16;
     s16 firstPuff;
@@ -60,7 +60,7 @@ DRAW_PUFFS(MagicDrawSmoke, g_MagicSmoke, 7)
     for (i = 0; i < count; i++) {                                                                                      \
         scale = rand() % range + smallest;                                                                             \
         g_MagicPuffs[index].vx = effect->pos.vx + rand() % effect->width - effect->radius;                             \
-        g_MagicPuffs[index].vy = effect->pos.vy - rand() % effect->depth + effect->height;                             \
+        g_MagicPuffs[index].vy = effect->pos.vy - rand() % effect->height + effect->bottom;                            \
         g_MagicPuffs[index].vz = effect->pos.vz + rand() % effect->width - effect->radius;                             \
         g_MagicPuffs[index].pad = (size * scale) >> 12;                                                                \
         index++;                                                                                                       \
@@ -122,9 +122,9 @@ void MagicBeginAnimation(void) {
     effect->radius = 0x9A0;
     effect->width = 0x1340;
     effect->size = 0x380;
-    effect->height = -(effect->pos.vy >> 1);
-    effect->depth = effect->height * 3;
-    effect->height <<= 1;
+    effect->bottom = -(effect->pos.vy >> 1);
+    effect->height = effect->bottom * 3;
+    effect->bottom <<= 1;
 }
 
 void MagicStart(s32 targets, s32 caster) {

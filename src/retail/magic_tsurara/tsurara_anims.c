@@ -24,3 +24,5 @@ static SPRITE_ANIM(1) s_ChipAnim1 = {
 SpriteRenderDesc g_MagicChip = {0, {128, 128, 128, SPRITE_POLY}};
 SpriteAnim* g_MagicChipFrames[2] = {(SpriteAnim*)&s_ChipAnim0, (SpriteAnim*)&s_ChipAnim1};
 SpriteRenderDesc g_MagicDrift = {(SpriteAnim*)&g_MagicDriftFrames, {128, 128, 128, SPRITE_POLY}};
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedDriftWord = 0;

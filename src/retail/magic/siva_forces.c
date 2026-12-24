@@ -79,7 +79,7 @@ void MagicDrawDot(SVECTOR* pos) {
     if (!(flag & GTE_CLIP_FLAGS)) {
         SetPolyF4(poly);
         setRGB0(poly, 255, 255, 255);
-        poly->code |= 2;
+        setSemiTrans(poly, 1);
         *(s32*)&poly->x1 = *(s32*)&poly->x0 + 2;
         *(s32*)&poly->x2 = *(s32*)&poly->x0 + 0x20000;
         *(s32*)&poly->x3 = *(s32*)&poly->x0 + 0x20002;

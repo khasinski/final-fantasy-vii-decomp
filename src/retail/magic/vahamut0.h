@@ -16,6 +16,15 @@ typedef struct {
     s16 spin;
 } Vahamut0Effect;
 
+// The view of the clouds and of the sequence that starts them: the rotations of the two shells.
+typedef struct {
+    s16 startFrame;
+    s16 frame;
+    SVECTOR rotA;
+    SVECTOR rotB;
+    s16 pad14[6];
+} Vahamut0Clouds;
+
 // How long the sky, the stars and the clouds of the scene in space are drawn
 #define SPACE_FRAMES 550
 

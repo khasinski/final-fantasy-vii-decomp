@@ -64,6 +64,7 @@ static s32 s_CdWaitFrames;
 static u32 s_LzsChunkSectors;
 #endif
 
+// Placed in cd.c to preserve original object layout.
 void SysSavemapReset(void) {
     s32 i;
     u8* bank;
@@ -73,8 +74,8 @@ void SysSavemapReset(void) {
     }
 
     for (i = 0; i < NUM_PARTY; i++) {
-        Savemap.partyID[i] = 0xFF;
-        Savemap.memory_bank_2[i + 9] = 0xFF;
+        Savemap.partyID[i] = CHAR_EMPTY;
+        Savemap.memory_bank_2[i + 9] = CHAR_EMPTY;
     }
 
     Savemap.phs_visibility_mask = 1; // Only Cloud is visible.

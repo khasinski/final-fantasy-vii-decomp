@@ -33,3 +33,5 @@ MATRIX g_MagicGridMat = {{{0x4000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x4000}}, {0, 0
 TimeDmgSpriteDesc g_MagicRingDesc = {(SpriteAnim*)&s_RingAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used
 s32 g_MagicRingRadius = 1000;
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedRingWord = 0;

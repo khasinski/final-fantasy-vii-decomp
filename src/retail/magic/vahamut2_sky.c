@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "vahamut2.h"
+#include "effect_prims.h"
 
 extern ModelRenderDesc g_MagicPlanetDesc;
 extern ModelRenderDesc g_MagicStarsDesc;
@@ -26,10 +27,10 @@ extern Vahamut2SkyWork* g_MagicSkyWork;
     SetFarColor(0, 0, 0);                                                                                              \
     DpqColor(&g_MagicSkyColor, fade, (CVECTOR*)&sky);                                                                  \
     DpqColor(&g_MagicHorizonColor, fade, (CVECTOR*)&horizon);                                                          \
-    COLOR_WORD(g_MagicSkyTiles[g_MagicSkyPage].r0) = (sky & 0xFFFFFF) | 0x60000000;                                    \
+    COLOR_WORD(g_MagicSkyTiles[g_MagicSkyPage].r0) = (sky & 0xFFFFFF) | (PRIM_TILE << 24);                             \
     COLOR_WORD(g_MagicSkyUpper[g_MagicSkyPage].r2) = COLOR_WORD(g_MagicSkyUpper[g_MagicSkyPage].r3) =                  \
         COLOR_WORD(g_MagicSkyLower[g_MagicSkyPage].r0) = COLOR_WORD(g_MagicSkyLower[g_MagicSkyPage].r1) =              \
-            (horizon & 0xFFFFFF) | 0x3A000000
+            (horizon & 0xFFFFFF) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24)
 
 // The planet drifts by in front of the stars, and darkens at the end.
 void MagicDrawPlanet(void) {
@@ -115,10 +116,10 @@ void MagicDrawSky(void) {
                 if (frame < 95) {
                     if (frame == 0) {
                         for (i = 0; i < 2; i++) {
-                            COLOR_WORD(g_MagicSkyTiles[i].r0) = COLOR_WORD(g_MagicSkyColor) | 0x60000000;
+                            COLOR_WORD(g_MagicSkyTiles[i].r0) = COLOR_WORD(g_MagicSkyColor) | (PRIM_TILE << 24);
                             COLOR_WORD(g_MagicSkyUpper[i].r2) = COLOR_WORD(g_MagicSkyUpper[i].r3) =
                                 COLOR_WORD(g_MagicSkyLower[i].r0) = COLOR_WORD(g_MagicSkyLower[i].r1) =
-                                    COLOR_WORD(g_MagicHorizonColor) | 0x3A000000;
+                                    COLOR_WORD(g_MagicHorizonColor) | ((PRIM_POLY_G4 | PRIM_TRANS) << 24);
                         }
                     }
                 } else {

@@ -9,3 +9,5 @@ extern s32 g_RakusekiHalfModel2[];
 VECTOR g_MagicHalfScale = {0x1800, 0x1800, 0x1800};
 ModelRenderDesc g_MagicHalf = {g_RakusekiPieceModel, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicHalfModels[2] = {g_RakusekiHalfModel, g_RakusekiHalfModel2};
+// No code of any release reads this word, so the type is a guess.
+s32 g_MagicUnusedHalfWord = 0;

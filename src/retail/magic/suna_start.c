@@ -29,7 +29,7 @@ void MagicUpdateAttack(void) {
         child->velocity.vy = 0;
         child->velocity.vz = (effect->velocity.vz - effect->pos.vz) / 20;
         child->angle = angle;
-        child->speed = 0;
+        child->width = 0;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCone)];
         child->pos.vx = effect->pos.vx;
         child->pos.vy = effect->pos.vy;
@@ -40,7 +40,7 @@ void MagicUpdateAttack(void) {
         distance.vz = effect->velocity.vz - effect->pos.vz;
         child->scale =
             (s16)SquareRoot0(distance.vx * distance.vx + distance.vz * distance.vz) * 0x1500 / 2800;
-        child->speed = 0;
+        child->width = 0;
     }
     if (effect->frame == 35) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {

@@ -6,6 +6,7 @@
 // Phoenix: a flame falls and waves run over the ground, pillars of fire bring the bird up, it bursts into sparks, and
 // a second bird passes through the sky over the targets.
 
+// The slot of all tasks: models, sprites and the sequence.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -14,9 +15,9 @@ typedef struct {
     s16 scale;
     s16 spin;
     s16 pad18[4];
-} MagicSpriteEffect;
+} MagicPhoenixEffect;
 
-extern MagicSpriteEffect g_BattleEffectSlots[];
+extern MagicPhoenixEffect g_BattleEffectSlots[];
 extern u_long g_MagicTextures[];
 extern MATRIX g_MagicLocal; // of the scene: at the bird, turned towards the targets
 extern MATRIX g_MagicView;  // the scene as the camera sees it

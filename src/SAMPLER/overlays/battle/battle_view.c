@@ -311,15 +311,17 @@ void BattleTileSheetInitPolys(u16* layout, POLY_FT4* poly, BattleTileSheet* shee
     u16 flags;
     u16 uv;
     u16 u, v;
+    u8 value;
 
     for (y = 0; y < sheet->cols - 1; y++) {
         for (x = 0; x < sheet->rows - 1; x++) {
-            // Pinned to match: gcc moves the constant out of the loop unless the loop is longer than this one
-            register s32 grey asm("$2");
-
-            setPolyFT4(poly);
-            grey = 0x80;
-            poly->r0 = poly->g0 = poly->b0 = grey;
+            // One variable for the three constants: gcc moves a color of its own out of the loop
+            value = 9;
+            setlen(poly, value);
+            value = 0x2C;
+            setcode(poly, value);
+            value = 0x80;
+            poly->r0 = poly->g0 = poly->b0 = value;
             flags = *tile++;
             if (flags & TILE_SEMI_TRANS) {
                 setSemiTrans(poly, 1);

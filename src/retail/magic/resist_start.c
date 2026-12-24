@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "resist.h"
+#include "rising_sparkle.h"
 
 extern u_long g_MagicTexture[];
 

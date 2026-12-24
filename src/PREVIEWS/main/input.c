@@ -2,6 +2,7 @@
 
 #include <game.h>
 #include "main/main_private.h"
+#include "main/cd.h"
 #include "main/sysmenu.h"
 #include <libetc.h>
 
@@ -208,7 +209,7 @@ static u16 TutorialFrameUpdate(void) {
 
     if (s_TutorialDelay != 0) {
         s_TutorialDelay -= 1;
-    } else if ((SysMenuGetMenuListState() == 0 || SysMenuGetMenuListState() == 1) && SystemCdromReadChain() == 0) {
+    } else if ((SysMenuGetMenuListState() == 0 || SysMenuGetMenuListState() == 1) && SystemCdromReadChain() == CDOP_IDLE) {
         input = TutorialDoNextEvent();
     }
     return input;

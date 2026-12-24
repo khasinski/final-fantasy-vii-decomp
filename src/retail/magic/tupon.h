@@ -7,14 +7,14 @@
 #define SKY_HEIGHT -20000
 #define SUMMON_DISTANCE 7000 // from the summon to the centre of its targets
 
-// The column of dust and wind around the caster: it starts, then all its pieces spread out and fade together.
+// The column of dust and wind where the summon appears: it starts, then all its pieces spread out and fade together.
 #define COLUMN_FRAMES 90
 #define COLUMN_FADE_FRAMES 10
 #define COLUMN_GROW_FRAMES 60
 
 #define PARTICLE_COUNT 300
 
-// Entry of the effect's own list of particles.
+// Entry of the effect's own list of particles: TuponEffect without the last four bytes.
 typedef struct {
     s16 startFrame; // index of a model or a unit, EFFECT_DONE = free
     s16 frame;
@@ -26,13 +26,15 @@ typedef struct {
     u8 pad17;
     s16 scale;
     u16 uvOffset; // place in the ground texture
-} MagicSubSlot28;
+} TuponParticle;
 
+// The slot of all tasks but the white fade.
 typedef struct {
-    s16 startFrame;
+    s16 startFrame; // index of a model or a unit; for the dust and the rings the frame of the spawner, so that they
+                    // all end together
     s16 frame;
     SVECTOR pos;
-    SVECTOR velocity;
+    SVECTOR velocity; // for a rock its whole way, for a ring its rotation, for the flares the place of the second one
     u8 rotX;
     u8 rotY;
     u8 rotZ;
@@ -84,7 +86,7 @@ static inline s32 TuponEaseOut(s32 t, s32 count) {
     return t;
 }
 
-extern MagicSubSlot28 g_MagicSubSlots300[PARTICLE_COUNT];
+extern TuponParticle g_MagicSubSlots300[PARTICLE_COUNT];
 extern void (*g_MagicSubFuncs300[PARTICLE_COUNT])(void*);
 extern TuponFadeEffect* g_MagicFadeSlot;
 extern TILE g_MagicFadeTiles[2];
@@ -114,7 +116,7 @@ extern MATRIX g_MagicPlace;   // of the summon
 extern SVECTOR g_MagicAngles; // way the summon faces
 extern u_long g_MagicTextures[]; // later the buffer for the second file and for ordering tables
 
-MagicSubSlot28* MagicSubAlloc300(void (*fn)(void*));
+TuponParticle* MagicSubAlloc300(void (*fn)(void*));
 MATRIX* MagicSetSpriteMatrix(SVECTOR* pos, s32 scale, s32 depthBias);
 void MagicResetSubFuncs300(void);
 void MagicUpdateParticles(void);

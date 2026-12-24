@@ -18,7 +18,7 @@ void MagicDrawBlot(void) {
     }
 }
 
-// Grows on the target and throws blots about.
+// Grows on the target, throws blots about and shrinks again.
 void MagicDrawSplash(void) {
     MagicInkEffect* effect = CURRENT_EFFECT;
     MagicInkEffect* child;

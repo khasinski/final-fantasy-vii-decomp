@@ -81,6 +81,9 @@ void MagicDrawFlash(void) {
     effect->frame++;
 }
 
+#define DARKEN_LENGTH 10
+
+// The stage, the sounds and the cuts. From the wait on, the phases are as long as those of MagicUpdateRide.
 void MagicUpdateAttack(void) {
     MagicOdinEffect* effect = CURRENT_EFFECT;
     MagicOdinEffect* child;
@@ -91,18 +94,18 @@ void MagicUpdateAttack(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < 10) {
+    if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
             g_BattleStageFarColor.r = 0;
             g_BattleStageFarColor.g = 0;
             g_BattleStageFarColor.b = 0;
-            BattleFixedPointRampUpdateInit(0x1000, 10);
+            BattleFixedPointRampUpdateInit(0x1000, DARKEN_LENGTH);
             BattleEnqueueStoreImage(&g_MagicPictureFrom, g_MagicPicture);
         }
-        if (frame == 9) {
+        if (frame == DARKEN_LENGTH - 1) {
             g_BattleStageHideFlags |= STAGE_HIDE_SCENE | STAGE_HIDE_RAIN;
         }
-    } else if ((frame -= 10) < 50) {
+    } else if ((frame -= DARKEN_LENGTH) < 50) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
             child->pos.vx = 0;
@@ -124,14 +127,14 @@ void MagicUpdateAttack(void) {
             child->pos.vz = -904;
         }
     } else if ((frame -= 40) < 20) {
-    } else if ((frame -= 20) < 25) {
+    } else if ((frame -= 20) < WAIT_LENGTH) {
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);
         }
-    } else if ((frame -= 25) < 35) {
+    } else if ((frame -= WAIT_LENGTH) < DESCENT_LENGTH) {
         if (frame == 0) {
-            g_BattleStageHideFlags &= 0xF0;
-            BattleFixedPointRampUpdateInit(0, 35);
+            g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
+            BattleFixedPointRampUpdateInit(0, DESCENT_LENGTH);
             BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
         }
         if (frame == 5) {
@@ -139,34 +142,34 @@ void MagicUpdateAttack(void) {
             g_MagicPictureTo.y += g_MagicPictureTo.h;
             BattleEnqueueLoadImage(&g_MagicPictureTo, g_MagicPicture);
         }
-    } else if ((frame -= 35) < 25) {
+    } else if ((frame -= DESCENT_LENGTH) < RUN_LENGTH) {
         if (frame == 18) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();
         }
-        if (frame == 24) {
+        if (frame == RUN_LENGTH - 1) {
             MagicToggleTargets();
         }
         if (frame == 10) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
-    } else if ((frame -= 25) < 15) {
+    } else if ((frame -= RUN_LENGTH) < STROKE_LENGTH) {
         if (frame == 8) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();
         }
-        if (frame == 14) {
+        if (frame == STROKE_LENGTH - 1) {
             MagicToggleTargets();
         }
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
-    } else if ((frame -= 15) < 15) {
+    } else if ((frame -= STROKE_LENGTH) < STROKE_LENGTH) {
         if (frame == 8) {
             BattleEffectRegister(MagicDrawFlash);
             MagicToggleTargets();
         }
-        if (frame == 14) {
+        if (frame == STROKE_LENGTH - 1) {
             g_BattleStageFarColor.r = 0;
             g_BattleStageFarColor.g = 0;
             g_BattleStageFarColor.b = 0;
@@ -178,13 +181,13 @@ void MagicUpdateAttack(void) {
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
         }
-    } else if ((frame -= 15) < 0) {
+    } else if ((frame -= STROKE_LENGTH) < 0) {
         // never: every shorter time belongs to an act above
     } else if (frame < g_MagicCutLength) {
         if (frame == g_MagicCutLength - 1) {
             g_BattleStageFade = 0;
         }
-    } else if ((frame -= g_MagicCutLength) < 15) {
+    } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
         if (frame == 0) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x24A, 0x24B, 0x24C);
         }

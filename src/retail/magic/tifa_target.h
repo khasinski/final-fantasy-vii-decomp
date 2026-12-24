@@ -8,19 +8,6 @@
 
 #define MODEL_LIFTED (BATTLE_MODEL_NO_CURSOR | BATTLE_MODEL_NO_SHADOW)
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 rotStep;
-    s16 pad0E;
-    s16 riseSpeed;
-    s16 fallSpeed;
-    s16 target;
-    s16 pad16[5];
-} TifaTargetEffect;
-
-extern TifaTargetEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicTargetHomeRot;
 extern u8 g_MagicTargetFlags;
 extern SVECTOR g_MagicTargetMove; // pad: the target falls over the other way; Final Heaven has its height in vy

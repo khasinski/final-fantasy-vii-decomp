@@ -53,7 +53,7 @@ void MagicDrawStone(void) {
     }
 }
 
-// Spreads from the ground up and throws stones, rocks and hits around.
+// One shell spreads around the blast and another over the ground; stones, rocks and hits come with them.
 void MagicDrawWave(void) {
     MATRIX view;
     MATRIX matrix;

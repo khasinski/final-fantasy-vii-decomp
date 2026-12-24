@@ -1,29 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "effect.h"
-#include "page_task.h"
+#include "smoke.h"
 
 #define PUFF_COUNT 444
+#define PUFFS_PER_FRAME 4
 
-// The pad of a puff is its scale.
-// Of the attack: the box the puffs rise in. Each frame draws 4 puffs of the pool.
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    s16 radius;
-    s16 width;
-    s16 rise;
-    s16 height;
-    s16 scale;
-    s16 pad16;
-    s16 target; // of a page of puffs: its first
-    s16 pad1A[3];
-} MagicSmokeEffect;
-
-extern MagicSmokeEffect g_BattleEffectSlots[];
-extern SpriteRenderDesc g_MagicPuff;
-extern s32 g_MagicNextPuff;
-extern SVECTOR g_MagicPuffs[PUFF_COUNT];
+extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale
 extern u_long g_MagicTexture[];
 
 void MagicDrawPuffs(void) {
@@ -32,8 +13,8 @@ void MagicDrawPuffs(void) {
     s32 i;
 
     g_MagicPuff.frameIndex = effect->frame;
-    puff = effect->target;
-    for (i = 0; i < 4; i++) {
+    puff = effect->u.firstPuff;
+    for (i = 0; i < PUFFS_PER_FRAME; i++) {
         BattleSetBillboardMatrix(&g_MagicPuffs[puff], g_MagicPuffs[puff].pad, -(g_MagicPuffs[puff].pad >> 2));
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
         if (++puff >= PUFF_COUNT) {
@@ -62,8 +43,8 @@ void MagicUpdateSmoke(void) {
     if (effect->frame >= 2 && effect->frame < 28) {
         puff = g_MagicNextPuff;
         puffs = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuffs)];
-        puffs->target = puff;
-        for (i = 0; i < 4; i++) {
+        puffs->u.firstPuff = puff;
+        for (i = 0; i < PUFFS_PER_FRAME; i++) {
             scale = rand() % 4096 + 2048;
             g_MagicPuffs[puff].vx = effect->pos.vx + rand() % effect->width - effect->radius;
             g_MagicPuffs[puff].vy = -(rand() % effect->rise);
@@ -76,7 +57,7 @@ void MagicUpdateSmoke(void) {
         g_MagicNextPuff = puff;
     }
     if (effect->frame == 12) {
-        BattleQueueTargetImpact(effect->target);
+        BattleQueueTargetImpact(effect->u.target);
     }
     if (effect->frame >= 40) {
         effect->startFrame = EFFECT_DONE;
@@ -97,7 +78,7 @@ void MagicSpawnSmoke(s32 target, s32 caster) {
     effect->width = radius * 2;
     effect->rise = -(effect->pos.vy << 1);
     effect->scale = (radius << 12) / 450;
-    effect->target = target;
+    effect->u.target = target;
 }
 
 void MagicStart(s32 targets, s32 caster) {

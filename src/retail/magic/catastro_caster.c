@@ -16,7 +16,7 @@ void MagicAddSparkles(void);
 
 // The caster jumps out of the picture, hides there and falls back at the end.
 void MagicMoveCaster(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     if (!g_BattlePaused) {
@@ -48,7 +48,7 @@ void MagicMoveCaster(void) {
 
 // Whitens the whole screen, and gives the stage its light back while nothing can be seen.
 void MagicFadeStage(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {

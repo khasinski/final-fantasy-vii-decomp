@@ -147,7 +147,7 @@ void MagicUpdateSequence(void) {
     }
 }
 
-// Looks from the side of the caster at the middle of the targets.
+// Places the scene 7000 before the middle of the targets, on the side of the caster.
 void MagicStart(s32 targets, s32 caster) {
     SVECTOR center;
     s32 i;

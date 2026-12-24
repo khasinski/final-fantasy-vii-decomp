@@ -1,9 +1,60 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lamu.h"
 
-#define ORIGIN ((SVECTOR*)0x1F800000)
-#define PLACED ((VECTOR*)0x1F800008)
-#define MATRIX_WORK ((MATRIX*)0x1F800000)
+// What the functions keep in the scratchpad.
+typedef union {
+    MATRIX matrix;
+    struct {
+        SVECTOR pos;
+        VECTOR placed; // the same point in the scene
+    } point;
+    struct {
+        MATRIX matrix;
+        SVECTOR rotation;
+        VECTOR scale;
+    } stone;
+    struct {
+        MATRIX matrix;
+        SVECTOR pos;
+        VECTOR placed;
+    } ground;
+    struct {
+        SVECTOR pos;
+        s32 middle; // on the screen
+        s32 edge;
+    } disc;
+    struct {
+        MATRIX matrix;
+        VECTOR scale;
+        SVECTOR pos;
+    } corona;
+} LamuWork;
+
+#define WORK ((LamuWork*)0x1F800000)
+
+// Phases of the attack, in frames. MagicUpdateAttack walks through them.
+#define DARKEN_LENGTH 4
+#define FIRST_ARC_LENGTH 15
+#define PAUSE_LENGTH 5
+#define ARCS_LENGTH 10
+#define QUAKE_LENGTH 10 // the ground opens; the shaking gets weaker in two steps
+#define WEAK_QUAKE_LENGTH 45
+#define END_QUAKE_LENGTH 15
+#define SUMMON_LENGTH 50
+#define RAISE_STAFF_LENGTH 30
+#define DISCHARGE_LENGTH 10
+#define CORONAS_LENGTH 15
+#define TARGETS_SHAKE_LENGTH 30
+#define HIT_LENGTH 20
+
+#define ARC_SPAWN_FRAMES 157
+#define ORB_FRAMES 5
+#define DISCHARGE_GROW_FRAMES 10
+#define DISCHARGE_FADE_FRAMES 5
+#define CORONA_GROW_FRAMES 2
+#define CORONA_STAY_FRAMES 38
+#define CORONA_FADE_FRAMES 5
+#define HIT_FADE_FRAMES 20
 
 #define GROUND_VERTEX_COUNT 136
 #define DISC_SEGMENTS 16
@@ -86,16 +137,16 @@ void MagicDrawGlint(void) {
 void MagicDrawArc(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
 
-    RotMatrixYXZ(&effect->velocity, MATRIX_WORK);
-    MATRIX_WORK->t[0] = g_MagicSource->vx;
-    MATRIX_WORK->t[1] = g_MagicSource->vy;
-    MATRIX_WORK->t[2] = g_MagicSource->vz;
-    CompMatrix(&g_MagicScene, MATRIX_WORK, MATRIX_WORK);
-    CompMatrix(&g_BattleWorldView, MATRIX_WORK, MATRIX_WORK);
-    BattleMatrixOrthonormalize(MATRIX_WORK);
-    ScaleMatrix(MATRIX_WORK, &g_MagicArcScale);
-    SetRotMatrix(MATRIX_WORK);
-    SetTransMatrix(MATRIX_WORK);
+    RotMatrixYXZ(&effect->velocity, &WORK->matrix);
+    WORK->matrix.t[0] = g_MagicSource->vx;
+    WORK->matrix.t[1] = g_MagicSource->vy;
+    WORK->matrix.t[2] = g_MagicSource->vz;
+    CompMatrix(&g_MagicScene, &WORK->matrix, &WORK->matrix);
+    CompMatrix(&g_BattleWorldView, &WORK->matrix, &WORK->matrix);
+    BattleMatrixOrthonormalize(&WORK->matrix);
+    ScaleMatrix(&WORK->matrix, &g_MagicArcScale);
+    SetRotMatrix(&WORK->matrix);
+    SetTransMatrix(&WORK->matrix);
     g_MagicArc.frameIndex = 3 - (effect->frame & 3);
     g_BattlePrim = MagicAddArc(&g_MagicArc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -105,12 +156,25 @@ void MagicDrawArc(void) {
     }
 }
 
+// A glint somewhere around the place where the lightning comes from. A macro: an inline function gives other code.
+#define SPAWN_GLINT(glint, pos, placed, flag)                                                                          \
+    glint = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];                                                \
+    pos->vx = g_MagicSource->vx + rand() % 100 - 50;                                                                   \
+    pos->vy = g_MagicSource->vy;                                                                                       \
+    pos->vz = g_MagicSource->vz + rand() % 100 - 50;                                                                   \
+    SetRotMatrix(&g_MagicScene);                                                                                       \
+    SetTransMatrix(&g_MagicScene);                                                                                     \
+    RotTrans(pos, placed, &flag);                                                                                      \
+    glint->pos.vx = placed->vx;                                                                                        \
+    glint->pos.vy = placed->vy;                                                                                        \
+    glint->pos.vz = placed->vz
+
 // An arc in every frame, tilted at random by up to 45 degrees, and a glint near by every fourth frame.
 void MagicSpawnArcs(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
-    SVECTOR* pos = ORIGIN;
-    VECTOR* placed = PLACED;
+    SVECTOR* pos = &WORK->point.pos;
+    VECTOR* placed = &WORK->point.placed;
     s32 flag;
 
     if (g_BattlePaused) {
@@ -123,27 +187,18 @@ void MagicSpawnArcs(void) {
     child->velocity.vz = (rand() & 0x3FF) - 0x200;
     child->frame = 3;
     if ((effect->frame & 3) == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
-        pos->vx = g_MagicSource->vx + rand() % 100 - 50;
-        pos->vy = g_MagicSource->vy;
-        pos->vz = g_MagicSource->vz + rand() % 100 - 50;
-        SetRotMatrix(&g_MagicScene);
-        SetTransMatrix(&g_MagicScene);
-        RotTrans(pos, placed, &flag);
-        child->pos.vx = placed->vx;
-        child->pos.vy = placed->vy;
-        child->pos.vz = placed->vz;
+        SPAWN_GLINT(child, pos, placed, flag);
     }
-    if (++effect->frame >= 157) {
+    if (++effect->frame >= ARC_SPAWN_FRAMES) {
         effect->startFrame = EFFECT_DONE;
     }
 }
 
 void MagicDrawStone(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = MATRIX_WORK;
-    SVECTOR* rotation = (SVECTOR*)0x1F800020;
-    VECTOR* scale = (VECTOR*)0x1F800028;
+    MATRIX* matrix = &WORK->matrix;
+    SVECTOR* rotation = &WORK->stone.rotation;
+    VECTOR* scale = &WORK->stone.scale;
     s32 frame = effect->frame;
 
     if (frame < 8) {
@@ -219,17 +274,17 @@ void MagicAddSteps(SVECTOR* vertices, SVECTOR* steps) {
 void MagicUpdateGround(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
     MagicLamuEffect* child;
-    SVECTOR* pos = (SVECTOR*)0x1F800020;
-    VECTOR* placed = (VECTOR*)0x1F800028;
+    SVECTOR* pos = &WORK->ground.pos;
+    VECTOR* placed = &WORK->ground.placed;
     SVECTOR* vertex;
     s32 flag;
     s32 n; // speed of a stone, or the angle of a spark
     s32 i;
 
-    CompMatrix(&g_MagicScene, &g_MagicGroundMatrix, MATRIX_WORK);
-    CompMatrix(&g_BattleWorldView, MATRIX_WORK, MATRIX_WORK);
-    SetRotMatrix(MATRIX_WORK);
-    SetTransMatrix(MATRIX_WORK);
+    CompMatrix(&g_MagicScene, &g_MagicGroundMatrix, &WORK->matrix);
+    CompMatrix(&g_BattleWorldView, &WORK->matrix, &WORK->matrix);
+    SetRotMatrix(&WORK->matrix);
+    SetTransMatrix(&WORK->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim);
     if (g_BattlePaused) {
         return;
@@ -285,9 +340,9 @@ void MagicUpdateGround(void) {
 
 // A disc that fades from the colour in the middle to nothing.
 void MagicAddDisc(s32 color) {
-    SVECTOR* pos = ORIGIN;
-    s32* middle = (s32*)0x1F800008;
-    s32* edge = (s32*)0x1F80000C;
+    SVECTOR* pos = &WORK->disc.pos;
+    s32* middle = &WORK->disc.middle;
+    s32* edge = &WORK->disc.edge;
     POLY_G3* poly;
     s32 p;
     s32 flag;
@@ -303,7 +358,7 @@ void MagicAddDisc(s32 color) {
     poly = g_BattlePrim;
     for (i = 0; i < DISC_SEGMENTS; i++, poly++) {
         angle += 0x1000 / DISC_SEGMENTS;
-        *(s32*)poly = 0x6000000;
+        poly->tag = 6 << 24;
         *(s32*)&poly->r0 = color;
         *(s32*)&poly->r1 = *(s32*)&poly->r2 = 0;
         *(s32*)&poly->x0 = *middle;
@@ -322,8 +377,8 @@ void MagicDrawOrb(void) {
     s32 frame = effect->frame;
     s32 size;
 
-    if (frame < 5) {
-        size = (frame << 11) / 5;
+    if (frame < ORB_FRAMES) {
+        size = (frame << 11) / ORB_FRAMES;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -345,12 +400,12 @@ void MagicDrawDischarge(void) {
     s32 red;
     s32 green;
 
-    if (frame < 10) {
-        color = 0x3200FFFF;
+    if (frame < DISCHARGE_GROW_FRAMES) {
+        color = 0x3200FFFF; // POLY_G3, semi-transparent; yellow
         size = (frame << 11) / 5;
-    } else if ((frame -= 10) < 5) {
+    } else if ((frame -= DISCHARGE_GROW_FRAMES) < DISCHARGE_FADE_FRAMES) {
         size = 0x2000;
-        color = frame * -255 / 5 + 255;
+        color = frame * -255 / DISCHARGE_FADE_FRAMES + 255;
         green = color << 8;
         red = color | 0x32000000;
         color = green | red;
@@ -367,21 +422,22 @@ void MagicDrawDischarge(void) {
 
 void MagicDrawCorona(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
-    MATRIX* matrix = MATRIX_WORK;
-    VECTOR* scale = (VECTOR*)0x1F800020;
-    SVECTOR* pos = (SVECTOR*)0x1F800030;
+    MATRIX* matrix = &WORK->matrix;
+    VECTOR* scale = &WORK->corona.scale;
+    SVECTOR* pos = &WORK->corona.pos;
     s32 frame = effect->frame;
     s32 flag;
 
-    if (frame < 2) {
+    if (frame < CORONA_GROW_FRAMES) {
         scale->vx = scale->vy = scale->vz = frame * 0x3800;
         g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b = 128;
-    } else if ((frame -= 2) < 38) {
+    } else if ((frame -= CORONA_GROW_FRAMES) < CORONA_STAY_FRAMES) {
         scale->vx = scale->vy = scale->vz = 0x7000;
         g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b = 128;
-    } else if ((frame -= 38) < 5) {
+    } else if ((frame -= CORONA_STAY_FRAMES) < CORONA_FADE_FRAMES) {
         scale->vx = scale->vy = scale->vz = 0x7000;
-        g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b = frame * -128 / 5 + 128;
+        g_MagicCorona.color.r = g_MagicCorona.color.g = g_MagicCorona.color.b =
+            frame * -128 / CORONA_FADE_FRAMES + 128;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -440,8 +496,8 @@ void MagicDrawHit(void) {
 
     if (frame < 0) {
         g_MagicHit.color.r = g_MagicHit.color.g = g_MagicHit.color.b = 128;
-    } else if (frame < 20) {
-        g_MagicHit.color.r = g_MagicHit.color.g = g_MagicHit.color.b = frame * -128 / 20 + 128;
+    } else if (frame < HIT_FADE_FRAMES) {
+        g_MagicHit.color.r = g_MagicHit.color.g = g_MagicHit.color.b = frame * -128 / HIT_FADE_FRAMES + 128;
     } else {
         effect->startFrame = EFFECT_DONE;
         return;
@@ -500,7 +556,7 @@ void MagicFollowStaff(void) {
     MATRIX matrix;
     s32 flag;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView, &g_BattleModels[SUMMON_ACTOR].boneTransforms[STAFF_PART].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
@@ -558,60 +614,51 @@ void MagicUpdateAttack(void) {
     if (g_BattlePaused) {
         return;
     }
-    pos = ORIGIN;
-    placed = PLACED;
+    pos = &WORK->point.pos;
+    placed = &WORK->point.placed;
     frame = effect->frame;
-    if (frame < 4) {
+    if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
-            BattleFixedPointRampUpdateInit(0x800, 4);
+            BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
             g_BattleStageFarColor.r = 0;
             g_BattleStageFarColor.g = 0;
             g_BattleStageFarColor.b = 0;
         }
-    } else if ((frame -= 4) < 15) {
+    } else if ((frame -= DARKEN_LENGTH) < FIRST_ARC_LENGTH) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawArc)];
-            child->frame = 15;
+            child->frame = FIRST_ARC_LENGTH;
             child->pos.vx = child->pos.vy = child->pos.vz = 0;
             child->velocity.vx = child->velocity.vy = child->velocity.vz = 0;
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x13A, 0x13B, 0x13C);
         }
         if ((frame & 3) == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
-            pos->vx = g_MagicSource->vx + rand() % 100 - 50;
-            pos->vy = g_MagicSource->vy;
-            pos->vz = g_MagicSource->vz + rand() % 100 - 50;
-            SetRotMatrix(&g_MagicScene);
-            SetTransMatrix(&g_MagicScene);
-            RotTrans(pos, placed, &flag);
-            child->pos.vx = placed->vx;
-            child->pos.vy = placed->vy;
-            child->pos.vz = placed->vz;
+            SPAWN_GLINT(child, pos, placed, flag);
         }
-    } else if ((frame -= 15) < 5) {
-    } else if ((frame -= 5) < 10) {
+    } else if ((frame -= FIRST_ARC_LENGTH) < PAUSE_LENGTH) {
+    } else if ((frame -= PAUSE_LENGTH) < ARCS_LENGTH) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnArcs);
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x13D, 0x13E, 0x13F);
         }
-    } else if ((frame -= 10) < 10) {
+    } else if ((frame -= ARCS_LENGTH) < QUAKE_LENGTH) {
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGround)];
             child->startFrame = 0;
             MagicSetShake(50);
         }
-    } else if ((frame -= 10) < 45) {
+    } else if ((frame -= QUAKE_LENGTH) < WEAK_QUAKE_LENGTH) {
         if (frame == 0) {
             MagicSetShake(30);
         }
-    } else if ((frame -= 45) < 15) {
+    } else if ((frame -= WEAK_QUAKE_LENGTH) < END_QUAKE_LENGTH) {
         if (frame == 0) {
             MagicSetShake(10);
         }
-        if (frame == 14) {
+        if (frame == END_QUAKE_LENGTH - 1) {
             BattleFixedPointRampInit(1);
         }
-    } else if ((frame -= 15) < 50) {
+    } else if ((frame -= END_QUAKE_LENGTH) < SUMMON_LENGTH) {
         if (frame == 0) {
             MagicSetShake(0);
             BattleFixedPointRampReconfigure(10);
@@ -625,12 +672,12 @@ void MagicUpdateAttack(void) {
         if (frame == 10) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x143, 0x144, 0x145);
         }
-    } else if ((frame -= 50) < 30) {
+    } else if ((frame -= SUMMON_LENGTH) < RAISE_STAFF_LENGTH) {
         if (frame == 0) {
             g_MagicSource = &g_MagicStaff;
         }
         MagicFollowStaff();
-    } else if ((frame -= 30) < 10) {
+    } else if ((frame -= RAISE_STAFF_LENGTH) < DISCHARGE_LENGTH) {
         MagicFollowStaff();
         if (frame == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
@@ -649,17 +696,17 @@ void MagicUpdateAttack(void) {
             child->pos.vz = placed->vz;
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x146, 0x147, 0x148);
         }
-    } else if ((frame -= 10) < 15) {
+    } else if ((frame -= DISCHARGE_LENGTH) < CORONAS_LENGTH) {
         if (frame == 0) {
             BattleEffectRegister(MagicSpawnCoronas);
             BattleEffectRegister(MagicSpawnFlashes);
         }
-    } else if ((frame -= 15) < 30) {
+    } else if ((frame -= CORONAS_LENGTH) < TARGETS_SHAKE_LENGTH) {
         if (frame == 0) {
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
             MagicSetTargetShake(50);
         }
-    } else if ((frame -= 30) < 20) {
+    } else if ((frame -= TARGETS_SHAKE_LENGTH) < HIT_LENGTH) {
         if (frame == 0) {
             MagicSetTargetShake(0);
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -672,7 +719,7 @@ void MagicUpdateAttack(void) {
             }
         }
     } else {
-        BattleFixedPointRampUpdateInit(0, 4);
+        BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
         g_BattleStageHideFlags = 0;
         effect->startFrame = EFFECT_DONE;
     }
@@ -680,7 +727,7 @@ void MagicUpdateAttack(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    SVECTOR* center = ORIGIN;
+    SVECTOR* center = &WORK->point.pos;
     s32 i;
 
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);

@@ -1,6 +1,7 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
 #include "model_prims.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
 // The faces of the engine's models. They address vertices by byte offset into the pool.
@@ -37,10 +38,10 @@ typedef struct {
     SVECTOR middle;
 } ShardWork;
 
-// Both functions link their primitives behind the entry that the wanted one points to.
 extern ShardWork* g_MagicShardWork; // in the scratchpad
 
-// Draws a block of ice, without the faces that look away.
+// Draws a block of ice, without the faces that look away. Like MagicAddShards, it links the primitives behind the
+// entry that the wanted one points to.
 void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
     s32 flag;
     s32 opz;
@@ -72,7 +73,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
             gte_stopz(&opz);
             if (opz > 0) {
                 gte_avsz3();
-                ft3->tag = 0x7000000;
+                ft3->tag = PRIM_LENGTH(7);
                 gte_stotz(&otz);
                 addPrim(ot[otz >> (14 - otLen)], ft3);
                 gte_stsxy3(&ft3->x0, &ft3->x1, &ft3->x2);
@@ -109,7 +110,7 @@ void* MagicAddIce(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim) {
                 gte_stsxy(&ft4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                ft4->tag = 0x9000000;
+                ft4->tag = PRIM_LENGTH(9);
                 addPrim(ot[otz >> (14 - otLen)], ft4);
                 *(u32*)&ft4->r0 = face.quad->color;
                 *(u32*)&ft4->u0 = face.quad->uv0;
@@ -167,16 +168,16 @@ void* MagicAddShards(ModelRenderDesc* desc, u_long** ot, s32 otLen, void* prim, 
         gte_stflg(&flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            poly->tag = 0x7000000;
+            poly->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
             addPrim(ot[otz >> (14 - otLen)], poly);
             gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
-            poly->tpage = face.triangle->tpage | 0x20;
+            poly->tpage = face.triangle->tpage | BLEND_ADD;
             gte_ldrgb(&face.triangle->color);
             gte_lddp(desc->color);
             gte_dpcs();
             gte_strgb(&poly->r0);
-            poly->code = 0x26;
+            poly->code = MODEL_FT3_CODE | PRIM_TRANS;
             *(u32*)&poly->u0 = face.triangle->uv0;
             *(u16*)&poly->u1 = face.triangle->uv1;
             *(u16*)&poly->u2 = face.triangle->uv2;

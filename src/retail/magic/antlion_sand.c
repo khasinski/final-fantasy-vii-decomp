@@ -5,19 +5,11 @@
 #define GRAIN_FADE_FRAMES 5
 #define GRAIN_RATE 0x300 // 0x100 for each grain in a frame
 
-typedef struct {
-    s16 startFrame;
-    s16 frame;
-    SVECTOR pos;
-    SVECTOR speed;
-    s16 pad14[6];
-} AntlionSandEffect;
+extern AntlionEffect g_BattleEffectSlots[];
 
-extern AntlionSandEffect g_BattleEffectSlots[];
-
-// A grain of sand that jumps up and is carried around the middle of the pit.
+// A grain of sand that jumps up and is carried around the middle of the pit. Its rot is its speed.
 void MagicDrawSandParticle(void) {
-    AntlionSandEffect* effect = CURRENT_EFFECT;
+    AntlionEffect* effect = CURRENT_EFFECT;
     POLY_F4* poly = (POLY_F4*)g_BattlePrim;
     s32 frame = effect->frame;
     u16 x;
@@ -56,17 +48,17 @@ void MagicDrawSandParticle(void) {
         g_MagicSandWork->rot.vz = 0;
         RotMatrix(&g_MagicSandWork->rot, &g_MagicSandWork->mat);
         g_MagicSandWork->rot.vx = effect->pos.vx;
-        g_MagicSandWork->rot.vy = effect->pos.vy + effect->speed.vy;
+        g_MagicSandWork->rot.vy = effect->pos.vy + effect->rot.vy;
         g_MagicSandWork->rot.vz = effect->pos.vz;
         ApplyMatrixSV(&g_MagicSandWork->mat, &g_MagicSandWork->rot, &effect->pos);
-        effect->speed.vy = (effect->speed.vy * 7) >> 3;
+        effect->rot.vy = (effect->rot.vy * 7) >> 3;
     }
 }
 
 // Throws up to three grains in a frame, wherever the pit is already open.
 void MagicSpawnSandParticles(void) {
-    AntlionSandEffect* effect = CURRENT_EFFECT;
-    AntlionSandEffect* sand;
+    AntlionEffect* effect = CURRENT_EFFECT;
+    AntlionEffect* sand;
     s32 frame;
     s32 time;
     s32 rate;
@@ -104,7 +96,7 @@ void MagicSpawnSandParticles(void) {
         sand->pos.vx = (rsin(angle) * distance) >> 12;
         sand->pos.vz = (rcos(angle) * distance) >> 12;
         sand->pos.vy = MagicGetPitHeight(&sand->pos);
-        sand->speed.vy = -(rand() % 100 + 200);
+        sand->rot.vy = -(rand() % 100 + 200);
     }
     effect->frame++;
 }

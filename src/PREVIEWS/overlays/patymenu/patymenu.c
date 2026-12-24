@@ -3,20 +3,11 @@
 
 // The portraits on the developers' drive, no longer used
 char* g_PatyPortraitFiles[14] = {
-    "x:\\master\\menu\\data\\cloud.tim",
-    "x:\\master\\menu\\data\\barre.tim",
-    "x:\\master\\menu\\data\\tifa.tim",
-    "x:\\master\\menu\\data\\earith.tim",
-    "x:\\master\\menu\\data\\red.tim",
-    "x:\\master\\menu\\data\\yufi.tim",
-    "x:\\master\\menu\\data\\ketc.tim",
-    "x:\\master\\menu\\data\\bins.tim",
-    "x:\\master\\menu\\data\\cido.tim",
-    "x:\\master\\menu\\data\\pcloud.tim",
-    "x:\\master\\menu\\data\\pcefi.tim",
-    "x:\\master\\menu\\data\\aya.tim",
-    "x:\\master\\menu\\data\\aya.tim",
-    "x:\\master\\menu\\data\\choco.tim",
+    "x:\\master\\menu\\data\\cloud.tim",  "x:\\master\\menu\\data\\barre.tim", "x:\\master\\menu\\data\\tifa.tim",
+    "x:\\master\\menu\\data\\earith.tim", "x:\\master\\menu\\data\\red.tim",   "x:\\master\\menu\\data\\yufi.tim",
+    "x:\\master\\menu\\data\\ketc.tim",   "x:\\master\\menu\\data\\bins.tim",  "x:\\master\\menu\\data\\cido.tim",
+    "x:\\master\\menu\\data\\pcloud.tim", "x:\\master\\menu\\data\\pcefi.tim", "x:\\master\\menu\\data\\aya.tim",
+    "x:\\master\\menu\\data\\aya.tim",    "x:\\master\\menu\\data\\choco.tim",
 };
 s32 g_PatyCursor; // selected party slot
 u8 g_PatyBuffer[4916];
@@ -56,9 +47,9 @@ void PATYMENU_Main(void) {
     SysMenuDrawCursor(16, g_PatyCursor * 56 + 52);
     for (i = 0; i < NUM_PARTY; i++) {
         if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
-            SysMenuDrawString(160, i * 56 + 56, Savemap.party[Savemap.partyID[i]].name, 7);
+            SysMenuDrawString(160, i * 56 + 56, Savemap.party[Savemap.partyID[i]].name, TEXT_WHITE);
         } else {
-            SysMenuDrawDigitsWithoutLeadingZeroes(160, i * 56 + 56, Savemap.partyID[i], 5, 7);
+            SysMenuDrawDigitsWithoutLeadingZeroes(160, i * 56 + 56, Savemap.partyID[i], 5, TEXT_WHITE);
         }
         if ((s8)Savemap.partyID[i] != -1 && Savemap.partyID[i] < NUM_CHARACTERS) {
             SysMenuDrawAvatar2(((Savemap.party[Savemap.partyID[i]].order ^ 1) & 1) * 24 + 80, i * 56 + 36, 48, 48,
@@ -66,7 +57,7 @@ void PATYMENU_Main(void) {
                                Savemap.partyID[i], 0);
         }
         setRECT(&tw, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x7F, &tw);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &tw);
         SysMenuSetWindowRect(&win, 0, i * 56 + 32, 364, 56);
         SysMenuDrawWindow(&win);
     }
@@ -91,11 +82,12 @@ void PATYMENU_Main(void) {
         }
     }
     if (g_Pad0KeysRepeat & PAD_CIRCLE) {
+        // Original debug-menu bug: indexes party[9] without checking CHAR_EMPTY, 9, or 10.
         Savemap.party[Savemap.partyID[g_PatyCursor]].order ^= 1;
     }
     if (g_Pad0KeysRepeat & PAD_CROSS) {
-        SysMenuSetMenuListAnimation(5, 0);
-        SysMenuLoadMenuFileById(0);
+        SysMenuSetMenuListAnimation(MENU_LIST_CLOSE, 0);
+        SysMenuLoadMenuFileById(MENU_FILE_MAIN);
         SysMenuLoadParty();
         g_PartyLimitsPending = 1;
         RestoreVram();

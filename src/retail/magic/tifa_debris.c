@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaDebrisEffect g_BattleEffectSlots[];
 extern s32* g_MagicDebrisModels[];
 
 #define SHADOW_SHRINK_FRAMES 4 // at the end
@@ -17,7 +16,7 @@ void MagicDrawDebrisRock(void) {
     MATRIX mat;
     MATRIX shadowMat;
     VECTOR scale;
-    TifaDebrisEffect* effect = CURRENT_EFFECT;
+    TifaDebrisEffect* effect = &CURRENT_EFFECT->rock;
     u32 limit;
     s32 s;
 
@@ -25,7 +24,7 @@ void MagicDrawDebrisRock(void) {
     rot.vy = 0;
     rot.vz = effect->rotZ;
     PLACE_MODEL(rot, mat, scale, effect->pos, effect->scale);
-    SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0, 0x20, 0);
+    SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0, BLEND_ADD, 0);
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
 
@@ -55,7 +54,7 @@ void MagicDrawDebrisRock(void) {
         CompMatrix(&g_BattleWorldView.m, &shadowMat, &shadowMat);
         SetRotMatrix(&shadowMat);
         SetTransMatrix(&shadowMat);
-        SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0x1000, 0x20, 0);
+        SET_MODEL_DESC(g_MagicDebrisModels[effect->model], MODEL_DEPTH_CUE, 0x1000, BLEND_ADD, 0);
         SetFarColor(0, 0, 0);
         g_BattlePrim = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_BattlePrim);
     }

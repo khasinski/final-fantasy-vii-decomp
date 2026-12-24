@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "tifa.h"
 
-extern TifaHitEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicHitBurstA;
 extern SpriteRenderDesc g_MagicHitBurstB;
 extern SpriteRenderDesc g_MagicBlast;
@@ -28,7 +27,7 @@ void MagicSpawnFootSparkles(s32 kickingFoot) {
 
 // Two animations of a burst; they differ only in the pictures.
 void MagicDrawHitBurstA(void) {
-    TifaHitEffect* effect = CURRENT_EFFECT;
+    TifaHitEffect* effect = &CURRENT_EFFECT->hit;
 
     g_MagicHitBurstA.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicHitBurstA.clutBias = effect->palette << 6;
@@ -43,7 +42,7 @@ void MagicDrawHitBurstA(void) {
 }
 
 void MagicDrawHitBurstB(void) {
-    TifaHitEffect* effect = CURRENT_EFFECT;
+    TifaHitEffect* effect = &CURRENT_EFFECT->hit;
 
     g_MagicHitBurstB.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicHitBurstB.clutBias = effect->palette << 6;
@@ -59,7 +58,7 @@ void MagicDrawHitBurstB(void) {
 
 // The pictures of the second burst once more, with a duration of its own. No attack starts it.
 void MagicDrawBlast(void) {
-    TifaHitEffect* effect = CURRENT_EFFECT;
+    TifaHitEffect* effect = &CURRENT_EFFECT->hit;
 
     g_MagicBlast.frameIndex = effect->frame | SPRITE_CLUT_BIAS;
     g_MagicBlast.clutBias = effect->palette << 6;
@@ -75,7 +74,7 @@ void MagicDrawBlast(void) {
 
 // A short flash that faces the camera.
 void MagicDrawFlash(void) {
-    TifaHitEffect* effect = CURRENT_EFFECT;
+    TifaHitEffect* effect = &CURRENT_EFFECT->hit;
     s32 size = (effect->scale * g_MagicFlashScales[effect->frame]) >> 12;
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));
@@ -91,7 +90,7 @@ void MagicDrawFlash(void) {
 
 // The same model as the flash, only two frames long.
 void MagicDrawGlint(void) {
-    TifaHitEffect* effect = CURRENT_EFFECT;
+    TifaHitEffect* effect = &CURRENT_EFFECT->hit;
     s32 size = (effect->scale * g_MagicGlintScales[effect->frame]) >> 12;
 
     BattleSetBillboardMatrix(&effect->pos, (s16)size, -(size >> 4));

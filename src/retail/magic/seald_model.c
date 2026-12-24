@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "seald.h"
 #include "spad_stack.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_c.h>
 
 #define SHARD g_MagicSealShards[faces]
@@ -75,9 +76,9 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
 
     if (frame < FADE_FRAMES) {
         rgb = frame * 0x0F0F0F;
-        rgb |= (MODEL_FT3_CODE | 2) << 24;
+        rgb |= (MODEL_FT3_CODE | PRIM_TRANS) << 24;
     } else {
-        rgb = MODEL_GREY(MODEL_FT3_CODE | 2, 0x80);
+        rgb = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x80);
     }
     face = (ModelFaceFT3*)(list + 2);
     prim = work->prim;

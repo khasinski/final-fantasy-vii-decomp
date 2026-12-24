@@ -53,7 +53,9 @@ def tim_size(data, offset):
     size = 8
     for _ in range(2 if flags & 8 else 1):
         length, x, y, width, height = struct.unpack_from("<I4H", data, offset + size)
-        if x >= 1024 or y >= 512 or not 0 <= length - 12 - 2 * width * height < 4 or length < 14:
+        # The file of a summoned unit has a palette and an empty picture
+        empty = width * height == 0 and not (flags & 8 and size > 8)
+        if x >= 1024 or y >= 512 or not 0 <= length - 12 - 2 * width * height < 4 or empty:
             raise ValueError(f"no TIM at {offset:#x}")
         size += length
     return size
@@ -130,14 +132,28 @@ def unit_parts(data, offset):
     return parts
 
 
+def animation_size(data, offset):
+    """An animation as BattleModelReadAnimStream reads it: the size of the stream, which begins 5 bytes in."""
+    (length,) = struct.unpack_from("<H", data, offset + 2)
+    return (5 + length + 3) & ~3 if length else 4
+
+
 def unit_size(data, offset):
-    """Only a unit file with a picture as its last part tells how long it is."""
+    """The last part is the picture of a summoned unit, or an animation of a caster."""
     last = unit_parts(data, offset)[-1]
-    return last + tim_size(data, offset + last)
+    if struct.unpack_from("<I", data, offset + last)[0] == 0x10:
+        return last + tim_size(data, offset + last)
+    return last + animation_size(data, offset + last)
 
 
 # Content that says itself how long it is: (data, offset) -> bytes
-SIZES = {"tim": tim_size, "pages": pages_size, "model": model_size, "unit": unit_size}
+SIZES = {
+    "tim": tim_size,
+    "pages": pages_size,
+    "model": model_size,
+    "unit": unit_size,
+    "animation": animation_size,
+}
 
 
 def in_version(versions, version):

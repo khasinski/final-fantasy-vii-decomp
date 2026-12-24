@@ -14,7 +14,7 @@ extern MagicHaloWork* g_MagicHaloWork;
 
 // Always a little behind the bird, as seen from the camera.
 void MagicDrawHalo(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicPhoenixEffect* effect = CURRENT_EFFECT;
     s32 frame;
 
     frame = effect->frame;

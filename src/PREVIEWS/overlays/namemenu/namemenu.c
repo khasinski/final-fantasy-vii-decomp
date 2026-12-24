@@ -14,7 +14,6 @@
 #define CHOCOBO_NAME_LEN 6
 #define NAME_END 0xFF
 #define NAME_CHOCOBO 9 // the entry after the nine characters
-#define NUM_CHARACTERS 9
 
 #define MAX_LEVEL 99
 #define MAX_EXP 999999999
@@ -134,7 +133,7 @@ u8 g_NameCommands[8][COMMAND_LABEL_SIZE] = {
     _S("Espace"), _S("Effacer"), _S("Choisir"), _S("Défaut"), _S("Annuler"),
 #elif defined(RETAIL_PAL_DE)
     _S("Leer"), _S("Löschen"), _S("Auswählen"), _S("Standard"), _S("Abbrechen"),
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
     _S("Espacio"), _S("Eliminar"), _S("Seleccionar"), _S("Predeter"), _S("Cancelar"),
 #else
     _S("Space"), _S("Delete"), _S("Select"), _S("Default"), _S("Cancel"),
@@ -191,7 +190,7 @@ u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES] = {
     75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 102, // klmnopqrstÜ
     85, 86, 87, 88, 89, 90, 26, 27, 0, 0, 127, // uvwxyz:;  ü
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 135, // 0123456789ß
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#elif defined(RETAIL_PAL_ES)
     33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 199, 103, // ABCDEFGHIJÁá
     43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 99, 110, // KLMNOPQRSTÉé
     53, 54, 55, 56, 57, 58, 12, 14, 11, 13, 202, 114, // UVWXYZ,.+-Íí
@@ -217,7 +216,7 @@ u8 g_KeyboardLatin[KEYBOARD_COLUMNS * LATIN_LINES] = {
     16, 17, 18, 19, 20, 21, 22, 23, 24, 25, // 0123456789
 #endif
 };
-#if defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
+#if defined(RETAIL_PAL_ES)
 // The Spanish linker puts both empty kana tables at the start of the Latin
 // keyboard. Their symbols must stay distinct until link time.
 extern u8 g_KeyboardHiragana[];
@@ -532,12 +531,14 @@ static s32 NameMenuDoFade(s32 step) {
 }
 
 // Test data: 99 of every item, every materia and all characters in the PHS.
+// Writes 256 words from Savemap.materia, running past materia[200] through
+// yuffie_stolen_materia[48] and unk_b5c[32].
 static void FillInventory(void) {
     s32 i;
     s32 id;
 
-    for (i = 0; i < 320; i++) {
-        Savemap.inventory[i] = i | (99 << 9);
+    for (i = 0; i < MAX_INVENTORY_COUNT; i++) {
+        Savemap.inventory[i] = i | INV_STACK(MAX_INVENTORY_STACK);
     }
     for (i = 0; i < 256; i++) {
         id = i - i / 91 * 91;
@@ -669,7 +670,7 @@ static void EraseLetter(void) {
     }
 }
 
-// Gives items or materia when the character has been given a cheat name.
+// Gives items or materia when the character has been given a cheat name (unused in the original; s32 return matches codegen).
 s32 CheckCheatName(s32 cheat) {
     s32 i;
     s32 j;
@@ -856,10 +857,10 @@ static void NameMenuUpdate(s32 frame) {
         for (i = 0; i < KEYBOARD_COLUMNS; i++) {
             switch (g_KeyboardPage) {
             case KEYBOARD_HIRAGANA:
-                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardHiragana[j * 10 + i], 7);
+                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardHiragana[j * 10 + i], TEXT_WHITE);
                 break;
             case KEYBOARD_KATAKANA:
-                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardKatakana[j * 10 + i], 7);
+                SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardKatakana[j * 10 + i], TEXT_WHITE);
                 break;
             case KEYBOARD_LATIN:
 #ifdef NAME_MENU_LATIN
@@ -870,7 +871,7 @@ static void NameMenuUpdate(s32 frame) {
                 }
 #else
                 if (j < LATIN_LINES) {
-                    SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i], 7);
+                    SysMenuDrawSingleFontLetter(i * 20 + 48, j * 14 + 98, g_KeyboardLatin[j * KEYBOARD_COLUMNS + i], TEXT_WHITE);
                 }
 #endif
                 break;
@@ -881,7 +882,7 @@ static void NameMenuUpdate(s32 frame) {
     setRECT(&rect, 0, 0, 256, 256);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);
     for (j = 0; j < NUM_NAME_COMMANDS; j++) {
-        SysMenuDrawString(COMMAND_X, j * 16 + 154, g_NameCommandLabels[j], 7);
+        SysMenuDrawString(COMMAND_X, j * 16 + 154, g_NameCommandLabels[j], TEXT_WHITE);
     }
     if (g_NameCharacter != NAME_CHOCOBO) {
         i = 0;
@@ -939,7 +940,7 @@ static void NameMenuUpdate(s32 frame) {
         }
         SysMenuDrawSingleLetter(x, 52, 7, g_NameBuffer[i]);
     }
-    SysMenuDrawString(32, 14, SysKernGetString(8, 10, 8), 7);
+    SysMenuDrawString(32, 14, SysKernGetString(KERNEL_TEXT_MENU, 10, KERNEL_NAME), TEXT_WHITE);
     SysMenuDrawAvatar2(22, 36, 48, 48, 0, 0, 48, 48, 0, 0);
     setRECT(&rect, 0, 0, 255, 255);
     SysMenuSetDrawMode(0, 1, 0x7F, &rect);

@@ -1,6 +1,6 @@
 // What a character says about a limit manual, by character and answer, then the alphabetical order of the items.
 #if defined(RETAIL_USA) || defined(RETAIL_PAL)
-u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
+u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("OK! Got it!"),
     _S("I'm not sure but\xA9"),
     _S("Don't really care."),
@@ -44,7 +44,7 @@ u16 g_ItemNameSortKeys[320] = {
     25, 263, 220, 94, 55, 204, 34, 211, 283, 238, 126,
 };
 #elif defined(RETAIL_PAL_DE)
-u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
+u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("OK! Klar!"),
     _S("Ich bin nicht sicher, aber\xA9"),
     _S("Ist mir egal."),
@@ -88,7 +88,7 @@ u16 g_ItemNameSortKeys[320] = {
     28, 253, 215, 296, 67, 216, 110, 230, 278, 238, 102,
 };
 #elif defined(RETAIL_PAL_FR)
-u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
+u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("Ça y est !"),
     _S("J'hésite encore\xA9"),
     _S("Ça m'est égal."),
@@ -132,7 +132,7 @@ u16 g_ItemNameSortKeys[320] = {
     8, 281, 49, 5, 12, 14, 93, 16, 85, 137, 156,
 };
 #else
-u8 g_LimitManualText[25][LIMIT_TEXT_SIZE] = {
+u8 g_LimitManualText[25][LIMIT_MANUAL_TEXT_SIZE] = {
     _S("¡Sí! ¡Vale!"),
     _S("No creo pero\xA9"),
     _S("No importa."),

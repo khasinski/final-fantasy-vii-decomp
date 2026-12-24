@@ -39,12 +39,22 @@ typedef struct {
     CVECTOR color;
 } MagicStar;
 
+// What MagicUpdateScene does next
+typedef enum {
+    SCENE_STAR,
+    SCENE_LEAVE_BATTLE,
+    SCENE_ROCKS,
+    SCENE_PLANET,
+    SCENE_RETURN,
+    SCENE_END
+} MagicSceneStep;
+
 typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
     s16 padC[8];
-    s16 step;
+    s16 step; // MagicSceneStep
     s16 pad1E;
 } MagicSceneEffect;
 
@@ -113,6 +123,8 @@ typedef struct {
     s32 pad230[4];
     VECTOR distance;
 } MagicSceneWork;
+
+#define SCENE_WORK ((MagicSceneWork*)0x1F800000)
 
 extern MagicPart g_BattleEffectSlots[];
 extern s32 g_MagicHitTargets;

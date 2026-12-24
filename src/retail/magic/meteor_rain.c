@@ -5,6 +5,16 @@
 
 #define BLAST_COUNT 64
 #define RAIN_COUNT 8
+#define TARGET_MAX_RADIUS 1900
+
+// Of the attack
+#define PILLAR_FRAME 1
+#define GLINT_FRAME 25
+#define GATHER_FRAME 28
+#define RAIN_FRAME 40
+#define FIRST_HIT_FRAME 50 // then every third frame
+#define LIGHTEN_FRAME 67
+#define ATTACK_FRAMES 75
 
 typedef struct {
     s16 active;
@@ -14,7 +24,6 @@ typedef struct {
     s16 size;
 } MagicBlast;
 
-#define MODEL ((ModelRenderDesc*)0x1F800000)
 #define WRAP ((WrapWork*)0x1F800000)
 
 extern u8 g_BattleTargetSlots[]; // targets in the order they are hit, 255 ends the list
@@ -97,16 +106,16 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicRingModel;
-    MODEL->flags = MODEL_SEMI_TRANS;
-    MODEL->color = 128;
-    MODEL->uvOffset = 0;
-    MODEL->tpage = 0x20;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 8) {
-        MODEL->color = 128 - (effect->frame - 8) * 16;
+        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -137,16 +146,16 @@ void MagicDrawBackRing(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicBackRingModel;
-    MODEL->flags = MODEL_SEMI_TRANS;
-    MODEL->color = 128;
-    MODEL->uvOffset = 0;
-    MODEL->tpage = 0x20;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicBackRingModel;
+    SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->color = 128;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 8) {
-        MODEL->color = 128 - (effect->frame - 8) * 16;
+        SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 16) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -177,17 +186,17 @@ void MagicDrawShock(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicShockModel;
-    MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    MODEL->uvOffset = 0;
-    MODEL->color = 0;
-    MODEL->tpage = 0;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->model = g_MagicShockModel;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 4) {
-        MODEL->color = (effect->frame - 4) * 512;
+        SCRATCH_MODEL->color = (effect->frame - 4) * 512;
     }
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 12) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -201,21 +210,21 @@ void MagicDrawShock(void) {
 void MagicDrawGather(void) {
     MagicMeteorEffect* effect = CURRENT_EFFECT;
     SVECTOR unused[7]; // the original reserves this space
-    ModelRenderDesc* model = MODEL;
+    ModelRenderDesc* model = SCRATCH_MODEL;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -576);
     model->model = g_MagicGatherModel;
-    MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
-    MODEL->uvOffset = 0;
-    MODEL->color = 0;
-    MODEL->tpage = 0;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
+    SCRATCH_MODEL->color = 0;
+    SCRATCH_MODEL->tpage = 0;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame < 6) {
-        MODEL->color = 0x1000 - effect->frame * 682;
+        SCRATCH_MODEL->color = 0x1000 - effect->frame * 682;
     } else if (effect->frame >= 17) {
-        MODEL->color = (effect->frame - 17) * 409;
+        SCRATCH_MODEL->color = (effect->frame - 17) * 409;
     } else {
-        MODEL->color = 0;
+        SCRATCH_MODEL->color = 0;
     }
     SetFarColor(0, 0, 0);
     g_MagicPrimBuffer = BattleModelAddPrims(model, g_cDb->ot, 12, g_MagicPrimBuffer);
@@ -250,17 +259,17 @@ void MagicDrawPillar(void) {
     CompMatrix(&g_BattleWorldView, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    MODEL->model = g_MagicPillarModel;
-    MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    MODEL->uvOffset = 0;
+    SCRATCH_MODEL->model = g_MagicPillarModel;
+    SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    SCRATCH_MODEL->uvOffset = 0;
     level = 128;
-    MODEL->color = level;
-    MODEL->tpage = 0x20;
-    MODEL->clut = 0;
+    SCRATCH_MODEL->color = level;
+    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
-        MODEL->color = level - (effect->frame - 12) * 16;
+        SCRATCH_MODEL->color = level - (effect->frame - 12) * 16;
     }
-    g_MagicPrimBuffer = BattleModelAddPrims(MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 20) {
         effect->startFrame = EFFECT_DONE;
     }
@@ -359,7 +368,7 @@ void MagicUpdateMeteorRain(void) {
         return;
     }
     effect = CURRENT_EFFECT;
-    if (effect->frame == 1) {
+    if (effect->frame == PILLAR_FRAME) {
         i = g_MagicSource.pad + 288;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
         child->pos = g_MagicSource;
@@ -372,7 +381,7 @@ void MagicUpdateMeteorRain(void) {
         child->heightGrowth = (s16)(child->width / 9) * 2;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x21B);
     }
-    if (effect->frame == 25) {
+    if (effect->frame == GLINT_FRAME) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
         for (i = 0; i < 8; i++) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlint)];
@@ -385,7 +394,7 @@ void MagicUpdateMeteorRain(void) {
         }
         BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&effect->pos), 0x30);
     }
-    if (effect->frame == 28) {
+    if (effect->frame == GATHER_FRAME) {
         i = g_MagicSource.pad + 576;
         child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawGather)];
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &child->pos);
@@ -394,7 +403,7 @@ void MagicUpdateMeteorRain(void) {
         child->growth = ((target - i) << 12) / 8000;
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0x188);
     }
-    if (effect->frame == 40) {
+    if (effect->frame == RAIN_FRAME) {
         BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[0], &g_MagicSource);
         for (i = 0; i < RAIN_COUNT; i++) {
             target = g_BattleTargetSlots[i];
@@ -404,8 +413,8 @@ void MagicUpdateMeteorRain(void) {
             child = (MagicMeteorRing*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateMeteor)];
             BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &child->pos);
             radius = g_BattleModels[target].collisionRadius + 288;
-            if (radius > 1900) {
-                radius = 1900;
+            if (radius > TARGET_MAX_RADIUS) {
+                radius = TARGET_MAX_RADIUS;
             }
             child->pos.vx += rand() % (radius * 2) - radius;
             child->pos.vy = 0;
@@ -422,12 +431,12 @@ void MagicUpdateMeteorRain(void) {
         g_BattleStageFarColor.g = 0x1C;
         g_BattleStageFarColor.b = 4;
         fade = effect->frame * 144;
-    } else if (effect->frame < 67) {
+    } else if (effect->frame < LIGHTEN_FRAME) {
         fade = 0x900;
     } else {
-        fade = 0x900 - (effect->frame - 67) * 288;
+        fade = 0x900 - (effect->frame - LIGHTEN_FRAME) * 288;
     }
-    if (effect->frame >= 50 && (s16)(effect->frame % 3) == 0) {
+    if (effect->frame >= FIRST_HIT_FRAME && (s16)(effect->frame % 3) == 0) {
         i = g_BattleTargetSlots[effect->index];
         if (i != 255) {
             event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
@@ -436,7 +445,7 @@ void MagicUpdateMeteorRain(void) {
             effect->index++;
         }
     }
-    if (effect->frame >= 75) {
+    if (effect->frame >= ATTACK_FRAMES) {
         fade = 0;
         effect->startFrame = EFFECT_DONE;
     }

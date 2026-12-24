@@ -179,11 +179,11 @@ typedef struct {
     u32 updateFlags;
     u16 controlFlags;
     u16 fastForward; // the music advances on every update whatever its tempo
-    u16 timerUpper;
-    u16 timerUpperCur;
-    u16 timerLower;
-    u16 timerLowerCur;
-    u16 timerTopCur;
+    u16 beatsPerMeasure;
+    u16 beatCur;
+    u16 ticksPerBeat;
+    u16 tickCur;
+    u16 measureNumber;
     u16 updateTime; // scanlines the last call of the driver took
     u8 pad9[4];
 } AkaoConfig;

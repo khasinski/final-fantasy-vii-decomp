@@ -166,7 +166,7 @@ void FIELD_Main(void) {
     g_FieldState.fadeType = FFT_INSTANT;
     if (g_PrevGameState != GAMESTATE_FIELD && g_PrevGameState != GAMESTATE_BATTLE &&
         g_PrevGameState != GAMESTATE_WORLD && g_PrevGameState != GAMESTATE_MENU &&
-        g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        g_PrevGameState != GAMESTATE_MENU_COMMAND) {
         ClearImage(&clearRect, 0, 0, 0);
     }
     while (1) {
@@ -182,7 +182,7 @@ void FIELD_Main(void) {
             g_VSyncFlag = 0;
             g_VSyncRenderMode = 1;
         }
-        if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
             g_FieldScriptsP = &FIELD_DAT_HEADER->scripts;
             g_FieldWalkmeshP = &FIELD_DAT_HEADER->walkmesh;
             g_FieldTilemap = &FIELD_DAT_HEADER->tilemap;
@@ -205,7 +205,7 @@ void FIELD_Main(void) {
         }
         while (DrawSync(1)) {
         }
-        if (g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        if (g_PrevGameState != GAMESTATE_MENU_COMMAND) {
             g_FieldState.fadeType = FFT_INV4_TO_FIELD_SUB;
             g_FieldState.fadeSpeed = 16;
             g_FieldState.fadeAdjust = 256;
@@ -216,7 +216,7 @@ void FIELD_Main(void) {
         if (g_PrevGameState == 0 || g_PrevGameState == GAMESTATE_FIELD || g_PrevGameState == GAMESTATE_WORLD ||
             g_PrevGameState == GAMESTATE_HIGHWAY || g_PrevGameState == GAMESTATE_SNOWBOARD1 ||
             g_PrevGameState == GAMESTATE_CHOCOBO || g_PrevGameState == GAMESTATE_FORTCONDOR ||
-            g_PrevGameState == GAMESTATE_JET || g_PrevGameState == GAMESTATE_SUBMARIME) {
+            g_PrevGameState == GAMESTATE_JET || g_PrevGameState == GAMESTATE_SUBMARINE) {
             g_FieldState.layer2ScrollXSpeed = 0;
             g_FieldState.layer2ScrollYSpeed = 0;
             g_FieldState.layer3ScrollXSpeed = 0;
@@ -248,7 +248,7 @@ void FIELD_Main(void) {
         FieldArrowsInit(g_FieldRenderData[0].arrows, &g_FieldRenderData[0].arrowsDm);
         FieldArrowsInit(g_FieldRenderData[1].arrows, &g_FieldRenderData[1].arrowsDm);
 #endif
-        if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMANND) {
+        if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
             FieldLoadMimToVram(0, FIELD_TEXTURE_BUFFER);
         }
         if (g_PrevGameState == GAMESTATE_BATTLE) {
@@ -308,7 +308,7 @@ void FIELD_Main(void) {
                 g_GameState = GAMESTATE_FORTCONDOR;
                 break;
             case 4:
-                g_GameState = GAMESTATE_SUBMARIME;
+                g_GameState = GAMESTATE_SUBMARINE;
                 break;
             case 5:
                 g_GameState = GAMESTATE_JET;
@@ -331,7 +331,7 @@ void FIELD_Main(void) {
             g_VSyncRenderMode = 1;
             break;
         }
-        if (g_GameState == GAMESTATE_MENU_COMMANND || g_GameState == GAMESTATE_LOAD_INSTR2) {
+        if (g_GameState == GAMESTATE_MENU_COMMAND || g_GameState == GAMESTATE_LOAD_INSTR2) {
             break;
         }
     }
