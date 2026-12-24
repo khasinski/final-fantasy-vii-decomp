@@ -18,8 +18,8 @@
 #define EQUIP_LABEL_SIZE 12
 #define ARRANGE_WIDTH 76
 #endif
-#define EQUIP_SLOT_LABEL g_EquipText[17]
-#define EQUIP_GROWTH_LABEL g_EquipText[18]
+#define EQUIP_SLOT_LABEL g_EquipText[EQUIP_TEXT_SLOT_LABEL]
+#define EQUIP_GROWTH_LABEL g_EquipText[EQUIP_TEXT_GROWTH_LABEL]
 #define EQUIP_ACCESSORY_X 182
 // The localized kernel uses two command text entries to label the cast counts.
 #define COMMAND_TEXT_ALL 14
@@ -33,9 +33,6 @@
 #endif
 #elif defined(RETAIL_JP_INT)
 #define ARRANGE_WIDTH 64
-#define EQUIP_LABEL_SIZE 14
-#define DISCARD_LABEL_SIZE 16
-#define MATERIA_LABEL_SIZE 16
 #endif
 
 #if defined(MENU_LOCALIZED) || defined(RETAIL_JP_INT)

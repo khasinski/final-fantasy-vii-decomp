@@ -18,7 +18,7 @@ static void MateriaExchangeSwapRow(u8* leftSlots, u8* rightSlots, u32* left, u32
     s32 i;
     u32 tmp;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < NUM_MATERIA_ROW; i++) {
         if (*leftSlots != SLOT_NONE && *rightSlots != SLOT_NONE) {
             tmp = *left;
             *left = *right;
@@ -61,7 +61,7 @@ static s32 MateriaExchangeDrawName(s32 x, s32 y, s32 materia) {
     SysMenuDrawString(x + 16, y, SysGetMateriaName(id), TEXT_WHITE);
     color = SysMenuGetMateriaColor(id);
     SysMenuDrawTexturedRect(x, y - 1, 128, 32, 16, 16, color, 0);
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     SysParseMateriaEquip(materia);
     if (id != MATERIA_MASTER_COMMAND && id != MATERIA_MASTER_MAGIC && id != MATERIA_MASTER_SUMMON &&
         id != MATERIA_ENEMY_SKILL) {
@@ -74,7 +74,7 @@ static s32 MateriaExchangeDrawName(s32 x, s32 y, s32 materia) {
         }
     }
     setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
     return color;
 }
 
@@ -169,7 +169,7 @@ static void MateriaExchangeDraw(s32 frame) {
             SysMenuDraw8widthFont(33, y + 30, g_MateriaText[MATERIA_TEXT_ARMOR], TEXT_CYAN);
 #endif
             setRECT(&rect, 0, 0, 255, 255);
-            SysMenuSetDrawMode(0, 1, 0x7F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(3), &rect);
             SysMenuDrawString(33, y + 4, Savemap.party[g_ExchangeMembers[index]].name, TEXT_WHITE);
 #ifdef MENU_LOCALIZED
             SysMenuDrawString(33, y + 16, g_MateriaText[MATERIA_TEXT_WEAPON], TEXT_CYAN);
@@ -227,7 +227,7 @@ static s32 MateriaExchangeUpdate(void) {
                 MateriaPlaySfx(SFX_MENU_BACK);
                 g_MateriaExchangeActive = 0;
                 g_MateriaState = MATERIA_STATE_ARRANGE;
-                for (i = 0; i < 3; i++) {
+                for (i = 0; i < NUM_PARTY; i++) {
                     SysInitPlayerStatFromEquip(i);
                     SysInitPlayerStatFromMateria((u8)i);
                 }
@@ -247,7 +247,7 @@ static s32 MateriaExchangeUpdate(void) {
                     i = SysMenuAddMateria(*source);
                     if (i == -1) {
                         MateriaPlaySfx(SFX_MENU_EQUIP);
-                        *source = i;
+                        *source = MATERIA_EMPTY;
                         return;
                     }
                 }
@@ -262,7 +262,7 @@ static s32 MateriaExchangeUpdate(void) {
                     i = SysMenuAddMateria(*source);
                     if (i == -1) {
                         MateriaPlaySfx(SFX_MENU_EQUIP);
-                        *source = i;
+                        *source = MATERIA_EMPTY;
                         return;
                     }
                 }

@@ -857,7 +857,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     }
                     PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -877,7 +877,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     }
                     PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -899,7 +899,7 @@ s32 ITEMMENU_Update(s32 frame) {
                         PlaySfx(SFX_MENU_SET);
                         Savemap.party[g_LimitManualOwner[id - ITEM_OMNISLASH]].limit_learn |= LIMIT_FINAL;
                         SysMenuRemoveItem(id | INV_STACK(1));
-                        if ((u16)SysMenuSearchItem(id) == INV_EMPTY) {
+                        if (SysMenuSearchItem(id) == INV_EMPTY) {
                             g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
                         }
                         SetNotificationText(
@@ -977,7 +977,7 @@ s32 ITEMMENU_Update(s32 frame) {
                 SysInitPlayerStatFromEquip(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row);
                 SysInitPlayerStatFromMateria((u8)g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row);
                 SysMenuRemoveItem(id | INV_STACK(1));
-                if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                if (SysMenuSearchItem(id) != INV_EMPTY) {
                     return;
                 }
                 g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -988,7 +988,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 100);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1003,7 +1003,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 500);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1018,7 +1018,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 100);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1033,7 +1033,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1049,7 +1049,7 @@ s32 ITEMMENU_Update(s32 frame) {
                         g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row,
                         g_ActiveCharacters[g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row].maxHp / 4);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1073,7 +1073,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     }
                     PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1088,7 +1088,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     PlaySfx(SFX_MENU_APPLY);
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1105,7 +1105,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     SystemMenuAddHpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SystemMenuAddMpByPartyId(g_ItemMenuWidgets[ITEMMENU_SCREEN_ITEM_SELECTED].row, 10000);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;
@@ -1129,7 +1129,7 @@ s32 ITEMMENU_Update(s32 frame) {
                     }
                     PlaySfx(SFX_MENU_APPLY);
                     SysMenuRemoveItem(id | INV_STACK(1));
-                    if ((u16)SysMenuSearchItem(id) != INV_EMPTY) {
+                    if (SysMenuSearchItem(id) != INV_EMPTY) {
                         return;
                     }
                     g_ItemMenuCurrentScreen = ITEMMENU_SCREEN_USE;

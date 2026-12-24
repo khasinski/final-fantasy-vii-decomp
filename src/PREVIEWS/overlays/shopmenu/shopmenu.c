@@ -1261,7 +1261,7 @@ u8 g_ShopEquipText[24][14] = {
     _S("３ばい"),
     _S("うんこ"),
 };
-// the same without a terminator
+// g_ShopMateriaLockedText without the terminator, unused in the original
 u8 g_ShopEquipLockedText[16] = {90, 68, 166, 142, 88, 221, 206, 206, 206, 206, 206, 206, 222};
 u8 g_ShopText[10][16] = {
     _S("かう　うる　でる"),
@@ -1403,7 +1403,7 @@ MenuScrollbar g_ShopScrollbar;
 u8 g_ShopWork[16]; // unused in the original
 u_long g_ShopFontVramBackup[FONT_BACKUP_WORDS];
 u_long g_ShopAvatarVramBackup[AVATAR_BACKUP_WORDS];
-u_long g_ShopClutBackup[384];
+u_long g_ShopClutBackup[CLUT_BACKUP_WORDS];
 s32 g_ShopQuantity;
 s32 g_ShopPanelSlide; // frames until the sell window is in place
 
@@ -1462,7 +1462,7 @@ static s32 ShopAbs(s32 x) {
     return x;
 }
 
-// Lists the stat changes of the parsed materia.
+// ShopDrawMateriaInfo describes a materia, ShopDrawMateriaStats lists its stat changes.
 #define MateriaDrawInfo ShopDrawMateriaInfo
 #define MateriaDrawStats ShopDrawMateriaStats
 #define MateriaIsNegative ShopIsNegative
@@ -1561,7 +1561,7 @@ static void ShopDrawTitle(void) {
     SysMenuDrawWindow(window);
 }
 
-// Draws the portraits of all characters, the party members in a pulsing frame,
+// Draws the portraits of the available characters, the party members in a pulsing frame,
 // and how attack and defense of those who can use the chosen goods would change.
 static void ShopDrawPartyComparison(s32 frame) {
     RECT rect;
@@ -1600,7 +1600,7 @@ static void ShopDrawPartyComparison(s32 frame) {
             size = 256;
             rect.w = size;
             rect.h = size;
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
             newAttack = g_WeaponTable[Savemap.party[i].weapon].attack;
             newDefense = g_ArmorTable[Savemap.party[i].armor].defense;
             type = g_Shops[g_ShopId].entries[CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_BUY])].type;
@@ -1661,7 +1661,7 @@ static void ShopDrawPartyComparison(s32 frame) {
             SysMenuDrawSingleFontLetter(x + 69, y + 16, FONT_ARROW, TEXT_CYAN);
             SysMenuDrawDigitsWithoutLeadingZeroes(x + 77, y + 16, newDefense, 3, color);
             setRECT(&rect, 0, 0, size = 256, size);
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
     }
     SysMenuSetMaxStringLength(0x80);
@@ -1676,7 +1676,7 @@ static s32 ShopCountOwned(void) {
 
     switch (type) {
     case SHOP_ENTRY_ITEM:
-        count = (u16)SysMenuSearchItem(id);
+        count = SysMenuSearchItem(id);
         if (count == INV_EMPTY) {
             count = 0;
         } else {
@@ -1693,7 +1693,7 @@ static s32 ShopCountOwned(void) {
     return count;
 }
 
-// Counts the materia of one kind in the weapons and armor of all characters.
+// Counts the materia of one kind in the weapons and armor of the available characters.
 static s32 ShopCountEquippedMateria(s32 id) {
     s32 count = 0;
     s32 i;
@@ -1723,7 +1723,7 @@ static s32 ShopCountEquippedMateria(s32 id) {
     return count;
 }
 
-// How many characters wear the chosen goods or carry them in a materia slot.
+// How many of the chosen goods the available characters wear or have in their materia slots.
 static s32 ShopCountEquipped(void) {
     s32 count = 0;
     s32 i;
@@ -1777,7 +1777,7 @@ static s32 ShopCountEquipped(void) {
     return count;
 }
 
-// How many characters wear an item.
+// How many of the available characters wear an item.
 static s32 ShopCountEquippedItem(s32 itemId) {
     s32 count = 0;
     s32 i;
@@ -1810,7 +1810,7 @@ static s32 ShopCountEquippedItem(s32 itemId) {
 }
 
 static void ShopInit(void) {
-    s32 unused[2];
+    s32 unused[2]; // only takes up stack space
 
     g_ShopPrices = &g_ShopPriceTable;
 #ifdef SHOP_VERTICAL
@@ -1869,7 +1869,7 @@ static s32 ShopUpdate(s32 frame) {
 #endif
     MenuRect gearWindow;
     RECT rect;
-    u8 unused[256];
+    u8 unused[256]; // only takes up stack space
     s32 i, j, k, off, top, row, id, owned, equipped, rows, x, y, color, type, growth, count;
     const char* name;
 
@@ -2033,7 +2033,7 @@ static s32 ShopUpdate(s32 frame) {
 #endif
         SysMenuDrawDigitsWithoutLeadingZeroes(138, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 11, equipped, 8, TEXT_WHITE);
         setRECT(&rect, 0, 0, 255, 255);
-        SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
         SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
         SysMenuDrawString(18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 9, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
@@ -2063,7 +2063,7 @@ static s32 ShopUpdate(s32 frame) {
                               TEXT_CYAN);
         SysMenuDraw8widthFont(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 23, g_ShopText[SHOP_TEXT_TOTAL], TEXT_CYAN);
 #endif
-        SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
         SysMenuDrawString(g_ShopWindows[SHOP_WND_QUANTITY].x + 6, g_ShopWindows[SHOP_WND_QUANTITY].y + 8, g_ShopText[SHOP_TEXT_QUANTITY],
                               TEXT_CYAN);
@@ -2102,7 +2102,7 @@ static s32 ShopUpdate(s32 frame) {
             x = SysGetSingleStringWidth(g_ShopEquipText[EQUIP_TEXT_GROWTH + growth]);
             SysMenuDrawString(gearWindow.x - ShopAdd(x / 2, -146), gearWindow.y + 29,
                               g_ShopEquipText[EQUIP_TEXT_GROWTH + growth], TEXT_WHITE);
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
             SysMenuDrawWindow(&gearWindow);
         }
     case SHOP_STATE_BUY:
@@ -2133,7 +2133,7 @@ static s32 ShopUpdate(s32 frame) {
         SysMenuDrawDigitsWithoutLeadingZeroes(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 35, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 80, equipped, 10,
                                               TEXT_WHITE);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
 #ifdef MENU_LOCALIZED
         SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 10, g_ShopText[SHOP_TEXT_GIL], TEXT_CYAN);
         SysMenuDrawString(g_ShopWindows[SHOP_WND_GIL_OWNED].x + 18, g_ShopWindows[SHOP_WND_GIL_OWNED].y + 44, g_ShopText[SHOP_TEXT_OWNED], TEXT_CYAN);
@@ -2183,7 +2183,7 @@ static s32 ShopUpdate(s32 frame) {
                 break;
             }
             setRECT(&rect, 0, 0, 256, 256);
-            SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+            SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         }
         if (g_Shops[g_ShopId].count >= 6) {
             g_ShopScrollbar.visibleRows = 5;
@@ -2254,7 +2254,7 @@ static s32 ShopUpdate(s32 frame) {
 #endif
         SysMenuDrawDigitsWithoutLeadingZeroes(x + 83, 205, equipped, 10, TEXT_WHITE);
         setRECT(&rect, 0, 0, 256, 256);
-        SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+        SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
         SysMenuSetWindowRect(&gearWindow, x, 50, 170, 171);
         SysMenuDrawWindow(&gearWindow);
         if (g_ShopPanelSlide != 0) {
@@ -2271,7 +2271,7 @@ static s32 ShopUpdate(s32 frame) {
             SysMenuDrawCursor(g_ShopMenuTables[SHOP_STATE_SELL_ITEM].column * 166 + 3,
                               g_ShopMenuTables[SHOP_STATE_SELL_ITEM].row * 16 + 60);
         }
-        id = CURSOR_ROW(g_ShopMenuTables[SHOP_STATE_SELL_ITEM]) * 2 + g_ShopMenuTables[SHOP_STATE_SELL_ITEM].column;
+        id = CURSOR_CELL(g_ShopMenuTables[SHOP_STATE_SELL_ITEM]);
         if (Savemap.inventory[id] != INV_EMPTY) {
             SysMenuDrawString(16, 35,
                               SysKernGetString(KERNEL_TEXT_ITEM, INV_ID(Savemap.inventory[id]), KERNEL_DESCRIPTION),
@@ -2335,7 +2335,7 @@ static s32 ShopUpdate(s32 frame) {
         break;
     }
     setRECT(&rect, 0, 0, 256, 256);
-    SysMenuSetDrawMode(0, 1, 0x3F, &rect);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), &rect);
     SysMenuDrawWindow(&g_ShopWindows[SHOP_WND_MESSAGE]);
     if (g_ShopFadeState != MENU_FADE_ACTIVE) {
         return;

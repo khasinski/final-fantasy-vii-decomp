@@ -64,7 +64,7 @@ static void MateriaDrawInventory(s32 state) {
                                     128, 32, 16, 16, color, 0);
         }
     }
-    SysMenuSetDrawMode(0, 1, 0x3F, NULL);
+    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
     setRECT(&rect, 0, INVENTORY_TOP, 364, INVENTORY_HEIGHT);
     SysMenuSetDrawenv(&g_MenuDrawEnvs[g_MenuRenderBufferIndex], &rect);
     SysMenuRestorePoly();

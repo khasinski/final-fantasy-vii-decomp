@@ -157,6 +157,8 @@ typedef enum {
 // Rows of g_EquipText and g_ShopEquipText. The first ones are the names of the EquipKind.
 typedef enum {
     EQUIP_TEXT_STATS = 10,
+    EQUIP_TEXT_SLOT_LABEL = 17,
+    EQUIP_TEXT_GROWTH_LABEL = 18,
     EQUIP_TEXT_GROWTH = 19,
 } EquipText;
 
@@ -192,7 +194,7 @@ void SysMenuLoadAvatars(void);
 void SysMenuLoadMenuFileById(s32 menuId);
 void SysMenuRemoveItem(s32 item);
 void SysMenuRequestAddWindow(const char* text, s32 color);
-s32 SysMenuSearchItem(s32 itemId);
+u16 SysMenuSearchItem(s32 itemId); // inventory entry, or INV_EMPTY
 void SysParseMateriaEquip(u32 materia);
 void SystemMenuAddPartyGold(u32 amount);
 u32 SystemMenuRemovePartyGold(u32 amount);

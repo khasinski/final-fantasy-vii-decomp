@@ -2,8 +2,6 @@
 #include "../menu_layout.h"
 
 #ifdef RETAIL_JP_INT
-// International has an additional title before the shopkeeper messages.
-#define SHOP_TITLE_SIZE 20
 #include "../../PREVIEWS/overlays/shopmenu/shopmenu.c"
 #elif defined(MENU_LOCALIZED)
 #if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES)
