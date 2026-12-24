@@ -109,7 +109,7 @@ s32 BattleCalcDamage(s32 attacker, s32 target, s32 power, s32 formula) {
         defence -= targetUnit->magDefence;
         damage = base * defence / 0xFF * power / 16;
         if (!(g_BattleAttackInfo.targetFlags & TARGET_TOGGLE_MULTIPLE)) {
-            goto randomize;
+            goto randomize; // shares the split/randomize tail with FORMULA_MAGICAL_POWER
         }
         goto split;
     case FORMULA_MAGICAL_POWER: {

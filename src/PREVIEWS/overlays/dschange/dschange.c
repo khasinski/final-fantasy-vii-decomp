@@ -219,18 +219,7 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
 
         skip = 0;
         SysCdromStop();
-        do {
-            DsChangeStartFrame();
-            if (pad0_raw == PAD_SOFT_RESET) {
-                skip = 1;
-                goto fade_out; // skips the second wait-for-lid-close loop
-            }
-            if (pad0_pressed & PAD_ANY_BUTTON) {
-                goto fade_out;
-            }
-            CdControlB(CdlNop, NULL, cdResult);
-        } while (!(cdResult[0] & CdlStatShellOpen));
-        do {
+        while (1) {
             DsChangeStartFrame();
             if (pad0_raw == PAD_SOFT_RESET) {
                 skip = 1;
@@ -240,9 +229,21 @@ s32 DSCHANGE_WaitDiskLoop(s32 diskNo) {
                 break;
             }
             CdControlB(CdlNop, NULL, cdResult);
-        } while (cdResult[0] & CdlStatShellOpen);
-
-    fade_out:
+            if (cdResult[0] & CdlStatShellOpen) {
+                do {
+                    DsChangeStartFrame();
+                    if (pad0_raw == PAD_SOFT_RESET) {
+                        skip = 1;
+                        break;
+                    }
+                    if (pad0_pressed & PAD_ANY_BUTTON) {
+                        break;
+                    }
+                    CdControlB(CdlNop, NULL, cdResult);
+                } while (cdResult[0] & CdlStatShellOpen);
+                break;
+            }
+        }
         for (n = FADE_OUT_FRAMES; n != 0; n--) {
             buf = DsChangeStartFrame();
             ClearOTagR(&db_ot[buf], 1);
