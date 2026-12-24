@@ -1,9 +1,54 @@
 //! PSYQ=3.5
 // Provenance: ridge-racer-type-4-decomp (src/main/PAL/psyq/libgte/gtecord.c), see docs/sdk-sources.md.
-// Note: csqrt_1 (340 B) from COR_05.OBJ is not yet matched and lives in nonmatching/sdk/libgte/csqrt_1.c.
 
 int Lzc(int data);
 int csqrt_1(int arg0);
+
+int csqrt_1(int arg0) {
+    int x[8];
+    int y[8];
+    int i;
+    int a;
+
+    x[1] = arg0 + 0x5D50AD;
+    y[1] = arg0 - 0x5D50AD;
+    for (i = 1; i < 7; i++) {
+        if (i != 4) {
+            if (y[i] >= 0) {
+                x[i + 1] = x[i] - (y[i] >> i);
+                y[i + 1] = y[i] - (x[i] >> i);
+            } else {
+                x[i + 1] = x[i] + (y[i] >> i);
+                y[i + 1] = y[i] + (x[i] >> i);
+            }
+        } else {
+            if (y[4] >= 0) {
+                a = x[4];
+                x[4] = a - (y[4] >> 4);
+                y[4] = y[4] - (a >> 4);
+                if (y[4] >= 0) {
+                    x[5] = x[4] - (y[4] >> 4);
+                    y[5] = y[4] - (x[4] >> 4);
+                } else {
+                    x[5] = x[4] + (y[4] >> 4);
+                    y[5] = y[4] + (x[4] >> 4);
+                }
+            } else {
+                a = x[4];
+                x[4] = (y[4] >> 4) + a;
+                y[4] = y[4] + (a >> 4);
+                if (y[4] >= 0) {
+                    x[5] = x[4] - (y[4] >> 4);
+                    y[5] = y[4] - (x[4] >> 4);
+                } else {
+                    x[5] = x[4] + (y[4] >> 4);
+                    y[5] = y[4] + (x[4] >> 4);
+                }
+            }
+        }
+    }
+    return x[7];
+}
 
 int csqrt(int a0) {
     int t, s, a;
