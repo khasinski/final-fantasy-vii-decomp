@@ -1,9 +1,10 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The descriptors and settings of the effect angermax, after its pictures and models.
 #include "../magic/effect_data.h"
+#include "../magic/effect_prims.h"
+#include "../magic/angermax.h"
 
 typedef struct MagicFloorWork MagicFloorWork; // of angermax.c
-typedef struct MagicHitWork MagicHitWork; // of angermax.c
 typedef struct MagicProjectWork MagicProjectWork; // of angermax.c
 
 extern s32 g_AngermaxHitModel[];
@@ -16,7 +17,7 @@ ModelRenderDesc g_MagicHit = {
 };
 SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 // not used
-CVECTOR g_MagicUnusedColor = {255, 128, 64, 98};
+CVECTOR g_MagicUnusedColor = {255, 128, 64, PRIM_TILE | PRIM_TRANS};
 MagicProjectWork* g_MagicProjectWork = (MagicProjectWork*)getScratchAddr(0);
 MagicHitWork* g_MagicHitWork = (MagicHitWork*)getScratchAddr(0);
 SVECTOR g_MagicFloorCorner0 = {-1000, 0, -1000};

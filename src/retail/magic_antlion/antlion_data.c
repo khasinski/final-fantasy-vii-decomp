@@ -38,7 +38,7 @@ ModelRenderDesc g_MagicShadow = {g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_D
 AntlionShadowWork* g_MagicShadowWork = (AntlionShadowWork*)getScratchAddr(0);
 SVECTOR g_MagicSinkRot = {0, 0, 0};
 AntlionSinkWork* g_MagicSinkWork = (AntlionSinkWork*)getScratchAddr(0);
-CVECTOR g_MagicSandColor = {128, 128, 64, 40};
+CVECTOR g_MagicSandColor = {128, 128, 64, PRIM_POLY_F4};
 AntlionSandWork* g_MagicSandWork = (AntlionSandWork*)getScratchAddr(0);
 s32 g_MagicSandAccum = 0;
 // not used

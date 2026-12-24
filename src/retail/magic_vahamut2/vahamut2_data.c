@@ -5,8 +5,6 @@
 #include "../magic/effect_prims.h"
 #include "../magic/vahamut2.h"
 
-#define SUMMON 3
-
 typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 
 extern s32 g_MagicGroundModel[];
@@ -158,5 +156,5 @@ SVECTOR* g_MagicFallWork = (SVECTOR*)getScratchAddr(0);
 Vahamut2RayWork* g_MagicFallRayWork = (Vahamut2RayWork*)getScratchAddr(0);
 s32 g_MagicTargetsHidden = 0;
 SVECTOR g_MagicSummonPos = {0, -10000, -10000};
-BattleModel* g_MagicSummonModel = &g_BattleModels[SUMMON];
+BattleModel* g_MagicSummonModel = &g_BattleModels[EFFECT_MODEL_SLOT];
 SVECTOR* g_MagicSummonWork = (SVECTOR*)getScratchAddr(0);

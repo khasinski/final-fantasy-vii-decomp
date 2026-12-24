@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect mgbeam between its pictures and models.
+// The animations of the effect mgbeam, between its pictures and models.
 #define PALETTE_ROW 482
 #include "../magic/effect_data.h"
 

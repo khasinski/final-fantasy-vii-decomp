@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect meikyo between its pictures and models.
+// The animations of the effect meikyo, between its pictures and models.
 #include "../magic/effect_data.h"
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)

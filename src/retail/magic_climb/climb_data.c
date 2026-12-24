@@ -3,7 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/wpsi.h"
 
-typedef struct MagicFlashWork MagicFlashWork; // of climb_start.c
+typedef struct MagicFlashWork MagicFlashWork; // of climb.c
 
 extern SpriteAnim g_MagicFlashFrames;
 

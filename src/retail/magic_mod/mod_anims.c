@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect mod between its pictures and models.
+// The animations of the effect mod, between its pictures and models.
 #include "../magic/effect_data.h"
 
 SPRITE_ANIM(4) g_ModRingAnim0 = {
