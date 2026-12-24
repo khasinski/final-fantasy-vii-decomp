@@ -921,6 +921,8 @@ src/retail/main/psxsdk/libspu/s_sca.c
 src/retail/main/psxsdk/libspu/s_svva.c
 src/retail/main/psxsdk/libspu/s_m.c
 src/retail/main/psxsdk/libspu/s_rmp.c
+src/retail/main/psxsdk/libgte/geo_00.c
+src/retail/main/psxsdk/libgte/ratan.c
 src/retail/main/psxsdk/libcd/event.c
 src/retail/main/psxsdk/libcd/cdrom.c 0x80051598 JP=0x80051360 JP_INT=0x800513E8 PAL=0x80051468 PAL_DE=0x80051510 PAL_FR=0x80051550 PAL_ES=0x80051504
 src/retail/main/psxsdk/libcd/sys.c

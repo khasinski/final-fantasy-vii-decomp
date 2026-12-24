@@ -1665,5 +1665,13 @@ class ReferenceNamesTest(unittest.TestCase):
         self.assertEqual(dict(names), {0x80034D20: {"CdInit"}})
 
 
+class DebtCheckTest(unittest.TestCase):
+    def test_no_unexplained_debt(self):
+        import check_debt
+
+        _, errors = check_debt.check()
+        self.assertEqual(errors, [], "\n".join(errors[:20]))
+
+
 if __name__ == "__main__":
     unittest.main()

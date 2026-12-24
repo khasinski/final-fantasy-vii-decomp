@@ -580,7 +580,7 @@ typedef struct {
     u16 inventory[MAX_INVENTORY_COUNT];
     s32 materia[MAX_MATERIA_COUNT];
     s32 yuffie_stolen_materia[48];
-    u8 unk_b5c[32];
+    u8 pad_b5c[32];
     u32 gil;
     volatile u32 time;
     volatile u32 countdown_timer_seconds;
@@ -604,15 +604,15 @@ typedef struct {
     u8 memory_bank_5[256];
     u16 phs_locking_mask;
     u16 phs_visibility_mask;
-    u8 unk_10a8[48];
+    u8 pad_10a8[48];
     u8 battle_speed;
     u8 battle_msg_speed;
     u16 config;
     u8 button_config[16];
     u8 field_msg_speed;
-    u8 unk_10ed;  // ??
-    u16 unk_10ee; // ??
-    u32 unk_10f0;
+    u8 pad_10ed;
+    u16 pad_10ee;
+    u32 pad_10f0;
 } SaveWork;
 
 // Savemap.config: each setting is a field of two bits, the magic order has three.
