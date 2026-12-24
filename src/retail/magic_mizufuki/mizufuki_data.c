@@ -57,7 +57,7 @@ static SPRITE_ANIM(8) s_SplashAnim1 = {
     },
 };
 
-// not used
+// not used: a small glow
 static SPRITE_ANIM(1) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(16, SPRITE_TRANS, 10, 12, PAGE(1, 768, 0), getClut(128, 485)),
@@ -70,7 +70,7 @@ static SPRITE_ANIM(1) s_FoamAnim0 = {
     },
 };
 
-// not used
+// not used: a bubble
 static SPRITE_ANIM(1) s_UnusedAnim2 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 0, 3, PAGE(1, 768, 0), getClut(128, 483)),

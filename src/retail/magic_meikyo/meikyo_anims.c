@@ -4,7 +4,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-SPRITE_ANIM(1) g_MeikyoGlintAnim = {
+SPRITE_ANIM(1) g_MeikyoBallAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -24, -24, 0, 0, TEXTURE_PAGE, PALETTE(0), 48, 48, 48, 48),
     },

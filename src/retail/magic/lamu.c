@@ -61,13 +61,13 @@ typedef union {
 #define DISC_SEGMENTS 16
 #define DISC_RADIUS 1600
 
-extern SpriteAnim g_MagicSparkFrames;
+extern SpriteAnim g_MagicDustFrames;
 extern SVECTOR g_MagicGroundVertices[GROUND_VERTEX_COUNT];
 extern BattleSpriteDesc g_MagicGlint;
 extern SpriteRenderDesc g_MagicArc;
 extern VECTOR g_MagicArcScale;
 extern ModelRenderDesc g_MagicStone;
-extern SpriteRenderDesc g_MagicSpark;
+extern SpriteRenderDesc g_MagicDust;
 extern ModelRenderDesc g_MagicGround;
 extern MATRIX g_MagicGroundMatrix;
 extern SpriteRenderDesc g_MagicOrb;
@@ -233,15 +233,15 @@ void MagicDrawStone(void) {
     }
 }
 
-void MagicDrawSpark(void) {
+void MagicDrawDust(void) {
     MagicLamuEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -1000);
-    g_MagicSpark.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicDust.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
-        if (effect->frame >= (u8)g_MagicSparkFrames.frameCount) {
+        if (effect->frame >= (u8)g_MagicDustFrames.frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
@@ -275,7 +275,7 @@ void MagicUpdateGround(void) {
     VECTOR* placed = &WORK->ground.placed;
     SVECTOR* vertex;
     s32 flag;
-    s32 n; // speed of a stone, or the angle of a spark
+    s32 n; // speed of a stone, or the angle of a dust cloud
     s32 i;
 
     CompMatrix(&g_MagicScene, &g_MagicGroundMatrix, &WORK->matrix);
@@ -321,7 +321,7 @@ void MagicUpdateGround(void) {
         SetRotMatrix(&g_MagicScene);
         SetTransMatrix(&g_MagicScene);
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
             n = rand() & 0xFFF;
             pos->vx = (rsin(n) * 2500) >> 12;
             pos->vy = 0;
