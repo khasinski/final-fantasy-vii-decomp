@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// A face or a hand of the clock that stands in front of a target.
+// The face, a rim or a hand of the clock that stands in front of a target.
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -21,7 +21,6 @@ typedef struct {
 } MagicClockEffect;
 
 #define HAND_IMAGES 4
-#define CLOCK_DESC ((ModelRenderDesc*)0x1F800000) // scratchpad
 #define CLOCK_STRIKE_FRAME 25 // the target is hit; the clock turns away and shrinks from here on
 #define CLOCK_FRAMES 35
 

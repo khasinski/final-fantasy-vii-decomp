@@ -68,7 +68,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
             }
             if (opz > 0) {
                 gte_avsz3();
-                prim.ft3->tag = 7 << 24;
+                prim.ft3->tag = PRIM_LENGTH(7);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
@@ -92,7 +92,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     PRIM_WORD(prim.ft3->r0) = MODEL_GREY(MODEL_FT3_CODE, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.ft3->code |= 2;
+                    prim.ft3->code |= PRIM_TRANS;
                 }
                 prim.ft3++;
             }
@@ -135,7 +135,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.ft4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.ft4->tag = 9 << 24;
+                prim.ft4->tag = PRIM_LENGTH(9);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 PRIM_WORD(prim.ft4->u0) = face.ft4->uv0;
                 PRIM_HALF(prim.ft4->u1) = face.ft4->uv1;
@@ -159,7 +159,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     PRIM_WORD(prim.ft4->r0) = MODEL_GREY(MODEL_FT4_CODE, grey);
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.ft4->code |= 2;
+                    prim.ft4->code |= PRIM_TRANS;
                 }
                 prim.ft4++;
             }
@@ -188,7 +188,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
             }
             if (opz >= 0) {
                 gte_avsz3();
-                prim.g3->tag = 6 << 24;
+                prim.g3->tag = PRIM_LENGTH(6);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.g3->x0, &prim.g3->x1, &prim.g3->x2);
@@ -203,7 +203,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     PRIM_WORD(prim.g3->r2) = face.g3->rgb2;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.g3->code |= 2;
+                    prim.g3->code |= PRIM_TRANS;
                 }
                 prim.g3++;
             }
@@ -237,7 +237,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.g4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.g4->tag = 8 << 24;
+                prim.g4->tag = PRIM_LENGTH(8);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 if (desc->color) {
                     gte_ldrgb3(&face.g4->rgb0, &face.g4->rgb1, &face.g4->rgb2);
@@ -255,7 +255,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     PRIM_WORD(prim.g4->r3) = face.g4->rgb3;
                 }
                 if (desc->flags & MODEL_SEMI_TRANS) {
-                    prim.g4->code |= 2;
+                    prim.g4->code |= PRIM_TRANS;
                 }
                 prim.g4++;
             }

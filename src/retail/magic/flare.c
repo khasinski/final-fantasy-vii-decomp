@@ -15,7 +15,7 @@ extern s16 g_MagicFlareLevel;
 
 // Full-screen glow: brightens for 16 frames and fades over the last 15.
 void MagicDrawFlare(void) {
-    EffectSlot* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
+    EffectSlot* effect = CURRENT_EFFECT;
 
     g_BattlePrim = BattleAddScreenFlash(FLARE_COLOR);
     if (!g_BattlePaused) {

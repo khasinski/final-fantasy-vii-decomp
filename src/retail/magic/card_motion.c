@@ -14,7 +14,7 @@
     (desc)->flags = 0;                                                                                                 \
     (desc)->uvOffset = 0;                                                                                              \
     (desc)->color = 128;                                                                                               \
-    (desc)->tpage = 32;                                                                                                \
+    (desc)->tpage = BLEND_ADD;                                                                                         \
     (desc)->clut = 0
 
 // Swing the card away from the caster, then accelerate it upwards.
@@ -171,8 +171,9 @@ void MagicCardStrike(void) {
     }
 }
 
+// The card is drawn, shown to the camera and thrown at the target; each of these is a task of its own.
 void MagicCardSequence(void) {
-    SVECTOR unused; // Reserved stack space in the original function.
+    SVECTOR unused; // the original reserves this space
     MATRIX rotation;
     VECTOR direction;
     VECTOR axis;
@@ -181,7 +182,6 @@ void MagicCardSequence(void) {
     MagicCardEffect* child;
     MagicCardEffect* effect = CURRENT_EFFECT;
 
-    // The three tasks start on separate frames of the same unpaused timeline.
     if (!g_BattlePaused) {
         if (effect->frame == CARD_DRAW_FRAME) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicCardDraw)];
