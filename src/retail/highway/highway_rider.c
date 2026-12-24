@@ -247,7 +247,8 @@ void HighwayRidersClamp(void) {
 }
 
 void HighwayRiderClamp(s32 index) {
-    // Not used, but the frame has the room of these two locals of HighwayRiderMove.
+    // Not used. The frame has 32 bytes for locals, the size of these two of HighwayRiderMove; a helper for the limit
+    // or fewer locals do not fill it.
     VECTOR pos;
     VECTOR ahead;
     HighwayRiderState* state;
@@ -578,7 +579,7 @@ void HighwayRiderMove(s32 index) {
 }
 
 void HighwayEnemyMove(s32 index) {
-    // Not used, but the frame has the room of the same locals as in HighwayRiderAction.
+    // Not used. The frame has 72 bytes for locals, exactly the size of these of HighwayRiderAction.
     VECTOR pos;
     VECTOR ahead;
     SVECTOR rot;
