@@ -1,47 +1,12 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
 // The windows of the battle menu in the translated releases: items and summons are lists of one column.
 #include "battle/battle_private.h"
-
-// Translated texts need wider columns.
-#if defined(RETAIL_PAL_DE)
-#define STATUS_NAME_SIZE 14
-#define HANDICAP_NAME_SIZE 31
-#elif defined(RETAIL_PAL_FR)
-#define STATUS_NAME_SIZE 20
-#define HANDICAP_NAME_SIZE 32
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define STATUS_NAME_SIZE 12
-#define HANDICAP_NAME_SIZE 39
-#elif defined(RETAIL_JP_INT)
-#define STATUS_NAME_SIZE 12
-#define HANDICAP_NAME_SIZE 17
-#else
-#define STATUS_NAME_SIZE 10
-#define HANDICAP_NAME_SIZE 32
-#endif
+#include "battle_text.h"
 
 #if defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
 #define COIN_LABEL_X 16
 #else
 #define COIN_LABEL_X 32
-#endif
-
-#if defined(RETAIL_PAL_DE)
-#define OTHER_PARTY_PROMPT_SIZE 35
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define OTHER_PARTY_PROMPT_SIZE 36
-#else
-#define OTHER_PARTY_PROMPT_SIZE 34
-#endif
-
-#if defined(RETAIL_PAL_DE)
-#define HANDICAP_TEXT_SIZE 26
-#elif defined(RETAIL_PAL_FR)
-#define HANDICAP_TEXT_SIZE 36
-#elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-#define HANDICAP_TEXT_SIZE 27
-#else
-#define HANDICAP_TEXT_SIZE 22
 #endif
 
 #ifdef RETAIL_PAL_DE
@@ -62,14 +27,6 @@
 #define TARGET_CONDITION_X 102
 #define TARGET_CONDITION_TITLE_X 98
 #endif
-
-extern u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE];
-// The points, "Slot start!" and two titles
-extern u8 g_HandicapTexts[][HANDICAP_TEXT_SIZE];
-extern u8 g_HandicapLongNames[][HANDICAP_NAME_SIZE];
-
-// The question of the prompt, "yes" and "no"
-extern u8 g_OtherPartyPromptTexts[][OTHER_PARTY_PROMPT_SIZE];
 
 #define STATUS_UNNAMED                                                                                                 \
     (STATUS_DEATH | STATUS_NEAR_DEATH | STATUS_FROG | STATUS_SMALL | STATUS_SLOW_NUMB | STATUS_BARRIER |               \

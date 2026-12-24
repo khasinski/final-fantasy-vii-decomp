@@ -2,9 +2,10 @@
 // The words of the battle windows after the first Japanese release. Statuses that are never shown have
 // placeholder names.
 #include "battle/battle.h"
+#include "battle_text.h"
 
 #if defined(RETAIL_JP_INT)
-u8 g_BattleLongStatusNames[][12] = {
+u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
     _S("うんこ"),
     _S("うんこ"),
     _S("すいみん"),
@@ -39,7 +40,7 @@ u8 g_BattleLongStatusNames[][12] = {
     _S("うんこ"),
 };
 #elif defined(RETAIL_PAL_DE)
-u8 g_BattleLongStatusNames[][14] = {
+u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
     _S("Ñ"),
     _S("Ñ"),
     _S("Schlaf"),
@@ -80,13 +81,13 @@ u8 g_BattleCoinHeldText[20] = _S("Gil auf der Hand");
 u8 g_HandicapTitleText[8] = _S("Weiter?");
 u8 g_HandicapOptionsText[12] = _S("Ja     Nein");
 // the points, the start and two titles
-u8 g_HandicapTexts[4][26] = {
+u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Vorhandene Schlachtpunkte"),
     _S("Schlitzstart!"),
     _S("TOLL!!"),
     _S("Gewonnene Schlachtpunkte"),
 };
-u8 g_HandicapLongNames[25][31] = {
+u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("Ok, dann los!"),
     _S("“Zaubersubstanz kaputt.”"),
     _S("“Aufrufsubstanz kaputt.”"),
@@ -113,13 +114,13 @@ u8 g_HandicapLongNames[25][31] = {
     _S("“Jaa! Keine Behinderung!!”"),
     _S("“HP wiederhergestellt.”"),
 };
-u8 g_OtherPartyPromptTexts[3][35] = {
+u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
     _S("Besorgt um die anderen Mitglieder?"),
     _S("Ja, ein bißchen"),
     _S("Eigentlich nicht"),
 };
 #elif defined(RETAIL_PAL_FR)
-u8 g_BattleLongStatusNames[][20] = {
+u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
     _S("Ñ"),
     _S("Ñ"),
     _S("Sommeil"),
@@ -160,13 +161,13 @@ u8 g_BattleCoinHeldText[16] = _S("Gils en main");
 u8 g_HandicapTitleText[12] = _S("Continuer ?");
 u8 g_HandicapOptionsText[32] = _S("Bien sûr !    Sûrement pas !");
 // the points, the start and two titles
-u8 g_HandicapTexts[4][36] = {
+u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Nombre actuel de points de combat"),
     _S("Démarrage de la roulette !"),
     _S("SUPER !!"),
     _S("Gagné : points de combat"),
 };
-u8 g_HandicapLongNames[25][32] = {
+u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("Alors, vas-y !"),
     _S("“Materia magique cassée.”"),
     _S("“Materia d'invocation cassée.”"),
@@ -193,13 +194,13 @@ u8 g_HandicapLongNames[25][32] = {
     _S("“Oui ! Aucune !!”"),
     _S("“HP restaurés.”"),
 };
-u8 g_OtherPartyPromptTexts[3][34] = {
+u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
     _S("Inquiet pour les autres membres ?"),
     _S("Ouais, un peu"),
     _S("Pas vraiment"),
 };
 #elif defined(RETAIL_PAL_ES) || defined(RETAIL_PAL_ES_REV1)
-u8 g_BattleLongStatusNames[][12] = {
+u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
     _S("Ñ"),
     _S("Ñ"),
     _S("dormir"),
@@ -235,13 +236,13 @@ u8 g_BattleCoinHeldText[16] = _S("Gil al contado");
 u8 g_HandicapTitleText[8] = _S("¿Sigo?");
 u8 g_HandicapOptionsText[32] = _S("¡Por supuesto!  ¡Claro que no!");
 // the points, the start and two titles
-u8 g_HandicapTexts[4][27] = {
+u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Puntos de batalla actuales"),
     _S("¡Inicio de ranura!"),
     _S("¡¡BIEN!!"),
     _S("Puntos de batalla ganados "),
 };
-u8 g_HandicapLongNames[25][39] = {
+u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("¡Pues ve a por ello!"),
     _S("“Se ha roto la Materia Magia.”"),
     _S("“Se ha roto la Materia Invocada.”"),
@@ -268,13 +269,13 @@ u8 g_HandicapLongNames[25][39] = {
     _S("“¡Sííí! ¡No válidos!“!"),
     _S("“PG restaurado.”"),
 };
-u8 g_OtherPartyPromptTexts[3][36] = {
+u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
     _S("¿Preocupado por los demás miembros?"),
     _S("Sí, un poco "),
     _S("Realmente no "),
 };
 #elif defined(RETAIL_USA) || defined(RETAIL_PAL)
-u8 g_BattleLongStatusNames[][10] = {
+u8 g_BattleLongStatusNames[][STATUS_NAME_SIZE] = {
     _S(""),
     _S(""),
     _S("Sleep"),
@@ -315,13 +316,13 @@ u8 g_BattleCoinHeldText[12] = _S("Gil on hand");
 u8 g_HandicapTitleText[12] = _S("Keep goin'?");
 u8 g_HandicapOptionsText[24] = _S("Off course!    No, way!");
 // the points, the start and two titles
-u8 g_HandicapTexts[4][22] = {
+u8 g_HandicapTexts[4][HANDICAP_TEXT_SIZE] = {
     _S("Current Battle Points"),
     _S("Slot start!"),
     _S("GREAT!!"),
     _S("Earned Battle Points"),
 };
-u8 g_HandicapLongNames[25][32] = {
+u8 g_HandicapLongNames[25][HANDICAP_NAME_SIZE] = {
     _S("Then, go for it!"),
     _S("Magic Materia is broken."),
     _S("Summon Materia is broken."),
@@ -348,7 +349,7 @@ u8 g_HandicapLongNames[25][32] = {
     _S("Yesss! No handicapp!"),
     _S("HP restored."),
 };
-u8 g_OtherPartyPromptTexts[3][34] = {
+u8 g_OtherPartyPromptTexts[3][OTHER_PARTY_PROMPT_SIZE] = {
     _S("Worried about the other members?"),
     _S("Yeah, a little"),
     _S("Not really"),
