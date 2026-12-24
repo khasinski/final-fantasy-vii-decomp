@@ -31,8 +31,8 @@ s32 g_MagicHeadModel3[] = {
 #include "magic_hado/g_MagicHeadModel3.inc"
 };
 
-s32 g_HadoBlastModel[] = {
-#include "magic_hado/g_HadoBlastModel.inc"
+s32 g_HadoBlastRingModel[] = {
+#include "magic_hado/g_HadoBlastRingModel.inc"
 };
 
 s32 g_MagicWhirlModel[] = {

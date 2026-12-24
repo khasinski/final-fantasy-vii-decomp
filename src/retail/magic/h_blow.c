@@ -14,11 +14,11 @@
 
 // The blow throws up a burst, flames and three rings one behind the other. A target that it kills flies away.
 typedef struct {
-    s16 startFrame; // of the trail of rings: how many there are
+    s16 startFrame; // in MagicUpdateRings: the rings so far
     s16 frame;
     SVECTOR pos;
     SVECTOR rotation; // of the thrown target: its velocity
-    SVECTOR offset;   // from its root to its middle
+    SVECTOR offset;   // of the thrown target: from its root to its middle
     s16 scale;
     s16 pad1E;
 } MagicBlowEffect;
@@ -39,15 +39,9 @@ extern SpriteAnim g_MagicFlameFrames;
 
 #define FLAME_RATE 0x200 // a frame, in 1/256
 
-// Scratchpad work area
-typedef struct {
-    SVECTOR offset;
-    MATRIX matrix;
-} MagicThrownWork;
-
 extern ModelRenderDesc g_MagicShadow;
 extern MATRIX g_MagicShadowMatrix;
-extern MagicThrownWork* g_MagicThrownWork;
+extern VectorWork* g_MagicThrownWork;
 
 extern MATRIX g_MagicMatrix;
 extern SVECTOR* g_MagicCasterPos;
@@ -211,17 +205,17 @@ void MagicUpdateThrown(void) {
         effect->rotation.vy += 30;
         g_BattleModels[g_MagicTarget].rootRot.vz += 0x200;
     }
-    g_MagicThrownWork->offset.vx = effect->offset.vx;
-    g_MagicThrownWork->offset.vy = effect->offset.vy;
-    g_MagicThrownWork->offset.vz = effect->offset.vz;
+    g_MagicThrownWork->vector.vx = effect->offset.vx;
+    g_MagicThrownWork->vector.vy = effect->offset.vy;
+    g_MagicThrownWork->vector.vz = effect->offset.vz;
     RotMatrixYXZ(MODEL_ROTATION(g_MagicTarget), &g_MagicThrownWork->matrix);
-    ApplyMatrixSV(&g_MagicThrownWork->matrix, &g_MagicThrownWork->offset, &g_MagicThrownWork->offset);
+    ApplyMatrixSV(&g_MagicThrownWork->matrix, &g_MagicThrownWork->vector, &g_MagicThrownWork->vector);
     g_BattleModels[g_MagicTarget].rootTrans.vx =
-        effect->pos.vx - g_MagicThrownWork->offset.vx + effect->offset.vx;
+        effect->pos.vx - g_MagicThrownWork->vector.vx + effect->offset.vx;
     g_BattleModels[g_MagicTarget].rootTrans.vy =
-        effect->pos.vy - g_MagicThrownWork->offset.vy + effect->offset.vy;
+        effect->pos.vy - g_MagicThrownWork->vector.vy + effect->offset.vy;
     g_BattleModels[g_MagicTarget].rootTrans.vz =
-        effect->pos.vz - g_MagicThrownWork->offset.vz + effect->offset.vz;
+        effect->pos.vz - g_MagicThrownWork->vector.vz + effect->offset.vz;
     g_BattleModels[g_MagicTarget].scale = effect->scale + -effect->scale * effect->frame / THROWN_FRAMES;
     g_MagicShadowMatrix.m[0][0] =
         (g_BattleModels[g_MagicTarget].shadowScaleX * g_BattleModels[g_MagicTarget].scale) >> 12;
@@ -276,6 +270,8 @@ void MagicUpdateBlow(void) {
             child->rotation.vx = -(rsin(g_BattleModels[g_MagicCaster].rootRot.vy) * 500) >> 12;
             child->rotation.vy = -500;
             child->rotation.vz = -(rcos(g_BattleModels[g_MagicCaster].rootRot.vy) * 500) >> 12;
+            // Original bug: in the axes of the target, x and z would each need both differences. As it is, the middle
+            // can be wrong, and the target then jumps aside when it is thrown.
             child->offset.vx = (rsin(g_BattleModels[g_MagicTarget].rootRot.vy) *
                 (center.vx - g_BattleModels[g_MagicTarget].rootTrans.vx)) >> 12;
             child->offset.vy = center.vy - g_BattleModels[g_MagicTarget].rootTrans.vy;

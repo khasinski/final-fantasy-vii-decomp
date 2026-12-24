@@ -6,9 +6,11 @@ extern CVECTOR g_MagicRingFadeColor;
 extern CVECTOR g_MagicRingColor;
 extern CVECTOR g_MagicRingFarColor;
 
+// Places in a trail: one of them always stays empty
 #define RIBBON_POINTS 14
-#define LIGHT_RING (HADES_RIBBON_COUNT - 1) // its trail: the last one, the ribbons take the others
 #define LIGHT_RING_POINTS 5
+
+#define LIGHT_RING (HADES_RIBBON_COUNT - 1) // its trail: the last one, the ribbons take the others
 #define LIGHT_RING_SIDES 32
 #define LIGHT_RING_RADIUS 3000
 
@@ -18,14 +20,14 @@ extern CVECTOR g_MagicRingFarColor;
 #define RIBBONS_PER_FRAME 5 // at most
 #define LIGHT_RING_FRAME 8
 
-// The light ring waits, rises, turns white, stays and fades.
+// The light ring waits, rises, turns white at the top, too, stays and fades.
 #define RING_WAIT_FRAMES 2
 #define RING_RISE_FRAMES 3
 #define RING_WHITE_FRAMES 8
 #define RING_STAY_FRAMES 6
 #define RING_FADE_FRAMES 10
 
-// A ribbon of light that rises from the disc, wide in the middle of its life.
+// A ribbon of light that stands upright on the disc, at its full height at once and widest in the middle of its life.
 void MagicUpdateRibbon(void) {
     HadesRibbonEffect* slot = &CURRENT_EFFECT->ribbon;
     HadesDrawCtx* ctx = SCRATCHPAD;
@@ -85,6 +87,7 @@ void MagicUpdateRibbon(void) {
 
     if (slot->frame >= slot->lifetime - 1) {
         slot->startFrame = EFFECT_DONE;
+        // Original bug: the count is also the index of the next ribbon, so it can get the trail of one still alive.
         g_MagicRibbonCount--;
     }
     if (!g_BattlePaused) {
@@ -146,7 +149,7 @@ void MagicSpawnRibbons(void) {
     }
 }
 
-// The ring of light that goes up around Hades. It turns white and then fades.
+// The ring of light that goes up around Hades. It is white at the bottom, turns white at the top and then fades.
 void MagicUpdateLightRing(void) {
     HadesRibbonEffect* slot = &CURRENT_EFFECT->ribbon;
     HadesDrawCtx* ctx = SCRATCHPAD;

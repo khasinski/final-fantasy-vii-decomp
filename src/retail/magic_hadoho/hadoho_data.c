@@ -6,7 +6,7 @@ extern s32 g_HadohoShardModel1[];
 extern s32 g_HadohoShardModel2[];
 extern s32 g_HadohoShardModel3[];
 extern s32 g_HadohoShardModel4[];
-extern s32 g_HadohoBurstModel[];
+extern s32 g_HadohoBurstRingModel[];
 extern s32 g_HadohoRingModel[];
 
 static SPRITE_ANIM(2) s_GlowAnim = {
@@ -37,7 +37,7 @@ ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicShardModels[4] = {g_HadohoShardModel1, g_HadohoShardModel2, g_HadohoShardModel3, g_HadohoShardModel4};
 SVECTOR g_MagicBurstRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicBurstModel = {
-    g_HadohoBurstModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_HadohoBurstRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicRingModel = {

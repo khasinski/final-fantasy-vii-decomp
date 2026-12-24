@@ -31,8 +31,8 @@ s32 g_HadohoRingModel[] = {
 #include "magic_hadoho/g_HadohoRingModel.inc"
 };
 
-s32 g_HadohoBurstModel[] = {
-#include "magic_hadoho/g_HadohoBurstModel.inc"
+s32 g_HadohoBurstRingModel[] = {
+#include "magic_hadoho/g_HadohoBurstRingModel.inc"
 };
 
 s32 g_HadohoShardModel1[] = {

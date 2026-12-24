@@ -16,7 +16,7 @@ SPRITE_ANIM(8) g_HadesFireAnim = {
     },
 };
 
-// not used: the picture of the swirling disc as one sprite
+// not used: the picture of the brew in the cauldron as one sprite
 static SPRITE_ANIM(1) s_UnusedAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 64, 64, PAGE(1, 768, 0), PALETTE(1), 64, 63, 64, 63),

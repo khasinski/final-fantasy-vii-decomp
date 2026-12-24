@@ -4,7 +4,7 @@
 #define FLOW_PARTICLE_COUNT 430
 #define FLOW_FRAMES 68
 #define FLOW_SPAWN_FRAMES 40
-#define FLOW_LAST_PICTURE 0xF // of the 16 of the animation: a spark goes out only after it
+#define FLOW_LAST_PICTURE 0xF // of the 16 of the animation, also the mask: a spark goes out when it would come up
 #define BLAST_FRAMES 29
 #define BLAST_LIFETIME 24 // of one of its particles
 #define START_DELAY 2
@@ -56,7 +56,8 @@ extern MATRIX g_MagicBlastMat;
         (work)->points[i] = g_MagicFlowPoints[i];                                                                      \
     }
 
-// Moves and draws the sparks. Each follows the nearest two points of the flow field.
+// Moves and draws the sparks. Each follows the nearest two points of the flow field. Original bug: a point that is
+// farther than the nearest one so far is never taken as the second, even if it is nearer than the second one.
 void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
     s32 i;
     s32 n; // flow point, then the inertia of the particle
@@ -130,7 +131,7 @@ void MagicUpdateFlow(HadesFlowParticle* particles, HadesFlowWork* work) {
     }
 }
 
-// Sparks that start in a wide ring around the cauldron. Nothing starts them: MagicStartRingSparks is not used.
+// Sparks that start in a ring above the cauldron. Nothing starts them: MagicStartRingSparks is not used.
 void MagicUpdateRingSparks(void) {
     EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
@@ -160,7 +161,7 @@ void MagicUpdateRingSparks(void) {
                 if (j >= FLOW_PARTICLE_COUNT) {
                     break;
                 }
-                particles[j].frame = rand() % 8;
+                particles[j].frame = rand() % 8; // with 0 the spark stays free and is not seen
                 particles[j].lifetime = particles[j].frame + (rand() % 24 + 24);
                 angle = rand() % 4096;
                 radius = rand() % 460 + 60;
@@ -270,7 +271,7 @@ void MagicUpdateBlast(void) {
     }
 }
 
-// Sparks that start anywhere over the stage.
+// Sparks that start across the stage in front of Hades. The flow field carries them towards the targets.
 void MagicUpdateStageSparks(void) {
     EffectSlot* slot = &CURRENT_EFFECT->base;
     HadesFlowWork* work = (HadesFlowWork*)HADES_SCRATCHPAD;
@@ -298,7 +299,7 @@ void MagicUpdateStageSparks(void) {
                 if (j >= FLOW_PARTICLE_COUNT) {
                     break;
                 }
-                particles[j].frame = rand() % 8;
+                particles[j].frame = rand() % 8; // with 0 the spark stays free and is not seen
                 particles[j].lifetime = particles[j].frame + (rand() % 14 + 16);
                 particles[j].x = rand() % 8000 - 4000;
                 particles[j].y = rand() % 2100 - 940;
@@ -349,7 +350,8 @@ void MagicStartBlast(void) {
     }
 }
 
-// Clears the particles of the blast, although the sparks do not use them.
+// Original bug: clears the particles of the blast instead of the sparks. Those share the memory of the dust, which has
+// gone by then: `active` of a cloud lies where a spark has `frame`.
 void MagicStartStageSparks(void) {
     EffectSlot* slot;
     s32 i;

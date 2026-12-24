@@ -6,14 +6,17 @@
 
 #define HADES_SCRATCHPAD 0x1F800000
 #define HADES_RIBBON_POINTS 64
-#define HADES_RIBBON_COUNT 32
+#define HADES_RIBBON_COUNT 32 // the trails: first of the waves, later of the ribbons and the ring of light
 #define HADES_PUFF_POOLS 5
 #define HADES_PUFF_COUNT 300
 #define HADES_SMOKE_COUNT 200
-#define HADES_SMOKE_PALETTES 15
+#define HADES_SMOKE_COLORS 16
+#define HIT_COLOR_COUNT 4
+#define HADES_BREW_PALETTES 15
 #define FIRE_COUNT 4
 #define FIRE_CYCLE 8 // pictures of a fire
 #define PILLAR_COUNT 4
+#define WAVE_COUNT 2
 #define FLOW_POINT_COUNT 20
 #define BLAST_PARTICLE_COUNT 300
 
@@ -34,7 +37,7 @@ typedef struct {
     s32 otz;
     s32 prevOtz;
     s32 flag;
-    SVECTOR v[4]; // of the face, or offsets of the edges of a ribbon
+    SVECTOR v[4]; // of the face, or the offsets of the two edges of a ribbon and its point
     SVECTOR edge[4];
     s32 sxy[3];
     u8 pad74[0x14];
@@ -168,11 +171,11 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     s16 pad04[4];
-    s16 radius;
+    s16 radius; // of the dust, see SET_DISC_RADIUS
     s16 angle;
     s16 spin;
     s16 radiusStep;
-    s16 reach;
+    s16 reach; // how far the disc is there, from its centre
     s16 reachStep;
     s16 height;
     s16 heightStep;
@@ -195,6 +198,7 @@ typedef struct {
     s16 pad1E;
 } HadesHitEffect;
 
+// Of the two functions that are left over in hades_models.c
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -212,7 +216,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     s16 pad0C;
-    s16 rise;
+    s16 rise; // negative: up
     s16 pad10[4];
     s16 floor; // what is lower than this is still hidden
     s16 floorStep;
@@ -228,7 +232,7 @@ typedef struct {
     s16 pad0E[2];
     s16 phase;
     s16 pad14[6];
-} HadesPotEffect;
+} HadesChandelierEffect;
 
 // Clouds of dust that start around a point
 typedef struct {
@@ -261,6 +265,7 @@ typedef struct {
     s16 lifetime; // the spawner counts the ribbons per frame here
 } HadesRibbonEffect;
 
+// The smoke, which uses only the frame, and a burst
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -278,7 +283,7 @@ typedef struct {
     s16 pad04[8];
     s16 sideA;
     s16 sideB;
-    s16 variant;
+    s16 firstPicture; // of the cycle
     s16 pulse;
     s16 index;
     s16 pad1E;
@@ -318,7 +323,7 @@ typedef union {
     HadesHitEffect hit;
     HadesModelEffect model;
     HadesPillarEffect pillar;
-    HadesPotEffect pot;
+    HadesChandelierEffect chandelier;
     HadesPuffsEffect puffs;
     HadesRibbonEffect ribbon;
     HadesSmokeEffect smoke;
@@ -335,21 +340,21 @@ extern HadesRingBuf g_MagicRingBufs[HADES_RIBBON_COUNT];
 extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
 extern s32 g_MagicTargets;
 extern s32 g_MagicRibbonCount;
-extern MATRIX g_MagicDiscMat;
+extern MATRIX g_MagicDiscMat; // of the top of the disc, where the fires stand
 extern SVECTOR g_MagicStageRot; // vy: 0x800 unless the targets have a smaller z than the caster
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;
 extern MATRIX g_MagicDiscWorldMat;
-extern MATRIX g_MagicPotMat;
-extern MATRIX g_MagicCauldronMat;
+extern MATRIX g_MagicChandelierMat;
+extern MATRIX g_MagicCauldronMat; // of the cauldron of Hades, where the smoke and the blast come from
 extern MATRIX g_MagicCauldronWorldMat;
 extern s32 g_MagicDiscModel[];
 extern s32 g_MagicPillarModel[];
 extern s32 g_MagicFireStarts[FIRE_COUNT];
 extern s32 g_MagicFireAngles[FIRE_COUNT];
 extern s32 g_MagicFireFrames[FIRE_COUNT];
-extern s32 g_MagicPotFireX[FIRE_COUNT];
-extern s32 g_MagicPotFireZ[FIRE_COUNT];
+extern s32 g_MagicChandelierFireX[FIRE_COUNT];
+extern s32 g_MagicChandelierFireZ[FIRE_COUNT];
 extern s32 g_MagicPillarWidths[PILLAR_COUNT];
 extern s32 g_MagicPillarHeights[PILLAR_COUNT];
 extern s32 g_MagicPillarAngles[PILLAR_COUNT];
@@ -359,9 +364,9 @@ extern s32 g_MagicPillarZ[PILLAR_COUNT];
 extern s32 g_MagicPillarStarts[PILLAR_COUNT];
 extern s32 g_MagicPillarDepths[PILLAR_COUNT];
 extern HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT];
-extern s32 g_MagicWaveFrames[2];
+extern s32 g_MagicWaveFrames[WAVE_COUNT];
 extern HadesParticles* g_MagicParticles;
-extern u16 g_MagicPalettes[HADES_SMOKE_PALETTES][16]; // of the smoke texture, the colours one place further in each
+extern u16 g_MagicPalettes[HADES_BREW_PALETTES][16]; // of the brew in the cauldron, moved on by one in each
 extern s32 g_MagicDiscRadius;
 extern s32 g_MagicFinished; // negative once the model of Hades is gone
 
@@ -397,13 +402,13 @@ void MagicBuildCircleVerts(HadesDrawCtx* ctx, SVECTOR* center, s32 count, s32 ra
 void* MagicDrawDiscModel(HadesDrawCtx* ctx, s32 reach);
 void* MagicDrawPillarModel(HadesDrawCtx* ctx, s32 floor);
 void MagicUpdateFire(void);
-void MagicUpdatePotFire(void);
+void MagicUpdateChandelierFire(void);
 void MagicUpdatePuffs(void);
 void MagicUpdatePillarPuffs(void);
 
 // The code copies these colours as words, see COLOR_WORD in hades_data.c.
-extern s32 g_MagicSmokeColors[16];
-extern s32 g_MagicHitColors[4];
+extern s32 g_MagicSmokeColors[HADES_SMOKE_COLORS];
+extern s32 g_MagicHitColors[HIT_COLOR_COUNT];
 extern HadesWaveColors g_MagicWaveColors;
 extern s32 g_MagicRibbonColor;
 extern s32 g_MagicRibbonFarColor;

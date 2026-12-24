@@ -6,7 +6,7 @@
 #define MODEL(name) g_Energy##name
 #endif
 
-extern s32 MODEL(BlastModel)[];
+extern s32 MODEL(BlastRingModel)[];
 extern s32 MODEL(WhirlModel)[]; // g_MagicWhirlModel of the code
 
 static SPRITE_ANIM(2) s_FlashAnim = {
@@ -48,7 +48,7 @@ static SPRITE_ANIM(16) s_ImpactAnim = {
 SpriteRenderDesc g_MagicBattleImpact = {(SpriteAnim*)&s_BattleImpactAnim, {64, 64, 64, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicDebris = {(SpriteAnim*)&s_DebrisAnim, {128, 128, 128, SPRITE_POLY}};
 SVECTOR g_MagicBlastRotation = {0, 0, 0};
-ModelRenderDesc g_MagicBlast = {MODEL(BlastModel), MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicBlast = {MODEL(BlastRingModel), MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s16 g_MagicWhirlLevel = 16;
 ModelRenderDesc g_MagicWhirl = {MODEL(WhirlModel), 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

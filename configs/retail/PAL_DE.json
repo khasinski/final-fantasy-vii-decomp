@@ -20816,12 +20816,12 @@
           ".text": "0x801b64fc",
           "g_MagicFinished": "0x801f78d4",
           "g_MagicGlowModel": "0x801dc250",
-          "g_MagicPotFireMat": "0x801f1148",
-          "g_MagicPotFirePulses": "0x801f112c",
-          "g_MagicPotFireSprite": "0x801f113c",
-          "g_MagicPotFireX": "0x801f110c",
-          "g_MagicPotFireZ": "0x801f111c",
-          "g_MagicPotMat": "0x801f7918"
+          "g_MagicChandelierFireMat": "0x801f1148",
+          "g_MagicChandelierFirePulses": "0x801f112c",
+          "g_MagicChandelierFireSprite": "0x801f113c",
+          "g_MagicChandelierFireX": "0x801f110c",
+          "g_MagicChandelierFireZ": "0x801f111c",
+          "g_MagicChandelierMat": "0x801f7918"
         }
       },
       "hades_pillar_puffs": {
@@ -20926,11 +20926,11 @@
         "size": 944,
         "addresses": {
           ".text": "0x801b69c4",
-          "MagicUpdatePotFire": "0x801b64fc",
-          "g_MagicBrewModel": "0x801dd3b4",
+          "MagicUpdateChandelierFire": "0x801b64fc",
+          "g_MagicChainModel": "0x801dd3b4",
           "g_MagicFinished": "0x801f78d4",
-          "g_MagicPotMat": "0x801f7918",
-          "g_MagicPotModel": "0x801db700",
+          "g_MagicChandelierMat": "0x801f7918",
+          "g_MagicChandelierModel": "0x801db700",
           "g_MagicWorldMat": "0x801f78d8"
         }
       },
@@ -20974,7 +20974,7 @@
           "MagicSpawnLightRing": "0x801b79a4",
           "MagicSpawnModel": "0x801b8084",
           "MagicSpawnPillars": "0x801b62e0",
-          "MagicSpawnPot": "0x801b6c34",
+          "MagicSpawnChandelier": "0x801b6c34",
           "MagicSpawnRibbons": "0x801b7270",
           "MagicSpawnWaves": "0x801b51f0",
           "MagicStartBlast": "0x801b98bc",
@@ -52152,7 +52152,7 @@
           ]
         ],
         "symbols": {
-          "g_EnergyBlastModel": "0x801d4cb4",
+          "g_EnergyBlastRingModel": "0x801d4cb4",
           "g_EnergyWhirlModel": "0x801d4ea8"
         }
       }
@@ -54862,7 +54862,7 @@
           ]
         ],
         "symbols": {
-          "g_HadoBlastModel": "0x801d4cb4",
+          "g_HadoBlastRingModel": "0x801d4cb4",
           "g_HadoWhirlModel": "0x801d4ea8"
         }
       }
@@ -55027,7 +55027,7 @@
           ]
         ],
         "symbols": {
-          "g_HadohoBurstModel": "0x801d4b38",
+          "g_HadohoBurstRingModel": "0x801d4b38",
           "g_HadohoRingModel": "0x801d48d4",
           "g_HadohoShardModel1": "0x801d4eac",
           "g_HadohoShardModel2": "0x801d4f78",

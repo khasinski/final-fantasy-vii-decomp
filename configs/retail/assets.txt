@@ -393,7 +393,7 @@ magic_energy * @ s32 model g_MagicBeamGlowModel
 magic_energy * @ s32 model g_MagicHeadModel1
 magic_energy * @ s32 model g_MagicHeadModel2
 magic_energy * @ s32 model g_MagicHeadModel3
-magic_energy * *g_MagicBlast+0x0 s32 model g_EnergyBlastModel
+magic_energy * *g_MagicBlast+0x0 s32 model g_EnergyBlastRingModel
 magic_energy * @ s32 model g_MagicWhirlModel
 magic_energy * @ s32 model g_MagicWhirlGlowModel
 magic_erave * @ u_long tim g_MagicTexture
@@ -528,11 +528,11 @@ magic_h_blow * *g_MagicRing+0x0 s32 model g_HBlowRingModel
 magic_h_blow * @ s32 unit g_MagicEntryData
 magic_hades * @ u_long tim g_MagicTexture
 magic_hades * @ s32 model g_MagicBurstModel
-magic_hades * @ s32 model g_MagicPotModel
+magic_hades * @ s32 model g_MagicChandelierModel
 magic_hades * @ s32 model g_MagicGlowModel
 magic_hades * @ s32 model g_MagicDiscModel
 magic_hades * @ s32 model g_MagicPillarModel
-magic_hades * @ s32 model g_MagicBrewModel
+magic_hades * @ s32 model g_MagicChainModel
 magic_hades * @ s32 model g_MagicHitModel
 magic_hades * @ s32 unit g_MagicEntryData
 magic_hado * @ u_long tim g_MagicTexture
@@ -542,7 +542,7 @@ magic_hado * @ s32 model g_MagicBeamGlowModel
 magic_hado * @ s32 model g_MagicHeadModel1
 magic_hado * @ s32 model g_MagicHeadModel2
 magic_hado * @ s32 model g_MagicHeadModel3
-magic_hado * *g_MagicBlast+0x0 s32 model g_HadoBlastModel
+magic_hado * *g_MagicBlast+0x0 s32 model g_HadoBlastRingModel
 magic_hado * @ s32 model g_MagicWhirlModel
 magic_hado * @ s32 model g_MagicWhirlGlowModel
 magic_hadoho * @ u_long tim g_MagicTexture
@@ -552,7 +552,7 @@ magic_hadoho * @ s32 model g_MagicVolleyShell
 magic_hadoho * @ s32 model g_MagicVolleyFlame
 magic_hadoho * @ s32 model g_MagicVolleyCore
 magic_hadoho * *g_MagicRingModel+0x0 s32 model g_HadohoRingModel
-magic_hadoho * *g_MagicBurstModel+0x0 s32 model g_HadohoBurstModel
+magic_hadoho * *g_MagicBurstModel+0x0 s32 model g_HadohoBurstRingModel
 magic_hadoho * *g_MagicShardModels+0x0 s32 model g_HadohoShardModel1
 magic_hadoho * *g_MagicShardModels+0x4 s32 model g_HadohoShardModel2
 magic_hadoho * *g_MagicShardModels+0x8 s32 model g_HadohoShardModel3

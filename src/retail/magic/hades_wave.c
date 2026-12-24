@@ -7,7 +7,6 @@
 #define WAVE_FRAMES 60
 #define WAVE_SHRINK 40 // the frame from which the end catches up
 #define WAVE_SPEED 80
-#define WAVE_COUNT 2
 
 extern s32 g_MagicWaveAngles[WAVE_COUNT];
 

@@ -1,8 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
+// Of the model
 #define PILLAR_HEIGHT 2805
-#define PILLAR_WIDTH 320
+#define PILLAR_HALF_WIDTH 320 // g_MagicPillarWidths are half of the width, too
 
 // A pillar comes out of the ground. What is still below it stays hidden.
 void MagicUpdatePillar(void) {
@@ -20,7 +21,7 @@ void MagicUpdatePillar(void) {
     mat.t[0] = slot->pos.vx;
     mat.t[1] = slot->pos.vy;
     mat.t[2] = slot->pos.vz;
-    scale.vx = scale.vz = (g_MagicPillarWidths[index] << 12) / PILLAR_WIDTH;
+    scale.vx = scale.vz = (g_MagicPillarWidths[index] << 12) / PILLAR_HALF_WIDTH;
     scale.vy = (g_MagicPillarHeights[index] << 12) / PILLAR_HEIGHT;
     ScaleMatrix(&mat, &scale);
     CompMatrix(&g_MagicWorldMat, &mat, &mat);

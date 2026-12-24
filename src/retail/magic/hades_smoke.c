@@ -7,12 +7,12 @@ extern RECT g_MagicPaletteRect;
 extern s32 g_MagicBurstModel[];
 
 #define SMOKE_FRAMES 16
-#define SMOKE_COLORS 16 // of one particle
-#define BURST_FRAMES 14
-#define BURST_FADE 8 // the frame in which a burst begins to go dark
+#define BURST_LAST_FRAME 14
+#define BURST_FADE 8 // the last frame in which a burst has its full brightness
 #define BURST_SPIN 0 // a burst does not turn
 
-// The smoke that boils out of the cauldron until Hades leaves.
+// The smoke that rises out of the cauldron until Hades leaves. The palette it loads in each frame is not its own: it
+// is that of the brew in the cauldron, a part of the model of Hades.
 void MagicUpdateSmoke(void) {
     MATRIX screen;
     HadesSmokeEffect* slot = &CURRENT_EFFECT->smoke;
@@ -59,7 +59,7 @@ void MagicUpdateSmoke(void) {
     if (!g_BattlePaused) {
         s32 scale = 3640;
 
-        BattleEnqueueLoadImage(&g_MagicPaletteRect, (u_long*)g_MagicPalettes[slot->frame % HADES_SMOKE_PALETTES]);
+        BattleEnqueueLoadImage(&g_MagicPaletteRect, (u_long*)g_MagicPalettes[slot->frame % HADES_BREW_PALETTES]);
         if (g_MagicFinished < 0) {
             slot->startFrame = EFFECT_DONE;
         }
@@ -86,7 +86,7 @@ void MagicUpdateSmoke(void) {
             particles[j].vy = -(rand() % 12 + 24);
             particles[j].vz = -((rsin(angle) * speed) >> 12);
             particles[j].gravity = rand() % 6 + 4;
-            particles[j].color = rand() % SMOKE_COLORS;
+            particles[j].color = rand() % HADES_SMOKE_COLORS;
             angle = rand() % 1664 + 2112;
             particles[j].scale = (scale * angle) >> 12;
         }
@@ -164,7 +164,7 @@ void MagicDrawBurst(void) {
         desc->color -= (slot->frame - BURST_FADE) * 21;
     }
     g_BattlePrim = BattleModelAddPrims(desc, g_cDb->ot, 12, g_BattlePrim);
-    if (slot->frame >= BURST_FRAMES) {
+    if (slot->frame >= BURST_LAST_FRAME) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {

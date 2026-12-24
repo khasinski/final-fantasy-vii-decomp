@@ -12,7 +12,7 @@ extern SpriteAnim g_MagicFlowFrames;
 MATRIX g_MagicStageMat = {0};
 MATRIX g_MagicDiscMat = {0};
 SVECTOR g_MagicStageRot = {0, 0, 0};
-s32 g_MagicSmokeColors[16] = {
+s32 g_MagicSmokeColors[HADES_SMOKE_COLORS] = {
     COLOR_WORD(112, 32, 64, SPRITE_POLY_TRANS),
     COLOR_WORD(36, 32, 64, SPRITE_POLY_TRANS),
     COLOR_WORD(16, 32, 48, SPRITE_POLY_TRANS),
@@ -52,7 +52,7 @@ HadesFlowPoint g_MagicFlowPoints[FLOW_POINT_COUNT] = {
     {{-400, -2400, -1900}, {2000, -4000, -8000}},
     {{500, -1900, -3000}, {-3000, -2000, -9000}},
 };
-s32 g_MagicHitColors[4] = {
+s32 g_MagicHitColors[HIT_COLOR_COUNT] = {
     COLOR_WORD(64, 16, 16, SPRITE_POLY_TRANS),
     COLOR_WORD(48, 16, 32, SPRITE_POLY_TRANS),
     COLOR_WORD(32, 16, 48, SPRITE_POLY_TRANS),
@@ -112,9 +112,9 @@ s32 g_MagicFireFrames[FIRE_COUNT] = {199, 199, 199, 199};
 SpriteRenderDesc g_MagicFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicFireMat = {0};
 s32 g_MagicFireStarts[FIRE_COUNT] = {2, 8, 13, 17};
-s32 g_MagicWaveAngles[2] = {0x400, 0xC00};
+s32 g_MagicWaveAngles[WAVE_COUNT] = {0x400, 0xC00};
 HadesWaveColors g_MagicWaveColors = {0, COLOR_WORD(104, 104, 168, 0), 0, 0};
-s32 g_MagicWaveFrames[2] = {20, 20};
+s32 g_MagicWaveFrames[WAVE_COUNT] = {20, 20};
 SpriteRenderDesc g_MagicMistSprite = {&g_MagicFlowFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 MATRIX g_MagicMistMat = {0};
 SpriteRenderDesc g_MagicPillarPuffSprite = {&g_MagicFlowFrames, {104, 104, 104, SPRITE_POLY_TRANS}};
@@ -127,11 +127,11 @@ s32 g_MagicPillarX[PILLAR_COUNT] = {2800, -2800, 2800, -2800};
 s32 g_MagicPillarZ[PILLAR_COUNT] = {2800, -2800, -2800, 2800};
 s32 g_MagicPillarStarts[PILLAR_COUNT] = {2, 10, 16, 20};
 s32 g_MagicPillarDepths[PILLAR_COUNT] = {4000, 3700, 3700, 3800};
-s32 g_MagicPotFireX[FIRE_COUNT] = {0, 0, 880, -880};
-s32 g_MagicPotFireZ[FIRE_COUNT] = {-880, 880, 0, 0};
-s32 g_MagicPotFirePulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
-SpriteRenderDesc g_MagicPotFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-MATRIX g_MagicPotFireMat = {0};
+s32 g_MagicChandelierFireX[FIRE_COUNT] = {0, 0, 880, -880};
+s32 g_MagicChandelierFireZ[FIRE_COUNT] = {-880, 880, 0, 0};
+s32 g_MagicChandelierFirePulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
+SpriteRenderDesc g_MagicChandelierFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+MATRIX g_MagicChandelierFireMat = {0};
 s32 g_MagicRibbonColor = COLOR_WORD(104, 104, 104, 0);
 s32 g_MagicRibbonFarColor = COLOR_WORD(2, 2, 48, 0);
 CVECTOR g_MagicRingBaseColor = {255, 255, 255, 0};
@@ -140,5 +140,5 @@ CVECTOR g_MagicRingColor = {255, 255, 255, 0};
 CVECTOR g_MagicRingFarColor = {0, 0, 64, 0};
 SpriteRenderDesc g_MagicSmokeDesc = {&g_MagicFlowFrames, {104, 104, 104, SPRITE_POLY_TRANS}};
 MATRIX g_MagicSmokeMat = {0};
-RECT g_MagicPaletteRect = {128, 484, 16, 1}; // dynamic smoke palette row (PALETTE(1) in hades_anims.c)
+RECT g_MagicPaletteRect = {128, 484, 16, 1}; // of the brew in the cauldron (PALETTE(1) in hades_anims.c)
 SpriteRenderDesc g_MagicBlastDesc = {&g_MagicFlowFrames, {104, 104, 104, SPRITE_POLY_TRANS}};

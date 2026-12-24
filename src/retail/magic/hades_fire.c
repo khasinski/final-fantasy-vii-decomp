@@ -1,8 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hades.h"
 
-// One of four fires. It is two sprites, half a cycle apart and mirrored at random, and a glow that swells.
-// The unit that includes this one for the fires around the pot sets its own numbers.
+// One of four fires. It is two sprites, half a cycle apart and mirrored at random, and a glow that flickers.
+// The unit that includes this one for the fires of the chandelier sets its own numbers.
 #ifndef FIRE_UPDATE
 #define FIRE_UPDATE MagicUpdateFire
 #define FIRE_SPRITE g_MagicFireSprite
@@ -49,15 +49,15 @@ void FIRE_UPDATE(void) {
     CompMatrix(&g_MagicWorldMat, &g_MagicDiscMat, &view);
     CompMatrix(&view, &mat, &mat);
 #else
-    pos.vx = g_MagicPotFireX[index];
+    pos.vx = g_MagicChandelierFireX[index];
     pos.vy = 10;
-    pos.vz = g_MagicPotFireZ[index];
-    ApplyMatrix(&g_MagicPotMat, &pos, (VECTOR*)mat.t);
-    mat.t[0] += g_MagicPotMat.t[0];
-    mat.t[1] += g_MagicPotMat.t[1];
-    mat.t[2] += g_MagicPotMat.t[2];
+    pos.vz = g_MagicChandelierFireZ[index];
+    ApplyMatrix(&g_MagicChandelierMat, &pos, (VECTOR*)mat.t);
+    mat.t[0] += g_MagicChandelierMat.t[0];
+    mat.t[1] += g_MagicChandelierMat.t[1];
+    mat.t[2] += g_MagicChandelierMat.t[2];
 #endif
-    FIRE_SPRITE.frameIndex = (slot->frame + slot->variant) % FIRE_CYCLE;
+    FIRE_SPRITE.frameIndex = (slot->frame + slot->firstPicture) % FIRE_CYCLE;
     if (slot->frame < FIRE_FADE) {
         level = slot->frame * 10;
     } else {
@@ -65,6 +65,7 @@ void FIRE_UPDATE(void) {
         frames = g_MagicFireFrames[index];
         level = FIRE_FADE * 10;
         if (slot->frame >= frames - FIRE_FADE) {
+            // Original bug: the fire burns on after its last frame, and the level goes below 0 and wraps, being a byte.
             level = FIRE_FADE * 10 - (FIRE_FADE - frames + slot->frame) * 10;
         }
 #else

@@ -1,6 +1,6 @@
 #include "hades.h"
 
-// First versions of MagicUpdateDisc and MagicUpdatePillar that nothing starts any more. This one scales a matrix that
+// Simpler variants of MagicUpdateDisc and MagicUpdatePillar that nothing starts. This one scales a matrix that
 // it never sets or uses.
 void MagicDrawDisc(void) {
     SVECTOR rot;

@@ -4,8 +4,8 @@
 
 extern s16 g_MagicCameraScript[];
 
-#define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16)
-#define SMOKE_CLUT 4
+#define CLUT_ROW(row) ((u16*)g_MagicTexture + 10 + (row) * 16) // behind the header of the TIM
+#define BREW_CLUT 4 // of the surface in the cauldron that the model of Hades has
 
 void MagicFadeStageOut(void);
 void MagicFadeStageIn(void);
@@ -13,7 +13,7 @@ void MagicSpawnFires(void);
 void MagicSpawnWaves(void);
 void MagicSpawnDisc(void);
 void MagicSpawnPillars(void);
-void MagicSpawnPot(void);
+void MagicSpawnChandelier(void);
 void MagicSpawnRibbons(void);
 void MagicSpawnLightRing(void);
 void MagicSpawnModel(void);
@@ -55,7 +55,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 60) < 30) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnPot);
+                BattleEffectRegister(MagicSpawnChandelier);
             }
             if (frame == 3) {
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x297, 0x298, 0x299);
@@ -96,7 +96,8 @@ void MagicUpdateSequence(void) {
     }
 }
 
-// Places the scene opposite the targets and prepares the palettes that make the smoke boil.
+// Places the scene in front of the targets, turned to them, and prepares the palettes that make the brew in the
+// cauldron swirl.
 void MagicInitScene(void) {
     VECTOR scale;
     SVECTOR rot;
@@ -127,12 +128,12 @@ void MagicInitScene(void) {
     rot.vy = 100;
     rot.vz = 0;
     RotMatrixYXZ(&rot, &g_MagicDiscMat);
-    clut = &CLUT_ROW(SMOKE_CLUT)[1];
-    for (i = 0; i < HADES_SMOKE_PALETTES; i++) {
+    clut = &CLUT_ROW(BREW_CLUT)[1];
+    for (i = 0; i < HADES_BREW_PALETTES; i++) {
         color = *clut++;
         g_MagicPalettes[i][0] = 0;
-        for (j = 0; j < HADES_SMOKE_PALETTES; j++) {
-            g_MagicPalettes[j][(j + i) % HADES_SMOKE_PALETTES + 1] = color;
+        for (j = 0; j < HADES_BREW_PALETTES; j++) {
+            g_MagicPalettes[j][(j + i) % HADES_BREW_PALETTES + 1] = color;
         }
     }
     MagicSpawnCamera(g_MagicCameraScript, &g_MagicStageMat, g_MagicCaster);
