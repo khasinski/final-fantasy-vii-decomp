@@ -61,8 +61,8 @@ void MagicDrawPlanetB(void) {
     }
 }
 
-// The lens flares that spread from the third planet and fade.
-void MagicDrawPlanetC(void) {
+// The lens flares that spread from one place, up and to the left of the middle of the scene, and fade.
+void MagicDrawLensFlares(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 fade;
@@ -109,7 +109,7 @@ void MagicDrawPlanetC(void) {
     }
 }
 
-// Starts the planets one after another.
+// Starts the two planets and the lens flares one after another.
 void MagicSpawnPlanets(void) {
     Vahamut0Effect* effect = CURRENT_EFFECT;
 
@@ -123,7 +123,7 @@ void MagicSpawnPlanets(void) {
             g_MagicPlanetStage++;
         }
         if (effect->frame == 23) {
-            BattleEffectRegister(MagicDrawPlanetC);
+            BattleEffectRegister(MagicDrawLensFlares);
             g_MagicPlanetStage++;
         }
         if (g_MagicPlanetStage >= 3) {

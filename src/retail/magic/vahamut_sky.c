@@ -41,6 +41,7 @@ void MagicDrawSpark(void) {
         effect->startFrame = EFFECT_DONE;
         return;
     }
+    // Nobody sets startFrame: it holds the number of the slot that started the spark.
     g_MagicSpark->frames = effect->startFrame == 0 ? &g_MagicFirstSparkFrames : &g_MagicSparkFrames;
     g_MagicSpark->color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
     g_MagicSpark->frameIndex = 0;
@@ -132,7 +133,7 @@ void MagicDrawSky(void) {
     scale->vx = scale->vy = scale->vz = 0x2000;
     ScaleMatrix(model, scale);
     CompMatrix(&g_MagicPlace, model, view);
-    CompMatrix(&g_BattleWorldView, view, view);
+    CompMatrix(&g_BattleWorldView.m, view, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
     g_MagicSky.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL;
@@ -217,7 +218,7 @@ void MagicDrawRing(void) {
     matrix->t[2] = effect->pos.vz;
     ScaleMatrix(matrix, scale);
     CompMatrix(&g_MagicPlace, matrix, matrix);
-    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);

@@ -28,7 +28,6 @@ extern s32 g_Vahamut0TipModel[];
 extern s32 g_Vahamut0BallModel[];
 extern s32 g_Vahamut0ShockModel[];
 extern s32 g_Vahamut0ShockGlowModel[];
-extern SpriteAnim g_Vahamut0SmokeAnim;
 
 SVECTOR g_MagicPlaceAngle = {0, 0, 0};
 MATRIX g_MagicPlace = {0};
@@ -164,7 +163,7 @@ ModelRenderDesc g_MagicCloudBModel = {
 };
 VECTOR g_MagicCloudAScale = {0x3000, 0x3000, 0x3000};
 VECTOR g_MagicCloudBScale = {0x3000, 0x3000, 0x3000};
-Vahamut0ModelWork* g_MagicCloudWork = (Vahamut0ModelWork*)getScratchAddr(0);
+ScaleWork* g_MagicCloudWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicSkyModel = {g_Vahamut0SkyModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicSkyMat = {{{0x800, 0, 0}, {0, 0x800, 0}, {0, 0, 0x800}}, {0, 0, 15000}};
 VECTOR g_MagicSkyScale = {0xE00, 0xE00, 0xE00};
@@ -201,10 +200,10 @@ SpriteAnim* g_MagicLensFlareAnims[4] = {
 SVECTOR g_MagicLensFlarePos = {0, 0, 0};
 MATRIX* g_MagicLensFlareWork = (MATRIX*)getScratchAddr(0);
 s32 g_MagicPlanetStage = 0;
-ModelRenderDesc g_MagicBeamModel = {
+ModelRenderDesc g_MagicStreakModel = {
     g_Vahamut0BeamModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-Vahamut0ModelWork* g_MagicBeamWork = (Vahamut0ModelWork*)getScratchAddr(0);
+ScaleWork* g_MagicStreakWork = (ScaleWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedWork = (void*)getScratchAddr(0);
 ModelRenderDesc g_MagicFlareModel = {
@@ -241,12 +240,12 @@ ModelRenderDesc g_MagicShockModel = {
     g_Vahamut0ShockModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicShockRot = {-0x200, 0x800, 0};
-Vahamut0ModelWork* g_MagicShockWork = (Vahamut0ModelWork*)getScratchAddr(0);
+ScaleWork* g_MagicShockWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicShockGlowModel = {
     g_Vahamut0ShockGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicShockGlowRot = {-0x200, 0x800, 0};
-Vahamut0ModelWork* g_MagicShockGlowWork = (Vahamut0ModelWork*)getScratchAddr(0);
+ScaleWork* g_MagicShockGlowWork = (ScaleWork*)getScratchAddr(0);
 TILE g_MagicBgTiles[2] = {
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
     {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 320, 166},
@@ -260,7 +259,7 @@ MATRIX g_MagicFaceMatA = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {-40, -0x100, 0x100
 MATRIX g_MagicFaceMatB = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {-40, -0x100, 0x1000}};
 VECTOR* g_MagicFaceScale = (VECTOR*)getScratchAddr(0);
 ModelRenderDesc g_MagicGleamModel = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-Vahamut0GleamWork* g_MagicGleamWork = (Vahamut0GleamWork*)getScratchAddr(0);
+ModelWork* g_MagicGleamWork = (ModelWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicGlobeDesc = {
     g_Vahamut0BallModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -268,7 +267,7 @@ MATRIX g_MagicGlobeMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -296, 0x1000}};
 // not used
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
 // with the command byte of a translucent POLY_GT4
-CVECTOR g_MagicWaveBaseColor = {128, 128, 128, 0x3E};
+CVECTOR g_MagicWaveBaseColor = {128, 128, 128, PRIM_POLY_GT4 | PRIM_TRANS};
 s32 g_MagicWaveBuffer = 0;
 // not used
 CVECTOR g_MagicUnusedColor = {128, 128, 128, 0};
@@ -278,15 +277,15 @@ ModelRenderDesc g_MagicHitFlashModel = {
 };
 SVECTOR g_MagicHitFlashPos = {0, 0, 0};
 ModelRenderDesc g_MagicDomeModel = {0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-Vahamut0ModelWork* g_MagicDomeWork = (Vahamut0ModelWork*)getScratchAddr(0);
+ScaleWork* g_MagicDomeWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicWaveRingModel = {
     0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-Vahamut0ModelWork* g_MagicWaveRingWork = (Vahamut0ModelWork*)getScratchAddr(0);
+ScaleWork* g_MagicWaveRingWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicRayModel = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicRayMat = {0};
 MATRIX* g_MagicRayWork = (MATRIX*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSmokeSprite = {&g_Vahamut0SmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSmokeSprite = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicColumnModel = {
     0, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -296,8 +295,8 @@ ModelRenderDesc g_MagicColumnCoreModel = {
 MATRIX g_MagicColumnMat = {{{0x7000, 0, 0}, {0, 0x4000, 0}, {0, 0, 0x7000}}, {0, 0, 0}};
 MATRIX g_MagicColumnCoreMat = {{{0x200, 0, 0}, {0, 0x200, 0}, {0, 0, 0x200}}, {0, 0, 0}};
 Vahamut0ColumnWork* g_MagicColumnWork = (Vahamut0ColumnWork*)getScratchAddr(0);
-Vahamut0TurnWork* g_MagicTurnWork = (Vahamut0TurnWork*)getScratchAddr(0);
+TurnWork* g_MagicTurnWork = (TurnWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedWork3 = (void*)getScratchAddr(0);
 SVECTOR g_MagicSummonPos = {-2240, -5000, 360};
-Vahamut0TurnWork* g_MagicSummonWork = (Vahamut0TurnWork*)getScratchAddr(0);
+TurnWork* g_MagicSummonWork = (TurnWork*)getScratchAddr(0);

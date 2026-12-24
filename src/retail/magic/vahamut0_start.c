@@ -11,8 +11,8 @@
 extern MATRIX g_MagicPlace;
 extern SVECTOR g_MagicPlaceAngle;
 extern SVECTOR g_MagicSummonPos;
-extern Vahamut0TurnWork* g_MagicSummonWork;
-extern Vahamut0TurnWork* g_MagicTurnWork;
+extern TurnWork* g_MagicSummonWork;
+extern TurnWork* g_MagicTurnWork;
 extern s32 g_MagicTargets;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
 extern s16 g_MagicCameraPath[];
@@ -23,31 +23,31 @@ void MagicTurnSpace(s32 frame) {
 
     if (frame < 45) {
         t = MagicEaseCamera((frame << 12) / 45, -0x1FF);
-        g_MagicTurnWork->angles.vx = 0;
-        g_MagicTurnWork->angles.vy = (t * 0x400) >> 12;
-        g_MagicTurnWork->angles.vz = 0;
+        g_MagicTurnWork->rotation.vx = 0;
+        g_MagicTurnWork->rotation.vy = (t * 0x400) >> 12;
+        g_MagicTurnWork->rotation.vz = 0;
     } else if ((frame -= 45) < 45) {
         t = MagicEaseCamera((frame << 12) / 45, 0x2FF);
-        g_MagicTurnWork->angles.vx = 0;
-        g_MagicTurnWork->angles.vy = ((t * 0x400) >> 12) + 0x400;
-        g_MagicTurnWork->angles.vz = (t * 0x200) >> 12;
+        g_MagicTurnWork->rotation.vx = 0;
+        g_MagicTurnWork->rotation.vy = ((t * 0x400) >> 12) + 0x400;
+        g_MagicTurnWork->rotation.vz = (t * 0x200) >> 12;
     } else if ((frame -= 45) < 45) {
         t = MagicEaseCamera((frame << 12) / 45, -0x3FF);
-        g_MagicTurnWork->angles.vx = (t * 0x600) >> 12;
-        g_MagicTurnWork->angles.vy = ((t * 0x400) >> 12) + 0x800;
-        g_MagicTurnWork->angles.vz = (-(t * 0x300) >> 12) + 0x200;
+        g_MagicTurnWork->rotation.vx = (t * 0x600) >> 12;
+        g_MagicTurnWork->rotation.vy = ((t * 0x400) >> 12) + 0x800;
+        g_MagicTurnWork->rotation.vz = (-(t * 0x300) >> 12) + 0x200;
     } else {
         frame -= 45;
         t = MagicEaseCamera((frame << 12) / 45, 0x2FF);
-        g_MagicTurnWork->angles.vx = (-(t * 0x600) >> 12) + 0x600;
-        g_MagicTurnWork->angles.vy = ((t * 0x400) >> 12) + 0xC00;
-        g_MagicTurnWork->angles.vz = ((t * 0x100) >> 12) - 0x100;
+        g_MagicTurnWork->rotation.vx = (-(t * 0x600) >> 12) + 0x600;
+        g_MagicTurnWork->rotation.vy = ((t * 0x400) >> 12) + 0xC00;
+        g_MagicTurnWork->rotation.vz = ((t * 0x100) >> 12) - 0x100;
     }
     // Only the turn around the vertical axis is left.
-    g_MagicTurnWork->angles.vx = g_MagicTurnWork->angles.vz = 0;
-    RotMatrixYXZ(&g_MagicTurnWork->angles, &g_MagicTurnWork->mat);
-    g_MagicTurnWork->mat.t[0] = g_MagicTurnWork->mat.t[1] = g_MagicTurnWork->mat.t[2] = 0;
-    CompMatrix(&g_MagicTurnWork->mat, &g_MagicView, &g_MagicView);
+    g_MagicTurnWork->rotation.vx = g_MagicTurnWork->rotation.vz = 0;
+    RotMatrixYXZ(&g_MagicTurnWork->rotation, &g_MagicTurnWork->matrix);
+    g_MagicTurnWork->matrix.t[0] = g_MagicTurnWork->matrix.t[1] = g_MagicTurnWork->matrix.t[2] = 0;
+    CompMatrix(&g_MagicTurnWork->matrix, &g_MagicView, &g_MagicView);
 }
 
 // The whole summon, one act after another. Each file is asked for while the act before runs.
@@ -118,7 +118,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 20) < 30) {
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnBeams);
+                BattleEffectRegister(MagicSpawnStreaks);
                 BattleEffectRegister(MagicDrawFlareCore);
             }
         } else if ((frame -= 30) < 15) {
@@ -251,24 +251,24 @@ void MagicMoveSummon(void) {
         } else if ((frame -= 264) < 25) {
             if (frame == 0) {
                 event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->angles);
-                event->pos.vx = g_MagicSummonWork->angles.vx + g_MagicPlace.t[0];
-                event->pos.vy = g_MagicSummonWork->angles.vy + g_MagicPlace.t[1];
-                event->pos.vz = g_MagicSummonWork->angles.vz + g_MagicPlace.t[2];
+                ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->rotation);
+                event->pos.vx = g_MagicSummonWork->rotation.vx + g_MagicPlace.t[0];
+                event->pos.vy = g_MagicSummonWork->rotation.vy + g_MagicPlace.t[1];
+                event->pos.vz = g_MagicSummonWork->rotation.vz + g_MagicPlace.t[2];
                 event->u.rotY = g_MagicPlaceAngle.vy;
                 g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x10;
             }
-            g_MagicSummonWork->angles.vx = g_MagicSummonWork->angles.vz = 0;
-            g_MagicSummonWork->angles.vy = 0x1000;
+            g_MagicSummonWork->rotation.vx = g_MagicSummonWork->rotation.vz = 0;
+            g_MagicSummonWork->rotation.vy = 0x1000;
             if (frame >= 2) {
-                RotMatrixYXZ(&g_MagicSummonWork->angles, &g_MagicSummonWork->mat);
-                g_MagicSummonWork->angles.vx = SUMMON_STEP_X;
-                g_MagicSummonWork->angles.vy = SUMMON_STEP_Y;
-                g_MagicSummonWork->angles.vz = SUMMON_STEP_Z;
-                ApplyMatrixSV(&g_MagicSummonWork->mat, &g_MagicSummonWork->angles, &g_MagicSummonWork->angles);
-                g_MagicSummonPos.vx += g_MagicSummonWork->angles.vx;
-                g_MagicSummonPos.vy += g_MagicSummonWork->angles.vy;
-                g_MagicSummonPos.vz += g_MagicSummonWork->angles.vz;
+                RotMatrixYXZ(&g_MagicSummonWork->rotation, &g_MagicSummonWork->matrix);
+                g_MagicSummonWork->rotation.vx = SUMMON_STEP_X;
+                g_MagicSummonWork->rotation.vy = SUMMON_STEP_Y;
+                g_MagicSummonWork->rotation.vz = SUMMON_STEP_Z;
+                ApplyMatrixSV(&g_MagicSummonWork->matrix, &g_MagicSummonWork->rotation, &g_MagicSummonWork->rotation);
+                g_MagicSummonPos.vx += g_MagicSummonWork->rotation.vx;
+                g_MagicSummonPos.vy += g_MagicSummonWork->rotation.vy;
+                g_MagicSummonPos.vz += g_MagicSummonWork->rotation.vz;
             }
             t = (frame << 12) / 25;
             g_BattleModels[EFFECT_MODEL_SLOT].scale = ((t * 0x1F0) >> 12) + 0x10;
@@ -287,17 +287,17 @@ void MagicMoveSummon(void) {
                 MagicEaseCamera((frame << 12) / 20, 0x1FF);
                 g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy - 0x800;
             }
-            g_MagicSummonWork->angles.vx = g_MagicSummonWork->angles.vz = 0;
-            g_MagicSummonWork->angles.vy = model->rootRot.vy - g_MagicPlaceAngle.vy;
-            RotMatrixYXZ(&g_MagicSummonWork->angles, &g_MagicSummonWork->mat);
-            g_MagicSummonWork->angles.vx = SUMMON_STEP_X;
-            g_MagicSummonWork->angles.vy = SUMMON_STEP_Y;
-            g_MagicSummonWork->angles.vz = SUMMON_STEP_Z;
-            ApplyMatrixSV(&g_MagicSummonWork->mat, &g_MagicSummonWork->angles, &g_MagicSummonWork->angles);
+            g_MagicSummonWork->rotation.vx = g_MagicSummonWork->rotation.vz = 0;
+            g_MagicSummonWork->rotation.vy = model->rootRot.vy - g_MagicPlaceAngle.vy;
+            RotMatrixYXZ(&g_MagicSummonWork->rotation, &g_MagicSummonWork->matrix);
+            g_MagicSummonWork->rotation.vx = SUMMON_STEP_X;
+            g_MagicSummonWork->rotation.vy = SUMMON_STEP_Y;
+            g_MagicSummonWork->rotation.vz = SUMMON_STEP_Z;
+            ApplyMatrixSV(&g_MagicSummonWork->matrix, &g_MagicSummonWork->rotation, &g_MagicSummonWork->rotation);
             t = 0x1000 - MagicEaseCamera((flight << 12) / 55, 0x2C0);
-            g_MagicSummonPos.vx += (g_MagicSummonWork->angles.vx * t) >> 12;
-            g_MagicSummonPos.vy += (g_MagicSummonWork->angles.vy * t) >> 12;
-            g_MagicSummonPos.vz += (g_MagicSummonWork->angles.vz * t) >> 12;
+            g_MagicSummonPos.vx += (g_MagicSummonWork->rotation.vx * t) >> 12;
+            g_MagicSummonPos.vy += (g_MagicSummonWork->rotation.vy * t) >> 12;
+            g_MagicSummonPos.vz += (g_MagicSummonWork->rotation.vz * t) >> 12;
         } else if ((frame -= 55) < 50) {
             if (frame == 0) {
                 g_MagicSummonPos.vx = 0;
@@ -333,10 +333,10 @@ void MagicMoveSummon(void) {
                 effect->startFrame = EFFECT_DONE;
             }
         }
-        ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->angles);
-        model->rootTrans.vx = g_MagicSummonWork->angles.vx + g_MagicPlace.t[0];
-        model->rootTrans.vy = g_MagicSummonWork->angles.vy + g_MagicPlace.t[1];
-        model->rootTrans.vz = g_MagicSummonWork->angles.vz + g_MagicPlace.t[2];
+        ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->rotation);
+        model->rootTrans.vx = g_MagicSummonWork->rotation.vx + g_MagicPlace.t[0];
+        model->rootTrans.vy = g_MagicSummonWork->rotation.vy + g_MagicPlace.t[1];
+        model->rootTrans.vz = g_MagicSummonWork->rotation.vz + g_MagicPlace.t[2];
         effect->frame++;
     }
 }

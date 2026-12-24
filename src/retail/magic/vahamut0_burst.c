@@ -8,25 +8,25 @@ typedef struct {
     SVECTOR vel;
     SVECTOR rot;
     s16 pad1C[2];
-} Vahamut0Beam;
+} Vahamut0Streak;
 
 // A streak that flies into the middle of the burst and gets shorter.
-void MagicUpdateBeam(void) {
-    Vahamut0Beam* effect = (Vahamut0Beam*)CURRENT_EFFECT;
+void MagicUpdateStreak(void) {
+    Vahamut0Streak* effect = (Vahamut0Streak*)CURRENT_EFFECT;
     s32 t = (effect->frame << 12) / 10;
     s32 way = 0x12FF - MagicEaseCamera(t, 0);
 
-    RotMatrixYXZ(&effect->rot, &g_MagicBeamWork->mat);
-    g_MagicBeamWork->mat.t[0] = effect->pos.vx + ((effect->vel.vx * way) >> 12);
-    g_MagicBeamWork->mat.t[1] = effect->pos.vy + ((effect->vel.vy * way) >> 12);
-    g_MagicBeamWork->mat.t[2] = effect->pos.vz + ((effect->vel.vz * way) >> 12);
-    g_MagicBeamWork->scale.vx = g_MagicBeamWork->scale.vz = 0x400;
-    g_MagicBeamWork->scale.vy = ((0x1000 - t) * 0x5000) >> 12;
-    ScaleMatrix(&g_MagicBeamWork->mat, &g_MagicBeamWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicBeamWork->mat, &g_MagicBeamWork->mat);
-    SetRotMatrix(&g_MagicBeamWork->mat);
-    SetTransMatrix(&g_MagicBeamWork->mat);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBeamModel, g_cDb->ot, 12, g_BattlePrim);
+    RotMatrixYXZ(&effect->rot, &g_MagicStreakWork->matrix);
+    g_MagicStreakWork->matrix.t[0] = effect->pos.vx + ((effect->vel.vx * way) >> 12);
+    g_MagicStreakWork->matrix.t[1] = effect->pos.vy + ((effect->vel.vy * way) >> 12);
+    g_MagicStreakWork->matrix.t[2] = effect->pos.vz + ((effect->vel.vz * way) >> 12);
+    g_MagicStreakWork->scale.vx = g_MagicStreakWork->scale.vz = 0x400;
+    g_MagicStreakWork->scale.vy = ((0x1000 - t) * 0x5000) >> 12;
+    ScaleMatrix(&g_MagicStreakWork->matrix, &g_MagicStreakWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicStreakWork->matrix, &g_MagicStreakWork->matrix);
+    SetRotMatrix(&g_MagicStreakWork->matrix);
+    SetTransMatrix(&g_MagicStreakWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicStreakModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame >= 10) {
@@ -36,9 +36,9 @@ void MagicUpdateBeam(void) {
 }
 
 // Starts eight streaks per frame, all across the line of sight. The rate is in 1/256 streaks.
-void MagicSpawnBeams(void) {
-    Vahamut0Beam* effect = (Vahamut0Beam*)CURRENT_EFFECT;
-    Vahamut0Beam* child;
+void MagicSpawnStreaks(void) {
+    Vahamut0Streak* effect = (Vahamut0Streak*)CURRENT_EFFECT;
+    Vahamut0Streak* child;
     s32 rate;
     s32 angle;
     s32 speed;
@@ -48,7 +48,7 @@ void MagicSpawnBeams(void) {
         ADD_FRACTION(rate, effect->frame);
         while (rate >= ONE_PIECE) {
             rate -= ONE_PIECE;
-            child = (Vahamut0Beam*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBeam)];
+            child = (Vahamut0Streak*)&g_BattleEffectSlots[BattleEffectRegister(MagicUpdateStreak)];
             child->rot.vx = 0;
             child->rot.vy = 0;
             angle = rand() & 0xFFF;

@@ -62,13 +62,13 @@ void MagicDrawDome(void) {
         return;
     }
 
-    CompMatrix(&g_MagicView, &mat, &g_MagicDomeWork->mat);
-    SetRotMatrix(&g_MagicDomeWork->mat);
-    SetTransMatrix(&g_MagicDomeWork->mat);
+    CompMatrix(&g_MagicView, &mat, &g_MagicDomeWork->matrix);
+    SetRotMatrix(&g_MagicDomeWork->matrix);
+    SetTransMatrix(&g_MagicDomeWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
     g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = 0xF00;
-    ScaleMatrix(&g_MagicDomeWork->mat, &g_MagicDomeWork->scale);
-    SetRotMatrix(&g_MagicDomeWork->mat);
+    ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
+    SetRotMatrix(&g_MagicDomeWork->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
@@ -97,17 +97,17 @@ void MagicUpdateWaveRing(void) {
         }
     }
 
-    RotMatrixYXZ(&effect->rot, &g_MagicWaveRingWork->mat);
-    g_MagicWaveRingWork->mat.t[0] = effect->pos.vx;
-    g_MagicWaveRingWork->mat.t[1] = effect->pos.vy;
-    g_MagicWaveRingWork->mat.t[2] = effect->pos.vz;
+    RotMatrixYXZ(&effect->rot, &g_MagicWaveRingWork->matrix);
+    g_MagicWaveRingWork->matrix.t[0] = effect->pos.vx;
+    g_MagicWaveRingWork->matrix.t[1] = effect->pos.vy;
+    g_MagicWaveRingWork->matrix.t[2] = effect->pos.vz;
     g_MagicWaveRingWork->scale.vx = g_MagicWaveRingWork->scale.vz =
         (effect->scale * MagicEaseCamera((effect->frame << 12) / 15, -0x280)) >> 12;
     g_MagicWaveRingWork->scale.vy = 0x1000;
-    ScaleMatrix(&g_MagicWaveRingWork->mat, &g_MagicWaveRingWork->scale);
-    CompMatrix(&g_MagicView, &g_MagicWaveRingWork->mat, &g_MagicWaveRingWork->mat);
-    SetRotMatrix(&g_MagicWaveRingWork->mat);
-    SetTransMatrix(&g_MagicWaveRingWork->mat);
+    ScaleMatrix(&g_MagicWaveRingWork->matrix, &g_MagicWaveRingWork->scale);
+    CompMatrix(&g_MagicView, &g_MagicWaveRingWork->matrix, &g_MagicWaveRingWork->matrix);
+    SetRotMatrix(&g_MagicWaveRingWork->matrix);
+    SetTransMatrix(&g_MagicWaveRingWork->matrix);
     SetFarColor(0, 0, 0);
     g_BattlePrim = BattleModelAddPrims(&g_MagicWaveRingModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
@@ -231,7 +231,7 @@ void MagicSpawnSmoke(void) {
         radius = (t * 10000) >> 12;
         while (rate >= ONE_PIECE) {
             rate -= ONE_PIECE;
-            smoke = MagicAddParticle((MagicParticleTask)MagicUpdateSmoke);
+            smoke = MagicAddParticle(MagicUpdateSmoke);
             angle = rand() & 0xFFF;
             smoke->pos.vx = (radius * rsin(angle)) >> 12;
             smoke->pos.vy = 0;

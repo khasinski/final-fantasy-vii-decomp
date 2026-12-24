@@ -3,10 +3,9 @@
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
 
-
-typedef struct MagicBeamWork MagicBeamWork; // of odin1_beam.c
-typedef struct MagicHaloWork MagicHaloWork; // of phoenix_halo.c
-typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
+typedef struct MagicBeamWork MagicBeamWork; // of vahamut_beam.c
+typedef struct MagicHaloWork MagicHaloWork; // of vahamut_beam.c
+typedef struct MagicWaveWork MagicWaveWork; // of vahamut_sky.c
 typedef struct VahamutLineWork VahamutLineWork; // of vahamut_charge.c
 
 extern s32 g_VahamutSkyModel[];

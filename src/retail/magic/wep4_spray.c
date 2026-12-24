@@ -21,7 +21,8 @@ extern SpriteRenderDesc g_MagicSpark;
     particles[j].active = 1;                                                                                           \
     particles[j].frame = 0
 
-// Turned round, so that the sprite faces the other way.
+// Turned round, so that the sprite faces the other way. Nothing sets velocity.vz here, so all particles are drawn at
+// the depth of the caster, and the depth that they get at random is lost.
 void MagicSprayLeft(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
     MagicSprayParticle* particles = g_MagicSpray[effect->index];
@@ -256,6 +257,7 @@ void MagicSprayGround(void) {
     effect->frame++;
 }
 
+// A spark that flies off and slows down. Nothing in the effect starts it.
 void MagicDrawSpark(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
 

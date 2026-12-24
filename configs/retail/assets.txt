@@ -1352,7 +1352,7 @@ magic_vahamut0 * *g_MagicCloudAModel+0x0 s32 model g_Vahamut0CloudAModel
 magic_vahamut0 * *g_MagicCloudBModel+0x0 s32 model g_Vahamut0CloudBModel
 magic_vahamut0 * *g_MagicPlanetAModel+0x0 s32 model g_Vahamut0PlanetAModel
 magic_vahamut0 * *g_MagicPlanetBModel+0x0 s32 model g_Vahamut0PlanetBModel
-magic_vahamut0 * *g_MagicBeamModel+0x0 s32 model g_Vahamut0BeamModel
+magic_vahamut0 * *g_MagicStreakModel+0x0 s32 model g_Vahamut0BeamModel
 magic_vahamut0 * *g_MagicFlareModel+0x0 s32 model g_Vahamut0FlareModel
 magic_vahamut0 * *g_MagicRingModel+0x0 s32 model g_Vahamut0RingModel
 magic_vahamut0 * *g_MagicGlowModel+0x0 s32 model g_Vahamut0GlowModel

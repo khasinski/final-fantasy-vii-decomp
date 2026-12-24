@@ -6,7 +6,7 @@
 
 extern SVECTOR g_MagicPlaceAngle;
 extern u8 g_MagicSavedFlags[NUM_BATTLE_ACTOR];
-extern s32 g_MagicTargetsHidden;
+extern s32 g_MagicShadowsHidden;
 extern SVECTOR g_MagicSummonPos;
 extern BattleModel* g_MagicSummonModel;
 extern SVECTOR* g_MagicSummonWork;
@@ -14,11 +14,11 @@ extern u_long g_MagicTextures[];
 extern s16 g_MagicPathA[];
 extern s16 g_MagicPathB[];
 
-// Changes a flag of the targets for their flight, and at the second call puts the old flags back.
+// Hides the shadows of the targets for their flight, and at the second call puts the old flags back.
 void MagicToggleTargetFlags(void) {
     s32 i;
 
-    if (g_MagicTargetsHidden == 0) {
+    if (g_MagicShadowsHidden == 0) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
@@ -32,7 +32,7 @@ void MagicToggleTargetFlags(void) {
             }
         }
     }
-    g_MagicTargetsHidden ^= 1;
+    g_MagicShadowsHidden ^= 1;
 }
 
 // The dragon comes down in front of the planet, and later stands behind the beam.
