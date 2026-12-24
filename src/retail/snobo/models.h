@@ -11,7 +11,8 @@ enum {
     SNOW_MODEL_FIGURE = 0xB2, // three figures of snow: a snowman, a moogle and a chocobo
     SNOW_MODEL_BALLOON = 0xB8, // four phases of its movement
     SNOW_MODEL_IGLOO = 0xBC, // and the three pieces it breaks into
-    // The racers are moogles. Most of them are drawn with two models. For a runner the second one is the legs, which move.
+    // The racers are moogles. Most of them are drawn with two models. For a runner the second one is the legs, which
+    // move.
     SNOW_MODEL_RUNNER = 0xC9,
     SNOW_MODEL_RUNNER_THROWN = 0xCA,
     SNOW_MODEL_LEGS = 0xCB, // five phases of a run

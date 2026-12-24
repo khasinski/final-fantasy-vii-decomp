@@ -14,4 +14,4 @@ void SnowSpawnFigure(s16 section, SnowKindSpot* spot) {
     }
 }
 
-#include "../snobo/prop_moogle.c"
+#include "../snobo/prop_figure.c"

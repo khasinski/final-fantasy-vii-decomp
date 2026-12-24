@@ -17,4 +17,4 @@ void SnowSpawnIgloo(s16 section, SnowKindSpot* spot) {
     }
 }
 
-#include "../snobo/prop_snowman.c"
+#include "../snobo/prop_igloo.c"
