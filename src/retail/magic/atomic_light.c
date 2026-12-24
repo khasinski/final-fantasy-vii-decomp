@@ -1,16 +1,16 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "atomic.h"
 
-#define SPARKLE_FRAMES 30
-#define SPARKLE_FADE_FRAMES 8
+#define ORB_FRAMES 30
+#define ORB_FADE_FRAMES 8
 #define LIGHT_FRAMES 48
 
-extern SpriteRenderDesc g_MagicSparkle;
+extern SpriteRenderDesc g_MagicOrb;
 extern SpriteRenderDesc g_MagicLight;
 extern SpriteAnim* g_MagicLightFrames[2];
 
 // Circles around the target and fades out.
-void MagicDrawSparkle(void) {
+void MagicDrawOrb(void) {
     SVECTOR offset;
     SVECTOR unused[2]; // the original reserves this space
     MATRIX matrix;
@@ -18,10 +18,10 @@ void MagicDrawSparkle(void) {
     MagicAtomicEffect* effect = CURRENT_EFFECT;
     s16 level;
 
-    if (effect->frame < SPARKLE_FRAMES - SPARKLE_FADE_FRAMES) {
-        level = SPARKLE_FADE_FRAMES;
+    if (effect->frame < ORB_FRAMES - ORB_FADE_FRAMES) {
+        level = ORB_FADE_FRAMES;
     } else {
-        level = SPARKLE_FRAMES - effect->frame;
+        level = ORB_FRAMES - effect->frame;
     }
     offset.vx = rcos(effect->angle) * 800 >> 12;
     offset.vz = rsin(effect->angle) * 800 >> 12;
@@ -34,11 +34,11 @@ void MagicDrawSparkle(void) {
     SetTransMatrix(&matrix);
     RotTransSV(&offset, &offset, &flag);
     BattleSetBillboardMatrix(&offset, effect->scale, 0);
-    g_MagicSparkle.color.r = g_MagicSparkle.color.g = g_MagicSparkle.color.b = level << 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicOrb.color.r = g_MagicOrb.color.g = g_MagicOrb.color.b = level << 4;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicOrb, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->angle += 0x100;
-        if (++effect->frame == SPARKLE_FRAMES) {
+        if (++effect->frame == ORB_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

@@ -5,7 +5,8 @@
 #define PAGE_256(blend, x, y) TPAGE(1, blend, x, y)
 #define PALETTE_256(row) getClut(768, 254 + (row))
 
-SPRITE_ANIM(1) g_BeamSparkAnim = {
+// A blue ball. The shared code that lets it rise calls it a spark.
+SPRITE_ANIM(1) g_BeamBallAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 0, 0, PAGE_256(1, 896, 0), PALETTE_256(1), 64, 63, 64, 63),
     },

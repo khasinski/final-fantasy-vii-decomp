@@ -2,18 +2,18 @@
 // The descriptors and settings of the effect beat, after its pictures and models.
 #include "../magic/effect_data.h"
 
-typedef struct MagicDustWork MagicDustWork; // of beat.c
+typedef struct MagicGlintWork MagicGlintWork; // of beat.c
 typedef struct MagicSparkWork MagicSparkWork; // of beat.c
 
 extern s32 g_BeatRingModel[];
 extern SpriteAnim g_BeatSparkAnim;
-extern SpriteAnim g_BeatDustAnim;
+extern SpriteAnim g_BeatGlintAnim;
 
 ModelRenderDesc g_MagicRing = {
     g_BeatRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SpriteRenderDesc g_MagicSpark = {&g_BeatSparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 MagicSparkWork* g_MagicSparkWork = (MagicSparkWork*)getScratchAddr(0);
-SpriteRenderDesc g_MagicDust = {&g_BeatDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSmoke = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-MagicDustWork* g_MagicDustWork = (MagicDustWork*)getScratchAddr(0);
+SpriteRenderDesc g_MagicGlint = {&g_BeatGlintAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
+MagicGlintWork* g_MagicGlintWork = (MagicGlintWork*)getScratchAddr(0);

@@ -10,7 +10,7 @@ extern MagicNeedleEffect g_BattleEffectSlots[];
 extern VECTOR g_MagicNeedleWay; // of the sprite
 extern SpriteRenderDesc g_MagicNeedle;
 
-// Flies on in its direction.
+// A plume of vapour that flies on in its direction.
 void MagicDrawNeedle(void) {
     MagicNeedleEffect* effect = CURRENT_EFFECT;
     s32 speed;

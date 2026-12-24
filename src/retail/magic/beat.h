@@ -3,7 +3,7 @@
 
 #include "effect.h"
 
-// A ring of light fades in at the target, sparks rain down, then dust bursts out from under it.
+// A ring of light fades in at the target, sparks rain down, then glints burst out from under it.
 typedef struct {
     s16 startFrame; // of what is only updated: the target
     s16 frame;

@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "bushin2.h"
 
-extern void MagicDrawHitSprite(void);
+extern void MagicDrawImpact(void);
 
 // One hit sprite a frame, somewhere on the target.
 void MagicSpawnHitSprites(void) {
@@ -10,7 +10,7 @@ void MagicSpawnHitSprites(void) {
     s16 radius;
 
     if (!g_BattlePaused) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitSprite)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
         BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
         radius = g_BattleModels[effect->target].collisionRadius;
         child->pos.vx += (rand() % radius) * 2 - radius;

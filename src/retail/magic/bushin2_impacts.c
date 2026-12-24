@@ -29,12 +29,12 @@ void MagicDrawBushinHit(void) {
     }
 }
 
-void MagicDrawBushinSpark(void) {
+void MagicDrawBushinDust(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicSparkDesc.frameIndex = effect->frame;
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicSparkDesc, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicDustDesc.frameIndex = effect->frame;
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicDustDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->vel.vx;
         effect->pos.vy += effect->vel.vy;
@@ -42,20 +42,20 @@ void MagicDrawBushinSpark(void) {
         effect->vel.vx = (effect->vel.vx * 192) / 256;
         effect->vel.vy = (effect->vel.vy * 192) / 256;
         effect->vel.vz = (effect->vel.vz * 192) / 256;
-        if (++effect->frame == g_MagicSparkMaxFrame) {
+        if (++effect->frame == g_MagicDustMaxFrame) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Sparks along the ground in every direction, all with the same speed upwards.
-void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
+// Dust along the ground in every direction, all with the same speed upwards.
+void MagicSpawnBushinDust(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
     Bushin2Effect* child;
     s16 i;
     s16 angle;
 
     for (i = 0; i < count; i++) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinSpark)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBushinDust)];
         child->pos.vx = pos->vx;
         child->pos.vy = pos->vy;
         child->pos.vz = pos->vz;
@@ -67,7 +67,7 @@ void MagicSpawnBushinSparks(SVECTOR* pos, s16 speed, s16 velY, s16 count) {
     }
 }
 
-// Nothing starts this.
+// One of the sprites of MagicSpawnHitSprites.
 void MagicDrawImpact(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
 
