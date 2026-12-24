@@ -3,10 +3,10 @@
 #include "../magic/effect_data.h"
 #include "../magic/dia.h"
 
-extern s32 g_DiaStarModel[];
+extern s32 g_DiaPulseRingModel[];
 extern s32 g_DiaHaloModel[];
-extern s32 g_DiaRayModel[];
-extern s32 g_DiaIcicleModel[];
+extern s32 g_DiaDiscModel[];
+extern s32 g_DiaStreakModel[];
 extern s32 g_DiaShardModel1[];
 extern s32 g_DiaShardModel2[];
 extern s32 g_DiaShardModel3[];
@@ -64,7 +64,7 @@ static SPRITE_ANIM(2) s_WaveGlowAnim = {
 
 s16 g_MagicBlowing = 0;
 ModelRenderDesc g_MagicStar = {
-    g_DiaStarModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+    g_DiaPulseRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicStarAngles = {-0x400, 0, 0};
 ModelRenderDesc g_MagicHalo = {
@@ -73,12 +73,12 @@ ModelRenderDesc g_MagicHalo = {
 // not used
 SVECTOR g_MagicUnusedAngles = {-0x400, 0, 0};
 ModelRenderDesc g_MagicRay = {
-    g_DiaRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_DiaDiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicRayAngles = {-0x400, 0, 0};
 VECTOR g_MagicIcicleScale = {0x6000, 0x3000, 0x3000};
 ModelRenderDesc g_MagicIcicle = {
-    g_DiaIcicleModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
+    g_DiaStreakModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicIcicleAngles = {0x400, 0, 0};
 SpriteRenderDesc g_MagicMist = {0, {128, 128, 128, SPRITE_POLY_TRANS}};

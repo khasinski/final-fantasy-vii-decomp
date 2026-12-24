@@ -29,7 +29,7 @@ typedef struct {
 #define FADE_FRAMES 8
 
 extern MagicEmblemEffect g_BattleEffectSlots[];
-extern s32 g_MagicEmblemModel[];
+extern s32 g_MagicCrystalModel[];
 extern s32 g_MagicLightModel[];
 extern s32 g_MagicCornerModel[];
 extern VECTOR g_MagicEmblemFront;
@@ -37,7 +37,7 @@ extern VECTOR g_MagicLightFront;
 extern VECTOR g_MagicCornerFront;
 extern s32 g_MagicEmblemCount;
 
-void MagicDrawEmblem(void) {
+void MagicDrawCrystal(void) {
     MagicEmblemEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR offset;
@@ -72,7 +72,7 @@ void MagicDrawEmblem(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->frame <= BREAK_FRAME - 1) {
-        SCRATCH_MODEL->model = g_MagicEmblemModel;
+        SCRATCH_MODEL->model = g_MagicCrystalModel;
         SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
         SCRATCH_MODEL->uvOffset = 0;
         SCRATCH_MODEL->color = level = 0x80;
@@ -83,7 +83,7 @@ void MagicDrawEmblem(void) {
         }
         g_MagicPrimBuffer = BattleModelAddPrims(SCRATCH_MODEL, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
-        SHATTER_WORK->model = g_MagicEmblemModel;
+        SHATTER_WORK->model = g_MagicCrystalModel;
         SHATTER_WORK->otLen = 12;
         SHATTER_WORK->ot = g_cDb->ot;
         SHATTER_WORK->prim = g_MagicPrimBuffer;
@@ -253,7 +253,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
     MagicEmblemEffect* child;
     s32 radius;
 
-    emblem = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawEmblem)];
+    emblem = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
     BattleGetPartPosition(target, FIRST_BONE(target), &emblem->pos);
     radius = g_BattleModels[target].collisionRadius + 224;
     if (radius > MAX_UNIT_RADIUS_SMALL) {
@@ -276,7 +276,7 @@ void MagicStartEmblem(s32 target, s32 caster) {
     child->radius = 500;
     child->size = 0x435;
     child->index = 0;
-    SHATTER_WORK->model = g_MagicEmblemModel;
+    SHATTER_WORK->model = g_MagicCrystalModel;
     SHATTER_WORK->emblem = emblem->emblem;
     MagicBreakModel(SHATTER_WORK);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&emblem->pos), SFX_DESPELL);

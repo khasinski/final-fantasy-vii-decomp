@@ -47,7 +47,7 @@ extern s16 g_MagicSnowLevel;
 extern VECTOR g_MagicConeScale;
 extern ModelRenderDesc g_MagicCone;
 extern SVECTOR g_MagicConeAngles;
-extern ModelRenderDesc g_MagicCloud;
+extern ModelRenderDesc g_MagicCrystal;
 extern s16 g_MagicWindAngle;
 extern MagicFlake g_MagicFlakes[FLAKE_COUNT];
 extern MATRIX g_MagicWindMatrix;
@@ -151,7 +151,7 @@ void MagicDrawCone(void) {
     }
 }
 
-void MagicDrawCloud(void) {
+void MagicDrawCrystal(void) {
     MagicSnowEffect* effect = CURRENT_EFFECT;
     MATRIX view;
     VECTOR scale;
@@ -172,8 +172,8 @@ void MagicDrawCloud(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicCloud.color = 0x1000 - level * 0x200;
-    g_BattlePrim = BattleModelAddPrims(&g_MagicCloud, g_cDb->ot, 12, g_BattlePrim);
+    g_MagicCrystal.color = 0x1000 - level * 0x200;
+    g_BattlePrim = BattleModelAddPrims(&g_MagicCrystal, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->pos.vy += 40;
         effect->pos.vx += effect->velocity.vx;
@@ -217,7 +217,7 @@ void MagicUpdateBlizzard(void) {
         g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
     }
     if (effect->frame >= CLOUDS_START && effect->frame < CLOUDS_END && effect->frame % 5 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCloud)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
         child->velocity.vx = (rsin(g_MagicWindAngle + 0x800) * 60) >> 12;
         child->velocity.vz = (rcos(g_MagicWindAngle + 0x800) * 60) >> 12;
         child->pos.vx = effect->velocity.vx - child->velocity.vx * 10;

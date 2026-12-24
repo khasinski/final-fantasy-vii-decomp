@@ -19,28 +19,28 @@ s32 g_MagicHaloModel[] = {
 #include "magic_club2/g_MagicHaloModel.inc"
 };
 
-s32 g_Club2ClubModel1[] = {
-#include "magic_club2/g_Club2ClubModel1.inc"
+s32 g_Club2RockModel1[] = {
+#include "magic_club2/g_Club2RockModel1.inc"
 };
 
-s32 g_Club2ClubModel2[] = {
-#include "magic_club2/g_Club2ClubModel2.inc"
+s32 g_Club2RockModel2[] = {
+#include "magic_club2/g_Club2RockModel2.inc"
 };
 
-s32 g_Club2ClubModel3[] = {
-#include "magic_club2/g_Club2ClubModel3.inc"
+s32 g_Club2RockModel3[] = {
+#include "magic_club2/g_Club2RockModel3.inc"
 };
 
-s32 g_Club2ClubModel4[] = {
-#include "magic_club2/g_Club2ClubModel4.inc"
+s32 g_Club2RockModel4[] = {
+#include "magic_club2/g_Club2RockModel4.inc"
 };
 
-s32 g_Club2ClubModel5[] = {
-#include "magic_club2/g_Club2ClubModel5.inc"
+s32 g_Club2RockModel5[] = {
+#include "magic_club2/g_Club2RockModel5.inc"
 };
 
-s32 g_Club2ClubModel6[] = {
-#include "magic_club2/g_Club2ClubModel6.inc"
+s32 g_Club2RockModel6[] = {
+#include "magic_club2/g_Club2RockModel6.inc"
 };
 
 s32 g_MagicGlowModel[] = {

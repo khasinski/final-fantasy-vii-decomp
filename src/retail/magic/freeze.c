@@ -72,7 +72,7 @@ extern SpriteRenderDesc g_MagicPuff;
 extern SpriteAnim g_MagicPuffFrames;
 extern ModelRenderDesc g_MagicWave;
 extern MATRIX g_MagicWaveMatrix;
-extern ModelRenderDesc g_MagicPillar;
+extern ModelRenderDesc g_MagicSpikes;
 extern MATRIX g_MagicPillarMatrix;
 extern ModelRenderDesc g_MagicRing;
 extern MATRIX g_MagicRingMatrix;
@@ -289,28 +289,28 @@ void MagicSpawnWaves(void) {
     }
 }
 
-void MagicDrawPillar(void) {
+void MagicDrawSpikes(void) {
     MATRIX* matrix = SCRATCH_MATRIX;
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 
     if (frame < APPEAR_FRAMES) {
-        g_MagicPillar.flags = MODEL_DEPTH_CUE;
-        g_MagicPillar.color = 0;
+        g_MagicSpikes.flags = MODEL_DEPTH_CUE;
+        g_MagicSpikes.color = 0;
         g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] =
             effect->frame * 144 + 0x80;
     } else {
         frame -= APPEAR_FRAMES;
         if (frame < PILLAR_FRAMES) {
-            g_MagicPillar.flags = MODEL_DEPTH_CUE;
-            g_MagicPillar.color = 0;
+            g_MagicSpikes.flags = MODEL_DEPTH_CUE;
+            g_MagicSpikes.color = 0;
             g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] = PILLAR_SCALE;
         } else {
             frame -= PILLAR_FRAMES;
             if (frame < FADE_FRAMES) {
-                g_MagicPillar.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
+                g_MagicSpikes.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
                 g_MagicPillarMatrix.m[0][0] = g_MagicPillarMatrix.m[1][1] = g_MagicPillarMatrix.m[2][2] = PILLAR_SCALE;
-                g_MagicPillar.color = (frame << 12) / FADE_FRAMES;
+                g_MagicSpikes.color = (frame << 12) / FADE_FRAMES;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -324,7 +324,7 @@ void MagicDrawPillar(void) {
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPillar, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSpikes, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
     }
@@ -472,7 +472,7 @@ void MagicUpdateFreeze(void) {
         BattleEffectRegister(MagicSpawnWaves);
     }
     if (effect->frame == PILLAR_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpikes)];
         child->pos.vx = g_MagicCenter.vx;
         child->pos.vy = 0;
         child->pos.vz = g_MagicCenter.vz;

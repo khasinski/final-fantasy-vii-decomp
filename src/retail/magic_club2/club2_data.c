@@ -2,12 +2,12 @@
 // The animations, descriptors and settings of the effect club2, after its pictures and models.
 #include "../magic/effect_data.h"
 
-extern s32 g_Club2ClubModel1[];
-extern s32 g_Club2ClubModel2[];
-extern s32 g_Club2ClubModel3[];
-extern s32 g_Club2ClubModel4[];
-extern s32 g_Club2ClubModel5[];
-extern s32 g_Club2ClubModel6[];
+extern s32 g_Club2RockModel1[];
+extern s32 g_Club2RockModel2[];
+extern s32 g_Club2RockModel3[];
+extern s32 g_Club2RockModel4[];
+extern s32 g_Club2RockModel5[];
+extern s32 g_Club2RockModel6[];
 extern s32 g_Club2SwirlModel1[];
 extern s32 g_Club2SwirlModel2[];
 extern s32 g_Club2SwirlModel3[];
@@ -25,8 +25,8 @@ static SparkAnim6 s_SparkAnim = {
 #include "../magic/anim_spark_6.h"
 };
 
-s32* g_MagicClubModels[6] = {
-    g_Club2ClubModel1, g_Club2ClubModel2, g_Club2ClubModel3, g_Club2ClubModel4, g_Club2ClubModel5, g_Club2ClubModel6,
+s32* g_MagicRockModels[6] = {
+    g_Club2RockModel1, g_Club2RockModel2, g_Club2RockModel3, g_Club2RockModel4, g_Club2RockModel5, g_Club2RockModel6,
 };
 s32* g_MagicSwirlModels[10] = {
     g_Club2SwirlModel1, g_Club2SwirlModel2, g_Club2SwirlModel3, g_Club2SwirlModel4, g_Club2SwirlModel5,

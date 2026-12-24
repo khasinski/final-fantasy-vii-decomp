@@ -15,8 +15,8 @@ s32 g_CometeoCometTailModel[] = {
 #include "magic_cometeo/g_CometeoCometTailModel.inc"
 };
 
-s32 g_MagicCraterRingModel[] = {
-#include "magic_cometeo/g_MagicCraterRingModel.inc"
+s32 g_MagicCraterDomeModel[] = {
+#include "magic_cometeo/g_MagicCraterDomeModel.inc"
 };
 
 s32 g_MagicCraterBlastModel[] = {

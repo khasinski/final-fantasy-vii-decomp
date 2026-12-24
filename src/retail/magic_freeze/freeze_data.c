@@ -6,7 +6,7 @@ extern SpriteAnim g_FreezeFlakeAnim;
 extern s32 g_FreezeIceModel[];
 extern s32 g_FreezeFlareModel[];
 extern s32 g_FreezeWaveModel[];
-extern s32 g_FreezePillarModel[];
+extern s32 g_FreezeSpikesModel[];
 extern s32 g_FreezeRingModel[];
 extern SpriteAnim g_MagicPuffFrames;
 
@@ -17,7 +17,7 @@ ModelRenderDesc g_MagicFlare = {g_FreezeFlareModel, MODEL_SEMI_TRANS | MODEL_DEP
 MATRIX g_MagicFlareMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicWave = {g_FreezeWaveModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicWaveMatrix = {0};
-ModelRenderDesc g_MagicPillar = {g_FreezePillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicSpikes = {g_FreezeSpikesModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicPillarMatrix = {0};
 ModelRenderDesc g_MagicRing = {g_FreezeRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 MATRIX g_MagicRingMatrix = {0};

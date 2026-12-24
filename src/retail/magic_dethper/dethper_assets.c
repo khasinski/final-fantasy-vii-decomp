@@ -11,8 +11,8 @@ s32 g_MagicCornerModel[] = {
 #include "magic_dethper/g_MagicCornerModel.inc"
 };
 
-s32 g_MagicEmblemModel[] = {
-#include "magic_dethper/g_MagicEmblemModel.inc"
+s32 g_MagicCrystalModel[] = {
+#include "magic_dethper/g_MagicCrystalModel.inc"
 };
 
 s32 g_MagicLightModel[] = {

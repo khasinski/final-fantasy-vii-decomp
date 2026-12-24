@@ -9,10 +9,10 @@ extern s32 g_Geki2DomeModel3[];
 extern s32 g_Geki2DomeModel4[];
 extern s32 g_Geki2ColumnModel[];
 extern s32 g_Geki2RingModel[];
-extern s32 g_Geki2CrackModel1[];
-extern s32 g_Geki2CrackModel2[];
-extern s32 g_Geki2CrackModel3[];
-extern s32 g_Geki2CrackModel4[];
+extern s32 g_Geki2TubeModel1[];
+extern s32 g_Geki2TubeModel2[];
+extern s32 g_Geki2TubeModel3[];
+extern s32 g_Geki2TubeModel4[];
 
 // A mistake of the original: the 255 of the second stone should be 32, as in the first Japanese release.
 static SPRITE_ANIM(6) s_StoneAnim = {
@@ -55,10 +55,10 @@ SVECTOR g_MagicRingRotation = {0, 0, 0};
 ModelRenderDesc g_MagicRing = {
     g_Geki2RingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-VECTOR g_MagicCrackScale = {0x2000, 0x2000, 0x2000};
-ModelRenderDesc g_MagicCrack = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicCrackModels[4] = {g_Geki2CrackModel1, g_Geki2CrackModel2, g_Geki2CrackModel3, g_Geki2CrackModel4};
-SVECTOR g_MagicCrackRotation = {0, 0, 0};
+VECTOR g_MagicTubeScale = {0x2000, 0x2000, 0x2000};
+ModelRenderDesc g_MagicTube = {0, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
+s32* g_MagicTubeModels[4] = {g_Geki2TubeModel1, g_Geki2TubeModel2, g_Geki2TubeModel3, g_Geki2TubeModel4};
+SVECTOR g_MagicTubeRotation = {0, 0, 0};
 SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 VECTOR g_MagicShockScale = {0x1000, 0x800, 0x1000};
 // The clut is added to that of the faces: the column in the palette of the next row, 481.

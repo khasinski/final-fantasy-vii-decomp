@@ -27,8 +27,8 @@ extern MagicDiaEffect g_BattleDetachedSlots[];
 extern s32 g_MagicWaveModelA[];
 extern s32 g_MagicWaveModelB[];
 extern s32 g_MagicWaveModelC[];
-extern s32 g_MagicConeModelA[];
-extern s32 g_MagicConeModelB[];
+extern s32 g_MagicBeamModelA[];
+extern s32 g_MagicBeamModelB[];
 extern SpriteAnim g_MagicBurstAnim;
 extern s16 g_MagicBlowing; // the wave pushes the mist aside
 extern ModelRenderDesc g_MagicStar;
@@ -61,7 +61,7 @@ extern SVECTOR g_MagicSource;
 extern SVECTOR g_MagicPushCenter;
 extern MATRIX g_MagicDirection; // from the caster to the targets
 
-void MagicDrawStar(void) {
+void MagicDrawPulseRing(void) {
     MagicDiaEffect* effect = CURRENT_EFFECT;
 
     MagicSetViewTransform(&effect->pos, &g_MagicStarAngles, rsin(effect->frame * 51) * 6, -1000);
@@ -89,7 +89,7 @@ void MagicDrawHalo(void) {
     }
 }
 
-void MagicDrawRay(void) {
+void MagicDrawDisc(void) {
     MagicDiaEffect* effect = CURRENT_EFFECT;
 
     MagicSetViewTransform(&effect->pos, &g_MagicRayAngles, rsin(effect->frame * 68) >> 1, -1000);
@@ -105,7 +105,7 @@ void MagicDrawRay(void) {
     }
 }
 
-void MagicDrawIcicle(void) {
+void MagicDrawStreak(void) {
     MATRIX world;
     MATRIX direction;
     MATRIX view;
@@ -261,7 +261,7 @@ void MagicDrawRing(void) {
     }
 }
 
-void MagicDrawCone(void) {
+void MagicDrawBeam(void) {
     MATRIX world;
     MATRIX view;
     VECTOR scale;
@@ -280,9 +280,9 @@ void MagicDrawCone(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicCone.color = (rsin(effect->frame * 51) * 2048) >> 12;
-    g_MagicCone.model = g_MagicConeModelA;
+    g_MagicCone.model = g_MagicBeamModelA;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicCone.model = g_MagicConeModelB;
+    g_MagicCone.model = g_MagicBeamModelB;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCone, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (++effect->frame == 20) {
@@ -365,7 +365,7 @@ void MagicUpdateDia(void) {
         PLAY_SOUND(AKAO_PLAY_SLOT2, BattlePositionToStereoPan(MODEL_POS(g_MagicCaster)), 0x2A8);
     }
     if (effect->frame >= 0 && effect->frame < 20) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
         child->pos.vx = g_MagicSource.vx;
         child->pos.vy = g_MagicSource.vy;
         child->pos.vz = g_MagicSource.vz;
@@ -386,7 +386,7 @@ void MagicUpdateDia(void) {
     }
     if (effect->frame >= 10 && effect->frame < 25) {
         for (i = 0; i < 4; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIcicle)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStreak)];
             child->velocity.vx = rand() % 1600 - 800;
             child->velocity.vy = 0;
             child->velocity.vz = rand() % 4096;
@@ -394,7 +394,7 @@ void MagicUpdateDia(void) {
         }
     }
     if (effect->frame >= 60 && effect->frame < 75 && effect->frame % 5 == 0) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulseRing)];
         child->pos.vx = g_MagicSource.vx;
         child->pos.vy = g_MagicSource.vy;
         child->pos.vz = g_MagicSource.vz;
@@ -467,7 +467,7 @@ void MagicUpdateDia(void) {
         }
     }
     if (effect->frame == 60) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCone)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBeam)];
         child->pos.vx = g_MagicSource.vx;
         child->pos.vy = g_MagicSource.vy;
         child->pos.vz = g_MagicSource.vz;

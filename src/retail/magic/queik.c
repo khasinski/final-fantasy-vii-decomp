@@ -12,10 +12,10 @@ typedef struct {
 } MagicQuakeEffect;
 
 extern MagicQuakeEffect g_BattleEffectSlots[];
-extern s32 g_MagicRocks[];
+extern s32 g_MagicCraterModel[];
 
 // Rocks that come out of the ground around the target, hit it and go back.
-void MagicDrawRocks(void) {
+void MagicDrawCrater(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -33,7 +33,7 @@ void MagicDrawRocks(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRocks;
+    SCRATCH_MODEL->model = g_MagicCraterModel;
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
@@ -58,7 +58,7 @@ void MagicDrawRocks(void) {
 
 // Rocks around one target, as wide as the target.
 void MagicSpawnRocks(s32 target, s32 caster) {
-    MagicQuakeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRocks)];
+    MagicQuakeEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrater)];
 
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->pos.vy = 0;

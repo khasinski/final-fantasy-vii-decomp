@@ -79,7 +79,7 @@ void MagicUpdateQuake(void) {
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrack)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTube)];
         child->pos.vx = 0;
         child->pos.vy = 0;
         child->pos.vz = 0;

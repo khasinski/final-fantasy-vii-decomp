@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_gaishu/g_MagicTexture.inc"
 };
 
-s32 g_GaishuDomeModel[] = {
-#include "magic_gaishu/g_GaishuDomeModel.inc"
+s32 g_GaishuCylinderModel[] = {
+#include "magic_gaishu/g_GaishuCylinderModel.inc"
 };
 
 s32 g_GaishuRingModel[] = {

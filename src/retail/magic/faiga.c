@@ -32,7 +32,7 @@ typedef struct {
 
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerModel[];
-extern s32 g_MagicRingModel[];
+extern s32 g_MagicOuterSphereModel[];
 extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
@@ -87,8 +87,8 @@ extern s32 g_MagicTargets;
     }
 
 DRAW_RING(MagicDrawInnerRing, g_MagicInnerModel, 20, 14, 29)
-DRAW_RING(MagicDrawMiddleRing, g_MagicRingModel, 22, 9, 35)
-DRAW_RING(MagicDrawOuterRing, g_MagicRingModel, 23, 9, 36)
+DRAW_RING(MagicDrawMiddleRing, g_MagicOuterSphereModel, 22, 9, 35)
+DRAW_RING(MagicDrawOuterRing, g_MagicOuterSphereModel, 23, 9, 36)
 
 void MagicUpdateFire(void) {
     MagicFireEffect* effect;

@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_sailess/g_MagicTexture.inc"
 };
 
-s32 g_MagicGem[] = {
-#include "magic_sailess/g_MagicGem.inc"
+s32 g_MagicDiscModel[] = {
+#include "magic_sailess/g_MagicDiscModel.inc"
 };

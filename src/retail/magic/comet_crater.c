@@ -11,7 +11,7 @@
 
 extern ModelRenderDesc g_MagicCrater;
 extern MATRIX g_MagicCraterMatrix;
-extern s32 g_MagicCraterRingModel[];
+extern s32 g_MagicCraterDomeModel[];
 extern s32 g_MagicCraterBlastModel[];
 
 // The blast spreads over the ground: out of white in ten frames, then into black.
@@ -45,7 +45,7 @@ void MagicDrawCrater(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicCraterMatrix, view);
     SetRotMatrix(view);
     SetTransMatrix(view);
-    g_MagicCrater.model = g_MagicCraterRingModel;
+    g_MagicCrater.model = g_MagicCraterDomeModel;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrater, g_cDb->ot, 12, g_MagicPrimBuffer);
     g_MagicCrater.model = g_MagicCraterBlastModel;
     g_MagicCrater.flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;

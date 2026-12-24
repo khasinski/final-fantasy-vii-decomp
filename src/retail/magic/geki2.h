@@ -24,10 +24,10 @@ extern s32* g_MagicDomeModels[4];
 extern SpriteRenderDesc g_MagicDust;
 extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
-extern VECTOR g_MagicCrackScale;
-extern SVECTOR g_MagicCrackRotation;
-extern ModelRenderDesc g_MagicCrack;
-extern s32* g_MagicCrackModels[4];
+extern VECTOR g_MagicTubeScale;
+extern SVECTOR g_MagicTubeRotation;
+extern ModelRenderDesc g_MagicTube;
+extern s32* g_MagicTubeModels[4];
 extern MagicQuakeEffect g_BattleDetachedSlots[];
 extern SpriteRenderDesc g_MagicStone;
 extern s16 g_MagicTargets;
@@ -37,6 +37,6 @@ void MagicDrawDust(void);
 void MagicDrawPuff(void);
 void MagicDrawColumn(void);
 void MagicDrawRing(void);
-void MagicDrawCrack(void);
+void MagicDrawTube(void);
 
 #endif

@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_queik/g_MagicTexture.inc"
 };
 
-s32 g_MagicRocks[] = {
-#include "magic_queik/g_MagicRocks.inc"
+s32 g_MagicCraterModel[] = {
+#include "magic_queik/g_MagicCraterModel.inc"
 };

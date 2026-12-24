@@ -7,8 +7,8 @@ s32 g_FubukiConeModel[] = {
 #include "magic_fubuki/g_FubukiConeModel.inc"
 };
 
-s32 g_FubukiCloudModel[] = {
-#include "magic_fubuki/g_FubukiCloudModel.inc"
+s32 g_FubukiCrystalModel[] = {
+#include "magic_fubuki/g_FubukiCrystalModel.inc"
 };
 
 u_long g_MagicTexture[] = {

@@ -21,7 +21,7 @@
 extern MagicSprayParticle g_MagicSprays[HIT_COUNT][SPRAY_SIZE];
 extern VECTOR g_MagicRayAxis;
 extern s32* g_MagicRockModels[4];
-extern s32 g_MagicRingModel[];
+extern s32 g_MagicVortexModel[];
 extern SpriteRenderDesc g_MagicSpraySprite;
 extern SpriteRenderDesc g_MagicRaySprite;
 
@@ -134,7 +134,7 @@ void MagicDrawRay(void) {
     }
 }
 
-void MagicDrawRing(void) {
+void MagicDrawVortex(void) {
     SVECTOR rotation;
     MATRIX matrix;
     VECTOR scale;
@@ -152,7 +152,7 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModel;
+    SCRATCH_MODEL->model = g_MagicVortexModel;
     SCRATCH_MODEL->flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 0x80;
     SCRATCH_MODEL->uvOffset = 0;
@@ -256,7 +256,7 @@ void MagicUpdateHit(void) {
         }
     }
     if (effect->frame == 0 && effect->u.attack.target >= ROCKS_FROM_HIT) {
-        ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        ring = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawVortex)];
         ring->pos = effect->pos;
         ring->pos.vy = 0;
         ring->u.ring.angle = rand() % 0x1000;

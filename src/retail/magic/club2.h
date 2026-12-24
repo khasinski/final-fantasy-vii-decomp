@@ -23,9 +23,9 @@ typedef struct {
 #define CLUB_EFFECTS ((MagicClubEffect*)g_BattleEffectSlots)
 
 extern s32 g_MagicRingModel[];
-extern s32* g_MagicClubModels[6];
+extern s32* g_MagicRockModels[6];
 
 void MagicDrawRing(void);
-void MagicDrawClub(void);
+void MagicDrawRock(void);
 
 #endif

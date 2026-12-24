@@ -7,8 +7,8 @@ s32 g_CbreathTubeModel[] = {
 #include "magic_cbreath/g_CbreathTubeModel.inc"
 };
 
-s32 g_CbreathRingModel[] = {
-#include "magic_cbreath/g_CbreathRingModel.inc"
+s32 g_CbreathCrystalModel[] = {
+#include "magic_cbreath/g_CbreathCrystalModel.inc"
 };
 
 u_long g_MagicTexture[] = {

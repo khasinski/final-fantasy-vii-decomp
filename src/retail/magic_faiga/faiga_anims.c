@@ -16,7 +16,7 @@ SPRITE_ANIM_OF(1, 4) g_FaigaBallAnim = {
     },
 };
 
-SPRITE_ANIM_OF(8, 4) g_FaigaFlameAnim = {
+SPRITE_ANIM_OF(8, 4) g_FaigaSparkAnim = {
     SPRITE_ANIM_MARK, 8, {
         {0, 4, {
             SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 128, TEXTURE_PAGE, PALETTE(1), 32, 32, 32, 32),

@@ -27,8 +27,8 @@ s32 g_EraveUnusedRimModel[] = {
 #include "magic_erave/g_EraveUnusedRimModel.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_erave/g_MagicRingModel.inc"
+s32 g_MagicVortexModel[] = {
+#include "magic_erave/g_MagicVortexModel.inc"
 };
 
 s32 g_MagicEntryData[] = {

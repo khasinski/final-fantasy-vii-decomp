@@ -309,7 +309,7 @@ void MagicUpdateClub(void) {
         i = rand() % 4 + 12; // how many frames it flies
         radius = effect->size / 3 * 2;
         width = radius * 2;
-        child = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawClub)];
+        child = &CLUB_EFFECTS[BattleEffectRegister(MagicDrawRock)];
         child->pos = g_MagicCardOrigin;
         child->pos.pad = i;
         child->velocity = effect->pos;

@@ -29,8 +29,8 @@ extern MagicBreathEffect g_BattleEffectSlots[];
 extern u16 g_MagicTubeShade;
 extern VECTOR g_MagicTubeScale;
 extern ModelRenderDesc g_MagicTube;
-extern s16 g_MagicRingShade;
-extern ModelRenderDesc g_MagicRing;
+extern s16 g_MagicCrystalShade;
+extern ModelRenderDesc g_MagicCrystal;
 extern s16 g_MagicBreathAngle;
 
 // NULL when all are in use.
@@ -163,7 +163,7 @@ void MagicDrawTube(void) {
 }
 
 // Starts behind the target and comes back through it, sinking.
-void MagicDrawRing(void) {
+void MagicDrawCrystal(void) {
     MATRIX view;
     VECTOR scale;
     MATRIX matrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
@@ -177,15 +177,15 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    g_MagicRing.color = g_MagicRingShade * 0x200;
+    g_MagicCrystal.color = g_MagicCrystalShade * 0x200;
     SetFarColor(0, 0, 0);
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCrystal, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy += 40;
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vz += effect->velocity.vz;
         if (effect->frame >= 13) {
-            g_MagicRingShade++; // never set back: the ring of a second target begins dark
+            g_MagicCrystalShade++; // never set back: the ring of a second target begins dark
         }
         if (++effect->frame == RING_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -226,7 +226,7 @@ void MagicUpdatePath(void) {
         child->turn = child->length = distance * 0x1500 / 2800;
     }
     if (effect->frame == FLIGHT_FRAMES) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCrystal)];
         // back towards the caster
         child->velocity.vx = (rsin(g_MagicBreathAngle + 0x800) * 30) >> 12;
         child->velocity.vz = (rcos(g_MagicBreathAngle + 0x800) * 30) >> 12;

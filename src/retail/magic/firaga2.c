@@ -34,12 +34,12 @@ typedef struct {
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicDomeModel[];
 extern s32 g_MagicBallModel[];
-extern s32 g_MagicRingModel[];
+extern s32 g_MagicGlowDiscModel[];
 extern s32 g_MagicTargets;
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawGlowDisc has them for its model
     MATRIX matrix;
     VECTOR scale;
     s32 depth;
@@ -65,7 +65,7 @@ void MagicDrawDome(void) {
     }
 }
 
-void MagicDrawRing(void) {
+void MagicDrawGlowDisc(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -85,7 +85,7 @@ void MagicDrawRing(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
-    model->model = g_MagicRingModel;
+    model->model = g_MagicGlowDiscModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->tpage = 0;
@@ -125,7 +125,7 @@ void MagicUpdateFire(void) {
         child->pos = effect->pos;
         child->size = 0;
         child->growth = size / 2600;
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlowDisc)];
         child->pos = effect->pos;
         child->size = 0;
         child->growth = size / 2900;
@@ -156,7 +156,7 @@ void MagicUpdateFire(void) {
 
 void MagicDrawBall(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawGlowDisc has them for its model
     MATRIX matrix;
     VECTOR scale;
 
@@ -205,7 +205,7 @@ void MagicDrawBall(void) {
 
 void MagicDrawSpark(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
-    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing has them for its model
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawGlowDisc has them for its model
     MATRIX matrix;
     VECTOR scale;
 

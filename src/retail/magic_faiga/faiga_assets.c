@@ -11,6 +11,6 @@ s32 g_MagicInnerModel[] = {
 #include "magic_faiga/g_MagicInnerModel.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_faiga/g_MagicRingModel.inc"
+s32 g_MagicOuterSphereModel[] = {
+#include "magic_faiga/g_MagicOuterSphereModel.inc"
 };

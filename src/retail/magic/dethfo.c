@@ -22,7 +22,7 @@ typedef struct {
 
 extern MagicDeathEffect g_BattleEffectSlots[];
 extern BattleSpriteDesc g_MagicSpark;
-extern s32 g_MagicSphere[];
+extern s32 g_MagicStarburstModel[];
 extern s16 g_MagicSineTable[1025]; // the first quarter
 extern s32 g_MagicTarget;
 
@@ -40,7 +40,7 @@ void MagicDrawSpark(void) {
     }
 }
 
-void MagicDrawSphere(void) {
+void MagicDrawStarburst(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
     MagicDeathEffect* spark;
     SVECTOR rotation;
@@ -66,7 +66,7 @@ void MagicDrawSphere(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     model = SCRATCH_MODEL;
-    model->model = g_MagicSphere;
+    model->model = g_MagicStarburstModel;
     SCRATCH_MODEL->flags = MODEL_DEPTH_CUE | MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0;
@@ -184,7 +184,7 @@ void MagicUpdateDeath(void) {
         grey = 0x80 - (effect->frame - 58) * 10;
     }
     if (effect->frame == 21) {
-        sphere = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
+        sphere = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStarburst)];
         sphere->pos = effect->pos;
         sphere->spinX = 0x84;
         sphere->spinY = 0x30;

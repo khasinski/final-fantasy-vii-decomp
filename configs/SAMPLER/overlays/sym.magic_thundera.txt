@@ -1,10 +1,10 @@
-ThunderaRenderBolt = 0x801A0020; // type:func
+ThunderaRenderShockwave = 0x801A0020; // type:func
 ThunderaRenderFlash = 0x801A01A0; // type:func
 ThunderaRenderImpact = 0x801A028C; // type:func
 ThunderaRenderSpark = 0x801A0348; // type:func
 ThunderaSpawnBolt = 0x801A050C; // type:func
 ThunderaAttachToTarget = 0x801A0824; // type:func
 MAGIC_Thundera = 0x801A08F0; // type:func
-thundera_bolt_model = 0x801A0BE4;
+thundera_shockwave_model = 0x801A0BE4;
 thundera_texture = 0x801A0E78;
 thundera_impact_desc = 0x801B9098;
