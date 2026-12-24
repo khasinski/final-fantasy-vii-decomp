@@ -1,11 +1,19 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+#ifdef VERSION_SAMPLER
+#include "battle/battle_menu.h"
+#else
 #include "battle/battle_private.h"
+#endif
+
+#ifndef BATTLE_MOVEMENT_SLOTS
+#define BATTLE_MOVEMENT_SLOTS 10
+#endif
 
 void (*g_BattleCameraCallbacks[16])(void);
 s16 g_BattleCameraCount;
 void (*g_BattleEffectCallbacks[100])(void);
 short g_BattleEffectCount;
-void (*g_BattleMovementCallbacks[10])(void);
+void (*g_BattleMovementCallbacks[BATTLE_MOVEMENT_SLOTS])(void);
 s16 g_BattleMovementCount;
 void (*g_BattleDetachedCallbacks[60])(void);
 s16 g_BattleDetachedCount;
@@ -93,7 +101,11 @@ s32 BattleCameraRegister(void (*callback)(void)) {
 void BattleCallbacksReset(void) {
     s32 i;
 
+#ifdef VERSION_SAMPLER
+    g_BattleMovementCount = g_BattleEffectCount = 0;
+#else
     g_BattleEffectCount = g_BattleMovementCount = g_BattleDetachedCount = 0;
+#endif
 
     for (i = 0; i < LEN(g_BattleEffectCallbacks); i++) {
         g_BattleEffectCallbacks[i] = NULL;
