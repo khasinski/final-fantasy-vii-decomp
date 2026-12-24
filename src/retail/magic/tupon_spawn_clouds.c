@@ -3,7 +3,7 @@
 
 extern TuponEffect g_BattleEffectSlots[];
 
-#define ROCK_FRAMES 16
+#define CLOUD_FRAMES 16
 
 // A green cloud that flies to its target, bent by a sine. Its velocity is the whole way.
 void MagicDrawCloud(void) {
@@ -12,8 +12,8 @@ void MagicDrawCloud(void) {
     s32 t;
     s32 index;
 
-    if (frame < ROCK_FRAMES) {
-        t = (frame << 12) / ROCK_FRAMES;
+    if (frame < CLOUD_FRAMES) {
+        t = (frame << 12) / CLOUD_FRAMES;
         g_MagicCloudPos->vx = effect->pos.vx + ((effect->velocity.vx * t) >> 12);
         g_MagicCloudPos->vy = effect->pos.vy + ((effect->velocity.vy * t) >> 12);
         g_MagicCloudPos->vz = effect->pos.vz + ((effect->velocity.vz * t) >> 12);

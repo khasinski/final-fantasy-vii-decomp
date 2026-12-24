@@ -140,7 +140,7 @@ void* MagicAddGroundFaces(ModelRenderDesc* desc, u_long* ot, s32 shift, void* bu
 
 // Parts that the sequence starts
 void MagicStartFighter(s32 actor);
-void MagicSpawnSmoke(void);
+void MagicSpawnBolts(void);
 void MagicDrawGround(void);
 void MagicSpawnDust(void);
 void MagicSpawnRocks(void);

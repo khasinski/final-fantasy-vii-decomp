@@ -13,6 +13,6 @@ s32* g_MagicRockModels[ROCK_KINDS] = {g_Wep4RockModel, g_Wep4RockModel2, g_Wep4R
 SpriteRenderDesc g_MagicLeftDischarge = {&g_Wep4DischargeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicRightDischarge = {&g_Wep4DischargeAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SpriteRenderDesc g_MagicGroundDust = {&g_Wep4GroundDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSpark = {&g_Wep4GroundDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicFlyingDust = {&g_Wep4GroundDustAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s32 g_MagicRockSizes[ROCK_KINDS] = {400, 850, 500};
 s32 g_MagicRockScales[ROCK_KINDS] = {300, 570, 240};

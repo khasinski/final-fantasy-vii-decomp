@@ -8,7 +8,7 @@ extern SVECTOR g_MagicBurstPos;
 #define SHAKE_END 111
 #define END_FRAME 130
 
-// The weapon charges with sparks, rings and rays, then fires an orb in every second frame.
+// The weapon charges with rising balls of light, rings and rays, then fires an orb in every second frame.
 void MagicUpdate(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* child;

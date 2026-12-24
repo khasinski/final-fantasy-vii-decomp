@@ -177,7 +177,7 @@ void MagicDrawDolphin(void) {
     }
 }
 
-// Dolphin Blow: the dolphin leaps out of the ground behind Tifa, puffs rise around it and flashes mark the hit.
+// Dolphin Blow: the dolphin leaps out of the ground behind Tifa, drops rise around it and flashes mark the hit.
 // Every spawn works out its distance behind Tifa again; with one shared value the registers differ.
 void MagicTifaDolphinBlow(void) {
     TifaEffect* effect;

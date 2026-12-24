@@ -6,7 +6,7 @@ extern MagicSprayParticle g_MagicSpray[SPRAY_COUNT][SPRAY_SIZE];
 extern SpriteRenderDesc g_MagicLeftDischarge;
 extern SpriteRenderDesc g_MagicRightDischarge;
 extern SpriteRenderDesc g_MagicGroundDust;
-extern SpriteRenderDesc g_MagicSpark;
+extern SpriteRenderDesc g_MagicFlyingDust;
 
 // Finds a free particle and starts it. Leaves the loop around it when there is none.
 #define TAKE_PARTICLE(particles, j)                                                                                    \
@@ -257,13 +257,13 @@ void MagicSprayGround(void) {
     effect->frame++;
 }
 
-// A spark that flies off and slows down. Nothing in the effect starts it.
-void MagicDrawSpark(void) {
+// A puff of dust that flies off and slows down. Nothing in the effect starts it.
+void MagicDrawFlyingDust(void) {
     MagicEruptionEffect* effect = CURRENT_EFFECT;
 
-    g_MagicSpark.frameIndex = effect->frame;
+    g_MagicFlyingDust.frameIndex = effect->frame;
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 3));
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlyingDust, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (effect->frame >= 15) {
         effect->startFrame = EFFECT_DONE;
     }

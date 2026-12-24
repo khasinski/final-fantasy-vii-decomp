@@ -5,7 +5,7 @@
 extern MagicOrbTrail g_MagicTrails[TRAIL_COUNT];
 extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 
-// One shot: a wave, an orb and three explosions where it lands
+// One shot: an orb and three explosions where it lands; every other shot sends out a wave too.
 void MagicUpdateOrb(void) {
     MagicWeaponEffect* effect;
     MagicWeaponEffect* orb;
