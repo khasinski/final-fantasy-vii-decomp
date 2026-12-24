@@ -9,6 +9,7 @@
 //   ride_models.inc   jet_model.c    highway_model.c     pools of models and triangles
 //   ride_frustum.inc  jet_collide.c  highway_collide.c   what is inside the picture
 //   ride_prims.inc    jet_buffer.c   highway_buffer.c    the primitives of a frame
+//   ride_objects.inc  jet_object.c   highway_object.c    the free places in the list of objects
 //   ride_path.inc     jet_object.c   highway_camera.c    places on a path
 //   ride_tim.inc      jet.c          highway_track.c     loading of pictures
 //   ride_audio.inc    jet.c          highway_race.c      the end of the music
@@ -21,6 +22,7 @@
 //   RIDE_MODEL_IDS       number of models in the data file
 //   RIDE_TRIANGLES, RIDE_TEXTURED_TRIS, RIDE_MODEL_INFO  the places in the data file
 //   RIDE_PROJECTION      distance of the screen from the eye
+//   RIDE_OBJECT          type of the objects, with the members index, active, node, position and rotation
 //   RIDE_PATH_X(x, dx)   X of a place on a path, dx behind the point x of the file
 // They also define struct RidePrimBuffer, because each game needs other numbers of primitives.
 
@@ -37,6 +39,23 @@
     (to)->t[0] = (from)->t[0];                                                                                         \
     (to)->t[1] = (from)->t[1];                                                                                         \
     (to)->t[2] = (from)->t[2]
+
+// Bring the node of an object to its place. The order of the rotations is 0 for YXZ, 1 for ZYX and 2 for XYZ.
+#define RIDE_PLACE_OBJECT(obj, order)                                                                                  \
+    {                                                                                                                  \
+        (obj)->node->m.t[0] = (obj)->position.vx;                                                                      \
+        (obj)->node->m.t[1] = (obj)->position.vy;                                                                      \
+        (obj)->node->m.t[2] = (obj)->position.vz;                                                                      \
+        if (order == 0) {                                                                                              \
+            RotMatrixYXZ(&(obj)->rotation, &(obj)->node->m);                                                           \
+        }                                                                                                              \
+        if (order == 1) {                                                                                              \
+            RotMatrixZYX(&(obj)->rotation, &(obj)->node->m);                                                           \
+        }                                                                                                              \
+        if (order == 2) {                                                                                              \
+            RotMatrix(&(obj)->rotation, &(obj)->node->m);                                                              \
+        }                                                                                                              \
+    }
 
 // Positions on a path are 16.16 numbers of points.
 #define RIDE_PATH_POINT 0x10000

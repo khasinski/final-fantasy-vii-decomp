@@ -14,6 +14,7 @@
 #define RIDE_TEXTURED_TRIS g_JetXbinAdr.texturedTris
 #define RIDE_MODEL_INFO g_JetXbinAdr.modelInfo
 #define RIDE_PROJECTION 256
+#define RIDE_OBJECT JetObject
 #define RIDE_PATH_X(x, dx) ((x) + (dx))
 #include "../ride.h"
 

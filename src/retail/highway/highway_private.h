@@ -16,6 +16,7 @@
 #define RIDE_TEXTURED_TRIS g_HighwayTexturedTrisAddr
 #define RIDE_MODEL_INFO g_HighwayModelInfoAddr
 #define RIDE_PROJECTION 300
+#define RIDE_OBJECT HighwayObject
 #define RIDE_PATH_X(x, dx) (-(x) - (dx))
 #include "../ride.h"
 #include "../kawai_model.h"
@@ -714,11 +715,11 @@ extern u8 g_HighwayEnemyCount;
 extern u8 g_HighwayEnemySpawnDelay;
 
 // Objects
-extern s16 g_HighwayObjectFreeList[HIGHWAY_OBJECTS];
+extern s16 g_RideObjectFreeList[HIGHWAY_OBJECTS];
 extern HighwayObject g_HighwayObjectTemplate;
 extern HighwayObject g_HighwayObjects[HIGHWAY_OBJECTS];
-extern s16 g_HighwayNextFreeObject;
-extern s16 g_HighwayObjectCount;
+extern s16 g_RideNextFreeObject;
+extern s16 g_RideObjectCount;
 
 // Models with bones
 extern HighwayKawaiState g_HighwayKawaiStates[20];
@@ -801,8 +802,8 @@ void HighwayKawaiModelsUpdate(void);
 // highway_object.c
 void HighwayObjectsInit(void);
 s16 HighwayObjectAlloc(HighwayObject* spawn, s16 parentIndex);
-s16 HighwayObjectIndexAlloc(void);
-void HighwayObjectIndexFree(s16 index);
+s16 RideObjectIndexAlloc(void);
+void RideObjectIndexFree(s16 index);
 void HighwayObjectsUpdate(HighwayBuffer* db);
 HighwayObject* HighwayObjectSpawn(s16 x, s16 y, s16 z, s16 type, s16 modelId);
 
