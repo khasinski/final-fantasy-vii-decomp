@@ -50,15 +50,15 @@ void* MagicAddTexturedTriangleShards(MagicIceWork* work, u8* vertices, MagicFace
             gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
             gte_rtpt();
             setlen(prim, 7);
-            *(u32*)&prim->r0 = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x68);
-            *(u32*)&prim->u1 = face->uv1 | work->tpage;
-            *(u32*)&prim->u0 = face->uv0;
+            PRIM_WORD(prim->r0) = MODEL_GREY(MODEL_FT3_CODE | PRIM_TRANS, 0x68);
+            PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
+            PRIM_WORD(prim->u0) = face->uv0;
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
                 shard->done = 1;
             } else {
                 gte_nclip();
-                *(u16*)&prim->u2 = face->uv2;
+                PRIM_HALF(prim->u2) = face->uv2;
                 gte_stopz(&work->opz);
                 if (work->opz != 0) {
                     gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
@@ -94,16 +94,16 @@ void* MagicAddTexturedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList
             gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
             gte_rtpt();
             setlen(prim, 9);
-            *(u32*)&prim->r0 = MODEL_GREY(MODEL_FT4_CODE | PRIM_TRANS, 0x68);
-            *(u32*)&prim->u1 = face->uv1 | work->tpage;
-            *(u32*)&prim->u0 = face->uv0;
+            PRIM_WORD(prim->r0) = MODEL_GREY(MODEL_FT4_CODE | PRIM_TRANS, 0x68);
+            PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
+            PRIM_WORD(prim->u0) = face->uv0;
             gte_stflg(&work->flag);
             if (work->flag & GTE_CLIP_FLAGS) {
                 shard->done = 1;
             } else {
                 gte_nclip();
-                *(u16*)&prim->u2 = face->uv2;
-                *(u16*)&prim->u3 = face->uv3;
+                PRIM_HALF(prim->u2) = face->uv2;
+                PRIM_HALF(prim->u3) = face->uv3;
                 gte_stopz(&work->opz);
                 if (work->opz != 0) {
                     gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
@@ -140,9 +140,9 @@ void* MagicAddShadedTriangleShards(MagicIceWork* work, u8* vertices, MagicFaceLi
             MOVE_SHARD();
             gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
             gte_rtpt();
-            *(u32*)&prim->r0 = face->colors[0];
-            *(u32*)&prim->r1 = face->colors[1];
-            *(u32*)&prim->r2 = face->colors[2];
+            PRIM_WORD(prim->r0) = face->colors[0];
+            PRIM_WORD(prim->r1) = face->colors[1];
+            PRIM_WORD(prim->r2) = face->colors[2];
             setlen(prim, 6);
             setcode(prim, MODEL_G3_CODE | PRIM_TRANS);
             gte_stflg(&work->flag);
@@ -184,10 +184,10 @@ void* MagicAddShadedQuadShards(MagicIceWork* work, u8* vertices, MagicFaceList* 
             MOVE_SHARD();
             gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
             gte_rtpt();
-            *(u32*)&prim->r0 = face->colors[0];
-            *(u32*)&prim->r1 = face->colors[1];
-            *(u32*)&prim->r2 = face->colors[2];
-            *(u32*)&prim->r3 = face->colors[3];
+            PRIM_WORD(prim->r0) = face->colors[0];
+            PRIM_WORD(prim->r1) = face->colors[1];
+            PRIM_WORD(prim->r2) = face->colors[2];
+            PRIM_WORD(prim->r3) = face->colors[3];
             setlen(prim, 8);
             setcode(prim, MODEL_G4_CODE | PRIM_TRANS);
             gte_stflg(&work->flag);

@@ -2,7 +2,7 @@
 // Animations of the effect catastro.
 #include "../magic/effect_data.h"
 
-SPRITE_ANIM(12) g_MagicSplashFrames = {
+SPRITE_ANIM(12) g_MagicSmokeFrames = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(0, 0, PAGE(2, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(0, 1, PAGE(2, 832, 0), PALETTE(1)),
@@ -23,7 +23,7 @@ SPRITE_ANIM(8) g_MagicFlashFrames = {
     },
 };
 
-SPRITE_ANIM(12) g_CatastroSplashAnim2 = {
+SPRITE_ANIM(12) g_CatastroPuffAnim = {
     SPRITE_ANIM_MARK, 12, {
         SPRITE_ROW_64(0, 0, PAGE(1, 832, 0), PALETTE(1)),
         SPRITE_ROW_64(0, 1, PAGE(1, 832, 0), PALETTE(1)),

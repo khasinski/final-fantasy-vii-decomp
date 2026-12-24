@@ -2,7 +2,7 @@
 #include "brizag_spike.h"
 #include "brizag_rounds.h"
 
-void MagicDrawFallingIce(void);
+void MagicDrawRisingIce(void);
 void MagicDrawBurstingIce(void);
 
 // Six rounds of six spikes. Those of the last three stay until the flash.
@@ -49,7 +49,7 @@ void MagicSpawnSpikes(void) {
     } else if (effect->frame == 26) {
         BattleFixedPointRampReconfigure(4);
         child =
-            &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawFallingIce)];
+            &g_BattleEffectSlots[BattleEffectRegister(effect->duration ? MagicDrawBurstingIce : MagicDrawRisingIce)];
         child->pos = effect->pos;
         child->scale = (effect->scale << 12) / 1000;
         effect->startFrame = EFFECT_DONE;

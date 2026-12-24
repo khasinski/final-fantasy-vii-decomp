@@ -25,7 +25,7 @@ extern MagicCatastroEffect g_BattleEffectSlots[];
 extern SVECTOR g_MagicBeamStart;
 extern SVECTOR g_MagicBeamEnd;
 extern SVECTOR g_MagicBeamTarget;
-extern SpriteAnim g_MagicSplashFrames;
+extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_MagicHitTargets;
 extern s32 g_MagicMoveTime;
 extern s32 g_MagicTurnTime;
