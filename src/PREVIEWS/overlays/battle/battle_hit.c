@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// Gun fire with muzzle flash and shell casings, and the icons of a hit: sprites that follow key frame scripts.
 #include "battle/battle_private.h"
 #include <libetc.h>
 
@@ -511,7 +512,7 @@ void BattleSpawnKeyframeEffect(SVECTOR* pos, s32 scriptAndFlags, s32 scale, s32 
     slot->depthBias = depthBias;
 }
 
-static void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale) {
+void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale) {
     SVECTOR pos;
 
     BattleGetPartPosition(actor, g_BattleModels[actor].boneIndices[0], &pos);
@@ -520,6 +521,6 @@ static void BattleSpawnFloatingIconAtPart(s32 actor, s32 iconId, s32 scale) {
 
 void BattleSpawnFloatingIcon(s32 actor, s32 iconId) { BattleSpawnFloatingIconAtPart(actor, iconId, 0x1000); }
 
-static void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias) {
+void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias) {
     BattleSpawnKeyframeEffect(pos, iconId, FP12_ONE, depthBias);
 }

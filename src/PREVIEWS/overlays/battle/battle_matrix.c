@@ -198,7 +198,7 @@ MATRIX* BattleSetBillboardMatrix(SVECTOR* pos, s32 scale, s32 depthBias) {
     return &g_BattleBillboardMatrix;
 }
 
-static void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
+void BattleAddDrawModePrim(u_long* ot, u16 tpage) {
     DR_MODE* dr_mode;
 
     dr_mode = g_BattlePrim;

@@ -148,7 +148,7 @@ void MagicAnimationRegister(s32 targetMask, s32 callbackArg, s32 frameStep, void
     slot->Callback = func;
 }
 
-static s32 BattleCountSetBits(s32 mask) {
+s32 BattleCountSetBits(s32 mask) {
     s32 count;
     s32 i;
 

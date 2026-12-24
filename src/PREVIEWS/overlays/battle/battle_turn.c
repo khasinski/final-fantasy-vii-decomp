@@ -1,4 +1,6 @@
 //! PSYQ=3.3 CC1=2.7.2 COMM=true
+// The turns of the units and what they do: the queues of events and actions, the item list, the interpreter of the AI
+// scripts, the timers and the formulas for hits and damage.
 #include "battle/battle_private.h"
 
 typedef void (*BattleEventHandler)();

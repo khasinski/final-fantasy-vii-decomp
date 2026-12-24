@@ -321,7 +321,7 @@ void BattleStartEffectWithModel(s32 targetMask, s32 callbackArg) {
     g_BattleModels[EFFECT_MODEL_SLOT].specialFlags |= BATTLE_MODEL_NO_SHADOW;
 }
 
-static void BattleFadeInAfterSummon(void) {
+void BattleFadeInAfterSummon(void) {
     s32 i;
     s16 timer;
 

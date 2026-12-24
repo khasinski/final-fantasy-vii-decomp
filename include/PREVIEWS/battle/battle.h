@@ -500,6 +500,50 @@ typedef struct {
     MATRIX* parentMatrix;
 } BattleModelSub;
 
+// BattleActorState.animSpeed: how fast the idle animation runs
+typedef enum {
+    ANIM_SPEED_NORMAL,
+    ANIM_SPEED_FAST, // two frames at a time
+    ANIM_SPEED_SLOW, // every other frame
+    ANIM_SPEED_STOPPED,
+} BattleAnimSpeed;
+
+typedef enum {
+    ACTOR_DRAW_LAST = 0x1,     // held by another unit; if it is a party member, the party is drawn after the enemies
+    ACTOR_FROZEN = 0x2,        // the animation stands still; set by effects
+    ACTOR_LINKED_SCRIPT = 0x4, // an enemy running a script another unit gave it
+    ACTOR_HURT = 0x8,
+    ACTOR_KILLED_BY_IMPACT = 0x10,
+    ACTOR_DYING = 0x20, // drawn with scaleX/Y/Z
+    ACTOR_FROG = 0x40,
+    ACTOR_SMALL = 0x80,
+} BattleActorStateFlags;
+
+// Display state of a unit, the part that is not in its BattleModel.
+typedef struct {
+    s32 status;            // BattleStatusFlags on show; follows g_BattleData with the animations
+    u16 cameraScale[4];    // x, y, z scale of camera script offsets, 0x100 = 1
+    s16 flags;             // BattleActorStateFlags
+    s16 cameraViews[2][6]; // x, y, z of the camera, then of its target
+    u16 height;
+    s16 approachRange;
+    u16 iconHeight;
+    s16 attackedAngle; // from the unit towards its attacker
+    s16 textureOffset; // set by the texture scripts
+    s16 cameraHeight;
+    u8 modelFile;       // index into g_BattleModelFiles
+    u8 animSpeed;       // BattleAnimSpeed
+    u8 textureScriptId; // the texture script started last
+    u8 fading;
+    u8 animFrames; // frames of the current animation read so far
+    u8 pad;
+    s16 scaleX;
+    s16 scaleY;
+    s16 scaleZ;
+    s16 actionIndex;
+    BattleModelSub popupBone; // where the damage number stands
+} BattleActorState;
+
 enum BattleModelSpecialFlags {
     BATTLE_MODEL_NO_CURSOR = 0x1,
     BATTLE_MODEL_INACTIVE = 0x2,
@@ -912,8 +956,11 @@ extern BattleWork g_BattleWork;
 extern BattleState g_BattleState;
 extern BatresShared g_BatresShared;
 extern DB* g_cDb;
+extern DB g_db[2];
 extern volatile s32 g_dbIndex; // frame buffer being drawn; the menu reads it from the VSync interrupt
 extern s16 g_BattleCurrentTargetMask;
+extern u8 g_BattleHitActor;      // the unit that is hit, CAM_FOCUS_ALL_TARGETS if there are several
+extern u8 g_BattleTargetSlots[]; // the units that are hit in the order of the hits, 0xFF ends the list
 extern BattleModel g_BattleModels[NUM_BATTLE_ACTOR];
 extern s32 g_BattleStartMessage;
 extern BattleData g_BattleData;
@@ -925,6 +972,8 @@ extern SavePartyMember g_BattleSquareSavedMember;
 
 void BattleSetLoadTimToVram(u_long* addr, s16 imgXY, s16 clutX, s16 clutY);
 void BattleEnqueueClearImage(RECT* rect, s32 r, s32 g, s32 b);
+void BattleEnqueueLoadImage(RECT* rect, u_long* ptr);
+void BattleAddDrawModePrim(u_long* ot, u16 tpage);
 void* BattleModelAddPrims(ModelRenderDesc*, u_long**, int, void*);
 // Build the model matrix for a battle effect: `scale` goes on the matrix
 // diagonal, `pos` is transformed into view space to become the translation,
@@ -939,6 +988,11 @@ s32 BattleGetTargetRadius(s32 target);
 void BattleAkaoCommand(s32 cmdId, ...);
 void BattleGetPartPosition(s32 actor, s32 bone, SVECTOR* pos);
 SVECTOR* BattleEntityGetCenter(s32 targetMask, SVECTOR* center);
+s32 BattleCountSetBits(s32 mask);
+void BattleWaitCdrom(void);
+void BattleSpawnFloatingIconAt(SVECTOR* pos, s32 iconId, s32 depthBias);
+void BattleFadeInAfterSummon(void);
+void BattleModelScaleTick(void); // for BattleEffectRegister
 enum BattleEventQueueType {
     BATTLE_EVENT_EFFECT_MODEL_START = 1,
     BATTLE_EVENT_EFFECT_MODEL_END = 2,
@@ -988,6 +1042,12 @@ void BattleInitSetup(s32 sceneID);
 // BATRES entry point, called by BATTLE_Main after the battle ends
 void BattleResultsMain(void);
 
+// The triangles that BattleModelAddPrims was given and those that passed the clipping. A quad counts as two.
+extern u16 g_BattleTrianglesTested;
+extern u16 g_BattleTrianglesDrawn;
+
+extern SVECTOR g_BattleCameraPos;
+extern s16 g_BattleProjection; // distance of the screen, for SetGeomScreen
 extern BattleWorldView g_BattleWorldView;
 extern short g_BattleEffectCursor;
 extern short g_BattleEffectCount;

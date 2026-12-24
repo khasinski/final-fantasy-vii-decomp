@@ -1,4 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// Lights at a unit: the barrier and Reflect shields, the pillar of light of a spell and its sparks.
 #include "battle/battle_private.h"
 #include <libetc.h>
 

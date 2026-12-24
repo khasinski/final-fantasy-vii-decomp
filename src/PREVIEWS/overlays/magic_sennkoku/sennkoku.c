@@ -49,8 +49,6 @@ typedef struct {
 } SennkokuScratch;
 
 extern SennkokuData g_BattleEffectSlots[];
-extern u16 g_BattleTrianglesTested;
-extern u16 g_BattleTrianglesDrawn;
 
 static void SennkokuMainSetup(s32 targetMask);
 

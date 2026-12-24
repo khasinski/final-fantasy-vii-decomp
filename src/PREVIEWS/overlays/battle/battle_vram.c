@@ -15,7 +15,7 @@ void BattleEnqueueLoadImage(RECT* rect, u_long* ptr) {
     g_BattleImageQueueEnd++;
 }
 
-static void BattleEnqueueStoreImage(RECT* rect, u_long* ptr) {
+void BattleEnqueueStoreImage(RECT* rect, u_long* ptr) {
     g_BattleImageQueueEnd->method = QUEUE_STORE_IMAGE;
     g_BattleImageQueueEnd->rect = rect;
     g_BattleImageQueueEnd->ptr = ptr;

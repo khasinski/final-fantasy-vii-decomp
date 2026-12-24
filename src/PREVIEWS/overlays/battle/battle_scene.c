@@ -1863,7 +1863,7 @@ static void BattleProcessEffectEvents(void) {
     }
 }
 
-static void BattleModelDeactivate(s32 actorArg) {
+void BattleModelDeactivate(s32 actorArg) {
     u8 actor = actorArg;
 
     g_BattleModels[actor].ready = 1;

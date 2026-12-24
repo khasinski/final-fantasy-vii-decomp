@@ -1,4 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// The interpreter of the scripts that move and animate the units. Before it stand the tables that say which file and
+// which function of MAGIC belong to an action.
 #include "battle/battle_private.h"
 #ifndef RETAIL
 #include "disc_files.h"

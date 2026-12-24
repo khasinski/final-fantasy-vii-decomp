@@ -1,4 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3 COMM=true
+// What is drawn at the units and over the scene: colours and icons of a status, damage numbers, the ways to die, the
+// Frog and Small forms, screen fades, rain and messages. Also chooses the model files of the party.
 #include "battle/battle_private.h"
 #include <libetc.h>
 
@@ -14,7 +16,6 @@ static u_long* BattleAddScreenDarken(u8 r, u8 g, u8 b);
 static u_long* BattleAddScreenFill(u8 r, u8 g, u8 b, s32 abr, u_long* ot);
 static void BattleUpdateFrogModel(u8 actor);
 static void BattleUpdateSmallScale(u8 actor);
-static void BattleModelScaleTick(void);
 static void* BattleAddRainSplash(OT_TYPE* ot, s16 texture);
 static void* BattleAddRainDrop(OT_TYPE** ot);
 
@@ -1027,7 +1028,7 @@ static void BattleUpdateSmallScale(u8 actor) {
     }
 }
 
-static void BattleModelScaleTick(void) {
+void BattleModelScaleTick(void) {
     if (g_BattleDetachedSlots[g_BattleDetachedCursor].modelScale.framesLeft == 0) {
         g_BattleDetachedSlots[g_BattleDetachedCursor].base.id = -1;
         return;
@@ -1283,7 +1284,7 @@ void BattleSelectPlayerModelFiles(void) {
 
 s32 BattleGetMessageDuration(void) { return Savemap.battle_msg_speed / 4 + 4; }
 
-static void BattleWaitCdrom(void) {
+void BattleWaitCdrom(void) {
     while (g_BattleCdromBusy) {
         BattleCdromReadChain();
     }
