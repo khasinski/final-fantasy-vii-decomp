@@ -30,7 +30,7 @@ typedef struct {
 #define VOLLEY_START -0x300
 #define VOLLEY_ANGLE 0x500
 
-// The part of the wall behind the lift where a shot that misses leaves a flash.
+// The part of the wall beside the lift where a shot that misses leaves a flash.
 #define WALL_X -3300
 #define WALL_Z_MIN -3499
 #define WALL_Z_MAX 700

@@ -324,6 +324,7 @@ void MagicDrawFlame(void) {
     }
 }
 
+// Not used: nothing starts it, and only it starts MagicDrawFlame.
 void MagicSpawnFlames(void) {
     MagicWaveEffect* effect = CURRENT_DETACHED;
     MagicWaveEffect* flame;

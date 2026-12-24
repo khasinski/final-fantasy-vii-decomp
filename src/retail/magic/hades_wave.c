@@ -5,11 +5,11 @@
 #define WAVE_RADIUS 3000
 #define WAVE_POINTS 44
 #define WAVE_FRAMES 60
-#define WAVE_STOP 40 // the frame from which the end catches up
+#define WAVE_SHRINK 40 // the frame from which the end catches up
 
 extern s32 g_MagicWaveAngles[2];
 
-// A curtain of light that runs round the scene. Its end catches up when it stops.
+// A curtain of light that runs round the scene. From WAVE_SHRINK on, its end catches up with it.
 void MagicUpdateWave(void) {
     HadesWaveEffect* slot = &CURRENT_EFFECT->wave;
     HadesDrawCtx* ctx = SCRATCHPAD;
@@ -68,7 +68,7 @@ void MagicUpdateWave(void) {
         slot->startFrame = EFFECT_DONE;
     }
     if (!g_BattlePaused) {
-        if (slot->frame >= WAVE_STOP) {
+        if (slot->frame >= WAVE_SHRINK) {
             for (read = 0; read < 2; read++) {
                 trail->tail++;
                 if (trail->tail >= trail->capacity) {

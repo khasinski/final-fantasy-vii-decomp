@@ -8,7 +8,7 @@
 #define SHOCK_END 29
 #define HIT_FRAME 26
 #define IMPACTS_END 30
-#define SPARKS_END 37
+#define PUFFS_END 37
 #define BRIGHTEN_FRAME 39
 #define SHAKE_FRAMES 48
 #define ATTACK_FRAMES 55
@@ -144,11 +144,11 @@ void MagicUpdateQuake(void) {
             }
         }
     }
-    if (effect->frame >= HIT_FRAME && effect->frame < SPARKS_END) {
+    if (effect->frame >= HIT_FRAME && effect->frame < PUFFS_END) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 for (j = 0; j < 2; j++) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
                     BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
                     child->speed = rand() % 200 + 500;
                     child->pos.vy = -child->speed - 200;
