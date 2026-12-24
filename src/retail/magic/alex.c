@@ -46,7 +46,7 @@ void MagicUpdateAlexander(void) {
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x400, 50);
+        BattleStartStageFade(0x400, 50);
     }
     frame = effect->frame;
     if (frame < START_FRAMES) {
@@ -190,15 +190,15 @@ void MagicUpdateAlexander(void) {
             BattleEffectRegister(MagicDrawWhiteout);
         }
         if (frame == 2) {
-            BattleFixedPointRampInit(10);
+            BattleScreenFlashIn(10);
         }
         if (frame == 19) {
-            BattleFixedPointRampUpdateInit(0, 1);
+            BattleStartStageFade(0, 1);
             BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
         }
     } else {
         g_BattleStageHideFlags = 0;
-        BattleFixedPointRampReconfigure(8);
+        BattleScreenFlashOut(8);
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
                 BattleQueueTargetImpact(i);

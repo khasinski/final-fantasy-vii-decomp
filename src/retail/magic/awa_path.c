@@ -50,7 +50,7 @@ void MagicUpdatePath(void) {
         child->look = child->length = 0;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 32;
-        BattleFixedPointRampUpdateInit(0x1000, 10);
+        BattleStartStageFade(0x1000, 10);
     }
     if (effect->frame > FLIGHT_FRAMES && effect->frame < IMPACT_END_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawImpact)];
@@ -59,7 +59,7 @@ void MagicUpdatePath(void) {
         child->pos.vz = effect->velocity.vz + rand() % 1400 - 700;
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }

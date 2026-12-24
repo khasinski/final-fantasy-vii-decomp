@@ -100,7 +100,7 @@ static ModelFaceFT4* AddShardsFT3(ShatterWork* work, u8* pool, u16* list, s32 fr
         if (rgb > 0x808080) {
             rgb = 0x808080;
         }
-        rgb = (0x808080 - rgb) | ((PRIM_POLY_FT3 | PRIM_TRANS) << 24);
+        rgb = (0x808080 - rgb) | FT3_CODE_TRANS;
     } else {
         rgb = MODEL_GREY(PRIM_POLY_FT3 | PRIM_TRANS, 0x80);
     }

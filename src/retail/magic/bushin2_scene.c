@@ -119,7 +119,7 @@ void MagicDrawOrb(void) {
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* ray;
 
-    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[HAND_BONE], &pos);
+    BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_HAND], &pos);
     pos.vy -= 700;
     BattleSetBillboardMatrix(&pos, effect->scale, 200);
     SetFarColor(0, 0, 0);

@@ -19,10 +19,10 @@ void MagicUpdateBeta(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampInit(10);
+        BattleScreenFlashIn(10);
     }
     if (effect->frame == WHIRL_FRAME) {
-        BattleFixedPointRampReconfigure(36);
+        BattleScreenFlashOut(36);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFunnel)];
         child->pos = effect->pos;
         child->angle = 0;

@@ -19,7 +19,7 @@ void MagicUpdateTarget(void) {
     }
     frame = effect->frame;
     if (frame == 0) {
-        BattleFixedPointRampUpdateInit(2048, DARKEN_FRAMES);
+        BattleStartStageFade(2048, DARKEN_FRAMES);
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
     }
     frame -= DARKEN_FRAMES;
@@ -58,10 +58,10 @@ void MagicUpdateTarget(void) {
             child->startFrame = 0;
             child->shape = rand() & 1;
         }
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
     }
     if (frame == COMET_FRAMES + 1) {
-        BattleFixedPointRampReconfigure(8);
+        BattleScreenFlashOut(8);
     }
     if (frame == COMET_FRAMES) {
         BattleQueueTargetImpact(effect->startFrame);

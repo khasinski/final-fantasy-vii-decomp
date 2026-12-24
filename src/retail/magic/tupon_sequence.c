@@ -39,7 +39,7 @@ void MagicUpdateSequence(void) {
         if (frame < 5) {
             if (frame == 0) {
                 BattleEffectRegister(MagicCycleFarColor);
-                BattleFixedPointRampUpdateInit(0x1000, 5);
+                BattleStartStageFade(0x1000, 5);
             }
         } else if ((frame -= 5) < 50) {
             if (frame == 0) {

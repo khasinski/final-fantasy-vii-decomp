@@ -239,7 +239,7 @@ void MagicUpdateBlizzard(void) {
     }
     if (++effect->frame == BLIZZARD_FRAMES) {
         g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -248,7 +248,7 @@ void MagicSpawnBlizzard(s32 target, s32 caster) {
     MagicSnowEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateBlizzard)];
     s16 i;
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     for (i = 0; i < FLAKE_COUNT; i++) {
@@ -262,5 +262,5 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicSpawnBlizzard);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 5);
+    BattleStartStageFade(0x1000, 5);
 }

@@ -42,7 +42,7 @@ void MagicUpdateSight(void) {
     }
     if (++effect->frame == 40) {
         effect->startFrame = EFFECT_DONE;
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
     }
 }
 
@@ -54,13 +54,13 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSight)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     MagicGetTargetCenter(targets, &effect->targetPos);
     direction.vx = effect->targetPos.vx - effect->pos.vx;
     direction.vy = effect->targetPos.vy - effect->pos.vy;
     direction.vz = effect->targetPos.vz - effect->pos.vz;
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x400, 10);
+    BattleStartStageFade(0x400, 10);
     BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
 }

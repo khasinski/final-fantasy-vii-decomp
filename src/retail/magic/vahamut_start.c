@@ -25,7 +25,7 @@ void MagicUpdateScene(void) {
         if (frame < 10) {
             if (frame == 0) {
                 g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0x1000, 5);
+                BattleStartStageFade(0x1000, 5);
             }
             if (frame == 9) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
@@ -58,7 +58,7 @@ void MagicUpdateScene(void) {
             }
             if (frame == 0) {
                 g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
-                BattleFixedPointRampUpdateInit(0x800, 55);
+                BattleStartStageFade(0x800, 55);
                 g_BattleStageTint.color.r = 0;
                 g_BattleStageTint.color.g = 0;
                 g_BattleStageTint.color.b = 0;
@@ -118,7 +118,7 @@ void MagicUpdateScene(void) {
                 }
             }
         } else {
-            BattleFixedPointRampUpdateInit(0, 5);
+            BattleStartStageFade(0, 5);
             g_BattleStageHideFlags = 0;
             effect->startFrame = EFFECT_DONE;
         }

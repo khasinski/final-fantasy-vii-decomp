@@ -81,9 +81,9 @@ void MagicUpdateFallingTarget(void) {
             CompMatrix(&model->stageMatrix, &g_MagicShadowWork->matrix, &g_MagicShadowWork->matrix);
             SetRotMatrix(&g_MagicShadowWork->matrix);
             SetTransMatrix(&g_MagicShadowWork->matrix);
-            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_ADD);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-            BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
+            BattleAddDrawModePrim(OT_BACK, BLEND_ADD);
+            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, OT_BACK, 0, g_BattlePrim);
+            BattleAddDrawModePrim(OT_BACK, BLEND_SUBTRACT);
         }
     } else if ((frame -= SINK_FRAMES) < FALL_FRAMES) {
         if (frame == 0) {

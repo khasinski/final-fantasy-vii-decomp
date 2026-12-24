@@ -20,12 +20,12 @@ void MagicUpdateFang(void) {
     if (effect->frame == 0) {
         angle = ratan2(effect->velocity.vx - effect->pos.vx, effect->velocity.vz - effect->pos.vz);
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[11], &child->pos);
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_FOOT], &child->pos);
         child->velocity.vx = 0;
         child->velocity.vy = angle + 0x400;
         child->velocity.vz = -0x200;
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
-        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[12], &child->pos);
+        BattleGetPartPosition(effect->caster, g_BattleModels[effect->caster].boneIndices[PART_OTHER_FOOT], &child->pos);
         child->velocity.vx = 0;
         child->velocity.vy = angle + 0x400;
         child->velocity.vz = -0x200;
@@ -58,7 +58,7 @@ void MagicUpdateFang(void) {
                 child->angle = rand() % 0x1000;
             }
         }
-        BattlePlaySoundAtActor(0xFA, effect->target, 0);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->target, 0);
     }
     if (effect->frame == 35) {
         BattleQueueTargetImpact(effect->target);

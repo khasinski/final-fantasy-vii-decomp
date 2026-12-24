@@ -24,5 +24,5 @@ void MagicStart(s32 targetMask, s32 caster) {
     effect->caster = caster;
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(4096, 16);
+    BattleStartStageFade(4096, 16);
 }

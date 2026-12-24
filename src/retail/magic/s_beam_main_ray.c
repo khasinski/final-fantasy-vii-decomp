@@ -35,7 +35,7 @@ void RAY_DRAW(void) {
     mat->t[1] = effect->pos.vy;
     mat->t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, mat, mat);
-    BattleMatrixOrthonormalize(mat);
+    BattleMatrixBillboardY(mat);
     ScaleMatrix(mat, scale);
     VectorNormal((VECTOR*)&mat->t[0], scale);
     mat->t[0] -= (effect->depthBias * scale->vx) >> 12;

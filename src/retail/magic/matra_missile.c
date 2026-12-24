@@ -48,12 +48,12 @@ void MagicUpdateMissile(void) {
     moved = 0;
     switch (state) {
     case MISSILE_LAUNCH:
-        missile->state = MISSILE_RISE;
+        missile->state = MISSILE_SPREAD;
         state = g_MagicOriginSize / 10;
         missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
         missile->speed = state;
         // fall through
-    case MISSILE_RISE:
+    case MISSILE_SPREAD:
         step.vx = FIXED_MUL(missile->speed, missile->side.vx);
         step.vy = FIXED_MUL(missile->speed, missile->side.vy);
         step.vz = FIXED_MUL(missile->speed, missile->side.vz);
@@ -119,7 +119,7 @@ void MagicUpdateMissile(void) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBlast)];
         if (effect->pos.vy) {
             // Original bug: takes the pan before the position is set
-            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
+            BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), SFX_BLAST);
         }
         child->pos = missile->hit;
         child->size = (missile->goal.pad << 12) / 300;

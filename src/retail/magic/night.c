@@ -278,10 +278,10 @@ void MagicUpdateAttack(void) {
     effect = CURRENT_EFFECT;
     if (effect->frame >= FLASH_FRAME && effect->frame < PILLAR_FRAME) {
         if (effect->frame == FLASH_FRAME) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (effect->frame == FLASH_FADE_FRAME) {
-            BattleFixedPointRampReconfigure(2);
+            BattleScreenFlashOut(2);
         }
     }
     if (effect->frame == PILLAR_FRAME) {

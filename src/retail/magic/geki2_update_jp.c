@@ -101,7 +101,7 @@ void MagicUpdateQuake(void) {
             }
         }
         // A mistake of the original: nothing sets the target, so the slot still holds what another effect left there.
-        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->target, AKAO_PAN_CENTER);
     }
     if (effect->frame >= IMPACTS_START && effect->frame < IMPACTS_END) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -127,7 +127,7 @@ void MagicUpdateQuake(void) {
     }
     if (effect->frame == HIT_FRAME) {
         HIT_TARGETS();
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

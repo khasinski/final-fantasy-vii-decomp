@@ -76,7 +76,7 @@ void WorldLightSetRadius(s32 distance) {
     }
 }
 
-void WmSetActivePointSkyColour(s32 r, s32 g, s32 b) {
+void WorldLightSetSkyTop(s32 r, s32 g, s32 b) {
     if (g_WorldActiveLight != NULL) {
         g_WorldActiveLight->skyTop.r = r;
         g_WorldActiveLight->skyTop.g = g;
@@ -147,5 +147,5 @@ s32 WmGetDistanceToActivePoint(VECTOR* position) {
 }
 
 s16 WorldGetDirectionToLight(VECTOR* position) {
-    return g_WorldActiveLight == NULL ? 0 : WmGetRotFromEntityToEntity(position, &g_WorldActiveLight->position);
+    return g_WorldActiveLight == NULL ? 0 : WmGetRotBetweenPoints(position, &g_WorldActiveLight->position);
 }

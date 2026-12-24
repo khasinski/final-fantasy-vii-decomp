@@ -22,10 +22,10 @@ void MagicDrawArthurFlash(void) {
         g_MagicArthurFlashScale.m[0][0] = LERP(0x200, 0x1800, t);
         g_MagicArthurFlashScale.m[1][1] = g_MagicArthurFlashScale.m[2][2] = 0x200;
         if (frame == 11) {
-            BattleFixedPointRampInit(4);
+            BattleScreenFlashIn(4);
         }
     } else {
-        BattleFixedPointRampReconfigure(5);
+        BattleScreenFlashOut(5);
         effect->startFrame = EFFECT_DONE;
         return;
     }

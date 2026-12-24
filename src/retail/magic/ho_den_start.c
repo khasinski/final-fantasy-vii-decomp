@@ -99,10 +99,10 @@ void MagicUpdateAttack(void) {
     }
     if (effect->frame == HIT_FRAME) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0xFA, effect->target, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->target, AKAO_PAN_CENTER);
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -111,7 +111,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     MagicEnergyEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     SVECTOR direction;
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     direction.vx = effect->velocity.vx - effect->pos.vx;
     direction.vy = effect->velocity.vy - effect->pos.vy;
@@ -119,6 +119,6 @@ void MagicAttachTarget(s32 target, s32 caster) {
     BattleMatrixFromDirection(&direction, &g_MagicBeamBasis);
     effect->target = target;
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 20);
+    BattleStartStageFade(0x1000, 20);
     BattlePlaySoundAtActor(0x1C8, caster, AKAO_PAN_CENTER);
 }

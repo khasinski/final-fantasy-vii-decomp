@@ -23,8 +23,8 @@ extern u_long g_MagicImpactTexture[];
 #define LIGHT_FRAMES 40
 
 #ifndef LIGHT_FADE_IN
-#define LIGHT_FADE_IN BattleFixedPointRampInit
-#define LIGHT_FADE_OUT BattleFixedPointRampReconfigure
+#define LIGHT_FADE_IN BattleScreenFlashIn
+#define LIGHT_FADE_OUT BattleScreenFlashOut
 #endif
 
 void LIGHT_FADE_IN(s32 frames);
@@ -98,7 +98,7 @@ void MagicUpdateLight(void) {
 void MagicAttachLight(s32 target, s32 caster) {
     MagicLightEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateLight)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     effect->target = target;
 }
 

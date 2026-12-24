@@ -280,7 +280,7 @@ void MagicUpdateAttack(void) {
             child->angle = i * 0x80;
         }
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x10;
-        BattleFixedPointRampUpdateInit(0x1000, 10);
+        BattleStartStageFade(0x1000, 10);
         PLAY_SOUND_AT(&effect->velocity, AKAO_PLAY_SLOT1, 0x241);
     }
     if (effect->frame == effect->step + HIT_FRAME) {
@@ -300,7 +300,7 @@ void MagicUpdateAttack(void) {
     }
     effect->frame++;
     if (effect->frame == effect->step + END_FRAME) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }

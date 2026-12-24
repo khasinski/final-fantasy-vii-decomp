@@ -234,7 +234,7 @@ void BattleMatrixFromDirection(SVECTOR* dir, MATRIX* m) {
     m->m[2][2] = fwd.vz;
 }
 
-void BattleMatrixOrthonormalize(MATRIX* m) {
+void BattleMatrixBillboardY(MATRIX* m) {
     VECTOR side;
     VECTOR up;
     VECTOR fwd;

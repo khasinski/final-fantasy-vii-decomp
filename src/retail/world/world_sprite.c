@@ -165,7 +165,7 @@ void WorldSpriteDraw(POLY_FT4* prim, WorldSpriteFrame* frame, SVECTOR* position,
     }                                                                                                                  \
     prim->r0 = prim->g0 = prim->b0 = sprite->brightness
 
-void WmDrawBillboardSprites(void) {
+void WorldSpritesDraw(void) {
     VECTOR camera;
     SVECTOR position;
     SVECTOR rotation;

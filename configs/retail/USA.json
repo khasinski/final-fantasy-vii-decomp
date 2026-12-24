@@ -641,8 +641,8 @@
         ".text": "0x800d6394",
         "BattleDetachedRegister": "0x800bc04c",
         "BattleEffectRegister": "0x800bbeac",
-        "BattleFixedPointRampInit": "0x800d5138",
-        "BattleFixedPointRampReconfigure": "0x800d51d4",
+        "BattleScreenFlashIn": "0x800d5138",
+        "BattleScreenFlashOut": "0x800d51d4",
         "BattleGetPartPosition": "0x800d3994",
         "BattleModelAddPrims": "0x800d29d4",
         "BattleSetBillboardMatrix": "0x800d4368",
@@ -1221,7 +1221,7 @@
         "FieldDialogAskUpdateStates": "0x800d5228",
         "FieldDialogMessageUpdateStates": "0x800d4eb4",
         "FieldDialogMove": "0x800d4e24",
-        "FieldDialogSetSize": "0x800d4c68",
+        "FieldDialogSetPosAndSize": "0x800d4c68",
         "FieldDialogSetStyleAndFlags": "0x800d4bc0",
         "FieldDialogSetWindowHeight": "0x800d4e88",
         "FieldEntityDirByVec": "0x800a8640",
@@ -8323,7 +8323,7 @@
         "WmGetModelDataByModelId": "0x800b6efc",
         "WmLoopCoordsAroundWorld": "0x800a692c",
         "WmRestoreEntityPosAndDirFromSavemap": "0x800ada64",
-        "WmSetCalculateAllPartsLighting": "0x800b5dd8",
+        "WmShowAllModelParts": "0x800b5dd8",
         "WorldIsHighwindRefitted": "0x800b716c",
         "WorldPlayerSetTilt": "0x800aa8d8",
         "g_WorldActiveActor": "0x8010ad3c",
@@ -8405,7 +8405,7 @@
         "WmAssignRegionToNode": "0x800a5208",
         "WmDebugError": "0x800a0b40",
         "WmGetElementWithBlockIdAndSetItFirst": "0x800a5a20",
-        "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
+        "WmSetTranslationVectorInViewSpace": "0x800a1fac",
         "WorldActorsForgetChunk": "0x800a9064",
         "WorldGetControlMode": "0x800a1db0",
         "WorldRequestChunk": "0x800a5ad8",
@@ -8454,7 +8454,7 @@
       "addresses": {
         ".rodata": "0x800a07c8",
         ".text": "0x800b5274",
-        "WmDrawBillboardSprites": "0x800b40b4",
+        "WorldSpritesDraw": "0x800b40b4",
         "WmGetActiveEntity": "0x800a9194",
         "WmGetCameraView": "0x800a1d04",
         "WmGetPosFromPcEntity": "0x800aa0e0",
@@ -8544,8 +8544,8 @@
         "WmGetPosFromActiveEntity": "0x800aa098",
         "WmGetPosFromPcEntity": "0x800aa0e0",
         "WmGetRealCamRot": "0x800a1d14",
-        "WmGetRotFromEntityToEntity": "0x800ae47c",
-        "WmIsActiveEntityRiding": "0x800a8f48",
+        "WmGetRotBetweenPoints": "0x800ae47c",
+        "WorldActorHasRider": "0x800a8f48",
         "WmMoveActiveEntity": "0x800aa7dc",
         "WmRotateVectorByYAngle": "0x800ae0bc",
         "WmSetActiveEntityAsPcEntity": "0x800a9110",
@@ -8685,7 +8685,7 @@
         "WmCreateSkyboxOverlayRenderBuffers": "0x800ae4b8",
         "WmGetCurrRenderBufferId": "0x800a0bd4",
         "WmGetDistanceBetweenPoints": "0x800ae024",
-        "WmGetRotFromEntityToEntity": "0x800ae47c",
+        "WmGetRotBetweenPoints": "0x800ae47c",
         "WmGetWmId": "0x800a1de0",
         "g_WorldActiveLight": "0x8010b3b8",
         "g_WorldLight": "0x800c6808",
@@ -8711,7 +8711,7 @@
         "WmGetCurrRenderBufferId": "0x800a0bd4",
         "WmRotateVectorByYAngle": "0x800ae0bc",
         "WmSetGteColourSettings": "0x800af110",
-        "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
+        "WmSetTranslationVectorInViewSpace": "0x800a1fac",
         "WorldGetCameraRoll": "0x800a1dc0",
         "WorldGetFogDistance": "0x800a32f4",
         "WorldGetSkyOt": "0x800a16e0",
@@ -8747,7 +8747,7 @@
         "WmGetWmId": "0x800a1de0",
         "WmSetGteColourSettings": "0x800af110",
         "WmSetModelTransformMatrix": "0x800a36ac",
-        "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
+        "WmSetTranslationVectorInViewSpace": "0x800a1fac",
         "WmUpdateModelLighting": "0x800c5cd4",
         "WmUpdateModelPacket": "0x800c4148",
         "WmUpdateModelPacket2": "0x800c08a8",
@@ -8762,7 +8762,7 @@
       "size": 5020,
       "addresses": {
         ".text": "0x800a6fc0",
-        "BlendActorFacing": "0x800a96d0",
+        "WorldActorBlendTurn": "0x800a96d0",
         "InitChunkNodePool": "0x800a59a0",
         "InitChunkPool": "0x800a60d8",
         "ReadRotMatrix": "0x8003af78",
@@ -8788,7 +8788,7 @@
         "WmRotateVectorByYAngle": "0x800ae0bc",
         "WmSetPcEntityAsActiveEntity": "0x800a90ec",
         "WmSetPcEntityTerrainData": "0x800a9a24",
-        "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
+        "WmSetTranslationVectorInViewSpace": "0x800a1fac",
         "WorldActorsUpdateInChunk": "0x800aa6d0",
         "WorldAllocPrims": "0x800a0be4",
         "WorldBridgeSwing": "0x800b3418",
@@ -8845,7 +8845,7 @@
         "WmGetRotFromVector": "0x800ae180",
         "WmIsModelIdInMask": "0x800a921c",
         "WmRotateVectorByYAngle": "0x800ae0bc",
-        "WmSetTranslationVectorInScreenSpace": "0x800a1fac",
+        "WmSetTranslationVectorInViewSpace": "0x800a1fac",
         "WmUpdateModelByAnimationFrame": "0x800b5e28",
         "WorldActorDrawShadow": "0x800b5c7c",
         "WorldActorStartSprites": "0x800b45dc",
@@ -8884,7 +8884,7 @@
         "WmDialogSetPosAndSizeForId0": "0x800b86e8",
         "WmDialogSetWindowWithId0ToClose": "0x800b858c",
         "WmGetPosFromActiveEntity": "0x800aa098",
-        "WmGetRotFromEntityToEntity": "0x800ae47c",
+        "WmGetRotBetweenPoints": "0x800ae47c",
         "WmInitActiveEntityStruct": "0x800a9334",
         "WmInsertInEntityStructList": "0x800a8a1c",
         "WmIsActiveEntitySeparateFromPcEntity": "0x800a99bc",
@@ -8898,7 +8898,7 @@
         "WmSetActivePointColour": "0x800af2a4",
         "WmSetActivePointCoordsInMesh": "0x800af24c",
         "WmSetActivePointMeshCoords": "0x800af1e8",
-        "WmSetActivePointSkyColour": "0x800af324",
+        "WorldLightSetSkyTop": "0x800af324",
         "WmSetCamRot": "0x800a1d38",
         "WmSetCamViewAndMode": "0x800a40b8",
         "WmSetDesiredCamRot": "0x800a1d24",
@@ -9066,11 +9066,11 @@
         "WmUiMapGetMode": "0x800bca38",
         "WmUiMapSetMode": "0x800bc9e8",
         "WmUiMapUpdate": "0x800bc420",
-        "WmUpdateAmbientSoundTimers": "0x800b3828",
+        "WorldBridgesUpdate": "0x800b3828",
         "WmUpdateEffects": "0x800b57dc",
         "WmUpdateLightingFromPoints": "0x800af3a4",
         "WmUpdateSkyboxOverlayVertexes": "0x800ae638",
-        "WmUpdateStreamingAndCamera": "0x800a806c",
+        "WmUpdateStreamingAndPlayer": "0x800a806c",
         "WmUpdateWorldState": "0x800a3964",
         "WmUpdateZolom": "0x800b0e84",
         "WorldActorsResetKawai": "0x800a8a88",
@@ -9534,7 +9534,7 @@
         "WmGetPcEntityTotalRot": "0x800a97e4",
         "WmGetPos2FromActiveEntity": "0x800aa128",
         "WmGetPosFromActiveEntity": "0x800aa098",
-        "WmGetRotFromEntityToEntity": "0x800ae47c",
+        "WmGetRotBetweenPoints": "0x800ae47c",
         "WmGetWmId": "0x800a1de0",
         "WmInitActiveEntityStruct": "0x800a9334",
         "WmInsertInEntityStructList": "0x800a8a1c",
@@ -9551,7 +9551,7 @@
         "WmSetPcEntityAsActiveEntity": "0x800a90ec",
         "WmSetPcEntityPosAndAltPos": "0x800a9db4",
         "WmUnlinkPcEntityFromAll": "0x800a8f74",
-        "WmUnlinkPcLinkedEntityFromAll": "0x800a8fcc",
+        "WorldPlayerRemoveRider": "0x800a8fcc",
         "WorldActorIsChocobo": "0x800a929c",
         "WorldActorPutDownRider": "0x800a8e50",
         "WorldActorStartScript": "0x800ab988",
@@ -9562,7 +9562,7 @@
         "WorldIsBeforeAirship": "0x800b7200",
         "WorldIsInputOn": "0x800a21a4",
         "WorldIsPlayerOnChocobo": "0x800a9240",
-        "WorldMapViewRestore": "0x800bca48",
+        "WmUiMapRestoreMode": "0x800bca48",
         "WorldModelIsChocobo": "0x800a92f8",
         "WorldPlayerIsFlying": "0x800a98e4",
         "WorldPlayerSetFlying": "0x800a98a4",
@@ -11480,11 +11480,11 @@
             "BattleResetSlot2Volume": "0x800bb90c",
             "BattleResetUnitAnimScript": "0x800cdd44",
             "BattleRunItemEffect": "0x800d0b4c",
-            "BattleSpawnActorRampEffect": "0x800d58d0",
-            "BattleSpawnBlinkEffect": "0x800d61ac",
+            "BattleScheduleTargetImpacts": "0x800d58d0",
+            "BattleSpawnTrail": "0x800d61ac",
             "BattleSpawnDelayedSparkle": "0x800d415c",
             "BattleSpawnFootDust": "0x800d3e8c",
-            "BattleSpawnGlobalRampEffect": "0x800d5a68",
+            "BattleScheduleTargetSequence": "0x800d5a68",
             "BattleSpawnGunFire": "0x800d7a88",
             "BattleSpawnGunFireAtMuzzle1": "0x800d7b1c",
             "BattleSpawnGunFireAtMuzzle2": "0x800d7ba4",
@@ -16031,7 +16031,7 @@
           "g_MagicPrimBuffer": "0x801d95fc"
         }
       },
-      "brizag_falling": {
+      "brizag_rising": {
         "size": 3540,
         "addresses": {
           ".text": "0x801b0074",
@@ -16098,7 +16098,7 @@
           "g_MagicTim": "0x801b32c8"
         }
       },
-      "brizag_pillar": {
+      "brizag_arc": {
         "size": 2212,
         "addresses": {
           ".text": "0x801b254c",
@@ -16173,7 +16173,7 @@
           "g_MagicWaveModel": "0x801d879c"
         }
       },
-      "brizag2_needle": {
+      "brizag2_plume": {
         "size": 512,
         "addresses": {
           ".text": "0x801b3f24",
@@ -16184,7 +16184,7 @@
           "g_MagicPrimBuffer": "0x801ea264"
         }
       },
-      "brizag2_snow": {
+      "brizag2_dust": {
         "size": 616,
         "addresses": {
           ".text": "0x801b4124",
@@ -16193,7 +16193,7 @@
           "g_MagicDust": "0x801d9210"
         }
       },
-      "brizag2_needles": {
+      "brizag2_plumes": {
         "size": 684,
         "addresses": {
           ".text": "0x801b46e0",
@@ -16253,7 +16253,7 @@
           ".text": "0x801b1b68"
         }
       },
-      "brizag2_flake": {
+      "brizag2_rising_plume": {
         "size": 400,
         "addresses": {
           ".text": "0x801b3d94",
@@ -16271,7 +16271,7 @@
           "g_MagicPrimBuffer": "0x801ea264"
         }
       },
-      "brizag2_pillar": {
+      "brizag2_arc": {
         "size": 2252,
         "addresses": {
           ".text": "0x801b498c",
@@ -16330,7 +16330,7 @@
           "g_MagicRingModelB": "0x801db070"
         }
       },
-      "bushin2_slashes": {
+      "bushin2_rays": {
         "size": 680,
         "addresses": {
           ".text": "0x801b060c",
@@ -20793,7 +20793,7 @@
           "g_MagicWorldMat": "0x801f78d8"
         }
       },
-      "hades_pot_fire": {
+      "hades_chandelier_fire": {
         "size": 1224,
         "addresses": {
           ".text": "0x801b64fc",
@@ -20905,7 +20905,7 @@
           "g_MagicTargets": "0x801f1244"
         }
       },
-      "hades_pot": {
+      "hades_chandelier": {
         "size": 944,
         "addresses": {
           ".text": "0x801b69c4",
@@ -22687,7 +22687,7 @@
           "g_MagicStreakTurn": "0x801b243c"
         }
       },
-      "jaki_stage": {
+      "jaki_flashes": {
         "size": 240,
         "addresses": {
           ".text": "0x801b09f0",
@@ -23209,7 +23209,7 @@
           "g_MagicFirstTarget": "0x801d8260"
         }
       },
-      "clock_face": {
+      "clock_body": {
         "size": 568,
         "addresses": {
           ".text": "0x801b0f9c",
@@ -23227,7 +23227,7 @@
           "g_MagicPrimBuffer": "0x801d8254"
         }
       },
-      "clock_rim": {
+      "clock_dial": {
         "size": 612,
         "addresses": {
           ".text": "0x801b11d4",
@@ -23765,7 +23765,7 @@
           "g_MagicSequence": "0x801c20d4"
         }
       },
-      "kien_slash": {
+      "kien_burst": {
         "size": 424,
         "addresses": {
           ".text": "0x801b006c",
@@ -24342,7 +24342,7 @@
           "g_MagicArthurFlashScale": "0x801ecd84"
         }
       },
-      "knights_spin_ring": {
+      "knights_spin_sphere": {
         "size": 540,
         "addresses": {
           ".text": "0x801b7090",
@@ -24883,7 +24883,7 @@
           "g_MagicFlashModel": "0x801f01d8"
         }
       },
-      "kujata_spawn_ice": {
+      "kujata_spawn_ice_rays": {
         "size": 680,
         "addresses": {
           ".text": "0x801b5ae0",
@@ -24892,7 +24892,7 @@
           "g_MagicView": "0x801f04c8"
         }
       },
-      "kujata_ice_ring": {
+      "kujata_glints": {
         "size": 344,
         "addresses": {
           ".text": "0x801b5edc",
@@ -24925,7 +24925,7 @@
           "g_MagicFlameWork": "0x801f0284"
         }
       },
-      "kujata_spawn_bolts": {
+      "kujata_spawn_rays": {
         "size": 756,
         "addresses": {
           ".text": "0x801b7028",
@@ -24935,7 +24935,7 @@
           "g_MagicView": "0x801f04c8"
         }
       },
-      "kujata_spawn_bolt_flashes": {
+      "kujata_spawn_fire_flashes": {
         "size": 700,
         "addresses": {
           ".text": "0x801b731c",
@@ -24955,7 +24955,7 @@
           "g_MagicWaveRect": "0x801f0374"
         }
       },
-      "kujata_body": {
+      "kujata_shadow": {
         "size": 356,
         "addresses": {
           ".text": "0x801b811c",
@@ -24987,7 +24987,7 @@
           ".text": "0x801b3c60"
         }
       },
-      "kujata_meteors": {
+      "kujata_lightning": {
         "size": 4648,
         "addresses": {
           ".text": "0x801b3de4",
@@ -25135,7 +25135,7 @@
           "g_MagicView": "0x801f04c8"
         }
       },
-      "kujata_sphere": {
+      "kujata_dome": {
         "size": 840,
         "addresses": {
           ".text": "0x801b6ce0",
@@ -25277,7 +25277,7 @@
           ".text": "0x801b1090"
         }
       },
-      "lamu_orb": {
+      "lamu_spark": {
         "size": 784,
         "addresses": {
           ".text": "0x801b13a0"
@@ -26130,7 +26130,7 @@
           "g_MagicPuffFrameCount": "0x801b1b58"
         }
       },
-      "mgbeam_ring": {
+      "mgbeam_bolt": {
         "size": 328,
         "addresses": {
           ".text": "0x801b0294",
@@ -29132,7 +29132,7 @@
           "g_MagicWind": "0x801d4b5c"
         }
       },
-      "mgbeam_ring": {
+      "mgbeam_bolt": {
         "size": 328,
         "addresses": {
           ".text": "0x801b1c2c",
@@ -31818,7 +31818,7 @@
       }
     },
     "magic_stop": {
-      "clock_face": {
+      "clock_body": {
         "size": 568,
         "addresses": {
           ".text": "0x801b0074",
@@ -31836,7 +31836,7 @@
           "g_MagicPrimBuffer": "0x801cb280"
         }
       },
-      "clock_rim": {
+      "clock_dial": {
         "size": 612,
         "addresses": {
           ".text": "0x801b02ac",
@@ -37812,7 +37812,7 @@
           "BattleSetTmpDmgAsKillCount": "0x800ae318",
           "BattleChangeSlownumbToPetrify": "0x800a6d3c",
           "BattleClearStatusBit": "0x800a6cc0",
-          "BattleEnableLimitToPlayerResettingBar": "0x800a65b0",
+          "BattleUnitResetLimit": "0x800a65b0",
           "BattleExpireDeathSentence": "0x800a6d10",
           "BattleFrameEventNop": "0x800a6bfc",
           "BattleHudResetLimit": "0x800a6e0c",
@@ -54177,7 +54177,7 @@
         "symbols": {
           "g_Graviga2LightningAnim": "0x801d246c",
           "g_Graviga2ShockwaveModel": "0x801d2594",
-          "g_Graviga2SphereModel": "0x801d1eb0",
+          "g_Graviga2DiscModel": "0x801d1eb0",
           "g_Graviga2TunnelModel": "0x801d2ba8"
         }
       }

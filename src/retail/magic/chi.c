@@ -43,8 +43,8 @@ void MagicUpdateDash(void) {
         MODEL_ROTATION(effect->caster)->vy = angle;
         MODEL_ROTATION(effect->caster)->vz = 0;
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
-        BattleSpawnBlinkEffect(
-            &g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[6]],
+        BattleSpawnTrail(
+            &g_BattleModels[g_MagicCaster].boneTransforms[g_BattleModels[g_MagicCaster].boneIndices[PART_HAND]],
             200, 0x208020, 4,
             g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
     }
@@ -62,7 +62,7 @@ void MagicUpdateDash(void) {
         g_MagicRound++;
     }
     if (++effect->frame == ATTACK_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -75,5 +75,5 @@ void MagicStart(s32 targets, s32 caster) {
     g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDash)].caster = caster;
     g_BattleStageTint.color.b = g_BattleStageTint.color.g = 0;
     g_BattleStageTint.color.r = 0x40;
-    BattleFixedPointRampUpdateInit(0x1000, 10);
+    BattleStartStageFade(0x1000, 10);
 }

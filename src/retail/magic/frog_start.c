@@ -5,7 +5,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;
     MagicFrogEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->height = g_BattleModels[target].collisionRadius + 200;
     effect->target = target;
@@ -22,7 +22,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleEffectRegister(MagicFlipPage);
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
-    BattleFixedPointRampUpdateInit(0x1000, STAGE_FADE_FRAMES);
+    BattleStartStageFade(0x1000, STAGE_FADE_FRAMES);
     g_BattleStageTint.color.r = 0x18;
     g_BattleStageTint.color.g = 0x10;
     g_BattleStageTint.color.b = 0;

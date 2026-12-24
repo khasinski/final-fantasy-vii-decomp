@@ -46,13 +46,13 @@ void MagicFadeStage(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            BattleFixedPointRampInit(WHITEN_FRAMES);
+            BattleScreenFlashIn(WHITEN_FRAMES);
         }
         if (effect->frame == WHITEN_FRAMES) {
             g_BattleStageTint.level = 0;
         }
         if (effect->frame == WHITEN_FRAMES + 1) {
-            BattleFixedPointRampReconfigure(5);
+            BattleScreenFlashOut(5);
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

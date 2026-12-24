@@ -197,7 +197,7 @@ void MagicDrawBurst(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
 
     CompMatrix(&g_MagicView, effect->matrix, &g_MagicBurstWork->matrix);
-    BattleMatrixOrthonormalize(&g_MagicBurstWork->matrix);
+    BattleMatrixBillboardY(&g_MagicBurstWork->matrix);
     g_MagicBurstWork->scale.vx = g_MagicBurstWork->scale.vy = g_MagicBurstWork->scale.vz = effect->size;
     ScaleMatrix(&g_MagicBurstWork->matrix, &g_MagicBurstWork->scale);
     SetRotMatrix(&g_MagicBurstWork->matrix);
@@ -273,7 +273,7 @@ void MagicUpdateSiva(void) {
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < DARKEN_LENGTH) {
-            BattleFixedPointRampUpdateInit(0x800, DARKEN_LENGTH);
+            BattleStartStageFade(0x800, DARKEN_LENGTH);
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         } else if ((frame -= DARKEN_LENGTH) < SNOW_LENGTH) {
             if (frame == 0) {
@@ -325,7 +325,7 @@ void MagicUpdateSiva(void) {
                 }
             }
         } else {
-            BattleFixedPointRampUpdateInit(0, 4);
+            BattleStartStageFade(0, 4);
             g_BattleStageHideFlags = 0;
             effect->startFrame = EFFECT_DONE;
         }

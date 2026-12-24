@@ -87,7 +87,7 @@ void MagicUpdateBioga(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x800, 5);
+        BattleStartStageFade(0x800, 5);
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0x50;
         g_BattleStageTint.color.b = 0;
@@ -123,7 +123,7 @@ void MagicUpdateBioga(void) {
         }
     }
     if (frame == 30) {
-        BattleFixedPointRampUpdateInit(0, 5);
+        BattleStartStageFade(0, 5);
         effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;

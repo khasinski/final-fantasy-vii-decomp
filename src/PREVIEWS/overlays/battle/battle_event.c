@@ -35,7 +35,7 @@ s32 BattleEventQueuePop(BattleEvent** args) {
     return type;
 }
 
-void BattleFixedPointRampTick(void) {
+void BattleScreenFlashTick(void) {
     BattleScreenRampSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].screenRamp;
     s32 level;
     u8 grey;
@@ -59,23 +59,23 @@ void BattleFixedPointRampTick(void) {
     g_BattlePrim = BattleAddScreenFlash(grey, grey, grey);
 }
 
-// Brightens the screen to white over `frames` frames. It stays white until BattleFixedPointRampReconfigure.
-void BattleFixedPointRampInit(s32 frames) {
+// Brightens the screen to white over `frames` frames. It stays white until BattleScreenFlashOut.
+void BattleScreenFlashIn(s32 frames) {
     if (g_BattleScreenRamp == NULL) {
-        g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampTick)].screenRamp;
+        g_BattleScreenRamp = &g_BattleEffectSlots[BattleEffectRegister(BattleScreenFlashTick)].screenRamp;
     }
     g_BattleScreenRamp->level = 0;
     g_BattleScreenRamp->step = 0x10000 / frames;
 }
 
 // Brings the screen back to normal over `frames` frames.
-void BattleFixedPointRampReconfigure(s32 frames) {
+void BattleScreenFlashOut(s32 frames) {
     if (g_BattleScreenRamp != NULL) {
         g_BattleScreenRamp->step = -g_BattleScreenRamp->level / frames;
     }
 }
 
-static void BattleFixedPointRampUpdate(void) {
+static void BattleStageFadeTick(void) {
     BattleStageRampSlot* slot = &g_BattleEffectSlots[g_BattleEffectCursor].stageRamp;
     s32 level;
     s32 framesLeft;
@@ -94,12 +94,12 @@ static void BattleFixedPointRampUpdate(void) {
 }
 
 // Fades the stage to `target` over `frames` frames.
-void BattleFixedPointRampUpdateInit(s32 target, s32 frames) {
+void BattleStartStageFade(s32 target, s32 frames) {
     BattleStageRampSlot* slot;
     s32 level;
 
     if (g_BattleStageRamp == NULL) {
-        slot = &g_BattleEffectSlots[BattleEffectRegister(BattleFixedPointRampUpdate)].stageRamp;
+        slot = &g_BattleEffectSlots[BattleEffectRegister(BattleStageFadeTick)].stageRamp;
         level = g_BattleStageTint.level << 16;
         g_BattleStageRamp = slot;
         slot->framesLeft = frames;
@@ -284,7 +284,7 @@ void BattleTargetImpactTick(void) {
     }
 }
 
-void BattleSpawnActorRampEffect(s32 targetMask, s32 delay, s32 interval) {
+void BattleScheduleTargetImpacts(s32 targetMask, s32 delay, s32 interval) {
     BattleTargetEventSlot* slot = &g_BattleEffectSlots[BattleEffectRegister(BattleTargetImpactTick)].targetEvent;
     slot->cursor = 0;
     slot->targetMask = targetMask;
@@ -316,7 +316,7 @@ void BattleTargetSequenceTick(void) {
     }
 }
 
-void BattleSpawnGlobalRampEffect(s32 delay, s32 interval) {
+void BattleScheduleTargetSequence(s32 delay, s32 interval) {
     BattleTargetEventSlot* slot;
 
     slot = &g_BattleEffectSlots[BattleEffectRegister(BattleTargetSequenceTick)].targetEvent;
@@ -374,7 +374,7 @@ void BattleTrailTick(void) {
 }
 
 // Adds the new edge of a trail each frame, and a piece in between that rounds the curve off.
-void BattleBlinkEffectTick(void) {
+void BattleTrailSpawnerTick(void) {
     s32 flag;
     VECTOR* view = (VECTOR*)getScratchAddr(8);
     SVECTOR* edge = (SVECTOR*)getScratchAddr(12); // base and tip
@@ -438,8 +438,8 @@ void BattleBlinkEffectTick(void) {
 }
 
 // The top byte of `color` turns the rounding off.
-void BattleSpawnBlinkEffect(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration) {
-    BattleBlinkSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleBlinkEffectTick)].blink;
+void BattleSpawnTrail(BattleModelSub* bone, s32 length, u32 color, s32 fadeFrames, s32 duration) {
+    BattleBlinkSlot* slot = &g_BattleDetachedSlots[BattleDetachedRegister(BattleTrailSpawnerTick)].blink;
 
     slot->id = color >> 24;
     slot->matrix = &bone->m;

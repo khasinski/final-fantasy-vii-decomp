@@ -2,14 +2,14 @@
 // The descriptors and settings of the effect brizag2, after its pictures and models.
 #include "../magic/effect_data.h"
 #include "../magic/brizag2.h"
-#include "../magic/brizag_pillar.h"
+#include "../magic/brizag_arc.h"
 #include "../magic/brizag_rounds.h"
 
 extern SpriteAnim g_Brizag2VapourAnim;
 extern SpriteAnim g_Brizag2DustAnim;
 
 s32 g_MagicArcColors[4 * ARC_PALETTES] = {
-#include "../magic/brizag_pillar_colors.h"
+#include "../magic/brizag_arc_colors.h"
 };
 MagicArcEffect g_MagicArcs[ARC_COUNT] = {
     {0, 0, -1500, 2600, 72, 2, 1, 12, 72, 38, 30, 8, 2700, 200, 18, 4},

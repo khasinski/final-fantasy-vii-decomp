@@ -41,8 +41,8 @@ void BattleSpawnHitSprite(s32 actor, s32 type, s32 scale);
 void BattleComputeRelativeMatrix(MATRIX* view, MATRIX* m, MATRIX* out);
 MATRIX* BattleSetMatrixPosition(SVECTOR* pos, s32 depthBias, MATRIX* m);
 void BattleAddDrawModePrim(u_long* ot, u16 tpage);
-void BattleFixedPointRampReconfigure(s32 frames);
-void BattleFixedPointRampInit(s32 frames);
+void BattleScreenFlashOut(s32 frames);
+void BattleScreenFlashIn(s32 frames);
 
 // Number of frames of a SpriteAnim that is kept as an array of words. With
 // ((SpriteAnim*)(anim))->frameCount the code does not match.

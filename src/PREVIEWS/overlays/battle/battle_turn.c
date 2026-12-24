@@ -21,7 +21,7 @@ static void BattleTurnOrderRemove(s32 unitSlot);
 static void BattleAddUnitReservedItem(s16 unitSlot, s16 itemId);
 void BattleUnitResetAtbGauge(s32 unitSlot, s32 param);
 void BattleUnitCloseCommandMenu(s32 unitSlot, s32 param);
-void BattleEnableLimitToPlayerResettingBar(s32 unitSlot, s32 param);
+void BattleUnitResetLimit(s32 unitSlot, s32 param);
 void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param);
 void BattleUnitSetCtrlState(s32 unitSlot, s32 limitParam);
 void BattleReceiveItem(s32 unitSlot, s32 itemId);
@@ -126,7 +126,7 @@ static void BattleAddStatMult(s32 unitSlot, s32 deltaPct, s32 statMask);
 static s32 BattleAskNextSquareRound(void);
 
 void (*g_BattleUnitEventHandlers[17])() = {
-    BattleUnitResetAtbGauge, BattleEnableLimitToPlayerResettingBar, BattleUnitSetCtrlState, BattleReceiveItem,
+    BattleUnitResetAtbGauge, BattleUnitResetLimit, BattleUnitSetCtrlState, BattleReceiveItem,
     BattleUnitCloseCommandMenu, BattleUnitResetTurn, BattleUnitChkClearActiveTurn, BattleUnitSetBacklogState,
     BattleUnitEnableBerserkToad, BattleUnitClrDisabledTurn, BattleUnitSetManipulated, BattleUnitStealRndPartyItem,
     BattleUnitAddMenuListFlags, BattleUnitAddEnemySkill, BattleUnitFlushEnemyTurnMasks, BattleTurnSchedUpdateParty,
@@ -248,7 +248,7 @@ u16 g_BattleTimeStopped;
 BattleItemEntry g_BattleItemList[342];
 u8 g_BattleItemMenuRowCount;
 
-// Tells the timers to wait when AI turns pile up (ATB modes other than Active)
+// Tells the timers to wait when command turns (PRIORITY_COMMAND) pile up (ATB modes other than Active)
 void BattleUpdateBacklogState(s32 isBusy) {
     s32 state;
 
@@ -1057,7 +1057,7 @@ void BattleEnableLimitToPlayerWithSpeed(s32 unitSlot) {
     }
 }
 
-static void BattleEnableLimitToPlayerWithoutSpeed(s32 unitSlot) {
+static void BattleDisableLimitSpeed(s32 unitSlot) {
     g_BattleWork.turn[unitSlot].limitSpeedFlag &= ~1;
     g_BattleWork.turn[unitSlot].menuListFlags |= MENU_LIST_DIRTY_COMMAND;
 }
@@ -1552,7 +1552,6 @@ void BattleAddAutoBattleActionByChance(s32 unitSlot, s32 mode) {
     }
 }
 
-// Copies a message with its arguments into the string buffer. Returns its slot, see BATTLE_STRING
 #ifdef RETAIL
 s32 BattleCopyMessageWithArgs(u8* dst, const u8* src, const u16* args) {
     s32 len = 0;
@@ -1586,6 +1585,7 @@ s32 BattleCopyMessageWithArgs(u8* dst, const u8* src, const u16* args) {
 }
 #endif
 
+// Copies a message with its arguments into the string buffer. Returns its slot, see BATTLE_STRING
 static s32 BattleAddMessageToStringBuffer(u8* src, u16* args) {
     u8 buf[0x100];
     s32 len;
@@ -1800,9 +1800,9 @@ void BattleUnitResetAtbGauge(s32 unitSlot, s32 param) {
 
 void BattleUnitCloseCommandMenu(s32 unitSlot, s32 param) { BattleTurnOrderRemove(unitSlot); }
 
-void BattleEnableLimitToPlayerResettingBar(s32 unitSlot, s32 param) {
+void BattleUnitResetLimit(s32 unitSlot, s32 param) {
     if (unitSlot < NUM_PARTY) {
-        BattleEnableLimitToPlayerWithoutSpeed(unitSlot);
+        BattleDisableLimitSpeed(unitSlot);
         g_ActiveCharacters[unitSlot].limitGauge = 0;
         g_BattleData.limitReadyMask &= ~(1 << unitSlot);
     }
@@ -1821,7 +1821,7 @@ void BattleUnitChkClearActiveTurn(s32 unitSlot, s32 param) {
 
 void BattleUnitSetCtrlState(s32 unitSlot, s32 limitParam) {
     BattleUnitResetAtbGauge(unitSlot, limitParam);
-    BattleEnableLimitToPlayerResettingBar(unitSlot, limitParam);
+    BattleUnitResetLimit(unitSlot, limitParam);
     BattleTurnOrderRemove(unitSlot);
     g_BattleWork.activeUnitCmdMask &= ~(1 << unitSlot);
     g_BattleWork.disabledUnitMask &= ~(1 << unitSlot);

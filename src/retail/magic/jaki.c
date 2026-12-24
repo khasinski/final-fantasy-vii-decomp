@@ -77,7 +77,7 @@ void MagicDrawStreak(MagicParticle* streak) {
     streak->matrix->t[1] = streak->pos.vy;
     streak->matrix->t[2] = streak->pos.vz;
     CompMatrix(&g_BattleWorldView.m, streak->matrix, matrix);
-    BattleMatrixOrthonormalize(matrix);
+    BattleMatrixBillboardY(matrix);
     scale->vx = scale->vy = scale->vz = streak->size;
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);

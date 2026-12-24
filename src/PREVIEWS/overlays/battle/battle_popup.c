@@ -709,7 +709,8 @@ static void BattleDeathShakeTick(void) {
     g_BattleDetachedSlots[slot].modelShake.framesLeft--;
 }
 
-// A boss shakes and flashes for 64 ticks (over 4 seconds at VSync 4), then is gone.
+// Fades a boss into red over 64 ticks (over 4 seconds at VSync 4), then removes it.
+// Shaking and screen flashes are handled by BattleDeathShakeTick (started by BattleDeathBossTick).
 static void BattleDeathBossStep(u8 slot) {
     s32 actor = g_BattleEffectSlots[slot].death.actor;
 

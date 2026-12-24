@@ -74,7 +74,7 @@ void MagicUpdateHado(void) {
             BattleEffectRegister(MagicDrawFlare);
         }
         if (effect->frame == BRIGHTEN_FRAME) {
-            BattleFixedPointRampUpdateInit(0, 16);
+            BattleStartStageFade(0, 16);
         }
         if (effect->frame >= SPARKS_START && effect->frame < SPARKS_END) {
             for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -97,7 +97,7 @@ void MagicUpdateHado(void) {
         if (effect->frame == IMPACT_FRAME) {
             HIT_TARGETS();
 #ifndef HADO_LATE_AIM
-            BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
+            BattlePlaySoundAtActor(SFX_BLAST, -1, AKAO_PAN_CENTER);
 #endif
         }
         if (effect->frame > LAUNCH_FRAME) {

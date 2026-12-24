@@ -101,7 +101,7 @@ void MagicUpdateKnights(void) {
         } else if ((frame -= 30) < 30) {
             if (frame == 0) {
                 g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0x1000, 30);
+                BattleStartStageFade(0x1000, 30);
             }
             if (frame == 29) {
                 g_BattleStageHideFlags |= STAGE_HIDE_SCENE;

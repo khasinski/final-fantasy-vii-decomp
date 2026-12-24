@@ -73,7 +73,7 @@ void MagicDrawMoon(void) {
         }
     }
     MagicSetSpriteMatrix(&effect->pos, 0x2000, 0);
-    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicMoon, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+    g_BattlePrim = BattleSpriteAnimAdd(&g_MagicMoon, OT_BACK, 0, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
     }

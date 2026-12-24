@@ -25,7 +25,7 @@ void MagicUpdate(void) {
     }
     effect = CURRENT_EFFECT;
     if (effect->frame < FIRE_START) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[9], &g_MagicCasterPos);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[PART_ATTACK], &g_MagicCasterPos);
         g_MagicCasterPos.pad = g_BattleModels[g_MagicCaster].collisionRadius + 0x100;
         g_MagicDirection.vx = g_MagicTargetPos.vx - g_MagicCasterPos.vx;
         g_MagicDirection.vy = g_MagicTargetPos.vy - g_MagicCasterPos.vy;

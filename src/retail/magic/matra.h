@@ -28,7 +28,7 @@ typedef struct {
 typedef enum {
     MISSILE_FREE = -1,
     MISSILE_LAUNCH,
-    MISSILE_RISE, // to a random side of its way, not always up
+    MISSILE_SPREAD, // to a random side of its way, not always up
     MISSILE_AIM,
     MISSILE_HOME,
     MISSILE_HIT,

@@ -174,7 +174,7 @@ void MagicUpdateCross(void) {
     }
     if (effect->frame == HIT_FRAME) {
         HIT_TARGETS();
-        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= 67 && effect->frame < 74 && effect->frame % CROSS_FLASH_INTERVAL == 0) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -191,7 +191,7 @@ void MagicUpdateCross(void) {
         }
     }
     if (++effect->frame == CROSS_FRAMES) {
-        BattleFixedPointRampUpdateInit(0, 20);
+        BattleStartStageFade(0, 20);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -202,10 +202,10 @@ void MagicStart(s32 targetMask, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targetMask;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateCross)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targetMask, &g_MagicTargetCenter);
     BattlePlaySoundAtActor(0x123, caster, AKAO_PAN_CENTER);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 20);
+    BattleStartStageFade(0x1000, 20);
     BattleEffectRegister(MagicFlipPage);
 }

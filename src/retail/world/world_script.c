@@ -93,7 +93,7 @@ void WmSetActivePointCoordsInMesh(s32 x, s32 z);
 void WmSetActivePointColour(s32 r, s32 g, s32 b);
 void WorldLightSetRange(s32 distance);
 void WorldLightSetRadius(s32 distance);
-void WmSetActivePointSkyColour(s32 r, s32 g, s32 b);
+void WorldLightSetSkyTop(s32 r, s32 g, s32 b);
 void WorldLightSetSkyBottom(s32 r, s32 g, s32 b);
 void WmSetDesiredCamRot(s32 angle);
 void WorldSetCameraTurnSpeed(s32 speed);
@@ -194,7 +194,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         actor = g_WorldActiveActor;
         value = WmScriptPopStack() << 4;
         if (g_WorldActiveActor != NULL && WmSetActiveEntityWithModelId(WmScriptPopStack())) {
-            actor->direction = WmGetRotFromEntityToEntity(&actor->pos, &g_WorldActiveActor->pos) + value;
+            actor->direction = WmGetRotBetweenPoints(&actor->pos, &g_WorldActiveActor->pos) + value;
         }
         g_WorldActiveActor = actor;
         break;
@@ -209,7 +209,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
         value = WmScriptPopStack();
         if (value >= 0 && value < NUM_WORLD_POINTS) {
             g_WorldActiveActor->facing = g_WorldActiveActor->direction =
-                WmGetRotFromEntityToEntity(&g_WorldActiveActor->pos, &g_WorldScriptPoints[value]);
+                WmGetRotBetweenPoints(&g_WorldActiveActor->pos, &g_WorldScriptPoints[value]);
         }
         break;
     case SCRIPT_SET_CHUNK:
@@ -320,7 +320,7 @@ s32 WmScriptOpcode300Handle(u16 opcode) {
     case SCRIPT_SET_SKY_TOP:
         third = WmScriptPopStack();
         second = WmScriptPopStack();
-        WmSetActivePointSkyColour(WmScriptPopStack(), second, third);
+        WorldLightSetSkyTop(WmScriptPopStack(), second, third);
         break;
     case SCRIPT_SET_SKY_BOTTOM:
         third = WmScriptPopStack();

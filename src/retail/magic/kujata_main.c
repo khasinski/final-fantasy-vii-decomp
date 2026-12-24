@@ -20,7 +20,7 @@ void MagicUpdateAttack(void) {
                 g_BattleStageTint.color.r = 0x40;
                 g_BattleStageTint.color.g = 0x40;
                 g_BattleStageTint.color.b = 0;
-                BattleFixedPointRampUpdateInit(0xA00, 5);
+                BattleStartStageFade(0xA00, 5);
                 BattleEffectRegister(MagicUpdateRamp);
             }
         } else if ((frame -= 5) < 10) {
@@ -113,7 +113,7 @@ void MagicUpdateAttack(void) {
         } else if ((frame -= 15) < 30) {
             if (frame == 0) {
                 BattleEffectRegister(MagicDrawSummonShadow);
-                BattleFixedPointRampUpdateInit(0, 10);
+                BattleStartStageFade(0, 10);
             }
         } else if ((frame -= 30) < 45) {
             if (frame == 0) {

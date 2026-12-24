@@ -1,7 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_sprite.h"
 
-void WmDrawBillboardSprites(void);
+void WorldSpritesDraw(void);
 WorldActor* WmGetActiveEntity(s32 model);
 void WorldSpritesUpdate(void);
 
@@ -139,7 +139,7 @@ void WmUpdateEffects(void) {
             last->next = first;
         }
     }
-    WmDrawBillboardSprites();
+    WorldSpritesDraw();
     WorldSpritesUpdate();
     for (smoke = g_WorldSmoke; smoke < &g_WorldSmoke[LEN(g_WorldSmoke)]; smoke++) {
         if (smoke->interval > 0 && smoke->timer-- < 2) {

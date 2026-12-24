@@ -65,7 +65,7 @@ void MagicDrawDust(void) {
     DUST_WORK->matrix.t[1] = effect->pos.vy;
     DUST_WORK->matrix.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &DUST_WORK->matrix, &DUST_WORK->matrix);
-    BattleMatrixOrthonormalize(&DUST_WORK->matrix);
+    BattleMatrixBillboardY(&DUST_WORK->matrix);
     DUST_WORK->scale.vx = DUST_WORK->scale.vy = DUST_WORK->scale.vz = effect->scale;
     ScaleMatrix(&DUST_WORK->matrix, &DUST_WORK->scale);
     SetRotMatrix(&DUST_WORK->matrix);

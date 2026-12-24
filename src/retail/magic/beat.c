@@ -46,14 +46,14 @@ void MagicDrawPillar(void) {
 
     if (frame < FADE_IN) {
         if (frame == 0) {
-            BattleFixedPointRampUpdateInit(0x800, FADE_IN);
+            BattleStartStageFade(0x800, FADE_IN);
         }
         g_MagicPillar.color = LERP_FRAMES(0x1000, 0x800, frame, FADE_IN);
     } else if ((frame -= FADE_IN) < SHINE) {
         g_MagicPillar.color = 0x800;
     } else if ((frame -= SHINE) < FADE_OUT) {
         if (frame == 0) {
-            BattleFixedPointRampUpdateInit(0, FADE_OUT);
+            BattleStartStageFade(0, FADE_OUT);
         }
         g_MagicPillar.color = LERP_FRAMES(0x800, 0x1000, frame, FADE_OUT);
     } else {

@@ -30,11 +30,11 @@ void MagicUpdateBolt(void) {
     moved = 0;
     switch (state) {
     case MISSILE_LAUNCH:
-        missile->state = MISSILE_RISE;
+        missile->state = MISSILE_SPREAD;
         missile->speed = g_MagicOriginSize / 8;
         missile->swing = g_MagicOriginSize + (g_MagicOriginSize >> 1);
         // fall through
-    case MISSILE_RISE:
+    case MISSILE_SPREAD:
         step.vx = (missile->speed * missile->side.vx) >> 12;
         step.vy = (missile->speed * missile->side.vy) >> 12;
         step.vz = (missile->speed * missile->side.vz) >> 12;
@@ -124,7 +124,7 @@ void MagicUpdateBolt(void) {
             child->pos = missile->hit;
             child->size = (missile->goal.pad << 12) / 300;
             if (g_MagicHitCount % 3 == 1) {
-                BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), 0xFA);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, BattlePositionToStereoPan(&child->pos), SFX_BLAST);
             }
         }
         // fall through

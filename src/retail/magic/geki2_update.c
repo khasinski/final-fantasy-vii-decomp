@@ -120,7 +120,7 @@ void MagicUpdateQuake(void) {
         }
     }
     if (effect->frame == SHOCK_START) {
-        BattlePlaySoundAtActor(0xFA, -1, AKAO_PAN_CENTER);
+        BattlePlaySoundAtActor(SFX_BLAST, -1, AKAO_PAN_CENTER);
     }
     if (effect->frame >= SHOCK_START && effect->frame < SHOCK_END && effect->frame % 2 == 0) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
@@ -167,7 +167,7 @@ void MagicUpdateQuake(void) {
         g_BattleCameraTarget.vy += 32 - effect->frame % 2 * 64;
     }
     if (effect->frame == BRIGHTEN_FRAME) {
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (++effect->frame == ATTACK_FRAMES) {
         effect->startFrame = EFFECT_DONE;

@@ -19,7 +19,7 @@ extern VECTOR g_MagicThrowAxis;
     g_MagicTifaChargePos.vy += ((point).vy - g_MagicTifaChargePos.vy) / 4;                                             \
     g_MagicTifaChargePos.vz += ((point).vz - g_MagicTifaChargePos.vz) / 4
 
-// Meteodrive: turns the target about its feet while its head follows Tifa's arms.
+// Meteodrive: turns the target about its head while its head follows Tifa's arms.
 void MagicTifaThrowTarget(void) {
     SVECTOR point;
     SVECTOR rotated;
@@ -41,7 +41,7 @@ void MagicTifaThrowTarget(void) {
     } else {
         if (effect->frame == 1) {
             UPDATE_HOLD_POS(point);
-            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[HEAD_BONE],
+            BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[PART_HEAD],
                                   &g_MagicTargetHead);
             g_MagicUpDir.vx = 0;
             g_MagicUpDir.vy = 0x1000;

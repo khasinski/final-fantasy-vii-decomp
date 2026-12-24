@@ -15,5 +15,5 @@ void MagicStart(s32 targets, s32 caster) {
     MagicSortShards();
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
     g_BattleStageTint.color.b = 0x40;
-    BattleFixedPointRampUpdateInit(TINT_LEVEL, 10);
+    BattleStartStageFade(TINT_LEVEL, 10);
 }

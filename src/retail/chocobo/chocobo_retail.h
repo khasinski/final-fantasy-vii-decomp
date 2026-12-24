@@ -74,7 +74,7 @@ enum ChocoboNameEffect {
 
 // The model file holds the six birds, the riders, and the props of the course.
 enum ChocoboModel {
-    MODEL_PLAYER = 6, // Cloud, Tifa and Cid
+    MODEL_PLAYER = 6, // Cloud, Cid and Tifa
     MODEL_JOE = 9,
     MODEL_JOCKEY = 10, // Six of them
     MODEL_PROPS = 16

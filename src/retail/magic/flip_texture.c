@@ -12,7 +12,7 @@ void MagicFlipPage(void) {
     effect->page ^= 1;
     if (g_BattleEffectCount < 2) {
 #ifdef MAGIC_PAGE_FADE
-        BattleFixedPointRampUpdateInit(0, MAGIC_PAGE_FADE);
+        BattleStartStageFade(0, MAGIC_PAGE_FADE);
 #endif
         effect->startFrame = EFFECT_DONE;
     }

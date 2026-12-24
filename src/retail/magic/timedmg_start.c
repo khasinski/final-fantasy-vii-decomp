@@ -9,7 +9,7 @@ void MagicUpdateTimeDmg(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            BattleFixedPointRampUpdateInit(0x400, 4);
+            BattleStartStageFade(0x400, 4);
             g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
         }
         if (effect->frame == 4) {
@@ -41,7 +41,7 @@ void MagicFlipPage(void) {
     g_MagicPrimBuffer = g_MagicPages[effect->frame];
     effect->frame ^= 1;
     if (g_BattleEffectCount < 2) {
-        BattleFixedPointRampUpdateInit(0, 4);
+        BattleStartStageFade(0, 4);
         effect->startFrame = EFFECT_DONE;
     }
 }

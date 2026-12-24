@@ -77,7 +77,7 @@ void MagicSpawnShots(s32 target, s32 caster) {
     MagicShotEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateShots)];
     SVECTOR to;
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[8], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_MOUTH], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &to);
     effect->velocity.vx = (to.vx - effect->pos.vx) / FLIGHT_FRAMES;
     effect->velocity.vy = (to.vy - effect->pos.vy) / FLIGHT_FRAMES;

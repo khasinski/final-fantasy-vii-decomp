@@ -145,10 +145,10 @@ void MagicUpdatePair(void) {
             child->depthBias = -g_BattleModels[effect->target].collisionRadius;
             BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&child->pos), SFX_SWORD_CRIT);
             BattleQueueTargetImpact(effect->target);
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (effect->frame == HIT_FRAME + 1) {
-            BattleFixedPointRampReconfigure(1);
+            BattleScreenFlashOut(1);
         }
         if (effect->frame == HIT_FRAME + 1) {
             effect->startFrame = EFFECT_DONE;

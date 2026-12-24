@@ -495,7 +495,7 @@ void MagicUpdateDia(void) {
         HIT_TARGETS();
     }
     if (++effect->frame == 90) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -511,7 +511,7 @@ void MagicStart(s32 targets, s32 caster) {
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateDia)];
     effect->caster = caster;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &g_MagicSource);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &g_MagicSource);
     BattleEntityGetCenter(targets, &effect->pos);
     direction.vx = effect->pos.vx - g_MagicSource.vx;
     height = g_MagicSource.vy + 800; // as if from lower down: the wave goes higher than straight at them
@@ -519,5 +519,5 @@ void MagicStart(s32 targets, s32 caster) {
     direction.vz = effect->pos.vz - g_MagicSource.vz;
     BattleMatrixFromDirection(&direction, &g_MagicDirection);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0xE00, 20);
+    BattleStartStageFade(0xE00, 20);
 }

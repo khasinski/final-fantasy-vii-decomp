@@ -20,7 +20,7 @@ void ChocoboRaceInit(void) {
 #ifndef RETAIL_JP
     g_ChocoboSnapCamera = -1;
 #endif
-    // Debug keys: the second pad with all four symbol buttons chooses Tifa or Cid as the rider.
+    // Debug keys: the second pad with all four symbol buttons chooses Cid or Tifa as the rider.
     pad = InputReadPadsRaw() >> 16;
     if ((pad & (PAD_TRIANGLE | PAD_CROSS | PAD_SQUARE | PAD_CIRCLE)) ==
         (PAD_TRIANGLE | PAD_CROSS | PAD_SQUARE | PAD_CIRCLE)) {

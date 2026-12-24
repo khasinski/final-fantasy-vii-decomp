@@ -139,6 +139,6 @@ s16 WmGetRotFromVector(s32 x, s32 z) {
     return angle;
 }
 
-s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to) {
+s16 WmGetRotBetweenPoints(VECTOR* from, VECTOR* to) {
     return WmGetRotFromVector(to->vx - from->vx, to->vz - from->vz);
 }

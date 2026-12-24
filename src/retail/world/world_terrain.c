@@ -244,7 +244,7 @@ void WmCalcViewMatrix(s16 angle) {
 }
 
 // Moves the origin to a point given relative to the player
-void WmSetTranslationVectorInScreenSpace(SVECTOR* point) {
+void WmSetTranslationVectorInViewSpace(SVECTOR* point) {
     MATRIX matrix;
     SVECTOR ground;
     VECTOR out;

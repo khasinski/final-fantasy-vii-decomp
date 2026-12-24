@@ -22,7 +22,7 @@ void MagicUpdatePath(void) {
     }
     if (effect->frame == 0) {
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x1000, 10);
+        BattleStartStageFade(0x1000, 10);
     }
     if (effect->frame < 9 && effect->frame % 3 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShot)];
@@ -85,7 +85,7 @@ void MagicUpdatePath(void) {
         }
     }
     if (effect->frame == 40) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
     }
     if (++effect->frame == 50) {
         effect->startFrame = EFFECT_DONE;

@@ -266,6 +266,6 @@ void WorldGetCameraTargetInChunk(SVECTOR* inChunk) {
 // Never called
 void WorldSetCameraTranslation(SVECTOR* position) {
     if (WorldGetControlMode() != CONTROL_CAMERA_FIXED) {
-        WmSetTranslationVectorInScreenSpace(position);
+        WmSetTranslationVectorInViewSpace(position);
     }
 }

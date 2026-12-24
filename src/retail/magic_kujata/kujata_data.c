@@ -4,8 +4,6 @@
 #include "../magic/camera_script.h"
 #include "../magic/kujata.h"
 
-#define UV(u, v) ((u) | (v) << 8)
-
 extern SpriteAnim g_KujataSmokeAnim0;
 extern SpriteAnim g_KujataSmokeAnim1;
 extern SpriteAnim g_KujataSmokeAnim2;

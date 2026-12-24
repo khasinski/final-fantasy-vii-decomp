@@ -1,6 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
-#include "brizag_pillar.h"
+#include "brizag_arc.h"
 
 extern MagicIceEffect g_BattleEffectSlots[];
 #define BASIN_FRAME 18

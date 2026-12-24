@@ -122,10 +122,10 @@ void MagicUpdateSeal(void) {
         child->size = effect->size;
     }
     if (effect->frame == 14) {
-        BattleFixedPointRampInit(1);
+        BattleScreenFlashIn(1);
     }
     if (effect->frame == 16) {
-        BattleFixedPointRampReconfigure(3);
+        BattleScreenFlashOut(3);
     }
     if (effect->frame == 15) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGlow)];

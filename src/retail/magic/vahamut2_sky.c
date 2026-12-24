@@ -128,9 +128,9 @@ void MagicDrawSky(void) {
         }
     }
 
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicSkyTiles[g_MagicSkyPage]);
+    AddPrim(OT_BACK, &g_MagicSkyTiles[g_MagicSkyPage]);
     g_MagicSkyWork->matrix = g_MagicView;
-    BattleMatrixOrthonormalize(&g_MagicSkyWork->matrix);
+    BattleMatrixBillboardY(&g_MagicSkyWork->matrix);
     g_MagicSkyWork->scale.vx = g_MagicSkyWork->scale.vy = g_MagicSkyWork->scale.vz = 0x3800;
     ScaleMatrix(&g_MagicSkyWork->matrix, &g_MagicSkyWork->scale);
     SetRotMatrix(&g_MagicSkyWork->matrix);

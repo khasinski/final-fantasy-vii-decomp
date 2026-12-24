@@ -18,7 +18,7 @@ void WmCleanEntityStruct(WorldActor* actor);
 void WmCreateShadowPacket(POLY_FT4* shadow, RECT* rect);
 void WmLoopCoordsAroundWorld(VECTOR* position);
 void WmRestoreEntityPosAndDirFromSavemap(WorldActor* actor);
-void WmSetCalculateAllPartsLighting(FieldModel* model);
+void WmShowAllModelParts(FieldModel* model);
 
 // Forgets the blocks from slot on and returns their memory
 u8* WmReserveMapBuffer(s16 slot) {
@@ -154,7 +154,7 @@ void WmCleanEntityStruct(WorldActor* actor) {
     }
 }
 
-void WmUnlinkEntityAndInsertAsNew(WorldActor* actor) {
+void WorldActorFree(WorldActor* actor) {
     WorldActor* first;
 
     WmUnlinkEntityFromAll(actor);
@@ -201,7 +201,7 @@ void WmUnlinkEntityFromAll(WorldActor* actor) {
     }
     model = WmGetModelDataByModelId(actor->model);
     if (model != NULL && (s8)model->kawaiType == KAWAI_CLIP_PLANE) {
-        WmSetCalculateAllPartsLighting(model);
+        WmShowAllModelParts(model);
         actor->kawaiType = KAWAI_NONE;
     }
 }
@@ -288,21 +288,21 @@ void WorldActorPutDownRider(void) {
     }
 }
 
-s32 WmIsActiveEntityRiding(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->riding != NULL; }
+s32 WorldActorHasRider(void) { return g_WorldActiveActor == NULL ? 0 : g_WorldActiveActor->riding != NULL; }
 
 void WmUnlinkPcEntityFromAll(void) {
     if (g_WorldPlayer) {
-        WmUnlinkEntityAndInsertAsNew(g_WorldPlayer);
+        WorldActorFree(g_WorldPlayer);
     }
 }
 
 void WmUnlinkActiveEntityFromAll(void) {
     if (g_WorldActiveActor) {
-        WmUnlinkEntityAndInsertAsNew(g_WorldActiveActor);
+        WorldActorFree(g_WorldActiveActor);
     }
 }
 
-void WmUnlinkPcLinkedEntityFromAll(void) {
+void WorldPlayerRemoveRider(void) {
     WorldActor* rider;
 
     if (g_WorldPlayer == NULL) {
@@ -310,7 +310,7 @@ void WmUnlinkPcLinkedEntityFromAll(void) {
     }
     rider = g_WorldPlayer->riding;
     if (rider != NULL) {
-        WmUnlinkEntityAndInsertAsNew(rider);
+        WorldActorFree(rider);
         g_WorldPlayer->riding = NULL;
     }
 }
@@ -323,7 +323,7 @@ void WorldActorRemoveRider(void) {
     }
     rider = g_WorldActiveActor->riding;
     if (rider != NULL) {
-        WmUnlinkEntityAndInsertAsNew(rider);
+        WorldActorFree(rider);
         g_WorldActiveActor->riding = NULL;
     }
 }
@@ -532,7 +532,7 @@ void WorldActiveActorTurnTo(s16 direction) { WorldActorTurnTo(g_WorldActiveActor
 // Never called
 void WorldPlayerTurnTo(s16 direction) { WorldActorTurnTo(g_WorldPlayer, direction); }
 
-void BlendActorFacing(s16 turn) {
+void WorldActorBlendTurn(s16 turn) {
     WorldActor* actor;
     u32 blend;
 

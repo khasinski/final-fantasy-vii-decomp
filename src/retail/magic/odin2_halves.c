@@ -83,13 +83,13 @@ void MagicUpdateHalves(void) {
             g_MagicHalfSpeed = 8;
             g_MagicHalfColor = FT4_GREY;
             g_MagicHalfFade = 0x404040;
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
     } else if (frame > 0) {
         frame--;
         if (frame < 6) {
             if (frame == 0) {
-                BattleFixedPointRampReconfigure(3);
+                BattleScreenFlashOut(3);
             }
             g_MagicUpperOffset += g_MagicHalfSpeed;
             g_MagicLowerOffset -= g_MagicHalfSpeed;

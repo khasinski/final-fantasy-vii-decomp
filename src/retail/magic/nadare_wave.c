@@ -92,7 +92,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
     if (effect->frame == UPDATE_FRAMES) {
 #ifndef RETAIL_JP
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
 #endif
         effect->startFrame = EFFECT_DONE;
     }
@@ -105,7 +105,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
     effect->caster = caster;
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
     if (effect->pos.vz > effect->velocity.vz) {
         g_MagicSide *= -1;
@@ -116,6 +116,6 @@ void MagicStart(s32 targets, s32 caster) {
 #ifndef RETAIL_JP
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = 0;
     g_BattleStageTint.color.b = 0x40;
-    BattleFixedPointRampUpdateInit(0xE00, 30);
+    BattleStartStageFade(0xE00, 30);
 #endif
 }

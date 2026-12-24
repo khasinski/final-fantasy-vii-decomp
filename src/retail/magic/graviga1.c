@@ -279,7 +279,7 @@ void MagicUpdateAttack(void) {
     }
     frame = effect->frame;
     if (frame == 0) {
-        BattleFixedPointRampUpdateInit(0x400, STAGE_FADE_FRAMES);
+        BattleStartStageFade(0x400, STAGE_FADE_FRAMES);
         g_BattleStageTint.color.b = g_BattleStageTint.color.g = g_BattleStageTint.color.r = 0xFF;
     }
     frame -= STAGE_FADE_FRAMES;

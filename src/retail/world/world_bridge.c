@@ -188,7 +188,7 @@ void WorldBridgePush(s32* x, s32* z) {
     }
 }
 
-void WmUpdateAmbientSoundTimers(void) {
+void WorldBridgesUpdate(void) {
     VECTOR position;
     s16 chunkX;
     s16 chunkZ;

@@ -281,6 +281,7 @@ void MagicUpdateSparks(void) {
     effect->frame++;
 }
 
+// The sphere is a flat dark disc that faces the camera, under two pictures of lightning.
 void MagicDrawSphere(void) {
     MagicGravityEffect* effect = CURRENT_EFFECT;
     MATRIX* scaled = SCRATCH_MATRIX;
@@ -377,7 +378,7 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame == 0) {
-        BattleFixedPointRampUpdateInit(0x800, STAGE_FADE_FRAMES);
+        BattleStartStageFade(0x800, STAGE_FADE_FRAMES);
         g_BattleStageTint.color.b = g_BattleStageTint.color.g = g_BattleStageTint.color.r = 0x80;
     }
     if (effect->frame == SPHERE_FRAME) {

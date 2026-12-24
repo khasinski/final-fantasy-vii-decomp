@@ -7,7 +7,7 @@ void MagicAttachTarget(s32 target, s32 caster) {
     SVECTOR direction;
     MagicStoneEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
     direction.vx = effect->velocity.vx - effect->pos.vx;
@@ -24,7 +24,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     MagicAnimationRegister(targets, caster, 4, MagicAttachTarget);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 10);
+    BattleStartStageFade(0x1000, 10);
     BattlePlaySoundAtActor(0x62, caster, AKAO_PAN_CENTER);
     MagicInitShards();
 }

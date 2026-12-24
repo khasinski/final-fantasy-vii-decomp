@@ -63,7 +63,7 @@ s32 FieldDialogSetStyleAndFlags(s16 window, s16 style, s16 preventClose) {
 
 void FieldDialogSetValue(s16 window, s16 index, void* value) { g_WindowData[window].values[index] = value; }
 
-void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
+void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
     g_WindowData[window].x = x;
     g_WindowData[window].y = y;
     g_WindowData[window].width = width;

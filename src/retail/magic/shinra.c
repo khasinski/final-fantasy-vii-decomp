@@ -169,7 +169,7 @@ void MagicUpdateCannon(void) {
         child->pos.vx += child->offset.vx * 3;
         child->pos.vz += child->offset.vz * 3;
         g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0x18;
-        BattleFixedPointRampUpdateInit(0x1000, 40);
+        BattleStartStageFade(0x1000, 40);
         BattlePlaySoundAtActor(0x136, effect->caster, 0);
     }
     if (effect->frame >= 40 && effect->frame < 70 && effect->frame % 10 == 0) {
@@ -186,7 +186,7 @@ void MagicUpdateCannon(void) {
         HIT_TARGETS();
     }
     if (++effect->frame == 185) {
-        BattleFixedPointRampUpdateInit(0, 10);
+        BattleStartStageFade(0, 10);
         g_BattleMenuLocked = 0;
         effect->startFrame = EFFECT_DONE;
     }

@@ -66,7 +66,7 @@ void MagicUpdateAttack(void) {
         }
         if (frame == 15) {
             BattleEffectRegister(MagicUpdateSwirl);
-            BattleFixedPointRampUpdateInit(0xFF0, 110);
+            BattleStartStageFade(0xFF0, 110);
             g_BattleStageTint.color.r = 16;
             g_BattleStageTint.color.g = 16;
             g_BattleStageTint.color.b = 0;

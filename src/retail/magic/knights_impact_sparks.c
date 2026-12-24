@@ -68,9 +68,9 @@ void MagicStepRamp(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         } else if (effect->frame == 1) {
-            BattleFixedPointRampReconfigure(7);
+            BattleScreenFlashOut(7);
             effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;

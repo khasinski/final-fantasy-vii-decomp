@@ -1807,7 +1807,7 @@ s32 OpcodeFuncWsize(void) {
     y = PARAM_16(4);
     width = PARAM_16(6);
     height = PARAM_16(8);
-    FieldDialogSetSize(GET_PARAM_U8(1), x, y, width, height);
+    FieldDialogSetPosAndSize(GET_PARAM_U8(1), x, y, width, height);
     PC_INC(10);
     return 0;
 }

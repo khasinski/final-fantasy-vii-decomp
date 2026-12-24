@@ -72,7 +72,7 @@ void MagicUpdateMorph(void) {
     g_BattlePrim = BattleModelAddPrims(&g_MagicCore, g_cDb->ot, 12, g_BattlePrim);
     g_MagicMorphFlashColor.cd = PRIM_TILE;
     PRIM_WORD(g_MagicMorphFlash[g_MagicMorphFlashIndex].r0) = *(s32*)&g_MagicMorphFlashColor;
-    AddPrim(&g_cDb->ot[0xFFF], &g_MagicMorphFlash[g_MagicMorphFlashIndex]);
+    AddPrim(OT_BACK, &g_MagicMorphFlash[g_MagicMorphFlashIndex]);
     g_MagicMorphFlashIndex ^= 1;
     if (!g_BattlePaused) {
         effect->frame++;

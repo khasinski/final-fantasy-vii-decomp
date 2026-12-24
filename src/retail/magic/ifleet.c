@@ -47,8 +47,6 @@ extern ModelRenderDesc g_MagicCharge;
 extern MATRIX g_MagicChargeMat;
 extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 
-#define VIEW_WIDTH 320
-#define VIEW_HEIGHT 166
 #define STRIP_HEIGHT 8
 #define LEFT_WIDTH 255
 #define RIGHT_WIDTH (VIEW_WIDTH - LEFT_WIDTH)
@@ -195,8 +193,8 @@ void MagicDrawGroundBurst(void) {
     SetRotMatrix(scratch);
     SetTransMatrix(scratch);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurst, g_cDb->ot, 12, g_BattlePrim);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurstShadow, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
-    BattleAddDrawModePrim(&g_cDb->ot[0xFFF], BLEND_SUBTRACT);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicGroundBurstShadow, OT_BACK, 0, g_BattlePrim);
+    BattleAddDrawModePrim(OT_BACK, BLEND_SUBTRACT);
     if (!g_BattlePaused) {
         frame = effect->frame;
         if (frame < GROUND_BURST_SHAPES * FRAMES_PER_SHAPE) {
@@ -757,7 +755,7 @@ void MagicUpdateAttack(void) {
     frame = effect->frame;
     if (frame < DARKEN_LENGTH) {
         if (frame == 0) {
-            BattleFixedPointRampUpdateInit(0x400, DARKEN_LENGTH);
+            BattleStartStageFade(0x400, DARKEN_LENGTH);
             g_BattleStageTint.color.r = 0x80;
             g_BattleStageTint.color.g = 0;
             g_BattleStageTint.color.b = 0;
@@ -839,7 +837,7 @@ void MagicUpdateAttack(void) {
             BattleEffectRegister(MagicDrawHeat);
         }
     } else {
-        BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
+        BattleStartStageFade(0, DARKEN_LENGTH);
         g_BattleStageHideFlags = 0;
         effect->startFrame = EFFECT_DONE;
     }

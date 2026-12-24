@@ -86,7 +86,7 @@ void MagicDrawFlash(void) {
     }
 }
 
-// The same model as the flash, only two frames long.
+// The same model as the flash, only three frames long.
 void MagicDrawGlint(void) {
     TifaHitEffect* effect = &CURRENT_EFFECT->hit;
     s32 size = (effect->scale * g_MagicGlintScales[effect->frame]) >> 12;

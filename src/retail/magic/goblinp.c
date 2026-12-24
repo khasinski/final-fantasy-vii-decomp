@@ -80,9 +80,9 @@ void MagicDrawStar(void) {
     if (!g_BattlePaused) {
         if (effect->kind == 2 || effect->kind == 5) {
             if (effect->frame != 0) {
-                BattleFixedPointRampReconfigure(1);
+                BattleScreenFlashOut(1);
             } else {
-                BattleFixedPointRampInit(1);
+                BattleScreenFlashIn(1);
             }
         }
         effect->frame++;
@@ -180,10 +180,10 @@ void MagicUpdatePunch(void) {
     }
     if (effect->frame >= BURSTS_START && effect->frame < BURSTS_END) {
         if (effect->frame == HIT_FRAME) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
         }
         if (effect->frame == HIT_FRAME + 1) {
-            BattleFixedPointRampReconfigure(4);
+            BattleScreenFlashOut(4);
         }
         index = g_MagicSparkCount;
         g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparks)].kind = index;

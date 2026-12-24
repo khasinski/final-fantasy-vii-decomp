@@ -12,8 +12,6 @@
 #define SKY_FRAMES 30
 
 #define DOME_SIDES 32
-#define SCREEN_WIDTH 320
-#define SCREEN_HEIGHT 166
 
 typedef struct {
     SVECTOR inner[DOME_SIDES];
@@ -45,7 +43,7 @@ void MagicDrawDome(s32 color, s32 scale) {
     s32 i;
 
     CompMatrix(&g_MagicView, &g_MagicDomePlace, &g_MagicDomeWork->matrix);
-    BattleMatrixOrthonormalize(&g_MagicDomeWork->matrix);
+    BattleMatrixBillboardY(&g_MagicDomeWork->matrix);
     g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = scale;
     ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
     SetRotMatrix(&g_MagicDomeWork->matrix);
@@ -87,14 +85,14 @@ void MagicDrawDome(s32 color, s32 scale) {
                 side++;
                 SET_SIDE(side);
                 side->x0 = side->x2 = wall->x0;
-                side->x1 = side->x3 = SCREEN_WIDTH;
+                side->x1 = side->x3 = VIEW_WIDTH;
                 side->y0 = side->y1 = 0;
                 side->y2 = side->y3 = wall->y0;
                 AddPrim(ot, side);
                 side++;
                 SET_SIDE(side);
                 side->x0 = wall->x0;
-                side->x1 = side->x3 = SCREEN_WIDTH;
+                side->x1 = side->x3 = VIEW_WIDTH;
                 side->x2 = wall->x2;
                 side->y0 = side->y1 = wall->y0;
                 side->y2 = side->y3 = wall->y2;
@@ -135,7 +133,7 @@ void MagicDrawDome(s32 color, s32 scale) {
             side->x1 = side->x3 = wall->x3;
             side->y0 = wall->y2;
             side->y1 = wall->y3;
-            side->y2 = side->y3 = SCREEN_HEIGHT;
+            side->y2 = side->y3 = VIEW_HEIGHT;
             AddPrim(ot, side);
             if (i == DOME_SIDES / 2) {
                 side++;
@@ -151,13 +149,13 @@ void MagicDrawDome(s32 color, s32 scale) {
                 side->x0 = side->x2 = 0;
                 side->x1 = side->x3 = wall->x2;
                 side->y0 = side->y1 = wall->y2;
-                side->y2 = side->y3 = SCREEN_HEIGHT;
+                side->y2 = side->y3 = VIEW_HEIGHT;
                 AddPrim(ot, side);
             } else if (i == DOME_SIDES - 1) {
                 side++;
                 SET_SIDE(side);
                 side->x0 = wall->x1;
-                side->x1 = side->x3 = SCREEN_WIDTH;
+                side->x1 = side->x3 = VIEW_WIDTH;
                 side->x2 = wall->x3;
                 side->y0 = side->y1 = wall->y1;
                 side->y2 = side->y3 = wall->y3;
@@ -165,9 +163,9 @@ void MagicDrawDome(s32 color, s32 scale) {
                 side++;
                 SET_SIDE(side);
                 side->x0 = side->x2 = wall->x3;
-                side->x1 = side->x3 = SCREEN_WIDTH;
+                side->x1 = side->x3 = VIEW_WIDTH;
                 side->y0 = side->y1 = wall->y3;
-                side->y2 = side->y3 = SCREEN_HEIGHT;
+                side->y2 = side->y3 = VIEW_HEIGHT;
                 AddPrim(ot, side);
             }
             wall = (POLY_G4*)(side + 1);

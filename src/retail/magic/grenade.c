@@ -249,11 +249,11 @@ void MagicUpdateAttack(void) {
         return;
     }
     if (effect->frame == BANG_FRAME) {
-        BattleFixedPointRampInit(1);
-        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), 0xFA);
+        BattleScreenFlashIn(1);
+        BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&effect->pos), SFX_BLAST);
     }
     if (effect->frame == BANG_FRAME + 1) {
-        BattleFixedPointRampReconfigure(3);
+        BattleScreenFlashOut(3);
     }
     if (effect->frame == BANG_FRAME) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawShockwave)];

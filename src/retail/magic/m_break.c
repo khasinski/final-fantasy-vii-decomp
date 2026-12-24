@@ -55,7 +55,7 @@ void MagicDrawBall(void) {
         g_MagicBall.flags = MODEL_SEMI_TRANS;
         g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBall, g_cDb->ot - 4, 12, g_MagicPrimBuffer);
         if (frame == CHARGE_FRAMES - 1) {
-            BattleFixedPointRampInit(1);
+            BattleScreenFlashIn(1);
             effect->startFrame = EFFECT_DONE;
         }
     } else {
@@ -175,7 +175,7 @@ void MagicUpdatePair(void) {
         }
     } else if ((frame -= CHARGE_FRAMES) < BURST_FRAMES) {
         if (frame == 0) {
-            BattleFixedPointRampReconfigure(2);
+            BattleScreenFlashOut(2);
             BattleQueueTargetImpact(effect->target);
         }
         if (frame < 3) {

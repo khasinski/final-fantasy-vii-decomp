@@ -29,7 +29,7 @@ void MagicUpdateAttack(void) {
         BattleEffectRegister(MagicDrawFlare);
     }
     if (effect->frame == 28) {
-        BattleFixedPointRampUpdateInit(0, 16);
+        BattleStartStageFade(0, 16);
     }
     if (effect->frame == 40) {
         HIT_TARGETS();
@@ -46,8 +46,8 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &effect->velocity);
     g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-    BattleFixedPointRampUpdateInit(0x1000, 16);
+    BattleStartStageFade(0x1000, 16);
 }

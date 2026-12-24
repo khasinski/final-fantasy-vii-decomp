@@ -98,7 +98,7 @@ void MagicUpdateLaser(void) {
     }
     if (effect->frame == 10) {
         BattleQueueTargetImpact(effect->target);
-        BattlePlaySoundAtActor(0xFA, effect->target, 0);
+        BattlePlaySoundAtActor(SFX_BLAST, effect->target, 0);
     }
     if (++effect->frame == 35) {
         effect->startFrame = EFFECT_DONE;

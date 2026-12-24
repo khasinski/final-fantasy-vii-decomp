@@ -13,7 +13,7 @@
 #define FieldWindowSetStateToClose WmDialogSetWindowToCloseIfPossible
 #define FieldDialogSetStyleAndFlags WmDialogSetModeAndPermanency
 #define FieldWindowResetTextAll WmDialogsReset
-#define FieldDialogSetSize WmDialogSetPosAndSize
+#define FieldDialogSetPosAndSize WmDialogSetPosAndSize
 #define FieldDialogMove WmDialogAddPos
 #define FieldDialogSetWindowHeight WmDialogSetHeight
 #define FieldDialogMessageUpdateStates WmDialogSetMessageToShow
@@ -26,7 +26,7 @@
 #define FieldDialogWindowInitNext WmDialogStartText
 #define FieldDialogWindowDecrease WmDialogDecreaseWindow
 #define FieldDialogGetVariableFromBank WorldDialogGetVariable
-#define ConvertDigitToString WmDialogAddDigitWithoutLeadingSpace
+#define ConvertNumToString WmDialogAddDigitWithoutLeadingSpace
 #define ConvertNumToStrWithSpace WmDialogAddDigitWithLeadingSpace
 #define ConvertHexToString WmDialogAddHexDigitWithoutLeadingSpace
 #define FieldDialogCopyTextFromField WmDialogStringOutput

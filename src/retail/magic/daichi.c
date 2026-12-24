@@ -21,7 +21,6 @@
 #define HIT_FRAME 15 // the ribbons have closed in
 
 #define RIBBON_TPAGE PAGE(1, 832, 0)
-#define UV(u, v) ((v) << 8 | (u))
 
 // The ribbon's latest points; next is where the coming one goes.
 typedef struct {

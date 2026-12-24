@@ -95,16 +95,16 @@ void MagicUpdateAttack(void) {
         g_BattleStageTint.level = 0x1000;
     }
     if (effect->frame == 13) {
-        BattleFixedPointRampInit(2);
+        BattleScreenFlashIn(2);
     }
     if (effect->frame == 15) {
-        BattleFixedPointRampReconfigure(15);
+        BattleScreenFlashOut(15);
     }
     if (effect->frame == 70) {
         HIT_TARGETS();
     }
     if (++effect->frame == 80) {
-        BattleFixedPointRampUpdateInit(0, 20);
+        BattleStartStageFade(0, 20);
         effect->startFrame = EFFECT_DONE;
     }
 }
@@ -116,7 +116,7 @@ void MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_MagicTargets = targets;
     effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];
-    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[9], &effect->pos);
+    BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[PART_ATTACK], &effect->pos);
     BattleEntityGetCenter(targets, &g_MagicTargetCenter);
     BattlePlaySoundAtActor(0x131, caster, 0);
 }

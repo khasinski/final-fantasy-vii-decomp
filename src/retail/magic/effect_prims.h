@@ -17,10 +17,12 @@
 #define PRIM_TILE_1 0x68
 #define PRIM_TRANS 0x2 // or'ed into the command: translucent
 
-// The colour word of a POLY_FT4 or a sprite description
-#define FT4_GREY ((PRIM_POLY_FT4 << 24) | 0x808080) // the texture in its own colours
+// The colour word of a POLY_FT3, a POLY_FT4 or a sprite description
+#define FT3_GREY ((PRIM_POLY_FT3 << 24) | 0x808080) // the texture in its own colours
+#define FT4_GREY ((PRIM_POLY_FT4 << 24) | 0x808080)
 #define GT4_GREY ((PRIM_POLY_GT4 << 24) | 0x808080)
-#define FT4_CODE_TRANS ((PRIM_POLY_FT4 | PRIM_TRANS) << 24) // or'ed with a level for each channel
+#define FT3_CODE_TRANS ((PRIM_POLY_FT3 | PRIM_TRANS) << 24) // or'ed with a level for each channel
+#define FT4_CODE_TRANS ((PRIM_POLY_FT4 | PRIM_TRANS) << 24)
 #define FT4_GREY_TRANS (FT4_CODE_TRANS | 0x808080)
 // ... and of the ones without a texture
 #define F3_CODE_TRANS ((PRIM_POLY_F3 | PRIM_TRANS) << 24)
@@ -32,6 +34,7 @@
 // A colour, a corner or a pair of texture coordinates as one word
 #define PRIM_WORD(field) (*(u32*)&(field))
 #define PRIM_HALF(field) (*(u16*)&(field))
+#define UV(u, v) ((v) << 8 | (u)) // for PRIM_HALF
 
 // Flags of RotTransPers and its like: a depth is out of range or the division overflowed, the point is behind or too
 // close to the camera.

@@ -120,7 +120,7 @@ void MagicUpdateBolt(void) {
         g_BattleStageTint.color.r = 0;
         g_BattleStageTint.color.g = 0;
         g_BattleStageTint.color.b = 0;
-        BattleFixedPointRampUpdateInit(0x800, 4);
+        BattleStartStageFade(0x800, 4);
     }
     if (effect->frame >= 6 && effect->frame < 26 && (effect->frame - 6) % 4 == 0) {
         child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBolt)];
@@ -166,7 +166,7 @@ void MagicUpdateBolt(void) {
         BattleEffectRegister(MagicDrawScreenBolt);
     }
     if (effect->frame == 68) {
-        BattleFixedPointRampUpdateInit(0, 4);
+        BattleStartStageFade(0, 4);
     }
     if (effect->frame == 68) {
         effect->startFrame = EFFECT_DONE;
