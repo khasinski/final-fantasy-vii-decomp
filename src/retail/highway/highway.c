@@ -20,58 +20,61 @@ Yamada g_HighwayAssetFiles[3] = {
     MINI_DISC_FILE(H_XBIN_BIN),
 };
 
-// Places inside H_XBIN.BIN.
+// Places inside H_XBIN.BIN (loaded at HIGHWAY_FILE_ADDR) and H_KAWAI.BIN (loaded at HIGHWAY_KAWAI_ADDR).
+#define H_XBIN_ADDR(type, offset) ((type*)(HIGHWAY_FILE_ADDR + (offset)))
+#define H_KAWAI_ADDR(type, offset) ((type*)(HIGHWAY_KAWAI_ADDR + (offset)))
+
 u_long g_HighwayMusicAddr = HIGHWAY_FILE_ADDR;
-RideModelInfo* g_HighwayModelInfoAddr = (RideModelInfo*)0x8012200C;
-RideTriangle* g_HighwayTrianglesAddr = (RideTriangle*)0x80123104;
-RideTexturedTriangle* g_HighwayTexturedTrisAddr = (RideTexturedTriangle*)0x8018D1CC;
+RideModelInfo* g_HighwayModelInfoAddr = H_XBIN_ADDR(RideModelInfo, 0x200C);
+RideTriangle* g_HighwayTrianglesAddr = H_XBIN_ADDR(RideTriangle, 0x3104);
+RideTexturedTriangle* g_HighwayTexturedTrisAddr = H_XBIN_ADDR(RideTexturedTriangle, 0x6D1CC);
 HighwayCourse g_HighwayCourses[NUM_HIGHWAY_COURSES] = {
     {
-        (u8*)0x8019023C,
+        H_XBIN_ADDR(u8, 0x7023C),
         {
-            (HighwayPropScript*)0x80191160,
-            (HighwayPropScript*)0x801917A8,
-            (HighwayPropScript*)0x80191C94,
-            (HighwayPropScript*)0x801920D8,
-            (HighwayPropScript*)0x80192468,
-            (HighwayPropScript*)0x801927BC,
-            (HighwayPropScript*)0x801929A8,
-            (HighwayPropScript*)0x80192B28,
-            (HighwayPropScript*)0x80192CF0,
-            (HighwayPropScript*)0x80192E4C,
+            H_XBIN_ADDR(HighwayPropScript, 0x71160),
+            H_XBIN_ADDR(HighwayPropScript, 0x717A8),
+            H_XBIN_ADDR(HighwayPropScript, 0x71C94),
+            H_XBIN_ADDR(HighwayPropScript, 0x720D8),
+            H_XBIN_ADDR(HighwayPropScript, 0x72468),
+            H_XBIN_ADDR(HighwayPropScript, 0x727BC),
+            H_XBIN_ADDR(HighwayPropScript, 0x729A8),
+            H_XBIN_ADDR(HighwayPropScript, 0x72B28),
+            H_XBIN_ADDR(HighwayPropScript, 0x72CF0),
+            H_XBIN_ADDR(HighwayPropScript, 0x72E4C),
         },
-        (HighwayTrackCommand*)0x80192F9C,
-        (u8*)0x801932C0,
-        (HighwayEvent*)0x801933D0,
+        H_XBIN_ADDR(HighwayTrackCommand, 0x72F9C),
+        H_XBIN_ADDR(u8, 0x732C0),
+        H_XBIN_ADDR(HighwayEvent, 0x733D0),
     },
     {
-        (u8*)0x80193460,
+        H_XBIN_ADDR(u8, 0x73460),
         {
-            (HighwayPropScript*)0x80194384,
-            (HighwayPropScript*)0x80194978,
-            (HighwayPropScript*)0x80194D74,
-            (HighwayPropScript*)0x801951A0,
-            (HighwayPropScript*)0x80195548,
-            (HighwayPropScript*)0x801957F4,
-            (HighwayPropScript*)0x8019595C,
-            (HighwayPropScript*)0x80195AF4,
-            (HighwayPropScript*)0x80195CD4,
-            (HighwayPropScript*)0x80195E48,
+            H_XBIN_ADDR(HighwayPropScript, 0x74384),
+            H_XBIN_ADDR(HighwayPropScript, 0x74978),
+            H_XBIN_ADDR(HighwayPropScript, 0x74D74),
+            H_XBIN_ADDR(HighwayPropScript, 0x751A0),
+            H_XBIN_ADDR(HighwayPropScript, 0x75548),
+            H_XBIN_ADDR(HighwayPropScript, 0x757F4),
+            H_XBIN_ADDR(HighwayPropScript, 0x7595C),
+            H_XBIN_ADDR(HighwayPropScript, 0x75AF4),
+            H_XBIN_ADDR(HighwayPropScript, 0x75CD4),
+            H_XBIN_ADDR(HighwayPropScript, 0x75E48),
         },
-        (HighwayTrackCommand*)0x80195FB0,
-        (u8*)0x801962BC,
-        (HighwayEvent*)0x801963CC,
+        H_XBIN_ADDR(HighwayTrackCommand, 0x75FB0),
+        H_XBIN_ADDR(u8, 0x762BC),
+        H_XBIN_ADDR(HighwayEvent, 0x763CC),
     },
 };
-s32* g_HighwayPathLengths = (s32*)0x80196454;
-s32* g_HighwayPathOffsets = (s32*)0x8019647C;
-u8* g_HighwayPathData = (u8*)0x801964A4;
+s32* g_HighwayPathLengths = H_XBIN_ADDR(s32, 0x76454);
+s32* g_HighwayPathOffsets = H_XBIN_ADDR(s32, 0x7647C);
+u8* g_HighwayPathData = H_XBIN_ADDR(u8, 0x764A4);
 // No code reads these four.
 u8* g_HighwayAssetAddresses[4] = {
-    (u8*)0x8019B37C,
-    (u8*)HIGHWAY_FILE_ADDR,
-    (u8*)0x80195FA0,
-    (u8*)0x801A1FA0,
+    H_XBIN_ADDR(u8, 0x7B37C),
+    H_XBIN_ADDR(u8, 0x0),
+    H_XBIN_ADDR(u8, 0x75FA0),
+    H_KAWAI_ADDR(u8, 0x1FA0),
 };
 // The pictures inside H_TEX.BIN, which is in the same memory before H_XBIN.BIN. HighwayTexturesInit loads all of them.
 #define H_TEX_PICTURE(offset) (u_long*)(HIGHWAY_FILE_ADDR + (offset))
