@@ -3,27 +3,26 @@
 #include "../magic/effect_data.h"
 #include "../magic/timedmg.h"
 
-#define PAGE TPAGE(0, 1, 960, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
 SPRITE_ANIM_OF(1, 8) g_TimedmgHandAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 8, {
-            SPRITE_QUAD(0, -32, -128, 1, 1, PAGE, PALETTE(0), 32, 31, 32, 31),
-            SPRITE_QUAD(0, 0, -128, 32, 1, PAGE, PALETTE(0), 32, 31, 32, 31),
-            SPRITE_QUAD(0, -32, -96, 1, 32, PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(0, 0, -96, 32, 32, PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(0, -32, -64, 1, 64, PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(0, 0, -64, 32, 64, PAGE, PALETTE(0), 32, 31, 32, 32),
-            SPRITE_QUAD(0, -32, -32, 1, 96, PAGE, PALETTE(0), 32, 31, 32, 31),
-            SPRITE_QUAD(0, 0, -32, 32, 96, PAGE, PALETTE(0), 32, 31, 32, 31),
+            SPRITE_QUAD(0, -32, -128, 1, 1, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 31),
+            SPRITE_QUAD(0, 0, -128, 32, 1, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 31),
+            SPRITE_QUAD(0, -32, -96, 1, 32, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
+            SPRITE_QUAD(0, 0, -96, 32, 32, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
+            SPRITE_QUAD(0, -32, -64, 1, 64, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
+            SPRITE_QUAD(0, 0, -64, 32, 64, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 32),
+            SPRITE_QUAD(0, -32, -32, 1, 96, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 31),
+            SPRITE_QUAD(0, 0, -32, 32, 96, TEXTURE_PAGE, PALETTE(0), 32, 31, 32, 31),
         }},
     },
 };
 
 static SPRITE_ANIM(1) s_RingAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(0, -16, -16, 64, 0, PAGE, PALETTE(1), 32, 31, 32, 31),
+        SPRITE_FRAME(0, -16, -16, 64, 0, TEXTURE_PAGE, PALETTE(1), 32, 31, 32, 31),
     },
 };
 

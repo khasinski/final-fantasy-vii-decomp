@@ -7,13 +7,24 @@
 
 // getTPage() asks for the graphics chip at run time, so it cannot stand in data.
 #define TPAGE(depth, blend, x, y) ((depth) << 7 | (blend) << 5 | (y) >> 4 | (x) >> 6)
+// A page of 16 colour textures. A file whose animations all use the same one calls it TEXTURE_PAGE.
+#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
+
+// The palettes of an effect lie below each other in the video memory. A file whose first one is not in line 480
+// defines PALETTE_ROW before it includes this header.
+#ifndef PALETTE_ROW
+#define PALETTE_ROW 480
+#endif
+#define PALETTE(row) getClut(128, PALETTE_ROW + (row))
+
+// The rotation of a MATRIX that turns nothing
+#define IDENTITY_ROTATION {{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}
 
 #define SPRITE_ANIM_MARK 0x2023 // in front of every animation, not read
 
 // Colour codes of a SpriteRenderDesc, POLY_FT4
 #define SPRITE_POLY 0x2C
 #define SPRITE_POLY_TRANS 0x2E
-#define SPRITE_CLUT_BIAS 0x8000 // of its frameIndex: clutBias counts, else it is ignored
 
 enum SpriteQuadFlags {
     SPRITE_FLIP_U = 0x1,

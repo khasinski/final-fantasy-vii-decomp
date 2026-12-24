@@ -3,9 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/debris_anim.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_Thunder2FootModel[];
 extern s32 g_Thunder2ShockwaveModel[];
 

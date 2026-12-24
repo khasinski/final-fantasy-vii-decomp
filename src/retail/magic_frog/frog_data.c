@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect frog, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_FrogCloudModel[];
 
 SPRITE_ANIM(8) g_FrogSmokeAnim0 = {

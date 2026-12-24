@@ -3,9 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 static PuffAnim s_PuffAnim = PUFF_ANIM(SPRITE_TRANS, PAGE(1, 768, 0), PALETTE(0));
 
 static SPRITE_ANIM_OF(1, 5) s_StarAnim = {

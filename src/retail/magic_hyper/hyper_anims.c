@@ -3,9 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/hyper.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SVECTOR g_MagicInnerFrom[VERTEX_COUNT] = {
 #include "../magic/hyper_shell_from.h"
 };

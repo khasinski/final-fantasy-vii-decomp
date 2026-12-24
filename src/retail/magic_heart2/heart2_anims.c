@@ -2,9 +2,6 @@
 // Animations of the effect heart2.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SPRITE_ANIM_OF(1, 4) g_Heart2GroundAnim = {
     SPRITE_ANIM_MARK, 1, {
         {0, 4, {

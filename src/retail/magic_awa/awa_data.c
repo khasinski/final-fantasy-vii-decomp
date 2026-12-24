@@ -2,23 +2,22 @@
 // The animations, descriptors and settings of the effect awa, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 960, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
 extern s32 g_AwaBeamModel[];
 
 static SPRITE_ANIM(1) s_SparkAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 3, PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 3, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(12) s_ImpactAnim = {
     SPRITE_ANIM_MARK, 12, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE, PALETTE(1)),
-        SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE, PALETTE(1)),
-        SPRITE_ROW_64(SPRITE_TRANS, 2, PAGE, PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, TEXTURE_PAGE, PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 1, TEXTURE_PAGE, PALETTE(1)),
+        SPRITE_ROW_64(SPRITE_TRANS, 2, TEXTURE_PAGE, PALETTE(1)),
     },
 };
 

@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect cho_kyu, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_ChoKyuRingModel[];
 extern s32 g_ChoKyuShardModel1[];
 extern s32 g_ChoKyuShardModel2[];

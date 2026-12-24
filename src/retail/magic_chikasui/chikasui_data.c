@@ -2,12 +2,11 @@
 // The animations, descriptors and settings of the effect chikasui, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 static SPRITE_ANIM(1) s_ParticleAnim = {
     SPRITE_ANIM_MARK, 1, {
-        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 0, 0, PAGE, PALETTE(0), 48, 48, 48, 48),
+        SPRITE_FRAME(SPRITE_TRANS, -24, -24, 0, 0, TEXTURE_PAGE, PALETTE(0), 48, 48, 48, 48),
     },
 };
 

@@ -3,10 +3,9 @@
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-static PuffAnim s_SparkAnim = PUFF_ANIM(SPRITE_TRANS, PAGE, PALETTE(0));
+static PuffAnim s_SparkAnim = PUFF_ANIM(SPRITE_TRANS, TEXTURE_PAGE, PALETTE(0));
 
 VECTOR g_MagicForward = {0, 0, -0x1000};
 // not used

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect mrain, after its pictures and models.
+// The descriptors and settings of the effect mrain, after its pictures and models.
 #include "../magic/effect_data.h"
 
 extern s32 g_MrainMeteorHaloModel[];
@@ -12,7 +12,7 @@ ModelRenderDesc g_MagicMeteor = {
 };
 SVECTOR g_MagicHaloRotation = {0, 0, 0};
 VECTOR g_MagicMeteorScale = {0xA00, 0xA00, 0xA00};
-MATRIX g_MagicShadowMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicShadowMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicMeteorShadow = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };

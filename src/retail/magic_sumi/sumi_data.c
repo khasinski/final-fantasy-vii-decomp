@@ -2,9 +2,6 @@
 // Animations, descriptors and settings of the effect sumi.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 static SPRITE_ANIM(1) s_InkAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_PLAIN_CELL(64, SPRITE_TRANS, 0, 0, PAGE(2, 768, 0), PALETTE(0)),

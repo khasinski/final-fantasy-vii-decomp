@@ -2,9 +2,6 @@
 // Animations of the effect wep4.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SPRITE_ANIM(8) g_Wep4LeftDustAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE(1, 768, 0), PALETTE(0)),

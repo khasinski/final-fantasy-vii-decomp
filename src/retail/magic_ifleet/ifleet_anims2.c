@@ -1,15 +1,15 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect ifleet.
+#define PALETTE_ROW 492
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 960, 0)
-#define PALETTE(row) getClut(128, 492 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
 SPRITE_ANIM(16) g_IfleetSmokeAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_ROW_64(0, 0, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 1, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 2, PAGE, PALETTE(0)),
-        SPRITE_ROW_64(0, 3, PAGE, PALETTE(0)),
+        SPRITE_ROW_64(0, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_ROW_64(0, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_ROW_64(0, 2, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_ROW_64(0, 3, TEXTURE_PAGE, PALETTE(0)),
     },
 };

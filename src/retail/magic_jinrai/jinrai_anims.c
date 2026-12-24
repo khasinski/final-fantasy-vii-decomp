@@ -2,8 +2,7 @@
 // Animations of the effect jinrai.
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 // g_MagicBattleImpactFrameCount is its number of frames.
 struct {
@@ -15,29 +14,29 @@ struct {
     SPRITE_ANIM_MARK, 5,
     {
         {0, 3, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 32, PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         }},
         {0, 3, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 64, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 96, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 64, 32, PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 64, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 96, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 64, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         }},
         {0, 3, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 64, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 96, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 64, PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 0, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 0, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, 0, -32, 32, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         }},
     },
     {
         {0, 2, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 64, 96, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 64, 64, PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 64, 96, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 64, 64, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         }},
         {0, 2, {
-            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 128, 0, PAGE, PALETTE(0), 32, 32, 32, 32),
-            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 128, 32, PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, -32, 128, 0, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
+            SPRITE_QUAD(SPRITE_TRANS, -32, 0, 128, 32, TEXTURE_PAGE, PALETTE(0), 32, 32, 32, 32),
         }},
     },
 };

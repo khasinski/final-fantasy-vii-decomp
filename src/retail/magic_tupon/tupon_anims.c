@@ -2,9 +2,6 @@
 // Animations of the effect tupon.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 SPRITE_ANIM(1) g_TuponRockAnim0 = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -32, -32, 0, 128, PAGE(1, 768, 0), PALETTE(0), 64, 63, 64, 61),

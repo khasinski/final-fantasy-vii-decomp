@@ -2,16 +2,15 @@
 // The animations, descriptors and settings of the effect jibaku1, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(16) s_ImpactAnim = {
     SPRITE_ANIM_MARK, 16, {
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 0, PAGE, PALETTE(0)),
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 1, PAGE, PALETTE(0)),
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 2, PAGE, PALETTE(0)),
-        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 3, PAGE, PALETTE(0)),
+        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 2, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_PLAIN_ROW_64(SPRITE_TRANS, 3, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 

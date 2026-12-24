@@ -2,4 +2,4 @@
 // Tables of the effect atomic between its code, pictures and models.
 #include "../magic/effect_data.h"
 
-MATRIX g_MagicIdentity = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicIdentity = {IDENTITY_ROTATION, {0, 0, 0}};

@@ -1,4 +1,4 @@
-// The three sparks of the hit of koudan1 and koudan2, which define PAGE and PALETTE.
+// The three sparks of the hit of koudan1 and koudan2.
 #ifndef RETAIL_MAGIC_SHOT_SPARK_ANIMS_H
 #define RETAIL_MAGIC_SHOT_SPARK_ANIMS_H
 

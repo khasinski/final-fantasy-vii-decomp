@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect odin1, after its pictures and models.
+// The descriptors and settings of the effect odin1, after its pictures and models.
 #define CAM_NO_PROJECTION
 #include "../magic/effect_data.h"
 #include "../magic/camera_script.h"
@@ -54,8 +54,8 @@ ModelRenderDesc g_MagicShell = {(s32*)&g_MagicShellModel, MODEL_NO_CULL | MODEL_
 ModelRenderDesc g_MagicCore = {
     (s32*)&g_MagicCoreModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicShellMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, -20000, 0}};
-MATRIX g_MagicCoreMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {-100, -19850, 0}};
+MATRIX g_MagicShellMatrix = {IDENTITY_ROTATION, {0, -20000, 0}};
+MATRIX g_MagicCoreMatrix = {IDENTITY_ROTATION, {-100, -19850, 0}};
 TILE g_MagicMorphFlash[2] = {
     {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, 320, 166},
     {PRIM_LENGTH(3), 64, 192, 255, PRIM_TILE, 0, 0, 320, 166},
@@ -92,7 +92,7 @@ ModelRenderDesc g_MagicSpearShine = {
     g_Odin1SpearShineModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicSpearMatrix = {{{0x1000, 0, 0}, {0, -0x1000, 0}, {0, 0, -0x1000}}, {0, 0, 0}};
-MATRIX g_MagicSpearOffset = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicSpearOffset = {IDENTITY_ROTATION, {0, 0, 0}};
 SVECTOR g_MagicSpearEnds[2] = {{0, -2515, 0}, {0, 2681, 0}};
 s32 g_MagicSpearTrailStep = 0;
 s32 g_MagicSpearHasTrail = 0;

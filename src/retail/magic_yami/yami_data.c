@@ -3,8 +3,6 @@
 #include "../magic/effect_data.h"
 #include "../magic/yami.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_YamiMissileModel[];
 extern s32 g_YamiMissileModel2[];
 extern s32 g_YamiMissileModel3[];

@@ -9,6 +9,6 @@ extern s32 g_BreakRingModel[];
 SVECTOR g_MagicWhirlRotation = {0, 0, 0};
 ModelRenderDesc g_MagicWhirl = {g_BreakWhirlModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicPillar = {g_BreakPillarModel, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicPillarMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
-MATRIX g_MagicRingMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};
+MATRIX g_MagicPillarMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
+MATRIX g_MagicRingMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 ModelRenderDesc g_MagicRing = {g_BreakRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

@@ -6,14 +6,13 @@
 #define NAME(name) g_Hikari2##name
 #endif
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 // g_MagicImpactExactFrameCount is its number of frames.
 SPRITE_ANIM(6) NAME(ImpactExactAnim) = {
     SPRITE_ANIM_MARK, 6, {
-        SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE, PALETTE(0)),
-        SPRITE_CELL(64, SPRITE_TRANS, 0, 1, PAGE, PALETTE(0)),
-        SPRITE_CELL(64, SPRITE_TRANS, 1, 1, PAGE, PALETTE(0)),
+        SPRITE_ROW_64(SPRITE_TRANS, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 0, 1, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(64, SPRITE_TRANS, 1, 1, TEXTURE_PAGE, PALETTE(0)),
     },
 };

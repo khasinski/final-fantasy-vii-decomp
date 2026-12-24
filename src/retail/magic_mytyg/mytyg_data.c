@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The animations, descriptors and settings of the effect mytyg, after its pictures and models.
+// The descriptor of the effect mytyg, after its pictures and models.
 #include "../magic/effect_data.h"
 
 BattleSpriteDesc g_MagicSpark = {

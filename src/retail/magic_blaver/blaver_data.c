@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect blaver, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 // g_MagicFlashFrames is its number of frames.
 static struct {
     s32 mark;

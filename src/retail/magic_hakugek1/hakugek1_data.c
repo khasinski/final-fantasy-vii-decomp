@@ -1,14 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 // The animations, descriptors and settings of the effect hakugek1, after its pictures and models.
 // hakugek2 has the same.
+#define PALETTE_ROW 481
 #include "../magic/effect_data.h"
 
 #ifndef MODEL // hakugek2 has models of its own
 #define MODEL(name) g_Hakugek1##name
 #endif
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 481 + (row))
 
 extern s32 MODEL(RingModel)[];
 

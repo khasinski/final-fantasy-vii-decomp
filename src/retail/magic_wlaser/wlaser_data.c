@@ -2,8 +2,6 @@
 // Animations, descriptors and settings of the effect wlaser.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 // g_MagicBeamFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_BeamAnim = {
     SPRITE_ANIM_MARK, 8, {

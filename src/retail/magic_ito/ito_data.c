@@ -3,8 +3,7 @@
 #include "../magic/effect_data.h"
 #include "../magic/ito.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
 extern SpriteAnim g_ItoWebAnim0;
 extern SpriteAnim g_ItoWebAnim1;
@@ -13,8 +12,8 @@ extern SpriteAnim g_ItoWebAnim2;
 // g_MagicSpitFrameCount is its number of frames.
 static SPRITE_ANIM(2) s_SpitAnim = {
     SPRITE_ANIM_MARK, 2, {
-        SPRITE_CELL(32, SPRITE_TRANS, 0, 0, PAGE, PALETTE(0)),
-        SPRITE_CELL(32, SPRITE_TRANS, 1, 0, PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 0, 0, TEXTURE_PAGE, PALETTE(0)),
+        SPRITE_CELL(32, SPRITE_TRANS, 1, 0, TEXTURE_PAGE, PALETTE(0)),
     },
 };
 

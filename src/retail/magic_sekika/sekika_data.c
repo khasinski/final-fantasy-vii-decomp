@@ -2,8 +2,6 @@
 // Animations, descriptors and settings of the effect sekika.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-
 extern s32 g_SekikaPulseModel[];
 extern s32 g_SekikaStatueModel[];
 extern s32 g_SekikaStatueModel2[];

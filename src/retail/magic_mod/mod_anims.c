@@ -1,8 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
-// Data of the effect mod between its pictures and models.
+// The animations of the effect mod, between its pictures and models.
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 
 SPRITE_ANIM(4) g_ModRingAnim0 = {
     SPRITE_ANIM_MARK, 4, {

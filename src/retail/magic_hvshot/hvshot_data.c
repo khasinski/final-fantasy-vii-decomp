@@ -4,7 +4,7 @@
 
 extern s32 g_HvshotChargeModel[];
 
-MATRIX g_MagicChargeMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, -180}};
+MATRIX g_MagicChargeMatrix = {IDENTITY_ROTATION, {0, 0, -180}};
 ModelRenderDesc g_MagicCharge = {g_HvshotChargeModel, 0, 0, 128, TPAGE(0, 0, 0, 0), 0};
 SVECTOR g_MagicChargeRotation1 = {0, 0, 0};
 SVECTOR g_MagicChargeRotation2 = {0, 0, 0};

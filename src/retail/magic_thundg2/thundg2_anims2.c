@@ -2,9 +2,6 @@
 // Animations of the effect thundg2.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 // g_MagicBoltSparkFrames is its number of frames.
 SPRITE_ANIM(7) g_Thundg2BoltSparkAnim = {
     SPRITE_ANIM_MARK, 7, {

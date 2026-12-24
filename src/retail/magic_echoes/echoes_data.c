@@ -3,9 +3,8 @@
 #include "../magic/effect_data.h"
 #include "../magic/puff_anim.h"
 
-#define PAGE TPAGE(0, 1, 768, 0)
-#define PALETTE(row) getClut(128, 480 + (row))
+#define TEXTURE_PAGE TPAGE(0, 1, 768, 0)
 
-PuffAnim g_MagicPuffFrames = PUFF_ANIM(0, PAGE, PALETTE(0));
+PuffAnim g_MagicPuffFrames = PUFF_ANIM(0, TEXTURE_PAGE, PALETTE(0));
 
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&g_MagicPuffFrames, {128, 128, 128, SPRITE_POLY_TRANS}};

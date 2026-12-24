@@ -1,9 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 // Animations of the effect siva.
+#define PALETTE_ROW 482
 #include "../magic/effect_data.h"
-
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 482 + (row))
 
 // g_MagicSparkleFrames is its number of frames.
 SPRITE_ANIM(8) g_SivaSparkleAnim = {

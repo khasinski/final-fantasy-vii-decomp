@@ -2,9 +2,6 @@
 // The animations, descriptors and settings of the effect koudan2, after its pictures and models.
 #include "../magic/effect_data.h"
 
-#define PAGE(blend, x, y) TPAGE(0, blend, x, y)
-#define PALETTE(row) getClut(128, 480 + (row))
-
 extern s32 g_Koudan2HitRingModel[];
 
 #define SHOT_TEXELS(size, n) SPRITE_CELL_TEXELS(size, n)
