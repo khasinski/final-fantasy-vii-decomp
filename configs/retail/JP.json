@@ -7651,6 +7651,12 @@
         "g_SubPlayer": "0x800ae014"
       }
     },
+    "src/retail/submar/sea_split.c": {
+      "size": 1612,
+      "addresses": {
+        ".text": "0x800ac434"
+      }
+    },
     "src/retail/submar/torpedo_fire.c": {
       "size": 876,
       "addresses": {
