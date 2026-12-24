@@ -146,8 +146,10 @@ void MagicDrawFlash(void) {
 void MagicUpdateCannon(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    SVECTOR unused[3]; // the original reserves this space
-    MATRIX unusedMatrix; // the original reserves this space
+    SVECTOR rotation; // unused, like the three below: left over, MagicUpdatePath in mizu.c has them for its stream
+    SVECTOR speed;
+    SVECTOR path;
+    MATRIX matrix;
     s16 i;
 
     if (g_BattlePaused) {

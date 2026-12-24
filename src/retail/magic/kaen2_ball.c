@@ -12,7 +12,7 @@ void MagicDrawBall(void) {
     MATRIX facing;
     MATRIX matrix;
     MATRIX view;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR offset; // unused: left over, MagicDrawBeam in tail_beam.c gets `direction` from it
 
     BattleMatrixFromDirection(&effect->velocity, &facing);
     RotMatrixYXZ(&g_MagicBallRotation, &matrix);

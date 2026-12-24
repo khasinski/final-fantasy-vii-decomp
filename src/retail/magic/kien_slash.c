@@ -8,7 +8,7 @@ extern MATRIX g_MagicSlashTurn;
 
 // Like a billboard, but turned in the world.
 MATRIX* MagicSetTurnedMatrix(SVECTOR* pos, SVECTOR rotation, s16 scale) {
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: left over, MagicSetTurnedMatrix in hari1000.c gets it from `pos`
     s32 flag;
 
     SetRotMatrix(&g_BattleWorldView.m);

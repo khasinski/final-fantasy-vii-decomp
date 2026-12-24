@@ -21,7 +21,9 @@ void MagicDrawBlast(void) {
     MATRIX matrix;
     MATRIX view;
     SVECTOR rotation;
-    SVECTOR unused[3]; // the original reserves this space
+    SVECTOR tail; // unused, like the two below: left over, MagicDrawMissile in missile_draw.c has them for its smoke
+    SVECTOR puff;
+    SVECTOR step;
     VECTOR scale;
     MagicBombEffect* effect = CURRENT_EFFECT;
 

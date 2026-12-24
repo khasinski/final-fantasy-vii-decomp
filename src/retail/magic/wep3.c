@@ -16,8 +16,9 @@ extern SVECTOR g_MagicTrailPoints[TRAIL_COUNT][TRAIL_POINTS];
 // The glow at the weapon when it fires
 void MagicDrawGlow(void) {
     MagicWeaponEffect* effect = CURRENT_EFFECT;
-    SVECTOR unused; // the original reserves this space
-    MATRIX unusedToo[2]; // the original reserves this space
+    SVECTOR rotation; // unused, like the two below: left over, MagicDrawRing in white_fang.c has them for its model
+    MATRIX world;
+    MATRIX view;
 
     BattleSetBillboardMatrix(&effect->pos, effect->size, -(effect->size >> 4));
     SCRATCH_MODEL->model = g_MagicGlowModel;

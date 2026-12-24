@@ -25,7 +25,7 @@ void MagicDrawPulse(void);
 // Declared to return a value, but never does; as a void function it does not match.
 s32 MagicDrawBeam(void) {
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX view; // unused: the view replaces the matrix in place
     SVECTOR rotation;
     SVECTOR swing;
     SVECTOR offset;

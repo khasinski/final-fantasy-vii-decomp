@@ -8,7 +8,8 @@ void MagicUpdateFang(void) {
     MagicFangEffect* effect = CURRENT_EFFECT;
     MagicFangEffect* child;
     SVECTOR pos;
-    SVECTOR unused[5]; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    MATRIX matrix;
     s32 angle;
     s16 side;
     s16 i;

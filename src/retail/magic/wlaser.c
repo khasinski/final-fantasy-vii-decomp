@@ -62,8 +62,9 @@ void MagicUpdateLaser(void) {
     MagicLaserEffect* effect = CURRENT_EFFECT;
     MagicLaserEffect* child;
     s16 i;
-    MATRIX unused; // the original reserves this space
-    VECTOR unused2; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
 
     if (g_BattlePaused) {
         return;

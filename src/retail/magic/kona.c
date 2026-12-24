@@ -169,9 +169,9 @@ void MagicUpdateThread(void) {
 void MagicUpdatePath(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;
     MagicPowderEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
     SVECTOR distance;
-    MATRIX unusedMatrix; // the original reserves this space
+    MATRIX matrix;
 
     if (g_BattlePaused) {
         return;

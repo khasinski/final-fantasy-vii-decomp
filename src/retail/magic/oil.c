@@ -50,9 +50,9 @@ void MagicDrawPuddle(void) {
 void MagicUpdatePath(void) {
     MagicJetEffect* effect = CURRENT_EFFECT;
     MagicJetEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in mizu.c turns its stream by them
     SVECTOR path;
-    MATRIX unusedMatrix; // the original reserves this space
+    MATRIX matrix;
     s16 length;
     s16 i;
 

@@ -187,7 +187,7 @@ void MagicDrawVolley(void) {
 void MagicUpdateThrow(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
 
     if (g_BattlePaused) {
@@ -205,7 +205,7 @@ void MagicUpdateThrow(void) {
 void MagicUpdateReturn(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
 
     if (g_BattlePaused) {
@@ -223,7 +223,7 @@ void MagicUpdateReturn(void) {
 void MagicUpdateRain(void) {
     MagicThrowEffect* effect = CURRENT_EFFECT;
     MagicThrowEffect* child;
-    VECTOR unused; // the original reserves this space
+    VECTOR direction; // unused: the throw keeps its direction in g_MagicThrowDirection
     s32 speed;
     s32 radius;
 

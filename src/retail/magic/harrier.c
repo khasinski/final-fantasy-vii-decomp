@@ -41,7 +41,7 @@ void MagicDrawBurst(void) {
 
 void MagicDrawShot(void) {
     MATRIX matrix;
-    MATRIX unused; // the original reserves this space
+    MATRIX view; // unused: the view replaces the matrix in place
     MagicBeamEffect* effect = CURRENT_EFFECT;
 
     RotMatrix(&g_MagicShotRotation, &matrix);
@@ -72,11 +72,11 @@ void MagicDrawShot(void) {
 void MagicUpdatePath(void) {
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns its seeds by them
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    MATRIX unused2; // the original reserves this space
+    MATRIX matrix;
     s32 flag;
     s16 i;
 

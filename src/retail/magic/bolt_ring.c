@@ -11,7 +11,7 @@ void MagicDrawBoltRing(void) {
     MagicBoltEffect* effect = CURRENT_EFFECT;
     MATRIX m;
     VECTOR scale;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused: left over, MagicDrawRock in bolt_rock.c turns its model by it
     s16 cell = effect->frame & 15;
     s32 frame = cell;
 

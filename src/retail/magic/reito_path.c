@@ -7,11 +7,11 @@
 void MagicUpdatePath(void) {
     MagicFreezeEffect* effect = CURRENT_EFFECT;
     MagicFreezeEffect* child;
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns its seeds by them
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    MATRIX unusedMatrix; // the original reserves this space
+    MATRIX matrix;
     long flag;
     s16 i;
 

@@ -8,11 +8,11 @@ extern u_long g_MagicRingTexture[];
 
 // Three rings leave the muzzle every frame and turn about each other. Puffs rise where they hit.
 void MagicUpdatePath(void) {
-    SVECTOR unused; // the original reserves this space
+    SVECTOR rotation; // unused, like `matrix`: left over, MagicUpdatePath in seed.c turns its seeds by them
     SVECTOR offset;
     SVECTOR velocity;
     SVECTOR muzzle;
-    VECTOR unused2[2]; // the original reserves this space
+    MATRIX matrix;
     s32 flag;
     MagicBeamEffect* effect = CURRENT_EFFECT;
     MagicBeamEffect* child;

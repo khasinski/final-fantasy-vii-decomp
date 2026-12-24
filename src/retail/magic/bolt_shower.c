@@ -108,7 +108,9 @@ void MagicUpdateBolt(void) {
     MagicRockEffect* rock;
     s32 i;
     s32 target;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
 
     if (g_BattlePaused) {
         return;

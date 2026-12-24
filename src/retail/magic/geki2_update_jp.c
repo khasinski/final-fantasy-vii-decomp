@@ -26,7 +26,9 @@ void MagicRandomOffset(s16 length, s16 spread, SVECTOR* offset);
 void MagicUpdateQuake(void) {
     MagicQuakeEffect* effect = CURRENT_EFFECT;
     MagicQuakeEffect* child;
-    SVECTOR unused[6]; // the original reserves this space
+    SVECTOR speed; // unused, like the two below: left over, MagicUpdateFlames in kaen2_ball.c throws flames with them
+    SVECTOR rotation;
+    MATRIX matrix;
     s16 stoneRadius;
     s16 radius;
     s16 angle;
