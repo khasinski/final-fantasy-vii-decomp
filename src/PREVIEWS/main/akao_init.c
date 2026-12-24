@@ -17,8 +17,8 @@ s16 g_AkaoVolMulMusicSlideSteps;
 s16 g_AkaoTempoMulMusicSlideSteps;
 s32 g_AkaoVolMulMusic;
 u16 g_AkaoReverbPan;
-u_long g_AkaoEffectsAll;
-u_long g_AkaoEffectsAllSeq;
+u16* g_AkaoEffectsAll;
+u8* g_AkaoEffectsAllSeq;
 s32 g_AkaoMutex;
 u16 g_AkaoReverbMul;
 u16 g_AkaoCdVolSlideSteps;
@@ -190,8 +190,8 @@ void AkaoLoadInstr2(u32* instrAll, u32* instrDat) {
 }
 
 void AkaoStart(u32* instrAll, u32* instrDat) {
-    g_AkaoEffectsAll = (u_long)g_AkaoEffectsBuffer;
-    g_AkaoEffectsAllSeq = (u_long)g_AkaoEffectsBuffer + 0x1000;
+    g_AkaoEffectsAll = (u16*)g_AkaoEffectsBuffer;
+    g_AkaoEffectsAllSeq = g_AkaoEffectsBuffer + AKAO_EFFECTS_SEQ;
     SpuInitMalloc(4, g_AkaoSpuMallocRec);
     SpuMallocWithStartAddr(AKAO_SPU_STREAM, AKAO_STREAM_BLOCK * 2);
     SpuSetTransferMode(SPU_TRANSFER_BY_DMA);
