@@ -1,18 +1,18 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "phoenix.h"
 
-extern SpriteRenderDesc g_MagicFlame;
+extern SpriteRenderDesc g_MagicBall;
 
 void MagicDrawSparkle(void);
 
-// The falling flame leaves three sparks every four frames.
-void MagicDrawFlame(void) {
+// The falling ball leaves three sparks every four frames.
+void MagicDrawBall(void) {
     MagicPhoenixEffect* effect = CURRENT_EFFECT;
     MagicPhoenixEffect* spark;
     s32 rate;
 
     MagicSetSpriteMatrix(&effect->pos, 0x400, 0);
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlame, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         for (rate = WITH_FRACTION(192, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
             spark = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];

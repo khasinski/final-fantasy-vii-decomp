@@ -7,19 +7,21 @@
 extern s32 g_PinkBeamModel[];
 extern s32 g_PinkRingModel[];
 
-static SPRITE_ANIM(1) s_SparkAnim = {
+// The "sparks" of pink_sparks.c are balls here, and bubbles in awa.
+static SPRITE_ANIM(1) s_BallAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -32, -32, 96, 0, TEXTURE_PAGE, PALETTE(4), 64, 64, 64, 64),
     },
 };
 
-static SPRITE_ANIM(1) s_DropAnim0 = {
+// The "drops" of pink_drop.c are glowing discs with a dark core, and hearts.
+static SPRITE_ANIM(1) s_DiscAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -24, -24, 0, 0, TEXTURE_PAGE, PALETTE(0), 48, 48, 48, 48),
     },
 };
 
-static SPRITE_ANIM(1) s_DropAnim1 = {
+static SPRITE_ANIM(1) s_HeartAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(SPRITE_TRANS, -24, -24, 48, 0, TEXTURE_PAGE, PALETTE(3), 48, 48, 48, 48),
     },
@@ -32,12 +34,12 @@ static SPRITE_ANIM(12) s_ImpactAnim = {
 
 s16 g_MagicDone = 0;
 SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_BallAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicBeamLevel = 0;
 VECTOR g_MagicBeamScale = {0x1A00, 0x1000, 0x1A00};
 ModelRenderDesc g_MagicBeam = {g_PinkBeamModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicDropSprite = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicDropFrames[2] = {(SpriteAnim*)&s_DropAnim0, (SpriteAnim*)&s_DropAnim1};
+SpriteAnim* g_MagicDropFrames[2] = {(SpriteAnim*)&s_DiscAnim, (SpriteAnim*)&s_HeartAnim};
 ModelRenderDesc g_MagicRing = {
     g_PinkRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0,
 };

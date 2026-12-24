@@ -4,14 +4,14 @@
 #define FLASH_FRAMES 100
 #define THREAD_FRAMES 32
 #define RING_FRAMES 30
-#define RING_SPAWN_FRAMES 20 // with new puffs
+#define RING_SPAWN_FRAMES 20 // with new sparkles
 #define RING_START 48
 #define HIT_FRAME 70
 #define ATTACK_FRAMES 80
 
 extern s16 g_MagicFlashLevel;
-extern SpriteRenderDesc g_MagicPuff;
-extern SpriteAnim* g_MagicPuffFrames[];
+extern SpriteRenderDesc g_MagicSparkle;
+extern SpriteAnim* g_MagicSparkleFrames[];
 extern ModelRenderDesc g_MagicRing;
 extern SVECTOR g_MagicRingRotation;
 extern s32 g_MagicOrbFrameCount; // of its animation
@@ -38,24 +38,24 @@ void MagicDrawFlash(void) {
 }
 
 // The first kind is larger and sinks.
-void MagicDrawPuff(void) {
+void MagicDrawSparkle(void) {
     MagicPowderEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->kind == 0 ? 0x3000 : 0x2000, 0);
-    g_MagicPuff.frameIndex = effect->frame;
-    g_MagicPuff.frames = g_MagicPuffFrames[effect->kind];
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicPuff, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicSparkle.frameIndex = effect->frame;
+    g_MagicSparkle.frames = g_MagicSparkleFrames[effect->kind];
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSparkle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->kind == 0) {
             effect->pos.vy += 20;
         }
-        if (++effect->frame == g_MagicPuffFrames[effect->kind]->frameCount) {
+        if (++effect->frame == g_MagicSparkleFrames[effect->kind]->frameCount) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// Widens while puffs appear in a circle around the target, lower and lower.
+// Widens while sparkles appear in a circle around the target, lower and lower.
 void MagicDrawRing(void) {
     MATRIX matrix;
     MATRIX turn;
@@ -85,7 +85,7 @@ void MagicDrawRing(void) {
         if (effect->frame < RING_SPAWN_FRAMES) {
             for (i = 0; i < 2; i++) {
                 angle = rand() % 4096;
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPuff)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSparkle)];
                 child->pos.vx = effect->pos.vx + ((rsin(angle) * 600) >> 12);
                 offset = rand();
                 height = (u16)effect->pos.vy + effect->frame * 50;

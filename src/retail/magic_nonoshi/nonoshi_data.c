@@ -10,8 +10,8 @@ extern s32 g_NonoshiLetterModel2[];
 extern s32 g_NonoshiLetterModel3[];
 extern s32 g_NonoshiLetterModel4[];
 
-// g_MagicSmokeFrames is its number of frames.
-static SPRITE_ANIM(8) s_SmokeAnim = {
+// g_MagicExplosionFrames is its number of frames.
+static SPRITE_ANIM(8) s_ExplosionAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_64(SPRITE_TRANS, 0, PAGE(1, 896, 0), getClut(128, 480)),
         SPRITE_ROW_64(SPRITE_TRANS, 1, PAGE(1, 896, 0), getClut(128, 480)),
@@ -32,7 +32,7 @@ static struct {
 
 s16 g_MagicLettersDone = 0;
 SpriteRenderDesc g_MagicBattleImpact = {(SpriteAnim*)&s_BattleImpactAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicExplosion = {(SpriteAnim*)&s_ExplosionAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicBlast = {g_NonoshiBlastModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicBlastAngles = {0, 0, 0};
 ModelRenderDesc g_MagicShards = {g_NonoshiShardsModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};

@@ -20,7 +20,7 @@ extern s32 g_MagicStormVeilModel[];
     SetRotMatrix(&view);                                                                                               \
     SetTransMatrix(&view)
 
-// Dust and rocks fly from the turning storm towards the targets.
+// Red balls and rocks fly from the turning storm towards the targets.
 void MagicDrawStorm(void) {
     SVECTOR rotation;
     SVECTOR offset;
@@ -60,7 +60,7 @@ void MagicDrawStorm(void) {
             g_MagicStormLevel--;
         }
         if (effect->frame % 2 == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDust)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;

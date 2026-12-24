@@ -5,7 +5,7 @@
 
 #define TEXTURE_PAGE TPAGE(0, 1, 960, 0)
 
-SPRITE_ANIM(1) g_PhoenixFlameAnim = {
+SPRITE_ANIM(1) g_PhoenixBallAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -24, -24, 0, 0, TEXTURE_PAGE, PALETTE(0), 64, 63, 64, 63),
     },
@@ -24,7 +24,7 @@ SPRITE_ANIM(8) g_MagicSparkleFrames = {
     },
 };
 
-SPRITE_ANIM(1) g_PhoenixWaveAnim = {
+SPRITE_ANIM(1) g_PhoenixLightAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_FRAME(0, -16, -16, 64, 0, TEXTURE_PAGE, PALETTE(2), 32, 31, 32, 31),
     },

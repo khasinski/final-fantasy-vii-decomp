@@ -5,12 +5,12 @@
 #define ORB_FLIGHT_FRAMES 20
 #define SWIRLS_END 50 // the orb fades from here on
 #define ORB_FADE_STEP 6
-#define SOULS_START 38
-#define SOULS_END 44
+#define BALLS_START 38
+#define BALLS_END 44
 
-#define SOUL_GROW_FRAMES 30
-#define SOUL_ARRIVE_FRAME 40
-#define SOUL_FRAMES 60
+#define BALL_GROW_FRAMES 30
+#define BALL_ARRIVE_FRAME 40
+#define BALL_FRAMES 60
 
 #define GLINTS_START 87
 #define HIT_FRAME 90
@@ -21,15 +21,15 @@
 #define DRAIN_SOUND 0x1F
 #endif
 
-extern SpriteRenderDesc g_MagicSoul;
-extern SpriteAnim g_MagicSoulAnimation;
+extern SpriteRenderDesc g_MagicBall;
+extern SpriteAnim g_MagicBallAnimation;
 
 extern s16 g_MagicOrbColor;
 extern VECTOR g_MagicOrbScale;
 extern ModelRenderDesc g_MagicOrb;
 
-// A soul leaves the orb for the caster and scatters into sparks and drops.
-void MagicDrawSoul(void) {
+// A ball leaves the orb for the caster and scatters into glints.
+void MagicDrawBall(void) {
     MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
     SVECTOR pos;
@@ -38,13 +38,13 @@ void MagicDrawSoul(void) {
     pos.vy = effect->pos.vy + ((rcos(effect->angle) * effect->radius) >> 12);
     pos.vz = effect->pos.vz;
     BattleSetBillboardMatrix(&pos, (s16)(effect->scale * 5 / effect->target), 0);
-    g_MagicSoul.frameIndex = effect->frame % g_MagicSoulAnimation.frameCount;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSoul, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBall.frameIndex = effect->frame % g_MagicBallAnimation.frameCount;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < SOUL_GROW_FRAMES) {
+        if (effect->frame < BALL_GROW_FRAMES) {
             effect->scale += 0xC0;
         }
-        if (effect->frame >= SOUL_GROW_FRAMES && effect->frame < SOUL_ARRIVE_FRAME) {
+        if (effect->frame >= BALL_GROW_FRAMES && effect->frame < BALL_ARRIVE_FRAME) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
@@ -56,7 +56,7 @@ void MagicDrawSoul(void) {
             child->pos.vy = effect->pos.vy + rand() % 800 - 400;
             child->pos.vz = effect->pos.vz + rand() % 800 - 400;
         }
-        if (effect->frame > SOUL_ARRIVE_FRAME) {
+        if (effect->frame > BALL_ARRIVE_FRAME) {
             effect->scale -= 0x100;
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDrop)];
             child->pos.vx = effect->pos.vx + rand() % 600 - 300;
@@ -65,13 +65,13 @@ void MagicDrawSoul(void) {
             child->angle = rand() & 1;
         }
         effect->frame++;
-        if (effect->frame == SOUL_FRAMES) {
+        if (effect->frame == BALL_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }
 }
 
-// The spinning orb over the target. It releases three souls.
+// The spinning orb over the target. It releases three balls.
 void MagicDrawOrb(void) {
     MATRIX world;
     MATRIX view;
@@ -112,8 +112,8 @@ void MagicDrawOrb(void) {
                 child->height = 1000;
             }
         }
-        if (effect->frame >= SOULS_START && effect->frame < SOULS_END && effect->frame % 2 == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSoul)];
+        if (effect->frame >= BALLS_START && effect->frame < BALLS_END && effect->frame % 2 == 0) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy - 500;
             child->pos.vz = effect->pos.vz;
@@ -122,7 +122,7 @@ void MagicDrawOrb(void) {
             child->velocity.vz = -effect->velocity.vz << 1;
             child->scale = 0x100;
             child->radius = child->height = 0;
-            child->target = (effect->frame - SOULS_START) / 2 + 5;
+            child->target = (effect->frame - BALLS_START) / 2 + 5;
         }
         if (effect->frame > SWIRLS_END) {
             g_MagicOrbColor -= ORB_FADE_STEP;

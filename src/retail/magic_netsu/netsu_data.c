@@ -19,8 +19,8 @@ extern s32 g_NetsuSwirlModel3[];
 extern s32 g_NetsuSwirlModel4[];
 extern s32 g_NetsuWaveModel[];
 
-// The "sparks" of heat_wave.c are pieces of stone. It takes one of the first 16, never the last four.
-static SPRITE_ANIM(20) s_SparkAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 960, 0), getClut(128, 484));
+// Pieces of stone. heat_wave.c takes one of the first 16, never the last four.
+static SPRITE_ANIM(20) s_StoneAnim = DEBRIS_ANIM(0, 4, 0, PAGE(1, 960, 0), getClut(128, 484));
 
 // g_MagicImpactFrameCount is its number of frames.
 static SPRITE_ANIM(8) s_ImpactAnim = {
@@ -61,6 +61,6 @@ SpriteRenderDesc g_MagicImpact = {(SpriteAnim*)&s_ImpactAnim, {128, 128, 128, SP
 VECTOR g_MagicSwirlScale = {0x1000, 0x1000, 0x1000};
 ModelRenderDesc g_MagicSwirl = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicSwirlModels[4] = {g_NetsuSwirlModel1, g_NetsuSwirlModel2, g_NetsuSwirlModel3, g_NetsuSwirlModel4};
-SpriteRenderDesc g_MagicSpark = {(SpriteAnim*)&s_SparkAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicStone = {(SpriteAnim*)&s_StoneAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicWave = {g_NetsuWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicWaveGlow = {(SpriteAnim*)&s_WaveGlowAnim, {128, 128, 128, SPRITE_POLY_TRANS}};

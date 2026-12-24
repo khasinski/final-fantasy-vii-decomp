@@ -5,7 +5,7 @@
 extern VECTOR g_MagicSwirlScale;
 extern ModelRenderDesc g_MagicSwirl;
 extern s32* g_MagicSwirlModels[];
-extern SpriteRenderDesc g_MagicSpark;
+extern SpriteRenderDesc g_MagicStone;
 extern ModelRenderDesc g_MagicWave;
 extern SpriteRenderDesc g_MagicWaveGlow;
 
@@ -55,13 +55,13 @@ void MagicDrawSwirl(void) {
     }
 }
 
-void MagicDrawSpark(void) {
+void MagicDrawStone(void) {
     MagicHeatEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, 0x2000, 0);
-    g_MagicSpark.frameIndex = effect->shape;
-    g_MagicSpark.color.r = g_MagicSpark.color.g = g_MagicSpark.color.b = 0x80 - effect->frame * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicSpark, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicStone.frameIndex = effect->shape;
+    g_MagicStone.color.r = g_MagicStone.color.g = g_MagicStone.color.b = 0x80 - effect->frame * 8;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicStone, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vy -= 300;
         if (++effect->frame == FLAME_FRAMES) {
@@ -70,7 +70,7 @@ void MagicDrawSpark(void) {
     }
 }
 
-// The wave that runs out over the ground. Sparks and flames rise along its edge.
+// The wave that runs out over the ground. Stones and flames rise along its edge.
 void MagicDrawWave(void) {
 #ifndef HEAT_GLOBAL_SCALE
     VECTOR scale;
@@ -80,7 +80,7 @@ void MagicDrawWave(void) {
     MATRIX world;
     MagicHeatEffect* effect = CURRENT_EFFECT;
     MagicHeatEffect* child;
-    s16 sparkRadius;
+    s16 stoneRadius;
     s16 radius;
     s16 angle;
     s16 i;
@@ -114,18 +114,18 @@ void MagicDrawWave(void) {
     g_MagicWaveGlow.color.r = g_MagicWaveGlow.color.g = g_MagicWaveGlow.color.b = 0x80 - effect->frame * 6;
     WAVE_GLOW_BUFFER = BattleSpriteAnimAdd(&g_MagicWaveGlow, g_cDb->ot, 12, WAVE_GLOW_BUFFER);
     if (!g_BattlePaused) {
-        sparkRadius = effect->frame * WAVE_SPEED;
+        stoneRadius = effect->frame * WAVE_SPEED;
         radius = effect->frame * WAVE_SPEED;
 #ifdef HEAT_GLOBAL_SCALE
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
 #endif
         for (i = 0; i < 2; i++) {
 #ifndef HEAT_GLOBAL_SCALE
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStone)];
 #endif
             angle = rand() % 4096;
-            child->pos.vx = (rcos(angle) * sparkRadius) >> 12;
-            child->pos.vz = (rsin(angle) * sparkRadius) >> 12;
+            child->pos.vx = (rcos(angle) * stoneRadius) >> 12;
+            child->pos.vz = (rsin(angle) * stoneRadius) >> 12;
             child->pos.vy = 0;
             child->shape = rand() % 16;
         }

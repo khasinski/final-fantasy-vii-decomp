@@ -20,7 +20,7 @@ extern s16 g_MagicDistance;
 
 void MagicDrawBolt(void);
 void MagicDrawStorm(void);
-void MagicDrawDust(void);
+void MagicDrawBall(void);
 void MagicDrawRock(void);
 
 #endif

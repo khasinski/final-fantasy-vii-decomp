@@ -72,13 +72,13 @@ static struct {
     },
 };
 
-static SPRITE_ANIM(1) s_FlareAnim = {
+static SPRITE_ANIM(1) s_CircleAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 2, 1, TEXTURE_PAGE, PALETTE(5)),
     },
 };
 
-static SPRITE_ANIM(1) s_DustAnim = {
+static SPRITE_ANIM(1) s_BallAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 2, 0, TEXTURE_PAGE, PALETTE(2)),
     },
@@ -131,7 +131,7 @@ VECTOR g_MagicBoltScale = {0x1000, 0x1000, 0x1000};
 static u16 s_BoltOrder0[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 15, 16};
 static u16 s_BoltOrder1[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
 u16* g_MagicBoltOrder[2] = {s_BoltOrder0, s_BoltOrder1};
-SpriteRenderDesc g_MagicDust = {(SpriteAnim*)&s_DustAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicBall = {(SpriteAnim*)&s_BallAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicRing = {g_QuasarRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicRock = {0, 0, 0, 128, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicRockModels[6] = {
@@ -144,8 +144,8 @@ s32* g_MagicStormModels[10] = {
     g_QuasarStormModel, g_QuasarStormModel2, g_QuasarStormModel3, g_QuasarStormModel4, g_QuasarStormModel5,
     g_QuasarStormModel6, g_QuasarStormModel7, g_QuasarStormModel8, g_QuasarStormModel9, g_QuasarStormModel10,
 };
-SpriteRenderDesc g_MagicFlare = {(SpriteAnim*)&s_FlareAnim, {128, 128, 128, SPRITE_POLY}};
-s16 g_MagicFlareLevel = 16;
+SpriteRenderDesc g_MagicCircle = {(SpriteAnim*)&s_CircleAnim, {128, 128, 128, SPRITE_POLY}};
+s16 g_MagicCircleLevel = 16;
 SpriteRenderDesc g_MagicOrb = {(SpriteAnim*)&s_OrbAnim, {128, 128, 128, SPRITE_POLY}};
 s16 g_MagicOrbFrame = 0;
 s16 g_MagicOrbLevel = 16;

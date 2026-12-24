@@ -4,8 +4,8 @@
 #include "effect.h"
 #include "view.h"
 
-// Phoenix: a flame falls and waves run over the ground, pillars of fire bring the bird up, it bursts into sparks, and
-// a second bird passes through the sky over the targets.
+// Phoenix: a golden ball falls and waves run over the ground, pillars of fire bring the bird up, it bursts into sparks,
+// and a second bird passes through the sky over the targets.
 
 // The slot of all tasks: models, sprites and the sequence.
 typedef struct {

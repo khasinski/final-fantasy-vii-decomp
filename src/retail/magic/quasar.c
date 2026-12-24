@@ -6,7 +6,7 @@ extern SpriteAnim g_MagicThinBoltFrames;
 extern SpriteRenderDesc g_MagicBolt;
 extern VECTOR g_MagicBoltScale;
 extern u16* g_MagicBoltOrder[2];
-extern SpriteRenderDesc g_MagicDust;
+extern SpriteRenderDesc g_MagicBall;
 extern VECTOR g_MagicRingScale;
 extern ModelRenderDesc g_MagicRing;
 extern VECTOR g_MagicRockScale;
@@ -51,13 +51,13 @@ void MagicDrawBolt(void) {
     }
 }
 
-void MagicDrawDust(void) {
+void MagicDrawBall(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
     s16 level = effect->frame >= 7 ? 15 - effect->frame : 8;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicDust.color.r = g_MagicDust.color.g = g_MagicDust.color.b = level << 4;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicDust, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicBall.color.r = g_MagicBall.color.g = g_MagicBall.color.b = level << 4;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicBall, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->pos.vx += effect->velocity.vx;
         effect->pos.vy += effect->velocity.vy;

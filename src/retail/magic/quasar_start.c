@@ -1,23 +1,23 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "quasar.h"
 
-extern SpriteRenderDesc g_MagicFlare;
-extern s16 g_MagicFlareLevel;
+extern SpriteRenderDesc g_MagicCircle;
+extern s16 g_MagicCircleLevel;
 extern SpriteRenderDesc g_MagicOrb;
 extern s16 g_MagicOrbFrame;
 extern s16 g_MagicOrbLevel;
 extern s16 g_MagicTargets;
 extern SVECTOR g_MagicTargetCenter;
 
-void MagicDrawFlare(void) {
+void MagicDrawCircle(void) {
     MagicQuasarEffect* effect = CURRENT_EFFECT;
 
     BattleSetBillboardMatrix(&effect->pos, effect->scale, 0);
-    g_MagicFlare.color.r = g_MagicFlare.color.g = g_MagicFlare.color.b = g_MagicFlareLevel * 8;
-    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicFlare, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicCircle.color.r = g_MagicCircle.color.g = g_MagicCircle.color.b = g_MagicCircleLevel * 8;
+    g_MagicPrimBuffer = BattleSpriteAnimAdd(&g_MagicCircle, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->scale += 0x800;
-        g_MagicFlareLevel--;
+        g_MagicCircleLevel--;
         if (++effect->frame == 16) {
             effect->startFrame = EFFECT_DONE;
         }
@@ -41,7 +41,7 @@ void MagicDrawOrb(void) {
         }
         if (effect->frame == 15) {
             g_MagicOrbFrame++;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCircle)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy;
             child->pos.vz = effect->pos.vz;
