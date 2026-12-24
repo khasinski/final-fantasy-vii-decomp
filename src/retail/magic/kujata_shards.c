@@ -18,9 +18,9 @@ typedef union {
 } ShardFacePtr;
 
 #define SHARD_WORK ((KujataShardFaceWork*)0x1F800300)
-#define SHARD_TRANSFORM ((MATRIX*)0x1F800328)
+#define SHARD_TRANSFORM ((MATRIX*)(SHARD_WORK + 1))
 
-#define SHARD_CODE (MODEL_FT3_CODE | 2)
+#define SHARD_CODE (MODEL_FT3_CODE | PRIM_TRANS)
 #define SHARD_ICE_CLUT getClut(128, 480)
 #define SHARD_ICE_TPAGE TPAGE(0, 1, 768, 0)
 #define SHARD_ICE_COLOR 0x808080
@@ -118,7 +118,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
         gte_stflg(&flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            poly->tag = 7 << 24;
+            poly->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
             addPrim(&ot[otz >> (14 - shift)], poly);
             gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
@@ -127,7 +127,7 @@ void* MagicAddGatheringShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void
             SET_SHARD_ICE_UV(poly, uv);
             poly++;
             if (fade != 0) {
-                poly->tag = 7 << 24;
+                poly->tag = PRIM_LENGTH(7);
                 addPrim(&ot[otz >> (14 - shift)], poly);
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 poly->tpage = tpage;
@@ -190,7 +190,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
         gte_stflg(&flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            poly->tag = 7 << 24;
+            poly->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
             addPrim(&ot[otz >> (14 - shift)], poly);
             gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
@@ -199,7 +199,7 @@ void* MagicAddBurstingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
             SET_SHARD_MODEL_UV(poly, face.shard);
             poly++;
             if (fade != 0) {
-                poly->tag = 7 << 24;
+                poly->tag = PRIM_LENGTH(7);
                 addPrim(&ot[otz >> (14 - shift)], poly);
                 gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);
                 poly->tpage = SHARD_ICE_TPAGE;
@@ -260,7 +260,7 @@ void* MagicAddGlintingShards(ModelRenderDesc* desc, u_long* ot, s32 shift, void*
         gte_stflg(&flag);
         if (!(flag & GTE_CLIP_FLAGS)) {
             gte_avsz3();
-            poly->tag = 7 << 24;
+            poly->tag = PRIM_LENGTH(7);
             gte_stotz(&otz);
             addPrim(&ot[otz >> (14 - shift)], poly);
             gte_stsxy3(&poly->x0, &poly->x1, &poly->x2);

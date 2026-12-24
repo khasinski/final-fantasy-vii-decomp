@@ -3,7 +3,7 @@
 
 extern s32 g_MagicData[];
 
-u8* MagicStart(s32 targets, s32 caster) {
+s32* MagicStart(s32 targets, s32 caster) {
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicFlipPage);
     MagicAnimationRegister(targets, caster, 0, MagicSpawnCuts);

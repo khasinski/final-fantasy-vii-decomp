@@ -208,7 +208,7 @@ void MagicStartTunnelRays(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
 
     MagicSpawnTunnel(&g_MagicTunnelRays);
-    BattleEffectRegister(MagicEmitTunnelRays);
+    BattleEffectRegister(MagicEmitInwardRays);
     effect->startFrame = EFFECT_DONE;
 }
 
@@ -258,9 +258,9 @@ void MagicStartTunnelCore(void) {
     effect->startFrame = EFFECT_DONE;
 }
 
-void MagicStartInRays(void) {
+void MagicStartOutwardRays(void) {
     KnightTunnelEffect* effect = CURRENT_EFFECT;
 
-    BattleEffectRegister(MagicGatherTunnelRays);
+    BattleEffectRegister(MagicEmitOutwardRays);
     effect->startFrame = EFFECT_DONE;
 }

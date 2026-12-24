@@ -25,16 +25,16 @@ KnightShiftDesc g_MagicTunnelB = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODE
 KnightShiftDesc g_MagicTunnelC = {g_KnightsTunnelAModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 4096, TPAGE(0, 1, 0, 0),
     0, g_MagicTunnelOffsets};
 KnightTunnelWork* g_MagicTunnelWork = (KnightTunnelWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicOutRay = {
+ModelRenderDesc g_MagicInwardRay = {
     g_KnightsOutRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KnightSpinWork* g_MagicOutRayWork = (KnightSpinWork*)getScratchAddr(0);
-s32 g_MagicOutRayRest = 0;
-ModelRenderDesc g_MagicInRay = {
+KnightSpinWork* g_MagicInwardRayWork = (KnightSpinWork*)getScratchAddr(0);
+s32 g_MagicInwardRayRest = 0;
+ModelRenderDesc g_MagicOutwardRay = {
     g_KnightsOutRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KnightSpinWork* g_MagicInRayWork = (KnightSpinWork*)getScratchAddr(0);
-s32 g_MagicInRayRest = 0;
+KnightSpinWork* g_MagicOutwardRayWork = (KnightSpinWork*)getScratchAddr(0);
+s32 g_MagicOutwardRayRest = 0;
 KnightTile g_MagicMistTile = {
     0, 0, 0, 0, 0, 0, TILE_SIZE(256, 256), {128, 128, 128, PRIM_SPRT}, TPAGE(0, 1, 768, 0), getClut(128, 480),
 };

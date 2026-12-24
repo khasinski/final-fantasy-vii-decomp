@@ -97,6 +97,7 @@ void MagicDrawDebris(void) {
     }
 }
 
+// A bug of the original: `rate` never reaches one piece and the loop does not look at the sum, so no bit is ever made.
 void MagicSpawnDebris(void) {
     KnightDebrisEffect* effect = CURRENT_EFFECT;
     KnightDebrisEffect* debris;
@@ -104,7 +105,7 @@ void MagicSpawnDebris(void) {
     s32 rate;
     s32 angle;
     s32 radius;
-    s32 x;
+    s32 z;
 
     if (!g_BattlePaused) {
         frame = effect->frame;
@@ -126,9 +127,9 @@ void MagicSpawnDebris(void) {
             radius = (radius * GROUND_RADIUS) >> 12;
             debris->pos.vx = (rsin(angle) * radius) >> 12;
             debris->pos.vy = MagicGetGroundHeight(radius);
-            x = (rcos(angle) * radius) >> 12;
+            z = (rcos(angle) * radius) >> 12;
             debris->vel.vx = (debris->pos.vx * 0x40) >> 12;
-            debris->pos.vz = x;
+            debris->pos.vz = z;
             debris->vel.vy = -(rand() % 100 + 200);
             debris->vel.vz = (debris->pos.vz * 0x40) >> 12;
             debris->u = ((effect->pos.vx + GROUND_RADIUS) * GROUND_TEXTURE_SIZE) / (GROUND_RADIUS * 2);

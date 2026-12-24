@@ -11,7 +11,7 @@
 #define GLINT_FRAME 25
 #define GATHER_FRAME 28
 #define RAIN_FRAME 40
-#define FIRST_HIT_FRAME 50 // then every third frame
+#define FIRST_HIT_FRAME 50 // from here one target is hit in every frame that three divides
 #define LIGHTEN_FRAME 67
 #define ATTACK_FRAMES 75
 
@@ -99,14 +99,14 @@ void MagicDrawRing(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicRingModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 128;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 8) {
         SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
@@ -139,14 +139,14 @@ void MagicDrawBackRing(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicBackRingModel;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->color = 128;
     SCRATCH_MODEL->uvOffset = 0;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 8) {
         SCRATCH_MODEL->color = 128 - (effect->frame - 8) * 16;
@@ -179,7 +179,7 @@ void MagicDrawShock(void) {
     matrix.t[2] = effect->pos.vz;
     scale.vx = scale.vy = scale.vz = effect->size;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicShockModel;
@@ -252,7 +252,7 @@ void MagicDrawPillar(void) {
     scale.vx = scale.vz = effect->width;
     scale.vy = effect->height;
     ScaleMatrix(&matrix, &scale);
-    CompMatrix(&g_BattleWorldView, &matrix, &matrix);
+    CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SCRATCH_MODEL->model = g_MagicPillarModel;
@@ -260,7 +260,7 @@ void MagicDrawPillar(void) {
     SCRATCH_MODEL->uvOffset = 0;
     level = 128;
     SCRATCH_MODEL->color = level;
-    SCRATCH_MODEL->tpage = 0x20;
+    SCRATCH_MODEL->tpage = BLEND_ADD;
     SCRATCH_MODEL->clut = 0;
     if (effect->frame >= 12) {
         SCRATCH_MODEL->color = level - (effect->frame - 12) * 16;

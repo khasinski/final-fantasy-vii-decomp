@@ -26,15 +26,15 @@ void MagicDrawGlow(void) {
     s32 i;
 
     if (effect->frame < 8) {
-        g_MagicGlow.color.cd = 0x2E; // POLY_FT4, semi-transparent
+        g_MagicGlow.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         translucent = 1;
         level = effect->frame * 16;
     } else if (effect->frame >= GLOW_FADE_FRAME) {
-        g_MagicGlow.color.cd = 0x2E; // POLY_FT4, semi-transparent
+        g_MagicGlow.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         translucent = 1;
         level = 0x80 - (effect->frame - GLOW_FADE_FRAME) * 16;
     } else {
-        g_MagicGlow.color.cd = 0x2C; // POLY_FT4
+        g_MagicGlow.color.cd = PRIM_POLY_FT4;
         translucent = 0;
         level = 0x80;
     }
@@ -75,15 +75,15 @@ void MagicDrawKiss(void) {
         MagicTrailPush(trail, &points[trail->write]);
     }
     if (effect->frame < 6) {
-        g_MagicKiss.color.cd = 0x2E; // POLY_FT4, semi-transparent
+        g_MagicKiss.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         n = 1;
         level = effect->frame * 21;
     } else if (effect->frame >= 14) {
-        g_MagicKiss.color.cd = 0x2E; // POLY_FT4, semi-transparent
+        g_MagicKiss.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
         n = 1;
         level = 0x80 - (effect->frame - 14) * 21;
     } else {
-        g_MagicKiss.color.cd = 0x2C; // POLY_FT4
+        g_MagicKiss.color.cd = PRIM_POLY_FT4;
         n = 0;
         level = 0x80;
     }

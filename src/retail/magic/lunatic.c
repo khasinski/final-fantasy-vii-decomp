@@ -153,7 +153,7 @@ void MagicDrawInnerRing(void) {
     SCRATCH_MODEL->clut = 0;
     picture &= 3;
     SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
-    SCRATCH_MODEL->tpage = (picture >> 1) | 0x20;
+    SCRATCH_MODEL->tpage = (picture >> 1) | BLEND_ADD;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
     } else if (effect->frame >= RING_FADE_FRAME) {
@@ -196,7 +196,7 @@ void MagicDrawOuterRing(void) {
     SCRATCH_MODEL->clut = 0;
     picture += 2;
     SCRATCH_MODEL->uvOffset = (picture & 1) << 7;
-    SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | 0x20;
+    SCRATCH_MODEL->tpage = ((picture & 2) >> 1) | BLEND_ADD;
     if (effect->frame < 8) {
         SCRATCH_MODEL->color = effect->frame * 16;
     } else if (effect->frame >= RING_FADE_FRAME) {

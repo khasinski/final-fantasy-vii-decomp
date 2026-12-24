@@ -234,7 +234,7 @@ void MagicUpdateKnights(void) {
                 LOAD_KNIGHT(11);
             }
             if (frame == 0) {
-                BattleEffectRegister(MagicStartInRays);
+                BattleEffectRegister(MagicStartOutwardRays);
             }
         } else if ((frame -= 57) < 0) {
         } else if ((frame -= 0) < 10) {

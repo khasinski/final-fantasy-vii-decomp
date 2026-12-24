@@ -139,7 +139,7 @@ void MagicDrawArc(void) {
     WORK->matrix.t[1] = g_MagicSource->vy;
     WORK->matrix.t[2] = g_MagicSource->vz;
     CompMatrix(&g_MagicScene, &WORK->matrix, &WORK->matrix);
-    CompMatrix(&g_BattleWorldView, &WORK->matrix, &WORK->matrix);
+    CompMatrix(&g_BattleWorldView.m, &WORK->matrix, &WORK->matrix);
     BattleMatrixOrthonormalize(&WORK->matrix);
     ScaleMatrix(&WORK->matrix, &g_MagicArcScale);
     SetRotMatrix(&WORK->matrix);
@@ -218,7 +218,7 @@ void MagicDrawStone(void) {
     matrix->t[1] = effect->pos.vy;
     matrix->t[2] = effect->pos.vz;
     CompMatrix(&g_MagicScene, matrix, matrix);
-    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicStone, g_cDb->ot, 12, g_BattlePrim);
@@ -279,7 +279,7 @@ void MagicUpdateGround(void) {
     s32 i;
 
     CompMatrix(&g_MagicScene, &g_MagicGroundMatrix, &WORK->matrix);
-    CompMatrix(&g_BattleWorldView, &WORK->matrix, &WORK->matrix);
+    CompMatrix(&g_BattleWorldView.m, &WORK->matrix, &WORK->matrix);
     SetRotMatrix(&WORK->matrix);
     SetTransMatrix(&WORK->matrix);
     g_BattlePrim = BattleModelAddPrims(&g_MagicGround, g_cDb->ot, 12, g_BattlePrim);
@@ -355,7 +355,7 @@ void MagicAddDisc(s32 color) {
     poly = g_BattlePrim;
     for (i = 0; i < DISC_SEGMENTS; i++, poly++) {
         angle += 0x1000 / DISC_SEGMENTS;
-        poly->tag = 6 << 24;
+        poly->tag = PRIM_LENGTH(6);
         *(s32*)&poly->r0 = color;
         *(s32*)&poly->r1 = *(s32*)&poly->r2 = 0;
         *(s32*)&poly->x0 = *middle;
@@ -444,7 +444,7 @@ void MagicDrawCorona(void) {
     matrix->t[1] = g_MagicSource->vy;
     matrix->t[2] = g_MagicSource->vz;
     CompMatrix(&g_MagicScene, matrix, matrix);
-    CompMatrix(&g_BattleWorldView, matrix, matrix);
+    CompMatrix(&g_BattleWorldView.m, matrix, matrix);
     BattleMatrixOrthonormalize(matrix);
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
@@ -553,7 +553,7 @@ void MagicFollowStaff(void) {
     MATRIX matrix;
     s32 flag;
 
-    BattleComputeRelativeMatrix(&g_BattleWorldView, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
+    BattleComputeRelativeMatrix(&g_BattleWorldView.m, &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[STAFF_PART].m,
                                 &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);

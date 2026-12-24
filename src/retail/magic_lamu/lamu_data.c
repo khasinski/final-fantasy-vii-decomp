@@ -6,7 +6,7 @@
 #include "../magic/camera_script.h"
 #include "../magic/lamu.h"
 
-extern SVECTOR g_LamuStaffVertex[];
+extern SVECTOR g_LamuGroundVertex[];
 extern SpriteAnim g_LamuArcAnim;
 extern s32 g_LamuStoneModel[];
 extern SpriteAnim g_MagicSparkFrames;
@@ -19,8 +19,8 @@ extern SpriteAnim g_MagicOrbFrames;
 extern SpriteAnim g_MagicFlashFrames;
 
 SVECTOR g_MagicSceneRotation = {0, 0, 0};
-// A corner of the ground
-SVECTOR* g_MagicSource = g_LamuStaffVertex;
+// Corner 27 of g_LamuGroundModel; later g_MagicStaff
+SVECTOR* g_MagicSource = g_LamuGroundVertex;
 SVECTOR g_MagicStaff = {0, -6500, 0};
 s16 g_MagicCameraScript1[] = {
     CAM_SET_POS(CAM_EYE, -12000, -1000, 5000),
