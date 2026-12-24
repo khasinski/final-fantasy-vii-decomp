@@ -18,7 +18,7 @@ extern MATRIX g_MagicBeamView;
 
 // A white line shoots from its start (pos) to its end (velocity): the head arrives first, then the tail follows.
 void MagicDrawLine(void) {
-    MagicSpriteEffect* effect = CURRENT_EFFECT;
+    MagicCatastroEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t;
     LINE_F2* line;
