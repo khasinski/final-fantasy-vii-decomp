@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_CONFU_H
 
 #include "effect.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 // Confu: a big hammer-headed doll walks up to a single target and hits it, or stars circle over the whole group.
 typedef struct {
@@ -59,11 +61,9 @@ extern SpriteRenderDesc g_MagicDust;
 extern SpriteRenderDesc g_MagicStar;
 extern SpriteRenderDesc g_MagicOrbitStar;
 extern SpriteRenderDesc g_MagicFallingStar;
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicSide;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicTargetHead;
 extern SVECTOR g_MagicSwing; // how the hit throws the doll back
 extern s32 g_MagicHopSpeed;

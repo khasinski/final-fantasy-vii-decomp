@@ -1,5 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hmoon.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 #define SWIM_IN_FRAMES 13
 #define SWIM_OUT 49 // the frame in which the moon starts to swim out
@@ -13,9 +15,7 @@
 #define MAX_CASTER_RADIUS 1900
 
 extern SpriteRenderDesc g_MagicDust;
-extern VECTOR g_MagicForward;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern VECTOR g_MagicToCamera;
 extern MATRIX g_MagicFacing;
 extern MagicMoonEffect* g_MagicPageTask;

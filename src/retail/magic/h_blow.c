@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 #define BLOW_FRAME 15 // the fist lands
 #define BLOW_END 60
@@ -61,7 +62,6 @@ extern MagicThrownWork* g_MagicThrownWork;
 
 void BattleModelDeactivate(u8 actor);
 
-extern s32 g_MagicCaster;
 extern MATRIX g_MagicMatrix;
 extern SVECTOR* g_MagicCasterPos;
 extern s16 g_BattleKilledTargetMask;

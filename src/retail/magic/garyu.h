@@ -3,6 +3,7 @@
 
 #include "effect.h"
 #include "geometry.h"
+#include "attack_target.h"
 
 // A light at the caster's weapon lets a tornado loose. It runs to the targets, lifts them and drops them again.
 
@@ -109,7 +110,6 @@ typedef struct {
 extern MagicTornadoEffect g_BattleEffectSlots[];
 extern MagicTornadoEffect g_BattleDetachedSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern s32 g_MagicTornadoFlags;
 extern SVECTOR g_MagicCasterPos;  // pad: the caster's radius
 extern SVECTOR g_MagicTornadoPos; // pad: its radius

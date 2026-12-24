@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 // The card's trick: diamonds spray out of the target and bounce over the ground among sparkles.
 typedef struct {
@@ -23,7 +24,6 @@ typedef struct {
 #define TRICK_FRAMES 40
 
 extern MagicGemEffect g_BattleEffectSlots[];
-extern s32 g_MagicFirstTarget;
 extern s32 g_MagicGemModel[];
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteRenderDesc g_MagicBurst;

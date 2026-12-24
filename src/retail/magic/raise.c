@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 // Death, Raise, Arise, Angel Whisper and the enemy version of Raise. The spell brings a model along: the reaper of
 // Death or the angel of the others.
@@ -55,7 +56,6 @@ extern SpriteRenderDesc g_MagicFeather;
 extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
-extern s32 g_MagicCaster;
 extern s32 g_MagicVariant; // 1: the smoke has another colour and the angel comes from above
 extern MagicSavedLook g_MagicSavedLooks[10];
 

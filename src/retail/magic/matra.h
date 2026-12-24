@@ -3,6 +3,8 @@
 
 #include "effect.h"
 #include <psxsdk/inline_c.h>
+#include "attack_target.h"
+#include "geometry.h"
 
 // Matra Magic: a swarm of missiles that leave one after another, spread out and home in.
 #ifndef MISSILE_COUNT
@@ -100,11 +102,9 @@ typedef struct {
 
 extern MagicMatraEffect g_BattleEffectSlots[];
 extern s32 g_MagicMissileModel[];
-extern VECTOR g_MagicForward;
 extern VECTOR g_MagicCasterForward;
 extern SpriteRenderDesc g_MagicBlast;
 extern s32 g_MagicTargetCount;
-extern s32 g_MagicCaster;
 extern s32 g_MagicEndFrame;
 extern SVECTOR g_MagicOrigin;
 extern s16 g_MagicOriginSize;

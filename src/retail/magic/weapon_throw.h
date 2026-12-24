@@ -2,6 +2,8 @@
 #define RETAIL_MAGIC_WEAPON_THROW_H
 
 #include "effect.h"
+#include "attack_target.h"
+#include "geometry.h"
 
 // Weapons that are thrown at one target (wpba, wpbi, wpcu, wpea, wpke, wpsi, wpyu).
 typedef struct {
@@ -23,9 +25,6 @@ typedef struct {
 #define THROW_FRAMES 30
 
 extern MagicThrowEffect g_BattleEffectSlots[];
-extern VECTOR g_MagicForward;
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
 extern s32* g_MagicWeaponResource;
 extern s32 g_MagicWeaponVariant;
 extern SVECTOR g_MagicTargetPos;

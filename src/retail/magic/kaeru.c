@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kaeru.h"
+#include "geometry.h"
 
 #define PUFFS_START 18
 #define PUFFS_END 54
@@ -10,7 +11,6 @@
 
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicStar;
-extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicPuffs[PUFF_COUNT]; // pad: the scale
 extern MATRIX g_MagicFacing;
 

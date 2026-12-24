@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 // The flames of heatbu; magikal.c makes the stars of magikal out of the same code.
 #ifndef BREATH_SOUND
@@ -46,7 +47,6 @@ typedef struct {
 extern MagicPuffEffect g_BattleEffectSlots[];
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicMouth;
 extern MagicPuffEffect* g_MagicPageTask;
 

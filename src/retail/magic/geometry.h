@@ -4,6 +4,9 @@
 #include <common.h>
 #include <libgte.h>
 
+// Where the models of thrown and shot things point before MagicGetRotationAxis turns them
+extern VECTOR g_MagicForward;
+
 // The way from b to the point at the given distance from a, on the line through both
 void MagicExtendLine(SVECTOR* a, SVECTOR* b, s32 distance, SVECTOR* out);
 // The distance to the plane through "origin" along the negative Y axis

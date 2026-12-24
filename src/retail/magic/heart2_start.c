@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "heart2.h"
+#include "attack_target.h"
 
 #define START_DELAY 90
 #define SPARKLE_SPAWN_FRAMES 30
@@ -8,8 +9,6 @@
 #define SCALED_FROM(size) (g_MagicGroundScale * (size) / 9472) // the sizes belong to a ground scale of 9472
 
 extern s32 g_MagicTargetMask;
-extern s32 g_MagicCaster;
-extern s32 g_MagicFirstTarget;
 extern s16 g_BattleHitTargetMask;
 extern s32 g_MagicRadius;
 extern s32 g_MagicSparkleMinScale;

@@ -2,6 +2,7 @@
 #define RETAIL_MAGIC_LGIRL_H
 
 #include "effect.h"
+#include "attack_target.h"
 #define TRAIL_CAPACITY 8
 #include "trail.h"
 
@@ -33,7 +34,6 @@ extern MagicGirlEffect g_BattleEffectSlots[];
 extern MagicPicture g_MagicPicture;
 extern MagicTrail g_MagicTrails[]; // of a kiss: the copies behind it
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicSourcePos;
 
 void MagicDrawGlow(void);

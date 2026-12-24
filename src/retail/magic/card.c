@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 
 #include "effect.h"
+#include "attack_target.h"
 
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];
@@ -8,8 +9,6 @@ extern s32* g_MagicPageTask;
 #ifndef MAGIC_WEAPON
 #endif
 extern s32 g_MagicTargetMask;
-extern s32 g_MagicFirstTarget;
-extern s32 g_MagicCaster;
 
 void MagicStart(s32 targetMask, s32 caster) {
     s32 i;

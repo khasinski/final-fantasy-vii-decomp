@@ -2,6 +2,7 @@
 #define MAGIC_SPARK_H
 
 #include "effect.h"
+#include "attack_target.h"
 
 typedef struct {
     s16 startFrame;
@@ -24,7 +25,6 @@ typedef struct {
 
 extern MagicSparkEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCasterPos; // pad: its radius
 
 void MagicDrawFlash(void);

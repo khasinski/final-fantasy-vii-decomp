@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "attack_target.h"
 
 typedef struct {
     s16 startFrame;
@@ -15,7 +16,6 @@ typedef struct {
 #define ATTACK_FRAMES 50
 
 extern MagicJokerEffect g_BattleEffectSlots[];
-extern s32 g_MagicFirstTarget;
 
 // The effect model appears at the target.
 void MagicUpdateJoker(void) {

@@ -3,6 +3,8 @@
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
+#include "attack_target.h"
+#include "geometry.h"
 
 // Four rings leave the caster, hang swaying around the targets, then grow and fade away.
 typedef struct {
@@ -65,9 +67,7 @@ extern MagicRingEffect g_BattleEffectSlots[];
 extern s32 g_MagicSparkModel[];
 extern s32 g_MagicSparkSizes[];
 extern s32 g_MagicRingModel[];
-extern VECTOR g_MagicForward;
 extern s32 g_MagicTargets;
-extern s32 g_MagicCaster;
 extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicRingCount;
 extern SVECTOR g_MagicRingTilts[16];

@@ -1,11 +1,11 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "lv4jibak.h"
+#include "geometry.h"
 
 #define TARGET_MAX_RADIUS 1266
 #define ARC_MAX_PIECES 32
 #include <psxsdk/inline_c.h>
 
-extern VECTOR g_MagicForward;
 extern SVECTOR g_MagicCasterPos; // pad: set once it is known
 extern s32 g_MagicArcCount;
 extern MagicArcEffect* g_MagicPageTask;

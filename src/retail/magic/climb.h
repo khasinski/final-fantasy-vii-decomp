@@ -3,6 +3,7 @@
 
 #include "weapon_model.h"
 #include "geometry.h"
+#include "attack_target.h"
 
 // The two ends of the blade at one moment.
 typedef struct {
@@ -21,7 +22,6 @@ typedef struct {
 } MagicClimbEffect;
 
 extern MagicClimbEffect g_BattleEffectSlots[];
-extern s32 g_MagicCaster;
 extern s32 g_MagicTargets;
 
 void MagicDrawTrail(void);
