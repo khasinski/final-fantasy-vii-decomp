@@ -63,7 +63,7 @@ typedef struct {
 } GpuLastCb;
 
 static u_long g_GpuClearEnv[8];
-static u_long g_GpuClearEnv2[8];
+static u_long g_GpuRestoreEnv[8];
 static u_char ctlbuf[0x100];
 /* COMMON symbol in SYS.OBJ (0x8009ad40 in USA); -fno-common would place a definition in .bss. */
 extern volatile GpuQueEntry _que[64];
@@ -598,7 +598,7 @@ int _clr(RECT* rect, u32 color) {
     limitRangeV(rect->h, 0, *(volatile short*)&info.h - 1);
 
     if ((rect->x & 0x3f) != 0 || (rect->w & 0x3f) != 0) {
-        g_GpuClearEnv[0] = ((u_long)g_GpuClearEnv2 & 0x00ffffff) | 0x07000000;
+        g_GpuClearEnv[0] = ((u_long)g_GpuRestoreEnv & 0x00ffffff) | 0x07000000;
         g_GpuClearEnv[1] = 0xe3000000;
         g_GpuClearEnv[2] = 0xe4ffffff;
         g_GpuClearEnv[3] = 0xe5000000;
@@ -606,10 +606,10 @@ int _clr(RECT* rect, u32 color) {
         g_GpuClearEnv[5] = (color & 0x00ffffff) | 0x60000000;
         g_GpuClearEnv[6] = ((u_long*)rect)[0];
         g_GpuClearEnv[7] = ((u_long*)rect)[1];
-        g_GpuClearEnv2[0] = 0x03ffffff;
-        g_GpuClearEnv2[1] = _param(3) | 0xe3000000;
-        g_GpuClearEnv2[2] = _param(4) | 0xe4000000;
-        g_GpuClearEnv2[3] = _param(5) | 0xe5000000;
+        g_GpuRestoreEnv[0] = 0x03ffffff;
+        g_GpuRestoreEnv[1] = _param(3) | 0xe3000000;
+        g_GpuRestoreEnv[2] = _param(4) | 0xe4000000;
+        g_GpuRestoreEnv[3] = _param(5) | 0xe5000000;
     } else {
         g_GpuClearEnv[0] = 0x04ffffff;
         g_GpuClearEnv[1] = 0xe6000000;
