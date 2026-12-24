@@ -212,12 +212,7 @@ LimitGaugeColor g_LimitGaugeColors[8] = {
 MenuTable g_LimitMenuTables[10]; // by LimitMenuState
 s32 g_LimitPartySlot;
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
 void LIMTMENU_Init(void) {
     SysMenuSetCursorMovement(&g_LimitMenuTables[LIMIT_STATE_SET_LEVEL], 0, 0, 2, 2, 0, 0, 2, 2, 0, 0, 1, 1, 0);

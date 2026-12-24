@@ -1,0 +1,75 @@
+# Sony PSX SDK (PsyQ) Source Provenance
+
+This document records the origin and license status of C source files under
+`src/retail/main/psxsdk/` (and shared `src/*/main/psxsdk/` units referenced by
+retail builds).
+
+## Reference Projects
+
+| Project | Path / Upstream | License status |
+|---|---|---|
+| `psyz` | `psyz/decomp/src/` (PsyQ 4.0 decompilation) | **MIT License** (`psyz/decomp/LICENSE`; full text in `docs/licenses/psyz-decomp.txt`). |
+| `rage-racer-decomp` | `src/main/PAL/lib/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
+| `ridge-racer-type-4-decomp` | `src/main/PAL/psyq/` | No LICENSE file in repository. |
+| `parasite-eve-decomp` | `src/main/psyq/` | No open-source license selected (`LICENSE.md`: default copyright of authors). |
+
+No code is copied from `reference/ff7-decomp` (AGPL). Sony assembly modules
+(`2mbyte.obj`, BIOS stubs, GTE assembly objects) remain assembly and are not
+rewritten as C.
+
+## Files (`libc2`, `libgte`, `libpress`, `libgpu`)
+
+| File | Library / Object | Provenance |
+|---|---|---|
+| `src/retail/main/psxsdk/libc2/sprintf.c` | `libc2` / `SPRINTF.OBJ` | The file of the PREVIEWS demo in this repository, now shared |
+| `src/retail/main/psxsdk/libc2/memmove.c` | `libc2` / `MEMMOVE.OBJ` | Adapted from `rage-racer-decomp` (`src/main/PAL/lib/libc/memmove.c`) |
+| `src/retail/main/psxsdk/libgte/geo_00.c` | `libgte` / `GEO_00.OBJ` | `psyz` (`decomp/src/libgte/geo_00.c`) |
+| `src/retail/main/psxsdk/libgte/geo_01.c` | `libgte` / `GEO_01.OBJ` | `psyz` (`decomp/src/libgte/geo_01.c`) |
+| `src/retail/main/psxsdk/libgte/ratan.c` | `libgte` / `RATAN.OBJ` | `psyz` (`decomp/src/libgte/ratan.c`) |
+| `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | `parasite-eve-decomp` (`src/main/psyq/libgte/fog_02.c`) |
+| `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (100%) | `ridge-racer-type-4-decomp` (`src/main/PAL/psyq/libgte/gtecord.c`) |
+| `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
+| `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
+| `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |
+| `src/retail/main/psxsdk/libgpu/sys.c` | `libgpu` / `SYS.OBJ` (100%) | Adapted from `psyz` (`decomp/src/libgpu/sys.c`) and `rage-racer-decomp` (`src/main/PAL/lib/libgpu/`) |
+| `src/retail/main/psxsdk/libgpu/tmd.c` | `libgpu` / `TMD.OBJ` (100%) | `psyz` (`decomp/src/libgpu/tmd.c`) + `ReadTMD` & `unpack_packet` decompiled for FF7 |
+
+## Files (`libspu`, `libcd`, `libetc`, `libapi`, `libcard`)
+
+`psyz/decomp`, where most of these files come from, has a licence of its own: `decomp/LICENSE` is the MIT licence
+(Copyright (c) 2024 github.com/psyqz members, (c) 2025 github.com/xeeynamo/sotn-decomp contributors); its text is in
+[licenses/psyz-decomp.txt](licenses/psyz-decomp.txt).
+
+"Adapted" files were changed where the library of FF7 (3.6) differs from the one in `psyz` (4.0), and names were
+made readable. "Written here" files were made from the disassembly. For some of them the reconstruction of another
+project was read to understand the code; nothing was copied from a project without a licence.
+
+| File | Library / Object | Provenance |
+|---|---|---|
+| `libspu/spu.c` | `SPU.OBJ` | Adapted from `psyz`, with the function names of 3.6 |
+| `libspu/s_svva.c` | `S_SVVA.OBJ` | Written here |
+| `libspu/*.c` (all others), `libspu_private.h` | object of the same name; `s_m.c` and `s_rmp.c` are data | Adapted from `psyz` |
+| `libcd/bios.c` | `BIOS.OBJ` | `CD_vol`, `CD_flush`, `CD_initvol`, `CD_init`, `CD_initintr` and the tables adapted from `psyz`, the rest written here (read: `parasite-eve-decomp`) |
+| `libcd/c_015.c` | `C_015.OBJ` | Written here |
+| `libcd/*.c` (all others), `libcd_private.h`, `cd_registers.h` | object of the same name | Adapted from `psyz` |
+| `libetc/pad.c`, `libetc/vsync.c` | `PAD.OBJ`, `VSYNC.OBJ` | Adapted from `psyz` |
+| `libetc/intr.c` | `INTR.OBJ` | Adapted from `psyz`; `trapIntr` and `setIntr` written here (read: `parasite-eve-decomp`) |
+| `libetc/intr_vb.c`, `libetc/intr_dma.c`, `libetc/vmode.c` | `INTR_VB.OBJ`, `INTR_DMA.OBJ`, `VMODE.OBJ` | Written here (read: `parasite-eve-decomp`) |
+| `libapi/counter.c` | `COUNTER.OBJ` | Adapted from `psyz` |
+| `libcard/card.c`, `libcard/init.c` | `CARD.OBJ`, `INIT.OBJ` | Adapted from `psyz` |
+
+Paths are below `src/retail/main/psxsdk/`. Assembly of Sony, not in C: the calls of the BIOS (`A07`-`A91`, `C57`-`C173`,
+`L10`), 16 bytes each, and the corrections of the kernel in `libcard` (`PATCH.OBJ`, `END.OBJ`).
+
+## The demos
+
+`PREVIEWS` and `SAMPLER` link the same files; `configs/<VERSION>/main.yaml` lists them.
+
+- `PREVIEWS` has the library of the releases: every C file above that it contains matches without a change.
+- `SAMPLER` has an older one. The version string in its `intr.c` is `1.71 1995/08/29`; the other demo and the releases
+  have `1.73 1995/11/10`. Real differences are under `VERSION_SAMPLER` in `intr.c`, `pad.c`, `cdread.c`, `s_sav.c`,
+  `s_sca.c`, `s_srmp.c` and `libspu_private.h`. `SPU.OBJ`, `S_INI.OBJ`, `SPRINTF.OBJ`, `COUNTER.OBJ` and some other
+  parts of `libspu` differ more and are still split from the executable.
+- `src/SAMPLER/main/psxsdk/libgte/matrix.c` (`EigenMatrix`, `MatrixNormal_2` and others) is compiled C, not assembly
+  written as C: it has no inline assembly and cc1 2.6.3 gives its bytes from plain loops and structures. Only this demo
+  links it, so it has no counterpart in `src/retail`.

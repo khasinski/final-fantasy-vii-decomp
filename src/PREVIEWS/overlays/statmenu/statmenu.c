@@ -57,12 +57,7 @@ LimitGaugeColor g_LimitGaugeColors[8] = {
 MenuTable g_StatMenuTables[3];
 s32 g_StatPartySlot; // party slot on display
 
-static void PlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
 void STATMENU_Init(void) {
     s32 unused[2];
@@ -180,38 +175,7 @@ static void DrawElementPage(s32 x, s32 y) {
 }
 #endif
 
-// The slots of a weapon or an armor with the materia in them. See ArmorRecord for the slot kinds:
-// 3 and 7 are the right half of a linked pair, 5 and up let the materia grow.
-static void DrawMateriaSlots(s32 x, s32 y, u8* slots, Materia* materia) {
-    RECT rect;
-    s32 i;
-
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE && (slots[i] == SLOT_LINK_RIGHT || slots[i] == SLOT_GROWTH_LINK_RIGHT)) {
-            SysMenuDrawTexturedRect(x + i * 16 - 8, y, 0x70, 0x30, 16, 16, 1, 0);
-        }
-    }
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE) {
-            if (materia[i].materiaId != MATERIA_NONE) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 0x80, 0x20, 16, 16,
-                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
-            }
-            if (slots[i] >= SLOT_GROWTH) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 0x80, 0x30, 16, 16, 1, 0);
-            } else {
-                SysMenuDrawTexturedRect(x + i * 16, y, 0x70, 0x20, 16, 16, 1, 0);
-            }
-        }
-    }
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
-    rect.x = x - 2;
-    rect.w = 128;
-    rect.y = y;
-    rect.h = 11;
-    SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
-}
+#include "../materia_slots.inc"
 
 static void DrawEquipment(s32 x, s32 y) {
     SavePartyMember* chr;

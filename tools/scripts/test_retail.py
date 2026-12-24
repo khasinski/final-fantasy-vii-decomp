@@ -67,6 +67,7 @@ from retail_match import (
     fixed_bytes,
     function_addresses,
     infer,
+    infer_beside,
     infer_whole,
     jump_tables,
     link,
@@ -263,6 +264,29 @@ class RetailTests(unittest.TestCase):
             infer(source, rel, target, 0x800A0000, 0)
         with self.assertRaisesRegex(ValueError, "unpaired"):
             infer(source[4:8], [(0, 6, 1, "x", 0)], target, 0x800A0000, 0)
+
+    def test_library_file_beside_its_neighbours(self):
+        # The same function three times: only the place beside a neighbour tells them apart.
+        text = struct.pack("<8I", *range(1, 7), 0x03E00008, 0)
+        code = (text, [], {"f": (0, 32)})
+        first = 0x800  # behind the header of the executable
+        target = bytes(first) + text * 3 + bytes(32)
+
+        def place(before, after, taken=()):
+            neighbours = [n and (first + n[0], first + n[1]) for n in (before, after)]
+            ranges = [(first + a, first + b) for a, b in taken]
+            entry = infer_beside(code, neighbours, target, {"origin": 0x80010000}, 0, ranges)
+            return entry["addresses"][".text"]
+
+        self.assertEqual(place((0, 32), None), "0x80010820")
+        self.assertEqual(place(None, (96, 128)), "0x80010840")
+        for args in (
+            (None, None),
+            ((64, 96), None),  # other instructions behind it
+            ((0, 32), None, [(32, 64)]),  # taken by another file
+        ):
+            with self.assertRaisesRegex(ValueError, "beside"):
+                place(*args)
 
     def test_function_filter(self):
         body = bytes(range(32))
@@ -1543,10 +1567,10 @@ class ReleaseTest(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             source = Path(tmp, "a.c")
 
-            def code(options, release=""):
+            def code(options, release="", demo="PREVIEWS"):
                 source.write_text(options + "int half(int a) { return a / 2; }\n")
                 flags = f"-DRETAIL_{release}" if release else ""
-                env = dict(os.environ, FF7D_VERSION="PREVIEWS", FF7D_CPP_FLAGS=flags, FF7D_OBJ_CACHE="")
+                env = dict(os.environ, FF7D_VERSION=demo, FF7D_CPP_FLAGS=flags, FF7D_OBJ_CACHE="")
                 command = [root / "tools/scripts/cc.sh", source, Path(tmp, "a.o")]
                 subprocess.run(command, env=env, check=True, capture_output=True)
                 return object_code(Path(tmp, "a.o"))[0]
@@ -1558,6 +1582,10 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(code(both, release), plain, release)
             for release in ("JP", "PAL_ES", "PAL_ES_REV1"):
                 self.assertEqual(code(both, release), unoptimized, release)
+            demo = "//! PSYQ=4.0\n//! SAMPLER: PSYQ=4.0 O=0\n"
+            self.assertEqual(code(demo, demo="SAMPLER"), unoptimized)
+            self.assertEqual(code(demo), plain)
+            self.assertEqual(code(demo, "USA", demo="SAMPLER"), plain)
 
     def test_names_of_releases(self):
         """A release that does not exist would be ignored without a word."""
@@ -1570,7 +1598,7 @@ class ReleaseTest(unittest.TestCase):
         for line in (root / "configs/retail/data.txt").read_text().splitlines():
             for place in line.split()[1:] if line[:1] != "#" else ():
                 named.update(place.rpartition("=")[0].split(",") if "=" in place else ())
-        self.assertLessEqual(named, set(BOOT))
+        self.assertLessEqual(named, {*BOOT, "SAMPLER", "PREVIEWS"})
 
 
 class DirectCacheTest(unittest.TestCase):
@@ -1602,6 +1630,24 @@ class DirectCacheTest(unittest.TestCase):
             direct.add(obj, header.stat().st_mtime_ns + 1)
             self.assertIsNone(direct.find(), "the object of another source was used")
 
+
+
+class MaspsxGpTest(unittest.TestCase):
+    def test_load_li_waw_hazard_depends_on_aspsx_version(self):
+        asm_in = "\t.text\n\t.ent f\nf:\n\tlw\t$2,0($2)\n\t#nop\n\tli\t$2,0x60000000\n\tsw\t$2,0($3)\n\t.end f\n"
+        script = str(Path(__file__).resolve().parent / "maspsx_gp.py")
+        p221 = subprocess.run(
+            [sys.executable, script, "--aspsx-version=2.21"],
+            input=asm_in, text=True, capture_output=True, check=True,
+        )
+        p234 = subprocess.run(
+            [sys.executable, script, "--aspsx-version=2.34"],
+            input=asm_in, text=True, capture_output=True, check=True,
+        )
+        lines221 = [l.split("#")[0].strip() for l in p221.stdout.splitlines() if l.split("#")[0].strip()]
+        lines234 = [l.split("#")[0].strip() for l in p234.stdout.splitlines() if l.split("#")[0].strip()]
+        self.assertIn("nop", lines221)
+        self.assertNotIn("nop", lines234)
 
 
 class ReferenceNamesTest(unittest.TestCase):

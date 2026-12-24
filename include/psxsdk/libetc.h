@@ -63,7 +63,11 @@ int CheckCallback(void);
 long GetVideoMode(void);
 long SetVideoMode(long mode);
 
+#ifdef VERSION_SAMPLER
+int PadInit(int mode);
+#else
 void PadInit(int mode);
+#endif
 u_long PadRead(int id);
 void PadStop(void);
 

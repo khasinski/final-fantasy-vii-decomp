@@ -105,6 +105,23 @@ extern int rcos(int a);
 extern int rsin(int a);
 extern long ratan2(long y, long x);
 
+typedef struct {
+    int vert;
+    int nvert;
+    int norm;
+    int nnorm;
+    int prim;
+    int nprim;
+    int scaling;
+} TmdObj;
+
+typedef struct {
+    int id;
+    int flags;
+    int nobj;
+    TmdObj obj[1];
+} TMD;
+
 // Triangle or quad of a TMD model, as ReadTMD returns it.
 typedef struct {
     u_long id;

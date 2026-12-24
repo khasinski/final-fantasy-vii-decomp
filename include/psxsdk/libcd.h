@@ -98,6 +98,7 @@ typedef struct {
 #define CdlStatSeek 0x40      /* seeking */
 #define CdlStatRead 0x20      /* reading data sectors */
 #define CdlStatShellOpen 0x10 /* once shell open */
+#define CdlStatIdError 0x08   /* ID error detected */
 #define CdlStatSeekError 0x04 /* seek error detected */
 #define CdlStatStandby 0x02   /* spindle motor rotating */
 #define CdlStatError 0x01     /* command error detected */

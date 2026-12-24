@@ -58,10 +58,12 @@ ASM_SRCS = $(shell find $(ASM_DIR) -name '*.s' -not -path '*/matchings/*' -not -
 C_SRCS   = $(shell find $(SRC_DIR) -name '*.c' 2>/dev/null)
 ASM_OBJS = $(ASM_SRCS:%.s=$(BUILD)/%.s.o)
 C_OBJS   = $(C_SRCS:%=$(BUILD)/%.o)
+# The C files of Sony's library are the ones of the releases. splat names them in the linker script.
+SDK_OBJS = $(shell grep -o '$(BUILD)/src/retail/[^ ()]*\.c\.o' $(LD_SCRIPT) 2>/dev/null | sort -u)
 S_OBJS   = $(patsubst %,$(BUILD)/%.o,$(shell find $(SRC_DIR) -name '*.s' 2>/dev/null))
-OBJS     = $(ASM_OBJS) $(C_OBJS) $(S_OBJS)
+OBJS     = $(ASM_OBJS) $(C_OBJS) $(S_OBJS) $(SDK_OBJS)
 
-C_DEPS = $(C_OBJS:.o=.o.d)
+C_DEPS = $(C_OBJS:.o=.o.d) $(SDK_OBJS:.o=.o.d)
 -include $(C_DEPS)
 
 UNDEFINED_SYMS   := linkers/$(VERSION)/undefined_syms_auto.$(BASENAME).txt

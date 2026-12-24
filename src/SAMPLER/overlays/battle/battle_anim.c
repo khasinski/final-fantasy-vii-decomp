@@ -213,11 +213,11 @@ u8* data;
                 break;
             case ANIM_OP_WARP_TO_TARGET:
                 work->angle = 0x800 - g_BattleModels[g_BattleCameraFocusSlot].rootRot.vy;
-                work->arg1 = MODEL_RADIUS(actor) + MODEL_RADIUS(g_BattleCameraFocusSlot);
+                work->a1.spacing = MODEL_RADIUS(actor) + MODEL_RADIUS(g_BattleCameraFocusSlot);
                 g_BattleModels[actor].rootTrans.vx =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->a1.spacing / 4096;
                 g_BattleModels[actor].rootTrans.vz =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->a1.spacing / 4096;
                 g_BattleModels[actor].rootTrans.vy = g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vy;
                 break;
             case ANIM_OP_APPROACH_SHORT:
@@ -225,11 +225,11 @@ u8* data;
                 work->angle = 0x800 - g_BattleModels[g_BattleCameraFocusSlot].rootRot.vy;
                 radius = MODEL_RADIUS(actor);
                 targetRadius = MODEL_RADIUS(g_BattleCameraFocusSlot) + 1200;
-                work->arg1 = radius + targetRadius;
-                work->arg2 =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
-                work->arg3 =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
+                work->a1.spacing = radius + targetRadius;
+                work->a2.targetX =
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->a1.spacing / 4096;
+                work->a3.targetZ =
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->a1.spacing / 4096;
                 work->slot = BattleMovementRegister(BattleModelSlideTick);
                 g_BattleMovementSlots[work->slot].move.actor = actor;
                 g_BattleMovementSlots[work->slot].move.target = g_BattleCameraFocusSlot;
@@ -238,27 +238,27 @@ u8* data;
                     g_BattleMovementSlots[work->slot].move.stepZ = 0;
                 } else {
                     g_BattleMovementSlots[work->slot].move.stepX =
-                        (work->arg2 - g_BattleModels[actor].rootTrans.vx) / work->frames;
+                        (work->a2.targetX - g_BattleModels[actor].rootTrans.vx) / work->frames;
                     g_BattleMovementSlots[work->slot].move.stepZ =
-                        (work->arg3 - g_BattleModels[actor].rootTrans.vz) / work->frames;
+                        (work->a3.targetZ - g_BattleModels[actor].rootTrans.vz) / work->frames;
                 }
                 g_BattleMovementSlots[work->slot].move.framesLeft = work->frames;
                 break;
             case ANIM_OP_APPROACH_TARGET:
                 work->frames = READ_U8();
                 work->angle = 0x800 - g_BattleModels[g_BattleCameraFocusSlot].rootRot.vy;
-                work->arg1 = MODEL_RADIUS(actor) + MODEL_RADIUS(g_BattleCameraFocusSlot);
-                work->arg2 =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
-                work->arg3 =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
+                work->a1.spacing = MODEL_RADIUS(actor) + MODEL_RADIUS(g_BattleCameraFocusSlot);
+                work->a2.targetX =
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->a1.spacing / 4096;
+                work->a3.targetZ =
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->a1.spacing / 4096;
                 work->slot = BattleMovementRegister(BattleModelSlideTick);
                 g_BattleMovementSlots[work->slot].move.actor = actor;
                 g_BattleMovementSlots[work->slot].move.target = g_BattleCameraFocusSlot;
                 g_BattleMovementSlots[work->slot].move.stepX =
-                    (work->arg2 - g_BattleModels[actor].rootTrans.vx) / work->frames;
+                    (work->a2.targetX - g_BattleModels[actor].rootTrans.vx) / work->frames;
                 g_BattleMovementSlots[work->slot].move.stepZ =
-                    (work->arg3 - g_BattleModels[actor].rootTrans.vz) / work->frames;
+                    (work->a3.targetZ - g_BattleModels[actor].rootTrans.vz) / work->frames;
                 g_BattleMovementSlots[work->slot].move.framesLeft = work->frames;
                 break;
             case ANIM_OP_HOP_TO_TARGET:
@@ -269,19 +269,19 @@ u8* data;
                     work->frames = 8;
                 }
                 work->angle = 0x800 - g_BattleModels[g_BattleCameraFocusSlot].rootRot.vy;
-                work->arg1 = MODEL_RADIUS(actor) + MODEL_RADIUS(g_BattleCameraFocusSlot);
-                work->arg2 =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->arg1 / 4096;
-                work->arg3 =
-                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->arg1 / 4096;
+                work->a1.spacing = MODEL_RADIUS(actor) + MODEL_RADIUS(g_BattleCameraFocusSlot);
+                work->a2.targetX =
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vx - rsin(work->angle) * work->a1.spacing / 4096;
+                work->a3.targetZ =
+                    g_BattleModels[g_BattleCameraFocusSlot].rootTrans.vz + rcos(work->angle) * work->a1.spacing / 4096;
                 work->slot = BattleMovementRegister(BattleModelHopTick);
                 g_BattleMovementSlots[work->slot].move.hopFrame = 0;
                 g_BattleMovementSlots[work->slot].move.actor = actor;
                 g_BattleMovementSlots[work->slot].move.target = g_BattleCameraFocusSlot;
                 g_BattleMovementSlots[work->slot].move.stepX =
-                    (work->arg2 - g_BattleModels[actor].rootTrans.vx) / work->frames;
+                    (work->a2.targetX - g_BattleModels[actor].rootTrans.vx) / work->frames;
                 g_BattleMovementSlots[work->slot].move.stepZ =
-                    (work->arg3 - g_BattleModels[actor].rootTrans.vz) / work->frames;
+                    (work->a3.targetZ - g_BattleModels[actor].rootTrans.vz) / work->frames;
                 g_BattleMovementSlots[work->slot].move.hopType = SCRATCH_S32(0);
                 g_BattleMovementSlots[work->slot].move.framesLeft = work->frames;
                 break;
@@ -318,7 +318,7 @@ u8* data;
                     g_BattleEffectSlots[work->angle].impact.impactIndex =
                         g_BattleTargetEffects[g_BattleCameraFocusSlot].impactIndex;
                 } else {
-                    work->arg1 = READ_U8();
+                    work->a1.impactParam = READ_U8();
                 }
                 break;
             case ANIM_OP_DIE_IF_KILLED:
@@ -349,9 +349,9 @@ u8* data;
             case ANIM_OP_SOUND_DELAYED:
                 SCRATCH_S32(0) = READ_U8();
                 SCRATCH_S32(1) = READ_S16();
-                work->arg1 = BattleDetachedRegister(BattleDelayedSoundTick);
-                g_BattleDetachedSlots[work->arg1].delay.framesLeft = SCRATCH_S32(0);
-                g_BattleDetachedSlots[work->arg1].delay.argument = SCRATCH_S32(1);
+                work->a1.slot = BattleDetachedRegister(BattleDelayedSoundTick);
+                g_BattleDetachedSlots[work->a1.slot].delay.framesLeft = SCRATCH_S32(0);
+                g_BattleDetachedSlots[work->a1.slot].delay.argument = SCRATCH_S32(1);
                 break;
             case ANIM_OP_QUEUED_ANIM:
                 g_BattleModels[actor].nextAnimId = g_BattleModels[actor].queuedActionId;
@@ -387,25 +387,25 @@ u8* data;
                 BattleGrenadeEffect(g_BattleCameraFocusSlot, g_BattleActingSlot);
                 break;
             case ANIM_OP_MUZZLE_DEPTH:
-                work->arg1 = READ_U8();
-                g_BattleModels[actor].muzzleDepths[work->arg1] = READ_S16();
+                work->a1.muzzleIndex = READ_U8();
+                g_BattleModels[actor].muzzleDepths[work->a1.muzzleIndex] = READ_S16();
                 break;
             case ANIM_OP_GUN_FIRE_RIGHT:
-                work->arg1 = READ_U8();
-                work->arg2 = READ_U8();
-                BattleSpawnGunFireAtMuzzle1(g_BattleCameraFocusSlot, actor, work->arg1, work->arg2);
+                work->a1.delay = READ_U8();
+                work->a2.flags = READ_U8();
+                BattleSpawnGunFireAtMuzzle1(g_BattleCameraFocusSlot, actor, work->a1.delay, work->a2.flags);
                 break;
             case ANIM_OP_GUN_FIRE_LEFT:
-                work->arg1 = READ_U8();
-                work->arg2 = READ_U8();
-                BattleSpawnGunFireAtMuzzle2(g_BattleCameraFocusSlot, actor, work->arg1, work->arg2);
+                work->a1.delay = READ_U8();
+                work->a2.flags = READ_U8();
+                BattleSpawnGunFireAtMuzzle2(g_BattleCameraFocusSlot, actor, work->a1.delay, work->a2.flags);
                 break;
             case ANIM_OP_GUN_FIRE_WEAPON_DEPTH:
-                work->arg3 = READ_S16();
-                work->arg1 = READ_U8();
-                work->arg2 = READ_U8();
-                BattleSpawnGunFire(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->arg3,
-                                        work->arg1, work->arg2);
+                work->a3.depth = READ_S16();
+                work->a1.delay = READ_U8();
+                work->a2.flags = READ_U8();
+                BattleSpawnGunFire(g_BattleCameraFocusSlot, actor, g_BattleWeaponModels[actor].bones, work->a3.depth,
+                                        work->a1.delay, work->a2.flags);
                 break;
             case ANIM_OP_FOOT_DUST:
                 BattleSpawnFootDust(actor);
@@ -500,10 +500,10 @@ u8* data;
                 }
                 break;
             case ANIM_OP_RUN_MAGIC_DELAYED:
-                work->arg1 = READ_U8();
-                work->arg2 = BattleDetachedRegister(BattleDelayedMagicTick);
-                g_BattleDetachedSlots[work->arg2].delay.argument = actor;
-                g_BattleDetachedSlots[work->arg2].delay.framesLeft = work->arg1;
+                work->a1.delay = READ_U8();
+                work->a2.slot = BattleDetachedRegister(BattleDelayedMagicTick);
+                g_BattleDetachedSlots[work->a2.slot].delay.argument = actor;
+                g_BattleDetachedSlots[work->a2.slot].delay.framesLeft = work->a1.delay;
                 break;
             case ANIM_OP_RUN_MAGIC:
                 if (g_BattleCdromBusy == 0) {

@@ -13,23 +13,17 @@
 #include "gte.h"
 #include "loads.h"
 
+// Single-statement variant of gte_ldir so cc1 schedules the three mtc2 together.
 #define gte_ldir_m(x, y, z)                                                                        \
     __asm__ volatile("mtc2 %0,$9; mtc2 %1,$10; mtc2 %2,$11" : : "r"(x), "r"(y), "r"(z))
-#define gte_gpf0() __asm__ volatile("nop; nop; .word 0x4B90003D")
-// Commands for registers that are ready long ago, and moves that the compiler gives the addresses.
-#define gte_rtps_b() __asm__ volatile(".word 0x4A180001")
-#define gte_avsz4_b() __asm__ volatile(".word 0x4B68002E")
-#define gte_sqr0_b() __asm__ volatile(".word 0x4AA00428")
-#define gte_llv1() __asm__ volatile("nop; nop; .word 0x4A4AE012")
+// Memory-operand variants of SDK gte_stsxy/gte_stsz/gte_stotz/gte_stopz: inline_c.h takes a pointer in a register,
+// which adds an extra address computation instead of folding the scratchpad offset into swc2.
 #define gte_stsxy01_m(xy) __asm__ volatile("swc2 $12,%0; swc2 $13,%1" : "=m"((xy)[0]), "=m"((xy)[1]))
 #define gte_stsz12_m(z) __asm__ volatile("swc2 $17,%0; swc2 $18,%1" : "=m"((z)[0]), "=m"((z)[1]))
 #define gte_stotz_m(z) __asm__ volatile("swc2 $7,%0" : "=m"(*(z)))
 #define gte_stopz_m(z) __asm__ volatile("swc2 $24,%0" : "=m"(*(z)))
-#define gte_stsxy3_f4(poly)                                                                        \
-    __asm__ volatile("swc2 $12,8(%0); swc2 $13,12(%0); swc2 $14,16(%0)" : : "r"(poly) : "memory")
+// Fourth vertex of a POLY_F4 (offset 20); inline_c.h only has gte_stsxy2 at offset 0.
 #define gte_stsxy_f4_3(poly) __asm__ volatile("swc2 $14,20(%0)" : : "r"(poly) : "memory")
-#define gte_readopz(value) __asm__ volatile("mfc2 %0,$24; nop" : "=r"(value))
-#define gte_readotz(value) __asm__ volatile("mfc2 %0,$7; nop" : "=r"(value))
 // The colour of the first light: red, green in the upper half, and blue.
 #define gte_ldlight1(r, g, b)                                                                      \
     gte_ctc2(r, 16);                                                                               \
@@ -244,7 +238,7 @@ POLY_F4* SubDrawColumns(void) {
                 gte_ctc2(dx, 8);
                 gte_ctc2(dz, 9);
                 gte_readflag_b(flag);
-                gte_stsxy3_f4(poly);
+                gte_stsxy3_f3(poly);
                 gte_nclip_b();
                 if (flag < 0) {
                     continue;

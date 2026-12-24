@@ -24,8 +24,9 @@ Nearly all of the game is C. Still assembly:
   emits, keep variables among the code, or leave wait slots empty that it would fill. The field model functions
   may have been C; what we have for them comes close but is not identical. They are modules
   of their own, the `.s` files next to the C.
-- Sony's library. It is split from the executable at build time; the few parts that had to be C are in
-  `src/<VERSION>/main/psxsdk/`.
+- Sony's assembly in its library, split from the executable at build time. The C files of the library are the ones of
+  the releases, `src/retail/main/psxsdk/`. The library of `SAMPLER` is older: some files have parts for
+  `VERSION_SAMPLER`, and the files that differ too much are still split from the executable.
 
 `KawaiSetColorToPartPktsBelowLvl` (`PREVIEWS`) has a variable tied to a register in two of its loops, because no
 ordinary form was found that gives the same bytes. `KawaiGradientColor` (`PREVIEWS`) names four registers: they carry
@@ -79,6 +80,7 @@ Put the disc images (bin/cue) under `disc/`, named as in the table, e.g.
 ```sh
 make VERSION=PREVIEWS extract                      # disc -> disc/extracted/, assets/PREVIEWS/main.exe
 make VERSION=PREVIEWS overlay-configs              # unpack the overlays into original/
+make VERSION=SAMPLER extract overlay-configs       # same for the Sampler disc (needed for verify-all)
 make VERSION=PREVIEWS check                        # build the executable and compare it
 make VERSION=PREVIEWS OVERLAY=battle overlay-check # one overlay
 make VERSION=PREVIEWS verify                       # the executable and every overlay
@@ -91,13 +93,15 @@ make diff FUNC=BattleDrawModel                     # compare one function, instr
 The [regional report](docs/regions.html#kod) covers `USA`, `JP`, `JP_INT`, `PAL` (English),
 `PAL_FR`, `PAL_DE`, `PAL_ES` and `PAL_ES_REV1`. The maps cover the EXE and all unpacked modules: 311 in the first
 Japanese release, 317 in each of the others (`retail.py extract` prints the number). All game code in them matches,
-as C or as one of the handwritten modules in `configs/retail/assembly.txt`. Sony's library in the EXE is not covered.
+as C or as one of the handwritten modules in `configs/retail/assembly.txt`. Of Sony's library in the EXE, the files in
+`src/retail/main/psxsdk` are covered; [their origin](docs/sdk-sources.md) is listed.
 Every file is compared at its address; no complete executable or overlay is linked. The Spanish releases share an
 address map and have distinct `INIT/KERNEL.BIN` hashes. See the [disc checklist](docs/disc-wishlist.md).
 
 Some functions of the submarine game match only with inline assembly or fixed registers: `SubDrawColumns` and
 `SubDrawSeaFloor` load some values through the macros of `loads.h`, and `SubSeaSplit`, `SubRotPlayer` and
-`SubLengthXZ` tie variables to registers. The reasons are in the sources.
+`SubLengthXZ` tie variables to registers. The reasons are in the sources and in
+[docs/submar-exceptions.md](docs/submar-exceptions.md).
 
 The inputs are the local Disc 1 BINs, the Previews demo and the toolchain. Some shared sources include textures and
 models of the Previews battle and menu modules. The build needs nothing else. Only `check_retail_names.py` and
@@ -196,6 +200,9 @@ limit. Those header and descriptor bytes are excluded from code coverage.
    the existing coverage. A file that is missing did not match. Discovery prefers complete object sections. Where a
    section differs, it looks for unique aligned ELF functions of at least 32 bytes. Both need at least 24 fixed bytes
    before relocation. An effect only matches as a complete file.
+   Many files of Sony's library are too short or too similar for that search. `sources.txt` has them in the order of
+   the executable, and a complete file that was not found is tried directly behind the file in front of it, or in
+   front of the next one.
 3. Read the lines `Contradiction in the names`: the bytes are equal, but the code uses a name for another address than
    that of its function. `.venv/bin/python tools/scripts/check_retail_names.py` compares the names with the symbols of
    the reference checkout. `.venv/bin/python tools/scripts/check_data_names.py` looks at the names in tables of

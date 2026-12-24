@@ -1257,9 +1257,22 @@ typedef struct {
     u8 op;
     u8* script;
     s16 angle;
-    s16 arg1; // also a slot or the distance between two models
-    s16 arg2;
-    s16 arg3;
+    union {
+        s16 slot;        // detached effect slot
+        s16 spacing;     // combined distance between two models
+        s16 delay;       // frames before gunfire / magic
+        s16 muzzleIndex; // index into muzzleDepths
+        s16 impactParam; // ANIM_OP_IMPACT operand
+    } a1;
+    union {
+        s16 targetX; // approach/hop destination X
+        s16 flags;   // gunfire flags
+        s16 slot;    // delayed magic detached slot
+    } a2;
+    union {
+        s16 targetZ; // approach/hop destination Z
+        s16 depth;   // gunfire Z depth
+    } a3;
     s16 frames;
     s16 pad;
     u8 slot;

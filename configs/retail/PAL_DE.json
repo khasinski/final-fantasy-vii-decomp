@@ -10212,7 +10212,7 @@
         "g_SnowViewOrigin": "0x80102918"
       }
     },
-    "src/retail/main/sprintf.c": {
+    "src/retail/main/psxsdk/libc2/sprintf.c": {
       "size": 2140,
       "addresses": {
         ".rodata": "0x80010bbc",
@@ -10221,6 +10221,727 @@
         "memchr": "0x80043554",
         "memmove": "0x80043564",
         "strlen": "0x80043544"
+      }
+    },
+    "src/retail/main/psxsdk/libc2/memmove.c": {
+      "size": 108,
+      "addresses": {
+        ".text": "0x80043564"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_ini.c": {
+      "size": 372,
+      "addresses": {
+        ".data": "0x8004a5fc",
+        ".text": "0x800361a0",
+        "EnableEvent": "0x80042950",
+        "EnterCriticalSection": "0x80042a00",
+        "ExitCriticalSection": "0x80042a10",
+        "OpenEvent": "0x80042910",
+        "ResetCallback": "0x8003cfa8",
+        "_SpuDataCallback": "0x80036ec0",
+        "_spu_AllocBlockNum": "0x8004aac4",
+        "_spu_AllocLastNum": "0x8004aac8",
+        "_spu_FiDMA": "0x80036774",
+        "_spu_FsetRXX": "0x80036c80",
+        "_spu_init": "0x80036314",
+        "_spu_memList": "0x8004aacc",
+        "_spu_rev_startaddr": "0x8004aad0",
+        "_spu_transMode": "0x8004aa84"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/spu.c": {
+      "size": 2988,
+      "addresses": {
+        ".data": "0x8004aa68",
+        ".rodata": "0x800104b4",
+        ".text": "0x80036314",
+        "DeliverEvent": "0x80042900",
+        "_spu_RQ": "0x80078010",
+        "printf": "0x80042cd8"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_dcb.c": {
+      "size": 36,
+      "addresses": {
+        ".text": "0x80036ec0",
+        "DMACallback": "0x8003d008"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_m_init.c": {
+      "size": 84,
+      "addresses": {
+        ".text": "0x80036ee4",
+        "_spu_AllocBlockNum": "0x8004aac4",
+        "_spu_AllocLastNum": "0x8004aac8",
+        "_spu_memList": "0x8004aacc",
+        "_spu_mem_mode_plus": "0x8004aa90"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_m_wsa.c": {
+      "size": 1556,
+      "addresses": {
+        ".text": "0x80036f38",
+        "_spu_AllocBlockNum": "0x8004aac4",
+        "_spu_AllocLastNum": "0x8004aac8",
+        "_spu_gcSPU": "0x8003754c",
+        "_spu_memList": "0x8004aacc",
+        "_spu_mem_mode_plus": "0x8004aa90",
+        "_spu_mem_mode_unitM": "0x8004aa98",
+        "_spu_rev_offsetaddr": "0x8004a610",
+        "_spu_rev_reserve_wa": "0x8004a60c"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_m_int.c": {
+      "size": 768,
+      "addresses": {
+        ".text": "0x8003754c",
+        "_spu_AllocLastNum": "0x8004aac8",
+        "_spu_memList": "0x8004aacc"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_snv.c": {
+      "size": 36,
+      "addresses": {
+        ".text": "0x8003784c",
+        "_SpuSetAnyVoice": "0x80037870"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_sav.c": {
+      "size": 520,
+      "addresses": {
+        ".text": "0x80037870",
+        "_spu_RQ": "0x80078010",
+        "_spu_RQmask": "0x8004a62c",
+        "_spu_RXX": "0x8004aa68",
+        "_spu_env": "0x8004aa60"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_snc.c": {
+      "size": 80,
+      "addresses": {
+        ".text": "0x80037a78",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_sr.c": {
+      "size": 208,
+      "addresses": {
+        ".text": "0x80037b28",
+        "_SpuIsInAllocateArea_": "0x80037c78",
+        "_spu_RXX": "0x8004aa68",
+        "_spu_rev_flag": "0x8004a608",
+        "_spu_rev_offsetaddr": "0x8004a610",
+        "_spu_rev_reserve_wa": "0x8004a60c"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_m_util.c": {
+      "size": 268,
+      "addresses": {
+        ".text": "0x80037bf8",
+        "_spu_memList": "0x8004aacc",
+        "_spu_mem_mode_plus": "0x8004aa90"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_srmp.c": {
+      "size": 2528,
+      "addresses": {
+        ".text": "0x80037d04",
+        "SpuClearReverbWorkArea": "0x800387d0",
+        "_SpuIsInAllocateArea_": "0x80037c78",
+        "_spu_FsetRXX": "0x80036c80",
+        "_spu_RXX": "0x8004aa68",
+        "_spu_rev_attr": "0x8004a614",
+        "_spu_rev_offsetaddr": "0x8004a610",
+        "_spu_rev_param": "0x8004ab20",
+        "_spu_rev_startaddr": "0x8004aad0"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_grmp.c": {
+      "size": 80,
+      "addresses": {
+        ".text": "0x800386e4",
+        "_spu_rev_attr": "0x8004a614"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_srd.c": {
+      "size": 120,
+      "addresses": {
+        ".text": "0x80038734",
+        "_spu_RXX": "0x8004aa68",
+        "_spu_rev_attr": "0x8004a614"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_srv.c": {
+      "size": 36,
+      "addresses": {
+        ".text": "0x800387ac",
+        "_SpuSetAnyVoice": "0x80037870"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_crwa.c": {
+      "size": 412,
+      "addresses": {
+        ".text": "0x800387d0",
+        "WaitEvent": "0x80042930",
+        "_SpuIsInAllocateArea_": "0x80037c78",
+        "_spu_EVdma": "0x8004a5fc",
+        "_spu_mem_mode_plus": "0x8004aa90",
+        "_spu_rev_startaddr": "0x8004aad0",
+        "_spu_t": "0x80036900",
+        "_spu_transMode": "0x8004aa84",
+        "_spu_transferCallback": "0x8004aaa0",
+        "_spu_zerobuf": "0x8004a660"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_si.c": {
+      "size": 320,
+      "addresses": {
+        ".rodata": "0x800104fc",
+        ".text": "0x8003896c",
+        "_spu_RXX": "0x8004aa68",
+        "printf": "0x80042cd8"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_sia.c": {
+      "size": 64,
+      "addresses": {
+        ".text": "0x80038aac",
+        "_spu_FsetRXXa": "0x80036cc8"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_sic.c": {
+      "size": 68,
+      "addresses": {
+        ".text": "0x80038aec",
+        "_SpuCallback": "0x80038b30",
+        "_spu_IRQCallback": "0x8004aaa4"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_cb.c": {
+      "size": 36,
+      "addresses": {
+        ".text": "0x80038b30",
+        "InterruptCallback": "0x8003cfd8"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_sk.c": {
+      "size": 516,
+      "addresses": {
+        ".text": "0x80038b54",
+        "_spu_RQ": "0x80078010",
+        "_spu_RQmask": "0x8004a62c",
+        "_spu_RQvoice": "0x8004a628",
+        "_spu_RXX": "0x8004aa68",
+        "_spu_env": "0x8004aa60",
+        "_spu_keystat": "0x8004a600"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_gks.c": {
+      "size": 148,
+      "addresses": {
+        ".text": "0x80038d58",
+        "_spu_RXX": "0x8004aa68",
+        "_spu_keystat": "0x8004a600"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_stsa.c": {
+      "size": 84,
+      "addresses": {
+        ".text": "0x80038e4c",
+        "_spu_FsetRXXa": "0x80036cc8",
+        "_spu_tsa": "0x8004aa80"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_stm.c": {
+      "size": 52,
+      "addresses": {
+        ".text": "0x80038ea0",
+        "_spu_transMode": "0x8004aa84",
+        "_spu_trans_mode": "0x8004a604"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_stc.c": {
+      "size": 36,
+      "addresses": {
+        ".text": "0x80038ed4",
+        "_spu_transferCallback": "0x8004aaa0"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_splv.c": {
+      "size": 36,
+      "addresses": {
+        ".text": "0x80038ef8",
+        "_SpuSetAnyVoice": "0x80037870"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_sca.c": {
+      "size": 916,
+      "addresses": {
+        ".rodata": "0x8001052c",
+        ".text": "0x80038f1c",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svv.c": {
+      "size": 136,
+      "addresses": {
+        ".text": "0x800392b0",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svva.c": {
+      "size": 376,
+      "addresses": {
+        ".rodata": "0x8001056c",
+        ".text": "0x80039338",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svp.c": {
+      "size": 124,
+      "addresses": {
+        ".text": "0x800394b0",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svsa.c": {
+      "size": 124,
+      "addresses": {
+        ".text": "0x8003952c",
+        "_spu_FsetRXXa": "0x80036cc8"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svlsa.c": {
+      "size": 124,
+      "addresses": {
+        ".text": "0x800395a8",
+        "_spu_FsetRXXa": "0x80036cc8"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svdr.c": {
+      "size": 140,
+      "addresses": {
+        ".text": "0x80039624",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svsl.c": {
+      "size": 136,
+      "addresses": {
+        ".text": "0x800396b0",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svara.c": {
+      "size": 156,
+      "addresses": {
+        ".text": "0x80039738",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svsra.c": {
+      "size": 228,
+      "addresses": {
+        ".text": "0x800397d4",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_svrra.c": {
+      "size": 164,
+      "addresses": {
+        ".text": "0x800398b8",
+        "_spu_RXX": "0x8004aa68"
+      }
+    },
+    "src/retail/main/psxsdk/libetc/pad.c": {
+      "size": 160,
+      "addresses": {
+        ".bss": "0x8006e208",
+        ".text": "0x8003cd24",
+        "ChangeClearPAD": "0x80042ab0",
+        "PAD_dr": "0x800429b0",
+        "PAD_init": "0x800429a0",
+        "PadIdentifier": "0x800834d0",
+        "ResetCallback": "0x8003cfa8",
+        "StopPAD": "0x80042990"
+      }
+    },
+    "src/retail/main/psxsdk/libetc/vsync.c": {
+      "size": 484,
+      "addresses": {
+        ".data": "0x80050410",
+        ".rodata": "0x800105a8",
+        ".text": "0x8003cdc4",
+        "ChangeClearPAD": "0x80042ab0",
+        "ChangeClearRCnt": "0x80042ac0",
+        "Vcount": "0x800514dc",
+        "puts": "0x80042c58"
+      }
+    },
+    "src/retail/main/psxsdk/libetc/intr.c": {
+      "size": 1808,
+      "addresses": {
+        ".data": "0x80050420",
+        ".rodata": "0x800105b8",
+        ".text": "0x8003cfa8",
+        "ChangeClearPAD": "0x80042ab0",
+        "ChangeClearRCnt": "0x80042ac0",
+        "EnterCriticalSection": "0x80042a00",
+        "ExitCriticalSection": "0x80042a10",
+        "HookEntryInt": "0x800429e0",
+        "ResetEntryInt": "0x800429d0",
+        "ReturnFromException": "0x800429c0",
+        "_96_remove": "0x800428d0",
+        "printf": "0x80042cd8",
+        "setjmp": "0x80042c68",
+        "startIntrDMA": "0x8003d7e0",
+        "startIntrVSync": "0x8003d6b8"
+      }
+    },
+    "src/retail/main/psxsdk/libetc/intr_vb.c": {
+      "size": 296,
+      "addresses": {
+        ".data": "0x800514bc",
+        ".text": "0x8003d6b8",
+        "InterruptCallback": "0x8003cfd8"
+      }
+    },
+    "src/retail/main/psxsdk/libetc/intr_dma.c": {
+      "size": 680,
+      "addresses": {
+        ".data": "0x800514e4",
+        ".rodata": "0x80010624",
+        ".text": "0x8003d7e0",
+        "InterruptCallback": "0x8003cfd8",
+        "printf": "0x80042cd8"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/cdrom.c": {
+      "size": 48,
+      "addresses": {
+        ".text": "0x8003dab0",
+        "StClearRing": "0x800407a8",
+        "StRingAddr": "0x8009c7a8",
+        "StRingSize": "0x8009ff64"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/event.c": {
+      "size": 264,
+      "addresses": {
+        ".rodata": "0x80010650",
+        ".text": "0x8003dae0",
+        "CdReadCallback": "0x80041e0c",
+        "CdReadyCallback": "0x8003dd94",
+        "CdReset": "0x8003dc28",
+        "CdSyncCallback": "0x8003dd7c",
+        "DeliverEvent": "0x80042900",
+        "printf": "0x80042cd8"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/sys.c": {
+      "size": 1916,
+      "addresses": {
+        ".data": "0x80051520",
+        ".rodata": "0x80010668",
+        ".text": "0x8003dbe8",
+        "CD_cbready": "0x800515a4",
+        "CD_cbsync": "0x800515a0",
+        "CD_com": "0x800515c1",
+        "CD_comstr": "0x800515c4",
+        "CD_cw": "0x8003ee40",
+        "CD_datasync": "0x8003f740",
+        "CD_debug": "0x800515ac",
+        "CD_flush": "0x8003f330",
+        "CD_getsector": "0x8003f8ac",
+        "CD_init": "0x8003f554",
+        "CD_initintr": "0x8003f504",
+        "CD_initvol": "0x8003f410",
+        "CD_intstr": "0x80051644",
+        "CD_mode": "0x800515c0",
+        "CD_pos": "0x800515bc",
+        "CD_ready": "0x8003eb70",
+        "CD_status": "0x800515b0",
+        "CD_sync": "0x8003e8ec",
+        "CD_vol": "0x8003f2a8",
+        "DMACallback": "0x8003d008"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/bios.c": {
+      "size": 5944,
+      "addresses": {
+        ".bss": "0x8006e20c",
+        ".data": "0x800515a0",
+        ".rodata": "0x80010670",
+        ".text": "0x8003e364",
+        "CheckCallback": "0x8003d0fc",
+        "InterruptCallback": "0x8003cfd8",
+        "ResetCallback": "0x8003cfa8",
+        "VSync": "0x8003cdc4",
+        "printf": "0x80042cd8",
+        "puts": "0x80042c58"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/iso9660.c": {
+      "size": 2568,
+      "addresses": {
+        ".bss": "0x8006e230",
+        ".data": "0x800518ac",
+        ".rodata": "0x800108c0",
+        ".text": "0x8003fa9c",
+        "CD_debug": "0x800515ac",
+        "CD_memcpy": "0x80040470",
+        "CD_nopen": "0x800515b8",
+        "CdControl": "0x8003ddac",
+        "CdIntToPos": "0x8003e1e0",
+        "CdRead": "0x80041c38",
+        "CdReadSync": "0x80041d40",
+        "printf": "0x80042cd8",
+        "strcmp": "0x80042c78",
+        "strncmp": "0x80042c88"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/cdread2.c": {
+      "size": 180,
+      "addresses": {
+        ".text": "0x800404a4",
+        "CdControl": "0x8003ddac",
+        "CdDataCallback": "0x8003e19c",
+        "CdReadyCallback": "0x8003dd94",
+        "StCdInterrupt": "0x80040bb8",
+        "StMode": "0x80071d04",
+        "data_ready_callback": "0x80040860"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/type.c": {
+      "size": 592,
+      "addresses": {
+        ".rodata": "0x80010aac",
+        ".text": "0x80040558",
+        "CdControl": "0x8003ddac",
+        "CdControlB": "0x8003e010",
+        "CdGetSector": "0x8003e178",
+        "CdIntToPos": "0x8003e1e0",
+        "CdReady": "0x8003dd5c",
+        "VSync": "0x8003cdc4",
+        "strncmp": "0x80042c88"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_002.c": {
+      "size": 96,
+      "addresses": {
+        ".text": "0x800407a8",
+        "StCdIntrFlag": "0x80075de8",
+        "StFinalSector": "0x80095e5c",
+        "StRingIdx1": "0x8009c61c",
+        "StRingIdx2": "0x8009c620",
+        "StRingIdx3": "0x8009c624",
+        "StRingSize": "0x8009ff64",
+        "Stframe_no": "0x8007182c",
+        "Stsector_offset": "0x80071cfc",
+        "init_ring_status": "0x80040a94"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_003.c": {
+      "size": 88,
+      "addresses": {
+        ".data": "0x800518c4",
+        ".text": "0x80040808",
+        "CdDataCallback": "0x8003e19c",
+        "CdReadyCallback": "0x8003dd94",
+        "EnterCriticalSection": "0x80042a00",
+        "ExitCriticalSection": "0x80042a10"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_004.c": {
+      "size": 240,
+      "addresses": {
+        ".bss": "0x80070630",
+        ".text": "0x80040860",
+        "CdIntToPos": "0x8003e1e0",
+        "CdPosToInt": "0x8003e2e4",
+        "StFinalSector": "0x80095e5c",
+        "StFunc1": "0x80074f8c",
+        "StMode": "0x80071d04",
+        "StRingAddr": "0x8009c7a8",
+        "StRingIdx1": "0x8009c61c",
+        "StRingIdx2": "0x8009c620"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_005.c": {
+      "size": 136,
+      "addresses": {
+        ".text": "0x80040950",
+        "CChannel": "0x80081ea0",
+        "StCHANNEL": "0x8007e84c",
+        "StEmu_Addr": "0x8009c794",
+        "StFunc1": "0x80074f8c",
+        "StFunc2": "0x800757d0",
+        "StRgb24": "0x80071d00",
+        "StSetMask": "0x80040b98",
+        "Stframe_no": "0x8007182c",
+        "Stsector_offset": "0x80071cfc"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_007.c": {
+      "size": 188,
+      "addresses": {
+        ".text": "0x800409d8",
+        "StRingAddr": "0x8009c7a8",
+        "StRingIdx3": "0x8009c624",
+        "StRingSize": "0x8009ff64"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_008.c": {
+      "size": 64,
+      "addresses": {
+        ".text": "0x80040a94",
+        "StRingAddr": "0x8009c7a8"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_009.c": {
+      "size": 196,
+      "addresses": {
+        ".text": "0x80040ad4",
+        "StEndFrame": "0x8009c79c",
+        "StRingAddr": "0x8009c7a8",
+        "StRingIdx3": "0x8009c624",
+        "StRingSize": "0x8009ff64"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_011.c": {
+      "size": 2920,
+      "addresses": {
+        ".bss": "0x80070638",
+        ".data": "0x80051934",
+        ".rodata": "0x80010ab4",
+        ".text": "0x80040bb8",
+        "CChannel": "0x80081ea0",
+        "CdReady": "0x8003dd5c",
+        "StCHANNEL": "0x8007e84c",
+        "StCdIntrFlag": "0x80075de8",
+        "StEmu_Addr": "0x8009c794",
+        "StEmu_Idx": "0x8009a0a0",
+        "StEndFrame": "0x8009c79c",
+        "StFinalSector": "0x80095e5c",
+        "StFunc2": "0x800757d0",
+        "StMode": "0x80071d04",
+        "StRgb24": "0x80071d00",
+        "StRingAddr": "0x8009c7a8",
+        "StRingBase": "0x8009c7a4",
+        "StRingIdx1": "0x8009c61c",
+        "StRingIdx2": "0x8009c620",
+        "StRingSize": "0x8009ff64",
+        "StSTART_FLAG": "0x8009c7a0",
+        "StStartFrame": "0x8007e854",
+        "Stframe_no": "0x8007182c",
+        "Stsector_offset": "0x80071cfc",
+        "data_ready_callback": "0x80040860",
+        "init_ring_status": "0x80040a94",
+        "printf": "0x80042cd8"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_015.c": {
+      "size": 200,
+      "addresses": {
+        ".text": "0x80041720",
+        "StRingAddr": "0x8009c7a8",
+        "StRingIdx1": "0x8009c61c",
+        "StRingIdx3": "0x8009c624",
+        "StRingSize": "0x8009ff64"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/cdread.c": {
+      "size": 1596,
+      "addresses": {
+        ".data": "0x80051994",
+        ".rodata": "0x80010acc",
+        ".text": "0x800417e8",
+        "CdControl": "0x8003ddac",
+        "CdControlB": "0x8003e010",
+        "CdControlF": "0x8003dee4",
+        "CdFlush": "0x8003dc94",
+        "CdGetSector": "0x8003e178",
+        "CdLastPos": "0x8003dc18",
+        "CdMode": "0x8003dbf8",
+        "CdPosToInt": "0x8003e2e4",
+        "CdReady": "0x8003dd5c",
+        "CdReadyCallback": "0x8003dd94",
+        "CdStatus": "0x8003dbe8",
+        "CdSyncCallback": "0x8003dd7c",
+        "VSync": "0x8003cdc4",
+        "puts": "0x80042c58"
+      }
+    },
+    "src/retail/main/psxsdk/libapi/counter.c": {
+      "size": 376,
+      "addresses": {
+        ".data": "0x80062b08",
+        ".text": "0x80042ad0"
+      }
+    },
+    "src/retail/main/psxsdk/libetc/vmode.c": {
+      "size": 40,
+      "addresses": {
+        ".data": "0x8005150c",
+        ".text": "0x8003da88"
+      }
+    },
+    "src/retail/main/psxsdk/libcard/card.c": {
+      "size": 56,
+      "addresses": {
+        ".text": "0x80048880",
+        "_card_write": "0x800488b8",
+        "_new_card": "0x800488c8"
+      }
+    },
+    "src/retail/main/psxsdk/libcard/init.c": {
+      "size": 188,
+      "addresses": {
+        ".text": "0x800488d8",
+        "ChangeClearPAD": "0x80042ab0",
+        "EnterCriticalSection": "0x80042a00",
+        "ExitCriticalSection": "0x80042a10",
+        "InitCARD2": "0x80048994",
+        "StartCARD2": "0x800489a4",
+        "StopCARD2": "0x800489b4",
+        "_ExitCard": "0x80048b64",
+        "_patch_card": "0x80048a1c",
+        "_patch_card2": "0x80048ad4"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_i.c": {
+      "size": 32,
+      "addresses": {
+        ".text": "0x80036180",
+        "_SpuInit": "0x800361a0"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_r.c": {
+      "size": 96,
+      "addresses": {
+        ".text": "0x80037ac8",
+        "_spu_inTransfer": "0x8004aa9c",
+        "_spu_read": "0x80036c18",
+        "_spu_transferCallback": "0x8004aaa0"
+      }
+    },
+    "src/retail/main/psxsdk/libspu/s_w.c": {
+      "size": 96,
+      "addresses": {
+        ".text": "0x80038dec",
+        "_spu_inTransfer": "0x8004aa9c",
+        "_spu_transferCallback": "0x8004aaa0",
+        "_spu_write": "0x80036b90"
+      }
+    },
+    "src/retail/main/psxsdk/libcd/c_010.c": {
+      "size": 32,
+      "addresses": {
+        ".text": "0x80040b98",
+        "StEndFrame": "0x8009c79c",
+        "StSTART_FLAG": "0x8009c7a0",
+        "StStartFrame": "0x8007e854"
       }
     },
     "src/PREVIEWS/overlays/battle/battle_hit.c": {
@@ -13623,6 +14344,145 @@
           }
         }
       ]
+    },
+    "src/retail/main/psxsdk/libgte/geo_00.c": {
+      "size": 204,
+      "addresses": {
+        ".text": "0x8003995c",
+        "rsin_tbl": "0x8004adc8",
+        "sin_1": "0x80039998"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/geo_01.c": {
+      "size": 160,
+      "addresses": {
+        ".text": "0x80039a28",
+        "rsin_tbl": "0x8004adc8"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/ratan.c": {
+      "size": 384,
+      "addresses": {
+        ".text": "0x8003cb04",
+        "ratan_tbl": "0x8004fc0c"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/fog_02.c": {
+      "size": 268,
+      "addresses": {
+        ".text": "0x80039ac8",
+        "SetDQA": "0x8003b51c",
+        "SetDQB": "0x8003b528"
+      }
+    },
+    "src/retail/main/psxsdk/libgte/cor_05.c": {
+      "size": 496,
+      "addresses": {
+        ".text": "0x80039bd4",
+        "Lzc": "0x8003b9a8",
+        "csqrt_1": "0x80039bd4"
+      }
+    },
+    "src/retail/main/psxsdk/libpress/libpress.c": {
+      "size": 1764,
+      "addresses": {
+        ".rodata": "0x80010b10",
+        ".text": "0x80041e24",
+        "DMACallback": "0x8003d008",
+        "MDEC_in": "0x80042180",
+        "MDEC_in_sync": "0x800422a4",
+        "MDEC_out": "0x80042214",
+        "MDEC_out_sync": "0x8004233c",
+        "MDEC_reset": "0x80042078",
+        "ResetCallback": "0x8003cfa8",
+        "exit": "0x80042c48",
+        "mdec0": "0x80051afc",
+        "mdec1": "0x80051b00",
+        "mdec_coef": "0x80051a48",
+        "mdec_d0_bcr": "0x80051ad0",
+        "mdec_d0_chcr": "0x80051ad4",
+        "mdec_d0_madr": "0x80051acc",
+        "mdec_d1_bcr": "0x80051adc",
+        "mdec_d1_chcr": "0x80051ae0",
+        "mdec_d1_madr": "0x80051ad8",
+        "mdec_d_pcr": "0x80051b04",
+        "mdec_iq": "0x800519c4",
+        "printf": "0x80042cd8",
+        "timeout": "0x800423d4"
+      }
+    },
+    "src/retail/main/psxsdk/libgpu/ext.c": {
+      "size": 592,
+      "addresses": {
+        ".text": "0x800435d0",
+        "GetClut": "0x8004651c",
+        "GetGraphType": "0x80043ba8",
+        "GetTPage": "0x80046454",
+        "GetVideoMode": "0x8003daa0",
+        "LoadImage": "0x80043ee8"
+      }
+    },
+    "src/retail/main/psxsdk/libgpu/prim.c": {
+      "size": 1936,
+      "addresses": {
+        ".rodata": "0x80010eb0",
+        ".text": "0x80046454",
+        "GPU_printf": "0x80062b70",
+        "GetGraphType": "0x80043ba8"
+      }
+    },
+    "src/retail/main/psxsdk/libgpu/sys.c": {
+      "size": 11300,
+      "addresses": {
+        ".bss": "0x8007063c",
+        ".data": "0x80062b2c",
+        ".rodata": "0x80010c98",
+        ".text": "0x80043820",
+        "DMACallback": "0x8003d008",
+        "GPU_cw": "0x80046444",
+        "GetVideoMode": "0x8003daa0",
+        "ResetCallback": "0x8003cfa8",
+        "SetDrawEnv": "0x800449a8",
+        "SetIntrMask": "0x8003d124",
+        "VSync": "0x8003cdc4",
+        "_addque2": "0x8004590c",
+        "_cwc": "0x8004586c",
+        "_exeque": "0x80045c00",
+        "_param": "0x800458b8",
+        "_que": "0x8009ae14",
+        "_reset": "0x80045f14",
+        "_version": "0x80046338",
+        "checkRECT": "0x80043d2c",
+        "get_alarm": "0x800461cc",
+        "get_ce": "0x80044d74",
+        "get_cs": "0x80044ca8",
+        "get_dx": "0x80044f0c",
+        "get_mode": "0x80044c4c",
+        "get_ofs": "0x80044e40",
+        "get_tw": "0x80044e88",
+        "gpu_memset": "0x80046418",
+        "memcpy": "0x80042ca8",
+        "printf": "0x80042cd8",
+        "set_alarm": "0x80046198"
+      }
+    },
+    "src/retail/main/psxsdk/libgpu/tmd.c": {
+      "size": 6044,
+      "addresses": {
+        ".rodata": "0x80010f80",
+        ".text": "0x80046be4",
+        "GetGraphDebug": "0x80043bb8",
+        "get_tim_addr": "0x80046f48",
+        "get_tmd_addr": "0x80047068",
+        "memset": "0x80048380",
+        "n_ofs": "0x80070784",
+        "n_prim": "0x8007078c",
+        "printf": "0x80042cd8",
+        "t_prim": "0x80070788",
+        "tim": "0x8007077c",
+        "unpack_packet": "0x80047200",
+        "v_ofs": "0x80070780"
+      }
     }
   },
   "effects": {
@@ -77108,7 +77968,7 @@
         "symbols": {}
       }
     ],
-    "src/retail/main/sprintf.c": [
+    "src/retail/main/psxsdk/libc2/sprintf.c": [
       {
         "section": ".rodata",
         "address": "0x80010bbc",
@@ -77144,6 +78004,898 @@
         "symbols": {
           ".text": "0x800a38bc"
         }
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/s_ini.c": [
+      {
+        "section": ".data",
+        "address": "0x8004a5fc",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            20
+          ],
+          [
+            44,
+            4
+          ],
+          [
+            48,
+            4
+          ],
+          [
+            52,
+            48
+          ],
+          [
+            100,
+            1024
+          ],
+          [
+            1124,
+            4
+          ],
+          [
+            1128,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/spu.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800104b4",
+        "objects": [
+          [
+            0,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            32,
+            20
+          ],
+          [
+            52,
+            20
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x8004aa68",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            44,
+            4
+          ],
+          [
+            48,
+            4
+          ],
+          [
+            52,
+            4
+          ],
+          [
+            56,
+            4
+          ],
+          [
+            60,
+            4
+          ],
+          [
+            64,
+            16
+          ],
+          [
+            80,
+            4
+          ],
+          [
+            84,
+            4
+          ],
+          [
+            88,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/s_m.c": [
+      {
+        "section": ".data",
+        "address": "0x8004aac4",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libspu/s_rmp.c": [
+      {
+        "section": ".data",
+        "address": "0x8004aad0",
+        "objects": [
+          [
+            0,
+            40
+          ],
+          [
+            40,
+            40
+          ],
+          [
+            80,
+            680
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/sys.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010668",
+        "objects": [
+          [
+            0,
+            5
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80051520",
+        "objects": [
+          [
+            0,
+            128
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/bios.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010670",
+        "objects": [
+          [
+            0,
+            316
+          ],
+          [
+            316,
+            16
+          ],
+          [
+            332,
+            28
+          ],
+          [
+            360,
+            12
+          ],
+          [
+            372,
+            28
+          ],
+          [
+            400,
+            20
+          ],
+          [
+            420,
+            12
+          ],
+          [
+            432,
+            20
+          ],
+          [
+            452,
+            8
+          ],
+          [
+            460,
+            12
+          ],
+          [
+            472,
+            8
+          ],
+          [
+            480,
+            16
+          ],
+          [
+            496,
+            60
+          ],
+          [
+            556,
+            12
+          ],
+          [
+            568,
+            12
+          ],
+          [
+            580,
+            12
+          ]
+        ],
+        "symbols": {
+          ".text": "0x8003e364"
+        }
+      },
+      {
+        "section": ".data",
+        "address": "0x800515a0",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            1
+          ],
+          [
+            33,
+            3
+          ],
+          [
+            36,
+            128
+          ],
+          [
+            164,
+            32
+          ],
+          [
+            196,
+            128
+          ],
+          [
+            324,
+            128
+          ],
+          [
+            452,
+            128
+          ],
+          [
+            580,
+            100
+          ],
+          [
+            680,
+            28
+          ],
+          [
+            708,
+            4
+          ],
+          [
+            712,
+            4
+          ],
+          [
+            716,
+            4
+          ],
+          [
+            720,
+            4
+          ],
+          [
+            724,
+            4
+          ],
+          [
+            728,
+            4
+          ],
+          [
+            732,
+            4
+          ],
+          [
+            736,
+            24
+          ],
+          [
+            760,
+            4
+          ],
+          [
+            768,
+            4
+          ],
+          [
+            772,
+            4
+          ],
+          [
+            776,
+            4
+          ]
+        ],
+        "symbols": {
+          ".rodata": "0x80010670",
+          "CD_com": "0x800515c1",
+          "CD_pos": "0x800515bc",
+          "CD_status": "0x800515b0",
+          "Result": "0x8006e20c"
+        }
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/iso9660.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800108c0",
+        "objects": [
+          [
+            0,
+            28
+          ],
+          [
+            28,
+            24
+          ],
+          [
+            52,
+            28
+          ],
+          [
+            80,
+            32
+          ],
+          [
+            112,
+            12
+          ],
+          [
+            124,
+            16
+          ],
+          [
+            140,
+            44
+          ],
+          [
+            184,
+            8
+          ],
+          [
+            192,
+            48
+          ],
+          [
+            240,
+            36
+          ],
+          [
+            276,
+            32
+          ],
+          [
+            308,
+            20
+          ],
+          [
+            328,
+            36
+          ],
+          [
+            364,
+            32
+          ],
+          [
+            396,
+            28
+          ],
+          [
+            424,
+            4
+          ],
+          [
+            428,
+            4
+          ],
+          [
+            432,
+            28
+          ],
+          [
+            460,
+            30
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800518ac",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/c_011.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010ab4",
+        "objects": [
+          [
+            0,
+            21
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80051934",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            44,
+            4
+          ],
+          [
+            48,
+            4
+          ],
+          [
+            52,
+            4
+          ],
+          [
+            56,
+            4
+          ],
+          [
+            60,
+            4
+          ],
+          [
+            72,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libcd/cdread.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010acc",
+        "objects": [
+          [
+            0,
+            24
+          ],
+          [
+            24,
+            24
+          ],
+          [
+            48,
+            18
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80051994",
+        "objects": [
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ],
+          [
+            16,
+            4
+          ],
+          [
+            20,
+            4
+          ],
+          [
+            24,
+            4
+          ],
+          [
+            28,
+            4
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ],
+          [
+            40,
+            4
+          ],
+          [
+            44,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libetc/vsync.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800105a8",
+        "objects": [
+          [
+            0,
+            16
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80050410",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            12,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libetc/intr.c": [
+      {
+        "section": ".rodata",
+        "address": "0x800105b8",
+        "objects": [
+          [
+            0,
+            52
+          ],
+          [
+            52,
+            28
+          ],
+          [
+            80,
+            25
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x80050420",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            44
+          ],
+          [
+            48,
+            4
+          ],
+          [
+            52,
+            8
+          ],
+          [
+            60,
+            4140
+          ],
+          [
+            4200,
+            32
+          ],
+          [
+            4232,
+            4
+          ],
+          [
+            4248,
+            4
+          ]
+        ],
+        "symbols": {
+          ".rodata": "0x800105b8",
+          "restartIntr": "0x8003d604",
+          "setIntr": "0x8003d404",
+          "startIntr": "0x8003d140",
+          "stopIntr": "0x8003d558"
+        }
+      }
+    ],
+    "src/retail/main/psxsdk/libetc/intr_vb.c": [
+      {
+        "section": ".data",
+        "address": "0x800514bc",
+        "objects": [
+          [
+            0,
+            32
+          ],
+          [
+            32,
+            4
+          ],
+          [
+            36,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libetc/intr_dma.c": [
+      {
+        "section": ".rodata",
+        "address": "0x80010624",
+        "objects": [
+          [
+            0,
+            28
+          ],
+          [
+            28,
+            15
+          ]
+        ],
+        "symbols": {}
+      },
+      {
+        "section": ".data",
+        "address": "0x800514e4",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            32
+          ],
+          [
+            36,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libetc/vmode.c": [
+      {
+        "section": ".data",
+        "address": "0x8005150c",
+        "objects": [
+          [
+            0,
+            4
+          ]
+        ],
+        "symbols": {}
+      }
+    ],
+    "src/retail/main/psxsdk/libapi/counter.c": [
+      {
+        "section": ".data",
+        "address": "0x80062b08",
+        "objects": [
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            8,
+            16
+          ]
+        ],
+        "symbols": {}
       }
     ]
   }

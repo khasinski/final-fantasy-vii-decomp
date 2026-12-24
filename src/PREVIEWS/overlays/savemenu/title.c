@@ -127,59 +127,18 @@ s32 g_TitleScanInitial;
 s32 g_TitleScanFileIndex;
 u8 g_TitleWork[8]; // unused in the original
 
-static void PlaySfx(u16 soundId) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = soundId;
-    g_AkaoCmd.params[1] = soundId;
-    AkaoExec();
-}
+#include "../menu_sound.inc"
 
-static s32 TitleDoFade(s32 fadeDirection) {
-    RECT rect;
-
-    setTile(g_PolyPtr.tile);
-    SetSemiTrans(g_PolyPtr.tile, 1);
-    g_PolyPtr.tile->x0 = 0;
-    g_PolyPtr.tile->y0 = 0;
-    g_PolyPtr.tile->w = 384;
-    g_PolyPtr.tile->h = 232;
-    g_PolyPtr.tile->r0 = g_TitleFadeBrightness;
-    g_PolyPtr.tile->g0 = g_TitleFadeBrightness;
-    g_PolyPtr.tile->b0 = g_TitleFadeBrightness;
-    AddPrim(g_CurrentOT, g_PolyPtr.tile++);
-    setRECT(&rect, 0, 0, 255, 255);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(2), &rect);
-    g_TitleFadeBrightness += fadeDirection;
-    if (g_TitleFadeBrightness < 0) {
-        g_TitleFadeBrightness = 0;
-    }
-    if (g_TitleFadeBrightness > 255) {
-        g_TitleFadeBrightness = 255;
-    }
-    return g_TitleFadeBrightness;
-}
+#define MenuDoFade TitleDoFade
+#define g_MenuFadeLevel g_TitleFadeBrightness
+#include "../menu_fade.inc"
+#undef g_MenuFadeLevel
+#undef MenuDoFade
 
 #ifndef RETAIL_JP
-static void TitleApplySoundMode(s32 mode) {
-    switch (mode) {
-    case SOUND_MONO:
-        g_AkaoCmd.opcode = AKAO_SET_MONO_MODE;
-        g_AkaoCmd.params[0] = AKAO_SET_MONO_MODE;
-        g_AkaoCmd.params[1] = AKAO_SET_MONO_MODE;
-        break;
-    case SOUND_STEREO:
-        g_AkaoCmd.opcode = AKAO_SET_STEREO_MODE;
-        g_AkaoCmd.params[0] = AKAO_SET_STEREO_MODE;
-        g_AkaoCmd.params[1] = AKAO_SET_STEREO_MODE;
-        break;
-    case SOUND_WIDE:
-        g_AkaoCmd.opcode = AKAO_SET_STEREO_CHANNELS;
-        g_AkaoCmd.params[0] = AKAO_SET_STEREO_CHANNELS;
-        g_AkaoCmd.params[1] = AKAO_SET_STEREO_CHANNELS;
-        break;
-    }
-    AkaoExec();
-}
+#define SetSoundMode TitleApplySoundMode
+#include "../sound_mode.inc"
+#undef SetSoundMode
 #endif
 
 void SaveHandleScrollCursor(MenuTable* menu) {

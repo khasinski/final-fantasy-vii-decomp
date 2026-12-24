@@ -64,8 +64,6 @@ typedef struct {
     POLY_FT3 polys[2][1]; // for both frame buffers
 } MateriaModel;
 
-typedef s32 (*SortCmp)(s32 a, s32 b, s32** items);
-typedef void (*SortSwap)(s32 a, s32 b, s32** items);
 
 void MATERIA_Exit(void);
 static void MateriaIdle(void);
@@ -243,38 +241,15 @@ ActiveCharCommandMenu* g_MateriaCommands;
 MenuScrollbar g_MateriaScrollbar;
 u8 g_MateriaBuffer[32916]; // unused in the original
 
-static void EquipPlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#define PlaySfx EquipPlaySfx
+#include "../menu_sound.inc"
+#undef PlaySfx
 
 static void EquipStub(void) { SysMenuNop(); }
 
-// Draws the empty materia slots of a weapon or armor.
-static void EquipDrawMateriaSlots(s32 x, s32 y, u8* slots) {
-    RECT rect;
-    s32 i;
-
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE && (slots[i] == SLOT_LINK_RIGHT || slots[i] == SLOT_GROWTH_LINK_RIGHT)) {
-            SysMenuDrawTexturedRect(x + i * 16 - 8, y, 112, 48, 16, 16, 1, 0);
-        }
-    }
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE) {
-            if (slots[i] >= SLOT_GROWTH) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);
-            } else {
-                SysMenuDrawTexturedRect(x + i * 16, y, 112, 32, 16, 16, 1, 0);
-            }
-        }
-    }
-    setRECT(&rect, x - 2, y, 128, 11);
-    SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
-}
+#define DrawEmptySlots EquipDrawMateriaSlots
+#include "../empty_slots.inc"
+#undef DrawEmptySlots
 
 // Lists what the character can wear of one kind.
 static void EquipBuildItemList(s32 kind) {
@@ -759,12 +734,9 @@ s32 EQIPMENU_Update(s32 frame) {
 
 void EQIPMENU_Exit(void) {}
 
-static void MateriaPlaySfx(u16 id) {
-    g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
-    g_AkaoCmd.params[0] = id;
-    g_AkaoCmd.params[1] = id;
-    AkaoExec();
-}
+#define PlaySfx MateriaPlaySfx
+#include "../menu_sound.inc"
+#undef PlaySfx
 
 static u32 MateriaIsNegative(u32 x) { return x >> 31; }
 
@@ -845,78 +817,12 @@ static void MateriaDrawSpellCost(s32 x, s32 y, s32 slot, s32 partySlot, s32 type
     SysMenuDrawTexturedRect(x + 21, y + 18, 216, 0, 4, 8, 1, 0);
 }
 
-static void SwapU16(s32* a, s32* b) {
-    s32 t = *a;
+typedef s32 SortItem;
+#define Quicksort MateriaQuicksort
+#include "../quicksort.inc"
+#undef Quicksort
 
-    *a = *b;
-    *b = t;
-}
-
-// Sorts count entries with the two callbacks. The bounds of the parts still to
-// be sorted are on a stack; the smaller part is done first. Returns 0 if the
-// stack overflows.
-static s32 MateriaQuicksort(s32* items, u32 count, SortCmp cmp, SortSwap swap) {
-    u32 lows[64];
-    u32 highs[64];
-    u32 lo;
-    u32 i;
-    u32 j;
-    u32 depth;
-
-    if (count < 2) {
-        return 1;
-    }
-    depth = 0;
-    lows[0] = 0;
-    highs[0] = count - 1;
-    while (depth != -1) {
-        lo = lows[depth];
-        i = lo + 1;
-        j = highs[depth];
-        count = j;
-        while (i < j) {
-            while (cmp(i, lo, &items) <= 0) {
-                i++;
-                if (i >= j) {
-                    break;
-                }
-            }
-            while (j >= i && cmp(lo, j, &items) <= 0) {
-                j--;
-            }
-            if (i < j) {
-                swap(i++, j--, &items);
-            }
-        }
-        if (cmp(lo, j, &items) > 0) {
-            swap(lo, j, &items);
-        }
-        if (j > lo) {
-            j--;
-        }
-        if (lo < j && i < count && j - lo < count - i) {
-            SwapU16(&j, &count);
-            SwapU16(&lo, &i);
-        }
-        if (j > lo) {
-            lows[depth] = lo;
-            highs[depth] = j;
-            depth++;
-        }
-        if (count > i) {
-            lows[depth] = i;
-            highs[depth] = count;
-            depth++;
-        }
-        if (depth >= 64) {
-            return 0;
-        }
-        depth--;
-    }
-    return 1;
-}
-
-static void SwapS32(s32* a, s32* b) {
+static void SwapMateria(s32* a, s32* b) {
     s32 t = *a;
 
     *a = *b;
@@ -998,7 +904,7 @@ typedef s16 MateriaSortIndex;
 #endif
 
 static void MateriaSwapSlots(MateriaSortIndex a, MateriaSortIndex b, s32** items) {
-    SwapS32(&(*items)[a], &(*items)[b]);
+    SwapMateria(&(*items)[a], &(*items)[b]);
 }
 
 static void MateriaArrange(s32 mode) {
@@ -1306,34 +1212,9 @@ static void MateriaClearSingleTargetAll(void) {
     }
 }
 
-// Draws the materia slots of a weapon or armor with the materia in them.
-static void MateriaDrawSlots(s32 x, s32 y, u8* slots, Materia* materia) {
-    RECT rect;
-    s32 i;
-
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE && (slots[i] == SLOT_LINK_RIGHT || slots[i] == SLOT_GROWTH_LINK_RIGHT)) {
-            SysMenuDrawTexturedRect(x + i * 16 - 8, y, 112, 48, 16, 16, 1, 0);
-        }
-    }
-    for (i = 0; i < NUM_MATERIA_ROW; i++) {
-        if (slots[i] != SLOT_NONE) {
-            if (materia[i].materiaId != MATERIA_NONE) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 32, 16, 16,
-                                        SysMenuGetMateriaColor(materia[i].materiaId), 1);
-            }
-            if (slots[i] >= SLOT_GROWTH) {
-                SysMenuDrawTexturedRect(x + i * 16, y, 128, 48, 16, 16, 1, 0);
-            } else {
-                SysMenuDrawTexturedRect(x + i * 16, y, 112, 32, 16, 16, 1, 0);
-            }
-        }
-    }
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(1), NULL);
-    setRECT(&rect, x - 2, y, 128, 11);
-    SysMenuDrawScrollbarTrack(&rect);
-    SysMenuSetDrawMode(0, 1, MENU_TPAGE(0), NULL);
-}
+#define DrawMateriaSlots MateriaDrawSlots
+#include "../materia_slots.inc"
+#undef DrawMateriaSlots
 
 void MATERIA_Init(void) {
     s32 i;
