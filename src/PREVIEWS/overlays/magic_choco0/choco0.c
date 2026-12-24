@@ -701,44 +701,46 @@ static void Choco0AnimationUpdate(void) {
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, SFX_CHOCO0_RUN_1, SFX_CHOCO0_RUN_2,
                               SFX_CHOCO0_RUN_3);
         }
-    } else if ((frame -= 20) >= 20 && (frame -= 20) >= 20) {
-        if ((frame -= 20) < 20) {
-            if (frame == 0) {
-                BattleEffectRegister(Choco0RenderBoom);
-                BattleEffectRegister(Choco0SpawnSmoke);
-            }
-            if (frame == 19) {
-                BattleEnqueueClearImage(&choco0_clear_rect, 0, 0, 0);
-            }
-            if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, SFX_CHOCO0_BOOM_1, SFX_CHOCO0_BOOM_2,
-                                  SFX_CHOCO0_BOOM_3);
-            }
-        } else if ((frame -= 20) < 25) {
-            if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(Choco0RenderStars)];
-                child->Pos.vx = 50;
-                child->Pos.vy = -500;
-                child->Pos.vz = -5000;
-                BattleEffectRegister(Choco0RenderSwirlEyes);
-            }
-        } else if ((frame -= 25) >= 5) {
-            if ((frame -= 5) < 20) {
-                if (frame == 18) {
-                    BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+    } else if ((frame -= 20) < 20) {
+        // wait
+    } else if ((frame -= 20) < 20) {
+        // wait
+    } else if ((frame -= 20) < 20) {
+        if (frame == 0) {
+            BattleEffectRegister(Choco0RenderBoom);
+            BattleEffectRegister(Choco0SpawnSmoke);
+        }
+        if (frame == 19) {
+            BattleEnqueueClearImage(&choco0_clear_rect, 0, 0, 0);
+        }
+        if (frame == 0) {
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, SFX_CHOCO0_BOOM_1, SFX_CHOCO0_BOOM_2,
+                              SFX_CHOCO0_BOOM_3);
+        }
+    } else if ((frame -= 20) < 25) {
+        if (frame == 0) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(Choco0RenderStars)];
+            child->Pos.vx = 50;
+            child->Pos.vy = -500;
+            child->Pos.vz = -5000;
+            BattleEffectRegister(Choco0RenderSwirlEyes);
+        }
+    } else if ((frame -= 25) < 5) {
+        // wait
+    } else if ((frame -= 5) < 20) {
+        if (frame == 18) {
+            BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+        }
+    } else if ((frame -= 20) < 15) {
+        if (frame == 0) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                if ((choco0_target_mask >> i) & 1) {
+                    BattleQueueTargetImpact(i);
                 }
-            } else if ((frame -= 20) < 15) {
-                if (frame == 0) {
-                    for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                        if ((choco0_target_mask >> i) & 1) {
-                            BattleQueueTargetImpact(i);
-                        }
-                    }
-                }
-            } else {
-                effect->StartFrame = EFFECT_DONE;
             }
         }
+    } else {
+        effect->StartFrame = EFFECT_DONE;
     }
     effect->AnimationFrame++;
 }

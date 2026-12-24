@@ -12,28 +12,28 @@ void MagicMoveCaster(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame + 1;
-        if (frame >= PHASE_DRAW) {
-            if ((frame -= PHASE_DRAW) < PHASE_JUMP) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicAddSparkles);
-                }
-                g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - frame * 2000;
-            } else if ((frame -= PHASE_JUMP) >= PHASE_WAIT) {
-                if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
-                    if (frame == 49) {
-                        g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
-                    } else if (frame == PHASE_BEAM - 1) {
-                        g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_FROZEN;
-                    }
-                } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
-                    g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - JUMP_HEIGHT;
-                } else {
-                    BattleEffectRegister(MagicAddSparkles);
-                    g_BattleModels[g_MagicCaster].rootTrans.vy = 0;
-                    effect->startFrame = EFFECT_DONE;
-                    return;
-                }
+        if (frame < PHASE_DRAW) {
+            // drawing phase
+        } else if ((frame -= PHASE_DRAW) < PHASE_JUMP) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicAddSparkles);
             }
+            g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - frame * 2000;
+        } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
+            // jump phase
+        } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
+            if (frame == 49) {
+                g_BattleActorStates[g_MagicCaster].flags |= ACTOR_FROZEN;
+            } else if (frame == PHASE_BEAM - 1) {
+                g_BattleActorStates[g_MagicCaster].flags &= ~ACTOR_FROZEN;
+            }
+        } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
+            g_BattleModels[g_MagicCaster].rootTrans.vy = frame * frame * 100 - JUMP_HEIGHT;
+        } else {
+            BattleEffectRegister(MagicAddSparkles);
+            g_BattleModels[g_MagicCaster].rootTrans.vy = 0;
+            effect->startFrame = EFFECT_DONE;
+            return;
         }
         effect->frame++;
     }

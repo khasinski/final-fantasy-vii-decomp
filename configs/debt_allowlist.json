@@ -98,9 +98,13 @@
     }
   },
   "empty_stmt": {
-    "src/retail/magic/vahamut2_start.c": {
+    "src/SAMPLER/overlays/brom/brom.c": {
       "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
+      "reason": "Flat button-dispatch chain with no-op branches; inverting adds two levels of nesting."
+    },
+    "src/retail/main/psxsdk/libgpu/sys.c": {
+      "count": 1,
+      "reason": "Flat display-width threshold chain (w < 281); inverting adds a level of nesting."
     }
   },
   "goto": {

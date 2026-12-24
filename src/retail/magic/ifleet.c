@@ -773,70 +773,70 @@ void MagicUpdateAttack(void) {
             BattleEffectRegister(MagicDrawShells);
             BattleEffectRegister(MagicMoveIfrit);
         }
-    } else if ((frame -= APPEAR_LENGTH) >= RISE_LENGTH) {
-        if ((frame -= RISE_LENGTH) < ROAR_LENGTH) {
-            if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1AF, 0x1B0, 0x1B1);
-            }
-            if (frame < 5) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
-                child->pos.vx = 0;
-                child->pos.vy = rand() % 1000 - 3500;
-                child->pos.vz = 0;
-                child->velocity.vx = 0;
-                child->velocity.vy = rand() & 0xFFF;
-                child->velocity.vz = 0;
-                child->scale = rand() % 128 + 0x180;
-            }
-        } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
-            if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B2, 0x1B3, 0x1B4);
-            }
-        } else if ((frame -= PAUSE_LENGTH) < BREATHE_LENGTH) {
-            BattleComputeRelativeMatrix(&g_BattleWorldView.m,
-                                        &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[MOUTH_BONE].m,
-                                        &g_MagicMouthWork->matrix);
-            SetRotMatrix(&g_MagicMouthWork->matrix);
-            SetTransMatrix(&g_MagicMouthWork->matrix);
-            RotTrans(&g_MagicMouthOffset, &g_MagicMouthWork->pos, &g_MagicMouthWork->flag);
-            for (i = 0; i < BREATH_COUNT; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBreath)];
-                child->pos.vx = g_MagicMouthWork->pos.vx;
-                child->pos.vy = g_MagicMouthWork->pos.vy;
-                child->pos.vz = g_MagicMouthWork->pos.vz;
-                child->velocity.vx = g_MagicBreathVelocities[i].vx + rand() % 10 - 5;
-                child->velocity.vy = g_MagicBreathVelocities[i].vy + rand() % 10 - 5;
-                child->velocity.vz = g_MagicBreathVelocities[i].vz + rand() % 10 - 5;
-                child->scale = rand() % 512 + 0x200;
-            }
-        } else if ((frame -= BREATHE_LENGTH) < DIVE_LENGTH) {
-            if (frame == 0) {
-                BattleEffectRegister(MagicDrawFireball);
-            }
-        } else if ((frame -= DIVE_LENGTH) < CHARGE_LENGTH) {
-            if (frame == 0) {
-                BattleEffectRegister(MagicDrawCharge);
-                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B5, 0x1B6, 0x1B7);
-            }
-        } else if ((frame -= CHARGE_LENGTH) < BURN_LENGTH) {
-            if (frame == 0) {
-                BattleEffectRegister(MagicSpawnFlames);
-                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-            }
-        } else if ((frame -= BURN_LENGTH) < IMPACT_LENGTH) {
-            if (frame == 0) {
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_MagicTargets >> i) & 1) {
-                        BattleQueueTargetImpact(i);
-                    }
-                }
-                BattleEffectRegister(MagicDrawHeat);
-            }
-        } else {
-            BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
-            g_BattleStageHideFlags = 0;
-            effect->startFrame = EFFECT_DONE;
+    } else if ((frame -= APPEAR_LENGTH) < RISE_LENGTH) {
+        // nothing new starts while he rises
+    } else if ((frame -= RISE_LENGTH) < ROAR_LENGTH) {
+        if (frame == 0) {
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1AF, 0x1B0, 0x1B1);
         }
+        if (frame < 5) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child->pos.vx = 0;
+            child->pos.vy = rand() % 1000 - 3500;
+            child->pos.vz = 0;
+            child->velocity.vx = 0;
+            child->velocity.vy = rand() & 0xFFF;
+            child->velocity.vz = 0;
+            child->scale = rand() % 128 + 0x180;
+        }
+    } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
+        if (frame == 0) {
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B2, 0x1B3, 0x1B4);
+        }
+    } else if ((frame -= PAUSE_LENGTH) < BREATHE_LENGTH) {
+        BattleComputeRelativeMatrix(&g_BattleWorldView.m,
+                                    &g_BattleModels[EFFECT_MODEL_SLOT].boneTransforms[MOUTH_BONE].m,
+                                    &g_MagicMouthWork->matrix);
+        SetRotMatrix(&g_MagicMouthWork->matrix);
+        SetTransMatrix(&g_MagicMouthWork->matrix);
+        RotTrans(&g_MagicMouthOffset, &g_MagicMouthWork->pos, &g_MagicMouthWork->flag);
+        for (i = 0; i < BREATH_COUNT; i++) {
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBreath)];
+            child->pos.vx = g_MagicMouthWork->pos.vx;
+            child->pos.vy = g_MagicMouthWork->pos.vy;
+            child->pos.vz = g_MagicMouthWork->pos.vz;
+            child->velocity.vx = g_MagicBreathVelocities[i].vx + rand() % 10 - 5;
+            child->velocity.vy = g_MagicBreathVelocities[i].vy + rand() % 10 - 5;
+            child->velocity.vz = g_MagicBreathVelocities[i].vz + rand() % 10 - 5;
+            child->scale = rand() % 512 + 0x200;
+        }
+    } else if ((frame -= BREATHE_LENGTH) < DIVE_LENGTH) {
+        if (frame == 0) {
+            BattleEffectRegister(MagicDrawFireball);
+        }
+    } else if ((frame -= DIVE_LENGTH) < CHARGE_LENGTH) {
+        if (frame == 0) {
+            BattleEffectRegister(MagicDrawCharge);
+            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x1B5, 0x1B6, 0x1B7);
+        }
+    } else if ((frame -= CHARGE_LENGTH) < BURN_LENGTH) {
+        if (frame == 0) {
+            BattleEffectRegister(MagicSpawnFlames);
+            BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+        }
+    } else if ((frame -= BURN_LENGTH) < IMPACT_LENGTH) {
+        if (frame == 0) {
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                if ((g_MagicTargets >> i) & 1) {
+                    BattleQueueTargetImpact(i);
+                }
+            }
+            BattleEffectRegister(MagicDrawHeat);
+        }
+    } else {
+        BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
+        g_BattleStageHideFlags = 0;
+        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }

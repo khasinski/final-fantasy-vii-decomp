@@ -47,17 +47,20 @@ RE_UNUSED_LOCAL = re.compile(r"^\s{4,}(?:volatile\s+|const\s+|struct\s+|static\s
 RE_PLACEHOLDER = re.compile(r"\b(?:var_[A-Za-z0-9_]+|temp_[A-Za-z0-9_]+|arg[0-9]+|D_8[0-9A-Fa-f]{7}|func_8[0-9A-Fa-f]{7}|unk_?[0-9A-Fa-f]+)\b")
 
 
-def is_empty_ctrl_stmt(code_lines, idx):
+def is_empty_ctrl_stmt(code_lines, comment_flags, idx):
     """Detect empty if/for bodies (semicolon or empty braces, single or next line).
-    Excludes while (...) spin-wait loops (CD/DMA/GPU/VSync polling)."""
+    Excludes while (...) spin-wait loops (CD/DMA/GPU/VSync polling) and commented
+    timeline wait phases (`if (...frame...) { // wait }`)."""
     line = code_lines[idx]
     m = re.search(r"\b(if|for)\s*\(", line)
     if not m:
         return False
+    is_if = m.group(1) == "if"
     # Walk balanced parens starting from '('
     pos = m.end() - 1
     depth = 0
     cur_idx = idx
+    cond_parts = []
     while cur_idx < len(code_lines) and cur_idx <= idx + 3:
         s = code_lines[cur_idx]
         j = pos if cur_idx == idx else 0
@@ -67,6 +70,7 @@ def is_empty_ctrl_stmt(code_lines, idx):
             elif s[j] == ")":
                 depth -= 1
                 if depth == 0:
+                    cond = " ".join(cond_parts) + " " + s[:j]
                     rest = s[j + 1 :].strip()
                     if rest == ";":
                         return True
@@ -78,9 +82,13 @@ def is_empty_ctrl_stmt(code_lines, idx):
                         while k < len(code_lines) and not code_lines[k].strip():
                             k += 1
                         if k < len(code_lines) and code_lines[k].strip().startswith("}"):
+                            if is_if and re.search(r"\bframe\b", cond):
+                                if any(comment_flags[c] for c in range(cur_idx, k)):
+                                    return False
                             return True
                     return False
             j += 1
+        cond_parts.append(s[pos if cur_idx == idx else 0 :])
         cur_idx += 1
     return False
 
@@ -185,7 +193,7 @@ def scan_file(path):
                         break
             findings.append(("do_while_0", rel, ln, dw_exp, lines[idx].strip()))
 
-        if is_empty_ctrl_stmt(code_lines, idx):
+        if is_empty_ctrl_stmt(code_lines, comment_flags, idx):
             findings.append(("empty_stmt", rel, ln, explained, lines[idx].strip()))
 
         if RE_CONST_IF.search(code):

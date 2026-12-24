@@ -285,47 +285,49 @@ void MagicUpdateSiva(void) {
                 child->pos.vz = 0;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x264, 0x265, 0x266);
             }
-        } else if ((frame -= SNOW_LENGTH) >= APPEAR_LENGTH && (frame -= APPEAR_LENGTH) >= TURN_LENGTH) {
-            if ((frame -= TURN_LENGTH) < CHANT_LENGTH) {
-                if (frame == 0) {
-                    BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x267, 0x268);
-                }
-            } else if ((frame -= CHANT_LENGTH) < REACH_LENGTH) {
-                if (frame == 0) {
-                    MagicSetForces(g_MagicHandForces);
-                    BattleEffectRegister(MagicUpdateHandForces);
-                }
-            } else if ((frame -= REACH_LENGTH) >= PAUSE_LENGTH) {
-                if ((frame -= PAUSE_LENGTH) < GATHER_LENGTH) {
-                    if (frame == 0) {
-                        BattleEffectRegister(MagicUpdateGather);
+        } else if ((frame -= SNOW_LENGTH) < APPEAR_LENGTH) {
+            // summon appears
+        } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
+            // summon appears
+        } else if ((frame -= TURN_LENGTH) < CHANT_LENGTH) {
+            if (frame == 0) {
+                BattleAkaoCommand(AKAO_PLAY_TWO_SOUNDS, AKAO_PAN_CENTER, 0x267, 0x268);
+            }
+        } else if ((frame -= CHANT_LENGTH) < REACH_LENGTH) {
+            if (frame == 0) {
+                MagicSetForces(g_MagicHandForces);
+                BattleEffectRegister(MagicUpdateHandForces);
+            }
+        } else if ((frame -= REACH_LENGTH) < PAUSE_LENGTH) {
+            // wait
+        } else if ((frame -= PAUSE_LENGTH) < GATHER_LENGTH) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicUpdateGather);
+            }
+        } else if ((frame -= GATHER_LENGTH) < RELEASE_LENGTH) {
+            if (frame == 0) {
+                MagicSetForces(g_MagicReleaseForces);
+                BattleEffectRegister(MagicUpdateRelease);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x269, 0x26A, 0x26B);
+            }
+        } else if ((frame -= RELEASE_LENGTH) < FREEZE_LENGTH) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartIce);
+                BattleEffectRegister(MagicUpdateBursts);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x26C, 0x26D, 0x26E);
+            }
+        } else if ((frame -= FREEZE_LENGTH) < SHATTER_LENGTH) {
+            if (frame == 0) {
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    if ((g_MagicTargets >> i) & 1) {
+                        BattleQueueTargetImpact(i);
                     }
-                } else if ((frame -= GATHER_LENGTH) < RELEASE_LENGTH) {
-                    if (frame == 0) {
-                        MagicSetForces(g_MagicReleaseForces);
-                        BattleEffectRegister(MagicUpdateRelease);
-                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x269, 0x26A, 0x26B);
-                    }
-                } else if ((frame -= RELEASE_LENGTH) < FREEZE_LENGTH) {
-                    if (frame == 0) {
-                        BattleEffectRegister(MagicStartIce);
-                        BattleEffectRegister(MagicUpdateBursts);
-                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x26C, 0x26D, 0x26E);
-                    }
-                } else if ((frame -= FREEZE_LENGTH) < SHATTER_LENGTH) {
-                    if (frame == 0) {
-                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                            if ((g_MagicTargets >> i) & 1) {
-                                BattleQueueTargetImpact(i);
-                            }
-                        }
-                    }
-                } else {
-                    BattleFixedPointRampUpdateInit(0, 4);
-                    g_BattleStageHideFlags = 0;
-                    effect->startFrame = EFFECT_DONE;
                 }
             }
+        } else {
+            BattleFixedPointRampUpdateInit(0, 4);
+            g_BattleStageHideFlags = 0;
+            effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }
@@ -340,23 +342,23 @@ void MagicUpdateSummon(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame >= SUMMON_WAIT_LENGTH) {
-            if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
-                if (frame == 0) {
-                    event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                    ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);
-                    event->pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
-                    event->pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
-                    event->pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
-                    event->u.rotY = g_MagicSceneRotation.vy + 0x800;
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1800;
-                }
-                g_MagicSummonOffset.vy = (((frame << 12) / SUMMON_SINK_LENGTH * 2000) >> 12) - 3000;
-            } else if ((frame -= SUMMON_SINK_LENGTH) < SUMMON_STAY_LENGTH) {
-                if (frame == SUMMON_STAY_LENGTH - 1) {
-                    BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-                    effect->startFrame = EFFECT_DONE;
-                }
+        if (frame < SUMMON_WAIT_LENGTH) {
+            // wait
+        } else if ((frame -= SUMMON_WAIT_LENGTH) < SUMMON_SINK_LENGTH) {
+            if (frame == 0) {
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);
+                event->pos.vx = g_MagicSummonWork->vx + g_MagicScene.t[0];
+                event->pos.vy = g_MagicSummonWork->vy + g_MagicScene.t[1];
+                event->pos.vz = g_MagicSummonWork->vz + g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy + 0x800;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1800;
+            }
+            g_MagicSummonOffset.vy = (((frame << 12) / SUMMON_SINK_LENGTH * 2000) >> 12) - 3000;
+        } else if ((frame -= SUMMON_SINK_LENGTH) < SUMMON_STAY_LENGTH) {
+            if (frame == SUMMON_STAY_LENGTH - 1) {
+                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+                effect->startFrame = EFFECT_DONE;
             }
         }
         ApplyMatrixSV(&g_MagicScene, &g_MagicSummonOffset, g_MagicSummonWork);

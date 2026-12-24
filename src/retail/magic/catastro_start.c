@@ -58,43 +58,43 @@ void MagicUpdateSequence(void) {
                 BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans),
                                   0x18C);
             }
-        } else if ((frame -= PHASE_DRAW) >= PHASE_JUMP) {
-            if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
-                if (frame == 0) {
-                    g_MagicRippleEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRipple)];
-                }
-            } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicUpdateBeam);
-                    flare = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
-                    flare->pos = g_MagicBeamStart;
-                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicBeamStart), 0x182);
-                }
-                if (frame == BEAM_DELAY) {
-                    BattleEffectRegister(MagicShakeScreen);
-                }
-                if (frame >= BEAM_DELAY) {
-                    frame -= BEAM_DELAY;
-                    if (frame % HIT_INTERVAL == HIT_INTERVAL / 2 && g_MagicHitCount < NUM_BATTLE_ACTOR) {
-                        event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
-                        event->target = g_MagicTargetOrder[g_MagicHitCount].target;
-                        event->u.hit = g_MagicTargetOrder[g_MagicHitCount].hit;
-                        g_MagicHitCount++;
-                    }
-                }
-            } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicFadeStage);
-                }
-            } else if ((frame -= PHASE_LAND) < 10) {
-                if (frame == 0) {
-                    BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans),
-                                      0x38);
-                }
-            } else {
-                g_BattleStageHideFlags = 0;
-                effect->startFrame = EFFECT_DONE;
+        } else if ((frame -= PHASE_DRAW) < PHASE_JUMP) {
+            // drawing phase
+        } else if ((frame -= PHASE_JUMP) < PHASE_WAIT) {
+            if (frame == 0) {
+                g_MagicRippleEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateRipple)];
             }
+        } else if ((frame -= PHASE_WAIT) < PHASE_BEAM) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicUpdateBeam);
+                flare = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFlare)];
+                flare->pos = g_MagicBeamStart;
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_MagicBeamStart), 0x182);
+            }
+            if (frame == BEAM_DELAY) {
+                BattleEffectRegister(MagicShakeScreen);
+            }
+            if (frame >= BEAM_DELAY) {
+                frame -= BEAM_DELAY;
+                if (frame % HIT_INTERVAL == HIT_INTERVAL / 2 && g_MagicHitCount < NUM_BATTLE_ACTOR) {
+                    event = BattleEventQueuePush(BATTLE_EVENT_TARGET_SEQUENCE);
+                    event->target = g_MagicTargetOrder[g_MagicHitCount].target;
+                    event->u.hit = g_MagicTargetOrder[g_MagicHitCount].hit;
+                    g_MagicHitCount++;
+                }
+            }
+        } else if ((frame -= PHASE_BEAM) < PHASE_LAND) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicFadeStage);
+            }
+        } else if ((frame -= PHASE_LAND) < 10) {
+            if (frame == 0) {
+                BattleAkaoCommand(AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[g_MagicCaster].rootTrans),
+                                  0x38);
+            }
+        } else {
+            g_BattleStageHideFlags = 0;
+            effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }

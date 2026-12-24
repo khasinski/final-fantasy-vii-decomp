@@ -110,26 +110,25 @@ static void ScenePickerMain(void) {
                 repeat = 0;
             }
             prev = pad;
-            if (!(pressed & PADselect)) {
-                if (pressed & PADstart) {
-                    quit = 1;
-                    done = quit;
-                    break;
-                } else if (!(pressed & PADRright) && !(pressed & PADRup)) {
-                    if (pressed & PADLup) {
-                        sceneId++;
-                    } else if (pressed & PADLdown) {
-                        sceneId--;
-                    } else if (pressed & PADLleft) {
-                        if (sceneId < 0) {
-                            sceneId = 0;
-                        } else {
-                            sceneId += 10;
-                        }
-                    } else if (pressed & PADLright) {
-                        sceneId -= 10;
-                    }
+            if (pressed & PADselect) {
+            } else if (pressed & PADstart) {
+                quit = 1;
+                done = quit;
+                break;
+            } else if (pressed & PADRright) {
+            } else if (pressed & PADRup) {
+            } else if (pressed & PADLup) {
+                sceneId++;
+            } else if (pressed & PADLdown) {
+                sceneId--;
+            } else if (pressed & PADLleft) {
+                if (sceneId < 0) {
+                    sceneId = 0;
+                } else {
+                    sceneId += 10;
                 }
+            } else if (pressed & PADLright) {
+                sceneId -= 10;
             }
             if (sceneId < -1) {
                 sceneId = -1;

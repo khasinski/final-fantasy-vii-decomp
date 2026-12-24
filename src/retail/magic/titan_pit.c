@@ -103,7 +103,9 @@ void MagicBreakGround(void) {
                 LoadAverageShort12(&g_MagicFlatVertices[i], &g_MagicStoneVertices[i], effect->velocity.vx,
                                    0x1000 - effect->velocity.vx, &vertices[i]);
             }
-        } else if ((frame -= RISE_FRAMES) >= 5) {
+        } else if ((frame -= RISE_FRAMES) < 5) {
+            // It stays raised.
+        } else {
             frame -= 5;
             if (frame < 41) {
                 MagicAddPuffs();

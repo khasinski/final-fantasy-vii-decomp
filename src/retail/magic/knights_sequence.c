@@ -78,239 +78,251 @@ void MagicUpdateKnights(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame >= 5) {
-            if ((frame -= 5) < 20) {
-                if (frame == 10) {
-                    BattleEffectRegister(MagicUpdatePortal);
-                    BattleEffectRegister(MagicSpawnDebris);
-                    MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnFallingTarget);
-                    others = g_MagicHiddenUnits & ~g_MagicTargets;
-                    if (others != 0) {
-                        MagicAnimationRegister(others, 0, 0, MagicSpawnFallingTarget);
-                    }
-                    MagicSpawnShake(50, 0, 10, 30);
-                    BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2B1);
-                    BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2B2);
-                    BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2B3);
+        if (frame < 5) {
+            // wait
+        } else if ((frame -= 5) < 20) {
+            if (frame == 10) {
+                BattleEffectRegister(MagicUpdatePortal);
+                BattleEffectRegister(MagicSpawnDebris);
+                MagicAnimationRegister(g_MagicTargets, 0, 0, MagicSpawnFallingTarget);
+                others = g_MagicHiddenUnits & ~g_MagicTargets;
+                if (others != 0) {
+                    MagicAnimationRegister(others, 0, 0, MagicSpawnFallingTarget);
                 }
-            } else if ((frame -= 20) < 30) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicUpdatePillar);
-                }
-            } else if ((frame -= 30) < 30) {
-                if (frame == 0) {
-                    g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-                    BattleFixedPointRampUpdateInit(0x1000, 30);
-                }
-                if (frame == 29) {
-                    g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-                    for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
-                        if (!((g_MagicHiddenUnits >> i) & 1)) {
-                            g_BattleModels[i].specialFlags |= BATTLE_MODEL_HIDDEN;
-                        }
-                    }
-                }
-                if (frame == 0) {
-                    MagicLoadKnightFile(KNIGHT_FILE_SCENE, g_MagicKnightFileA);
-                }
-                if (frame == 28) {
-                    BattleWaitCdrom();
-                    BattleSetLoadTimToVram(g_MagicKnightFileA, 0, 0, 0);
-                }
-            } else if ((frame -= 30) < 25) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicStartTunnelA);
-                    MagicDelaySounds(20, 0x2B4, 0x2B5, 0x2D2);
-                }
-                if (frame == 1) {
-                    LOAD_KNIGHT(1);
-                }
-            } else if ((frame -= 25) >= 5) {
-                if ((frame -= 5) < 5) {
-                    if (frame == 0) {
-                        START_KNIGHT(MagicUpdateFirstKnight);
-                    }
-                } else if ((frame -= 5) < 49) {
-                    if (frame == 1) {
-                        LOAD_KNIGHT(2);
-                    }
-                } else if ((frame -= 49) >= 0) {
-                    if ((frame -= 0) < 32) {
-                        if (frame == 0) {
-                            START_KNIGHT(MagicUpdateKnight2);
-                            MagicDelaySounds(20, 0x2B6, 0x2B7, 0);
-                        }
-                    } else if ((frame -= 32) < 27) {
-                        if (frame == 0) {
-                            BattleEffectRegister(MagicStartTunnelB);
-                        }
-                        if (frame == 1) {
-                            LOAD_KNIGHT(3);
-                        }
-                    } else if ((frame -= 27) < 33) {
-                        if (frame == 0) {
-                            START_KNIGHT(MagicUpdateKnight3);
-                            MagicDelaySounds(5, 0x2B8, 0x2B9, 0x2D3);
-                        }
-                    } else if ((frame -= 33) < 11) {
-                        if (frame == 1) {
-                            LOAD_KNIGHT(4);
-                        }
-                    } else if ((frame -= 11) < 34) {
-                        if (frame == 0) {
-                            START_KNIGHT(MagicUpdateKnight4);
-                            MagicDelaySounds(35, 0x2BA, 0x2BB, 0);
-                        }
-                    } else if ((frame -= 34) < 30) {
-                        if (frame == 0) {
-                            BattleEffectRegister(MagicStartTunnelRays);
-                        }
-                        if (frame == 1) {
-                            LOAD_KNIGHT(5);
-                        }
-                    } else if ((frame -= 30) >= 0) {
-                        if ((frame -= 0) < 35) {
-                            if (frame == 0) {
-                                START_KNIGHT(MagicUpdateKnight5);
-                                MagicDelaySounds(0, 0x2BC, 0x2BD, 0);
-                            }
-                        } else if ((frame -= 35) < 16) {
-                            if (frame == 1) {
-                                LOAD_KNIGHT(6);
-                            }
-                        } else if ((frame -= 16) < 5) {
-                            if (frame == 0) {
-                                START_KNIGHT(MagicUpdateKnight6);
-                                MagicDelaySounds(0, 0x2BE, 0x2BF, 0);
-                            }
-                        } else if ((frame -= 5) < 37) {
-                            if (frame == 0) {
-                                BattleEffectRegister(MagicStartTunnelMist);
-                            }
-                            if (frame == 1) {
-                                LOAD_KNIGHT(7);
-                            }
-                        } else if ((frame -= 37) < 6) {
-                            if (frame == 0) {
-                                START_KNIGHT(MagicUpdateKnight7);
-                                MagicDelaySounds(0, 0x2C0, 0x2C1, 0x2D4);
-                            }
-                        } else if ((frame -= 6) < 58) {
-                            if (frame == 1) {
-                                LOAD_KNIGHT(8);
-                            }
-                        } else if ((frame -= 58) < 7) {
-                            if (frame == 0) {
-                                START_KNIGHT(MagicUpdateKnight8);
-                                MagicDelaySounds(10, 0x2C2, 0x2C3, 0);
-                            }
-                        } else if ((frame -= 7) < 36) {
-                            if (frame == 0) {
-                                BattleEffectRegister(MagicStartTunnelPulse);
-                            }
-                            if (frame == 1) {
-                                LOAD_KNIGHT(9);
-                            }
-                        } else if ((frame -= 36) < 8) {
-                            if (frame == 0) {
-                                START_KNIGHT(MagicUpdateKnight9);
-                                MagicDelaySounds(0, 0x2C4, 0x2C5, 0);
-                            }
-                        } else if ((frame -= 8) < 108) {
-                            if (frame == 1) {
-                                LOAD_KNIGHT(10);
-                            }
-                            if (frame == 0) {
-                                BattleEffectRegister(MagicStartTunnelCore);
-                            }
-                        } else if ((frame -= 108) >= 0) {
-                            if ((frame -= 0) < 9) {
-                                if (frame == 0) {
-                                    START_KNIGHT(MagicUpdateKnight10);
-                                    MagicDelaySounds(15, 0x2C6, 0x2C7, 0);
-                                }
-                            } else if ((frame -= 9) < 57) {
-                                if (frame == 1) {
-                                    LOAD_KNIGHT(11);
-                                }
-                                if (frame == 0) {
-                                    BattleEffectRegister(MagicStartOutwardRays);
-                                }
-                            } else if ((frame -= 57) >= 0) {
-                                if ((frame -= 0) < 10) {
-                                    if (frame == 0) {
-                                        START_KNIGHT(MagicUpdateKnight11);
-                                        MagicDelaySounds(20, 0x2C8, 0x2C9, 0);
-                                    }
-                                } else if ((frame -= 10) < 51) {
-                                    if (frame == 1) {
-                                        LOAD_KNIGHT(12);
-                                    }
-                                } else if ((frame -= 51) >= 0) {
-                                    if ((frame -= 0) < 11) {
-                                        if (frame == 0) {
-                                            START_KNIGHT(MagicUpdateKnight12);
-                                            MagicDelaySounds(30, 0x2CA, 0x2CB, 0);
-                                        }
-                                    } else if ((frame -= 11) >= 60) {
-                                        if ((frame -= 60) < 15) {
-                                            if (frame == 0) {
-                                                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2CC);
-                                                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2CD);
-                                                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2CE);
-                                            }
-                                        } else if ((frame -= 15) >= 15) {
-                                            if ((frame -= 15) < 15) {
-                                                if (frame == 1) {
-                                                    LOAD_KNIGHT(13);
-                                                }
-                                            } else if ((frame -= 15) < 48) {
-                                                if (frame == 0) {
-                                                    START_KNIGHT(MagicUpdateArthur);
-                                                    MagicDelaySounds(5, 0x2CF, 0x2D0, 0x2D1);
-                                                }
-                                            } else if ((frame -= 48) >= 18 && (frame -= 18) >= 54 && (frame -= 54) >= 10 && (frame -= 10) >= 5 && (frame -= 5) >= 5 && (frame -= 5) >= 5) {
-                                                if ((frame -= 5) < 10) {
-                                                    if (frame == 0) {
-                                                        g_BattleStageTint.level = 0;
-                                                        g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
-                                                        for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
-                                                            if (!((g_MagicHiddenUnits >> i) & 1)) {
-                                                                g_BattleModels[i].specialFlags =
-                                                                    (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
-                                                                    (g_MagicSavedFlags[i] & BATTLE_MODEL_HIDDEN);
-                                                            }
-                                                        }
-                                                        BattleEffectRegister(MagicDrawShatter);
-                                                    }
-                                                } else if ((frame -= 10) >= 10 && (frame -= 10) >= 10) {
-                                                    if ((frame -= 10) < 45) {
-                                                        if (frame == 10) {
-                                                            BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2D8);
-                                                        }
-                                                    } else if ((frame -= 45) < 15) {
-                                                        if (frame == 1) {
-                                                            MagicLoadKnightFile(KNIGHT_FILE_TEXTURES, g_MagicKnightFileA);
-                                                        }
-                                                        if (frame == 13) {
-                                                            BattleWaitCdrom();
-                                                            BattleSetLoadTimToVram(g_MagicKnightFileA, 0, 0, 0);
-                                                        }
-                                                    } else {
-                                                        BattleDetachedRegister(BattleFadeInAfterSummon);
-                                                        g_BattleStageHideFlags = 0;
-                                                        effect->startFrame = EFFECT_DONE;
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                MagicSpawnShake(50, 0, 10, 30);
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2B1);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2B2);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2B3);
+            }
+        } else if ((frame -= 20) < 30) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicUpdatePillar);
+            }
+        } else if ((frame -= 30) < 30) {
+            if (frame == 0) {
+                g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+                BattleFixedPointRampUpdateInit(0x1000, 30);
+            }
+            if (frame == 29) {
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                    if (!((g_MagicHiddenUnits >> i) & 1)) {
+                        g_BattleModels[i].specialFlags |= BATTLE_MODEL_HIDDEN;
                     }
                 }
             }
+            if (frame == 0) {
+                MagicLoadKnightFile(KNIGHT_FILE_SCENE, g_MagicKnightFileA);
+            }
+            if (frame == 28) {
+                BattleWaitCdrom();
+                BattleSetLoadTimToVram(g_MagicKnightFileA, 0, 0, 0);
+            }
+        } else if ((frame -= 30) < 25) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartTunnelA);
+                MagicDelaySounds(20, 0x2B4, 0x2B5, 0x2D2);
+            }
+            if (frame == 1) {
+                LOAD_KNIGHT(1);
+            }
+        } else if ((frame -= 25) < 5) {
+            // wait
+        } else if ((frame -= 5) < 5) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateFirstKnight);
+            }
+        } else if ((frame -= 5) < 49) {
+            if (frame == 1) {
+                LOAD_KNIGHT(2);
+            }
+        } else if ((frame -= 49) < 0) {
+            // wait
+        } else if ((frame -= 0) < 32) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight2);
+                MagicDelaySounds(20, 0x2B6, 0x2B7, 0);
+            }
+        } else if ((frame -= 32) < 27) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartTunnelB);
+            }
+            if (frame == 1) {
+                LOAD_KNIGHT(3);
+            }
+        } else if ((frame -= 27) < 33) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight3);
+                MagicDelaySounds(5, 0x2B8, 0x2B9, 0x2D3);
+            }
+        } else if ((frame -= 33) < 11) {
+            if (frame == 1) {
+                LOAD_KNIGHT(4);
+            }
+        } else if ((frame -= 11) < 34) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight4);
+                MagicDelaySounds(35, 0x2BA, 0x2BB, 0);
+            }
+        } else if ((frame -= 34) < 30) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartTunnelRays);
+            }
+            if (frame == 1) {
+                LOAD_KNIGHT(5);
+            }
+        } else if ((frame -= 30) < 0) {
+            // wait
+        } else if ((frame -= 0) < 35) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight5);
+                MagicDelaySounds(0, 0x2BC, 0x2BD, 0);
+            }
+        } else if ((frame -= 35) < 16) {
+            if (frame == 1) {
+                LOAD_KNIGHT(6);
+            }
+        } else if ((frame -= 16) < 5) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight6);
+                MagicDelaySounds(0, 0x2BE, 0x2BF, 0);
+            }
+        } else if ((frame -= 5) < 37) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartTunnelMist);
+            }
+            if (frame == 1) {
+                LOAD_KNIGHT(7);
+            }
+        } else if ((frame -= 37) < 6) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight7);
+                MagicDelaySounds(0, 0x2C0, 0x2C1, 0x2D4);
+            }
+        } else if ((frame -= 6) < 58) {
+            if (frame == 1) {
+                LOAD_KNIGHT(8);
+            }
+        } else if ((frame -= 58) < 7) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight8);
+                MagicDelaySounds(10, 0x2C2, 0x2C3, 0);
+            }
+        } else if ((frame -= 7) < 36) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartTunnelPulse);
+            }
+            if (frame == 1) {
+                LOAD_KNIGHT(9);
+            }
+        } else if ((frame -= 36) < 8) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight9);
+                MagicDelaySounds(0, 0x2C4, 0x2C5, 0);
+            }
+        } else if ((frame -= 8) < 108) {
+            if (frame == 1) {
+                LOAD_KNIGHT(10);
+            }
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartTunnelCore);
+            }
+        } else if ((frame -= 108) < 0) {
+            // wait
+        } else if ((frame -= 0) < 9) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight10);
+                MagicDelaySounds(15, 0x2C6, 0x2C7, 0);
+            }
+        } else if ((frame -= 9) < 57) {
+            if (frame == 1) {
+                LOAD_KNIGHT(11);
+            }
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartOutwardRays);
+            }
+        } else if ((frame -= 57) < 0) {
+            // wait
+        } else if ((frame -= 0) < 10) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight11);
+                MagicDelaySounds(20, 0x2C8, 0x2C9, 0);
+            }
+        } else if ((frame -= 10) < 51) {
+            if (frame == 1) {
+                LOAD_KNIGHT(12);
+            }
+        } else if ((frame -= 51) < 0) {
+            // wait
+        } else if ((frame -= 0) < 11) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateKnight12);
+                MagicDelaySounds(30, 0x2CA, 0x2CB, 0);
+            }
+        } else if ((frame -= 11) < 60) {
+            // wait
+        } else if ((frame -= 60) < 15) {
+            if (frame == 0) {
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2CC);
+                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x2CD);
+                BattleAkaoCommand(AKAO_PLAY_SLOT0, AKAO_PAN_CENTER, 0x2CE);
+            }
+        } else if ((frame -= 15) < 15) {
+            // wait
+        } else if ((frame -= 15) < 15) {
+            if (frame == 1) {
+                LOAD_KNIGHT(13);
+            }
+        } else if ((frame -= 15) < 48) {
+            if (frame == 0) {
+                START_KNIGHT(MagicUpdateArthur);
+                MagicDelaySounds(5, 0x2CF, 0x2D0, 0x2D1);
+            }
+        } else if ((frame -= 48) < 18) {
+            // wait
+        } else if ((frame -= 18) < 54) {
+            // wait
+        } else if ((frame -= 54) < 10) {
+            // wait
+        } else if ((frame -= 10) < 5) {
+            // wait
+        } else if ((frame -= 5) < 5) {
+            // wait
+        } else if ((frame -= 5) < 5) {
+            // wait
+        } else if ((frame -= 5) < 10) {
+            if (frame == 0) {
+                g_BattleStageTint.level = 0;
+                g_BattleStageHideFlags &= ~STAGE_HIDE_SCENE;
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                    if (!((g_MagicHiddenUnits >> i) & 1)) {
+                        g_BattleModels[i].specialFlags =
+                            (g_BattleModels[i].specialFlags & ~BATTLE_MODEL_HIDDEN) |
+                            (g_MagicSavedFlags[i] & BATTLE_MODEL_HIDDEN);
+                    }
+                }
+                BattleEffectRegister(MagicDrawShatter);
+            }
+        } else if ((frame -= 10) < 10) {
+            // wait
+        } else if ((frame -= 10) < 10) {
+            // wait
+        } else if ((frame -= 10) < 45) {
+            if (frame == 10) {
+                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0x2D8);
+            }
+        } else if ((frame -= 45) < 15) {
+            if (frame == 1) {
+                MagicLoadKnightFile(KNIGHT_FILE_TEXTURES, g_MagicKnightFileA);
+            }
+            if (frame == 13) {
+                BattleWaitCdrom();
+                BattleSetLoadTimToVram(g_MagicKnightFileA, 0, 0, 0);
+            }
+        } else {
+            BattleDetachedRegister(BattleFadeInAfterSummon);
+            g_BattleStageHideFlags = 0;
+            effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }

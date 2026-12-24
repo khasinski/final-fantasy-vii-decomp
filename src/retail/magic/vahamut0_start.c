@@ -61,165 +61,177 @@ void MagicUpdateSequence(void) {
     CompMatrix(&g_BattleWorldView.m, &g_MagicPlace, &g_MagicView);
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame >= 5) {
-            if ((frame -= 5) < 30) {
-                if (frame == 0) {
-                    event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                    event->u.file = VAHAMUT0_FILE_PLANETS;
-                    event->buffer = g_MagicFile;
-                }
-                if (frame == 28) {
-                    BattleWaitCdrom();
-                    BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[1]], &g_MagicFile[g_MagicFile[1] + 2]);
-                    BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[2]], &g_MagicFile[g_MagicFile[2] + 2]);
-                    BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[3]], &g_MagicFile[g_MagicFile[3] + 2]);
-                }
-                if (frame == 0) {
-                    BattleFixedPointRampInit(25);
-                }
-                if (frame == 29) {
-                    g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-                    for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
-                        g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
-                        g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
-                    }
-                }
-                if (frame == 0) {
-                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A2, 0x2A3, 0x2A4);
-                }
-            } else if ((frame -= 30) < 20) {
-                if (frame == 5) {
-                    BattleFixedPointRampReconfigure(15);
-                }
-                if (frame == 0) {
-                    child = (Vahamut0Clouds*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
-                    child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
-                    child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
-                    BattleEffectRegister(MagicDrawSkyModel);
-                    BattleEffectRegister(MagicDrawStars);
-                }
-            } else if ((frame -= 20) < 180) {
-                MagicTurnSpace(frame);
-            } else if ((frame -= 180) < 30) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicSpawnPlanets);
-                }
-                if (frame == 5) {
-                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A5, 0x2A6, 0x2A7);
-                }
-            } else if ((frame -= 30) >= 15 && (frame -= 15) >= 10 && (frame -= 10) >= 15 && (frame -= 15) >= 20 && (frame -= 20) >= 20 && (frame -= 20) >= 20 && (frame -= 20) >= 30) {
-                if ((frame -= 30) < 30) {
-                    if (frame == 0) {
-                        BattleEffectRegister(MagicSpawnStreaks);
-                        BattleEffectRegister(MagicDrawFlareCore);
-                    }
-                } else if ((frame -= 30) >= 15) {
-                    if ((frame -= 15) < 90) {
-                        if (frame == 0) {
-                            BattleEffectRegister(MagicSpawnRings);
-                            BattleEffectRegister(MagicDrawMouthGlow);
-                            BattleEffectRegister(MagicSpawnSparks);
-                        }
-                        if (frame == 75) {
-                            BattleEffectRegister(MagicDrawBeamShaft);
-                        }
-                        if (frame == 0) {
-                            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A8, 0x2A9, 0x2AA);
-                        }
-                    } else if ((frame -= 90) < 55) {
-                        if (frame == 15) {
-                            BattleEffectRegister(MagicDrawShock);
-                            BattleEffectRegister(MagicDrawShockGlow);
-                        }
-                        if (frame == 35) {
-                            event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                            event->u.file = VAHAMUT0_FILE_FACE;
-                            event->buffer = g_MagicFaceFile;
-                        }
-                        if (frame == 46) {
-                            BattleFixedPointRampInit(6);
-                        }
-                        if (frame == 52) {
-                            BattleWaitCdrom();
-                            BattleSetLoadTimToVram(FILE_PART(g_MagicFaceFile, 1), 0, 0, 0);
-                        }
-                    } else if ((frame -= 55) < 70) {
-                        if (frame == 0) {
-                            event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                            event->u.file = VAHAMUT0_FILE_FLASH;
-                            event->buffer = g_MagicFile;
-                            BattleFixedPointRampReconfigure(6);
-                            BattleEffectRegister(MagicDrawFace);
-                            BattleEffectRegister(MagicDrawBgFlash);
-                            BattleEffectRegister(MagicDrawGleam);
-                        }
-                        if (frame == 25) {
-                            BattleEffectRegister(MagicDrawGlobe);
-                        }
-                        if (frame == 55) {
-                            BattleWaitCdrom();
-                            BattleSetLoadTimToVram(FILE_PART(g_MagicFile, 1), 0, 0, 0);
-                        }
-                        if (frame == 57) {
-                            event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
-                            event->u.file = VAHAMUT0_FILE_BLAST;
-                            event->buffer = g_MagicFile;
-                        }
-                        if (frame == 10) {
-                            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AB, 0x2AC, 0x2AD);
-                        }
-                    } else if ((frame -= 70) < 10) {
-                        if (frame == 0) {
-                            g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
-                            g_BattleStageTint.level = 0;
-                            g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
-                            BattleFixedPointRampUpdateInit(0x1000, 10);
-                            for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
-                                g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
-                            }
-                        }
-                        if (frame == 0) {
-                            BattleWaitCdrom();
-                            BattleSetLoadTimToVram(FILE_PART(g_MagicFile, 5), 0, 0, 0);
-                        }
-                        if (frame == 9) {
-                            g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
-                        }
-                    } else if ((frame -= 10) < 90) {
-                        if (frame == 0) {
-                            g_MagicParticles = (MagicParticle*)FILE_PART(g_MagicFile, 5);
-                            MagicClearParticles();
-                            BattleEffectRegister(MagicDrawColumn);
-                            BattleEffectRegister(MagicSpawnSmoke);
-                            BattleEffectRegister(MagicUpdateParticles);
-                        }
-                        if (frame == 1) {
-                            BattleEffectRegister(MagicDrawHitFlash);
-                            BattleEffectRegister(MagicDrawDome);
-                            BattleEffectRegister(MagicDrawWave);
-                            BattleEffectRegister(MagicSpawnWaveRings);
-                            BattleEffectRegister(MagicSpawnRays);
-                        }
-                        if (frame == 60) {
-                            BattleFixedPointRampInit(15);
-                        }
-                        if (frame == 0) {
-                            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AE, 0x2AF, 0x2B0);
-                        }
-                    } else {
-                        BattleFixedPointRampReconfigure(15);
-                        g_BattleStageTint.level = 0;
-                        g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
-                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                            if ((g_MagicTargets >> i) & 1) {
-                                BattleQueueTargetImpact(i);
-                            }
-                        }
-                        g_BattleStageHideFlags = 0;
-                        effect->startFrame = EFFECT_DONE;
-                    }
+        if (frame < 5) {
+            // not yet
+        } else if ((frame -= 5) < 30) {
+            if (frame == 0) {
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_PLANETS;
+                event->buffer = g_MagicFile;
+            }
+            if (frame == 28) {
+                BattleWaitCdrom();
+                BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[1]], &g_MagicFile[g_MagicFile[1] + 2]);
+                BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[2]], &g_MagicFile[g_MagicFile[2] + 2]);
+                BattleEnqueueLoadImage((RECT*)&g_MagicFile[g_MagicFile[3]], &g_MagicFile[g_MagicFile[3] + 2]);
+            }
+            if (frame == 0) {
+                BattleFixedPointRampInit(25);
+            }
+            if (frame == 29) {
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                    g_MagicSavedFlags[i] = g_BattleModels[i].specialFlags;
+                    g_BattleModels[i].specialFlags |= BATTLE_MODEL_INACTIVE;
                 }
             }
+            if (frame == 0) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A2, 0x2A3, 0x2A4);
+            }
+        } else if ((frame -= 30) < 20) {
+            if (frame == 5) {
+                BattleFixedPointRampReconfigure(15);
+            }
+            if (frame == 0) {
+                child = (Vahamut0Clouds*)&g_BattleEffectSlots[BattleEffectRegister(MagicDrawClouds)];
+                child->rotA.vx = child->rotA.vy = child->rotA.vz = 0;
+                child->rotB.vx = child->rotB.vy = child->rotB.vz = 0;
+                BattleEffectRegister(MagicDrawSkyModel);
+                BattleEffectRegister(MagicDrawStars);
+            }
+        } else if ((frame -= 20) < 180) {
+            MagicTurnSpace(frame);
+        } else if ((frame -= 180) < 30) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnPlanets);
+            }
+            if (frame == 5) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A5, 0x2A6, 0x2A7);
+            }
+        } else if ((frame -= 30) < 15) {
+            // Nothing new starts in the next seven acts, only their lengths count.
+        } else if ((frame -= 15) < 10) {
+            // wait
+        } else if ((frame -= 10) < 15) {
+            // wait
+        } else if ((frame -= 15) < 20) {
+            // wait
+        } else if ((frame -= 20) < 20) {
+            // wait
+        } else if ((frame -= 20) < 20) {
+            // wait
+        } else if ((frame -= 20) < 30) {
+            // wait
+        } else if ((frame -= 30) < 30) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnStreaks);
+                BattleEffectRegister(MagicDrawFlareCore);
+            }
+        } else if ((frame -= 30) < 15) {
+            // wait
+        } else if ((frame -= 15) < 90) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnRings);
+                BattleEffectRegister(MagicDrawMouthGlow);
+                BattleEffectRegister(MagicSpawnSparks);
+            }
+            if (frame == 75) {
+                BattleEffectRegister(MagicDrawBeamShaft);
+            }
+            if (frame == 0) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2A8, 0x2A9, 0x2AA);
+            }
+        } else if ((frame -= 90) < 55) {
+            if (frame == 15) {
+                BattleEffectRegister(MagicDrawShock);
+                BattleEffectRegister(MagicDrawShockGlow);
+            }
+            if (frame == 35) {
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_FACE;
+                event->buffer = g_MagicFaceFile;
+            }
+            if (frame == 46) {
+                BattleFixedPointRampInit(6);
+            }
+            if (frame == 52) {
+                BattleWaitCdrom();
+                BattleSetLoadTimToVram(FILE_PART(g_MagicFaceFile, 1), 0, 0, 0);
+            }
+        } else if ((frame -= 55) < 70) {
+            if (frame == 0) {
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_FLASH;
+                event->buffer = g_MagicFile;
+                BattleFixedPointRampReconfigure(6);
+                BattleEffectRegister(MagicDrawFace);
+                BattleEffectRegister(MagicDrawBgFlash);
+                BattleEffectRegister(MagicDrawGleam);
+            }
+            if (frame == 25) {
+                BattleEffectRegister(MagicDrawGlobe);
+            }
+            if (frame == 55) {
+                BattleWaitCdrom();
+                BattleSetLoadTimToVram(FILE_PART(g_MagicFile, 1), 0, 0, 0);
+            }
+            if (frame == 57) {
+                event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
+                event->u.file = VAHAMUT0_FILE_BLAST;
+                event->buffer = g_MagicFile;
+            }
+            if (frame == 10) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AB, 0x2AC, 0x2AD);
+            }
+        } else if ((frame -= 70) < 10) {
+            if (frame == 0) {
+                g_BattleStageTint.color.r = g_BattleStageTint.color.g = g_BattleStageTint.color.b = 0;
+                g_BattleStageTint.level = 0;
+                g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+                BattleFixedPointRampUpdateInit(0x1000, 10);
+                for (i = START_ENEMY; i < NUM_BATTLE_ACTOR; i++) {
+                    g_BattleModels[i].specialFlags = g_MagicSavedFlags[i];
+                }
+            }
+            if (frame == 0) {
+                BattleWaitCdrom();
+                BattleSetLoadTimToVram(FILE_PART(g_MagicFile, 5), 0, 0, 0);
+            }
+            if (frame == 9) {
+                g_BattleStageHideFlags |= STAGE_HIDE_SCENE;
+            }
+        } else if ((frame -= 10) < 90) {
+            if (frame == 0) {
+                g_MagicParticles = (MagicParticle*)FILE_PART(g_MagicFile, 5);
+                MagicClearParticles();
+                BattleEffectRegister(MagicDrawColumn);
+                BattleEffectRegister(MagicSpawnSmoke);
+                BattleEffectRegister(MagicUpdateParticles);
+            }
+            if (frame == 1) {
+                BattleEffectRegister(MagicDrawHitFlash);
+                BattleEffectRegister(MagicDrawDome);
+                BattleEffectRegister(MagicDrawWave);
+                BattleEffectRegister(MagicSpawnWaveRings);
+                BattleEffectRegister(MagicSpawnRays);
+            }
+            if (frame == 60) {
+                BattleFixedPointRampInit(15);
+            }
+            if (frame == 0) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x2AE, 0x2AF, 0x2B0);
+            }
+        } else {
+            BattleFixedPointRampReconfigure(15);
+            g_BattleStageTint.level = 0;
+            g_BattleStageHideFlags &= (u8)~STAGE_HIDE_SCENE;
+            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                if ((g_MagicTargets >> i) & 1) {
+                    BattleQueueTargetImpact(i);
+                }
+            }
+            g_BattleStageHideFlags = 0;
+            effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }
@@ -241,91 +253,91 @@ void MagicMoveSummon(void) {
 
     if (!g_BattlePaused) {
         frame = effect->frame;
-        if (frame >= 264) {
-            if ((frame -= 264) < 25) {
-                if (frame == 0) {
-                    event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-                    ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->rotation);
-                    event->pos.vx = g_MagicSummonWork->rotation.vx + g_MagicPlace.t[0];
-                    event->pos.vy = g_MagicSummonWork->rotation.vy + g_MagicPlace.t[1];
-                    event->pos.vz = g_MagicSummonWork->rotation.vz + g_MagicPlace.t[2];
-                    event->u.rotY = g_MagicPlaceAngle.vy;
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x10;
-                }
-                g_MagicSummonWork->rotation.vx = g_MagicSummonWork->rotation.vz = 0;
-                g_MagicSummonWork->rotation.vy = 0x1000;
-                if (frame >= 2) {
-                    RotMatrixYXZ(&g_MagicSummonWork->rotation, &g_MagicSummonWork->matrix);
-                    g_MagicSummonWork->rotation.vx = SUMMON_STEP_X;
-                    g_MagicSummonWork->rotation.vy = SUMMON_STEP_Y;
-                    g_MagicSummonWork->rotation.vz = SUMMON_STEP_Z;
-                    ApplyMatrixSV(&g_MagicSummonWork->matrix, &g_MagicSummonWork->rotation, &g_MagicSummonWork->rotation);
-                    g_MagicSummonPos.vx += g_MagicSummonWork->rotation.vx;
-                    g_MagicSummonPos.vy += g_MagicSummonWork->rotation.vy;
-                    g_MagicSummonPos.vz += g_MagicSummonWork->rotation.vz;
-                }
-                t = (frame << 12) / 25;
-                g_BattleModels[EFFECT_MODEL_SLOT].scale = ((t * 0x1F0) >> 12) + 0x10;
-            } else if ((frame -= 25) < 55) {
-                flight = frame;
-                if (frame == 0) {
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
-                }
-                if (frame < 15) {
-                    MagicEaseCamera((frame << 12) / 15, -0x1FF);
-                } else if ((frame -= 15) < 20) {
-                    t = (frame << 12) / 20;
-                    g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy + (-(t * 0x800) >> 12);
-                } else {
-                    frame -= 20;
-                    MagicEaseCamera((frame << 12) / 20, 0x1FF);
-                    g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy - 0x800;
-                }
-                g_MagicSummonWork->rotation.vx = g_MagicSummonWork->rotation.vz = 0;
-                g_MagicSummonWork->rotation.vy = model->rootRot.vy - g_MagicPlaceAngle.vy;
+        if (frame < 264) {
+            // not there yet
+        } else if ((frame -= 264) < 25) {
+            if (frame == 0) {
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->rotation);
+                event->pos.vx = g_MagicSummonWork->rotation.vx + g_MagicPlace.t[0];
+                event->pos.vy = g_MagicSummonWork->rotation.vy + g_MagicPlace.t[1];
+                event->pos.vz = g_MagicSummonWork->rotation.vz + g_MagicPlace.t[2];
+                event->u.rotY = g_MagicPlaceAngle.vy;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x10;
+            }
+            g_MagicSummonWork->rotation.vx = g_MagicSummonWork->rotation.vz = 0;
+            g_MagicSummonWork->rotation.vy = 0x1000;
+            if (frame >= 2) {
                 RotMatrixYXZ(&g_MagicSummonWork->rotation, &g_MagicSummonWork->matrix);
                 g_MagicSummonWork->rotation.vx = SUMMON_STEP_X;
                 g_MagicSummonWork->rotation.vy = SUMMON_STEP_Y;
                 g_MagicSummonWork->rotation.vz = SUMMON_STEP_Z;
                 ApplyMatrixSV(&g_MagicSummonWork->matrix, &g_MagicSummonWork->rotation, &g_MagicSummonWork->rotation);
-                t = 0x1000 - MagicEaseCamera((flight << 12) / 55, 0x2C0);
-                g_MagicSummonPos.vx += (g_MagicSummonWork->rotation.vx * t) >> 12;
-                g_MagicSummonPos.vy += (g_MagicSummonWork->rotation.vy * t) >> 12;
-                g_MagicSummonPos.vz += (g_MagicSummonWork->rotation.vz * t) >> 12;
-            } else if ((frame -= 55) < 50) {
-                if (frame == 0) {
-                    g_MagicSummonPos.vx = 0;
-                    g_MagicSummonPos.vy = -9750;
-                    g_MagicSummonPos.vz = -10500;
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
-                }
-            } else if ((frame -= 50) < 120) {
-                if (frame == 0) {
-                    g_BattleModels[EFFECT_MODEL_SLOT].colorR = 0xFF;
-                    g_BattleModels[EFFECT_MODEL_SLOT].colorG = 0xFF;
-                    g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0xFF;
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
-                }
-                g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = (((rsin((frame << 12) / 8) + 0x1000) / 2) * 0x400) >> 12;
-                if (frame == 45) {
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
-                }
-            } else if ((frame -= 120) < 15) {
-                if (frame == 0) {
-                    g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = 0;
-                }
-            } else if ((frame -= 15) < 35) {
-                if (frame == 0) {
-                    g_MagicSummonPos.vx = 0;
-                    g_MagicSummonPos.vy = -10050;
-                    g_MagicSummonPos.vz = -10650;
-                    g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx = 0x180;
-                    g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
-                }
-                if (frame == 34) {
-                    BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-                    effect->startFrame = EFFECT_DONE;
-                }
+                g_MagicSummonPos.vx += g_MagicSummonWork->rotation.vx;
+                g_MagicSummonPos.vy += g_MagicSummonWork->rotation.vy;
+                g_MagicSummonPos.vz += g_MagicSummonWork->rotation.vz;
+            }
+            t = (frame << 12) / 25;
+            g_BattleModels[EFFECT_MODEL_SLOT].scale = ((t * 0x1F0) >> 12) + 0x10;
+        } else if ((frame -= 25) < 55) {
+            flight = frame;
+            if (frame == 0) {
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
+            }
+            if (frame < 15) {
+                MagicEaseCamera((frame << 12) / 15, -0x1FF);
+            } else if ((frame -= 15) < 20) {
+                t = (frame << 12) / 20;
+                g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy + (-(t * 0x800) >> 12);
+            } else {
+                frame -= 20;
+                MagicEaseCamera((frame << 12) / 20, 0x1FF);
+                g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vy = g_MagicPlaceAngle.vy - 0x800;
+            }
+            g_MagicSummonWork->rotation.vx = g_MagicSummonWork->rotation.vz = 0;
+            g_MagicSummonWork->rotation.vy = model->rootRot.vy - g_MagicPlaceAngle.vy;
+            RotMatrixYXZ(&g_MagicSummonWork->rotation, &g_MagicSummonWork->matrix);
+            g_MagicSummonWork->rotation.vx = SUMMON_STEP_X;
+            g_MagicSummonWork->rotation.vy = SUMMON_STEP_Y;
+            g_MagicSummonWork->rotation.vz = SUMMON_STEP_Z;
+            ApplyMatrixSV(&g_MagicSummonWork->matrix, &g_MagicSummonWork->rotation, &g_MagicSummonWork->rotation);
+            t = 0x1000 - MagicEaseCamera((flight << 12) / 55, 0x2C0);
+            g_MagicSummonPos.vx += (g_MagicSummonWork->rotation.vx * t) >> 12;
+            g_MagicSummonPos.vy += (g_MagicSummonWork->rotation.vy * t) >> 12;
+            g_MagicSummonPos.vz += (g_MagicSummonWork->rotation.vz * t) >> 12;
+        } else if ((frame -= 55) < 50) {
+            if (frame == 0) {
+                g_MagicSummonPos.vx = 0;
+                g_MagicSummonPos.vy = -9750;
+                g_MagicSummonPos.vz = -10500;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
+            }
+        } else if ((frame -= 50) < 120) {
+            if (frame == 0) {
+                g_BattleModels[EFFECT_MODEL_SLOT].colorR = 0xFF;
+                g_BattleModels[EFFECT_MODEL_SLOT].colorG = 0xFF;
+                g_BattleModels[EFFECT_MODEL_SLOT].colorB = 0xFF;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
+            }
+            g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = (((rsin((frame << 12) / 8) + 0x1000) / 2) * 0x400) >> 12;
+            if (frame == 45) {
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x1000;
+            }
+        } else if ((frame -= 120) < 15) {
+            if (frame == 0) {
+                g_BattleModels[EFFECT_MODEL_SLOT].blendAlpha = 0;
+            }
+        } else if ((frame -= 15) < 35) {
+            if (frame == 0) {
+                g_MagicSummonPos.vx = 0;
+                g_MagicSummonPos.vy = -10050;
+                g_MagicSummonPos.vz = -10650;
+                g_BattleModels[EFFECT_MODEL_SLOT].rootRot.vx = 0x180;
+                g_BattleModels[EFFECT_MODEL_SLOT].scale = 0x200;
+            }
+            if (frame == 34) {
+                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+                effect->startFrame = EFFECT_DONE;
             }
         }
         ApplyMatrixSV(&g_MagicPlace, &g_MagicSummonPos, &g_MagicSummonWork->rotation);

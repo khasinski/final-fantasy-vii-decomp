@@ -43,53 +43,53 @@ void MagicUpdateSequence(void) {
                 BattleEffectRegister(MagicSpawnWaves);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x294, 0x295, 0x296);
             }
-        } else if ((frame -= 40) >= 10) {
-            if ((frame -= 10) < 60) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicSpawnDisc);
-                }
-            } else if ((frame -= 60) < 60) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicSpawnPillars);
-                }
-            } else if ((frame -= 60) < 30) {
-                if (frame == 0) {
-                    BattleEffectRegister(MagicSpawnPot);
-                }
-                if (frame == 3) {
-                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x297, 0x298, 0x299);
-                }
-            } else if ((frame -= 30) < 30) {
-                if (frame == 0) {
-                    g_MagicRibbonCount = 0;
-                    BattleEffectRegister(MagicSpawnRibbons);
-                    BattleEffectRegister(MagicSpawnLightRing);
-                    BattleEffectRegister(MagicSpawnModel);
-                }
-            } else if ((frame -= 30) < 48) {
-                if (frame == 41) {
-                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29A, 0x29B, 0x29C);
-                }
-            } else if ((frame -= 48) >= 62) {
-                if ((frame -= 62) < 30) {
-                    if (frame == 0) {
-                        BattleEffectRegister(MagicSpawnBursts);
-                        BattleEffectRegister(MagicStartBlast);
-                    }
-                    if (frame == 3) {
-                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29D, 0x29E, 0x29F);
-                    }
-                } else if ((frame -= 30) < 999) {
-                    if (frame == 0) {
-                        BattleEffectRegister(MagicStartStageSparks);
-                        BattleEffectRegister(MagicStartHits);
-                        BattleEffectRegister(MagicQueueImpacts);
-                    }
-                    if (frame == 68) {
-                        BattleEffectRegister(MagicFadeStageIn);
-                        slot->startFrame = EFFECT_DONE;
-                    }
-                }
+        } else if ((frame -= 40) < 10) {
+            // wait
+        } else if ((frame -= 10) < 60) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnDisc);
+            }
+        } else if ((frame -= 60) < 60) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnPillars);
+            }
+        } else if ((frame -= 60) < 30) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnPot);
+            }
+            if (frame == 3) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x297, 0x298, 0x299);
+            }
+        } else if ((frame -= 30) < 30) {
+            if (frame == 0) {
+                g_MagicRibbonCount = 0;
+                BattleEffectRegister(MagicSpawnRibbons);
+                BattleEffectRegister(MagicSpawnLightRing);
+                BattleEffectRegister(MagicSpawnModel);
+            }
+        } else if ((frame -= 30) < 48) {
+            if (frame == 41) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29A, 0x29B, 0x29C);
+            }
+        } else if ((frame -= 48) < 62) {
+            // wait
+        } else if ((frame -= 62) < 30) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnBursts);
+                BattleEffectRegister(MagicStartBlast);
+            }
+            if (frame == 3) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x29D, 0x29E, 0x29F);
+            }
+        } else if ((frame -= 30) < 999) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicStartStageSparks);
+                BattleEffectRegister(MagicStartHits);
+                BattleEffectRegister(MagicQueueImpacts);
+            }
+            if (frame == 68) {
+                BattleEffectRegister(MagicFadeStageIn);
+                slot->startFrame = EFFECT_DONE;
             }
         }
         slot->frame++;

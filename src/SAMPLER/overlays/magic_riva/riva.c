@@ -3949,72 +3949,74 @@ static void RivaAnimationUpdate(void) {
                 event->Pos.vy = 0;
                 event->Pos.vz = rcos(riva_caster_model->rootRot.vy);
             }
-        } else if ((frame -= BURST_LENGTH) >= APPEAR_LENGTH && (frame -= APPEAR_LENGTH) >= TURN_LENGTH) {
-            if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
-                if (frame == 0) {
-                    g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
-                    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-                    g_AkaoCmd.params[1] = SFX_LEVIATHAN_WAVE;
-                    AkaoExec();
-                    g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
-                    g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
-                    g_AkaoCmd.params[1] = SFX_LEVIATHAN_ROAR;
-                    AkaoExec();
-                }
-            } else if ((frame -= ROAR_LENGTH) >= PAUSE_LENGTH) {
-                if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
-                    if (frame == 0) {
-                        child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderWave)];
-                        caster = &g_BattleModels[effect->CasterIndex];
-                        child->Pos.vx = 0;
-                        child->Pos.vy = 0;
-                        riva_wave_effect = child;
-                        child->Pos.vz = rcos(caster->rootRot.vy);
-                        child->Velocity.vx = 0;
-                        child->Velocity.vz = -rcos(caster->rootRot.vy) / RISE_LENGTH;
-                        child->ActingUnit = effect->ActingUnit;
-                        child->CasterIndex = effect->CasterIndex;
+        } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
+            // summon appears
+        } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
+            // summon appears
+        } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
+            if (frame == 0) {
+                g_AkaoCmd.opcode = AKAO_PLAY_SLOT2;
+                g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                g_AkaoCmd.params[1] = SFX_LEVIATHAN_WAVE;
+                AkaoExec();
+                g_AkaoCmd.opcode = AKAO_PLAY_SLOT1;
+                g_AkaoCmd.params[0] = AKAO_PAN_CENTER;
+                g_AkaoCmd.params[1] = SFX_LEVIATHAN_ROAR;
+                AkaoExec();
+            }
+        } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
+            // wait
+        } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
+            if (frame == 0) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderWave)];
+                caster = &g_BattleModels[effect->CasterIndex];
+                child->Pos.vx = 0;
+                child->Pos.vy = 0;
+                riva_wave_effect = child;
+                child->Pos.vz = rcos(caster->rootRot.vy);
+                child->Velocity.vx = 0;
+                child->Velocity.vz = -rcos(caster->rootRot.vy) / RISE_LENGTH;
+                child->ActingUnit = effect->ActingUnit;
+                child->CasterIndex = effect->CasterIndex;
+            }
+        } else if ((frame -= 30) < RISE_LENGTH - 30) {
+            if (frame == 13) {
+                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+            }
+        } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
+            if (frame == 0) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderTidalWave)];
+                child->Pos.vx = 0;
+                child->Pos.vy = 0;
+                child->Pos.vz = rcos(riva_caster_model->rootRot.vy) * 4;
+                child->Velocity.vx = 0;
+                child->Velocity.vy = 0;
+                child->Velocity.vz = -child->Pos.vz / TIDAL_LENGTH;
+            }
+        } else if ((frame -= TIDAL_LENGTH) < SPRAY_LENGTH) {
+            if (frame == 0) {
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    if ((riva_target_mask >> i) & 1) {
+                        *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = i;
                     }
-                } else if ((frame -= 30) < RISE_LENGTH - 30) {
-                    if (frame == 13) {
-                        BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-                    }
-                } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
-                    if (frame == 0) {
-                        child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderTidalWave)];
-                        child->Pos.vx = 0;
-                        child->Pos.vy = 0;
-                        child->Pos.vz = rcos(riva_caster_model->rootRot.vy) * 4;
-                        child->Velocity.vx = 0;
-                        child->Velocity.vy = 0;
-                        child->Velocity.vz = -child->Pos.vz / TIDAL_LENGTH;
-                    }
-                } else if ((frame -= TIDAL_LENGTH) < SPRAY_LENGTH) {
-                    if (frame == 0) {
-                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                            if ((riva_target_mask >> i) & 1) {
-                                *BattleEventQueuePush(BATTLE_EVENT_TARGET_IMPACT) = i;
-                            }
-                        }
-                    }
-                    if (frame < 20) {
-                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                            if ((riva_target_mask >> i) & 1) {
-                                child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderSpray)];
-                                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->Pos);
-                                rnd = (rand() & 0x3FF) + 0x600;
-                                angle = riva_caster_model->rootRot.vy;
-                                angle += rnd;
-                                angle &= 0xFFF;
-                                child->Pos.vx += rsin(angle) * g_BattleModels[i].collisionRadius >> 12;
-                                child->Pos.vz -= rcos(angle) * g_BattleModels[i].collisionRadius >> 12;
-                            }
-                        }
-                    }
-                } else {
-                    effect->StartFrame = EFFECT_DONE;
                 }
             }
+            if (frame < 20) {
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    if ((riva_target_mask >> i) & 1) {
+                        child = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderSpray)];
+                        BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->Pos);
+                        rnd = (rand() & 0x3FF) + 0x600;
+                        angle = riva_caster_model->rootRot.vy;
+                        angle += rnd;
+                        angle &= 0xFFF;
+                        child->Pos.vx += rsin(angle) * g_BattleModels[i].collisionRadius >> 12;
+                        child->Pos.vz -= rcos(angle) * g_BattleModels[i].collisionRadius >> 12;
+                    }
+                }
+            }
+        } else {
+            effect->StartFrame = EFFECT_DONE;
         }
         effect->AnimationFrame++;
     }

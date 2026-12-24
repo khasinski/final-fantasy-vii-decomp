@@ -415,16 +415,15 @@ DISPENV* PutDispEnv(DISPENV* env) {
         if (*(volatile u_char*)&info.reverse != 0) {
             flags |= 0x80;
         }
-        if (env->disp.w >= 281) {
-            if (env->disp.w < 353) {
-                flags |= 1;
-            } else if (env->disp.w < 401) {
-                flags |= 0x40;
-            } else if (env->disp.w < 561) {
-                flags |= 2;
-            } else {
-                flags |= 3;
-            }
+        if (env->disp.w < 281) {
+        } else if (env->disp.w < 353) {
+            flags |= 1;
+        } else if (env->disp.w < 401) {
+            flags |= 0x40;
+        } else if (env->disp.w < 561) {
+            flags |= 2;
+        } else {
+            flags |= 3;
         }
         {
             long height = env->disp.h;
