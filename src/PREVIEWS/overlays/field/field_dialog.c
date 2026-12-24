@@ -30,7 +30,7 @@ static void DialogScrollTextDuringOk(s16 window);
 static void FieldDialogWindowInitNext(s16 window);
 static s32 FieldDialogWindowDecrease(s16 window);
 static u16 FieldDialogGetVariableFromBank(s16 window);
-static void ConvertDigitToString(u16 value, u8* dst);
+static void ConvertNumToString(u16 value, u8* dst);
 static void ConvertNumToStrWithSpace(u16 value, u8* dst);
 static void ConvertHexToString(u16 value, u8* dst);
 
@@ -155,7 +155,7 @@ void FieldWindowResetTextAll(void) {
     g_WindowCount = 0;
 }
 
-void FieldDialogSetSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
+void FieldDialogSetPosAndSize(s16 window, s16 x, s16 y, s16 width, s16 height) {
     if (x < WINDOW_MIN_POS) {
         if (g_DebugLevel & DEBUG_ANY) {
             FieldDebugPrintValue("win limit x=", x, 2);
@@ -270,7 +270,7 @@ s32 FieldDialogMessageUpdateStates(u8 window, u8 message) {
 s32 FieldDialogAskUpdateStates(u8 window, u8 message, u8 first, u8 last, s16* selectedLine) {
     switch (g_WindowData[window].state) {
     // Clears window, sets width/height to 1/4 of what was previously set
-    // with FieldDialogSetSize, and sets state = WSTATE_SHOW.
+    // with FieldDialogSetPosAndSize, and sets state = WSTATE_SHOW.
     case WSTATE_INIT:
         if (FieldDialogWindowInit(window, message)) {
             return 1;
@@ -701,7 +701,7 @@ static void FieldDialogCopyTextFromField(s16 window) {
                     switch (opcode) {
                     // Integer to decimal string.
                     case TEXT_CMD_DECIMAL:
-                        ConvertDigitToString(value, g_WindowBuffer[window]);
+                        ConvertNumToString(value, g_WindowBuffer[window]);
                         break;
                     // Integer to decimal string with space fill.
                     case TEXT_CMD_DECIMAL_PAD:
@@ -986,7 +986,7 @@ static u16 FieldDialogGetVariableFromBank(s16 window) {
     return value;
 }
 
-static void ConvertDigitToString(u16 value, u8* dst) {
+static void ConvertNumToString(u16 value, u8* dst) {
     u32 foundDigit;
     s16 i;
     s16 divisor;
