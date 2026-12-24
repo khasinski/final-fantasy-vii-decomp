@@ -383,8 +383,8 @@ static inline void CondorAskToStart(void) {
     g_CondorCurUnit = -1;
     CondorDarkenMap();
     g_CondorFingerY = 16;
-    g_CondorPanels[CONDOR_PANEL_FINGER].x = g_CondorCamX + 0x30;
-    g_CondorPanels[CONDOR_PANEL_FINGER].y = g_CondorCamY + 0x5C;
+    g_CondorPanels[CONDOR_PANEL_MENU_ARROW].x = g_CondorCamX + 0x30;
+    g_CondorPanels[CONDOR_PANEL_MENU_ARROW].y = g_CondorCamY + 0x5C;
     setRECT(&g_CondorUploadRect, CONDOR_PANELS_VRAM_X, 0xE0, 0x40, 0x10);
     LoadImage(&g_CondorUploadRect, CONDOR_TEXTS[CONDOR_TEXT_CONFIRM][0]);
 #if defined(RETAIL_JP) || defined(CONDOR_WIDE_TEXT)

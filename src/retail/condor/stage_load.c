@@ -22,7 +22,7 @@ enum CondorScreenPart {
     CONDOR_SCREEN_TEXTS = 8,
     CONDOR_SCREEN_DIGITS = 9,
     CONDOR_SCREEN_MORE_TEXTS = 10,
-    CONDOR_SCREEN_PORTRAITS = 11
+    CONDOR_SCREEN_UNIT_DESCS = 11
 };
 
 // Extends the sign of a half-word by hand and moves it so that the map has no numbers below 0.
@@ -203,19 +203,19 @@ void CondorLoadStageAssets(s32 x, s32 y, s32 one) {
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_TEXTS]), (u8*)CONDOR_TEXT_FILE, 0x8000);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_DIGITS]), (u8*)CONDOR_DIGIT_FILE, 0x8000);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_MORE_TEXTS]), (u8*)CONDOR_MORE_TEXT_FILE, 0x8000);
-    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_PORTRAITS]), (u8*)CONDOR_PORTRAIT_FILE, 0x8000);
+    bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_SCREEN_UNIT_DESCS]), (u8*)CONDOR_UNIT_DESC_FILE, 0x8000);
 }
 
 #ifdef CONDOR_WIDE_TEXT
 // The longer word for no unit goes below the names of the units.
-static inline void CondorUploadNoName(void) {
+static inline void CondorUploadYesNo(void) {
     s32 row;
     s32 col;
     s32 out;
     s32 text;
 
     out = 0;
-    text = CONDOR_NO_NAME;
+    text = CONDOR_TEXT_YES_NO;
     for (row = 0; row < 16; row++) {
         for (col = 0; col < 11; col++) {
             g_CondorImage[out++] = CONDOR_TEXTS[text][row][col];
@@ -256,7 +256,7 @@ void CondorInitStageUnits(void) {
     CondorLoadNav((CondorNavFile*)CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_GROUND]), &g_CondorNav);
     bcopy(CondorFilePart(g_CondorFileOffsets[CONDOR_STAGE_SHAPES]), (u8*)CONDOR_FILE, 0x40000);
 #ifdef CONDOR_WIDE_TEXT
-    CondorUploadNoName();
+    CondorUploadYesNo();
 #endif
 }
 

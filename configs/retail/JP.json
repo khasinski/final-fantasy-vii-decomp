@@ -12614,7 +12614,7 @@
             "g_CondorAttackTextX": "0x8012c3f4",
             "g_CondorHpTextX": "0x8012c3f0",
             "g_CondorImage": "0x80129e88",
-            "g_CondorPortraitRect": "0x8012ae90"
+            "g_CondorUnitDescRect": "0x8012ae90"
           },
           "functions": {
             "CondorDrawFunds": [
