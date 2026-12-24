@@ -174,6 +174,6 @@ void MagicSpawnPoison(s32 target, s32 caster) {
     MagicBioEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePoison)];
 
     effect->target = target;
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->pos);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->size = BattleGetTargetRadius(target);
 }

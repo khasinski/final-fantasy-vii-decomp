@@ -3,7 +3,7 @@
 #include "play_sound.h"
 
 #define ROUNDS_START 42
-#define WEAPON_HAND 11 // of boneIndices
+#define FOOT_BONE 11 // of boneIndices
 
 // The rest of the time line, in frames
 #define ORB_FRAME 20
@@ -156,7 +156,7 @@ void MagicUpdateBushin(void) {
         PLAY_CASTER_SOUND(AKAO_PLAY_SLOT2, 0x30);
     }
     if (effect->frame >= WAVE_FRAME && effect->frame < WAVE_FRAME + 10) {
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[WEAPON_HAND], &offset);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[FOOT_BONE], &offset);
         MagicSpawnBushinDust(&offset, 100, 100, 1);
     }
     if (effect->frame == TUNNEL_FRAME) {
@@ -192,7 +192,7 @@ void MagicUpdateBushin(void) {
         g_MagicHitDelay = g_MagicHitFrames[g_MagicRound] - g_MagicRoundFrames[g_MagicRound];
         BattleSpawnBlinkEffect(g_BattleWeaponModels[g_MagicCaster].bones, 800, 0x208020, 4,
                                g_MagicRoundFrames[g_MagicRound + 1] - g_MagicRoundFrames[g_MagicRound]);
-        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[WEAPON_HAND], &offset);
+        BattleGetPartPosition(g_MagicCaster, g_BattleModels[g_MagicCaster].boneIndices[FOOT_BONE], &offset);
         MagicSpawnBushinDust(&offset, 200, -100, 4);
     }
     if (g_MagicHitDelay > 0 && --g_MagicHitDelay == 0) {

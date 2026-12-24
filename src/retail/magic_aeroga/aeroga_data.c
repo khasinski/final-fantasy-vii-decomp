@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-// The descriptors and settings of the effect aeroga, after its pictures and models.
+// The settings and tables of the effect aeroga.
 #include "../magic/effect_data.h"
 #include "../magic/aeroga.h"
 

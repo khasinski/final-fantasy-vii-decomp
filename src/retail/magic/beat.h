@@ -9,7 +9,7 @@ typedef struct {
     s16 frame;
     SVECTOR pos;
     union {
-        SVECTOR velocity; // of the dust
+        SVECTOR velocity; // of a glint
         struct {
             s16 pad0;
             s16 angle; // around the target

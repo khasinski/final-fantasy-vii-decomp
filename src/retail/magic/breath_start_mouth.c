@@ -9,7 +9,7 @@ void MagicSpawnPath(s32 target, s32 caster) {
     MagicBreathEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePath)];
 
     BattleGetPartPosition(caster, g_BattleModels[caster].boneIndices[g_MagicMouthBone], &effect->pos);
-    BattleGetPartPosition(target, g_BattleModels[target].boneIndices[0], &effect->velocity);
+    BattleGetPartPosition(target, FIRST_BONE(target), &effect->velocity);
     effect->target = target;
 }
 
