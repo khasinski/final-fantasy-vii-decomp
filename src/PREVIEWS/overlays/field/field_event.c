@@ -5,7 +5,7 @@
 #include "field/field_private.h"
 #include <field/field_opcodes.h>
 
-extern char g_FieldDebugDigitsLower[16];
+#define ENTITY_MODEL(entity) g_pFieldEntity[g_EntityToModel[entity]]
 
 static void FieldEventOpcodeCycle(void);
 static void FieldUpdateAnimationState(void);
@@ -21,58 +21,70 @@ char g_FieldDebugDigits[32] = {
     '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f',
 };
 s32 (*g_FieldOpcodes[256])(void) = {
-    OpcodeFuncRet,          OpcodeFuncReq,     OpcodeFuncReqsw,    OpcodeFuncReqew,     OpcodeFuncPreq,
-    OpcodeFuncPrqsw,        OpcodeFuncPrqew,   OpcodeFuncRetto,    OpcodeFuncJoin,      OpcodeFuncSplit,
-    OpcodeFuncSptye,        OpcodeFuncGptye,   OpcodeFuncBad,      OpcodeFuncBad,       OpcodeFuncDskcg,
-    OpcodeFuncSpcal,        OpcodeFuncSkip,    OpcodeFuncLskip,    OpcodeFuncBack,      OpcodeFuncLback,
-    OpcodeFuncIf,           OpcodeFuncLif,     OpcodeFuncIf2,      OpcodeFuncLif2,      OpcodeFuncIf2u,
-    OpcodeFuncLif2u,        OpcodeFuncBad,     OpcodeFuncBad,      OpcodeFuncBad,       OpcodeFuncBad,
-    OpcodeFuncBad,          OpcodeFuncBad,     OpcodeFuncMgame,    OpcodeFuncTutor,     OpcodeFuncBtmd2,
-    OpcodeFuncBtrlt,        OpcodeFuncWait,    OpcodeFuncNfade,    OpcodeFuncBlink,     OpcodeFuncBgmovie,
-    OpcodeFuncKawai,        OpcodeFuncKawiw,   OpcodeFuncPmova,    OpcodeFuncSlip,      OpcodeFuncBgdph,
-    OpcodeFuncBgscr,        OpcodeFuncWclsEx,  OpcodeFuncWsizw,    OpcodeFuncKeyEx,     OpcodeFuncKeyon,
-    OpcodeFuncKeyof,        OpcodeFuncUc,      OpcodeFuncPdira,    OpcodeFuncPtura,     OpcodeFuncWspcl,
-    OpcodeFuncWnumb,        OpcodeFuncSttim,   OpcodeFuncGoldPlus, OpcodeFuncGoldMinus, OpcodeFuncChgld,
-    OpcodeFuncHmpmx,        OpcodeFuncHmpmx,   OpcodeFuncMhmmx,    OpcodeFuncHmpmx,     OpcodeFuncMes,
-    OpcodeFuncMpara,        OpcodeFuncMpra2,   OpcodeFuncMpnam,    OpcodeFuncBad,       OpcodeFuncMpPlus,
-    OpcodeFuncBad,          OpcodeFuncMpMinus, OpcodeFuncAsk,      OpcodeFuncMenu,      OpcodeFuncMenu2,
-    OpcodeFuncBtltb,        OpcodeFuncBad,     OpcodeFuncHpPlus,   OpcodeFuncBad,       OpcodeFuncHpMinus,
-    OpcodeFuncWsize,        OpcodeFuncWmove,   OpcodeFuncWmode,    OpcodeFuncWrest,     OpcodeFuncWclse,
-    OpcodeFuncWrow,         OpcodeFuncGwcol,   OpcodeFuncSwcol,    OpcodeFuncStitm,     OpcodeFuncDlitm,
-    OpcodeFuncCkitm,        OpcodeFuncSmtra,   OpcodeFuncDmtra,    OpcodeFuncCmtra,     OpcodeFuncShake,
-    OpcodeFuncWait1,        OpcodeFuncMjump,   OpcodeFuncScrlo,    OpcodeFuncScrlc,     OpcodeFuncScrla,
-    OpcodeFuncScr2d,        OpcodeFuncScrcc,   OpcodeFuncScr2dc,   OpcodeFuncScrlw,     OpcodeFuncScr2dl,
-    OpcodeFuncMpdsp,        OpcodeFuncVwoft,   OpcodeFuncFade,     OpcodeFuncFadew,     OpcodeFuncIdlck,
-    OpcodeFuncLstmp,        OpcodeFuncScrlp,   OpcodeFuncBatle,    OpcodeFuncBtlon,     OpcodeFuncBtlmd,
-    OpcodeFuncPgtdr,        OpcodeFuncGetpc,   OpcodeFuncPxyzi,    OpcodeFuncPlusEx,    OpcodeFuncPls2Ex,
-    OpcodeFuncMinsEx,       OpcodeFuncMns2Ex,  OpcodeFuncIncEx,    OpcodeFuncInc2Ex,    OpcodeFuncDecEx,
-    OpcodeFuncDec2Ex,       OpcodeFuncTlkon,   OpcodeFuncRdmsd,    OpcodeFuncSet,       OpcodeFuncSet2,
-    OpcodeFuncBiton,        OpcodeFuncBitof,   OpcodeFuncBitxr,    OpcodeFuncPlus,      OpcodeFuncPlus2,
-    OpcodeFuncMinus,        OpcodeFuncMins2,   OpcodeFuncMul,      OpcodeFuncMul2,      OpcodeFuncDiv,
-    OpcodeFuncDiv2,         OpcodeFuncRemai,   OpcodeFuncRema2,    OpcodeFuncAnd,       OpcodeFuncAnd2,
-    OpcodeFuncOr,           OpcodeFuncOr2,     OpcodeFuncXor,      OpcodeFuncXor2,      OpcodeFuncInc,
-    OpcodeFuncInc2,         OpcodeFuncDec,     OpcodeFuncDec2,     OpcodeFuncRandm,     OpcodeFuncLbyte,
-    OpcodeFuncHbyte,        OpcodeFunc2byte,   OpcodeFuncSetx,     OpcodeFuncGetx,      OpcodeFuncSrchx,
-    OpcodeFuncPc,           OpcodeFuncChar,    OpcodeFuncDfanm,    OpcodeFuncAnime,     OpcodeFuncVisi,
-    OpcodeFuncXyzi,         OpcodeFuncXyi,     OpcodeFuncXyz,      OpcodeFuncMove,      OpcodeFuncCmove,
-    OpcodeFuncMova,         OpcodeFuncTura,    OpcodeFuncAnimw,    OpcodeFuncFmove,     OpcodeFuncAnime,
-    OpcodeFuncAnimEx,       OpcodeFuncCanim,   OpcodeFuncCanmEx,   OpcodeFuncMsped,     OpcodeFuncDir,
-    OpcodeFuncTurnr,        OpcodeFuncTurn,    OpcodeFuncDira,     OpcodeFuncGtdir,     OpcodeFuncGetaxy,
-    OpcodeFuncGetai,        OpcodeFuncAnimEx,  OpcodeFuncCanim,    OpcodeFuncCanmEx,    OpcodeFuncAsped,
-    OpcodeFuncBad,          OpcodeFuncCc,      OpcodeFuncJump,     OpcodeFuncAxyzi,     OpcodeFuncLader,
-    OpcodeFuncOfst,         OpcodeFuncOfstw,   OpcodeFuncTalkr,    OpcodeFuncSlidr,     OpcodeFuncSolid,
-    OpcodeFuncPrtyp,        OpcodeFuncPrtym,   OpcodeFuncPrtye,    OpcodeFuncPrtyq,     OpcodeFuncMembq,
-    OpcodeFuncMmbPlusMinus, OpcodeFuncMmblk,   OpcodeFuncMmbuk,    OpcodeFuncLine,      OpcodeFuncLinon,
-    OpcodeFuncMpjpo,        OpcodeFuncSline,   OpcodeFuncSin,      OpcodeFuncCos,       OpcodeFuncTlkr2,
-    OpcodeFuncSldr2,        OpcodeFuncPmjmp,   OpcodeFuncPmjmp2,   OpcodeFuncAkao2,     OpcodeFuncFcfix,
-    OpcodeFuncCcanm,        OpcodeFuncAnimb,   OpcodeFuncTurnw,    OpcodeFuncMppal2,    OpcodeFuncBgon,
-    OpcodeFuncBgoff,        OpcodeFuncBgrol,   OpcodeFuncBgrol2,   OpcodeFuncBgclr,     OpcodeFuncStpal,
-    OpcodeFuncLdpal,        OpcodeFuncCppal,   OpcodeFuncRtpal,    OpcodeFuncAdpal,     OpcodeFuncMppal,
-    OpcodeFuncStpls,        OpcodeFuncLdpls,   OpcodeFuncCppal2,   OpcodeFuncRtpal2,    OpcodeFuncAdpal2,
-    OpcodeFuncMusic,        OpcodeFuncSe,      OpcodeFuncAkao,     OpcodeFuncMusvt,     OpcodeFuncMusvm,
-    OpcodeFuncMulck,        OpcodeFuncBmusc,   OpcodeFuncChmph,    OpcodeFuncPmvie,     OpcodeFuncMovie,
-    OpcodeFuncMvief,        OpcodeFuncMvcam,   OpcodeFuncFmusc,    OpcodeFuncCmusc,     OpcodeFuncChmst,
-    OpcodeFuncGmovr,
+    /* 0x00 */ OpcodeFuncRet,    OpcodeFuncReq,          OpcodeFuncReqsw,     OpcodeFuncReqew,
+    /* 0x04 */ OpcodeFuncPreq,   OpcodeFuncPrqsw,        OpcodeFuncPrqew,     OpcodeFuncRetto,
+    /* 0x08 */ OpcodeFuncJoin,   OpcodeFuncSplit,        OpcodeFuncSptye,     OpcodeFuncGptye,
+    /* 0x0C */ OpcodeFuncBad,    OpcodeFuncBad,          OpcodeFuncDskcg,     OpcodeFuncSpcal,
+    /* 0x10 */ OpcodeFuncSkip,   OpcodeFuncLskip,        OpcodeFuncBack,      OpcodeFuncLback,
+    /* 0x14 */ OpcodeFuncIf,     OpcodeFuncLif,          OpcodeFuncIf2,       OpcodeFuncLif2,
+    /* 0x18 */ OpcodeFuncIf2u,   OpcodeFuncLif2u,        OpcodeFuncBad,       OpcodeFuncBad,
+    /* 0x1C */ OpcodeFuncBad,    OpcodeFuncBad,          OpcodeFuncBad,       OpcodeFuncBad,
+    /* 0x20 */ OpcodeFuncMgame,  OpcodeFuncTutor,        OpcodeFuncBtmd2,     OpcodeFuncBtrlt,
+    /* 0x24 */ OpcodeFuncWait,   OpcodeFuncNfade,        OpcodeFuncBlink,     OpcodeFuncBgmovie,
+    /* 0x28 */ OpcodeFuncKawai,  OpcodeFuncKawiw,        OpcodeFuncPmova,     OpcodeFuncSlip,
+    /* 0x2C */ OpcodeFuncBgdph,  OpcodeFuncBgscr,        OpcodeFuncWclsEx,    OpcodeFuncWsizw,
+    /* 0x30 */ OpcodeFuncKeyEx,  OpcodeFuncKeyon,        OpcodeFuncKeyof,     OpcodeFuncUc,
+    /* 0x34 */ OpcodeFuncPdira,  OpcodeFuncPtura,        OpcodeFuncWspcl,     OpcodeFuncWnumb,
+    /* 0x38 */ OpcodeFuncSttim,  OpcodeFuncGoldPlus,     OpcodeFuncGoldMinus, OpcodeFuncChgld,
+    /* 0x3C */ OpcodeFuncHmpmx,  OpcodeFuncHmpmx,        OpcodeFuncMhmmx,     OpcodeFuncHmpmx,
+    /* 0x40 */ OpcodeFuncMes,    OpcodeFuncMpara,        OpcodeFuncMpra2,     OpcodeFuncMpnam,
+    /* 0x44 */ OpcodeFuncBad,    OpcodeFuncMpPlus,       OpcodeFuncBad,       OpcodeFuncMpMinus,
+    /* 0x48 */ OpcodeFuncAsk,    OpcodeFuncMenu,         OpcodeFuncMenu2,     OpcodeFuncBtltb,
+    /* 0x4C */ OpcodeFuncBad,    OpcodeFuncHpPlus,       OpcodeFuncBad,       OpcodeFuncHpMinus,
+    /* 0x50 */ OpcodeFuncWsize,  OpcodeFuncWmove,        OpcodeFuncWmode,     OpcodeFuncWrest,
+    /* 0x54 */ OpcodeFuncWclse,  OpcodeFuncWrow,         OpcodeFuncGwcol,     OpcodeFuncSwcol,
+    /* 0x58 */ OpcodeFuncStitm,  OpcodeFuncDlitm,        OpcodeFuncCkitm,     OpcodeFuncSmtra,
+    /* 0x5C */ OpcodeFuncDmtra,  OpcodeFuncCmtra,        OpcodeFuncShake,     OpcodeFuncWait1,
+    /* 0x60 */ OpcodeFuncMjump,  OpcodeFuncScrlo,        OpcodeFuncScrlc,     OpcodeFuncScrla,
+    /* 0x64 */ OpcodeFuncScr2d,  OpcodeFuncScrcc,        OpcodeFuncScr2dc,    OpcodeFuncScrlw,
+    /* 0x68 */ OpcodeFuncScr2dl, OpcodeFuncMpdsp,        OpcodeFuncVwoft,     OpcodeFuncFade,
+    /* 0x6C */ OpcodeFuncFadew,  OpcodeFuncIdlck,        OpcodeFuncLstmp,     OpcodeFuncScrlp,
+    /* 0x70 */ OpcodeFuncBatle,  OpcodeFuncBtlon,        OpcodeFuncBtlmd,     OpcodeFuncPgtdr,
+    /* 0x74 */ OpcodeFuncGetpc,  OpcodeFuncPxyzi,        OpcodeFuncPlusEx,    OpcodeFuncPls2Ex,
+    /* 0x78 */ OpcodeFuncMinsEx, OpcodeFuncMns2Ex,       OpcodeFuncIncEx,     OpcodeFuncInc2Ex,
+    /* 0x7C */ OpcodeFuncDecEx,  OpcodeFuncDec2Ex,       OpcodeFuncTlkon,     OpcodeFuncRdmsd,
+    /* 0x80 */ OpcodeFuncSet,    OpcodeFuncSet2,         OpcodeFuncBiton,     OpcodeFuncBitof,
+    /* 0x84 */ OpcodeFuncBitxr,  OpcodeFuncPlus,         OpcodeFuncPlus2,     OpcodeFuncMinus,
+    /* 0x88 */ OpcodeFuncMins2,  OpcodeFuncMul,          OpcodeFuncMul2,      OpcodeFuncDiv,
+    /* 0x8C */ OpcodeFuncDiv2,   OpcodeFuncRemai,        OpcodeFuncRema2,     OpcodeFuncAnd,
+    /* 0x90 */ OpcodeFuncAnd2,   OpcodeFuncOr,           OpcodeFuncOr2,       OpcodeFuncXor,
+    /* 0x94 */ OpcodeFuncXor2,   OpcodeFuncInc,          OpcodeFuncInc2,      OpcodeFuncDec,
+    /* 0x98 */ OpcodeFuncDec2,   OpcodeFuncRandm,        OpcodeFuncLbyte,     OpcodeFuncHbyte,
+    /* 0x9C */ OpcodeFunc2byte,  OpcodeFuncSetx,         OpcodeFuncGetx,      OpcodeFuncSrchx,
+    /* 0xA0 */ OpcodeFuncPc,     OpcodeFuncChar,         OpcodeFuncDfanm,     OpcodeFuncAnime,
+    /* 0xA4 */ OpcodeFuncVisi,   OpcodeFuncXyzi,         OpcodeFuncXyi,       OpcodeFuncXyz,
+    /* 0xA8 */ OpcodeFuncMove,   OpcodeFuncCmove,        OpcodeFuncMova,      OpcodeFuncTura,
+    /* 0xAC */ OpcodeFuncAnimw,  OpcodeFuncFmove,        OpcodeFuncAnime,     OpcodeFuncAnimEx,
+    /* 0xB0 */ OpcodeFuncCanim,  OpcodeFuncCanmEx,       OpcodeFuncMsped,     OpcodeFuncDir,
+    /* 0xB4 */ OpcodeFuncTurnr,  OpcodeFuncTurn,         OpcodeFuncDira,      OpcodeFuncGtdir,
+    /* 0xB8 */ OpcodeFuncGetaxy, OpcodeFuncGetai,        OpcodeFuncAnimEx,    OpcodeFuncCanim,
+    /* 0xBC */ OpcodeFuncCanmEx, OpcodeFuncAsped,        OpcodeFuncBad,       OpcodeFuncCc,
+    /* 0xC0 */ OpcodeFuncJump,   OpcodeFuncAxyzi,        OpcodeFuncLader,     OpcodeFuncOfst,
+    /* 0xC4 */ OpcodeFuncOfstw,  OpcodeFuncTalkr,        OpcodeFuncSlidr,     OpcodeFuncSolid,
+    /* 0xC8 */ OpcodeFuncPrtyp,  OpcodeFuncPrtym,        OpcodeFuncPrtye,     OpcodeFuncPrtyq,
+    /* 0xCC */ OpcodeFuncMembq,  OpcodeFuncMmbPlusMinus, OpcodeFuncMmblk,     OpcodeFuncMmbuk,
+    /* 0xD0 */ OpcodeFuncLine,   OpcodeFuncLinon,        OpcodeFuncMpjpo,     OpcodeFuncSline,
+    /* 0xD4 */ OpcodeFuncSin,    OpcodeFuncCos,          OpcodeFuncTlkr2,     OpcodeFuncSldr2,
+    /* 0xD8 */ OpcodeFuncPmjmp,  OpcodeFuncPmjmp2,       OpcodeFuncAkao2,     OpcodeFuncFcfix,
+    /* 0xDC */ OpcodeFuncCcanm,  OpcodeFuncAnimb,        OpcodeFuncTurnw,     OpcodeFuncMppal2,
+    /* 0xE0 */ OpcodeFuncBgon,   OpcodeFuncBgoff,        OpcodeFuncBgrol,     OpcodeFuncBgrol2,
+    /* 0xE4 */ OpcodeFuncBgclr,  OpcodeFuncStpal,        OpcodeFuncLdpal,     OpcodeFuncCppal,
+    /* 0xE8 */ OpcodeFuncRtpal,  OpcodeFuncAdpal,        OpcodeFuncMppal,     OpcodeFuncStpls,
+    /* 0xEC */ OpcodeFuncLdpls,  OpcodeFuncCppal2,       OpcodeFuncRtpal2,    OpcodeFuncAdpal2,
+    /* 0xF0 */ OpcodeFuncMusic,  OpcodeFuncSe,           OpcodeFuncAkao,      OpcodeFuncMusvt,
+    /* 0xF4 */ OpcodeFuncMusvm,  OpcodeFuncMulck,        OpcodeFuncBmusc,     OpcodeFuncChmph,
+    /* 0xF8 */ OpcodeFuncPmvie,  OpcodeFuncMovie,        OpcodeFuncMvief,     OpcodeFuncMvcam,
+    /* 0xFC */ OpcodeFuncFmusc,  OpcodeFuncCmusc,        OpcodeFuncChmst,     OpcodeFuncGmovr,
 };
 char g_FieldDebugActorLabel[8] = "Actor:";
 
@@ -83,7 +95,7 @@ u8 g_PosCursorPrimId;
 
 void FieldEventInit(FieldState* fieldState, FieldEntity* fieldModels, FieldScriptHeader* fieldScripts) {
     g_pFieldState = fieldState;
-    g_FieldModels = fieldModels;
+    g_pFieldEntity = fieldModels;
     g_FieldScripts = fieldScripts;
     g_FieldDebugErrorShown = 0;
     g_FieldEventReinit = 1;
@@ -154,12 +166,12 @@ static void FieldInitDefaultValues(void) {
 
     g_pFieldState->eventCmd = EVTCMD_NONE;
     g_pFieldState->eventCmdParam = 0;
-    g_pFieldState->movieCommandState = MOVCMD_IDLE;
+    g_pFieldState->eventCmdState = EVTCMDST_IDLE;
     g_pFieldState->modelCount = g_FieldScripts->numModels;
     g_pFieldState->pcModelId = 0;
-    g_pFieldState->idleAnimId = 0;
-    g_pFieldState->walkAnimId = 1;
-    g_pFieldState->runAnimId = 2;
+    g_pFieldState->idleAnimId = ANIM_STAND;
+    g_pFieldState->walkAnimId = ANIM_WALK;
+    g_pFieldState->runAnimId = ANIM_RUN;
     g_pFieldState->characterLock = 0;
     g_CharacterLock = 0;
     g_pFieldState->suspendWalkAndAnim = 0;
@@ -168,11 +180,11 @@ static void FieldInitDefaultValues(void) {
     g_pFieldState->battlesDisabled = 0;
     g_pFieldState->mapJumpDisabled = 0;
     g_pFieldState->scrloSet = 0;
-    g_pFieldState->nextFieldMusic = 0;
-    g_pFieldState->nextBattleMusic = 0;
+    g_pFieldState->nextFieldMusic = NULL;
+    g_pFieldState->nextBattleMusic = NULL;
     g_pFieldState->reserved1 = 0;
-    g_pFieldState->battleMode2 = 0;
-    g_pFieldState->battleMode1 = 0;
+    g_pFieldState->battleParamsMode = 0;
+    g_pFieldState->defeatAllowed = 0;
     g_pFieldState->encounterTableId = 0;
     g_pFieldState->viewOffsetNumSteps = 0;
     g_pFieldState->viewOffsetCurrentStep = 0;
@@ -196,7 +208,7 @@ static void FieldInitDefaultValues(void) {
     for (i = 0; i < LEN(g_FieldMapVars); i++) {
         g_FieldMapVars[i] = 0;
     }
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < NUM_PRIORITIES; i++) {
         for (j = 0; j < g_FieldScripts->numEntities; j++) {
             g_SavedFieldScriptPC[j][i] = 0;
             g_FieldScriptSyncState[j][i] = SYNC_NONE;
@@ -215,68 +227,68 @@ static void FieldInitDefaultValues(void) {
 #endif
     }
     for (i = 0; i < g_FieldScripts->numModels; i++) {
-        g_FieldModels[i].charId = 0;
-        g_FieldModels[i].PosX = 0;
-        g_FieldModels[i].PosY = 0;
-        g_FieldModels[i].PosZ = 0;
-        g_FieldModels[i].PosI = 0;
-        g_FieldModels[i].MoveEndI = 0;
-        g_FieldModels[i].MoveDir = 0;
-        g_FieldModels[i].Dir = 0;
-        g_FieldModels[i].TurnType = OMODE_INSTANT;
-        g_FieldModels[i].TurnSteps = 0;
-        g_FieldModels[i].TurnStep = 0;
-        g_FieldModels[i].TurnStart = 0;
-        g_FieldModels[i].TurnEnd = 0;
-        g_FieldModels[i].OffsetX = 0;
-        g_FieldModels[i].OffsetY = 0;
-        g_FieldModels[i].OffsetZ = 0;
-        g_FieldModels[i].OffsetStartX = 0;
-        g_FieldModels[i].OffsetStartY = 0;
-        g_FieldModels[i].OffsetStartZ = 0;
-        g_FieldModels[i].OffsetEndX = 0;
-        g_FieldModels[i].OffsetEndY = 0;
-        g_FieldModels[i].OffsetEndZ = 0;
-        g_FieldModels[i].OffsetSteps = 0;
-        g_FieldModels[i].OffsetStep = 0;
-        g_FieldModels[i].OfsType = OMODE_INSTANT;
-        g_FieldModels[i].activeAnimId = 0;
-        g_FieldModels[i].animSpeed = 16;
-        g_FieldModels[i].MoveEndX = 0;
-        g_FieldModels[i].MoveEndY = 0;
-        g_FieldModels[i].MoveEndZ = 0;
-        g_FieldModels[i].animCurrentFrame = 0;
-        g_FieldModels[i].animLastFrame = 0;
-        g_FieldModels[i].visible = 0;
-        g_FieldModels[i].MoveSpeed = 1024 * g_pFieldState->currentFieldScale / 512;
-        g_FieldModels[i].scriptedMoveMode = SMODE_NONE;
-        g_FieldModels[i].ActionArg = 0;
-        g_FieldModels[i].ActionState = ACTION_START;
-        g_FieldModels[i].requestTalkScript = 0;
-        g_FieldModels[i].requestPushScript = 0;
-        g_FieldModels[i].SolidOff = 0;
-        g_FieldModels[i].TalkOff = 0;
-        g_FieldModels[i].DirLock = 0;
-        g_FieldModels[i].SolidRange = 30 * g_pFieldState->currentFieldScale / 512;
-        g_FieldModels[i].TalkRange = 80 * g_pFieldState->currentFieldScale / 512;
+        g_pFieldEntity[i].charId = 0;
+        g_pFieldEntity[i].PosX = 0;
+        g_pFieldEntity[i].PosY = 0;
+        g_pFieldEntity[i].PosZ = 0;
+        g_pFieldEntity[i].PosI = 0;
+        g_pFieldEntity[i].MoveEndI = 0;
+        g_pFieldEntity[i].MoveDir = 0;
+        g_pFieldEntity[i].Dir = 0;
+        g_pFieldEntity[i].TurnType = OMODE_INSTANT;
+        g_pFieldEntity[i].TurnSteps = 0;
+        g_pFieldEntity[i].TurnStep = 0;
+        g_pFieldEntity[i].TurnStart = 0;
+        g_pFieldEntity[i].TurnEnd = 0;
+        g_pFieldEntity[i].OffsetX = 0;
+        g_pFieldEntity[i].OffsetY = 0;
+        g_pFieldEntity[i].OffsetZ = 0;
+        g_pFieldEntity[i].OffsetStartX = 0;
+        g_pFieldEntity[i].OffsetStartY = 0;
+        g_pFieldEntity[i].OffsetStartZ = 0;
+        g_pFieldEntity[i].OffsetEndX = 0;
+        g_pFieldEntity[i].OffsetEndY = 0;
+        g_pFieldEntity[i].OffsetEndZ = 0;
+        g_pFieldEntity[i].OffsetSteps = 0;
+        g_pFieldEntity[i].OffsetStep = 0;
+        g_pFieldEntity[i].OffsetType = OMODE_INSTANT;
+        g_pFieldEntity[i].activeAnimId = 0;
+        g_pFieldEntity[i].animSpeed = ANIM_SPEED_ONE;
+        g_pFieldEntity[i].MoveEndX = 0;
+        g_pFieldEntity[i].MoveEndY = 0;
+        g_pFieldEntity[i].MoveEndZ = 0;
+        g_pFieldEntity[i].animCurrentFrame = 0;
+        g_pFieldEntity[i].animLastFrame = 0;
+        g_pFieldEntity[i].visible = 0;
+        g_pFieldEntity[i].MoveSpeed = 1024 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        g_pFieldEntity[i].scriptedMoveMode = SMODE_NONE;
+        g_pFieldEntity[i].ActionArg = 0;
+        g_pFieldEntity[i].ActionState = ACTION_START;
+        g_pFieldEntity[i].requestTalkScript = 0;
+        g_pFieldEntity[i].requestPushScript = 0;
+        g_pFieldEntity[i].SolidOff = 0;
+        g_pFieldEntity[i].TalkOff = 0;
+        g_pFieldEntity[i].DirLock = 0;
+        g_pFieldEntity[i].SolidRange = 30 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
+        g_pFieldEntity[i].TalkRange = 80 * g_pFieldState->currentFieldScale / FIELD_SCALE_ONE;
         g_FieldModelAnimId[i] = 0;
         g_FieldModelAnimStatus[i] = ANIMSTATUS_DEFAULT_LOOP;
-        g_FieldModelBaseAnimSpeed[i] = 16;
-        g_FieldModelEffAnimSpeed[i] = 16;
-        g_FieldModels[i].KawaiOp1 = KAWAI_IDLE;
-        g_FieldModels[i].KawaiOp0 = 0;
-        g_FieldModels[i].KawaiDataOffset = 0;
-        g_FieldModels[i].BlinkOn = 0;
-        g_FieldModels[i].KawaiA = 0;
+        g_FieldModelBaseAnimSpeed[i] = ANIM_SPEED_ONE;
+        g_FieldModelEffAnimSpeed[i] = ANIM_SPEED_ONE;
+        g_pFieldEntity[i].kawaiState = KAWAI_IDLE;
+        g_pFieldEntity[i].KawaiOp0 = 0;
+        g_pFieldEntity[i].kawaiParams = 0;
+        g_pFieldEntity[i].blinkOff = 0;
+        g_pFieldEntity[i].blinkTimer = 0;
     }
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < LEN(g_pFieldState->backgroundLayerVisibility); i++) {
         g_pFieldState->backgroundLayerVisibility[i] = 0;
     }
-    for (i = 0; i < 64; i++) {
+    for (i = 0; i < LEN(g_pFieldState->blockedAccesses); i++) {
         g_pFieldState->blockedAccesses[i] = 0;
     }
-    for (i = 0; i < 64; i++) {
-        for (j = 0; j < 16; j++) {
+    for (i = 0; i < LEN(g_FieldPaletteBuffer); i++) {
+        for (j = 0; j < LEN(g_FieldPaletteBuffer[0]); j++) {
             g_FieldPaletteBuffer[i][j] = 0;
         }
     }
@@ -324,7 +336,8 @@ static void FieldEventRunInit(void) {
 
         extrasHeaderSize = g_FieldScripts->numExtras * 4;
         GET_FIELD_SCRIPT_OFFSET(g_FieldScriptPC[g_CurrentEntity], 0,
-                                8 * g_FieldScripts->numEntities + 64 * g_CurrentEntity, extrasHeaderSize);
+                                ENTITY_NAME_SIZE * g_FieldScripts->numEntities + ENTITY_SCRIPTS_SIZE * g_CurrentEntity,
+                                extrasHeaderSize);
 
         // Keep executing the init script until we reach 0x00 = RET opcode.
         while ((g_FieldCurrentOpcode = ((u8*)g_FieldScripts)[g_FieldScriptPC[g_CurrentEntity]]) != 0) {
@@ -346,20 +359,20 @@ void FieldEnablePartyModels(void) {
             if (entityId != NO_ENTITY) {
                 modelId = g_EntityToModel[entityId];
                 if (modelId != NO_MODEL && modelId < g_FieldModelLoaderHeader->modelCount) {
-                    g_FieldModelLoaderData[modelId].npcFlag = 1;
+                    g_FieldModelLoaderData[modelId].used = 1;
                 }
             }
         }
     }
 
     for (i = 0; i < g_FieldModelLoaderHeader->modelCount; i++) {
-        if (!g_FieldModelLoaderData[i].npcFlag) {
+        if (!g_FieldModelLoaderData[i].used) {
             for (j = 0; j < g_FieldScripts->numEntities; j++) {
                 if (g_EntityToModel[j] == i) {
                     g_EntityToModel[j] = NO_MODEL;
-                    g_FieldModels[i].visible = 0;
-                    g_FieldModels[i].SolidOff = 1;
-                    g_FieldModels[i].TalkOff = 1;
+                    g_pFieldEntity[i].visible = 0;
+                    g_pFieldEntity[i].SolidOff = 1;
+                    g_pFieldEntity[i].TalkOff = 1;
                 }
             }
         }
@@ -413,16 +426,16 @@ static void FieldEventOpcodeCycle(void) {
 
     count = g_FieldScripts->numModels;
     for (i = 0; i < count; i++) {
-        if (g_FieldModels[i].requestTalkScript) {
+        if (g_pFieldEntity[i].requestTalkScript) {
             if (!g_pFieldState->characterLock && !talkDone) {
-                FieldEventRequestRun(g_FieldModels[i].entityId, 1, SCRIPT_TALK);
+                FieldEventRequestRun(g_pFieldEntity[i].entityId, 1, SCRIPT_TALK);
                 talkDone = 1;
             }
-            g_FieldModels[i].requestTalkScript = 0;
+            g_pFieldEntity[i].requestTalkScript = 0;
         }
-        if (g_FieldModels[i].requestPushScript) {
-            FieldEventRequestRun(g_FieldModels[i].entityId, 1, SCRIPT_PUSH);
-            g_FieldModels[i].requestPushScript = 0;
+        if (g_pFieldEntity[i].requestPushScript) {
+            FieldEventRequestRun(g_pFieldEntity[i].entityId, 1, SCRIPT_PUSH);
+            g_pFieldEntity[i].requestPushScript = 0;
         }
     }
     for (i = 0; i < g_FieldLineCount; i++) {
@@ -520,55 +533,48 @@ static void FieldUpdateAnimationState(void) {
             (g_pFieldState->pcModelId != g_EntityToModel[i] || g_pFieldState->characterLock)) {
             switch (g_FieldModelAnimStatus[g_EntityToModel[i]]) {
             case ANIMSTATUS_DEFAULT_LOOP:
-                if (g_FieldModels[g_EntityToModel[i]].activeAnimId != g_FieldModelAnimId[g_EntityToModel[i]]) {
-                    g_FieldModels[g_EntityToModel[i]].activeAnimId = g_FieldModelAnimId[g_EntityToModel[i]];
-                    g_FieldModels[g_EntityToModel[i]].animSpeed = g_FieldModelEffAnimSpeed[g_EntityToModel[i]];
-                    g_FieldModels[g_EntityToModel[i]].animCurrentFrame = 0;
+                if (ENTITY_MODEL(i).activeAnimId != g_FieldModelAnimId[g_EntityToModel[i]]) {
+                    ENTITY_MODEL(i).activeAnimId = g_FieldModelAnimId[g_EntityToModel[i]];
+                    ENTITY_MODEL(i).animSpeed = g_FieldModelEffAnimSpeed[g_EntityToModel[i]];
+                    ENTITY_MODEL(i).animCurrentFrame = 0;
                     modelEntryId = g_FieldModelLoaderData[g_EntityToModel[i]].modelEntryIndex;
                     model = &g_FieldModelData->models[modelEntryId];
                     anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-                    g_FieldModels[g_EntityToModel[i]].animLastFrame =
+                    ENTITY_MODEL(i).animLastFrame =
                         anims[g_FieldEntity[g_EntityToModel[i]].activeAnimId].frameCount - 1;
                 } else {
                     modelEntryId = g_FieldModelLoaderData[g_EntityToModel[i]].modelEntryIndex;
                     model = &g_FieldModelData->models[modelEntryId];
                     anims = (FieldModelAnimation*)(model->modelData + model->animationOffset);
-                    g_FieldModels[g_EntityToModel[i]].animLastFrame =
+                    ENTITY_MODEL(i).animLastFrame =
                         anims[g_FieldEntity[g_EntityToModel[i]].activeAnimId].frameCount - 1;
-                    if ((g_FieldModels[g_EntityToModel[i]].animCurrentFrame >> 4) >=
-                        g_FieldModels[g_EntityToModel[i]].animLastFrame) {
-                        g_FieldModels[g_EntityToModel[i]].animCurrentFrame = 0;
+                    if ((ENTITY_MODEL(i).animCurrentFrame >> ANIM_FRAME_SHIFT) >= ENTITY_MODEL(i).animLastFrame) {
+                        ENTITY_MODEL(i).animCurrentFrame = 0;
                     }
                 }
                 break;
             case ANIMSTATUS_SCRIPTED_LOOP:
-                if ((g_FieldModels[g_EntityToModel[i]].animCurrentFrame >> 4) >=
-                    g_FieldModels[g_EntityToModel[i]].animLastFrame) {
-                    g_FieldModels[g_EntityToModel[i]].animCurrentFrame = 0;
+                if ((ENTITY_MODEL(i).animCurrentFrame >> ANIM_FRAME_SHIFT) >= ENTITY_MODEL(i).animLastFrame) {
+                    ENTITY_MODEL(i).animCurrentFrame = 0;
                 }
                 break;
             case ANIMSTATUS_PLAY_ONCE_SYNC:
-                if ((g_FieldModels[g_EntityToModel[i]].animCurrentFrame >> 4) >=
-                    g_FieldModels[g_EntityToModel[i]].animLastFrame) {
+                if ((ENTITY_MODEL(i).animCurrentFrame >> ANIM_FRAME_SHIFT) >= ENTITY_MODEL(i).animLastFrame) {
                     g_FieldModelAnimStatus[g_EntityToModel[i]] = ANIMSTATUS_PLAY_ONCE_SYNC_DONE;
-                    g_FieldModels[g_EntityToModel[i]].animCurrentFrame = g_FieldModels[g_EntityToModel[i]].animLastFrame
-                                                                         << 4;
+                    ENTITY_MODEL(i).animCurrentFrame = ENTITY_MODEL(i).animLastFrame << ANIM_FRAME_SHIFT;
                 }
                 break;
             case ANIMSTATUS_HOLD_FRAME:
             case ANIMSTATUS_PLAY_ONCE_SYNC_DONE:
-                g_FieldModels[g_EntityToModel[i]].animCurrentFrame = g_FieldModels[g_EntityToModel[i]].animLastFrame
-                                                                     << 4;
+                ENTITY_MODEL(i).animCurrentFrame = ENTITY_MODEL(i).animLastFrame << ANIM_FRAME_SHIFT;
                 break;
             case ANIMSTATUS_PLAY_ONCE_THEN_RESET:
-                if ((g_FieldModels[g_EntityToModel[i]].animCurrentFrame >> 4) >=
-                    g_FieldModels[g_EntityToModel[i]].animLastFrame) {
+                if ((ENTITY_MODEL(i).animCurrentFrame >> ANIM_FRAME_SHIFT) >= ENTITY_MODEL(i).animLastFrame) {
                     g_FieldModelAnimStatus[g_EntityToModel[i]] = ANIMSTATUS_DEFAULT_LOOP;
                 }
                 break;
             case ANIMSTATUS_PLAY_ONCE_THEN_HOLD:
-                if ((g_FieldModels[g_EntityToModel[i]].animCurrentFrame >> 4) >=
-                    g_FieldModels[g_EntityToModel[i]].animLastFrame) {
+                if ((ENTITY_MODEL(i).animCurrentFrame >> ANIM_FRAME_SHIFT) >= ENTITY_MODEL(i).animLastFrame) {
                     g_FieldModelAnimStatus[g_EntityToModel[i]] = ANIMSTATUS_HOLD_FRAME;
                 }
                 break;
@@ -606,7 +612,7 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
         }
 
         FieldDebugStringConcat(g_DebugMessageBuffer, GET_ENTITY_NAME(entityId));
-        FieldDebugAddParseValueToPage2(g_DebugMessageBuffer, 0, 0);
+        FieldDebugPrintValue(g_DebugMessageBuffer, 0, 0);
     }
 
     // Only request script if active script has lower priority.
@@ -618,8 +624,8 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
 
         scriptOffset = scriptId * 2;
         extrasHeaderSize = (s16)(g_FieldScripts->numExtras * 4);
-        entityDataSize = entityId * 64;
-        entityDataSize += g_FieldScripts->numEntities * 8;
+        entityDataSize = entityId * ENTITY_SCRIPTS_SIZE;
+        entityDataSize += g_FieldScripts->numEntities * ENTITY_NAME_SIZE;
 
         GET_FIELD_SCRIPT_OFFSET(offset, scriptOffset, entityDataSize, extrasHeaderSize);
 
@@ -634,29 +640,29 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
 
             // Clear running animation if entity has a model.
             if (g_EntityToModel[entityId] != NO_MODEL) {
-                if (g_FieldModels[g_EntityToModel[entityId]].scriptedMoveMode == SMODE_WALK) {
-                    g_FieldModels[g_EntityToModel[entityId]].activeAnimId = 0;
-                    g_FieldModels[g_EntityToModel[entityId]].animCurrentFrame = 0;
-                    g_FieldModels[g_EntityToModel[entityId]].animLastFrame = 0;
+                if (g_pFieldEntity[g_EntityToModel[entityId]].scriptedMoveMode == SMODE_WALK) {
+                    g_pFieldEntity[g_EntityToModel[entityId]].activeAnimId = 0;
+                    g_pFieldEntity[g_EntityToModel[entityId]].animCurrentFrame = 0;
+                    g_pFieldEntity[g_EntityToModel[entityId]].animLastFrame = 0;
                 }
-                g_FieldModels[g_EntityToModel[entityId]].scriptedMoveMode = SMODE_NONE;
+                g_pFieldEntity[g_EntityToModel[entityId]].scriptedMoveMode = SMODE_NONE;
             }
 
             g_FieldWaitCounter[entityId] = 0;
 
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("=recieved", 0, 0);
+                FieldDebugPrintValue("=recieved", 0, 0);
             }
         } else {
             if (g_DebugLevel & DEBUG_ANY) {
-                FieldDebugAddParseValueToPage2("=ret", 0, 0);
+                FieldDebugPrintValue("=ret", 0, 0);
             }
         }
         return 1;
     }
 
     if (g_DebugLevel & DEBUG_ANY) {
-        FieldDebugAddParseValueToPage2("=ignored", 0, 0);
+        FieldDebugPrintValue("=ignored", 0, 0);
     }
     return 0;
 }
@@ -664,8 +670,8 @@ u8 FieldEventRequestRun(s16 entityId, s16 priority, s16 scriptId) {
 static void ResetPositionCursorPrimitives(void) {
     s16 tpage;
 
-    g_PosCursorX = 32767;
-    g_PosCursorY = 32767;
+    g_PosCursorX = NO_CURSOR_POS;
+    g_PosCursorY = NO_CURSOR_POS;
     g_PosCursorPrimId = 0;
     setPolyFT4(&g_PosCursorPrims[0]);
     setPolyFT4(&g_PosCursorPrims[1]);
@@ -699,7 +705,7 @@ static void UpdatePositionCursor(OT_TYPE* ot) {
 static void DrawPositionCursor(OT_TYPE* ot) {
     s16 x, y;
 
-    if (!g_PosCursorDisabled && ((g_PosCursorX != 32767) || (g_PosCursorY != 32767))) {
+    if (!g_PosCursorDisabled && ((g_PosCursorX != NO_CURSOR_POS) || (g_PosCursorY != NO_CURSOR_POS))) {
         if (g_PosCursorX > 320) {
             x = 320;
         } else {

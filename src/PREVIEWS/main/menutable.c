@@ -4,16 +4,6 @@
 
 #define SCROLL_FRAMES 4
 
-// MenuTable.scrolling
-enum { SCROLL_NONE, SCROLL_UP, SCROLL_DOWN };
-
-// MenuTable.wrapModeX and wrapModeY
-enum {
-    WRAP_NONE, // stop at the edge; vertically, scroll the list
-    WRAP_SAME, // back to the other end of the same row or column
-    WRAP_NEXT, // horizontally, go on in the row above or below
-};
-
 static void PlayMenuSound(u16 soundId) {
     g_AkaoCmd.opcode = AKAO_PLAY_MENU_SOUND;
     g_AkaoCmd.params[0] = soundId;

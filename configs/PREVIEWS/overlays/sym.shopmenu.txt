@@ -1,4 +1,4 @@
-ShopPlaySfx = 0x801D0084; // type:func
+PlaySfx = 0x801D0084; // type:func
 ShopDrawItemIcon = 0x801D00C4; // type:func
 ShopIsNegative = 0x801D01B8; // type:func
 ShopAbs = 0x801D01C0; // type:func

@@ -13,9 +13,8 @@ void WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 #define WATER_TERRAINS 0x060400FA
 
 void WmSetModelTransformMatrix(FieldModel* model, SVECTOR* rotation, MATRIX* m, s32 isPlayer);
-void WmSetTranslationVectorInScreenSpace(SVECTOR* position);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
-void WmApplyModelWater(FieldModel* model, u8* packet);
+void WmUpdateModelPacket(FieldModel* model, u8* packet);
 void WmUpdateModelLighting(FieldModel* model, u8* packet);
 void WmUpdateModelPacket2(FieldModel* model);
 
@@ -141,7 +140,7 @@ void WmSetCalculateAllPartsLighting(FieldModel* model) {
         return;
     }
     for (i = 0; i < model->partCount; i++) {
-        part->flags = 1;
+        part->visible = 1;
         part++;
     }
 }
@@ -186,7 +185,8 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
     WmSetModelTransformMatrix(model, rotation, &m, id == WmGetModelIdFromPcEntity());
     terrain = actor != NULL ? actor->walkmesh & 0x1F : 0;
     model->kawaiType = KAWAI_NONE;
-    if (((WATER_TERRAINS >> terrain) & 1 && WmGetWmId() != 2 && id != 3 && id != 25) || IS_ALWAYS_WET(id)) {
+    if (((WATER_TERRAINS >> terrain) & 1 && WmGetWmId() != WORLD_MAP_UNDERWATER && id != MODEL_HIGHWIND && id != 25) ||
+        IS_ALWAYS_WET(id)) {
         model->kawaiType = KAWAI_WATER;
     }
     if (actor != NULL && actor->kawaiType == KAWAI_WATER && model->kawaiType <= 0) {
@@ -196,8 +196,10 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         actor->kawaiType = model->kawaiType;
     }
     if (model->kawaiType > 0) {
-        if (model->kawaiType == 4 || model->kawaiType == 8 || model->kawaiType == 9 || model->kawaiType == 11 ||
-            model->kawaiType == 12) {
+        if (model->kawaiType == KAWAI_COLOR_BELOW_LEVEL || model->kawaiType == KAWAI_COLOR_FADE_BELOW_LEVEL ||
+            model->kawaiType == KAWAI_SPLASH || model->kawaiType == KAWAI_COLOR_GRADIENT ||
+            model->kawaiType == KAWAI_WATER) {
+            // These effects need the parts in the space of the model
             identity.m[0][0] = identity.m[1][1] = identity.m[2][2] = 0x1000;
             identity.t[0] = identity.t[1] = identity.t[2] = 0;
             identity.m[0][1] = identity.m[0][2] = identity.m[1][0] = identity.m[1][2] = identity.m[2][0] =
@@ -223,7 +225,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[6] = 0;
         packet[7] = 0;
         KAWAI_WRITE_S16(packet, 8, -((actor->pos.vy - actor->ground + actor->offsetY) >> 2));
-        WmApplyModelWater(model, packet);
+        WmUpdateModelPacket(model, packet);
         packet[0] = 1;
         packet[1] = 0;
         packet[2] = 0;
@@ -234,7 +236,7 @@ void WmUpdateModelByAnimationFrame(FieldModel* model, WorldActor* actor, s16 ani
         packet[7] = 0;
         packet[8] = 0;
         packet[9] = 0;
-        WmApplyModelWater(model, packet);
+        WmUpdateModelPacket(model, packet);
     }
     if (id == 17 || id == 18 || id == 26 || id == 27 || id == 28 || IS_LATER_SUNKEN(id)) {
         light = 255 - ((m.t[2] - 4000) >> 3);

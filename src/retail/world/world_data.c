@@ -1,12 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "world_private.h"
 
-#define WORLD_TEXTURES 0x80117000 // unpacked from the copy which the field loaded in advance
-#define WORLD_DATA 0x8013A7CC     // the packed file goes to the same place, after its size
-#define WORLD_REST_DATA 0x80190000
-#define WORLD_REST_TARGET 0x8013A800
 #define FIRST_MAP_WITHOUT_PRELOAD 11
-#define PALETTE_WORDS 0x200
 #define ANIMATION_WORDS 0x3800
 #ifdef RETAIL_JP
 #define SCRIPT_WORDS 0x1E00
@@ -14,7 +9,6 @@
 #define SCRIPT_WORDS 0x1C00
 #endif
 #define NUM_WATER_PALETTES 16
-#define MAX_TRIANGLES 0xD00 // of one frame
 #define LOAD_TRIES 10000
 
 #if defined(RETAIL_PAL) || defined(RETAIL_PAL_DE) || defined(RETAIL_PAL_FR) || defined(RETAIL_PAL_ES) ||               \
@@ -22,22 +16,12 @@
 #define WORLD_PAL
 #endif
 
-extern WorldBuffer g_WorldBuffers[2];
 extern u32 g_WorldPalettes[PALETTE_WORDS];
 extern u32 g_WorldTextureAnimations[ANIMATION_WORDS];
 extern u32 g_WorldScript[SCRIPT_WORDS];
-extern s32 g_WorldCameraHeight;
-extern s32 g_WorldRiseSpeed;
-extern s32 g_WorldRise;
 extern struct WorldTriangle* g_WorldTrackLastTriangle;
-extern s32 g_WorldCameraTiltSpeed;
-extern s32 g_WorldCameraZoomSpeed;
-extern s32 g_WorldCameraTurnSpeed;
-extern s32 g_WorldDanceSteps;
-extern s32 g_WorldChocoboKind;
-extern s32 g_WorldFogDistance;
 extern s32 g_WorldBufferIndex;
-extern u8 g_WorldSecondBuffer; // the same for the functions which draw models
+extern u8 g_WorldKawaiBufferIndex; // the same for the functions which draw models
 extern POLY_GT3* g_WorldTriangles;
 extern POLY_GT3* g_WorldNextTriangle;
 extern s32 g_WorldUnusedState; // only cleared
@@ -46,7 +30,6 @@ void WmLzsDecompress(s32* source, u8* target);
 void WmInitMusicData(WorldDataHeader* file);
 void WmInitModelVariablesAndArray(void);
 void WorldModelsLoad(s16 file);
-void WmLoadTexturesToVram(u32* textures);
 void WorldPaletteInit(void);
 void WorldPaletteUpdate(s32 row);
 
@@ -64,7 +47,7 @@ void WmSetRenderBuffers(void) {
     g_WorldBuffer = &g_WorldBuffers[index];
     g_WorldTriangles = triangles;
     g_WorldNextTriangle = triangles;
-    g_WorldSecondBuffer = g_WorldBufferIndex;
+    g_WorldKawaiBufferIndex = g_WorldBufferIndex;
 }
 
 s32 WmGetCurrRenderBufferId(void) { return g_WorldBufferIndex; }
@@ -112,6 +95,7 @@ void WmLoadTxzFile(s32 sector, s32 size, u_long* target, s32 compressed) {
     }
 }
 
+// Never called
 void WorldClearUnusedState(void) { g_WorldUnusedState = 0; }
 
 void WmLoadTxzDataAndInit(s32 fileIndex) {
@@ -198,7 +182,7 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     WmInitMusicData(file);
     WmInitModelVariablesAndArray();
     WorldModelsLoad(index);
-    WmLoadTexturesToVram(SECTION(file, file->textures));
+    WmLoadTexturesToVram((WorldTextures*)SECTION(file, file->textures));
     setRECT(&rect, 0, 0, 320, 480);
     ClearImage(&rect, 0, 0, 0);
     if (g_WorldMapId == WORLD_MAP_UNDERWATER) {
@@ -212,13 +196,13 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldInputOn = 1;
     g_WorldScreenTargetShift = 160;
     g_WorldScreenShift = 160;
-    g_WorldCameraHeight = 1500;
+    g_WorldCameraPitch = 1500;
     g_WorldCameraDistance = 10000;
     g_WorldInputReason = 0;
     g_WorldSkyVisible = 0;
     g_WorldCanRise = 0;
     g_WorldInputDelay = 0;
-    g_WorldCameraTransition = 0;
+    g_WorldCameraTransitionPitch = 0;
     g_WorldBoarding = 0;
     g_WorldRiseSpeed = 0;
     g_WorldRise = 0;
@@ -229,8 +213,8 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldGroundHeight = 0;
     g_WorldCameraTilt = 0;
     g_WorldTrackLastTriangle = NULL;
-    g_WorldCameraTiltSpeed = 0;
     g_WorldCameraZoomSpeed = 0;
+    g_WorldCameraTiltSpeed = 0;
     g_WorldCameraTurnSpeed = 0;
     g_WorldPlayerDirection = 0;
     g_WorldDanceSteps = 0;
@@ -238,5 +222,5 @@ void WmLoadTxzDataAndInit(s32 fileIndex) {
     g_WorldFogDistance = 5000;
     g_WorldShaking = 0;
     g_WorldBufferIndex = 0;
-    g_WorldControlMode = 0;
+    g_WorldControlMode = CONTROL_PLAYER;
 }

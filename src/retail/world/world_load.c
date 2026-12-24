@@ -2,9 +2,6 @@
 // Loads the models: one of the leader, a set for each state of the map, and the other members when they are needed.
 #include "world_private.h"
 
-#define CHARACTER_PACKETS ((u8*)0x8014FC00)
-#define MODEL_PACKETS ((u8*)0x80117000)
-#define PACKETS_END ((u8*)0x801BD7FF)
 #define NOT_LOADED -1
 #define MEMBERS_FILE 3      // follows those of the leaders
 #define FIRST_MEMBER 13     // numbers above are of the members
@@ -31,7 +28,7 @@ typedef struct {
 } WorldModelPack;
 
 #define CHARACTER_FILE ((WorldModelPack*)WORLD_CHARACTER_FILE)
-#define MODEL_FILE ((WorldModelFile*)0x8013A800)
+#define MODEL_FILE ((WorldModelFile*)WORLD_REST_TARGET)
 
 extern WorldModelPack* g_WorldMemberModels;
 extern u8* g_WorldMemberPackets;
@@ -45,25 +42,18 @@ extern s32 g_WorldModelsUnused; // only cleared
 extern s32 g_WorldMapDelay;     // until the blocks of the map take the memory again
 extern s32 g_WorldCharacterReady;
 extern s32 g_WorldCharacterModel;
-extern s32 g_WorldCharacterLoading; // or of the members
-extern s32 g_WorldHighwindRefitted;
 extern u8 g_WorldKawaiBufferIndex[1];
 extern void* g_WorldKawaiClippedVertices;
 extern u8 g_WorldClippedVertices[];
 
-void WmAbortMapLoading(void);
-void WmApplyModelLightingById(s16 id, s16 light);
 void WmApplyModelLightingToPacket(FieldModel* model, u8* packet);
 void WmCalculateBoneMatrixes(FieldModel* model, MATRIX* m, s16 animation, s16 frame);
 void WmCalculateModelLighting(FieldModel* model, u8* packet);
 s32 WmGetModelTotalRenderPacketSize(FieldModel* model);
-void WmInitLoadMapFileStruct(void);
 u8* WmLoadModelPacketAndScale(FieldModel* model, u8* packets, s32 index);
 void WmLoadPcCharModelFile(s16 model);
-void WmLoadTexturesToVram(u32* textures);
 void WmPackModelLoadFileCallback(void);
 void WmPcCharModelLoadFileCallback(void);
-void WmRemoveMutexPriority(s16 priority);
 s32 WmReserveMapBuffer(s16 slot);
 void WmUpdatePartTransparency(FieldModelPart* part, s32 on);
 s32 WorldHasVehicles(void);
@@ -135,7 +125,7 @@ void WmCalculateBonesAndLighting(FieldModel* model) {
 }
 
 void WmLoadPcCharModelFile(s16 model) {
-    if (!g_WorldCharacterLoading && WmAddMutexPriority(2)) {
+    if (!g_WorldCharacterLoading && WmAddMutexPriority(LOADS_MODEL)) {
         g_WorldCharacterReady = 0;
         SysCdromStartLoadLzs(g_WorldCharacterFiles[model * 2 + FILE_SECTOR],
                              g_WorldCharacterFiles[model * 2 + FILE_SIZE], WORLD_CHARACTER_FILE,
@@ -149,9 +139,9 @@ void WmLoadPcCharModelFile(s16 model) {
 void WmLoadPcCharModelIntoMemory(void) {
     FieldModel* model;
 
-    WmLoadTexturesToVram((u32*)CHARACTER_FILE + (CHARACTER_FILE->textures >> 2) + 1);
+    WmLoadTexturesToVram((WorldTextures*)((u32*)CHARACTER_FILE + (CHARACTER_FILE->textures >> 2) + 1));
     model = CHARACTER_FILE->header.models;
-    WmLoadModelPacketAndScale(model, CHARACTER_PACKETS, 0);
+    WmLoadModelPacketAndScale(model, WORLD_CHARACTER_PACKETS, 0);
     WmCalculateBonesAndLighting(model);
     g_WorldCharacterReady = 1;
     g_WorldModelIndexes[MODEL_CLOUD] = g_WorldModelIndexes[MODEL_TIFA] = g_WorldModelIndexes[MODEL_CID] = NOT_LOADED;
@@ -174,7 +164,7 @@ void WmLoadModelPacketsForSet(s16 set) {
     FieldModel* model;
     FieldModelPart* parts;
 
-    packets = MODEL_PACKETS;
+    packets = (u8*)WORLD_MODEL_PACKETS;
     for (i = 0; i < MODEL_FILE->count; i++) {
         packets = WmLoadModelPacketAndScale(&MODEL_FILE->models[i], packets, i);
     }
@@ -192,6 +182,7 @@ void WmLoadModelPacketsForSet(s16 set) {
     g_WorldModelsReady = 1;
 }
 
+// Never called
 void WorldMembersLoad(void) {
     if (g_WorldCharacterLoading) {
         return;
@@ -255,7 +246,7 @@ void WorldUpdateLoading(void) {
         WorldMembersRemove();
     }
     if (g_WorldMapDelay && --g_WorldMapDelay == 0) {
-        WmInitLoadMapFileStruct();
+        WorldResumeMapLoading();
     }
 }
 
@@ -283,7 +274,7 @@ FieldModel* WmGetModelDataByModelId(s16 id) {
         index = g_WorldModelIndexes[id] - FIRST_MEMBER;
         if (!g_WorldModelsUnpacked[id]) {
             model = &g_WorldMemberModels->header.models[index];
-            if (WmGetModelTotalRenderPacketSize(model) + g_WorldMemberPackets > PACKETS_END) {
+            if (WmGetModelTotalRenderPacketSize(model) + g_WorldMemberPackets > WORLD_PACKETS_END) {
                 WmDebugError(8);
             }
             g_WorldMemberPackets = WmLoadModelPacketAndScale(model, g_WorldMemberPackets, index);

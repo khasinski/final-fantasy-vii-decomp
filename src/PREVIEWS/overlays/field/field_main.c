@@ -3,15 +3,12 @@
 #include <game.h>
 #include <libetc.h>
 #include "field/field_private.h"
-
-// The first field maps are the exits to the world map
-#define NUM_WORLD_EXITS 64
 #include "disc_files.h"
 
-#ifdef RETAIL // see field_files.c
-extern Yamada g_WorldModuleFile;
-extern u32 g_FieldFileInfo[];
-#else
+// Map 0 is a dummy, maps 1 to 64 are the exits to the world map
+#define NUM_WORLD_EXITS 64
+
+#ifndef RETAIL                             // see field_files.c
 Yamada g_WorldModuleFile = {733, 0x4469E}; // the world map, which is not on this disc
 u32 g_FieldFileInfo[13 * 6] = {
     DISC_FILE(FIELD_STARTMAP_DAT), DISC_FILE(FIELD_STARTMAP_MIM), DISC_FILE(FIELD_STARTMAP_BSX),
@@ -33,7 +30,7 @@ u32 g_FieldFileInfo[13 * 6] = {
 FieldRenderData g_FieldRenderData[2];
 
 static void FieldLoadMimDatFiles(void) {
-    if (!g_IsFieldLoading) {
+    if (g_FieldPreloadState == PRELOAD_NONE) {
         SysCdromStartLoadLzs(FIELD_FILE_SECTOR(g_FieldCurrentMap, FILE_MIM),
                              FIELD_FILE_SIZE(g_FieldCurrentMap, FILE_MIM), FIELD_TEXTURE_BUFFER, NULL);
         while (SystemCdromReadChain()) {
@@ -54,11 +51,11 @@ static void FieldLoadMimDatFiles(void) {
 }
 
 void StopFieldMapPreload(void) {
-    if (g_IsFieldLoading == 1) {
+    if (g_FieldPreloadState == PRELOAD_READING) {
         SystemCdromAbortLoading();
     }
     g_FieldPreloadedMapId = 0;
-    g_IsFieldLoading = 0;
+    g_FieldPreloadState = PRELOAD_NONE;
 }
 
 void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
@@ -70,9 +67,9 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
     s32 distance;
 
     pos = (VECTOR*)getScratchAddr(0);
-    pos->vx = player->PosX >> 12;
-    pos->vy = player->PosY >> 12;
-    pos->vz = player->PosZ >> 12;
+    pos->vx = FROM_FIXED(player->PosX);
+    pos->vy = FROM_FIXED(player->PosY);
+    pos->vz = FROM_FIXED(player->PosZ);
 
     if (!g_FieldState.characterLock) {
         for (i = 0; i < LEN(g_FieldTriggers->gateways); i++, gateways++) {
@@ -113,7 +110,7 @@ void PreloadNextFieldMap(FieldEntity* player, FieldGateway* gateways) {
     SystemLoadFileBySector(FIELD_FILE_SECTOR(g_FieldPreloadedMapId, FILE_MIM),
                            FIELD_FILE_SIZE(g_FieldPreloadedMapId, FILE_MIM), FIELD_LOAD_BUFFER, NULL);
 #endif
-    g_IsFieldLoading = 1;
+    g_FieldPreloadState = PRELOAD_READING;
 }
 
 void FIELD_Main(void) {
@@ -128,40 +125,40 @@ void FIELD_Main(void) {
     addPrim(&g_FieldRenderData[1].otFadeDrenv, &g_FieldRenderData[1].fadeDrenv);
     SetDefDrawEnv(&g_SceneDrawEnvs[0], 0, 8, 320, 224);
     SetDefDrawEnv(&g_SceneDrawEnvs[1], 0, 240, 320, 224);
+    SetDefDrawEnv(&g_BgLayer2EndEnvs[0], 0, 8, 320, 224);
+    SetDefDrawEnv(&g_BgLayer2EndEnvs[1], 0, 240, 320, 224);
     SetDefDrawEnv(&g_BgLayer3EndEnvs[0], 0, 8, 320, 224);
     SetDefDrawEnv(&g_BgLayer3EndEnvs[1], 0, 240, 320, 224);
-    SetDefDrawEnv(&g_BgLayer4EndEnvs[0], 0, 8, 320, 224);
-    SetDefDrawEnv(&g_BgLayer4EndEnvs[1], 0, 240, 320, 224);
     g_SceneDrawEnvs[0].dtd = 1;
     g_SceneDrawEnvs[1].dtd = 1;
+    g_BgLayer2EndEnvs[0].dtd = 1;
+    g_BgLayer2EndEnvs[1].dtd = 1;
     g_BgLayer3EndEnvs[0].dtd = 1;
     g_BgLayer3EndEnvs[1].dtd = 1;
-    g_BgLayer4EndEnvs[0].dtd = 1;
-    g_BgLayer4EndEnvs[1].dtd = 1;
     g_SceneDrawEnvs[0].isbg = 0;
     g_SceneDrawEnvs[1].isbg = 0;
+    g_BgLayer2EndEnvs[0].isbg = 0;
+    g_BgLayer2EndEnvs[1].isbg = 0;
     g_BgLayer3EndEnvs[0].isbg = 0;
     g_BgLayer3EndEnvs[1].isbg = 0;
-    g_BgLayer4EndEnvs[0].isbg = 0;
-    g_BgLayer4EndEnvs[1].isbg = 0;
     ClearOTagR(&g_FieldRenderData[0].otSceneDrenv, 1);
     ClearOTagR(&g_FieldRenderData[1].otSceneDrenv, 1);
     SetDrawEnv(&g_FieldRenderData[0].sceneDrenv, &g_SceneDrawEnvs[0]);
     SetDrawEnv(&g_FieldRenderData[1].sceneDrenv, &g_SceneDrawEnvs[1]);
     addPrim(&g_FieldRenderData[0].otSceneDrenv, &g_FieldRenderData[0].sceneDrenv);
     addPrim(&g_FieldRenderData[1].otSceneDrenv, &g_FieldRenderData[1].sceneDrenv);
+    SetDefDrawEnv(&g_BgLayer2StartEnvs[0], 0, 8, 320, 224);
+    SetDefDrawEnv(&g_BgLayer2StartEnvs[1], 0, 240, 320, 224);
+    g_BgLayer2StartEnvs[0].isbg = 0;
+    g_BgLayer2StartEnvs[1].isbg = 0;
+    g_BgLayer2StartEnvs[0].dtd = 1;
+    g_BgLayer2StartEnvs[1].dtd = 1;
     SetDefDrawEnv(&g_BgLayer3StartEnvs[0], 0, 8, 320, 224);
     SetDefDrawEnv(&g_BgLayer3StartEnvs[1], 0, 240, 320, 224);
     g_BgLayer3StartEnvs[0].isbg = 0;
     g_BgLayer3StartEnvs[1].isbg = 0;
     g_BgLayer3StartEnvs[0].dtd = 1;
     g_BgLayer3StartEnvs[1].dtd = 1;
-    SetDefDrawEnv(&g_BgLayer4StartEnvs[0], 0, 8, 320, 224);
-    SetDefDrawEnv(&g_BgLayer4StartEnvs[1], 0, 240, 320, 224);
-    g_BgLayer4StartEnvs[0].isbg = 0;
-    g_BgLayer4StartEnvs[1].isbg = 0;
-    g_BgLayer4StartEnvs[0].dtd = 1;
-    g_BgLayer4StartEnvs[1].dtd = 1;
     SysFadeInitPoly();
     g_FieldState.fadeType = FFT_INSTANT;
     if (g_PrevGameState != GAMESTATE_FIELD && g_PrevGameState != GAMESTATE_BATTLE &&
@@ -177,10 +174,10 @@ void FIELD_Main(void) {
             g_FieldState.fadeType == FFT_INSTANT) {
             SysFadeCopyScreen();
             g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
-            g_BgFadeMode = 3;
+            g_BgFadeMode = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
             g_FieldState.fadeAdjust = 0;
             g_VSyncFlag = 0;
-            g_VSyncRenderMode = 1;
+            g_VSyncRenderMode = VSYNC_RENDER_BG_FADE;
         }
         if (g_PrevGameState != GAMESTATE_MENU && g_PrevGameState != GAMESTATE_MENU_COMMAND) {
             g_FieldScriptsP = &FIELD_DAT_HEADER->scripts;
@@ -213,10 +210,11 @@ void FIELD_Main(void) {
             g_FieldState.fadeGreen = 0;
             g_FieldState.fadeBlue = 0;
         }
-        if (g_PrevGameState == 0 || g_PrevGameState == GAMESTATE_FIELD || g_PrevGameState == GAMESTATE_WORLD ||
-            g_PrevGameState == GAMESTATE_HIGHWAY || g_PrevGameState == GAMESTATE_SNOWBOARD1 ||
-            g_PrevGameState == GAMESTATE_CHOCOBO || g_PrevGameState == GAMESTATE_FORTCONDOR ||
-            g_PrevGameState == GAMESTATE_JET || g_PrevGameState == GAMESTATE_SUBMARINE) {
+        if (g_PrevGameState == GAMESTATE_NONE || g_PrevGameState == GAMESTATE_FIELD ||
+            g_PrevGameState == GAMESTATE_WORLD || g_PrevGameState == GAMESTATE_HIGHWAY ||
+            g_PrevGameState == GAMESTATE_SNOWBOARD1 || g_PrevGameState == GAMESTATE_CHOCOBO ||
+            g_PrevGameState == GAMESTATE_FORTCONDOR || g_PrevGameState == GAMESTATE_JET ||
+            g_PrevGameState == GAMESTATE_SUBMARINE) {
             g_FieldState.layer2ScrollXSpeed = 0;
             g_FieldState.layer2ScrollYSpeed = 0;
             g_FieldState.layer3ScrollXSpeed = 0;
@@ -239,7 +237,7 @@ void FIELD_Main(void) {
             }
             FieldEntityBgTriggerInit(g_FieldTriggers->triggers);
         } else {
-            g_FieldState.movieCommandState = MOVCMD_DONE;
+            g_FieldState.eventCmdState = EVTCMDST_DONE;
         }
         FieldEnablePartyModels();
         FieldEntityLineClear(g_FieldLines);
@@ -256,7 +254,7 @@ void FIELD_Main(void) {
             AkaoExec();
             g_AkaoCmd.opcode = AKAO_FADE_PLAY_MUSIC;
             g_AkaoCmd.params[1] = 4;
-            g_AkaoCmd.params[0] = g_FieldState.nextFieldMusic;
+            g_AkaoCmd.params[0] = (u_long)g_FieldState.nextFieldMusic;
             AkaoExec();
         }
         FieldMainLoop();
@@ -283,10 +281,10 @@ void FIELD_Main(void) {
                 g_GameState = GAMESTATE_WORLD;
                 SysFadeCopyScreen();
                 g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
-                g_BgFadeMode = 3;
+                g_BgFadeMode = FFT_SYS_FADE_TO_BLACK_FIELD_CHANGE;
                 g_FieldState.fadeAdjust = 0;
                 g_VSyncFlag = 0;
-                g_VSyncRenderMode = 1;
+                g_VSyncRenderMode = VSYNC_RENDER_BG_FADE;
                 break;
             }
 #endif
@@ -294,26 +292,26 @@ void FIELD_Main(void) {
         if (g_FieldState.eventCmd == EVTCMD_LOAD_MINIGAME) {
             g_FieldState.prevFieldId = g_FieldCurrentMap;
             g_FieldCurrentMap = g_FieldState.eventCmdParam;
-            switch (g_FieldState.backgroundLayerVisibility[0]) {
-            case 0:
+            switch (FIELD_MINIGAME(g_FieldState)) {
+            case MINIGAME_HIGHWAY:
                 g_GameState = GAMESTATE_HIGHWAY;
                 break;
-            case 1:
+            case MINIGAME_CHOCOBO:
                 g_GameState = GAMESTATE_CHOCOBO;
                 break;
-            case 2:
+            case MINIGAME_SNOWBOARD1:
                 g_GameState = GAMESTATE_SNOWBOARD1;
                 break;
-            case 3:
+            case MINIGAME_FORTCONDOR:
                 g_GameState = GAMESTATE_FORTCONDOR;
                 break;
-            case 4:
+            case MINIGAME_SUBMARINE:
                 g_GameState = GAMESTATE_SUBMARINE;
                 break;
-            case 5:
+            case MINIGAME_JET:
                 g_GameState = GAMESTATE_JET;
                 break;
-            case 6:
+            case MINIGAME_SNOWBOARD2:
                 g_GameState = GAMESTATE_SNOWBOARD2;
                 break;
             }
@@ -325,10 +323,10 @@ void FIELD_Main(void) {
         if (g_GameState == GAMESTATE_MENU) {
             SysFadeCopyScreen();
             g_FieldState.fadeType = FFT_SYS_FADE_TO_BLACK_MENU;
-            g_BgFadeMode = 13;
+            g_BgFadeMode = FFT_SYS_FADE_TO_BLACK_MENU;
             g_FieldState.fadeAdjust = 0;
             g_VSyncFlag = 0;
-            g_VSyncRenderMode = 1;
+            g_VSyncRenderMode = VSYNC_RENDER_BG_FADE;
             break;
         }
         if (g_GameState == GAMESTATE_MENU_COMMAND || g_GameState == GAMESTATE_LOAD_INSTR2) {

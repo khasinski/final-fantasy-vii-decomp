@@ -4,14 +4,6 @@
 extern MATRIX g_WorldLight;
 extern MATRIX g_WorldUnderwaterLight;
 extern MATRIX g_WorldLightColor;
-extern WorldLight* g_WorldActiveLight;
-extern CVECTOR g_WorldSkyTop;
-extern CVECTOR g_WorldSkyBottom;
-extern POLY_G4 g_WorldSky[2];
-extern DR_MODE g_WorldSkyModes[2];
-
-void WmCreateSkyboxOverlayRenderBuffers(void);
-s16 WmGetRotFromEntityToEntity(VECTOR* from, VECTOR* to);
 
 #define MIX(from, to) ((distance * (from) + closeness * (to)) / range)
 #define MIX_LIGHT(from, to) (distance * (from) / range + closeness * (to) * 7 / range)
@@ -71,13 +63,13 @@ void WmSetActivePointColour(u8 r, u8 g, u8 b) {
     }
 }
 
-void WorldLightSetNear(s32 distance) {
+void WorldLightSetRange(s32 distance) {
     if (g_WorldActiveLight) {
         g_WorldActiveLight->range = distance;
     }
 }
 
-void WorldLightSetFar(s32 distance) {
+void WorldLightSetRadius(s32 distance) {
     if (g_WorldActiveLight) {
         g_WorldActiveLight->radius = distance;
     }

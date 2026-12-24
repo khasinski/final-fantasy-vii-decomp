@@ -24,10 +24,6 @@ typedef enum {
     LIMIT_TEXT_CHECK_HELP = 13,
 } LimitText;
 
-typedef struct {
-    u8 r, g, b;
-} LimitGaugeColor;
-
 #ifdef LIMIT_TEXT_SIZE
 extern u8 g_LimitLevelLabel[];
 #else
@@ -37,7 +33,7 @@ extern u8 g_LimitLevelLabel[];
 #define LIMIT_CONFIRM_NEXT_X 14
 #endif
 
-s32 g_LimitFlag = 0;
+s32 g_LimitFlag = 0; // unused in the original
 // by limit command id
 AttackData g_LimitAttackData[128] = {
     {255, 255, 0, 255, 0, -1, {50, 50}, 19, 0, 17, 48, 255, 255, 255, 255, 0xFFFFFFFF, 0, 65535},
@@ -169,7 +165,7 @@ AttackData g_LimitAttackData[128] = {
     {255, 255, 255, 255, 65535, -1, {65535, 65535}, 255, 255, 255, 255, 255, 255, 255, 255, 0xFFFFFFFF, 65535, 65535},
     {255, 255, 255, 255, 65535, -1, {65535, 65535}, 255, 255, 255, 255, 255, 255, 255, 255, 0xFFFFFFFF, 65535, 65535},
 };
-u8 g_LimitEmptyText[4] = {255, 0, 0, 0};
+u8 g_LimitEmptyText[4] = {255, 0, 0, 0}; // unused in the original
 #ifdef LIMIT_TEXT_SIZE
 #include "../../../retail/limtmenu/labels.inc"
 #else
@@ -244,19 +240,19 @@ static void LimitDrawHeader(s32 frame) {
 #ifdef LIMIT_TEXT_SIZE
     SysMenuDrawString(186, 14, g_LimitLevelLabel, TEXT_WHITE);
 #endif
-    charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]];
+    charId = *(u8*)&g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]; // u8 load needed for matching codegen
     if (Savemap.party[charId].limit_charge == LIMIT_GAUGE_FULL) {
         r = g_LimitGaugeColors[(frame >> 1) & 7].r;
         g = g_LimitGaugeColors[(frame >> 1) & 7].g;
         b = g_LimitGaugeColors[(frame >> 1) & 7].b;
     } else if (Savemap.party[charId].status_flags & STATUS_SADNESS) {
-        r = g_LimitGaugeColors[0].r;
-        g = g_LimitGaugeColors[0].g;
-        b = g_LimitGaugeColors[0].b;
+        r = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].r;
+        g = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].g;
+        b = g_LimitGaugeColors[LIMIT_COLOR_SADNESS].b;
     } else if (Savemap.party[charId].status_flags & STATUS_FURY) {
-        r = g_LimitGaugeColors[2].r;
-        g = g_LimitGaugeColors[2].g;
-        b = g_LimitGaugeColors[2].b;
+        r = g_LimitGaugeColors[LIMIT_COLOR_FURY].r;
+        g = g_LimitGaugeColors[LIMIT_COLOR_FURY].g;
+        b = g_LimitGaugeColors[LIMIT_COLOR_FURY].b;
     } else {
         r = 128;
         g = 32;
@@ -267,7 +263,7 @@ static void LimitDrawHeader(s32 frame) {
     SysMenuDraw8widthFont(250, 43, g_LimitText[LIMIT_TEXT_CHECK], TEXT_WHITE);
     SysMenuDraw8widthFont(186, 16, g_MenuLabels[LABEL_LIMIT_LEVEL], TEXT_WHITE);
 #endif
-    SysMenuDrawProgressBar(203, 26, Savemap.party[charId].limit_charge * 61 / 256, 6, r, g, b);
+    SysMenuDrawProgressBar(203, 26, Savemap.party[charId].limit_charge * LEVEL_BAR_WIDTH / 256, 6, r, g, b);
     SysMenuDrawTexturedRect(202, 25, 136, 8, 64, 8, 7, 0);
     SysMenuDrawDigitsWithoutLeadingZeroes(
         LIMIT_LEVEL_X, 16, Savemap.party[g_BattleCharIdToCharId[Savemap.partyID[g_LimitPartySlot]]].limit_level, 1, TEXT_WHITE);
