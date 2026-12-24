@@ -45,8 +45,8 @@ void WmFadeInit(void) {
         SetDrawMode(&g_WorldFadeModes[i][FADE_SNOW1], 0, 1, getTPage(0, 1, 384, 256), NULL);
         SetDrawMode(&g_WorldFadeModes[i][FADE_SNOW2], 0, 1, getTPage(0, 1, 448, 256), NULL);
     }
-    g_WorldFadeSteps[0] = g_WorldFadeSteps[1] = g_WorldFadeSteps[2] = 0;
-    g_WorldFadeTimers[0] = g_WorldFadeTimers[1] = g_WorldFadeTimers[2] = 0;
+    g_WorldFadeSteps[FADE_SCREEN] = g_WorldFadeSteps[FADE_SNOW1] = g_WorldFadeSteps[FADE_SNOW2] = 0;
+    g_WorldFadeTimers[FADE_SCREEN] = g_WorldFadeTimers[FADE_SNOW1] = g_WorldFadeTimers[FADE_SNOW2] = 0;
     g_WorldFadeTargets[FADE_SCREEN] = g_WorldFadeLevels[FADE_SCREEN] = 255;
     g_WorldFadeLevels[FADE_SNOW1] = g_WorldFadeLevels[FADE_SNOW2] = 0;
     g_WorldFadeTargets[FADE_SNOW1] = g_WorldFadeTargets[FADE_SNOW2] = 128;
