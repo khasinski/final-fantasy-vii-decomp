@@ -5,8 +5,8 @@
 #define FLARE_TPAGE BLEND_ADD
 #endif
 
-extern s32 g_MagicRaysModel[];
-extern s32 g_MagicShellModel[];
+extern s32 g_MagicSphereModel[];
+extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicBurst;
 
 // Swells and turns, then fades.
@@ -52,9 +52,9 @@ extern SpriteRenderDesc g_MagicBurst;
         }                                                                                                              \
     }
 
-DRAW_FLARE_LIGHT(MagicDrawFlareRays, g_MagicRaysModel, effect->angle + effect->phase, FLARE_FADE_FRAME)
-DRAW_FLARE_LIGHT(MagicDrawFlareShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME)
-DRAW_FLARE_LIGHT(MagicDrawFlareOuterShell, g_MagicShellModel, effect->angle, FLARE_FADE_FRAME + 2)
+DRAW_FLARE_LIGHT(MagicDrawFlareSphere, g_MagicSphereModel, effect->angle + effect->phase, FLARE_FADE_FRAME)
+DRAW_FLARE_LIGHT(MagicDrawFlareRing, g_MagicRingModel, effect->angle, FLARE_FADE_FRAME)
+DRAW_FLARE_LIGHT(MagicDrawFlareOuterRing, g_MagicRingModel, effect->angle, FLARE_FADE_FRAME + 2)
 
 // A cloud of the explosion that dissolves.
 void MagicDrawFlareBurst(void) {

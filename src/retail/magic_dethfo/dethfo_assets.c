@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_dethfo/g_MagicTexture.inc"
 };
 
-s32 g_MagicSphere[] = {
-#include "magic_dethfo/g_MagicSphere.inc"
+s32 g_MagicStarburstModel[] = {
+#include "magic_dethfo/g_MagicStarburstModel.inc"
 };

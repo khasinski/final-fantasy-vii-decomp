@@ -4,7 +4,7 @@
 #include "../magic/effect_data.h"
 
 extern s32 g_FubukiConeModel[];
-extern s32 g_FubukiCloudModel[];
+extern s32 g_FubukiCrystalModel[];
 
 static SPRITE_ANIM_OF(1, 2) s_FogAnim = {
     SPRITE_ANIM_MARK, 1, {
@@ -32,4 +32,4 @@ s16 g_MagicSnowLevel = 0;
 VECTOR g_MagicConeScale = {0x1A00, 0x1000, 0x1A00};
 ModelRenderDesc g_MagicCone = {g_FubukiConeModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicConeAngles = {-0x400, 0, 0};
-ModelRenderDesc g_MagicCloud = {g_FubukiCloudModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicCrystal = {g_FubukiCrystalModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};

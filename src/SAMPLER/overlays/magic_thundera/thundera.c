@@ -56,8 +56,8 @@ u_long thundera_impact_frames[50] = {
     0x400040, 0x10000, 320, 0xFFC0FFE0, 0x400080, 0x7848002D, 0x400040, 0x10000, 320, 0xFFC0FFE0, 0x4000C0,
     0x7848002D, 0x40003F,
 };
-s32 thundera_bolt_model[] = {
-#include "magic_thundera/thundera_bolt_model.inc"
+s32 thundera_shockwave_model[] = {
+#include "magic_thundera/thundera_shockwave_model.inc"
 };
 u_long thundera_texture[] = {
 #include "magic_thundera/thundera_texture.inc"
@@ -65,7 +65,7 @@ u_long thundera_texture[] = {
 SpriteRenderDesc thundera_impact_desc = {thundera_impact_frames, {128, 128, 128, 44}, 0, 0};
 u8 thundera_unused[4];
 
-static void ThunderaRenderBolt(void) {
+static void ThunderaRenderShockwave(void) {
     MATRIX matrix;
     ModelRenderDesc* desc;
     ThunderaData* effect;
@@ -85,7 +85,7 @@ static void ThunderaRenderBolt(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     desc = (ModelRenderDesc*)getScratchAddr(0);
-    desc->model = thundera_bolt_model;
+    desc->model = thundera_shockwave_model;
     desc->flags = MODEL_SEMI_TRANS;
     desc->uvOffset = 0;
     desc->color = grey;
@@ -194,7 +194,7 @@ static void ThunderaSpawnBolt(void) {
         }
         frame = effect->AnimationFrame;
         if (frame < SPAWN_LIFETIME && !(frame & 1)) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderBolt)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(ThunderaRenderShockwave)];
             child->Pos.vx = (effect->Pos.vx + rand() % 2000) - 1000;
             child->Pos.vy = 0;
             child->Pos.vz = (effect->Pos.vz + rand() % 2000) - 1000;

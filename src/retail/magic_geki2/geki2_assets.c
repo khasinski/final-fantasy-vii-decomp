@@ -28,20 +28,20 @@ s32 g_Geki2DomeModel4[] = {
 #include "magic_geki2/g_Geki2DomeModel4.inc"
 };
 
-s32 g_Geki2CrackModel1[] = {
-#include "magic_geki2/g_Geki2CrackModel1.inc"
+s32 g_Geki2TubeModel1[] = {
+#include "magic_geki2/g_Geki2TubeModel1.inc"
 };
 
-s32 g_Geki2CrackModel2[] = {
-#include "magic_geki2/g_Geki2CrackModel2.inc"
+s32 g_Geki2TubeModel2[] = {
+#include "magic_geki2/g_Geki2TubeModel2.inc"
 };
 
-s32 g_Geki2CrackModel3[] = {
-#include "magic_geki2/g_Geki2CrackModel3.inc"
+s32 g_Geki2TubeModel3[] = {
+#include "magic_geki2/g_Geki2TubeModel3.inc"
 };
 
-s32 g_Geki2CrackModel4[] = {
-#include "magic_geki2/g_Geki2CrackModel4.inc"
+s32 g_Geki2TubeModel4[] = {
+#include "magic_geki2/g_Geki2TubeModel4.inc"
 };
 
 s32 g_Geki2SwirlModel1[] = {
@@ -92,20 +92,20 @@ s32 g_Geki2DomeModel4[] = {
 #include "magic_geki2/g_Geki2DomeModel4.inc"
 };
 
-s32 g_Geki2CrackModel1[] = {
-#include "magic_geki2/g_Geki2CrackModel1.inc"
+s32 g_Geki2TubeModel1[] = {
+#include "magic_geki2/g_Geki2TubeModel1.inc"
 };
 
-s32 g_Geki2CrackModel2[] = {
-#include "magic_geki2/g_Geki2CrackModel2.inc"
+s32 g_Geki2TubeModel2[] = {
+#include "magic_geki2/g_Geki2TubeModel2.inc"
 };
 
-s32 g_Geki2CrackModel3[] = {
-#include "magic_geki2/g_Geki2CrackModel3.inc"
+s32 g_Geki2TubeModel3[] = {
+#include "magic_geki2/g_Geki2TubeModel3.inc"
 };
 
-s32 g_Geki2CrackModel4[] = {
-#include "magic_geki2/g_Geki2CrackModel4.inc"
+s32 g_Geki2TubeModel4[] = {
+#include "magic_geki2/g_Geki2TubeModel4.inc"
 };
 
 s32 g_Geki2ColumnModel[] = {

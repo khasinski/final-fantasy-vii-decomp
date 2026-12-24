@@ -11,6 +11,6 @@ s32 g_MagicCardModel[] = {
 #include "magic_dia2/g_MagicCardModel.inc"
 };
 
-s32 g_MagicGem[] = {
-#include "magic_dia2/g_MagicGem.inc"
+s32 g_MagicDiscModel[] = {
+#include "magic_dia2/g_MagicDiscModel.inc"
 };

@@ -16,10 +16,10 @@ typedef struct {
 } MagicGemEffect;
 
 extern MagicGemEffect g_BattleEffectSlots[];
-extern s32 g_MagicGem[];
+extern s32 g_MagicDiscModel[];
 
 // Spins up in front of the target, then moves into its middle and fades. It hits on the way.
-void MagicDrawGem(void) {
+void MagicDrawDisc(void) {
     MagicGemEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     SVECTOR facing;
@@ -48,7 +48,7 @@ void MagicDrawGem(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicGem;
+    SCRATCH_MODEL->model = g_MagicDiscModel;
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
@@ -78,7 +78,7 @@ void MagicDrawGem(void) {
 
 // A gem for one target, sized to it.
 void MagicSpawnGem(s32 target, s32 caster) {
-    MagicGemEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGem)];
+    MagicGemEffect* effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
     s32 radius;
 
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);

@@ -7,20 +7,20 @@ u_long g_MagicTexture[] = {
 #include "magic_dia/g_MagicTexture.inc"
 };
 
-s32 g_DiaStarModel[] = {
-#include "magic_dia/g_DiaStarModel.inc"
+s32 g_DiaPulseRingModel[] = {
+#include "magic_dia/g_DiaPulseRingModel.inc"
 };
 
-s32 g_DiaRayModel[] = {
-#include "magic_dia/g_DiaRayModel.inc"
+s32 g_DiaDiscModel[] = {
+#include "magic_dia/g_DiaDiscModel.inc"
 };
 
 s32 g_DiaHaloModel[] = {
 #include "magic_dia/g_DiaHaloModel.inc"
 };
 
-s32 g_DiaIcicleModel[] = {
-#include "magic_dia/g_DiaIcicleModel.inc"
+s32 g_DiaStreakModel[] = {
+#include "magic_dia/g_DiaStreakModel.inc"
 };
 
 s32 g_DiaShardModel1[] = {
@@ -59,12 +59,12 @@ s32 g_MagicWaveModelC[] = {
 #include "magic_dia/g_MagicWaveModelC.inc"
 };
 
-s32 g_MagicConeModelA[] = {
-#include "magic_dia/g_MagicConeModelA.inc"
+s32 g_MagicBeamModelA[] = {
+#include "magic_dia/g_MagicBeamModelA.inc"
 };
 
-s32 g_MagicConeModelB[] = {
-#include "magic_dia/g_MagicConeModelB.inc"
+s32 g_MagicBeamModelB[] = {
+#include "magic_dia/g_MagicBeamModelB.inc"
 };
 
 s32 g_DiaRingModel[] = {

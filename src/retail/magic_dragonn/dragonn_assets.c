@@ -7,20 +7,20 @@ u_long g_MagicTexture[] = {
 #include "magic_dragonn/g_MagicTexture.inc"
 };
 
-s32 g_DragonnClosingRingsModel1[] = {
-#include "magic_dragonn/g_DragonnClosingRingsModel1.inc"
+s32 g_DragonnHalfDomeModel1[] = {
+#include "magic_dragonn/g_DragonnHalfDomeModel1.inc"
 };
 
-s32 g_DragonnClosingRingsModel2[] = {
-#include "magic_dragonn/g_DragonnClosingRingsModel2.inc"
+s32 g_DragonnHalfDomeModel2[] = {
+#include "magic_dragonn/g_DragonnHalfDomeModel2.inc"
 };
 
-s32 g_DragonnClosingRingsModel3[] = {
-#include "magic_dragonn/g_DragonnClosingRingsModel3.inc"
+s32 g_DragonnHalfDomeModel3[] = {
+#include "magic_dragonn/g_DragonnHalfDomeModel3.inc"
 };
 
-s32 g_DragonnClosingRingsModel4[] = {
-#include "magic_dragonn/g_DragonnClosingRingsModel4.inc"
+s32 g_DragonnHalfDomeModel4[] = {
+#include "magic_dragonn/g_DragonnHalfDomeModel4.inc"
 };
 
 s32 g_MagicDisc[] = {

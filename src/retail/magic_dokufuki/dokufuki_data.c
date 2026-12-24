@@ -20,7 +20,7 @@ static SPRITE_ANIM(16) s_CloudAnim0 = {
     },
 };
 
-static SPRITE_ANIM(8) s_CloudAnim1 = {
+static SPRITE_ANIM(8) s_SparkAnim = {
     SPRITE_ANIM_MARK, 8, {
         SPRITE_ROW_32(SPRITE_TRANS, 0, PAGE(1, 896, 0), PALETTE(2)),
     },
@@ -28,5 +28,5 @@ static SPRITE_ANIM(8) s_CloudAnim1 = {
 
 s16 g_MagicMouthBone = 6;
 SpriteRenderDesc g_MagicCloud = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicCloudAnimations[] = {(SpriteAnim*)&s_CloudAnim0, (SpriteAnim*)&s_CloudAnim1};
+SpriteAnim* g_MagicCloudAnimations[] = {(SpriteAnim*)&s_CloudAnim0, (SpriteAnim*)&s_SparkAnim};
 SpriteRenderDesc g_MagicPuff = {(SpriteAnim*)&g_MagicPuffAnimation, {32, 32, 32, SPRITE_POLY}};

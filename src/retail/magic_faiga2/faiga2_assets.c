@@ -15,6 +15,6 @@ s32 g_MagicBallModel[] = {
 #include "magic_faiga2/g_MagicBallModel.inc"
 };
 
-s32 g_MagicRingModel[] = {
-#include "magic_faiga2/g_MagicRingModel.inc"
+s32 g_MagicGlowDiscModel[] = {
+#include "magic_faiga2/g_MagicGlowDiscModel.inc"
 };

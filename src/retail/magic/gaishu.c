@@ -32,14 +32,14 @@ extern s16 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 
 extern SVECTOR g_MagicDomeRotation;
-extern ModelRenderDesc g_MagicDome;
-extern s16 g_MagicDomeLevel;
+extern ModelRenderDesc g_MagicCylinder;
+extern s16 g_MagicCylinderLevel;
 extern s16 g_MagicDomeScale;
 extern SVECTOR g_MagicRingRotation;
 extern ModelRenderDesc g_MagicRing;
 extern s16 g_MagicRingLevel;
 
-void MagicDrawDome(void) {
+void MagicDrawCylinder(void) {
     MATRIX matrix;
     MATRIX view;
     VECTOR scale;
@@ -56,8 +56,8 @@ void MagicDrawDome(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicDome.color = 0x1000 - g_MagicDomeLevel * 512;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDome, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicCylinder.color = 0x1000 - g_MagicCylinderLevel * 512;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicCylinder, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < DOME_SWELL_FRAMES) {
             g_MagicDomeScale += 600;
@@ -65,10 +65,10 @@ void MagicDrawDome(void) {
             effect->pos.vy -= 300;
         }
         if (effect->frame < FADE_IN_FRAMES) {
-            g_MagicDomeLevel++;
+            g_MagicCylinderLevel++;
         }
         if (effect->frame >= DOME_FRAMES - 7) {
-            g_MagicDomeLevel--;
+            g_MagicCylinderLevel--;
         }
         if (++effect->frame == DOME_FRAMES) {
             effect->startFrame = EFFECT_DONE;
@@ -187,7 +187,7 @@ void MagicUpdateGlow(void) {
         }
     }
     if (effect->frame == DOME_FRAME) {
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDome)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCylinder)];
         child->pos.vx = g_MagicCenter.vx;
         child->pos.vy = g_MagicCenter.vy;
         child->pos.vz = g_MagicCenter.vz;

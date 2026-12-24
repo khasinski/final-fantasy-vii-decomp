@@ -15,6 +15,6 @@ s32 g_MagicBeamOuter[] = {
 #include "magic_frog/g_MagicBeamOuter.inc"
 };
 
-s32 g_FrogCloudModel[] = {
-#include "magic_frog/g_FrogCloudModel.inc"
+s32 g_FrogPulseModel[] = {
+#include "magic_frog/g_FrogPulseModel.inc"
 };

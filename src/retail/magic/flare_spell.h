@@ -77,9 +77,9 @@ extern s32 g_MagicTarget;
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
 
-void MagicDrawFlareRays(void);
-void MagicDrawFlareShell(void);
-void MagicDrawFlareOuterShell(void);
+void MagicDrawFlareSphere(void);
+void MagicDrawFlareRing(void);
+void MagicDrawFlareOuterRing(void);
 void MagicDrawFlareBurst(void);
 void MagicDrawFlareGlow(void);
 void MagicDrawFlareGlint(void);

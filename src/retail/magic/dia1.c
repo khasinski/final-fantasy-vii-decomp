@@ -25,7 +25,7 @@ typedef struct {
 #define TRICK_FRAMES 40
 
 extern MagicGemEffect g_BattleEffectSlots[];
-extern s32 g_MagicGemModel[];
+extern s32 g_MagicCoinModel[];
 extern SpriteRenderDesc g_MagicSparkle;
 extern SpriteRenderDesc g_MagicBurst;
 extern s32 g_MagicNextSparkle;
@@ -71,7 +71,7 @@ void MagicDrawBursts(void) {
     }
 }
 
-void MagicDrawGem(void) {
+void MagicDrawCoin(void) {
     MagicGemEffect* effect = CURRENT_EFFECT;
     SVECTOR rotation;
     MATRIX matrix;
@@ -89,7 +89,7 @@ void MagicDrawGem(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicGemModel;
+    SCRATCH_MODEL->model = g_MagicCoinModel;
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
@@ -141,7 +141,7 @@ void MagicUpdateTrick(void) {
     effect = CURRENT_EFFECT;
     if (effect->frame >= 4 && effect->frame < 11) {
         for (i = 0; i < 6; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawGem)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCoin)];
             child->pos = effect->pos;
             direction.vx = rand() % 4096 - 0x800;
             direction.vy = 0;

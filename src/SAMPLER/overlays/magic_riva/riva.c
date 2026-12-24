@@ -63,7 +63,7 @@ typedef struct {
 extern RivaData g_BattleEffectSlots[];
 extern u8 g_BattleCameraFocusSlot; // the target of the action if it has only one
 
-static RivaData* riva_pulse_effect;
+static RivaData* riva_sea_effect;
 static RivaCamera riva_camera;
 static u8 riva_unused_pos[8];
 static SVECTOR riva_face_offset[SPHERE_FACE_MAX]; // how far each face of the burst has flown
@@ -93,8 +93,8 @@ s32 riva_wave_roll_model[] = {
 s32 riva_wave_model[] = {
 #include "magic_riva/riva_wave_model.inc"
 };
-s32 riva_pulse_model[] = {
-#include "magic_riva/riva_pulse_model.inc"
+s32 riva_sea_model[] = {
+#include "magic_riva/riva_sea_model.inc"
 };
 s32 riva_tidal_model[] = {
 #include "magic_riva/riva_tidal_model.inc"
@@ -3506,7 +3506,7 @@ MATRIX riva_splash_matrix = {
     },
     {0},
 };
-ModelRenderDesc riva_pulse_desc = {riva_pulse_model, 0, 0, 128, 32, 0};
+ModelRenderDesc riva_sea_desc = {riva_sea_model, 0, 0, 128, 32, 0};
 MATRIX riva_pulse_matrix = {
     {
         {4096},
@@ -3739,7 +3739,7 @@ static void RivaUpdateSplashes(void) {
 
 // A flat sheet over the whole ground whose size pulses a little. From
 // PULSE_FRONT_FRAMES on it is drawn behind everything else.
-static void RivaRenderPulse(void) {
+static void RivaRenderSea(void) {
     MATRIX matrix;
     RivaData* effect = &g_BattleEffectSlots[g_BattleEffectCursor];
 
@@ -3749,18 +3749,18 @@ static void RivaRenderPulse(void) {
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->AnimationFrame - PULSE_FRONT_FRAMES < 0) {
-        riva_pulse_desc.flags = 0;
-        riva_pulse_desc.color = 128;
-        g_BattlePrim = BattleModelAddPrims2(&riva_pulse_desc, g_cDb->ot, 12, g_BattlePrim);
+        riva_sea_desc.flags = 0;
+        riva_sea_desc.color = 128;
+        g_BattlePrim = BattleModelAddPrims2(&riva_sea_desc, g_cDb->ot, 12, g_BattlePrim);
     } else {
         if (effect->AnimationFrame - PULSE_LIFETIME < 0) {
-            riva_pulse_desc.flags = 0;
-            riva_pulse_desc.color = 128;
+            riva_sea_desc.flags = 0;
+            riva_sea_desc.color = 128;
         } else {
             effect->StartFrame = EFFECT_DONE;
             return;
         }
-        g_BattlePrim = BattleModelAddPrims2(&riva_pulse_desc, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
+        g_BattlePrim = BattleModelAddPrims2(&riva_sea_desc, &g_cDb->ot[0xFFF], 0, g_BattlePrim);
     }
     if (g_BattlePaused == 0) {
         effect->AnimationFrame++;
@@ -3945,7 +3945,7 @@ static void RivaAnimationUpdate(void) {
                     riva_splashes[i].Velocity.vz = offset.vz >> 2;
                 }
                 BattleEffectRegister(RivaUpdateSplashes);
-                riva_pulse_effect = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderPulse)];
+                riva_sea_effect = &g_BattleEffectSlots[BattleEffectRegister(RivaRenderSea)];
                 event = (EffectModelStartEvent*)BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 event->Pos.vx = 0;
                 event->Pos.vy = 0;

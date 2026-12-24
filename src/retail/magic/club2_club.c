@@ -2,7 +2,7 @@
 #include "club2.h"
 
 // A spinning club flies to its place around the target, and bursts into a ring at the end or near the ground.
-void MagicDrawClub(void) {
+void MagicDrawRock(void) {
     MagicClubEffect* effect = &CLUB_EFFECTS[g_BattleEffectCursor];
     MagicClubEffect* ring;
     SVECTOR rotation;
@@ -21,7 +21,7 @@ void MagicDrawClub(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicClubModels[effect->velocity.pad];
+    SCRATCH_MODEL->model = g_MagicRockModels[effect->velocity.pad];
     SCRATCH_MODEL->flags = 0;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 128;

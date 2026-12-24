@@ -11,8 +11,8 @@ s32 g_FreezeIceModel[] = {
 #include "magic_freeze/g_FreezeIceModel.inc"
 };
 
-s32 g_FreezePillarModel[] = {
-#include "magic_freeze/g_FreezePillarModel.inc"
+s32 g_FreezeSpikesModel[] = {
+#include "magic_freeze/g_FreezeSpikesModel.inc"
 };
 
 s32 g_FreezeWaveModel[] = {
