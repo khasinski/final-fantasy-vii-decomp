@@ -112,29 +112,29 @@ void MagicMoveFighter(void) {
             if (frame == 0) {
                 model->rootTrans.vy = 0;
             }
-        } else if ((frame -= SPACE_FRAMES) < BREAK_FRAMES) {
-            // out of sight
-        } else if ((frame -= BREAK_FRAMES) < FALL_FRAMES) {
-            if (frame == 0) {
-                effect->velocity.vy = 0;
-                model->rootTrans.vy -= FALL_HEIGHT;
-            }
-            if (model->rootTrans.vy < 0) {
-                model->rootTrans.vy += effect->velocity.vy;
-                effect->velocity.vy = ((effect->velocity.vy * 63) >> 6) + 60;
-                g_MagicFallWork->vx = MagicFallOffsetX(model->rootTrans.vy);
-                g_MagicFallWork->vy = 0;
-                g_MagicFallWork->vz = 0;
-                ApplyMatrixSV(&g_MagicPlace, g_MagicFallWork, g_MagicFallWork);
-                model->rootTrans.vx = effect->pos.vx + g_MagicFallWork->vx;
-                model->rootTrans.vz = effect->pos.vz + g_MagicFallWork->vz;
+        } else if ((frame -= SPACE_FRAMES) >= BREAK_FRAMES) {
+            if ((frame -= BREAK_FRAMES) < FALL_FRAMES) {
+                if (frame == 0) {
+                    effect->velocity.vy = 0;
+                    model->rootTrans.vy -= FALL_HEIGHT;
+                }
+                if (model->rootTrans.vy < 0) {
+                    model->rootTrans.vy += effect->velocity.vy;
+                    effect->velocity.vy = ((effect->velocity.vy * 63) >> 6) + 60;
+                    g_MagicFallWork->vx = MagicFallOffsetX(model->rootTrans.vy);
+                    g_MagicFallWork->vy = 0;
+                    g_MagicFallWork->vz = 0;
+                    ApplyMatrixSV(&g_MagicPlace, g_MagicFallWork, g_MagicFallWork);
+                    model->rootTrans.vx = effect->pos.vx + g_MagicFallWork->vx;
+                    model->rootTrans.vz = effect->pos.vz + g_MagicFallWork->vz;
+                } else {
+                    model->rootTrans.vy = 0;
+                }
             } else {
-                model->rootTrans.vy = 0;
+                model->rootTrans = effect->pos;
+                effect->startFrame = EFFECT_DONE;
+                return;
             }
-        } else {
-            model->rootTrans = effect->pos;
-            effect->startFrame = EFFECT_DONE;
-            return;
         }
         effect->frame++;
     }

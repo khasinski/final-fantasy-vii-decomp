@@ -176,120 +176,120 @@ void MagicUpdateRide(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < SKY_LENGTH) {
-        // nothing to do yet
-    } else if ((frame -= SKY_LENGTH) < LOAD_LENGTH) {
-        if (frame == 0) {
-            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->pos.vx = 0;
-            event->pos.vy = -30000;
-            event->pos.vz = 0;
-            event->u.rotY = g_MagicStageRotation.vy + 0x800;
-            g_MagicRider->colorR = 0;
-            g_MagicRider->colorG = 0;
-            g_MagicRider->colorB = 0;
-            g_MagicSwordGlows = 1;
-            g_MagicRider->blendAlpha = 0x1000;
-            g_MagicRider->scale = 0x200;
-        }
-    } else if ((frame -= LOAD_LENGTH) < WAIT_LENGTH) {
-        if (frame == 0) {
-            g_MagicRider->scale = 0x1000;
-            g_MagicRider->blendAlpha = 0;
-            g_MagicRiderPos.vy = -5000;
-            g_MagicRiderPos.vz = -4500;
-        }
-        g_MagicSwordPulse++;
-    } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
-        if (frame == 0) {
-            effect->speed = -150;
-        }
-        if (frame < 15) {
-            MagicSpawnGlints(3);
-        }
-        g_MagicRiderPos.vy += effect->speed;
-        g_MagicRiderPos.vz += 100;
-        g_MagicSwordPulse++;
-        effect->speed += 5;
-    } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
-        if (frame == 0) {
-            g_MagicRiderPos.vy = -300;
-            g_MagicRiderPos.vz = -3000;
-        }
-        if (frame < 19) {
-            if (g_MagicRiderPos.vy < 0) {
-                g_MagicRiderPos.vy += 15;
-                g_MagicRiderPos.vz += 300;
+    if (frame >= SKY_LENGTH) {
+        if ((frame -= SKY_LENGTH) < LOAD_LENGTH) {
+            if (frame == 0) {
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->pos.vx = 0;
+                event->pos.vy = -30000;
+                event->pos.vz = 0;
+                event->u.rotY = g_MagicStageRotation.vy + 0x800;
+                g_MagicRider->colorR = 0;
+                g_MagicRider->colorG = 0;
+                g_MagicRider->colorB = 0;
+                g_MagicSwordGlows = 1;
+                g_MagicRider->blendAlpha = 0x1000;
+                g_MagicRider->scale = 0x200;
+            }
+        } else if ((frame -= LOAD_LENGTH) < WAIT_LENGTH) {
+            if (frame == 0) {
+                g_MagicRider->scale = 0x1000;
+                g_MagicRider->blendAlpha = 0;
+                g_MagicRiderPos.vy = -5000;
+                g_MagicRiderPos.vz = -4500;
             }
             g_MagicSwordPulse++;
-        }
-        if (frame == 10) {
-            BattleEffectRegister(MagicSpawnGhosts);
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
-            child->startFrame = 0;
-        }
-    } else if ((frame -= RUN_LENGTH) < STROKE_LENGTH || (frame -= STROKE_LENGTH) < STROKE_LENGTH) {
-        // the same stroke twice
-        if (frame == 0) {
-            g_MagicRiderPos.vy = -150;
-            g_MagicRiderPos.vz = 0;
-        }
-        if (frame < 9) {
-            if (g_MagicRiderPos.vy < 0) {
-                g_MagicRiderPos.vy += 15;
-                g_MagicRiderPos.vz += 300;
+        } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
+            if (frame == 0) {
+                effect->speed = -150;
             }
-            g_MagicSwordPulse++;
-        }
-        if (frame == 0) {
-            BattleEffectRegister(MagicSpawnGhosts);
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
-            child->startFrame = 0;
-        }
-    } else if ((frame -= STROKE_LENGTH) < g_MagicCutLength) {
-        if (frame == 0) {
-            g_MagicRider->specialFlags |= BATTLE_MODEL_INACTIVE;
-            g_MagicSwordGlows = 0;
-        }
-        effect->frame++;
-        return;
-    } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
-        if (frame == 0) {
-            g_MagicRider->specialFlags &= ~(BATTLE_MODEL_INACTIVE | BATTLE_MODEL_NO_CURSOR);
-            g_MagicSwordGlows = 1;
-            g_MagicRiderPos.vy = -1600;
-            g_MagicRiderPos.vz = 0;
-        }
-        if (frame < LEAVE_JUMP_FRAME) {
-            g_MagicRiderPos.vy += 200;
-        } else if (frame == LEAVE_JUMP_FRAME) {
-            effect->speed = -500;
-            g_MagicRider->colorR = g_MagicRider->colorG = g_MagicRider->colorB = 0;
-            g_MagicRider->blendAlpha = 0;
-            for (i = 0; i < g_MagicRider->numBones; i++) {
-                g_MagicRider->boneFlags[i] = MODEL_SEMI_TRANS;
+            if (frame < 15) {
+                MagicSpawnGlints(3);
             }
-        } else {
-            g_MagicRider->blendAlpha = ((frame - LEAVE_JUMP_FRAME) << 12) / (LEAVE_LENGTH - LEAVE_JUMP_FRAME);
             g_MagicRiderPos.vy += effect->speed;
-            effect->speed += 50;
+            g_MagicRiderPos.vz += 100;
+            g_MagicSwordPulse++;
+            effect->speed += 5;
+        } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
+            if (frame == 0) {
+                g_MagicRiderPos.vy = -300;
+                g_MagicRiderPos.vz = -3000;
+            }
+            if (frame < 19) {
+                if (g_MagicRiderPos.vy < 0) {
+                    g_MagicRiderPos.vy += 15;
+                    g_MagicRiderPos.vz += 300;
+                }
+                g_MagicSwordPulse++;
+            }
+            if (frame == 10) {
+                BattleEffectRegister(MagicSpawnGhosts);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
+                child->startFrame = 0;
+            }
+        } else if ((frame -= RUN_LENGTH) < STROKE_LENGTH || (frame -= STROKE_LENGTH) < STROKE_LENGTH) {
+            // the same stroke twice
+            if (frame == 0) {
+                g_MagicRiderPos.vy = -150;
+                g_MagicRiderPos.vz = 0;
+            }
+            if (frame < 9) {
+                if (g_MagicRiderPos.vy < 0) {
+                    g_MagicRiderPos.vy += 15;
+                    g_MagicRiderPos.vz += 300;
+                }
+                g_MagicSwordPulse++;
+            }
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnGhosts);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateSword)];
+                child->startFrame = 0;
+            }
+        } else if ((frame -= STROKE_LENGTH) < g_MagicCutLength) {
+            if (frame == 0) {
+                g_MagicRider->specialFlags |= BATTLE_MODEL_INACTIVE;
+                g_MagicSwordGlows = 0;
+            }
+            effect->frame++;
+            return;
+        } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
+            if (frame == 0) {
+                g_MagicRider->specialFlags &= ~(BATTLE_MODEL_INACTIVE | BATTLE_MODEL_NO_CURSOR);
+                g_MagicSwordGlows = 1;
+                g_MagicRiderPos.vy = -1600;
+                g_MagicRiderPos.vz = 0;
+            }
+            if (frame < LEAVE_JUMP_FRAME) {
+                g_MagicRiderPos.vy += 200;
+            } else if (frame == LEAVE_JUMP_FRAME) {
+                effect->speed = -500;
+                g_MagicRider->colorR = g_MagicRider->colorG = g_MagicRider->colorB = 0;
+                g_MagicRider->blendAlpha = 0;
+                for (i = 0; i < g_MagicRider->numBones; i++) {
+                    g_MagicRider->boneFlags[i] = MODEL_SEMI_TRANS;
+                }
+            } else {
+                g_MagicRider->blendAlpha = ((frame - LEAVE_JUMP_FRAME) << 12) / (LEAVE_LENGTH - LEAVE_JUMP_FRAME);
+                g_MagicRiderPos.vy += effect->speed;
+                effect->speed += 50;
+            }
+            g_MagicRiderPos.vz += 500;
+            if (frame != 0) {
+                g_MagicShadowMatrix.t[0] = g_MagicRiderPos.vx;
+                g_MagicShadowMatrix.t[1] = 0;
+                g_MagicShadowMatrix.t[2] = g_MagicRiderPos.vz - 1000;
+                CompMatrix(&g_MagicView, &g_MagicShadowMatrix, &g_MagicRideWork->matrix);
+                SetRotMatrix(&g_MagicRideWork->matrix);
+                SetTransMatrix(&g_MagicRideWork->matrix);
+                g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
+            }
+            if (frame == LEAVE_LENGTH - 1) {
+                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+            }
+            g_MagicSwordPulse++;
+        } else {
+            effect->startFrame = EFFECT_DONE;
         }
-        g_MagicRiderPos.vz += 500;
-        if (frame != 0) {
-            g_MagicShadowMatrix.t[0] = g_MagicRiderPos.vx;
-            g_MagicShadowMatrix.t[1] = 0;
-            g_MagicShadowMatrix.t[2] = g_MagicRiderPos.vz - 1000;
-            CompMatrix(&g_MagicView, &g_MagicShadowMatrix, &g_MagicRideWork->matrix);
-            SetRotMatrix(&g_MagicRideWork->matrix);
-            SetTransMatrix(&g_MagicRideWork->matrix);
-            g_BattlePrim = BattleModelAddPrims(&g_MagicShadow, g_cDb->otShadow, 0, g_BattlePrim);
-        }
-        if (frame == LEAVE_LENGTH - 1) {
-            BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-        }
-        g_MagicSwordPulse++;
-    } else {
-        effect->startFrame = EFFECT_DONE;
     }
     ApplyMatrixSV(&g_MagicStageMatrix, &g_MagicRiderPos, &g_MagicRideWork->vector);
     g_MagicRider->rootTrans.vx = g_MagicStageMatrix.t[0] + g_MagicRideWork->vector.vx;

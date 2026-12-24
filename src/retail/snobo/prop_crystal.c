@@ -3,7 +3,7 @@
 #include "yaw.h"
 
 // A part of the crystals and a work area behind it, in the scratchpad.
-#define SNOW_SPLIT_CRYSTAL ((SnowProp*)((u8*)SNOW_SCRATCH + 0x98))
+#define SNOW_SPLIT_CRYSTAL ((SnowProp*)0x1F800098)
 
 void SnowPropCrystalFly(SnowProp* prop);
 void SnowPropCrystalFade(SnowProp* prop);

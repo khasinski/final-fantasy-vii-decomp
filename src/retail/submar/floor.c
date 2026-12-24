@@ -13,9 +13,6 @@
 #include "gte.h"
 #include "loads.h"
 
-// Single-statement variant of gte_ldir so cc1 schedules the three mtc2 together.
-#define gte_ldir_m(x, y, z)                                                                        \
-    __asm__ volatile("mtc2 %0,$9; mtc2 %1,$10; mtc2 %2,$11" : : "r"(x), "r"(y), "r"(z))
 // Memory-operand variants of SDK gte_stsxy/gte_stsz/gte_stotz/gte_stopz: inline_c.h takes a pointer in a register,
 // which adds an extra address computation instead of folding the scratchpad offset into swc2.
 #define gte_stsxy01_m(xy) __asm__ volatile("swc2 $12,%0; swc2 $13,%1" : "=m"((xy)[0]), "=m"((xy)[1]))
@@ -279,7 +276,7 @@ POLY_F4* SubDrawColumns(void) {
                     zeros = g_SubLightFalloff[zeros] * (far - w->dist) / far;
                 }
                 if (zeros > 0) {
-                    gte_ldir_m(r, g, b);
+                    gte_ldir(r, g, b);
                     gte_mtc2(zeros, 8);
                     gte_gpf0();
                     gte_nop();
@@ -583,7 +580,7 @@ POLY_F4* SubDrawColumns(void) {
                         light = g_SubLightFalloff[light] * (g_SubLightFar - w->dist) / w->lightFar;
                     }
                     if (light > 0) {
-                        gte_ldir_m(r, g, dx);
+                        gte_ldir(r, g, dx);
                         gte_mtc2(light, 8);
                         gte_gpf0();
                         gte_readmac(r, g, dx);

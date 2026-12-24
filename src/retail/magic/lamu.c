@@ -632,93 +632,94 @@ void MagicUpdateAttack(void) {
         if ((frame & 3) == 0) {
             SPAWN_GLINT(child, pos, placed, flag);
         }
-    } else if ((frame -= FIRST_ARC_LENGTH) < PAUSE_LENGTH) {
-    } else if ((frame -= PAUSE_LENGTH) < ARCS_LENGTH) {
-        if (frame == 0) {
-            BattleEffectRegister(MagicSpawnArcs);
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x13D, 0x13E, 0x13F);
-        }
-    } else if ((frame -= ARCS_LENGTH) < QUAKE_LENGTH) {
-        if (frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGround)];
-            child->startFrame = 0;
-            MagicSetShake(50);
-        }
-    } else if ((frame -= QUAKE_LENGTH) < WEAK_QUAKE_LENGTH) {
-        if (frame == 0) {
-            MagicSetShake(30);
-        }
-    } else if ((frame -= WEAK_QUAKE_LENGTH) < END_QUAKE_LENGTH) {
-        if (frame == 0) {
-            MagicSetShake(10);
-        }
-        if (frame == END_QUAKE_LENGTH - 1) {
-            BattleFixedPointRampInit(1);
-        }
-    } else if ((frame -= END_QUAKE_LENGTH) < SUMMON_LENGTH) {
-        if (frame == 0) {
-            MagicSetShake(0);
-            BattleFixedPointRampReconfigure(10);
-            event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
-            event->pos.vx = g_MagicScene.t[0];
-            event->pos.vy = g_MagicSource->vy;
-            event->pos.vz = g_MagicScene.t[2];
-            event->u.rotY = g_MagicSceneRotation.vy ^ 0x800;
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x140, 0x141, 0x142);
-        }
-        if (frame == 10) {
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x143, 0x144, 0x145);
-        }
-    } else if ((frame -= SUMMON_LENGTH) < RAISE_STAFF_LENGTH) {
-        if (frame == 0) {
-            g_MagicSource = &g_MagicStaff;
-        }
-        MagicFollowStaff();
-    } else if ((frame -= RAISE_STAFF_LENGTH) < DISCHARGE_LENGTH) {
-        MagicFollowStaff();
-        if (frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
-            pos->vx = g_MagicStaff.vx;
-            pos->vy = g_MagicStaff.vy;
-            pos->vz = g_MagicStaff.vz;
-            SetRotMatrix(&g_MagicScene);
-            SetTransMatrix(&g_MagicScene);
-            RotTrans(pos, placed, &flag);
-            child->pos.vx = placed->vx;
-            child->pos.vy = placed->vy;
-            child->pos.vz = placed->vz;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDischarge)];
-            child->pos.vx = placed->vx;
-            child->pos.vy = placed->vy;
-            child->pos.vz = placed->vz;
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x146, 0x147, 0x148);
-        }
-    } else if ((frame -= DISCHARGE_LENGTH) < CORONAS_LENGTH) {
-        if (frame == 0) {
-            BattleEffectRegister(MagicSpawnCoronas);
-            BattleEffectRegister(MagicSpawnFlashes);
-        }
-    } else if ((frame -= CORONAS_LENGTH) < TARGETS_SHAKE_LENGTH) {
-        if (frame == 0) {
-            BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-            MagicSetTargetShake(50);
-        }
-    } else if ((frame -= TARGETS_SHAKE_LENGTH) < HIT_LENGTH) {
-        if (frame == 0) {
-            MagicSetTargetShake(0);
-            for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                if ((g_MagicTargets >> i) & 1) {
-                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
-                    BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
-                    BattleQueueTargetImpact(i);
-                    g_BattleModels[i].rootTrans = g_MagicTargetPos[i];
+    } else if ((frame -= FIRST_ARC_LENGTH) >= PAUSE_LENGTH) {
+        if ((frame -= PAUSE_LENGTH) < ARCS_LENGTH) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnArcs);
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x13D, 0x13E, 0x13F);
+            }
+        } else if ((frame -= ARCS_LENGTH) < QUAKE_LENGTH) {
+            if (frame == 0) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateGround)];
+                child->startFrame = 0;
+                MagicSetShake(50);
+            }
+        } else if ((frame -= QUAKE_LENGTH) < WEAK_QUAKE_LENGTH) {
+            if (frame == 0) {
+                MagicSetShake(30);
+            }
+        } else if ((frame -= WEAK_QUAKE_LENGTH) < END_QUAKE_LENGTH) {
+            if (frame == 0) {
+                MagicSetShake(10);
+            }
+            if (frame == END_QUAKE_LENGTH - 1) {
+                BattleFixedPointRampInit(1);
+            }
+        } else if ((frame -= END_QUAKE_LENGTH) < SUMMON_LENGTH) {
+            if (frame == 0) {
+                MagicSetShake(0);
+                BattleFixedPointRampReconfigure(10);
+                event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
+                event->pos.vx = g_MagicScene.t[0];
+                event->pos.vy = g_MagicSource->vy;
+                event->pos.vz = g_MagicScene.t[2];
+                event->u.rotY = g_MagicSceneRotation.vy ^ 0x800;
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x140, 0x141, 0x142);
+            }
+            if (frame == 10) {
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x143, 0x144, 0x145);
+            }
+        } else if ((frame -= SUMMON_LENGTH) < RAISE_STAFF_LENGTH) {
+            if (frame == 0) {
+                g_MagicSource = &g_MagicStaff;
+            }
+            MagicFollowStaff();
+        } else if ((frame -= RAISE_STAFF_LENGTH) < DISCHARGE_LENGTH) {
+            MagicFollowStaff();
+            if (frame == 0) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+                pos->vx = g_MagicStaff.vx;
+                pos->vy = g_MagicStaff.vy;
+                pos->vz = g_MagicStaff.vz;
+                SetRotMatrix(&g_MagicScene);
+                SetTransMatrix(&g_MagicScene);
+                RotTrans(pos, placed, &flag);
+                child->pos.vx = placed->vx;
+                child->pos.vy = placed->vy;
+                child->pos.vz = placed->vz;
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDischarge)];
+                child->pos.vx = placed->vx;
+                child->pos.vy = placed->vy;
+                child->pos.vz = placed->vz;
+                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x146, 0x147, 0x148);
+            }
+        } else if ((frame -= DISCHARGE_LENGTH) < CORONAS_LENGTH) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicSpawnCoronas);
+                BattleEffectRegister(MagicSpawnFlashes);
+            }
+        } else if ((frame -= CORONAS_LENGTH) < TARGETS_SHAKE_LENGTH) {
+            if (frame == 0) {
+                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+                MagicSetTargetShake(50);
+            }
+        } else if ((frame -= TARGETS_SHAKE_LENGTH) < HIT_LENGTH) {
+            if (frame == 0) {
+                MagicSetTargetShake(0);
+                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                    if ((g_MagicTargets >> i) & 1) {
+                        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHit)];
+                        BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                        BattleQueueTargetImpact(i);
+                        g_BattleModels[i].rootTrans = g_MagicTargetPos[i];
+                    }
                 }
             }
+        } else {
+            BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
+            g_BattleStageHideFlags = 0;
+            effect->startFrame = EFFECT_DONE;
         }
-    } else {
-        BattleFixedPointRampUpdateInit(0, DARKEN_LENGTH);
-        g_BattleStageHideFlags = 0;
-        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }

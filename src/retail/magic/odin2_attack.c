@@ -116,82 +116,84 @@ void MagicUpdateAttack(void) {
             child->pos.vz = -5000;
             BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x239, 0x23A, 0x23B);
         }
-    } else if ((frame -= 50) < 25) {
-    } else if ((frame -= 25) < 40) {
-        if (frame == 0) {
-            BattleEffectRegister(MagicDrawHorizon);
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFog)];
-            child->pos.vx = 0;
-            child->pos.vy = -70;
-            child->pos.vz = -904;
+    } else if ((frame -= 50) >= 25) {
+        if ((frame -= 25) < 40) {
+            if (frame == 0) {
+                BattleEffectRegister(MagicDrawHorizon);
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFog)];
+                child->pos.vx = 0;
+                child->pos.vy = -70;
+                child->pos.vz = -904;
+            }
+        } else if ((frame -= 40) >= 20) {
+            if ((frame -= 20) < WAIT_LENGTH) {
+                if (frame == 0) {
+                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);
+                }
+            } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
+                if (frame == 0) {
+                    g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
+                    BattleFixedPointRampUpdateInit(0, RISE_LENGTH);
+                    BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
+                }
+                if (frame == 5) {
+                    MagicInvertPalettes();
+                    g_MagicPalettesTo.y += g_MagicPalettesTo.h;
+                    BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
+                }
+            } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
+                if (frame == 18) {
+                    BattleEffectRegister(MagicDrawFlash);
+                    MagicToggleTargets();
+                }
+                if (frame == RUN_LENGTH - 1) {
+                    MagicToggleTargets();
+                }
+                if (frame == 10) {
+                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
+                }
+            } else if ((frame -= RUN_LENGTH) < STROKE_LENGTH) {
+                if (frame == 8) {
+                    BattleEffectRegister(MagicDrawFlash);
+                    MagicToggleTargets();
+                }
+                if (frame == STROKE_LENGTH - 1) {
+                    MagicToggleTargets();
+                }
+                if (frame == 0) {
+                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
+                }
+            } else if ((frame -= STROKE_LENGTH) < STROKE_LENGTH) {
+                if (frame == 8) {
+                    BattleEffectRegister(MagicDrawFlash);
+                    MagicToggleTargets();
+                }
+                if (frame == STROKE_LENGTH - 1) {
+                    g_BattleStageTint.color.r = 0;
+                    g_BattleStageTint.color.g = 0;
+                    g_BattleStageTint.color.b = 0;
+                    g_BattleStageTint.level = 0x800;
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicCutTargets)];
+                    child->startFrame = 0;
+                    MagicToggleTargets();
+                }
+                if (frame == 0) {
+                    BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
+                }
+            } else if ((frame -= STROKE_LENGTH) >= 0) {
+                if (frame < g_MagicCutLength) {
+                    if (frame == g_MagicCutLength - 1) {
+                        g_BattleStageTint.level = 0;
+                    }
+                } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
+                    if (frame == 0) {
+                        BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x24A, 0x24B, 0x24C);
+                    }
+                } else {
+                    effect->startFrame = EFFECT_DONE;
+                }
+            }
         }
-    } else if ((frame -= 40) < 20) {
-    } else if ((frame -= 20) < WAIT_LENGTH) {
-        if (frame == 0) {
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x23C, 0x23D, 0x23E);
-        }
-    } else if ((frame -= WAIT_LENGTH) < RISE_LENGTH) {
-        if (frame == 0) {
-            g_BattleStageHideFlags &= (u8)~(STAGE_HIDE_SCENE | STAGE_HIDE_RAIN);
-            BattleFixedPointRampUpdateInit(0, RISE_LENGTH);
-            BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
-        }
-        if (frame == 5) {
-            MagicInvertPalettes();
-            g_MagicPalettesTo.y += g_MagicPalettesTo.h;
-            BattleEnqueueLoadImage(&g_MagicPalettesTo, g_MagicPalettes);
-        }
-    } else if ((frame -= RISE_LENGTH) < RUN_LENGTH) {
-        if (frame == 18) {
-            BattleEffectRegister(MagicDrawFlash);
-            MagicToggleTargets();
-        }
-        if (frame == RUN_LENGTH - 1) {
-            MagicToggleTargets();
-        }
-        if (frame == 10) {
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
-        }
-    } else if ((frame -= RUN_LENGTH) < STROKE_LENGTH) {
-        if (frame == 8) {
-            BattleEffectRegister(MagicDrawFlash);
-            MagicToggleTargets();
-        }
-        if (frame == STROKE_LENGTH - 1) {
-            MagicToggleTargets();
-        }
-        if (frame == 0) {
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
-        }
-    } else if ((frame -= STROKE_LENGTH) < STROKE_LENGTH) {
-        if (frame == 8) {
-            BattleEffectRegister(MagicDrawFlash);
-            MagicToggleTargets();
-        }
-        if (frame == STROKE_LENGTH - 1) {
-            g_BattleStageTint.color.r = 0;
-            g_BattleStageTint.color.g = 0;
-            g_BattleStageTint.color.b = 0;
-            g_BattleStageTint.level = 0x800;
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicCutTargets)];
-            child->startFrame = 0;
-            MagicToggleTargets();
-        }
-        if (frame == 0) {
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x247, 0x248, 0x249);
-        }
-    } else if ((frame -= STROKE_LENGTH) < 0) {
-        // never: every shorter time belongs to an act above
-    } else if (frame < g_MagicCutLength) {
-        if (frame == g_MagicCutLength - 1) {
-            g_BattleStageTint.level = 0;
-        }
-    } else if ((frame -= g_MagicCutLength) < LEAVE_LENGTH) {
-        if (frame == 0) {
-            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x24A, 0x24B, 0x24C);
-        }
-    } else {
-        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }

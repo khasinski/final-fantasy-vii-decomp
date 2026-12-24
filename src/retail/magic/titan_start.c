@@ -53,57 +53,60 @@ void MagicUpdateSequence(void) {
                 event->u.rotY = g_MagicAngles.vy ^ 0x800;
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14C, 0x14D, 0x14E);
             }
-        } else if ((frame -= 25) < 20) {
-        } else if ((frame -= 20) < 15) {
-            if (frame == 10) {
-                MagicSetShake(10, 0);
-            }
-        } else if ((frame -= 15) < 10) {
-        } else if ((frame -= 10) < 10) {
-            if (frame == 9) {
-                MagicRenderGround(&g_MagicSecondGround, &g_MagicGroundRect);
-            }
-        } else if ((frame -= 10) < 30) {
-            if (frame == 0) {
-                added = &g_BattleEffectSlots[BattleEffectRegister(MagicTurnGround)];
-                added->pos.vx = 0;
-                added->pos.vy = 0;
-                added->pos.vz = PLATE_EDGE;
-            }
-            if (frame == 10) {
-                MagicSetShake(0, 0);
-            }
-        } else if ((frame -= 30) < 5) {
-        } else if ((frame -= 5) < 15) {
-            if (frame == 0) {
-                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14F, 0x150, 0x151);
-            }
-        } else if ((frame -= 15) < 10) {
-        } else if ((frame -= 10) < 5) {
-        } else if ((frame -= 5) < 15) {
-            if (frame == 0) {
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_MagicTargets >> i) & 1) {
-                        g_BattleModels[i].rootTrans = g_MagicTargetPos[i];
-                        g_BattleModels[i].rootRot.vx = 0;
+        } else if ((frame -= 25) >= 20) {
+            if ((frame -= 20) < 15) {
+                if (frame == 10) {
+                    MagicSetShake(10, 0);
+                }
+            } else if ((frame -= 15) >= 10) {
+                if ((frame -= 10) < 10) {
+                    if (frame == 9) {
+                        MagicRenderGround(&g_MagicSecondGround, &g_MagicGroundRect);
+                    }
+                } else if ((frame -= 10) < 30) {
+                    if (frame == 0) {
+                        added = &g_BattleEffectSlots[BattleEffectRegister(MagicTurnGround)];
+                        added->pos.vx = 0;
+                        added->pos.vy = 0;
+                        added->pos.vz = PLATE_EDGE;
+                    }
+                    if (frame == 10) {
+                        MagicSetShake(0, 0);
+                    }
+                } else if ((frame -= 30) >= 5) {
+                    if ((frame -= 5) < 15) {
+                        if (frame == 0) {
+                            BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+                            BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x14F, 0x150, 0x151);
+                        }
+                    } else if ((frame -= 15) >= 10 && (frame -= 10) >= 5) {
+                        if ((frame -= 5) < 15) {
+                            if (frame == 0) {
+                                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                                    if ((g_MagicTargets >> i) & 1) {
+                                        g_BattleModels[i].rootTrans = g_MagicTargetPos[i];
+                                        g_BattleModels[i].rootRot.vx = 0;
+                                    }
+                                }
+                                MagicSetShake(100, 6);
+                                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x152, 0x153, 0x154);
+                            }
+                        } else if ((frame -= 20) < 20) { // five frames later than the act before ends
+                            if (frame == 0) {
+                                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                                    if ((g_MagicHitTargets >> i) & 1) {
+                                        BattleQueueTargetImpact(i);
+                                    }
+                                }
+                            }
+                        } else {
+                            MagicSetShake(0, 0);
+                            g_BattleStageHideFlags = 0;
+                            effect->startFrame = EFFECT_DONE;
+                        }
                     }
                 }
-                MagicSetShake(100, 6);
-                BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x152, 0x153, 0x154);
             }
-        } else if ((frame -= 20) < 20) { // five frames later than the act before ends
-            if (frame == 0) {
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_MagicHitTargets >> i) & 1) {
-                        BattleQueueTargetImpact(i);
-                    }
-                }
-            }
-        } else {
-            MagicSetShake(0, 0);
-            g_BattleStageHideFlags = 0;
-            effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }

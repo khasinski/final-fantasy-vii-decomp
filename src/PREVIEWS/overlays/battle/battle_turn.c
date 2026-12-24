@@ -374,7 +374,7 @@ s32 BattleSquareSelectNextScene(void) {
     SysGzipSetDataBlock((u8*)BATTLE_LOAD_ADDR);
 
     while ((type = SysGzipGetType()) != 0xFFFF) {
-        u8* dst = (u8*)BATTLE_UNPACK_ADDR + type * 0x8000;
+        u8* dst = (u8*)(BATTLE_UNPACK_ADDR + type * 0x8000);
         SysGzipPackDecompressNextBlock(dst);
 
         if (type == 1) {

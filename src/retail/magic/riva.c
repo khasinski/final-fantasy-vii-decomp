@@ -337,66 +337,67 @@ void MagicUpdateRiva(void) {
                 event->pos.vz = g_MagicScene.t[2];
                 event->u.rotY = g_MagicSceneRotation.vy + 0x800;
             }
-        } else if ((frame -= BURST_LENGTH) < APPEAR_LENGTH) {
-        } else if ((frame -= APPEAR_LENGTH) < TURN_LENGTH) {
-        } else if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
-            if (frame == 0) {
-                BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xE);
-                BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x11);
-            }
-        } else if ((frame -= ROAR_LENGTH) < PAUSE_LENGTH) {
-        } else if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
-            if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
-                child->pos.vx = 0;
-                child->pos.vy = 0;
-                child->pos.vz = -5000;
-                child->velocity.vx = 0;
-                child->velocity.vz = 80;
-                g_MagicWaveEffect = child;
-                child->actor = effect->actor;
-                child->caster = effect->caster;
-            }
-        } else if ((frame -= 30) < RISE_LENGTH - 30) {
-            if (frame == 13) {
-                BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
-            }
-        } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
-            if (frame == 0) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTidalWave)];
-                child->pos.vx = 0;
-                child->pos.vy = -200;
-                child->pos.vz = -15000;
-                child->velocity.vx = 0;
-                child->velocity.vy = 0;
-                child->velocity.vz = 500;
-            }
-        } else if ((frame -= TIDAL_LENGTH) < SPRAY_LENGTH) {
-            if (frame == 0) {
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_MagicTargets >> i) & 1) {
-                        BattleQueueTargetImpact(i);
+        } else if ((frame -= BURST_LENGTH) >= APPEAR_LENGTH && (frame -= APPEAR_LENGTH) >= TURN_LENGTH) {
+            if ((frame -= TURN_LENGTH) < ROAR_LENGTH) {
+                if (frame == 0) {
+                    BattleAkaoCommand(AKAO_PLAY_SLOT2, AKAO_PAN_CENTER, 0xE);
+                    BattleAkaoCommand(AKAO_PLAY_SLOT1, AKAO_PAN_CENTER, 0x11);
+                }
+            } else if ((frame -= ROAR_LENGTH) >= PAUSE_LENGTH) {
+                if ((frame -= PAUSE_LENGTH) < 30) { // RISE_LENGTH, in two parts
+                    if (frame == 0) {
+                        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
+                        child->pos.vx = 0;
+                        child->pos.vy = 0;
+                        child->pos.vz = -5000;
+                        child->velocity.vx = 0;
+                        child->velocity.vz = 80;
+                        g_MagicWaveEffect = child;
+                        child->actor = effect->actor;
+                        child->caster = effect->caster;
                     }
+                } else if ((frame -= 30) < RISE_LENGTH - 30) {
+                    if (frame == 13) {
+                        BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_END);
+                    }
+                } else if ((frame -= RISE_LENGTH - 30) < TIDAL_LENGTH) {
+                    if (frame == 0) {
+                        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTidalWave)];
+                        child->pos.vx = 0;
+                        child->pos.vy = -200;
+                        child->pos.vz = -15000;
+                        child->velocity.vx = 0;
+                        child->velocity.vy = 0;
+                        child->velocity.vz = 500;
+                    }
+                } else if ((frame -= TIDAL_LENGTH) < SPRAY_LENGTH) {
+                    if (frame == 0) {
+                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                            if ((g_MagicTargets >> i) & 1) {
+                                BattleQueueTargetImpact(i);
+                            }
+                        }
+                    }
+                    if (frame < 20) {
+                        for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
+                            if ((g_MagicTargets >> i) & 1) {
+                                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpray)];
+                                BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
+                                rnd = (rand() & 0x3FF) + 0x600;
+                                angle = g_MagicCasterModel->rootRot.vy;
+                                angle += rnd;
+                                angle &= 0xFFF;
+                                child->pos.vx += rsin(angle) * g_BattleModels[i].collisionRadius >> 12;
+                                child->pos.vy = -800;
+                                child->pos.vz -= rcos(angle) * g_BattleModels[i].collisionRadius >> 12;
+                            }
+                        }
+                    }
+                } else {
+                    g_BattleStageHideFlags = 0;
+                    effect->startFrame = EFFECT_DONE;
                 }
             }
-            if (frame < 20) {
-                for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
-                    if ((g_MagicTargets >> i) & 1) {
-                        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpray)];
-                        BattleGetPartPosition(i, g_BattleModels[i].boneIndices[0], &child->pos);
-                        rnd = (rand() & 0x3FF) + 0x600;
-                        angle = g_MagicCasterModel->rootRot.vy;
-                        angle += rnd;
-                        angle &= 0xFFF;
-                        child->pos.vx += rsin(angle) * g_BattleModels[i].collisionRadius >> 12;
-                        child->pos.vy = -800;
-                        child->pos.vz -= rcos(angle) * g_BattleModels[i].collisionRadius >> 12;
-                    }
-                }
-            }
-        } else {
-            g_BattleStageHideFlags = 0;
-            effect->startFrame = EFFECT_DONE;
         }
         effect->frame++;
     }

@@ -1,11 +1,11 @@
 {
   "asm": {
     "src/PREVIEWS/overlays/field/field_kawai_char_model.c": {
-      "count": 38,
+      "count": 37,
       "reason": "GTE inline-asm pipeline macros matching Kawai vertex/color scheduling (see reviews/kawai-piny.md)."
     },
     "src/retail/submar/floor.c": {
-      "count": 13,
+      "count": 12,
       "reason": "GTE inline-asm macros and return-register move for SubDrawColumns/SubDrawSeaFloor (see docs/submar-exceptions.md)."
     }
   },
@@ -19,7 +19,7 @@
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/main/akao.c": {
-      "count": 5,
+      "count": 3,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/battle/battle_anim.c": {
@@ -31,7 +31,7 @@
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/battle/battle_turn.c": {
-      "count": 2,
+      "count": 1,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/PREVIEWS/overlays/field/field_dialog.c": {
@@ -48,10 +48,6 @@
     },
     "src/PREVIEWS/overlays/field/field_opcodes.c": {
       "count": 4,
-      "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
-    },
-    "src/SAMPLER/main/akao_init.c": {
-      "count": 2,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/SAMPLER/overlays/battle/battle_anim.c": {
@@ -75,7 +71,7 @@
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/retail/statmenu/element_page.inc": {
-      "count": 2,
+      "count": 1,
       "reason": "Byte-offset pointer arithmetic over binary/packed game buffers or struct fields."
     },
     "src/retail/world/world_main.c": {
@@ -102,120 +98,8 @@
     }
   },
   "empty_stmt": {
-    "src/PREVIEWS/overlays/magic_choco0/choco0.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/SAMPLER/overlays/brom/brom.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/SAMPLER/overlays/magic_riva/riva.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/alex.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/antlion_start.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/bioga1.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/biora.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/catastro_caster.c": {
-      "count": 2,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/catastro_start.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/gospel_start.c": {
-      "count": 7,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/hades_sequence.c": {
-      "count": 2,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/ifleet.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/knights_sequence.c": {
-      "count": 17,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/kujata_main.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/lamu.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/m_break.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/odin1_attack.c": {
-      "count": 5,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/odin2_attack.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/odin2_ride.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/riva.c": {
-      "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/siva.c": {
-      "count": 4,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/titan_pit.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/titan_start.c": {
-      "count": 5,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/tupon_sequence.c": {
-      "count": 4,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/vahamut0_start.c": {
-      "count": 10,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/vahamut2_fall.c": {
-      "count": 1,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
     "src/retail/magic/vahamut2_start.c": {
       "count": 3,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/magic/vahamut_start.c": {
-      "count": 5,
-      "reason": "Empty if/for branch preserved from original control-flow structure."
-    },
-    "src/retail/main/psxsdk/libgpu/sys.c": {
-      "count": 1,
       "reason": "Empty if/for branch preserved from original control-flow structure."
     }
   },

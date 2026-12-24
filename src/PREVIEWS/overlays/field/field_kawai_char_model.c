@@ -2,7 +2,7 @@
 
 #include <game.h>
 #include <libetc.h>
-#include <psxsdk/inline_c.h>
+#include <gte_ext.h>
 #include <psxsdk/gtemac.h>
 #include <gte.h>
 #include "field/field_private.h"
@@ -2809,7 +2809,10 @@ typedef struct {
 
 // One asm statement each, where gte.h has one per register.
 #define gte_ldIR3x(r, g, b) __asm__ volatile("mtc2 %0, $9;mtc2 %1, $10;mtc2 %2, $11" : : "r"(r), "r"(g), "r"(b))
-#define gte_stIR3x(r, g, b) __asm__ volatile("mfc2 %0, $9;mfc2 %1, $10;mfc2 %2, $11" : "=r"(r), "=r"(g), "=r"(b))
+#define gte_stIR3x(r, g, b)                                                                                            \
+    gte_mfc2(r, 9);                                                                                                    \
+    gte_mfc2(g, 10);                                                                                                   \
+    gte_mfc2(b, 11)
 #define gte_ldMACx(r, g, b) __asm__ volatile("mtc2 %0, $25;mtc2 %1, $26;mtc2 %2, $27" : : "r"(r), "r"(g), "r"(b))
 #define gte_LoadPackedColor0(color)                                                                                    \
     __asm__ volatile("andi $12, %0, 0xFF;mtc2 $12, $9" : : "r"(color) : "$12");                                        \

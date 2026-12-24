@@ -21,13 +21,14 @@ void MagicDrawBlob(void) {
     if (frame < 5) {
         g_MagicBlobMatrix.m[0][0] = g_MagicBlobMatrix.m[0][0] * frame / 5;
         g_MagicBlobMatrix.m[1][1] = g_MagicBlobMatrix.m[1][1] * effect->frame / 5;
-    } else if ((frame -= 5) < 20) {
-    } else if ((frame -= 20) < 5) {
-        g_MagicBlobMatrix.m[0][0] = g_MagicBlobMatrix.m[0][0] * (5 - frame) / 5;
-        g_MagicBlobMatrix.m[1][1] = g_MagicBlobMatrix.m[1][1] * (5 - frame) / 5;
-    } else {
-        effect->startFrame = EFFECT_DONE;
-        return;
+    } else if ((frame -= 5) >= 20) {
+        if ((frame -= 20) < 5) {
+            g_MagicBlobMatrix.m[0][0] = g_MagicBlobMatrix.m[0][0] * (5 - frame) / 5;
+            g_MagicBlobMatrix.m[1][1] = g_MagicBlobMatrix.m[1][1] * (5 - frame) / 5;
+        } else {
+            effect->startFrame = EFFECT_DONE;
+            return;
+        }
     }
     vertices = MODEL_VERTICES(g_MagicBlobModels[effect->startFrame]);
     shape = MODEL_VERTICES(g_MagicBlobShapes[effect->startFrame]);

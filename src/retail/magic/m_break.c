@@ -137,64 +137,64 @@ void MagicUpdatePair(void) {
         return;
     }
     frame = effect->frame;
-    if (frame < 0) {
-        // the second one of the pair waits
-    } else if (frame < CHARGE_FRAMES) {
-        if (frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
-            child->target = effect->target;
-            child->caster = effect->caster;
-            BattleAkaoCommand(
-                AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
-        }
-        if (frame < 14) {
-            BattleComputeRelativeMatrix(
-                &g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m, &weapon);
-            for (i = 0; i < 2; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
-                offset.vx = offset.vy = 0;
-                offset.vz = -(rand() % 1000 + 1000);
-                rotation.vx = (rand() & 0x3FF) - 0x200;
-                rotation.vy = (rand() & 0x3FF) - 0x200;
-                rotation.vz = 0;
-                RotMatrixYXZ(&rotation, &matrix);
-                matrix.t[0] = matrix.t[1] = matrix.t[2] = -180;
-                CompMatrix(&weapon, &matrix, &matrix);
-                SetRotMatrix(&matrix);
-                SetTransMatrix(&matrix);
-                RotTrans(&offset, &start, &flag);
-                child->pos.vx = start.vx;
-                child->pos.vy = start.vy;
-                child->pos.vz = start.vz;
-                child->velocity.vx = (matrix.t[0] - start.vx) / SPARK_FLIGHT_FRAMES;
-                child->velocity.vy = (matrix.t[1] - start.vy) / SPARK_FLIGHT_FRAMES;
-                child->velocity.vz = (matrix.t[2] - start.vz) / SPARK_FLIGHT_FRAMES;
-                child->startFrame = rand() % 3;
-                child->scale = 0x1000;
+    if (frame >= 0) {
+        if (frame < CHARGE_FRAMES) {
+            if (frame == 0) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBall)];
+                child->target = effect->target;
+                child->caster = effect->caster;
+                BattleAkaoCommand(
+                    AKAO_PLAY_SOUND, BattlePositionToStereoPan(&g_BattleModels[effect->caster].rootTrans), 0x28);
             }
-        }
-    } else if ((frame -= CHARGE_FRAMES) < BURST_FRAMES) {
-        if (frame == 0) {
-            BattleFixedPointRampReconfigure(2);
-            BattleQueueTargetImpact(effect->target);
-        }
-        if (frame < 3) {
-            for (i = 0; i < 20; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
-                BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
-                offset.vx = offset.vy = 0;
-                offset.vz = -300 - rand() % 500;
-                rotation.vx = (rand() & 0x3FF) - 0x200;
-                rotation.vy = g_BattleModels[effect->caster].rootRot.vy + (rand() & 0x3FF) - 0x200;
-                rotation.vz = 0;
-                RotMatrixYXZ(&rotation, &matrix);
-                ApplyMatrixSV(&matrix, &offset, &child->velocity);
-                child->scale = rand() % 2048 + 0x800;
-                child->startFrame = rand() % 3;
+            if (frame < 14) {
+                BattleComputeRelativeMatrix(
+                    &g_BattleWorldView.m, &g_BattleWeaponModels[effect->caster].bones[0].m, &weapon);
+                for (i = 0; i < 2; i++) {
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSpark)];
+                    offset.vx = offset.vy = 0;
+                    offset.vz = -(rand() % 1000 + 1000);
+                    rotation.vx = (rand() & 0x3FF) - 0x200;
+                    rotation.vy = (rand() & 0x3FF) - 0x200;
+                    rotation.vz = 0;
+                    RotMatrixYXZ(&rotation, &matrix);
+                    matrix.t[0] = matrix.t[1] = matrix.t[2] = -180;
+                    CompMatrix(&weapon, &matrix, &matrix);
+                    SetRotMatrix(&matrix);
+                    SetTransMatrix(&matrix);
+                    RotTrans(&offset, &start, &flag);
+                    child->pos.vx = start.vx;
+                    child->pos.vy = start.vy;
+                    child->pos.vz = start.vz;
+                    child->velocity.vx = (matrix.t[0] - start.vx) / SPARK_FLIGHT_FRAMES;
+                    child->velocity.vy = (matrix.t[1] - start.vy) / SPARK_FLIGHT_FRAMES;
+                    child->velocity.vz = (matrix.t[2] - start.vz) / SPARK_FLIGHT_FRAMES;
+                    child->startFrame = rand() % 3;
+                    child->scale = 0x1000;
+                }
             }
+        } else if ((frame -= CHARGE_FRAMES) < BURST_FRAMES) {
+            if (frame == 0) {
+                BattleFixedPointRampReconfigure(2);
+                BattleQueueTargetImpact(effect->target);
+            }
+            if (frame < 3) {
+                for (i = 0; i < 20; i++) {
+                    child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
+                    BattleGetPartPosition(effect->target, g_BattleModels[effect->target].boneIndices[0], &child->pos);
+                    offset.vx = offset.vy = 0;
+                    offset.vz = -300 - rand() % 500;
+                    rotation.vx = (rand() & 0x3FF) - 0x200;
+                    rotation.vy = g_BattleModels[effect->caster].rootRot.vy + (rand() & 0x3FF) - 0x200;
+                    rotation.vz = 0;
+                    RotMatrixYXZ(&rotation, &matrix);
+                    ApplyMatrixSV(&matrix, &offset, &child->velocity);
+                    child->scale = rand() % 2048 + 0x800;
+                    child->startFrame = rand() % 3;
+                }
+            }
+        } else if ((frame -= BURST_FRAMES) >= 15) {
+            effect->startFrame = EFFECT_DONE;
         }
-    } else if ((frame -= BURST_FRAMES) >= 15) {
-        effect->startFrame = EFFECT_DONE;
     }
     effect->frame++;
 }
