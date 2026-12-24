@@ -15,8 +15,8 @@ extern ScaleWork* g_MagicFlashWork;
 extern s32 g_MagicSparkleDistance;
 extern SpriteRenderDesc g_MagicSparkle;
 extern u8 g_MagicSparkleFrames[]; // the sprite's data, with the count at the head
-extern ModelRenderDesc g_MagicSnowflake;
-extern IceWork* g_MagicSnowflakeWork;
+extern ModelRenderDesc g_MagicIceShard;
+extern IceWork* g_MagicIceShardWork;
 
 // The drawing functions of the particles share their parameters; `lastPos` and `life` are not needed here.
 void MagicDrawSnow(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
@@ -196,19 +196,19 @@ void MagicDrawSparkle(MagicPuff* puff) {
 }
 
 // A snowflake that flies away from a place high in the scene and leaves sparkles behind.
-void MagicDrawSnowflake(void) {
+void MagicDrawIceShard(void) {
     MagicSivaEffect* effect = CURRENT_EFFECT;
     MagicPuff* puff;
 
     effect->matrix->t[0] = effect->pos.vx;
     effect->matrix->t[1] = effect->pos.vy;
     effect->matrix->t[2] = effect->pos.vz;
-    CompMatrix(&g_MagicView, effect->matrix, &g_MagicSnowflakeWork->matrix);
-    g_MagicSnowflakeWork->scale.vx = g_MagicSnowflakeWork->scale.vy = g_MagicSnowflakeWork->scale.vz = effect->size;
-    ScaleMatrix(&g_MagicSnowflakeWork->matrix, &g_MagicSnowflakeWork->scale);
-    SetRotMatrix(&g_MagicSnowflakeWork->matrix);
-    SetTransMatrix(&g_MagicSnowflakeWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSnowflake, g_cDb->ot, 12, g_BattlePrim);
+    CompMatrix(&g_MagicView, effect->matrix, &g_MagicIceShardWork->matrix);
+    g_MagicIceShardWork->scale.vx = g_MagicIceShardWork->scale.vy = g_MagicIceShardWork->scale.vz = effect->size;
+    ScaleMatrix(&g_MagicIceShardWork->matrix, &g_MagicIceShardWork->scale);
+    SetRotMatrix(&g_MagicIceShardWork->matrix);
+    SetTransMatrix(&g_MagicIceShardWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicIceShard, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         if (++effect->frame >= 15) {
             effect->startFrame = EFFECT_DONE;

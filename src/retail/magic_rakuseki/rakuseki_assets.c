@@ -3,8 +3,8 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_RakusekiPieceModel[] = {
-#include "magic_rakuseki/g_RakusekiPieceModel.inc"
+s32 g_RakusekiBoulderModel[] = {
+#include "magic_rakuseki/g_RakusekiBoulderModel.inc"
 };
 
 s32 g_RakusekiHalfModel[] = {

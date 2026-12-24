@@ -5,7 +5,7 @@
 #include "../magic/debris_anim.h"
 
 extern s32 g_TailBeamModel[];
-extern s32 g_TailRingModel[];
+extern s32 g_TailFunnelModel[];
 extern s32 g_TailMuzzleGlowModel[];
 
 // g_MagicMuzzleFrames is its number of frames.
@@ -90,10 +90,10 @@ ModelRenderDesc g_MagicBeam = {
 };
 VECTOR g_MagicBeamScale = {0x1000, 0x1000, 0x1000};
 SVECTOR g_MagicBeamAngles = {-0x400, 0, 0};
-ModelRenderDesc g_MagicRing = {g_TailRingModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicFunnel = {g_TailFunnelModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 128, TPAGE(0, 1, 0, 0), 0};
 #ifndef RETAIL_JP
-VECTOR g_MagicRingScale = {0x2000, 0x2000, 0x2000};
-SVECTOR g_MagicRingAngles = {0, 0, 0};
+VECTOR g_MagicFunnelScale = {0x2000, 0x2000, 0x2000};
+SVECTOR g_MagicFunnelAngles = {0, 0, 0};
 #endif
 SpriteRenderDesc g_MagicMuzzle = {(SpriteAnim*)&s_MuzzleAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicMuzzleGlow = {

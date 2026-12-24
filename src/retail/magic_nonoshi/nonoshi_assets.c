@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_nonoshi/g_MagicTexture.inc"
 };
 
-s32 g_NonoshiShardsModel[] = {
-#include "magic_nonoshi/g_NonoshiShardsModel.inc"
+s32 g_NonoshiLetterModel0[] = {
+#include "magic_nonoshi/g_NonoshiLetterModel0.inc"
 };
 
 s32 g_NonoshiLetterModel1[] = {

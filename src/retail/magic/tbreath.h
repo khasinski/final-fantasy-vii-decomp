@@ -24,7 +24,7 @@ extern MagicBreathEffect g_BattleEffectSlots[];
 extern MagicBreathEffect g_BattleDetachedSlots[];
 extern s16 g_MagicSparkPictures[PILLAR_FRAMES];
 
-void MagicDrawPillar(void);
+void MagicDrawBurst(void);
 void MagicDrawSpark(void);
 void MagicDrawBall(void);
 

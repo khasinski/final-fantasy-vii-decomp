@@ -49,7 +49,7 @@ void MagicUpdateAttack(void) {
     if (effect->frame == RINGS_FRAME) {
         for (i = 0; i < NUM_BATTLE_ACTOR; i++) {
             if ((g_MagicTargets >> i) & 1) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawDisc)];
                 BattleGetPartPosition(i, FIRST_BONE(i), &child->pos);
             }
         }

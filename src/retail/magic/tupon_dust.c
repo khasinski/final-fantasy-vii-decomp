@@ -4,7 +4,7 @@
 extern TuponEffect g_BattleEffectSlots[];
 
 // One piece of the column of dust: it turns, sinks and shrinks for 15 frames, and spreads out when the column ends.
-void MagicDrawTuponDust(void) {
+void MagicDrawTuponSpiral(void) {
     TuponEffect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
     s32 t = frame + effect->startFrame;
@@ -14,7 +14,7 @@ void MagicDrawTuponDust(void) {
         t -= COLUMN_FRAMES;
         if (t < COLUMN_FADE_FRAMES) {
             t = (t << 12) / COLUMN_FADE_FRAMES;
-            g_MagicDustModel.color = t;
+            g_MagicSpiralModel.color = t;
             scale = (effect->scale * (((TuponEase(t, 3) * 0x1000) >> 12) + 0x1000)) >> 12;
             g_MagicDustWork->scale.vx = g_MagicDustWork->scale.vz = scale;
             g_MagicDustWork->scale.vy = effect->scale;
@@ -26,16 +26,16 @@ void MagicDrawTuponDust(void) {
         t = frame;
         if (t < 5) {
             t = (t << 12) / 5;
-            g_MagicDustModel.color = 0x1000 - t;
+            g_MagicSpiralModel.color = 0x1000 - t;
         } else {
             t -= 5;
             if (t < 5) {
-                g_MagicDustModel.color = 0;
+                g_MagicSpiralModel.color = 0;
             } else {
                 t = frame - 10;
                 if (t < 5) {
                     t = (t << 12) / 5;
-                    g_MagicDustModel.color = t;
+                    g_MagicSpiralModel.color = t;
                 } else {
                     effect->startFrame = EFFECT_DONE;
                     return;
@@ -58,7 +58,7 @@ void MagicDrawTuponDust(void) {
     SetRotMatrix(&g_MagicDustWork->matrix);
     SetTransMatrix(&g_MagicDustWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicDustModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicSpiralModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;
         effect->pos.vy += effect->velocity.vy;
@@ -97,7 +97,7 @@ void MagicSpawnTuponDust(void) {
             }
         }
         for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTuponDust)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawTuponSpiral)];
             child->startFrame = effect->frame;
             angle = rand() & 0xFFF;
             radius = rand() % 300;

@@ -138,7 +138,7 @@ void MagicUpdateSequence(void) {
             }
         } else if ((frame -= 20) < 100) {
             if (frame == 0) {
-                BattleEffectRegister(MagicDrawFlareDisc);
+                BattleEffectRegister(MagicDrawSkyPlane);
                 BattleEffectRegister(MagicDrawFlareOverlay);
                 event = BattleEventQueuePush(BATTLE_EVENT_LOAD_FILE);
                 event->u.file = DRAGON_FILE_BEAM;
@@ -171,7 +171,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 100) < 55) {
             if (frame == 0) {
                 BattleFixedPointRampReconfigure(15);
-                BattleEffectRegister(MagicDrawPlanet);
+                BattleEffectRegister(MagicDrawTerrainPatch);
                 BattleEffectRegister(MagicDrawSky);
                 BattleAkaoCommand(AKAO_PLAY_THREE_SOUNDS, AKAO_PAN_CENTER, 0x28B, 0x28C, 0x28D);
             }

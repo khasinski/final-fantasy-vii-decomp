@@ -62,7 +62,7 @@ void MagicUpdate(void) {
         g_MagicBurstPos.vz = g_MagicCasterPos.vz + ((g_MagicDirection.vz * 240) >> 12);
         size = 0x14CC;
         for (i = 0; i < 3; i++) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSphere)];
             angle = (rand() % 0x400 + 0x200) * i;
             radius = 280 - rand() % 560;
             radius += i * 70;

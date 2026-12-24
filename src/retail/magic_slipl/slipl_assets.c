@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_slipl/g_MagicTexture.inc"
 };
 
-s32 g_MagicMoon[] = {
-#include "magic_slipl/g_MagicMoon.inc"
+s32 g_MagicStar[] = {
+#include "magic_slipl/g_MagicStar.inc"
 };

@@ -16,7 +16,7 @@ extern u_long g_MagicFlareOt[2][FLARE_OT_LEN];
     g_BattlePrim = BattleModelAddPrims(&desc, &g_MagicFlareOt[g_MagicFlarePage][first], 10, g_BattlePrim)
 
 // A flat disc of light over the flares; it fades.
-void MagicDrawFlareDisc(void) {
+void MagicDrawSkyPlane(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame = effect->frame;
 

@@ -68,7 +68,7 @@ void MagicBreakGround(void) {
     s32 i;
 
     if (effect->frame == 0) {
-        vertices = MODEL_VERTICES(g_MagicStoneModel);
+        vertices = MODEL_VERTICES(g_MagicGroundModel);
         for (i = 0; i < GROUND_VERTICES; i++) {
             g_MagicFlatVertices[i] = vertices[i];
         }
@@ -98,7 +98,7 @@ void MagicBreakGround(void) {
         if (frame < RISE_FRAMES) {
             effect->velocity.vx -= effect->velocity.vy;
             effect->velocity.vy -= 0x94;
-            vertices = MODEL_VERTICES(g_MagicStoneModel);
+            vertices = MODEL_VERTICES(g_MagicGroundModel);
             for (i = 0; i < GROUND_VERTICES; i++) {
                 LoadAverageShort12(&g_MagicFlatVertices[i], &g_MagicStoneVertices[i], effect->velocity.vx,
                                    0x1000 - effect->velocity.vx, &vertices[i]);

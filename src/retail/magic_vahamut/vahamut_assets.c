@@ -39,8 +39,8 @@ s32 g_VahamutHaloModel[] = {
 #include "magic_vahamut/g_VahamutHaloModel.inc"
 };
 
-s32 g_VahamutWaveModel[] = {
-#include "magic_vahamut/g_VahamutWaveModel.inc"
+s32 g_VahamutBurstSphereModel[] = {
+#include "magic_vahamut/g_VahamutBurstSphereModel.inc"
 };
 
 s32 g_VahamutRingModel[] = {

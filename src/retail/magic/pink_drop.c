@@ -3,10 +3,10 @@
 
 extern SpriteRenderDesc g_MagicDropSprite;
 extern SpriteAnim* g_MagicDropFrames[2];
-extern ModelRenderDesc g_MagicRing;
-extern SVECTOR g_MagicRingRotation;
+extern ModelRenderDesc g_MagicDisc;
+extern SVECTOR g_MagicDiscRotation;
 
-// Leaps out of a ring, falls back and fades.
+// Leaps out of a glowing disc, falls back and fades.
 void MagicDrawDrop(void) {
     MagicDrop* effect = &g_MagicDrops[g_MagicDropIndex];
 
@@ -27,7 +27,7 @@ void MagicDrawDrop(void) {
 }
 
 // Widens around the target while drops leap out of the ground under it.
-void MagicDrawRing(void) {
+void MagicDrawDisc(void) {
     MATRIX matrix;
     MATRIX turn;
     s32 flag;
@@ -45,13 +45,13 @@ void MagicDrawRing(void) {
     SetTransMatrix(&g_BattleWorldView.m);
     RotTrans(&effect->pos, (VECTOR*)matrix.t, &flag);
     matrix.m[0][0] = matrix.m[1][1] = matrix.m[2][2] = effect->frame * 240 + 0x800;
-    RotMatrixYXZ(&g_MagicRingRotation, &turn);
+    RotMatrixYXZ(&g_MagicDiscRotation, &turn);
     MulMatrix(&matrix, &turn);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     SetFarColor(0, 0, 0);
-    g_MagicRing.color = effect->frame * 100;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicDisc.color = effect->frame * 100;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicDisc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         if (effect->frame < RING_DROP_FRAMES) {
             child = &g_MagicDrops[MagicAddDrop()];

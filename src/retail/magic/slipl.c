@@ -1,12 +1,12 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "slipl.h"
 
-extern s32 g_MagicMoon[];
+extern s32 g_MagicStar[];
 extern BattleSpriteDesc g_MagicSpark;
 extern MATRIX g_MagicSparkMatrix;
 
 // Turns about itself as it spirals in over the target.
-void MagicDrawMoon(void) {
+void MagicDrawStar(void) {
     MagicSleepEffect* effect = CURRENT_EFFECT;
     ModelRenderDesc* model = SCRATCH_MODEL;
     SVECTOR rotation;
@@ -37,7 +37,7 @@ void MagicDrawMoon(void) {
     ScaleMatrix(&view, &scale);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    model->model = g_MagicMoon;
+    model->model = g_MagicStar;
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;

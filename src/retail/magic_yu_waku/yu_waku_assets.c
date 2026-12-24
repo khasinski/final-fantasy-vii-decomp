@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_yu_waku/g_MagicTexture.inc"
 };
 
-s32 g_MagicHeartOutline[] = {
-#include "magic_yu_waku/g_MagicHeartOutline.inc"
+s32 g_MagicHeartGlowSphere[] = {
+#include "magic_yu_waku/g_MagicHeartGlowSphere.inc"
 };
 
 s32 g_YuWakuHeartModel[] = {

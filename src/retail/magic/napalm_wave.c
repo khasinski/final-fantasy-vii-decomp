@@ -1,21 +1,21 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "napalm.h"
 
-#define WAVE_FRAMES 30
+#define EXPLOSION_FRAMES 30
 
-extern s16 g_MagicWaveLevel;
-extern ModelRenderDesc g_MagicWave;
-extern s32 g_MagicWaveOuterModel[];
-extern s32 g_MagicWaveInnerModel[];
-extern SVECTOR g_MagicWaveFrom[];
-extern SVECTOR g_MagicWaveTo[];
+extern s16 g_MagicExplosionLevel;
+extern ModelRenderDesc g_MagicExplosion;
+extern s32 g_MagicExplosionDiscModel[];
+extern s32 g_MagicExplosionCrownModel[];
+extern SVECTOR g_MagicExplosionFrom[];
+extern SVECTOR g_MagicExplosionTo[];
 
 #ifndef WAVE_BODY_FLAGS
 #define WAVE_BODY_FLAGS (MODEL_NO_CULL | MODEL_SEMI_TRANS) // rocket has a solid one
 #endif
 
-// The wave of fire on the ground: it grows from one shape to another and turns.
-void MagicDrawWave(void) {
+// The explosion dome/mushroom cloud on the ground: it morphs from a dome to a mushroom cloud and turns.
+void MagicDrawExplosion(void) {
     MATRIX world;
     MATRIX view;
     SVECTOR angles;
@@ -48,30 +48,30 @@ void MagicDrawWave(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
-    g_MagicWave.flags = WAVE_BODY_FLAGS;
-    g_MagicWave.model = g_MagicWaveModel;
-    g_MagicWave.color = g_MagicWaveLevel << 4;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicWave.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_MagicWave.model = g_MagicWaveInnerModel;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
-    g_MagicWave.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
-    g_MagicWave.model = g_MagicWaveOuterModel;
-    g_MagicWave.color = 0x1000 - g_MagicWaveLevel * 0x200;
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicWave, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicExplosion.flags = WAVE_BODY_FLAGS;
+    g_MagicExplosion.model = g_MagicExplosionModel;
+    g_MagicExplosion.color = g_MagicExplosionLevel << 4;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicExplosion.flags = MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    g_MagicExplosion.model = g_MagicExplosionCrownModel;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicExplosion.flags = MODEL_DEPTH_CUE | MODEL_NO_CULL | MODEL_SEMI_TRANS;
+    g_MagicExplosion.model = g_MagicExplosionDiscModel;
+    g_MagicExplosion.color = 0x1000 - g_MagicExplosionLevel * 0x200;
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicExplosion, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        from = g_MagicWaveFrom;
-        to = g_MagicWaveTo;
-        vertices = MODEL_VERTICES(g_MagicWaveModel);
-        count = g_MagicWaveModel[0];
+        from = g_MagicExplosionFrom;
+        to = g_MagicExplosionTo;
+        vertices = MODEL_VERTICES(g_MagicExplosionModel);
+        count = g_MagicExplosionModel[0];
         count /= 8;
         for (i = 0; i < count; i++) {
             a = &from[i];
             b = &to[i];
             vertex = &vertices[i];
-            vertex->vx = a->vx + (b->vx - a->vx) * effect->frame / WAVE_FRAMES;
-            vertex->vy = a->vy + (b->vy - a->vy) * effect->frame / WAVE_FRAMES;
-            vertex->vz = a->vz + (b->vz - a->vz) * effect->frame / WAVE_FRAMES;
+            vertex->vx = a->vx + (b->vx - a->vx) * effect->frame / EXPLOSION_FRAMES;
+            vertex->vy = a->vy + (b->vy - a->vy) * effect->frame / EXPLOSION_FRAMES;
+            vertex->vz = a->vz + (b->vz - a->vz) * effect->frame / EXPLOSION_FRAMES;
         }
         if (effect->frame < 22) {
             radius = effect->frame * 80;
@@ -85,11 +85,11 @@ void MagicDrawWave(void) {
             }
         }
         g_BattleCameraTarget.vy += effect->frame % 2 * 16 - 8;
-        if (effect->frame >= WAVE_FRAMES - 7) {
-            g_MagicWaveLevel--;
+        if (effect->frame >= EXPLOSION_FRAMES - 7) {
+            g_MagicExplosionLevel--;
         }
         effect->frame++;
-        if (effect->frame == WAVE_FRAMES) {
+        if (effect->frame == EXPLOSION_FRAMES) {
             effect->startFrame = EFFECT_DONE;
         }
     }

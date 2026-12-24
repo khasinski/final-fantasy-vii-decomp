@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_tbreath/g_MagicTexture.inc"
 };
 
-s32 g_MagicBlastDome[] = {
-#include "magic_tbreath/g_MagicBlastDome.inc"
+s32 g_MagicBlastUpperRing[] = {
+#include "magic_tbreath/g_MagicBlastUpperRing.inc"
 };
 
 s32 g_MagicBlastRing[] = {
@@ -67,10 +67,10 @@ s32 g_TbreathRockModel4[] = {
 #include "magic_tbreath/g_TbreathRockModel4.inc"
 };
 
-s32 g_MagicPillarOuter[] = {
-#include "magic_tbreath/g_MagicPillarOuter.inc"
+s32 g_MagicBurstDomeModel[] = {
+#include "magic_tbreath/g_MagicBurstDomeModel.inc"
 };
 
-s32 g_MagicPillarInner[] = {
-#include "magic_tbreath/g_MagicPillarInner.inc"
+s32 g_MagicBurstRingModel[] = {
+#include "magic_tbreath/g_MagicBurstRingModel.inc"
 };

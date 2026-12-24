@@ -2,7 +2,7 @@
 #include "vahamut2.h"
 #include "effect_prims.h"
 
-extern ModelRenderDesc g_MagicPlanetDesc;
+extern ModelRenderDesc g_MagicTerrainPatchDesc;
 extern ModelRenderDesc g_MagicStarsDesc;
 extern MATRIX g_MagicStarsMatrix;
 extern MATRIX g_MagicPlanetMatrix;
@@ -31,7 +31,7 @@ extern Vahamut2SkyWork* g_MagicSkyWork;
             (horizon & 0xFFFFFF) | G4_CODE_TRANS
 
 // The planet drifts by in front of the stars, and darkens at the end.
-void MagicDrawPlanet(void) {
+void MagicDrawTerrainPatch(void) {
     Vahamut2Effect* effect = CURRENT_EFFECT;
     s32 frame;
     s32 t;
@@ -50,17 +50,17 @@ void MagicDrawPlanet(void) {
 
     frame = effect->frame;
     if (frame < 218) {
-        g_MagicPlanetDesc.color = 0;
+        g_MagicTerrainPatchDesc.color = 0;
     } else {
         frame -= 218;
         if (frame < 42) {
             t = (frame << 12) / 42;
-            g_MagicPlanetDesc.color = (t * 0xC00) >> 12;
+            g_MagicTerrainPatchDesc.color = (t * 0xC00) >> 12;
         } else {
             frame -= 42;
             if (frame < 0) { // never: the part that lights it up again has no frames
                 t = 0x1000 - (frame << 12) / 42;
-                g_MagicPlanetDesc.color = (t * 0xC00) >> 12;
+                g_MagicTerrainPatchDesc.color = (t * 0xC00) >> 12;
             } else {
                 effect->startFrame = EFFECT_DONE;
                 return;
@@ -72,7 +72,7 @@ void MagicDrawPlanet(void) {
     SetRotMatrix(&g_MagicPlanetWork->matrix);
     SetTransMatrix(&g_MagicPlanetWork->matrix);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicPlanetDesc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicTerrainPatchDesc, &g_cDb->ot[0xFFE], 0, g_BattlePrim);
 
     CompMatrix(&g_MagicView, &g_MagicStarsMatrix, &g_MagicPlanetWork->matrix);
     SetRotMatrix(&g_MagicPlanetWork->matrix);

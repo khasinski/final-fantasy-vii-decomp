@@ -1,9 +1,9 @@
 //! PSYQ=3.6 CC1=2.6.3
 #include "siva.h"
 
-extern s32 g_MagicSnowflakeCursor;
+extern s32 g_MagicIceShardCursor;
 extern TurnWork* g_MagicReleaseWork;
-extern MATRIX g_MagicSnowflakeMatrices[SNOWFLAKE_COUNT];
+extern MATRIX g_MagicIceShardMatrices[SNOWFLAKE_COUNT];
 
 // Lets go of four snowflakes a frame, in all directions within a cone.
 void MagicUpdateRelease(void) {
@@ -14,7 +14,7 @@ void MagicUpdateRelease(void) {
     if (!g_BattlePaused) {
         rate = 4 * ONE_PIECE;
         for (ADD_FRACTION(rate, effect->frame); rate >= ONE_PIECE; rate -= ONE_PIECE) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSnowflake)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawIceShard)];
             child->pos.vx = 0;
             child->pos.vy = -3000;
             child->pos.vz = 1000;
@@ -25,9 +25,9 @@ void MagicUpdateRelease(void) {
             g_MagicReleaseWork->rotation.vx = rand() % 500 + 1500;
             g_MagicReleaseWork->rotation.vz = g_MagicReleaseWork->rotation.vy = 0;
             ApplyMatrixSV(&g_MagicReleaseWork->matrix, &g_MagicReleaseWork->rotation, &child->velocity);
-            BattleMatrixFromDirection(&child->velocity, &g_MagicSnowflakeMatrices[g_MagicSnowflakeCursor]);
-            child->matrix = &g_MagicSnowflakeMatrices[g_MagicSnowflakeCursor];
-            g_MagicSnowflakeCursor = (g_MagicSnowflakeCursor + 1) % SNOWFLAKE_COUNT;
+            BattleMatrixFromDirection(&child->velocity, &g_MagicIceShardMatrices[g_MagicIceShardCursor]);
+            child->matrix = &g_MagicIceShardMatrices[g_MagicIceShardCursor];
+            g_MagicIceShardCursor = (g_MagicIceShardCursor + 1) % SNOWFLAKE_COUNT;
             child->size = rand() % 192 + 64;
         }
         if (++effect->frame >= 30) {

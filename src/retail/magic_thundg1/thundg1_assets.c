@@ -11,8 +11,8 @@ s32 g_Thundg1RockModel[] = {
 #include "magic_thundg1/g_Thundg1RockModel.inc"
 };
 
-s32 g_Thundg1BoltRingModel[] = {
-#include "magic_thundg1/g_Thundg1BoltRingModel.inc"
+s32 g_Thundg1BoltSphereModel[] = {
+#include "magic_thundg1/g_Thundg1BoltSphereModel.inc"
 };
 
 s32 g_Thundg1BoltGroundModel[] = {

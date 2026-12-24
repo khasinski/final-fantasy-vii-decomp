@@ -30,13 +30,13 @@ enum {
 
 extern MagicNapalmEffect g_BattleEffectSlots[];
 extern MagicNapalmEffect g_BattleDetachedSlots[];
-extern s32 g_MagicWaveModel[]; // of the wave of fire
+extern s32 g_MagicExplosionModel[]; // of the fire explosion dome/mushroom
 
 void MagicDrawPuff(void);
 void MagicDrawDust(void);
 void MagicUpdateSpark(void);
 void MagicDrawMissile(void);
 
-void MagicDrawWave(void);
+void MagicDrawExplosion(void);
 
 #endif

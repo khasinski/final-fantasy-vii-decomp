@@ -122,7 +122,7 @@ TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE};
 // not used
 RECT g_MagicUnusedArea = {768, 0, 128, 128};
 SpriteRenderDesc g_MagicPuff = {&g_MagicPuffFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-ModelRenderDesc g_MagicGround = {g_MagicStoneModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicGround = {g_MagicGroundModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicPit = {g_TitanPitModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0};
 MATRIX g_MagicGroundMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
 SpriteRenderDesc g_MagicDust = {&g_MagicDustFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
@@ -130,10 +130,10 @@ SVECTOR g_MagicDustRotation = {-0x200, 0, 0};
 SVECTOR g_MagicDustTilt = {0x800, 0, 0};
 VECTOR g_MagicDustScale = {0xC00, 0xC00, 0xC00};
 ModelRenderDesc g_MagicRock = {g_TitanRockModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicRimMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
-ModelRenderDesc g_MagicPlate = {g_MagicPlateSize, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicBurstMatrix = {IDENTITY_ROTATION, {0, 0, 0}};
+ModelRenderDesc g_MagicPlate = {g_MagicPlateModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicHole = {
-    g_MagicRim, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
+    g_MagicHoleModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
 SVECTOR g_MagicPlateAngles = {0, 0, 0};
 MATRIX g_MagicHoleMatrix = {IDENTITY_ROTATION, {0, 0, 0}};

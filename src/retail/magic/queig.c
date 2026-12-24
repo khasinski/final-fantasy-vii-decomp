@@ -3,16 +3,16 @@
 #include "effect_data.h"
 #include "effect_prims.h"
 
-extern s32* g_MagicRingModels[4];
-extern s16 g_MagicRingFramesAll[12];
-extern s16 g_MagicRingAnglesAll[12];
-extern s16 g_MagicRingSizesAll[12];
+extern s32* g_MagicRayModels[4];
+extern s16 g_MagicRayFramesAll[12];
+extern s16 g_MagicRayAnglesAll[12];
+extern s16 g_MagicRaySizesAll[12];
 extern s16 g_MagicFlashFrames[7];
 extern s16 g_MagicFlashX[7];
 extern s16 g_MagicFlashZ[7];
-extern s16 g_MagicRingFrames[8];
-extern s16 g_MagicRingAngles[8];
-extern s16 g_MagicRingSizes[8];
+extern s16 g_MagicRayFrames[8];
+extern s16 g_MagicRayAngles[8];
+extern s16 g_MagicRaySizes[8];
 
 // A flash on the ground.
 void MagicDrawFlash(void) {
@@ -65,7 +65,7 @@ void MagicDrawFlash(void) {
 }
 
 // A ring on the ground; it opens, turns and closes again.
-void MagicDrawRing(void) {
+void MagicDrawRay(void) {
     SVECTOR rotation;
     SVECTOR front; // unused: left over, MagicDrawDisc in mytyg.c moves its model forward by it
     MATRIX matrix;
@@ -94,7 +94,7 @@ void MagicDrawRing(void) {
     CompMatrix(&g_BattleWorldView.m, &matrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
-    SCRATCH_MODEL->model = g_MagicRingModels[effect->growth];
+    SCRATCH_MODEL->model = g_MagicRayModels[effect->growth];
     SCRATCH_MODEL->flags = MODEL_SEMI_TRANS;
     SCRATCH_MODEL->uvOffset = 0;
     SCRATCH_MODEL->color = 0x80;
@@ -130,13 +130,13 @@ void MagicUpdateBreakAll(void) {
         case 9:
         case 10:
         case 11:
-            if (effect->frame >= g_MagicRingFramesAll[effect->step]) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            if (effect->frame >= g_MagicRayFramesAll[effect->step]) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
                 child->step = 0;
                 child->pos = effect->pos;
                 child->angle = 0;
-                child->turn = g_MagicRingAnglesAll[effect->step];
-                child->radius = (((effect->radius * g_MagicRingSizesAll[effect->step]) >> 12) << 12) / 2500;
+                child->turn = g_MagicRayAnglesAll[effect->step];
+                child->radius = (((effect->radius * g_MagicRaySizesAll[effect->step]) >> 12) << 12) / 2500;
                 child->growth = effect->step & 3;
                 child->rise = child->radius / 7;
                 effect->step++;
@@ -195,13 +195,13 @@ void MagicUpdateBreak(void) {
         case 5:
         case 6:
         case 7:
-            if (effect->frame >= g_MagicRingFrames[effect->step]) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+            if (effect->frame >= g_MagicRayFrames[effect->step]) {
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRay)];
                 child->step = 0;
                 child->pos = effect->pos;
                 child->angle = 0;
-                child->turn = g_MagicRingAngles[effect->step];
-                child->radius = (((effect->radius * g_MagicRingSizes[effect->step]) >> 12) << 12) / 2500;
+                child->turn = g_MagicRayAngles[effect->step];
+                child->radius = (((effect->radius * g_MagicRaySizes[effect->step]) >> 12) << 12) / 2500;
                 child->growth = effect->step & 3;
                 child->rise = child->radius / 7;
                 effect->step++;

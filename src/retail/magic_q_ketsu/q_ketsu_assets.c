@@ -7,6 +7,6 @@ u_long g_MagicTexture[] = {
 #include "magic_q_ketsu/g_MagicTexture.inc"
 };
 
-s32 g_QKetsuOrbModel[] = {
-#include "magic_q_ketsu/g_QKetsuOrbModel.inc"
+s32 g_QKetsuCapModel[] = {
+#include "magic_q_ketsu/g_QKetsuCapModel.inc"
 };

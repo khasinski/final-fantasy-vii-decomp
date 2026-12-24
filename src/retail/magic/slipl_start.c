@@ -7,7 +7,7 @@ void MagicSpawnMoon(s32 target, s32 caster) {
     SVECTOR unused; // the original reserves this space
     s32 value;
 
-    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawMoon)];
+    effect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawStar)];
     BattleGetPartPosition(target, FIRST_BONE(target), &effect->pos);
     effect->spin = effect->angle = 0;
     effect->pos.vy -= effect->pos.vy >> 1;

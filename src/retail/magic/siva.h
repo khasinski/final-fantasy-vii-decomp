@@ -116,6 +116,6 @@ void MagicDrawVeil(void);
 void MagicUpdateSnow(void);
 void MagicUpdateGather(void);
 void MagicUpdateRelease(void);
-void MagicDrawSnowflake(void);
+void MagicDrawIceShard(void);
 
 #endif

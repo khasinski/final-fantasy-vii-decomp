@@ -90,7 +90,7 @@ void MagicUpdateScene(void) {
                 MagicSpawnShake(100, 0, 15, 30);
             }
             if (frame < 10 && !(frame & 1)) {
-                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawWave)];
+                wave = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurstSphere)];
                 wave->pos.vx = rand() % 6000 - 3000;
                 wave->pos.vy = rand() % 5000 - 5000;
                 wave->pos.vz = rand() % 6000 + 7000;

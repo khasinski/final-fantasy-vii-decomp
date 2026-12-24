@@ -2,7 +2,7 @@
 // The animations, descriptors and settings of the effect osen, after its pictures and models.
 #include "../magic/effect_data.h"
 
-extern s32 g_OsenWaveModel[];
+extern s32 g_OsenTunnelModel[];
 
 // not used: strips of the picture that MagicDrawBand puts on its band
 static SPRITE_ANIM(6) s_UnusedAnim = {
@@ -120,6 +120,6 @@ SpriteRenderDesc g_MagicBattleImpact = {(SpriteAnim*)&s_BattleImpactAnim, {128, 
 SpriteRenderDesc g_MagicVeil = {(SpriteAnim*)&s_VeilAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 s16 g_MagicVeilLevel = 0;
 SpriteRenderDesc g_MagicShot = {(SpriteAnim*)&s_ShotAnim, {104, 104, 104, SPRITE_POLY}};
-u16 g_MagicWaveLevel = 0;
-VECTOR g_MagicWaveScale = {0x1800, 0x1800, 0x1800};
-ModelRenderDesc g_MagicWave = {g_OsenWaveModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(0, 1, 0, 0), 0};
+u16 g_MagicTunnelLevel = 0;
+VECTOR g_MagicTunnelScale = {0x1800, 0x1800, 0x1800};
+ModelRenderDesc g_MagicTunnel = {g_OsenTunnelModel, MODEL_SEMI_TRANS | MODEL_NO_CULL, 0, 0, TPAGE(0, 1, 0, 0), 0};

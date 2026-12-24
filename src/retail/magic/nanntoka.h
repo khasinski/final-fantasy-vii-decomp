@@ -41,10 +41,10 @@ typedef struct {
 
 // What MagicUpdateScene does next
 typedef enum {
-    SCENE_STAR,
+    SCENE_WIPE,
     SCENE_LEAVE_BATTLE,
     SCENE_ROCKS,
-    SCENE_PLANET,
+    SCENE_QUESTION,
     SCENE_RETURN,
     SCENE_END
 } MagicSceneStep;
@@ -68,7 +68,7 @@ typedef struct {
     s16 pad18[2];
     s16 scale;
     s16 pad1E;
-} MagicPlanetEffect;
+} MagicQuestionEffect;
 
 typedef struct {
     s16 startFrame;
@@ -93,7 +93,7 @@ typedef struct {
     s16 yawTurn;
     s16 scale;
     s16 pad16[5];
-} MagicCloudEffect;
+} MagicStarfieldEffect;
 
 typedef struct {
     s16 startFrame;
@@ -102,15 +102,15 @@ typedef struct {
     s16 scale;
     s16 growth;
     s16 pad18[4];
-} MagicStarEffect;
+} MagicWipeFanEffect;
 
 // The slot of an effect, by what it does.
 typedef union {
     MagicSceneEffect scene;
-    MagicPlanetEffect planet;
+    MagicQuestionEffect question;
     MagicRockEffect rock;
-    MagicCloudEffect cloud;
-    MagicStarEffect star;
+    MagicStarfieldEffect starfield;
+    MagicWipeFanEffect wipe;
 } MagicPart;
 
 // The renderer's variables, in the scratchpad.
@@ -128,7 +128,7 @@ typedef struct {
 
 extern MagicPart g_BattleEffectSlots[];
 extern s32 g_MagicHitTargets;
-extern s32 g_MagicBreakPending; // the first of the two clouds to end starts the break and clears it
+extern s32 g_MagicBreakPending; // the first of the two starfields to end starts the break and clears it
 extern MagicPiece g_MagicPieces[PIECE_ROWS][PIECE_COLUMNS];
 extern SVECTOR g_MagicPieceAngles[PIECE_TURNS];
 extern SVECTOR g_MagicPieceTurns[PIECE_TURNS];

@@ -11,10 +11,10 @@
 extern ModelRenderDesc g_MagicBeam;
 extern VECTOR g_MagicBeamScale;
 extern SVECTOR g_MagicBeamAngles;
-extern ModelRenderDesc g_MagicRing;
-extern VECTOR g_MagicRingScale;
+extern ModelRenderDesc g_MagicFunnel;
+extern VECTOR g_MagicFunnelScale;
 #ifndef RETAIL_JP
-extern SVECTOR g_MagicRingAngles;
+extern SVECTOR g_MagicFunnelAngles;
 #endif
 extern SpriteRenderDesc g_MagicMuzzle;
 extern s32 g_MagicMuzzleFrames;
@@ -62,7 +62,7 @@ void MagicDrawBeam(void) {
 }
 
 // A ring that spreads on the ground and fades.
-void MagicDrawRing(void) {
+void MagicDrawFunnel(void) {
 #ifdef RETAIL_JP
     SVECTOR angles;
 #endif
@@ -75,13 +75,13 @@ void MagicDrawRing(void) {
     angles.vy = effect->frame << 6;
     angles.vz = 0;
     RotMatrixYXZ(&angles, &world);
-    g_MagicRingScale.vx = g_MagicRingScale.vz = (effect->frame << 8) + 0x3000;
-    g_MagicRingScale.vy = (effect->frame << 8) + 0x2000;
+    g_MagicFunnelScale.vx = g_MagicFunnelScale.vz = (effect->frame << 8) + 0x3000;
+    g_MagicFunnelScale.vy = (effect->frame << 8) + 0x2000;
 #else
-    RotMatrixYXZ(&g_MagicRingAngles, &world);
-    g_MagicRingScale.vx = g_MagicRingScale.vz = ((rsin(effect->frame * 34) * 0x2000) >> 12) + 0x2000;
+    RotMatrixYXZ(&g_MagicFunnelAngles, &world);
+    g_MagicFunnelScale.vx = g_MagicFunnelScale.vz = ((rsin(effect->frame * 34) * 0x2000) >> 12) + 0x2000;
 #endif
-    ScaleMatrix(&world, &g_MagicRingScale);
+    ScaleMatrix(&world, &g_MagicFunnelScale);
     world.t[0] = effect->pos.vx;
     world.t[1] = effect->pos.vy;
     world.t[2] = effect->pos.vz;
@@ -89,11 +89,11 @@ void MagicDrawRing(void) {
     SetRotMatrix(&view);
     SetTransMatrix(&view);
 #ifdef RETAIL_JP
-    g_MagicRing.color = 0x80 - effect->frame * 4;
+    g_MagicFunnel.color = 0x80 - effect->frame * 4;
 #else
-    g_MagicRing.color = (rcos(effect->frame * 34) * 0x80) >> 12;
+    g_MagicFunnel.color = (rcos(effect->frame * 34) * 0x80) >> 12;
 #endif
-    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicRing, g_cDb->ot, 12, g_MagicPrimBuffer);
+    g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicFunnel, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
         effect->frame++;
         if (effect->frame == RING_FRAMES) {
@@ -149,7 +149,7 @@ void MagicUpdateHit(void) {
 #ifndef RETAIL_JP
         radius = g_BattleModels[effect->target].collisionRadius;
 #endif
-        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawRing)];
+        child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFunnel)];
         child->pos.vx = effect->velocity.vx + ((rsin(i * (0x1000 / 3)) * RING_RADIUS) >> 12);
         child->pos.vy = 0;
         child->pos.vz = effect->velocity.vz + ((rcos(i * (0x1000 / 3)) * RING_RADIUS) >> 12);

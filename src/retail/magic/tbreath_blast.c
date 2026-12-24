@@ -3,7 +3,7 @@
 
 extern SpriteRenderDesc g_MagicStone;
 extern ModelRenderDesc g_MagicBlast;
-extern s32 g_MagicBlastDome[];
+extern s32 g_MagicBlastUpperRing[];
 extern s32 g_MagicBlastRing[];
 extern SVECTOR g_MagicBlastAngles;
 extern VECTOR g_MagicBlastScale;
@@ -36,7 +36,7 @@ void MagicDrawBlast(void) {
     SetTransMatrix(&view);
     SetFarColor(0, 0, 0);
     g_MagicBlast.color = 0x80 - effect->frame * 6;
-    g_MagicBlast.model = g_MagicBlastDome;
+    g_MagicBlast.model = g_MagicBlastUpperRing;
     g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicBlast, g_cDb->ot, 12, g_MagicPrimBuffer);
     RotMatrix(&g_MagicBlastAngles, &world);
     g_MagicBlastScale.vx = g_MagicBlastScale.vy = g_MagicBlastScale.vz = effect->frame * 800;
@@ -103,7 +103,7 @@ void MagicUpdate(void) {
         child->pos.vy = 0;
         child->pos.vz = rand() % 6000 - 3000;
         child->kind = rand() % 2;
-        pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPillar)];
+        pillar = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)];
         pillar->pos.vx = child->pos.vx;
         pillar->pos.vy = 0;
         pillar->pos.vz = child->pos.vz;

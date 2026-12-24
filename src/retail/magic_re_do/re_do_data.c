@@ -12,7 +12,7 @@ extern s32 MODEL(ShardModel)[];
 extern s32 MODEL(ShardModel2)[];
 extern s32 MODEL(ShardModel3)[];
 extern s32 MODEL(ShardModel4)[];
-extern s32 MODEL(BurstModel)[];
+extern s32 MODEL(ShockRingModel)[];
 extern s32 MODEL(RingModel)[];
 
 static SPRITE_ANIM(2) s_GlowAnim = {
@@ -43,7 +43,7 @@ ModelRenderDesc g_MagicShardModel = {0, 0, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicShardModels[4] = {MODEL(ShardModel), MODEL(ShardModel2), MODEL(ShardModel3), MODEL(ShardModel4)};
 SVECTOR g_MagicBurstRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicBurstModel = {
-    MODEL(BurstModel), MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    MODEL(ShockRingModel), MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
 ModelRenderDesc g_MagicRingModel = {

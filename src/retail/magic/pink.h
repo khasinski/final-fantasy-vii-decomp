@@ -34,6 +34,6 @@ extern s16 g_MagicDropIndex;
 
 s16 MagicAddDrop(void);
 void MagicDrawDrop(void);
-void MagicDrawRing(void);
+void MagicDrawDisc(void);
 
 #endif

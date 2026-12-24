@@ -15,8 +15,8 @@ extern SVECTOR g_MagicDropletRotation;
 extern SVECTOR g_MagicDropletOffset;
 extern BattleSpriteDesc g_MagicSplash;
 extern MATRIX g_MagicSplashMatrix;
-extern ModelRenderDesc g_MagicPulse;
-extern MATRIX g_MagicPulseMatrix;
+extern ModelRenderDesc g_MagicSea;
+extern MATRIX g_MagicSeaMatrix;
 extern ModelRenderDesc g_MagicWave;
 extern ModelRenderDesc g_MagicWaveBack;
 extern SVECTOR g_MagicWaveRotation1;
@@ -26,7 +26,7 @@ extern ModelRenderDesc g_MagicTidalWave;
 extern SVECTOR g_MagicTidalRotation;
 extern SpriteRenderDesc g_MagicSpray;
 extern s32 g_MagicSprayFrames; // the count at the head of the sprite's data
-extern MagicRivaEffect* g_MagicPulseEffect;
+extern MagicRivaEffect* g_MagicSeaEffect;
 extern MagicRivaEffect* g_MagicWaveEffect;
 extern s16 g_MagicTargets;
 extern s16 g_MagicCaster;
@@ -124,30 +124,30 @@ void MagicUpdateSplashes(void) {
     }
 }
 
-// A model at the centre of the field whose size pulses. From
+// The water plane under Leviathan whose scale gently pulses. From
 // PULSE_FRONT_FRAMES on it is drawn behind everything else.
-void MagicDrawPulse(void) {
+void MagicDrawSea(void) {
     MATRIX matrix;
     MagicRivaEffect* effect = CURRENT_EFFECT;
 
-    g_MagicPulseMatrix.m[0][0] = g_MagicPulseMatrix.m[1][1] = g_MagicPulseMatrix.m[2][2] =
+    g_MagicSeaMatrix.m[0][0] = g_MagicSeaMatrix.m[1][1] = g_MagicSeaMatrix.m[2][2] =
         (rsin((effect->frame * 64) & 0xFC0) >> 5) + 0x1000;
-    CompMatrix(&g_MagicView, &g_MagicPulseMatrix, &matrix);
+    CompMatrix(&g_MagicView, &g_MagicSeaMatrix, &matrix);
     SetRotMatrix(&matrix);
     SetTransMatrix(&matrix);
     if (effect->frame - PULSE_FRONT_FRAMES < 0) {
-        g_MagicPulse.flags = 0;
-        g_MagicPulse.color = 128;
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPulse, g_cDb->ot, 12, g_MagicPrimBuffer);
+        g_MagicSea.flags = 0;
+        g_MagicSea.color = 128;
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSea, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {
         if (effect->frame - PULSE_LIFETIME < 0) {
-            g_MagicPulse.flags = 0;
-            g_MagicPulse.color = 128;
+            g_MagicSea.flags = 0;
+            g_MagicSea.color = 128;
         } else {
             effect->startFrame = EFFECT_DONE;
             return;
         }
-        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicPulse, &g_cDb->ot[0xFFF], 0, g_MagicPrimBuffer);
+        g_MagicPrimBuffer = BattleModelAddPrims(&g_MagicSea, &g_cDb->ot[0xFFF], 0, g_MagicPrimBuffer);
     }
     if (!g_BattlePaused) {
         effect->frame++;
@@ -330,7 +330,7 @@ void MagicUpdateRiva(void) {
                     g_MagicSplashes[i].velocity.vz = offset.vz >> 2;
                 }
                 BattleEffectRegister(MagicUpdateSplashes);
-                g_MagicPulseEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawPulse)];
+                g_MagicSeaEffect = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSea)];
                 event = BattleEventQueuePush(BATTLE_EVENT_EFFECT_MODEL_START);
                 event->pos.vx = 0;
                 event->pos.vy = 0;

@@ -27,7 +27,7 @@ extern SVECTOR g_MagicAngles;
 extern s32 g_MagicTargets;    // all who go down with the plate
 extern s32 g_MagicHitTargets; // those who are hit
 extern SVECTOR g_MagicTargetPos[];
-extern s32 g_MagicRim[]; // the model of the hole's rim
+extern s32 g_MagicHoleModel[]; // the flat black hole model drawn under the lifted plate
 
 void MagicDrawPuff(void);
 void MagicLiftTargets(SVECTOR* rotation, s32 frame);

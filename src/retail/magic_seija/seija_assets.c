@@ -11,8 +11,8 @@ s32 g_MagicOuterPillar[] = {
 #include "magic_seija/g_MagicOuterPillar.inc"
 };
 
-s32 g_MagicInnerPillar[] = {
-#include "magic_seija/g_MagicInnerPillar.inc"
+s32 g_MagicPillarFan[] = {
+#include "magic_seija/g_MagicPillarFan.inc"
 };
 
 s32 g_MagicEntryData[] = {

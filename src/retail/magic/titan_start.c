@@ -116,7 +116,7 @@ void MagicUpdateSequence(void) {
 // The stones fly off along the normals of their faces.
 void MagicAimStones(void) {
     VECTOR* edges = EDGE_A;
-    s32* model = g_MagicStoneModel;
+    s32* model = g_MagicGroundModel;
     u8* pool = (u8*)g_MagicStoneVertices;
     ModelFacePtr face;
     MagicShard* stone;
@@ -169,7 +169,7 @@ void MagicAimStones(void) {
 
 // The pieces of the plate fly away from its middle.
 void MagicAimPieces(void) {
-    s32 size = g_MagicPlateSize[0];
+    s32 size = g_MagicPlateModel[0];
     MagicShard* piece = g_MagicPieces;
     ModelFacePtr face;
     SVECTOR* corner;

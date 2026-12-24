@@ -10,11 +10,11 @@ typedef struct Vahamut2Tumble Vahamut2Tumble; // of vahamut2_debris.c
 extern s32 g_MagicGroundModel[];
 extern SpriteAnim g_MagicBoltAnim;
 extern SpriteAnim g_MagicDustAnim;
-extern s32 g_Vahamut2DiscModel[];
-extern s32 g_Vahamut2FlareGlowModel[];
+extern s32 g_Vahamut2SkyPlaneModel[];
+extern s32 g_Vahamut2FlareTubeModel[];
 extern s32 g_Vahamut2OverlayModel[];
 extern s32 g_Vahamut2ShaftModel[];
-extern s32 g_Vahamut2PlanetModel[];
+extern s32 g_Vahamut2TerrainPatchModel[];
 extern SpriteAnim g_Vahamut2OrbAnim;
 extern s32 g_Vahamut2BallModel[];
 extern s32 g_Vahamut2RingModel[];
@@ -55,13 +55,13 @@ ModelRenderDesc g_MagicRockDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 
 ModelWork* g_MagicRockWork = (ModelWork*)getScratchAddr(0);
 SVECTOR* g_MagicRockSpot = (SVECTOR*)getScratchAddr(0);
 ModelRenderDesc g_MagicDiscModel = {
-    g_Vahamut2DiscModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_Vahamut2SkyPlaneModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 MATRIX g_MagicDiscMat = {{{0x6800, 0, 0}, {0, 0x6800, 0}, {0, 0, 0x6800}}, {0, -20000, 0}};
 ScaleWork* g_MagicDiscWork = (ScaleWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicFlareGlowDesc = {g_Vahamut2FlareGlowModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicFlareGlowDesc = {g_Vahamut2FlareTubeModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicFlareCoreDesc = {
-    g_Vahamut2FlareGlowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+    g_Vahamut2FlareTubeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 s32 g_MagicFlarePage = 0;
 TILE g_MagicFlareTiles[2] = {
@@ -77,7 +77,7 @@ ModelRenderDesc g_MagicShaftDesc = {
     g_Vahamut2ShaftModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
 ScaleWork* g_MagicShaftWork = (ScaleWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicPlanetDesc = {g_Vahamut2PlanetModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicTerrainPatchDesc = {g_Vahamut2TerrainPatchModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 ModelRenderDesc g_MagicStarsDesc = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };

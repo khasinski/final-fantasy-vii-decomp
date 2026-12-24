@@ -2,9 +2,9 @@
 
 #include "drain.h"
 
-#define ORB_FLIGHT_FRAMES 20
-#define SWIRLS_END 50 // the orb fades after it
-#define ORB_FADE_STEP 6
+#define CAP_FLIGHT_FRAMES 20
+#define SWIRLS_END 50 // the cap fades after it
+#define CAP_FADE_STEP 6
 #define BALLS_START 38
 #define BALLS_END 44
 
@@ -24,11 +24,11 @@
 extern SpriteRenderDesc g_MagicBall;
 extern SpriteAnim g_MagicBallAnimation;
 
-extern s16 g_MagicOrbColor;
-extern VECTOR g_MagicOrbScale;
-extern ModelRenderDesc g_MagicOrb;
+extern s16 g_MagicCapColor;
+extern VECTOR g_MagicCapScale;
+extern ModelRenderDesc g_MagicCap;
 
-// A ball leaves the orb for the caster and scatters into glints.
+// A ball leaves the cap for the caster and scatters into glints.
 void MagicDrawBall(void) {
     MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
@@ -71,11 +71,11 @@ void MagicDrawBall(void) {
     }
 }
 
-// The spinning orb. It flies to the target, draws in the light and releases three balls.
-void MagicDrawOrb(void) {
+// The spinning shallow cone/cap. It flies to the target, draws in the light and releases three balls.
+void MagicDrawCap(void) {
     MATRIX world;
     MATRIX view;
-    ModelRenderDesc desc = g_MagicOrb;
+    ModelRenderDesc desc = g_MagicCap;
     SVECTOR rotation;
     MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
@@ -84,24 +84,24 @@ void MagicDrawOrb(void) {
     rotation.vx = rotation.vz = 0;
     rotation.vy = effect->frame << 7;
     RotMatrixYXZ(&rotation, &world);
-    ScaleMatrix(&world, &g_MagicOrbScale);
+    ScaleMatrix(&world, &g_MagicCapScale);
     world.t[0] = effect->pos.vx;
     world.t[1] = effect->pos.vy;
     world.t[2] = effect->pos.vz;
     CompMatrix(&g_BattleWorldView.m, &world, &view);
     SetRotMatrix(&view);
     SetTransMatrix(&view);
-    desc.color = g_MagicOrbColor;
+    desc.color = g_MagicCapColor;
     desc.clut = effect->frame % 5 * 0xC0;
     g_MagicPrimBuffer = BattleModelAddPrims(&desc, g_cDb->ot, 12, g_MagicPrimBuffer);
     if (!g_BattlePaused) {
-        if (effect->frame < ORB_FLIGHT_FRAMES) {
+        if (effect->frame < CAP_FLIGHT_FRAMES) {
             effect->pos.vx += effect->velocity.vx;
             effect->pos.vy += effect->velocity.vy;
             effect->pos.vz += effect->velocity.vz;
-            g_MagicOrbColor += ORB_FADE_STEP;
+            g_MagicCapColor += CAP_FADE_STEP;
         }
-        if (effect->frame >= ORB_FLIGHT_FRAMES && effect->frame < SWIRLS_END) {
+        if (effect->frame >= CAP_FLIGHT_FRAMES && effect->frame < SWIRLS_END) {
             for (i = 0; i < 1; i++) {
                 child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawSwirl)];
                 child->pos.vx = effect->pos.vx;
@@ -125,8 +125,8 @@ void MagicDrawOrb(void) {
             child->target = (effect->frame - BALLS_START) / 2 + 5;
         }
         if (effect->frame > SWIRLS_END) {
-            g_MagicOrbColor -= ORB_FADE_STEP;
-            if (g_MagicOrbColor == 0) {
+            g_MagicCapColor -= CAP_FADE_STEP;
+            if (g_MagicCapColor == 0) {
                 effect->startFrame = EFFECT_DONE;
             }
         }
@@ -134,7 +134,7 @@ void MagicDrawOrb(void) {
     }
 }
 
-// Send the orb to the target, then light up the caster and hit the target.
+// Send the cap to the target, then light up the caster and hit the target.
 void MagicUpdateDrain(void) {
     MagicDrainEffect* effect = CURRENT_EFFECT;
     MagicDrainEffect* child;
@@ -143,14 +143,14 @@ void MagicUpdateDrain(void) {
 
     if (!g_BattlePaused) {
         if (effect->frame == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawOrb)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawCap)];
             child->pos.vx = effect->pos.vx;
             child->pos.vy = effect->pos.vy - 400;
             child->pos.vz = effect->pos.vz;
-            child->velocity.vx = (effect->velocity.vx - child->pos.vx) / ORB_FLIGHT_FRAMES;
+            child->velocity.vx = (effect->velocity.vx - child->pos.vx) / CAP_FLIGHT_FRAMES;
             y = child->pos.vy + 800;
-            child->velocity.vy = (effect->velocity.vy - y) / ORB_FLIGHT_FRAMES;
-            child->velocity.vz = (effect->velocity.vz - child->pos.vz) / ORB_FLIGHT_FRAMES;
+            child->velocity.vy = (effect->velocity.vy - y) / CAP_FLIGHT_FRAMES;
+            child->velocity.vz = (effect->velocity.vz - child->pos.vz) / CAP_FLIGHT_FRAMES;
         }
         if (effect->frame == HIT_FRAME) {
             BattleQueueTargetImpact(effect->target);

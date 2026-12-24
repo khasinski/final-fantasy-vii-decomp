@@ -11,6 +11,6 @@ s32 g_PinkBeamModel[] = {
 #include "magic_pink/g_PinkBeamModel.inc"
 };
 
-s32 g_PinkRingModel[] = {
-#include "magic_pink/g_PinkRingModel.inc"
+s32 g_PinkDiscModel[] = {
+#include "magic_pink/g_PinkDiscModel.inc"
 };

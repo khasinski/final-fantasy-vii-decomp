@@ -54,7 +54,7 @@ void MagicDrawBlast(void);
 void MagicDrawOrb(void);
 void MagicDrawWave(void);
 void MagicDrawRay(void);
-void MagicDrawRing(void);
+void MagicDrawSphere(void);
 void MagicDrawSpark(void);
 void MagicUpdateOrb(void);
 void MagicUpdateRays(void);

@@ -16,10 +16,10 @@ typedef struct MagicSpriteWork MagicSpriteWork;
 extern u8 g_Odin1Texture[];
 extern SpriteAnim g_Odin1UnusedRippleAnim;
 extern SpriteAnim g_MagicSmokeFrames;
-extern s32 g_Odin1SparkModel[];
-extern s32 g_Odin1PillarModel[];
+extern s32 g_Odin1RingModel[];
+extern s32 g_Odin1ShockwaveModel[];
 extern s32 g_Odin1GlareModel[];
-extern s32 g_Odin1SkyModel[];
+extern s32 g_Odin1PortalModel[];
 extern SpriteAnim g_MagicSplashFrames;
 extern s32 g_Odin1SpearModel[];
 extern s32 g_Odin1SpearShineModel[];
@@ -63,17 +63,17 @@ CVECTOR g_MagicMorphFlashColor = {0, 0, 0, 0};
 // not used
 s32 g_MagicUnusedMorph = 0;
 s32 g_MagicMorphFlashIndex = 0;
-ModelRenderDesc g_MagicSpark = {g_Odin1SparkModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicPillar = {g_Odin1PillarModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicPillarMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 3400}};
+ModelRenderDesc g_MagicRing = {g_Odin1RingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicShockwave = {g_Odin1ShockwaveModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicShockwaveMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 3400}};
 ModelRenderDesc g_MagicGlare = {
     g_Odin1GlareModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ModelRenderDesc g_MagicSky = {
-    g_Odin1SkyModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
+ModelRenderDesc g_MagicPortal = {
+    g_Odin1PortalModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
-MATRIX g_MagicSkyMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -2000, -3000}};
-MATRIX* g_MagicSkyView = (MATRIX*)getScratchAddr(0);
+MATRIX g_MagicPortalMatrix = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, -2000, -3000}};
+MATRIX* g_MagicPortalView = (MATRIX*)getScratchAddr(0);
 SVECTOR g_MagicBladeCorners[4] = {{2000, 0, -100}, {2000, 0, 100}, {4000, 0, -300}, {4000, 0, 300}};
 MagicBeamWork* g_MagicBladeWork = (MagicBeamWork*)getScratchAddr(0);
 SVECTOR g_MagicRayCorners[3] = {{0, 0, 0}, {3000, 0, -300}, {3000, 0, 300}};
@@ -98,5 +98,5 @@ s32 g_MagicSpearHasTrail = 0;
 MagicSpearWork* g_MagicSpearWork = (MagicSpearWork*)getScratchAddr(0);
 SVECTOR g_MagicRiderPos = {0, -1000, -3000};
 SVECTOR* g_MagicRiderWork = (SVECTOR*)getScratchAddr(0);
-SVECTOR g_MagicSparkPos[4] = {{-200, 0, 3200}, {200, -200, 3400}, {-250, -400, 3500}, {50, -600, 3600}};
-s16 g_MagicSparkScales[4] = {0x300, 0x400, 0x500, 0x400};
+SVECTOR g_MagicRingPos[4] = {{-200, 0, 3200}, {200, -200, 3400}, {-250, -400, 3500}, {50, -600, 3600}};
+s16 g_MagicRingScales[4] = {0x300, 0x400, 0x500, 0x400};

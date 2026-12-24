@@ -13,7 +13,7 @@ SPRITE_ANIM(3) g_MagicFlameFrames = {
 #include "../magic/anim_flame_3.h"
 };
 
-static SPRITE_ANIM(6) s_SmokeAnim = {
+static SPRITE_ANIM(6) s_TailAnim = {
     SPRITE_ANIM_MARK, 6, {
         SPRITE_CELL(32, SPRITE_TRANS, 0, 1, TEXTURE_PAGE, PALETTE(0)),
         SPRITE_CELL(32, SPRITE_TRANS, 1, 1, TEXTURE_PAGE, PALETTE(0)),
@@ -48,4 +48,4 @@ ModelRenderDesc g_MagicWhirl = {g_MagicWhirlModel, 0, 0, 128, TPAGE(0, 1, 0, 0),
 VECTOR g_MagicMissileScale = {0x800, 0x800, 0x800};
 ModelRenderDesc g_MagicMissile = {g_RmissileMissileModel, MODEL_DEPTH_CUE, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SpriteRenderDesc g_MagicFlame = {(SpriteAnim*)&g_MagicFlameFrames, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_SmokeAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicSmoke = {(SpriteAnim*)&s_TailAnim, {128, 128, 128, SPRITE_POLY}};

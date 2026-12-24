@@ -31,8 +31,8 @@ s32 g_ShakuRingModel[] = {
 #include "magic_shaku/g_ShakuRingModel.inc"
 };
 
-s32 g_ShakuBurstModel[] = {
-#include "magic_shaku/g_ShakuBurstModel.inc"
+s32 g_ShakuShockRingModel[] = {
+#include "magic_shaku/g_ShakuShockRingModel.inc"
 };
 
 s32 g_ShakuShardModel[] = {

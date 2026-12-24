@@ -7,8 +7,8 @@ u_long g_MagicTexture[] = {
 #include "magic_nanntoka/g_MagicTexture.inc"
 };
 
-s32 g_MagicPlanetModel[] = {
-#include "magic_nanntoka/g_MagicPlanetModel.inc"
+s32 g_MagicQuestionModel[] = {
+#include "magic_nanntoka/g_MagicQuestionModel.inc"
 };
 
 s32 g_NanntokaRockModel1[] = {
@@ -23,10 +23,10 @@ s32 g_NanntokaRockModel3[] = {
 #include "magic_nanntoka/g_NanntokaRockModel3.inc"
 };
 
-s32 g_MagicStarModel[] = {
-#include "magic_nanntoka/g_MagicStarModel.inc"
+s32 g_MagicWipeFanModel[] = {
+#include "magic_nanntoka/g_MagicWipeFanModel.inc"
 };
 
-s32 g_MagicCloudModel[] = {
-#include "magic_nanntoka/g_MagicCloudModel.inc"
+s32 g_MagicStarfieldModel[] = {
+#include "magic_nanntoka/g_MagicStarfieldModel.inc"
 };

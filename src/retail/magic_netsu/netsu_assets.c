@@ -55,18 +55,18 @@ s32 g_NetsuOrbModel10[] = {
 #include "magic_netsu/g_NetsuOrbModel10.inc"
 };
 
-s32 g_NetsuSwirlModel1[] = {
-#include "magic_netsu/g_NetsuSwirlModel1.inc"
+s32 g_NetsuRockModel1[] = {
+#include "magic_netsu/g_NetsuRockModel1.inc"
 };
 
-s32 g_NetsuSwirlModel2[] = {
-#include "magic_netsu/g_NetsuSwirlModel2.inc"
+s32 g_NetsuRockModel2[] = {
+#include "magic_netsu/g_NetsuRockModel2.inc"
 };
 
-s32 g_NetsuSwirlModel3[] = {
-#include "magic_netsu/g_NetsuSwirlModel3.inc"
+s32 g_NetsuRockModel3[] = {
+#include "magic_netsu/g_NetsuRockModel3.inc"
 };
 
-s32 g_NetsuSwirlModel4[] = {
-#include "magic_netsu/g_NetsuSwirlModel4.inc"
+s32 g_NetsuRockModel4[] = {
+#include "magic_netsu/g_NetsuRockModel4.inc"
 };

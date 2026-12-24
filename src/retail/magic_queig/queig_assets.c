@@ -7,20 +7,20 @@ u_long g_MagicTexture[] = {
 #include "magic_queig/g_MagicTexture.inc"
 };
 
-s32 g_QueigRingModel[] = {
-#include "magic_queig/g_QueigRingModel.inc"
+s32 g_QueigRayModel[] = {
+#include "magic_queig/g_QueigRayModel.inc"
 };
 
-s32 g_QueigRingModel2[] = {
-#include "magic_queig/g_QueigRingModel2.inc"
+s32 g_QueigRayModel2[] = {
+#include "magic_queig/g_QueigRayModel2.inc"
 };
 
-s32 g_QueigRingModel3[] = {
-#include "magic_queig/g_QueigRingModel3.inc"
+s32 g_QueigRayModel3[] = {
+#include "magic_queig/g_QueigRayModel3.inc"
 };
 
-s32 g_QueigRingModel4[] = {
-#include "magic_queig/g_QueigRingModel4.inc"
+s32 g_QueigRayModel4[] = {
+#include "magic_queig/g_QueigRayModel4.inc"
 };
 
 s32 g_MagicRockModel[] = {

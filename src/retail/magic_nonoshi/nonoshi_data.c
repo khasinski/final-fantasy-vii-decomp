@@ -4,7 +4,7 @@
 #include "../magic/nonoshi.h"
 
 extern s32 g_NonoshiBlastModel[];
-extern s32 g_NonoshiShardsModel[];
+extern s32 g_NonoshiLetterModel0[];
 extern s32 g_NonoshiLetterModel1[];
 extern s32 g_NonoshiLetterModel2[];
 extern s32 g_NonoshiLetterModel3[];
@@ -35,10 +35,10 @@ SpriteRenderDesc g_MagicBattleImpact = {(SpriteAnim*)&s_BattleImpactAnim, {128, 
 SpriteRenderDesc g_MagicExplosion = {(SpriteAnim*)&s_ExplosionAnim, {128, 128, 128, SPRITE_POLY}};
 ModelRenderDesc g_MagicBlast = {g_NonoshiBlastModel, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
 SVECTOR g_MagicBlastAngles = {0, 0, 0};
-ModelRenderDesc g_MagicShards = {g_NonoshiShardsModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicShards = {g_NonoshiLetterModel0, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 VECTOR g_MagicShardsScale = {0x3000, 0x3000, 0x3000};
 SVECTOR g_MagicShardsAngles = {0, 0, 0};
-ModelRenderDesc g_MagicLetter = {g_NonoshiShardsModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+ModelRenderDesc g_MagicLetter = {g_NonoshiLetterModel0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicLetterModels[LETTER_COUNT] = {
-    g_NonoshiShardsModel, g_NonoshiLetterModel1, g_NonoshiLetterModel2, g_NonoshiLetterModel3, g_NonoshiLetterModel4,
+    g_NonoshiLetterModel0, g_NonoshiLetterModel1, g_NonoshiLetterModel2, g_NonoshiLetterModel3, g_NonoshiLetterModel4,
 };

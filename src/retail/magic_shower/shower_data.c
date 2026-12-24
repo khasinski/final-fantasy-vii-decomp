@@ -15,7 +15,7 @@ static SPRITE_ANIM(1) s_DropAnim = {
     },
 };
 
-static SPRITE_ANIM(1) s_MoonAnim = {
+static SPRITE_ANIM(1) s_OrbitDropAnim = {
     SPRITE_ANIM_MARK, 1, {
         SPRITE_CELL(64, SPRITE_TRANS, 0, 0, PAGE(1, 896, 0), getClut(128, 482)),
     },
@@ -39,4 +39,4 @@ ModelRenderDesc g_MagicRing = {
 };
 SVECTOR g_MagicRingRotation = {-0x400, 0, 0};
 SpriteRenderDesc g_MagicOrb = {(SpriteAnim*)&s_OrbAnim, {128, 128, 128, SPRITE_POLY}};
-SpriteRenderDesc g_MagicMoon = {(SpriteAnim*)&s_MoonAnim, {128, 128, 128, SPRITE_POLY}};
+SpriteRenderDesc g_MagicMoon = {(SpriteAnim*)&s_OrbitDropAnim, {128, 128, 128, SPRITE_POLY}};

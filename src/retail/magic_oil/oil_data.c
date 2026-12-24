@@ -4,14 +4,14 @@
 #include "../magic/effect_data.h"
 
 extern s32 g_OilJetModel[];
-extern s32 g_OilPuddleModel1[];
-extern s32 g_OilPuddleModel2[];
-extern s32 g_OilPuddleModel3[];
-extern s32 g_OilPuddleModel4[];
-extern s32 g_OilPuddleModel5[];
-extern s32 g_OilPuddleModel6[];
-extern s32 g_OilPuddleModel7[];
-extern s32 g_OilPuddleModel8[];
+extern s32 g_OilFlameModel1[];
+extern s32 g_OilFlameModel2[];
+extern s32 g_OilFlameModel3[];
+extern s32 g_OilFlameModel4[];
+extern s32 g_OilFlameModel5[];
+extern s32 g_OilFlameModel6[];
+extern s32 g_OilFlameModel7[];
+extern s32 g_OilFlameModel8[];
 
 // not used: a drop that grows into a long jet
 static SPRITE_ANIM(8) s_UnusedAnim = {
@@ -41,7 +41,7 @@ static struct {
     SPRITE_FRAME_OF(2) frame0to1[2];
     SPRITE_FRAME_OF(6) frame2to3[2];
     SPRITE_FRAME_OF(1) frame4;
-} s_SplashAnim1 = {
+} s_FlashAnim = {
     SPRITE_ANIM_MARK, 5,
     {
         {0, 2, {
@@ -83,14 +83,14 @@ static struct {
 };
 
 SpriteRenderDesc g_MagicSplash = {0, {128, 128, 128, SPRITE_POLY}};
-SpriteAnim* g_MagicSplashFrames[2] = {(SpriteAnim*)&s_SplashAnim0, (SpriteAnim*)&s_SplashAnim1};
+SpriteAnim* g_MagicSplashFrames[2] = {(SpriteAnim*)&s_SplashAnim0, (SpriteAnim*)&s_FlashAnim};
 ModelRenderDesc g_MagicJet = {g_OilJetModel, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 VECTOR g_MagicJetScale = {0x2000, 0, 0x2000};
 SVECTOR g_MagicJetRotation = {-0x400, 0, 0};
 s16 g_MagicJetFrame = 1;
-s16 g_MagicPuddleShade = 0;
-ModelRenderDesc g_MagicPuddle = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
-s32* g_MagicPuddleModels[8] = {
-    g_OilPuddleModel1, g_OilPuddleModel2, g_OilPuddleModel3, g_OilPuddleModel4, g_OilPuddleModel5, g_OilPuddleModel6,
-    g_OilPuddleModel7, g_OilPuddleModel8,
+s16 g_MagicFlameShade = 0;
+ModelRenderDesc g_MagicFlame = {0, MODEL_SEMI_TRANS, 0, 0, TPAGE(0, 1, 0, 0), 0};
+s32* g_MagicFlameModels[8] = {
+    g_OilFlameModel1, g_OilFlameModel2, g_OilFlameModel3, g_OilFlameModel4, g_OilFlameModel5, g_OilFlameModel6,
+    g_OilFlameModel7, g_OilFlameModel8,
 };
