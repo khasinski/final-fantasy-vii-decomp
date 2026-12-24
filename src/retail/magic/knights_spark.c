@@ -8,8 +8,8 @@
 typedef struct {
     MATRIX m;
     s32 otz;
-    s32 depth;
-    s32 flag;
+    long depth;
+    long flag;
 } KnightModelSparkWork;
 
 extern KnightEffect g_BattleEffectSlots[];

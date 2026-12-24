@@ -26,8 +26,8 @@ void MagicDrawDrop(void) {
     MATRIX facing;
     SVECTOR rotation;
 #ifndef RETAIL_JP
-    s32 offsetX;
-    s32 offsetY;
+    long offsetX;
+    long offsetY;
 #endif
     MagicDrop* drop = &g_MagicDrops[g_MagicDropIndex];
 

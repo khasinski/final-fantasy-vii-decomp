@@ -14,8 +14,8 @@ extern SpriteAnim g_MagicSplashFrames;
 typedef struct {
     SVECTOR next;
     s32 otz;
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
 } MagicDropWork;
 
 extern MagicDropWork* g_MagicDropWork;

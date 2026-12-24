@@ -28,7 +28,7 @@ s32 MagicDrawBeam(void) {
     SVECTOR swing;
     SVECTOR offset;
     VECTOR scale;
-    s32 flag;
+    long flag;
     MagicFrogEffect* effect = CURRENT_EFFECT;
     MagicFrogEffect* smoke;
     s16 side = (effect->kind >> 1) * 2 - 1;
@@ -89,7 +89,7 @@ void MagicUpdatePath(void) {
     SVECTOR offset;
     SVECTOR rotation;
     MATRIX matrix;
-    s32 flag;
+    long flag;
     MagicFrogEffect* effect = CURRENT_EFFECT;
     MagicFrogEffect* child;
     s16 distance;

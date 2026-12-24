@@ -104,7 +104,7 @@ void MagicUpdateBushin(void) {
     MATRIX matrix;
     SVECTOR rotation;
     SVECTOR offset;
-    s32 flag;
+    long flag;
     Bushin2Effect* effect = CURRENT_EFFECT;
     Bushin2Effect* child;
     BattleEvent* event;

@@ -6,8 +6,8 @@
 void MagicDrawParticleLine(SVECTOR* pos, SVECTOR* lastPos, s32 life) {
     LINE_G2* line = g_BattlePrim;
     s32 otz;
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
 
     otz = RotTransPers3(pos, pos, lastPos, (long*)&line->x0, (long*)&line->x0, (long*)&line->x1, &p, &flag);
     if (!(flag & GTE_CLIP_FLAGS)) {

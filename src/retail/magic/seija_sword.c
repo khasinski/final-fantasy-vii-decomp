@@ -19,7 +19,7 @@ void MagicUpdateSword(void) {
     MagicSwordEffect* child;
     MATRIX matrix;
     SVECTOR rotation;
-    s32 flag;
+    long flag;
     BattleEvent* event;
     s16 angle;
     s16 radius;
