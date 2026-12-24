@@ -177,7 +177,7 @@ void SubUpdateColumns(void) {
             cell->flags = flags & ~SUB_CELL_SONAR;
         }
         if (cell->flags & SUB_CELL_EXPLODING) {
-            frames = cell->flags & 0xFF;
+            frames = cell->flags & SUB_CELL_FRAMES;
             frames--;
             state = cell->flags & 0xFF00;
             if (frames < 0) {

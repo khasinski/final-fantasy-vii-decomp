@@ -46,7 +46,12 @@ void SubLoadMusic(u8 mission) {
 #define TIM_MAGIC 0x10
 #define TIM_MODE_MASK 7
 #define TIM_HAS_CLUT 8
-#define TIM_HEADER_SIZE 8
+
+typedef struct {
+    /* 0x0 */ u16 magic;
+    /* 0x2 */ u16 version;
+    /* 0x4 */ u32 mode;
+} SubTimHeader;
 
 // The palette or the picture of a TIM file.
 typedef struct {
@@ -60,15 +65,15 @@ void SubLoadTim(u8* buf, SubTimInfo* info) {
     u32 mode;
     RECT rect;
 
-    if (*(u16*)buf != TIM_MAGIC) {
+    if (((SubTimHeader*)buf)->magic != TIM_MAGIC) {
         return;
     }
 
-    mode = *(u32*)(buf + 4) & TIM_MODE_MASK;
+    mode = ((SubTimHeader*)buf)->mode & TIM_MODE_MASK;
     info->mode = mode;
 
-    if (*(u32*)(buf + 4) & TIM_HAS_CLUT) {
-        buf += TIM_HEADER_SIZE;
+    if (((SubTimHeader*)buf)->mode & TIM_HAS_CLUT) {
+        buf += sizeof(SubTimHeader);
         if (((SubTimBlock*)buf)->bnum >= 5) {
             rect.x = ((SubTimBlock*)buf)->rect.x;
             rect.y = ((SubTimBlock*)buf)->rect.y;
@@ -83,7 +88,7 @@ void SubLoadTim(u8* buf, SubTimInfo* info) {
         }
         buf += ((SubTimBlock*)buf)->bnum;
     } else {
-        buf += TIM_HEADER_SIZE;
+        buf += sizeof(SubTimHeader);
     }
 
     if (((SubTimBlock*)buf)->bnum >= 5) {

@@ -11,7 +11,7 @@
         dot = -dot;                                                                                \
     }                                                                                              \
     dot /= 4;                                                                                      \
-    pan = g_SubSinCos[dot & 0xFFF];                                                                \
+    pan = g_SubSinCos[dot & (SUB_CIRCLE - 1)];                                                     \
     pan >>= 17;                                                                                    \
     if (sideDot < 0) {                                                                             \
         pan = -pan;                                                                                \

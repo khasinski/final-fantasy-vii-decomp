@@ -28,6 +28,9 @@
 #define SUB_CENTER_X 160
 #define SUB_CENTER_Y 150
 
+// 1 as a part of a direction, a rotation or a way: 12 bits of fraction, as the GTE has them.
+#define SUB_ONE 0x1000
+
 #define SUB_CIRCLE 0x1000
 #define SUB_HALF_CIRCLE 0x800
 
@@ -195,6 +198,7 @@ typedef struct {
 #define SUB_CELL_SONAR 0x1000
 #define SUB_CELL_MINE 0x2000
 #define SUB_CELL_EXPLODING 0x8000 // the low byte counts the frames
+#define SUB_CELL_FRAMES 0xFF
 #define SUB_CELL_BURST_TIME 0x80
 // Whether something at this height touches the mine of a square.
 #define SUB_AT_MINE(y, cell) ((u32)((y) - (cell)->mineY + 63) < 63)
@@ -362,7 +366,7 @@ typedef struct {
     /* 0x0A0 */ s32 turnsAway; // it turns without the pad, because something is ahead
     /* 0x0A4 */ s32 lastTurn; // see SUB_TURN_RIGHT
 #endif
-    /* 0x0A8 */ s32 speedLevel; // see g_SubSpeeds
+    /* 0x0A8 */ s32 speedLevel; // see g_SubSpeeds; in JP this and the rest are 8 bytes nearer to the start
     /* 0x0AC */ s32 speed;
     /* 0x0B0 */ SubModel* model;
     /* 0x0B4 */ s32 tubes[SUB_TUBES];
@@ -528,13 +532,19 @@ typedef struct {
 #define SUB_ADDR(p) (((u_long)(p) << 8) >> 8)
 // The length of a primitive in its tag.
 #define SUB_LENGTH(type) ((sizeof(type) / 4 - 1) << 24)
+// Two halfwords or four bytes at once, such as a place on the screen or a colour.
+#define WORD(value) (*(s32*)&(value))
+// Where a field is, for the instructions of the GTE that take an offset.
+#define OFFSET_OF(type, field) ((s32)&((type*)0)->field)
 // The address that ends a list, and the tag of a primitive that is the last one.
 #define SUB_LIST_END 0xFFFFFF
 #define SUB_LAST_TAG(type) (SUB_LENGTH(type) | SUB_LIST_END)
 
-// The commands of primitives in the word of their first colour. The lines and the quad are half transparent.
+// The commands of primitives in the word of their first colour. All but POLY_G3 are half transparent.
 #define SUB_CODE_LINE_F2 0x42000000
 #define SUB_CODE_LINE_F3 0x4A000000
+#define SUB_CODE_POLY_F3 0x22000000
+#define SUB_CODE_POLY_F4 0x2A000000
 #define SUB_CODE_POLY_G3 0x30000000
 #define SUB_CODE_POLY_G4 0x3A000000
 #define SUB_LINE_END 0x55555555 // the end of a line of several points
@@ -784,8 +794,8 @@ void SubReadPads(void);
 void SubUpdateView(void);
 void SubRotMatrix(SVECTOR* rot, MATRIX* mat);
 void SubRotInView(SVECTOR* rot, MATRIX* mat);
-void SubRotPlayer(SVECTOR* rot, MATRIX* axes);
-void SubRotTorpedo(SVECTOR* rot, MATRIX* axes);
+void SubRotPlayer(SVECTOR* rot, SVECTOR* axes);
+void SubRotTorpedo(SVECTOR* rot, SVECTOR* axes);
 void SubStartEndCamera(void);
 void SubStepCamera(void);
 void SubTrimOt(void);

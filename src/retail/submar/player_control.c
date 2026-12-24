@@ -101,10 +101,10 @@ void SubControlPlayer(void) {
 
     y = g_SubPlayer.pos.vy;
     if (pad & PADL1) {
-        y -= 0x1000;
+        y -= SUB_ONE;
     }
     if (pad & PADL2) {
-        y += 0x1000;
+        y += SUB_ONE;
     }
     if (y < g_SubMinDepth) {
         y = g_SubMinDepth;

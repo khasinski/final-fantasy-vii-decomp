@@ -50,8 +50,8 @@ void SubAimTorpedoes(void) {
 
 #include "vector.inc"
 
-// Makes the axes of a torpedo from its three angles.
-void SubRotTorpedo(SVECTOR* rot, MATRIX* axes) {
+// Makes the three axes of a torpedo from its angles; they stand one after another.
+void SubRotTorpedo(SVECTOR* rot, SVECTOR* axes) {
     u32 entry;
 
     {
@@ -62,7 +62,7 @@ void SubRotTorpedo(SVECTOR* rot, MATRIX* axes) {
         gte_ctc2(0, 1);
         cosine = entry >> 16;
         sine = entry & 0xFFFF;
-        gte_ctc2(0x1000, 0);
+        gte_ctc2(SUB_ONE, 0);
         entry = (-sine << 16) | cosine;
         gte_ctc2(entry, 2);
         entry = sine << 16;
@@ -87,7 +87,7 @@ void SubRotTorpedo(SVECTOR* rot, MATRIX* axes) {
         gte_mtc2(entry, 2);
         gte_mtc2(0, 3);
         gte_mtc2(0, 4);
-        gte_mtc2(0x1000, 5);
+        gte_mtc2(SUB_ONE, 5);
         gte_rtnext(GTE_RTV1_B, 0, 1);
         gte_rtnext(GTE_RTV2_B, 2, 3);
         gte_rtnext("", 4, 5);
@@ -96,7 +96,7 @@ void SubRotTorpedo(SVECTOR* rot, MATRIX* axes) {
         u32 entry = SUB_SINCOS(rot->vy);
         s32 sine;
         s32 cosine;
-        s32 one = 0x1000;
+        s32 one = SUB_ONE;
 
         sine = entry & 0xFFFF;
         cosine = entry >> 16;
@@ -186,8 +186,8 @@ void SubSteerTorpedo(SubTorpedo* torpedo) {
     SUB_WRAP_ANGLE(angle);
     torpedo->rot.vy = angle;
 
-    torpedo->rot.vz = (torpedo->rot.vz + 0x100) & 0xFFF;
-    SubRotTorpedo(&torpedo->rot, (MATRIX*)&torpedo->right);
+    torpedo->rot.vz = (torpedo->rot.vz + 0x100) & (SUB_CIRCLE - 1);
+    SubRotTorpedo(&torpedo->rot, &torpedo->right);
 
     pitch = &SUB_SINCOS_PAIR(torpedo->targetRot.vx);
     yaw = &SUB_SINCOS_PAIR(torpedo->targetRot.vy);

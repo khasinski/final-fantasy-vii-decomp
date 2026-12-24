@@ -1,8 +1,9 @@
 #ifndef RETAIL_SUBMAR_LOADS_H
 #define RETAIL_SUBMAR_LOADS_H
 
-// Temporary exception (see scratch/fleet/wyjatki.md): halfword loads in inline assembly for SubDrawSeaFloor
-// (sea_draw.c) and SubDrawColumns (floor.c). Closest exception-free drafts: nonmatching/retail/submar/.
+// Temporary exception: halfword loads in inline assembly for SubDrawSeaFloor
+// (sea_draw.c) and SubDrawColumns (floor.c), see docs/submar-exceptions.md. The closest forms without it are in
+// nonmatching/retail/submar.
 //
 // Why these bytes do not come out of C, as far as it is known:
 // - cc1 2.7.2 turns the load of a signed halfword at an offset into lh only when it does not know the bits of the
@@ -43,10 +44,10 @@
 //    gte_ldopv2SV, gte_ld_intpol_sv0 and gte_ld_intpol_sv1. They load 0, 2 and 4 into $12 to $14 and move them to the
 //    GTE. Here lh goes to v0, v1 and a0 to a3 or t0, never to $12 to $14, in all 8 versions, so they are not it either.
 //
-// 4. Where the shifts come from (RTL dumps of cc1 2.7.2, "-da"): a signed load is expanded to lhu with two shifts by 16,
-//    and only the combine pass joins them to lh. With a known base it depends on the bits: base 0x1F800000 gives lh only
-//    at 0, base 0x1F800004 at 4 and 6 but not at 2, base 0x1F800002 at 2 and 6 but not at 4. Probably combine writes
-//    base + offset as base | offset when the two have no bit in common, which is no address any more.
+// 4. Where the shifts come from (RTL dumps of cc1 2.7.2, "-da"): a signed load is expanded to lhu with two shifts by
+//    16, and only the combine pass joins them to lh. With a known base it depends on the bits: base 0x1F800000 gives lh
+//    only at 0, base 0x1F800004 at 4 and 6 but not at 2, base 0x1F800002 at 2 and 6 but not at 4. Probably combine
+//    writes base + offset as base | offset when the two have no bit in common, which is no address any more.
 // 5. The other discs. In all modules of the 8 versions and the two demos, each function that reads signed halfwords at
 //    an offset from a register that is only ever 0x1F800000 has lhu with shifts alone (MAGIC, SNOBO, SNOBO2, SUBMAR).
 //    Only SubDrawSeaFloor and SubDrawColumns have lh. No other place shows what the macro looked like.
@@ -55,6 +56,8 @@
 //    "lui s0" goes to the start of the function: sched.c (birthing_insn_p) puts it late, as the original has it, only
 //    for a register that is set once. A register that is set once to the constant is known in the whole function, so
 //    these lh are no plain loads in C from s0 with this compiler.
+//    The best form has SEA_WORK before the loops and the union from the loop of the colours on, 17 lines. Two names for
+//    one constant, one of them in a union, look less like an author's code than two macros, so the macros stay.
 //
 // What this says about the original:
 // - SubDrawSeaFloor: with "work++; work--;" the loops have every lh, and with SET_COLORS in a do while (0) the

@@ -80,7 +80,7 @@ void SubSeaCutOne(SeaPoint* out, SeaPoint* in0, SeaPoint* in1);
 // decide about the registers; SubSeaTriangle differs with inline functions in their place.
 #define ADD_POLY(entry, poly)                                                                      \
     do {                                                                                           \
-        *(u_long*)(poly) = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                 \
+        (poly)->tag = SUB_ADDR(*entry) | SUB_LENGTH(POLY_G3);                                      \
         *entry = SUB_ADDR(poly);                                                                   \
         (poly)++;                                                                                  \
         work->poly = (poly);                                                                       \

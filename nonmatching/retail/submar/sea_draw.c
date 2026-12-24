@@ -3,7 +3,8 @@
 // NONMATCHING (exception-free draft): SubDrawSeaFloor, open in all 8 versions: 0xc2fc in USA and JP_INT, 0xc310 in
 // the five PAL versions (1860 bytes), 0xbb28 in JP (2316 bytes). With plain C loads here, 33 lines differ (31 without
 // the registers) and 24 bytes are too many, in USA and in JP. The matched version using temporary gte_lh/gte_lhu
-// macros is in src/retail/submar/sea_draw.c (see scratch/fleet/wyjatki.md and loads.h for evidence).
+// macros is in src/retail/submar/sea_draw.c (see loads.h and
+// docs/submar-exceptions.md).
 //
 // Untested ideas for cleanup (removing loads.h):
 // - Splitting the inner loop into a static helper taking SeaWork* (so the base pointer is unknown inside the helper
@@ -35,8 +36,6 @@
 #define SEA_EDGE (SUB_SEA_HALF - SUB_CELL_SIZE / 2)
 #define SEA_BLEND 0x02000000 // the bit for half transparent in the command of a primitive
 
-#define WORD(value) (*(s32*)&(value))
-#define OFFSET_OF(type, field) ((s32)&((type*)0)->field)
 
 // Three points of SeaWork for the next command. With the numbers in place of pointers cc1 keeps no register for them.
 #define gte_ldpoints(work, p0, p1, p2)                                                             \
