@@ -29,3 +29,5 @@ rewritten as C.
 | `src/retail/main/psxsdk/libgte/fog_02.c` | `libgte` / `FOG_02.OBJ` | `parasite-eve-decomp` (`src/main/psyq/libgte/fog_02.c`) |
 | `src/retail/main/psxsdk/libgte/cor_05.c` | `libgte` / `COR_05.OBJ` (`csqrt`) | `ridge-racer-type-4-decomp` (`src/main/PAL/psyq/libgte/gtecord.c`) |
 | `src/retail/main/psxsdk/libpress/libpress.c` | `libpress` / `LIBPRESS.OBJ` (14/16 fns) | Adapted from `psyz` (`decomp/src/libpress/libpress.c`) |
+| `src/retail/main/psxsdk/libgpu/ext.c` | `libgpu` / `EXT.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/ext.c`) |
+| `src/retail/main/psxsdk/libgpu/prim.c` | `libgpu` / `PRIM.OBJ` | Adapted from `psyz` (`decomp/src/libgpu/prim.c`) |

@@ -13168,6 +13168,26 @@
           }
         }
       ]
+    },
+    "src/retail/main/psxsdk/libgpu/ext.c": {
+      "size": 592,
+      "addresses": {
+        ".text": "0x80043460",
+        "GetClut": "0x800463d4",
+        "GetGraphType": "0x80043a60",
+        "GetTPage": "0x8004630c",
+        "GetVideoMode": "0x800436c8",
+        "LoadImage": "0x80043da0"
+      }
+    },
+    "src/retail/main/psxsdk/libgpu/prim.c": {
+      "size": 1936,
+      "addresses": {
+        ".rodata": "0x80010eb0",
+        ".text": "0x8004630c",
+        "GPU_printf": "0x800629c4",
+        "GetGraphType": "0x80043a60"
+      }
     }
   },
   "effects": {

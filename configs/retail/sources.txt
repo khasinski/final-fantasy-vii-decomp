@@ -353,3 +353,5 @@ src/retail/main/psxsdk/libgte/ratan.c
 src/retail/main/psxsdk/libgte/fog_02.c
 src/retail/main/psxsdk/libgte/cor_05.c
 src/retail/main/psxsdk/libpress/libpress.c
+src/retail/main/psxsdk/libgpu/ext.c
+src/retail/main/psxsdk/libgpu/prim.c
