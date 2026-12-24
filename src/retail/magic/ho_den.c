@@ -14,7 +14,6 @@ extern ModelRenderDesc g_MagicBolt;
 extern VECTOR g_MagicBoltScale;
 extern SVECTOR g_MagicBoltRotation;
 extern u16 g_MagicBoltLevel;
-extern u_long* g_MagicBoltModels[BOLT_MODELS];
 
 void MagicDrawFlash(void) {
     MagicEnergyEffect* effect = CURRENT_EFFECT;

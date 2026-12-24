@@ -23,7 +23,6 @@ typedef struct {
 } MagicSmokeEffect;
 
 extern MagicSmokeEffect g_BattleEffectSlots[];
-extern MagicSmokeEffect* g_MagicPageTask;
 extern SpriteRenderDesc g_MagicPuff;
 extern s32 g_MagicNextPuff;
 

@@ -18,7 +18,6 @@ typedef struct {
 } MagicTargetResult;
 
 extern MagicTargetResult g_BattleTargetEffects[];
-extern MagicEraveEffect* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicSource;
 extern s32 g_MagicMoveFrames[HIT_COUNT];
@@ -155,7 +154,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicEraveEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
@@ -166,9 +165,9 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets, s32 source) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicSource = source;
 }

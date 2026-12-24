@@ -74,8 +74,6 @@ extern SatanSpirit g_MagicSpirits[SATAN_SPIRITS];
 extern SatanPath g_MagicPaths[SATAN_SPIRITS];
 extern u8 g_MagicTerrainModel[];
 extern SVECTOR g_MagicTerrainVerts[TERRAIN_VERTICES];
-extern void* g_MagicPrim;
-extern void* g_MagicFlipSlot;
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicCasterIndex;
 // Flags of the scene, for g_MagicFlags. The camera and the functions that wait see them too.
@@ -87,8 +85,7 @@ extern s32 g_MagicCasterIndex;
 #define SCENE_FLASHED 0x40000000    // the light of the glows covers everything
 #define SCENE_DONE 0x80000000       // no more pages to flip
 extern s32 g_MagicFlags;
-extern u8 g_MagicPrimBuf0[];
-extern u8 g_MagicPrimBuf1[];
+extern u8 g_MagicPages[2][0xC000];
 extern u8 g_MagicTimData[];
 
 extern s32 g_MagicSceneFlipped; // the caster stands on the side of the enemies
@@ -100,6 +97,6 @@ void MagicDrawGlows(void);
 void MagicRenderGround(RECT* rect);
 void MagicInitSatanScene(void);
 void MagicWaitScenePart(void);
-void MagicFlipSatanPage(void);
+void MagicSelectSatanPage(void);
 
 #endif

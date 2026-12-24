@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "vahamut0.h"
+#include "tri_pers3.h"
 #include "effect_prims.h"
 
 // Projects g_MagicTriVerts into a new triangle. The caller sets its colours and adds it to the list.

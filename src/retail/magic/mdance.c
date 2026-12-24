@@ -23,7 +23,6 @@ typedef struct {
 extern MagicDanceEffect g_BattleEffectSlots[];
 extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
-extern MagicDanceEffect* g_MagicPageTask;
 
 void MagicUpdateMixedSparkles(void);
 
@@ -72,7 +71,7 @@ void MagicUpdateDancer(void) {
     effect->frame++;
 }
 
-void MagicBeginDance(void) {
+void MagicBeginAnimation(void) {
     MagicDanceEffect* effect = CURRENT_EFFECT;
 
     effect->startFrame = EFFECT_DONE;
@@ -87,8 +86,8 @@ void MagicBeginDance(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
-    BattleEffectRegister(MagicBeginDance);
+    START_PAGE_TASK();
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

@@ -37,7 +37,6 @@ extern VECTOR g_MagicPathSide;
 extern VECTOR g_MagicPathStep;
 
 extern VECTOR g_MagicPathDirection;
-extern MagicWindEffect* g_MagicPageTask;
 extern SpriteRenderDesc g_MagicPuff;
 extern SpriteRenderDesc g_MagicDustSprite;
 
@@ -213,7 +212,7 @@ void MagicUpdateWind(void) {
 }
 
 // The path begins at a random place around the targets and ends at the opposite one.
-void MagicStartWind(void) {
+void MagicBeginAnimation(void) {
     MagicWindEffect* slots;
     MagicWindEffect* effect;
     SVECTOR from;
@@ -263,9 +262,9 @@ void MagicStartWind(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartWind);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextDust = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x16A);

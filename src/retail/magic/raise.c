@@ -52,7 +52,6 @@ extern s32 g_MagicRingModel[];
 extern BattleSpriteDesc g_MagicSmoke;
 extern BattleSpriteDesc g_MagicVapour;
 extern SpriteRenderDesc g_MagicFeather;
-extern s16* g_MagicPageTask;
 extern s32 g_MagicTargets;
 extern s32 g_MagicTarget;
 extern s32 g_MagicCaster;
@@ -272,7 +271,7 @@ void MagicBeginDeath(void) {
 }
 
 void MagicStartDeath(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleEffectRegister(MagicBeginDeath);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
@@ -595,7 +594,7 @@ void MagicBeginRaise(void) {
 }
 
 void MagicStartRaise(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginRaise);
     g_MagicTargets = targets;

@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "wpsi.h"
+#include "effect.h"
 
 // Draws a translucent line between two points of the battlefield. Nothing calls it.
 void MagicAddLine(SVECTOR* from, SVECTOR* to, s32 color) {

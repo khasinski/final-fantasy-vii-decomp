@@ -7,7 +7,6 @@
 extern s32 g_MagicSpitFrameCount;
 extern SpriteRenderDesc g_MagicSpit;
 extern SpriteRenderDesc g_MagicWeb;
-extern SpriteAnim* g_MagicWebFrames[2];
 
 void MagicDrawSpit(void) {
     MagicThreadEffect* effect = CURRENT_EFFECT;

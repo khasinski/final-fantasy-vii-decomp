@@ -60,8 +60,6 @@ void DpqColor(CVECTOR* in, s32 p, CVECTOR* out);
 
 extern SpriteRenderDesc g_MagicHit;
 
-extern MagicPunchEffect* g_MagicPageTask;
-
 // Of a spark, blue, green and red
 #define HEAD_COLOR 0x1C1450
 #define TAIL_COLOR 0x6050F0
@@ -235,7 +233,7 @@ void MagicUpdatePunch(void) {
 }
 
 // Everything is as large as the target.
-void MagicSpawnPunch(void) {
+void MagicBeginAnimation(void) {
     MagicPunchEffect* effect = CURRENT_EFFECT;
     s32 radius;
     s32 size;
@@ -262,7 +260,7 @@ void MagicStart(s32 targets) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     i = 0;
     count = 0;
@@ -273,7 +271,7 @@ void MagicStart(s32 targets) {
             }
         }
     }
-    BattleEffectRegister(MagicSpawnPunch);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicSparkCount = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x9E);
 }

@@ -27,7 +27,6 @@ extern s32 g_MagicRayModel1[];
 extern s32 g_MagicRayModel2[];
 extern s32 g_MagicGroundModel[];
 extern s32 g_MagicTargets;
-extern MagicQuakeEffect* g_MagicPageTask;
 
 void MagicDrawDust(void);
 
@@ -385,7 +384,7 @@ void MagicUpdateQuake(void) {
     }
 }
 
-void MagicStartQuake(void) {
+void MagicBeginAnimation(void) {
     MagicQuakeEffect* effect;
     s32 count;
     s32 target;
@@ -423,8 +422,8 @@ void MagicStartQuake(void) {
 }
 
 void MagicStart(s32 targetMask) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartQuake);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targetMask;
 }

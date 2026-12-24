@@ -30,13 +30,11 @@ typedef struct {
 #define FIRE_FRAMES 66
 #define FIRE_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicDomeModel[];
 extern s32 g_MagicBallModel[];
 extern s32 g_MagicRingModel[];
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 
 void MagicDrawDome(void) {
     MagicFireEffect* effect = CURRENT_EFFECT;
@@ -266,7 +264,7 @@ void MagicUpdateSparks(void) {
     effect->frame++;
 }
 
-void MagicStartFire(void) {
+void MagicBeginAnimation(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
@@ -301,9 +299,9 @@ void MagicStartFire(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartFire);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA9);
 }

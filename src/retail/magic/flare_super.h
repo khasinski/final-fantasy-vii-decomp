@@ -9,6 +9,6 @@ extern s16 g_MagicVeilLevel;
 
 void MagicUpdateVeil(void);
 void MagicDrawVeil(u8 r, u8 g, u8 b);
-void MagicStartSuperFlare(void);
+void MagicBeginSuperFlare(void);
 
 #endif

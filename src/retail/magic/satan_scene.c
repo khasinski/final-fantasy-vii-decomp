@@ -205,18 +205,18 @@ void MagicUpdateGround(void) {
     work->model = (s32*)g_MagicTerrainModel;
     work->otLen = 12;
     work->ot = (u_long*)g_cDb->ot;
-    work->prim = g_MagicPrim;
+    work->prim = g_MagicPrimBuffer;
     if (effect->phase < GROUND_BREAK) {
         CompMatrix(&g_BattleWorldView.m, &m, &m);
         SetRotMatrix(&m);
         SetTransMatrix(&m);
         work->flags = GROUND_FADE_TO_GREY;
         work->grey = 0x80808080;
-        g_MagicPrim = MagicAddGround(work, depth);
+        g_MagicPrimBuffer = MagicAddGround(work, depth);
     } else {
         CompMatrix(&g_BattleWorldView.m, &m, &work->view);
         SetFarColor(0, 0, 0);
-        g_MagicPrim = MagicAddShards(work, effect->timer + 4);
+        g_MagicPrimBuffer = MagicAddShards(work, effect->timer + 4);
     }
     MagicPlaceModels(work, modelHeight);
     if (!(g_MagicFlags & SCENE_FLASHED) && !g_BattlePaused) {

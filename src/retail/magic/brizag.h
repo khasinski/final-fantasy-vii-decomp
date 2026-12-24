@@ -55,6 +55,12 @@ typedef struct {
     s16 pad16;
 } MagicBurstShard;
 
+// The ice falls apart or bursts, never both at once.
+typedef union {
+    MagicFallingShard falling;
+    MagicBurstShard burst;
+} MagicShard;
+
 typedef struct {
     s16 startFrame;
     s16 frame;
@@ -70,6 +76,7 @@ typedef struct {
 } MagicIceEffect;
 
 extern s32 g_MagicIce[];
+extern MagicShard g_MagicShards[];
 extern s32 g_MagicTargets;
 extern SVECTOR g_MagicCenter;
 

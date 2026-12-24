@@ -1,5 +1,5 @@
 //! PSYQ=3.3 CC1=2.6.3
-#include "vahamut0.h"
+#include "sprite_tile.h"
 #include "effect_prims.h"
 
 // Adds a sprite and its texture page, which a SPRT does not hold: the mode comes later into the list, so it is drawn

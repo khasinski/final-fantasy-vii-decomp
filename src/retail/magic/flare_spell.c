@@ -4,7 +4,6 @@
 extern s16 g_MagicSparkPitch[];
 extern s16 g_MagicSparkYaw[];
 extern s32 g_MagicTarget;
-extern s16* g_MagicPageTask;
 
 void MagicStartExplosion(void) {
     MagicFlareEffect* effect;
@@ -167,7 +166,7 @@ void MagicUpdateFlare(void) {
     effect->frame++;
 }
 
-void MagicStartFlare(void) {
+void MagicBeginAnimation(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 
@@ -190,7 +189,7 @@ void MagicStart(s32 targets) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < NUM_BATTLE_ACTOR; i++) {
         if ((targets >> i) & 1) {
@@ -200,6 +199,6 @@ void MagicStart(s32 targets) {
             }
         }
     }
-    BattleEffectRegister(MagicStartFlare);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x174);
 }

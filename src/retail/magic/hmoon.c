@@ -20,7 +20,6 @@ extern s32 g_MagicTargets;
 extern s32 g_MagicCaster;
 extern VECTOR g_MagicToCamera;
 extern MATRIX g_MagicFacing;
-extern MagicMoonEffect* g_MagicPageTask;
 
 void MagicDrawDust(void) {
     MagicMoonEffect* effect = CURRENT_EFFECT;
@@ -261,7 +260,7 @@ void MagicUpdateMoon(void) {
     effect->frame++;
 }
 
-void MagicStartMoon(void) {
+void MagicBeginAnimation(void) {
     MagicMoonEffect* slots;
     MagicMoonEffect* effect;
     s32 radius;
@@ -281,9 +280,9 @@ void MagicStartMoon(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartMoon);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

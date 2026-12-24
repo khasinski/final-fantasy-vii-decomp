@@ -9,6 +9,5 @@ extern SpriteAnim* g_MagicBubbleFrames[KIND_COUNT];
 extern SpriteAnim* g_MagicDropFrames[KIND_COUNT];
 
 void MagicSpawnPath(s32 target, s32 caster);
-void MagicFlipPageAndFade(void);
 
 #endif

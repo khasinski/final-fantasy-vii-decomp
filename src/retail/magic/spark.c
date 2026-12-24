@@ -9,7 +9,6 @@ extern SpriteRenderDesc g_MagicSmokeSprite;
 extern SpriteRenderDesc g_MagicMistSprite;
 extern SVECTOR g_MagicSavedTrans[NUM_BATTLE_ACTOR];
 extern MagicShake g_MagicShakes[NUM_BATTLE_ACTOR];
-extern MagicSparkEffect* g_MagicPageTask;
 
 // A flat beam from the source to the effect. It turns about its own axis to face the camera.
 void MagicDrawBeam(void) {
@@ -327,7 +326,7 @@ void MagicUpdate(void) {
     effect->frame++;
 }
 
-void MagicBegin(void) {
+void MagicBeginAnimation(void) {
     MagicSparkEffect* effect;
     s32 i;
 
@@ -351,9 +350,9 @@ void MagicBegin(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBegin);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
 }

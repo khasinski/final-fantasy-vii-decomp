@@ -28,7 +28,6 @@ extern MagicDragonEffect g_BattleEffectSlots[];
 extern s32 g_MagicTarget;
 
 extern s32 g_MagicDisc[];
-extern MagicDragonEffect* g_MagicPageTask;
 
 // Grows, spins and shrinks again. Nothing here starts it.
 void MagicDrawCircle(void) {
@@ -229,7 +228,7 @@ void MagicUpdateRings(void) {
 }
 
 // Starts the rings and the disc.
-void MagicSpawnRings(void) {
+void MagicBeginAnimation(void) {
     MagicDragonEffect* rings;
     MagicDragonEffect* disc;
 
@@ -259,7 +258,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < TARGET_COUNT; i++) {
         if ((targets >> i) & 1) {
@@ -269,6 +268,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicSpawnRings);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x130);
 }

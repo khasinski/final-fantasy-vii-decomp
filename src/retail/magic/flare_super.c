@@ -166,7 +166,7 @@ void MagicUpdateSuperFlare(void) {
     effect->frame++;
 }
 
-void MagicStartSuperFlare(void) {
+void MagicBeginSuperFlare(void) {
     MagicFlareEffect* effect;
     MagicFlareEffect* explosion;
 

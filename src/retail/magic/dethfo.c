@@ -27,7 +27,6 @@ extern BattleSpriteDesc g_MagicSpark;
 extern s32 g_MagicSphere[];
 extern s16 g_MagicSines[1025]; // the first quarter
 extern s32 g_MagicTarget;
-extern MagicDeathEffect* g_MagicPageTask;
 
 void MagicDrawSpark(void) {
     MagicDeathEffect* effect = CURRENT_EFFECT;
@@ -219,7 +218,7 @@ void MagicUpdateDeath(void) {
     }
 }
 
-void MagicSpawnDeath(void) {
+void MagicBeginAnimation(void) {
     MagicDeathEffect* effect;
     s32 radius;
 
@@ -239,7 +238,7 @@ void MagicStart(s32 targets, s32 caster) {
     s32 count;
     s32 i;
 
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     for (i = 0, count = 0; i < TARGET_COUNT; i++) {
         if ((targets >> i) & 1) {
@@ -249,6 +248,6 @@ void MagicStart(s32 targets, s32 caster) {
             }
         }
     }
-    BattleEffectRegister(MagicSpawnDeath);
+    BattleEffectRegister(MagicBeginAnimation);
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x169);
 }

@@ -31,14 +31,12 @@ typedef struct {
 #define MAX_RADIUS 1900
 #define GROUP_RADIUS 0x600
 
-
 extern MagicFireEffect g_BattleEffectSlots[];
 extern s32 g_MagicInnerModel[];
 extern s32 g_MagicRingModel[];
 extern SpriteRenderDesc g_MagicBall;
 extern SpriteRenderDesc g_MagicFlame;
 extern s32 g_MagicTargets;
-extern s32* g_MagicPageTask;
 
 // Turns and widens. The rings differ in their model and in their time.
 #define DRAW_RING(function, ringModel, fadeFrame, fadeStep, frames)                                                    \
@@ -242,7 +240,7 @@ void MagicUpdateFlames(void) {
     effect->frame++;
 }
 
-void MagicStartFire(void) {
+void MagicBeginAnimation(void) {
     MagicFireEffect* effect;
     MagicFireEffect* child;
     MagicFireEffect* slots;
@@ -287,9 +285,9 @@ void MagicStartFire(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicStartFire);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0x8E);
 }

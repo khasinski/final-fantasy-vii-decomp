@@ -39,6 +39,8 @@ extern MagicWindEffect g_BattleEffectSlots[];
 extern s16 g_MagicBrightness;
 extern s16 g_MagicFinished;
 extern MagicStrip g_MagicStrips[STRIP_COUNT];
+extern MagicStripColor g_MagicStripColors[STRIP_COLORS];
+extern s16 g_MagicSpiralHeights[SPIRAL_COUNT + 1]; // the last one is not used
 
 void MagicDrawStrips(void);
 void MagicUpdateSpiral(void);

@@ -73,7 +73,6 @@ extern SVECTOR g_MagicCasterPos;
 extern s32 g_MagicRingCount;
 extern SVECTOR g_MagicRingTilts[16];
 extern s32 g_MagicSoundPlayed;
-extern s32* g_MagicPageTask;
 
 static ModelFaceFT3* AddRingFaces(RingWork* work, u8* pool, u16* list) {
     ModelFaceFT3* face = (ModelFaceFT3*)(list + 2);
@@ -382,7 +381,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     MagicRingEffect* slots;
     MagicRingEffect* effect;
 
@@ -397,9 +396,9 @@ void MagicBeginAttack(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = (s32*)&g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicRingCount = 0;

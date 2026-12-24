@@ -82,7 +82,7 @@ void MagicUpdateSmoke(void) {
 }
 
 // Puts the box around the middle of the targets.
-void MagicBeginSmoke(void) {
+void MagicBeginAnimation(void) {
     MagicSmokeEffect* effect = CURRENT_EFFECT;
     s32 half;
 
@@ -100,9 +100,9 @@ void MagicBeginSmoke(void) {
 }
 
 void MagicStart(s32 targets, s32 caster) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
-    BattleEffectRegister(MagicBeginSmoke);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicNextPuff = 0;
     BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(targets), 0xA2);

@@ -150,7 +150,7 @@ void MagicUpdateAttack(void) {
     effect->frame++;
 }
 
-void MagicBeginAttack(void) {
+void MagicBeginAnimation(void) {
     s32 i;
 
     CURRENT_EFFECT->startFrame = EFFECT_DONE;
@@ -177,7 +177,8 @@ void MagicWaitForFlag(void) {
     }
 }
 
-void MagicFlipPage(void) {
+// MagicSelectPage, but it ends with the tornado and not as the last effect.
+void MagicSelectTornadoPage(void) {
     g_MagicPrimBuffer = !g_dbIndex ? g_MagicPages : g_MagicPages + PAGE_SIZE;
     if (g_MagicTornadoFlags < 0) {
         *g_MagicPageTask = EFFECT_DONE;
@@ -186,10 +187,10 @@ void MagicFlipPage(void) {
 
 void MagicStart(s32 targets, s32 caster) {
     g_MagicPages = (u8*)g_MagicTexture;
-    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicFlipPage)];
+    g_MagicPageTask = (s32*)&g_BattleDetachedSlots[BattleDetachedRegister(MagicSelectTornadoPage)];
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     g_BattleEffectSlots[BattleEffectRegister(MagicWaitForFlag)].index = FLAG_HIT;
-    BattleEffectRegister(MagicBeginAttack);
+    BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
     g_MagicCaster = caster;
     g_MagicTornadoFlags = 0;

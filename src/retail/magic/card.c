@@ -4,7 +4,6 @@
 
 void MagicBeginAnimation(void);
 extern u8 g_BattleEffectSlots[][32];
-extern s32* g_MagicPageTask;
 extern s32 g_MagicTargetMask;
 extern s32 g_MagicFirstTarget;
 extern s32 g_MagicCaster;
@@ -15,7 +14,7 @@ void MagicStart(s32 targetMask, s32 caster) {
     s32 i;
     s32 count;
 
-    g_MagicPageTask = (s32*)g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
 #ifndef MAGIC_WEAPON
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
 #endif

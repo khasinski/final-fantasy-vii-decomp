@@ -3,7 +3,7 @@
 #include "confu.h"
 
 // Puts the doll above the caster, on its way to the target.
-void MagicStartDoll(void) {
+void MagicBeginDoll(void) {
     MagicHopEffect* effect;
     SVECTOR head;
     SVECTOR rotation;
@@ -57,12 +57,12 @@ void MagicStartDoll(void) {
 
 // Variant 0 only shows the stars, with the doll above them; any other sends the doll to the target.
 void MagicStartVariant(s32 targetMask, s32 caster, s32 variant) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)].startFrame;
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     if (variant != 0) {
-        BattleEffectRegister(MagicStartDoll);
+        BattleEffectRegister(MagicBeginDoll);
     } else {
-        BattleEffectRegister(MagicStartStars);
+        BattleEffectRegister(MagicBeginStars);
     }
     g_MagicTargets = targetMask;
     g_MagicCaster = caster;

@@ -21,6 +21,7 @@ extern MagicLasbossEffect g_BattleEffectSlots[];
 extern void* g_BattlePrim;
 extern s16 g_MagicTunnelScale;
 extern s16 g_MagicTargets;
+extern s16 g_MagicCameraScript[];
 
 void MagicDrawFlash(void);
 void MagicDrawSpark(void);

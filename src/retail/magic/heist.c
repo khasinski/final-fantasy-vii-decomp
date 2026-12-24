@@ -38,7 +38,6 @@ extern SVECTOR g_MagicVertices[SHAPE_VERTICES]; // of the thief
 extern s32 g_MagicThiefModel[];
 extern s32 g_MagicWingsModel[];
 extern SVECTOR g_MagicShapeChange[SHAPE_VERTICES];
-extern MagicHeistEffect* g_MagicPageTask;
 
 // Circles the target, then flies past the camera.
 void MagicDrawThief(void) {
@@ -302,7 +301,7 @@ void MagicBeginAnimation(void) {
 }
 
 void MagicStart(s32 targets) {
-    g_MagicPageTask = &g_BattleEffectSlots[BattleEffectRegister(MagicSelectPage)];
+    START_PAGE_TASK();
     BattleSetLoadTimToVram(g_MagicTexture, 0, 0, 0);
     BattleEffectRegister(MagicBeginAnimation);
     g_MagicTargets = targets;
