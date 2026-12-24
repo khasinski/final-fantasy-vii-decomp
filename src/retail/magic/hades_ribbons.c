@@ -25,7 +25,7 @@ extern CVECTOR g_MagicRingFarColor;
 #define RING_STAY_FRAMES 6
 #define RING_FADE_FRAMES 10
 
-// A ribbon of light that rises out of the fog, wide in the middle of its life.
+// A ribbon of light that rises from the disc, wide in the middle of its life.
 void MagicUpdateRibbon(void) {
     HadesRibbonEffect* slot = &CURRENT_EFFECT->ribbon;
     HadesDrawCtx* ctx = SCRATCHPAD;
@@ -66,7 +66,7 @@ void MagicUpdateRibbon(void) {
     ApplyMatrixSV(&ctx->mat, &ctx->v[0], &ctx->v[0]);
     ApplyMatrixSV(&ctx->mat, &ctx->v[1], &ctx->v[1]);
     SetRotMatrix(&g_MagicWorldMat);
-    SetTransMatrix(&g_MagicFogWorldMat);
+    SetTransMatrix(&g_MagicDiscWorldMat);
     ctx->farColor = g_MagicRibbonFarColor;
     ctx->color = ctx->shaded = g_MagicRibbonColor;
     i = ring->tail;
@@ -112,7 +112,7 @@ void MagicSpawnRibbons(void) {
         }
         if (slot->frame >= RIBBONS_FIRST_FRAME && slot->frame <= RIBBONS_LAST_FRAME) {
             count = slot->lifetime;
-            if ((s16)(slot->frame % 3) == 0) {
+            if (slot->frame % 3 == 0) {
                 slot->lifetime++;
             }
             if (count > RIBBONS_PER_FRAME) {
@@ -177,7 +177,7 @@ void MagicUpdateLightRing(void) {
     ctx->v[2] = *ring->entries[cur];
     MagicBuildCircleVerts(ctx, &ctx->v[2], LIGHT_RING_SIDES, LIGHT_RING_RADIUS);
     SetRotMatrix(&g_MagicWorldMat);
-    SetTransMatrix(&g_MagicFogWorldMat);
+    SetTransMatrix(&g_MagicDiscWorldMat);
     MagicProjectRingVerts(ctx, LIGHT_RING_SIDES);
     for (i = 1; i <= count; i++) {
         TRAIL_STEP(ring, cur, next);

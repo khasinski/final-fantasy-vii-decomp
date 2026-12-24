@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
+#include "effect_prims.h"
 
 #define DISCS_FRAMES 22
 #define DISC_GROW_FRAMES 2
@@ -34,8 +35,8 @@ void MagicDrawDisc(void) {
     }
     prim = g_MagicPrimBuffer;
     for (i = 0; i < DISC_SIDES; i++) {
-        prim->tag = 6 << 24;
-        *(u32*)&prim->r0 = 0x32FFFFFF;
+        prim->tag = PRIM_LENGTH(6);
+        *(u32*)&prim->r0 = ((PRIM_POLY_G3 | PRIM_TRANS) << 24) | 0xFFFFFF;
         *(u32*)&prim->r1 = 0;
         *(u32*)&prim->r2 = 0;
         prim->x0 = effect->pos.vx;

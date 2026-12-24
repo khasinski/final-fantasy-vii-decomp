@@ -53,7 +53,7 @@ typedef struct {
 } MagicRibbon;
 
 extern MagicHealEffect g_BattleEffectSlots[];
-extern BattleModel* g_MagicCasterModel;
+extern BattleModel* g_MagicCasterModel; // set, but nothing reads it
 extern SVECTOR* g_MagicCasterPos;
 extern s32 g_MagicTargets;
 extern MagicRibbon g_MagicRibbons[RIBBON_COUNT];
@@ -178,8 +178,8 @@ void MagicDrawShine(void) {
 // towards its head. It grows to its full length at first and shrinks at the end.
 void MagicDrawRibbon(MagicRibbon* ribbon) {
     SVECTOR v0, v1, v2, v3;
-    s32 p;
-    s32 flag;
+    long p;
+    long flag;
     POLY_G4* prim;
     s32 width;
     s32 color;
@@ -218,12 +218,12 @@ void MagicDrawRibbon(MagicRibbon* ribbon) {
         v2.vz = v3.vz = ribbon->trail[pos].vz;
         prim = g_MagicPrimBuffer;
         otz = RotAverage4(&v0, &v1, &v2, &v3, (long*)&prim->x0, (long*)&prim->x1, (long*)&prim->x2, (long*)&prim->x3,
-                          (long*)&p, (long*)&flag);
+                          &p, &flag);
         if (otz > 0) {
-            *(s32*)&prim->r0 = *(s32*)&prim->r1 = color;
+            PRIM_WORD(prim->r0) = PRIM_WORD(prim->r1) = color;
             color += 0x101010;
             prim->tag = PRIM_LENGTH(8);
-            *(s32*)&prim->r2 = *(s32*)&prim->r3 = color;
+            PRIM_WORD(prim->r2) = PRIM_WORD(prim->r3) = color;
             AddPrim(&g_cDb->ot[otz >> 2], prim);
             g_MagicPrimBuffer = prim + 1;
         }

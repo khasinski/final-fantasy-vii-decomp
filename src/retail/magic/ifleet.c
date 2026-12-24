@@ -61,12 +61,11 @@ extern SVECTOR g_MagicChargeVertices[CHARGE_VERTICES]; // of the model
 #define STRIP_COUNT (LEFT_STRIPS + RIGHT_TOP_STRIPS + RIGHT_BOTTOM_STRIPS)
 #define FADE_LENGTH 5
 
-
 extern POLY_FT4* g_MagicStripBuffer; // two pages of STRIP_COUNT
 extern RECT g_MagicHeatTextureRect;
 extern MagicMovePrim g_MagicScreenMoves[2][3];
 extern POLY_FT4* g_MagicStrip;
-extern POLY_FT4 g_MagicHeatVeil[2];
+extern POLY_FT4 g_MagicHeatVeil[2]; // adds black to the picture, so it changes nothing
 
 typedef struct {
     VECTOR pos;
@@ -132,7 +131,7 @@ extern SVECTOR g_MagicSmokeVelocities[SMOKE_COUNT];
 extern SVECTOR g_MagicMouthOffset;
 extern IfleetMouthWork* g_MagicMouthWork;
 
-// A yellow spark that slows down.
+// A spark between red and yellow that slows down.
 void MagicDrawSpark(void) {
     TILE* prim = g_BattlePrim;
     IfleetEffect* effect = CURRENT_EFFECT;
@@ -415,7 +414,7 @@ void MagicDrawFlame(void) {
     CompMatrix(&g_MagicView, &g_MagicFlameMat, SCRATCH_MATRIX);
     SetRotMatrix(SCRATCH_MATRIX);
     SetTransMatrix(SCRATCH_MATRIX);
-    g_MagicFlameDesc.frames = g_MagicFlameAnims[(s16)(effect->frame % FLAME_FRAMES)];
+    g_MagicFlameDesc.frames = g_MagicFlameAnims[effect->frame % FLAME_FRAMES];
     g_BattlePrim = BattleSpriteAnimAdd(&g_MagicFlameDesc, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         effect->frame++;

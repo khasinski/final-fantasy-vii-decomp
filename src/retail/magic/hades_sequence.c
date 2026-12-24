@@ -11,7 +11,7 @@ void MagicFadeStageOut(void);
 void MagicFadeStageIn(void);
 void MagicSpawnFires(void);
 void MagicSpawnWaves(void);
-void MagicSpawnMist(void);
+void MagicSpawnDisc(void);
 void MagicSpawnPillars(void);
 void MagicSpawnPot(void);
 void MagicSpawnRibbons(void);
@@ -46,7 +46,7 @@ void MagicUpdateSequence(void) {
         } else if ((frame -= 40) < 10) {
         } else if ((frame -= 10) < 60) {
             if (frame == 0) {
-                BattleEffectRegister(MagicSpawnMist);
+                BattleEffectRegister(MagicSpawnDisc);
             }
         } else if ((frame -= 60) < 60) {
             if (frame == 0) {
@@ -124,7 +124,7 @@ void MagicInitScene(void) {
     rot.vx = 0;
     rot.vy = 100;
     rot.vz = 0;
-    RotMatrixYXZ(&rot, &g_MagicFogMat);
+    RotMatrixYXZ(&rot, &g_MagicDiscMat);
     clut = &CLUT_ROW(SMOKE_CLUT)[1];
     for (i = 0; i < HADES_SMOKE_PALETTES; i++) {
         color = *clut++;

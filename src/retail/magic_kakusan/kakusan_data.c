@@ -115,7 +115,8 @@ SpriteRenderDesc g_MagicGlow = {(SpriteAnim*)&s_GlowAnim, {128, 128, 128, SPRITE
 s32 g_MagicGlowLevel = 8;
 SpriteRenderDesc g_MagicRay = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
 VECTOR g_MagicRayScale = {0x1000, 0x1000, 0x1000};
-// The pictures of a ray by its age
+// The pictures of a ray by its age. They count from 1, so the first picture is never seen, and the last
+// number is past the end: it falls on the mark of the next animation, which draws nothing.
 static s16 s_LongRaySteps[20] = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 13, 14, 15, 16};
 static s16 s_ShortRaySteps[12] = {1, 2, 3, 4, 5, 6, 7, 8, 5, 6, 7, 8};
 s16* g_MagicRaySteps[2] = {s_LongRaySteps, s_ShortRaySteps};

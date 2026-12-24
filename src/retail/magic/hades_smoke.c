@@ -180,7 +180,7 @@ void MagicSpawnBursts(void) {
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->smoke;
-        if (slot->frame >= 2 && (s16)(slot->frame % 6) == 2) {
+        if (slot->frame >= 2 && slot->frame % 6 == 2) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBurst)].smoke;
             child->angle = 0;
             child->height = child->heightStep = 0x400;

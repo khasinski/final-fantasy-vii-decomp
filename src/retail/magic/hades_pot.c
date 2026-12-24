@@ -6,7 +6,7 @@
 extern s32 g_MagicPotModel[];
 extern s32 g_MagicBrewModel[];
 
-// The cauldron that swings over the scene while the ingredients go in.
+// The cauldron that swings over the scene with four fires around it.
 void MagicDrawPot(void) {
     SVECTOR rot;
     SVECTOR pivot;
@@ -63,7 +63,7 @@ void MagicDrawPot(void) {
     }
 }
 
-// The cauldron and the four fires over it.
+// The cauldron and the four fires around it.
 void MagicSpawnPot(void) {
     HadesPotEffect* slot;
     HadesEffect* child;
@@ -76,7 +76,7 @@ void MagicSpawnPot(void) {
             child->pot.tilt = 200;
             child->pot.phase = 64;
             for (i = 0; i < FIRE_COUNT; i++) {
-                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateIngredient)];
+                child = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdatePotFire)];
                 child->fire.sideA = rand() % 2;
                 child->fire.sideB = child->fire.sideA ^ 1;
                 child->fire.variant = rand() % FIRE_CYCLE;

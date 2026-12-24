@@ -6,7 +6,8 @@ extern CVECTOR g_MagicStageFarColor;
 #define FADE_FRAMES 7
 #define FADE_STEP 0x180
 
-void MagicHoldTargetMask(void) {
+// Nothing starts it. It keeps setting the engine's counter to the same number.
+void MagicSetTriangleCount(void) {
     EffectSlot* slot;
 
     g_BattleTrianglesTested = 0x140;
@@ -40,7 +41,7 @@ void MagicFadeStageOut(void) {
 void MagicFadeStageIn(void) {
     EffectSlot* slot;
 
-    CompMatrix(&g_BattleWorldView, &g_MagicStageMat, &g_MagicWorldMat);
+    CompMatrix(&g_BattleWorldView.m, &g_MagicStageMat, &g_MagicWorldMat);
     CompMatrix(&g_MagicWorldMat, &g_MagicCauldronMat, &g_MagicCauldronWorldMat);
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->base;

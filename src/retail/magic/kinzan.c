@@ -54,7 +54,7 @@ void MagicDrawCoin(void) {
     rotation.vz = effect->angle;
 #else
     rotation.vx = effect->angle;
-    rotation.vy = effect->angle >> 1;
+    rotation.vy = effect->angle >> 1; // the original forgets vz
 #endif
     SetRotMatrix(&g_BattleWorldView.m);
     SetTransMatrix(&g_BattleWorldView.m);

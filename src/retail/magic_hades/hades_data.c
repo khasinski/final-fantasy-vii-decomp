@@ -10,7 +10,7 @@ extern SpriteAnim g_HadesFireAnim;
 extern SpriteAnim g_MagicFlowFrames;
 
 MATRIX g_MagicStageMat = {0};
-MATRIX g_MagicFogMat = {0};
+MATRIX g_MagicDiscMat = {0};
 SVECTOR g_MagicStageRot = {0, 0, 0};
 s32 g_MagicSmokeColors[16] = {
     COLOR_WORD(112, 32, 64, SPRITE_POLY_TRANS),
@@ -127,11 +127,11 @@ s32 g_MagicPillarX[PILLAR_COUNT] = {2800, -2800, 2800, -2800};
 s32 g_MagicPillarZ[PILLAR_COUNT] = {2800, -2800, -2800, 2800};
 s32 g_MagicPillarStarts[PILLAR_COUNT] = {2, 10, 16, 20};
 s32 g_MagicPillarDepths[PILLAR_COUNT] = {4000, 3700, 3700, 3800};
-s32 g_MagicIngredientX[FIRE_COUNT] = {0, 0, 880, -880};
-s32 g_MagicIngredientZ[FIRE_COUNT] = {-880, 880, 0, 0};
-s32 g_MagicIngredientPulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
-SpriteRenderDesc g_MagicIngredientSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
-MATRIX g_MagicIngredientMat = {0};
+s32 g_MagicPotFireX[FIRE_COUNT] = {0, 0, 880, -880};
+s32 g_MagicPotFireZ[FIRE_COUNT] = {-880, 880, 0, 0};
+s32 g_MagicPotFirePulses[FIRE_COUNT] = {0x400, 0x400, 0x400, 0x400};
+SpriteRenderDesc g_MagicPotFireSprite = {&g_HadesFireAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
+MATRIX g_MagicPotFireMat = {0};
 s32 g_MagicRibbonColor = COLOR_WORD(104, 104, 104, 0);
 s32 g_MagicRibbonFarColor = COLOR_WORD(2, 2, 48, 0);
 CVECTOR g_MagicRingBaseColor = {255, 255, 255, 0};

@@ -131,7 +131,7 @@ void MagicUpdateHitGlows(void) {
 
     if (!g_BattlePaused) {
         slot = &CURRENT_EFFECT->hit;
-        if ((s16)(slot->frame % GLOW_INTERVAL) == 0) {
+        if (slot->frame % GLOW_INTERVAL == 0) {
             child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawHitGlow)].hit;
             child->pos = slot->pos;
             child->pos.vy += rand() % slot->scale - (slot->scale >> 1);

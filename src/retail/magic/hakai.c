@@ -17,7 +17,7 @@ typedef struct {
     s16 scale;
     s16 pad1A;
     s16 target;
-    s16 caster;
+    s16 caster; // set, but nothing reads it
 } MagicBurstEffect;
 
 #define BURST_SPAWN_FRAMES 22

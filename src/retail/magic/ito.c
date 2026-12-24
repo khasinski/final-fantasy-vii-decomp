@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "ito.h"
+#include "effect_prims.h"
 
 #define SPIT_FRAMES 10
 #define LINES_FADE 32 // the frame in which the lines begin to fade
@@ -61,7 +62,7 @@ void MagicDrawLines(u32 level) {
         if (g_MagicLines[i].used != 0) {
             line = g_MagicPrimBuffer;
             SetLineF2(line);
-            line->code = 0x42; // LINE_F2, semi-transparent
+            line->code = PRIM_LINE_F2 | PRIM_TRANS;
             RotTransPers(&g_MagicLines[i].from, (long*)&line->x0, &p, &flag);
             otz = RotTransPers(&g_MagicLines[i].to, (long*)&line->x1, &p, &flag);
             if (otz > 0) {

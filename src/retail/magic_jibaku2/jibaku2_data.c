@@ -82,7 +82,6 @@ static SPRITE_ANIM(8) s_SmokeAnim = {
 };
 
 SpriteRenderDesc g_MagicBurst = {0, {128, 128, 128, SPRITE_POLY}};
-// The code uses the first 6.
 SpriteAnim* g_MagicBurstFrames[7] = {
     (SpriteAnim*)&s_BurstAnim0,
     (SpriteAnim*)&s_BurstAnim1,

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "gospel.h"
+#include "effect_prims.h"
 
 extern MATRIX g_MagicSplashPlace;
 extern MATRIX* g_MagicSplashMatrix;
@@ -9,7 +10,7 @@ extern SpriteAnim g_MagicSplashFrames;
 #define GROW_FRAMES 22
 #define RAIN_FRAMES 18
 #define STOP_FRAMES 20
-#define G2_CODE (0x52 << 24)
+#define G2_CODE ((PRIM_LINE_G2 | PRIM_TRANS) << 24)
 
 typedef struct {
     SVECTOR next;
@@ -59,7 +60,7 @@ void MagicDrawDrop(MagicParticle* drop) {
         RotTransPers3(&drop->pos, &g_MagicDropWork->next, &g_MagicDropWork->next, (long*)&prim->x0, (long*)&prim->x1,
                       (long*)&prim->x1, &g_MagicDropWork->p, &g_MagicDropWork->flag);
     if (!(g_MagicDropWork->flag & GTE_CLIP_FLAGS)) {
-        prim->tag = 4 << 24;
+        prim->tag = PRIM_LENGTH(4);
         *(s32*)&prim->r0 = G2_CODE | 0x202020;
         *(s32*)&prim->r1 = 0x606060;
         AddPrim(&g_cDb->ot[g_MagicDropWork->otz >> 2], prim);

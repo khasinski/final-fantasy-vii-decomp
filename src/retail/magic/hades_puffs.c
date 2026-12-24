@@ -11,7 +11,7 @@
 #define PUFF_END 72       // of the effect, in frames
 #define PUFF_SPAWN_END 54 // no new ones after that
 #define PUFF_MAX 24       // new ones in one frame
-#define PUFF_RADIUS (rand() % 240 + g_MagicFogRadius)
+#define PUFF_RADIUS (rand() % 240 + g_MagicDiscRadius)
 #define PUFF_HEIGHT 40
 #define PUFF_SPEED (rand() % 95 + 190)
 #define PUFF_SCALE (rand() % 0xD00 + 0x600)
