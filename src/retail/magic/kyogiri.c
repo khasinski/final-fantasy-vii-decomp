@@ -5,6 +5,7 @@ extern SpriteAnim g_MagicFirstCut;
 extern SpriteAnim g_MagicSecondCut;
 extern SpriteAnim g_MagicThirdCut;
 
+// One of the pictures a cut leaves when it bursts: the later ones are larger, turned further and gone sooner.
 void MagicDrawFlash(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     SpriteRenderDesc sprite;
@@ -32,7 +33,8 @@ void MagicDrawFlash(void) {
     }
 }
 
-// The three cuts stay on the target until the last is made and burst together.
+// A cut comes down on the target from four times its size. The three stay there, as the character for "kyo", and burst
+// together.
 void MagicDrawCut(void) {
     MagicSlashEffect* effect = CURRENT_EFFECT;
     MagicSlashEffect* flash;
@@ -47,6 +49,7 @@ void MagicDrawCut(void) {
     if (effect->frame < 4) {
         sprite.color.r = sprite.color.g = sprite.color.b = effect->frame * 32;
         sprite.color.cd = PRIM_POLY_FT4 | PRIM_TRANS;
+        // the cast is needed by the compiler
         BattleSetBillboardMatrix(&effect->pos, (s16)(-(effect->frame * 0x3000) / 4 + 0x4000), effect->depth);
         g_MagicPrimBuffer = BattleSpriteAnimAdd(&sprite, g_cDb->ot, 12, g_MagicPrimBuffer);
     } else {

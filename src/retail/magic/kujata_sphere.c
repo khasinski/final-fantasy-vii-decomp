@@ -1,7 +1,9 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-void MagicDrawSphere(void) {
+// A dome over the place of the summon that grows for 30 frames, fading in the last 10: two copies that turn against
+// each other, and a ring that widens upwards from its rim.
+void MagicDrawDome(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 t;
@@ -31,39 +33,39 @@ void MagicDrawSphere(void) {
         scale = (MagicEaseCamera((frame << 12) / 30, 0x2FF) * 0x1400) >> 12;
     } else {
         frame -= 30;
-        if (frame < 0) { // dead 0-frame hold phase kept for matching
+        if (frame < 0) { // this phase, in which it would keep its size, has a length of 0 frames
             scale = 0x1400;
         }
     }
 
     SetFarColor(0, 0, 0);
-    g_MagicBoltSpread = scale;
-    g_MagicSphereWork->scale.vx = g_MagicSphereWork->scale.vy = g_MagicSphereWork->scale.vz = scale;
+    g_MagicDomeScale = scale;
+    g_MagicDomeWork->scale.vx = g_MagicDomeWork->scale.vy = g_MagicDomeWork->scale.vz = scale;
 
-    CompMatrix(&g_MagicView, &g_MagicSphereMatA, &g_MagicSphereWork->matrix);
-    ScaleMatrix(&g_MagicSphereWork->matrix, &g_MagicSphereWork->scale);
-    g_MagicSphereModel.color = fade;
-    SetRotMatrix(&g_MagicSphereWork->matrix);
-    SetTransMatrix(&g_MagicSphereWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSphereModel, g_cDb->ot, 12, g_BattlePrim);
+    CompMatrix(&g_MagicView, &g_MagicDomeMatA, &g_MagicDomeWork->matrix);
+    ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
+    g_MagicDomeModel.color = fade;
+    SetRotMatrix(&g_MagicDomeWork->matrix);
+    SetTransMatrix(&g_MagicDomeWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
 
-    CompMatrix(&g_MagicView, &g_MagicSphereMatB, &g_MagicSphereWork->matrix);
-    ScaleMatrix(&g_MagicSphereWork->matrix, &g_MagicSphereWork->scale);
-    g_MagicSphereModel.color = fade / 2 + 0x800;
-    SetRotMatrix(&g_MagicSphereWork->matrix);
-    SetTransMatrix(&g_MagicSphereWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSphereModel, g_cDb->ot, 12, g_BattlePrim);
+    CompMatrix(&g_MagicView, &g_MagicDomeMatB, &g_MagicDomeWork->matrix);
+    ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
+    g_MagicDomeModel.color = fade / 2 + 0x800;
+    SetRotMatrix(&g_MagicDomeWork->matrix);
+    SetTransMatrix(&g_MagicDomeWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeModel, g_cDb->ot, 12, g_BattlePrim);
 
-    CompMatrix(&g_MagicView, &g_MagicSphereCoreMat, &g_MagicSphereWork->matrix);
-    ScaleMatrix(&g_MagicSphereWork->matrix, &g_MagicSphereWork->scale);
-    g_MagicSphereCoreModel.color = fade;
-    SetRotMatrix(&g_MagicSphereWork->matrix);
-    SetTransMatrix(&g_MagicSphereWork->matrix);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicSphereCoreModel, g_cDb->ot, 12, g_BattlePrim);
+    CompMatrix(&g_MagicView, &g_MagicDomeRingMat, &g_MagicDomeWork->matrix);
+    ScaleMatrix(&g_MagicDomeWork->matrix, &g_MagicDomeWork->scale);
+    g_MagicDomeRingModel.color = fade;
+    SetRotMatrix(&g_MagicDomeWork->matrix);
+    SetTransMatrix(&g_MagicDomeWork->matrix);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicDomeRingModel, g_cDb->ot, 12, g_BattlePrim);
 
     if (!g_BattlePaused) {
-        RotMatrixY(0x40, &g_MagicSphereMatA);
-        RotMatrixY(-0x40, &g_MagicSphereMatB);
+        RotMatrixY(0x40, &g_MagicDomeMatA);
+        RotMatrixY(-0x40, &g_MagicDomeMatB);
         slot->frame++;
     }
 }

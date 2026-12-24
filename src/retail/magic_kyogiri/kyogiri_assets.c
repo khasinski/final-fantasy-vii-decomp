@@ -3,8 +3,8 @@
 #include <libgte.h>
 #include "common.h"
 
-s32 g_MagicData[] = {
-#include "magic_kyogiri/g_MagicData.inc"
+s32 g_MagicEntryData[] = {
+#include "magic_kyogiri/g_MagicEntryData.inc"
 };
 
 u_long g_MagicTexture[] = {

@@ -1,7 +1,8 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
-void MagicDrawBoltFlash(void) {
+// A flash of light between the pillars of fire.
+void MagicDrawFireFlash(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
     s32 scale;
@@ -10,13 +11,13 @@ void MagicDrawBoltFlash(void) {
     if (frame < 2) {
         t = (frame << 12) / 2;
         scale = (slot->scale * t) >> 12;
-        g_MagicBoltFlashModel.color = 0;
+        g_MagicFireFlashModel.color = 0;
     } else {
         frame -= 2;
         if (frame < 4) {
             t = (frame << 12) / 4;
             scale = slot->scale;
-            g_MagicBoltFlashModel.color = t;
+            g_MagicFireFlashModel.color = t;
         } else {
             slot->state = EFFECT_DONE;
             return;
@@ -25,13 +26,13 @@ void MagicDrawBoltFlash(void) {
 
     MagicSetSpriteMatrix(&slot->pos, (s16)scale, 0);
     SetFarColor(0, 0, 0);
-    g_BattlePrim = BattleModelAddPrims(&g_MagicBoltFlashModel, g_cDb->ot, 12, g_BattlePrim);
+    g_BattlePrim = BattleModelAddPrims(&g_MagicFireFlashModel, g_cDb->ot, 12, g_BattlePrim);
     if (!g_BattlePaused) {
         slot->frame++;
     }
 }
 
-void MagicSpawnBoltFlashes(void) {
+void MagicSpawnFireFlashes(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     KujataEffect* child;
     s32 angle;
@@ -39,7 +40,7 @@ void MagicSpawnBoltFlashes(void) {
 
     if (!g_BattlePaused) {
         if ((slot->frame & 1) == 0) {
-            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawBoltFlash)];
+            child = &g_BattleEffectSlots[BattleEffectRegister(MagicDrawFireFlash)];
             angle = rand() & 0xFFF;
             radius = rand() % 1000 + 500;
             child->pos.vx = (radius * rsin(angle)) >> 12;

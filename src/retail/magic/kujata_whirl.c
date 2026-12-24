@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kujata.h"
 
+// A bowl without a bottom that turns. It grows and fades in for 10 frames and fades out in the last 10 of 40.
 void MagicDrawWhirl(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;

@@ -23,13 +23,12 @@ extern SpriteAnim g_KujataSmokeAnim13;
 extern SpriteAnim g_KujataSmokeAnim14;
 extern SpriteAnim g_KujataSmokeAnim15;
 extern s32 g_KujataFlashModel[];
-extern s32 g_KujataIceShardModel[];
+extern s32 g_KujataIceRayModel[];
 extern s32 g_KujataWhirlModel[];
 extern s32 g_KujataPillarModel[];
-extern s32 g_KujataSphereModel[];
-extern s32 g_KujataSphereCoreModel[];
-extern s32 g_KujataBoltModel[];
-extern u8 g_KujataTexture[];
+extern s32 g_KujataDomeModel[];
+extern s32 g_KujataDomeRingModel[];
+extern s32 g_KujataRayModel[];
 
 SpriteAnim* g_MagicSmokeFrames[KUJATA_SMOKE_FRAMES] = {
     &g_KujataSmokeAnim0,
@@ -51,18 +50,18 @@ SpriteAnim* g_MagicSmokeFrames[KUJATA_SMOKE_FRAMES] = {
 };
 MATRIX g_MagicPlace = {0};
 SVECTOR g_MagicPlaceAngle = {0, 0, 0};
-ModelRenderDesc g_MagicIceRingModel = {g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-MATRIX g_MagicIceRingBase = {IDENTITY_ROTATION, {0, 0, 0}};
+ModelRenderDesc g_MagicCrystalModel = {g_MagicCrystalData, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
+MATRIX g_MagicCrystalBase = {IDENTITY_ROTATION, {0, 0, 0}};
 MATRIX g_MagicSpriteMatrix = {0};
 SpriteRenderDesc g_MagicShardGlint = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicStageModel = {NULL, MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
-ModelRenderDesc g_MagicPitModel = {
+ModelRenderDesc g_MagicShadowModel = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
 TILE g_MagicClearTile = {PRIM_LENGTH(3), 0, 0, 0, PRIM_TILE, 0, 0, 0, 0};
-MATRIX g_MagicPitMat = {{{0x4000, 0, 0}, {0, 0, 0}, {0, 0, 0x6000}}, {0, 0, 0}};
+MATRIX g_MagicShadowMat = {{{0x4000, 0, 0}, {0, 0, 0}, {0, 0, 0x6000}}, {0, 0, 0}};
 // not used
-POLY_FT4 g_MagicUnusedPitQuad = {
+POLY_FT4 g_MagicUnusedMaskQuad = {
     PRIM_LENGTH(9), 128, 128, 128, PRIM_POLY_FT4 | PRIM_TRANS,
     64, 64, 127, 243, 0,
     192, 64, 127, 243, TPAGE(2, 1, 0, 256),
@@ -183,8 +182,8 @@ s16 g_MagicCamScriptA[] = {
     CAM_HOLD(CAM_EYE, 30),
     CAM_END,
 };
-s32 g_MagicMeteorNodeCount = 0;
-s32 g_MagicMeteorSwayCount = 0;
+s32 g_MagicLightningNodeCount = 0;
+s32 g_MagicLightningSwayCount = 0;
 SpriteRenderDesc g_MagicSparkDesc = {
     &g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}, SPRITE_CLUT_BIAS, 20 << 6,
 };
@@ -193,9 +192,9 @@ SpriteRenderDesc g_MagicUnusedSpark = {
     &g_MagicSparkFrames, {128, 128, 128, SPRITE_POLY_TRANS}, SPRITE_CLUT_BIAS, 20 << 6,
 };
 // not used
-s32 g_MagicUnusedMeteor = 0;
-// The corners of the sprites of the trails
-KujataQuadUv g_MagicMeteorUv[32] = {
+s32 g_MagicUnusedLightning = 0;
+// The corners of the pictures of the lightning
+KujataQuadUv g_MagicLightningUv[32] = {
     {UV(0, 0), UV(63, 0), UV(0, 63), UV(63, 63)},
     {UV(64, 0), UV(127, 0), UV(64, 63), UV(127, 63)},
     {UV(128, 0), UV(191, 0), UV(128, 63), UV(191, 63)},
@@ -229,8 +228,8 @@ KujataQuadUv g_MagicMeteorUv[32] = {
     {UV(128, 64), UV(191, 64), UV(128, 127), UV(191, 127)},
     {UV(192, 64), UV(255, 64), UV(192, 127), UV(255, 127)},
 };
-KujataQuadWork* g_MagicMeteorQuad = (KujataQuadWork*)getScratchAddr(0);
-KujataTurnWork* g_MagicMeteorTurn = (KujataTurnWork*)getScratchAddr(0);
+KujataQuadWork* g_MagicLightningQuad = (KujataQuadWork*)getScratchAddr(0);
+KujataTurnWork* g_MagicLightningTurn = (KujataTurnWork*)getScratchAddr(0);
 u16 g_MagicShardUvBase[4][3] = {
     {UV(0, 0), UV(63, 0), UV(32, 32)},
     {UV(0, 63), UV(0, 0), UV(32, 32)},
@@ -244,15 +243,15 @@ ModelRenderDesc g_MagicFlashModel = {
 MATRIX g_MagicFlashMat = {{{0, 0, 0}, {0, 0, 0}, {0, 0, 0}}, {0, 0, 0x200}};
 KujataNormalWork* g_MagicNormalWork = (KujataNormalWork*)getScratchAddr(0);
 KujataCrystalWork* g_MagicCrystalWork = (KujataCrystalWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicIceShardModel = {
-    g_KujataIceShardModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicIceRayModel = {
+    g_KujataIceRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ScaleWork* g_MagicIceShardWork = (ScaleWork*)getScratchAddr(0);
+ScaleWork* g_MagicIceRayWork = (ScaleWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicIceBurstModel = {
     g_KujataFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-SpriteRenderDesc g_MagicIceRingSprite = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};
-KujataRingWork* g_MagicRingWork = (KujataRingWork*)getScratchAddr(0);
+SpriteRenderDesc g_MagicGatheringGlint = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};
+KujataGlintWork* g_MagicGlintWork = (KujataGlintWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicWhirlModel = {
     g_KujataWhirlModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -267,24 +266,24 @@ s32 g_MagicUnusedSmoke = 0;
 KujataSmokeWork* g_MagicSmokeWork = (KujataSmokeWork*)getScratchAddr(0);
 SpriteRenderDesc g_MagicFlame = {&g_KujataSmokeAnim0, {128, 128, 128, SPRITE_POLY_TRANS}};
 KujataFlameWork* g_MagicFlameWork = (KujataFlameWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicSphereModel = {
-    g_KujataSphereModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicDomeModel = {
+    g_KujataDomeModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ModelRenderDesc g_MagicSphereCoreModel = {
-    g_KujataSphereCoreModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+ModelRenderDesc g_MagicDomeRingModel = {
+    g_KujataDomeRingModel, MODEL_SEMI_TRANS | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicSphereMatA = {IDENTITY_ROTATION, {0, 0, KUJATA_SCENE_Z}};
-MATRIX g_MagicSphereMatB = {IDENTITY_ROTATION, {0, 0, KUJATA_SCENE_Z}};
-MATRIX g_MagicSphereCoreMat = {IDENTITY_ROTATION, {0, 0, KUJATA_SCENE_Z}};
-ScaleWork* g_MagicSphereWork = (ScaleWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicBoltModel = {
-    g_KujataBoltModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
+MATRIX g_MagicDomeMatA = {IDENTITY_ROTATION, {0, 0, KUJATA_SUMMON_Z}};
+MATRIX g_MagicDomeMatB = {IDENTITY_ROTATION, {0, 0, KUJATA_SUMMON_Z}};
+MATRIX g_MagicDomeRingMat = {IDENTITY_ROTATION, {0, 0, KUJATA_SUMMON_Z}};
+ScaleWork* g_MagicDomeWork = (ScaleWork*)getScratchAddr(0);
+ModelRenderDesc g_MagicRayModel = {
+    g_KujataRayModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-ScaleWork* g_MagicBoltWork = (ScaleWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicBoltFlashModel = {
+ScaleWork* g_MagicRayWork = (ScaleWork*)getScratchAddr(0);
+ModelRenderDesc g_MagicFireFlashModel = {
     g_KujataFlashModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-KujataWaveGrid* g_MagicWaveGrid = (KujataWaveGrid*)g_KujataTexture; // reuses TIM buffer after VRAM upload
+KujataWaveGrid* g_MagicWaveGrid = (KujataWaveGrid*)g_MagicTimData; // reuses TIM buffer after VRAM upload
 MATRIX g_MagicWaveBaseMat = {{{0x400, 0, 0}, {0, 0, -0x400}, {0, 0x400, 0}}, {0, -1250, 0x3000}};
 MATRIX g_MagicWaveMat = {IDENTITY_ROTATION, {0, 0, 0}};
 RECT g_MagicWaveRect = {768, 0, 256, 256};
@@ -292,13 +291,13 @@ s32 g_MagicWaveQuadPage = 0;
 CVECTOR g_MagicWaveColor = {128, 128, 128, 0};
 ProjectWork* g_MagicWaveWork = (ProjectWork*)getScratchAddr(0);
 KujataFloatWork* g_MagicFloatWork = (KujataFloatWork*)getScratchAddr(0);
-ModelRenderDesc g_MagicBodyModel = {
+ModelRenderDesc g_MagicSummonShadowModel = {
     g_BattleShadowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 2, 0, 0), 0,
 };
-MATRIX g_MagicBodyMat = {{{0x4000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x6000}}, {0, 0, KUJATA_SCENE_Z}};
-MATRIX* g_MagicBodyWork = (MATRIX*)getScratchAddr(0);
+MATRIX g_MagicSummonShadowMat = {{{0x4000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x6000}}, {0, 0, KUJATA_SUMMON_Z}};
+MATRIX* g_MagicSummonShadowWork = (MATRIX*)getScratchAddr(0);
 CVECTOR g_MagicStageColors[3] = {{0, 48, 128, 0}, {128, 0, 0, 0}, {0, 0, 0, 0}};
-SVECTOR g_MagicBodyStart = {0, 0, KUJATA_SCENE_Z};
+SVECTOR g_MagicBodyStart = {0, 0, KUJATA_SUMMON_Z};
 KujataBodyStartWork* g_MagicBodyStartWork = (KujataBodyStartWork*)getScratchAddr(0);
 // not used
 char g_MagicUnusedTimPath[] = "j:/data/kujata/kujata2.tim";

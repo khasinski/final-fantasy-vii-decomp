@@ -45,13 +45,13 @@ void MagicInitWaveGrid(void) {
         if (i < KUJATA_WAVE_RINGS) {
             radius = i * KUJATA_WAVE_RING_WIDTH;
         } else {
-            radius = 12192; // the edge lies a little further in
+            radius = 12192; // a ring is 4 texels wide, and the last texel is 127 instead of 128
         }
         for (j = 0; j < KUJATA_WAVE_SECTORS; j++) {
             angle = j << 8;
             g_MagicWaveGrid->verts[i][j].vx = (radius * rsin(angle)) >> 12;
             g_MagicWaveGrid->verts[i][j].vy = 0;
-            g_MagicWaveGrid->verts[i][j].vz = ((-radius * rcos(angle)) >> 12) + KUJATA_SCENE_Z;
+            g_MagicWaveGrid->verts[i][j].vz = ((-radius * rcos(angle)) >> 12) + KUJATA_SUMMON_Z;
         }
     }
 }
@@ -75,7 +75,7 @@ void MagicShiftWaveGrid(s32 height) {
 #define WAVE_FRAMES 30
 #define FLOAT_FRAMES (WAVE_DELAY + WAVE_FRAMES + KUJATA_WAVE_RINGS)
 
-// A wave runs through the ground and then leaves it, ring by ring.
+// Five waves, each lower than the one before, run outwards through the ground and leave it ring by ring.
 void MagicUpdateWave(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     s32 frame = slot->frame;
@@ -138,7 +138,8 @@ void MagicUpdateWave(void) {
     }
 }
 
-// Lifts a unit with the ground below it. state holds the unit, pos.vy its height and pos.vx its flags.
+// Lifts a unit with the ground below it. A bug of the original: the height of the ground replaces that of the unit, so
+// one in the air comes down to it until the end. state holds the unit, pos.vy its height and pos.vx its flags.
 void MagicFloatOnWave(void) {
     KujataEffect* slot = CURRENT_EFFECT;
     BattleModel* model = &g_BattleModels[slot->state];
@@ -152,7 +153,7 @@ void MagicFloatOnWave(void) {
             slot->pos.vx = model->specialFlags;
         }
         g_MagicFloatWork->center.vx = g_MagicFloatWork->center.vy = 0;
-        g_MagicFloatWork->center.vz = KUJATA_SCENE_Z;
+        g_MagicFloatWork->center.vz = KUJATA_SUMMON_Z;
         ApplyMatrixSV(&g_MagicPlace, &g_MagicFloatWork->center, &g_MagicFloatWork->center);
         g_MagicFloatWork->offset.vx = model->rootTrans.vx - (g_MagicFloatWork->center.vx + g_MagicPlace.t[0]);
         g_MagicFloatWork->offset.vy = 0;
