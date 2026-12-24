@@ -53,7 +53,7 @@ void MagicUpdateAttack(void) {
                 offset.vy = (rsin(angle) * 200) >> 12;
                 offset.vz = 0;
                 rotation.vx = rotation.vz = 0;
-                child->kind = rotation.vy = (i * 0x1000) >> 4;
+                child->kind = rotation.vy = (i * 0x1000) >> 4; // a sixteenth of a turn each: they fill three quarters
                 RotMatrixYXZ(&rotation, &matrix);
                 matrix.t[0] = matrix.t[1] = matrix.t[2] = 0;
                 SetRotMatrix(&matrix);

@@ -8,7 +8,6 @@
 #define ATTACK_FRAMES 50
 
 extern s16 g_MagicTurn;
-extern MagicThreadLine g_MagicLines[LINE_COUNT];
 extern u_long g_MagicTexture2[];
 
 void MagicGetThreadEnd(MagicThreadEffect* thread, SVECTOR* pos) {

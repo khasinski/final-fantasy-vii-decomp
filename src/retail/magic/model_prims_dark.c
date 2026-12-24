@@ -8,7 +8,7 @@
 #define MODEL_DARKEN 0xE1000240 // draw mode: subtract
 #define MODEL_LIGHTEN 0xE1000220 // draw mode: add, as everything else expects
 #define SET_DRAW_MODE(mode, value)                                                                                     \
-    (mode)->tag = 2 << 24;                                                                                             \
+    (mode)->tag = PRIM_LENGTH(2);                                                                                      \
     (mode)->code[0] = (value);                                                                                         \
     (mode)->code[1] = 0
 
@@ -48,7 +48,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
             gte_stopz(&opz);
             if (opz > 0) {
                 gte_avsz3();
-                prim.ft3->tag = 7 << 24;
+                prim.ft3->tag = PRIM_LENGTH(7);
                 gte_stotz(&otz);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 gte_stsxy3(&prim.ft3->x0, &prim.ft3->x1, &prim.ft3->x2);
@@ -85,7 +85,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.ft4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.ft4->tag = 9 << 24;
+                prim.ft4->tag = PRIM_LENGTH(9);
                 addPrim(&ot[otz >> (14 - shift)], prim.next);
                 PRIM_WORD(prim.ft4->u0) = face.ft4->uv0;
                 PRIM_HALF(prim.ft4->u1) = face.ft4->uv1;
@@ -122,7 +122,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 SET_DRAW_MODE(mode, MODEL_DARKEN);
                 triangle = (POLY_G3*)(mode + 1);
                 addPrim(&ot[otz >> (14 - shift)], mode);
-                triangle->tag = 6 << 24;
+                triangle->tag = PRIM_LENGTH(6);
                 addPrim(mode, triangle);
                 gte_stsxy3(&triangle->x0, &triangle->x1, &triangle->x2);
                 if (desc->color > 0) {
@@ -130,9 +130,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpct();
                     gte_strgb3(&triangle->r0, &triangle->r1, &triangle->r2);
-                    triangle->code = MODEL_G3_CODE | 2;
+                    triangle->code = MODEL_G3_CODE | PRIM_TRANS;
                 } else {
-                    PRIM_WORD(triangle->r0) = face.g3->rgb0 | (2 << 24);
+                    PRIM_WORD(triangle->r0) = face.g3->rgb0 | (PRIM_TRANS << 24);
                     PRIM_WORD(triangle->r1) = face.g3->rgb1;
                     PRIM_WORD(triangle->r2) = face.g3->rgb2;
                 }
@@ -171,7 +171,7 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                 gte_stsxy(&prim.g4->x3);
                 gte_avsz4();
                 gte_stotz(&otz);
-                prim.g4->tag = 8 << 24;
+                prim.g4->tag = PRIM_LENGTH(8);
                 addPrim(&ot[otz >> (14 - shift)], mode);
                 addPrim(mode, prim.next);
                 if (desc->color > 0) {
@@ -183,9 +183,9 @@ static inline void* AddModelPrims(ModelRenderDesc* desc, u_long* ot, s32 shift, 
                     gte_lddp(desc->color);
                     gte_dpcs();
                     gte_strgb(&prim.g4->r3);
-                    prim.g4->code = MODEL_G4_CODE | 2;
+                    prim.g4->code = MODEL_G4_CODE | PRIM_TRANS;
                 } else {
-                    PRIM_WORD(prim.g4->r0) = face.g4->rgb0 | (2 << 24);
+                    PRIM_WORD(prim.g4->r0) = face.g4->rgb0 | (PRIM_TRANS << 24);
                     PRIM_WORD(prim.g4->r1) = face.g4->rgb1;
                     PRIM_WORD(prim.g4->r2) = face.g4->rgb2;
                     PRIM_WORD(prim.g4->r3) = face.g4->rgb3;

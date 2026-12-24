@@ -1,9 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "jibaku2.h"
 
-#define SMOKE_FRAMES 24
-#define SMOKE_PICTURES 8
-
 extern SpriteRenderDesc g_MagicBurst;
 extern SpriteAnim* g_MagicBurstFrames[BURST_KINDS];
 

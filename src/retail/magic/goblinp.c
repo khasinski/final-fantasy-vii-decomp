@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
+#include "effect_prims.h"
 
 // Stars flicker over the target, then it is hit in three bursts of sparks.
 #define SPARK_COUNT 222
@@ -44,7 +45,7 @@ extern SpriteRenderDesc g_MagicStar;
 
 // Work area in the scratchpad.
 typedef struct {
-    s32 unused;
+    s32 pad00;
     s32 p;
     s32 otz;
     s32 flag;
@@ -108,7 +109,7 @@ void MagicDrawSparks(void) {
     *(s32*)&work->tail = TAIL_COLOR;
     DpqColor(&work->head, fade, &work->fadedHead);
     DpqColor(&work->tail, fade, &work->fadedTail);
-    work->fadedHead.cd = 0x52;
+    work->fadedHead.cd = PRIM_LINE_G2 | PRIM_TRANS;
     index = effect->kind;
     for (i = 0; i < SPARKS_PER_BURST; i++) {
         work->end.vx = g_MagicSparks[index].pos.vx + g_MagicSparks[index].tail.vx;

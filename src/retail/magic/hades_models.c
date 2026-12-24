@@ -46,7 +46,7 @@ void MagicDrawPillar(void) {
     mat.t[2] = slot->z;
     scale.vx = scale.vy = scale.vz = 0x1000;
     ScaleMatrix(&mat, &scale);
-    CompMatrix(&g_BattleWorldView, &mat, &mat);
+    CompMatrix(&g_BattleWorldView.m, &mat, &mat);
     SetRotMatrix(&mat);
     SetTransMatrix(&mat);
 

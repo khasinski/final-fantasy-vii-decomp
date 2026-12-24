@@ -72,7 +72,7 @@ typedef struct {
     s32 tail;
     s32 count;
     s32 capacity;
-    s32 lastHead;
+    s32 lastHead; // set, but nothing reads it
     SVECTOR* entries[HADES_RIBBON_POINTS];
 } HadesRingBuf;
 
@@ -333,7 +333,7 @@ extern SVECTOR g_MagicRingPoints[HADES_RIBBON_COUNT][HADES_RIBBON_POINTS];
 extern s32 g_MagicTargets;
 extern s32 g_MagicRibbonCount;
 extern MATRIX g_MagicFogMat;
-extern SVECTOR g_MagicStageRot; // vy: 0x800 when the targets are on the far side
+extern SVECTOR g_MagicStageRot; // vy: 0x800 unless the targets have a smaller z than the caster
 extern MATRIX g_MagicStageMat;
 extern MATRIX g_MagicWorldMat;
 extern MATRIX g_MagicFogWorldMat;

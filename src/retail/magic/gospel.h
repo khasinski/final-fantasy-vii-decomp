@@ -14,7 +14,7 @@ typedef struct {
 } MagicParticle;
 
 typedef struct {
-    s16 startFrame;
+    s16 startFrame; // of a chunk: its shape
     s16 frame;
     SVECTOR pos;    // of a chunk, vx: its distance from the middle, vz: how fast it falls
     SVECTOR angles; // of a flare: how far it flies

@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "hakou.h"
+#include "effect_prims.h"
 #include <psxsdk/inline_o.h>
 
 #define WAKE_FRAMES 10
@@ -192,7 +193,7 @@ void MagicDrawStreak(MagicPiece* piece, CVECTOR* color) {
     gte_stotz(&otz);
     if (!(flag & GTE_CLIP_FLAGS)) {
         SetLineG2(prim);
-        prim->code |= 2; // semi-transparent
+        prim->code |= PRIM_TRANS;
         prim->r0 = color->r;
         prim->g0 = color->g;
         prim->b0 = color->b;

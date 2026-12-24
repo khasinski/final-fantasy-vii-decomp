@@ -233,7 +233,8 @@ void MagicDrawFlash(void) {
     MagicGrenadeEffect* effect = CURRENT_EFFECT;
 
     g_MagicFlash.color = (effect->frame << 12) / FLASH_FRAMES;
-    g_MagicFlashMatrix.m[0][0] = g_MagicFlashMatrix.m[1][1] = g_MagicFlashMatrix.m[2][2] = (effect->frame << 13) / FLASH_FRAMES;
+    g_MagicFlashMatrix.m[0][0] = g_MagicFlashMatrix.m[1][1] = g_MagicFlashMatrix.m[2][2] =
+        (effect->frame << 13) / FLASH_FRAMES;
     g_MagicFlashMatrix.t[0] = effect->pos.vx;
     g_MagicFlashMatrix.t[1] = effect->pos.vy;
     g_MagicFlashMatrix.t[2] = effect->pos.vz;

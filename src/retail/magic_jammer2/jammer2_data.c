@@ -70,7 +70,6 @@ static SPRITE_ANIM(16) s_PuffAnim9 = {
 };
 
 SpriteRenderDesc g_MagicPuff = {0, {128, 128, 128, SPRITE_POLY_TRANS}};
-// The code uses the first 3.
 SpriteAnim* g_MagicPuffAnims[10] = {
     (SpriteAnim*)&s_PuffAnim0,
     (SpriteAnim*)&s_PuffAnim1,

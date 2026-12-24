@@ -1,7 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "kaeru.h"
 
-
 // Sizes the smoke and the circle of stars to the target.
 void MagicBeginAnimation(void) {
     MagicFrogEffect* effect = CURRENT_EFFECT;
