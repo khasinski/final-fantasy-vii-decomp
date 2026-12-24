@@ -88,7 +88,7 @@ void MagicBeginAnimation(void) {
         }
         effect->step = 0;
         effect->duration = 0;
-        MagicInitFalling(ICE_WORK);
+        MagicInitRising(ICE_WORK);
         BattleAkaoCommand(AKAO_PLAY_SOUND, BattleEntityGetStereoPan(g_MagicTargets), 0x79);
     } else {
         effect = &g_BattleEffectSlots[BattleEffectRegister(MagicUpdateAttack)];

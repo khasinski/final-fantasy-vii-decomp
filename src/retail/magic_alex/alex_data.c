@@ -31,7 +31,7 @@ AlexSpikeWork* g_MagicSpikeWork = (AlexSpikeWork*)getScratchAddr(0);
 ModelRenderDesc g_MagicPillarModel = {
     g_AlexPillarModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
-MATRIX g_MagicPillarMatrix = {IDENTITY_ROTATION, {0, 0, 5000}};
+MATRIX g_MagicPillarMatrix = {IDENTITY_ROTATION, {0, 0, ALEX_TARGET_Z}};
 MATRIX* g_MagicPillarWork = (MATRIX*)getScratchAddr(0);
 SpriteAnim* g_MagicWhiteoutFrames[WHITEOUT_FRAMES] = {
     &g_AlexWhiteoutAnim0,

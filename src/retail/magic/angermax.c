@@ -58,7 +58,7 @@ void MagicDrawSpark(void) {
         tile->tag = PRIM_LENGTH(3);
         SetFarColor(0, 0, 0);
         DpqColor(&effect->color, (effect->frame << 12) / SPARK_FRAMES, (CVECTOR*)&tile->r0);
-        *(u32*)&tile->w = 0x20002; // two by two pixels
+        PRIM_WORD(tile->w) = 0x20002; // two by two pixels
         AddPrim(&g_cDb->ot[g_MagicProjectWork->otz >> 2], tile);
         g_MagicPrimBuffer = tile + 1;
     }
@@ -161,9 +161,9 @@ void MagicDrawGroundLight(void) {
     if (otz > 0) {
         prim->tag = PRIM_LENGTH(9);
         if (effect->startFrame == 0) {
-            *(u32*)&prim->r0 = FT4_GREY_TRANS;
+            PRIM_WORD(prim->r0) = FT4_GREY_TRANS;
         } else {
-            *(u32*)&prim->r0 = FT4_CODE_TRANS | 0x202020;
+            PRIM_WORD(prim->r0) = FT4_CODE_TRANS | 0x202020;
         }
         prim->clut = getClut(112, 483);
         prim->tpage = TPAGE(0, 1, 640, 256);

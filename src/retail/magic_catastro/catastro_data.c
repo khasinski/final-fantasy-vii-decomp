@@ -10,10 +10,10 @@ typedef struct MagicWaveWork MagicWaveWork; // of catastro_wave.c
 
 extern s32 g_CatastroFlareModel[];
 extern SpriteAnim g_MagicFlashFrames;
-extern SpriteAnim g_MagicSplashFrames;
+extern SpriteAnim g_MagicSmokeFrames;
 extern s32 g_CatastroGlowModel[];
 extern s32 g_CatastroBeamModel[];
-extern SpriteAnim g_CatastroSplashAnim2;
+extern SpriteAnim g_CatastroPuffAnim;
 
 s16 g_MagicCameraScript[] = {
     CAM_ATTACH(CAM_TARGET, 0, -1), CAM_ATTACH(CAM_EYE, 0, -1), CAM_SET_POS(CAM_TARGET, 0, -800, 0),
@@ -38,7 +38,7 @@ MagicWaveWork* g_MagicWaveWork = (MagicWaveWork*)getScratchAddr(0);
 s32 g_MagicWaveBuffer = 0;
 SVECTOR g_MagicWavePos = {0, 0, 0};
 SpriteRenderDesc g_MagicFlash = {&g_MagicFlashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
-SpriteRenderDesc g_MagicSmoke = {&g_MagicSplashFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicSmoke = {&g_MagicSmokeFrames, {128, 128, 128, SPRITE_POLY_TRANS}};
 ModelRenderDesc g_MagicGlow = {
     g_CatastroGlowModel, MODEL_SEMI_TRANS | MODEL_NO_CULL | MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0,
 };
@@ -55,7 +55,7 @@ MATRIX g_MagicChargePlace = {{{0x1000, 0, 0}, {0, 0, 0x1000}, {0, -0x1000, 0}}, 
 VECTOR g_MagicBeamScale = {0xD00, 0xD00, 0xD00};
 // not used
 void* g_MagicUnusedWork = (void*)getScratchAddr(0);
-SpriteRenderDesc g_MagicSplash = {&g_CatastroSplashAnim2, {128, 128, 128, SPRITE_POLY_TRANS}};
+SpriteRenderDesc g_MagicPuff = {&g_CatastroPuffAnim, {128, 128, 128, SPRITE_POLY_TRANS}};
 SVECTOR g_MagicTrailEnd = {0, 0, 0};
 // not used
 s32 g_MagicUnusedEnd = 0;

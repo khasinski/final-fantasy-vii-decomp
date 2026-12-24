@@ -54,7 +54,7 @@ void MagicDrawStream(s16 width, s16 phase, s16 step, s16 level) {
             (s32*)&prim->x2, (s32*)&prim->x3, &p, &flag);
         if (otz > 0) {
             prim->tag = PRIM_LENGTH(9);
-            *(u32*)&prim->r0 = color;
+            PRIM_WORD(prim->r0) = color;
             prim->u0 = prim->u2 = 0;
             prim->u1 = prim->u3 = STREAM_WIDTH;
             prim->v0 = prim->v1 = STREAM_Y(i);

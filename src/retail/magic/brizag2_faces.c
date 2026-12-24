@@ -1,5 +1,6 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "brizag2.h"
+#include "effect_prims.h"
 #include "model_prims.h"
 #include "spad_stack.h"
 #include <psxsdk/inline_c.h>
@@ -19,10 +20,10 @@ void* MagicAddTexturedTriangles(MagicIceWork* work, u8* vertices, MagicFaceList*
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setlen(prim, 7);
-        *(u32*)&prim->u1 = face->uv1 | work->tpage;
-        *(u32*)&prim->u0 = face->uv0;
+        PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
+        PRIM_WORD(prim->u0) = face->uv0;
         gte_nclip();
-        *(u16*)&prim->u2 = face->uv2;
+        PRIM_HALF(prim->u2) = face->uv2;
         gte_stopz(&work->opz);
         if (work->opz > 0) {
             gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);
@@ -59,11 +60,11 @@ void* MagicAddTexturedQuads(MagicIceWork* work, u8* vertices, MagicFaceList* lis
         gte_ldv3(&work->vertices[0], &work->vertices[1], &work->vertices[2]);
         gte_rtpt();
         setlen(prim, 9);
-        *(u32*)&prim->u1 = face->uv1 | work->tpage;
-        *(u32*)&prim->u0 = face->uv0;
+        PRIM_WORD(prim->u1) = face->uv1 | work->tpage;
+        PRIM_WORD(prim->u0) = face->uv0;
         gte_nclip();
-        *(u16*)&prim->u2 = face->uv2;
-        *(u16*)&prim->u3 = face->uv3;
+        PRIM_HALF(prim->u2) = face->uv2;
+        PRIM_HALF(prim->u3) = face->uv3;
         gte_stopz(&work->opz);
         if (work->opz > 0) {
             gte_stsxy3(&prim->x0, &prim->x1, &prim->x2);

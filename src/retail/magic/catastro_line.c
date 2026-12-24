@@ -61,7 +61,7 @@ void MagicDrawLine(void) {
 
     if ((g_MagicLineWork->flag & GTE_CLIP_FLAGS) == 0) {
         line->tag = PRIM_LENGTH(3);
-        *(u32*)&line->r0 = 0x40FFFFFF;
+        PRIM_WORD(line->r0) = (PRIM_LINE_F2 << 24) | 0xFFFFFF;
         AddPrim(&g_cDb->ot[g_MagicLineWork->otz >> 2], line);
         g_BattlePrim = line + 1;
     }

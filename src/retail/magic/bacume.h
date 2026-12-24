@@ -22,7 +22,7 @@ typedef struct {
     s16 startFrame;
     s16 frame;
     SVECTOR pos;
-    SVECTOR offset; // from the mouth, before the rotation; of the path: where the target is
+    SVECTOR offset; // from the caster, before the rotation; of the path: where the target is
     SVECTOR rotation;
     s16 target;
     s16 caster;

@@ -10,6 +10,8 @@
 
 extern ModelRenderDesc g_MagicFlame;
 extern SVECTOR g_MagicFlameRotation;
+extern SpriteAnim g_BerserkFaceAnim;
+extern SpriteAnim g_BerserkSteamAnim;
 
 void MagicSpawnRage(s32 target, s32 caster);
 
@@ -23,7 +25,7 @@ void MagicDrawFlame(void) {
 
     picture = effect->frame & 3;
     g_MagicFlame.uvOffset = (picture & 1) << 7;
-    g_MagicFlame.tpage = (picture >> 1) | 0x20;
+    g_MagicFlame.tpage = (picture >> 1) | BLEND_ADD;
     g_MagicFlameRotation.vy = (effect->frame * 80) & 0xFFF;
     if (effect->frame < FADE_IN_FRAMES) {
         // A phase of no frames: never reached, but the original has the division by zero.
@@ -54,7 +56,7 @@ void MagicDrawFlame(void) {
 }
 
 void MagicDrawFace(void) {
-    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x8205], {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
+    SpriteRenderDesc sprite = {&g_BerserkFaceAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame & 3;
@@ -75,7 +77,7 @@ void MagicDrawFace(void) {
 
 // Leaves the feet of the target in every direction and rises.
 void MagicDrawSteam(void) {
-    SpriteRenderDesc sprite = {(SpriteAnim*)&g_MagicTexture[0x825B], {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
+    SpriteRenderDesc sprite = {&g_BerserkSteamAnim, {0x80, 0x80, 0x80, SPRITE_POLY_TRANS}, 0, 0};
     MagicBerserkEffect* effect = CURRENT_EFFECT;
 
     sprite.frameIndex = effect->frame;
