@@ -67,6 +67,7 @@ typedef struct {
 // A model that is drawn at once is described in the scratchpad, and many effects make a matrix there.
 #define SCRATCH_MODEL ((ModelRenderDesc*)0x1F800000)
 #define SCRATCH_MATRIX ((MATRIX*)0x1F800000)
+#define SCRATCH_SCALE ((VECTOR*)0x1F800020) // behind the matrix
 
 // A model is the size of its vertices in bytes, the vertices and then its faces. It stays an array of words: the faces
 // begin where the size says, and what follows them differs, so a struct could only describe the head.
