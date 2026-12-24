@@ -3,6 +3,7 @@
 
 #include "effect.h"
 #include "view.h"
+#include "work_types.h"
 
 // Shiva: snow drifts in while the summon appears, she gathers cold in her hand and lets it go
 // over the targets, and the ice around them bursts.
@@ -55,16 +56,6 @@ typedef struct {
 } MagicShard;
 
 // Matrices and what they are made of, kept in the scratchpad.
-typedef struct {
-    SVECTOR rotation;
-    MATRIX matrix;
-} RotationWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} ScaleWork;
-
 typedef struct {
     s32 pad[2];
     VECTOR scale;

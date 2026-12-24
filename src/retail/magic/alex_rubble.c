@@ -14,7 +14,7 @@ typedef struct {
 
 extern ModelRenderDesc g_MagicRubbleModel;
 extern s32* g_MagicRubbleModels[3];
-extern AlexModelWork* g_MagicRubbleWork;
+extern ModelWork* g_MagicRubbleWork;
 extern AlexCrackWork* g_MagicCrackWork;
 
 // A piece of the ground that is thrown up, turns and fades.

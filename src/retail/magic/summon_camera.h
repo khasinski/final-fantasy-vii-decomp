@@ -4,8 +4,8 @@
 #include <common.h>
 #include <libgte.h>
 
-// The camera of a summon. The units camera*.c, script*.c, ease*.c and shake*.c exist in variants, of which every overlay
-// has one each.
+// The camera of a summon. The units camera*.c, script*.c, ease*.c and shake*.c exist in variants, of which every
+// overlay has one each.
 
 // Starts a script for the camera. "scene" places its positions in the battle, "actor" is the caster.
 void MagicSpawnCamera(s16* script, MATRIX* scene, s32 actor);

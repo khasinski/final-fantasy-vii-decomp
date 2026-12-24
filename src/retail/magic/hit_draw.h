@@ -1,8 +1,8 @@
 #ifndef RETAIL_MAGIC_HIT_DRAW_H
 #define RETAIL_MAGIC_HIT_DRAW_H
 
-// The drawing tasks of the shared units, mostly what is seen as an attack hits. An effect which draws one of them in its
-// own way declares that in its own header.
+// The drawing tasks of the shared units, mostly what is seen as an attack hits. An effect which draws one of them in
+// its own way declares that in its own header.
 void MagicDrawBattleImpact(void);
 void MagicDrawBlast(void);
 void MagicDrawBurst(void);

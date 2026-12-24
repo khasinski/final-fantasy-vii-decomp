@@ -11,8 +11,8 @@ extern MATRIX g_MagicDomeMatrix;
 // Four layers of gas, each swaying out of step with the others.
 void MagicDrawLayer(void) {
     MagicBioEffect* effect = CURRENT_EFFECT;
-    MagicBlobModel* model;
-    MagicBlobModel* source;
+    MagicVertexList* model;
+    MagicVertexList* source;
     SVECTOR* vertex;
     SVECTOR* shape;
     s32 frame;
@@ -42,7 +42,7 @@ void MagicDrawLayer(void) {
     source = g_MagicLayerShapes[effect->startFrame];
     vertex = model->vertices;
     shape = source->vertices;
-    count = model->vertexSize / 8;
+    count = model->size / 8;
     for (i = 0; i < count; i++) {
         vertex[i].vx = shape[i].vx + ((rsin(i * 500 + effect->frame * 300) * 50) >> 12);
         vertex[i].vy = shape[i].vy + ((rcos(0) * 0) >> 12);

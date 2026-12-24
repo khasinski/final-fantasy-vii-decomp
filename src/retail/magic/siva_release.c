@@ -2,7 +2,7 @@
 #include "siva.h"
 
 extern s32 g_MagicSnowflakeCursor;
-extern RotationWork* g_MagicReleaseWork;
+extern TurnWork* g_MagicReleaseWork;
 extern MATRIX g_MagicSnowflakeMatrices[SNOWFLAKE_COUNT];
 
 // Lets go of four snowflakes a frame, in all directions within a cone.

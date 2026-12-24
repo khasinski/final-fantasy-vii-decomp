@@ -10,8 +10,8 @@
 #define SHADE_COUNT 15
 #define LAYER_COUNT 4
 
-extern MagicBlobModel* g_MagicLayerModels[LAYER_COUNT];
-extern MagicBlobModel* g_MagicLayerShapes[LAYER_COUNT];
+extern MagicVertexList* g_MagicLayerModels[LAYER_COUNT];
+extern MagicVertexList* g_MagicLayerShapes[LAYER_COUNT];
 
 void MagicDrawLayer(void);
 void MagicDrawDome(void);

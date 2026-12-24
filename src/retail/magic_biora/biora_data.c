@@ -6,14 +6,14 @@
 #define PAGE(blend, x, y) TPAGE(0, blend, x, y)
 #define PALETTE(row) getClut(128, 484 + (row))
 
-extern MagicBlobModel g_BioraBlobData1[];
-extern MagicBlobModel g_BioraBlobData2[];
-extern MagicBlobModel g_BioraBlobData3[];
-extern MagicBlobModel g_BioraBlobData4[];
-extern MagicBlobModel g_BioraBlobData5[];
-extern MagicBlobModel g_BioraBlobData6[];
-extern MagicBlobModel g_BioraBlobData7[];
-extern MagicBlobModel g_BioraBlobData8[];
+extern MagicVertexList g_BioraBlobData1[];
+extern MagicVertexList g_BioraBlobData2[];
+extern MagicVertexList g_BioraBlobData3[];
+extern MagicVertexList g_BioraBlobData4[];
+extern MagicVertexList g_BioraBlobData5[];
+extern MagicVertexList g_BioraBlobData6[];
+extern MagicVertexList g_BioraBlobData7[];
+extern MagicVertexList g_BioraBlobData8[];
 
 static SPRITE_ANIM(6) s_SplashAnim = {
     SPRITE_ANIM_MARK, 6, {
@@ -39,10 +39,10 @@ static SPRITE_ANIM(7) s_BubbleAnim = {
 };
 
 ModelRenderDesc g_MagicBlob = {0, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
-MagicBlobModel* g_MagicBlobModels[BLOB_COUNT] = {
+MagicVertexList* g_MagicBlobModels[BLOB_COUNT] = {
     g_BioraBlobData1, g_BioraBlobData2, g_BioraBlobData3, g_BioraBlobData4,
 };
-MagicBlobModel* g_MagicBlobShapes[BLOB_COUNT] = {
+MagicVertexList* g_MagicBlobShapes[BLOB_COUNT] = {
     g_BioraBlobData5, g_BioraBlobData6, g_BioraBlobData7, g_BioraBlobData8,
 };
 MATRIX g_MagicBlobMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};

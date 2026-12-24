@@ -58,7 +58,7 @@ SpriteRenderDesc g_MagicSmokeDesc = {&g_MagicSmokeAnim, {128, 128, 128, SPRITE_P
 void* g_MagicUnusedWork1 = (void*)getScratchAddr(0);
 ModelRenderDesc g_MagicDebrisModelDesc = {0, MODEL_DEPTH_CUE, 0, 0, TPAGE(0, 1, 0, 0), 0};
 s32* g_MagicDebrisModels[3] = {g_AlexDebrisModel1, g_AlexDebrisModel2, g_AlexDebrisModel3};
-AlexModelWork* g_MagicDebrisWork = (AlexModelWork*)getScratchAddr(0);
+ModelWork* g_MagicDebrisWork = (ModelWork*)getScratchAddr(0);
 // not used
 void* g_MagicUnusedWork2 = (void*)getScratchAddr(0);
 SpriteRenderDesc g_MagicSmokeDesc2 = {&g_MagicSmokeAnim, {64, 64, 128, SPRITE_POLY_TRANS}, 0, 64};

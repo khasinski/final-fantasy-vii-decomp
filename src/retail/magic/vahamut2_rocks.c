@@ -2,7 +2,7 @@
 #include "vahamut2.h"
 
 extern ModelRenderDesc g_MagicRockDesc;
-extern Vahamut2ModelWork* g_MagicRockWork;
+extern ModelWork* g_MagicRockWork;
 extern SVECTOR* g_MagicRockSpot;
 
 void MagicDrawRock(void) {

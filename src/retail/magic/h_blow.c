@@ -1,6 +1,7 @@
 //! PSYQ=3.3 CC1=2.6.3
 #include "effect.h"
 #include "attack_target.h"
+#include "work_types.h"
 
 #define BLOW_FRAME 15 // the fist lands
 #define BLOW_END 60
@@ -28,24 +29,12 @@ extern SVECTOR g_MagicTargetRoot;
 extern u8 g_MagicTargetFlags;
 extern MATRIX g_MagicView;
 
-// Scratchpad work area
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} MagicWork;
-
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} MagicSmokeWork;
-
 extern ModelRenderDesc g_MagicBurst;
-extern MagicWork* g_MagicBurstWork;
+extern ScaleWork* g_MagicBurstWork;
 extern ModelRenderDesc g_MagicRing;
-extern MagicWork* g_MagicRingWork;
+extern ScaleWork* g_MagicRingWork;
 extern SpriteRenderDesc g_MagicSmoke;
-extern MagicSmokeWork* g_MagicSmokeWork;
+extern ModelWork* g_MagicSmokeWork;
 extern SpriteAnim g_MagicSmokeFrames;
 
 #define SMOKE_RATE 0x200 // a frame, in 1/256

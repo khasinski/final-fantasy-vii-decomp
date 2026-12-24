@@ -5,6 +5,7 @@
 #include "summon_camera.h"
 #include "view.h"
 #include "render_target.h"
+#include "work_types.h"
 
 typedef struct {
     u8 x;
@@ -65,22 +66,6 @@ typedef struct {
     SVECTOR velocity;
     SVECTOR rotation;
 } Vahamut2GroundPiece;
-
-typedef struct {
-    SVECTOR rotation;
-    MATRIX matrix;
-} Vahamut2GroundWork;
-
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} Vahamut2ModelWork;
-
-typedef struct {
-    VECTOR scale;
-    MATRIX matrix;
-} Vahamut2ScaleWork;
 
 typedef struct {
     MATRIX matrix;
@@ -144,7 +129,7 @@ extern MATRIX g_MagicBeamMatrix;
 extern MATRIX g_MagicPlace;
 extern s32 g_MagicTargets;
 
-extern Vahamut2ScaleWork* g_MagicDiscWork;
+extern ScaleWork* g_MagicDiscWork;
 extern MATRIX g_MagicDiscMat;
 extern ModelRenderDesc g_MagicDiscModel;
 extern MATRIX g_MagicOverlayMat;

@@ -31,7 +31,7 @@ void MagicDrawBlob(void) {
     }
     vertices = g_MagicBlobModels[effect->startFrame]->vertices;
     shape = g_MagicBlobShapes[effect->startFrame]->vertices;
-    count = g_MagicBlobModels[effect->startFrame]->vertexSize / 8;
+    count = g_MagicBlobModels[effect->startFrame]->size / 8;
     for (i = 0; i < count; i++) {
         vertices[i].vx = shape[i].vx + ((rsin(i * 500 + effect->frame * 300) * 50) >> 12);
         vertices[i].vy = shape[i].vy + ((rcos(0) * 0) >> 12);

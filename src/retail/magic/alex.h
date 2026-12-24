@@ -4,6 +4,7 @@
 #include "vertex_morph.h"
 #include "summon_camera.h"
 #include "render_target.h"
+#include "work_types.h"
 
 typedef struct {
     s16 state;
@@ -28,13 +29,6 @@ typedef struct {
     s16 colorTo; // place in the colours of the beam
     s16 colorFrom;
 } AlexEffect;
-
-// Scratchpad of a piece of the ground.
-typedef struct {
-    SVECTOR rotation;
-    VECTOR scale;
-    MATRIX matrix;
-} AlexModelWork;
 
 // Moves the renderer to a piece of the ground.
 #define PLACE_PIECE(work)                                                                                              \
@@ -93,7 +87,7 @@ extern SpriteRenderDesc g_MagicSmokeDesc2;
 extern SpriteAnim g_MagicSmokeAnim;
 extern ModelRenderDesc g_MagicDebrisModelDesc;
 extern s32* g_MagicDebrisModels[3];
-extern AlexModelWork* g_MagicDebrisWork;
+extern ModelWork* g_MagicDebrisWork;
 extern s16 g_BattleEffectCount;
 
 void* MagicAddHeightCuedPrims(ModelRenderDesc* desc, u_long** ot, s32 shift, void* prim);

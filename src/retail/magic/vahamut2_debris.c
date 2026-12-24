@@ -17,7 +17,7 @@ typedef struct {
 } Vahamut2Debris;
 
 extern ModelRenderDesc g_MagicDebrisDesc;
-extern Vahamut2ModelWork* g_MagicDebrisWork;
+extern ModelWork* g_MagicDebrisWork;
 extern Vahamut2Tumble* g_MagicTumble;
 extern VECTOR* g_MagicDebrisWay;
 

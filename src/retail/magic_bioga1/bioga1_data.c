@@ -6,14 +6,14 @@
 #define PAGE TPAGE(0, 1, 896, 0)
 #define PALETTE(row) getClut(128, 485 + (row))
 
-extern MagicBlobModel g_Bioga1LayerModel1[];
-extern MagicBlobModel g_Bioga1LayerModel2[];
-extern MagicBlobModel g_Bioga1LayerModel3[];
-extern MagicBlobModel g_Bioga1LayerModel4[];
-extern MagicBlobModel g_Bioga1LayerModel5[];
-extern MagicBlobModel g_Bioga1LayerModel6[];
-extern MagicBlobModel g_Bioga1LayerModel7[];
-extern MagicBlobModel g_Bioga1LayerModel8[];
+extern MagicVertexList g_Bioga1LayerModel1[];
+extern MagicVertexList g_Bioga1LayerModel2[];
+extern MagicVertexList g_Bioga1LayerModel3[];
+extern MagicVertexList g_Bioga1LayerModel4[];
+extern MagicVertexList g_Bioga1LayerModel5[];
+extern MagicVertexList g_Bioga1LayerModel6[];
+extern MagicVertexList g_Bioga1LayerModel7[];
+extern MagicVertexList g_Bioga1LayerModel8[];
 extern s32 g_Bioga1DomeModel[];
 
 static SPRITE_ANIM(7) s_BubbleAnim = {
@@ -29,10 +29,10 @@ static SPRITE_ANIM(7) s_BubbleAnim = {
 };
 
 ModelRenderDesc g_MagicLayer = {0, MODEL_SEMI_TRANS, 0, 128, TPAGE(0, 1, 0, 0), 0};
-MagicBlobModel* g_MagicLayerModels[LAYER_COUNT] = {
+MagicVertexList* g_MagicLayerModels[LAYER_COUNT] = {
     g_Bioga1LayerModel1, g_Bioga1LayerModel2, g_Bioga1LayerModel3, g_Bioga1LayerModel4,
 };
-MagicBlobModel* g_MagicLayerShapes[LAYER_COUNT] = {
+MagicVertexList* g_MagicLayerShapes[LAYER_COUNT] = {
     g_Bioga1LayerModel5, g_Bioga1LayerModel6, g_Bioga1LayerModel7, g_Bioga1LayerModel8,
 };
 MATRIX g_MagicLayerMatrix = {{{0x1000, 0, 0}, {0, 0x1000, 0}, {0, 0, 0x1000}}, {0, 0, 0}};

@@ -7,9 +7,9 @@ extern ModelRenderDesc g_MagicFlareGlowDesc;
 extern ModelRenderDesc g_MagicFlareCoreDesc;
 extern s32 g_MagicFlarePage;
 extern TILE g_MagicFlareTiles[2];
-extern Vahamut2ModelWork* g_MagicFlareWork;
+extern ModelWork* g_MagicFlareWork;
 extern ModelRenderDesc g_MagicShaftDesc;
-extern Vahamut2ScaleWork* g_MagicShaftWork;
+extern ScaleWork* g_MagicShaftWork;
 extern u_long g_MagicFlareOt[2][FLARE_OT_LEN];
 
 #define DRAW_FLARE(desc, first)                                                                                        \

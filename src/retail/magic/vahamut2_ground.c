@@ -7,7 +7,7 @@ extern MATRIX g_MagicGroundPieceMatrices[GROUND_FACES];
 extern MATRIX* g_MagicPieceWork;
 extern ModelRenderDesc g_MagicGroundDesc;
 extern MATRIX g_MagicGroundMatrix;
-extern Vahamut2GroundWork* g_MagicGroundWork;
+extern TurnWork* g_MagicGroundWork;
 
 // Gives a piece its way from the middle of the ground outwards. The far pieces follow later.
 #define START_PIECE(piece)                                                                                             \
