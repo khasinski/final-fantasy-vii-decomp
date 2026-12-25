@@ -38,7 +38,7 @@ u8 g_BgFadeMode;
 s16 g_FieldPreloadedMapId;
 CdRequest g_CdRequest;
 u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
-s8 g_FieldDebugCurPage;
+u8 g_FieldDebugCurPage;
 AccessoryRecord g_AccessoryTable[32];
 u8 g_DebugActorFlags;
 s32 g_WorldMapExitAction;

@@ -88,7 +88,7 @@ static void DebugFlushPadded(s32 pad, s32 width, s32 padFirst) {
     }
 }
 
-// Prints a format string and the arguments after it: %d, %x, %s and %c with '-', '0' and a width.
+// Prints a format string and the arguments after it: %d, %x, %s with '-', '0' and a width, and %c, which ignores them.
 // Without '-' or '0' the text goes to the left
 static void DebugFormat(char** args) {
     u8* fmt = (u8*)args[0];

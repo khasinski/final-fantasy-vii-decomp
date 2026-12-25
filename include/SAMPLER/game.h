@@ -503,12 +503,12 @@ extern s32 g_MenuRenderBufferIndex;
 extern OT_TYPE* g_CurrentOT;
 
 #define MAX_ENTITIES 48 // in the scripts of a map
-#define NUM_PRIORITIES 8
+#define NUM_SCRIPT_PRIORITIES 8
 
-extern u16 g_FieldWaitCounter[MAX_ENTITIES][NUM_PRIORITIES];   // Used by WAIT opcode to pause script
-extern u16 g_SavedFieldScriptPC[MAX_ENTITIES][NUM_PRIORITIES]; // Program counters of paused scripts
+extern u16 g_FieldWaitCounter[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];   // Used by WAIT opcode to pause script
+extern u16 g_SavedFieldScriptPC[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // Program counters of paused scripts
 
-extern u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_PRIORITIES];
+extern u8 g_FieldScriptSyncWaitEntity[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES];
 extern u8 g_FieldDebugCurPage;
 extern u8 g_DebugActorFlags;
 extern u8 g_WindowCount;
@@ -528,7 +528,7 @@ extern u8 g_FieldModelAnimId[MAX_ENTITIES]; // default animation id (DFANM), by 
 
 extern WindowData g_WindowData[4];
 
-extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_PRIORITIES]; // sync states of entity scripts per
+extern u8 g_FieldScriptSyncState[MAX_ENTITIES][NUM_SCRIPT_PRIORITIES]; // sync states of entity scripts per
                                          // priority level
 
 extern u8 g_FieldEventReinit;

@@ -931,7 +931,7 @@ s32 OpcodeFuncReq(void) {
 
 s32 OpcodeFuncRet(void) {
     u16* fieldScriptPC;
-    u16 (*savedPC)[NUM_PRIORITIES];
+    u16 (*savedPC)[NUM_SCRIPT_PRIORITIES];
     u16* savedRow;
     u16 scriptPc;
     u32 entity;

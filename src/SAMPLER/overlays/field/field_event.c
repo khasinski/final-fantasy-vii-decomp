@@ -129,7 +129,7 @@ static void FieldInitDefaultValues(void) {
     for (i = 0; i < LEN(g_FieldTempVars); i++) {
         g_FieldTempVars[i] = 0;
     }
-    for (i = 0; i < NUM_PRIORITIES; i++) {
+    for (i = 0; i < NUM_SCRIPT_PRIORITIES; i++) {
         for (j = 0; j < g_FieldScripts->numEntities; j++) {
             g_SavedFieldScriptPC[j][i] = 0;
             g_FieldScriptSyncState[j][i] = SYNC_NONE;

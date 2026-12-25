@@ -46,6 +46,7 @@ static void AkaoSpuWrite(u8* addr, s32 size) {
     SpuWrite(addr, size);
 }
 
+// Unused in the original.
 static void AkaoSpuRead(u8* addr, s32 size) {
     AkaoSpuTransferPrep();
     SpuRead(addr, size);
